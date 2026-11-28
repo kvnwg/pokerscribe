@@ -28,9 +28,10 @@ git status --short                                     # must print nothing
 ```
 
 **2. Checks before launch.** Every command after this uses
-`P="--settings $HOME/.config/pokerscribe/cloud-phase7.env"` (a separate file, so Phase 6's
-`cloud.env` stays as it is). Shell variables don't carry over between your commands, so set `P`
-in each one.
+`S=$HOME/.config/pokerscribe/cloud-phase7.env` and `--settings "$S"` (a separate file, so Phase 6's
+`cloud.env` stays as it is). Write the `--settings` flag out each time: zsh doesn't split
+`P="--settings ..."; cmd $P` into two words, so that form fails. Shell variables don't carry
+over between your commands, so set `S` in each one.
 - If `~/.config/pokerscribe/cloud-phase7.env` is missing: copy
   `docs/research/runs/phase7/cloud.env.example` there, then fill only its empty `PROJECT`,
   `BUCKET` and `SERVICE_ACCOUNT` from `~/.config/pokerscribe/cloud.env` with a small script that
@@ -48,16 +49,16 @@ in each one.
   `SPOT_PRICE_PER_HOUR` (the file has $1.445888 from 27 Nov 2026; keep it if he has none).
 - The files the job takes from the Mac: `ls -l ~/phase6/run1/strategy-512000000.bps` and
   `ls ~/abstraction/k200`. If either is missing, stop and ask Kevin.
-- `python -m tools.cloud $P leftovers`: only the bucket may be listed. A machine, disk, IP,
+- `python -m tools.cloud --settings "$S" leftovers`: only the bucket may be listed. A machine, disk, IP,
   snapshot or image: stop and ask Kevin.
-- `python -m tools.cloud $P check` must end with "all checks passed".
-- `python -m tools.cloud $P launch --dry-run` must show c4a-highcpu-64, SPOT, a 120 GB disk and
+- `python -m tools.cloud --settings "$S" check` must end with "all checks passed".
+- `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-highcpu-64, SPOT, a 120 GB disk and
   `--max-run-duration` of about 73,000 s (20 h 19 min, the $30 cap at about $1.48 an hour).
 
 **3. Launch.**
 ```
 mkdir -p ~/phase7
-python -m tools.cloud $P launch
+python -m tools.cloud --settings "$S" launch
 ```
 Then ask Kevin to open a second Terminal window, keep the Mac on power and awake, and run there
 (the recovery loop restarts the machine after a Spot preemption; it must outlive this session):
@@ -65,7 +66,7 @@ Then ask Kevin to open a second Terminal window, keep the Mac on power and awake
 cd ~/pokerscribe && caffeinate -i python -m tools.cloud --settings $HOME/.config/pokerscribe/cloud-phase7.env recover 2>&1 | tee -a ~/phase7/recover.log
 ```
 
-**4. Watch** every 30 to 60 minutes, not more often: one `python -m tools.cloud $P watch` (no
+**4. Watch** every 30 to 60 minutes, not more often: one `python -m tools.cloud --settings "$S" watch` (no
 `--every`) and `tail -5 ~/phase7/recover.log`. Healthy:
 - machine RUNNING; trainer running, crashes 0; progress reported in the last few minutes;
 - progress moves through the plan: the leaf build to 544,000,000 deals, then the bench, the
@@ -84,12 +85,12 @@ by the plan: go to step 5.
 **5. On finish** (`recover.log` ends with "finished: the run is done" and `recover` has
 exited; a run that ends failed, budget or stopped is unexpected):
 ```
-python -m tools.cloud $P artifacts --download ~/phase7/run --only '*.json'
-python -m tools.cloud $P artifacts --download ~/phase7/run --only '*.deals'
+python -m tools.cloud --settings "$S" artifacts --download ~/phase7/run --only '*.json'
+python -m tools.cloud --settings "$S" artifacts --download ~/phase7/run --only '*.deals'
 python3 docs/research/runs/phase7/gate.py ~/phase7/run; echo "gate.py exit $?"
-python -m tools.cloud $P watch                 # the final cost line
-python -m tools.cloud $P cleanup --yes         # deletes the machine and its disk, keeps the bucket
-python -m tools.cloud $P leftovers             # only the bucket (the parts, about $0.44 a month)
+python -m tools.cloud --settings "$S" watch                 # the final cost line
+python -m tools.cloud --settings "$S" cleanup --yes         # deletes the machine and its disk, keeps the bucket
+python -m tools.cloud --settings "$S" leftovers             # only the bucket (the parts, about $0.44 a month)
 ```
 
 **6. Report.** Write `~/phase7/report.md` with:
