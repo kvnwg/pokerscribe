@@ -257,8 +257,22 @@ agent reports its chances, and in arena tests AIVAT corrects every one of its de
 pre-registered check above still needs the real files. B3: the export and the change measure on
 all threads, the same file on any number, and the file saved and loaded in blocks (a six-lean
 file at 6M iterations: 30 s on 4 threads against 40 s, 6.1 GB at the peak against 11.9). B6: a
-resumed index is the size of the fresh one (34 GB less for `six-lean`). B7 and B8 are next. B5 waits for
-the Phase 7 `tools/cloud` changes to merge. `engine/crates/blueprint/README.md`, "Table games".
+resumed index is the size of the fresh one (34 GB less for `six-lean`). B5 waits for the Phase 7
+`tools/cloud` changes to merge. `engine/crates/blueprint/README.md`, "Table games".
+
+B7 and B8 are built too (same PR). B7: `tools/b0_arena.py --players 6` seats B0 at five places
+(`--b0-seats 1`: at one) and splits a match over processes (`--processes`, seeds `--seed` + 0,
+1, ...), pooled deal by deal, with the sd a deal and the gate's N; six B0 at a table come out
+at exactly 0. Against the 6M-iteration `six-lean` file, 30 deals each way: no illegal action,
+and AIVAT corrected every one of the blueprint's decisions (238 of 238 with one blueprint,
+1,155 of 1,155 with five). B8: `tools/compare.py blueprint:<file>` puts the blueprint in the
+app's seat (`pokerscribe_engine.Strategy`, asked at the hand replayed in the rules engine,
+its move drawn with keyed randomness). At every app decision the replay is the simulator's
+hand to the chip: 6,674 of 6,674 with B0 in the seat on the four held-out tables. The
+simulator lets a player raise again after an all-in for less than a full raise, which the
+rules don't; the engine can't follow those, and the blueprint then checks or folds, counted on
+each table's line: 3 of 26,161 decisions at even stacks with an app that raises any size and
+moves all in (9 of 24,901 uneven, 11 of 22,235 tourney).
 
 ## 3. Search for six-max (Phase 8b)
 
@@ -351,12 +365,25 @@ deals, seeds 8401 on.
 
 ### B0 six-max
 
-B0 plays six-max in the arena through `tools/b0_arena.py` once B7 is built. Two lineups: one
+B0 plays six-max in the arena through `tools/b0_arena.py` (B7). Two lineups: one
 blueprint among five B0 (judged), one B0 among five blueprints (reported). Sized as Phase 6's B0
 match: a sizing match of 4,000 deals (seeds 8201 on) measures the sd a deal; the gate's match
 is N = (2.5 x 100 x sd / (6 x 10))² deals, the deals a 2.5 SE result needs at an edge of 10
 bb/100 (a deal is six hands), rounded up to a multiple of 1,000 and at least 10,000, seeds 8301
-on; the repeat on fresh seeds 8351 on.
+on; the repeat on fresh seeds 8351 on. On the planned machine:
+
+```bash
+python tools/b0_arena.py blueprint:F --players 6 --deals 4000 --processes 16 --seed 8201 --out b0-size.json
+python tools/b0_arena.py blueprint:F --players 6 --deals N --processes 16 --seed 8301 --out b0-gate.json
+python tools/b0_arena.py blueprint:F --players 6 --deals N --processes 16 --seed 8351 --out b0-repeat.json
+python tools/b0_arena.py blueprint:F --players 6 --b0-seats 1 --deals N --processes 16 --seed 8301 --out b0-one.json
+```
+
+The sizing match prints the gate's N ("a gate match at this sd"). Each process loads its own
+copy of the strategy file (5.9 GB, 6.2 GB at the peak, measured), so 16 processes fit in the
+c4a-highcpu-64's memory; more need the memory-mapped file (B2's remainder). B0 plays about 11
+hands a second a process with five B0 at the table, so the four matches at N = 10,000 (about
+200,000 hands) take about 20 minutes on 16.
 
 ### Held-out tables
 
@@ -365,7 +392,16 @@ promotions are judged on them. With B8, the blueprint takes the app's seat and i
 B0 in the same seat on the same seeds, 100 big blinds, with `tools/compare.py`'s "replayed 6
 times" figure; each table 20,000 hands, seeds 8501 on, the four pooled for the result and each
 reported. The tuning tables `stations` and `mixed` are measured the same way and reported (the
-limp check of section 1), never judged.
+limp check of section 1), never judged:
+
+```bash
+python tools/compare.py blueprint:F 20000 --tables heldout,regulars,switchers,wildcards --seed 8501 --jobs 64
+python tools/compare.py blueprint:F 20000 --tables heldout,regulars,switchers,wildcards --seed 8551 --jobs 64
+python tools/compare.py blueprint:F 20000 --tables stations,mixed --seed 8501 --jobs 64
+```
+
+The difference is the blueprint minus B0. With `--jobs` the file is loaded once and the
+workers share it (they fork, on Linux).
 
 ### Checkpoints
 

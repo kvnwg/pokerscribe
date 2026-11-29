@@ -300,6 +300,11 @@ the gate: `docs/research/runs/phase8/README.md`.
   "Playing in the real game" (the smallest-raise reading of small bets only). A limp where the
   tree has no call (the first to act may only fold or open) is read as the smallest open.
   Where the abstract game can't follow it checks or calls, counted by `off_tree_share`.
+  It keeps the file's probabilities as they were loaded (no copy), so a process holding a
+  six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
+  blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
+  five) and `tools/compare.py blueprint:<file>` (the blueprint in the simulator's app seat,
+  against B0 in that seat on the same seeds), Phase 8's B7 and B8.
 - **BR6** (`src/respond.rs`): the exploiter of the gate. `ResponseGame` is the table game with
   every seat but one playing a fixed strategy file, as chance nodes with the file's
   probabilities: a one-player game, the trained seat drawn at the start of each hand (or

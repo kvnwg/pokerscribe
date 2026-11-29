@@ -37,6 +37,7 @@ chips were won and lost (by street, by the app's action, preflop opening by posi
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import random
@@ -384,6 +385,8 @@ def clear_advice_cache() -> None:
 
 
 def decision(h: Hand, me: int, overrides: Optional[dict], st: Optional[GameState] = None):
+    """The app's instruction at this spot under a variant: overrides of advice.TUNING, or
+    {"agent": name} for a Rust strategy in the app's seat (agent_decision)."""
     import copy
 
     key = None
@@ -391,6 +394,11 @@ def decision(h: Hand, me: int, overrides: Optional[dict], st: Optional[GameState
         key = (h.rng_key, len(h.spots), repr(sorted((overrides or {}).items())))
         if key in _PRE_SPLIT_ADVICE:
             return _PRE_SPLIT_ADVICE[key]
+    if agent_name(overrides) is not None:
+        adv = agent_decision(h, me, agent_name(overrides))
+        if key is not None:
+            _PRE_SPLIT_ADVICE[key] = adv
+        return adv
     st = observe(h, me) if st is None else copy.deepcopy(st)
     with variant(overrides):
         adv = advise(st, computed=sim_compute(st), numbers_checked=True)
@@ -446,10 +454,18 @@ def situation(h: Hand, me: int) -> str:
 def app_decide(h: Hand, me: int, budget_ms: int, stats) -> Tuple[str, float]:
     st = observe(h, me)
     adv = decision(h, me, stats.get("variant"), st)
+    count_agent(stats, adv)
     shadow = stats.get("shadow")
     if shadow is not None and not h.diverged:
         other = decision(h, me, shadow, st)
-        if (other.action, other.amount) != (adv.action, adv.amount):
+        count_agent(stats, other)
+        if agent_name(shadow) is not None or agent_name(stats.get("variant")) is not None:
+            # a Rust strategy says the move itself: compare the moves (the TUNING variants
+            # keep their comparison of instructions, so their results stay as they were)
+            parted = app_move(h, me, other) != app_move(h, me, adv)
+        else:
+            parted = (other.action, other.amount) != (adv.action, adv.amount)
+        if parted:
             h.diverged = True  # the two variants part ways in this hand: replay it with the other one
             h.diverge_at = len(h.spots)
     stats["advice"][(len(h.board), adv.action)] += 1
@@ -483,6 +499,183 @@ def app_move(h: Hand, me: int, adv) -> Tuple[str, float]:
     if adv.action == "check":
         return ("check", 0.0) if to_call <= 0 else ("fold", 0.0)
     return ("check", 0.0) if to_call <= 0 else ("fold", 0.0)
+
+
+# ----------------------------------------------------------------- a Rust strategy in the app's seat
+# Phase 8 (B8): the blueprint takes the app's seat and is compared with B0 in the same seat on
+# the same seeds (tools/compare.py, docs/research/runs/phase8/README.md, "Held-out tables").
+# The variant {"agent": "blueprint:<file>"} (or one of LBR's chumps, "lbr-call", ...) asks
+# pokerscribe_engine.Strategy at the hand replayed in the rules engine, draws its move with
+# keyed randomness, and plays it here as the app's move.
+UNIT = 50  # engine chips a simulator chip: blinds 1/2 are the engine's 50/100
+SLIVER = 2  # engine chips: the most that rounding leaves behind a player all in in the simulator
+_STRATEGIES: Dict[str, object] = {}
+
+
+class Unreplayable(Exception):
+    """The simulator's hand has no counterpart in the rules engine: the simulator let a player
+    raise again after an all-in for less than a full raise, which the engine (as the rules)
+    does not, or rounding to whole chips changed who is to act."""
+
+
+def agent_name(overrides: Optional[dict]) -> Optional[str]:
+    """The Rust strategy a variant names ({"agent": name}), or None for a TUNING variant."""
+    return overrides.get("agent") if isinstance(overrides, dict) else None
+
+
+def parse_variant(text: str) -> dict:
+    """A variant from the command line: JSON overrides of advice.TUNING, or a Rust strategy's
+    name ("blueprint:<file>", "lbr-call", ...) for {"agent": name}."""
+    if text.startswith("blueprint:") or text.startswith("lbr-"):
+        return {"agent": text}
+    return json.loads(text)
+
+
+def strategy(name: str):
+    """pokerscribe_engine.Strategy(name), loaded once a process."""
+    if name not in _STRATEGIES:
+        import pokerscribe_engine as pe
+
+        _STRATEGIES[name] = pe.Strategy(name)
+    return _STRATEGIES[name]
+
+
+def _engine_action(state, kind: str, amount: float, all_in: bool):
+    """A move of the simulator's log as an engine action, legal in `state`: the same move,
+    a raise rounded to whole chips (all in when the simulator's player went all in), a call
+    for a raise nobody can answer (the others all in), a check for a call of nothing.
+    Unreplayable for a raise the betting was not reopened for."""
+    legal = state.legal_actions()
+    if kind == "fold":
+        return ("fold",) if legal.fold else ("check",)
+    if kind == "check":
+        if legal.check:
+            return ("check",)
+        if legal.call is not None and legal.call <= SLIVER:
+            return ("call",)  # rounding left a chip or two to match
+        raise Unreplayable("a check facing a bet")
+    if kind == "call":
+        return ("call",) if legal.call is not None else ("check",)
+    if not legal.can_raise:
+        me = state.current_player
+        if all(state.is_folded(j) or state.is_all_in(j) for j in range(state.num_players) if j != me):
+            return ("call",) if legal.call is not None else ("check",)  # the extra would come back
+        raise Unreplayable(f"seat {me} raises after an all-in for less than a full raise")
+    chips = legal.max_raise_to if all_in else int(round(amount * UNIT))
+    return ("raise", min(max(chips, legal.min_raise_to), legal.max_raise_to))
+
+
+def engine_state(h: Hand, me: int):
+    """The hand so far in the rules engine (pokerscribe_engine, blinds 50/100), with seat `me`
+    to act: the same stacks, button, cards and moves (the simulator's log), each amount in
+    whole engine chips. The board still to come is made up (a strategy sees only the board
+    dealt). A player the simulator has all in with a sliver left by rounding is played all in.
+    Unreplayable when the engine's hand can't follow the simulator's."""
+    import pokerscribe_engine as pe
+
+    n = len(h.seats)
+    start = [s.stack + s.put_in for s in h.seats]
+    used = {c for s in h.seats for c in s.cards} | set(h.board)
+    spare = [c for c in hands.DECK if c not in used]
+    board = list(h.board) + spare[:5 - len(h.board)]
+    state = pe.new_hand([int(round(x * UNIT)) for x in start], int(SB * UNIT), int(BB * UNIT), button=h.button,
+                        hole=[list(s.cards) for s in h.seats], board=board)
+    # the simulator's chips, move by move, to know who it has all in
+    stack, bet = list(start), [0.0] * n
+    for i, amt in zip(blind_seats(h.button, n), (SB, BB)):
+        stack[i] -= amt
+        bet[i] = amt
+    street = 0
+
+    def catch_up(i: int, board_len: int) -> None:
+        """Seats the engine still has to act whom the simulator has all in (a sliver behind
+        after rounding) put their sliver in, until seat i is to act on this street."""
+        while not state.is_terminal and (state.current_player != i or state.street != STREETS[board_len]):
+            j = state.current_player
+            if stack[j] > 1e-9 or state.stacks[j] > SLIVER:
+                raise Unreplayable(f"the engine has seat {j} to act on the {state.street}, the simulator seat {i} "
+                                   f"on the {STREETS[board_len]}")
+            state.apply("call" if state.legal_actions().call is not None else "check")
+
+    for i, kind, amount, board_len in h.log:
+        if board_len != street:
+            street, bet = board_len, [0.0] * n
+        if state.is_terminal or state.is_all_in(i):
+            # the engine has this player all in, the simulator a sliver behind: it adds no more
+            if stack[i] <= SLIVER / UNIT and (kind != "raise" or amount - bet[i] <= SLIVER / UNIT):
+                stack[i] -= amount - bet[i] if kind == "raise" else amount
+                bet[i] = amount if kind == "raise" else bet[i] + amount
+                continue
+            raise Unreplayable(f"seat {i} acts in the simulator, all in or done in the engine")
+        catch_up(i, board_len)
+        add = amount - bet[i] if kind == "raise" else amount if kind == "call" else 0.0
+        stack[i] -= add
+        bet[i] += add
+        state.apply(*_engine_action(state, kind, amount, stack[i] <= 1e-9))
+    catch_up(me, len(h.board))
+    return state
+
+
+def agent_spec(h: Hand, me: int) -> str:
+    """The seed of the app's draw at its next decision: its own stream, keyed like the bots'
+    (Hand.bot_spec), so the hand replayed with this variant draws the same up to where the
+    variants part, and the replays after the split (resample) draw afresh."""
+    j = len(h.spots)
+    if h.resample is not None and h.split_at is not None and j > h.split_at:
+        return f"agent/{h.rng_key}/{h.resample}/{me}/{j}"
+    return f"agent/{h.rng_key}/{me}/{j}"
+
+
+def agent_decision(h: Hand, me: int, name: str):
+    """The Rust strategy `name` at this spot: its chances at the hand replayed in the engine,
+    one move drawn (agent_spec), as an instruction that simulate.app_move plays exactly
+    (basis "agent"). When the engine can't follow the hand it checks, or folds to a bet
+    (basis "agent-fallback", counted)."""
+    from app.poker.advice import Advice
+
+    if h.rng_key is None:
+        raise ValueError("a Rust strategy in the app's seat needs keyed randomness (compare.py --method "
+                         "duplicate or keyed)")
+    seat = h.seats[me]
+    to_call = h.current - seat.bet
+    total = seat.stack + seat.bet
+    try:
+        state = engine_state(h, me)
+    except Unreplayable as e:
+        if to_call > 1e-9:
+            return Advice("fold", "FOLD", f"{name}: {e}", basis="agent-fallback")
+        return Advice("check", "CHECK", f"{name}: {e}", basis="agent-fallback")
+    probs = strategy(name).probabilities(state)
+    u = random.Random(agent_spec(h, me)).random() * sum(p for _, p in probs)
+    for move, p in probs:
+        u -= p
+        if u < 0:
+            break
+    why = f"{name} ({p:.0%})"
+    if move == "fold":
+        return Advice("fold", "FOLD", why, basis="agent")
+    if move == "check":
+        return Advice("check", "CHECK", why, basis="agent")
+    if move == "call":
+        return Advice("call", f"CALL {min(to_call, seat.stack):g}", why, amount=min(to_call, seat.stack), basis="agent")
+    legal = state.legal_actions()
+    if move[1] >= legal.max_raise_to:
+        return Advice("all-in", f"ALL IN ({total:g})", why, amount=total, basis="agent")
+    lowest = min(total, h.current + h.min_raise)  # the simulator's own minimum, exactly
+    to = lowest if move[1] <= legal.min_raise_to else min(total, max(lowest, move[1] / UNIT))
+    word = "bet" if h.current <= 0 else "raise"
+    return Advice(word, f"{'BET' if word == 'bet' else 'RAISE TO'} {to:g}", why, amount=to, basis="agent")
+
+
+def count_agent(stats, adv) -> None:
+    """A Rust strategy's decisions, and those the engine couldn't replay, in stats["agent"]."""
+    if adv.basis in ("agent", "agent-fallback"):
+        counts = stats.setdefault("agent", defaultdict(int))
+        counts["decisions"] += 1
+        if adv.basis == "agent-fallback":
+            counts["unreplayable"] += 1
+            if len(stats.setdefault("agent_examples", [])) < 10:
+                stats["agent_examples"].append(adv.reason)
 
 
 # ----------------------------------------------------------------- the bots

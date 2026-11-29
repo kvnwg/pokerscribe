@@ -138,6 +138,11 @@ pub struct State {
 }
 
 impl State {
+    /// The engine's state.
+    pub(crate) fn engine(&self) -> &nlhe::State {
+        &self.inner
+    }
+
     fn seat(&self, seat: usize) -> PyResult<usize> {
         if seat < self.inner.num_players() {
             Ok(seat)

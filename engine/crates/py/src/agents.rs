@@ -85,10 +85,7 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
 /// [`blueprint::TableBlueprint`], at a table of as many seats as it was trained for.
 pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("blueprint:")?;
-    let (path, tables) = match rest.rsplit_once("?tables=") {
-        Some((path, tables)) => (path, Some(Path::new(tables))),
-        None => (rest, None),
-    };
+    let (path, tables) = split_tables(rest);
     let path = Path::new(path);
     let table = match blueprint::TableBlueprint::spec_of(path) {
         Ok(spec) => spec.is_some(),
@@ -114,15 +111,20 @@ pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
 /// blueprint, play it at the stacks and blinds it was trained for.
 pub fn search_agent(name: &str) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("search:")?;
-    let (path, tables) = match rest.rsplit_once("?tables=") {
-        Some((path, tables)) => (path, Some(Path::new(tables))),
-        None => (rest, None),
-    };
+    let (path, tables) = split_tables(rest);
     Some(
         search::SearchAgent::load_with(Path::new(path), tables, search::Settings::default())
             .map(|s| strategy_agent(name, s))
             .map_err(|e| format!("{name}: {e}")),
     )
+}
+
+/// `<file>?tables=<dir>` as the file and the tables' directory (`None` without one).
+pub(crate) fn split_tables(rest: &str) -> (&str, Option<&Path>) {
+    match rest.rsplit_once("?tables=") {
+        Some((path, tables)) => (path, Some(Path::new(tables))),
+        None => (rest, None),
+    }
 }
 
 /// An agent that plays a [`Strategy`]: at each decision it asks the strategy for its action

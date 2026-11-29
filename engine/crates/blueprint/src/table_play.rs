@@ -49,7 +49,7 @@ const MAX_ACTIONS: usize = 66;
 pub struct TableBlueprint<B> {
     game: TableGame<B>,
     layout: Layout,
-    probs: Arc<[u16]>,
+    probs: Arc<Vec<u16>>, // the file's own vector, not a copy of it (5.9 GB for six-lean)
     /// The abstract game's first state as a real `nlhe` hand.
     root: State,
     /// Feeds the hash that draws the mapping of off-menu raises.
@@ -76,7 +76,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         Ok(TableBlueprint {
             game,
             layout,
-            probs: file.probs.into(),
+            probs: Arc::new(file.probs),
             root,
             seed: 0x5053_5441_424C_4550,
             decisions: AtomicU64::new(0),

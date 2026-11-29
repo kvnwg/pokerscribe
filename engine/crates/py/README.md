@@ -43,7 +43,7 @@ maturin by itself. To check the build:
 .venv/bin/python -m pytest app/tests/test_engine_bindings.py
 ```
 
-58 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
+62 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
 
 After changing the Rust code, build again. The same `pip install` works; this is quicker
 when you do it often:
@@ -95,6 +95,7 @@ there. Strings mean the same thing on both sides, so use strings (a test pins th
 | `card_index(card)`, `card_string(index)` | Between `"Ah"` and 50. |
 | `new_hand(stacks, small_blind, big_blind, ante=0, button=0, *, seed=None, hole=None, board=None)` | A new hand, as a `State`. See below. |
 | `State`, `LegalActions` | The classes. `State(...)` takes the same arguments as `new_hand`. |
+| `Strategy(name)` | A Rust strategy's chances at a `State` (`probabilities(state)`): see "A strategy's chances, outside the arena". |
 | `MAX_PLAYERS`, `MAX_RANK`, `__version__` | 6, 7462, and the crate's version. |
 
 Wrong input raises `ValueError` (a card that doesn't exist, the same card twice, the wrong
@@ -260,6 +261,22 @@ The blueprint went in this way, as `blueprint_agent`, with a name that carries t
   `lbr-call`, `lbr-fold` and `lbr-jam` give exactly the reports of `call`, `fold` and
   `jam`, to the last bit.
 
+### A strategy's chances, outside the arena
+
+`Strategy(name)` holds a Rust strategy, `blueprint:<file>` (heads-up or table, `?tables=<dir>`
+as above) or one of LBR's chumps, and `probabilities(state)` gives its chances for the player
+to act in a `State`: a list of `(action, probability)` adding up to 1, each action legal
+(`"fold"`, `"check"`, `"call"` or `("raise", to)`). It is asked at the public state and that
+player's own cards (lbr's `PublicState`), so the other cards in the `State` change nothing.
+`tools/simulate.py` seats the blueprint in the app's seat this way (Phase 8, B8: `engine_state`
+replays the simulator's hand in a `State`, `agent_decision` draws the move), and
+`tools/compare.py blueprint:<file>` compares it with B0 in the same seat on the same seeds.
+
+```python
+s = pe.Strategy("blueprint:six-lean.bps")
+s.probabilities(state)   # [("fold", 0.62), ("call", 0.21), (("raise", 650), 0.17)]
+```
+
 ## B0 against a Rust agent
 
 `tools/b0_arena.py` seats B0, the frozen rule-based agent (`app/poker`), at the table:
@@ -389,7 +406,7 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 
 ## Tests
 
-`app/tests/test_engine_bindings.py` (58 tests, a few seconds):
+`app/tests/test_engine_bindings.py` (62 tests, a few seconds):
 
 - `eval7` is exactly 7463 minus the treys rank on 20,000 random seven-card hands, and
   `eval6` and `eval5` on 3,000 each. It orders 3,000 pairs of hands as
@@ -406,8 +423,11 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
   the strategy hook; a Python agent sees its own cards and only what is public; every form
   of answer, an illegal answer counted as the arena counts one, and an error in a Python
   agent that stops the match.
+- `Strategy`: the chumps' chances at hand-made spots, legal and adding up to 1, the same
+  whatever the other seats hold; a finished hand, an unknown name, a missing or damaged
+  blueprint file refused.
 
-`app/tests/test_b0_arena.py` (9 tests, about a minute and a half, most of it B0 against always-call):
+`app/tests/test_b0_arena.py` (15 tests, about a minute and a half, most of it B0 against always-call):
 
 - B0 sees each spot exactly as in the simulator: 400 random hands played in the engine and
   again in the simulator, with the same `GameState` at each of B0's decisions and the same
@@ -419,6 +439,19 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 - B0 against B0 is exactly 0 in duplicate play (SE 0) and within 3 SE without it.
 - B0 beats always-call and always-fold by more than 2.5 SE heads-up.
 - The same seed gives the same match, and B0 is unchanged (`TUNING` as frozen).
+- Six-max (Phase 8, B7): B0 sees each spot of 400 random hands at tables of 3 to 6 (side
+  pots and short all-ins included) as in the simulator; the lineups; six B0 at a table come
+  out at exactly 0; one opponent among five B0 and one B0 among five add up to zero in
+  chips; `--processes 2` plays exactly the one-process matches on seeds s and s + 1 and
+  pools them deal by deal.
+
+`app/tests/test_agent_seat.py` (7 tests, about 12 seconds): a Rust strategy in the
+simulator's app seat (Phase 8, B8). At every app decision of 2,400 hands on the held-out
+tables (even and uneven stacks, an app that raises any size and moves all in) the engine's
+replay is the simulator's hand; a raise the betting was not reopened for can't be replayed
+and the strategy then checks; every kind of move drawn is played with the same chips; a
+strategy against itself is exactly 0; a hand replayed with it is the same up to where the
+variants part; two processes give the same comparison as one.
 
 ## Layout
 
@@ -432,4 +465,5 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 | `src/game.rs` | `State`, `LegalActions`, `new_hand`. |
 | `src/arena.rs` | `run_match`, `MatchReport`, the `View` a Python agent gets, and the adapter that seats a Python object. |
 | `src/agents.rs` | The Rust agents by name, the hook for a `Strategy`, and `visible_state` (what a player may see). |
+| `src/strategy.rs` | `Strategy`: a Rust strategy's chances from Python. |
 | `pokerscribe_engine.pyi` | Type stubs. |

@@ -10,6 +10,7 @@ mod arena;
 mod cards;
 mod game;
 mod hand_eval;
+mod strategy;
 
 /// The PokerScribe Rust engine: the hand evaluator and the No-Limit Hold'em rules engine.
 ///
@@ -35,6 +36,8 @@ mod pokerscribe_engine {
     use crate::game::{new_hand, LegalActions, State};
     #[pymodule_export]
     use crate::hand_eval::{eval5, eval6, eval7, hand_category};
+    #[pymodule_export]
+    use crate::strategy::Strategy;
 
     /// The largest table the rules engine plays.
     #[pymodule_export]
