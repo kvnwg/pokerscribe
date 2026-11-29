@@ -3641,6 +3641,15 @@ and a no-worse bar:
   20bb (above) it was 21 a deal on AIVAT, which would give the floor of 4,000. N reaches the
   cap of 30,000 from an sd of 104, and above that the check has less than an 80% chance to pass
   even if f16 changes nothing. Seeds 8001 to 8130 and 8201 have not been used before.
+- **Amended before any run (29 Nov 2026, the manager session, in PR #61): Part B's seeds.** Phase 8's plan (#59), pre-registered
+  the same day, claims seeds 8001 on, 8101 on and 8201 on. So Part B's own seeds move to a
+  block that no plan, config or code in the repo uses: the pilot 8001 to 6801, chunk k of the
+  match 8010 + k to 6810 + k (6811 to 6825), chunk k of the repeat 8100 + k to 6850 + k (6851
+  to 6865), and the chunk against the blueprint 8201 to 6891. H's bench (7581) and the LBR
+  seeds (7301 to 7310, 7401 to 7410) stay: they are the gate run's on purpose. Nothing else
+  changes. Part B runs last in Phase 7 - 8's checks job, under that run's cap of $26 (Kevin,
+  29 Nov 2026), so it may not finish; its $35 above was for a run of its own. The values the
+  job plays are in `runs/phase7_slumbot/pr60_slots.json` and `checks.json`.
 
 ### Not done
 
@@ -3649,6 +3658,178 @@ and a no-worse bar:
 - **Mapping the table file** instead of reading it (the other half of "f16 and mmap").
 - **f16 at 200bb**, and Modicum's 7 lanes in f16 (4.85 GB of tables at 200bb), which might fit
   a single agent on Kevin's 8 GB Mac. Not checked.
+
+## Phase 7: the Slumbot match and the bundled checks, the plan (29 Nov 2026)
+
+Pre-registered: written and committed before any run, any Slumbot request or any launch. The
+runbook is `runs/phase7_slumbot/README.md`; `runs/phase7_slumbot/checks.json` and
+`slumbot.json` are this plan as the job reads it (`tools/slumbot/job.py`), and
+`runs/phase7_slumbot/slumbot_gate.py` works the job's decisions out again from the downloaded
+results. Kevin's decisions of 29 Nov 2026 are in "Decided", below, and in the files. Rule 4: Slumbot's API is offered for testing
+bots (`tools/slumbot/README.md`); everything else is against our own agents.
+
+The gate's second condition is "a luck-adjusted Slumbot match" (the roadmap, Phase 7). The same
+setup also judges two pieces of new code, so the leaf tables are put together and the machine
+paid for once: preflop search of off-menu raises (Phase 7 - 6) and a faster leaf table layout
+with f16 leaf values (Phase 7 - 7). Each has a slot in `checks.json`, left empty until its PR
+merges; its values are then written in, before the launch, and nothing else changes. An empty
+slot is skipped. Phase 7 - 6 (#58) merged while this was written, so its slot is filled:
+`--preflop on`, and the preflop leaf tables its agent needs, built in the checks run. Its checks
+are the ones Kevin approved there ("Phase 7: preflop search of off-menu raises, pre-registered",
+above, and `runs/phase7_preflop/README.md`). Phase 7 - 7 is PR #60 (merged 29 Nov 2026), whose
+entry ("Phase 7: the leaf tables' layout and f16") pre-registers its cloud check in two parts:
+Part A replays the gate run's bench, pilot and first chunk on the new layout, and Part B judges
+f16 against f32 on Kevin's no-worse bar. Both are wired in here by its rules, as the `layout`
+and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, copied into
+`checks.json` when #60 merged. Part B's own seeds were moved out of Phase 8's ranges before any
+run (#60's entry, the amendment under Part B).
+
+### What is played
+
+- **The gate agent**, as in "Phase 7: the plan at 200 big blinds": it512M, `Settings::default()`
+  caps, both players choosing at the leaves, each solve's average, on the 16-lane leaf tables.
+  The tables are put together from the 34 parts Phase 7 left in the bucket; no part is built.
+  The only table built is the preflop search's (1.9 GB), for its slot.
+- Two runs on `tools/cloud` from this one plan: **the checks** on c4a-highcpu-64, then **the
+  Slumbot match** on c4a-highmem-8 (the API allows a request a second, so cores would wait).
+
+### The checks, in order
+
+| # | Check | Size | Seeds | Passes when |
+| --- | --- | --- | --- | --- |
+| 0 | Inputs: Phase 7's files the checks read (`TRAINER_FILES`); its LBR deals (`REUSE_ARTIFACTS`) are looked for, and 4l falls back without them | | | all there, before anything is played |
+| 1 | Reproduce: the gate agent against the blueprint | 2,000 deals | 7601 | the same play as Phase 7's `match-01.json` |
+| 2 | Layout, PR #60's Part A (slot): the gate agent's bench and Phase 7's pilot played again; with check 1, Part A's three steps | 200 hands on 4 threads; 2,000 deals | 7581; 7501 | each the same play as Phase 7's `bench.json` and `pilot.json` |
+| 3 | Preflop tables (slot): built from it512M, flop starts, as #58 sets them | 16M deals | 7 | built |
+| 3a | Preflop search (slot), no harm: the same chunk with it on | 2,000 deals | 7601 | the same play as check 1 |
+| 3b | Preflop search, LBR `b56_14` against the gate agent with and without it, paired, pooled with equal weights | 20 runs of 1,000 hands | 7401 to 7420 | z of (with minus without) at most -2.5 |
+| 3c | The same on fresh seeds | 20 runs of 1,000 hands | 7421 to 7440 | z at most -2.5 |
+| 4 | f16, PR #60's Part B (slot): H (the gate agent with f16 values, side B) against L (the gate agent, f32), duplicate deals, shared randomness, AIVAT unless a decision is unexplained. A pilot sizes it: N = (3.34 x sd / 2.0)^2, rounded up to 2,000s, from 4,000 to 30,000 | pilot 2,000 deals; N in chunks of 2,000 | 6801; 6810 + k (amended from 8001; 8010 + k) | H's bb/100 minus 2.5 SE above -2.0 (Kevin's no-worse bar) |
+| 4r | The same on fresh seeds, after a pass | N | 6850 + k (amended from 8100 + k) | the same |
+| 4l | LBR `fcpa14` and `b56_14` against H, paired with Phase 7's LBR against the gate agent; a run whose Phase 7 file is missing or not on the same deals is paired with LBR against L played here on the same seed (PR #60's fallback, said in the report) | 10 runs of 1,000 hands each | 7301 to 7310, 7401 to 7410 | LBR wins more against H at z +2.5 or more on neither setting |
+
+- **The same-play rule** (1, 2, 3a): every field of the report but the times equal, figures to
+  1e-9 for rounding; the figures that sum the agents' chances within their last bits (AIVAT's
+  within 1e-6 bb/100, a solve's mean exploitability in a bench within 1e-6 of itself). A
+  bench's three new fields from PR #60 are left out when Phase 7's file lacks them. A re-solve
+  after a cache is cleared may differ in the last bits (1e-16 in a chance, seen once while
+  building `search serve`; PR #60's session could not make it happen again, so the cause is
+  not known); the actions don't. This departs
+  from the "bit for bit" of the preflop check as approved (point 4 below); every result also
+  records whether it was bit for bit the same.
+- **Part A by the same play (settled).** PR #60 first pre-registered Part A as every figure
+  but the times the same to the last digit, then amended it before any run (commit 328cebd on
+  its branch) to this rule: its `layout_check.py` exits 0 when bit-identical, 3 for the same
+  play, 1 when it differs. The job and that check give the same verdict, and the job records
+  the last-digit reading beside it (`bit_identical`). Last digits that move are a finding to
+  report, not a failure.
+- A failed reproduction or layout check ends the run: nothing else is judged and **no Slumbot
+  match is played** until the cause is found (a build with PR #60 always has the layout). A
+  failed preflop check keeps the option out of the Slumbot match; 3b fails, 3c isn't played.
+  f16 decides nothing for the match (it stays on f32) and is played last, after
+  `decision.json`, so the cap cuts it first. A build without PR #60 can't pass its slots: the
+  layout check refuses a bench that doesn't say `leaf_values` `f32`, and the f16 check one
+  that doesn't say `f16` or a pilot without shared randomness.
+- Why LBR and not a head-to-head match for preflop search: neither the gate agent nor the
+  blueprint raises off the menu before the flop, so the option never acts in their matches and
+  rule 1's head-to-head test can't tell the two apart. LBR `b56_14` raises at 56 sizes.
+- Reported, not judged: Part A's decision times per street, hands a second and peak memory
+  beside Phase 7's; H's bench and one chunk of H against the blueprint (seed 6891), for H's
+  memory alone; every engine command's peak memory (`peaks.json`); and the gate agent's LBR on
+  7401 to 7410 beside Phase 7's own runs on those seeds.
+
+### The Slumbot match
+
+- **The agent**: the gate agent, with preflop search if 3a to 3c passed (`decision.json`). Turn solves on 8 threads. After the flop an off-menu size
+  of Slumbot's is re-solved with the size in the tree; before the flop the blueprint maps it onto
+  its menu (pseudo-harmonic), unless preflop search passed. An action Slumbot would refuse is
+  fixed and counted; none is expected.
+- **The draw**: the agent's chances from `search serve`, the action drawn with a number fixed by
+  the seed (9100 the pilot, 9101 the match), the hand and the decision; the log keeps both.
+- **The pilot**: 2,000 hands, never pooled. It picks, among raw chips, all-in equity, Slumbot's
+  baseline and the baseline with the all-in equity adjustment (`tools/slumbot/luck.py`, each
+  seat-balanced: the mean of the two seats' bb/100, SE 0.5 x sqrt(SE_BB^2 + SE_SB^2)), the one
+  with the smallest SE.
+- **The match**: 40,000 hands on the pilot's measure, the others reported. **Passes if not
+  behind Slumbot: z above -2.5** (Kevin, 29 Nov 2026). The bb/100 and its SE are always
+  reported, with whether it is also ahead (z at least 2.5) and the edge the match could detect
+  (2.5 SE). An unfinished match (the cap, a pause not resumed) is not judged.
+- **API errors**: a rejected action, a desync or an unreadable reply aborts the hand (logged,
+  not counted); three in a row end the match. An outage waits 1, 2, 4, 8, then 15 minutes
+  between tries and pauses the run after 2 hours (`paused.json`, restarted with `launch
+  --force`). A stop gives up the hand in play. All are counted in the reading.
+- At most one request a second, one hand at a time, no login, the token kept on the machine.
+
+### Costs and caps
+
+| Run | Machine | Time | Cost | Cap |
+| --- | --- | --- | --- | --- |
+| Checks, the preflop slot only | c4a-highcpu-64 Spot, $1.48/h | 9.0 h | $13.3 | |
+| Checks, with PR #60's slots: N = 4,000 / 8,000 / 30,000, with the repeat | the same | 14.7 / 17.0 / 29.3 h | $21.8 / $25.2 / $43.4 | $26 (Kevin): Part B in full up to N = 8,000 |
+| Slumbot, 2,000 + 40,000 hands at about 6.3 s | c4a-highmem-8 Spot, $0.31/h | 74 h | $23 | $35 (Kevin) |
+| GTO Wizard Benchmark, 20,000 hands (a separate run, below) | the same | about 42 h | about $13 | $20, proposed |
+
+PR #60's slots add Part A (0.6 h), Part B's fixed part (2.9 h: H's bench, the pilot, LBR against
+H with the f16 tables loaded for each run, H against the blueprint) and 0.56 h for each 2,000
+deals of the match and of the repeat. `decision.json` is written at about 9.6 hours. With
+the $26 cap (17.3 hours after the margin), a Part B sized above 8,000 deals runs out before its
+LBR and is reported as not finished; nothing before it is lost.
+
+### Decided (29 Nov 2026)
+
+1. **The pass bar** (Kevin): not behind Slumbot, z above -2.5 on the pilot's measure; the
+   figure and its SE always reported. At 40,000 hands the SE should be 4 to 8 bb/100, so it
+   fails only if the agent loses by more than about 10 to 20 bb/100. For scale: Modicum's
+   published edge is +1.1, GTO Wizard AI's +19.4.
+2. **N** (Kevin): 40,000 hands plus the 2,000-hand pilot, cap $35 on the small machine.
+   **The caps** (Kevin, 29 Nov 2026): $26 for the checks run, $35 for the Slumbot run.
+3. **The preflop criterion** (Kevin): no harm on chunk 1, then LBR `b56_14` wins less, paired,
+   z at most -2.5 on 20,000 hands, and again on 20,000 fresh-seed hands. For this change only.
+4. **The same play, not bit for bit** (checks 1, 2 and 3a; the manager session, keeping the
+   intent of what Kevin approved, and telling him). His approval said "bit for bit", this
+   session's word before the last-bit differences were measured: AIVAT sums the agents'
+   chances, so a chunk that plays every action the same can differ in AIVAT's last digits, and
+   a bit-for-bit rule would fail check 1 and stop every check. So `"no_harm_rule":
+   "same_play"`, and every result records whether it was bit for bit the same.
+5. **Eric Jackson**: Slumbot's site asks to be asked before a large run. Kevin's step; no session
+   contacts anyone.
+6. **PR #60's checks in this run** (the manager session): Part A after the reproduction and
+   before the preflop checks, Part B after `decision.json`, each by PR #60's rules; Part B's
+   bar is Kevin's no-worse bar of 29 Nov 2026.
+
+### The GTO Wizard Benchmark (planned; a separate run)
+
+The gate's third condition, planned as a separate short run and not as the job's last step: it
+needs an API key Kevin doesn't have yet; its caps (10,000 hands a day, 25,000 a week, 50,000 a
+month) and a tiny first run (every hand is public, under a permanent bot name) don't fit the
+job's timing; the key must reach the machine outside the repo and the bundle (Secret Manager,
+which `tools/cloud` doesn't support yet); and its hands stay fenced off from every run that
+trains or tunes. It plays `decision.json`'s agent and nothing else, after the paired checks
+chose it. Its score never chooses between versions, and its hands are never training data
+(`tools/gtowizard/README.md`, "THE TERMS"). First Kevin's harness run on his Mac with
+`checkcall` (2 hands, then 20); then 20,000 hands (proposed; an SE of about 1.8 bb/100) on
+c4a-highmem-8 over two UTC days, about 42 hours and $13, cap $20. The bar is Kevin's; the run
+reports the AIVAT bb/100 and its SE. The code stage (`search serve` behind `SearchBot`, which
+plays `tools/gtowizard` as it is, the day's cap as a pause, the key from Secret Manager) is
+follow-up work. `runs/phase7_slumbot/README.md`, "The GTO Wizard Benchmark".
+
+### What was built for it (29 Nov 2026)
+
+- `search serve` (`engine/crates/search/src/serve.rs`): one decision a JSON line, the agent's
+  chances exactly as the arena gets them, and the all-in equity of a finished hand. `--leaf FILE`
+  for every command, and `match --against search` with side B's own options (`--b-NAME`).
+- `tools/slumbot`: `engine.py`, `SearchBot`, `luck.py` and `job.py` (both runs), tested against
+  a fake `search` binary and a fake Slumbot (`tests/test_job.py`).
+- `tools/cloud`: `REUSE_ARTIFACTS` (another run's artifacts on the disk, never uploaded) and a
+  Python trainer with the built binary as its engine (`TRAINER_PYTHON_MODULE`).
+- The tables sit beside a link to the strategy file (`<name>.leaf`, `<name>.pfleaf`), so the
+  agent loads them as `search` does by itself. `--leaf FILE` loads through the same code as
+  the tables beside the file, so with `--preflop on` it needs `<strategy>.pfleaf` too.
+- For PR #60's two parts: the bench in the job (`search bench`, as the plan job's bench step),
+  the same-play reading of a whole report, Part A's and Part B's readings (`layout_reading`,
+  `f16_size`, `f16_reading`, `f16_lbr_reading`; the reader uses the same), PR #60's LBR
+  fallback (`f16_lbr_pair`), the inputs looked for before anything is played, and each engine
+  command's peak memory.
 
 ## Phase 8: the plan (29 Nov 2026)
 

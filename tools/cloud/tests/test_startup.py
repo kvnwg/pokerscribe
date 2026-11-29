@@ -239,3 +239,35 @@ def test_missing_metadata_fails_cleanly(tmp_path):
     p = box.run()                                   # no metadata at all
     assert p.returncode == 1 and "no pscloud-store" in p.stderr
     assert box.log("systemctl.log") == ["poweroff"]
+
+
+def test_a_python_trainer_gets_the_built_binary_as_its_engine(tmp_path):
+    eng = tmp_path / "engine"
+    (eng / "crates" / "search" / "src").mkdir(parents=True)
+    (eng / "Cargo.toml").write_text("[workspace]\nmembers = [\"crates/*\"]\n")
+    (eng / "crates" / "search" / "src" / "main.rs").write_text("fn main() {}\n")
+    s = make_settings(tmp_path, TRAINER_MODE="build", TRAINER_CARGO_BIN="search",
+                      TRAINER_CARGO_PACKAGE="search", ENGINE_DIR=str(eng),
+                      TRAINER_PYTHON_MODULE="tools.slumbot.job",
+                      TRAINER_PYTHON_PACKAGES="tools/slumbot")
+    assert s.problems(for_launch=True) == []
+    box = Sandbox(tmp_path, s)
+    m = box.publish()
+    assert m["python_module"] == "tools.slumbot.job"
+    assert "python/tools/__init__.py" in m["extra_files"]
+    assert "python/tools/slumbot/job.py" in m["extra_files"]
+    assert not [n for n in m["extra_files"] if "/tests/" in n or "__pycache__" in n]
+    p = box.run()
+    assert p.returncode == 0, p.stderr
+    bundle = box.root / "opt" / "pscloud" / "bundle"
+    assert "built trainer" in (bundle / "engine-bin").read_text()
+    assert os.access(bundle / "engine-bin", os.X_OK) and os.access(bundle / "trainer", os.X_OK)
+    wrapper = (bundle / "trainer").read_text()
+    assert "export PYTHONPATH=/opt/pscloud/bundle/python" in wrapper
+    assert "export PSCLOUD_ENGINE_BIN=/opt/pscloud/bundle/engine-bin" in wrapper
+    assert 'exec /usr/bin/python3 -m tools.slumbot.job "$@"' in wrapper
+    assert (bundle / "python" / "tools" / "slumbot" / "job.py").is_file()
+    # The binary saved for the next machine is the engine, not the wrapper.
+    built = box.bucket / "bundle" / f"trainer-built-{m['version']}"
+    assert "built trainer" in built.read_text()
+    assert subprocess.run(["sh", "-n", str(bundle / "trainer")]).returncode == 0

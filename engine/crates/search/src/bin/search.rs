@@ -4,6 +4,7 @@
 //! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--start turn|flop] [--part-nodes K] [--work DIR] [--threads T]
 //! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search]
 //!                [--shared-randomness 0|1] [--out FILE]
+//!                [--b-NAME V ...]      (side B's settings and --leaf, against search)
 //! search lbr     --strategy F --agent search|blueprint --setting fcpa14|b56_14 --hands N --seed S --out FILE
 //! search compare FILE_A FILE_B
 //! search pair    --strategy F --deals N --seed S [--rescale K] [--threads T] [--out FILE]
@@ -11,8 +12,14 @@
 //! search ranges  --strategy F --hands N --seed S [--out FILE]
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
+//! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
+//!
+//! `serve` answers one decision a line on stdin, for a program outside the arena (the Slumbot
+//! client, `tools/slumbot`): the requests and answers are in `search::serve`. The search
+//! agent's leaf tables are `--leaf FILE` (by default `<strategy file>.leaf`, which must be
+//! there: it never plays without them), and its turn solves use the `--threads` threads.
 //!
 //! The commands that play the search agent take its settings: `--flop-target`,
 //! `--flop-iterations` (and the same for the turn and river), `--prune`, `--turn-river-menu
@@ -22,9 +29,13 @@
 //! to 16-bit floats, half the memory; f32 by default); and `--preflop on` (search the rest of
 //! the preflop after an opponent's off-menu raise, off by default; it needs the preflop leaf
 //! tables, `<strategy file>.pfleaf`) with `--preflop-trigger`, `--preflop-target` and
-//! `--preflop-iterations`. In `match`, `--shared-randomness 1` gives both seats the same
-//! random numbers in a deal's two plays, so two close versions of an agent are compared on the
-//! same draws.
+//! `--preflop-iterations`. They also take `--leaf FILE`, the turn leaf tables (by default
+//! `<strategy file>.leaf`, when there; the preflop tables are always `<strategy file>.pfleaf`).
+//! `match --against search` plays two search agents: side B (`search-b` in the report) has
+//! these settings, each `--b-NAME V` replacing `--NAME` (`--b-leaf FILE` its own tables,
+//! `--b-leaf-values f16` its own values). In `match`, `--shared-randomness 1` gives both seats
+//! the same random numbers in a deal's two plays, so two close versions of an agent are
+//! compared on the same draws.
 //!
 //! Every command that loads a strategy file takes `--tables DIR`: the bucket tables, for a
 //! file trained on another machine (by default the folder the file names). They must be the
@@ -102,8 +113,39 @@ fn load_blueprint(
 }
 
 fn load_search(opts: &HashMap<String, String>, strategy: &Path, settings: Settings) -> SearchAgent {
-    SearchAgent::load_with(strategy, tables(opts).as_deref(), settings)
-        .expect("the search agent loads")
+    let bp = Arc::new(load_blueprint(opts, strategy));
+    search_on(opts, bp, strategy, settings)
+}
+
+/// The search agent on a loaded blueprint, with the leaf tables `--leaf FILE` (which must be
+/// there) or else `<strategy file>.leaf` when there.
+fn search_on(
+    opts: &HashMap<String, String>,
+    bp: Arc<Blueprint<Arc<blueprint::Buckets>>>,
+    strategy: &Path,
+    settings: Settings,
+) -> SearchAgent {
+    match opts.get("leaf") {
+        Some(leaf) => SearchAgent::with_leaf_file(bp, strategy, Path::new(leaf), settings),
+        None => SearchAgent::with_leaf_tables(bp, strategy, settings),
+    }
+    .expect("the search agent loads")
+}
+
+/// The options of side B in `match --against search`: these options, with each `--b-NAME`
+/// in place of `--NAME` (its settings and `--leaf`).
+fn side_b(opts: &HashMap<String, String>) -> HashMap<String, String> {
+    let mut b: HashMap<String, String> = opts
+        .iter()
+        .filter(|(k, _)| !k.starts_with("b-"))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    for (k, v) in opts {
+        if let Some(name) = k.strip_prefix("b-") {
+            b.insert(name.to_string(), v.clone());
+        }
+    }
+    b
 }
 
 /// The table every 20 big blind game here is played at: 2,000 chips, blinds 50 and 100.
@@ -182,8 +224,11 @@ fn main() {
         "ranges" => ranges(&opts),
         "trees" => trees(&opts),
         "scale" => scale(&opts),
+        "serve" => serve(&opts),
         _ => {
-            eprintln!("search leaf|match|lbr|compare|bench|ranges (see the source for options)");
+            eprintln!(
+                "search leaf|match|lbr|compare|bench|ranges|serve (see the source for options)"
+            );
             std::process::exit(2);
         }
     }
@@ -398,15 +443,20 @@ fn head_to_head(opts: &HashMap<String, String>) {
     // One blueprint, shared by the search agent and the opponent (a 200bb file is 0.5 GB).
     let bp = Arc::new(load_blueprint(opts, &strategy));
     let stack = stack_of(&bp);
-    let searcher = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(opts))
-        .expect("the search agent loads");
+    let searcher = search_on(opts, Arc::clone(&bp), &strategy, settings(opts));
     let other: Arc<dyn Strategy + Send + Sync> = match against.as_str() {
         "blueprint" => Arc::clone(&bp) as Arc<dyn Strategy + Send + Sync>,
-        "search" => Arc::new(
-            SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(opts))
-                .expect("the search agent loads"),
-        ),
+        "search" => {
+            let b = side_b(opts);
+            Arc::new(search_on(&b, Arc::clone(&bp), &strategy, settings(&b)))
+        }
         _ => panic!("unknown agent {against}"),
+    };
+    // Search against search: side B is named search-b in the report.
+    let b_name = if against == "search" {
+        "search-b".to_string()
+    } else {
+        against.clone()
     };
     let t0 = Instant::now();
     let report = runs::head_to_head_with(
@@ -416,7 +466,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
             answers: false,
         },
         runs::Side {
-            name: &against,
+            name: &b_name,
             strategy: other,
             answers: against == "blueprint",
         },
@@ -481,8 +531,7 @@ fn lbr(opts: &HashMap<String, String>) {
     let bp = Arc::new(load_blueprint(opts, &strategy));
     // The search agent keeps a record of its solves, to count the re-solves LBR's bets cause.
     let searcher = (name == "search").then(|| {
-        let mut a = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(opts))
-            .expect("the search agent loads");
+        let mut a = search_on(opts, Arc::clone(&bp), &strategy, settings(opts));
         a.keep_records = true;
         Arc::new(a)
     });
@@ -504,6 +553,87 @@ fn lbr(opts: &HashMap<String, String>) {
     println!("{summary}");
     let out = need(opts, "out");
     deals.save(Path::new(&out)).expect("the deals save");
+}
+
+/// `search serve`: one decision a line (`search::serve`), until stdin ends.
+fn serve(opts: &HashMap<String, String>) {
+    use search::leaf::LeafTables;
+    use search::serve::{Server, Table};
+    let strategy = PathBuf::from(need(opts, "strategy"));
+    let threads: usize = get(opts, "threads", 4);
+    global_threads(Some(threads));
+    let name = opts
+        .get("agent")
+        .cloned()
+        .unwrap_or_else(|| "search".into());
+    let bp = Arc::new(load_blueprint(opts, &strategy));
+    let stack = stack_of(&bp);
+    let mut info = json!({"agent": name, "strategy": strategy, "threads": threads,
+                          "strategy_hash": search::leaf::file_hash(&strategy).expect("hashed"),
+                          "stack": stack});
+    let searcher = if name == "search" {
+        let settings = Settings {
+            turn_threads: threads,
+            ..settings(opts)
+        };
+        let leaf = opts
+            .get("leaf")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| leaf_path(&strategy));
+        let header = LeafTables::read_header(&leaf).unwrap_or_else(|e| {
+            eprintln!("search serve: the leaf tables {}: {e}", leaf.display());
+            std::process::exit(1)
+        });
+        if header.strategy_hash != info["strategy_hash"] {
+            eprintln!(
+                "search serve: {} was built from another strategy file",
+                leaf.display()
+            );
+            std::process::exit(1);
+        }
+        if let Err(e) = search::solve::check_lanes(header.lanes, settings.leaf_choice) {
+            eprintln!("search serve: {}: {e}", leaf.display());
+            std::process::exit(1);
+        }
+        let tables = LeafTables::load(&leaf).expect("the leaf tables load");
+        info["leaf"] = json!({"file": leaf, "header": header});
+        info["settings"] = json!({
+            "flop_target": settings.flop_target, "flop_iterations": settings.flop_iterations,
+            "turn_target": settings.turn_target, "turn_iterations": settings.turn_iterations,
+            "river_target": settings.river_target,
+            "river_iterations": settings.river_iterations, "prune": settings.prune,
+            "turn_threads": settings.turn_threads, "flop_parallel": settings.flop_parallel,
+            "leaf_choice": settings.leaf_choice.name(),
+            "play": format!("{:?}", settings.play).to_lowercase()});
+        let mut a = SearchAgent::new(Arc::clone(&bp), Some(Arc::new(tables)), settings);
+        a.keep_records = true;
+        Some(a)
+    } else if name == "blueprint" {
+        None
+    } else {
+        eprintln!("search serve: --agent search or blueprint");
+        std::process::exit(2);
+    };
+    info["resident_bytes"] = json!(blueprint::resident_bytes());
+    let strategy_ref: &dyn Strategy = match &searcher {
+        Some(a) => a,
+        None => bp.as_ref(),
+    };
+    let server = Server {
+        strategy: strategy_ref,
+        searcher: searcher.as_ref().map(|a| a as &dyn search::serve::Searcher),
+        table: Table {
+            stack,
+            ..Table::slumbot(1)
+        },
+        info,
+    };
+    eprintln!("search serve: ready ({name})");
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    server
+        .run(stdin.lock(), stdout.lock())
+        .expect("stdin and stdout work");
 }
 
 fn compare(rest: &[String]) {

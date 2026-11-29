@@ -191,6 +191,17 @@ How the trainer gets to the machine:
   files keep their place inside it), so a config names them there:
   `"abstraction": "/opt/pscloud/bundle/files/k200"`. `check` and `launch` refuse a config that
   names a path there that `TRAINER_FILES` doesn't provide.
+- `TRAINER_PYTHON_MODULE` and `TRAINER_PYTHON_PACKAGES` (optional, build mode): the trainer is a
+  Python module, such as `tools.slumbot.job`, run with `python3 -m` from the repo folders it
+  imports (their `.py` files go into the bundle at the same paths under `python/`, tests left
+  out). The built binary is installed as `/opt/pscloud/bundle/engine-bin`, and the module
+  finds it in `PSCLOUD_ENGINE_BIN`. Standard library only on the machine: nothing is installed
+  with pip.
+- `REUSE_ARTIFACTS` (optional): artifacts of earlier runs in the same bucket, as `RUN:PATTERN`
+  (such as `hu-phase7-512m:part-*.leafpart`). The supervisor puts the ones the disk lacks there
+  before the trainer starts, as it does the run's own artifacts, and never uploads them to this
+  run (unless the trainer changes them). A run whose results another run reads (the Phase 7
+  Slumbot run reads the checks run's `decision.json`) is reached this way too.
 
 The trainer's sizes can be given, and are then checked before anything is rented:
 `TRAINER_MEMORY_GB` (its peak memory, measured) against the machine type's memory (with 10% to
