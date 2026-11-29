@@ -24,9 +24,10 @@ depend on any one chat.
 2. Bug fixes for things that are plainly wrong (a misread, folding when checking is free) don't need
    a simulation, but get a regression test.
 3. Recorded human or Pluribus actions are observations, never labels of correct play.
-4. All testing and automated play stay offline or in environments we own or may use. No auto-play on
-   live sites, no detection evasion, no real-money use. The Slumbot API and the GTO Wizard Benchmark
-   count as environments we may use, subject to their terms.
+4. All testing and automated play stay offline or in environments we own or are authorized to use.
+   Live coaching is permitted only where explicitly authorized by the platform, regardless of currency.
+   No unauthorized live assistance, auto-play on live sites, or detection evasion. The Slumbot API
+   and the GTO Wizard Benchmark count as environments we may use, subject to their terms.
 
 ## Roadmap (26 Nov 2026)
 
