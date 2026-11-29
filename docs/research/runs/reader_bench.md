@@ -174,7 +174,9 @@ Never inferred: across every run, no face-down card was given a rank or a suit, 
 guess, and after a fold with your cards gone no hole cards were read
 (`app/tests/test_hole_cards.py` holds this on all 12 layouts).
 
-Proposed fixes (not made: root causes first, as Kevin asked, 29 Nov 2026):
+Proposed fixes (not made: root causes first, as Kevin asked, 29 Nov 2026). The 8 regression
+tests, failing on purpose until then and never collected by CI, are in
+`reader_bench/pending_hole_card_tests.py`; they move into `app/tests` with the fixes.
 
 1. Map a straightened read's glyph boxes back to the picture, and have the money-text check
    use the reading's anchor (already in picture pixels).
