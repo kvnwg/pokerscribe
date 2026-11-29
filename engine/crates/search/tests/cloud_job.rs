@@ -147,7 +147,7 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
     )
     .unwrap();
     let job_tables = LeafTables::load(&ckdir.join("small.leaf")).unwrap();
-    assert!(job_tables.values() == one.values());
+    assert!(job_tables.file_values() == one.file_values());
     assert_eq!(job_tables.header.strategy_hash, one.header.strategy_hash);
 
     // `search leaf` builds the same next to the strategy file, and deletes its parts;
@@ -182,7 +182,7 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
         String::from_utf8_lossy(&local.stderr)
     );
     let leaf = search::leaf_path(&strategy);
-    assert!(LeafTables::load(&leaf).unwrap().values() == one.values());
+    assert!(LeafTables::load(&leaf).unwrap().file_values() == one.file_values());
     let mut work = strategy.as_os_str().to_owned();
     work.push(".leaf-parts");
     assert!(!Path::new(&work).exists(), "the parts are deleted");

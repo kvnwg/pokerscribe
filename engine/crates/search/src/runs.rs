@@ -56,6 +56,22 @@ pub fn head_to_head(
     seed: u64,
     threads: usize,
 ) -> Result<MatchReport, String> {
+    head_to_head_with(a, b, stack, deals, seed, threads, false)
+}
+
+/// [`head_to_head`], with `shared_randomness` the arena's option: both plays of a deal draw
+/// the same random numbers seat by seat, so two agents that play alike make the same draws
+/// in the same spot and the duplicate pair cancels where they agree (for two close
+/// versions of one agent).
+pub fn head_to_head_with(
+    a: Side<'_>,
+    b: Side<'_>,
+    stack: u32,
+    deals: u64,
+    seed: u64,
+    threads: usize,
+    shared_randomness: bool,
+) -> Result<MatchReport, String> {
     let seat = |s: Side<'_>| {
         let strategy = Arc::new(Dyn(s.strategy));
         if s.answers {
@@ -68,6 +84,7 @@ pub fn head_to_head(
     let mut config = MatchConfig::heads_up(deals, seed).with_aivat();
     config.stack = stack;
     config.threads = threads;
+    config.shared_randomness = shared_randomness;
     run_match(&config, &agents).map_err(|e| e.to_string())
 }
 
@@ -305,5 +322,18 @@ pub fn bench_against<B: Bucketer + Sync + Send>(
     out.insert("decisions".into(), json!(decisions));
     out.insert("threads".into(), json!(rayon::current_num_threads()));
     out.insert("seconds".into(), json!(t0.elapsed().as_secs_f64()));
+    // How the leaf tables are held and what they take, and the process's peak memory.
+    out.insert(
+        "leaf_values".into(),
+        json!(agent.settings.leaf_values.name()),
+    );
+    out.insert(
+        "leaf_value_bytes".into(),
+        json!(agent.leaf.as_ref().map(|t| t.value_bytes())),
+    );
+    out.insert(
+        "peak_resident_bytes".into(),
+        json!(blueprint::peak_resident_bytes()),
+    );
     Value::Object(out)
 }
