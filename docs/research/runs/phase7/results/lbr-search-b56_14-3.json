@@ -1,0 +1,33 @@
+{
+  "agent": "search",
+  "hands": 1000,
+  "lbr_bb_per_100": 182.70499999999998,
+  "paper": "56 bets, rounds 1-4",
+  "se": 92.59089221728614,
+  "seconds": 105.612395273,
+  "seed": 7403,
+  "setting": "b56_14",
+  "solves": {
+    "flop": {
+      "resolves": 1243,
+      "solve_ms_max": 103667.073878,
+      "solve_ms_p50": 110.634224,
+      "solve_ms_p95": 312.57719899999995,
+      "solves": 2821
+    },
+    "river": {
+      "resolves": 6,
+      "solve_ms_max": 15.371419000000001,
+      "solve_ms_p50": 4.964211,
+      "solve_ms_p95": 12.448882,
+      "solves": 174
+    },
+    "turn": {
+      "resolves": 192,
+      "solve_ms_max": 2091.389359,
+      "solve_ms_p50": 965.657942,
+      "solve_ms_p95": 1861.9607039999999,
+      "solves": 531
+    }
+  }
+}

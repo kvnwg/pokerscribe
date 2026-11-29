@@ -74,7 +74,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `tools/slumbot/`: Slumbot benchmark; `tools/b0_arena.py`: B0 against Rust agents; `tools/phh/`:
   hand histories, shelved. Each has a README or docstring.
 
-## Status, 28 Nov 2026
+## Status, 29 Nov 2026
 
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
@@ -95,9 +95,11 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
   `experiments.md`, Phase 5; `runs/phase5_gate/`.
 - **Phase 6** done, gate passed: the heads-up 200bb blueprint (512M iterations) beats the 1M file
   by +147.7 ± 3.9 bb/100 and B0 by +16.3 ± 4.1. `experiments.md`, Phase 6; `runs/phase6/`.
-- **Next, Phase 7**: depth-limited search on every postflop decision (Modicum) on this blueprint.
-  Gate: beat the blueprint by 2.5 SE, a luck-adjusted Slumbot match, the GTO Wizard Benchmark.
-  Groundwork: `experiments.md`. Plan (pre-registered) and runbook: `runs/phase7/`.
+- **Phase 7, in progress**: depth-limited search on every postflop decision (Modicum) on this
+  blueprint. Gate: beat the blueprint by 2.5 SE, a luck-adjusted Slumbot match, the GTO Wizard
+  Benchmark. The first condition passed (29 Nov 2026): +20.9 ± 3.9 bb/100 on AIVAT, z +5.30,
+  repeated at z +5.07, LBR wins less against it. Slumbot and GTO Wizard are next.
+  `experiments.md`, "Phase 7: the gate run"; `runs/phase7/results/`.
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 
 Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and
