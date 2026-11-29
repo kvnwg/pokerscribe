@@ -537,8 +537,20 @@ def score(res, view: TableView, lay: Layout, meta: dict) -> FrameScore:
     lay_seats = res.layout.seats
     lay_seat_of = _match_plates([s.center for s in lay_seats], plates)
     others: Dict[int, List] = defaultdict(list)
+    drawn = [("board", j, b) for j, b in enumerate(meta["board_boxes"])] + \
+            [("your", j, b) for j, b in enumerate(meta["hero_boxes"])]
     for r in res.layout.other_cards:
-        nearest = min(range(n), key=lambda i: (plates[i][0] - r.center[0]) ** 2 + (plates[i][1] - r.center[1]) ** 2)
+        cx, cy = r.center
+        on = [(where, j) for where, j, (x, y, w, h) in drawn
+              if x * k <= cx <= (x + w) * k and y * k <= cy <= (y + h) * k]
+        if on:
+            # a board card or one of yours, read but not taken as one (already counted missed
+            # there): not a seat's card, face down or shown
+            where, j = on[0]
+            sc.failures.append((f"{where} cards", f"{where} card {j + 1} read as {r.code or r.guess} but not taken "
+                                f"as a {'board card' if where == 'board' else 'card of yours'}"))
+            continue
+        nearest = min(range(n), key=lambda i: (plates[i][0] - cx) ** 2 + (plates[i][1] - cy) ** 2)
         others[nearest].append(r)
     for i in range(1, n):
         s = view.seats[i]

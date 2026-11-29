@@ -90,6 +90,24 @@ def test_a_back_read_as_a_card_is_counted_as_made_up():
     assert any("face-down" in d for _, d in sc.failures)
 
 
+def test_a_board_card_read_outside_the_board_is_not_a_face_down_card():
+    """A board card the reader didn't group with the board lands among "other" cards; it is
+    a board card missed, never a back read as a card at the nearest seat."""
+    lay = layouts()["wireframe"]
+    view = rb.TableView([rb.SeatView("You", 100.0), rb.SeatView("Other", 100.0)], ["As", "Kd"], ["8c", "2h", "7c"],
+                        10.0, 0, 1)
+    img, meta = render(view, lay)
+    st = GameState(players=[Player(seat=0, is_hero=True)])
+    seats = [SimpleNamespace(center=(p[0], p[1]), has_cards=True) for p in meta["plates"]]
+    x, y, w, h = meta["board_boxes"][0]
+    res = SimpleNamespace(state=st, hero_readings=[None, None], board_readings=[],
+                          layout=SimpleNamespace(seats=seats, other_cards=[_reading("8c", "8c", (x, y, w, h))]))
+    sc = rb.score(res, view, lay, meta)
+    assert sc.tallies["face-down card"].made_up == 0 and sc.tallies["face-down card"].right == 1
+    assert sc.tallies["board cards"].missed == 3
+    assert any("not taken as a board card" in d for _, d in sc.failures)
+
+
 @needs_ocr
 def test_a_known_table_scores_right():
     rec = TableRecognizer(CardRecognizer(), RapidOcrEngine(), threshold=0.70)
