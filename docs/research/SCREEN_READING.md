@@ -281,6 +281,19 @@ saved; an unreadable file is kept aside, never written over). Tests: `app/tests/
 given two profiles, two players given one) and `--churn N` makes an opponent leave every N hands
 and a newcomer, or someone who left, sit down in that seat.
 
+## Reader benchmark (29 Nov)
+
+`tools/reader_bench.py` measures the reader alone, offline, with the strategy engine not
+loaded: accuracy for card ranks, suits, your cards, board cards, cards shown at other seats,
+face-down cards (a back read as a card, even as a guess, is never allowed), cards held or not,
+stacks, bets, button amounts, positions, the pot, your turn and seats found, each as right,
+wrong, missed and made up, with "wrong, sure" (what the app would use as a fact) counted apart,
+then by what was varied, then the failures with their pictures. Three modes: our 12 layouts
+(`known`); tables nobody drew by hand (`unseen`: random geometry, colours, fonts, decks drawn
+in rank fonts the templates were never built from, amount formats, plates or pictures, then
+lighting, contrast, gamma, blur, noise, clutter, JPEG); and your cards with one thing changed
+at a time (`holecards`). Runs and the four hole-card causes it found: `runs/reader_bench.md`.
+
 ## Next
 
 The two missing checks (step 10: "Total pot = Pot + bets" and the Call amount don't block

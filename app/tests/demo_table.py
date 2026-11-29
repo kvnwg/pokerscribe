@@ -104,6 +104,12 @@ class Layout:
     hand_id_fmt: str = "# {n:,} · log"
     rim: int = 6  # width of the felt's edge
     hero_overlap: float = 0.0  # avatar: share of your cards' height drawn over your picture
+    # your two cards: the share of the first card's width the second covers, each card's tilt in
+    # degrees (fanned: the left one leans left), and how much darker they are drawn after you
+    # folded (0: not dimmed). Used by tools/reader_bench.py's unseen layouts.
+    hero_card_overlap: float = 0.0
+    hero_card_tilt: float = 0.0
+    folded_card_dim: float = 0.0
     unit: float = 1.0  # every amount drawn times this (blinds 5/10 when 5)
 
 
@@ -395,6 +401,38 @@ def _hand_strength(cards: List[str], board: List[str]) -> str:
     return "High Card"
 
 
+def _hero_step(lay: Layout, hw: int) -> int:
+    """From your first card's left edge to the second's."""
+    if lay.hero_card_overlap:
+        return max(1, int(round(hw * (1.0 - lay.hero_card_overlap))))
+    return hw + 6
+
+
+def _hero_cards(img, view: TableView, lay: Layout, hx: int, hy: int, hw: int, hh: int, step: int, meta: dict) -> None:
+    """Your cards, side by side or overlapping, upright or fanned, dimmed once you folded."""
+    th = replace(lay.deck, card_w=hw, card_h=hh)
+    n = len(view.hero_cards)
+    dim = lay.folded_card_dim if (view.seats and not view.seats[0].has_cards) else 0.0
+    for k, c in enumerate(view.hero_cards):
+        x, y = hx + k * step, hy
+        angle = lay.hero_card_tilt * (1.0 - 2.0 * k / (n - 1)) if n > 1 else 0.0  # left card leans left
+        if not angle and not dim:
+            meta["hero_boxes"].append(draw_card(img, c, x, y, th))
+            continue
+        pad = int(0.35 * hh)
+        tile = Image.new("RGBA", (hw + 2 * pad, hh + 2 * pad), (0, 0, 0, 0))
+        draw_card(tile, c, pad, pad, th)
+        if dim:
+            r, g, b, a = tile.split()
+            rgb = Image.merge("RGB", (r, g, b)).point(lambda v: int(v * (1.0 - dim)))
+            tile = Image.merge("RGBA", (*rgb.split(), a))
+        if angle:
+            tile = tile.rotate(angle, resample=Image.BICUBIC, center=(pad + hw / 2, pad + hh))
+        img.paste(tile, (x - pad, y - pad), tile)
+        bx0, by0, bx1, by1 = tile.getbbox() or (pad, pad, pad + hw, pad + hh)
+        meta["hero_boxes"].append((x - pad + bx0, y - pad + by0, bx1 - bx0, by1 - by0))
+
+
 def _avatar_seat(img, d, view: TableView, lay: Layout, i: int, s: SeatView, ax: float, ay: float, cx: float,
                  cy: float, font, bold, small, meta: dict) -> None:
     """One player drawn as a round picture with the name and stack by it."""
@@ -408,15 +446,13 @@ def _avatar_seat(img, d, view: TableView, lay: Layout, i: int, s: SeatView, ax: 
     # cards: yours above the picture (or beside it), backs or shown cards beside it
     if hero and view.hero_cards:
         hw, hh = int(th.card_w * lay.hero_card_scale), int(th.card_h * lay.hero_card_scale)
-        hth = replace(th, card_w=hw, card_h=hh)
-        step = hw + 6
+        step = _hero_step(lay, hw)
         if lay.name_above:
             hx, hy = int(ax + r + 8), int(ay - hh / 2 - 0.1 * hh)
         else:
             hx, hy = int(ax - (hw + step) / 2), int(ay - r - hh - 4 + lay.hero_overlap * hh)
         if not lay.hero_overlap:
-            for k, c in enumerate(view.hero_cards):
-                meta["hero_boxes"].append(draw_card(img, c, hx + k * step, hy, hth))
+            _hero_cards(img, view, lay, hx, hy, hw, hh, step, meta)
     elif s.shown and not hero:
         sw, sh = int(th.card_w * 0.8), int(th.card_h * 0.8)
         sth = replace(th, card_w=sw, card_h=sh)
@@ -447,8 +483,7 @@ def _avatar_seat(img, d, view: TableView, lay: Layout, i: int, s: SeatView, ax: 
         lvf = _font(find_font(*TEXT_BOLD_FONTS), int(ts * 0.62))
         d.text((lx, ly), str(level_of(s.name, lay)), font=lvf, fill=(255, 255, 255), anchor="mm")
     if hero and view.hero_cards and lay.hero_overlap:  # your cards lie over your picture
-        for k, c in enumerate(view.hero_cards):
-            meta["hero_boxes"].append(draw_card(img, c, hx + k * step, hy, hth))
+        _hero_cards(img, view, lay, hx, hy, hw, hh, step, meta)
     # name and stack
     name = _shown_name(s.name, lay)
     stack = "All in" if s.all_in and s.stack <= 0 else amount_text(s.stack, lay)
@@ -678,12 +713,10 @@ def render(view: TableView, lay: Layout) -> Tuple[np.ndarray, dict]:
         # cards first so the plate overlaps them a little
         if hero and view.hero_cards:
             hw, hh = int(th.card_w * lay.hero_card_scale), int(th.card_h * lay.hero_card_scale)
-            hth = replace(th, card_w=hw, card_h=hh)
-            step = hw + 6
+            step = _hero_step(lay, hw)
             hx = int(sx - (hw + step) / 2)
             hy = int(y0 - hh + 4)
-            for k, c in enumerate(view.hero_cards):
-                meta["hero_boxes"].append(draw_card(img, c, hx + k * step, hy, hth))
+            _hero_cards(img, view, lay, hx, hy, hw, hh, step, meta)
         elif s.shown and not hero:
             sw, sh = int(th.card_w * 0.8), int(th.card_h * 0.8)
             sth = replace(th, card_w=sw, card_h=sh)

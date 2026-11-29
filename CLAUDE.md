@@ -57,6 +57,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `tools/fetch_reads.py`, `tools/replay_reads.py`: Kevin's saved reads (see Reader work below).
 - `tools/selftest.py`: plays our demo table (`app/tests/demo_table.py`) and checks every read and
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
+- `tools/reader_bench.py`: the reader alone (no strategy), accuracy by category on our layouts,
+  on random unseen layouts and for hole cards one change at a time. Log: `runs/reader_bench.md`.
 - `app/recognition/table_model.py`, `relations.py`, `with_claude.py`: the one table model every
   reader fills in, its 25 rules (what is where relative to what), and settling the local read
   with Claude's (`app/ai/table_reader.py`, numbers and names only, off by default). Who is who
