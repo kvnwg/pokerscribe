@@ -11,12 +11,14 @@ and luck.py), and says where they differ:
 
 - the config: its fingerprint against the job's (the files here must be the ones launched);
 - the reproduction: match-reproduce.json against Phase 7's match-01.json in the repo, by the
-  same-play rule; then the layout and preflop chunks against it;
+  rule checks.json names (``no_harm_rule``: the same play, or exact), and whether it is bit for
+  bit the same; then the layout and preflop chunks against it;
 - preflop LBR: the paired comparisons pooled with equal weights, z against preflop.pass_z, on
   the first seeds and then the fresh ones; and, reported, the gate agent's LBR runs on seeds
   7401 to 7410 beside Phase 7's own;
 - f16: the chunks pooled, on AIVAT unless a decision is unexplained, against z and the margin;
-- what the Slumbot run plays (decision.json's slumbot_agent), from the passes;
+- what the Slumbot run plays (decision.json's slumbot_agent, and slumbot_slots, the slots
+  whose tables and prepare it needs), from the passes;
 - the Slumbot pilot and match from every hand of the logs: the measures, the pilot's choice,
   the match's reading on it (and "not behind", z above -2.5, beside it), the edge it could
   detect (2.5 SE), and each decision's draw against the action the log says was taken.
@@ -88,19 +90,29 @@ class Reader:
         out = {"fingerprint": dec.get("fingerprint")}
         md = self.md
         md += ["# Phase 7: the bundled checks", ""]
+        rule = cfg.get("no_harm_rule", "same_play")
+        exact = rule == "exact"
+        if dec.get("no_harm_rule", "same_play") != rule:
+            self.differ(f"no_harm_rule: checks.json says {rule}, the job used "
+                        f"{dec.get('no_harm_rule')}")
+        out["no_harm_rule"] = rule
         rep = maybe(folder, "match-reproduce.json")
         ref = load(self.reference)
-        diffs = same_play(ref, rep) if rep else ["no match-reproduce.json"]
+        diffs = same_play(ref, rep, exact) if rep else ["no match-reproduce.json"]
+        bits = rep is not None and not same_play(ref, rep, exact=True)
         out["reproduced"] = not diffs
+        out["reproduced_bit_for_bit"] = bits
         if out["reproduced"] != dec.get("reproduced"):
             self.differ(f"reproduce: the rule says {out['reproduced']}, the job "
                         f"{dec.get('reproduced')}")
         md += [f"- **Reproduce** (seed {cfg['reproduce']['seed']}, "
                f"{cfg['reproduce']['deals']} deals): "
                + ("the same play as Phase 7's match-01.json" if not diffs else
-                  f"differs: {'; '.join(diffs[:5])}"),
+                  f"differs: {'; '.join(diffs[:5])}")
+               + f" ({'bit for bit' if bits else 'not bit for bit'}; rule: {rule})",
                ""]
         agent = list(cfg["agent"])
+        slots = {}
         if not diffs:
             for slot in ("layout", "preflop"):
                 s = cfg.get(slot)
@@ -108,13 +120,15 @@ class Reader:
                     md.append(f"- **{slot.capitalize()}**: slot empty, skipped")
                     continue
                 r = maybe(folder, f"match-{slot}.json")
-                d = same_play(rep, r) if r else [f"no match-{slot}.json"]
+                d = same_play(rep, r, exact) if r else [f"no match-{slot}.json"]
+                bit = r is not None and not same_play(rep, r, exact=True)
                 if slot == "layout":
                     passes = not d
                     speed = rep["timing"]["seconds"] / r["timing"]["seconds"] if r else None
                     md.append(f"- **Layout**: {'the same play' if passes else 'differs'}"
+                              + (" (bit for bit)" if bit else "")
                               + (f", {speed:.2f} times as fast" if speed else ""))
-                    out["layout"] = {"passes": passes, "speed_up": speed}
+                    out["layout"] = {"passes": passes, "speed_up": speed, "bit_identical": bit}
                     if passes != (dec.get("layout") or {}).get("passes"):
                         self.differ("layout: the job's pass differs")
                 else:
@@ -125,9 +139,10 @@ class Reader:
                         if passes:
                             rpt = self.lbr(folder, s, "repeat_seeds")
                             passes = rpt is not None and rpt["z"] <= s["pass_z"]
-                    out["preflop"] = {"no_harm": not d, "lbr": lbr, "repeat": rpt,
-                                      "passes": passes}
-                    md.append(f"- **Preflop**: no harm {'yes' if not d else 'no'}; LBR with "
+                    out["preflop"] = {"no_harm": not d, "no_harm_bit_identical": bit,
+                                      "lbr": lbr, "repeat": rpt, "passes": passes}
+                    md.append(f"- **Preflop**: no harm {'yes' if not d else 'no'}"
+                              f"{' (bit for bit)' if bit else ''}; LBR with "
                               f"minus without "
                               + (f"{lbr['a_minus_b']:+.1f} ± {lbr['se']:.1f} (z {lbr['z']:+.2f})"
                                  if lbr else "not played")
@@ -137,10 +152,15 @@ class Reader:
                         self.differ("preflop: the job's pass differs")
                 if passes:
                     agent += s["args"]
+                    slots[slot] = s
             if dec.get("slumbot_agent") != agent:
                 self.differ(f"slumbot_agent: the rule gives {agent}, the job "
                             f"{dec.get('slumbot_agent')}")
+            if (dec.get("slumbot_slots") or {}) != slots:
+                self.differ(f"slumbot_slots: the rule gives {sorted(slots)}, the job "
+                            f"{sorted(dec.get('slumbot_slots') or {})}")
             out["slumbot_agent"] = agent
+            out["slumbot_slots"] = sorted(slots)
             md += ["", f"The Slumbot run plays: `{' '.join(agent)}`", ""]
             f16 = cfg.get("f16")
             if f16:

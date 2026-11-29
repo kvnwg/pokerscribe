@@ -10,14 +10,18 @@ sets when TRAINER_PYTHON_MODULE names this module). The config's ``stage`` picks
 
 1. ``leaf``: the leaf table file put together from the parts already on the disk (another
    run's, through REUSE_ARTIFACTS). A part missing or not matching ends the job: it never
-   builds parts.
+   builds parts. The tables go in ``leaf/`` beside a link to the strategy file, under the
+   names the engine looks for (``<strategy file name>.leaf``, and ``.pfleaf`` for a slot's
+   preflop tables), so every command loads them as ``search`` does by itself (no ``--leaf``).
 2. ``reproduce``: the gate agent against the blueprint on Phase 7's first gate chunk
    (``match-reproduce.json``), the same play as Phase 7's ``match-01.json`` (``same_play``).
    If not, the job ends there: nothing else is judged and no Slumbot match may start.
 3. ``layout`` (a slot for the faster leaf table layout): the same chunk with its options,
    the same play again. It decides whether the Slumbot match uses them.
-4. ``preflop`` (a slot for preflop search of off-menu raises): the same chunk with its options,
-   the same play (no harm: the blueprint never raises off the menu, so nothing may change);
+4. ``preflop`` (a slot for preflop search of off-menu raises): its preflop leaf tables built
+   (``leaf_tables``, a leaf job with flop starts; the parts are kept as artifacts,
+   ``preflop-part-K.leafpart``, for a new machine and for the Slumbot run), then the same
+   chunk with its options, the same play (no harm: the blueprint never raises off the menu);
    then LBR against the gate agent and against it with the option, on the same seeds, paired
    (``compare-preflop-K.json``), and again on fresh seeds. It decides whether the Slumbot
    match uses the option.
@@ -26,12 +30,18 @@ sets when TRAINER_PYTHON_MODULE names this module). The config's ``stage`` picks
    chunks, judged no worse. Reported; it decides nothing for the Slumbot match.
 
 **slumbot** (``slumbot.json``): ``decision.json`` must be on the disk (the checks run's,
-through REUSE_ARTIFACTS) and say the reproduction passed. Then the leaf table, ``search serve``
+through REUSE_ARTIFACTS) and say the reproduction passed. Then the leaf table, the tables and
+``prepare`` of each slot the match plays (``slumbot_slots``; their parts from the checks run,
+never built here), ``search serve``
 with ``decision.json``'s agent, a pilot (its own hands, never pooled) that picks the luck
 measure with the smallest SE (``luck.py``), and the match on that measure. The hands go to
 ``slumbot-<stage>-NNN.jsonl`` (``segment_hands`` each, so an upload stays small), one request a
 second at most (``SlumbotClient``). The API token is ``slumbot.token`` in D: never an artifact
 and never in a log.
+
+"The same play" (checks 1, 2 and 3a) is ``same_play``: everything that follows from the actions
+played equal, AIVAT to 1e-6 bb/100 (``no_harm_rule`` "same_play", the default), or every figure
+equal (``no_harm_rule`` "exact"). Whether a result is bit for bit the same is recorded either way.
 
 Every result is written whole (a hidden temporary name, then a rename) and found again on a
 restart, so a step done is never played again. ``job.ckpt`` holds the config's fingerprint and
@@ -70,7 +80,7 @@ TOKEN_FILE = "slumbot.token"
 EXIT_STOPPED = 75
 MAX_ABORTS_IN_A_ROW = 3
 LEAF_DIR = "leaf"
-TABLE_NAME = "gate.leaf"
+RULES = ("same_play", "exact")
 # AIVAT figures are sums of the agents' chances, which a re-solve can change in the last bits
 # (the parallel flop solver's order of sums), so they are compared to this, in bb/100. The rest
 # of a report follows from the actions played and must be the same (to rounding).
@@ -116,6 +126,25 @@ def side_b(args: Sequence[str]) -> List[str]:
     return [f"--b-{a[2:]}" if str(a).startswith("--") else str(a) for a in args]
 
 
+def leaf_with_preflop(args: Sequence[str]) -> Optional[str]:
+    """Which side of an engine command line has ``--leaf FILE`` with ``--preflop on``, if one
+    does. ``--leaf`` loads the agent through ``SearchAgent::with_leaf_file``, which doesn't load
+    the preflop leaf tables (``<strategy>.pfleaf``) as ``with_leaf_tables`` does since PR 58,
+    so the agent would play the blueprint before the flop without a word. Side B
+    (``--against search``) has side A's options unless its own ``--b-NAME`` replace them."""
+    a, b = {}, {}
+    args = [str(x) for x in args]
+    for i, x in enumerate(args):
+        if x.startswith("--"):
+            value = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else ""
+            (b if x.startswith("--b-") else a)[x[4:] if x.startswith("--b-") else x[2:]] = value
+    sides = {"A": a, "B": dict(a, **b)}
+    for name, o in sides.items():
+        if o.get("preflop") == "on" and "leaf" in o:
+            return name
+    return None
+
+
 # --- reading match reports ------------------------------------------------------------------------
 
 def agent_of(report: dict, name: str) -> dict:
@@ -131,10 +160,11 @@ def _close(a, b, tol) -> bool:
     return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
 
 
-def same_play(ref: dict, new: dict) -> List[str]:
+def same_play(ref: dict, new: dict, exact: bool = False) -> List[str]:
     """How ``new`` differs from ``ref`` beyond what a re-solve may change: the deals, the seed,
     each agent's counts, plain and all-in-equity figures by seat (to rounding), and AIVAT to
-    AIVAT_TOLERANCE bb/100. An empty list: the same play."""
+    AIVAT_TOLERANCE bb/100 (with ``exact``, every figure equal). An empty list: the same play."""
+    ftol, atol = (0.0, 0.0) if exact else (FLOAT_TOLERANCE, AIVAT_TOLERANCE)
     out = []
     for key in ("deals", "hands"):
         if ref.get(key) != new.get(key):
@@ -151,12 +181,12 @@ def same_play(ref: dict, new: dict) -> List[str]:
             if a.get(key) != b.get(key):
                 out.append(f"{name}.{key}: {a.get(key)} then {b.get(key)}")
         for key in ("actual_bb_per_100", "actual_se", "bb_per_100", "se", "plain_se"):
-            if not _close(a.get(key), b.get(key), FLOAT_TOLERANCE):
+            if not _close(a.get(key), b.get(key), ftol):
                 out.append(f"{name}.{key}: {a.get(key)} then {b.get(key)}")
         for sa, sb in zip(a.get("by_seat") or [], b.get("by_seat") or []):
             for key in ("bb_per_100", "se"):
                 if sa.get("hands") != sb.get("hands") or \
-                        not _close(sa.get(key), sb.get(key), FLOAT_TOLERANCE):
+                        not _close(sa.get(key), sb.get(key), ftol):
                     out.append(f"{name}.by_seat[{sa.get('seat')}].{key}: {sa.get(key)} then "
                                f"{sb.get(key)}")
         va, vb = a.get("aivat") or {}, b.get("aivat") or {}
@@ -165,7 +195,7 @@ def same_play(ref: dict, new: dict) -> List[str]:
                 out.append(f"{name}.aivat.{key}: {va.get(key)} then {vb.get(key)}")
         for key in ("bb_per_100", "se", "minus_main", "minus_main_se"):
             x, y = va.get(key), vb.get(key)
-            if (x is None) != (y is None) or (x is not None and abs(x - y) > AIVAT_TOLERANCE):
+            if (x is None) != (y is None) or (x is not None and abs(x - y) > atol):
                 out.append(f"{name}.aivat.{key}: {x} then {y}")
     return out
 
@@ -225,10 +255,15 @@ class Job:
         self.child: Optional[subprocess.Popen] = None
         text = config_text if config_text is not None else json.dumps(config, sort_keys=True)
         self.fingerprint = hashlib.sha256(text.encode()).hexdigest()[:16]
-        self.table = os.path.join(self.dir, LEAF_DIR, TABLE_NAME)
-        self.places = {"engine": engine, "strategy": config["strategy"],
+        # A link to the strategy file in leaf/, with the tables beside it under the names the
+        # engine looks for: <name>.leaf (the gate's), <name>.pfleaf (a slot's preflop tables).
+        self.strategy = os.path.join(self.dir, LEAF_DIR, os.path.basename(config["strategy"]))
+        self.table = self.strategy + ".leaf"
+        self.places = {"engine": engine, "strategy": self.strategy,
+                       "strategy_file": config["strategy"],
                        "tables": config.get("tables") or "", "table": self.table,
                        "dir": self.dir}
+        self.rule = config.get("no_harm_rule", "same_play")
 
     # --- plumbing ---
     def say(self, **kv) -> None:
@@ -272,6 +307,10 @@ class Job:
         ``watch``). SIGTERM stops it, and raises Stopped."""
         if self.stop.is_set():
             raise Stopped()
+        side = leaf_with_preflop(args)
+        if side:
+            raise Failed(f"side {side} has --leaf with --preflop on: that loader leaves out the "
+                         f"preflop leaf tables (put the tables beside the strategy link instead)")
         cmd = [self.engine_bin] + [str(a) for a in args]
         self.log("running " + " ".join(cmd[1:3]) + " ...")
         self.child = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=self.err, text=True)
@@ -300,10 +339,10 @@ class Job:
         return fill(list(self.cfg.get("agent") or []) + list(extra), self.places)
 
     def common(self) -> List[str]:
-        out = ["--strategy", self.cfg["strategy"]]
+        out = ["--strategy", self.strategy]
         if self.cfg.get("tables"):
             out += ["--tables", self.cfg["tables"]]
-        return out + ["--leaf", self.table]
+        return out
 
     # --- the run ---
     def run(self) -> int:
@@ -330,6 +369,9 @@ class Job:
             if read_json(self.dir, "end.json") is not None:
                 self.say(event="done", end=read_json(self.dir, "end.json").get("end"))
                 return 0
+        if self.rule not in RULES:
+            self.log(f"no_harm_rule {self.rule!r}: one of {', '.join(RULES)}")
+            return 2
         self.checkpoint("start")
         self.say(event="resumed" if have else "started", fingerprint=self.fingerprint,
                  stage=self.cfg["stage"])
@@ -352,13 +394,58 @@ class Job:
             return 1
         return 0
 
-    # --- the leaf table ---
+    # --- the leaf tables ---
+    def link_strategy(self) -> None:
+        """``leaf/<strategy file name>``: a link to the strategy file, which the tables sit
+        beside (``search`` finds ``<strategy>.leaf`` and ``<strategy>.pfleaf`` there)."""
+        os.makedirs(os.path.dirname(self.strategy), exist_ok=True)
+        target = os.path.abspath(self.cfg["strategy"])
+        if os.path.islink(self.strategy) and os.readlink(self.strategy) == target:
+            return
+        tmp = self.strategy + ".link.tmp"
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
+        os.symlink(target, tmp)
+        os.replace(tmp, self.strategy)
+
+    def leaf_job(self, sub: str, job: dict, build: bool,
+                 keep: Optional[Callable[[], None]] = None) -> Optional[dict]:
+        """The engine's leaf job (``--config``, ``--checkpoint-dir sub``). With ``build`` false
+        it is stopped as soon as it says parts are missing, and its start line is returned;
+        None when the table file was written. ``keep`` runs at each progress line and at the
+        end (to keep the parts done as artifacts)."""
+        with open(os.path.join(sub, "leaf-job.json"), "w", encoding="utf-8") as f:
+            json.dump(job, f, indent=1)
+        args = ["--config", os.path.join(sub, "leaf-job.json"), "--checkpoint-dir", sub]
+        if os.path.exists(os.path.join(sub, "leaf.ckpt")):
+            args.append("--resume")
+        short = {}
+
+        def watch(line):
+            if keep:
+                keep()
+            if not build and line.get("event") in ("started", "resumed") and \
+                    line.get("parts_done", 0) < line.get("parts", 0):
+                short.update(line)
+                if self.child is not None:
+                    self.child.kill()
+
+        try:
+            self.run_engine(args, watch=watch)
+        except Failed:
+            if not short:
+                raise
+        if keep:
+            keep()
+        return short or None
+
     def leaf(self) -> None:
-        """The table file from the parts on the disk; never a part built."""
+        """The gate's table file from the parts on the disk; never a part built."""
         self.checkpoint("leaf")
         lc = self.cfg["leaf"]
         sub = os.path.join(self.dir, LEAF_DIR)
         os.makedirs(sub, exist_ok=True)
+        self.link_strategy()
         done = os.path.join(sub, ".assembled")
         if os.path.exists(done) and os.path.exists(self.table):
             return
@@ -371,33 +458,69 @@ class Job:
             if not os.path.exists(dest):
                 os.link(p, dest)
         job = {"strategy": self.cfg["strategy"], "deals": lc["deals"], "seed": lc["seed"],
-               "lanes": lc["lanes"], "part_nodes": lc["part_nodes"], "out": TABLE_NAME}
+               "lanes": lc["lanes"], "part_nodes": lc["part_nodes"],
+               "out": os.path.basename(self.table)}
         if self.cfg.get("tables"):
             job["tables"] = self.cfg["tables"]
-        with open(os.path.join(sub, "leaf-job.json"), "w", encoding="utf-8") as f:
-            json.dump(job, f, indent=1)
-        args = ["--config", os.path.join(sub, "leaf-job.json"), "--checkpoint-dir", sub]
-        if os.path.exists(os.path.join(sub, "leaf.ckpt")):
-            args.append("--resume")
-        bad = {}
-
-        def watch(line):
-            if line.get("event") in ("started", "resumed") and \
-                    line.get("parts_done", 0) < line.get("parts", 0):
-                bad.update(line)
-                if self.child is not None:
-                    self.child.kill()
-
-        try:
-            self.run_engine(args, watch=watch)
-        except Failed:
-            if not bad:
-                raise
-        if bad:
-            raise Refused(f"only {bad.get('parts_done')} of {bad.get('parts')} reused leaf "
+        short = self.leaf_job(sub, job, build=False)
+        if short:
+            raise Refused(f"only {short.get('parts_done')} of {short.get('parts')} reused leaf "
                           f"parts match this strategy file and leaf config: not rebuilding them")
         open(done, "w").close()
         self.say(step="leaf", event="leaf table ready", bytes=os.path.getsize(self.table))
+
+    def slot_tables(self, name: str, slot: dict, build: bool) -> None:
+        """A slot's own leaf tables (``leaf_tables``: a leaf job with flop starts, the preflop
+        search's), as ``<strategy>.pfleaf`` beside the strategy link. Built in
+        ``tables-NAME/``; each part done is kept at the top as ``NAME-part-K.leafpart``, an
+        artifact, so a new machine and the Slumbot run (REUSE_ARTIFACTS) find it. With
+        ``build`` false (the Slumbot run) every part must be there: the job puts the file
+        together and never builds."""
+        spec = slot.get("leaf_tables")
+        if not spec:
+            return
+        start = spec.get("start", "flop")
+        if start != "flop":
+            raise Failed(f"{name}.leaf_tables: start {start!r}; only flop (the turn tables are "
+                         f"the gate's)")
+        self.link_strategy()
+        target = self.strategy + ".pfleaf"
+        sub = os.path.join(self.dir, f"tables-{name}")
+        os.makedirs(sub, exist_ok=True)
+        done = os.path.join(sub, ".assembled")
+        if os.path.exists(done) and os.path.exists(target):
+            return
+        prefix = f"{name}-"
+        for p in glob.glob(os.path.join(self.dir, f"{prefix}part-*.leafpart")):
+            dest = os.path.join(sub, os.path.basename(p)[len(prefix):])
+            if not os.path.exists(dest):
+                os.link(p, dest)
+
+        def keep():
+            for p in glob.glob(os.path.join(sub, "part-*.leafpart")):
+                dest = os.path.join(self.dir, prefix + os.path.basename(p))
+                if not os.path.exists(dest):
+                    os.link(p, dest)
+
+        out = os.path.basename(target)
+        job = {"strategy": self.cfg["strategy"], "start": "flop", "deals": spec["deals"],
+               "seed": spec["seed"], "lanes": spec["lanes"],
+               "part_nodes": spec.get("part_nodes", 256), "out": out}
+        if self.cfg.get("tables"):
+            job["tables"] = self.cfg["tables"]
+        self.checkpoint(f"{name}-tables")
+        t0 = time.time()
+        short = self.leaf_job(sub, job, build, keep)
+        if short:
+            raise Refused(f"only {short.get('parts_done')} of {short.get('parts')} parts of the "
+                          f"{name} slot's leaf tables are on the disk (REUSE_ARTIFACTS, "
+                          f"{prefix}part-*.leafpart): not building them on this machine")
+        if os.path.lexists(target):
+            os.unlink(target)
+        os.link(os.path.join(sub, out), target)
+        open(done, "w").close()
+        self.say(step=name, event="leaf tables ready", file=out, bytes=os.path.getsize(target),
+                 seconds=round(time.time() - t0, 1))
 
     def prepare(self, name: str, slot: dict) -> None:
         """A slot's ``prepare`` command (a table to convert, say), once a machine."""
@@ -478,16 +601,19 @@ class Job:
         with open(rep_cfg["reference"], encoding="utf-8") as f:
             reference = json.load(f)
         decision = {"stage": "checks", "fingerprint": self.fingerprint,
-                    "gate_agent": self.agent_args(), "reproduced": None,
-                    "layout": None, "preflop": None, "f16": None}
+                    "gate_agent": self.agent_args(), "no_harm_rule": self.rule,
+                    "reproduced": None, "layout": None, "preflop": None, "f16": None}
+        exact = self.rule == "exact"
 
         # 1. The gate agent plays Phase 7's first chunk as it did.
         self.checkpoint("reproduce")
         rep = self.match("reproduce", rep_cfg["deals"], rep_cfg["seed"], self.agent_args())
-        diffs = same_play(reference, rep)
+        diffs = same_play(reference, rep, exact)
         decision["reproduced"] = not diffs
         write_json(self.dir, "check-reproduce.json", {
-            "passes": not diffs, "differences": diffs[:100], "reference": rep_cfg["reference"],
+            "passes": not diffs, "differences": diffs[:100], "rule": self.rule,
+            "bit_identical": not same_play(reference, rep, exact=True),
+            "reference": rep_cfg["reference"],
             "seconds": rep["timing"]["seconds"],
             "reference_seconds": reference["timing"]["seconds"]})
         if diffs:
@@ -497,32 +623,38 @@ class Job:
                       "differences": diffs[:20]})
             return
         slumbot_agent = self.agent_args()
+        slumbot_slots = {}
 
         # 2. The faster layout: the same play, faster.
         lay = cfg.get("layout")
         if lay:
             self.checkpoint("layout")
+            self.slot_tables("layout", lay, build=True)
             self.prepare("layout", lay)
             r = self.match("layout", rep_cfg["deals"], rep_cfg["seed"],
                            self.agent_args(lay["args"]))
-            d = same_play(rep, r)
+            d = same_play(rep, r, exact)
             decision["layout"] = {"passes": not d, "differences": d[:100],
+                                  "bit_identical": not same_play(rep, r, exact=True),
                                   "args": fill(lay["args"], self.places),
                                   "seconds": r["timing"]["seconds"],
                                   "speed_up": rep["timing"]["seconds"] / r["timing"]["seconds"]}
             write_json(self.dir, "check-layout.json", decision["layout"])
             if not d:
                 slumbot_agent += fill(lay["args"], self.places)
+                slumbot_slots["layout"] = lay
 
         # 3. Preflop search of off-menu raises: no harm, then LBR wins less, twice.
         pre = cfg.get("preflop")
         if pre:
             self.checkpoint("preflop")
+            self.slot_tables("preflop", pre, build=True)
             self.prepare("preflop", pre)
             r = self.match("preflop", rep_cfg["deals"], rep_cfg["seed"],
                            self.agent_args(pre["args"]))
-            d = same_play(rep, r)
-            result = {"no_harm": {"passes": not d, "differences": d[:100]},
+            d = same_play(rep, r, exact)
+            result = {"no_harm": {"passes": not d, "differences": d[:100],
+                                  "bit_identical": not same_play(rep, r, exact=True)},
                       "args": fill(pre["args"], self.places), "lbr": None, "repeat": None,
                       "pass_z": pre["pass_z"], "passes": False}
             if not d:
@@ -537,8 +669,10 @@ class Job:
             write_json(self.dir, "check-preflop.json", result)
             if result["passes"]:
                 slumbot_agent += fill(pre["args"], self.places)
+                slumbot_slots["preflop"] = pre
 
         decision["slumbot_agent"] = slumbot_agent
+        decision["slumbot_slots"] = slumbot_slots
         decision["f16"] = "pending" if cfg.get("f16") else None
         write_json(self.dir, "decision.json", decision)
         self.say(step="decision", slumbot_agent=slumbot_agent)
@@ -547,6 +681,7 @@ class Job:
         f16 = cfg.get("f16")
         if f16:
             self.checkpoint("f16")
+            self.slot_tables("f16", f16, build=True)
             self.prepare("f16", f16)
             reports = [self.match(f"f16-{k:02d}", f16["deals"], int(f16["seed"]) + k,
                                   self.agent_args(), f16["args"])
@@ -681,9 +816,17 @@ class Job:
             os.unlink(paused)
             self.log("going on after a pause")
         self.leaf()
+        # The slots the match plays: their tables (from the checks run's parts) and prepare.
+        for name, slot in sorted((decision.get("slumbot_slots") or {}).items()):
+            self.slot_tables(name, slot, build=False)
+            self.prepare(name, slot)
         agent = [str(a) for a in decision["slumbot_agent"]]
         argv = [self.engine_bin, "serve"] + self.common() + [
             "--threads", str(sc.get("threads", 8))] + agent
+        side = leaf_with_preflop(argv)
+        if side:
+            raise Refused("the agent has --leaf with --preflop on: that loader leaves out the "
+                          "preflop leaf tables")
         self.checkpoint("serve")
         engine = Engine(argv, stderr=self.err)
         try:

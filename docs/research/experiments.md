@@ -3349,22 +3349,26 @@ Pre-registered: written and committed before any run, any Slumbot request or any
 runbook is `runs/phase7_slumbot/README.md`; `runs/phase7_slumbot/checks.json` and
 `slumbot.json` are this plan as the job reads it (`tools/slumbot/job.py`), and
 `runs/phase7_slumbot/slumbot_gate.py` works the job's decisions out again from the downloaded
-results. Four points wait for Kevin before the launch (the last section); the choices written
+results. Five points wait for Kevin before the launch (the last section); the choices written
 here and in the files are the recommended ones. Rule 4: Slumbot's API is offered for testing
 bots (`tools/slumbot/README.md`); everything else is against our own agents.
 
 The gate's second condition is "a luck-adjusted Slumbot match" (the roadmap, Phase 7). The same
 setup also judges two pieces of new code, so the leaf tables are put together and the machine
 paid for once: preflop search of off-menu raises (Phase 7 - 6) and a faster leaf table layout
-with f16 leaf values (Phase 7 - 7). Neither had a PR when this was written, so each has a slot
-in `checks.json`, left empty until its PR merges; its options are then written in, before the
-launch, and nothing else changes. An empty slot is skipped.
+with f16 leaf values (Phase 7 - 7). Each has a slot in `checks.json`, left empty until its PR
+merges; its options are then written in, before the launch, and nothing else changes. An empty
+slot is skipped. Phase 7 - 6's PR (#58) opened while this was written: its slot follows that PR
+(`--preflop on`, and the preflop leaf tables its agent needs, built in the checks run), and its
+checks are the ones Kevin approved there (`runs/phase7_preflop/README.md` in #58). Phase 7 - 7
+had no PR.
 
 ### What is played
 
 - **The gate agent**, as in "Phase 7: the plan at 200 big blinds": it512M, `Settings::default()`
   caps, both players choosing at the leaves, each solve's average, on the 16-lane leaf tables.
   The tables are put together from the 34 parts Phase 7 left in the bucket; no part is built.
+  The only table built is the preflop search's (1.9 GB), for its slot.
 - Two runs on `tools/cloud` from this one plan: **the checks** on c4a-highcpu-64, then **the
   Slumbot match** on c4a-highmem-8 (the API allows a request a second, so cores would wait).
 
@@ -3374,6 +3378,7 @@ launch, and nothing else changes. An empty slot is skipped.
 | --- | --- | --- | --- | --- |
 | 1 | Reproduce: the gate agent against the blueprint | 2,000 deals | 7601 | the same play as Phase 7's `match-01.json` |
 | 2 | Layout (slot): the same chunk with the layout option | 2,000 deals | 7601 | the same play as check 1 |
+| 3 | Preflop tables (slot): built from it512M, flop starts, as #58 sets them | 16M deals | 7 | built |
 | 3a | Preflop search (slot), no harm: the same chunk with it on | 2,000 deals | 7601 | the same play as check 1 |
 | 3b | Preflop search, LBR `b56_14` against the gate agent with and without it, paired, pooled with equal weights | 20 runs of 1,000 hands | 7401 to 7420 | z of (with minus without) at most -2.5 |
 | 3c | The same on fresh seeds | 20 runs of 1,000 hands | 7421 to 7440 | z at most -2.5 |
@@ -3383,7 +3388,9 @@ launch, and nothing else changes. An empty slot is skipped.
   plain and all-in-equity figures and SEs, overall and by seat, equal (to 1e-9 for rounding),
   AIVAT's decision counts equal, and AIVAT's figures within 1e-6 bb/100. A re-solve after a
   cache is cleared differs in the last bits (the parallel flop solver's order of sums, 1e-16 in
-  a chance, measured while building `search serve`); the actions don't.
+  a chance, measured while building `search serve`); the actions don't. This departs from the
+  "bit for bit" of the preflop check as approved (point 5 below); every result also records
+  whether it was bit for bit the same.
 - A failed reproduction ends the run: nothing else is judged and **no Slumbot match is played**
   until the cause is found. A failed layout or preflop check keeps that option out of the
   Slumbot match. 3b fails, 3c isn't played. f16 decides nothing for the match (it stays on f32)
@@ -3420,8 +3427,9 @@ launch, and nothing else changes. An empty slot is skipped.
 
 | Run | Machine | Time | Cost | Cap |
 | --- | --- | --- | --- | --- |
-| Checks, every slot filled | c4a-highcpu-64 Spot, $1.48/h | 7.4 h | $11 | $16 |
-| Checks, slots empty | the same | 0.9 h | $1.33 | $16 |
+| Checks, every slot filled | c4a-highcpu-64 Spot, $1.48/h | 12.3 h | $18 | $26 |
+| Checks, the preflop slot only | the same | 9.0 h | $13 | $26 |
+| Checks, slots empty | the same | 0.9 h | $1.33 | $26 |
 | Slumbot, 2,000 + 40,000 hands at about 6.3 s | c4a-highmem-8 Spot, $0.31/h | 74 h | $23 | $35 |
 
 ### For Kevin, before the launch
@@ -3436,6 +3444,12 @@ launch, and nothing else changes. An empty slot is skipped.
    head-to-head test can't apply (above).
 4. **Eric Jackson**: Slumbot's site asks to be asked before a large run. Recommended: a short
    note on the slumbot2019 issues page first.
+5. **Bit for bit or the same play** (checks 1, 2 and 3a). The preflop check Kevin approved says
+   the gate's chunk is reproduced "bit for bit"; that wording came from this session's proposal,
+   before the last-bit differences were measured. AIVAT sums the agents' chances, so a chunk
+   that plays every action the same can differ in AIVAT's 13th digit, and a bit-for-bit rule
+   would fail check 1 and stop every check. Recommended: the same-play rule
+   (`"no_harm_rule": "same_play"`); `"exact"` is the bit-for-bit rule.
 
 ### What was built for it (29 Nov 2026)
 
@@ -3446,6 +3460,10 @@ launch, and nothing else changes. An empty slot is skipped.
   a fake `search` binary and a fake Slumbot (`tests/test_job.py`).
 - `tools/cloud`: `REUSE_ARTIFACTS` (another run's artifacts on the disk, never uploaded) and a
   Python trainer with the built binary as its engine (`TRAINER_PYTHON_MODULE`).
+- The tables sit beside a link to the strategy file (`<name>.leaf`, `<name>.pfleaf`), so the
+  agent loads them as `search` does by itself. `--leaf FILE` with `--preflop on` is refused:
+  this PR's `with_leaf_file` doesn't load the preflop tables, which the second of this PR and
+  #58 to merge should add.
 
 ## Research notes (paraphrased, with sources)
 

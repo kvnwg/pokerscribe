@@ -18,7 +18,6 @@ import pytest
 from tools.slumbot import job as jobmod
 from tools.slumbot import luck
 from tools.slumbot.bots import BotState, SearchBot, draw
-from tools.slumbot.client import SlumbotClient
 from tools.slumbot.engine import Engine, EngineError, codes
 from tools.slumbot.protocol import parse_action
 
@@ -34,13 +33,16 @@ def engine_bin(tmp_path, monkeypatch):
     path = tmp_path / "search"
     path.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE_ENGINE}" "$@"\n')
     path.chmod(0o755)
-    for k in ("FAKE_PARTS", "FAKE_GOOD_PARTS", "FAKE_NEUTRAL", "FAKE_SLOW"):
+    for k in ("FAKE_PARTS", "FAKE_GOOD_PARTS", "FAKE_NEUTRAL", "FAKE_SLOW", "FAKE_PF_PARTS",
+              "FAKE_PF_SLOW"):
         monkeypatch.delenv(k, raising=False)
     return str(path)
 
 
 AGENT = ["--leaf-choice", "both", "--play", "average", "--flop-iterations", "400"]
 LEAF = {"deals": 1000, "seed": 7, "lanes": 16, "part_nodes": 256, "parts": 3}
+PF_TABLES = {"start": "flop", "deals": 1000, "seed": 7, "lanes": 16}
+STRATEGY = "strategy-512000000.bps"
 
 
 def put_parts(folder, n=3):
@@ -68,7 +70,7 @@ def checks_config(ref, **over):
            "leaf": LEAF, "agent": AGENT, "threads": 0,
            "reproduce": {"deals": 2000, "seed": 7601, "reference": ref},
            "layout": {"args": ["--leaf-layout", "side"], "prepare": None},
-           "preflop": {"args": ["--preflop-search", "on"], "pass_z": -2.5,
+           "preflop": {"args": ["--preflop", "on"], "pass_z": -2.5, "leaf_tables": PF_TABLES,
                        "lbr": {"setting": "b56_14", "hands": 1000, "seeds": [7401, 3],
                                "repeat_seeds": [7421, 3]}},
            "f16": {"args": ["--f16", "on"], "prepare": None, "deals": 2000, "chunks": 2,
@@ -243,7 +245,7 @@ def test_same_play_allows_aivat_noise_only():
 # --- the checks run -------------------------------------------------------------------------------
 
 def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engine_bin, monkeypatch):
-    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout,--preflop-search,--f16")
+    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout,--preflop,--f16")
     ck = tmp_path / "ck"
     put_parts(str(ck))
     cfg = checks_config(reference(tmp_path, engine_bin))
@@ -256,7 +258,7 @@ def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engin
     assert pre["no_harm"]["passes"] and pre["passes"]
     assert pre["lbr"]["runs"] == 3 and pre["lbr"]["a_minus_b"] == pytest.approx(-250)
     assert pre["lbr"]["seeds"] == [7401, 7403] and pre["repeat"]["seeds"] == [7421, 7423]
-    assert d["slumbot_agent"] == AGENT + ["--leaf-layout", "side", "--preflop-search", "on"]
+    assert d["slumbot_agent"] == AGENT + ["--leaf-layout", "side", "--preflop", "on"]
     assert d["f16"]["passes"] and d["f16"]["measure"] == "aivat"
     assert d["f16"]["f16_bb_per_100"] == pytest.approx(-0.45)       # AIVAT: side B's 0.5 x 0.9
     assert read(ck, "end.json")["end"] == "checks done"
@@ -267,7 +269,15 @@ def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engin
     assert {"match-f16-01.json", "match-f16-02.json"} <= names
     assert read(ck, "match-f16-01.json")["agents"] == ["search", "search-b"]
     assert not [n for n in names if n.endswith(".tmp")]
-    assert os.path.exists(ck / "leaf" / "gate.leaf")
+    # The tables beside a link to the strategy file, under the names search looks for; the
+    # preflop tables' parts kept at the top as artifacts.
+    assert os.readlink(ck / "leaf" / STRATEGY) == "/files/" + STRATEGY
+    assert os.path.exists(ck / "leaf" / (STRATEGY + ".leaf"))
+    assert os.path.exists(ck / "leaf" / (STRATEGY + ".pfleaf"))
+    assert {"preflop-part-00000.leafpart", "preflop-part-00001.leafpart"} <= names
+    assert sorted(d["slumbot_slots"]) == ["layout", "preflop"]
+    assert d["no_harm_rule"] == "same_play"
+    assert read(ck, "check-reproduce.json")["bit_identical"] is False     # AIVAT's last bits
     assert lines[0]["event"] == "started" and lines[-1]["event"] == "done"
     # Done: a restart with --resume ends at once.
     rc, lines, _ = run_job(cfg, ck, engine_bin, resume=True)
@@ -304,6 +314,67 @@ def test_a_preflop_option_that_changes_play_is_not_used(tmp_path, engine_bin, mo
     assert d["preflop"]["no_harm"]["passes"] is False and d["preflop"]["lbr"] is None
     assert d["slumbot_agent"] == AGENT + ["--leaf-layout", "side"] and d["f16"] is None
     assert not [n for n in os.listdir(ck) if n.startswith("lbr-")]
+
+
+def test_the_exact_rule_fails_on_the_last_bits_the_same_play_rule_allows(tmp_path, engine_bin):
+    def change(rep):
+        rep["results"][0]["aivat"]["bb_per_100"] += 1e-9
+
+    ref = reference(tmp_path, engine_bin, change=change)
+    for rule, reproduced in (("same_play", True), ("exact", False)):
+        ck = tmp_path / rule
+        put_parts(str(ck))
+        cfg = checks_config(ref, layout=None, preflop=None, f16=None, no_harm_rule=rule)
+        assert run_job(cfg, ck, engine_bin)[0] == 0
+        assert read(ck, "decision.json")["reproduced"] is reproduced, rule
+        c = read(ck, "check-reproduce.json")
+        assert c["rule"] == rule and c["bit_identical"] is False
+    ck = tmp_path / "other"
+    put_parts(str(ck))
+    cfg = checks_config(ref, no_harm_rule="close enough")
+    assert run_job(cfg, ck, engine_bin)[0] == 2
+
+
+def test_without_its_tables_the_preflop_option_fails_and_with_them_they_are_built_once(
+        tmp_path, engine_bin, monkeypatch):
+    monkeypatch.setenv("FAKE_NEUTRAL", "--preflop")
+    ref = reference(tmp_path, engine_bin)
+    pre = checks_config(ref)["preflop"]
+    # No leaf_tables: the engine refuses --preflop on without <strategy>.pfleaf.
+    ck = tmp_path / "none"
+    put_parts(str(ck))
+    cfg = checks_config(ref, layout=None, f16=None, preflop=dict(pre, leaf_tables=None))
+    assert run_job(cfg, ck, engine_bin)[0] == 1
+    assert not os.path.exists(ck / "match-preflop.json")
+    # With them: built in tables-preflop/, parts kept at the top. A restart after a part was
+    # lost from tables-preflop/ (a new machine) puts it back from the top, builds nothing.
+    ck = tmp_path / "built"
+    put_parts(str(ck))
+    cfg = checks_config(ref, layout=None, f16=None)
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    assert read(ck, "decision.json")["preflop"]["passes"]
+    built = [x for x in os.listdir(ck / "tables-preflop") if x.endswith(".leafpart")]
+    assert sorted(built) == ["part-00000.leafpart", "part-00001.leafpart"]
+    import shutil
+    shutil.rmtree(ck / "tables-preflop")
+    os.unlink(ck / "leaf" / (STRATEGY + ".pfleaf"))
+    os.unlink(ck / "end.json")
+    _, lines, j = run_job(cfg, ck, engine_bin, resume=True)
+    ready = [x for x in lines if x.get("event") == "leaf tables ready"]
+    assert ready and os.path.exists(ck / "leaf" / (STRATEGY + ".pfleaf"))
+    for k in range(2):      # the same files as the artifacts: put back, not built again
+        assert os.path.samefile(ck / "tables-preflop" / f"part-{k:05d}.leafpart",
+                                ck / f"preflop-part-{k:05d}.leafpart")
+
+
+def test_leaf_with_preflop_on_is_refused_on_either_side():
+    f = jobmod.leaf_with_preflop
+    assert f(["match", "--preflop", "on", "--leaf", "x.leaf"]) == "A"
+    assert f(["match", "--preflop", "on", "--b-leaf", "y.leaf"]) == "B"     # B has A's options
+    assert f(["match", "--preflop", "on", "--b-preflop", "off", "--b-leaf", "y"]) is None
+    assert f(["match", "--b-preflop", "on", "--b-leaf", "y"]) == "B"
+    assert f(["match", "--preflop", "on", "--prune", "0.001"]) is None
+    assert f(["match", "--leaf", "x.leaf", "--preflop", "off"]) is None
 
 
 def test_slots_left_empty_are_skipped(tmp_path, engine_bin):
@@ -368,11 +439,12 @@ def slumbot_config(**over):
             "tables": "/files/k200", "leaf": LEAF, "slumbot": sc}
 
 
-def ready_for_slumbot(folder, reproduced=True):
+def ready_for_slumbot(folder, reproduced=True, agent=None, slots=None):
     put_parts(str(folder))
     jobmod.write_json(str(folder), "decision.json", {
         "stage": "checks", "fingerprint": "abc", "reproduced": reproduced,
-        "slumbot_agent": AGENT + ["--leaf-layout", "side"] if reproduced else None})
+        "slumbot_agent": (agent or AGENT + ["--leaf-layout", "side"]) if reproduced else None,
+        "slumbot_slots": slots or {}})
 
 
 class Clock:
@@ -444,6 +516,44 @@ def test_the_slumbot_run_needs_a_reproduction(tmp_path, engine_bin):
     put_parts(str(ck2))
     run_job(slumbot_config(), ck2, engine_bin, transport=FakeSlumbot())
     assert "no decision.json" in read(ck2, "end.json")["why"]
+
+
+PF_SLOT = {"args": ["--preflop", "on"], "pass_z": -2.5, "leaf_tables": PF_TABLES}
+
+
+def test_the_slumbot_run_puts_the_preflop_tables_together_and_never_builds_them(
+        tmp_path, engine_bin, monkeypatch):
+    ck = tmp_path / "ck"
+    ready_for_slumbot(ck, agent=AGENT + ["--preflop", "on"], slots={"preflop": PF_SLOT})
+    for k in range(2):      # the checks run's parts (REUSE_ARTIFACTS)
+        (ck / f"preflop-part-{k:05d}.leafpart").write_bytes(b"flop part")
+    clock = Clock()
+    rc, _, _ = run_job(slumbot_config(), ck, engine_bin, transport=FakeSlumbot(), clock=clock,
+                       sleep=clock.sleep)
+    assert rc == 0 and read(ck, "end.json")["end"] == "match played"
+    assert os.path.exists(ck / "leaf" / (STRATEGY + ".pfleaf"))
+    assert read(ck, "slumbot-agent.json")["agent_args"][-2:] == ["--preflop", "on"]
+    # A part missing: refused at once, nothing built on the small machine.
+    monkeypatch.setenv("FAKE_PF_SLOW", "60")
+    ck2 = tmp_path / "ck2"
+    ready_for_slumbot(ck2, agent=AGENT + ["--preflop", "on"], slots={"preflop": PF_SLOT})
+    (ck2 / "preflop-part-00000.leafpart").write_bytes(b"flop part")
+    t0 = time.time()
+    assert run_job(slumbot_config(), ck2, engine_bin, transport=FakeSlumbot())[0] == 0
+    assert time.time() - t0 < 30
+    assert "only 1 of 2 parts of the preflop slot's leaf tables" in read(ck2, "end.json")["why"]
+    assert not os.path.exists(ck2 / "slumbot-agent.json")
+
+
+def test_the_slumbot_run_refuses_leaf_with_preflop_on(tmp_path, engine_bin):
+    ck = tmp_path / "ck"
+    ready_for_slumbot(ck, agent=AGENT + ["--leaf", "other.leaf", "--preflop", "on"],
+                      slots={"preflop": PF_SLOT})
+    for k in range(2):
+        (ck / f"preflop-part-{k:05d}.leafpart").write_bytes(b"flop part")
+    assert run_job(slumbot_config(), ck, engine_bin, transport=FakeSlumbot())[0] == 0
+    assert "--leaf with --preflop on" in read(ck, "end.json")["why"]
+    assert not os.path.exists(ck / "slumbot-agent.json")
 
 
 def test_an_outage_waits_then_pauses_and_a_restart_goes_on(tmp_path, engine_bin):
@@ -536,7 +646,7 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     spec = importlib.util.spec_from_file_location("slumbot_gate", READER)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
-    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout,--preflop-search,--f16")
+    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout,--preflop,--f16")
     configs = tmp_path / "configs"
     configs.mkdir()
     ref = reference(tmp_path, engine_bin)
@@ -547,7 +657,9 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     put_parts(str(ck))
     assert run_job(cfg, ck, engine_bin)[0] == 0
     put_parts(str(sl))
-    shutil.copy(ck / "decision.json", sl / "decision.json")
+    # REUSE_ARTIFACTS: the checks run's decision and its preflop tables' parts.
+    for n in ["decision.json"] + [n for n in os.listdir(ck) if n.startswith("preflop-part-")]:
+        shutil.copy(ck / n, sl / n)
     clock = Clock()
     assert run_job(scfg, sl, engine_bin, transport=FakeSlumbot(seed=3), clock=clock,
                    sleep=clock.sleep)[0] == 0
@@ -558,6 +670,8 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     assert s["differences"] == []
     assert s["checks"]["slumbot_agent"] == read(ck, "decision.json")["slumbot_agent"]
     assert s["checks"]["preflop"]["passes"] and s["checks"]["f16"]["passes"]
+    assert s["checks"]["slumbot_slots"] == ["layout", "preflop"]
+    assert s["checks"]["no_harm_rule"] == "same_play"
     assert s["slumbot"]["chosen"] == read(sl, "pilot.json")["chosen"]
     assert s["slumbot"]["finished"] and s["slumbot"]["hands"] == 50
     assert "# Phase 7: the Slumbot match" in (sl / "summary.md").read_text()
@@ -581,6 +695,12 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     assert gate.main(["--checks", str(ck), "--configs", str(configs), "--reference", ref]) == 1
     diffs = json.loads((ck / "summary.json").read_text())["differences"]
     assert any("slumbot_agent" in d for d in diffs)
+    dec = read(ck, "decision.json")
+    dec["slumbot_agent"], dec["slumbot_slots"] = s["checks"]["slumbot_agent"], {}
+    jobmod.write_json(str(ck), "decision.json", dec)
+    assert gate.main(["--checks", str(ck), "--configs", str(configs), "--reference", ref]) == 1
+    diffs = json.loads((ck / "summary.json").read_text())["differences"]
+    assert diffs and all("slumbot_slots" in d for d in diffs)
     (configs / "checks.json").write_text(json.dumps(dict(cfg, threads=8), sort_keys=True))
     assert gate.main(["--checks", str(ck), "--configs", str(configs), "--reference", ref]) == 1
     assert "fingerprint" in json.loads((ck / "summary.json").read_text())["differences"][0]

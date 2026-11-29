@@ -4,13 +4,19 @@ runs, with made-up but repeatable results.
 - ``--config F --checkpoint-dir D [--resume]``: the leaf table job. FAKE_PARTS parts are
   expected (default 3); FAKE_GOOD_PARTS of the ones on the disk match (default all). With all
   of them there and good it writes the table file; otherwise it starts building (it sleeps).
+  With ``"start": "flop"`` (the preflop tables) FAKE_PF_PARTS parts (default 2) are built, one
+  progress line each (FAKE_PF_SLOW seconds of sleep each), then the ``.pfleaf`` file.
+- Every command that plays the search agent finds its tables beside ``--strategy`` as
+  ``search`` does: without ``<strategy>.leaf`` (and no ``--leaf``) it plays differently; with
+  ``--preflop on`` and no ``<strategy>.pfleaf`` it fails; an unknown ``--preflop-*`` option is
+  refused.
 - ``match``: a match report on --out, its numbers drawn from the seed, the deals, the opponent
   and the agent's options. Options named in FAKE_NEUTRAL (comma-separated flags, each with its
   value) don't change the play; any other changes it. ``--b-f16 on`` makes side B a little
   worse. The AIVAT figures move in the 13th digit from one run to the next, as a re-solve's do.
   FAKE_SLOW seconds of sleep first.
-- ``lbr``: a summary line on stdout and a deals file on --out. ``--preflop-search on`` makes
-  LBR win 250 bb/100 less.
+- ``lbr``: a summary line on stdout and a deals file on --out. ``--preflop on`` makes LBR win
+  250 bb/100 less.
 - ``compare A B``: the paired difference of two LBR deals files.
 - ``serve``: ``search serve``'s protocol with a simple policy that can go all in.
 """
@@ -46,11 +52,38 @@ def rng_for(*parts) -> random.Random:
     return random.Random(hashlib.sha256(repr(parts).encode()).hexdigest())
 
 
+def flop_leaf(cfg, d, args) -> int:
+    parts = int(os.environ.get("FAKE_PF_PARTS", "2"))
+    names = [f"part-{k:05d}.leafpart" for k in range(parts)]
+    have = sum(os.path.exists(os.path.join(d, n)) for n in names)
+    with open(os.path.join(d, "leaf.ckpt"), "w") as f:
+        f.write("{}")
+    print(json.dumps({"event": "resumed" if "--resume" in args else "started", "start": "flop",
+                      "parts": parts, "parts_done": have, "iterations": 0}), flush=True)
+    for k, n in enumerate(names):
+        if os.path.exists(os.path.join(d, n)):
+            continue
+        time.sleep(float(os.environ.get("FAKE_PF_SLOW", "0")))
+        tmp = os.path.join(d, n + ".tmp")
+        with open(tmp, "wb") as f:
+            f.write(b"flop part")
+        os.replace(tmp, os.path.join(d, n))
+        print(json.dumps({"iterations": k + 1, "part": k}), flush=True)
+    with open(os.path.join(d, cfg["out"]), "w") as f:
+        f.write("fake preflop leaf table\n")
+    print(json.dumps({"event": "done", "iterations": parts}), flush=True)
+    return 0
+
+
 def leaf(args) -> int:
     o = opts(args)
     with open(o["--config"], encoding="utf-8") as f:
         cfg = json.load(f)
     d = o["--checkpoint-dir"]
+    if cfg.get("start") == "flop":
+        assert cfg["out"].endswith(".pfleaf"), cfg["out"]
+        return flop_leaf(cfg, d, args)
+    assert cfg["out"].endswith(".leaf"), cfg["out"]
     parts = int(os.environ.get("FAKE_PARTS", "3"))
     have = len([n for n in os.listdir(d) if n.startswith("part-") and n.endswith(".leafpart")])
     good = min(have, int(os.environ.get("FAKE_GOOD_PARTS", str(have))))
@@ -67,12 +100,39 @@ def leaf(args) -> int:
     return 0
 
 
+PREFLOP = {"--preflop", "--preflop-trigger", "--preflop-target", "--preflop-iterations"}
+
+
+def check_tables(args) -> None:
+    """As ``search`` loads the agent: the preflop options checked, and with ``--preflop on``
+    (either side) the preflop tables beside the strategy file, or an error."""
+    o = opts(args)
+    for k in o:
+        bare = "--" + k[4:] if k.startswith("--b-") else k
+        if bare.startswith("--preflop") and bare not in PREFLOP:
+            print(f"{k}: the preflop search's options are --preflop on|off, ...", file=sys.stderr)
+            sys.exit(101)
+    a_on = o.get("--preflop") == "on"
+    b_on = o.get("--b-preflop", o.get("--preflop")) == "on"
+    strategy = o.get("--strategy")
+    if (a_on or b_on) and strategy and not os.path.exists(strategy + ".pfleaf"):
+        print(f"{strategy}.pfleaf: the preflop search is on and needs these preflop leaf tables",
+              file=sys.stderr)
+        sys.exit(1)
+
+
 def play_key(args):
+    check_tables(args)
     neutral = set(PLAY_NEUTRAL_ALWAYS)
     neutral |= {f for f in os.environ.get("FAKE_NEUTRAL", "").split(",") if f}
     neutral |= {"--b-" + f[2:] for f in list(neutral) if f.startswith("--")}
     o = opts(args)
-    return sorted((k, v) for k, v in o.items() if k not in neutral)
+    key = sorted((k, v) for k, v in o.items() if k not in neutral)
+    # No --leaf and no <strategy>.leaf: the agent plays without leaf tables, so differently.
+    strategy = o.get("--strategy")
+    if strategy and "--leaf" not in o and not os.path.exists(strategy + ".leaf"):
+        key.append(("tables", "none"))
+    return key
 
 
 def match(args) -> int:
@@ -117,8 +177,9 @@ def lbr(args) -> int:
     time.sleep(float(os.environ.get("FAKE_SLOW", "0")))
     o = opts(args)
     seed = int(o["--seed"])
+    check_tables(args)
     x = rng_for("lbr", seed).uniform(400, 500)
-    if o.get("--preflop-search") == "on":
+    if o.get("--preflop") == "on":
         x -= 250
     with open(o["--out"], "w", encoding="utf-8") as f:
         json.dump({"x": x, "se": 90.0}, f)
@@ -150,6 +211,7 @@ def slumbot_string(codes):
 
 def serve(args) -> int:
     o = opts(args)
+    play_key(args)
     print("fake serve: ready", file=sys.stderr, flush=True)
     for line in sys.stdin:
         try:
