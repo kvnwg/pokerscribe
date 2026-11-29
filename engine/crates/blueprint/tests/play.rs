@@ -445,3 +445,104 @@ fn a_range_update_reads_an_off_menu_raise_as_the_blueprint_does() {
         "both readings happen: {lower} of 60"
     );
 }
+
+#[test]
+fn every_reading_of_an_off_menu_raise_and_the_reading_averaged_over_the_draw() {
+    // 20 big blinds, default menu: the small blind may open to 200, 250, 300 or all in.
+    let solver = trained(20, Menus::standard(), 500);
+    let mut bp = play(&solver);
+    let tree = bp.game().tree().clone();
+    let open = |to| tree.find(&[Action::RaiseTo(to)]).unwrap();
+    let (at_250, at_300) = (open(250), open(300));
+    let mut rng = Rng::new(11);
+    let cards = deal(&mut rng, 9);
+    let board: [Card; 5] = cards[4..9].try_into().unwrap();
+    let start = real_hand(2_000, 0, hand_of(&cards, 0), hand_of(&cards, 1), board);
+    let public = PublicState::new(&start);
+    let after = |to| {
+        let mut s = start.clone();
+        s.apply(Action::RaiseTo(to)).unwrap();
+        s
+    };
+    let hands: Vec<[Card; 2]> = (0..40)
+        .map(|_| {
+            let c = deal(&mut rng, 2);
+            [c[0], c[1]]
+        })
+        .collect();
+    let probs = |bp: &Blueprint<Category>, to: u32, mapped: bool| {
+        let mut out = vec![0.0; hands.len()];
+        if mapped {
+            bp.mapped_action_prob_for_range(&public, Action::RaiseTo(to), &hands, &mut out);
+        } else {
+            bp.action_prob_for_range(&public, Action::RaiseTo(to), &hands, &mut out);
+        }
+        out
+    };
+    // 275 is 0.875 of the pot after calling: read as 250 with probability 7/15 and as 300
+    // with 8/15, whatever the seed; the draw picks one of the two.
+    let p = pseudo_harmonic(0.75, 1.0, 0.875);
+    let close = |x: &[(u32, f64)], y: &[(u32, f64)]| {
+        x.len() == y.len()
+            && x.iter()
+                .zip(y)
+                .all(|(a, b)| a.0 == b.0 && (a.1 - b.1).abs() < 1e-12)
+    };
+    for seed in 0..50 {
+        bp.set_translation_seed(seed);
+        let s275 = after(275);
+        let s = PublicState::new(&s275);
+        let readings = bp.decision_points_mapped(&s);
+        let mut want = vec![(at_250, p), (at_300, 1.0 - p)];
+        want.sort_by_key(|r| r.0);
+        assert!(close(&readings, &want), "{readings:?}");
+        let drawn = bp.decision_point(&s).unwrap();
+        assert!(drawn == at_250 || drawn == at_300);
+        // On the menu there is one reading, the drawn one.
+        for to in [200, 250, 300, 2_000] {
+            let st = after(to);
+            let s = PublicState::new(&st);
+            let one = [(bp.decision_point(&s).unwrap(), 1.0)];
+            assert!(close(&bp.decision_points_mapped(&s), &one));
+        }
+        // Averaged over the draw, whatever the seed: f σ(250) + (1 - f) σ(300).
+        let (low, high) = (probs(&bp, 250, false), probs(&bp, 300, false));
+        let mapped = probs(&bp, 275, true);
+        for ((m, l), h) in mapped.iter().zip(&low).zip(&high) {
+            assert!((m - (p * l + (1.0 - p) * h)).abs() < 1e-12);
+        }
+        // On the menu, and for fold, call and all in, it is the exact probability.
+        for to in [200, 250, 300, 2_000] {
+            assert_eq!(probs(&bp, to, true), probs(&bp, to, false));
+        }
+        for a in [Action::Fold, Action::Call] {
+            let mut x = vec![0.0; hands.len()];
+            let mut y = vec![0.0; hands.len()];
+            bp.mapped_action_prob_for_range(&public, a, &hands, &mut x);
+            bp.action_prob_for_range(&public, a, &hands, &mut y);
+            assert_eq!(x, y);
+        }
+    }
+    // Below the smallest size: read as the smallest.
+    assert_eq!(probs(&bp, 190, true), probs(&bp, 200, false));
+    // An open to 600 is read as 300 (with probability f) or all in. Called, only the 300
+    // reading reaches the flop: one reading, with its probability f, not 1.
+    let f = pseudo_harmonic(1.0, 9.5, 2.5);
+    let mut flop = after(600);
+    flop.apply(Action::Call).unwrap();
+    let readings = bp.decision_points_mapped(&PublicState::new(&flop));
+    let at_flop = tree
+        .find(&[Action::RaiseTo(300), Action::Call])
+        .expect("the flop after an open to 300, called");
+    assert!(close(&readings, &[(at_flop, f)]), "{readings:?}");
+    // Then a 3-bet to 1,500 (three quarters of the pot): after the open read as 300 it is
+    // below the smallest 3-bet (900) and read as it; after the open read as all in the
+    // big blind has no raise. One reading, with the open's probability.
+    let mut three = after(600);
+    three.apply(Action::RaiseTo(1_500)).unwrap();
+    let readings = bp.decision_points_mapped(&PublicState::new(&three));
+    let at_900 = tree
+        .find(&[Action::RaiseTo(300), Action::RaiseTo(900)])
+        .expect("a 3-bet to 900 after an open to 300");
+    assert!(close(&readings, &[(at_900, f)]), "{readings:?}");
+}

@@ -1,11 +1,12 @@
 //! The search agent's command line: leaf tables, matches, LBR, timing and the range check.
 //!
 //! ```text
-//! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--part-nodes K] [--work DIR] [--threads T]
+//! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--start turn|flop] [--part-nodes K] [--work DIR] [--threads T]
 //! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search] [--out FILE]
 //! search lbr     --strategy F --agent search|blueprint --setting fcpa14|b56_14 --hands N --seed S --out FILE
 //! search compare FILE_A FILE_B
-//! search bench   --strategy F --hands N --seed S [--threads T] [--out FILE]
+//! search pair    --strategy F --deals N --seed S [--rescale K] [--threads T] [--out FILE]
+//! search bench   --strategy F --hands N --seed S [--threads T] [--rescale K] [--out FILE]
 //! search ranges  --strategy F --hands N --seed S [--out FILE]
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
@@ -15,15 +16,25 @@
 //! The commands that play the search agent take its settings: `--flop-target`,
 //! `--flop-iterations` (and the same for the turn and river), `--prune`, `--turn-river-menu
 //! allin|075|standard`, `--leaf-choice opponent|both` (who picks at the flop's leaves; both
-//! needs 16-lane tables) and `--play average|final` (the strategy a solve plays).
+//! needs 16-lane tables) and `--play average|final` (the strategy a solve plays); and
+//! `--preflop on` (search the rest of the preflop after an opponent's off-menu raise, off by
+//! default; it needs the preflop leaf tables, `<strategy file>.pfleaf`) with
+//! `--preflop-trigger`, `--preflop-target` and `--preflop-iterations`.
 //!
 //! Every command that loads a strategy file takes `--tables DIR`: the bucket tables, for a
 //! file trained on another machine (by default the folder the file names). They must be the
 //! tables it was trained with; the file's checksums are checked.
 //!
+//! `pair` is the preflop search's paired match (`search::paired`): the search agent with
+//! the preflop search on (`--preflop on` is implied) and the same agent with it off each
+//! play the same deals, with the same draws, against the blueprint whose preflop raises are
+//! made `--rescale` times larger (default 4); the result is the difference, deal by deal.
+//!
 //! `leaf` builds the leaf tables in parts (`search::leaf_job`) in a work folder (default
 //! `<strategy file>.leaf-parts`), and when every part is there writes `<strategy file>.leaf`
-//! and deletes the folder. Stopped (Ctrl-C), the same command goes on from the parts done.
+//! and deletes the folder. With `--start flop` it builds the preflop leaf tables instead
+//! (`<strategy file>.pfleaf`, work folder `<strategy file>.pfleaf-parts`). Stopped
+//! (Ctrl-C), the same command goes on from the parts done.
 //! The last form is the same job under the `tools/cloud` trainer contract (its README, "The
 //! trainer"): the config is a `search::leaf_job::JobConfig` in JSON, the parts and the
 //! table file are written in the checkpoint directory, SIGTERM stops it with exit code 75,
@@ -117,6 +128,32 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     if let Some(p) = opts.get("play") {
         s.play = search::solve::play_named(p).expect("--play average or final");
     }
+    // Unknown options are not refused, so a misspelt preflop switch would leave the preflop
+    // search off without a word: those are refused here.
+    const PREFLOP: [&str; 4] = [
+        "preflop",
+        "preflop-trigger",
+        "preflop-target",
+        "preflop-iterations",
+    ];
+    if let Some(k) = opts
+        .keys()
+        .find(|k| k.starts_with("preflop") && !PREFLOP.contains(&k.as_str()))
+    {
+        panic!("--{k}: the preflop search's options are --preflop on|off, --preflop-trigger, --preflop-target and --preflop-iterations");
+    }
+    match opts.get("preflop").map(String::as_str) {
+        None | Some("off") => {}
+        Some("on") => {
+            let d = search::PreflopSettings::default();
+            s.preflop = Some(search::PreflopSettings {
+                trigger: get(opts, "preflop-trigger", d.trigger),
+                target: get(opts, "preflop-target", d.target),
+                iterations: get(opts, "preflop-iterations", d.iterations),
+            });
+        }
+        Some(x) => panic!("--preflop on or off, not {x:?}"),
+    }
     s
 }
 
@@ -130,6 +167,7 @@ fn main() {
     match cmd.as_str() {
         "leaf" => leaf(&opts),
         "match" => head_to_head(&opts),
+        "pair" => pair(&opts),
         "lbr" => lbr(&opts),
         "compare" => compare(&rest),
         "bench" => bench(&opts),
@@ -177,10 +215,16 @@ fn leaf(opts: &HashMap<String, String>) {
         part_nodes: get(opts, "part-nodes", leaf_job::PART_NODES),
         lanes: get(opts, "lanes", search::leaf::MODICUM_LANES),
         out: None,
+        // `--start flop`: the preflop search's tables (flop starts by starting hands).
+        start: match opts.get("start").map(String::as_str) {
+            None | Some("turn") => search::leaf::Start::Turn,
+            Some("flop") => search::leaf::Start::Flop,
+            Some(s) => panic!("--start {s}: turn or flop"),
+        },
     };
     let work = opts.get("work").map(PathBuf::from).unwrap_or_else(|| {
         let mut w = strategy.as_os_str().to_owned();
-        w.push(".leaf-parts");
+        w.push(format!(".{}-parts", config.start.extension()));
         w.into()
     });
     let bp = load_blueprint(opts, &strategy);
@@ -208,7 +252,10 @@ fn leaf(opts: &HashMap<String, String>) {
             std::process::exit(STOPPED);
         }
         JobEnd::Done(built) => {
-            let out = leaf_path(&strategy);
+            let out = match config.start {
+                search::leaf::Start::Turn => leaf_path(&strategy),
+                search::leaf::Start::Flop => search::agent::preflop_leaf_path(&strategy),
+            };
             if std::fs::rename(&built, &out).is_err() {
                 std::fs::copy(&built, &out)
                     .expect("the tables are copied next to the strategy file");
@@ -377,6 +424,44 @@ fn head_to_head(opts: &HashMap<String, String>) {
     }
 }
 
+fn pair(opts: &HashMap<String, String>) {
+    let strategy = PathBuf::from(need(opts, "strategy"));
+    let deals: u64 = get(opts, "deals", 1000);
+    let seed: u64 = get(opts, "seed", 1);
+    let scale: f64 = get(opts, "rescale", 4.0);
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let bp = Arc::new(load_blueprint(opts, &strategy));
+    let c = bp.game().config();
+    let table = (c.stack, c.small_blind, c.big_blind);
+    let mut with = opts.clone();
+    with.insert("preflop".into(), "on".into());
+    let mut without = opts.clone();
+    without.insert("preflop".into(), "off".into());
+    // With the preflop search on, the agent doesn't load without its preflop leaf tables.
+    let mut a = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(&with))
+        .expect("the search agent loads");
+    a.keep_records = true;
+    let b = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(&without))
+        .expect("the search agent loads");
+    let opponent = search::paired::Rescaled {
+        bp: Arc::clone(&bp),
+        scale,
+    };
+    let t0 = Instant::now();
+    let per_deal = search::paired::paired_deals(&a, &b, &opponent, table, deals, seed);
+    let mut summary = search::paired::summary(&per_deal);
+    summary["seed"] = json!(seed);
+    summary["rescale"] = json!(scale);
+    summary["seconds"] = json!(t0.elapsed().as_secs_f64());
+    // The agent with the preflop search: its solves by street, the preflop's among them.
+    summary["a_solves"] = json!(runs::solves_by_street(&a.take_records()));
+    say_line(summary.clone());
+    if let Some(out) = opts.get("out") {
+        let v = json!({"summary": summary, "per_deal": per_deal});
+        std::fs::write(out, serde_json::to_string(&v).unwrap()).expect("the result saves");
+    }
+}
+
 fn lbr(opts: &HashMap<String, String>) {
     let strategy = PathBuf::from(need(opts, "strategy"));
     let name = need(opts, "agent");
@@ -434,7 +519,20 @@ fn bench(opts: &HashMap<String, String>) {
         ..settings(opts)
     };
     let mut agent = load_search(opts, &strategy, settings);
-    let report = runs::bench(&mut agent, hands, seed);
+    // `--rescale x`: against the blueprint with its preflop raises x times as large
+    // (`paired::Rescaled`), so the preflop search has off-menu raises to answer.
+    let report = match opts.get("rescale") {
+        None => runs::bench(&mut agent, hands, seed),
+        Some(x) => {
+            let opponent = search::paired::Rescaled {
+                bp: Arc::clone(&agent.bp),
+                scale: x.parse().expect("--rescale takes a number"),
+            };
+            let mut report = runs::bench_against(&mut agent, Some(&opponent), hands, seed);
+            report["opponent_rescale"] = json!(opponent.scale);
+            report
+        }
+    };
     let text = serde_json::to_string_pretty(&report).unwrap();
     println!("{text}");
     if let Some(path) = opts.get("out") {

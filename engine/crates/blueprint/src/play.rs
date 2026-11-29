@@ -31,7 +31,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{io, sync::Arc};
 
-use abstract_game::{map_size, pot_fraction, AbstractGame, Bucketer, GameConfig, Next};
+use abstract_game::{map_size, pot_fraction, AbstractGame, Bucketer, GameConfig, Mapping, Next};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State};
 
@@ -79,6 +79,21 @@ pub struct Blueprint<B> {
     decisions: AtomicU64,
     off_tree: AtomicU64,
 }
+
+/// A public history being placed in the abstract game, move by move.
+#[derive(Clone)]
+struct Branch {
+    /// The decision point reached, or `None` once the abstract game can't follow the hand.
+    node: Option<u32>,
+    /// The abstract line as an `nlhe` hand.
+    abs: State,
+    /// A real raise read as a check or call ended the abstract street: the real street
+    /// goes on until the raise is answered.
+    answer_due: bool,
+}
+
+/// The most readings [`Blueprint::decision_points_mapped`] follows (the likeliest).
+const MAX_READINGS: usize = 64;
 
 /// Where a public state falls in the abstract game.
 struct Place {
@@ -230,7 +245,7 @@ impl<B: Bucketer> Blueprint<B> {
             (h >> 11) as f64 / (1u64 << 53) as f64
         };
         let before = abs.history().len();
-        let (_, read_passive) = self.step(at, &mut abs, &place.real, action, draw);
+        let (_, read_passive) = self.step(at, &mut abs, &place.real, action, |m| m.pick(draw()));
         let Some(taken) = abs.history().get(before).map(|m| m.action) else {
             // The abstract game can't take the action (no such edge): it is never chosen.
             out.fill(0.0);
@@ -280,6 +295,152 @@ impl<B: Bucketer> Blueprint<B> {
         self.place(public).node
     }
 
+    /// Every abstract decision point a public state can be read as, with the probability
+    /// of reading it so over the pseudo-harmonic mapping's draws: each off-menu raise of
+    /// the history read as either of the two menu sizes around it, with the mapping's
+    /// probability of each ([`Mapping::p_lower`]). Readings the abstract game can't follow
+    /// to the end are left out, so the probabilities sum to 1 only when every reading is
+    /// followed. In node order; the same public state gives the same answer whatever the
+    /// translation seed. [`Blueprint::decision_point`] is the one reading the draws pick.
+    /// The search crate values the leaves of a preflop search with it. Past
+    /// [`MAX_READINGS`] readings only the likeliest are followed.
+    pub fn decision_points_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        let mut real = State::from_seed(&Self::config_of(public), 0);
+        let small_blind = public.small_blind_seat();
+        let mut branches = vec![(self.start(public), 1.0)];
+        for m in public.history() {
+            let mut next = Vec::with_capacity(branches.len() * 2);
+            for (b, p) in branches {
+                if b.node.is_none() {
+                    continue;
+                }
+                let mut seen: Option<Mapping> = None;
+                let mut low = b.clone();
+                self.advance(&mut low, &real, m, small_blind, |map: &Mapping| {
+                    seen = Some(*map);
+                    map.lower
+                });
+                match seen {
+                    Some(map) if map.lower != map.upper => {
+                        let mut high = b;
+                        self.advance(&mut high, &real, m, small_blind, |map: &Mapping| map.upper);
+                        if map.p_lower > 0.0 {
+                            next.push((low, p * map.p_lower));
+                        }
+                        if map.p_lower < 1.0 {
+                            next.push((high, p * (1.0 - map.p_lower)));
+                        }
+                    }
+                    _ => next.push((low, p)),
+                }
+            }
+            next.retain(|(b, _)| b.node.is_some());
+            if next.len() > MAX_READINGS {
+                next.sort_by(|x, y| y.1.total_cmp(&x.1));
+                next.truncate(MAX_READINGS);
+            }
+            branches = next;
+            real.apply(m.action)
+                .expect("the public history is legal in its own table");
+        }
+        let mut out: Vec<(u32, f64)> = Vec::new();
+        for (b, p) in &branches {
+            if let Some(n) = self.finish(b, public) {
+                match out.iter_mut().find(|(x, _)| *x == n) {
+                    Some(e) => e.1 += p,
+                    None => out.push((n, *p)),
+                }
+            }
+        }
+        out.sort_by_key(|&(n, _)| n);
+        out
+    }
+
+    /// For each of `hands`, the probability the blueprint gives `action` at `public`,
+    /// averaged over the pseudo-harmonic mapping's draw: a raise between menu raises `a`
+    /// and `b`, read as `a` with probability `f`, gets `f σ(a) + (1 - f) σ(b)` (`σ` the
+    /// stored strategy of the hand's bucket). [`Blueprint::read_action_prob_for_range`]
+    /// instead takes the one reading the draw picks. Fold, check, call, a raise on the
+    /// menu and an all-in are read exactly, as there. The history before `action` is
+    /// placed as always (its off-menu raises by their draws). Where the abstract game
+    /// can't follow the hand the blueprint checks or calls: 1 for that action, 0 for the
+    /// others.
+    pub fn mapped_action_prob_for_range(
+        &self,
+        public: &PublicState<'_>,
+        action: Action,
+        hands: &[[Card; 2]],
+        out: &mut [f64],
+    ) {
+        let place = self.place(public);
+        let Some(at) = place.node else {
+            let p = if action == passive(&place.real.legal_actions()) {
+                1.0
+            } else {
+                0.0
+            };
+            out.fill(p);
+            return;
+        };
+        let edges = self.game.tree().edges(at);
+        // The readings of `action` and their probabilities: one side of the mapping, then
+        // the other (when it has two).
+        let mut readings: Vec<(usize, f64)> = Vec::with_capacity(2);
+        for side in 0..2 {
+            let mut abs = place.abs.clone();
+            let before = abs.history().len();
+            let mut mapping: Option<Mapping> = None;
+            self.step(at, &mut abs, &place.real, action, |m: &Mapping| {
+                mapping = Some(*m);
+                if side == 0 {
+                    m.lower
+                } else {
+                    m.upper
+                }
+            });
+            let prob = match mapping {
+                None => 1.0,
+                Some(m) if m.lower == m.upper => 1.0,
+                Some(m) if side == 0 => m.p_lower,
+                Some(m) => 1.0 - m.p_lower,
+            };
+            if let Some(taken) = abs.history().get(before).map(|m| m.action) {
+                if let Some(index) = edges.iter().position(|e| e.action == taken) {
+                    if prob > 0.0 {
+                        readings.push((index, prob));
+                    }
+                }
+            }
+            if mapping.is_none_or(|m| m.lower == m.upper) {
+                break; // one reading only
+            }
+        }
+        if readings.is_empty() {
+            out.fill(0.0);
+            return;
+        }
+        let n = edges.len();
+        let uniform = 1.0 / n as f64;
+        let board = public.board();
+        for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+            let start = self
+                .layout
+                .start(at, self.game.bucketer().bucket(*hand, board));
+            let stored = &self.probs[start..start + n];
+            let sum: u32 = stored.iter().map(|&q| q as u32).sum();
+            *slot = readings
+                .iter()
+                .map(|&(index, prob)| {
+                    prob * if sum == 0 {
+                        uniform
+                    } else {
+                        stored[index] as f64 / sum as f64
+                    }
+                })
+                .sum();
+        }
+    }
+
     pub fn reset_counters(&self) {
         self.decisions.store(0, Ordering::Relaxed);
         self.off_tree.store(0, Ordering::Relaxed);
@@ -300,57 +461,88 @@ impl<B: Bucketer> Blueprint<B> {
         (h >> 11) as f64 / (1u64 << 53) as f64
     }
 
-    /// Walks the public betting through the abstract tree.
+    /// Walks the public betting through the abstract tree, off-menu raises read with the
+    /// mapping's draw.
     fn place(&self, public: &PublicState<'_>) -> Place {
-        let config = Config::new(
+        let mut real = State::from_seed(&Self::config_of(public), 0);
+        let small_blind = public.small_blind_seat();
+        let mut b = self.start(public);
+        for (i, m) in public.history().iter().enumerate() {
+            self.advance(&mut b, &real, m, small_blind, |map: &Mapping| {
+                map.pick(self.draw(public, i))
+            });
+            real.apply(m.action)
+                .expect("the public history is legal in its own table");
+        }
+        let node = self.finish(&b, public);
+        Place {
+            node,
+            abs: b.abs,
+            real,
+        }
+    }
+
+    fn config_of(public: &PublicState<'_>) -> Config {
+        Config::new(
             public.starting_stacks(),
             public.small_blind(),
             public.big_blind(),
             public.ante(),
             public.button(),
         )
-        .expect("the public state's table is valid");
-        let mut real = State::from_seed(&config, 0);
-        let mut abs = self.root.clone();
+        .expect("the public state's table is valid")
+    }
+
+    /// A placement at the start of the hand.
+    fn start(&self, public: &PublicState<'_>) -> Branch {
         let tree = self.game.tree();
-        let mut node = (!tree.is_empty() && public.num_players() == 2).then_some(0u32);
-        let small_blind = public.small_blind_seat();
-        // A real raise read as a check or call that ended the abstract street: the real
-        // street goes on until the raise is answered.
-        let mut answer_due = false;
-        for (i, m) in public.history().iter().enumerate() {
-            if answer_due {
-                // A call is what the abstract game already played; anything else can't
-                // be followed.
-                answer_due = false;
-                if m.action != Action::Call {
-                    node = None;
-                }
-            } else if let Some(at) = node {
-                let seat = if m.seat as usize == small_blind { 0 } else { 1 };
-                node = if tree.node(at).player as usize != seat {
-                    None
-                } else {
-                    let (next, read_passive) =
-                        self.step(at, &mut abs, &real, m.action, || self.draw(public, i));
-                    answer_due =
-                        read_passive && next.is_some_and(|n| tree.node(n).street != m.street);
-                    next
-                };
-            }
-            real.apply(m.action)
-                .expect("the public history is legal in its own table");
+        Branch {
+            node: (!tree.is_empty() && public.num_players() == 2).then_some(0u32),
+            abs: self.root.clone(),
+            answer_due: false,
         }
-        if answer_due {
+    }
+
+    /// Moves a placement along the history move `m` (made at the real state `real`), an
+    /// off-menu raise read as `pick` says.
+    fn advance(
+        &self,
+        b: &mut Branch,
+        real: &State,
+        m: &nlhe::Move,
+        small_blind: usize,
+        pick: impl FnOnce(&Mapping) -> usize,
+    ) {
+        let tree = self.game.tree();
+        if b.answer_due {
+            // A call is what the abstract game already played; anything else can't be
+            // followed.
+            b.answer_due = false;
+            if m.action != Action::Call {
+                b.node = None;
+            }
+        } else if let Some(at) = b.node {
+            let seat = if m.seat as usize == small_blind { 0 } else { 1 };
+            b.node = if tree.node(at).player as usize != seat {
+                None
+            } else {
+                let (next, read_passive) = self.step(at, &mut b.abs, real, m.action, pick);
+                b.answer_due =
+                    read_passive && next.is_some_and(|n| tree.node(n).street != m.street);
+                next
+            };
+        }
+    }
+
+    /// The decision point a finished placement reached, or `None` (a raise still to be
+    /// answered, or the abstract game on another street).
+    fn finish(&self, b: &Branch, public: &PublicState<'_>) -> Option<u32> {
+        if b.answer_due {
             // Facing that raise now: call it.
-            node = None;
+            return None;
         }
-        if let Some(at) = node {
-            if tree.node(at).street != public.street() {
-                node = None;
-            }
-        }
-        Place { node, abs, real }
+        b.node
+            .filter(|&at| self.game.tree().node(at).street == public.street())
     }
 
     /// The abstract action for a real one at decision point `at`; `abs` moves along it.
@@ -362,7 +554,7 @@ impl<B: Bucketer> Blueprint<B> {
         abs: &mut State,
         real: &State,
         action: Action,
-        draw: impl FnOnce() -> f64,
+        pick: impl FnOnce(&Mapping) -> usize,
     ) -> (Option<u32>, bool) {
         let edges = self.game.tree().edges(at);
         let passive_edge = || {
@@ -405,7 +597,7 @@ impl<B: Bucketer> Blueprint<B> {
                 } else if zero {
                     // 0 first on the menu: the check or call, then the smallest raise.
                     let sizes = [0.0, pot_fraction(abs, amounts[0])];
-                    match map_size(&sizes, x).pick(draw()) {
+                    match pick(&map_size(&sizes, x)) {
                         0 => usize::MAX,
                         _ => 0,
                     }
@@ -414,7 +606,7 @@ impl<B: Bucketer> Blueprint<B> {
                     for k in 0..n {
                         sizes[k] = pot_fraction(abs, amounts[k]);
                     }
-                    map_size(&sizes[..n], x).pick(draw())
+                    pick(&map_size(&sizes[..n], x))
                 };
                 if pick == usize::MAX {
                     read_passive = true;

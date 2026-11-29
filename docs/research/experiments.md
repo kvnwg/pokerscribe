@@ -3343,6 +3343,63 @@ So search passes the gate's first condition and the promotion checks against the
 gate's other two conditions, a luck-adjusted Slumbot match and the GTO Wizard Benchmark, are
 still to plan and run.
 
+## Phase 7: preflop search of off-menu raises, pre-registered (29 Nov 2026)
+
+The third of Pluribus's search fixes in the Phase 7 plan's "Options and later work": built in
+`engine/crates/search` (design: the crate README, "Preflop search"), **off by default**, and the
+checks Kevin decided on written down before any run. Nothing has been run on the cloud or on
+it512M; there is no result. The checks and their costs are `runs/phase7_preflop/README.md`. Its
+baseline B is the Phase 7 gate agent as run ("Phase 7: the gate run"), where LBR `b56_14` still
+won +236.5 ± 30.4 bb/100 against search, and before the flop the agent maps off-menu raises to
+menu sizes.
+
+### What was built
+
+- **When it searches**: at the agent's preflop decision after an opponent's raise more than 20%
+  (relative, on the pot fraction) from every menu size. With the 200 big blind `rich` menu: opens
+  from about 5.8 to 167 big blinds, 3-bets and 4-bets outside the menu's sizes, a min-3-bet.
+- **The subgame**: the rest of the preflop from that raise, over the 169 starting hands (exact
+  card removal between classes), the opponent's range at the raise as the blueprint reads it
+  (averaged over the mapping's draw). Ends: folds exactly, all-in calls by the exact all-in
+  equity (the table of `app/solver/data/preflop_equity.npz`), flop starts from preflop leaf
+  tables (the turn leaf build with the flop starts as nodes, `search leaf --start flop`), where
+  the opponent, or both players, pick one of four continuations. A real flop start is placed in
+  the abstract game every way its line can be read (each off-menu raise as either menu size,
+  with the mapping's probability). The flop's ranges after it are the root's times the last
+  preflop solve's strategy; an off-tree re-raise is solved again with the agent's earlier
+  decisions frozen. DCFR as on the flop, to 1% of the pot or 400 iterations.
+- **Tests** (Rust, all passing): against `app/solver/pushfold.py` at 10 big blinds (the same
+  value to 1e-4, jam and call shares to 0.2 points); the class tables against exact enumeration;
+  exploitability to the target and the same answer on 1 and many threads; off by default the
+  agent's decisions and ranges are unchanged, and on-menu raises change nothing; loaded with it
+  on and no preflop tables, the agent is refused; the paired match is 0 on every deal against an opponent that raises on the menu. Off
+  by default was also checked by hashing leaf tables, blueprint readings and 48 agent decisions
+  on main and on this branch: the same.
+- **Cost measured here** (4 threads, Xeon 2.1 GHz, 200 big blinds, stand-in tables): after an
+  off-menu open, 0.36 s to 1% with the opponent choosing and 1.24 s with both; after a 3-bet
+  0.05 to 0.11 s; at the cap after an open about 8 s with both (from the time an iteration).
+  A preflop line is solved once and cached.
+
+### The checks (Kevin's decision, pre-registered)
+
+Kevin decided how it is judged (29 Nov 2026, from the Phase 7 - 8 session's proposal); the
+Phase 7 - 8 session's `tools/cloud` job and checker run it. A is the Phase 7 gate agent with
+`--preflop on` (and its preflop leaf tables: 16M deals, seed 7, 16 lanes); B is the gate agent
+as run.
+
+1. **No harm**: A against the blueprint reproduces the gate's chunk 1 (seed 7601, 2,000 deals,
+   `runs/phase7/results/match-01.json`) bit for bit. The blueprint raises only on the menu
+   before the flop, so A must play exactly as B did.
+2. **LBR**: `b56_14` against A and against B on the same seeds, paired, 20,000 hands each
+   (seeds 7401 to 7420): passes when LBR wins less against A at z <= -2.5.
+3. **Fresh seeds**: the same on 20,000 more hands (seeds 7421 to 7440), read alone, z <= -2.5.
+
+If all three pass, it is switched on for the Slumbot match; otherwise it stays off. The preflop
+checks cost up to 7.8 hours (about $11.6) on the Phase 7 machine at its measured speeds, inside
+the Phase 7 - 8 job. A paired match against the blueprint with 4 times larger preflop raises
+(`search pair`) is kept as a noted option, not run and not costed. With `--preflop on` and no
+preflop tables the agent refuses to load, so a run can't pass with the search silently off.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
