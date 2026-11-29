@@ -833,7 +833,7 @@ class Job:
                 return 0
             result = luck.report(main)
             result["decides"] = luck.judge(result, report["chosen"],
-                                           float(sc["match"]["pass_z"]))
+                                           float(sc["match"]["pass_if_z_above"]))
             result["bot_fixes"] = dict(bot.fixes)
             write_json(self.dir, "slumbot.json", result)
             self.end({"end": "match played", "decides": result["decides"]})

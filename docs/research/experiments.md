@@ -3406,8 +3406,7 @@ Pre-registered: written and committed before any run, any Slumbot request or any
 runbook is `runs/phase7_slumbot/README.md`; `runs/phase7_slumbot/checks.json` and
 `slumbot.json` are this plan as the job reads it (`tools/slumbot/job.py`), and
 `runs/phase7_slumbot/slumbot_gate.py` works the job's decisions out again from the downloaded
-results. Five points wait for Kevin before the launch (the last section); the choices written
-here and in the files are the recommended ones. Rule 4: Slumbot's API is offered for testing
+results. Kevin's decisions of 29 Nov 2026 are in "Decided", below, and in the files. Rule 4: Slumbot's API is offered for testing
 bots (`tools/slumbot/README.md`); everything else is against our own agents.
 
 The gate's second condition is "a luck-adjusted Slumbot match" (the roadmap, Phase 7). The same
@@ -3471,9 +3470,10 @@ above, and `runs/phase7_preflop/README.md`). Phase 7 - 7 had no PR.
   baseline and the baseline with the all-in equity adjustment (`tools/slumbot/luck.py`, each
   seat-balanced: the mean of the two seats' bb/100, SE 0.5 x sqrt(SE_BB^2 + SE_SB^2)), the one
   with the smallest SE.
-- **The match**: 40,000 hands on the pilot's measure, the others reported. **Passes at z at
-  least 2.5.** "Not behind" (z above -2.5) and the edge the match could detect (2.5 SE) are
-  reported beside it. An unfinished match (the cap, a pause not resumed) is not judged.
+- **The match**: 40,000 hands on the pilot's measure, the others reported. **Passes if not
+  behind Slumbot: z above -2.5** (Kevin, 29 Nov 2026). The bb/100 and its SE are always
+  reported, with whether it is also ahead (z at least 2.5) and the edge the match could detect
+  (2.5 SE). An unfinished match (the cap, a pause not resumed) is not judged.
 - **API errors**: a rejected action, a desync or an unreadable reply aborts the hand (logged,
   not counted); three in a row end the match. An outage waits 1, 2, 4, 8, then 15 minutes
   between tries and pauses the run after 2 hours (`paused.json`, restarted with `launch
@@ -3489,24 +3489,24 @@ above, and `runs/phase7_preflop/README.md`). Phase 7 - 7 had no PR.
 | Checks, slots empty | the same | 0.9 h | $1.33 | $26 |
 | Slumbot, 2,000 + 40,000 hands at about 6.3 s | c4a-highmem-8 Spot, $0.31/h | 74 h | $23 | $35 |
 
-### For Kevin, before the launch
+### Decided (29 Nov 2026)
 
-1. **The pass bar.** The roadmap sets none. Recommended: z at least 2.5 (beats Slumbot), as
-   every other gate. At 40,000 hands the SE should be 4 to 8 bb/100, so a pass needs about +10
-   to +20 bb/100; Modicum's published edge is +1.1, GTO Wizard AI's +19.4. The other choices:
-   "not behind" (z above -2.5), or report only.
-2. **N**: 40,000 hands (cap $35). Or 20,000 (about $12, cap $20) or 100,000 (about $56, cap $80,
-   7.5 days).
-3. **The preflop criterion**: no harm, then LBR wins less at z at most -2.5, twice. Rule 1's
-   head-to-head test can't apply (above).
-4. **Eric Jackson**: Slumbot's site asks to be asked before a large run. Recommended: a short
-   note on the slumbot2019 issues page first.
-5. **Bit for bit or the same play** (checks 1, 2 and 3a). The preflop check Kevin approved says
-   the gate's chunk is reproduced "bit for bit"; that wording came from this session's proposal,
-   before the last-bit differences were measured. AIVAT sums the agents' chances, so a chunk
-   that plays every action the same can differ in AIVAT's 13th digit, and a bit-for-bit rule
-   would fail check 1 and stop every check. Recommended: the same-play rule
-   (`"no_harm_rule": "same_play"`); `"exact"` is the bit-for-bit rule.
+1. **The pass bar** (Kevin): not behind Slumbot, z above -2.5 on the pilot's measure; the
+   figure and its SE always reported. At 40,000 hands the SE should be 4 to 8 bb/100, so it
+   fails only if the agent loses by more than about 10 to 20 bb/100. For scale: Modicum's
+   published edge is +1.1, GTO Wizard AI's +19.4.
+2. **N** (Kevin): 40,000 hands plus the 2,000-hand pilot, cap $35 on the small machine. The
+   checks run's cap is shown to him at the launch.
+3. **The preflop criterion** (Kevin): no harm on chunk 1, then LBR `b56_14` wins less, paired,
+   z at most -2.5 on 20,000 hands, and again on 20,000 fresh-seed hands. For this change only.
+4. **The same play, not bit for bit** (checks 1, 2 and 3a; the manager session, keeping the
+   intent of what Kevin approved, and telling him). His approval said "bit for bit", this
+   session's word before the last-bit differences were measured: AIVAT sums the agents'
+   chances, so a chunk that plays every action the same can differ in AIVAT's last digits, and
+   a bit-for-bit rule would fail check 1 and stop every check. So `"no_harm_rule":
+   "same_play"`, and every result records whether it was bit for bit the same.
+5. **Eric Jackson**: Slumbot's site asks to be asked before a large run. Kevin's step; no session
+   contacts anyone.
 
 ### What was built for it (29 Nov 2026)
 

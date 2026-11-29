@@ -20,8 +20,9 @@ and luck.py), and says where they differ:
 - what the Slumbot run plays (decision.json's slumbot_agent, and slumbot_slots, the slots
   whose tables and prepare it needs), from the passes;
 - the Slumbot pilot and match from every hand of the logs: the measures, the pilot's choice,
-  the match's reading on it (and "not behind", z above -2.5, beside it), the edge it could
-  detect (2.5 SE), and each decision's draw against the action the log says was taken.
+  the match's reading on it against Kevin's bar (not behind Slumbot: z above -2.5), with
+  "ahead" (z at least 2.5) beside it, the edge it could detect (2.5 SE), and each decision's
+  draw against the action the log says was taken.
 
 It writes summary.md and summary.json in the last folder named, and exits 1 if a decision of
 the job doesn't match the rules (or a draw doesn't match its action).
@@ -244,12 +245,12 @@ class Reader:
                   + f". Chosen: **{chosen}**.")
         main = luck.report(stages["main"]["hands"])
         done = main["hands"] >= cfg["match"]["hands"]
-        j = luck.judge(main, chosen, cfg["match"]["pass_z"])
+        j = luck.judge(main, chosen, cfg["match"]["pass_if_z_above"])
         r = main[chosen]
         result = {"pilot": {k: pilot[k] for k in luck.MEASURES}, "chosen": chosen,
                   "main": {k: main[k] for k in luck.MEASURES}, "hands": main["hands"],
                   "finished": done, "decides": j,
-                  "not_behind": r.get("z") is not None and r["z"] > -2.5,
+                  "ahead": j["ahead"],
                   "detectable_edge_bb_per_100": None if r.get("se") is None else 2.5 * r["se"],
                   "fixed_actions": main["fixed_actions"],
                   "counts": {s: {k: v for k, v in st.items() if k != "hands"}
@@ -267,9 +268,11 @@ class Reader:
             mark = " (decides)" if m == chosen else ""
             md.append(f"| {m}{mark} | {fmt(x.get('bb_per_100'))} | {se} | {fmt(x.get('z'))} |")
         if done:
-            md += ["", f"On {chosen}: z {fmt(j['z'])} against {j['pass_z']}: "
-                   f"**{'passes' if j['passes'] else 'does not pass'}** the bar (beating Slumbot by 2.5 SE). "
-                   f"Not behind (z above -2.5): {'yes' if result['not_behind'] else 'no'}. "
+            se_text = "n/a" if j["se"] is None else "%.2f" % j["se"]
+            md += ["", f"On {chosen}: {fmt(j['bb_per_100'])} ± {se_text} bb/100, "
+                   f"z {fmt(j['z'])}: **{'passes' if j['passes'] else 'does not pass'}** "
+                   f"Kevin's bar (not behind Slumbot: z above {j['pass_if_z_above']}). "
+                   f"Ahead of Slumbot (z at least 2.5): {'yes' if j['ahead'] else 'no'}. "
                    f"The match could detect {fmt(result['detectable_edge_bb_per_100'])} bb/100 "
                    f"(2.5 SE)."]
         md += ["", f"Aborted hands {stages['main']['aborted'] + stages['pilot']['aborted']}, "

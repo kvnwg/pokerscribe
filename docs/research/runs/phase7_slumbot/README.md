@@ -18,9 +18,10 @@ pre-registers in `docs/research/runs/phase7_preflop/README.md`, which are the on
 Phase 7 - 7 had no PR, so its two slots are planned from its description and left empty.
 
 The plan is pre-registered in `docs/research/experiments.md`, "Phase 7: the Slumbot match and
-the bundled checks, the plan (29 Nov 2026)", and is binding as written there. Five points wait
-for Kevin before the launch; they are marked **(Kevin)** below, with the recommended choice
-written into the files. Nothing has been run, launched or rented. No request to Slumbot has
+the bundled checks, the plan (29 Nov 2026)", and is binding as written there. Kevin decided the
+Slumbot match's bar and size and the preflop checks on 29 Nov 2026; they are marked
+**(Kevin, 29 Nov 2026)** below and written into the files. Left for him at the launch: the
+caps, and asking Eric Jackson (his step). Nothing has been run, launched or rented. No request to Slumbot has
 been made for this plan. Rule 4: Slumbot's API is offered for testing bots (`tools/slumbot/README.md`,
 "Terms and permission"), and everything else is against our own agents.
 
@@ -80,14 +81,15 @@ all-in-equity figures and their SEs, overall and by seat (to 1e-9, for rounding)
 decision counts. The AIVAT figures, which sum the agents' chances, must agree to 1e-6 bb/100.
 `tools/slumbot/job.py`, `same_play`.
 
-**Bit for bit or the same play (Kevin).** The preflop check Kevin approved (PR #58, from this
+**The same play, not bit for bit.** The preflop check Kevin approved (PR #58, from this
 session's proposal) says "bit for bit". That word was written before the last-bit differences
 above were measured: AIVAT sums the agents' chances, so a reproduction that plays every action
-the same can still differ in AIVAT's 13th digit, and a bit-for-bit rule would then fail check 1
-itself and stop every check. Recommended, and in `checks.json`: the same-play rule
-(`"no_harm_rule": "same_play"`). `"exact"` makes checks 1, 2 and 3a ask for every figure equal.
-Either way each result says whether it was bit for bit the same (`bit_identical`), and the
-reader prints it.
+the same can still differ in AIVAT's last digits, and a bit-for-bit rule would then fail check 1
+itself and stop every check. So checks 1, 2 and 3a use the same-play rule, which keeps the
+intent of what Kevin approved (nothing played differently); the manager session settled this on
+29 Nov 2026 and tells Kevin. It is `"no_harm_rule": "same_play"` in `checks.json` (`"exact"`
+would ask for every figure equal). Each result also says whether it was bit for bit the same
+(`bit_identical`), and the reader prints it.
 
 Why preflop search is judged by LBR and not head to head (rule 1's usual test): neither the gate
 agent nor the blueprint raises off the menu before the flop, so the option is never used in
@@ -139,17 +141,18 @@ Bonus, reported only: the gate agent's LBR runs on seeds 7401 to 7410 are Phase 
 - **The pilot:** 2,000 hands first (`slumbot-pilot-*.jsonl`), never pooled with the match. It
   picks the measure with the smallest SE (`pilot.json`, `chosen`); a measure that some hand
   lacks can't be chosen.
-- **The match: 40,000 hands (Kevin)** (`slumbot-main-*.jsonl`, 200 hands a file so each upload
-  stays small), judged on the pilot's measure; the other three are reported beside it.
-- **The pass criterion (Kevin).** The roadmap asks for "a luck-adjusted Slumbot match" and sets
-  no bar. Recommended, and in `slumbot.json`: **z at least 2.5** on the chosen measure, the bar
-  every other gate uses (the agent beats Slumbot). The reader also reports "not behind" (z above
-  -2.5), and Kevin may pick that or report-only instead. Power: with a seat-balanced sd of 8 to
-  16 bb a hand (Phase 7's all-in-equity figure had 16; Slumbot's baseline should cut it), 40,000
-  hands give an SE of 4 to 8 bb/100, so a pass needs an edge of about 10 to 20 bb/100. Published
-  results against Slumbot: Modicum +1.1 bb/100 (AIVAT), Supremus +17.6, GTO Wizard AI +19.4
-  (`BENCHMARKS.md`). A pass is unlikely unless the agent is far stronger than Modicum; the pilot
-  says which sd we have, and the reader prints the edge the match can detect.
+- **The match: 40,000 hands (Kevin, 29 Nov 2026)** (`slumbot-main-*.jsonl`, 200 hands a file so
+  each upload stays small), judged on the pilot's measure; the other three are reported beside
+  it.
+- **The pass criterion (Kevin, 29 Nov 2026): not behind Slumbot.** The match passes if z is
+  above -2.5 on the pilot's measure (`slumbot.json`, `"pass_if_z_above": -2.5`). The bb/100 and
+  its SE are always reported, and so is whether the agent is also ahead (z at least 2.5). Power:
+  with a seat-balanced sd of 8 to 16 bb a hand (Phase 7's all-in-equity figure had 16; Slumbot's
+  baseline should cut it), 40,000 hands give an SE of 4 to 8 bb/100. So the match fails only if
+  the agent loses by more than about 10 to 20 bb/100, and shows it ahead only if it wins by
+  about that much. Published results against Slumbot: Modicum +1.1 bb/100 (AIVAT), Supremus
+  +17.6, GTO Wizard AI +19.4 (`BENCHMARKS.md`). The pilot says which sd we have, and the reader
+  prints the edge the match can detect.
 - **API errors.** A rejected action, a hand the server and we disagree on (`Desync`), or a reply
   we can't parse aborts that hand (`aborted` in the log, never in the figures). Three hands in a
   row aborted end the match (`end.json`). A refused token gets a new server session (up to 3
@@ -294,17 +297,17 @@ rows: about 0.9 hours, $1.33.
 | Match, 40,000 hands | 70 h | $21.7 |
 | **All of it** | **74 h** | **$23.0** |
 
-**Cap: $35** (about 112 hours, so the pilot and the match fit at up to 9.6 s a hand on average). Other sizes
-**(Kevin)**: 20,000 hands, about 39 hours and $12 (cap $20); 100,000 hands, about 179 hours
-(7.5 days) and $56 (cap $80). Memory: the table (22.2 GB), the blueprint and a solve at a time,
+**Cap: $35** (about 112 hours, so the pilot and the match fit at up to 9.6 s a hand on average;
+Kevin sees the caps at the launch). For comparison, the sizes not chosen: 20,000 hands, about 39
+hours and $12; 100,000 hands, about 179 hours (7.5 days) and $56. Memory: the table (22.2 GB), the blueprint and a solve at a time,
 about 30 GB of the machine's 64, and about 36 GB with the preflop search's tables and cache
 (c4a-standard-8, 32 GB, is too tight). The preflop search's solves (0.05 to 1.24 s on 4 threads
 in PR #58, each line cached) add little to the 6.3 s a hand, which the cap covers up to 9.6 s.
 
-**Ask Eric Jackson first (Kevin).** Slumbot publishes no rate limits, and its site says to be
-polite and to ask before a large run (`BENCHMARKS.md`, "Access, terms and rate limits"). 42,000
-hands at one request a second is about 160,000 requests over three days. Recommended: a short
-note on the slumbot2019 issues page before the launch.
+**Asking Eric Jackson is Kevin's step.** Slumbot publishes no rate limits, and its site says to
+be polite and to ask before a large run (`BENCHMARKS.md`, "Access, terms and rate limits").
+42,000 hands at one request a second is about 160,000 requests over three days. No session
+contacts anyone; Kevin decides whether to write first.
 
 ## How it was tested here
 

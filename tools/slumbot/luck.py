@@ -104,9 +104,12 @@ def choose(pilot: dict, candidates=MEASURES) -> str:
     return best
 
 
-def judge(result: dict, name: str, pass_z: float) -> dict:
-    """The decision on measure ``name``: passes when z is at least ``pass_z``."""
+def judge(result: dict, name: str, z_above: float) -> dict:
+    """The decision on measure ``name``: passes when z is above ``z_above`` (Kevin's bar for
+    the Slumbot match, 29 Nov 2026: not behind Slumbot, z above -2.5). The figure, its SE and
+    whether it also beats Slumbot (z at least 2.5) are always given."""
     r = result[name]
     z = r.get("z")
     return {"measure": name, "bb_per_100": r.get("bb_per_100"), "se": r.get("se"), "z": z,
-            "pass_z": pass_z, "passes": z is not None and z >= pass_z}
+            "pass_if_z_above": z_above, "passes": z is not None and z > z_above,
+            "ahead": z is not None and z >= 2.5}

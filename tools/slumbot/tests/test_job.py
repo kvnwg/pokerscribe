@@ -214,8 +214,10 @@ def test_luck_measures_are_seat_balanced():
     rep = luck.report(hands)
     assert rep["baseline"]["missing"] == 1 and luck.choose(rep) not in ("baseline",
                                                                         "baseline_equity")
-    j = luck.judge(rep, "raw", 2.5)
-    assert j["passes"] == (rep["raw"]["z"] >= 2.5)
+    j = luck.judge(rep, "raw", -2.5)
+    assert j["passes"] == (rep["raw"]["z"] > -2.5) and j["ahead"] == (rep["raw"]["z"] >= 2.5)
+    z = rep["raw"]["z"]
+    assert luck.judge(rep, "raw", z)["passes"] is False      # above, not at
 
 
 def test_same_play_allows_aivat_noise_only():
@@ -422,7 +424,7 @@ def test_sigterm_stops_a_check_with_75_and_the_restart_goes_on(tmp_path, engine_
 
 def slumbot_config(**over):
     sc = {"seed": 9100, "threads": 8, "min_interval": 1.0, "segment_hands": 20,
-          "pilot": {"hands": 30}, "match": {"hands": 50, "pass_z": 2.5},
+          "pilot": {"hands": 30}, "match": {"hands": 50, "pass_if_z_above": -2.5},
           "outage": {"waits_minutes": [1, 2], "pause_after_minutes": 10}}
     sc.update(over)
     return {"stage": "slumbot", "strategy": "/files/strategy-512000000.bps",

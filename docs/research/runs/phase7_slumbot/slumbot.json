@@ -9,7 +9,7 @@
   "min_interval": 1.0,
   "segment_hands": 200,
   "pilot": {"hands": 2000},
-  "match": {"hands": 40000, "pass_z": 2.5},
+  "match": {"hands": 40000, "pass_if_z_above": -2.5},
   "outage": {"waits_minutes": [1, 2, 4, 8, 15], "pause_after_minutes": 120}
  }
 }
