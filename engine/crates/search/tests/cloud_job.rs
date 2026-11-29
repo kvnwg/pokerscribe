@@ -228,6 +228,60 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
     );
     let two: serde_json::Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
     assert_eq!(two["agents"], serde_json::json!(["search", "search-b"]));
+    // The checks job's f16 step (PR #60's Part B): side B holds its tables in f16, both
+    // seats share their random numbers, and the reports say so.
+    let report = dir.join("f16.json");
+    let f16 = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("match")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .arg("--leaf")
+        .arg(ckdir.join("small.leaf"))
+        .args(["--against", "search", "--b-leaf-values", "f16"])
+        .args(["--shared-randomness", "1"])
+        .args(["--deals", "4", "--seed", "3", "--threads", "2", "--out"])
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert!(
+        f16.status.success(),
+        "{}",
+        String::from_utf8_lossy(&f16.stderr)
+    );
+    let f16: serde_json::Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+    assert_eq!(f16["agents"], serde_json::json!(["search", "search-b"]));
+    assert_eq!(f16["config"]["shared_randomness"], serde_json::json!(true));
+    assert_eq!(two["config"]["shared_randomness"], serde_json::json!(false));
+    for (values, want) in [("f16", "f16"), ("f32", "f32")] {
+        let out = dir.join(format!("bench-{values}.json"));
+        let bench = Command::new(env!("CARGO_BIN_EXE_search"))
+            .arg("bench")
+            .arg("--strategy")
+            .arg(&strategy)
+            .arg("--tables")
+            .arg(&tables)
+            .arg("--leaf")
+            .arg(ckdir.join("small.leaf"))
+            .args(["--leaf-values", values])
+            .args(["--hands", "2", "--seed", "1", "--threads", "2"])
+            .arg("--out")
+            .arg(&out)
+            .output()
+            .unwrap();
+        assert!(
+            bench.status.success(),
+            "{}",
+            String::from_utf8_lossy(&bench.stderr)
+        );
+        let b: serde_json::Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
+        assert_eq!(
+            b["leaf_values"],
+            serde_json::json!(want),
+            "the bench says how it held them"
+        );
+    }
     let no_leaf = Command::new(env!("CARGO_BIN_EXE_search"))
         .arg("bench")
         .arg("--strategy")

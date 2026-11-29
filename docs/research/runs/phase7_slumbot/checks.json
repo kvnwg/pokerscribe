@@ -10,11 +10,21 @@
  "no_harm_rule": "same_play",
  "reproduce": {"deals": 2000, "seed": 7601,
                "reference": "/opt/pscloud/bundle/files/match-01.json"},
- "layout": null,
+ "layout": {"bench": {"hands": 200, "seed": 7581, "threads": 4,
+                      "reference": "/opt/pscloud/bundle/files/bench.json"},
+            "pilot": {"deals": 2000, "seed": 7501,
+                      "reference": "/opt/pscloud/bundle/files/pilot.json"}},
  "preflop": {"args": ["--preflop", "on"], "prepare": null, "pass_z": -2.5,
              "leaf_tables": {"start": "flop", "deals": 16000000, "seed": 7, "lanes": 16,
                              "part_nodes": 256},
              "lbr": {"setting": "b56_14", "hands": 1000,
                      "seeds": [7401, 20], "repeat_seeds": [7421, 20]}},
- "f16": null
+ "f16": {"args": ["--leaf-values", "f16"],
+         "bench": {"hands": 200, "seed": 7581, "threads": 4},
+         "pilot": {"deals": 2000, "seed": 6801},
+         "size": {"z": 3.34, "step": 2000, "min": 4000, "max": 30000},
+         "seed": 6810, "repeat_seed": 6850, "margin_bb_per_100": 2.0,
+         "lbr": {"hands": 1000, "chunks": 10, "z": 2.5,
+                 "settings": {"fcpa14": 7300, "b56_14": 7400}},
+         "blueprint": {"deals": 2000, "seed": 6891}}
 }

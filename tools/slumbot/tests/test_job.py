@@ -88,7 +88,7 @@ def reference(tmp_path, engine_bin, seed=7601, change=None, bench_change=None):
 
 PLAN = os.path.join(REPO, "docs", "research", "runs", "phase7_slumbot")
 with open(os.path.join(PLAN, "pr60_slots.json"), encoding="utf-8") as _f:
-    PR60 = json.load(_f)     # the slots to fill once PR #60 merges, played here as they are
+    PR60 = json.load(_f)     # PR #60's slots, as checks.json has them, played here as they are
 F16 = dict(PR60["f16"], lbr=dict(PR60["f16"]["lbr"], chunks=GATE_LBR_RUNS))
 
 
@@ -342,7 +342,8 @@ def test_f16_size_and_reading_follow_pr60s_rules():
 
 def test_the_plans_slots_are_pr60s_pre_registered_ones():
     """pr60_slots.json against PR #60's pre-registration (experiments.md, "Phase 7: the leaf
-    tables' layout and f16"), and checks.json's slots empty or the same."""
+    tables' layout and f16", with its amendment of Part B's seeds out of Phase 8's ranges), and
+    checks.json's slots filled with the same values now that #60 has merged."""
     lay, f16 = PR60["layout"], PR60["f16"]
     assert (lay["bench"]["seed"], lay["bench"]["hands"], lay["bench"]["threads"]) == (7581, 200, 4)
     assert (lay["pilot"]["seed"], lay["pilot"]["deals"]) == (7501, 2000)
@@ -350,17 +351,23 @@ def test_the_plans_slots_are_pr60s_pre_registered_ones():
         "bench.json", "pilot.json"]
     assert f16["args"] == ["--leaf-values", "f16"]
     assert f16["bench"] == {k: v for k, v in lay["bench"].items() if k != "reference"}
-    assert (f16["pilot"]["seed"], f16["pilot"]["deals"]) == (8001, 2000)
+    assert (f16["pilot"]["seed"], f16["pilot"]["deals"]) == (6801, 2000)
     assert f16["size"] == {"z": 3.34, "step": 2000, "min": 4000, "max": 30000}
-    assert (f16["seed"], f16["repeat_seed"], f16["margin_bb_per_100"]) == (8010, 8100, 2.0)
+    assert (f16["seed"], f16["repeat_seed"], f16["margin_bb_per_100"]) == (6810, 6850, 2.0)
     assert f16["lbr"] == {"hands": 1000, "chunks": 10, "z": 2.5,
                           "settings": {"fcpa14": 7300, "b56_14": 7400}}
-    assert f16["blueprint"] == {"deals": 2000, "seed": 8201}
+    assert f16["blueprint"] == {"deals": 2000, "seed": 6891}
     assert set(GATE_LBR) == set(f16["lbr"]["settings"])
     with open(os.path.join(PLAN, "checks.json"), encoding="utf-8") as f:
         plan = json.load(f)
     for slot in ("layout", "f16"):
-        assert plan[slot] in (None, PR60[slot]), slot
+        assert plan[slot] == PR60[slot], slot
+    # Part B's own seeds (the pilot, the chunks, the repeat's, the blueprint's) stay in the 68xx
+    # block the amendment moved them to, clear of Phase 7's (71xx to 79xx) and Phase 8's (80xx
+    # to 87xx).
+    top = f16["repeat_seed"] + f16["size"]["max"] // f16["size"]["step"]
+    for seed in (f16["pilot"]["seed"], f16["seed"] + 1, top, f16["blueprint"]["seed"]):
+        assert 6800 < seed < 6900, seed
     # The repeat's seeds never meet the match's (at most 15 chunks each).
     assert f16["seed"] + f16["size"]["max"] // f16["size"]["step"] < f16["repeat_seed"]
 
@@ -397,8 +404,8 @@ def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engin
     assert f16["size"]["deals"] == 6000
     assert f16["main"]["measure"] == "aivat" and f16["main"]["chunks"] == 3
     assert f16["main"]["h_bb_per_100"] == pytest.approx(-0.45)
-    assert f16["main"]["seeds"] == [8011, 8012, 8013]
-    assert f16["repeat"]["passes"] and f16["repeat"]["seeds"] == [8101, 8102, 8103]
+    assert f16["main"]["seeds"] == [6811, 6812, 6813]
+    assert f16["repeat"]["passes"] and f16["repeat"]["seeds"] == [6851, 6852, 6853]
     assert f16["lbr"]["fcpa14"]["a_minus_b"] == 0 and f16["lbr"]["fcpa14"]["seeds"] == [7301, 7302]
     assert not f16["lbr"]["b56_14"]["worse"] and f16["lbr"]["b56_14"]["runs"] == 2
     assert f16["blueprint"]["peak_resident_bytes"] > 0

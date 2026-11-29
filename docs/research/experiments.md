@@ -3641,6 +3641,15 @@ and a no-worse bar:
   20bb (above) it was 21 a deal on AIVAT, which would give the floor of 4,000. N reaches the
   cap of 30,000 from an sd of 104, and above that the check has less than an 80% chance to pass
   even if f16 changes nothing. Seeds 8001 to 8130 and 8201 have not been used before.
+- **Amended before any run (29 Nov 2026, the manager session, in PR #61): Part B's seeds.** Phase 8's plan (#59), pre-registered
+  the same day, claims seeds 8001 on, 8101 on and 8201 on. So Part B's own seeds move to a
+  block that no plan, config or code in the repo uses: the pilot 8001 to 6801, chunk k of the
+  match 8010 + k to 6810 + k (6811 to 6825), chunk k of the repeat 8100 + k to 6850 + k (6851
+  to 6865), and the chunk against the blueprint 8201 to 6891. H's bench (7581) and the LBR
+  seeds (7301 to 7310, 7401 to 7410) stay: they are the gate run's on purpose. Nothing else
+  changes. Part B runs last in Phase 7 - 8's checks job, under that run's cap of $26 (Kevin,
+  29 Nov 2026), so it may not finish; its $35 above was for a run of its own. The values the
+  job plays are in `runs/phase7_slumbot/pr60_slots.json` and `checks.json`.
 
 ### Not done
 
@@ -3667,12 +3676,13 @@ merges; its values are then written in, before the launch, and nothing else chan
 slot is skipped. Phase 7 - 6 (#58) merged while this was written, so its slot is filled:
 `--preflop on`, and the preflop leaf tables its agent needs, built in the checks run. Its checks
 are the ones Kevin approved there ("Phase 7: preflop search of off-menu raises, pre-registered",
-above, and `runs/phase7_preflop/README.md`). Phase 7 - 7 is PR #60 (open, 29 Nov 2026), whose
+above, and `runs/phase7_preflop/README.md`). Phase 7 - 7 is PR #60 (merged 29 Nov 2026), whose
 entry ("Phase 7: the leaf tables' layout and f16") pre-registers its cloud check in two parts:
 Part A replays the gate run's bench, pilot and first chunk on the new layout, and Part B judges
 f16 against f32 on Kevin's no-worse bar. Both are wired in here by its rules, as the `layout`
-and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, to be copied into
-`checks.json` once #60 merges.
+and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, copied into
+`checks.json` when #60 merged. Part B's own seeds were moved out of Phase 8's ranges before any
+run (#60's entry, the amendment under Part B).
 
 ### What is played
 
@@ -3694,8 +3704,8 @@ and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, to 
 | 3a | Preflop search (slot), no harm: the same chunk with it on | 2,000 deals | 7601 | the same play as check 1 |
 | 3b | Preflop search, LBR `b56_14` against the gate agent with and without it, paired, pooled with equal weights | 20 runs of 1,000 hands | 7401 to 7420 | z of (with minus without) at most -2.5 |
 | 3c | The same on fresh seeds | 20 runs of 1,000 hands | 7421 to 7440 | z at most -2.5 |
-| 4 | f16, PR #60's Part B (slot): H (the gate agent with f16 values, side B) against L (the gate agent, f32), duplicate deals, shared randomness, AIVAT unless a decision is unexplained. A pilot sizes it: N = (3.34 x sd / 2.0)^2, rounded up to 2,000s, from 4,000 to 30,000 | pilot 2,000 deals; N in chunks of 2,000 | 8001; 8010 + k | H's bb/100 minus 2.5 SE above -2.0 (Kevin's no-worse bar) |
-| 4r | The same on fresh seeds, after a pass | N | 8100 + k | the same |
+| 4 | f16, PR #60's Part B (slot): H (the gate agent with f16 values, side B) against L (the gate agent, f32), duplicate deals, shared randomness, AIVAT unless a decision is unexplained. A pilot sizes it: N = (3.34 x sd / 2.0)^2, rounded up to 2,000s, from 4,000 to 30,000 | pilot 2,000 deals; N in chunks of 2,000 | 6801; 6810 + k (amended from 8001; 8010 + k) | H's bb/100 minus 2.5 SE above -2.0 (Kevin's no-worse bar) |
+| 4r | The same on fresh seeds, after a pass | N | 6850 + k (amended from 8100 + k) | the same |
 | 4l | LBR `fcpa14` and `b56_14` against H, paired with Phase 7's LBR against the gate agent; a run whose Phase 7 file is missing or not on the same deals is paired with LBR against L played here on the same seed (PR #60's fallback, said in the report) | 10 runs of 1,000 hands each | 7301 to 7310, 7401 to 7410 | LBR wins more against H at z +2.5 or more on neither setting |
 
 - **The same-play rule** (1, 2, 3a): every field of the report but the times equal, figures to
@@ -3724,7 +3734,7 @@ and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, to 
   blueprint raises off the menu before the flop, so the option never acts in their matches and
   rule 1's head-to-head test can't tell the two apart. LBR `b56_14` raises at 56 sizes.
 - Reported, not judged: Part A's decision times per street, hands a second and peak memory
-  beside Phase 7's; H's bench and one chunk of H against the blueprint (seed 8201), for H's
+  beside Phase 7's; H's bench and one chunk of H against the blueprint (seed 6891), for H's
   memory alone; every engine command's peak memory (`peaks.json`); and the gate agent's LBR on
   7401 to 7410 beside Phase 7's own runs on those seeds.
 

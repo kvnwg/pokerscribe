@@ -19,8 +19,9 @@ skipped. Phase 7 - 6 (PR #58) merged while this was written (29 Nov 2026), so it
 filled in `checks.json`: its option, the preflop leaf tables it needs, and the checks it
 pre-registers in `docs/research/runs/phase7_preflop/README.md`, which are the ones here.
 PR #60's two parts are wired in as the `layout` slot (Part A) and the `f16` slot (Part B), by
-its rules, with their values in `pr60_slots.json`. **They stay `null` in `checks.json` until
-#60 merges**: filled, they refuse a build without it (below), which would stop the run.
+its rules. #60 merged on 29 Nov 2026, so both are filled in `checks.json` with the values in
+`pr60_slots.json`, Part B's own seeds moved out of Phase 8's ranges before any run (below). A
+build without #60 can't pass them (below).
 
 The plan is pre-registered in `docs/research/experiments.md`, "Phase 7: the Slumbot match and
 the bundled checks, the plan (29 Nov 2026)", and is binding as written there. Kevin decided the
@@ -35,7 +36,7 @@ been made for this plan. Rule 4: Slumbot's API is offered for testing bots (`too
 | File | What it is |
 | --- | --- |
 | `checks.json` | The checks run's `--config`: the leaf table, the gate agent, the reproduction, and the three slots |
-| `pr60_slots.json` | PR #60's two slots, `layout` (Part A) and `f16` (Part B), to copy into `checks.json` once #60 merges |
+| `pr60_slots.json` | PR #60's two slots, `layout` (Part A) and `f16` (Part B), as copied into `checks.json` when #60 merged; a test keeps the two the same |
 | `slumbot.json` | The Slumbot run's `--config`: the pilot, the match, the rate limit and the outage rule |
 | `cloud-checks.env.example`, `cloud-slumbot.env.example` | The `tools/cloud` settings of the two runs, without a project or bucket |
 | `LAUNCH.md` | The two launch briefs for a Claude Code session on Kevin's Mac, one run at a time |
@@ -84,7 +85,7 @@ decide the Slumbot match come before the one that doesn't.
 | 3b | Preflop, LBR | LBR `b56_14`, 20 runs of 1,000 hands (seeds 7401 to 7420), against the gate agent and against it with preflop search, the same deals (`lbr-gate-*`, `lbr-preflop-*`), paired (`compare-preflop-SEED.json`) and pooled with equal weights | LBR's win drops: z of (with minus without) at most -2.5 | 3c is skipped; no preflop search for Slumbot |
 | 3c | Preflop, repeat | The same on fresh seeds 7421 to 7440 | z at most -2.5 again | No preflop search for Slumbot |
 | 4 | `decision.json` | Written here | | |
-| 5 | f16, PR #60's Part B (slot) | H, the gate agent with f16 values (`--leaf-values f16`, side B), against L, the gate agent in f32 (side A), on duplicate deals with shared randomness (`--shared-randomness 1`). In order: H's bench (seed 7581, `bench-f16.json`); a pilot of 2,000 deals (seed 8001), whose sd a deal gives N = (3.34 x sd / 2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000; the match, chunk k on seed 8010 + k (`match-f16-NN.json`); if it passes, the repeat, chunk k on 8100 + k (`match-f16-repeat-NN.json`); LBR `fcpa14` and `b56_14` against H, 10 runs of 1,000 hands each on Phase 7's LBR seeds (7301 to 7310, 7401 to 7410), paired with Phase 7's LBR against the gate agent (`compare-f16-SETTING-K.json`), or, for a run whose file is missing or was not played on the same deals (`search compare` refuses it), with LBR against L played here on the same seed (PR #60's fallback: `lbr-gate-SETTING-SEED`, `compare-f16-fresh-SETTING-K.json`, and the reason in `f16-fallback.json` and the report); one chunk of H against the blueprint (seed 8201), for H's memory alone | Kevin's no-worse bar (29 Nov 2026): H's bb/100 minus 2.5 SE above -2.0 in the match and again in the repeat (read on AIVAT, or the plain figure when a decision is unexplained), and LBR winning more against H at z +2.5 or more on neither setting (`check-f16.json`) | Reported. It decides nothing for the Slumbot match, which stays on f32 |
+| 5 | f16, PR #60's Part B (slot) | H, the gate agent with f16 values (`--leaf-values f16`, side B), against L, the gate agent in f32 (side A), on duplicate deals with shared randomness (`--shared-randomness 1`). In order: H's bench (seed 7581, `bench-f16.json`); a pilot of 2,000 deals (seed 6801), whose sd a deal gives N = (3.34 x sd / 2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000; the match, chunk k on seed 6810 + k (`match-f16-NN.json`); if it passes, the repeat, chunk k on 6850 + k (`match-f16-repeat-NN.json`); LBR `fcpa14` and `b56_14` against H, 10 runs of 1,000 hands each on Phase 7's LBR seeds (7301 to 7310, 7401 to 7410), paired with Phase 7's LBR against the gate agent (`compare-f16-SETTING-K.json`), or, for a run whose file is missing or was not played on the same deals (`search compare` refuses it), with LBR against L played here on the same seed (PR #60's fallback: `lbr-gate-SETTING-SEED`, `compare-f16-fresh-SETTING-K.json`, and the reason in `f16-fallback.json` and the report); one chunk of H against the blueprint (seed 6891), for H's memory alone | Kevin's no-worse bar (29 Nov 2026): H's bb/100 minus 2.5 SE above -2.0 in the match and again in the repeat (read on AIVAT, or the plain figure when a decision is unexplained), and LBR winning more against H at z +2.5 or more on neither setting (`check-f16.json`) | Reported. It decides nothing for the Slumbot match, which stays on f32 |
 
 **The same-play rule** (checks 1, 2 and 3a). A re-solve after a cache is cleared can differ in
 the last bits (seen once here: 1e-16 in a chance, below; PR #60's session could not make it
@@ -205,10 +206,14 @@ same-play checks and change nothing.
 - **`preflop`** (PR #58, merged): filled in `checks.json`. Its `--preflop on` can't be
   misspelt (PR #58 refuses any other option starting with `--preflop`), and its agent refuses
   to load without the preflop tables.
-- **`layout` and `f16`** (PR #60): copy both from `pr60_slots.json` into `checks.json` once #60
-  has merged, and commit. A test (`tools/slumbot/tests/test_job.py`) checks that
-  `pr60_slots.json` holds PR #60's pre-registered values and that `checks.json`'s two slots are
-  either `null` or the same. Neither can pass on a build without #60: the layout check stops
+- **`layout` and `f16`** (PR #60, merged): filled in `checks.json` from `pr60_slots.json`. A
+  test (`tools/slumbot/tests/test_job.py`) checks that `pr60_slots.json` holds PR #60's
+  pre-registered values, as amended, and that `checks.json`'s two slots are the same.
+  **Amended before any run (29 Nov 2026, the manager session):** Part B's own seeds move out
+  of Phase 8's ranges (8001 on, 8101 on, 8201 on): the pilot 8001 to 6801, the match's chunk k
+  8010 + k to 6810 + k, the repeat's 8100 + k to 6850 + k, the chunk against the blueprint 8201
+  to 6891. No plan, config or code in the repo uses a 68xx seed. H's bench (7581) and the LBR
+  seeds stay the gate run's on purpose. The note is in #60's `experiments.md` entry too. Neither can pass on a build without #60: the layout check stops
   the job if the bench doesn't say `leaf_values` `f32` (a bench from before #60 has no such
   field), and the f16 check records an error and passes nothing if H's bench doesn't say `f16`
   or the pilot wasn't played with shared randomness.
@@ -225,12 +230,12 @@ same-play checks and change nothing.
                       "reference": "/opt/pscloud/bundle/files/pilot.json"}},
 "f16":     {"args": ["--leaf-values", "f16"],
             "bench": {"hands": 200, "seed": 7581, "threads": 4},
-            "pilot": {"deals": 2000, "seed": 8001},
+            "pilot": {"deals": 2000, "seed": 6801},
             "size": {"z": 3.34, "step": 2000, "min": 4000, "max": 30000},
-            "seed": 8010, "repeat_seed": 8100, "margin_bb_per_100": 2.0,
+            "seed": 6810, "repeat_seed": 6850, "margin_bb_per_100": 2.0,
             "lbr": {"hands": 1000, "chunks": 10, "z": 2.5,
                     "settings": {"fcpa14": 7300, "b56_14": 7400}},
-            "blueprint": {"deals": 2000, "seed": 8201}}
+            "blueprint": {"deals": 2000, "seed": 6891}}
 ```
 
 - `args` are added to the gate agent's options. For f16 they are H's: side B's in
@@ -268,7 +273,7 @@ On Kevin's Mac, from the repo root, after `git pull`. Nothing is built or played
 `LAUNCH.md` turns these steps into two briefs, one for each run, with the checks before each
 launch; where the two differ, the brief wins.
 
-1. **Fill the slots** (above), or leave them `null`. Commit `checks.json`.
+1. **The slots** are filled in `checks.json` (above), and main is pulled with nothing changed.
 2. **The settings:** copy both examples to `~/.config/pokerscribe/`, fill in `PROJECT`, `BUCKET`
    and `SERVICE_ACCOUNT` (Phase 7's), and read today's Spot prices into `SPOT_PRICE_PER_HOUR`.
    `TRAINER_FILES` names the strategy file, the bucket tables and Phase 7's `match-01.json`,
