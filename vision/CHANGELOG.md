@@ -3,6 +3,15 @@
 Versions follow semantic versioning (`pokerscribe_vision/version.py`). The frame format has
 its own version, `pokerscribe.vision.frame/1`, which changes only when the JSON shape breaks.
 
+## Unreleased
+
+- Backend `vlm`: a vision-language model (Claude, through Anthropic's API) reads the table and
+  answers in a fixed JSON shape; values it marks unsure stay guesses, bad card codes are
+  unreadable. Counts tokens and cost. Optional extra `vlm` (`anthropic`). Offline tests with a
+  stand-in client (`vision/tests/test_vision_vlm.py`).
+- Benchmark: `--backend-opt KEY=VALUE` (e.g. `model=claude-haiku-5-5`), `--max-pictures`, API
+  use and cost in the report for a paid backend.
+
 ## 0.1.0 (29 Nov 2026)
 
 First version, inside the PokerScribe repository.

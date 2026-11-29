@@ -85,6 +85,12 @@ Rules every backend's output goes through (`engine.py`, `validation.py`):
 - `classic`: PokerScribe's current reader (`app/vision`, `app/recognition`: card templates,
   OCR, layout analysis) behind this API. `frame.native` is the reader's own
   `RecognitionResult`, so the app gets its `GameState` from the same read.
+- `vlm`: a vision-language model reads the picture (Claude through Anthropic's API, model
+  `claude-opus-5-5` by default; `create_engine("vlm", model="claude-haiku-5-5")`). It reads
+  layouts no rule was written for, at a cost per picture (an API call, about 1 to 3 seconds).
+  Needs `pip install anthropic` and an API key in `ANTHROPIC_API_KEY`. Sending a picture to the
+  API is the caller's decision, under the same rules as reading it. Benchmark it with
+  `python vision/bench/run.py --backend vlm --backend-opt model=claude-haiku-5-5 --frames 1 --out ...`.
 - `mock`: returns given detections, or replays an exported `frame.json`
   (`MockBackend.from_frame`). `FailingBackend` always raises. For tests of anything that
   consumes frames: no OpenCV, OCR or app needed.

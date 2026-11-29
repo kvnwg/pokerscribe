@@ -8,6 +8,7 @@ from typing import Callable, Dict, List
 _REGISTRY: Dict[str, str] = {
     "classic": "pokerscribe_vision.backends.classic:ClassicBackend",
     "mock": "pokerscribe_vision.backends.mock:MockBackend",
+    "vlm": "pokerscribe_vision.backends.vlm:VlmBackend",
 }
 
 

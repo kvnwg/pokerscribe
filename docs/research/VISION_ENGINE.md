@@ -248,3 +248,12 @@ Next, in order:
    leave a gap that templates can't close: it costs a model file, a training set we draw
    ourselves, and CPU. Judged on the same benchmark against the template backend, as a second
    backend behind the same API.
+10. **A model reader for tables no rule covers** (started 29 Nov 2026, Kevin: "it needs to be
+    able to understand any UI"). Rules and templates only cover the tables they were written for;
+    a vision-language model reads a new layout without per-site work. The `vlm` backend
+    (`backends/vlm.py`) sends the picture to Claude and maps its JSON answer to detections. It
+    costs about $0.001 (Haiku 5.5) to $0.03 (Opus 5.5) per picture by estimate, and 1 to 3 s.
+    Plan: benchmark Haiku, Sonnet and Opus on the same seed against classic, then a hybrid (the
+    classic read first, the model only when a value is unknown or the table is new, and a value
+    shown only when the two agree where both read it), judged by the same targets
+    (`VISION_TRAINING.md`). No run yet: it needs an API key.
