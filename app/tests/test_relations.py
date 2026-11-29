@@ -22,7 +22,7 @@ def table() -> TableRead:
     then clockwise the big blind on the left, a raiser at the top, the dealer on the right, who
     called. Your turn: 5 to call."""
     r = TableRead("claude", (800, 600))
-    r.money, r.sb, r.bb, r.pot, r.pot_total = v("play"), v(1.0), v(2.0), v(0.0), False
+    r.sb, r.bb, r.pot, r.pot_total = v(1.0), v(2.0), v(0.0), False
     r.mine, r.mine_at = [v("As"), v("Kh")], (400, 500)
     r.seats = [
         seat("You", 99, 1, (400, 560), (400, 470), you=True, turn=True),

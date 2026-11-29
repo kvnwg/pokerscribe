@@ -53,7 +53,7 @@ from app.config.secrets import get_api_key
 from app.poker.profiles import Profiles
 from app.recognition.hand import HandMemory
 from app.recognition.tracker import HandTracker, TrackInfo
-from app.recognition.with_claude import REAL_MONEY, read_with_claude, wants_claude
+from app.recognition.with_claude import read_with_claude, wants_claude
 from app.state.model import Field, GameState
 from app.state.positions import POSITION_LABELS
 from app.state.text_format import card_symbol, fmt_pct, parse_text, render_text
@@ -696,9 +696,6 @@ class MainWindow(QMainWindow):
                 except AIError as exc:
                     table_note = f"Claude couldn't read the table: {exc}"
                 else:
-                    if wc.real_money:
-                        return {"image": img, "result": wc.result, "real_money": True,
-                                "seconds": time.perf_counter() - t0}
                     result = wc.result
             info = self.tracker.update(result.state)
             # same hand as the last check? Keep what it knew; a new hand starts afresh
@@ -777,9 +774,6 @@ class MainWindow(QMainWindow):
         run_task(send_folder, folder, repo, token, on_done=sent, on_error=failed)
 
     def _on_watch_result(self, payload: dict) -> None:
-        if payload.get("real_money"):
-            self._show_real_money(payload)
-            return
         res: RecognitionResult = payload["result"]
         info: TrackInfo = payload["track"]
         self.last_capture = payload["image"]
@@ -837,16 +831,6 @@ class MainWindow(QMainWindow):
         if self._covers_table():
             return "PokerScribe is covering part of the table box. Move this window to the side of the table."
         return ""
-
-    def _show_real_money(self, payload: dict) -> None:
-        """Claude saw a real-money table: no instruction, only the reason (rule 4)."""
-        self.last_capture = payload["image"]
-        self.result = payload["result"]
-        self.state = self.result.state
-        self._held_advice = self._held_key = None
-        self._show_advice(Advice("unknown", "NO INSTRUCTION", REAL_MONEY, basis="none"))
-        self.simple.show_warning(REAL_MONEY)
-        self.set_status(REAL_MONEY, "warn")
 
     def _claude_table_reader(self) -> Optional[ClaudeTableReader]:
         """Claude reading the whole table, when that's turned on."""
@@ -974,15 +958,10 @@ class MainWindow(QMainWindow):
             except AIError as exc:
                 result.warnings.insert(0, f"Claude couldn't read the table: {exc}")
             else:
-                if wc.real_money:
-                    return {"image": img, "result": wc.result, "real_money": True, "seconds": time.perf_counter() - t0}
                 result = wc.result
         return {"image": img, "result": result, "seconds": time.perf_counter() - t0}
 
     def on_processed(self, payload: dict) -> None:
-        if payload.get("real_money"):
-            self._show_real_money(payload)
-            return
         img = payload["image"]
         self._invested = None
         self.last_capture = img

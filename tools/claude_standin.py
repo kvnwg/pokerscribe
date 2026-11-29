@@ -49,7 +49,7 @@ def truth_answer(view: TableView, meta: dict, lay: Layout) -> dict:
         if a is not None:
             buttons.append({"do": a.kind, "amount": a.amount})
     return {
-        "money": "play", "sb": 1.0 * u if stakes else None, "bb": 2.0 * u if stakes else None,
+        "sb": 1.0 * u if stakes else None, "bb": 2.0 * u if stakes else None,
         "pot": round(pot, 2) if pot > 0 else None, "pot_total": total,
         "board": list(view.board), "mine": list(view.hero_cards),
         "seats": seats, "buttons": buttons, "your_turn": view.acting == 0,
@@ -186,7 +186,7 @@ def mistakes(got, truth) -> Dict[str, List[int]]:
         else:
             row[0 if _same(g, t) else 1] += 1
 
-    for key in ("money", "sb", "bb", "pot", "your_turn"):
+    for key in ("sb", "bb", "pot", "your_turn"):
         tally(key, got.get(key).value, truth.get(key).value)
     for kind, g, t in (("board", got.board, truth.board), ("your cards", got.mine, truth.mine)):
         for k in range(max(len(g), len(t))):

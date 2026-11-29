@@ -11,7 +11,7 @@ from app.ai.table_reader import (CARDS, MAX_AREA, MAX_SIDE, SCHEMA, SYSTEM, Clau
 from app.tests.test_ai_providers import ALLOWED_HEADERS, _Server
 
 ANSWER = {
-    "money": "play", "sb": 1, "bb": 2, "pot": 12, "pot_total": False,
+    "sb": 1, "bb": 2, "pot": 12, "pot_total": False,
     "board": ["Ah", "8d", None], "mine": ["As", "Kh"],
     "seats": [
         {"name": "Kevin", "stack": 198, "bet": 2, "status": "in", "dealer": False, "you": True, "turn": True,
@@ -71,7 +71,7 @@ def test_the_form_is_one_structured_outputs_takes():
             assert bad not in node
     assert len(CARDS) == 52 and len(set(CARDS)) == 52
     # numbers and names only, what playing the hand needs: nothing for advice or a description
-    assert set(SCHEMA["properties"]) == {"money", "sb", "bb", "pot", "pot_total", "board", "mine", "seats",
+    assert set(SCHEMA["properties"]) == {"sb", "bb", "pot", "pot_total", "board", "mine", "seats",
                                          "buttons", "your_turn", "hand"}
     assert set(SCHEMA["properties"]["seats"]["items"]["properties"]) == {
         "name", "stack", "bet", "status", "dealer", "you", "turn", "at"}
@@ -129,7 +129,7 @@ def test_the_answer_in_the_pictures_own_pixels(server):
 
 def test_what_isnt_in_the_form_is_left_unread():
     r = to_read(ANSWER, (800, 800))
-    assert r.money.value == "play" and r.sb.value == 1.0 and r.bb.value == 2.0 and r.pot.value == 12.0
+    assert r.sb.value == 1.0 and r.bb.value == 2.0 and r.pot.value == 12.0
     assert [c.value for c in r.board] == ["Ah", "8d", None] and [c.value for c in r.mine] == ["As", "Kh"]
     me, q = r.seats
     assert me.name.value == "Kevin" and me.stack.value == 198 and me.you.value and me.turn.value
@@ -144,7 +144,7 @@ def test_what_isnt_in_the_form_is_left_unread():
 def test_refusals_cut_off_answers_and_other_text_fail_plainly(server):
     reader = ClaudeTableReader("k", api_url=f"http://127.0.0.1:{server.port}/v1/messages")
     img = np.zeros((100, 100, 3), np.uint8)
-    for stop, answer, says in (("refusal", "", "declined"), ("max_tokens", '{"money": "pl', "cut off"),
+    for stop, answer, says in (("refusal", "", "declined"), ("max_tokens", '{"sb": 1, "bb', "cut off"),
                                ("end_turn", "Here is the table:", "expected form")):
         server.stop, server.answer = stop, answer
         with pytest.raises(AIError, match=says):

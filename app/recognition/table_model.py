@@ -68,7 +68,6 @@ class ButtonRead:
 class TableRead:
     source: str  # "claude", "local", or "settled"
     size: Tuple[int, int] = (0, 0)  # picture width, height
-    money: Val = field(default_factory=_v)  # "play", "real" or "unclear"
     sb: Val = field(default_factory=_v)
     bb: Val = field(default_factory=_v)
     ante: Val = field(default_factory=_v)
@@ -121,7 +120,7 @@ class TableRead:
 
     def paths(self) -> List[str]:
         """Every value in the read, by path."""
-        out = ["money", "sb", "bb", "ante", "pot", "your_turn", "buttons", "dealer", "you", "turn"]
+        out = ["sb", "bb", "ante", "pot", "your_turn", "buttons", "dealer", "you", "turn"]
         out += [f"board.{i}" for i in range(len(self.board))]
         out += [f"mine.{i}" for i in range(len(self.mine))]
         for i, s in enumerate(self.seats):

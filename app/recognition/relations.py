@@ -424,10 +424,6 @@ class Settled:
     taken: List[str]  # values taken from the other reader, as they made a rule hold
     filled: List[str]  # values only the other reader read
 
-    @property
-    def real_money(self) -> bool:
-        return self.read.money.value == "real"
-
 
 def same(a, b) -> bool:
     if isinstance(a, bool) or isinstance(b, bool):
@@ -516,7 +512,7 @@ def settle(main: TableRead, other: Optional[TableRead] = None, rules: Sequence[R
             card = path.startswith(("board.", "mine.")) or ".shows." in path
             # a card the other reader only guessed still counts: the same card read twice is
             # near certain, two different cards are a question for you, never a guess
-            if o is None or not o.known or (o.conf < 0.6 and not card) or path == "money":
+            if o is None or not o.known or (o.conf < 0.6 and not card):
                 continue
             if path == "buttons" and not o.value:
                 continue

@@ -94,8 +94,6 @@ class Scribe:
                 self.c["Claude: values taken from the local reader"] += len(wc.settled.taken)
                 self.c["Claude: readers disagree, nothing settled"] += len(wc.settled.disagreed)
                 self.c["Claude: rules still broken"] += len(wc.settled.problems)
-                if wc.real_money:
-                    self.c["real-money stops"] += 1
         info = self.tracker.update(res.state)
         self.hand.update(res.state, [r.box for r in res.board_readings], info.new_hand, res.layout.hand_id)
         self.profiles.update(res.state, info, self.hand.number)
@@ -659,7 +657,7 @@ def summary(rep: Report) -> str:
                      f"{c['Claude: values both readers read the same']}, taken from the local reader "
                      f"{c['Claude: values taken from the local reader']}, disagreeing and unsettled "
                      f"{c['Claude: readers disagree, nothing settled']}, rules still broken "
-                     f"{c['Claude: rules still broken']}, real-money stops {c['real-money stops']}")
+                     f"{c['Claude: rules still broken']}")
     if rep.idents and rep.roster is not None:
         keys = {name: {rep.roster.resolve(k) for k in got} for name, got in rep.idents.items()}
         owners: Dict[str, set] = defaultdict(set)

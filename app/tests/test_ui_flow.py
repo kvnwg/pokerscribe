@@ -288,23 +288,21 @@ def test_check_turning_into_call_is_a_new_spot(qapp, tmp_home):
 
 
 @pytest.mark.skipif(not RapidOcrEngine.available(), reason="RapidOCR not installed")
-def test_claude_reads_the_table_and_a_real_money_table_gets_no_instruction(qapp, tmp_home, monkeypatch):
+def test_claude_reads_the_table_into_the_instruction(qapp, tmp_home, monkeypatch):
     """With 'Claude reads the table' on, Claude's read goes through the checks into the
-    instruction; if Claude says the table plays for real money, no instruction is shown."""
+    instruction, while watching and on Read now."""
     import copy
 
     from app.ai.table_reader import ClaudeRead
-    from app.recognition.table_model import Val, from_local
-    from app.recognition.with_claude import REAL_MONEY
+    from app.recognition.table_model import from_local
 
     class FakeTableReader:
-        money = "play"
         calls = 0
 
         def read(self, img):
             FakeTableReader.calls += 1
             r = copy.deepcopy(from_local(w.recognizer().recognize(img)))  # agrees with the local read
-            r.source, r.money = "claude", Val(self.money, 0.9)
+            r.source = "claude"
             return ClaudeRead(r, "fake", 0.01)
 
     reader = FakeTableReader()
@@ -323,8 +321,9 @@ def test_claude_reads_the_table_and_a_real_money_table_gets_no_instruction(qapp,
     assert w.advice.headline == "CALL 60" and FakeTableReader.calls >= 1
     w.toggle_watch(False)
 
-    reader.money = "real"
+    asked = FakeTableReader.calls
+    w.advice = None
     w.capture_region()
-    assert wait_until(lambda: w.advice is not None and w.advice.headline == "NO INSTRUCTION")
-    assert w.advice.reason == REAL_MONEY and REAL_MONEY in w.simple.warning.text()
+    assert wait_until(lambda: w.advice is not None and w.advice.action != "unknown")
+    assert w.advice.headline == "CALL 60" and FakeTableReader.calls > asked
     w.close()

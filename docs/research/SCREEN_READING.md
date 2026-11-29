@@ -252,8 +252,9 @@ names". Three parts:
   settles goes to the reader that is sure (an exact card shape) or else becomes UNKNOWN, never a
   guess. For cards even the local reader's unconfirmed guess counts: the same card twice is near
   certain, two different cards mean you are asked (CONFIRM YOUR CARDS, Claude's card as the
-  suggestion). What still breaks a rule becomes UNKNOWN. Claude also says whether the table plays for
-  play chips or real money; on a real-money table the app shows no instruction (rule 4).
+  suggestion). What still breaks a rule becomes UNKNOWN. (Until 29 Nov Claude also said whether
+  the table played for play chips or real money, and a real-money table got no instruction. Rule
+  4 now turns on the platform's authorization, not the currency, so that check was removed.)
 
 Checked with stand-ins for Claude on our demo pictures (`tools/claude_standin.py`: one answers
 exactly what is drawn, one makes a reader's mistakes on a share of the values) through

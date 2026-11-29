@@ -178,7 +178,7 @@ class SettingsDialog(QDialog):
         self.claude_table.setToolTip("Sends Claude the picture of the table box: names, amounts, cards and buttons. "
                                      "Claude sends back only those details as numbers and names, never advice; the "
                                      "app checks them against its own read and the rules of the table. Needs a "
-                                     "Claude API key (AI tab). For play-money tables only.")
+                                     "Claude API key (AI tab).")
         rf.addRow(self.claude_table)
         self.claude_table_model = QComboBox()
         for m in TABLE_MODELS:

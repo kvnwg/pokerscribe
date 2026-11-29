@@ -1,14 +1,13 @@
 """The local read and Claude's read of a real demo picture put together (app/recognition/
 with_claude.py), with stand-ins for Claude that answer what is drawn (tools/claude_standin.py):
-they agree, a mistake of Claude's that breaks a rule is put right from the local read, and a
-real-money table gives no instruction."""
+they agree, and a mistake of Claude's that breaks a rule is put right from the local read."""
 import tempfile
 
 import pytest
 
 from app.recognition.recognizer import TableRecognizer
 from app.recognition.table_model import from_local
-from app.recognition.with_claude import REAL_MONEY, combine, wants_claude
+from app.recognition.with_claude import combine, wants_claude
 from app.tests.demo_table import SeatView, TableView, layouts, render
 from app.vision.card_recognizer import CardRecognizer
 from app.vision.ocr import FallbackOcr
@@ -41,7 +40,7 @@ def test_a_right_reading_agrees_with_the_local_read(spot):
     lay, view, meta, img, local, size = spot
     out = combine(local, to_read(truth_answer(view, meta, lay), size))
     s = out.settled
-    assert s.problems == [] and not s.disagreed and not out.real_money and len(s.agreed) > 30
+    assert s.problems == [] and not s.disagreed and len(s.agreed) > 30
     st = out.result.state
     assert [p.name for p in st.players] == ["You", "Marlow", "Quinn", "Jasper", "Rhea", "Toby"]
     assert [float(p.stack.value) for p in st.players] == [199, 198, 194, 200, 200, 194]
@@ -70,14 +69,6 @@ def test_a_mistake_nothing_settles_is_unknown_not_wrong(spot):
     out = combine(local, to_read(answer, size))
     rhea = out.result.state.players[4]
     assert not rhea.stack.known and rhea.stack.guess == 2000
-
-
-def test_a_real_money_table_gives_no_instruction(spot):
-    lay, view, meta, img, local, size = spot
-    answer = truth_answer(view, meta, lay)
-    answer["money"] = "real"
-    out = combine(local, to_read(answer, size))
-    assert out.real_money and out.result.warnings[0] == REAL_MONEY
 
 
 def test_the_local_read_as_a_table_read(spot):

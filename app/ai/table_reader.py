@@ -57,7 +57,6 @@ def _obj(props: Dict[str, dict]) -> dict:
 
 
 SCHEMA = _obj({
-    "money": {"type": "string", "enum": ["play", "real", "unclear"]},
     "sb": _NUM, "bb": _NUM,
     "pot": _NUM, "pot_total": {"type": "boolean"},
     "board": {"type": "array", "items": _CARD},
@@ -82,10 +81,6 @@ Numbers: as printed, as plain numbers in the table's own units, without currency
 "BB": "1,250" is 1250, "1.2K" is 1200, "2.5M" is 2500000, "$0.50" is 0.5.
 Cards: rank 2-9, T, J, Q, K or A, then suit s, h, d or c: "Td" is the ten of diamonds.
 
-money: "play" if the table plays for play chips (a free or play-money site or table, even if \
-the amounts show a "$"); "real" only on a clear sign of real money (a real-money site, a cashier \
-or deposit button, a buy-in, prize or stakes in a currency code such as USD, EUR or C$); \
-"unclear" otherwise.
 sb, bb: the small and big blind, from the stakes shown; null if not shown.
 pot: the pot printed in the middle of the table. pot_total: true only if its label says it \
 is the total (holding the chips in front of the players too).
@@ -167,7 +162,6 @@ def to_read(data: dict, size: Tuple[int, int], scale: float = 1.0) -> TableRead:
     if not isinstance(data, dict):
         raise AIError("Claude's reading of the table wasn't in the expected form.")
     r = TableRead("claude", size)
-    r.money = Val(data.get("money"), CONF) if data.get("money") in ("play", "real", "unclear") else Val()
     r.sb, r.bb, r.pot = (_num(data.get(k)) for k in ("sb", "bb", "pot"))
     r.pot_total = bool(data.get("pot_total")) if isinstance(data.get("pot_total"), bool) else None
     r.board = [_card(c) for c in (data.get("board") or [])][:5]
