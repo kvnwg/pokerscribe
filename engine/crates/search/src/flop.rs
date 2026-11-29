@@ -47,10 +47,28 @@ pub enum Leaf {
     /// Checked down: the showdown equity.
     Equity,
     /// For each pair of picks (`c0` of the out-of-position player, `c1` of the in-position
-    /// player, at `c0 * choices[1] + c1`; a player with one choice plays the blueprint), the
-    /// out-of-position player's share of the pot, `[oop bucket][ip bucket]` with the local
-    /// bucket numbers of [`Problem`].
-    Table(Vec<Vec<f64>>),
+    /// player, pair `c0 * choices[1] + c1`; a player with one choice plays the blueprint), the
+    /// out-of-position player's share of the pot, `[oop bucket][ip bucket][pair]` with the
+    /// local bucket numbers of [`Problem`]: a cell's pairs side by side, so one pass over
+    /// the cells values every pair of picks.
+    Table(Vec<f32>),
+}
+
+impl Leaf {
+    /// A table leaf from one table per pair of picks (`[oop bucket][ip bucket]`, in pair
+    /// order), the values rounded to 32-bit floats.
+    pub fn from_pairs(tables: &[Vec<f64>]) -> Leaf {
+        let cells = tables.first().map_or(0, |t| t.len());
+        assert!(
+            tables.iter().all(|t| t.len() == cells),
+            "tables of one size"
+        );
+        Leaf::Table(
+            (0..cells)
+                .flat_map(|cell| tables.iter().map(move |t| t[cell] as f32))
+                .collect(),
+        )
+    }
 }
 
 /// A flop to solve.
@@ -97,6 +115,10 @@ pub struct Solver<'a> {
     total: f64,
     pub iterations: u32,
     pub parallel: bool,
+    /// Tests only: the table leaves valued as before their pairs were side by side (a
+    /// table per pair, read one at a time), the reference the layout is checked against.
+    #[cfg(test)]
+    by_pair: Option<Vec<Vec<Vec<f64>>>>,
 }
 
 fn regret_match(regret: &[f64], k: usize, out: &mut [f64]) {
@@ -217,11 +239,11 @@ impl<'a> Solver<'a> {
             );
         }
         for leaf in &p.leaves {
-            if let Leaf::Table(qs) = leaf {
+            if let Leaf::Table(q) = leaf {
                 assert_eq!(
-                    qs.len(),
-                    p.choices[0] * p.choices[1],
-                    "a table per pair of picks"
+                    q.len(),
+                    p.num_buckets[0] * p.num_buckets[1] * p.choices[0] * p.choices[1],
+                    "a value per cell and pair of picks"
                 );
             }
         }
@@ -250,6 +272,8 @@ impl<'a> Solver<'a> {
             total: 0.0,
             iterations: 0,
             parallel: false,
+            #[cfg(test)]
+            by_pair: None,
         };
         let mut met = vec![0.0; p.combos[0].len()];
         s.meets(0, &p.weights[1], &mut met);
@@ -350,9 +374,203 @@ impl<'a> Solver<'a> {
         }
     }
 
+    /// A table leaf's values for `player`, against the opposing reach `opp` and the
+    /// opponent's picks `opp_picks` (`[combo][pick]`, empty when it has one choice): with
+    /// one choice, `player`'s value goes to `out`; with several, each pick's value goes to
+    /// `picks_out` (`[pick][combo]`).
+    ///
+    /// For a pick `i` of `player`, the out-of-position share summed over the opposing reach
+    /// is `sum_j sum_h Q_ij(b(me), b(h)) r(h) s_j(h)` over the opponent's picks `j` and the
+    /// opposing combos `h` that share no card with the player's combo, `s_j(h)` the share of
+    /// `h` that picks `j`. It is done in one pass for every pair of picks at once: the reach
+    /// by bucket for each pair, the sums by bucket over the cells (a cell's pairs side by
+    /// side), then each combo's card-sharing combos taken off. Each pair's sums add the same
+    /// terms in the same order as a pass per pair did (the bucket order, then the
+    /// card-sharing combos in order, then the opponent's picks in order), so the values are
+    /// the same bit for bit; a pass may add a zero that the other left out, which can only
+    /// change the sign of a zero sum, and that is gone once the picks are added from 0.
+    fn table_leaf(
+        &self,
+        id: usize,
+        player: usize,
+        opp: &[f64],
+        opp_picks: &[f64],
+        out: &mut [f64],
+        picks_out: &mut [f64],
+    ) {
+        #[cfg(test)]
+        if let Some(tables) = &self.by_pair {
+            return self.table_leaf_by_pair(
+                &tables[id],
+                id,
+                player,
+                opp,
+                opp_picks,
+                out,
+                picks_out,
+            );
+        }
+        let Leaf::Table(q) = &self.p.leaves[id] else {
+            unreachable!("a table leaf")
+        };
+        match self.p.choices[0] * self.p.choices[1] {
+            1 => self.table_leaf_with::<1>(q, id, player, opp, opp_picks, out, picks_out),
+            4 => self.table_leaf_with::<4>(q, id, player, opp, opp_picks, out, picks_out),
+            16 => self.table_leaf_with::<16>(q, id, player, opp, opp_picks, out, picks_out),
+            k => unreachable!("{k} pairs of picks"),
+        }
+    }
+
+    /// [`Solver::table_leaf`] with `P` pairs of picks.
+    #[allow(clippy::too_many_arguments)]
+    fn table_leaf_with<const P: usize>(
+        &self,
+        q: &[f32],
+        id: usize,
+        player: usize,
+        opp: &[f64],
+        opp_picks: &[f64],
+        out: &mut [f64],
+        picks_out: &mut [f64],
+    ) {
+        let p = self.p;
+        let o = 1 - player;
+        let (mine, theirs) = (p.choices[player], p.choices[o]);
+        debug_assert_eq!(mine * theirs, P);
+        let node = &p.tree.nodes[id];
+        let x = node.put[0].min(node.put[1]);
+        let n = out.len();
+        let (nm, no, n1) = (p.num_buckets[player], p.num_buckets[o], p.num_buckets[1]);
+        let mut met = vec![0.0; n];
+        self.meets(player, opp, &mut met);
+        // The pair of picks `i` of the player and `j` of the opponent: `c0 * choices[1] + c1`.
+        let pair = |i: usize, j: usize| {
+            if player == 0 {
+                i * theirs + j
+            } else {
+                j * mine + i
+            }
+        };
+        let theirs_of: [usize; P] =
+            std::array::from_fn(|k| if player == 0 { k % theirs } else { k / mine });
+        // The opposing reach split by the opponent's pick, a lane per pair: `rx[h][pair]`.
+        let mut rx = vec![0.0f64; opp.len() * P];
+        for (h, lanes) in rx.chunks_exact_mut(P).enumerate() {
+            for (k, r) in lanes.iter_mut().enumerate() {
+                *r = if theirs == 1 {
+                    opp[h]
+                } else {
+                    opp[h] * opp_picks[h * theirs + theirs_of[k]]
+                };
+            }
+        }
+        // By the opponent's bucket, `by[bucket][pair]`, the combos in order; and the
+        // buckets it reaches.
+        let mut by = vec![0.0f64; no * P];
+        for (lanes, &b) in rx.chunks_exact(P).zip(&p.buckets[o]) {
+            for (y, r) in by[b as usize * P..][..P].iter_mut().zip(lanes) {
+                *y += r;
+            }
+        }
+        let live: Vec<usize> = (0..no)
+            .filter(|&b| by[b * P..][..P].iter().any(|&r| r != 0.0))
+            .collect();
+        // The sums by the player's bucket, `t[bucket][pair]`, the opponent's buckets in order.
+        let mut t = vec![0.0f64; nm * P];
+        if player == 0 {
+            for (bm, acc) in t.chunks_exact_mut(P).enumerate() {
+                let row = &q[bm * n1 * P..(bm + 1) * n1 * P];
+                let mut a = [0.0f64; P];
+                for &bo in &live {
+                    let (c, r) = (&row[bo * P..][..P], &by[bo * P..][..P]);
+                    for k in 0..P {
+                        a[k] += c[k] as f64 * r[k];
+                    }
+                }
+                acc.copy_from_slice(&a);
+            }
+        } else {
+            for &bo in &live {
+                let row = &q[bo * n1 * P..(bo + 1) * n1 * P];
+                let r: [f64; P] = by[bo * P..][..P].try_into().unwrap();
+                for (acc, c) in t.chunks_exact_mut(P).zip(row.chunks_exact(P)) {
+                    for k in 0..P {
+                        acc[k] += c[k] as f64 * r[k];
+                    }
+                }
+            }
+        }
+        // Each combo: its bucket's sums less the opposing combos that share a card with it,
+        // then each of its picks over the opponent's picks.
+        let mut oop = vec![0.0f64; mine * n];
+        for i in 0..n {
+            let bm = p.buckets[player][i] as usize;
+            let mut s: [f64; P] = t[bm * P..][..P].try_into().unwrap();
+            for &h in &self.conflicts[player][i] {
+                let h = h as usize;
+                if opp[h] == 0.0 {
+                    continue;
+                }
+                let bo = p.buckets[o][h] as usize;
+                let cell = if player == 0 {
+                    bm * n1 + bo
+                } else {
+                    bo * n1 + bm
+                };
+                let (c, r) = (&q[cell * P..][..P], &rx[h * P..][..P]);
+                for k in 0..P {
+                    s[k] -= c[k] as f64 * r[k];
+                }
+            }
+            for pick in 0..mine {
+                let mut a = 0.0;
+                for j in 0..theirs {
+                    a += s[pair(pick, j)];
+                }
+                oop[pick * n + i] = a;
+            }
+        }
+        // The out-of-position share over the whole reach; `shared` makes it a value.
+        for (i, share) in oop.chunks_exact(n.max(1)).enumerate().take(mine) {
+            if mine == 1 {
+                self.shared(player, x, &met, share, out);
+            } else {
+                self.shared(player, x, &met, share, &mut picks_out[i * n..(i + 1) * n]);
+            }
+        }
+        if mine > 1 {
+            out.fill(0.0);
+        }
+    }
+
+    /// The tables of every table leaf one pair at a time (`[node][pair][oop bucket][ip
+    /// bucket]`), for the reference.
+    #[cfg(test)]
+    fn tables_by_pair(p: &Problem<'_>) -> Vec<Vec<Vec<f64>>> {
+        let pairs = p.choices[0] * p.choices[1];
+        p.leaves
+            .iter()
+            .map(|leaf| match leaf {
+                Leaf::Table(q) => (0..pairs)
+                    .map(|k| q.iter().skip(k).step_by(pairs).map(|&v| v as f64).collect())
+                    .collect(),
+                _ => Vec::new(),
+            })
+            .collect()
+    }
+
+    /// Tests only: value the table leaves one pair of picks at a time, as before.
+    #[cfg(test)]
+    fn by_pair(mut self) -> Self {
+        self.by_pair = Some(Solver::tables_by_pair(self.p));
+        self
+    }
+
     /// `sum_j Q(i, j) r[j]` over the opposing combos `j` that share no card with `i`, for
     /// every combo `i` of `player`, with `Q` the leaf table `q` (out of position by in
-    /// position, by local bucket) seen from `player`'s side.
+    /// position, by local bucket) seen from `player`'s side. The reference: the code before
+    /// the pairs were side by side.
+    #[cfg(test)]
     fn table_sum(&self, player: usize, q: &[f64], opp: &[f64], out: &mut [f64]) {
         let p = self.p;
         let o = 1 - player;
@@ -400,12 +618,13 @@ impl<'a> Solver<'a> {
         }
     }
 
-    /// A table leaf's values for `player`, against the opposing reach `opp` and the
-    /// opponent's picks `opp_picks` (`[combo][pick]`, empty when it has one choice): with
-    /// one choice, `player`'s value goes to `out`; with several, each pick's value goes to
-    /// `picks_out` (`[pick][combo]`).
-    fn table_leaf(
+    /// [`Solver::table_leaf`] as it was before the pairs were side by side, a pass per pair
+    /// of picks over its own table (`qs[pair][oop bucket][ip bucket]`): the reference.
+    #[cfg(test)]
+    #[allow(clippy::too_many_arguments)]
+    fn table_leaf_by_pair(
         &self,
+        qs: &[Vec<f64>],
         id: usize,
         player: usize,
         opp: &[f64],
@@ -414,9 +633,6 @@ impl<'a> Solver<'a> {
         picks_out: &mut [f64],
     ) {
         let p = self.p;
-        let Leaf::Table(qs) = &p.leaves[id] else {
-            unreachable!("a table leaf")
-        };
         let o = 1 - player;
         let (mine, theirs) = (p.choices[player], p.choices[o]);
         let node = &p.tree.nodes[id];
@@ -798,6 +1014,17 @@ pub fn solve_as(
     let start = std::time::Instant::now();
     let mut s = Solver::new(problem);
     s.parallel = parallel;
+    run(s, target, max_iterations, play, start)
+}
+
+/// The iterations of [`solve_as`] on a solver made for it.
+fn run(
+    mut s: Solver<'_>,
+    target: f64,
+    max_iterations: u32,
+    play: Play,
+    start: std::time::Instant,
+) -> Solution {
     let mut next = 8;
     let mut last;
     loop {
@@ -893,10 +1120,10 @@ mod tests {
             .nodes
             .iter()
             .map(|node| match (&node.kind, table) {
-                (Kind::End, Some(f)) => Leaf::Table(
-                    (0..choices[0])
+                (Kind::End, Some(f)) => Leaf::from_pairs(
+                    &(0..choices[0])
                         .flat_map(|c0| (0..choices[1]).map(move |c1| f(c0, c1)))
-                        .collect(),
+                        .collect::<Vec<_>>(),
                 ),
                 (Kind::End, None) => Leaf::Equity,
                 _ => Leaf::None,
@@ -961,6 +1188,204 @@ mod tests {
         (0..s.tree.nodes.len())
             .filter(|&id| matches!(s.tree.nodes[id].kind, Kind::End))
             .collect()
+    }
+
+    /// A wide flop at 200 big blinds: `n` combos a player (every seventh at weight 0), `nb`
+    /// local buckets each (by a hash of the combo), the equity table, and the tree.
+    struct Wide {
+        tree: StreetTree,
+        combos: [Vec<usize>; 2],
+        weights: [Vec<f64>; 2],
+        equity: Equity,
+        buckets: [Vec<u32>; 2],
+        nb: [usize; 2],
+    }
+
+    fn wide(n: usize, nb: usize) -> Wide {
+        let flop = [c("Kh"), c("7d"), c("2c")];
+        let dead = card_mask(&flop);
+        let config = nlhe::Config::new(&[20_000, 20_000], 50, 100, 0, 0).unwrap();
+        let deal = nlhe::Deal::new(
+            &[[c("As"), c("Ad")], [c("9c"), c("8c")]],
+            [c("Kh"), c("7d"), c("2c"), c("Js"), c("4h")],
+        )
+        .unwrap();
+        let mut start = nlhe::State::new(&config, deal).unwrap();
+        for a in [nlhe::Action::Call, nlhe::Action::Check] {
+            start.apply(a).unwrap();
+        }
+        let tree = StreetTree::build(&start, &Menus::standard(), &[]);
+        let combos = [combos(n, 3, dead), combos(n, 4, dead)];
+        let equity = flop_equity(&flop, [&combos[0], &combos[1]]);
+        let weights = [0, 1].map(|q: usize| {
+            (0..n)
+                .map(|i| {
+                    if i % 7 == 3 {
+                        0.0
+                    } else {
+                        0.2 + (mix(i as u64 ^ (q as u64) << 20) % 1000) as f64 / 1250.0
+                    }
+                })
+                .collect()
+        });
+        let buckets = [0, 1].map(|q: usize| {
+            combos[q]
+                .iter()
+                .map(|&i| (mix(i as u64 ^ 0xb0c ^ (q as u64) << 30) % nb as u64) as u32)
+                .collect::<Vec<_>>()
+        });
+        // Every local bucket has a combo.
+        for b in &buckets {
+            for k in 0..nb as u32 {
+                assert!(b.contains(&k), "bucket {k} is empty");
+            }
+        }
+        Wide {
+            tree,
+            combos,
+            weights,
+            equity,
+            buckets,
+            nb: [nb, nb],
+        }
+    }
+
+    /// The wide flop, each player picking among `choices`, every leaf a random table but
+    /// every fifth, which is checked down.
+    fn wide_problem<'a>(w: &'a Wide, choices: [usize; 2], seed: u64) -> Problem<'a> {
+        let pairs = choices[0] * choices[1];
+        let cells = w.nb[0] * w.nb[1];
+        let mut ends = 0;
+        let leaves = w
+            .tree
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(id, node)| match node.kind {
+                Kind::End => {
+                    ends += 1;
+                    if ends % 5 == 0 {
+                        return Leaf::Equity;
+                    }
+                    Leaf::Table(
+                        (0..cells * pairs)
+                            .map(|k| {
+                                let h = mix(seed ^ mix((id * 1_000_003 + k) as u64));
+                                (h >> 40) as f32 / (1u64 << 24) as f32 * 1.6 - 0.3
+                            })
+                            .collect(),
+                    )
+                }
+                _ => Leaf::None,
+            })
+            .collect();
+        Problem {
+            tree: &w.tree,
+            combos: w.combos.clone(),
+            weights: w.weights.clone(),
+            pot: 200.0,
+            equity: &w.equity,
+            leaves,
+            buckets: w.buckets.clone(),
+            num_buckets: w.nb,
+            choices,
+            frozen: Vec::new(),
+        }
+    }
+
+    fn bits(v: &[f64]) -> Vec<u64> {
+        v.iter().map(|x| x.to_bits()).collect()
+    }
+
+    /// Two solves with the same strategies, picks and exploitability, to the last bit.
+    fn assert_same_bits(a: &Solution, b: &Solution, what: &str) {
+        assert_eq!(a.iterations, b.iterations, "{what}");
+        assert_eq!(
+            a.exploitability.to_bits(),
+            b.exploitability.to_bits(),
+            "{what}: {} {}",
+            a.exploitability,
+            b.exploitability
+        );
+        assert_eq!(a.strategy.len(), b.strategy.len());
+        for (x, y) in a.strategy.iter().zip(&b.strategy) {
+            assert_eq!(bits(x), bits(y), "{what}");
+        }
+        for q in 0..2 {
+            for (x, y) in a.picks[q].iter().zip(&b.picks[q]) {
+                assert_eq!(bits(x), bits(y), "{what}");
+            }
+        }
+    }
+
+    /// The solve with the table leaves valued a pair of picks at a time, as before.
+    fn solve_by_pair(
+        p: &Problem<'_>,
+        target: f64,
+        max: u32,
+        parallel: bool,
+        play: Play,
+    ) -> Solution {
+        let mut s = Solver::new(p).by_pair();
+        s.parallel = parallel;
+        run(s, target, max, play, std::time::Instant::now())
+    }
+
+    #[test]
+    fn the_pairs_side_by_side_solve_as_a_table_per_pair_did_bit_for_bit() {
+        let w = wide(240, 37);
+        for choices in [[LANES, 1], [1, LANES], [LANES, LANES], [1, 1]] {
+            let p = wide_problem(&w, choices, 11);
+            let tables = p
+                .leaves
+                .iter()
+                .filter(|l| matches!(l, Leaf::Table(_)))
+                .count();
+            assert!(tables >= 5, "{tables}");
+            for play in [Play::Average, Play::Final] {
+                for parallel in [false, true] {
+                    let what = format!("{choices:?} {play:?} parallel {parallel}");
+                    let a = solve_as(&p, 0.0, 40, parallel, play);
+                    let b = solve_by_pair(&p, 0.0, 40, parallel, play);
+                    assert_same_bits(&a, &b, &what);
+                    assert!(a.exploitability.is_finite() && a.exploitability > -1e-9);
+                }
+            }
+            // Stopped by the target, as the agent's solves are.
+            let a = solve_as(&p, 0.02, 400, true, Play::Average);
+            let b = solve_by_pair(&p, 0.02, 400, true, Play::Average);
+            assert_same_bits(&a, &b, &format!("{choices:?} to a target"));
+        }
+    }
+
+    #[test]
+    fn the_small_flops_solve_as_a_table_per_pair_did_bit_for_bit() {
+        // The tests' own tables (a bucket per combo), with and without a frozen node.
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| {
+            0.02 * (c0 as f64 - c1 as f64) + 0.01 * (c0 * c1) as f64
+        });
+        for choices in [[LANES, 1], [1, LANES], [LANES, LANES]] {
+            let mut p = problem(&s, choices, Some(&f));
+            for frozen in [false, true] {
+                if frozen {
+                    let Kind::Decision { actions, .. } = &s.tree.nodes[0].kind else {
+                        panic!("a decision")
+                    };
+                    let k = actions.len();
+                    let mut fixed = vec![0.0; s.combos[0].len() * k];
+                    for (h, row) in fixed.chunks_exact_mut(k).enumerate() {
+                        row[h % k] = 0.75;
+                        row[(h + 1) % k] += 0.25;
+                    }
+                    p.frozen = vec![None; s.tree.nodes.len()];
+                    p.frozen[0] = Some(fixed);
+                }
+                let a = solve_as(&p, 0.0, 30, false, Play::Average);
+                let b = solve_by_pair(&p, 0.0, 30, false, Play::Average);
+                assert_same_bits(&a, &b, &format!("{choices:?} frozen {frozen}"));
+            }
+        }
     }
 
     #[test]

@@ -1,0 +1,15 @@
+{
+ "strategy": "/opt/pscloud/bundle/files/strategy-512000000.bps",
+ "tables": "/opt/pscloud/bundle/files/k200",
+ "leaf": {"deals": 16000000, "seed": 7, "lanes": 16, "part_nodes": 256},
+ "agent": {"leaf_choice": "both", "play": "average",
+           "flop_iterations": 400, "turn_iterations": 300, "river_iterations": 1000, "prune": 0.001},
+ "bench": {"hands": 200, "seed": 7581, "threads": 4,
+           "bound_ms": {"flop": 40000, "turn": 65000, "river": 2000}},
+ "pilot": {"deals": 2000, "seed": 7501},
+ "size": {"edge_bb_per_100": 10, "z": 2.5, "step": 2000, "min": 2000, "max": 2000},
+ "gate": {"chunk": 2000, "seed": 7600, "pass_z": 2.5, "measure": "aivat"},
+ "variants": [],
+ "lbr": {"hands": 1, "chunks": 1, "settings": []},
+ "repeat": {"seed": 7700}
+}

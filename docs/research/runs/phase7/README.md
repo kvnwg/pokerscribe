@@ -188,6 +188,11 @@ The flop's leaf values are read lane by lane, so both players choosing costs 3.4
 flop. Laying the table out with a cell's 16 lanes side by side would cut that; it is later work,
 not needed for this plan.
 
+Built after the gate run (29 Nov 2026; experiments.md, "Phase 7: the leaf tables' layout and
+f16"): with the lanes side by side the flop with both choosing costs 1.45 times Modicum's, not
+3.4, bit for bit the same play, on the same file and parts. `layout_check.json` and
+`layout_check.py` here are its pre-registered check at 200bb (not run).
+
 ## Decision time
 
 There is no time limit: every decision runs at most one solve of its street, to a target or an
@@ -369,3 +374,6 @@ values are smoothed averages over about 400 deals a cell, so f16's 3 significant
 likely do, but that would need its own check. Mapping the file instead of reading it would let
 the job start without reading 22 GB first and let the system page the tables in and out as
 memory allows (slowly, if it is short).
+
+f16 is built now, as an option that is off (`--leaf-values f16`; experiments.md, "Phase 7: the
+leaf tables' layout and f16"), with its check pre-registered there; mapping the file is not.

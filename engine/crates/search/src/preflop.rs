@@ -35,6 +35,7 @@ use abstract_game::{class_combos, preflop_class, PREFLOP_CLASSES};
 use rayon::prelude::*;
 
 use crate::cards::{combo_cards, NUM_COMBOS};
+pub use crate::leaf::Lane;
 use crate::street::{Kind, StreetTree};
 pub use subgame::Play;
 
@@ -116,12 +117,13 @@ pub enum Leaf<'a> {
     Equity,
     /// For each pair of picks (`c0` of the big blind, `c1` of the small blind, at
     /// `c0 * choices[1] + c1`), the big blind's share of the pot by `[big blind class * 169
-    /// + small blind class]`: a mix of slices of a preflop leaf table (weights summing to 1).
+    /// + small blind class]`: a mix of lanes of a preflop leaf table (weights summing to 1).
     Table(Vec<Mix<'a>>),
 }
 
-/// Weighted tables of shares, `[big blind class * 169 + small blind class]` each.
-pub type Mix<'a> = Vec<(f64, &'a [f32])>;
+/// Weighted tables of shares, `[big blind class * 169 + small blind class]` each: a lane of
+/// a preflop leaf table read a cell at a time (`Lane::Node`), or a plain slice.
+pub type Mix<'a> = Vec<(f64, Lane<'a>)>;
 
 /// The rest of a preflop to solve.
 pub struct Problem<'a> {
@@ -471,8 +473,8 @@ impl<'a> Solver<'a> {
                             let q = &qs[c0 * p.choices[1] + c1];
                             let share = |k: usize| -> f64 {
                                 match q.as_slice() {
-                                    [(w, t)] => w * t[k] as f64,
-                                    _ => q.iter().map(|(w, t)| w * t[k] as f64).sum(),
+                                    [(w, t)] => w * t.at(k) as f64,
+                                    _ => q.iter().map(|(w, t)| w * t.at(k) as f64).sum(),
                                 }
                             };
                             let s = met_sum(t, player, Some(&share), part);
@@ -957,7 +959,12 @@ mod tests {
             .nodes
             .iter()
             .map(|n| match n.kind {
-                Kind::End => Leaf::Table(tables.iter().map(|q| vec![(1.0, &q[..])]).collect()),
+                Kind::End => Leaf::Table(
+                    tables
+                        .iter()
+                        .map(|q| vec![(1.0, Lane::Slice(&q[..]))])
+                        .collect(),
+                ),
                 _ => Leaf::None,
             })
             .collect();
@@ -1049,8 +1056,8 @@ mod tests {
         for (leaf, node) in two.leaves.iter_mut().zip(&tree.nodes) {
             if matches!(node.kind, Kind::End) {
                 *leaf = Leaf::Table(vec![vec![
-                    (w as f64, &eq[..]),
-                    (1.0 - w as f64, &other[..]),
+                    (w as f64, Lane::Slice(&eq[..])),
+                    (1.0 - w as f64, Lane::Slice(&other[..])),
                 ]]);
             }
         }

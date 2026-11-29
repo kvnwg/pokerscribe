@@ -153,7 +153,7 @@ impl SearchAgent<Arc<Buckets>> {
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
     /// (`<file>.leaf`, when there), checked against the file; and, with the preflop search
     /// on, the preflop leaf tables (`<file>.pfleaf`), which must be there
-    /// ([`need_preflop_tables`]).
+    /// ([`need_preflop_tables`]). Both are held as `settings.leaf_values` says.
     pub fn with_leaf_tables(
         bp: Arc<Blueprint<Arc<Buckets>>>,
         strategy: &Path,
@@ -191,9 +191,9 @@ pub fn need_preflop_tables(settings: &Settings, loaded: bool, path: &Path) -> st
     Ok(())
 }
 
-/// The leaf tables at `path` for `strategy`, when the file is there. The header is read
-/// first: tables for another file, of another street or with too few lanes are refused
-/// before gigabytes load.
+/// The leaf tables at `path` for `strategy`, when the file is there, held as
+/// `settings.leaf_values` says. The header is read first: tables for another file, of
+/// another street or with too few lanes are refused before gigabytes load.
 fn load_tables(
     path: &Path,
     strategy: &Path,
@@ -222,7 +222,10 @@ fn load_tables(
     if header.strategy_hash != hash {
         return Err(bad("built from another strategy file".into()));
     }
-    Ok(Some(Arc::new(LeafTables::load(path)?)))
+    Ok(Some(Arc::new(LeafTables::load_as(
+        path,
+        settings.leaf_values,
+    )?)))
 }
 
 impl<B: Bucketer + Sync + Send> SearchAgent<B> {
@@ -235,6 +238,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.leaf_choice) {
                 panic!("{e}");
             }
+            assert_eq!(
+                tables.precision(),
+                settings.leaf_values,
+                "the leaf tables are held as the settings say"
+            );
         }
         let menus = bp.game().config().menus.clone();
         SearchAgent {
@@ -267,6 +275,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             if let Err(e) = crate::solve::check_lanes(t.header.lanes, self.settings.leaf_choice) {
                 panic!("{e}");
             }
+            assert_eq!(
+                t.precision(),
+                self.settings.leaf_values,
+                "the preflop leaf tables are held as the settings say"
+            );
         }
         self.preflop_leaf = tables;
         self

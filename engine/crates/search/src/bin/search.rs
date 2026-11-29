@@ -2,7 +2,8 @@
 //!
 //! ```text
 //! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--start turn|flop] [--part-nodes K] [--work DIR] [--threads T]
-//! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search] [--out FILE]
+//! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search]
+//!                [--shared-randomness 0|1] [--out FILE]
 //! search lbr     --strategy F --agent search|blueprint --setting fcpa14|b56_14 --hands N --seed S --out FILE
 //! search compare FILE_A FILE_B
 //! search pair    --strategy F --deals N --seed S [--rescale K] [--threads T] [--out FILE]
@@ -16,10 +17,14 @@
 //! The commands that play the search agent take its settings: `--flop-target`,
 //! `--flop-iterations` (and the same for the turn and river), `--prune`, `--turn-river-menu
 //! allin|075|standard`, `--leaf-choice opponent|both` (who picks at the flop's leaves; both
-//! needs 16-lane tables) and `--play average|final` (the strategy a solve plays); and
-//! `--preflop on` (search the rest of the preflop after an opponent's off-menu raise, off by
-//! default; it needs the preflop leaf tables, `<strategy file>.pfleaf`) with
-//! `--preflop-trigger`, `--preflop-target` and `--preflop-iterations`.
+//! needs 16-lane tables), `--play average|final` (the strategy a solve plays) and
+//! `--leaf-values f32|f16` (how the leaf tables are held: as the file holds them, or rounded
+//! to 16-bit floats, half the memory; f32 by default); and `--preflop on` (search the rest of
+//! the preflop after an opponent's off-menu raise, off by default; it needs the preflop leaf
+//! tables, `<strategy file>.pfleaf`) with `--preflop-trigger`, `--preflop-target` and
+//! `--preflop-iterations`. In `match`, `--shared-randomness 1` gives both seats the same
+//! random numbers in a deal's two plays, so two close versions of an agent are compared on the
+//! same draws.
 //!
 //! Every command that loads a strategy file takes `--tables DIR`: the bucket tables, for a
 //! file trained on another machine (by default the folder the file names). They must be the
@@ -50,7 +55,7 @@ use lbr::{PublicState, Strategy};
 use nlhe::{Card, Config, Deal, State, Street};
 use search::cards::combo_index;
 use search::runs::{self, play_hands, street_name};
-use search::solve::LeafChoice;
+use search::solve::{LeafChoice, LeafValues};
 use search::{leaf_path, SearchAgent, Settings};
 use serde_json::json;
 
@@ -127,6 +132,9 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     }
     if let Some(p) = opts.get("play") {
         s.play = search::solve::play_named(p).expect("--play average or final");
+    }
+    if let Some(v) = opts.get("leaf-values") {
+        s.leaf_values = LeafValues::named(v).expect("--leaf-values f32 or f16");
     }
     // Unknown options are not refused, so a misspelt preflop switch would leave the preflop
     // search off without a word: those are refused here.
@@ -386,6 +394,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         .get("against")
         .cloned()
         .unwrap_or_else(|| "blueprint".into());
+    let shared_randomness = get(opts, "shared-randomness", 0u32) != 0;
     // One blueprint, shared by the search agent and the opponent (a 200bb file is 0.5 GB).
     let bp = Arc::new(load_blueprint(opts, &strategy));
     let stack = stack_of(&bp);
@@ -400,7 +409,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         _ => panic!("unknown agent {against}"),
     };
     let t0 = Instant::now();
-    let report = runs::head_to_head(
+    let report = runs::head_to_head_with(
         runs::Side {
             name: "search",
             strategy: Arc::new(searcher),
@@ -415,6 +424,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         deals,
         seed,
         threads,
+        shared_randomness,
     )
     .expect("the match runs");
     eprintln!("{} s", t0.elapsed().as_secs_f64());

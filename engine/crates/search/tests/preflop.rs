@@ -277,7 +277,7 @@ fn the_leaf_job_builds_the_preflop_tables() {
         |_| {},
     )
     .unwrap();
-    assert!(job.values() == one.values());
+    assert!(job.file_values() == one.file_values());
     assert_eq!(job.header.start, Start::Flop);
     assert_eq!(job.header.nodes, one.header.nodes);
     // A turn job's table is another build: its fingerprint differs.
