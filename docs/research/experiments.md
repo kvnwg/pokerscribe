@@ -3541,7 +3541,8 @@ cap.
 
 **Part A, the layout.** The new layout plays the same game bit for bit, so a match against the
 gate agent would come out exactly zero (with shared randomness) and would test nothing. Instead,
-the check plays the gate run's first steps again at 200bb and must get the same figures.
+the check plays the gate run's first steps again at 200bb and must get the same figures (what
+"the same" means is under "The reading").
 
 - **The plan**: `runs/phase7/layout_check.json`. It takes `phase7.json`'s strategy, leaf
   tables, agent, bench (seed 7581), pilot (seed 7501) and gate (chunk 1 on seed 7601), with N
@@ -3557,9 +3558,24 @@ the check plays the gate run's first steps again at 200bb and must get the same 
   supervisor puts them on the machine, the leaf job finds them good, and nothing is rebuilt.
 - **The reading**: `python3 docs/research/runs/phase7/layout_check.py NEW` compares
   `bench.json` (all but its times), `pilot.json` and `match-01.json` (all but `timing`) with the
-  gate run's files. Exit 0 means they are the same to the last digit: the layout is the gate
-  agent as it was, only faster. Exit 1 means something differs, and the layout is not adopted
-  until the cause is found.
+  gate run's files. It has three outcomes, by the Phase 7 - 8 checks job's rule ("the same
+  play", which Fred confirmed for #61):
+  - **Exit 0, bit-identical**: every figure the same to the last digit. The layout is the gate
+    agent as it was, only faster, and "bit for bit" holds at 200bb.
+  - **Exit 3, the same play**: every count, string and flag the same, every other number
+    within 1e-9 of its size, and AIVAT's figures within 1e-6 bb/100, but some last digits
+    changed. The layout passes (it plays as the gate agent did) but "bit for bit" is not
+    confirmed at 200bb: the report lists the figures, and the cause is looked for before the
+    write-up says more than "the same play".
+  - **Exit 1, differs**: anything else. The layout is not adopted until the cause is found.
+
+  Amended on 29 Nov 2026, before any run: the first version had only exit 0 and 1. Phase 7 - 8
+  saw a flop re-solve in one test process come out 2 units in the last place away from the
+  first solve with `flop_parallel` on (`the_server_answers_as_the_agent_plays`, on #61), which
+  would have failed Part A for a reason that isn't the layout. It could not be reproduced here:
+  the same test, and 12 re-solves after `clear()` with `flop_parallel` on and off, were bit for
+  bit on main's code and on this branch, and the flop solver's parallel parts only map and
+  collect in order (the flop equity's sum is in integers). So the cause is not known.
 - **Reported, not judged**: the bench's decision times per street next to the gate run's
   (expected: a flop p95 of about 1.2 s, the turn unchanged), its peak memory, the matches' hands
   per second, and the job's peak memory from the chunk's progress line.
@@ -3570,7 +3586,8 @@ the check plays the gate run's first steps again at 200bb and must get the same 
 - **Where it runs**: `layout_check.json` runs Part A alone on the plan job. Phase 7 - 8 is
   wiring the same comparison into its checks job (its `reproduce` step plays the gate run's
   first chunk again; built from main with this layout, that is Part A's chunk), with the bench
-  added. The rules above hold either way.
+  added. Its rule and this one are the same, and both record whether the result was
+  bit-identical.
 
 **Part B, f16.** This is a different agent (its leaf values are rounded), so it needs a match
 and a no-worse bar:
@@ -3590,7 +3607,12 @@ and a no-worse bar:
 - **LBR**, read the same way: `fcpa14` and `b56_14` against H, 10 x 1,000 hands each on the
   gate run's LBR seeds (7301 to 7310 and 7401 to 7410), paired with the gate run's LBR against
   search. H fails if LBR wins more against it than against the gate agent at z +2.5 or more on
-  either setting.
+  either setting. The gate run's files serve because Part B runs only once Part A has passed:
+  L then plays as the gate agent did, so LBR against L on those seeds would play the gate run's
+  hands again. If the gate run's LBR files are missing from the bucket, or their deals don't
+  match H's (the same seeds and boards), LBR against L is played fresh on the same seeds in
+  the same run (about 1.3 h more, $1.9; the gate run's LBR against search took 1.31 h), and the
+  report says so.
 - **Timing and memory**: H's bench on seed 7581, next to the gate run's, plus one chunk of H
   against the blueprint (seed 8201) for the memory of a match with H alone. With H and L both
   loaded, the job holds 33.3 GB of tables, which says nothing about H alone.
