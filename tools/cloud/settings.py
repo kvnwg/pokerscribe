@@ -138,6 +138,14 @@ FREE_MBPS = 140
 MAX_IOPS_PER_GB = 500
 MAX_IOPS = 160_000
 MAX_MBPS = 2400
+# What a machine can take from Hyperdisk Balanced, all its Hyperdisk Balanced disks together
+# (Google's "Hyperdisk performance limits", read 29 Nov 2026): C4A by vCPUs, the same for
+# highcpu, standard and highmem, as (IOPS, MiB/s). One disk is held to MAX_IOPS and MAX_MBPS
+# on top, so on the bigger machines the disk's own limit is the one that binds. A disk
+# provisioned past its machine's limit is paid for and never reached.
+C4A_BALANCED_LIMITS = {1: (25_000, 400), 2: (50_000, 800), 4: (50_000, 800),
+                       8: (50_000, 1_000), 16: (80_000, 1_600), 32: (120_000, 2_400),
+                       48: (160_000, 3_300), 64: (240_000, 4_400), 72: (240_000, 5_000)}
 
 KNOWN_MACHINES = {f"c4a-{kind}-{n}": (n, n * per) for kind, per in
                   (("highcpu", 2), ("standard", 4), ("highmem", 8))
@@ -304,6 +312,13 @@ class Settings:
         known = KNOWN_MACHINES.get(mt)
         return float(known[1]) if known else None
 
+    def machine_disk_limits(self) -> tuple[int, int] | None:
+        """What the machine type can take from Hyperdisk Balanced, (IOPS, MiB/s), if it is a
+        C4A in C4A_BALANCED_LIMITS."""
+        mt = re.sub(r"-lssd$", "", self.values.get("MACHINE_TYPE") or "")
+        m = re.match(r"^c4a-(?:highcpu|standard|highmem)-(\d+)$", mt)
+        return C4A_BALANCED_LIMITS.get(int(m.group(1))) if m else None
+
     def disk_needed_gb(self) -> float | None:
         """Disk the run needs (4 checkpoints, the artifacts, DISK_SPARE_GB), if CHECKPOINT_GB
         is set."""
@@ -397,6 +412,15 @@ class Settings:
             if not low <= mbps <= high:
                 out.append(f"DISK_THROUGHPUT_MBPS {mbps}: with {iops} IOPS Hyperdisk Balanced "
                            f"takes {low:g} to {high:g} MiB/s")
+            limits = self.machine_disk_limits()
+            if limits is not None:
+                if iops > limits[0]:
+                    out.append(f"DISK_IOPS {iops}: {mt} takes at most {limits[0]} IOPS from "
+                               f"Hyperdisk Balanced (the rest would be paid for and not reached)")
+                if mbps > limits[1]:
+                    out.append(f"DISK_THROUGHPUT_MBPS {mbps}: {mt} takes at most {limits[1]} "
+                               f"MiB/s from Hyperdisk Balanced (the rest would be paid for and "
+                               f"not reached)")
         mem = self.machine_memory_gb()
         need = v.get("TRAINER_MEMORY_GB")
         if mem is not None and need is not None and float(need) > 0.9 * mem:

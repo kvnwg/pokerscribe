@@ -5,10 +5,10 @@ mod common;
 
 use std::path::PathBuf;
 
-use abstract_game::Menus;
-use blueprint::{decode, Layout, StrategyFile};
-use cfr::{Policy, Solver};
-use common::{game, trained};
+use abstract_game::{AbstractGame, Menus};
+use blueprint::{decode, Export, Layout, StrategyFile};
+use cfr::{Mccfr, Policy, Solver};
+use common::{game, trained, Category};
 
 fn temp(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("blueprint-test-{}", std::process::id()));
@@ -110,4 +110,94 @@ fn the_change_between_two_strategies() {
         .file
         .change_from(&first.file, &layout, &second.weights);
     assert!(change > 0.0 && change < 1.0, "{change}");
+}
+
+/// Exports `solver` on a pool of `threads` threads.
+fn export_on(threads: usize, solver: &Mccfr<AbstractGame<Category>>) -> Export {
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .build()
+        .unwrap()
+        .install(|| StrategyFile::from_solver(solver, None, None, 0.0))
+}
+
+#[test]
+fn the_file_and_the_change_are_the_same_on_any_number_of_threads() {
+    let a = trained(8, Menus::small(), 2_000);
+    let layout = Layout::of(a.game());
+    let one = export_on(1, &a);
+    let four = export_on(4, &a);
+    assert_eq!(one.file, four.file);
+    assert_eq!(one.weights, four.weights);
+    assert_eq!(one.from_regrets, four.from_regrets);
+    let mut b = a;
+    b.run(2_000);
+    let later = export_on(4, &b);
+    let change = |threads: usize| {
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap()
+            .install(|| later.file.change_from(&one.file, &layout, &later.weights))
+    };
+    assert_eq!(change(1), change(4));
+    // The plain sum, one information set after another.
+    let (mut moved, mut total) = (0.0, 0.0);
+    let mut w = 0;
+    for node in 0..layout.len() as u32 {
+        let n = layout.actions(node);
+        for bucket in 0..layout.buckets_at(node) {
+            let weight = later.weights[w];
+            w += 1;
+            if weight > 0.0 {
+                let s = layout.start(node, bucket);
+                let (mut x, mut y) = (vec![0.0; n], vec![0.0; n]);
+                decode(&later.file.probs[s..s + n], &mut x);
+                decode(&one.file.probs[s..s + n], &mut y);
+                moved += weight * x.iter().zip(&y).map(|(p, q)| (p - q).abs()).sum::<f64>() / 2.0;
+                total += weight;
+            }
+        }
+    }
+    assert!(
+        (change(4) - moved / total).abs() < 1e-12,
+        "{} against {}",
+        change(4),
+        moved / total
+    );
+}
+
+#[test]
+fn loading_a_file_refuses_what_reading_its_bytes_refuses() {
+    let solver = trained(8, Menus::minimal(), 200);
+    let file = StrategyFile::from_solver(&solver, None, None, 0.0).file;
+    let good = file.to_bytes();
+    let h = u32::from_le_bytes(good[12..16].try_into().unwrap()) as usize;
+    let mut cases: Vec<Vec<u8>> = vec![good.clone(), Vec::new(), b"PSBLUEP\n".to_vec()];
+    for k in [0, 9, 14, 20, 16 + h + 3, good.len() - 12, good.len() - 1] {
+        let mut b = good.clone();
+        b[k] ^= 0x41;
+        cases.push(b);
+    }
+    for cut in [1, 2, 3, 8, 30, good.len() - 23] {
+        cases.push(good[..good.len() - cut].to_vec());
+    }
+    let mut longer = good.clone();
+    longer.push(0);
+    cases.push(longer);
+    // The header's length says more than the file has, or less than the header is.
+    for len in [u32::MAX, (good.len() - 20) as u32, (h - 5) as u32] {
+        let mut b = good.clone();
+        b[12..16].copy_from_slice(&len.to_le_bytes());
+        cases.push(b);
+    }
+    let path = temp("damaged.bps");
+    for (i, bytes) in cases.iter().enumerate() {
+        std::fs::write(&path, bytes).unwrap();
+        let loaded = StrategyFile::load(&path).map_err(|e| e.to_string());
+        let read = StrategyFile::from_bytes(bytes).map_err(|e| e.to_string());
+        assert_eq!(loaded, read, "case {i}");
+        assert_eq!(loaded.is_ok(), i == 0, "case {i}: {loaded:?}");
+    }
+    std::fs::remove_file(&path).unwrap();
 }

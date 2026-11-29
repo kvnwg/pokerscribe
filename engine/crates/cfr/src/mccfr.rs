@@ -544,9 +544,24 @@ impl<G: Game> Mccfr<G> {
     /// copies nothing but one set's numbers at a time, so a big run can be read (to write a
     /// strategy file, say) without twice its memory.
     pub fn for_each_set(&self, mut f: impl FnMut(InfoKey, &[f64], &[f64])) {
+        for part in 0..self.set_parts() {
+            self.for_each_set_in(part, &mut f);
+        }
+    }
+
+    /// How many parts [`Mccfr::for_each_set_in`] splits the information sets into.
+    pub fn set_parts(&self) -> usize {
+        self.core.table.parts()
+    }
+
+    /// [`Mccfr::for_each_set`] for one part of the information sets: the parts
+    /// `0..set_parts()` hold every set once between them. It only reads, so several threads
+    /// can each take parts of their own (a strategy file of billions of slots is written on
+    /// every core this way).
+    pub fn for_each_set_in(&self, part: usize, mut f: impl FnMut(InfoKey, &[f64], &[f64])) {
         let mut regrets = Vec::new();
         let mut sums = Vec::new();
-        self.core.table.for_each(|e| {
+        self.core.table.for_each_in(part, |e| {
             regrets.clear();
             sums.clear();
             regrets.extend((0..e.num_actions).map(|i| self.core.regret.get(e.offset + i)));

@@ -694,3 +694,40 @@ def test_pick_draws_from_the_decisions_random_number():
     pe.run_match([Picker(), "call"], 100, seed=2)
     assert all(a == b and c == 1 for a, b, c in picks)  # the same decision draws the same number
     assert {a for a, _, _ in picks} == {0, 1, 2}
+
+
+def test_a_strategy_says_its_chances_for_the_player_to_act(tmp_path):
+    """pe.Strategy (Phase 8, B8): LBR's chumps and blueprint files, asked at any State for
+    the player to act. The chances are legal, add up to 1, and come from what that player
+    sees: other seats' cards and the board still to come change nothing."""
+    h = pe.new_hand([10000] * 3, 50, 100, button=0, hole=["AsKd", "7c2h", "9s9d"], board="2c3d4h5s6c")
+    call = pe.Strategy("lbr-call")
+    assert call.name == "lbr-call" and repr(call) == 'Strategy("lbr-call")'
+    assert call.probabilities(h) == [("call", 1.0)]
+    h.apply("call"), h.apply("call")
+    assert call.probabilities(h) == [("check", 1.0)]  # the big blind, nothing to call
+    random_ = pe.Strategy("lbr-random")
+    other = pe.new_hand([10000] * 3, 50, 100, button=0, hole=["QsQd", "8c8h", "9s9d"], board="AcKdTh5s6c")
+    other.apply("call"), other.apply("call")
+    chances = random_.probabilities(h)
+    assert chances == random_.probabilities(other)  # seat 2 holds the same cards, nothing public differs
+    assert abs(sum(p for _, p in chances) - 1) < 1e-12
+    legal = h.legal_actions()
+    for move, p in chances:
+        assert p > 0 and (legal.allows(move) if isinstance(move, str) else legal.allows(*move))
+    assert {m if isinstance(m, str) else m[0] for m, _ in chances} == {"check", "raise"}
+    jam = pe.Strategy("lbr-jam").probabilities(h)
+    assert jam == [(("raise", legal.max_raise_to), 1.0)]
+    while not h.is_terminal:
+        h.apply("check" if h.legal_actions().check else "call")
+    with pytest.raises(ValueError, match="over"):
+        call.probabilities(h)
+    with pytest.raises(ValueError, match="unknown strategy"):
+        pe.Strategy("tag")  # an arena bot, not a Strategy
+    missing = tmp_path / "missing.bps"
+    with pytest.raises(ValueError, match=re.escape(f"blueprint:{missing}")):
+        pe.Strategy(f"blueprint:{missing}")
+    damaged = tmp_path / "damaged.bps"
+    damaged.write_bytes(b"PSBLUEP\nnot a strategy file")
+    with pytest.raises(ValueError, match="blueprint:"):
+        pe.Strategy(f"blueprint:{damaged}")

@@ -50,7 +50,9 @@ pub use table::{
     count_table, table_root, uniform_traversal, Limp, Offers, TableMenus, TableSize,
     TABLE_MENU_NAMES,
 };
-pub use table_game::{winnings, Ending, TableError, TableGame, TableNode, TableState, TableTree};
+pub use table_game::{
+    winnings, Ending, TableError, TableGame, TableNext, TableNode, TableState, TableTree,
+};
 pub use tree::{BettingTree, Edge, Next, Node, Payoff, Showdown};
 
 pub use nlhe::{Card, Chips, Street};

@@ -214,6 +214,30 @@ def test_hyperdisk_balanced_limits_are_checked(tmp_path):
         "DISK_IOPS 2000: Hyperdisk Balanced of 80 GB takes 3000 to 40000"]
 
 
+def test_the_machine_type_limits_the_disk(tmp_path):
+    """A C4A takes only so much from Hyperdisk Balanced (Google's per-machine limits): more
+    provisioned than that is refused, as it would be paid for and never reached."""
+    def disk_problems(machine, **over):
+        s = make_settings(tmp_path, MACHINE_TYPE=machine, DISK_SIZE_GB=350, **over)
+        return [p for p in s.problems(for_launch=False) if p.startswith("DISK_")]
+    # The Phase 8 disk: 1,000 MiB/s needs 4,000 IOPS (at most IOPS/4), and a c4a-*-8 or
+    # bigger takes it.
+    for machine in ("c4a-highcpu-64", "c4a-standard-64", "c4a-highmem-8", "c4a-highcpu-8-lssd"):
+        assert disk_problems(machine, DISK_IOPS=4000, DISK_THROUGHPUT_MBPS=1000) == [], machine
+    assert disk_problems("c4a-highcpu-4", DISK_IOPS=4000, DISK_THROUGHPUT_MBPS=1000) == [
+        "DISK_THROUGHPUT_MBPS 1000: c4a-highcpu-4 takes at most 800 MiB/s from Hyperdisk "
+        "Balanced (the rest would be paid for and not reached)"]
+    assert disk_problems("c4a-highcpu-1", DISK_IOPS=30000, DISK_THROUGHPUT_MBPS=300) == [
+        "DISK_IOPS 30000: c4a-highcpu-1 takes at most 25000 IOPS from Hyperdisk Balanced (the "
+        "rest would be paid for and not reached)"]
+    # On a c4a-*-64 one disk's own limits (160,000 IOPS, 2,400 MiB/s) bind first.
+    assert disk_problems("c4a-highcpu-64", DISK_IOPS=160000, DISK_THROUGHPUT_MBPS=2400) == []
+    # Machines it doesn't know are left to Google.
+    assert make_settings(tmp_path, MACHINE_TYPE="n4-standard-2").machine_disk_limits() is None
+    assert make_settings(tmp_path, MACHINE_TYPE="c4a-highcpu-64").machine_disk_limits() == (
+        240_000, 4_400)
+
+
 def test_vm_family_quota_from_the_cloud_quotas_api():
     # A QuotaInfo as the Cloud Quotas API documents it (and gcloud beta quotas info describe
     # prints it as JSON): int64 values come as strings, and an entry with fewer dimensions is
@@ -327,6 +351,52 @@ def test_phase6_settings_example(tmp_path):
     # $1.445888 + $0.0025 + 80 GB at $0.08 and 260 MiB/s at $0.04 a month.
     assert s.price_per_hour == pytest.approx(1.445888 + 0.0025 + (80 * 0.08 + 260 * 0.04) / 730)
     assert s.disk_needed_gb() <= s.DISK_SIZE_GB
+
+
+def test_phase8_settings_example(tmp_path):
+    """docs/research/runs/phase8/cloud.env.example (B5): it loads, names no project, bucket or
+    account, has no cap until Kevin sets one, and with those filled in has no problems, the
+    planned disk and price, and room for every stage file trainer.json writes."""
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(settings.__file__)))
+    folder = os.path.join(repo, "docs", "research", "runs", "phase8")
+    with open(os.path.join(folder, "cloud.env.example"), encoding="utf-8") as f:
+        text = f.read()
+    values = settings.parse_env_file(text)
+    assert set(values) <= set(settings.SPEC)
+    assert values["PROJECT"] == "" and values["BUCKET"] == "" and values["SERVICE_ACCOUNT"] == ""
+    assert values["BUDGET_USD"] == ""
+    assert "@" not in text
+    tables = tmp_path / "k200"
+    tables.mkdir()
+    (tables / "river.abs").write_bytes(b"r")
+    filled = (text.replace("PROJECT=\n", "PROJECT=test-project\n")
+              .replace("BUCKET=\n", "BUCKET=test-bucket\n")
+              .replace("TRAINER_FILES=~/abstraction/k200", f"TRAINER_FILES={tables}"))
+    uncapped = tmp_path / "uncapped.env"
+    uncapped.write_text(filled)
+    assert settings.load(str(uncapped), environ={}).problems(for_launch=False) == [
+        "BUDGET_USD is not set (the hard cap is required)"]
+    capped = tmp_path / "cloud.env"
+    capped.write_text(filled.replace("BUDGET_USD=\n", "BUDGET_USD=20\n"))
+    s = settings.load(str(capped), environ={})
+    assert s.problems(for_launch=False) == []
+    assert s.MACHINE_TYPE == "c4a-highcpu-64" and s.disk_performance == (4000, 1000)
+    # $1.445888 + $0.0025 + 350 GB at $0.08, 1,000 IOPS at $0.005 and 860 MiB/s at $0.04 a month.
+    assert s.price_per_hour == pytest.approx(
+        1.445888 + 0.0025 + (350 * 0.08 + 1000 * 0.005 + 860 * 0.04) / 730)
+    assert s.disk_needed_gb() <= s.DISK_SIZE_GB
+    # trainer.json: six-max six-lean, the bucket tables where TRAINER_FILES puts them, and a
+    # strategy file of 5.9 GB (the plan's) at every stage up to `until`, all inside ARTIFACTS_GB.
+    with open(os.path.join(folder, "trainer.json"), encoding="utf-8") as f:
+        cfg = json.load(f)
+    assert cfg["spec"]["players"] == 6 and cfg["spec"]["menu"] == "six-lean"
+    assert cfg["spec"]["abstraction"] == settings.VM_FILES + "/k200"
+    stages, at = [], cfg["strategies"]["first"]
+    while at < cfg["until"]:
+        stages.append(at)
+        at *= cfg["strategies"]["factor"]
+    stages.append(cfg["until"])
+    assert len(stages) == 12 and 5.9 * len(stages) <= s.ARTIFACTS_GB
 
 
 # --- checkpoint names, restore, retention --------------------------------------------------------

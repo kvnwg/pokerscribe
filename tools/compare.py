@@ -39,6 +39,21 @@ the six hands of a deck (two heads-up) as one unit. Variants are overrides of
 app.poker.advice.TUNING, given as JSON. --jobs 4 splits the hands over four processes with
 identical results. --players 2 plays heads-up (tools/simulate.py): the app against one bot
 of each table at a time.
+
+A variant can also be a Rust strategy in the app's seat (Phase 8, B8): `blueprint:<file>`
+(a strategy file, `?tables=<dir>` as in the arena) or one of LBR's chumps (`lbr-call`, ...):
+
+    python tools/compare.py blueprint:six.bps 20000 --tables heldout,regulars,switchers,wildcards --jobs 8
+
+compares B0 (the base, `{}`) with the blueprint in the same seat on the same seeds. At each of
+the app's decisions the strategy is asked at the hand replayed in the rules engine
+(simulate.engine_state) and its move drawn with keyed randomness, so a replay with it draws
+the same up to where the variants part; the variants part where their moves differ. Each
+table's line counts the strategy's decisions and those the engine could not replay (the
+simulator reopens the betting after an all-in for less than a full raise; the strategy then
+checks or folds). Play a blueprint at its own depth and table size (100 big blinds, even
+stacks, six-max for Phase 8's). With --jobs the strategy is loaded once, before the workers
+start, and shared with them where processes fork (Linux).
 """
 from __future__ import annotations
 
@@ -65,7 +80,7 @@ METHODS = ("duplicate", "classic", "keyed")
 def new_stats(variant=None, shadow=None) -> dict:
     return {"hands": [], "by_pos": defaultdict(list), "by_street": defaultdict(list), "all_in": [],
             "preflop_first": defaultdict(int), "advice": defaultdict(int), "problems": defaultdict(int),
-            "examples": [], "variant": variant, "shadow": shadow}
+            "examples": [], "variant": variant, "shadow": shadow, "agent": defaultdict(int), "agent_examples": []}
 
 
 def deal(k: int, method: str, players: int = 6) -> tuple:
@@ -229,12 +244,22 @@ def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb:
                       players=players)
     from concurrent.futures import ProcessPoolExecutor
 
+    import multiprocessing
+
     chunk = -(-n // jobs)
     chunk += (-chunk) % players  # whole decks
     starts = list(range(0, n, chunk))
     args = [(base, other, min(chunk, n - st), table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all, st,
              resample, use_hidden, lean, redeal, exact_luck, players) for st in starts]
-    with ProcessPoolExecutor(max_workers=jobs, initializer=_init_worker, initargs=(sim.SHORT_RAISE,)) as ex:
+    context = None
+    agents = [sim.agent_name(v) for v in (base, other) if sim.agent_name(v) is not None]
+    if agents:
+        for name in agents:  # a strategy file is big: load it here, once, for the workers to share
+            sim.strategy(name)
+        if "fork" in multiprocessing.get_all_start_methods():
+            context = multiprocessing.get_context("fork")
+    with ProcessPoolExecutor(max_workers=jobs, initializer=_init_worker, initargs=(sim.SHORT_RAISE,),
+                             mp_context=context) as ex:
         parts = list(ex.map(_paired_star, args))
     sa, sb, diffs, replayed, extra = parts[0]
     for pa, pb, d, rep_, ex_ in parts[1:]:
@@ -253,6 +278,8 @@ def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb:
                 continue
             extra[key] += val  # lists are joined, seconds added
     sa["examples"] = sa["examples"][:25]
+    for st in (sa, sb):
+        st["agent_examples"] = st["agent_examples"][:10]
     return sa, sb, diffs, replayed, extra
 
 
@@ -279,9 +306,10 @@ def adjust_ok(a) -> bool:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("other", help="JSON overrides of advice.TUNING to compare against the base")
+    ap.add_argument("other", help="JSON overrides of advice.TUNING to compare against the base, or a Rust "
+                                  "strategy in the app's seat (blueprint:<file>, lbr-call, ...)")
     ap.add_argument("hands", nargs="?", type=int, default=1000)
-    ap.add_argument("--base", default="{}", help="JSON overrides for the base variant")
+    ap.add_argument("--base", default="{}", help="JSON overrides for the base variant (or a Rust strategy)")
     ap.add_argument("--tables", default="mixed,stations,maniacs,fish247")
     ap.add_argument("--seed", type=int, default=101)
     ap.add_argument("--deep", action="store_true")
@@ -326,7 +354,7 @@ def main():
     if a.method == "duplicate" and a.hands % a.players:
         a.hands += a.players - a.hands % a.players  # whole decks
         print(f"(rounded up to {a.hands} hands: {'six' if a.players == 6 else 'two'} per deck)")
-    base, other = json.loads(a.base), json.loads(a.other)
+    base, other = sim.parse_variant(a.base), sim.parse_variant(a.other)
     adjust = not a.no_luck
     total, total_adj, total_units, total_res, total_hid = [], [], [], [], []
     saved = {"args": vars(a), "tables": {}}
@@ -353,6 +381,12 @@ def main():
             line += f"  luck-adjusted {ad:+6.1f} ± {ade:4.1f} (checked down only {cd:+6.1f} ± {cde:4.1f})"
         probs = dict(sa["problems"]) or "none"
         print(f"{line} bb/100  [{replayed}/{a.hands} hands differ, problems {probs}]", flush=True)
+        asked = sa["agent"]["decisions"] + sb["agent"]["decisions"]
+        if asked:
+            missed = sa["agent"]["unreplayable"] + sb["agent"]["unreplayable"]
+            print(f"          the Rust strategy: asked {asked} times, {missed} the engine could not replay"
+                  + (f" ({(sa['agent_examples'] + sb['agent_examples'])[0]})" if missed else "") +
+                  f"; problems in its hands {dict(sb['problems']) or 'none'}", flush=True)
         if a.resample > 1 and not lean:
             rs, rse = summary(extra["resampled"], units)
             rr, rre = summary(extra["resampled_raw"], units)

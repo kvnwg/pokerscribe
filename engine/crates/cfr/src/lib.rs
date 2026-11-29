@@ -13,13 +13,15 @@
 //!
 //! Regrets and strategy sums live in flat per-action arrays found through an
 //! index of information set keys; tree walks reuse per-depth buffers, so a
-//! warmed-up iteration allocates nothing. Sampling uses this crate's own
+//! warmed-up iteration allocates nothing. On Linux the big arrays are marked
+//! for transparent huge pages ([`huge_pages`]). Sampling uses this crate's own
 //! seeded [`Rng`], so on one thread a seed always reproduces the same run.
 
 pub mod cfr;
 pub mod checkpoint;
 pub mod eval;
 pub mod game;
+pub mod huge_pages;
 pub mod mccfr;
 pub mod policy;
 pub mod rng;

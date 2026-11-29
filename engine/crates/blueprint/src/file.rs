@@ -13,23 +13,36 @@
 //! | `H` | The header as JSON ([`Header`]) |
 //! | slots x 2 | Each probability times 65,535, rounded, as a little-endian `u16`. An information set's numbers sum to exactly 65,535, or are all 0 when training never reached it (it is then played uniformly) |
 //! | 8 | XXH64 (seed 0) of every byte before it |
+//!
+//! Writing a file from a solver, and measuring how far it moved from another, run on every
+//! core (rayon's pool, `RAYON_NUM_THREADS` to limit it), with the same bytes on any number;
+//! saving and loading stream, so a file takes its own size in memory and no more.
+//!
+//! A table game's file (Phase 8, [`StrategyFile::from_table_solver`]) is the same format:
+//! its header's game records the seats (`players`) and a table menu, and `table` holds its
+//! [`TableSpec`]. A heads-up header has neither, so heads-up files are as they were.
 
 use std::fs;
-use std::io::{self, Write};
+use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
+use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 
-use abstract_game::{AbstractGame, BettingTree, Bucketer};
+use abstract_game::{AbstractGame, BettingTree, Bucketer, TableGame};
 use abstraction::xxh64::Xxh64;
 use cfr::{Game, Mccfr};
+use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
-use crate::spec::{describe_menu, Spec};
+use crate::spec::{describe_menu, describe_table_menus, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
 pub const FORMAT_VERSION: u32 = 1;
 /// What an information set's numbers sum to.
 pub const ONE: u32 = u16::MAX as u32;
+
+/// Probabilities written or read at a time when a file streams.
+const CHUNK: usize = 1 << 19;
 
 /// The game a strategy is for, as the header records it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -43,6 +56,18 @@ pub struct GameInfo {
     pub actions: u64,
     /// Buckets on each street (0 for streets nobody acts on).
     pub buckets: [u64; 4],
+    /// Seats at the table. Left out of the header for the heads-up game, so heads-up files
+    /// read and write as they did before table games.
+    #[serde(default = "two", skip_serializing_if = "is_two")]
+    pub players: u32,
+}
+
+fn two() -> u32 {
+    2
+}
+
+fn is_two(n: &u32) -> bool {
+    *n == 2
 }
 
 impl GameInfo {
@@ -56,7 +81,51 @@ impl GameInfo {
             decision_points: game.tree().len() as u64,
             actions: game.tree().num_actions() as u64,
             buckets: game.buckets(),
+            players: 2,
         }
+    }
+
+    /// The header's record of a table game. A table game of two players is not the heads-up
+    /// game (its tree comes from a table menu), so its menu reads as a table menu.
+    pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> GameInfo {
+        GameInfo {
+            stack: game.stack_bb() * 100,
+            small_blind: 50,
+            big_blind: 100,
+            menu: describe_table_menus(game.menus()),
+            decision_points: game.tree().len() as u64,
+            actions: game.tree().num_actions() as u64,
+            buckets: game.buckets(),
+            players: game.players() as u32,
+        }
+    }
+}
+
+/// A game whose average strategy a strategy file holds: one block of `buckets x actions`
+/// probabilities per decision point, found from information set keys numbered
+/// `bucket x decision points + decision point`, as both abstract games number them.
+pub trait FileGame: Game {
+    /// What the header records of the game.
+    fn game_info(&self) -> GameInfo;
+    /// Where each decision point's block starts.
+    fn layout(&self) -> Layout;
+}
+
+impl<B: Bucketer> FileGame for AbstractGame<B> {
+    fn game_info(&self) -> GameInfo {
+        GameInfo::of(self)
+    }
+    fn layout(&self) -> Layout {
+        Layout::of(self)
+    }
+}
+
+impl<B: Bucketer> FileGame for TableGame<B> {
+    fn game_info(&self) -> GameInfo {
+        GameInfo::of_table(self)
+    }
+    fn layout(&self) -> Layout {
+        Layout::of_table(self)
     }
 }
 
@@ -69,6 +138,9 @@ pub struct Header {
     pub game: GameInfo,
     /// The run's settings, when it had a spec.
     pub spec: Option<Spec>,
+    /// A table run's settings, when it had a spec (`spec` is then empty).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub table: Option<TableSpec>,
     /// The bucket tables, when they came from the abstraction crate.
     pub tables: Option<TablesInfo>,
     /// Information sets in the game (decision points times their street's buckets).
@@ -97,13 +169,24 @@ pub struct Layout {
 impl Layout {
     /// The layout for a tree and its buckets per street.
     pub fn new(tree: &BettingTree, buckets: [u64; 4]) -> Layout {
-        let mut offsets = Vec::with_capacity(tree.len());
-        let mut actions = Vec::with_capacity(tree.len());
-        let mut streets = Vec::with_capacity(tree.len());
+        Layout::from_nodes(
+            (0..tree.len() as u32).map(|id| (tree.edges(id).len(), tree.node(id).street.index())),
+            buckets,
+        )
+    }
+
+    /// The layout for decision points given in order as (actions, street index), and the
+    /// buckets per street.
+    pub fn from_nodes(
+        nodes: impl ExactSizeIterator<Item = (usize, usize)>,
+        buckets: [u64; 4],
+    ) -> Layout {
+        let mut offsets = Vec::with_capacity(nodes.len());
+        let mut actions = Vec::with_capacity(nodes.len());
+        let mut streets = Vec::with_capacity(nodes.len());
         let (mut slots, mut info_sets) = (0u64, 0u64);
-        for id in 0..tree.len() as u32 {
-            let n = tree.edges(id).len() as u64;
-            let street = tree.node(id).street.index();
+        for (n, street) in nodes {
+            let n = n as u64;
             let b = buckets[street];
             offsets.push(slots);
             actions.push(n as u16);
@@ -123,6 +206,17 @@ impl Layout {
 
     pub fn of<B: Bucketer>(game: &AbstractGame<B>) -> Layout {
         Layout::new(game.tree(), game.buckets())
+    }
+
+    pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> Layout {
+        let tree = game.tree();
+        Layout::from_nodes(
+            (0..tree.len() as u32).map(|id| {
+                let node = tree.node(id);
+                (node.num_actions(), node.street.index())
+            }),
+            game.buckets(),
+        )
     }
 
     /// The first slot of the information set at decision point `node` in `bucket`.
@@ -156,6 +250,12 @@ impl Layout {
         self.buckets[self.streets[node as usize] as usize]
     }
 
+    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    #[inline]
+    pub fn street(&self, node: u32) -> usize {
+        self.streets[node as usize] as usize
+    }
+
     pub fn info_sets(&self) -> u64 {
         self.info_sets
     }
@@ -163,6 +263,37 @@ impl Layout {
     pub fn slots(&self) -> u64 {
         self.slots
     }
+
+    /// For each decision point, the index of its first information set in layout order
+    /// (decision point, then bucket): where its sets start in [`Export::weights`].
+    pub fn first_info_sets(&self) -> Vec<u64> {
+        let mut at = 0u64;
+        (0..self.len() as u32)
+            .map(|node| {
+                let first = at;
+                at += self.buckets_at(node);
+                first
+            })
+            .collect()
+    }
+}
+
+/// `slice` as atomics, for threads that each write elements of their own.
+fn atomic_u16s(slice: &mut [u16]) -> &[AtomicU16] {
+    const _: () = assert!(std::mem::align_of::<AtomicU16>() == std::mem::align_of::<u16>());
+    // SAFETY: `AtomicU16` has the size and bit validity of `u16`, and its alignment (checked
+    // above). The `&mut` borrow is held for as long as the atomics live, so nothing else
+    // reaches these elements meanwhile (this is `AtomicU16::from_mut_slice`).
+    unsafe { &*(slice as *mut [u16] as *const [AtomicU16]) }
+}
+
+/// `slice` as atomics holding each `f64`'s bits, as [`atomic_u16s`].
+fn atomic_f64s(slice: &mut [f64]) -> &[AtomicU64] {
+    const _: () = assert!(std::mem::align_of::<AtomicU64>() == std::mem::align_of::<f64>());
+    const _: () = assert!(std::mem::size_of::<AtomicU64>() == std::mem::size_of::<f64>());
+    // SAFETY: as in `atomic_u16s`: same size and alignment (checked above), and any bits are
+    // a valid `u64` and a valid `f64`.
+    unsafe { &*(slice as *mut [f64] as *const [AtomicU64]) }
 }
 
 /// A strategy in memory: the header and the probabilities.
@@ -226,10 +357,11 @@ impl StrategyFile {
     /// The average strategy of a trained solver. Information sets that have regrets but
     /// no strategy sums get their current strategy (regret matching) instead.
     ///
-    /// The solver is read one information set at a time (`Mccfr::for_each_set`), so this
-    /// needs the file and the weights on top of the solver's own memory, nothing more: for
-    /// the Phase 6 game, 1.3 GB rather than the 10 GB or so that copying every regret and
-    /// strategy sum first would take.
+    /// The solver is read one information set at a time (`Mccfr::for_each_set_in`, its parts
+    /// on every core), so this needs the file and the weights on top of the solver's own
+    /// memory, nothing more: for the Phase 6 game, 1.3 GB rather than the 10 GB or so that
+    /// copying every regret and strategy sum first would take. Each information set has slots
+    /// of its own in the file, so the file is the same on any number of threads.
     pub fn from_solver<B: Bucketer + Sync>(
         solver: &Mccfr<AbstractGame<B>>,
         spec: Option<Spec>,
@@ -239,52 +371,86 @@ impl StrategyFile {
     where
         AbstractGame<B>: Game,
     {
+        StrategyFile::from_file_game(solver, spec, None, tables, train_seconds)
+    }
+
+    /// As [`StrategyFile::from_solver`] for a table game, with its spec if it had one.
+    pub fn from_table_solver<B: Bucketer + Sync>(
+        solver: &Mccfr<TableGame<B>>,
+        spec: Option<TableSpec>,
+        tables: Option<TablesInfo>,
+        train_seconds: f64,
+    ) -> Export {
+        StrategyFile::from_file_game(solver, None, spec, tables, train_seconds)
+    }
+
+    /// As [`StrategyFile::from_solver`] for any game a strategy file can hold ([`FileGame`]),
+    /// with the spec of either kind it had.
+    pub fn from_file_game<G: FileGame + Sync>(
+        solver: &Mccfr<G>,
+        spec: Option<Spec>,
+        table: Option<TableSpec>,
+        tables: Option<TablesInfo>,
+        train_seconds: f64,
+    ) -> Export {
         let game = solver.game();
-        let layout = Layout::of(game);
-        let nodes = game.tree().len() as u64;
+        let layout = game.layout();
+        let nodes = layout.len() as u64;
         let mut probs = vec![0u16; layout.slots as usize];
         let mut weights = vec![0.0f64; layout.info_sets as usize];
-        let mut weight_index = Vec::with_capacity(nodes as usize);
-        let mut at = 0u64;
-        for id in 0..nodes as u32 {
-            weight_index.push(at);
-            at += layout.buckets[game.tree().node(id).street.index()];
-        }
-        let (mut visited, mut from_regrets) = (0u64, 0u64);
-        let mut positive = Vec::new();
-        solver.for_each_set(|key, regrets, sums| {
-            let node = (key % nodes) as u32;
-            let bucket = key / nodes;
-            let street = game.tree().node(node).street;
-            assert!(
-                bucket < layout.buckets[street.index()],
-                "bucket {bucket} on the {street:?} is outside the bucketer's count: the dense \
-                 layout needs buckets numbered from 0"
-            );
-            assert_eq!(sums.len(), layout.actions(node));
-            let start = layout.start(node, bucket);
-            let out = &mut probs[start..start + sums.len()];
-            let weight: f64 = sums.iter().sum();
-            weights[(weight_index[node as usize] + bucket) as usize] = weight;
-            if weight > 0.0 {
-                quantize(sums, out);
-            } else {
-                positive.clear();
-                positive.extend(regrets.iter().map(|&r| r.max(0.0)));
-                if positive.iter().sum::<f64>() > 0.0 {
-                    quantize(&positive, out);
-                    from_regrets += 1;
-                }
-            }
-            if out.iter().any(|&q| q > 0) {
-                visited += 1;
-            }
-        });
+        let first = layout.first_info_sets();
+        let (visited, from_regrets) = {
+            let probs = atomic_u16s(&mut probs);
+            let weights = atomic_f64s(&mut weights);
+            (0..solver.set_parts())
+                .into_par_iter()
+                .map(|part| {
+                    let (mut visited, mut from_regrets) = (0u64, 0u64);
+                    let mut positive = Vec::new();
+                    let mut out = Vec::new();
+                    solver.for_each_set_in(part, |key, regrets, sums| {
+                        let node = (key % nodes) as u32;
+                        let bucket = key / nodes;
+                        assert!(
+                            bucket < layout.buckets_at(node),
+                            "bucket {bucket} on street {} is outside the bucketer's count: the \
+                             dense layout needs buckets numbered from 0",
+                            layout.street(node)
+                        );
+                        assert_eq!(sums.len(), layout.actions(node));
+                        let weight: f64 = sums.iter().sum();
+                        weights[(first[node as usize] + bucket) as usize]
+                            .store(weight.to_bits(), Ordering::Relaxed);
+                        out.clear();
+                        out.resize(sums.len(), 0u16);
+                        if weight > 0.0 {
+                            quantize(sums, &mut out);
+                        } else {
+                            positive.clear();
+                            positive.extend(regrets.iter().map(|&r| r.max(0.0)));
+                            if positive.iter().sum::<f64>() > 0.0 {
+                                quantize(&positive, &mut out);
+                                from_regrets += 1;
+                            }
+                        }
+                        let start = layout.start(node, bucket);
+                        for (slot, &q) in probs[start..start + out.len()].iter().zip(&out) {
+                            slot.store(q, Ordering::Relaxed);
+                        }
+                        if out.iter().any(|&q| q > 0) {
+                            visited += 1;
+                        }
+                    });
+                    (visited, from_regrets)
+                })
+                .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1))
+        };
         let header = Header {
             format: FORMAT_VERSION,
             built_by: format!("blueprint {}", env!("CARGO_PKG_VERSION")),
-            game: GameInfo::of(game),
+            game: game.game_info(),
             spec,
+            table,
             tables,
             info_sets: layout.info_sets,
             visited,
@@ -301,38 +467,143 @@ impl StrategyFile {
 
     /// The file's bytes, checksum included.
     pub fn to_bytes(&self) -> Vec<u8> {
-        let header = serde_json::to_vec(&self.header).expect("the header is valid JSON");
-        let mut out = Vec::with_capacity(24 + header.len() + 2 * self.probs.len());
-        out.extend_from_slice(MAGIC);
-        out.extend_from_slice(&FORMAT_VERSION.to_le_bytes());
-        out.extend_from_slice(&(header.len() as u32).to_le_bytes());
-        out.extend_from_slice(&header);
-        for &q in &self.probs {
-            out.extend_from_slice(&q.to_le_bytes());
-        }
-        let mut hash = Xxh64::new(0);
-        hash.update(&out);
-        out.extend_from_slice(&hash.finish().to_le_bytes());
+        let mut out = Vec::with_capacity(24 + 2 * self.probs.len() + 4096);
+        self.write_to(&mut out).expect("writing to memory");
         out
     }
 
-    /// Writes the file under a temporary name, then renames it: a stopped write never
-    /// leaves half a file. Returns the size in bytes.
-    pub fn save(&self, path: &Path) -> io::Result<u64> {
-        let bytes = self.to_bytes();
-        let tmp = path.with_extension("tmp");
-        {
-            let mut f = fs::File::create(&tmp)?;
-            f.write_all(&bytes)?;
-            f.sync_all()?;
+    /// Writes the file's bytes to `w` as they are made, checksum last. Returns how many.
+    fn write_to(&self, w: &mut impl Write) -> io::Result<u64> {
+        let header = serde_json::to_vec(&self.header).expect("the header is valid JSON");
+        let mut hash = Xxh64::new(0);
+        let mut put = |w: &mut dyn Write, bytes: &[u8]| {
+            hash.update(bytes);
+            w.write_all(bytes)
+        };
+        put(w, MAGIC)?;
+        put(w, &FORMAT_VERSION.to_le_bytes())?;
+        put(w, &(header.len() as u32).to_le_bytes())?;
+        put(w, &header)?;
+        let mut buf = Vec::with_capacity(2 * CHUNK);
+        for chunk in self.probs.chunks(CHUNK) {
+            buf.clear();
+            buf.extend(chunk.iter().flat_map(|q| q.to_le_bytes()));
+            put(w, &buf)?;
         }
-        fs::rename(&tmp, path)?;
-        Ok(bytes.len() as u64)
+        w.write_all(&hash.finish().to_le_bytes())?;
+        Ok(24 + header.len() as u64 + 2 * self.probs.len() as u64)
     }
 
-    /// Reads a file and checks it whole: magic, version, length, checksum.
+    /// Writes the file under a temporary name, then renames it: a stopped write never
+    /// leaves half a file. The bytes stream out, so saving takes no memory beyond the
+    /// strategy itself. Returns the size in bytes.
+    pub fn save(&self, path: &Path) -> io::Result<u64> {
+        let tmp = path.with_extension("tmp");
+        let bytes = {
+            let mut w = BufWriter::with_capacity(1 << 20, fs::File::create(&tmp)?);
+            let bytes = self.write_to(&mut w)?;
+            w.into_inner().map_err(|e| e.into_error())?.sync_all()?;
+            bytes
+        };
+        fs::rename(&tmp, path)?;
+        Ok(bytes)
+    }
+
+    /// Reads a file's header alone, without the probabilities or the checksum: to see what
+    /// a file is before reading gigabytes of it.
+    pub fn read_header(path: &Path) -> io::Result<Header> {
+        use std::io::Read;
+        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
+        let mut f = fs::File::open(path)?;
+        let mut start = [0u8; 16];
+        f.read_exact(&mut start)?;
+        if &start[..8] != MAGIC {
+            return Err(bad("not a blueprint strategy file".into()));
+        }
+        let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
+        if version != FORMAT_VERSION {
+            return Err(bad(format!(
+                "strategy file format {version}, this code reads {FORMAT_VERSION}"
+            )));
+        }
+        let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as usize;
+        let mut header = vec![0u8; h];
+        f.read_exact(&mut header)?;
+        serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))
+    }
+
+    /// Reads a file and checks it whole: magic, version, length, checksum. It streams: the
+    /// probabilities are decoded as they are read, so loading takes the strategy's memory
+    /// and no copy of the file. A file is refused for the same reasons, in the same order,
+    /// as by [`StrategyFile::from_bytes`].
     pub fn load(path: &Path) -> io::Result<StrategyFile> {
-        StrategyFile::from_bytes(&fs::read(path)?)
+        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
+        let mut f = fs::File::open(path)?;
+        let len = f.metadata()?.len();
+        let mut start = [0u8; 16];
+        if len < 24 || f.read_exact(&mut start).is_err() || &start[..8] != MAGIC {
+            return Err(bad("not a blueprint strategy file".into()));
+        }
+        let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
+        if version != FORMAT_VERSION {
+            return Err(bad(format!(
+                "strategy file format {version}, this code reads {FORMAT_VERSION}"
+            )));
+        }
+        let body = len - 8;
+        let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as u64;
+        let mut hash = Xxh64::new(0);
+        hash.update(&start);
+        let mut input = BufReader::with_capacity(1 << 20, f);
+        let mut buf = vec![0u8; 2 * CHUNK];
+        // Reads `n` bytes of the body, hashing them and handing each piece to `take`.
+        let mut read = |n: u64, take: &mut dyn FnMut(&[u8])| -> io::Result<()> {
+            let mut left = n;
+            while left > 0 {
+                let k = left.min(buf.len() as u64) as usize;
+                input.read_exact(&mut buf[..k])?;
+                hash.update(&buf[..k]);
+                take(&buf[..k]);
+                left -= k as u64;
+            }
+            Ok(())
+        };
+        let (mut header, mut probs) = (Vec::new(), Vec::new());
+        let fits = 16 + h <= body;
+        if fits {
+            let data = body - 16 - h;
+            read(h, &mut |b| header.extend_from_slice(b))?;
+            if data.is_multiple_of(2) {
+                probs.reserve_exact((data / 2) as usize);
+                // Pieces are an even number of bytes (the buffer's size) until the last.
+                read(data, &mut |b| {
+                    probs.extend(b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])))
+                })?;
+            } else {
+                read(data, &mut |_| {})?;
+            }
+        } else {
+            read(body - 16, &mut |_| {})?;
+        }
+        let mut tail = [0u8; 8];
+        input.read_exact(&mut tail)?;
+        let read_data = body.saturating_sub(16 + h);
+        if hash.finish() != u64::from_le_bytes(tail) {
+            return Err(bad(
+                "the strategy file's checksum doesn't match: it is damaged".into(),
+            ));
+        }
+        if !fits {
+            return Err(bad("the header runs past the end of the file".into()));
+        }
+        let header: Header = serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))?;
+        if read_data != 2 * header.slots {
+            return Err(bad(format!(
+                "{read_data} bytes of probabilities, the header says {} slots",
+                header.slots
+            )));
+        }
+        Ok(StrategyFile { header, probs })
     }
 
     pub fn from_bytes(bytes: &[u8]) -> io::Result<StrategyFile> {
@@ -375,16 +646,16 @@ impl StrategyFile {
         Ok(StrategyFile { header, probs })
     }
 
-    /// Checks the strategy is for `game`: same chips, same betting tree, same buckets.
-    pub fn check_game<B: Bucketer>(&self, game: &AbstractGame<B>) -> Result<Layout, String> {
-        let want = GameInfo::of(game);
+    /// Checks the strategy is for `game`: same seats, chips, betting tree and buckets.
+    pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
+        let want = game.game_info();
         if self.header.game != want {
             return Err(format!(
                 "the strategy is for another game: file {:?}, game {:?}",
                 self.header.game, want
             ));
         }
-        let layout = Layout::of(game);
+        let layout = game.layout();
         if layout.slots != self.probs.len() as u64 {
             return Err(format!(
                 "{} probabilities for a game with {} slots",
@@ -401,29 +672,45 @@ impl StrategyFile {
     /// sets count as uniform on both sides.
     pub fn change_from(&self, before: &StrategyFile, layout: &Layout, weights: &[f64]) -> f64 {
         assert_eq!(self.probs.len(), before.probs.len(), "the same game");
-        let (mut moved, mut total) = (0.0, 0.0);
-        let mut a = Vec::new();
-        let mut b = Vec::new();
-        let mut w = 0;
-        for node in 0..layout.offsets.len() as u32 {
-            let n = layout.actions(node);
-            let buckets = layout.buckets_at(node);
-            a.resize(n, 0.0);
-            b.resize(n, 0.0);
-            for bucket in 0..buckets {
-                let s = layout.start(node, bucket);
-                let weight = weights[w];
-                w += 1;
-                if weight <= 0.0 {
-                    continue;
-                }
-                decode(&self.probs[s..s + n], &mut a);
-                decode(&before.probs[s..s + n], &mut b);
-                let tv: f64 = a.iter().zip(&b).map(|(x, y)| (x - y).abs()).sum::<f64>() / 2.0;
-                moved += weight * tv;
-                total += weight;
-            }
-        }
+        assert_eq!(weights.len() as u64, layout.info_sets(), "a weight per set");
+        let first = layout.first_info_sets();
+        // Decision points in fixed groups on every core, the groups' sums added in order: the
+        // same figure on any number of threads.
+        const GROUP: usize = 1024;
+        let nodes = layout.len();
+        let sums: Vec<(f64, f64)> = (0..nodes.div_ceil(GROUP))
+            .into_par_iter()
+            .map_init(
+                || (Vec::new(), Vec::new()),
+                |(a, b), g| {
+                    let (mut moved, mut total) = (0.0, 0.0);
+                    for node in (g * GROUP..((g + 1) * GROUP).min(nodes)).map(|n| n as u32) {
+                        let n = layout.actions(node);
+                        a.resize(n, 0.0);
+                        b.resize(n, 0.0);
+                        for bucket in 0..layout.buckets_at(node) {
+                            let weight = weights[(first[node as usize] + bucket) as usize];
+                            if weight <= 0.0 {
+                                continue;
+                            }
+                            let s = layout.start(node, bucket);
+                            decode(&self.probs[s..s + n], a);
+                            decode(&before.probs[s..s + n], b);
+                            let tv: f64 = a
+                                .iter()
+                                .zip(b.iter())
+                                .map(|(x, y)| (x - y).abs())
+                                .sum::<f64>()
+                                / 2.0;
+                            moved += weight * tv;
+                            total += weight;
+                        }
+                    }
+                    (moved, total)
+                },
+            )
+            .collect();
+        let (moved, total) = sums.iter().fold((0.0, 0.0), |t, s| (t.0 + s.0, t.1 + s.1));
         if total > 0.0 {
             moved / total
         } else {

@@ -1,0 +1,238 @@
+//! A table blueprint in the real game (Phase 8): on the menu it plays exactly the stored
+//! strategy, whatever seat the real button is in; off the menu every answer is legal and the
+//! same however it is asked; a limp the tree has no room for is read as the smallest open;
+//! raises between two menu sizes are read with the pseudo-harmonic mapping's probabilities.
+
+mod common;
+
+use abstract_game::{pot_fraction, pseudo_harmonic, Bucketer, TableNext};
+use blueprint::TableBlueprint;
+use cfr::Rng;
+use common::{deal, real_table, table_play, table_trained, Category};
+use lbr::{ActionProbs, PublicState, Strategy};
+use nlhe::{Action, Card, State};
+
+fn probs_of(bp: &TableBlueprint<Category>, state: &State, hole: [Card; 2]) -> ActionProbs {
+    let mut out = ActionProbs::new();
+    bp.action_probs(&PublicState::new(state), hole, &mut out);
+    out
+}
+
+fn holes(cards: &[Card], n: usize) -> Vec<[Card; 2]> {
+    (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect()
+}
+
+#[test]
+fn on_the_menu_it_plays_the_stored_strategy_from_any_button() {
+    let n = 4;
+    let solver = table_trained(n, 8, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let bp = table_play(&solver);
+    let game = bp.game();
+    let tree = game.tree();
+    let mut rng = Rng::new(21);
+    let mut decisions = 0;
+    for hand in 0..300 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole = holes(&cards, n);
+        let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+        let button = hand % n;
+        let mut real = real_table(800, button, &hole, board);
+        let mut node = 0u32;
+        loop {
+            let at = tree.node(node);
+            let player = at.player as usize;
+            assert_eq!(real.current_player(), Some((player + button) % n));
+            assert_eq!(bp.decision_point(&PublicState::new(&real)), Some(node));
+            let bucket = game
+                .bucketer()
+                .bucket(hole[player], &board[..at.street.board_len()]);
+            let want = bp.strategy(node, bucket);
+            let got = probs_of(&bp, &real, hole[player]);
+            assert!((got.total() - 1.0).abs() < 1e-9);
+            for (action, &p) in tree.actions(node).zip(&want) {
+                assert!(
+                    (got.prob(action) - p).abs() < 1e-12,
+                    "node {node}: {action:?} has {p} in the file, {} in play",
+                    got.prob(action)
+                );
+            }
+            // The range interface gives the same numbers.
+            let mut range = [0.0];
+            for (action, &p) in tree.actions(node).zip(&want) {
+                bp.action_prob_for_range(
+                    &PublicState::new(&real),
+                    action,
+                    &[hole[player]],
+                    &mut range,
+                );
+                assert!((range[0] - p).abs() < 1e-12);
+            }
+            decisions += 1;
+            let i = rng.below(at.num_actions());
+            let action = tree.actions(node).nth(i).unwrap();
+            real.apply(action).unwrap();
+            match tree.next(node, i) {
+                TableNext::Node(next) => node = next,
+                TableNext::End(_) => break,
+            }
+        }
+    }
+    assert!(decisions > 1_000, "{decisions}");
+    assert_eq!(bp.off_tree_share(), 0.0);
+}
+
+/// A random legal action, with raises of any size: the minimum, all in, or anything between.
+fn random_action(state: &State, rng: &mut Rng) -> Action {
+    let legal = state.legal_actions();
+    loop {
+        match rng.below(4) {
+            0 if legal.fold => return Action::Fold,
+            1 if legal.check => return Action::Check,
+            1 if legal.call.is_some() => return Action::Call,
+            2 | 3 => {
+                if let Some(r) = legal.raise {
+                    let to = match rng.below(3) {
+                        0 => r.min_to,
+                        1 => r.max_to,
+                        _ => r.min_to + rng.below((r.max_to - r.min_to + 1) as usize) as u32,
+                    };
+                    return Action::RaiseTo(to);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn off_the_menu_every_answer_is_legal_and_the_same_both_ways() {
+    let n = 6;
+    let solver = table_trained(n, 8, if cfg!(debug_assertions) { 200 } else { 2_000 });
+    let bp = table_play(&solver);
+    let mut rng = Rng::new(5);
+    let mut answered = 0;
+    for hand in 0..300 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole = holes(&cards, n);
+        let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+        // Deeper real stacks than the abstract game's, the button anywhere.
+        let stack = [800, 1_000, 2_500][hand % 3];
+        let button = hand % n;
+        let mut real = real_table(stack, button, &hole, board);
+        while let Some(seat) = real.current_player() {
+            let mine = hole[(seat + n - button) % n];
+            let got = probs_of(&bp, &real, mine);
+            assert!((got.total() - 1.0).abs() < 1e-9, "{got:?}");
+            let legal = real.legal_actions();
+            for &(a, p) in got.as_slice() {
+                assert!(p > 0.0);
+                assert!(legal.allows(a), "{a:?} is not legal in {real:?}");
+                let mut range = [0.0];
+                bp.action_prob_for_range(&PublicState::new(&real), a, &[mine], &mut range);
+                assert!(
+                    (range[0] - p).abs() < 1e-12,
+                    "{a:?}: {} against {p}",
+                    range[0]
+                );
+            }
+            answered += 1;
+            real.apply(random_action(&real, &mut rng)).unwrap();
+        }
+    }
+    assert!(answered > 2_000, "{answered}");
+    assert!(bp.off_tree_share() > 0.0 && bp.off_tree_share() < 1.0);
+}
+
+#[test]
+fn a_limp_where_the_tree_has_none_is_the_smallest_open() {
+    let n = 4;
+    let bp = table_play(&table_trained(n, 8, 50));
+    let tree = bp.game().tree();
+    // The first to act (the seat after the big blind) may raise or fold, not limp.
+    let first: Vec<Action> = tree.actions(0).collect();
+    assert!(!first.contains(&Action::Call), "{first:?}");
+    let smallest = first
+        .iter()
+        .position(|a| matches!(a, Action::RaiseTo(_)))
+        .unwrap();
+    let TableNext::Node(after_open) = tree.next(0, smallest) else {
+        panic!("an open ends the hand")
+    };
+    let mut rng = Rng::new(2);
+    let cards = deal(&mut rng, 2 * n + 5);
+    let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+    let mut real = real_table(800, 1, &holes(&cards, n), board);
+    real.apply(Action::Call).unwrap();
+    assert_eq!(
+        bp.decision_point(&PublicState::new(&real)),
+        Some(after_open)
+    );
+}
+
+#[test]
+fn raises_between_two_sizes_follow_the_mapping() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 50 } else { 500 });
+    let tree = solver.game().tree();
+    // The flop of three players (an open, two calls): the small blind bets 0.75 of the pot
+    // or all in.
+    let mut real = real_table(4_000, 0, &[[0, 1], [2, 3], [4, 5]], [6, 7, 8, 9, 10]);
+    let mut node = 0u32;
+    for step in 0..3 {
+        let i = tree
+            .actions(node)
+            .position(|a| match step {
+                0 => matches!(a, Action::RaiseTo(_)),
+                _ => a == Action::Call,
+            })
+            .unwrap();
+        real.apply(tree.actions(node).nth(i).unwrap()).unwrap();
+        let TableNext::Node(next) = tree.next(node, i) else {
+            panic!("the hand ended")
+        };
+        node = next;
+    }
+    assert_eq!(real.street(), nlhe::Street::Flop);
+    let menu: Vec<(usize, u32)> = tree
+        .actions(node)
+        .enumerate()
+        .filter_map(|(i, a)| match a {
+            Action::RaiseTo(x) => Some((i, x)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(menu.len(), 2, "{menu:?}");
+    // Half the way from the bet to all in, in chips.
+    let to = (menu[0].1 + menu[1].1) / 2;
+    let (a, b, x) = (
+        pot_fraction(&real, menu[0].1),
+        pot_fraction(&real, menu[1].1),
+        pot_fraction(&real, to),
+    );
+    let p_lower = pseudo_harmonic(a, b, x);
+    assert!(p_lower > 0.05 && p_lower < 0.95, "{p_lower}");
+    let mut bet = real.clone();
+    bet.apply(Action::RaiseTo(to)).unwrap();
+    let after = |i: usize| match tree.next(node, i) {
+        TableNext::Node(next) => next,
+        TableNext::End(_) => panic!("a bet ends the hand"),
+    };
+    let (lower, upper) = (after(menu[0].0), after(menu[1].0));
+    let seeds = 2_000;
+    let mut low = 0;
+    for seed in 0..seeds {
+        let bp = table_play(&solver).with_translation_seed(seed);
+        let at = bp.decision_point(&PublicState::new(&bet));
+        if at == Some(lower) {
+            low += 1;
+        } else {
+            assert_eq!(at, Some(upper), "read as all in otherwise");
+        }
+    }
+    let share = low as f64 / seeds as f64;
+    let se = (p_lower * (1.0 - p_lower) / seeds as f64).sqrt();
+    assert!(
+        (share - p_lower).abs() < 4.0 * se + 1e-9,
+        "{share} read as the lower size, the mapping says {p_lower}"
+    );
+}

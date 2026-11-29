@@ -426,8 +426,7 @@ impl<G: Game> Mccfr<G> {
             return Err(bad("more information sets than the file can hold"));
         }
         let used = used as usize;
-        let mut solver =
-            Mccfr::from_parts(game, cfg, SharedTable::with_capacity(info_sets as usize));
+        let mut solver = Mccfr::from_parts(game, cfg, SharedTable::for_restore(info_sets as usize));
         solver.workers = workers;
         solver.iteration = iteration;
         let mut records = vec![0u8; BUFFER / RECORD * RECORD];
@@ -463,6 +462,8 @@ impl<G: Game> Mccfr<G> {
         if owned > used {
             return Err(bad("information sets that share slots"));
         }
+        // The tables shards outgrew while they were restored go before the arrays come in.
+        solver.core.table.collect();
         solver.core.table.restore_used(used);
         solver.core.regret.load(used, |bytes| inp.bytes(bytes))?;
         solver.core.sums.load(used, |bytes| inp.bytes(bytes))?;

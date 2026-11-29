@@ -1,0 +1,223 @@
+"""A Rust strategy in the app's seat of the simulator (Phase 8, B8): tools/simulate.py replays
+the hand in the rules engine (engine_state), asks the strategy and plays its move
+(agent_decision), and tools/compare.py compares it with B0 in the same seat on the same seeds.
+
+Checked here: at every app decision of random hands on the held-out tables the engine's hand
+is the simulator's (who acts, the street, folds, stacks and bets to the chip), and the few it
+can't follow are named; the move drawn is the one played, the same chips in both; the draws
+are keyed, so a strategy against itself is exactly 0 and a hand replayed with it is the same
+up to where the variants part; with several processes the comparison is the same.
+"""
+import copy
+import os
+import random
+import sys
+
+import pytest
+
+pe = pytest.importorskip("pokerscribe_engine", reason="the Rust engine module isn't built (engine/crates/py/README.md)")
+
+TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools")
+
+
+@pytest.fixture(scope="module")
+def tools():
+    sys.path.insert(0, TOOLS)
+    try:
+        import compare
+        import simulate
+    finally:
+        sys.path.remove(TOOLS)
+    return simulate, compare
+
+
+def _rough(sim):
+    """An app that folds, calls, raises any size and moves all in, so the replay meets every
+    kind of hand (decided from the hand's key, so it repeats)."""
+    from app.poker.advice import Advice
+
+    def decide(h, me, overrides, st=None):
+        rng = random.Random(f"{h.rng_key}/{len(h.spots)}")
+        seat = h.seats[me]
+        total, to_call, r = seat.stack + seat.bet, h.current - seat.bet, rng.random()
+        if r < 0.2:
+            return Advice("fold" if to_call > 0 else "check", "X", "")
+        if r < 0.5:
+            return Advice("call" if to_call > 0 else "check", "X", "")
+        if r < 0.6:
+            return Advice("all-in", "ALL IN", "", amount=total)
+        return Advice("raise", "RAISE", "", amount=min(total, h.current + max(h.min_raise, rng.uniform(0.3, 1.5) * h.pot)))
+
+    return decide
+
+
+def _hands(sim, compare, tables, n, stacks="even", variant=None, shadow=None, seed=777):
+    for table in tables:
+        for k in range(n):
+            d, r = divmod(k, 6)
+            styles, names = sim.seating(table, seed, d, 6)
+            st = compare.new_stats(variant, shadow)
+            sim.play_hand(styles, d % 6, seed * 100003 + d, 0, 100.0, st, stacks, names, None, k + 1, rotate=r,
+                          keyed=True)
+            yield st
+
+
+def test_the_engine_replays_the_simulators_hand(tools, monkeypatch):
+    sim, compare = tools
+    monkeypatch.setattr(sim, "decision", _rough(sim))
+    real = sim.app_decide
+    seen = {"decisions": 0, "replayed": 0, "missed": []}
+
+    def check(h, i, budget_ms, stats):
+        seen["decisions"] += 1
+        try:
+            state = sim.engine_state(h, i)
+        except sim.Unreplayable as e:
+            seen["missed"].append(str(e))
+            return real(h, i, budget_ms, stats)
+        assert state.current_player == i and state.street == sim.STREETS[len(h.board)]
+        assert state.board == h.board and state.hole_cards(i) == list(h.seats[i].cards)
+        for j, s in enumerate(h.seats):
+            assert abs(state.stacks[j] - s.stack * sim.UNIT) <= 2 * sim.SLIVER
+            assert abs(state.bets[j] - s.bet * sim.UNIT) <= 2 * sim.SLIVER
+            assert state.is_folded(j) == s.folded
+        to_call = h.current - h.seats[i].bet
+        legal = state.legal_actions()
+        assert legal.check == (to_call <= 1e-9) or (legal.call or 0) <= sim.SLIVER
+        seen["replayed"] += 1
+        return real(h, i, budget_ms, stats)
+
+    monkeypatch.setattr(sim, "app_decide", check)
+    tables = ("heldout", "regulars", "switchers", "wildcards")
+    for stacks in ("even", "uneven"):
+        for _ in _hands(sim, compare, tables, 300, stacks):
+            pass
+    assert seen["decisions"] > 4000
+    assert len(seen["missed"]) <= seen["decisions"] // 500, seen["missed"]
+    assert all("for less than a full raise" in m or "to act on" in m for m in seen["missed"])
+
+
+def test_a_raise_the_betting_was_not_reopened_for_cant_be_replayed(tools, monkeypatch):
+    """Three players: the app opens to 3 big blinds, the small blind calls, the big blind goes
+    all in for 3.5 (half a raise short), and the app raises again, which the simulator allows
+    and the rules don't. At its next decision the engine can't follow, and a strategy in the
+    seat checks (counted). A raise that nobody can answer (all the others all in) is a call."""
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+    script = {0: [("raise", 6.0), ("raise", 20.0)], 1: [("call", 0.0), ("call", 0.0), ("check", 0.0)],
+              2: [("raise", 7.0)]}
+    monkeypatch.setattr(sim, "bot_decide", lambda h, i, rng: script[i].pop(0) if script[i] else ("check", 0.0))
+    monkeypatch.setattr(sim, "stack_sizes", lambda styles, seed, depth_bb, stacks="even": [100.0, 100.0, 3.5])
+    asked = []
+
+    def decision(h, me, overrides, st=None):
+        if script[0]:
+            kind, to = script[0].pop(0)
+            return Advice("raise", "RAISE", "", amount=to)
+        asked.append(sim.agent_decision(h, me, "lbr-call"))
+        return asked[-1]
+
+    monkeypatch.setattr(sim, "decision", decision)
+    stats = compare.new_stats()
+    sim.play_hand(["app", "bot", "bot"], 0, 1, 0, 100.0, stats, keyed=True)
+    assert asked and asked[0].basis == "agent-fallback" and asked[0].action == "check"
+    assert "raises after an all-in for less than a full raise" in asked[0].reason
+    # all the others all in: the raise is a call (the simulator gives the extra back)
+    state = pe.new_hand([10000, 200, 1000], 50, 100, button=0, hole=["AsKd", "7c2h", "9s9d"], board="2c3d4h5s6c")
+    state.apply("raise", 300)
+    state.apply("call")  # the small blind all in for 200
+    state.apply("raise", 1000)  # the big blind all in
+    assert state.current_player == 0 and not state.legal_actions().can_raise
+    assert sim._engine_action(state, "raise", 40.0, False) == ("call",)
+
+
+def test_the_move_drawn_is_the_move_played(tools, monkeypatch):
+    """At random spots, every kind of move a strategy can make (fold, check, call, the smallest
+    raise, the largest, any size): the instruction agent_decision makes of it, played by the
+    simulator (app_move, act), puts in the chips the engine's move does, to the chip."""
+    sim, compare = tools
+
+    class Scripted:
+        """A strategy that answers with one legal move, chosen by the spot's key."""
+
+        def probabilities(self, state):
+            legal = state.legal_actions()
+            rng = random.Random(repr(state.history()))
+            moves = [m for m in ("fold", "check", "call") if legal.allows(m)]
+            if legal.can_raise:
+                lo, hi = legal.min_raise_to, legal.max_raise_to
+                moves += [("raise", lo), ("raise", hi), ("raise", rng.randint(lo, hi))]
+            self.move = rng.choice(moves)
+            self.state = state
+            return [(self.move, 1.0)]
+
+    scripted = Scripted()
+    monkeypatch.setattr(sim, "strategy", lambda name: scripted)
+    real = sim.app_decide
+    kinds = set()
+
+    def check(h, i, budget_ms, stats):
+        move = real(h, i, budget_ms, stats)
+        assert h.spots[-1]["move"] == move[0]
+        played = copy.deepcopy(h)
+        sim.act(played, i, *move)
+        engine = scripted.state.copy()
+        engine.apply(*([scripted.move] if isinstance(scripted.move, str) else scripted.move))
+        assert played.seats[i].folded == engine.is_folded(i)
+        assert abs(played.seats[i].put_in * sim.UNIT - engine.committed[i]) <= 2 * sim.SLIVER, (move, scripted.move)
+        kinds.add(scripted.move if isinstance(scripted.move, str) else
+                  "all in" if scripted.move[1] == scripted.state.legal_actions().max_raise_to else "raise")
+        return move
+
+    monkeypatch.setattr(sim, "app_decide", check)
+    for st in _hands(sim, compare, ("heldout", "wildcards"), 120, variant={"agent": "scripted"}):
+        assert st["agent"]["decisions"] > 0 or not st["last"]["spots"]
+        assert st["agent"]["unreplayable"] == 0
+    assert kinds == {"fold", "check", "call", "raise", "all in"}
+
+
+def test_a_strategy_against_itself_is_exactly_zero(tools):
+    """The same strategy as both variants draws the same numbers at every decision (keyed by
+    the hand and the decision), so no hand differs."""
+    sim, compare = tools
+    agent = {"agent": "lbr-random"}
+    sa, sb, diffs, replayed, extra = compare.paired(agent, dict(agent), 60, "heldout", 5, method="duplicate",
+                                                    resample=6)
+    assert replayed == 0 and diffs == [0.0] * 60 and sa["hands"] == sb["hands"]
+    assert sa["agent"]["decisions"] > 100 and sa["agent"]["unreplayable"] == 0
+
+
+def test_a_hand_replayed_with_the_strategy_is_the_same_up_to_where_they_part(tools):
+    """B0 plays with the strategy as its shadow; where they part, the hand played with the
+    strategy makes the same moves as B0 up to that decision and another one there."""
+    sim, compare = tools
+    agent = {"agent": "lbr-random"}
+    parted = 0
+    base = list(_hands(sim, compare, ("heldout",), 30, variant={}, shadow=agent))
+    again = list(_hands(sim, compare, ("heldout",), 30, variant=agent))
+    for a, b in zip(base, again):
+        if not a["diverged"]:
+            continue
+        parted += 1
+        j = a["last"]["diverge_at"]
+        moves = [[(s["move"], s["to_bb"]) for s in st["last"]["spots"]] for st in (a, b)]
+        assert moves[0][:j] == moves[1][:j] and moves[0][j] != moves[1][j]
+    assert parted > 10
+
+
+def test_the_comparison_with_a_strategy_is_the_same_on_two_processes(tools):
+    sim, compare = tools
+    agent = {"agent": "lbr-random"}
+    one = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=1)
+    two = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=2)
+    assert one[2] == two[2] and one[3] == two[3] and one[4]["resampled"] == two[4]["resampled"]
+    assert one[0]["agent"]["decisions"] == two[0]["agent"]["decisions"] > 0
+
+
+def test_a_variant_on_the_command_line(tools):
+    sim, _ = tools
+    assert sim.parse_variant('{"bet_size": 0.5}') == {"bet_size": 0.5}
+    assert sim.parse_variant("blueprint:/x/six.bps") == {"agent": "blueprint:/x/six.bps"}
+    assert sim.parse_variant("lbr-call") == {"agent": "lbr-call"}
+    assert sim.agent_name({"bet_size": 0.5}) is None and sim.agent_name(None) is None

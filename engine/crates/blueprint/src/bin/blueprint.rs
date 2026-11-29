@@ -6,11 +6,15 @@
 //!               [--small-bets smallest|check-or-call]
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
 //! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
+//!                 [--huge-pages on|off]
 //! blueprint size --stack BB --menu NAME --buckets B [--players N]
 //! blueprint compare --a DEALS --b DEALS
 //! blueprint gate --plan FILE
 //! blueprint info FILE
 //! blueprint export (--config FILE | --spec FILE) --checkpoint CKPT --out FILE [--tables DIR]
+//! blueprint respond --strategy FILE --out FILE (--seconds S | --iterations N) [--seat K]
+//!                   [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]
+//! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -34,7 +38,12 @@
 //! ([`abstract_game::TableGame`]): the menu is then a table menu (`six-lean` and the others
 //! in [`abstract_game::TABLE_MENU_NAMES`]) or a heads-up menu used at every pot size. `size`
 //! adds the memory a run would need; `bench` trains the table game as it would the
-//! heads-up one. Training such a game for real (`train`, the cloud trainer) is not built.
+//! heads-up one (`--huge-pages off` to measure without huge pages).
+//!
+//! Table games train for real as heads-up ones do: `train`, the cloud trainer and `export`
+//! take a table spec ([`blueprint::TableSpec`], a spec with `players`) wherever they take a
+//! spec, and write table strategy files. `respond` trains BR6 against a table strategy file
+//! and `respond-value` measures it (`blueprint::respond`).
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
@@ -50,15 +59,15 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
-use abstract_game::{
-    count_table, table_root, uniform_traversal, GameConfig, TableGame, TableMenus, TABLE_MENU_NAMES,
-};
+use abstract_game::{count_table, table_root, uniform_traversal, GameConfig, TableGame};
 use blueprint::{
-    build_game, gate, lbr_match, menu, peak_resident_bytes, Blueprint, Buckets, Deals, Layout, Run,
-    SmallBets, Spec, StrategyFile,
+    build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, Blueprint, Buckets, Deals,
+    FileGame, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
 };
 use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
+use rayon::prelude::*;
+use serde::de::DeserializeOwned;
 use serde_json::json;
 
 struct Args {
@@ -142,11 +151,30 @@ fn append(path: Option<&str>, line: &serde_json::Value) -> Result<(), String> {
     Ok(())
 }
 
+/// A spec's JSON is a table spec's ([`TableSpec`]) when it names its `players`.
+fn is_table_spec(spec: &serde_json::Value) -> bool {
+    spec.get("players").is_some()
+}
+
+/// Reads a spec of either kind from JSON text.
+fn read_spec<S: DeserializeOwned>(value: serde_json::Value, what: &str) -> Result<S, String> {
+    serde_json::from_value(value).map_err(|e| format!("{what}: {e}"))
+}
+
 fn train(a: &Args) -> Result<(), String> {
-    let mut spec =
-        Spec::from_json(&fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?)?;
+    let text = fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?;
+    let value: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("--spec: {e}"))?;
+    if is_table_spec(&value) {
+        train_with::<TableSpec>(read_spec(value, "--spec")?, a)
+    } else {
+        train_with::<Spec>(read_spec(value, "--spec")?, a)
+    }
+}
+
+fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
     if let Some(t) = a.get("threads") {
-        spec.training.threads = t.parse().map_err(|_| "--threads: a number")?;
+        spec.training_mut().threads = t.parse().map_err(|_| "--threads: a number")?;
     }
     let dir = PathBuf::from(a.need("dir")?);
     let until: u64 = a.num("until", 0)?;
@@ -154,12 +182,12 @@ fn train(a: &Args) -> Result<(), String> {
     let every = every.map_err(|_| "--every-minutes: a number")?;
     signal::watch_sigterm().map_err(|e| e.to_string())?;
     let opened = Instant::now();
-    let mut run = Run::open(spec, &dir).map_err(|e| e.to_string())?;
+    let mut run = Trainer::open(spec, &dir).map_err(|e| e.to_string())?;
     let open_seconds = opened.elapsed().as_secs_f64();
     let session = run.train(until, every).map_err(|e| e.to_string())?;
     let exported = Instant::now();
     let export = run.export();
-    let layout = Layout::of(run.solver.game());
+    let layout = run.solver.game().layout();
     let name = format!("strategy-{}.bps", session.to);
     let path = dir.join(&name);
     let bytes = export.file.save(&path).map_err(|e| e.to_string())?;
@@ -315,14 +343,6 @@ fn reference(a: &Args) -> Result<(), String> {
 }
 
 /// The menus of a table game: a table menu by name, else a heads-up menu at every pot.
-fn table_menus(name: &str) -> Result<TableMenus, String> {
-    TableMenus::by_name(name)
-        .or_else(|| menu(name).map(|m| TableMenus::from_menus(&m)))
-        .ok_or_else(|| {
-            format!("unknown menu {name:?}: a heads-up menu or one of {TABLE_MENU_NAMES:?}")
-        })
-}
-
 fn players(a: &Args) -> Result<Option<usize>, String> {
     a.get("players")
         .map(|p| match p.parse() {
@@ -362,12 +382,27 @@ fn time<G: Game + Sync>(solver: &mut Mccfr<G>, seconds: f64, warmup: f64) -> Tim
 }
 
 fn bench(a: &Args) -> Result<(), String> {
-    let spec =
-        Spec::from_json(&fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?)?;
+    let text = fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?;
+    let value: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("--spec: {e}"))?;
+    // A table spec benches its table (unless --players says otherwise).
+    let (spec, seats) = if is_table_spec(&value) {
+        let t: TableSpec = read_spec(value, "--spec")?;
+        let spec = Spec {
+            stack_bb: t.stack_bb,
+            menu: t.menu,
+            abstraction: t.abstraction,
+            training: t.training,
+        };
+        (spec, Some(t.players))
+    } else {
+        (read_spec::<Spec>(value, "--spec")?, None)
+    };
     let seconds: f64 = a.num("seconds", 30.0)?;
     let warmup: f64 = a.num("warmup", 10.0)?;
-    let players = players(a)?;
+    let players = players(a)?.or(seats);
     let max_decisions: usize = a.num("max-decisions", 50_000_000)?;
+    cfr::huge_pages::set_enabled(huge_pages(a)?);
     let buckets = Arc::new(Buckets::load(&spec.abstraction).map_err(|e| e.to_string())?);
     let threads: Vec<usize> = a
         .get("threads")
@@ -378,7 +413,8 @@ fn bench(a: &Args) -> Result<(), String> {
     for t in threads {
         let mut cfg = spec.training.mccfr_config();
         cfg.threads = t;
-        let (timing, memory, table) = match players {
+        // The huge pages and the resident memory are measured while the solver is alive.
+        let (timing, memory, table, (huge, resident)) = match players {
             None => {
                 let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
                 let mut solver = Mccfr::new(game, cfg);
@@ -386,6 +422,7 @@ fn bench(a: &Args) -> Result<(), String> {
                     time(&mut solver, seconds, warmup),
                     solver.memory(),
                     json!(null),
+                    (huge_pages_report(), blueprint::resident_bytes()),
                 )
             }
             Some(n) => {
@@ -404,7 +441,9 @@ fn bench(a: &Args) -> Result<(), String> {
                     "betting_nodes_per_iteration_uniform": uniform,
                 });
                 let mut solver = Mccfr::new(game, cfg);
-                (time(&mut solver, seconds, warmup), solver.memory(), table)
+                let timing = time(&mut solver, seconds, warmup);
+                let alive = (huge_pages_report(), blueprint::resident_bytes());
+                (timing, solver.memory(), table, alive)
             }
         };
         let (it, s) = (timing.iterations, timing.seconds);
@@ -423,10 +462,33 @@ fn bench(a: &Args) -> Result<(), String> {
             "slots": memory.slots,
             "bytes_per_info_set": memory.bytes_per_info_set(),
             "table": table,
+            "huge_pages": huge,
+            "resident_bytes": resident,
         });
         append(a.get("out"), &line)?;
     }
     Ok(())
+}
+
+/// `--huge-pages on|off`: whether the solver's big arrays are marked for huge pages
+/// (`cfr::huge_pages`), on unless turned off.
+fn huge_pages(a: &Args) -> Result<bool, String> {
+    match a.get("huge-pages").unwrap_or("on") {
+        "on" => Ok(true),
+        "off" => Ok(false),
+        other => Err(format!("--huge-pages: on or off, not {other:?}")),
+    }
+}
+
+/// Huge pages as the process has them: marking on or off, the system's setting, the bytes
+/// marked and the bytes the kernel backs with huge pages.
+fn huge_pages_report() -> serde_json::Value {
+    json!({
+        "marked": cfr::huge_pages::enabled(),
+        "system": cfr::huge_pages::system_setting(),
+        "advised_bytes": cfr::huge_pages::advised_bytes(),
+        "anon_huge_bytes": blueprint::anon_huge_bytes(),
+    })
 }
 
 fn size(a: &Args) -> Result<(), String> {
@@ -506,7 +568,8 @@ fn table_size(
         "memory_gb": {
             "regrets_and_sums": gb(12.0 * slots),
             "index_fresh": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
-            "index_resumed": [gb(32.0 * info_sets), gb(64.0 * info_sets)],
+            // A resume sizes the index as the fresh run had it (cfr's `for_restore`).
+            "index_resumed": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
             "dense": gb(4.0 * slots + 8.0 * preflop_slots),
             "checkpoint_file": gb(19.0 * info_sets + 12.0 * slots),
             "strategy_file": gb(2.0 * slots),
@@ -549,17 +612,33 @@ fn info(path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The `--config` file of the cloud trainer.
+/// The `--config` file of the cloud trainer, for a heads-up [`Spec`] or a [`TableSpec`].
 #[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct CloudConfig {
-    spec: Spec,
+#[serde(deny_unknown_fields, bound = "S: DeserializeOwned")]
+struct CloudConfig<S> {
+    spec: S,
     until: u64,
     #[serde(default = "ten_minutes")]
     every_minutes: f64,
     /// Strategy files at fixed stages of the run, if given.
     #[serde(default)]
     strategies: Option<Stages>,
+    /// Whether the solver's big arrays are marked for huge pages (`cfr::huge_pages`).
+    #[serde(default = "yes")]
+    huge_pages: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// The JSON of a trainer config, and whether its spec is a table spec.
+fn read_config(path: &str) -> Result<(serde_json::Value, bool), String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("--config: {e}"))?;
+    let value: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("--config: {e}"))?;
+    let table = value.get("spec").is_some_and(is_table_spec);
+    Ok((value, table))
 }
 
 /// Where a run writes its strategy files: at `first` iterations, then at every `factor`
@@ -601,12 +680,12 @@ const STOPPED: u8 = 75;
 /// skip. For each street, the regret slots met so far, the share below -1,000, -10,000,
 /// -100,000 and -1,000,000 big blinds, below the run's pruning threshold, and at the floor
 /// (within a big blind of it), and the lowest regret.
-fn regret_summary(run: &Run) -> serde_json::Value {
-    let game = run.solver.game();
-    let nodes = game.tree().len() as u64;
+fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
+    let layout = run.solver.game().layout();
+    let nodes = layout.len() as u64;
     let levels = [-1e3, -1e4, -1e5, -1e6];
-    let threshold = run.spec.training.pruning.map(|p| p.threshold);
-    let floor = run.spec.training.regret_floor;
+    let threshold = run.spec.training().pruning.map(|p| p.threshold);
+    let floor = run.spec.training().regret_floor;
     #[derive(Default, Clone)]
     struct Street {
         slots: u64,
@@ -615,24 +694,47 @@ fn regret_summary(run: &Run) -> serde_json::Value {
         at_floor: u64,
         lowest: f64,
     }
-    let mut streets = vec![Street::default(); 4];
-    run.solver.for_each_set(|key, regrets, _sums| {
-        let node = (key % nodes) as u32;
-        let st = &mut streets[game.tree().node(node).street.index()];
-        for &r in regrets {
-            st.slots += 1;
-            for (count, level) in st.below.iter_mut().zip(levels) {
-                *count += (r < level) as u64;
+    impl Street {
+        fn add(mut self, o: &Street) -> Street {
+            self.slots += o.slots;
+            for (a, b) in self.below.iter_mut().zip(o.below) {
+                *a += b;
             }
-            if let Some(t) = threshold {
-                st.below_threshold += (r < t) as u64;
-            }
-            if let Some(f) = floor {
-                st.at_floor += (r <= f + 1.0) as u64;
-            }
-            st.lowest = st.lowest.min(r);
+            self.below_threshold += o.below_threshold;
+            self.at_floor += o.at_floor;
+            self.lowest = self.lowest.min(o.lowest);
+            self
         }
-    });
+    }
+    // The solver's parts on every core; counts and a minimum, so any order gives the same.
+    let solver = &run.solver;
+    let streets = (0..solver.set_parts())
+        .into_par_iter()
+        .map(|part| {
+            let mut streets = vec![Street::default(); 4];
+            solver.for_each_set_in(part, |key, regrets, _sums| {
+                let node = (key % nodes) as u32;
+                let st = &mut streets[layout.street(node)];
+                for &r in regrets {
+                    st.slots += 1;
+                    for (count, level) in st.below.iter_mut().zip(levels) {
+                        *count += (r < level) as u64;
+                    }
+                    if let Some(t) = threshold {
+                        st.below_threshold += (r < t) as u64;
+                    }
+                    if let Some(f) = floor {
+                        st.at_floor += (r <= f + 1.0) as u64;
+                    }
+                    st.lowest = st.lowest.min(r);
+                }
+            });
+            streets
+        })
+        .reduce(
+            || vec![Street::default(); 4],
+            |a, b| a.into_iter().zip(&b).map(|(x, y)| x.add(y)).collect(),
+        );
     let names = ["preflop", "flop", "turn", "river"];
     let by_street: serde_json::Map<String, serde_json::Value> = streets
         .iter()
@@ -658,7 +760,7 @@ fn regret_summary(run: &Run) -> serde_json::Value {
 }
 
 /// Pruning's counters so far: traversals that pruned, and actions they skipped.
-fn pruning_counters(run: &Run) -> serde_json::Value {
+fn pruning_counters<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
     let stats = run.solver.stats();
     json!({"pruned_traversals": stats.pruned_traversals, "pruned_actions": stats.pruned_actions,
            "nodes_touched": stats.nodes_touched})
@@ -667,7 +769,12 @@ fn pruning_counters(run: &Run) -> serde_json::Value {
 /// Writes the strategy of the run as it is now, as the stage `strategy-<iterations>.bps`
 /// in `dir`, and a line in `dir/stages.jsonl`. The change is measured against the latest
 /// earlier stage whose file is in `dir` (the stage before, unless a file is missing).
-fn stage(run: &Run, dir: &Path, stages: &[u64], until: u64) -> Result<serde_json::Value, String> {
+fn stage<S: RunSpec>(
+    run: &Trainer<S>,
+    dir: &Path,
+    stages: &[u64],
+    until: u64,
+) -> Result<serde_json::Value, String> {
     let at = run.solver.iterations();
     let started = Instant::now();
     let export = run.export();
@@ -688,7 +795,7 @@ fn stage(run: &Run, dir: &Path, stages: &[u64], until: u64) -> Result<serde_json
         Some(b) => {
             let earlier =
                 StrategyFile::load(&dir.join(stage_name(b))).map_err(|e| e.to_string())?;
-            let layout = Layout::of(run.solver.game());
+            let layout = run.solver.game().layout();
             Some(export.file.change_from(&earlier, &layout, &export.weights))
         }
         None => None,
@@ -726,9 +833,19 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
             return Err(format!("the trainer takes no --{key}"));
         }
     }
-    let text = fs::read_to_string(a.need("config")?).map_err(|e| format!("--config: {e}"))?;
-    let mut config: CloudConfig =
-        serde_json::from_str(&text).map_err(|e| format!("--config: {e}"))?;
+    let (value, table) = read_config(a.need("config")?)?;
+    if table {
+        cloud_with::<TableSpec>(read_spec(value, "--config")?, &a, resume)
+    } else {
+        cloud_with::<Spec>(read_spec(value, "--config")?, &a, resume)
+    }
+}
+
+fn cloud_with<S: RunSpec>(
+    mut config: CloudConfig<S>,
+    a: &Args,
+    resume: bool,
+) -> Result<ExitCode, String> {
     if !(config.every_minutes.is_finite() && config.every_minutes > 0.0) {
         return Err("--config: every_minutes must be more than 0".into());
     }
@@ -740,19 +857,21 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
         }
     }
     if let Some(t) = a.get("threads") {
-        config.spec.training.threads = t.parse().map_err(|_| "--threads: a number")?;
+        config.spec.training_mut().threads = t.parse().map_err(|_| "--threads: a number")?;
     }
     let dir = PathBuf::from(a.need("checkpoint-dir")?);
-    if resume && !Run::checkpoint_path(&dir).exists() {
+    let checkpoint = Trainer::<S>::checkpoint_path(&dir);
+    if resume && !checkpoint.exists() {
         return Err(format!(
             "--resume, but {} is not there",
-            Run::checkpoint_path(&dir).display()
+            checkpoint.display()
         ));
     }
     signal::watch_sigterm().map_err(|e| e.to_string())?;
+    cfr::huge_pages::set_enabled(config.huge_pages);
     let until = config.until;
     let stages = config.strategies.map(|s| s.upto(until)).unwrap_or_default();
-    let mut run = Run::open(config.spec, &dir).map_err(|e| e.to_string())?;
+    let mut run = Trainer::open(config.spec, &dir).map_err(|e| e.to_string())?;
     let started_at = run.solver.iterations();
     append(
         None,
@@ -760,8 +879,10 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
             "event": if started_at > 0 { "resumed" } else { "started" },
             "iterations": started_at,
             "target_iterations": until,
-            "threads": run.spec.training.threads,
+            "threads": run.spec.training().threads,
             "stages": stages,
+            "players": run.solver.game().num_players(),
+            "huge_pages": huge_pages_report(),
         }),
     )?;
     // A stop that came between a stage's save and its strategy file: write the file now.
@@ -791,6 +912,7 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
                 "info_sets": s.info_sets,
                 "table_bytes": s.table_bytes,
                 "resident_bytes": s.resident_bytes,
+                "anon_huge_bytes": blueprint::anon_huge_bytes(),
                 "save_seconds": s.longest_save_seconds,
                 "stopped": s.stopped,
                 "pruning": pruning_counters(&run),
@@ -846,35 +968,41 @@ fn cloud(items: &[String]) -> Result<ExitCode, String> {
 fn export(a: &Args) -> Result<(), String> {
     let spec = match (a.get("config"), a.get("spec")) {
         (Some(c), None) => {
-            let text = fs::read_to_string(c).map_err(|e| format!("--config: {e}"))?;
-            serde_json::from_str::<CloudConfig>(&text)
-                .map_err(|e| format!("--config: {e}"))?
-                .spec
+            let (mut value, _) = read_config(c)?;
+            value["spec"].take()
         }
         (None, Some(p)) => {
-            Spec::from_json(&fs::read_to_string(p).map_err(|e| format!("--spec: {e}"))?)?
+            let text = fs::read_to_string(p).map_err(|e| format!("--spec: {e}"))?;
+            serde_json::from_str(&text).map_err(|e| format!("--spec: {e}"))?
         }
         _ => return Err("export takes --config (a trainer config) or --spec, one of them".into()),
     };
+    if is_table_spec(&spec) {
+        export_with::<TableSpec>(read_spec(spec, "the spec")?, a)
+    } else {
+        export_with::<Spec>(read_spec(spec, "the spec")?, a)
+    }
+}
+
+fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     let checkpoint = PathBuf::from(a.need("checkpoint")?);
     let out = PathBuf::from(a.need("out")?);
     let tables = a
         .get("tables")
         .map(PathBuf::from)
-        .unwrap_or(spec.abstraction.clone());
+        .unwrap_or(spec.abstraction().to_path_buf());
     let started = Instant::now();
     let buckets =
         Arc::new(Buckets::load(&tables).map_err(|e| format!("{}: {e}", tables.display()))?);
-    let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
+    let game = spec.build(buckets.clone()).map_err(|e| e.to_string())?;
     let solver =
         Mccfr::resume(game, &checkpoint).map_err(|e| format!("{}: {e}", checkpoint.display()))?;
     let train_seconds: f64 = a.num("train-seconds", 0.0)?;
-    let exported = StrategyFile::from_solver(
-        &solver,
-        Some(spec),
-        Some(buckets.info().clone()),
-        train_seconds,
-    );
+    let resumed = started.elapsed().as_secs_f64();
+    let timer = Instant::now();
+    let exported = spec.export(&solver, buckets.info().clone(), train_seconds);
+    let export_seconds = timer.elapsed().as_secs_f64();
+    let timer = Instant::now();
     let bytes = exported.file.save(&out).map_err(|e| e.to_string())?;
     let line = json!({
         "command": "export",
@@ -884,8 +1012,166 @@ fn export(a: &Args) -> Result<(), String> {
         "iterations": exported.file.header.iterations,
         "info_sets": exported.file.header.info_sets,
         "visited": exported.file.header.visited,
+        "threads": rayon::current_num_threads(),
+        "resume_seconds": resumed,
+        "export_seconds": export_seconds,
+        "save_seconds": timer.elapsed().as_secs_f64(),
         "seconds": started.elapsed().as_secs_f64(),
         "peak_resident_bytes": peak_resident_bytes(),
+    });
+    append(a.get("log"), &line)
+}
+
+/// `--seat K`: a seat of the table, or every seat when left out.
+fn seat(a: &Args, players: usize) -> Result<Option<usize>, String> {
+    a.get("seat")
+        .map(|k| match k.parse::<usize>() {
+            Ok(k) if k < players => Ok(k),
+            _ => Err(format!("--seat: 0 to {}, not {k:?}", players - 1)),
+        })
+        .transpose()
+}
+
+/// `respond`: trains BR6, a best response to a table strategy file in its abstract game
+/// (`blueprint::respond`), for a fixed time or number of iterations, and writes it as a
+/// strategy file of the same game. The response trains with the file's integer regrets and
+/// floor, a seed of its own, linear weighting only if asked for (`--linear INTERVAL,UNTIL`)
+/// and no pruning. With `--value-hands N` it then plays N hands of the response against the
+/// file in the abstract game (`respond-value`).
+fn respond(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("strategy")?);
+    let out = PathBuf::from(a.need("out")?);
+    let tables = a.get("tables").map(PathBuf::from);
+    let started = Instant::now();
+    let (spec, game, file) =
+        blueprint::load_table_file(&path, tables.as_deref()).map_err(|e| e.to_string())?;
+    let seat = seat(a, game.players())?;
+    let seconds: Option<f64> = a
+        .get("seconds")
+        .map(|s| s.parse())
+        .transpose()
+        .map_err(|_| "--seconds: a number")?;
+    let iterations: Option<u64> = a
+        .get("iterations")
+        .map(|s| s.parse())
+        .transpose()
+        .map_err(|_| "--iterations: a number")?;
+    if seconds.is_some() == iterations.is_some() {
+        return Err("respond takes --seconds or --iterations, one of them".into());
+    }
+    let threads: usize = a.num(
+        "threads",
+        std::thread::available_parallelism().map_or(1, |n| n.get()),
+    )?;
+    let mut training = blueprint::Training {
+        seed: a.num("seed", 1)?,
+        threads,
+        linear: None,
+        pruning: None,
+        ..spec.training.clone()
+    };
+    if let Some(l) = a.get("linear") {
+        let parts: Vec<u64> = l
+            .split(',')
+            .map(|x| x.parse().map_err(|_| format!("--linear: {l:?}")))
+            .collect::<Result<_, _>>()?;
+        let [interval, until] = parts[..] else {
+            return Err("--linear: INTERVAL,UNTIL".into());
+        };
+        training.linear = Some([interval, until]);
+    }
+    let game = Arc::new(game);
+    let mut response = blueprint::ResponseGame::new(game.clone(), &file)?;
+    if let Some(k) = seat {
+        response = response.seat(k);
+    }
+    let mut solver = Mccfr::new(response, training.mccfr_config());
+    let prepared = started.elapsed().as_secs_f64();
+    let trained = Instant::now();
+    match (seconds, iterations) {
+        (Some(s), _) => {
+            let mut chunk = 10_000u64;
+            while trained.elapsed().as_secs_f64() < s {
+                let before = Instant::now();
+                solver.run(chunk);
+                // About a second a chunk, so the budget is kept to about a second.
+                let took = before.elapsed().as_secs_f64().max(1e-3);
+                chunk = ((chunk as f64 / took) as u64).clamp(1_000, 100_000_000);
+            }
+        }
+        (None, Some(n)) => solver.run(n),
+        _ => unreachable!("checked above"),
+    }
+    let train_seconds = trained.elapsed().as_secs_f64();
+    let export = StrategyFile::from_file_game(
+        &solver,
+        None,
+        Some(blueprint::TableSpec {
+            training: training.clone(),
+            ..spec
+        }),
+        file.header.tables.clone(),
+        train_seconds,
+    );
+    let bytes = export.file.save(&out).map_err(|e| e.to_string())?;
+    let value_hands: u64 = a.num("value-hands", 0)?;
+    let value = if value_hands > 0 {
+        let v = blueprint::response_value(
+            &game,
+            &export.file,
+            &file,
+            seat,
+            value_hands,
+            a.num("value-seed", 8401)?,
+        )?;
+        json!(v)
+    } else {
+        json!(null)
+    };
+    let line = json!({
+        "command": "respond",
+        "strategy": path,
+        "response": out,
+        "response_bytes": bytes,
+        "seat": seat,
+        "threads": threads,
+        "seed": training.seed,
+        "linear": training.linear,
+        "iterations": solver.iterations(),
+        "train_seconds": train_seconds,
+        "prepare_seconds": prepared,
+        "nodes_per_second": solver.nodes_touched() as f64 / train_seconds.max(1e-9),
+        "info_sets": export.file.header.info_sets,
+        "visited": export.file.header.visited,
+        "value": value,
+        "peak_resident_bytes": peak_resident_bytes(),
+    });
+    append(a.get("log"), &line)
+}
+
+/// `respond-value`: what a response (`--response`, from `respond`) wins against a table
+/// strategy (`--strategy`, the one it answers or another of the same game) in the abstract
+/// game, over `--hands` hands from `--seed`, every seat or `--seat`.
+fn respond_value(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("strategy")?);
+    let tables = a.get("tables").map(PathBuf::from);
+    let (_, game, file) =
+        blueprint::load_table_file(&path, tables.as_deref()).map_err(|e| e.to_string())?;
+    let response_path = PathBuf::from(a.need("response")?);
+    let response = StrategyFile::load(&response_path).map_err(|e| e.to_string())?;
+    let seat = seat(a, game.players())?;
+    let started = Instant::now();
+    let hands: u64 = a.num("hands", 1_000_000)?;
+    let seed: u64 = a.num("seed", 8401)?;
+    let v = blueprint::response_value(&game, &response, &file, seat, hands, seed)?;
+    let line = json!({
+        "command": "respond-value",
+        "strategy": path,
+        "response": response_path,
+        "seat": seat,
+        "seed": seed,
+        "value": v,
+        "seconds": started.elapsed().as_secs_f64(),
     });
     append(a.get("log"), &line)
 }
@@ -913,10 +1199,14 @@ fn main() -> ExitCode {
             "compare" => compare(&a),
             "gate" => gate_command(&a),
             "export" => export(&a),
+            "respond" => respond(&a),
+            "respond-value" => respond_value(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
-            "a command: train, lbr, reference, bench, size, compare, gate, export or info".into(),
+            "a command: train, lbr, reference, bench, size, compare, gate, export, \
+                     respond, respond-value or info"
+                .into(),
         ),
     };
     match result {
@@ -931,6 +1221,7 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use abstract_game::TableMenus;
 
     #[test]
     fn stages_grow_by_the_factor_and_end_at_the_end() {
@@ -1017,6 +1308,7 @@ mod tests {
         assert!(near(&m["strategy_file"], 2.0 * slots));
         assert!(near(&m["checkpoint_file"], 19.0 * info + 12.0 * slots));
         assert!(near(&m["index_fresh"][0], 21.3 * info));
+        assert_eq!(m["index_resumed"], m["index_fresh"]);
         let share = six["multiway_share"].as_f64().unwrap();
         assert!(share > 0.5 && share < 0.8, "{share}");
         assert!(six["betting_nodes_per_iteration_uniform"].as_f64().unwrap() > 6.0);

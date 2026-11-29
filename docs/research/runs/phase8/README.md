@@ -121,9 +121,10 @@ opponent; in pots of three or more they are a cruder guide, a limit of the first
 
 Today's store (`cfr` with `compact_scale`): 12 bytes a slot (a 4-byte regret and an 8-byte
 strategy sum) and a key index of 16-byte cells in 1,024 shards that double when three quarters
-full; a resumed run sizes each shard at twice its share, rounded up to a power of two. The
-model gives 5.2 GB fresh and 7.3 GB resumed for the Phase 6 game, which measured 5.06 and 7.22
-GB, so it is trusted for the others. "Dense" is Pluribus's layout, not built: regrets only,
+full; a resumed run sized each shard at twice its share, rounded up to a power of two, until
+B6 (built, below) made it the size the fresh run had. The model gives 5.2 GB fresh and 7.3 GB
+resumed for the Phase 6 game, which measured 5.06 and 7.22 GB, so it is trusted for the others;
+with B6 the "after a resume" column is the fresh one. "Dense" is Pluribus's layout, not built: regrets only,
 laid out by the tree (no index), with strategy sums kept preflop only.
 
 | Game | Information sets | Slots | Today, fresh (worst moment) | Today, after a resume | Dense | Checkpoint today | Strategy file | Fits |
@@ -137,9 +138,10 @@ laid out by the tree (no index), with strategy sums kept preflop only.
 The worst moment of a fresh run is when the shards have just doubled and the old cells are not
 yet freed (they are freed between training chunks). After a resume `six-lean` holds 104 GB plus
 the tree (0.24 GB), the bucket tables (0.14 GB) and an export (two strategy files, 12 GB): about
-116 GB of the c4a-highcpu-64's 134.8 GB. Tight but inside; the calibration measures it, and
-sizing the resumed index at 4/3 of the information sets met (a small `cfr` change, B6 below)
-would save 34 GB.
+116 GB of the c4a-highcpu-64's 134.8 GB. Tight but inside; the calibration measures it.
+With B6 and B3 (built) a resume holds what the fresh run held, 34 GB less, and an export holds
+one strategy file, not two: about 76 GB after a resume with an export, so the peak is the
+worst moment of training, about 87 GB, whether the run was resumed or not.
 
 ### Speed, measured here
 
@@ -231,6 +233,15 @@ of the training at 30-minute saves; at 1,000 MiB/s about one minute. Proposed: 1
 saves every 45 minutes (about 2% of the time; a preemption loses up to 45 minutes), a 300 GB
 disk (two checkpoints, the strategy files of the stages, the system and the build).
 
+As built (B5, 29 Nov 2026): `cloud.env.example` and `trainer.json` in this folder. Two things
+differ from the paragraph above, both found in building it. Hyperdisk Balanced gives at most a
+quarter of its IOPS in MiB/s, so 1,000 MiB/s needs 4,000 IOPS, not the free 3,000 ($0.007 an
+hour). And `tools/cloud` sizes the disk for 4 checkpoints (the trainer's `.tmp`, the new one, the
+one being uploaded, a spare), not 2: 4 of 61.6 GB, the 12 stage files of 5.9 GB and 30 GB is
+347 GB, so the disk is 350 GB ($0.005 an hour more). In all $1.54 an hour, not $1.53; the
+caps are unchanged. The c4a-highcpu-64 takes up to 4,400 MiB/s from Hyperdisk Balanced
+(Google's per-machine limits, now checked by `check` and `launch`), so 1,000 is allowed.
+
 ### What must be built
 
 Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work is xhigh effort.
@@ -247,6 +258,45 @@ Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work 
 | B8 | A blueprint seat in the simulator, compared with B0 in the same seat on the same seeds | `tools/simulate.py`, `tools/compare.py` | The held-out tables |
 | B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
 | B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
+
+Status, 29 Nov 2026 (the build PR after this plan's): B1, B3, B4, B6 and B9 are built and
+tested, and B2 apart from the memory-mapped file (an arena process loads the file once and every seat
+shares it; separate processes each load their own copy, 5.9 GB for `six-lean`). The table
+agent reports its chances, and in arena tests AIVAT corrects every one of its decisions; the
+pre-registered check above still needs the real files. B3: the export and the change measure on
+all threads, the same file on any number, and the file saved and loaded in blocks (a six-lean
+file at 6M iterations: 30 s on 4 threads against 40 s, 6.1 GB at the peak against 11.9). B6: a
+resumed index is the size of the fresh one (34 GB less for `six-lean`).
+`engine/crates/blueprint/README.md`, "Table games".
+
+B5 is built (same PR, after the Phase 7 `tools/cloud` changes merged): the run's settings
+(`cloud.env.example`, "Saves and disk" above) and the check of the disk against the machine.
+`trainer.json` is a proposal, for Kevin or Fred to confirm before the calibration, because the
+weighting and pruning schedule is stored in the first checkpoint and can't change after it.
+It is Phase 6's training block on 64 threads, with Phase 6's rule for the schedule (fractions
+of a nominal run, `runs/phase6/README.md`): a nominal 8e9 iterations, W2 rounded and about the
+geometric middle of W1 and W3, so linear weighting to 3.5% (280M, 40 discounts of 7M) and
+pruning from 1.75% (140M). The threshold, floor and probability are Pluribus's own, from the
+same game (six-max, 100bb). Saves every 45 minutes; a strategy file at 16M and every doubling
+to `until`, 32,768M (12 files). It runs as written: here, on the k200 tables, it started
+six-max on 64 threads with those 12 stages, saved on SIGTERM and exited 75. The calibration's
+steps after training (the resume, the huge-pages ABBA, the arena and BR6 runs, section 5)
+are not in `tools/cloud`'s one-trainer run: they need a launch brief, or a job, still to
+write.
+
+B7 and B8 are built too (same PR). B7: `tools/b0_arena.py --players 6` seats B0 at five places
+(`--b0-seats 1`: at one) and splits a match over processes (`--processes`, seeds `--seed` + 0,
+1, ...), pooled deal by deal, with the sd a deal and the gate's N; six B0 at a table come out
+at exactly 0. Against the 6M-iteration `six-lean` file, 30 deals each way: no illegal action,
+and AIVAT corrected every one of the blueprint's decisions (238 of 238 with one blueprint,
+1,155 of 1,155 with five). B8: `tools/compare.py blueprint:<file>` puts the blueprint in the
+app's seat (`pokerscribe_engine.Strategy`, asked at the hand replayed in the rules engine,
+its move drawn with keyed randomness). At every app decision the replay is the simulator's
+hand to the chip: 6,674 of 6,674 with B0 in the seat on the four held-out tables. The
+simulator lets a player raise again after an all-in for less than a full raise, which the
+rules don't; the engine can't follow those, and the blueprint then checks or folds, counted on
+each table's line: 3 of 26,161 decisions at even stacks with an app that raises any size and
+moves all in (9 of 24,901 uneven, 11 of 22,235 tourney).
 
 ## 3. Search for six-max (Phase 8b)
 
@@ -339,12 +389,25 @@ deals, seeds 8401 on.
 
 ### B0 six-max
 
-B0 plays six-max in the arena through `tools/b0_arena.py` once B7 is built. Two lineups: one
+B0 plays six-max in the arena through `tools/b0_arena.py` (B7). Two lineups: one
 blueprint among five B0 (judged), one B0 among five blueprints (reported). Sized as Phase 6's B0
 match: a sizing match of 4,000 deals (seeds 8201 on) measures the sd a deal; the gate's match
 is N = (2.5 x 100 x sd / (6 x 10))² deals, the deals a 2.5 SE result needs at an edge of 10
 bb/100 (a deal is six hands), rounded up to a multiple of 1,000 and at least 10,000, seeds 8301
-on; the repeat on fresh seeds 8351 on.
+on; the repeat on fresh seeds 8351 on. On the planned machine:
+
+```bash
+python tools/b0_arena.py blueprint:F --players 6 --deals 4000 --processes 16 --seed 8201 --out b0-size.json
+python tools/b0_arena.py blueprint:F --players 6 --deals N --processes 16 --seed 8301 --out b0-gate.json
+python tools/b0_arena.py blueprint:F --players 6 --deals N --processes 16 --seed 8351 --out b0-repeat.json
+python tools/b0_arena.py blueprint:F --players 6 --b0-seats 1 --deals N --processes 16 --seed 8301 --out b0-one.json
+```
+
+The sizing match prints the gate's N ("a gate match at this sd"). Each process loads its own
+copy of the strategy file (5.9 GB, 6.2 GB at the peak, measured), so 16 processes fit in the
+c4a-highcpu-64's memory; more need the memory-mapped file (B2's remainder). B0 plays about 11
+hands a second a process with five B0 at the table, so the four matches at N = 10,000 (about
+200,000 hands) take about 20 minutes on 16.
 
 ### Held-out tables
 
@@ -353,7 +416,16 @@ promotions are judged on them. With B8, the blueprint takes the app's seat and i
 B0 in the same seat on the same seeds, 100 big blinds, with `tools/compare.py`'s "replayed 6
 times" figure; each table 20,000 hands, seeds 8501 on, the four pooled for the result and each
 reported. The tuning tables `stations` and `mixed` are measured the same way and reported (the
-limp check of section 1), never judged.
+limp check of section 1), never judged:
+
+```bash
+python tools/compare.py blueprint:F 20000 --tables heldout,regulars,switchers,wildcards --seed 8501 --jobs 64
+python tools/compare.py blueprint:F 20000 --tables heldout,regulars,switchers,wildcards --seed 8551 --jobs 64
+python tools/compare.py blueprint:F 20000 --tables stations,mixed --seed 8501 --jobs 64
+```
+
+The difference is the blueprint minus B0. With `--jobs` the file is loaded once and the
+workers share it (they fork, on Linux).
 
 ### Checkpoints
 

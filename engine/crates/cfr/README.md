@@ -55,7 +55,25 @@ es.run(1_000_000);
 - The Monte Carlo solver's arrays grow in blocks that double (4,096 slots, then 8,192, and so
   on) and never move, so threads can keep reading while the arrays grow (`src/store.rs`). Its
   index is a hash table in 1,024 parts: looking a key up takes no lock, adding a key locks one
-  part (`src/shared.rs`).
+  part (`src/shared.rs`). The parts are also the unit of parallel reading:
+  `Mccfr::for_each_set_in(part, f)` visits one part's information sets, so an export can run a
+  part a thread (`set_parts()` of them) with no copy of the tables.
+- A resumed index is the size a fresh run's is at the same point (`SharedTable::for_restore`,
+  Phase 8): each part starts at the power of two for its share of the saved sets, less four
+  standard deviations, and the few with more grow while they are restored, by the rule they
+  grow by in training (double when three quarters full). Before, a resume sized every part at
+  twice its share rounded up to a power of two, up to twice the fresh index: 7.22 GB against
+  5.06 for the Phase 6 game, 34 GB more for the six-max blueprint. A test checks the parts
+  come out as a fresh run's for several sizes.
+- Huge pages (`src/huge_pages.rs`, Phase 8): on Linux every array of 2 MiB or more that a
+  solver allocates (a segment of regrets or sums, a part of the index) is marked
+  `MADV_HUGEPAGE` before it is written, so the kernel backs it with 2 MiB pages where
+  transparent huge pages are `always` or `madvise`, and random reads and writes miss the TLB
+  far less. Nothing to set on the machine; `huge_pages::set_enabled(false)` turns it off for
+  measuring. On the six-max bench game (`blueprint bench`, six-lean at 100bb, a 1.07 GB table,
+  4 threads) 0.77 GB was marked and 0.50 to 0.57 GB backed with huge pages, and training was
+  4% faster (ABBA, 90 seconds each: 9.92 and 10.18 million states a second against 9.56 and
+  9.75). `tests/huge_pages.rs` checks the marking and that the results are the same either way.
 - No allocation in steady state: tree walks take per-depth buffers and put them back. A test
   (`tests/no_alloc.rs`) counts allocations with a custom global allocator and requires zero for
   warmed-up iterations of every solver.

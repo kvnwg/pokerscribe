@@ -80,17 +80,26 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
 /// still be the same tables (the file's checksums are checked). `None` for any other
 /// name; an error when the file or its tables can't be loaded. Play it at the stacks and
 /// blinds it was trained for (`blueprint info <file>` shows them).
+///
+/// A table strategy file (Phase 8, a header with a table spec) plays as a
+/// [`blueprint::TableBlueprint`], at a table of as many seats as it was trained for.
 pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("blueprint:")?;
-    let (path, tables) = match rest.rsplit_once("?tables=") {
-        Some((path, tables)) => (path, Some(Path::new(tables))),
-        None => (rest, None),
+    let (path, tables) = split_tables(rest);
+    let path = Path::new(path);
+    let table = match blueprint::TableBlueprint::spec_of(path) {
+        Ok(spec) => spec.is_some(),
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
     };
-    Some(
-        blueprint::Blueprint::load(Path::new(path), tables)
+    Some(if table {
+        blueprint::TableBlueprint::load(path, tables)
             .map(|b| answering_strategy_agent(name, b))
-            .map_err(|e| format!("{name}: {e}")),
-    )
+            .map_err(|e| format!("{name}: {e}"))
+    } else {
+        blueprint::Blueprint::load(path, tables)
+            .map(|b| answering_strategy_agent(name, b))
+            .map_err(|e| format!("{name}: {e}"))
+    })
 }
 
 /// The agent a name `search:<file>` asks for: depth-limited search (engine/crates/search)
@@ -102,15 +111,20 @@ pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
 /// blueprint, play it at the stacks and blinds it was trained for.
 pub fn search_agent(name: &str) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("search:")?;
-    let (path, tables) = match rest.rsplit_once("?tables=") {
-        Some((path, tables)) => (path, Some(Path::new(tables))),
-        None => (rest, None),
-    };
+    let (path, tables) = split_tables(rest);
     Some(
         search::SearchAgent::load_with(Path::new(path), tables, search::Settings::default())
             .map(|s| strategy_agent(name, s))
             .map_err(|e| format!("{name}: {e}")),
     )
+}
+
+/// `<file>?tables=<dir>` as the file and the tables' directory (`None` without one).
+pub(crate) fn split_tables(rest: &str) -> (&str, Option<&Path>) {
+    match rest.rsplit_once("?tables=") {
+        Some((path, tables)) => (path, Some(Path::new(tables))),
+        None => (rest, None),
+    }
 }
 
 /// An agent that plays a [`Strategy`]: at each decision it asks the strategy for its action

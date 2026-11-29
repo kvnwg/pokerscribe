@@ -343,3 +343,171 @@ def test_the_same_seed_gives_the_same_match_and_b0_is_unchanged(tools):
     first = match(9)
     assert match(9) == first and match(10)[0] != first[0]
     assert advice.TUNING == before  # B0's settings are put back after every decision
+
+
+# ------------------------------------------------------------- six-max (Phase 8, B7)
+def _random_table_hand(seed, stacks, button, b0, sim, me):
+    """A hand at a table of len(stacks) in the engine (blinds 32/64) with random legal actions:
+    its cards, its moves, and the GameState B0 gets at each of seat me's turns."""
+    rng = random.Random(seed)
+    deck = DECK[:]
+    rng.shuffle(deck)
+    n = len(stacks)
+    hole, board = [deck[2 * i:2 * i + 2] for i in range(n)], deck[2 * n:2 * n + 5]
+    h = pe.new_hand(stacks, SB, BB, button=button, hole=hole, board=board)
+    moves, seen = [], []
+    while not h.is_terminal:
+        seat, legal = h.current_player, h.legal_actions()
+        if seat == me:
+            seen.append(sim.app_state(*b0.table(StateView(h, me))).to_json())
+        options = [("fold", None)] * legal.fold + [("check", None)] * (3 * legal.check)
+        options += [("call", None)] * (3 * (legal.call is not None))
+        if legal.can_raise:
+            lo, hi = legal.min_raise_to, legal.max_raise_to
+            options += [("raise", lo), ("raise", hi), ("raise", rng.randint(lo, hi))]
+        kind, amount = rng.choice(options)
+        moves.append((seat, kind, amount))
+        h.apply(kind, amount)
+    return h, hole, board, moves, seen
+
+
+def test_b0_sees_each_six_max_spot_exactly_as_in_the_simulator(tools, monkeypatch):
+    """As heads-up: the same hand at a table of 3 to 6, played in the simulator with the same
+    cards and moves, gives B0 the same GameState at each of its decisions, to the last bit
+    (positions BTN, SB, BB, UTG, HJ, CO, each player's last action, side pots and short
+    all-ins included), and pays B0 the same, to the odd chip of a split pot. The stacks are
+    100 big blinds, 6, or a mix of the two and 30."""
+    b0, sim, compare = tools
+    script = []
+
+    def scripted(h, i):
+        seat, kind, amount = script.pop(0)
+        assert seat == sim_to_engine[i], "the simulator and the engine disagree on who acts"
+        return kind, (amount / UNIT if kind == "raise" else 0.0)
+
+    def app_decide(h, i, budget_ms, stats):
+        simulated.append(sim.app_state(h, i).to_json())
+        return scripted(h, i)
+
+    depths = []
+    monkeypatch.setattr(sim, "app_decide", app_decide)
+    monkeypatch.setattr(sim, "bot_decide", lambda h, i, rng: scripted(h, i))
+    monkeypatch.setattr(sim, "stack_sizes", lambda styles, seed, depth_bb, stacks="even": depths)
+    spots, streets, positions, all_ins, sizes = 0, set(), set(), 0, set()
+    for k in range(400):
+        n = 6 if k % 4 else 3 + (k // 4) % 3
+        rng = random.Random(k)
+        kind = k % 3
+        stacks = [DEEP] * n if kind == 0 else [SHORT] * n if kind == 1 else [
+            rng.choice((DEEP, SHORT, 30 * BB)) for _ in range(n)]
+        me, button = rng.randrange(n), rng.randrange(n)
+        final, hole, board, moves, seen = _random_table_hand(5000 + k, stacks, button, b0, sim, me)
+        # the simulator's seats: B0 is its seat 0, then the engine's seats after B0 in order
+        sim_to_engine = [(j + me) % n for j in range(n)]
+        depths[:] = [stacks[e] / BB for e in sim_to_engine]
+        script[:] = moves
+        simulated = []
+        stats = compare.new_stats()
+        net = sim.play_hand(["app"] + ["bot"] * (n - 1), button=(button - me) % n, seed=k, budget_ms=0,
+                            depth_bb=0, stats=stats, names=["You"] + [f"P{j}" for j in range(1, n)],
+                            hole_override={j: tuple(hole[e]) for j, e in enumerate(sim_to_engine)},
+                            board_override=dict(enumerate(board)))
+        assert script == [], k
+        assert simulated == seen, k
+        assert abs(net[0] * UNIT - final.payouts()[me]) < 1, k
+        spots += len(seen)
+        sizes.add(n)
+        for st in seen:
+            streets.add(st["street"]["value"])
+            positions.add(next(p["position"]["value"] for p in st["players"] if p["is_hero"]))
+        all_ins += sum(final.is_all_in(s) for s in range(n)) >= 2
+    assert spots > 600 and streets == {"preflop", "flop", "turn", "river"} and sizes == {3, 4, 5, 6}
+    assert {"BTN", "SB", "BB", "UTG", "HJ", "CO"} <= positions and all_ins > 50
+
+
+def test_the_lineups(tools):
+    """B0 at all but one place by default, or at the places asked for; the side with fewer first."""
+    b0, _, _ = tools
+    assert b0.lineup() == [0, 1] and b0.lineup(2, 1) == [0, 1]
+    assert b0.lineup(6) == [1, 0, 0, 0, 0, 0] and b0.lineup(6, 1) == [0, 1, 1, 1, 1, 1]
+    assert b0.lineup(4, 2) == [0, 0, 1, 1] and b0.lineup(5, 3) == [1, 1, 0, 0, 0]
+    for players, seats in ((6, 0), (6, 6), (2, 2), (7, None), (1, None)):
+        with pytest.raises(ValueError):
+            b0.lineup(players, seats)
+
+
+def test_b0_at_a_table_of_b0_is_zero(tools):
+    """Six B0 at one table (two players, one at five places): every replay of a deal is the same
+    hand, so each side's results over a deal's six replays add up to the whole table's, 0."""
+    b0, _, _ = tools
+    report, first = b0.run(b0.opponent("b0"), 3, seed=5, players=6)
+    d = report.to_dict()
+    assert d["config"]["lineup"] == [1, 0, 0, 0, 0, 0] and d["hands"] == 18
+    for r in d["results"]:
+        assert r["bb_per_100"] == 0.0 and r["se"] == 0.0 and r["illegal_actions"] == 0
+    assert first.hands == 18 and first.instructions > 18 and first.stats()["illegal"] == {}
+
+
+def test_the_two_six_max_lineups_against_a_rust_agent(tools):
+    """One opponent among five B0, and one B0 among five: each side's seats as asked, every hand
+    counted once for B0 however many places it plays, legal actions only, and the two sides'
+    chips adding up to zero."""
+    b0, _, _ = tools
+    for seats, b0_seats in ((5, None), (1, 1)):
+        report, player = b0.run("tag", 4, seed=6, players=6, b0_seats=b0_seats)
+        d = report.to_dict()
+        mine, theirs = (next(r for r in d["results"] if r["agent"] == a) for a in ("b0", "tag"))
+        assert (mine["seats"], theirs["seats"]) == (seats, 6 - seats)
+        assert mine["hands"] == 4 * 6 * seats and player.hands == 24 and player.instructions > 10
+        assert mine["illegal_actions"] == theirs["illegal_actions"] == 0 and player.stats()["illegal"] == {}
+        assert abs(mine["hands"] * mine["bb_per_100"] + theirs["hands"] * theirs["bb_per_100"]) < 1e-6
+        assert [s["position"] for s in mine["by_seat"]] == ["BTN", "SB", "BB", "UTG", "HJ", "CO"]
+
+
+def test_the_sizes_of_a_match(tools):
+    b0, _, _ = tools
+    assert b0.split(10, 3) == [4, 3, 3] and b0.split(2, 5) == [1, 1] and b0.split(7, 1) == [7]
+    assert b0.deals_needed(100.0) == 625 and b0.deals_needed(100.0, edge=5.0) == 2500
+    assert b0.gate_deals(625) == 10_000 and b0.gate_deals(12_001) == 13_000 and b0.gate_deals(13_000) == 13_000
+
+
+def test_matches_on_several_processes_are_pooled_deal_by_deal(tools, tmp_path, capsys):
+    """--processes 2 plays the two parts on seeds s and s + 1, exactly the matches one process
+    plays on them, and pools them: the mean weighted by deals, the SE from the parts' SEs as
+    one sample a deal, B0's counts added. One part pooled alone is itself."""
+    b0, _, _ = tools
+    out = tmp_path / "pooled.json"
+    b0.main(["tag", "--players", "6", "--deals", "5", "--seed", "40", "--processes", "2", "--out", str(out)])
+    pooled = json.loads(out.read_text())
+    assert "to read: tag, the side with one place" in capsys.readouterr().out
+    parts = []
+    for deals, seed in ((3, 40), (2, 41)):
+        report, player = b0.run("tag", deals, seed=seed, players=6)
+        d = report.to_dict()
+        d["b0"] = [player.stats()]
+        parts.append(d)
+    saved = [json.loads(p.read_text()) for p in (tmp_path / "pooled.json.parts").glob("*.json")]
+    assert len(saved) == 2
+    def timeless(d):
+        return {k: v if k != "b0" else [{x: y for x, y in s.items() if x != "seconds"} for s in v]
+                for k, v in d.items() if k != "timing"}
+
+    for mine, theirs in zip(parts, sorted(saved, key=lambda d: d["config"]["seed"])):
+        assert timeless(mine) == timeless(theirs)
+    assert pooled["deals"] == 5 and pooled["hands"] == 30 and pooled["parts"] == [
+        {"seed": 40, "deals": 3}, {"seed": 41, "deals": 2}]
+    for index in (0, 1):
+        r = pooled["results"][index]
+        a, b = (next(x for x in d["results"] if x["index"] == index) for d in parts)
+        assert r["bb_per_100"] == pytest.approx((3 * a["bb_per_100"] + 2 * b["bb_per_100"]) / 5)
+        assert r["se"] == pytest.approx(((3 * a["se"]) ** 2 + (2 * b["se"]) ** 2) ** 0.5 / 5)
+        assert r["sd_per_deal"] == pytest.approx(r["se"] * 5 ** 0.5)
+        assert r["aivat"]["bb_per_100"] == pytest.approx((3 * a["aivat"]["bb_per_100"] + 2 * b["aivat"]["bb_per_100"]) / 5)
+        assert r["hands"] == a["hands"] + b["hands"] and r["seats"] == a["seats"]
+    assert pooled["b0"][0]["hands"] == 30
+    assert pooled["b0"][0]["instructions"] == sum(d["b0"][0]["instructions"] for d in parts)
+    alone = b0.pool_reports([parts[0]])["results"]
+    for r, x in zip(alone, parts[0]["results"]):
+        assert (r["bb_per_100"], r["plain_se"], r["aivat"]["se"]) == pytest.approx(
+            (x["bb_per_100"], x["plain_se"], x["aivat"]["se"]))
+        assert r["se"] == pytest.approx(x["se"])

@@ -1,4 +1,4 @@
-# blueprint: the heads-up blueprint (Phases 5 and 6)
+# blueprint: the blueprints (heads-up in Phases 5 and 6, six-max in Phase 8)
 
 A blueprint is a strategy for the whole game, trained in a shrunk version of it and played in
 the real one. This crate trains one for heads-up No-Limit Hold'em:
@@ -11,6 +11,10 @@ the real one. This crate trains one for heads-up No-Limit Hold'em:
 - the result is a compact, checked strategy file;
 - the file plays as `lbr`'s `Strategy`, with real bets that are not on the menu read by
   `abstract_game`'s pseudo-harmonic mapping, so LBR can measure it and the arena can play it.
+
+The same trainer, file and player work for `abstract_game`'s table games (3 to 6 seats, Phase
+8, `docs/research/runs/phase8/README.md`), with BR6, the six-max exploiter, on top: "Table
+games" below.
 
 Status, 27 Nov 2026: built and tested; the Phase 5 gate has been run with it ("The Phase 5
 gate" below).
@@ -52,16 +56,18 @@ A run is a spec (JSON) and a directory:
 
 | Command | What it does |
 | --- | --- |
-| `train --spec F --dir D --until N [--every-minutes M] [--threads T]` | Trains the run in `D` to `N` iterations in all, resuming its checkpoint if there is one (the spec must be the same, apart from the threads), saving every `M` minutes and on SIGTERM, then writes `strategy-N.bps`, `latest.txt` and a line in `stages.jsonl` |
+| `train --spec F --dir D --until N [--every-minutes M] [--threads T]` | Trains the run in `D` to `N` iterations in all, resuming its checkpoint if there is one (the spec must be the same, apart from the threads), saving every `M` minutes and on SIGTERM, then writes `strategy-N.bps`, `latest.txt` and a line in `stages.jsonl`. A table spec (with `players`) trains a table game |
 | `lbr --strategy F[,F...] [--label L[,L...]] [--settings LIST] [--hands N] [--seed S] [--deals DIR] [--small-bets smallest\|check-or-call]` | LBR against strategy files, one after the other, on every core. `LIST` is short names (`fc14`, `fc34`, `fcpa14`, `fcpa34`, `b56_14`, `b56_34`) or `paper`. Several files in one call share LBR's exact preflop win probabilities, which take minutes the first time (3.5 minutes on 4 cores here) |
 | `reference --stack BB ...` | The same for always call, random action and random kind of action |
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
-| `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D]` | Training speed and memory. With `--players` (2 to 6) it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play |
-| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, the dense layout Pluribus used, the checkpoint and the strategy file) |
+| `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play. `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
+| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the dense layout Pluribus used, the checkpoint and the strategy file) |
 | `info F` | A strategy file's header |
-| `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
-| `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below) |
+| `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
+| `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
+| `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
+| `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
 `push_fold`, `minimal`, `small`, `standard` and `wide`, and `rich` (the standard menu after
@@ -138,9 +144,20 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
 - `pruning`: the solver's counters (traversals and actions pruned, states visited);
 - the time the export and the measures took, and the process's memory.
 
-A stop between a stage's save and its file is caught up when the run resumes. The streaming
-export (`Mccfr::for_each_set`, no copy of the tables) needs about 1.3 GB on top of the run, so
-the Phase 6 game peaks at about 8 GB.
+A stop between a stage's save and its file is caught up when the run resumes. The export
+reads the tables in place (no copy of them), one part of cfr's index a thread on all the
+run's threads (`Mccfr::for_each_set_in`); each information set writes only its own
+probabilities, so the file is the same byte for byte on any number of threads. The change
+measure runs on all threads too, over fixed groups of decision points added in order, so it is
+the same on any number of threads. The file is saved and loaded in blocks of 512K
+probabilities, hashed as they go, so neither holds a second copy of it (`tests/file.rs` checks
+both, and that a load refuses every damaged file that reading the bytes refuses). The Phase 6
+game peaks at about 8 GB in an export. On a six-lean run at 6M iterations (a 5.9 GB file, from
+its checkpoint with `export`), 29 Nov 2026: 40.1 s and 11.9 GB at the peak before; 37.9 s on 1
+thread and 30.3 s on 4 (the export 3.7 s, the save 20.6 s on this machine's disk, about
+350 MB/s), 6.1 GB at the peak, the same file. `export` reports `threads`, `resume_seconds`,
+`export_seconds` and `save_seconds`. Most of a save is the disk: the conversion and the hash
+take about 2 of the 20 seconds.
 
 Checked end to end with the real supervisor (`docs/research/runs/phase5_gate/cloud_local_test.py`):
 machine 1 trains, every process gets SIGTERM, the trainer saves at 2,558,692 iterations and
@@ -248,6 +265,60 @@ Checks added after the gate (not pre-registered; `docs/research/runs/phase5_gate
 - **Repeatability**: the same strategy file, setting and seed give the same result deal by deal,
   in another process.
 
+## Table games (Phase 8)
+
+The six-max blueprint is trained, saved and played as the heads-up one is, on
+`abstract_game`'s `TableGame` (3 to 6 seats, or 2 with a table menu). The plan, the sizes and
+the gate: `docs/research/runs/phase8/README.md`.
+
+- **Spec**: a `TableSpec` is a spec with `players` (`src/spec.rs`). Its menu is a table menu
+  by name (`six-lean` and the others in `abstract_game::TABLE_MENU_NAMES`) or a heads-up menu
+  used at every pot size. A run's `spec.json` says which kind of run it is: a heads-up spec
+  never opens a table run, and the other way round.
+
+  ```json
+  {"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+   "training": {"seed": 1, "threads": 64, "compact_scale": 100.0, "regret_floor": -3100000.0,
+                "linear": [1750000, 70000000],
+                "pruning": {"warmup": 35000000, "threshold": -3000000.0, "probability": 0.95}}}
+  ```
+
+- **Training**: `Trainer<S>` (`src/train.rs`) is generic over the spec (`RunSpec`); `Run` is
+  the heads-up trainer and `TableRun` the table one, with the same directory, checkpoint,
+  sessions, stages and export. `train`, `export` and the cloud trainer contract take either
+  spec, so `tools/cloud` runs a table game with no change to its contract (its `started` event
+  says `players`, and `huge_pages` in `trainer.json` can turn the marking off).
+- **Strategy file**: the same format. The header's `game` adds `players` (left out at 2, so
+  heads-up files are byte for byte as before) and the menu in words; `table` holds the table
+  spec (`spec` holds a heads-up one). Loading checks the game as for heads-up files: a table
+  file never loads into another table, nor into the heads-up game. `load_table_file` loads one
+  with its tables.
+- **Playing**: `TableBlueprint` (`src/table_play.rs`) is `lbr`'s `Strategy` for a table file,
+  as `Blueprint` is for a heads-up one, and the Python agent `blueprint:<file>` loads either
+  kind (`engine/crates/py`). Real seats map to the abstract game's by their place after the
+  button, so any button works. Bets off the menu are read by the pseudo-harmonic mapping as in
+  "Playing in the real game" (the smallest-raise reading of small bets only). A limp where the
+  tree has no call (the first to act may only fold or open) is read as the smallest open.
+  Where the abstract game can't follow it checks or calls, counted by `off_tree_share`.
+  It keeps the file's probabilities as they were loaded (no copy), so a process holding a
+  six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
+  blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
+  five) and `tools/compare.py blueprint:<file>` (the blueprint in the simulator's app seat,
+  against B0 in that seat on the same seeds), Phase 8's B7 and B8.
+- **BR6** (`src/respond.rs`): the exploiter of the gate. `ResponseGame` is the table game with
+  every seat but one playing a fixed strategy file, as chance nodes with the file's
+  probabilities: a one-player game, the trained seat drawn at the start of each hand (or
+  fixed). MCCFR's average strategy then tends to a best response within the abstract game.
+  It uses the table game's own information sets, so the response is an ordinary strategy file
+  of that game. `response_value` plays it against the file, every hand's seat drawn as in
+  training: a lower bound on how far the file can be beaten in the abstract game.
+- **Huge pages** (`cfr`'s README, "Huge pages"): the regret, strategy-sum and index arrays are
+  marked for transparent huge pages where the kernel offers them (Linux, `madvise` or
+  `always`). On the six-lean bench game at 100bb (a 1.07 GB table, the process 1.77 GB, 4
+  threads, 90 seconds a run in the order on, off, off, on) 0.77 GB was marked and 0.50 to 0.57
+  GB backed, and training was 4% faster with them: 9.92 and 10.18 million states a second
+  against 9.56 and 9.75.
+
 ## Speed and memory
 
 At 20 big blinds, 4 threads (this machine: 4 Intel Xeon cores at 2.1 GHz):
@@ -270,8 +341,9 @@ At 20 big blinds, 4 threads (this machine: 4 Intel Xeon cores at 2.1 GHz):
   trained here for 25 minutes on 4 threads and 5 on 1 through the cloud trainer contract:
   10 to 11 million states a second on 4 threads, 2.7M a thread, the same as on 1
   thread; 1,134 states an iteration by 15M iterations, with 93.3M information sets met. The table
-  was 5.06 GB (7.22 GB after the resume, which sizes the index with room to grow), the process
-  6.4 to 7.4 GB, the checkpoint 4.69 GB.
+  was 5.06 GB (7.22 GB after the resume then, which sized the index at twice its share; since
+  29 Nov 2026 a resume sizes it as the fresh run had it, cfr's README), the process 6.4 to 7.4
+  GB, the checkpoint 4.69 GB.
 
 ## Phase 6 projection
 
@@ -322,17 +394,39 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   `BLUEPRINT_TABLES` these three pass without checking anything. The nightly "Rust slow tests"
   workflow builds k10 and k50 first (cached until `abstraction`'s code changes) and sets
   `BLUEPRINT_TABLES` and `BLUEPRINT_OTHER_TABLES`, so it checks them.
-- Unit tests: quantizing, the spec's JSON and menus, and paired differences on the same deals.
+- `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
+  seats, is refused by other tables and by the heads-up game, and measures change; heads-up
+  headers are unchanged (no `players`, no `table`), and old ones still read.
+- `tests/table_play.rs`: on the menu a table blueprint plays exactly the stored strategy,
+  whatever seat the button is in; off the menu every answer is legal and the same through
+  both interfaces, at deeper stacks too; a limp where the tree has none is the smallest open;
+  raises between two sizes follow the mapping (within 4 standard errors over 2,000 seeds).
+- `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
+  five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
+  unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
+  threads, and it beats the rule bot and the random bot.
+- `tests/respond.rs`: the response game draws the seat and the file's actions and keeps the
+  table's keys; a response trained against a weak table strategy beats it by more than 5
+  standard errors in the abstract game, where the strategy against itself wins nothing, and
+  the measure repeats.
+- With `BLUEPRINT_TABLES`, `tests/tables.rs` also trains a table run: stopped and resumed it
+  gives exactly the strategy of a straight run, and refuses a heads-up directory (and a
+  heads-up run a table one); the cloud trainer trains a table game in stages, and `export`
+  from its checkpoint gives the same strategy.
+- Unit tests: quantizing, the spec's JSON and menus (table specs too), and paired differences
+  on the same deals.
 
 ## Layout
 
 | File | What |
 | --- | --- |
 | `src/buckets.rs` | The adapter: `abstraction`'s tables as `abstract_game`'s `Bucketer`, with what identifies them |
-| `src/spec.rs` | A run's game and training settings, and the menus by name |
-| `src/train.rs` | `Run`: training with threads and checkpoints, the session log, export |
-| `src/file.rs` | The strategy file |
+| `src/spec.rs` | A run's game and training settings (heads-up and table), and the menus by name |
+| `src/train.rs` | `Trainer` (`Run`, `TableRun`): training with threads and checkpoints, the session log, export |
+| `src/file.rs` | The strategy file, for heads-up and table games |
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |
+| `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
+| `src/respond.rs` | BR6: the response game and its measure |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |
