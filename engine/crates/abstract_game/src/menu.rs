@@ -291,48 +291,61 @@ impl Menus {
     /// minimum raise, one above the stack becomes all in, and sizes that land on the same
     /// amount are offered once. Every action is legal in `state`.
     pub fn actions(&self, state: &State, out: &mut Vec<Action>) {
-        let Some(seat) = state.current_player() else {
-            return;
-        };
-        let legal = state.legal_actions();
-        let mut raises = [0 as Chips; MAX_SIZES];
-        let mut n = 0;
-        if let Some(range) = legal.raise {
-            let max_bet = state.max_bet();
-            let to_call = max_bet - state.bets()[seat];
-            let pot_after_call = (state.pot() + to_call) as f64;
-            for &size in self.sizes(state.street(), raises_this_street(state)) {
-                let target = match size {
-                    Size::Pot(share) => max_bet as f64 + share * pot_after_call,
-                    Size::Times(_) if max_bet == 0 => continue,
-                    Size::Times(times) => times * max_bet as f64,
-                    Size::AllIn => range.max_to as f64,
-                };
-                let to = target
-                    .round()
-                    .clamp(range.min_to as f64, range.max_to as f64)
-                    as Chips;
-                if n < MAX_SIZES && !raises[..n].contains(&to) {
-                    raises[n] = to;
-                    n += 1;
-                }
-            }
-            raises[..n].sort_unstable();
-        }
         // Heads-up, the first decision before the flop is the small blind's: calling
         // there is the limp.
         let limp = state.street() == Street::Preflop && state.history().is_empty();
-        if legal.fold {
-            out.push(Action::Fold);
-        }
-        if legal.check {
-            out.push(Action::Check);
-        }
-        if legal.call.is_some() && (self.limp || !limp || n == 0) {
-            out.push(Action::Call);
-        }
-        out.extend(raises[..n].iter().map(|&to| Action::RaiseTo(to)));
+        offer(
+            state,
+            self.sizes(state.street(), raises_this_street(state)),
+            self.limp || !limp,
+            out,
+        );
     }
+}
+
+/// The actions for the player to act in `state` with `sizes` as the raises on offer,
+/// appended to `out`: fold (when there is a bet to call), check, call, then the raises
+/// from the smallest to the largest, each in whole chips, pushed into the legal range,
+/// and offered once. The call is left out when `may_call` is false and some raise is on
+/// offer (how a menu takes the limp away). Nothing is appended once the hand is over.
+pub(crate) fn offer(state: &State, sizes: &[Size], may_call: bool, out: &mut Vec<Action>) {
+    let Some(seat) = state.current_player() else {
+        return;
+    };
+    let legal = state.legal_actions();
+    let mut raises = [0 as Chips; MAX_SIZES];
+    let mut n = 0;
+    if let Some(range) = legal.raise {
+        let max_bet = state.max_bet();
+        let to_call = max_bet - state.bets()[seat];
+        let pot_after_call = (state.pot() + to_call) as f64;
+        for &size in sizes {
+            let target = match size {
+                Size::Pot(share) => max_bet as f64 + share * pot_after_call,
+                Size::Times(_) if max_bet == 0 => continue,
+                Size::Times(times) => times * max_bet as f64,
+                Size::AllIn => range.max_to as f64,
+            };
+            let to = target
+                .round()
+                .clamp(range.min_to as f64, range.max_to as f64) as Chips;
+            if n < MAX_SIZES && !raises[..n].contains(&to) {
+                raises[n] = to;
+                n += 1;
+            }
+        }
+        raises[..n].sort_unstable();
+    }
+    if legal.fold {
+        out.push(Action::Fold);
+    }
+    if legal.check {
+        out.push(Action::Check);
+    }
+    if legal.call.is_some() && (may_call || n == 0) {
+        out.push(Action::Call);
+    }
+    out.extend(raises[..n].iter().map(|&to| Action::RaiseTo(to)));
 }
 
 /// How many bets and raises have been made on the street `state` is on.

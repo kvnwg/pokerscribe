@@ -3400,6 +3400,44 @@ the Phase 7 - 8 job. A paired match against the blueprint with 4 times larger pr
 (`search pair`) is kept as a noted option, not run and not costed. With `--preflop on` and no
 preflop tables the agent refuses to load, so a run can't pass with the search silently off.
 
+## Phase 8: the plan (29 Nov 2026)
+
+Pre-registered in `runs/phase8/README.md`, nothing run on a rented machine and nothing spent.
+Written by a worker session for Manager Fred. Built for it and tested here: six-max menus and a tree count in `abstract_game`
+(`TableMenus`, `count_table`, `uniform_traversal`, `TableGame`), and `--players` for
+`blueprint size` and `blueprint bench`.
+
+**Sizing** at 100 big blinds, 169 buckets preflop and 200 after (`runs/phase8/sizing.jsonl`):
+
+| Menu | Information sets | Slots | Memory today, fresh / after a resume | Dense (Pluribus's layout) |
+| --- | ---: | ---: | ---: | ---: |
+| `six-lean` | 1.385B | 2.94B | 69.7 / 104.0 GB | 11.9 GB |
+| `six-rich` | 8.55B | 17.98B | 491 / 491 GB | 72.4 GB |
+| `six-wide` | 20.7B | 44.27B | 1,081 / 1,631 GB | 177.8 GB |
+
+The memory model gives 5.2 and 7.3 GB for the Phase 6 game, which measured 5.06 and 7.22.
+
+**Speed** (`runs/phase8/bench.jsonl`, 4 Xeon cores here, the Phase 6 training settings):
+`six-lean` 2.37M states a second on 1 thread and 9.86M on 4, against heads-up `rich` 2.71M and
+10.65M, so 0.87 to 0.93 of heads-up per thread; 382 to 526 states an iteration, rising.
+Projected on a c4a-highcpu-64: 1.9e8 states a second (1.1e8 to 2.2e8).
+
+**Work and cost**: four estimates, 2.4e12 to 1.7e13 states, 3 to 42 hours to the point (7 to
+12 hours, $11 to $19, for the two central ones), up to twice that to the stage where the stop
+rule can say stop. Calibration about $15, cap $20; full run cap $55 (with the gate's repeats);
+$75 for Phase 8a. Both caps still to approve.
+
+**Decisions (Kevin, 29 Nov 2026, relayed by Manager Fred)**:
+
+1. **The gate in Phase 6's shape**, replacing the roadmap's first wording ("each checkpoint beats
+   the last by 2.5 SE; exploiters win little; beats B0 six-max"): the last checkpoint beats the
+   first by 2.5 SE in six-max duplicate; no checkpoint loses to the one before by 2.5 SE; BR6 (a
+   best response in the abstract game) wins less against the last than against the first by 2.5
+   SE; the last beats B0 six-max in the arena and on the held-out tables; each repeated on fresh
+   seeds. Exact numbers in `runs/phase8/README.md`, "The gate" (sized at 3 bb/100 between
+   checkpoints and 10 against B0, seeds 8001 to 8651). The roadmap's row 8 now reads this way.
+2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
