@@ -1,6 +1,6 @@
 """Benchmark card recognition on synthetic cards drawn with held-out fonts.
 
-    python tools/eval_cards.py [n_strips]
+    python tools/eval_cards.py [n_strips] [seed]
 
 Prints accuracy, how many wrong reads would be shown as known (the number that
 matters: it should be ~0), and score statistics used to calibrate confidence.
@@ -44,7 +44,7 @@ def make_strip(rng: random.Random, fonts):
 
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
-    rng = random.Random(42)
+    rng = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 42)
     fonts = held_out_rank_fonts()
     rec = CardRecognizer(threshold=0.70)
     total = found = correct = shown_wrong = shown = 0

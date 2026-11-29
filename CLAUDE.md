@@ -59,7 +59,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
 - `vision/`: the vision engine package `pokerscribe_vision` (API, JSON schema, checks, scoring,
   diagnostic report, own tests, `vision/bench/run.py` benchmark). Design and roadmap:
-  `docs/research/VISION_ENGINE.md`; baseline: `docs/research/runs/vision/baseline.md`. Rerun the
+  `docs/research/VISION_ENGINE.md`; training guide: `docs/research/VISION_TRAINING.md`; baseline:
+  `docs/research/runs/vision/baseline.md`. Rerun the
   benchmark on the same seed after any reader change.
 - `app/interact/`: clicks and keys in our own programs only; no backend for the system pointer or
   keyboard, and none is to be added (rule 4). `docs/research/INTERACT.md`.

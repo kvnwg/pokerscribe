@@ -7,7 +7,12 @@ from fonts that contain the card suit symbols plus parametric drawings.
 The fonts used here deliberately differ from the held-out fonts used by the
 synthetic test tables (see app/tests/synthetic.py).
 
-    python tools/build_templates.py
+    python tools/build_templates.py            # everything, from the fonts on this machine
+    python tools/build_templates.py --extend   # add EXTRA_RANK_FONTS to the shipped rank.npz
+
+--extend keeps every shipped template (some were built from fonts this machine may not have)
+and adds the extra fonts' ranks. No extra font may share a design with a held-out font
+(HELD_OUT_FAMILIES): the benchmarks on those fonts are the measure of generalisation.
 """
 import math
 import os
@@ -29,6 +34,20 @@ RANK_FONTS = [
     "texgyreheros-bold.otf", "texgyretermes-bold.otf", "texgyrepagella-bold.otf", "ArchivoBlack-Regular.ttf",
     "Carlito-Bold.ttf", "Caladea-Bold.ttf", "Arial Bold.ttf", "Verdana Bold.ttf", "Georgia Bold.ttf",
 ]
+# Added 29 Nov 2026 (docs/research/VISION_TRAINING.md): styles the first set lacked. Ball-terminal
+# serifs (a serif J with a round hook was read as 4), monospace, condensed, more weights.
+EXTRA_RANK_FONTS = [
+    "texgyrebonum-bold.otf", "texgyrebonum-regular.otf", "lmroman10-bold.otf", "lmroman10-regular.otf",
+    "JetBrainsMono-Bold.ttf", "FreeMonoBold.ttf", "LiberationMono-Bold.ttf", "DejaVuSansMono-Bold.ttf",
+    "texgyreheroscn-bold.otf", "Inter-SemiBold.otf", "Inter-ExtraBold.otf", "Carlito-Regular.ttf",
+    "Caladea-Regular.ttf", "LiberationSerif-Regular.ttf", "texgyretermes-regular.otf", "texgyrepagella-regular.otf",
+    "FreeSerif.ttf", "texgyrecursor-bold.otf",
+]
+# Designs of the held-out rank fonts (app/tests/synthetic.py), in every weight and under other
+# names: never templates.
+HELD_OUT_FAMILIES = ["adventor", "urwgothic", "avantgarde", "schola", "c059", "centuryschoolbook", "gillius", "loma",
+                     "lmsans", "latinmodernsans", "crimson", "arial"]
+
 SUIT_FONTS = ["DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSerif.ttf", "DejaVuSerif-Bold.ttf",
               "ipag.ttf", "NotoSansCJK-Regular.ttc", "Apple Symbols.ttf", "Arial Unicode.ttf"]
 RANK_CHARS = {"A": "A", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9",
@@ -95,12 +114,51 @@ def downsample_threshold(mask: np.ndarray, target_h: int) -> np.ndarray:
     return small > 0.5
 
 
+def _rank_masks(path: str):
+    for label, text in RANK_CHARS.items():
+        for size in SIZES:
+            mask = render_text(text, path, 110)
+            if size != 110:
+                mask = downsample_threshold(mask, size)
+            res = normalize_mask(mask)
+            if res is not None:
+                yield label, res
+
+
+def extend() -> None:
+    """Add EXTRA_RANK_FONTS to the shipped rank templates, keeping every one already there."""
+    path = TEMPLATE_DIR / "rank.npz"
+    data = np.load(path, allow_pickle=False)
+    norms, aspects, labels = list(data["norms"]), list(data["aspects"]), [str(x) for x in data["labels"]]
+    seen = {(lab, n.tobytes()) for lab, n in zip(labels, norms)}
+    before = len(labels)
+    for name in EXTRA_RANK_FONTS:
+        key = name.lower().replace("-", "").replace(" ", "")
+        if any(f in key for f in HELD_OUT_FAMILIES):
+            raise SystemExit(f"{name} shares a design with a held-out font")
+        fp = find_font(name)
+        if not fp:
+            print(f"missing font, skipped: {name}")
+            continue
+        for label, (norm, aspect) in _rank_masks(fp):
+            img = (np.clip(norm, 0, 1) * 255).astype(np.uint8)
+            if (label, img.tobytes()) in seen:
+                continue
+            seen.add((label, img.tobytes()))
+            norms.append(img)
+            aspects.append(np.float32(aspect))
+            labels.append(label)
+    np.savez_compressed(path, norms=np.stack(norms).astype(np.uint8), aspects=np.asarray(aspects, np.float32),
+                        labels=np.asarray(labels))
+    print(f"rank: {before} -> {len(labels)} templates")
+
+
 def main():
     for kind in ("rank", "suit"):
         shutil.rmtree(TEMPLATE_DIR / kind, ignore_errors=True)
     counts = {"rank": 0, "suit": 0}
     used = []
-    for name in RANK_FONTS:
+    for name in RANK_FONTS + EXTRA_RANK_FONTS:
         path = find_font(name)
         if not path:
             continue
@@ -149,4 +207,7 @@ if __name__ == "__main__":
     import app.vision.glyphs as g
 
     g.MAX_LEARNED_PER_LABEL = 10**6  # no pruning for shipped templates
-    main()
+    if "--extend" in sys.argv[1:]:
+        extend()
+    else:
+        main()

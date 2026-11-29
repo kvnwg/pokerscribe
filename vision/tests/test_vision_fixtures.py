@@ -17,8 +17,9 @@ from pokerscribe_vision import VisionConfig, create_engine, score_frame
 FIXTURES = Path(__file__).parent / "fixtures"
 CARDS = ("hero_card", "board_card", "shown_card")
 NUMBERS = ("stack", "bet", "pot")
-# cards read right of those on the table, on 29 Nov 2026 (cold: no learned deck)
-CARD_FLOOR = {"cad_decimal_flop": 1, "cad_decimal_preflop": 2}
+# cards read right of those on the table (cold: no learned deck). The flop's two jacks in a
+# serif font were unknown until the rank fonts were widened (docs/research/VISION_TRAINING.md, log)
+CARD_FLOOR = {"cad_decimal_flop": 3, "cad_decimal_preflop": 2}
 
 needs_ocr = pytest.mark.skipif(not RapidOcrEngine.available(), reason="RapidOCR not installed")
 

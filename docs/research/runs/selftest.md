@@ -345,3 +345,12 @@ Own fonts on the fixed code (c91bcd4), same seeds, to check nothing got worse: a
 portrait at six players 40/40 each, bets 3 each, as before (avatars' 4 stacks unknown are gone);
 at eight players avatars 26/26 and portrait 26/26, bets 2 each, acting seat not read 19/216 and
 0/216, as before (avatars' 2 stacks unknown are gone).
+
+## Wider rank templates (29 Nov)
+
+`python tools/selftest.py --hands 20 --seed 3 --drop 0.1`, all twelve layouts, with the rank
+templates before and after 18 fonts were added (`docs/research/VISION_TRAINING.md`, log). Same
+result both times: 240/240 instructions the same as from the true table, no wrong card, no move
+on another player's turn, and the same misreads (green bets 4 and pot 2, portrait bets 6, eight
+pot 1, stock acting seat not read 20/132, all unrelated to cards). Cards asked about: 177 before,
+175 after (one fewer on avatars and on eight).
