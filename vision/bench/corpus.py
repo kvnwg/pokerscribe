@@ -114,6 +114,54 @@ def random_view(rng: random.Random, lay: Layout, hand_no: int) -> TableView:
                      timer_left=rng.uniform(0.2, 0.9))
 
 
+def preflop_view(rng: random.Random, lay: Layout, hand_no: int) -> Tuple[TableView, Dict[int, str]]:
+    """A table before the flop with the action played in order: blinds posted, then from the
+    first player to act each one folds, calls (limps) or raises, up to a random point in the
+    orbit. Returns the view and each seat's true role ("small_blind", "big_blind", "call",
+    "raise"; folded players without chips in front have none)."""
+    n = seat_count(lay)
+    deck = DECK[:]
+    rng.shuffle(deck)
+    hero = [deck.pop(), deck.pop()]
+    button = rng.randrange(n)
+    sb, bb = (button, (button + 1) % n) if n == 2 else ((button + 1) % n, (button + 2) % n)
+    stacks = [float(rng.randrange(40, 400)) for _ in range(n)]
+    bets = [0.0] * n
+    bets[sb], bets[bb] = 1.0, 2.0
+    roles = {sb: "small_blind", bb: "big_blind"}
+    folded: set = set()
+    current = 2.0
+    first = (bb + 1) % n
+    order = [(first + k) % n for k in range(n)]  # first to act ... the big blind last
+    stop = rng.randrange(0, n + 1)
+    for seat in order[:stop]:
+        r = rng.random()
+        if seat != 0 and r < 0.4:
+            folded.add(seat)
+        elif r < 0.75 or bets[seat] >= stacks[seat]:
+            if current > bets[seat]:
+                bets[seat] = current
+                roles[seat] = "call"
+        else:
+            current = float(min(stacks[seat], max(current + 2, round(current * rng.choice([2.0, 2.5, 3.0])))))
+            bets[seat] = current
+            roles[seat] = "raise"
+    for i in range(n):
+        bets[i] = min(bets[i], stacks[i])
+        stacks[i] -= bets[i]
+    for i in folded:
+        if bets[i] == 0:
+            roles.pop(i, None)
+    live = [s for s in order[stop:] + order[:stop] if s not in folded]
+    acting = live[0] if live else None
+    seats = [SeatView(NAMES[i], round(stacks[i], 2), round(bets[i], 2), has_cards=i not in folded) for i in range(n)]
+    buttons: List[str] = []
+    if acting == 0:
+        buttons = _buttons(lay, max(0.0, max(bets) - bets[0]), max(bets), stacks[0], bets[0])
+    view = TableView(seats, hero, [], 0.0, button, acting, buttons, hand_no=hand_no, timer_left=rng.uniform(0.2, 0.9))
+    return view, roles
+
+
 def truth_of(view: TableView, lay: Layout, meta: dict) -> dict:
     u = lay.unit
     seats = []
