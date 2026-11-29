@@ -3346,8 +3346,7 @@ still to plan and run.
 ## Phase 8: the plan (29 Nov 2026)
 
 Pre-registered in `runs/phase8/README.md`, nothing run on a rented machine and nothing spent.
-Written by a worker session for Manager Fred; Kevin decides the menu, the gate's wording and the
-caps. Built for it and tested here: six-max menus and a tree count in `abstract_game`
+Written by a worker session for Manager Fred. Built for it and tested here: six-max menus and a tree count in `abstract_game`
 (`TableMenus`, `count_table`, `uniform_traversal`, `TableGame`), and `--players` for
 `blueprint size` and `blueprint bench`.
 
@@ -3368,12 +3367,19 @@ Projected on a c4a-highcpu-64: 1.9e8 states a second (1.1e8 to 2.2e8).
 
 **Work and cost**: four estimates, 2.4e12 to 1.7e13 states, 3 to 42 hours to the point (7 to
 12 hours, $11 to $19, for the two central ones), up to twice that to the stage where the stop
-rule can say stop. Calibration about $15, cap $20; full run cap $45; $65 for Phase 8a.
+rule can say stop. Calibration about $15, cap $20; full run cap $55 (with the gate's repeats);
+$75 for Phase 8a. Both caps still to approve.
 
-**Gate**: the roadmap's wording with exact numbers (every 4x pair of checkpoints at z ≥ 2.5
-sized at 3 bb/100; BR6, a best response in the abstract game, wins less against the last
-checkpoint than the first by 2.5 SE; the last checkpoint beats B0 six-max in the arena and on
-the held-out tables), and a proposed wording in Phase 6's shape. Seeds 8001 to 8651.
+**Decisions (Kevin, 29 Nov 2026, relayed by Manager Fred)**:
+
+1. **The gate in Phase 6's shape**, replacing the roadmap's first wording ("each checkpoint beats
+   the last by 2.5 SE; exploiters win little; beats B0 six-max"): the last checkpoint beats the
+   first by 2.5 SE in six-max duplicate; no checkpoint loses to the one before by 2.5 SE; BR6 (a
+   best response in the abstract game) wins less against the last than against the first by 2.5
+   SE; the last beats B0 six-max in the arena and on the held-out tables; each repeated on fresh
+   seeds. Exact numbers in `runs/phase8/README.md`, "The gate" (sized at 3 bb/100 between
+   checkpoints and 10 against B0, seeds 8001 to 8651). The roadmap's row 8 now reads this way.
+2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
 
 ## Research notes (paraphrased, with sources)
 

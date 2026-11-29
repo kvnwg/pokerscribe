@@ -1,10 +1,19 @@
 # Phase 8: six-max blueprint and search (Pluribus), the plan
 
 Pre-registered 29 Nov 2026, before any six-max run. Written by a worker session for Manager
-Fred. Nothing has been launched and nothing spent. **Kevin decides**: the menu (section 1), the
-gate's wording (section 4), the calibration and its $20 cap (section 5), and the full run's cap
-(section 6). B0, the rules and the roadmap's gate are unchanged here; section 4 proposes wording
-only.
+Fred. Nothing has been launched and nothing spent. B0 and the rules are unchanged.
+
+**Kevin's decisions, 29 Nov 2026** (relayed by Manager Fred):
+
+1. **The gate in Phase 6's shape** (section 4, "The gate"): the last checkpoint beats the first by
+   2.5 SE; no checkpoint loses to the one before by 2.5 SE; BR6 wins less against the last than
+   against the first by 2.5 SE; the last beats B0 in the arena and on the held-out tables; each
+   repeated on fresh seeds. It replaces the roadmap's first wording (row 8 of
+   `docs/research/README.md`, changed to match).
+2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
+
+Still to approve: the calibration and its $20 cap (section 5), and the full run's cap (section
+6). No cloud spending until then.
 
 The sizing comes from tools built for this plan and tested here: `blueprint size --players 6`
 and `blueprint bench --players 6` (`engine/crates/blueprint/README.md`), on the six-max table
@@ -31,8 +40,8 @@ game in `abstract_game` ("Tables of 2 to 6 players" in `engine/crates/abstract_g
 - **Evaluation**: six-max duplicate in the arena with AIVAT (after a six-max check), a
   best-response exploiter in the abstract game (BR6; LBR is heads-up only), B0 six-max in the
   arena, and the held-out tables in the simulator.
-- **Calibration**: about $15, cap $20. **Full run**: cap $45 on top (training to the stop rule
-  and the gate's evaluation), $65 for Phase 8a in all.
+- **Calibration**: about $15, cap $20. **Full run**: cap $55 on top (training to the stop rule
+  and the gate's evaluation with its repeats), $75 for Phase 8a in all. Both still to approve.
 - **To build first** (none of it built in this PR): the six-max trainer and strategy file, a
   six-max blueprint agent, a parallel export, huge pages, B0 six-max, a blueprint seat in the
   simulator, BR6 ("What must be built", section 2).
@@ -69,11 +78,11 @@ of them met in training [PS]. Our comparable count is the actions summed over th
 points (the slots before buckets; 413M of them at 200 buckets and 4 bytes is the 330 GB that fits
 Pluribus's 512 GB): `six-wide` 221M, `six-rich` 90M, `six-lean` 14.7M.
 
-**Recommendation: `six-lean` first.** It fits today's store on a 128 GB machine, so the first
-six-max run needs no new memory layout; the trainer, the agent and every measure built for it
-carry over to bigger menus unchanged. Phase 5 found that more sizes, not more buckets, lowered
-LBR, so `six-rich` is the natural second run (it needs the dense layout, "What must be built"),
-decided on this run's results.
+**`six-lean` first (Kevin, 29 Nov 2026).** It fits today's store on a 128 GB machine, so the
+first six-max run needs no new memory layout; the trainer, the agent and every measure built for
+it carry over to bigger menus unchanged. Bigger menus come only if measured to help: Phase 5
+found that more sizes, not more buckets, lowered LBR, so `six-rich` is the natural second run,
+and it needs the dense layout ("What must be built"), which waits until then.
 
 What moves the size (`examples/table_sizes.rs` on variants of the menus above):
 
@@ -237,7 +246,7 @@ Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work 
 | B7 | B0 six-max: lineups of one blueprint and five B0, one B0 and five blueprints | `tools/b0_arena.py` | The gate's B0 condition |
 | B8 | A blueprint seat in the simulator, compared with B0 in the same seat on the same seeds | `tools/simulate.py`, `tools/compare.py` | The held-out tables |
 | B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
-| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean` |
+| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
 
 ## 3. Search for six-max (Phase 8b)
 
@@ -354,32 +363,29 @@ Phase 6 shows why not every doubling: late in the run each doubling gained less,
 bb/100 for 256M against 128M (z +3.0), +3.4 ± 2.2 for 512M against 256M (z +1.5), +2.3 ± 2.1
 for 1,024M against 512M (z +1.1). A 4x step adds two doublings' gains.
 
-### The gate as the roadmap states it, with exact numbers
+### The gate (Kevin, 29 Nov 2026)
 
-Roadmap row 8: "Each checkpoint beats the last by 2.5 SE in six-max duplicate; exploiters win
-little; beats B0 six-max." Read exactly:
+> The last checkpoint beats the first by 2.5 SE in six-max duplicate, and no checkpoint loses to
+> the one before by 2.5 SE. BR6 wins less against the last checkpoint than against the first by
+> 2.5 SE. The last checkpoint beats B0 six-max by 2.5 SE, in the arena and on the held-out
+> tables. Each is repeated on fresh seeds.
+
+Pre-registered here, before the run:
 
 | Condition | Exactly |
 | --- | --- |
-| C1, each checkpoint beats the last | Every pair of consecutive gate checkpoints (above), newer among five of the older: the newer wins at z ≥ 2.5, read on AIVAT if its check passed, else on the plain figure. Deals: a sizing match of 4,000 deals (64M among five 16M, seeds 8001 on) gives the sd a deal; then N = (2.5 x 100 x sd / (6 x 3))² for every pair, the deals for 2.5 SE at an edge of 3 bb/100, rounded up to 1,000, at least 20,000; seeds 8101 on, the same deals for every pair |
-| C2, exploiters win little | BR6 against the last checkpoint wins less than BR6 against the first (16M), by 2.5 SE of the paired difference on the same deals; BR6 against the middle gate checkpoint reported. "Little" has no number in the roadmap; this reads it as "falls clearly" |
-| C3, beats B0 six-max | The last checkpoint among five B0: z ≥ 2.5 on the gate's match (above, the plain figure, as Phase 6's B0 match), and the repeat on fresh seeds; and on the held-out tables, the blueprint minus B0 in the app's seat at z ≥ 2.5 on the four pooled |
+| G1, the last beats the first | The last gate checkpoint among five of the first (16M): z ≥ 2.5, read on AIVAT if its check passed, else on the plain figure. Deals: a sizing match of 4,000 deals (64M among five 16M, seeds 8001 on) gives the sd a deal; then N = (2.5 x 100 x sd / (6 x 3))², the deals for 2.5 SE at an edge of 3 bb/100, rounded up to 1,000, at least 20,000; seeds 8101 on. Repeat: the same N on seeds 8151 on |
+| G2, no checkpoint loses to the one before | Every pair of consecutive gate checkpoints, the newer among five of the older, the same N deals on seeds 8101 on: no pair at z ≤ -2.5; every pair's figure reported. Repeat: every pair again on seeds 8151 on |
+| G3, BR6 wins less against the last | BR6 trained against the first and against the last checkpoint (training seed 1, 10 minutes a seat on 64 threads), each among five of the file it was trained against, 20,000 deals on seeds 8401 on: its win against the last is lower than against the first by 2.5 SE of the paired difference (the same deals). BR6 against the middle gate checkpoint reported. Repeat: BR6 trained again with training seed 2, deals on seeds 8451 on |
+| G4, the last beats B0 | Arena: the last checkpoint among five B0, N deals from a sizing match (4,000 deals, seeds 8201 on) at an edge of 10 bb/100, N = (2.5 x 100 x sd / (6 x 10))², rounded up to 1,000, at least 10,000; seeds 8301 on; z ≥ 2.5 on the plain figure, as Phase 6's B0 match; repeat on seeds 8351 on. Held-out tables: the blueprint minus B0 in the app's seat, the four held-out tables pooled, 20,000 hands a table on seeds 8501 on, z ≥ 2.5 on the "replayed 6 times" figure; repeat on seeds 8551 on |
+| Reported, not judged | The reversed lineups (one first among five last, one B0 among five blueprints), each table on its own, the tuning tables `stations` and `mixed` (the limp check of section 1) |
 | Fixed once the run starts | The seeds, the deals, the sizing rules, the edges (3 and 10 bb/100), which files are checkpoints, the stop rule. A result that misses is not run again with more deals or other seeds; a new test is a new pre-registration in `experiments.md` |
 
-**The risk in C1 as written**: near convergence each 4x step gains less, and an edge of 3
-bb/100 is an assumption, not a measurement. A run can be good and still fail C1 at its last
-pair, as Phase 6's doublings would have.
-
-### Proposed wording (Kevin decides)
-
-> The last checkpoint beats the first by 2.5 SE in six-max duplicate (the last among five of
-> the first), and no gate checkpoint loses to the one before by 2.5 SE (every pair measured and
-> reported). BR6 wins less against the last checkpoint than against the first by 2.5 SE. The
-> last checkpoint beats B0 six-max by 2.5 SE, one blueprint among five B0 in the arena and in
-> the app's seat on the held-out tables, each repeated on fresh seeds.
-
-The same shape as Phase 6's accepted gate, with the exploiter and the held-out tables that rule
-1 and `CLAUDE.md` ask for.
+**The wording it replaces.** Roadmap row 8 first read "Each checkpoint beats the last by 2.5 SE
+in six-max duplicate; exploiters win little; beats B0 six-max". Near convergence each step gains
+too little for 2.5 SE, as Phase 6's late doublings did (z +1.5 and +1.1 above), so a good run
+could fail it at its last pair, and "little" had no number. The new gate has Phase 6's shape,
+with the exploiter and the held-out tables that rule 1 and `CLAUDE.md` ask for.
 
 ## 5. The calibration run (cap $20, for Kevin to approve)
 
@@ -392,7 +398,7 @@ was: if it projects well, the full run carries on from its checkpoint. After B1 
 | Train for 6 hours, to the 4,096M stage or a little past it at the central speed (1,024M takes under an hour): speed, states an iteration, memory as the table fills, save and export times, the change curve over 9 stages or more | 6 h | $9.17 |
 | A resume from the last checkpoint: memory after the resume, against the 104 GB above | 0.25 h | $0.38 |
 | Huge pages, ABBA (plain, huge, huge, plain), 10 minutes each from the same checkpoint | 0.75 h | $1.15 |
-| Arena on the stage files: the AIVAT check's identical agents (5,000 deals, a dry run; the check itself is part of the gate), sd a deal for C1 sizing (64M among five 16M, 4,000 deals), arena speed | 1 h | $1.53 |
+| Arena on the stage files: the AIVAT check's identical agents (5,000 deals, a dry run; the check itself is part of the gate), sd a deal for the G1 and G2 sizing (64M among five 16M, 4,000 deals), arena speed | 1 h | $1.53 |
 | BR6 on one file (the 64M file), one seat for 10 minutes and the arena match: its speed and memory | 0.5 h | $0.77 |
 | Bucket and downloads (the summary, logs, one strategy file) | | about $1 |
 | **In all** | **about 9 h** | **about $14.80; cap $20** |
@@ -407,7 +413,7 @@ It decides:
 4. **The change curve** over the stages it reaches: falling, and by what factor a doubling,
    gives the stage where the stop rule can first say stop. At the low estimate (W1) the stop
    rule may already say stop inside the calibration.
-5. **The gate's sizes**: the sd a deal for C1 and the arena's hands a second, so the gate's
+5. **The gate's sizes**: the sd a deal for G1 and G2, and the arena's hands a second, so the gate's
    evaluation can be costed.
 
 A budget stop at the cap keeps the last checkpoint, as Phase 6's did.
@@ -423,14 +429,16 @@ at the next and Kevin decides, as in Phase 6. Then the gate's evaluation on the 
 | --- | ---: | ---: |
 | Training after the calibration (W2 to W3 at the central speed, to the stop stage at most twice the point, minus the calibration's 6 h) | 0.9 to 18.3 h, $1.38 to $27.97 | to `until` at the slow speed: 43.6 h, $66.64 |
 | Stage pauses with B3 | $0.50 | $1 |
-| The gate's evaluation: C1 (4 to 6 pairs), the AIVAT check, BR6 on three files, B0 (sizing, gate, repeat), the held-out and tuning tables | 6 h, $9.20 | 10 h, $15.30 |
+| The gate's evaluation: the AIVAT check (0.5 h); G1 and G2, 4 to 6 pairs, and their repeat (3 h); BR6 trained on three files and twice more for the repeat, with its matches (5.5 h); B0, sizing, gate and repeat (1 h); the held-out tables and their repeat, the tuning tables (3.5 h) | 13.5 h, $20.63 | 20 h, $30.57 |
 | Bucket for a month, downloads | $5 | $6 |
-| **The full run** | **$16 to $43** | **$89** |
+| **The full run** | **$28 to $54** | **$104** |
 
-**Suggested cap: $45 for the full run** (after the calibration's $20 cap), so $65 for Phase 8a in
-all. It covers both central estimates to their stop stage, overshoot included, and the gate; it
-does not cover the high one. At the cap the run stops and keeps its last checkpoint and its
-strategy file, and going on is Kevin's decision, not the cap's.
+**Suggested cap: $55 for the full run** (after the calibration's $20 cap), so $75 for Phase 8a in
+all. It covers both central estimates to their stop stage, overshoot included, and the gate with
+its repeats; it does not cover the high one. At the cap the run stops and keeps its last
+checkpoint and its strategy file, and going on is Kevin's decision, not the cap's. (The first
+version of this plan suggested $45 and $65; the repeats on fresh seeds in Kevin's gate add about
+$11 of evaluation.)
 
 Later runs, for scale (dense layout, central speed, W2's rate): `six-rich` about 2,700 core hours,
 42 hours on a c4a-highcpu-64 ($64); `six-wide` about 6,650, 104 hours on a c4a-standard-64
