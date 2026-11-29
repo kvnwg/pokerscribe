@@ -236,6 +236,8 @@ def _without_button(b: TextBox, discs) -> TextBox:
         dcx, dcy = x + w / 2.0, y + h / 2.0
         if abs(dcy - b.cy) >= 0.6 * b.h:
             continue
+        if x - 0.25 * b.h <= b.x and b.right <= x + w + 0.25 * b.h:
+            continue  # the text lies inside the disc: the box's own number (a level in a gold box), no button
         at_end = b.right - 1.3 * b.h <= dcx <= b.right + 0.3 * b.h
         at_start = b.x - 0.3 * b.h <= dcx <= b.x + 1.3 * b.h
         if at_end and at_start:  # a short box ("D19"): the end the disc is nearer

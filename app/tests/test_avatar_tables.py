@@ -311,6 +311,19 @@ def test_the_dealer_button_beside_a_level_badge(rec):
 
 
 @needs_ocr
+def test_a_level_badge_holding_its_number_is_not_the_dealer_button(rec):
+    """A newcomer, Dorian, sat down at the lower left: his gold level box ("34") was taken for
+    the dealer button touching an amount, the "3" dropped as the button's, and the "4" left
+    beside the box read as a bet (the box before it looked like a chip): a raise to 4, so
+    RAISE TO 6 where the true table says RAISE TO 5."""
+    view = table(bets={3: 1, 4: 2}, button=2, acting=0, hero_cards=("Qh", "Ah"), buttons=["Fold", "Call $2", "Raise"])
+    view.seats[1].name = "Dorian"
+    res, seats = read(rec, view, "levels")
+    assert [bet(seats[i]) for i in range(6)] == [0, 0, 0, 1, 2, 0]
+    assert res.state.to_call.value == 2
+
+
+@needs_ocr
 def test_your_hand_strength_is_not_your_name(rec):
     """"High Card" beside your picture, over your stack, was taken for your name."""
     res, seats = read(rec, table(bets={0: 1, 1: 2}, button=5, acting=0, hero_cards=("2s", "8h"),
