@@ -44,6 +44,13 @@ target/release/search leaf --strategy $S --deals 16000000 --seed 7 [--lanes 16]
 # search against the blueprint: duplicate deals, all-in equity, bb/100 with its SE
 target/release/search match --strategy $S --deals 3000 --seed 7101 --threads 4 --out h2h.json
 
+# two search agents: side B's settings as --b-NAME (here f16 values, once that option exists);
+# --leaf FILE names the leaf tables in any command (by default $S.leaf)
+target/release/search match --strategy $S --deals 2000 --seed 8001 --against search --b-flop-iterations 200 --out ab.json
+
+# one decision a JSON line on stdin, for tools/slumbot (search::serve has the protocol)
+target/release/search serve --strategy $S --leaf $S.leaf --threads 8
+
 # LBR against either agent; compare two runs on the same deals (paired)
 target/release/search lbr --strategy $S --agent search --setting fcpa14 --hands 1500 --seed 7102 --out s.deals
 target/release/search lbr --strategy $S --agent blueprint --setting fcpa14 --hands 1500 --seed 7102 --out b.deals

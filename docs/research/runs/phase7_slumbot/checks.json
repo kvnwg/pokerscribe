@@ -1,0 +1,15 @@
+{
+ "stage": "checks",
+ "strategy": "/opt/pscloud/bundle/files/strategy-512000000.bps",
+ "tables": "/opt/pscloud/bundle/files/k200",
+ "leaf": {"deals": 16000000, "seed": 7, "lanes": 16, "part_nodes": 256, "parts": 34},
+ "agent": ["--leaf-choice", "both", "--play", "average",
+           "--flop-iterations", "400", "--turn-iterations", "300", "--river-iterations", "1000",
+           "--prune", "0.001"],
+ "threads": 0,
+ "reproduce": {"deals": 2000, "seed": 7601,
+               "reference": "/opt/pscloud/bundle/files/match-01.json"},
+ "layout": null,
+ "preflop": null,
+ "f16": null
+}

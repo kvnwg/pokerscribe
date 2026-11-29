@@ -3343,6 +3343,110 @@ So search passes the gate's first condition and the promotion checks against the
 gate's other two conditions, a luck-adjusted Slumbot match and the GTO Wizard Benchmark, are
 still to plan and run.
 
+## Phase 7: the Slumbot match and the bundled checks, the plan (29 Nov 2026)
+
+Pre-registered: written and committed before any run, any Slumbot request or any launch. The
+runbook is `runs/phase7_slumbot/README.md`; `runs/phase7_slumbot/checks.json` and
+`slumbot.json` are this plan as the job reads it (`tools/slumbot/job.py`), and
+`runs/phase7_slumbot/slumbot_gate.py` works the job's decisions out again from the downloaded
+results. Four points wait for Kevin before the launch (the last section); the choices written
+here and in the files are the recommended ones. Rule 4: Slumbot's API is offered for testing
+bots (`tools/slumbot/README.md`); everything else is against our own agents.
+
+The gate's second condition is "a luck-adjusted Slumbot match" (the roadmap, Phase 7). The same
+setup also judges two pieces of new code, so the leaf tables are put together and the machine
+paid for once: preflop search of off-menu raises (Phase 7 - 6) and a faster leaf table layout
+with f16 leaf values (Phase 7 - 7). Neither had a PR when this was written, so each has a slot
+in `checks.json`, left empty until its PR merges; its options are then written in, before the
+launch, and nothing else changes. An empty slot is skipped.
+
+### What is played
+
+- **The gate agent**, as in "Phase 7: the plan at 200 big blinds": it512M, `Settings::default()`
+  caps, both players choosing at the leaves, each solve's average, on the 16-lane leaf tables.
+  The tables are put together from the 34 parts Phase 7 left in the bucket; no part is built.
+- Two runs on `tools/cloud` from this one plan: **the checks** on c4a-highcpu-64, then **the
+  Slumbot match** on c4a-highmem-8 (the API allows a request a second, so cores would wait).
+
+### The checks, in order
+
+| # | Check | Size | Seeds | Passes when |
+| --- | --- | --- | --- | --- |
+| 1 | Reproduce: the gate agent against the blueprint | 2,000 deals | 7601 | the same play as Phase 7's `match-01.json` |
+| 2 | Layout (slot): the same chunk with the layout option | 2,000 deals | 7601 | the same play as check 1 |
+| 3a | Preflop search (slot), no harm: the same chunk with it on | 2,000 deals | 7601 | the same play as check 1 |
+| 3b | Preflop search, LBR `b56_14` against the gate agent with and without it, paired, pooled with equal weights | 20 runs of 1,000 hands | 7401 to 7420 | z of (with minus without) at most -2.5 |
+| 3c | The same on fresh seeds | 20 runs of 1,000 hands | 7421 to 7440 | z at most -2.5 |
+| 4 | f16 values (slot): the gate agent (f32) against itself with f16, AIVAT unless a decision is unexplained | 4 chunks of 2,000 deals | 8001 to 8004 | f16's z above -2.5 and its bb/100 minus 2.5 SE above -5 |
+
+- **The same-play rule** (1, 2, 3a): the deals and seed, each agent's hands, illegal actions,
+  plain and all-in-equity figures and SEs, overall and by seat, equal (to 1e-9 for rounding),
+  AIVAT's decision counts equal, and AIVAT's figures within 1e-6 bb/100. A re-solve after a
+  cache is cleared differs in the last bits (the parallel flop solver's order of sums, 1e-16 in
+  a chance, measured while building `search serve`); the actions don't.
+- A failed reproduction ends the run: nothing else is judged and **no Slumbot match is played**
+  until the cause is found. A failed layout or preflop check keeps that option out of the
+  Slumbot match. 3b fails, 3c isn't played. f16 decides nothing for the match (it stays on f32)
+  and is played last, so the cap cuts it first.
+- Why LBR and not a head-to-head match for preflop search: neither the gate agent nor the
+  blueprint raises off the menu before the flop, so the option never acts in their matches and
+  rule 1's head-to-head test can't tell the two apart. LBR `b56_14` raises at 56 sizes.
+- Reported, not judged: the speed-up of the layout, and the gate agent's LBR on 7401 to 7410
+  beside Phase 7's own runs on those seeds.
+
+### The Slumbot match
+
+- **The agent**: the gate agent, with the layout option if check 2 passed and preflop search if
+  3a to 3c passed (`decision.json`). Turn solves on 8 threads. After the flop an off-menu size
+  of Slumbot's is re-solved with the size in the tree; before the flop the blueprint maps it onto
+  its menu (pseudo-harmonic), unless preflop search passed. An action Slumbot would refuse is
+  fixed and counted; none is expected.
+- **The draw**: the agent's chances from `search serve`, the action drawn with a number fixed by
+  the seed (9100 the pilot, 9101 the match), the hand and the decision; the log keeps both.
+- **The pilot**: 2,000 hands, never pooled. It picks, among raw chips, all-in equity, Slumbot's
+  baseline and the baseline with the all-in equity adjustment (`tools/slumbot/luck.py`, each
+  seat-balanced: the mean of the two seats' bb/100, SE 0.5 x sqrt(SE_BB^2 + SE_SB^2)), the one
+  with the smallest SE.
+- **The match**: 40,000 hands on the pilot's measure, the others reported. **Passes at z at
+  least 2.5.** "Not behind" (z above -2.5) and the edge the match could detect (2.5 SE) are
+  reported beside it. An unfinished match (the cap, a pause not resumed) is not judged.
+- **API errors**: a rejected action, a desync or an unreadable reply aborts the hand (logged,
+  not counted); three in a row end the match. An outage waits 1, 2, 4, 8, then 15 minutes
+  between tries and pauses the run after 2 hours (`paused.json`, restarted with `launch
+  --force`). A stop gives up the hand in play. All are counted in the reading.
+- At most one request a second, one hand at a time, no login, the token kept on the machine.
+
+### Costs and caps
+
+| Run | Machine | Time | Cost | Cap |
+| --- | --- | --- | --- | --- |
+| Checks, every slot filled | c4a-highcpu-64 Spot, $1.48/h | 7.4 h | $11 | $16 |
+| Checks, slots empty | the same | 0.9 h | $1.33 | $16 |
+| Slumbot, 2,000 + 40,000 hands at about 6.3 s | c4a-highmem-8 Spot, $0.31/h | 74 h | $23 | $35 |
+
+### For Kevin, before the launch
+
+1. **The pass bar.** The roadmap sets none. Recommended: z at least 2.5 (beats Slumbot), as
+   every other gate. At 40,000 hands the SE should be 4 to 8 bb/100, so a pass needs about +10
+   to +20 bb/100; Modicum's published edge is +1.1, GTO Wizard AI's +19.4. The other choices:
+   "not behind" (z above -2.5), or report only.
+2. **N**: 40,000 hands (cap $35). Or 20,000 (about $12, cap $20) or 100,000 (about $56, cap $80,
+   7.5 days).
+3. **The preflop criterion**: no harm, then LBR wins less at z at most -2.5, twice. Rule 1's
+   head-to-head test can't apply (above).
+4. **Eric Jackson**: Slumbot's site asks to be asked before a large run. Recommended: a short
+   note on the slumbot2019 issues page first.
+
+### What was built for it (29 Nov 2026)
+
+- `search serve` (`engine/crates/search/src/serve.rs`): one decision a JSON line, the agent's
+  chances exactly as the arena gets them, and the all-in equity of a finished hand. `--leaf FILE`
+  for every command, and `match --against search` with side B's own options (`--b-NAME`).
+- `tools/slumbot`: `engine.py`, `SearchBot`, `luck.py` and `job.py` (both runs), tested against
+  a fake `search` binary and a fake Slumbot (`tests/test_job.py`).
+- `tools/cloud`: `REUSE_ARTIFACTS` (another run's artifacts on the disk, never uploaded) and a
+  Python trainer with the built binary as its engine (`TRAINER_PYTHON_MODULE`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

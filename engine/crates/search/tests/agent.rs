@@ -728,3 +728,123 @@ fn the_plan_job_plays_no_match_over_the_bound() {
     assert!(!dir.join("pilot.json").exists());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// `search serve`'s answers (`search::serve::Server`): the chances the search agent plays
+/// with, the same as it gives the arena at the same decision, the same each time they are
+/// asked (also after a new hand clears the caches), with its solves reported; and a request
+/// that can't be answered gets an error, not a crash.
+#[test]
+fn the_server_answers_as_the_agent_plays() {
+    use search::serve::{action_code, Server, Table};
+    let bp = Arc::new(blueprint());
+    let leaf = Arc::new(tables(&bp, 20_000));
+    let mut agent = SearchAgent::new(Arc::clone(&bp), Some(leaf), fast());
+    agent.keep_records = true;
+    let server = Server {
+        strategy: &agent,
+        searcher: Some(&agent),
+        table: Table {
+            stack: 2_000,
+            small_blind: 50,
+            big_blind: 100,
+            button: 0,
+        },
+        info: serde_json::json!({"agent": "search"}),
+    };
+    // The hand of `hand(11, ...)`: seat 0 (the button) limps, seat 1 checks, then the flop.
+    let state = hand(11, &[Action::Call, Action::Check]);
+    let names =
+        |cs: &[u8]| -> Vec<String> { cs.iter().map(|&c| nlhe::cards::card_string(c)).collect() };
+    let me = state.current_player().unwrap();
+    let request = serde_json::json!({"cmd": "act", "seat": me,
+        "hole": names(&state.hole_cards(me)), "board": names(state.board()),
+        "actions": ["c", "k"]})
+    .to_string();
+    let a = server.answer(&request);
+    assert!(a.get("error").is_none(), "{a}");
+    let probs = a["probs"].as_array().unwrap();
+    let total: f64 = probs.iter().map(|p| p[1].as_f64().unwrap()).sum();
+    assert!((total - 1.0).abs() < 1e-6, "{a}");
+    // The arena's way: the agent at the rebuilt public state with the same hole cards.
+    let public_state = search::real::rebuild(
+        &Config::new(&[2_000, 2_000], 50, 100, 0, 0).unwrap(),
+        state.history(),
+        state.board(),
+    );
+    let mut direct = ActionProbs::new();
+    agent.action_probs(
+        &PublicState::new(&public_state),
+        state.hole_cards(me),
+        &mut direct,
+    );
+    let direct: Vec<(String, f64)> = direct
+        .as_slice()
+        .iter()
+        .filter(|(_, p)| *p > 0.0)
+        .map(|&(x, p)| (action_code(x), p))
+        .collect();
+    let served: Vec<(String, f64)> = probs
+        .iter()
+        .map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_f64().unwrap()))
+        .collect();
+    assert_eq!(served, direct);
+    // The flop was solved for the first answer, and reported once.
+    let solves = a["solves"].as_array().unwrap();
+    assert!(solves.iter().any(|s| s["street"] == "flop"), "{a}");
+    let again = server.answer(&request);
+    assert_eq!(again["probs"], a["probs"]);
+    // Solved again after a new hand: the same chances, up to the last bits that the flop
+    // solver's parallel sums can change (bit for bit with `flop_parallel` off, below).
+    assert!(server.answer(r#"{"cmd": "new_hand"}"#)["ok"] == true);
+    let resolved = server.answer(&request);
+    let close = |x: &serde_json::Value, y: &serde_json::Value| {
+        let (x, y) = (x.as_array().unwrap(), y.as_array().unwrap());
+        x.len() == y.len()
+            && x.iter().zip(y).all(|(p, q)| {
+                p[0] == q[0] && (p[1].as_f64().unwrap() - q[1].as_f64().unwrap()).abs() < 1e-12
+            })
+    };
+    assert!(close(&resolved["probs"], &a["probs"]), "{resolved} {a}");
+    let serial = SearchAgent::new(
+        Arc::clone(&bp),
+        Some(Arc::new(tables(&bp, 20_000))),
+        Settings {
+            flop_parallel: false,
+            ..fast()
+        },
+    );
+    let serial_server = Server {
+        strategy: &serial,
+        searcher: Some(&serial),
+        table: server.table,
+        info: server.info.clone(),
+    };
+    let first = serial_server.answer(&request);
+    serial_server.answer(r#"{"cmd": "new_hand"}"#);
+    assert_eq!(serial_server.answer(&request)["probs"], first["probs"]);
+    // Errors: not this seat's turn, an illegal history, a missing flop, an unknown command.
+    let other = serde_json::json!({"cmd": "act", "seat": 1 - me,
+        "hole": names(&state.hole_cards(1 - me)), "board": names(state.board()),
+        "actions": ["c", "k"]});
+    assert!(server.answer(&other.to_string())["error"].is_string());
+    let bad = serde_json::json!({"cmd": "act", "seat": 0, "hole": ["As", "Ad"], "board": [],
+                                 "actions": ["r120"]});
+    assert!(server.answer(&bad.to_string())["error"].is_string());
+    let no_flop = serde_json::json!({"cmd": "act", "seat": me,
+        "hole": names(&state.hole_cards(me)), "board": [], "actions": ["c", "k"]});
+    assert!(server.answer(&no_flop.to_string())["error"].is_string());
+    assert!(server.answer(r#"{"cmd": "dance"}"#)["error"].is_string());
+    assert!(server.answer("not json")["error"].is_string());
+    // Lines in, lines out.
+    let input = format!("{request}\n\n{{\"cmd\": \"info\"}}\n");
+    let mut out = Vec::new();
+    server.run(input.as_bytes(), &mut out).unwrap();
+    let lines: Vec<serde_json::Value> = String::from_utf8(out)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(lines.len(), 2);
+    assert!(close(&lines[0]["probs"], &a["probs"]));
+    assert_eq!(lines[1]["agent"], "search");
+}

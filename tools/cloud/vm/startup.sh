@@ -244,6 +244,21 @@ for n in json.load(open(sys.argv[1])).get("extra_files", []):
     build_trainer "$VERSION"
   fi
   chmod 755 "$ROOT$BUNDLE/trainer"
+  # TRAINER_PYTHON_MODULE: the built binary is the module's engine (PSCLOUD_ENGINE_BIN), and
+  # the trainer is the module, run from the packages under $BUNDLE/python.
+  module="$(mget python_module)"
+  if [ -n "$module" ] && [ "$(mget mode)" = "build" ]; then
+    mv -f "$ROOT$BUNDLE/trainer" "$ROOT$BUNDLE/engine-bin"
+    cat > "$ROOT$BUNDLE/trainer" <<EOF
+#!/bin/sh
+# The trainer: python3 -m $module, with the built $(mget cargo_bin) as its engine.
+export PYTHONPATH=$BUNDLE/python
+export PSCLOUD_ENGINE_BIN=$BUNDLE/engine-bin
+exec /usr/bin/python3 -m $module "\$@"
+EOF
+    chmod 755 "$ROOT$BUNDLE/trainer"
+    log "the trainer is python3 -m $module, its engine $BUNDLE/engine-bin"
+  fi
   write_units
   echo "$VERSION" > "$ROOT$OPT/installed-version"
   log "bundle $VERSION installed"

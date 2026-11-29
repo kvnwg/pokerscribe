@@ -205,6 +205,89 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
         "{}",
         String::from_utf8_lossy(&bench.stderr)
     );
+    // `--leaf FILE` names the tables (the job's copy here), and `match --against search`
+    // plays two search agents, side B with its own `--b-` settings, named search-b.
+    let report = dir.join("two.json");
+    let two = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("match")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .arg("--leaf")
+        .arg(ckdir.join("small.leaf"))
+        .args(["--against", "search", "--b-flop-iterations", "10"])
+        .args(["--deals", "4", "--seed", "3", "--threads", "2", "--out"])
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert!(
+        two.status.success(),
+        "{}",
+        String::from_utf8_lossy(&two.stderr)
+    );
+    let two: serde_json::Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+    assert_eq!(two["agents"], serde_json::json!(["search", "search-b"]));
+    let no_leaf = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("bench")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .arg("--leaf")
+        .arg(dir.join("missing.leaf"))
+        .args(["--hands", "1"])
+        .output()
+        .unwrap();
+    assert!(!no_leaf.status.success(), "a missing --leaf is refused");
+    // `search serve` loads the same agent and answers a line at a time (`search::serve`):
+    // the button acts first before the flop, on the table of the file (10 big blinds).
+    let mut serve = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("serve")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .args(["--threads", "2", "--flop-iterations", "20"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        let mut input = serve.stdin.take().unwrap();
+        for line in [
+            r#"{"cmd": "info"}"#,
+            r#"{"cmd": "new_hand"}"#,
+            r#"{"cmd": "act", "seat": 1, "hole": ["As", "Kd"], "board": [], "actions": []}"#,
+            r#"{"cmd": "act", "seat": 0, "hole": ["As", "Kd"], "board": [], "actions": []}"#,
+            r#"{"cmd": "equity", "holes": [["As", "Ad"], ["Kc", "Kd"]],
+                "board": ["2h", "7d", "9c", "Js", "3s"], "actions": ["r1000", "c"]}"#,
+        ] {
+            writeln!(input, "{}", line.replace('\n', " ")).unwrap();
+        }
+    }
+    let out = serve.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let answers: Vec<serde_json::Value> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(answers.len(), 5);
+    assert_eq!(answers[0]["agent"], "search");
+    assert_eq!(answers[0]["stack"], 1000);
+    assert_eq!(answers[0]["settings"]["flop_iterations"], 20);
+    assert_eq!(answers[1]["ok"], true);
+    let total: f64 = answers[2]["probs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p[1].as_f64().unwrap())
+        .sum();
+    assert!((total - 1.0).abs() < 1e-6, "{}", answers[2]);
+    assert!(answers[3]["error"].is_string(), "not seat 0's turn");
+    assert!(answers[4]["equity"][0].as_f64().unwrap() > 500.0);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

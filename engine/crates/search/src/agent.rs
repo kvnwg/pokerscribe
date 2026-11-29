@@ -138,31 +138,39 @@ impl SearchAgent<Arc<Buckets>> {
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
         let leaf_path = leaf_path(strategy);
-        let leaf = if leaf_path.exists() {
-            // The header first: a table for another file, or with too few lanes, is refused
-            // before gigabytes load.
-            let header = LeafTables::read_header(&leaf_path)?;
-            crate::solve::check_lanes(header.lanes, settings.leaf_choice).map_err(|e| {
-                std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
-                    format!("{}: {e}", leaf_path.display()),
-                )
-            })?;
-            let hash = crate::leaf::file_hash(strategy)?;
-            if header.strategy_hash != hash {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
-                    format!(
-                        "{} was built from another strategy file",
-                        leaf_path.display()
-                    ),
-                ));
-            }
-            Some(Arc::new(LeafTables::load(&leaf_path)?))
+        if leaf_path.exists() {
+            SearchAgent::with_leaf_file(bp, strategy, &leaf_path, settings)
         } else {
-            None
-        };
-        Ok(SearchAgent::new(bp, leaf, settings))
+            Ok(SearchAgent::new(bp, None, settings))
+        }
+    }
+
+    /// The agent on a loaded blueprint, with the leaf tables in `leaf` (which must be
+    /// there), checked against the strategy file.
+    pub fn with_leaf_file(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        leaf: &Path,
+        settings: Settings,
+    ) -> std::io::Result<SearchAgent> {
+        // The header first: a table for another file, or with too few lanes, is refused
+        // before gigabytes load.
+        let header = LeafTables::read_header(leaf)?;
+        crate::solve::check_lanes(header.lanes, settings.leaf_choice).map_err(|e| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("{}: {e}", leaf.display()),
+            )
+        })?;
+        let hash = crate::leaf::file_hash(strategy)?;
+        if header.strategy_hash != hash {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("{} was built from another strategy file", leaf.display()),
+            ));
+        }
+        let tables = LeafTables::load(leaf)?;
+        Ok(SearchAgent::new(bp, Some(Arc::new(tables)), settings))
     }
 }
 

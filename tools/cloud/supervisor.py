@@ -76,6 +76,7 @@ DEFAULTS = {
     "checkpoint_pattern": "*.ckpt",
     "keep_checkpoints": 3,
     "artifact_patterns": [],
+    "reuse_artifacts": [],
     "settle_seconds": 2.0,
     "scan_seconds": 1.0,
     "status_seconds": 60.0,
@@ -151,6 +152,12 @@ class LocalStore:
 
     def __repr__(self):
         return f"LocalStore({self.root})"
+
+    def sibling(self, run: str) -> "LocalStore":
+        """Another run's prefix in the same bucket (read here, never written)."""
+        other = LocalStore.__new__(LocalStore)
+        other.root = os.path.join(os.path.dirname(self.root), run)
+        return other
 
     def url(self, name: str) -> str:
         return os.path.join(self.root, *name.split("/"))
@@ -237,6 +244,11 @@ class GcsStore:
 
     def __repr__(self):
         return f"GcsStore({self.base})"
+
+    def sibling(self, run: str) -> "GcsStore":
+        """Another run's prefix in the same bucket (gs://bucket/runs/<run>)."""
+        return GcsStore(self.base.rsplit("/", 1)[0] + "/" + run, gcloud=self.gcloud,
+                        timeout=self.timeout)
 
     def url(self, name: str) -> str:
         return f"{self.base}/{name}"
@@ -695,7 +707,7 @@ class Supervisor:
                      "last_error": None, "restored_from": None, "in_bucket": None}
         self.art = {"uploads": 0, "upload_failures": 0, "last_uploaded_at": None,
                     "last_uploaded_name": None, "last_error": None, "restored": 0,
-                    "in_bucket": None}
+                    "reused": 0, "in_bucket": None}
         self._art_uploaded: dict[str, tuple] = {}
         self.closed_sessions: list[dict] = []
         self.session: dict = {}
@@ -907,6 +919,7 @@ class Supervisor:
                              last_written_bytes=st.st_size)
         self.ckpt["in_bucket"] = len(remote)
         self._init_artifacts()
+        self._reuse_artifacts()
         for f in os.listdir(self.staging):
             try:
                 os.unlink(os.path.join(self.staging, f))
@@ -942,6 +955,34 @@ class Supervisor:
         for name, st in local_artifacts(self.ckdir, patterns, self.cfg["checkpoint_pattern"]):
             if name not in self._art_uploaded and remote.get(ARTIFACTS + name) == st.st_size:
                 # In the bucket already, from an earlier boot of this machine.
+                self._art_uploaded[name] = (st.st_ino, st.st_mtime_ns, st.st_size)
+
+    def _reuse_artifacts(self) -> None:
+        """Put on the disk the earlier runs' artifacts that ``reuse_artifacts`` names
+        ({"run", "pattern"}) and the disk lacks, such as leaf table parts another run built.
+        They are counted as uploaded, so they never go to this run's artifacts/ (unless the
+        trainer changes them)."""
+        for r in self.cfg.get("reuse_artifacts") or []:
+            other = self.store.sibling(r["run"])
+            found = [(obj[len(ARTIFACTS):], size) for obj, size in other.list(ARTIFACTS)]
+            found = [(n, size) for n, size in found if "/" not in n and not is_temporary(n)
+                     and fnmatch.fnmatch(n, r["pattern"])]
+            if not found:
+                self.log(f"reuse: run {r['run']} has no artifacts matching {r['pattern']}")
+            for name, size in found:
+                dest = os.path.join(self.ckdir, name)
+                if os.path.exists(dest) and os.path.getsize(dest) == size:
+                    st = os.stat(dest)
+                else:
+                    tmp = os.path.join(self.ckdir, f".{name}.download")
+                    self.log(f"reusing {name} ({size} bytes) from run {r['run']}")
+                    other.get_file(ARTIFACTS + name, tmp)
+                    if os.path.getsize(tmp) != size:
+                        os.unlink(tmp)
+                        raise StoreError(f"download of {r['run']}/{name} has the wrong size")
+                    os.replace(tmp, dest)
+                    st = os.stat(dest)
+                    self.art["reused"] += 1
                 self._art_uploaded[name] = (st.st_ino, st.st_mtime_ns, st.st_size)
 
     def pending_artifacts(self, settle: bool = True) -> list[tuple[str, os.stat_result]]:

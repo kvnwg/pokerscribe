@@ -96,9 +96,30 @@ python -m tools.slumbot stats docs/research/runs/slumbot/my_run.jsonl
 | --- | --- |
 | `protocol.py` | Slumbot's rules, the action-string parser, results from a history |
 | `client.py` | `SlumbotClient`: login, new hand, act; rate limiting and retries (standard library only) |
-| `bots.py` | `Bot`, `BotState` (chips and big blinds), `Decision`, `CheckCallBot`, the `B0Bot` stub |
+| `bots.py` | `Bot`, `BotState` (chips and big blinds), `Decision`, `CheckCallBot`, `SearchBot` (the Rust search agent), the `B0Bot` stub |
 | `session.py` | the hand loop, the JSONL log, resuming, bb/100 with standard error |
-| `tests/` | the tests, and `recorded_hands.jsonl` (33 real hands from the first run, one per distinct action string) |
+| `engine.py` | `Engine`: the Rust agent as a process (`search serve`, one JSON line a decision) |
+| `luck.py` | the luck-adjusted measures (raw, all-in equity, Slumbot's baseline, both), seat-balanced |
+| `job.py` | the Phase 7 Slumbot job on a `tools/cloud` machine: the bundled checks, or the match (`docs/research/runs/phase7_slumbot/`) |
+| `tests/` | the tests, `recorded_hands.jsonl` (33 real hands from the first run, one per distinct action string), and the fakes the job's tests use: `fake_engine.py` (the `search` binary) and `fake_slumbot.py` (the API, with a small hand evaluator) |
+
+### The search agent (`SearchBot`, `engine.py`)
+
+`search serve` (`engine/crates/search/src/serve.rs`) answers one decision a line: the agent's
+chances for the legal actions, given our seat, cards, the board and the actions so far. Actions
+are `f`, `k`, `c` and `r<n>` with `n` the street total, so Slumbot's `b<n>` is `r<n>`, and the
+seats are Slumbot's (0 the big blind, 1 the small blind and button). Slumbot's off-menu sizes
+are handled by the agent: after the flop it re-solves with the size added, before the flop the
+blueprint maps it (or preflop search, once that option exists and passes its checks).
+`SearchBot` draws the action from the chances with a number fixed by the seed, the hand and the
+decision (`bots.draw`), so a log can be checked against what was played. An action Slumbot
+would refuse is fixed (a raise to the nearest bound, a check for a call) and counted; none is
+expected. Each hand's record gets the engine's answers (`engine`) and, after an all-in before
+the river with both hands shown, each seat's all-in equity (`all_in_equity`).
+
+The match itself runs on a rented machine (the leaf tables are 22 GB), through `job.py`:
+`docs/research/runs/phase7_slumbot/README.md` has the plan and the runbook. Its tests use only
+the fakes: nothing here calls the real API except `play` above.
 
 ### The hand log
 
