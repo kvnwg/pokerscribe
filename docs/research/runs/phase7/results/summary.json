@@ -1,0 +1,398 @@
+{
+ "differences": [],
+ "bench": {
+  "decisions": 502,
+  "flop": {
+   "decision_ms_max": 5927.052578,
+   "decision_ms_p50": 1583.328248,
+   "decision_ms_p95": 4493.3058710000005,
+   "decisions": 140,
+   "mean_combos": 913.1347826086957,
+   "mean_exploitability": 0.009133911681623974,
+   "mean_iterations": 122.70434782608696,
+   "mean_solver_nodes": 80.79130434782608,
+   "resolves": 0,
+   "solve_ms_max": 5926.873516,
+   "solve_ms_p50": 1773.7573360000001,
+   "solve_ms_p95": 4502.514526999999,
+   "solves": 115
+  },
+  "hands": 200,
+  "preflop": {
+   "decision_ms_max": 0.005339,
+   "decision_ms_p50": 0.002046,
+   "decision_ms_p95": 0.003271,
+   "decisions": 202,
+   "mean_combos": null,
+   "mean_exploitability": null,
+   "mean_iterations": null,
+   "mean_solver_nodes": null,
+   "resolves": 0,
+   "solve_ms_max": null,
+   "solve_ms_p50": null,
+   "solve_ms_p95": null,
+   "solves": 0
+  },
+  "river": {
+   "decision_ms_max": 723.773571,
+   "decision_ms_p50": 119.724943,
+   "decision_ms_p95": 422.14769,
+   "decisions": 64,
+   "mean_combos": 635.875,
+   "mean_exploitability": 0.004565007974962425,
+   "mean_iterations": 280.6607142857143,
+   "mean_solver_nodes": 79.5,
+   "resolves": 0,
+   "solve_ms_max": 723.610059,
+   "solve_ms_p50": 130.866039,
+   "solve_ms_p95": 421.98956999999996,
+   "solves": 56
+  },
+  "seconds": 778.121316007,
+  "seed": 7581,
+  "threads": 4,
+  "turn": {
+   "decision_ms_max": 14762.453323000002,
+   "decision_ms_p50": 4883.329717,
+   "decision_ms_p95": 13507.027761,
+   "decisions": 96,
+   "mean_combos": 749.8154761904761,
+   "mean_exploitability": 0.018714124127623286,
+   "mean_iterations": 155.92857142857142,
+   "mean_solver_nodes": 13335.0,
+   "resolves": 0,
+   "solve_ms_max": 14762.286536,
+   "solve_ms_p50": 6411.118168,
+   "solve_ms_p95": 14275.813385,
+   "solves": 84
+  }
+ },
+ "bounds": {
+  "streets": {
+   "flop": {
+    "decisions": 140,
+    "max_ms": 5927.052578,
+    "bound_ms": 40000,
+    "within": true
+   },
+   "turn": {
+    "decisions": 96,
+    "max_ms": 14762.453323000002,
+    "bound_ms": 65000,
+    "within": true
+   },
+   "river": {
+    "decisions": 64,
+    "max_ms": 723.773571,
+    "bound_ms": 2000,
+    "within": true
+   }
+  },
+  "bounded": true,
+  "over": []
+ },
+ "size": {
+  "pilot_deals": 2000,
+  "pilot_seed": 7501,
+  "measure": "aivat",
+  "measure_why": null,
+  "pilot_bb_per_100": 1.032573941742258,
+  "pilot_se": 15.284778090303913,
+  "sd_per_deal": 683.5560566183794,
+  "plain": {
+   "bb_per_100": 27.685810606060606,
+   "se": 22.22974106448407,
+   "sd_per_deal": 994.1442428480984,
+   "deals": 40000
+  },
+  "aivat": {
+   "bb_per_100": 1.032573941742258,
+   "se": 15.284778090303913,
+   "z": 0.06755570382780264,
+   "minus_plain": -26.653236664318342,
+   "minus_plain_se": 16.012826720858477,
+   "se_ratio": 0.6875823720108032,
+   "decisions": {
+    "search": {
+     "corrected": 10170,
+     "unknown": 0,
+     "unexplained": 0
+    },
+    "blueprint": {
+     "corrected": 10288,
+     "unknown": 0,
+     "unexplained": 0
+    }
+   },
+   "unexplained_decisions": 0
+  },
+  "deals": 30000,
+  "chunks": 15,
+  "edge_seen": 9.866281832370511,
+  "seconds_per_deal": 0.5811734714965
+ },
+ "gate_match": {
+  "deals": 30000,
+  "hands": 60000,
+  "bb_per_100": 19.70984259259259,
+  "se": 5.722230846484844,
+  "z": 3.444433320039913,
+  "illegal_actions": 0,
+  "hours": 4.887634650014167,
+  "seeds": [
+   7601,
+   7602,
+   7603,
+   7604,
+   7605,
+   7606,
+   7607,
+   7608,
+   7609,
+   7610,
+   7611,
+   7612,
+   7613,
+   7614,
+   7615
+  ],
+  "aivat": {
+   "bb_per_100": 20.882631800379333,
+   "se": 3.9415032848355276,
+   "z": 5.298138880341116,
+   "minus_plain": 1.1727892077867337,
+   "minus_plain_se": 4.23361246891913,
+   "se_ratio": 0.6888053611567919,
+   "decisions": {
+    "search": {
+     "corrected": 151076,
+     "unknown": 0,
+     "unexplained": 0
+    },
+    "blueprint": {
+     "corrected": 152783,
+     "unknown": 0,
+     "unexplained": 0
+    }
+   },
+   "unexplained_decisions": 0
+  },
+  "decides": {
+   "measure": "aivat",
+   "bb_per_100": 20.882631800379333,
+   "se": 3.9415032848355276,
+   "z": 5.298138880341116,
+   "why": null
+  },
+  "passes": true
+ },
+ "gate": "passes",
+ "repeat": {
+  "deals": 30000,
+  "hands": 60000,
+  "bb_per_100": 20.374575925925924,
+  "se": 5.918790706511076,
+  "z": 3.442354517369991,
+  "illegal_actions": 0,
+  "hours": 4.8133272526686115,
+  "seeds": [
+   7701,
+   7702,
+   7703,
+   7704,
+   7705,
+   7706,
+   7707,
+   7708,
+   7709,
+   7710,
+   7711,
+   7712,
+   7713,
+   7714,
+   7715
+  ],
+  "aivat": {
+   "bb_per_100": 21.024277954852934,
+   "se": 4.143785147775087,
+   "z": 5.073689200836451,
+   "minus_plain": 0.6497020289270042,
+   "minus_plain_se": 4.379368248149467,
+   "se_ratio": 0.7001067199785657,
+   "decisions": {
+    "search": {
+     "corrected": 150811,
+     "unknown": 0,
+     "unexplained": 0
+    },
+    "blueprint": {
+     "corrected": 152521,
+     "unknown": 0,
+     "unexplained": 0
+    }
+   },
+   "unexplained_decisions": 0
+  },
+  "decides": {
+   "measure": "aivat",
+   "bb_per_100": 21.024277954852934,
+   "se": 4.143785147775087,
+   "z": 5.073689200836451,
+   "why": null
+  },
+  "passes": true
+ },
+ "variants": {
+  "modicum": {
+   "deals": 8000,
+   "hands": 16000,
+   "bb_per_100": 2.017956439393939,
+   "se": 11.418413816815534,
+   "z": 0.1767282629415794,
+   "illegal_actions": 0,
+   "hours": 1.403884482289722,
+   "seeds": [
+    7801,
+    7802,
+    7803,
+    7804
+   ],
+   "aivat": {
+    "bb_per_100": 9.256955588478892,
+    "se": 7.943514773697424,
+    "z": 1.1653475636667203,
+    "minus_plain": 7.238999149084951,
+    "minus_plain_se": 8.258241472064615,
+    "se_ratio": 0.6956758531556514,
+    "decisions": {
+     "search": {
+      "corrected": 40089,
+      "unknown": 0,
+      "unexplained": 0
+     },
+     "blueprint": {
+      "corrected": 40264,
+      "unknown": 0,
+      "unexplained": 0
+     }
+    },
+    "unexplained_decisions": 0
+   },
+   "minus_gate_agent": {
+    "bb_per_100": -11.62567621190044,
+    "se": 8.867630749209086,
+    "z": -1.3110239409706306,
+    "measure": "aivat",
+    "plain": {
+     "bb_per_100": -17.691886153198652,
+     "se": 12.772004539323753,
+     "z": -1.385208257539141
+    }
+   },
+   "agent": {
+    "leaf_choice": "opponent",
+    "play": "average",
+    "flop_iterations": 400,
+    "turn_iterations": 300,
+    "river_iterations": 1000,
+    "prune": 0.001
+   }
+  },
+  "final": {
+   "deals": 8000,
+   "hands": 16000,
+   "bb_per_100": 23.964397095959594,
+   "se": 11.471074736796757,
+   "z": 2.0891152438478087,
+   "illegal_actions": 0,
+   "hours": 1.2695588540797222,
+   "seeds": [
+    7901,
+    7902,
+    7903,
+    7904
+   ],
+   "aivat": {
+    "bb_per_100": 14.511323644776013,
+    "se": 7.712515438484963,
+    "z": 1.8815292832174348,
+    "minus_plain": -9.453073451183583,
+    "minus_plain_se": 8.365410420136733,
+    "se_ratio": 0.6723446246710312,
+    "decisions": {
+     "search": {
+      "corrected": 40467,
+      "unknown": 0,
+      "unexplained": 0
+     },
+     "blueprint": {
+      "corrected": 40802,
+      "unknown": 0,
+      "unexplained": 0
+     }
+    },
+    "unexplained_decisions": 0
+   },
+   "minus_gate_agent": {
+    "bb_per_100": -6.3713081556033195,
+    "se": 8.66131297975302,
+    "z": -0.7356053488076353,
+    "measure": "aivat",
+    "plain": {
+     "bb_per_100": 4.254554503367004,
+     "se": 12.819106110709882,
+     "z": 0.3318916675330804
+    }
+   },
+   "agent": {
+    "leaf_choice": "both",
+    "play": "final",
+    "flop_iterations": 400,
+    "turn_iterations": 300,
+    "river_iterations": 1000,
+    "prune": 0.001
+   }
+  }
+ },
+ "lbr": {
+  "fcpa14": {
+   "blueprint": {
+    "bb_per_100": 141.6476,
+    "se": 35.5916905150784,
+    "hands": 10000,
+    "hours": 0.005740017931111111
+   },
+   "search": {
+    "bb_per_100": -41.232299999999995,
+    "se": 33.88359983408391,
+    "hands": 10000,
+    "hours": 1.0271135207083333
+   },
+   "search_minus_blueprint": {
+    "bb_per_100": -182.8799,
+    "se": 33.737600708504324,
+    "z": -5.420655178775086
+   }
+  },
+  "b56_14": {
+   "blueprint": {
+    "bb_per_100": 423.4481,
+    "se": 33.22351864825763,
+    "hands": 10000,
+    "hours": 0.00010800587944444444
+   },
+   "search": {
+    "bb_per_100": 236.4915,
+    "se": 30.42773544099845,
+    "hands": 10000,
+    "hours": 0.2790157717469444
+   },
+   "search_minus_blueprint": {
+    "bb_per_100": -186.9566,
+    "se": 33.93817352282252,
+    "z": -5.508740765742054
+   }
+  }
+ },
+ "end": "every step is played"
+}
