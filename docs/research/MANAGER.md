@@ -43,11 +43,13 @@ history belongs in `experiments.md`, not here. Updated 29 Nov 2026.
   only save memory or time; Phase 8 gate in Phase 6's shape; six-lean first; caps $26 (checks),
   $35 (Slumbot), $20 (Phase 8 calibration). Manager's: same-play rule for no-harm checks;
   trainer.json; 350 GB disk; G3 option A.
-- **Live now:** the Phase 7 checks run (`runs/phase7_slumbot/LAUNCH.md` Brief 1), launched about
-  05:05 UTC 29 Nov on Kevin's Mac, cap $26, expected to end about 20:00 to 22:00 UTC. Then: read
-  its report, Brief 2 (Slumbot, 74 h, $35; Kevin may email Eric Jackson first), and the Phase 8
-  calibration (`runs/phase8/LAUNCH.md`, $20; settings file already made). The project's quota is
-  64 CPUs in all, so only one 64-core run at a time.
+- **Phase 7 checks run done** (29 Nov, $25.64, stopped at the $26 cap during f16): reproduce,
+  layout and preflop read, exit 0; preflop stays off; f16 unfinished, not judged
+  (`experiments.md`, "the bundled checks run, the result"). Machine deleted, bucket kept (holds
+  `decision.json` and the parts Brief 2 reuses).
+- **Next:** Kevin asked Google for CPUS_ALL_REGIONS 72 so the Phase 8 calibration (64, $20,
+  `runs/phase8/LAUNCH.md`) and Brief 2 (Slumbot, 8 CPUs, 74 h, $35) can run together; with 64
+  they run one after the other. Kevin may email Eric Jackson first.
 - **Next after Phase 7:** GTO Wizard Benchmark (Kevin gets a new API key then; final exam only),
   the Phase 8 full run (cap $55, needs its own brief and Kevin's cap). Later: value networks,
   finer blueprint, speed and memory for the app (after Phase 8). Kevin's product idea:

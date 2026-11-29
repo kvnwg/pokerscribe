@@ -1,0 +1,92 @@
+{
+ "bench_peak_resident_bytes": 24199503872,
+ "bit_identical": true,
+ "files": {
+  "bench.json": {
+   "bit_identical": true,
+   "differences": [],
+   "same": true
+  },
+  "match-01.json": {
+   "bit_identical": true,
+   "differences": [],
+   "same": true
+  },
+  "pilot.json": {
+   "bit_identical": true,
+   "differences": [],
+   "same": true
+  }
+ },
+ "leaf_values": "f32",
+ "passes": true,
+ "rule": "same_play",
+ "times": {
+  "bench_seconds": {
+   "check": 626.037041421,
+   "faster": 1.2429317508765838,
+   "gate": 778.121316007
+  },
+  "flop": {
+   "decision_ms_max": {
+    "check": 2649.874425,
+    "faster": 2.2367296057812247,
+    "gate": 5927.052578
+   },
+   "decision_ms_p50": {
+    "check": 682.605966,
+    "faster": 2.3195347343331014,
+    "gate": 1583.328248
+   },
+   "decision_ms_p95": {
+    "check": 1925.505813,
+    "faster": 2.333571698752384,
+    "gate": 4493.3058710000005
+   }
+  },
+  "match-01.json hands_per_second": {
+   "check": 3.49642348299762,
+   "faster": 1.1253659674150516,
+   "gate": 3.10692128981726
+  },
+  "pilot.json hands_per_second": {
+   "check": 3.972730048551822,
+   "faster": 1.1544226568176608,
+   "gate": 3.4413133050448335
+  },
+  "river": {
+   "decision_ms_max": {
+    "check": 721.370584,
+    "faster": 1.0033311408217886,
+    "gate": 723.773571
+   },
+   "decision_ms_p50": {
+    "check": 118.43587099999999,
+    "faster": 1.0108841349256426,
+    "gate": 119.724943
+   },
+   "decision_ms_p95": {
+    "check": 422.62302800000003,
+    "faster": 0.998875267156526,
+    "gate": 422.14769
+   }
+  },
+  "turn": {
+   "decision_ms_max": {
+    "check": 14212.125396,
+    "faster": 1.0387224226965301,
+    "gate": 14762.453323000002
+   },
+   "decision_ms_p50": {
+    "check": 4738.451041,
+    "faster": 1.0305751129950314,
+    "gate": 4883.329717
+   },
+   "decision_ms_p95": {
+    "check": 13057.884463,
+    "faster": 1.0343963296101035,
+    "gate": 13507.027761
+   }
+  }
+ }
+}

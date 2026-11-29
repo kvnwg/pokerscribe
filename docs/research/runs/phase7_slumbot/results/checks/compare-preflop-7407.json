@@ -1,0 +1,11 @@
+{
+ "a": "/var/lib/pscloud/checkpoints/lbr-preflop-b56_14-7407.deals",
+ "a_bb_per_100": 226.31,
+ "a_minus_b": 38.362,
+ "a_se": 159.08703003088613,
+ "b": "/var/lib/pscloud/checkpoints/lbr-gate-b56_14-7407.deals",
+ "b_bb_per_100": 187.948,
+ "b_se": 106.6920953633307,
+ "se": 178.46502195678656,
+ "z": 0.21495528692053145
+}

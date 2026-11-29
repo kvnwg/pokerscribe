@@ -1,0 +1,26 @@
+{
+ "args": [
+  "--preflop",
+  "on"
+ ],
+ "lbr": {
+  "a_bb_per_100": 174.1063,
+  "a_minus_b": -60.764649999999996,
+  "b_bb_per_100": 234.87095000000005,
+  "runs": 20,
+  "se": 39.929016616342594,
+  "seeds": [
+   7401,
+   7420
+  ],
+  "z": -1.5218168427200776
+ },
+ "no_harm": {
+  "bit_identical": true,
+  "differences": [],
+  "passes": true
+ },
+ "pass_z": -2.5,
+ "passes": false,
+ "repeat": null
+}
