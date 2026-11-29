@@ -1,0 +1,9 @@
+{
+ "bit_identical": true,
+ "differences": [],
+ "passes": true,
+ "reference": "/opt/pscloud/bundle/files/match-01.json",
+ "reference_seconds": 1287.448128509,
+ "rule": "same_play",
+ "seconds": 1144.026179738
+}

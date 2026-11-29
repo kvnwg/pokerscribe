@@ -3831,6 +3831,34 @@ follow-up work. `runs/phase7_slumbot/README.md`, "The GTO Wizard Benchmark".
   fallback (`f16_lbr_pair`), the inputs looked for before anything is played, and each engine
   command's peak memory.
 
+## Phase 7: the bundled checks run, the result (29 Nov 2026)
+
+Brief 1 of `runs/phase7_slumbot/LAUNCH.md`, on Kevin's Mac: one c4a-highcpu-64 Spot machine,
+14.8 hours, no crash, no restart. It stopped at the $26 cap ($25.64) during check 5 (f16), as
+the cap is meant to; nothing was resumed. `slumbot_gate.py` read every decision again from the
+raw files: no differences, exit 0. Files: `runs/phase7_slumbot/results/checks/` (80 JSON files,
+`summary.md`, `summary.json`; no `.deals`).
+
+| Check | Result |
+| --- | --- |
+| Reproduce (seed 7601, 2,000 deals) | the same play as Phase 7's `match-01.json`, bit for bit |
+| Layout, PR #60 Part A | bench, pilot and `match-01` the same play to the last digit; flop decisions 2.3 times faster (p95 4.49 s to 1.93 s), turn 1.03, river 1.00; bench 778 s to 626 s; match 3.11 to 3.50 hands a second |
+| Preflop (`--preflop on`) | no harm, bit for bit; LBR `b56_14` with minus without -60.8 +/- 39.9 bb/100 over 20 runs (z -1.52), short of pass_z -2.5: not used against Slumbot, stays off |
+| f16, PR #60 Part B | not finished: bench, pilot and 9 match chunks done before the cap, no repeat, no LBR, no `check-f16.json`; not judged |
+| Gate agent's LBR on 7401 to 7410 against Phase 7's | the same (largest difference 0.000000 bb/100) |
+
+The flop speed-up measured here (2.3 times, the whole decision) is below PR #60's 4.3 times
+(the leaf lookups alone); the turn is dominated by its solve, not the lookups.
+
+Reported only, not a reading (the check is unfinished and has no repeat): f16's bench peaked
+at 13.1 GB against 24.2 GB in f32 (leaf values 11.1 GB against 22.2 GB); the 9 chunks
+(18,000 deals) give H +1.15 +/- 1.44 bb/100 on AIVAT against L, pooled with equal weights. f16
+needs its own run to be judged against the no-worse bar.
+
+`decision.json` says the Slumbot run plays the gate agent as in Phase 7
+(`--leaf-choice both --play average --flop-iterations 400 --turn-iterations 300
+--river-iterations 1000 --prune 0.001`), f32, preflop off. Brief 2 is unblocked.
+
 ## Phase 8: the plan (29 Nov 2026)
 
 Pre-registered in `runs/phase8/README.md`, nothing run on a rented machine and nothing spent.
