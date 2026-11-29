@@ -94,24 +94,39 @@ pub fn lbr_run<B: Bucketer + Sync + Send>(
     let deals = lbr_match(&Dyn(agent), &lbr_config, &table);
     let seconds = t0.elapsed().as_secs_f64();
     let r = deals.result();
-    let mut solves = Map::new();
-    if let Some(a) = searcher {
-        let records = a.take_records();
-        for street in [Street::Flop, Street::Turn, Street::River] {
-            let of: Vec<_> = records.iter().filter(|r| r.street == street).collect();
-            let mut ms: Vec<f64> = of.iter().map(|r| r.ms).collect();
-            solves.insert(
-                street_name(street).into(),
-                json!({"solves": of.len(), "resolves": of.iter().filter(|r| r.resolve).count(),
-                       "solve_ms_p50": percentile(&mut ms, 0.5), "solve_ms_p95": percentile(&mut ms, 0.95),
-                       "solve_ms_max": percentile(&mut ms, 1.0)}),
-            );
-        }
-    }
+    let solves = match searcher {
+        Some(a) => solves_by_street(&a.take_records()),
+        None => Map::new(),
+    };
     let summary = json!({"agent": name, "setting": setting, "paper": paper, "hands": r.hands,
                          "seed": seed, "lbr_bb_per_100": r.bb_per_100, "se": r.std_err,
                          "seconds": seconds, "solves": solves});
     Ok((deals, summary))
+}
+
+/// Solves and re-solves by street, with their times: the flop, turn and river always, the
+/// preflop when there was a preflop solve (the preflop search on).
+pub fn solves_by_street(records: &[crate::SolveRecord]) -> Map<String, Value> {
+    let mut solves = Map::new();
+    for street in [Street::Preflop, Street::Flop, Street::Turn, Street::River] {
+        let of: Vec<_> = records.iter().filter(|r| r.street == street).collect();
+        if street == Street::Preflop && of.is_empty() {
+            continue;
+        }
+        let mut ms: Vec<f64> = of.iter().map(|r| r.ms).collect();
+        let mut entry = json!({"solves": of.len(), "resolves": of.iter().filter(|r| r.resolve).count(),
+               "solve_ms_p50": percentile(&mut ms, 0.5), "solve_ms_p95": percentile(&mut ms, 0.95),
+               "solve_ms_max": percentile(&mut ms, 1.0)});
+        if street == Street::Preflop {
+            let n = of.len() as f64;
+            entry["mean_iterations"] =
+                json!(of.iter().map(|r| r.iterations as f64).sum::<f64>() / n);
+            entry["mean_exploitability"] =
+                json!(of.iter().map(|r| r.exploitability).sum::<f64>() / n);
+        }
+        solves.insert(street_name(street).into(), entry);
+    }
+    solves
 }
 
 /// LBR's result against `a` minus its result against `b`, deal by deal (the same deals).
@@ -128,6 +143,18 @@ pub fn compare(a: &Deals, b: &Deals) -> Result<Value, String> {
 /// ms. Returns the search agent's chips won and its decisions.
 pub fn play_hands<B: Bucketer + Sync + Send>(
     agent: &SearchAgent<B>,
+    hands: u64,
+    seed: u64,
+    look: impl FnMut(&State, usize, f64),
+) -> (f64, u64) {
+    play_hands_against(agent, &*agent.bp, hands, seed, look)
+}
+
+/// [`play_hands`] with `opponent` in the other seat instead of the blueprint (the same
+/// cards and draws).
+pub fn play_hands_against<B: Bucketer + Sync + Send>(
+    agent: &SearchAgent<B>,
+    opponent: &dyn Strategy,
     hands: u64,
     seed: u64,
     mut look: impl FnMut(&State, usize, f64),
@@ -173,7 +200,7 @@ pub fn play_hands<B: Bucketer + Sync + Send>(
                 look(&state, seat, ms);
                 decisions += 1;
             } else {
-                bp.action_probs(&public, hole, &mut probs);
+                opponent.action_probs(&public, hole, &mut probs);
             }
             step += 1;
             let u = (mix(s ^ (step << 8)) >> 11) as f64 / (1u64 << 53) as f64;
@@ -213,10 +240,23 @@ pub fn bench<B: Bucketer + Sync + Send>(
     hands: u64,
     seed: u64,
 ) -> Value {
+    bench_against(agent, None, hands, seed)
+}
+
+/// [`bench`] against `opponent` instead of the blueprint (`None`: the blueprint): an opponent
+/// that raises off the menu before the flop, to time the preflop search.
+pub fn bench_against<B: Bucketer + Sync + Send>(
+    agent: &mut SearchAgent<B>,
+    opponent: Option<&dyn Strategy>,
+    hands: u64,
+    seed: u64,
+) -> Value {
     agent.keep_records = true;
     let mut by_street: std::collections::HashMap<&'static str, Vec<f64>> = Default::default();
     let t0 = Instant::now();
-    let (_, decisions) = play_hands(agent, hands, seed, |state, _, ms| {
+    let bp = Arc::clone(&agent.bp);
+    let opponent: &dyn Strategy = opponent.unwrap_or(&*bp);
+    let (_, decisions) = play_hands_against(agent, opponent, hands, seed, |state, _, ms| {
         by_street
             .entry(street_name(state.street()))
             .or_default()

@@ -23,6 +23,18 @@
 //! range at the start of the street is taken as given, with no gadget holding the
 //! opponent's values to what it could get before.
 //!
+//! **Preflop search** (off by default, [`Settings::preflop`]). Before the flop the blueprint
+//! plays, unless the opponent has made a raise far from every raise of the menu there (a
+//! share of the pot more than [`crate::solve::PreflopSettings::trigger`] from the nearest):
+//! then the rest of the preflop is solved from just after that raise, over the 169
+//! starting hands, with the flop starts valued from the preflop leaf tables
+//! (`<strategy>.pfleaf`), and re-solved as the other streets are. The ranges at the raise
+//! come from the betting before it, the raise itself read as the blueprint reads it
+//! averaged over its draw; the ranges at the flop are those times the last preflop solve's
+//! strategy at each action after the raise, for both players (the solve's model of the
+//! opponent, and what the searcher played). Without the preflop tables the blueprint plays.
+//! See the crate README, "Preflop search".
+//!
 //! Every solve depends only on the public state, so it is cached by the public betting, and
 //! a match or an LBR run repeats exactly.
 
@@ -30,16 +42,16 @@ use std::collections::{HashMap, VecDeque};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use abstract_game::{Bucketer, Menus};
+use abstract_game::{pot_fraction, preflop_class, Bucketer, Menus};
 use blueprint::{Blueprint, Buckets};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Config, Street};
+use nlhe::{Action, Card, Config, Move, State, Street};
 
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
-use crate::leaf::LeafTables;
+use crate::leaf::{LeafTables, Start};
 use crate::real::{board_at, config, key, rebuild, street_start};
-use crate::solve::{solve_street, Inputs, Settings, StreetSolve};
+use crate::solve::{solve_preflop, solve_street, Inputs, Settings, StreetSolve};
 use crate::street::{find_action, legalize, legalize_with, player_of, Extra, Kind, StreetTree};
 
 /// A map that forgets its oldest entries past a size.
@@ -75,6 +87,9 @@ impl<V: Clone> Bounded<V> {
 struct Caches {
     ranges: Bounded<Arc<[Vec<f64>; 2]>>,
     solves: Bounded<Arc<StreetSolve>>,
+    /// Preflop solves, kept apart: there are few preflop lines and many boards, so the
+    /// later streets' solves would push them out.
+    preflop_solves: Bounded<Arc<StreetSolve>>,
     equity: Bounded<Arc<Equity>>,
 }
 
@@ -101,6 +116,8 @@ pub struct Plan {
 pub struct SearchAgent<B = Arc<Buckets>> {
     pub bp: Arc<Blueprint<B>>,
     pub leaf: Option<Arc<LeafTables>>,
+    /// The preflop leaf tables (flop starts), for the preflop search.
+    pub preflop_leaf: Option<Arc<LeafTables>>,
     pub settings: Settings,
     menus: Menus,
     caches: Mutex<Caches>,
@@ -111,6 +128,9 @@ pub struct SearchAgent<B = Arc<Buckets>> {
 
 /// How many entries each cache keeps.
 pub const CACHE_ENTRIES: usize = 1024;
+/// How many preflop solves the preflop cache keeps (under a megabyte each at 200 big
+/// blinds).
+pub const PREFLOP_CACHE_ENTRIES: usize = 4096;
 
 impl SearchAgent<Arc<Buckets>> {
     /// The agent for a strategy file and its leaf tables (`<file>.leaf`, when there).
@@ -131,39 +151,60 @@ impl SearchAgent<Arc<Buckets>> {
     }
 
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
-    /// (`<file>.leaf`, when there), checked against the file.
+    /// (`<file>.leaf`, when there), checked against the file; and, with the preflop search
+    /// on, the preflop leaf tables (`<file>.pfleaf`, when there).
     pub fn with_leaf_tables(
         bp: Arc<Blueprint<Arc<Buckets>>>,
         strategy: &Path,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        let leaf_path = leaf_path(strategy);
-        let leaf = if leaf_path.exists() {
-            // The header first: a table for another file, or with too few lanes, is refused
-            // before gigabytes load.
-            let header = LeafTables::read_header(&leaf_path)?;
-            crate::solve::check_lanes(header.lanes, settings.leaf_choice).map_err(|e| {
-                std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
-                    format!("{}: {e}", leaf_path.display()),
-                )
-            })?;
-            let hash = crate::leaf::file_hash(strategy)?;
-            if header.strategy_hash != hash {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
-                    format!(
-                        "{} was built from another strategy file",
-                        leaf_path.display()
-                    ),
-                ));
-            }
-            Some(Arc::new(LeafTables::load(&leaf_path)?))
+        let leaf = load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?;
+        let preflop_leaf = if settings.preflop.is_some() {
+            load_tables(
+                &preflop_leaf_path(strategy),
+                strategy,
+                Start::Flop,
+                &settings,
+            )?
         } else {
             None
         };
-        Ok(SearchAgent::new(bp, leaf, settings))
+        Ok(SearchAgent::new(bp, leaf, settings).with_preflop_leaf(preflop_leaf))
     }
+}
+
+/// The leaf tables at `path` for `strategy`, when the file is there. The header is read
+/// first: tables for another file, of another street or with too few lanes are refused
+/// before gigabytes load.
+fn load_tables(
+    path: &Path,
+    strategy: &Path,
+    start: Start,
+    settings: &Settings,
+) -> std::io::Result<Option<Arc<LeafTables>>> {
+    if !path.exists() {
+        return Ok(None);
+    }
+    let bad = |e: String| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("{}: {e}", path.display()),
+        )
+    };
+    let header = LeafTables::read_header(path)?;
+    crate::solve::check_lanes(header.lanes, settings.leaf_choice).map_err(bad)?;
+    if header.start != start {
+        return Err(bad(format!(
+            "these are {} tables, not {} tables",
+            header.start.name(),
+            start.name()
+        )));
+    }
+    let hash = crate::leaf::file_hash(strategy)?;
+    if header.strategy_hash != hash {
+        return Err(bad("built from another strategy file".into()));
+    }
+    Ok(Some(Arc::new(LeafTables::load(path)?)))
 }
 
 impl<B: Bucketer + Sync + Send> SearchAgent<B> {
@@ -181,16 +222,152 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         SearchAgent {
             bp,
             leaf,
+            preflop_leaf: None,
             settings,
             menus,
             caches: Mutex::new(Caches {
                 ranges: Bounded::new(CACHE_ENTRIES),
                 solves: Bounded::new(CACHE_ENTRIES),
+                preflop_solves: Bounded::new(PREFLOP_CACHE_ENTRIES),
                 equity: Bounded::new(64),
             }),
             records: Mutex::new(Vec::new()),
             keep_records: false,
         }
+    }
+
+    /// The agent with `tables` as its preflop leaf tables (flop starts, with the lanes the
+    /// settings' leaf choice needs). The preflop is searched only with them and
+    /// [`Settings::preflop`] on.
+    pub fn with_preflop_leaf(mut self, tables: Option<Arc<LeafTables>>) -> SearchAgent<B> {
+        if let Some(t) = &tables {
+            assert_eq!(
+                t.header.start,
+                Start::Flop,
+                "preflop leaf tables start the flop"
+            );
+            if let Err(e) = crate::solve::check_lanes(t.header.lanes, self.settings.leaf_choice) {
+                panic!("{e}");
+            }
+        }
+        self.preflop_leaf = tables;
+        self
+    }
+
+    /// Whether the preflop is searched after an off-menu raise.
+    pub fn searches_preflop(&self) -> bool {
+        self.settings.preflop.is_some() && self.preflop_leaf.is_some()
+    }
+
+    /// The preflop search's root in `history` for the searcher in seat `me`: the index of
+    /// the opponent's first preflop raise that is off the menu (see
+    /// [`crate::solve::PreflopSettings::trigger`]), or `None`.
+    pub fn preflop_root(&self, cfg: &Config, history: &[Move], me: usize) -> Option<usize> {
+        let trigger = self.settings.preflop.as_ref()?.trigger;
+        let mut menu = Vec::new();
+        for (i, m) in history.iter().enumerate() {
+            if m.street != Street::Preflop {
+                break;
+            }
+            let Action::RaiseTo(to) = m.action else {
+                continue;
+            };
+            if m.seat as usize == me {
+                continue;
+            }
+            let state = rebuild(cfg, &history[..i], &[]);
+            menu.clear();
+            self.menus.actions(&state, &mut menu);
+            if off_menu(&state, &menu, to, trigger) {
+                return Some(i);
+            }
+        }
+        None
+    }
+
+    /// Both seats' per-combo weights just after the preflop search's root (history move
+    /// `root`): every move before it as [`Self::update`] reads it, and the raise itself
+    /// read the way the blueprint reads it, averaged over the blueprint's draw between the
+    /// two sizes around it.
+    fn root_ranges(&self, public: &PublicState<'_>, root: usize, me: usize) -> Arc<[Vec<f64>; 2]> {
+        let k = format!("P{me}|{}", key(public, root + 1, Street::Preflop));
+        if let Some(r) = self.caches.lock().unwrap().ranges.get(&k) {
+            return r;
+        }
+        let cfg = config(public);
+        let mut r = [vec![1.0; NUM_COMBOS], vec![1.0; NUM_COMBOS]];
+        for i in 0..root {
+            self.update(&cfg, public, i, me, &mut r);
+        }
+        let m = public.history()[root];
+        let state = rebuild(&cfg, &public.history()[..root], &[]);
+        let before = PublicState::new(&state);
+        let w = &mut r[m.seat as usize];
+        let live: Vec<usize> = (0..NUM_COMBOS).filter(|&c| w[c] > 0.0).collect();
+        let hands: Vec<[Card; 2]> = live.iter().map(|&c| combo_cards(c)).collect();
+        let mut p = vec![0.0; live.len()];
+        self.bp
+            .mapped_action_prob_for_range(&before, m.action, &hands, &mut p);
+        if live.iter().zip(&p).map(|(&c, x)| w[c] * x).sum::<f64>() > 0.0 {
+            for (&c, &x) in live.iter().zip(&p) {
+                w[c] *= x;
+            }
+        }
+        let r = Arc::new(r);
+        self.caches.lock().unwrap().ranges.insert(k, Arc::clone(&r));
+        r
+    }
+
+    /// Both seats' weights at the start of the flop after a searched preflop: the ranges
+    /// at the root times the last preflop solve's strategy at every action after it (the
+    /// searcher's as it played, the opponent's as the solve models it). `None` when the
+    /// preflop was not searched.
+    fn searched_preflop_ranges(
+        &self,
+        public: &PublicState<'_>,
+        me: usize,
+    ) -> Option<[Vec<f64>; 2]> {
+        if !self.searches_preflop() {
+            return None;
+        }
+        let history = public.history();
+        let end = street_start(history, Street::Flop);
+        let cfg = config(public);
+        let root = self.preflop_root(&cfg, &history[..end], me)?;
+        let last = (root + 1..end)
+            .rev()
+            .find(|&j| history[j].seat as usize == me)?;
+        let state = rebuild(&cfg, &history[..last], &[]);
+        let plan = self.plan(&PublicState::new(&state))?;
+        let solve = &plan.solve;
+        let mut r = (*self.root_ranges(public, root, me)).clone();
+        let mut at = 0;
+        for m in &history[root + 1..end] {
+            let node = &solve.tree.nodes[at];
+            let Kind::Decision {
+                player,
+                actions,
+                children,
+            } = &node.kind
+            else {
+                return None;
+            };
+            let a = find_action(&node.state, actions, m.action)?;
+            let k = actions.len();
+            let probs = &solve.strategy[at];
+            let w = &mut r[m.seat as usize];
+            debug_assert_eq!(solve.tree.seats[*player], m.seat as usize);
+            let p: Vec<f64> = (0..NUM_COMBOS)
+                .map(|c| probs[preflop_class(combo_cards(c)) as usize * k + a] as f64)
+                .collect();
+            if w.iter().zip(&p).map(|(x, y)| x * y).sum::<f64>() > 0.0 {
+                for (x, y) in w.iter_mut().zip(&p) {
+                    *x *= y;
+                }
+            }
+            at = children[a];
+        }
+        Some(r)
     }
 
     pub fn take_records(&self) -> Vec<SolveRecord> {
@@ -202,6 +379,7 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         let mut c = self.caches.lock().unwrap();
         c.ranges = Bounded::new(CACHE_ENTRIES);
         c.solves = Bounded::new(CACHE_ENTRIES);
+        c.preflop_solves = Bounded::new(PREFLOP_CACHE_ENTRIES);
         c.equity = Bounded::new(64);
     }
 
@@ -233,13 +411,23 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             Street::Turn => Street::Flop,
             _ => Street::Turn,
         };
-        let mut r = (*self.street_ranges(public, prev, me)).clone();
-        let history = public.history();
-        let cfg = config(public);
-        let (from, to) = (street_start(history, prev), street_start(history, street));
-        for i in from..to {
-            self.update(&cfg, public, i, me, &mut r);
-        }
+        let searched = match street {
+            Street::Flop => self.searched_preflop_ranges(public, me),
+            _ => None,
+        };
+        let mut r = match searched {
+            Some(r) => r,
+            None => {
+                let mut r = (*self.street_ranges(public, prev, me)).clone();
+                let history = public.history();
+                let cfg = config(public);
+                let (from, to) = (street_start(history, prev), street_start(history, street));
+                for i in from..to {
+                    self.update(&cfg, public, i, me, &mut r);
+                }
+                r
+            }
+        };
         let mask = card_mask(board_at(public.board(), street));
         for w in r.iter_mut() {
             for (c, x) in w.iter_mut().enumerate() {
@@ -273,7 +461,7 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             return;
         }
         let mut p = vec![0.0; live.len()];
-        if seat == me && before.street() != Street::Preflop {
+        if seat == me {
             if let Some(plan) = self.plan(&before) {
                 let node = &plan.solve.tree.nodes[plan.node];
                 let Kind::Decision { actions, .. } = &node.kind else {
@@ -283,12 +471,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                     return;
                 };
                 let k = actions.len();
-                let list = &plan.solve.combos[plan.player];
                 let probs = &plan.solve.strategy[plan.node];
                 for (slot, &c) in p.iter_mut().zip(&live) {
-                    *slot = match list.binary_search(&c) {
-                        Ok(pos) => probs[pos * k + a] as f64,
-                        Err(_) => 0.0,
+                    *slot = match plan.solve.position(plan.player, c) {
+                        Some(pos) => probs[pos * k + a] as f64,
+                        None => 0.0,
                     };
                 }
                 for (&c, &x) in live.iter().zip(&p) {
@@ -335,28 +522,44 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
     }
 
     /// The solve and node for the decision at `public` (the player to act searching), or
-    /// `None` before the flop or when the street can't be solved (the blueprint plays).
+    /// `None` when the street can't be solved (the blueprint plays). Before the flop there
+    /// is a solve only after an opponent's off-menu raise, with the preflop search on.
     pub fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
         let street = public.street();
-        if street == Street::Preflop || public.num_players() != 2 {
+        if public.num_players() != 2 {
             return None;
         }
         let me = public.current_player()?;
         let history = public.history();
-        let start = street_start(history, street);
+        let cfg = config(public);
+        // Where the solve starts: the street's start, or just after the preflop's root.
+        let (start, root) = if street == Street::Preflop {
+            if !self.searches_preflop() {
+                return None;
+            }
+            let root = self.preflop_root(&cfg, history, me)?;
+            (root + 1, Some(root))
+        } else {
+            (street_start(history, street), None)
+        };
         let actions: Vec<Action> = history[start..].iter().map(|m| m.action).collect();
         let mine: Vec<usize> = (0..actions.len())
             .filter(|&k| history[start + k].seat as usize == me)
             .chain(std::iter::once(actions.len()))
             .collect();
-        let cfg = config(public);
         let start_state = rebuild(&cfg, &history[..start], public.board());
         let player = player_of(&start_state, me);
         let mut prev: Option<Arc<StreetSolve>> = None;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
         for &k in &mine {
             let ck = format!("S{me}|{}", key(public, start + k, street));
-            let cached = self.caches.lock().unwrap().solves.get(&ck);
+            let cached = {
+                let c = self.caches.lock().unwrap();
+                match root {
+                    Some(_) => c.preflop_solves.get(&ck),
+                    None => c.solves.get(&ck),
+                }
+            };
             let solve = match cached {
                 Some(s) => s,
                 None => {
@@ -368,7 +571,10 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                 prev.as_ref().map(|p| p.extras.clone()).unwrap_or_default(),
                                 &actions[..k],
                             )?;
-                            let ranges = self.street_ranges(public, street, me);
+                            let ranges = match root {
+                                Some(i) => self.root_ranges(public, i, me),
+                                None => self.street_ranges(public, street, me),
+                            };
                             let bb = start_state.big_blind_seat();
                             let weights = [&ranges[bb][..], &ranges[1 - bb][..]];
                             let board = board_at(public.board(), street);
@@ -381,14 +587,23 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                 searcher: player,
                             };
                             let eq = |f: &[Card], c: [&[usize]; 2]| self.equity(f, c);
-                            let solved = solve_street(
-                                &*self.bp,
-                                self.leaf.as_deref(),
-                                &self.menus,
-                                &self.settings,
-                                &inputs,
-                                Some(&eq),
-                            )
+                            let solved = match root {
+                                Some(_) => solve_preflop(
+                                    &*self.bp,
+                                    self.preflop_leaf.as_deref(),
+                                    &self.menus,
+                                    &self.settings,
+                                    &inputs,
+                                ),
+                                None => solve_street(
+                                    &*self.bp,
+                                    self.leaf.as_deref(),
+                                    &self.menus,
+                                    &self.settings,
+                                    &inputs,
+                                    Some(&eq),
+                                ),
+                            }
                             .ok()?;
                             if self.keep_records {
                                 self.records.lock().unwrap().push(SolveRecord {
@@ -404,11 +619,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                             Arc::new(solved)
                         }
                     };
-                    self.caches
-                        .lock()
-                        .unwrap()
-                        .solves
-                        .insert(ck, Arc::clone(&s));
+                    let mut c = self.caches.lock().unwrap();
+                    match root {
+                        Some(_) => c.preflop_solves.insert(ck, Arc::clone(&s)),
+                        None => c.solves.insert(ck, Arc::clone(&s)),
+                    }
                     s
                 }
             };
@@ -470,7 +685,7 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         out: &mut ActionProbs,
     ) -> bool {
         let c = combo_index(hole[0], hole[1]);
-        let Ok(pos) = plan.solve.combos[plan.player].binary_search(&c) else {
+        let Some(pos) = plan.solve.position(plan.player, c) else {
             return false;
         };
         let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
@@ -500,10 +715,35 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
     }
 }
 
+/// Whether a raise to `to` at `state` is off `menu` (the menu's actions there): its size as
+/// a share of the pot ([`pot_fraction`]) more than `trigger` from every menu raise,
+/// relatively. A raise within [`crate::street::tolerance`] of a menu raise is on it.
+pub fn off_menu(state: &State, menu: &[Action], to: u32, trigger: f64) -> bool {
+    if find_action(state, menu, Action::RaiseTo(to)).is_some() {
+        return false;
+    }
+    let x = pot_fraction(state, to);
+    menu.iter().all(|a| match *a {
+        Action::RaiseTo(y) => {
+            let f = pot_fraction(state, y);
+            (x - f).abs() > trigger * f
+        }
+        _ => true,
+    })
+}
+
 /// Where the leaf tables of a strategy file are kept.
 pub fn leaf_path(strategy: &Path) -> std::path::PathBuf {
     let mut s = strategy.as_os_str().to_owned();
     s.push(".leaf");
+    s.into()
+}
+
+/// Where the preflop leaf tables of a strategy file are kept (the leaves where the flop
+/// starts, for the preflop search).
+pub fn preflop_leaf_path(strategy: &Path) -> std::path::PathBuf {
+    let mut s = strategy.as_os_str().to_owned();
+    s.push(".pfleaf");
     s.into()
 }
 

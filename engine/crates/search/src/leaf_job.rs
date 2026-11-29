@@ -41,12 +41,11 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use abstract_game::Bucketer;
-use nlhe::Street;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::leaf::{
-    self, build_part, cell_deals, fnv, write_header, BuildConfig, Header, BIAS, FNV_START,
+    self, build_part, cell_deals, fnv, write_header, BuildConfig, Header, Start, BIAS, FNV_START,
     PRIOR_DEALS,
 };
 
@@ -71,9 +70,14 @@ pub struct JobConfig {
     pub lanes: usize,
     #[serde(default = "part_nodes")]
     pub part_nodes: usize,
-    /// The table file's name in the job's folder (default `<strategy file name>.leaf`).
+    /// The table file's name in the job's folder (default `<strategy file name>.leaf`, or
+    /// `.pfleaf` for flop starts).
     #[serde(default)]
     pub out: Option<String>,
+    /// The leaves: `turn` (the default, the flop search's) or `flop` (the preflop
+    /// search's, by starting-hand classes).
+    #[serde(default, skip_serializing_if = "Start::is_turn")]
+    pub start: Start,
 }
 
 fn part_nodes() -> usize {
@@ -92,7 +96,7 @@ impl JobConfig {
                 .file_name()
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_else(|| "strategy".into());
-            format!("{name}.leaf")
+            format!("{name}.{}", self.start.extension())
         })
     }
 
@@ -112,8 +116,9 @@ impl JobConfig {
             ));
         }
         let out = self.out_name();
-        if out.contains('/') || !out.ends_with(".leaf") {
-            return Err(format!("out {out:?}: a file name ending in .leaf"));
+        let ext = format!(".{}", self.start.extension());
+        if out.contains('/') || !out.ends_with(&ext) {
+            return Err(format!("out {out:?}: a file name ending in {ext}"));
         }
         Ok(())
     }
@@ -160,7 +165,7 @@ pub enum JobEnd {
 
 /// The fingerprint of a build: everything its values depend on.
 fn fingerprint(strategy_hash: &str, config: &JobConfig, nodes: &[u32], buckets: usize) -> String {
-    let id = json!({
+    let mut id = json!({
         "format": 1,
         "strategy_hash": strategy_hash,
         "deals": config.deals,
@@ -172,6 +177,11 @@ fn fingerprint(strategy_hash: &str, config: &JobConfig, nodes: &[u32], buckets: 
         "bias": BIAS,
         "prior_deals": PRIOR_DEALS,
     });
+    // Only a flop-start build names its start, so a turn build's fingerprint is what it
+    // was before flop starts existed (a checkpoint from then still resumes).
+    if !config.start.is_turn() {
+        id["start"] = json!(config.start.name());
+    }
     format!("{:016x}", fnv(FNV_START, id.to_string().as_bytes()))
 }
 
@@ -318,11 +328,14 @@ pub fn run_with_state<B: Bucketer + Sync>(
     let started = Instant::now();
     let strategy_hash = leaf::file_hash(&config.strategy)
         .map_err(|e| format!("{}: {e}", config.strategy.display()))?;
-    let nodes = leaf::turn_starts(bp);
+    let nodes = config.start.nodes(bp);
     if nodes.is_empty() {
-        return Err("the blueprint has no turn starts".into());
+        return Err(format!(
+            "the blueprint has no {} starts",
+            config.start.name()
+        ));
     }
-    let nb = bp.game().bucketer().num_buckets(Street::Flop) as usize;
+    let nb = config.start.cells(bp);
     let cells = nb * nb;
     let fp = fingerprint(&strategy_hash, config, &nodes, nb);
     let parts = nodes.len().div_ceil(config.part_nodes);
@@ -385,7 +398,7 @@ pub fn run_with_state<B: Bucketer + Sync>(
     save_checkpoint(&done)?;
     let target = parts as u64 * config.deals;
     let have = done.iter().filter(|&&d| d).count();
-    say(json!({
+    let mut begun = json!({
         "event": if resume { "resumed" } else { "started" },
         "iterations": have as u64 * config.deals,
         "target_iterations": target,
@@ -399,11 +412,18 @@ pub fn run_with_state<B: Bucketer + Sync>(
         "part_nodes": config.part_nodes,
         "fingerprint": fp,
         "threads": rayon::current_num_threads(),
-    }));
+    });
+    // A flop-start build says so ("turn_starts" then counts its flop starts); a turn
+    // build's event is as it was.
+    if !config.start.is_turn() {
+        begun["start"] = json!(config.start.name());
+    }
+    say(begun);
     let block = BuildConfig {
         deals: config.deals,
         seed: config.seed,
         lanes: config.lanes,
+        start: config.start,
         ..Default::default()
     };
     for k in 0..parts {
@@ -508,6 +528,7 @@ fn assemble(
     let header = Header {
         nodes: nodes.to_vec(),
         buckets: nb,
+        start: config.start,
         lanes: config.lanes,
         deals: config.deals,
         seed: config.seed,
@@ -583,6 +604,7 @@ mod tests {
             lanes: leaf::MODICUM_LANES,
             part_nodes: 1,
             out: None,
+            start: Start::Turn,
         };
         let range = |k: usize| (k, k + 1);
         // One bucket: a node's values are its 7 lanes.
