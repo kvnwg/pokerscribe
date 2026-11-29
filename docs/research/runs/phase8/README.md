@@ -463,8 +463,7 @@ for m in six-test six-lean six-rich six-wide; do
   ./target/release/blueprint size --players 6 --stack 100 --menu $m --buckets 200
 done
 ./target/release/blueprint size --players 6 --stack 200 --menu six-lean --buckets 200
-./target/release/blueprint bench --spec ../docs/research/runs/phase8/spec-six-lean.json --players 6 \
-  --threads 1,4 --warmup 20 --seconds 40
+./target/release/blueprint bench --spec spec-six-lean.json --players 6 --threads 1,4 --warmup 20 --seconds 40
 cargo run --release -p abstract_game --example table_sizes -- 6 100 \
   2.5x,a/3x,a/2.25x,a/a 2.5x,a/3x,a/2.25x,a/a \
   0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- \
@@ -472,10 +471,19 @@ cargo run --release -p abstract_game --example table_sizes -- 6 100 \
 ```
 
 `spec-six-lean.json` is the Phase 6 training block (`runs/phase6/trainer.json`) with 100 big
-blinds, the `six-lean` menu, the k200 tables (its `abstraction` path is this container's; change
-it to yours) and 4 threads; the heads-up row used the same
-block at 200 big blinds and `rich` (`spec-*.json` here). Outputs of this plan's runs, here:
-`sizing.jsonl` (`blueprint size`), `bench.jsonl` (`blueprint bench`, both passes) and
+blinds, the `six-lean` menu, the k200 tables and 4 threads (the `abstraction` path is where the
+tables were built here):
+
+```json
+{"stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+ "training": {"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0,
+  "linear": [1750000, 70000000],
+  "pruning": {"warmup": 35000000, "threshold": -3000000.0, "probability": 0.95}}}
+```
+
+The heads-up rows used the same block with `"stack_bb": 200, "menu": "rich"`, the k10 rows
+`"abstraction": "/root/abstraction/k10"`. Outputs of this plan's runs, here: `sizing.jsonl`
+(`blueprint size`), `bench.jsonl` (`blueprint bench`, both passes; each line has its spec) and
 `variants.txt` (`table_sizes`).
 
 ## Sources
