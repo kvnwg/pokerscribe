@@ -460,6 +460,57 @@ too little for 2.5 SE, as Phase 6's late doublings did (z +1.5 and +1.1 above), 
 could fail it at its last pair, and "little" had no number. The new gate has Phase 6's shape,
 with the exploiter and the held-out tables that rule 1 and `CLAUDE.md` ask for.
 
+### G3's measure: a proposal (29 Nov 2026, for the manager session to settle before the gate)
+
+G3 above reads: BR6 "each among five of the file it was trained against, 20,000 deals on seeds
+8401 on", judged on "the paired difference (the same deals)", trained "10 minutes a seat". As
+built (#62, #63), that can't be run as written:
+
+- `respond --seat K` trains one seat (with the button 0) and its file holds only that seat's
+  strategy. The duplicate arena (`table-match`) moves every agent through every seat, so a
+  one-seat response would play five of its six places untrained. An arena match needs a
+  response trained with the seat drawn every hand (`respond` without `--seat`), one run.
+- Neither `table-match` nor `respond-value` gives results deal by deal, so the paired
+  difference can't be computed from either today. `respond-value` plays plain sampled hands
+  (cards and both strategies' actions from one random stream), so two files on the same seed
+  don't get the same deals either.
+
+**A, a fixed seat in the abstract game (recommended).** For each file measured (first, middle
+and last gate checkpoints): six runs `respond --seat K`, K = 0 to 5, 10 minutes each on 64
+threads (G3's budget, an hour a file), training seed 1; each measured by `respond-value
+--seat K`, H hands on seed 8401 + K. BR6's win against the file is the mean of the six seats'
+bb/100, with SE sqrt(SE_0² + ... + SE_5²) / 6. **G3 passes** if (win against the first) minus
+(win against the last) is at least 2.5 times sqrt(SE_first² + SE_last²): the two treated as
+independent, which only makes the test harder than a paired one. The middle checkpoint and
+every seat reported. Repeat: training seed 2, value seeds 8451 + K. H: 1M hands a seat
+(`respond-value`'s default). The calibration's `br6` step measures one seat's SE and time at
+1M hands; if that SE is over 2 bb/100, H is raised to bring it to 2, rounded up to the
+million, and fixed before the gate.
+- For: it measures what BR6 was trained to win, in the game it was trained in, with no arena
+  or card mapping between; each run has about a sixth of the table, the size the calibration
+  measures; and everything it needs is built.
+- Against: it is unpaired, so it needs more hands than a paired test, though they are cheap.
+  And its bb/100 are the abstract game's plain sampled hands, not on the arena scale of G1,
+  G2 and G4.
+
+**B, rotating in the arena (G3 as worded).** For each file, one `respond` run with the seat
+drawn every hand, 60 minutes on 64 threads; then `table-match --strategies F,R` (R at one
+place, F at five, every place in turn), duplicate with AIVAT, 20,000 deals on seeds 8401 on.
+Repeat: training seed 2, seeds 8451 on.
+- For: it keeps G3's wording and the arena's scale. Duplicate deals and AIVAT lower the
+  variance, and the same seeds deal the same cards to both files.
+- Against, three things to build or check first:
+  - The paired difference needs results deal by deal out of `table-match`, paired as
+    `tools/b0_arena.py` pairs them; without that build, the unpaired SE as in A.
+  - One response holding every seat's information sets may need up to the blueprint's
+    own table. That is not measured: the calibration trains one seat.
+  - Alternatively, A's six seat files could be merged into one, since each tree node belongs
+    to one seat. That is a small build, not yet written.
+
+If A is chosen, G3's row above is amended to it before any gate run, as Part B's seeds were
+amended in Phase 7 (`experiments.md`), and the gate's cost is unchanged (section 6 already
+counts an hour of BR6 a file).
+
 ## 5. The calibration run (cap $20, for Kevin to approve)
 
 The first hours of the full run itself, on its machine and settings, as Phase 6's calibration
@@ -549,8 +600,8 @@ Notes for the manager session:
    summary gives both pairs' ratios.
 2. **G3's measure needs settling before the gate.** BR6 at one seat with the file at the other
    five can't be played in the duplicate arena, which rotates every agent through every seat;
-   the calibration measures it with `respond-value` at its seat. Section 4's G3 ("BR6 against
-   five of the file") should name that measure, or a seat-fixed arena mode, before the gate.
+   the calibration measures it with `respond-value` at its seat. The proposal is in section 4,
+   "G3's measure".
 3. **Quota.** The machine needs 64 C4A CPUs in us-central1; while a Phase 7 machine is live it
    holds 64 more, so `check` must show 128 (`LAUNCH.md`, step 2).
 4. **The full run carries on** with `cleanup`, then `launch --force` on `cloud.env.example`'s
