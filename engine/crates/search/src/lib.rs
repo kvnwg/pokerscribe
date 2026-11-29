@@ -13,8 +13,12 @@
 //!   the blueprint and its biased versions).
 //! - [`leaf_job`]: the leaf tables built in parts, a job that can stop and go on (the
 //!   `tools/cloud` trainer contract, and `search leaf`).
+//! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
+//!   an off-menu raise before the flop).
 //! - [`equity`]: exact flop all-in equity for every pair of combos.
 //! - [`play`]: a `Strategy` seated in the arena.
+//! - [`paired`]: the preflop search's paired match (two agents on the same deals and draws
+//!   against an opponent that raises off the menu before the flop).
 //! - [`runs`]: a match, LBR and the decision-time bench, as the `search` commands and the
 //!   plan job run them.
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
@@ -27,12 +31,14 @@ pub mod equity;
 pub mod flop;
 pub mod leaf;
 pub mod leaf_job;
+pub mod paired;
 pub mod plan_job;
 pub mod play;
+pub mod preflop;
 pub mod real;
 pub mod runs;
 pub mod solve;
 pub mod street;
 
-pub use agent::{leaf_path, Plan, SearchAgent, SolveRecord};
-pub use solve::{Settings, StreetSolve};
+pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
+pub use solve::{PreflopSettings, Settings, StreetSolve};

@@ -1,5 +1,7 @@
 //! Solving one street from its start, with both players' ranges there: the flop
-//! depth-limited ([`crate::flop`]), the turn and the river with the subgame crate.
+//! depth-limited ([`crate::flop`]), the turn and the river with the subgame crate; and,
+//! when [`Settings::preflop`] is on, the rest of the preflop from an off-menu raise
+//! ([`crate::preflop`]).
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -41,6 +43,31 @@ pub struct Settings {
     /// The strategy a solve plays, on every street: the average over its iterations or the
     /// last iteration's. The stop is the same either way.
     pub play: Play,
+    /// Search of the rest of the preflop after an off-menu raise of the opponent (`None`,
+    /// the default: the blueprint plays every preflop decision).
+    pub preflop: Option<PreflopSettings>,
+}
+
+/// When and how the preflop is searched (see the crate README, "Preflop search").
+#[derive(Clone, Debug, PartialEq)]
+pub struct PreflopSettings {
+    /// An opponent's raise is off the menu when its size, as a share of the pot, is more
+    /// than this far from every raise of the menu there, relatively (0.2: more than 20%
+    /// from the nearest). Only then is the preflop searched.
+    pub trigger: f64,
+    /// Exploitability target (share of the pot at the raise) and iteration cap.
+    pub target: f64,
+    pub iterations: u32,
+}
+
+impl Default for PreflopSettings {
+    fn default() -> PreflopSettings {
+        PreflopSettings {
+            trigger: 0.2,
+            target: 0.01,
+            iterations: 400,
+        }
+    }
 }
 
 /// Who picks a continuation strategy (the blueprint, or biased toward folding, calling or
@@ -137,6 +164,7 @@ impl Default for Settings {
             turn_river_menu: river_menu_in_turn(),
             leaf_choice: LeafChoice::Opponent,
             play: Play::Average,
+            preflop: None,
         }
     }
 }
@@ -166,7 +194,8 @@ pub struct StreetSolve {
     pub street: Street,
     pub tree: StreetTree,
     pub extras: Vec<Extra>,
-    /// Each player's combos in the solve (lbr indices, sorted): 0 the big blind.
+    /// Each player's combos in the solve (lbr indices, sorted): 0 the big blind. Before
+    /// the flop, starting-hand classes instead (all 169, in chart order).
     pub combos: [Vec<usize>; 2],
     /// By street-tree node: `[combo][action]` at decision nodes, empty elsewhere.
     pub strategy: Vec<Vec<f32>>,
@@ -175,12 +204,24 @@ pub struct StreetSolve {
     pub ms: f64,
     /// Nodes of the tree the solver worked on (a turn's includes every river).
     pub solver_nodes: usize,
-    /// Flop leaves valued from the leaf tables, and checked down.
+    /// Flop leaves valued from the leaf tables, and checked down (before the flop: flop
+    /// starts).
     pub table_leaves: usize,
     pub equity_leaves: usize,
 }
 
 impl StreetSolve {
+    /// Where the combo `combo` (an lbr index) of `player` is in the solve: its position in
+    /// the player's list (its class's before the flop), or `None` when it is not in it.
+    pub fn position(&self, player: usize, combo: usize) -> Option<usize> {
+        let id = if self.street == Street::Preflop {
+            abstract_game::preflop_class(combo_cards(combo)) as usize
+        } else {
+            combo
+        };
+        self.combos[player].binary_search(&id).ok()
+    }
+
     /// The strategy of the combo at `pos` in `player`'s list at decision node `node`.
     pub fn row(&self, node: usize, pos: usize) -> &[f32] {
         let k = match &self.tree.nodes[node].kind {
@@ -288,7 +329,11 @@ pub fn solve_street<B: Bucketer + Sync>(
         Street::Turn | Street::River => {
             solve_late(settings, inputs, &weights, &frozen_ids, &mut out)?
         }
-        Street::Preflop => return Err(SolveError("the blueprint plays the preflop".into())),
+        Street::Preflop => {
+            return Err(SolveError(
+                "the preflop is solved from a raise, with solve_preflop".into(),
+            ))
+        }
     }
     out.ms = t0.elapsed().as_secs_f64() * 1000.0;
     Ok(out)
@@ -518,4 +563,143 @@ fn solve_flop<B: Bucketer + Sync>(
     out.exploitability = solution.exploitability;
     out.solver_nodes = tree.nodes.len();
     Ok(())
+}
+
+/// Solves the rest of the preflop from `inputs.start` (the state just after an opponent's
+/// raise), over the 169 starting hands, with the flop starts valued from `leaf` (preflop
+/// leaf tables, [`crate::leaf::Start::Flop`]) or checked down where there is none. A real
+/// flop start is valued as the mix of the tables of every abstract flop start the
+/// blueprint can read its line as ([`blueprint::Blueprint::decision_points_mapped`]),
+/// weighted by the probability of each reading, over the readings that reach a flop start
+/// (a raise read as all in ends the abstract hand before the flop).
+/// `inputs.weights` are per combo; a class's weight is its combos' mean (they are equal
+/// before the flop). Every class gets a strategy, so the list of each player is all 169.
+pub fn solve_preflop<B: Bucketer + Sync>(
+    bp: &blueprint::Blueprint<B>,
+    leaf: Option<&LeafTables>,
+    menus: &Menus,
+    settings: &Settings,
+    inputs: &Inputs<'_>,
+) -> Result<StreetSolve, SolveError> {
+    use crate::preflop::{self as pf, CLASSES};
+    let t0 = Instant::now();
+    if inputs.start.street() != Street::Preflop {
+        return Err(SolveError("not a preflop state".into()));
+    }
+    let ps = settings.preflop.clone().unwrap_or_default();
+    let weights = [0, 1].map(|p| {
+        let w = pf::class_weights(inputs.weights[p]);
+        let max = w.iter().cloned().fold(0.0, f64::max);
+        if max > 0.0 {
+            w.iter().map(|x| x / max).collect()
+        } else {
+            w
+        }
+    });
+    if weights.iter().any(|w| w.iter().all(|&x| x <= 0.0)) {
+        return Err(SolveError("a range is empty".into()));
+    }
+    let tree = StreetTree::build(inputs.start, menus, &inputs.extras);
+    let all: Vec<usize> = (0..CLASSES).collect();
+    let combos = [all.clone(), all];
+    let mut frozen: Vec<Option<Vec<f64>>> = vec![None; tree.nodes.len()];
+    for (path, probs) in &inputs.frozen {
+        let id = tree
+            .walk(path)
+            .map_err(|_| SolveError("a frozen decision is not in the tree".into()))?;
+        check_frozen(&tree, id, probs, &combos)?;
+        frozen[id] = Some(probs.iter().map(|&p| p as f64).collect());
+    }
+    let choices = settings.leaf_choice.choices(inputs.searcher);
+    if let Some(lt) = leaf {
+        check_lanes(lt.header.lanes, settings.leaf_choice).map_err(SolveError)?;
+        if lt.header.start != crate::leaf::Start::Flop || lt.header.buckets != CLASSES {
+            return Err(SolveError("the leaf tables are not preflop tables".into()));
+        }
+    }
+    let (mut table_leaves, mut equity_leaves) = (0, 0);
+    let leaves: Vec<pf::Leaf<'_>> = tree
+        .nodes
+        .iter()
+        .map(|node| {
+            if !matches!(node.kind, Kind::End) {
+                return pf::Leaf::None;
+            }
+            let table = leaf.and_then(|lt| {
+                let public = PublicState::new(&node.state);
+                let readings: Vec<(u32, f64)> = bp
+                    .decision_points_mapped(&public)
+                    .into_iter()
+                    .filter(|&(d, w)| w > 0.0 && lt.table(d, 0).is_some())
+                    .collect();
+                let total: f64 = readings.iter().map(|r| r.1).sum();
+                if readings.is_empty() || total <= 0.0 {
+                    return None;
+                }
+                let mixes = (0..choices[0])
+                    .flat_map(|c0| (0..choices[1]).map(move |c1| (c0, c1)))
+                    .map(|(c0, c1)| {
+                        let lane = lane_of(lt.header.lanes, c1, c0).expect("checked above");
+                        readings
+                            .iter()
+                            .map(|&(d, w)| (w / total, lt.table(d, lane).expect("a known node")))
+                            .collect::<pf::Mix<'_>>()
+                    })
+                    .collect::<Vec<_>>();
+                Some(mixes)
+            });
+            match table {
+                Some(qs) => {
+                    table_leaves += 1;
+                    pf::Leaf::Table(qs)
+                }
+                None => {
+                    equity_leaves += 1;
+                    pf::Leaf::Equity
+                }
+            }
+        })
+        .collect();
+    let seats = tree.seats;
+    let problem = pf::Problem {
+        tree: &tree,
+        weights,
+        committed: [
+            inputs.start.committed()[seats[0]] as f64,
+            inputs.start.committed()[seats[1]] as f64,
+        ],
+        leaves,
+        choices,
+        frozen,
+    };
+    let solution = pf::solve_as(
+        &problem,
+        ps.target,
+        ps.iterations,
+        settings.flop_parallel,
+        settings.play,
+    );
+    let strategy = tree
+        .nodes
+        .iter()
+        .enumerate()
+        .map(|(id, n)| match n.kind {
+            Kind::Decision { .. } => solution.strategy[id].iter().map(|&p| p as f32).collect(),
+            _ => Vec::new(),
+        })
+        .collect();
+    let solver_nodes = tree.nodes.len();
+    Ok(StreetSolve {
+        street: Street::Preflop,
+        tree,
+        extras: inputs.extras.clone(),
+        combos,
+        strategy,
+        iterations: solution.iterations,
+        exploitability: solution.exploitability,
+        ms: t0.elapsed().as_secs_f64() * 1000.0,
+        solver_nodes,
+        table_leaves,
+        equity_leaves,
+    })
 }

@@ -58,6 +58,7 @@ fn tables_with(bp: &Blueprint<Category>, deals: u64, lanes: usize) -> LeafTables
         seed: 3,
         block: 4096,
         lanes,
+        start: Default::default(),
     };
     build(bp, &strategy, &config, |_| {}).unwrap()
 }
@@ -279,6 +280,7 @@ fn leaf_tables_in_parts_are_the_sequential_build_bit_for_bit() {
             seed: 11,
             block: 1_200,
             lanes,
+            start: Default::default(),
         };
         let reference = build_reference(&bp, &nodes, &config);
         assert_eq!(reference.len(), nodes.len() * lanes * 81);
@@ -424,6 +426,7 @@ fn the_leaf_job_stops_goes_on_and_gives_the_one_piece_tables() {
         part_nodes: 9,
         lanes: MODICUM_LANES,
         out: Some("t.leaf".into()),
+        start: Default::default(),
     };
     let parts_on_disk = || {
         std::fs::read_dir(&dir)
@@ -680,6 +683,7 @@ fn the_plan_job_plays_every_step_stops_and_goes_on() {
         lanes: BOTH_LANES,
         part_nodes: 9,
         out: None,
+        start: Default::default(),
     }
     .out_name();
     let job = LeafTables::load(&dir.join(name)).unwrap();
