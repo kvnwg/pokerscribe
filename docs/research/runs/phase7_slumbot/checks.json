@@ -11,6 +11,10 @@
  "reproduce": {"deals": 2000, "seed": 7601,
                "reference": "/opt/pscloud/bundle/files/match-01.json"},
  "layout": null,
- "preflop": null,
+ "preflop": {"args": ["--preflop", "on"], "prepare": null, "pass_z": -2.5,
+             "leaf_tables": {"start": "flop", "deals": 16000000, "seed": 7, "lanes": 16,
+                             "part_nodes": 256},
+             "lbr": {"setting": "b56_14", "hands": 1000,
+                     "seeds": [7401, 20], "repeat_seeds": [7421, 20]}},
  "f16": null
 }

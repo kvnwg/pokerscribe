@@ -14,6 +14,10 @@ Games", 2018) for the flop and Pluribus (Brown and Sandholm 2019) for re-solving
   plays the blueprint.
 - **Re-solving**: when the opponent makes a bet that is not in the street's tree, it is added and
   the street is solved again from its start.
+- **Preflop search** (off by default, `Settings::preflop`): after an opponent's preflop raise far
+  from every menu size, the rest of the preflop is solved from that raise over the 169 starting
+  hands, with the flop starts valued from preflop leaf tables, instead of the blueprint reading
+  the raise as a nearby menu size. "Preflop search" below.
 
 This is groundwork, not the Phase 7 gate: it is built and measured on the 20 big blind Phase 5
 blueprint on a 4 core machine. The plan and results of the measurements are in
@@ -29,7 +33,10 @@ each with a test:
   earlier decisions on a street when it is solved again). `tests/search_hooks.rs`.
 - `blueprint`: `Blueprint::strategy_into` (the strategy at a node for one bucket, without a
   `PublicState`) and `read_action_prob_for_range` (the probability of an off-menu action as the
-  blueprint reads it, for the range update). `tests/play.rs`.
+  blueprint reads it, for the range update); for the preflop search,
+  `mapped_action_prob_for_range` (the same averaged over the mapping's draw) and
+  `decision_points_mapped` (every abstract node a public state can be read as, with the
+  probability of each reading). `tests/play.rs`.
 
 ## Use
 
@@ -45,7 +52,8 @@ target/release/search leaf --strategy $S --deals 16000000 --seed 7 [--lanes 16]
 target/release/search match --strategy $S --deals 3000 --seed 7101 --threads 4 --out h2h.json
 
 # two search agents: side B's settings as --b-NAME (here f16 values, once that option exists);
-# --leaf FILE names the leaf tables in any command (by default $S.leaf)
+# --leaf FILE names the turn leaf tables in any command (by default $S.leaf; the preflop
+# search's are always $S.pfleaf)
 target/release/search match --strategy $S --deals 2000 --seed 8001 --against search --b-flop-iterations 200 --out ab.json
 
 # one decision a JSON line on stdin, for tools/slumbot (search::serve has the protocol)
@@ -62,6 +70,14 @@ target/release/search trees  --stack-bb 200
 target/release/search scale  --strategy $S --hands 40 --seed 7105 --spots 6 --out scale.json
 target/release/search ranges --strategy $S --hands 300 --seed 7106 --out ranges.json
 
+# the preflop search (off by default): its leaf tables ($S.pfleaf), then any command with
+# --preflop on; and its paired match against the blueprint with larger preflop raises
+# (the bench with --rescale plays that opponent instead of the blueprint, which never
+# raises off the menu, so the preflop search is timed)
+target/release/search leaf --strategy $S --start flop --deals 16000000 --seed 7 [--lanes 16]
+target/release/search bench --strategy $S --preflop on --rescale 4 --hands 150 --seed 7104 --threads 4
+target/release/search pair  --strategy $S --rescale 4 --deals 200 --seed 7108 --out pair.json
+
 # the Phase 7 plan (or a leaf build alone) as a tools/cloud job
 target/release/search --config docs/research/runs/phase7/phase7.json --checkpoint-dir DIR [--resume]
 ```
@@ -69,7 +85,8 @@ target/release/search --config docs/research/runs/phase7/phase7.json --checkpoin
 Every command takes the settings as options (`--flop-target`, `--flop-iterations`,
 `--turn-target`, `--turn-iterations`, `--river-target`, `--river-iterations`, `--prune`,
 `--turn-river-menu allin|075|standard`, `--leaf-choice opponent|both`, `--play
-average|final`); without them it uses `Settings::default()`. Every
+average|final`, `--preflop on|off` with `--preflop-trigger`, `--preflop-target` and
+`--preflop-iterations`); without them it uses `Settings::default()`. Every
 command that loads a strategy file takes `--tables DIR`, the bucket tables it was trained with,
 for a file trained on another machine (by default the folder the file names; the checksums are
 checked either way).
@@ -284,6 +301,93 @@ LBR against the search agent is the check on whether this opens holes (below).
 Every solve depends only on the public state and the settings (no time limits), so solves are
 cached by the public betting and a match or an LBR run repeats exactly.
 
+### Preflop search (`preflop.rs`, `agent.rs`, `solve.rs`; off by default)
+
+Without it the agent plays the blueprint before the flop, and the blueprint reads an off-menu
+raise as one of the two menu sizes around it (the pseudo-harmonic mapping, a draw between the
+two). Pluribus searched in its first betting round when a bet was far off its menu. With
+`Settings::preflop` on, and the preflop leaf tables next to the strategy file, so does this
+agent. Loaded from a strategy file without those tables, it refuses to load ("Loading" below).
+
+- **When.** At the searcher's preflop decision, once the opponent has made a raise whose size as
+  a share of the pot (`abstract_game::pot_fraction`: what it adds beyond the call, over the pot
+  after calling) is more than `trigger` (0.2, relative) from every raise of the menu there. The
+  first such raise is the root. With the 200 big blind `rich` menu the menu's sizes are within
+  20% of each other up to the largest size below all in, so only raises outside them search:
+  opens from about 5.8 to 167 big blinds (the menu opens to 2, 2.25, 2.5, 2.75, 3, 3.5, 4 and 5
+  big blinds, and all in), 3-bets and 4-bets more than 1.2 times the largest size or more than
+  20% under the smallest (a min-3-bet), and the same later. A raise in between is still read by
+  the mapping.
+- **The subgame.** The rest of the preflop from just after the root raise, in the real state
+  (pot, bets and stacks), with the menu at every decision. Pluribus solved its first round from
+  the start; here that would be the whole preflop tree (2,116 decisions and 1,057 flop starts at
+  200 big blinds, against 130 and 65 after an open, about 16 times the work), and a solve from
+  the start can give the off-menu raise no reach at all, where the answer to it is undefined. The
+  opponent's range at the raise is taken as given: unsafe, as on the other streets.
+- **Ranges at the root.** Every move before the root updates the ranges as on the other streets
+  (the blueprint's probabilities). The root raise itself is read as the blueprint reads it,
+  averaged over its draw: `f σ(lower) + (1 - f) σ(upper)` for each hand
+  (`Blueprint::mapped_action_prob_for_range`), not the one side the draw picks.
+- **Hands.** The 169 starting hands, which is exact before the flop: the combos of a class are
+  the same up to suits, and card removal between two classes is exact through the number of
+  ways they can be dealt together (`pairs[a][b] / combos[a]` combos of `b` for each combo of
+  `a`). Every class gets a strategy, so the hand held is always in the solve.
+- **Ends.** A fold exactly; an all-in call by the exact all-in equity of the two classes
+  (`data/preflop_equity.bin`, the table of `app/solver/data/preflop_equity.npz`, every board for
+  every pair of combos; `app/tests/test_preflop_equity_bin.py` checks they are the same); a flop
+  start with chips behind from the preflop leaf tables, as the flop's leaves are valued: the
+  opponent (or with `leaf_choice` `both`, each player) picks one of four continuations, and a
+  pair of picks is worth the big blind's share of the pot by the two starting hands. A share
+  scales with the real pot.
+- **Placing a leaf.** The real flop start is read in the abstract game every way its line can
+  be: each off-menu raise as either menu size around it, with the mapping's probability
+  (`Blueprint::decision_points_mapped`). Its value is the mix of those flop starts' tables,
+  weighted by those probabilities, over the readings that reach a flop start: a raise read as
+  all in ends the abstract hand before the flop. So a 6 big blind open called (read as 3 big
+  blinds with probability 0.47, as all in with 0.53) is valued from the 3 big blind line's flop
+  alone. A leaf with no such reading is checked down (the all-in equity).
+- **The flop's ranges** after a searched preflop: the ranges at the root times the last preflop
+  solve's strategy at every action after the root, for both players: the searcher's as it
+  played (its earlier decisions are frozen in the later solves, so the last solve holds them),
+  the opponent's as that solve models it (as Pluribus did, rather than the blueprint's reading
+  of a line it doesn't have). An action no live hand of that solve makes keeps the range.
+- **Re-solving** as on the other streets: an opponent's action after the root that is not in
+  the tree is added and the subgame solved again from the root, the searcher's decisions since
+  the root frozen to what it played.
+- **The solver** is the flop's Discounted CFR (alpha 1.5, beta 0, gamma 2), the same stop
+  (exploitability checked at iterations 8, 12, 16, ... against `target`, 1% of the pot at the
+  root, and at most `iterations`, 400), playing the average or the last iteration (`play`). Its
+  test against `app/solver/pushfold.py` at 10 big blinds: the same value (to 1e-4 big blinds),
+  jam and call shares (to 0.2 points) and hands.
+- **The preflop leaf tables** (`<strategy file>.pfleaf`, `search leaf --start flop`) are built as
+  the turn's (`leaf.rs`: the same deals, walk, prior and parts, the same job), with the flop
+  starts as nodes and the two starting hands as the cell: at 200 big blinds 1,057 nodes x 169 x
+  169 cells, 0.85 GB of values at 7 lanes and 1.93 GB at 16. The walk of a flop start covers the
+  turn starts under it too, so a build costs at least the turn build's walks; 1.29 times on the
+  test blueprint here.
+- **Cost.** Measured here (4 threads, Xeon 2.1 GHz) at 200 big blinds with the `rich` menu, on
+  stand-in leaf tables: after an off-menu open (390 nodes, 130 decisions, 65 flop starts) 24 ms
+  an iteration on one thread with the opponent picking, 62 ms with both (9 and 20 ms on 4
+  threads); to 1% in 40 to 60 iterations, 1.0 and 3.9 s on one thread. After a 3-bet 5 to 15
+  ms, after a 4-bet 1 to 4 ms. At the cap of 400 iterations after an open: 10 and 25 s on one
+  thread. A preflop line is solved once: preflop solves have a cache of their own (4,096), so
+  the later streets' solves don't push them out.
+- **What it can't change.** Two search agents, or a search agent and the blueprint, raise only
+  on the menu before the flop, so neither ever triggers the other's preflop search: their
+  head-to-head results are the same with it on or off. Its effect shows only against an
+  opponent that raises off the menu. Kevin's checks (pre-registered in
+  `docs/research/runs/phase7_preflop/README.md`, with their costs): against the blueprint it
+  reproduces the Phase 7 gate's chunk 1 bit for bit, and LBR `b56_14` wins less against it
+  than against the agent without it, paired, at z <= -2.5 on 20,000 hands and again on 20,000
+  fresh ones; then it is switched on for the Slumbot match. A paired match (`paired.rs`, an
+  option there, not run) plays the agent with and without it on the same deals and draws
+  against the blueprint with its preflop raises made larger (`Rescaled`, an opponent we own).
+- **Loading.** An agent loaded from a strategy file (`with_leaf_tables`, every command) with
+  the option on needs `<strategy file>.pfleaf`: without it the agent refuses to load, naming
+  the file, rather than play the blueprint before the flop as with the option off. An agent
+  built by hand (`SearchAgent::new`, `with_preflop_leaf`) plays the blueprint there without
+  the tables.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -299,7 +403,10 @@ for the turn (`turn_threads`, matches run deals in parallel) and the flop uses t
 pool. `leaf_choice` is `opponent` (Modicum: only the opponent chooses at the flop's leaves) or
 `both` (Pluribus, on 16-lane tables); `play` is `average` (each solve's average strategy, as
 CFR's guarantee is for) or `final` (its last iteration, `subgame::Play::Final`, the
-exploitability then measured for that strategy).
+exploitability then measured for that strategy). `preflop` is `None` (the blueprint plays every
+preflop decision); `Some(PreflopSettings::default())` searches after an off-menu raise with
+`trigger` 0.2, `target` 1% of the pot at the raise and at most 400 `iterations`, on the flop's
+`leaf_choice` and `play`.
 
 ## Results (Phase 7 groundwork, 20 big blinds)
 
@@ -354,6 +461,10 @@ method.
   large.
 - The flop's serial share (17%): the leaf lookups and the equity table are the next things to
   parallelize.
+- The preflop search's checks: pre-registered (`docs/research/runs/phase7_preflop/`), not
+  run. Its leaves are placed by the readings of the real line; a flop start whose stacks are far
+  from every reading's (a raise of 95% of the stack read as a smaller size) is valued at the
+  reading's depth, which is an approximation. No safe gadget at its root either.
 
 ## Tests
 
@@ -395,7 +506,32 @@ method.
   empty disk that resumes from the bucket without building a part or playing a result again.
 - `../subgame/tests/closed_form.rs`: a solve can hand back its last iteration (its strategy,
   exploitability and values recomputed for it).
-- `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above.
+- `src/preflop.rs`: the class tables count every pair of combos (1,326 x 1,225) and hold the
+  exact all-in equity (AA against KK over every board); sums over the 169 hands are the sums
+  over every pair of combos; push-or-fold at 10 big blinds is `app/solver/pushfold.py`'s
+  equilibrium; exploitability falls to the target, the same on 1 and many threads, a table of
+  the equity is the same as checking down, the last iteration can be played; a player picks the
+  continuation that pays it most; a mix of tables is the table of the mixed shares; a frozen
+  node keeps its strategy; values count from a mid-street root.
+- `tests/preflop.rs` (the small blueprint): preflop leaf tables are the same on 1 and 3 threads
+  and in parts, hold the seven lanes in sixteen, and the leaf job builds them; off by default
+  (and on without the tables) the agent's preflop and later decisions and ranges are those of
+  the agent without the option; on-menu raises are not searched and change nothing; an off-menu
+  open is searched from the raise (legal play, aces never fold); the same answer on any
+  threads; an off-tree re-raise is solved again with the 4-bet frozen, an on-tree one reuses the
+  solve; the hand held stays in its range through a searched preflop; the flop's ranges are the
+  root's times the last solve's strategy; 7-lane preflop tables are refused when both pick;
+  the paired match is 0 on every deal against an opponent that raises on the menu, differs
+  where the rescaled opponent raises off it, and is the same on any threads; the bench against
+  the rescaled opponent at scale 1 is the bench against the blueprint, and at scale 4 it times
+  preflop solves; an agent loaded with the option on and no preflop tables is an error naming
+  the file.
+- `tests/cloud_job.rs` (ignored, nightly with built tables): `search bench --preflop on` fails
+  without `<file>.pfleaf`, a misspelt switch (`--preflop-search on`) is refused rather than
+  ignored, `search leaf --start flop` builds the tables, and the bench then runs.
+- `app/tests/test_preflop_equity_bin.py`: the Rust crate's equity table is the npz's.
+- `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every
+  reading of an off-menu raise with its probability, and the reading averaged over the draw).
 - `app/tests/test_engine_bindings.py`: `search:<file>` (and `search:<file>?tables=<dir>`) is
   named in the arena's errors when the file is missing or damaged.
 
@@ -405,7 +541,12 @@ method.
 - `src/street.rs`: a street's tree over real states; conversion to `subgame`.
 - `src/solve.rs`: `Settings`, the solve of one street.
 - `src/flop.rs`: the depth-limited flop solver.
-- `src/leaf.rs`: the leaf tables (build, a build's part, save, load).
+- `src/preflop.rs`: the depth-limited preflop solver over the 169 starting hands.
+- `src/paired.rs`: the preflop search's paired match and its opponent (`Rescaled`).
+- `data/preflop_equity.bin`, `data/make_preflop_equity.py`: the preflop all-in equity table and
+  the script that writes it from the npz.
+- `src/leaf.rs`: the leaf tables (build, a build's part, save, load), of turn starts or of flop
+  starts.
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and

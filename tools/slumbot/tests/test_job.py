@@ -367,16 +367,6 @@ def test_without_its_tables_the_preflop_option_fails_and_with_them_they_are_buil
                                 ck / f"preflop-part-{k:05d}.leafpart")
 
 
-def test_leaf_with_preflop_on_is_refused_on_either_side():
-    f = jobmod.leaf_with_preflop
-    assert f(["match", "--preflop", "on", "--leaf", "x.leaf"]) == "A"
-    assert f(["match", "--preflop", "on", "--b-leaf", "y.leaf"]) == "B"     # B has A's options
-    assert f(["match", "--preflop", "on", "--b-preflop", "off", "--b-leaf", "y"]) is None
-    assert f(["match", "--b-preflop", "on", "--b-leaf", "y"]) == "B"
-    assert f(["match", "--preflop", "on", "--prune", "0.001"]) is None
-    assert f(["match", "--leaf", "x.leaf", "--preflop", "off"]) is None
-
-
 def test_slots_left_empty_are_skipped(tmp_path, engine_bin):
     ck = tmp_path / "ck"
     put_parts(str(ck))
@@ -543,17 +533,6 @@ def test_the_slumbot_run_puts_the_preflop_tables_together_and_never_builds_them(
     assert time.time() - t0 < 30
     assert "only 1 of 2 parts of the preflop slot's leaf tables" in read(ck2, "end.json")["why"]
     assert not os.path.exists(ck2 / "slumbot-agent.json")
-
-
-def test_the_slumbot_run_refuses_leaf_with_preflop_on(tmp_path, engine_bin):
-    ck = tmp_path / "ck"
-    ready_for_slumbot(ck, agent=AGENT + ["--leaf", "other.leaf", "--preflop", "on"],
-                      slots={"preflop": PF_SLOT})
-    for k in range(2):
-        (ck / f"preflop-part-{k:05d}.leafpart").write_bytes(b"flop part")
-    assert run_job(slumbot_config(), ck, engine_bin, transport=FakeSlumbot())[0] == 0
-    assert "--leaf with --preflop on" in read(ck, "end.json")["why"]
-    assert not os.path.exists(ck / "slumbot-agent.json")
 
 
 def test_an_outage_waits_then_pauses_and_a_restart_goes_on(tmp_path, engine_bin):

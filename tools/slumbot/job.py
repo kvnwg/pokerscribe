@@ -126,25 +126,6 @@ def side_b(args: Sequence[str]) -> List[str]:
     return [f"--b-{a[2:]}" if str(a).startswith("--") else str(a) for a in args]
 
 
-def leaf_with_preflop(args: Sequence[str]) -> Optional[str]:
-    """Which side of an engine command line has ``--leaf FILE`` with ``--preflop on``, if one
-    does. ``--leaf`` loads the agent through ``SearchAgent::with_leaf_file``, which doesn't load
-    the preflop leaf tables (``<strategy>.pfleaf``) as ``with_leaf_tables`` does since PR 58,
-    so the agent would play the blueprint before the flop without a word. Side B
-    (``--against search``) has side A's options unless its own ``--b-NAME`` replace them."""
-    a, b = {}, {}
-    args = [str(x) for x in args]
-    for i, x in enumerate(args):
-        if x.startswith("--"):
-            value = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else ""
-            (b if x.startswith("--b-") else a)[x[4:] if x.startswith("--b-") else x[2:]] = value
-    sides = {"A": a, "B": dict(a, **b)}
-    for name, o in sides.items():
-        if o.get("preflop") == "on" and "leaf" in o:
-            return name
-    return None
-
-
 # --- reading match reports ------------------------------------------------------------------------
 
 def agent_of(report: dict, name: str) -> dict:
@@ -307,10 +288,6 @@ class Job:
         ``watch``). SIGTERM stops it, and raises Stopped."""
         if self.stop.is_set():
             raise Stopped()
-        side = leaf_with_preflop(args)
-        if side:
-            raise Failed(f"side {side} has --leaf with --preflop on: that loader leaves out the "
-                         f"preflop leaf tables (put the tables beside the strategy link instead)")
         cmd = [self.engine_bin] + [str(a) for a in args]
         self.log("running " + " ".join(cmd[1:3]) + " ...")
         self.child = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=self.err, text=True)
@@ -823,10 +800,6 @@ class Job:
         agent = [str(a) for a in decision["slumbot_agent"]]
         argv = [self.engine_bin, "serve"] + self.common() + [
             "--threads", str(sc.get("threads", 8))] + agent
-        side = leaf_with_preflop(argv)
-        if side:
-            raise Refused("the agent has --leaf with --preflop on: that loader leaves out the "
-                          "preflop leaf tables")
         self.checkpoint("serve")
         engine = Engine(argv, stderr=self.err)
         try:

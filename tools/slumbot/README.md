@@ -110,7 +110,7 @@ chances for the legal actions, given our seat, cards, the board and the actions 
 are `f`, `k`, `c` and `r<n>` with `n` the street total, so Slumbot's `b<n>` is `r<n>`, and the
 seats are Slumbot's (0 the big blind, 1 the small blind and button). Slumbot's off-menu sizes
 are handled by the agent: after the flop it re-solves with the size added, before the flop the
-blueprint maps it (or preflop search, once that option exists and passes its checks).
+blueprint maps it (or the preflop search, `--preflop on`, if it passes its checks).
 `SearchBot` draws the action from the chances with a number fixed by the seed, the hand and the
 decision (`bots.draw`), so a log can be checked against what was played. An action Slumbot
 would refuse is fixed (a raise to the nearest bound, a check for a call) and counted; none is

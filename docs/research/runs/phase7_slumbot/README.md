@@ -12,10 +12,10 @@ setup can judge:
 
 Their places in the job are **slots**: each is left empty (`null`) in `checks.json` and is
 filled from its PR once merged, before the launch ("Filling the slots"). A slot left empty is
-skipped. Phase 7 - 6 opened PR #58 while this was written (29 Nov 2026): its slot is planned
-against that PR as it stands (its options, the preflop leaf tables it needs, and the checks it
-pre-registers in `docs/research/runs/phase7_preflop/README.md`, which are the ones here).
-Phase 7 - 7 had no PR, so its slots are planned from its description.
+skipped. Phase 7 - 6 (PR #58) merged while this was written (29 Nov 2026), so its slot is
+filled in `checks.json`: its option, the preflop leaf tables it needs, and the checks it
+pre-registers in `docs/research/runs/phase7_preflop/README.md`, which are the ones here.
+Phase 7 - 7 had no PR, so its two slots are planned from its description and left empty.
 
 The plan is pre-registered in `docs/research/experiments.md`, "Phase 7: the Slumbot match and
 the bundled checks, the plan (29 Nov 2026)", and is binding as written there. Five points wait
@@ -182,8 +182,8 @@ same-play checks and change nothing. (PR #58 refuses any other option starting w
             "chunks": 4, "seed": 8000, "z": -2.5, "margin_bb_per_100": 5}
 ```
 
-The preflop slot is PR #58's as it stands (its `--preflop on`, the tables its agent refuses to
-load without, built as its README says); check it again against the PR as merged.
+The preflop slot is filled in `checks.json` as above, from PR #58 as merged: its `--preflop on`,
+and the tables its agent refuses to load without, built as its README says.
 
 - `args` are added to the gate agent's options. For f16 they are side B's in
   `search match --against search` (the job writes them as `--b-<name>`).
@@ -194,12 +194,10 @@ load without, built as its README says); check it again against the PR as merged
   the agent looks for it.
 - **The tables beside the strategy file.** Every command gets `--strategy leaf/<strategy file
   name>` (a link to the bundle's file) with the gate's tables beside it as `<name>.leaf` and
-  the preflop tables as `<name>.pfleaf`, so `search` loads them as it does by itself. The job
-  refuses `--leaf FILE` together with `--preflop on` on either side: `--leaf` goes through
-  `SearchAgent::with_leaf_file` (this PR), which doesn't load the preflop tables, so the agent
-  would play the blueprint before the flop without a word. Whichever of this PR and #58 merges
-  second should make `with_leaf_file` load `<strategy>.pfleaf` as `with_leaf_tables` does (and
-  refuse without it), then the guard can go.
+  the preflop tables as `<name>.pfleaf`, so `search` loads them as it does by itself. A slot
+  that names other turn tables with `--leaf FILE` still gets the preflop tables from
+  `<strategy>.pfleaf`: `--leaf` loads through the same code (`SearchAgent::with_leaf_file`),
+  which refuses to load with `--preflop on` and no preflop tables.
 - `prepare` (optional) is a `search` command run once before the check, for an option that needs
   a file made first (a table in the new layout, say). `{engine}`, `{strategy}`, `{tables}`,
   `{table}` (the f32 table file) and `{dir}` (the job's folder) are filled in; a file it makes is
@@ -319,13 +317,14 @@ No real Slumbot request, no engine on a real blueprint for the job, no cloud mac
   check passing, a failed reproduction, a preflop option that changes play, empty slots, parts
   missing or not matching, the preflop tables (refused by the fake engine without them, built
   once with their parts kept, put back from the parts on a new disk, put together by the
-  Slumbot run and never built there), `--leaf` with `--preflop on` refused, the exact rule
+  Slumbot run and never built there), the exact rule
   against the same-play rule, SIGTERM in a check and in a hand (exit 75, then the restart),
   the pilot and match with their files, the token kept out of every artifact, an outage that
   waits then pauses and goes on, and three aborted hands in a row.
 - `engine/crates/search`: `search serve` against the agent itself (the same chances as
   `action_probs`, the errors, the all-in equity), and the nightly cloud test runs `serve`,
-  `--leaf` and `match --against search` with side B's options through the binary.
+  `--leaf` (also with `--preflop on`: refused without the preflop tables, played with them)
+  and `match --against search` with side B's options through the binary.
 - `tools/cloud/tests`: `REUSE_ARTIFACTS` (restored, never uploaded, logged when missing), the
   Python trainer's settings checks, its bundle, and the startup script that makes the built
   binary its engine.

@@ -288,6 +288,84 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
     assert!((total - 1.0).abs() < 1e-6, "{}", answers[2]);
     assert!(answers[3]["error"].is_string(), "not seat 0's turn");
     assert!(answers[4]["equity"][0].as_f64().unwrap() > 500.0);
+    // With the preflop search on, the agent doesn't load without its preflop leaf tables;
+    // `search leaf --start flop` builds them next to the file, and then it does.
+    let preflop_bench = || {
+        Command::new(env!("CARGO_BIN_EXE_search"))
+            .arg("bench")
+            .arg("--strategy")
+            .arg(&strategy)
+            .arg("--tables")
+            .arg(&tables)
+            .args(["--preflop", "on", "--rescale", "4"])
+            .args(["--hands", "4", "--seed", "1", "--threads", "2"])
+            .output()
+            .unwrap()
+    };
+    let without = preflop_bench();
+    assert!(!without.status.success());
+    assert!(String::from_utf8_lossy(&without.stderr).contains(".pfleaf"));
+    // The same with `--leaf FILE`: the preflop tables are still the strategy file's.
+    let leaf_bench = || {
+        Command::new(env!("CARGO_BIN_EXE_search"))
+            .arg("bench")
+            .arg("--strategy")
+            .arg(&strategy)
+            .arg("--tables")
+            .arg(&tables)
+            .arg("--leaf")
+            .arg(ckdir.join("small.leaf"))
+            .args(["--preflop", "on", "--rescale", "4"])
+            .args(["--hands", "4", "--seed", "1", "--threads", "2"])
+            .output()
+            .unwrap()
+    };
+    let without = leaf_bench();
+    assert!(!without.status.success());
+    assert!(String::from_utf8_lossy(&without.stderr).contains(".pfleaf"));
+    // A misspelt switch is refused rather than leaving the preflop search off.
+    let misspelt = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("bench")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .args(["--preflop-search", "on", "--hands", "1", "--seed", "1"])
+        .output()
+        .unwrap();
+    assert!(!misspelt.status.success());
+    assert!(String::from_utf8_lossy(&misspelt.stderr).contains("--preflop-search"));
+    let pfleaf = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("leaf")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .args([
+            "--start",
+            "flop",
+            "--deals",
+            "20000",
+            "--seed",
+            "5",
+            "--threads",
+            "2",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        pfleaf.status.success(),
+        "{}",
+        String::from_utf8_lossy(&pfleaf.stderr)
+    );
+    assert!(search::preflop_leaf_path(&strategy).exists());
+    for with in [preflop_bench(), leaf_bench()] {
+        assert!(
+            with.status.success(),
+            "{}",
+            String::from_utf8_lossy(&with.stderr)
+        );
+    }
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
