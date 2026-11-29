@@ -28,7 +28,7 @@ use nlhe::{Action, Config, Deal, State};
 use search::cards::{card_mask, combo_cards, mix, NUM_COMBOS};
 use search::equity::flop_equity;
 use search::flop::{solve_as, Leaf, Problem, Sigma, Solution, Solver, LANES};
-use search::leaf::{build, BuildConfig, LeafValues, BOTH_LANES};
+use search::leaf::{build, BuildConfig, LeafValues, Start, BOTH_LANES};
 use search::runs::{head_to_head_with, play_hands, Side};
 use search::solve::{LeafChoice, Play};
 use search::street::{Kind, StreetTree};
@@ -266,6 +266,7 @@ fn agent_level(opts: &HashMap<String, String>) {
     let strategy = std::env::current_exe().unwrap(); // any file: only hashed
     let tables = |seed: u64| {
         let config = BuildConfig {
+            start: Start::Turn,
             deals: leaf_deals,
             seed,
             block: 1 << 14,

@@ -24,7 +24,7 @@ use nlhe::{Action, Config, Deal, State};
 use search::cards::{card_mask, combo_cards, mix, NUM_COMBOS};
 use search::equity::flop_equity;
 use search::flop::{solve_as, Leaf, Problem, Solution, LANES};
-use search::leaf::{fnv, Header, LeafTables, LeafValues, BOTH_LANES, FNV_START};
+use search::leaf::{fnv, Header, LeafTables, LeafValues, Start, BOTH_LANES, FNV_START};
 use search::solve::{leaf_table, Play};
 use search::street::{Kind, StreetTree};
 
@@ -100,6 +100,7 @@ fn main() {
         let nodes: u32 = arg(&opts, "nodes", 400);
         let full = 200usize;
         let header = Header {
+            start: Start::Turn,
             nodes: (0..nodes).collect(),
             buckets: full,
             lanes: BOTH_LANES,
@@ -233,6 +234,7 @@ fn main() {
         .map(|k| (mix(k as u64) >> 40) as f32 / (1u64 << 24) as f32 * 1.6 - 0.3)
         .collect();
     let header = Header {
+        start: Start::Turn,
         nodes: nodes.clone(),
         buckets: full,
         lanes: BOTH_LANES,

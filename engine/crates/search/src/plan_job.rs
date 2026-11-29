@@ -357,6 +357,7 @@ impl PlanConfig {
             lanes: self.leaf.lanes,
             part_nodes: self.leaf.part_nodes,
             out: None,
+            start: Default::default(),
         }
     }
 }

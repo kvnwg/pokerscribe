@@ -32,6 +32,12 @@
 //! of [`PRIOR_DEALS`] deals). The deal stream is fixed by the seed, and every cell adds its
 //! deals in the stream's order, so a build gives the same tables on any number of threads.
 //!
+//! The same build with [`Start::Flop`] gives the preflop search's leaves: the nodes are the
+//! abstract flop starts, and a cell is the pair of the two hands' starting-hand classes (169
+//! a side) instead of their flop buckets. Each deal's subtree under a flop start is walked
+//! the same way, flop, turn and river; everything else (lanes, bias, prior, parts, file) is
+//! as for turn starts, and a turn build is what it was before flop starts existed.
+//!
 //! A build can be split into parts, each a run of the turn starts ([`build_part`]): a part
 //! walks every deal for its nodes only, so its memory is the part's, and the parts put
 //! together are the whole build's tables bit for bit (`crate::leaf_job` runs them as a
@@ -46,7 +52,7 @@ use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::path::Path;
 
-use abstract_game::{Bucketer, Next};
+use abstract_game::{preflop_class, Bucketer, Next, PREFLOP_CLASSES};
 use nlhe::{Action, Card, Config, State, Street};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -106,12 +112,65 @@ fn modicum_lanes() -> usize {
     MODICUM_LANES
 }
 
+/// Where a table's leaves are: the starts of the turn (the flop search's leaves, valued by
+/// the two hands' flop buckets) or the starts of the flop (the preflop search's, valued by
+/// the two hands' starting-hand classes).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Start {
+    #[default]
+    Turn,
+    Flop,
+}
+
+impl Start {
+    pub fn is_turn(&self) -> bool {
+        *self == Start::Turn
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Start::Turn => "turn",
+            Start::Flop => "flop",
+        }
+    }
+
+    /// The abstract decision points where this street starts, in id order.
+    pub fn nodes<B: Bucketer>(self, bp: &blueprint::play::Blueprint<B>) -> Vec<u32> {
+        match self {
+            Start::Turn => turn_starts(bp),
+            Start::Flop => flop_starts(bp),
+        }
+    }
+
+    /// The cells a table has on each side: the flop buckets, or the 169 starting hands.
+    pub fn cells<B: Bucketer>(self, bp: &blueprint::play::Blueprint<B>) -> usize {
+        match self {
+            Start::Turn => bp.game().bucketer().num_buckets(Street::Flop) as usize,
+            Start::Flop => PREFLOP_CLASSES,
+        }
+    }
+
+    /// The table file's extension: `leaf` (turn starts) or `pfleaf` (flop starts).
+    pub fn extension(self) -> &'static str {
+        match self {
+            Start::Turn => "leaf",
+            Start::Flop => "pfleaf",
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Header {
-    /// Abstract turn-start decision points, in table order.
+    /// Abstract decision points where the street starts (turn starts, or flop starts for a
+    /// preflop table), in table order.
     pub nodes: Vec<u32>,
-    /// Flop buckets (both players use the same table).
+    /// Cells on each side (both players use the same numbering): the flop buckets, or for
+    /// a preflop table the 169 starting-hand classes.
     pub buckets: usize,
+    /// The street the nodes start (files from before preflop tables are turn tables).
+    #[serde(default, skip_serializing_if = "Start::is_turn")]
+    pub start: Start,
     /// [`MODICUM_LANES`] or [`BOTH_LANES`] (files from before both existed have seven).
     #[serde(default = "modicum_lanes")]
     pub lanes: usize,
@@ -281,6 +340,73 @@ impl NodeTable<'_> {
             for (o, &h) in out.iter_mut().zip(&self.f16s[i..i + self.lanes]) {
                 *o = f16_value(h);
             }
+        }
+    }
+}
+
+impl<'a> NodeTable<'a> {
+    /// One lane of the table, read a cell at a time.
+    pub fn lane(self, lane: usize) -> Lane<'a> {
+        assert!(lane < self.lanes, "lane {lane} of {}", self.lanes);
+        Lane::Node(self, lane)
+    }
+}
+
+/// One lane of a table, `[bb * buckets + sb]`, read a cell at a time: a lane of a node's
+/// table (where a cell's lanes sit side by side), or a plain slice of shares.
+#[derive(Clone, Copy)]
+pub enum Lane<'a> {
+    Slice(&'a [f32]),
+    Node(NodeTable<'a>, usize),
+}
+
+impl Lane<'_> {
+    /// The cells: `buckets * buckets`.
+    pub fn len(&self) -> usize {
+        match self {
+            Lane::Slice(s) => s.len(),
+            Lane::Node(t, _) => t.buckets * t.buckets,
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// The share in cell `cell` (`bb * buckets + sb`): the value the lane-by-lane table
+    /// held there, bit for bit.
+    #[inline]
+    pub fn at(&self, cell: usize) -> f32 {
+        match self {
+            Lane::Slice(s) => s[cell],
+            Lane::Node(t, lane) => {
+                let i = cell * t.lanes + lane;
+                if t.f16s.is_empty() {
+                    t.f32s[i]
+                } else {
+                    f16_value(t.f16s[i])
+                }
+            }
+        }
+    }
+}
+
+impl<'a> From<&'a [f32]> for Lane<'a> {
+    fn from(s: &'a [f32]) -> Lane<'a> {
+        Lane::Slice(s)
+    }
+}
+
+impl std::fmt::Debug for Lane<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Lane::Slice(s) => write!(f, "Lane::Slice({} cells)", s.len()),
+            Lane::Node(t, lane) => write!(
+                f,
+                "Lane::Node(lane {lane} of {}, {} cells)",
+                t.lanes,
+                self.len()
+            ),
         }
     }
 }
@@ -537,12 +663,59 @@ pub fn turn_starts_in(tree: &abstract_game::tree::BettingTree) -> Vec<u32> {
     out
 }
 
+/// The abstract decision points where a flop starts (reached from the preflop with chips
+/// behind), in id order: the leaves of a preflop search.
+pub fn flop_starts<B>(bp: &blueprint::play::Blueprint<B>) -> Vec<u32>
+where
+    B: Bucketer,
+{
+    flop_starts_in(bp.game().tree())
+}
+
+/// The flop starts of any abstract betting tree.
+pub fn flop_starts_in(tree: &abstract_game::tree::BettingTree) -> Vec<u32> {
+    let mut out = Vec::new();
+    for id in 0..tree.len() as u32 {
+        if tree.node(id).street != Street::Preflop {
+            continue;
+        }
+        for e in tree.edges(id) {
+            if let Next::Decision(n) = e.next() {
+                if tree.node(n).street == Street::Flop {
+                    out.push(n);
+                }
+            }
+        }
+    }
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
 /// One random deal and its buckets: `[flop, turn, river][small blind, big blind]`, and the
 /// showdown result as an abstract `Payoff` row (0 small blind wins, 1 tie, 2 big blind).
 #[derive(Clone, Copy, Debug)]
 struct Deal {
     buckets: [[u64; 2]; 3],
+    /// The two hands' starting-hand classes: small blind, big blind.
+    classes: [u8; 2],
     result: usize,
+}
+
+impl Deal {
+    /// The deal's cell in a table of `start`'s leaves with `nb` cells a side:
+    /// `big blind * nb + small blind`.
+    fn cell(&self, start: Start, nb: usize) -> usize {
+        let [s, b] = match start {
+            Start::Turn => self.buckets[0],
+            Start::Flop => self.classes.map(|c| c as u64),
+        };
+        assert!(
+            (s as usize) < nb && (b as usize) < nb,
+            "a cell out of range"
+        );
+        b as usize * nb + s as usize
+    }
 }
 
 fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
@@ -576,7 +749,11 @@ fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
         std::cmp::Ordering::Equal => 1,
         std::cmp::Ordering::Less => 2,
     };
-    Deal { buckets, result }
+    Deal {
+        buckets,
+        classes: [preflop_class(sb), preflop_class(bb)],
+        result,
+    }
 }
 
 /// The kind an action is biased as: 0 fold, 1 check or call, 2 bet or raise.
@@ -620,6 +797,7 @@ impl<B: Bucketer> Walker<'_, B> {
         let n = tree.node(node);
         let player = n.player as usize;
         let street = match n.street {
+            Street::Flop => 0,
             Street::Turn => 1,
             Street::River => 2,
             s => panic!("a leaf subtree has no {s:?} decisions"),
@@ -680,6 +858,8 @@ pub struct BuildConfig {
     pub block: u64,
     /// [`MODICUM_LANES`] or [`BOTH_LANES`].
     pub lanes: usize,
+    /// The leaves: turn starts (the flop search's) or flop starts (the preflop search's).
+    pub start: Start,
 }
 
 impl Default for BuildConfig {
@@ -689,6 +869,7 @@ impl Default for BuildConfig {
             seed: 7,
             block: 1 << 16,
             lanes: MODICUM_LANES,
+            start: Start::Turn,
         }
     }
 }
@@ -707,8 +888,8 @@ pub struct Part {
 /// is in one range only and adds its deals in the stream's order.
 const SLICES: usize = 64;
 
-/// Builds the tables of `nodes` (turn starts of `bp`, in table order) over the deals of
-/// `config`. `stop` is asked between blocks of deals; when it says yes the part is given up
+/// Builds the tables of `nodes` (turn starts of `bp` in table order, or flop starts with
+/// `config.start` [`Start::Flop`]) over the deals of `config`. `stop` is asked between blocks of deals; when it says yes the part is given up
 /// (`None`). `progress` gets the deals done after each block.
 pub fn build_part<B: Bucketer + Sync>(
     bp: &blueprint::play::Blueprint<B>,
@@ -719,7 +900,7 @@ pub fn build_part<B: Bucketer + Sync>(
 ) -> Option<Part> {
     let start = std::time::Instant::now();
     let bucketer = bp.game().bucketer();
-    let nb = bucketer.num_buckets(Street::Flop) as usize;
+    let nb = config.start.cells(bp);
     let cells = nb * nb;
     let lanes = config.lanes;
     lane_choices(lanes, 0); // a known layout
@@ -744,14 +925,7 @@ pub fn build_part<B: Bucketer + Sync>(
         let mut order: Vec<(u32, u32)> = deals
             .iter()
             .enumerate()
-            .map(|(i, d)| {
-                let [b_sb, b_bb] = d.buckets[0];
-                assert!(
-                    (b_sb as usize) < nb && (b_bb as usize) < nb,
-                    "flop bucket out of range"
-                );
-                ((b_bb as usize * nb + b_sb as usize) as u32, i as u32)
-            })
+            .map(|(i, d)| (d.cell(config.start, nb) as u32, i as u32))
             .collect();
         order.sort_unstable();
         for &(cell, _) in &order {
@@ -823,11 +997,12 @@ pub fn build<B: Bucketer + Sync>(
     config: &BuildConfig,
     progress: impl FnMut(u64),
 ) -> io::Result<LeafTables> {
-    let nodes = turn_starts(bp);
+    let nodes = config.start.nodes(bp);
     let part = build_part(bp, &nodes, config, &|| false, progress).expect("never stopped");
     let header = Header {
         nodes: nodes.clone(),
-        buckets: bp.game().bucketer().num_buckets(Street::Flop) as usize,
+        buckets: config.start.cells(bp),
+        start: config.start,
         lanes: config.lanes,
         deals: config.deals,
         seed: config.seed,
@@ -889,7 +1064,7 @@ pub fn build_reference<B: Bucketer>(
     config: &BuildConfig,
 ) -> Vec<f32> {
     let bucketer = bp.game().bucketer();
-    let nb = bucketer.num_buckets(Street::Flop) as usize;
+    let nb = config.start.cells(bp);
     let cells = nb * nb;
     let lanes = config.lanes;
     let walker = Walker { bp, lanes };
@@ -898,8 +1073,7 @@ pub fn build_reference<B: Bucketer>(
     let mut sums = vec![vec![0.0; lanes * cells]; nodes.len()];
     for i in 0..config.deals {
         let d = deal(bucketer, config.seed, i);
-        let [b_sb, b_bb] = d.buckets[0];
-        let cell = b_bb as usize * nb + b_sb as usize;
+        let cell = d.cell(config.start, nb);
         count[cell] += 1;
         for (k, &node) in nodes.iter().enumerate() {
             let (c, p) = at[k];
@@ -1101,6 +1275,7 @@ mod tests {
 
     fn header(nodes: Vec<u32>, buckets: usize, lanes: usize) -> Header {
         Header {
+            start: Start::Turn,
             nodes,
             buckets,
             lanes,
