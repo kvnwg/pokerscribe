@@ -104,6 +104,9 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
   Benchmark. The first condition passed (29 Nov 2026): +20.9 ± 3.9 bb/100 on AIVAT, z +5.30,
   repeated at z +5.07, LBR wins less against it. Slumbot and GTO Wizard are next.
   `experiments.md`, "Phase 7: the gate run"; `runs/phase7/results/`.
+- **Phase 8, planned** (29 Nov 2026): six-max `six-lean` blueprint at 100bb, then
+  Pluribus-style search. Kevin chose `six-lean` and the gate (Phase 6's shape, row 8 of the
+  roadmap); the caps (calibration $20, full run $55) wait for approval. `runs/phase8/README.md`.
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 
 Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and
