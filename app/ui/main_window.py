@@ -46,11 +46,13 @@ from app.poker.advice import Advice, advise
 from app.poker.calculator import compute
 from app.poker.ranges import make_range
 from app.recognition.recognizer import RecognitionResult, TableRecognizer
+from app.ai.table_reader import ClaudeTableReader
 from app.ai.vision import ClaudeCardReader, crop_cards
 from app.config.secrets import get_api_key
 from app.poker.profiles import Profiles
 from app.recognition.hand import HandMemory
 from app.recognition.tracker import HandTracker, TrackInfo
+from app.recognition.with_claude import REAL_MONEY, read_with_claude, wants_claude
 from app.state.model import Field, GameState
 from app.state.positions import POSITION_LABELS
 from app.state.text_format import card_symbol, fmt_pct, parse_text, render_text
@@ -142,6 +144,8 @@ class MainWindow(QMainWindow):
         self._reader: Optional[ClaudeCardReader] = None
         self._reader_key: Optional[str] = None
         self._claude_asks = 0  # pictures sent to Claude this hand
+        self._table_reader: Optional[ClaudeTableReader] = None
+        self._table_reader_key: Optional[tuple] = None
         self._watch_gen = 0  # bumped when the user confirms cards: reads started before that are stale
 
         self.setWindowTitle(APP_NAME)
@@ -660,6 +664,9 @@ class MainWindow(QMainWindow):
         gen = self._watch_gen
         own = self._own_window_in_box(rect)
         reader = self._card_reader()
+        table_reader = self._claude_table_reader()
+        every = self.settings.claude_table_every_read
+        threshold = self.settings.confidence_threshold
         self._watch_inflight = True
 
         def work():
@@ -680,12 +687,24 @@ class MainWindow(QMainWindow):
             self._watch_waits = 0
             self._watch_small = small
             result = self.recognizer().recognize(img)
+            table_note = ""
+            if table_reader is not None and wants_claude(result, every):
+                try:
+                    wc = read_with_claude(img, result, table_reader, threshold)
+                except AIError as exc:
+                    table_note = f"Claude couldn't read the table: {exc}"
+                else:
+                    if wc.real_money:
+                        return {"image": img, "result": wc.result, "real_money": True,
+                                "seconds": time.perf_counter() - t0}
+                    result = wc.result
             info = self.tracker.update(result.state)
             # same hand as the last check? Keep what it knew; a new hand starts afresh
             if self.hand.update(result.state, [r.box for r in result.board_readings], info.new_hand,
                                 result.layout.hand_id):
                 self._claude_asks = 0
             claude_note = self._ask_claude(reader, img, result) if reader is not None else ""
+            claude_note = claude_note or table_note
             # opponents' styles from the hands seen so far (never part of the text for an AI)
             self.profiles.update(result.state, info, self.hand.number)
             self.profiles.annotate(result.state)
@@ -756,6 +775,9 @@ class MainWindow(QMainWindow):
         run_task(send_folder, folder, repo, token, on_done=sent, on_error=failed)
 
     def _on_watch_result(self, payload: dict) -> None:
+        if payload.get("real_money"):
+            self._show_real_money(payload)
+            return
         res: RecognitionResult = payload["result"]
         info: TrackInfo = payload["track"]
         self.last_capture = payload["image"]
@@ -813,6 +835,30 @@ class MainWindow(QMainWindow):
         if self._covers_table():
             return "PokerScribe is covering part of the table box. Move this window to the side of the table."
         return ""
+
+    def _show_real_money(self, payload: dict) -> None:
+        """Claude saw a real-money table: no instruction, only the reason (rule 4)."""
+        self.last_capture = payload["image"]
+        self.result = payload["result"]
+        self.state = self.result.state
+        self._held_advice = self._held_key = None
+        self._show_advice(Advice("unknown", "NO INSTRUCTION", REAL_MONEY, basis="none"))
+        self.simple.show_warning(REAL_MONEY)
+        self.set_status(REAL_MONEY, "warn")
+
+    def _claude_table_reader(self) -> Optional[ClaudeTableReader]:
+        """Claude reading the whole table, when that's turned on."""
+        if not self.settings.claude_reads_table:
+            return None
+        key, _ = get_api_key("claude")
+        if not key:
+            return None
+        want = (key, self.settings.claude_table_model, self.settings.claude_table_fast)
+        if self._table_reader is None or self._table_reader_key != want:
+            self._table_reader = ClaudeTableReader(key, self.settings.claude_table_model,
+                                                   fast=self.settings.claude_table_fast)
+            self._table_reader_key = want
+        return self._table_reader
 
     CLAUDE_ASKS_PER_HAND = 4
 
@@ -917,11 +963,24 @@ class MainWindow(QMainWindow):
         return self._recognizer
 
     def process_capture(self, img: np.ndarray, t0: float) -> dict:
-        """Runs in a worker thread: everything here is local."""
+        """Runs in a worker thread: local, unless Claude reads the table too."""
         result = self.recognizer().recognize(img)
+        table_reader = self._claude_table_reader()
+        if table_reader is not None:
+            try:
+                wc = read_with_claude(img, result, table_reader, self.settings.confidence_threshold)
+            except AIError as exc:
+                result.warnings.insert(0, f"Claude couldn't read the table: {exc}")
+            else:
+                if wc.real_money:
+                    return {"image": img, "result": wc.result, "real_money": True, "seconds": time.perf_counter() - t0}
+                result = wc.result
         return {"image": img, "result": result, "seconds": time.perf_counter() - t0}
 
     def on_processed(self, payload: dict) -> None:
+        if payload.get("real_money"):
+            self._show_real_money(payload)
+            return
         img = payload["image"]
         self._invested = None
         self.last_capture = img

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -30,6 +30,7 @@ class RecognitionResult:
     timings: Dict[str, float] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
     ocr_engine: str = "none"
+    image_size: Tuple[int, int] = (0, 0)  # height, width of the picture read
 
 
 class TableRecognizer:
@@ -91,6 +92,7 @@ class TableRecognizer:
             timings=timings,
             warnings=warnings,
             ocr_engine=getattr(self.ocr, "label", "none") if self.ocr else "none",
+            image_size=(int(image.shape[0]), int(image.shape[1])),
         )
 
     # ------------------------------------------------------------------

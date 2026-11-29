@@ -285,3 +285,46 @@ def test_check_turning_into_call_is_a_new_spot(qapp, tmp_home):
     assert w._steady(check, st(None, None)).headline == "CHECK"  # buttons not read once: keep the move
     assert w._steady(call, st([Action("fold"), Action("call"), Action("raise")], None)).headline == "CALL UP TO 12"
     w.close()
+
+
+@pytest.mark.skipif(not RapidOcrEngine.available(), reason="RapidOCR not installed")
+def test_claude_reads_the_table_and_a_real_money_table_gets_no_instruction(qapp, tmp_home, monkeypatch):
+    """With 'Claude reads the table' on, Claude's read goes through the checks into the
+    instruction; if Claude says the table plays for real money, no instruction is shown."""
+    import copy
+
+    from app.ai.table_reader import ClaudeRead
+    from app.recognition.table_model import Val, from_local
+    from app.recognition.with_claude import REAL_MONEY
+
+    class FakeTableReader:
+        money = "play"
+        calls = 0
+
+        def read(self, img):
+            FakeTableReader.calls += 1
+            r = copy.deepcopy(from_local(w.recognizer().recognize(img)))  # agrees with the local read
+            r.source, r.money = "claude", Val(self.money, 0.9)
+            return ClaudeRead(r, "fake", 0.01)
+
+    reader = FakeTableReader()
+    settings = Settings()
+    settings.math_time_ms = 200
+    settings.watch_interval_ms = 300
+    w = MainWindow(settings)
+    monkeypatch.setattr(w, "_claude_table_reader", lambda: reader)
+    w.show()
+    img, _ = render_table(demo_table())
+    w.load_image(img)
+    h, wd = img.shape[:2]
+    w.region_selector.set_region((10, 5, wd - 20, h - 10))
+    w.toggle_watch(True)
+    assert wait_until(lambda: w.advice is not None and w.advice.action != "unknown")
+    assert w.advice.headline == "CALL 60" and FakeTableReader.calls >= 1
+    w.toggle_watch(False)
+
+    reader.money = "real"
+    w.capture_region()
+    assert wait_until(lambda: w.advice is not None and w.advice.headline == "NO INSTRUCTION")
+    assert w.advice.reason == REAL_MONEY and REAL_MONEY in w.simple.warning.text()
+    w.close()

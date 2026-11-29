@@ -36,6 +36,12 @@ class Settings:
     ai_provider: str = "none"  # none | claude | openai_compat
     claude_model: str = "claude-haiku-5-5"
     claude_reads_cards: bool = False  # send a cropped picture of unclear cards (only those) to Claude
+    # Claude reads the whole table box (names, amounts, cards, buttons) into numbers and names,
+    # checked against the local read (app/ai/table_reader.py, app/recognition/relations.py)
+    claude_reads_table: bool = False
+    claude_table_model: str = "claude-opus-5-5"
+    claude_table_fast: bool = False  # fast mode (Opus only): quicker answers at twice the price
+    claude_table_every_read: bool = False  # off: only on your turn (or when it can't tell)
     openai_model: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     max_tokens: int = 700

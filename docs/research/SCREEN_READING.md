@@ -213,6 +213,50 @@ level number beside every name, toward the middle). And eight, an eight-seat tab
     python tools/selftest.py --hands 20 --seed 3 --drop 0.1 --out "<folder for examples>"
     python tools/selftest.py --players 8 --layouts eight,ninemax,avatars,stock,portrait --hands 20 --seed 30 --drop 0.15
 
+## What is where, relative to what: the table model and its rules (29 Nov)
+
+Kevin, 29 Nov: "build a STRONG framework around what things exist relative to what", and Claude
+on the reading, gathering "the key details ONLY. into numbers, and nothing else, except for
+names". Three parts:
+
+- **One model of the table** (`app/recognition/table_model.py`). Every reader fills in the same
+  `TableRead`: each seat's name, stack, bet, status (in, folded, all in, sitting out, empty),
+  dealer, yours, its turn, the last move shown and cards shown; the board, your cards, the pot
+  (and whether it holds the bets), the blinds, the buttons and whose turn it is. Every value has
+  a confidence, and every thing the point in the picture where it was read (nameplate, bet,
+  board, your cards, dealer button, each button). `from_local()` makes one from the local
+  reader's result, `to_state()` turns one into the GameState the advice reads (your seat first,
+  then clockwise round the middle; positions from the dealer button over the seats dealt in).
+- **The rules** (`app/recognition/relations.py`), 25 of them, each naming what breaks it and
+  which values could be the cause. Counts: one dealer button, one seat that's yours, at most one
+  seat to act, 0, 3, 4 or 5 cards in the middle, none or two of yours, each card once. Money:
+  the call button asks for the biggest bet less yours, a check button means nobody bet more than
+  you, a raise goes above the bet, nothing above what you have, big blind one to three small
+  blinds, before the flop the big blind has its chips in, after it the pot holds two big blinds,
+  nothing negative, a seat with nothing left is all in. Places: a bet lies between its seat and
+  the middle and by its own seat, the cards in the middle lie inside the ring of seats, the
+  dealer button by the dealer's seat, your cards at your seat, no two seats with one name.
+- **Claude reading the table** (`app/ai/table_reader.py`, Settings, Recognition, "Claude reads
+  the table too", off by default). The picture of the table box goes to Claude, which answers
+  in a fixed form (structured outputs): the values above and their points, nothing else, no
+  advice. It's asked on your turn only (or when the local read can't tell whose turn it is),
+  once per settled picture. Made to be quick: low effort, a short answer, the picture no bigger
+  than Claude reads at full detail, fast mode as an option (Opus, twice the price).
+  `with_claude.py` puts the two reads together with `settle()`: where both read a value the same
+  it's near certain; what one missed the other fills in; where they disagree and a rule fails,
+  the other reader's value is tried and kept if the rule then holds; a disagreement nothing
+  settles goes to the reader that is sure (an exact card shape) or else becomes UNKNOWN, never a
+  guess. For cards even the local reader's unconfirmed guess counts: the same card twice is near
+  certain, two different cards mean you are asked (CONFIRM YOUR CARDS, Claude's card as the
+  suggestion). What still breaks a rule becomes UNKNOWN. Claude also says whether the table plays for
+  play chips or real money; on a real-money table the app shows no instruction (rule 4).
+
+Checked with stand-ins for Claude on our demo pictures (`tools/claude_standin.py`: one answers
+exactly what is drawn, one makes a reader's mistakes on a share of the values) through
+`tools/selftest.py --claude true|noisy:0.05`, and against the real API with
+`tools/claude_reader_bench.py` (per model and setting: right, wrong, missed and made-up values,
+seconds per read, cost; then what is left after the checks). Runs: `runs/selftest.md`.
+
 ## Next
 
 The two missing checks (step 10: "Total pot = Pot + bets" and the Call amount don't block

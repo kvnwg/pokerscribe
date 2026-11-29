@@ -16,7 +16,9 @@ Built for practice with simulators, reviewing recorded sessions, and platforms t
 2. **Start watching.** It looks at the table about two and a half times a second and reads it again whenever anything changes, even a single digit of a stack, as soon as the cards and chips stop moving (usually well under a second). No screenshots to take. It knows when it's still the same hand: cards it has read stay known for the rest of the hand, new board cards are added as they come, and a new hand starts only on clear signs (new hole cards, a new board, the pot starting over, or the stacks showing a new hand began). The line under the buttons shows which hand it's on.
 3. **Do what the big word says.** FOLD (red), CHECK (blue), CALL (green), BET, RAISE or ALL IN (amber), always with the amount, and one sentence saying why. WAIT (grey) means it's not your turn. A yellow message (CONFIRM YOUR CARDS, CONFIRM THE BOARD) is not a poker move: something couldn't be read and it wants you to confirm it. It never guesses.
 
-**Let Claude read cards it isn't sure of (optional, in Settings).** Instead of asking you, PokerScribe sends Claude a small cropped picture of just the unclear cards (nothing else from the screen: no names, amounts, buttons or site) and fills them in from Claude's answer, usually within a second or two. A card the app and Claude read the same way is learned, so it's read exactly next time and Claude isn't needed for it again. It needs a Claude API key, sends at most four small pictures per hand, and is the only picture the app ever sends; the AI analysis stays text only.
+**Let Claude read cards it isn't sure of (optional, in Settings).** Instead of asking you, PokerScribe sends Claude a small cropped picture of just the unclear cards (nothing else from the screen: no names, amounts, buttons or site) and fills them in from Claude's answer, usually within a second or two. A card the app and Claude read the same way is learned, so it's read exactly next time and Claude isn't needed for it again. It needs a Claude API key and sends at most four small pictures per hand; the AI analysis stays text only.
+
+**Let Claude read the table too (optional, in Settings, Recognition).** On your turn PokerScribe sends Claude the picture of the table box, and Claude sends back only the key details, as numbers and names: the blinds, the pot, the cards, each seat's name, stack, bet and status, the dealer button, whose turn it is and the buttons you can press, each with where it is in the picture. Never advice: the decision is still the app's own. The app then checks Claude's read against its own and against the rules of a poker table (a call is the biggest bet less yours, a bet lies between its seat and the middle, one dealer button, and 22 more; `docs/research/SCREEN_READING.md`). Where the two reads agree the value is near certain; where they disagree a rule decides, and a value nothing can vouch for is UNKNOWN rather than a guess. This option sends the whole table box, other players' names included, to Anthropic. It needs a Claude API key; the default model is Claude Opus 5.5 at low effort (Sonnet 5.5 and Haiku 5.5 are faster and cheaper, fast mode is quicker at twice the price). For play-money tables only: if Claude sees a real-money table, no instruction is shown. `tools/claude_reader_bench.py` measures each model on our demo tables (accuracy, seconds and cost per read).
 
 **Read now.** The button next to Start watching reads the table right away, even if nothing seems to have changed.
 
@@ -135,13 +137,13 @@ All providers receive only the structured text and the fixed instructions in `ap
 
 ## Privacy, in detail
 
-- **Screenshots stay in memory.** They are never written to disk unless you save one yourself or press Save last reads, and never sent anywhere, except a saved reads folder to your own private GitHub repository when you set up Settings, Send reads.
+- **Screenshots stay in memory.** They are never written to disk unless you save one yourself or press Save last reads, and never sent anywhere, except a saved reads folder to your own private GitHub repository when you set up Settings, Send reads, crops of unclear cards with "Let Claude read cards" on, and the table box on your turn with "Claude reads the table" on (both off by default).
 - **Recognition is local.** OpenCV, RapidOCR's bundled models, Apple Vision and Tesseract all run on your machine. A test runs capture, recognition, math and text generation with networking disabled.
 - **The text is built only from fixed vocabulary and numbers.** Card names, positions, actions and statuses come from enumerations; no free text read from the screen (player names, table titles, logos) is ever rendered.
 - **A privacy check runs before every request.** The outgoing text must match the expected line structure and use only the app's vocabulary. A URL, path, e-mail address, unknown word or unexpected character blocks the request. Tests try player names, site names, URLs, file paths and e-mail addresses.
 - **Minimal requests.** The app uses its own small HTTP client instead of vendor SDKs, which add headers describing your operating system, CPU and Python version. Requests carry only content type, accept, a generic user agent and the provider's authorization header; the body holds the model name, the instructions and the text. Tests check the exact headers and body against a local mock server.
 - **API keys** live in the Keychain or environment variables, never in the code or in `settings.json`.
-- **Network use.** The only connection the app makes is the AI request you trigger.
+- **Network use.** The only connections the app makes are the AI request you trigger and, when you turn them on, Claude reading cards or the table.
 
 ## How recognition works
 
@@ -208,7 +210,9 @@ app/
   capture/           screens, screen grabbing (mss), screenshot files, macOS permission check
   vision/            card detection and classification, glyph templates, OCR engines
   recognition/       amount parsing, generic layout analysis, image -> GameState,
-                     hand tracker (bets from stack changes while watching)
+                     hand tracker (bets from stack changes while watching), the table model
+                     every reader fills in and its rules (what is where, relative to what),
+                     and settling the local read with Claude's
   state/             JSON game state, positions, text output, privacy check
   poker/             hand evaluation (treys), ranges, equity, pot odds, call-or-fold,
                      advice (the one instruction in the simple view), opponent profiles and
@@ -218,7 +222,8 @@ app/
                      checker, timing, label format, river ranges from the betting so far, and
                      rust_backend.py, which hands a river spot to the Rust solver program
                      (behind a switch that is off)
-  ai/                provider interface, Claude, OpenAI-compatible, minimal HTTP client
+  ai/                provider interface, Claude, OpenAI-compatible, minimal HTTP client,
+                     Claude reading unclear cards or the whole table (numbers and names only)
   config/            settings file, API keys (Keychain / environment)
   ui/                PySide6 interface
   interact/          clicks, typing and keys in our own programs (the simulator, the demo
@@ -233,7 +238,9 @@ engine/              the Rust core (a Cargo workspace): CFR, toy games, the rule
 tools/               benchmarks, template builders, the simulator, paired comparisons,
                      the luck adjustment (luck.py), the opponents' hidden cards (hidden.py),
                      the weakness report (weakness.py), the self-test (PokerScribe reading our
-                     own demo table, checked against the truth) and fetch_reads.py (saved reads)
+                     own demo table, checked against the truth; --claude adds Claude or a
+                     stand-in for it), claude_reader_bench.py (Claude's reading per model:
+                     accuracy, speed, cost) and fetch_reads.py (saved reads)
   phh/               hand history dataset pipeline (separate from the app, see tools/phh/README.md)
   slumbot/           heads-up benchmark against Slumbot's bot API (see tools/slumbot/README.md)
   gtowizard/         heads-up benchmark against GTO Wizard AI: benchmark only, its hands are never

@@ -47,6 +47,7 @@ from app.poker.calculator import pot_for_odds  # noqa: E402
 from app.recognition.hand import HandMemory  # noqa: E402
 from app.recognition.recognizer import TableRecognizer  # noqa: E402
 from app.recognition.tracker import HandTracker  # noqa: E402
+from app.recognition.with_claude import read_with_claude, wants_claude  # noqa: E402
 from app.state.model import Action, Field, GameState, Player  # noqa: E402
 from app.tests.demo_table import Layout, SeatView, TableView, amount_text, for_players, layouts, render  # noqa: E402
 from app.vision.card_recognizer import CardRecognizer  # noqa: E402
@@ -62,14 +63,35 @@ TOP_UP_BB = 40  # a player below this many big blinds tops up to 100 between han
 class Scribe:
     """What the app does with each capture while watching."""
 
-    def __init__(self, learned_dir: str):
+    def __init__(self, learned_dir: str, claude=None, counts: Optional[Counter] = None):
         cards = CardRecognizer(learned_dir, 0.70, require_learned=True)
         self.rec = TableRecognizer(cards, FallbackOcr("auto"), 0.70)
         self.tracker = HandTracker()
         self.hand = HandMemory()
+        self.claude = claude  # a table reader (app/ai/table_reader.py) or a stand-in, or None
+        self.c = counts if counts is not None else Counter()
+        self.claude_seconds: List[float] = []
 
     def read(self, img):
         res = self.rec.recognize(img)
+        if self.claude is not None and wants_claude(res):
+            from app.ai.base import AIError
+
+            try:
+                wc = read_with_claude(img, res, self.claude)
+            except AIError as exc:
+                self.c["Claude failed"] += 1
+                res.warnings.append(f"Claude couldn't read the table: {exc}")
+            else:
+                res = wc.result
+                self.c["asked Claude"] += 1
+                self.claude_seconds.append(wc.seconds)
+                self.c["Claude: values both readers read the same"] += len(wc.settled.agreed)
+                self.c["Claude: values taken from the local reader"] += len(wc.settled.taken)
+                self.c["Claude: readers disagree, nothing settled"] += len(wc.settled.disagreed)
+                self.c["Claude: rules still broken"] += len(wc.settled.problems)
+                if wc.real_money:
+                    self.c["real-money stops"] += 1
         info = self.tracker.update(res.state)
         self.hand.update(res.state, [r.box for r in res.board_readings], info.new_hand, res.layout.hand_id)
         with variant(None):
@@ -396,12 +418,13 @@ def hero_move(h: Hand, adv) -> Tuple[str, float]:
 
 class Run:
     def __init__(self, lay: Layout, seed: int, out: Optional[str], drop: float, players: int = 6,
-                 interact: bool = False):
+                 interact: bool = False, claude: str = ""):
         self.lay = lay
         self.table = Table(seed, players=players)
         self.rep = Report(lay.name, out, lay.unit)
         self.learned = tempfile.mkdtemp(prefix="selftest-learned-")
-        self.scribe = Scribe(self.learned)
+        self.claude = claude_reader(claude, lay, seed) if isinstance(claude, str) else claude
+        self.scribe = Scribe(self.learned, self.claude, self.rep.c)
         self.drop = drop
         self.rng = random.Random(seed * 13 + 5)
         self.runner = self.buttons = None
@@ -444,6 +467,8 @@ class Run:
             self.rep.c["pictures skipped"] += 1
             return None
         img, meta = render(view, self.lay)
+        if hasattr(self.claude, "set_view"):
+            self.claude.set_view(view, meta)  # a stand-in answers from the picture it was told of
         res, info, adv = self.scribe.read(img)
         hero_turn = acting == 0
         if hero_turn and adv.action == "unknown" and adv.headline.startswith("CONFIRM"):
@@ -558,6 +583,25 @@ class Run:
         return self.rep
 
 
+def claude_reader(kind: str, lay: Layout, seed: int):
+    """--claude: "" (none), "true" or "noisy" (stand-ins, tools/claude_standin.py), or a model
+    name, which reads through the API with the key in ANTHROPIC_API_KEY."""
+    if not kind:
+        return None
+    from tools.claude_standin import NoisyStandIn, TruthStandIn
+
+    if kind == "true":
+        return TruthStandIn(lay)
+    if kind.startswith("noisy"):
+        rate = float(kind.split(":")[1]) if ":" in kind else 0.05
+        return NoisyStandIn(lay, rate, seed)
+    from app.ai.table_reader import ClaudeTableReader
+
+    model, _, effort = kind.partition(":")
+    return ClaudeTableReader(os.environ.get("ANTHROPIC_API_KEY", ""), model, effort or "low",
+                             fast=os.environ.get("CLAUDE_FAST") == "1")
+
+
 # --------------------------------------------------------------- reporting
 ORDER = ["seat not found", "extra seat", "stack wrong", "bet wrong", "in hand wrong", "position wrong",
          "hero card wrong", "board card wrong", "board count wrong", "pot wrong", "acting seat wrong",
@@ -579,6 +623,12 @@ def summary(rep: Report) -> str:
                      f"{c['their turns']}")
     lines.append(f"   stacks unknown: {c['stack unknown']}, to call unknown: {c['to call unknown']}, "
                  f"acting seat not read: {c['acting seat not read']}/{c['turns shown']}")
+    if c["asked Claude"] or c["Claude failed"]:
+        lines.append(f"   asked Claude {c['asked Claude']} times ({c['Claude failed']} failed); values both read the same "
+                     f"{c['Claude: values both readers read the same']}, taken from the local reader "
+                     f"{c['Claude: values taken from the local reader']}, disagreeing and unsettled "
+                     f"{c['Claude: readers disagree, nothing settled']}, rules still broken "
+                     f"{c['Claude: rules still broken']}, real-money stops {c['real-money stops']}")
     if c["moves through app/interact"]:
         lines.append(f"   moves made through app/interact: {c['moves through app/interact'] - c['interaction failed']}/"
                      f"{c['moves through app/interact']}")
@@ -602,6 +652,8 @@ def main() -> None:
     ap.add_argument("--players", type=int, default=6, help="players at the table (layouts with fewer seat spots "
                                                           "are skipped)")
     ap.add_argument("--interact", action="store_true", help="make your moves through app/interact's runner")
+    ap.add_argument("--claude", default="", help="Claude reads the table on your turns too: true or noisy[:rate] "
+                                                "(stand-ins), or a model name[:effort] (needs ANTHROPIC_API_KEY)")
     args = ap.parse_args()
     lays = layouts()
     for name in args.layouts.split(","):
@@ -611,8 +663,15 @@ def main() -> None:
             print(f"== {name}: skipped, it has seats for {len(lays[name].slots)} players")
             continue
         out = os.path.join(args.out, name) if args.out else None
-        rep = Run(lay, args.seed, out, args.drop, args.players, args.interact).go(args.hands)
+        run = Run(lay, args.seed, out, args.drop, args.players, args.interact, args.claude)
+        rep = run.go(args.hands)
         print(summary(rep))
+        secs = sorted(run.scribe.claude_seconds)
+        if secs and secs[-1] > 0:
+            print(f"   Claude: {len(secs)} reads, p50 {secs[len(secs) // 2]:.2f} s, p90 "
+                  f"{secs[int(0.9 * (len(secs) - 1))]:.2f} s, max {secs[-1]:.2f} s")
+        if getattr(run.claude, "made", None):
+            print(f"   stand-in mistakes made: {dict(Counter(run.claude.made))}")
         print(f"   ({time.time() - t0:.0f} s)")
         sys.stdout.flush()
 

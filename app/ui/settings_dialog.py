@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from app.ai.claude import CLAUDE_MODELS
 from app.ai.registry import PROVIDERS
+from app.ai.table_reader import TABLE_MODELS
 from app.config import Settings, app_data_dir
 from app.config import secrets
 from app.vision.ocr import ENGINES
@@ -172,7 +173,27 @@ class SettingsDialog(QDialog):
                                      "screen). Needs a Claude API key (AI tab). A card read the same way by the app "
                                      "and Claude is learned, so it's read exactly next time.")
         rf.addRow(self.claude_cards)
-        note = QLabel("This is the only picture the app ever sends: a crop of the unclear cards only.")
+        self.claude_table = QCheckBox("Claude reads the table too (numbers and names only), checked against my read")
+        self.claude_table.setChecked(settings.claude_reads_table)
+        self.claude_table.setToolTip("Sends Claude the picture of the table box: names, amounts, cards and buttons. "
+                                     "Claude sends back only those details as numbers and names, never advice; the "
+                                     "app checks them against its own read and the rules of the table. Needs a "
+                                     "Claude API key (AI tab). For play-money tables only.")
+        rf.addRow(self.claude_table)
+        self.claude_table_model = QComboBox()
+        for m in TABLE_MODELS:
+            self.claude_table_model.addItem(m)
+        self.claude_table_model.setEditable(True)
+        self.claude_table_model.setCurrentText(settings.claude_table_model)
+        rf.addRow("Model for reading the table", self.claude_table_model)
+        self.claude_table_fast = QCheckBox("Fast mode (Opus only): quicker answers, twice the price")
+        self.claude_table_fast.setChecked(settings.claude_table_fast)
+        rf.addRow(self.claude_table_fast)
+        self.claude_table_every = QCheckBox("Ask on every change, not only on my turn (costs more)")
+        self.claude_table_every.setChecked(settings.claude_table_every_read)
+        rf.addRow(self.claude_table_every)
+        note = QLabel("Pictures sent: with the first box on, a crop of the unclear cards only; with "
+                      "\"Claude reads the table\" on, the whole table box, other players' names included.")
         note.setObjectName("muted")
         note.setWordWrap(True)
         rf.addRow(note)
@@ -269,6 +290,10 @@ class SettingsDialog(QDialog):
         s.learn_from_corrections = self.learn.isChecked()
         s.confirm_new_cards = self.exact.isChecked()
         s.claude_reads_cards = self.claude_cards.isChecked()
+        s.claude_reads_table = self.claude_table.isChecked()
+        s.claude_table_model = self.claude_table_model.currentText().strip() or "claude-opus-5-5"
+        s.claude_table_fast = self.claude_table_fast.isChecked()
+        s.claude_table_every_read = self.claude_table_every.isChecked()
         s.hide_window_on_capture = self.hide_window.isChecked()
         s.full_resolution = self.full_res.isChecked()
         s.math_time_ms = self.math_ms.value()
