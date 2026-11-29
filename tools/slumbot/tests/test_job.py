@@ -767,6 +767,8 @@ def test_the_slumbot_run_plays_the_pilot_then_the_match(tmp_path, engine_bin):
     for n in names:
         if n.endswith((".json", ".jsonl")):
             assert FakeSlumbot.TOKEN not in (ck / n).read_text(), n
+            # Nor a "token" field: LAUNCH.md's last check greps the hand logs for one.
+            assert '"token"' not in (ck / n).read_text(), n
     assert FakeSlumbot.TOKEN not in json.dumps(lines)
     progress = [x for x in lines if "iterations" in x]
     assert progress[-1]["iterations"] == 80 and progress[-1]["target_iterations"] == 80

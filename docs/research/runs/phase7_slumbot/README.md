@@ -25,8 +25,10 @@ its rules, with their values in `pr60_slots.json`. **They stay `null` in `checks
 The plan is pre-registered in `docs/research/experiments.md`, "Phase 7: the Slumbot match and
 the bundled checks, the plan (29 Nov 2026)", and is binding as written there. Kevin decided the
 Slumbot match's bar and size and the preflop checks on 29 Nov 2026; they are marked
-**(Kevin, 29 Nov 2026)** below and written into the files. Left for him at the launch: the
-caps, and asking Eric Jackson (his step). Nothing has been run, launched or rented. No request to Slumbot has
+**(Kevin, 29 Nov 2026)** below and written into the files, as are the caps he approved the
+same day: $26 for the checks run and $35 for the Slumbot run. Left for him: asking Eric
+Jackson (his step). `LAUNCH.md` here is the launch brief for a Claude Code session on his
+Mac. Nothing has been run, launched or rented. No request to Slumbot has
 been made for this plan. Rule 4: Slumbot's API is offered for testing bots (`tools/slumbot/README.md`,
 "Terms and permission"), and everything else is against our own agents.
 
@@ -36,6 +38,7 @@ been made for this plan. Rule 4: Slumbot's API is offered for testing bots (`too
 | `pr60_slots.json` | PR #60's two slots, `layout` (Part A) and `f16` (Part B), to copy into `checks.json` once #60 merges |
 | `slumbot.json` | The Slumbot run's `--config`: the pilot, the match, the rate limit and the outage rule |
 | `cloud-checks.env.example`, `cloud-slumbot.env.example` | The `tools/cloud` settings of the two runs, without a project or bucket |
+| `LAUNCH.md` | The two launch briefs for a Claude Code session on Kevin's Mac, one run at a time |
 | `slumbot_gate.py` | Reads both runs' downloaded results, works every decision out again from the raw files, and writes `summary.md` and `summary.json` |
 
 ## Three runs, one plan
@@ -262,13 +265,15 @@ same-play checks and change nothing.
 ## The runs, step by step
 
 On Kevin's Mac, from the repo root, after `git pull`. Nothing is built or played on the Mac.
+`LAUNCH.md` turns these steps into two briefs, one for each run, with the checks before each
+launch; where the two differ, the brief wins.
 
 1. **Fill the slots** (above), or leave them `null`. Commit `checks.json`.
 2. **The settings:** copy both examples to `~/.config/pokerscribe/`, fill in `PROJECT`, `BUCKET`
    and `SERVICE_ACCOUNT` (Phase 7's), and read today's Spot prices into `SPOT_PRICE_PER_HOUR`.
    `TRAINER_FILES` names the strategy file, the bucket tables and Phase 7's `match-01.json`,
    `bench.json` and `pilot.json`; `REUSE_ARTIFACTS` names Phase 7's leaf table parts and its
-   LBR deals. Kevin sets `BUDGET_USD` ("Sizes and costs").
+   LBR deals. `BUDGET_USD` is Kevin's: 26 and 35 (29 Nov 2026), as the examples have it.
 3. **The checks run** (about 9.0 hours with the preflop slot alone; 14.7 to 29.3 hours with PR
    #60's slots too):
 
@@ -347,12 +352,17 @@ are Hyperdisk Balanced at 400 MiB/s; the IP is $0.0025 an hour.
 N comes from the f16 pilot's sd a deal. At 20bb (PR #60's match, shared randomness) it was 21 on
 AIVAT, which gives the floor of 4,000; N reaches its cap of 30,000 from an sd of 104.
 
-**The cap is Kevin's, at the launch.** Proposed: **$26 without PR #60's slots** (17.3 hours
-after the 15-minute margin) and **$50 with them** (33.5 hours: N = 30,000 with the repeat and
-14% to spare, or 9% with the whole LBR fallback on top, 30.6 h and $45.3; the totals above
-leave the fallback out, as Phase 7's deals come with `REUSE_ARTIFACTS`). `decision.json`, all the Slumbot run needs, is written at about 9.6 hours
-($14.2), so a cap reached in the f16 check loses only that check's reading, and a relaunch
-with a raised cap goes on from the chunks done. Memory: the f16 match holds both tables (f32
+**The cap: $26 (Kevin, 29 Nov 2026).** It buys 17.3 hours after the 15-minute margin (the
+machine's `--max-run-duration` is 63,236 s, 17 h 33 min, at $1.4802 an hour). That holds
+everything up to `decision.json`, all the Slumbot run needs (about 9.6 hours, $14.2), and
+PR #60's Part A. Part B fits in full if its pilot gives N of at most 8,000 deals (17.0 hours,
+$25.2), which is an sd of at most about 53 a deal on AIVAT (21 at 20bb in PR #60's own match);
+if its main match fails, the repeat isn't played and N up to 16,000 fits. A larger N runs out
+in Part B's match or repeat, before its LBR: Part B is then not judged (the reader says it is
+not finished), and nothing before it is lost. So does the whole LBR fallback on top of N =
+8,000 (1.3 hours more). Going on from the chunks done needs a raised cap, which is Kevin's
+call; $50 would cover N = 30,000 with the repeat (29.3 hours, $43.4), and $46 that with the
+whole fallback. Memory: the f16 match holds both tables (f32
 and f16, 33.3 GB), about 52 GB at its peak, inside the 70 GB `TRAINER_MEMORY_GB` of 128.
 
 **The Slumbot run**, c4a-highmem-8, 120 GB disk: about $0.31 an hour.
@@ -433,13 +443,12 @@ Wizard scores it with its own AIVAT (it has GTO Wizard AI's strategy): bb/100 an
 
 ## All the runs
 
-| Run | When | Time | Cost | Cap (proposed; Kevin's) |
+| Run | When | Time | Cost | Cap |
 | --- | --- | --- | --- | --- |
-| Checks, without PR #60's slots | First | 9.0 h | $13.3 | $26 |
-| Checks, with PR #60's slots | First | 14.7 to 29.3 h | $21.8 to $43.4 | $50 |
-| Slumbot match, 40,000 hands (Kevin) | After the checks | 74 h | $23.0 | $35 |
-| GTO Wizard Benchmark, 20,000 hands | After the checks, once the key exists | about 42 h | about $13 | $20 |
-| **In all** | | | **$49 to $79** | |
+| Checks, with PR #60's slots | First | 14.7 to 29.3 h | $21.8 to $43.4 | $26 (Kevin, 29 Nov 2026): Part B in full up to N = 8,000 |
+| Slumbot match, 40,000 hands (Kevin) | After the checks | 74 h | $23.0 | $35 (Kevin, 29 Nov 2026) |
+| GTO Wizard Benchmark, 20,000 hands | After the checks, once the key exists | about 42 h | about $13 | $20, proposed |
+| **In all** | | | **$58 to $62 within the caps** | **$81** |
 
 ## How it was tested here
 

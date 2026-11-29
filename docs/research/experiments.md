@@ -3502,17 +3502,18 @@ and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, to 
 
 ### Costs and caps
 
-| Run | Machine | Time | Cost | Cap (proposed; Kevin's at the launch) |
+| Run | Machine | Time | Cost | Cap |
 | --- | --- | --- | --- | --- |
-| Checks, the preflop slot only | c4a-highcpu-64 Spot, $1.48/h | 9.0 h | $13.3 | $26 |
-| Checks, with PR #60's slots: N = 4,000 / 8,000 / 30,000, with the repeat | the same | 14.7 / 17.0 / 29.3 h | $21.8 / $25.2 / $43.4 | $50 |
-| Checks, slots empty | the same | 0.9 h | $1.33 | $26 |
-| Slumbot, 2,000 + 40,000 hands at about 6.3 s | c4a-highmem-8 Spot, $0.31/h | 74 h | $23 | $35 |
-| GTO Wizard Benchmark, 20,000 hands (a separate run, below) | the same | about 42 h | about $13 | $20 |
+| Checks, the preflop slot only | c4a-highcpu-64 Spot, $1.48/h | 9.0 h | $13.3 | |
+| Checks, with PR #60's slots: N = 4,000 / 8,000 / 30,000, with the repeat | the same | 14.7 / 17.0 / 29.3 h | $21.8 / $25.2 / $43.4 | $26 (Kevin): Part B in full up to N = 8,000 |
+| Slumbot, 2,000 + 40,000 hands at about 6.3 s | c4a-highmem-8 Spot, $0.31/h | 74 h | $23 | $35 (Kevin) |
+| GTO Wizard Benchmark, 20,000 hands (a separate run, below) | the same | about 42 h | about $13 | $20, proposed |
 
 PR #60's slots add Part A (0.6 h), Part B's fixed part (2.9 h: H's bench, the pilot, LBR against
 H with the f16 tables loaded for each run, H against the blueprint) and 0.56 h for each 2,000
-deals of the match and of the repeat. `decision.json` is written at about 9.6 hours.
+deals of the match and of the repeat. `decision.json` is written at about 9.6 hours. With
+the $26 cap (17.3 hours after the margin), a Part B sized above 8,000 deals runs out before its
+LBR and is reported as not finished; nothing before it is lost.
 
 ### Decided (29 Nov 2026)
 
@@ -3520,8 +3521,8 @@ deals of the match and of the repeat. `decision.json` is written at about 9.6 ho
    figure and its SE always reported. At 40,000 hands the SE should be 4 to 8 bb/100, so it
    fails only if the agent loses by more than about 10 to 20 bb/100. For scale: Modicum's
    published edge is +1.1, GTO Wizard AI's +19.4.
-2. **N** (Kevin): 40,000 hands plus the 2,000-hand pilot, cap $35 on the small machine. The
-   checks run's cap is shown to him at the launch.
+2. **N** (Kevin): 40,000 hands plus the 2,000-hand pilot, cap $35 on the small machine.
+   **The caps** (Kevin, 29 Nov 2026): $26 for the checks run, $35 for the Slumbot run.
 3. **The preflop criterion** (Kevin): no harm on chunk 1, then LBR `b56_14` wins less, paired,
    z at most -2.5 on 20,000 hands, and again on 20,000 fresh-seed hands. For this change only.
 4. **The same play, not bit for bit** (checks 1, 2 and 3a; the manager session, keeping the
