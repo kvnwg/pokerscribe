@@ -719,3 +719,19 @@ fn the_bench_against_the_rescaled_opponent_at_scale_1_is_the_bench_against_the_b
         "{report}"
     );
 }
+
+#[test]
+fn an_agent_loaded_with_the_preflop_search_on_needs_its_tables() {
+    use search::agent::need_preflop_tables;
+    let path = std::path::Path::new("/nowhere/strategy.bps.pfleaf");
+    let off = Settings::default();
+    assert!(need_preflop_tables(&off, false, path).is_ok());
+    let on = Settings {
+        preflop: Some(PreflopSettings::default()),
+        ..Settings::default()
+    };
+    assert!(need_preflop_tables(&on, true, path).is_ok());
+    let e = need_preflop_tables(&on, false, path).unwrap_err();
+    assert_eq!(e.kind(), std::io::ErrorKind::NotFound);
+    assert!(e.to_string().contains("strategy.bps.pfleaf"), "{e}");
+}

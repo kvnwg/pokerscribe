@@ -1,188 +1,96 @@
-# Preflop search of off-menu raises: the plan (pre-registered, not run)
+# Preflop search of off-menu raises: the checks (pre-registered, not run)
 
-Written 29 Nov 2026, before any run of it. Nothing here has been run on the cloud or on it512M,
-and there is no result. The code is in `engine/crates/search` (design: the crate README,
+Written 29 Nov 2026, before any run of them. Nothing here has been run on the cloud or on
+it512M, and there is no result. The code is in `engine/crates/search` (design: the crate README,
 "Preflop search"), off by default (`Settings::preflop` is `None`). Everything is offline and
 against agents we own (rule 4).
 
-It was written while the Phase 7 run was in progress and revised the same day, still before any
-run of it, once that run's results were on main (`experiments.md`, "Phase 7: the gate run"):
-only its sizes and costs, from that run's measured speeds (a match deal took 0.58 s, not the
-0.24 s estimated, and LBR `b56_14` against search 0.28 hours for 10,000 hands, not about 2.8),
-and G2's hands, which the cheaper LBR allows. That run is the motivation too: LBR `b56_14`
-still won +236.5 ± 30.4 bb/100 against search, and before the flop the agent maps off-menu
-raises to menu sizes.
+**How it is judged is Kevin's decision** (29 Nov 2026, from the Phase 7 - 8 session's proposal),
+pre-registered here as he made it. The checks are run by the Phase 7 - 8 session's
+`tools/cloud` job and checker (the `preflop` slot of its checks run); this file is what that job
+and checker are held to. Why now: in the Phase 7 gate run (`experiments.md`, "Phase 7: the gate
+run") LBR `b56_14` still won +236.5 ± 30.4 bb/100 against search, and before the flop the agent
+maps off-menu raises to menu sizes.
 
-## What is compared
+## The agents
 
 - **A**: the Phase 7 gate agent (`runs/phase7/phase7.json`: `leaf_choice` both, `play` average,
-  the same caps, it512M, the turn leaf tables of seed 7) with `--preflop on` at the defaults:
-  trigger 0.2 (relative, on the pot fraction), target 1% of the pot at the root, at most 400
-  iterations, the opponent's and A's continuations both chosen at the flop starts. Its preflop
-  leaf tables are built from it512M: 16M deals, seed 8000, 16 lanes, flop starts
-  (`search leaf --start flop`).
-- **B**: the same agent with the preflop search off, which is the Phase 7 gate agent itself, as
-  run (off
-  by default changes nothing: `tests/preflop.rs`, and the same hashes of leaf tables, blueprint
-  readings and 48 agent decisions on main and on this branch, checked 29 Nov 2026).
-- 200 big blinds, heads-up, both agents on the same machine and the same blueprint.
+  the same caps, it512M, the turn leaf tables of seed 7) with the preflop search on, at its
+  defaults: trigger 0.2 (relative, on the pot fraction), target 1% of the pot at the root, at
+  most 400 iterations, both players choosing at the flop starts. Its preflop leaf tables are
+  built from it512M: 16M deals, seed 7, 16 lanes, the flop starts (`search leaf --start flop`).
+- **B**: the Phase 7 gate agent as run, the preflop search off.
+- **Switching it on**: `--preflop on` on any `search` command that plays the search agent
+  (`match`, `lbr`, `bench`, and the Slumbot session's `serve` if it reads the agent's options
+  the same way), with the preflop leaf tables next to the strategy file
+  (`<strategy file>.pfleaf`). The tables are built by `search leaf --strategy F --tables DIR
+  --start flop --deals 16000000 --seed 7 --lanes 16`, or by the leaf job's config with `"start":
+  "flop"` (`search --config ... --checkpoint-dir ...`). With `--preflop on` and no tables, the
+  agent refuses to load (an error naming the file), so a run can't pass for one with the search
+  on when it played without it; and since the `search` binary ignores options it doesn't know,
+  any other option starting with `--preflop` (such as `--preflop-search`) is refused. Off is the
+  default; `--preflop off` says so.
 
-If the agent changes before the launch (a bug fix), A and B follow it as fixed. Nothing in the search is changed or tuned after this plan's job starts; a bug means
-the plan is played again from the bench with the same seeds, and both versions are logged.
+## The checks (Kevin's decision)
 
-## Why not head to head, and why not against the blueprint
+1. **No harm**: A against the blueprint reproduces the gate's chunk 1 (seed 7601, 2,000 deals,
+   `runs/phase7/results/match-01.json`) bit for bit: the same results on every figure the
+   report gives. The blueprint raises only on the menu before the flop, so A never searches
+   there and must play exactly as B did; any difference means the option changes play where it
+   shouldn't (or the build or the machine doesn't reproduce Phase 7), and the checks stop.
+2. **LBR with off-menu bets**: LBR `b56_14` (56 sizes from the preflop on) against A and against
+   B on the same seeds, so each hand is the same deal for both: 20,000 hands each, 20 runs of
+   1,000, seeds 7401 to 7420. The measure is LBR's result against A minus its result against B,
+   hand by hand (`search compare`), pooled over the runs with equal weights. **Passes when
+   z <= -2.5** (LBR wins less against A by at least 2.5 SE).
+3. **The same on fresh seeds**: 20,000 more hands each, seeds 7421 to 7440, read alone (not
+   pooled with check 2), **z <= -2.5**.
 
-A only searches after an opponent's preflop raise far from the menu. B and the blueprint raise
-only on the menu before the flop (and so does A: its own raises in a preflop solve are the
-menu's). So A against B, A against the blueprint and B against the blueprint never trigger the
-preflop search: A and B would play every deal the same, a difference of exactly 0. The effect
-shows only against an opponent that raises off the menu, so the plan has two:
+If all three pass, the preflop search is **switched on for the Slumbot match** (the agent there
+gets `--preflop on`). If any fails, it stays off and the Slumbot match plays without it. Nothing
+in the search is changed or tuned after the checks start; a bug means they are played again from
+the start with the same seeds, and both versions are logged.
 
-- **`Rescaled`** (`engine/crates/search/src/paired.rs`): the blueprint with every preflop raise
-  that isn't all in made `scale` times as large beyond the call (within the legal range, all in
-  at most), and the blueprint after the flop. At scale 4 an open to 2.5 big blinds becomes 7, a
-  3-bet from 2.5 to 8 becomes 24.5; an open to 2 becomes 5, which is on the menu (no search
-  there). Its ranges are the blueprint's, so it is not a strong opponent: it tests whether A
-  answers sizes the menu doesn't have better than B's mapping does. Scale 4 is judged; 2 and 8
-  are reported.
-- **LBR `b56_14`** (56 sizes from the preflop on): most of its preflop raises are off the menu.
-  `fcpa14` is left out: its preflop raises (the pot and all in) are on the menu, so A and B
-  play the same against it and it would measure nothing.
+- **Seeds**: 7401 to 7410 are the seeds of Phase 7's LBR `b56_14` runs (10,000 hands against
+  search and the blueprint, reported there); nothing in the preflop search was tuned on them,
+  and the checks play LBR against both A and B on every seed. 7411 to 7440 haven't been used.
+- **What check 2 can see**: in Phase 7, LBR `b56_14`'s paired difference between search and the
+  blueprint had an SE of ±33.9 bb/100 at 10,000 hands, so 20,000 gives about ±24, and a fall of
+  about 60 bb/100 shows at 2.5 SE. A and B are paired more tightly than search and the
+  blueprint were (they play the same hand whenever LBR's preflop raise is on the menu, or it
+  calls or folds), by an amount the run measures.
+- **Reported, not judged**: LBR's win rate against each agent, A's preflop solves in the LBR runs
+  (how many, re-solves, iterations, exploitability, times: the LBR summary's `solves.preflop`),
+  and check 1's timings.
 
-## The paired match
+## Costs (the preflop checks only)
 
-`search pair`: each deal (nine cards from the seed and the deal's number) is played four times,
-A and then B, each once on the button and once in the big blind against the same opponent, the
-cards staying with the seats; every draw comes from the deal, the seat and the decision's number
-in the hand, so A and B see the same draws and play the same hand until A searches. A deal's
-result is each agent's sum over its two hands in big blinds, scored as the arena's plain figure
-(a hand all in before the river by its all-in equity over the boards to come, sampled before the
-flop). The measure is **A minus B, deal by deal**, in bb/100 a hand, with its SE from the
-deal-by-deal differences. On the deals where the opponent raised on the menu the difference is
-exactly 0, which is what makes the pairing tight; `deals_played_differently` counts the others.
+From the Phase 7 run's measured speeds on one c4a-highcpu-64 Spot (`runs/phase7/results/`,
+about $1.45 an hour; $1.476 used here): a match deal 0.58 to 0.59 s, LBR `b56_14` against search
+0.28 hours for 10,000 hands, the turn leaf build about 2.4 hours. A's LBR runs ask A's answer to
+each of LBR's preflop sizes, each off-menu one a preflop solve; preflop lines are cached, but LBR
+reaches a few thousand, so LBR against A is taken as up to 3 times LBR against B.
 
-AIVAT is not used here: the paired driver doesn't have it, and the difference's variance comes
-only from the deals that differ. Adding AIVAT to the paired match would be new code with its own
-checks; if Kevin wants it, this plan is revised before the launch, not after.
+| Step | Hours |
+| --- | ---: |
+| The preflop leaf tables (1.29 times the turn build, the ratio on the test blueprint; 1.93 GB) | 3.1 |
+| Check 1: 2,000 deals against the blueprint | 0.33 |
+| Check 2: LBR, 20,000 hands against A (up to 1.7) and against B (0.56) | up to 2.2 |
+| Check 3: the same on fresh seeds | up to 2.2 |
+| **The preflop checks** | **up to 7.8 hours, about $11.6** |
 
-## The runs, in order (one job, one machine)
+The machine's start, the turn tables from the bucket and the upload are shared with the rest of
+the Phase 7 - 8 job, whose cap is set there. If check 1 fails, checks 2 and 3 aren't played.
+Memory: the Phase 7 run's 40.3 GB, plus the preflop tables (1.93 GB) and the preflop solve cache
+(at most about 4 GB).
 
-| Run | Size | Seeds | Use |
-| --- | --- | --- | --- |
-| Preflop leaf tables | 16M deals, 16 lanes, flop starts | 8000 | A's flop-start values |
-| Decision time (the bench: A against `Rescaled` 4, 4 threads, one decision at a time) | 200 hands | 8091 | per street p50, p95, slowest; the bound check |
-| Identity check (`--rescale 1`) | 1,000 deals | 8001 | must give 0 deals played differently |
-| Pilot (`--rescale 4`) | 2,000 deals | 8101 | the sd a deal of A minus B, for N; never pooled |
-| **Gate G1** (`--rescale 4`) | N deals, chunks of 2,000 | 8201, 8202, ... (chunk k: 8200 + k) | **the paired match** |
-| Scale 2 and scale 8 | 2,000 deals each, 1 chunk | 8231 and 8241 | reported |
-| **Gate G2**: LBR `b56_14` against A and against B | 28,000 hands each, 28 runs of 1,000 | 8301 to 8328, the same for both | **LBR with off-menu bets** |
-| Repeat on fresh seeds (only after G1 and G2 pass) | G1: N deals; G2: 28,000 hands each | G1: 8501, 8502, ...; G2: 8601 to 8628 | for adopting it |
+## An option, noted (not run, not costed)
 
-- **The bench and its bound**: the bench plays A against `Rescaled` 4 (`search bench --rescale
-  4`), since against the blueprint it would never search before the flop. The bound for the
-  preflop is the same rule as Phase 7's: twice the worst case at the cap on this container's
-  CPU, rounded up. The largest preflop tree measured here (an open to 6 big blinds, 390 nodes)
-  costs about 20 ms an iteration on 4 threads with both players choosing, 8 s at 400 iterations,
-  so **preflop 20 s**. The flop, turn and river keep Phase 7's bounds (40 s, 65 s, 2 s): after a
-  searched preflop the flop's tree is the same size, only its ranges change. If a street is
-  over, the job ends after the bench and plays no match.
-- **The identity check**: at scale 1 `Rescaled` is the blueprint, so every deal must give A and
-  B the same result. Any deal played differently stops the job: the off switch, the cache or the
-  draws would be wrong, and the cause is found before anything else is run.
-- **N** = (2.5 x sd / 10)^2 deals, sd the pilot's sd a deal of A minus B in bb/100: the deals
-  that see an edge of 10 bb/100 at 2.5 SE. Rounded up to a multiple of 2,000, at least 4,000,
-  at most 40,000. Above sd 800 the cap binds and the edge seen at 2.5 SE is 2.5 x sd / 200
-  bb/100. N and the seeds are written down before the gate match is played.
-- **Chunks** are pooled with the mean weighted by deals and SE = sqrt(sum((n x se)^2)) / sum(n).
-- **LBR, paired**: the same seeds against A and B, so each hand is the same deal; the
-  difference is LBR's result against A minus its result against B, hand by hand (`search
-  compare`), pooled over the 28 runs with equal weights.
-
-## The pass rules
-
-- **G1**: the pooled gate match has z = (A minus B) / SE >= 2.5. Read on the gate match alone:
-  no extra deals, no other seeds, no pooling with the pilot, the other scales or the repeat.
-- **G2**: LBR `b56_14` wins less against A than against B by at least 2.5 SE of the paired
-  difference: z = (LBR against B minus LBR against A) / SE >= 2.5.
-- **For adopting it** (CLAUDE.md, ground rules): G1 and G2 both pass, and then both pass again
-  on the fresh seeds of the repeat, each read alone. Only then may the default become on, as a
-  new agent version with this entry's numbers; anything less leaves it off. The job plays the
-  repeat only after G1 and G2 pass.
-- **Reported, not judged**: scales 2 and 8 (A minus B with their SE), A's and B's own win rates
-  against each opponent, LBR's win rate against each agent, the preflop solves (how many, how
-  often per hand, re-solves, iterations, exploitability, the share of flop starts valued from the
-  tables rather than checked down, solve times), and the decision times in the match and LBR.
-
-## What each gate can see
-
-- **G1**: at 2.5 SE an edge of 10 bb/100 for N below the cap, 2.5 x sd / 200 at the cap. The
-  Phase 7 pilot's plain sd was 994 a deal (search against the blueprint). A minus B is 0 on the
-  deals where the opponent raised on the menu (or not at all) and noisy on the others, so its sd
-  is likely 0.6 to 1 times that (600 to 994), and N 24,000 to the cap of 40,000 (at sd 994, an
-  edge of 12.4 bb/100 seen at 2.5 SE).
-- **G2**: in Phase 7 LBR `b56_14`'s paired difference between search and the blueprint had an
-  SE of ±33.9 bb/100 at 10,000 hands, so 28,000 gives about ±20 and a fall of about 51 bb/100
-  shows at 2.5 SE; A and B are paired more tightly than search and the blueprint (they play
-  the same hand whenever LBR's preflop raise is on the menu, or it calls or folds), by an amount
-  the run measures. For scale: LBR `b56_14` won +423.4 against it512M and +236.5 against search.
-
-## Sizes and costs
-
-The machine and the speeds are the Phase 7 run's, measured (`runs/phase7/results/summary.json`,
-`experiments.md`, "Phase 7: the gate run"): one c4a-highcpu-64 Spot ($24.72 for 17 hours, about
-$1.45 an hour; the figures below use the planned $1.476); a match deal (two hands, one searching
-seat each) 0.58 to 0.59 s; the bench 0.22 hours; LBR against search 0.28 hours for 10,000 hands
-of `b56_14` (1.03 for `fcpa14`); the turn leaf build about 2.4 hours (the 17 hours less the
-timed steps, the start and the upload). Peak memory 40.3 GB.
-
-- **A paired deal** is four hands with one searching seat each: two match deals, 1.17 s, so a
-  chunk of 2,000 deals is about 0.65 hours. A's preflop solves add little: a preflop line is
-  solved once and cached (`Rescaled` reaches a few hundred preflop lines, each 0.1 to 4 s on one
-  thread), and `Rescaled`'s larger raises end more hands before the flop.
-- **LBR against A** asks A's answer to each of its preflop sizes, each off-menu one a preflop
-  solve; those are cached too, but LBR reaches more lines (a few thousand). Taken as up to 3
-  times LBR against B: 0.78 hours for B and up to 2.4 for A at 28,000 hands.
-- **The preflop leaf build** walks the turn starts under each flop start too, so it is at least
-  the turn build's work: 1.29 times the turn build on the test blueprint here, so about 3.1
-  hours (1.93 GB at 16 lanes). It could be more at 200 big blinds.
-
-| Step | Hours | Cost |
-| --- | ---: | ---: |
-| Start: the machine, the Rust build | 0.25 | |
-| The turn leaf tables: Phase 7's, from the bucket (rebuilt: 2.4 h) | 0.1 | |
-| The preflop leaf tables | 3.1 | |
-| Bench (200 hands) | 0.25 | |
-| Identity check (1,000 deals) | 0.33 | |
-| Pilot (2,000 deals) | 0.65 | |
-| Gate G1, N from 4,000 to 40,000 | 1.3 to 13.0 | |
-| Scales 2 and 8, 2,000 deals each | 1.3 | |
-| Gate G2: LBR `b56_14`, 28,000 hands against A and against B | up to 3.2 | |
-| Upload at the end | 0.08 | |
-| **In all, without the repeat** | **10.6 to 22.3** | **$15.6 to $32.9** |
-| The repeat (G1 at N, G2 again), only after a pass | 4.5 to 16.2 | $6.6 to $23.9 |
-| **In all, with the repeat** | **15.1 to 38.5** | **$22.2 to $56.8** |
-| **Cap (`BUDGET_USD`)** | | **$60** |
-
-- **Likely**: N from 24,000 to 40,000 (above): 17.1 to 22.3 hours ($25.2 to $32.9) without the
-  repeat, 28.1 to 38.5 hours ($41.5 to $56.8) with it.
-- **A cheaper choice for Kevin, before the launch**: G1 sized for an edge of 20 bb/100 instead
-  of 10 (N = (2.5 x sd / 20)^2, the same floor, step and cap): N about 6,000 to 16,000 at the
-  sds above, 2.0 to 5.2 hours a G1, so 16.4 to 22.9 hours and $24.2 to $33.8 with the repeat. An
-  edge of 10 bb/100 is Phase 7's rule, so it is the plan here.
-- **Other savings**: without scales 2 and 8, 1.3 hours ($1.9) less. B's LBR could come from the
-  Phase 7 run's files if A were played on its seeds (7401 to 7410, 10,000 hands): 0.28 hours
-  less, but tied to that run's files and its smaller size, so not taken.
-- **Memory**: the Phase 7 run's 40.3 GB, plus the preflop tables (1.93 GB) and the preflop solve
-  cache (4,096 solves of at most about 1 MB, so at most about 4 GB): under 50 GB of the 128.
-- **These are estimates**: the leaf build's ratio is from the test blueprint, and LBR against A
-  is a guess bounded at 3 times. The cap stops the run without changing the plan: the results
-  so far are kept and it goes on after a resume.
-
-## To be built before the launch (not built here)
-
-- **The job**: `plan_job.rs` plays the Phase 7 plan only. This plan needs its steps (the preflop
-  leaf build, the bench with `--rescale`, `search pair` in chunks, LBR with `--preflop on`, the
-  repeat) as a `tools/cloud` job, and a checker of its arithmetic from the downloaded results
-  (as `runs/phase7/gate.py`), with a test that its seeds and caps match this file. Every command
-  it needs exists (`search leaf --start flop`, `bench --rescale`, `pair`, `lbr`, `compare`).
-- **The go-ahead**: Kevin approves the plan, the cap and G1's edge (10 or 20 bb/100).
+A paired match was proposed first and is kept only as an option, outside Kevin's decision: A and
+B each play the same deals, with the same draws, against `Rescaled` 4 (the blueprint with its
+preflop raises made 4 times as large beyond the call, an opponent we own), and A minus B deal by
+deal is the measure (`search pair --strategy F --rescale 4 --deals N --seed S`;
+`engine/crates/search/src/paired.rs`). It would measure the search against an opponent that
+raises off the menu with the blueprint's ranges, where LBR measures what a best response can
+still take. It needs its own plan if it is ever run. `search bench --preflop on --rescale 4`
+times the preflop search against that opponent (against the blueprint it never searches).

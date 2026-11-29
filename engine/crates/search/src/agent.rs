@@ -152,7 +152,8 @@ impl SearchAgent<Arc<Buckets>> {
 
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
     /// (`<file>.leaf`, when there), checked against the file; and, with the preflop search
-    /// on, the preflop leaf tables (`<file>.pfleaf`, when there).
+    /// on, the preflop leaf tables (`<file>.pfleaf`), which must be there
+    /// ([`need_preflop_tables`]).
     pub fn with_leaf_tables(
         bp: Arc<Blueprint<Arc<Buckets>>>,
         strategy: &Path,
@@ -160,17 +161,34 @@ impl SearchAgent<Arc<Buckets>> {
     ) -> std::io::Result<SearchAgent> {
         let leaf = load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?;
         let preflop_leaf = if settings.preflop.is_some() {
-            load_tables(
-                &preflop_leaf_path(strategy),
-                strategy,
-                Start::Flop,
-                &settings,
-            )?
+            let path = preflop_leaf_path(strategy);
+            let tables = load_tables(&path, strategy, Start::Flop, &settings)?;
+            need_preflop_tables(&settings, tables.is_some(), &path)?;
+            tables
         } else {
             None
         };
         Ok(SearchAgent::new(bp, leaf, settings).with_preflop_leaf(preflop_leaf))
     }
+}
+
+/// With the preflop search on, an agent loaded from a strategy file needs its preflop leaf
+/// tables: without them it would play the blueprint before the flop, as with the option
+/// off, and a run meant to measure the search would measure nothing. An error naming the
+/// file, then. (An agent built by hand, [`SearchAgent::new`] and
+/// [`SearchAgent::with_preflop_leaf`], plays the blueprint there without them.)
+pub fn need_preflop_tables(settings: &Settings, loaded: bool, path: &Path) -> std::io::Result<()> {
+    if settings.preflop.is_some() && !loaded {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            format!(
+                "{}: the preflop search is on and needs these preflop leaf tables \
+                 (`search leaf --start flop`)",
+                path.display()
+            ),
+        ));
+    }
+    Ok(())
 }
 
 /// The leaf tables at `path` for `strategy`, when the file is there. The header is read

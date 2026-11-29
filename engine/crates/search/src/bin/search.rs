@@ -128,6 +128,20 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     if let Some(p) = opts.get("play") {
         s.play = search::solve::play_named(p).expect("--play average or final");
     }
+    // Unknown options are not refused, so a misspelt preflop switch would leave the preflop
+    // search off without a word: those are refused here.
+    const PREFLOP: [&str; 4] = [
+        "preflop",
+        "preflop-trigger",
+        "preflop-target",
+        "preflop-iterations",
+    ];
+    if let Some(k) = opts
+        .keys()
+        .find(|k| k.starts_with("preflop") && !PREFLOP.contains(&k.as_str()))
+    {
+        panic!("--{k}: the preflop search's options are --preflop on|off, --preflop-trigger, --preflop-target and --preflop-iterations");
+    }
     match opts.get("preflop").map(String::as_str) {
         None | Some("off") => {}
         Some("on") => {
@@ -423,14 +437,10 @@ fn pair(opts: &HashMap<String, String>) {
     with.insert("preflop".into(), "on".into());
     let mut without = opts.clone();
     without.insert("preflop".into(), "off".into());
+    // With the preflop search on, the agent doesn't load without its preflop leaf tables.
     let mut a = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(&with))
         .expect("the search agent loads");
     a.keep_records = true;
-    assert!(
-        a.searches_preflop(),
-        "the preflop search needs {}",
-        search::preflop_leaf_path(&strategy).display()
-    );
     let b = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(&without))
         .expect("the search agent loads");
     let opponent = search::paired::Rescaled {

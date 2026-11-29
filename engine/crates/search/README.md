@@ -299,7 +299,7 @@ Without it the agent plays the blueprint before the flop, and the blueprint read
 raise as one of the two menu sizes around it (the pseudo-harmonic mapping, a draw between the
 two). Pluribus searched in its first betting round when a bet was far off its menu. With
 `Settings::preflop` on, and the preflop leaf tables next to the strategy file, so does this
-agent. Without the tables it plays the blueprint, as with the option off.
+agent. Loaded from a strategy file without those tables, it refuses to load ("Loading" below).
 
 - **When.** At the searcher's preflop decision, once the opponent has made a raise whose size as
   a share of the pot (`abstract_game::pot_fraction`: what it adds beyond the call, over the pot
@@ -367,11 +367,18 @@ agent. Without the tables it plays the blueprint, as with the option off.
 - **What it can't change.** Two search agents, or a search agent and the blueprint, raise only
   on the menu before the flop, so neither ever triggers the other's preflop search: their
   head-to-head results are the same with it on or off. Its effect shows only against an
-  opponent that raises off the menu: LBR with many sizes, and the paired match (`paired.rs`):
-  the agent with and without the preflop search, each on the same deals and the same draws
-  against the blueprint with its preflop raises made larger (`Rescaled`, an opponent we own),
-  so the two differ only on the deals where it raised off the menu. Pre-registration and
-  costs: `docs/research/runs/phase7_preflop/README.md`.
+  opponent that raises off the menu. Kevin's checks (pre-registered in
+  `docs/research/runs/phase7_preflop/README.md`, with their costs): against the blueprint it
+  reproduces the Phase 7 gate's chunk 1 bit for bit, and LBR `b56_14` wins less against it
+  than against the agent without it, paired, at z <= -2.5 on 20,000 hands and again on 20,000
+  fresh ones; then it is switched on for the Slumbot match. A paired match (`paired.rs`, an
+  option there, not run) plays the agent with and without it on the same deals and draws
+  against the blueprint with its preflop raises made larger (`Rescaled`, an opponent we own).
+- **Loading.** An agent loaded from a strategy file (`with_leaf_tables`, every command) with
+  the option on needs `<strategy file>.pfleaf`: without it the agent refuses to load, naming
+  the file, rather than play the blueprint before the flop as with the option off. An agent
+  built by hand (`SearchAgent::new`, `with_preflop_leaf`) plays the blueprint there without
+  the tables.
 
 ## Settings
 
@@ -446,7 +453,7 @@ method.
   large.
 - The flop's serial share (17%): the leaf lookups and the equity table are the next things to
   parallelize.
-- The preflop search's measured runs: pre-registered (`docs/research/runs/phase7_preflop/`), not
+- The preflop search's checks: pre-registered (`docs/research/runs/phase7_preflop/`), not
   run. Its leaves are placed by the readings of the real line; a flop start whose stacks are far
   from every reading's (a raise of 95% of the stack read as a smaller size) is valued at the
   reading's depth, which is an approximation. No safe gadget at its root either.
@@ -509,7 +516,11 @@ method.
   the paired match is 0 on every deal against an opponent that raises on the menu, differs
   where the rescaled opponent raises off it, and is the same on any threads; the bench against
   the rescaled opponent at scale 1 is the bench against the blueprint, and at scale 4 it times
-  preflop solves.
+  preflop solves; an agent loaded with the option on and no preflop tables is an error naming
+  the file.
+- `tests/cloud_job.rs` (ignored, nightly with built tables): `search bench --preflop on` fails
+  without `<file>.pfleaf`, a misspelt switch (`--preflop-search on`) is refused rather than
+  ignored, `search leaf --start flop` builds the tables, and the bench then runs.
 - `app/tests/test_preflop_equity_bin.py`: the Rust crate's equity table is the npz's.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every
   reading of an off-menu raise with its probability, and the reading averaged over the draw).
