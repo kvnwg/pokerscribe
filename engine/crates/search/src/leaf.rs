@@ -122,39 +122,241 @@ pub struct Header {
     pub seconds: f64,
 }
 
+/// How loaded tables hold their values. The file always holds 32-bit floats; 16-bit ones
+/// (IEEE half precision, rounded to the nearest) take half the memory, each value within
+/// 2^-11 of its size (2^-12 rounded: about 0.0002 of the pot on a share near 1).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum LeafValues {
+    /// As in the file (the default).
+    #[default]
+    F32,
+    /// Rounded to 16-bit floats when loaded.
+    F16,
+}
+
+impl LeafValues {
+    pub fn named(name: &str) -> Option<LeafValues> {
+        match name {
+            "f32" => Some(LeafValues::F32),
+            "f16" => Some(LeafValues::F16),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LeafValues::F32 => "f32",
+            LeafValues::F16 => "f16",
+        }
+    }
+
+    /// Bytes a value takes in memory.
+    pub fn bytes(self) -> usize {
+        match self {
+            LeafValues::F32 => 4,
+            LeafValues::F16 => 2,
+        }
+    }
+}
+
+/// The nearest 16-bit float to `x` (ties to even), as its bits: overflow gives an
+/// infinity, a NaN stays a NaN.
+pub fn f16_bits(x: f32) -> u16 {
+    let b = x.to_bits();
+    let sign = ((b >> 16) & 0x8000) as u16;
+    let exp = ((b >> 23) & 0xff) as i32;
+    let man = b & 0x7f_ffff;
+    if exp == 0xff {
+        let nan = if man != 0 { 0x200 | (man >> 13) as u16 } else { 0 };
+        return sign | 0x7c00 | nan;
+    }
+    let e = exp - 127 + 15;
+    if e >= 0x1f {
+        return sign | 0x7c00;
+    }
+    if e <= 0 {
+        // A subnormal 16-bit float (or zero): `m * 2^-24`.
+        if e < -10 {
+            return sign;
+        }
+        let m = man | 0x80_0000;
+        let shift = (14 - e) as u32;
+        let rest = m & ((1 << shift) - 1);
+        let half = 1 << (shift - 1);
+        let mut r = (m >> shift) as u16;
+        if rest > half || (rest == half && r & 1 == 1) {
+            r += 1;
+        }
+        return sign | r;
+    }
+    let mut r = ((e as u32) << 10 | man >> 13) as u16;
+    let rest = man & 0x1fff;
+    // A carry out of the mantissa moves to the next exponent (or to infinity): still right.
+    if rest > 0x1000 || (rest == 0x1000 && r & 1 == 1) {
+        r += 1;
+    }
+    sign | r
+}
+
+/// The 32-bit float of a 16-bit float's bits (exact).
+#[inline]
+pub fn f16_value(h: u16) -> f32 {
+    let sign = ((h & 0x8000) as u32) << 16;
+    let e = ((h >> 10) & 0x1f) as u32;
+    let m = (h & 0x3ff) as u32;
+    if e == 0x1f {
+        return f32::from_bits(sign | 0x7f80_0000 | m << 13);
+    }
+    if e == 0 {
+        // Subnormal or zero: `m * 2^-24`, exact in a 32-bit float.
+        let v = m as f32 * (1.0 / 16_777_216.0);
+        return if sign != 0 { -v } else { v };
+    }
+    f32::from_bits(sign | (e + 112) << 23 | m << 13)
+}
+
+/// `x` rounded to the nearest 16-bit float.
+pub fn round_f16(x: f32) -> f32 {
+    f16_value(f16_bits(x))
+}
+
+/// The values of every table, in memory.
+enum Store {
+    F32(Vec<f32>),
+    F16(Vec<u16>),
+}
+
 /// The leaf tables of one blueprint.
+///
+/// In memory a cell's lanes are side by side, `[node][bb][sb][lane]`, so a flop solve
+/// reads every lane of a pair of buckets at once; the file (and each part of a build)
+/// holds them lane by lane, `[node][lane][bb][sb]`, and [`LeafTables::load`] puts them
+/// side by side as it reads, so the files are the same as before the layout changed.
 pub struct LeafTables {
     pub header: Header,
     index: HashMap<u32, usize>,
-    /// `q[((node * lanes + lane) * buckets + bb) * buckets + sb]`.
-    q: Vec<f32>,
+    /// `[((node * buckets + bb) * buckets + sb) * lanes + lane]`.
+    store: Store,
+}
+
+/// One node's table, `[bb][sb][lane]`.
+#[derive(Clone, Copy)]
+pub struct NodeTable<'a> {
+    f32s: &'a [f32],
+    f16s: &'a [u16],
+    buckets: usize,
+    lanes: usize,
+}
+
+impl NodeTable<'_> {
+    /// The big blind's pot share in `lane` for big blind flop bucket `bb` against small
+    /// blind flop bucket `sb`.
+    #[inline]
+    pub fn get(&self, bb: usize, sb: usize, lane: usize) -> f32 {
+        assert!(lane < self.lanes, "lane {lane} of {}", self.lanes);
+        let i = (bb * self.buckets + sb) * self.lanes + lane;
+        if self.f16s.is_empty() {
+            self.f32s[i]
+        } else {
+            f16_value(self.f16s[i])
+        }
+    }
+
+    /// Every lane of a cell, into `out` (as long as the table's lanes).
+    #[inline]
+    pub fn cell(&self, bb: usize, sb: usize, out: &mut [f32]) {
+        let i = (bb * self.buckets + sb) * self.lanes;
+        if self.f16s.is_empty() {
+            out.copy_from_slice(&self.f32s[i..i + self.lanes]);
+        } else {
+            for (o, &h) in out.iter_mut().zip(&self.f16s[i..i + self.lanes]) {
+                *o = f16_value(h);
+            }
+        }
+    }
+}
+
+fn bad_lanes(lanes: usize) -> Option<io::Error> {
+    (lanes != MODICUM_LANES && lanes != BOTH_LANES).then(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("{lanes} lanes: a table has {MODICUM_LANES} or {BOTH_LANES}"),
+        )
+    })
 }
 
 impl LeafTables {
-    /// The big blind's pot share at abstract node `node` in `lane`, for big blind flop
-    /// bucket `bb` against small blind flop bucket `sb`; `None` when the node has no table.
-    pub fn table(&self, node: u32, lane: usize) -> Option<&[f32]> {
+    /// The table of abstract node `node`; `None` when the node has no table.
+    pub fn node(&self, node: u32) -> Option<NodeTable<'_>> {
         let &i = self.index.get(&node)?;
-        let b = self.header.buckets;
-        assert!(
-            lane < self.header.lanes,
-            "lane {lane} of {}",
-            self.header.lanes
-        );
-        let start = (i * self.header.lanes + lane) * b * b;
-        Some(&self.q[start..start + b * b])
+        let (b, lanes) = (self.header.buckets, self.header.lanes);
+        let size = b * b * lanes;
+        let (f32s, f16s): (&[f32], &[u16]) = match &self.store {
+            Store::F32(v) => (&v[i * size..(i + 1) * size], &[]),
+            Store::F16(v) => (&[], &v[i * size..(i + 1) * size]),
+        };
+        Some(NodeTable {
+            f32s,
+            f16s,
+            buckets: b,
+            lanes,
+        })
     }
 
+    /// The big blind's pot share at abstract node `node` in `lane`, `[bb][sb]` (big blind
+    /// flop bucket by small blind flop bucket), as a copy; `None` when the node has no table.
+    pub fn table(&self, node: u32, lane: usize) -> Option<Vec<f32>> {
+        let t = self.node(node)?;
+        let b = self.header.buckets;
+        Some(
+            (0..b * b)
+                .map(|cell| t.get(cell / b, cell % b, lane))
+                .collect(),
+        )
+    }
+
+    /// How the values are held.
+    pub fn precision(&self) -> LeafValues {
+        match self.store {
+            Store::F32(_) => LeafValues::F32,
+            Store::F16(_) => LeafValues::F16,
+        }
+    }
+
+    /// The memory the values take, in bytes.
+    pub fn value_bytes(&self) -> usize {
+        match &self.store {
+            Store::F32(v) => v.len() * 4,
+            Store::F16(v) => v.len() * 2,
+        }
+    }
+
+    /// Every value in the file's order, `[node][lane][big blind bucket][small blind bucket]`.
+    pub fn file_values(&self) -> Vec<f32> {
+        let (b, lanes) = (self.header.buckets, self.header.lanes);
+        let mut out = Vec::with_capacity(self.header.nodes.len() * lanes * b * b);
+        for &node in &self.header.nodes {
+            let t = self.node(node).expect("a node of the header");
+            for lane in 0..lanes {
+                out.extend((0..b * b).map(|cell| t.get(cell / b, cell % b, lane)));
+            }
+        }
+        out
+    }
+
+    /// Writes the table file. Tables held in 16-bit floats are refused: the file holds the
+    /// 32-bit values.
     pub fn save(&self, path: &Path) -> io::Result<()> {
+        if self.precision() != LeafValues::F32 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "tables held in f16 are not saved: the file holds the f32 values",
+            ));
+        }
         let mut f = io::BufWriter::new(std::fs::File::create(path)?);
         write_header(&mut f, &self.header)?;
-        write_f32s(&mut f, &self.q)?;
+        write_f32s(&mut f, &self.file_values())?;
         f.flush()
-    }
-
-    /// The tables as one slice, `[node][lane][big blind bucket][small blind bucket]`.
-    pub fn values(&self) -> &[f32] {
-        &self.q
     }
 
     /// The header of a table file, without its values.
@@ -163,34 +365,35 @@ impl LeafTables {
         read_header_from(&mut f)
     }
 
+    /// The tables of a file, as it holds them (32-bit floats).
     pub fn load(path: &Path) -> io::Result<LeafTables> {
+        LeafTables::load_as(path, LeafValues::F32)
+    }
+
+    /// The tables of a file, held as `values`.
+    pub fn load_as(path: &Path, values: LeafValues) -> io::Result<LeafTables> {
         let mut f = io::BufReader::new(std::fs::File::open(path)?);
         let header = read_header_from(&mut f)?;
-        if header.lanes != MODICUM_LANES && header.lanes != BOTH_LANES {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                format!(
-                    "{} lanes: a table has {MODICUM_LANES} or {BOTH_LANES}",
-                    header.lanes
-                ),
-            ));
+        if let Some(e) = bad_lanes(header.lanes) {
+            return Err(e);
         }
-        let b = header.buckets;
-        let n = header.nodes.len() * header.lanes * b * b;
-        // Read in slices straight into the table: a 200bb table is 9.7 GB, so a second copy
-        // of it as bytes would double the memory a load needs.
-        let mut q = Vec::with_capacity(n);
-        let mut buf = vec![0u8; (16 << 20).min(n * 4)];
-        let mut left = n * 4;
-        while left > 0 {
-            let k = left.min(buf.len());
-            f.read_exact(&mut buf[..k])?;
-            q.extend(
-                buf[..k]
-                    .chunks_exact(4)
-                    .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])),
-            );
-            left -= k;
+        let (b, lanes) = (header.buckets, header.lanes);
+        let node_values = lanes * b * b;
+        let n = header.nodes.len() * node_values;
+        // Read a node at a time straight into the table: a 200bb table is 22 GB at 16
+        // lanes, so a second copy of it would double the memory a load needs.
+        let mut store = match values {
+            LeafValues::F32 => Store::F32(Vec::with_capacity(n)),
+            LeafValues::F16 => Store::F16(Vec::with_capacity(n)),
+        };
+        let mut bytes = vec![0u8; node_values * 4];
+        let mut lane_major = vec![0f32; node_values];
+        for _ in 0..header.nodes.len() {
+            f.read_exact(&mut bytes)?;
+            for (x, c) in lane_major.iter_mut().zip(bytes.chunks_exact(4)) {
+                *x = f32::from_le_bytes([c[0], c[1], c[2], c[3]]);
+            }
+            push_side_by_side(&mut store, &lane_major, lanes, b * b);
         }
         if f.read(&mut [0u8; 1])? != 0 {
             return Err(io::Error::new(
@@ -198,13 +401,35 @@ impl LeafTables {
                 "the file is longer than its header says",
             ));
         }
+        Ok(LeafTables::from_store(header, store))
+    }
+
+    fn from_store(header: Header, store: Store) -> LeafTables {
         let index = header
             .nodes
             .iter()
             .enumerate()
             .map(|(i, &n)| (n, i))
             .collect();
-        Ok(LeafTables { header, index, q })
+        LeafTables {
+            header,
+            index,
+            store,
+        }
+    }
+}
+
+/// One node's values, lane by lane (`[lane][cell]`), added to `store` side by side
+/// (`[cell][lane]`).
+fn push_side_by_side(store: &mut Store, lane_major: &[f32], lanes: usize, cells: usize) {
+    let at = |cell: usize, lane: usize| lane_major[lane * cells + cell];
+    match store {
+        Store::F32(v) => {
+            v.extend((0..cells).flat_map(|cell| (0..lanes).map(move |lane| at(cell, lane))))
+        }
+        Store::F16(v) => v.extend(
+            (0..cells).flat_map(|cell| (0..lanes).map(move |lane| f16_bits(at(cell, lane)))),
+        ),
     }
 }
 
@@ -608,18 +833,37 @@ pub fn build<B: Bucketer + Sync>(
 }
 
 impl LeafTables {
-    /// Tables from a header and their values (`[node][lane][bb][sb]`, in the header's node
-    /// order).
+    /// Tables from a header and their values in the file's order (`[node][lane][bb][sb]`,
+    /// in the header's node order), held as 32-bit floats.
     pub fn new(header: Header, q: Vec<f32>) -> LeafTables {
-        let b = header.buckets;
-        assert_eq!(q.len(), header.nodes.len() * header.lanes * b * b);
-        let index = header
-            .nodes
-            .iter()
-            .enumerate()
-            .map(|(i, &n)| (n, i))
-            .collect();
-        LeafTables { header, index, q }
+        LeafTables::new_as(header, q, LeafValues::F32)
+    }
+
+    /// [`LeafTables::new`], held as `values`.
+    pub fn new_as(header: Header, q: Vec<f32>, values: LeafValues) -> LeafTables {
+        assert!(bad_lanes(header.lanes).is_none(), "7 or 16 lanes");
+        let (b, lanes) = (header.buckets, header.lanes);
+        let node_values = lanes * b * b;
+        assert_eq!(q.len(), header.nodes.len() * node_values);
+        let mut store = match values {
+            LeafValues::F32 => Store::F32(Vec::with_capacity(q.len())),
+            LeafValues::F16 => Store::F16(Vec::with_capacity(q.len())),
+        };
+        for node in q.chunks_exact(node_values.max(1)) {
+            push_side_by_side(&mut store, node, lanes, b * b);
+        }
+        LeafTables::from_store(header, store)
+    }
+
+    /// The same tables held as `values` (rounded when that is f16).
+    pub fn to_precision(&self, values: LeafValues) -> LeafTables {
+        let store = match (&self.store, values) {
+            (Store::F32(v), LeafValues::F32) => Store::F32(v.clone()),
+            (Store::F16(v), LeafValues::F16) => Store::F16(v.clone()),
+            (Store::F32(v), LeafValues::F16) => Store::F16(v.iter().map(|&x| f16_bits(x)).collect()),
+            (Store::F16(v), LeafValues::F32) => Store::F32(v.iter().map(|&h| f16_value(h)).collect()),
+        };
+        LeafTables::from_store(self.header.clone(), store)
     }
 }
 
@@ -749,6 +993,166 @@ mod tests {
                 assert_eq!(lane_bias(m, lane, player), lane_bias(b, both, player));
             }
         }
+    }
+
+    #[test]
+    fn every_half_float_comes_back_exactly() {
+        for h in 0..=u16::MAX {
+            let x = f16_value(h);
+            let nan = (h & 0x7c00) == 0x7c00 && (h & 0x3ff) != 0;
+            if nan {
+                assert!(x.is_nan());
+                assert!(f16_value(f16_bits(x)).is_nan());
+            } else {
+                assert_eq!(f16_bits(x), h, "{h:#06x} {x}");
+            }
+        }
+        assert_eq!(f16_value(0x3c00), 1.0);
+        assert_eq!(f16_value(0xc000), -2.0);
+        assert_eq!(f16_value(0x0001), 2f32.powi(-24));
+        assert_eq!(f16_value(0x7bff), 65504.0);
+    }
+
+    #[test]
+    fn a_float_rounds_to_the_nearest_half_ties_to_even() {
+        // The finite halves in order, as f64; a value's nearest is found by search.
+        let mut halves: Vec<f64> = (0..0x7c00u16).map(|h| f16_value(h) as f64).collect();
+        let neg: Vec<f64> = halves[1..].iter().map(|x| -x).collect();
+        halves.extend(neg);
+        halves.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let check = |x: f32| {
+            let got = f16_value(f16_bits(x)) as f64;
+            let v = x as f64;
+            if v.abs() >= 65520.0 {
+                // At or past the halfway point to the next exponent: an infinity.
+                assert!(got.is_infinite() && got.signum() == v.signum(), "{x}");
+                return;
+            }
+            let i = halves.partition_point(|&h| h < v);
+            let below = halves[i.saturating_sub(1)];
+            let above = halves[i.min(halves.len() - 1)];
+            let (db, da) = ((v - below).abs(), (above - v).abs());
+            let want = if db < da {
+                below
+            } else if da < db {
+                above
+            } else {
+                // A tie: the one with an even last bit.
+                if f16_bits(below as f32) & 1 == 0 { below } else { above }
+            };
+            assert_eq!(got, want, "{x}: below {below} above {above}");
+        };
+        // Every tie and its neighbours, in every exponent (subnormals included).
+        for h in 0..0x7bffu16 {
+            let (a, b) = (f16_value(h) as f64, f16_value(h + 1) as f64);
+            let mid = ((a + b) / 2.0) as f32; // exact: one more bit than a half
+            for x in [mid, f32::from_bits(mid.to_bits() - 1), f32::from_bits(mid.to_bits() + 1)] {
+                check(x);
+                check(-x);
+            }
+        }
+        // And many others, from tiny to past the largest half.
+        for k in 0..200_000u64 {
+            let r = mix(k);
+            let exp = (r % 40) as i32 - 26;
+            let x = (1.0 + (r >> 20) as f64 / (1u64 << 44) as f64) * 2f64.powi(exp);
+            check(x as f32);
+            check(-x as f32);
+        }
+        check(0.0);
+        assert_eq!(f16_bits(-0.0), 0x8000);
+        assert_eq!(f16_bits(1e-9), 0);
+        assert_eq!(f16_bits(f32::INFINITY), 0x7c00);
+        assert!(f16_value(f16_bits(f32::NAN)).is_nan());
+    }
+
+    #[test]
+    fn a_rounded_share_is_within_its_bound() {
+        // The bound the docs give: within 2^-12 of a share's size, so about 0.00024 of
+        // the pot on a share near 1, and 2^-25 near 0.
+        for k in 0..100_000u64 {
+            let x = ((mix(k) >> 40) as f64 / (1u64 << 24) as f64 * 4.0 - 1.5) as f32;
+            let e = (round_f16(x) - x).abs() as f64;
+            let size = (x.abs() as f64).max(2f64.powi(-14));
+            assert!(e <= size * 2f64.powi(-11) + 1e-12, "{x}: {e}");
+        }
+    }
+
+    fn header(nodes: Vec<u32>, buckets: usize, lanes: usize) -> Header {
+        Header {
+            nodes,
+            buckets,
+            lanes,
+            deals: 10,
+            seed: 1,
+            bias: BIAS,
+            prior_deals: PRIOR_DEALS,
+            strategy: "s.bps".into(),
+            strategy_hash: "0".into(),
+            cell_deals: [1, 2, 3],
+            seconds: 0.0,
+        }
+    }
+
+    #[test]
+    fn lanes_sit_side_by_side_and_the_file_is_as_before() {
+        let dir = std::env::temp_dir().join(format!("leaf-layout-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for lanes in [MODICUM_LANES, BOTH_LANES] {
+            let (b, nodes) = (3usize, vec![5u32, 9, 40]);
+            // Distinct values in the file's order, `[node][lane][bb][sb]`.
+            let q: Vec<f32> = (0..nodes.len() * lanes * b * b)
+                .map(|k| k as f32 * 0.37 - 3.0)
+                .collect();
+            let t = LeafTables::new(header(nodes.clone(), b, lanes), q.clone());
+            assert_eq!(t.precision(), LeafValues::F32);
+            assert_eq!(t.value_bytes(), q.len() * 4);
+            for (i, &node) in nodes.iter().enumerate() {
+                let n = t.node(node).unwrap();
+                let mut cell = vec![0f32; lanes];
+                for bb in 0..b {
+                    for sb in 0..b {
+                        n.cell(bb, sb, &mut cell);
+                        for lane in 0..lanes {
+                            let want = q[((i * lanes + lane) * b + bb) * b + sb];
+                            assert_eq!(n.get(bb, sb, lane), want);
+                            assert_eq!(cell[lane], want);
+                        }
+                    }
+                }
+                for lane in 0..lanes {
+                    let start = (i * lanes + lane) * b * b;
+                    assert_eq!(t.table(node, lane).unwrap(), &q[start..start + b * b]);
+                }
+            }
+            assert!(t.node(6).is_none() && t.table(6, 0).is_none());
+            assert_eq!(t.file_values(), q);
+            // Saved and read back: the file holds the values lane by lane, as before.
+            let path = dir.join(format!("t{lanes}.leaf"));
+            t.save(&path).unwrap();
+            let bytes = std::fs::read(&path).unwrap();
+            let mut want = Vec::new();
+            write_header(&mut want, &t.header).unwrap();
+            write_f32s(&mut want, &q).unwrap();
+            assert_eq!(bytes, want);
+            let back = LeafTables::load(&path).unwrap();
+            assert_eq!(back.file_values(), q);
+            // Held in f16: every value rounded, half the bytes, and not saved.
+            let half = LeafTables::load_as(&path, LeafValues::F16).unwrap();
+            assert_eq!(half.precision(), LeafValues::F16);
+            assert_eq!(half.value_bytes(), q.len() * 2);
+            let rounded: Vec<f32> = q.iter().map(|&x| round_f16(x)).collect();
+            assert_eq!(half.file_values(), rounded);
+            assert_eq!(t.to_precision(LeafValues::F16).file_values(), rounded);
+            assert_eq!(half.to_precision(LeafValues::F32).file_values(), rounded);
+            assert!(half.save(&dir.join("half.leaf")).is_err());
+            let mut cell = vec![0f32; lanes];
+            half.node(9).unwrap().cell(2, 1, &mut cell);
+            for (lane, &x) in cell.iter().enumerate() {
+                assert_eq!(x, round_f16(q[((lanes + lane) * b + 2) * b + 1]));
+            }
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

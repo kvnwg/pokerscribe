@@ -12,6 +12,7 @@ use crate::cards::{blocked, card_mask, combo_cards, subgame_combo, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
 use crate::flop::{self, Leaf, Problem, LANES};
 use crate::leaf::{lane_of, LeafTables, BOTH_LANES, MODICUM_LANES};
+pub use crate::leaf::LeafValues;
 use crate::street::{to_subgame, Extra, Kind, StreetTree};
 pub use subgame::Play;
 
@@ -41,6 +42,10 @@ pub struct Settings {
     /// The strategy a solve plays, on every street: the average over its iterations or the
     /// last iteration's. The stop is the same either way.
     pub play: Play,
+    /// How the leaf tables are held once loaded: as the file holds them (f32, the default)
+    /// or rounded to f16 (half the memory). f16 is off until it is judged
+    /// (`docs/research/experiments.md`, "Phase 7: the leaf tables' layout and f16").
+    pub leaf_values: LeafValues,
 }
 
 /// Who picks a continuation strategy (the blueprint, or biased toward folding, calling or
@@ -137,6 +142,7 @@ impl Default for Settings {
             turn_river_menu: river_menu_in_turn(),
             leaf_choice: LeafChoice::Opponent,
             play: Play::Average,
+            leaf_values: LeafValues::F32,
         }
     }
 }
@@ -405,6 +411,34 @@ fn solve_late(
     Ok(())
 }
 
+/// A flop leaf's table ([`Leaf::Table`]) from the leaf tables' node `d`: for each pair of
+/// local buckets (`global[p][local]`, each player's flop buckets; 0 the big blind, out of
+/// position on the flop) and each pair of picks (`c0` of the big blind, `c1` of the small
+/// blind, pair `c0 * choices[1] + c1`), the big blind's pot share, read a cell (all its
+/// lanes) at a time. `None` when `d` has no table.
+pub fn leaf_table(
+    lt: &LeafTables,
+    d: u32,
+    global: &[Vec<u64>; 2],
+    choices: [usize; 2],
+) -> Option<Vec<f32>> {
+    let t = lt.node(d)?;
+    let lanes = lt.header.lanes;
+    let pairs: Vec<usize> = (0..choices[0])
+        .flat_map(|c0| (0..choices[1]).map(move |c1| (c0, c1)))
+        .map(|(c0, c1)| lane_of(lanes, c1, c0).expect("the lanes the choices need"))
+        .collect();
+    let mut cell = vec![0f32; lanes];
+    let mut q = Vec::with_capacity(global[0].len() * global[1].len() * pairs.len());
+    for &go in &global[0] {
+        for &gi in &global[1] {
+            t.cell(go as usize, gi as usize, &mut cell);
+            q.extend(pairs.iter().map(|&lane| cell[lane]));
+        }
+    }
+    Some(q)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_flop<B: Bucketer + Sync>(
     bp: &blueprint::Blueprint<B>,
@@ -454,26 +488,12 @@ fn solve_flop<B: Bucketer + Sync>(
         let table = leaf.and_then(|lt| {
             let public = PublicState::new(&node.state);
             let d = bp.decision_point(&public)?;
-            let nb = lt.header.buckets;
-            let mut qs = Vec::with_capacity(choices[0] * choices[1]);
-            // Pick c0 of the big blind (out of position on the flop), c1 of the small blind.
-            for (c0, c1) in (0..choices[0]).flat_map(|c0| (0..choices[1]).map(move |c1| (c0, c1))) {
-                let lane = lane_of(lt.header.lanes, c1, c0).expect("checked above");
-                let t = lt.table(d, lane)?;
-                let mut q = vec![0.0; num_buckets[0] * num_buckets[1]];
-                for (i, &go) in global[0].iter().enumerate() {
-                    for (j, &gi) in global[1].iter().enumerate() {
-                        q[i * num_buckets[1] + j] = t[go as usize * nb + gi as usize] as f64;
-                    }
-                }
-                qs.push(q);
-            }
-            Some(qs)
+            leaf_table(lt, d, &global, choices)
         });
         leaves[id] = match table {
-            Some(qs) => {
+            Some(q) => {
                 out.table_leaves += 1;
-                Leaf::Table(qs)
+                Leaf::Table(q)
             }
             None => {
                 out.equity_leaves += 1;

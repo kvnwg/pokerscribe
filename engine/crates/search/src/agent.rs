@@ -131,7 +131,8 @@ impl SearchAgent<Arc<Buckets>> {
     }
 
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
-    /// (`<file>.leaf`, when there), checked against the file.
+    /// (`<file>.leaf`, when there), checked against the file, and held as
+    /// `settings.leaf_values` says.
     pub fn with_leaf_tables(
         bp: Arc<Blueprint<Arc<Buckets>>>,
         strategy: &Path,
@@ -158,7 +159,7 @@ impl SearchAgent<Arc<Buckets>> {
                     ),
                 ));
             }
-            Some(Arc::new(LeafTables::load(&leaf_path)?))
+            Some(Arc::new(LeafTables::load_as(&leaf_path, settings.leaf_values)?))
         } else {
             None
         };
@@ -176,6 +177,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.leaf_choice) {
                 panic!("{e}");
             }
+            assert_eq!(
+                tables.precision(),
+                settings.leaf_values,
+                "the leaf tables are held as the settings say"
+            );
         }
         let menus = bp.game().config().menus.clone();
         SearchAgent {
