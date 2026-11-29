@@ -12,11 +12,18 @@ runs, with made-up but repeatable results.
   refused.
 - ``match``: a match report on --out, its numbers drawn from the seed, the deals, the opponent
   and the agent's options. Options named in FAKE_NEUTRAL (comma-separated flags, each with its
-  value) don't change the play; any other changes it. ``--b-f16 on`` makes side B a little
-  worse. The AIVAT figures move in the 13th digit from one run to the next, as a re-solve's do.
-  FAKE_SLOW seconds of sleep first.
+  value) don't change the play; any other changes it. With ``--b-leaf-values f16`` side B (H)
+  wins FAKE_F16_EDGE bb/100 (default -0.5) with an AIVAT SE of FAKE_F16_SE (default 1.0).
+  ``--shared-randomness 1`` is in the report's config. The AIVAT figures move in the 13th digit
+  from one run to the next, as a re-solve's do. FAKE_SLOW seconds of sleep first.
+- ``bench``: a bench report on --out and stdout, drawn from the agent's options; its mean
+  exploitability moves in the 16th digit from one run to the next. It says how the tables are
+  held (``--leaf-values``) and its peak memory, as PR #60's build does. FAKE_BENCH_CHANGE adds
+  an iteration to the flop's mean (a change of play).
+- FAKE_OLD_ENGINE: a build without PR #60 (no ``leaf_values`` in the bench, shared randomness
+  and ``--b-leaf-values`` ignored, decisions 3.7 times as slow on the flop).
 - ``lbr``: a summary line on stdout and a deals file on --out. ``--preflop on`` makes LBR win
-  250 bb/100 less.
+  250 bb/100 less, and ``--leaf-values f16`` FAKE_F16_LBR bb/100 more (default 0).
 - ``compare A B``: the paired difference of two LBR deals files.
 - ``serve``: ``search serve``'s protocol with a simple policy that can go all in.
 """
@@ -135,6 +142,14 @@ def play_key(args):
     return key
 
 
+def old_engine() -> bool:
+    return bool(os.environ.get("FAKE_OLD_ENGINE"))
+
+
+def f16_side_b(o) -> bool:
+    return o.get("--b-leaf-values") == "f16" and not old_engine()
+
+
 def match(args) -> int:
     time.sleep(float(os.environ.get("FAKE_SLOW", "0")))
     o = opts(args)
@@ -142,11 +157,13 @@ def match(args) -> int:
     against = o.get("--against", "blueprint")
     r = rng_for("match", play_key(args))
     jitter = (time.time_ns() % 1000) * 1e-13
+    f16 = f16_side_b(o)
+    h_edge = float(os.environ.get("FAKE_F16_EDGE", "-0.5"))
 
     def result(name, sign):
         m = r.uniform(-20, 40) * sign
-        if o.get("--b-f16") == "on":
-            m = 0.5 * sign
+        if f16:
+            m = -h_edge * sign
         return {"agent": name, "hands": 2 * deals, "illegal_actions": 0,
                 "actual_bb_per_100": m + 1.5, "actual_se": 24.0, "bb_per_100": m,
                 "se": 23.5, "plain_se": 27.9,
@@ -154,23 +171,68 @@ def match(args) -> int:
                              "bb_per_100": m + 10, "se": 36.0},
                             {"seat": 1, "position": "BB", "hands": deals,
                              "bb_per_100": m - 10, "se": 41.0}],
-                "aivat": {"bb_per_100": m * 0.9 + jitter, "se": 1.0 if o.get("--b-f16") else 13.6,
+                "aivat": {"bb_per_100": m * 0.9 + jitter,
+                          "se": float(os.environ.get("FAKE_F16_SE", "1.0")) if f16 else 13.6,
                           "minus_main": 1.0, "minus_main_se": 18.0,
                           "corrected_decisions": 9917, "unknown_decisions": 0,
                           "unexplained_decisions": 0}}
 
     b = "search-b" if against == "search" else "blueprint"
+    seconds = 20.0 if old_engine() else 10.0
     rep = {"format": "pokerscribe-arena/1", "agents": ["search", b], "deals": deals,
            "hands": 2 * deals,
            "config": {"seed": seed, "deals": deals, "stack": 20000, "small_blind": 50,
                       "big_blind": 100, "duplicate": True, "all_in_equity": True,
-                      "max_runouts": 10000, "threads": int(o.get("--threads", "4"))},
+                      "max_runouts": 10000, "threads": int(o.get("--threads", "4")),
+                      "shared_randomness": o.get("--shared-randomness") == "1"
+                      and not old_engine()},
            "results": [result("search", 1), result(b, -1)],
-           "timing": {"seconds": 10.0 if "--leaf-layout" in o else 20.0, "threads": 64}}
+           "timing": {"seconds": seconds, "threads": 64,
+                      "hands_per_second": 2 * deals / seconds}}
     with open(o["--out"], "w", encoding="utf-8") as f:
         json.dump(rep, f)
     print("search +x bb/100")
     return 0
+
+
+def bench(args) -> int:
+    o = opts(args)
+    r = rng_for("bench", play_key(args), o["--hands"], o["--seed"])
+    slow = 3.7 if old_engine() else 1.0
+    rep = {"hands": int(o["--hands"]), "seed": int(o["--seed"]),
+           "threads": int(o.get("--threads", "4")), "decisions": 502, "seconds": 600 * slow}
+    for street in ("preflop", "flop", "turn", "river"):
+        solved = street != "preflop"
+        ms = r.uniform(100, 5000) * (slow if street == "flop" else 1.0)
+        rep[street] = {"decisions": r.randint(50, 200), "solves": r.randint(40, 120) if solved
+                       else 0, "resolves": 0,
+                       "mean_combos": r.uniform(600, 900) if solved else None,
+                       "mean_exploitability": r.uniform(0.004, 0.02)
+                       + (time.time_ns() % 1000) * 1e-16 if solved else None,
+                       "mean_iterations": r.uniform(100, 300) if solved else None,
+                       "mean_solver_nodes": r.uniform(70, 14000) if solved else None,
+                       "decision_ms_p50": ms / 3, "decision_ms_p95": ms,
+                       "decision_ms_max": ms * 1.3,
+                       "solve_ms_p50": ms / 3 if solved else None,
+                       "solve_ms_p95": ms if solved else None,
+                       "solve_ms_max": ms * 1.3 if solved else None}
+    if os.environ.get("FAKE_BENCH_CHANGE"):
+        rep["flop"]["mean_iterations"] += 1
+    if not old_engine():
+        values = o.get("--leaf-values", "f32")
+        rep["leaf_values"] = values
+        rep["leaf_value_bytes"] = 22192640000 // (2 if values == "f16" else 1)
+        rep["peak_resident_bytes"] = rep["leaf_value_bytes"] + 8 * 10 ** 9
+    text = json.dumps(rep, indent=2)
+    with open(o["--out"], "w", encoding="utf-8") as f:
+        f.write(text)
+    print(text)
+    return 0
+
+
+def lbr_x(seed: int) -> float:
+    """LBR's result against the gate agent on ``seed`` (a deals file holds it)."""
+    return rng_for("lbr", seed).uniform(400, 500)
 
 
 def lbr(args) -> int:
@@ -178,9 +240,11 @@ def lbr(args) -> int:
     o = opts(args)
     seed = int(o["--seed"])
     check_tables(args)
-    x = rng_for("lbr", seed).uniform(400, 500)
+    x = lbr_x(seed)
     if o.get("--preflop") == "on":
         x -= 250
+    if o.get("--leaf-values") == "f16":
+        x += float(os.environ.get("FAKE_F16_LBR", "0"))
     with open(o["--out"], "w", encoding="utf-8") as f:
         json.dump({"x": x, "se": 90.0}, f)
     print(json.dumps({"agent": "search", "hands": int(o["--hands"]), "lbr_bb_per_100": x,
@@ -255,7 +319,8 @@ def main(argv) -> int:
     if argv and argv[0] == "--config":
         return leaf(argv)
     cmd, rest = argv[0], argv[1:]
-    return {"match": match, "lbr": lbr, "compare": compare, "serve": serve}[cmd](rest)
+    return {"match": match, "bench": bench, "lbr": lbr, "compare": compare,
+            "serve": serve}[cmd](rest)
 
 
 if __name__ == "__main__":

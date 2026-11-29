@@ -21,7 +21,8 @@ from tools.slumbot.bots import BotState, SearchBot, draw
 from tools.slumbot.engine import Engine, EngineError, codes
 from tools.slumbot.protocol import parse_action
 
-from fake_slumbot import FakeSlumbot, rank7  # this folder (pytest puts it on the path)
+from fake_engine import lbr_x  # this folder (pytest puts it on the path)
+from fake_slumbot import FakeSlumbot, rank7
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE_ENGINE = os.path.join(HERE, "fake_engine.py")
@@ -34,7 +35,8 @@ def engine_bin(tmp_path, monkeypatch):
     path.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE_ENGINE}" "$@"\n')
     path.chmod(0o755)
     for k in ("FAKE_PARTS", "FAKE_GOOD_PARTS", "FAKE_NEUTRAL", "FAKE_SLOW", "FAKE_PF_PARTS",
-              "FAKE_PF_SLOW"):
+              "FAKE_PF_SLOW", "FAKE_OLD_ENGINE", "FAKE_BENCH_CHANGE", "FAKE_F16_EDGE",
+              "FAKE_F16_SE", "FAKE_F16_LBR"):
         monkeypatch.delenv(k, raising=False)
     return str(path)
 
@@ -45,36 +47,62 @@ PF_TABLES = {"start": "flop", "deals": 1000, "seed": 7, "lanes": 16}
 STRATEGY = "strategy-512000000.bps"
 
 
-def put_parts(folder, n=3):
+GATE_LBR = {"fcpa14": 7300, "b56_14": 7400}
+GATE_LBR_RUNS = 2
+
+
+def put_parts(folder, n=3, lbr=True):
+    """The leaf table's parts, and the gate run's LBR deals against the gate agent (run k of a
+    setting on its seed + k), as REUSE_ARTIFACTS brings them."""
     os.makedirs(folder, exist_ok=True)
     for k in range(1, n + 1):
         with open(os.path.join(folder, f"part-{k:05d}.leafpart"), "wb") as f:
             f.write(b"part" * 10)
+    for setting, base in GATE_LBR.items():
+        for k in range(1, GATE_LBR_RUNS + 1) if lbr else ():
+            with open(os.path.join(folder, f"lbr-search-{setting}-{k}.deals"), "w") as f:
+                json.dump({"x": lbr_x(base + k), "se": 90.0}, f)
 
 
-def reference(tmp_path, engine_bin, seed=7601, change=None):
-    """Phase 7's match-01.json, as the fake engine plays it."""
+def reference(tmp_path, engine_bin, seed=7601, change=None, bench_change=None):
+    """Phase 7's match-01.json, bench.json and pilot.json, as the fake engine plays them on
+    a build without PR #60 (as the gate run's was); the path of match-01.json."""
+    env = dict(os.environ, FAKE_OLD_ENGINE="1")
     out = tmp_path / "match-01.json"
-    subprocess.run([engine_bin, "match", "--deals", "2000", "--seed", str(seed), "--threads",
-                    "0", "--against", "blueprint", "--out", str(out)] + AGENT, check=True,
-                   capture_output=True)
-    if change:
-        rep = json.loads(out.read_text())
-        change(rep)
-        out.write_text(json.dumps(rep))
+    for name, cmd in (("match-01.json", ["match", "--deals", "2000", "--seed", str(seed)]),
+                      ("pilot.json", ["match", "--deals", "2000", "--seed", "7501"])):
+        subprocess.run([engine_bin] + cmd + ["--threads", "0", "--against", "blueprint",
+                                             "--out", str(tmp_path / name)] + AGENT,
+                       check=True, capture_output=True, env=env)
+    subprocess.run([engine_bin, "bench", "--hands", "200", "--seed", "7581", "--threads", "4",
+                    "--out", str(tmp_path / "bench.json")] + AGENT, check=True,
+                   capture_output=True, env=env)
+    for path, fix in ((out, change), (tmp_path / "bench.json", bench_change)):
+        if fix:
+            rep = json.loads(path.read_text())
+            fix(rep)
+            path.write_text(json.dumps(rep))
     return str(out)
 
 
+PLAN = os.path.join(REPO, "docs", "research", "runs", "phase7_slumbot")
+with open(os.path.join(PLAN, "pr60_slots.json"), encoding="utf-8") as _f:
+    PR60 = json.load(_f)     # the slots to fill once PR #60 merges, played here as they are
+F16 = dict(PR60["f16"], lbr=dict(PR60["f16"]["lbr"], chunks=GATE_LBR_RUNS))
+
+
 def checks_config(ref, **over):
+    gate = os.path.dirname(ref)
+    lay = PR60["layout"]
     cfg = {"stage": "checks", "strategy": "/files/strategy-512000000.bps", "tables": "/files/k200",
            "leaf": LEAF, "agent": AGENT, "threads": 0,
            "reproduce": {"deals": 2000, "seed": 7601, "reference": ref},
-           "layout": {"args": ["--leaf-layout", "side"], "prepare": None},
+           "layout": {"bench": dict(lay["bench"], reference=os.path.join(gate, "bench.json")),
+                      "pilot": dict(lay["pilot"], reference=os.path.join(gate, "pilot.json"))},
            "preflop": {"args": ["--preflop", "on"], "pass_z": -2.5, "leaf_tables": PF_TABLES,
                        "lbr": {"setting": "b56_14", "hands": 1000, "seeds": [7401, 3],
                                "repeat_seeds": [7421, 3]}},
-           "f16": {"args": ["--f16", "on"], "prepare": None, "deals": 2000, "chunks": 2,
-                   "seed": 8000, "z": -2.5, "margin_bb_per_100": 5}}
+           "f16": F16}
     cfg.update(over)
     return cfg
 
@@ -242,12 +270,102 @@ def test_same_play_allows_aivat_noise_only():
     other = json.loads(json.dumps(rep))
     other["config"]["seed"] = 2
     assert jobmod.same_play(rep, other) == ["config.seed: 1 then 2"]
+    # Results are named by their agent; exact asks for the last digit, and the type.
+    other = json.loads(json.dumps(rep))
+    other["results"][0]["bb_per_100"] = 5
+    assert jobmod.same_play(rep, other) == []
+    assert jobmod.same_play(rep, other, exact=True) == ["results[search].bb_per_100: 5.0 then 5"]
+    assert jobmod.same_play(rep, same, exact=True) == [
+        f"results[search].aivat.bb_per_100: 3.0 then {3.0 + 1e-9}"]
+
+
+def test_same_play_reads_a_bench_as_layout_check_does():
+    bench = {"hands": 200, "seed": 7581, "threads": 4, "decisions": 502, "seconds": 778.1,
+             "flop": {"decisions": 140, "solves": 115, "mean_iterations": 122.7,
+                      "mean_exploitability": 0.009133911681623974, "decision_ms_p95": 4493.3}}
+    new = json.loads(json.dumps(bench))
+    new.update(seconds=600.0, leaf_values="f32", leaf_value_bytes=1, peak_resident_bytes=2)
+    new["flop"]["decision_ms_p95"] = 1200.0
+    new["flop"]["mean_exploitability"] *= 1 + 1e-12
+    # Times and PR #60's new fields are left out; a solve's exploitability may move in its
+    # last bits, but not to the last digit.
+    assert jobmod.same_play(bench, new) == []
+    assert jobmod.same_play(bench, new, exact=True) == [
+        f"flop.mean_exploitability: {bench['flop']['mean_exploitability']} then "
+        f"{new['flop']['mean_exploitability']}"]
+    new["flop"]["mean_iterations"] += 1     # a change of play
+    assert jobmod.same_play(bench, new) == ["flop.mean_iterations: 122.7 then 123.7"]
+    del new["flop"]["solves"]
+    new["leaf_choice"] = "both"
+    assert jobmod.same_play(bench, new)[:2] == ["flop.mean_iterations: 122.7 then 123.7",
+                                                 "flop.solves: only in the reference"]
+    assert "leaf_choice: only in the new report" in jobmod.same_play(bench, new)
+    # A field the gate run's bench had too is compared.
+    bench["leaf_values"] = "f16"
+    assert "leaf_values: f16 then f32" in jobmod.same_play(bench, new)
+
+
+def test_f16_size_and_reading_follow_pr60s_rules():
+    def report(h, se, deals=2000, unexplained=0):
+        a = {"agent": "search", "bb_per_100": -h, "se": 9.0,
+             "aivat": {"bb_per_100": -h, "se": se, "unexplained_decisions": 0}}
+        b = {"agent": "search-b", "bb_per_100": h, "se": 9.0,
+             "aivat": {"bb_per_100": h, "se": se, "unexplained_decisions": unexplained}}
+        return {"deals": deals, "config": {"seed": 1}, "results": [a, b]}
+
+    size = {"z": 3.34, "step": 2000, "min": 4000, "max": 30000}
+    # sd 21 a deal (PR #60's 20bb AIVAT figure): 1,230 deals wanted, so the floor of 4,000.
+    s = jobmod.f16_size(report(0.1, 21 / 2000 ** 0.5), size, 2.0)
+    assert s["sd_per_deal"] == pytest.approx(21) and s["deals"] == 4000
+    s = jobmod.f16_size(report(0.1, 50 / 2000 ** 0.5), size, 2.0)       # 6,972 wanted
+    assert s["deals"] == 8000
+    s = jobmod.f16_size(report(0.1, 104 / 2000 ** 0.5), size, 2.0)      # 30,165 wanted: the cap
+    assert s["deals"] == 30000
+    # Not plain: unexplained decisions put the reading on the plain figure (SE 9).
+    s = jobmod.f16_size(report(0.1, 0.5, unexplained=1), size, 2.0)
+    assert s["measure"] == "plain" and s["sd_per_deal"] == pytest.approx(9 * 2000 ** 0.5)
+    # H passes when its bb/100 minus 2.5 SE is above -2.0.
+    r = jobmod.f16_reading([report(-0.5, 0.5)] * 4, 2.0)      # SE 0.25: -1.125
+    assert r["measure"] == "aivat" and r["h_bb_per_100"] == pytest.approx(-0.5)
+    assert r["se"] == pytest.approx(0.25) and r["passes"]
+    r = jobmod.f16_reading([report(-1.5, 0.5)] * 4, 2.0)      # -2.125
+    assert not r["passes"] and r["lower_bound"] == pytest.approx(-2.125)
+    lbr = jobmod.f16_lbr_reading({"fcpa14": [{"a_minus_b": 150.0, "se": 60.0,
+                                              "a_bb_per_100": 1, "b_bb_per_100": 1}],
+                                  "b56_14": [{"a_minus_b": 149.0, "se": 60.0,
+                                              "a_bb_per_100": 1, "b_bb_per_100": 1}]}, 2.5)
+    assert lbr["fcpa14"]["worse"] and not lbr["b56_14"]["worse"]        # z 2.5 is worse
 
 
 # --- the checks run -------------------------------------------------------------------------------
 
+def test_the_plans_slots_are_pr60s_pre_registered_ones():
+    """pr60_slots.json against PR #60's pre-registration (experiments.md, "Phase 7: the leaf
+    tables' layout and f16"), and checks.json's slots empty or the same."""
+    lay, f16 = PR60["layout"], PR60["f16"]
+    assert (lay["bench"]["seed"], lay["bench"]["hands"], lay["bench"]["threads"]) == (7581, 200, 4)
+    assert (lay["pilot"]["seed"], lay["pilot"]["deals"]) == (7501, 2000)
+    assert [os.path.basename(lay[k]["reference"]) for k in ("bench", "pilot")] == [
+        "bench.json", "pilot.json"]
+    assert f16["args"] == ["--leaf-values", "f16"]
+    assert f16["bench"] == {k: v for k, v in lay["bench"].items() if k != "reference"}
+    assert (f16["pilot"]["seed"], f16["pilot"]["deals"]) == (8001, 2000)
+    assert f16["size"] == {"z": 3.34, "step": 2000, "min": 4000, "max": 30000}
+    assert (f16["seed"], f16["repeat_seed"], f16["margin_bb_per_100"]) == (8010, 8100, 2.0)
+    assert f16["lbr"] == {"hands": 1000, "chunks": 10, "z": 2.5,
+                          "settings": {"fcpa14": 7300, "b56_14": 7400}}
+    assert f16["blueprint"] == {"deals": 2000, "seed": 8201}
+    assert set(GATE_LBR) == set(f16["lbr"]["settings"])
+    with open(os.path.join(PLAN, "checks.json"), encoding="utf-8") as f:
+        plan = json.load(f)
+    for slot in ("layout", "f16"):
+        assert plan[slot] in (None, PR60[slot]), slot
+    # The repeat's seeds never meet the match's (at most 15 chunks each).
+    assert f16["seed"] + f16["size"]["max"] // f16["size"]["step"] < f16["repeat_seed"]
+
+
 def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engine_bin, monkeypatch):
-    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout,--preflop,--f16")
+    monkeypatch.setenv("FAKE_NEUTRAL", "--preflop")
     ck = tmp_path / "ck"
     put_parts(str(ck))
     cfg = checks_config(reference(tmp_path, engine_bin))
@@ -255,21 +373,49 @@ def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engin
     assert rc == 0
     d = read(ck, "decision.json")
     assert d["reproduced"] is True
-    assert d["layout"]["passes"] and d["layout"]["speed_up"] == pytest.approx(2.0)
+    # Part A: the bench, the pilot and the chunk play as the gate run's did; not to the last
+    # digit (AIVAT's and the exploitability's last bits); the times beside the gate run's.
+    lay = d["layout"]
+    assert lay["passes"] and not lay["bit_identical"] and lay["rule"] == "same_play"
+    assert sorted(lay["files"]) == ["bench.json", "match-01.json", "pilot.json"]
+    assert all(f["same"] for f in lay["files"].values())
+    assert lay["times"]["flop"]["decision_ms_p95"]["faster"] == pytest.approx(3.7)
+    assert lay["times"]["pilot.json hands_per_second"]["faster"] == pytest.approx(2.0)
+    assert lay["leaf_values"] == "f32" and lay["bench_peak_resident_bytes"] > 22e9
+    assert read(ck, "check-layout.json") == lay
     pre = d["preflop"]
     assert pre["no_harm"]["passes"] and pre["passes"]
     assert pre["lbr"]["runs"] == 3 and pre["lbr"]["a_minus_b"] == pytest.approx(-250)
     assert pre["lbr"]["seeds"] == [7401, 7403] and pre["repeat"]["seeds"] == [7421, 7423]
-    assert d["slumbot_agent"] == AGENT + ["--leaf-layout", "side", "--preflop", "on"]
-    assert d["f16"]["passes"] and d["f16"]["measure"] == "aivat"
-    assert d["f16"]["f16_bb_per_100"] == pytest.approx(-0.45)       # AIVAT: side B's 0.5 x 0.9
+    assert d["slumbot_agent"] == AGENT + ["--preflop", "on"]
+    # Part B: H's bench in f16; the pilot's sd (AIVAT SE 1.0 on 2,000 deals: 44.7 a deal)
+    # gives 5,578 deals, so 3 chunks of 2,000; H at -0.45 (AIVAT: 0.9 x -0.5) passes, twice.
+    f16 = d["f16"]
+    assert f16["passes"] and f16["error"] is None and f16["bench"]["leaf_values"] == "f16"
+    assert f16["size"]["sd_per_deal"] == pytest.approx(2000 ** 0.5)
+    assert f16["size"]["deals"] == 6000
+    assert f16["main"]["measure"] == "aivat" and f16["main"]["chunks"] == 3
+    assert f16["main"]["h_bb_per_100"] == pytest.approx(-0.45)
+    assert f16["main"]["seeds"] == [8011, 8012, 8013]
+    assert f16["repeat"]["passes"] and f16["repeat"]["seeds"] == [8101, 8102, 8103]
+    assert f16["lbr"]["fcpa14"]["a_minus_b"] == 0 and f16["lbr"]["fcpa14"]["seeds"] == [7301, 7302]
+    assert not f16["lbr"]["b56_14"]["worse"] and f16["lbr"]["b56_14"]["runs"] == 2
+    assert f16["blueprint"]["peak_resident_bytes"] > 0
+    assert read(ck, "check-f16.json") == f16
     assert read(ck, "end.json")["end"] == "checks done"
     names = set(os.listdir(ck))
     for k in (7401, 7402, 7403, 7421, 7422, 7423):
         assert {f"lbr-gate-b56_14-{k}.deals", f"lbr-preflop-b56_14-{k}.json",
                 f"compare-preflop-{k}.json"} <= names
-    assert {"match-f16-01.json", "match-f16-02.json"} <= names
-    assert read(ck, "match-f16-01.json")["agents"] == ["search", "search-b"]
+    assert {"bench.json", "match-pilot.json", "bench-f16.json", "match-f16-pilot.json",
+            "match-f16-01.json", "match-f16-03.json", "match-f16-repeat-03.json",
+            "lbr-f16-fcpa14-7302.deals", "compare-f16-b56_14-2.json",
+            "match-f16-blueprint.json"} <= names
+    f = read(ck, "match-f16-01.json")
+    assert f["agents"] == ["search", "search-b"] and f["config"]["shared_randomness"] is True
+    assert read(ck, "match-reproduce.json")["config"]["shared_randomness"] is False
+    peaks = read(ck, "peaks.json")
+    assert peaks["match-reproduce.json"] > 0 and peaks["bench-f16.json"] > 0
     assert not [n for n in names if n.endswith(".tmp")]
     # The tables beside a link to the strategy file, under the names search looks for; the
     # preflop tables' parts kept at the top as artifacts.
@@ -277,7 +423,7 @@ def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engin
     assert os.path.exists(ck / "leaf" / (STRATEGY + ".leaf"))
     assert os.path.exists(ck / "leaf" / (STRATEGY + ".pfleaf"))
     assert {"preflop-part-00000.leafpart", "preflop-part-00001.leafpart"} <= names
-    assert sorted(d["slumbot_slots"]) == ["layout", "preflop"]
+    assert sorted(d["slumbot_slots"]) == ["preflop"]
     assert d["no_harm_rule"] == "same_play"
     assert read(ck, "check-reproduce.json")["bit_identical"] is False     # AIVAT's last bits
     assert lines[0]["event"] == "started" and lines[-1]["event"] == "done"
@@ -301,21 +447,109 @@ def test_a_failed_reproduction_ends_the_checks_and_bars_the_match(tmp_path, engi
     assert rc == 0
     d = read(ck, "decision.json")
     assert d["reproduced"] is False and d["slumbot_agent"] is None
-    assert "search.actual_bb_per_100" in read(ck, "check-reproduce.json")["differences"][0]
+    assert "results[search].actual_bb_per_100" in \
+        read(ck, "check-reproduce.json")["differences"][0]
     assert "reproduction failed" in read(ck, "end.json")["end"]
-    assert not os.path.exists(ck / "match-layout.json")
+    assert not os.path.exists(ck / "bench.json")
 
 
-def test_a_preflop_option_that_changes_play_is_not_used(tmp_path, engine_bin, monkeypatch):
-    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout")
+def test_a_layout_check_that_differs_ends_the_checks_and_bars_the_match(tmp_path, engine_bin,
+                                                                         monkeypatch):
+    ck = tmp_path / "ck"
+    put_parts(str(ck))
+    cfg = checks_config(reference(tmp_path, engine_bin))
+    monkeypatch.setenv("FAKE_BENCH_CHANGE", "1")      # the bench plays differently
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    d = read(ck, "decision.json")
+    assert d["reproduced"] is True and d["layout"]["passes"] is False
+    assert d["layout"]["files"]["bench.json"]["differences"][0].startswith(
+        "flop.mean_iterations")
+    assert d["layout"]["files"]["pilot.json"]["same"]
+    assert d["slumbot_agent"] is None and d["preflop"] is None
+    end = read(ck, "end.json")
+    assert "layout check failed" in end["end"] and list(end["differences"]) == ["bench.json"]
+    assert not os.path.exists(ck / "match-preflop.json")
+
+
+def test_a_build_without_pr60_is_refused_by_the_layout_check(tmp_path, engine_bin, monkeypatch):
+    ck = tmp_path / "ck"
+    put_parts(str(ck))
+    cfg = checks_config(reference(tmp_path, engine_bin))
+    monkeypatch.setenv("FAKE_OLD_ENGINE", "1")
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    end = read(ck, "end.json")
+    assert end["end"] == "refused" and "not built from PR #60" in end["why"]
+    assert not os.path.exists(ck / "decision.json")
+    # Without the layout slot, the f16 check finds the option missing and says so.
+    ck = tmp_path / "ck2"
+    put_parts(str(ck))
+    assert run_job(dict(cfg, layout=None, preflop=None), ck, engine_bin)[0] == 0
+    f16 = read(ck, "decision.json")["f16"]
+    assert not f16["passes"] and "doesn't have PR #60's option" in f16["error"]
+    assert read(ck, "end.json")["end"] == "checks done"
+    assert not os.path.exists(ck / "match-f16-pilot.json")
+
+
+def test_f16_that_loses_too_much_or_feeds_lbr_fails_and_is_reported(tmp_path, engine_bin,
+                                                                    monkeypatch):
+    ref = reference(tmp_path, engine_bin)
+    cfg = checks_config(ref, layout=None, preflop=None)
+    monkeypatch.setenv("FAKE_F16_EDGE", "-3")       # H loses 3 bb/100 (2.7 on AIVAT)
+    ck = tmp_path / "loses"
+    put_parts(str(ck))
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    f16 = read(ck, "decision.json")["f16"]
+    assert not f16["passes"] and not f16["main"]["passes"] and f16["repeat"] is None
+    assert f16["main"]["h_bb_per_100"] == pytest.approx(-2.7)
+    assert f16["lbr"] is not None and f16["blueprint"] is not None      # reported anyway
+    assert not [n for n in os.listdir(ck) if n.startswith("match-f16-repeat")]
+    # The match passes but LBR wins 200 bb/100 more against H (z 4.7): it fails.
+    monkeypatch.setenv("FAKE_F16_EDGE", "-0.5")
+    monkeypatch.setenv("FAKE_F16_LBR", "200")
+    ck = tmp_path / "lbr"
+    put_parts(str(ck))
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    f16 = read(ck, "decision.json")["f16"]
+    assert f16["main"]["passes"] and f16["repeat"]["passes"]
+    assert f16["lbr"]["fcpa14"]["worse"] and f16["lbr"]["b56_14"]["worse"]
+    assert not f16["passes"]
+    # The pilot's sd sets the size: the floor and the cap.
+    monkeypatch.delenv("FAKE_F16_LBR")
+    for se, deals in (("0.1", 4000), ("5", 30000)):
+        monkeypatch.setenv("FAKE_F16_SE", se)
+        ck = tmp_path / f"se{se}"
+        put_parts(str(ck))
+        assert run_job(cfg, ck, engine_bin)[0] == 0
+        f16 = read(ck, "decision.json")["f16"]
+        assert f16["size"]["deals"] == deals and f16["main"]["chunks"] == deals // 2000
+
+
+def test_a_missing_input_ends_the_checks_before_anything_is_played(tmp_path, engine_bin):
+    ck = tmp_path / "ck"
+    put_parts(str(ck), lbr=False)      # REUSE_ARTIFACTS without the gate run's LBR deals
+    cfg = checks_config(reference(tmp_path, engine_bin))
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    end = read(ck, "end.json")
+    assert end["end"] == "refused" and "4 files the checks read are missing" in end["why"]
+    assert "lbr-search-b56_14-1.deals" in end["why"]
+    assert not os.path.exists(ck / "leaf" / (STRATEGY + ".leaf"))
+    ck = tmp_path / "ck2"
+    put_parts(str(ck))
+    os.unlink(tmp_path / "pilot.json")      # TRAINER_FILES without the gate run's pilot
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    assert "pilot.json" in read(ck, "end.json")["why"]
+
+
+def test_a_preflop_option_that_changes_play_is_not_used(tmp_path, engine_bin):
     ck = tmp_path / "ck"
     put_parts(str(ck))
     cfg = checks_config(reference(tmp_path, engine_bin), f16=None)
     assert run_job(cfg, ck, engine_bin)[0] == 0
     d = read(ck, "decision.json")
+    assert d["layout"]["passes"]
     assert d["preflop"]["no_harm"]["passes"] is False and d["preflop"]["lbr"] is None
-    assert d["slumbot_agent"] == AGENT + ["--leaf-layout", "side"] and d["f16"] is None
-    assert not [n for n in os.listdir(ck) if n.startswith("lbr-")]
+    assert d["slumbot_agent"] == AGENT and d["f16"] is None
+    assert not [n for n in os.listdir(ck) if n.startswith(("lbr-gate", "lbr-preflop"))]
 
 
 def test_the_exact_rule_fails_on_the_last_bits_the_same_play_rule_allows(tmp_path, engine_bin):
@@ -435,7 +669,7 @@ def ready_for_slumbot(folder, reproduced=True, agent=None, slots=None):
     put_parts(str(folder))
     jobmod.write_json(str(folder), "decision.json", {
         "stage": "checks", "fingerprint": "abc", "reproduced": reproduced,
-        "slumbot_agent": (agent or AGENT + ["--leaf-layout", "side"]) if reproduced else None,
+        "slumbot_agent": (agent or AGENT) if reproduced else None,
         "slumbot_slots": slots or {}})
 
 
@@ -469,8 +703,8 @@ def test_the_slumbot_run_plays_the_pilot_then_the_match(tmp_path, engine_bin):
     assert result["decides"]["measure"] == pilot["chosen"]
     assert result["raw"]["BB"]["hands"] + result["raw"]["SB"]["hands"] == 50
     agent = read(ck, "slumbot-agent.json")
-    assert agent["agent_args"] == AGENT + ["--leaf-layout", "side"]
-    assert "--leaf-layout" in agent["args"] and "--threads" in agent["args"]
+    assert agent["agent_args"] == AGENT
+    assert "--leaf-choice" in agent["args"] and "--threads" in agent["args"]
     hands = [json.loads(x) for n in names if n.startswith("slumbot-main")
              for x in open(ck / n) if '"type":"hand"' in x]
     assert len(hands) == 50 and all(h["stage"] == "main" for h in hands)
@@ -627,7 +861,7 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     spec = importlib.util.spec_from_file_location("slumbot_gate", READER)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
-    monkeypatch.setenv("FAKE_NEUTRAL", "--leaf-layout,--preflop,--f16")
+    monkeypatch.setenv("FAKE_NEUTRAL", "--preflop")
     configs = tmp_path / "configs"
     configs.mkdir()
     ref = reference(tmp_path, engine_bin)
@@ -645,14 +879,18 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     assert run_job(scfg, sl, engine_bin, transport=FakeSlumbot(seed=3), clock=clock,
                    sleep=clock.sleep)[0] == 0
     args = ["--checks", str(ck), "--slumbot", str(sl), "--configs", str(configs),
-            "--reference", ref, "--phase7", str(tmp_path / "no-phase7")]
+            "--phase7", str(tmp_path)]      # the gate run's match-01, bench and pilot
     assert gate.main(args) == 0
     s = json.loads((sl / "summary.json").read_text())
     assert s["differences"] == []
-    assert s["checks"]["slumbot_agent"] == read(ck, "decision.json")["slumbot_agent"]
-    assert s["checks"]["preflop"]["passes"] and s["checks"]["f16"]["passes"]
-    assert s["checks"]["slumbot_slots"] == ["layout", "preflop"]
-    assert s["checks"]["no_harm_rule"] == "same_play"
+    c = s["checks"]
+    assert c["slumbot_agent"] == read(ck, "decision.json")["slumbot_agent"]
+    assert c["layout"]["passes"] and not c["layout"]["bit_identical"]
+    assert c["preflop"]["passes"] and c["f16"]["passes"] and c["f16"]["deals"] == 6000
+    assert c["slumbot_slots"] == ["preflop"]
+    assert c["no_harm_rule"] == "same_play"
+    md = (sl / "summary.md").read_text()
+    assert "Part A" in md and "Part B" in md and "| flop decision_ms_p95 |" in md
     assert s["slumbot"]["chosen"] == read(sl, "pilot.json")["chosen"]
     assert s["slumbot"]["finished"] and s["slumbot"]["hands"] == 50
     assert "# Phase 7: the Slumbot match" in (sl / "summary.md").read_text()
@@ -673,15 +911,24 @@ def test_the_reader_agrees_with_the_job_and_flags_what_doesnt(tmp_path, engine_b
     dec = read(ck, "decision.json")
     dec["slumbot_agent"] = AGENT
     jobmod.write_json(str(ck), "decision.json", dec)
-    assert gate.main(["--checks", str(ck), "--configs", str(configs), "--reference", ref]) == 1
+    checks_only = ["--checks", str(ck), "--configs", str(configs), "--phase7", str(tmp_path)]
+    assert gate.main(checks_only) == 1
     diffs = json.loads((ck / "summary.json").read_text())["differences"]
     assert any("slumbot_agent" in d for d in diffs)
     dec = read(ck, "decision.json")
     dec["slumbot_agent"], dec["slumbot_slots"] = s["checks"]["slumbot_agent"], {}
     jobmod.write_json(str(ck), "decision.json", dec)
-    assert gate.main(["--checks", str(ck), "--configs", str(configs), "--reference", ref]) == 1
+    assert gate.main(checks_only) == 1
     diffs = json.loads((ck / "summary.json").read_text())["differences"]
     assert diffs and all("slumbot_slots" in d for d in diffs)
+    # The f16 reading worked out again: a pass the rules don't give is flagged.
+    dec = read(ck, "decision.json")
+    dec["slumbot_slots"] = {"preflop": cfg["preflop"]}
+    dec["f16"]["passes"] = False
+    jobmod.write_json(str(ck), "decision.json", dec)
+    assert gate.main(checks_only) == 1
+    assert json.loads((ck / "summary.json").read_text())["differences"] == [
+        "f16: the rules say True, the job False"]
     (configs / "checks.json").write_text(json.dumps(dict(cfg, threads=8), sort_keys=True))
-    assert gate.main(["--checks", str(ck), "--configs", str(configs), "--reference", ref]) == 1
+    assert gate.main(checks_only) == 1
     assert "fingerprint" in json.loads((ck / "summary.json").read_text())["differences"][0]

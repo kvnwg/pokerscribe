@@ -7,15 +7,20 @@ folder is the plan and the runbook for the second, with three checks of new code
 setup can judge:
 
 - **Phase 7 - 6**: preflop search of off-menu raises (an option, off by default).
-- **Phase 7 - 7**: a faster side-by-side leaf table layout (to be bit-identical), and f16 leaf
-  values (an option, off by default).
+- **Phase 7 - 7** (PR #60, open): the leaf tables' new layout (a cell's lanes side by side; in
+  the binary, not an option; the same results bit for bit by its tests) and f16 leaf values (an
+  option, off by default). Its cloud check has two parts, pre-registered in its experiments.md
+  entry ("Phase 7: the leaf tables' layout and f16"): Part A replays the gate run's bench, pilot
+  and first chunk; Part B is f16 against f32 on Kevin's no-worse bar.
 
 Their places in the job are **slots**: each is left empty (`null`) in `checks.json` and is
 filled from its PR once merged, before the launch ("Filling the slots"). A slot left empty is
 skipped. Phase 7 - 6 (PR #58) merged while this was written (29 Nov 2026), so its slot is
 filled in `checks.json`: its option, the preflop leaf tables it needs, and the checks it
 pre-registers in `docs/research/runs/phase7_preflop/README.md`, which are the ones here.
-Phase 7 - 7 had no PR, so its two slots are planned from its description and left empty.
+PR #60's two parts are wired in as the `layout` slot (Part A) and the `f16` slot (Part B), by
+its rules, with their values in `pr60_slots.json`. **They stay `null` in `checks.json` until
+#60 merges**: filled, they refuse a build without it (below), which would stop the run.
 
 The plan is pre-registered in `docs/research/experiments.md`, "Phase 7: the Slumbot match and
 the bundled checks, the plan (29 Nov 2026)", and is binding as written there. Kevin decided the
@@ -28,32 +33,36 @@ been made for this plan. Rule 4: Slumbot's API is offered for testing bots (`too
 | File | What it is |
 | --- | --- |
 | `checks.json` | The checks run's `--config`: the leaf table, the gate agent, the reproduction, and the three slots |
+| `pr60_slots.json` | PR #60's two slots, `layout` (Part A) and `f16` (Part B), to copy into `checks.json` once #60 merges |
 | `slumbot.json` | The Slumbot run's `--config`: the pilot, the match, the rate limit and the outage rule |
 | `cloud-checks.env.example`, `cloud-slumbot.env.example` | The `tools/cloud` settings of the two runs, without a project or bucket |
 | `slumbot_gate.py` | Reads both runs' downloaded results, works every decision out again from the raw files, and writes `summary.md` and `summary.json` |
 
-## Two runs, one plan
+## Three runs, one plan
 
-The leaf tables are 22.2 GB in memory (40.3 GB peak in Phase 7's run), so neither run fits
-Kevin's Mac. Both reuse the 34 leaf table parts Phase 7 left in the bucket
+The leaf tables are 22.2 GB in memory (40.3 GB peak in Phase 7's run), so none of the runs fits
+Kevin's Mac. The first two reuse the 34 leaf table parts Phase 7 left in the bucket
 (`runs/hu-phase7-512m/artifacts/`, 43 GB): `tools/cloud` puts them on the new disk before the
 job starts (`REUSE_ARTIFACTS`), and the job only puts the table file together from them (about
 5 minutes). It never builds one of them: if a part is missing or doesn't match, the job ends.
 The one table built is new: the preflop search's (PR #58), 1.9 GB, in the checks run.
 
-1. **The checks** on c4a-highcpu-64 (64 cores, as Phase 7): about 12.3 hours, about $18, with
-   every slot filled. They need the cores (a 2,000-deal chunk is 21 minutes on 64 cores, the
-   preflop tables about 3.1 hours) and end with `decision.json`, which says what the Slumbot
-   run plays.
+1. **The checks** on c4a-highcpu-64 (64 cores, as Phase 7): about 9.0 hours ($13) with the
+   preflop slot alone, and 14.7 to 29.3 hours ($22 to $43) with PR #60's two as well (the f16
+   match's size comes from its pilot). They need the cores (a 2,000-deal chunk is 21 minutes on
+   64 cores, the preflop tables about 3.1 hours) and write `decision.json`, which says what the
+   Slumbot run plays, before the f16 check, which decides nothing for it.
 2. **The Slumbot match** on c4a-highmem-8 (8 cores, 64 GB): about 74 hours, about $23. Slumbot
    takes one request a second, so the match waits on the API, not the cores: a 64-core machine
    would cost about $110 for the same hands and finish no sooner. The search agent's turn
    solves use the 8 cores.
+3. **The GTO Wizard Benchmark**, later and on its own: a short run of the agent the checks
+   chose, once Kevin has an API key ("The GTO Wizard Benchmark", below).
 
-One job (`tools/slumbot/job.py`) runs both, with the stage named in its config. It is a Python
+One job (`tools/slumbot/job.py`) runs the first two, with the stage named in its config. It is a Python
 trainer for `tools/cloud` (`TRAINER_PYTHON_MODULE=tools.slumbot.job`): the machine builds the
-`search` binary as usual and the job runs it as its engine (`search match`, `search lbr`,
-`search compare`, and `search serve` for Slumbot). The Slumbot run starts only once the checks
+`search` binary as usual and the job runs it as its engine (`search match`, `search bench`,
+`search lbr`, `search compare`, and `search serve` for Slumbot). The Slumbot run starts only once the checks
 run is done and its `decision.json` says the reproduction passed.
 
 ## The checks, in order
@@ -64,21 +73,26 @@ decide the Slumbot match come before the one that doesn't.
 
 | # | Check | What is played | Passes when | If it fails |
 | --- | --- | --- | --- | --- |
+| 0 | Inputs | Nothing is played: the files the checks read are looked for (Phase 7's `match-01.json`, and with PR #60's slots its `bench.json` and `pilot.json`, from `TRAINER_FILES`; its LBR deals against the gate agent, `lbr-search-SETTING-K.deals`, from `REUSE_ARTIFACTS`) | All there | The job ends at once (`end.json`, refused), before the hours of play |
 | 1 | Reproduce | The gate agent against the blueprint, Phase 7's first gate chunk: 2,000 deals, seed 7601 (`match-reproduce.json`) | The same play as Phase 7's `match-01.json` (the rule below) | The job ends. No other check, and no Slumbot match |
-| 2 | Layout (slot) | The same chunk with the layout option (`match-layout.json`) | The same play as check 1; the speed-up is reported | The Slumbot match keeps the old layout |
+| 2 | Layout, PR #60's Part A (slot) | The gate agent's bench (200 hands, seed 7581, 4 threads: `bench.json`) and Phase 7's pilot (2,000 deals, seed 7501: `match-pilot.json`), played again on a build with the new layout. With check 1, they are the three steps of Phase 7's run that Part A replays | Each the same play as Phase 7's file (`bench.json`, `pilot.json`, `match-01.json`; the rule below). Reported, not judged: whether each is the same to the last digit (Part A's reading as pre-registered), the decision times per street beside Phase 7's, the matches' hands a second, the peak memory (`check-layout.json`) | The job ends as for check 1: this build doesn't play as the gate agent did. No other check, and no Slumbot match |
 | 3 | Preflop tables (slot) | The preflop search's leaf tables built from it512M as PR #58 sets them: flop starts, 16M deals, seed 7, 16 lanes (`<strategy>.pfleaf`, 1.9 GB, about 3.1 hours); each part kept as an artifact (`preflop-part-K.leafpart`) | Built | The run stops with an error (a build that fails is a bug) |
 | 3a | Preflop, no harm (slot) | The same chunk with preflop search on (`match-preflop.json`) | The same play as check 1: the blueprint never raises off its menu, so nothing may change | 3b and 3c are skipped; the Slumbot match plays without it |
 | 3b | Preflop, LBR | LBR `b56_14`, 20 runs of 1,000 hands (seeds 7401 to 7420), against the gate agent and against it with preflop search, the same deals (`lbr-gate-*`, `lbr-preflop-*`), paired (`compare-preflop-SEED.json`) and pooled with equal weights | LBR's win drops: z of (with minus without) at most -2.5 | 3c is skipped; no preflop search for Slumbot |
 | 3c | Preflop, repeat | The same on fresh seeds 7421 to 7440 | z at most -2.5 again | No preflop search for Slumbot |
 | 4 | `decision.json` | Written here | | |
-| 5 | f16 (slot) | The gate agent (f32) against itself with f16 values, 4 chunks of 2,000 deals, seeds 8001 to 8004 (`match-f16-NN.json`) | Not worse: f16's z above -2.5, and its lower bound (bb/100 minus 2.5 SE) above -5 bb/100 | Reported. It decides nothing for the Slumbot match, which stays on f32 |
+| 5 | f16, PR #60's Part B (slot) | H, the gate agent with f16 values (`--leaf-values f16`, side B), against L, the gate agent in f32 (side A), on duplicate deals with shared randomness (`--shared-randomness 1`). In order: H's bench (seed 7581, `bench-f16.json`); a pilot of 2,000 deals (seed 8001), whose sd a deal gives N = (3.34 x sd / 2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000; the match, chunk k on seed 8010 + k (`match-f16-NN.json`); if it passes, the repeat, chunk k on 8100 + k (`match-f16-repeat-NN.json`); LBR `fcpa14` and `b56_14` against H, 10 runs of 1,000 hands each on Phase 7's LBR seeds (7301 to 7310, 7401 to 7410), paired with Phase 7's LBR against the gate agent (`compare-f16-SETTING-K.json`); one chunk of H against the blueprint (seed 8201), for H's memory alone | Kevin's no-worse bar (29 Nov 2026): H's bb/100 minus 2.5 SE above -2.0 in the match and again in the repeat (read on AIVAT, or the plain figure when a decision is unexplained), and LBR winning more against H at z +2.5 or more on neither setting (`check-f16.json`) | Reported. It decides nothing for the Slumbot match, which stays on f32 |
 
 **The same-play rule** (checks 1, 2 and 3a). A re-solve after a cache is cleared can differ in
 the last bits: the parallel flop solver adds in a different order (measured here: 1e-16 in a
 chance). The play itself doesn't change. So everything that follows from the actions played
-must be the same: the deals, the seed, each agent's hands and illegal actions, the plain and
-all-in-equity figures and their SEs, overall and by seat (to 1e-9, for rounding), and AIVAT's
-decision counts. The AIVAT figures, which sum the agents' chances, must agree to 1e-6 bb/100.
+must be the same: every field of the report but the times (the deals, the seed, each agent's
+hands and illegal actions, the plain and all-in-equity figures and their SEs, overall and by
+seat, a bench's counts and means, to 1e-9 for rounding; whole numbers, names and switches
+exactly). The figures that sum the agents' chances may move in their last bits: AIVAT's must
+agree to 1e-6 bb/100, a solve's mean exploitability (in a bench) to 1e-6 of itself. A bench's
+three fields that PR #60 added (`leaf_values`, `leaf_value_bytes`, `peak_resident_bytes`) are
+left out when Phase 7's file lacks them, as in PR #60's `layout_check.py`.
 `tools/slumbot/job.py`, `same_play`.
 
 **The same play, not bit for bit.** The preflop check Kevin approved (PR #58, from this
@@ -90,6 +104,17 @@ intent of what Kevin approved (nothing played differently); the manager session 
 29 Nov 2026 and tells Kevin. It is `"no_harm_rule": "same_play"` in `checks.json` (`"exact"`
 would ask for every figure equal). Each result also says whether it was bit for bit the same
 (`bit_identical`), and the reader prints it.
+
+**Part A to the last digit (open).** PR #60 pre-registers Part A as "every figure but the times
+the same to the last digit" (its `layout_check.py`). The last-bit differences above make that
+likely to fail on AIVAT's and the exploitability's last digits even when nothing changed: in
+`engine/crates/search/tests/agent.rs`, a re-solve with `flop_parallel` on moved a chance from
+0.9088006156072111 to ...113, and with it off the two were bit for bit the same. So the job
+reads Part A by the same-play rule, as check 1, and records the last-digit reading beside it
+(`bit_identical`, file by file and overall), which the reader prints. If only the last digits
+differ, Part A as pre-registered says the layout "is not adopted until the cause is found";
+but a build with PR #60 always has it. Which reading decides Part A is asked of the manager
+session (29 Nov 2026); the job goes on by the same play either way.
 
 Why preflop search is judged by LBR and not head to head (rule 1's usual test): neither the gate
 agent nor the blueprint raises off the menu before the flop, so the option is never used in
@@ -103,8 +128,8 @@ Bonus, reported only: the gate agent's LBR runs on seeds 7401 to 7410 are Phase 
 ## The Slumbot match
 
 - **The agent:** the gate agent (`checks.json`, `agent`: leaf choice both, play average, the
-  Settings::default() caps), plus the layout option if check 2 passed and preflop search if 3a
-  to 3c passed. `decision.json`, `slumbot_agent`, has the exact options, and the job uses them
+  Settings::default() caps), plus preflop search if 3a to 3c passed. The new layout is not an
+  option: a build with PR #60 has it, and check 2 says it plays as the gate agent did. `decision.json`, `slumbot_agent`, has the exact options, and the job uses them
   as they are; `slumbot_slots` names the slots whose tables (and `prepare`) it needs, and the
   run puts those tables together from the checks run's parts (`REUSE_ARTIFACTS`), never
   building one on 8 cores. Its turn solves use the machine's 8 threads (`slumbot.threads`).
@@ -168,28 +193,50 @@ Bonus, reported only: the gate agent's LBR runs on seeds 7401 to 7410 are Phase 
 
 ## Filling the slots (before the launch)
 
-Each slot is filled from its PR once merged, with the options it adds to `search`'s command
-line (`settings()` in `engine/crates/search/src/bin/search.rs`). `search` ignores an option it
-doesn't know, so check each name against the PR's code: a misspelt option would "pass" the
-same-play checks and change nothing. (PR #58 refuses any other option starting with
-`--preflop`, so its switch can't be misspelt.)
+Each slot is filled from its PR once merged. `search` ignores an option it doesn't know, so a
+slot must not be able to pass on a build that lacks its PR: a misspelt option would "pass" the
+same-play checks and change nothing.
+
+- **`preflop`** (PR #58, merged): filled in `checks.json`. Its `--preflop on` can't be
+  misspelt (PR #58 refuses any other option starting with `--preflop`), and its agent refuses
+  to load without the preflop tables.
+- **`layout` and `f16`** (PR #60): copy both from `pr60_slots.json` into `checks.json` once #60
+  has merged, and commit. A test (`tools/slumbot/tests/test_job.py`) checks that
+  `pr60_slots.json` holds PR #60's pre-registered values and that `checks.json`'s two slots are
+  either `null` or the same. Neither can pass on a build without #60: the layout check stops
+  the job if the bench doesn't say `leaf_values` `f32` (a bench from before #60 has no such
+  field), and the f16 check records an error and passes nothing if H's bench doesn't say `f16`
+  or the pilot wasn't played with shared randomness.
 
 ```json
-"layout":  {"args": ["--<the layout option>", "<value>"], "prepare": null},
 "preflop": {"args": ["--preflop", "on"], "prepare": null, "pass_z": -2.5,
             "leaf_tables": {"start": "flop", "deals": 16000000, "seed": 7, "lanes": 16,
                             "part_nodes": 256},
             "lbr": {"setting": "b56_14", "hands": 1000,
                     "seeds": [7401, 20], "repeat_seeds": [7421, 20]}},
-"f16":     {"args": ["--<the f16 option>", "on"], "prepare": null, "deals": 2000,
-            "chunks": 4, "seed": 8000, "z": -2.5, "margin_bb_per_100": 5}
+"layout":  {"bench": {"hands": 200, "seed": 7581, "threads": 4,
+                      "reference": "/opt/pscloud/bundle/files/bench.json"},
+            "pilot": {"deals": 2000, "seed": 7501,
+                      "reference": "/opt/pscloud/bundle/files/pilot.json"}},
+"f16":     {"args": ["--leaf-values", "f16"],
+            "bench": {"hands": 200, "seed": 7581, "threads": 4},
+            "pilot": {"deals": 2000, "seed": 8001},
+            "size": {"z": 3.34, "step": 2000, "min": 4000, "max": 30000},
+            "seed": 8010, "repeat_seed": 8100, "margin_bb_per_100": 2.0,
+            "lbr": {"hands": 1000, "chunks": 10, "z": 2.5,
+                    "settings": {"fcpa14": 7300, "b56_14": 7400}},
+            "blueprint": {"deals": 2000, "seed": 8201}}
 ```
 
-The preflop slot is filled in `checks.json` as above, from PR #58 as merged: its `--preflop on`,
-and the tables its agent refuses to load without, built as its README says.
-
-- `args` are added to the gate agent's options. For f16 they are side B's in
-  `search match --against search` (the job writes them as `--b-<name>`).
+- `args` are added to the gate agent's options. For f16 they are H's: side B's in
+  `search match --against search` (the job writes them as `--b-<name>`), and the agent's own in
+  H's bench, LBR and chunk against the blueprint.
+- `layout`: the gate run's bench and pilot, with the files they must match (`TRAINER_FILES`
+  puts Phase 7's `bench.json` and `pilot.json` there). The chunk is check 1's.
+- `f16`: `size` is N's rule (`z` is 2.5 + 0.84, an 80% chance to pass if f16 changes nothing,
+  over `margin_bb_per_100`, Kevin's 2.0); chunk k of the match is on `seed` + k and of the
+  repeat on `repeat_seed` + k; LBR run k of a setting is on its seed + k, paired with Phase 7's
+  `lbr-search-SETTING-K.deals`; H fails LBR at z of `lbr.z` or more.
 - `leaf_tables` (optional) is a leaf job with flop starts (`search::leaf_job::JobConfig`'s
   `start`, deals, seed, lanes, part_nodes): the job builds it in `tables-<slot>/`, keeps each
   part at the top as `<slot>-part-K.leafpart` (an artifact; a new machine and the Slumbot run
@@ -197,18 +244,18 @@ and the tables its agent refuses to load without, built as its README says.
   the agent looks for it.
 - **The tables beside the strategy file.** Every command gets `--strategy leaf/<strategy file
   name>` (a link to the bundle's file) with the gate's tables beside it as `<name>.leaf` and
-  the preflop tables as `<name>.pfleaf`, so `search` loads them as it does by itself. A slot
-  that names other turn tables with `--leaf FILE` still gets the preflop tables from
-  `<strategy>.pfleaf`: `--leaf` loads through the same code (`SearchAgent::with_leaf_file`),
-  which refuses to load with `--preflop on` and no preflop tables.
+  the preflop tables as `<name>.pfleaf`, so `search` loads them as it does by itself. f16 needs
+  no file of its own: the tables are rounded to f16 as they load. A slot that names other turn
+  tables with `--leaf FILE` still gets the preflop tables from `<strategy>.pfleaf`: `--leaf`
+  loads through the same code (`SearchAgent::with_leaf_file`), which refuses to load with
+  `--preflop on` and no preflop tables.
 - `prepare` (optional) is a `search` command run once before the check, for an option that needs
-  a file made first (a table in the new layout, say). `{engine}`, `{strategy}`, `{tables}`,
-  `{table}` (the f32 table file) and `{dir}` (the job's folder) are filled in; a file it makes is
-  named in `args` the same way (`"--leaf", "{dir}/leaf/gate-f16.leaf"`). Big files go under
-  `{dir}/leaf/`, which is never uploaded. Add its size to `DISK_SIZE_GB`.
-- The sizes and seeds above are the pre-registered ones; the PRs may set their own if they
-  judge their option differently, and then they replace these here and in `experiments.md`
-  before the launch.
+  a file made first. `{engine}`, `{strategy}`, `{tables}`, `{table}` (the f32 table file) and
+  `{dir}` (the job's folder) are filled in; a file it makes is named in `args` the same way.
+  Big files go under `{dir}/leaf/`, which is never uploaded. Add its size to `DISK_SIZE_GB`.
+- The sizes and seeds above are the pre-registered ones. If a PR changes how its option is
+  judged, its values replace these here, in `pr60_slots.json` and in `experiments.md` before
+  the launch.
 
 ## The runs, step by step
 
@@ -217,8 +264,11 @@ On Kevin's Mac, from the repo root, after `git pull`. Nothing is built or played
 1. **Fill the slots** (above), or leave them `null`. Commit `checks.json`.
 2. **The settings:** copy both examples to `~/.config/pokerscribe/`, fill in `PROJECT`, `BUCKET`
    and `SERVICE_ACCOUNT` (Phase 7's), and read today's Spot prices into `SPOT_PRICE_PER_HOUR`.
-   `TRAINER_FILES` names the strategy file, the bucket tables and Phase 7's `match-01.json`.
-3. **The checks run** (about 12.3 hours with every slot filled, cap $26):
+   `TRAINER_FILES` names the strategy file, the bucket tables and Phase 7's `match-01.json`,
+   `bench.json` and `pilot.json`; `REUSE_ARTIFACTS` names Phase 7's leaf table parts and its
+   LBR deals. Kevin sets `BUDGET_USD` ("Sizes and costs").
+3. **The checks run** (about 9.0 hours with the preflop slot alone; 14.7 to 29.3 hours with PR
+   #60's slots too):
 
    ```
    S=$HOME/.config/pokerscribe/cloud-phase7-checks.env
@@ -236,8 +286,10 @@ On Kevin's Mac, from the repo root, after `git pull`. Nothing is built or played
    python3 docs/research/runs/phase7_slumbot/slumbot_gate.py --checks ~/phase7s/checks
    ```
 
-   If the reproduction failed, stop here and tell the manager session: the Slumbot run would
-   refuse to start anyway.
+   If the reproduction or the layout check failed, stop here and tell the manager session: the
+   Slumbot run would refuse to start anyway. The reader takes Phase 7's own files (the
+   reproduction's `match-01.json`, the layout check's `bench.json` and `pilot.json`) from
+   `docs/research/runs/phase7/results/` in the repo.
 4. **The Slumbot run** (about 74 hours, cap $35): the same commands with
    `S=$HOME/.config/pokerscribe/cloud-phase7-slumbot.env`. It reuses the checks run's
    `decision.json` and its preflop tables' parts (`REUSE_ARTIFACTS`). `watch` shows hands played out of 42,000 (the pilot's
@@ -260,7 +312,8 @@ On Kevin's Mac, from the repo root, after `git pull`. Nothing is built or played
    every hand of the log), says so and exits 1 if one differs from the job's, and writes
    `summary.md` and `summary.json` in the last folder named.
 7. **Clean up:** `cleanup`, then `leftovers` (only the bucket) for each settings file. The parts
-   stay in the bucket for the GTO Wizard Benchmark (about $0.86 a month for 43 GB).
+   stay in the bucket for the GTO Wizard Benchmark (about $0.86 a month for 43 GB), and the
+   preflop tables' parts in the checks run's artifacts (1.9 GB).
 8. **To the manager session:** both folders, for the write-up in `experiments.md`. The hand
    logs have no token and no name; check them anyway before they go into the repo.
 
@@ -276,17 +329,27 @@ are Hyperdisk Balanced at 400 MiB/s; the IP is $0.0025 an hour.
 | --- | --- | --- |
 | Boot, Rust build, 43 GB of parts from the bucket, the table put together | 0.5 h | $0.74 |
 | 1. Reproduce (2,000 deals, 21 min in Phase 7) | 0.4 h | $0.59 |
-| 2. Layout (2,000 deals, at most as long) | 0.4 h | $0.59 |
+| 2. Layout, Part A: the bench (778 s in Phase 7, about 20% less expected) and the pilot (2,000 deals, 19 min in Phase 7), each with the table's load | 0.6 h | $0.89 |
 | 3. Preflop tables (1.29 times the turn build's 2.4 h, PR #58's ratio; 1.9 GB) | 3.1 h | $4.59 |
 | 3a. Preflop, no harm (2,000 deals) | 0.4 h | $0.59 |
-| 3b. Preflop LBR, 20 runs of 1,000 hands against each agent (against the gate agent 94 s a run in Phase 7; against the preflop search up to 3 times that, PR #58's bound) | 2.3 h | $3.40 |
+| 3b. Preflop LBR, 20 runs of 1,000 hands against each agent (against the gate agent 100 s a run in Phase 7; against the preflop search up to 3 times that, PR #58's bound) | 2.3 h | $3.40 |
 | 3c. Preflop LBR repeat, the same (only after 3b passes) | 2.3 h | $3.40 |
-| 5. f16, 4 chunks of 2,000 deals, search on both sides (twice the solves) | 2.9 h | $4.29 |
-| **All of it** | **12.3 h** | **$18.2** |
+| 5. f16, Part B, the fixed part: H's bench 0.25 h, the pilot 0.56 h, LBR against H 1.75 h (Phase 7's against the gate agent took 1.31 h; here each of the 20 runs also loads the f16 tables, about 80 s), H against the blueprint 0.35 h | 2.9 h | $4.29 |
+| 5. f16, the match: 0.56 h each 2,000 deals (two searchers, about 0.95 s a deal by PR #60's estimate, and both tables' loads), N from 4,000 to 30,000, and as much again for the repeat after a pass | 1.1 to 16.8 h | $1.66 to $24.9 |
+| **Without PR #60's slots** (the boot, 1 and 3 to 3c) | **9.0 h** | **$13.3** |
+| **With them, N = 4,000, with the repeat** | **14.7 h** | **$21.8** |
+| **With them, N = 8,000, with the repeat** | **17.0 h** | **$25.2** |
+| **With them, N = 30,000, with the repeat** | **29.3 h** | **$43.4** |
 
-**Cap: $26** (about 17.3 hours after the 15-minute margin). With only the preflop slot filled
-(Phase 7 - 7 not ready): about 9.0 hours, $13.3. With every slot empty the run is the first two
-rows: about 0.9 hours, $1.33.
+N comes from the f16 pilot's sd a deal. At 20bb (PR #60's match, shared randomness) it was 21 on
+AIVAT, which gives the floor of 4,000; N reaches its cap of 30,000 from an sd of 104.
+
+**The cap is Kevin's, at the launch.** Proposed: **$26 without PR #60's slots** (17.3 hours
+after the 15-minute margin) and **$50 with them** (33.5 hours: N = 30,000 with the repeat and
+14% to spare). `decision.json`, all the Slumbot run needs, is written at about 9.6 hours
+($14.2), so a cap reached in the f16 check loses only that check's reading, and a relaunch
+with a raised cap goes on from the chunks done. Memory: the f16 match holds both tables (f32
+and f16, 33.3 GB), about 52 GB at its peak, inside the 70 GB `TRAINER_MEMORY_GB` of 128.
 
 **The Slumbot run**, c4a-highmem-8, 120 GB disk: about $0.31 an hour.
 
@@ -309,6 +372,71 @@ be polite and to ask before a large run (`BENCHMARKS.md`, "Access, terms and rat
 42,000 hands at one request a second is about 160,000 requests over three days. No session
 contacts anyone; Kevin decides whether to write first.
 
+## The GTO Wizard Benchmark: a separate short run, later
+
+Phase 7's gate's third condition. The agent plays GTO Wizard AI through its Benchmark API
+(`tools/gtowizard`), in the game Slumbot plays (200 big blinds, blinds 50 and 100), and GTO
+Wizard scores it with its own AIVAT (it has GTO Wizard AI's strategy): bb/100 and an SE.
+
+- **The final exam.** It plays the agent the checks chose (`decision.json`, `slumbot_agent`)
+  and nothing else. It runs only once the paired checks have chosen that agent; its score never
+  chooses between versions, options or settings; and its hands are never training data, nor
+  observations for the agent (`tools/gtowizard/README.md`, "THE TERMS"). Its log lines carry
+  `"use": "benchmark_only"`, and its run folder is never reused by another run.
+- **A separate run, not the job's last step**, for four reasons:
+  1. It needs an API key, which Kevin doesn't have yet. The checks and the Slumbot match don't
+     wait for it.
+  2. The caps (10,000 hands a day, 25,000 a week, 50,000 a month, by UTC) make any real size
+     take more than a day, and the first run must be tiny: every hand is public under a
+     permanent bot name, and there are no practice hands.
+  3. The key is ours alone ("No sharing, no public repository, no client-side code"). It would
+     reach the machine through Google Secret Manager, never through the repo, the bundle, a
+     settings file, a log or a chat. `tools/cloud` can't do that yet (the follow-up below).
+  4. It stays fenced off from every run that trains or tunes anything: its own run folder, its
+     own stage.
+
+  It comes after the checks run and needs nothing from the Slumbot match, so the two can run in
+  the same days.
+- **Kevin's steps first.** Ask for the key (`tools/gtowizard/README.md`, "Getting access"; the
+  bot name is public and permanent). Then, on his Mac, the harness's first real run with
+  `--bot checkcall`, which needs no agent and fits the Mac ("The first real run": `limits`, 2
+  hands, `stats`, the log read, `limits` again, then 20 hands). If the log shows the small
+  blind acting first after the flop, stop and tell the manager session: that is a different
+  game from the one the blueprint plays.
+- **The size (proposed; Kevin decides):** 20,000 hands, an SE of about 1.8 bb/100 (2 at 16,000
+  hands on the leaderboard, `BENCHMARKS.md`), two UTC days of the daily cap. 10,000 hands (one
+  day) give about 2.5; a month's 50,000, about 1.1, over three weeks of weekly caps.
+- **The bar is Kevin's.** The run reports the AIVAT bb/100, its SE and the 95% interval the
+  leaderboard ranks by, and nothing is decided by it here.
+- **Time and cost**, on c4a-highmem-8 as the Slumbot run (the agent needs about 30 GB, which
+  doesn't fit the Mac even in f16): about 6.3 s a hand, as against Slumbot (at least 0.5 s
+  between requests and about 4 requests a hand, and the agent's 2.4 s), so 10,000 hands in about
+  17.5 hours, inside a UTC day if started at midnight UTC.
+
+  | Size | Time | Cost |
+  | --- | --- | --- |
+  | 10,000 hands | 18 h | $5.6 |
+  | 20,000 hands, with up to 6.5 h waiting for the day's reset | about 42 h | about $13 |
+
+  Cap, proposed: $20 for 20,000 hands.
+- **The code stage is follow-up work, not in this PR:** a `gtowizard` stage for the job, with
+  `search serve` running `decision.json`'s agent behind `SearchBot` (which fits
+  `tools.slumbot.bots.Bot`, the interface `tools/gtowizard` plays), `tools.gtowizard.session`
+  for the hands, its ledger and lock on the machine's disk, a stop at the day's cap that powers
+  the machine off (as `paused.json` does), and the key from Secret Manager into an owner-only
+  file at boot (a new `tools/cloud` setting), never an artifact. Tested against
+  `tools/gtowizard`'s mock server, as the Slumbot stage is against the fake Slumbot.
+
+## All the runs
+
+| Run | When | Time | Cost | Cap (proposed; Kevin's) |
+| --- | --- | --- | --- | --- |
+| Checks, without PR #60's slots | First | 9.0 h | $13.3 | $26 |
+| Checks, with PR #60's slots | First | 14.7 to 29.3 h | $21.8 to $43.4 | $50 |
+| Slumbot match, 40,000 hands (Kevin) | After the checks | 74 h | $23.0 | $35 |
+| GTO Wizard Benchmark, 20,000 hands | After the checks, once the key exists | about 42 h | about $13 | $20 |
+| **In all** | | | **$49 to $79** | |
+
 ## How it was tested here
 
 No real Slumbot request, no engine on a real blueprint for the job, no cloud machine.
@@ -316,14 +444,21 @@ No real Slumbot request, no engine on a real blueprint for the job, no cloud mac
 - `tools/slumbot/tests/test_job.py`: the whole job against a fake `search` binary
   (`fake_engine.py`: the leaf job, match, LBR, compare and serve, with numbers drawn from the
   seed and the options) and a fake Slumbot (`fake_slumbot.py`, which deals, plays check/call with
-  off-menu raises, and scores hands with an evaluator checked against treys). It covers every
-  check passing, a failed reproduction, a preflop option that changes play, empty slots, parts
-  missing or not matching, the preflop tables (refused by the fake engine without them, built
-  once with their parts kept, put back from the parts on a new disk, put together by the
-  Slumbot run and never built there), the exact rule
-  against the same-play rule, SIGTERM in a check and in a hand (exit 75, then the restart),
-  the pilot and match with their files, the token kept out of every artifact, an outage that
-  waits then pauses and goes on, and three aborted hands in a row.
+  off-menu raises, and scores hands with an evaluator checked against treys). The fake engine
+  also plays the bench, PR #60's f16 values on side B and shared randomness, and a build without
+  PR #60. It covers every check passing, a failed reproduction, a missing input, PR #60's Part A
+  (passing by the same play and not to the last digit, a bench that plays differently, which
+  ends the checks, and a build without #60, which is refused) and Part B (the size from the
+  pilot, its floor and its cap, a pass, a match that loses too much, LBR that wins more against
+  H, the repeat played only after a pass, and an error on a build without #60), the slot values
+  in `pr60_slots.json` against PR #60's pre-registration, a preflop option that changes play,
+  empty slots, parts missing or not matching, the preflop tables (refused by the fake engine
+  without them, built once with their parts kept, put back from the parts on a new disk, put
+  together by the Slumbot run and never built there), the exact rule against the same-play
+  rule, SIGTERM in a check and in a hand (exit 75, then the restart), the pilot and match with
+  their files, the token kept out of every artifact, an outage that waits then pauses and goes
+  on, three aborted hands in a row, and the reader, which works every decision out again
+  (Parts A and B included) and flags one the rules don't give.
 - `engine/crates/search`: `search serve` against the agent itself (the same chances as
   `action_probs`, the errors, the all-in equity), and the nightly cloud test runs `serve`,
   `--leaf` (also with `--preflop on`: refused without the preflop tables, played with them)

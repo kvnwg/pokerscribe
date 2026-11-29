@@ -8,26 +8,37 @@ sets when TRAINER_PYTHON_MODULE names this module). The config's ``stage`` picks
 
 **checks** (``checks.json``), in this order, each a file in D:
 
-1. ``leaf``: the leaf table file put together from the parts already on the disk (another
+1. ``inputs``: every file the checks read is there (the references from TRAINER_FILES, the
+   gate run's LBR deals from REUSE_ARTIFACTS), or the job ends before anything is played.
+2. ``leaf``: the leaf table file put together from the parts already on the disk (another
    run's, through REUSE_ARTIFACTS). A part missing or not matching ends the job: it never
    builds parts. The tables go in ``leaf/`` beside a link to the strategy file, under the
    names the engine looks for (``<strategy file name>.leaf``, and ``.pfleaf`` for a slot's
    preflop tables), so every command loads them as ``search`` does by itself (no ``--leaf``).
-2. ``reproduce``: the gate agent against the blueprint on Phase 7's first gate chunk
+3. ``reproduce``: the gate agent against the blueprint on Phase 7's first gate chunk
    (``match-reproduce.json``), the same play as Phase 7's ``match-01.json`` (``same_play``).
    If not, the job ends there: nothing else is judged and no Slumbot match may start.
-3. ``layout`` (a slot for the faster leaf table layout): the same chunk with its options,
-   the same play again. It decides whether the Slumbot match uses them.
-4. ``preflop`` (a slot for preflop search of off-menu raises): its preflop leaf tables built
+4. ``layout`` (a slot: PR #60's Part A, the leaf tables' new layout, which is always on in a
+   build that has it): the gate agent's bench (``bench.json``) and the gate run's pilot
+   (``match-pilot.json``) played again, and with the reproduction, each the same play as the
+   gate run's file. If one isn't, the job ends there as for a failed reproduction: this build
+   doesn't play as the gate agent did. Whether each is the same to the last digit (Part A's
+   reading as pre-registered) is recorded beside it, with the times next to the gate run's.
+5. ``preflop`` (a slot for preflop search of off-menu raises): its preflop leaf tables built
    (``leaf_tables``, a leaf job with flop starts; the parts are kept as artifacts,
    ``preflop-part-K.leafpart``, for a new machine and for the Slumbot run), then the same
    chunk with its options, the same play (no harm: the blueprint never raises off the menu);
    then LBR against the gate agent and against it with the option, on the same seeds, paired
    (``compare-preflop-K.json``), and again on fresh seeds. It decides whether the Slumbot
    match uses the option.
-5. ``decision.json``: what the Slumbot run plays (``slumbot_agent``), written before f16.
-6. ``f16`` (a slot for f16 leaf values): the gate agent against itself with the option, in
-   chunks, judged no worse. Reported; it decides nothing for the Slumbot match.
+6. ``decision.json``: what the Slumbot run plays (``slumbot_agent``), written before f16.
+7. ``f16`` (a slot: PR #60's Part B, f16 leaf values, Kevin's no-worse bar): H, the gate agent
+   with f16 values, against L, the gate agent (f32), with shared randomness: H's bench, a
+   pilot that sizes the match, the match in chunks (H passes if its edge minus 2.5 SE is above
+   minus the margin), its repeat on fresh seeds, LBR against H paired with the gate run's LBR
+   against the gate agent (H fails if LBR wins more against it at z of ``lbr.z`` or more), and
+   a chunk of H against the blueprint (its memory alone). Reported; it decides nothing for the
+   Slumbot match.
 
 **slumbot** (``slumbot.json``): ``decision.json`` must be on the disk (the checks run's,
 through REUSE_ARTIFACTS) and say the reproduction passed. Then the leaf table, the tables and
@@ -39,9 +50,11 @@ measure with the smallest SE (``luck.py``), and the match on that measure. The h
 second at most (``SlumbotClient``). The API token is ``slumbot.token`` in D: never an artifact
 and never in a log.
 
-"The same play" (checks 1, 2 and 3a) is ``same_play``: everything that follows from the actions
-played equal, AIVAT to 1e-6 bb/100 (``no_harm_rule`` "same_play", the default), or every figure
-equal (``no_harm_rule`` "exact"). Whether a result is bit for bit the same is recorded either way.
+"The same play" (checks 3, 4 and 5's first) is ``same_play``: everything that follows from the
+actions played equal, the figures that sum the agents' chances (AIVAT, a solve's
+exploitability) to their last bits (``no_harm_rule`` "same_play", the default), or every figure
+equal (``no_harm_rule`` "exact"). Whether a result is bit for bit the same is recorded either
+way. Each engine command's peak memory is kept in ``peaks.json``.
 
 Every result is written whole (a hidden temporary name, then a rename) and found again on a
 restart, so a step done is never played again. ``job.ckpt`` holds the config's fingerprint and
@@ -82,10 +95,17 @@ MAX_ABORTS_IN_A_ROW = 3
 LEAF_DIR = "leaf"
 RULES = ("same_play", "exact")
 # AIVAT figures are sums of the agents' chances, which a re-solve can change in the last bits
-# (the parallel flop solver's order of sums), so they are compared to this, in bb/100. The rest
-# of a report follows from the actions played and must be the same (to rounding).
+# (the parallel flop solver's order of sums), so they are compared to this, in bb/100; a
+# solve's exploitability (a bench's mean) to CHANCE_TOLERANCE of itself. The rest of a report
+# follows from the actions played and must be the same (to rounding).
 AIVAT_TOLERANCE = 1e-6
+CHANCE_TOLERANCE = 1e-6
+CHANCE_FIELDS = {"mean_exploitability"}
 FLOAT_TOLERANCE = 1e-9
+# The bench's fields from PR #60, which the gate run's bench.json doesn't have.
+NEW_BENCH_FIELDS = {"leaf_values", "leaf_value_bytes", "peak_resident_bytes"}
+STREETS = ("flop", "turn", "river")
+H = "search-b"      # side B of search against search: the f16 check's H
 
 
 class Stopped(BaseException):
@@ -136,49 +156,134 @@ def agent_of(report: dict, name: str) -> dict:
 
 
 def _close(a, b, tol) -> bool:
-    if a is None or b is None:
-        return a is b
     return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
 
 
-def same_play(ref: dict, new: dict, exact: bool = False) -> List[str]:
-    """How ``new`` differs from ``ref`` beyond what a re-solve may change: the deals, the seed,
-    each agent's counts, plain and all-in-equity figures by seat (to rounding), and AIVAT to
-    AIVAT_TOLERANCE bb/100 (with ``exact``, every figure equal). An empty list: the same play."""
-    ftol, atol = (0.0, 0.0) if exact else (FLOAT_TOLERANCE, AIVAT_TOLERANCE)
-    out = []
-    for key in ("deals", "hands"):
-        if ref.get(key) != new.get(key):
-            out.append(f"{key}: {ref.get(key)} then {new.get(key)}")
-    for key in ("seed", "stack", "small_blind", "big_blind", "duplicate", "all_in_equity",
-                "max_runouts"):
-        if ref["config"].get(key) != new["config"].get(key):
-            out.append(f"config.{key}: {ref['config'].get(key)} then {new['config'].get(key)}")
-    if ref.get("agents") != new.get("agents"):
-        return out + [f"agents: {ref.get('agents')} then {new.get('agents')}"]
-    for name in ref["agents"]:
-        a, b = agent_of(ref, name), agent_of(new, name)
-        for key in ("hands", "illegal_actions"):
-            if a.get(key) != b.get(key):
-                out.append(f"{name}.{key}: {a.get(key)} then {b.get(key)}")
-        for key in ("actual_bb_per_100", "actual_se", "bb_per_100", "se", "plain_se"):
-            if not _close(a.get(key), b.get(key), ftol):
-                out.append(f"{name}.{key}: {a.get(key)} then {b.get(key)}")
-        for sa, sb in zip(a.get("by_seat") or [], b.get("by_seat") or []):
-            for key in ("bb_per_100", "se"):
-                if sa.get("hands") != sb.get("hands") or \
-                        not _close(sa.get(key), sb.get(key), ftol):
-                    out.append(f"{name}.by_seat[{sa.get('seat')}].{key}: {sa.get(key)} then "
-                               f"{sb.get(key)}")
-        va, vb = a.get("aivat") or {}, b.get("aivat") or {}
-        for key in ("corrected_decisions", "unknown_decisions", "unexplained_decisions"):
-            if va.get(key) != vb.get(key):
-                out.append(f"{name}.aivat.{key}: {va.get(key)} then {vb.get(key)}")
-        for key in ("bb_per_100", "se", "minus_main", "minus_main_se"):
-            x, y = va.get(key), vb.get(key)
-            if (x is None) != (y is None) or (x is not None and abs(x - y) > atol):
-                out.append(f"{name}.aivat.{key}: {x} then {y}")
+def is_time(key: str) -> bool:
+    """A time, which no reading compares: ``seconds``, ``timing``, the ``*_ms_*`` fields."""
+    return key in ("seconds", "timing") or "_ms_" in key
+
+
+def _number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def same_play(ref, new, exact: bool = False, path: str = "", aivat: bool = False) -> List[str]:
+    """How report ``new`` (a match's or a bench's) differs from ``ref``. Left out: the times
+    (``is_time``) and the bench fields PR #60 added that ``ref`` lacks (NEW_BENCH_FIELDS).
+    With ``exact`` every other value must be equal, and of the same type (PR #60's
+    ``layout_check.py`` reading: to the last digit). Without it whole numbers, names and
+    switches must be equal, and the figures that sum the agents' chances may move in their
+    last bits, as a re-solve's do: AIVAT's (any number under an ``aivat`` key) to
+    AIVAT_TOLERANCE bb/100, a solve's mean exploitability to CHANCE_TOLERANCE of itself, any
+    other figure to FLOAT_TOLERANCE of itself (rounding). An empty list: the same play."""
+    if isinstance(ref, dict) and isinstance(new, dict):
+        out = []
+        for k in sorted(set(ref) | set(new)):
+            if is_time(k) or (k in NEW_BENCH_FIELDS and k not in ref):
+                continue
+            p = f"{path}.{k}" if path else k
+            if k not in ref or k not in new:
+                out.append(f"{p}: only in {'the new report' if k in new else 'the reference'}")
+            else:
+                out += same_play(ref[k], new[k], exact, p, aivat or k == "aivat")
+        return out
+    if isinstance(ref, list) and isinstance(new, list):
+        out = [] if len(ref) == len(new) else [f"{path}: {len(ref)} entries then {len(new)}"]
+        for i, (a, b) in enumerate(zip(ref, new)):
+            # A match's results are named by their agent.
+            name = a.get("agent") if isinstance(a, dict) and isinstance(b, dict) and \
+                a.get("agent") == b.get("agent") and a.get("agent") else i
+            out += same_play(a, b, exact, f"{path}[{name}]", aivat)
+        return out
+    if exact or not (_number(ref) and _number(new)):
+        same = ref == new and type(ref) is type(new)
+    elif isinstance(ref, int) and isinstance(new, int):
+        same = ref == new
+    elif aivat:
+        same = abs(ref - new) <= AIVAT_TOLERANCE
+    else:
+        key = path.rsplit(".", 1)[-1]
+        same = _close(ref, new, CHANCE_TOLERANCE if key in CHANCE_FIELDS else FLOAT_TOLERANCE)
+    return [] if same else [f"{path}: {ref} then {new}"]
+
+
+def _ratio(a, b):
+    return a / b if a and b else None
+
+
+def layout_reading(rule: str, pairs: dict) -> dict:
+    """PR #60's Part A: each of the gate run's files (``bench.json``, ``pilot.json``,
+    ``match-01.json``) against the one played again here, ``pairs[name] = (gate's, ours)``.
+    ``passes`` when every one is the same play by ``rule``; ``bit_identical`` when every one is
+    the same to the last digit (Part A's reading as pre-registered). The times beside each
+    other, reported and not judged: the bench's decision times per street, the matches' hands
+    a second, the bench's peak memory."""
+    exact = rule == "exact"
+    files = {}
+    for name, (ref, new) in pairs.items():
+        d = same_play(ref, new, exact)
+        files[name] = {"same": not d, "differences": d[:100],
+                       "bit_identical": not same_play(ref, new, exact=True)}
+    gate, ours = pairs["bench.json"]
+    times = {s: {k: {"gate": (gate.get(s) or {}).get(k), "check": (ours.get(s) or {}).get(k),
+                     "faster": _ratio((gate.get(s) or {}).get(k), (ours.get(s) or {}).get(k))}
+                 for k in ("decision_ms_p50", "decision_ms_p95", "decision_ms_max")}
+             for s in STREETS}
+    times["bench_seconds"] = {"gate": gate.get("seconds"), "check": ours.get("seconds"),
+                              "faster": _ratio(gate.get("seconds"), ours.get("seconds"))}
+    for name in ("pilot.json", "match-01.json"):
+        a = (pairs[name][0].get("timing") or {}).get("hands_per_second")
+        b = (pairs[name][1].get("timing") or {}).get("hands_per_second")
+        times[f"{name} hands_per_second"] = {"gate": a, "check": b, "faster": _ratio(b, a)}
+    return {"rule": rule, "files": files, "passes": all(f["same"] for f in files.values()),
+            "bit_identical": all(f["bit_identical"] for f in files.values()), "times": times,
+            "leaf_values": ours.get("leaf_values"),
+            "bench_peak_resident_bytes": ours.get("peak_resident_bytes")}
+
+
+def f16_size(pilot: dict, size: dict, margin: float) -> dict:
+    """PR #60's Part B, the match's size from the pilot: N = (z x sd / margin)^2 deals, sd being
+    H's sd a deal on the pilot's measure (SE times the square root of its deals), rounded up
+    to a multiple of ``step`` and kept from ``min`` to ``max``."""
+    p = pool([pilot], H)
+    sd = p["decides"]["se"] * math.sqrt(p["deals"])
+    wanted = (float(size["z"]) * sd / margin) ** 2
+    step = int(size["step"])
+    deals = max(int(size["min"]), min(int(size["max"]), step * math.ceil(wanted / step - 1e-9)))
+    return {"measure": p["measure"], "sd_per_deal": sd, "deals_wanted": wanted, "deals": deals,
+            "h_bb_per_100": p["decides"]["bb_per_100"], "se": p["decides"]["se"]}
+
+
+def f16_reading(reports: List[dict], margin: float) -> dict:
+    """H's result over the chunks (side B, ``search-b``, its own figures), on AIVAT unless a
+    chunk lacks it or a decision is unexplained (``pool``): it passes if H's bb/100 minus 2.5
+    SE is above minus ``margin`` (H loses at most ``margin`` bb/100 at 2.5 SE)."""
+    p = pool(reports, H)
+    x, se = p["decides"]["bb_per_100"], p["decides"]["se"]
+    return {"measure": p["measure"], "h_bb_per_100": x, "se": se, "z": p["decides"]["z"],
+            "lower_bound": x - 2.5 * se, "margin_bb_per_100": margin,
+            "passes": x - 2.5 * se > -margin, "deals": p["deals"], "chunks": p["chunks"],
+            "seeds": p["seeds"], "plain": p["plain"], "aivat": p["aivat"],
+            "unexplained_decisions": p["unexplained_decisions"]}
+
+
+def f16_lbr_reading(compares: dict, z: float) -> dict:
+    """LBR against H minus LBR against the gate agent, by setting, paired and pooled with equal
+    weights: H is ``worse`` on a setting if z is ``z`` or more there (LBR wins more)."""
+    out = {}
+    for setting, runs in sorted(compares.items()):
+        r = pool_compares(runs)
+        r["worse"] = r["z"] is not None and r["z"] >= z
+        out[setting] = r
     return out
+
+
+def f16_passes(result: dict) -> bool:
+    """Part B passes: the match and its repeat each pass, and LBR is worse on no setting."""
+    return bool(result.get("main") and result["main"]["passes"] and result.get("repeat")
+                and result["repeat"]["passes"] and result.get("lbr")
+                and not any(r["worse"] for r in result["lbr"].values()))
 
 
 def pool(reports: List[dict], name: str = "search") -> dict:
@@ -234,6 +339,7 @@ class Job:
         self.out = out or sys.stdout
         self.err = err or sys.stderr
         self.child: Optional[subprocess.Popen] = None
+        self.peak: Optional[int] = None
         text = config_text if config_text is not None else json.dumps(config, sort_keys=True)
         self.fingerprint = hashlib.sha256(text.encode()).hexdigest()[:16]
         # A link to the strategy file in leaf/, with the tables beside it under the names the
@@ -292,6 +398,7 @@ class Job:
         self.log("running " + " ".join(cmd[1:3]) + " ...")
         self.child = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=self.err, text=True)
         lines = []
+        self.peak = None
         try:
             for line in self.child.stdout:
                 lines.append(line)
@@ -300,7 +407,13 @@ class Job:
                         watch(json.loads(line))
                     except ValueError:
                         pass
-            rc = self.child.wait()
+            try:
+                # The command's own peak memory (ru_maxrss: KiB on Linux, bytes on macOS).
+                _, status, usage = os.wait4(self.child.pid, 0)
+                rc = self.child.returncode = os.waitstatus_to_exitcode(status)
+                self.peak = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
+            except ChildProcessError:       # reaped already (a SIGTERM's poll)
+                rc = self.child.wait()
         finally:
             if self.child.poll() is None:
                 self.child.kill()
@@ -509,10 +622,17 @@ class Job:
             open(marker, "w").close()
 
     # --- the checks ---
+    def note_peak(self, name: str) -> None:
+        """The last engine command's peak memory, as ``peaks.json[name]``."""
+        peaks = read_json(self.dir, "peaks.json") or {}
+        peaks[name] = self.peak
+        write_json(self.dir, "peaks.json", peaks)
+
     def match(self, name: str, deals: int, seed: int, a: Sequence[str],
-              b: Optional[Sequence[str]] = None) -> dict:
+              b: Optional[Sequence[str]] = None, shared: bool = False) -> dict:
         """``match-NAME.json``: the agent with options ``a`` against the blueprint, or with
-        ``b`` given, against the agent with options ``a`` then ``b`` (side B, search-b)."""
+        ``b`` given, against the agent with options ``a`` then ``b`` (side B, search-b);
+        ``shared``: both seats draw the same random numbers (``--shared-randomness 1``)."""
         out = f"match-{name}.json"
         done = read_json(self.dir, out)
         if done is not None:
@@ -523,14 +643,37 @@ class Job:
             "--against", "blueprint" if b is None else "search", "--out", tmp] + list(a)
         if b is not None:
             args += side_b(fill(b, self.places))
+        if shared:
+            args += ["--shared-randomness", "1"]
         t0 = time.time()
         self.run_engine(args)
         os.replace(tmp, os.path.join(self.dir, out))
+        self.note_peak(out)
         report = read_json(self.dir, out)
         s = agent_of(report, "search")
         self.say(step=name, file=out, seconds=round(time.time() - t0, 1),
                  bb_per_100=s.get("bb_per_100"), se=s.get("se"),
-                 aivat_bb_per_100=(s.get("aivat") or {}).get("bb_per_100"))
+                 aivat_bb_per_100=(s.get("aivat") or {}).get("bb_per_100"),
+                 peak_resident_bytes=self.peak)
+        return report
+
+    def bench(self, name: str, spec: dict, agent: Sequence[str]) -> dict:
+        """``NAME.json``: ``search bench`` of the agent with options ``agent`` (``hands`` hands
+        against the blueprint on ``seed``, one decision at a time on ``threads`` threads), as
+        the Phase 7 plan job's bench step plays it."""
+        out = f"{name}.json"
+        done = read_json(self.dir, out)
+        if done is not None:
+            return done
+        tmp = os.path.join(self.dir, f".{out}.tmp")
+        self.run_engine(["bench"] + self.common() + [
+            "--hands", spec["hands"], "--seed", spec["seed"], "--threads", spec["threads"],
+            "--out", tmp] + list(agent))
+        os.replace(tmp, os.path.join(self.dir, out))
+        self.note_peak(out)
+        report = read_json(self.dir, out)
+        self.say(step=name, file=out, seconds=report.get("seconds"),
+                 leaf_values=report.get("leaf_values"), peak_resident_bytes=self.peak)
         return report
 
     def lbr(self, who: str, setting: str, hands: int, seed: int,
@@ -546,6 +689,7 @@ class Job:
             "--out", tmp] + self.agent_args(extra))
         line = [x for x in out.splitlines() if x.lstrip().startswith("{")][-1]
         os.replace(tmp, deals)
+        self.note_peak(f"{stem}.deals")
         write_json(self.dir, summary, json.loads(line))
         return deals
 
@@ -571,8 +715,124 @@ class Job:
         pooled["seeds"] = [int(first), int(first) + int(count) - 1]
         return pooled
 
+    def gate_lbr_deals(self, setting: str, k: int) -> str:
+        """The gate run's LBR against the gate agent, run k of a setting (on its seed + k),
+        brought by REUSE_ARTIFACTS: what the f16 check's LBR is paired with."""
+        return os.path.join(self.dir, f"lbr-search-{setting}-{k}.deals")
+
+    def inputs(self) -> None:
+        """Every file the checks read, before anything is played: a launch that forgot one
+        (TRAINER_FILES, REUSE_ARTIFACTS) ends at once, not hours in."""
+        cfg = self.cfg
+        need = [cfg["reproduce"]["reference"]]
+        if cfg.get("layout"):
+            need += [cfg["layout"]["bench"]["reference"], cfg["layout"]["pilot"]["reference"]]
+        if cfg.get("f16"):
+            lc = cfg["f16"]["lbr"]
+            need += [self.gate_lbr_deals(s, k) for s in sorted(lc["settings"])
+                     for k in range(1, int(lc["chunks"]) + 1)]
+        missing = [p for p in need if not os.path.exists(p)]
+        if missing:
+            raise Refused(f"{len(missing)} files the checks read are missing (TRAINER_FILES, "
+                          f"REUSE_ARTIFACTS): {', '.join(missing[:6])}")
+
+    def layout_check(self, lay: dict, rep: dict, reference: dict) -> dict:
+        """PR #60's Part A: the gate agent's bench and the gate run's pilot played again, read
+        with the reproduction against the gate run's files (``layout_reading``). A build
+        without the layout (its bench doesn't say how its tables are held) is refused."""
+        with open(lay["bench"]["reference"], encoding="utf-8") as f:
+            gate_bench = json.load(f)
+        with open(lay["pilot"]["reference"], encoding="utf-8") as f:
+            gate_pilot = json.load(f)
+        bench = self.bench("bench", lay["bench"], self.agent_args())
+        if bench.get("leaf_values") != "f32":
+            raise Refused(f"the layout slot is filled, but this build's bench says leaf_values "
+                          f"{bench.get('leaf_values')!r}, not 'f32': it is not built from PR "
+                          f"#60, so its layout isn't in it")
+        pilot = self.match("pilot", lay["pilot"]["deals"], lay["pilot"]["seed"],
+                           self.agent_args())
+        return layout_reading(self.rule, {"bench.json": (gate_bench, bench),
+                                          "pilot.json": (gate_pilot, pilot),
+                                          "match-01.json": (reference, rep)})
+
+    def f16_matches(self, prefix: str, first_seed: int, chunks: int, step: int,
+                    a: Sequence[str], h: Sequence[str], margin: float, label: str) -> dict:
+        reports = []
+        for k in range(1, chunks + 1):
+            reports.append(self.match(f"{prefix}-{k:02d}", step, first_seed + k, a, h,
+                                      shared=True))
+            self.say(step=label, chunks=k, target_chunks=chunks)
+        return f16_reading(reports, margin)
+
+    def f16_check(self, f16: dict) -> dict:
+        """PR #60's Part B. H (the gate agent with ``args``, side B) against L (the gate agent,
+        side A) with shared randomness: H's bench, the pilot and the size it gives, the match
+        and (if it passes) its repeat, LBR against H, and a chunk of H against the blueprint."""
+        a, h = self.agent_args(), fill(f16["args"], self.places)
+        margin = float(f16["margin_bb_per_100"])
+        result = {"args": h, "margin_bb_per_100": margin, "error": None, "passes": False,
+                  "bench": None, "size": None, "main": None, "repeat": None, "lbr": None,
+                  "blueprint": None}
+        bench = self.bench("bench-f16", f16["bench"], a + h)
+        result["bench"] = {"file": "bench-f16.json", "leaf_values": bench.get("leaf_values"),
+                           "peak_resident_bytes": bench.get("peak_resident_bytes"),
+                           "seconds": bench.get("seconds"),
+                           "decision_ms_p95": {s: (bench.get(s) or {}).get("decision_ms_p95")
+                                               for s in STREETS}}
+        if bench.get("leaf_values") != "f16":
+            result["error"] = (f"H's bench says leaf_values {bench.get('leaf_values')!r}, not "
+                               f"'f16': this build doesn't have PR #60's option")
+            return result
+        pc = f16["pilot"]
+        pilot = self.match("f16-pilot", pc["deals"], pc["seed"], a, h, shared=True)
+        if (pilot.get("config") or {}).get("shared_randomness") is not True:
+            result["error"] = "the pilot was not played with shared randomness: this build " \
+                              "doesn't have PR #60's --shared-randomness"
+            return result
+        size = f16_size(pilot, f16["size"], margin)
+        result["size"] = size
+        step = int(f16["size"]["step"])
+        chunks = size["deals"] // step
+        self.say(step="f16-size", deals=size["deals"], sd_per_deal=size["sd_per_deal"])
+        result["main"] = self.f16_matches("f16", int(f16["seed"]), chunks, step, a, h, margin,
+                                          "f16")
+        if result["main"]["passes"]:
+            result["repeat"] = self.f16_matches("f16-repeat", int(f16["repeat_seed"]), chunks,
+                                                step, a, h, margin, "f16-repeat")
+        lc = f16["lbr"]
+        compares = {}
+        for setting, base in sorted(lc["settings"].items()):
+            compares[setting] = []
+            for k in range(1, int(lc["chunks"]) + 1):
+                mine = self.lbr("f16", setting, lc["hands"], int(base) + k, h)
+                compares[setting].append(self.compare(f"compare-f16-{setting}-{k}.json", mine,
+                                                      self.gate_lbr_deals(setting, k)))
+                self.say(step="f16-lbr", setting=setting, runs=k, target_runs=int(lc["chunks"]))
+        result["lbr"] = f16_lbr_reading(compares, float(lc["z"]))
+        for setting, r in result["lbr"].items():
+            r["seeds"] = [int(lc["settings"][setting]) + 1,
+                          int(lc["settings"][setting]) + int(lc["chunks"])]
+        bp = f16["blueprint"]
+        r = self.match("f16-blueprint", bp["deals"], bp["seed"], a + h)
+        s = agent_of(r, "search")
+        peaks = read_json(self.dir, "peaks.json") or {}
+        result["blueprint"] = {"file": "match-f16-blueprint.json",
+                               "bb_per_100": s.get("bb_per_100"), "se": s.get("se"),
+                               "aivat": s.get("aivat"),
+                               "peak_resident_bytes": peaks.get("match-f16-blueprint.json")}
+        result["passes"] = f16_passes(result)
+        return result
+
+    def stop_checks(self, decision: dict, end: dict) -> None:
+        """A check that bars the Slumbot match failed: decision.json says so, and the job ends."""
+        decision["slumbot_agent"] = None
+        write_json(self.dir, "decision.json", decision)
+        self.end(end)
+
     def checks(self) -> None:
         cfg = self.cfg
+        self.checkpoint("inputs")
+        self.inputs()
         self.leaf()
         rep_cfg = cfg["reproduce"]
         with open(rep_cfg["reference"], encoding="utf-8") as f:
@@ -594,32 +854,27 @@ class Job:
             "seconds": rep["timing"]["seconds"],
             "reference_seconds": reference["timing"]["seconds"]})
         if diffs:
-            decision["slumbot_agent"] = None
-            write_json(self.dir, "decision.json", decision)
-            self.end({"end": "the reproduction failed: no other check, and no Slumbot match",
-                      "differences": diffs[:20]})
+            self.stop_checks(decision, {
+                "end": "the reproduction failed: no other check, and no Slumbot match",
+                "differences": diffs[:20]})
             return
         slumbot_agent = self.agent_args()
         slumbot_slots = {}
 
-        # 2. The faster layout: the same play, faster.
+        # 2. PR #60's Part A: the bench and the pilot too, as the gate run played them.
         lay = cfg.get("layout")
         if lay:
             self.checkpoint("layout")
-            self.slot_tables("layout", lay, build=True)
-            self.prepare("layout", lay)
-            r = self.match("layout", rep_cfg["deals"], rep_cfg["seed"],
-                           self.agent_args(lay["args"]))
-            d = same_play(rep, r, exact)
-            decision["layout"] = {"passes": not d, "differences": d[:100],
-                                  "bit_identical": not same_play(rep, r, exact=True),
-                                  "args": fill(lay["args"], self.places),
-                                  "seconds": r["timing"]["seconds"],
-                                  "speed_up": rep["timing"]["seconds"] / r["timing"]["seconds"]}
-            write_json(self.dir, "check-layout.json", decision["layout"])
-            if not d:
-                slumbot_agent += fill(lay["args"], self.places)
-                slumbot_slots["layout"] = lay
+            result = self.layout_check(lay, rep, reference)
+            decision["layout"] = result
+            write_json(self.dir, "check-layout.json", result)
+            if not result["passes"]:
+                self.stop_checks(decision, {
+                    "end": "the layout check failed: this build doesn't play as the gate run "
+                           "did; no other check, and no Slumbot match",
+                    "differences": {k: v["differences"][:20]
+                                    for k, v in result["files"].items() if v["differences"]}})
+                return
 
         # 3. Preflop search of off-menu raises: no harm, then LBR wins less, twice.
         pre = cfg.get("preflop")
@@ -654,26 +909,11 @@ class Job:
         write_json(self.dir, "decision.json", decision)
         self.say(step="decision", slumbot_agent=slumbot_agent)
 
-        # 4. f16 leaf values, no worse than f32. Reported only.
+        # 4. PR #60's Part B: f16 leaf values, no worse than f32. Reported only.
         f16 = cfg.get("f16")
         if f16:
             self.checkpoint("f16")
-            self.slot_tables("f16", f16, build=True)
-            self.prepare("f16", f16)
-            reports = [self.match(f"f16-{k:02d}", f16["deals"], int(f16["seed"]) + k,
-                                  self.agent_args(), f16["args"])
-                       for k in range(1, int(f16["chunks"]) + 1)]
-            p = pool(reports, "search")
-            d = p["decides"]
-            # Side A is f32 (search), B f16 (search-b): f16's edge is minus A's.
-            edge, se = -d["bb_per_100"], d["se"]
-            z = edge / se if se > 0 else None
-            result = {"measure": p["measure"], "f16_bb_per_100": edge, "se": se, "z": z,
-                      "lower_bound": edge - 2.5 * se, "z_floor": f16["z"],
-                      "margin_bb_per_100": f16["margin_bb_per_100"], "pooled": p,
-                      "args": fill(f16["args"], self.places)}
-            result["passes"] = z is not None and z > f16["z"] and \
-                edge - 2.5 * se > -float(f16["margin_bb_per_100"])
+            result = self.f16_check(f16)
             decision["f16"] = result
             write_json(self.dir, "check-f16.json", result)
             write_json(self.dir, "decision.json", decision)

@@ -12,11 +12,16 @@ and luck.py), and says where they differ:
 - the config: its fingerprint against the job's (the files here must be the ones launched);
 - the reproduction: match-reproduce.json against Phase 7's match-01.json in the repo, by the
   rule checks.json names (``no_harm_rule``: the same play, or exact), and whether it is bit for
-  bit the same; then the layout and preflop chunks against it;
+  bit the same; then the preflop chunk against it;
+- PR #60's Part A (the layout slot): bench.json and match-pilot.json against Phase 7's
+  bench.json and pilot.json (in --phase7), with the reproduction, by the same rule and to the
+  last digit, and the times beside Phase 7's;
 - preflop LBR: the paired comparisons pooled with equal weights, z against preflop.pass_z, on
   the first seeds and then the fresh ones; and, reported, the gate agent's LBR runs on seeds
   7401 to 7410 beside Phase 7's own;
-- f16: the chunks pooled, on AIVAT unless a decision is unexplained, against z and the margin;
+- PR #60's Part B (the f16 slot): the size from the pilot, the match and its repeat pooled (H's
+  own figures, on AIVAT unless a decision is unexplained) against the margin, LBR against H
+  minus against the gate agent by setting, and H's bench and chunk against the blueprint;
 - what the Slumbot run plays (decision.json's slumbot_agent, and slumbot_slots, the slots
   whose tables and prepare it needs), from the passes;
 - the Slumbot pilot and match from every hand of the logs: the measures, the pilot's choice,
@@ -42,7 +47,8 @@ sys.path.insert(0, REPO)
 
 from tools.slumbot import luck  # noqa: E402
 from tools.slumbot.bots import draw  # noqa: E402
-from tools.slumbot.job import pool, pool_compares, same_play  # noqa: E402
+from tools.slumbot.job import (STREETS, f16_lbr_reading, f16_passes, f16_reading,  # noqa: E402
+                               f16_size, layout_reading, pool_compares, same_play)
 from tools.slumbot.session import hands_in, read_log  # noqa: E402
 
 PHASE7 = os.path.join(REPO, "docs", "research", "runs", "phase7", "results")
@@ -114,46 +120,47 @@ class Reader:
                ""]
         agent = list(cfg["agent"])
         slots = {}
-        if not diffs:
-            for slot in ("layout", "preflop"):
-                s = cfg.get(slot)
-                if not s:
-                    md.append(f"- **{slot.capitalize()}**: slot empty, skipped")
-                    continue
-                r = maybe(folder, f"match-{slot}.json")
-                d = same_play(rep, r, exact) if r else [f"no match-{slot}.json"]
+        go_on = not diffs
+        if go_on and cfg.get("layout"):
+            lay = self.layout(folder, rule, ref, rep, dec)
+            out["layout"] = lay
+            go_on = lay is not None and lay["passes"]
+        elif not cfg.get("layout"):
+            md.append("- **Layout (PR #60, Part A)**: slot empty, skipped")
+        if not go_on:
+            if dec.get("slumbot_agent") is not None:
+                self.differ(f"slumbot_agent: the rules give none (no Slumbot match), the job "
+                            f"{dec.get('slumbot_agent')}")
+            out["slumbot_agent"] = None
+        else:
+            s = cfg.get("preflop")
+            if not s:
+                md.append("- **Preflop**: slot empty, skipped")
+            else:
+                r = maybe(folder, "match-preflop.json")
+                d = same_play(rep, r, exact) if r else ["no match-preflop.json"]
                 bit = r is not None and not same_play(rep, r, exact=True)
-                if slot == "layout":
-                    passes = not d
-                    speed = rep["timing"]["seconds"] / r["timing"]["seconds"] if r else None
-                    md.append(f"- **Layout**: {'the same play' if passes else 'differs'}"
-                              + (" (bit for bit)" if bit else "")
-                              + (f", {speed:.2f} times as fast" if speed else ""))
-                    out["layout"] = {"passes": passes, "speed_up": speed, "bit_identical": bit}
-                    if passes != (dec.get("layout") or {}).get("passes"):
-                        self.differ("layout: the job's pass differs")
-                else:
-                    passes, lbr, rpt = not d, None, None
+                passes, lbr, rpt = not d, None, None
+                if passes:
+                    lbr = self.lbr(folder, s, "seeds")
+                    passes = lbr is not None and lbr["z"] <= s["pass_z"]
                     if passes:
-                        lbr = self.lbr(folder, s, "seeds")
-                        passes = lbr is not None and lbr["z"] <= s["pass_z"]
-                        if passes:
-                            rpt = self.lbr(folder, s, "repeat_seeds")
-                            passes = rpt is not None and rpt["z"] <= s["pass_z"]
-                    out["preflop"] = {"no_harm": not d, "no_harm_bit_identical": bit,
-                                      "lbr": lbr, "repeat": rpt, "passes": passes}
-                    md.append(f"- **Preflop**: no harm {'yes' if not d else 'no'}"
-                              f"{' (bit for bit)' if bit else ''}; LBR with "
-                              f"minus without "
-                              + (f"{lbr['a_minus_b']:+.1f} ± {lbr['se']:.1f} (z {lbr['z']:+.2f})"
-                                 if lbr else "not played")
-                              + (f", repeat z {rpt['z']:+.2f}" if rpt else "")
-                              + f": {'used' if passes else 'not used'} against Slumbot")
-                    if passes != (dec.get("preflop") or {}).get("passes"):
-                        self.differ("preflop: the job's pass differs")
+                        rpt = self.lbr(folder, s, "repeat_seeds")
+                        passes = rpt is not None and rpt["z"] <= s["pass_z"]
+                out["preflop"] = {"no_harm": not d, "no_harm_bit_identical": bit,
+                                  "lbr": lbr, "repeat": rpt, "passes": passes}
+                md.append(f"- **Preflop**: no harm {'yes' if not d else 'no'}"
+                          f"{' (bit for bit)' if bit else ''}; LBR with "
+                          f"minus without "
+                          + (f"{lbr['a_minus_b']:+.1f} ± {lbr['se']:.1f} (z {lbr['z']:+.2f})"
+                             if lbr else "not played")
+                          + (f", repeat z {rpt['z']:+.2f}" if rpt else "")
+                          + f": {'used' if passes else 'not used'} against Slumbot")
+                if passes != (dec.get("preflop") or {}).get("passes"):
+                    self.differ("preflop: the job's pass differs")
                 if passes:
                     agent += s["args"]
-                    slots[slot] = s
+                    slots["preflop"] = s
             if dec.get("slumbot_agent") != agent:
                 self.differ(f"slumbot_agent: the rule gives {agent}, the job "
                             f"{dec.get('slumbot_agent')}")
@@ -163,25 +170,10 @@ class Reader:
             out["slumbot_agent"] = agent
             out["slumbot_slots"] = sorted(slots)
             md += ["", f"The Slumbot run plays: `{' '.join(agent)}`", ""]
-            f16 = cfg.get("f16")
-            if f16:
-                reports = [maybe(folder, f"match-f16-{k:02d}.json")
-                           for k in range(1, f16["chunks"] + 1)]
-                if all(reports):
-                    p = pool(reports, "search")
-                    edge, se = -p["decides"]["bb_per_100"], p["decides"]["se"]
-                    z = edge / se if se > 0 else None
-                    passes = z is not None and z > f16["z"] and \
-                        edge - 2.5 * se > -f16["margin_bb_per_100"]
-                    out["f16"] = {"bb_per_100": edge, "se": se, "z": z, "passes": passes,
-                                  "measure": p["measure"]}
-                    md.append(f"- **f16** against f32 ({p['measure']}): {fmt(edge)} ± "
-                              f"{se:.2f} bb/100, z {fmt(z)}: "
-                              f"{'not worse' if passes else 'worse, or not shown not worse'}")
-                    if passes != (dec.get("f16") or {}).get("passes"):
-                        self.differ("f16: the job's pass differs")
-                else:
-                    md.append("- **f16**: not all chunks are there (the run stopped first?)")
+            if cfg.get("f16"):
+                out["f16"] = self.f16(folder, cfg["f16"], dec)
+            else:
+                md.append("- **f16 (PR #60, Part B)**: slot empty, skipped")
             # Reported: the gate agent's LBR runs on Phase 7's own seeds.
             same = []
             for k in range(1, 11):
@@ -195,6 +187,125 @@ class Reader:
                           f"minus Phase 7's: largest {max(abs(x) for x in same):.6f} bb/100")
         self.out["checks"] = out
         md.append("")
+
+    def layout(self, folder, rule, ref, rep, dec):
+        """PR #60's Part A, read again: the bench, the pilot and the chunk against the gate
+        run's (in --phase7)."""
+        md = self.md
+        files = {"bench.json": (maybe(self.phase7, "bench.json"), maybe(folder, "bench.json")),
+                 "pilot.json": (maybe(self.phase7, "pilot.json"),
+                                maybe(folder, "match-pilot.json")),
+                 "match-01.json": (ref, rep)}
+        missing = [k for k, (a, b) in files.items() if a is None or b is None]
+        if missing:
+            md.append(f"- **Layout (PR #60, Part A)**: not read, {', '.join(missing)} missing "
+                      f"here or in --phase7")
+            if (dec.get("layout") or {}).get("passes") is not None:
+                self.differ(f"layout: the job read it, the files aren't here ({missing})")
+            return None
+        r = layout_reading(rule, files)
+        if r["passes"] != (dec.get("layout") or {}).get("passes"):
+            self.differ(f"layout: the rules say {r['passes']}, the job "
+                        f"{(dec.get('layout') or {}).get('passes')}")
+        md.append(f"- **Layout (PR #60, Part A)**: the bench, the pilot and the gate's first chunk "
+                  f"{'play' if r['passes'] else 'do not all play'} as the gate run's (rule: "
+                  f"{rule}); to the last digit, Part A's reading as pre-registered: "
+                  f"{'yes' if r['bit_identical'] else 'no'}")
+        for name, f in r["files"].items():
+            md.append(f"  - `{name}`: " + ("the same play" if f["same"] else
+                                           f"differs: {'; '.join(f['differences'][:5])}")
+                      + (", to the last digit" if f["bit_identical"] else ""))
+        md += ["", "| Time (reported) | Gate run | Check | Times faster |",
+               "| --- | ---: | ---: | ---: |"]
+        for k, v in r["times"].items():
+            rows = v.items() if k in STREETS else [("", v)]
+            for m, t in rows:
+                name = f"{k} {m}".strip()
+                cells = ["n/a" if t[x] is None else f"{t[x]:.2f}" for x in ("gate", "check",
+                                                                            "faster")]
+                md.append(f"| {name} | " + " | ".join(cells) + " |")
+        peak = r["bench_peak_resident_bytes"]
+        md += ["", f"The bench's peak memory: {peak / 1e9:.2f} GB (leaf values "
+               f"{r['leaf_values']})." if peak else "No peak memory in bench.json.", ""]
+        return r
+
+    def f16(self, folder, f16, dec):
+        """PR #60's Part B, read again from the reports and the comparisons."""
+        md = self.md
+        job = dec.get("f16")
+        margin = float(f16["margin_bb_per_100"])
+        bench = maybe(folder, "bench-f16.json")
+        pilot = maybe(folder, "match-f16-pilot.json")
+        res = {"passes": False, "error": None, "deals": None, "main": None, "repeat": None,
+               "lbr": None, "blueprint": None}
+        if not isinstance(job, dict):
+            md.append("- **f16 (PR #60, Part B)**: not finished (the run stopped first?)")
+            return res
+        if bench is not None and bench.get("leaf_values") != "f16":
+            res["error"] = "H's bench is not in f16"
+        elif pilot is not None and (pilot.get("config") or {}).get("shared_randomness") \
+                is not True:
+            res["error"] = "the pilot was not played with shared randomness"
+        elif bench is None or pilot is None:
+            res["error"] = "bench-f16.json or match-f16-pilot.json missing"
+        if res["error"]:
+            md.append(f"- **f16 (PR #60, Part B)**: not judged: {res['error']}")
+            if job.get("passes") or not job.get("error"):
+                self.differ(f"f16: the rules say not judged ({res['error']}), the job "
+                            f"{job.get('passes')}")
+            return res
+        size = f16_size(pilot, f16["size"], margin)
+        step = int(f16["size"]["step"])
+        chunks = size["deals"] // step
+        res["deals"] = size["deals"]
+
+        def reading(prefix):
+            reports = [maybe(folder, f"match-{prefix}-{k:02d}.json") for k in range(1, chunks + 1)]
+            return f16_reading(reports, margin) if all(reports) else None
+
+        res["main"] = reading("f16")
+        if res["main"] and res["main"]["passes"]:
+            res["repeat"] = reading("f16-repeat")
+        lc = f16["lbr"]
+        compares = {st: [maybe(folder, f"compare-f16-{st}-{k}.json")
+                         for k in range(1, int(lc["chunks"]) + 1)] for st in lc["settings"]}
+        if all(all(c) for c in compares.values()):
+            res["lbr"] = f16_lbr_reading(compares, float(lc["z"]))
+        bp = maybe(folder, "match-f16-blueprint.json")
+        if bp:
+            s = [r for r in bp["results"] if r["agent"] == "search"][0]
+            res["blueprint"] = {"bb_per_100": s.get("bb_per_100"), "se": s.get("se"),
+                                "aivat": (s.get("aivat") or {}).get("bb_per_100"),
+                                "peak_resident_bytes": (maybe(folder, "peaks.json") or {})
+                                .get("match-f16-blueprint.json")}
+        res["passes"] = f16_passes(res)
+        if res["passes"] != job.get("passes"):
+            self.differ(f"f16: the rules say {res['passes']}, the job {job.get('passes')}")
+
+        def line(r):
+            return (f"H {fmt(r['h_bb_per_100'])} ± {r['se']:.2f} bb/100 on {r['measure']}, "
+                    f"{r['deals']:,} deals, lower bound {fmt(r['lower_bound'])} against "
+                    f"{-margin:+.1f}: {'passes' if r['passes'] else 'fails'}")
+
+        md.append(f"- **f16 (PR #60, Part B, Kevin's no-worse bar)**: "
+                  f"{'not worse' if res['passes'] else 'not shown not worse'}. The pilot's sd "
+                  f"{size['sd_per_deal']:.1f} a deal ({size['measure']}) gives "
+                  f"{size['deals']:,} deals.")
+        md.append("  - The match: " + (line(res["main"]) if res["main"] else "not all chunks "
+                                       "are here"))
+        if res["repeat"]:
+            md.append("  - The repeat: " + line(res["repeat"]))
+        for st, r in (res["lbr"] or {}).items():
+            md.append(f"  - LBR {st}, against H minus against the gate agent: "
+                      f"{r['a_minus_b']:+.1f} ± {r['se']:.1f} (z {r['z']:+.2f}): "
+                      f"{'worse' if r['worse'] else 'not worse'}")
+        hb = bench.get("peak_resident_bytes")
+        md.append(f"  - Reported: H's bench in {bench.get('seconds', 0):.0f} s (peak "
+                  + (f"{hb / 1e9:.2f} GB" if hb else "n/a") + ")"
+                  + (f"; H against the blueprint {fmt(res['blueprint']['bb_per_100'])} bb/100, "
+                     f"peak {res['blueprint']['peak_resident_bytes'] / 1e9:.2f} GB"
+                     if res["blueprint"] and res["blueprint"]["peak_resident_bytes"] else ""))
+        return res
 
     def lbr(self, folder, s, key):
         first, count = s["lbr"][key]
