@@ -385,8 +385,9 @@ nodes drawn from the file, so the seat's average strategy tends to a best respon
 within the abstraction: a lower bound on how far the blueprint can be beaten. Six such runs,
 one a seat, each with about a sixth of the slots;
 a fixed budget of 10 minutes a seat on 64 threads (an hour a file), the same for every file
-measured, so the figures compare. Measured with `[BR6, file, file, file, file, file]`, 20,000
-deals, seeds 8401 on.
+measured, so the figures compare. Measured at each seat in the abstract game (`respond-value`,
+G3 as amended, "The gate" below); first planned as `[BR6, file, file, file, file, file]` in the
+arena, 20,000 deals, seeds 8401 on, which what was built can't run.
 
 ### B0 six-max
 
@@ -449,7 +450,7 @@ Pre-registered here, before the run:
 | --- | --- |
 | G1, the last beats the first | The last gate checkpoint among five of the first (16M): z ≥ 2.5, read on AIVAT if its check passed, else on the plain figure. Deals: a sizing match of 4,000 deals (64M among five 16M, seeds 8001 on) gives the sd a deal; then N = (2.5 x 100 x sd / (6 x 3))², the deals for 2.5 SE at an edge of 3 bb/100, rounded up to 1,000, at least 20,000; seeds 8101 on. Repeat: the same N on seeds 8151 on |
 | G2, no checkpoint loses to the one before | Every pair of consecutive gate checkpoints, the newer among five of the older, the same N deals on seeds 8101 on: no pair at z ≤ -2.5; every pair's figure reported. Repeat: every pair again on seeds 8151 on |
-| G3, BR6 wins less against the last | BR6 trained against the first and against the last checkpoint (training seed 1, 10 minutes a seat on 64 threads), each among five of the file it was trained against, 20,000 deals on seeds 8401 on: its win against the last is lower than against the first by 2.5 SE of the paired difference (the same deals). BR6 against the middle gate checkpoint reported. Repeat: BR6 trained again with training seed 2, deals on seeds 8451 on |
+| G3, BR6 wins less against the last | **Amended before any run (29 Nov 2026, the manager session; option A of "G3's measure" below).** Against the first and against the last gate checkpoint, BR6 trained at each seat on its own: six runs `respond --seat K`, K = 0 to 5, 10 minutes each on 64 threads, training seed 1, each measured by `respond-value --seat K`, H hands on seed 8401 + K. BR6's win against a file is the mean of its six seats' bb/100, with SE sqrt(SE_0² + ... + SE_5²) / 6. It passes if the win against the first minus the win against the last is at least 2.5 x sqrt(SE_first² + SE_last²) (unpaired). H is 1M hands a seat, raised before the gate run if the calibration's one-seat SE at 1M hands is over 2 bb/100 (to bring it to 2, rounded up to the million). The middle gate checkpoint and every seat reported. Repeat: training seed 2, value seeds 8451 + K. It replaces "each among five of the file it was trained against, 20,000 deals on seeds 8401 on, the paired difference", which what was built can't run (below) |
 | G4, the last beats B0 | Arena: the last checkpoint among five B0, N deals from a sizing match (4,000 deals, seeds 8201 on) at an edge of 10 bb/100, N = (2.5 x 100 x sd / (6 x 10))², rounded up to 1,000, at least 10,000; seeds 8301 on; z ≥ 2.5 on the plain figure, as Phase 6's B0 match; repeat on seeds 8351 on. Held-out tables: the blueprint minus B0 in the app's seat, the four held-out tables pooled, 20,000 hands a table on seeds 8501 on, z ≥ 2.5 on the "replayed 6 times" figure; repeat on seeds 8551 on |
 | Reported, not judged | The reversed lineups (one first among five last, one B0 among five blueprints), each table on its own, the tuning tables `stations` and `mixed` (the limp check of section 1) |
 | Fixed once the run starts | The seeds, the deals, the sizing rules, the edges (3 and 10 bb/100), which files are checkpoints, the stop rule. A result that misses is not run again with more deals or other seeds; a new test is a new pre-registration in `experiments.md` |
@@ -460,7 +461,7 @@ too little for 2.5 SE, as Phase 6's late doublings did (z +1.5 and +1.1 above), 
 could fail it at its last pair, and "little" had no number. The new gate has Phase 6's shape,
 with the exploiter and the held-out tables that rule 1 and `CLAUDE.md` ask for.
 
-### G3's measure: a proposal (29 Nov 2026, for the manager session to settle before the gate)
+### G3's measure (proposed 29 Nov 2026; option A chosen by the manager session the same day)
 
 G3 above reads: BR6 "each among five of the file it was trained against, 20,000 deals on seeds
 8401 on", judged on "the paired difference (the same deals)", trained "10 minutes a seat". As
@@ -507,9 +508,9 @@ Repeat: training seed 2, seeds 8451 on.
   - Alternatively, A's six seat files could be merged into one, since each tree node belongs
     to one seat. That is a small build, not yet written.
 
-If A is chosen, G3's row above is amended to it before any gate run, as Part B's seeds were
-amended in Phase 7 (`experiments.md`), and the gate's cost is unchanged (section 6 already
-counts an hour of BR6 a file).
+**Decided (the manager session, 29 Nov 2026): A.** G3's row above is amended to it before any
+gate run, as Part B's seeds were amended in Phase 7 (`experiments.md`). The gate's cost is
+unchanged: section 6 already counts an hour of BR6 training a file.
 
 ## 5. The calibration run (cap $20, for Kevin to approve)
 
@@ -600,10 +601,12 @@ Notes for the manager session:
    summary gives both pairs' ratios.
 2. **G3's measure needs settling before the gate.** BR6 at one seat with the file at the other
    five can't be played in the duplicate arena, which rotates every agent through every seat;
-   the calibration measures it with `respond-value` at its seat. The proposal is in section 4,
-   "G3's measure".
-3. **Quota.** The machine needs 64 C4A CPUs in us-central1; while a Phase 7 machine is live it
-   holds 64 more, so `check` must show 128 (`LAUNCH.md`, step 2).
+   the calibration measures it with `respond-value` at its seat. Settled (the manager session,
+   29 Nov 2026): option A of section 4's "G3's measure", and G3's row is amended to it.
+3. **Quota.** The machine needs 64 C4A CPUs in us-central1, plus what live Phase 7 machines
+   hold: 64 for the checks run's c4a-highcpu-64, 8 for the Slumbot run's c4a-highmem-8, so 128
+   or 136. Where `check` can't read the quota's usage it passes at 64 all the same, so the
+   brief compares the limit itself (`LAUNCH.md`, step 2).
 4. **The full run carries on** with `cleanup`, then `launch --force` on `cloud.env.example`'s
    settings in the same run folder: it builds the engine again and downloads the checkpoint and
    the stage files. The run's cost counts every session, so its `BUDGET_USD` is the
