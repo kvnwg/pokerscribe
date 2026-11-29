@@ -20,7 +20,10 @@ depend on any one chat.
 ## Rules
 
 1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE,
-   LBR wins less against it, and the result repeats on fresh seeds.
+   LBR wins less against it, and the result repeats on fresh seeds. A change that only saves
+   memory or time may pass a no-worse bar instead, never a claim of strength (Kevin, 29 Nov
+   2026): in paired simulation against the previous version, x - 2.5 SE > -2.0 bb/100 (x its
+   edge), LBR doesn't win more against it (paired), and the result repeats on fresh seeds.
 2. Bug fixes for things that are plainly wrong (a misread, folding when checking is free) don't need
    a simulation, but get a regression test.
 3. Recorded human or Pluribus actions are observations, never labels of correct play.

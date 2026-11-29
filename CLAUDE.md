@@ -19,6 +19,10 @@ builds shared in chat on 26 Nov 2026).
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
   simulation (`tools/compare.py`), LBR (local best response) wins less against it, and the result
   repeats on fresh seeds. Log every run in `docs/research/experiments.md`.
+- A change that only saves memory or time may pass a no-worse bar instead (Kevin, 29 Nov 2026),
+  never a claim of strength: in paired simulation against the previous version, x - 2.5 SE >
+  -2.0 bb/100 (x its edge), LBR doesn't win more against it (paired), and the result repeats on
+  fresh seeds.
 - Plain bug fixes (a misread, folding when checking is free) need a regression test, not a simulation.
 - Recorded human or Pluribus actions are observations, never labels of correct play.
 - The `TUNING` dict rule applies only to the frozen rule engine: new options for it go in `TUNING`

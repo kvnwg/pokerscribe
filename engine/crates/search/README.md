@@ -49,9 +49,9 @@ target/release/search lbr --strategy $S --agent search --setting fcpa14 --hands 
 target/release/search lbr --strategy $S --agent blueprint --setting fcpa14 --hands 1500 --seed 7102 --out b.deals
 target/release/search compare s.deals b.deals
 
-# two search agents, the second's leaf tables held another way, on the same random draws
+# two search agents on the same random draws (two close versions of an agent)
 target/release/search match --strategy $S --deals 2000 --seed 8001 --against search \
-    --leaf-choice both --leaf-values f16 --against-leaf-values f32 --shared-randomness 1
+    --leaf-choice both --shared-randomness 1
 
 # timing per street, tree sizes, the same solves on 1, 2 and 4 threads, the range check
 target/release/search bench  --strategy $S --hands 150 --seed 7104 --threads 4 --out bench.json
@@ -407,8 +407,9 @@ method.
   while 7-lane tables are refused; a flop leaf's table read a cell at a time is the one read
   lane by lane from the file's order, bit for bit (7 and 16 lanes, every way of choosing, and
   the rounded values in f16); the agent plays legal actions on tables held in f16, close to the
-  f32 agent, and tables held one way with settings that say the other are refused; the plan
-  job plays every step, stops on request and goes on
+  f32 agent, and tables held one way with settings that say the other are refused; two copies
+  of the agent on shared randomness come out at zero deal by deal, and apart without it; the
+  plan job plays every step, stops on request and goes on
   (nothing done is played again, no part built again, the table file the one-piece build's), and
   plays no match when a street is over its bound; the agent only plays legal
   actions and its real hand stays in its own range; an off-tree bet is added and the street is

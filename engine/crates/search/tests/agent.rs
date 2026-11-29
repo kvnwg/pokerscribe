@@ -543,6 +543,61 @@ fn the_agent_plays_on_tables_held_in_f16() {
     );
 }
 
+/// Search against search with shared randomness (`runs::head_to_head_with`), as the f16
+/// check plays it: two copies of one agent draw the same numbers seat by seat, so each
+/// deal's two plays are the same hand with the seats swapped and every deal comes out at
+/// zero, on all-in equity and on AIVAT (to the last bits of the equity sums, which add the
+/// seats in another order). Without it they don't.
+#[test]
+fn two_copies_of_the_agent_on_shared_randomness_cancel_deal_by_deal() {
+    use search::runs::{head_to_head_with, Side};
+    let bp = blueprint();
+    let tables = Arc::new(tables_with(&bp, 20_000, BOTH_LANES));
+    let settings = Settings {
+        leaf_choice: LeafChoice::Both,
+        ..fast()
+    };
+    let stack = bp.game().config().stack;
+    let play = |shared| {
+        let side = |name| Side {
+            name,
+            strategy: Arc::new(SearchAgent::new(
+                Arc::clone(&bp),
+                Some(Arc::clone(&tables)),
+                settings.clone(),
+            )) as Arc<dyn Strategy + Send + Sync>,
+            answers: false,
+        };
+        head_to_head_with(side("search"), side("search-b"), stack, 6, 31, 0, shared)
+            .expect("the match runs")
+    };
+    let zero = |x: f64, se: Option<f64>| x.abs() < 1e-9 && se.is_some_and(|s| s < 1e-9);
+    let same = play(true);
+    for r in &same.results {
+        assert!(
+            zero(r.bb_per_100, r.se),
+            "{}: {} ± {:?}",
+            r.agent,
+            r.bb_per_100,
+            r.se
+        );
+        let aivat = r.aivat.as_ref().expect("AIVAT beside the main figure");
+        assert!(
+            zero(aivat.bb_per_100, aivat.se),
+            "{} on AIVAT: {:?}",
+            r.agent,
+            aivat
+        );
+        assert_eq!(r.illegal_actions, 0);
+    }
+    let apart = play(false);
+    assert!(
+        apart.results.iter().all(|r| r.se.is_some_and(|s| s > 1.0)),
+        "without shared randomness the two plays of a deal should differ: {:?}",
+        apart.results.iter().map(|r| r.se).collect::<Vec<_>>()
+    );
+}
+
 /// The leaf table job (`search::leaf_job`): it stops between blocks and goes on from the
 /// parts on the disk, refuses a checkpoint that isn't its build's, builds again a part
 /// that is missing or damaged, and ends with the same tables as a build in one piece.

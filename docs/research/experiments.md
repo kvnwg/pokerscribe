@@ -3365,9 +3365,10 @@ pre-registered below and not run. Nothing here changes B0, a gate or rule 4.
   rounds each value to the nearest half-precision float (ties to even; our own conversion,
   tested on all 65,536 halves), and tables held in f16 can't be saved, because the file holds
   f32. The agent checks that its tables are held the way its settings say.
-- **For the checks**: `search match --against search` plays two search agents against each
-  other (`--against-leaf-values`, and `--shared-randomness 1`: both seats draw from one stream,
-  so the two agents play alike wherever they agree). The bench report gives `leaf_values`,
+- **For the checks**: `search match --shared-randomness 1` gives both seats one stream of
+  random numbers, so two close versions of an agent play alike wherever they agree
+  (`runs::head_to_head_with`; tested: two copies of the agent come out at zero deal by deal,
+  and apart without it). The bench report gives `leaf_values`,
   `leaf_value_bytes` and `peak_resident_bytes`. Two examples: `leaf_layout` (the flop solve's
   speed in the old and new layouts, and the memory a load takes) and `leaf_f16` (f16's error and
   what it changes, below). `runs/phase7/layout_check.json` and `layout_check.py` are for the
@@ -3503,6 +3504,10 @@ the check plays the gate run's first steps again at 200bb and must get the same 
   pilot 0.27 h, the chunk 0.3 h and the upload 0.05 h, about 1.15 h in all, or $1.7 at $1.476 an
   hour. Cap: $5. The copied parts cost about $0.44 a month in the bucket until the copy is
   deleted after the check.
+- **Where it runs**: `layout_check.json` runs Part A alone on the plan job. Phase 7 - 8 is
+  wiring the same comparison into its checks job (its `reproduce` step plays the gate run's
+  first chunk again; built from main with this layout, that is Part A's chunk), with the bench
+  added. The rules above hold either way.
 
 **Part B, f16.** This is a different agent (its leaf values are rounded), so it needs a match
 and a no-worse bar:
@@ -3526,16 +3531,15 @@ and a no-worse bar:
 - **Timing and memory**: H's bench on seed 7581, next to the gate run's, plus one chunk of H
   against the blueprint (seed 8201) for the memory of a match with H alone. With H and L both
   loaded, the job holds 33.3 GB of tables, which says nothing about H alone.
-- **To decide first**: CLAUDE.md's bar for a new agent version is to beat the old one by
-  2.5 SE, with LBR winning less and a repeat on fresh seeds. f16 can't be expected to beat f32;
-  what it gives is memory. Whether a no-worse bar is allowed for a change made for speed or
-  memory is Kevin's call (asked of the manager session). Without it, f16 stays an option, off,
-  for machines that need it.
-- **Not built yet**: the plan job plays search against the blueprint only, on one set of
-  tables. Part B needs a step that plays a second search agent on its own copy of the tables
-  (`LeafTables::to_precision` makes the f16 copy from the f32 one), with shared randomness, and
-  with LBR paired across agents. `search match --against search --leaf-values f16
-  --against-leaf-values f32 --shared-randomness 1` already plays H against L locally.
+- **The bar** is Kevin's no-worse bar of 29 Nov 2026, for changes that only save memory or time
+  and never for a claim of strength (CLAUDE.md, "Ground rules"; `README.md`, rule 1). The pass
+  rule, the LBR reading and the repeat above are that bar. f16 can't be expected to beat f32;
+  what it gives is memory.
+- **Where it runs**: the plan job plays search against the blueprint only, so Phase 7 - 8 is
+  wiring Part B into its checks job (`tools/slumbot/job.py`, its `f16` step; not merged yet).
+  The engine side is in place: side B with f16 tables (`--leaf-values f16` as a setting, given
+  to side B by that job's `--b-NAME` options), `search match --shared-randomness 1`, and
+  `search lbr --leaf-values f16` with `search compare` for the paired LBR.
 - **Cost**, at the gate run's speeds. A deal with two searchers should take about 0.95 s on 64
   threads: twice the gate's 0.58 s with one searcher, less the flop's saving. Fixed parts: start
   0.25 h, tables 0.15 h, H's bench 0.17 h, the pilot 0.53 h, LBR against H 1.3 h (the gate run's

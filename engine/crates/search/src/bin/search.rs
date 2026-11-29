@@ -3,7 +3,7 @@
 //! ```text
 //! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--part-nodes K] [--work DIR] [--threads T]
 //! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search]
-//!                [--against-leaf-values f32|f16] [--shared-randomness 0|1] [--out FILE]
+//!                [--shared-randomness 0|1] [--out FILE]
 //! search lbr     --strategy F --agent search|blueprint --setting fcpa14|b56_14 --hands N --seed S --out FILE
 //! search compare FILE_A FILE_B
 //! search bench   --strategy F --hands N --seed S [--threads T] [--out FILE]
@@ -18,10 +18,9 @@
 //! allin|075|standard`, `--leaf-choice opponent|both` (who picks at the flop's leaves; both
 //! needs 16-lane tables), `--play average|final` (the strategy a solve plays) and
 //! `--leaf-values f32|f16` (how the leaf tables are held: as the file holds them, or rounded
-//! to 16-bit floats, half the memory; f32 by default). `match --against search` plays two
-//! search agents; `--against-leaf-values` sets the second one's (by default the same), and
-//! `--shared-randomness 1` gives both seats the same random numbers in a deal's two plays,
-//! so two close versions are compared on the same draws.
+//! to 16-bit floats, half the memory; f32 by default). In `match`, `--shared-randomness 1`
+//! gives both seats the same random numbers in a deal's two plays, so two close versions of
+//! an agent are compared on the same draws.
 //!
 //! Every command that loads a strategy file takes `--tables DIR`: the bucket tables, for a
 //! file trained on another machine (by default the folder the file names). They must be the
@@ -352,30 +351,14 @@ fn head_to_head(opts: &HashMap<String, String>) {
     // One blueprint, shared by the search agent and the opponent (a 200bb file is 0.5 GB).
     let bp = Arc::new(load_blueprint(opts, &strategy));
     let stack = stack_of(&bp);
-    let mine = settings(opts);
-    let searcher = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, mine.clone())
+    let searcher = SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(opts))
         .expect("the search agent loads");
     let other: Arc<dyn Strategy + Send + Sync> = match against.as_str() {
         "blueprint" => Arc::clone(&bp) as Arc<dyn Strategy + Send + Sync>,
-        "search" => {
-            let theirs = Settings {
-                leaf_values: opts
-                    .get("against-leaf-values")
-                    .map_or(mine.leaf_values, |v| {
-                        LeafValues::named(v).expect("--against-leaf-values f32 or f16")
-                    }),
-                ..mine.clone()
-            };
-            // The tables are loaded once: the same ones, or rounded from them.
-            let leaf = searcher
-                .leaf
-                .as_ref()
-                .map(|t| match t.precision() == theirs.leaf_values {
-                    true => Arc::clone(t),
-                    false => Arc::new(t.to_precision(theirs.leaf_values)),
-                });
-            Arc::new(SearchAgent::new(Arc::clone(&bp), leaf, theirs))
-        }
+        "search" => Arc::new(
+            SearchAgent::with_leaf_tables(Arc::clone(&bp), &strategy, settings(opts))
+                .expect("the search agent loads"),
+        ),
         _ => panic!("unknown agent {against}"),
     };
     let t0 = Instant::now();
