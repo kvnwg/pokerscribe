@@ -13,6 +13,9 @@ What is here:
    can plug in, with two simple bucketers: `Lossless` and `EquityBands`.
 4. `AbstractGame`: the game, for any stack depth, blinds, menus and bucketer.
 5. A size count for any setting: decision points, information sets and memory for regrets.
+6. Tables of 2 to 6 players (Phase 8): menus that depend on how many are still in, their size
+   count, and `TableGame`, a game of that kind `cfr` trains, for sizing and speed. See
+   "Tables of 2 to 6 players".
 
 Status, 26 Nov 2026: all of it is built and tested. Push-or-fold with 10 big blinds, trained
 with the `cfr` crate, matches `app/solver`'s `solve_push_fold` (see "Push-or-fold against the
@@ -365,6 +368,47 @@ closest hands are the last to settle. To rerun the sweep:
 PF_ITERATIONS=40000000 PF_SEEDS=1,2,3,4,5,6 cargo test --release -p abstract_game --test push_fold report -- --ignored --nocapture
 ```
 
+## Tables of 2 to 6 players
+
+Added for the Phase 8 plan (`docs/research/runs/phase8/README.md`): what sizing a six-max
+blueprint needs, built beside the heads-up game, which is unchanged.
+
+- **`TableMenus`**: lists of sizes per street and raise as in `Menus`, one set for pots of two
+  players (`heads_up`) and one for three or more (`multiway`), with opening sizes by seat
+  (`opens`, button 0) and who may limp (`Limp::Nobody`, `SmallBlind` or `Everyone`).
+  `TableMenus::by_name` gives `six-test`, `six-lean`, `six-rich` and `six-wide` (each described
+  in `src/table.rs`); `TableMenus::from_menus` uses a heads-up menu in every pot.
+- **`count_table(&table_root(players, stack_bb), &menus)`** counts the tree without building it,
+  by street and by players still in, with the distinct situations at which each street's
+  betting starts. Street starts with the same chips in front of each seat and the same
+  players still in have the same tree below, so each is counted once: six-lean at 100bb takes
+  1.4 seconds, six-wide 20.
+- **`uniform_traversal`**: the betting nodes one external-sampling traversal visits under
+  uniform play, a scale for iterations per second before a real run. Heads-up `rich` at 200bb
+  gives 1,125, the Phase 6 run measured 1,134 at 15M iterations.
+- **`TableGame`**: the tree built in memory (six-lean: under 300 MB), dealt in
+  `n + 3` chance steps (each seat's cards, the flop, the turn, the river), keyed by bucket and
+  node, paid as `nlhe` pays (side pots, odd chips), with the river exempt from pruning. It is
+  for benches and tests: no mapping of off-menu bets, no replay, no strategy file.
+
+`blueprint size --players 6 --menu six-lean --stack 100` prints a table game's counts and
+memory, `blueprint bench --players 6` its training speed (`engine/crates/blueprint/README.md`).
+`examples/table_sizes.rs` counts a menu written on the command line, to compare variants.
+
+At 100 big blinds, six players, 169 buckets preflop and 200 after:
+
+| Menu | Decision points | Information sets | Slots | Slots in pots of 3 or more | Betting nodes an iteration, uniform |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `six-test` | 55,830 | 11.1M | 23.1M | 65% | 110 |
+| `six-lean` | 6.93M | 1.385B | 2.94B | 66% | 144 |
+| `six-rich` | 42.8M | 8.55B | 17.98B | 67% | 204 |
+| `six-wide` | 103.6M | 20.7B | 44.27B | 66% | 238 |
+
+What moves the size (from `examples/table_sizes.rs`): letting everyone limp multiplies the tree
+by 7 to 8; a second preflop open size by 1.9 to 2.4; one more heads-up size after the flop adds
+2 to 9%. Two thirds of the slots are in pots of three or more, so the multiway lists matter
+most after the preflop ones.
+
 ## Tests
 
 ```bash
@@ -396,6 +440,8 @@ comparison and the walk through every flop deal).
 | `src/bucket.rs` | The 169 starting hands; lossless ids ignore suit names and card order and differ exactly when the hands differ; the four lossless counts by Burnside's lemma; all 25,989,600 flop deals give 1,286,792 ids; the preflop strength table against sampled showdowns; hand strength by hand |
 | `src/size.rs`, `src/tree.rs` | Counts for push-or-fold and a 2 big blind game worked out by hand; counting against trees built in full on 9 settings; the tree does not depend on the cards; the payoffs stored for every ending are what `nlhe` pays for real hands |
 | `src/ranker.rs` | `EvalRanker` and `nlhe`'s brute-force ranker agree on the winner of 20,000 showdowns |
+| `src/table.rs` | Heads-up table counts equal `size::count`; the memoized count and traversal equal a brute-force walk at 2 to 6 players, every limp rule, 3 and 12 big blinds; limps and opens by seat; street starts counted once; the named menus' counts as quoted (release only) |
+| `src/table_game.rs` | The built tree equals the count; random hands at 2, 3 and 6 players pay what `nlhe` pays, uneven stacks included; chance is uniform and keys are private; it trains on 2 threads |
 
 To rebuild the push-or-fold fixture (needs numpy and treys, as the app does), from the
 repository root:
@@ -413,7 +459,8 @@ python engine/crates/abstract_game/tests/fixtures/make_push_fold.py
 2. Lossless ids are not dense after the flop (they run up to 7.9 x 10^10 on the river), so the
    information set key overflows 64 bits for trees of more than about 230 million decision
    points. The game panics with a clear message if that ever happens.
-3. Heads-up only, equal stacks, no ante. `nlhe` handles more; the tree and the keys here do not.
+3. `AbstractGame` is heads-up only, equal stacks, no ante. `nlhe` handles more; the table game
+   (above) has 2 to 6 players, still equal stacks and no ante.
 4. The count of information sets is an upper bound when a bucketer leaves a bucket empty.
 5. A key holds the bucket of the current street only. With `Lossless` that still tells the
    whole story (a hand on the river says what it was on the flop). With a bucketer that
@@ -437,8 +484,11 @@ python engine/crates/abstract_game/tests/fixtures/make_push_fold.py
 | `src/bucket.rs` | `Bucketer`, `Lossless`, `EquityBands`, the 169 starting hands |
 | `src/tree.rs` | `BettingTree`: every betting sequence, built with `nlhe` |
 | `src/size.rs` | `TreeSize` and the count that does not build the tree |
+| `src/table.rs` | `TableMenus`, `Limp`, the named table menus, `count_table`, `uniform_traversal` |
+| `src/table_game.rs` | `TableTree`, `TableGame` and its `cfr::Game` implementation, `winnings` |
 | `src/game.rs` | `GameConfig`, `AbstractGame`, the `cfr::Game` implementation, `translate` |
 | `src/ranker.rs` | `EvalRanker`, re-exported from `nlhe` (see "Things to know", 7), and the card conversion to `eval` |
 | `examples/sizes.rs` | The size tables above |
+| `examples/table_sizes.rs` | A table menu written on the command line, counted |
 | `examples/train.rs` | A training run with speed and memory |
 | `tests/` | See the table above; `tests/fixtures/` holds the Python solution and its script |

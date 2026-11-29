@@ -5,8 +5,8 @@
 //! blueprint lbr --strategy FILE[,FILE...] [--tables DIR] [--hands N] [--seed S] [--settings LIST]
 //!               [--small-bets smallest|check-or-call]
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
-//! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4]
-//! blueprint size --stack BB --menu NAME --buckets B
+//! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
+//! blueprint size --stack BB --menu NAME --buckets B [--players N]
 //! blueprint compare --a DEALS --b DEALS
 //! blueprint gate --plan FILE
 //! blueprint info FILE
@@ -30,6 +30,12 @@
 //! strategy changed since the stage before, how far the regrets have fallen, and what
 //! pruning skipped (see `stage`).
 //!
+//! `size` and `bench` take `--players N` (2 to 6) for a table game
+//! ([`abstract_game::TableGame`]): the menu is then a table menu (`six-lean` and the others
+//! in [`abstract_game::TABLE_MENU_NAMES`]) or a heads-up menu used at every pot size. `size`
+//! adds the memory a run would need; `bench` trains the table game as it would the
+//! heads-up one. Training such a game for real (`train`, the cloud trainer) is not built.
+//!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
 //! tables (`--tables`, or the directory the spec names).
@@ -44,12 +50,14 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
-use abstract_game::GameConfig;
+use abstract_game::{
+    count_table, table_root, uniform_traversal, GameConfig, TableGame, TableMenus, TABLE_MENU_NAMES,
+};
 use blueprint::{
     build_game, gate, lbr_match, menu, peak_resident_bytes, Blueprint, Buckets, Deals, Layout, Run,
     SmallBets, Spec, StrategyFile,
 };
-use cfr::{signal, Mccfr, Solver};
+use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
 use serde_json::json;
 
@@ -306,11 +314,60 @@ fn reference(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// The menus of a table game: a table menu by name, else a heads-up menu at every pot.
+fn table_menus(name: &str) -> Result<TableMenus, String> {
+    TableMenus::by_name(name)
+        .or_else(|| menu(name).map(|m| TableMenus::from_menus(&m)))
+        .ok_or_else(|| {
+            format!("unknown menu {name:?}: a heads-up menu or one of {TABLE_MENU_NAMES:?}")
+        })
+}
+
+fn players(a: &Args) -> Result<Option<usize>, String> {
+    a.get("players")
+        .map(|p| match p.parse() {
+            Ok(n @ 2..=6) => Ok(n),
+            _ => Err(format!("--players: 2 to 6, not {p:?}")),
+        })
+        .transpose()
+}
+
+/// Iterations and nodes in `seconds`, after a warmup of `warmup` seconds.
+struct Timing {
+    warmup_iterations: u64,
+    iterations: f64,
+    nodes: f64,
+    seconds: f64,
+}
+
+fn time<G: Game + Sync>(solver: &mut Mccfr<G>, seconds: f64, warmup: f64) -> Timing {
+    // Warm up: the first iterations mostly add information sets.
+    let start = Instant::now();
+    let mut chunk = 1_000u64;
+    while start.elapsed().as_secs_f64() < warmup {
+        solver.run(chunk);
+        chunk = (chunk * 2).min(200_000);
+    }
+    let (it0, nodes0) = (solver.iterations(), solver.nodes_touched());
+    let start = Instant::now();
+    while start.elapsed().as_secs_f64() < seconds {
+        solver.run(chunk);
+    }
+    Timing {
+        warmup_iterations: it0,
+        iterations: (solver.iterations() - it0) as f64,
+        nodes: (solver.nodes_touched() - nodes0) as f64,
+        seconds: start.elapsed().as_secs_f64(),
+    }
+}
+
 fn bench(a: &Args) -> Result<(), String> {
     let spec =
         Spec::from_json(&fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?)?;
     let seconds: f64 = a.num("seconds", 30.0)?;
     let warmup: f64 = a.num("warmup", 10.0)?;
+    let players = players(a)?;
+    let max_decisions: usize = a.num("max-decisions", 50_000_000)?;
     let buckets = Arc::new(Buckets::load(&spec.abstraction).map_err(|e| e.to_string())?);
     let threads: Vec<usize> = a
         .get("threads")
@@ -319,25 +376,38 @@ fn bench(a: &Args) -> Result<(), String> {
         .map(|t| t.parse().map_err(|_| format!("--threads: {t:?}")))
         .collect::<Result<_, _>>()?;
     for t in threads {
-        let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
         let mut cfg = spec.training.mccfr_config();
         cfg.threads = t;
-        let mut solver = Mccfr::new(game, cfg);
-        // Warm up: the first iterations mostly add information sets.
-        let start = Instant::now();
-        let mut chunk = 1_000u64;
-        while start.elapsed().as_secs_f64() < warmup {
-            solver.run(chunk);
-            chunk = (chunk * 2).min(200_000);
-        }
-        let (it0, nodes0) = (solver.iterations(), solver.nodes_touched());
-        let start = Instant::now();
-        while start.elapsed().as_secs_f64() < seconds {
-            solver.run(chunk);
-        }
-        let s = start.elapsed().as_secs_f64();
-        let it = (solver.iterations() - it0) as f64;
-        let memory = solver.memory();
+        let (timing, memory, table) = match players {
+            None => {
+                let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
+                let mut solver = Mccfr::new(game, cfg);
+                (
+                    time(&mut solver, seconds, warmup),
+                    solver.memory(),
+                    json!(null),
+                )
+            }
+            Some(n) => {
+                let menus = table_menus(&spec.menu)?;
+                let game = TableGame::new(n, spec.stack_bb, &menus, buckets.clone(), max_decisions)
+                    .map_err(|e| e.to_string())?;
+                let root = table_root(n, spec.stack_bb).map_err(|e| e.to_string())?;
+                let uniform: f64 = (0..n).map(|p| uniform_traversal(&root, &menus, p)).sum();
+                let table = json!({
+                    "players": n,
+                    "tree_bytes": game.tree().bytes(),
+                    "info_sets_in_game": game.info_sets() as f64,
+                    // A traversal passes n + 3 chance nodes (each seat's cards, the flop,
+                    // the turn, the river) before the betting starts.
+                    "chance_nodes_per_iteration": (n * (n + 3)) as f64,
+                    "betting_nodes_per_iteration_uniform": uniform,
+                });
+                let mut solver = Mccfr::new(game, cfg);
+                (time(&mut solver, seconds, warmup), solver.memory(), table)
+            }
+        };
+        let (it, s) = (timing.iterations, timing.seconds);
         let line = json!({
             "command": "bench",
             "spec": spec,
@@ -346,10 +416,13 @@ fn bench(a: &Args) -> Result<(), String> {
             "seconds": s,
             "iterations_per_second": it / s,
             "iterations_per_second_per_thread": it / s / t as f64,
-            "nodes_per_second": (solver.nodes_touched() - nodes0) as f64 / s,
-            "warmup_iterations": it0,
+            "nodes_per_second": timing.nodes / s,
+            "nodes_per_iteration": timing.nodes / it,
+            "warmup_iterations": timing.warmup_iterations,
             "info_sets": memory.info_sets,
+            "slots": memory.slots,
             "bytes_per_info_set": memory.bytes_per_info_set(),
+            "table": table,
         });
         append(a.get("out"), &line)?;
     }
@@ -359,12 +432,15 @@ fn bench(a: &Args) -> Result<(), String> {
 fn size(a: &Args) -> Result<(), String> {
     let stack: u32 = a.num("stack", 200)?;
     let name = a.need("menu")?;
-    let menus = menu(name).ok_or_else(|| format!("unknown menu {name:?}"))?;
     let b: u64 = a.num("buckets", 200)?;
+    let buckets = [169, b, b, b];
+    if let Some(players) = players(a)? {
+        return table_size(a, players, stack, name, buckets);
+    }
+    let menus = menu(name).ok_or_else(|| format!("unknown menu {name:?}"))?;
     let size = GameConfig::new(stack, menus)
         .tree_size()
         .map_err(|e| e.to_string())?;
-    let buckets = [169, b, b, b];
     let info_sets = size.info_sets(buckets);
     let slots = size.regrets(buckets);
     let line = json!({
@@ -378,6 +454,64 @@ fn size(a: &Args) -> Result<(), String> {
         "info_sets_by_street": (0..4).map(|s| (size.decisions[s] * buckets[s] as u128) as f64).collect::<Vec<_>>(),
         "slots": slots as f64,
         "slots_per_info_set": slots as f64 / info_sets as f64,
+    });
+    append(a.get("out"), &line)
+}
+
+/// `size --players N`: the table game's counts and the memory a run of it would take.
+///
+/// The memory figures follow `cfr` as it is: 4 bytes of regret and 8 of strategy sum a slot
+/// (`compact_scale` set), and a key index of 16-byte cells that doubles when it is three
+/// quarters full (so 21 to 43 bytes an information set on a fresh run; a resumed run sizes
+/// it at 2 to 4 cells an information set, 32 to 64 bytes). "dense" is the layout Pluribus
+/// used, not built: regrets only (4 bytes a slot) in arrays laid out by the tree, so no
+/// index, with strategy sums (8 bytes) kept preflop only.
+fn table_size(
+    a: &Args,
+    players: usize,
+    stack: u32,
+    name: &str,
+    buckets: [u64; 4],
+) -> Result<(), String> {
+    let menus = table_menus(name)?;
+    menus.validate().map_err(|e| format!("{name}: {e:?}"))?;
+    let root = table_root(players, stack).map_err(|e| e.to_string())?;
+    let start = Instant::now();
+    let size = count_table(&root, &menus);
+    let uniform: f64 = (0..players)
+        .map(|p| uniform_traversal(&root, &menus, p))
+        .sum();
+    let seconds = start.elapsed().as_secs_f64();
+    let t = &size.tree;
+    let info_sets = size.info_sets(buckets) as f64;
+    let slots = size.slots(buckets) as f64;
+    let preflop_slots = (t.actions[0] * buckets[0] as u128) as f64;
+    let gb = |bytes: f64| (bytes / 1e7).round() / 100.0;
+    let line = json!({
+        "command": "size",
+        "players": players,
+        "stack_bb": stack,
+        "menu": name,
+        "buckets": buckets,
+        "decision_points": t.decisions.map(|x| x as f64),
+        "actions": t.actions.map(|x| x as f64),
+        "info_sets": info_sets,
+        "info_sets_by_street": (0..4).map(|s| (t.decisions[s] * buckets[s] as u128) as f64).collect::<Vec<_>>(),
+        "slots": slots,
+        "slots_per_info_set": slots / info_sets,
+        "multiway_share": size.multiway_slots(buckets) as f64 / slots,
+        "actions_by_players_in": (0..4).map(|s| size.actions_by_players[s][2..].iter().map(|&x| x as f64).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        "street_starts": size.starts.map(|s| s.iter().sum::<u64>()),
+        "betting_nodes_per_iteration_uniform": uniform,
+        "memory_gb": {
+            "regrets_and_sums": gb(12.0 * slots),
+            "index_fresh": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
+            "index_resumed": [gb(32.0 * info_sets), gb(64.0 * info_sets)],
+            "dense": gb(4.0 * slots + 8.0 * preflop_slots),
+            "checkpoint_file": gb(19.0 * info_sets + 12.0 * slots),
+            "strategy_file": gb(2.0 * slots),
+        },
+        "seconds": seconds,
     });
     append(a.get("out"), &line)
 }
@@ -814,5 +948,83 @@ mod tests {
         );
         assert_eq!(s.upto(500_000), vec![500_000]);
         assert_eq!(stage_name(2_000_000), "strategy-2000000.bps");
+    }
+
+    fn args(items: &[&str]) -> Args {
+        Args::parse(&items.iter().map(|s| s.to_string()).collect::<Vec<_>>()).unwrap()
+    }
+
+    #[test]
+    fn table_menus_and_players_are_read() {
+        assert_eq!(
+            table_menus("six-lean"),
+            Ok(TableMenus::by_name("six-lean").unwrap())
+        );
+        assert_eq!(
+            table_menus("standard"),
+            Ok(TableMenus::from_menus(&menu("standard").unwrap()))
+        );
+        assert!(table_menus("six-huge").is_err());
+        assert_eq!(players(&args(&[])), Ok(None));
+        assert_eq!(players(&args(&["--players", "6"])), Ok(Some(6)));
+        for bad in ["1", "7", "six"] {
+            assert!(players(&args(&["--players", bad])).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn size_of_a_table_game_counts_it_and_its_memory() {
+        let dir = std::env::temp_dir().join(format!("blueprint-size-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let out = dir.join("size.jsonl");
+        let out_s = out.to_str().unwrap();
+        let a = args(&[
+            "--players",
+            "6",
+            "--stack",
+            "100",
+            "--menu",
+            "six-test",
+            "--out",
+            out_s,
+        ]);
+        size(&a).unwrap();
+        // The heads-up form of the same command still counts the heads-up game.
+        size(&args(&[
+            "--stack", "20", "--menu", "standard", "--out", out_s,
+        ]))
+        .unwrap();
+        let lines: Vec<serde_json::Value> = fs::read_to_string(&out)
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        fs::remove_dir_all(&dir).unwrap();
+        let six = &lines[0];
+        // The figures abstract_game's test pins for six-test at 100bb and 200 buckets.
+        assert_eq!(six["players"], 6);
+        assert_eq!(six["info_sets"], 11_145_292.0);
+        assert_eq!(
+            six["decision_points"],
+            json!([668.0, 1684.0, 23790.0, 29688.0])
+        );
+        let slots = six["slots"].as_f64().unwrap();
+        let info = six["info_sets"].as_f64().unwrap();
+        let m = &six["memory_gb"];
+        let near =
+            |x: &serde_json::Value, want: f64| (x.as_f64().unwrap() - want / 1e9).abs() < 0.006;
+        assert!(near(&m["regrets_and_sums"], 12.0 * slots));
+        assert!(near(&m["strategy_file"], 2.0 * slots));
+        assert!(near(&m["checkpoint_file"], 19.0 * info + 12.0 * slots));
+        assert!(near(&m["index_fresh"][0], 21.3 * info));
+        let share = six["multiway_share"].as_f64().unwrap();
+        assert!(share > 0.5 && share < 0.8, "{share}");
+        assert!(six["betting_nodes_per_iteration_uniform"].as_f64().unwrap() > 6.0);
+        let hu = &lines[1];
+        assert!(hu.get("players").is_none());
+        let want = GameConfig::new(20, menu("standard").unwrap())
+            .tree_size()
+            .unwrap();
+        assert_eq!(hu["info_sets"], want.info_sets([169, 200, 200, 200]) as f64);
     }
 }
