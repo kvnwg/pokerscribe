@@ -33,3 +33,9 @@ TexasSolver*/
 # (the default place is ~/.config/pokerscribe/cloud.env; see tools/cloud/README.md)
 tools/cloud/settings.env
 tools/cloud/*.local.env
+
+# vision package builds
+vision/build/
+vision/*.egg-info/
+# vision benchmark example reports: pictures, rebuilt by vision/bench/run.py --examples
+docs/research/runs/vision/*_examples/

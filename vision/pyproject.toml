@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pokerscribe-vision"
+dynamic = ["version"]
+description = "Reads poker table pictures into typed, located, confidence-scored detections"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+# The core (engine, schema, validation, evaluation, mock backends) needs only numpy.
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+# diagnostics (annotated pictures) and the classic backend
+cv = ["opencv-python>=4.8"]
+# the classic backend runs PokerScribe's reader (app/vision, app/recognition), which is not
+# part of this distribution yet: see README.md, "Extraction"
+ocr = ["rapidocr_onnxruntime>=1.2.3"]
+test = ["pytest>=7", "jsonschema>=4.18"]
+
+[project.scripts]
+pokerscribe-vision = "pokerscribe_vision.__main__:main"
+
+[tool.setuptools]
+packages = ["pokerscribe_vision", "pokerscribe_vision.backends"]
+
+[tool.setuptools.package-data]
+pokerscribe_vision = ["schemas/*.json"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pokerscribe_vision.version.__version__" }

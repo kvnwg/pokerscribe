@@ -1,0 +1,73 @@
+"""Command line.
+
+    python -m pokerscribe_vision read IMAGE [--backend classic] [--config cfg.json]   # FrameResult JSON
+    python -m pokerscribe_vision diagnose IMAGE --out DIR [--truth truth.json]         # HTML report
+    python -m pokerscribe_vision schema                                                # the JSON Schema
+    python -m pokerscribe_vision version
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from . import SCHEMA_PATH, SCHEMA_VERSION, VisionConfig, __version__, create_engine
+
+
+def _engine(args):
+    cfg = VisionConfig.load(args.config) if args.config else VisionConfig()
+    if args.command == "diagnose":
+        cfg.debug = True
+    return create_engine(args.backend, cfg)
+
+
+def _image(path: str):
+    import cv2
+
+    img = cv2.imread(path, cv2.IMREAD_COLOR)
+    if img is None:
+        sys.exit(f"could not read the image {path}")
+    return img
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m pokerscribe_vision")
+    sub = ap.add_subparsers(dest="command", required=True)
+    for name in ("read", "diagnose"):
+        p = sub.add_parser(name)
+        p.add_argument("image")
+        p.add_argument("--backend", default="classic")
+        p.add_argument("--config", help="VisionConfig as JSON")
+        if name == "diagnose":
+            p.add_argument("--out", required=True)
+            p.add_argument("--truth", help="truth JSON for this image (evaluation.py)")
+        else:
+            p.add_argument("--no-text", action="store_true", help="leave out the raw OCR lines")
+    sub.add_parser("schema")
+    sub.add_parser("version")
+    args = ap.parse_args(argv)
+
+    if args.command == "version":
+        print(f"pokerscribe_vision {__version__} ({SCHEMA_VERSION})")
+        return 0
+    if args.command == "schema":
+        print(SCHEMA_PATH.read_text())
+        return 0
+    engine = _engine(args)
+    if args.command == "read" and args.no_text:
+        engine.config.include_text = False
+    img = _image(args.image)
+    frame = engine.recognize(img, frame_id=args.image, source={"kind": "file", "path": args.image})
+    if args.command == "read":
+        print(json.dumps(frame.to_dict(), indent=1))
+        return 0 if not frame.errors else 1
+    from .diagnostics import write_report
+
+    truth = json.load(open(args.truth)) if args.truth else None
+    path = write_report(args.out, img, frame, truth)
+    print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

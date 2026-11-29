@@ -1,0 +1,120 @@
+# pokerscribe_vision
+
+Reads a picture of a poker table and returns what is on it as typed detections: each with a
+type, a value, a box, a confidence, a timestamp, a validation status and its errors. Version
+0.1.0, frame format `pokerscribe.vision.frame/1`.
+
+The package reads only the pictures it is handed. It captures no screen, clicks nothing and
+sends nothing anywhere; where pictures come from, and whether reading them is allowed, is
+decided by the program that calls it (PokerScribe's rule 4, `docs/research/README.md`). It
+has no dependency on the strategy side of PokerScribe (advice, solvers, the Rust engine), and
+its core needs only numpy.
+
+The design, the audit it came from and the roadmap: `docs/research/VISION_ENGINE.md`.
+
+## Use
+
+```python
+import cv2
+from pokerscribe_vision import VisionConfig, create_engine
+
+engine = create_engine("classic", VisionConfig(min_confidence=0.70))
+frame = engine.recognize(cv2.imread("table.png"), source={"kind": "fixture", "name": "table.png"})
+
+frame.value("pot")                 # 30.0, or None when unknown
+frame.values("board_card")         # ["2c", "7d", "Js"]
+frame.value("stack", seat=1)       # chips behind seat 1
+frame.valid                        # every consistency check passed
+frame.to_dict()                    # JSON, see pokerscribe_vision/schemas/frame.schema.json
+```
+
+From the command line (run from `vision/`, or with `vision/` on `PYTHONPATH`; the classic
+backend also needs the repository root on it):
+
+```bash
+python -m pokerscribe_vision read table.png
+```
+
+```bash
+python -m pokerscribe_vision diagnose table.png --out report/ --truth truth.json
+```
+
+```bash
+python -m pokerscribe_vision schema
+```
+
+## Public API
+
+Everything listed here is stable within a major version; anything else is internal.
+
+| Name | What it is |
+| --- | --- |
+| `create_engine(backend="classic", config=None, **kw)` | An engine on a backend given by name or as an object |
+| `VisionEngine(backend, config=None, clock=time.time)` | `recognize(image, frame_id=None, source=None) -> FrameResult`. Never raises for a bad picture or a failing backend: `frame.errors` says what happened |
+| `VisionConfig` | `min_confidence` (0.70), `type_thresholds` (per element type; raw text 0, names 0.5), `include_text`, `debug`, `validate`, `ocr_engine`, `learned_cards_dir`, `backend_options`. `load`/`save` JSON |
+| `Backend` (protocol) | `name`, `version`, `detect(image, config) -> BackendOutput`. Any object with these works |
+| `BackendOutput` | `detections`, `timings`, `warnings`, `debug`, `native` |
+| `FrameResult` | `detections`, `image_size`, `frame_id`, `timestamp`, `backend`, `backend_version`, `engine_version`, `schema_version`, `timings`, `checks`, `warnings`, `errors`, `source`, `debug`, `native` (the backend's own result, not serialised). Queries: `of_type`, `for_seat`, `value`, `values`, `seats`, `valid`. `to_dict` / `from_dict` |
+| `Detection` | `type`, `value`, `confidence` (0 to 1), `bbox`, `status`, `seat`, `guess`, `errors`, `attributes`, `source`, `timestamp`, `id`; `known` |
+| `ElementType` | `text`, `hero_card`, `board_card`, `shown_card`, `seat`, `player_name`, `stack`, `bet`, `seat_state`, `last_action`, `pot`, `blinds`, `dealer_button`, `acting_seat`, `hero_to_act`, `action_button`, `hand_id`, `player_picture` |
+| `Status` | `valid`, `low_confidence` (value None, guess kept), `unreadable` (value None), `invalid` (a check failed; value kept for inspection) |
+| `score_frame(frame, truth)`, `score_frames(pairs)` | Correct, incorrect, missed and false positives per category, with precision and recall |
+| `SCHEMA_PATH`, `SCHEMA_VERSION`, `__version__` | The JSON Schema file and the versions |
+
+Values by type: cards are codes like `"As"`; `stack`, `bet` and `pot` are numbers as drawn on
+the table (no unit conversion); `seat`, `dealer_button` and `acting_seat` are seat indices
+(your seat first, then clockwise, as read); `blinds` is `[small, big]`; actions are
+`{"kind", "amount"}`; `pot.attributes.includes_bets` says whether the bets in front are in it.
+
+Rules every backend's output goes through (`engine.py`, `validation.py`):
+
+- a value below its threshold is not a value: it becomes `None`, status `low_confidence`, the
+  best guess kept in `guess` for a person to look at;
+- nothing read means `None` and `unreadable`, never a filled-in value; hidden cards are never
+  inferred;
+- a failed consistency check marks the detections it concerns `invalid` and says why.
+
+## Backends
+
+- `classic`: PokerScribe's current reader (`app/vision`, `app/recognition`: card templates,
+  OCR, layout analysis) behind this API. `frame.native` is the reader's own
+  `RecognitionResult`, so the app gets its `GameState` from the same read.
+- `mock`: returns given detections, or replays an exported `frame.json`
+  (`MockBackend.from_frame`). `FailingBackend` always raises. For tests of anything that
+  consumes frames: no OpenCV, OCR or app needed.
+- Your own: any object with `name`, `version` and `detect`, passed to `create_engine`, or
+  registered by name with `pokerscribe_vision.backends.register("name", "module:Class")`.
+
+## Tests and benchmark
+
+```bash
+python -m pytest vision/tests
+```
+
+Unit tests on mock backends (schema, engine, checks, scoring, report, command line), a check
+in a fresh interpreter that the core loads without the app or OpenCV and that the classic
+backend loads nothing of the strategy side, and integration tests of the classic backend on
+our own demo table, including that its values equal the app's `GameState` from the same read.
+
+```bash
+python vision/bench/run.py --out docs/research/runs/vision/NAME --examples 4
+```
+
+Draws synthetic tables with their truth (`vision/bench/corpus.py`, from the app's demo table)
+in three suites, `base`, `unseen` (layouts never used in reader development) and `degraded`
+(low contrast, blur, noise, heavy JPEG), and writes accuracy per category, latency (mean, p95),
+CPU and memory to `NAME.json` and `NAME.md`. Same seed, same pictures. The baseline:
+`docs/research/runs/vision/baseline.md`.
+
+## Extraction
+
+The package is laid out to move to its own repository: `vision/` has its own
+`pyproject.toml`, version, changelog, tests and benchmark. What still ties it to PokerScribe:
+
+1. The classic backend imports the reader from `app/vision` and `app/recognition` (and
+   `app/state` for the reader's data types). To extract, those modules move in behind
+   `backends/classic.py`, which already isolates them; nothing else changes.
+2. The benchmark's corpus draws with `app/tests/demo_table.py` and `app/tests/synthetic.py`;
+   they would move with it, or the corpus would be exported once as files.
+3. The integration tests read the app's `GameState` to check backward compatibility; that
+   check stays in PokerScribe.

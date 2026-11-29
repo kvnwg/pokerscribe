@@ -166,6 +166,8 @@ Measured on synthetic tables whose card fonts were deliberately excluded from th
 - **Built-in 247 deck** (real 247 Free Poker boards and hands from 10 screenshots the deck was not built from, read at 55 to 160% of the original size): at 85 to 115% (the size of a normal browser window) 97% of cards were read exactly from the first hand without asking, and 90% over all sizes; **none were wrong**. The rest are asked once. A full hand (preflop to river) read end to end: every card, pot, stack and bet right on every street. On other card styles it adds no wrong reads: 0 wrong out of 800 cards from six unseen decks before teaching, 0 of 2,250 after teaching, and 0 of 2,250 with only half of a deck taught (the state a new site is in while it learns).
 - **Whole tables**: 6- and 9-handed, preflop to river, overlapping hole cards, four-colour decks, scaled and JPEG-compressed images, plus checks that unreadable cards and an erased pot become UNKNOWN rather than invented.
 
+- **Vision benchmark** (`python vision/bench/run.py`, 384 synthetic pictures with their truth, scored per element): see `docs/research/runs/vision/baseline.md`. Layouts never used in development and degraded pictures (low contrast, blur, noise, heavy JPEG) read worse than the demo layouts; `docs/research/VISION_ENGINE.md` lists where.
+
 Real clients will differ from synthetic tables. Review the values for your first sessions and correct the cards; that is also what teaches the recognizer your deck.
 
 ## How the instruction is decided
@@ -226,6 +228,10 @@ app/
                      every step, dry run, emergency stop, a log. No system pointer or keyboard
                      (docs/research/INTERACT.md)
   tests/             test suite, the synthetic table renderer and the demo table (several layouts)
+vision/              pokerscribe_vision, the vision engine as a package of its own: a versioned
+                     API and JSON schema in front of the reader above, consistency checks,
+                     scoring against the truth, a diagnostic report, its own tests and a
+                     synthetic benchmark (vision/README.md, docs/research/VISION_ENGINE.md)
 engine/              the Rust core (a Cargo workspace): CFR, toy games, the rules engine,
                      the hand evaluator, the river and turn solver (subgame-solve), and
                      crates/py, the Python module pokerscribe_engine.

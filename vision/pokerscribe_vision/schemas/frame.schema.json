@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokerscribe.local/schemas/vision/frame/1",
+  "title": "PokerScribe vision frame",
+  "description": "What the vision engine read from one image (pokerscribe_vision.schema.FrameResult). Version pokerscribe.vision.frame/1.",
+  "type": "object",
+  "required": ["schema_version", "engine_version", "backend", "backend_version", "frame_id", "timestamp",
+               "image", "detections", "checks", "valid", "timings", "warnings", "errors", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "pokerscribe.vision.frame/1"},
+    "engine_version": {"type": "string"},
+    "backend": {"type": "string"},
+    "backend_version": {"type": "string"},
+    "frame_id": {"type": "string"},
+    "timestamp": {"type": "number", "minimum": 0},
+    "image": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {"width": {"type": "integer", "minimum": 0}, "height": {"type": "integer", "minimum": 0}}
+    },
+    "detections": {"type": "array", "items": {"$ref": "#/$defs/detection"}},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "valid": {"type": "boolean"},
+    "timings": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "source": {"type": "object"},
+    "debug": {"type": "object"}
+  },
+  "$defs": {
+    "bbox": {
+      "description": "left, top, width, height in the input image's pixels",
+      "type": "array",
+      "items": {"type": "integer"},
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "card": {"type": "string", "pattern": "^[2-9TJQKA][shdc]$"},
+    "amount": {"type": "number", "minimum": 0},
+    "action": {
+      "type": "object",
+      "required": ["kind", "amount"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["fold", "check", "call", "bet", "raise", "all-in"]},
+        "amount": {"anyOf": [{"$ref": "#/$defs/amount"}, {"type": "null"}]}
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["name", "passed", "detail", "detections"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "passed": {"type": "boolean"},
+        "detail": {"type": "string"},
+        "detections": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "detection": {
+      "type": "object",
+      "required": ["id", "type", "value", "confidence", "bbox", "status", "seat", "errors", "attributes", "source",
+                   "timestamp"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "type": {"enum": ["text", "hero_card", "board_card", "shown_card", "seat", "player_name", "stack", "bet",
+                          "seat_state", "last_action", "pot", "blinds", "dealer_button", "acting_seat",
+                          "hero_to_act", "action_button", "hand_id", "player_picture"]},
+        "value": {},
+        "guess": {},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "bbox": {"anyOf": [{"$ref": "#/$defs/bbox"}, {"type": "null"}]},
+        "status": {"enum": ["valid", "low_confidence", "unreadable", "invalid"]},
+        "seat": {"type": ["integer", "null"], "minimum": 0},
+        "errors": {"type": "array", "items": {"type": "string"}},
+        "attributes": {"type": "object"},
+        "source": {"type": "string"},
+        "timestamp": {"type": ["number", "null"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"enum": ["low_confidence", "unreadable"]}}},
+         "then": {"properties": {"value": {"type": "null"}}}},
+        {"if": {"properties": {"type": {"enum": ["hero_card", "board_card", "shown_card"]}}},
+         "then": {"properties": {"value": {"anyOf": [{"$ref": "#/$defs/card"}, {"type": "null"}]}}}},
+        {"if": {"properties": {"type": {"enum": ["stack", "bet", "pot"]}}},
+         "then": {"properties": {"value": {"anyOf": [{"$ref": "#/$defs/amount"}, {"type": "null"}]}}}},
+        {"if": {"properties": {"type": {"enum": ["seat", "dealer_button", "acting_seat"]}}},
+         "then": {"properties": {"value": {"type": ["integer", "null"], "minimum": 0}}}},
+        {"if": {"properties": {"type": {"enum": ["text", "player_name", "hand_id"]}}},
+         "then": {"properties": {"value": {"type": ["string", "null"]}}}},
+        {"if": {"properties": {"type": {"const": "hero_to_act"}}},
+         "then": {"properties": {"value": {"type": ["boolean", "null"]}}}},
+        {"if": {"properties": {"type": {"const": "seat_state"}}},
+         "then": {"properties": {"value": {"enum": ["in_hand", "folded", "all_in", "sitting_out", null]}}}},
+        {"if": {"properties": {"type": {"enum": ["last_action", "action_button"]}}},
+         "then": {"properties": {"value": {"anyOf": [{"$ref": "#/$defs/action"}, {"type": "null"}]}}}},
+        {"if": {"properties": {"type": {"const": "blinds"}}},
+         "then": {"properties": {"value": {"anyOf": [
+           {"type": "array", "items": {"$ref": "#/$defs/amount"}, "minItems": 2, "maxItems": 2},
+           {"type": "null"}]}}}},
+        {"if": {"properties": {"type": {"const": "player_picture"}}},
+         "then": {"properties": {"value": {"type": "null"}}}},
+        {"if": {"properties": {"type": {"enum": ["seat", "player_name", "stack", "bet", "seat_state", "last_action"]}}},
+         "then": {"properties": {"seat": {"type": "integer"}}}}
+      ]
+    }
+  }
+}

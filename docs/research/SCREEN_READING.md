@@ -213,6 +213,13 @@ level number beside every name, toward the middle). And eight, an eight-seat tab
     python tools/selftest.py --hands 20 --seed 3 --drop 0.1 --out "<folder for examples>"
     python tools/selftest.py --players 8 --layouts eight,ninemax,avatars,stock,portrait --hands 20 --seed 30 --drop 0.15
 
+## Measured per element
+
+The vision engine package (`vision/`, `docs/research/VISION_ENGINE.md`) scores every element
+the reader returns against the truth on synthetic pictures, including layouts never used in
+development and degraded pictures: `python vision/bench/run.py`. Baseline (29 Nov):
+`docs/research/runs/vision/baseline.md`.
+
 ## Next
 
 The two missing checks (step 10: "Total pot = Pot + bets" and the Call amount don't block
