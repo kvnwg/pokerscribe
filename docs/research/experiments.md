@@ -3881,8 +3881,19 @@ one seat, and a summary of section 5's five decisions. Kevin launches it from hi
 exited 75 at once and the restart ran only the steps not done, and the run's checkpoint was
 never changed after training. `runs/phase8/README.md`, "The calibration as built", with four
 notes: the huge-pages rule may be noisy, G3's measure needs settling before the gate, the quota
-needs 128 C4A CPUs while a Phase 7 machine is live, and the full run's cap is the calibration's
+needs 128 C4A CPUs while the Phase 7 checks machine is live (136 with the Slumbot one too), and the full run's cap is the calibration's
 cost plus $55 (`launch --force` in the same run folder).
+
+- **Amended before any run (29 Nov 2026, the manager session): G3's measure.** As pre-registered,
+  G3 played BR6 among five of the file in the duplicate arena, 20,000 deals on seeds 8401 on,
+  judged on the paired difference. What was built can't run that: a one-seat response
+  (`respond --seat K`) holds one seat's strategy while the arena moves every agent through
+  every seat, and no tool gives results deal by deal. G3 is now option A of
+  `runs/phase8/README.md`, "G3's measure": per file, six one-seat responses of 10 minutes each
+  (training seed 1), each measured by `respond-value --seat K` on seed 8401 + K, the six seats'
+  mean judged unpaired at 2.5 SE, H = 1M hands a seat unless the calibration's one-seat SE says
+  more; repeat on training seed 2 and value seeds 8451 + K. The budget (an hour a file) and the
+  gate's cost are unchanged; nothing else changes.
 
 ## Research notes (paraphrased, with sources)
 

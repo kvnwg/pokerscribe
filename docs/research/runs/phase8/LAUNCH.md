@@ -74,13 +74,24 @@ one.
   gcloud storage ls "gs://$B/runs/six-lean-1/" 2>/dev/null | wc -l       # 0
   ```
   Not 0: stop and ask Kevin.
-- `python -m tools.cloud --settings "$S" leftovers`: only the bucket, and the Phase 7 runs'
-  machines and disks (`ps-hu-phase7-...`) if they are live, may be listed. Anything named
-  `ps-six-lean-1`, or anything else: stop and ask Kevin.
-- `python -m tools.cloud --settings "$S" check` must end with "all checks passed". It prints the
-  C4A CPU quota in us-central1. This machine needs 64 of it; if a Phase 7 machine is live
-  (`leftovers` above), it holds 64 more, so the quota must be 128 or more. Less: stop and tell
-  Kevin the calibration waits until the Phase 7 run ends (or for a quota increase).
+- `python -m tools.cloud --settings "$S" leftovers`: only these may be listed: the bucket, and
+  the live Phase 7 runs' machines and their disks, each disk named as its machine:
+  `ps-hu-phase7-checks` (a c4a-highcpu-64, the checks run, which may well be live) and
+  `ps-hu-phase7-slumbot` (a c4a-highmem-8). `(this run)` marks every machine these tools made,
+  so a Phase 7 machine may carry it too: that alone is not a stop. Write down each live Phase 7
+  machine and its type for the next check. Anything named `ps-six-lean-1`, or anything else (a
+  machine or disk with another name, a static IP, a snapshot, an image): stop and ask Kevin.
+- `python -m tools.cloud --settings "$S" check` must end with "all checks passed". Then read its
+  C4A CPU quota line for us-central1. This machine needs 64:
+  - "C4A CPU quota in us-central1 has room for 64 vCPUs": the usage was read, live machines
+    included, so it is enough.
+  - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 64 vCPUs if no other C4A
+    machine runs (usage not read)": `check` passes on N of 64 or more even with a Phase 7
+    machine live. N must be 64 plus the CPUs of every live machine you wrote down (64 for
+    `ps-hu-phase7-checks`, 8 for `ps-hu-phase7-slumbot`): 128 with the checks machine, 136
+    with both.
+  - Less, or the quota not read: stop and tell Kevin the calibration waits until the Phase 7
+    run ends (or for a quota increase).
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-highcpu-64, SPOT, a
   350 GB Hyperdisk Balanced at 4,000 IOPS and 1,000 MiB/s, a build-mode bundle with
   `config/calibration.json` and its trainer files (the job's Python files, the k200 tables and
