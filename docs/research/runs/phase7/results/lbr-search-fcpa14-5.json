@@ -1,0 +1,33 @@
+{
+  "agent": "search",
+  "hands": 1000,
+  "lbr_bb_per_100": -176.281,
+  "paper": "fcpa, rounds 1-4",
+  "se": 101.65351621954635,
+  "seconds": 323.319117418,
+  "seed": 7305,
+  "setting": "fcpa14",
+  "solves": {
+    "flop": {
+      "resolves": 277,
+      "solve_ms_max": 287787.324296,
+      "solve_ms_p50": 1966.6635449999999,
+      "solve_ms_p95": 6107.031369,
+      "solves": 1068
+    },
+    "river": {
+      "resolves": 70,
+      "solve_ms_max": 303.695555,
+      "solve_ms_p50": 59.7857,
+      "solve_ms_p95": 212.91744200000002,
+      "solves": 363
+    },
+    "turn": {
+      "resolves": 145,
+      "solve_ms_max": 34792.782792,
+      "solve_ms_p50": 8733.035095,
+      "solve_ms_p95": 27273.435231,
+      "solves": 604
+    }
+  }
+}

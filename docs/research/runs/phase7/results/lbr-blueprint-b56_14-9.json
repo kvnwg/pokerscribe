@@ -1,0 +1,11 @@
+{
+  "agent": "blueprint",
+  "hands": 1000,
+  "lbr_bb_per_100": 558.63,
+  "paper": "56 bets, rounds 1-4",
+  "se": 113.09793495897287,
+  "seconds": 0.040856894,
+  "seed": 7409,
+  "setting": "b56_14",
+  "solves": {}
+}

@@ -1,0 +1,118 @@
+{
+  "adjusted_hands": 10,
+  "agents": [
+    "search",
+    "blueprint"
+  ],
+  "aivat_scoring": "AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop)",
+  "config": {
+    "aivat": {
+      "boards": 2000,
+      "facing": "minimum-defense"
+    },
+    "all_in_equity": true,
+    "ante": 0,
+    "big_blind": 100,
+    "deals": 2000,
+    "duplicate": true,
+    "lineup": [
+      0,
+      1
+    ],
+    "max_runouts": 10000,
+    "seed": 7706,
+    "shared_randomness": false,
+    "small_blind": 50,
+    "stack": 20000,
+    "threads": 0
+  },
+  "deals": 2000,
+  "format": "pokerscribe-arena/1",
+  "hands": 4000,
+  "players": 2,
+  "replays_per_deal": 2,
+  "results": [
+    {
+      "actual_bb_per_100": 46.039,
+      "actual_se": 25.035620651188083,
+      "agent": "search",
+      "aivat": {
+        "bb_per_100": 19.27594255452015,
+        "corrected_decisions": 9890,
+        "minus_main": -23.255481687904087,
+        "minus_main_se": 19.233351844881806,
+        "se": 16.33021729951239,
+        "se_ratio": 0.6674966542051961,
+        "unexplained_decisions": 0,
+        "unknown_decisions": 0
+      },
+      "bb_per_100": 42.53142424242425,
+      "by_seat": [
+        {
+          "bb_per_100": 30.224303030303027,
+          "hands": 2000,
+          "position": "BTN/SB",
+          "se": 39.59337218602464,
+          "seat": 0
+        },
+        {
+          "bb_per_100": 54.838545454545454,
+          "hands": 2000,
+          "position": "BB",
+          "se": 43.92851880416317,
+          "seat": 1
+        }
+      ],
+      "hands": 4000,
+      "illegal_actions": 0,
+      "index": 0,
+      "plain_se": 31.79099595562732,
+      "se": 24.464867646351223,
+      "seats": 1
+    },
+    {
+      "actual_bb_per_100": -46.039,
+      "actual_se": 25.035620651188083,
+      "agent": "blueprint",
+      "aivat": {
+        "bb_per_100": -19.275942554520153,
+        "corrected_decisions": 10025,
+        "minus_main": 23.255481687904098,
+        "minus_main_se": 19.233351844881803,
+        "se": 16.330217299512388,
+        "se_ratio": 0.6674966542051959,
+        "unexplained_decisions": 0,
+        "unknown_decisions": 0
+      },
+      "bb_per_100": -42.53142424242425,
+      "by_seat": [
+        {
+          "bb_per_100": -54.838545454545454,
+          "hands": 2000,
+          "position": "BTN/SB",
+          "se": 43.92851880416317,
+          "seat": 0
+        },
+        {
+          "bb_per_100": -30.224303030303034,
+          "hands": 2000,
+          "position": "BB",
+          "se": 39.59337218602464,
+          "seat": 1
+        }
+      ],
+      "hands": 4000,
+      "illegal_actions": 0,
+      "index": 1,
+      "plain_se": 31.79099595562732,
+      "se": 24.464867646351223,
+      "seats": 1
+    }
+  ],
+  "scoring": "all-in equity (at most 10000 boards)",
+  "timing": {
+    "hands_per_second": 3.2685196854819374,
+    "seconds": 1223.795597061,
+    "threads": 64
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "bounded": true,
+  "over": [],
+  "streets": {
+    "flop": {
+      "bound_ms": 40000.0,
+      "decisions": 140,
+      "max_ms": 5927.052578,
+      "within": true
+    },
+    "river": {
+      "bound_ms": 2000.0,
+      "decisions": 64,
+      "max_ms": 723.773571,
+      "within": true
+    },
+    "turn": {
+      "bound_ms": 65000.0,
+      "decisions": 96,
+      "max_ms": 14762.453323000002,
+      "within": true
+    }
+  }
+}

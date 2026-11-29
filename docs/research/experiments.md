@@ -3308,6 +3308,41 @@ other's seed. The clash is noted so that no one reads the two as the same run.
   search each), so the blueprint's actions against it are valued by the minimum defense
   frequency.
 
+## Phase 7: the gate run at 200 big blinds (28 to 29 Nov 2026)
+
+One tools/cloud job on a c4a-highcpu-64 Spot machine, as planned in "Phase 7: the plan at 200
+big blinds" (`runs/phase7/README.md`, `phase7.json`). It ran 17 h with no crash or restart and
+cost $24.72 of the $30 cap (the plan estimated 14 h and $21: a gate chunk of 2,000 deals took
+about 19 minutes, not 8). Raw results: `runs/phase7/results/` (the `.deals` files stay on
+Kevin's Mac and in the bucket). `gate.py` on them: "gate": "passes", no differences from the
+job's own reading, exit 0.
+
+| Match | Deals | AIVAT bb/100 | z | Plain bb/100 | z |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gate, search against it512M (seeds 7601 on) | 30,000 | +20.88 ± 3.94 | +5.30 | +19.71 ± 5.72 | +3.44 |
+| Repeat (seeds 7701 on) | 30,000 | +21.02 ± 4.14 | +5.07 | +20.37 ± 5.92 | +3.44 |
+| Variant `modicum` (reported) | 8,000 | +9.26 ± 7.94 | +1.17 | +2.02 ± 11.42 | +0.18 |
+| Variant `final` (reported) | 8,000 | +14.51 ± 7.71 | +1.88 | +23.96 ± 11.47 | +2.09 |
+
+- **The head-to-head condition passes**, read on AIVAT as pre-registered: z +5.30. The plain
+  figure passes too (z +3.44), and AIVAT minus plain is +1.17 ± 4.23, so the two agree. No
+  unexplained decisions, no illegal actions; AIVAT's SE ratio was 0.689 (0.700 on the repeat).
+- **The repeat on fresh seeds passes** (z +5.07), at nearly the same figure.
+- **LBR wins less against search** (reported, not judged): `fcpa14` +141.6 ± 35.6 against the
+  blueprint and -41.2 ± 33.9 against search (paired difference -182.9 ± 33.7, z -5.42);
+  `b56_14` +423.4 ± 33.2 and +236.5 ± 30.4 (-187.0 ± 33.9, z -5.51). With off-menu bets LBR
+  still wins a lot; before the flop the agent still maps off-menu raises to menu sizes, the
+  first thing to look at.
+- **The variants** were no better than the gate agent (`modicum` -11.63 ± 8.87, `final` -6.37
+  ± 8.66 against it, not paired).
+- **Decision time** on 4 threads (200 hands): p95 4.5 s on the flop, 13.5 s on the turn, 0.4 s
+  on the river, all inside their bounds. The run peaked at 40.3 GB of memory, so search as built
+  needs a large machine, not Kevin's 8 GB Mac.
+
+So search passes the gate's first condition and the promotion checks against the blueprint. The
+gate's other two conditions, a luck-adjusted Slumbot match and the GTO Wizard Benchmark, are
+still to plan and run.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 28 Nov 2026.
+history belongs in `experiments.md`, not here. Updated 29 Nov 2026.
 
 ## Standing rules (Kevin)
 
@@ -32,18 +32,15 @@ history belongs in `experiments.md`, not here. Updated 28 Nov 2026.
   by +16.3 ± 4.1, z +4.00). Cloud cost $4.67; only the checkpoint bucket is left (about $0.41 a
   month). Raw results in `runs/phase6/calibration/`; the entry is "Phase 6: the calibration
   run and the gate" in `experiments.md` (PR 47).
-- **Phase 7, planned, waiting on Kevin's cap** (28 Nov 2026). Merged: AIVAT in the arena (PR 52,
-  unbiased on its pre-registered checks) and the plan (PR 51, `runs/phase7/README.md`,
-  `phase7.json`, `gate.py`). Search with 16 lanes (both players pick at leaves) on it512M. The
-  whole run (leaf tables, bench, pilot, gate match, variants `modicum` and `final`, LBR, repeat) is
-  one tools/cloud job. The gate is read on AIVAT (z at least 2.5), the plain figure beside it, and
-  falls back to the plain figure if AIVAT is missing or a decision is unexplained. At 200bb AIVAT's
-  SE ratio was about 0.81 on 192 deals (0.61 at 20bb); the pilot measures it. LBR at about ±50
-  (`lbr.chunks` 10; 28 is ±30, 2 is ±110). Estimate 14 h, about $21; cap $30 in
-  `cloud.env.example` (±30: $36, cap $50; ±110: $14, cap $20). Nothing launched. Next: Kevin
-  picks the cap, "Phase 7 - 2" writes the paste brief, a local Claude session on his Mac (M3, 8 GB)
-  launches, watches and cleans up; then gate.py on the results.
-- **Phase 7 later work:** preflop search for off-tree raises, the Slumbot match, the GTO Wizard
+- **Phase 7, first gate condition passed** (29 Nov 2026). The cloud run (17 h, $24.72 of the
+  $30 cap, no crash) is done and cleaned up; only the bucket is left (about $0.86 a month, kept
+  for the leaf tables). Search beat it512M by +20.88 ± 3.94 bb/100 on AIVAT (z +5.30; plain
+  +19.71 ± 5.72), the repeat on seeds 7701 on gave z +5.07, and LBR won about 185 bb/100 less
+  against search in both settings. With off-menu bets LBR still wins +236.5. Results in
+  `runs/phase7/results/`, entry "Phase 7: the gate run" in `experiments.md`. Peak memory
+  40.3 GB, so search can't run on Kevin's 8 GB Mac as built. "Phase 7 - 6" is building preflop
+  search of off-menu raises (code only, no cloud).
+- **Phase 7 later work:** the Slumbot match, the GTO Wizard
   Benchmark (README "Decisions" for self-improvement, finer blueprint, value networks, safe
   exploitation). The stale branch `claude/phase7-plan-200bb-aivat-wip` can be deleted (the
   sessions' proxy refuses deletes).
