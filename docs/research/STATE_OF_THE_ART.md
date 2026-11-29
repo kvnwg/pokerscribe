@@ -146,7 +146,7 @@ are our guesses, stated so they can be checked.
 - **Exploiting real opponents** (**Kevin**: opponent modelling is shelved). Pluribus "plays a fixed
   strategy that does not adapt" [P]. Against weak play-money bots, a safe exploiter (Libratus's
   offensive self-improvement used a size's response only after the opponent used it 8 times in a
-  row [T]) would likely win more than equilibrium play. Rule 4 limits testing to our own bots,
+  row [T]) would likely win more than equilibrium play. Rule 4 limits testing to our own bots and environments that allow it,
   and there it is close to certain to help; whether it holds on 247 is untested.
 - **Better measurement.** Pluribus's 48 ± 25 mbb/g needed AIVAT on 10,000 hands [P]. With AIVAT,
   LBR and a learned best response [ABR] we can see gains Pluribus's team could not afford to

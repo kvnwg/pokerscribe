@@ -16,7 +16,7 @@ step"; read only what a step below needs.
 - Never raise `BUDGET_USD` (30). Never `resume` after the cap stops the run.
 - On anything unexpected, stop and ask Kevin. Don't stop, resume or delete anything he hasn't
   asked for here.
-- Don't commit or push. Rule 4 holds: nothing on live sites, nothing for real money.
+- Don't commit or push. Rule 4 holds: no automated play on live sites, nothing on a platform that hasn't allowed it.
 
 **1. Pull.** Nothing is built on the Mac: `tools/cloud` and `gate.py` are standard-library
 Python, and the rented machine builds the Rust job from this checkout's `engine/`, so the tree
