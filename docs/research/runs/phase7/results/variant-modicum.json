@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "flop_iterations": 400,
+    "leaf_choice": "opponent",
+    "play": "average",
+    "prune": 0.001,
+    "river_iterations": 1000,
+    "turn_iterations": 300
+  },
+  "aivat": {
+    "bb_per_100": 9.256955588478892,
+    "decisions": {
+      "blueprint": {
+        "corrected": 40264,
+        "unexplained": 0,
+        "unknown": 0
+      },
+      "search": {
+        "corrected": 40089,
+        "unexplained": 0,
+        "unknown": 0
+      }
+    },
+    "minus_plain": 7.238999149084951,
+    "minus_plain_se": 8.258241472064615,
+    "se": 7.943514773697424,
+    "se_ratio": 0.6956758531556514,
+    "unexplained_decisions": 0,
+    "z": 1.1653475636667203
+  },
+  "bb_per_100": 2.0179564393939398,
+  "deals": 8000,
+  "hands": 16000,
+  "hours": 1.403884482289722,
+  "illegal_actions": 0,
+  "minus_gate_agent": {
+    "bb_per_100": -11.62567621190044,
+    "measure": "aivat",
+    "paired": false,
+    "plain": {
+      "bb_per_100": -17.691886153198652,
+      "se": 12.772004539323753,
+      "z": -1.385208257539141
+    },
+    "se": 8.867630749209086,
+    "z": -1.3110239409706306
+  },
+  "se": 11.418413816815534,
+  "seeds": [
+    7801,
+    7802,
+    7803,
+    7804
+  ],
+  "z": 0.17672826294157948
+}

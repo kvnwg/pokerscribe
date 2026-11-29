@@ -1,0 +1,11 @@
+{
+  "agent": "blueprint",
+  "hands": 1000,
+  "lbr_bb_per_100": 183.261,
+  "paper": "fcpa, rounds 1-4",
+  "se": 111.75573366396699,
+  "seconds": 17.064124307,
+  "seed": 7301,
+  "setting": "fcpa14",
+  "solves": {}
+}
