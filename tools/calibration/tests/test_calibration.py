@@ -21,6 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = os.path.join(HERE, "fake_blueprint.py")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 M = 1_000_000
+# The fake trainer's speed in these tests unless a test sets its own: training to the 4,096M
+# stop stage takes about 0.4 s (the CI job has a time limit).
+FAST = {"FAKE_IPS": "1e10"}
 
 TRAINER = {"spec": {"players": 6, "stack_bb": 100, "menu": "six-lean",
                     "abstraction": "/opt/pscloud/bundle/files/k200",
@@ -77,7 +80,7 @@ def start(config, folder, engine, env=None, resume=False):
     if resume:
         cmd.append("--resume")
     return subprocess.Popen(cmd, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            text=True, env=dict(os.environ, **(env or {})))
+                            text=True, env={**os.environ, **FAST, **(env or {})})
 
 
 def objects(text):
@@ -221,7 +224,7 @@ def test_training_stops_at_the_hours_when_the_stage_is_further(tmp_path, engine)
 
 def test_sigterm_in_training_saves_and_the_restart_goes_on(tmp_path, engine):
     config, d = setup(tmp_path)
-    env = {"FAKE_IPS": "4e8"}
+    env = {"FAKE_IPS": "1e9"}          # about 4 s to the stop stage: SIGTERM comes long before
     p = start(config, d, engine, env)
     wait_for(p, lambda x: isinstance(x.get("iterations"), int) and x["iterations"] >= 256 * M
              and "iterations_per_second" in x)
