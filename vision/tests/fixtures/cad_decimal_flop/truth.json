@@ -1,0 +1,112 @@
+{
+ "layout": "cad_decimal",
+ "seats": [
+  {
+   "index": 0,
+   "is_hero": true,
+   "plate": [
+    640.0,
+    796.5,
+    91.8125,
+    125.0
+   ],
+   "name": "You",
+   "stack": 9.8,
+   "bet": 0.0,
+   "state": "folded"
+  },
+  {
+   "index": 1,
+   "is_hero": false,
+   "plate": [
+    307.2,
+    758.1,
+    105.84375,
+    125.0
+   ],
+   "name": "Harbor77",
+   "stack": 9.38,
+   "bet": 0.0,
+   "state": "in_hand"
+  },
+  {
+   "index": 2,
+   "is_hero": false,
+   "plate": [
+    115.19999999999999,
+    460.5,
+    103.828125,
+    125.0
+   ],
+   "name": "Lindqvist",
+   "stack": 7.31,
+   "bet": 0.0,
+   "state": "in_hand"
+  },
+  {
+   "index": 3,
+   "is_hero": false,
+   "plate": [
+    307.2,
+    153.3,
+    124.6875,
+    125.0
+   ],
+   "name": "Mapleleaf9",
+   "stack": 9.7,
+   "bet": 0.0,
+   "state": "in_hand"
+  },
+  {
+   "index": 4,
+   "is_hero": false,
+   "plate": [
+    640.0,
+    124.5,
+    89.78125,
+    125.0
+   ],
+   "name": "Orrin_K",
+   "stack": 8.74,
+   "bet": 0.0,
+   "state": "in_hand"
+  },
+  {
+   "index": 5,
+   "is_hero": false,
+   "plate": [
+    1164.8,
+    460.5,
+    78.40625,
+    125.0
+   ],
+   "name": "Tamsin",
+   "stack": 10.0,
+   "bet": 0.0,
+   "state": "folded"
+  }
+ ],
+ "hero_cards": [],
+ "board": [
+  "Jd",
+  "8h",
+  "Jc"
+ ],
+ "shown_cards": [],
+ "pot": {
+  "collected": 0.81,
+  "total": 0.81,
+  "mode": "total"
+ },
+ "dealer_seat": 3,
+ "acting_seat": null,
+ "hero_to_act": false,
+ "buttons": [],
+ "hand_id": null,
+ "blinds": null,
+ "source": {
+  "kind": "synthetic",
+  "generator": "vision/bench/make_fixtures.py",
+  "fixture": "cad_decimal_flop"
+ }
+}
