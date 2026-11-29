@@ -345,3 +345,47 @@ Own fonts on the fixed code (c91bcd4), same seeds, to check nothing got worse: a
 portrait at six players 40/40 each, bets 3 each, as before (avatars' 4 stacks unknown are gone);
 at eight players avatars 26/26 and portrait 26/26, bets 2 each, acting seat not read 19/216 and
 0/216, as before (avatars' 2 stacks unknown are gone).
+
+## Round: Claude reading the table, with stand-ins (29 Nov)
+
+`tools/selftest.py --claude true|noisy:<rate> --layouts green,tags,wide,lvtext --hands 10 --seed 5`.
+The stand-ins (`tools/claude_standin.py`) answer in Claude's form: "true" gives exactly what is
+drawn, "noisy" makes a reader's slips on a share of the values (a digit, a bet put on the next
+seat, a card's rank, the dealer button one seat off, a button's amount, your turn missed). The
+real API was not measured: no key in the session (`tools/claude_reader_bench.py`, still to run).
+
+| Claude | same instruction | left over |
+| --- | --- | --- |
+| none | 44/44 | tags: seat not found 1, stack 1, bets 5, position 1 |
+| true stand-in | 44/44 | none: the tags misreads are put right |
+| noisy, 5% | 42/43, then 44/44 | a wrong card slipped through while the local reader was unsure: its guesses now count |
+| noisy, 15% | 42/44, then 43/44 | the dealer one seat off left no dealer: the button is now one value, moved back whole |
+
+What is left at 15%: an unknown pot gives "BET 2/3 OF THE POT" without an amount (the
+never-wrong check flags it), one check facing a bet, a few bets worked out from the stacks.
+
+## Round: telling players apart, players coming and going (29 Nov)
+
+`tools/selftest.py --hands 12 --seed 7 --churn 2`, all 12 layouts, after c39a0d3. Every two hands
+an opponent leaves; a newcomer (Dorian, Bot12, Wren, Bot13 ...) or someone who left earlier sits
+down in that seat. Each read's players are matched to the true seats and the keys they were
+given are compared with the true names.
+
+| layouts | players | profiles | one player, two profiles | two players, one profile |
+| --- | --- | --- | --- | --- |
+| 11 layouts | 8 each | 8 each | 0 | 0 |
+| tags (names hidden by moves) | 7 | 7 | 0 | 0 |
+
+Instructions: 15/15 on every layout except levels (13/15). Without `--churn` (4 layouts, 6 hands,
+seed 5) 5 players, 5 profiles on each.
+
+Reading mistakes the new names and seats turned up (not player tracking; not fixed in this round):
+
+- levels: a bet of 4 read in front of Dorian (true 0), 13 reads, and two raises one big blind
+  too big (RAISE TO 6, the true table RAISE TO 5).
+- portrait: Rhea's bet of 21 read as 0 (6 reads); one pot read as 3400 (true 46).
+- stock: Dorian's stack read as 1.21 (true 121), 3 reads; one folded seat read as in the hand.
+- eight: Bot12's seat not found once (one move shown on someone else's turn, one position wrong,
+  one pot wrong).
+- On 9 layouts, the river bets at one showdown (Dorian and Rhea, 58 in the game's chips) worked out from the stacks
+  after the chips went into the pot: the same kind as the open item from round 7, not new.
