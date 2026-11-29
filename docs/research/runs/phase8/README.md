@@ -233,6 +233,15 @@ of the training at 30-minute saves; at 1,000 MiB/s about one minute. Proposed: 1
 saves every 45 minutes (about 2% of the time; a preemption loses up to 45 minutes), a 300 GB
 disk (two checkpoints, the strategy files of the stages, the system and the build).
 
+As built (B5, 29 Nov 2026): `cloud.env.example` and `trainer.json` in this folder. Two things
+differ from the paragraph above, both found in building it. Hyperdisk Balanced gives at most a
+quarter of its IOPS in MiB/s, so 1,000 MiB/s needs 4,000 IOPS, not the free 3,000 ($0.007 an
+hour). And `tools/cloud` sizes the disk for 4 checkpoints (the trainer's `.tmp`, the new one, the
+one being uploaded, a spare), not 2: 4 of 61.6 GB, the 12 stage files of 5.9 GB and 30 GB is
+347 GB, so the disk is 350 GB ($0.005 an hour more). In all $1.54 an hour, not $1.53; the
+caps are unchanged. The c4a-highcpu-64 takes up to 4,400 MiB/s from Hyperdisk Balanced
+(Google's per-machine limits, now checked by `check` and `launch`), so 1,000 is allowed.
+
 ### What must be built
 
 Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work is xhigh effort.
@@ -257,8 +266,23 @@ agent reports its chances, and in arena tests AIVAT corrects every one of its de
 pre-registered check above still needs the real files. B3: the export and the change measure on
 all threads, the same file on any number, and the file saved and loaded in blocks (a six-lean
 file at 6M iterations: 30 s on 4 threads against 40 s, 6.1 GB at the peak against 11.9). B6: a
-resumed index is the size of the fresh one (34 GB less for `six-lean`). B5 waits for the Phase 7
-`tools/cloud` changes to merge. `engine/crates/blueprint/README.md`, "Table games".
+resumed index is the size of the fresh one (34 GB less for `six-lean`).
+`engine/crates/blueprint/README.md`, "Table games".
+
+B5 is built (same PR, after the Phase 7 `tools/cloud` changes merged): the run's settings
+(`cloud.env.example`, "Saves and disk" above) and the check of the disk against the machine.
+`trainer.json` is a proposal, for Kevin or Fred to confirm before the calibration, because the
+weighting and pruning schedule is stored in the first checkpoint and can't change after it.
+It is Phase 6's training block on 64 threads, with Phase 6's rule for the schedule (fractions
+of a nominal run, `runs/phase6/README.md`): a nominal 8e9 iterations, W2 rounded and about the
+geometric middle of W1 and W3, so linear weighting to 3.5% (280M, 40 discounts of 7M) and
+pruning from 1.75% (140M). The threshold, floor and probability are Pluribus's own, from the
+same game (six-max, 100bb). Saves every 45 minutes; a strategy file at 16M and every doubling
+to `until`, 32,768M (12 files). It runs as written: here, on the k200 tables, it started
+six-max on 64 threads with those 12 stages, saved on SIGTERM and exited 75. The calibration's
+steps after training (the resume, the huge-pages ABBA, the arena and BR6 runs, section 5)
+are not in `tools/cloud`'s one-trainer run: they need a launch brief, or a job, still to
+write.
 
 B7 and B8 are built too (same PR). B7: `tools/b0_arena.py --players 6` seats B0 at five places
 (`--b0-seats 1`: at one) and splits a match over processes (`--processes`, seeds `--seed` + 0,

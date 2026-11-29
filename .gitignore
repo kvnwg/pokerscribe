@@ -14,6 +14,7 @@ docs/research/runs/*/*.json
 # ...but the Phase 6 trainer config and the Phase 7 plans are the runs
 # themselves, not data from one
 !docs/research/runs/phase6/trainer.json
+!docs/research/runs/phase8/trainer.json
 !docs/research/runs/phase7/phase7.json
 !docs/research/runs/phase7_slumbot/checks.json
 !docs/research/runs/phase7_slumbot/slumbot.json

@@ -420,8 +420,13 @@ The billing console is the real figure, but it lags by hours. The estimate is wh
 On the free Hyperdisk Balanced baseline (140 MiB/s), writing a 5 GB checkpoint takes about 35
 seconds, and reading it back for the upload about as long again. That fits in the 2.5 minutes the
 notice gives, but not in 30 seconds. For checkpoints of several GB, set `DISK_THROUGHPUT_MBPS`
-(say 400) and `DISK_IOPS`, which cost extra. Also checkpoint often enough: a preemption costs the
-work done since the last checkpoint that reached the bucket, plus a few minutes for the boot. The
+(say 400) and `DISK_IOPS`, which cost extra. Hyperdisk Balanced gives at most `DISK_IOPS`/4
+MiB/s, so 1,000 MiB/s needs 4,000 IOPS. The machine limits it too: a C4A takes at most so much
+from Hyperdisk Balanced by its size (800 MiB/s on 4 vCPUs, 1,000 on 8, 4,400 on 64; Google's
+"Hyperdisk performance limits", in `settings.py`), and `check` and `launch` refuse a disk
+provisioned past its machine, which would be paid for and never reached. Also checkpoint
+often enough: a preemption costs the work done since the last checkpoint that reached the
+bucket, plus a few minutes for the boot. The
 gap between "written" and "uploaded" in `watch` shows how long an upload takes; look at it during
 the cheap real test.
 
