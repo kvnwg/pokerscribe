@@ -97,6 +97,16 @@ SPEC = {
     "TRAINER_FILES": ("list", None, "local files or folders the trainer needs (bucket tables, "
                                     "say), put in the bundle and installed on the machine at "
                                     "/opt/pscloud/bundle/files/<name> (optional)"),
+    "TRAINER_PYTHON_MODULE": ("str", None, "build mode: the trainer is this Python module "
+                                           "(python3 -m), and the built binary is its engine, "
+                                           "at the path in PSCLOUD_ENGINE_BIN (optional)"),
+    "TRAINER_PYTHON_PACKAGES": ("list", None, "with TRAINER_PYTHON_MODULE: the repo's folders "
+                                              "it imports (such as tools/slumbot), put in the "
+                                              "bundle at the same paths under python/"),
+    "REUSE_ARTIFACTS": ("list", None, "artifacts of an earlier run in the same bucket, put on "
+                                      "this run's disk before the trainer starts and never "
+                                      "uploaded again, as RUN:PATTERN (such as "
+                                      "hu-phase7-512m:part-*.leafpart; optional)"),
     "CHECKPOINT_PATTERN": ("str", "*.ckpt", "file names the trainer gives its checkpoints"),
     "KEEP_CHECKPOINTS": ("int", 3, "checkpoints kept in the bucket"),
     "ARTIFACT_PATTERNS": ("list", ["*.bps", "*.jsonl"],
@@ -310,6 +320,20 @@ class Settings:
     def trainer_files(self) -> list[str]:
         return [os.path.expanduser(p) for p in (self.values.get("TRAINER_FILES") or [])]
 
+    @property
+    def reuse_artifacts(self) -> list[dict]:
+        """REUSE_ARTIFACTS as [{"run": RUN, "pattern": PATTERN}] (an entry without a colon
+        has run None: a problem)."""
+        out = []
+        for entry in self.values.get("REUSE_ARTIFACTS") or []:
+            run, sep, pattern = entry.partition(":")
+            out.append({"run": run.strip() if sep else None, "pattern": pattern.strip()})
+        return out
+
+    def python_packages(self) -> list[str]:
+        """TRAINER_PYTHON_PACKAGES, relative to the repo, with / between parts."""
+        return [p.strip().strip("/") for p in (self.values.get("TRAINER_PYTHON_PACKAGES") or [])]
+
     def problems(self, for_launch: bool = True) -> list[str]:
         """Everything wrong with the settings, as plain sentences."""
         v = self.values
@@ -322,6 +346,16 @@ class Settings:
                        "starting with a letter")
         if v.get("RUN_NAME") and not _NAME.match(self.instance_name):
             out.append(f"INSTANCE_NAME {self.instance_name!r} is not a valid machine name")
+        for r in self.reuse_artifacts:
+            if r["run"] is None or not r["pattern"]:
+                out.append("REUSE_ARTIFACTS: each entry is RUN:PATTERN, such as "
+                           "hu-phase7-512m:part-*.leafpart")
+            elif not _RUN.match(r["run"]):
+                out.append(f"REUSE_ARTIFACTS: {r['run']!r} is not a run name")
+            elif r["run"] == v.get("RUN_NAME"):
+                out.append("REUSE_ARTIFACTS names this run: its own artifacts come back anyway")
+            elif "/" in r["pattern"]:
+                out.append(f"REUSE_ARTIFACTS: {r['pattern']!r}: a file name pattern, no folders")
         if v.get("BUCKET") and (v["BUCKET"].startswith("gs://") or not _BUCKET.match(v["BUCKET"])):
             out.append("BUCKET: the bucket's name only, without gs://")
         prov = (v.get("PROVISIONING") or "").upper()
@@ -402,6 +436,24 @@ class Settings:
                 out.append(f"ENGINE_DIR {eng} has no Cargo.toml")
         else:
             out.append("TRAINER_MODE must be build or copy")
+        module = v.get("TRAINER_PYTHON_MODULE")
+        if module and mode != "build":
+            out.append("TRAINER_PYTHON_MODULE needs TRAINER_MODE=build (its engine is the "
+                       "built binary)")
+        if module and not re.match(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$",
+                                   module):
+            out.append(f"TRAINER_PYTHON_MODULE {module!r} is not a module name")
+        if module and not self.python_packages():
+            out.append("TRAINER_PYTHON_MODULE is set but TRAINER_PYTHON_PACKAGES is empty")
+        if self.python_packages() and not module:
+            out.append("TRAINER_PYTHON_PACKAGES is set but TRAINER_PYTHON_MODULE is not")
+        for pkg in self.python_packages():
+            full = os.path.normpath(os.path.join(REPO, pkg))
+            if pkg.startswith(".") or os.path.isabs(pkg) or not full.startswith(REPO + os.sep):
+                out.append(f"TRAINER_PYTHON_PACKAGES: {pkg} is not a folder of the repo")
+            elif not os.path.isfile(os.path.join(full, "__init__.py")):
+                out.append(f"TRAINER_PYTHON_PACKAGES: {pkg} is not a Python package (no "
+                           f"__init__.py)")
         names = set()
         for path in self.trainer_files():
             name = os.path.basename(path.rstrip(os.sep))

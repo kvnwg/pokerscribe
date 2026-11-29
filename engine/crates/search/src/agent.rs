@@ -153,13 +153,45 @@ impl SearchAgent<Arc<Buckets>> {
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
     /// (`<file>.leaf`, when there), checked against the file; and, with the preflop search
     /// on, the preflop leaf tables (`<file>.pfleaf`), which must be there
-    /// ([`need_preflop_tables`]).
+    /// ([`need_preflop_tables`]). Both are held as `settings.leaf_values` says.
     pub fn with_leaf_tables(
         bp: Arc<Blueprint<Arc<Buckets>>>,
         strategy: &Path,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        let leaf = load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?;
+        SearchAgent::load_tables_for(bp, strategy, None, settings)
+    }
+
+    /// The same with the turn leaf tables in `leaf` (which must be there) instead of
+    /// `<file>.leaf`, checked against the strategy file as those are. The preflop leaf
+    /// tables are still `<file>.pfleaf`, needed with the preflop search on.
+    pub fn with_leaf_file(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        leaf: &Path,
+        settings: Settings,
+    ) -> std::io::Result<SearchAgent> {
+        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings)
+    }
+
+    fn load_tables_for(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        leaf: Option<&Path>,
+        settings: Settings,
+    ) -> std::io::Result<SearchAgent> {
+        let leaf = match leaf {
+            None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?,
+            Some(path) => match load_tables(path, strategy, Start::Turn, &settings)? {
+                Some(tables) => Some(tables),
+                None => {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::NotFound,
+                        format!("{}: no such leaf table file", path.display()),
+                    ))
+                }
+            },
+        };
         let preflop_leaf = if settings.preflop.is_some() {
             let path = preflop_leaf_path(strategy);
             let tables = load_tables(&path, strategy, Start::Flop, &settings)?;
@@ -191,9 +223,9 @@ pub fn need_preflop_tables(settings: &Settings, loaded: bool, path: &Path) -> st
     Ok(())
 }
 
-/// The leaf tables at `path` for `strategy`, when the file is there. The header is read
-/// first: tables for another file, of another street or with too few lanes are refused
-/// before gigabytes load.
+/// The leaf tables at `path` for `strategy`, when the file is there, held as
+/// `settings.leaf_values` says. The header is read first: tables for another file, of
+/// another street or with too few lanes are refused before gigabytes load.
 fn load_tables(
     path: &Path,
     strategy: &Path,
@@ -222,7 +254,10 @@ fn load_tables(
     if header.strategy_hash != hash {
         return Err(bad("built from another strategy file".into()));
     }
-    Ok(Some(Arc::new(LeafTables::load(path)?)))
+    Ok(Some(Arc::new(LeafTables::load_as(
+        path,
+        settings.leaf_values,
+    )?)))
 }
 
 impl<B: Bucketer + Sync + Send> SearchAgent<B> {
@@ -235,6 +270,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.leaf_choice) {
                 panic!("{e}");
             }
+            assert_eq!(
+                tables.precision(),
+                settings.leaf_values,
+                "the leaf tables are held as the settings say"
+            );
         }
         let menus = bp.game().config().menus.clone();
         SearchAgent {
@@ -267,6 +307,11 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             if let Err(e) = crate::solve::check_lanes(t.header.lanes, self.settings.leaf_choice) {
                 panic!("{e}");
             }
+            assert_eq!(
+                t.precision(),
+                self.settings.leaf_values,
+                "the preflop leaf tables are held as the settings say"
+            );
         }
         self.preflop_leaf = tables;
         self

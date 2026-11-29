@@ -126,7 +126,7 @@ fn leaf_tables_are_the_same_on_any_number_of_threads_and_in_range() {
     for lane in 1..MODICUM_LANES {
         let t = a.table(node, lane).unwrap();
         assert!(
-            t.iter().zip(base).any(|(x, y)| (x - y).abs() > 1e-3),
+            t.iter().zip(&base).any(|(x, y)| (x - y).abs() > 1e-3),
             "lane {lane}"
         );
     }
@@ -408,6 +408,198 @@ fn both_players_pick_on_sixteen_lane_tables() {
     }
 }
 
+/// A flop leaf's table, read a cell (every lane) at a time from the tables with their lanes
+/// side by side, is the one read lane by lane from the file's order, as the solve did
+/// before, for every pair of picks either way of choosing needs; held in f16, it is the same
+/// read of the rounded values.
+#[test]
+fn a_flop_leaf_reads_its_cells_as_the_lanes_did() {
+    use search::leaf::{round_f16, LeafValues};
+    use search::solve::leaf_table;
+    let bp = blueprint();
+    for lanes in [MODICUM_LANES, BOTH_LANES] {
+        let lt = tables_with(&bp, 5_000, lanes);
+        let nb = lt.header.buckets;
+        let file = lt.file_values();
+        let half = lt.to_precision(LeafValues::F16);
+        // Local buckets: a few of the 9, out of order, the two players' different.
+        let global = [vec![8u64, 0, 3, 5, 4], vec![2u64, 7, 1, 6]];
+        let all_choices: &[[usize; 2]] = if lanes == BOTH_LANES {
+            &[[1, 4], [4, 1], [4, 4]]
+        } else {
+            &[[1, 4], [4, 1]]
+        };
+        for &choices in all_choices {
+            for (i, &d) in lt.header.nodes.iter().enumerate() {
+                // As before: each pair's lane, `[node][lane][bb][sb]`, read on its own.
+                let mut by_lane: Vec<Vec<f32>> = Vec::new();
+                for c0 in 0..choices[0] {
+                    for c1 in 0..choices[1] {
+                        let lane = lane_of(lanes, c1, c0).unwrap();
+                        let t = &file[(i * lanes + lane) * nb * nb..][..nb * nb];
+                        let mut q = Vec::new();
+                        for &go in &global[0] {
+                            for &gi in &global[1] {
+                                q.push(t[go as usize * nb + gi as usize]);
+                            }
+                        }
+                        by_lane.push(q);
+                    }
+                }
+                let pairs = choices[0] * choices[1];
+                let want: Vec<f32> = (0..by_lane[0].len())
+                    .flat_map(|cell| by_lane.iter().map(move |q| q[cell]))
+                    .collect();
+                assert_eq!(want.len(), global[0].len() * global[1].len() * pairs);
+                let got = leaf_table(&lt, d, &global, choices).unwrap();
+                assert_eq!(
+                    got.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                    want.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                    "{lanes} lanes, {choices:?}, node {d}"
+                );
+                let rounded: Vec<f32> = want.iter().map(|&x| round_f16(x)).collect();
+                assert_eq!(leaf_table(&half, d, &global, choices).unwrap(), rounded);
+            }
+            assert!(leaf_table(&lt, u32::MAX, &global, choices).is_none());
+        }
+    }
+}
+
+/// Tables held in f16: the agent with `leaf_values` f16 plays legal actions on them, close
+/// to the f32 agent; tables held one way and settings that say the other are refused.
+#[test]
+fn the_agent_plays_on_tables_held_in_f16() {
+    use search::leaf::LeafValues;
+    let bp = blueprint();
+    let exact = Arc::new(tables_with(&bp, 20_000, BOTH_LANES));
+    let half = Arc::new(exact.to_precision(LeafValues::F16));
+    assert_eq!(half.value_bytes() * 2, exact.value_bytes());
+    let settings = |leaf_values| Settings {
+        leaf_choice: LeafChoice::Both,
+        leaf_values,
+        ..fast()
+    };
+    let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        SearchAgent::new(
+            Arc::clone(&bp),
+            Some(Arc::clone(&exact)),
+            settings(LeafValues::F16),
+        )
+    }));
+    let message = refused
+        .err()
+        .and_then(|e| e.downcast_ref::<String>().cloned());
+    assert!(
+        message.as_deref().is_some_and(|m| m.contains("held as")),
+        "{message:?}"
+    );
+    let a = SearchAgent::new(Arc::clone(&bp), Some(exact), settings(LeafValues::F32));
+    let b = SearchAgent::new(Arc::clone(&bp), Some(half), settings(LeafValues::F16));
+    let (mut flops, mut worst) = (0, 0f64);
+    for h in 0..6u64 {
+        let mut state = hand(mix(h + 900), &[Action::Call, Action::Check]);
+        let mut step = 0;
+        while !state.is_terminal() {
+            let seat = state.current_player().unwrap();
+            let public = PublicState::new(&state);
+            let hole = state.hole_cards(seat);
+            let mut probs = ActionProbs::new();
+            if seat == (h % 2) as usize {
+                b.action_probs(&public, hole, &mut probs);
+                let legal = state.legal_actions();
+                assert!(probs.as_slice().iter().all(|&(a, _)| legal.allows(a)));
+                assert!((probs.total() - 1.0).abs() < 1e-6);
+                if state.street() == nlhe::Street::Flop {
+                    assert!(b.plan(&public).expect("a flop solve").solve.table_leaves > 0);
+                    let mut exact_probs = ActionProbs::new();
+                    a.action_probs(&public, hole, &mut exact_probs);
+                    let tv: f64 = probs
+                        .as_slice()
+                        .iter()
+                        .map(|&(act, x)| {
+                            let y = exact_probs
+                                .as_slice()
+                                .iter()
+                                .find(|(b, _)| *b == act)
+                                .map_or(0.0, |&(_, y)| y);
+                            (x - y).abs()
+                        })
+                        .sum::<f64>()
+                        / 2.0;
+                    worst = worst.max(tv);
+                    flops += 1;
+                }
+            } else {
+                bp.action_probs(&public, hole, &mut probs);
+            }
+            step += 1;
+            let u = (mix(h * 1000 + step) >> 11) as f64 / (1u64 << 53) as f64;
+            state.apply(probs.sample(u).unwrap()).unwrap();
+        }
+    }
+    assert!(flops > 0, "no flop solve");
+    // Rounding moves a value by at most 2^-12 of its size: the flop's play hardly moves.
+    assert!(
+        worst < 0.05,
+        "a flop decision moved by {worst} in total variation"
+    );
+}
+
+/// Search against search with shared randomness (`runs::head_to_head_with`), as the f16
+/// check plays it: two copies of one agent draw the same numbers seat by seat, so each
+/// deal's two plays are the same hand with the seats swapped and every deal comes out at
+/// zero, on all-in equity and on AIVAT (to the last bits of the equity sums, which add the
+/// seats in another order). Without it they don't.
+#[test]
+fn two_copies_of_the_agent_on_shared_randomness_cancel_deal_by_deal() {
+    use search::runs::{head_to_head_with, Side};
+    let bp = blueprint();
+    let tables = Arc::new(tables_with(&bp, 20_000, BOTH_LANES));
+    let settings = Settings {
+        leaf_choice: LeafChoice::Both,
+        ..fast()
+    };
+    let stack = bp.game().config().stack;
+    let play = |shared| {
+        let side = |name| Side {
+            name,
+            strategy: Arc::new(SearchAgent::new(
+                Arc::clone(&bp),
+                Some(Arc::clone(&tables)),
+                settings.clone(),
+            )) as Arc<dyn Strategy + Send + Sync>,
+            answers: false,
+        };
+        head_to_head_with(side("search"), side("search-b"), stack, 6, 31, 0, shared)
+            .expect("the match runs")
+    };
+    let zero = |x: f64, se: Option<f64>| x.abs() < 1e-9 && se.is_some_and(|s| s < 1e-9);
+    let same = play(true);
+    for r in &same.results {
+        assert!(
+            zero(r.bb_per_100, r.se),
+            "{}: {} ± {:?}",
+            r.agent,
+            r.bb_per_100,
+            r.se
+        );
+        let aivat = r.aivat.as_ref().expect("AIVAT beside the main figure");
+        assert!(
+            zero(aivat.bb_per_100, aivat.se),
+            "{} on AIVAT: {:?}",
+            r.agent,
+            aivat
+        );
+        assert_eq!(r.illegal_actions, 0);
+    }
+    let apart = play(false);
+    assert!(
+        apart.results.iter().all(|r| r.se.is_some_and(|s| s > 1.0)),
+        "without shared randomness the two plays of a deal should differ: {:?}",
+        apart.results.iter().map(|r| r.se).collect::<Vec<_>>()
+    );
+}
+
 /// The leaf table job (`search::leaf_job`): it stops between blocks and goes on from the
 /// parts on the disk, refuses a checkpoint that isn't its build's, builds again a part
 /// that is missing or damaged, and ends with the same tables as a build in one piece.
@@ -502,7 +694,7 @@ fn the_leaf_job_stops_goes_on_and_gives_the_one_piece_tables() {
         |_| {},
     )
     .unwrap();
-    assert!(job.values() == one.values());
+    assert!(job.file_values() == one.file_values());
     assert_eq!(job.header.nodes, one.header.nodes);
     assert_eq!(
         (job.header.buckets, job.header.deals, job.header.seed),
@@ -699,7 +891,7 @@ fn the_plan_job_plays_every_step_stops_and_goes_on() {
         |_| {},
     )
     .unwrap();
-    assert!(job.values() == one.values());
+    assert!(job.file_values() == one.file_values());
     // A finished plan run again is done at once.
     let again = run(Arc::clone(&bp), &config, &dir, true, &|| true, &mut |_| {}).unwrap();
     assert!(matches!(again, PlanEnd::Done(_)));
@@ -731,4 +923,124 @@ fn the_plan_job_plays_no_match_over_the_bound() {
     assert_eq!(v["bounds"]["over"], serde_json::json!(["flop"]));
     assert!(!dir.join("pilot.json").exists());
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// `search serve`'s answers (`search::serve::Server`): the chances the search agent plays
+/// with, the same as it gives the arena at the same decision, the same each time they are
+/// asked (also after a new hand clears the caches), with its solves reported; and a request
+/// that can't be answered gets an error, not a crash.
+#[test]
+fn the_server_answers_as_the_agent_plays() {
+    use search::serve::{action_code, Server, Table};
+    let bp = Arc::new(blueprint());
+    let leaf = Arc::new(tables(&bp, 20_000));
+    let mut agent = SearchAgent::new(Arc::clone(&bp), Some(leaf), fast());
+    agent.keep_records = true;
+    let server = Server {
+        strategy: &agent,
+        searcher: Some(&agent),
+        table: Table {
+            stack: 2_000,
+            small_blind: 50,
+            big_blind: 100,
+            button: 0,
+        },
+        info: serde_json::json!({"agent": "search"}),
+    };
+    // The hand of `hand(11, ...)`: seat 0 (the button) limps, seat 1 checks, then the flop.
+    let state = hand(11, &[Action::Call, Action::Check]);
+    let names =
+        |cs: &[u8]| -> Vec<String> { cs.iter().map(|&c| nlhe::cards::card_string(c)).collect() };
+    let me = state.current_player().unwrap();
+    let request = serde_json::json!({"cmd": "act", "seat": me,
+        "hole": names(&state.hole_cards(me)), "board": names(state.board()),
+        "actions": ["c", "k"]})
+    .to_string();
+    let a = server.answer(&request);
+    assert!(a.get("error").is_none(), "{a}");
+    let probs = a["probs"].as_array().unwrap();
+    let total: f64 = probs.iter().map(|p| p[1].as_f64().unwrap()).sum();
+    assert!((total - 1.0).abs() < 1e-6, "{a}");
+    // The arena's way: the agent at the rebuilt public state with the same hole cards.
+    let public_state = search::real::rebuild(
+        &Config::new(&[2_000, 2_000], 50, 100, 0, 0).unwrap(),
+        state.history(),
+        state.board(),
+    );
+    let mut direct = ActionProbs::new();
+    agent.action_probs(
+        &PublicState::new(&public_state),
+        state.hole_cards(me),
+        &mut direct,
+    );
+    let direct: Vec<(String, f64)> = direct
+        .as_slice()
+        .iter()
+        .filter(|(_, p)| *p > 0.0)
+        .map(|&(x, p)| (action_code(x), p))
+        .collect();
+    let served: Vec<(String, f64)> = probs
+        .iter()
+        .map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_f64().unwrap()))
+        .collect();
+    assert_eq!(served, direct);
+    // The flop was solved for the first answer, and reported once.
+    let solves = a["solves"].as_array().unwrap();
+    assert!(solves.iter().any(|s| s["street"] == "flop"), "{a}");
+    let again = server.answer(&request);
+    assert_eq!(again["probs"], a["probs"]);
+    // Solved again after a new hand: the same chances, up to the last bits that the flop
+    // solver's parallel sums can change (bit for bit with `flop_parallel` off, below).
+    assert!(server.answer(r#"{"cmd": "new_hand"}"#)["ok"] == true);
+    let resolved = server.answer(&request);
+    let close = |x: &serde_json::Value, y: &serde_json::Value| {
+        let (x, y) = (x.as_array().unwrap(), y.as_array().unwrap());
+        x.len() == y.len()
+            && x.iter().zip(y).all(|(p, q)| {
+                p[0] == q[0] && (p[1].as_f64().unwrap() - q[1].as_f64().unwrap()).abs() < 1e-12
+            })
+    };
+    assert!(close(&resolved["probs"], &a["probs"]), "{resolved} {a}");
+    let serial = SearchAgent::new(
+        Arc::clone(&bp),
+        Some(Arc::new(tables(&bp, 20_000))),
+        Settings {
+            flop_parallel: false,
+            ..fast()
+        },
+    );
+    let serial_server = Server {
+        strategy: &serial,
+        searcher: Some(&serial),
+        table: server.table,
+        info: server.info.clone(),
+    };
+    let first = serial_server.answer(&request);
+    serial_server.answer(r#"{"cmd": "new_hand"}"#);
+    assert_eq!(serial_server.answer(&request)["probs"], first["probs"]);
+    // Errors: not this seat's turn, an illegal history, a missing flop, an unknown command.
+    let other = serde_json::json!({"cmd": "act", "seat": 1 - me,
+        "hole": names(&state.hole_cards(1 - me)), "board": names(state.board()),
+        "actions": ["c", "k"]});
+    assert!(server.answer(&other.to_string())["error"].is_string());
+    let bad = serde_json::json!({"cmd": "act", "seat": 0, "hole": ["As", "Ad"], "board": [],
+                                 "actions": ["r120"]});
+    assert!(server.answer(&bad.to_string())["error"].is_string());
+    let no_flop = serde_json::json!({"cmd": "act", "seat": me,
+        "hole": names(&state.hole_cards(me)), "board": [], "actions": ["c", "k"]});
+    assert!(server.answer(&no_flop.to_string())["error"].is_string());
+    assert!(server.answer(r#"{"cmd": "dance"}"#)["error"].is_string());
+    assert!(server.answer("not json")["error"].is_string());
+    // Lines in, lines out.
+    let input = format!("{request}\n\n{{\"cmd\": \"info\"}}\n");
+    let mut out = Vec::new();
+    server.run(input.as_bytes(), &mut out).unwrap();
+    let lines: Vec<serde_json::Value> = String::from_utf8(out)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(lines.len(), 2);
+    assert!(close(&lines[0]["probs"], &a["probs"]));
+    assert_eq!(lines[1]["agent"], "search");
 }

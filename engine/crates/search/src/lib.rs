@@ -21,6 +21,8 @@
 //!   against an opponent that raises off the menu before the flop).
 //! - [`runs`]: a match, LBR and the decision-time bench, as the `search` commands and the
 //!   plan job run them.
+//! - [`serve`]: one decision at a time for a program outside the arena (`search serve`,
+//!   the Slumbot client).
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
@@ -37,6 +39,7 @@ pub mod play;
 pub mod preflop;
 pub mod real;
 pub mod runs;
+pub mod serve;
 pub mod solve;
 pub mod street;
 

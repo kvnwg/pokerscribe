@@ -86,6 +86,43 @@ def test_problems_name_what_is_missing(tmp_path):
         tmp_path, PROVISIONING="standard", STANDARD_PRICE_PER_HOUR="").problems())
 
 
+def test_reuse_artifacts_and_a_python_trainer_are_checked(tmp_path):
+    s = make_settings(tmp_path, REUSE_ARTIFACTS="hu-phase7-512m:part-*.leafpart,hu-x:*.json")
+    assert s.reuse_artifacts == [{"run": "hu-phase7-512m", "pattern": "part-*.leafpart"},
+                                 {"run": "hu-x", "pattern": "*.json"}]
+    assert s.problems() == []
+    assert control.run_config(s)["reuse_artifacts"] == s.reuse_artifacts
+    assert control.run_config(make_settings(tmp_path))["reuse_artifacts"] == []
+    for bad, said in (("part-*.leafpart", "RUN:PATTERN"), ("Bad_Run:*.json", "not a run name"),
+                      ("hu-test:*.json", "names this run"), ("hu-x:a/*.json", "no folders")):
+        probs = " | ".join(make_settings(tmp_path, REUSE_ARTIFACTS=bad).problems())
+        assert said in probs, (bad, probs)
+    eng = tmp_path / "engine"
+    eng.mkdir()
+    (eng / "Cargo.toml").write_text("[workspace]\n")
+    build = dict(TRAINER_MODE="build", TRAINER_CARGO_BIN="search", ENGINE_DIR=str(eng))
+    ok = make_settings(tmp_path, TRAINER_PYTHON_MODULE="tools.slumbot.job",
+                       TRAINER_PYTHON_PACKAGES="tools/slumbot", **build)
+    assert ok.problems() == []
+    names = [n for n, _ in control.python_file_list(ok)]
+    assert "python/tools/__init__.py" in names and "python/tools/slumbot/session.py" in names
+    assert not [n for n in names if "/tests/" in n or not n.endswith(".py")]
+    for over, said in ((dict(TRAINER_PYTHON_MODULE="tools.slumbot.job",
+                             TRAINER_PYTHON_PACKAGES="tools/slumbot"), "needs TRAINER_MODE=build"),
+                       (dict(build, TRAINER_PYTHON_MODULE="tools.slumbot.job"),
+                        "TRAINER_PYTHON_PACKAGES is empty"),
+                       (dict(build, TRAINER_PYTHON_PACKAGES="tools/slumbot"),
+                        "TRAINER_PYTHON_MODULE is not"),
+                       (dict(build, TRAINER_PYTHON_MODULE="tools/slumbot/job.py",
+                             TRAINER_PYTHON_PACKAGES="tools/slumbot"), "not a module name"),
+                       (dict(build, TRAINER_PYTHON_MODULE="x", TRAINER_PYTHON_PACKAGES="../x"),
+                        "not a folder of the repo"),
+                       (dict(build, TRAINER_PYTHON_MODULE="x", TRAINER_PYTHON_PACKAGES="docs"),
+                        "not a Python package")):
+        probs = " | ".join(make_settings(tmp_path, **over).problems())
+        assert said in probs, (over, probs)
+
+
 def test_prices(tmp_path):
     s = make_settings(tmp_path, DISK_SIZE_GB=365, DISK_PRICE_PER_GB_MONTH=0.10)
     assert s.machine_price == 2.0461

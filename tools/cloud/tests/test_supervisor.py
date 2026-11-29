@@ -388,3 +388,41 @@ def test_artifacts_off_by_default_and_never_checkpoints(tmp_path):
     assert (mdir / "checkpoints" / "stage-100.bps").exists()
     local = sup.local_artifacts(str(mdir / "checkpoints"), ["*"], "*.ckpt")
     assert "fake.ckpt" not in [n for n, _ in local]
+
+
+def test_reused_artifacts_come_from_the_other_run_and_are_never_uploaded(tmp_path):
+    # Another run of the bucket built the parts: they are put on this run's empty disk before
+    # the trainer starts, a part already on the disk is left alone, and none of them goes to
+    # this run's artifacts/ (they match its patterns, but they are counted as uploaded).
+    other = tmp_path / "bucket" / "runs" / "hu-other" / "artifacts"
+    other.mkdir(parents=True)
+    (other / "part-00001.leafpart").write_bytes(b"a" * 300)
+    (other / "part-00002.leafpart").write_bytes(b"b" * 200)
+    (other / "notes.json").write_text("{}")
+    (other / ".part-00003.leafpart.tmp").write_bytes(b"x")
+    fake = fake_config(tmp_path, iterations=60, stage_every=30)
+    over = dict(artifact_patterns=["*.bps", "*.leafpart"],
+                reuse_artifacts=[{"run": "hu-other", "pattern": "part-*.leafpart"}])
+    run_json, store, mdir = make_run(tmp_path, fake=fake, **over)
+    (mdir / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (mdir / "checkpoints" / "part-00002.leafpart").write_bytes(b"b" * 200)
+    rc, err = run_supervisor(run_json)
+    assert rc == 0, err
+    ck = mdir / "checkpoints"
+    assert (ck / "part-00001.leafpart").read_bytes() == b"a" * 300
+    assert (ck / "part-00002.leafpart").read_bytes() == b"b" * 200
+    assert not (ck / "notes.json").exists() and not list(ck.glob(".*download"))
+    assert read_json(store, STATUS)["artifacts"]["reused"] == 1
+    names = sorted(n[len(sup.ARTIFACTS):] for n, _ in store.list(sup.ARTIFACTS))
+    assert names == ["stage-30.bps", "stage-60.bps"]
+    assert "reusing part-00001.leafpart (300 bytes) from run hu-other" in err
+
+
+def test_reuse_from_a_run_without_the_files_is_logged(tmp_path):
+    fake = fake_config(tmp_path, iterations=20)
+    run_json, store, mdir = make_run(
+        tmp_path, fake=fake, reuse_artifacts=[{"run": "hu-none", "pattern": "*.leafpart"}])
+    rc, err = run_supervisor(run_json)
+    assert rc == 0, err
+    assert "reuse: run hu-none has no artifacts matching *.leafpart" in err
+    assert not (tmp_path / "bucket" / "runs" / "hu-none").exists()

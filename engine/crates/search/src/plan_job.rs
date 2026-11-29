@@ -1125,6 +1125,38 @@ mod tests {
         assert_eq!(lbr, [("fcpa14", 7300), ("b56_14", 7400)]);
     }
 
+    /// The check pre-registered for the new table layout (`layout_check.json`, next to
+    /// `phase7.json`; experiments.md, "Phase 7: the leaf tables' layout and f16") plays the
+    /// gate run's first steps again: the same leaf tables (so the gate run's parts serve), the
+    /// same agent, the bench and the pilot on their seeds, and one gate chunk on seed 7601;
+    /// nothing else.
+    #[test]
+    fn the_layout_check_plays_the_gate_runs_first_steps_again() {
+        let gate = PlanConfig::from_json(include_str!(
+            "../../../../docs/research/runs/phase7/phase7.json"
+        ))
+        .unwrap();
+        let p = PlanConfig::from_json(include_str!(
+            "../../../../docs/research/runs/phase7/layout_check.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            (&p.strategy, &p.tables, &p.leaf, &p.agent),
+            (&gate.strategy, &gate.tables, &gate.leaf, &gate.agent)
+        );
+        assert_eq!(
+            (&p.bench, &p.pilot, &p.gate),
+            (&gate.bench, &gate.pilot, &gate.gate)
+        );
+        assert_eq!(p.repeat, gate.repeat);
+        // N is one chunk whatever the pilot says: seed 7601, the gate run's match-01.json.
+        for sd in [1.0, 800.0, 1e6] {
+            assert_eq!(p.size.deals_for(sd), p.gate.chunk);
+        }
+        assert!(p.variants.is_empty() && p.lbr.settings.is_empty());
+        assert_ne!(fingerprint(&p, "h"), fingerprint(&gate, "h"));
+    }
+
     #[test]
     fn the_size_rule_rounds_up_within_its_limits() {
         let r = plan().size;

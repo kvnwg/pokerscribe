@@ -1,0 +1,15 @@
+{
+ "stage": "slumbot",
+ "strategy": "/opt/pscloud/bundle/files/strategy-512000000.bps",
+ "tables": "/opt/pscloud/bundle/files/k200",
+ "leaf": {"deals": 16000000, "seed": 7, "lanes": 16, "part_nodes": 256, "parts": 34},
+ "slumbot": {
+  "seed": 9100,
+  "threads": 8,
+  "min_interval": 1.0,
+  "segment_hands": 200,
+  "pilot": {"hands": 2000},
+  "match": {"hands": 40000, "pass_if_z_above": -2.5},
+  "outage": {"waits_minutes": [1, 2, 4, 8, 15], "pause_after_minutes": 120}
+ }
+}

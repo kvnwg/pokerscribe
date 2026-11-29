@@ -20,7 +20,7 @@ import time
 
 from . import gce
 from .gce import GcloudError
-from .settings import VM_FILES, Settings, executable_kind, tracked_by_git
+from .settings import REPO, VM_FILES, Settings, executable_kind, tracked_by_git
 from .supervisor import (ARTIFACTS, BUNDLE, FINAL_STATES, LAUNCH, LOGS, RESTARTS, SESSIONS,
                          STATE, STATUS, STOP_MARKER, GcsStore, StoreError, read_json,
                          remote_checkpoints, write_json)
@@ -443,6 +443,7 @@ def run_config(s: Settings) -> dict:
         "checkpoint_pattern": s.CHECKPOINT_PATTERN,
         "keep_checkpoints": int(s.KEEP_CHECKPOINTS),
         "artifact_patterns": s.artifact_patterns,
+        "reuse_artifacts": s.reuse_artifacts,
         "status_seconds": float(s.STATUS_SECONDS),
         "control_seconds": 15.0,
         "budget_usd": float(s.BUDGET_USD),
@@ -481,6 +482,29 @@ def trainer_file_list(s: Settings) -> list[tuple[str, str]]:
     return out
 
 
+def python_file_list(s: Settings) -> list[tuple[str, str]]:
+    """(name in the bundle, local path) for the .py files of TRAINER_PYTHON_PACKAGES, at the
+    same path under python/, with each parent folder's __init__.py (so the module imports as
+    it does in the repo). Tests and caches stay out."""
+    out = {}
+    for pkg in s.python_packages():
+        top = os.path.join(REPO, pkg)
+        parts = pkg.split("/")
+        for k in range(1, len(parts)):
+            init = os.path.join(REPO, *parts[:k], "__init__.py")
+            if os.path.isfile(init):
+                out[f"python/{'/'.join(parts[:k])}/__init__.py"] = init
+        for dirpath, dirs, names in os.walk(top):
+            dirs[:] = sorted(d for d in dirs if d not in ("tests", "__pycache__")
+                             and not d.startswith("."))
+            for fn in sorted(names):
+                if fn.endswith(".py"):
+                    full = os.path.join(dirpath, fn)
+                    rel = os.path.relpath(full, REPO).replace(os.sep, "/")
+                    out[f"python/{rel}"] = full
+    return sorted(out.items())
+
+
 def build_bundle(s: Settings, folder: str) -> dict:
     """Write the files the machine downloads at its first boot into ``folder``; return the
     manifest (with the bundle's version, a hash of everything in it)."""
@@ -509,9 +533,10 @@ def build_bundle(s: Settings, folder: str) -> dict:
         manifest.update(cargo_bin=s.TRAINER_CARGO_BIN, cargo_package=s.TRAINER_CARGO_PACKAGE or "",
                         cargo_features=s.TRAINER_CARGO_FEATURES or "",
                         rust_toolchain=s.RUST_TOOLCHAIN,
-                        has_lock=os.path.exists(os.path.join(eng, "Cargo.lock")))
+                        has_lock=os.path.exists(os.path.join(eng, "Cargo.lock")),
+                        python_module=s.TRAINER_PYTHON_MODULE or "")
     extra = []
-    for name, src in trainer_file_list(s):
+    for name, src in python_file_list(s) + trainer_file_list(s):
         dest = os.path.join(folder, name)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         try:

@@ -614,7 +614,7 @@ mod tests {
         part(&dir, 1, 1, &b);
         let out = assemble(&dir, &config, &[10, 20], 1, "h", 2, &range).unwrap();
         let tables = leaf::LeafTables::load(&out).unwrap();
-        assert_eq!(tables.values(), [a, b].concat().as_slice());
+        assert_eq!(tables.file_values(), [a, b].concat());
 
         // A table file with a byte too many is refused.
         let mut longer = fs::read(&out).unwrap();

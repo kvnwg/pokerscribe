@@ -147,7 +147,7 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
     )
     .unwrap();
     let job_tables = LeafTables::load(&ckdir.join("small.leaf")).unwrap();
-    assert!(job_tables.values() == one.values());
+    assert!(job_tables.file_values() == one.file_values());
     assert_eq!(job_tables.header.strategy_hash, one.header.strategy_hash);
 
     // `search leaf` builds the same next to the strategy file, and deletes its parts;
@@ -182,7 +182,7 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
         String::from_utf8_lossy(&local.stderr)
     );
     let leaf = search::leaf_path(&strategy);
-    assert!(LeafTables::load(&leaf).unwrap().values() == one.values());
+    assert!(LeafTables::load(&leaf).unwrap().file_values() == one.file_values());
     let mut work = strategy.as_os_str().to_owned();
     work.push(".leaf-parts");
     assert!(!Path::new(&work).exists(), "the parts are deleted");
@@ -205,6 +205,143 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
         "{}",
         String::from_utf8_lossy(&bench.stderr)
     );
+    // `--leaf FILE` names the tables (the job's copy here), and `match --against search`
+    // plays two search agents, side B with its own `--b-` settings, named search-b.
+    let report = dir.join("two.json");
+    let two = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("match")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .arg("--leaf")
+        .arg(ckdir.join("small.leaf"))
+        .args(["--against", "search", "--b-flop-iterations", "10"])
+        .args(["--deals", "4", "--seed", "3", "--threads", "2", "--out"])
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert!(
+        two.status.success(),
+        "{}",
+        String::from_utf8_lossy(&two.stderr)
+    );
+    let two: serde_json::Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+    assert_eq!(two["agents"], serde_json::json!(["search", "search-b"]));
+    // The checks job's f16 step (PR #60's Part B): side B holds its tables in f16, both
+    // seats share their random numbers, and the reports say so.
+    let report = dir.join("f16.json");
+    let f16 = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("match")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .arg("--leaf")
+        .arg(ckdir.join("small.leaf"))
+        .args(["--against", "search", "--b-leaf-values", "f16"])
+        .args(["--shared-randomness", "1"])
+        .args(["--deals", "4", "--seed", "3", "--threads", "2", "--out"])
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert!(
+        f16.status.success(),
+        "{}",
+        String::from_utf8_lossy(&f16.stderr)
+    );
+    let f16: serde_json::Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+    assert_eq!(f16["agents"], serde_json::json!(["search", "search-b"]));
+    assert_eq!(f16["config"]["shared_randomness"], serde_json::json!(true));
+    assert_eq!(two["config"]["shared_randomness"], serde_json::json!(false));
+    for (values, want) in [("f16", "f16"), ("f32", "f32")] {
+        let out = dir.join(format!("bench-{values}.json"));
+        let bench = Command::new(env!("CARGO_BIN_EXE_search"))
+            .arg("bench")
+            .arg("--strategy")
+            .arg(&strategy)
+            .arg("--tables")
+            .arg(&tables)
+            .arg("--leaf")
+            .arg(ckdir.join("small.leaf"))
+            .args(["--leaf-values", values])
+            .args(["--hands", "2", "--seed", "1", "--threads", "2"])
+            .arg("--out")
+            .arg(&out)
+            .output()
+            .unwrap();
+        assert!(
+            bench.status.success(),
+            "{}",
+            String::from_utf8_lossy(&bench.stderr)
+        );
+        let b: serde_json::Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
+        assert_eq!(
+            b["leaf_values"],
+            serde_json::json!(want),
+            "the bench says how it held them"
+        );
+    }
+    let no_leaf = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("bench")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .arg("--leaf")
+        .arg(dir.join("missing.leaf"))
+        .args(["--hands", "1"])
+        .output()
+        .unwrap();
+    assert!(!no_leaf.status.success(), "a missing --leaf is refused");
+    // `search serve` loads the same agent and answers a line at a time (`search::serve`):
+    // the button acts first before the flop, on the table of the file (10 big blinds).
+    let mut serve = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("serve")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .args(["--threads", "2", "--flop-iterations", "20"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        let mut input = serve.stdin.take().unwrap();
+        for line in [
+            r#"{"cmd": "info"}"#,
+            r#"{"cmd": "new_hand"}"#,
+            r#"{"cmd": "act", "seat": 1, "hole": ["As", "Kd"], "board": [], "actions": []}"#,
+            r#"{"cmd": "act", "seat": 0, "hole": ["As", "Kd"], "board": [], "actions": []}"#,
+            r#"{"cmd": "equity", "holes": [["As", "Ad"], ["Kc", "Kd"]],
+                "board": ["2h", "7d", "9c", "Js", "3s"], "actions": ["r1000", "c"]}"#,
+        ] {
+            writeln!(input, "{}", line.replace('\n', " ")).unwrap();
+        }
+    }
+    let out = serve.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let answers: Vec<serde_json::Value> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(answers.len(), 5);
+    assert_eq!(answers[0]["agent"], "search");
+    assert_eq!(answers[0]["stack"], 1000);
+    assert_eq!(answers[0]["settings"]["flop_iterations"], 20);
+    assert_eq!(answers[1]["ok"], true);
+    let total: f64 = answers[2]["probs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p[1].as_f64().unwrap())
+        .sum();
+    assert!((total - 1.0).abs() < 1e-6, "{}", answers[2]);
+    assert!(answers[3]["error"].is_string(), "not seat 0's turn");
+    assert!(answers[4]["equity"][0].as_f64().unwrap() > 500.0);
     // With the preflop search on, the agent doesn't load without its preflop leaf tables;
     // `search leaf --start flop` builds them next to the file, and then it does.
     let preflop_bench = || {
@@ -220,6 +357,24 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
             .unwrap()
     };
     let without = preflop_bench();
+    assert!(!without.status.success());
+    assert!(String::from_utf8_lossy(&without.stderr).contains(".pfleaf"));
+    // The same with `--leaf FILE`: the preflop tables are still the strategy file's.
+    let leaf_bench = || {
+        Command::new(env!("CARGO_BIN_EXE_search"))
+            .arg("bench")
+            .arg("--strategy")
+            .arg(&strategy)
+            .arg("--tables")
+            .arg(&tables)
+            .arg("--leaf")
+            .arg(ckdir.join("small.leaf"))
+            .args(["--preflop", "on", "--rescale", "4"])
+            .args(["--hands", "4", "--seed", "1", "--threads", "2"])
+            .output()
+            .unwrap()
+    };
+    let without = leaf_bench();
     assert!(!without.status.success());
     assert!(String::from_utf8_lossy(&without.stderr).contains(".pfleaf"));
     // A misspelt switch is refused rather than leaving the preflop search off.
@@ -258,12 +413,13 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
         String::from_utf8_lossy(&pfleaf.stderr)
     );
     assert!(search::preflop_leaf_path(&strategy).exists());
-    let with = preflop_bench();
-    assert!(
-        with.status.success(),
-        "{}",
-        String::from_utf8_lossy(&with.stderr)
-    );
+    for with in [preflop_bench(), leaf_bench()] {
+        assert!(
+            with.status.success(),
+            "{}",
+            String::from_utf8_lossy(&with.stderr)
+        );
+    }
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
