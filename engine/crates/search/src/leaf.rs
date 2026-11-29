@@ -36,6 +36,11 @@
 //! walks every deal for its nodes only, so its memory is the part's, and the parts put
 //! together are the whole build's tables bit for bit (`crate::leaf_job` runs them as a
 //! resumable job).
+//!
+//! A file holds a node's values lane by lane (`[lane][bb][sb]`, 32-bit floats). Loaded, a
+//! cell's lanes sit side by side (`[bb][sb][lane]`, [`LeafTables::node`]), so a flop solve
+//! reads every lane of a pair of buckets at once; they can be held rounded to 16-bit floats
+//! ([`LeafValues::F16`]), half the memory.
 
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
@@ -167,7 +172,11 @@ pub fn f16_bits(x: f32) -> u16 {
     let exp = ((b >> 23) & 0xff) as i32;
     let man = b & 0x7f_ffff;
     if exp == 0xff {
-        let nan = if man != 0 { 0x200 | (man >> 13) as u16 } else { 0 };
+        let nan = if man != 0 {
+            0x200 | (man >> 13) as u16
+        } else {
+            0
+        };
         return sign | 0x7c00 | nan;
     }
     let e = exp - 127 + 15;
@@ -860,8 +869,12 @@ impl LeafTables {
         let store = match (&self.store, values) {
             (Store::F32(v), LeafValues::F32) => Store::F32(v.clone()),
             (Store::F16(v), LeafValues::F16) => Store::F16(v.clone()),
-            (Store::F32(v), LeafValues::F16) => Store::F16(v.iter().map(|&x| f16_bits(x)).collect()),
-            (Store::F16(v), LeafValues::F32) => Store::F32(v.iter().map(|&h| f16_value(h)).collect()),
+            (Store::F32(v), LeafValues::F16) => {
+                Store::F16(v.iter().map(|&x| f16_bits(x)).collect())
+            }
+            (Store::F16(v), LeafValues::F32) => {
+                Store::F32(v.iter().map(|&h| f16_value(h)).collect())
+            }
         };
         LeafTables::from_store(self.header.clone(), store)
     }
@@ -1038,7 +1051,11 @@ mod tests {
                 above
             } else {
                 // A tie: the one with an even last bit.
-                if f16_bits(below as f32) & 1 == 0 { below } else { above }
+                if f16_bits(below as f32) & 1 == 0 {
+                    below
+                } else {
+                    above
+                }
             };
             assert_eq!(got, want, "{x}: below {below} above {above}");
         };
@@ -1046,7 +1063,11 @@ mod tests {
         for h in 0..0x7bffu16 {
             let (a, b) = (f16_value(h) as f64, f16_value(h + 1) as f64);
             let mid = ((a + b) / 2.0) as f32; // exact: one more bit than a half
-            for x in [mid, f32::from_bits(mid.to_bits() - 1), f32::from_bits(mid.to_bits() + 1)] {
+            for x in [
+                mid,
+                f32::from_bits(mid.to_bits() - 1),
+                f32::from_bits(mid.to_bits() + 1),
+            ] {
                 check(x);
                 check(-x);
             }

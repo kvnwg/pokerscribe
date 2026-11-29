@@ -478,7 +478,11 @@ fn the_agent_plays_on_tables_held_in_f16() {
         ..fast()
     };
     let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        SearchAgent::new(Arc::clone(&bp), Some(Arc::clone(&exact)), settings(LeafValues::F16))
+        SearchAgent::new(
+            Arc::clone(&bp),
+            Some(Arc::clone(&exact)),
+            settings(LeafValues::F16),
+        )
     }));
     let message = refused
         .err()
@@ -533,7 +537,10 @@ fn the_agent_plays_on_tables_held_in_f16() {
     }
     assert!(flops > 0, "no flop solve");
     // Rounding moves a value by at most 2^-12 of its size: the flop's play hardly moves.
-    assert!(worst < 0.05, "a flop decision moved by {worst} in total variation");
+    assert!(
+        worst < 0.05,
+        "a flop decision moved by {worst} in total variation"
+    );
 }
 
 /// The leaf table job (`search::leaf_job`): it stops between blocks and goes on from the

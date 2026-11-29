@@ -10,6 +10,11 @@
 //! cargo run --release -p search --example leaf_layout -- [--combos 900] [--buckets 170]
 //!     [--iterations 400] [--repeats 3] [--threads 4]
 //! ```
+//!
+//! With `--write FILE --nodes N` it writes a table file of `N` turn starts at 200 buckets
+//! and 16 lanes (2.56 MB a node; random values) and stops; with `--load FILE --values f32|f16`
+//! it loads one and prints the time, the values' bytes and the process's peak memory (run
+//! each load in its own process, so the peak is that load's).
 
 use std::collections::HashMap;
 use std::time::Instant;
@@ -91,6 +96,55 @@ fn main() {
         .num_threads(threads)
         .build_global()
         .unwrap();
+    if let Some(path) = opts.get("write") {
+        let nodes: u32 = arg(&opts, "nodes", 400);
+        let full = 200usize;
+        let header = Header {
+            nodes: (0..nodes).collect(),
+            buckets: full,
+            lanes: BOTH_LANES,
+            deals: 0,
+            seed: 0,
+            bias: 5.0,
+            prior_deals: 3.0,
+            strategy: String::new(),
+            strategy_hash: String::new(),
+            cell_deals: [0; 3],
+            seconds: 0.0,
+        };
+        let mut f = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+        search::leaf::write_header(&mut f, &header).unwrap();
+        let size = BOTH_LANES * full * full;
+        for d in 0..nodes as usize {
+            let v: Vec<f32> = (0..size)
+                .map(|k| {
+                    (mix((d * size + k) as u64) >> 40) as f32 / (1u64 << 24) as f32 * 1.6 - 0.3
+                })
+                .collect();
+            search::leaf::write_f32s(&mut f, &v).unwrap();
+        }
+        std::io::Write::flush(&mut f).unwrap();
+        println!(
+            "{{\"wrote\": \"{path}\", \"nodes\": {nodes}, \"value_bytes\": {}}}",
+            nodes as usize * size * 4
+        );
+        return;
+    }
+    if let Some(path) = opts.get("load") {
+        let values =
+            LeafValues::named(opts.get("values").map_or("f32", |v| v)).expect("f32 or f16");
+        let before = blueprint::peak_resident_bytes().unwrap_or(0);
+        let t = Instant::now();
+        let lt = LeafTables::load_as(std::path::Path::new(path), values).unwrap();
+        println!(
+            "{{\"load\": \"{path}\", \"values\": \"{}\", \"seconds\": {:.2}, \"value_bytes\": {}, \"peak_resident_bytes_before\": {before}, \"peak_resident_bytes\": {}}}",
+            values.name(),
+            t.elapsed().as_secs_f64(),
+            lt.value_bytes(),
+            blueprint::peak_resident_bytes().unwrap_or(0)
+        );
+        return;
+    }
 
     let flop = [card("Kh"), card("7d"), card("2c")];
     let dead = card_mask(&flop);
@@ -105,7 +159,11 @@ fn main() {
         start.apply(a).unwrap();
     }
     let tree = StreetTree::build(&start, &Menus::standard(), &[]);
-    let ends = tree.nodes.iter().filter(|n| matches!(n.kind, Kind::End)).count();
+    let ends = tree
+        .nodes
+        .iter()
+        .filter(|n| matches!(n.kind, Kind::End))
+        .count();
     let combos = [combos(n, 3, dead), combos(n, 4, dead)];
     let t0 = Instant::now();
     let equity = flop_equity(&flop, [&combos[0], &combos[1]]);
@@ -188,7 +246,9 @@ fn main() {
         seconds: 0.0,
     };
     let global = [0, 1].map(|q: usize| {
-        let mut g: Vec<u64> = (0..full as u64).filter(|b| mix(b ^ q as u64) % 200 < nb as u64).collect();
+        let mut g: Vec<u64> = (0..full as u64)
+            .filter(|b| mix(b ^ q as u64) % 200 < nb as u64)
+            .collect();
         g.rotate_left(q * 7);
         g
     });

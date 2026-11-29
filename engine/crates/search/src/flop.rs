@@ -59,7 +59,10 @@ impl Leaf {
     /// order), the values rounded to 32-bit floats.
     pub fn from_pairs(tables: &[Vec<f64>]) -> Leaf {
         let cells = tables.first().map_or(0, |t| t.len());
-        assert!(tables.iter().all(|t| t.len() == cells), "tables of one size");
+        assert!(
+            tables.iter().all(|t| t.len() == cells),
+            "tables of one size"
+        );
         Leaf::Table(
             (0..cells)
                 .flat_map(|cell| tables.iter().map(move |t| t[cell] as f32))
@@ -397,7 +400,15 @@ impl<'a> Solver<'a> {
     ) {
         #[cfg(test)]
         if let Some(tables) = &self.by_pair {
-            return self.table_leaf_by_pair(&tables[id], id, player, opp, opp_picks, out, picks_out);
+            return self.table_leaf_by_pair(
+                &tables[id],
+                id,
+                player,
+                opp,
+                opp_picks,
+                out,
+                picks_out,
+            );
         }
         let Leaf::Table(q) = &self.p.leaves[id] else {
             unreachable!("a table leaf")
@@ -433,7 +444,13 @@ impl<'a> Solver<'a> {
         let mut met = vec![0.0; n];
         self.meets(player, opp, &mut met);
         // The pair of picks `i` of the player and `j` of the opponent: `c0 * choices[1] + c1`.
-        let pair = |i: usize, j: usize| if player == 0 { i * theirs + j } else { j * mine + i };
+        let pair = |i: usize, j: usize| {
+            if player == 0 {
+                i * theirs + j
+            } else {
+                j * mine + i
+            }
+        };
         let theirs_of: [usize; P] =
             std::array::from_fn(|k| if player == 0 { k % theirs } else { k / mine });
         // The opposing reach split by the opponent's pick, a lane per pair: `rx[h][pair]`.
@@ -495,7 +512,11 @@ impl<'a> Solver<'a> {
                     continue;
                 }
                 let bo = p.buckets[o][h] as usize;
-                let cell = if player == 0 { bm * n1 + bo } else { bo * n1 + bm };
+                let cell = if player == 0 {
+                    bm * n1 + bo
+                } else {
+                    bo * n1 + bm
+                };
                 let (c, r) = (&q[cell * P..][..P], &rx[h * P..][..P]);
                 for k in 0..P {
                     s[k] -= c[k] as f64 * r[k];
@@ -1298,7 +1319,13 @@ mod tests {
     }
 
     /// The solve with the table leaves valued a pair of picks at a time, as before.
-    fn solve_by_pair(p: &Problem<'_>, target: f64, max: u32, parallel: bool, play: Play) -> Solution {
+    fn solve_by_pair(
+        p: &Problem<'_>,
+        target: f64,
+        max: u32,
+        parallel: bool,
+        play: Play,
+    ) -> Solution {
         let mut s = Solver::new(p).by_pair();
         s.parallel = parallel;
         run(s, target, max, play, std::time::Instant::now())
@@ -1309,7 +1336,11 @@ mod tests {
         let w = wide(240, 37);
         for choices in [[LANES, 1], [1, LANES], [LANES, LANES], [1, 1]] {
             let p = wide_problem(&w, choices, 11);
-            let tables = p.leaves.iter().filter(|l| matches!(l, Leaf::Table(_))).count();
+            let tables = p
+                .leaves
+                .iter()
+                .filter(|l| matches!(l, Leaf::Table(_)))
+                .count();
             assert!(tables >= 5, "{tables}");
             for play in [Play::Average, Play::Final] {
                 for parallel in [false, true] {
@@ -1331,7 +1362,9 @@ mod tests {
     fn the_small_flops_solve_as_a_table_per_pair_did_bit_for_bit() {
         // The tests' own tables (a bucket per combo), with and without a frozen node.
         let s = setup();
-        let f = equity_table(&s, |c0, c1| 0.02 * (c0 as f64 - c1 as f64) + 0.01 * (c0 * c1) as f64);
+        let f = equity_table(&s, |c0, c1| {
+            0.02 * (c0 as f64 - c1 as f64) + 0.01 * (c0 * c1) as f64
+        });
         for choices in [[LANES, 1], [1, LANES], [LANES, LANES]] {
             let mut p = problem(&s, choices, Some(&f));
             for frozen in [false, true] {

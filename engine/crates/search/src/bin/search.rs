@@ -359,9 +359,11 @@ fn head_to_head(opts: &HashMap<String, String>) {
         "blueprint" => Arc::clone(&bp) as Arc<dyn Strategy + Send + Sync>,
         "search" => {
             let theirs = Settings {
-                leaf_values: opts.get("against-leaf-values").map_or(mine.leaf_values, |v| {
-                    LeafValues::named(v).expect("--against-leaf-values f32 or f16")
-                }),
+                leaf_values: opts
+                    .get("against-leaf-values")
+                    .map_or(mine.leaf_values, |v| {
+                        LeafValues::named(v).expect("--against-leaf-values f32 or f16")
+                    }),
                 ..mine.clone()
             };
             // The tables are loaded once: the same ones, or rounded from them.

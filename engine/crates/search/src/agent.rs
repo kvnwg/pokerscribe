@@ -159,7 +159,10 @@ impl SearchAgent<Arc<Buckets>> {
                     ),
                 ));
             }
-            Some(Arc::new(LeafTables::load_as(&leaf_path, settings.leaf_values)?))
+            Some(Arc::new(LeafTables::load_as(
+                &leaf_path,
+                settings.leaf_values,
+            )?))
         } else {
             None
         };

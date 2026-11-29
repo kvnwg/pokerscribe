@@ -83,7 +83,11 @@ fn differences(a: &Solution, b: &Solution) -> (f64, f64, f64) {
     }
     // Rows by node: each combo's total variation needs the node's actions; the picks are
     // four a combo.
-    for (x, y) in a.picks[0].iter().zip(&b.picks[0]).chain(a.picks[1].iter().zip(&b.picks[1])) {
+    for (x, y) in a.picks[0]
+        .iter()
+        .zip(&b.picks[0])
+        .chain(a.picks[1].iter().zip(&b.picks[1]))
+    {
         for (r, s) in x.chunks(LANES).zip(y.chunks(LANES)) {
             let d: f64 = r.iter().zip(s).map(|(u, v)| (u - v).abs()).sum::<f64>() / 2.0;
             tv = tv.max(d);
@@ -137,15 +141,23 @@ fn solve_level(opts: &HashMap<String, String>) {
     }
     let pairs = LANES * LANES;
     for (model, value) in [
-        ("random", &(|id: usize, cell: usize, pair: usize| {
-            let h = mix(11 ^ mix(((id * 64 + pair) * 1_000_003 + cell) as u64));
-            (h >> 40) as f32 as f64 / (1u64 << 24) as f64 * 1.6 - 0.3
-        }) as &dyn Fn(usize, usize, usize) -> f64),
+        (
+            "random",
+            &(|id: usize, cell: usize, pair: usize| {
+                let h = mix(11 ^ mix(((id * 64 + pair) * 1_000_003 + cell) as u64));
+                (h >> 40) as f32 as f64 / (1u64 << 24) as f64 * 1.6 - 0.3
+            }) as &dyn Fn(usize, usize, usize) -> f64,
+        ),
         ("equity", &|id: usize, cell: usize, pair: usize| {
-            let e = if bucket_n[cell] > 0.0 { bucket_eq[cell] / bucket_n[cell] } else { 0.5 };
+            let e = if bucket_n[cell] > 0.0 {
+                bucket_eq[cell] / bucket_n[cell]
+            } else {
+                0.5
+            };
             let (c0, c1) = (pair / LANES, pair % LANES);
             // The continuations move the share a little, more for the biased ones.
-            let bias = 0.04 * (c0 as f64 - 1.5) - 0.03 * (c1 as f64 - 1.5) + 0.02 * ((c0 * c1) % 3) as f64;
+            let bias =
+                0.04 * (c0 as f64 - 1.5) - 0.03 * (c1 as f64 - 1.5) + 0.02 * ((c0 * c1) % 3) as f64;
             e + bias + 0.05 * normal(((id * 64 + pair) * 1_000_003 + cell) as u64)
         }),
     ] {
@@ -266,13 +278,19 @@ fn agent_level(opts: &HashMap<String, String>) {
     let half = exact.to_precision(LeafValues::F16);
     let (a, b, c) = (exact.file_values(), half.file_values(), other.file_values());
     let stats = |x: &[f32], y: &[f32]| {
-        let d: Vec<f64> = x.iter().zip(y).map(|(u, v)| (*u as f64 - *v as f64).abs()).collect();
+        let d: Vec<f64> = x
+            .iter()
+            .zip(y)
+            .map(|(u, v)| (*u as f64 - *v as f64).abs())
+            .collect();
         let max = d.iter().cloned().fold(0.0, f64::max);
         (max, d.iter().sum::<f64>() / d.len() as f64)
     };
     let (rmax, rmean) = stats(&a, &b);
     let (smax, smean) = stats(&a, &c);
-    let range = a.iter().fold((f32::MAX, f32::MIN), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+    let range = a
+        .iter()
+        .fold((f32::MAX, f32::MIN), |(lo, hi), &x| (lo.min(x), hi.max(x)));
     println!(
         "{{\"tables\": \"20bb, 9 buckets, 16 lanes, {leaf_deals} deals\", \"values\": {}, \"range\": [{}, {}], \"f16_max_abs_error\": {rmax:.3e}, \"f16_mean_abs_error\": {rmean:.3e}, \"another_seed_max_abs_diff\": {smax:.3e}, \"another_seed_mean_abs_diff\": {smean:.3e}, \"bytes_f32\": {}, \"bytes_f16\": {}}}",
         a.len(),
@@ -290,9 +308,18 @@ fn agent_level(opts: &HashMap<String, String>) {
         leaf_values: values,
         ..Settings::default()
     };
-    let f32_agent = SearchAgent::new(Arc::clone(&bp), Some(Arc::new(exact)), settings(LeafValues::F32));
-    let f16_agent = SearchAgent::new(Arc::clone(&bp), Some(Arc::new(half)), settings(LeafValues::F16));
-    let (mut n, mut flop_n, mut tv_max, mut tv_sum, mut argmax_differs) = (0u64, 0u64, 0f64, 0f64, 0u64);
+    let f32_agent = SearchAgent::new(
+        Arc::clone(&bp),
+        Some(Arc::new(exact)),
+        settings(LeafValues::F32),
+    );
+    let f16_agent = SearchAgent::new(
+        Arc::clone(&bp),
+        Some(Arc::new(half)),
+        settings(LeafValues::F16),
+    );
+    let (mut n, mut flop_n, mut tv_max, mut tv_sum, mut argmax_differs) =
+        (0u64, 0u64, 0f64, 0f64, 0u64);
     let (mut flop_tv_sum, mut flop_tv_max) = (0f64, 0f64);
     play_hands(&f32_agent, hands, 9101, |state, seat, _| {
         if state.street() == nlhe::Street::Preflop {
@@ -307,7 +334,11 @@ fn agent_level(opts: &HashMap<String, String>) {
             .as_slice()
             .iter()
             .map(|&(a, x)| {
-                let y = q.as_slice().iter().find(|(b, _)| *b == a).map_or(0.0, |&(_, y)| y);
+                let y = q
+                    .as_slice()
+                    .iter()
+                    .find(|(b, _)| *b == a)
+                    .map_or(0.0, |&(_, y)| y);
                 (x - y).abs()
             })
             .sum::<f64>()
@@ -315,7 +346,10 @@ fn agent_level(opts: &HashMap<String, String>) {
         let best = |r: &ActionProbs| {
             r.as_slice()
                 .iter()
-                .fold((None, -1.0), |(ba, bp), &(a, x)| if x > bp { (Some(a), x) } else { (ba, bp) })
+                .fold(
+                    (None, -1.0),
+                    |(ba, bp), &(a, x)| if x > bp { (Some(a), x) } else { (ba, bp) },
+                )
                 .0
         };
         n += 1;
@@ -337,8 +371,16 @@ fn agent_level(opts: &HashMap<String, String>) {
     );
     let stack = bp.game().config().stack;
     let report = head_to_head_with(
-        Side { name: "search-f16", strategy: Arc::new(f16_agent), answers: false },
-        Side { name: "search-f32", strategy: Arc::new(f32_agent), answers: false },
+        Side {
+            name: "search-f16",
+            strategy: Arc::new(f16_agent),
+            answers: false,
+        },
+        Side {
+            name: "search-f32",
+            strategy: Arc::new(f32_agent),
+            answers: false,
+        },
         stack,
         deals,
         9201,
@@ -356,7 +398,10 @@ fn main() {
         .filter_map(|c| Some((c[0].strip_prefix("--")?.to_string(), c.get(1)?.clone())))
         .collect();
     let threads: usize = arg(&opts, "threads", 4);
-    rayon::ThreadPoolBuilder::new().num_threads(threads).build_global().unwrap();
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .build_global()
+        .unwrap();
     if opts.get("part").map_or(true, |p| p == "solve") {
         solve_level(&opts);
     }

@@ -49,6 +49,10 @@ target/release/search lbr --strategy $S --agent search --setting fcpa14 --hands 
 target/release/search lbr --strategy $S --agent blueprint --setting fcpa14 --hands 1500 --seed 7102 --out b.deals
 target/release/search compare s.deals b.deals
 
+# two search agents, the second's leaf tables held another way, on the same random draws
+target/release/search match --strategy $S --deals 2000 --seed 8001 --against search \
+    --leaf-choice both --leaf-values f16 --against-leaf-values f32 --shared-randomness 1
+
 # timing per street, tree sizes, the same solves on 1, 2 and 4 threads, the range check
 target/release/search bench  --strategy $S --hands 150 --seed 7104 --threads 4 --out bench.json
 target/release/search trees  --stack-bb 200
@@ -57,12 +61,16 @@ target/release/search ranges --strategy $S --hands 300 --seed 7106 --out ranges.
 
 # the Phase 7 plan (or a leaf build alone) as a tools/cloud job
 target/release/search --config docs/research/runs/phase7/phase7.json --checkpoint-dir DIR [--resume]
+
+# the flop solve's cost with the leaf values side by side, and what f16 values change
+cargo run --release -p search --example leaf_layout -- --iterations 400 --repeats 3
+cargo run --release -p search --example leaf_f16
 ```
 
 Every command takes the settings as options (`--flop-target`, `--flop-iterations`,
 `--turn-target`, `--turn-iterations`, `--river-target`, `--river-iterations`, `--prune`,
 `--turn-river-menu allin|075|standard`, `--leaf-choice opponent|both`, `--play
-average|final`); without them it uses `Settings::default()`. Every
+average|final`, `--leaf-values f32|f16`); without them it uses `Settings::default()`. Every
 command that loads a strategy file takes `--tables DIR`, the bucket tables it was trained with,
 for a file trained on another machine (by default the folder the file names; the checksums are
 checked either way).
@@ -153,9 +161,15 @@ best.
 
 With `Settings::leaf_choice` `both` (Pluribus's way) both players choose at each leaf, four
 continuations each, without seeing the other's pick: the leaf is a small simultaneous game,
-solved by the same CFR as the rest of the tree, and the solve holds one table per pair of picks
-(`flop::Problem::choices`, 1 or 4 per player). It needs the 16-lane tables (below) and costs
-about 3.4 times as much on the flop (one spot at 400 iterations: 3,546 ms against 1,056).
+solved by the same CFR as the rest of the tree (`flop::Problem::choices`, 1 or 4 per player). It
+needs the 16-lane tables (below). A leaf's table holds its pairs of picks side by side
+(`flop::Leaf::Table`, `[oop bucket][ip bucket][pair]`, 32-bit floats), and the solver values every
+pair in one pass: the opposing reach by bucket for every pair at once, the sums over the cells,
+then one pass over each combo's card-sharing combos. Both choosing costs about 1.45 times
+Modicum's flop (a made-up 200 big blind flop, 900 combos and 170 buckets a player, 400
+iterations on 4 threads: 4.8 s against 3.3 s); read a table per pair, as before 29 Nov 2026, it
+cost 3.6 times (20.5 s against 5.7). The values are the same bit for bit either way (tested
+against the old code, kept as the tests' reference; `examples/leaf_layout.rs`).
 
 The value of each continuation comes from the leaf tables. A leaf of the flop is a start of the
 turn; the blueprint reads it as one of its abstract turn-start nodes `d` (133 of them in the 20
@@ -180,6 +194,16 @@ tables when the agent loads them.
 
 The tables are built once per strategy file (`search leaf`) and saved next to it as `<file>.leaf`
 with a hash of the strategy file, so a table built for another blueprint is refused.
+
+The file (and each part of a build) holds the values lane by lane, `[node][lane][bb][sb]` in
+32-bit floats. In memory a cell's lanes sit side by side, `[node][bb][sb][lane]`
+(`leaf::LeafTables`, read through `LeafTables::node`), so a flop solve reads every lane of a pair
+of buckets at once; `LeafTables::load` puts them side by side a node at a time as it reads, so
+the files are the same as before the layout changed and no second copy is ever held. With
+`Settings::leaf_values` `f16` (`--leaf-values f16`, off by default until it is judged) the values
+are rounded to 16-bit floats as they load (to the nearest, ties to even; `leaf::f16_bits`), half
+the memory (11.1 GB instead of 22.2 at 200 big blinds and 16 lanes), each within 2^-12 of its
+size. Tables held in f16 are not saved: the file always holds the 32-bit values.
 
 ### Building the leaf tables in parts (`leaf.rs`, `leaf_job.rs`)
 
@@ -292,7 +316,9 @@ for the turn (`turn_threads`, matches run deals in parallel) and the flop uses t
 pool. `leaf_choice` is `opponent` (Modicum: only the opponent chooses at the flop's leaves) or
 `both` (Pluribus, on 16-lane tables); `play` is `average` (each solve's average strategy, as
 CFR's guarantee is for) or `final` (its last iteration, `subgame::Play::Final`, the
-exploitability then measured for that strategy).
+exploitability then measured for that strategy). `leaf_values` is `f32` (the leaf tables as the
+file holds them) or `f16` (rounded when loaded, half the memory); the tables an agent is given
+must be held as its settings say.
 
 ## Results (Phase 7 groundwork, 20 big blinds)
 
@@ -357,11 +383,19 @@ method.
   picking; a player picks the continuation that pays it most; picks neither player sees play
   as a simultaneous game (rock, paper, scissors at the leaves: a third each where both reach);
   a pick that changes nothing is the same as no pick; the last iteration can be played; a
-  frozen node keeps its strategy.
+  frozen node keeps its strategy; with a leaf's pairs of picks side by side, whole solves
+  (strategies, picks and exploitability) are the old code's (a table per pair) bit for bit on a
+  wide 200 big blind flop (240 combos and 37 buckets a player, some combos at weight 0, some
+  leaves checked down) for every way of choosing, both ways of playing a solve, on one thread
+  and many and to a target, and on the small flops with a frozen node.
 - `src/plan_job.rs`: the registered plan (`phase7.json`) reads, with the seeds and caps of the
   pre-registration; the size rule rounds up within its limits; chunks pool by deals; a plan that
   can't be played is refused; the bound check names the streets over.
-- `src/leaf.rs`, `src/equity.rs`: the table layout and the exact equity.
+- `src/leaf.rs`, `src/equity.rs`: the lanes' bias, the shrink, and the exact equity; every
+  16-bit float comes back from its 32-bit value exactly, a 32-bit float rounds to the nearest
+  (ties to even, subnormals and overflow included), and a share is within its bound; in memory
+  a cell's lanes sit side by side while the file is written byte for byte as before, read back
+  as written, and held in f16 every value is the rounded one (and not saved).
 - `src/leaf_job.rs`: a part damaged on the disk after it was written stops the table file (and
   leaves no half-written file); a table file with a byte too many is refused.
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
@@ -370,7 +404,11 @@ method.
   start over a checkpoint, a resume with none and another build's checkpoint, builds again a
   damaged and a missing part, and gives the one-piece build's tables; 16-lane tables hold the 7
   lanes bit for bit, and both players pick on them (playing the average or the last iteration),
-  while 7-lane tables are refused; the plan job plays every step, stops on request and goes on
+  while 7-lane tables are refused; a flop leaf's table read a cell at a time is the one read
+  lane by lane from the file's order, bit for bit (7 and 16 lanes, every way of choosing, and
+  the rounded values in f16); the agent plays legal actions on tables held in f16, close to the
+  f32 agent, and tables held one way with settings that say the other are refused; the plan
+  job plays every step, stops on request and goes on
   (nothing done is played again, no part built again, the table file the one-piece build's), and
   plays no match when a street is over its bound; the agent only plays legal
   actions and its real hand stays in its own range; an off-tree bet is added and the street is
@@ -398,7 +436,8 @@ method.
 - `src/street.rs`: a street's tree over real states; conversion to `subgame`.
 - `src/solve.rs`: `Settings`, the solve of one street.
 - `src/flop.rs`: the depth-limited flop solver.
-- `src/leaf.rs`: the leaf tables (build, a build's part, save, load).
+- `src/leaf.rs`: the leaf tables (build, a build's part, save, load; in memory a cell's lanes
+  side by side, in f32 or f16).
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
@@ -407,3 +446,7 @@ method.
 - `src/real.rs`, `src/cards.rs`: real states from public information; card and combo numbering.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/bin/search.rs`: the command line.
+- `examples/leaf_layout.rs`: the flop solve's cost and a fingerprint of its result (the same
+  on the old code), the cost of reading a flop's tables, and the memory of a table load.
+- `examples/leaf_f16.rs`: what f16 leaf values change, on a solve the size of the 200 big
+  blind agent's and on the agent on a small blueprint.

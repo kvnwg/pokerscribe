@@ -11,8 +11,8 @@ use nlhe::{Action, Card, State, Street};
 use crate::cards::{blocked, card_mask, combo_cards, subgame_combo, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
 use crate::flop::{self, Leaf, Problem, LANES};
-use crate::leaf::{lane_of, LeafTables, BOTH_LANES, MODICUM_LANES};
 pub use crate::leaf::LeafValues;
+use crate::leaf::{lane_of, LeafTables, BOTH_LANES, MODICUM_LANES};
 use crate::street::{to_subgame, Extra, Kind, StreetTree};
 pub use subgame::Play;
 
