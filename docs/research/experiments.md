@@ -3450,7 +3450,10 @@ f16 keeps 11 significant bits, so a value in [1, 2) is off by at most 4.9e-4.
 - **The agent** (that blueprint, both choosing, 300 hands): over 127 postflop decisions (86 of
   them on the flop), the total variation between the f16 and f32 agents' strategies has a mean
   of 0.004 (max 0.087). The most likely action differs at 1 decision of 127.
-- **A match**, f16 against f32: MATCH_RESULT
+- **A match**, f16 against f32 (that agent pair, 2,000 deals on seed 9201, duplicate, shared
+  randomness, 36 minutes on 4 threads): f16 +0.35 ± 0.77 bb/100 on all-in equity and -0.12 ±
+  0.47 on AIVAT (both agents' 6,293 and 6,292 decisions corrected), no illegal actions. That is
+  an sd a deal of 34 on all-in equity and 21 on AIVAT.
 
 So f16 looks harmless here. At 200bb it would take the run's peak of 40.3 GB down to about
 29 GB, which fits a 64 GB c4a-highcpu-32. It is not judged: small cases at 20bb are not the
@@ -3506,8 +3509,9 @@ and a no-worse bar:
 
 - **The agents**: H is the gate agent with `leaf_values` f16, and L is the same agent in f32
   (the gate agent, by Part A). H plays L heads-up on duplicate deals with shared randomness,
-  scored on all-in equity and read on the plain figure. AIVAT corrects only the blueprint's
-  decisions, so with two searchers it has nothing to correct.
+  scored on all-in equity and read on AIVAT as the gate was (the plain figure when AIVAT is
+  missing or a decision is unexplained; both reported). AIVAT corrects the search agents'
+  decisions too (above, at 20bb, its SE was 0.61 of the plain figure's).
 - **The size**: a pilot of 2,000 deals on seed 8001 gives the sd a deal. N = (3.34 x sd /
   2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000 (3.34 = 2.5 + 0.84,
   which gives an 80% chance to pass if f16 changes nothing). Chunks of 2,000, with chunk k on
@@ -3544,8 +3548,10 @@ and a no-worse bar:
 | 8,000 | 4.9 h, $7.2 | 7.0 h, $10.4 |
 | 30,000 | 10.7 h, $15.8 | 18.7 h, $27.6 |
 
-  Cap: $35 (23.5 hours after the 15-minute margin). SD_NOTE Seeds 8001 to 8130 and 8201 have not
-  been used before.
+  Cap: $35 (23.5 hours after the 15-minute margin). N depends on the pilot's sd at 200bb. At
+  20bb (above) it was 21 a deal on AIVAT, which would give the floor of 4,000. N reaches the
+  cap of 30,000 from an sd of 104, and above that the check has less than an 80% chance to pass
+  even if f16 changes nothing. Seeds 8001 to 8130 and 8201 have not been used before.
 
 ### Not done
 
