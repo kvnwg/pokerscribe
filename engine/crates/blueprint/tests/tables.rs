@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use abstract_game::{Bucketer, Street};
 use abstraction::Abstraction;
-use blueprint::{tables_info, Blueprint, Buckets, Run, Spec, Training};
+use blueprint::{tables_info, Blueprint, Buckets, Run, Spec, TableRun, TableSpec, Training};
 use cfr::{Rng, Solver};
 use lbr::{play_match, LbrConfig, MatchConfig};
 
@@ -480,5 +480,173 @@ fn a_gate_plan_trains_in_stages_measures_and_resumes() {
     assert_eq!(finals.len(), 8);
     assert_eq!(finals[5]["extra"]["stage"], 100_000);
     assert_ne!(finals[5]["bb_per_100"], finals[1]["bb_per_100"]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A table run (Phase 8) trains, stops and resumes like a heads-up one: on one thread a run
+/// in two sessions is the run in one, to the last probability. Its directory refuses any
+/// other spec, heads-up ones included, and its file says what it is.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_table_run_resumes_to_the_same_strategy() {
+    let Some(dir) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(dir);
+    let buckets = Arc::new(Buckets::load(&tables).unwrap());
+    let base = std::env::temp_dir().join(format!("blueprint-table-run-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let spec = TableSpec {
+        players: 3,
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: tables.clone(),
+        training: Training {
+            threads: 1,
+            linear: Some([2_000, 8_000]),
+            ..Training::default()
+        },
+    };
+    let (half, all) = (6_000, 12_000);
+    let mut run = TableRun::open_with(spec.clone(), &base.join("a"), buckets.clone()).unwrap();
+    assert_eq!(run.solver.game().players(), 3);
+    run.train(half, None).unwrap();
+    drop(run);
+    let mut run = TableRun::open_with(spec.clone(), &base.join("a"), buckets.clone()).unwrap();
+    assert_eq!(run.solver.iterations(), half);
+    let second = run.train(all, None).unwrap();
+    assert_eq!((second.from, second.to), (half, all));
+    assert_eq!(run.sessions().len(), 2);
+    let resumed = run.export().file;
+
+    let mut once = TableRun::open_with(spec.clone(), &base.join("b"), buckets.clone()).unwrap();
+    once.train(all, None).unwrap();
+    let straight = once.export().file;
+    assert_eq!(resumed.probs, straight.probs, "a resume changes nothing");
+    assert_eq!(resumed.header.table.as_ref(), Some(&spec));
+    assert!(resumed.header.spec.is_none());
+    assert_eq!(resumed.header.game.players, 3);
+    assert_eq!(resumed.header.iterations, all);
+    assert!(resumed.header.tables.is_some());
+    assert!(resumed.header.visited > 0);
+
+    // Another table, or the heads-up game, in the same directory: refused.
+    let four = TableSpec {
+        players: 4,
+        ..spec.clone()
+    };
+    assert!(TableRun::open_with(four, &base.join("a"), buckets.clone()).is_err());
+    let heads_up = Spec {
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: tables.clone(),
+        training: spec.training.clone(),
+    };
+    let err = Run::open_with(heads_up.clone(), &base.join("a"), buckets.clone())
+        .err()
+        .expect("refused");
+    assert!(err.to_string().contains("another run"), "{err}");
+    // And a heads-up run's directory refuses a table spec.
+    drop(Run::open_with(heads_up, &base.join("c"), buckets.clone()).unwrap());
+    let err = TableRun::open_with(spec, &base.join("c"), buckets.clone())
+        .err()
+        .expect("refused");
+    assert!(err.to_string().contains("another run"), "{err}");
+    std::fs::remove_dir_all(&base).unwrap();
+}
+
+/// The cloud trainer on a table spec: the same contract as heads-up (`started`, progress,
+/// stages with their change, `done`, `strategy.bps`), the seats in the first line, and
+/// `export` from the checkpoint gives the file the trainer wrote.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn the_cloud_trainer_trains_a_table() {
+    use std::process::Command;
+
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let dir = std::env::temp_dir().join(format!("blueprint-cloud-table-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let spec = TableSpec {
+        players: 3,
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: PathBuf::from(tables),
+        training: Training {
+            threads: 2,
+            ..Training::default()
+        },
+    };
+    let until = 400_000u64;
+    let config = dir.join("config.json");
+    std::fs::write(
+        &config,
+        serde_json::json!({"spec": spec, "until": until, "every_minutes": 0.005,
+                           "strategies": {"first": 100_000, "factor": 2}})
+        .to_string(),
+    )
+    .unwrap();
+    let ckdir = dir.join("ck");
+    let out = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+        .arg("--config")
+        .arg(&config)
+        .arg("--checkpoint-dir")
+        .arg(&ckdir)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8(out.stdout).unwrap();
+    let lines: Vec<serde_json::Value> = text
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(lines[0]["event"], "started");
+    assert_eq!(lines[0]["players"], 3);
+    assert_eq!(
+        lines[0]["stages"],
+        serde_json::json!([100_000, 200_000, 400_000])
+    );
+    assert!(lines[0]["huge_pages"]["marked"].as_bool().unwrap());
+    let stages: Vec<&serde_json::Value> = lines.iter().filter(|v| v["event"] == "stage").collect();
+    assert_eq!(stages.len(), 3);
+    assert!(stages[0]["change"].is_null());
+    assert!(stages[1]["change"].as_f64().unwrap() > 0.0);
+    assert!(
+        stages[2]["regrets"]["streets"]["flop"]["slots"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
+    let done = lines.last().unwrap();
+    assert_eq!(done["event"], "done");
+    assert_eq!(done["iterations"].as_u64(), Some(until));
+    let file = blueprint::StrategyFile::load(&ckdir.join("strategy.bps")).unwrap();
+    assert_eq!(file.header.iterations, until);
+    assert_eq!(file.header.table.as_ref(), Some(&spec));
+
+    // `export` reads a table config and gives the same strategy from the checkpoint.
+    let exported = dir.join("exported.bps");
+    let status = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+        .arg("export")
+        .arg("--config")
+        .arg(&config)
+        .arg("--checkpoint")
+        .arg(ckdir.join("checkpoint.ckpt"))
+        .arg("--out")
+        .arg(&exported)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let again = blueprint::StrategyFile::load(&exported).unwrap();
+    assert_eq!(again.probs, file.probs);
+    assert_eq!(again.header.table, file.header.table);
     std::fs::remove_dir_all(&dir).unwrap();
 }

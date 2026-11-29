@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use abstract_game::{GameConfig, Menus, Size};
+use abstract_game::{GameConfig, Limp, Menus, Size, TableMenus, TABLE_MENU_NAMES};
 use cfr::{MccfrConfig, Sampling};
 use serde::{Deserialize, Serialize};
 
@@ -29,33 +29,78 @@ pub fn menu(name: &str) -> Option<Menus> {
     })
 }
 
-/// A menu as one line of text, for headers and logs.
-pub fn describe_menu(menus: &Menus) -> String {
-    let street = |levels: &Vec<Vec<Size>>| {
-        levels
+/// Sizes as text: `2.5x, all in`, or `none`.
+fn describe_sizes(sizes: &[Size]) -> String {
+    if sizes.is_empty() {
+        "none".to_string()
+    } else {
+        sizes
             .iter()
-            .map(|sizes| {
-                if sizes.is_empty() {
-                    "none".to_string()
-                } else {
-                    sizes
-                        .iter()
-                        .map(|s| s.to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                }
-            })
+            .map(|s| s.to_string())
             .collect::<Vec<_>>()
-            .join(" | ")
-    };
+            .join(", ")
+    }
+}
+
+/// Four streets of raise levels as text: `preflop: ... | ...; flop: ...; ...`.
+fn describe_streets(streets: &[Vec<Vec<Size>>; 4]) -> String {
     let names = ["preflop", "flop", "turn", "river"];
-    let parts: Vec<String> = menus
-        .streets
+    let parts: Vec<String> = streets
         .iter()
         .zip(names)
-        .map(|(levels, name)| format!("{name}: {}", street(levels)))
+        .map(|(levels, name)| {
+            let levels: Vec<String> = levels.iter().map(|l| describe_sizes(l)).collect();
+            format!("{name}: {}", levels.join(" | "))
+        })
         .collect();
-    format!("{}; limp {}", parts.join("; "), menus.limp)
+    parts.join("; ")
+}
+
+/// A menu as one line of text, for headers and logs.
+pub fn describe_menu(menus: &Menus) -> String {
+    format!("{}; limp {}", describe_streets(&menus.streets), menus.limp)
+}
+
+/// A table menu as one line of text, for headers and logs.
+pub fn describe_table_menus(menus: &TableMenus) -> String {
+    let opens: Vec<String> = menus
+        .opens
+        .iter()
+        .enumerate()
+        .filter_map(|(seat, o)| {
+            o.as_ref()
+                .map(|o| format!("seat {seat}: {}", describe_sizes(o)))
+        })
+        .collect();
+    let limp = match menus.limp {
+        Limp::Nobody => "nobody",
+        Limp::SmallBlind => "small blind",
+        Limp::Everyone => "everyone",
+    };
+    format!(
+        "two players: {}. three or more: {}. opens: {}. limp: {limp}",
+        describe_streets(&menus.heads_up),
+        describe_streets(&menus.multiway),
+        if opens.is_empty() {
+            "as above".to_string()
+        } else {
+            opens.join("; ")
+        },
+    )
+}
+
+/// A table menu by name: one of [`TABLE_MENU_NAMES`], or a heads-up menu ([`MENU_NAMES`])
+/// used at every pot size.
+pub fn table_menus(name: &str) -> Result<TableMenus, String> {
+    TableMenus::by_name(name)
+        .or_else(|| menu(name).map(|m| TableMenus::from_menus(&m)))
+        .ok_or_else(|| {
+            format!(
+                "unknown menu {name:?}: one of {} or a heads-up menu ({})",
+                TABLE_MENU_NAMES.join(", "),
+                MENU_NAMES.join(", ")
+            )
+        })
 }
 
 /// Pluribus-style negative-regret pruning, in big blinds.
@@ -153,6 +198,49 @@ impl Spec {
     }
 }
 
+/// A blueprint for a table of 2 to 6 players (Phase 8): the seats, the stack, a table menu,
+/// the bucket tables and the training. A type of its own, so that the heads-up [`Spec`], and
+/// every file and crate that holds one, stays as it was. Its JSON is a heads-up spec's with
+/// `players` added:
+///
+/// ```json
+/// {"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+///  "training": {"seed": 1, "threads": 64, "compact_scale": 100.0, ...}}
+/// ```
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TableSpec {
+    /// Seats, 2 to 6, the button seat 0. Every stack is the same.
+    pub players: usize,
+    /// Each player's stack in big blinds, before the blinds. Blinds are 50 and 100 chips.
+    pub stack_bb: u32,
+    /// A table menu ([`TABLE_MENU_NAMES`]) or a heads-up one ([`MENU_NAMES`]) used at every
+    /// pot size ([`table_menus`]).
+    pub menu: String,
+    /// The directory of bucket tables (`flop.abs`, `turn.abs`, `river.abs`).
+    pub abstraction: PathBuf,
+    pub training: Training,
+}
+
+impl TableSpec {
+    /// The table menu, or an error naming the unknown one.
+    pub fn menus(&self) -> Result<TableMenus, String> {
+        if !(2..=6).contains(&self.players) {
+            return Err(format!("{} players: a table has 2 to 6", self.players));
+        }
+        table_menus(&self.menu)
+    }
+
+    /// Reads a table spec from JSON text.
+    pub fn from_json(text: &str) -> Result<TableSpec, String> {
+        serde_json::from_str(text).map_err(|e| e.to_string())
+    }
+
+    pub fn to_json(&self) -> String {
+        serde_json::to_string_pretty(self).expect("a spec is always valid JSON")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,5 +284,53 @@ mod tests {
         let cfg = Training::default().mccfr_config();
         assert_eq!(cfg.threads, 4);
         assert_eq!(cfg.regret_floor, Some(-3.1e6));
+    }
+
+    #[test]
+    fn a_table_spec_survives_json_and_names_its_menu() {
+        let spec = TableSpec {
+            players: 6,
+            stack_bb: 100,
+            menu: "six-lean".into(),
+            abstraction: "/tmp/k200".into(),
+            training: Training::default(),
+        };
+        let text = spec.to_json();
+        assert_eq!(TableSpec::from_json(&text).unwrap(), spec);
+        // A heads-up spec is not a table spec, and a table spec names its seats.
+        assert!(TableSpec::from_json(
+            &Spec {
+                stack_bb: 100,
+                menu: "small".into(),
+                abstraction: "/tmp/k200".into(),
+                training: Training::default(),
+            }
+            .to_json()
+        )
+        .is_err());
+        assert_eq!(
+            spec.menus().unwrap(),
+            TableMenus::by_name("six-lean").unwrap()
+        );
+        let words = describe_table_menus(&spec.menus().unwrap());
+        assert!(words.contains("two players: preflop: 2.5x"), "{words}");
+        assert!(words.contains("seat 1: 3x"), "{words}");
+        assert!(words.ends_with("limp: small blind"), "{words}");
+        // A heads-up menu at every pot size, and the errors.
+        let small = TableSpec {
+            menu: "small".into(),
+            ..spec.clone()
+        };
+        assert_eq!(
+            small.menus().unwrap(),
+            TableMenus::from_menus(&Menus::small())
+        );
+        let unknown = TableSpec {
+            menu: "huge".into(),
+            ..spec.clone()
+        };
+        assert!(unknown.menus().unwrap_err().contains("six-lean"));
+        let seven = TableSpec { players: 7, ..spec };
+        assert!(seven.menus().is_err());
     }
 }

@@ -33,10 +33,26 @@ pub struct TableNode {
     first: u32,
 }
 
+impl TableNode {
+    /// Actions at this decision point.
+    pub fn num_actions(&self) -> usize {
+        self.len as usize
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct TableEdge {
     action: Play,
     target: u32,
+}
+
+/// Where an action leads in a [`TableTree`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TableNext {
+    /// Another decision point.
+    Node(u32),
+    /// The end of the hand: an index into [`TableTree::endings`].
+    End(u32),
 }
 
 /// How a hand ends: what each seat put in, after any uncalled bet went back, and who is
@@ -141,6 +157,19 @@ impl TableTree {
         self.edges[n.first as usize..n.first as usize + n.len as usize]
             .iter()
             .map(|e| e.action)
+    }
+
+    /// Where action `i` at decision point `id` leads: the next decision point, or the
+    /// hand's end (an index into [`TableTree::endings`]).
+    pub fn next(&self, id: u32, i: usize) -> TableNext {
+        let n = &self.nodes[id as usize];
+        assert!(i < n.len as usize, "not an action here");
+        let target = self.edges[n.first as usize + i].target;
+        if target & END != 0 {
+            TableNext::End(target & !END)
+        } else {
+            TableNext::Node(target)
+        }
     }
 
     /// The different ways the hand can end.
@@ -284,6 +313,8 @@ impl std::error::Error for TableError {}
 /// A table of 2 to 6 equal stacks shrunk to a menu of bets and a bucketing of hands.
 pub struct TableGame<B> {
     players: usize,
+    stack_bb: u32,
+    menus: TableMenus,
     tree: TableTree,
     size: TableSize,
     bucketer: B,
@@ -321,6 +352,8 @@ impl<B: Bucketer> TableGame<B> {
         let streets = size.tree.last_street().map_or(0, |s| s.index() + 1);
         Ok(TableGame {
             players,
+            stack_bb,
+            menus: menus.clone(),
             tree,
             size,
             bucketer,
@@ -330,6 +363,24 @@ impl<B: Bucketer> TableGame<B> {
 
     pub fn tree(&self) -> &TableTree {
         &self.tree
+    }
+
+    /// Seats at the table.
+    pub fn players(&self) -> usize {
+        self.players
+    }
+
+    /// Every seat's stack in big blinds, before the blinds (50 and 100 chips).
+    pub fn stack_bb(&self) -> u32 {
+        self.stack_bb
+    }
+
+    pub fn menus(&self) -> &TableMenus {
+        &self.menus
+    }
+
+    pub fn bucketer(&self) -> &B {
+        &self.bucketer
     }
 
     pub fn size(&self) -> &TableSize {

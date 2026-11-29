@@ -60,6 +60,8 @@ macro_rules! zeroed_cell {
                 // a big segment is untouched pages from the system: nothing
                 // is written until a slot is used.
                 let plain: Box<[$plain]> = vec![0; len].into_boxed_slice();
+                // Big segments are marked for huge pages before anything is written.
+                crate::huge_pages::advise(plain.as_ptr().cast(), std::mem::size_of_val(&*plain));
                 // SAFETY: the atomic has the same size, alignment (checked
                 // above) and bit validity as the plain integer, and the box
                 // is uniquely owned.

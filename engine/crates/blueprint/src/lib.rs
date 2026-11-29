@@ -4,11 +4,15 @@
 //! - [`Buckets`]: the abstraction crate's bucket tables as `abstract_game`'s [`Bucketer`].
 //! - [`Spec`]: the game (stack, bet menu, tables) and the training settings of a run.
 //! - [`Run`]: training with threads and checkpoints, resumable, with a log of sessions.
+//!   [`TableRun`] trains a table of 2 to 6 players the same way, from a [`TableSpec`]
+//!   (Phase 8).
 //! - [`StrategyFile`]: the average strategy, two bytes a probability, dense, checked.
 //! - [`Blueprint`]: the strategy in the real game, as `lbr`'s [`Strategy`], with bets that
 //!   are not on the menu read by the pseudo-harmonic mapping.
 //! - [`lbr_match`]: an LBR match that keeps every deal's result ([`Deals`]), so two
 //!   strategies measured on the same deals can be compared with a paired standard error.
+//! - [`ResponseGame`] and [`response_value`]: BR6, a best response to a table strategy in
+//!   the abstract game, and what it wins (Phase 8).
 //!
 //! ```no_run
 //! use blueprint::{Blueprint, Run, Spec, Training};
@@ -40,12 +44,21 @@ pub mod file;
 pub mod gate;
 pub mod matches;
 pub mod play;
+pub mod respond;
 pub mod spec;
 pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
-pub use file::{decode, quantize, Export, GameInfo, Header, Layout, StrategyFile};
+pub use file::{decode, quantize, Export, FileGame, GameInfo, Header, Layout, StrategyFile};
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
-pub use spec::{describe_menu, menu, PruneSettings, Spec, Training, MENU_NAMES};
-pub use train::{build_game, peak_resident_bytes, resident_bytes, BlueprintGame, Run, Session};
+pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
+pub use spec::{
+    describe_menu, describe_table_menus, menu, table_menus, PruneSettings, Spec, TableSpec,
+    Training, MENU_NAMES,
+};
+pub use train::{
+    anon_huge_bytes, build_game, build_table_game, load_table_file, peak_resident_bytes,
+    resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame, TableRun, Trainer,
+    MAX_TABLE_DECISIONS,
+};

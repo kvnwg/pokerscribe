@@ -13,18 +13,22 @@
 //! | `H` | The header as JSON ([`Header`]) |
 //! | slots x 2 | Each probability times 65,535, rounded, as a little-endian `u16`. An information set's numbers sum to exactly 65,535, or are all 0 when training never reached it (it is then played uniformly) |
 //! | 8 | XXH64 (seed 0) of every byte before it |
+//!
+//! A table game's file (Phase 8, [`StrategyFile::from_table_solver`]) is the same format:
+//! its header's game records the seats (`players`) and a table menu, and `table` holds its
+//! [`TableSpec`]. A heads-up header has neither, so heads-up files are as they were.
 
 use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
 
-use abstract_game::{AbstractGame, BettingTree, Bucketer};
+use abstract_game::{AbstractGame, BettingTree, Bucketer, TableGame};
 use abstraction::xxh64::Xxh64;
 use cfr::{Game, Mccfr};
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
-use crate::spec::{describe_menu, Spec};
+use crate::spec::{describe_menu, describe_table_menus, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
 pub const FORMAT_VERSION: u32 = 1;
@@ -43,6 +47,18 @@ pub struct GameInfo {
     pub actions: u64,
     /// Buckets on each street (0 for streets nobody acts on).
     pub buckets: [u64; 4],
+    /// Seats at the table. Left out of the header for the heads-up game, so heads-up files
+    /// read and write as they did before table games.
+    #[serde(default = "two", skip_serializing_if = "is_two")]
+    pub players: u32,
+}
+
+fn two() -> u32 {
+    2
+}
+
+fn is_two(n: &u32) -> bool {
+    *n == 2
 }
 
 impl GameInfo {
@@ -56,7 +72,51 @@ impl GameInfo {
             decision_points: game.tree().len() as u64,
             actions: game.tree().num_actions() as u64,
             buckets: game.buckets(),
+            players: 2,
         }
+    }
+
+    /// The header's record of a table game. A table game of two players is not the heads-up
+    /// game (its tree comes from a table menu), so its menu reads as a table menu.
+    pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> GameInfo {
+        GameInfo {
+            stack: game.stack_bb() * 100,
+            small_blind: 50,
+            big_blind: 100,
+            menu: describe_table_menus(game.menus()),
+            decision_points: game.tree().len() as u64,
+            actions: game.tree().num_actions() as u64,
+            buckets: game.buckets(),
+            players: game.players() as u32,
+        }
+    }
+}
+
+/// A game whose average strategy a strategy file holds: one block of `buckets x actions`
+/// probabilities per decision point, found from information set keys numbered
+/// `bucket x decision points + decision point`, as both abstract games number them.
+pub trait FileGame: Game {
+    /// What the header records of the game.
+    fn game_info(&self) -> GameInfo;
+    /// Where each decision point's block starts.
+    fn layout(&self) -> Layout;
+}
+
+impl<B: Bucketer> FileGame for AbstractGame<B> {
+    fn game_info(&self) -> GameInfo {
+        GameInfo::of(self)
+    }
+    fn layout(&self) -> Layout {
+        Layout::of(self)
+    }
+}
+
+impl<B: Bucketer> FileGame for TableGame<B> {
+    fn game_info(&self) -> GameInfo {
+        GameInfo::of_table(self)
+    }
+    fn layout(&self) -> Layout {
+        Layout::of_table(self)
     }
 }
 
@@ -69,6 +129,9 @@ pub struct Header {
     pub game: GameInfo,
     /// The run's settings, when it had a spec.
     pub spec: Option<Spec>,
+    /// A table run's settings, when it had a spec (`spec` is then empty).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub table: Option<TableSpec>,
     /// The bucket tables, when they came from the abstraction crate.
     pub tables: Option<TablesInfo>,
     /// Information sets in the game (decision points times their street's buckets).
@@ -97,13 +160,24 @@ pub struct Layout {
 impl Layout {
     /// The layout for a tree and its buckets per street.
     pub fn new(tree: &BettingTree, buckets: [u64; 4]) -> Layout {
-        let mut offsets = Vec::with_capacity(tree.len());
-        let mut actions = Vec::with_capacity(tree.len());
-        let mut streets = Vec::with_capacity(tree.len());
+        Layout::from_nodes(
+            (0..tree.len() as u32).map(|id| (tree.edges(id).len(), tree.node(id).street.index())),
+            buckets,
+        )
+    }
+
+    /// The layout for decision points given in order as (actions, street index), and the
+    /// buckets per street.
+    pub fn from_nodes(
+        nodes: impl ExactSizeIterator<Item = (usize, usize)>,
+        buckets: [u64; 4],
+    ) -> Layout {
+        let mut offsets = Vec::with_capacity(nodes.len());
+        let mut actions = Vec::with_capacity(nodes.len());
+        let mut streets = Vec::with_capacity(nodes.len());
         let (mut slots, mut info_sets) = (0u64, 0u64);
-        for id in 0..tree.len() as u32 {
-            let n = tree.edges(id).len() as u64;
-            let street = tree.node(id).street.index();
+        for (n, street) in nodes {
+            let n = n as u64;
             let b = buckets[street];
             offsets.push(slots);
             actions.push(n as u16);
@@ -123,6 +197,17 @@ impl Layout {
 
     pub fn of<B: Bucketer>(game: &AbstractGame<B>) -> Layout {
         Layout::new(game.tree(), game.buckets())
+    }
+
+    pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> Layout {
+        let tree = game.tree();
+        Layout::from_nodes(
+            (0..tree.len() as u32).map(|id| {
+                let node = tree.node(id);
+                (node.num_actions(), node.street.index())
+            }),
+            game.buckets(),
+        )
     }
 
     /// The first slot of the information set at decision point `node` in `bucket`.
@@ -154,6 +239,12 @@ impl Layout {
     #[inline]
     pub fn buckets_at(&self, node: u32) -> u64 {
         self.buckets[self.streets[node as usize] as usize]
+    }
+
+    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    #[inline]
+    pub fn street(&self, node: u32) -> usize {
+        self.streets[node as usize] as usize
     }
 
     pub fn info_sets(&self) -> u64 {
@@ -239,27 +330,49 @@ impl StrategyFile {
     where
         AbstractGame<B>: Game,
     {
+        StrategyFile::from_file_game(solver, spec, None, tables, train_seconds)
+    }
+
+    /// As [`StrategyFile::from_solver`] for a table game, with its spec if it had one.
+    pub fn from_table_solver<B: Bucketer + Sync>(
+        solver: &Mccfr<TableGame<B>>,
+        spec: Option<TableSpec>,
+        tables: Option<TablesInfo>,
+        train_seconds: f64,
+    ) -> Export {
+        StrategyFile::from_file_game(solver, None, spec, tables, train_seconds)
+    }
+
+    /// As [`StrategyFile::from_solver`] for any game a strategy file can hold ([`FileGame`]),
+    /// with the spec of either kind it had.
+    pub fn from_file_game<G: FileGame + Sync>(
+        solver: &Mccfr<G>,
+        spec: Option<Spec>,
+        table: Option<TableSpec>,
+        tables: Option<TablesInfo>,
+        train_seconds: f64,
+    ) -> Export {
         let game = solver.game();
-        let layout = Layout::of(game);
-        let nodes = game.tree().len() as u64;
+        let layout = game.layout();
+        let nodes = layout.len() as u64;
         let mut probs = vec![0u16; layout.slots as usize];
         let mut weights = vec![0.0f64; layout.info_sets as usize];
         let mut weight_index = Vec::with_capacity(nodes as usize);
         let mut at = 0u64;
         for id in 0..nodes as u32 {
             weight_index.push(at);
-            at += layout.buckets[game.tree().node(id).street.index()];
+            at += layout.buckets_at(id);
         }
         let (mut visited, mut from_regrets) = (0u64, 0u64);
         let mut positive = Vec::new();
         solver.for_each_set(|key, regrets, sums| {
             let node = (key % nodes) as u32;
             let bucket = key / nodes;
-            let street = game.tree().node(node).street;
             assert!(
-                bucket < layout.buckets[street.index()],
-                "bucket {bucket} on the {street:?} is outside the bucketer's count: the dense \
-                 layout needs buckets numbered from 0"
+                bucket < layout.buckets_at(node),
+                "bucket {bucket} on street {} is outside the bucketer's count: the dense \
+                 layout needs buckets numbered from 0",
+                layout.street(node)
             );
             assert_eq!(sums.len(), layout.actions(node));
             let start = layout.start(node, bucket);
@@ -283,8 +396,9 @@ impl StrategyFile {
         let header = Header {
             format: FORMAT_VERSION,
             built_by: format!("blueprint {}", env!("CARGO_PKG_VERSION")),
-            game: GameInfo::of(game),
+            game: game.game_info(),
             spec,
+            table,
             tables,
             info_sets: layout.info_sets,
             visited,
@@ -375,16 +489,16 @@ impl StrategyFile {
         Ok(StrategyFile { header, probs })
     }
 
-    /// Checks the strategy is for `game`: same chips, same betting tree, same buckets.
-    pub fn check_game<B: Bucketer>(&self, game: &AbstractGame<B>) -> Result<Layout, String> {
-        let want = GameInfo::of(game);
+    /// Checks the strategy is for `game`: same seats, chips, betting tree and buckets.
+    pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
+        let want = game.game_info();
         if self.header.game != want {
             return Err(format!(
                 "the strategy is for another game: file {:?}, game {:?}",
                 self.header.game, want
             ));
         }
-        let layout = Layout::of(game);
+        let layout = game.layout();
         if layout.slots != self.probs.len() as u64 {
             return Err(format!(
                 "{} probabilities for a game with {} slots",

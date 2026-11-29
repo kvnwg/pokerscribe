@@ -2,11 +2,15 @@
 //! with the abstraction crate's buckets, with checkpoints so a run can be stopped and
 //! resumed (on the same machine or a bigger one).
 //!
+//! The heads-up game ([`Run`], from a [`Spec`]) and the table games of 2 to 6 players
+//! ([`TableRun`], from a [`TableSpec`], Phase 8) train the same way: both are a
+//! [`Trainer`], over the game their spec builds ([`RunSpec`]).
+//!
 //! A run lives in a directory:
 //!
 //! | File | What |
 //! | --- | --- |
-//! | `spec.json` | The [`Spec`]. A resumed run must be given the same one (threads may differ) |
+//! | `spec.json` | The spec. A resumed run must be given the same one (threads may differ) |
 //! | `checkpoint.ckpt` | The cfr crate's checkpoint: every regret and strategy sum |
 //! | `log.jsonl` | One line per training session: iterations, seconds, speed, memory |
 
@@ -16,16 +20,90 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use abstract_game::AbstractGame;
+use abstract_game::{AbstractGame, TableGame};
 use cfr::{Checkpoints, Mccfr, Solver, Stop};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-use crate::buckets::Buckets;
-use crate::file::{Export, StrategyFile};
-use crate::spec::Spec;
+use crate::buckets::{Buckets, TablesInfo};
+use crate::file::{Export, FileGame, StrategyFile};
+use crate::spec::{Spec, TableSpec, Training};
 
 /// The game a blueprint trains on.
 pub type BlueprintGame = AbstractGame<Arc<Buckets>>;
+
+/// The game a table blueprint trains on.
+pub type TableBlueprintGame = TableGame<Arc<Buckets>>;
+
+/// The largest betting tree a table run builds, in decision points: far above `six-wide`'s
+/// (about 80 million), well below what the tree's 32-bit numbering allows.
+pub const MAX_TABLE_DECISIONS: usize = 1 << 30;
+
+/// What a run is trained from: the heads-up [`Spec`] or a [`TableSpec`]. It says where the
+/// bucket tables are, how to train, which game to build and how its strategy file is made.
+pub trait RunSpec: Clone + PartialEq + Serialize + DeserializeOwned {
+    type Game: FileGame + Sync;
+    /// True for a table spec, whose JSON names its `players`.
+    const TABLE: bool;
+    fn training(&self) -> &Training;
+    fn training_mut(&mut self) -> &mut Training;
+    /// The directory of bucket tables.
+    fn abstraction(&self) -> &Path;
+    /// The game, with the tables already loaded.
+    fn build(&self, buckets: Arc<Buckets>) -> io::Result<Self::Game>;
+    /// The average strategy of `solver` as a strategy file whose header holds this spec.
+    fn export(&self, solver: &Mccfr<Self::Game>, tables: TablesInfo, train_seconds: f64) -> Export;
+}
+
+impl RunSpec for Spec {
+    type Game = BlueprintGame;
+    const TABLE: bool = false;
+    fn training(&self) -> &Training {
+        &self.training
+    }
+    fn training_mut(&mut self) -> &mut Training {
+        &mut self.training
+    }
+    fn abstraction(&self) -> &Path {
+        &self.abstraction
+    }
+    fn build(&self, buckets: Arc<Buckets>) -> io::Result<BlueprintGame> {
+        build_game(self, buckets)
+    }
+    fn export(
+        &self,
+        solver: &Mccfr<BlueprintGame>,
+        tables: TablesInfo,
+        train_seconds: f64,
+    ) -> Export {
+        StrategyFile::from_solver(solver, Some(self.clone()), Some(tables), train_seconds)
+    }
+}
+
+impl RunSpec for TableSpec {
+    type Game = TableBlueprintGame;
+    const TABLE: bool = true;
+    fn training(&self) -> &Training {
+        &self.training
+    }
+    fn training_mut(&mut self) -> &mut Training {
+        &mut self.training
+    }
+    fn abstraction(&self) -> &Path {
+        &self.abstraction
+    }
+    fn build(&self, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
+        build_table_game(self, buckets)
+    }
+    fn export(
+        &self,
+        solver: &Mccfr<TableBlueprintGame>,
+        tables: TablesInfo,
+        train_seconds: f64,
+    ) -> Export {
+        StrategyFile::from_table_solver(solver, Some(self.clone()), Some(tables), train_seconds)
+    }
+}
 
 /// One training session, as `log.jsonl` records it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -53,13 +131,19 @@ pub struct Session {
 }
 
 /// A run: its spec, its tables and the solver.
-pub struct Run {
-    pub spec: Spec,
+pub struct Trainer<S: RunSpec> {
+    pub spec: S,
     pub buckets: Arc<Buckets>,
-    pub solver: Mccfr<BlueprintGame>,
+    pub solver: Mccfr<S::Game>,
     dir: PathBuf,
     sessions: Vec<Session>,
 }
+
+/// A heads-up run.
+pub type Run = Trainer<Spec>;
+
+/// A run on a table of 2 to 6 players.
+pub type TableRun = Trainer<TableSpec>;
 
 fn bad(m: String) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, m)
@@ -81,54 +165,119 @@ pub fn peak_resident_bytes() -> Option<u64> {
     Some(kb * 1024)
 }
 
+/// Bytes of this process the kernel backs with transparent huge pages (Linux), from
+/// `/proc/self/smaps_rollup`, or `None`.
+pub fn anon_huge_bytes() -> Option<u64> {
+    let text = fs::read_to_string("/proc/self/smaps_rollup").ok()?;
+    let line = text.lines().find(|l| l.starts_with("AnonHugePages:"))?;
+    let kb: u64 = line.split_whitespace().nth(1)?.parse().ok()?;
+    Some(kb * 1024)
+}
+
 /// Builds the game of a spec with tables already loaded.
 pub fn build_game(spec: &Spec, buckets: Arc<Buckets>) -> io::Result<BlueprintGame> {
     let config = spec.game_config().map_err(bad)?;
     AbstractGame::new(config, buckets).map_err(|e| bad(e.to_string()))
 }
 
-impl Run {
+/// Builds the game of a table spec with tables already loaded.
+pub fn build_table_game(spec: &TableSpec, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
+    let menus = spec.menus().map_err(bad)?;
+    TableGame::new(
+        spec.players,
+        spec.stack_bb,
+        &menus,
+        buckets,
+        MAX_TABLE_DECISIONS,
+    )
+    .map_err(|e| bad(e.to_string()))
+}
+
+/// A table strategy file and its game: the spec its header records, built with the bucket
+/// tables it was trained with (from `tables`, or the directory the spec names), whose
+/// checksums must match the file's.
+pub fn load_table_file(
+    path: &Path,
+    tables: Option<&Path>,
+) -> io::Result<(TableSpec, TableBlueprintGame, StrategyFile)> {
+    let file = StrategyFile::load(path)?;
+    let spec = file.header.table.clone().ok_or_else(|| {
+        bad(format!(
+            "{} is not a table strategy file: its header has no table spec",
+            path.display()
+        ))
+    })?;
+    let dir = tables.unwrap_or(&spec.abstraction);
+    let buckets = Arc::new(Buckets::load(dir)?);
+    if let Some(info) = &file.header.tables {
+        if info != buckets.info() {
+            return Err(bad(format!(
+                "the tables in {} are not the ones the strategy was trained with",
+                dir.display()
+            )));
+        }
+    }
+    let game = build_table_game(&spec, buckets)?;
+    file.check_game(&game).map_err(bad)?;
+    Ok((spec, game, file))
+}
+
+fn spec_json<S: Serialize>(spec: &S) -> String {
+    serde_json::to_string_pretty(spec).expect("a spec is always valid JSON")
+}
+
+impl<S: RunSpec> Trainer<S> {
     pub fn checkpoint_path(dir: &Path) -> PathBuf {
         dir.join("checkpoint.ckpt")
     }
 
     /// Opens the run in `dir`: resumes its checkpoint if there is one (the spec must be the
     /// one it was started with, apart from the thread count), else starts it.
-    pub fn open(spec: Spec, dir: &Path) -> io::Result<Run> {
-        let buckets = Arc::new(Buckets::load(&spec.abstraction)?);
-        Run::open_with(spec, dir, buckets)
+    pub fn open(spec: S, dir: &Path) -> io::Result<Trainer<S>> {
+        let buckets = Arc::new(Buckets::load(spec.abstraction())?);
+        Trainer::open_with(spec, dir, buckets)
     }
 
-    /// As [`Run::open`] with tables already loaded.
-    pub fn open_with(spec: Spec, dir: &Path, buckets: Arc<Buckets>) -> io::Result<Run> {
+    /// As [`Trainer::open`] with tables already loaded.
+    pub fn open_with(spec: S, dir: &Path, buckets: Arc<Buckets>) -> io::Result<Trainer<S>> {
         fs::create_dir_all(dir)?;
         let spec_path = dir.join("spec.json");
         if spec_path.exists() {
-            let saved = Spec::from_json(&fs::read_to_string(&spec_path)?).map_err(bad)?;
+            let text = fs::read_to_string(&spec_path)?;
+            let mismatch = || {
+                bad(format!(
+                    "{} holds another run: its spec is\n{text}",
+                    dir.display()
+                ))
+            };
+            // A heads-up spec is not a table spec and the other way round. (A heads-up spec
+            // reads a table spec's JSON without complaint, leaving out `players`.)
+            let value: serde_json::Value = serde_json::from_str(&text).map_err(|_| mismatch())?;
+            if value.get("players").is_some() != S::TABLE {
+                return Err(mismatch());
+            }
+            let saved: S = serde_json::from_value(value).map_err(|_| mismatch())?;
             let mut a = saved.clone();
             let mut b = spec.clone();
-            a.training.threads = 0;
-            b.training.threads = 0;
+            a.training_mut().threads = 0;
+            b.training_mut().threads = 0;
             if a != b {
-                return Err(bad(format!(
-                    "{} holds another run: its spec is\n{}",
-                    dir.display(),
-                    saved.to_json()
-                )));
+                return Err(mismatch());
             }
         }
-        fs::write(&spec_path, spec.to_json())?;
-        let game = build_game(&spec, buckets.clone())?;
-        let mut solver = match Mccfr::resume(game, Run::checkpoint_path(dir)) {
+        fs::write(&spec_path, spec_json(&spec))?;
+        let game = spec.build(buckets.clone())?;
+        let mut solver = match Mccfr::resume(game, Self::checkpoint_path(dir)) {
             Ok(solver) => solver,
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                let game = build_game(&spec, buckets.clone())?;
-                Mccfr::new(game, spec.training.mccfr_config())
+                let game = spec.build(buckets.clone())?;
+                Mccfr::new(game, spec.training().mccfr_config())
             }
             Err(e) => return Err(e),
         };
-        if solver.config().threads != spec.training.threads {
-            solver.set_threads(spec.training.threads);
+        let threads = spec.training().threads;
+        if solver.config().threads != threads {
+            solver.set_threads(threads);
         }
         let sessions = match fs::read_to_string(dir.join("log.jsonl")) {
             Ok(text) => text
@@ -139,7 +288,7 @@ impl Run {
             Err(e) if e.kind() == io::ErrorKind::NotFound => Vec::new(),
             Err(e) => return Err(e),
         };
-        Ok(Run {
+        Ok(Trainer {
             spec,
             buckets,
             solver,
@@ -165,7 +314,7 @@ impl Run {
     /// the end, and appends the session to `log.jsonl`. A SIGTERM (once
     /// `cfr::signal::watch_sigterm` is on) saves and returns early with `stopped` set.
     pub fn train(&mut self, until: u64, every_minutes: Option<f64>) -> io::Result<Session> {
-        let mut saves = Checkpoints::new(Run::checkpoint_path(&self.dir));
+        let mut saves = Checkpoints::new(Self::checkpoint_path(&self.dir));
         if let Some(m) = every_minutes {
             saves = saves.every_minutes(m);
         }
@@ -211,10 +360,9 @@ impl Run {
 
     /// The average strategy as a strategy file, with each information set's visit weight.
     pub fn export(&self) -> Export {
-        StrategyFile::from_solver(
+        self.spec.export(
             &self.solver,
-            Some(self.spec.clone()),
-            Some(self.buckets.info().clone()),
+            self.buckets.info().clone(),
             self.train_seconds(),
         )
     }

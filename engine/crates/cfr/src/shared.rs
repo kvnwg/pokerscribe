@@ -92,11 +92,21 @@ struct Cells {
 impl Cells {
     fn new(len: usize) -> Box<Cells> {
         debug_assert!(len.is_power_of_two());
+        // Zeroed words from the allocator, marked for huge pages when big: a shard's table
+        // is read at random, so it gains from them as much as the regrets do.
+        let words = Box::into_raw(crate::huge_pages::zeroed_words(2 * len));
+        // SAFETY: `[AtomicU64; 2]` has the size, alignment and bit validity of two `u64`s,
+        // so `2 * len` zeroed words are `len` empty cells, and the box keeps the allocation's
+        // layout (16 * len bytes, aligned to 8).
+        let cells = unsafe {
+            Box::from_raw(std::ptr::slice_from_raw_parts_mut(
+                words.cast::<[AtomicU64; 2]>(),
+                len,
+            ))
+        };
         Box::new(Cells {
             mask: len - 1,
-            cells: (0..len)
-                .map(|_| [AtomicU64::new(0), AtomicU64::new(0)])
-                .collect(),
+            cells,
         })
     }
 
