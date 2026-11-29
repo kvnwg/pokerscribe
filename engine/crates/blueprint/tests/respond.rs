@@ -6,23 +6,13 @@ mod common;
 
 use std::sync::Arc;
 
-use abstract_game::{Menus, Size, TableGame, TableMenus};
+use abstract_game::TableGame;
 use blueprint::{response_value, FileGame, ResponseGame, StrategyFile};
 use cfr::{Game, Mccfr, MccfrConfig, Node, Rng, Sampling, Solver};
-use common::Category;
+use common::{table, Category};
 
-fn table() -> TableGame<Category> {
-    use Size::*;
-    let menus = TableMenus::from_menus(&Menus {
-        streets: [
-            vec![vec![Times(3.0), AllIn], vec![AllIn]],
-            vec![vec![Pot(0.75), AllIn], vec![AllIn]],
-            vec![vec![Pot(1.0), AllIn], vec![AllIn]],
-            vec![vec![AllIn]],
-        ],
-        limp: true,
-    });
-    TableGame::new(3, 8, &menus, Category, 1 << 22).unwrap()
+fn three() -> TableGame<Category> {
+    table(3, 8)
 }
 
 /// A weak blueprint: a few iterations of training.
@@ -31,12 +21,12 @@ fn weak(game: TableGame<Category>) -> (Arc<TableGame<Category>>, StrategyFile) {
     solver.run(if cfg!(debug_assertions) { 100 } else { 500 });
     let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
     // The same game again (the solver owns the one it trained on).
-    (Arc::new(table()), file)
+    (Arc::new(three()), file)
 }
 
 #[test]
 fn the_response_game_draws_seats_and_the_files_actions() {
-    let (game, file) = weak(table());
+    let (game, file) = weak(three());
     let response = ResponseGame::new(game.clone(), &file).unwrap();
     assert_eq!(response.num_players(), 1);
     let mut out = Vec::new();
@@ -89,7 +79,7 @@ fn the_response_game_draws_seats_and_the_files_actions() {
 
 #[test]
 fn a_response_beats_the_strategy_it_answers() {
-    let (game, file) = weak(table());
+    let (game, file) = weak(three());
     let response = ResponseGame::new(game.clone(), &file).unwrap();
     let mut solver = Mccfr::new(response, MccfrConfig::new(Sampling::External, 1));
     solver.run(if cfg!(debug_assertions) {

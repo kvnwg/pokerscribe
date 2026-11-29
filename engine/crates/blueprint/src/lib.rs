@@ -8,7 +8,8 @@
 //!   (Phase 8).
 //! - [`StrategyFile`]: the average strategy, two bytes a probability, dense, checked.
 //! - [`Blueprint`]: the strategy in the real game, as `lbr`'s [`Strategy`], with bets that
-//!   are not on the menu read by the pseudo-harmonic mapping.
+//!   are not on the menu read by the pseudo-harmonic mapping. [`TableBlueprint`] plays a
+//!   table strategy the same way at a table of 2 to 6.
 //! - [`lbr_match`]: an LBR match that keeps every deal's result ([`Deals`]), so two
 //!   strategies measured on the same deals can be compared with a paired standard error.
 //! - [`ResponseGame`] and [`response_value`]: BR6, a best response to a table strategy in
@@ -46,6 +47,7 @@ pub mod matches;
 pub mod play;
 pub mod respond;
 pub mod spec;
+pub mod table_play;
 pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
@@ -57,6 +59,7 @@ pub use spec::{
     describe_menu, describe_table_menus, menu, table_menus, PruneSettings, Spec, TableSpec,
     Training, MENU_NAMES,
 };
+pub use table_play::TableBlueprint;
 pub use train::{
     anon_huge_bytes, build_game, build_table_game, load_table_file, peak_resident_bytes,
     resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame, TableRun, Trainer,

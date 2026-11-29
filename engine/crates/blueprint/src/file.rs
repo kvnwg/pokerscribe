@@ -444,6 +444,29 @@ impl StrategyFile {
         Ok(bytes.len() as u64)
     }
 
+    /// Reads a file's header alone, without the probabilities or the checksum: to see what
+    /// a file is before reading gigabytes of it.
+    pub fn read_header(path: &Path) -> io::Result<Header> {
+        use std::io::Read;
+        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
+        let mut f = fs::File::open(path)?;
+        let mut start = [0u8; 16];
+        f.read_exact(&mut start)?;
+        if &start[..8] != MAGIC {
+            return Err(bad("not a blueprint strategy file".into()));
+        }
+        let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
+        if version != FORMAT_VERSION {
+            return Err(bad(format!(
+                "strategy file format {version}, this code reads {FORMAT_VERSION}"
+            )));
+        }
+        let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as usize;
+        let mut header = vec![0u8; h];
+        f.read_exact(&mut header)?;
+        serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))
+    }
+
     /// Reads a file and checks it whole: magic, version, length, checksum.
     pub fn load(path: &Path) -> io::Result<StrategyFile> {
         StrategyFile::from_bytes(&fs::read(path)?)

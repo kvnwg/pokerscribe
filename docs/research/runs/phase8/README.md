@@ -248,6 +248,13 @@ Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work 
 | B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
 | B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
 
+Status, 29 Nov 2026 (the build PR after this plan's): B1, B4 and B9 are built and tested, and
+B2 apart from the memory-mapped file (an arena process loads the file once and every seat
+shares it; separate processes each load their own copy, 5.9 GB for `six-lean`). The table
+agent reports its chances, and in arena tests AIVAT corrects every one of its decisions; the
+pre-registered check above still needs the real files. B3, B6, B7 and B8 are next. B5 waits for
+the Phase 7 `tools/cloud` changes to merge. `engine/crates/blueprint/README.md`, "Table games".
+
 ## 3. Search for six-max (Phase 8b)
 
 After the blueprint passes its gate, following Pluribus [P], [PS], with Phase 7's machinery

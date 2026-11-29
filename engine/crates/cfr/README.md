@@ -56,6 +56,15 @@ es.run(1_000_000);
   on) and never move, so threads can keep reading while the arrays grow (`src/store.rs`). Its
   index is a hash table in 1,024 parts: looking a key up takes no lock, adding a key locks one
   part (`src/shared.rs`).
+- Huge pages (`src/huge_pages.rs`, Phase 8): on Linux every array of 2 MiB or more that a
+  solver allocates (a segment of regrets or sums, a part of the index) is marked
+  `MADV_HUGEPAGE` before it is written, so the kernel backs it with 2 MiB pages where
+  transparent huge pages are `always` or `madvise`, and random reads and writes miss the TLB
+  far less. Nothing to set on the machine; `huge_pages::set_enabled(false)` turns it off for
+  measuring. On the six-max bench game (`blueprint bench`, six-lean at 100bb, a 1.07 GB table,
+  4 threads) 0.77 GB was marked and 0.50 to 0.57 GB backed with huge pages, and training was
+  4% faster (ABBA, 90 seconds each: 9.92 and 10.18 million states a second against 9.56 and
+  9.75). `tests/huge_pages.rs` checks the marking and that the results are the same either way.
 - No allocation in steady state: tree walks take per-depth buffers and put them back. A test
   (`tests/no_alloc.rs`) counts allocations with a custom global allocator and requires zero for
   warmed-up iterations of every solver.

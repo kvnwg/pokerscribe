@@ -412,8 +412,8 @@ fn bench(a: &Args) -> Result<(), String> {
     for t in threads {
         let mut cfg = spec.training.mccfr_config();
         cfg.threads = t;
-        // The huge pages are measured while the solver is alive.
-        let (timing, memory, table, huge) = match players {
+        // The huge pages and the resident memory are measured while the solver is alive.
+        let (timing, memory, table, (huge, resident)) = match players {
             None => {
                 let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
                 let mut solver = Mccfr::new(game, cfg);
@@ -421,7 +421,7 @@ fn bench(a: &Args) -> Result<(), String> {
                     time(&mut solver, seconds, warmup),
                     solver.memory(),
                     json!(null),
-                    huge_pages_report(),
+                    (huge_pages_report(), blueprint::resident_bytes()),
                 )
             }
             Some(n) => {
@@ -441,7 +441,8 @@ fn bench(a: &Args) -> Result<(), String> {
                 });
                 let mut solver = Mccfr::new(game, cfg);
                 let timing = time(&mut solver, seconds, warmup);
-                (timing, solver.memory(), table, huge_pages_report())
+                let alive = (huge_pages_report(), blueprint::resident_bytes());
+                (timing, solver.memory(), table, alive)
             }
         };
         let (it, s) = (timing.iterations, timing.seconds);
@@ -461,7 +462,7 @@ fn bench(a: &Args) -> Result<(), String> {
             "bytes_per_info_set": memory.bytes_per_info_set(),
             "table": table,
             "huge_pages": huge,
-            "resident_bytes": blueprint::resident_bytes(),
+            "resident_bytes": resident,
         });
         append(a.get("out"), &line)?;
     }

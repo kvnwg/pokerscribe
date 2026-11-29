@@ -4,39 +4,15 @@
 
 mod common;
 
-use abstract_game::{Menus, Size, TableGame, TableMenus};
+use abstract_game::Menus;
 use blueprint::{decode, GameInfo, Layout, StrategyFile, TableSpec, Training};
-use cfr::{Mccfr, MccfrConfig, Policy, Sampling, Solver};
-use common::{trained, Category};
-
-/// A small table menu: one raise size a street, then all in.
-fn menus() -> TableMenus {
-    use Size::*;
-    TableMenus::from_menus(&Menus {
-        streets: [
-            vec![vec![Times(3.0), AllIn], vec![AllIn]],
-            vec![vec![Pot(0.75), AllIn], vec![AllIn]],
-            vec![vec![Pot(1.0), AllIn], vec![AllIn]],
-            vec![vec![AllIn]],
-        ],
-        limp: true,
-    })
-}
-
-fn table(players: usize, stack_bb: u32) -> TableGame<Category> {
-    TableGame::new(players, stack_bb, &menus(), Category, 1 << 22).unwrap()
-}
-
-fn table_trained(players: usize, iterations: u64) -> Mccfr<TableGame<Category>> {
-    let mut solver = Mccfr::new(table(players, 8), MccfrConfig::new(Sampling::External, 5));
-    solver.run(iterations);
-    solver
-}
+use cfr::{Policy, Solver};
+use common::{table, table_trained, trained};
 
 #[test]
 fn a_table_file_holds_the_average_strategy() {
     let iterations = if cfg!(debug_assertions) { 500 } else { 5_000 };
-    let solver = table_trained(3, iterations);
+    let solver = table_trained(3, 8, iterations);
     let spec = TableSpec {
         players: 3,
         stack_bb: 8,
@@ -98,7 +74,7 @@ fn a_table_file_holds_the_average_strategy() {
     // Not the heads-up game either, even at two seats: a table menu makes another tree.
     let heads_up = trained(8, Menus::minimal(), 10);
     assert!(back.check_game(heads_up.game()).is_err());
-    let two = StrategyFile::from_table_solver(&table_trained(2, 10), None, None, 0.0).file;
+    let two = StrategyFile::from_table_solver(&table_trained(2, 8, 10), None, None, 0.0).file;
     assert!(two.check_game(heads_up.game()).is_err());
     assert!(two.header.game.menu.contains("two players"));
 

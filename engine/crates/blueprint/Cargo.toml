@@ -20,4 +20,5 @@ name = "blueprint"
 path = "src/bin/blueprint.rs"
 
 [dev-dependencies]
+arena = { path = "../arena" }
 eval = { path = "../eval" }
