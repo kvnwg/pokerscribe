@@ -57,8 +57,8 @@ A run is a spec (JSON) and a directory:
 | `reference --stack BB ...` | The same for always call, random action and random kind of action |
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
-| `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4]` | Training speed and memory |
-| `size --stack BB --menu NAME --buckets B` | Information sets and regret slots of a game, without building it |
+| `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D]` | Training speed and memory. With `--players` (2 to 6) it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play |
+| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, the dense layout Pluribus used, the checkpoint and the strategy file) |
 | `info F` | A strategy file's header |
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below) |

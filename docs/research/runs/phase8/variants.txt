@@ -1,0 +1,12 @@
+# table_sizes runs behind section 1 of README.md (29 Nov 2026). Each: the command, then its first line.
+# Base: six-lean's lists without the small blind's own open (1.3848e9 information sets, sb).
+table_sizes 6 100 2.5x,a/3x,a/2.25x,a/a 2.5x,a/3x,a/2.25x,a/a 0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- none
+6 players, 100bb: 6.9233e6 decision points [38828, 584620, 2035812, 4264054], 1.3835e9 information sets, 2.9376e9 slots, 66% multiway, 143 betting nodes an iteration, 0.4 s
+table_sizes 6 100 2.5x,a/3x,a/2.25x,a/a 2.5x,a/3x,a/2.25x,a/a 0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- sb
+6 players, 100bb: 6.9300e6 decision points [38836, 584724, 2036732, 4269742], 1.3848e9 information sets, 2.9412e9 slots, 66% multiway, 144 betting nodes an iteration, 0.4 s
+table_sizes 6 100 2.5x,a/3x,a/2.25x,a/a 2.5x,a/3x,a/2.25x,a/a 0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- all
+6 players, 100bb: 5.1895e7 decision points [289036, 4159592, 14747766, 32698584], 1.0370e10 information sets, 2.2203e10 slots, 64% multiway, 188 betting nodes an iteration, 1.2 s
+table_sizes 6 100 2.5x,3x,a/3x,a/2.25x,a/a 2.5x,3x,a/3x,a/2.25x,a/a 0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- sb
+6 players, 100bb: 1.2881e7 decision points [77608, 1161690, 3871848, 7769526], 2.5737e9 information sets, 5.4471e9 slots, 67% multiway, 179 betting nodes an iteration, 0.6 s
+table_sizes 6 100 2.5x,a/3x,a/2.25x,a/a 2.5x,a/3x,a/2.25x,a/a 0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.33,0.5,1,1.5,a/0.75,a/a 0.66,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- sb
+6 players, 100bb: 7.3591e6 decision points [38836, 584724, 2154624, 4580958], 1.4706e9 information sets, 3.1515e9 slots, 62% multiway, 147 betting nodes an iteration, 0.4 s

@@ -1,0 +1,502 @@
+# Phase 8: six-max blueprint and search (Pluribus), the plan
+
+Pre-registered 29 Nov 2026, before any six-max run. Written by a worker session for Manager
+Fred. Nothing has been launched and nothing spent. B0 and the rules are unchanged.
+
+**Kevin's decisions, 29 Nov 2026** (relayed by Manager Fred):
+
+1. **The gate in Phase 6's shape** (section 4, "The gate"): the last checkpoint beats the first by
+   2.5 SE; no checkpoint loses to the one before by 2.5 SE; BR6 wins less against the last than
+   against the first by 2.5 SE; the last beats B0 in the arena and on the held-out tables; each
+   repeated on fresh seeds. It replaces the roadmap's first wording (row 8 of
+   `docs/research/README.md`, changed to match).
+2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
+
+Still to approve: the calibration and its $20 cap (section 5), and the full run's cap (section
+6). No cloud spending until then.
+
+The sizing comes from tools built for this plan and tested here: `blueprint size --players 6`
+and `blueprint bench --players 6` (`engine/crates/blueprint/README.md`), on the six-max table
+game in `abstract_game` ("Tables of 2 to 6 players" in `engine/crates/abstract_game/README.md`).
+"Reproduce" at the end has the commands.
+
+## In short
+
+- **The game**: six players, 100 big blinds, blinds 0.5 and 1, no ante, equal stacks. First
+  menu `six-lean`: 1.385 billion information sets, 2.94 billion regret slots at 200 buckets,
+  about 1/45 of Pluribus's tree by actions. Off-menu bets are mapped pseudo-harmonically, as
+  heads-up; limps by any seat but the small blind are off the tree (a known risk).
+- **Memory**: 70 GB on a fresh run with today's store, 87 GB at its worst moment, 104 GB after a
+  resume: a c4a-highcpu-64 (128 GB, $1.53 an hour all in). Bigger menus need Pluribus's layout
+  (regrets only after the flop): `six-rich` 72 GB, `six-wide` 178 GB.
+- **Speed**: six-max training runs at 0.87 to 0.93 of the heads-up states a second per thread
+  here. Projected on 64 Axion threads: 1.9e8 states a second (1.1e8 to 2.2e8), about 320,000
+  iterations a second.
+- **Training time**: 3 to 42 hours to the point of the four work estimates; 7 to 12 hours
+  ($11 to $19) for the two central ones, and up to twice that to the stage where the stop rule
+  can say stop (stages double).
+- **Search** (Phase 8b, after the blueprint's gate): Pluribus's rules, with the Phase 7 search
+  for pots of two and MCCFR with rollouts for pots of three or more.
+- **Evaluation**: six-max duplicate in the arena with AIVAT (after a six-max check), a
+  best-response exploiter in the abstract game (BR6; LBR is heads-up only), B0 six-max in the
+  arena, and the held-out tables in the simulator.
+- **Calibration**: about $15, cap $20. **Full run**: cap $55 on top (training to the stop rule
+  and the gate's evaluation with its repeats), $75 for Phase 8a in all. Both still to approve.
+- **To build first** (none of it built in this PR): the six-max trainer and strategy file, a
+  six-max blueprint agent, a parallel export, huge pages, B0 six-max, a blueprint seat in the
+  simulator, BR6 ("What must be built", section 2).
+
+## 1. The game
+
+### The table
+
+Six seats, each 100 big blinds, blinds of 50 and 100 chips, no ante, every stack equal. The
+button is seat 0, as in the arena: seat 1 is the small blind, seat 2 the big blind, then UTG,
+HJ and CO. 100 big blinds is what Pluribus played, the simulator's default
+(`tools/simulate.py`) and the depth of the arena's six-max variance figures. 247 Free Poker's
+tables run deeper (`simulate.py --deep` is 500 big blinds); a deeper game is a later decision
+for Kevin. At 200 big blinds `six-lean` already has 3.09 billion information sets (150 GB on
+today's store, 219 GB after a resume).
+
+### The menus
+
+Lists are by raise: preflop the open, the 3-bet, the 4-bet, then all in; after the flop the
+first bet, the raise, the next raise. "Two players" applies while exactly two are still in the
+hand, on every street; "three or more" otherwise. Sizes after the flop are shares of the pot,
+preflop multiples of the last bet (the big blind for an open). Every list also offers all in.
+
+| Menu | Preflop | After the flop, two players | After the flop, three or more | Information sets | Slots |
+| --- | --- | --- | --- | ---: | ---: |
+| `six-lean` | Open 2.5x (small blind 3x), 3-bet 3x, 4-bet 2.25x, then all in; the small blind may complete, nobody else limps | Flop 0.33, 0.75 or 1.5; turn and river 0.5, 1 or 1.5; then 0.75; then all in | Flop 0.5; turn and river 0.66; then all in; no third raise | 1.385B | 2.94B |
+| `six-rich` | Opens 2.25x or 3x (small blind 3x or 4x), 3-bets 3x or 4x, then as `six-lean` | As `six-lean` | Flop 0.33 or 0.75, then 0.75, then all in; turn and river as `six-lean` | 8.55B | 17.98B |
+| `six-wide` | Opens 2x, 2.5x or 3x; 3-bets 3x or 4x; 4-bet 2.25x | 0.33, 0.75 or 1.5 on every street, then 0.75, then all in | Flop as `six-rich`; turn and river 0.5 or 1, then all in | 20.7B | 44.27B |
+| `six-test` | For tests and quick benches | | | 11.1M | 23.1M |
+
+Counted at 100 big blinds with 169 buckets preflop and 200 a street after (`blueprint size`).
+Pluribus offered 1 to 14 sizes, the most preflop, and its tree had 665M action sequences, 413M
+of them met in training [PS]. Our comparable count is the actions summed over the decision
+points (the slots before buckets; 413M of them at 200 buckets and 4 bytes is the 330 GB that fits
+Pluribus's 512 GB): `six-wide` 221M, `six-rich` 90M, `six-lean` 14.7M.
+
+**`six-lean` first (Kevin, 29 Nov 2026).** It fits today's store on a 128 GB machine, so the
+first six-max run needs no new memory layout; the trainer, the agent and every measure built for
+it carry over to bigger menus unchanged. Bigger menus come only if measured to help: Phase 5
+found that more sizes, not more buckets, lowered LBR, so `six-rich` is the natural second run,
+and it needs the dense layout ("What must be built"), which waits until then.
+
+What moves the size (`examples/table_sizes.rs` on variants of the menus above):
+
+- Letting every seat limp multiplies the tree by 7 to 8. Limps by the small blind only cost
+  nothing measurable. Pluribus's blueprint found limping a mistake for every seat but the small
+  blind [P], which is the menus' rule.
+- A second open size multiplies it by 1.9 (2.3 to 2.4 on other menus tried); one more size in
+  pots of two after the flop adds 2 to 9% (6% for a third of the pot on the turn).
+  `variants.txt` has the commands and counts.
+- Two thirds of the slots (66% in `six-lean`) are in pots of three or more, so the multiway
+  lists are kept short.
+
+### Buckets
+
+169 starting hands preflop and 200 buckets a street after: the k200 tables of Phases 5 to 7,
+the same files (a bucket depends on the hand and the board, not on the number of players).
+Pluribus's blueprint also used 200 [PS]. The tables were built from equity against one
+opponent; in pots of three or more they are a cruder guide, a limit of the first run.
+
+### Off-menu actions
+
+- **Bets and raises** off the menu are read as one of the two menu sizes around them by the
+  pseudo-harmonic rule (`abstract_game::map_size`), drawn with a hash as heads-up, at the
+  real chips. Pluribus did the same before the flop [PS].
+- **Limps** by UTG, HJ, CO or the button are not in the tree: they are read as the smallest open
+  (2.5x). This is the plan's main known weakness: bots that limp a lot (the tuning tables'
+  stations, many 247 tables) put the agent in pots its tree mis-sizes. It is measured, not
+  guessed: the evaluation reports the blueprint on the `stations` and `mixed` tuning tables
+  (section 4). If limpers gain against it, the fix is a menu with limps (7 to 8 times the tree,
+  so with the dense layout) or preflop search, which covers limps once four or fewer players
+  are left (section 3).
+
+## 2. Sizing
+
+### Memory
+
+Today's store (`cfr` with `compact_scale`): 12 bytes a slot (a 4-byte regret and an 8-byte
+strategy sum) and a key index of 16-byte cells in 1,024 shards that double when three quarters
+full; a resumed run sizes each shard at twice its share, rounded up to a power of two. The
+model gives 5.2 GB fresh and 7.3 GB resumed for the Phase 6 game, which measured 5.06 and 7.22
+GB, so it is trusted for the others. "Dense" is Pluribus's layout, not built: regrets only,
+laid out by the tree (no index), with strategy sums kept preflop only.
+
+| Game | Information sets | Slots | Today, fresh (worst moment) | Today, after a resume | Dense | Checkpoint today | Strategy file | Fits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `six-lean`, 100bb | 1.385B | 2.94B | 69.7 GB (86.8) | 104.0 GB | 11.9 GB | 61.6 GB | 5.9 GB | c4a-highcpu-64 (128 GB) |
+| `six-rich`, 100bb | 8.55B | 17.98B | 491 GB (628) | 491 GB | 72.4 GB | 378 GB | 36 GB | dense only: c4a-highcpu-64 |
+| `six-wide`, 100bb | 20.7B | 44.27B | 1,081 GB | 1,631 GB | 177.8 GB | 925 GB | 89 GB | dense only: c4a-standard-64 (256 GB) |
+| `six-lean`, 200bb | 3.09B | 6.81B | 150 GB (185) | 219 GB | 27.3 GB | 140 GB | 13.6 GB | c4a-standard-64 |
+| Heads-up `rich`, 200bb (Phase 6) | 97.2M | 252M | 5.2 GB (6.2) | 7.3 GB | 1.0 GB | 4.9 GB | 0.5 GB | measured 5.06 and 7.22 GB |
+
+The worst moment of a fresh run is when the shards have just doubled and the old cells are not
+yet freed (they are freed between training chunks). After a resume `six-lean` holds 104 GB plus
+the tree (0.24 GB), the bucket tables (0.14 GB) and an export (two strategy files, 12 GB): about
+116 GB of the c4a-highcpu-64's 134.8 GB. Tight but inside; the calibration measures it, and
+sizing the resumed index at 4/3 of the information sets met (a small `cfr` change, B6 below)
+would save 34 GB.
+
+### Speed, measured here
+
+`blueprint bench`, 4 Intel Xeon cores at 2.1 GHz, the Phase 6 training settings (`trainer.json`'s
+`compact_scale`, `regret_floor`, linear weighting and pruning), 20 to 60 seconds of warmup then
+40 to 120 seconds measured. "States" are every node a traversal visits (chance, betting and
+endings), the trainer's own counter.
+
+| Game | Threads | Iterations a second | States a second | States an iteration | Information sets met | Bytes an information set |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Heads-up `rich`, 200bb, k200 | 1 | 3,855 | 2.71M | 703 | 38.1M | 61.2 |
+| Heads-up `rich`, 200bb, k200 | 4, 120 s | 16,023 | 10.65M | 665 | 70.2M | 62.5 |
+| `six-lean`, 100bb, k200 | 1 | 6,188 | 2.37M | 382 | 15.0M | 67.4 |
+| `six-lean`, 100bb, k200 | 4, 120 s | 18,766 | 9.86M | 526 | 28.1M | 69.3 |
+| `six-lean`, 100bb, k10 | 1 | 6,680 | 2.82M | 422 | 4.4M | 59.9 |
+| `six-lean`, 100bb, k10 | 4 | 22,873 | 12.1M | 529 | 5.6M | 53.2 |
+
+The 1-thread and k10 rows measured 40 seconds after 20 of warmup; the "120 s" rows 120 after
+60, with nothing else running (a first 40-second pass on 4 threads gave 9.34M and 9.02M, the
+same ratio within 3%).
+
+- **Per thread six-max runs at 0.87 (1 thread) to 0.93 (4 threads) of heads-up**, at the same
+  bucket tables and the same settings. An iteration (one traversal per seat) is cheaper: 382
+  to 526 states early on, rising (526 by 1.5M iterations), against 198 under uniform play (144
+  betting nodes and 54 chance nodes: each traversal deals 9 times). Heads-up rose from 697
+  states an iteration at 1M to 1,134 by 15M, against 1,125 under uniform play; 600 is assumed
+  below and the calibration measures it. The cost model is in states, so this only
+  converts states to iterations.
+- **The heads-up run on the rented machine**: 183,096 iterations a second at 1.33B iterations
+  on a c4a-highcpu-64 (`runs/phase6/calibration/notes.md`), about 2.1e8 states a second at
+  1,134 states an iteration (its own states per iteration weren't kept).
+- **Projected for `six-lean` on 64 Axion threads**: central 1.9e8 states a second (the heads-up
+  figure times 0.9), about 320,000 iterations a second. Slow 1.1e8: the table is 14 times the
+  heads-up one, so more of its reads miss the caches and the TLB than either bench shows here
+  (0.6 of central). Fast 2.2e8: huge pages (1.145 times, below).
+
+### Work to a useful blueprint
+
+Four estimates of the states the run needs, for 1.385B information sets:
+
+| Estimate | How | States | Iterations at 600 states each |
+| --- | --- | ---: | ---: |
+| W1, low | Phase 5's power law: the visits an information set needs fall as the game grows (N^-0.47), so 1,700 states an information set | 2.4e12 | 3.9e9 |
+| W2, Pluribus's rate | 12,400 core hours for 413M met action sequences at 200 buckets [P], [PS], scaled to our 2.94B slots: 441 core hours, 6.9 hours on 64 threads if one of our cores does the work of one of theirs | 4.7e12 at the central speed | 7.9e9 |
+| W3, as heads-up | The Phase 6 run to its stop stage: 5.8e11 states for 97.2M information sets, 6,000 states each | 8.3e12 | 1.4e10 |
+| W4, high | Twice W3: lines with four or more players are reached rarely, so they may need more | 1.7e13 | 2.8e10 |
+
+The stop rule (section 6) decides when the run really ends; these say what to budget.
+
+### Time and cost
+
+The machine: c4a-highcpu-64 Spot in us-central1, $1.4459 an hour, an IP at $0.0025, and a 300
+GB Hyperdisk Balanced at 1,000 MiB/s ($0.0329 for the GB and $0.0471 for the throughput above
+the free 140 MiB/s): **$1.53 an hour**. Stages double from 16M (16M, 32M, ... up to `until`
+32,768M = 16M x 2^11, 2.0e13 states at 600 an iteration, past W4), so the run ends at the
+first stage past the point: up to twice the time the point needs, depending on where it falls
+between two stages.
+
+| Estimate | Speed | Hours to the point | Cost | Hours to the stop stage (up to) | Cost (up to) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| W1 | Fast, 2.2e8 | 3.0 | $4.54 | 6.0 | $9.08 |
+| W1 | Central, 1.9e8 | 3.4 | $5.26 | 6.9 | $10.51 |
+| W2 | Central | 6.9 | $10.55 | 13.8 | $21.10 |
+| W3 | Central | 12.1 | $18.56 | 24.3 | $37.13 |
+| W3 | Slow, 1.1e8 | 21.0 | $32.07 | 42.0 | $64.15 |
+| W4 | Slow | 42.0 | $64.13 | 49.6 (`until`) | $75.85 |
+
+On top: the stage pauses (an export and a change measure each, a few minutes with the parallel
+export B3, over 10 minutes each without it), the bucket (about 200 GB of checkpoints and
+strategy files while kept, $4 a month), and one strategy file downloaded to Kevin's Mac (5.9
+GB, about $0.70). A preemption costs the minutes to restart and up to one save interval.
+
+### Huge pages (kept for six-max)
+
+Measured on x86 heads-up in ABBA order: 1.145 times as fast with
+`GLIBC_TUNABLES=glibc.malloc.hugetlb=1` (`runs/phase6/calibration/huge-pages.md`), 1.35 on a
+random read-modify-write test of 6 GB. Not measured on Arm. The six-max table is 70 to 104 GB, so
+the TLB matters more than in the 7 GB heads-up one. Plan: `madvise(MADV_HUGEPAGE)` on the
+regret and sum arrays and the index cells in `cfr` (B4, engine side, no `tools/cloud` change),
+with the glibc tunable as the fallback (an environment variable in the trainer's service, a
+`tools/cloud` change to agree with the Phase 7 sessions working there). The calibration measures
+it in ABBA order on the rented machine; the fast row above assumes the x86 gain.
+
+### Saves and disk
+
+A `six-lean` checkpoint is 61.6 GB. At Phase 6's 400 MiB/s a save takes about 2.5 minutes, 8%
+of the training at 30-minute saves; at 1,000 MiB/s about one minute. Proposed: 1,000 MiB/s
+(`DISK_THROUGHPUT_MBPS=1000`, if the machine allows it; checked in `tools/cloud` before launch),
+saves every 45 minutes (about 2% of the time; a preemption loses up to 45 minutes), a 300 GB
+disk (two checkpoints, the strategy files of the stages, the system and the build).
+
+### What must be built
+
+Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work is xhigh effort.
+
+| | What | Where | Why |
+| --- | --- | --- | --- |
+| B1 | The six-max trainer: a spec with `players`, `Run` and the cloud trainer contract on `TableGame`, checkpoints and resume, stages and their change measure | `blueprint` | Training at all |
+| B2 | The six-max strategy file and a blueprint agent for tables (the real state to the abstract node with the mapping above, the bucket lookup, the file memory-mapped so processes share it), with the chances of each action for AIVAT | `blueprint`, `arena`, `py` | Every match |
+| B3 | Export and change measure on all threads | `blueprint` | A 2.94B-slot export on one thread takes over 10 minutes a stage |
+| B4 | Huge pages on the big arrays | `cfr` | Speed (above) |
+| B5 | `tools/cloud` settings for the run: the disk, its throughput, the machine (agree with the Phase 7 sessions there) | `tools/cloud` | The run |
+| B6 | The resumed index sized at 4/3 of the information sets met, not 2 to 4 times | `cfr` | 34 GB of room after a resume; optional |
+| B7 | B0 six-max: lineups of one blueprint and five B0, one B0 and five blueprints | `tools/b0_arena.py` | The gate's B0 condition |
+| B8 | A blueprint seat in the simulator, compared with B0 in the same seat on the same seeds | `tools/simulate.py`, `tools/compare.py` | The held-out tables |
+| B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
+| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
+
+## 3. Search for six-max (Phase 8b)
+
+After the blueprint passes its gate, following Pluribus [P], [PS], with Phase 7's machinery
+where the pot has two players.
+
+**When it searches.**
+
+- Every decision after the flop.
+- Before the flop only when an opponent's raise is more than one big blind off every blueprint
+  size at that point and four or fewer players are still in (Pluribus's rule). Otherwise the
+  blueprint plays, with the mapping above. Limps (off the tree) count as off-tree here.
+
+**The subgame.**
+
+- It starts at the beginning of the current betting round, with every player's range there,
+  kept up to date from the strategies played. The agent's own actions earlier in the round are
+  frozen for its actual hand only (Pluribus).
+- An off-tree action is added at its node and the subgame solved again from its root (Phase 7
+  does this already).
+- Two players in the pot: Phase 7's search, adapted to a pot with the folded seats' chips in
+  it. The flop is solved to its end with leaf tables of continuation values, turn and river to
+  the end of the hand. Both players choose among four continuations at a leaf: the blueprint, and the blueprint biased toward folding,
+  calling or raising by a factor of 5. `six-lean` has 8,510 turn starts in pots of two (the
+  heads-up 200bb game has 8,669), so its leaf tables are the size Phase 7 built: about 9.5 GB
+  at 7 lanes, 22 GB at 16.
+- Three or more players: Pluribus's way. Leaves at the end of the round, or after the second
+  raise on a multiway flop. At a leaf every player still in picks one of the four continuations.
+  Values come from rollouts (the rest of the hand sampled under the picks) during Monte Carlo
+  Linear CFR, not tables: a three-way table would need 200³ bucket triples and 4³ picks for
+  each of `six-lean`'s 2,216 three-way turn starts, about 4.5 TB. The strategy of the final iteration is played (Pluribus).
+- Buckets in search: the blueprint's 200 a street (Phase 7's choice). Pluribus's 500 a round
+  per flop is a later step.
+
+**Decision time and machine.**
+
+- Pluribus took 1 to 33 seconds a search on 28 cores and averaged about 20 seconds a hand
+  against copies of itself [P]. Phase 7's search took p95 4.5 seconds on the flop, 13.5 on the
+  turn and 0.4 on the river on 4 threads.
+- Proposed bounds for Phase 8b, to pre-register then: p95 under 15 seconds a decision on 16
+  threads, with an anytime stop at the bound.
+- Memory: the `six-lean` strategy file (5.9 GB), the leaf tables (9.5 to 22 GB) and the
+  subgames, so 30 to 45 GB, as Phase 7's 40.3 GB. Not Kevin's 8 GB Mac. Playing on the Mac
+  later needs a smaller file (one action an information set, or the information sets play
+  reaches), a separate decision.
+- A match with one searching seat among five blueprints searches only that seat's decisions.
+  It is costed in the Phase 8b plan once the blueprint exists; at about 4 seconds of search a
+  hand on 4 threads it is about 12 hours of a 64-thread machine for 30,000 deals.
+
+**Proposed gate for 8b** (not in the roadmap row; Kevin decides): search beats its blueprint
+by 2.5 SE in six-max duplicate, one search seat among five blueprints, repeated on fresh seeds,
+as Phase 7's first condition.
+
+## 4. Evaluation
+
+### Six-max duplicate in the arena
+
+`arena` plays six-max with lineups: `[b, a, a, a, a, a]` plays every deal six times, `b` in each
+seat in turn and `a` in the other five; the result is `b`'s, in bb/100, with its SE. For two
+versions of one agent, duplicate with all-in equity halved the six-max SE in the arena's
+variance table (tag-loose against five tag: 0.51 bb/100 against 1.00 plain over 600,000 hands).
+Pluribus's AIVAT figure against professionals, 48 ± 25 mbb/g over 10,000 hands, is an sd of
+about 2.5 big blinds a hand. Every match below reports the plain figure (duplicate, all-in
+equity) and, once the check below passes, AIVAT beside it.
+
+### AIVAT on six-max blueprints (pre-registered check)
+
+AIVAT is built for six-max (`tests/aivat.rs`) and shown unbiased heads-up, not yet on six-max
+blueprints. The 28 Nov 2026 decision asks for "mean about 0 on identical agents, and agreeing
+with the plain figure on a large run". Here:
+
+- Identical agents: the 64M file against five of itself, 20,000 deals, seeds 8601 on. Passes if
+  the AIVAT figure is within 2 SE of 0.
+- Agreement: the 256M file against five of the 64M file, 50,000 deals, seeds 8651 on. Passes if
+  AIVAT minus plain, deal by deal, is within 2 SE of 0.
+- Both pass: gate SEs may come from AIVAT, the plain figure beside it. Either fails: the gate
+  reads the plain figure.
+
+### Exploiters
+
+LBR is heads-up only (`lbr`), and a six-max LBR needs equity against five ranges at every
+decision: a later build. The exploiter for Phase 8 is **BR6**: in the abstract game, one seat
+is trained by MCCFR while the other five play a fixed strategy file. The five become chance
+nodes drawn from the file, so the seat's average strategy tends to a best response to them,
+within the abstraction: a lower bound on how far the blueprint can be beaten. Six such runs,
+one a seat, each with about a sixth of the slots;
+a fixed budget of 10 minutes a seat on 64 threads (an hour a file), the same for every file
+measured, so the figures compare. Measured with `[BR6, file, file, file, file, file]`, 20,000
+deals, seeds 8401 on.
+
+### B0 six-max
+
+B0 plays six-max in the arena through `tools/b0_arena.py` once B7 is built. Two lineups: one
+blueprint among five B0 (judged), one B0 among five blueprints (reported). Sized as Phase 6's B0
+match: a sizing match of 4,000 deals (seeds 8201 on) measures the sd a deal; the gate's match
+is N = (2.5 x 100 x sd / (6 x 10))² deals, the deals a 2.5 SE result needs at an edge of 10
+bb/100 (a deal is six hands), rounded up to a multiple of 1,000 and at least 10,000, seeds 8301
+on; the repeat on fresh seeds 8351 on.
+
+### Held-out tables
+
+`HELD_OUT_TABLES` (`heldout`, `regulars`, `switchers`, `wildcards`): never tuned on, and
+promotions are judged on them. With B8, the blueprint takes the app's seat and is compared with
+B0 in the same seat on the same seeds, 100 big blinds, with `tools/compare.py`'s "replayed 6
+times" figure; each table 20,000 hands, seeds 8501 on, the four pooled for the result and each
+reported. The tuning tables `stations` and `mixed` are measured the same way and reported (the
+limp check of section 1), never judged.
+
+### Checkpoints
+
+The stage files from 16M on. The gate uses every second stage, 4 times apart (16M, 64M, 256M,
+1,024M, ...), and the stage where the stop rule says stop (or the last before the cap). Heads-up
+Phase 6 shows why not every doubling: late in the run each doubling gained less, +6.9 ± 2.3
+bb/100 for 256M against 128M (z +3.0), +3.4 ± 2.2 for 512M against 256M (z +1.5), +2.3 ± 2.1
+for 1,024M against 512M (z +1.1). A 4x step adds two doublings' gains.
+
+### The gate (Kevin, 29 Nov 2026)
+
+> The last checkpoint beats the first by 2.5 SE in six-max duplicate, and no checkpoint loses to
+> the one before by 2.5 SE. BR6 wins less against the last checkpoint than against the first by
+> 2.5 SE. The last checkpoint beats B0 six-max by 2.5 SE, in the arena and on the held-out
+> tables. Each is repeated on fresh seeds.
+
+Pre-registered here, before the run:
+
+| Condition | Exactly |
+| --- | --- |
+| G1, the last beats the first | The last gate checkpoint among five of the first (16M): z ≥ 2.5, read on AIVAT if its check passed, else on the plain figure. Deals: a sizing match of 4,000 deals (64M among five 16M, seeds 8001 on) gives the sd a deal; then N = (2.5 x 100 x sd / (6 x 3))², the deals for 2.5 SE at an edge of 3 bb/100, rounded up to 1,000, at least 20,000; seeds 8101 on. Repeat: the same N on seeds 8151 on |
+| G2, no checkpoint loses to the one before | Every pair of consecutive gate checkpoints, the newer among five of the older, the same N deals on seeds 8101 on: no pair at z ≤ -2.5; every pair's figure reported. Repeat: every pair again on seeds 8151 on |
+| G3, BR6 wins less against the last | BR6 trained against the first and against the last checkpoint (training seed 1, 10 minutes a seat on 64 threads), each among five of the file it was trained against, 20,000 deals on seeds 8401 on: its win against the last is lower than against the first by 2.5 SE of the paired difference (the same deals). BR6 against the middle gate checkpoint reported. Repeat: BR6 trained again with training seed 2, deals on seeds 8451 on |
+| G4, the last beats B0 | Arena: the last checkpoint among five B0, N deals from a sizing match (4,000 deals, seeds 8201 on) at an edge of 10 bb/100, N = (2.5 x 100 x sd / (6 x 10))², rounded up to 1,000, at least 10,000; seeds 8301 on; z ≥ 2.5 on the plain figure, as Phase 6's B0 match; repeat on seeds 8351 on. Held-out tables: the blueprint minus B0 in the app's seat, the four held-out tables pooled, 20,000 hands a table on seeds 8501 on, z ≥ 2.5 on the "replayed 6 times" figure; repeat on seeds 8551 on |
+| Reported, not judged | The reversed lineups (one first among five last, one B0 among five blueprints), each table on its own, the tuning tables `stations` and `mixed` (the limp check of section 1) |
+| Fixed once the run starts | The seeds, the deals, the sizing rules, the edges (3 and 10 bb/100), which files are checkpoints, the stop rule. A result that misses is not run again with more deals or other seeds; a new test is a new pre-registration in `experiments.md` |
+
+**The wording it replaces.** Roadmap row 8 first read "Each checkpoint beats the last by 2.5 SE
+in six-max duplicate; exploiters win little; beats B0 six-max". Near convergence each step gains
+too little for 2.5 SE, as Phase 6's late doublings did (z +1.5 and +1.1 above), so a good run
+could fail it at its last pair, and "little" had no number. The new gate has Phase 6's shape,
+with the exploiter and the held-out tables that rule 1 and `CLAUDE.md` ask for.
+
+## 5. The calibration run (cap $20, for Kevin to approve)
+
+The first hours of the full run itself, on its machine and settings, as Phase 6's calibration
+was: if it projects well, the full run carries on from its checkpoint. After B1 to B6 and B9.
+
+| Step | Time | Cost at $1.53 an hour |
+| --- | ---: | ---: |
+| Boot, build, copy the bucket tables | 0.5 h | $0.77 |
+| Train for 6 hours, to the 4,096M stage or a little past it at the central speed (1,024M takes under an hour): speed, states an iteration, memory as the table fills, save and export times, the change curve over 9 stages or more | 6 h | $9.17 |
+| A resume from the last checkpoint: memory after the resume, against the 104 GB above | 0.25 h | $0.38 |
+| Huge pages, ABBA (plain, huge, huge, plain), 10 minutes each from the same checkpoint | 0.75 h | $1.15 |
+| Arena on the stage files: the AIVAT check's identical agents (5,000 deals, a dry run; the check itself is part of the gate), sd a deal for the G1 and G2 sizing (64M among five 16M, 4,000 deals), arena speed | 1 h | $1.53 |
+| BR6 on one file (the 64M file), one seat for 10 minutes and the arena match: its speed and memory | 0.5 h | $0.77 |
+| Bucket and downloads (the summary, logs, one strategy file) | | about $1 |
+| **In all** | **about 9 h** | **about $14.80; cap $20** |
+
+It decides:
+
+1. **The speed on 64 Arm threads** in states and iterations a second, so the cost table above
+   can be redone with measured numbers.
+2. **Memory**: the peak while training and after the resume. Over 120 GB: B6 before the full
+   run, or a c4a-standard-64 (about $1.80 an hour all in).
+3. **Huge pages**: kept for the full run if faster in both pairs.
+4. **The change curve** over the stages it reaches: falling, and by what factor a doubling,
+   gives the stage where the stop rule can first say stop. At the low estimate (W1) the stop
+   rule may already say stop inside the calibration.
+5. **The gate's sizes**: the sd a deal for G1 and G2, and the arena's hands a second, so the gate's
+   evaluation can be costed.
+
+A budget stop at the cap keeps the last checkpoint, as Phase 6's did.
+
+## 6. The full run: cost table and cap
+
+The calibration's checkpoint carries on to the stop rule. **The stop rule** (Phase 6's, minus
+LBR, which six-max doesn't have): stop at the first stage where the strategy changed by at most
+0.08 since the stage before. If the change isn't falling over the last 4 stages, the run stops
+at the next and Kevin decides, as in Phase 6. Then the gate's evaluation on the same machine.
+
+| Part | Central | High |
+| --- | ---: | ---: |
+| Training after the calibration (W2 to W3 at the central speed, to the stop stage at most twice the point, minus the calibration's 6 h) | 0.9 to 18.3 h, $1.38 to $27.97 | to `until` at the slow speed: 43.6 h, $66.64 |
+| Stage pauses with B3 | $0.50 | $1 |
+| The gate's evaluation: the AIVAT check (0.5 h); G1 and G2, 4 to 6 pairs, and their repeat (3 h); BR6 trained on three files and twice more for the repeat, with its matches (5.5 h); B0, sizing, gate and repeat (1 h); the held-out tables and their repeat, the tuning tables (3.5 h) | 13.5 h, $20.63 | 20 h, $30.57 |
+| Bucket for a month, downloads | $5 | $6 |
+| **The full run** | **$28 to $54** | **$104** |
+
+**Suggested cap: $55 for the full run** (after the calibration's $20 cap), so $75 for Phase 8a in
+all. It covers both central estimates to their stop stage, overshoot included, and the gate with
+its repeats; it does not cover the high one. At the cap the run stops and keeps its last
+checkpoint and its strategy file, and going on is Kevin's decision, not the cap's. (The first
+version of this plan suggested $45 and $65; the repeats on fresh seeds in Kevin's gate add about
+$11 of evaluation.)
+
+Later runs, for scale (dense layout, central speed, W2's rate): `six-rich` about 2,700 core hours,
+42 hours on a c4a-highcpu-64 ($64); `six-wide` about 6,650, 104 hours on a c4a-standard-64
+(about $1.82 an hour with a 500 GB disk, $190).
+
+## 7. Risks and open questions
+
+1. **Limps** (section 1): measured on the tuning tables; the fixes cost 7 to 8 times the tree or
+   need preflop search.
+2. **The work estimate** spans 7 times (W1 to W4). Six-max's rare multiway lines may need more
+   visits than heads-up's lines did; the change curve in the calibration is the first evidence.
+3. **The change measure** weighs information sets as the heads-up one does. If most of them are
+   rarely reached, it may fall slowly while play has settled; the calibration shows its curve,
+   and the head-to-head between stages is the check.
+4. **Memory after a resume** is 104 GB of 134.8 GB on the planned machine; B6 or a bigger machine
+   if the calibration shows less room.
+5. **Not zero-sum**: with six players there is no equilibrium guarantee. Pluribus's practice (its
+   blueprint and search beat professionals) is the evidence, as for us the measures in section 4.
+6. **Deeper stacks** (247 runs deeper than 100 big blinds): a separate game, decided later.
+7. **Kevin's Mac** can't hold the strategy file (5.9 GB) with the app, or search (30 to 45 GB):
+   the app's six-max play needs a smaller file, decided after the gate.
+
+## Reproduce
+
+```bash
+cd engine
+cargo build --release -p blueprint -p abstraction
+./target/release/abstraction-build build --out ~/abstraction/k200 --buckets 200
+for m in six-test six-lean six-rich six-wide; do
+  ./target/release/blueprint size --players 6 --stack 100 --menu $m --buckets 200
+done
+./target/release/blueprint size --players 6 --stack 200 --menu six-lean --buckets 200
+./target/release/blueprint bench --spec spec-six-lean.json --players 6 --threads 1,4 --warmup 20 --seconds 40
+cargo run --release -p abstract_game --example table_sizes -- 6 100 \
+  2.5x,a/3x,a/2.25x,a/a 2.5x,a/3x,a/2.25x,a/a \
+  0.33,0.75,1.5,a/0.75,a/a 0.5,a/a/- 0.5,1,1.5,a/0.75,a/a 0.66,a/a/- \
+  0.5,1,1.5,a/0.75,a/a 0.66,a/a/- all
+```
+
+`spec-six-lean.json` is the Phase 6 training block (`runs/phase6/trainer.json`) with 100 big
+blinds, the `six-lean` menu, the k200 tables and 4 threads (the `abstraction` path is where the
+tables were built here):
+
+```json
+{"stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
+ "training": {"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0,
+  "linear": [1750000, 70000000],
+  "pruning": {"warmup": 35000000, "threshold": -3000000.0, "probability": 0.95}}}
+```
+
+The heads-up rows used the same block with `"stack_bb": 200, "menu": "rich"`, the k10 rows
+`"abstraction": "/root/abstraction/k10"`. Outputs of this plan's runs, here: `sizing.jsonl`
+(`blueprint size`), `bench.jsonl` (`blueprint bench`, both passes; each line has its spec) and
+`variants.txt` (`table_sizes`).
+
+## Sources
+
+- [P] Brown and Sandholm, "Superhuman AI for multiplayer poker", Science 365 (2019).
+- [PS] Its supplementary materials.
+- `docs/research/STATE_OF_THE_ART.md` (28 Nov 2026) for what each system did, and
+  `experiments.md`, Phases 5 to 7, for our numbers.
