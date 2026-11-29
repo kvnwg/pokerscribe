@@ -79,6 +79,18 @@ session to make the decisions it recommended in `STATE_OF_THE_ART.md`; they are 
   (rule 4).
 - Money: each cloud run still gets a cap that Kevin sees before launch.
 
+### Decisions, 29 Nov 2026
+
+- **The finished agent runs from a zip on an 8 GB Mac** (Kevin): his MacBook Air (M3, 8 GB),
+  the app beside it, no cloud while playing. Search as built doesn't fit (22.2 GB of leaf tables,
+  40.3 GB peak in the Phase 7 gate run). From now on every gate also reports, beside its result,
+  the agent's files (download size), peak memory and decision time per street on such a Mac (or
+  a machine limited to 8 GB and 4 cores). Not a pass-or-fail condition for research phases: a
+  bigger agent may still be built and measured, but the one the app uses must fit. First step:
+  search whose leaf values fit, worked out while playing (Modicum's rollouts, which it reports
+  running on 4 cores and 16 GB) or much smaller tables, played against the Phase 7 gate agent so
+  its cost in strength is measured.
+
 ## Previous roadmap (replaced 26 Nov 2026)
 
 From the research report. Kept for the record.

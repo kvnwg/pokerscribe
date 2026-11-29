@@ -40,6 +40,9 @@ history belongs in `experiments.md`, not here. Updated 29 Nov 2026.
   `runs/phase7/results/`, entry "Phase 7: the gate run" in `experiments.md`. Peak memory
   40.3 GB, so search can't run on Kevin's 8 GB Mac as built. "Phase 7 - 6" is building preflop
   search of off-menu raises (code only, no cloud).
+- **New goal (29 Nov 2026, `README.md` "Decisions, 29 Nov 2026"):** the finished agent runs from
+  a zip on Kevin's 8 GB Mac. Every gate now also reports download size, peak memory and decision
+  time on such a Mac; first step is search whose leaf values fit (rollouts or smaller tables).
 - **Phase 7 later work:** the Slumbot match, the GTO Wizard
   Benchmark (README "Decisions" for self-improvement, finer blueprint, value networks, safe
   exploitation). The stale branch `claude/phase7-plan-200bb-aivat-wip` can be deleted (the
