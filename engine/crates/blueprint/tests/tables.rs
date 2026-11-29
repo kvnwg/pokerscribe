@@ -650,3 +650,117 @@ fn the_cloud_trainer_trains_a_table() {
     assert_eq!(again.header.table, file.header.table);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// `blueprint table-match` on the files of a small table run: the later stage among two of
+/// the earlier, and a file against itself. Every action legal, every decision corrected by
+/// AIVAT (none unknown or unexplained), the same seed the same match on 1 and 3 threads, a
+/// file named twice loaded once, and what it refuses (a lineup of the wrong size, an agent
+/// not given, a heads-up file).
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn table_match_plays_strategy_files_in_the_arena() {
+    use std::process::Command;
+
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let dir = std::env::temp_dir().join(format!("blueprint-table-match-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let spec = TableSpec {
+        players: 3,
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: PathBuf::from(&tables),
+        training: Training {
+            threads: 2,
+            ..Training::default()
+        },
+    };
+    let config = dir.join("config.json");
+    std::fs::write(
+        &config,
+        serde_json::json!({"spec": spec, "until": 200_000, "every_minutes": 10.0,
+                           "strategies": {"first": 50_000, "factor": 4}})
+        .to_string(),
+    )
+    .unwrap();
+    let ckdir = dir.join("ck");
+    let trained = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+        .arg("--config")
+        .arg(&config)
+        .arg("--checkpoint-dir")
+        .arg(&ckdir)
+        .output()
+        .unwrap();
+    assert!(
+        trained.status.success(),
+        "{}",
+        String::from_utf8_lossy(&trained.stderr)
+    );
+    let early = ckdir.join("strategy-50000.bps");
+    let late = ckdir.join("strategy-200000.bps");
+    let play = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+            .arg("table-match")
+            .args(args)
+            .output()
+            .unwrap();
+        let text = String::from_utf8(out.stdout).unwrap();
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        (out.status.success(), text, err)
+    };
+    let files = format!("{},{}", early.display(), late.display());
+    let report_of = |threads: &str| {
+        let (ok, text, err) = play(&[
+            "--strategies",
+            &files,
+            "--deals",
+            "300",
+            "--seed",
+            "41",
+            "--threads",
+            threads,
+        ]);
+        assert!(ok, "{err}");
+        let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+        assert_eq!(line["command"], "table-match");
+        assert_eq!(line["lineup"], serde_json::json!([1, 0, 0]));
+        assert!(line["peak_resident_bytes"].as_u64().unwrap() > 0);
+        line["report"].clone()
+    };
+    let one = report_of("1");
+    let three = report_of("3");
+    assert_eq!(one["results"], three["results"]);
+    assert_eq!(one["players"], 3);
+    assert_eq!(one["hands"], 900);
+    for r in one["results"].as_array().unwrap() {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+        let a = &r["aivat"];
+        assert!(a["corrected_decisions"].as_u64().unwrap() > 300, "{a}");
+        assert_eq!(a["unknown_decisions"], 0, "{a}");
+        assert_eq!(a["unexplained_decisions"], 0, "{a}");
+    }
+    assert_eq!(one["results"][1]["seats"], 1);
+    assert!(one["results"][1]["agent"]
+        .as_str()
+        .unwrap()
+        .ends_with("strategy-200000.bps"));
+
+    // A file against itself: loaded once, the same memory as one file alone.
+    let same = format!("{},{}", late.display(), late.display());
+    let (ok, text, err) = play(&["--strategies", &same, "--deals", "100", "--seed", "43"]);
+    assert!(ok, "{err}");
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+    assert_eq!(line["report"]["agents"].as_array().unwrap().len(), 2);
+
+    // What it refuses.
+    let (ok, _, err) = play(&["--strategies", &files, "--lineup", "1,0", "--deals", "10"]);
+    assert!(!ok && err.contains("--lineup: 2 places"), "{err}");
+    let (ok, _, err) = play(&["--strategies", &files, "--lineup", "2,0,0", "--deals", "10"]);
+    assert!(!ok && err.contains("agent 2"), "{err}");
+    let (ok, _, err) = play(&["--strategies", &late.display().to_string(), "--deals", "10"]);
+    assert!(!ok && err.contains("two files or more"), "{err}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

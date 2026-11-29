@@ -46,6 +46,7 @@ pub mod gate;
 pub mod matches;
 pub mod play;
 pub mod respond;
+pub mod seat;
 pub mod spec;
 pub mod table_play;
 pub mod train;

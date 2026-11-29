@@ -15,6 +15,9 @@
 //! blueprint respond --strategy FILE --out FILE (--seconds S | --iterations N) [--seat K]
 //!                   [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
+//! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
+//!                       [--threads T] [--tables DIR] [--aivat on|off]
+//!                       [--shared-randomness on|off] [--out FILE]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -43,7 +46,9 @@
 //! Table games train for real as heads-up ones do: `train`, the cloud trainer and `export`
 //! take a table spec ([`blueprint::TableSpec`], a spec with `players`) wherever they take a
 //! spec, and write table strategy files. `respond` trains BR6 against a table strategy file
-//! and `respond-value` measures it (`blueprint::respond`).
+//! and `respond-value` measures it (`blueprint::respond`). `table-match` plays table strategy
+//! files against each other in the arena (six-max duplicate with AIVAT, as the Phase 8 gate
+//! does), for a machine that has this binary and no Python.
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
@@ -1176,6 +1181,133 @@ fn respond_value(a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// An option that is `on` or `off` (`default` when it isn't given).
+fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
+    match a.get(name) {
+        None => Ok(default),
+        Some("on") => Ok(true),
+        Some("off") => Ok(false),
+        Some(other) => Err(format!("--{name}: on or off, not {other:?}")),
+    }
+}
+
+/// `table-match`: table strategy files against each other in the arena, as Phase 8's gate
+/// plays them: duplicate (every deal once in each rotation of the lineup), all-in equity, and
+/// AIVAT beside the main figure (`--aivat off` leaves it out), each file seated with
+/// `blueprint::seat`. `--strategies` lists the agents, files of one table game; the same file
+/// twice plays it against itself (it is loaded once, and every seat shares a file). `--lineup`
+/// is the agent at each place, by default the second at one place and the first at the others,
+/// so the second's result is the one to read. One JSON line: the arena's report, the time
+/// the files took to load, and the peak memory.
+fn table_match(a: &Args) -> Result<(), String> {
+    let list = a.need("strategies")?;
+    let paths: Vec<PathBuf> = list
+        .split(',')
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+        .collect();
+    if paths.len() < 2 {
+        return Err(
+            "--strategies: two files or more (the same file twice plays it against itself)".into(),
+        );
+    }
+    let tables = a.get("tables").map(PathBuf::from);
+    let deals: u64 = a.num("deals", 10_000)?;
+    let seed: u64 = a.num("seed", 1)?;
+    let started = Instant::now();
+    type Loaded = (
+        PathBuf,
+        Arc<blueprint::TableBlueprint<Arc<Buckets>>>,
+        TableSpec,
+    );
+    let mut loaded: Vec<Loaded> = Vec::new();
+    let mut agents = Vec::new();
+    for (i, path) in paths.iter().enumerate() {
+        let k = match loaded.iter().position(|(p, _, _)| p == path) {
+            Some(k) => k,
+            None => {
+                let spec = blueprint::TableBlueprint::spec_of(path)
+                    .map_err(|e| format!("{}: {e}", path.display()))?
+                    .ok_or_else(|| format!("{}: not a table strategy file", path.display()))?;
+                let bp = blueprint::TableBlueprint::load(path, tables.as_deref())
+                    .map_err(|e| format!("{}: {e}", path.display()))?;
+                loaded.push((path.clone(), Arc::new(bp), spec));
+                loaded.len() - 1
+            }
+        };
+        let file = path.file_name().map_or_else(
+            || path.display().to_string(),
+            |n| n.to_string_lossy().into(),
+        );
+        agents.push(blueprint::seat::answering_agent(
+            &format!("{i}:{file}"),
+            Arc::clone(&loaded[k].1),
+        ));
+    }
+    let first = loaded[0].2.clone();
+    for (path, _, spec) in &loaded[1..] {
+        if (spec.players, spec.stack_bb) != (first.players, first.stack_bb) {
+            return Err(format!(
+                "{}: {} players at {} bb, the first file {} at {} bb",
+                path.display(),
+                spec.players,
+                spec.stack_bb,
+                first.players,
+                first.stack_bb
+            ));
+        }
+    }
+    let load_seconds = started.elapsed().as_secs_f64();
+    let lineup: Vec<usize> = match a.get("lineup") {
+        Some(l) => l
+            .split(',')
+            .map(|x| x.parse().map_err(|_| format!("--lineup: {l:?}")))
+            .collect::<Result<_, _>>()?,
+        None => arena::MatchConfig::one_against_the_rest(first.players, 1, 1).lineup,
+    };
+    if lineup.len() != first.players {
+        return Err(format!(
+            "--lineup: {} places, the files are for {} players",
+            lineup.len(),
+            first.players
+        ));
+    }
+    if let Some(&i) = lineup.iter().find(|&&i| i >= agents.len()) {
+        return Err(format!(
+            "--lineup: agent {i}, but {} are given",
+            agents.len()
+        ));
+    }
+    let mut config = arena::MatchConfig::new(&lineup, deals, seed);
+    config.stack = first
+        .stack_bb
+        .checked_mul(config.big_blind)
+        .ok_or("the files' stack is too large")?;
+    config.threads = a.num("threads", 0)?;
+    config.shared_randomness = on_off(a, "shared-randomness", false)?;
+    if on_off(a, "aivat", true)? {
+        config.aivat = Some(arena::Aivat::default());
+    }
+    let report = arena::run_match(&config, &agents).map_err(|e| e.to_string())?;
+    if let Some(out) = a.get("out") {
+        report
+            .save(Path::new(out))
+            .map_err(|e| format!("{out}: {e}"))?;
+    }
+    let line = json!({
+        "command": "table-match",
+        "strategies": paths,
+        "lineup": lineup,
+        "deals": deals,
+        "seed": seed,
+        "load_seconds": load_seconds,
+        "seconds": started.elapsed().as_secs_f64(),
+        "peak_resident_bytes": peak_resident_bytes(),
+        "report": report,
+    });
+    append(a.get("log"), &line)
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     // The cloud trainer has no command word: its first argument is an option.
@@ -1201,11 +1333,12 @@ fn main() -> ExitCode {
             "export" => export(&a),
             "respond" => respond(&a),
             "respond-value" => respond_value(&a),
+            "table-match" => table_match(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
             "a command: train, lbr, reference, bench, size, compare, gate, export, \
-                     respond, respond-value or info"
+                     respond, respond-value, table-match or info"
                 .into(),
         ),
     };

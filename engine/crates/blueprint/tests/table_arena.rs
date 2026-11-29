@@ -151,3 +151,33 @@ fn a_table_blueprint_plays_six_max_in_the_arena() {
         ));
     }
 }
+
+/// `blueprint::seat`, the seat `blueprint table-match` plays a file with, plays as the seat
+/// here (the py crate's): the same match to the last digit, AIVAT included, against a bot
+/// and against itself.
+#[test]
+fn the_seat_module_plays_as_the_bindings_seat() {
+    let bp = Arc::new(table_play(&table_trained(
+        6,
+        8,
+        if cfg!(debug_assertions) { 300 } else { 3_000 },
+    )));
+    let deals = if cfg!(debug_assertions) { 30 } else { 200 };
+    let mut config = MatchConfig::one_against_the_rest(6, deals, 29).with_aivat();
+    config.stack = 800;
+    let module = || blueprint::seat::answering_agent("table blueprint", Arc::clone(&bp));
+    for (here, there) in [
+        (
+            [bots::builtin("tag").unwrap(), seated(&bp)],
+            [bots::builtin("tag").unwrap(), module()],
+        ),
+        ([seated(&bp), seated(&bp)], [module(), module()]),
+    ] {
+        let a = run_match(&config, &here).unwrap();
+        let b = run_match(&config, &there).unwrap();
+        assert!(same(&a, &b), "{:?}\n{:?}", a.results, b.results);
+        let me = &b.results[1];
+        assert_eq!(me.illegal_actions, 0);
+        assert_eq!(me.aivat.as_ref().unwrap().unexplained_decisions, 0);
+    }
+}

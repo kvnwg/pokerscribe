@@ -8,6 +8,7 @@ publish = false
 [dependencies]
 abstract_game = { path = "../abstract_game" }
 abstraction = { path = "../abstraction" }
+arena = { path = "../arena" }
 cfr = { path = "../cfr" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
@@ -20,5 +21,4 @@ name = "blueprint"
 path = "src/bin/blueprint.rs"
 
 [dev-dependencies]
-arena = { path = "../arena" }
 eval = { path = "../eval" }
