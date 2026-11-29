@@ -39,3 +39,5 @@ vision/build/
 vision/*.egg-info/
 # vision benchmark example reports: pictures, rebuilt by vision/bench/run.py --examples
 docs/research/runs/vision/*_examples/
+vision/last_read.json
+vision/report/

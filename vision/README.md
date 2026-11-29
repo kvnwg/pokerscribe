@@ -14,6 +14,12 @@ The design, the audit it came from and the roadmap: `docs/research/VISION_ENGINE
 
 ## Use
 
+Quickest try, from any folder (sets PokerScribe up first if needed, then opens the report):
+
+```bash
+./vision/try_vision.sh
+```
+
 ```python
 import cv2
 from pokerscribe_vision import VisionConfig, create_engine
