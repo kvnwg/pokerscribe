@@ -222,6 +222,30 @@ impl SharedTable {
         }
     }
 
+    /// A table for the `info_sets` keys of a loaded checkpoint ([`SharedTable::restore`]),
+    /// which ends up the size a fresh run's is at the same point: each shard the smallest
+    /// power of two it fills to three quarters or less, as growing to its keys leaves it.
+    /// The shards start at that size for their share less four standard deviations of how
+    /// many keys the hash sends one, so hardly any has fewer, and the ones with more grow
+    /// while they are restored, by the rule they grow by in training. Sized by
+    /// [`SharedTable::with_capacity`] instead (twice the share, rounded up to a power of
+    /// two), a resumed index is up to twice a fresh one or more: exactly twice for the Phase
+    /// 6 game and for the six-max blueprint's 1.4 billion sets, 34 GB more there.
+    pub fn for_restore(info_sets: usize) -> Self {
+        let share = info_sets as f64 / SHARDS as f64;
+        let fewest = (share - 4.0 * share.sqrt()).max(0.0) as usize;
+        let cells = (fewest * 4)
+            .div_ceil(3)
+            .next_power_of_two()
+            .max(FIRST_CELLS);
+        SharedTable {
+            shards: (0..SHARDS).map(|_| Shard::new(cells)).collect(),
+            cursor: Cursor::new(),
+            len: AtomicUsize::new(0),
+            garbage: AtomicBool::new(false),
+        }
+    }
+
     /// Number of information sets.
     #[inline]
     pub fn len(&self) -> usize {
@@ -365,9 +389,21 @@ impl SharedTable {
     /// Every information set, in no particular order. Meant for when no
     /// thread is adding keys; a key added meanwhile may or may not show up.
     pub fn for_each(&self, mut f: impl FnMut(Entry)) {
-        for shard in self.shards.iter() {
-            shard.cells().entries().for_each(&mut f);
+        for part in 0..SHARDS {
+            self.for_each_in(part, &mut f);
         }
+    }
+
+    /// How many parts [`SharedTable::for_each_in`] splits the sets into.
+    pub fn parts(&self) -> usize {
+        SHARDS
+    }
+
+    /// The information sets of one part (a shard), in no particular order: the parts
+    /// `0..parts()` hold every set once between them, so threads can read them side by
+    /// side. As for [`SharedTable::for_each`], a key added meanwhile may or may not show up.
+    pub fn for_each_in(&self, part: usize, f: impl FnMut(Entry)) {
+        self.shards[part].cells().entries().for_each(f);
     }
 
     /// Every information set in key order.
@@ -435,6 +471,42 @@ mod tests {
             table.get_or_insert(mix(key), 2, 0, |_| {});
         }
         assert_eq!(table.index_bytes(), before);
+    }
+
+    #[test]
+    fn a_restored_table_is_the_size_growing_to_it_gives() {
+        // 1,331,200 keys put 1,300 in a shard on average: the reserve rule's 2,602 rounds up
+        // to 4,096 cells and growth's 1,734 to 2,048, as for the six-max blueprint's 1.35M.
+        for n in [0usize, 1, 3_000, 200_000, 1_331_200] {
+            let keys = (0..n as u64).map(|k| k.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0x5bd1);
+            // A fresh run grows to n keys one at a time.
+            let fresh = SharedTable::new();
+            for key in keys.clone() {
+                fresh.get_or_insert(key, 2, 0, |_| {});
+            }
+            // A resumed one restores them into a table sized for them.
+            let mut restored = SharedTable::for_restore(n);
+            for (i, key) in keys.enumerate() {
+                assert!(restored.restore(Entry {
+                    key,
+                    offset: 2 * i,
+                    num_actions: 2,
+                    player: 0,
+                }));
+            }
+            restored.collect();
+            assert_eq!(restored.len(), n);
+            // Every shard the size growing to its keys gives, so the index is the fresh
+            // run's, where the reserve rule gives about twice it.
+            for (a, b) in restored.shards.iter().zip(fresh.shards.iter()) {
+                assert_eq!(a.cells().mask, b.cells().mask, "{n} keys");
+            }
+            assert_eq!(restored.index_bytes(), fresh.index_bytes());
+            if n == 1_331_200 {
+                let reserved = SharedTable::with_capacity(n).index_bytes();
+                assert!(reserved as f64 > 1.99 * restored.index_bytes() as f64);
+            }
+        }
     }
 
     #[test]

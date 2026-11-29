@@ -66,6 +66,7 @@ use blueprint::{
 };
 use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
+use rayon::prelude::*;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
@@ -567,7 +568,8 @@ fn table_size(
         "memory_gb": {
             "regrets_and_sums": gb(12.0 * slots),
             "index_fresh": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
-            "index_resumed": [gb(32.0 * info_sets), gb(64.0 * info_sets)],
+            // A resume sizes the index as the fresh run had it (cfr's `for_restore`).
+            "index_resumed": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
             "dense": gb(4.0 * slots + 8.0 * preflop_slots),
             "checkpoint_file": gb(19.0 * info_sets + 12.0 * slots),
             "strategy_file": gb(2.0 * slots),
@@ -692,24 +694,47 @@ fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
         at_floor: u64,
         lowest: f64,
     }
-    let mut streets = vec![Street::default(); 4];
-    run.solver.for_each_set(|key, regrets, _sums| {
-        let node = (key % nodes) as u32;
-        let st = &mut streets[layout.street(node)];
-        for &r in regrets {
-            st.slots += 1;
-            for (count, level) in st.below.iter_mut().zip(levels) {
-                *count += (r < level) as u64;
+    impl Street {
+        fn add(mut self, o: &Street) -> Street {
+            self.slots += o.slots;
+            for (a, b) in self.below.iter_mut().zip(o.below) {
+                *a += b;
             }
-            if let Some(t) = threshold {
-                st.below_threshold += (r < t) as u64;
-            }
-            if let Some(f) = floor {
-                st.at_floor += (r <= f + 1.0) as u64;
-            }
-            st.lowest = st.lowest.min(r);
+            self.below_threshold += o.below_threshold;
+            self.at_floor += o.at_floor;
+            self.lowest = self.lowest.min(o.lowest);
+            self
         }
-    });
+    }
+    // The solver's parts on every core; counts and a minimum, so any order gives the same.
+    let solver = &run.solver;
+    let streets = (0..solver.set_parts())
+        .into_par_iter()
+        .map(|part| {
+            let mut streets = vec![Street::default(); 4];
+            solver.for_each_set_in(part, |key, regrets, _sums| {
+                let node = (key % nodes) as u32;
+                let st = &mut streets[layout.street(node)];
+                for &r in regrets {
+                    st.slots += 1;
+                    for (count, level) in st.below.iter_mut().zip(levels) {
+                        *count += (r < level) as u64;
+                    }
+                    if let Some(t) = threshold {
+                        st.below_threshold += (r < t) as u64;
+                    }
+                    if let Some(f) = floor {
+                        st.at_floor += (r <= f + 1.0) as u64;
+                    }
+                    st.lowest = st.lowest.min(r);
+                }
+            });
+            streets
+        })
+        .reduce(
+            || vec![Street::default(); 4],
+            |a, b| a.into_iter().zip(&b).map(|(x, y)| x.add(y)).collect(),
+        );
     let names = ["preflop", "flop", "turn", "river"];
     let by_street: serde_json::Map<String, serde_json::Value> = streets
         .iter()
@@ -973,7 +998,11 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     let solver =
         Mccfr::resume(game, &checkpoint).map_err(|e| format!("{}: {e}", checkpoint.display()))?;
     let train_seconds: f64 = a.num("train-seconds", 0.0)?;
+    let resumed = started.elapsed().as_secs_f64();
+    let timer = Instant::now();
     let exported = spec.export(&solver, buckets.info().clone(), train_seconds);
+    let export_seconds = timer.elapsed().as_secs_f64();
+    let timer = Instant::now();
     let bytes = exported.file.save(&out).map_err(|e| e.to_string())?;
     let line = json!({
         "command": "export",
@@ -983,6 +1012,10 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
         "iterations": exported.file.header.iterations,
         "info_sets": exported.file.header.info_sets,
         "visited": exported.file.header.visited,
+        "threads": rayon::current_num_threads(),
+        "resume_seconds": resumed,
+        "export_seconds": export_seconds,
+        "save_seconds": timer.elapsed().as_secs_f64(),
         "seconds": started.elapsed().as_secs_f64(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
@@ -1275,6 +1308,7 @@ mod tests {
         assert!(near(&m["strategy_file"], 2.0 * slots));
         assert!(near(&m["checkpoint_file"], 19.0 * info + 12.0 * slots));
         assert!(near(&m["index_fresh"][0], 21.3 * info));
+        assert_eq!(m["index_resumed"], m["index_fresh"]);
         let share = six["multiway_share"].as_f64().unwrap();
         assert!(share > 0.5 && share < 0.8, "{share}");
         assert!(six["betting_nodes_per_iteration_uniform"].as_f64().unwrap() > 6.0);

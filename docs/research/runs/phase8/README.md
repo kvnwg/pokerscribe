@@ -121,9 +121,10 @@ opponent; in pots of three or more they are a cruder guide, a limit of the first
 
 Today's store (`cfr` with `compact_scale`): 12 bytes a slot (a 4-byte regret and an 8-byte
 strategy sum) and a key index of 16-byte cells in 1,024 shards that double when three quarters
-full; a resumed run sizes each shard at twice its share, rounded up to a power of two. The
-model gives 5.2 GB fresh and 7.3 GB resumed for the Phase 6 game, which measured 5.06 and 7.22
-GB, so it is trusted for the others. "Dense" is Pluribus's layout, not built: regrets only,
+full; a resumed run sized each shard at twice its share, rounded up to a power of two, until
+B6 (built, below) made it the size the fresh run had. The model gives 5.2 GB fresh and 7.3 GB
+resumed for the Phase 6 game, which measured 5.06 and 7.22 GB, so it is trusted for the others;
+with B6 the "after a resume" column is the fresh one. "Dense" is Pluribus's layout, not built: regrets only,
 laid out by the tree (no index), with strategy sums kept preflop only.
 
 | Game | Information sets | Slots | Today, fresh (worst moment) | Today, after a resume | Dense | Checkpoint today | Strategy file | Fits |
@@ -137,9 +138,10 @@ laid out by the tree (no index), with strategy sums kept preflop only.
 The worst moment of a fresh run is when the shards have just doubled and the old cells are not
 yet freed (they are freed between training chunks). After a resume `six-lean` holds 104 GB plus
 the tree (0.24 GB), the bucket tables (0.14 GB) and an export (two strategy files, 12 GB): about
-116 GB of the c4a-highcpu-64's 134.8 GB. Tight but inside; the calibration measures it, and
-sizing the resumed index at 4/3 of the information sets met (a small `cfr` change, B6 below)
-would save 34 GB.
+116 GB of the c4a-highcpu-64's 134.8 GB. Tight but inside; the calibration measures it.
+With B6 and B3 (built) a resume holds what the fresh run held, 34 GB less, and an export holds
+one strategy file, not two: about 76 GB after a resume with an export, so the peak is the
+worst moment of training, about 87 GB, whether the run was resumed or not.
 
 ### Speed, measured here
 
@@ -248,11 +250,14 @@ Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work 
 | B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
 | B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
 
-Status, 29 Nov 2026 (the build PR after this plan's): B1, B4 and B9 are built and tested, and
-B2 apart from the memory-mapped file (an arena process loads the file once and every seat
+Status, 29 Nov 2026 (the build PR after this plan's): B1, B3, B4, B6 and B9 are built and
+tested, and B2 apart from the memory-mapped file (an arena process loads the file once and every seat
 shares it; separate processes each load their own copy, 5.9 GB for `six-lean`). The table
 agent reports its chances, and in arena tests AIVAT corrects every one of its decisions; the
-pre-registered check above still needs the real files. B3, B6, B7 and B8 are next. B5 waits for
+pre-registered check above still needs the real files. B3: the export and the change measure on
+all threads, the same file on any number, and the file saved and loaded in blocks (a six-lean
+file at 6M iterations: 30 s on 4 threads against 40 s, 6.1 GB at the peak against 11.9). B6: a
+resumed index is the size of the fresh one (34 GB less for `six-lean`). B7 and B8 are next. B5 waits for
 the Phase 7 `tools/cloud` changes to merge. `engine/crates/blueprint/README.md`, "Table games".
 
 ## 3. Search for six-max (Phase 8b)

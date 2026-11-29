@@ -62,7 +62,7 @@ A run is a spec (JSON) and a directory:
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
 | `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play. `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
-| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, the dense layout Pluribus used, the checkpoint and the strategy file) |
+| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the dense layout Pluribus used, the checkpoint and the strategy file) |
 | `info F` | A strategy file's header |
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
@@ -144,9 +144,20 @@ At each stage a line goes to `stages.jsonl` in `DIR` (and to standard output) wi
 - `pruning`: the solver's counters (traversals and actions pruned, states visited);
 - the time the export and the measures took, and the process's memory.
 
-A stop between a stage's save and its file is caught up when the run resumes. The streaming
-export (`Mccfr::for_each_set`, no copy of the tables) needs about 1.3 GB on top of the run, so
-the Phase 6 game peaks at about 8 GB.
+A stop between a stage's save and its file is caught up when the run resumes. The export
+reads the tables in place (no copy of them), one part of cfr's index a thread on all the
+run's threads (`Mccfr::for_each_set_in`); each information set writes only its own
+probabilities, so the file is the same byte for byte on any number of threads. The change
+measure runs on all threads too, over fixed groups of decision points added in order, so it is
+the same on any number of threads. The file is saved and loaded in blocks of 512K
+probabilities, hashed as they go, so neither holds a second copy of it (`tests/file.rs` checks
+both, and that a load refuses every damaged file that reading the bytes refuses). The Phase 6
+game peaks at about 8 GB in an export. On a six-lean run at 6M iterations (a 5.9 GB file, from
+its checkpoint with `export`), 29 Nov 2026: 40.1 s and 11.9 GB at the peak before; 37.9 s on 1
+thread and 30.3 s on 4 (the export 3.7 s, the save 20.6 s on this machine's disk, about
+350 MB/s), 6.1 GB at the peak, the same file. `export` reports `threads`, `resume_seconds`,
+`export_seconds` and `save_seconds`. Most of a save is the disk: the conversion and the hash
+take about 2 of the 20 seconds.
 
 Checked end to end with the real supervisor (`docs/research/runs/phase5_gate/cloud_local_test.py`):
 machine 1 trains, every process gets SIGTERM, the trainer saves at 2,558,692 iterations and
@@ -325,8 +336,9 @@ At 20 big blinds, 4 threads (this machine: 4 Intel Xeon cores at 2.1 GHz):
   trained here for 25 minutes on 4 threads and 5 on 1 through the cloud trainer contract:
   10 to 11 million states a second on 4 threads, 2.7M a thread, the same as on 1
   thread; 1,134 states an iteration by 15M iterations, with 93.3M information sets met. The table
-  was 5.06 GB (7.22 GB after the resume, which sizes the index with room to grow), the process
-  6.4 to 7.4 GB, the checkpoint 4.69 GB.
+  was 5.06 GB (7.22 GB after the resume then, which sized the index at twice its share; since
+  29 Nov 2026 a resume sizes it as the fresh run had it, cfr's README), the process 6.4 to 7.4
+  GB, the checkpoint 4.69 GB.
 
 ## Phase 6 projection
 
