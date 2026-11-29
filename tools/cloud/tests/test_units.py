@@ -399,6 +399,73 @@ def test_phase8_settings_example(tmp_path):
     assert len(stages) == 12 and 5.9 * len(stages) <= s.ARTIFACTS_GB
 
 
+def test_phase8_calibration_settings_example(tmp_path):
+    """docs/research/runs/phase8/cloud-calibration.env.example: cloud.env.example's run, machine
+    and disk (the full run carries on from its checkpoint) with the calibration job as the
+    trainer. It loads, names no project, bucket or account, has no cap until Kevin sets one,
+    ships the job, calibration.json and trainer.json, keeps every result the job writes as an
+    artifact and none as a checkpoint, and the job uses only the standard library."""
+    import ast
+    import fnmatch
+    from tools.calibration import job
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(settings.__file__)))
+    folder = os.path.join(repo, "docs", "research", "runs", "phase8")
+    with open(os.path.join(folder, "cloud-calibration.env.example"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(folder, "cloud.env.example"), encoding="utf-8") as f:
+        full = settings.parse_env_file(f.read())
+    values = settings.parse_env_file(text)
+    assert set(values) <= set(settings.SPEC)
+    assert values["PROJECT"] == "" and values["BUCKET"] == "" and values["SERVICE_ACCOUNT"] == ""
+    assert values["BUDGET_USD"] == ""
+    assert "@" not in text
+    trainer_keys = {"TRAINER_PYTHON_MODULE", "TRAINER_PYTHON_PACKAGES", "TRAINER_CONFIG",
+                    "TRAINER_FILES", "ARTIFACT_PATTERNS"}
+    assert {k: v for k, v in values.items() if k not in trainer_keys} == \
+        {k: v for k, v in full.items() if k not in trainer_keys}
+    tables = tmp_path / "k200"
+    tables.mkdir()
+    (tables / "river.abs").write_bytes(b"r")
+    trainer = os.path.join(folder, "trainer.json")
+    filled = (text.replace("PROJECT=\n", "PROJECT=test-project\n")
+              .replace("BUCKET=\n", "BUCKET=test-bucket\n")
+              .replace("TRAINER_FILES=~/abstraction/k200,docs/research/runs/phase8/trainer.json",
+                       f"TRAINER_FILES={tables},{trainer}")
+              .replace("TRAINER_CONFIG=docs/", f"TRAINER_CONFIG={repo}/docs/"))
+    uncapped = tmp_path / "uncapped.env"
+    uncapped.write_text(filled)
+    assert settings.load(str(uncapped), environ={}).problems(for_launch=False) == [
+        "BUDGET_USD is not set (the hard cap is required)"]
+    capped = tmp_path / "cloud.env"
+    capped.write_text(filled.replace("BUDGET_USD=\n", "BUDGET_USD=20\n"))
+    s = settings.load(str(capped), environ={})
+    assert s.problems(for_launch=False) == []
+    assert s.TRAINER_PYTHON_MODULE == "tools.calibration.job"
+    assert s.python_packages() == ["tools/calibration"]
+    # calibration.json names trainer.json where TRAINER_FILES puts it; trainer.json the tables.
+    refs = settings.bundle_file_refs(os.path.join(folder, "calibration.json"))
+    assert refs == [settings.VM_FILES + "/trainer.json"]
+    assert settings.bundle_file_refs(trainer) == [settings.VM_FILES + "/k200"]
+    # The job's results are artifacts (a new machine gets them back), never checkpoints; the
+    # trainer's checkpoint is the one checkpoint; temporary names are neither.
+    results = [job.JOB, job.PEAKS, job.TRAIN, job.RESUME, job.ABBA, job.IDENTICAL, job.SIZING,
+               job.BR6, job.SUMMARY, job.SUMMARY_MD, "calibration-abba-1-off.json",
+               "calibration-abba-2-on.json", "stages.jsonl", "log.jsonl",
+               "strategy-16000000.bps", "strategy-4096000000.bps"]
+    for name in results:
+        assert any(fnmatch.fnmatch(name, p) for p in s.artifact_patterns), name
+        assert not fnmatch.fnmatch(name, s.CHECKPOINT_PATTERN), name
+    assert fnmatch.fnmatch(job.CHECKPOINT, s.CHECKPOINT_PATTERN)
+    assert sup.is_temporary(f".{job.TRAIN}.tmp") and sup.is_temporary(job.CHECKPOINT + ".tmp")
+    with open(job.__file__, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    imported = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)
+                for a in n.names}
+    imported |= {n.module.split(".")[0] for n in ast.walk(tree)
+                 if isinstance(n, ast.ImportFrom) and n.module and n.level == 0}
+    assert imported and imported <= set(sys.stdlib_module_names) | {"__future__"}
+
+
 # --- checkpoint names, restore, retention --------------------------------------------------------
 
 def test_checkpoint_object_round_trip():

@@ -3869,6 +3869,21 @@ $75 for Phase 8a. Both caps still to approve.
    checkpoints and 10 against B0, seeds 8001 to 8651). The roadmap's row 8 now reads this way.
 2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
 
+### The calibration, built (29 Nov 2026, not run)
+
+The manager session signed off `trainer.json` as written and the 350 GB disk at 4,000 IOPS (29
+Nov 2026). The calibration is one `tools/cloud` job, `tools/calibration/job.py`, on the full
+run's machine and run folder: training to the 4,096M stage or 6 hours, then a resume, the
+huge-pages ABBA, two `blueprint table-match` runs (the AIVAT dry run and G1's sizing), BR6 at
+one seat, and a summary of section 5's five decisions. Kevin launches it from his Mac with
+`runs/phase8/LAUNCH.md` and sets the $20 cap there; nothing spent yet. Tested on a fake engine
+(14 tests) and rehearsed on the real binary in a small game: every step ran, a SIGTERM mid-step
+exited 75 at once and the restart ran only the steps not done, and the run's checkpoint was
+never changed after training. `runs/phase8/README.md`, "The calibration as built", with four
+notes: the huge-pages rule may be noisy, G3's measure needs settling before the gate, the quota
+needs 128 C4A CPUs while a Phase 7 machine is live, and the full run's cap is the calibration's
+cost plus $55 (`launch --force` in the same run folder).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

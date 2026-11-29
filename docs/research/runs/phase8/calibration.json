@@ -1,0 +1,18 @@
+{
+ "format": "phase8-calibration/1",
+ "trainer_config": "/opt/pscloud/bundle/files/trainer.json",
+ "train": {"hours": 6, "stop_stage": 4096000000},
+ "resume": {"minutes": 5},
+ "huge_pages": {"order": ["off", "on", "on", "off"], "minutes": 10},
+ "scratch_every_minutes": 600,
+ "arena": {
+  "threads": 0,
+  "identical": {"file": 64000000, "deals": 5000, "seed": 8901},
+  "sizing": {"file": 64000000, "against": 16000000, "deals": 4000, "seed": 8001,
+             "edge": 3.0, "z": 2.5, "round_to": 1000, "at_least": 20000}
+ },
+ "br6": {"file": 64000000, "seat": 0, "seconds": 600, "seed": 1,
+         "value_hands": 1000000, "value_seed": 8401},
+ "memory_limit_gb": 120,
+ "stop_change": 0.08
+}
