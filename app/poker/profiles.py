@@ -20,25 +20,34 @@ From about 12 hands on, each opponent gets a style that the advice can use:
     lag      plays many hands and raises a lot of them
     maniac   plays most hands and raises most of those
 
-Players are told apart by the name on screen, or by their seat when no name was read.
-Names and styles are for the screen and the advice only: they are never part of the
-text sent to an AI.
+Players are told apart by the name on screen, or by their seat when no name was read
+(app/poker/players.py: names the text reader got a little wrong, players who change seats,
+a seat player whose name is read later). With a file to keep them in (Settings, "Remember
+players"), what was learned about each named player is saved after every hand and is there
+the next time they sit down: players.json in the app's data folder, on this Mac only, at
+most MAX_SAVED players (the least recently seen go first). Names and styles are for the
+screen and the advice only: they are never part of the text sent to an AI.
 
 The same reads also feed the record of who bet on each round of the hand being played
 (history.py), which the river solver's range estimate uses.
 """
 from __future__ import annotations
 
-import re
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+import datetime
+import json
+import os
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+from typing import Dict, Optional, Set, Tuple
 
 from app.state.model import GameState, Player
 
 from .history import BettingRecord
+from .players import Roster
 
 MIN_HANDS = 12  # fewer hands than this: no style yet
-SEAT_TOLERANCE = 40.0  # px: a seat is drawn in the same place on every read
+MAX_SAVED = 5000  # players kept in the file, about 200 bytes each
+MIN_READS_SAVED = 2  # a name read only once may be a misread: not saved
 PRIOR_HANDS = 4.0  # small samples lean towards a typical player (25% played, 18% raised)
 PRIOR_VPIP, PRIOR_PFR = 0.25, 0.18
 EPS = 0.01
@@ -92,6 +101,13 @@ class _HandFlags:
     folded_to_bet: bool = False
     folded: bool = False
 
+    def merged(self, other: "_HandFlags") -> "_HandFlags":
+        """The same player's hand seen under two keys (their seat, then their name)."""
+        return _HandFlags(self.dealt or other.dealt, self.vpip or other.vpip, self.pfr or other.pfr,
+                          self.aggr_streets | other.aggr_streets, self.call_streets | other.call_streets,
+                          self.faced_streets | other.faced_streets, self.folded_to_bet or other.folded_to_bet,
+                          self.folded or other.folded)
+
     def as_stats(self) -> PlayerStats:
         if not self.dealt:
             return PlayerStats()
@@ -141,38 +157,58 @@ def describe(stats: PlayerStats) -> str:
     return text
 
 
-def _name_key(name: str) -> Optional[str]:
-    norm = re.sub(r"[^a-z0-9]", "", (name or "").lower())
-    return f"name:{norm}" if len(norm) >= 2 else None
-
-
 class Profiles:
-    def __init__(self) -> None:
+    def __init__(self, store: Optional[Path] = None) -> None:
+        """store: the file to keep named players in between sessions (None: this session only)."""
+        self.store = Path(store) if store else None
+        self.roster = Roster()
+        self._totals: Dict[str, PlayerStats] = {}
+        self._last: Dict[str, str] = {}  # key -> the day they were last seen
+        self._load()
         self.reset()
 
     def reset(self) -> None:
-        self._totals: Dict[str, PlayerStats] = {}
+        """Watching starts again, perhaps at another table: the hand in progress and the seats
+        are forgotten; what was learned about named players is kept."""
+        self._totals = {k: v for k, v in self._totals.items() if k.startswith("name:")}
+        self.roster.clear_seats()
         self._hand: Optional[int] = None
         self._flags: Dict[str, _HandFlags] = {}
-        self._seats: List[Tuple[float, float]] = []  # seats seen, as first seen
-        self._names: Dict[Tuple[float, float], str] = {}  # seat -> the name last read there
         self._top: Dict[int, float] = {}  # per street: most chips anyone had put in that street so far
         self.history = BettingRecord()  # who bet on each round of the hand being played
 
+    def forget(self) -> None:
+        """Everything learned about every player, the saved file included."""
+        self._totals, self._last, self.roster = {}, {}, Roster()
+        self.reset()
+        if self.store is not None:
+            try:
+                self.store.unlink()
+            except OSError:
+                pass
+
+    def keep_in(self, store: Optional[Path]) -> None:
+        """Start or stop keeping players in a file (Settings, "Remember players"). What the
+        file holds already is added to what this session learned, never written over."""
+        store = Path(store) if store else None
+        if store == self.store:
+            return
+        self.store = store
+        self._load()
+
+    def known(self) -> int:
+        """How many named players there are profiles for."""
+        return sum(1 for k in self._totals if k.startswith("name:"))
+
     # ------------------------------------------------------------ public
     def key_for(self, p: Player) -> Optional[str]:
-        """Who this is: the name on screen, else the name last read at that seat, else the seat."""
+        """Who this is (players.py): their key from this read, else they are looked up and
+        added by name and seat."""
         if p.is_hero:
             return None
-        seat = self._seat(p.anchor) if p.anchor else None
-        key = _name_key(p.name)
-        if key is not None:
-            if seat is not None:
-                self._names[seat] = key
-            return key
-        if seat is None:
-            return None
-        return self._names.get(seat, f"seat:{seat[0]:.0f},{seat[1]:.0f}")
+        if not p.ident:
+            self._renamed(self.roster.identify([p]))
+        return self.roster.resolve(p.ident) or None
 
     def update(self, state: GameState, info=None, hand_number: Optional[int] = None) -> None:
         """Feed one read (after the tracker and the hand memory have seen it). `info` is the
@@ -180,6 +216,7 @@ class Profiles:
         if hand_number is not None and hand_number != self._hand:
             self._flush()
             self._hand = hand_number
+        self._renamed(self.roster.identify(state.players))
         self.history.update(state, hand_number, self.key_for)
         street = len(state.board)
         valid = bool(info is not None and getattr(info, "valid", False))
@@ -224,6 +261,7 @@ class Profiles:
 
     def stats_for(self, key: Optional[str]) -> PlayerStats:
         """Counts for this player, the hand in progress included."""
+        key = self.roster.resolve(key)
         if key is None:
             return PlayerStats()
         total = self._totals.get(key, PlayerStats())
@@ -284,19 +322,74 @@ class Profiles:
             f.folded_to_bet = True
 
     def _flush(self) -> None:
+        today = datetime.date.today().isoformat()
+        seen = False
         for key, f in self._flags.items():
             if f.dealt:
                 self._totals[key] = self._totals.get(key, PlayerStats()).added(f.as_stats())
+                self._last[key] = today
+                seen = True
         self._flags = {}
         self._top = {}
+        if seen:
+            self._save()
 
-    def _seat(self, anchor) -> Tuple[float, float]:
-        x, y = float(anchor[0]), float(anchor[1])
-        for k in self._seats:
-            if abs(k[0] - x) + abs(k[1] - y) <= SEAT_TOLERANCE:
-                return k
-        self._seats.append((x, y))
-        return (x, y)
+    def _renamed(self, renames: Dict[str, str]) -> None:
+        """Seat players whose names were read: what was learned goes with them."""
+        for old, new in renames.items():
+            if old in self._totals:
+                self._totals[new] = self._totals.get(new, PlayerStats()).added(self._totals.pop(old))
+            if old in self._flags:
+                f = self._flags.pop(old)
+                self._flags[new] = f.merged(self._flags[new]) if new in self._flags else f
+            self.history.rename(old, new)
+
+    # ------------------------------------------------------------ the file
+    def _load(self) -> None:
+        if self.store is None or not self.store.exists():
+            return
+        try:
+            data = json.loads(self.store.read_text(encoding="utf-8"))
+            players = data["players"]
+        except (OSError, ValueError, KeyError, TypeError):
+            try:  # unreadable: kept aside, never written over
+                self.store.replace(self.store.with_suffix(".unreadable.json"))
+            except OSError:
+                pass
+            return
+        names = {f.name for f in fields(PlayerStats)}
+        for key, d in players.items():
+            if not isinstance(d, dict) or not key.startswith("name:"):
+                continue
+            try:
+                stats = PlayerStats(**{k: int(v) for k, v in d.items() if k in names})
+                self.roster.know(key, dict(d.get("names") or {}))
+                self._totals[key] = self._totals.get(key, PlayerStats()).added(stats)
+            except (TypeError, ValueError):
+                continue
+            self._last[key] = max(self._last.get(key, ""), str(d.get("last") or ""))
+
+    def _save(self) -> None:
+        if self.store is None:
+            return
+        rows = []
+        for key, stats in self._totals.items():
+            person = self.roster.people.get(key)
+            if not key.startswith("name:") or "#" in key or person is None or not stats.hands:
+                continue
+            if sum(person.spellings.values()) < MIN_READS_SAVED:
+                continue
+            names = dict(person.spellings.most_common(5))
+            rows.append((self._last.get(key, ""), key, dict(asdict(stats), names=names, last=self._last.get(key, ""))))
+        rows.sort(key=lambda r: r[0], reverse=True)  # the most recently seen first
+        data = {"version": 1, "players": {key: row for _, key, row in rows[:MAX_SAVED]}}
+        tmp = self.store.with_suffix(".tmp")
+        try:
+            self.store.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            os.replace(tmp, self.store)
+        except OSError:
+            pass
 
     @staticmethod
     def _blinds(state: GameState, info) -> Tuple[Optional[float], Optional[float]]:

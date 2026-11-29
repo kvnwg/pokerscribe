@@ -58,7 +58,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
 - `app/recognition/table_model.py`, `relations.py`, `with_claude.py`: the one table model every
   reader fills in, its 25 rules (what is where relative to what), and settling the local read
-  with Claude's (`app/ai/table_reader.py`, numbers and names only, off by default). Stand-ins:
+  with Claude's (`app/ai/table_reader.py`, numbers and names only, off by default). Who is who
+  from read to read and between sessions: `app/poker/players.py`, `profiles.py`. Stand-ins:
   `tools/claude_standin.py`; real API: `tools/claude_reader_bench.py`. `SCREEN_READING.md`.
 - `app/interact/`: clicks and keys in our own programs only; no backend for the system pointer or
   keyboard, and none is to be added (rule 4). `docs/research/INTERACT.md`.

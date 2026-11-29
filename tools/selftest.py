@@ -44,6 +44,7 @@ import cv2  # noqa: E402
 
 from app.poker.advice import advise  # noqa: E402
 from app.poker.calculator import pot_for_odds  # noqa: E402
+from app.poker.profiles import Profiles  # noqa: E402
 from app.recognition.hand import HandMemory  # noqa: E402
 from app.recognition.recognizer import TableRecognizer  # noqa: E402
 from app.recognition.tracker import HandTracker  # noqa: E402
@@ -56,6 +57,8 @@ from tools.simulate import (BB, POSITIONS, SB, TABLES, Hand, Seat, act, bot_deci
                             showdown, sim_compute, variant)
 
 NAMES = ["You", "Marlow", "Quinn", "Jasper", "Rhea", "Toby", "Ines", "Otto", "Pia", "Sven"]
+# --churn: players who sit down when one leaves (Bot12 and Bot13 differ by one digit only)
+NEWCOMERS = ["Dorian", "Bot12", "Wren", "Bot13", "Kalani", "Ezra", "Mae", "Lior", "Saoirse", "Tomasz"]
 TOP_UP_BB = 40  # a player below this many big blinds tops up to 100 between hands
 
 
@@ -71,6 +74,7 @@ class Scribe:
         self.claude = claude  # a table reader (app/ai/table_reader.py) or a stand-in, or None
         self.c = counts if counts is not None else Counter()
         self.claude_seconds: List[float] = []
+        self.profiles = Profiles()  # who is who, as watch mode keeps it (not put on the state: the advice is unchanged)
 
     def read(self, img):
         res = self.rec.recognize(img)
@@ -94,6 +98,7 @@ class Scribe:
                     self.c["real-money stops"] += 1
         info = self.tracker.update(res.state)
         self.hand.update(res.state, [r.box for r in res.board_readings], info.new_hand, res.layout.hand_id)
+        self.profiles.update(res.state, info, self.hand.number)
         with variant(None):
             computed = sim_compute(res.state) if _cards_known(res.state) and not res.state.validate() else {}
             res.state.computed = computed
@@ -243,6 +248,8 @@ class Report:
         self.examples: Dict[str, List[dict]] = defaultdict(list)
         self.saved = 0
         self.log = None
+        self.idents: Dict[str, Counter] = defaultdict(Counter)  # true name -> the keys the players were given
+        self.roster = None
         if out:
             os.makedirs(out, exist_ok=True)
             self.log = open(os.path.join(out, "frames.jsonl"), "a")
@@ -309,6 +316,8 @@ def check_frame(rep: Report, img, meta, h: Hand, view: TableView, res, info, adv
         if i is None:
             continue
         s = h.seats[i]
+        if not p.is_hero and p.ident:
+            rep.idents[s.name][p.ident] += 1
         if p.stack.known and not close(float(p.stack.value) / u, s.stack):
             rep.bad("stack wrong", img, f"{s.name}: read {p.stack.value} ({p.stack.source}), true {s.stack:g}")
         elif not p.stack.known:
@@ -418,13 +427,16 @@ def hero_move(h: Hand, adv) -> Tuple[str, float]:
 
 class Run:
     def __init__(self, lay: Layout, seed: int, out: Optional[str], drop: float, players: int = 6,
-                 interact: bool = False, claude: str = ""):
+                 interact: bool = False, claude: str = "", churn: int = 0):
         self.lay = lay
+        self.churn = churn  # every this many hands someone leaves and another sits down (0: never)
+        self.away: List[Seat] = []  # players who left, who may come back to another seat
         self.table = Table(seed, players=players)
         self.rep = Report(lay.name, out, lay.unit)
         self.learned = tempfile.mkdtemp(prefix="selftest-learned-")
         self.claude = claude_reader(claude, lay, seed) if isinstance(claude, str) else claude
         self.scribe = Scribe(self.learned, self.claude, self.rep.c)
+        self.rep.roster = self.scribe.profiles.roster
         self.drop = drop
         self.rng = random.Random(seed * 13 + 5)
         self.runner = self.buttons = None
@@ -517,8 +529,27 @@ class Run:
             if not moved:
                 return
 
+    def reseat(self) -> None:
+        """Between hands: an opponent leaves; a newcomer, or someone who left earlier, sits down
+        in that seat."""
+        t = self.table
+        i = self.rng.randrange(1, len(t.seats))
+        left = t.seats[i]
+        if self.away and self.rng.random() < 0.5:
+            back = self.away.pop(self.rng.randrange(len(self.away)))
+            new = Seat(back.style, stack=t.depth * BB, name=back.name)
+        else:
+            taken = {s.name for s in t.seats + self.away}
+            name = next((n for n in NEWCOMERS if n not in taken), f"Guest{t.hand_no}")
+            new = Seat(self.rng.choice(TABLES["mixed"]), stack=t.depth * BB, name=name)
+        self.away.append(left)
+        t.seats[i] = new
+        self.rep.c["players who left"] += 1
+
     def play_hand(self) -> None:
         t = self.table
+        if self.churn and t.hand_no and t.hand_no % self.churn == 0:
+            self.reseat()
         t.top_up()
         n = len(t.seats)
         t.button = (t.button + 1) % n
@@ -629,6 +660,21 @@ def summary(rep: Report) -> str:
                      f"{c['Claude: values taken from the local reader']}, disagreeing and unsettled "
                      f"{c['Claude: readers disagree, nothing settled']}, rules still broken "
                      f"{c['Claude: rules still broken']}, real-money stops {c['real-money stops']}")
+    if rep.idents and rep.roster is not None:
+        keys = {name: {rep.roster.resolve(k) for k in got} for name, got in rep.idents.items()}
+        owners: Dict[str, set] = defaultdict(set)
+        for name, ks in keys.items():
+            for k in ks:
+                owners[k].add(name)
+        split = {n: sorted(ks) for n, ks in keys.items() if len(ks) > 1}
+        mixed = {k: sorted(ns) for k, ns in owners.items() if len(ns) > 1}
+        named = sum(1 for ks in keys.values() if all(k.startswith("name:") for k in ks))
+        lines.append(f"   players told apart: {len(keys)} players, {len(owners)} profiles ({named} by name); "
+                     f"one player, two profiles: {len(split)}; two players, one profile: {len(mixed)}")
+        for n, ks in list(split.items())[:3]:
+            lines.append(f"      - {n}: {', '.join(ks)}")
+        for k, ns in list(mixed.items())[:3]:
+            lines.append(f"      - {k}: {', '.join(ns)}")
     if c["moves through app/interact"]:
         lines.append(f"   moves made through app/interact: {c['moves through app/interact'] - c['interaction failed']}/"
                      f"{c['moves through app/interact']}")
@@ -652,6 +698,8 @@ def main() -> None:
     ap.add_argument("--players", type=int, default=6, help="players at the table (layouts with fewer seat spots "
                                                           "are skipped)")
     ap.add_argument("--interact", action="store_true", help="make your moves through app/interact's runner")
+    ap.add_argument("--churn", type=int, default=0, help="every this many hands an opponent leaves and another "
+                                                       "sits down (a newcomer or someone who left)")
     ap.add_argument("--claude", default="", help="Claude reads the table on your turns too: true or noisy[:rate] "
                                                 "(stand-ins), or a model name[:effort] (needs ANTHROPIC_API_KEY)")
     args = ap.parse_args()
@@ -663,7 +711,7 @@ def main() -> None:
             print(f"== {name}: skipped, it has seats for {len(lays[name].slots)} players")
             continue
         out = os.path.join(args.out, name) if args.out else None
-        run = Run(lay, args.seed, out, args.drop, args.players, args.interact, args.claude)
+        run = Run(lay, args.seed, out, args.drop, args.players, args.interact, args.claude, args.churn)
         rep = run.go(args.hands)
         print(summary(rep))
         secs = sorted(run.scribe.claude_seconds)

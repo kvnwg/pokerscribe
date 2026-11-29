@@ -61,6 +61,8 @@ class Settings:
 
     # Simple view and watch mode
     simple_mode: bool = True
+    # keep what was learned about each named opponent between sessions (players.json, this Mac only)
+    remember_players: bool = True
     always_on_top: bool = False
     watch_interval_ms: int = 400  # how often the table is looked at; it's read once it holds still
 

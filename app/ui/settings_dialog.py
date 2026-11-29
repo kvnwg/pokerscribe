@@ -200,6 +200,14 @@ class SettingsDialog(QDialog):
         forget = QPushButton("Forget learned cards")
         forget.clicked.connect(self._forget)
         rf.addRow(forget)
+        self.remember_players = QCheckBox("Remember players between sessions (names and how they play)")
+        self.remember_players.setChecked(settings.remember_players)
+        self.remember_players.setToolTip("Kept in players.json in the app's data folder, on this Mac only. "
+                                         "Never sent anywhere.")
+        rf.addRow(self.remember_players)
+        forget_players = QPushButton("Forget players")
+        forget_players.clicked.connect(self._forget_players)
+        rf.addRow(forget_players)
         tabs.addTab(rec, "Recognition")
 
         # Capture and maths ----------------------------------------------
@@ -255,6 +263,15 @@ class SettingsDialog(QDialog):
         lay.addWidget(buttons)
 
     forgot = False
+    forgot_players = False
+
+    def _forget_players(self) -> None:
+        try:
+            (app_data_dir() / "players.json").unlink()
+        except OSError:
+            pass
+        self.forgot_players = True
+        QMessageBox.information(self, "Players", "Everything learned about other players was removed.")
 
     def _forget(self) -> None:
         folder = app_data_dir() / "learned_templates"
@@ -294,6 +311,7 @@ class SettingsDialog(QDialog):
         s.claude_table_model = self.claude_table_model.currentText().strip() or "claude-opus-5-5"
         s.claude_table_fast = self.claude_table_fast.isChecked()
         s.claude_table_every_read = self.claude_table_every.isChecked()
+        s.remember_players = self.remember_players.isChecked()
         s.hide_window_on_capture = self.hide_window.isChecked()
         s.full_resolution = self.full_res.isChecked()
         s.math_time_ms = self.math_ms.value()

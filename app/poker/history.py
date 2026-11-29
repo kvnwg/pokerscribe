@@ -121,6 +121,11 @@ class BettingRecord:
         self._cards: Tuple[str, ...] = ()
         self._bb: Optional[float] = None
 
+    def rename(self, old: str, new: str) -> None:
+        """A player first known by their seat now goes by their name."""
+        for rnd in self._rounds.values():
+            rnd.steps = [{(new if k == old else k): v for k, v in step.items()} for step in rnd.steps]
+
     # ------------------------------------------------------------ feeding
     def update(self, state: GameState, hand_number: Optional[int] = None,
                key_for: Optional[Callable[[Player], Optional[str]]] = None) -> None:

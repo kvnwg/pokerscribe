@@ -238,8 +238,12 @@ names". Three parts:
   dealer button by the dealer's seat, your cards at your seat, no two seats with one name.
 - **Claude reading the table** (`app/ai/table_reader.py`, Settings, Recognition, "Claude reads
   the table too", off by default). The picture of the table box goes to Claude, which answers
-  in a fixed form (structured outputs): the values above and their points, nothing else, no
-  advice. It's asked on your turn only (or when the local read can't tell whose turn it is),
+  in a fixed form (structured outputs) holding only what playing the hand needs (Kevin, 29 Nov:
+  "only things that are very necessary to gameplay"): the blinds, the pot and whether it holds
+  the bets, the board, your cards, each seat's name, stack, bet, status, dealer, yours and its
+  turn with the point of its plate, the buttons with their amounts, whose turn it is and the
+  hand number. Nothing else: no last moves, no cards shown, no colours or descriptions, no
+  advice. Where the bets, the board and the dealer button lie comes from the local read. It's asked on your turn only (or when the local read can't tell whose turn it is),
   once per settled picture. Made to be quick: low effort, a short answer, the picture no bigger
   than Claude reads at full detail, fast mode as an option (Opus, twice the price).
   `with_claude.py` puts the two reads together with `settle()`: where both read a value the same
@@ -256,6 +260,25 @@ exactly what is drawn, one makes a reader's mistakes on a share of the values) t
 `tools/selftest.py --claude true|noisy:0.05`, and against the real API with
 `tools/claude_reader_bench.py` (per model and setting: right, wrong, missed and made-up values,
 seconds per read, cost; then what is left after the checks). Runs: `runs/selftest.md`.
+
+## Telling players apart (29 Nov)
+
+Kevin, 29 Nov: "focus on player identification and tracking which will be important to build
+player profiles". `app/poker/players.py` gives every opponent a key that stays the same from
+read to read: "name:<name>" once the name is read, else their seat until it is. Each read is
+matched to the players known, all seats at once, one player per seat: the same name wherever
+they sit; at the same seat, a name read a little wrong (0 and O, 1, l and I, 5 and S, rn and m,
+vv and w, one letter off in five or more, cut short with "..."), but never other numbers
+("Bot12" is not "Bot13"); no name read (a move on the plate, or unreadable): whoever sat there;
+another name in that seat: a new player. A seat player whose name is then read takes it and
+keeps what was learned. The name shown is the spelling read most often. `Profiles`
+(`app/poker/profiles.py`) keeps the counts per key and, with Settings, "Remember players" on,
+saves the named players after every hand (players.json in the app's data folder, about 200
+bytes each, at most 5,000, the least recently seen dropped first; a name read only once isn't
+saved; an unreadable file is kept aside, never written over). Tests: `app/tests/test_players.py`.
+`tools/selftest.py` checks it against the truth on every read ("players told apart": one player
+given two profiles, two players given one) and `--churn N` makes an opponent leave every N hands
+and a newcomer, or someone who left, sit down in that seat.
 
 ## Next
 

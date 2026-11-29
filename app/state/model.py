@@ -160,6 +160,7 @@ class Player:
     style: Optional[str] = None  # how they play, learned while watching: station, nit, tag, lag, maniac
     style_note: str = ""  # e.g. "plays 48% of hands, raises 6%"
     played: Optional[tuple] = None  # (share of hands played, share raised) before the flop, as seen so far
+    ident: str = ""  # who this is from read to read ("name:george", app/poker/players.py)
 
     def to_dict(self) -> dict:
         return {
@@ -172,7 +173,7 @@ class Player:
             "in_hand": self.in_hand.to_dict(),
             "ui": {"name": self.name, "anchor": list(self.anchor) if self.anchor else None,
                    "style": self.style, "style_note": self.style_note,
-                   "played": list(self.played) if self.played else None},
+                   "played": list(self.played) if self.played else None, "ident": self.ident},
         }
 
     @staticmethod
@@ -191,6 +192,7 @@ class Player:
             style=ui.get("style") or None,
             style_note=ui.get("style_note") or "",
             played=tuple(ui["played"]) if ui.get("played") else None,
+            ident=ui.get("ident") or "",
         )
 
 

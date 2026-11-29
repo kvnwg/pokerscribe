@@ -7,6 +7,7 @@ from __future__ import annotations
 import logging
 import sys
 import time
+from pathlib import Path
 from typing import List, Optional
 
 import cv2
@@ -140,7 +141,8 @@ class MainWindow(QMainWindow):
         self._held_advice: Optional[Advice] = None  # the instruction shown for the current spot
         self._held_key: Optional[tuple] = None
         self.read_log = ReadLog(keep=30)  # the last reads, for "Save last reads"
-        self.profiles = Profiles()  # how each opponent plays, learned while watching (screen and advice only)
+        # how each opponent plays, learned while watching (screen and advice only)
+        self.profiles = Profiles(self._players_file())
         self._reader: Optional[ClaudeCardReader] = None
         self._reader_key: Optional[str] = None
         self._claude_asks = 0  # pictures sent to Claude this hand
@@ -1150,11 +1152,14 @@ class MainWindow(QMainWindow):
         accepted = dlg.exec()
         if dlg.forgot:
             self._recognizer = None  # drop the forgotten card shapes from memory too
+        if dlg.forgot_players:
+            self.profiles.forget()
         if not accepted:
             self._update_provider()  # keys may have been saved or removed
             return
         before = (self.settings.ocr_engine, self.settings.confidence_threshold, self.settings.confirm_new_cards)
         dlg.apply()
+        self.profiles.keep_in(self._players_file())
         self._save_settings()
         if (self.settings.ocr_engine, self.settings.confidence_threshold, self.settings.confirm_new_cards) != before:
             self._recognizer = None
@@ -1162,6 +1167,9 @@ class MainWindow(QMainWindow):
         self._update_provider()
         self._refresh_outputs()
         self.set_status("Settings saved.", "ok")
+
+    def _players_file(self) -> Optional[Path]:
+        return app_data_dir() / "players.json" if self.settings.remember_players else None
 
     def _on_region_changed(self, rect) -> None:
         self.settings.region = self.region_selector.region_fraction()
