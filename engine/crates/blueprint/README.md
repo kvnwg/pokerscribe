@@ -67,6 +67,7 @@ A run is a spec (JSON) and a directory:
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
+| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
@@ -312,6 +313,16 @@ the gate: `docs/research/runs/phase8/README.md`.
   It uses the table game's own information sets, so the response is an ordinary strategy file
   of that game. `response_value` plays it against the file, every hand's seat drawn as in
   training: a lower bound on how far the file can be beaten in the abstract game.
+- **Matches** (`src/seat.rs`, `blueprint table-match`): table strategy files against each
+  other in `arena`'s six-max match, for Phase 8's calibration and gate on a machine that has
+  this binary and no Python. Each file is seated as the Python agent `blueprint:<file>` seats
+  it (the py crate's adapter, copied: the same draws from the same seed, the same answers to
+  AIVAT), and a file named twice is loaded once. The files must be for the same number of
+  players and the same stack; the match is played at that stack, blinds 50 and 100.
+  Duplicate, all-in equity and AIVAT (2,000 boards) are on by default. On the 5.9 GB six-lean
+  file of 6M iterations here (4 cores), against itself over 1,000 deals: one copy, loaded in 8
+  to 12 seconds, served both agents (6.35 GB at the peak), 15,100 hands a second, and AIVAT
+  corrected all 7,703 of the seat's decisions.
 - **Huge pages** (`cfr`'s README, "Huge pages"): the regret, strategy-sum and index arrays are
   marked for transparent huge pages where the kernel offers them (Linux, `madvise` or
   `always`). On the six-lean bench game at 100bb (a 1.07 GB table, the process 1.77 GB, 4
@@ -390,8 +401,10 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   are refused. With `BLUEPRINT_TABLES`: a run trains, stops, resumes, saves and plays, and
   refuses another spec and other tables; the cloud trainer keeps its contract (progress lines,
   75 on SIGTERM, `--resume`, 0 and a strategy at the end); a small gate plan trains in stages,
-  logs everything, stops by its rule, and reads its results back when started again. Without
-  `BLUEPRINT_TABLES` these three pass without checking anything. The nightly "Rust slow tests"
+  logs everything, stops by its rule, and reads its results back when started again; `table-match`
+  plays a small table run's stage files against each other (no illegal action, every decision
+  corrected by AIVAT, the same match on 1 and 3 threads, a file against itself, and what it
+  refuses). Without `BLUEPRINT_TABLES` these pass without checking anything. The nightly "Rust slow tests"
   workflow builds k10 and k50 first (cached until `abstraction`'s code changes) and sets
   `BLUEPRINT_TABLES` and `BLUEPRINT_OTHER_TABLES`, so it checks them.
 - `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
@@ -404,7 +417,9 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
-  threads, and it beats the rule bot and the random bot.
+  threads, and it beats the rule bot and the random bot. The seat of `src/seat.rs` plays
+  exactly as the Python bindings' seat (the same report on the same seed, against a bot and
+  against itself).
 - `tests/respond.rs`: the response game draws the seat and the file's actions and keeps the
   table's keys; a response trained against a weak table strategy beats it by more than 5
   standard errors in the abstract game, where the strategy against itself wins nothing, and
@@ -427,6 +442,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |
 | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
 | `src/respond.rs` | BR6: the response game and its measure |
+| `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |

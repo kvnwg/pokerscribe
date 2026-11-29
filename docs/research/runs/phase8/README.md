@@ -241,6 +241,7 @@ one being uploaded, a spare), not 2: 4 of 61.6 GB, the 12 stage files of 5.9 GB 
 347 GB, so the disk is 350 GB ($0.005 an hour more). In all $1.54 an hour, not $1.53; the
 caps are unchanged. The c4a-highcpu-64 takes up to 4,400 MiB/s from Hyperdisk Balanced
 (Google's per-machine limits, now checked by `check` and `launch`), so 1,000 is allowed.
+The 350 GB disk at 4,000 IOPS is approved (manager's sign-off, 29 Nov 2026).
 
 ### What must be built
 
@@ -271,18 +272,18 @@ resumed index is the size of the fresh one (34 GB less for `six-lean`).
 
 B5 is built (same PR, after the Phase 7 `tools/cloud` changes merged): the run's settings
 (`cloud.env.example`, "Saves and disk" above) and the check of the disk against the machine.
-`trainer.json` is a proposal, for Kevin or Fred to confirm before the calibration, because the
-weighting and pruning schedule is stored in the first checkpoint and can't change after it.
-It is Phase 6's training block on 64 threads, with Phase 6's rule for the schedule (fractions
+`trainer.json` is approved as written (manager's sign-off, 29 Nov 2026); it had to be settled
+before the calibration because the weighting and pruning schedule is stored in the first
+checkpoint and can't change after it. It is Phase 6's training block on 64 threads, with Phase 6's rule for the schedule (fractions
 of a nominal run, `runs/phase6/README.md`): a nominal 8e9 iterations, W2 rounded and about the
 geometric middle of W1 and W3, so linear weighting to 3.5% (280M, 40 discounts of 7M) and
 pruning from 1.75% (140M). The threshold, floor and probability are Pluribus's own, from the
 same game (six-max, 100bb). Saves every 45 minutes; a strategy file at 16M and every doubling
 to `until`, 32,768M (12 files). It runs as written: here, on the k200 tables, it started
 six-max on 64 threads with those 12 stages, saved on SIGTERM and exited 75. The calibration's
-steps after training (the resume, the huge-pages ABBA, the arena and BR6 runs, section 5)
-are not in `tools/cloud`'s one-trainer run: they need a launch brief, or a job, still to
-write.
+steps after training (the resume, the huge-pages ABBA, the arena and BR6 runs, section 5) are
+one `tools/cloud` job, `tools/calibration/job.py`, with its launch brief `LAUNCH.md` (section
+5, "The calibration as built").
 
 B7 and B8 are built too (same PR). B7: `tools/b0_arena.py --players 6` seats B0 at five places
 (`--b0-seats 1`: at one) and splits a match over processes (`--processes`, seeds `--seed` + 0,
@@ -489,6 +490,74 @@ It decides:
    evaluation can be costed.
 
 A budget stop at the cap keeps the last checkpoint, as Phase 6's did.
+
+### The calibration as built (29 Nov 2026)
+
+One `tools/cloud` run, `six-lean-1`, the full run's own: the same machine, disk and run folder
+(`cloud-calibration.env.example` is `cloud.env.example` with only the trainer keys changed).
+The trainer is a job, `tools/calibration/job.py` (`python3 -m`, standard library only), with the
+built `blueprint` binary as its engine; its sizes are in `calibration.json`, and it trains on
+the approved `trainer.json`. Kevin launches and watches it from his Mac with `LAUNCH.md`, and
+sets the $20 cap at launch (`BUDGET_USD` is empty in the example, so `check` and `launch`
+refuse until then). Its steps, each with a result file in the run folder:
+
+| Step | What | Result |
+| --- | --- | --- |
+| `train` | The blueprint trainer on `trainer.json`, exactly as the full run runs it, until the 4,096M stage is written or 6 hours of training are done (the trainer's own count in `log.jsonl`), then SIGTERM: it saves and exits 75 | `calibration-train.json` |
+| `resume` | The trainer resumed from that checkpoint for 5 minutes after its first progress line: the load time and the memory after a resume | `calibration-resume.json` |
+| `abba` | The same, 10 minutes a part, huge pages off, on, on, off: each part's iterations and states a second from its long session, saves left out | `calibration-abba-K-MODE.json`, `calibration-abba.json` |
+| `arena` | `blueprint table-match` (new in this PR) on the stage files: the AIVAT check's identical agents (the 64M file at all six seats, 5,000 deals, seed 8901, a dry run) and G1's sizing (the 64M file among five of the 16M, 4,000 deals, seed 8001), with the sd a deal and the gate's N on the main figure and on AIVAT | `calibration-arena-identical.json`, `calibration-arena-sizing.json` |
+| `br6` | BR6 trained against the 64M file at seat 0 for 10 minutes, then its value there (`respond-value`, 1M hands): speed, memory, the measure's time | `calibration-br6.json` |
+| summary | Section 5's five decisions, from the files above | `calibration-summary.json`, `calibration-summary.md` |
+
+How it keeps the run safe:
+
+- **The full run's checkpoint.** Steps 2 and 3 run in scratch folders under `calibration/` in
+  the run folder, each from a hard link to `checkpoint.ckpt`. The trainer saves to a new file
+  and renames it over the old name, so the run's checkpoint is never changed after training,
+  and the supervisor uploads only the run folder's own files, so nothing in a scratch folder
+  reaches the bucket. A scratch folder is removed when its step ends and at every start.
+- **Restarts.** Every result is written whole (a temporary name, then a rename) and is an
+  artifact (`calibration-*`), so a new machine gets it back and a step done is never run again.
+  On SIGTERM (a preemption, a stop, the cap) training saves and the job exits 75 once it has;
+  any other step is killed at once and runs again on the restart. A finished job (its summary
+  written) exits 0 at once. `calibration-job.json` holds a fingerprint of `calibration.json`
+  and `trainer.json`; another config is refused.
+- **Memory.** Each engine command's peak (`ru_maxrss`) is in its result and in
+  `calibration-peaks.json`; `watch`'s trainer figure is the job's own small process, so the
+  brief reads the machine's figure.
+
+Tested (`tools/calibration/tests`, 14 tests, on a fake engine with the trainer contract): the
+whole run, the hours stop, SIGTERM in training and in a scratch step with their restarts, a
+failed command and its retry, a finished job, refused configs, the huge-pages rule, the sizing
+rule (against `tools/b0_arena.py`'s), and the readings. `tools/cloud/tests/test_units.py`
+checks the settings example against `cloud.env.example`, the patterns and the standard-library
+rule. A rehearsal on the real binary (three players, 10bb, the minimal menu, k10 tables, 4
+threads, minutes a step): training stopped at its stop stage; the resume, the four ABBA parts,
+both matches (AIVAT corrected all 11,049 and 10,822 of the seat's decisions, no illegal action),
+BR6 and the summary ran; a SIGTERM in an ABBA part exited 75 in 21 ms and the restart ran only
+the steps after the ones done; a fourth start exited at once; the earlier results and the
+checkpoint kept their modification times. `table-match` on the 6M six-lean file (4 cores):
+loaded once in 8 to 12 s for both agents, 15,100 hands a second.
+
+Notes for the manager session:
+
+1. **Huge pages' rule may be noisy.** In the rehearsal (nothing big enough to be marked, so no
+   real difference) 15-second parts on a shared 4-core machine differed by 6 to 12%, more than
+   the 4% gain measured on the bench game. The rule stays as pre-registered ("faster in both
+   pairs"); the 10-minute parts on a dedicated 64-core machine should vary much less, and the
+   summary gives both pairs' ratios.
+2. **G3's measure needs settling before the gate.** BR6 at one seat with the file at the other
+   five can't be played in the duplicate arena, which rotates every agent through every seat;
+   the calibration measures it with `respond-value` at its seat. Section 4's G3 ("BR6 against
+   five of the file") should name that measure, or a seat-fixed arena mode, before the gate.
+3. **Quota.** The machine needs 64 C4A CPUs in us-central1; while a Phase 7 machine is live it
+   holds 64 more, so `check` must show 128 (`LAUNCH.md`, step 2).
+4. **The full run carries on** with `cleanup`, then `launch --force` on `cloud.env.example`'s
+   settings in the same run folder: it builds the engine again and downloads the checkpoint and
+   the stage files. The run's cost counts every session, so its `BUDGET_USD` is the
+   calibration's cost plus the full run's cap ($55 proposed). It needs its own brief, after
+   the manager session has read the calibration's report.
 
 ## 6. The full run: cost table and cap
 
