@@ -3437,7 +3437,7 @@ and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, to 
 
 | # | Check | Size | Seeds | Passes when |
 | --- | --- | --- | --- | --- |
-| 0 | Inputs: Phase 7's files the checks read (`TRAINER_FILES`, `REUSE_ARTIFACTS`) | | | all there, before anything is played |
+| 0 | Inputs: Phase 7's files the checks read (`TRAINER_FILES`); its LBR deals (`REUSE_ARTIFACTS`) are looked for, and 4l falls back without them | | | all there, before anything is played |
 | 1 | Reproduce: the gate agent against the blueprint | 2,000 deals | 7601 | the same play as Phase 7's `match-01.json` |
 | 2 | Layout, PR #60's Part A (slot): the gate agent's bench and Phase 7's pilot played again; with check 1, Part A's three steps | 200 hands on 4 threads; 2,000 deals | 7581; 7501 | each the same play as Phase 7's `bench.json` and `pilot.json` |
 | 3 | Preflop tables (slot): built from it512M, flop starts, as #58 sets them | 16M deals | 7 | built |
@@ -3446,21 +3446,23 @@ and `f16` slots, with their values in `runs/phase7_slumbot/pr60_slots.json`, to 
 | 3c | The same on fresh seeds | 20 runs of 1,000 hands | 7421 to 7440 | z at most -2.5 |
 | 4 | f16, PR #60's Part B (slot): H (the gate agent with f16 values, side B) against L (the gate agent, f32), duplicate deals, shared randomness, AIVAT unless a decision is unexplained. A pilot sizes it: N = (3.34 x sd / 2.0)^2, rounded up to 2,000s, from 4,000 to 30,000 | pilot 2,000 deals; N in chunks of 2,000 | 8001; 8010 + k | H's bb/100 minus 2.5 SE above -2.0 (Kevin's no-worse bar) |
 | 4r | The same on fresh seeds, after a pass | N | 8100 + k | the same |
-| 4l | LBR `fcpa14` and `b56_14` against H, paired with Phase 7's LBR against the gate agent | 10 runs of 1,000 hands each | 7301 to 7310, 7401 to 7410 | LBR wins more against H at z +2.5 or more on neither setting |
+| 4l | LBR `fcpa14` and `b56_14` against H, paired with Phase 7's LBR against the gate agent; a run whose Phase 7 file is missing or not on the same deals is paired with LBR against L played here on the same seed (PR #60's fallback, said in the report) | 10 runs of 1,000 hands each | 7301 to 7310, 7401 to 7410 | LBR wins more against H at z +2.5 or more on neither setting |
 
 - **The same-play rule** (1, 2, 3a): every field of the report but the times equal, figures to
   1e-9 for rounding; the figures that sum the agents' chances within their last bits (AIVAT's
   within 1e-6 bb/100, a solve's mean exploitability in a bench within 1e-6 of itself). A
   bench's three new fields from PR #60 are left out when Phase 7's file lacks them. A re-solve
-  after a cache is cleared differs in the last bits (the parallel flop solver's order of sums,
-  1e-16 in a chance, measured while building `search serve`); the actions don't. This departs
+  after a cache is cleared may differ in the last bits (1e-16 in a chance, seen once while
+  building `search serve`; PR #60's session could not make it happen again, so the cause is
+  not known); the actions don't. This departs
   from the "bit for bit" of the preflop check as approved (point 4 below); every result also
   records whether it was bit for bit the same.
-- **Part A to the last digit (open).** PR #60 pre-registers Part A as every figure but the
-  times the same to the last digit. For the reason above that is likely to fail on AIVAT's and
-  the exploitability's last digits with nothing changed. The job reads Part A by the same play,
-  as check 1, and records the last-digit reading beside it; which one decides Part A is asked
-  of the manager session.
+- **Part A by the same play (settled).** PR #60 first pre-registered Part A as every figure
+  but the times the same to the last digit, then amended it before any run (commit 328cebd on
+  its branch) to this rule: its `layout_check.py` exits 0 when bit-identical, 3 for the same
+  play, 1 when it differs. The job and that check give the same verdict, and the job records
+  the last-digit reading beside it (`bit_identical`). Last digits that move are a finding to
+  report, not a failure.
 - A failed reproduction or layout check ends the run: nothing else is judged and **no Slumbot
   match is played** until the cause is found (a build with PR #60 always has the layout). A
   failed preflop check keeps the option out of the Slumbot match; 3b fails, 3c isn't played.
@@ -3564,8 +3566,9 @@ follow-up work. `runs/phase7_slumbot/README.md`, "The GTO Wizard Benchmark".
   the tables beside the file, so with `--preflop on` it needs `<strategy>.pfleaf` too.
 - For PR #60's two parts: the bench in the job (`search bench`, as the plan job's bench step),
   the same-play reading of a whole report, Part A's and Part B's readings (`layout_reading`,
-  `f16_size`, `f16_reading`, `f16_lbr_reading`; the reader uses the same), the inputs looked
-  for before anything is played, and each engine command's peak memory.
+  `f16_size`, `f16_reading`, `f16_lbr_reading`; the reader uses the same), PR #60's LBR
+  fallback (`f16_lbr_pair`), the inputs looked for before anything is played, and each engine
+  command's peak memory.
 
 ## Phase 8: the plan (29 Nov 2026)
 

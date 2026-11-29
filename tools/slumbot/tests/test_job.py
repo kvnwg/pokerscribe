@@ -51,9 +51,10 @@ GATE_LBR = {"fcpa14": 7300, "b56_14": 7400}
 GATE_LBR_RUNS = 2
 
 
-def put_parts(folder, n=3, lbr=True):
+def put_parts(folder, n=3, lbr=True, lbr_seed=0):
     """The leaf table's parts, and the gate run's LBR deals against the gate agent (run k of a
-    setting on its seed + k), as REUSE_ARTIFACTS brings them."""
+    setting on its seed + k), as REUSE_ARTIFACTS brings them (``lbr_seed`` moves their seeds:
+    other deals)."""
     os.makedirs(folder, exist_ok=True)
     for k in range(1, n + 1):
         with open(os.path.join(folder, f"part-{k:05d}.leafpart"), "wb") as f:
@@ -61,7 +62,7 @@ def put_parts(folder, n=3, lbr=True):
     for setting, base in GATE_LBR.items():
         for k in range(1, GATE_LBR_RUNS + 1) if lbr else ():
             with open(os.path.join(folder, f"lbr-search-{setting}-{k}.deals"), "w") as f:
-                json.dump({"x": lbr_x(base + k), "se": 90.0}, f)
+                json.dump({"x": lbr_x(base + k), "se": 90.0, "seed": base + k + lbr_seed}, f)
 
 
 def reference(tmp_path, engine_bin, seed=7601, change=None, bench_change=None):
@@ -526,18 +527,59 @@ def test_f16_that_loses_too_much_or_feeds_lbr_fails_and_is_reported(tmp_path, en
 
 def test_a_missing_input_ends_the_checks_before_anything_is_played(tmp_path, engine_bin):
     ck = tmp_path / "ck"
-    put_parts(str(ck), lbr=False)      # REUSE_ARTIFACTS without the gate run's LBR deals
+    put_parts(str(ck))
     cfg = checks_config(reference(tmp_path, engine_bin))
+    os.unlink(tmp_path / "pilot.json")      # TRAINER_FILES without the gate run's pilot
+    os.unlink(tmp_path / "bench.json")      # and its bench
     assert run_job(cfg, ck, engine_bin)[0] == 0
     end = read(ck, "end.json")
-    assert end["end"] == "refused" and "4 files the checks read are missing" in end["why"]
-    assert "lbr-search-b56_14-1.deals" in end["why"]
+    assert end["end"] == "refused" and "2 files the checks read are missing" in end["why"]
+    assert "pilot.json" in end["why"] and "bench.json" in end["why"]
     assert not os.path.exists(ck / "leaf" / (STRATEGY + ".leaf"))
-    ck = tmp_path / "ck2"
-    put_parts(str(ck))
-    os.unlink(tmp_path / "pilot.json")      # TRAINER_FILES without the gate run's pilot
+
+
+def test_f16_lbr_without_the_gate_runs_deals_is_paired_with_lbr_played_here(tmp_path,
+                                                                            engine_bin):
+    """PR #60's fallback: the gate run's LBR deals missing, or not on the same deals, and LBR
+    against L is played here on the same seeds; the report says which. On b56_14 the preflop
+    check's runs against the gate agent are the same runs, and are not played twice."""
+    cfg = checks_config(reference(tmp_path, engine_bin))
+    ck = tmp_path / "missing"
+    put_parts(str(ck), lbr=False)      # REUSE_ARTIFACTS without the gate run's LBR deals
     assert run_job(cfg, ck, engine_bin)[0] == 0
-    assert "pilot.json" in read(ck, "end.json")["why"]
+    assert read(ck, "end.json")["end"] == "checks done"
+    lbr = read(ck, "decision.json")["f16"]["lbr"]
+    for setting, base in GATE_LBR.items():
+        assert lbr[setting]["paired_with"] == "LBR against L played here"
+        assert set(lbr[setting]["played_here"]) == {"1", "2"}
+        assert "is not here" in lbr[setting]["played_here"]["1"]
+        for k in (1, 2):
+            assert (ck / f"lbr-gate-{setting}-{base + k}.deals").exists()
+            assert (ck / f"compare-f16-fresh-{setting}-{k}.json").exists()
+            assert not (ck / f"compare-f16-{setting}-{k}.json").exists()
+        # LBR against L here is the gate run's: the same figures as pairing with its deals.
+        assert lbr[setting]["a_minus_b"] == pytest.approx(0.0)
+    assert read(ck, "lbr-gate-b56_14-7401.json")["hands"] == F16["lbr"]["hands"]
+    assert read(ck, "decision.json")["f16"]["passes"]
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    (configs / "checks.json").write_text(json.dumps(cfg, sort_keys=True))
+    r = subprocess.run([sys.executable, READER, "--checks", str(ck), "--configs", str(configs),
+                        "--phase7", str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "played in this run in runs 1, 2" in (ck / "summary.md").read_text()
+    # The gate run's deals are here but on other deals: compare refuses them, and the same.
+    ck = tmp_path / "other"
+    put_parts(str(ck), lbr_seed=50)
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    lbr = read(ck, "decision.json")["f16"]["lbr"]
+    assert lbr["fcpa14"]["paired_with"] == "LBR against L played here"
+    assert "not played on the same deals" in lbr["fcpa14"]["played_here"]["2"]
+    # A resume keeps the reason.
+    rc, _, _ = run_job(cfg, ck, engine_bin, resume=True)
+    assert rc == 0
+    assert "not played on the same deals" in \
+        read(ck, "decision.json")["f16"]["lbr"]["b56_14"]["played_here"]["1"]
 
 
 def test_a_preflop_option_that_changes_play_is_not_used(tmp_path, engine_bin):

@@ -24,7 +24,8 @@ runs, with made-up but repeatable results.
   and ``--b-leaf-values`` ignored, decisions 3.7 times as slow on the flop).
 - ``lbr``: a summary line on stdout and a deals file on --out. ``--preflop on`` makes LBR win
   250 bb/100 less, and ``--leaf-values f16`` FAKE_F16_LBR bb/100 more (default 0).
-- ``compare A B``: the paired difference of two LBR deals files.
+- ``compare A B``: the paired difference of two LBR deals files; deals files of different
+  seeds are refused (status 101, as the engine's panic), as the engine refuses other deals.
 - ``serve``: ``search serve``'s protocol with a simple policy that can go all in.
 """
 from __future__ import annotations
@@ -246,7 +247,7 @@ def lbr(args) -> int:
     if o.get("--leaf-values") == "f16":
         x += float(os.environ.get("FAKE_F16_LBR", "0"))
     with open(o["--out"], "w", encoding="utf-8") as f:
-        json.dump({"x": x, "se": 90.0}, f)
+        json.dump({"x": x, "se": 90.0, "seed": seed}, f)
     print(json.dumps({"agent": "search", "hands": int(o["--hands"]), "lbr_bb_per_100": x,
                       "se": 90.0, "seed": seed, "setting": o["--setting"]}))
     return 0
@@ -254,6 +255,9 @@ def lbr(args) -> int:
 
 def compare(args) -> int:
     a, b = (json.load(open(p, encoding="utf-8")) for p in args[:2])
+    if a.get("seed") != b.get("seed"):     # as the engine's Deals::minus refuses them
+        print("the two matches were not played on the same deals", file=sys.stderr)
+        return 101
     d = a["x"] - b["x"]
     print(json.dumps({"a_bb_per_100": a["x"], "b_bb_per_100": b["x"], "a_minus_b": d,
                       "se": 60.0, "z": d / 60.0, "a_se": 90.0, "b_se": 90.0}))

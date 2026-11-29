@@ -22,8 +22,9 @@ sets when TRAINER_PYTHON_MODULE names this module). The config's ``stage`` picks
    build that has it): the gate agent's bench (``bench.json``) and the gate run's pilot
    (``match-pilot.json``) played again, and with the reproduction, each the same play as the
    gate run's file. If one isn't, the job ends there as for a failed reproduction: this build
-   doesn't play as the gate agent did. Whether each is the same to the last digit (Part A's
-   reading as pre-registered) is recorded beside it, with the times next to the gate run's.
+   doesn't play as the gate agent did (PR #60's ``layout_check.py`` reads Part A the same way:
+   its exit 3). Whether each is the same to the last digit (its exit 0) is recorded beside
+   it, with the times next to the gate run's.
 5. ``preflop`` (a slot for preflop search of off-menu raises): its preflop leaf tables built
    (``leaf_tables``, a leaf job with flop starts; the parts are kept as artifacts,
    ``preflop-part-K.leafpart``, for a new machine and for the Slumbot run), then the same
@@ -36,7 +37,9 @@ sets when TRAINER_PYTHON_MODULE names this module). The config's ``stage`` picks
    with f16 values, against L, the gate agent (f32), with shared randomness: H's bench, a
    pilot that sizes the match, the match in chunks (H passes if its edge minus 2.5 SE is above
    minus the margin), its repeat on fresh seeds, LBR against H paired with the gate run's LBR
-   against the gate agent (H fails if LBR wins more against it at z of ``lbr.z`` or more), and
+   against the gate agent, or, for a run whose file is missing or not on the same deals, with
+   LBR against L played here (PR #60's fallback; H fails if LBR wins more against it at z of
+   ``lbr.z`` or more), and
    a chunk of H against the blueprint (its memory alone). Reported; it decides nothing for the
    Slumbot match.
 
@@ -172,7 +175,7 @@ def same_play(ref, new, exact: bool = False, path: str = "", aivat: bool = False
     """How report ``new`` (a match's or a bench's) differs from ``ref``. Left out: the times
     (``is_time``) and the bench fields PR #60 added that ``ref`` lacks (NEW_BENCH_FIELDS).
     With ``exact`` every other value must be equal, and of the same type (PR #60's
-    ``layout_check.py`` reading: to the last digit). Without it whole numbers, names and
+    ``layout_check.py`` exit 0: to the last digit). Without it whole numbers, names and
     switches must be equal, and the figures that sum the agents' chances may move in their
     last bits, as a re-solve's do: AIVAT's (any number under an ``aivat`` key) to
     AIVAT_TOLERANCE bb/100, a solve's mean exploitability to CHANCE_TOLERANCE of itself, any
@@ -216,7 +219,8 @@ def layout_reading(rule: str, pairs: dict) -> dict:
     """PR #60's Part A: each of the gate run's files (``bench.json``, ``pilot.json``,
     ``match-01.json``) against the one played again here, ``pairs[name] = (gate's, ours)``.
     ``passes`` when every one is the same play by ``rule``; ``bit_identical`` when every one is
-    the same to the last digit (Part A's reading as pre-registered). The times beside each
+    the same to the last digit (``layout_check.py``'s exit 0; the same play is its exit 3).
+    The times beside each
     other, reported and not judged: the bench's decision times per street, the matches' hands
     a second, the bench's peak memory."""
     exact = rule == "exact"
@@ -722,19 +726,26 @@ class Job:
 
     def inputs(self) -> None:
         """Every file the checks read, before anything is played: a launch that forgot one
-        (TRAINER_FILES, REUSE_ARTIFACTS) ends at once, not hours in."""
+        (TRAINER_FILES) ends at once, not hours in. The gate run's LBR deals are not needed:
+        without them the f16 check plays LBR against L itself (PR #60's fallback), and this
+        says so at the start."""
         cfg = self.cfg
         need = [cfg["reproduce"]["reference"]]
         if cfg.get("layout"):
             need += [cfg["layout"]["bench"]["reference"], cfg["layout"]["pilot"]["reference"]]
-        if cfg.get("f16"):
-            lc = cfg["f16"]["lbr"]
-            need += [self.gate_lbr_deals(s, k) for s in sorted(lc["settings"])
-                     for k in range(1, int(lc["chunks"]) + 1)]
         missing = [p for p in need if not os.path.exists(p)]
         if missing:
-            raise Refused(f"{len(missing)} files the checks read are missing (TRAINER_FILES, "
-                          f"REUSE_ARTIFACTS): {', '.join(missing[:6])}")
+            raise Refused(f"{len(missing)} files the checks read are missing (TRAINER_FILES): "
+                          f"{', '.join(missing[:6])}")
+        if cfg.get("f16"):
+            lc = cfg["f16"]["lbr"]
+            gone = [self.gate_lbr_deals(s, k) for s in sorted(lc["settings"])
+                    for k in range(1, int(lc["chunks"]) + 1)]
+            gone = [os.path.basename(p) for p in gone if not os.path.exists(p)]
+            if gone:
+                self.log(f"{len(gone)} of the gate run's LBR deals files are not here "
+                         f"(REUSE_ARTIFACTS): the f16 check plays LBR against L for them "
+                         f"({', '.join(gone[:4])}{', ...' if len(gone) > 4 else ''})")
 
     def layout_check(self, lay: dict, rep: dict, reference: dict) -> dict:
         """PR #60's Part A: the gate agent's bench and the gate run's pilot played again, read
@@ -800,18 +811,25 @@ class Job:
             result["repeat"] = self.f16_matches("f16-repeat", int(f16["repeat_seed"]), chunks,
                                                 step, a, h, margin, "f16-repeat")
         lc = f16["lbr"]
-        compares = {}
+        compares, fresh = {}, {}
         for setting, base in sorted(lc["settings"].items()):
-            compares[setting] = []
+            compares[setting], fresh[setting] = [], {}
             for k in range(1, int(lc["chunks"]) + 1):
-                mine = self.lbr("f16", setting, lc["hands"], int(base) + k, h)
-                compares[setting].append(self.compare(f"compare-f16-{setting}-{k}.json", mine,
-                                                      self.gate_lbr_deals(setting, k)))
+                seed = int(base) + k
+                mine = self.lbr("f16", setting, lc["hands"], seed, h)
+                c, why = self.f16_lbr_pair(setting, k, seed, int(lc["hands"]), mine)
+                compares[setting].append(c)
+                if why:
+                    fresh[setting][str(k)] = why
                 self.say(step="f16-lbr", setting=setting, runs=k, target_runs=int(lc["chunks"]))
         result["lbr"] = f16_lbr_reading(compares, float(lc["z"]))
         for setting, r in result["lbr"].items():
             r["seeds"] = [int(lc["settings"][setting]) + 1,
                           int(lc["settings"][setting]) + int(lc["chunks"])]
+            r["paired_with"] = ("the gate run's deals" if not fresh[setting] else
+                                "LBR against L played here" if len(fresh[setting]) ==
+                                int(lc["chunks"]) else "both")
+            r["played_here"] = fresh[setting]
         bp = f16["blueprint"]
         r = self.match("f16-blueprint", bp["deals"], bp["seed"], a + h)
         s = agent_of(r, "search")
@@ -822,6 +840,33 @@ class Job:
                                "peak_resident_bytes": peaks.get("match-f16-blueprint.json")}
         result["passes"] = f16_passes(result)
         return result
+
+    def f16_lbr_pair(self, setting: str, k: int, seed: int, hands: int,
+                     mine: str) -> tuple:
+        """LBR against H, run k of a setting, paired with the gate run's LBR against the gate
+        agent on the same seed (``compare-f16-SETTING-K.json``). PR #60's fallback: if that
+        file is missing, or ``search compare`` finds it was not played on the same deals,
+        LBR against L is played here on the same seed (``lbr-gate-SETTING-SEED``, the same run
+        as the preflop check's on a seed both play) and H is paired with that
+        (``compare-f16-fresh-SETTING-K.json``). The comparison and why it fell back."""
+        gate, why = self.gate_lbr_deals(setting, k), None
+        if read_json(self.dir, f"compare-f16-fresh-{setting}-{k}.json") is not None:
+            why = (read_json(self.dir, "f16-fallback.json") or {}).get(f"{setting}-{k}") \
+                or "the gate run's deals could not be used"
+        elif not os.path.exists(gate):
+            why = f"{os.path.basename(gate)} is not here"
+        else:
+            try:
+                return self.compare(f"compare-f16-{setting}-{k}.json", mine, gate), None
+            except Failed as e:
+                why = f"{os.path.basename(gate)} was not played on the same deals ({e})"
+        notes = read_json(self.dir, "f16-fallback.json") or {}
+        if notes.get(f"{setting}-{k}") != why:
+            notes[f"{setting}-{k}"] = why
+            write_json(self.dir, "f16-fallback.json", notes)
+        self.log(f"f16 LBR {setting} run {k}: {why}; LBR against L is played here")
+        theirs = self.lbr("gate", setting, hands, seed, [])
+        return self.compare(f"compare-f16-fresh-{setting}-{k}.json", mine, theirs), why
 
     def stop_checks(self, decision: dict, end: dict) -> None:
         """A check that bars the Slumbot match failed: decision.json says so, and the job ends."""

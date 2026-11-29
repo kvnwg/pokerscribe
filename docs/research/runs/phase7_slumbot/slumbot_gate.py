@@ -209,7 +209,8 @@ class Reader:
                         f"{(dec.get('layout') or {}).get('passes')}")
         md.append(f"- **Layout (PR #60, Part A)**: the bench, the pilot and the gate's first chunk "
                   f"{'play' if r['passes'] else 'do not all play'} as the gate run's (rule: "
-                  f"{rule}); to the last digit, Part A's reading as pre-registered: "
+                  f"{rule}, as PR #60's layout_check.py's exit 3); to the last digit (its exit "
+                  f"0): "
                   f"{'yes' if r['bit_identical'] else 'no'}")
         for name, f in r["files"].items():
             md.append(f"  - `{name}`: " + ("the same play" if f["same"] else
@@ -267,10 +268,26 @@ class Reader:
         if res["main"] and res["main"]["passes"]:
             res["repeat"] = reading("f16-repeat")
         lc = f16["lbr"]
-        compares = {st: [maybe(folder, f"compare-f16-{st}-{k}.json")
-                         for k in range(1, int(lc["chunks"]) + 1)] for st in lc["settings"]}
+        compares, here = {}, {}
+        for st in lc["settings"]:
+            compares[st], here[st] = [], []
+            for k in range(1, int(lc["chunks"]) + 1):
+                # Paired with the gate run's deals, or (PR #60's fallback) with LBR against L
+                # played in this run.
+                c = maybe(folder, f"compare-f16-{st}-{k}.json")
+                if c is None:
+                    c = maybe(folder, f"compare-f16-fresh-{st}-{k}.json")
+                    if c is not None:
+                        here[st].append(str(k))
+                compares[st].append(c)
         if all(all(c) for c in compares.values()):
             res["lbr"] = f16_lbr_reading(compares, float(lc["z"]))
+            for st, r in res["lbr"].items():
+                r["played_here"] = here[st]
+                theirs = sorted(((job.get("lbr") or {}).get(st) or {}).get("played_here") or {})
+                if theirs != sorted(here[st]):
+                    self.differ(f"f16: LBR {st} against L played here in runs {here[st]} by "
+                                f"the files, {theirs} by the job")
         bp = maybe(folder, "match-f16-blueprint.json")
         if bp:
             s = [r for r in bp["results"] if r["agent"] == "search"][0]
@@ -298,7 +315,11 @@ class Reader:
         for st, r in (res["lbr"] or {}).items():
             md.append(f"  - LBR {st}, against H minus against the gate agent: "
                       f"{r['a_minus_b']:+.1f} ± {r['se']:.1f} (z {r['z']:+.2f}): "
-                      f"{'worse' if r['worse'] else 'not worse'}")
+                      f"{'worse' if r['worse'] else 'not worse'}; paired with "
+                      + (f"LBR against L played in this run in runs {', '.join(r['played_here'])}"
+                         f" (PR #60's fallback: the gate run's deals were missing or not the "
+                         f"same deals; {job['lbr'][st]['played_here']})" if r["played_here"]
+                         else "the gate run's deals"))
         hb = bench.get("peak_resident_bytes")
         md.append(f"  - Reported: H's bench in {bench.get('seconds', 0):.0f} s (peak "
                   + (f"{hb / 1e9:.2f} GB" if hb else "n/a") + ")"
