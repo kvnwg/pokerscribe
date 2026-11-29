@@ -76,6 +76,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
   references (`docs/research/RIVER_SOLVER.md`).
+- `tools/play_bot.py`: Kevin plays heads-up against a bot (the blueprint) in the terminal.
 - `tools/slumbot/`: Slumbot benchmark; `tools/b0_arena.py`: B0 against Rust agents; `tools/phh/`:
   hand histories, shelved. Each has a README or docstring.
 

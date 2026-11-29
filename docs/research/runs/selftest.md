@@ -382,7 +382,9 @@ seed 5) 5 players, 5 profiles on each.
 Reading mistakes the new names and seats turned up (not player tracking; not fixed in this round):
 
 - levels: a bet of 4 read in front of Dorian (true 0), 13 reads, and two raises one big blind
-  too big (RAISE TO 6, the true table RAISE TO 5).
+  too big (RAISE TO 6, the true table RAISE TO 5). Fixed in c9db319: his gold level box ("34")
+  was taken for the dealer button touching an amount and the "3" dropped. The same run after it:
+  levels 15/15, 2 bets wrong (the showdown item below); every other layout exactly as before.
 - portrait: Rhea's bet of 21 read as 0 (6 reads); one pot read as 3400 (true 46).
 - stock: Dorian's stack read as 1.21 (true 121), 3 reads; one folded seat read as in the hand.
 - eight: Bot12's seat not found once (one move shown on someone else's turn, one position wrong,
