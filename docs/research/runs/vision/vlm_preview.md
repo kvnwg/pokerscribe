@@ -18,3 +18,21 @@ the API is sent. Rescaled, that picture scores 40 of 40. A real API answer is in
 picture's pixels, so this was a harness slip, not a misread. Classic: 3 wrong names, 3 hero
 cards and 2 board cards unknown, 4 seat states, 2 "your turn", 1 bet, 1 button, 1 acting seat
 missed.
+
+## Haiku 5.5 by eye, and a corrected Opus score (30 Nov 2026)
+
+Haiku 5.5, in the same session, read the same 20 pictures without opening its earlier answers
+(it had seen the pictures, so this is not blind). Both readings were scored with one scorer
+that applies the backend's own picture scaling (pictures wider or taller than 1568 px are
+scaled before the model sees them, as the API backend does).
+
+| Reader | Right | Wrong | Missed | False | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Opus 5.5 by eye (corrected) | 719 | 0 | 0 | 0 | 100% | 100% |
+| Haiku 5.5 by eye | 714 | 0 | 5 | 0 | 100% | 99.3% |
+
+Corrections: the first Opus score (698 right, 2 wrong) came from coordinates that weren't scaled;
+the 100% above is the same answers scored with the scaling the backend applies. Haiku's 5 misses
+are bets it wasn't given in its own reading (two pictures, a $1 and $8 chip, a $100 and a $200
+chip) and one raise button left out. Both readings are mine (the session model), so these
+numbers say nothing about the API backend; the real comparison needs the API run.
