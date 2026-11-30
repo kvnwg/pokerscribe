@@ -48,7 +48,9 @@ IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 STATUS_RGB = {Status.VALID: (60, 190, 90), Status.LOW_CONFIDENCE: (255, 150, 0),
               Status.UNREADABLE: (150, 150, 150), Status.INVALID: (225, 50, 50)}
 SELECTED_RGB = (255, 230, 0)
-HIDDEN_ON_IMAGE = {ElementType.TEXT, ElementType.PLAYER_PICTURE, ElementType.POSITION, ElementType.BETTING_ROUND}
+# drawn in the tables only: the seat's own box already marks where these are
+HIDDEN_ON_IMAGE = {ElementType.TEXT, ElementType.PLAYER_PICTURE, ElementType.POSITION, ElementType.BETTING_ROUND,
+                   ElementType.SEAT_STATE}
 SHORT = {"hero_card": "hero", "board_card": "board", "shown_card": "shown", "player_name": "name",
          "dealer_button": "dealer", "acting_seat": "acting", "action_button": "button", "seat_state": "state",
          "last_action": "action", "hero_to_act": "your turn", "betting_round": "round", "hand_id": "hand"}
@@ -314,6 +316,8 @@ class Viewer(QMainWindow):
         self.headline.setWordWrap(True)
         self.headline.setStyleSheet("padding: 6px; font-size: 13px;")
         right = QWidget()
+        right.setMinimumWidth(360)
+        self.tabs.setMinimumWidth(360)
         rv = QVBoxLayout(right)
         rv.setContentsMargins(0, 0, 0, 0)
         rv.addWidget(self.headline)
@@ -325,6 +329,8 @@ class Viewer(QMainWindow):
         split.addWidget(right)
         split.setStretchFactor(1, 3)
         split.setStretchFactor(2, 2)
+        split.setSizes([200, 900, 600])
+        self.split = split
         self.setCentralWidget(split)
         self.statusBar().showMessage("Open a picture or a recording. Reads happen on this machine; nothing is sent anywhere.")
 
@@ -383,6 +389,9 @@ class Viewer(QMainWindow):
             self.files.addItem(it)
         self.files.blockSignals(False)
         self.files.setVisible(bool(items))
+        if items:
+            total = sum(self.split.sizes())
+            self.split.setSizes([200, int(0.58 * (total - 200)), int(0.42 * (total - 200))])
         if items:
             self.files.setCurrentRow(0)
         else:
@@ -652,12 +661,15 @@ class Viewer(QMainWindow):
     def _build_correct(self) -> QWidget:
         w = QWidget()
         v = QVBoxLayout(w)
-        v.addWidget(QLabel("Fix anything the reader got wrong, then save the picture with this truth as a test "
-                           "fixture. Seats: state is in_hand, folded, all_in or sitting_out; leave a cell empty "
-                           "when the picture doesn't show it."))
+        hint = QLabel("Fix anything the reader got wrong, then save the picture with this truth as a test "
+                      "fixture. Seats: state is in_hand, folded, all_in or sitting_out; leave a cell empty "
+                      "when the picture doesn't show it.")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
         self.fix_fields = QTableWidget(len(self.FIELDS), 2)
         self.fix_fields.setHorizontalHeaderLabels(["Field", "Value"])
         self.fix_fields.verticalHeader().setVisible(False)
+        self.fix_fields.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.fix_fields.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         for i, (_, label) in enumerate(self.FIELDS):
             it = QTableWidgetItem(label)
@@ -668,6 +680,7 @@ class Viewer(QMainWindow):
         self.fix_seats.verticalHeader().setVisible(False)
         self.fix_seats.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self.fix_status = QLabel("")
+        self.fix_status.setWordWrap(True)
         row = QHBoxLayout()
         for text, fn in (("Draft from read", self._draft), ("Add seat", self._add_seat),
                          ("Remove seat", self._remove_seat), ("Save as fixture", self.save_fixture_dialog)):
