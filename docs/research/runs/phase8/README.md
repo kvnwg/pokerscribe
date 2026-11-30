@@ -12,8 +12,9 @@ Fred. Nothing has been launched and nothing spent. B0 and the rules are unchange
    `docs/research/README.md`, changed to match).
 2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
 
-Still to approve: the calibration and its $20 cap (section 5), and the full run's cap (section
-6). No cloud spending until then.
+The calibration ran on 30 Nov 2026 (section 5, `results/calibration/`, about $6.75): the stop
+rule says stop at 1,024M, a stage it reached, so no more training. Still to approve: the gate's
+cap, $55 for its two parts together (section 6). No cloud spending until then.
 
 The sizing comes from tools built for this plan and tested here: `blueprint size --players 6`
 and `blueprint bench --players 6` (`engine/crates/blueprint/README.md`), on the six-max table
@@ -40,8 +41,10 @@ game in `abstract_game` ("Tables of 2 to 6 players" in `engine/crates/abstract_g
 - **Evaluation**: six-max duplicate in the arena with AIVAT (after a six-max check), a
   best-response exploiter in the abstract game (BR6; LBR is heads-up only), B0 six-max in the
   arena, and the held-out tables in the simulator.
-- **Calibration**: about $15, cap $20. **Full run**: cap $55 on top (training to the stop rule
-  and the gate's evaluation with its repeats), $75 for Phase 8a in all. Both still to approve.
+- **Calibration**: about $15, cap $20 (ran 30 Nov 2026: $6.75). **Full run**: cap $55 on top
+  (training to the stop rule and the gate's evaluation with its repeats), $75 for Phase 8a in
+  all. Since the calibration, no training is left and the $55 is the gate's, in two parts
+  (section 6: about $8.30 for part 1, measured; part 2 estimated); still to approve.
 - **To build first** (none of it built in this PR): the six-max trainer and strategy file, a
   six-max blueprint agent, a parallel export, huge pages, B0 six-max, a blueprint seat in the
   simulator, BR6 ("What must be built", section 2).
@@ -437,6 +440,15 @@ Phase 6 shows why not every doubling: late in the run each doubling gained less,
 bb/100 for 256M against 128M (z +3.0), +3.4 ± 2.2 for 512M against 256M (z +1.5), +2.3 ± 2.1
 for 1,024M against 512M (z +1.1). A 4x step adds two doublings' gains.
 
+**Decided by these rules (30 Nov 2026, agreed by the manager session), before the gate ran.**
+The calibration trained to 4,096M, and the stop rule (a change of at most 0.08) is first met at
+1,024M (0.0641). As in Phase 6, whose calibration trained past 512M and whose gate used 512M,
+the stop stage ends the gate's files: **16M, 64M, 256M and 1,024M**, and **1,024M is the
+certified file**, the one Phase 8b and the app use. No more training: the full run's training
+step is not needed. The 2,048M and 4,096M files stay in the bucket; a later pre-registration
+may use them. The gate job derives these files from the calibration's `stages.jsonl` and
+refuses to run if they differ.
+
 ### The gate (Kevin, 29 Nov 2026)
 
 > The last checkpoint beats the first by 2.5 SE in six-max duplicate, and no checkpoint loses to
@@ -450,7 +462,7 @@ Pre-registered here, before the run:
 | --- | --- |
 | G1, the last beats the first | The last gate checkpoint among five of the first (16M): z ≥ 2.5, read on AIVAT if its check passed, else on the plain figure. Deals: a sizing match of 4,000 deals (64M among five 16M, seeds 8001 on) gives the sd a deal; then N = (2.5 x 100 x sd / (6 x 3))², the deals for 2.5 SE at an edge of 3 bb/100, rounded up to 1,000, at least 20,000; seeds 8101 on. Repeat: the same N on seeds 8151 on |
 | G2, no checkpoint loses to the one before | Every pair of consecutive gate checkpoints, the newer among five of the older, the same N deals on seeds 8101 on: no pair at z ≤ -2.5; every pair's figure reported. Repeat: every pair again on seeds 8151 on |
-| G3, BR6 wins less against the last | **Amended before any run (29 Nov 2026, the manager session; option A of "G3's measure" below).** Against the first and against the last gate checkpoint, BR6 trained at each seat on its own: six runs `respond --seat K`, K = 0 to 5, 10 minutes each on 64 threads, training seed 1, each measured by `respond-value --seat K`, H hands on seed 8401 + K. BR6's win against a file is the mean of its six seats' bb/100, with SE sqrt(SE_0² + ... + SE_5²) / 6. It passes if the win against the first minus the win against the last is at least 2.5 x sqrt(SE_first² + SE_last²) (unpaired). H is 1M hands a seat, raised before the gate run if the calibration's one-seat SE at 1M hands is over 2 bb/100 (to bring it to 2, rounded up to the million). The middle gate checkpoint and every seat reported. Repeat: training seed 2, value seeds 8451 + K. It replaces "each among five of the file it was trained against, 20,000 deals on seeds 8401 on, the paired difference", which what was built can't run (below) |
+| G3, BR6 wins less against the last | **Amended before any run (29 Nov 2026, the manager session; option A of "G3's measure" below).** Against the first and against the last gate checkpoint, BR6 trained at each seat on its own: six runs `respond --seat K`, K = 0 to 5, 10 minutes each on 64 threads, training seed 1, each measured by `respond-value --seat K`, H hands on seed 8401 + K. BR6's win against a file is the mean of its six seats' bb/100, with SE sqrt(SE_0² + ... + SE_5²) / 6. It passes if the win against the first minus the win against the last is at least 2.5 x sqrt(SE_first² + SE_last²) (unpaired). H is 1M hands a seat, raised before the gate run if the calibration's one-seat SE at 1M hands is over 2 bb/100 (to bring it to 2, rounded up to the million). The middle gate checkpoint and every seat reported. **Amended before the gate ran (30 Nov 2026, the manager session):** with four gate files there are two between the first and the last, and the middle one measured is **256M**. Repeat: training seed 2, value seeds 8451 + K. It replaces "each among five of the file it was trained against, 20,000 deals on seeds 8401 on, the paired difference", which what was built can't run (below) |
 | G4, the last beats B0 | Arena: the last checkpoint among five B0, N deals from a sizing match (4,000 deals, seeds 8201 on) at an edge of 10 bb/100, N = (2.5 x 100 x sd / (6 x 10))², rounded up to 1,000, at least 10,000; seeds 8301 on; z ≥ 2.5 on the plain figure, as Phase 6's B0 match; repeat on seeds 8351 on. Held-out tables: the blueprint minus B0 in the app's seat, the four held-out tables pooled, 20,000 hands a table on seeds 8501 on, z ≥ 2.5 on the "replayed 6 times" figure; repeat on seeds 8551 on |
 | Reported, not judged | The reversed lineups (one first among five last, one B0 among five blueprints), each table on its own, the tuning tables `stations` and `mixed` (the limp check of section 1) |
 | Fixed once the run starts | The seeds, the deals, the sizing rules, the edges (3 and 10 bb/100), which files are checkpoints, the stop rule. A result that misses is not run again with more deals or other seeds; a new test is a new pre-registration in `experiments.md` |
@@ -511,6 +523,39 @@ Repeat: training seed 2, seeds 8451 on.
 **Decided (the manager session, 29 Nov 2026): A.** G3's row above is amended to it before any
 gate run, as Part B's seeds were amended in Phase 7 (`experiments.md`). The gate's cost is
 unchanged: section 6 already counts an hour of BR6 training a file.
+
+### The gate in two parts (30 Nov 2026, the manager session)
+
+- **Part 1**: the AIVAT check, G1, G2 and G3, each with its repeat, and the reversed lineup
+  (reported). One job, `tools/phase8_gate/job.py`, with `gate.json`, on one c4a-highcpu-64 in
+  a run of its own (`six-lean-1-gate1`, `cloud-gate1.env.example`) that reads the four gate
+  files from the `six-lean-1` run's folder; Kevin launches it with `LAUNCH_GATE1.md`.
+- **Part 2**, a later PR: G4, the last checkpoint against B0 in the arena and on the held-out
+  tables, with the Python bindings built on the machine and B0's processes within its memory.
+- **Promotion needs both parts to pass. Part 1 alone decides nothing.**
+- **One cap for both**: Kevin approves $55 once, before part 1 launches. Each part's run has
+  its own `BUDGET_USD` inside the $55, so one part can't spend the other's money: part 1 $15,
+  part 2 the other $40.
+
+Part 1's job, step by step (its docstring has the details):
+
+| Step | What | Result |
+| --- | --- | --- |
+| Plan | Derives from the calibration's results (the repo's copies, shipped as trainer files), by the rules above, what `gate.json` states, and refuses to run on any difference: the stop stage and the gate files (from `stages.jsonl`), N on AIVAT and on the plain figure (from the sizing match, which must be 64M among five 16M, 4,000 deals, seed 8001), and H (from the one-seat BR6 SE). Each gate file must have its stage line's size; its sha256 is recorded, and checked again at every start | `gate-plan.json` |
+| AIVAT check | Identical (64M, 20,000 deals, seed 8601) and agreement (256M among five 64M, 50,000 deals, seed 8651); the measure, and N 46,000 on AIVAT or 96,000 on the plain figure | `gate-aivat-identical.json`, `gate-aivat-agreement.json`, `gate-aivat.json` |
+| G1 | 1,024M among five 16M, N deals, seeds 8101 and 8151 | `gate-g1.json`, `gate-g1-repeat.json` |
+| G2 | 64M among five 16M, 256M among five 64M, 1,024M among five 256M, N deals, seeds 8101 and 8151 | `gate-g2-<newer>.json`, `gate-g2-repeat-<newer>.json` |
+| Reversed | 16M among five 1,024M, N deals, seed 8101 (reported; the plan gave it no seed, so it takes G1's) | `gate-reversed.json` |
+| G3 | BR6 at each of the six seats, 600 s, then `respond-value`, 1M hands: 16M and 1,024M on training seed 1 (value seeds 8401 + K), both again on seed 2 (8451 + K), then 256M on seed 1 (reported). The judged runs come first, so a cap stop loses the reported one first | `gate-g3-<file>-t<seed>-seat<K>.json` |
+| Summary | Every figure, each condition passed, failed or pending, part 1's state, and "Part 1 alone decides nothing". Rewritten after every step | `gate-summary.json`, `gate-summary.md` |
+
+A result is never measured again (a new machine gets it back as an artifact, `gate-*`). On
+SIGTERM the command running is killed (its BR6 response, 5.9 GB, is scratch) and the job exits
+75; the restart runs only what is left. Tested in `tools/phase8_gate/tests` (13 tests, on the
+calibration's fake engine): the plan from the real calibration results, every refusal, the
+whole job in order with its exact seeds, deals, seats and hands, a gate that fails measured to
+the end on the plain figure, SIGTERM in BR6 and the restart, a failed command, and the
+verdicts; `tools/cloud/tests/test_units.py` checks the settings example.
 
 ## 5. The calibration run (cap $20, for Kevin to approve)
 
@@ -611,29 +656,38 @@ Notes for the manager session:
    settings in the same run folder: it builds the engine again and downloads the checkpoint and
    the stage files. The run's cost counts every session, so its `BUDGET_USD` is the
    calibration's cost plus the full run's cap ($55 proposed). It needs its own brief, after
-   the manager session has read the calibration's report.
+   the manager session has read the calibration's report. **Not needed (30 Nov 2026)**: the
+   stop rule was met at 1,024M inside the calibration, so nothing more is trained; the $55 is
+   the gate's, in runs of their own (section 4, "The gate in two parts"; section 6).
 
 ## 6. The full run: cost table and cap
 
-The calibration's checkpoint carries on to the stop rule. **The stop rule** (Phase 6's, minus
-LBR, which six-max doesn't have): stop at the first stage where the strategy changed by at most
-0.08 since the stage before. If the change isn't falling over the last 4 stages, the run stops
-at the next and Kevin decides, as in Phase 6. Then the gate's evaluation on the same machine.
+**Measured (30 Nov 2026), replacing the table of 29 Nov.** The stop rule was met inside the
+calibration (section 4, "Checkpoints"), so the full run trains no more: what is left is the
+gate's evaluation, in two parts (section 4, "The gate in two parts"), on a c4a-highcpu-64 Spot
+machine at $1.5133 an hour (part 1's settings: a 100 GB disk at the calibration's speed). The
+times are the calibration's (`results/calibration/`) unless marked.
 
-| Part | Central | High |
+| Part | Time | Cost |
 | --- | ---: | ---: |
-| Training after the calibration (W2 to W3 at the central speed, to the stop stage at most twice the point, minus the calibration's 6 h) | 0.9 to 18.3 h, $1.38 to $27.97 | to `until` at the slow speed: 43.6 h, $66.64 |
-| Stage pauses with B3 | $0.50 | $1 |
-| The gate's evaluation: the AIVAT check (0.5 h); G1 and G2, 4 to 6 pairs, and their repeat (3 h); BR6 trained on three files and twice more for the repeat, with its matches (5.5 h); B0, sizing, gate and repeat (1 h); the held-out tables and their repeat, the tuning tables (3.5 h) | 13.5 h, $20.63 | 20 h, $30.57 |
-| Bucket for a month, downloads | $5 | $6 |
-| **The full run** | **$28 to $54** | **$104** |
+| Training after the calibration | none | $0 |
+| **Part 1**: boot, the Rust build and the bucket tables (about 15 minutes in the calibration), then the four gate files from the bucket (23.5 GB; not measured, a few minutes) | about 0.3 h | $0.45 |
+| The AIVAT check, G1, G2 and their repeats, the reversed lineup: 11 matches of 20,000 to 96,000 deals, each about 7 s to load two files and then 245,000 hands a second (the sizing match) | about 3 minutes | $0.08 |
+| G3: 30 BR6 seats (16M and 1,024M on both training seeds, 256M on one), each 612.8 s to train and save and 5.2 s to measure (the calibration's one seat) | 5.15 h | $7.80 |
+| **Part 1 in all** | **about 5.5 h** | **about $8.30; its cap, $15, buys 9.9 h** |
+| **Part 2** (G4; not measured, the plan's estimate): B0's sizing match, gate and repeat (1 h), the held-out tables, their repeat and the tuning tables (3.5 h), the boot and the bindings' build | about 5 h | about $7.50; its cap, the other $40 |
+| The bucket while kept: `six-lean-1`'s nine stage files (53 GB) and up to two checkpoints (123 GB), at about $0.02 a GB a month | | about $3.50 a month |
+| **The gate in all** | **about 10.5 h** | **about $16 of the $55 cap**, the bucket on top |
 
-**Suggested cap: $55 for the full run** (after the calibration's $20 cap), so $75 for Phase 8a in
-all. It covers both central estimates to their stop stage, overshoot included, and the gate with
-its repeats; it does not cover the high one. At the cap the run stops and keeps its last
-checkpoint and its strategy file, and going on is Kevin's decision, not the cap's. (The first
-version of this plan suggested $45 and $65; the repeats on fresh seeds in Kevin's gate add about
-$11 of evaluation.)
+A preemption in part 1 costs the step it was in (at most one G3 seat, 10.3 minutes) and the
+restart (about 20 minutes, the files downloaded again): about $0.75, so part 1's cap leaves
+room for about 8. The plan's table of 29 Nov estimated $28 to $54 (central) for the full run:
+0.9 to 18.3 h of training after the calibration, none needed, and 13.5 h for the gate's
+evaluation, of which the arena (3.5 h planned) takes minutes at the measured speed.
+
+**Cap: $55 for the gate, both parts together, as proposed**, for Kevin to approve once before
+part 1 launches. It sits well above the measured part 1 and the estimated part 2. At a part's
+cap its run stops and keeps every result written; going on is Kevin's decision, not the cap's.
 
 Later runs, for scale (dense layout, central speed, W2's rate): `six-rich` about 2,700 core hours,
 42 hours on a c4a-highcpu-64 ($64); `six-wide` about 6,650, 104 hours on a c4a-standard-64

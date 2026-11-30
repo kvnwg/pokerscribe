@@ -15,7 +15,15 @@
 - ``table-match --strategies A,B --deals N --seed S``: a report as the binary's, agent 1 (the
   one seat) winning 4 bb/100 a doubling of iterations over agent 0, the main figure's sd a deal
   460 bb/100 and AIVAT's 285, every decision corrected. A file not there: exit 1.
+  FAKE_NOISE scales the luck in both figures (default 1; 0 gives the edge exactly),
+  FAKE_AIVAT_BIAS is added to agent 1's AIVAT figure (default 0), and FAKE_STRENGTH=ITS:X,...
+  adds X bb/100 to the file of ITS iterations (a checkpoint that plays worse than the trend).
 - ``respond`` and ``respond-value``: BR6's lines; the response file is written, then read.
+  ``respond-value`` wins 150 bb/100 with an SE of 4, or FAKE_VALUES=ITS:BB,... against the file
+  of ITS iterations, with an SE of FAKE_VALUE_SE. FAKE_HOLD_RESPOND=MARKER: while the file
+  MARKER exists, ``respond --seat K`` for the K it holds deletes it and waits a minute (for a
+  SIGTERM while BR6 trains: the job must kill it).
+- FAKE_LOG=FILE: every command's arguments, appended to FILE as a JSON line.
 - FAKE_FAIL_ONCE=COMMAND:MARKER: COMMAND (``train``, ``table-match``, ``respond``,
   ``respond-value``) exits 3 while the file MARKER exists, which it deletes (so it fails once).
 - FAKE_HOLD_IN=FOLDER: the trainer in the checkpoint folder named FOLDER waits after loading
@@ -222,10 +230,12 @@ def table_match(args):
     lineup = [1, 0, 0, 0, 0, 0]
     its = [iterations_of(p) for p in paths]
     rng = random.Random(f"{seed}-{deals}-{its}")
-    edge = 4.0 * math.log2(its[1] / its[0])
+    strength = by_iterations("FAKE_STRENGTH", 0.0)
+    edge = 4.0 * math.log2(its[1] / its[0]) + strength(its[1]) - strength(its[0])
     se, ase = 460 / math.sqrt(deals), 285 / math.sqrt(deals)
-    main = edge + rng.gauss(0, se)
-    aivat = edge + rng.gauss(0, ase)
+    noise = float(os.environ.get("FAKE_NOISE", 1))
+    main = edge + noise * rng.gauss(0, se)
+    aivat = edge + noise * rng.gauss(0, ase) + float(os.environ.get("FAKE_AIVAT_BIAS", 0))
     names = [f"{i}:{os.path.basename(p)}" for i, p in enumerate(paths)]
     results = []
     for i in (0, 1):
@@ -257,6 +267,13 @@ def respond(args):
     if not os.path.exists(o["strategy"]):
         return 1
     seconds = float(o["seconds"])
+    hold = os.environ.get("FAKE_HOLD_RESPOND")
+    if hold and os.path.exists(hold):
+        with open(hold) as f:
+            held = f.read().strip()
+        if held == o.get("seat"):
+            os.unlink(hold)
+            time.sleep(60)
     time.sleep(0.05)
     with open(o["out"], "w") as f:
         json.dump({"response_to": o["strategy"], "seat": o.get("seat")}, f)
@@ -275,15 +292,31 @@ def respond_value(args):
     with open(o["response"]) as f:
         json.load(f)
     hands = int(o.get("hands", 1_000_000))
+    seat = int(o["seat"]) if o.get("seat") else None
+    bb = by_iterations("FAKE_VALUES", 150.0)(iterations_of(o["strategy"]))
+    se = float(os.environ.get("FAKE_VALUE_SE", 4.0))
+    by_seat = [[0.0, None, 0]] * 6
+    by_seat[seat or 0] = [bb, se, hands]
     say({"command": "respond-value", "strategy": o["strategy"], "response": o["response"],
-         "seat": int(o["seat"]) if o.get("seat") else None, "seed": int(o.get("seed", 8401)),
-         "value": {"bb_per_100": 150.0, "std_err": 4.0, "hands": hands,
-                   "by_seat": [[150.0, 4.0, hands]] + [[0.0, None, 0]] * 5},
+         "seat": seat, "seed": int(o.get("seed", 8401)),
+         "value": {"bb_per_100": bb, "std_err": se, "hands": hands, "by_seat": by_seat},
          "seconds": 0.03})
     return 0
 
 
+def by_iterations(name, default):
+    """FAKE_<name>=ITS:X,...: X for the file of ITS iterations, else ``default``."""
+    out = {}
+    for part in filter(None, os.environ.get(name, "").split(",")):
+        its, x = part.split(":")
+        out[int(its)] = float(x)
+    return lambda its: out.get(its, default)
+
+
 def main(argv):
+    if os.environ.get("FAKE_LOG"):
+        with open(os.environ["FAKE_LOG"], "a") as f:
+            f.write(json.dumps(argv) + "\n")
     if argv and argv[0].startswith("--"):
         return trainer(argv)
     cmd = {"table-match": table_match, "respond": respond, "respond-value": respond_value}

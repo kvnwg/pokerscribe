@@ -510,6 +510,87 @@ def test_phase8_calibration_settings_example(tmp_path):
     assert imported and imported <= set(sys.stdlib_module_names) | {"__future__"}
 
 
+def test_phase8_gate1_settings_example(tmp_path):
+    """docs/research/runs/phase8/cloud-gate1.env.example: the gate's part 1 as a run of its own
+    (its cost and cap count part 1 only) on the calibration's machine, disk speed and prices,
+    with the gate job as the trainer. It loads, names no project, bucket or account, has no cap
+    until Kevin sets one, ships the job with the calibration's runner, gate.json, the tables and
+    the three calibration results gate.json names, reuses exactly the four gate files from
+    six-lean-1, keeps every result as an artifact (never a stage file or a response), and the
+    job uses only the standard library and the calibration job."""
+    import ast
+    import fnmatch
+    from tools.calibration import job as cal
+    from tools.phase8_gate import job
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(settings.__file__)))
+    folder = os.path.join(repo, "docs", "research", "runs", "phase8")
+    with open(os.path.join(folder, "cloud-gate1.env.example"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(folder, "cloud-calibration.env.example"), encoding="utf-8") as f:
+        calibration = settings.parse_env_file(f.read())
+    with open(os.path.join(folder, "gate.json"), encoding="utf-8") as f:
+        gate = json.load(f)
+    values = settings.parse_env_file(text)
+    assert set(values) <= set(settings.SPEC)
+    assert values["PROJECT"] == "" and values["BUDGET_USD"] == ""
+    assert values["BUCKET"] == "" and values["SERVICE_ACCOUNT"] == ""
+    assert "@" not in text
+    same = ("REGION", "ZONE", "ZONES", "MACHINE_TYPE", "PROVISIONING", "PREEMPTION_NOTICE_SECONDS",
+            "SPOT_PRICE_PER_HOUR", "STANDARD_PRICE_PER_HOUR", "SPOT_IP_PRICE_PER_HOUR",
+            "DISK_PRICE_PER_GB_MONTH", "DISK_IOPS_PRICE_PER_MONTH",
+            "DISK_THROUGHPUT_PRICE_PER_MONTH", "DISK_TYPE", "DISK_IOPS", "DISK_THROUGHPUT_MBPS",
+            "BUDGET_MARGIN_MINUTES", "TRAINER_MODE", "TRAINER_CARGO_BIN", "TRAINER_CARGO_PACKAGE")
+    assert {k: values[k] for k in same} == {k: calibration[k] for k in same}
+    assert values["RUN_NAME"] != calibration["RUN_NAME"] == "six-lean-1"
+    tables = tmp_path / "k200"
+    tables.mkdir()
+    (tables / "river.abs").write_bytes(b"r")
+    filled = (text.replace("PROJECT=\n", "PROJECT=test-project\n")
+              .replace("BUCKET=\n", "BUCKET=test-bucket\n")
+              .replace("TRAINER_FILES=~/abstraction/k200,docs/", f"TRAINER_FILES={tables},{repo}/docs/")
+              .replace(",docs/research/", f",{repo}/docs/research/")
+              .replace("TRAINER_CONFIG=docs/", f"TRAINER_CONFIG={repo}/docs/"))
+    uncapped = tmp_path / "uncapped.env"
+    uncapped.write_text(filled)
+    assert settings.load(str(uncapped), environ={}).problems(for_launch=False) == [
+        "BUDGET_USD is not set (the hard cap is required)"]
+    capped = tmp_path / "cloud.env"
+    capped.write_text(filled.replace("BUDGET_USD=\n", "BUDGET_USD=15\n"))
+    s = settings.load(str(capped), environ={})
+    assert s.problems(for_launch=False) == []
+    assert s.problems(for_launch=True) == []
+    assert s.TRAINER_PYTHON_MODULE == "tools.phase8_gate.job"
+    assert s.python_packages() == ["tools/phase8_gate", "tools/calibration"]
+    # gate.json names the three calibration results where TRAINER_FILES puts them.
+    names = {os.path.basename(p.rstrip("/")) for p in s.trainer_files()}
+    refs = settings.bundle_file_refs(os.path.join(folder, "gate.json"))
+    assert refs == sorted(gate["inputs"].values())
+    assert {r[len(settings.VM_FILES) + 1:] for r in refs} | {"k200"} == names
+    # The gate files, and only they, from the calibration's run.
+    assert s.reuse_artifacts == [{"run": "six-lean-1", "pattern": cal.stage_name(f)}
+                                 for f in gate["checkpoints"]["files"]]
+    # The results are artifacts (a new machine gets them back), never checkpoints; the reused
+    # stage files and the BR6 responses are not artifacts of this run.
+    results = [job.JOB, job.PLAN, job.PEAKS, job.IDENTICAL, job.AGREEMENT, job.AIVAT, job.G1,
+               job.G1_REPEAT, job.REVERSED, job.SUMMARY, job.SUMMARY_MD,
+               job.g2_name(64_000_000, False), job.g2_name(1_024_000_000, True),
+               job.g3_name(16_000_000, 1, 0), job.g3_name(1_024_000_000, 2, 5)]
+    for name in results:
+        assert any(fnmatch.fnmatch(name, p) for p in s.artifact_patterns), name
+        assert not fnmatch.fnmatch(name, s.CHECKPOINT_PATTERN), name
+    for name in ("strategy-16000000.bps", "response.bps", "stages.jsonl"):
+        assert not any(fnmatch.fnmatch(name, p) for p in s.artifact_patterns), name
+    assert sup.is_temporary(f".{job.SUMMARY}.tmp")
+    with open(job.__file__, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    imported |= {n.module for n in ast.walk(tree)
+                 if isinstance(n, ast.ImportFrom) and n.module and n.level == 0}
+    assert "tools.calibration.job" in imported
+    assert {m.split(".")[0] for m in imported - {"tools.calibration.job"}} <= \
+        set(sys.stdlib_module_names) | {"__future__"}
+
+
 # --- checkpoint names, restore, retention --------------------------------------------------------
 
 def test_checkpoint_object_round_trip():

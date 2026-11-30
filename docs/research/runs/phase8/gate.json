@@ -1,0 +1,28 @@
+{
+ "format": "phase8-gate1/1",
+ "inputs": {
+  "stages": "/opt/pscloud/bundle/files/stages.jsonl",
+  "sizing": "/opt/pscloud/bundle/files/calibration-arena-sizing.json",
+  "br6": "/opt/pscloud/bundle/files/calibration-br6.json"
+ },
+ "checkpoints": {"first": 16000000, "every": 4, "stop_change": 0.08,
+                 "files": [16000000, 64000000, 256000000, 1024000000],
+                 "certified": 1024000000, "middle": 256000000},
+ "arena": {"threads": 0},
+ "aivat_check": {
+  "identical": {"file": 64000000, "deals": 20000, "seed": 8601},
+  "agreement": {"file": 256000000, "against": 64000000, "deals": 50000, "seed": 8651},
+  "within_se": 2.0
+ },
+ "sizing": {"file": 64000000, "against": 16000000, "deals": 4000, "seed": 8001,
+            "edge": 3.0, "z": 2.5, "round_to": 1000, "at_least": 20000,
+            "deals_on_aivat": 46000, "deals_on_main": 96000},
+ "g1": {"seed": 8101, "repeat_seed": 8151, "z": 2.5},
+ "g2": {"seed": 8101, "repeat_seed": 8151, "z": -2.5},
+ "reversed": {"seed": 8101},
+ "g3": {"seats": [0, 1, 2, 3, 4, 5], "seconds": 600, "threads": 0,
+        "train_seed": 1, "value_seed": 8401, "repeat_train_seed": 2, "repeat_value_seed": 8451,
+        "hands": 1000000,
+        "hands_rule": {"at": 1000000, "target_se": 2.0, "round_to": 1000000},
+        "z": 2.5}
+}
