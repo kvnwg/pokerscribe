@@ -692,6 +692,13 @@ def _beside_seat_text(b: TextBox, seats: List[Seat]) -> bool:
             h = max(b.h, t.h)
             if abs(b.cy - t.cy) < 0.6 * h and max(b.x - t.right, t.x - b.right) < 3.0 * h:
                 return True
+        # a level badge on the picture's rim, at the nameplate's top corner (GGPoker-style
+        # clients): a bare short number whose bottom touches the top of the name
+        t = s.label
+        if t is not None and t is not b and re.fullmatch(r"\s*\d{1,3}\s*\W?\s*", b.text):
+            h = max(b.h, t.h)
+            if -0.3 * h <= t.y - b.bottom <= 1.0 * h and max(b.x - t.right, t.x - b.right) < 1.5 * h:
+                return True
     return False
 
 
