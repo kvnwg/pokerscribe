@@ -1,0 +1,176 @@
+{
+ "plan": "docs/research/runs/phase9/dryrun/plan.json",
+ "plan_sha256": "ab6c1b0176ea1155293a4a692481c3f43fb3a03d2c40c76d42c6d8ff5f6be6fa",
+ "manifest_sha256": "a8f547f62862e54206e2d5ec0878e25226ae96c255b6f773c1799fec1bdc6ef2",
+ "t_arrays": {
+  "data_sha256": "a8f547f62862e54206e2d5ec0878e25226ae96c255b6f773c1799fec1bdc6ef2",
+  "kind": "turn",
+  "meta": [
+   "index",
+   "set",
+   "source",
+   "turn",
+   "iterations",
+   "exploitability_ppm",
+   "origin",
+   "key"
+  ],
+  "naming": "standard (valuenet::standard_row)",
+  "prune": 0.001,
+  "rows": {
+   "noise": 50,
+   "test": 500,
+   "train": 2499
+  },
+  "without_labels": 1
+ },
+ "t": {
+  "sizes": {
+   "S": {
+    "parameters": 704988,
+    "train_rows": 2240,
+    "validation_rows": 259,
+    "best_epoch": 117,
+    "best_validation_loss": 0.04528180286460904,
+    "validation_error": 0.0800265504589269,
+    "seconds": 10.173,
+    "epochs": 128,
+    "data_sha256": "77f173d43e3c0ecac2321bb8fb9bbb770e533b6256e140b5f80480b3d6f51211"
+   },
+   "M": {
+    "parameters": 1505884,
+    "train_rows": 2240,
+    "validation_rows": 259,
+    "best_epoch": 118,
+    "best_validation_loss": 0.042979225338421835,
+    "validation_error": 0.07654911408617646,
+    "seconds": 12.703,
+    "epochs": 129,
+    "data_sha256": "77f173d43e3c0ecac2321bb8fb9bbb770e533b6256e140b5f80480b3d6f51211"
+   }
+  },
+  "chosen": "M"
+ },
+ "curve": {
+  "size": "M",
+  "first": 1200,
+  "rows_first": 1072,
+  "rows_all": 2240,
+  "loss_first": 0.04672046750500811,
+  "loss_all": 0.042979225338421835,
+  "drop": 0.08007715603841603
+ },
+ "t_test": {
+  "net": "/root/p9dry/out/t-M.psvnet",
+  "set": "t-test",
+  "rows": 500,
+  "error": 0.08443789155329663,
+  "se": 0.004780903532898456
+ },
+ "noise": {
+  "examples": 50,
+  "mean": 8.590151054740644e-05,
+  "max": 0.00038047928125942604
+ },
+ "f_arrays": {
+  "best_response": true,
+  "meta": [
+   "index",
+   "set",
+   "source",
+   "turn",
+   "iterations",
+   "exploitability_ppm",
+   "origin",
+   "key"
+  ],
+  "naming": "NAME-v: the states' own; NAME-x/y/m: standard",
+  "net_file": "/root/p9dry/out/t-M.psvnet",
+  "prune": 0.001,
+  "rows": 22589,
+  "states": {
+   "/root/p9dry/work/pool-train.pbs": "20cea1f3c93397ce9a21ac9f38c53448fdd146f8f7cf6f558331de897d1fc795",
+   "/root/p9dry/work/random-train-6361-000.pbs": "9988f54659f273679b3d67a1265d5a37328643c1738480c6b5e04c49207046d1",
+   "/root/p9dry/work/random-train-6361-001.pbs": "7f3fbeb0d6eb43b0eef9f261ddaf6985835886815e212a1d3065b5c423f7ba1e",
+   "/root/p9dry/work/random-train-6361-002.pbs": "c3e61380fb279f2257784bafa2d547ea9b32be4b187006e4a6f065160d275622",
+   "/root/p9dry/work/random-train-6361-003.pbs": "9b69b34ba37ccb13eafc851a11ebf7c46493f698eb5dd2cbef58f5a76eab7286"
+  }
+ },
+ "f": {
+  "sizes": {
+   "S": {
+    "parameters": 704988,
+    "train_rows": 20244,
+    "validation_rows": 2345,
+    "best_epoch": 177,
+    "best_validation_loss": 0.0005671607947671585,
+    "validation_error": 0.0010200257514897827,
+    "seconds": 120.191,
+    "epochs": 188,
+    "data_sha256": "a7f4afd251c6e97f32f5baaf861f14f79fe1323e11a516cfde0a715a87739fed"
+   },
+   "M": {
+    "parameters": 1505884,
+    "train_rows": 20244,
+    "validation_rows": 2345,
+    "best_epoch": 191,
+    "best_validation_loss": 0.0003485655011207091,
+    "validation_error": 0.0006331712855666361,
+    "seconds": 177.163,
+    "epochs": 200,
+    "data_sha256": "a7f4afd251c6e97f32f5baaf861f14f79fe1323e11a516cfde0a715a87739fed"
+   }
+  },
+  "chosen": "M"
+ },
+ "o1": {
+  "best_lane_error": 0.08474452812442461,
+  "data_sha256": "a8f547f62862e54206e2d5ec0878e25226ae96c255b6f773c1799fec1bdc6ef2",
+  "difference": 0.027993834487187612,
+  "f_error": 0.1222909668023304,
+  "lane_errors": [
+   0.09429713231514274,
+   0.09476193842003046,
+   0.09542534327313194,
+   0.09726369191382217,
+   0.09490727012095704,
+   0.09533874796496095,
+   0.09574886789646414,
+   0.09880529494136751,
+   0.094496237214218,
+   0.09500056346293709,
+   0.09388334689904769,
+   0.09953605208247025,
+   0.09654140234466113,
+   0.09746487810698078,
+   0.1014141097320099,
+   0.09842134092040013
+  ],
+  "net": {
+   "activation": "relu",
+   "data_sha256": "a7f4afd251c6e97f32f5baaf861f14f79fe1323e11a516cfde0a715a87739fed",
+   "format": 1,
+   "hidden": [
+    256,
+    256,
+    256
+   ],
+   "inputs": 2705,
+   "kind": "flop_end",
+   "note": "flop_end 256,256,256, seed 6352, 20244 training rows of /root/p9dry/work/arrays/f-train",
+   "outputs": 2652,
+   "suit_renaming": 1,
+   "weights_sha256": "1993dfdf279d62009d24ac67782efcf043df2f35e5598014e62427340c93e04c"
+  },
+  "passes": false,
+  "reading": "F's error less lane 0's, paired over the states; passes at z <= -2.5",
+  "sd": 0.0745100153542975,
+  "se": 0.004301837742212681,
+  "states": 300,
+  "z": 6.507412916227003
+ },
+ "next": {
+  "o1": "fails",
+  "then": "stop the value-network line: O1 failed and the learning curve is flat (8.0% drop); back to Kevin"
+ }
+}

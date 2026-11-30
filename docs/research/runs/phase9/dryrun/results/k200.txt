@@ -1,0 +1,9 @@
+river: building, 200 buckets, 4 threads
+river: 123156254 hands in 200 buckets, 60.8 s (features 13.9, seeding 0.5, 50 iterations 30.4, all hands 15.4, rest 0.4), peak memory 2942 MB, 123332276 bytes, checksum e7ff8e349b9587b6, cost 0.03613, full comparisons 100.0%
+  wrote /root/abstraction/k200/river.abs
+turn: building, 200 buckets, 4 threads
+turn: 13960050 hands in 200 buckets, 297.1 s (features 13.3, seeding 5.4, 47 iterations 233.4, all hands 44.5, rest 0.4), peak memory 2942 MB, 14289343 bytes, checksum e8f2df9a3d04e8b8, cost 0.23713, full comparisons 2.7%
+  wrote /root/abstraction/k200/turn.abs
+flop: building, 200 buckets, 4 threads
+flop: 1286792 hands in 200 buckets, 62.5 s (features 1.6, seeding 5.2, 25 iterations 53.0, all hands 2.6, rest 0.0), peak memory 2942 MB, 1449675 bytes, checksum 7e143f5b92504f9b, cost 0.16714, full comparisons 3.2%
+  wrote /root/abstraction/k200/flop.abs

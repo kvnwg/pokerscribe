@@ -182,6 +182,52 @@ def test_a_second_run_does_nothing_again(stage1_out):
     assert before == after
 
 
+ENGINE = """#!/bin/sh
+# A stand-in for the engine's search: progress on standard error, the answer on standard
+# output. It waits for the log to have its first line before it ends, so the test fails if
+# the lines reach the log only after the command is over.
+echo '{"event": "started", "step": "leaf"}' >&2
+echo 'not json' >&2
+n=0
+while [ ! -f "$SEEN" ]; do
+  n=$((n + 1)); [ $n -gt 200 ] && { echo 'the log never had the line' >&2; exit 9; }
+  sleep 0.05
+done
+[ "$1" = broken ] && { echo 'it broke' >&2; exit 3; }
+echo '{"rows": 3}'
+"""
+
+
+def test_the_engines_progress_reaches_the_log_while_it_runs(tmp_path, monkeypatch):
+    # The dry run found the data job silent for its two hours: its progress lines were held
+    # until the command ended.
+    engine = tmp_path / "engine"
+    engine.mkdir()
+    (engine / "search").write_text(ENGINE)
+    (engine / "search").chmod(0o755)
+    seen = tmp_path / "seen"
+    monkeypatch.setenv("SEEN", str(seen))
+    lines = []
+
+    def log(line):
+        lines.append(json.loads(line))
+        if "engine" in lines[-1]:
+            seen.touch()
+
+    run = stage1.Run(small_plan(tmp_path), tmp_path / "work", tmp_path / "out", engine, threads=2, log=log)
+    assert run.search("netdata", "--out", "x") == '{"rows": 3}\n'
+    assert lines[0]["run"].endswith("search netdata --out x --threads 2")
+    assert [x["engine"] for x in lines[1:]] == [{"event": "started", "step": "leaf"}, "not json"]
+    assert all("time" in x for x in lines)
+
+    seen.unlink()
+    lines.clear()
+    with pytest.raises(RuntimeError) as e:
+        run.search("broken")
+    assert "exited 3" in str(e.value) and "not json\nit broke" in str(e.value)
+    assert lines[-1]["engine"] == "it broke"
+
+
 def tampered(stage1_out, tmp_path, change) -> list:
     tmp, plan, _ = stage1_out
     out = tmp_path / "out"
