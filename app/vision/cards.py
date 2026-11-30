@@ -75,6 +75,9 @@ LIGHT_V = 175
 LIGHT_S = 60
 
 
+SOLID_FACE = 0.8  # contour area over hull area: a card face with things stuck to it
+
+
 def light_mask(hsv: np.ndarray) -> np.ndarray:
     return ((hsv[..., 2] >= LIGHT_V) & (hsv[..., 1] <= LIGHT_S)).astype(np.uint8) * 255
 
@@ -111,6 +114,19 @@ def find_cards(img: np.ndarray, min_height: int = 22, is_pip: Optional[PipTest] 
         if not 0.42 <= w / float(h) <= 3.2:
             continue
         found = _cards_in_blob(img, hsv, hull, (x, y, w, h), is_pip, _outside_color(img, hull, (x, y, w, h)))
+        if not found:
+            # thin light bits stuck to the cards (a crown or sparkles over the hole cards on
+            # GGPoker) stretch the hull over dark felt and the outline check fails: retry with
+            # them trimmed off the filled shape (the face itself is kept whole)
+            # (and a light shape that is solid is a face even where its outline is hidden)
+            solid = cv2.contourArea(cnt) >= SOLID_FACE * cv2.contourArea(hull)
+            hull2, rect2, solidity2 = _trimmed(cnt, (x, y, w, h))
+            if hull2 is not None:
+                hull, (x, y, w, h) = hull2, rect2
+                hull_area = cv2.contourArea(hull)
+                solid = solidity2 >= SOLID_FACE
+            if hull2 is not None or solid:
+                found = _cards_in_blob(img, hsv, hull, (x, y, w, h), is_pip, _outside_color(img, hull, (x, y, w, h)), solid)
         for c in found:
             c.blob_fill = round(hull_area / float(w * h), 3)
         cards.extend(found)
@@ -120,6 +136,26 @@ def find_cards(img: np.ndarray, min_height: int = 22, is_pip: Optional[PipTest] 
         tallest = max(c.blob_box[3] for c in cards)
         cards = [c for c in cards if c.blob_box[3] >= 0.4 * tallest]
     return sorted(cards, key=lambda c: (c.box[0], c.box[1]))
+
+
+def _trimmed(cnt: np.ndarray, rect: Box):
+    """The blob's filled shape with thin protrusions opened away: (hull, rect, solidity), or
+    (None, None, 0) when nothing changes or too little is left."""
+    x, y, w, h = rect
+    filled = np.zeros((h, w), np.uint8)
+    cv2.drawContours(filled, [cnt - np.array([[x, y]])], -1, 255, thickness=-1)
+    k = max(3, int(round(h / 10.0)))
+    opened = cv2.morphologyEx(filled, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    cs, _ = cv2.findContours(opened, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not cs:
+        return None, None, 0.0
+    c = max(cs, key=cv2.contourArea)
+    bx, by, bw, bh = cv2.boundingRect(c)
+    if (bx, by, bw, bh) == (0, 0, w, h) or bh < 0.6 * h:
+        return None, None, 0.0
+    hull = cv2.convexHull(c)
+    solidity = cv2.contourArea(c) / max(1.0, cv2.contourArea(hull))
+    return hull + np.array([[x, y]]), (x + bx, y + by, bw, bh), solidity
 
 
 def _outside_color(img: np.ndarray, hull: np.ndarray, rect: Box, pad: int = 4) -> Optional[np.ndarray]:
@@ -135,7 +171,8 @@ def _outside_color(img: np.ndarray, hull: np.ndarray, rect: Box, pad: int = 4) -
 
 
 def _cards_in_blob(img: np.ndarray, hsv: np.ndarray, cnt: np.ndarray, rect: Box,
-                   is_pip: Optional[PipTest] = None, outside: Optional[np.ndarray] = None) -> List[CardGlyphs]:
+                   is_pip: Optional[PipTest] = None, outside: Optional[np.ndarray] = None,
+                   solid: bool = False) -> List[CardGlyphs]:
     x, y, w, h = rect
     sub = img[y : y + h, x : x + w]
     sub_hsv = hsv[y : y + h, x : x + w]
@@ -148,7 +185,9 @@ def _cards_in_blob(img: np.ndarray, hsv: np.ndarray, cnt: np.ndarray, rect: Box,
         return []
     band_px = max(2, int(round(min(w, h) / 30.0)))
     band = (blob > 0) & ~(cv2.erode(blob, np.ones((3, 3), np.uint8), iterations=band_px) > 0)
-    if not _outline_is_light(band, (val >= LIGHT_V - 25) & (sat <= LIGHT_S + 25)):
+    if not solid and not _outline_is_light(band, (val >= LIGHT_V - 25) & (sat <= LIGHT_S + 25)):
+        # (a solid light shape is a face even with its outline hidden: a badge, a flag and the
+        # nameplate over the bottom of GGPoker's hole cards. White text is far from solid.)
         return []
     face_v = float(np.median(val[is_light]))
     face_s = float(np.median(sat[is_light]))

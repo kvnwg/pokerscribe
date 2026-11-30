@@ -439,7 +439,7 @@ def _find_seats(res: LayoutResult, boxes, used, text_h) -> None:
     amounts = [(b, a) for b, a in amounts if a is not None]
     all_in = [b for b in boxes if id(b) not in used and re.fullmatch(r"(?i)\s*all[\s-]?in\s*", b.text)]
     labels = [b for b in boxes if id(b) not in used and parse_amount(b.text) is None and b not in all_in
-              and re.search(r"[A-Za-z0-9]", b.text)]
+              and re.search(r"[A-Za-z0-9]", b.text) and not _logo_text(b, text_h)]
     pairs = []
     # "All in" can also stand where the name was (clients that show the last action there)
     for lab in labels + all_in:
@@ -678,6 +678,17 @@ def _assign_bets(res: LayoutResult, boxes, used, W, H, image: Optional[np.ndarra
         used.add(id(b))
 
 
+LOGO_RE = re.compile(r"(?i)^\W*(c?gg\s*poker|g\s*poker|natural\s*8|pokerstars|partypoker|888\s*poker|wpt\s*global|"
+                     r"acr\s*poker|coinpoker|winamax|unibet|ggnetwork)\W*$")
+
+
+def _logo_text(b: TextBox, text_h: float) -> bool:
+    """The site's logo printed on the felt ("GGPOKER" in the middle of the table): never a name.
+    Logo lettering is much taller than the names and stacks; known brand words are caught at
+    any size."""
+    return bool(LOGO_RE.match(b.text)) or (text_h > 0 and b.h > 1.7 * text_h and not re.search(r"\d", b.text))
+
+
 def _beside_seat_text(b: TextBox, seats: List[Seat]) -> bool:
     """On the same line as a seat's name or stack and next to it: part of the nameplate
     (a player level, a rank), never a bet. Bets lie apart, toward the middle. An amount with a
@@ -912,6 +923,9 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
             if any(t is not None and abs(ay0 + ch / 2 - t.cy) <= 0.5 * t.h and ch <= 1.3 * t.h
                    for t in (s.label, s.stack_box)):
                 continue  # as tall as the text, on the name's or the stack's line: a badge
+            if any(re.fullmatch(r"\s*\d{1,3}\s*\W?\s*", b.text) and abs(ay0 + ch / 2 - b.cy) <= 0.5 * b.h
+                   and ch <= 1.4 * b.h and abs(ax0 + cw / 2 - b.cx) < 8 * text_h for b in boxes):
+                continue  # as tall as a level badge, on its line: the country flag across the picture (GGPoker)
             # chips are round; card backs are rectangles
             circ = 4 * math.pi * cv2.contourArea(c) / (cv2.arcLength(c, True) ** 2 + 1e-6)
             if circ > 0.84 and 0.8 < aspect < 1.25:
