@@ -122,7 +122,10 @@ class TableRecognizer:
 
         positions: Dict[int, str] = {}
         if lay.button_seat is not None and len(lay.seats) >= 2:
-            positions = assign_positions(list(range(len(lay.seats))), lay.button_seat)
+            try:
+                positions = assign_positions(list(range(len(lay.seats))), lay.button_seat)
+            except ValueError:  # more seats than position names (11 or more): positions unknown,
+                positions = {}  # the rest of the table is still read
         pos_conf = lay.button_conf * 0.95
 
         # If this client shows bet amounts (some seat has one), a seat without one has bet
@@ -155,9 +158,13 @@ class TableRecognizer:
                     p.in_hand = Field.auto(True, 0.95, T)
             elif s.action is not None and s.action.kind == "fold":
                 p.in_hand = Field.auto(False, max(0.75, s.action_conf), T)
+            elif s.has_cards is False and (s.action is not None or s.live_tag):
+                # no backs seen, but it acted or posted (a tag): in the hand
+                p.in_hand = Field.auto(True, max(0.75, s.action_conf), T)
             elif s.has_cards is not None:
                 p.in_hand = Field.auto(s.has_cards, s.cards_conf, T)
-            elif s.action is not None or (s.bet is not None and s.bet.value > 0):
+            elif s.action is not None or s.live_tag:
+                # (chips in front alone are not enough: a blind who folded leaves them there)
                 p.in_hand = Field.auto(True, 0.75, T)
             if i in positions:
                 p.position = Field.auto(positions[i], pos_conf, T)

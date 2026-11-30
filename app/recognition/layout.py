@@ -33,6 +33,8 @@ from .amounts import CURRENCY, Amount, first_amount, has_blinds_label, parse_amo
 ACTION_RE = re.compile(r"^\s*(fold|folds|check|checks|call|calls|bet|bets|raise\s*to|raises|raise|all[\s-]?in|allin)(?![a-z])", re.I)
 PRE_ACTION_RE = re.compile(r"(check\s*/\s*fold|call\s*any|fold\s*to\s*any|check\s*/\s*call|fold\s*/\s*check|auto[\s-]?(check|fold|call))", re.I)
 POT_RE = re.compile(r"\b(total\s*)?pot\b", re.I)  # "Total pot", and "Totalpot" when OCR drops the space
+# tags that say a player is in the hand without being an action we model (posting a blind)
+LIVE_TAG_RE = re.compile(r"^\s*(small\s*blind|big\s*blind|straddle|posts?\b|posted\b)", re.I)
 STATUS_RE = re.compile(r"(sitting\s*out|sit\s*out|empty\s*seat|open\s*seat|seat\s*open|disconnected|reserved|join)", re.I)
 # "# 357,618,379", "Hand #123456789", "Hand ID: 12345678": a new number means a new hand
 HAND_ID_RE = re.compile(r"(?:\bhand\b[^#\d]{0,6})?#\s*(\d[\d,.\s]{4,}\d)|\bhand\s*(?:id|no\.?|number)?\s*:?\s*(\d{6,})", re.I)
@@ -60,6 +62,7 @@ class Seat:
     is_hero: bool = False
     angle: float = 0.0
     name: str = ""
+    live_tag: Optional[str] = None  # "Small blind", "Big blind": in the hand, no action read
 
     @property
     def box(self) -> Tuple[int, int, int, int]:
@@ -200,7 +203,10 @@ def analyse(image: np.ndarray, readings: List[CardReading], boxes: List[TextBox]
     _find_hand_id(res, boxes, used)
     for b in boxes:
         # A level, a countdown or "Seat" drawn on a player's picture, or in a badge on its
-        # rim, is never a name, a stack or a bet.
+        # rim, is never a name, a stack or a bet. An action tag on the picture's edge ("CALL",
+        # "SMALL BLIND") stays free: it is that seat's last action.
+        if ACTION_RE.match(b.text) or LIVE_TAG_RE.match(b.text):
+            continue
         if _on_picture(b, res.pictures, med_text_h) or any(
                 x - 0.3 * b.h <= b.cx <= x + w + 0.3 * b.h and y - 0.3 * b.h <= b.cy <= y + h + 0.3 * b.h
                 for _, (x, y, w, h) in badges):
@@ -512,19 +518,49 @@ def _find_seats(res: LayoutResult, boxes, used, text_h) -> None:
                 s.name = ""
         used.add(id(s.label))
         used.add(id(s.stack_box))
-    # action badges near a nameplate ("Bet 60" above the name)
+    # An action tag just under another player's plate ("CALL" in a pill) paired with the bet
+    # in front of that player looks like a seat of its own: it is that player's action, and
+    # the amount is their bet.
+    for t in [x for x in res.seats if x.action is not None and not x.name]:
+        owners = [o for o in res.seats if o is not t and o.name and abs(o.box[0] + o.box[2] / 2 - t.label.cx) < 0.6 * o.box[2]
+                  and -0.2 * text_h <= t.label.y - (o.box[1] + o.box[3]) <= 2.0 * text_h]
+        if not owners:
+            continue
+        o = min(owners, key=lambda o: t.label.y - (o.box[1] + o.box[3]))
+        if o.action is None:
+            o.action, o.action_conf = t.action, t.action_conf
+        res.seats.remove(t)
+        if t.stack_box is not None:
+            used.discard(id(t.stack_box))
+    # action badges near a nameplate ("Bet 60" above the name, "CALL" in a tag under it)
     for b in boxes:
-        if id(b) in used or not ACTION_RE.match(b.text):
+        live = LIVE_TAG_RE.match(b.text)
+        if id(b) in used or not (ACTION_RE.match(b.text) or live):
             continue
         best, best_d = None, None
         for s in res.seats:
             sx, sy, sw, sh = s.box
-            if sx - 0.4 * sw <= b.cx <= sx + 1.4 * sw and sy - 2.8 * text_h <= b.cy <= sy + sh + 1.5 * text_h:
+            # a tag over the top of the player's picture: the picture of a folded player is
+            # dimmed and often not found, so reach that far without it too
+            top = sy - 3.6 * text_h
+            pic = _seat_picture(res, s, text_h) if res.pictures else None
+            if pic is not None:
+                top = min(top, pic[1] - pic[2] - 1.5 * text_h)
+            if sx - 0.4 * sw <= b.cx <= sx + 1.4 * sw and top <= b.cy <= sy + sh + 2.6 * text_h:
                 d = math.hypot(b.cx - s.center[0], b.cy - s.center[1])
                 if best is None or d < best_d:
                     best, best_d = s, d
-        if best is not None and best.action is None:
-            best.action = Action.parse(b.text)
+        if best is None:
+            continue
+        if live:
+            if best.live_tag is None:
+                best.live_tag = b.text.strip()
+                used.add(id(b))
+        elif best.action is None:
+            a = Action.parse(b.text)
+            if a is None:
+                continue
+            best.action = a
             best.action_conf = round(min(0.95, 0.3 + 0.7 * b.confidence), 3)
             used.add(id(b))
 
@@ -815,6 +851,9 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
             m[max(0, b.y - 3): b.bottom + 3, max(0, b.x - 3): b.right + 3] = False
         if m.any():
             masks.append(cv2.morphologyEx(m.astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)))
+    # action tags ("CALL" in a coloured pill) are no card backs: the pill round each such word
+    tag_zones = [(b.x - 1.2 * text_h, b.y - 0.6 * text_h, b.right + 1.2 * text_h, b.bottom + 0.6 * text_h)
+                 for b in boxes if ACTION_RE.match(b.text) or LIVE_TAG_RE.match(b.text)]
     found_any = False
     for s in res.seats:
         if s.is_hero:
@@ -852,11 +891,17 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
             if cv2.contourArea(c) < 0.8 * rw * rh:
                 continue
             ax0, ay0 = rx0 + cx, ry0 + cy
+            if any(z[0] <= ax0 + cw / 2 <= z[2] and z[1] <= ay0 + ch / 2 <= z[3] for z in tag_zones):
+                continue  # part of an action tag
             if any(math.hypot(ax0 + cw / 2 - px, ay0 + ch / 2 - py) < pr for px, py, pr in res.pictures):
                 continue  # part of a player's picture
             if any(ax0 - 2 <= b.x and b.right <= ax0 + cw + 2 and ay0 - 2 <= b.y and b.bottom <= ay0 + ch + 2
                    for b in boxes):
                 continue  # a coloured badge with a number in it (a level), not cards
+            if any(abs(b.cy - (ay0 + ch / 2)) <= 0.35 * ch and ch <= 1.8 * b.h
+                   and (-4 <= b.x - (ax0 + cw) <= 0.8 * text_h or -4 <= ax0 - b.right <= 0.8 * text_h)
+                   for b in boxes):
+                continue  # the end of a coloured tag round a word ("CALL"): its text was masked out
             if any(t is not None and abs(ay0 + ch / 2 - t.cy) <= 0.5 * t.h and ch <= 1.3 * t.h
                    for t in (s.label, s.stack_box)):
                 continue  # as tall as the text, on the name's or the stack's line: a badge
@@ -1208,6 +1253,9 @@ def _find_acting(res: LayoutResult, image: np.ndarray, boxes: List[TextBox], tex
         vivid &= ~(on_felt & (np.abs(hsv[..., 2].astype(np.int16) - felt_v) < 40))
     for b in boxes:  # coloured text (stacks drawn in yellow, say) is not a highlight
         vivid[max(0, b.y - 2): b.bottom + 2, max(0, b.x - 2): b.right + 2] = False
+        if ACTION_RE.match(b.text) or LIVE_TAG_RE.match(b.text):  # nor is the coloured tag round an action
+            px, py = int(1.2 * text_h), int(0.6 * text_h)
+            vivid[max(0, b.y - py): b.bottom + py, max(0, b.x - px): b.right + px] = False
     # rings round pictures are measured on the whole pictures: one cut out would leave a thin
     # sliver of its edge behind, like a ring
     thin = _thin_parts(vivid) if res.pictures else None

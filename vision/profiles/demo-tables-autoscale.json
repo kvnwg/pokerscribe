@@ -1,0 +1,14 @@
+{
+  "name": "demo-tables-autoscale",
+  "platform": "",
+  "family": "PokerScribe demo tables (drawn, app/tests/demo_table.py)",
+  "description": "Any window size or display scale: reads once, and when the text is far from the size the reader works best at, resizes and reads again.",
+  "crop": null,
+  "scale": "auto",
+  "ignore": [],
+  "max_seats": null,
+  "min_confidence": null,
+  "type_thresholds": {},
+  "verified": {},
+  "notes": "Measured on the benchmark's scaled suite (docs/research/runs/vision/)."
+}

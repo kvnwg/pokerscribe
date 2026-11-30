@@ -186,10 +186,17 @@ def _seat_state(s, hero_has_cards: bool) -> Tuple[Optional[str], float]:
         return ("in_hand", 0.95) if hero_has_cards else (None, 0.0)
     if s.action is not None and s.action.kind == "fold":
         return "folded", max(0.75, float(s.action_conf))
+    live = s.action is not None or getattr(s, "live_tag", None)  # (not chips out: a blind can fold)
+    if s.has_cards is False and live:
+        # no backs seen, but the seat called, raised, posted a blind or has chips out: it is in
+        # the hand (tables that show no backs, or a tag hiding them). Its backs being missing is
+        # weaker evidence than what it did, so in_hand, at the confidence of what was read.
+        return "in_hand", max(0.75, float(s.action_conf or 0.0))
     if s.has_cards is not None:
         return ("in_hand" if s.has_cards else "folded"), float(s.cards_conf)
-    if s.action is not None or (s.bet is not None and s.bet.value > 0):
+    if s.action is not None or getattr(s, "live_tag", None):
         return "in_hand", 0.75
+    # chips in front alone are not enough: a blind who folds leaves them there until the street ends
     return None, 0.0
 
 

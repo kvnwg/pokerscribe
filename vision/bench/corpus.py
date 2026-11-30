@@ -8,6 +8,11 @@ Three suites:
             size, window scale and compression, made from a seed (perturb())
   degraded  the same tables, pixels made worse after drawing: low contrast, blur, noise,
             heavy JPEG (degrade()). The truth does not change.
+  scaled    the same tables shown smaller or bigger after drawing (a window resized, a HiDPI
+            screenshot, a phone screen): 0.5x, 0.75x, 1.5x, 2x. The truth's places scale with it.
+  wild      what broke on outside screenshots, drawn (1 Dec 2026): action tags under the plate or
+            over the picture with and without card backs, a points bar, 11 seats. These were used
+            to fix those bugs, so they are reproductions, not held out.
 
 Each item is (name, image, truth); truth follows pokerscribe_vision/evaluation.py. Tables are
 random but within what a client shows (bets not above stacks, blinds before the flop, one
@@ -24,10 +29,11 @@ import numpy as np
 
 from app.tests.demo_table import Layout, SeatView, TableView, _shown_name, amount_text, layouts, render
 
-NAMES = ["You", "Marlow", "Quinn", "Jasper", "Rhea", "Toby", "Ines", "Otto", "Pia", "Sven"]
+NAMES = ["You", "Marlow", "Quinn", "Jasper", "Rhea", "Toby", "Ines", "Otto", "Pia", "Sven", "Wren", "Yara"]
 RANKS, SUITS = "23456789TJQKA", "shdc"
 DECK = [r + s for r in RANKS for s in SUITS]
 DEGRADATIONS = ("lowcontrast", "blur", "noise", "jpeg40")
+SCALES = (0.5, 0.75, 1.5, 2.0)
 
 Item = Tuple[str, np.ndarray, dict]
 
@@ -99,9 +105,13 @@ def random_view(rng: random.Random, lay: Layout, hand_no: int) -> TableView:
     tags = {}
     for i in range(n):
         s = SeatView(NAMES[i], round(stacks[i], 2), round(bets[i], 2), has_cards=i not in folded, all_in=i in all_in)
-        if lay.action_tags and i != 0 and rng.random() < 0.5:
+        if (lay.action_tags or lay.tags_below) and i != 0 and rng.random() < (0.8 if lay.tags_below else 0.5):
             s.tag = "Fold" if i in folded else ("Raise" if bets[i] and bets[i] >= current and current > 2 else
                                                  ("Call" if bets[i] else "Check"))
+            if lay.tags_below and i in all_in:
+                s.tag = "All-in"
+            elif lay.tags_below and board_n == 0 and i not in folded and bets[i] in (1.0, 2.0) and current == 2.0:
+                s.tag = "Small Blind" if bets[i] == 1.0 else "Big Blind"
             tags[i] = s.tag
         seats.append(s)
     actors = [i for i in range(n) if i not in folded and i not in all_in]
@@ -167,7 +177,7 @@ def truth_of(view: TableView, lay: Layout, meta: dict) -> dict:
     seats = []
     for i, s in enumerate(view.seats):
         state = "all_in" if s.all_in else ("in_hand" if s.has_cards else "folded")
-        name = None if s.tag else _shown_name(s.name, lay)
+        name = None if (s.tag and not lay.tags_below) else _shown_name(s.name, lay)
         seats.append({
             "index": i, "is_hero": i == 0, "plate": [float(v) for v in meta["plates"][i]],
             "name": name, "stack": None if s.all_in else round(s.stack * u, 2),
@@ -257,5 +267,42 @@ def suite(name: str, frames: int, seed: int, layout_names: Optional[List[str]] =
                     img, truth = _draw(lay, rng, 300 + f)
                     truth["degradation"] = kind
                     yield f"degraded/{kind}/{lname}/{f}", degrade(img, kind, rng), truth
+    elif name == "scaled":
+        for f_ in SCALES:
+            for lname, lay in lays.items():
+                rng = random.Random(f"scaled:{seed}:{f_}:{lname}")
+                for f in range(frames):
+                    img, truth = _draw(lay, rng, 400 + f)
+                    yield f"scaled/x{f_:g}/{lname}/{f}", *scale_item(img, truth, f_)
+    elif name == "wild":
+        for lname, lay in wild_layouts().items():
+            rng = random.Random(f"wild:{seed}:{lname}")
+            for f in range(frames):
+                img, truth = _draw(lay, rng, 500 + f)
+                yield f"wild/{lname}/{f}", img, truth
     else:
         raise ValueError(f"unknown suite {name!r}")
+
+
+def scale_item(img: np.ndarray, truth: dict, f: float) -> Tuple[np.ndarray, dict]:
+    """The picture resized by f, and its truth with every place scaled with it."""
+    h, w = img.shape[:2]
+    out = cv2.resize(img, (int(round(w * f)), int(round(h * f))), interpolation=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
+    t = dict(truth, scale=f)
+    t["seats"] = [dict(s, plate=[v * f for v in s["plate"]]) for s in truth["seats"]]
+    return out, t
+
+
+def wild_layouts() -> Dict[str, Layout]:
+    from app.tests.demo_table import ELEVEN_MAX
+
+    L = layouts()
+    return {
+        "tags_avatar": replace(L["stock"], name="tags_avatar", tags_below=True),
+        "tags_avatar_nobacks": replace(L["stock"], name="tags_avatar_nobacks", tags_below=True, opp_backs=False),
+        "tags_plate_nobacks": replace(L["green"], name="tags_plate_nobacks", tags_below=True, opp_backs=False),
+        "tags_plate": replace(L["wireframe"], name="tags_plate", tags_below=True),
+        "points_bar": replace(L["avatars"], name="points_bar", points_bar=True, top_bar=False),
+        "eleven": replace(L["wireframe"], name="eleven", slots=list(ELEVEN_MAX), used_slots=None, width=1600,
+                          height=1000, text_size=18),
+    }

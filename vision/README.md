@@ -64,6 +64,49 @@ failed checks, untrusted values, and with a truth every mistake), **Score** and 
 recording opens with a slider; each frame is read when you stop. It reads files only: no screen
 capture, no live feed, no input to any program, no coaching or strategy (rule 4b).
 
+- **Import folder** (Ctrl+I, or drop a folder): every picture and recording in it is listed on
+  the left (a tick when a truth file sits beside it); PgUp and PgDown step through them.
+- **Interface**: pick a profile (below) from the toolbar; the read is redone with it.
+- **Correct** tab: the read drafted as a truth, editable (cards, board, pot, blinds, dealer,
+  acting seat, your turn, buttons, hand id, and per seat name, stack, bet, state). **Save as
+  fixture** (Ctrl+Shift+S) writes the picture (for a recording, that frame) and the corrected
+  truth, marked checked by a person, to `~/Documents/PokerScribe fixtures/<interface>/`
+  (`POKERSCRIBE_FIXTURES` to change it). From then on that picture is scored against it.
+- **Accuracy report** (Ctrl+Shift+R): scores every interface folder and shows the report.
+
+## Interface profiles
+
+A profile (`pokerscribe_vision/profiles.py`, JSON files in `vision/profiles/`) holds what is
+specific to one client, so a new client needs a profile, not a change to the reader:
+
+| Key | Meaning |
+| --- | --- |
+| `crop` | the table inside a bigger frame (a recording with a desktop around it), fractions [x0, y0, x1, y1] |
+| `scale` | resize before reading: a factor, `"auto"` (read, and if the text is far from the 24 px the reader works best at, resize and read again), or null |
+| `ignore` | regions whose detections are dropped (a chat box, a rewards bar), fractions |
+| `max_seats` | seats beyond this are dropped, with a warning |
+| `min_confidence`, `type_thresholds` | thresholds for this client |
+| `verified` | written by `calibrate` only: pictures, date, precision, recall, wrong values |
+
+All places are fractions of the picture, so one profile serves every window size. Use one with
+`create_engine("classic", profile="demo-tables-autoscale")`, `--profile` on the benchmark and the
+viewer, or the Interface menu in the viewer.
+
+```bash
+python -m pokerscribe_vision calibrate FOLDER --name my-client [--base vision/profiles/demo-tables.json]
+python -m pokerscribe_vision report [ROOT]
+```
+
+`calibrate` reads a folder of pictures with truth files at several scales, keeps the scale with
+the fewest wrong values (then the most right), then raises each category's threshold only where
+that removes wrong values on those pictures, and writes the profile with its score. The score is
+on the calibration pictures themselves: judge it on other pictures of the same client.
+
+`report` scores every interface folder under the fixture root and rewrites `ACCURACY.md` there
+(per interface and per category, with the wrong values listed and the last ten runs), appending
+each run to `accuracy_history.jsonl`. The report lives with the pictures, outside this
+repository; copy the numbers into `docs/research/runs/vision/` when they are worth keeping.
+
 ## Data interface for integration
 
 `frame.summary()` is the flat dictionary a later program (the retrospective coaching engine,
@@ -138,8 +181,10 @@ python vision/bench/run.py --out docs/research/runs/vision/NAME --examples 4
 ```
 
 Draws synthetic tables with their truth (`vision/bench/corpus.py`, from the app's demo table)
-in three suites, `base`, `unseen` (layouts never used in reader development) and `degraded`
-(low contrast, blur, noise, heavy JPEG), and writes accuracy per category, latency (mean, p95),
+in five suites, `base`, `unseen` (layouts never used in reader development), `degraded`
+(low contrast, blur, noise, heavy JPEG), `scaled` (shown at 0.5x, 0.75x, 1.5x and 2x: window
+sizes and display scaling) and `wild` (reproductions of failures on outside screenshots: action
+tags, no card backs, a points bar, 11 seats; tuned on, not held out), and writes accuracy per category, latency (mean, p95),
 CPU and memory to `NAME.json` and `NAME.md`. Same seed, same pictures. The baseline:
 `docs/research/runs/vision/baseline.md`.
 

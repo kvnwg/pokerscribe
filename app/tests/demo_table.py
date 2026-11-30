@@ -35,6 +35,9 @@ SIX_MAX = [(0.50, 0.84), (0.13, 0.64), (0.13, 0.30), (0.50, 0.17), (0.87, 0.30),
 # Nine slots, hero at the bottom; six players sit in some of them.
 NINE_MAX = [(0.50, 0.85), (0.22, 0.80), (0.09, 0.56), (0.15, 0.30), (0.36, 0.17), (0.64, 0.17),
             (0.85, 0.30), (0.91, 0.56), (0.78, 0.80)]
+# Eleven seats round a long table (phone and club apps), hero at the bottom, then clockwise
+ELEVEN_MAX = [(0.50, 0.87), (0.27, 0.84), (0.10, 0.70), (0.08, 0.46), (0.14, 0.24), (0.33, 0.13),
+              (0.67, 0.13), (0.86, 0.24), (0.92, 0.46), (0.90, 0.70), (0.73, 0.84)]
 # Eight seats, hero at the bottom, then clockwise
 EIGHT_MAX = [(0.50, 0.85), (0.20, 0.79), (0.08, 0.50), (0.20, 0.21), (0.50, 0.15), (0.80, 0.21),
              (0.92, 0.50), (0.80, 0.79)]
@@ -105,6 +108,11 @@ class Layout:
     rim: int = 6  # width of the felt's edge
     hero_overlap: float = 0.0  # avatar: share of your cards' height drawn over your picture
     unit: float = 1.0  # every amount drawn times this (blinds 5/10 when 5)
+    # Added 1 Dec 2026 from the failures on Kevin's outside screenshots (VISION_PLAN.md, B1 to B3)
+    tags_below: bool = False  # the last action in a coloured tag under the plate, the name kept
+    # ("CALL", "RAISE", "ALL-IN", "SMALL BLIND", "BIG BLIND", "CHECK", "FOLD")
+    opp_backs: bool = True  # False: opponents still in the hand show no card backs
+    points_bar: bool = False  # "110/200 points" and a progress bar in the top-left corner
 
 
 @dataclass
@@ -423,7 +431,7 @@ def _avatar_seat(img, d, view: TableView, lay: Layout, i: int, s: SeatView, ax: 
         hx = int(ax + r + 4) if toward > 0 else int(ax - r - 4 - 2 * sw - 6)
         for k, c in enumerate(s.shown):
             draw_card(img, c, hx + k * (sw + 6), int(ay - sh / 2), sth)
-    elif s.has_cards and not hero:
+    elif s.has_cards and not hero and lay.opp_backs:
         bw, bh = int(0.62 * r), int(0.88 * r)
         bx = int(ax + 0.85 * r) if toward > 0 else int(ax - 0.85 * r - 2 * bw - 3)
         by = int(ay - 0.95 * r)
@@ -479,6 +487,8 @@ def _avatar_seat(img, d, view: TableView, lay: Layout, i: int, s: SeatView, ax: 
         items_x += [ax - w / 2, ax + w / 2]
     top = ny - 0.6 * ts if lay.name_above else ay - r
     bottom = sy + 0.7 * ts
+    if lay.tags_below and s.tag and not hero:  # the tag over the picture's top edge
+        _tag_below(d, s.tag, ax, ay - r - 0.7 * ts, small, ts)
     x0, x1 = min(items_x), max(items_x)
     meta["plates"].append(((x0 + x1) / 2, (top + bottom) / 2, x1 - x0, bottom - top))
     # bet toward the middle
@@ -579,6 +589,29 @@ def _button_bar(d: ImageDraw.ImageDraw, lay: Layout, labels: List[str], bold) ->
     return drawn
 
 
+TAG_COLORS = {"FOLD": (110, 110, 110), "CHECK": (60, 130, 200), "CALL": (40, 150, 80), "RAISE": (200, 120, 30),
+              "BET": (200, 120, 30), "ALL-IN": (190, 40, 40), "SMALL BLIND": (90, 90, 160), "BIG BLIND": (90, 90, 160)}
+
+
+def _tag_below(d: ImageDraw.ImageDraw, tag: str, x: float, y: float, font, ts: int) -> None:
+    """A coloured action tag under a seat's plate, as many phone and club apps draw them."""
+    text = tag.upper()
+    w = font.getlength(text) + ts * 0.9
+    d.rounded_rectangle([x - w / 2, y, x + w / 2, y + ts * 1.25], radius=int(ts * 0.6),
+                        fill=TAG_COLORS.get(text, (90, 90, 90)))
+    d.text((x, y + ts * 0.62), text, font=font, fill=(250, 250, 250), anchor="mm")
+
+
+def _points_bar(d: ImageDraw.ImageDraw, lay: Layout, font) -> None:
+    """A rewards counter in the corner ("110/200 points" over a progress bar): a number on screen
+    that is no seat's stack."""
+    ts = lay.text_size
+    x, y = 20, int(lay.height * 0.05)
+    d.text((x, y), "110/200 points", font=font, fill=(235, 220, 160), anchor="lm")
+    d.rounded_rectangle([x, y + ts * 0.8, x + ts * 8, y + ts * 1.3], radius=4, fill=(60, 60, 60))
+    d.rounded_rectangle([x, y + ts * 0.8, x + ts * 4.4, y + ts * 1.3], radius=4, fill=(235, 190, 60))
+
+
 def render(view: TableView, lay: Layout) -> Tuple[np.ndarray, dict]:
     """The picture and where things were drawn (in the picture's own pixels)."""
     W, H = lay.width, lay.height
@@ -605,6 +638,8 @@ def render(view: TableView, lay: Layout) -> Tuple[np.ndarray, dict]:
         d.text((44, 14 + lay.text_size * 1.05), header, font=font, fill=(210, 210, 205), anchor="lm")
     if lay.top_bar:
         _top_bar(d, lay, small, bold)
+    if lay.points_bar:
+        _points_bar(d, lay, small)
     if lay.extras:
         _extras(d, lay, bold, small)
 
@@ -690,7 +725,7 @@ def render(view: TableView, lay: Layout) -> Tuple[np.ndarray, dict]:
             hx = int(sx - sw - 3)
             for k, c in enumerate(s.shown):
                 draw_card(img, c, hx + k * (sw + 6), int(y0 - sh + 4), sth)
-        elif s.has_cards and not hero:
+        elif s.has_cards and not hero and lay.opp_backs:
             bw, bh = int(th.card_w * 0.42), int(th.card_h * 0.42)
             bx = int(sx + pw * 0.5 - 2 * bw - 4) if sy > cy else int(sx - bw - 2)
             by = int(y0 - bh - 6)
@@ -704,7 +739,7 @@ def render(view: TableView, lay: Layout) -> Tuple[np.ndarray, dict]:
             d.rounded_rectangle([x0 - 4, y0 - 4, x0 + pw + 4, y0 + ph + 4], radius=10, fill=(90, 220, 170))
         d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=7, fill=fill, outline=lay.plate_edge, width=2)
         dim = not s.has_cards and not hero
-        name = s.tag if (lay.action_tags and s.tag) else _shown_name(s.name, lay)
+        name = s.tag if (lay.action_tags and s.tag and not lay.tags_below) else _shown_name(s.name, lay)
         d.text((sx, y0 + ph * 0.30), name, font=bold, fill=(130, 130, 125) if dim else lay.name_color, anchor="mm")
         stack = "All in" if s.all_in and s.stack <= 0 else amount_text(s.stack, lay)
         d.text((sx, y0 + ph * 0.72), stack, font=font, fill=(120, 120, 115) if dim else lay.stack_color,
@@ -728,6 +763,8 @@ def render(view: TableView, lay: Layout) -> Tuple[np.ndarray, dict]:
             d.rounded_rectangle([x0, ty, x0 + int(pw * view.timer_left), ty + 7], radius=3, fill=lay.timer_color)
         elif lay.outline_bars:
             d.rounded_rectangle([x0, ty, x0 + pw, ty + 7], radius=3, outline=(90, 90, 90))
+        if lay.tags_below and s.tag and not hero:
+            _tag_below(d, s.tag, sx, ty + 12, small, ts)
         # bet in front, a third of the way to the middle
         if s.bet > 0 and lay.show_bets:
             bx, by = sx + (cx - sx) * 0.42, sy + (cy - sy) * 0.42

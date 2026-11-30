@@ -33,11 +33,14 @@ import numpy as np
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QImage, QKeySequence, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
-                               QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QSlider,
-                               QSplitter, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
+                               QHBoxLayout, QHeaderView, QInputDialog, QLabel, QListWidget, QListWidgetItem,
+                               QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QSlider, QSplitter,
+                               QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from . import VisionConfig, __version__, backends, create_engine
-from .evaluation import outcome_table, score_frame
+from .evaluation import outcome_table, score_frame, truth_from_frame
+from .fixtures import FIXTURE_ROOT, accuracy_report, save_fixture
+from .profiles import PROFILE_DIR, InterfaceProfile
 from .schema import Detection, ElementType, FrameResult, Status
 
 VIDEO_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".m4v", ".webm"}
@@ -195,8 +198,12 @@ def cell(text: str, det: Optional[Detection] = None, key: Optional[str] = None) 
 
 # ---------------------------------------------------------------------------- the window
 class Viewer(QMainWindow):
-    def __init__(self, backend: str = "classic", config: Optional[VisionConfig] = None):
+    def __init__(self, backend: str = "classic", config: Optional[VisionConfig] = None,
+                 profile: Optional[str] = None, fixture_root: Optional[str] = None):
         super().__init__()
+        self.profile: Optional[InterfaceProfile] = InterfaceProfile.load(profile) if profile else None
+        self.fixture_root = Path(fixture_root) if fixture_root else FIXTURE_ROOT
+        self.folder_items: List[Path] = []
         self.setWindowTitle(f"PokerScribe reader test (vision {__version__})")
         self.resize(1500, 900)
         self.config = config or VisionConfig(include_text=True)
@@ -223,9 +230,14 @@ class Viewer(QMainWindow):
         bar.setMovable(False)
         for text, key, fn in (("Open picture", "Ctrl+O", self.open_picture_dialog),
                               ("Open recording", "Ctrl+Shift+O", self.open_video_dialog),
+                              ("Import folder", "Ctrl+I", self.open_folder_dialog),
                               ("Open truth", "Ctrl+T", self.open_truth_dialog),
                               ("Read again", "Ctrl+R", self.read),
-                              ("Save JSON", "Ctrl+S", self.save_json)):
+                              ("Save JSON", "Ctrl+S", self.save_json),
+                              ("Save as fixture", "Ctrl+Shift+S", self.save_fixture_dialog),
+                              ("Accuracy report", "Ctrl+Shift+R", self.run_report),
+                              ("Previous", "PgUp", lambda: self.step(-1)),
+                              ("Next", "PgDown", lambda: self.step(1))):
             a = QAction(text, self)
             a.setShortcut(QKeySequence(key))
             a.triggered.connect(fn)
@@ -237,6 +249,17 @@ class Viewer(QMainWindow):
         self.backend_box.setCurrentText(self.backend)
         self.backend_box.currentTextChanged.connect(self._backend_changed)
         bar.addWidget(self.backend_box)
+        bar.addWidget(QLabel("  Interface "))
+        self.profile_box = QComboBox()
+        self.profile_box.addItem("(none)")
+        for pth in sorted(PROFILE_DIR.glob("*.json")):
+            self.profile_box.addItem(pth.stem)
+        if self.profile is not None:
+            if self.profile_box.findText(self.profile.name) < 0:
+                self.profile_box.addItem(self.profile.name)
+            self.profile_box.setCurrentText(self.profile.name)
+        self.profile_box.currentTextChanged.connect(self._profile_changed)
+        bar.addWidget(self.profile_box)
         bar.addWidget(QLabel("  Min confidence "))
         self.conf_spin = QDoubleSpinBox()
         self.conf_spin.setRange(0.0, 1.0)
@@ -249,6 +272,10 @@ class Viewer(QMainWindow):
         self.labels_box.toggled.connect(lambda on: (setattr(self.view, "labels", on), self.view.update()))
         bar.addWidget(self.labels_box)
 
+        self.files = QListWidget()
+        self.files.setMaximumWidth(260)
+        self.files.currentRowChanged.connect(self._file_chosen)
+        self.files.setVisible(False)
         left = QWidget()
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 0, 0)
@@ -276,8 +303,10 @@ class Viewer(QMainWindow):
         self.score_text.setFont(QFont("Menlo", 11))
         self.json_text = QPlainTextEdit(readOnly=True)
         self.json_text.setFont(QFont("Menlo", 10))
+        self.correct = self._build_correct()
         for w, name in ((self.globals, "Table"), (self.seats, "Seats"), (self.dets, "Detections"),
-                        (self.problems, "Problems"), (self.score_text, "Score"), (self.json_text, "JSON")):
+                        (self.problems, "Problems"), (self.score_text, "Score"), (self.json_text, "JSON"),
+                        (self.correct, "Correct")):
             self.tabs.addTab(w, name)
         for t in (self.globals, self.seats, self.dets):
             t.itemSelectionChanged.connect(lambda t=t: self._row_selected(t))
@@ -291,19 +320,25 @@ class Viewer(QMainWindow):
         rv.addWidget(self.tabs, 1)
 
         split = QSplitter()
+        split.addWidget(self.files)
         split.addWidget(left)
         split.addWidget(right)
-        split.setStretchFactor(0, 3)
-        split.setStretchFactor(1, 2)
+        split.setStretchFactor(1, 3)
+        split.setStretchFactor(2, 2)
         self.setCentralWidget(split)
         self.statusBar().showMessage("Open a picture or a recording. Reads happen on this machine; nothing is sent anywhere.")
 
     # ---- engines
     def engine(self):
-        name = self.backend
-        if name not in self.engines:
-            self.engines[name] = create_engine(name, self.config)
-        return self.engines[name]
+        key = (self.backend, self.profile.name if self.profile else None)
+        if key not in self.engines:
+            self.engines[key] = create_engine(self.backend, self.config, profile=self.profile)
+        return self.engines[key]
+
+    def _profile_changed(self, name: str):
+        self.profile = None if name == "(none)" else InterfaceProfile.load(PROFILE_DIR / f"{name}.json")
+        self.engines.clear()
+        self.read()
 
     def _backend_changed(self, name: str):
         self.backend = name
@@ -315,6 +350,7 @@ class Viewer(QMainWindow):
 
     def _conf_changed(self, v: float):
         self.config.min_confidence = float(v)
+        self.engines.clear()  # a profile's engine holds its own copy of the config
         self._read_timer.start()
 
     # ---- opening things
@@ -328,6 +364,40 @@ class Viewer(QMainWindow):
         if p:
             self.open_path(p)
 
+    def open_folder_dialog(self):
+        p = QFileDialog.getExistingDirectory(self, "Import a folder of pictures and recordings")
+        if p:
+            self.open_folder(p)
+
+    def open_folder(self, folder: str):
+        """List every picture and recording in the folder (not its subfolders) on the left; the
+        first one opens. Previous / Next (PgUp, PgDown) step through them."""
+        items = sorted(q for q in Path(folder).iterdir() if q.suffix.lower() in IMAGE_SUFFIXES | VIDEO_SUFFIXES)
+        self.folder_items = items
+        self.files.blockSignals(True)
+        self.files.clear()
+        for q in items:
+            has_truth = q.with_suffix(".truth.json").exists()
+            it = QListWidgetItem(("✓ " if has_truth else "   ") + q.name)
+            it.setToolTip(str(q) + ("\nhas a truth file" if has_truth else ""))
+            self.files.addItem(it)
+        self.files.blockSignals(False)
+        self.files.setVisible(bool(items))
+        if items:
+            self.files.setCurrentRow(0)
+        else:
+            QMessageBox.information(self, "Import", f"No pictures or recordings in {folder}")
+
+    def _file_chosen(self, row: int):
+        if 0 <= row < len(self.folder_items):
+            self.open_path(str(self.folder_items[row]))
+
+    def step(self, k: int):
+        if self.folder_items:
+            self.files.setCurrentRow(max(0, min(len(self.folder_items) - 1, self.files.currentRow() + k)))
+        elif self.cap is not None:
+            self.slider.setValue(max(0, min(self.frame_count - 1, self.slider.value() + k)))
+
     def open_truth_dialog(self):
         p, _ = QFileDialog.getOpenFileName(self, "Open a truth file", "", "Truth (*.json)")
         if p:
@@ -339,7 +409,11 @@ class Viewer(QMainWindow):
 
     def dropEvent(self, e):
         for u in e.mimeData().urls():
-            self.open_path(u.toLocalFile())
+            p = u.toLocalFile()
+            if Path(p).is_dir():
+                self.open_folder(p)
+            else:
+                self.open_path(p)
 
     def open_path(self, path: str):
         p = Path(path)
@@ -347,6 +421,7 @@ class Viewer(QMainWindow):
         if suf == ".json":
             return self.open_truth(path)
         self._close_video()
+        self.truth, self.truth_path = None, None  # a truth belongs to one picture
         if suf in VIDEO_SUFFIXES:
             cap = cv2.VideoCapture(str(p))
             n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
@@ -469,6 +544,7 @@ class Viewer(QMainWindow):
         self._fill_problems(f)
         self._fill_score(f)
         self.json_text.setPlainText(json.dumps(f.to_dict(include_debug=False), indent=1))
+        self._fill_correct(self.truth or truth_from_frame(f), drafted=self.truth is None)
 
     def _fill_globals(self, f: FrameResult):
         rows = []
@@ -566,6 +642,194 @@ class Viewer(QMainWindow):
                         self.tabs.setCurrentWidget(t)
                         return
 
+    # ---- corrections: edit what the reader got wrong, save picture and truth as a fixture
+    FIELDS = (("hero_cards", "Hero cards (As Kh)"), ("board", "Board (2c 7d Js)"), ("shown_cards", "Shown cards"),
+              ("pot", "Pot amount"), ("pot_includes_bets", "Pot includes bets (yes/no)"), ("blinds", "Blinds (1/2)"),
+              ("dealer_seat", "Dealer seat"), ("acting_seat", "Acting seat"), ("hero_to_act", "Your turn (yes/no)"),
+              ("buttons", "Buttons (Fold, Call 4, Raise to 8)"), ("hand_id", "Hand id"))
+    SEAT_COLS = ("Seat", "You", "Name", "Stack", "Bet", "State")
+
+    def _build_correct(self) -> QWidget:
+        w = QWidget()
+        v = QVBoxLayout(w)
+        v.addWidget(QLabel("Fix anything the reader got wrong, then save the picture with this truth as a test "
+                           "fixture. Seats: state is in_hand, folded, all_in or sitting_out; leave a cell empty "
+                           "when the picture doesn't show it."))
+        self.fix_fields = QTableWidget(len(self.FIELDS), 2)
+        self.fix_fields.setHorizontalHeaderLabels(["Field", "Value"])
+        self.fix_fields.verticalHeader().setVisible(False)
+        self.fix_fields.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        for i, (_, label) in enumerate(self.FIELDS):
+            it = QTableWidgetItem(label)
+            it.setFlags(it.flags() & ~Qt.ItemIsEditable)
+            self.fix_fields.setItem(i, 0, it)
+        self.fix_seats = QTableWidget(0, len(self.SEAT_COLS))
+        self.fix_seats.setHorizontalHeaderLabels(list(self.SEAT_COLS))
+        self.fix_seats.verticalHeader().setVisible(False)
+        self.fix_seats.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+        self.fix_status = QLabel("")
+        row = QHBoxLayout()
+        for text, fn in (("Draft from read", self._draft), ("Add seat", self._add_seat),
+                         ("Remove seat", self._remove_seat), ("Save as fixture", self.save_fixture_dialog)):
+            b = QPushButton(text)
+            b.clicked.connect(fn)
+            row.addWidget(b)
+        v.addWidget(self.fix_fields, 2)
+        v.addWidget(self.fix_seats, 3)
+        v.addWidget(self.fix_status)
+        v.addLayout(row)
+        self.fix_plates: Dict[int, Any] = {}
+        return w
+
+    def _fill_correct(self, truth: dict, drafted: bool):
+        def txt(v):
+            if v is None:
+                return ""
+            if isinstance(v, bool):
+                return "yes" if v else "no"
+            if isinstance(v, list):
+                return (" / " if all(isinstance(x, (int, float)) for x in v) else " ").join(
+                    f"{x:g}" if isinstance(x, float) else str(x) for x in v) if v else ""
+            return f"{v:g}" if isinstance(v, float) else str(v)
+
+        pot = truth.get("pot") or {}
+        vals = dict(truth)
+        mode = pot.get("mode")
+        vals["pot"] = pot.get("total") if mode == "all" else pot.get("collected") if pot else None
+        vals["pot_includes_bets"] = (mode == "all") if pot else None
+        vals["buttons"] = ", ".join(truth.get("buttons") or [])
+        for i, (k, _) in enumerate(self.FIELDS):
+            self.fix_fields.setItem(i, 1, QTableWidgetItem(txt(vals.get(k))))
+        seats = truth.get("seats", [])
+        self.fix_seats.setRowCount(len(seats))
+        self.fix_plates = {}
+        for r, st in enumerate(seats):
+            self.fix_plates[r] = st.get("plate")
+            for c, v in enumerate((st.get("index", r), st.get("is_hero", False), st.get("name"), st.get("stack"),
+                                   st.get("bet"), st.get("state"))):
+                self.fix_seats.setItem(r, c, QTableWidgetItem(txt(v)))
+        self.fix_status.setText("Drafted from the read: check every value before saving." if drafted
+                                else f"Truth from {self.truth_path.name if self.truth_path else 'file'}.")
+
+    def _draft(self):
+        if self.frame is not None:
+            self._fill_correct(truth_from_frame(self.frame), drafted=True)
+
+    def _add_seat(self):
+        r = self.fix_seats.rowCount()
+        self.fix_seats.insertRow(r)
+        self.fix_seats.setItem(r, 0, QTableWidgetItem(str(r)))
+        self.fix_seats.setItem(r, 1, QTableWidgetItem("no"))
+
+    def _remove_seat(self):
+        r = self.fix_seats.currentRow()
+        if r >= 0:
+            self.fix_seats.removeRow(r)
+
+    def edited_truth(self) -> dict:
+        """The truth as edited on the Correct tab. Raises ValueError with what is wrong."""
+        import re as _re
+
+        def get(t, r, c):
+            it = t.item(r, c)
+            return it.text().strip() if it is not None else ""
+
+        def num(x, what):
+            if x == "":
+                return None
+            try:
+                return float(x.replace(",", "").replace("$", "").replace("€", "").replace("£", ""))
+            except ValueError:
+                raise ValueError(f"{what}: not a number: {x!r}") from None
+
+        def yes(x):
+            return None if x == "" else x.lower() in ("yes", "y", "true", "1")
+
+        def cards(x, what):
+            cs = x.replace(",", " ").split()
+            bad = [c for c in cs if not _re.fullmatch(r"(10|[2-9TJQKA])[shdc]", c, _re.I)]
+            if bad:
+                raise ValueError(f"{what}: not cards: {', '.join(bad)} (write As, Td, 9c)")
+            return [("T" if c[:-1] == "10" else c[:-1].upper()) + c[-1].lower() for c in cs]
+
+        f = {k: get(self.fix_fields, i, 1) for i, (k, _) in enumerate(self.FIELDS)}
+        seats = []
+        for r in range(self.fix_seats.rowCount()):
+            state = get(self.fix_seats, r, 5) or None
+            if state not in (None, "in_hand", "folded", "all_in", "sitting_out"):
+                raise ValueError(f"seat row {r + 1}: state {state!r} (in_hand, folded, all_in or sitting_out)")
+            idx = num(get(self.fix_seats, r, 0), f"seat row {r + 1}")
+            seats.append({"index": int(idx) if idx is not None else r, "is_hero": bool(yes(get(self.fix_seats, r, 1))),
+                          "plate": self.fix_plates.get(r), "name": get(self.fix_seats, r, 2) or None,
+                          "stack": num(get(self.fix_seats, r, 3), f"seat row {r + 1} stack"),
+                          "bet": num(get(self.fix_seats, r, 4), f"seat row {r + 1} bet") or 0.0, "state": state})
+        missing = [s["index"] for s in seats if s["plate"] is None]
+        if missing:
+            raise ValueError(f"seats {missing} have no place on the picture: only seats the reader found can be "
+                             "saved for now (add the rest later in the truth file)")
+        pot = num(f["pot"], "pot")
+        bets = sum(s["bet"] for s in seats)
+        pot_t = None
+        if pot is not None:
+            pot_t = ({"collected": max(0.0, pot - bets), "total": pot, "mode": "all"} if yes(f["pot_includes_bets"])
+                     else {"collected": pot, "total": pot + bets, "mode": "pot"})
+        blinds = None
+        if f["blinds"]:
+            parts = [p for p in _re.split(r"[/ ]+", f["blinds"]) if p]
+            if len(parts) != 2:
+                raise ValueError(f"blinds: write small/big, e.g. 1/2, got {f['blinds']!r}")
+            blinds = [num(parts[0], "blinds"), num(parts[1], "blinds")]
+        seat_ids = {s["index"] for s in seats}
+        for k in ("dealer_seat", "acting_seat"):
+            v = num(f[k], k)
+            if v is not None and int(v) not in seat_ids:
+                raise ValueError(f"{k}: seat {int(v)} is not in the seats table")
+        dealer, acting = num(f["dealer_seat"], "dealer"), num(f["acting_seat"], "acting")
+        board = cards(f["board"], "board")
+        if len(board) not in (0, 3, 4, 5):
+            raise ValueError(f"board: {len(board)} cards (0, 3, 4 or 5)")
+        return {"seats": seats, "hero_cards": cards(f["hero_cards"], "hero cards"), "board": board,
+                "shown_cards": cards(f["shown_cards"], "shown cards"), "pot": pot_t,
+                "dealer_seat": None if dealer is None else int(dealer),
+                "acting_seat": None if acting is None else int(acting),
+                "hero_to_act": bool(yes(f["hero_to_act"])),
+                "buttons": [b.strip() for b in f["buttons"].split(",") if b.strip()],
+                "hand_id": f["hand_id"] or None, "blinds": blinds}
+
+    def save_fixture_dialog(self):
+        if self.image is None:
+            return
+        try:
+            truth = self.edited_truth()
+        except ValueError as exc:
+            self.tabs.setCurrentWidget(self.correct)
+            QMessageBox.warning(self, "Correct", str(exc))
+            return
+        default = self.profile.name if self.profile else (self.path.parent.name if self.path else "interface")
+        name, ok = QInputDialog.getText(self, "Save as fixture", f"Interface (folder under {self.fixture_root}):",
+                                        text=default)
+        if not ok or not name.strip():
+            return
+        stem = self.path.stem if self.path else "frame"
+        if self.cap is not None:
+            stem += f"-f{self.slider.value()}"
+        src = {"file": str(self.path) if self.path else None,
+               **({"frame": int(self.slider.value())} if self.cap is not None else {})}
+        out = save_fixture(self.image, truth, name.strip(), stem, self.fixture_root, src)
+        self.truth, self.truth_path = truth, out
+        self._fill()
+        self.statusBar().showMessage(f"Saved {out}")
+
+    def run_report(self):
+        try:
+            out = accuracy_report(self.fixture_root, backend=self.backend, log=lambda m: self.statusBar().showMessage(m))
+        except Exception as exc:
+            QMessageBox.warning(self, "Accuracy report", f"{type(exc).__name__}: {exc}")
+            return
+        self.score_text.setPlainText(out.read_text())
+        self.tabs.setCurrentWidget(self.score_text)
+        self.statusBar().showMessage(f"Wrote {out}")
+
     def save_json(self):
         if self.frame is None:
             return
@@ -582,12 +846,14 @@ class Viewer(QMainWindow):
 
 
 def main(argv: Optional[List[str]] = None, backend: str = "classic", path: Optional[str] = None,
-         truth: Optional[str] = None) -> int:
+         truth: Optional[str] = None, profile: Optional[str] = None) -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    win = Viewer(backend)
+    win = Viewer(backend, profile=profile)
     win.show()
     if truth:
         win.open_truth(truth, read=False)
-    if path:
+    if path and Path(path).is_dir():
+        win.open_folder(path)
+    elif path:
         win.open_path(path)
     return app.exec()

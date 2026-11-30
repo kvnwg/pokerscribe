@@ -27,13 +27,21 @@ SCHEMA_PATH = Path(__file__).parent / "schemas" / "frame.schema.json"
 
 
 def create_engine(backend: Union[str, Backend] = "classic", config: Optional[VisionConfig] = None,
-                  **backend_kwargs) -> VisionEngine:
+                  profile=None, **backend_kwargs) -> VisionEngine:
     """An engine on a backend given by name ("classic", "mock", or one registered with
-    pokerscribe_vision.backends.register) or as an object."""
+    pokerscribe_vision.backends.register) or as an object. `profile`: an InterfaceProfile, or
+    the name or path of one (profiles.py), applied around the backend."""
     if isinstance(backend, str):
         from . import backends
 
         backend = backends.create(backend, **backend_kwargs)
+    if profile is not None:
+        from .profiles import InterfaceProfile, ProfiledBackend
+
+        if not isinstance(profile, InterfaceProfile):
+            profile = InterfaceProfile.load(profile)
+        backend = ProfiledBackend(backend, profile)
+        config = profile.config(config)
     return VisionEngine(backend, config)
 
 

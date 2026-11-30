@@ -8,7 +8,7 @@ import jsonschema
 import pytest
 
 from app.vision.ocr import RapidOcrEngine
-from pokerscribe_vision import SCHEMA_PATH, VisionConfig, create_engine, score_frames
+from pokerscribe_vision import SCHEMA_PATH, VisionConfig, create_engine, score_frame, score_frames
 from pokerscribe_vision.backends.classic import ClassicBackend
 
 from vision.bench.corpus import base_layouts, degrade, random_view, render, suite, truth_of
@@ -102,3 +102,47 @@ def test_degradations_keep_the_picture_size():
     for kind in ("lowcontrast", "blur", "noise", "jpeg40"):
         out = degrade(img, kind, random.Random(2))
         assert out.shape == img.shape and out.dtype == img.dtype and (out != img).any()
+
+
+# ---- regressions from Kevin's outside screenshots (VISION_PLAN.md B1 to B3), drawn on our table
+WRONG = ("incorrect", "false_positive")
+
+
+def _wild(names, frames=2, seed=11):
+    from vision.bench.corpus import suite as _suite
+
+    return [it for it in _suite("wild", frames, seed) if it[0].split("/")[1] in names]
+
+
+@needs_ocr
+def test_eleven_seats_are_read_not_refused(engine):
+    """An 11-seat table failed the whole read ("At most 10 players are supported")."""
+    for name, img, truth in _wild({"eleven"}, frames=1):
+        f = engine.recognize(img, frame_id=name)
+        assert not f.errors, f.errors
+        assert len(f.seats) == 11
+        pos = {d.seat: d.value for d in f.of_type("position") if d.value}
+        assert len(pos) in (0, 11) and len(set(pos.values())) == len(pos)
+
+
+@needs_ocr
+def test_action_tags_are_actions_not_folds_or_seats(engine):
+    """CALL, RAISE, ALL-IN and SMALL BLIND tags: the players who called or raised were shown as
+    folded, a tag over a picture was ignored, a tag under a plate became a seat of its own, and
+    a green tag was taken for the turn timer. No wrong seat, state or acting seat may come back."""
+    items = _wild({"tags_plate", "tags_plate_nobacks", "tags_avatar"})
+    bad = []
+    for name, img, truth in items:
+        f = engine.recognize(img, frame_id=name)
+        sc = score_frame(f, truth)
+        bad += [f"{name}: {m.category} {m.outcome} {m.detail}" for m in sc.mistakes
+                if m.outcome in WRONG and m.category in ("seat", "seat_state", "acting_seat")]
+    assert not bad, bad
+
+
+def test_positions_beyond_ten_seats():
+    from pokerscribe_vision.derive import positions
+
+    p = positions(list(range(11)), 0)
+    assert p[0] == "BTN" and p[1] == "SB" and p[2] == "BB" and p[3] == "UTG" and p[10] == "CO"
+    assert len(set(p.values())) == 11

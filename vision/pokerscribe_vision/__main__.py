@@ -3,6 +3,8 @@
     python -m pokerscribe_vision read IMAGE [--backend classic] [--config cfg.json]   # FrameResult JSON
     python -m pokerscribe_vision diagnose IMAGE --out DIR [--truth truth.json]         # HTML report
     python -m pokerscribe_vision view [IMAGE-OR-VIDEO] [--truth truth.json]            # test window
+    python -m pokerscribe_vision calibrate DIR --name NAME [--out profile.json]       # interface profile
+    python -m pokerscribe_vision report [ROOT]                                          # accuracy per interface
     python -m pokerscribe_vision schema                                                # the JSON Schema
     python -m pokerscribe_vision version
 """
@@ -48,6 +50,16 @@ def main(argv=None) -> int:
     v.add_argument("path", nargs="?", help="a picture or a recording")
     v.add_argument("--truth", help="truth JSON to score the read against")
     v.add_argument("--backend", default="classic")
+    v.add_argument("--profile", help="interface profile (name in vision/profiles or a path)")
+    c = sub.add_parser("calibrate", help="choose an interface profile's scale and thresholds on pictures with truth")
+    c.add_argument("folder")
+    c.add_argument("--name", required=True)
+    c.add_argument("--base", help="a profile to start from (crop, ignore regions)")
+    c.add_argument("--backend", default="classic")
+    c.add_argument("--out", help="where to write the profile (default vision/profiles/NAME.json)")
+    r = sub.add_parser("report", help="score every interface folder of labeled pictures; update ACCURACY.md")
+    r.add_argument("root", nargs="?")
+    r.add_argument("--backend", default="classic")
     sub.add_parser("schema")
     sub.add_parser("version")
     args = ap.parse_args(argv)
@@ -61,7 +73,23 @@ def main(argv=None) -> int:
     if args.command == "view":
         from .viewer import main as view_main
 
-        return view_main(backend=args.backend, path=args.path, truth=args.truth)
+        return view_main(backend=args.backend, path=args.path, truth=args.truth, profile=args.profile)
+    if args.command == "calibrate":
+        from .profiles import PROFILE_DIR, InterfaceProfile, calibrate, load_folder
+
+        items = load_folder(args.folder)
+        print(f"{len(items)} pictures with truth in {args.folder}")
+        base = InterfaceProfile.load(args.base) if args.base else None
+        prof, info = calibrate(items, args.name, backend=args.backend, base=base)
+        out = prof.save(args.out or PROFILE_DIR / f"{args.name}.json")
+        print(json.dumps(prof.verified, indent=1))
+        print(out)
+        return 0
+    if args.command == "report":
+        from .fixtures import accuracy_report
+
+        print(accuracy_report(args.root, backend=args.backend))
+        return 0
     engine = _engine(args)
     if args.command == "read" and args.no_text:
         engine.config.include_text = False

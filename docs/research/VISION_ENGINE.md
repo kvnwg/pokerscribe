@@ -224,6 +224,12 @@ their regression test, and `tools/selftest.py` is rerun after any reader change.
 Done in 0.1.0 (this change): the package, the contract and schema, the engine's policies, the
 checks, the scoring, the benchmark and its baseline, the diagnostic report, 68 tests.
 
+Done in 0.2.0 (30 Nov 2026): derived betting round and positions, `FrameResult.summary()`, the
+test viewer. Done in 0.3.0 (1 Dec 2026): interface profiles and calibration, labeled fixtures from
+the viewer's Correct tab, the per-interface accuracy report, the `scaled` and `wild` suites, and
+the fixes for 11 seats and action tags (VISION_PLAN.md B1 and B2, the tag part of B3). Numbers:
+`docs/research/runs/vision/phase2.md`.
+
 Next, in order:
 
 1. **Wrong cards on blurred and compressed pictures** (weakness 1). Start from the 18 on blurred

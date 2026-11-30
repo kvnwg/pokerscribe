@@ -358,3 +358,54 @@ def outcome_table(score: Score) -> str:
                 f"{pct(o.recall)} |")
     return "\n".join(rows)
 
+
+
+def truth_from_frame(frame: FrameResult) -> dict:
+    """A truth dict (the format above) drafted from a read, for a person to correct and save as a
+    test fixture. Unknown values are left null: the person fills them in. Each seat's plate is
+    the box the reader found for it."""
+    def val(t, seat=None):
+        ds = [d for d in frame.of_type(t) if seat is None or d.seat == seat]
+        if not ds:
+            return None
+        d = ds[0]
+        return d.value if d.value is not None else None
+
+    seats = []
+    for s in frame.seats:
+        sd = next((d for d in frame.of_type(ElementType.SEAT) if d.value == s), None)
+        b = sd.bbox if sd is not None else None
+        plate = [b.x + b.w / 2, b.y + b.h / 2, b.w, b.h] if b is not None else None
+        state = val(ElementType.SEAT_STATE, s)
+        is_hero = bool(sd.attributes.get("is_hero")) if sd is not None else False
+        bet = val(ElementType.BET, s)
+        seats.append({"index": int(s), "is_hero": is_hero, "plate": plate, "name": val(ElementType.PLAYER_NAME, s),
+                      "stack": val(ElementType.STACK, s), "bet": bet if bet is not None else 0.0,
+                      "state": "in_hand" if is_hero else state})
+    pot = next(iter(frame.of_type(ElementType.POT)), None)
+    pot_v = pot.value if pot is not None else None
+    includes = bool(pot.attributes.get("includes_bets")) if pot is not None else False
+    bets = sum(float(s["bet"] or 0) for s in seats)
+    pot_t = None
+    if pot_v is not None:
+        pot_t = ({"collected": max(0.0, float(pot_v) - bets), "total": float(pot_v), "mode": "all"} if includes
+                 else {"collected": float(pot_v), "total": float(pot_v) + bets, "mode": "pot"})
+
+    def cards(t):
+        return [d.value for d in frame.of_type(t) if d.value is not None]
+
+    buttons = []
+    for d in frame.of_type(ElementType.ACTION_BUTTON):
+        v = d.value
+        if isinstance(v, dict):
+            a = v.get("amount")
+            buttons.append(f"{v.get('kind', '').capitalize()}" + (f" {a:g}" if isinstance(a, (int, float)) else ""))
+    return {
+        "seats": seats, "hero_cards": cards(ElementType.HERO_CARD), "board": cards(ElementType.BOARD_CARD),
+        "shown_cards": cards(ElementType.SHOWN_CARD), "pot": pot_t,
+        "dealer_seat": val(ElementType.DEALER_BUTTON), "acting_seat": val(ElementType.ACTING_SEAT),
+        "hero_to_act": bool(val(ElementType.HERO_TO_ACT)), "buttons": buttons,
+        "hand_id": val(ElementType.HAND_ID), "blinds": val(ElementType.BLINDS),
+        "drafted_from": {"backend": frame.backend, "version": frame.backend_version},
+        "checked_by_person": False,
+    }

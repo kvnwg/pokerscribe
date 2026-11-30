@@ -44,7 +44,8 @@ def positions(seats: List[int], dealer: int) -> Dict[int, str]:
         return {dealer: "BTN", after[0]: "BB"}
     out = {dealer: "BTN", after[0]: "SB", after[1]: "BB"}
     middle = after[2:]
-    names = _MIDDLE.get(len(middle)) or [f"UTG+{i}" for i in range(len(middle) - 3)] + ["HJ", "CO"][: len(middle)]
+    m = len(middle)  # 11 seats and up (phone and club tables): more UTG+k before MP, LJ, HJ, CO
+    names = _MIDDLE.get(m) or ["UTG"] + [f"UTG+{i}" for i in range(1, m - 4)] + ["MP", "LJ", "HJ", "CO"]
     for seat, name in zip(middle, names):
         out[seat] = name
     return out

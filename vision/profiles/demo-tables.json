@@ -1,0 +1,14 @@
+{
+  "name": "demo-tables",
+  "platform": "",
+  "family": "PokerScribe demo tables (drawn, app/tests/demo_table.py)",
+  "description": "Our own drawn tables at their native size: the reader as it is, no crop, no resize. A starting point for a new interface's profile.",
+  "crop": null,
+  "scale": null,
+  "ignore": [],
+  "max_seats": null,
+  "min_confidence": null,
+  "type_thresholds": {},
+  "verified": {},
+  "notes": "Copy this file to start a new interface, then run: python -m pokerscribe_vision calibrate <folder of labeled pictures> --name <interface> --base vision/profiles/demo-tables.json"
+}
