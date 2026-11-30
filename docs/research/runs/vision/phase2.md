@@ -173,3 +173,21 @@ Latency: not comparable (shared machine).
 | **all** | 1557 / 18 / 272 | 2178 / 0 / 24 | 98.9%, 100.0% | 84.5%, 98.9% |
 
 Latency: not comparable (shared machine).
+
+## Latency profile (idle machine, 1 Dec 2026)
+
+12 pictures from base (wireframe, avatars, stock, eight, portrait, levels), nothing else running,
+after one warm-up read, under `cProfile`: **1,023 ms a picture**: OCR 694 ms (68%), layout 288 ms,
+cards 39 ms, checks under 1 ms.
+
+| Where | Time | What can be done |
+| --- | --- | --- |
+| RapidOCR recognition model | most of OCR | batch 6 is the fastest; 16 and 32 are slower (419 and 908 ms against 332 ms for the first read) and change the text read: kept at 6 |
+| RapidOCR detection, run twice on some pictures | about 25 runs for 12 pictures | the second full read (small text) only where the first found too little: to measure |
+| Second reads of single amounts (`read_line`, 150 calls) | about 70 ms a picture | batch them into one recognition call: to measure |
+| Round-picture finder (`_find_pictures`) | 133 ms a picture | **done**: the outline check vectorised, 58 ms, identical results on 2,700 circles |
+| Card backs, acting seat | 73 and 46 ms | numpy work over the whole picture; crop to the seats: to measure |
+
+Found on the way: OpenCV's circle finder is not deterministic (threads): the same picture gave
+two different sets of round pictures in 8 runs, before and after this change. Small benchmark
+differences between runs of the same code can come from it.

@@ -103,3 +103,22 @@ needed less with every hand:
 | E app setting | C3, the gate | 2 days |
 
 Start: A1 and B1, B2 (the two bugs Kevin's screenshots found), while the API runs wait for a key.
+
+## Reader phase 3: the weak spots the phase 2 benchmark found (started 1 Dec 2026)
+
+Phase 2 (`runs/vision/phase2.md`) fixed tags and 11 seats with no change elsewhere. Its numbers
+say where wrong and missing values now come from; phase 3 takes them in that order, wrong values
+first. Same rules: one change at a time, same seed before and after, then a fresh seed; a change
+that shows more wrong values is rejected.
+
+| Step | Problem (phase 2, seed 1) | Target |
+| --- | --- | --- |
+| 3a | Cards on small pictures: 65% of hero and board cards read on `scaled` (none wrong) | the `auto` scale profile measured; on by default only if no wrong value rises |
+| 3b | One seed only for phase 2 | the repeat on seed 2 (before and after) |
+| 3c | 34 wrong cards on `degraded` (blur, JPEG): the worst wrong values left | under half, recall not lower |
+| 3d | 32 wrong seat states on `degraded` (grey backs at low contrast) | unknown instead of wrong |
+| 3e | 17 to 23 wrong names on `unseen`, `degraded`, `scaled` | measured by kind (watermark letters, cut names), then fixed |
+| 3f | Latency: OCR 68% (about 700 ms of 1,000 ms on an idle machine) | under 700 ms a picture with no accuracy change |
+| 3g | Real pictures | as Kevin supplies permitted ones: labeled in the viewer, a profile calibrated, the accuracy report |
+
+The model reader (phase C above) still waits for an API key; it would run on the same suites.

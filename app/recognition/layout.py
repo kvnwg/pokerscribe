@@ -1095,6 +1095,25 @@ def _circle_support(edges: np.ndarray, x: float, y: float, r: float) -> float:
     return float(hit.mean())
 
 
+def _circle_support_many(edges: np.ndarray, xs: np.ndarray, ys: np.ndarray, rs: np.ndarray) -> np.ndarray:
+    """_circle_support for many circles at once (same result, one numpy pass)."""
+    H, W = edges.shape
+    cos, sin = np.cos(_ANGLES), np.sin(_ANGLES)
+    hit = np.zeros((len(xs), len(_ANGLES)), bool)
+    for dr in (-2, -1, 0, 1, 2):
+        rr = (rs + dr)[:, None]
+        px = np.round(xs[:, None] + rr * cos[None, :]).astype(int)
+        py = np.round(ys[:, None] + rr * sin[None, :]).astype(int)
+        ok = (px >= 0) & (px < W) & (py >= 0) & (py < H)
+        on = np.zeros_like(ok)
+        on[ok] = edges[py[ok], px[ok]] > 0
+        hit |= on
+    return hit.mean(axis=1)
+
+
+_NEIGHBOURS = np.array([(dx, dy, dr) for dx in (-1.0, 0.0, 1.0) for dy in (-1.0, 0.0, 1.0) for dr in (-1.0, 0.0, 1.0)])
+
+
 def _on_picture(b: TextBox, pictures, text_h: float) -> bool:
     """The text's middle, or at least half of it, lies on a round picture (a level badge on
     its edge counts; a name just above or below it does not)."""
@@ -1139,12 +1158,12 @@ def _find_pictures(image: np.ndarray, text_h: float) -> List[Tuple[float, float,
         best = (_circle_support(edges, x, y, r), float(x), float(y), float(r))
         for step in (2.0, 1.0):  # Hough's circle is a pixel or two off: settle it on the outline
             s0, x0, y0, r0 = best
-            for dx in (-step, 0.0, step):
-                for dy in (-step, 0.0, step):
-                    for dr in (-step, 0.0, step):
-                        s = _circle_support(edges, x0 + dx, y0 + dy, r0 + dr)
-                        if s > best[0]:
-                            best = (s, x0 + dx, y0 + dy, r0 + dr)
+            d = _NEIGHBOURS * step  # the 27 neighbours, in the order they used to be tried one by one
+            vals = _circle_support_many(edges, x0 + d[:, 0], y0 + d[:, 1], r0 + d[:, 2])
+            m = float(vals.max())
+            if m > s0:  # the first neighbour with the best share, as the loop picked it
+                k = int(np.argmax(vals >= m))
+                best = (m, x0 + float(d[k, 0]), y0 + float(d[k, 1]), r0 + float(d[k, 2]))
         if best[0] >= PICTURE_SUPPORT:
             out.append(best)
     keep: List[Tuple[float, float, float, float]] = []  # x, y, r and the best outline's share
