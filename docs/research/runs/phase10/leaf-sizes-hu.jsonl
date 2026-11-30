@@ -1,0 +1,5 @@
+{"stack_bb": 20, "menu": "rich", "abstract_nodes_by_street": [364, 1348, 3580, 8724], "turn_starts": 493, "leaf_table_bytes_at_200_buckets": 552160000, "leaf_table_bytes_at_200_buckets_16_lanes": 1262080000}
+{"stack_bb": 50, "menu": "rich", "abstract_nodes_by_street": [1292, 5564, 16924, 47020], "turn_starts": 2137, "leaf_table_bytes_at_200_buckets": 2393440000, "leaf_table_bytes_at_200_buckets_16_lanes": 5470720000}
+{"stack_bb": 100, "menu": "rich", "abstract_nodes_by_street": [1984, 11900, 44948, 142204], "turn_starts": 4959, "leaf_table_bytes_at_200_buckets": 5554080000, "leaf_table_bytes_at_200_buckets_16_lanes": 12695040000}
+{"stack_bb": 200, "menu": "rich", "abstract_nodes_by_street": [2116, 19452, 97356, 367196], "turn_starts": 8669, "leaf_table_bytes_at_200_buckets": 9709280000, "leaf_table_bytes_at_200_buckets_16_lanes": 22192640000}
+{"stack_bb": 400, "menu": "rich", "abstract_nodes_by_street": [2116, 25884, 173484, 809884], "turn_starts": 11885, "leaf_table_bytes_at_200_buckets": 13311200000, "leaf_table_bytes_at_200_buckets_16_lanes": 30425600000}
