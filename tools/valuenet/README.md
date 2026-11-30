@@ -28,7 +28,7 @@ python -m tools.valuenet evaluate --net t-M.psvnet --data ARRAYS --set t-test
 python -m tools.valuenet noise --data ARRAYS
 # F's labels: T averaged over the turn card at flop-end states, as the flop search asks
 $S netvalues --net t-M.psvnet --states WORK/pool-train.pbs,WORK/random-train-5261-000.pbs \
-    --prune 0.001 --out ARRAYS --name f-train
+    --prune 0.001 --out ARRAYS --name f-train --best-response on
 python -m tools.valuenet train --data ARRAYS --set f-train --size M --seed 5252 --kind flop_end --out f-M.psvnet
 $S o1 --work WORK --net f-M.psvnet --out O1          # the offline check O1
 ```
@@ -57,7 +57,8 @@ learning curve and O1 from its lines.
 
 - **The arrays.** A set `NAME` is `NAME-x.npy` (float32, rows x 2,705: both ranges adding up to
   1, the board one-hot, the pot's share of the chips), `NAME-y.npy` (float32, rows x 2,652: both
-  players' counterfactual values), `NAME-m.npy` (uint8: 1 where a value is a label) and
+  players' counterfactual values), `NAME-m.npy` (uint8: 1 where a value is a solved label, 2
+  where it is a best response's, for a hand the solve left out, 0 where there is none) and
   `NAME-meta.npy` (int64: index, set, source, turn card, iterations, exploitability in millionths
   of the pot, origin, key). They are in the network's standard naming of the suits, made by the
   engine (`valuenet::standard_row`), and are read memory-mapped: taking a set's rows copies
@@ -67,7 +68,10 @@ learning curve and O1 from its lines.
   zero-sum layer, the engine's forward pass layer for layer. Sizes S (4 x 512), M (6 x 1,024)
   and L (6 x 1,536).
 - **Training** (`train.py`):
-  - Adam at 0.001, batches of 1,024, and a Huber loss (delta 1) over the labelled values only.
+  - Adam at 0.001, batches of 1,024, and a Huber loss (delta 1) over the labelled values only:
+    a solved label at weight 1, a best response's at `--best-response-weight` (1.0 by default
+    and in `phase9.json`; 0 leaves them out). Each epoch also reports the validation loss over
+    each kind of label alone.
   - The learning rate is halved after 4 epochs without a better validation loss. Training stops
     after 10, or at 200 epochs, and keeps the best epoch's weights.
   - The validation part is one state in ten by a hash of its key, so a state is on the same side
@@ -98,6 +102,8 @@ workflow installs both):
 - A damaged file is refused.
 - The two players' weighted values add up to 0.
 - The loss counts labelled values only, and nonsense in unlabelled values changes nothing.
+- A best response's label counts with its weight in the training and validation losses; at
+  weight 0 its values change nothing; the range-weighted error ignores it.
 - Training learns, repeats with the same seed, stops early and keeps the best epoch.
 - The validation split is one in ten and stable across subsets.
 - The size rule.

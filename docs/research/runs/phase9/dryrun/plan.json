@@ -14,7 +14,8 @@
              {"set": "test", "seed": 6302, "count": 200},
              {"set": "train", "seed": 6361, "count": 20000, "solve": false, "chunk": 5000}],
   "select": {"train": 1500, "test": 300},
-  "solve": {"target": 0.005, "iterations": 1000, "prune": 0.001, "shard": 64},
+  "solve": {"target": 0.005, "iterations": 1000, "prune": 0.001, "shard": 64,
+            "best_response": true},
   "noise": {"count": 50, "target": 0.001, "iterations": 4000}
  },
  "networks": {
@@ -27,7 +28,7 @@
   "within": 0.02,
   "learning_curve_first": 1200,
   "training": {"batch": 1024, "lr": 0.001, "huber_delta": 1.0, "lr_patience": 4,
-               "patience": 10, "epochs": 200}
+               "patience": 10, "epochs": 200, "best_response_weight": 1.0}
  },
  "o1": {"pass_z": -2.5},
  "stage1_plus": {"loss_drop": 0.10},

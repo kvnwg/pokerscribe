@@ -21,7 +21,7 @@ use search::leaf::{build, BuildConfig, LeafTables, MODICUM_LANES};
 use search::netleaf::{average_over_next_card, counterfactual_values, LeafNet, LeafQuery};
 use search::real::rebuild;
 use search::runs::{head_to_head, Side};
-use search::solve::{live_combos, solve_street_values, Inputs};
+use search::solve::{live_combos, solve_street_values, solve_street_values_with, Inputs};
 use search::street::{Kind, StreetTree};
 use search::{LeafSource, SearchAgent, Settings};
 
@@ -369,6 +369,100 @@ impl LeafNet for Oracle {
 /// The two values are the same game's at an equilibrium; each solve is only near one, so
 /// they must agree within twice the sum of the solves' exploitabilities (an
 /// epsilon-equilibrium's value is within twice its exploitability of the game's value).
+/// The best-response values a turn solve gives (the data job's labels for the combos its
+/// ranges leave out, README, section 2, amendment of 30 Nov 2026), by lbr index: each
+/// solved combo's is at least its value under the solve's strategy, and over the solved
+/// combos they add up to the solver's own exploitability; the combos left out (pruned, or
+/// not in the range) get one each, on two threads as on one; the board's combos none.
+#[test]
+fn a_turn_solves_best_responses_add_up_to_its_exploitability() {
+    let start = hand(43, &[Action::Call, Action::Check, Action::Check, Action::Check]);
+    assert_eq!(start.street(), nlhe::Street::Turn);
+    let board: Vec<Card> = start.board().to_vec();
+    let mask = card_mask(&board);
+    // 20 combos a player with weights between 0.2 and 1, and 3 under the prune.
+    let ranges = [0u64, 1].map(|p| {
+        let mut r = vec![0.0; NUM_COMBOS];
+        let mut k = 0;
+        let mut i = 0u64;
+        while k < 23 {
+            let c = (mix(p * 6_007 + i) % NUM_COMBOS as u64) as usize;
+            i += 1;
+            if blocked(c, mask) || r[c] > 0.0 {
+                continue;
+            }
+            r[c] = if k < 20 { 0.2 + 0.8 * (mix(c as u64 + 31 * p) % 1000) as f64 / 1000.0 } else { 0.001 };
+            k += 1;
+        }
+        r
+    });
+    let mut menus = Menus::standard();
+    let small = vec![vec![Size::Pot(0.75), Size::AllIn], vec![Size::AllIn]];
+    menus.streets[2] = small.clone();
+    menus.streets[3] = small;
+    let settings = |threads| Settings {
+        prune: 0.01,
+        turn_target: 0.0,
+        turn_iterations: 150,
+        river_target: 0.0,
+        river_iterations: 150,
+        turn_river_menu: menus.clone(),
+        turn_threads: threads,
+        ..Settings::default()
+    };
+    let inputs = Inputs {
+        start: &start,
+        board: &board,
+        weights: [&ranges[0], &ranges[1]],
+        extras: Vec::new(),
+        frozen: Vec::new(),
+        searcher: 0,
+    };
+    let solved = solve_street_values_with(&menus, &settings(1), &inputs, true).expect("the turn solves");
+    let rv = solved.root_values.as_ref().unwrap();
+    let best = solved.best_response.as_ref().expect("asked for");
+    let live = [0, 1].map(|p| live_combos(&ranges[p], mask, 0.01));
+    assert_eq!([&live[0].0, &live[1].0], [&solved.combos[0], &solved.combos[1]]);
+    assert!(live.iter().all(|(c, _)| c.len() == 20), "the 3 small ones are pruned");
+    let mut total = 0.0;
+    for (&a, &x) in live[0].0.iter().zip(&live[0].1) {
+        for (&b, &y) in live[1].0.iter().zip(&live[1].1) {
+            if card_mask(&combo_cards(a)) & card_mask(&combo_cards(b)) == 0 {
+                total += x * y;
+            }
+        }
+    }
+    let pot = start.pot() as f64;
+    let mut response = [0.0; 2];
+    for p in 0..2 {
+        let (combos, w) = &live[p];
+        for (i, (&c, &x)) in combos.iter().zip(w).enumerate() {
+            let v = rv[p][i];
+            assert!(best[p][c] >= v - 1e-9 * (1.0 + v.abs()), "player {p} combo {c}: {} < {v}", best[p][c]);
+            response[p] += x * best[p][c] / total;
+        }
+        for c in 0..NUM_COMBOS {
+            assert_eq!(best[p][c].is_finite(), !blocked(c, mask), "player {p} combo {c}");
+        }
+    }
+    let exploitability = (response[0] + response[1] - pot) / 2.0 / pot;
+    assert!(solved.exploitability > 1e-4, "not solved out: {}", solved.exploitability);
+    assert!(
+        (exploitability - solved.exploitability).abs() < 1e-9,
+        "{exploitability} against the solver's {}",
+        solved.exploitability
+    );
+    // Without asking, none; on two threads (the rivers in parallel), the same values.
+    assert!(solve_street_values(&menus, &settings(1), &inputs).unwrap().best_response.is_none());
+    let two = solve_street_values_with(&menus, &settings(2), &inputs, true).unwrap();
+    for p in 0..2 {
+        for c in (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)) {
+            let (a, b) = (best[p][c], two.best_response.as_ref().unwrap()[p][c]);
+            assert!((a - b).abs() <= 1e-9 * (1.0 + a.abs()), "player {p} combo {c}: {a} {b}");
+        }
+    }
+}
+
 #[test]
 fn a_depth_limited_solve_with_exact_values_at_its_leaves_reaches_the_full_solves_value() {
     // A limped pot of 200 checked to the turn, 1,900 behind each.

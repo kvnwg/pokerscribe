@@ -3,8 +3,9 @@ the reports and O1 use.
 
 A set ``NAME`` in a folder is four ``.npy`` files, one row per state: ``NAME-x`` (float32, the
 2,705 inputs in the network's standard naming of the suits), ``NAME-y`` (float32, the 2,652
-values), ``NAME-m`` (uint8, 1 where a value is a label) and ``NAME-meta`` (int64, the columns
-of :data:`META`). They are opened with ``mmap_mode="r"``: a set larger than memory is read as
+values), ``NAME-m`` (uint8: 1 where a value is a solved label, 2 where it is a best
+response's, for a combo the solve left out, 0 where there is none) and ``NAME-meta`` (int64,
+the columns of :data:`META`). They are opened with ``mmap_mode="r"``: a set larger than memory is read as
 it is used.
 """
 from __future__ import annotations

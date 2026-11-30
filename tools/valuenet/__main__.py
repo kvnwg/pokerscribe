@@ -52,7 +52,7 @@ def cmd_train(a) -> int:
     hidden = netfile.SIZES[a.size] if a.size else [int(h) for h in a.hidden.split(",")]
     s = Settings(hidden=hidden, seed=a.seed, batch=a.batch, lr=a.lr, epochs=a.epochs,
                  patience=a.patience, lr_patience=a.lr_patience, huber_delta=a.huber_delta,
-                 threads=a.threads)
+                 best_response_weight=a.best_response_weight, threads=a.threads)
     log = (lambda line: print(json.dumps(line), flush=True)) if not a.quiet else (lambda line: None)
     model, report = train(rows.take(train_idx), rows.take(idx[val]), s, log=log)
     note = (f"{a.kind} {a.size or a.hidden}, seed {a.seed}, {len(train_idx)} training rows"
@@ -119,6 +119,8 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--batch", type=int, default=1024)
     t.add_argument("--lr", type=float, default=1e-3)
     t.add_argument("--huber-delta", type=float, default=1.0)
+    t.add_argument("--best-response-weight", type=float, default=1.0,
+                   help="the weight of a best response's label (mask 2) against a solved one's (1)")
     t.add_argument("--epochs", type=int, default=200)
     t.add_argument("--patience", type=int, default=10)
     t.add_argument("--lr-patience", type=int, default=4)

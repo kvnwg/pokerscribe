@@ -111,7 +111,7 @@ class Run:
                 "--kind", kind, "--out", str(out), "--epochs", str(t["epochs"]),
                 "--patience", str(t["patience"]), "--lr-patience", str(t["lr_patience"]),
                 "--batch", str(t["batch"]), "--lr", str(t["lr"]), "--huber-delta", str(t["huber_delta"]),
-                "--quiet"]
+                "--best-response-weight", str(t.get("best_response_weight", 1.0)), "--quiet"]
         if first:
             args += ["--first", str(first)]
         if self.threads:
@@ -144,9 +144,10 @@ class Run:
 
     def f_labels(self, t_net: Path):
         if not (self.arrays / "f-train.json").exists():
+            best = self.plan["data"]["solve"].get("best_response", True)
             self.search("netvalues", "--net", str(t_net), "--states", ",".join(str(f) for f in self.f_states()),
                         "--prune", str(self.plan["data"]["solve"]["prune"]), "--out", str(self.arrays),
-                        "--name", "f-train")
+                        "--name", "f-train", "--best-response", "on" if best else "off")
         shutil.copyfile(self.arrays / "f-train.json", self.out / "f-train.json")
 
     def o1(self, f_net: Path):

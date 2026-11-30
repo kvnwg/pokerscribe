@@ -31,9 +31,12 @@
 //!    solve reads them (`tables-test.tab`, for O1).
 //! 5. **solve**: the examples in shards of `solve.shard` (`shard-NNNNN.vex`, and
 //!    `shard-NNNNN.json` with its times): each state's turn card ([`turn_card`]), the turn
-//!    solved on one thread to `solve.target` or `solve.iterations` ([`solve_example`]), the
-//!    combos of a shard's states solved in parallel and written in index order, so a shard
-//!    is the same on any number of threads.
+//!    solved on one thread to `solve.target` or `solve.iterations` ([`solve_example`]), a
+//!    shard's states solved in parallel and written in index order, so a shard is the same
+//!    on any number of threads. With `solve.best_response` (on unless set off) the combos
+//!    left out of a solve (pruned, or not in the range) that share no card with the board
+//!    get their best-response values against the other player's solved strategy, marked
+//!    as such ([`Example::best`]).
 //! 6. **noise**: the first `noise.count` test examples solved again, same turn card, to
 //!    `noise.target` (`noise-NNNNN.vex`), for the label noise.
 //! 7. `manifest.json`: every file's checksum and the counts. The job is done.
@@ -58,12 +61,13 @@
 //!  "random": [{"set": "train", "seed": 5201, "count": 20000},
 //!             {"set": "test", "seed": 5202, "count": 1000}],
 //!  "select": {"train": 20000, "test": 1000},
-//!  "solve": {"target": 0.005, "iterations": 1000, "prune": 0.001, "shard": 64},
+//!  "solve": {"target": 0.005, "iterations": 1000, "prune": 0.001, "shard": 64,
+//!            "best_response": true},
 //!  "noise": {"count": 100, "target": 0.001, "iterations": 4000}}
 //! ```
 //!
 //! **Files** are fixed-size records with a checksum (`crate::harvest::write_blob`): states
-//! ([`Pbs`], `PSPBS01`), examples ([`Example`], `PSVEX01`), table values ([`TableValues`],
+//! ([`Pbs`], `PSPBS01`), examples ([`Example`], `PSVEX02`), table values ([`TableValues`],
 //! `PSTAB01`). `search netdata` (`crate::netdata`) turns them into the arrays
 //! `tools/valuenet` trains on.
 
@@ -91,7 +95,7 @@ use crate::netleaf::counterfactual_values;
 use crate::plan_job::{read_json, table_is_built, unit, write_json, AgentPlan, LeafPlan};
 use crate::real::rebuild_actions;
 use crate::runs::{head_to_head, Side};
-use crate::solve::{check_lanes, live_combos, solve_street_values, Inputs, Settings};
+use crate::solve::{check_lanes, live_combos, solve_street_values_with, Inputs, Settings};
 use crate::SearchAgent;
 
 /// The job's checkpoint (it matches `tools/cloud`'s `*.ckpt`).
@@ -102,11 +106,12 @@ pub const LEAF_STATE: &str = "leaf.state";
 /// Bytes of a mask over the 1,326 combos (bit `h % 8` of byte `h / 8`).
 pub const MASK_BYTES: usize = NUM_COMBOS.div_ceil(8);
 /// Bytes of one example.
-pub const EXAMPLE_BYTES: usize = 4 + 4 + 4 + 4 + 2 * MASK_BYTES + 4 * 2 * NUM_COMBOS;
+pub const EXAMPLE_BYTES: usize = 4 + 4 + 4 + 4 + 4 * MASK_BYTES + 4 * 2 * NUM_COMBOS;
 /// Bytes of one table value record.
 pub const TABLE_BYTES: usize = 4 + 4 + 4 * 2 * NUM_COMBOS;
 
-const EXAMPLE_MAGIC: &[u8; 8] = b"PSVEX01\n";
+/// Examples' files (format 2: with [`Example::best`]).
+pub const EXAMPLE_MAGIC: &[u8; 8] = b"PSVEX02\n";
 const TABLE_MAGIC: &[u8; 8] = b"PSTAB01\n";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -196,7 +201,11 @@ pub struct Select {
 }
 
 /// The turn solves: to `target` (a share of the pot) or `iterations`, combos under `prune`
-/// of the largest weight at the end of the flop left out; `shard` examples a file.
+/// of the largest weight at the end of the flop left out; `shard` examples a file. With
+/// `best_response` (on unless set off), the combos left out of a solve that share no card
+/// with the board are labelled too, with their best-response values against the other
+/// player's solved strategy ([`Example::best`]; README, section 2, amendment of
+/// 30 Nov 2026).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SolvePlan {
@@ -204,6 +213,12 @@ pub struct SolvePlan {
     pub iterations: u32,
     pub prune: f64,
     pub shard: u64,
+    #[serde(default = "on")]
+    pub best_response: bool,
+}
+
+fn on() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -325,7 +340,9 @@ impl DataConfig {
 }
 
 /// One example: a state's turn card and both players' counterfactual values at the root
-/// of the turn, for the combos in the solve (`mask`; 0 elsewhere).
+/// of the turn: for the combos in the solve (`mask`), and with [`SolvePlan::best_response`]
+/// for the combos left out of it that share no card with the board (`best`), the value of
+/// each one's best response against the other player's solved strategy; 0 elsewhere.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Example {
     pub index: u32,
@@ -336,12 +353,32 @@ pub struct Example {
     /// The solve's exploitability, a share of the pot.
     pub exploitability: f32,
     pub mask: [Vec<u8>; 2],
+    /// The combos whose value is a best response's (none in `mask`).
+    pub best: [Vec<u8>; 2],
     pub values: [Vec<f32>; 2],
 }
 
 impl Example {
+    /// The combo was in the solve: its value is the solved strategy's.
     pub fn has(&self, player: usize, combo: usize) -> bool {
         self.mask[player][combo / 8] & (1 << (combo % 8)) != 0
+    }
+
+    /// The combo was left out of the solve and its value is its best response's.
+    pub fn has_best(&self, player: usize, combo: usize) -> bool {
+        self.best[player][combo / 8] & (1 << (combo % 8)) != 0
+    }
+
+    /// The combo's label code: 1 solved ([`Example::has`]), 2 a best response's
+    /// ([`Example::has_best`]), 0 none. The trainer's mask (`crate::netdata`).
+    pub fn label(&self, player: usize, combo: usize) -> u8 {
+        if self.has(player, combo) {
+            1
+        } else if self.has_best(player, combo) {
+            2
+        } else {
+            0
+        }
     }
 
     pub fn write(&self, out: &mut Vec<u8>) {
@@ -349,7 +386,7 @@ impl Example {
         out.extend_from_slice(&[self.set, self.source, self.turn, 0]);
         out.extend_from_slice(&self.iterations.to_le_bytes());
         out.extend_from_slice(&self.exploitability.to_le_bytes());
-        for m in &self.mask {
+        for m in self.mask.iter().chain(&self.best) {
             out.extend_from_slice(m);
         }
         for v in &self.values {
@@ -363,11 +400,13 @@ impl Example {
         assert_eq!(b.len(), EXAMPLE_BYTES);
         let u32_at = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
         let mut at = 16;
-        let mask = [0, 1].map(|_| {
+        let mut masks = [0, 1, 2, 3].map(|_| {
             let m = b[at..at + MASK_BYTES].to_vec();
             at += MASK_BYTES;
             m
         });
+        let mask = [std::mem::take(&mut masks[0]), std::mem::take(&mut masks[1])];
+        let best = [std::mem::take(&mut masks[2]), std::mem::take(&mut masks[3])];
         let values = [0, 1].map(|_| {
             let v: Vec<f32> = b[at..at + 4 * NUM_COMBOS]
                 .chunks_exact(4)
@@ -384,6 +423,7 @@ impl Example {
             iterations: u32_at(8),
             exploitability: f32::from_le_bytes(b[12..16].try_into().unwrap()),
             mask,
+            best,
             values,
         }
     }
@@ -489,14 +529,11 @@ pub fn solve_example(
     settings: &Settings,
     p: &Pbs,
     prune: f64,
+    best_response: bool,
 ) -> Result<Example, String> {
-    solve_example_on(menus, settings, p, prune, turn_card(p))
+    solve_example_on(menus, settings, p, prune, turn_card(p), best_response)
 }
 
-/// State `p` after turn card `turn`: the turn solved from its start in the tree of `menus`
-/// (the turn's) and `settings` (the river's menu, the target and iterations), each combo's
-/// value at the root as a counterfactual value. A range left empty by the card gives an
-/// example with no combos and no iterations.
 /// The ranges at the root of example `p`'s turn with card `turn`: [`pruned_ranges`] with
 /// `prune`, the combos holding the card left out. The state solved, and the one a turn
 /// network is given (`crate::netdata`).
@@ -513,12 +550,21 @@ pub fn example_ranges(p: &Pbs, prune: f64, turn: Card) -> [Vec<f64>; 2] {
     ranges
 }
 
+/// State `p` after turn card `turn`: the turn solved from its start in the tree of `menus`
+/// (the turn's) and `settings` (the river's menu, the target and iterations), each combo's
+/// value at the root as a counterfactual value; with `best_response`, the combos left out
+/// of the solve that share no card with the board too, each one's best response against
+/// the other player's solved strategy (the counterfactual value a zero-reach hand has at
+/// an equilibrium, as in safe re-solving: what the flop search asks for of the combos its
+/// leaf's range doesn't reach). A range left empty by the card gives an example with no
+/// combos and no iterations.
 pub fn solve_example_on(
     menus: &Menus,
     settings: &Settings,
     p: &Pbs,
     prune: f64,
     turn: Card,
+    best_response: bool,
 ) -> Result<Example, String> {
     let ranges = example_ranges(p, prune, turn);
     let board = [p.flop[0], p.flop[1], p.flop[2], turn];
@@ -534,6 +580,7 @@ pub fn solve_example_on(
         iterations: 0,
         exploitability: 0.0,
         mask: [vec![0; MASK_BYTES], vec![0; MASK_BYTES]],
+        best: [vec![0; MASK_BYTES], vec![0; MASK_BYTES]],
         values: [vec![0.0; NUM_COMBOS], vec![0.0; NUM_COMBOS]],
     };
     if ranges.iter().any(|r| r.iter().all(|&x| x == 0.0)) {
@@ -551,16 +598,28 @@ pub fn solve_example_on(
         prune: 0.0,
         ..settings.clone()
     };
-    let solved = solve_street_values(menus, &settings, &inputs).map_err(|e| e.0)?;
+    let solved = solve_street_values_with(menus, &settings, &inputs, best_response).map_err(|e| e.0)?;
     let rv = solved.root_values.as_ref().expect("values at the root");
     let mask = card_mask(&board);
+    let pot = start.pot() as f64;
     for q in 0..2 {
         let (opp, w) = live_combos(&ranges[1 - q], mask, 0.0);
         debug_assert_eq!(opp, solved.combos[1 - q]);
-        let cv = counterfactual_values(&rv[q], &solved.combos[q], &opp, &w, start.pot() as f64);
+        let cv = counterfactual_values(&rv[q], &solved.combos[q], &opp, &w, pot);
         for (&h, &x) in solved.combos[q].iter().zip(&cv) {
             out.values[q][h] = x as f32;
             out.mask[q][h / 8] |= 1 << (h % 8);
+        }
+        if let Some(best) = &solved.best_response {
+            let left: Vec<usize> = (0..NUM_COMBOS)
+                .filter(|&h| !blocked(h, mask) && solved.position(q, h).is_none())
+                .collect();
+            let v: Vec<f64> = left.iter().map(|&h| best[q][h]).collect();
+            let cv = counterfactual_values(&v, &left, &opp, &w, pot);
+            for (&h, &x) in left.iter().zip(&cv) {
+                out.values[q][h] = x as f32;
+                out.best[q][h / 8] |= 1 << (h % 8);
+            }
         }
     }
     out.iterations = solved.iterations;
@@ -1199,10 +1258,11 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
             let hi = ((j + 1) * config.solve.shard).min(list.len() as u64) as usize;
             let part: Vec<Pbs> = list[lo..hi].to_vec();
             let (menus, label, prune) = (menus.clone(), label.clone(), config.solve.prune);
+            let best = config.solve.best_response;
             let t0 = std::time::Instant::now();
             let Some(out) = job.unit(move || {
                 part.par_iter()
-                    .map(|p| solve_example(&menus, &label, p, prune))
+                    .map(|p| solve_example(&menus, &label, p, prune, best))
                     .collect::<Result<Vec<_>, String>>()
             })?
             else {

@@ -6,8 +6,9 @@
 //! ([`valuenet::standard_row`]), so the trainer needs no renaming of its own and sees exactly
 //! the inputs [`valuenet::Net::evaluate`] gives a network in play. Each set is four `.npy`
 //! files with one row per example: `PREFIX-x.npy` (float32, the 2,705 inputs),
-//! `PREFIX-y.npy` (float32, the 2,652 values), `PREFIX-m.npy` (uint8, 1 where a value is a
-//! label) and `PREFIX-meta.npy` (int64, the columns of [`META`]).
+//! `PREFIX-y.npy` (float32, the 2,652 values), `PREFIX-m.npy` (uint8: 1 where a value is a
+//! solved label, 2 where it is a best response's, [`Example::label`], 0 where there is none)
+//! and `PREFIX-meta.npy` (int64, the columns of [`META`]).
 //!
 //! - [`turn_rows`]: T's examples, the solved turns (`shard-*.vex`) by set, and the label
 //!   noise's second solves (`noise-*.vex`). The input is the turn's root as it was solved:
@@ -15,7 +16,9 @@
 //!   the combos holding the card ([`valuedata::example_ranges`]).
 //! - [`net_rows`]: a network's values at flop-end states, as the flop search asks for them
 //!   ([`NetLeaves`]): an F network directly, a T network averaged over the turn card, which
-//!   is how F's labels come from T. Labelled where a player's pruned range has weight.
+//!   is how F's labels come from T. Labelled 1 where a player's pruned range has weight,
+//!   and with `best_response` 2 on the other combos that share no card with the flop (T's
+//!   values there are what it learned from the best-response labels).
 //! - [`o1`]: the offline check O1, each solved harvested test state's errors.
 
 use std::collections::HashMap;
@@ -107,7 +110,7 @@ impl Work {
         files.par_iter().try_for_each(|n| -> Result<(), String> {
             let (magic, record): (&[u8; 8], usize) = match n.rsplit('.').next() {
                 Some("pbs") => (b"PSPBS01\n", harvest::PBS_BYTES),
-                Some("vex") => (b"PSVEX01\n", valuedata::EXAMPLE_BYTES),
+                Some("vex") => (valuedata::EXAMPLE_MAGIC, valuedata::EXAMPLE_BYTES),
                 Some("tab") => (b"PSTAB01\n", valuedata::TABLE_BYTES),
                 _ => return Err(format!("{n}: an unknown kind of file")),
             };
@@ -166,7 +169,7 @@ fn meta(p: &Pbs, turn: u8, iterations: u32, exploitability: f32) -> [i64; 8] {
 /// The training row of example `e` of state `p` ([`example_ranges`] with `prune`): `None`
 /// when the solve gave no labels (a range was empty).
 pub fn example_row(p: &Pbs, e: &Example, prune: f64) -> Option<(Vec<f32>, Vec<f32>, Vec<u8>)> {
-    let mask: [Vec<u8>; 2] = [0, 1].map(|q| (0..NUM_COMBOS).map(|h| u8::from(e.has(q, h))).collect());
+    let mask: [Vec<u8>; 2] = [0, 1].map(|q| (0..NUM_COMBOS).map(|h| e.label(q, h)).collect());
     if mask.iter().all(|m| m.iter().all(|&b| b == 0)) {
         return None;
     }
@@ -213,9 +216,16 @@ fn query_ranges(p: &Pbs, prune: f64) -> [Vec<f64>; 2] {
 }
 
 /// A network's values at flop-end states (in their own naming of the suits, 1,326 a player)
-/// and the same as training rows, labelled where the player's pruned range has weight.
+/// and the same as training rows, labelled 1 where the player's pruned range has weight and,
+/// with `best_response`, 2 on the player's other combos that share no card with the flop.
 /// `chunk` states go to the network at once (with a T network, 49 rows each).
-pub fn net_rows(net: Arc<valuenet::Net>, states: &[Pbs], prune: f64, chunk: usize) -> Result<(Vec<[Vec<f32>; 2]>, Rows), String> {
+pub fn net_rows(
+    net: Arc<valuenet::Net>,
+    states: &[Pbs],
+    prune: f64,
+    chunk: usize,
+    best_response: bool,
+) -> Result<(Vec<[Vec<f32>; 2]>, Rows), String> {
     let leaves = NetLeaves::new(net, 3)?;
     let values: Vec<[Vec<f32>; 2]> = states
         .par_chunks(chunk.max(1))
@@ -243,7 +253,13 @@ pub fn net_rows(net: Arc<valuenet::Net>, states: &[Pbs], prune: f64, chunk: usiz
         .zip(&values)
         .map(|(p, v)| {
             let ranges = query_ranges(p, prune).map(|r| r.into_iter().map(|x| x as f32).collect::<Vec<f32>>());
-            let mask = ranges.clone().map(|r| r.into_iter().map(|x| u8::from(x > 0.0)).collect::<Vec<u8>>());
+            // standard_row leaves out the combos on the flop.
+            let code = |x: f32| match (x > 0.0, best_response) {
+                (true, _) => 1,
+                (false, true) => 2,
+                (false, false) => 0,
+            };
+            let mask = ranges.clone().map(|r| r.into_iter().map(code).collect::<Vec<u8>>());
             let state = State {
                 board: &p.flop,
                 pot_share: p.pot_share() as f32,
@@ -302,7 +318,7 @@ pub fn o1(work: &Work, net: Arc<valuenet::Net>) -> Result<(Vec<Value>, Value), S
         .iter()
         .map(|e| work.state(e.index).cloned())
         .collect::<Result<_, _>>()?;
-    let (f, _) = net_rows(net, &states, work.prune, 16)?;
+    let (f, _) = net_rows(net, &states, work.prune, 16, false)?;
     let lines: Vec<Value> = examples
         .par_iter()
         .zip(&states)

@@ -17,6 +17,7 @@
 //! search valuedata --config FILE --work DIR [--threads T]   (Phase 9's data job)
 //! search netdata --work DIR --out DIR                      (T's training arrays)
 //! search netvalues --net FILE --states A.pbs[,B.pbs...] --prune P --out DIR --name NAME [--chunk K]
+//!                  [--best-response on|off]   (F's labels; on: label 2 where the range is 0)
 //! search o1      --work DIR --net F.psvnet --out DIR       (the offline check O1)
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -1053,7 +1054,12 @@ fn netvalues(opts: &HashMap<String, String>) {
         states.extend(search::harvest::read_file(path).unwrap_or_else(|e| fail_with("netvalues", e)));
         files.insert(f.to_string(), json!(sum));
     }
-    let (values, rows) = net_rows(Arc::clone(&net), &states, prune, get(opts, "chunk", 16))
+    let best_response = match opts.get("best-response").map(String::as_str) {
+        None | Some("on") => true,
+        Some("off") => false,
+        Some(x) => fail_with("netvalues", format!("--best-response takes on or off, not {x}")),
+    };
+    let (values, rows) = net_rows(Arc::clone(&net), &states, prune, get(opts, "chunk", 16), best_response)
         .unwrap_or_else(|e| fail_with("netvalues", e));
     let out = PathBuf::from(need(opts, "out"));
     let name = need(opts, "name");
@@ -1063,7 +1069,8 @@ fn netvalues(opts: &HashMap<String, String>) {
         .unwrap_or_else(|e| fail_with("netvalues", e));
     rows.write(&out, &name).unwrap_or_else(|e| fail_with("netvalues", e));
     let info = json!({
-        "net": net.header, "net_file": net_path, "states": files, "prune": prune, "rows": rows.n,
+        "net": net.header, "net_file": net_path, "states": files, "prune": prune,
+        "best_response": best_response, "rows": rows.n,
         "meta": META, "naming": "NAME-v: the states' own; NAME-x/y/m: standard",
     });
     write_text(&out.join(format!("{name}.json")), &serde_json::to_string_pretty(&info).unwrap());

@@ -4037,6 +4037,14 @@ section 9 left open.
 - `runs/phase9/phase9.json` (checked against the README by a test), `gate.py` (every decision
   read again), `mac_bench.sh` (V's bench on Kevin's Mac).
 
+**Amendment to section 2, 30 Nov 2026** (Manager Fred): decided before any data was made; the
+gate is unchanged. The hands a turn solve leaves out (pruned, or not in the range) are labelled
+with their best-response value against the other player's solved strategy, on for the
+registered Stage 1 data; the shards mark them (code 2) and the trainer weights them by
+`best_response_weight`, 1.0 in `phase9.json`. Zero-reach hands are what the flop search
+queries, and their equilibrium value is the best-response value. O1 is range-weighted, so its
+reading doesn't change. `runs/phase9/README.md`, section 2 and section 11, item 24.
+
 **The dry run, set before it ran** (`runs/phase9/dryrun/`: `plan.json`, `run.sh`): at 20 big
 blinds on this 4-thread session, to find problems before money is spent; reported, not judged.
 The groundwork's blueprint was trained again with Phase 5's spec (standard-k200, seed 1, 64M
@@ -4045,6 +4053,7 @@ training and 100 test deals; 1,000 and 200 random states; 1,500 and 300 harveste
 solved (3,000 turn solves to 0.5% of the pot); 20,000 random states for F's labels; small T and
 F (S 2 x 128, M 3 x 256); O1; then V's and S's benches (50 hands) and V against S for 2,000
 deals with shared randomness (seed 6391). Seeds 6301 to 6391, a block no plan or config uses.
+The best-response labels are on, as in the registered data.
 
 ## Research notes (paraphrased, with sources)
 

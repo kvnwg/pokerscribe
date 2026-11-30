@@ -213,6 +213,9 @@ def stage1(out: str, plan: dict) -> dict:
     data_sha = {"t": sha256_file(os.path.join(out, "t.json")),
                 "f": sha256_file(os.path.join(out, "f-train.json"))}
     manifest = load(os.path.join(out, "t.json"))["data_sha256"]
+    best = plan["data"]["solve"].get("best_response", True)
+    if load(os.path.join(out, "f-train.json")).get("best_response") != best:
+        diff(f"F's labels: best_response {not best}, the plan has {best}")
 
     def trained(prefix, kind, size, first=0):
         name = f"{prefix}-{size}" + (f"-first{first}" if first else "")
@@ -220,7 +223,7 @@ def stage1(out: str, plan: dict) -> dict:
         s = rep["settings"]
         want = {"hidden": net["sizes"][size], "seed": net["seeds"][size], "batch": t["batch"], "lr": t["lr"],
                 "huber_delta": t["huber_delta"], "patience": t["patience"], "lr_patience": t["lr_patience"],
-                "epochs": t["epochs"]}
+                "epochs": t["epochs"], "best_response_weight": t.get("best_response_weight", 1.0)}
         for k, v in want.items():
             if s.get(k) != v:
                 diff(f"{name}: {k} {s.get(k)}, the plan has {v}")

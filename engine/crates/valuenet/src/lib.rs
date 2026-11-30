@@ -348,10 +348,11 @@ pub struct State<'a> {
 
 /// A training row: the state's input in the standard naming (what [`Net::evaluate`] gives the
 /// network), and the values of both players' combos (`values`, in the state's own naming)
-/// named the same way, with a mask that is 1 where a combo has a value (`mask` not 0 and the
-/// combo sharing no board card) and 0 elsewhere (its value 0). A network whose outputs on the
-/// input are the row's values gives back `values` from [`Net::evaluate`] where the mask is 1
-/// (up to the average over a symmetric state's renamings).
+/// named the same way, with a mask that is `mask`'s code where a combo has a value (`mask`
+/// not 0 and the combo sharing no board card: the data job's 1 for a solved label, 2 for a
+/// best response's) and 0 elsewhere (its value 0). A network whose outputs on the input are
+/// the row's values gives back `values` from [`Net::evaluate`] where the mask is not 0 (up
+/// to the average over a symmetric state's renamings).
 pub fn standard_row(s: &State<'_>, values: [&[f32]; 2], mask: [&[u8]; 2]) -> (Vec<f32>, Vec<f32>, Vec<u8>) {
     let p = prepare(s);
     let to_std = &suits::maps()[p.perm];
@@ -365,7 +366,7 @@ pub fn standard_row(s: &State<'_>, values: [&[f32]; 2], mask: [&[u8]; 2]) -> (Ve
             if mask[q][h] != 0 && !blocked(h, board) {
                 let g = q * NUM_COMBOS + to_std[h] as usize;
                 y[g] = values[q][h];
-                m[g] = 1;
+                m[g] = mask[q][h];
             }
         }
     }

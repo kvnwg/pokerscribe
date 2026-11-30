@@ -84,7 +84,7 @@ def small_plan(tmp: Path) -> Path:
                              "f_sizes": ["S", "M"], "learning_curve_first": 300,
                              "f_states": {"harvested": "pool-train", "random_seed": 5261},
                              "training": {"batch": 64, "lr": 0.003, "huber_delta": 1.0, "lr_patience": 1,
-                                          "patience": 2, "epochs": 6}})
+                                          "patience": 2, "epochs": 6, "best_response_weight": 1.0}})
     path = tmp / "plan.json"
     path.write_text(json.dumps(plan))
     return path
@@ -119,6 +119,7 @@ class Stub(stage1.Run):
             save(synthetic(700, 3, teacher_seed=12), out, "f-train")
             (out / "f-train.json").write_text(json.dumps({"net": gate.net_header(a["--net"]),
                                                           "prune": float(a["--prune"]), "rows": 700,
+                                                          "best_response": a["--best-response"] == "on",
                                                           "states": a["--states"].split(",")}))
         elif cmd == "o1":
             out = Path(a["--out"])
@@ -207,6 +208,10 @@ def test_gate_catches_each_kind_of_tampering(stage1_out, tmp_path):
                                                lambda d: d.update(best_epoch=d["best_epoch"] + 1)),
         "labels from another T": lambda out: edit(out / "f-train.json",
                                                   lambda d: d["net"].update(weights_sha256="0" * 64)),
+        "F's labels without best responses": lambda out: edit(out / "f-train.json",
+                                                              lambda d: d.update(best_response=False)),
+        "another best-response weight": lambda out: edit(out / "t-M.psvnet.json",
+                                                         lambda d: d["settings"].update(best_response_weight=0.5)),
         "O1 with another F": lambda out: edit(out / "o1" / "o1.json",
                                               lambda d: d["net"].update(weights_sha256="0" * 64)),
         "O1 read differently": lambda out: edit(out / "o1" / "o1.json", lambda d: d.update(passes=False)),
