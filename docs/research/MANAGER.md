@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 29 Nov 2026.
+history belongs in `experiments.md`, not here. Updated 30 Nov 2026.
 
 ## Standing rules (Kevin)
 
@@ -45,18 +45,31 @@ history belongs in `experiments.md`, not here. Updated 29 Nov 2026.
   trainer.json; 350 GB disk; G3 option A.
 - **Phase 7 checks run done** (29 Nov, $25.64, stopped at the $26 cap during f16): reproduce,
   layout and preflop read, exit 0; preflop stays off; f16 unfinished, not judged
-  (`experiments.md`, "the bundled checks run, the result"). Machine deleted, bucket kept (holds
-  `decision.json` and the parts Brief 2 reuses).
-- **Next:** Kevin asked Google for CPUS_ALL_REGIONS 72 so the Phase 8 calibration (64, $20,
-  `runs/phase8/LAUNCH.md`) and Brief 2 (Slumbot, 8 CPUs, 74 h, $35) can run together; with 64
-  they run one after the other. Kevin may email Eric Jackson first.
-- **Next after Phase 7:** GTO Wizard Benchmark (Kevin gets a new API key then; final exam only),
-  the Phase 8 full run (cap $55, needs its own brief and Kevin's cap). Later: value networks,
-  finer blueprint, speed and memory for the app (after Phase 8). Kevin's product idea:
+  (`experiments.md`, "the bundled checks run, the result"). Machine deleted, bucket kept.
+- **Quota** (29 Nov): CPUS_ALL_REGIONS 72 and C4A CPUs in us-central1 72, both approved.
+- **Slumbot match (Brief 2) running** since 29 Nov from Kevin's Mac's recover window (8 CPUs,
+  cap $35, about 74 h, ends about 2 Dec). When it ends: Brief 2 steps 5 and 6 (download the
+  `*.json*` results, `slumbot_gate.py --checks --slumbot`, token grep, cleanup, leftovers), then
+  a results PR.
+- **Phase 8 calibration done** (30 Nov, $6.75; PR 74): stop rule met at 1,024M, the certified
+  file. Gate files 16M, 64M, 256M, 1,024M; G3's middle file is 256M.
+- **Phase 8 gate ready** (Kevin approved $55 for both parts, 30 Nov): part 1 (PR 75, about
+  5.5 h, about $8.30, cap $15, `runs/phase8/LAUNCH_GATE1.md`), then part 2 (PR 76, cap $40,
+  `LAUNCH_GATE2.md`). Launch part 1 from a separate worktree of origin/main so the folder behind
+  the Slumbot recover window stays untouched; it fits beside Slumbot (64 + 8 = 72).
+- **Phase 9, value networks** (plan PR 68; code PRs 70 to 73): Stage 0's 20bb dry run done at
+  $0 (PR 77; everything ran, O1 fails as expected with little data). Stage 1 (cap $30,
+  approved) waits for a free 64-CPU slot after the Phase 8 gate. Stage 2's match jobs should
+  play in chunks (PR 77's item 4).
+- **GTO Wizard Benchmark** (code PR 69): after Slumbot; needs Kevin's approval of the $20 cap
+  and a new key put in Secret Manager from his own Terminal (never in chat).
+- **Later:** Phase 8b (six-max search); a bigger six-max blueprint (maybe a 192-core machine,
+  to plan); quota for value-network data; speed and memory for the app. Kevin's product idea:
   post-game coaching grounded in the engine.
-- **Sessions:** Phase 7 - 8 (Slumbot job) and Phase 8 - 1 (six-max) are idle, waiting on
-  reports. Kevin wants short, plain-English messages, one step at a time on his Mac (zsh), code
-  blocks with code only, and is in Eastern time.
+- **Sessions:** Phase 7 - 8 (Slumbot), Phase 8 - 1 (gate) and Phase 9 - 1 (value networks) are
+  idle until their next step. Kevin wants short, plain-English messages, one step at a time on
+  his Mac (zsh, 8 GB M3), full commands with `--settings $HOME/.config/pokerscribe/...env`,
+  code blocks with code only, and is in Eastern time.
 - **Open, not started:** a safe re-solving comparison; huge pages for six-max
   (`runs/phase6/calibration/huge-pages.md`); two small cloud-tool notes from the PR 46 review
   (the max run duration on a poll where the status can't be read; a `_NOT_FOUND` match on the
