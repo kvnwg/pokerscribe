@@ -26,6 +26,7 @@
 //! (JSON), then each layer's weights (`[out][in]`, as PyTorch's `nn.Linear` holds them) and
 //! biases, as f32. `tools/valuenet` writes it.
 
+pub mod npy;
 pub mod suits;
 
 use std::io::{Read, Write};
@@ -343,6 +344,32 @@ pub struct State<'a> {
     pub ranges: [&'a [f32]; 2],
 }
 
+/// A training row: the state's input in the standard naming (what [`Net::evaluate`] gives the
+/// network), and the values of both players' combos (`values`, in the state's own naming)
+/// named the same way, with a mask that is 1 where a combo has a value (`mask` not 0 and the
+/// combo sharing no board card) and 0 elsewhere (its value 0). A network whose outputs on the
+/// input are the row's values gives back `values` from [`Net::evaluate`] where the mask is 1
+/// (up to the average over a symmetric state's renamings).
+pub fn standard_row(s: &State<'_>, values: [&[f32]; 2], mask: [&[u8]; 2]) -> (Vec<f32>, Vec<f32>, Vec<u8>) {
+    let p = prepare(s);
+    let to_std = &suits::maps()[p.perm];
+    let board = board_mask(s.board);
+    let mut y = vec![0f32; OUTPUTS];
+    let mut m = vec![0u8; OUTPUTS];
+    for q in 0..2 {
+        assert_eq!(values[q].len(), NUM_COMBOS, "values over the 1,326 combos");
+        assert_eq!(mask[q].len(), NUM_COMBOS, "a mask over the 1,326 combos");
+        for h in 0..NUM_COMBOS {
+            if mask[q][h] != 0 && !blocked(h, board) {
+                let g = q * NUM_COMBOS + to_std[h] as usize;
+                y[g] = values[q][h];
+                m[g] = 1;
+            }
+        }
+    }
+    (p.input, y, m)
+}
+
 /// A state in the standard naming, ready for the network.
 struct Prepared {
     perm: usize,
@@ -629,6 +656,70 @@ mod tests {
                 let theirs = net.evaluate(&[State { board: &b, pot_share: 0.05, ranges: [&rr[0], &rr[1]] }]);
                 for q in 0..2 {
                     assert_eq!(suits::rename_range(k, &ours[0][q]), theirs[0][q], "renaming {k}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_renaming_of_an_example_gives_the_same_training_row() {
+        let board = [0u8, 17, 34, 51];
+        let r = state_ranges(5, &board);
+        let mask_board = board_mask(&board);
+        let mut k = 77u64;
+        let mut values = [vec![0f32; NUM_COMBOS], vec![0f32; NUM_COMBOS]];
+        let mut mask = [vec![0u8; NUM_COMBOS], vec![0u8; NUM_COMBOS]];
+        for q in 0..2 {
+            for h in 0..NUM_COMBOS {
+                k = mix(k);
+                values[q][h] = (k >> 40) as f32 / (1u64 << 24) as f32 - 0.5;
+                // Some combos without a label, and every combo on the board marked: the
+                // board's are left out all the same.
+                mask[q][h] = u8::from(k % 7 != 0);
+            }
+        }
+        let row = |b: &[u8], r: &[Vec<f32>; 2], v: &[Vec<f32>; 2], m: &[Vec<u8>; 2]| {
+            standard_row(
+                &State { board: b, pot_share: 0.2, ranges: [&r[0], &r[1]] },
+                [&v[0], &v[1]],
+                [&m[0], &m[1]],
+            )
+        };
+        let (x, y, m) = row(&board, &r, &values, &mask);
+        // The input is what the network is given.
+        let state = State { board: &board, pot_share: 0.2, ranges: [&r[0], &r[1]] };
+        assert_eq!(x, prepare(&state).input);
+        // A combo is labelled when its mask is and it shares no board card.
+        let want: usize = (0..2)
+            .map(|q| (0..NUM_COMBOS).filter(|&h| mask[q][h] != 0 && !blocked(h, mask_board)).count())
+            .sum();
+        assert_eq!(m.iter().map(|&b| b as usize).sum::<usize>(), want);
+        assert!(y.iter().zip(&m).all(|(&v, &b)| b == 1 || v == 0.0));
+        for kk in 0..24 {
+            let p = &suits::perms()[kk];
+            let b: Vec<u8> = board.iter().map(|&c| suits::rename_card(p, c)).collect();
+            let rr = [suits::rename_range(kk, &r[0]), suits::rename_range(kk, &r[1])];
+            let vv = [suits::rename_range(kk, &values[0]), suits::rename_range(kk, &values[1])];
+            let to = |m: &Vec<u8>| -> Vec<u8> {
+                let f: Vec<f32> = m.iter().map(|&b| b as f32).collect();
+                suits::rename_range(kk, &f).iter().map(|&v| v as u8).collect()
+            };
+            let mm = [to(&mask[0]), to(&mask[1])];
+            assert_eq!(row(&b, &rr, &vv, &mm), (x.clone(), y.clone(), m.clone()), "renaming {kk}");
+        }
+        // A network that answers the row's values gives the example's values back.
+        let mut net = tiny();
+        let last = net.layers.last_mut().unwrap();
+        last.w.iter_mut().for_each(|w| *w = 0.0);
+        last.b = y.clone();
+        // The zero-sum layer moves every value by the same amount: take it off again.
+        let e: f64 = (0..OUTPUTS).map(|i| x[i] as f64 * y[i] as f64).sum();
+        let back = net.evaluate(&[state]);
+        for q in 0..2 {
+            for h in 0..NUM_COMBOS {
+                if mask[q][h] != 0 && !blocked(h, mask_board) {
+                    let got = back[0][q][h] as f64 + e / 2.0;
+                    assert!((got - values[q][h] as f64).abs() < 1e-6, "player {q} combo {h}");
                 }
             }
         }

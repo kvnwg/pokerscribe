@@ -15,6 +15,9 @@
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
 //! search netfile --kind flop_end|turn|river --hidden 1024,1024,1024 --seed S --out FILE
 //! search valuedata --config FILE --work DIR [--threads T]   (Phase 9's data job)
+//! search netdata --work DIR --out DIR                      (T's training arrays)
+//! search netvalues --net FILE --states A.pbs[,B.pbs...] --prune P --out DIR --name NAME [--chunk K]
+//! search o1      --work DIR --net F.psvnet --out DIR       (the offline check O1)
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -253,6 +256,9 @@ fn main() {
         "serve" => serve(&opts),
         "netfile" => netfile(&opts),
         "valuedata" => valuedata(&opts),
+        "netdata" => netdata(&opts),
+        "netvalues" => netvalues(&opts),
+        "o1" => o1(&opts),
         _ => {
             eprintln!(
                 "search leaf|match|lbr|compare|bench|ranges|serve (see the source for options)"
@@ -998,4 +1004,87 @@ fn valuedata(opts: &HashMap<String, String>) {
         }
         DataEnd::Done(m) => println!("{}", m["counts"]),
     }
+}
+
+fn fail_with(cmd: &str, e: impl std::fmt::Display) -> ! {
+    eprintln!("search {cmd}: {e}");
+    std::process::exit(1)
+}
+
+fn write_text(path: &Path, text: &str) {
+    std::fs::write(path, text).unwrap_or_else(|e| fail_with("", format!("{}: {e}", path.display())));
+}
+
+/// `search netdata`: T's training arrays from a finished data job (`search::netdata`):
+/// `t-train`, `t-test` and `t-noise` in `--out`, and `t.json`.
+fn netdata(opts: &HashMap<String, String>) {
+    use search::netdata::{turn_rows, Work, META};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let work = Work::open(Path::new(&need(opts, "work"))).unwrap_or_else(|e| fail_with("netdata", e));
+    let out = PathBuf::from(need(opts, "out"));
+    std::fs::create_dir_all(&out).unwrap_or_else(|e| fail_with("netdata", e));
+    let ([train, test, noise], empty) = turn_rows(&work).unwrap_or_else(|e| fail_with("netdata", e));
+    for (rows, name) in [(&train, "t-train"), (&test, "t-test"), (&noise, "t-noise")] {
+        rows.write(&out, name).unwrap_or_else(|e| fail_with("netdata", e));
+    }
+    let info = json!({
+        "kind": "turn", "data_sha256": work.manifest_sha256, "prune": work.prune,
+        "rows": {"train": train.n, "test": test.n, "noise": noise.n}, "without_labels": empty,
+        "meta": META, "naming": "standard (valuenet::standard_row)",
+    });
+    write_text(&out.join("t.json"), &serde_json::to_string_pretty(&info).unwrap());
+    println!("{info}");
+}
+
+/// `search netvalues`: a network's values at flop-end states, as the flop search asks for
+/// them (an F network directly, a T network averaged over the turn card: F's labels), in the
+/// states' own naming (`NAME-v.npy`) and as training rows (`NAME-{x,y,m,meta}.npy`).
+fn netvalues(opts: &HashMap<String, String>) {
+    use search::netdata::{net_rows, META};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let net_path = need(opts, "net");
+    let net = Arc::new(valuenet::Net::load(Path::new(&net_path)).unwrap_or_else(|e| fail_with("netvalues", e)));
+    let prune: f64 = need(opts, "prune").parse().unwrap_or_else(|_| fail_with("netvalues", "--prune takes a number"));
+    let mut states = Vec::new();
+    let mut files = serde_json::Map::new();
+    for f in need(opts, "states").split(',').filter(|f| !f.is_empty()) {
+        let path = Path::new(f);
+        let sum = search::harvest::file_sha256(path).unwrap_or_else(|e| fail_with("netvalues", e));
+        states.extend(search::harvest::read_file(path).unwrap_or_else(|e| fail_with("netvalues", e)));
+        files.insert(f.to_string(), json!(sum));
+    }
+    let (values, rows) = net_rows(Arc::clone(&net), &states, prune, get(opts, "chunk", 16))
+        .unwrap_or_else(|e| fail_with("netvalues", e));
+    let out = PathBuf::from(need(opts, "out"));
+    let name = need(opts, "name");
+    std::fs::create_dir_all(&out).unwrap_or_else(|e| fail_with("netvalues", e));
+    let flat: Vec<f32> = values.iter().flat_map(|v| v[0].iter().chain(&v[1]).copied()).collect();
+    valuenet::npy::write(&out.join(format!("{name}-v.npy")), values.len(), valuenet::OUTPUTS, &flat)
+        .unwrap_or_else(|e| fail_with("netvalues", e));
+    rows.write(&out, &name).unwrap_or_else(|e| fail_with("netvalues", e));
+    let info = json!({
+        "net": net.header, "net_file": net_path, "states": files, "prune": prune, "rows": rows.n,
+        "meta": META, "naming": "NAME-v: the states' own; NAME-x/y/m: standard",
+    });
+    write_text(&out.join(format!("{name}.json")), &serde_json::to_string_pretty(&info).unwrap());
+    println!("{}", json!({"rows": rows.n, "name": name}));
+}
+
+/// `search o1`: the offline check O1 on a finished data job with an F network: `o1.jsonl`
+/// (one line a state) and `o1.json` (the reading).
+fn o1(opts: &HashMap<String, String>) {
+    use search::netdata::{o1, Work};
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let work = Work::open(Path::new(&need(opts, "work"))).unwrap_or_else(|e| fail_with("o1", e));
+    let net_path = need(opts, "net");
+    let net = Arc::new(valuenet::Net::load(Path::new(&net_path)).unwrap_or_else(|e| fail_with("o1", e)));
+    let (lines, mut summary) = o1(&work, Arc::clone(&net)).unwrap_or_else(|e| fail_with("o1", e));
+    summary["net"] = serde_json::to_value(&net.header).unwrap();
+    summary["data_sha256"] = json!(work.manifest_sha256);
+    let out = PathBuf::from(need(opts, "out"));
+    std::fs::create_dir_all(&out).unwrap_or_else(|e| fail_with("o1", e));
+    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    write_text(&out.join("o1.jsonl"), &text);
+    write_text(&out.join("o1.json"), &serde_json::to_string_pretty(&summary).unwrap());
+    println!("{summary}");
 }

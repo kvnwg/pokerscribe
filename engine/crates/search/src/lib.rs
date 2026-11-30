@@ -41,6 +41,7 @@ pub mod flop;
 pub mod leaf;
 pub mod harvest;
 pub mod leaf_job;
+pub mod netdata;
 pub mod netleaf;
 pub mod paired;
 pub mod plan_job;
