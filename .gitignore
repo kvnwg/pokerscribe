@@ -17,6 +17,7 @@ docs/research/runs/*/*.json
 !docs/research/runs/phase8/trainer.json
 !docs/research/runs/phase8/calibration.json
 !docs/research/runs/phase8/gate.json
+!docs/research/runs/phase8/gate2.json
 !docs/research/runs/phase7/phase7.json
 !docs/research/runs/phase9/phase9.json
 !docs/research/runs/phase7_slumbot/checks.json

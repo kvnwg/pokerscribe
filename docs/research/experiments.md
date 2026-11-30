@@ -4006,6 +4006,48 @@ each); part 2 estimated at about 5 h, $7.50; the gate about $16 of the $55. Test
 calibration's fake engine (13 tests, and a settings test in `tools/cloud/tests`). Nothing
 launched and nothing spent.
 
+### The gate, part 2 (G4), built (30 Nov 2026, not run)
+
+G4 as pre-registered (`runs/phase8/README.md`, section 4, the G4 row, "B0 six-max" and
+"Held-out tables"), nothing in it changed: the certified file, 1,024M, among five B0 in the
+arena, N deals from a sizing match (4,000 deals on 16 processes, seeds 8201 on; N by
+`tools/b0_arena.py`'s rule, at least 10,000), seeds 8301 on, z ≥ 2.5 on the plain figure,
+repeat on 8351 on; and in the app's seat against B0 at the four held-out tables, 20,000 hands
+a table, seeds 8501 on, the four pooled on the "replayed 6 times" figure, z ≥ 2.5, repeat on
+8551. Reported: one B0 among five of the file, and the tuning tables `stations` and `mixed`.
+Promotion needs part 1 and part 2 to pass; part 2 alone decides nothing.
+
+Built: `tools/phase8_gate/g4.py` (the tools/cloud trainer contract), `runs/phase8/gate2.json`,
+`cloud-gate2.env.example` (run `six-lean-1-gate2`, the certified file reused from
+`six-lean-1`, `BUDGET_USD=40`, the rest of Kevin's $55) and `LAUNCH_GATE2.md`. Choices made
+in building it, none of them in the pre-registration's terms:
+
+- **The bindings on the machine.** tools/cloud ships no Python bindings; its build leaves the
+  engine source and Rust on the machine, and the job builds `pokerscribe_engine` there with
+  plain cargo (`-p py --features python`, PYO3_BUILD_EXTENSION_MODULE set so the module
+  doesn't link libpython, as maturin's build doesn't; without it, plain cargo linked the module
+  to libpython here, which the machine's Python needn't provide). The module is kept as an
+  artifact and checked by sha256; the job checks that every command imports it.
+- **B0's code and its one package.** TRAINER_PYTHON_PACKAGES ships `app` and `tools` as they
+  are on main; treys is the only package B0's imports need beyond Python's own (checked by
+  running the real commands in a venv with only treys), pinned by sha256
+  (`tools/phase8_gate/requirements-cloud.txt`).
+- **B0 within the machine's memory.** The processes are the plan's 16 (the seeds follow the
+  process count, so it can't change); the job refuses before anything runs unless the machine
+  holds 16 arena processes at 6.2 GB each (measured) and 8 GB for the rest, 107.2 GB of 128.
+- **A table at a time.** The held-out tables run as one command a table rather than one for
+  the four, so a restart loses one table at most; the hands are the same (a table's hands
+  depend only on the table, the seed and the hand: checked on two tables, every per-hand
+  figure equal), and the job pools them as `tools/compare.py`'s ALL line does (its SE checked
+  equal to `compare.summary`).
+
+Estimated, from speeds measured here on 4 cores (B0 at 8.6 hands a second a process with five
+B0 at the table, the comparison at 3.9 hands a second a worker), not on the c4a: about 1 to 2
+hours, $1.50 to $3, against the plan's 5 h and $7.50; the gate in all about $10 to $11.50 of
+the $55. Tested: 15 tests in `tools/phase8_gate/tests/test_g4.py`, one of them the real build
+and the real commands from a copy of what tools/cloud ships, and a settings test in
+`tools/cloud/tests`. Nothing launched and nothing spent.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.

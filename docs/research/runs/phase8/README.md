@@ -15,6 +15,8 @@ Fred. Nothing has been launched and nothing spent. B0 and the rules are unchange
 The calibration ran on 30 Nov 2026 (section 5, `results/calibration/`, about $6.75): the stop
 rule says stop at 1,024M, a stage it reached, so no more training. **Kevin approved the gate's
 cap, $55 for its two parts together, on 30 Nov 2026** (relayed by Manager Fred; section 6).
+Both parts are built, each a `tools/cloud` job with its launch brief (section 4, "The gate in
+two parts"); neither has run.
 
 The sizing comes from tools built for this plan and tested here: `blueprint size --players 6`
 and `blueprint bench --players 6` (`engine/crates/blueprint/README.md`), on the six-max table
@@ -44,7 +46,8 @@ game in `abstract_game` ("Tables of 2 to 6 players" in `engine/crates/abstract_g
 - **Calibration**: about $15, cap $20 (ran 30 Nov 2026: $6.75). **Full run**: cap $55 on top
   (training to the stop rule and the gate's evaluation with its repeats), $75 for Phase 8a in
   all. Since the calibration, no training is left and the $55 is the gate's, in two parts
-  (section 6: about $8.30 for part 1, measured; part 2 estimated); approved 30 Nov 2026.
+  (section 6: about $8.30 for part 1, measured; about $1.50 to $3 for part 2, from speeds
+  measured on a smaller machine); approved 30 Nov 2026.
 - **To build first** (none of it built in this PR): the six-max trainer and strategy file, a
   six-max blueprint agent, a parallel export, huge pages, B0 six-max, a blueprint seat in the
   simulator, BR6 ("What must be built", section 2).
@@ -530,8 +533,12 @@ unchanged: section 6 already counts an hour of BR6 training a file.
   (reported). One job, `tools/phase8_gate/job.py`, with `gate.json`, on one c4a-highcpu-64 in
   a run of its own (`six-lean-1-gate1`, `cloud-gate1.env.example`) that reads the four gate
   files from the `six-lean-1` run's folder; Kevin launches it with `LAUNCH_GATE1.md`.
-- **Part 2**, a later PR: G4, the last checkpoint against B0 in the arena and on the held-out
-  tables, with the Python bindings built on the machine and B0's processes within its memory.
+- **Part 2**: G4, the last checkpoint against B0 in the arena and on the held-out tables,
+  with the Python bindings built on the machine and B0's processes within its memory. One job,
+  `tools/phase8_gate/g4.py`, with `gate2.json`, on the same machine type in a run of its own
+  (`six-lean-1-gate2`, `cloud-gate2.env.example`) that reads the certified file from the
+  `six-lean-1` run's folder; Kevin launches it with `LAUNCH_GATE2.md`, after part 1's machine
+  is gone (the CPU quota holds one 64-core machine with the Slumbot run's).
 - **Promotion needs both parts to pass. Part 1 alone decides nothing.**
 - **One cap for both**: $55, approved by Kevin on 30 Nov 2026. Each part's run has
   its own `BUDGET_USD` inside the $55, so one part can't spend the other's money: part 1 $15,
@@ -556,6 +563,34 @@ calibration's fake engine): the plan from the real calibration results, every re
 whole job in order with its exact seeds, deals, seats and hands, a gate that fails measured to
 the end on the plain figure, SIGTERM in BR6 and the restart, a failed command, and the
 verdicts; `tools/cloud/tests/test_units.py` checks the settings example.
+
+Part 2's job, step by step (its docstring has the details). The commands are the ones in "B0
+six-max" and "Held-out tables" above, with `F` the certified file:
+
+| Step | What | Result |
+| --- | --- | --- |
+| Plan | The gate's files by part 1's rule from `stages.jsonl`, refused unless the certified one is 1,024M; the file in D at its stage line's size, its sha256 recorded and checked at every start; the machine's memory enough for the biggest step (16 arena processes at 6.2 GB each, measured, and 8 GB for the rest: 107.2 GB of a c4a-highcpu-64's 128), else refused before anything runs | `g4-plan.json` |
+| Bindings | `pokerscribe_engine` built on the machine with the Rust and the engine source tools/cloud's build leaves there (`cargo build --release --locked -p py --features python`, PYO3_BUILD_EXTENSION_MODULE set, so the module doesn't link libpython: the py crate's own maturin build does the same), kept as an artifact so a new machine needn't build it; every command imports it from a folder first on its path, and the job checks that they do | `g4-bindings.json`, `g4-pokerscribe_engine.abi3.so` |
+| Sizing | The file among five B0, 4,000 deals, 16 processes, seeds 8201 on; N by `tools/b0_arena.py`'s rule | `g4-b0-size.json` |
+| Arena | The file among five B0, N deals, seeds 8301 on and 8351 on; z ≥ 2.5 on the plain figure in both | `g4-b0-gate.json`, `g4-b0-repeat.json` |
+| Held-out tables | The blueprint in the app's seat against B0, 20,000 hands a table (20,004, whole decks), each of the four tables on seed 8501, then each on 8551: one command a table, the same hands as one command for the four (a table's hands depend only on the table, the seed and the hand; checked on two tables). The four pooled as `tools/compare.py` pools them, on the "replayed 6 times" figure; z ≥ 2.5 in both | `g4-tables-<seed>-<table>.json` |
+| Reported | One B0 among five of the file, N deals, seed 8301 on; the tuning tables `stations` and `mixed`, seed 8501 | `g4-b0-one.json`, `g4-tables-8501-stations.json`, `g4-tables-8501-mixed.json` |
+| Summary | Every figure, G4 passed, failed or pending, B0's illegal and always-wrong counts, the strategy's unreplayable decisions, the machine's memory in use at each step's peak, and "Part 2 alone decides nothing". Rewritten after every step | `g4-summary.json`, `g4-summary.md` |
+
+B0 is the repo's own code: tools/cloud ships the Python files of `app` and `tools`, and installs
+treys, the one package B0 needs that isn't Python's own, pinned by sha256
+(`tools/phase8_gate/requirements-cloud.txt`), into the venv the job runs in. On SIGTERM the
+running command's whole process group is killed (the arena's 16 processes, the comparison's
+workers) and the job exits 75; the restart runs only what is left. Tested in
+`tools/phase8_gate/tests/test_g4.py` (15 tests): the config against this pre-registration and
+against where tools/cloud's build leaves the source and Rust, the plan and every refusal, the
+whole job in order on stand-ins with its exact commands, seeds, deals, processes and hands, a
+G4 that fails measured to the end, a failed command, SIGTERM with the group killed and the
+restart, the bindings built once and checked, the pooled figure against `tools/compare.py`'s
+own, and once for real: the bindings built with cargo, and the real `tools/b0_arena.py` and
+`tools/compare.py` (against a Rust agent in the file's place, a few deals) run from a copy of
+the files tools/cloud ships, in a venv with only treys. `tools/cloud/tests/test_units.py`
+checks the settings example.
 
 ## 5. The calibration run (cap $20, for Kevin to approve)
 
@@ -675,9 +710,9 @@ times are the calibration's (`results/calibration/`) unless marked.
 | The AIVAT check, G1, G2 and their repeats, the reversed lineup: 11 matches of 20,000 to 96,000 deals, each about 7 s to load two files and then 245,000 hands a second (the sizing match) | about 3 minutes | $0.08 |
 | G3: 30 BR6 seats (16M and 1,024M on both training seeds, 256M on one), each 612.8 s to train and save and 5.2 s to measure (the calibration's one seat) | 5.15 h | $7.80 |
 | **Part 1 in all** | **about 5.5 h** | **about $8.30; its cap, $15, buys 9.9 h** |
-| **Part 2** (G4; not measured, the plan's estimate): B0's sizing match, gate and repeat (1 h), the held-out tables, their repeat and the tuning tables (3.5 h), the boot and the bindings' build | about 5 h | about $7.50; its cap, the other $40 |
+| **Part 2** (G4; estimated 30 Nov 2026 from speeds measured on a 4-core development machine, not on the c4a): the boot, the Rust build and the tables as part 1 (about 15 to 25 minutes), the bindings' build (about a minute), B0's sizing match (24,000 hands on 16 processes at 8.6 to 11 hands a second each: about 3 minutes), the gate's match and its repeat (about 7 minutes each at N = 10,000, three times that at N = 30,000), one B0 among five (faster: B0 plays one place), the ten table runs (20,004 hands each on 64 workers at about 3.9 hands a second each: about 1.5 minutes a table) | about 1 to 2 h | about $1.50 to $3; its cap, the other $40, buys 26.4 h |
 | The bucket while kept: `six-lean-1`'s nine stage files (53 GB) and up to two checkpoints (123 GB), at about $0.02 a GB a month | | about $3.50 a month |
-| **The gate in all** | **about 10.5 h** | **about $16 of the $55 cap**, the bucket on top |
+| **The gate in all** | **about 6.5 to 7.5 h** | **about $10 to $11.50 of the $55 cap**, the bucket on top |
 
 A preemption in part 1 costs the step it was in (at most one G3 seat, 10.3 minutes) and the
 restart (about 20 minutes, the files downloaded again): about $0.75, so part 1's cap leaves

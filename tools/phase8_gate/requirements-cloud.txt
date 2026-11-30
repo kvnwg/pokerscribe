@@ -1,0 +1,4 @@
+# The Phase 8 gate's part 2 (tools/phase8_gate/g4.py) on the cloud machine: the one package
+# B0's code needs that isn't Python's own (requirements.txt: treys, a pure-Python hand
+# evaluator), pinned by version and sha256: PyPI's wheel, read 30 Nov 2026.
+treys==0.1.8 --hash=sha256:9ba3460ff2ed597510fb535af6280f115254b0b70699ea362f8f1ee067378063
