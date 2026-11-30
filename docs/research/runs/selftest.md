@@ -354,3 +354,13 @@ result both times: 240/240 instructions the same as from the true table, no wron
 on another player's turn, and the same misreads (green bets 4 and pot 2, portrait bets 6, eight
 pot 1, stock acting seat not read 20/132, all unrelated to cards). Cards asked about: 177 before,
 175 after (one fewer on avatars and on eight).
+
+## Reader phase 2 fixes (30 Nov)
+
+`python tools/selftest.py` (defaults), all twelve layouts, on the code before the phase 2 reader
+fixes (5f5613f: action tags, live tags, card-back zones, 11 seats, black suits) and after them.
+Identical results: 299/299 instructions the same as from the true table, and the same misreads
+in both (bets 2 to 4 per layout, tags position 2, portrait in hand 2 and pot 1, eight position
+19 and pot 7). The fixes changed nothing on these layouts; the eight-player misreads were
+already there and are a separate item. The level-badge fix (a number at a nameplate's top corner
+is not a bet) came after these runs; its benchmark is `runs/vision/badge_after_seed1.md`.
