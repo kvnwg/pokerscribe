@@ -55,12 +55,9 @@ def masked_huber(pred: torch.Tensor, y: torch.Tensor, m: torch.Tensor, delta: fl
     return loss.sum() / m.sum().clamp(min=1.0)
 
 
-def _batches(rows: Rows, idx: np.ndarray, batch: int):
-    for i in range(0, len(idx), batch):
-        k = np.sort(idx[i:i + batch])  # sorted reads from a memory-mapped file
-        yield (torch.from_numpy(np.ascontiguousarray(rows.x[k], dtype=np.float32)),
-               torch.from_numpy(np.ascontiguousarray(rows.y[k], dtype=np.float32)),
-               torch.from_numpy(np.ascontiguousarray(rows.m[k], dtype=np.float32)))
+def _tensors(rows: Rows, k: np.ndarray):
+    x, y, m = rows.batch(np.sort(k))  # sorted reads from a memory-mapped file
+    return torch.from_numpy(x), torch.from_numpy(y), torch.from_numpy(m.astype(np.float32))
 
 
 def validation_loss(model: ValueNet, rows: Rows, delta: float, batch: int = 4096) -> float:
@@ -68,11 +65,21 @@ def validation_loss(model: ValueNet, rows: Rows, delta: float, batch: int = 4096
     model.eval()
     total, count = 0.0, 0.0
     with torch.no_grad():
-        for x, y, m in _batches(rows, np.arange(len(rows)), batch):
+        for i in range(0, len(rows), batch):
+            x, y, m = _tensors(rows, np.arange(i, min(i + batch, len(rows))))
             loss = F.huber_loss(model(x), y, reduction="none", delta=delta) * m
             total += float(loss.sum(dtype=torch.float64))
             count += float(m.sum(dtype=torch.float64))
     return total / max(count, 1.0)
+
+
+def errors(model: ValueNet, rows: Rows, batch: int = 4096) -> np.ndarray:
+    """Each row's range-weighted error (:func:`data.weighted_error`) of the model's values,
+    a batch at a time."""
+    out = np.empty(len(rows))
+    for k, x, y, m in rows.batches(batch):
+        out[k] = weighted_error(x, predict(model, x, batch), y, m)
+    return out
 
 
 def train(train_rows: Rows, val_rows: Rows, s: Settings, log=print) -> tuple[ValueNet, Report]:
@@ -94,10 +101,8 @@ def train(train_rows: Rows, val_rows: Rows, s: Settings, log=print) -> tuple[Val
         order = rng.permutation(len(train_rows))
         total, n = 0.0, 0
         for i in range(0, len(order), s.batch):
-            k = np.sort(order[i:i + s.batch])
-            x = torch.from_numpy(np.ascontiguousarray(train_rows.x[k], dtype=np.float32))
-            y = torch.from_numpy(np.ascontiguousarray(train_rows.y[k], dtype=np.float32))
-            m = torch.from_numpy(np.ascontiguousarray(train_rows.m[k], dtype=np.float32))
+            k = order[i:i + s.batch]
+            x, y, m = _tensors(train_rows, k)
             loss = masked_huber(model(x), y, m, s.huber_delta)
             opt.zero_grad()
             loss.backward()
@@ -124,9 +129,7 @@ def train(train_rows: Rows, val_rows: Rows, s: Settings, log=print) -> tuple[Val
                     g["lr"] = lr
                 since_cut = 0
     model.load_state_dict(best_state)
-    pred = predict(model, val_rows.x)
-    report.validation_error = float(weighted_error(np.asarray(val_rows.x), pred, np.asarray(val_rows.y),
-                                                   np.asarray(val_rows.m)).mean())
+    report.validation_error = float(errors(model, val_rows).mean())
     report.seconds = round(time.time() - start, 3)
     return model, report
 

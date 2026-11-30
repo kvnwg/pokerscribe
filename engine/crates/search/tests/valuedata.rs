@@ -505,3 +505,41 @@ fn random_ranges_follow_a_strength_order() {
     let share = stronger / 200.0;
     assert!((share - 0.5).abs() < 0.1, "{share}");
 }
+
+/// The Stage 1 data job pre-registered in `docs/research/runs/phase9/phase9.json` (its
+/// `data` key) is a config the job takes as it is, with S's settings (Phase 7's agent, both
+/// players choosing on 16-lane tables) and section 10's seeds. The rest of the file is
+/// checked against the plan by `tools/valuenet/tests/test_plan.py`.
+#[test]
+fn the_registered_data_job_reads() {
+    let plan: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../docs/research/runs/phase9/phase9.json"
+    ))
+    .unwrap();
+    let text = serde_json::to_string(&plan["data"]).unwrap();
+    let c = DataConfig::from_json(&text).unwrap();
+    let s = c.agent.settings().unwrap();
+    let d = search::Settings::default();
+    assert_eq!(s.leaf_choice, search::solve::LeafChoice::Both);
+    assert_eq!(c.leaf.lanes, 16);
+    assert_eq!(
+        (s.flop_iterations, s.turn_iterations, s.river_iterations, s.prune),
+        (d.flop_iterations, d.turn_iterations, d.river_iterations, d.prune)
+    );
+    assert_eq!(s.leaf_source, search::LeafSource::Tables);
+    let harvest: Vec<_> = c.harvest.iter().map(|h| (h.set, h.seed, h.deals)).collect();
+    use search::valuedata::Set::{Test, Train};
+    assert_eq!(
+        harvest,
+        [(Train, 5211, 2000), (Train, 5212, 2000), (Train, 5213, 1000), (Test, 5214, 1000)]
+    );
+    let random: Vec<_> = c.random.iter().map(|r| (r.set, r.seed, r.count, r.solve)).collect();
+    assert_eq!(
+        random,
+        [(Train, 5201, 20_000, true), (Test, 5202, 1000, true), (Train, 5261, 900_000, false)]
+    );
+    assert_eq!((c.select.train, c.select.test), (20_000, 1000));
+    assert_eq!((c.solve.target, c.solve.iterations, c.solve.prune), (0.005, 1000, 0.001));
+    let noise = c.noise.unwrap();
+    assert_eq!((noise.count, noise.target), (100, 0.001));
+}

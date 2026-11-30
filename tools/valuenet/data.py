@@ -23,20 +23,46 @@ MASK64 = (1 << 64) - 1
 
 @dataclass
 class Rows:
+    """A set's arrays (memory-mapped when loaded) and, after :meth:`take`, which of their
+    rows are in it (``idx``, ``None`` for all): taking rows copies nothing, and
+    :meth:`batch` reads only the rows a batch needs."""
     name: str
     x: np.ndarray
     y: np.ndarray
     m: np.ndarray
     meta: np.ndarray
+    idx: np.ndarray | None = None
 
     def __len__(self) -> int:
-        return self.x.shape[0]
+        return self.x.shape[0] if self.idx is None else len(self.idx)
+
+    def rows(self, k: np.ndarray) -> np.ndarray:
+        """The files' rows at positions ``k`` of this set."""
+        return k if self.idx is None else self.idx[k]
 
     def col(self, name: str) -> np.ndarray:
-        return self.meta[:, META.index(name)]
+        c = self.meta[:, META.index(name)]
+        return c if self.idx is None else c[self.idx]
 
-    def take(self, idx: np.ndarray) -> "Rows":
-        return Rows(self.name, self.x[idx], self.y[idx], self.m[idx], self.meta[idx])
+    def take(self, k: np.ndarray) -> "Rows":
+        return Rows(self.name, self.x, self.y, self.m, self.meta, self.rows(np.asarray(k)))
+
+    def batch(self, k: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Copies of the inputs, values and mask at positions ``k`` (float32, float32, uint8),
+        read in the files' order."""
+        r = self.rows(np.asarray(k))
+        order = np.argsort(r, kind="stable")
+        back = np.empty_like(order)
+        back[order] = np.arange(len(order))
+        rs = r[order]
+        x, y, m = (np.ascontiguousarray(a[rs]) for a in (self.x, self.y, self.m))
+        return x[back], y[back], m[back]
+
+    def batches(self, size: int = 4096):
+        """The set in order, ``size`` rows at a time: (positions, x, y, m)."""
+        for i in range(0, len(self), size):
+            k = np.arange(i, min(i + size, len(self)))
+            yield (k, *self.batch(k))
 
 
 def load(folder: Path | str, name: str) -> Rows:
@@ -97,6 +123,7 @@ def label_noise(test: Rows, noise: Rows) -> dict:
         return {"examples": 0}
     a = np.array([p[0] for p in pairs])
     b = np.array([p[1] for p in pairs])
-    m = np.asarray(test.m[a]) & np.asarray(noise.m[b])
-    err = weighted_error(np.asarray(test.x[a]), np.asarray(test.y[a]), np.asarray(noise.y[b]), m)
+    tx, ty, tm = test.batch(a)
+    _, ny, nm = noise.batch(b)
+    err = weighted_error(tx, ty, ny, tm & nm)
     return {"examples": len(pairs), "mean": float(err.mean()), "max": float(err.max())}

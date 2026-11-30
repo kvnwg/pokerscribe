@@ -21,7 +21,7 @@ torch = pytest.importorskip("torch")
 
 from tools.valuenet import netfile  # noqa: E402
 from tools.valuenet.__main__ import main  # noqa: E402
-from tools.valuenet.data import Rows, label_noise, load, validation_rows, weighted_error  # noqa: E402
+from tools.valuenet.data import META, Rows, label_noise, load, validation_rows, weighted_error  # noqa: E402
 from tools.valuenet.model import ValueNet, predict  # noqa: E402
 from tools.valuenet.netfile import BOARD_AT, INPUTS, NUM_COMBOS, OUTPUTS, POT_AT  # noqa: E402
 from tools.valuenet.train import Settings, choose_size, masked_huber, train  # noqa: E402
@@ -203,6 +203,24 @@ def test_the_validation_split_is_one_state_in_ten_by_key():
     # A state is on the same side in any subset.
     sub = rows.take(np.arange(1000, 3000))
     assert np.array_equal(validation_rows(sub), val[1000:3000])
+
+
+def test_taking_rows_copies_nothing_and_a_batch_reads_the_rows_asked_for(tmp_path):
+    rows = synthetic(300, 41)
+    for s, a in zip(("x", "y", "m", "meta"), (rows.x, rows.y, rows.m, rows.meta)):
+        np.save(tmp_path / f"syn-{s}.npy", a)
+    loaded = load(tmp_path, "syn")
+    assert isinstance(loaded.x, np.memmap)
+    k = np.array([250, 3, 120, 7, 299])
+    sub = loaded.take(k)
+    assert sub.x is loaded.x and len(sub) == 5                   # no copy, only the rows' numbers
+    sub2 = sub.take(np.array([4, 0, 2]))                          # rows 299, 250, 120
+    x, y, m = sub2.batch(np.array([2, 0, 1]))                     # 120, 299, 250
+    assert np.array_equal(x, rows.x[[120, 299, 250]]) and np.array_equal(y, rows.y[[120, 299, 250]])
+    assert np.array_equal(m, rows.m[[120, 299, 250]])
+    assert np.array_equal(sub2.col("key"), rows.meta[[299, 250, 120], META.index("key")])
+    seen = np.concatenate([b[0] for b in sub.batches(2)])
+    assert np.array_equal(seen, np.arange(5))
 
 
 def test_the_size_rule_prefers_a_smaller_size_within_two_percent():
