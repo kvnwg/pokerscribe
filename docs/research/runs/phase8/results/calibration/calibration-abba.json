@@ -1,0 +1,69 @@
+{
+ "kept": false,
+ "pairs": [
+  {
+   "gain": 0.9996513256237438,
+   "off": 459657.7392285171,
+   "on": 459497.4683530003,
+   "parts": [
+    1,
+    2
+   ]
+  },
+  {
+   "gain": 1.0015352919636777,
+   "off": 460219.47853901883,
+   "on": 460926.04980594775,
+   "parts": [
+    3,
+    4
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "anon_huge_bytes": [
+    5511315456,
+    6511656960
+   ],
+   "iterations_per_second": 459657.7392285171,
+   "mode": "off",
+   "peak_resident_bytes": 10022195200,
+   "session_seconds": 616.426069871,
+   "states_per_second": 253877480.00647894
+  },
+  {
+   "anon_huge_bytes": [
+    5523898368,
+    6547308544
+   ],
+   "iterations_per_second": 459497.4683530003,
+   "mode": "on",
+   "peak_resident_bytes": 10024046592,
+   "session_seconds": 616.549039842,
+   "states_per_second": 253761607.5773023
+  },
+  {
+   "anon_huge_bytes": [
+    5519704064,
+    6526337024
+   ],
+   "iterations_per_second": 460926.04980594775,
+   "mode": "on",
+   "peak_resident_bytes": 10024812544,
+   "session_seconds": 616.581103311,
+   "states_per_second": 254436698.79605696
+  },
+  {
+   "anon_huge_bytes": [
+    5523898368,
+    6530531328
+   ],
+   "iterations_per_second": 460219.47853901883,
+   "mode": "off",
+   "peak_resident_bytes": 10022465536,
+   "session_seconds": 616.656150017,
+   "states_per_second": 254159803.86631823
+  }
+ ]
+}

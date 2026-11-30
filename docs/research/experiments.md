@@ -3949,6 +3949,30 @@ cost plus $55 (`launch --force` in the same run folder).
   more; repeat on training seed 2 and value seeds 8451 + K. The budget (an hour a file) and the
   gate's cost are unchanged; nothing else changes.
 
+### The calibration, the result (30 Nov 2026)
+
+Run `six-lean-1` on Kevin's Mac (`runs/phase8/LAUNCH.md`): one c4a-highcpu-64 Spot machine,
+launched about 23:20 UTC 29 Nov, done at 03:10 UTC 30 Nov, no crash, no restart, about $6.75 of
+the $20 cap. Machine and disk deleted; the bucket keeps the checkpoint and the stage files for
+the full run. Files: `runs/phase8/results/calibration/` (the job's JSON, `calibration-summary.md`,
+`log.jsonl`, `stages.jsonl`; no strategy files).
+
+- **Speed**: training stopped at the 4,096M stage (4,096,470,665 iterations) after 3.20 hours;
+  359,835 iterations a second over the run, 462,090 in the last third (the plan expected 180,000
+  to 370,000).
+- **Memory**: peak 32.6 GB in training, 10.0 GB after the resume (limit 120 GB).
+- **Huge pages**: 1.000 and 1.002 times as fast in the two pairs: not kept.
+- **The change curve**: 0.1399 at 32M, falling to 0.0441 at 4,096M (mean factor 0.848 a
+  stage). The stop rule (at most 0.08) is first met at **1,024M** (0.0641), inside the
+  calibration.
+- **The gate's sizes**: the AIVAT dry run (identical agents, 5,000 deals) +2.34 +/- 3.10
+  bb/100, 0 unexplained decisions; G1's sizing match (64M among five 16M, 4,000 deals) sd a deal
+  255.8 on AIVAT, so N = 46,000 deals (96,000 on the plain figure); 245,535 hands a second.
+- **BR6**, one seat, 10 minutes: 3.2B iterations, peak 24.6 GB, value 75.81 +/- 1.98 bb/100.
+
+Which file goes to the gate, now that the stop rule was met inside the calibration, and the full
+run's brief, are for the Phase 8 session; the full run's cap ($55) waits for Kevin.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.

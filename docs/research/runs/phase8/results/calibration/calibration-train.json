@@ -1,0 +1,7 @@
+{
+ "finished_at": 1796004668.912642,
+ "iterations": 4096470665,
+ "stage": 4096000000,
+ "stopped_by": "stage",
+ "train_seconds": 11513.353371270001
+}

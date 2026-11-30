@@ -1,0 +1,63 @@
+{
+ "anon_huge_bytes": [
+  5519704064,
+  6526337024
+ ],
+ "checkpoint_iterations": 4096470665,
+ "huge_pages": true,
+ "huge_pages_report": {
+  "advised_bytes": 8541700096,
+  "anon_huge_bytes": 5502926848,
+  "marked": true,
+  "system": "always"
+ },
+ "info_sets": 186107217,
+ "iterations_per_second": 460926.04980594775,
+ "load_seconds": 11.330699348000053,
+ "minutes": 10.0,
+ "mode": "on",
+ "peak_resident_bytes": 10024812544,
+ "resident_bytes": [
+  9972314112,
+  10021404672
+ ],
+ "save_seconds": 16.493574918,
+ "session_iterations": 276595974,
+ "session_seconds": 616.581103311,
+ "sessions": [
+  {
+   "bytes_per_info_set": 51.973568909613,
+   "from": 4096470665,
+   "info_sets": 184219566,
+   "iterations_per_second": 112340.87038933243,
+   "longest_save_seconds": 15.55681465,
+   "nodes_per_second": 62878692.20968563,
+   "resident_bytes": 9972314112,
+   "saves": 1,
+   "seconds": 17.802959805,
+   "slots": 439959623,
+   "stopped": false,
+   "table_bytes": 9574548308,
+   "threads": 64,
+   "to": 4097470665
+  },
+  {
+   "bytes_per_info_set": 51.72219843575437,
+   "from": 4097470665,
+   "info_sets": 186107217,
+   "iterations_per_second": 460926.04980594775,
+   "longest_save_seconds": 16.493574918,
+   "nodes_per_second": 254436698.79605696,
+   "resident_bytes": 10021404672,
+   "saves": 1,
+   "seconds": 616.581103311,
+   "slots": 444236798,
+   "stopped": true,
+   "table_bytes": 9625874408,
+   "threads": 64,
+   "to": 4374066639
+  }
+ ],
+ "states_per_second": 254436698.79605696,
+ "table_bytes": 9625874408
+}
