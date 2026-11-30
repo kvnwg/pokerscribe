@@ -3988,8 +3988,9 @@ Decided with the manager session before the gate ran, by the pre-registered rule
   nothing judged changes.
 - **The gate in two parts, one cap.** Part 1: the AIVAT check, G1, G2 and G3 with their
   repeats. Part 2, a later PR: G4 (B0 in the arena and on the held-out tables). Promotion needs
-  both parts to pass; part 1 alone decides nothing. Kevin approves the $55 cap once, before part
-  1; each part's run has its own `BUDGET_USD` inside it, $15 for part 1, the other $40 for part 2.
+  both parts to pass; part 1 alone decides nothing. **Kevin approved the $55 cap for both parts
+  on 30 Nov 2026** (relayed by Manager Fred); each part's run has its own `BUDGET_USD` inside
+  it, $15 for part 1 (in `cloud-gate1.env.example`), the other $40 for part 2.
 
 Built: `tools/phase8_gate/job.py` (the tools/cloud trainer contract, standard library only, with
 the calibration job's command runner), `runs/phase8/gate.json`, `cloud-gate1.env.example` (run
@@ -3999,7 +4000,7 @@ it measures anything, the job derives from the calibration's results (the repo's
 46,000 on AIVAT or 96,000 on the plain figure from the sizing match, H = 1M hands a seat from
 the one-seat BR6 SE (1.98, not over 2); each gate file's size and sha256 are checked at every
 start. The one choice the plan left open: the reversed lineup (reported) takes G1's N and seed
-8101. Measured costs replace section 6's table: no training; part 1 about 5.5 h, about $8.30
+8101 (agreed by the manager session). Measured costs replace section 6's table: no training; part 1 about 5.5 h, about $8.30
 (the 11 matches take minutes at 245,000 hands a second; the 30 BR6 seats 5.15 h at 618 s
 each); part 2 estimated at about 5 h, $7.50; the gate about $16 of the $55. Tested on the
 calibration's fake engine (13 tests, and a settings test in `tools/cloud/tests`). Nothing

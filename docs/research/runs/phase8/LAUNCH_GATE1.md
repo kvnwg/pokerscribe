@@ -2,8 +2,9 @@
 
 A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`. Kevin pastes
 everything below the line as one message. It launches and watches part 1 of the Phase 8 gate
-(about 5.5 hours on a rented machine), then writes its report. Kevin approves the gate's cap
-once, $55 for both parts together, before this part launches; this part's own cap is $15 of it.
+(about 5.5 hours on a rented machine), then writes its report. Kevin approved the gate's cap,
+$55 for both parts together, on 30 Nov 2026 (relayed by Manager Fred); this part's own cap is
+$15 of it, already in the settings example.
 
 The plan is `README.md` in this folder: section 4, "The gate", and section 6 (the costs and
 the two parts); the job is `tools/phase8_gate/job.py` (its docstring has every step). Where
@@ -27,7 +28,7 @@ what a step below needs.
 **Rules, for the whole session**
 - Never write a project, bucket, service account or billing account name in a reply, a file you
   write or the repo. Tool output will show them; write `<project>`, `<bucket>`, `<account>`.
-- The gate's cap is $55 for both parts and only Kevin approves it (step 2). This part's
+- The gate's cap is $55 for both parts, approved by Kevin on 30 Nov 2026. This part's
   `BUDGET_USD` is 15; never raise it. Never `resume` or relaunch after the cap stops the run.
 - Part 1 alone decides nothing, and nothing in it is run again: a result that misses is not
   measured again with more deals or other seeds (README, "Fixed once the run starts").
@@ -59,10 +60,10 @@ one.
   `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from `~/.config/pokerscribe/cloud-phase8-calibration.env`
   (the calibration's: the same bucket, where the stage files are) with a small script that
   never prints the values and never edits that file. If it exists, don't overwrite it.
-- Ask Kevin: "Do you approve a cap of $55 for the Phase 8 gate, both parts together (README
-  section 6)? Part 1, this launch: about 5.5 hours, about $8.30 at $1.51 an hour, capped at $15
-  of the $55. Part 2 (G4, B0) later, with its own brief, capped at the other $40. Part 1 alone
-  decides nothing." Only on his yes, set `BUDGET_USD=15` in the file. No yes: stop here.
+- The cap is approved (Kevin, 30 Nov 2026: $55 for both parts; part 1's `BUDGET_USD=15` is in
+  the example). Tell Kevin before launching: "Part 1 of the Phase 8 gate: about 5.5 hours,
+  about $8.30 at $1.51 an hour, capped at $15 of the $55 you approved. Part 2 (G4, B0) comes
+  later with its own brief, capped at the other $40. Part 1 alone decides nothing."
 - Ask Kevin for today's Spot price of c4a-highcpu-64 in us-central1 and put it in
   `SPOT_PRICE_PER_HOUR` (the file has $1.445888 from 27 Nov 2026; keep it if he has none).
 - Then, without printing values:

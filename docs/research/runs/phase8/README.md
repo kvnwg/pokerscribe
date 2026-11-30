@@ -13,8 +13,8 @@ Fred. Nothing has been launched and nothing spent. B0 and the rules are unchange
 2. **`six-lean` first**; bigger menus only if measured to help. The dense layout waits.
 
 The calibration ran on 30 Nov 2026 (section 5, `results/calibration/`, about $6.75): the stop
-rule says stop at 1,024M, a stage it reached, so no more training. Still to approve: the gate's
-cap, $55 for its two parts together (section 6). No cloud spending until then.
+rule says stop at 1,024M, a stage it reached, so no more training. **Kevin approved the gate's
+cap, $55 for its two parts together, on 30 Nov 2026** (relayed by Manager Fred; section 6).
 
 The sizing comes from tools built for this plan and tested here: `blueprint size --players 6`
 and `blueprint bench --players 6` (`engine/crates/blueprint/README.md`), on the six-max table
@@ -44,7 +44,7 @@ game in `abstract_game` ("Tables of 2 to 6 players" in `engine/crates/abstract_g
 - **Calibration**: about $15, cap $20 (ran 30 Nov 2026: $6.75). **Full run**: cap $55 on top
   (training to the stop rule and the gate's evaluation with its repeats), $75 for Phase 8a in
   all. Since the calibration, no training is left and the $55 is the gate's, in two parts
-  (section 6: about $8.30 for part 1, measured; part 2 estimated); still to approve.
+  (section 6: about $8.30 for part 1, measured; part 2 estimated); approved 30 Nov 2026.
 - **To build first** (none of it built in this PR): the six-max trainer and strategy file, a
   six-max blueprint agent, a parallel export, huge pages, B0 six-max, a blueprint seat in the
   simulator, BR6 ("What must be built", section 2).
@@ -533,7 +533,7 @@ unchanged: section 6 already counts an hour of BR6 training a file.
 - **Part 2**, a later PR: G4, the last checkpoint against B0 in the arena and on the held-out
   tables, with the Python bindings built on the machine and B0's processes within its memory.
 - **Promotion needs both parts to pass. Part 1 alone decides nothing.**
-- **One cap for both**: Kevin approves $55 once, before part 1 launches. Each part's run has
+- **One cap for both**: $55, approved by Kevin on 30 Nov 2026. Each part's run has
   its own `BUDGET_USD` inside the $55, so one part can't spend the other's money: part 1 $15,
   part 2 the other $40.
 
@@ -545,7 +545,7 @@ Part 1's job, step by step (its docstring has the details):
 | AIVAT check | Identical (64M, 20,000 deals, seed 8601) and agreement (256M among five 64M, 50,000 deals, seed 8651); the measure, and N 46,000 on AIVAT or 96,000 on the plain figure | `gate-aivat-identical.json`, `gate-aivat-agreement.json`, `gate-aivat.json` |
 | G1 | 1,024M among five 16M, N deals, seeds 8101 and 8151 | `gate-g1.json`, `gate-g1-repeat.json` |
 | G2 | 64M among five 16M, 256M among five 64M, 1,024M among five 256M, N deals, seeds 8101 and 8151 | `gate-g2-<newer>.json`, `gate-g2-repeat-<newer>.json` |
-| Reversed | 16M among five 1,024M, N deals, seed 8101 (reported; the plan gave it no seed, so it takes G1's) | `gate-reversed.json` |
+| Reversed | 16M among five 1,024M, N deals, seed 8101 (reported; the plan gave it no seed, so it takes G1's, agreed by the manager session on 30 Nov 2026) | `gate-reversed.json` |
 | G3 | BR6 at each of the six seats, 600 s, then `respond-value`, 1M hands: 16M and 1,024M on training seed 1 (value seeds 8401 + K), both again on seed 2 (8451 + K), then 256M on seed 1 (reported). The judged runs come first, so a cap stop loses the reported one first | `gate-g3-<file>-t<seed>-seat<K>.json` |
 | Summary | Every figure, each condition passed, failed or pending, part 1's state, and "Part 1 alone decides nothing". Rewritten after every step | `gate-summary.json`, `gate-summary.md` |
 
@@ -685,9 +685,10 @@ room for about 8. The plan's table of 29 Nov estimated $28 to $54 (central) for 
 0.9 to 18.3 h of training after the calibration, none needed, and 13.5 h for the gate's
 evaluation, of which the arena (3.5 h planned) takes minutes at the measured speed.
 
-**Cap: $55 for the gate, both parts together, as proposed**, for Kevin to approve once before
-part 1 launches. It sits well above the measured part 1 and the estimated part 2. At a part's
-cap its run stops and keeps every result written; going on is Kevin's decision, not the cap's.
+**Cap: $55 for the gate, both parts together, approved by Kevin on 30 Nov 2026** (relayed by
+Manager Fred): part 1's `BUDGET_USD` is 15, part 2's the other 40. It sits well above the
+measured part 1 and the estimated part 2. At a part's cap its run stops and keeps every result
+written; going on is Kevin's decision, not the cap's.
 
 Later runs, for scale (dense layout, central speed, W2's rate): `six-rich` about 2,700 core hours,
 42 hours on a c4a-highcpu-64 ($64); `six-wide` about 6,650, 104 hours on a c4a-standard-64

@@ -513,8 +513,9 @@ def test_phase8_calibration_settings_example(tmp_path):
 def test_phase8_gate1_settings_example(tmp_path):
     """docs/research/runs/phase8/cloud-gate1.env.example: the gate's part 1 as a run of its own
     (its cost and cap count part 1 only) on the calibration's machine, disk speed and prices,
-    with the gate job as the trainer. It loads, names no project, bucket or account, has no cap
-    until Kevin sets one, ships the job with the calibration's runner, gate.json, the tables and
+    with the gate job as the trainer. It loads, names no project, bucket or account, has part
+    1's $15 of the $55 Kevin approved (refused without a cap), ships the job with the
+    calibration's runner, gate.json, the tables and
     the three calibration results gate.json names, reuses exactly the four gate files from
     six-lean-1, keeps every result as an artifact (never a stage file or a response), and the
     job uses only the standard library and the calibration job."""
@@ -532,7 +533,7 @@ def test_phase8_gate1_settings_example(tmp_path):
         gate = json.load(f)
     values = settings.parse_env_file(text)
     assert set(values) <= set(settings.SPEC)
-    assert values["PROJECT"] == "" and values["BUDGET_USD"] == ""
+    assert values["PROJECT"] == "" and values["BUDGET_USD"] == "15"
     assert values["BUCKET"] == "" and values["SERVICE_ACCOUNT"] == ""
     assert "@" not in text
     same = ("REGION", "ZONE", "ZONES", "MACHINE_TYPE", "PROVISIONING", "PREEMPTION_NOTICE_SECONDS",
@@ -551,12 +552,13 @@ def test_phase8_gate1_settings_example(tmp_path):
               .replace(",docs/research/", f",{repo}/docs/research/")
               .replace("TRAINER_CONFIG=docs/", f"TRAINER_CONFIG={repo}/docs/"))
     uncapped = tmp_path / "uncapped.env"
-    uncapped.write_text(filled)
+    uncapped.write_text(filled.replace("BUDGET_USD=15\n", "BUDGET_USD=\n"))
     assert settings.load(str(uncapped), environ={}).problems(for_launch=False) == [
         "BUDGET_USD is not set (the hard cap is required)"]
     capped = tmp_path / "cloud.env"
-    capped.write_text(filled.replace("BUDGET_USD=\n", "BUDGET_USD=15\n"))
+    capped.write_text(filled)
     s = settings.load(str(capped), environ={})
+    assert float(s.BUDGET_USD) == 15.0
     assert s.problems(for_launch=False) == []
     assert s.problems(for_launch=True) == []
     assert s.TRAINER_PYTHON_MODULE == "tools.phase8_gate.job"
