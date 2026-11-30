@@ -327,7 +327,17 @@ def pool_compares(compares: List[dict]) -> dict:
 
 # --- the job ----------------------------------------------------------------------------------------
 
+# tools/gtowizard/job.py writes this into a benchmark run's folder. The checks and the Slumbot
+# match choose and judge versions, so they never run in a folder that holds benchmark hands.
+BENCHMARK_MARK = "benchmark-only.json"
+
+
 class Job:
+    # The stages this job plays: the config's ``stage``, and the method that plays it. A
+    # subclass plays its own (tools/gtowizard/job.py: the benchmark, and nothing else).
+    STAGES = {"checks": "checks", "slumbot": "slumbot"}
+    BENCHMARK = False
+
     def __init__(self, config: dict, folder: str, *, resume: bool, engine: str,
                  transport=None, clock: Callable[[], float] = time.monotonic,
                  sleep: Optional[Callable[[float], None]] = None, out=None, err=None,
@@ -440,7 +450,15 @@ class Job:
 
     # --- the run ---
     def run(self) -> int:
+        if self.cfg.get("stage") not in self.STAGES:
+            self.log(f"unknown stage {self.cfg.get('stage')!r}: this job plays "
+                     f"{', '.join(sorted(self.STAGES))}")
+            return 2
         os.makedirs(self.dir, exist_ok=True)
+        if not self.BENCHMARK and os.path.exists(os.path.join(self.dir, BENCHMARK_MARK)):
+            self.log(f"{BENCHMARK_MARK} is in {self.dir}: a benchmark run's folder, whose "
+                     f"hands never feed a run that chooses or judges versions")
+            return 2
         ck = os.path.join(self.dir, CHECKPOINT)
         have = os.path.exists(ck)
         if have and not self.resume:
@@ -470,13 +488,9 @@ class Job:
         self.say(event="resumed" if have else "started", fingerprint=self.fingerprint,
                  stage=self.cfg["stage"])
         try:
-            if self.cfg["stage"] == "checks":
-                self.checks()
-            elif self.cfg["stage"] == "slumbot":
-                return self.slumbot()
-            else:
-                self.log(f"unknown stage {self.cfg['stage']!r}")
-                return 2
+            rc = getattr(self, self.STAGES[self.cfg["stage"]])()
+            if rc is not None:
+                return rc
         except Stopped:
             self.say(event="saved on SIGTERM")
             return EXIT_STOPPED

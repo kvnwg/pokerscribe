@@ -32,6 +32,9 @@ SUPERVISOR = os.path.join(HERE, "supervisor.py")
 VM_BUNDLE = "/opt/pscloud/bundle"
 VM_WORK = "/var/lib/pscloud"
 VM_CHECKPOINTS = "/var/lib/pscloud/checkpoints"
+# TRAINER_SECRETS go here on the machine: /run is memory (tmpfs), so they never reach the disk
+# and are gone at power-off; the supervisor reads them again at every start.
+VM_SECRETS = "/run/pscloud-secrets"
 
 MIN_RUN_SECONDS = 600          # don't start a machine for less than 10 minutes of budget
 STALE_FACTOR = 5               # no report for 5 status intervals: something is wrong
@@ -429,8 +432,9 @@ def lockfile_problem(engine_dir: str, cargo: str | None = None) -> str | None:
 
 
 def run_config(s: Settings) -> dict:
-    """run.json for the supervisor on the machine."""
-    return {
+    """run.json for the supervisor on the machine. TRAINER_SECRETS are named here (the secret's
+    ID and project), never their values: the supervisor reads them from Secret Manager."""
+    cfg = {
         "format": 1,
         "run": s.RUN_NAME,
         "store": s.store_url,
@@ -460,6 +464,11 @@ def run_config(s: Settings) -> dict:
         "session_from_boot": True,
         "provisioning": s.PROVISIONING,
     }
+    if s.trainer_secrets:
+        cfg["secrets"] = [{"secret": e["secret"], "file": e["file"], "project": s.PROJECT}
+                          for e in s.trainer_secrets]
+        cfg["secrets_dir"] = VM_SECRETS
+    return cfg
 
 
 def trainer_file_list(s: Settings) -> list[tuple[str, str]]:
@@ -1175,9 +1184,19 @@ def check(ctx: Ctx) -> int:
                           check=False) or []
     names = {(x.get("config") or {}).get("name") or x.get("name", "").rsplit("/", 1)[-1]
              for x in services}
-    for api in ("compute.googleapis.com", "storage.googleapis.com"):
+    apis = ["compute.googleapis.com", "storage.googleapis.com"]
+    if s.trainer_secrets:
+        apis.append("secretmanager.googleapis.com")
+    for api in apis:
         ok(api in names, f"{api} is enabled", f"gcloud services enable {api} --project "
                                               f"{s.PROJECT}")
+    for e in s.trainer_secrets if not any("TRAINER_SECRETS" in p for p in problems) else []:
+        # The secret's metadata only (its state and creation time), never its value.
+        ver = ctx.gcloud(["secrets", "versions", "describe", "latest", f"--secret={e['secret']}",
+                          f"--project={s.PROJECT}"], json_out=True, mutating=False, check=False)
+        ok(bool(ver) and ver.get("state") == "ENABLED",
+           f"secret {e['secret']} has an enabled latest version in Secret Manager",
+           "create it from the Mac without showing it (tools/cloud/README.md, \"Secrets\")")
     need_mem = s.TRAINER_MEMORY_GB
     for zone in s.zones:
         mt = ctx.gcloud(["compute", "machine-types", "describe", s.MACHINE_TYPE,

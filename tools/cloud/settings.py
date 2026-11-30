@@ -12,6 +12,7 @@ account live only there, never in the repo. ``settings.example.env`` lists every
 """
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import re
@@ -107,6 +108,12 @@ SPEC = {
                                       "this run's disk before the trainer starts and never "
                                       "uploaded again, as RUN:PATTERN (such as "
                                       "hu-phase7-512m:part-*.leafpart; optional)"),
+    "TRAINER_SECRETS": ("list", None, "secrets from Google Secret Manager in PROJECT, as "
+                                      "SECRET:FILE: the supervisor reads each at every start "
+                                      "into an owner-only file FILE in a folder outside the "
+                                      "trainer's (PSCLOUD_SECRETS_DIR), never uploaded, and "
+                                      "cuts the values out of everything it uploads (optional; "
+                                      "needs SERVICE_ACCOUNT)"),
     "CHECKPOINT_PATTERN": ("str", "*.ckpt", "file names the trainer gives its checkpoints"),
     "KEEP_CHECKPOINTS": ("int", 3, "checkpoints kept in the bucket"),
     "ARTIFACT_PATTERNS": ("list", ["*.bps", "*.jsonl"],
@@ -159,6 +166,9 @@ DISK_SPARE_GB = 30
 _NAME = re.compile(r"^[a-z][a-z0-9-]{0,61}[a-z0-9]$")
 _RUN = re.compile(r"^[a-z][a-z0-9-]{0,38}[a-z0-9]$")
 _BUCKET = re.compile(r"^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$")
+# A Secret Manager secret's ID, and the plain file name it is written to on the machine.
+_SECRET = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
+_SECRET_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
 
 class SettingsError(Exception):
@@ -345,6 +355,16 @@ class Settings:
             out.append({"run": run.strip() if sep else None, "pattern": pattern.strip()})
         return out
 
+    @property
+    def trainer_secrets(self) -> list[dict]:
+        """TRAINER_SECRETS as [{"secret": SECRET, "file": FILE}] (an entry without a colon has
+        file None: a problem)."""
+        out = []
+        for entry in self.values.get("TRAINER_SECRETS") or []:
+            secret, sep, name = entry.partition(":")
+            out.append({"secret": secret.strip(), "file": name.strip() if sep else None})
+        return out
+
     def python_packages(self) -> list[str]:
         """TRAINER_PYTHON_PACKAGES, relative to the repo, with / between parts."""
         return [p.strip().strip("/") for p in (self.values.get("TRAINER_PYTHON_PACKAGES") or [])]
@@ -371,6 +391,7 @@ class Settings:
                 out.append("REUSE_ARTIFACTS names this run: its own artifacts come back anyway")
             elif "/" in r["pattern"]:
                 out.append(f"REUSE_ARTIFACTS: {r['pattern']!r}: a file name pattern, no folders")
+        out += self._secret_problems()
         if v.get("BUCKET") and (v["BUCKET"].startswith("gs://") or not _BUCKET.match(v["BUCKET"])):
             out.append("BUCKET: the bucket's name only, without gs://")
         prov = (v.get("PROVISIONING") or "").upper()
@@ -434,6 +455,33 @@ class Settings:
                        f"{disk:g} GB")
         if for_launch:
             out += self._trainer_problems()
+        return out
+
+    def _secret_problems(self) -> list[str]:
+        v = self.values
+        out = []
+        files = set()
+        for e in self.trainer_secrets:
+            if not e["file"] or not _SECRET.match(e["secret"]):
+                out.append("TRAINER_SECRETS: each entry is SECRET:FILE, such as "
+                           "gtowizard-benchmark:gtowizard.key (the secret's ID in Secret "
+                           "Manager, then a plain file name)")
+                continue
+            if not _SECRET_FILE.match(e["file"]):
+                out.append(f"TRAINER_SECRETS: {e['file']!r} is not a plain file name")
+            elif e["file"] in files:
+                out.append(f"TRAINER_SECRETS: {e['file']!r} is named twice")
+            pats = self.artifact_patterns + [v.get("CHECKPOINT_PATTERN") or "*.ckpt"]
+            hit = [p for p in pats if fnmatch.fnmatch(e["file"], p)]
+            if hit:
+                out.append(f"TRAINER_SECRETS: {e['file']!r} matches {hit[0]} (ARTIFACT_PATTERNS "
+                           f"or CHECKPOINT_PATTERN): name it so that a copy in the trainer's "
+                           f"folder could never be uploaded")
+            files.add(e["file"])
+        if self.trainer_secrets and not v.get("SERVICE_ACCOUNT"):
+            out.append("TRAINER_SECRETS needs SERVICE_ACCOUNT: reading Secret Manager gives the "
+                       "machine the cloud-platform scope, so it must run as an account that "
+                       "may read only the bucket and these secrets (README.md, \"Secrets\")")
         return out
 
     def _trainer_problems(self) -> list[str]:
