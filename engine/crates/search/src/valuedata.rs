@@ -64,7 +64,8 @@
 //!
 //! **Files** are fixed-size records with a checksum (`crate::harvest::write_blob`): states
 //! ([`Pbs`], `PSPBS01`), examples ([`Example`], `PSVEX01`), table values ([`TableValues`],
-//! `PSTAB01`). `tools/valuenet` reads them with numpy.
+//! `PSTAB01`). `search netdata` (`crate::netdata`) turns them into the arrays
+//! `tools/valuenet` trains on.
 
 use std::fs;
 use std::path::{Path, PathBuf};

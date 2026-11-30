@@ -1,0 +1,8 @@
+# tools/valuenet (Phase 9's value networks): PyTorch, the CPU build, for training.
+#
+# Linux (CI, the cloud machine): from PyTorch's CPU index, since PyPI's Linux wheel is the CUDA
+# build (several GB):
+#     python -m pip install -r tools/valuenet/requirements.txt --index-url https://download.pytorch.org/whl/cpu
+# macOS: PyPI's wheel is the CPU one:
+#     python -m pip install -r tools/valuenet/requirements.txt
+torch==2.15.0

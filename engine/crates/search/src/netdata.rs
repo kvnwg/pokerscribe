@@ -32,8 +32,10 @@ use crate::netleaf::{LeafNet, LeafQuery, NetLeaves};
 use crate::valuedata::{self, example_ranges, flop_estimate, pruned_ranges, Example};
 
 /// The columns of a `-meta.npy` file. `turn` is 255 for a flop-end state; the
-/// exploitability of a solve is in millionths of the pot.
-pub const META: [&str; 7] = [
+/// exploitability of a solve is in millionths of the pot; `key` is the state's key (a u64
+/// held as an i64), unique to it, which the trainer splits on (a state not solved has index
+/// 0).
+pub const META: [&str; 8] = [
     "index",
     "set",
     "source",
@@ -41,6 +43,7 @@ pub const META: [&str; 7] = [
     "iterations",
     "exploitability_ppm",
     "origin",
+    "key",
 ];
 
 /// Rows of training data in the standard naming.
@@ -54,7 +57,7 @@ pub struct Rows {
 }
 
 impl Rows {
-    fn push(&mut self, (x, y, m): (Vec<f32>, Vec<f32>, Vec<u8>), meta: [i64; 7]) {
+    fn push(&mut self, (x, y, m): (Vec<f32>, Vec<f32>, Vec<u8>), meta: [i64; 8]) {
         self.n += 1;
         self.x.extend_from_slice(&x);
         self.y.extend_from_slice(&y);
@@ -147,7 +150,7 @@ impl Work {
     }
 }
 
-fn meta(p: &Pbs, turn: u8, iterations: u32, exploitability: f32) -> [i64; 7] {
+fn meta(p: &Pbs, turn: u8, iterations: u32, exploitability: f32) -> [i64; 8] {
     [
         p.index as i64,
         p.set as i64,
@@ -156,6 +159,7 @@ fn meta(p: &Pbs, turn: u8, iterations: u32, exploitability: f32) -> [i64; 7] {
         iterations as i64,
         (exploitability as f64 * 1e6).round() as i64,
         p.origin as i64,
+        p.key as i64,
     ]
 }
 

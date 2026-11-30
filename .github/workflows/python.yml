@@ -44,6 +44,7 @@ jobs:
             requirements.txt
             requirements-dev.txt
             tools/phh/requirements.txt
+            tools/valuenet/requirements.txt
 
       # Xvfb is the virtual display (test_capture.py starts it with xvfb-run). The lib*
       # packages are what PySide6 (Qt) and the screen grabber load. tesseract-ocr is the third
@@ -87,27 +88,32 @@ jobs:
 
       # tools/phh/requirements.txt adds PokerKit, which test_phh_pipeline.py needs. Without it
       # that file would be skipped.
+      # tools/valuenet/requirements.txt is PyTorch, which tools/valuenet's tests need (Phase 9's
+      # value networks). Its CPU build comes from PyTorch's own index: PyPI's Linux wheel is the
+      # CUDA one, several GB.
       - name: Install the Python packages
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt -r tools/phh/requirements.txt
+          python -m pip install -r tools/valuenet/requirements.txt --index-url https://download.pytorch.org/whl/cpu
           python -m pip freeze
 
-      # Two test files need the Rust engine built and are skipped without it:
-      # test_engine_bindings.py imports the Python module pokerscribe_engine, and
-      # test_solver_rust_backend.py runs the solver program subgame-solve. These are the same
-      # two builds setup_mac.sh does when Rust is installed (Rust is already on the runner).
+      # Three test files need the Rust engine built and are skipped without it:
+      # test_engine_bindings.py imports the Python module pokerscribe_engine,
+      # test_solver_rust_backend.py runs the solver program subgame-solve, and
+      # tools/valuenet's tests run the value network program valuenet. The first two are the
+      # builds setup_mac.sh does when Rust is installed (Rust is already on the runner).
       - name: Build the Rust engine for the Python tests
         run: |
           rustc --version
           python -m pip install ./engine/crates/py
-          cargo build --release --locked --bin subgame-solve --manifest-path engine/Cargo.toml
+          cargo build --release --locked --bin subgame-solve --bin valuenet --manifest-path engine/Cargo.toml
 
       - name: python -m pytest
         run: python -m pytest -rfEs --durations=15 --junitxml="$RUNNER_TEMP/pytest.xml"
 
       # Several tests skip themselves when a program or package is missing (Xvfb, RapidOCR,
-      # Tesseract, PokerKit, the Rust engine). Everything they need is installed above, so a
+      # Tesseract, PokerKit, PyTorch, the Rust engine). Everything they need is installed above, so a
       # skip here means this workflow no longer tests what it should, and the run fails.
       - name: No test may be skipped
         if: ${{ !cancelled() }}

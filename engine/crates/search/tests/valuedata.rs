@@ -264,7 +264,7 @@ fn the_trainers_arrays_are_the_jobs_files(dir: &std::path::Path, list: &[Pbs], e
             assert_eq!(
                 meta,
                 &[e.index as i64, e.set as i64, e.source as i64, e.turn as i64, e.iterations as i64,
-                  (e.exploitability as f64 * 1e6).round() as i64, p.origin as i64]
+                  (e.exploitability as f64 * 1e6).round() as i64, p.origin as i64, p.key as i64]
             );
             let x = &rows.x[i * INPUTS..(i + 1) * INPUTS];
             let y = &rows.y[i * OUTPUTS..(i + 1) * OUTPUTS];

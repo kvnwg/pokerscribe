@@ -3,11 +3,13 @@
 //! ```text
 //! valuenet info FILE                                   the header, as JSON
 //! valuenet forward --net FILE --inputs X.npy --out Y.npy [--threads T]
+//! valuenet random --kind flop_end|turn|river --hidden 64,64 --seed S --out FILE
 //! ```
 //!
 //! `forward` runs the network as it is, with the zero-sum layer, on rows already in the
 //! standard naming (`X`: float32, rows x 2,705) and writes the outputs (float32, rows x
-//! 2,652). `tools/valuenet` checks it against PyTorch's forward pass.
+//! 2,652). `tools/valuenet` checks it against PyTorch's forward pass. `random` writes a
+//! network with made-up weights (`Net::random`), as `search netfile` does.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -76,6 +78,19 @@ fn main() {
             npy::write(Path::new(need(&opts, "out")), rows, OUTPUTS, &y)
                 .unwrap_or_else(|e| fail(&e.to_string()));
         }
-        _ => fail("usage: valuenet info FILE | valuenet forward --net FILE --inputs X.npy --out Y.npy [--threads T]"),
+        Some("random") => {
+            let opts = options(&args[1..]);
+            let kind = valuenet::Kind::named(need(&opts, "kind"))
+                .unwrap_or_else(|| fail("--kind flop_end, turn or river"));
+            let hidden: Vec<usize> = need(&opts, "hidden")
+                .split(',')
+                .map(|h| h.trim().parse().unwrap_or_else(|_| fail("--hidden: widths like 64,64")))
+                .collect();
+            let seed: u64 = need(&opts, "seed").parse().unwrap_or_else(|_| fail("--seed takes a number"));
+            Net::random(kind, &hidden, seed)
+                .save(Path::new(need(&opts, "out")))
+                .unwrap_or_else(|e| fail(&e.to_string()));
+        }
+        _ => fail("usage: valuenet info FILE | forward --net FILE --inputs X.npy --out Y.npy [--threads T] | random --kind K --hidden W --seed S --out FILE"),
     }
 }

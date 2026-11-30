@@ -86,11 +86,14 @@ target/release/search pair  --strategy $S --rescale 4 --deals 200 --seed 7108 --
 target/release/search --config docs/research/runs/phase7/phase7.json --checkpoint-dir DIR [--resume]
 
 # Phase 9: the agent with a value network at the flop's leaves (here an untrained one, for
-# timing), and the data job in a work folder (or as a tools/cloud job: --config with a
-# valuedata key)
+# timing), the data job in a work folder (or as a tools/cloud job: --config with a valuedata
+# key), the trainer's arrays (tools/valuenet trains on them), F's labels from T, and O1
 target/release/search netfile --kind flop_end --hidden 1024,1024,1024 --seed 1 --out f.psvnet
 target/release/search bench --strategy $S --leaf-source fnet --value-net f.psvnet --hands 150 --seed 7104
 target/release/search valuedata --config data.json --work DIR [--threads 4]
+target/release/search netdata --work DIR --out ARRAYS
+target/release/search netvalues --net t.psvnet --states DIR/pool-train.pbs --prune 0.001 --out ARRAYS --name f-train
+target/release/search o1 --work DIR --net f.psvnet --out O1
 
 # the flop solve's cost with the leaf values side by side, and what f16 values change
 cargo run --release -p search --example leaf_layout -- --iterations 400 --repeats 3
@@ -460,8 +463,14 @@ decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on mai
   every combo at the root of the turn), a second solve of some test examples for the label
   noise, and a manifest with every file's checksum. A stop gives up the unit being run (a leaf
   part, a harvest chunk, a shard) and exits 75; nothing finished is done again. The module's
-  documentation has the config, the steps and the file formats; `tools/valuenet` reads the
-  files.
+  documentation has the config, the steps and the file formats.
+- **The trainer's arrays** (`netdata.rs`): `search netdata` turns a finished job's examples into
+  `.npy` arrays in the network's standard naming of the suits (so `tools/valuenet` needs no
+  renaming of its own), every file checked against the manifest first; `search netvalues`
+  gives a network's values at flop-end states as the flop search asks for them (F's labels from
+  T, averaged over the turn card); `search o1` reads the offline check O1 (each solved harvested
+  test state's error of F and of every lane of the tables against the example's flop-end
+  estimate).
 
 ## Settings
 
@@ -680,6 +689,7 @@ method.
 - `src/harvest.rs`: the flop leaves' public belief states kept from the agent's solves, and the
   fixed-size record files with a checksum.
 - `src/valuedata.rs`: Phase 9's data job (the harvest, the states, the labels, the manifest).
+- `src/netdata.rs`: the trainer's arrays, a network's values at flop-end states, and O1.
 - `src/bin/search.rs`: the command line.
 - `examples/leaf_layout.rs`: the flop solve's cost and a fingerprint of its result (the same
   on the old code), the cost of reading a flop's tables, and the memory of a table load.

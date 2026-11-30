@@ -98,7 +98,9 @@ pub struct Header {
     pub hidden: Vec<usize>,
     pub activation: String,
     pub suit_renaming: u32,
-    /// The sha256 of the training data's manifest ("" for an untrained network).
+    /// The sha256 of the description of the arrays it was trained on (`t.json` from `search
+    /// netdata`, which holds the data job's manifest's sha256, or the `.json` of `search
+    /// netvalues`); "" for an untrained network.
     pub data_sha256: String,
     /// The sha256 of the weights as they follow the header.
     pub weights_sha256: String,
