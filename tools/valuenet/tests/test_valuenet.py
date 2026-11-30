@@ -10,6 +10,7 @@ and the Python workflow fails on a skip.
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 from pathlib import Path
@@ -21,10 +22,11 @@ torch = pytest.importorskip("torch")
 
 from tools.valuenet import netfile  # noqa: E402
 from tools.valuenet.__main__ import main  # noqa: E402
-from tools.valuenet.data import Rows, label_noise, load, validation_rows, weighted_error  # noqa: E402
+from tools.valuenet.data import META, Rows, label_noise, load, validation_rows, weighted_error  # noqa: E402
 from tools.valuenet.model import ValueNet, predict  # noqa: E402
 from tools.valuenet.netfile import BOARD_AT, INPUTS, NUM_COMBOS, OUTPUTS, POT_AT  # noqa: E402
-from tools.valuenet.train import Settings, choose_size, masked_huber, train  # noqa: E402
+from tools.valuenet.train import (  # noqa: E402
+    Settings, choose_size, label_weights, masked_huber, train, validation_losses)
 
 REPO = Path(__file__).resolve().parents[3]
 BIN = Path(os.environ.get("VALUENET_BIN", REPO / "engine" / "target" / "release" / "valuenet"))
@@ -185,6 +187,66 @@ def test_training_learns_ignores_unlabelled_values_and_repeats():
         assert torch.equal(a, b)
 
 
+def with_best_responses(rows: Rows, seed: int, value: float | None = None) -> Rows:
+    """``rows`` with a third of the unlabelled values made best responses' labels (code 2):
+    the teacher's value, or ``value`` everywhere."""
+    rng = np.random.default_rng(seed)
+    m = rows.m.copy()
+    two = (m == 0) & (rng.random(m.shape) < 0.5)
+    m[two] = 2
+    y = rows.y.copy()
+    y[two] = 0.25 if value is None else value
+    return Rows(rows.name, rows.x, y, m, rows.meta)
+
+
+def test_a_best_responses_label_counts_with_its_weight():
+    m = np.array([[1, 2, 0], [2, 0, 1]], dtype=np.uint8)
+    assert label_weights(m, 1.0).tolist() == [[1, 1, 0], [1, 0, 1]]
+    assert label_weights(m, 0.25).tolist() == [[1, 0.25, 0], [0.25, 0, 1]]
+    assert label_weights(m, 0.0).tolist() == [[1, 0, 0], [0, 0, 1]]
+    assert label_weights(m, 1.0).dtype == np.float32
+    # The validation loss: the labels weighted as in training, and each kind alone.
+    rows = with_best_responses(synthetic(120, 50), 51)
+    torch.manual_seed(0)
+    model = ValueNet([8])
+    pred = predict(model, rows.x).astype(np.float64)
+    h = np.abs(pred - rows.y)
+    h = np.where(h <= 1.0, 0.5 * h * h, h - 0.5)
+    s1, n1 = h[rows.m == 1].sum(), (rows.m == 1).sum()
+    s2, n2 = h[rows.m == 2].sum(), (rows.m == 2).sum()
+    for w in (1.0, 0.25, 0.0):
+        v = validation_losses(model, rows, 1.0, w, batch=50)
+        assert v["loss"] == pytest.approx((s1 + w * s2) / (n1 + w * n2), rel=1e-5)
+        assert v["solved"] == pytest.approx(s1 / n1, rel=1e-5)
+        assert v["best_response"] == pytest.approx(s2 / n2, rel=1e-5)
+    # The range-weighted error is the solved labels' alone (a best response's has no weight).
+    assert np.array_equal(weighted_error(rows.x, pred, rows.y, rows.m),
+                          weighted_error(rows.x, pred, rows.y, np.where(rows.m == 2, 0, rows.m)))
+
+
+def test_training_with_best_responses_at_weight_0_ignores_them():
+    base = synthetic(300, 60)
+    val = validation_rows(base)
+    s = Settings(hidden=[16], seed=7, batch=64, epochs=3, patience=50, lr_patience=50, threads=1,
+                 best_response_weight=0.0)
+
+    def fit(rows, settings):
+        tr, va = rows.take(np.flatnonzero(~val)), rows.take(np.flatnonzero(val))
+        model, report = train(tr, va, settings, log=lambda line: None)
+        return [p.detach().clone() for p in model.parameters()], report
+
+    a, ra = fit(with_best_responses(base, 61, 5.0), s)
+    b, _ = fit(with_best_responses(base, 61, -5.0), s)
+    assert all(torch.equal(x, y) for x, y in zip(a, b))
+    assert ra.settings["best_response_weight"] == 0.0
+    assert all(math.isfinite(e["validation_loss_best_response"]) for e in ra.epochs)
+    # At weight 1 they are learned from.
+    s1 = Settings(**{**s.__dict__, "best_response_weight": 1.0})
+    c, _ = fit(with_best_responses(base, 61, 5.0), s1)
+    d, _ = fit(with_best_responses(base, 61, -5.0), s1)
+    assert not all(torch.equal(x, y) for x, y in zip(c, d))
+
+
 def test_training_stops_early_and_keeps_the_best_epoch():
     rows = synthetic(300, 30)
     val = validation_rows(rows)
@@ -203,6 +265,24 @@ def test_the_validation_split_is_one_state_in_ten_by_key():
     # A state is on the same side in any subset.
     sub = rows.take(np.arange(1000, 3000))
     assert np.array_equal(validation_rows(sub), val[1000:3000])
+
+
+def test_taking_rows_copies_nothing_and_a_batch_reads_the_rows_asked_for(tmp_path):
+    rows = synthetic(300, 41)
+    for s, a in zip(("x", "y", "m", "meta"), (rows.x, rows.y, rows.m, rows.meta)):
+        np.save(tmp_path / f"syn-{s}.npy", a)
+    loaded = load(tmp_path, "syn")
+    assert isinstance(loaded.x, np.memmap)
+    k = np.array([250, 3, 120, 7, 299])
+    sub = loaded.take(k)
+    assert sub.x is loaded.x and len(sub) == 5                   # no copy, only the rows' numbers
+    sub2 = sub.take(np.array([4, 0, 2]))                          # rows 299, 250, 120
+    x, y, m = sub2.batch(np.array([2, 0, 1]))                     # 120, 299, 250
+    assert np.array_equal(x, rows.x[[120, 299, 250]]) and np.array_equal(y, rows.y[[120, 299, 250]])
+    assert np.array_equal(m, rows.m[[120, 299, 250]])
+    assert np.array_equal(sub2.col("key"), rows.meta[[299, 250, 120], META.index("key")])
+    seen = np.concatenate([b[0] for b in sub.batches(2)])
+    assert np.array_equal(seen, np.arange(5))
 
 
 def test_the_size_rule_prefers_a_smaller_size_within_two_percent():

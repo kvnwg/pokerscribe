@@ -1,9 +1,10 @@
 //! Phase 9's data job (`search::valuedata`) on the small trained blueprint of
 //! `tests/agent.rs`: under the trainer contract it stops within a unit and goes on without
 //! doing a finished file again, refuses another job's checkpoint, and writes the same files
-//! on 1 and 3 threads; its labels are counterfactual values that add up to zero; a turn
-//! card drawn at random gives labels whose mean over the cards is the exact value at the
-//! end of the flop; and the random states' ranges follow hand strength.
+//! on 1 and 3 threads; its labels are counterfactual values that add up to zero, and every
+//! combo off the board has one (solved, or its best response's when the solve left it
+//! out); a turn card drawn at random gives labels whose mean over the cards is the exact
+//! value at the end of the flop; and the random states' ranges follow hand strength.
 
 use std::sync::Arc;
 
@@ -185,6 +186,8 @@ fn the_data_job_stops_goes_on_and_writes_the_same_files_on_any_threads() {
         assert!(!p.flop.contains(&e.turn));
         assert!(e.iterations > 0, "state {} not solved", p.index);
         let ranges = pruned_ranges(p, 0.001);
+        let board = card_mask(&p.flop) | 1u64 << e.turn;
+        let solved = (0..2).all(|q| (0..NUM_COMBOS).any(|h| e.has(q, h)));
         let mut weighted = 0.0;
         for q in 0..2 {
             let total: f64 = (0..NUM_COMBOS)
@@ -193,14 +196,23 @@ fn the_data_job_stops_goes_on_and_writes_the_same_files_on_any_threads() {
                 .sum();
             for h in 0..NUM_COMBOS {
                 let x = e.values[q][h];
+                assert!(!(e.has(q, h) && e.has_best(q, h)));
                 if e.has(q, h) {
                     assert!(ranges[q][h] > 0.0 && !blocked(h, 1u64 << e.turn));
                     assert!(x.is_finite() && x.abs() < 25.0);
                     weighted += ranges[q][h] / total * x as f64;
+                } else if e.has_best(q, h) {
+                    // Left out of the solve: not in the pruned range, off the board.
+                    assert!(ranges[q][h] == 0.0 && !blocked(h, board));
+                    assert!(x.is_finite() && x.abs() < 25.0);
                 } else {
                     assert_eq!(x, 0.0);
-                    assert!(ranges[q][h] == 0.0 || blocked(h, 1u64 << e.turn));
+                    // Only the board's combos, or none in an example not solved.
+                    assert!(blocked(h, board) || !solved, "state {} player {q} combo {h}", p.index);
                 }
+            }
+            if solved {
+                assert!((0..NUM_COMBOS).any(|h| e.has_best(q, h)), "state {}: no best response", p.index);
             }
         }
         // Counterfactual values: both players' range-weighted values add up to zero.
@@ -209,7 +221,7 @@ fn the_data_job_stops_goes_on_and_writes_the_same_files_on_any_threads() {
     let noise: Vec<Example> = read_examples(&dir.join(valuedata::shard_name("noise", 0))).unwrap();
     assert_eq!(noise.len(), 2);
     for (n, e) in noise.iter().zip(&examples) {
-        assert_eq!((n.index, n.turn, &n.mask), (e.index, e.turn, &e.mask));
+        assert_eq!((n.index, n.turn, &n.mask, &n.best), (e.index, e.turn, &e.mask, &e.best));
         assert!(n.exploitability <= e.exploitability.max(0.01) + 1e-6);
     }
     let tables = valuedata::read_table_values(&dir.join("tables-test.tab")).unwrap();
@@ -276,20 +288,29 @@ fn the_trainers_arrays_are_the_jobs_files(dir: &std::path::Path, list: &[Pbs], e
             for q in 0..2 {
                 let t: f64 = x[q * NUM_COMBOS..(q + 1) * NUM_COMBOS].iter().map(|&v| v as f64).sum();
                 assert!((t - 1.0).abs() < 1e-5, "{t}");
-                // The labels are the example's, renamed: the same values, each where the
-                // input's range has weight.
-                let mut ours: Vec<f32> = (0..NUM_COMBOS)
-                    .filter(|&g| m[q * NUM_COMBOS + g] == 1)
-                    .map(|g| y[q * NUM_COMBOS + g])
-                    .collect();
-                let mut theirs: Vec<f32> = (0..NUM_COMBOS).filter(|&h| e.has(q, h)).map(|h| e.values[q][h]).collect();
-                ours.sort_by(f32::total_cmp);
-                theirs.sort_by(f32::total_cmp);
-                assert_eq!(ours, theirs);
+                // The labels are the example's, renamed: the same values, the solved ones
+                // (1) where the input's range has weight, the best responses' (2) where it
+                // has none.
+                for code in [1u8, 2] {
+                    let mut ours: Vec<f32> = (0..NUM_COMBOS)
+                        .filter(|&g| m[q * NUM_COMBOS + g] == code)
+                        .map(|g| y[q * NUM_COMBOS + g])
+                        .collect();
+                    let mut theirs: Vec<f32> = (0..NUM_COMBOS)
+                        .filter(|&h| e.label(q, h) == code)
+                        .map(|h| e.values[q][h])
+                        .collect();
+                    ours.sort_by(f32::total_cmp);
+                    theirs.sort_by(f32::total_cmp);
+                    assert_eq!(ours, theirs, "code {code}");
+                    assert!(!ours.is_empty(), "code {code}");
+                }
                 for g in 0..NUM_COMBOS {
                     let k = q * NUM_COMBOS + g;
-                    assert!(m[k] == 0 || x[k] > 0.0);
-                    assert!(m[k] == 1 || y[k] == 0.0);
+                    assert!(m[k] <= 2);
+                    assert!(m[k] != 1 || x[k] > 0.0);
+                    assert!(m[k] != 2 || x[k] == 0.0);
+                    assert!(m[k] != 0 || y[k] == 0.0);
                 }
             }
         }
@@ -299,10 +320,18 @@ fn the_trainers_arrays_are_the_jobs_files(dir: &std::path::Path, list: &[Pbs], e
     let pool = harvest::read_file(&dir.join("pool-test.pbs")).unwrap();
     assert!(!pool.is_empty());
     let t = Arc::new(Net::random(Kind::Turn, &[16], 3));
-    let (v, rows) = netdata::net_rows(Arc::clone(&t), &pool, 0.001, 3).unwrap();
+    let (v, rows) = netdata::net_rows(Arc::clone(&t), &pool, 0.001, 3, true).unwrap();
     assert_eq!((v.len(), rows.n), (pool.len(), pool.len()));
     // How many states go to the network at once changes nothing.
-    assert_eq!(netdata::net_rows(Arc::clone(&t), &pool, 0.001, 1).unwrap(), (v.clone(), rows.clone()));
+    assert_eq!(netdata::net_rows(Arc::clone(&t), &pool, 0.001, 1, true).unwrap(), (v.clone(), rows.clone()));
+    // Without the best responses, the same values and the same labels where the range has
+    // weight, and none elsewhere.
+    let (v_off, rows_off) = netdata::net_rows(Arc::clone(&t), &pool, 0.001, 3, false).unwrap();
+    assert_eq!(v_off, v);
+    assert_eq!(rows_off.x, rows.x);
+    assert_eq!(rows_off.m, rows.m.iter().map(|&b| u8::from(b == 1)).collect::<Vec<u8>>());
+    let only_ones: Vec<f32> = rows.y.iter().zip(&rows.m).map(|(&y, &b)| if b == 1 { y } else { 0.0 }).collect();
+    assert_eq!(rows_off.y, only_ones);
     let leaves = NetLeaves::new(Arc::clone(&t), 3).unwrap();
     for (i, p) in pool.iter().enumerate() {
         let r = pruned_ranges(p, 0.001);
@@ -313,9 +342,13 @@ fn the_trainers_arrays_are_the_jobs_files(dir: &std::path::Path, list: &[Pbs], e
             let got: Vec<f64> = v[i][q].iter().map(|&x| x as f64).collect();
             let w: Vec<f64> = want[0][q].iter().map(|&x| x as f32 as f64).collect();
             assert_eq!(got, w, "state {i}");
-            // Labelled where the pruned range has weight.
+            // Labelled 1 where the pruned range has weight, 2 on the other combos off the
+            // flop.
             let m = &rows.m[i * OUTPUTS + q * NUM_COMBOS..i * OUTPUTS + (q + 1) * NUM_COMBOS];
-            assert_eq!(m.iter().filter(|&&b| b == 1).count(), r[q].iter().filter(|&&x| x > 0.0).count());
+            let live = r[q].iter().filter(|&&x| x > 0.0).count();
+            assert_eq!(m.iter().filter(|&&b| b == 1).count(), live);
+            assert_eq!(m.iter().filter(|&&b| b == 2).count(), 1_176 - live);
+            assert_eq!(m.iter().filter(|&&b| b > 2).count(), 0);
         }
         let x = &rows.x[i * INPUTS..(i + 1) * INPUTS];
         assert_eq!(x[BOARD_AT..POT_AT].iter().filter(|&&b| b == 1.0).count(), 3);
@@ -436,7 +469,7 @@ fn the_mean_of_sampled_card_labels_is_the_exact_average_over_turn_cards() {
     assert_eq!(cards.len(), 49);
     let examples: Vec<Example> = cards
         .par_iter()
-        .map(|&c| solve_example_on(&menus, &settings, &p, prune, c).unwrap())
+        .map(|&c| solve_example_on(&menus, &settings, &p, prune, c, true).unwrap())
         .collect();
     let ranges = pruned_ranges(&p, prune);
     assert!(ranges.iter().all(|r| r.iter().filter(|&&x| x > 0.0).count() == 16));
@@ -449,11 +482,21 @@ fn the_mean_of_sampled_card_labels_is_the_exact_average_over_turn_cards() {
     for q in 0..2 {
         for h in 0..NUM_COMBOS {
             let labelled: Vec<usize> = (0..49).filter(|&k| examples[k].has(q, h)).collect();
+            let best: Vec<usize> = (0..49).filter(|&k| examples[k].has_best(q, h)).collect();
+            let held: Vec<usize> = (0..49).filter(|&k| blocked(h, 1u64 << cards[k])).collect();
             if ranges[q][h] == 0.0 {
+                // Left out of every solve: a best response's label after every card it
+                // doesn't hold (none on the flop's combos).
                 assert!(labelled.is_empty());
+                if blocked(h, dead) {
+                    assert!(best.is_empty());
+                } else {
+                    assert_eq!(best.len(), 47);
+                    assert!(held.iter().all(|k| !best.contains(k)));
+                }
                 continue;
             }
-            let held: Vec<usize> = (0..49).filter(|&k| blocked(h, 1u64 << cards[k])).collect();
+            assert!(best.is_empty());
             assert_eq!(labelled.len(), 47);
             assert!(held.iter().all(|k| !labelled.contains(k)));
             let mean = labelled.iter().map(|&k| estimates[k][q][h]).sum::<f64>() / 47.0;
@@ -504,4 +547,46 @@ fn random_ranges_follow_a_strength_order() {
     // Each half gets half on average: the split point is uniform.
     let share = stronger / 200.0;
     assert!((share - 0.5).abs() < 0.1, "{share}");
+}
+
+/// The Stage 1 data job pre-registered in `docs/research/runs/phase9/phase9.json` (its
+/// `data` key) is a config the job takes as it is, with S's settings (Phase 7's agent, both
+/// players choosing on 16-lane tables) and section 10's seeds. The rest of the file is
+/// checked against the plan by `tools/valuenet/tests/test_plan.py`.
+#[test]
+fn the_registered_data_job_reads() {
+    let plan: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../docs/research/runs/phase9/phase9.json"
+    ))
+    .unwrap();
+    let text = serde_json::to_string(&plan["data"]).unwrap();
+    let c = DataConfig::from_json(&text).unwrap();
+    let s = c.agent.settings().unwrap();
+    let d = search::Settings::default();
+    assert_eq!(s.leaf_choice, search::solve::LeafChoice::Both);
+    assert_eq!(c.leaf.lanes, 16);
+    assert_eq!(
+        (s.flop_iterations, s.turn_iterations, s.river_iterations, s.prune),
+        (d.flop_iterations, d.turn_iterations, d.river_iterations, d.prune)
+    );
+    assert_eq!(s.leaf_source, search::LeafSource::Tables);
+    let harvest: Vec<_> = c.harvest.iter().map(|h| (h.set, h.seed, h.deals)).collect();
+    use search::valuedata::Set::{Test, Train};
+    assert_eq!(
+        harvest,
+        [(Train, 5211, 2000), (Train, 5212, 2000), (Train, 5213, 1000), (Test, 5214, 1000)]
+    );
+    let random: Vec<_> = c.random.iter().map(|r| (r.set, r.seed, r.count, r.solve)).collect();
+    assert_eq!(
+        random,
+        [(Train, 5201, 20_000, true), (Test, 5202, 1000, true), (Train, 5261, 900_000, false)]
+    );
+    assert_eq!((c.select.train, c.select.test), (20_000, 1000));
+    assert_eq!((c.solve.target, c.solve.iterations, c.solve.prune), (0.005, 1000, 0.001));
+    // The best-response labels, on as registered (README, section 2, amendment of 30 Nov 2026).
+    assert!(c.solve.best_response);
+    assert!(plan["data"]["solve"]["best_response"] == true);
+    assert_eq!(plan["networks"]["training"]["best_response_weight"], 1.0);
+    let noise = c.noise.unwrap();
+    assert_eq!((noise.count, noise.target), (100, 0.001));
 }

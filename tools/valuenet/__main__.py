@@ -5,6 +5,7 @@
     python -m tools.valuenet evaluate --net t-M.psvnet --data DIR --set t-test
     python -m tools.valuenet noise --data DIR                  (t-test against t-noise)
     python -m tools.valuenet choose t-S.psvnet.json t-M.psvnet.json t-L.psvnet.json
+    python -m tools.valuenet stage1 --plan PLAN --work WORK --out OUT   (Stage 1, stage1.py)
 
 The arrays come from ``search netdata`` (T's: ``t-train``, ``t-test``, ``t-noise``) and
 ``search netvalues`` (F's labels from T, under the name it is given).
@@ -20,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from . import netfile
-from .data import label_noise, load, validation_rows, weighted_error
+from .data import label_noise, load, validation_rows
 
 
 def info_file(data: Path, name: str) -> Path:
@@ -49,8 +50,9 @@ def cmd_train(a) -> int:
     if a.first:
         train_idx = train_idx[train_idx < a.first]
     hidden = netfile.SIZES[a.size] if a.size else [int(h) for h in a.hidden.split(",")]
-    s = Settings(hidden=hidden, seed=a.seed, epochs=a.epochs, patience=a.patience,
-                 lr_patience=a.lr_patience, threads=a.threads)
+    s = Settings(hidden=hidden, seed=a.seed, batch=a.batch, lr=a.lr, epochs=a.epochs,
+                 patience=a.patience, lr_patience=a.lr_patience, huber_delta=a.huber_delta,
+                 best_response_weight=a.best_response_weight, threads=a.threads)
     log = (lambda line: print(json.dumps(line), flush=True)) if not a.quiet else (lambda line: None)
     model, report = train(rows.take(train_idx), rows.take(idx[val]), s, log=log)
     note = (f"{a.kind} {a.size or a.hidden}, seed {a.seed}, {len(train_idx)} training rows"
@@ -67,12 +69,11 @@ def cmd_train(a) -> int:
 
 
 def cmd_evaluate(a) -> int:
-    from .model import ValueNet, predict
+    from .model import ValueNet
+    from .train import errors
 
     net = netfile.read(a.net)
-    rows = load(Path(a.data), a.set)
-    pred = predict(ValueNet.from_file(net), rows.x)
-    err = weighted_error(np.asarray(rows.x), pred, np.asarray(rows.y), np.asarray(rows.m))
+    err = errors(ValueNet.from_file(net), load(Path(a.data), a.set))
     n = len(err)
     out = {"net": str(a.net), "set": a.set, "rows": n, "error": float(err.mean()) if n else None,
            "se": float(err.std(ddof=1) / np.sqrt(n)) if n > 1 else None}
@@ -98,6 +99,10 @@ def cmd_choose(a) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["stage1"]:
+        from . import stage1
+        return stage1.main(argv[1:])
     p = argparse.ArgumentParser(prog="python -m tools.valuenet", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -111,6 +116,11 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--kind", required=True, choices=sorted(netfile.KINDS))
     t.add_argument("--out", required=True)
     t.add_argument("--first", type=int, default=0, help="train on the set's first N rows only")
+    t.add_argument("--batch", type=int, default=1024)
+    t.add_argument("--lr", type=float, default=1e-3)
+    t.add_argument("--huber-delta", type=float, default=1.0)
+    t.add_argument("--best-response-weight", type=float, default=1.0,
+                   help="the weight of a best response's label (mask 2) against a solved one's (1)")
     t.add_argument("--epochs", type=int, default=200)
     t.add_argument("--patience", type=int, default=10)
     t.add_argument("--lr-patience", type=int, default=4)

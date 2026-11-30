@@ -453,14 +453,18 @@ decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on mai
   with a checksum (`PSPBS01`). Harvesting changes no decision.
 - **Root values** (`solve::solve_street_values`, `subgame::exploit::root_values`): a turn or
   river solve can also give each combo's value at the root for both players, the labels'
-  source.
+  source; and with `solve_street_values_with(.., true)` each combo's best-response value
+  against the other player's solved strategy, by lbr index for every combo off the board,
+  the left-out ones included (`StreetSolve::best_response`): the data job's labels for the
+  hands its solves leave out (Phase 9, section 2's amendment of 30 Nov 2026).
 - **The data job** (`valuedata.rs`, `search valuedata --config F --work D`, or under the
   `tools/cloud` contract when the config has a `valuedata` key): the leaf tables, the harvest
   (S against the blueprint in chunks, S's flop on one thread so a chunk is the same on any
   machine), the states solved (harvested ones picked by a hash of their key, random ones with
   DeepStack's recursive ranges over a hand-strength order), the leaf tables' values for O1, the
   examples (each state's turn card, the turn solved to the target, the counterfactual values of
-  every combo at the root of the turn), a second solve of some test examples for the label
+  every combo at the root of the turn: the solved ones', and with `solve.best_response` the
+  left-out ones' best responses', marked, `PSVEX02`), a second solve of some test examples for the label
   noise, and a manifest with every file's checksum. A stop gives up the unit being run (a leaf
   part, a harvest chunk, a shard) and exits 75; nothing finished is done again. The module's
   documentation has the config, the steps and the file formats.
@@ -642,14 +646,18 @@ method.
   plays legal actions, a network of the wrong kind is refused and a network source without a
   network is an error; the harvest is the same on 1 and 3 threads, harvesting changes no
   decision, every record rebuilds its state at the end of the flop with ranges that are
-  positive and largest 1, and the records' file reads back and refuses damage.
+  positive and largest 1, and the records' file reads back and refuses damage; a turn solve's
+  best-response values are at least each solved combo's value, add up over the solved combos
+  to the solver's own exploitability, cover every combo off the board (pruned and left-out
+  ones too) and are the same on two threads.
 - `src/flop.rs` (Phase 9): the harvest's draw keeps each iteration of a solve with the same
   chance (40,000 seeds, 40 iterations).
 - `tests/valuedata.rs` (the small blueprint): the data job stops at its first shard, refuses a
   fresh start over the checkpoint, another config on `--resume` and a resume with none, goes on
   without writing a finished file again, and gives the same bytes on 1 thread as on several;
-  its examples' values add up to 0 for both players, weighted by their ranges, and the masks
-  hold the combos dealt; the mean of the per-card labels over every turn card is the exact
+  its examples' values add up to 0 for both players, weighted by their ranges, the masks hold
+  the combos dealt, and every other combo off the board has a best response's label (code 2 in
+  the arrays, also for F's labels with `--best-response on`); the mean of the per-card labels over every turn card is the exact
   average over turn cards of the end of the flop; random ranges follow the hand-strength order
   (on 2c 7d Kh, KK is near the top and above AA, which is above 3d5d, and each half of the order
   holds about half the range).
@@ -659,6 +667,8 @@ method.
   data job under the trainer contract exits 75 on SIGTERM after a harvest chunk, refuses a fresh
   start over its checkpoint, finishes on `--resume`, and `search valuedata` on one thread in
   another folder writes the same files.
+- `../subgame/tests/best_response.rs`: the best-response labels against a brute force over
+  every pure strategy of the hand, on small exact games.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every
   reading of an off-menu raise with its probability, and the reading averaged over the draw).
 - `app/tests/test_engine_bindings.py`: `search:<file>` (and `search:<file>?tables=<dir>`) is

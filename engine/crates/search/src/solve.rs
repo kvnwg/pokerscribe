@@ -267,6 +267,12 @@ pub struct StreetSolve {
     /// Each combo's value at the root for both players (`subgame::exploit::root_values`),
     /// when asked for ([`solve_street_values`]): the turn and the river.
     pub root_values: Option<[Vec<f64>; 2]>,
+    /// For each player, by lbr index over the 1,326 combos, each combo's value at the root
+    /// of its best response against the other player's solved strategy, in chips as
+    /// `root_values` (`subgame::exploit::best_response_root_values_for`): the combos in the
+    /// solve and the ones left out of it (weight 0, or pruned) alike, NaN for the combos on
+    /// the board. When asked for ([`Extras::best_response`]), on the turn and the river.
+    pub best_response: Option<[Vec<f64>; 2]>,
 }
 
 impl StreetSolve {
@@ -349,12 +355,14 @@ pub fn solve_street<B: Bucketer + Sync>(
 /// What a street solve may take besides the leaf tables: a value network for the flop's
 /// leaves ([`Settings::leaf_source`] `fnet` or `tnet`), the harvest's seed (a flop solve
 /// then keeps its leaves' reaches at one iteration, [`StreetSolve::harvest`]), and whether
-/// to work out each combo's value at the root of a turn or river solve.
+/// to work out each combo's value at the root of a turn or river solve, and the
+/// best-response values of the combos left out of it ([`StreetSolve::best_response`]).
 #[derive(Default)]
 pub struct Extras<'a> {
     pub net: Option<&'a dyn LeafNet>,
     pub harvest: Option<u64>,
     pub root_values: bool,
+    pub best_response: bool,
 }
 
 /// [`solve_street`] with [`Extras`].
@@ -403,6 +411,7 @@ pub fn solve_street_with<B: Bucketer + Sync>(
         net_leaves: 0,
         harvest: None,
         root_values: None,
+        best_response: None,
     };
     match street {
         Street::Flop => solve_flop(
@@ -446,7 +455,7 @@ fn solve_late(
     inputs: &Inputs<'_>,
     weights: &[Vec<f64>; 2],
     frozen: &[(usize, &Vec<f32>)],
-    root_values: bool,
+    extras: &Extras<'_>,
     out: &mut StreetSolve,
 ) -> Result<(), SolveError> {
     let tree = &out.tree;
@@ -536,10 +545,38 @@ fn solve_late(
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = game.tree.nodes.len();
-    if root_values {
+    if extras.root_values {
         out.root_values = Some([0, 1].map(|p| {
             subgame::exploit::root_values(&game, &solution.strategy, p, threads > 1)
         }));
+    }
+    if extras.best_response {
+        let mask = card_mask(inputs.board);
+        let mut best = [vec![f64::NAN; NUM_COMBOS], vec![f64::NAN; NUM_COMBOS]];
+        for (p, b) in best.iter_mut().enumerate() {
+            let left: Vec<usize> = (0..NUM_COMBOS)
+                .filter(|&c| !blocked(c, mask) && out.combos[p].binary_search(&c).is_err())
+                .collect();
+            // The solved combos stay at their weights and the left-out ones come after them
+            // at 0: the other player's reach, and so every value, is the solve's.
+            let range = game.spot.ranges[p]
+                .iter()
+                .copied()
+                .chain(left.iter().map(|&c| (subgame_combo(c), 0.0)))
+                .collect();
+            let v = subgame::exploit::best_response_root_values_for(
+                &game,
+                &solution.strategy,
+                p,
+                range,
+                threads > 1,
+            )
+            .map_err(|e| SolveError(e.0))?;
+            for (&c, &x) in out.combos[p].iter().chain(&left).zip(&v) {
+                b[c] = x;
+            }
+        }
+        out.best_response = Some(best);
     }
     Ok(())
 }
@@ -718,12 +755,24 @@ pub fn solve_street_values(
     settings: &Settings,
     inputs: &Inputs<'_>,
 ) -> Result<StreetSolve, SolveError> {
+    solve_street_values_with(menus, settings, inputs, false)
+}
+
+/// [`solve_street_values`], and with `best_response` the best-response values of the
+/// combos left out of the solve ([`StreetSolve::best_response`]).
+pub fn solve_street_values_with(
+    menus: &Menus,
+    settings: &Settings,
+    inputs: &Inputs<'_>,
+    best_response: bool,
+) -> Result<StreetSolve, SolveError> {
     match inputs.start.street() {
         Street::Turn | Street::River => {}
         s => return Err(SolveError(format!("values at the root of a turn or river solve, not the {s:?}"))),
     }
     let extras = Extras {
         root_values: true,
+        best_response,
         ..Extras::default()
     };
     // The turn and the river don't use the blueprint or the leaf tables.
@@ -768,13 +817,14 @@ fn solve_late_street(
         net_leaves: 0,
         harvest: None,
         root_values: None,
+        best_response: None,
     };
     solve_late(
         settings,
         inputs,
         &weights,
         &frozen_ids,
-        extras.root_values,
+        extras,
         &mut out,
     )?;
     out.ms = t0.elapsed().as_secs_f64() * 1000.0;
@@ -922,5 +972,6 @@ pub fn solve_preflop<B: Bucketer + Sync>(
         net_leaves: 0,
         harvest: None,
         root_values: None,
+        best_response: None,
     })
 }

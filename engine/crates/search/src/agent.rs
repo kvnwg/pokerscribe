@@ -716,6 +716,7 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                     _ => None,
                                 },
                                 root_values: false,
+                                best_response: false,
                             };
                             let solved = match root {
                                 Some(_) => solve_preflop(

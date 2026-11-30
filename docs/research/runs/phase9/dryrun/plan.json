@@ -1,0 +1,38 @@
+{
+ "phase9": 1,
+ "dry_run": "20 big blinds, $0, on this repository's 4-thread machine: reported, not judged",
+ "data": {
+  "valuedata": 1,
+  "strategy": "/root/p9dry/bp/strategy-64000000.bps",
+  "tables": "/root/abstraction/k200",
+  "leaf": {"deals": 16000000, "seed": 6371, "lanes": 16, "part_nodes": 256},
+  "agent": {"leaf_choice": "both", "play": "average",
+            "flop_iterations": 400, "turn_iterations": 300, "river_iterations": 1000, "prune": 0.001},
+  "harvest": [{"set": "train", "seed": 6311, "deals": 200, "chunk": 50},
+              {"set": "test", "seed": 6314, "deals": 100, "chunk": 50}],
+  "random": [{"set": "train", "seed": 6301, "count": 1000},
+             {"set": "test", "seed": 6302, "count": 200},
+             {"set": "train", "seed": 6361, "count": 20000, "solve": false, "chunk": 5000}],
+  "select": {"train": 1500, "test": 300},
+  "solve": {"target": 0.005, "iterations": 1000, "prune": 0.001, "shard": 64,
+            "best_response": true},
+  "noise": {"count": 50, "target": 0.001, "iterations": 4000}
+ },
+ "networks": {
+  "sizes": {"S": [128, 128], "M": [256, 256, 256], "L": [512, 512, 512, 512]},
+  "order": ["S", "M", "L"],
+  "seeds": {"S": 6351, "M": 6352, "L": 6353},
+  "t_sizes": ["S", "M"],
+  "f_sizes": ["S", "M"],
+  "f_states": {"harvested": "pool-train", "random_seed": 6361},
+  "within": 0.02,
+  "learning_curve_first": 1200,
+  "training": {"batch": 1024, "lr": 0.001, "huber_delta": 1.0, "lr_patience": 4,
+               "patience": 10, "epochs": 200, "best_response_weight": 1.0}
+ },
+ "o1": {"pass_z": -2.5},
+ "stage1_plus": {"loss_drop": 0.10},
+ "bench": {"hands": 50, "seed": 6381, "threads": 4,
+           "bound_ms": {"flop": 40000, "turn": 65000, "river": 2000}},
+ "match": {"deals": 2000, "seed": 6391, "threads": 4, "shared_randomness": 1, "v": "search-b", "s": "search"}
+}

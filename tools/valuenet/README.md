@@ -28,23 +28,50 @@ python -m tools.valuenet evaluate --net t-M.psvnet --data ARRAYS --set t-test
 python -m tools.valuenet noise --data ARRAYS
 # F's labels: T averaged over the turn card at flop-end states, as the flop search asks
 $S netvalues --net t-M.psvnet --states WORK/pool-train.pbs,WORK/random-train-5261-000.pbs \
-    --prune 0.001 --out ARRAYS --name f-train
+    --prune 0.001 --out ARRAYS --name f-train --best-response on
 python -m tools.valuenet train --data ARRAYS --set f-train --size M --seed 5252 --kind flop_end --out f-M.psvnet
 $S o1 --work WORK --net f-M.psvnet --out O1          # the offline check O1
 ```
 
+## Stage 1 in one command
+
+```
+python -m tools.valuenet stage1 --plan docs/research/runs/phase9/phase9.json --work WORK --out OUT --threads 64
+python docs/research/runs/phase9/gate.py 1 OUT          # every decision read again
+```
+
+`stage1.py` runs the steps above in order from the plan (`phase9.json`: the data job's config,
+the sizes and seeds, the training settings): the data job, T's arrays, T in each of
+`networks.t_sizes`, the size kept, the learning curve (the kept size on the first
+`learning_curve_first` rows), T's test error, the label noise, F's labels from the kept T at
+the harvested training states and the random ones of `f_states.random_seed`, F in each of
+`f_sizes`, O1 with the kept F, and `OUT/stage1.json` and `stage1.md` with what comes next by
+the plan's rules (Stage 2, Stage 1+ proposed, or stopping the line). A step whose files are
+there is skipped, so a stopped run goes on. The data job's files and the arrays stay in WORK;
+OUT holds the networks, their training reports, the arrays' descriptions and O1.
+`docs/research/runs/phase9/gate.py` checks each network was trained as registered, the
+schedule and the kept epoch, the sizes kept, that F's labels came from the kept T, the
+learning curve and O1 from its lines.
+
+## The pieces
+
 - **The arrays.** A set `NAME` is `NAME-x.npy` (float32, rows x 2,705: both ranges adding up to
   1, the board one-hot, the pot's share of the chips), `NAME-y.npy` (float32, rows x 2,652: both
-  players' counterfactual values), `NAME-m.npy` (uint8: 1 where a value is a label) and
+  players' counterfactual values), `NAME-m.npy` (uint8: 1 where a value is a solved label, 2
+  where it is a best response's, for a hand the solve left out, 0 where there is none) and
   `NAME-meta.npy` (int64: index, set, source, turn card, iterations, exploitability in millionths
   of the pot, origin, key). They are in the network's standard naming of the suits, made by the
-  engine (`valuenet::standard_row`), and are read memory-mapped, so a set larger than memory
-  trains.
+  engine (`valuenet::standard_row`), and are read memory-mapped: taking a set's rows copies
+  nothing (`Rows.take` keeps the rows' numbers) and a batch reads only its rows, so a set
+  larger than memory trains (F's 1M rows are about 24 GB).
 - **The network** (`model.py`): linear layers with ReLU between them, then DeepStack's
   zero-sum layer, the engine's forward pass layer for layer. Sizes S (4 x 512), M (6 x 1,024)
   and L (6 x 1,536).
 - **Training** (`train.py`):
-  - Adam at 0.001, batches of 1,024, and a Huber loss (delta 1) over the labelled values only.
+  - Adam at 0.001, batches of 1,024, and a Huber loss (delta 1) over the labelled values only:
+    a solved label at weight 1, a best response's at `--best-response-weight` (1.0 by default
+    and in `phase9.json`; 0 leaves them out). Each epoch also reports the validation loss over
+    each kind of label alone.
   - The learning rate is halved after 4 epochs without a better validation loss. Training stops
     after 10, or at 200 epochs, and keeps the best epoch's weights.
   - The validation part is one state in ten by a hash of its key, so a state is on the same side
@@ -75,9 +102,24 @@ workflow installs both):
 - A damaged file is refused.
 - The two players' weighted values add up to 0.
 - The loss counts labelled values only, and nonsense in unlabelled values changes nothing.
+- A best response's label counts with its weight in the training and validation losses; at
+  weight 0 its values change nothing; the range-weighted error ignores it.
 - Training learns, repeats with the same seed, stops early and keeps the best epoch.
 - The validation split is one in ten and stable across subsets.
 - The size rule.
 - The error measure, by hand.
 - The label noise's pairing.
 - The command line, end to end.
+- Taking rows copies nothing, and a batch reads the rows asked for.
+
+`tools/valuenet/tests/test_plan.py`: `phase9.json` against the plan's README (section 10's
+seeds row by row, section 1's sizes, the counts, targets, bounds and rules of sections 2, 5, 6
+and 7, read from its text) and against Phase 7's agent and tables.
+
+`tools/valuenet/tests/test_gate.py`: `gate.py`'s rules (N and the README's figures for it, the
+size rule, the schedule, O1 as the engine reads it); Stage 1's pipeline end to end with the
+engine's commands replaced by stand-ins (each tested in Rust), `gate.py` agreeing with it, a
+second run doing nothing again, and each kind of tampering caught (another size kept, another
+seed, a learning rate off the schedule, not the best epoch, labels from another T, O1 with
+another F or read otherwise, other arrays); Stages 2 and 3 on made-up results (N, G1 on AIVAT
+or the plain figure, G2, G3, the stops, the no-worse bar, O3, O4).
