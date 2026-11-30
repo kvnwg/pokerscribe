@@ -3973,6 +3973,81 @@ the full run. Files: `runs/phase8/results/calibration/` (the job's JSON, `calibr
 Which file goes to the gate, now that the stop rule was met inside the calibration, and the full
 run's brief, are for the Phase 8 session; the full run's cap ($55) waits for Kevin.
 
+### The gate, part 1, built (30 Nov 2026, not run)
+
+Decided with the manager session before the gate ran, by the pre-registered rules
+(`runs/phase8/README.md`, section 4):
+
+- **The gate files: 16M, 64M, 256M and 1,024M; 1,024M certified.** The stop rule is first met at
+  1,024M, inside the calibration, and the gate's files end at the stop stage, as Phase 6's gate
+  used 512M though its calibration trained past it. 1,024M is the file Phase 8b and the app
+  use. No more training. The 2,048M and 4,096M files stay in the bucket; a later
+  pre-registration may use them.
+- **Amended before the gate ran (30 Nov 2026, the manager session): G3's middle checkpoint is
+  256M.** With four gate files, "the middle gate checkpoint" (reported, not judged) named two;
+  nothing judged changes.
+- **The gate in two parts, one cap.** Part 1: the AIVAT check, G1, G2 and G3 with their
+  repeats. Part 2, a later PR: G4 (B0 in the arena and on the held-out tables). Promotion needs
+  both parts to pass; part 1 alone decides nothing. **Kevin approved the $55 cap for both parts
+  on 30 Nov 2026** (relayed by Manager Fred); each part's run has its own `BUDGET_USD` inside
+  it, $15 for part 1 (in `cloud-gate1.env.example`), the other $40 for part 2.
+
+Built: `tools/phase8_gate/job.py` (the tools/cloud trainer contract, standard library only, with
+the calibration job's command runner), `runs/phase8/gate.json`, `cloud-gate1.env.example` (run
+`six-lean-1-gate1`, the four gate files reused from `six-lean-1`) and `LAUNCH_GATE1.md`. Before
+it measures anything, the job derives from the calibration's results (the repo's copies) what
+`gate.json` states and refuses on any difference: the gate files from `stages.jsonl`, N =
+46,000 on AIVAT or 96,000 on the plain figure from the sizing match, H = 1M hands a seat from
+the one-seat BR6 SE (1.98, not over 2); each gate file's size and sha256 are checked at every
+start. The one choice the plan left open: the reversed lineup (reported) takes G1's N and seed
+8101 (agreed by the manager session). Measured costs replace section 6's table: no training; part 1 about 5.5 h, about $8.30
+(the 11 matches take minutes at 245,000 hands a second; the 30 BR6 seats 5.15 h at 618 s
+each); part 2 estimated at about 5 h, $7.50; the gate about $16 of the $55. Tested on the
+calibration's fake engine (13 tests, and a settings test in `tools/cloud/tests`). Nothing
+launched and nothing spent.
+
+### The gate, part 2 (G4), built (30 Nov 2026, not run)
+
+G4 as pre-registered (`runs/phase8/README.md`, section 4, the G4 row, "B0 six-max" and
+"Held-out tables"), nothing in it changed: the certified file, 1,024M, among five B0 in the
+arena, N deals from a sizing match (4,000 deals on 16 processes, seeds 8201 on; N by
+`tools/b0_arena.py`'s rule, at least 10,000), seeds 8301 on, z ≥ 2.5 on the plain figure,
+repeat on 8351 on; and in the app's seat against B0 at the four held-out tables, 20,000 hands
+a table, seeds 8501 on, the four pooled on the "replayed 6 times" figure, z ≥ 2.5, repeat on
+8551. Reported: one B0 among five of the file, and the tuning tables `stations` and `mixed`.
+Promotion needs part 1 and part 2 to pass; part 2 alone decides nothing.
+
+Built: `tools/phase8_gate/g4.py` (the tools/cloud trainer contract), `runs/phase8/gate2.json`,
+`cloud-gate2.env.example` (run `six-lean-1-gate2`, the certified file reused from
+`six-lean-1`, `BUDGET_USD=40`, the rest of Kevin's $55) and `LAUNCH_GATE2.md`. Choices made
+in building it, none of them in the pre-registration's terms:
+
+- **The bindings on the machine.** tools/cloud ships no Python bindings; its build leaves the
+  engine source and Rust on the machine, and the job builds `pokerscribe_engine` there with
+  plain cargo (`-p py --features python`, PYO3_BUILD_EXTENSION_MODULE set so the module
+  doesn't link libpython, as maturin's build doesn't; without it, plain cargo linked the module
+  to libpython here, which the machine's Python needn't provide). The module is kept as an
+  artifact and checked by sha256; the job checks that every command imports it.
+- **B0's code and its one package.** TRAINER_PYTHON_PACKAGES ships `app` and `tools` as they
+  are on main; treys is the only package B0's imports need beyond Python's own (checked by
+  running the real commands in a venv with only treys), pinned by sha256
+  (`tools/phase8_gate/requirements-cloud.txt`).
+- **B0 within the machine's memory.** The processes are the plan's 16 (the seeds follow the
+  process count, so it can't change); the job refuses before anything runs unless the machine
+  holds 16 arena processes at 6.2 GB each (measured) and 8 GB for the rest, 107.2 GB of 128.
+- **A table at a time.** The held-out tables run as one command a table rather than one for
+  the four, so a restart loses one table at most; the hands are the same (a table's hands
+  depend only on the table, the seed and the hand: checked on two tables, every per-hand
+  figure equal), and the job pools them as `tools/compare.py`'s ALL line does (its SE checked
+  equal to `compare.summary`).
+
+Estimated, from speeds measured here on 4 cores (B0 at 8.6 hands a second a process with five
+B0 at the table, the comparison at 3.9 hands a second a worker), not on the c4a: about 1 to 2
+hours, $1.50 to $3, against the plan's 5 h and $7.50; the gate in all about $10 to $11.50 of
+the $55. Tested: 15 tests in `tools/phase8_gate/tests/test_g4.py`, one of them the real build
+and the real commands from a copy of what tools/cloud ships, and a settings test in
+`tools/cloud/tests`. Nothing launched and nothing spent.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
@@ -4078,6 +4153,72 @@ solved (3,000 turn solves to 0.5% of the pot); 20,000 random states for F's labe
 F (S 2 x 128, M 3 x 256); O1; then V's and S's benches (50 hands) and V against S for 2,000
 deals with shared randomness (seed 6391). Seeds 6301 to 6391, a block no plan or config uses.
 The best-response labels are on, as in the registered data.
+
+**The dry run's results** (30 Nov 2026, reported, not judged). Everything ran start to finish
+on this 4-thread session with no failure (`run.sh` exit 0), offline and at $0; `gate.py 1`
+agreed with every decision of the pipeline (no differences). Raw results:
+`runs/phase9/dryrun/results/` (the networks and the data job's files stay out of the repo).
+
+| Step | Time |
+| --- | ---: |
+| k200 tables | 7 min |
+| Blueprint, 64M iterations (63,000 a second, 1.1M information sets) | 17 min |
+| S's leaf tables, 16M deals, 16 lanes | 48 min |
+| Harvest, 300 deals (4.8 s a deal) | 24 min |
+| Random states (1,200 to solve, 20,000 for F) and the tables' test values | 4 min |
+| 3,000 turn solves to 0.5% of the pot | 84 min |
+| 50 label-noise solves to 0.1% | 4 min |
+| T (S and M), the learning curve, F's labels, F (S and M), O1 | 6 min |
+| V's and S's benches, 50 hands each | 3 min |
+| V against S, 2,000 deals (4,000 hands) | 2 h 39 min |
+
+- **The solves.** 1.69 s each on 4 threads, 61 iterations on average (51 to 70 by shard), every
+  one within its target; none came near the 1,000-iteration cap. The noise solves took 5.1 s
+  and 167 iterations. One example of 3,000 has no labels: after its turn card and the 0.1%
+  prune one player's range was empty, so the data job keeps it unlabelled and `netdata` leaves
+  it out (`without_labels: 1`).
+- **T and F.** T's arrays: 2,499 training rows, 500 test. T kept M (validation loss 0.0430
+  against S's 0.0453); its test error is 0.084 ± 0.005 against label noise of 0.000086, so
+  2,240 training rows are far too few, as expected (Stage 1 registers 40,000 examples). The
+  learning curve fell 8.0% from 1,072 rows to 2,240 (Stage 1+'s rule asks for 10%). F kept M
+  (validation loss 0.00035: F learns T's labels closely).
+- **O1** does not pass, as expected with this little data: F 0.122, lane 0 0.094, F minus lane 0
+  +0.028 ± 0.0043, z +6.51. The pipeline's reading by the plan's rules is "stop the value-network
+  line", which here is only the rule's reading.
+- **The benches** (50 hands, seed 6381, 4 threads), every decision inside its bound:
+
+  | | V (F at the flop's leaves) | S (the leaf tables) |
+  | --- | ---: | ---: |
+  | Flop decision p50 / p95 / max | 0.84 / 1.86 / 3.89 s | 0.63 / 0.90 / 1.06 s |
+  | Flop iterations, mean | 112 | 49 |
+  | Turn decision p50 / p95 / max | 2.35 / 7.64 / 8.19 s | 2.52 / 6.27 / 6.36 s |
+  | River decision p95 | 0.11 s | 0.09 s |
+  | Peak memory | 1.08 GB | 1.33 GB |
+
+- **V against S** (V is `search-b`, duplicate, shared randomness): V +2.68 ± 4.33 bb/100 on
+  all-in equity, +0.03 ± 3.34 on AIVAT (SE ratio 0.77); no illegal actions, no unexplained
+  decisions.
+
+What it found before money is spent:
+
+1. **The data job was silent** in Stage 1's log for its two hours: `stage1.py` held the
+   engine's progress lines until the command ended. Fixed: they go to the log as they come
+   (`tools/valuenet/tests/test_gate.py`, a stand-in engine that waits for its line to arrive).
+2. **V's flop solves need more iterations**: 112 on average against S's 49 to the same target,
+   so V's flop p95 is about twice S's. Inside the bound here; O2 at 200 big blinds reads it.
+3. **The best-response walks' cost** was set against a solve's 1,000 iterations
+   (`runs/phase9/README.md`, section 11, item 24), but the solves stop at about 61. Measured on
+   the same 480 turn solves (the same seeds, the labels off then on, 4 threads): 676.6 s
+   without, 688.2 s with, 1.7% more; by shard +0.9% ± 2.2%, within the timing's noise. The
+   solves themselves were identical (iterations and exploitability). Item 24 now says so
+   (`dryrun/results/best_response_timing.json`).
+4. **`search match` prints nothing until it ends** (2 h 39 min here). Stage 2's jobs aren't
+   built yet (`runs/phase9/README.md`, section 11, item 23); they should play in chunks with a
+   file and a line each, as Phase 7's job did (`search/src/plan_job.rs`).
+
+`mac_bench.sh` (V's bench for Kevin's Mac) was tried here with 5 hands on the 20bb blueprint:
+it builds both untrained F networks (S 3.5M parameters, M 10.7M), benches each and writes its
+summary, so it is ready for the Mac at 200 big blinds, where its figures count.
 
 ## Research notes (paraphrased, with sources)
 

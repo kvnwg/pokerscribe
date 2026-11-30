@@ -24,12 +24,14 @@ The large files (the data job's, the arrays) stay in WORK; OUT holds what is rea
 """
 from __future__ import annotations
 
+import collections
 import glob
 import hashlib
 import json
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -45,9 +47,14 @@ def read(path: Path):
     return json.loads(Path(path).read_text())
 
 
+def print_now(line: str):
+    """The default log: standard output, flushed at once (it is usually a file)."""
+    print(line, flush=True)
+
+
 class Run:
     def __init__(self, plan_path: Path, work: Path, out: Path, engine: Path, threads: int | None,
-                 log=print):
+                 log=print_now):
         self.plan_path, self.plan = Path(plan_path), read(plan_path)
         self.work, self.out, self.engine, self.threads = Path(work), Path(out), Path(engine), threads
         self.arrays = self.work / "arrays"
@@ -61,14 +68,35 @@ class Run:
         self.log(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **line}))
 
     def search(self, *args: str) -> str:
+        """Runs ``search ARGS`` and returns its standard output. Each line the command writes
+        to standard error (the data job's progress, one JSON object a line) goes to the log as
+        it comes, as ``{"time", "engine"}``, so a data job of hours is not silent; the last
+        lines are in the error if the command fails."""
         cmd = [str(self.engine / "search"), *args]
         if self.threads:
             cmd += ["--threads", str(self.threads)]
         self.say(run=" ".join(cmd))
-        p = subprocess.run(cmd, capture_output=True, text=True)
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        last = collections.deque(maxlen=40)
+
+        def relay():
+            for line in p.stderr:
+                line = line.rstrip("\n")
+                last.append(line)
+                try:
+                    said = json.loads(line)
+                except ValueError:
+                    said = line
+                self.say(engine=said)
+
+        t = threading.Thread(target=relay, daemon=True)
+        t.start()
+        out = p.stdout.read()
+        p.wait()
+        t.join()
         if p.returncode != 0:
-            raise RuntimeError(f"{' '.join(cmd)} exited {p.returncode}: {p.stderr[-2000:]}")
-        return p.stdout
+            raise RuntimeError(f"{' '.join(cmd)} exited {p.returncode}: {chr(10).join(last)[-2000:]}")
+        return out
 
     def valuenet(self, *args: str) -> dict:
         """``python -m tools.valuenet ARGS`` in this process; its last output line, as JSON."""

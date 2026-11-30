@@ -1,0 +1,358 @@
+{
+ "solve": {
+  "shards": 47,
+  "examples": 3000,
+  "seconds": 5065.1,
+  "seconds_per_solve": 1.688,
+  "mean_iterations": 60.95,
+  "max_exploitability": 0.004999962635338306
+ },
+ "noise": {
+  "shards": 1,
+  "examples": 50,
+  "seconds": 256.9,
+  "seconds_per_solve": 5.139,
+  "mean_iterations": 167.3,
+  "max_exploitability": 0.0009987573139369488
+ },
+ "shards": [
+  {
+   "examples": 64,
+   "file": "shard-00000.vex",
+   "max_exploitability": 0.004983169492334127,
+   "mean_iterations": 69.375,
+   "seconds": 137.922412517
+  },
+  {
+   "examples": 64,
+   "file": "shard-00001.vex",
+   "max_exploitability": 0.004999962635338306,
+   "mean_iterations": 62.015625,
+   "seconds": 95.37798183
+  },
+  {
+   "examples": 64,
+   "file": "shard-00002.vex",
+   "max_exploitability": 0.004980908706784248,
+   "mean_iterations": 51.796875,
+   "seconds": 92.371179279
+  },
+  {
+   "examples": 64,
+   "file": "shard-00003.vex",
+   "max_exploitability": 0.004996534436941147,
+   "mean_iterations": 65.3125,
+   "seconds": 118.527827539
+  },
+  {
+   "examples": 64,
+   "file": "shard-00004.vex",
+   "max_exploitability": 0.004961471073329449,
+   "mean_iterations": 50.796875,
+   "seconds": 83.81013049
+  },
+  {
+   "examples": 64,
+   "file": "shard-00005.vex",
+   "max_exploitability": 0.004972863011062145,
+   "mean_iterations": 55.296875,
+   "seconds": 84.362209385
+  },
+  {
+   "examples": 64,
+   "file": "shard-00006.vex",
+   "max_exploitability": 0.00498719047755003,
+   "mean_iterations": 55.640625,
+   "seconds": 135.18006331
+  },
+  {
+   "examples": 64,
+   "file": "shard-00007.vex",
+   "max_exploitability": 0.004995246883481741,
+   "mean_iterations": 58.953125,
+   "seconds": 93.388193554
+  },
+  {
+   "examples": 64,
+   "file": "shard-00008.vex",
+   "max_exploitability": 0.004976321943104267,
+   "mean_iterations": 57.703125,
+   "seconds": 100.505011802
+  },
+  {
+   "examples": 64,
+   "file": "shard-00009.vex",
+   "max_exploitability": 0.004984318744391203,
+   "mean_iterations": 57.515625,
+   "seconds": 80.600022279
+  },
+  {
+   "examples": 64,
+   "file": "shard-00010.vex",
+   "max_exploitability": 0.0049626585096120834,
+   "mean_iterations": 64.5625,
+   "seconds": 102.670924808
+  },
+  {
+   "examples": 64,
+   "file": "shard-00011.vex",
+   "max_exploitability": 0.004987983498722315,
+   "mean_iterations": 60.4375,
+   "seconds": 106.036767858
+  },
+  {
+   "examples": 64,
+   "file": "shard-00012.vex",
+   "max_exploitability": 0.004971853923052549,
+   "mean_iterations": 59.828125,
+   "seconds": 108.353805536
+  },
+  {
+   "examples": 64,
+   "file": "shard-00013.vex",
+   "max_exploitability": 0.004987103398889303,
+   "mean_iterations": 52.265625,
+   "seconds": 70.972546911
+  },
+  {
+   "examples": 64,
+   "file": "shard-00014.vex",
+   "max_exploitability": 0.004970469046384096,
+   "mean_iterations": 56.96875,
+   "seconds": 82.731050609
+  },
+  {
+   "examples": 64,
+   "file": "shard-00015.vex",
+   "max_exploitability": 0.004965130239725113,
+   "mean_iterations": 62.515625,
+   "seconds": 109.648448622
+  },
+  {
+   "examples": 64,
+   "file": "shard-00016.vex",
+   "max_exploitability": 0.004984281491488218,
+   "mean_iterations": 52.5,
+   "seconds": 91.721907603
+  },
+  {
+   "examples": 64,
+   "file": "shard-00017.vex",
+   "max_exploitability": 0.004990150220692158,
+   "mean_iterations": 66.125,
+   "seconds": 115.618285037
+  },
+  {
+   "examples": 64,
+   "file": "shard-00018.vex",
+   "max_exploitability": 0.004997308366000652,
+   "mean_iterations": 68.875,
+   "seconds": 123.454001869
+  },
+  {
+   "examples": 64,
+   "file": "shard-00019.vex",
+   "max_exploitability": 0.004997989162802696,
+   "mean_iterations": 54.265625,
+   "seconds": 89.239682478
+  },
+  {
+   "examples": 64,
+   "file": "shard-00020.vex",
+   "max_exploitability": 0.004999042022973299,
+   "mean_iterations": 66.734375,
+   "seconds": 125.791733498
+  },
+  {
+   "examples": 64,
+   "file": "shard-00021.vex",
+   "max_exploitability": 0.004983177408576012,
+   "mean_iterations": 64.484375,
+   "seconds": 104.740778678
+  },
+  {
+   "examples": 64,
+   "file": "shard-00022.vex",
+   "max_exploitability": 0.004996579606086016,
+   "mean_iterations": 59.703125,
+   "seconds": 133.614914981
+  },
+  {
+   "examples": 64,
+   "file": "shard-00023.vex",
+   "max_exploitability": 0.00496313301846385,
+   "mean_iterations": 57.71875,
+   "seconds": 99.120943274
+  },
+  {
+   "examples": 64,
+   "file": "shard-00024.vex",
+   "max_exploitability": 0.004998337477445602,
+   "mean_iterations": 57.59375,
+   "seconds": 98.42599716
+  },
+  {
+   "examples": 64,
+   "file": "shard-00025.vex",
+   "max_exploitability": 0.004983406513929367,
+   "mean_iterations": 63.34375,
+   "seconds": 117.984450704
+  },
+  {
+   "examples": 64,
+   "file": "shard-00026.vex",
+   "max_exploitability": 0.004966154228895903,
+   "mean_iterations": 61.734375,
+   "seconds": 121.000611412
+  },
+  {
+   "examples": 64,
+   "file": "shard-00027.vex",
+   "max_exploitability": 0.004916723817586899,
+   "mean_iterations": 68.5,
+   "seconds": 109.412591966
+  },
+  {
+   "examples": 64,
+   "file": "shard-00028.vex",
+   "max_exploitability": 0.004971467424184084,
+   "mean_iterations": 57.875,
+   "seconds": 92.493410013
+  },
+  {
+   "examples": 64,
+   "file": "shard-00029.vex",
+   "max_exploitability": 0.004971806425601244,
+   "mean_iterations": 59.953125,
+   "seconds": 100.954896476
+  },
+  {
+   "examples": 64,
+   "file": "shard-00030.vex",
+   "max_exploitability": 0.0049938056617975235,
+   "mean_iterations": 64.4375,
+   "seconds": 118.414075444
+  },
+  {
+   "examples": 64,
+   "file": "shard-00031.vex",
+   "max_exploitability": 0.004991000518202782,
+   "mean_iterations": 62.75,
+   "seconds": 95.874846451
+  },
+  {
+   "examples": 64,
+   "file": "shard-00032.vex",
+   "max_exploitability": 0.0049969288520514965,
+   "mean_iterations": 58.765625,
+   "seconds": 96.651198155
+  },
+  {
+   "examples": 64,
+   "file": "shard-00033.vex",
+   "max_exploitability": 0.004981971811503172,
+   "mean_iterations": 63.890625,
+   "seconds": 114.700064195
+  },
+  {
+   "examples": 64,
+   "file": "shard-00034.vex",
+   "max_exploitability": 0.00498870387673378,
+   "mean_iterations": 66.15625,
+   "seconds": 125.902622156
+  },
+  {
+   "examples": 64,
+   "file": "shard-00035.vex",
+   "max_exploitability": 0.0049971602857112885,
+   "mean_iterations": 58.9375,
+   "seconds": 88.338574395
+  },
+  {
+   "examples": 64,
+   "file": "shard-00036.vex",
+   "max_exploitability": 0.004969182424247265,
+   "mean_iterations": 69.6875,
+   "seconds": 130.028182584
+  },
+  {
+   "examples": 64,
+   "file": "shard-00037.vex",
+   "max_exploitability": 0.0049630566500127316,
+   "mean_iterations": 58.109375,
+   "seconds": 104.896246447
+  },
+  {
+   "examples": 64,
+   "file": "shard-00038.vex",
+   "max_exploitability": 0.004985714331269264,
+   "mean_iterations": 58.109375,
+   "seconds": 94.063625329
+  },
+  {
+   "examples": 64,
+   "file": "shard-00039.vex",
+   "max_exploitability": 0.00495380163192749,
+   "mean_iterations": 67.609375,
+   "seconds": 136.269465528
+  },
+  {
+   "examples": 64,
+   "file": "shard-00040.vex",
+   "max_exploitability": 0.004895400255918503,
+   "mean_iterations": 64.671875,
+   "seconds": 126.574130423
+  },
+  {
+   "examples": 64,
+   "file": "shard-00041.vex",
+   "max_exploitability": 0.004984704311937094,
+   "mean_iterations": 58.046875,
+   "seconds": 104.515675756
+  },
+  {
+   "examples": 64,
+   "file": "shard-00042.vex",
+   "max_exploitability": 0.004938371479511261,
+   "mean_iterations": 62.28125,
+   "seconds": 129.708564239
+  },
+  {
+   "examples": 64,
+   "file": "shard-00043.vex",
+   "max_exploitability": 0.004985470324754715,
+   "mean_iterations": 70.34375,
+   "seconds": 158.329299964
+  },
+  {
+   "examples": 64,
+   "file": "shard-00044.vex",
+   "max_exploitability": 0.004999577067792416,
+   "mean_iterations": 60.609375,
+   "seconds": 96.715978458
+  },
+  {
+   "examples": 64,
+   "file": "shard-00045.vex",
+   "max_exploitability": 0.004965715575963259,
+   "mean_iterations": 58.359375,
+   "seconds": 98.556012963
+  },
+  {
+   "examples": 56,
+   "file": "shard-00046.vex",
+   "max_exploitability": 0.004990637302398682,
+   "mean_iterations": 61.839285714285715,
+   "seconds": 119.529520147
+  }
+ ],
+ "noise_shards": [
+  {
+   "examples": 50,
+   "file": "noise-00000.vex",
+   "max_exploitability": 0.0009987573139369488,
+   "mean_iterations": 167.3,
+   "seconds": 256.949111443
+  }
+ ]
+}

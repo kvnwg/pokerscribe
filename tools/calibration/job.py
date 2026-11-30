@@ -274,16 +274,19 @@ def abba_reading(parts: Sequence[dict]) -> dict:
 
 # --- the job -------------------------------------------------------------------------------------
 
-class Job:
-    def __init__(self, config: dict, folder: str, *, engine: str, trainer_text: str,
-                 config_text: str, clock: Callable[[], float] = time.monotonic,
-                 tick_seconds: float = 1.0, out=None, err=None):
-        self.cfg = config
+class Runner:
+    """The engine commands of a job under the tools/cloud contract, one at a time: their
+    lines, their peak memory (in ``peaks``, a file in D) and SIGTERM. The Phase 8 gate's job
+    (``tools/phase8_gate/job.py``) runs its commands with this too."""
+
+    def __init__(self, folder: str, *, engine: str, scratch: str, label: str, peaks: str,
+                 clock: Callable[[], float] = time.monotonic, tick_seconds: float = 1.0,
+                 out=None, err=None):
         self.dir = os.path.abspath(folder)
-        self.scratch = os.path.join(self.dir, SCRATCH)
+        self.scratch = os.path.join(self.dir, scratch)
         self.engine = engine
-        self.trainer_text = trainer_text
-        self.trainer = json.loads(trainer_text)
+        self.label = label
+        self.peaks = peaks
         self.clock = clock
         self.tick_seconds = tick_seconds
         self.out = out or sys.stdout
@@ -292,8 +295,6 @@ class Job:
         self.child: Optional[subprocess.Popen] = None
         self.child_saves = False
         self.starting = False
-        self.fingerprint = hashlib.sha256(
-            (config_text + "\n" + trainer_text).encode()).hexdigest()[:16]
 
     # --- plumbing ---
     def say(self, **kv) -> None:
@@ -301,7 +302,7 @@ class Job:
         print(json.dumps(kv, separators=(",", ":"), sort_keys=True), file=self.out, flush=True)
 
     def log(self, text: str) -> None:
-        print(f"calibration: {text}", file=self.err, flush=True)
+        print(f"{self.label}: {text}", file=self.err, flush=True)
 
     def on_signal(self, signum, frame) -> None:
         """SIGTERM: the training saves and stops (then Stopped is raised); a scratch step's
@@ -324,9 +325,9 @@ class Job:
     def note_peak(self, step: str, peak: Optional[int]) -> None:
         if peak is None:
             return
-        peaks = read_json(self.dir, PEAKS) or {}
+        peaks = read_json(self.dir, self.peaks) or {}
         peaks.setdefault(step, []).append(peak)
-        write_json(self.dir, PEAKS, peaks)
+        write_json(self.dir, self.peaks, peaks)
 
     def run_child(self, args: Sequence, step: str, *, saves: bool = False,
                   on_line: Optional[Callable[[dict, float], None]] = None,
@@ -414,6 +415,19 @@ class Job:
         shutil.rmtree(folder, ignore_errors=True)
         os.makedirs(folder)
         return folder
+
+
+class Job(Runner):
+    def __init__(self, config: dict, folder: str, *, engine: str, trainer_text: str,
+                 config_text: str, clock: Callable[[], float] = time.monotonic,
+                 tick_seconds: float = 1.0, out=None, err=None):
+        super().__init__(folder, engine=engine, scratch=SCRATCH, label="calibration",
+                         peaks=PEAKS, clock=clock, tick_seconds=tick_seconds, out=out, err=err)
+        self.cfg = config
+        self.trainer_text = trainer_text
+        self.trainer = json.loads(trainer_text)
+        self.fingerprint = hashlib.sha256(
+            (config_text + "\n" + trainer_text).encode()).hexdigest()[:16]
 
     # --- the run ---
     def run(self) -> int:

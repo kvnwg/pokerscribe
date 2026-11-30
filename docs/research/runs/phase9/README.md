@@ -559,7 +559,9 @@ here changes a gate, a seed or a cap.
     decisions against the other player's solved strategy
     (`exploit::best_response_root_values_for`). A combo at weight 0 changes nothing for the
     other player, so the walk is the solve's own game; the values become counterfactual values
-    as the solved ones do. Two walks a solve, a small share of a solve's 1,000 iterations.
+    as the solved ones do. Two walks a solve: in the dry run the same 480 turn solves (about
+    61 iterations each) took 1.7% longer with them than without, within the timing's noise
+    (`dryrun/results/best_response_timing.json`).
     `search::solve` gives them by lbr index for every combo (`StreetSolve::best_response`);
     over the solved combos they add up to the solver's own exploitability
     (`search/tests/phase9.rs`). The examples mark them (`Example::best`, `PSVEX02`), the arrays

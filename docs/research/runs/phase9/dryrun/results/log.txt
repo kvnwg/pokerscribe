@@ -1,0 +1,10 @@
+2026-11-30T02:59:55Z A1 k200 tables
+2026-11-30T03:06:55Z A2 blueprint train
+2026-11-30T03:23:51Z A done
+2026-11-30T03:23:53Z B0 leaf tables (search leaf, 16M deals, seed 6371, 16 lanes)
+2026-11-30T04:12:02Z B0 done
+2026-11-30T04:12:23Z B stage 1 (the data job, T, F, O1)
+2026-11-30T06:15:31Z C gate.py, stage 1
+2026-11-30T06:15:31Z D benches: V (F /root/p9dry/out/f-M.psvnet) and S (leaf tables /root/p9dry/work/strategy-64000000.bps.leaf), 50 hands, seed 6381
+2026-11-30T06:18:23Z E V (search-b) against S (search), 2,000 deals, seed 6391, shared randomness
+2026-11-30T08:57:27Z done
