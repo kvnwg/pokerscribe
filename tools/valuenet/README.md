@@ -33,13 +33,36 @@ python -m tools.valuenet train --data ARRAYS --set f-train --size M --seed 5252 
 $S o1 --work WORK --net f-M.psvnet --out O1          # the offline check O1
 ```
 
+## Stage 1 in one command
+
+```
+python -m tools.valuenet stage1 --plan docs/research/runs/phase9/phase9.json --work WORK --out OUT --threads 64
+python docs/research/runs/phase9/gate.py 1 OUT          # every decision read again
+```
+
+`stage1.py` runs the steps above in order from the plan (`phase9.json`: the data job's config,
+the sizes and seeds, the training settings): the data job, T's arrays, T in each of
+`networks.t_sizes`, the size kept, the learning curve (the kept size on the first
+`learning_curve_first` rows), T's test error, the label noise, F's labels from the kept T at
+the harvested training states and the random ones of `f_states.random_seed`, F in each of
+`f_sizes`, O1 with the kept F, and `OUT/stage1.json` and `stage1.md` with what comes next by
+the plan's rules (Stage 2, Stage 1+ proposed, or stopping the line). A step whose files are
+there is skipped, so a stopped run goes on. The data job's files and the arrays stay in WORK;
+OUT holds the networks, their training reports, the arrays' descriptions and O1.
+`docs/research/runs/phase9/gate.py` checks each network was trained as registered, the
+schedule and the kept epoch, the sizes kept, that F's labels came from the kept T, the
+learning curve and O1 from its lines.
+
+## The pieces
+
 - **The arrays.** A set `NAME` is `NAME-x.npy` (float32, rows x 2,705: both ranges adding up to
   1, the board one-hot, the pot's share of the chips), `NAME-y.npy` (float32, rows x 2,652: both
   players' counterfactual values), `NAME-m.npy` (uint8: 1 where a value is a label) and
   `NAME-meta.npy` (int64: index, set, source, turn card, iterations, exploitability in millionths
   of the pot, origin, key). They are in the network's standard naming of the suits, made by the
-  engine (`valuenet::standard_row`), and are read memory-mapped, so a set larger than memory
-  trains.
+  engine (`valuenet::standard_row`), and are read memory-mapped: taking a set's rows copies
+  nothing (`Rows.take` keeps the rows' numbers) and a batch reads only its rows, so a set
+  larger than memory trains (F's 1M rows are about 24 GB).
 - **The network** (`model.py`): linear layers with ReLU between them, then DeepStack's
   zero-sum layer, the engine's forward pass layer for layer. Sizes S (4 x 512), M (6 x 1,024)
   and L (6 x 1,536).
@@ -81,3 +104,16 @@ workflow installs both):
 - The error measure, by hand.
 - The label noise's pairing.
 - The command line, end to end.
+- Taking rows copies nothing, and a batch reads the rows asked for.
+
+`tools/valuenet/tests/test_plan.py`: `phase9.json` against the plan's README (section 10's
+seeds row by row, section 1's sizes, the counts, targets, bounds and rules of sections 2, 5, 6
+and 7, read from its text) and against Phase 7's agent and tables.
+
+`tools/valuenet/tests/test_gate.py`: `gate.py`'s rules (N and the README's figures for it, the
+size rule, the schedule, O1 as the engine reads it); Stage 1's pipeline end to end with the
+engine's commands replaced by stand-ins (each tested in Rust), `gate.py` agreeing with it, a
+second run doing nothing again, and each kind of tampering caught (another size kept, another
+seed, a learning rate off the schedule, not the best epoch, labels from another T, O1 with
+another F or read otherwise, other arrays); Stages 2 and 3 on made-up results (N, G1 on AIVAT
+or the plain figure, G2, G3, the stops, the no-worse bar, O3, O4).

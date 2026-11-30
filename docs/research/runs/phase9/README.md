@@ -474,8 +474,56 @@ here changes a gate, a seed or a cap.
     at the mean. Both are far inside O2's flop bound of 40 s, and O2's bench measures V's real
     times; a faster pass (another matrix library, or one call an iteration) can come later if
     the times matter.
-11. **The PyTorch comparison** (1,000 fixed inputs to 1e-5) comes with `tools/valuenet`, which
-    builds the network in PyTorch.
+11. **The PyTorch comparison** (1,000 fixed inputs to 1e-5) passes: the engine's outputs are at
+    most 3e-8 from PyTorch's, on outputs of sd 0.06, on 1 and 3 threads
+    (`tools/valuenet/tests`).
+
+**The trainer** (`search netdata`, `netvalues`, `o1`; `tools/valuenet`):
+
+12. **The engine makes the training arrays** (`.npy`) in the network's standard naming of the
+    suits (`valuenet::standard_row`), so Python never renames suits and the networks train on
+    exactly the inputs they get in play. A label is kept where the solve labels a combo and no
+    board card blocks it.
+13. **F's labels**: T averaged over the turn card at each flop-end state, by the code the flop
+    search runs (`NetLeaves`), on the ranges pruned as the solves prune them (combos under 0.1%
+    of the largest weight out); a combo is labelled where its pruned weight is above 0.
+14. **F's states and sizes**: every harvested training state (`pool-train`, one of each) and
+    900,000 random ones from seed 5261, so about 1M in all with the about 100,000 harvested
+    (section 2). Section 2 says "F in two sizes": S and M, the two section 3 times.
+15. **The validation part** is one state in ten by a hash of its key (`splitmix64(key) % 10 ==
+    0`), for T and F, so a state is on the same side in every run and in the learning curve's
+    first 20,000 rows.
+16. **Training, where section 9 named no value**: Adam at a learning rate of 0.001, halved after
+    4 epochs without a better validation loss, stopped after 10 such epochs or at 200; the best
+    epoch's weights kept; the Huber loss's delta 1, averaged over the labelled values. A run
+    repeats on the same machine with the same threads.
+17. **The error** in the reports and O1: for each player, the squared error over the labelled
+    combos weighted by the player's range, divided by that range's labelled weight; then half
+    the sum over the two players. O1's target is each solved example's flop-end estimate (item
+    6), and the tables' lanes (`tables-test.tab`) are read at the same pruned ranges as the
+    solves, so F and the tables are judged on the same hands.
+18. **A network's `data_sha256`** is the sha256 of its arrays' description (`t.json` or
+    `f-train.json`), which holds the data job's manifest's sha256.
+19. **The solves' shard** is 512 states, so 64 threads stay busy to the end of a shard; a stop
+    gives up at most one shard (about 5 minutes).
+20. **Memory**: `search netvalues` holds F's labels in memory, about 45 GB for 1M states, inside
+    the c4a-highcpu-64's 128 GB; training reads its arrays from disk as it goes.
+
+**The plan file, the checker, the pipeline**:
+
+21. **`phase9.json`** holds the Stage 1 data job's config as `search valuedata` reads it (its
+    `data` key), then the networks, O1, Stage 1+'s rule, the bench, Stages 2 and 3 and the caps.
+    `tools/valuenet/tests/test_plan.py` checks it against this file's text and tables, and
+    `search/tests/valuedata.rs` that the data job takes its `data` key as it is.
+22. **Stage 1 is one command**, `python -m tools.valuenet stage1` (`tools/valuenet/README.md`),
+    and `gate.py 1 OUT` reads its decisions again. It runs on any machine with PyTorch; how
+    PyTorch gets onto the cloud machine for `p9-data` is still open (Manager Fred), so the launch
+    is not wired into `tools/cloud` yet.
+23. **Stages 2 and 3's jobs are not built** (section 9 doesn't list them). `gate.py` reads their
+    results under Phase 7's file names (`bench.json`, `pilot.json`, `match-NN.json`,
+    `compare-SETTING-NN.json` and so on, its docstring); the jobs, when built, write those names.
+    In `search match --against search`, V is side B (`search-b`, with `--b-leaf-source fnet
+    --b-value-net F`) and S side A (`phase9.json`, `stage2.match`).
 
 ## Sources
 
