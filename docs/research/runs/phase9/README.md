@@ -317,6 +317,14 @@ price measured from Stages 1 to 3, only if they show the networks help.
 4. Whether a promoted V plays the Slumbot match and the GTO Wizard Benchmark (Phase 7's other
    two gate conditions), in place of S.
 
+**Decided** (Kevin, 30 Nov 2026, relayed by Manager Fred). Stage 0 starts now.
+
+1. Caps approved: Stage 1 $30, Stage 2 $50, Stage 3 $55. Stage 1+ ($40) was not discussed: it
+   stays a proposal, and runs only if its rule calls for it and Kevin approves it then.
+2. G2's reading: the proposed one, LBR's paired difference below 0 on both settings.
+3. Stage 3's cap on N: 40,000.
+4. Not decided yet.
+
 ## 8. Risks, and what makes us stop
 
 1. **Random ranges teach little.** ReBeL's random-belief network failed in its small game [R].
@@ -410,6 +418,64 @@ None of these appear in the repository's earlier plans or configs (checked 30 No
 | 9741 to 9744 | Stage 2: V against it512M (reported) |
 | 9801; 9811 to 9830; 9851 to 9870 | Stage 3: pilot; chunks (9810 + k); repeat chunks (9850 + k) |
 | 9901 to 9910, 9911 to 9920 | Stage 3: fresh LBR seeds |
+
+## 11. As built (Stage 0)
+
+What the Stage 0 code does where section 9 left a choice open or said it another way. Nothing
+here changes a gate, a seed or a cap.
+
+**The engine** (`engine/crates/valuenet`, `search`, `subgame`):
+
+1. **The exact-oracle check is one street lower.** There is no full flop-to-river solver to
+   compare with (`subgame` solves river and turn spots), so `search/tests/phase9.rs` runs the
+   flop's depth-limited solver (`flop.rs`, the code V uses) on a turn tree: its leaves at the end
+   of the turn's betting are valued by an oracle that solves the river exactly for every river
+   card at the leaf's current ranges and averages over the card as `netleaf` averages a T
+   network over the turn card. It is compared with `subgame`'s full turn solve: the values agree
+   within twice the sum of the three solves' exploitabilities. The same code paths are tested
+   as on the flop (network leaves, the conversion to the solver's units, the batched calls, the
+   average over the next card).
+2. **The zero-sum check is in centered form**: values are shares of the pot less one half, so
+   the two players' weighted values add up to 0 (the same as the shares adding up to the pot).
+   The network's zero-sum layer makes them do.
+3. **Two network calls an iteration**, one for each player's walk, each batched over every leaf
+   of the flop. A player who doesn't reach a leaf at an iteration is given its range at the
+   start of the street, so its combos still get values for their regrets.
+4. **The harvest**: a leaf neither player reaches at the drawn iteration is left out; a player
+   who doesn't reach it is recorded with its range at the start of the street, as the network is
+   asked. S's flop is solved on one thread while harvesting (`flop_parallel` false), so a
+   harvest chunk is the same bytes on any machine and any number of threads; harvesting changes
+   no decision (tested).
+5. **Main's decisions bit for bit** are checked by a fingerprint recorded on main (8 hands and
+   two off-tree bets on the small blueprint), exactly on x86_64 Linux, where it was recorded:
+   elsewhere the system library's `powf` can differ in the last bit, and the test checks that
+   the decisions repeat.
+6. **Pruning and the turn card**: combos under `solve.prune` (0.1%) of the largest weight are
+   left out at the end of the flop, before the turn card is drawn. Then an example's values,
+   scaled by (47/45)(R_c/R) (R the other player's range, R_c without the combos holding the
+   card), are an unbiased estimate of the flop-end value; `tests/valuedata.rs` checks that their
+   mean over every turn card is the exact average.
+7. **Seeds within the job**, so the registered seeds are all it needs: chunk k of the harvest
+   run with seed s plays on seed 1000 s + k (5,211,000 and up, far from section 10's); the
+   harvested states solved are the first by a hash of their key; each example's turn card is
+   drawn from a hash of its run's seed and its number.
+8. **Two more outputs of the data job**: the leaf tables' values for the harvested test states
+   (`tables-test.tab`), which O1 compares with F's, and the label noise (the first test
+   examples solved again to a tighter target, `noise-NNNNN.vex`).
+9. **Stops**: a SIGTERM gives up only the unit being run (a leaf part, a harvest chunk or a shard
+   of solves); the resume does that unit again and nothing else.
+10. **The forward pass** uses the `matrixmultiply` crate's `sgemm` (pure Rust) in fixed blocks of
+    64 outputs, so it is the same on any number of threads. Measured on the same 4 Xeon threads
+    as section 3 (`valuenet/README.md`): batch of 20, S 1.43 ms, M 3.50 ms, L 5.52 ms; batch of
+    960, S 28 ms, M 83 ms, L 117 ms. That is 1.3 to 2.2 times numpy's OpenBLAS figures in
+    section 3, and with two calls an iteration (item 3) F adds about 0.35 / 0.86 s (S / M) to a
+    flop solve at its mean of 123 iterations and 1.1 / 2.8 s at its cap of 400, against section
+    3's 0.1 / 0.3 and 0.33 / 1.0 s. T at the leaves (the timed variant) would add about 7 s (S)
+    at the mean. Both are far inside O2's flop bound of 40 s, and O2's bench measures V's real
+    times; a faster pass (another matrix library, or one call an iteration) can come later if
+    the times matter.
+11. **The PyTorch comparison** (1,000 fixed inputs to 1e-5) comes with `tools/valuenet`, which
+    builds the network in PyTorch.
 
 ## Sources
 

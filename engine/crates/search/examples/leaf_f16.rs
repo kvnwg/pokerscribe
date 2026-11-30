@@ -189,6 +189,7 @@ fn solve_level(opts: &HashMap<String, String>) {
             num_buckets: [nb, nb],
             choices: [LANES, LANES],
             frozen: Vec::new(),
+            net: None,
         };
         let exact = problem(make(&|v, _| v as f32));
         let half = problem(make(&|v, _| search::leaf::round_f16(v as f32)));

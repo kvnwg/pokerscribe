@@ -1,6 +1,7 @@
-//! The leaf table job through the `search` binary, on a blueprint trained with built bucket
-//! tables: the `tools/cloud` trainer contract (`search --config ... --checkpoint-dir ...
-//! [--resume]`) and `search leaf`. Ignored: set `BLUEPRINT_TABLES` to built tables (the
+//! The leaf table job, the plan job and Phase 9's data job through the `search` binary, on a
+//! blueprint trained with built bucket tables: the `tools/cloud` trainer contract (`search
+//! --config ... --checkpoint-dir ... [--resume]`), `search leaf`, `search valuedata` and the
+//! agent with a value network. Ignored: set `BLUEPRINT_TABLES` to built tables (the
 //! nightly workflow, `rust-slow.yml`, sets it to k10), or it does nothing and passes.
 //!
 //! ```text
@@ -519,5 +520,151 @@ fn the_plan_job_keeps_the_cloud_trainer_contract() {
     ] {
         assert!(ckdir.join(f).exists(), "{f}");
     }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Phase 9 through the binary: `search netfile`, the agent with a value network at the
+/// flop's leaves (`--leaf-source`, `--value-net`) and its refusals, and the data job under
+/// the `tools/cloud` trainer contract (SIGTERM after a harvest chunk exits 75, the resume
+/// finishes) giving the same files as `search valuedata` on one thread.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn value_networks_and_the_data_job_keep_the_command_line_contract() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-cloud-valuedata-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let strategy = small_blueprint(&tables, &dir);
+    let search = || Command::new(env!("CARGO_BIN_EXE_search"));
+
+    // Untrained networks of both kinds the agent takes.
+    let net = |kind: &str| {
+        let path = dir.join(format!("{kind}.psvnet"));
+        let out = search()
+            .args(["netfile", "--kind", kind, "--hidden", "32,32", "--seed", "1", "--out"])
+            .arg(&path)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(valuenet::Net::load(&path).is_ok(), "{kind}");
+        path
+    };
+    let (fnet, tnet) = (net("flop_end"), net("turn"));
+    let bench = |extra: &[&std::ffi::OsStr]| {
+        search()
+            .arg("bench")
+            .arg("--strategy")
+            .arg(&strategy)
+            .arg("--tables")
+            .arg(&tables)
+            .args(["--hands", "4", "--seed", "7", "--threads", "2"])
+            .args(["--flop-iterations", "20", "--turn-iterations", "8", "--river-iterations", "30"])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let os = |s: &'static str| std::ffi::OsStr::new(s);
+    for (source, file) in [("fnet", &fnet), ("tnet", &tnet)] {
+        let out = bench(&[os("--leaf-source"), os(source), os("--value-net"), file.as_os_str()]);
+        assert!(out.status.success(), "{source}: {}", String::from_utf8_lossy(&out.stderr));
+        let report: serde_json::Value = serde_json::from_slice(&out.stdout).expect("the report");
+        assert!(report.is_object(), "{source}");
+    }
+    // A network of the wrong kind, a network without a source that takes one, a source
+    // without its network: each refused.
+    for (extra, says) in [
+        (vec![os("--leaf-source"), os("tnet"), os("--value-net"), fnet.as_os_str()], "needs a turn network, not a flop_end one"),
+        (vec![os("--value-net"), fnet.as_os_str()], "--value-net needs"),
+        (vec![os("--leaf-source"), os("fnet")], "need --value-net"),
+    ] {
+        let out = bench(&extra);
+        assert!(!out.status.success(), "{extra:?}");
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(err.contains(says), "{extra:?}: {err}");
+    }
+
+    // The data job.
+    let config = dir.join("data.json");
+    std::fs::write(
+        &config,
+        serde_json::json!({
+            "valuedata": 1, "strategy": strategy, "tables": tables,
+            "leaf": {"deals": 20000, "seed": 5, "lanes": 16, "part_nodes": 4},
+            "agent": {"leaf_choice": "both", "play": "average", "flop_iterations": 30,
+                      "turn_iterations": 12, "river_iterations": 40, "prune": 0.02},
+            "harvest": [{"set": "train", "seed": 11, "deals": 40, "chunk": 20},
+                        {"set": "test", "seed": 12, "deals": 20, "chunk": 20}],
+            "random": [{"set": "train", "seed": 21, "count": 2},
+                       {"set": "test", "seed": 22, "count": 1}],
+            "select": {"train": 3, "test": 2},
+            "solve": {"target": 0.02, "iterations": 30, "prune": 0.001, "shard": 2},
+            "noise": {"count": 1, "target": 0.01, "iterations": 60}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let ckdir = dir.join("ck");
+    let job = |resume: bool| {
+        let mut c = search();
+        c.arg("--config").arg(&config).arg("--checkpoint-dir").arg(&ckdir);
+        if resume {
+            c.arg("--resume");
+        }
+        c.args(["--threads", "2"]).stdout(Stdio::piped());
+        c
+    };
+    let line = |s: &str| -> serde_json::Value { serde_json::from_str(s).expect("JSON lines") };
+    // SIGTERM once the first harvest chunk is written.
+    let mut child = job(false).spawn().unwrap();
+    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+    loop {
+        let v = line(&lines.next().expect("a harvest chunk").unwrap());
+        if v["step"] == "harvest" {
+            break;
+        }
+    }
+    assert!(ckdir.join("valuedata.ckpt").exists());
+    let asked = std::time::Instant::now();
+    assert!(Command::new("kill")
+        .args(["-TERM", &child.id().to_string()])
+        .status()
+        .unwrap()
+        .success());
+    let mut last = serde_json::Value::Null;
+    for l in lines {
+        last = line(&l.unwrap());
+    }
+    assert_eq!(child.wait().unwrap().code(), Some(75));
+    assert!(asked.elapsed().as_secs_f64() < 5.0, "it stops at once");
+    assert_eq!(last["event"], "saved on SIGTERM");
+    assert!(!ckdir.join("manifest.json").exists());
+    // A fresh start over the checkpoint is refused; the resume finishes.
+    assert_ne!(job(false).output().unwrap().status.code(), Some(0));
+    let out = job(true).output().unwrap();
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(line(text.lines().next().unwrap())["event"], "resumed");
+    assert_eq!(line(text.lines().last().unwrap())["event"], "done");
+    // `search valuedata` in another folder on one thread writes the same files.
+    let work = dir.join("work");
+    let out = search()
+        .args(["valuedata", "--threads", "1", "--config"])
+        .arg(&config)
+        .arg("--work")
+        .arg(&work)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let manifest = |d: &Path| -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(d.join("manifest.json")).unwrap()).unwrap()
+    };
+    let (a, b) = (manifest(&ckdir), manifest(&work));
+    assert_eq!(a["files"], b["files"]);
+    assert_eq!(a["counts"], b["counts"]);
+    assert!(a["files"].as_object().unwrap().keys().any(|k| k.ends_with(".vex")), "{a}");
     std::fs::remove_dir_all(&dir).unwrap();
 }

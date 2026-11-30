@@ -35,6 +35,13 @@
 //! opponent, and what the searcher played). Without the preflop tables the blueprint plays.
 //! See the crate README, "Preflop search".
 //!
+//! **Value networks at the flop's leaves** (Phase 9, off by default,
+//! [`Settings::leaf_source`]). With `fnet` or `tnet` the flop solve values every end of the
+//! flop with a value network ([`SearchAgent::with_value_net`]) instead of the leaf tables;
+//! the turn leaf tables are then not loaded. With a [`HarvestSink`]
+//! ([`SearchAgent::with_harvest`]) each flop solve the agent runs also keeps its leaves'
+//! ranges at one iteration (`crate::harvest`).
+//!
 //! Every solve depends only on the public state, so it is cached by the public betting, and
 //! a match or an LBR run repeats exactly.
 
@@ -49,9 +56,11 @@ use nlhe::{Action, Card, Config, Move, State, Street};
 
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
+use crate::harvest::HarvestSink;
 use crate::leaf::{LeafTables, Start};
+use crate::netleaf::{LeafNet, NetLeaves};
 use crate::real::{board_at, config, key, rebuild, street_start};
-use crate::solve::{solve_preflop, solve_street, Inputs, Settings, StreetSolve};
+use crate::solve::{solve_preflop, solve_street_with, Extras, Inputs, LeafSource, Settings, StreetSolve};
 use crate::street::{find_action, legalize, legalize_with, player_of, Extra, Kind, StreetTree};
 
 /// A map that forgets its oldest entries past a size.
@@ -124,6 +133,10 @@ pub struct SearchAgent<B = Arc<Buckets>> {
     records: Mutex<Vec<SolveRecord>>,
     /// Keep a record of every solve (for the timing report).
     pub keep_records: bool,
+    /// What values the flop's leaves with [`Settings::leaf_source`] `fnet` or `tnet`.
+    pub net: Option<Arc<dyn LeafNet>>,
+    /// Where the flop solves' harvest goes, when it is kept.
+    pub harvest: Option<Arc<HarvestSink>>,
 }
 
 /// How many entries each cache keeps.
@@ -180,7 +193,10 @@ impl SearchAgent<Arc<Buckets>> {
         leaf: Option<&Path>,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
+        // With a value network at the flop's leaves the turn tables are never read.
+        let by_net = settings.leaf_source != LeafSource::Tables;
         let leaf = match leaf {
+            _ if by_net => None,
             None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?,
             Some(path) => match load_tables(path, strategy, Start::Turn, &settings)? {
                 Some(tables) => Some(tables),
@@ -291,7 +307,42 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             }),
             records: Mutex::new(Vec::new()),
             keep_records: false,
+            net: None,
+            harvest: None,
         }
+    }
+
+    /// The agent with `net` at the flop's leaves: a network of the kind
+    /// [`Settings::leaf_source`] names (F for `fnet`, T for `tnet`, averaged over the turn
+    /// card).
+    pub fn with_value_net(self, net: Arc<valuenet::Net>) -> Result<SearchAgent<B>, String> {
+        let want = self.settings.leaf_source.net_kind().ok_or_else(|| {
+            "a value network needs leaf source fnet or tnet".to_string()
+        })?;
+        if net.header.kind != want {
+            return Err(format!(
+                "leaf source {} needs a {} network, not a {} one",
+                self.settings.leaf_source.name(),
+                want.name(),
+                net.header.kind.name()
+            ));
+        }
+        let leaves = NetLeaves::new(net, 3)?;
+        Ok(self.with_leaf_net(Arc::new(leaves)))
+    }
+
+    /// The agent with anything that values the flop's leaves (a network, or in the tests
+    /// exact solves).
+    pub fn with_leaf_net(mut self, net: Arc<dyn LeafNet>) -> SearchAgent<B> {
+        assert_eq!(net.board_cards(), 3, "the flop's leaves have 3 board cards");
+        self.net = Some(net);
+        self
+    }
+
+    /// The agent keeping its flop solves' harvest in `sink`.
+    pub fn with_harvest(mut self, sink: Arc<HarvestSink>) -> SearchAgent<B> {
+        self.harvest = Some(sink);
+        self
     }
 
     /// The agent with `tables` as its preflop leaf tables (flop starts, with the lanes the
@@ -588,6 +639,13 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
     /// `None` when the street can't be solved (the blueprint plays). Before the flop there
     /// is a solve only after an opponent's off-menu raise, with the preflop search on.
     pub fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
+        // Without its network a flop solve would fail and the blueprint play the flop: a run
+        // meant to measure the network would measure nothing.
+        assert!(
+            self.settings.leaf_source == LeafSource::Tables || self.net.is_some(),
+            "leaf source {} needs a value network (SearchAgent::with_value_net)",
+            self.settings.leaf_source.name()
+        );
         let street = public.street();
         if public.num_players() != 2 {
             return None;
@@ -650,6 +708,15 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                 searcher: player,
                             };
                             let eq = |f: &[Card], c: [&[usize]; 2]| self.equity(f, c);
+                            let on_flop = street == Street::Flop;
+                            let solve_extras = Extras {
+                                net: self.net.as_deref(),
+                                harvest: match &self.harvest {
+                                    Some(h) if on_flop => Some(h.seed_for(&ck)),
+                                    _ => None,
+                                },
+                                root_values: false,
+                            };
                             let solved = match root {
                                 Some(_) => solve_preflop(
                                     &*self.bp,
@@ -658,9 +725,10 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                     &self.settings,
                                     &inputs,
                                 ),
-                                None => solve_street(
+                                None => solve_street_with(
                                     &*self.bp,
                                     self.leaf.as_deref(),
+                                    &solve_extras,
                                     &self.menus,
                                     &self.settings,
                                     &inputs,
@@ -668,6 +736,12 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                 ),
                             }
                             .ok()?;
+                            if let (Some(sink), true) = (&self.harvest, on_flop) {
+                                let node = |st: &State| self.bp.decision_point(&PublicState::new(st));
+                                sink.push(crate::harvest::records(
+                                    &solved, &ck, player, board, &node,
+                                ));
+                            }
                             if self.keep_records {
                                 self.records.lock().unwrap().push(SolveRecord {
                                     street,

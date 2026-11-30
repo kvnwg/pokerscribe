@@ -85,6 +85,13 @@ target/release/search pair  --strategy $S --rescale 4 --deals 200 --seed 7108 --
 # the Phase 7 plan (or a leaf build alone) as a tools/cloud job
 target/release/search --config docs/research/runs/phase7/phase7.json --checkpoint-dir DIR [--resume]
 
+# Phase 9: the agent with a value network at the flop's leaves (here an untrained one, for
+# timing), and the data job in a work folder (or as a tools/cloud job: --config with a
+# valuedata key)
+target/release/search netfile --kind flop_end --hidden 1024,1024,1024 --seed 1 --out f.psvnet
+target/release/search bench --strategy $S --leaf-source fnet --value-net f.psvnet --hands 150 --seed 7104
+target/release/search valuedata --config data.json --work DIR [--threads 4]
+
 # the flop solve's cost with the leaf values side by side, and what f16 values change
 cargo run --release -p search --example leaf_layout -- --iterations 400 --repeats 3
 cargo run --release -p search --example leaf_f16
@@ -412,6 +419,50 @@ agent. Loaded from a strategy file without those tables, it refuses to load ("Lo
   built by hand (`SearchAgent::new`, `with_preflop_leaf`) plays the blueprint there without
   the tables.
 
+### Value networks at the flop's leaves, the harvest, the data job (Phase 9 Stage 0)
+
+Phase 9 (`docs/research/runs/phase9/README.md`) replaces the leaf tables at the flop's depth
+limit with a counterfactual value network (the `valuenet` crate). Stage 0 builds the code and
+runs nothing paid; no network is trained yet. With the default settings nothing changes: every
+decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on main).
+
+- **The leaf source** (`Settings::leaf_source`, `--leaf-source tables|fnet|tnet` with
+  `--value-net FILE`; `netleaf.rs`). `tables` is Phase 7's. With `fnet` (a network at the end
+  of the flop's betting) or `tnet` (one at the start of the turn, averaged exactly over the 49
+  turn cards) each leaf of the flop is `flop::Leaf::Net`: worth what the network says for both
+  players' reaches there at the current iteration, as counterfactual values turned into the
+  solver's units (`netleaf::value_at_leaf`). The network is asked once per player's walk, for
+  every leaf at once (two batched calls an iteration). A player who doesn't reach a leaf at an
+  iteration is given its range at the start of the street, so its combos' values still count
+  for its regrets. There are no continuation picks with a network: the network's values stand
+  for the rest of the hand. The agent takes a network with `with_value_net` (it refuses one of
+  the wrong kind: `fnet` needs `flop_end`, `tnet` needs `turn`), loads no leaf tables with a
+  network source, and refuses to play a network source without one. `search netfile` writes an
+  untrained network (random weights) for timing before one is trained.
+- **The harvest** (`harvest.rs`, `SearchAgent::with_harvest`). Each flop solve the agent runs
+  keeps both players' reaches at every leaf at one iteration, drawn uniformly from those run
+  (reservoir sampling, `flop::harvest_keeps`), as ReBeL samples a random iteration: a network
+  at the leaves is asked at every iteration, not only with the final ranges. The draw's seed
+  is the sink's seed mixed with the solve's key, so a solve keeps the same iteration on any
+  thread at any time, and a solve run twice gives the same records (`take_sorted` keeps one of
+  each). A leaf neither player reaches at that iteration is left out. A record (`Pbs`) holds the
+  table, every action up to the leaf, the flop and both ranges, in fixed-size binary records
+  with a checksum (`PSPBS01`). Harvesting changes no decision.
+- **Root values** (`solve::solve_street_values`, `subgame::exploit::root_values`): a turn or
+  river solve can also give each combo's value at the root for both players, the labels'
+  source.
+- **The data job** (`valuedata.rs`, `search valuedata --config F --work D`, or under the
+  `tools/cloud` contract when the config has a `valuedata` key): the leaf tables, the harvest
+  (S against the blueprint in chunks, S's flop on one thread so a chunk is the same on any
+  machine), the states solved (harvested ones picked by a hash of their key, random ones with
+  DeepStack's recursive ranges over a hand-strength order), the leaf tables' values for O1, the
+  examples (each state's turn card, the turn solved to the target, the counterfactual values of
+  every combo at the root of the turn), a second solve of some test examples for the label
+  noise, and a manifest with every file's checksum. A stop gives up the unit being run (a leaf
+  part, a harvest chunk, a shard) and exits 75; nothing finished is done again. The module's
+  documentation has the config, the steps and the file formats; `tools/valuenet` reads the
+  files.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -432,7 +483,8 @@ file holds them) or `f16` (rounded when loaded, half the memory), for the turn's
 preflop's; the tables an agent is given must be held as its settings say. `preflop` is `None`
 (the blueprint plays every preflop decision); `Some(PreflopSettings::default())` searches after
 an off-menu raise with `trigger` 0.2, `target` 1% of the pot at the raise and at most 400
-`iterations`, on the flop's `leaf_choice` and `play`.
+`iterations`, on the flop's `leaf_choice` and `play`. `leaf_source` is `tables` (Phase 7's leaf
+tables); `fnet` and `tnet` value the flop's leaves with a value network instead (Phase 9, above).
 
 ## Results (Phase 7 groundwork, 20 big blinds)
 
@@ -569,6 +621,35 @@ method.
   without `<file>.pfleaf`, a misspelt switch (`--preflop-search on`) is refused rather than
   ignored, `search leaf --start flop` builds the tables, and the bench then runs.
 - `app/tests/test_preflop_equity_bin.py`: the Rust crate's equity table is the npz's.
+- `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
+  decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
+  main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
+  can differ in the last bit, and the test checks the decisions repeat); the depth-limited
+  solver with exact values at its leaves reaches the full solve's value, checked one street
+  lower than the flop (a turn tree whose leaves at the end of the turn's betting are valued by
+  exact river solves averaged over the river card as `netleaf` averages a T network over the
+  turn card, against `subgame`'s full turn solve, within twice the sum of the three solves'
+  exploitabilities); the agent with an untrained F or T network at the flop's leaves
+  plays legal actions, a network of the wrong kind is refused and a network source without a
+  network is an error; the harvest is the same on 1 and 3 threads, harvesting changes no
+  decision, every record rebuilds its state at the end of the flop with ranges that are
+  positive and largest 1, and the records' file reads back and refuses damage.
+- `src/flop.rs` (Phase 9): the harvest's draw keeps each iteration of a solve with the same
+  chance (40,000 seeds, 40 iterations).
+- `tests/valuedata.rs` (the small blueprint): the data job stops at its first shard, refuses a
+  fresh start over the checkpoint, another config on `--resume` and a resume with none, goes on
+  without writing a finished file again, and gives the same bytes on 1 thread as on several;
+  its examples' values add up to 0 for both players, weighted by their ranges, and the masks
+  hold the combos dealt; the mean of the per-card labels over every turn card is the exact
+  average over turn cards of the end of the flop; random ranges follow the hand-strength order
+  (on 2c 7d Kh, KK is near the top and above AA, which is above 3d5d, and each half of the order
+  holds about half the range).
+- `tests/cloud_job.rs` (ignored, nightly with built tables): `search netfile` writes networks of
+  both kinds that load, `search bench` plays with `--leaf-source fnet` and `tnet`, and a network
+  of the wrong kind, a network without a source and a source without a network are refused; the
+  data job under the trainer contract exits 75 on SIGTERM after a harvest chunk, refuses a fresh
+  start over its checkpoint, finishes on `--resume`, and `search valuedata` on one thread in
+  another folder writes the same files.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every
   reading of an off-menu raise with its probability, and the reading averaged over the draw).
 - `app/tests/test_engine_bindings.py`: `search:<file>` (and `search:<file>?tables=<dir>`) is
@@ -594,6 +675,11 @@ method.
 - `src/equity.rs`: exact flop all-in equity.
 - `src/real.rs`, `src/cards.rs`: real states from public information; card and combo numbering.
 - `src/play.rs`: a `Strategy` seated in the arena.
+- `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
+  the flop solver's units, the average over the next card for a network one card later.
+- `src/harvest.rs`: the flop leaves' public belief states kept from the agent's solves, and the
+  fixed-size record files with a checksum.
+- `src/valuedata.rs`: Phase 9's data job (the harvest, the states, the labels, the manifest).
 - `src/bin/search.rs`: the command line.
 - `examples/leaf_layout.rs`: the flop solve's cost and a fingerprint of its result (the same
   on the old code), the cost of reading a flop's tables, and the memory of a table load.

@@ -386,7 +386,7 @@ fn fingerprint(config: &PlanConfig, strategy_hash: &str) -> String {
 /// Runs `f` on its own thread and waits for it, asking `stop` four times a second. `None`
 /// when a stop came first (the thread is left behind: the caller exits); an error when `f`
 /// panicked.
-fn unit<T: Send + 'static>(
+pub(crate) fn unit<T: Send + 'static>(
     stop: &dyn Fn() -> bool,
     f: impl FnOnce() -> T + Send + 'static,
 ) -> Result<Option<T>, String> {
@@ -407,13 +407,13 @@ fn unit<T: Send + 'static>(
     }
 }
 
-fn write_json(dir: &Path, name: &str, v: &Value) -> Result<(), String> {
+pub(crate) fn write_json(dir: &Path, name: &str, v: &Value) -> Result<(), String> {
     let text = serde_json::to_vec_pretty(v).map_err(|e| e.to_string())?;
     write_atomic(dir, name, |f| f.write_all(&text)).map_err(|e| format!("{name}: {e}"))
 }
 
 /// A result file, when it is there and reads as JSON.
-fn read_json(dir: &Path, name: &str) -> Option<Value> {
+pub(crate) fn read_json(dir: &Path, name: &str) -> Option<Value> {
     let text = fs::read(dir.join(name)).ok()?;
     serde_json::from_slice(&text).ok()
 }
@@ -809,7 +809,7 @@ impl<B: Bucketer + Send + Sync + 'static> Job<'_, B> {
 
 /// Whether `path` is the table file of the leaf build `job` (its header matches): then the
 /// leaf step is done.
-fn table_is_built<B: Bucketer>(
+pub(crate) fn table_is_built<B: Bucketer>(
     path: &Path,
     job: &JobConfig,
     hash: &str,

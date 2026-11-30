@@ -12,9 +12,10 @@ use nlhe::{Action, Card, State, Street};
 
 use crate::cards::{blocked, card_mask, combo_cards, subgame_combo, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
-use crate::flop::{self, Leaf, Problem, LANES};
+use crate::flop::{self, Leaf, NetSource, Problem, LANES};
 pub use crate::leaf::LeafValues;
 use crate::leaf::{lane_of, LeafTables, BOTH_LANES, MODICUM_LANES};
+use crate::netleaf::LeafNet;
 use crate::street::{to_subgame, Extra, Kind, StreetTree};
 pub use subgame::Play;
 
@@ -51,6 +52,51 @@ pub struct Settings {
     /// Search of the rest of the preflop after an off-menu raise of the opponent (`None`,
     /// the default: the blueprint plays every preflop decision).
     pub preflop: Option<PreflopSettings>,
+    /// What values the flop's leaves: the leaf tables (the default) or a value network
+    /// (Phase 9). With a network both players' ranges at a leaf decide its value, so no
+    /// one picks a continuation and [`Settings::leaf_choice`] has nothing to do there.
+    pub leaf_source: LeafSource,
+}
+
+/// What values the flop's leaves.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LeafSource {
+    /// The leaf tables, with the continuation strategies (Phase 7).
+    #[default]
+    Tables,
+    /// F, a network at the end of the flop: one evaluation a leaf.
+    Fnet,
+    /// T, a network at the start of the turn, averaged over the turn card (49 evaluations
+    /// a leaf): the timed variant.
+    Tnet,
+}
+
+impl LeafSource {
+    pub fn named(name: &str) -> Option<LeafSource> {
+        match name {
+            "tables" => Some(LeafSource::Tables),
+            "fnet" => Some(LeafSource::Fnet),
+            "tnet" => Some(LeafSource::Tnet),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LeafSource::Tables => "tables",
+            LeafSource::Fnet => "fnet",
+            LeafSource::Tnet => "tnet",
+        }
+    }
+
+    /// The kind of network it takes, or `None` for the tables.
+    pub fn net_kind(self) -> Option<valuenet::Kind> {
+        match self {
+            LeafSource::Tables => None,
+            LeafSource::Fnet => Some(valuenet::Kind::FlopEnd),
+            LeafSource::Tnet => Some(valuenet::Kind::Turn),
+        }
+    }
 }
 
 /// When and how the preflop is searched (see the crate README, "Preflop search").
@@ -171,6 +217,7 @@ impl Default for Settings {
             play: Play::Average,
             leaf_values: LeafValues::F32,
             preflop: None,
+            leaf_source: LeafSource::Tables,
         }
     }
 }
@@ -211,9 +258,15 @@ pub struct StreetSolve {
     /// Nodes of the tree the solver worked on (a turn's includes every river).
     pub solver_nodes: usize,
     /// Flop leaves valued from the leaf tables, and checked down (before the flop: flop
-    /// starts).
+    /// starts); and by a value network.
     pub table_leaves: usize,
     pub equity_leaves: usize,
+    pub net_leaves: usize,
+    /// A flop solve's leaves' reaches at one iteration, when asked for (Phase 9's harvest).
+    pub harvest: Option<flop::Harvest>,
+    /// Each combo's value at the root for both players (`subgame::exploit::root_values`),
+    /// when asked for ([`solve_street_values`]): the turn and the river.
+    pub root_values: Option<[Vec<f64>; 2]>,
 }
 
 impl StreetSolve {
@@ -290,8 +343,35 @@ pub fn solve_street<B: Bucketer + Sync>(
     inputs: &Inputs<'_>,
     equity: Option<EquityCache<'_>>,
 ) -> Result<StreetSolve, SolveError> {
-    let t0 = Instant::now();
+    solve_street_with(bp, leaf, &Extras::default(), menus, settings, inputs, equity)
+}
+
+/// What a street solve may take besides the leaf tables: a value network for the flop's
+/// leaves ([`Settings::leaf_source`] `fnet` or `tnet`), the harvest's seed (a flop solve
+/// then keeps its leaves' reaches at one iteration, [`StreetSolve::harvest`]), and whether
+/// to work out each combo's value at the root of a turn or river solve.
+#[derive(Default)]
+pub struct Extras<'a> {
+    pub net: Option<&'a dyn LeafNet>,
+    pub harvest: Option<u64>,
+    pub root_values: bool,
+}
+
+/// [`solve_street`] with [`Extras`].
+pub fn solve_street_with<B: Bucketer + Sync>(
+    bp: &blueprint::Blueprint<B>,
+    leaf: Option<&LeafTables>,
+    extras: &Extras<'_>,
+    menus: &Menus,
+    settings: &Settings,
+    inputs: &Inputs<'_>,
+    equity: Option<EquityCache<'_>>,
+) -> Result<StreetSolve, SolveError> {
     let street = inputs.start.street();
+    if matches!(street, Street::Turn | Street::River) {
+        return solve_late_street(menus, settings, inputs, extras);
+    }
+    let t0 = Instant::now();
     let mask = card_mask(inputs.board);
     let (c0, w0) = live_combos(inputs.weights[0], mask, settings.prune);
     let (c1, w1) = live_combos(inputs.weights[1], mask, settings.prune);
@@ -320,11 +400,15 @@ pub fn solve_street<B: Bucketer + Sync>(
         solver_nodes: 0,
         table_leaves: 0,
         equity_leaves: 0,
+        net_leaves: 0,
+        harvest: None,
+        root_values: None,
     };
     match street {
         Street::Flop => solve_flop(
             bp,
             leaf,
+            extras,
             settings,
             inputs,
             &weights,
@@ -332,9 +416,7 @@ pub fn solve_street<B: Bucketer + Sync>(
             equity,
             &mut out,
         )?,
-        Street::Turn | Street::River => {
-            solve_late(settings, inputs, &weights, &frozen_ids, &mut out)?
-        }
+        Street::Turn | Street::River => unreachable!("solved above"),
         Street::Preflop => {
             return Err(SolveError(
                 "the preflop is solved from a raise, with solve_preflop".into(),
@@ -364,6 +446,7 @@ fn solve_late(
     inputs: &Inputs<'_>,
     weights: &[Vec<f64>; 2],
     frozen: &[(usize, &Vec<f32>)],
+    root_values: bool,
     out: &mut StreetSolve,
 ) -> Result<(), SolveError> {
     let tree = &out.tree;
@@ -453,6 +536,11 @@ fn solve_late(
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = game.tree.nodes.len();
+    if root_values {
+        out.root_values = Some([0, 1].map(|p| {
+            subgame::exploit::root_values(&game, &solution.strategy, p, threads > 1)
+        }));
+    }
     Ok(())
 }
 
@@ -488,6 +576,7 @@ pub fn leaf_table(
 fn solve_flop<B: Bucketer + Sync>(
     bp: &blueprint::Blueprint<B>,
     leaf: Option<&LeafTables>,
+    extras: &Extras<'_>,
     settings: &Settings,
     inputs: &Inputs<'_>,
     weights: &[Vec<f64>; 2],
@@ -521,13 +610,46 @@ fn solve_flop<B: Bucketer + Sync>(
         global[p] = seen;
     }
     let num_buckets = [global[0].len(), global[1].len()];
-    let choices = settings.leaf_choice.choices(inputs.searcher);
-    if let Some(lt) = leaf {
+    let by_net = settings.leaf_source != LeafSource::Tables;
+    let net = match (by_net, extras.net) {
+        (false, _) => None,
+        (true, Some(n)) if n.board_cards() == flop.len() => Some(NetSource {
+            net: n,
+            board: flop.to_vec(),
+            behind: {
+                let s = inputs.start.stacks();
+                s[tree.seats[0]].min(s[tree.seats[1]]) as f64
+            },
+        }),
+        (true, Some(n)) => {
+            return Err(SolveError(format!(
+                "the value network values leaves with {} board cards, not the flop's",
+                n.board_cards()
+            )))
+        }
+        (true, None) => {
+            return Err(SolveError(format!(
+                "leaf source {} needs a value network",
+                settings.leaf_source.name()
+            )))
+        }
+    };
+    let choices = if by_net {
+        [1, 1]
+    } else {
+        settings.leaf_choice.choices(inputs.searcher)
+    };
+    if let (false, Some(lt)) = (by_net, leaf) {
         check_lanes(lt.header.lanes, settings.leaf_choice).map_err(SolveError)?;
     }
     let mut leaves = vec![Leaf::None; tree.nodes.len()];
     for (id, node) in tree.nodes.iter().enumerate() {
         if !matches!(node.kind, Kind::End) {
+            continue;
+        }
+        if by_net {
+            out.net_leaves += 1;
+            leaves[id] = Leaf::Net;
             continue;
         }
         let table = leaf.and_then(|lt| {
@@ -562,13 +684,15 @@ fn solve_flop<B: Bucketer + Sync>(
         num_buckets,
         choices,
         frozen: frozen_by_id,
+        net,
     };
-    let solution = flop::solve_as(
+    let solution = flop::solve_with(
         &problem,
         settings.flop_target,
         settings.flop_iterations,
         settings.flop_parallel,
         settings.play,
+        extras.harvest,
     );
     out.strategy = tree
         .nodes
@@ -582,7 +706,79 @@ fn solve_flop<B: Bucketer + Sync>(
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = tree.nodes.len();
+    out.harvest = solution.harvest;
     Ok(())
+}
+
+/// A turn or river solve with each combo's value at the root for both players
+/// ([`StreetSolve::root_values`], in the order of [`StreetSolve::combos`]): the data job's
+/// labels.
+pub fn solve_street_values(
+    menus: &Menus,
+    settings: &Settings,
+    inputs: &Inputs<'_>,
+) -> Result<StreetSolve, SolveError> {
+    match inputs.start.street() {
+        Street::Turn | Street::River => {}
+        s => return Err(SolveError(format!("values at the root of a turn or river solve, not the {s:?}"))),
+    }
+    let extras = Extras {
+        root_values: true,
+        ..Extras::default()
+    };
+    // The turn and the river don't use the blueprint or the leaf tables.
+    solve_late_street(menus, settings, inputs, &extras)
+}
+
+fn solve_late_street(
+    menus: &Menus,
+    settings: &Settings,
+    inputs: &Inputs<'_>,
+    extras: &Extras<'_>,
+) -> Result<StreetSolve, SolveError> {
+    let t0 = Instant::now();
+    let street = inputs.start.street();
+    let mask = card_mask(inputs.board);
+    let (c0, w0) = live_combos(inputs.weights[0], mask, settings.prune);
+    let (c1, w1) = live_combos(inputs.weights[1], mask, settings.prune);
+    if c0.is_empty() || c1.is_empty() {
+        return Err(SolveError("a range is empty".into()));
+    }
+    let tree = StreetTree::build(inputs.start, menus, &inputs.extras);
+    let mut frozen_ids = Vec::new();
+    for (path, probs) in &inputs.frozen {
+        let id = tree
+            .walk(path)
+            .map_err(|_| SolveError("a frozen decision is not in the tree".into()))?;
+        frozen_ids.push((id, probs));
+    }
+    let weights = [w0, w1];
+    let mut out = StreetSolve {
+        street,
+        tree,
+        extras: inputs.extras.clone(),
+        combos: [c0, c1],
+        strategy: Vec::new(),
+        iterations: 0,
+        exploitability: 0.0,
+        ms: 0.0,
+        solver_nodes: 0,
+        table_leaves: 0,
+        equity_leaves: 0,
+        net_leaves: 0,
+        harvest: None,
+        root_values: None,
+    };
+    solve_late(
+        settings,
+        inputs,
+        &weights,
+        &frozen_ids,
+        extras.root_values,
+        &mut out,
+    )?;
+    out.ms = t0.elapsed().as_secs_f64() * 1000.0;
+    Ok(out)
 }
 
 /// Solves the rest of the preflop from `inputs.start` (the state just after an opponent's
@@ -723,5 +919,8 @@ pub fn solve_preflop<B: Bucketer + Sync>(
         solver_nodes,
         table_leaves,
         equity_leaves,
+        net_leaves: 0,
+        harvest: None,
+        root_values: None,
     })
 }

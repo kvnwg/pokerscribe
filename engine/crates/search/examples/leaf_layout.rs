@@ -206,6 +206,7 @@ fn main() {
             num_buckets: [nb, nb],
             choices,
             frozen: Vec::new(),
+            net: None,
         };
         let mut ms = Vec::new();
         let mut print = String::new();

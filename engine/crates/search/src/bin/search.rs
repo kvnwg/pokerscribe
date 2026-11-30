@@ -13,6 +13,8 @@
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
+//! search netfile --kind flop_end|turn|river --hidden 1024,1024,1024 --seed S --out FILE
+//! search valuedata --config FILE --work DIR [--threads T]   (Phase 9's data job)
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -31,6 +33,9 @@
 //! tables, `<strategy file>.pfleaf`) with `--preflop-trigger`, `--preflop-target` and
 //! `--preflop-iterations`. They also take `--leaf FILE`, the turn leaf tables (by default
 //! `<strategy file>.leaf`, when there; the preflop tables are always `<strategy file>.pfleaf`).
+//! `--leaf-source fnet|tnet --value-net FILE` values the flop's leaves with a value network
+//! (Phase 9: F, or T averaged over the turn card) instead of the leaf tables, which are then
+//! not loaded; `tables` (the default) is the leaf tables.
 //! `match --against search` plays two search agents: side B (`search-b` in the report) has
 //! these settings, each `--b-NAME V` replacing `--NAME` (`--b-leaf FILE` its own tables,
 //! `--b-leaf-values f16` its own values). In `match`, `--shared-randomness 1` gives both seats
@@ -55,6 +60,11 @@
 //! trainer"): the config is a `search::leaf_job::JobConfig` in JSON, the parts and the
 //! table file are written in the checkpoint directory, SIGTERM stops it with exit code 75,
 //! and it exits with 0 once the table file is written.
+//!
+//! `netfile` writes an untrained value network (random weights, `valuenet::Net::random`) for
+//! timing the agent with a network before one is trained. `valuedata` is Phase 9's data job
+//! (`search::valuedata`) in a work folder; the same job runs under the trainer contract when
+//! the config has a `valuedata` key.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -125,11 +135,24 @@ fn search_on(
     strategy: &Path,
     settings: Settings,
 ) -> SearchAgent {
-    match opts.get("leaf") {
+    let net_kind = settings.leaf_source.net_kind();
+    let agent = match opts.get("leaf") {
         Some(leaf) => SearchAgent::with_leaf_file(bp, strategy, Path::new(leaf), settings),
         None => SearchAgent::with_leaf_tables(bp, strategy, settings),
     }
-    .expect("the search agent loads")
+    .expect("the search agent loads");
+    match (net_kind, opts.get("value-net")) {
+        (None, None) => agent,
+        (None, Some(_)) => panic!("--value-net needs --leaf-source fnet or tnet"),
+        (Some(_), None) => panic!("--leaf-source fnet and tnet need --value-net FILE"),
+        (Some(_), Some(file)) => {
+            let net = valuenet::Net::load(Path::new(file))
+                .unwrap_or_else(|e| panic!("--value-net {file}: {e}"));
+            agent
+                .with_value_net(Arc::new(net))
+                .unwrap_or_else(|e| panic!("--value-net {file}: {e}"))
+        }
+    }
 }
 
 /// The options of side B in `match --against search`: these options, with each `--b-NAME`
@@ -178,6 +201,9 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     if let Some(v) = opts.get("leaf-values") {
         s.leaf_values = LeafValues::named(v).expect("--leaf-values f32 or f16");
     }
+    if let Some(v) = opts.get("leaf-source") {
+        s.leaf_source = search::LeafSource::named(v).expect("--leaf-source tables, fnet or tnet");
+    }
     // Unknown options are not refused, so a misspelt preflop switch would leave the preflop
     // search off without a word: those are refused here.
     const PREFLOP: [&str; 4] = [
@@ -225,6 +251,8 @@ fn main() {
         "trees" => trees(&opts),
         "scale" => scale(&opts),
         "serve" => serve(&opts),
+        "netfile" => netfile(&opts),
+        "valuedata" => valuedata(&opts),
         _ => {
             eprintln!(
                 "search leaf|match|lbr|compare|bench|ranges|serve (see the source for options)"
@@ -232,6 +260,25 @@ fn main() {
             std::process::exit(2);
         }
     }
+}
+
+/// `search netfile`: an untrained network (random weights) for timing.
+fn netfile(opts: &HashMap<String, String>) {
+    let kind = valuenet::Kind::named(&need(opts, "kind")).expect("--kind flop_end, turn or river");
+    let hidden: Vec<usize> = need(opts, "hidden")
+        .split(',')
+        .map(|x| x.trim().parse().expect("--hidden: sizes like 1024,1024,1024"))
+        .collect();
+    let net = valuenet::Net::random(kind, &hidden, get(opts, "seed", 1));
+    let out = PathBuf::from(need(opts, "out"));
+    net.save(&out).expect("the network file is written");
+    eprintln!(
+        "wrote {}: {} {:?}, {} parameters",
+        out.display(),
+        kind.name(),
+        hidden,
+        net.parameters()
+    );
 }
 
 /// Exit code after a stop asked for by a signal: the parts done are saved, start again
@@ -360,15 +407,39 @@ fn cloud_job(items: &[String]) -> i32 {
         Ok(t) => t,
         Err(e) => return fail(format!("--config: {e}")),
     };
-    // A plan has a gate; anything else is the leaf table job alone.
-    let is_plan = serde_json::from_str::<serde_json::Value>(&text)
-        .map(|v| v.get("gate").is_some())
-        .unwrap_or(false);
+    // A plan has a gate, Phase 9's data job a `valuedata` key; anything else is the leaf
+    // table job alone.
+    let parsed = serde_json::from_str::<serde_json::Value>(&text).ok();
+    let is_plan = parsed.as_ref().is_some_and(|v| v.get("gate").is_some());
+    let is_data = parsed.as_ref().is_some_and(|v| v.get("valuedata").is_some());
     global_threads(threads);
     if let Err(e) = cfr::signal::watch_sigterm() {
         return fail(e.to_string());
     }
     let dir = Path::new(dir);
+    if is_data {
+        use search::valuedata::{self, DataConfig, DataEnd};
+        let config = match DataConfig::from_json(&text) {
+            Ok(c) => c,
+            Err(e) => return fail(format!("--config: {e}")),
+        };
+        let bp = match Blueprint::load(&config.strategy, config.tables.as_deref()) {
+            Ok(bp) => Arc::new(bp),
+            Err(e) => return fail(format!("{}: {e}", config.strategy.display())),
+        };
+        return match valuedata::run(
+            bp,
+            &config,
+            dir,
+            resume,
+            &cfr::signal::stop_requested,
+            &mut say_line,
+        ) {
+            Ok(DataEnd::Done(_)) => 0,
+            Ok(DataEnd::Stopped) => STOPPED,
+            Err(e) => fail(e),
+        };
+    }
     if is_plan {
         let config = match PlanConfig::from_json(&text) {
             Ok(c) => c,
@@ -890,5 +961,41 @@ fn scale(opts: &HashMap<String, String>) {
     println!("{text}");
     if let Some(path) = opts.get("out") {
         std::fs::write(path, text).expect("the report saves");
+    }
+}
+
+/// `search valuedata`: Phase 9's data job in a work folder, going on from what is there
+/// (Ctrl-C stops it; the same command goes on).
+fn valuedata(opts: &HashMap<String, String>) {
+    use search::valuedata::{self, DataConfig, DataEnd};
+    let path = need(opts, "config");
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("--config {path}: {e}"));
+    let config = DataConfig::from_json(&text).unwrap_or_else(|e| panic!("--config {path}: {e}"));
+    let work = PathBuf::from(need(opts, "work"));
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let bp = Arc::new(
+        Blueprint::load(&config.strategy, config.tables.as_deref()).expect("the blueprint loads"),
+    );
+    cfr::signal::watch_sigterm().ok();
+    cfr::signal::watch_sigint().ok();
+    let resume = work.join(valuedata::CHECKPOINT).exists();
+    let end = valuedata::run(
+        bp,
+        &config,
+        &work,
+        resume,
+        &cfr::signal::stop_requested,
+        &mut |v| eprintln!("{v}"),
+    )
+    .unwrap_or_else(|e| {
+        eprintln!("search valuedata: {e}");
+        std::process::exit(1)
+    });
+    match end {
+        DataEnd::Stopped => {
+            eprintln!("stopped; run the same command again to go on");
+            std::process::exit(STOPPED);
+        }
+        DataEnd::Done(m) => println!("{}", m["counts"]),
     }
 }
