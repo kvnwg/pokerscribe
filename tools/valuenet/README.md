@@ -48,7 +48,9 @@ the harvested training states and the random ones of `f_states.random_seed`, F i
 `f_sizes`, O1 with the kept F, and `OUT/stage1.json` and `stage1.md` with what comes next by
 the plan's rules (Stage 2, Stage 1+ proposed, or stopping the line). A step whose files are
 there is skipped, so a stopped run goes on. The data job's files and the arrays stay in WORK;
-OUT holds the networks, their training reports, the arrays' descriptions and O1.
+OUT holds the networks, their training reports, the arrays' descriptions and O1. Its log, one
+JSON line a step on standard output, carries the engine's progress lines as they come
+(`{"time", "engine"}`), so the data job's hours are not silent.
 `docs/research/runs/phase9/gate.py` checks each network was trained as registered, the
 schedule and the kept epoch, the sizes kept, that F's labels came from the kept T, the
 learning curve and O1 from its lines.
