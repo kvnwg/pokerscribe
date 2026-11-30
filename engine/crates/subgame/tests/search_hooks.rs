@@ -68,3 +68,28 @@ fn a_frozen_node_keeps_its_strategy_and_the_best_response_follows_it() {
         frozen.best_response[OOP]
     );
 }
+
+#[test]
+fn each_combos_root_value_adds_up_to_the_strategy_value_and_the_pot() {
+    use subgame::exploit::{root_values, strategy_value};
+    for id in ["r12", "t01"] {
+        let game = Game::new(spot(id)).unwrap();
+        let solved = solve(&game, &fixed(30));
+        let v = [0, 1].map(|p| root_values(&game, &solved.strategy, p, false));
+        for p in 0..2 {
+            assert_eq!(v[p].len(), game.n(p));
+            let per_deal: f64 =
+                v[p].iter().zip(&game.weights[p]).map(|(a, w)| a * w).sum::<f64>() / game.total;
+            let want = strategy_value(&game, &solved.strategy, p, false);
+            assert!((per_deal - want).abs() < 1e-9, "{id} player {p}: {per_deal} {want}");
+            // The river cards on the rayon pool give the same numbers.
+            assert_eq!(root_values(&game, &solved.strategy, p, true), v[p], "{id}");
+        }
+        // Every deal's chips add up to the pot: so do the weighted values.
+        let both: f64 = (0..2)
+            .map(|p| v[p].iter().zip(&game.weights[p]).map(|(a, w)| a * w).sum::<f64>())
+            .sum();
+        let pot = game.spot.pot * game.total;
+        assert!((both - pot).abs() < 1e-9 * pot, "{id}: {both} {pot}");
+    }
+}

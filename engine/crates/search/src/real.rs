@@ -4,7 +4,7 @@
 //! blueprint hashes them when it maps an off-menu raise).
 
 use lbr::PublicState;
-use nlhe::{Card, Config, Deal, Move, State, Street};
+use nlhe::{Action, Card, Config, Deal, Move, State, Street};
 
 /// The table of a public state.
 pub fn config(public: &PublicState<'_>) -> Config {
@@ -21,6 +21,12 @@ pub fn config(public: &PublicState<'_>) -> Config {
 /// The state after `history` at `config`, with the real board cards `board` (those seen so
 /// far; more are made up as the streets need them) and made-up hole cards.
 pub fn rebuild(config: &Config, history: &[Move], board: &[Card]) -> State {
+    let actions: Vec<Action> = history.iter().map(|m| m.action).collect();
+    rebuild_actions(config, &actions, board)
+}
+
+/// [`rebuild`] from the actions alone.
+pub fn rebuild_actions(config: &Config, actions: &[Action], board: &[Card]) -> State {
     let mut used = 0u64;
     for &c in board {
         used |= 1 << c;
@@ -40,8 +46,8 @@ pub fn rebuild(config: &Config, history: &[Move], board: &[Card]) -> State {
     }
     let deal = Deal::new(&hole[..n], full).expect("distinct cards");
     let mut state = State::new(config, deal).expect("a valid deal");
-    for m in history {
-        state.apply(m.action).expect("the history is legal");
+    for &a in actions {
+        state.apply(a).expect("the history is legal");
     }
     state
 }

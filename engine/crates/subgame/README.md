@@ -119,6 +119,7 @@ python engine/crates/subgame/tests/fixtures/make_phase2_values.py
 | `a_turn_solve_is_the_same_on_one_thread_and_on_many` | Bit-for-bit. |
 | `a_solve_repeats_exactly_and_stops_on_each_limit` | Target, iterations, time. |
 | `the_binary_*` | The RESULT file (header fields and their order, `checks` against the node lines read back and against the key), standard output, and bad spots and bad command lines. |
+| `tests/search_hooks.rs` | The search's hooks: a tree rebuilt from its parts solves the same, a frozen node keeps its strategy and the best response follows it, and each combo's value at the root (`exploit::root_values`, the Phase 9 data job's labels) adds up, weighted, to the strategy's value per deal and over both players to the pot, the same with the river cards on the rayon pool. |
 | Unit tests (30) | Card removal against a pair-by-pair sum on every terminal, the tree's size rules, spot checks, Python's rounding and JSON, sha256, gzip, the expected checks. |
 
 Also checked by hand, with the Python tools: `python -m tools.answer_keys validate` accepts

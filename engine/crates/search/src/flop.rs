@@ -15,7 +15,9 @@
 //!   of picks is the share of the pot the out-of-position player ends up with under that
 //!   pair of strategies, looked up by the two hands' flop buckets in the leaf table
 //!   (`leaf.rs`). Where the blueprint can't follow the line, the leaf is checked down (the
-//!   equity table).
+//!   equity table). Or, with a value network (Phase 9, [`Leaf::Net`]), the leaf is worth
+//!   what the network says for both players' ranges there at the current iteration
+//!   (`netleaf.rs`), asked once a walk for every such leaf at once; there are no picks.
 //!
 //! Card removal is exact everywhere: at a leaf, the bucket sums over the whole opposing
 //! range are corrected combo by combo for the opposing combos that share a card.
@@ -26,9 +28,11 @@
 
 use rayon::prelude::*;
 
-use crate::cards::combo_cards;
+use crate::cards::{combo_cards, mix, NUM_COMBOS};
 use crate::equity::Equity;
+use crate::netleaf::{value_at_leaf, LeafNet, LeafQuery};
 use crate::street::{Kind, StreetTree};
+use nlhe::Card;
 pub use subgame::Play;
 
 const ALPHA: f64 = 1.5;
@@ -52,6 +56,8 @@ pub enum Leaf {
     /// local bucket numbers of [`Problem`]: a cell's pairs side by side, so one pass over
     /// the cells values every pair of picks.
     Table(Vec<f32>),
+    /// Valued by [`Problem::net`] at both players' reaches there (no picks).
+    Net,
 }
 
 impl Leaf {
@@ -92,6 +98,29 @@ pub struct Problem<'a> {
     pub choices: [usize; 2],
     /// Fixed strategies by node id (`[combo][action]`).
     pub frozen: Vec<Option<Vec<f64>>>,
+    /// What values the [`Leaf::Net`] leaves (`None` when there are none).
+    pub net: Option<NetSource<'a>>,
+}
+
+/// A value network at the leaves, and what it needs besides the reaches.
+pub struct NetSource<'a> {
+    pub net: &'a dyn LeafNet,
+    /// The street's board cards.
+    pub board: Vec<Card>,
+    /// What each player has behind at the start of the street (the smaller stack).
+    pub behind: f64,
+}
+
+/// Both players' reaches at every leaf (an `End` node) at one iteration of a solve: the
+/// strategies the out-of-position player's walk used then. `reaches[k]` is leaf `ids[k]`'s,
+/// over the problem's combos of each player: the ranges a network there is asked with, so a
+/// player who doesn't reach the leaf then has its weights at the start of the street, and a
+/// leaf neither reaches is left out.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Harvest {
+    pub iteration: u32,
+    pub ids: Vec<usize>,
+    pub reaches: Vec<[Vec<f64>; 2]>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -115,6 +144,10 @@ pub struct Solver<'a> {
     total: f64,
     pub iterations: u32,
     pub parallel: bool,
+    /// With a seed, the leaves' reaches at one iteration drawn uniformly from those run
+    /// (reservoir sampling: iteration `t` replaces the one kept with chance `1 / t`).
+    harvest_seed: Option<u64>,
+    harvested: Option<Harvest>,
     /// Tests only: the table leaves valued as before their pairs were side by side (a
     /// table per pair, read one at a time), the reference the layout is checked against.
     #[cfg(test)]
@@ -175,6 +208,7 @@ enum Eval {
     Fold,
     Equity,
     Table,
+    Net,
 }
 
 impl<'a> Solver<'a> {
@@ -272,9 +306,21 @@ impl<'a> Solver<'a> {
             total: 0.0,
             iterations: 0,
             parallel: false,
+            harvest_seed: None,
+            harvested: None,
             #[cfg(test)]
             by_pair: None,
         };
+        if let Some(n) = &p.net {
+            assert!(
+                p.leaves.iter().all(|l| !matches!(l, Leaf::Net)) || n.net.board_cards() == n.board.len(),
+                "the network values leaves with the street's board"
+            );
+        }
+        assert!(
+            p.net.is_some() || p.leaves.iter().all(|l| !matches!(l, Leaf::Net)),
+            "network leaves need a network"
+        );
         let mut met = vec![0.0; p.combos[0].len()];
         s.meets(0, &p.weights[1], &mut met);
         s.total = met.iter().zip(&p.weights[0]).map(|(m, w)| m * w).sum();
@@ -288,6 +334,7 @@ impl<'a> Solver<'a> {
             Kind::Showdown => Some(Eval::Equity),
             Kind::End => Some(match self.p.leaves[id] {
                 Leaf::Table(_) => Eval::Table,
+                Leaf::Net => Eval::Net,
                 _ => Eval::Equity,
             }),
         }
@@ -769,6 +816,15 @@ impl<'a> Solver<'a> {
             self.shared(player, node.put[0].min(node.put[1]), &met, oop, &mut v);
             values[id] = v;
         }
+        // Network leaves: one call for all of them.
+        let net_ids: Vec<usize> = (0..nodes.len())
+            .filter(|&id| self.eval_kind(id) == Some(Eval::Net))
+            .collect();
+        if !net_ids.is_empty() {
+            for (id, v) in self.net_values(player, &net_ids, reach) {
+                values[id] = v;
+            }
+        }
         // Folds and table leaves, node by node.
         let rest: Vec<usize> = (0..nodes.len())
             .filter(|&id| matches!(self.eval_kind(id), Some(Eval::Fold) | Some(Eval::Table)))
@@ -809,6 +865,108 @@ impl<'a> Solver<'a> {
             lane_values[id] = lv;
         }
         (values, lane_values)
+    }
+
+    /// The values of the network leaves `ids` for `player`, from one call of the network
+    /// with both players' reaches there. A player whose reach at a leaf is 0 everywhere is
+    /// given its range at the start of the street instead (the values of its combos still
+    /// count for its regrets); where the opponent's is 0 every value is 0.
+    fn net_values(
+        &self,
+        player: usize,
+        ids: &[usize],
+        reach: &[Vec<Vec<f64>>; 2],
+    ) -> Vec<(usize, Vec<f64>)> {
+        let p = self.p;
+        let src = p.net.as_ref().expect("network leaves have a network");
+        let o = 1 - player;
+        let n = p.combos[player].len();
+        let full = |q: usize, r: &[f64]| -> Vec<f64> {
+            let mut out = vec![0.0; NUM_COMBOS];
+            for (&c, &x) in p.combos[q].iter().zip(r) {
+                out[c] = x;
+            }
+            out
+        };
+        let mut asked: Vec<(usize, f64, f64, [Vec<f64>; 2])> = Vec::new();
+        let mut out = Vec::with_capacity(ids.len());
+        for &id in ids {
+            let node = &p.tree.nodes[id];
+            let x = node.put[0].min(node.put[1]);
+            if reach[o][id].iter().all(|&r| r == 0.0) {
+                out.push((id, vec![0.0; n]));
+                continue;
+            }
+            let ranges = [0, 1].map(|q| {
+                if reach[q][id].iter().all(|&r| r == 0.0) {
+                    full(q, &p.weights[q])
+                } else {
+                    full(q, &reach[q][id])
+                }
+            });
+            asked.push((id, p.pot + 2.0 * x, src.behind - x, ranges));
+        }
+        let queries: Vec<LeafQuery<'_>> = asked
+            .iter()
+            .map(|(_, pot, behind, r)| LeafQuery {
+                board: &src.board,
+                pot: *pot,
+                behind: *behind,
+                ranges: [&r[0], &r[1]],
+            })
+            .collect();
+        let answers = src.net.values(&queries);
+        for ((id, leaf_pot, _, _), cv) in asked.iter().zip(answers) {
+            let opp = &reach[o][*id];
+            let total: f64 = opp.iter().sum();
+            let mut met = vec![0.0; n];
+            self.meets(player, opp, &mut met);
+            let v = (0..n)
+                .map(|i| {
+                    let c = p.combos[player][i];
+                    value_at_leaf(met[i], p.pot, *leaf_pot, total, cv[player][c])
+                })
+                .collect();
+            out.push((*id, v));
+        }
+        out
+    }
+
+    /// Keeps the leaves' reaches under `sigma` when the reservoir draw at this iteration
+    /// says so.
+    fn maybe_harvest(&mut self, sigma: &Sigma) {
+        let Some(seed) = self.harvest_seed else {
+            return;
+        };
+        if !harvest_keeps(seed, self.iterations as u64) {
+            return;
+        }
+        let reach = self.reaches(sigma);
+        let mut ids = Vec::new();
+        let mut reaches = Vec::new();
+        for id in 0..self.p.tree.nodes.len() {
+            if !matches!(self.p.tree.nodes[id].kind, Kind::End) {
+                continue;
+            }
+            let zero = [0, 1].map(|q| reach[q][id].iter().all(|&r| r == 0.0));
+            if zero[0] && zero[1] {
+                continue;
+            }
+            // As a network there is asked ([`Solver::net_values`]).
+            ids.push(id);
+            reaches.push([0, 1].map(|q| {
+                if zero[q] {
+                    self.p.weights[q].clone()
+                } else {
+                    reach[q][id].clone()
+                }
+            }));
+        }
+        self.harvested = Some(Harvest {
+            iteration: self.iterations,
+            ids,
+            reaches,
+        });
     }
 
     /// One walk for `player`: regrets and sums (`Update`), or a best response's values
@@ -916,6 +1074,9 @@ impl<'a> Solver<'a> {
         let t = self.iterations as f64;
         for player in 0..2 {
             let sigma = self.strategies(false);
+            if player == 0 {
+                self.maybe_harvest(&sigma);
+            }
             self.walk(player, &sigma, Mode::Update, t);
         }
     }
@@ -982,6 +1143,13 @@ impl<'a> Solver<'a> {
     }
 }
 
+/// Whether the harvest with seed `seed` keeps iteration `t` (from 1), replacing the one
+/// kept before: with chance `1 / t`, so the one kept at the end is any of those run with the
+/// same chance (reservoir sampling of one).
+pub fn harvest_keeps(seed: u64, t: u64) -> bool {
+    mix(seed ^ mix(t)) % t == 0
+}
+
 /// A finished flop solve.
 pub struct Solution {
     /// The strategy played (the average, or the last iteration's: [`Play`]) at every
@@ -993,6 +1161,8 @@ pub struct Solution {
     /// Exploitability of the strategy played, as a share of the pot.
     pub exploitability: f64,
     pub elapsed_ms: f64,
+    /// The leaves' reaches at one iteration, when asked for ([`solve_with`]).
+    pub harvest: Option<Harvest>,
 }
 
 /// Solves to `target` (share of the pot, checked at iterations 8, 12, 16, ... as the
@@ -1011,9 +1181,23 @@ pub fn solve_as(
     parallel: bool,
     play: Play,
 ) -> Solution {
+    solve_with(problem, target, max_iterations, parallel, play, None)
+}
+
+/// [`solve_as`], and with `harvest` a seed, the leaves' reaches at one iteration drawn
+/// uniformly from those run ([`Harvest`]). The solve is the same either way.
+pub fn solve_with(
+    problem: &Problem<'_>,
+    target: f64,
+    max_iterations: u32,
+    parallel: bool,
+    play: Play,
+    harvest: Option<u64>,
+) -> Solution {
     let start = std::time::Instant::now();
     let mut s = Solver::new(problem);
     s.parallel = parallel;
+    s.harvest_seed = harvest;
     run(s, target, max_iterations, play, start)
 }
 
@@ -1062,6 +1246,7 @@ fn run(
         iterations: s.iterations,
         exploitability,
         elapsed_ms: start.elapsed().as_secs_f64() * 1000.0,
+        harvest: s.harvested.take(),
     }
 }
 
@@ -1140,6 +1325,7 @@ mod tests {
             num_buckets: n,
             choices,
             frozen: Vec::new(),
+            net: None,
         }
     }
 
@@ -1290,6 +1476,7 @@ mod tests {
             num_buckets: w.nb,
             choices,
             frozen: Vec::new(),
+            net: None,
         }
     }
 
@@ -1608,5 +1795,28 @@ mod tests {
         let sol = solve(&p, 0.0, 100, false);
         assert_eq!(sol.strategy[0], fixed);
         assert!(sol.exploitability >= -1e-9);
+    }
+
+    /// The harvest's draw keeps each iteration of a solve with the same chance: over many
+    /// seeds, the iteration kept at the end of a 40-iteration solve is spread evenly.
+    #[test]
+    fn the_harvest_keeps_any_iteration_with_the_same_chance() {
+        let t_max = 40u64;
+        let seeds = 40_000u64;
+        let mut count = vec![0u32; t_max as usize];
+        for seed in 0..seeds {
+            let mut kept = 0;
+            for t in 1..=t_max {
+                if harvest_keeps(mix(seed + 17), t) {
+                    kept = t;
+                }
+            }
+            assert!(kept >= 1, "the first iteration is always kept");
+            count[kept as usize - 1] += 1;
+        }
+        // 1,000 expected in each: within 5 standard deviations (about 31 each).
+        for (t, &c) in count.iter().enumerate() {
+            assert!((c as f64 - 1000.0).abs() < 160.0, "iteration {}: {c}", t + 1);
+        }
     }
 }

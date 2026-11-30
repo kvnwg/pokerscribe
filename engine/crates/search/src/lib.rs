@@ -16,6 +16,13 @@
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
 //!   an off-menu raise before the flop).
 //! - [`equity`]: exact flop all-in equity for every pair of combos.
+//! - [`netleaf`]: the flop's leaves valued by a value network (Phase 9): the query, the
+//!   network directly or averaged over the next card, and a solve's root values as
+//!   counterfactual values.
+//! - [`harvest`]: the flop leaves' ranges kept from the agent's solves, for the value
+//!   networks' data (Phase 9).
+//! - [`valuedata`]: Phase 9's data job (the harvest, random states, the turn solves and
+//!   their labels, in shards), under the `tools/cloud` trainer contract.
 //! - [`play`]: a `Strategy` seated in the arena.
 //! - [`paired`]: the preflop search's paired match (two agents on the same deals and draws
 //!   against an opponent that raises off the menu before the flop).
@@ -32,7 +39,9 @@ pub mod cards;
 pub mod equity;
 pub mod flop;
 pub mod leaf;
+pub mod harvest;
 pub mod leaf_job;
+pub mod netleaf;
 pub mod paired;
 pub mod plan_job;
 pub mod play;
@@ -42,6 +51,7 @@ pub mod runs;
 pub mod serve;
 pub mod solve;
 pub mod street;
+pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
-pub use solve::{PreflopSettings, Settings, StreetSolve};
+pub use solve::{LeafSource, PreflopSettings, Settings, StreetSolve};
