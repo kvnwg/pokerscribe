@@ -465,7 +465,15 @@ here changes a gate, a seed or a cap.
 9. **Stops**: a SIGTERM gives up only the unit being run (a leaf part, a harvest chunk or a shard
    of solves); the resume does that unit again and nothing else.
 10. **The forward pass** uses the `matrixmultiply` crate's `sgemm` (pure Rust) in fixed blocks of
-    64 outputs, so it is the same on any number of threads. Speed: `valuenet/README.md`.
+    64 outputs, so it is the same on any number of threads. Measured on the same 4 Xeon threads
+    as section 3 (`valuenet/README.md`): batch of 20, S 1.43 ms, M 3.50 ms, L 5.52 ms; batch of
+    960, S 28 ms, M 83 ms, L 117 ms. That is 1.3 to 2.2 times numpy's OpenBLAS figures in
+    section 3, and with two calls an iteration (item 3) F adds about 0.35 / 0.86 s (S / M) to a
+    flop solve at its mean of 123 iterations and 1.1 / 2.8 s at its cap of 400, against section
+    3's 0.1 / 0.3 and 0.33 / 1.0 s. T at the leaves (the timed variant) would add about 7 s (S)
+    at the mean. Both are far inside O2's flop bound of 40 s, and O2's bench measures V's real
+    times; a faster pass (another matrix library, or one call an iteration) can come later if
+    the times matter.
 11. **The PyTorch comparison** (1,000 fixed inputs to 1e-5) comes with `tools/valuenet`, which
     builds the network in PyTorch.
 

@@ -57,7 +57,15 @@ Speed on made-up weights (`examples/speed.rs`, the plan's three sizes):
 cargo run --release -p valuenet --example speed [-- --threads N]
 ```
 
-SPEED_TABLE
+Measured 30 Nov 2026 on this repository's 4-thread Xeon (2.1 GHz) cloud machine, 4 threads, ms a
+batch (a flop solve asks with every leaf at once, so tens of rows a call; 960 is the
+plan's larger batches). An earlier run gave 1.24 ms for S at batch 20: about 15% between runs.
+
+| Size | Parameters | Batch 1 | Batch 20 | Batch 960 |
+| --- | ---: | ---: | ---: | ---: |
+| S, 4 x 512 | 3.5M | 0.99 | 1.43 | 28.0 |
+| M, 6 x 1,024 | 10.7M | 2.40 | 3.50 | 83.4 |
+| L, 6 x 1,536 | 20.0M | 3.77 | 5.52 | 117.0 |
 
 `search netfile --kind flop_end --hidden 1024,1024,1024 --seed 1 --out f.psvnet` writes an
 untrained network (`Net::random`) for timing the agent before a network is trained.
