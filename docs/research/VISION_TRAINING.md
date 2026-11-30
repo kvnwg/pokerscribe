@@ -34,12 +34,19 @@ furthest off (1.1% wrong among shown on held-out fonts, about 60% shown).
 
 ## The rules for training material
 
-- **Only material we may use** (rule 4, `docs/research/README.md`): tables we draw ourselves,
-  fonts installed on our machines, Kevin's saved reads from authorized tables (247 Free Poker,
-  play money), and screenshots from environments that authorize it. Not screenshots collected
-  from real-money sites, and not any client's artwork: the demo tables are drawn from scratch,
-  modelled on what tables have in common, never on one site's look. Training on the ways tables
-  vary is also what generalises; training on one site's pictures only teaches that site.
+- **Offline training and testing may use any screenshot** (Kevin, 30 Nov 2026): tables we draw,
+  Kevin's saved reads, and screenshots of any client found or collected, real-money sites
+  included. They are used only offline, to train and measure the reader; this changes nothing
+  about live use, which stays under rule 4 (`docs/research/README.md`): no assistance at a
+  live table that doesn't authorize it.
+- **Outside screenshots stay out of this repository**: they belong to the sites or the people
+  who took them. They live in a private image set (`docs/research/runs/vision/` records only
+  the scores), each with its source and its truth file. The demo tables stay drawn from
+  scratch, never copying one site's artwork.
+- **Split by site, not by picture**: whole sites are held out. A reader tuned on one picture of
+  a site and tested on another of the same site has learned that site, not tables.
+- **Truth is checked by a person**: Claude may draft a picture's truth by reading it; Kevin
+  checks it before it counts, at least every value the reader and the draft disagree on.
 - **Held out is held out.** The held-out rank fonts (`HELD_OUT_RANK_FONTS` in
   `app/tests/synthetic.py`) and their whole design families (`HELD_OUT_FAMILIES` in
   `tools/build_templates.py`, including the same design under other names), the held-out

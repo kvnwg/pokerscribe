@@ -14,9 +14,11 @@ Read any table without showing a wrong value. The targets stay those of `VISION_
 that reads more but shows more wrong values is rejected. Every step: same seed before and
 after, then a fresh seed.
 
-The rules don't change: only material we may use (rule 4). Outside screenshots like the six
-are not stored or trained on; what they show is drawn again on our own demo table, with exact
-answers.
+Material (Kevin, 30 Nov 2026): offline training and testing may use any screenshot, real-money
+clients included; live use stays under rule 4. Outside screenshots are kept in a private image
+set, not this repository, split by site (whole sites held out), with truth checked by a person
+(`VISION_TRAINING.md`, "The rules for training material"). What they show is also drawn on our
+own demo table, so each failure becomes a permanent test with exact answers.
 
 ## Phase A: measure on unfamiliar tables (first)
 
@@ -30,9 +32,10 @@ answers.
    - chip piles with the amount beside them, side pots, a pot drawn twice;
    - card faces: big pips, jumbo index, rounded "flat" designs, face cards with pictures;
    - small pictures (400 px wide) and HiDPI (2x).
-2. **Real pictures we may use**: Kevin's saved reads from 247 Free Poker, and PokerTH (open
-   source, offline against its bots) on its own themes. Truth written by hand; Claude may draft
-   it from the picture, a person checks every value before it counts.
+2. **A real-world set**: screenshots of as many clients as can be found (sites, apps, design
+   mockups, stock images), Kevin's 247 saved reads, and PokerTH offline. Claude drafts each
+   truth file by reading the picture; Kevin checks it. Split by site: about a third of the sites
+   held out for judging only. Kept in a private repository, not this one.
 3. **Baseline** of the classic reader on `wild` and the real set, the numbers this plan beats.
 
 ## Phase B: stop the classic reader's wrong values
