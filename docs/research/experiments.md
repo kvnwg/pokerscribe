@@ -4055,6 +4055,65 @@ F (S 2 x 128, M 3 x 256); O1; then V's and S's benches (50 hands) and V against 
 deals with shared randomness (seed 6391). Seeds 6301 to 6391, a block no plan or config uses.
 The best-response labels are on, as in the registered data.
 
+**The dry run's results** (30 Nov 2026, reported, not judged). Everything ran start to finish
+on this 4-thread session with no failure (`run.sh` exit 0), offline and at $0; `gate.py 1`
+agreed with every decision of the pipeline (no differences). Raw results:
+`runs/phase9/dryrun/results/` (the networks and the data job's files stay out of the repo).
+
+| Step | Time |
+| --- | ---: |
+| k200 tables | 7 min |
+| Blueprint, 64M iterations (63,000 a second, 1.1M information sets) | 17 min |
+| S's leaf tables, 16M deals, 16 lanes | 48 min |
+| Harvest, 300 deals (4.8 s a deal) | 24 min |
+| Random states (1,200 to solve, 20,000 for F) and the tables' test values | 4 min |
+| 3,000 turn solves to 0.5% of the pot | 84 min |
+| 50 label-noise solves to 0.1% | 4 min |
+| T (S and M), the learning curve, F's labels, F (S and M), O1 | 6 min |
+| V's and S's benches, 50 hands each | 3 min |
+| V against S, 2,000 deals (4,000 hands) | 2 h 39 min |
+
+- **The solves.** 1.69 s each on 4 threads, 61 iterations on average (51 to 70 by shard), every
+  one within its target; none came near the 1,000-iteration cap. The noise solves took 5.1 s
+  and 167 iterations. One example of 3,000 has no labels: after its turn card and the 0.1%
+  prune one player's range was empty, so the data job keeps it unlabelled and `netdata` leaves
+  it out (`without_labels: 1`).
+- **T and F.** T's arrays: 2,499 training rows, 500 test. T kept M (validation loss 0.0430
+  against S's 0.0453); its test error is 0.084 ± 0.005 against label noise of 0.000086, so
+  2,240 training rows are far too few, as expected (Stage 1 registers 40,000 examples). The
+  learning curve fell 8.0% from 1,072 rows to 2,240 (Stage 1+'s rule asks for 10%). F kept M
+  (validation loss 0.00035: F learns T's labels closely).
+- **O1** does not pass, as expected with this little data: F 0.122, lane 0 0.094, F minus lane 0
+  +0.028 ± 0.0043, z +6.51. The pipeline's reading by the plan's rules is "stop the value-network
+  line", which here is only the rule's reading.
+- **The benches** (50 hands, seed 6381, 4 threads), every decision inside its bound:
+
+  | | V (F at the flop's leaves) | S (the leaf tables) |
+  | --- | ---: | ---: |
+  | Flop decision p50 / p95 / max | 0.84 / 1.86 / 3.89 s | 0.63 / 0.90 / 1.06 s |
+  | Flop iterations, mean | 112 | 49 |
+  | Turn decision p50 / p95 / max | 2.35 / 7.64 / 8.19 s | 2.52 / 6.27 / 6.36 s |
+  | River decision p95 | 0.11 s | 0.09 s |
+  | Peak memory | 1.08 GB | 1.33 GB |
+
+- **V against S** (V is `search-b`, duplicate, shared randomness): V +2.68 ± 4.33 bb/100 on
+  all-in equity, +0.03 ± 3.34 on AIVAT (SE ratio 0.77); no illegal actions, no unexplained
+  decisions.
+
+What it found before money is spent:
+
+1. **The data job was silent** in Stage 1's log for its two hours: `stage1.py` held the
+   engine's progress lines until the command ended. Fixed: they go to the log as they come
+   (`tools/valuenet/tests/test_gate.py`, a stand-in engine that waits for its line to arrive).
+2. **V's flop solves need more iterations**: 112 on average against S's 49 to the same target,
+   so V's flop p95 is about twice S's. Inside the bound here; O2 at 200 big blinds reads it.
+3. **The best-response walks' cost**: `runs/phase9/README.md`, section 11, item 24 called it a
+   small share of a solve's 1,000 iterations, but the solves stop at about 61. A paired timing
+   run (the same 480 solves with the labels off, then on) is under way.
+4. **`search match` prints nothing until it ends** (2 h 39 min here). Stage 2's jobs aren't
+   built yet (`runs/phase9/README.md`, section 11, item 23); they should play in chunks with a
+   file and a line each, as Phase 7's job did (`search/src/plan_job.rs`).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

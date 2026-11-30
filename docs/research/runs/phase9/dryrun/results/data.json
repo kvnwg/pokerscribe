@@ -1,0 +1,68 @@
+{
+ "valuedata": 1,
+ "strategy": "/root/p9dry/bp/strategy-64000000.bps",
+ "tables": "/root/abstraction/k200",
+ "leaf": {
+  "deals": 16000000,
+  "seed": 6371,
+  "lanes": 16,
+  "part_nodes": 256
+ },
+ "agent": {
+  "leaf_choice": "both",
+  "play": "average",
+  "flop_iterations": 400,
+  "turn_iterations": 300,
+  "river_iterations": 1000,
+  "prune": 0.001
+ },
+ "harvest": [
+  {
+   "set": "train",
+   "seed": 6311,
+   "deals": 200,
+   "chunk": 50
+  },
+  {
+   "set": "test",
+   "seed": 6314,
+   "deals": 100,
+   "chunk": 50
+  }
+ ],
+ "random": [
+  {
+   "set": "train",
+   "seed": 6301,
+   "count": 1000
+  },
+  {
+   "set": "test",
+   "seed": 6302,
+   "count": 200
+  },
+  {
+   "set": "train",
+   "seed": 6361,
+   "count": 20000,
+   "solve": false,
+   "chunk": 5000
+  }
+ ],
+ "select": {
+  "train": 1500,
+  "test": 300
+ },
+ "solve": {
+  "target": 0.005,
+  "iterations": 1000,
+  "prune": 0.001,
+  "shard": 64,
+  "best_response": true
+ },
+ "noise": {
+  "count": 50,
+  "target": 0.001,
+  "iterations": 4000
+ }
+}

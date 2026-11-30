@@ -1,0 +1,40 @@
+{
+  "best_response": true,
+  "meta": [
+    "index",
+    "set",
+    "source",
+    "turn",
+    "iterations",
+    "exploitability_ppm",
+    "origin",
+    "key"
+  ],
+  "naming": "NAME-v: the states' own; NAME-x/y/m: standard",
+  "net": {
+    "activation": "relu",
+    "data_sha256": "77f173d43e3c0ecac2321bb8fb9bbb770e533b6256e140b5f80480b3d6f51211",
+    "format": 1,
+    "hidden": [
+      256,
+      256,
+      256
+    ],
+    "inputs": 2705,
+    "kind": "turn",
+    "note": "turn 256,256,256, seed 6352, 2240 training rows of /root/p9dry/work/arrays/t-train",
+    "outputs": 2652,
+    "suit_renaming": 1,
+    "weights_sha256": "56109771b824c2920966d1cdc117cb63f11286f088e2c8f754a26c1412bbb5ee"
+  },
+  "net_file": "/root/p9dry/out/t-M.psvnet",
+  "prune": 0.001,
+  "rows": 22589,
+  "states": {
+    "/root/p9dry/work/pool-train.pbs": "20cea1f3c93397ce9a21ac9f38c53448fdd146f8f7cf6f558331de897d1fc795",
+    "/root/p9dry/work/random-train-6361-000.pbs": "9988f54659f273679b3d67a1265d5a37328643c1738480c6b5e04c49207046d1",
+    "/root/p9dry/work/random-train-6361-001.pbs": "7f3fbeb0d6eb43b0eef9f261ddaf6985835886815e212a1d3065b5c423f7ba1e",
+    "/root/p9dry/work/random-train-6361-002.pbs": "c3e61380fb279f2257784bafa2d547ea9b32be4b187006e4a6f065160d275622",
+    "/root/p9dry/work/random-train-6361-003.pbs": "9b69b34ba37ccb13eafc851a11ebf7c46493f698eb5dd2cbef58f5a76eab7286"
+  }
+}

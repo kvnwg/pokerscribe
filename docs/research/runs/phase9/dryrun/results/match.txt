@@ -1,0 +1,14 @@
+9543.305633936 s
+2 players [search search-b], blinds 50/100, stacks 2000, seed 6391
+2000 deals x 2 = 4000 hands, duplicate, scored as all-in equity (at most 10000 boards) (348 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+search             1      -2.68     4.33    -0.6      11.10         0
+  AIVAT                   -0.03     3.34    -0.0   SE x 0.770, minus the above +2.65 +- 2.89
+  BTN/SB                  -3.55    10.69
+  BB                      -1.80    10.77
+search-b           1      +2.68     4.33    +0.6      11.10         0
+  AIVAT                   +0.03     3.34    +0.0   SE x 0.770, minus the above -2.65 +- 2.89
+  BTN/SB                  +1.80    10.77
+  BB                      +3.55    10.69
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: search 10236 of 10236, search-b 10267 of 10267
+9543.23 s, 0 hands/s on 4 threads

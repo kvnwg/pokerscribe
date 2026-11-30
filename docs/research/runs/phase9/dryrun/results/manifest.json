@@ -1,0 +1,166 @@
+{
+  "config": {
+    "agent": {
+      "flop_iterations": 400,
+      "leaf_choice": "both",
+      "play": "average",
+      "prune": 0.001,
+      "river_iterations": 1000,
+      "turn_iterations": 300
+    },
+    "harvest": [
+      {
+        "chunk": 50,
+        "deals": 200,
+        "seed": 6311,
+        "set": "train"
+      },
+      {
+        "chunk": 50,
+        "deals": 100,
+        "seed": 6314,
+        "set": "test"
+      }
+    ],
+    "leaf": {
+      "deals": 16000000,
+      "lanes": 16,
+      "part_nodes": 256,
+      "seed": 6371
+    },
+    "noise": {
+      "count": 50,
+      "iterations": 4000,
+      "target": 0.001
+    },
+    "random": [
+      {
+        "chunk": 10000,
+        "count": 1000,
+        "seed": 6301,
+        "set": "train",
+        "solve": true
+      },
+      {
+        "chunk": 10000,
+        "count": 200,
+        "seed": 6302,
+        "set": "test",
+        "solve": true
+      },
+      {
+        "chunk": 5000,
+        "count": 20000,
+        "seed": 6361,
+        "set": "train",
+        "solve": false
+      }
+    ],
+    "select": {
+      "test": 300,
+      "train": 1500
+    },
+    "solve": {
+      "best_response": true,
+      "iterations": 1000,
+      "prune": 0.001,
+      "shard": 64,
+      "target": 0.005
+    },
+    "strategy": "/root/p9dry/bp/strategy-64000000.bps",
+    "tables": "/root/abstraction/k200",
+    "valuedata": 1
+  },
+  "counts": {
+    "noise": {
+      "examples": 50,
+      "shards": 1
+    },
+    "solve": {
+      "examples": 3000,
+      "shards": 47
+    }
+  },
+  "files": {
+    "harvest-test-6314-000.pbs": "7a4692933f115f8d3280a4204eb1d891fea50449a4b802222c3148ffecacf061",
+    "harvest-test-6314-001.pbs": "9dcbbe7cc00d6cf81f9bf82ba074e47c2414dedb3c4a8ebc43db9c721ed5cd48",
+    "harvest-train-6311-000.pbs": "d1c58a1cea9483d64b684dcf42b791a7a334cac3bbff989732bc9dd7926b8263",
+    "harvest-train-6311-001.pbs": "d9f7c3cc724bdc27917a0e6a42c90a1ba2f5e6b7f9a238737021ea8f28ea297e",
+    "harvest-train-6311-002.pbs": "7fd01c82ee0faf6c259ba89180e1e299b612dd5d1619b4959317b4d70f086ef3",
+    "harvest-train-6311-003.pbs": "056cf0f0087d53366822be54a892bf8caaf3130cfccbd403a4ed7a6d165e7125",
+    "noise-00000.vex": "68a1b2c25f4a8145dba26a7ceaba5334eccd76b7b011b20502ff4ae030527652",
+    "pbs-test.pbs": "cd2d076308276b5e93c883249aa2a23e3e4a3e96a1b9919a6c8ae846f83db311",
+    "pbs-train.pbs": "13db84ad53007e8ced2d2e480f2c157d8655c63c6e426837730516746a6e2ec8",
+    "pool-test.pbs": "ee965549e693721b18ca14ed5271587613c156fc985e3c01a7134c8c44b15d6a",
+    "pool-train.pbs": "20cea1f3c93397ce9a21ac9f38c53448fdd146f8f7cf6f558331de897d1fc795",
+    "random-train-6361-000.pbs": "9988f54659f273679b3d67a1265d5a37328643c1738480c6b5e04c49207046d1",
+    "random-train-6361-001.pbs": "7f3fbeb0d6eb43b0eef9f261ddaf6985835886815e212a1d3065b5c423f7ba1e",
+    "random-train-6361-002.pbs": "c3e61380fb279f2257784bafa2d547ea9b32be4b187006e4a6f065160d275622",
+    "random-train-6361-003.pbs": "9b69b34ba37ccb13eafc851a11ebf7c46493f698eb5dd2cbef58f5a76eab7286",
+    "shard-00000.vex": "f31c7ca3682fcfba79e87b87c19901bd5c99e3eaa7a212082ebab869967ecc33",
+    "shard-00001.vex": "834d1b8138e6d1ea448581ee8d3bde4a8a2ae75c53935151c902b2445232dcb4",
+    "shard-00002.vex": "a1354115e876fe307f20a4c0b6f031ce110fa883bb85c07e073ce8ea421bcd1f",
+    "shard-00003.vex": "05cf55ab9f510cddecf480ebf6e4abe58c26957a9ec5a21ce9d34205f2770e36",
+    "shard-00004.vex": "3d6edadd6b54fdc44618ca7b9050ecfd40499e786f13e1a1ab926522ed93d36a",
+    "shard-00005.vex": "ea05234e1044a659a883e3a04e7782ff1a7478bb4808662efd8880a5cb5351e1",
+    "shard-00006.vex": "8d9ba2d74c4015f49c6890aa84a9779154e53db1cf9abfab64188167041acf59",
+    "shard-00007.vex": "8a24e07079b4dd09d4663e023711ca50dc0b6cbfe82bac54461233e2d79d3b7c",
+    "shard-00008.vex": "7053ae95cd8145e92f65f598ed6107b0065ec0f2c8ba22a9d0ffc1feec151358",
+    "shard-00009.vex": "00d67fa6fea48dbf9bf906a90e1ab8fe02af254d67dbdf25a2c02d4af5fdfcb4",
+    "shard-00010.vex": "4ed76710ecf14365fb0fb664c7ac46a28fccad025dfe38d6829e6067f0954eb7",
+    "shard-00011.vex": "5f54989da5f5a60b6f00ed745a8b521a66b5889d91a9e78005b7b750f3ac43d7",
+    "shard-00012.vex": "0ac9df6cae76dccc4fb0e1df33b5748256738c1f6a7c2dd145abd19501fad8a0",
+    "shard-00013.vex": "7e3efdff1be018b1ba6738d3f6b36d5185b439a2673dc9de86f1e4770e6ae4f5",
+    "shard-00014.vex": "e3f1b612f1a068b8e8c9421195951fa1d34607e83c1f723259941a7eba8a0088",
+    "shard-00015.vex": "3555cb65a90d93070dfdaa73618e72d661c5115e619ef5677d8b9d3cd0c6d71a",
+    "shard-00016.vex": "a8c45b4f0d08e244fe83eebbbed9e48b7c5a90bd4eaa4062004d4c7c55c7f1a8",
+    "shard-00017.vex": "2f940ffc714891753d14c8afb4658a4b5b2332aee87d33cb660f763b3578e2f6",
+    "shard-00018.vex": "68813b865f13fa9964b15ed88b3100996a14b1e027b6eba47b4cb0cb069cbd9e",
+    "shard-00019.vex": "4101441c38583c8a3647f3c09afb37c19f69936203828ae9d9f1a7fa2390e589",
+    "shard-00020.vex": "7c22551f46c6b9f0f6cdfeceac59cf95711a31e5a9852b7e39921babf416f4ce",
+    "shard-00021.vex": "45faf5713ec405decc27a9b07553c09cb21cbf6cc71d811c5ca031b759d3f190",
+    "shard-00022.vex": "0616a1df8c04c281f2478cd4ea360b70ea434304b4b7e3c3ef3b8c7267dd04b6",
+    "shard-00023.vex": "6497d8cb21b0a44c65da7e1a7d76a8562ee81387502ce7ba065ce108f0560db0",
+    "shard-00024.vex": "0e0ca9720516a790fcd5ceffd91153ee1334b297f9f487e95647ee3bd795120b",
+    "shard-00025.vex": "3fed0e3cc1369d6e1353baae296fa3288208566ef6bff8878306ded16443ada6",
+    "shard-00026.vex": "a1344ce92daedcd64a34ade3b8e45075c715415652dc29bf370839c93a3f5527",
+    "shard-00027.vex": "e4ed9e58b237b168176781a610906f2f9873d06aec281d7250a9b60585d4ce5f",
+    "shard-00028.vex": "63b7b4ded967b435d5ef42594ca7b9dadc9790dc70f363796a61a15cb3e423ef",
+    "shard-00029.vex": "336e660173151f437ea0a8f9635b2ca3acd51f35ae03182f487e26e649cfc6a8",
+    "shard-00030.vex": "d1384d43cd50aed83abdb02f70bb0e57a7e54679b0e42089c96fc1cafe4b53a0",
+    "shard-00031.vex": "ed8a9b26f33fb219730cd90aff5e053c1baba3333e156b0b99ee47afffaaa3c6",
+    "shard-00032.vex": "5c762b92829a8f7682f8aaa0bdd55a3252d0395afdae8195dd5360f9be30e985",
+    "shard-00033.vex": "24f98ca25dec6cad78009818313d30e161e7d0f6e46e46ecd4c4dc437ae9fcb2",
+    "shard-00034.vex": "274b9a2fe2de131bae0ab011154816476e28442d017c683f8e484b47409d5357",
+    "shard-00035.vex": "f9fc1092009c99b4b378e8a404d5094babc1a25b25631ac57cccdeef3e2b2bea",
+    "shard-00036.vex": "52ffdd07b92c2ef8da62f4b41f4c4516d6ef57f580b9605bafbd4b183a6878dc",
+    "shard-00037.vex": "6e980a76e2a74df213b4edbcc6f8c0550faae68a1653c79cf24cd56ca7cf32b8",
+    "shard-00038.vex": "c88def4618177a7116b2e01006e71f0e4bad5b856f6a6cb64913599281e8d67e",
+    "shard-00039.vex": "129e67644ce5057954bde919f7511bae9f108746e28e6afb55320fd3704c2bb3",
+    "shard-00040.vex": "32890077140c835b9f498a97a0bbaf3f2d0d7606a0fb44184b58d9fffad1878a",
+    "shard-00041.vex": "a1f23a07e3c8e4fdfc02032eafe50794e44633b24720bde0e91b84447d2df2a4",
+    "shard-00042.vex": "8de42ecd273628352e0341c5f406fa422ed45819111f9271087ae31644af3265",
+    "shard-00043.vex": "dfe493bc71597fa95ff26371ab6d9619c5453464034843466293cbcf48da4fdd",
+    "shard-00044.vex": "809fd6da2fb6dc0fde68ff89719988e409f275ea61911e9ebf83f245377122dd",
+    "shard-00045.vex": "24e85ff61ad6c1e68275881efcd3ded83f8f8308afc184e9d99a40a303c23825",
+    "shard-00046.vex": "f88fa5a3228055b473532f177b156b17b24c7a7bcd83c720c8220ba21e425a5e",
+    "tables-test.tab": "7d8cd08415faa380e640b468105df4e2ad00823cb9061facef2dd6982b00b3ae"
+  },
+  "fingerprint": "47486ad54bd5b1d1",
+  "states": {
+    "test": {
+      "first": 0,
+      "harvested": 300,
+      "pool": 1506,
+      "random": 200,
+      "states": 500
+    },
+    "train": {
+      "first": 500,
+      "harvested": 1500,
+      "pool": 2589,
+      "random": 1000,
+      "states": 2500
+    }
+  }
+}
