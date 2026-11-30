@@ -201,13 +201,46 @@ How the trainer gets to the machine:
   (such as `hu-phase7-512m:part-*.leafpart`). The supervisor puts the ones the disk lacks there
   before the trainer starts, as it does the run's own artifacts, and never uploads them to this
   run (unless the trainer changes them). A run whose results another run reads (the Phase 7
-  Slumbot run reads the checks run's `decision.json`) is reached this way too.
+  Slumbot run reads the checks run's `decision.json`) is reached this way too. A run whose
+  artifacts hold `benchmark-only.json` (the GTO Wizard Benchmark run's) is never reused: the
+  run that asks for it fails before its trainer starts.
+- `TRAINER_SECRETS` (optional): secrets from Google Secret Manager the trainer reads, as
+  `SECRET:FILE` (such as `gtowizard-benchmark:gtowizard.key`). See "Secrets".
 
 The trainer's sizes can be given, and are then checked before anything is rented:
 `TRAINER_MEMORY_GB` (its peak memory, measured) against the machine type's memory (with 10% to
 spare; `check` also compares it with the memory Google reports), and `CHECKPOINT_GB` with
 `ARTIFACTS_GB` against `DISK_SIZE_GB` (4 checkpoints, all the artifacts and 30 GB for the
 system). `watch` warns when the trainer's peak passes 90% of the machine's memory.
+
+## Secrets
+
+A key the trainer needs (the GTO Wizard Benchmark's) must never be in the repo (it is public),
+the bundle, the settings, the machine's metadata, a log or the bucket. `TRAINER_SECRETS` has the
+machine read it from Google Secret Manager instead:
+
+- Put the secret in Secret Manager in `PROJECT` yourself, from your own Terminal, never through
+  a file in the repo or a chat. Give `SERVICE_ACCOUNT` `roles/secretmanager.secretAccessor` on
+  that secret only, and enable `secretmanager.googleapis.com`. The Phase 7 commands are in
+  `docs/research/runs/phase7_gtowizard/LAUNCH.md`, step 3.
+- `SECRET:FILE` entries; `SERVICE_ACCOUNT` is required. `check` looks for the API and for an
+  enabled latest version of each secret (it reads the version's state, never its value).
+- With secrets set, the machine gets the `cloud-platform` scope instead of `storage-rw`: Secret
+  Manager needs it. What the machine may do is still what the service account's roles allow.
+- At every start, before the trainer, the supervisor reads each secret
+  (`gcloud secrets versions access latest`, up to four tries) into `/run/pscloud-secrets/FILE`: a
+  tmpfs, so it never touches the disk; the folder 0700, the file 0600, outside the checkpoint
+  folder. The trainer finds the folder in `PSCLOUD_SECRETS_DIR`. A secret that can't be read, or
+  is shorter than 8 bytes, fails the run before the trainer starts. The files are removed when
+  the supervisor is done on this machine.
+- A `FILE` must be a plain name that matches neither `ARTIFACT_PATTERNS` nor
+  `CHECKPOINT_PATTERN` (the settings check and the supervisor refuse it otherwise).
+- Belt and braces: the supervisor cuts every secret's value out of its log, the trainer's
+  output and `status.json`, and refuses to upload any file that holds one (it logs the file's name;
+  that version is never tried again).
+
+`tools/cloud/tests/test_secrets.py` runs a trainer that tries to leak its secret every way it
+can, against a fake `gcloud`, and checks that no file in the bucket holds it.
 
 ## Commands
 
@@ -320,6 +353,8 @@ The supervisor:
   then deletes the bucket's checkpoints beyond the newest `KEEP_CHECKPOINTS`;
 - puts back the bucket's artifacts that the disk lacks (a new machine), and uploads each new or
   changed artifact after the checkpoints (all are kept);
+- reads the `TRAINER_SECRETS` into `/run/pscloud-secrets/` before the trainer starts (see
+  "Secrets"), and fails the run if one can't be read;
 - writes `status.json` every `STATUS_SECONDS`: progress, iterations per second, memory (the
   machine's, and the trainer's current and peak), checkpoints, and cost;
 - when Google gives notice of a preemption, the machine shuts down, the budget is reached, or

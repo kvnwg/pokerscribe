@@ -61,7 +61,7 @@ The one table built is new: the preflop search's (PR #58), 1.9 GB, in the checks
    would cost about $110 for the same hands and finish no sooner. The search agent's turn
    solves use the 8 cores.
 3. **The GTO Wizard Benchmark**, later and on its own: a short run of the agent the checks
-   chose, once Kevin has an API key ("The GTO Wizard Benchmark", below).
+   chose, once Kevin has an API key ("The GTO Wizard Benchmark", below; `../phase7_gtowizard/`).
 
 One job (`tools/slumbot/job.py`) runs the first two, with the stage named in its config. It is a Python
 trainer for `tools/cloud` (`TRAINER_PYTHON_MODULE=tools.slumbot.job`): the machine builds the
@@ -438,13 +438,16 @@ Wizard scores it with its own AIVAT (it has GTO Wizard AI's strategy): bb/100 an
   | 20,000 hands, with up to 6.5 h waiting for the day's reset | about 42 h | about $13 |
 
   Cap, proposed: $20 for 20,000 hands.
-- **The code stage is follow-up work, not in this PR:** a `gtowizard` stage for the job, with
+- **The code stage is built (30 Nov 2026):** `../phase7_gtowizard/` (the runbook and the
+  launch brief) and `tools/gtowizard/job.py`. What was planned: a `gtowizard` stage, with
   `search serve` running `decision.json`'s agent behind `SearchBot` (which fits
   `tools.slumbot.bots.Bot`, the interface `tools/gtowizard` plays), `tools.gtowizard.session`
   for the hands, its ledger and lock on the machine's disk, a stop at the day's cap that powers
   the machine off (as `paused.json` does), and the key from Secret Manager into an owner-only
   file at boot (a new `tools/cloud` setting), never an artifact. Tested against
-  `tools/gtowizard`'s mock server, as the Slumbot stage is against the fake Slumbot.
+  `tools/gtowizard`'s mock server, as the Slumbot stage is against the fake Slumbot. Built as
+  planned, except that the day's cap is waited out on the machine (at this pace its reset is
+  at most about 6.5 hours away, cheaper than a new machine) and a later cap powers it off.
 
 ## All the runs
 

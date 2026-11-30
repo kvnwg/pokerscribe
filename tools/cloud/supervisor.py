@@ -63,6 +63,11 @@ BUNDLE = "bundle/"
 
 FINAL_STATES = ("done", "failed", "budget", "stopped")
 
+# A run whose artifacts hold this file is a benchmark (tools/gtowizard/job.py writes it): its
+# hands and results are an exam's, never training or tuning data, so no other run may reuse
+# them through reuse_artifacts.
+BENCHMARK_MARK = "benchmark-only.json"
+
 DEFAULTS = {
     "run": None,
     "store": None,
@@ -106,6 +111,9 @@ DEFAULTS = {
     "zone": None,
     "machine_type": None,
     "provisioning": None,
+    "secrets": [],
+    "secrets_dir": None,
+    "secret_retry_seconds": [5.0, 15.0, 40.0],
 }
 
 # Instance metadata attributes set by `python -m tools.cloud launch` (they override run.json, so
@@ -373,6 +381,84 @@ def read_json(store, name: str):
 
 def write_json(store, name: str, obj) -> None:
     store.put_bytes(name, (json.dumps(obj, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+
+
+# --- secrets -----------------------------------------------------------------------------------
+# TRAINER_SECRETS (README.md, "Secrets"): read from Google Secret Manager at every start into
+# owner-only files in ``secrets_dir`` (outside the trainer's folder), and never uploaded. Every
+# upload is checked for their values: a log or a status has them cut out, and a checkpoint or
+# an artifact that holds one is not uploaded at all.
+
+SECRET_MIN_BYTES = 8         # shorter values can't be cut out of the logs without harm
+SECRET_SCAN_BYTES = 8 << 20  # read files in chunks of this when looking for a secret
+REDACTED = b"<secret>"
+
+
+class SecretError(Exception):
+    """A secret could not be read from Secret Manager."""
+
+
+class BenchmarkReuse(Exception):
+    """reuse_artifacts names a benchmark run (BENCHMARK_MARK)."""
+
+
+class SecretRefused(StoreError):
+    """An upload refused because the file holds a secret. That version is never tried again."""
+
+
+def redact(data: bytes, secrets) -> bytes:
+    for v in secrets:
+        if v and v in data:
+            data = data.replace(v, REDACTED)
+    return data
+
+
+def file_holds(path: str, secrets) -> bool:
+    """Whether the file at ``path`` holds any of ``secrets`` (read in chunks, overlapping by
+    the longest secret, so a value across a chunk's end is found too)."""
+    secrets = [v for v in secrets if v]
+    if not secrets:
+        return False
+    keep = max(len(v) for v in secrets) - 1
+    tail = b""
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(SECRET_SCAN_BYTES)
+            if not chunk:
+                return False
+            data = tail + chunk
+            if any(v in data for v in secrets):
+                return True
+            tail = data[-keep:] if keep > 0 else b""
+
+
+class SecretGuard:
+    """The store, with each upload checked for the run's secrets. ``put_bytes`` (status,
+    state, sessions, logs) cuts them out; ``put_file`` (checkpoints, artifacts) refuses a file
+    that holds one, with a StoreError that names the object and never the value. Everything
+    else goes to the store as it is."""
+
+    def __init__(self, inner, secrets: list, log=None):
+        self.inner = inner
+        self.secrets = secrets       # the supervisor's list: filled in once they are read
+        self._log = log
+
+    def __repr__(self):
+        return repr(self.inner)
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def put_bytes(self, name: str, data: bytes) -> None:
+        clean = redact(data, self.secrets)
+        if clean != data and self._log is not None:
+            self._log(f"cut a secret out of {name} before uploading it")
+        self.inner.put_bytes(name, clean)
+
+    def put_file(self, name: str, path: str) -> None:
+        if file_holds(path, self.secrets):
+            raise SecretRefused(f"refused to upload {name}: it holds a secret (TRAINER_SECRETS)")
+        self.inner.put_file(name, path)
 
 
 # --- checkpoints -------------------------------------------------------------------------------
@@ -665,6 +751,33 @@ def check_run_config(cfg: dict) -> None:
         raise ValueError("run config: keep_checkpoints must be at least 1")
     if not isinstance(cfg.get("artifact_patterns") or [], list):
         raise ValueError("run config: artifact_patterns must be a list of file name patterns")
+    secrets = cfg.get("secrets") or []
+    if not isinstance(secrets, list):
+        raise ValueError("run config: secrets must be a list")
+    if secrets:
+        d = cfg.get("secrets_dir")
+        if not d:
+            raise ValueError("run config: secrets need secrets_dir")
+        real = os.path.realpath(d)
+        ck = os.path.realpath(cfg["checkpoint_dir"])
+        staging = os.path.realpath(cfg.get("staging_dir") or os.path.join(
+            os.path.dirname(ck.rstrip(os.sep)), ".pscloud-staging"))
+        for other in (ck, os.path.realpath(cfg["work_dir"]), staging):
+            if real == other or real.startswith(other.rstrip(os.sep) + os.sep) \
+                    or other.startswith(real.rstrip(os.sep) + os.sep):
+                raise ValueError(f"run config: secrets_dir {d} must be apart from the "
+                                 f"checkpoint, work and staging folders")
+        pats = list(cfg.get("artifact_patterns") or []) + [cfg["checkpoint_pattern"]]
+        names = set()
+        for e in secrets:
+            if not isinstance(e, dict) or not e.get("secret") or not e.get("file"):
+                raise ValueError("run config: each secret needs secret and file")
+            f = str(e["file"])
+            if "/" in f or f.startswith(".") or f in names \
+                    or any(fnmatch.fnmatch(f, p) for p in pats):
+                raise ValueError(f"run config: secret file {f!r} must be a plain, unique name "
+                                 f"that no artifact or checkpoint pattern matches")
+            names.add(f)
 
 
 # --- the supervisor ------------------------------------------------------------------------------
@@ -680,7 +793,12 @@ class Supervisor:
         if self.metadata is not None:
             self._apply_metadata()
         check_run_config(self.cfg)
-        self.store = store or make_store(self.cfg["store"], gcloud=self.cfg["gcloud"])
+        self.secrets: list[bytes] = []   # the values, once read (fetch_secrets)
+        self.secrets_dir = os.path.abspath(self.cfg["secrets_dir"]) \
+            if self.cfg.get("secrets") else None
+        self.store = SecretGuard(store or make_store(self.cfg["store"],
+                                                     gcloud=self.cfg["gcloud"]),
+                                 self.secrets, log=self.log)
         self.ckdir = os.path.abspath(self.cfg["checkpoint_dir"])
         self.work = os.path.abspath(self.cfg["work_dir"])
         self.staging = os.path.abspath(self.cfg.get("staging_dir") or os.path.join(
@@ -724,6 +842,8 @@ class Supervisor:
     # --- small helpers ---
 
     def log(self, msg: str) -> None:
+        if getattr(self, "secrets", None):
+            msg = redact(msg.encode("utf-8", "replace"), self.secrets).decode("utf-8", "replace")
         line = f"{iso(self.clock())} {msg}"
         print(line, file=sys.stderr, flush=True)
         try:
@@ -965,6 +1085,9 @@ class Supervisor:
         for r in self.cfg.get("reuse_artifacts") or []:
             other = self.store.sibling(r["run"])
             found = [(obj[len(ARTIFACTS):], size) for obj, size in other.list(ARTIFACTS)]
+            if any(n == BENCHMARK_MARK for n, _size in found):
+                raise BenchmarkReuse(f"reuse_artifacts names run {r['run']}, a benchmark run "
+                                 f"({BENCHMARK_MARK}): its files are never reused by another run")
             found = [(n, size) for n, size in found if "/" not in n and not is_temporary(n)
                      and fnmatch.fnmatch(n, r["pattern"])]
             if not found:
@@ -1034,6 +1157,8 @@ class Supervisor:
                          f"{time.time() - t0:.1f} s)")
                 return True
             except (StoreError, OSError) as e:
+                if isinstance(e, SecretRefused) and key is not None:
+                    self._art_uploaded[name] = key      # this version stays on the machine
                 with self.lock:
                     self.art["upload_failures"] += 1
                     self.art["last_error"] = str(e)[-500:]
@@ -1105,6 +1230,8 @@ class Supervisor:
                                  uploads=self.ckpt["uploads"] + 1, last_error=None)
             self.log(f"uploaded {obj} ({sst.st_size} bytes, {time.time() - t0:.1f} s)")
         except (StoreError, OSError) as e:
+            if isinstance(e, SecretRefused) and key is not None:
+                self._uploaded[name] = key              # this version stays on the machine
             with self.lock:
                 self.ckpt["upload_failures"] += 1
                 self.ckpt["last_error"] = str(e)[-500:]
@@ -1226,6 +1353,7 @@ class Supervisor:
     def _read_output(self, proc, log_path: str) -> None:
         with open(log_path, "ab") as log:
             for raw in iter(proc.stdout.readline, b""):
+                raw = redact(raw, self.secrets)
                 log.write(raw)
                 log.flush()
                 p = parse_progress(raw.decode("utf-8", "replace"))
@@ -1260,6 +1388,8 @@ class Supervisor:
         self.log(f"starting the trainer: {' '.join(cmd)}")
         env = dict(os.environ, PYTHONUNBUFFERED="1", PSCLOUD_RUN=str(self.cfg["run"]),
                    PSCLOUD_SESSION=str(self.session["session"]))
+        if self.secrets_dir:
+            env["PSCLOUD_SECRETS_DIR"] = self.secrets_dir
         with self.lock:
             if self.stop_reason is not None:
                 return -1
@@ -1300,6 +1430,71 @@ class Supervisor:
             self.proc = None
         self.log(f"the trainer exited with code {rc}")
         return rc
+
+    # --- secrets ---
+
+    def _access_secret(self, e: dict) -> bytes:
+        """The secret's latest version from Secret Manager, through gcloud. Its value only ever
+        travels through this process's pipe."""
+        cmd = list(self.cfg["gcloud"]) + ["secrets", "versions", "access",
+                                          str(e.get("version") or "latest"),
+                                          f"--secret={e['secret']}"]
+        if e.get("project"):
+            cmd.append(f"--project={e['project']}")
+        waits = list(self.cfg.get("secret_retry_seconds") or [])
+        for attempt in range(len(waits) + 1):
+            try:
+                p = subprocess.run(cmd, capture_output=True, timeout=120,
+                                   stdin=subprocess.DEVNULL)
+            except (OSError, subprocess.TimeoutExpired) as err:
+                why = str(err)
+            else:
+                if p.returncode == 0:
+                    return p.stdout
+                why = redact(p.stderr, self.secrets).decode("utf-8", "replace").strip()[-400:]
+            if attempt < len(waits) and self.stop_reason is None:
+                self.log(f"secret {e['secret']} not read, trying again in {waits[attempt]:g} s: "
+                         f"{why}")
+                time.sleep(float(waits[attempt]))
+            else:
+                raise SecretError(f"secret {e['secret']} could not be read from Secret Manager "
+                                  f"(gcloud secrets versions access): {why}")
+        raise SecretError(f"secret {e['secret']}: stopped")
+
+    def fetch_secrets(self) -> None:
+        """Each of ``secrets`` into ``secrets_dir``/FILE, owner only. The values are kept here
+        first, so nothing can be uploaded with one in it from then on."""
+        entries = self.cfg.get("secrets") or []
+        if not entries:
+            return
+        os.makedirs(self.secrets_dir, mode=0o700, exist_ok=True)
+        os.chmod(self.secrets_dir, 0o700)
+        for e in entries:
+            value = self._access_secret(e)
+            core = value.strip()
+            if len(core) < SECRET_MIN_BYTES:
+                raise SecretError(f"secret {e['secret']} is shorter than {SECRET_MIN_BYTES} "
+                                  f"bytes: too short to be kept out of the logs")
+            if core not in self.secrets:
+                self.secrets.append(core)
+            path = os.path.join(self.secrets_dir, e["file"])
+            tmp = os.path.join(self.secrets_dir, f".{e['file']}.tmp")
+            if os.path.lexists(tmp):
+                os.unlink(tmp)
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(value)
+            os.replace(tmp, path)
+        self.log(f"{len(entries)} secret(s) from Secret Manager in {self.secrets_dir} "
+                 f"(owner only, never uploaded)")
+
+    def forget_secrets(self) -> None:
+        """Delete the secret files (the values stay in memory, to clean the last uploads)."""
+        for e in self.cfg.get("secrets") or []:
+            try:
+                os.unlink(os.path.join(self.secrets_dir, e["file"]))
+            except OSError:
+                pass
 
     # --- the whole run ---
 
@@ -1343,7 +1538,20 @@ class Supervisor:
         if self.store.get_bytes(STOP_MARKER) is not None:
             return self._finish("stopped", "a stop was requested (python -m tools.cloud resume "
                                            "clears it)")
-        self._retry(self._init_checkpoints, "check the checkpoints")
+        try:
+            self.fetch_secrets()
+        except SecretError as e:
+            return self._finish("failed", str(e))
+        try:
+            return self._run_trainer_loop()
+        finally:
+            self.forget_secrets()
+
+    def _run_trainer_loop(self) -> int:
+        try:
+            self._retry(self._init_checkpoints, "check the checkpoints")
+        except BenchmarkReuse as e:
+            return self._finish("failed", str(e))
         threads = [threading.Thread(target=self._uploader, daemon=True),
                    threading.Thread(target=self._reporter, daemon=True)]
         for t in threads:

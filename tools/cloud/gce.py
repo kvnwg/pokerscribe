@@ -178,7 +178,9 @@ def create_command(s, zone: str, max_run_seconds: int, metadata: dict,
         f"--image-project={s.IMAGE_PROJECT}",
         f"--boot-disk-size={int(s.DISK_SIZE_GB)}GB",
         f"--boot-disk-type={s.DISK_TYPE}",
-        "--scopes=storage-rw",
+        # Secret Manager has no narrower scope than cloud-platform: with TRAINER_SECRETS the
+        # machine's service account (settings require one) is what limits it.
+        "--scopes=" + ("cloud-platform" if getattr(s, "trainer_secrets", None) else "storage-rw"),
         f"--labels={LABEL}={s.RUN_NAME}",
         f"--metadata={metadata_arg(metadata)}",
         f"--metadata-from-file=startup-script={startup_script}",

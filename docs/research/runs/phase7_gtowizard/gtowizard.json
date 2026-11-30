@@ -1,0 +1,17 @@
+{
+ "stage": "gtowizard",
+ "strategy": "/opt/pscloud/bundle/files/strategy-512000000.bps",
+ "tables": "/opt/pscloud/bundle/files/k200",
+ "leaf": {"deals": 16000000, "seed": 7, "lanes": 16, "part_nodes": 256, "parts": 34},
+ "gtowizard": {
+  "url": "https://researcher.gtowizard.com",
+  "hands": 20000,
+  "seed": 9300,
+  "threads": 8,
+  "min_interval": 0.5,
+  "segment_hands": 200,
+  "wait_for_reset_hours": 8,
+  "outage": {"waits_minutes": [1, 2, 4, 8, 15], "pause_after_minutes": 120},
+  "key_file": "gtowizard.key"
+ }
+}

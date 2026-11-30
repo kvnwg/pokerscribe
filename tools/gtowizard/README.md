@@ -404,11 +404,33 @@ Every hand is public and counts. Keep the first run tiny and look before going o
 | `limits.py` | The caps, the UTC windows, the ledger and the one-session lock |
 | `session.py` | The hand loop, resuming, lost replies, the check-or-fold rule, the log, results and stats |
 | `mock_server.py` | The local stand-in for the API, with knobs for errors, rate limits and caps |
+| `job.py` | The cloud run: the agent the Phase 7 checks chose, as `search serve` behind `SearchBot`, on a `tools/cloud` machine (below) |
 | `tests/` | The tests, against the mock over real HTTP on 127.0.0.1. Nothing in them can reach the real API |
 
 `tools/slumbot/protocol.py` gained two optional arguments for this package: who acts first after
 the flop (`parse_action(..., postflop_first=...)`) and the opponent's name in the per-street
 text. Slumbot's behaviour is unchanged.
+
+## The cloud job
+
+`job.py` plays the Phase 7 agent on a rented machine (the agent needs about 30 GB, more than the
+Mac has): `docs/research/runs/phase7_gtowizard/` (the runbook, the launch brief, the config and
+the settings example). It keeps the `tools/cloud` trainer contract and plays through
+`session.run_session` as it is, with `tools.slumbot.bots.SearchBot` as the bot.
+
+- It plays the checks run's `decision.json` agent and nothing else; the config can't name an
+  agent or an option.
+- The key comes from Google Secret Manager into an owner-only file in memory
+  (`TRAINER_SECRETS`, `tools/cloud/README.md`, "Secrets"); `GTOWIZARD_API_KEY` is read only
+  when no secrets folder is set (a run on this computer against the mock).
+- The caps are a pause: the day's is waited out on the machine, a later one writes
+  `paused.json` and the machine powers off. So do a 429, a hand the bot couldn't play, a
+  refused key and a long outage.
+- Its files carry the same marks as the hand log, its result says `"decides": null`, and its
+  folder holds `benchmark-only.json`, so no other run can reuse it.
+- `--accept-terms` is required, as for `play`.
+
+Tested against the mock with a fake `search` binary: `tests/test_benchmark_job.py`.
 
 ## Wiring up a real agent
 

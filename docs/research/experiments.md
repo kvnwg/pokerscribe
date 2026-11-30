@@ -3813,6 +3813,32 @@ reports the AIVAT bb/100 and its SE. The code stage (`search serve` behind `Sear
 plays `tools/gtowizard` as it is, the day's cap as a pause, the key from Secret Manager) is
 follow-up work. `runs/phase7_slumbot/README.md`, "The GTO Wizard Benchmark".
 
+### The GTO Wizard Benchmark: the code stage, built (30 Nov 2026)
+
+Built and tested with fakes only (the mock server, a fake `search`, a fake `gcloud`): no request
+to GTO Wizard, nothing launched, nothing spent. Nothing has been played; there is no key yet.
+`runs/phase7_gtowizard/` (the runbook `README.md`, the brief `LAUNCH.md`, `gtowizard.json`,
+`cloud-gtowizard.env.example`).
+
+- `tools/gtowizard/job.py`: the `gtowizard` stage, the only one it plays. `decision.json`'s
+  `slumbot_agent` as `search serve` behind `SearchBot`, through `session.run_session` as it is,
+  200 hands a log file, AIVAT bb/100, SE, 95% interval and by seat from each hand's
+  `aivat_score`, beside GTO Wizard's own figures. The caps are a pause: the day's is waited out
+  on the machine (up to 8 hours), a later one, a 429, a hand the bot couldn't play, a refused
+  key or a 2-hour outage write `paused.json` and power the machine off; `launch --force` goes
+  on. The small blind acting first after the flop ends the run (`refused`).
+- The fence, in code: every file marked `benchmark_only`, the result's `"decides": null`,
+  `benchmark-only.json` in the run folder (the supervisor fails a run that reuses such a run;
+  `tools/slumbot/job.py` refuses such a folder), no agent or option in the config.
+- `tools/cloud`: `TRAINER_SECRETS` (`SECRET:FILE`): Secret Manager into
+  `/run/pscloud-secrets/FILE` at every start, owner only, outside the run folder,
+  `PSCLOUD_SECRETS_DIR` for the trainer; the `cloud-platform` scope; `check` looks for the API
+  and the secret's version. The values are cut out of every log and status, and an upload that
+  holds one is refused. Tested with a trainer that tries to leak its secret every way it can.
+- The plan stands: Kevin's harness run with `checkcall` (2 hands, then 20), then 20,000 hands on
+  c4a-highmem-8, about 42 hours and $13. Cap proposed at $20 (`--max-run-duration` 232,335 s);
+  Kevin sets it.
+
 ### What was built for it (29 Nov 2026)
 
 - `search serve` (`engine/crates/search/src/serve.rs`): one decision a JSON line, the agent's

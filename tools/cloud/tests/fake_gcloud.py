@@ -3,7 +3,9 @@
 the file $FAKE_GCS_ROOT/<bucket>/<path>. It answers like gcloud does: the same output formats
 for ``ls -l``, "-" for stdin and stdout, and the same "matched no objects" errors.
 
-Implemented: storage cp SRC DST, storage cat URL..., storage ls [-l] URL, storage rm URL...
+Implemented: storage cp SRC DST, storage cat URL..., storage ls [-l] URL, storage rm URL...,
+and secrets versions access latest --secret=S [--project=P]: Secret Manager is the folder
+$FAKE_GCS_ROOT/secrets/<P or "-">/<S>, a missing secret fails as gcloud does (NOT_FOUND).
 Every call is appended to $FAKE_GCS_ROOT/calls.log.
 """
 import os
@@ -85,9 +87,24 @@ def ls(urls, long):
     return 0
 
 
+def secret(args):
+    flags = dict(a[2:].split("=", 1) for a in args if a.startswith("--") and "=" in a)
+    version = next((a for a in args if not a.startswith("--")), "latest")
+    path = os.path.join(ROOT, "secrets", flags.get("project", "-"), flags.get("secret", ""))
+    if version != "latest" or not os.path.isfile(path):
+        sys.stderr.write(f"ERROR: (gcloud.secrets.versions.access) NOT_FOUND: Secret "
+                         f"[{flags.get('secret')}] not found or has no versions.\n")
+        return 1
+    with open(path, "rb") as f:
+        sys.stdout.buffer.write(f.read())
+    return 0
+
+
 def main(argv):
     with open(os.path.join(ROOT, "calls.log"), "a") as f:
         f.write(" ".join(argv) + "\n")
+    if argv[:3] == ["secrets", "versions", "access"]:
+        return secret(argv[3:])
     if not argv or argv[0] != "storage":
         sys.stderr.write(f"fake gcloud: not implemented: {' '.join(argv)}\n")
         return 2
