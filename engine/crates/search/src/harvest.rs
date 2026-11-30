@@ -12,7 +12,7 @@
 //! A record ([`Pbs`]) holds what the data job needs to rebuild the leaf (the table, every
 //! action of the hand up to the leaf, the flop) and both players' ranges there over the
 //! 1,326 combos, scaled to a largest weight of 1. Records are written in fixed-size binary
-//! form ([`Pbs::write`], [`PBS_BYTES`]) that `tools/valuenet` reads with numpy.
+//! form ([`Pbs::write`], [`PBS_BYTES`]); `crate::netdata` reads them for `tools/valuenet`.
 
 use std::io::{Read, Write};
 use std::sync::Mutex;

@@ -234,8 +234,139 @@ fn the_data_job_stops_goes_on_and_writes_the_same_files_on_any_threads() {
     for ((name, x), (_, y)) in a.iter().zip(&b) {
         assert!(x == y, "{name} differs on 1 and 3 threads");
     }
-    std::fs::remove_dir_all(&dir).ok();
     std::fs::remove_dir_all(&dir1).ok();
+
+    // The trainer's arrays from the finished job.
+    the_trainers_arrays_are_the_jobs_files(&dir, &list, &examples);
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+/// `search::netdata` on a finished job: T's rows are the examples in the standard naming,
+/// a network's values at flop-end states are the flop search's, O1 reads every state with
+/// a table, and a damaged file is refused.
+fn the_trainers_arrays_are_the_jobs_files(dir: &std::path::Path, list: &[Pbs], examples: &[Example]) {
+    use search::netdata::{self, Work, META};
+    use search::netleaf::{LeafNet, LeafQuery, NetLeaves};
+    use valuenet::{Kind, Net, BOARD_AT, INPUTS, OUTPUTS, POT_AT};
+    let work = Work::open(dir).unwrap();
+    assert_eq!(work.prune, 0.001);
+    let ([train, test, noise], empty) = netdata::turn_rows(&work).unwrap();
+    let labelled = |e: &Example| (0..2).any(|q| (0..NUM_COMBOS).any(|h| e.has(q, h)));
+    assert_eq!(empty, examples.iter().filter(|e| !labelled(e)).count());
+    assert_eq!(noise.n, 2);
+    for (rows, set) in [(&train, SET_TRAIN), (&test, SET_TEST)] {
+        let es: Vec<&Example> = examples.iter().filter(|e| e.set == set && labelled(e)).collect();
+        assert_eq!(rows.n, es.len());
+        assert_eq!(rows.meta.len(), rows.n * META.len());
+        for (i, e) in es.iter().enumerate() {
+            let p = &list[e.index as usize];
+            let meta = &rows.meta[i * META.len()..(i + 1) * META.len()];
+            assert_eq!(
+                meta,
+                &[e.index as i64, e.set as i64, e.source as i64, e.turn as i64, e.iterations as i64,
+                  (e.exploitability as f64 * 1e6).round() as i64, p.origin as i64, p.key as i64]
+            );
+            let x = &rows.x[i * INPUTS..(i + 1) * INPUTS];
+            let y = &rows.y[i * OUTPUTS..(i + 1) * OUTPUTS];
+            let m = &rows.m[i * OUTPUTS..(i + 1) * OUTPUTS];
+            // Four board cards, each range adding up to 1, the pot's share.
+            assert_eq!(x[BOARD_AT..POT_AT].iter().filter(|&&b| b == 1.0).count(), 4);
+            assert_eq!(x[BOARD_AT..POT_AT].iter().filter(|&&b| b != 0.0).count(), 4);
+            assert_eq!(x[POT_AT], p.pot_share() as f32);
+            for q in 0..2 {
+                let t: f64 = x[q * NUM_COMBOS..(q + 1) * NUM_COMBOS].iter().map(|&v| v as f64).sum();
+                assert!((t - 1.0).abs() < 1e-5, "{t}");
+                // The labels are the example's, renamed: the same values, each where the
+                // input's range has weight.
+                let mut ours: Vec<f32> = (0..NUM_COMBOS)
+                    .filter(|&g| m[q * NUM_COMBOS + g] == 1)
+                    .map(|g| y[q * NUM_COMBOS + g])
+                    .collect();
+                let mut theirs: Vec<f32> = (0..NUM_COMBOS).filter(|&h| e.has(q, h)).map(|h| e.values[q][h]).collect();
+                ours.sort_by(f32::total_cmp);
+                theirs.sort_by(f32::total_cmp);
+                assert_eq!(ours, theirs);
+                for g in 0..NUM_COMBOS {
+                    let k = q * NUM_COMBOS + g;
+                    assert!(m[k] == 0 || x[k] > 0.0);
+                    assert!(m[k] == 1 || y[k] == 0.0);
+                }
+            }
+        }
+    }
+
+    // A T network's values at flop-end states, averaged over the turn card: F's labels.
+    let pool = harvest::read_file(&dir.join("pool-test.pbs")).unwrap();
+    assert!(!pool.is_empty());
+    let t = Arc::new(Net::random(Kind::Turn, &[16], 3));
+    let (v, rows) = netdata::net_rows(Arc::clone(&t), &pool, 0.001, 3).unwrap();
+    assert_eq!((v.len(), rows.n), (pool.len(), pool.len()));
+    // How many states go to the network at once changes nothing.
+    assert_eq!(netdata::net_rows(Arc::clone(&t), &pool, 0.001, 1).unwrap(), (v.clone(), rows.clone()));
+    let leaves = NetLeaves::new(Arc::clone(&t), 3).unwrap();
+    for (i, p) in pool.iter().enumerate() {
+        let r = pruned_ranges(p, 0.001);
+        let want = leaves.values(&[LeafQuery {
+            board: &p.flop, pot: p.pot as f64, behind: p.behind as f64, ranges: [&r[0], &r[1]],
+        }]);
+        for q in 0..2 {
+            let got: Vec<f64> = v[i][q].iter().map(|&x| x as f64).collect();
+            let w: Vec<f64> = want[0][q].iter().map(|&x| x as f32 as f64).collect();
+            assert_eq!(got, w, "state {i}");
+            // Labelled where the pruned range has weight.
+            let m = &rows.m[i * OUTPUTS + q * NUM_COMBOS..i * OUTPUTS + (q + 1) * NUM_COMBOS];
+            assert_eq!(m.iter().filter(|&&b| b == 1).count(), r[q].iter().filter(|&&x| x > 0.0).count());
+        }
+        let x = &rows.x[i * INPUTS..(i + 1) * INPUTS];
+        assert_eq!(x[BOARD_AT..POT_AT].iter().filter(|&&b| b == 1.0).count(), 3);
+        assert_eq!(rows.meta[i * META.len() + 3], 255);
+    }
+
+    // O1 with a made-up F: a line for each solved harvested test state with a table.
+    let f = Arc::new(Net::random(Kind::FlopEnd, &[16], 4));
+    let (lines, summary) = netdata::o1(&work, Arc::clone(&f)).unwrap();
+    let tables = valuedata::read_table_values(&dir.join("tables-test.tab")).unwrap();
+    let want: Vec<u32> = examples
+        .iter()
+        .filter(|e| e.set == SET_TEST && e.source == SOURCE_HARVESTED && labelled(e))
+        .filter(|e| tables.iter().any(|t| t.index == e.index))
+        .map(|e| e.index)
+        .collect();
+    assert!(!want.is_empty());
+    assert_eq!(lines.iter().map(|l| l["index"].as_u64().unwrap() as u32).collect::<Vec<_>>(), want);
+    assert_eq!(summary["states"], want.len());
+    for l in &lines {
+        let lanes: Vec<f64> = l["lanes"].as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect();
+        assert_eq!(lanes.len(), 16);
+        assert!(lanes.iter().all(|&x| x >= 0.0) && l["f"].as_f64().unwrap() >= 0.0);
+        assert_eq!(l["best_lane"].as_f64().unwrap(), lanes.iter().cloned().fold(f64::INFINITY, f64::min));
+        // Lane 0's error, worked out here from the files.
+        let e = examples.iter().find(|e| e.index as u64 == l["index"].as_u64().unwrap()).unwrap();
+        let p = &list[e.index as usize];
+        let target = flop_estimate(p, 0.001, e);
+        let r = pruned_ranges(p, 0.001);
+        let lane0 = tables.iter().find(|t| t.index == e.index && t.lane == 0).unwrap();
+        let mut err = 0.0;
+        for q in 0..2 {
+            let (mut s, mut w) = (0.0, 0.0);
+            for h in (0..NUM_COMBOS).filter(|&h| e.has(q, h)) {
+                s += r[q][h] * (lane0.values[q][h] as f64 - target[q][h]).powi(2);
+                w += r[q][h];
+            }
+            err += s / w / 2.0;
+        }
+        assert!((err - lanes[0]).abs() <= 1e-12 * err.max(1e-12), "{err} {}", lanes[0]);
+    }
+    // O1 takes an F network only.
+    assert!(netdata::o1(&work, t).is_err());
+
+    // A file that isn't the one the manifest lists is refused.
+    let shard = dir.join(valuedata::shard_name("shard", 0));
+    let mut bytes = std::fs::read(&shard).unwrap();
+    let at = bytes.len() / 2;
+    bytes[at] ^= 1;
+    std::fs::write(&shard, &bytes).unwrap();
+    assert!(Work::open(dir).is_err());
 }
 
 /// A limped pot checked through the flop, a few combos a player.

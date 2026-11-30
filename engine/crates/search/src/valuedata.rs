@@ -64,7 +64,8 @@
 //!
 //! **Files** are fixed-size records with a checksum (`crate::harvest::write_blob`): states
 //! ([`Pbs`], `PSPBS01`), examples ([`Example`], `PSVEX01`), table values ([`TableValues`],
-//! `PSTAB01`). `tools/valuenet` reads them with numpy.
+//! `PSTAB01`). `search netdata` (`crate::netdata`) turns them into the arrays
+//! `tools/valuenet` trains on.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -496,13 +497,10 @@ pub fn solve_example(
 /// (the turn's) and `settings` (the river's menu, the target and iterations), each combo's
 /// value at the root as a counterfactual value. A range left empty by the card gives an
 /// example with no combos and no iterations.
-pub fn solve_example_on(
-    menus: &Menus,
-    settings: &Settings,
-    p: &Pbs,
-    prune: f64,
-    turn: Card,
-) -> Result<Example, String> {
+/// The ranges at the root of example `p`'s turn with card `turn`: [`pruned_ranges`] with
+/// `prune`, the combos holding the card left out. The state solved, and the one a turn
+/// network is given (`crate::netdata`).
+pub fn example_ranges(p: &Pbs, prune: f64, turn: Card) -> [Vec<f64>; 2] {
     let mut ranges = pruned_ranges(p, prune);
     let m = 1u64 << turn;
     for r in ranges.iter_mut() {
@@ -512,6 +510,17 @@ pub fn solve_example_on(
             }
         }
     }
+    ranges
+}
+
+pub fn solve_example_on(
+    menus: &Menus,
+    settings: &Settings,
+    p: &Pbs,
+    prune: f64,
+    turn: Card,
+) -> Result<Example, String> {
+    let ranges = example_ranges(p, prune, turn);
     let board = [p.flop[0], p.flop[1], p.flop[2], turn];
     let start = p.state(&board);
     if start.street() != nlhe::Street::Turn {
@@ -730,22 +739,24 @@ pub fn random_pbs<B: Bucketer + Sync>(
 /// The leaf tables' values at harvested state `p` in each lane: for each player's combo
 /// `h`, `sum over h' of r(h') (s - 1/2)` over the other player's range `r` normalized to 1,
 /// the combos that share a card with `h` left out, `s` the combo's share of the pot in the
-/// cell of the two combos' flop buckets (the big blind's share, or 1 less it). `None` when
-/// the state has no abstract turn start with a table.
+/// cell of the two combos' flop buckets (the big blind's share, or 1 less it). The ranges
+/// are [`pruned_ranges`] with `prune`, the state the examples are solved in and a network is
+/// asked about. `None` when the state has no abstract turn start with a table.
 pub fn table_values<B: Bucketer + Sync>(
     bp: &Blueprint<B>,
     lt: &LeafTables,
     p: &Pbs,
+    prune: f64,
 ) -> Option<Vec<TableValues>> {
     if p.node < 0 {
         return None;
     }
     let t = lt.node(p.node as u32)?;
     let bucketer = bp.game().bucketer();
-    let dead = card_mask(&p.flop);
+    let ranges = pruned_ranges(p, prune);
     let live: [Vec<usize>; 2] = [0, 1].map(|q| {
         (0..NUM_COMBOS)
-            .filter(|&c| !blocked(c, dead) && p.ranges[q][c] > 0.0)
+            .filter(|&c| ranges[q][c] > 0.0)
             .collect()
     });
     let buckets: [Vec<usize>; 2] = [0, 1].map(|q| {
@@ -754,7 +765,7 @@ pub fn table_values<B: Bucketer + Sync>(
             .map(|&c| bucketer.bucket(combo_cards(c), &p.flop) as usize)
             .collect()
     });
-    let totals = [0, 1].map(|q| live[q].iter().map(|&c| p.ranges[q][c] as f64).sum::<f64>());
+    let totals = [0, 1].map(|q| live[q].iter().map(|&c| ranges[q][c]).sum::<f64>());
     let masks: [Vec<u64>; 2] = [0, 1].map(|q| {
         live[q]
             .iter()
@@ -784,7 +795,7 @@ pub fn table_values<B: Bucketer + Sync>(
                             };
                             let share = t.get(bb, sb, lane) as f64;
                             let mine = if q == 0 { share } else { 1.0 - share };
-                            v += p.ranges[o][g] as f64 * (mine - 0.5);
+                            v += ranges[o][g] * (mine - 0.5);
                         }
                         values[q][h] = (v / totals[o]) as f32;
                     }
@@ -1143,10 +1154,11 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
             .cloned()
             .collect();
         let (bp, lt) = (Arc::clone(&job.bp), Arc::clone(&tables));
+        let prune = config.solve.prune;
         let Some(rows) = job.unit(move || {
             tests
                 .par_iter()
-                .filter_map(|p| table_values(&bp, &lt, p))
+                .filter_map(|p| table_values(&bp, &lt, p, prune))
                 .collect::<Vec<_>>()
                 .concat()
         })?

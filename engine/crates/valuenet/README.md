@@ -39,7 +39,8 @@ hands the state can't tell apart get the same value.
 Little-endian: the 8 bytes `PSVNET1\n`, the header's length (u32), the header (JSON, `Header`),
 then each layer's weights (`[out][in]`, as PyTorch's `nn.Linear` holds them) and biases as f32.
 The header holds the format, the kind, the sizes, the hidden layers' widths (ReLU after each),
-the suit renaming's version, the sha256 of the training data's manifest ("" for an untrained
+the suit renaming's version, the sha256 of the description of its training arrays (`t.json` or
+the `.json` of `search netvalues`, which lead back to the data job's manifest; "" for an untrained
 network), the sha256 of the weights and a note. `Net::load` refuses a file whose format, sizes,
 suit renaming version, length or weights checksum doesn't match.
 
@@ -93,5 +94,21 @@ Cards are `rank * 4 + suit` (2c is 0, As is 51); a combo of cards `lo < hi` is
   every renaming of a state has the same standard naming.
 - `../search/tests/phase9.rs`: the agent with a network at the flop's leaves plays legal actions,
   and a network of the wrong kind is refused.
-- The comparison with PyTorch (the forward pass's outputs equal PyTorch's on 1,000 fixed inputs
-  to 1e-5) comes with `tools/valuenet`, which builds the network in PyTorch.
+- `src/npy.rs`: arrays read back as written, with a header numpy reads; the wrong type and a file
+  cut short are refused.
+- `src/lib.rs`, `standard_row`: every renaming of an example (board, ranges, values, mask) gives
+  the same training row, and a network answering the row's values gives the example's back.
+- `tools/valuenet/tests` (Python, PyTorch, the `valuenet` program): the forward pass's outputs
+  equal PyTorch's on 1,000 fixed inputs to 1e-5 (measured: at most 3e-8 apart, outputs of sd
+  0.06), the same on 1 and 3 threads; the engine reads PyTorch's file and PyTorch the engine's.
+
+## The `valuenet` program
+
+```
+valuenet info FILE                                     the header, as JSON
+valuenet forward --net FILE --inputs X.npy --out Y.npy [--threads T]
+valuenet random --kind flop_end|turn|river --hidden 64,64 --seed S --out FILE
+```
+
+`forward` runs the network as it is (the zero-sum layer included) on rows already in the
+standard naming, as `.npy` files (`src/npy.rs`).
