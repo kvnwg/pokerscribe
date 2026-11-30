@@ -3973,6 +3973,39 @@ the full run. Files: `runs/phase8/results/calibration/` (the job's JSON, `calibr
 Which file goes to the gate, now that the stop rule was met inside the calibration, and the full
 run's brief, are for the Phase 8 session; the full run's cap ($55) waits for Kevin.
 
+### The gate, part 1, built (30 Nov 2026, not run)
+
+Decided with the manager session before the gate ran, by the pre-registered rules
+(`runs/phase8/README.md`, section 4):
+
+- **The gate files: 16M, 64M, 256M and 1,024M; 1,024M certified.** The stop rule is first met at
+  1,024M, inside the calibration, and the gate's files end at the stop stage, as Phase 6's gate
+  used 512M though its calibration trained past it. 1,024M is the file Phase 8b and the app
+  use. No more training. The 2,048M and 4,096M files stay in the bucket; a later
+  pre-registration may use them.
+- **Amended before the gate ran (30 Nov 2026, the manager session): G3's middle checkpoint is
+  256M.** With four gate files, "the middle gate checkpoint" (reported, not judged) named two;
+  nothing judged changes.
+- **The gate in two parts, one cap.** Part 1: the AIVAT check, G1, G2 and G3 with their
+  repeats. Part 2, a later PR: G4 (B0 in the arena and on the held-out tables). Promotion needs
+  both parts to pass; part 1 alone decides nothing. **Kevin approved the $55 cap for both parts
+  on 30 Nov 2026** (relayed by Manager Fred); each part's run has its own `BUDGET_USD` inside
+  it, $15 for part 1 (in `cloud-gate1.env.example`), the other $40 for part 2.
+
+Built: `tools/phase8_gate/job.py` (the tools/cloud trainer contract, standard library only, with
+the calibration job's command runner), `runs/phase8/gate.json`, `cloud-gate1.env.example` (run
+`six-lean-1-gate1`, the four gate files reused from `six-lean-1`) and `LAUNCH_GATE1.md`. Before
+it measures anything, the job derives from the calibration's results (the repo's copies) what
+`gate.json` states and refuses on any difference: the gate files from `stages.jsonl`, N =
+46,000 on AIVAT or 96,000 on the plain figure from the sizing match, H = 1M hands a seat from
+the one-seat BR6 SE (1.98, not over 2); each gate file's size and sha256 are checked at every
+start. The one choice the plan left open: the reversed lineup (reported) takes G1's N and seed
+8101 (agreed by the manager session). Measured costs replace section 6's table: no training; part 1 about 5.5 h, about $8.30
+(the 11 matches take minutes at 245,000 hands a second; the 30 BR6 seats 5.15 h at 618 s
+each); part 2 estimated at about 5 h, $7.50; the gate about $16 of the $55. Tested on the
+calibration's fake engine (13 tests, and a settings test in `tools/cloud/tests`). Nothing
+launched and nothing spent.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
