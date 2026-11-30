@@ -3,11 +3,14 @@ metadata server, the fake gcloud for the bucket, and stubs for systemctl, apt-ge
 that write down how they were called."""
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import zipfile
 
 from tools.cloud import control
 
@@ -271,3 +274,105 @@ def test_a_python_trainer_gets_the_built_binary_as_its_engine(tmp_path):
     built = box.bucket / "bundle" / f"trainer-built-{m['version']}"
     assert "built trainer" in built.read_text()
     assert subprocess.run(["sh", "-n", str(bundle / "trainer")]).returncode == 0
+
+
+def python_trainer_settings(tmp_path, **over):
+    eng = tmp_path / "engine"
+    (eng / "crates" / "search" / "src").mkdir(parents=True, exist_ok=True)
+    (eng / "Cargo.toml").write_text("[workspace]\nmembers = [\"crates/*\"]\n")
+    (eng / "crates" / "search" / "src" / "main.rs").write_text("fn main() {}\n")
+    return make_settings(tmp_path, TRAINER_MODE="build", TRAINER_CARGO_BIN="search",
+                         TRAINER_CARGO_PACKAGE="search", ENGINE_DIR=str(eng),
+                         TRAINER_PYTHON_MODULE="tools.valuenet",
+                         TRAINER_PYTHON_PACKAGES="tools/valuenet", **over)
+
+
+def wheel(folder, name="pscloud_demo", version="1.0"):
+    """A small pure-Python wheel, and a package index (PEP 503 layout) in ``folder`` that
+    serves it; returns (the index's file:// URL, the wheel's sha256)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{name}-{version}-py3-none-any.whl"
+    files = {f"{name}/__init__.py": b"VALUE = 42\n",
+             f"{name}-{version}.dist-info/METADATA":
+                 f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n".encode(),
+             f"{name}-{version}.dist-info/WHEEL":
+                 b"Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n"}
+    record = ""
+    for n, b in files.items():
+        digest = base64.urlsafe_b64encode(hashlib.sha256(b).digest()).rstrip(b"=").decode()
+        record += f"{n},sha256={digest},{len(b)}\n"
+    record += f"{name}-{version}.dist-info/RECORD,,\n"
+    with zipfile.ZipFile(path, "w") as z:
+        for n, b in files.items():
+            z.writestr(n, b)
+        z.writestr(f"{name}-{version}.dist-info/RECORD", record)
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    page = folder / "simple" / name.replace("_", "-")
+    page.mkdir(parents=True, exist_ok=True)
+    (page / "index.html").write_text(f'<a href="{path.as_uri()}#sha256={sha}">{path.name}</a>\n')
+    return (folder / "simple").as_uri(), sha
+
+
+def test_a_python_trainer_without_pinned_wheels_installs_nothing(tmp_path):
+    s = python_trainer_settings(tmp_path)
+    assert s.problems(for_launch=True) == []
+    box = Sandbox(tmp_path, s)
+    m = box.publish()
+    assert "python_requirements" not in m and "python-requirements.txt" not in m["files"]
+    p = box.run()
+    assert p.returncode == 0, p.stderr
+    opt = box.root / "opt" / "pscloud"
+    assert 'exec /usr/bin/python3 -m tools.valuenet "$@"' in (opt / "bundle" / "trainer").read_text()
+    assert not (opt / "venv").exists() and "pinned Python wheels" not in p.stderr
+    assert box.log("apt.log") == []
+
+
+def test_pinned_wheels_are_installed_into_the_trainers_venv(tmp_path):
+    index, sha = wheel(tmp_path / "index")
+    req = tmp_path / "requirements.txt"
+    req.write_text(f"# pinned\npscloud-demo==1.0 \\\n    --hash=sha256:{sha}\n")
+    s = python_trainer_settings(tmp_path, TRAINER_PYTHON_REQUIREMENTS=str(req),
+                                TRAINER_PYTHON_INDEXES=index)
+    assert s.problems(for_launch=True) == []
+    box = Sandbox(tmp_path, s)
+    m = box.publish()
+    assert m["python_requirements"] == "python-requirements.txt"
+    assert m["python_indexes"] == [index] and "python-requirements.txt" in m["files"]
+    p = box.run()
+    assert p.returncode == 0, p.stderr
+    opt = box.root / "opt" / "pscloud"
+    assert (opt / "bundle" / "python-requirements.txt").read_text() == req.read_text()
+    wrapper = (opt / "bundle" / "trainer").read_text()
+    assert 'exec /opt/pscloud/venv/bin/python -m tools.valuenet "$@"' in wrapper
+    assert "export PSCLOUD_ENGINE_BIN=/opt/pscloud/bundle/engine-bin" in wrapper
+    # The venv has the wheel; the system Python doesn't.
+    got = subprocess.run([str(opt / "venv" / "bin" / "python"), "-c",
+                          "import pscloud_demo; print(pscloud_demo.VALUE)"], capture_output=True, text=True)
+    assert got.stdout.strip() == "42", got.stderr
+    assert "--require-hashes --no-deps --only-binary=:all:" in p.stderr
+    assert f"--index-url {index}" in p.stderr
+    assert "installed the pinned Python wheels" in p.stderr
+    assert (opt / "installed-version").read_text().strip() == m["version"]
+
+
+def test_a_wheel_that_doesnt_match_its_sha256_stops_the_setup(tmp_path):
+    index, sha = wheel(tmp_path / "index")
+    other = ("0" if sha[0] != "0" else "1") + sha[1:]
+    req = tmp_path / "requirements.txt"
+    req.write_text(f"pscloud-demo==1.0 --hash=sha256:{other}\n")
+    s = python_trainer_settings(tmp_path, TRAINER_PYTHON_REQUIREMENTS=str(req),
+                                TRAINER_PYTHON_INDEXES=index)
+    assert s.problems(for_launch=True) == []          # the file is well formed: pip finds out
+    box = Sandbox(tmp_path, s)
+    box.publish()
+    p = box.run()
+    assert p.returncode == 1, p.stderr
+    said = "a Python wheel does not match its pinned sha256 in python-requirements.txt"
+    assert said in p.stderr and "pip: " in p.stderr and "DO NOT MATCH THE HASHES" in p.stderr
+    state = json.loads((box.bucket / "state.json").read_text())
+    assert state["state"] == "failed" and said in state["detail"]
+    assert box.log("systemctl.log") == ["poweroff"]
+    logs = list((box.bucket / "logs").glob("startup-*.log"))
+    assert len(logs) == 1 and "DO NOT MATCH THE HASHES" in logs[0].read_text()
+    opt = box.root / "opt" / "pscloud"
+    assert not (opt / "venv").exists() and not (opt / "installed-version").exists()

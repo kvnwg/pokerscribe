@@ -195,8 +195,18 @@ How the trainer gets to the machine:
   Python module, such as `tools.slumbot.job`, run with `python3 -m` from the repo folders it
   imports (their `.py` files go into the bundle at the same paths under `python/`, tests left
   out). The built binary is installed as `/opt/pscloud/bundle/engine-bin`, and the module
-  finds it in `PSCLOUD_ENGINE_BIN`. Standard library only on the machine: nothing is installed
-  with pip.
+  finds it in `PSCLOUD_ENGINE_BIN`. Standard library only on the machine, unless
+  `TRAINER_PYTHON_REQUIREMENTS` is set.
+- `TRAINER_PYTHON_REQUIREMENTS` (optional, with `TRAINER_PYTHON_MODULE`; off when not set): a
+  file of wheels pinned by version and sha256, each line `name==version --hash=sha256:<64 hex>`
+  (no ranges, no options), such as `tools/valuenet/requirements-cloud.txt` (PyTorch 2.15.0's CPU
+  build and its dependencies for C4A: aarch64, Debian 12, CPython 3.11). It goes into the
+  bundle; at the first boot the machine makes a venv at `/opt/pscloud/venv` and installs exactly
+  these with `pip install --require-hashes --no-deps --only-binary=:all:` from
+  `TRAINER_PYTHON_INDEXES` (default PyTorch's CPU index, which CI uses, then PyPI), and the
+  module runs in that venv. A wheel whose sha256 doesn't match stops the setup with "a Python
+  wheel does not match its pinned sha256": the log goes to the bucket, the run is marked failed
+  and the machine powers off. `check` refuses a file with a line that isn't pinned so.
 - `REUSE_ARTIFACTS` (optional): artifacts of earlier runs in the same bucket, as `RUN:PATTERN`
   (such as `hu-phase7-512m:part-*.leafpart`). The supervisor puts the ones the disk lacks there
   before the trainer starts, as it does the run's own artifacts, and never uploads them to this
