@@ -8,6 +8,8 @@ from a copy of what tools/cloud ships."""
 from __future__ import annotations
 
 import copy
+import importlib
+import importlib.machinery
 import importlib.util
 import json
 import os
@@ -47,10 +49,20 @@ def real_stages() -> list:
 
 
 def module_file() -> str:
-    """The pokerscribe_engine module installed for the tests (python.yml builds it)."""
+    """The compiled pokerscribe_engine module installed for the tests (python.yml builds it),
+    the file the fake cargo "builds". pip installs it as a package (maturin's layout:
+    pokerscribe_engine/__init__.py around the compiled pokerscribe_engine.abi3.so), so the
+    file is the package's compiled module, never its __init__.py; a compiled module on its
+    own, as the job builds it, is the file itself."""
     spec = importlib.util.find_spec("pokerscribe_engine")
     assert spec is not None and spec.origin, "the Rust bindings are not installed"
-    return spec.origin
+    importlib.import_module("pokerscribe_engine")
+    compiled = tuple(importlib.machinery.EXTENSION_SUFFIXES)
+    for name in ("pokerscribe_engine.pokerscribe_engine", "pokerscribe_engine"):
+        path = getattr(sys.modules.get(name), "__file__", None) or ""
+        if path.endswith(compiled):
+            return path
+    raise AssertionError(f"no compiled pokerscribe_engine module under {spec.origin}")
 
 
 # --- the config ------------------------------------------------------------------------------------
@@ -427,16 +439,19 @@ def test_refusals(tmp_path):
 
 def test_the_bindings_are_built_once_and_checked(tmp_path):
     c, folder, env = setup(tmp_path / "a")
-    rc, _out, _err = run_job(c, folder, dict(env, FAKE_G4_FAIL="arena:8201"))
-    assert rc == 1
+    # The job stops at the sizing match's planted failure, so the bindings passed their check.
+    stopped = "b0-size: tools/b0_arena.py exited with status 3"
+    rc, _out, err = run_job(c, folder, dict(env, FAKE_G4_FAIL="arena:8201"))
+    assert rc == 1 and stopped in err, err
     builds = [x for x in calls(tmp_path / "a") if x["tool"] == "cargo"]
     assert len(builds) == 2
     rec = json.load(open(os.path.join(folder, g4.BINDINGS)))
     assert rec["artifact"] == "g4-pokerscribe_engine.abi3.so"
     # A new machine: the module comes back as an artifact; no source, no cargo, no build.
     shutil.rmtree(c["bindings"]["source"])
-    rc, _out, _err = run_job(c, folder, dict(env, FAKE_G4_FAIL="arena:8201"))
-    assert rc == 1 and len([x for x in calls(tmp_path / "a") if x["tool"] == "cargo"]) == 2
+    rc, _out, err = run_job(c, folder, dict(env, FAKE_G4_FAIL="arena:8201"))
+    assert rc == 1 and stopped in err, err
+    assert len([x for x in calls(tmp_path / "a") if x["tool"] == "cargo"]) == 2
     # A module that changed is refused.
     with open(os.path.join(folder, g4.module_name(c)), "ab") as f:
         f.write(b"x")
