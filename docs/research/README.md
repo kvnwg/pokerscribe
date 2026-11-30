@@ -16,6 +16,8 @@ depend on any one chat.
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
+| `RETROSPECTIVE.md` | Rule 4a to 4f in practice: how recordings of finished sessions are ingested, kept apart from live play, and coached from |
+| `PLATFORMS.md` | The largest poker platforms: their policies on recording, hand-history exports and third-party analysis, and the order we support them in |
 
 ## Rules
 
@@ -24,10 +26,44 @@ depend on any one chat.
 2. Bug fixes for things that are plainly wrong (a misread, folding when checking is free) don't need
    a simulation, but get a regression test.
 3. Recorded human or Pluribus actions are observations, never labels of correct play.
-4. All testing and automated play stay offline or in environments we own or are authorized to use.
-   Live coaching is permitted only where explicitly authorized by the platform, regardless of currency.
-   No unauthorized live assistance, auto-play on live sites, or detection evasion. The Slumbot API
-   and the GTO Wizard Benchmark count as environments we may use, subject to their terms.
+4. **Retrospective use and live use** (revised 30 Nov 2026 by Kevin, the project owner. The earlier
+   wording, "all testing and automated play stay offline or in environments we own or are
+   authorized to use, live coaching only where the platform explicitly authorizes it", did not
+   separate passive recording from real-time assistance.)
+   - **4a. Retrospective analysis is permitted.** OCR, video processing, screenshot analysis and
+     hand reconstruction from sessions that have ended, real-money footage included, when
+     (i) the footage comes from the person who played it (a client's own recording, or ours) and
+     they have consented to what we store and what we do with it; (ii) the use fits the platform's
+     terms as they apply to recording your own play and analysing it afterwards, checked per
+     platform in `PLATFORMS.md`; and (iii) nothing is done to hide the recording or the analysis
+     from the platform. Footage is not refused because it shows a real-money table, and that is
+     not permission either: source, intended use and platform terms are judged separately for
+     each platform and each use.
+   - **4b. Standalone, offline OCR development and testing is permitted.** The reader (the
+     `vision/` package and its test viewer) is developed and tested on its own, offline, on any
+     image or frame of a recording that meets 4a, on our own drawn tables, and in environments we
+     are authorized to use: you open a picture or a frame, and it shows what it recognized with
+     confidence scores and errors, scored against the truth when there is one. This includes
+     reading the interfaces of different platforms (GGPoker, PokerStars, WPT Global, 888poker,
+     partypoker and others). The workflow takes files only: no screen capture, no live feed, no
+     input to another program, and no coaching, strategy, automated play or wagering code in the
+     path. Its output is a documented data interface (`vision/README.md`, the frame schema) that
+     a retrospective coaching engine can read later.
+   - **4c. What the reader extracts:** cards, community boards, stack sizes, bets, positions, pot
+     sizes, and the historical player actions of a completed session.
+   - **4d. Post-game coaching.** Extracted data may go to the strategy engine after the session
+     has ended, for analysis, performance evaluation and personalized coaching.
+   - **4e. Still prohibited:** unauthorized real-time strategic assistance, automated wagering or
+     auto-play on live sites, and detection evasion. Live coaching (advice while a session is
+     being played) is permitted only where the platform explicitly authorizes it, regardless of
+     currency. Strategy testing and automated play stay offline or in environments we own or are
+     authorized to use; the Slumbot API and the GTO Wizard Benchmark count as such environments,
+     subject to their terms. `app/interact` keeps no backend for another program's window, the
+     system pointer or the keyboard (Kevin, 27 Nov: "Do not implement live poker client
+     integration or mechanisms designed to evade platform bot detection."); 4a does not change
+     that.
+   - **4f. Architecture.** Retrospective ingestion is kept apart from live play, and coaching
+     output is unavailable while a session is active: `RETROSPECTIVE.md`.
 
 ## Roadmap (26 Nov 2026)
 

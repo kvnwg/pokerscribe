@@ -14,8 +14,9 @@ Read any table without showing a wrong value. The targets stay those of `VISION_
 that reads more but shows more wrong values is rejected. Every step: same seed before and
 after, then a fresh seed.
 
-Material (Kevin, 30 Nov 2026): offline training and testing may use any screenshot, real-money
-clients included; live use stays under rule 4. Outside screenshots are kept in a private image
+Material (rule 4a and 4b, revised 30 Nov 2026): offline training and testing may use screenshots
+and recordings of any platform's tables, real-money ones included, with the player's consent and
+within the platform's terms (`PLATFORMS.md`); live use stays under rule 4e. Outside screenshots are kept in a private image
 set, not this repository, split by site (whole sites held out), with truth checked by a person
 (`VISION_TRAINING.md`, "The rules for training material"). What they show is also drawn on our
 own demo table, so each failure becomes a permanent test with exact answers.
@@ -83,7 +84,8 @@ needed less with every hand:
 ## Phase E: into the app
 
 1. A setting, **Model reader: off / when unsure / always**, off by default; needs a key;
-   sending pictures to the API follows rule 4 like reading them.
+   sending pictures to the API follows rule 4 like reading them, and a client's footage goes to
+   the API only with the client's consent.
 2. Saved reads carry both readings, so disagreements are the first thing looked at.
 3. **Gate to turn it on by default**: the targets above met on `wild` and the real set, repeated
    on a fresh seed, `tools/selftest.py` unchanged.

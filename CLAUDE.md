@@ -11,10 +11,17 @@ builds shared in chat on 26 Nov 2026).
 
 ## Ground rules
 
-- Rule 4 in `docs/research/README.md`: testing and automated play stay offline or in environments we
-  own or are authorized to use. No unauthorized live assistance, auto-play on live sites, or detection
-  evasion. Keep reader development platform-independent using authorized test inputs. Live coaching
-  is permitted only in environments that explicitly authorize it, regardless of currency.
+- Rule 4 in `docs/research/README.md` (revised 30 Nov 2026 by Kevin; read 4a to 4f there).
+  Retrospective analysis is permitted: OCR, video, screenshots and hand reconstruction from
+  completed sessions, real-money footage included, with the player's consent and within the
+  platform's terms (`docs/research/PLATFORMS.md`); the extracted data may go to the strategy engine
+  after the session for coaching. Footage is judged by its source, intended use and platform
+  terms, not by whether it shows real money. Still prohibited: unauthorized real-time strategic
+  assistance, automated wagering or auto-play on live sites, and detection evasion; live coaching
+  only where the platform explicitly authorizes it. Retrospective ingestion stays separate from
+  live play and coaching output is unavailable during an active session
+  (`docs/research/RETROSPECTIVE.md`). Automated play and strategy tests stay offline or in
+  environments we own or are authorized to use.
 - The baseline agent B0 (`docs/research/baseline_tuning.json`) is frozen and is the floor. A new
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
   simulation (`tools/compare.py`), LBR (local best response) wins less against it, and the result
@@ -54,6 +61,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `docs/research/`: roadmap (`README.md`), `KNOWLEDGE.md`, `experiments.md` (every run),
   `runs/` (raw scripts and logs).
 - `docs/research/MANAGER.md`: the manager session's state file and its token habits.
+- `docs/research/RETROSPECTIVE.md`, `docs/research/PLATFORMS.md`: coaching from recordings of finished
+  sessions (rule 4a to 4f), and which poker platforms allow what.
 - `tools/fetch_reads.py`, `tools/replay_reads.py`: Kevin's saved reads (see Reader work below).
 - `tools/selftest.py`: plays our demo table (`app/tests/demo_table.py`) and checks every read and
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
@@ -116,8 +125,9 @@ Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
-notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4). Currency symbols alone do not establish
-permission; verify authorization before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
+notes and `--replay` replays the newest. Saved reads from authorized environments (247 Free Poker, play
+money) are used as they come; recordings of finished real-money sessions are used under rule 4a
+(consent, platform terms checked in `PLATFORMS.md`). For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
 each picture), find the cause, fix it, add a regression test.
 
 Waiting for saved reads (some may already be fixed; confirm on 247):

@@ -5,9 +5,10 @@ An offline OCR and card regression test on two static synthetic tables
 `vision/tests/test_vision_fixtures.py`). Vision only: no strategy engine, no poker client, no
 screen capture.
 
-Kevin asked for this test on a screenshot from a real-money table. That screenshot isn't used:
-rule 4 keeps reader development on inputs from authorized environments, and a completed hand or
-a currency on screen doesn't change that. The fixtures reproduce what that kind of table shows,
+Kevin asked for this test on a screenshot from a real-money table. That screenshot wasn't used
+(29 Nov, under the earlier wording of rule 4). Since 30 Nov 2026 rule 4a would allow a screenshot
+of a completed hand from the player who made it, with their consent and within the platform's
+terms; these fixtures stay synthetic so they can live in the repository. The fixtures reproduce what that kind of table shows,
 drawn by our own demo table with invented names and no branding: round player pictures with
 card backs, "C$9.70" amounts with cents, "Total Pot" over the board and the pot by the chips, a
 three-card board, the dealer disc, your seat without cards; and the same look before the flop

@@ -6,7 +6,9 @@
 
 PokerScribe reads a poker table from your screen and turns it into clean, structured text. All image recognition happens locally on your Mac. If you choose an AI provider, the only thing it ever receives is that text: no screenshots, no player names, no site or app names, nothing about your computer.
 
-Built for practice with simulators, reviewing recorded sessions, and platforms that allow AI assistance. Most real-money poker sites prohibit real-time assistance software during play, so check a site's rules before using it there.
+Built for practice with simulators, reviewing and coaching from recordings of finished sessions (with the player's consent, within the platform's terms: `docs/research/PLATFORMS.md`), and platforms that allow AI assistance. Most real-money poker sites prohibit real-time assistance software during play, so check a site's rules before using it there. Live advice is only for tables that explicitly allow it; coaching on a recording waits until the session has ended (rule 4 in `docs/research/README.md`).
+
+One exception to "nothing but text leaves your Mac": the vision package's optional model reader (`vision/`, backend `vlm`, off by default and not used by the app) sends the picture itself to Anthropic's API. Use it only on pictures you or your client agreed to send, and remember that names on the screen go with it.
 
 ## Quick start: just tell me what to do
 

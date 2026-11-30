@@ -10,6 +10,7 @@ import numpy as np
 from .config import VisionConfig
 from .interfaces import Backend, BackendOutput
 from .schema import Detection, ElementType, FrameResult, Status
+from .derive import derive
 from .validation import validate
 
 
@@ -70,6 +71,15 @@ class VisionEngine:
                 if b.x + b.w <= 0 or b.y + b.h <= 0 or b.x >= W or b.y >= H:
                     d.errors.append("bbox outside the image")
             frame.detections.append(d)
+        if self.config.derive:
+            try:
+                for k, d in enumerate(derive(frame)):
+                    d.id = f"{d.type.value}-d{k}"
+                    d.timestamp = now
+                    self._apply_threshold(d)
+                    frame.detections.append(d)
+            except Exception as exc:  # derived values are a convenience: never lose the read for them
+                frame.warnings.append(f"derived elements skipped: {type(exc).__name__}: {exc}")
         if self.config.validate:
             t = time.perf_counter()
             frame.checks = validate(frame)

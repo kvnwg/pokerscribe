@@ -35,6 +35,8 @@ class MockBackend:
             frame = FrameResult.from_dict(frame)
         dets = []
         for d in frame.detections:
+            if d.source == "derived":  # the engine derives these again from what is replayed
+                continue
             d = copy.deepcopy(d)
             if d.value is None and d.guess is not None:  # undo the engine's threshold
                 d.value, d.guess = d.guess, None

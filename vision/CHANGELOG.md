@@ -3,7 +3,16 @@
 Versions follow semantic versioning (`pokerscribe_vision/version.py`). The frame format has
 its own version, `pokerscribe.vision.frame/1`, which changes only when the JSON shape breaks.
 
-## Unreleased
+## 0.2.0 (30 Nov 2026)
+
+- Derived elements `betting_round` (from the board-card count) and `position` per seat (from the
+  dealer button and the occupied seats); `derive=False` in the config turns them off. Scored
+  against the truth as two new categories.
+- `FrameResult.summary()`: the documented flat view for integration (round, hero cards, board,
+  pot, blinds, dealer, acting seat, buttons, seats with position, unknowns, errors).
+- Test window: `python -m pokerscribe_vision view [picture-or-recording] [--truth t.json]` and
+  `vision/viewer.sh`. Shows the frame with boxed detections beside the read, with confidence,
+  errors, checks, timings, a score when a truth is given, and the JSON. Files only, offline.
 
 - Backend `vlm`: a vision-language model (Claude, through Anthropic's API) reads the table and
   answers in a fixed JSON shape; values it marks unsure stay guesses, bad card codes are

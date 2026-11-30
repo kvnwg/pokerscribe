@@ -130,3 +130,55 @@ def test_config_round_trip_and_checks(tmp_path):
         VisionConfig(ocr_engine="magic")
     with pytest.raises(ValueError):
         VisionConfig(type_thresholds={"pot": 2})
+
+
+# ---------------------------------------------------------------- derived elements
+from pokerscribe_vision.derive import positions, round_of  # noqa: E402
+
+
+@pytest.mark.parametrize("n,dealer,want", [
+    (2, 0, {0: "BTN", 1: "BB"}),
+    (3, 1, {1: "BTN", 2: "SB", 0: "BB"}),
+    (6, 5, {5: "BTN", 0: "SB", 1: "BB", 2: "UTG", 3: "HJ", 4: "CO"}),
+    (6, 2, {2: "BTN", 3: "SB", 4: "BB", 5: "UTG", 0: "HJ", 1: "CO"}),
+    (9, 0, {0: "BTN", 1: "SB", 2: "BB", 3: "UTG", 4: "UTG+1", 5: "MP", 6: "LJ", 7: "HJ", 8: "CO"}),
+])
+def test_positions_run_clockwise_from_the_button(n, dealer, want):
+    assert positions(list(range(n)), dealer) == want
+
+
+def test_positions_skip_empty_seats_and_need_the_button_on_a_seat():
+    assert positions([0, 2, 5], 2) == {2: "BTN", 5: "SB", 0: "BB"}
+    assert positions([0, 2, 5], 3) == {}
+
+
+@pytest.mark.parametrize("cards,want", [(0, "preflop"), (3, "flop"), (4, "turn"), (5, "river"), (1, None), (2, None)])
+def test_round_from_board_size(cards, want):
+    assert round_of(cards) == want
+
+
+def test_derived_round_and_positions_in_a_read():
+    frame = read(table_dets())
+    assert frame.value("betting_round") == "flop"
+    assert frame.value("dealer_button") is not None
+    pos = {d.seat: d.value for d in frame.of_type("position")}
+    assert set(pos) == {0, 1} and set(pos.values()) == {"BTN", "BB"}
+    s = frame.summary()
+    assert s["betting_round"] == "flop" and s["board"] == ["2c", "7d", "Js"]
+    assert {x["seat"]: x["position"] for x in s["seats"]} == pos
+    assert all(d.source == "derived" for d in frame.of_type("betting_round"))
+
+
+def test_an_unreadable_board_card_makes_the_round_unknown():
+    dets = table_dets()
+    dets[next(i for i, d in enumerate(dets) if d.type.value == "board_card")].confidence = 0.2
+    frame = read(dets)
+    assert frame.value("betting_round") is None
+    assert frame.of_type("betting_round")[0].errors
+
+
+def test_derived_values_can_be_switched_off_and_a_bad_value_cannot_break_the_read():
+    assert read(table_dets(), VisionConfig(derive=False)).of_type("betting_round") == []
+    bad = table_dets() + [det("dealer_button", "two", seat=None)]
+    frame = read(bad)
+    assert frame.value("betting_round") == "flop" and not frame.errors

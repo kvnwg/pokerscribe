@@ -7,9 +7,10 @@ audit he asked for first, the design that came out of it, the baseline measured 
 change, and the roadmap. The package is `vision/` (`vision/README.md`); version 0.1.0 wraps
 the reader that exists and changes nothing in it.
 
-Scope stays under rule 4 (`docs/research/README.md`): the package reads only pictures it is
-handed (our own synthetic tables, fixtures, Kevin's saved reads from authorized tables). It
-captures nothing and sends no input.
+Scope stays under rule 4 (`docs/research/README.md`, as revised 30 Nov 2026): the package reads
+only pictures it is handed (our own synthetic tables, fixtures, saved reads from authorized
+tables, and recordings of finished sessions that meet rule 4a: the player's consent, the
+platform's terms). It captures nothing and sends no input.
 
 ## 1. Current architecture
 
@@ -189,7 +190,9 @@ nothing read is `None`, a failed check marks the detection `invalid`.
 - **The strategy engine is not needed for the vision tests**, and is not loaded by them (tested).
 - **Authorization.** Rule 4 is enforced by what the code cannot do, not by a runtime check: there
   is no screen capture or input backend in the package (none in `app/interact` either), and
-  capture stays in `app/capture`, the app's boundary. Every frame carries a `source` record from
+  capture stays in `app/capture`, the app's boundary. Where a frame came from (a recording's
+  `source`, with its consent record) is the caller's to state; `docs/research/RETROSPECTIVE.md`
+  says how the coaching side refuses a session that is still active. Every frame carries a `source` record from
   its caller (the benchmark marks its pictures `{"kind": "synthetic"}`), so a consumer can tell
   where a read came from. End-to-end tests run on our own demo table only.
 - **Migration path for the app**, when wanted: replace `self.recognizer().recognize(img)` with

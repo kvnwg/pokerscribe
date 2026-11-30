@@ -2,6 +2,7 @@
 
     python -m pokerscribe_vision read IMAGE [--backend classic] [--config cfg.json]   # FrameResult JSON
     python -m pokerscribe_vision diagnose IMAGE --out DIR [--truth truth.json]         # HTML report
+    python -m pokerscribe_vision view [IMAGE-OR-VIDEO] [--truth truth.json]            # test window
     python -m pokerscribe_vision schema                                                # the JSON Schema
     python -m pokerscribe_vision version
 """
@@ -43,6 +44,10 @@ def main(argv=None) -> int:
             p.add_argument("--truth", help="truth JSON for this image (evaluation.py)")
         else:
             p.add_argument("--no-text", action="store_true", help="leave out the raw OCR lines")
+    v = sub.add_parser("view", help="open the test window (needs PySide6)")
+    v.add_argument("path", nargs="?", help="a picture or a recording")
+    v.add_argument("--truth", help="truth JSON to score the read against")
+    v.add_argument("--backend", default="classic")
     sub.add_parser("schema")
     sub.add_parser("version")
     args = ap.parse_args(argv)
@@ -53,6 +58,10 @@ def main(argv=None) -> int:
     if args.command == "schema":
         print(SCHEMA_PATH.read_text())
         return 0
+    if args.command == "view":
+        from .viewer import main as view_main
+
+        return view_main(backend=args.backend, path=args.path, truth=args.truth)
     engine = _engine(args)
     if args.command == "read" and args.no_text:
         engine.config.include_text = False

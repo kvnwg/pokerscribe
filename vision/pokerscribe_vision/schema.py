@@ -43,6 +43,8 @@ class ElementType(str, Enum):
     ACTION_BUTTON = "action_button"  # value: {"kind": str, "amount": float|None}
     HAND_ID = "hand_id"  # value: digits as str
     PLAYER_PICTURE = "player_picture"  # value: None; a round avatar, bbox only
+    BETTING_ROUND = "betting_round"  # value: "preflop", "flop", "turn" or "river" (derived from the board)
+    POSITION = "position"  # value: "BTN", "SB", "BB", "UTG", ... (derived from the dealer button and the seats)
 
 
 ELEMENT_TYPES = [t.value for t in ElementType]
@@ -50,7 +52,8 @@ SEAT_STATES = ["in_hand", "folded", "all_in", "sitting_out"]
 ACTION_KINDS = ["fold", "check", "call", "bet", "raise", "all-in"]
 # element types that belong to one seat: their detection carries `seat`
 SEAT_ELEMENTS = {ElementType.SEAT, ElementType.PLAYER_NAME, ElementType.STACK, ElementType.BET,
-                 ElementType.SEAT_STATE, ElementType.LAST_ACTION}
+                 ElementType.SEAT_STATE, ElementType.LAST_ACTION, ElementType.POSITION}
+BETTING_ROUNDS = ["preflop", "flop", "turn", "river"]
 
 
 class Status(str, Enum):
@@ -208,6 +211,42 @@ class FrameResult:
     @property
     def seats(self) -> List[int]:
         return sorted({d.value for d in self.of_type(ElementType.SEAT) if d.value is not None})
+
+    def summary(self) -> dict:
+        """The table as plain data: what was read, with None for anything unknown. This is the
+        documented hand-over for code that consumes a read (vision/README.md, "Data interface");
+        the full per-detection JSON (`to_dict`) stays the place for confidences and errors."""
+        known = lambda t: [d.value for d in self.of_type(t) if d.known]  # noqa: E731
+        pot = next((d for d in self.of_type(ElementType.POT) if d.known), None)
+        seats = []
+        for i in self.seats:
+            def one(t, i=i):
+                ds = [d for d in self.for_seat(i, t) if d.known]
+                return ds[0].value if len(ds) == 1 else None
+            seat_d = next((d for d in self.of_type(ElementType.SEAT) if d.value == i), None)
+            seats.append({"seat": i, "is_hero": bool(seat_d and seat_d.attributes.get("is_hero")),
+                          "name": one(ElementType.PLAYER_NAME), "position": one(ElementType.POSITION),
+                          "stack": one(ElementType.STACK), "bet": one(ElementType.BET),
+                          "state": one(ElementType.SEAT_STATE), "last_action": one(ElementType.LAST_ACTION)})
+        return {
+            "betting_round": self.value(ElementType.BETTING_ROUND),
+            "hero_cards": known(ElementType.HERO_CARD),
+            "board": known(ElementType.BOARD_CARD),
+            "shown_cards": known(ElementType.SHOWN_CARD),
+            "pot": None if pot is None else {"amount": pot.value, "includes_bets": pot.attributes.get("includes_bets")},
+            "blinds": self.value(ElementType.BLINDS),
+            "dealer_seat": self.value(ElementType.DEALER_BUTTON),
+            "acting_seat": self.value(ElementType.ACTING_SEAT),
+            "hero_to_act": self.value(ElementType.HERO_TO_ACT),
+            "buttons": known(ElementType.ACTION_BUTTON),
+            "hand_id": self.value(ElementType.HAND_ID),
+            "seats": seats,
+            "unknown": [{"type": d.type.value, "seat": d.seat, "guess": d.guess, "status": d.status.value}
+                        for d in self.detections if d.value is None and d.type not in (
+                            ElementType.TEXT, ElementType.PLAYER_PICTURE)],
+            "valid": self.valid,
+            "errors": list(self.errors),
+        }
 
     # ------------------------------------------------------------ JSON
     def to_dict(self, include_debug: bool = True) -> dict:

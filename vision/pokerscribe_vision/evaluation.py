@@ -35,11 +35,13 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from .derive import positions, round_of
 from .schema import Detection, ElementType, FrameResult
 
 OUTCOMES = ("correct", "incorrect", "missed", "false_positive")
 CATEGORIES = ("seat", "player_name", "stack", "bet", "seat_state", "hero_card", "board_card", "shown_card",
-              "pot", "blinds", "dealer_button", "acting_seat", "hero_to_act", "action_button", "hand_id")
+              "pot", "blinds", "dealer_button", "acting_seat", "hero_to_act", "action_button", "hand_id",
+              "betting_round", "position")
 
 
 @dataclass
@@ -316,6 +318,17 @@ def score_frame(frame: FrameResult, truth: dict) -> Score:
     _score_multiset(score, "action_button", frame.of_type(ElementType.ACTION_BUTTON), truth_buttons, button_eq)
     _score_single(score, "hand_id", _one(frame, ElementType.HAND_ID), truth.get("hand_id"),
                   eq=lambda a, b: re.sub(r"\D", "", str(a)) == re.sub(r"\D", "", str(b)))
+
+    # derived elements, against what the truth's board and button give (derive.py)
+    rnd = round_of(len(truth.get("board", [])))
+    if rnd is not None:
+        _score_single(score, "betting_round", _one(frame, ElementType.BETTING_ROUND), rnd)
+    if truth.get("dealer_seat") is not None:
+        tpos = positions([t["index"] for t in tseats if t.get("state") != "sitting_out"], int(truth["dealer_seat"]))
+        for t in tseats:
+            if t["index"] in tpos and by_truth.get(t["index"]) is not None:
+                _score_single(score, "position", _one(frame, ElementType.POSITION, by_truth[t["index"]]),
+                              tpos[t["index"]], seat=t["index"])
     return score
 
 

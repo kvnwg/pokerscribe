@@ -21,7 +21,8 @@ It can drive three things, all inside the Python process that runs it:
 It can't drive anything else: no other program's window, no browser, no poker client, not
 even play-money 247 (rule 4 in `docs/research/README.md`; Kevin, 27 Nov: "Do not implement
 live poker client integration or mechanisms designed to evade platform bot detection."). There
-is no pointer movement of any kind and no backend for the system pointer or keyboard.
+is no pointer movement of any kind and no backend for the system pointer or keyboard. The
+30 Nov 2026 revision of rule 4 (retrospective analysis of recordings) does not change this.
 
 How that is enforced in code, not by convention:
 

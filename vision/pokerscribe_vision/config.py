@@ -21,6 +21,9 @@ class VisionConfig:
     include_text: bool = True
     # Keep intermediate results in FrameResult.debug (card candidates, OCR boxes, circles).
     debug: bool = False
+    # Add the derived elements (betting round from the board, positions from the dealer button
+    # and the seats): derive.py. They are computed from what was read, never read from the picture.
+    derive: bool = True
     # Run the consistency checks (validation.py) and mark failing detections invalid.
     validate: bool = True
     # "auto", "rapidocr", "apple_vision", "tesseract", or "none" (cards and shapes only).

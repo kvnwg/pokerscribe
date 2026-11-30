@@ -6,7 +6,7 @@ type, a value, a box, a confidence, a timestamp, a validation status and its err
 
 The package reads only the pictures it is handed. It captures no screen, clicks nothing and
 sends nothing anywhere; where pictures come from, and whether reading them is allowed, is
-decided by the program that calls it (PokerScribe's rule 4, `docs/research/README.md`). It
+decided by the program that calls it (PokerScribe's rule 4, `docs/research/README.md`: recordings of finished sessions with the player's consent and within the platform's terms; never a live table that doesn't authorize it). It
 has no dependency on the strategy side of PokerScribe (advice, solvers, the Rust engine), and
 its core needs only numpy.
 
@@ -48,6 +48,31 @@ python -m pokerscribe_vision diagnose table.png --out report/ --truth truth.json
 ```bash
 python -m pokerscribe_vision schema
 ```
+
+## Test window
+
+```
+./vision/viewer.sh [picture-or-recording] [--truth truth.json]
+python -m pokerscribe_vision view picture.png --truth truth.json --backend classic
+```
+
+The frame sits on the left with every detection boxed (green read, orange low confidence, grey
+unreadable, red failed a check; click a box to jump to its row). On the right: **Table** (round,
+pot, blinds, dealer, acting seat, hero and board cards, buttons), **Seats** (name, position,
+stack, bet, state, last action, each with its confidence), **Detections**, **Problems** (errors,
+failed checks, untrusted values, and with a truth every mistake), **Score** and **JSON**. A
+recording opens with a slider; each frame is read when you stop. It reads files only: no screen
+capture, no live feed, no input to any program, no coaching or strategy (rule 4b).
+
+## Data interface for integration
+
+`frame.summary()` is the flat dictionary a later program (the retrospective coaching engine,
+`docs/research/RETROSPECTIVE.md`) reads; the full typed result is `frame.to_dict()` (schema
+`pokerscribe.vision.frame/1`). Keys: `betting_round`, `hero_cards`, `board`, `shown_cards`, `pot`
+(`amount`, `includes_bets`), `blinds`, `dealer_seat`, `acting_seat`, `hero_to_act`, `buttons`,
+`hand_id`, `seats` (each: `seat`, `is_hero`, `name`, `position`, `stack`, `bet`, `state`,
+`last_action`), `unknown` (what could not be read), `valid`, `errors`. A value that did not pass
+the confidence threshold is `null`, never a guess.
 
 ## Public API
 

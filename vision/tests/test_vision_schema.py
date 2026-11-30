@@ -83,4 +83,4 @@ def test_queries():
     assert frame.values("board_card") == ["2c", "7d", "Js"]
     assert frame.value("stack", seat=1) == 180.0
     assert frame.seats == [0, 1]
-    assert [d.type.value for d in frame.for_seat(1)] == ["seat", "player_name", "stack", "bet", "seat_state"]
+    assert [d.type.value for d in frame.for_seat(1)] == ["seat", "player_name", "stack", "bet", "seat_state", "position"]

@@ -34,13 +34,14 @@ furthest off (1.1% wrong among shown on held-out fonts, about 60% shown).
 
 ## The rules for training material
 
-- **Offline training and testing may use any screenshot** (Kevin, 30 Nov 2026): tables we draw,
-  Kevin's saved reads, and screenshots of any client found or collected, real-money sites
-  included. They are used only offline, to train and measure the reader; this changes nothing
-  about live use, which stays under rule 4 (`docs/research/README.md`): no assistance at a
-  live table that doesn't authorize it.
-- **Outside screenshots stay out of this repository**: they belong to the sites or the people
-  who took them. They live in a private image set (`docs/research/runs/vision/` records only
+- **Training and testing use permitted pictures** (rule 4a and 4b, revised 30 Nov 2026):
+  tables we draw, Kevin's saved reads, and screenshots or recordings of any platform's tables,
+  real-money ones included, when the player who made them has consented and the platform's terms
+  allow recording your own play and analysing it afterwards (`PLATFORMS.md`). Real money on the
+  picture is neither a reason to refuse it nor permission. This is offline work: nothing here
+  gives live assistance, which stays under rule 4e.
+- **Outside screenshots stay out of this repository**: they belong to the people who took them
+  (their consent covers our use, not publication) and show other players' names. They live in a private image set (`docs/research/runs/vision/` records only
   the scores), each with its source and its truth file. The demo tables stay drawn from
   scratch, never copying one site's artwork.
 - **Split by site, not by picture**: whole sites are held out. A reader tuned on one picture of
@@ -122,7 +123,7 @@ For every component, the same loop:
   on the `unseen` suite. The two weakest today: card backs at low contrast and the acting seat
   off the demo colours (`VISION_ENGINE.md`, weaknesses 2 and 4).
 
-## A new table, step by step (authorized environments only)
+## A new table, step by step (rule 4a or an authorized environment)
 
 1. Kevin presses "Save last reads" on the table (247 Free Poker, or a site that authorizes it).
 2. `python tools/replay_reads.py "<folder>"` and `python -m pokerscribe_vision diagnose

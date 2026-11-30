@@ -12,7 +12,8 @@ guess. A card code that isn't a card becomes unreadable. Nothing is filled in.
 
 The package's rules hold here too: this backend reads only the image it is handed. Where
 pictures come from, and whether sending them to an API is allowed, is the caller's decision
-(PokerScribe's rule 4). The API key comes from the environment (ANTHROPIC_API_KEY or an
+(PokerScribe's rule 4; sending a client's footage to the API needs the client's consent, and
+names on the screen go with it). The API key comes from the environment (ANTHROPIC_API_KEY or an
 `ant auth login` profile), never from the code.
 
 Usage and cost are counted on the backend object (`usage`, `cost_usd()`), for the benchmark.
