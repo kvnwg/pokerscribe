@@ -123,6 +123,50 @@ def test_reuse_artifacts_and_a_python_trainer_are_checked(tmp_path):
         assert said in probs, (over, probs)
 
 
+
+def test_pinned_python_wheels_are_checked(tmp_path):
+    eng = tmp_path / "engine"
+    eng.mkdir()
+    (eng / "Cargo.toml").write_text("[workspace]\n")
+    py = dict(TRAINER_MODE="build", TRAINER_CARGO_BIN="search", ENGINE_DIR=str(eng),
+              TRAINER_PYTHON_MODULE="tools.valuenet", TRAINER_PYTHON_PACKAGES="tools/valuenet")
+    # The repo's file for the cloud machine: every wheel pinned, torch's CPU build first.
+    ok = make_settings(tmp_path, TRAINER_PYTHON_REQUIREMENTS="tools/valuenet/requirements-cloud.txt", **py)
+    assert ok.problems() == []
+    assert ok.TRAINER_PYTHON_INDEXES == ["https://download.pytorch.org/whl/cpu", "https://pypi.org/simple"]
+    wheels, wrong = settings.pinned_requirements(ok.python_requirements())
+    assert wrong == [] and wheels[0][:2] == ("torch", "2.15.0+cpu")
+    names = {w[0] for w in wheels}
+    assert {"numpy", "sympy", "networkx", "jinja2", "fsspec", "filelock", "typing-extensions"} <= names
+    assert all(len(w[2]) == 1 and len(w[2][0]) == 64 for w in wheels)
+    # Off by default: nothing to install.
+    assert make_settings(tmp_path, **py).python_requirements() is None
+    h = "a" * 64
+
+    def problems(text, **over):
+        f = tmp_path / "req.txt"
+        f.write_text(text)
+        return " | ".join(make_settings(tmp_path, **{**py, "TRAINER_PYTHON_REQUIREMENTS": str(f), **over})
+                          .problems())
+
+    assert problems(f"x==1.0 --hash=sha256:{h}  # a comment\ny==2 \\\n  --hash=sha256:{h}\n") == ""
+    for text, said in ((f"x>=1.0 --hash=sha256:{h}\n", "not name==version"),
+                       ("x==1.0\n", "not name==version"),
+                       ("x==1.0 --hash=sha256:abc\n", "not name==version"),
+                       (f"x==1.0 --hash=md5:{h[:32]}\n", "not name==version"),
+                       (f"--index-url https://example.org/simple\nx==1 --hash=sha256:{h}\n", "no options"),
+                       (f"x==1 --hash=sha256:{h}\nX==2 --hash=sha256:{h}\n", "listed twice"),
+                       ("# nothing\n", "lists no wheels")):
+        assert said in problems(text), (text, problems(text))
+    assert "not an https:// index" in problems(f"x==1 --hash=sha256:{h}\n",
+                                               TRAINER_PYTHON_INDEXES="http://example.org/simple")
+    assert "does not exist" in " | ".join(make_settings(
+        tmp_path, **py, TRAINER_PYTHON_REQUIREMENTS=str(tmp_path / "none.txt")).problems())
+    no_module = {k: v for k, v in py.items() if k not in ("TRAINER_PYTHON_MODULE", "TRAINER_PYTHON_PACKAGES")}
+    assert "TRAINER_PYTHON_MODULE is not" in " | ".join(make_settings(
+        tmp_path, **no_module, TRAINER_PYTHON_REQUIREMENTS="tools/valuenet/requirements-cloud.txt").problems())
+
+
 def test_prices(tmp_path):
     s = make_settings(tmp_path, DISK_SIZE_GB=365, DISK_PRICE_PER_GB_MONTH=0.10)
     assert s.machine_price == 2.0461

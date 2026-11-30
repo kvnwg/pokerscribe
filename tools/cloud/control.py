@@ -28,6 +28,8 @@ from .supervisor import (ARTIFACTS, BUNDLE, FINAL_STATES, LAUNCH, LOGS, RESTARTS
 HERE = os.path.dirname(os.path.abspath(__file__))
 STARTUP_SCRIPT = os.path.join(HERE, "vm", "startup.sh")
 SUPERVISOR = os.path.join(HERE, "supervisor.py")
+#: TRAINER_PYTHON_REQUIREMENTS's name in the bundle.
+PYTHON_REQUIREMENTS = "python-requirements.txt"
 
 VM_BUNDLE = "/opt/pscloud/bundle"
 VM_WORK = "/var/lib/pscloud"
@@ -544,6 +546,13 @@ def build_bundle(s: Settings, folder: str) -> dict:
                         rust_toolchain=s.RUST_TOOLCHAIN,
                         has_lock=os.path.exists(os.path.join(eng, "Cargo.lock")),
                         python_module=s.TRAINER_PYTHON_MODULE or "")
+        req = s.python_requirements()
+        if req:
+            # The pinned wheels: the machine installs exactly these, hashes checked by pip.
+            shutil.copyfile(req, os.path.join(folder, PYTHON_REQUIREMENTS))
+            files[PYTHON_REQUIREMENTS] = PYTHON_REQUIREMENTS
+            manifest.update(python_requirements=PYTHON_REQUIREMENTS,
+                            python_indexes=list(s.TRAINER_PYTHON_INDEXES or []))
     extra = []
     for name, src in python_file_list(s) + trainer_file_list(s):
         dest = os.path.join(folder, name)
