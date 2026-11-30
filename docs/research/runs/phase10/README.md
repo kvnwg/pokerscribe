@@ -33,7 +33,11 @@ Coaching features are out of scope.
   only in proportion to the evidence (a data-biased restricted response inside our solves),
   under a safety budget that risks only what was won from that player. Heads-up first, on the
   search agent; six-max first as a portfolio of restricted-response blueprints, then inside
-  Phase 8b's search.
+  Phase 8b's search. The agent reads a compact numeric model per player held in memory (about
+  0.2 to 0.6 MB a player, at most 7.4 MB), updated after each hand in under 5 ms; a read takes
+  under a microsecond and a range adjustment under 0.1 ms, and a bench before any match holds
+  the whole feature to 5% of search's decision time. The note page is generated from that model
+  for people; decisions never read it.
 - **Part 2, stack depths.** Recommended: (a) heads-up blueprints at 20, 50 and 100 big blinds
   beside today's 200, the one nearest the effective stack playing preflop and giving the flop's
   leaf values, and search at the real stacks as today. Measured here: those games have 2.8M,
@@ -172,10 +176,10 @@ where c is the situation class of I and φ has six features, so θ_c has six num
 | the size index times (s(h) - 0.5) | a size tell: bigger sizes meaning stronger (or weaker) hands |
 
 s(h) is the hand's place in the player's own range at I (0 the weakest, 1 the strongest, by the
-street's bucket order), so "bluffs too much" is relative to the hands the player actually has
-there. θ = 0 is the solid strategy exactly. The same family already plays in our search: the
-continuation strategies at the flop's leaves are this tilt with fixed factors of 5 on folding,
-calling or raising.
+street's bucket order, so hands in one bucket share it), so "bluffs too much" is relative to the
+hands the player actually has there. θ = 0 is the solid strategy exactly. The same family
+already plays in our search: the continuation strategies at the flop's leaves are this tilt
+with fixed factors of 5 on folding, calling or raising.
 
 **Situations, with partial pooling.** The class c of a decision is a path in a fixed tree, and
 θ_c is the sum of the numbers along the path, each level with a prior N(0, τ_level²) around its
@@ -208,16 +212,18 @@ which accounts for the hands folding hides (the censoring Southey et al. handle 
 showdown) are treated as hidden. Showdowns are also kept as a list (hand, line, board), for the
 notes.
 
-**The posterior**, per player, is a Gaussian over the numbers of the classes met (most stay at
-their prior), updated after each hand by a few Newton steps on that hand's log-likelihood
-(online Laplace). Each hand touches only the classes on its decisions' paths. Cost: a few
-milliseconds a hand (about 10 decisions, up to 1,326 hands each, blueprint lookups).
+**The posterior**, per player, is a Gaussian per class node met (six means and a 6 by 6
+precision; the rest stay at their prior), updated after each hand: the nodes on that hand's
+decision paths are solved together by a few Newton steps on the hand's log-likelihood, then each
+keeps its own block (online Laplace with assumed-density filtering). Each hand touches only
+those nodes. The storage, the update's cost and what search reads: section 1.5.
 
-**Recency and drift.** Before each hand, every number's variance grows by q (a random walk), so
-old evidence fades with a half-life set by q. On top, a change detector (Bayesian online change
-points [CP], hazard 1/H): when the run-length posterior says the player changed, the numbers
-relax back toward the population's. The simulator's held-out `switcher` (a station for 30 hands,
-a maniac for 30) is the test it was made for.
+**Recency and drift.** Before each hand, every number's variance grows by q (a random walk,
+applied lazily, section 1.5), so old evidence fades with a half-life set by q. On top, a change
+detector (Bayesian online change points [CP], hazard 1/H, on four signals a hand): when the
+run-length posterior says the player changed, the numbers relax back toward the population's.
+The simulator's held-out `switcher` (a station for 30 hands, a maniac for 30) is the test it was
+made for.
 
 **Population.** The root's prior mean is the average deviation of the opponents met so far in
 the same run (empirical Bayes, learned online in that run only; never carried from tuning
@@ -276,15 +282,19 @@ Seat 3: 412 hands seen, 23 shown down. Recent hands count most.
    has given away): per opponent, a budget B_t = ε0 · t + max(0, G_t), with G_t X's
    luck-adjusted winnings from that opponent so far (heads-up the game's value over a pair of
    seats is 0, so winnings above it are gifts). p_max for the next decision is capped so that
-   the extra exploitability the solve adds (the solver's own best response against X's
-   strategy, minus against S's, measured on the river and turn; a measured ratio on the flop) fits
-   the budget. Later work refines the same idea for search [SES], [OX], and chooses the
-   restriction from confidence sequences [CS]; the registered version is the simple one above.
+   the extra exploitability the solve adds fits the budget. The extra is read from a ratio κ by
+   street (extra exploitability per unit of p and of the size of θ̂), calibrated in development
+   on the tuning bots' spots by solving each with and without the restriction, so no second
+   solve runs at decision time. Each solve's own convergence check also gives the opponent's
+   unrestricted best response against X in the same pass (a max where the restricted one
+   mixes), logged to check κ. Later work refines the same idea for search [SES], [OX], and
+   chooses the restriction from confidence sequences [CS]; the registered version is the simple
+   one above.
 5. **Preflop**: X plays B preflop as S does. A variant X-2 adds the preflop search (built in
    Phase 7, off by default) with the restricted opponent; reported only in this phase.
 
 With no observations (θ = 0, p = 0) X is S bit for bit: a test, and the property that makes
-the comparisons below fair. The constants (τ per level, q, H, n0, p_max, ε0) are set in
+the comparisons below fair. The constants (τ per level, q, H, n0, p_max, ε0, κ) are set in
 development on tuning bots only and fixed in `phase10.json` before any judged run.
 
 **If Phase 9 promotes V first.** V's flop leaves come from a value network that assumes good
@@ -297,12 +307,77 @@ blueprints, each trained in the table game with the five other seats held, with 
 0.5, to P tilted by one profile (station, nit, maniac, overfolder, overbluffer, underbluffer;
 profiles from the tuning bots only) and otherwise learning. Each is a full table run to the stop
 rule (about an hour on the machine, as P's). In play, a pot with one opponent uses the member
-whose value against that opponent's posterior is highest, if the model is confident and the
-member's estimated edge over P is positive; otherwise P. Pots of three or more use P.
+whose value against that opponent's posterior (from fitted coefficients, section 1.5) is
+highest, if the model is confident and the member's estimated edge over P is positive;
+otherwise P. Pots of three or more use P.
 **After Phase 8b**: the restricted opponent of item 2 inside 8b's search, one model per
 opponent in the pot; planned with 8b.
 
-### 1.5 The literature, and what we take from it
+### 1.5 Storage, update and lookup: what search reads, and how fast
+
+Kevin's requirement (30 Nov 2026): the agent decides from a compact numeric model per player,
+held in memory and updated after each hand. Reading the adjustment to an opponent's range and
+strategy takes microseconds to a millisecond, so it adds nothing noticeable to search's time per
+decision. The note page (section 1.3) is generated from that model for people; the agent never
+reads it.
+
+**Layout** (`oppmodel::Store`, one per agent, one entry per opponent):
+
+| Part | Layout | Bytes |
+| --- | --- | ---: |
+| A class node, any level | six means; the upper triangle of the 6 by 6 precision (21 numbers); the effective count n_eff; decisions and showdowns seen; the hand it was last updated (for the lazy drift below); f32, padded to two cache lines | 128 |
+| Levels L0 to L4 | a dense array per player, indexed directly by the class path: heads-up 1 + 4 + 16 + 128 + 1,024 = 1,173 nodes; six-max 2,197 (four positions) | 150 KB heads-up, 281 KB six-max |
+| Level L5 | only the classes met: their nodes in one array, found through an open-addressing hash table keyed by a 32-bit class code, kept at most half full | 144 a class met (128 + 16) |
+| Change detector | run lengths up to 500; four signals a hand (put money in voluntarily before the flop, raised before the flop, bet or raised after the flop, folded to a bet after the flop), each a Beta count per run length | 18 KB |
+| Showdowns, for the notes | the last 1,000 hands shown: cards, board, line, hand number (older ones live on in the numbers) | 48 KB |
+| Image | the last 100 hands with that player (our hands shown, our aggression) and running counts | under 1 KB |
+| Population | the mean of the players' L0 numbers, one per store | 24 |
+
+Per player: about 220 KB heads-up and 350 KB six-max before any L5 class, plus 144 bytes a class
+met. At most 3.8 MB heads-up and 7.4 MB six-max if every class were met (24,576 and 49,152 L5
+classes); play reaches far fewer, since preflop has no board and a player checked to faces no
+size. With 2,000 classes met, about 0.5 MB heads-up and 0.64 MB six-max. The same layout is the
+file format (a version header, then the arrays), written to disk only where rule 4 allows
+keeping notes; in the arena a store lives in memory for one session (O4).
+
+**The update, after each hand, off the decision path.** For each opponent in the hand:
+
+1. σ* at each of their decisions, by bucket (blueprint reads S already makes for its range
+   updates).
+2. The hand's likelihood: one hand if shown; if hidden, the sum over up to 1,326 hands, computed
+   by bucket a street, since s(h), and so π_θ, is a table by bucket.
+3. Three Newton steps on the nodes on the hand's decision paths together (6 levels by about 5
+   decisions: about 20 distinct nodes, 120 numbers), then each node keeps its own 6 by 6 block.
+4. Drift, lazily: a node's variance grows by q times the hands since its last update, applied
+   when it is next updated or read for a note, so a hand costs only the nodes it touches; n_eff
+   decays by the matching factor.
+5. The change detector (500 run lengths by 4 signals), the image counts, the population mean.
+
+Estimated under 2 ms a player a hand on one core; the registered bound is 5 ms at p99 (M2,
+section 1.8). Heads-up that is one player a hand; six-max at most five, under 25 ms, while the
+next hand is dealt. An update builds the player's new entry beside the old one (a copy of 150 to
+350 KB, about 20 µs) and swaps a pointer, so a decision reads a consistent snapshot and never
+waits; in the app, if an update is late, the decision uses the previous hand's numbers.
+
+**What search reads at decision time**, and its cost (estimates, with M2's bounds in parentheses):
+
+| Read | When | Work | Cost |
+| --- | --- | --- | --- |
+| θ̂ and w for a class | any time | five array loads, one hash probe, 36 additions | about 0.1 µs (1 µs at p99) |
+| The range adjustment | each opponent action in the real hand | the tilt for 200 buckets by the actions on offer (S already reads σ* for its own range update), then 1,326 multiplies | 10 to 30 µs (100 µs at p99) |
+| The restricted opponent's fixed part, p · π_θ̂ | the start of each solve | for each opponent node of the solve's tree: one class read (memoised; a solve meets at most a few dozen classes), σ* by bucket, s(h) from the model's own range carried once from the solve's root, the tilt; a table of nodes by 200 buckets by actions (a turn tree: about 3 MB). On the turn, the river's buckets for each river card (about 64,000 bucket reads) | 15 to 25 µs a node. A turn tree's 600 to 1,000 opponent nodes (the answer-key turn trees have 1,160 to 1,932 nodes): 10 to 25 ms on one thread, 3 to 8 ms on 4, against S's turn p50 of 2.2 s. The flop and river: under 2 ms |
+| The mix, p · π_θ̂ + (1 - p) · σ_CFR | each iteration of a solve | one more read and multiply-add per opponent node, combo and action, inside the regret-matching pass | 1 to 4% of a solve (from the turn solve's 0.010 µs per node, iteration and combo; regret matching is a small part of it) |
+| The model lane at the flop's leaves | the start of a flop solve | four mixing weights a turn start, from one class read | under 0.1 ms |
+| The safety budget's p_max | each decision | one number per opponent, set after each hand, and κ | under 0.1 µs |
+| The six-max portfolio's member | the start of each pot with one opponent | K = 6 dot products of the opponent's L0 to L2 numbers with each member's value coefficients (fitted in training against P tilted on a grid of θ) | under 1 µs |
+
+So the notes themselves (store reads and range adjustments) add well under a millisecond a
+decision. Using them inside a solve costs a few milliseconds to build the restricted opponent
+and a few percent of the solve's iterations; that is the price of the exploitation itself, and
+M2 holds it to 5% of S's decision time on every street. With an empty store (p = 0) X skips the
+restricted path and is S bit for bit.
+
+### 1.6 The literature, and what we take from it
 
 | Work | What it does | Used here |
 | --- | --- | --- |
@@ -321,23 +396,23 @@ opponent in the pot; planned with 8b.
 
 Paraphrased; no code from any of these is read or copied.
 
-### 1.6 What to build
+### 1.7 What to build
 
 Engine work at xhigh effort, the rest at high (CLAUDE.md).
 
 | | What | Where |
 | --- | --- | --- |
-| O1 | The model: classes, the tilt, the likelihood over hidden hands, online Laplace, drift and change points, population, image; notes from templates | `engine/crates/oppmodel` (new) |
+| O1 | The model: classes, the tilt, the likelihood over hidden hands, online Laplace, drift and change points, population, image; the store (section 1.5) with its file format and micro-benches; notes from templates | `engine/crates/oppmodel` (new) |
 | O2 | The simulator's bots in the arena: every style of `STYLES` and every held-out bot, as Rust agents that report their chances (so AIVAT corrects them), checked against the Python bots (the same action frequencies within 4 SE over 100,000 decisions each); one opponent kept for a whole session | `arena` (`simbots`) |
 | O3 | New bots, frozen before tuning. Tuning: `drifter` (moves from station to lag over 500 hands), `imager` (calls more after seeing bluffs), `sizer` (big bets strong, small weak). Held-out: `drifter2` (another path and speed), `imager2` (reacts to our aggression, not our bluffs), `sizer2` (the reverse tell), `counter` (after 100 hands, adjusts against what it has seen us do) | `tools/simulate.py` and `arena`, the same definitions |
 | O4 | Sessions in the arena: an opponent for M hands, the agent's model state kept within a session and never across the two replays of a duplicate deal (it would know the cards) | `arena` |
-| O5 | X: ranges from the model, the restricted opponent in `subgame` and the flop solve, the model lane at leaves, the safety budget; `--model off` is S bit for bit | `search`, `subgame` |
+| O5 | X: ranges from the model, the restricted opponent in `subgame` and the flop solve (its fixed part a table by bucket, built at the start of each solve), the model lane at leaves, the safety budget; `--model off` is S bit for bit; `search bench` with a store (`--model-store`) | `search`, `subgame` |
 | O6 | The bait-and-switch adversary: a bot profile for 200 hands, then LBR `fcpa14` for 400 | `search` (beside `search lbr`) |
 | O7 | The restricted-response trainer for the six-max portfolio (BR6's machinery with restricted seats) and the portfolio agent | `blueprint` |
 | O8 | `phase10.json` (seeds, sizes, constants) and a checker that reads every decision again from the results, as Phase 7's and 9's do | `docs/research/runs/phase10/`, `tools/phase10/` |
 | O9 | A dry run at 20bb on the 20bb blueprint, here, $0: every step at small sizes | |
 
-### 1.7 Checks before any match (pass or stop)
+### 1.8 Checks before any match (pass or stop)
 
 - **M1, the model predicts.** On sessions of 500 hands of B against each bot (tuning and
   held-out bots read apart), the model's log-loss on the opponent's actions in each session's
@@ -351,8 +426,26 @@ Engine work at xhigh effort, the rest at high (CLAUDE.md).
   switcher's change notes (a "changed" note within 40 hands of a switch), and false notes about
   the `tag` bots are reported. Seed 10471. Local, $0. N1 judges the notes feature, not a
   promotion.
+- **M2, the notes are quick and small** (section 1.5).
+  - (a) `oppmodel`'s micro-benches on one thread, on stores filled by 500, 10,000 and 100,000
+    hands of each tuning bot (seed 10473): a read at most 1 µs at p99; a range adjustment at
+    most 100 µs at p99; the update after a hand at most 5 ms a player at p99; memory per player
+    reported, and at most the layout's bound (3.8 MB heads-up, 7.4 MB six-max). Local, $0.
+  - (b) Decision time with notes on: Phase 7's bench (`search bench` with the gate agent's
+    settings, 200 hands against B, 4 threads, seed 7581, reused on purpose so S's figure is
+    comparable with Phase 7's), three ways on the same machine: S; X with an empty store,
+    which must play S's actions to the last digit; X with a store from 10,000 hands of `station`
+    (seed 10472), held fixed so every solve runs the restricted opponent near p_max, the worst
+    case for time. Pass: the notes' own time outside the solves (store reads, range
+    adjustments) under 1 ms a decision at p95, and X's p95 decision time at most 5% above S's
+    on each street. Reported for all three: p50, p95, max, iterations, the time to build the
+    restricted opponent, and peak memory, per street.
+  - (b) runs first at 20bb in the dry run (O9, local), then at 200bb on the gate machine as
+    E-a's first step; no match runs until it passes. If it fails, the levers in order: the
+    fixed part in f16; the restriction only at each street's first two opponent decisions in a
+    solve; then back to Kevin.
 
-### 1.8 The gate (heads-up): X against S
+### 1.9 The gate (heads-up): X against S
 
 Heads-up at 200bb in the arena, duplicate (each deal played again with the cards swapped, as a
 separate session), AIVAT with the plain figure beside it, sessions of 500 hands, X and S in the
@@ -369,9 +462,11 @@ same seat on the same deals with the opponent on one random stream. Pre-register
 | E6 | **Repeat on fresh seeds**: E1 to E5 again, the same N, after all pass | |
 
 Promotion: E1 to E6 pass (and M1 before them). X then replaces S as the heads-up agent. Run
-order: M1, N1 (local), then E1 and E2 (stop if either fails), then E3 to E5, then E6.
-Reported, not judged: X-2 (preflop search), learning curves within sessions, X against V if V
-exists, every table on its own.
+order: M1, N1, M2(a) and M2(b) at 20bb (local), M2(b) at 200bb on the gate machine, then E1
+and E2 (stop if either fails), then E3 to E5, then E6. Reported, not judged: X-2 (preflop
+search), learning curves within sessions, X against V if V exists, every table on its own, and
+decision time per street for X and S in every match (p50, p95; matches run many games at once,
+so these compare X with S but are not the bench's numbers).
 
 Two notes on power, said now so a miss isn't read as more than it is. E5's sessions are
 dominated by LBR's variance (about 34 bb a hand), so E5 can only catch a large loss; the safety
@@ -385,7 +480,7 @@ held-out tables pooled z ≥ 2.5 (20,004 hands a table); X6 among five P in the 
 no-worse bar; BR6 against the two members used most, reported beside BR6 against P (Phase 8's
 numbers); all repeated on fresh seeds.
 
-### 1.9 Time and cost
+### 1.10 Time and cost
 
 Heads-up (planning: 1.2 s a deal for X and S together against a bot or B, 1.1 s for X against
 S, 0.27 s a hand with LBR):
@@ -393,7 +488,7 @@ S, 0.27 s a hand with LBR):
 | Step | Hours | Cost |
 | --- | ---: | ---: |
 | Builds O1 to O9, M1, N1, the 20bb dry run | sessions | $0 |
-| **E-a**: start and S's tables from the bucket (0.4 h), pilots for E1 and E2 (2,000 deals each, 1.3 h), E1 and E2 at N | 7 to 28 | $11 to $43; **cap $45** |
+| **E-a**: start and S's tables from the bucket (0.4 h), M2(b) three ways (0.5 h), pilots for E1 and E2 (2,000 deals each, 1.3 h), E1 and E2 at N | 8 to 29 | $12 to $44; **cap $45** |
 | **E-b**: start (0.4 h), pilots for E3a and E3b (1.3 h), E3a and E3b at N, LBR against X (1.3 h), E5 (120,000 hands, 9 h) | 17 to 38 | $26 to $56; **cap $55** |
 | **E-c**: the repeat, with fresh LBR seeds against both X and S | 23 to 64 | $34 to $96; **cap $95** |
 | **Six-max portfolio**: six restricted-response runs (about 1.2 h each), the simulator tables (about 1.5 h), the arena (minutes), BR6 on two members (2 h) | 11 to 13 | $17 to $20; **cap $25** |
@@ -401,7 +496,7 @@ S, 0.27 s a hand with LBR):
 Central (N about 20,000 throughout): about $60 for E-a and E-b, $55 for the repeat, $18 for
 six-max.
 
-### 1.10 Risks
+### 1.11 Risks
 
 1. **Overfitting with few hands.** Partial pooling, the confidence weights and the
    data-biased restriction keep small samples close to solid play; M1 and N1 check it.
@@ -419,6 +514,8 @@ six-max.
 9. **Six-max portfolio** matches pots, not tables: a mixed table uses one member a pot.
 10. **Cost.** If the sd is near the cap's, E is about $190 with its repeat; the order stops it
     early if E1 or E2 fails.
+11. **Speed.** The restricted opponent's arithmetic may cost more than estimated, most likely on
+    the turn; M2 stops the matches until it fits, with the levers listed there.
 
 ## 2. Stack depths
 
@@ -774,10 +871,10 @@ engine at xhigh, the rest at high):
    `search`, `lbr`, `arena`; antes in `abstract_game` and `blueprint`; per-seat stacks in the
    arena (D1).
 2. F1: the simulator's bots in the arena and the new bots, frozen (O2, O3); sessions (O4).
-3. F2: `oppmodel`, M1 and N1 (local).
+3. F2: `oppmodel` and its store, M1, N1 and M2(a) (local).
 4. F3: the depth set (D2).
 5. F4: ICM, FGS, the jam-or-fold solver, the tournament runner and its luck term.
-6. F5: X (O5, O6), the 20bb dry run.
+6. F5: X (O5, O6), the 20bb dry run with M2(b) at 20bb.
 7. F6: the app's switch, then the bridge with B (section 4.4).
 
 **Cloud, one 64-core machine at a time** (the quota holds one beside the Slumbot run's 8 CPUs),
@@ -789,7 +886,7 @@ each step its own cap, in this order:
 | K-a (raked HU blueprint) | F0 | $3 to $5 | $10 |
 | D-gate | D-train | $15 to $25 | $30 |
 | K-b | K-a | $12 to $28 | $35 |
-| E-a (exploitation gain) | F1, F2, F5, M1 | $11 to $43 | $45 |
+| E-a (exploitation gain) | F1, F2, F5, M1, M2 | $12 to $44 | $45 |
 | E-b (safety) | E-a passes | $26 to $56 | $55 |
 | D-repeat, K-repeat, E-c | each passes | $54 to $142 | $30, $30, $95 |
 | *After Phase 8's gate passes:* D6 (six-max depths) | Phase 8 gate | $6 to $11 | $20 |
@@ -814,7 +911,8 @@ third; six-max waits for Phase 8's gate.
    (x - 2.5 SE > -2.0 bb/100), as proposed, or as z > -2.5; (b) E5's weak reading (z > -2.5),
    since a stronger one is unaffordable; (c) whether E1 must pass on the tuning tables as well
    as E2 on the held-out ones (proposed: both, as you asked for both); (d) LBR readings as
-   written; (e) the tournament gate at blueprint level now, search level with 8b.
+   written; (e) the tournament gate at blueprint level now, search level with 8b; (f) M2's
+   decision-time bar: notes on at most 5% above S's p95 on each street (proposed), or tighter.
 4. **The rake structure** K1 (5%, cap 3bb, no flop no drop) and the side-pot rule.
 5. **The tournament structure** SNG6 and payouts 50/30/20.
 6. **Depths**: heads-up 20, 50, 100 (with today's 200); six-max 20, 50, 200 (with P's 100).
@@ -829,8 +927,9 @@ third; six-max waits for Phase 8's gate.
 ## 7. Seeds
 
 None of these appear in the repository's plans, configs or `experiments.md` (checked 30 Nov 2026:
-every seed in use is under 10,000), except Phase 7's LBR seeds 7301 to 7310 and 7401 to 7410,
-reused on purpose so the runs against S are paired. Chunk k of a match runs on its base plus k.
+every seed in use is under 10,000), except Phase 7's LBR seeds 7301 to 7310 and 7401 to 7410
+and its bench seed 7581, reused on purpose so the runs against S are paired or comparable. Chunk
+k of a match runs on its base plus k.
 
 | Seeds | Use |
 | --- | --- |
@@ -842,6 +941,7 @@ reused on purpose so the runs against S are paired. Chunk k of a match runs on i
 | 10411, 10412; 10421, 10422 | E5 sessions (station bait, nit bait); repeat |
 | 10431 to 10440, 10441 to 10450 | E6 LBR, fresh: `fcpa14`, `b56_14` |
 | 10461, 10462; 10471 | M1 (tuning, held-out); N1 |
+| 10472, 10473; 7581 | M2: the `station` store for the bench; the micro-benches' stores; the bench itself (Phase 7's, reused on purpose) |
 | 10501, 10511 | six-max portfolio, simulator tuning tables; repeat |
 | 10551, 10561 | six-max portfolio, simulator held-out tables; repeat |
 | 10521, 10571 | six-max portfolio, arena no-worse; repeat |
