@@ -4107,12 +4107,19 @@ What it found before money is spent:
    (`tools/valuenet/tests/test_gate.py`, a stand-in engine that waits for its line to arrive).
 2. **V's flop solves need more iterations**: 112 on average against S's 49 to the same target,
    so V's flop p95 is about twice S's. Inside the bound here; O2 at 200 big blinds reads it.
-3. **The best-response walks' cost**: `runs/phase9/README.md`, section 11, item 24 called it a
-   small share of a solve's 1,000 iterations, but the solves stop at about 61. A paired timing
-   run (the same 480 solves with the labels off, then on) is under way.
+3. **The best-response walks' cost** was set against a solve's 1,000 iterations
+   (`runs/phase9/README.md`, section 11, item 24), but the solves stop at about 61. Measured on
+   the same 480 turn solves (the same seeds, the labels off then on, 4 threads): 676.6 s
+   without, 688.2 s with, 1.7% more; by shard +0.9% ± 2.2%, within the timing's noise. The
+   solves themselves were identical (iterations and exploitability). Item 24 now says so
+   (`dryrun/results/best_response_timing.json`).
 4. **`search match` prints nothing until it ends** (2 h 39 min here). Stage 2's jobs aren't
    built yet (`runs/phase9/README.md`, section 11, item 23); they should play in chunks with a
    file and a line each, as Phase 7's job did (`search/src/plan_job.rs`).
+
+`mac_bench.sh` (V's bench for Kevin's Mac) was tried here with 5 hands on the 20bb blueprint:
+it builds both untrained F networks (S 3.5M parameters, M 10.7M), benches each and writes its
+summary, so it is ready for the Mac at 200 big blinds, where its figures count.
 
 ## Research notes (paraphrased, with sources)
 
