@@ -148,6 +148,36 @@ build_trainer() {
   log "built $bin and saved it to the bucket"
 }
 
+install_wheels() {  # install_wheels <requirements in bundle/>: the pinned wheels into $OPT/venv
+  local req="$ROOT$BUNDLE/$1" venv="$ROOT$OPT/venv" out="$ROOT$VAR/pip.log" rc=0 first=1 url
+  local args
+  args=(install --require-hashes --no-deps --only-binary=:all: --no-cache-dir --retries 5
+        --timeout 60 --disable-pip-version-check)
+  while IFS= read -r url; do
+    if [ "$first" = 1 ]; then args=("${args[@]}" --index-url "$url"); first=0
+    else args=("${args[@]}" --extra-index-url "$url"); fi
+  done < <(python3 -c 'import json, sys
+for u in json.load(open(sys.argv[1])).get("python_indexes", []):
+    print(u)' "$ROOT$BUNDLE/manifest.json")
+  if ! python3 -c 'import ensurepip, venv' >/dev/null 2>&1; then
+    retry 3 apt_install python3-venv
+  fi
+  rm -rf "$venv"
+  python3 -m venv "$venv"
+  log "installing the pinned Python wheels of $1 into $OPT/venv: pip ${args[*]}"
+  "$venv/bin/python" -m pip "${args[@]}" -r "$req" >"$out" 2>&1 || rc=$?
+  cat "$out" >>"$LOG"
+  if [ "$rc" -ne 0 ]; then
+    tail -n 30 "$out" | sed 's/^/pip: /' >&2
+    rm -rf "$venv"
+    if grep -q "DO NOT MATCH THE HASHES" "$out"; then
+      fail "a Python wheel does not match its pinned sha256 in $1: nothing was installed (pip's output is above)"
+    fi
+    fail "pip could not install the pinned Python wheels of $1: status $rc (its output is above)"
+  fi
+  log "installed the pinned Python wheels in $OPT/venv"
+}
+
 write_units() {
   local timeout
   timeout="$(mget stop_timeout_seconds)"
@@ -249,12 +279,20 @@ for n in json.load(open(sys.argv[1])).get("extra_files", []):
   module="$(mget python_module)"
   if [ -n "$module" ] && [ "$(mget mode)" = "build" ]; then
     mv -f "$ROOT$BUNDLE/trainer" "$ROOT$BUNDLE/engine-bin"
+    # TRAINER_PYTHON_REQUIREMENTS: the module runs in a venv with exactly the pinned wheels.
+    python=/usr/bin/python3
+    req="$(mget python_requirements)"
+    if [ -n "$req" ]; then
+      fetch "$req"
+      install_wheels "$req"
+      python=$OPT/venv/bin/python
+    fi
     cat > "$ROOT$BUNDLE/trainer" <<EOF
 #!/bin/sh
 # The trainer: python3 -m $module, with the built $(mget cargo_bin) as its engine.
 export PYTHONPATH=$BUNDLE/python
 export PSCLOUD_ENGINE_BIN=$BUNDLE/engine-bin
-exec /usr/bin/python3 -m $module "\$@"
+exec $python -m $module "\$@"
 EOF
     chmod 755 "$ROOT$BUNDLE/trainer"
     log "the trainer is python3 -m $module, its engine $BUNDLE/engine-bin"

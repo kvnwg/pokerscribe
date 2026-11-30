@@ -104,6 +104,18 @@ SPEC = {
     "TRAINER_PYTHON_PACKAGES": ("list", None, "with TRAINER_PYTHON_MODULE: the repo's folders "
                                               "it imports (such as tools/slumbot), put in the "
                                               "bundle at the same paths under python/"),
+    "TRAINER_PYTHON_REQUIREMENTS": ("str", None, "with TRAINER_PYTHON_MODULE, optional: a file "
+                                                 "of wheels pinned by version and sha256, one "
+                                                 "name==version --hash=sha256:... a line (such "
+                                                 "as tools/valuenet/requirements-cloud.txt, "
+                                                 "PyTorch's CPU build); the machine installs "
+                                                 "exactly these into a venv the module runs in, "
+                                                 "and fails at setup if a hash doesn't match. "
+                                                 "Not set: nothing is installed"),
+    "TRAINER_PYTHON_INDEXES": ("list", ["https://download.pytorch.org/whl/cpu",
+                                        "https://pypi.org/simple"],
+                               "with TRAINER_PYTHON_REQUIREMENTS: the package indexes pip reads "
+                               "the pinned wheels from, in order (https)"),
     "REUSE_ARTIFACTS": ("list", None, "artifacts of an earlier run in the same bucket, put on "
                                       "this run's disk before the trainer starts and never "
                                       "uploaded again, as RUN:PATTERN (such as "
@@ -222,6 +234,46 @@ def convert(name: str, kind: str, raw: str):
     except ValueError:
         raise SettingsError(f"{name}: {raw!r} is not a valid {kind}") from None
     raise AssertionError(kind)
+
+
+_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9][A-Za-z0-9.+!_-]*)"
+                  r"((?:\s+--hash=sha256:[0-9a-f]{64})+)$")
+
+
+def pinned_requirements(path: str) -> tuple[list[tuple[str, str, list[str]]], list[str]]:
+    """The wheels of a TRAINER_PYTHON_REQUIREMENTS file, as (name, version, sha256s), and what
+    is wrong with it. Each requirement (a backslash continues a line, # starts a comment) must
+    be exactly ``name==version`` with one or more ``--hash=sha256:<64 hex>``: no ranges, no
+    options (the indexes are TRAINER_PYTHON_INDEXES), each name once."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    lines, cur = [], ""
+    for raw in text.splitlines():
+        line = "" if raw.lstrip().startswith("#") else re.split(r"\s#", raw)[0].rstrip()
+        if line.endswith("\\"):
+            cur += line[:-1] + " "
+            continue
+        cur += line
+        if cur.strip():
+            lines.append(" ".join(cur.split()))
+        cur = ""
+    if cur.strip():
+        lines.append(" ".join(cur.split()))
+    out, wrong, seen = [], [], set()
+    for line in lines:
+        m = _PIN.match(line)
+        if not m:
+            wrong.append(f"{line!r} is not name==version --hash=sha256:<64 hex digits> (every "
+                         f"wheel pinned by version and sha256, no options)")
+            continue
+        name = re.sub(r"[-_.]+", "-", m.group(1)).lower()
+        if name in seen:
+            wrong.append(f"{m.group(1)} is listed twice")
+        seen.add(name)
+        out.append((m.group(1), m.group(2), re.findall(r"sha256:([0-9a-f]{64})", m.group(3))))
+    if not out and not wrong:
+        wrong.append(f"{path} lists no wheels")
+    return out, wrong
 
 
 class Settings:
@@ -368,6 +420,14 @@ class Settings:
     def python_packages(self) -> list[str]:
         """TRAINER_PYTHON_PACKAGES, relative to the repo, with / between parts."""
         return [p.strip().strip("/") for p in (self.values.get("TRAINER_PYTHON_PACKAGES") or [])]
+
+    def python_requirements(self) -> str | None:
+        """TRAINER_PYTHON_REQUIREMENTS as a path (relative ones from the repo), or None."""
+        path = self.values.get("TRAINER_PYTHON_REQUIREMENTS")
+        if not path:
+            return None
+        path = os.path.expanduser(path)
+        return path if os.path.isabs(path) else os.path.join(REPO, path)
 
     def problems(self, for_launch: bool = True) -> list[str]:
         """Everything wrong with the settings, as plain sentences."""
@@ -519,6 +579,21 @@ class Settings:
             out.append("TRAINER_PYTHON_MODULE is set but TRAINER_PYTHON_PACKAGES is empty")
         if self.python_packages() and not module:
             out.append("TRAINER_PYTHON_PACKAGES is set but TRAINER_PYTHON_MODULE is not")
+        req = self.python_requirements()
+        if req and not module:
+            out.append("TRAINER_PYTHON_REQUIREMENTS is set but TRAINER_PYTHON_MODULE is not (the "
+                       "wheels are for a Python trainer)")
+        if req:
+            if not os.path.isfile(req):
+                out.append(f"TRAINER_PYTHON_REQUIREMENTS: {req} does not exist")
+            else:
+                _, wrong = pinned_requirements(req)
+                out += [f"TRAINER_PYTHON_REQUIREMENTS: {w}" for w in wrong]
+            for url in v.get("TRAINER_PYTHON_INDEXES") or []:
+                if not re.match(r"^(https|file)://\S+$", url):
+                    out.append(f"TRAINER_PYTHON_INDEXES: {url} is not an https:// index")
+            if not v.get("TRAINER_PYTHON_INDEXES"):
+                out.append("TRAINER_PYTHON_INDEXES is empty: pip has nowhere to read the wheels from")
         for pkg in self.python_packages():
             full = os.path.normpath(os.path.join(REPO, pkg))
             if pkg.startswith(".") or os.path.isabs(pkg) or not full.startswith(REPO + os.sep):
