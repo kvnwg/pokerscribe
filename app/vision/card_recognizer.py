@@ -187,6 +187,12 @@ class CardRecognizer:
     HOLE_8_MIN_PX = 22  # a blurred 6 or 9 can close its gap and show two counters like an 8
     SURE = 0.95
     SURE_MIN_PX = 20  # ...and only for glyphs big enough to tell a 5 from a 6
+    # Clubs and spades are the pair blur and heavy JPEG swap (a blurred club reads as a spade, a
+    # compressed spade as a club): a black suit needs this much suit confidence to be known.
+    # Measured 1 Dec 2026 on the vision benchmark's degraded, base and unseen suites
+    # (docs/research/runs/vision/phase3.md, 3c): at 0.80 it removed 10 of 53 wrong cards for 10
+    # of 1,595 right ones (seed 1) and 9 of 46 for 19 of 1,627 (seed 5).
+    BLACK_SUIT_MIN = 0.80
 
     def __init__(self, learned_dir: Optional[Path] = None, threshold: float = 0.70,
                  require_learned: bool = False, builtin_deck: bool = True):
@@ -444,6 +450,8 @@ class CardRecognizer:
             conf = min(conf, round(self.threshold * 0.9, 3))
         if self._colors_disagree(g):
             conf = 0.0  # a black rank over a red suit: the two glyphs belong to different cards
+        if exact is None and guess[-1] in "cs" and suit_conf < self.BLACK_SUIT_MIN:
+            conf = min(conf, round(self.threshold * 0.95, 3))  # club or spade not sure enough: a guess
         return CardReading(
             code=guess if conf >= self.threshold else None,
             guess=guess,
