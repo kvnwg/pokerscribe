@@ -1,0 +1,442 @@
+# Phase 9: value networks at the search's depth limit, the plan
+
+Pre-registered 30 Nov 2026, before any run. Written by a worker session for Manager Fred.
+Nothing has been launched and nothing spent. B0, the gates already set and the roadmap's rules
+are unchanged. Every cap below is a proposal: Kevin approves caps.
+
+The roadmap's decisions of 28 Nov 2026 put value networks for re-solving (DeepStack, Supremus)
+back in: "first a small test, a learned turn-start value against the leaf tables, after Phase
+7. A full GPU build comes back to Kevin with its cost." This is that plan. The GTO Wizard
+Benchmark stays the final exam: nothing here uses its hands.
+
+## In short
+
+- **The change.** Phase 7's agent (call it S) ends its flop solves at the end of the flop and
+  values those leaves from tables: the blueprint's play for the rest of the hand, by 200 flop
+  buckets, with each player picking one of four continuation strategies (16 lanes, 22.2 GB).
+  The play after the leaf is the blueprint's whatever ranges reach it, give or take the four
+  continuations. A counterfactual value network adapts: given both players' ranges, the board
+  and the pot, it predicts what each hand is worth when both play well from there. Stage 1
+  replaces the flop's leaf tables with such a network and changes nothing else. The new agent
+  is V.
+- **Three networks**, built in order: T (start of the turn, after the turn card), F (end of the
+  flop, before the turn card: T averaged over the 49 turn cards, the one V uses) and R (start
+  of the river, for the turn's depth limit, Stage 3). Per-combo inputs (2 x 1,326 range
+  weights, the board, the pot), 3.5M to 20M parameters, the size picked on validation.
+- **Data**: random turn subgames solved exactly by our own `subgame` solver (turn and river to
+  the end, to 0.5% of the pot), half of them at ranges the agent really reaches, half random
+  as DeepStack made them. Measured here: about 40 core-seconds a solve on a C4A core, so about
+  $0.26 per 1,000 on a c4a-highcpu-64 Spot machine. Stage 1 buys 42,000 (DeepStack used 10M
+  for its turn network, Supremus 20M). River solves are about 300 times cheaper. No GPU is
+  needed for data or training at these sizes.
+- **Inference** in Rust, a new crate. F adds about 0.1 to 0.3 s to a flop solve on 4 threads
+  (up to 1 s at the iteration cap), and V drops the 16 lanes. V needs no leaf tables, so it
+  should fit Kevin's 8 GB Mac (about 2 GB, against S's 24 GB). F does not touch the turn (p95
+  13.5 s); R would bring it to about 2 to 4 s on these 4 threads (estimate; Stage 3).
+- **The gate** for V, in CLAUDE.md's shape: V beats S by 2.5 SE in a paired match on AIVAT
+  (duplicate deals, shared randomness), LBR wins less against V than against S, and both repeat
+  on fresh seeds. Before any match, an offline check must show F's values closer than the
+  tables' to exact solves; if not, the run stops there. R is judged on Kevin's no-worse bar.
+- **Cost**: about $100 for Stages 1 to 3 (central estimate; $12 to $23 if the offline check
+  stops it after Stage 1). Proposed caps: Stage 1 $30, Stage 2 $50, Stage 3 $55, and $40 for
+  an optional Stage 1+ (more data) only if its rule calls for it. A full Supremus-style build
+  (Stage 4) is not planned here: roughly $300 to $1,000 on GPUs, back to Kevin with a measured
+  price later.
+
+## 1. What the networks predict
+
+A public belief state (PBS) is the public state (board, pot, stacks, whose turn) with both
+players' ranges over the 1,326 hands. A network takes a PBS at a round boundary and returns,
+for each player and each hand, the hand's counterfactual value there: what it wins on average
+over the rest of the hand against the other player's range, as a share of the pot, when both
+play an equilibrium of the remaining game. That is DeepStack's definition [DS]; Supremus and
+ReBeL use the same [SU], [R].
+
+| Network | Where it sits | Used by | Like |
+| --- | --- | --- | --- |
+| T, turn start | after the turn card, before any turn bet | labels for F; a timed variant at the flop's leaves | DeepStack's and Supremus's turn network |
+| F, flop end | after the flop's betting, before the turn card: T's values averaged over the turn card | **V's flop leaves** (Stage 1) | DeepStack's auxiliary network, which averages the flop network over all 22,100 flops |
+| R, river start | after the river card, before any river bet | the turn's depth limit (Stage 3) | Supremus's river network |
+
+"The remaining game" is the one the agent will actually search next, so the leaf predicts what
+the agent's own turn search does: the turn with the blueprint's menu (bets of 0.33, 0.75 and
+1.5 of the pot and all in; a raise of 0.75 or all in; then all in), and the river with the turn
+search's smaller "075" menu, exactly the tree `search` builds for a turn today (`street.rs`).
+R's labels use the river's full menu, the one the agent plays on the river.
+
+Why F and not T at the flop's leaves: a flop leaf comes before the turn card, so T needs one
+evaluation for each of the 49 turn cards at every leaf and every CFR iteration (DeepStack ran
+this on a GPU). F needs one. It is the drop-in for the leaf tables, which are also averages over
+the turn card.
+
+**Inputs**: each board card as 52 one-hot values; the pot as a share of all the chips (40,000
+at 200 big blinds); each player's range as 1,326 probabilities that add up to 1 (hands that
+share a board card are 0). Before anything else the suits are renamed to a standard order of
+the board, and the ranges with them: the 24 renamings are the same game, so this divides what
+the network must learn by up to 24, and the outputs are renamed back. Per combo, not per
+bucket: ReBeL's inputs were per combo [R]; DeepStack and Supremus compressed hands and board
+into 1,000 buckets [DS], [SU], which we don't have for turn boards. Buckets stay a fallback if
+validation error is poor (risk 2).
+
+**Outputs**: 1,326 values for each player. A last layer makes the two players' range-weighted
+values add up to the pot exactly (DeepStack's zero-sum layer [DS], also in Supremus [SU]).
+
+**Sizes**, a plain feed-forward network (ReBeL used GeLU and LayerNorm [R]; DeepStack and
+Supremus 7 layers of 500 [DS], [SU]):
+
+| Size | Hidden layers | Parameters | f32 file |
+| --- | --- | ---: | ---: |
+| S | 4 x 512 | 3.5M | 14 MB |
+| M | 6 x 1,024 | 10.7M | 43 MB |
+| L | 6 x 1,536 (ReBeL's) | 20.0M | 80 MB |
+
+The size with the lowest validation loss is kept, and a size within 2% of the best loses to a
+smaller one. Validation loss decides only the size, never whether V is better.
+
+## 2. How the training data is made
+
+**One example** is a PBS at the end of a flop's betting, a turn card, and the exact values of
+the turn subgame that follows:
+
+1. **The PBS.** Half are harvested: in S's flop solves (S against the it512M blueprint, the
+   Phase 7 setup), the reaches of both players at each leaf, taken at one random iteration of
+   the solve. A random iteration, as ReBeL samples [R], because the network is queried at every
+   iteration of a solve, not only with the final ranges. The other half are random, as DeepStack
+   made them [DS]: a random flop, a pot drawn from the harvested pots, and each player's range
+   from DeepStack's recursive procedure (split the hands in half by hand strength and the
+   probability at a random point, again and again). Why both: ReBeL found a network trained on
+   random beliefs alone "fails to learn anything valuable" in its small hold'em game [R], while
+   DeepStack and Supremus trained on random ranges, but with 10M to 50M examples.
+2. **The turn card**: uniform over the 49 cards not on the flop, from the example's seed and
+   number. Hands that hold it leave both ranges.
+3. **The solve**: the turn subgame in the tree above, solved by `subgame`'s Discounted CFR (the
+   search's settings) to 0.5% of the pot or at most 1,000 iterations, hands under 0.1% of the
+   largest weight left out as the search leaves them out (they get no label). Each hand's value
+   at the root, for both players, is the label. DeepStack solved with 1,000 CFR+ iterations and
+   only fold, call, pot and all in [DS]; Supremus with 4,000 DCFR+ iterations a player [SU].
+
+**What it costs** (measured here on 4 Xeon threads, random full ranges, a tree like the
+search's at 200 big blinds; `measure/timing.md`): a deep pot (SPR 23.6) took 21 to 28 s to 1%
+and 30 s to 0.5% on 4 threads; leaving out the tiny weights as the search does brought 0.5% to
+18 to 24 s (54 s on one thread, 775 MB). Shallow pots are much cheaper: 11.5 s at SPR 8, 5.0 s
+at SPR 4, 1.2 s at SPR 1.5 (to 1%). On a C4A core that is about 3 to 63 core-seconds a solve;
+the plan uses **40 (30 to 60)**, so a c4a-highcpu-64 Spot machine ($1.48 an hour) makes about
+5,760 examples an hour, **about $0.26 per 1,000**, with 64 solves at once in about 50 GB.
+
+**How many**: Stage 1 makes 40,000 (20,000 harvested, 20,000 random) and a test set of 2,000
+(1,000 of each) that is used for nothing but the reports and the offline check. For scale,
+DeepStack's turn network had 10M examples and took over 175 core-years on 6,144 cores [DS];
+Supremus had 20M for the turn and 50M for the river [SU]. A learning curve (T trained on the
+first 20,000 and on all 40,000) says whether more would help (Stage 1+).
+
+**F's labels** come from T, as DeepStack labelled its auxiliary network from its flop network
+[DS]: for each flop-end PBS, T's values for each of the 49 turn cards, averaged with card
+removal. That costs network evaluations, not solves, so F can learn from many more PBSs: all the
+harvested leaves (about 100,000) and random ones, 1M in all. The solved examples check F
+without bias: a random turn card's exact values average to the true flop-end values, so F's
+error against them is fair (section 5, O1).
+
+**R's data** (Stage 3): random and harvested river PBSs solved with the river's full menu to
+0.5%. Measured here: 72 to 211 ms a solve on one thread with random ranges (pruned as the
+search prunes), so 1M examples take about 0.6 hours on a c4a-highcpu-64, under $1.
+
+**CPU or GPU.** The labels come from our solver, which runs on CPUs, so data is made on the
+same C4A machines `tools/cloud` already runs. Training at these sizes is small: about 5 PFLOP
+for Stage 1 (T in three sizes on 40,000 examples, F's labels and F in two sizes on 1M), about 2
+hours (1 to 3) of PyTorch on the 64 cores. A GPU would do it in minutes (an L4 machine,
+g2-standard-8, is $0.51 an hour Spot [C]), but `tools/cloud` only runs C4A machines, and at
+these sizes building GPU support costs more than it saves. Training also fits Kevin's Mac (the
+40,000 examples are about 0.4 GB), as an option. GPUs matter at Stage 4.
+
+## 3. Where the networks run, and how fast
+
+**Inference in Rust**, in a new crate (`engine/crates/valuenet`): a feed-forward network is a
+few matrix products, so a plain Rust forward pass with a fixed order of sums, batched, with no
+outside model runtime. PyTorch is used only to train; the weights are exported to a file with a
+checksum. Apple's Accelerate library could be an option on the Mac for the app; judged runs use
+the plain Rust path, so they repeat bit for bit.
+
+**Speed measured here** (a forward pass, numpy with OpenBLAS on the 4 Xeon threads, random
+weights; `measure/timing.md`): batch of 20, S 0.8 ms, M 2.4 ms, L 4.3 ms; batch of 960, S 13
+ms, M 39 ms, L 67 ms. The Rust pass is to be measured in Stage 0; these are the planning
+figures.
+
+| Use | Network calls | Added time a solve, 4 threads here (S / M size) | Today |
+| --- | --- | --- | --- |
+| F at the flop's leaves (V) | one batch an iteration, one row a leaf (about 13 to 20) | 0.1 / 0.3 s at the flop's mean 123 iterations; 0.33 / 1.0 s at its cap of 400 | flop p95 1.93 s, of which both players choosing costs about a third (1.45 times one chooser); V has no choosing |
+| T at the flop's leaves (a timed variant) | one batch an iteration, a row for each leaf and turn card (640 to 980) | 1.1 to 1.6 / 3.2 to 4.8 s; 3.6 to 5.4 / 10 to 16 s at the cap | |
+| R at the turn's leaves (Stage 3) | one batch an iteration, a row for each river start and river card (600 to 900) | 1.4 to 2.0 s (S) at the turn's mean 156 iterations; 2.7 to 3.9 s at its cap of 300, replacing the 48 river subtrees | turn p50 4.9 s, p95 13.5 s |
+
+- **On Kevin's 8 GB M3 Mac.** Memory: S's bench peaked at 24.2 GB with 22.2 GB of leaf tables
+  (the bundled checks run), so about 2 GB besides them; V has no leaf tables and adds a 14 to 80
+  MB network, so it should run in about 2 to 3 GB, the first search agent here that fits the
+  Mac. Speed is not measured: Stage 0 includes one bench Kevin runs on the Mac (`search bench`
+  with an untrained network of the chosen size, since speed doesn't depend on the weights).
+- **In the cloud.** Matches run one deal a thread. F adds about 0.3 to 0.9 thread-seconds to a
+  flop solve that takes about 2 to 5 now (p50 to p95), and V drops the choosing, so a match
+  should cost about what S's does. R would make the turn, most of a deal's time, about 2.5 to
+  3.5 times cheaper (5 to 7 thread-seconds at the mean, against about 15 now), so matches would
+  get cheaper too.
+- **The 13 s turn.** F and T don't touch it: the turn still solves to the end of the hand. R
+  does, to an estimated 2 to 4 s at p95 on these 4 threads, about half that with a smaller river
+  network, and likely less on the Mac's matrix unit (to be measured).
+
+## 4. What changes in the agent
+
+V is S (`runs/phase7_slumbot/results/checks/decision.json`: it512M, both players choosing at
+the leaves, each solve's average, flop 1% or 400 iterations, turn 2% or 300, river 0.5% or
+1,000, prune 0.001, f32, preflop search off) with one change: at each flop leaf with chips
+behind, the flop solve takes both players' values from F, called once an iteration with the
+current reaches at every leaf. There are no continuation strategies to choose (F's value is
+already that of good play by both from the leaf, given the ranges), so the leaf-choice setting
+has nothing to do. Folds, all-in calls, the turn, the river, preflop, the ranges, re-solving
+and every cap are as in S. One change, so a result is the leaf values'.
+
+Not changed now, noted for later: Supremus's DCFR+ (the average strategy weighted from
+iteration 100 on) and updating both players at once, which it found faster with networks at
+the leaves [SU]; safe re-solving.
+
+## 5. The gate for V (Stage 2), pre-registered
+
+### Before any match: two checks, pass or stop
+
+- **O1, closer than the tables.** On the 1,000 harvested test PBSs (real flop leaves of S, so
+  each has its abstract turn start in the tables), each solved after one random turn card: for
+  each PBS, the range-weighted mean squared error over both players' hands in the solve, of F's
+  values and of the tables' lane 0 values (the blueprint for both players, read with card
+  removal as the flop solve reads them), against the exact values. **Passes if F's error is
+  lower, paired over the 1,000, at z <= -2.5.** It is fair although a turn card is random: the
+  card adds the same noise to both errors, so their difference compares each with the true
+  average. If O1 fails, the run stops: no match is played.
+  Reported beside it: T's error on its test set; the tables' error on all 16 lanes and on the
+  best lane for each PBS (a reading in the tables' favour); the label noise (100
+  test PBSs solved again to 0.1% of the pot); the learning curve.
+- **O2, V's bench**: 200 hands against the blueprint on 4 threads, seed 7581 (Phase 7's, so the
+  times compare), the slowest decision within Phase 7's bounds (flop 40 s, turn 65 s, river 2
+  s), no illegal action, peak memory reported. Over a bound, the run stops.
+
+### The match
+
+- **V against S**, heads-up at 200 big blinds in the Rust arena, duplicate deals (each deal
+  played twice with the seats swapped), both seats on one stream of random numbers
+  (`--shared-randomness 1`), 64 threads. Scored with AIVAT as in the f16 check (both agents
+  report the chances they played with; neither answers for situations the hand didn't reach),
+  the plain figure (all-in equity) beside it. If a result has no AIVAT figure or either agent
+  has an unexplained decision, it is read on the plain figure, with the same N and z.
+- **Pilot**: 2,000 deals on seed 9601, for the sd a deal. Never pooled.
+- **N** = (3.34 x sd / 8)^2 deals, sd the pilot's AIVAT sd a deal in bb/100, rounded up to a
+  multiple of 2,000, at least 8,000 and at most 40,000: an 80% chance to pass if V's edge is 8
+  bb/100. Above an sd of 479 the cap binds, and the edge seen at 2.5 SE is then 2.5 x sd / 200.
+  The job writes N and the seeds before the gate match.
+- **G1, the match**: N deals in chunks of 2,000, chunk k on seed 9610 + k. **Passes when the
+  pooled AIVAT figure has z = bb/100 / SE >= 2.5**, read on the gate match alone: no extra
+  deals, no other seeds, no pooling with the pilot or the repeat.
+- **G2, LBR wins less**: LBR `fcpa14` and `b56_14`, 10 runs of 1,000 hands each against V on
+  seeds 7301 to 7310 and 7401 to 7410, paired deal by deal with Phase 7's LBR runs against S on
+  the same seeds (the bundled checks played S's `b56_14` runs on 7401 to 7410 again and got the
+  same figures). A run whose S file is missing or isn't on the same deals is played against S
+  again in the same run. The difference (V minus S) is pooled over the runs with equal weights.
+  **Passes if it is below 0 on both settings.** z is reported. (Kevin may choose the strict
+  reading instead, before the launch: section 7.)
+- **G3, fresh seeds**, played only after G1 and G2 pass: N deals on chunk seeds 9650 + k, read
+  alone, z >= 2.5; and LBR on fresh seeds against both V and S (`fcpa14` on 9701 to 9710,
+  `b56_14` on 9711 to 9720), the same reading as G2.
+- **Promotion**: G1, G2 and G3 pass. Then V replaces S as the agent, and Kevin decides whether
+  the Slumbot match and the GTO Wizard Benchmark play V.
+- **Reported, not judged**: V against it512M, 8,000 deals in 4 chunks (seeds 9741 to 9744),
+  beside S's +20.9 bb/100; the bench of the T variant (T at the flop's leaves over every turn
+  card), for its time; each street's times and the run's peak memory.
+
+Run order: O2, pilot, G1, G2, V against it512M, then G3 if G1 and G2 passed. Nothing in V is
+changed after the run starts; a bug found means the whole plan is played again from O2 on the
+same seeds, and both runs are logged.
+
+### Stage 3's gate: R at the turn, on the no-worse bar
+
+R only saves time, so it is judged on Kevin's no-worse bar (29 Nov 2026), never as a claim of
+strength.
+
+- **C** is the agent after Stage 2 (V if promoted, else S). **C_R** is C with R at the end of
+  the turn's betting in place of the river subtrees; the river is still solved in full when it
+  comes.
+- **O3**: on 1,000 test river PBSs (seed 5302), R's error against full-menu river values is not
+  clearly worse than that of the "075" river the turn solves today: the paired difference (R
+  minus 075) has z < +2.5; else stop.
+  **O4**: C_R's bench (seed 7581) has a lower turn p95 than C's; else stop.
+- **The match**: C_R against C as above, pilot seed 9801, N = (3.34 x sd / 2.0)^2 from 8,000 to
+  40,000 (Kevin may raise the cap to 60,000), chunk k on seed 9810 + k. **Passes if bb/100 -
+  2.5 SE > -2.0.** LBR as G2 on 7301 to 7310 and 7401 to 7410, paired with C's runs from Stage
+  2: fails if LBR wins more against C_R at z >= +2.5 on either setting. Repeat after a pass on
+  chunk seeds 9850 + k and LBR seeds 9901 to 9910 (`fcpa14`) and 9911 to 9920 (`b56_14`), the
+  same reading.
+
+## 6. Stages, costs and caps
+
+All cloud runs are `tools/cloud` jobs on a c4a-highcpu-64 Spot machine at $1.48 an hour, each
+with its own cap, launched from Kevin's Mac. A cap stops a run without losing what is done; it
+goes on after a resume. Times use the measurements above, a two-searcher deal at about 1.1 s on
+64 threads (1.03 to 1.24 s in the bundled checks' f16 chunks), a searcher against the blueprint
+at 0.6 s (0.57 there) and Phase 7's LBR at 1.3 h for 20 runs against a searcher.
+
+| Stage | What | Time | Estimate | Proposed cap |
+| --- | --- | --- | --- | --- |
+| 0 | Build and test (section 9), the 20bb dry run here, V's bench on Kevin's Mac | days of sessions | $0 | |
+| 1 | `p9-data`: start and S's tables from the bucket's 34 parts (0.4 h), harvest 5,000 deals (0.8 h), 42,000 solves (7.3 h; 5.5 to 10.9), training (2 h; 1 to 3), O1 and reports (0.2 h) | 8 to 15 h | $12 to $23, central $16 | **$30** |
+| 1+ | Optional, only by the rule below: V's own harvest (12,000 deals, 2 h), 80,000 more solves (13.9 h; 10.4 to 20.8), retraining, O1 again | 14 to 27 h | $20 to $39, central $28 | **$40** |
+| 2 | `p9-gate`: O2, pilot, G1, G2, V against it512M, G3 | 11 h at N = 8,000 to 31 h at 40,000 (about 24 h at N = 28,000, an sd of 400) | $17 to $46, central $35; $9 to $24 if G1 fails (no repeat) | **$50** |
+| 3 | `p9-river`: river harvest and 1M solves (1.1 h), R (1.5 h), O3, O4, pilot, match, LBR, repeat | 13 h at N = 8,000 to 32 h at 40,000 (the likely N on this bar) | $19 to $48 | **$55** |
+| 4 | Not planned here: the full set (flop-start and preflop networks, depth-limited search on every street, millions of examples) | | roughly $300 to $1,000 on GPUs | Kevin, later |
+
+**In all**: about $100 for Stages 1 to 3 (central: $16, $35 and $48), $12 to $23 if O1 stops
+it after Stage 1, up to about $120 ($160 with Stage 1+). Caps: $135, or $175 with Stage 1+.
+
+**Stage 1+'s rule**, fixed now: it is proposed only if O1 failed, or G1 failed with a positive
+point estimate, and in either case T's validation loss on all 40,000 examples was at least 10%
+below its loss on the first 20,000. Half of its PBSs are harvested from V's own flop solves (V
+against it512M), so the data follows the agent that uses it, as ReBeL's self-play does [R].
+After it, O1 is read again on the same test set; a V trained on the larger set is a new version
+and goes through the whole of section 5 again, on new seeds registered before it runs.
+
+**Stage 4** is a different scale: at Supremus's sizes (50M river, 20M turn, 5M flop and 10M
+preflop examples [SU]) turn labels from exact CPU solves alone would cost about $5,000 at
+$0.26 per 1,000, so it would need Supremus's route (each network's labels from depth-limited
+solves with the network below at the leaves, as its river, turn, flop and preflop networks were
+built in that order) on GPUs, and GPU machines in `tools/cloud`. It comes back to Kevin with a
+price measured from Stages 1 to 3, only if they show the networks help.
+
+## 7. For Kevin, before any launch
+
+1. The caps: Stage 1 $30; Stage 2 $50; Stage 3 $55; Stage 1+ $40 if its rule calls for it.
+2. G2's reading. Proposed: LBR's paired difference below 0 on both settings. The strict reading,
+   z <= -2.5 on at least one and below 0 on both, would need about 4 times the LBR hands to
+   have a fair chance (LBR's SE is about 34 bb/100 on 10,000 hands): about 16 more hours and
+   $23 more in Stage 2 (G2's and G3's LBR, against V and S), with its cap at $75.
+3. Stage 3's cap on N: 40,000 (proposed) or 60,000 (about $18 more, cap $75). At 40,000 deals
+   and an sd of 200 the SE is 1.0, so C_R passes only if its measured figure is above +0.5
+   bb/100; at 60,000 the SE is 0.82 and the bar is +0.04.
+4. Whether a promoted V plays the Slumbot match and the GTO Wizard Benchmark (Phase 7's other
+   two gate conditions), in place of S.
+
+## 8. Risks, and what makes us stop
+
+1. **Random ranges teach little.** ReBeL's random-belief network failed in its small game [R].
+   Half the data is harvested for that reason, and Stage 1+ harvests from V. O1 shows it.
+2. **Too little data.** 40,000 against DeepStack's 10M (with bucketed inputs). Suit renaming and
+   per-combo inputs help; the learning curve shows the slope. Fallbacks: Stage 1+, or bucketed
+   inputs as DeepStack had.
+3. **Label noise.** 0.5% of the pot against Supremus's 4,000 iterations. Measured on 100 test
+   PBSs re-solved to 0.1%; if it is near F's error, the target tightens (about 1.4 times the
+   cost for each halving, measured).
+4. **Errors add up** from T to F. O1 measures F itself against exact solves, so the sum is what
+   is judged.
+5. **Networks can lose to simpler leaves.** Modicum tried a small network in place of its
+   rollouts and found it 11 ± 10 mbb/g worse (`STATE_OF_THE_ART.md`, [M]); a DeepStack
+   reimplementation lost to Slumbot by 63 ± 40 mbb/g until Supremus fixed the details [SU]. So
+   the gate is head to head against S, with one change.
+6. **A small gain can't be seen.** With an sd of 479 or more at N = 40,000, the smallest edge
+   seen at 2.5 SE is 6 bb/100 or more. A real gain of 3 bb/100 would fail and be reported as
+   such.
+7. **Other opponents.** Slumbot or LBR can put ranges where the harvest never went; the random
+   half is there for them, and G2 checks LBR.
+8. **Repeatability.** Judged runs use the plain Rust forward pass with a fixed order of sums;
+   the Mac's Accelerate path (if built) is for the app only.
+9. **Cost.** Solve times could be off by half (30 to 60 core-seconds); Spot machines can be
+   taken back (runs resume). The caps stop a run with its results kept.
+10. **CI.** The trainer's tests need PyTorch, and the Python check fails when a test is
+    skipped, so `python.yml` installs CPU PyTorch.
+
+**Stop the value-network line** (back to Kevin with the measured errors, and the finer blueprint
+and preflop work go first) if: O1 fails after Stage 1 and the learning curve is flat; or O1 fails
+again after Stage 1+; or G1 fails with a point estimate at or below 0; or LBR wins more against
+V at z >= +2.5 on either setting.
+
+Rules: B0 is untouched. Labels come from our own solver, never from recorded play (rule 3). All
+play is offline against our own agents (rule 4). GTO Wizard Benchmark hands are never data or a
+choice between versions. No code from TexasSolver, postflop-solver or any other solver or
+network project is read or copied; the papers are paraphrased.
+
+## 9. What must be built first (Stage 0)
+
+Engine and solver work, so the sessions run at xhigh effort (CLAUDE.md).
+
+1. **`engine/crates/valuenet`** (new): the network file (sizes, the suit-renaming version, the
+   training data's hash, a checksum), the batched forward pass in plain Rust, suit renaming of
+   board and ranges, the zero-sum layer. Tests: outputs equal PyTorch's on 1,000 fixed inputs
+   (a fixture) to 1e-5; the two players' weighted values add up to the pot; all 24 renamings of
+   a PBS give the same values.
+2. **`search`**: a leaf-source setting (`tables`, the default; `fnet`; `tnet` for the timed
+   variant), and the harvest (each flop leaf's reaches at one seeded random iteration of each
+   solve). Tests: on a small game, with an exact oracle in the network's place (the rest of the
+   hand solved for the leaf's current ranges), a depth-limited flop solve reaches the full
+   game's values within its target (ReBeL's "perfect value net" check [R]); with the default
+   settings, every decision is main's bit for bit (as the f16 and preflop work checked).
+3. **`subgame`**: each hand's value at the root for both players (its best-response code
+   already computes values hand by hand).
+4. **The data job** (`search valuedata --config`): harvested or random PBSs (DeepStack's
+   procedure with a real hand-strength order), the turn card, the solve, the labels, in shards
+   with checksums, under the `tools/cloud` contract (SIGTERM exits 75 within a second; a resume
+   solves nothing twice; the same shards bit for bit on any number of threads). Test: the mean
+   of sampled-card labels equals the exact average over turn cards on a small game.
+5. **`tools/valuenet/`** (Python, PyTorch): the data reader, the trainer (Adam, Huber loss as
+   in DeepStack, Supremus and ReBeL, batch 1,024, early stopping on validation, combos left out
+   of a solve masked), export, F's labels from T, O1, the learning curve and the reports.
+6. **`runs/phase9/phase9.json`** (the seeds of section 10 and the sizes above, as the jobs read
+   them, checked by a test against this file) and a checker `gate.py` that reads every
+   decision again from the downloaded results, as Phase 7's did.
+7. **The dry run**, here at 20 big blinds and $0: the groundwork's 20bb blueprint trained again,
+   a few thousand turn solves, small T and F, V against S for 2,000 deals (reported, not
+   judged), to find problems before money is spent. And V's bench at 200 big blinds on Kevin's
+   Mac with an untrained network, for its speed.
+
+## 10. Seeds
+
+None of these appear in the repository's earlier plans or configs (checked 30 Nov 2026), except
+7581 and the LBR seeds 7301 to 7310 and 7401 to 7410, which are Phase 7's on purpose.
+
+| Seeds | Use |
+| --- | --- |
+| 5201, 5202 | random flop-end PBSs: training; test |
+| 5211 to 5213 | harvest, S against it512M (2,000, 2,000 and 1,000 deals): training |
+| 5214 | harvest, S against it512M, 1,000 deals: test |
+| 5221 to 5226, 5231 | Stage 1+: V's harvest (6 x 2,000 deals); random PBSs |
+| 5251 to 5253 | training (initial weights and order) for sizes S, M and L |
+| 5261 | random flop-end PBSs for F's labels |
+| 5301, 5302, 5311 to 5313 | Stage 3: random river PBSs (training, test); harvest from C's turn solves |
+| 7581 | benches (O2, O4) |
+| 7301 to 7310, 7401 to 7410 | LBR `fcpa14`, `b56_14` (G2, and Stage 3's first reading) |
+| 9601; 9611 to 9630 | Stage 2: pilot; gate chunks (seed 9610 + k) |
+| 9651 to 9670 | Stage 2: repeat chunks (9650 + k) |
+| 9701 to 9710, 9711 to 9720 | Stage 2: fresh LBR seeds, `fcpa14`, `b56_14` |
+| 9741 to 9744 | Stage 2: V against it512M (reported) |
+| 9801; 9811 to 9830; 9851 to 9870 | Stage 3: pilot; chunks (9810 + k); repeat chunks (9850 + k) |
+| 9901 to 9910, 9911 to 9920 | Stage 3: fresh LBR seeds |
+
+## Sources
+
+Paraphrased; no code from these projects was read or copied.
+
+- [DS] Moravčík et al. DeepStack: Expert-level artificial intelligence in heads-up no-limit
+  poker. Science 356, 2017, and its supplement. https://arxiv.org/abs/1701.01724 (networks of
+  7 layers of 500 on 1,000 buckets with a zero-sum layer; 10M turn situations solved with 1,000
+  CFR+ iterations over 175 core-years on 6,144 cores; 1M flop situations with the turn network
+  at the leaves on 20 GPUs for half a GPU-year; the auxiliary network averaged over all 22,100
+  flops; DeepStack's recursive range procedure; Huber loss, Adam, about 350 epochs.)
+- [SU] Zarick, Pellegrino, Brown, Banister. Unlocking the Potential of Deep Counterfactual Value
+  Networks (Supremus). 2020. https://arxiv.org/abs/2007.10442 (networks at the start of every
+  round and a preflop auxiliary one, built river first; 50M river, 20M turn, 5M flop and 10M
+  preflop examples, each solved with 4,000 DCFR+ iterations a player; DCFR+; validation Huber
+  loss 0.010 on the turn against DeepStack's 0.026; 176 ± 44 mbb/g against Slumbot over 150,000
+  hands, where their DeepStack reimplementation lost 63 ± 40.)
+- [R] Brown, Bakhtin, Lerer, Gong. Combining Deep Reinforcement Learning and Search for
+  Imperfect-Information Games (ReBeL). NeurIPS 2020. https://arxiv.org/abs/2007.13544 (per-combo
+  beliefs as input, 6 layers of 1,536 with GeLU and LayerNorm; a random iteration of each solve;
+  a value net trained on random beliefs failing in turn endgame hold'em; 90 DGX-1 machines for
+  data; 45 ± 5 mbb/g against Slumbot.)
+- [M] Brown, Sandholm, Amos. Depth-Limited Solving for Imperfect-Information Games (Modicum).
+  NeurIPS 2018. https://arxiv.org/abs/1805.08195
+- [C] Google Cloud, Spot VM pricing, read 30 Nov 2026 (the page's table lists c4a-highcpu-64 at
+  $1.445888 an hour, as `BENCHMARKS.md` has it, and g2-standard-8 with one L4 at $0.510832).
+  https://cloud.google.com/spot-vms/pricing
+- Our own: `experiments.md` ("Phase 7: the gate run", "the leaf tables' layout and f16", "the
+  bundled checks run"), `STATE_OF_THE_ART.md`, `BENCHMARKS.md`, `engine/crates/search/README.md`,
+  `engine/crates/subgame/README.md`, `runs/phase7/results/`, `measure/timing.md` here.
