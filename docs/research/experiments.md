@@ -3923,6 +3923,69 @@ cost plus $55 (`launch --force` in the same run folder).
   more; repeat on training seed 2 and value seeds 8451 + K. The budget (an hour a file) and the
   gate's cost are unchanged; nothing else changes.
 
+## Phase 9: value networks, the plan (30 Nov 2026)
+
+Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
+Written by a worker session for Manager Fred. B0, the gates already set and the roadmap's rules
+are unchanged; every cap is a proposal for Kevin.
+
+**The change.** Phase 7's agent S (`runs/phase7_slumbot/results/checks/decision.json`) values
+its flop leaves from the blueprint's leaf tables (16 lanes, 22.2 GB). V replaces them with a
+counterfactual value network, F, and changes nothing else. Three networks, in order: T (turn
+start, after the turn card), F (flop end: T averaged over the 49 turn cards, as DeepStack's
+auxiliary network was made) and R (river start, for the turn's depth limit, Stage 3). Inputs:
+both players' 1,326 range weights, the board and the pot; outputs: each hand's value for both
+players; 3.5M to 20M parameters, the size picked on validation. Inference in a new Rust crate,
+`valuenet`; PyTorch only to train.
+
+**Measured here, for sizing only** (`runs/phase9/measure/timing.md`, 4 Xeon threads):
+
+- a deep turn subgame solved to 0.5% of the pot, random ranges pruned as the search prunes:
+  18 to 24 s (54 s on one thread, 775 MB); shallow pots 1.2 to 11.5 s. The plan uses 40
+  core-seconds a solve on a C4A core: about 5,760 an hour on a c4a-highcpu-64 Spot machine,
+  $0.26 per 1,000;
+- a river solve: 72 to 211 ms on one thread, so 1M in about 0.6 hours;
+- a forward pass at a batch of 20: 0.8, 2.4 and 4.3 ms for the three sizes (numpy here; the
+  Rust pass is measured in Stage 0).
+
+**Data**: Stage 1 solves 40,000 turn examples (half at S's real flop leaves, taken at a random
+iteration as ReBeL does; half random, as DeepStack made them) and a test set of 2,000. F learns
+from 1M PBSs labelled by T. No GPU is needed at these sizes.
+
+**Expected effect**: F adds about 0.1 to 0.3 s to a flop solve on 4 threads. V needs no leaf
+tables (about 2 to 3 GB), so it should fit Kevin's 8 GB Mac. F leaves the turn's 13.5 s p95 as
+it is; R would bring it to about 2 to 4 s (an estimate).
+
+**The gate**, in CLAUDE.md's shape:
+
+- O1: F's error against exact solves is lower than the tables' (lane 0), paired over 1,000
+  harvested test PBSs, z <= -2.5; else the run stops and no match is played. O2: V's bench
+  inside Phase 7's bounds.
+- V against S, duplicate deals, shared randomness, AIVAT: pilot of 2,000 deals on seed 9601,
+  N = (3.34 x sd / 8)^2 from 8,000 to 40,000. G1: z >= 2.5 on chunk seeds 9610 + k. G2: LBR's
+  paired difference (V minus S) below 0 on `fcpa14` and `b56_14` (seeds 7301 to 7310 and 7401
+  to 7410). G3: both again on fresh seeds (chunks 9650 + k, LBR 9701 to 9720).
+- R only saves time, so it is judged on the no-worse bar, x - 2.5 SE > -2.0 (pilot 9801, chunks
+  9810 + k, repeat 9850 + k, LBR 9901 to 9920), after two offline checks (O3, O4).
+
+**Cost and proposed caps** (c4a-highcpu-64 Spot, $1.48 an hour):
+
+| Stage | What | Estimate | Proposed cap |
+| --- | --- | --- | --- |
+| 1 | data, training, O1 | $12 to $23 | $30 |
+| 1+ | optional, more data, only by a rule fixed now | $20 to $39 | $40 |
+| 2 | V's gate | $17 to $46 | $50 |
+| 3 | R at the turn | $19 to $48 | $55 |
+
+About $100 in all (central), $12 to $23 if O1 stops it; caps $135, or $175 with Stage 1+. A
+full Supremus-style build (Stage 4) isn't planned: roughly $300 to $1,000 on GPUs, back to Kevin
+with a measured price.
+
+**For Kevin before any launch**: the caps; G2's reading (below 0 on both settings, or the strict
+one, about $23 more); Stage 3's cap on N (40,000 or 60,000); whether a promoted V plays the
+Slumbot match and the GTO Wizard Benchmark. Nothing is built yet: Stage 0 (`runs/phase9/README.md`,
+section 9) comes first.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
