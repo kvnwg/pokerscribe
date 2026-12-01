@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 30 Nov 2026.
+history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 
 ## Standing rules (Kevin)
 
@@ -26,51 +26,45 @@ history belongs in `experiments.md`, not here. Updated 30 Nov 2026.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Now
+## Now (1 Dec 2026)
 
-- **Phase 6 is done** (27 Nov 2026): the gate passed (it512M beat it1M by +147.68 ± 3.89 and B0
-  by +16.3 ± 4.1, z +4.00). Cloud cost $4.67; only the checkpoint bucket is left (about $0.41 a
-  month). Raw results in `runs/phase6/calibration/`; the entry is "Phase 6: the calibration
-  run and the gate" in `experiments.md` (PR 47).
-- **Phase 7, first gate condition passed** (29 Nov 2026): search beat it512M by +20.88 ± 3.94
-  bb/100 on AIVAT (z +5.30), repeated at z +5.07, LBR wins about 185 bb/100 less. Run: 17 h,
-  $24.72 of $30. `runs/phase7/results/`. Peak memory 40.3 GB.
-- **Merged 29 Nov:** preflop search of off-menu raises (PR 58, off by default), leaf tables side
-  by side plus f16 as an option (PR 60), the Slumbot plan and checks job (PR 61), the Phase 8
-  plan, six-max build and calibration job (PRs 59, 62 to 65). Kevin's decisions that day: rule 4
-  rewritten to platform authorization (PR 56); Slumbot pass bar "not behind" (z > -2.5); 40k
-  hands; preflop judged by LBR b56_14 (z <= -2.5, repeated); a no-worse bar for changes that
-  only save memory or time; Phase 8 gate in Phase 6's shape; six-lean first; caps $26 (checks),
-  $35 (Slumbot), $20 (Phase 8 calibration). Manager's: same-play rule for no-harm checks;
-  trainer.json; 350 GB disk; G3 option A.
-- **Phase 7 checks run done** (29 Nov, $25.64, stopped at the $26 cap during f16): reproduce,
-  layout and preflop read, exit 0; preflop stays off; f16 unfinished, not judged
-  (`experiments.md`, "the bundled checks run, the result"). Machine deleted, bucket kept.
-- **Quota** (29 Nov): CPUS_ALL_REGIONS 72 and C4A CPUs in us-central1 72, both approved.
-- **Slumbot match (Brief 2) running** since 29 Nov from Kevin's Mac's recover window (8 CPUs,
-  cap $35, about 74 h, ends about 2 Dec). When it ends: Brief 2 steps 5 and 6 (download the
-  `*.json*` results, `slumbot_gate.py --checks --slumbot`, token grep, cleanup, leftovers), then
-  a results PR.
-- **Phase 8 calibration done** (30 Nov, $6.75; PR 74): stop rule met at 1,024M, the certified
-  file. Gate files 16M, 64M, 256M, 1,024M; G3's middle file is 256M.
-- **Phase 8 gate ready** (Kevin approved $55 for both parts, 30 Nov): part 1 (PR 75, about
-  5.5 h, about $8.30, cap $15, `runs/phase8/LAUNCH_GATE1.md`), then part 2 (PR 76, cap $40,
-  `LAUNCH_GATE2.md`). Launch part 1 from a separate worktree of origin/main so the folder behind
-  the Slumbot recover window stays untouched; it fits beside Slumbot (64 + 8 = 72).
-- **Phase 9, value networks** (plan PR 68; code PRs 70 to 73): Stage 0's 20bb dry run done at
-  $0 (PR 77; everything ran, O1 fails as expected with little data). Stage 1 (cap $30,
-  approved) waits for a free 64-CPU slot after the Phase 8 gate. Stage 2's match jobs should
-  play in chunks (PR 77's item 4).
+- **Mark names** (Kevin, 1 Dec): Mark 0 B0; Mark 1 heads-up blueprint it512M; Mark 2 heads-up
+  search S; Mark 3 six-max 1,024M blueprint; Mark 4 six-max search (8b); Mark 5 value networks
+  (Phase 9); Mark 6 the Phase 10 features. Kevin's explainer page:
+  https://claude.ai/artifact/MRx4HV88mUgCqYjneH3iqW (private to him).
+- **Done before:** Phase 6 gate (it512M, PR 47); Phase 7 first condition (+20.88 ± 3.94 AIVAT,
+  repeated); Phase 7 checks run ($25.64); Phase 8 calibration ($6.75, PR 74). Details in
+  `experiments.md`.
+- **Phase 8 gate part 1 passed** (30 Nov, $8.05; PR 80; `runs/phase8/results/gate1/`).
+- **Phase 8 gate part 2 failed on a bug** (1 Dec, $1.79 of the $40 cap): G4 step 8,
+  `tables-8551-heldout`, `ValueError: the hand is over: nobody is to act` from
+  simulate.py's agent_decision. Machine and disk deleted; the 14 finished artifacts are in the
+  bucket and in Kevin's `~/phase8/gate2`. Phase 8 - 1 is fixing it (regression test, effect on
+  past results, whether g4 resumes). Then Kevin updates `~/pokerscribe-gate` to main and
+  relaunches with the same settings file (`cloud-phase8-gate2.env`). Mark 3 is certified only
+  when part 2 passes.
+- **Slumbot match running** (Brief 2, recover window on Kevin's Mac, 8 CPUs, cap $35): at
+  1 Dec 19:20 UTC 29,980 of 42,000 hands, $13.49, about 18 h left (about 2 Dec 13:00 UTC).
+  Then Brief 2 steps 5 and 6 and a results PR.
+- **Next on the 64-CPU slot** (Kevin, 1 Dec): the gate relaunch first, then Phase 9 Stage 1
+  ($30, approved).
 - **GTO Wizard Benchmark** (code PR 69): after Slumbot; needs Kevin's approval of the $20 cap
   and a new key put in Secret Manager from his own Terminal (never in chat).
-- **Later:** Phase 8b (six-max search); a bigger six-max blueprint (maybe a 192-core machine,
-  to plan); quota for value-network data; speed and memory for the app. Kevin's product idea:
-  post-game coaching grounded in the engine.
-- **Sessions:** Phase 7 - 8 (Slumbot), Phase 8 - 1 (gate) and Phase 9 - 1 (value networks) are
-  idle until their next step. Kevin wants short, plain-English messages, one step at a time on
-  his Mac (zsh, 8 GB M3), full commands with `--settings $HOME/.config/pokerscribe/...env`,
-  code blocks with code only, and is in Eastern time.
+- **Phase 10 approved** (1 Dec, PR 79; `runs/phase10/README.md`): builds F0 to F6 at $0, cloud
+  caps approved step by step. Phase 10 - 2 builds F0 (my answers to its six questions: floor
+  rounding, NashConv / 2 as pot share, bb 10 judged and 2 reported, per-cell raked tables with
+  memory stated and unraked files byte-identical, blueprint rake in F0, three stack options).
+  Phase 10 - 3 builds F2 (opponent model) in parallel. Deep-stack note: six-max 200bb is
+  already in D6; 400bb heads-up skipped; full-ring 9-max, bounty and satellite tournaments are
+  not planned.
+- **Phase 8b - 1** writes the six-max search plan (Mark 4), $0. **Phase 7 - 10** does the two
+  cloud-tool fixes from the PR 46 review.
+- **Sessions idle until needed:** Phase 7 - 8 (Slumbot steps), Phase 9 - 1 (Stage 1). Kevin
+  wants short, plain-English messages, one step at a time on his Mac (zsh, 8 GB M3), full
+  commands with `--settings $HOME/.config/pokerscribe/...env`, code blocks with code only,
+  Eastern time.
+- **Rule 4 stands** (1 Dec): Kevin asked once to remove it; the manager declined to help with
+  cheating or detection evasion either way and kept the rule; it is Kevin's to rewrite if a
+  legitimate use needs it.
 - **Open, not started:** a safe re-solving comparison; huge pages for six-max
-  (`runs/phase6/calibration/huge-pages.md`); two small cloud-tool notes from the PR 46 review
-  (the max run duration on a poll where the status can't be read; a `_NOT_FOUND` match on the
-  listing). Reader bugs wait for Kevin's saved reads (his reads repository doesn't exist yet).
+  (`runs/phase6/calibration/huge-pages.md`). Reader bugs wait for Kevin's saved reads.
