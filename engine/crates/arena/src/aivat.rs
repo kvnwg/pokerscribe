@@ -57,10 +57,11 @@
 //! # With a rake
 //!
 //! At a raked table (Phase 10; [`HandRecord::rake`]) the payouts are after the rake, and so
-//! are the values: a hand that ends with one seat left pays the rake as nlhe takes it (no
-//! flop no drop included), and a check-down pays the rake of its whole pot, taken from
-//! every pot in proportion without rounding (the value need not be exact, only fixed by
-//! the situation). The corrections still average 0, so the argument above is unchanged;
+//! are the values: the rake is taken from the called pot, as nlhe takes it (the part of the
+//! largest commitment nobody matched goes back to its owner first and pays nothing). A hand
+//! that ends with one seat left pays the rake of its called pot (no flop no drop included),
+//! and a check-down pays the rake of its called pot, taken from every pot in proportion
+//! without rounding (the value need not be exact, only fixed by the situation). The corrections still average 0, so the argument above is unchanged;
 //! the scores then add up to minus the rake, up to the luck of the rake itself.
 
 use std::cell::RefCell;
@@ -228,9 +229,36 @@ impl Stakes {
         (out, len)
     }
 
+    /// The seat with the largest commitment, and the part of it nobody else matched: it
+    /// goes back to that seat when the betting ends, so the rake never takes it (nlhe's
+    /// called pot).
+    pub fn uncalled(&self) -> (usize, Chips) {
+        let (mut top, mut first, mut second) = (0, 0, 0);
+        for seat in 0..self.n {
+            let c = self.committed[seat];
+            if c > first {
+                (second, first, top) = (first, c, seat);
+            } else if c > second {
+                second = c;
+            }
+        }
+        (top, first - second)
+    }
+
+    /// These stakes with the uncalled part of the largest commitment back with its owner:
+    /// every chip left in is called.
+    pub fn called(&self) -> Stakes {
+        let (top, back) = self.uncalled();
+        let mut s = *self;
+        s.committed[top] -= back;
+        s.behind[top] += back;
+        s
+    }
+
     /// Each seat's net result when only one seat is left in, at a table with `rake`, for
-    /// a hand that ends now: `saw_flop` says whether the flop is out. The seat left takes
-    /// everything but the rake (everything without one).
+    /// a hand that ends now: `saw_flop` says whether the flop is out. An uncalled bet goes
+    /// back to its owner and the seat left takes the rest but the rake of the called pot
+    /// (everything without a rake).
     pub fn decided_raked(&self, rake: &Rake, saw_flop: bool) -> [f64; MAX_PLAYERS] {
         let mut out = [0.0; MAX_PLAYERS];
         let total: Chips = self.committed[..self.n].iter().sum();
@@ -238,16 +266,25 @@ impl Stakes {
         for seat in 0..self.n {
             out[seat] = -(self.committed[seat] as f64);
         }
-        out[winner] += (total - rake.amount(total, saw_flop)) as f64;
+        if rake.is_none() {
+            out[winner] += total as f64;
+            return out;
+        }
+        let (top, back) = self.uncalled();
+        let called = total - back;
+        out[top] += back as f64;
+        out[winner] += (called - rake.amount(called, saw_flop)) as f64;
         out
     }
 
     /// The share of the chips a check-down of these stakes leaves the players at a table
-    /// with `rake`: 1 without one. A check-down sees the flop.
+    /// with `rake`: 1 without one. A check-down sees the flop. The stakes must be called
+    /// ([`Stakes::called`]): an uncalled bet pays no rake.
     fn kept(&self, rake: &Rake) -> f64 {
         if rake.is_none() {
             return 1.0;
         }
+        debug_assert_eq!(self.uncalled().1, 0, "the stakes are called");
         let total: Chips = self.committed[..self.n].iter().sum();
         if total == 0 {
             return 1.0;
@@ -267,6 +304,11 @@ impl Stakes {
     pub fn even_shares_raked(&self, rake: &Rake, saw_flop: bool) -> [f64; MAX_PLAYERS] {
         if self.active.count_ones() <= 1 {
             return self.decided_raked(rake, saw_flop);
+        }
+        if !rake.is_none() && self.uncalled().1 > 0 {
+            // The uncalled part goes back first and pays no rake; the owner's result is the
+            // same either way, as it is counted against what is left in.
+            return self.called().even_shares_raked(rake, saw_flop);
         }
         let (mut levels, len) = self.levels();
         let keep = self.kept(rake);
@@ -448,6 +490,10 @@ impl Outcomes {
     fn checkdown(&self, stakes: &Stakes, rake: &Rake, saw_flop: bool) -> [f64; MAX_PLAYERS] {
         if stakes.active.count_ones() <= 1 {
             return stakes.decided_raked(rake, saw_flop);
+        }
+        if !rake.is_none() && stakes.uncalled().1 > 0 {
+            // As in `Stakes::even_shares_raked`: the uncalled part goes back, unraked.
+            return self.checkdown(&stakes.called(), rake, saw_flop);
         }
         let (mut levels, len) = stakes.levels();
         let keep = stakes.kept(rake);
@@ -722,8 +768,7 @@ impl Aivat {
         let deal = *fin.deal();
         let mut state = State::new(&config, deal).expect("the hand was dealt from this deal");
         let rake = hand.rake;
-        let mut showdowns =
-            Showdowns::new(deal, n, (self.boards, mix(hand.seed, 0xA17A7)), rake);
+        let mut showdowns = Showdowns::new(deal, n, (self.boards, mix(hand.seed, 0xA17A7)), rake);
         let mut out = AivatHand::default();
         let mut luck = [0.0; MAX_PLAYERS];
         let add =
@@ -737,9 +782,7 @@ impl Aivat {
         let root = Stakes::of(&state);
         let alive = state.active_mask();
         let dealt = self.value_raked(&root, &rake, false, |s| showdowns.checkdown(0, alive, s));
-        let average = self.value_raked(&root, &rake, false, |s| {
-            s.even_shares_raked(&rake, false)
-        });
+        let average = self.value_raked(&root, &rake, false, |s| s.even_shares_raked(&rake, false));
         add(&mut luck, &dealt, &average);
 
         let mut known = 0;

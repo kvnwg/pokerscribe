@@ -445,7 +445,8 @@ fn the_binary_solves_a_raked_spot_and_refuses_a_bad_rake() {
     assert!(header["solver"]["nash_conv_pot"].as_f64().unwrap() < 0.004);
     let summary = String::from_utf8_lossy(&out.stderr);
     assert!(
-        summary.contains("rake 5%, capped at 30 chips, NashConv"),
+        summary.contains("rake 5%, capped at 30 chips, NashConv / 2 ")
+            && summary.contains("% and NashConv "),
         "{summary}"
     );
     for bad in ["5,x", "200", "5,3,nfnd"] {

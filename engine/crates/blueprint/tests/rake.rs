@@ -7,7 +7,7 @@
 mod common;
 
 use abstract_game::{AbstractGame, GameConfig, Menus, Rake, TableGame, TableRules};
-use blueprint::{check_rake, Blueprint, RakeInfo, Spec, StrategyFile, TableBlueprint};
+use blueprint::{check_ante, check_rake, Blueprint, RakeInfo, Spec, StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use common::{deal, table, table_menus, table_trained, trained, Category};
 use lbr::PublicState;
@@ -147,6 +147,77 @@ fn a_raked_strategy_plays_only_at_its_rake_unless_asked() {
     assert!(check_rake(&K1, &other, false).is_err());
     assert!(check_rake(&K1, &none, true).is_ok());
     assert!(check_rake(&K1, &other, true).is_ok());
+}
+
+#[test]
+fn a_strategy_trained_with_an_ante_plays_only_at_its_ante_unless_asked() {
+    assert!(check_ante(0, 0, false).is_ok());
+    assert!(check_ante(0, 25, false).is_ok());
+    assert!(check_ante(25, 25, false).is_ok());
+    let err = check_ante(25, 0, false).unwrap_err();
+    assert!(
+        err.contains("ante of 25 chips") && err.contains("is 0"),
+        "{err}"
+    );
+    assert!(check_ante(25, 50, false).is_err());
+    assert!(check_ante(25, 0, true).is_ok());
+}
+
+/// The gate's LBR (`gate::lbr_table`) plays a spec's blueprint at the spec's rake, and a spec
+/// with an ante is refused before any training: LBR plays without antes.
+#[test]
+fn the_gate_measures_at_the_specs_rake_and_refuses_an_ante() {
+    use blueprint::gate::{lbr_table, run_plan, LbrPlan, Plan, PlannedRun, StopRule};
+    use blueprint::Training;
+    let spec = |ante: u32, rake: format::Rake| Spec {
+        stack_bb: 20,
+        menu: "minimal".into(),
+        abstraction: "no-such-tables".into(),
+        training: Training::default(),
+        ante,
+        rake,
+    };
+    let lbr = LbrPlan {
+        hands: 100,
+        seed: 3,
+        settings: vec!["fc34".into()],
+    };
+    let plain = lbr_table(&spec(0, format::Rake::NONE), &lbr).unwrap();
+    assert_eq!((plain.stack, plain.rake), (2_000, Rake::NONE));
+    assert_eq!((plain.hands, plain.seed), (100, 3));
+    // K1 in chips at blinds of 50 and 100: 5%, at most 300, no flop no drop.
+    let raked = lbr_table(&spec(0, format::Rake::K1), &lbr).unwrap();
+    assert_eq!(raked.rake, K1);
+    let err = lbr_table(&spec(25, format::Rake::NONE), &lbr).unwrap_err();
+    assert!(err.contains("LBR plays without antes"), "{err}");
+    // A plan with such a run stops at once, before opening the run (its bucket tables
+    // don't even exist) or training anything.
+    let dir = std::env::temp_dir().join(format!("blueprint-gate-ante-{}", std::process::id()));
+    let plan = Plan {
+        dir: dir.clone(),
+        first: 10,
+        max: 20,
+        save_every_minutes: None,
+        stage_lbr: lbr.clone(),
+        final_lbr: lbr,
+        stop: StopRule {
+            relative: 0.1,
+            sigmas: 1.0,
+            max_change: None,
+        },
+        runs: vec![PlannedRun {
+            name: "anted".into(),
+            spec: spec(25, format::Rake::NONE),
+        }],
+        final_readings: vec![],
+    };
+    let err = run_plan(&plan).unwrap_err().to_string();
+    assert!(
+        err.contains("anted") && err.contains("LBR plays without antes"),
+        "{err}"
+    );
+    assert!(!dir.join("anted").exists());
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 fn fnv(h: &mut u64, bytes: &[u8]) {

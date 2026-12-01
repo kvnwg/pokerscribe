@@ -108,7 +108,14 @@ pub struct SolveRecord {
     pub street: Street,
     pub ms: f64,
     pub iterations: u32,
+    /// The solve's stop, as a share of the pot: half its NashConv (its exploitability
+    /// without a rake).
     pub exploitability: f64,
+    /// The raw NashConv, as a share of the pot: twice `exploitability`, reported beside it at
+    /// a raked table (Phase 10).
+    pub nash_conv: f64,
+    /// Whether the solve was at a raked table.
+    pub raked: bool,
     pub combos: [usize; 2],
     pub resolve: bool,
     pub solver_nodes: usize,
@@ -759,6 +766,8 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                     ms: solved.ms,
                                     iterations: solved.iterations,
                                     exploitability: solved.exploitability,
+                                    nash_conv: 2.0 * solved.exploitability,
+                                    raked: !self.settings.rake.is_none(),
                                     combos: [solved.combos[0].len(), solved.combos[1].len()],
                                     resolve: prev.is_some(),
                                     solver_nodes: solved.solver_nodes,

@@ -202,6 +202,15 @@ pub fn solves_by_street(records: &[crate::SolveRecord]) -> Map<String, Value> {
             entry["mean_exploitability"] =
                 json!(of.iter().map(|r| r.exploitability).sum::<f64>() / n);
         }
+        // At a raked table (Phase 10) every street reports the solves' stop, NashConv / 2,
+        // and the raw NashConv beside it, both as shares of the pot. Without a rake the
+        // entries are as before.
+        if !of.is_empty() && of.iter().any(|r| r.raked) {
+            let n = of.len() as f64;
+            entry["mean_exploitability"] =
+                json!(of.iter().map(|r| r.exploitability).sum::<f64>() / n);
+            entry["mean_nash_conv"] = json!(of.iter().map(|r| r.nash_conv).sum::<f64>() / n);
+        }
         solves.insert(street_name(street).into(), entry);
     }
     solves
@@ -229,7 +238,8 @@ pub fn play_hands<B: Bucketer + Sync + Send>(
 }
 
 /// [`play_hands`] with `opponent` in the other seat instead of the blueprint (the same
-/// cards and draws).
+/// cards and draws). The hands are played without a rake or an ante, so an agent that
+/// searches at a rake is refused (Phase 10): [`head_to_head_raked`] plays at one.
 pub fn play_hands_against<B: Bucketer + Sync + Send>(
     agent: &SearchAgent<B>,
     opponent: &dyn Strategy,
@@ -237,6 +247,11 @@ pub fn play_hands_against<B: Bucketer + Sync + Send>(
     seed: u64,
     mut look: impl FnMut(&State, usize, f64),
 ) -> (f64, u64) {
+    assert!(
+        agent.settings.rake.is_none(),
+        "these hands are played without a rake, and the agent searches at one: \
+         head_to_head_raked plays at a rake"
+    );
     let bp: &Blueprint<B> = &agent.bp;
     let c = bp.game().config();
     let mut won = 0.0;

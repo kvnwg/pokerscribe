@@ -50,8 +50,10 @@
 //! files against each other in the arena (six-max duplicate with AIVAT, as the Phase 8 gate
 //! does), for a machine that has this binary and no Python.
 //!
-//! `lbr` and `table-match` play at a table with no rake: a strategy file trained with a rake
-//! (Phase 10) is refused there unless `--any-rake 1` asks for it (`blueprint::check_rake`).
+//! `lbr` and `table-match` play at a table with no rake and no ante: a strategy file trained
+//! with a rake or an ante (Phase 10) is refused there unless `--any-rake 1` or `--any-ante 1`
+//! asks for it (`blueprint::check_rake`, `blueprint::check_ante`). `gate` plays LBR at each
+//! spec's rake and refuses a spec with an ante (`blueprint::gate::lbr_table`).
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
@@ -126,6 +128,16 @@ fn any_rake(a: &Args) -> Result<bool, String> {
         0 => Ok(false),
         1 => Ok(true),
         x => Err(format!("--any-rake: 0 or 1, not {x}")),
+    }
+}
+
+/// `--any-ante 1`: a strategy trained with an ante may play in this command's matches,
+/// which have none, anyway (Phase 10; [`blueprint::check_ante`]).
+fn any_ante(a: &Args) -> Result<bool, String> {
+    match a.num("any-ante", 0u32)? {
+        0 => Ok(false),
+        1 => Ok(true),
+        x => Err(format!("--any-ante: 0 or 1, not {x}")),
     }
 }
 
@@ -335,6 +347,9 @@ fn lbr_command(a: &Args) -> Result<(), String> {
             any_rake(a)?,
         )
         .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
+        // Nor an ante.
+        blueprint::check_ante(blueprint.game().config().ante, 0, any_ante(a)?)
+            .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
         let stack_bb = blueprint.game().config().stack / blueprint.game().config().big_blind;
         let header = StrategyFile::load(&path).map_err(|e| e.to_string())?.header;
         measure(
@@ -1273,6 +1288,9 @@ fn table_match(a: &Args) -> Result<(), String> {
                     any_rake(a)?,
                 )
                 .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
+                // Nor an ante.
+                blueprint::check_ante(spec.ante, 0, any_ante(a)?)
+                    .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
                 let bp = blueprint::TableBlueprint::load(path, tables.as_deref())
                     .map_err(|e| format!("{}: {e}", path.display()))?;
                 loaded.push((path.clone(), Arc::new(bp), spec));

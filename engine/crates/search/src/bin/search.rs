@@ -129,7 +129,8 @@ fn tables(opts: &HashMap<String, String>) -> Option<PathBuf> {
 }
 
 /// The blueprint in `strategy`. A strategy trained with a rake plays only at a table with
-/// the same rake (`--rake`) unless `--any-rake 1` asks for it (Phase 10, section 3.2).
+/// the same rake (`--rake`) unless `--any-rake 1` asks for it (Phase 10, section 3.2); one
+/// trained with an ante only if `--any-ante 1` asks, as every table here has none.
 fn load_blueprint(
     opts: &HashMap<String, String>,
     strategy: &Path,
@@ -140,7 +141,20 @@ fn load_blueprint(
     if let Err(e) = blueprint::check_rake(&bp.game().config().rake, &table, asked) {
         panic!("{}: {e} (--any-rake 1)", strategy.display());
     }
+    let asked = get(opts, "any-ante", 0u32) != 0;
+    if let Err(e) = blueprint::check_ante(bp.game().config().ante, 0, asked) {
+        panic!("{}: {e} (--any-ante 1)", strategy.display());
+    }
     bp
+}
+
+/// `bench` and `pair` play their hands without a rake (`runs::play_hands`,
+/// `paired::paired_deals`), so they refuse `--rake` rather than search at one rake and play
+/// at another: `match` and `lbr` take it.
+fn refuse_rake(opts: &HashMap<String, String>, command: &str) {
+    if !table_rake(opts).is_none() {
+        panic!("search {command} plays its hands without a rake: --rake is refused (match and lbr take it)");
+    }
 }
 
 fn load_search(opts: &HashMap<String, String>, strategy: &Path, settings: Settings) -> SearchAgent {
@@ -601,6 +615,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
 }
 
 fn pair(opts: &HashMap<String, String>) {
+    refuse_rake(opts, "pair");
     let strategy = PathBuf::from(need(opts, "strategy"));
     let deals: u64 = get(opts, "deals", 1000);
     let seed: u64 = get(opts, "seed", 1);
@@ -763,6 +778,7 @@ fn compare(rest: &[String]) {
 }
 
 fn bench(opts: &HashMap<String, String>) {
+    refuse_rake(opts, "bench");
     let strategy = PathBuf::from(need(opts, "strategy"));
     let hands: u64 = get(opts, "hands", 100);
     let seed: u64 = get(opts, "seed", 1);

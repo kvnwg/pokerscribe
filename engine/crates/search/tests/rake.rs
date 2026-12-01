@@ -298,6 +298,101 @@ fn raked_leaf_tables_take_the_rake_from_the_pot() {
     std::fs::remove_file(&path).unwrap();
 }
 
+/// The in-position player's leaf values at a raked table (`solve::leaf_table_ip`, what the
+/// flop's solve reads for the small blind): 1 less the big blind's share and the rake's, cell
+/// by cell and lane by lane, laid out as `leaf_table`; none for unraked tables.
+#[test]
+fn the_in_position_leaf_values_leave_out_the_rake() {
+    use search::leaf::lane_of;
+    use search::solve::{leaf_table, leaf_table_ip};
+    let game = AbstractGame::new(GameConfig::new(20, Menus::standard()), OneBucket).unwrap();
+    let mut solver = Mccfr::new(game, MccfrConfig::new(Sampling::External, 7));
+    solver.run(500);
+    let file = StrategyFile::from_solver(&solver, None, None, 0.0).file;
+    let config = solver.game().config().clone();
+    let bp = Blueprint::new(AbstractGame::new(config, OneBucket).unwrap(), file).unwrap();
+    let strategy = std::env::current_exe().unwrap();
+    let config = BuildConfig {
+        deals: 500,
+        seed: 3,
+        block: 500,
+        rake: K1,
+        ..Default::default()
+    };
+    let built = build(&bp, &strategy, &config, |_| {}).unwrap();
+    assert!(built.header.is_raked());
+    // Tables of 5 buckets with values of our own, so that every cell and lane differs: the
+    // shares and the rake's shares, `[node][block][lane][bb][sb]` as in a file.
+    let nb = 5;
+    for lanes in [MODICUM_LANES, BOTH_LANES] {
+        let mut header = built.header.clone();
+        header.nodes.truncate(3);
+        header.buckets = nb;
+        header.lanes = lanes;
+        let node_values = lanes * nb * nb;
+        let q: Vec<f32> = (0..header.nodes.len() * 2 * node_values)
+            .map(|i| {
+                let x = mix(i as u64 + 77) % 1_000;
+                if (i / node_values) % 2 == 0 {
+                    0.2 + x as f32 / 2_000.0
+                } else {
+                    0.01 + x as f32 / 100_000.0
+                }
+            })
+            .collect();
+        let lt = LeafTables::new(header.clone(), q.clone());
+        let mut plain_header = header.clone();
+        plain_header.rake = None;
+        let plain_q: Vec<f32> = q
+            .chunks(node_values)
+            .step_by(2)
+            .flatten()
+            .copied()
+            .collect();
+        let plain = LeafTables::new(plain_header, plain_q);
+        let global = [vec![4u64, 0, 2], vec![1u64, 3, 0, 4]];
+        let all_choices: &[[usize; 2]] = if lanes == BOTH_LANES {
+            &[[1, 4], [4, 1], [4, 4]]
+        } else {
+            &[[1, 4], [4, 1]]
+        };
+        for &choices in all_choices {
+            for (i, &d) in header.nodes.iter().enumerate() {
+                let at = |block: usize, lane: usize, bb: u64, sb: u64| {
+                    q[(2 * i + block) * node_values
+                        + lane * nb * nb
+                        + bb as usize * nb
+                        + sb as usize]
+                };
+                let mut want = Vec::new();
+                for &go in &global[0] {
+                    for &gi in &global[1] {
+                        for c0 in 0..choices[0] {
+                            for c1 in 0..choices[1] {
+                                let lane = lane_of(lanes, c1, c0).unwrap();
+                                want.push(1.0 - at(0, lane, go, gi) - at(1, lane, go, gi));
+                            }
+                        }
+                    }
+                }
+                let got = leaf_table_ip(&lt, d, &global, choices).unwrap();
+                assert_eq!(got, want, "{lanes} lanes, {choices:?}, node {d}");
+                // And beside the big blind's values, the same cells: the rake is what the
+                // two leave out.
+                let oop = leaf_table(&lt, d, &global, choices).unwrap();
+                assert_eq!(oop.len(), got.len());
+                for (o, p) in oop.iter().zip(&got) {
+                    assert!(1.0 - o - p >= 0.01 - 1e-6, "{o} {p}");
+                }
+                // Unraked tables have no in-position values of their own.
+                assert!(leaf_table_ip(&plain, d, &global, choices).is_none());
+                assert_eq!(leaf_table(&plain, d, &global, choices).unwrap(), oop);
+            }
+            assert!(leaf_table_ip(&lt, u32::MAX, &global, choices).is_none());
+        }
+    }
+}
+
 #[test]
 fn raked_leaf_tables_in_parts_are_the_sequential_build_bit_for_bit() {
     let bp = blueprint();
@@ -475,11 +570,31 @@ fn the_search_agent_plays_at_a_raked_table() {
         .unwrap(),
     );
     let settings = Settings { rake: K1, ..fast() };
-    let agent = SearchAgent::new(Arc::clone(&bp), Some(raked), settings.clone());
+    let mut agent = SearchAgent::new(Arc::clone(&bp), Some(raked), settings.clone());
+    agent.keep_records = true;
     let at_k1 = play(&bp, &agent, 6);
+    // Its solves record their stop, NashConv / 2, and the raw NashConv beside it.
+    let records = agent.take_records();
+    assert!(!records.is_empty());
+    for r in &records {
+        assert!(r.raked);
+        assert_eq!(r.nash_conv, 2.0 * r.exploitability);
+    }
     // Without tables every flop leaf is checked down, raked.
     let bare = SearchAgent::new(Arc::clone(&bp), None, settings);
     play(&bp, &bare, 2);
+    // The bench's hands (`runs::play_hands`) are played without a rake: an agent that
+    // searches at one is refused there, not left to search at one rake and play at another.
+    let refused = catch_unwind(AssertUnwindSafe(|| {
+        runs::play_hands(&bare, 1, 1, |_, _, _| {});
+    }))
+    .unwrap_err();
+    let msg = refused
+        .downcast_ref::<String>()
+        .cloned()
+        .or_else(|| refused.downcast_ref::<&str>().map(|s| s.to_string()))
+        .unwrap_or_default();
+    assert!(msg.contains("without a rake"), "{msg}");
     // The rake changes the play: the same hands without it.
     let plain = Arc::new(tables_with(&bp, 8_000, MODICUM_LANES));
     let unraked = SearchAgent::new(Arc::clone(&bp), Some(plain), fast());
@@ -487,6 +602,67 @@ fn the_search_agent_plays_at_a_raked_table() {
     assert!(
         at_k1.len() != none.len() || at_k1.iter().zip(&none).any(|(x, y)| (x - y).abs() > 1e-3)
     );
+}
+
+/// The solve summaries (`runs::solves_by_street`, in LBR's and the bench's reports): at a
+/// raked table each street gives the mean NashConv / 2 (the solves' stop) and the raw
+/// NashConv beside it; without a rake the entries are as before.
+#[test]
+fn raked_solve_summaries_report_nash_conv_beside_its_half() {
+    let record = |street, e: f64, raked| search::SolveRecord {
+        street,
+        ms: 1.0,
+        iterations: 10,
+        exploitability: e,
+        nash_conv: 2.0 * e,
+        raked,
+        combos: [1, 1],
+        resolve: false,
+        solver_nodes: 1,
+    };
+    let plain = runs::solves_by_street(&[
+        record(Street::Flop, 0.002, false),
+        record(Street::Turn, 0.004, false),
+    ]);
+    for street in ["flop", "turn", "river"] {
+        let entry = plain[street].as_object().unwrap();
+        assert!(!entry.contains_key("mean_nash_conv"), "{street}");
+        assert!(!entry.contains_key("mean_exploitability"), "{street}");
+    }
+    let raked = runs::solves_by_street(&[
+        record(Street::Flop, 0.002, true),
+        record(Street::Flop, 0.004, true),
+        record(Street::River, 0.001, true),
+    ]);
+    let at = |street: &str, key: &str| raked[street][key].as_f64().unwrap();
+    assert!((at("flop", "mean_exploitability") - 0.003).abs() < 1e-12);
+    assert!((at("flop", "mean_nash_conv") - 0.006).abs() < 1e-12);
+    assert!((at("river", "mean_nash_conv") - 0.002).abs() < 1e-12);
+    // A street with no solves has nothing to average.
+    assert!(raked["turn"].get("mean_nash_conv").is_none());
+}
+
+/// `search bench` and `search pair` play their hands without a rake, so they refuse `--rake`
+/// before loading anything (Phase 10): `match` and `lbr` take it.
+#[test]
+fn bench_and_pair_refuse_a_rake() {
+    for command in ["bench", "pair"] {
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_search"))
+            .args([command, "--rake", "5,3,nfnd", "--strategy", "no-such-file"])
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(err.contains("--rake is refused"), "{command}: {err}");
+        // Without --rake it gets as far as the strategy file.
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_search"))
+            .args([command, "--strategy", "no-such-file"])
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(!err.contains("--rake"), "{command}: {err}");
+    }
 }
 
 #[test]

@@ -515,6 +515,63 @@ fn stack_and_rake_settings_are_checked() {
 }
 
 #[test]
+fn aivat_never_rakes_an_uncalled_bet() {
+    use arena::{checkdown_raked, Stakes};
+    // An uncapped 5%: K1's cap of 6 chips would take the same from either pot here.
+    let five = Rake::new(500, None, true);
+    let ranker = BruteForceRanker;
+
+    // Heads-up, 10,000 chips: the small blind limps, the big blind checks, then bets 200
+    // into 200 on the flop and the small blind folds. The 200 goes back and the called pot
+    // of 200 pays 10: the big blind wins 90, as nlhe pays.
+    let config = Config::new(&[10_000, 10_000], 50, 100, 0, 0).unwrap();
+    let mut state = State::from_seed(&config, 3);
+    state.apply(Action::Call).unwrap();
+    state.apply(Action::Check).unwrap();
+    assert_eq!(state.street().board_len(), 3);
+    let bettor = state.current_player().unwrap();
+    state.apply(Action::RaiseTo(200)).unwrap();
+    let folder = state.current_player().unwrap();
+    let stakes = Stakes::after(&state, Action::Fold);
+    assert_eq!(stakes.uncalled(), (bettor, 200));
+    let v = stakes.decided_raked(&five, true);
+    state.apply(Action::Fold).unwrap();
+    let paid = state.raked_payouts(&ranker, &five).unwrap();
+    assert_eq!((v[bettor], v[folder]), (90.0, -100.0));
+    assert_eq!(
+        (v[bettor], v[folder]),
+        (paid[bettor] as f64, paid[folder] as f64)
+    );
+    // Without a rake, the same as before: the bettor wins the 100 the folder put in.
+    assert_eq!(stakes.decided_raked(&Rake::NONE, true)[bettor], 100.0);
+
+    // An all-in called for less: 3,000 against 10,000, the big blind raises to 5,000 and
+    // the small blind calls all in. The 2,000 nobody matched goes back before the rake:
+    // on every full board the check-down pays what nlhe pays, to the chip (one pot, and
+    // the rake an even number of chips, so a split has no odd chip).
+    let config = Config::new(&[3_000, 10_000], 50, 100, 0, 0).unwrap();
+    let mut boards = 0;
+    for seed in 0..40 {
+        let mut state = State::from_seed(&config, seed);
+        state.apply(Action::Call).unwrap();
+        state.apply(Action::RaiseTo(5_000)).unwrap();
+        let stakes = Stakes::after(&state, Action::Call);
+        assert_eq!(stakes.uncalled().1, 2_000);
+        state.apply(Action::Call).unwrap();
+        assert!(state.is_terminal());
+        let paid = state.raked_payouts(&ranker, &five).unwrap();
+        let v = checkdown_raked(state.deal(), 2, 5, &stakes, None, &five);
+        for seat in 0..2 {
+            assert_eq!(v[seat], paid[seat] as f64, "seed {seed} seat {seat}");
+        }
+        // The house takes 5% of the 6,000 called, not of the 8,000 put in.
+        assert_eq!(v[0] + v[1], -300.0);
+        boards += 1;
+    }
+    assert_eq!(boards, 40);
+}
+
+#[test]
 fn aivat_values_pay_the_rake() {
     use arena::aivat::checkdown;
     use arena::{checkdown_raked, Stakes};
@@ -550,11 +607,16 @@ fn aivat_values_pay_the_rake() {
             &Rake::NONE,
         );
         assert_eq!(plain, none);
+        // The rake is the called pot's: the part of the largest commitment nobody matched
+        // (the big blind's before anyone acts, an all-in called for less) goes back first.
         let total: Chips = stakes.committed[..n].iter().sum();
+        let mut sorted = stakes.committed[..n].to_vec();
+        sorted.sort_unstable();
+        let called = total - (sorted[n - 1] - sorted[n - 2]);
         for rake in RAKES {
             let v = checkdown_raked(state.deal(), n, known, &stakes, Some((200, seed)), &rake);
             let ends_now = stakes.active.count_ones() <= 1;
-            let taken = rake.amount(total, !ends_now || known >= 3) as f64;
+            let taken = rake.amount(called, !ends_now || known >= 3) as f64;
             let sum: f64 = v[..n].iter().sum();
             assert!(
                 (sum + taken).abs() < 1e-6,

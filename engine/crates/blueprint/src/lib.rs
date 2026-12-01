@@ -55,8 +55,8 @@ pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
 pub use file::{
-    check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout, RakeInfo,
-    StrategyFile,
+    check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout,
+    RakeInfo, StrategyFile,
 };
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};

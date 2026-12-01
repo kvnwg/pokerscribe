@@ -204,9 +204,15 @@ when there are none). A file is refused by a game with another ante or rake.
 
 A strategy trained with a rake plays only at a table with the same rake, unless asked
 (`blueprint::check_rake`; section 3.2 of `docs/research/runs/phase10/README.md`); an unraked
-strategy plays anywhere. `lbr` and `table-match` play at tables with no rake, so they refuse a
-raked file unless `--any-rake 1`; `search` refuses one at a table with another rake (its
-`--rake`) the same way.
+strategy plays anywhere. The ante the same way (`blueprint::check_ante`): a strategy trained
+with an ante plays only at that ante unless asked, one trained without plays anywhere. `lbr`
+and `table-match` play at tables with no rake and no ante, so they refuse a raked file unless
+`--any-rake 1` and an anted one unless `--any-ante 1`; `search` refuses a raked file at a
+table with another rake (its `--rake`) and an anted one (its tables have no ante) the same
+way. The gate (`gate --plan`) plays LBR at each spec's rake (`gate::lbr_table`, the rake in
+`lbr.jsonl` and `final.jsonl` when there is one), and refuses a spec with an ante before any
+training, as LBR plays without antes. The Python bindings refuse a raked file, and an anted
+one at a table with another ante.
 
 ## Playing in the real game
 
@@ -447,7 +453,8 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   header (and leave them out when there are none), read back the same, and are refused by a
   game with another ante or rake; the blueprint plays real hands with an ante along its tree
   from the root; a raked strategy plays only at its own rake unless asked, an unraked one
-  anywhere; without them a heads-up file, a table file and three of the repository's specs
+  anywhere, and an anted one only at its own ante unless asked; the gate's LBR plays at the
+  spec's rake, and a plan with a spec with an ante stops before opening the run; without them a heads-up file, a table file and three of the repository's specs
   are the same byte for byte as on the commit before (a pinned hash). `tests/table_file.rs`
   checks that a table header without them has neither key.
 - Unit tests: quantizing, the spec's JSON and menus (table specs too, antes and the rake only

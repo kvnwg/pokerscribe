@@ -510,7 +510,13 @@ pot pays the rake of the called pot (each half of it in a split).
 - **What is refused**: leaf tables built at another rake than the search's (none with a rake
   or a rake with none, `solve::check_table_rake`: on load, in `SearchAgent::new` and in the
   flop's solve); the preflop search and the value networks at the leaves, which have no raked
-  values yet (`Settings::check_rake`); flop-start (preflop) tables built at a rake.
+  values yet (`Settings::check_rake`); flop-start (preflop) tables built at a rake; `--rake` in
+  `search bench` and `search pair`, whose hands are played without one (`runs::play_hands`
+  refuses an agent that searches at a rake); a strategy file trained with an ante, as every
+  table here has none, unless `--any-ante 1` (`blueprint::check_ante`).
+- **The solve records** (`SolveRecord`) keep each solve's stop, NashConv / 2
+  (`exploitability`), and the raw NashConv beside it (`nash_conv`); at a raked table the solve
+  summaries of LBR and the bench (`runs::solves_by_street`) give both means on every street.
 - **The runs** (`runs.rs`): `head_to_head_raked` plays the match at a raked table (the arena's
   rake, the results after it, the rake paid in the report) and `lbr_run_raked` runs LBR at one
   (its winnings after the rake, its values counting it); without a rake each is the plain run
@@ -750,7 +756,13 @@ method.
   100%, the preflop search and the value networks at a rake, and tables built at another rake
   (or none) are refused, by the check and by `SearchAgent::new`; matches and LBR at a raked
   table are the plain runs bit for bit without a rake, and at K1 the house takes chips and
-  LBR's results change.
+  LBR's results change. Also: a raked table holds twice the values in f32 and f16; the small
+  blind's leaf values (`solve::leaf_table_ip`) are 1 less the big blind's share and the rake's,
+  cell by cell and lane by lane, on 5-bucket tables of our own at 7 and 16 lanes, and none for
+  unraked tables (the test fails if the rake is left out); the raked agent's solve records
+  carry the raw NashConv, twice their stop, and the bench's hands refuse it; the solve
+  summaries give both means at a rake and neither without; `search bench` and `search pair`
+  refuse `--rake`.
 - `../subgame/tests/best_response.rs`: the best-response labels against a brute force over
   every pure strategy of the hand, on small exact games.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every

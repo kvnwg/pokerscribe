@@ -419,9 +419,9 @@ neither field.
 every hand as nlhe's raked payouts do (`nlhe::rake`: the called pot, rounded down, capped,
 side pots in proportion with the odd chips from the main pot, no flop no drop if set). Every
 figure is then net of the rake: the real chips, the all-in equity (each board raked; the rake
-itself is the same on every board) and AIVAT (its values raked: a hand left to one seat pays
-the rake as nlhe takes it, and a check-down pays the rake of its whole pot, taken from every
-pot in proportion). AIVAT's corrections still average 0, so it stays unbiased; its scores add
+itself is the same on every board) and AIVAT (its values raked as nlhe rakes: from the called
+pot, an uncalled bet going back to its owner first; a hand left to one seat pays the rake of
+its called pot, and a check-down pays it from every pot in proportion). AIVAT's corrections still average 0, so it stays unbiased; its scores add
 up to minus the rake, up to the luck of the rake itself. The players see the rake
 (`View::rake()`). The report adds `rake` (the setting, the house's take in big blinds per 100
 hands, the hands raked, the share of hands that saw a flop) and, per agent,
@@ -549,7 +549,8 @@ cargo clippy -p arena --all-targets
 | --- | --- |
 | `raked_pots_pay_every_showdown_like_the_engine` | 20,000 random hands, five rakes (capped, uncapped, every hand, tiny), exact and banded ranks: the raked pots pay what nlhe's raked payouts pay (over 500 hands each with side pots and with a live hand that won nothing are required) |
 | `raked_all_in_equity_equals_replaying_every_board` | 72 random all-ins: the raked equity equals the betting replayed on every board with nlhe's raked payouts, and adds up to minus the rake; no rake is the plain equity to the bit |
-| `aivat_values_pay_the_rake` | Raked check-down values add up to minus the rake and are never above the unraked ones; no rake is the plain value; a fold before the flop pays nothing with no flop no drop |
+| `aivat_values_pay_the_rake` | Raked check-down values add up to minus the rake of the called pot and are never above the unraked ones; no rake is the plain value; a fold before the flop pays nothing with no flop no drop |
+| `aivat_never_rakes_an_uncalled_bet` | With an uncapped 5%: a flop bet of 200 into 200 folded to wins 90, as nlhe pays (not 80); an all-in called for less checks down to nlhe's raked payouts on 40 boards, to the chip |
 | `a_raked_match_is_net_of_the_rake_and_adds_up` | Heads-up and six-max under K1: the agents' results plus the house's take add up to 0 (real chips and all-in equity), the rake they paid is the house's take, AIVAT agrees with the main figure within 3 SE, the summary and the JSON |
 | `identical_agents_tie_under_rake_and_each_pays_half` | `mixed` against itself with shared randomness under K1: the same result for both, each minus half the house's take, AIVAT too |
 | `no_rake_and_equal_stacks_leave_the_match_and_its_json_as_they_were` | The defaults and the same settings written out give the same results; the JSON has no `rake` or `stacks` |

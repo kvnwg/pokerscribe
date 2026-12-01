@@ -4338,6 +4338,19 @@ values (44.4 GB in f32, 22.2 GB in f16 at 16 lanes), so a raked search run would
 62.5 to 69 GB in f32 and 40 to 47 GB in f16, against 40.3 GB measured unraked. f32 fits the 128
 GB c4a-highcpu-64 and stays the default. `engine/crates/search/README.md`, "Rake".
 
+**Independent review** (1 Dec 2026, nothing blocking; unraked play unchanged, every pin
+reproduced on the base after a clean rebuild). Fixed on the same PR, each with a test that
+fails without the fix:
+- AIVAT raked an uncalled bet (a flop bet of 200 into 200 folded to: 80 against nlhe's 90 at an
+  uncapped 5%); its raked values now take the rake from the called pot.
+- Raked or anted strategy files are refused wherever they would play another game: the gate's
+  LBR plays at the spec's rake and refuses an ante, the Python bindings refuse a raked file and
+  another ante, `blueprint::check_ante` beside `check_rake` (`lbr`, `table-match`, `search`).
+- `search bench` and `search pair` refuse `--rake` (their hands are unraked).
+- `solve::leaf_table_ip` has a test that fails if the rake is left out.
+- Raw NashConv is reported beside NashConv / 2 in `subgame-solve`'s summary and in the
+  search's solve records.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

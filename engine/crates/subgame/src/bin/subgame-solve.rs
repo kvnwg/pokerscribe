@@ -220,8 +220,9 @@ fn main() -> ExitCode {
         format!("exploitability {:.3}%", 100.0 * solution.exploitability)
     } else {
         format!(
-            "rake {}, NashConv {:.3}%",
+            "rake {}, NashConv / 2 {:.3}% and NashConv {:.3}%",
             game.rake,
+            100.0 * solution.exploitability,
             100.0 * solution.nash_conv()
         )
     };

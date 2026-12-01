@@ -176,6 +176,20 @@ pub fn check_rake(trained: &Rake, table: &Rake, asked: bool) -> Result<(), Strin
     ))
 }
 
+/// Whether a strategy trained with an ante of `trained` chips may play at a table whose
+/// ante is `table` chips, as [`check_rake`] for the rake: a strategy trained with an ante
+/// plays only where the ante is the same, unless `asked` (Phase 10). A strategy trained
+/// without one plays anywhere.
+pub fn check_ante(trained: u32, table: u32, asked: bool) -> Result<(), String> {
+    if trained == 0 || trained == table || asked {
+        return Ok(());
+    }
+    Err(format!(
+        "the strategy was trained with an ante of {trained} chips and the table's is \
+         {table}: ask for it to play anyway"
+    ))
+}
+
 /// A game whose average strategy a strategy file holds: one block of `buckets x actions`
 /// probabilities per decision point, found from information set keys numbered
 /// `bucket x decision points + decision point`, as both abstract games number them.
