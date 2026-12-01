@@ -18,6 +18,7 @@
 //! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
 //!                       [--shared-randomness on|off] [--out FILE]
+//! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -54,6 +55,10 @@
 //! with a rake or an ante (Phase 10) is refused there unless `--any-rake 1` or `--any-ante 1`
 //! asks for it (`blueprint::check_rake`, `blueprint::check_ante`). `gate` plays LBR at each
 //! spec's rake and refuses a spec with an ante (`blueprint::gate::lbr_table`).
+//!
+//! `post-process` writes a table strategy file thresholded (actions under T dropped, the rest
+//! renormalized) or purified (the most likely action only), for Phase 8's check A5
+//! (`blueprint::post`).
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
@@ -1079,6 +1084,52 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// `post-process`: a table strategy file thresholded or purified (`blueprint::post`), written
+/// as a strategy file of the same game with the post-processing in its header. One JSON line:
+/// what changed, over the file and by street.
+fn post_process(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("strategy")?);
+    let out = PathBuf::from(a.need("out")?);
+    let how = blueprint::PostProcess::parse(a.need("how")?)?;
+    if fs::canonicalize(&path).ok() == fs::canonicalize(&out).ok() || path == out {
+        return Err("--out must be another file than --strategy".into());
+    }
+    let tables = a.get("tables").map(PathBuf::from);
+    let started = Instant::now();
+    let (_, game, mut file) =
+        blueprint::load_table_file(&path, tables.as_deref()).map_err(|e| e.to_string())?;
+    let layout = file.check_game(&game)?;
+    let loaded = started.elapsed().as_secs_f64();
+    let (all, streets) = file.post_process(&layout, how)?;
+    let bytes = file.save(&out).map_err(|e| e.to_string())?;
+    let by_street: Vec<serde_json::Value> = streets
+        .iter()
+        .zip(["preflop", "flop", "turn", "river"])
+        .map(|(s, name)| {
+            json!({"street": name, "visited": s.visited, "changed": s.changed,
+                   "mean_moved": s.mean_moved()})
+        })
+        .collect();
+    let line = json!({
+        "command": "post-process",
+        "strategy": path,
+        "out": out,
+        "how": how,
+        "bytes": bytes,
+        "iterations": file.header.iterations,
+        "info_sets": file.header.info_sets,
+        "visited": all.visited,
+        "changed": all.changed,
+        "mean_moved": all.mean_moved(),
+        "by_street": by_street,
+        "threads": rayon::current_num_threads(),
+        "load_seconds": loaded,
+        "seconds": started.elapsed().as_secs_f64(),
+        "peak_resident_bytes": peak_resident_bytes(),
+    });
+    append(a.get("log"), &line)
+}
+
 /// `--seat K`: a seat of the table, or every seat when left out.
 fn seat(a: &Args, players: usize) -> Result<Option<usize>, String> {
     a.get("seat")
@@ -1396,11 +1447,12 @@ fn main() -> ExitCode {
             "respond" => respond(&a),
             "respond-value" => respond_value(&a),
             "table-match" => table_match(&a),
+            "post-process" => post_process(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
             "a command: train, lbr, reference, bench, size, compare, gate, export, \
-                     respond, respond-value, table-match or info"
+                     respond, respond-value, table-match, post-process or info"
                 .into(),
         ),
     };
