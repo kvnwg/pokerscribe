@@ -128,3 +128,14 @@ def test_aggregation_and_table():
     text = outcome_table(s)
     assert "| hero_card | 6 | 0 | 0 | 0 | 100.0% | 100.0% |" in text and "**all**" in text
     assert set(s.to_dict()["categories"]) >= set(CATEGORIES)
+
+
+def test_a_dropped_space_in_a_name_is_not_a_wrong_name():
+    """OCR often drops the space in "Samuel Vousden" (GGPoker broadcast, 1 Dec 2026); any other
+    letter wrong is still a wrong name."""
+    from pokerscribe_vision.evaluation import _norm_name
+
+    assert _norm_name("SamuelVousden") == _norm_name("Samuel Vousden")
+    assert _norm_name("Bernardo So..") == _norm_name("Bernardo So")
+    assert _norm_name("Fishishsi") != _norm_name("Fishi shsi x")
+    assert _norm_name("Samue1Vousden") != _norm_name("Samuel Vousden")

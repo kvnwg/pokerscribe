@@ -74,3 +74,50 @@ def _seat_with(stripe: bool, backs: bool):
 def test_a_flag_on_the_badge_line_is_not_card_backs():
     assert _seat_with(stripe=True, backs=False) is not True
     assert _seat_with(stripe=True, backs=True) is True  # real backs still count
+
+
+def _framed(back: bool):
+    """Two cards over a dark felt with a white border: red backs with a gold pattern, or faces."""
+    import cv2
+
+    img = np.full((220, 300, 3), (20, 18, 24), np.uint8)
+    for x in (80, 150):
+        cv2.rectangle(img, (x, 40), (x + 64, 130), (245, 245, 245), -1)
+        if back:
+            cv2.rectangle(img, (x + 5, 45), (x + 59, 130), (48, 50, 104), -1)  # dark red (BGR)
+            for yy in range(55, 125, 18):  # the gold "G" pattern
+                cv2.circle(img, (x + 32, yy), 5, (60, 160, 200), 2)
+        else:
+            cv2.putText(img, "K", (x + 6, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (30, 30, 30), 2)
+    cv2.rectangle(img, (70, 110), (105, 135), (30, 60, 200), -1)  # a level badge over a corner
+    return img
+
+
+def test_framed_patterned_backs_are_found_and_faces_are_not():
+    import cv2
+    from app.recognition.layout import _framed_backs
+
+    back = _framed(True)
+    assert _framed_backs(back, cv2.cvtColor(back, cv2.COLOR_BGR2HSV), 24.0)
+    face = _framed(False)
+    assert not _framed_backs(face, cv2.cvtColor(face, cv2.COLOR_BGR2HSV), 24.0)
+
+
+def test_a_one_and_a_zero_side_by_side_is_a_ten():
+    """GGPoker's narrow "10" index matched no rank template well (best: 9, at 0.43)."""
+    import cv2
+    from app.vision.card_recognizer import looks_like_ten
+
+    m = np.zeros((62, 49), np.uint8)
+    cv2.rectangle(m, (2, 2), (11, 59), 1, -1)  # the 1
+    cv2.ellipse(m, (33, 31), (13, 29), 0, 0, 360, 1, 7)  # the 0, with its hole
+    assert looks_like_ten(m.astype(bool))
+    eight = np.zeros((62, 30), np.uint8)
+    cv2.ellipse(eight, (15, 16), (12, 14), 0, 0, 360, 1, 5)
+    cv2.ellipse(eight, (15, 45), (13, 15), 0, 0, 360, 1, 5)
+    assert not looks_like_ten(eight.astype(bool))
+    k = np.zeros((62, 49), np.uint8)  # a K broken in two: bar and arms, no hole
+    cv2.rectangle(k, (2, 2), (11, 59), 1, -1)
+    cv2.line(k, (20, 31), (45, 2), 1, 7)
+    cv2.line(k, (20, 31), (45, 59), 1, 7)
+    assert not looks_like_ten(k.astype(bool))

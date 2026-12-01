@@ -125,8 +125,11 @@ def amount_equal(a: float, b: float) -> bool:
 
 
 def _norm_name(s: str) -> str:
+    """Names compare without case and without spaces: OCR often drops the space between two
+    words ("SamuelVousden"), and the app tells players apart the same way
+    (app/poker/profiles.py, _name_key). Every other letter must match."""
     s = re.sub(r"(\.\.\.|…|\.\.)$", "", s.strip())
-    return re.sub(r"\s+", " ", s).casefold()
+    return re.sub(r"\s+", "", s).casefold()
 
 
 _KIND_RE = re.compile(r"^\s*(fold|check|call|bet|raise(?:\s*to)?|all[\s-]?in)\b", re.I)

@@ -880,6 +880,7 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
     # action tags ("CALL" in a coloured pill) are no card backs: the pill round each such word
     tag_zones = [(b.x - 1.2 * text_h, b.y - 0.6 * text_h, b.right + 1.2 * text_h, b.bottom + 0.6 * text_h)
                  for b in boxes if ACTION_RE.match(b.text) or LIVE_TAG_RE.match(b.text)]
+    framed = _framed_backs(image, hsv, text_h)
     found_any = False
     for s in res.seats:
         if s.is_hero:
@@ -939,6 +940,9 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
             if circ > 0.84 and 0.8 < aspect < 1.25:
                 continue
             best = max(best, 0.8)
+        if not best and any(rx0 <= bx + bw / 2 <= rx1 and ry0 <= by + bh / 2 <= ry1 and by + bh / 2 < y + h
+                            for bx, by, bw, bh in framed):
+            best = 0.8  # backs in a light frame, their colour cut up by a pattern, badge or flag
         if best:
             s.has_cards, s.cards_conf = True, best
             found_any = True
@@ -960,6 +964,41 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
         for s in res.seats:
             if not s.is_hero and s.has_cards is None:
                 s.has_cards, s.cards_conf = False, 0.75
+
+
+def _framed_backs(image: np.ndarray, hsv: np.ndarray, text_h: float) -> List[Tuple[int, int, int, int]]:
+    """Card backs with a light border round one strong colour (GGPoker: dark red with a gold
+    pattern): the light frame makes one card-shaped outline; inside it, almost all of it is
+    one saturated hue and little is light. A face-up card is mostly light inside. Found by the
+    frame because the pattern, a level badge or a flag over them breaks up the colour."""
+    from app.vision.cards import light_mask
+
+    out = []
+    contours, _ = cv2.findContours(light_mask(hsv), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for c in contours:
+        x, y, w, h = cv2.boundingRect(c)
+        if h < 1.5 * text_h or h > 8 * text_h or not 0.45 <= w / float(h) <= 3.2:
+            continue
+        hull = cv2.convexHull(c)
+        if cv2.contourArea(hull) < 0.65 * w * h:
+            continue
+        inner = np.zeros(hsv.shape[:2], np.uint8)
+        cv2.drawContours(inner, [hull], -1, 255, -1)
+        k = max(3, int(round(h / 20.0)))
+        inner = cv2.erode(inner, np.ones((k, k), np.uint8)) > 0
+        px = hsv[inner]
+        if len(px) < 50:
+            continue
+        sat = (px[:, 1] > 70) & (px[:, 2] > 50)
+        light = (px[:, 2] >= 200) & (px[:, 1] <= 40)
+        if sat.mean() < 0.6 or light.mean() > 0.4:
+            continue
+        hues = px[sat, 0].astype(np.int16)
+        med = int(np.median(hues))
+        d = np.minimum(np.abs(hues - med), 180 - np.abs(hues - med))
+        if (d <= 12).mean() >= 0.85:
+            out.append((x, y, w, h))
+    return out
 
 
 def _board_middle(board: List[CardReading]) -> Tuple[float, float]:

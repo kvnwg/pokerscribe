@@ -82,6 +82,35 @@ def lower_middle_center(mask: np.ndarray) -> Optional[float]:
     return float((xs[band].mean() - x0) / (w - 1))
 
 
+def looks_like_ten(mask: np.ndarray) -> bool:
+    """Two strokes side by side the full height of the glyph: a narrow one with no hole (the 1)
+    on the left, a round one with one hole (the 0) on the right."""
+    import cv2
+
+    m = mask.astype(np.uint8)
+    h, w = m.shape
+    if h < 8:
+        return False
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    parts = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 0.03 * h * w]
+    if len(parts) != 2:
+        return False
+    a, b = sorted(parts, key=lambda i: stats[i, cv2.CC_STAT_LEFT])
+    ax, aw, ah = stats[a, cv2.CC_STAT_LEFT], stats[a, cv2.CC_STAT_WIDTH], stats[a, cv2.CC_STAT_HEIGHT]
+    bx, bw, bh = stats[b, cv2.CC_STAT_LEFT], stats[b, cv2.CC_STAT_WIDTH], stats[b, cv2.CC_STAT_HEIGHT]
+    if ah < 0.8 * h or bh < 0.8 * h or bx < ax + aw - 1 or aw > 0.6 * ah or bw > 0.9 * bh:
+        return False
+
+    def holes(i):
+        part = (labels == i).astype(np.uint8)
+        contours, hier = cv2.findContours(part, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        if hier is None:
+            return 0
+        return sum(1 for k in range(len(contours)) if hier[0][k][3] >= 0 and cv2.contourArea(contours[k]) >= 0.02 * h * w)
+
+    return holes(a) == 0 and holes(b) == 1
+
+
 def upper_band_center(mask: np.ndarray, lo: float = 0.18, hi: float = 0.42) -> Optional[float]:
     """Where the ink sits, left (0) to right (1), between 18% and 42% of the glyph's
     height. A "5" comes down its left side there; a "3" curves round on the right."""
@@ -559,6 +588,15 @@ class CardRecognizer:
         "5", which share their bottom half."""
         if not matches or g.rank is None:
             return matches
+        if looks_like_ten(g.rank.mask) and matches[0].label != "T":
+            # a "1" and a "0" side by side is a 10 in any font, even a narrow one the templates
+            # miss (GGPoker's condensed index): lift T just clear of the best other rank
+            best = matches[0].score
+            lifted = [Match(m.label, max(m.score, best + 0.25) if m.label == "T" else m.score,
+                            getattr(m, "learned", False)) for m in matches]
+            if not any(m.label == "T" for m in matches):
+                lifted.append(Match("T", best + 0.25, False))
+            matches = sorted(lifted, key=lambda m: -m.score)
         top = {m.label for m in matches[:2]}
         if top == {"3", "5"}:
             cx = upper_band_center(g.rank.mask)
