@@ -4133,6 +4133,196 @@ were ones the engine couldn't replay ("the engine has seat 0 to act on the flop,
 simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
 cause is not known yet.
 
+### The gate, part 2 (G4): the result (1 Dec 2026)
+
+Run `six-lean-1-gate2`, relaunched from main after #85 (`runs/phase8/RELAUNCH_GATE2.md`): the
+steps left ran on one c4a-highcpu-64 Spot machine, and the job ended at 20:30 UTC with all 15
+steps done and "G4: failed". About $2.30 for the relaunch and $1.79 for the first launch: $4.09
+of part 2's $40, the gate about $12.14 of Kevin's $55. Machine and disk deleted; Kevin keeps the
+files (`~/phase8/gate2`). Files: `runs/phase8/results/gate2/` (the job's JSON and
+`g4-summary.md`; the ten table runs, with their per-hand lists, in `g4-tables.tar.xz`), checked
+for private details: the only paths are the machine's own.
+
+**G4: failed. The verdict, as the rules give it: no promotion.** Part 1 passed and part 2
+failed, and promotion needs both (`runs/phase8/README.md`, section 4): the 1,024M file is not
+promoted, and B0 stays the floor and the six-max agent. Both halves of G4 failed: the arena on
+the run (the repeat alone passed), and the held-out tables on both seeds, with the sign reversed.
+
+The arena: the file among five B0, 10,000 deals (N from the sizing match: +2.99 ± 4.90, sd 310.1
+a deal, 6,011 deals needed), z ≥ 2.5 on the plain figure:
+
+| Match | Seeds from | bb/100 | z | AIVAT beside |
+| --- | ---: | ---: | ---: | ---: |
+| run | 8301 | +2.54 ± 3.20 | +0.79 | +2.57 ± 2.51 |
+| repeat | 8351 | +8.40 ± 3.15 | +2.67 | +5.53 ± 2.49 |
+
+The held-out tables: the blueprint minus B0 in the app's seat, "replayed 6 times", 20,004 hands
+a table, z ≥ 2.5 on the four pooled:
+
+| Table | Seed 8501 | z | Seed 8551 | z |
+| --- | ---: | ---: | ---: | ---: |
+| heldout | -25.49 ± 4.01 | -6.36 | -29.72 ± 3.85 | -7.71 |
+| regulars | -24.47 ± 4.17 | -5.87 | -24.41 ± 4.02 | -6.08 |
+| switchers | -72.90 ± 6.20 | -11.76 | -70.63 ± 6.12 | -11.55 |
+| wildcards | -28.80 ± 3.98 | -7.24 | -36.82 ± 4.14 | -8.90 |
+| **pooled** | **-37.91 ± 2.35** | **-16.15** | **-40.40 ± 2.32** | **-17.44** |
+
+Reported, not judged: one B0 among five of the file -5.59 ± 3.18 (z -1.76); the tuning tables
+`stations` -59.62 ± 6.20 and `mixed` -36.37 ± 4.27 (seed 8501).
+
+Checks: B0 gave 1,076,725 instructions in the arena, none illegal and none always wrong. At the
+tables the strategy was asked 33,255 to 40,364 times a table, and 1 to 9 of those a table were
+decisions the engine couldn't replay (at most 0.03%; the app checks, or folds facing a bet). One
+hand was over in the engine by rounding (#85's case: 8551 `wildcards`, deck 1880, rotation 0,
+replay 4); none at 8551 `heldout`, where the first launch crashed (that table's 8 unreplayable
+decisions may include the crash's deal: the output names only the first). Time: the arena's
+matches 138 to 343 s, the tables 61 to 94 s each; memory at the peak 104.2 GB.
+
+### G4: the diagnosis (1 Dec 2026)
+
+Manager Fred's question: is the loss at the tables real, or an artefact of how the blueprint
+plays in the simulator's app seat? Heads-up, Phase 6's blueprint beat B0 by +16.3 bb/100.
+Investigated at $0, here, with the only `six-lean` file on this machine (6M iterations, from the
+B3 run of 29 Nov) and the code. Scripts, the counterfactual's engine change and every output:
+`runs/phase8/g4_diagnosis/`.
+
+**No bug found.** The simulator's app seat plays the file as the agent plays anywhere: the seats,
+stacks, blinds and random draws are right, and the fallbacks are rare and don't fold
+systematically. The loss is the agent's own (the file played through `TableBlueprint`'s reading
+of real bets, which the app uses as it is), not the harness's. About a quarter of it here comes
+from how the bots' bets are read (as the plan foresaw, section 1, "Off-menu actions"), the rest
+from the strategy against bots that B0's rules were tuned to exploit.
+
+**How it was measured.** `tools/compare.py`'s comparison as G4 runs it (`run_paired`, B0 the
+base, the file the other, duplicate deals, replays from the split, 6 replays, 100bb even
+stacks), 3,000 hands a table on seed 8501. Every decision of the file in its own plays was
+recorded and read by `TableBlueprint::reading` (new in the engine, with a test in
+`engine/crates/blueprint/tests/table_play.rs`): the decision point reached, or none when off the
+tree, and the abstract move taken for each real one. Python reaches it through a diagnostic
+binding kept as a patch (`g4_diagnosis/reading_binding.patch`), not in the engine: its only
+meaningful test needs a table file and bucket tables, too heavy for the checks.
+In B0's first plays, B0's move and the blueprint's at each decision up to where they part, so
+each hand's figure can be put down to the first decision where they differ.
+
+**(a) The 6M file shows the same sign, larger, in the same order.** Blueprint minus B0,
+"replayed 6 times", seed 8501:
+
+| Table | 6M, 3,000 hands | 1,024M, 20,004 hands |
+| --- | ---: | ---: |
+| heldout | -56.1 ± 12.0 | -25.49 ± 4.01 |
+| regulars | -42.0 ± 10.7 | -24.47 ± 4.17 |
+| switchers | -141.8 ± 21.7 | -72.90 ± 6.20 |
+| wildcards | -61.5 ± 12.3 | -28.80 ± 3.98 |
+| stations (tuning) | -206.5 ± 23.4 | -59.62 ± 6.20 |
+| mixed (tuning) | -67.8 ± 13.9 | -36.37 ± 4.27 |
+
+Training halves the gap but doesn't close it. The 6M file is a rough stand-in: it is far less
+trained (in part 1 even the 16M file lost 21.9 bb/100 among five 1,024M), and among five B0 in
+the arena it loses too (-53.4 ± 26.5, 300 deals), where the 1,024M file wins. So its shares
+below say where the loss comes from, not how much of the 1,024M file's loss each source is.
+
+**(b) Depth, blinds, and bets off the menu.**
+- Stacks and blinds are training's: 100 big blinds, even, blinds of 50 and 100 engine chips (a
+  simulator chip is 50 engine chips; the blinds 1 and 2).
+- The reading (the plan's): an all-in is the menu's all-in; another raise is one of the two menu
+  sizes around it by the pseudo-harmonic rule; a limp by any seat but the small blind is the
+  smallest open; off the tree the blueprint checks, or calls. `six-lean` has one open size (2.5
+  big blinds, 3 from the small blind) and all in, so a bot's open of 3 to 4 big blinds is read as
+  all in 12% to 28% of the time; in a multiway pot a bet of 1.1 times the pot about a third of
+  the time, and any raise always (the menu has only all in there).
+- Measured (6M file, every play, 276,463 real moves read at 38,787 of its decisions), by table
+  (heldout, regulars, switchers, wildcards; stations and mixed):
+
+| | heldout | regulars | switchers | wildcards | stations | mixed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raises read as all in | 10.4% | 10.5% | 13.0% | 8.7% | 3.2% | 11.9% |
+| Its decisions off the tree | 14.1% | 16.5% | 25.8% | 12.6% | 3.3% | 19.3% |
+| ... on the river | 31.6% | 37.5% | 39.0% | 29.2% | 6.1% | 38.3% |
+| Its hands with a limp read as an open | 35% | 27% | 47% | 45% | 71% | 31% |
+
+- 96% to 98% of the decisions off the tree come after a raise read as all in: the abstract hand
+  is over while the real one goes on. Facing a bet there, it called every time (2,353 of 2,353
+  over the six tables), whatever it held, as designed.
+
+**(c) Seats, rotation and the fallbacks.**
+- Seats: of the 276,463 real moves read, none was given to a seat other than the one that made
+  it (the blueprint reads seats from the button; `simulate.engine_state` puts the button where
+  the simulator has it), and no real all-in was read as a smaller raise. Each deck is played in
+  six rotations, so the app's seat takes every position equally often.
+- The draws: on the replays (fresh draws after the split), the share of folds and of raises
+  played matches the strategy's chances at every table (|z| ≤ 1.45 in all twelve checks; the
+  first plays are chosen by where the blueprint parts from B0, so they can't be used).
+- The fallbacks: `Unreplayable` (check, or fold facing a bet) at 59 of the 38,787 decisions here
+  (0.15%, 17 of them folds) and at most 0.03% in the gate; `HandOver` once in the gate. No
+  systematic fold to a bet. The one systematic fallback is the opposite: calling down off the
+  tree.
+
+**(d) Why switchers is worst.** A switcher is a calling station for 30 hands and a maniac for the
+next 30, each bot out of step, so the table mixes the two things the blueprint handles worst.
+The maniac half raises often and in sizes the menu lacks: switchers has the most raises read as
+all in and the most decisions off the tree (13.3% of them even before the flop). The station half
+calls its bluffs and all-ins: `stations`, a table of stations only, is the second worst for the
+1,024M file (-59.6). On switchers (6M), by the first decision where the blueprint parts from B0:
+- before the flop B0 folds and the blueprint raises: 127 hands, -45.0 bb/100 (counting those with a limp read as an open, its raise was all in in 76 of 141
+  such hands);
+- before the flop B0 folds and the blueprint calls off the tree (a re-raise behind a raise read
+  as all in): 46 hands, -34.9 bb/100;
+- by what the hand met (the groups overlap): a limp read as an open -66.6, a raise read as all in
+  -39.7, neither -40.5.
+
+The 1,024M file itself, in the gate (`tools/simulate.py` flags a move all in at least 40 big
+blinds deep before the flop with a hand outside the top 5%; counted over every play of the file,
+replays included): with hands outside the top 25%, heldout 2 and 1 (seeds 8501 and 8551),
+regulars 4 and 4, mixed 5, wildcards 15 and 15, stations 30, switchers 34 and 46. Rare where the
+bots rarely limp or raise odd sizes; common where they do.
+
+**(e) The arena agrees with the tables; it measures something else.** In the arena the file
+plays B0, whose sizes are on the menu (opens of 2.5 and 3 big blinds, bets of two thirds of the
+pot): 0.27% of raises read as all in, no limp, and 0.11% of the blueprint's decisions off the
+tree (`arena_read.py`, the 6M file among five B0, 300 deals), against 3% to 26% at the tables.
+Head to head the 1,024M file is ahead of B0 (+2.54 and +8.40 among five B0; B0 -5.59 among five
+of the file), as heads-up (+16.3). At the tables both play the bots: B0 wins +26 to +83 bb/100
+against them (raw, the gate's plays), the file -7 to +30. Nothing in the arena points to a
+problem in the simulator's seat.
+
+**The counterfactual: no raise read as all in** (6M file, the same hands and draws; a diagnostic
+change to the reading, `g4_diagnosis/no_all_in_reads.patch`, not committed: a raise that isn't
+all in is read between the menu's other sizes, never as its all-in, where the menu has another
+size; a raise in a multiway pot is still all in). Off the tree falls to 1.6% to 5.6% of the
+decisions (0.5% at stations), but the loss only shrinks by about a quarter:
+
+| Table | As built | No all-in reads | Gained (paired) | z | Hands changed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| heldout | -56.1 | -43.1 | +13.0 ± 6.7 | +1.93 | 84 |
+| regulars | -42.0 | -22.7 | +19.3 ± 5.9 | +3.27 | 92 |
+| switchers | -141.8 | -114.5 | +27.4 ± 13.2 | +2.08 | 168 |
+| wildcards | -61.5 | -45.3 | +16.3 ± 6.6 | +2.46 | 105 |
+| **held-out pooled** | **-75.4** | **-56.4** | **+19.0 ± 4.3** | **+4.40** | 449 |
+| stations (tuning) | -206.5 | -218.2 | -11.8 ± 5.4 | -2.19 | 47 |
+| mixed (tuning) | -67.8 | -51.3 | +16.5 ± 7.0 | +2.35 | 106 |
+
+(Pooled with each hand one unit.) It helps where bots raise odd sizes and hurts at `stations`,
+whose rare raises are strong. Most of the loss is left: the blueprint raising before the flop
+where B0 folds (its largest single loss at every table, -12.2 to -46.4 bb/100 of the 6M file's), and
+its bluffs against bots that call.
+
+**What it means.** The six-max file is not shown weaker than B0 head to head; it is shown, as an
+agent, to take far less than B0 from these bots. Nothing here is a bug to fix: the reading and
+the off-tree rule are the plan's, and changing them changes the agent, which needs the bar
+(chosen on the tuning tables, judged on the held-out ones, never tuned on them).
+
+**What could be done next** (none of it launched; for Kevin and Manager Fred):
+- **Nothing to re-run for a fix**: no bug was found, so G4 stands as measured.
+- **The reading**, tried here first at $0 with the 6M file and judged with the 1,024M file: how
+  raises between the open and all in are read (the counterfactual above is one choice; it costs
+  at `stations`), and off the tree, the last decision point's strategy for the hand instead of
+  calling everything. Each chosen on the tuning tables and judged on the held-out ones. A
+  tables-only run of the 1,024M file costs about $1 to $2 (the ten tables took 12 minutes on the
+  machine; the boot and the build about 20 more).
+- **The plan's own fixes** (section 1): a menu with limps and more open sizes (7 to 8 times the
+  tree, so the dense layout), or the search (section 3), which covers limps and off-menu sizes
+  once four or fewer players are left.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.

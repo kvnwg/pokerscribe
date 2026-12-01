@@ -1,0 +1,82 @@
+{
+ "config": {
+  "agent": "blueprint:{file}",
+  "arena": {
+   "at_least": 10000,
+   "edge": 10.0,
+   "one": {
+    "b0_seats": 1,
+    "seed": 8301
+   },
+   "players": 6,
+   "processes": 16,
+   "repeat_seed": 8351,
+   "round_to": 1000,
+   "seed": 8301,
+   "sizing": {
+    "deals": 4000,
+    "seed": 8201
+   },
+   "z": 2.5
+  },
+  "bindings": {
+   "cargo": "/opt/pscloud/rust/cargo/bin/cargo",
+   "env": {
+    "CARGO_HOME": "/opt/pscloud/rust/cargo",
+    "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+   },
+   "features": "python",
+   "library": "libpokerscribe_engine.so",
+   "module": "pokerscribe_engine.abi3.so",
+   "package": "py",
+   "source": "/opt/pscloud/src/engine",
+   "target_dir": null
+  },
+  "checkpoints": {
+   "certified": 1024000000,
+   "every": 4,
+   "files": [
+    16000000,
+    64000000,
+    256000000,
+    1024000000
+   ],
+   "first": 16000000,
+   "stop_change": 0.08
+  },
+  "format": "phase8-gate2/1",
+  "inputs": {
+   "stages": "/opt/pscloud/bundle/files/stages.jsonl"
+  },
+  "memory": {
+   "arena_process_gb": 6.2,
+   "meminfo": "/proc/meminfo",
+   "reserve_gb": 8.0,
+   "strategy_gb": 6.2,
+   "table_worker_gb": 0.25
+  },
+  "scripts": {
+   "b0_arena": "tools/b0_arena.py",
+   "compare": "tools/compare.py"
+  },
+  "tables": {
+   "hands": 20000,
+   "jobs": 64,
+   "judged": [
+    "heldout",
+    "regulars",
+    "switchers",
+    "wildcards"
+   ],
+   "repeat_seed": 8551,
+   "reported": [
+    "stations",
+    "mixed"
+   ],
+   "seed": 8501,
+   "z": 2.5
+  }
+ },
+ "fingerprint": "2c0c6d10bc873ba4",
+ "started_at": 1796089755.5847852
+}
