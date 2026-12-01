@@ -881,6 +881,7 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
     tag_zones = [(b.x - 1.2 * text_h, b.y - 0.6 * text_h, b.right + 1.2 * text_h, b.bottom + 0.6 * text_h)
                  for b in boxes if ACTION_RE.match(b.text) or LIVE_TAG_RE.match(b.text)]
     framed = _framed_backs(image, hsv, text_h)
+    framed_seats: List[Seat] = []
     found_any = False
     for s in res.seats:
         if s.is_hero:
@@ -941,8 +942,8 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
                 continue
             best = max(best, 0.8)
         if not best and any(rx0 <= bx + bw / 2 <= rx1 and ry0 <= by + bh / 2 <= ry1 and by + bh / 2 < y + h
-                            for bx, by, bw, bh in framed):
-            best = 0.8  # backs in a light frame, their colour cut up by a pattern, badge or flag
+                            and _nearest_seat(res, bx + bw / 2, by + bh) is s for bx, by, bw, bh in framed):
+            framed_seats.append(s)  # backs in a light frame, their colour cut up by a pattern, badge or flag
         if best:
             s.has_cards, s.cards_conf = True, best
             found_any = True
@@ -959,11 +960,21 @@ def _find_card_backs(res: LayoutResult, image: np.ndarray, boxes: List[TextBox])
             found_any = True
     if not found_any:
         found_any = _plain_backs(res, image, boxes)
+    if not found_any and framed_seats:
+        # (only when nothing else was found: on tables whose backs the other ways find, a light
+        # frame round a coloured shape is something else)
+        for s in framed_seats:
+            s.has_cards, s.cards_conf = True, 0.8
+        found_any = True
     if found_any:
         # this client shows card backs, so a seat without them has folded
         for s in res.seats:
             if not s.is_hero and s.has_cards is None:
                 s.has_cards, s.cards_conf = False, 0.75
+
+
+def _nearest_seat(res: LayoutResult, x: float, y: float) -> Optional[Seat]:
+    return min(res.seats, key=lambda o: math.hypot(o.center[0] - x, o.center[1] - y)) if res.seats else None
 
 
 def _framed_backs(image: np.ndarray, hsv: np.ndarray, text_h: float) -> List[Tuple[int, int, int, int]]:
