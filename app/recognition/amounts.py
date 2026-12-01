@@ -51,6 +51,10 @@ def _to_number(num: str) -> Optional[float]:
         # "2.035": money never has three digits after the point. A thousands point
         # ("2.035" in Europe), or "2,035" with the comma read as a point by OCR.
         return float(num.replace(".", ""))
+    if re.fullmatch(r"[\d.,]*\.\d{3,}", num) and not re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", num):
+        # "1,930.447", "1.937947": three or more digits after the point are no cents (money
+        # never has them), so every mark is a thousands separator the OCR misread or misplaced
+        return float(re.sub(r"[.,]", "", num)) if re.sub(r"[.,]", "", num) else None
     if "," in num and "." in num:
         if num.rfind(",") > num.rfind("."):  # 1.234,56
             num = num.replace(".", "").replace(",", ".")
@@ -58,14 +62,29 @@ def _to_number(num: str) -> Optional[float]:
             num = num.replace(",", "")
     elif "," in num:
         head, _, tail = num.rpartition(",")
-        if len(tail) == 3 and re.fullmatch(r"\d{1,3}(,\d{3})*", num):
-            num = num.replace(",", "")  # thousands
+        if len(tail) >= 3:
+            # thousands. Also with a comma the OCR dropped ("4247,719", "2,952166"): money never
+            # has three or more digits after a decimal comma (find_amounts marks it corrected)
+            num = num.replace(",", "")
         else:
             num = head.replace(",", "") + "." + tail  # decimal comma
     try:
         return float(num)
     except ValueError:
         return None
+
+
+def _odd_grouping(num: str) -> bool:
+    """Thousands commas in the wrong places ("4247,719", "2,952166"): a comma was lost."""
+    num = num.replace("\u00a0", "").replace("\u202f", "").replace(" ", "")
+    if re.fullmatch(r"[\d.,]*\.\d{3,}", num):
+        return not re.fullmatch(r"\d{1,3}(\.\d{3})+", num)
+    if "." in num:
+        return False
+    if "," not in num:
+        return False
+    tail = num.rpartition(",")[2]
+    return len(tail) >= 3 and not re.fullmatch(r"\d{1,3}(,\d{3})*", num)
 
 
 def find_amounts(text: str) -> List[Tuple[Amount, int, int]]:
@@ -87,13 +106,14 @@ def find_amounts(text: str) -> List[Tuple[Amount, int, int]]:
         value = _to_number(m.group("num"))
         if value is None:
             continue
+        odd = _odd_grouping(m.group("num"))
         suf = (m.group("suf") or "").lower()
         if suf == "k":
             value *= 1_000
         elif suf == "m":
             value *= 1_000_000
         unit = "bb" if m.group("bb") else "chips"
-        out.append((Amount(round(value, 4), unit, m.group(0).strip(), corrected), m.start(), m.end()))
+        out.append((Amount(round(value, 4), unit, m.group(0).strip(), corrected or odd), m.start(), m.end()))
     return out
 
 

@@ -653,7 +653,7 @@ def _assign_bets(res: LayoutResult, boxes, used, W, H, image: Optional[np.ndarra
             continue  # the pot's own number, read apart from its label
         if _beside_seat_text(b, res.seats) and not _chip_before(image, b, boxes):
             continue  # a level or rank on the nameplate, next to the name or the stack
-        best, best_d = None, None
+        near = []
         for s in res.seats:
             sx, sy = s.center
             vx, vy = cx - sx, cy - sy
@@ -665,8 +665,16 @@ def _assign_bets(res: LayoutResult, boxes, used, W, H, image: Optional[np.ndarra
                 continue
             px, py = sx + t * vx, sy + t * vy
             d = math.hypot(b.cx - px, b.cy - py)
-            if d < 0.12 * diag and (best is None or d < best_d):
-                best, best_d = s, d
+            if d < 0.12 * diag:
+                near.append((d, math.hypot(b.cx - sx, b.cy - sy), s))
+        best, best_d = None, None
+        if near:
+            best_d, _, best = min(near, key=lambda n: n[0])
+            # two seats' lines pass about as close (a bet between two seats on a wide table):
+            # the bet lies in front of the nearer seat
+            close = [n for n in near if n[0] <= 1.25 * best_d + 0.005 * diag]
+            if len(close) > 1:
+                best_d, _, best = min(close, key=lambda n: n[1])
         if best is not None:
             candidates.append((best_d, best, b, amt))
     candidates.sort(key=lambda c: c[0])
