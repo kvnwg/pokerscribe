@@ -51,16 +51,17 @@ against published values (gsDesign's 4.3326, 2.9631, 2.3590, 2.0141 at one-sided
 O'Brien-Fleming and Pocock constants in Jennison and Turnbull's tables 2.1 and 2.3). O'Brien-
 Fleming spending was chosen because it spends almost nothing early (of the 0.621%, look 1
 uses 7 parts in a million, look 2 under 2%, look 3 a quarter), so the last bar stays near 2.5
-and the largest N barely grows; Pocock's bars (2.85 to
-2.88 at every look) would need a much larger N. `design.md` has 2 to 5 looks; 4 gives most of the
-saving (5 looks save 1 to 4 points more at most edges and raise the largest N to 1.015).
+and the largest N barely grows. Pocock-type spending (bars 2.85 to 2.88 at every look) would need
+a largest N of 1.22 times today's, and a gate at the sized edge would play 1.03 times today's N on
+average. `design.md` has 2 to 5 looks; 4 gives most of the saving (5 looks save 1 to 4 points
+more at most edges and raise the largest N to 1.015).
 
 **Largest N.** 1.02 times the N today's sizing rule gives (Phase 7: "the deals that see an edge of
 10 bb/100 at 2.5 SE"; Phase 8: the same at 3 or 10 bb/100), rounded up to whole chunks. The
 factor keeps today's chance of passing at the edge the gate is sized for: four looks need 1.011
-(sized for 50%, as our gates are) or 1.010 (for 80%), 1.013 with the futility stop; 1.02 covers
-all four. Chunks of at most 1,000 deals (or N/20) keep the rounding small: Phase 7's 2,000-deal
-chunks would make 30,600 into 32,000.
+(sized for 50%, as our gates are) or 1.010 (for 80%), and 1.013 with the futility stop; 1.02
+covers them all. Rounding up to whole chunks adds at most one chunk, so chunks of 1,000 deals or
+less are best: Phase 7's 30,600 would be 31,000 with them, 32,000 with its 2,000-deal chunks.
 
 **Futility (an option for Kevin).** Stop and fail at look 2 or 3 if z < 0. It is non-binding: the
 bars are computed as if it were never used, so using it, or ignoring it in a given run, can never
@@ -171,8 +172,8 @@ and it shows the edge read at an early stop is the least reliable figure a gate 
 
 ## 4. The sacrifices, for Kevin to decide
 
-1. **The largest N is 2% above today's N**, plus the rounding to whole chunks (under 3% with
-   chunks of N/20 or less). A gate that reaches the last look plays that many more deals than
+1. **The largest N is 2% above today's N**, plus the rounding up to whole chunks (at most one
+   chunk; Phase 7 with 1,000-deal chunks: 31,000 for 30,000, 3.3% in all). A gate that reaches the last look plays that many more deals than
    today; without the futility stop, so does every gate with no edge.
 2. **The last bar is 2.53, not 2.50.** A run that reaches its last look with z between 2.50 and
    2.53 fails where a fixed run of today's N might pass. The extra 2% of deals makes up for it
@@ -219,9 +220,10 @@ Proposed (the text above unchanged, then one paragraph added; DATE is the day Ke
 >    Group-sequential reading (Kevin, DATE; `runs/sequential/README.md`): a gate pre-registered
 >    after DATE may read any condition that passes at 2.5 SE (z ≥ 2.5; z ≤ -2.5 when LBR must win
 >    less; (x + 2.0) / SE ≥ 2.5 for the no-worse bar) at up to four looks instead of once. The
->    pre-registration fixes the looks, at whole chunks of at least 1,000 deals, and the largest N:
->    1.02 times the N its sizing rule gives, rounded up to whole chunks. At each look z is read on
->    the pre-registered measure over the deals played so far, with its SE from those deals alone.
+>    pre-registration fixes the looks (at whole chunks, the first after at least 1,000 deals) and
+>    the largest N: 1.02 times the N its sizing rule gives, rounded up to whole chunks. At each
+>    look z is read on the pre-registered measure over the deals played so far, with its SE from
+>    those deals alone.
 >    The condition passes at the first look where z reaches that look's bar, given by Lan-DeMets
 >    O'Brien-Fleming spending of the one-sided 0.62% that z ≥ 2.5 allows (5.35, 3.70, 2.96 and
 >    2.53 at four equal looks; `tools/sequential.py` for other looks), and its run stops there.
