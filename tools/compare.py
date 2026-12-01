@@ -127,7 +127,12 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     fresh draw of the rest of the hand, so the average keeps the expected value.
 
     exact_luck: the luck adjustment only corrects board cards after which nobody can bet
-    again, where the checked-down value is exact (tools/luck.no_more_betting)."""
+    again, where the checked-down value is exact (tools/luck.no_more_betting).
+
+    extra["hand_over"]: every play (the first ones, and the replays from the split) in which a
+    Rust strategy in the app's seat, or as the base's shadow, met a hand already over in the
+    engine by rounding (simulate.HandOver), as {"deck", "rotation", "replay" (0 for the first
+    play), "played" (the variant that played the hand)}. Counted only: no hand changes."""
     assert method in METHODS, method
     assert players in sim.PLAYERS, players
     assert resample <= 1 or (method != "classic" and not profiles), "resample needs keyed bots and no profiles"
@@ -137,7 +142,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     zero = [0.0] * (1 + luck.N_FEATURES)
     extra = {"decks": [], "adjusted": [], "checked_down": [], "x": [], "weights": [],
              "base_adjusted": [], "other_adjusted": [], "resampled": [], "resampled_raw": [], "hidden": [],
-             "eligible": [], "hidden_seconds": 0.0}
+             "eligible": [], "hidden_seconds": 0.0, "hand_over": []}
     base_y, base_x = [], []
     prof = sim.new_profiles() if profiles else None
     sa["profiles"] = prof
@@ -148,6 +153,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
         hand_seed = seed * 100003 + d
         keyed = method in ("duplicate", "keyed")
         before = copy.deepcopy(prof) if prof is not None else None
+        over = {"base": sa["agent"].get("hand_over", 0), "other": sb["agent"].get("hand_over", 0)}
         net_a = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sa, stacks, names, prof, k + 1,
                               rotate=r, keyed=keyed)[0] / sim.BB
         rec_a = sa["last"]
@@ -168,6 +174,9 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
         else:
             net_b = net_a
             sb["hands"].append(net_b)
+        for played, st in (("base", sa), ("other", sb)):
+            if st["agent"].get("hand_over", 0) > over[played]:
+                extra["hand_over"].append({"deck": d, "rotation": r, "replay": 0, "played": played})
         if resample > 1 or use_hidden:
             raw_s, adj_s = [net_b - net_a], [luck.adjust(net_b - net_a, fd)] if need_luck else None
             hid_s, eligible = None, False
@@ -184,6 +193,9 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
                                       rotate=r, keyed=keyed, split_at=j, resample=salt,
                                       hole_override=draws[salt - 1] if draws else None)
                         recs.append(st["last"])
+                        if st["agent"].get("hand_over", 0):
+                            extra["hand_over"].append({"deck": d, "rotation": r, "replay": salt,
+                                                       "played": "base" if v is base else "other"})
                     pairs.append(tuple(recs))
                     raw_s.append(recs[1]["net"] - recs[0]["net"])
                     if need_luck:
@@ -390,6 +402,12 @@ def main():
                   + (f", {over} with the hand over in the engine (all in there, a sliver behind here: "
                      f"checked or called)" if over else "") +
                   f"; problems in its hands {dict(sb['problems']) or 'none'}", flush=True)
+        if extra["hand_over"]:
+            where = [f"deck {x['deck']} rotation {x['rotation']} "
+                     f"({'replay ' + str(x['replay']) if x['replay'] else 'first play'}, {x['played']})"
+                     for x in extra["hand_over"][:10]]
+            print("          the hand over in the engine (checked to the showdown) in: " + ", ".join(where),
+                  flush=True)
         if a.resample > 1 and not lean:
             rs, rse = summary(extra["resampled"], units)
             rr, rre = summary(extra["resampled_raw"], units)
@@ -414,7 +432,7 @@ def main():
                                   "base": sa["hands"], "other": sb["hands"], "replayed": replayed,
                                   "base_adjusted": extra["base_adjusted"], "other_adjusted": extra["other_adjusted"],
                                   "hidden": extra["hidden"], "eligible": extra["eligible"],
-                                  "hidden_seconds": extra["hidden_seconds"],
+                                  "hidden_seconds": extra["hidden_seconds"], "hand_over": extra["hand_over"],
                                   "seconds": time.time() - t_table,
                                   "cpu_seconds": time.process_time() - c_table if a.jobs <= 1 else None}
     if a.save:

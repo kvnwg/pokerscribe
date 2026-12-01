@@ -194,6 +194,41 @@ def test_the_app_with_chips_against_a_sliver_checks_every_street(tools, monkeypa
     assert stats["last"]["final_live"] == (0, 2) and len(stats["last"]["final_board"]) == 5
 
 
+def test_the_comparison_names_each_deal_where_the_hand_was_over(tools, monkeypatch):
+    """compare.py lists every play in which the strategy met a hand over in the engine, by deck
+    and rotation, the replays from the split included (the gate's crash was in one), so a run
+    on the cloud names the deal. Here the big blind raises to 199.996 whenever it is limped to:
+    in the five rotations where the app isn't the big blind, the strategy calls and meets the
+    hand over on the flop, in the first play and in each of the five replays."""
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+
+    def bot(h, i, rng):
+        if not h.board and h.current == sim.BB and i == sim.blind_seats(h.button, len(h.seats))[1]:
+            return "raise", 199.996
+        return ("fold", 0.0) if h.current > h.seats[i].bet else ("check", 0.0)
+
+    def decision(h, me, overrides, st=None):
+        if sim.agent_name(overrides) is None:
+            return Advice("check", "CHECK", "")  # the base: folds to a bet, checks otherwise
+        if not h.board:
+            return Advice("call", "CALL", "")
+        return sim.agent_decision(h, me, "lbr-call")
+
+    monkeypatch.setattr(sim, "bot_decide", bot)
+    monkeypatch.setattr(sim, "decision", decision)
+    sa, sb, diffs, replayed, extra = compare.paired({}, {"agent": "lbr-call"}, 6, "heldout", 3,
+                                                    method="duplicate", resample=6)
+    found = extra["hand_over"]
+    assert replayed == 5 and {x["deck"] for x in found} == {0} and {x["played"] for x in found} == {"other"}
+    rotations = {x["rotation"] for x in found}
+    assert len(rotations) == 5
+    for r in rotations:
+        assert sorted(x["replay"] for x in found if x["rotation"] == r) == [0, 1, 2, 3, 4, 5]
+    assert sb["agent"]["hand_over"] == 5 * 3 and sb["agent"]["unreplayable"] == 0  # flop, turn, river
+
+
 def test_a_hand_the_engine_has_over_for_another_reason_is_named_not_a_crash(tools, monkeypatch):
     """A hand the engine has over while the simulator's isn't, other than by rounding (here the
     river checked round in the engine, the app still to act here): the engine can't follow it
