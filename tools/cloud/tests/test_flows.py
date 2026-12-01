@@ -497,6 +497,102 @@ def test_a_report_that_cant_be_read_or_listed_stops_nothing(tmp_path):
 
 
 @pytest.mark.parametrize("stat_error", [None, "list status.json: 503 backend"])
+def test_recover_doesnt_start_a_machine_while_the_report_cant_be_read(tmp_path, stat_error):
+    # PR 46 review: Spot took the machine back, and on that poll status.json couldn't be read.
+    # The cost then left out the $25 the reports had counted, and the start gave GCE a
+    # --max-run-duration worth the whole $40 cap. Now recover waits for a read.
+    ctx, fake, out = flaky_ctx(tmp_path, BUDGET_USD="40")
+    preempted_machine(fake)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 120, "stop_reason": "shutdown",
+                                   "cost": {"total_usd": 25.0}})
+    ctx.store.bad[STATUS] = [None] * 6
+    ctx.store.stat_error = stat_error
+    assert control.snapshot(ctx)["cost"] < 1.0                # what the start would have used
+    ctx.store.bad[STATUS] = [None] * 3
+    for _ in range(3):
+        assert control.recover(ctx, once=True) == 0
+    assert fake.verbs() == [] and "not starting a machine until it can be read" in out[-1], out
+    assert read_json(ctx.store.inner, RESTARTS) is None
+    # the next good read starts it, with the run time the cap has left after the $25
+    assert control.recover(ctx, once=True) == 0
+    assert fake.verbs() == ["add-metadata", "set-scheduling", "start"]
+    got = _seconds(fake.instances["ps-hu-test"]["scheduling"]["maxRunDuration"])
+    left = control.run_seconds_left(25.0, ctx.s)
+    assert left - 120 < got <= left + 30, (got, left)
+
+
+@pytest.mark.parametrize("stat_error", [None, "list status.json: 503 backend"])
+def test_launch_changes_nothing_while_an_existing_runs_report_cant_be_read(tmp_path, stat_error):
+    # PR 46 review, launch: a launch onto a run already in the bucket (after a cleanup) took
+    # the cost from status.json, and a failed read left out the $25 the reports had counted.
+    ctx, fake, out = flaky_ctx(tmp_path, BUDGET_USD="40")
+    fake.buckets["gs://test-bucket"] = {"location": "US-CENTRAL1"}
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 3600, "cost": {"total_usd": 25.0}})
+    write_json(ctx.store, STATE, {"state": "stopped"})
+    write_json(ctx.store, STOP_MARKER, {})
+    before = files_in(tmp_path / "bucket")
+    ctx.store.bad[STATUS] = [None]
+    ctx.store.stat_error = stat_error
+    assert control.launch(ctx) == 2
+    assert "Nothing changed; run launch again in a minute" in out[-1], out
+    assert files_in(tmp_path / "bucket") == before
+    assert fake.verbs() == [] and not any("create" in c for c in fake.calls)
+    # the next launch reads it, and GCE gets the run time the cap has left after the $25
+    ctx.store.stat_error = None
+    assert control.launch(ctx) == 0, out
+    create = next(c for c in fake.calls if "create" in c and "instances" in c)
+    got = _seconds(next(c for c in create if c.startswith("--max-run-duration="))
+                   .split("=", 1)[1])
+    assert abs(got - control.run_seconds_left(25.0, ctx.s)) < 30
+
+
+def test_launch_onto_a_new_bucket_or_run_is_as_before(tmp_path):
+    # no bucket yet: reading and listing status.json fail, and launch makes the bucket as before
+    ctx, fake, out = flaky_ctx(tmp_path)
+    ctx.store.stat_error = "list status.json: gs://test-bucket not found: 404."
+    assert control.launch(ctx) == 0, out
+    assert any(c[:3] == ["storage", "buckets", "create"] for c in fake.calls)
+    assert "create" in fake.verbs()
+    # a new run in a bucket that exists: no status.json, so the whole cap
+    ctx, fake, out = flaky_ctx(tmp_path / "b")
+    fake.buckets["gs://test-bucket"] = {"location": "US-CENTRAL1"}
+    assert control.launch(ctx) == 0, out
+    assert f"buys about {control.run_seconds_left(0.0, ctx.s) / 3600:.1f} h" in "\n".join(out)
+    # a bucket that can't be described for another reason: launch stops, changing nothing
+    ctx, fake, out = flaky_ctx(tmp_path / "c")
+    ctx.store.stat_error = "list status.json: 503 backend"
+    real = fake.__call__
+
+    def describe_fails(args, stdin=None):
+        if args[:3] == ["storage", "buckets", "describe"]:
+            return 1, "", "ERROR: 503 backend error"
+        return real(args, stdin)
+
+    ctx.gcloud.runner = describe_fails
+    with pytest.raises(gce.GcloudError):
+        control.launch(ctx)
+    assert fake.verbs() == [] and not any("create" in c for c in fake.calls)
+
+
+def test_resume_changes_nothing_while_the_report_cant_be_read(tmp_path):
+    ctx, fake, out = flaky_ctx(tmp_path)
+    fake.add("ps-hu-test", status="TERMINATED", started=time.time() - 3600)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 120, "cost": {"total_usd": 25.0}})
+    write_json(ctx.store, STOP_MARKER, {})
+    write_json(ctx.store, STATE, {"state": "stopped"})
+    ctx.store.bad[STATUS] = [None]
+    assert control.resume(ctx) == 1
+    assert "Nothing changed; run resume again in a minute" in out[-1], out
+    assert fake.verbs() == []
+    assert read_json(ctx.store.inner, STOP_MARKER) is not None
+    assert read_json(ctx.store.inner, STATE) == {"state": "stopped"}
+    assert control.resume(ctx) == 0                          # the read works again
+    assert fake.verbs()[-1] == "start" and read_json(ctx.store.inner, STOP_MARKER) is None
+    got = _seconds(fake.instances["ps-hu-test"]["scheduling"]["maxRunDuration"])
+    assert got <= control.run_seconds_left(25.0, ctx.s) + 30
+
+
+@pytest.mark.parametrize("stat_error", [None, "list status.json: 503 backend"])
 def test_stop_and_cleanup_dont_record_a_boot_whose_report_couldnt_be_read(tmp_path, stat_error):
     ctx, fake, out = flaky_ctx(tmp_path)
     started = time.time() - 600

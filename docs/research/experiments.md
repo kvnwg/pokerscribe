@@ -4073,6 +4073,66 @@ nothing: the 1,024M file is promoted only if part 2 (G4) passes too.
   First minus last +109.65 ± 1.08 (z +101.8) and +110.13 ± 1.08 (z +102.4), bar 2.69.
 - **Time and memory**: the matches 94 s in all; 30 BR6 seats at 618 s each; peak 25.6 GB.
 
+### The gate, part 2 (G4): the crash at tables-8551-heldout, and the fix (1 Dec 2026)
+
+Run `six-lean-1-gate2` (bundle from main at 36e4f24) measured the sizing match, the arena's
+match and its repeat, and the four held-out tables on seed 8501, then stopped at
+`tables-8551-heldout`: `tools/compare.py` crashed on all four starts with "the hand is over:
+nobody is to act", in a replay from the split (`compare.py` line 183), when a strategy in the
+app's seat was asked on a street after the flop. About $1.79 spent; the machine stopped.
+
+**Cause.** The simulator's chips are fractions; the engine's are whole (50 a simulator chip).
+`simulate.engine_state` replays the simulator's hand in the engine for the strategy, rounding
+each raise to whole chips. A raise that leaves a fraction of a chip behind (under half an
+engine chip: a bot's raise size is drawn at random, and once in a long while it lands that
+close to the bot's stack) is all in once rounded. The app calls with as many chips (stacks are
+even, so it keeps the same fraction). In the engine both are all in and it deals the board out;
+in the simulator both keep a sliver, are not all in, and play the next street. The engine had
+nobody to act, `engine_state` returned the finished hand, and the strategy refused it.
+Reproduced with a scripted hand (a raise to 199.996 of 200), which raises the same error at
+the same lines. The gate's own deal can't be found here: the hands follow the 1,024M file's
+decisions, and the file is in the bucket only. A replay of the whole table on seed 8551 with
+the 6M-iteration `six-lean` file (20,004 hands, every replay from the split, 11,646 of the
+strategy's decisions) met no finished hand: the case is rare, once in the gate's five tables
+so far.
+
+**Fix** (`tools/simulate.py`). When the engine has nobody to act at the app's decision,
+`engine_state` tells two cases apart:
+- over by rounding (`HandOver`): at most one player still in has more than a sliver
+  (`SLIVER`, 2 engine chips) in the simulator, every other one is all in in the engine, and
+  the app has a sliver at most to call. Nothing is left to decide: the app checks, or calls
+  the sliver (basis `agent-over`), as the engine's hand goes to the showdown. Counted, and
+  shown on compare's line; `compare.py` also lists each play where it happened (deck,
+  rotation, first play or which replay) and saves the list with the table's results, so the
+  relaunch names the gate's deal;
+- anything else: a hand the engine can't follow (`Unreplayable`, the counted fallback that
+  already existed), named, not a crash.
+
+The replay also lets the app's own moves after the engine's hand was over (its checks, a
+sliver called) pass; without that, its decisions on the turn and the river of such a hand
+were counted as ones the engine couldn't replay.
+
+**Nothing measured changes.** Every changed path is reached only where the old code raised
+(the strategy refusing a finished hand), so a run that finished never met one: the four
+tables on seed 8501 and G4's three B0 matches stand as measured (the B0 matches are played by
+`tools/b0_arena.py`, which never replays a hand in this way), and so do part 1 (the Rust
+arena) and Phases 6 and 7 (no strategy in the simulator's app seat). Checked hand for hand:
+6,000 hands of the held-out table on seed 8501 with the 6M file (1,619 replayed from the
+split, 3,435 of the strategy's decisions), on main and with the fix, give the same figures,
+byte for byte.
+
+**The relaunch** keeps the run: the job's fingerprint covers `gate2.json` and `stages.jsonl`
+only (both unchanged), its results and the bindings it built are artifacts in the bucket
+(put back on a new machine), and it runs only the steps that are left. No setting changes.
+`launch` refuses while the stopped machine exists and `resume` would start it with the old
+code; Kevin ran `cleanup --yes` after the crash, so it is `launch` from main (with `cleanup`
+first only if `leftovers` still lists the machine): `runs/phase8/RELAUNCH_GATE2.md`.
+
+**Open item** (not chased now): in the replay with the 6M file, 13 of the 11,646 decisions
+were ones the engine couldn't replay ("the engine has seat 0 to act on the flop, the
+simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
+cause is not known yet.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
@@ -4244,6 +4304,84 @@ What it found before money is spent:
 `mac_bench.sh` (V's bench for Kevin's Mac) was tried here with 5 hands on the 20bb blueprint:
 it builds both untrained F networks (S 3.5M parameters, M 10.7M), benches each and writes its
 summary, so it is ready for the Mac at 200 big blinds, where its figures count.
+
+## Phase 9: Stage 1 wired to tools/cloud, and its rehearsal (1 Dec 2026)
+
+Manager Fred asked on 1 Dec 2026 for Stage 1 to be ready to launch on the 64-CPU slot after the
+Phase 8 gate's part 2, from main and without F0 (PR #82), at $0. Nothing was launched on Google
+Cloud and nothing was spent. Since the dry run (ae8ddd5) main changed only `tools/cloud` (PR
+#83), not the engine or `tools/valuenet`; this change adds the path from `tools/cloud` to Stage
+1, and the rehearsal below runs that path with the real engine and the real supervisor.
+
+**What was built.** Stage 1 was one command for a machine of ours (`python -m tools.valuenet
+stage1`). The rented machine runs a trainer under `tools/cloud`'s contract instead: exit 0 when
+done and 75 when stopped, a progress line now and then, and files uploaded as artifacts and put
+back on a new machine after a Spot preemption.
+
+- `tools/valuenet/job.py` is that trainer (`TRAINER_PYTHON_MODULE=tools.valuenet.job`). One
+  folder holds everything (WORK and OUT are the checkpoint folder), so every file Stage 1 needs
+  again is a top-level artifact. A new machine gets the data job's finished files and every
+  result back; it makes the arrays (`arrays/`) and O1's scratch (`o1/`) again, and the leaf
+  table from Phase 7's 34 parts (`REUSE_ARTIFACTS`). The progress counts Stage 1's ten steps.
+  On SIGTERM, an engine command that is running gets it (the data job saves its unit and exits
+  75); Python's training stops at once, and that network is trained again on the next machine.
+  Exit 2 if the folder holds another plan's data job or the engine is missing.
+- Every file Stage 1 writes is written whole under another name and then renamed, so an upload
+  never takes half a file.
+- O1's two files are in the results folder itself (`o1.json`, `o1.jsonl`), where `gate.py` now
+  reads them.
+- The trainer's epoch lines go to the log. Stage 1 trained with `--quiet`, so F's training would
+  have gone hours without a line.
+- `runs/phase9/cloud-stage1.env.example` (the settings, `BUDGET_USD=30`) and
+  `runs/phase9/LAUNCH_STAGE1.md` (the brief for Kevin's Mac).
+- `tools/valuenet/tests/test_job.py`, with a stand-in engine (`fake_search.py`): the job in one
+  folder, SIGTERM in the data job and in Python's training, SIGTERMs repeated while it stops,
+  the refusals, the settings example against `phase9.json` and `tools/cloud`'s checks, and three
+  machines in turn under the real supervisor.
+
+**A bug found before money is spent.** A Spot preemption sends SIGTERM to every process, and
+the supervisor sends its own to the trainer, so the job gets two. When the second came after
+the step had ended, during Python's shutdown (which puts the default handler back), it killed
+the job with signal 15 instead of exit 75, and the supervisor counts that as a crash (3 are
+allowed). Fixed: only the first SIGTERM stops anything, one after the end changes nothing, and
+the job ignores SIGTERM once it has its exit code.
+`test_more_sigterms_while_it_stops_change_nothing` (a SIGTERM every 2 ms) failed 3 times of 3
+without the fix.
+
+**The rehearsal** (`runs/phase9/stage1_rehearsal.py`, 4 threads): the real supervisor with a
+local folder as the bucket, the real engine, the dry run's 20bb blueprint (64M iterations) and
+`phase9.json` with its sizes cut down (leaf tables from 200,000 deals, 12 harvest deals, 18
+random states and 32 harvested ones solved, 4 noise solves, networks of 32 to 128 units, 20
+epochs; seeds 5201 to 5261, used by nothing else). Step 0 builds the leaf table parts and puts
+them in the bucket as `hu-phase7-512m`'s. Machine 1 gets SIGTERM to every process once its
+first shard of solves is in the bucket; machine 2 starts on an empty disk and gets it again
+once T is trained; machine 3 starts on an empty disk and finishes.
+
+Its results on the final code (1 Dec 2026, `all checks passed`, 300 s in all; a first run, with
+machine 1 on the code before the epoch lines, passed the same checks: parts 35.1 s, the first
+shard 86.4 s, stops 0.4 and 0.9 s, resume 1.0 s, 305 s in all):
+
+| | |
+| --- | --- |
+| Step 0: 5 leaf table parts built and put in the bucket | 31.3 s |
+| Machine 1: the table put together from the parts, the first shard of solves in the bucket | 88.0 s |
+| Machine 1: SIGTERM to every process; the job exits 75 in the solves | supervisor done 0.4 s later; 17 files in the bucket |
+| Machine 2 (empty disk): the data job resumes | 0.9 s after the supervisor starts; the harvest and the shard kept |
+| Machine 2: the data job finishes, T is trained; SIGTERM before F; exit 75 | supervisor done 0.8 s later |
+| Machine 3 (empty disk): no data job, no T; the arrays again, F, O1, the report | `done`, exit 0 |
+| The bucket | 52 results (20.2 MB); no part, table file or array |
+| `gate.py 1` on the bucket's files | agrees with every decision |
+| The trainer's peak memory | 349 MB |
+
+The epoch lines reach the trainer's log in the bucket (40 on machine 3: F in two sizes, 20
+epochs each). No part was built on any machine. T kept L and F kept M; O1 read z +4.27 and
+"stop the value-network line".
+
+What it shows: the job resumes from what the bucket holds (no part built, no unit or network
+done twice), stops within a second of SIGTERM, uploads every result and nothing else, and its
+decisions agree with `gate.py`. O1's reading here means nothing (32 examples). What it doesn't
+show: the full sizes' time and memory on 64 cores; the brief has the dry run's figures and
+stops at 115 GB of memory.
 
 ## Research notes (paraphrased, with sources)
 

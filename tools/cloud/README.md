@@ -414,11 +414,21 @@ write time:
 - listed, written in this boot: the machine has reported. `watch` says the file couldn't be
   read and when the listing says it was written, and nothing warns or stops;
 - listed, written before this boot: no report in this boot, as before;
-- not listed: no report, as before;
+- not listed: no report, as before. Only gcloud's "matched no objects" counts as not listed; any
+  other failed listing, a 404 or "not found" included, is a listing that failed;
 - the listing fails too: it can't be told. `watch` says so, `recover` waits, `stop` waits for
   the trainer's save as for a live machine, and no boot is recorded as unreported.
 
 `recover` also looks three times, a poll apart, before it stops a silent machine.
+
+While `status.json` can't be read (listed but unread, or the listing fails too), `recover` and
+`resume` start no machine and make none: the cost so far is in that file, and without it the
+cost covers only the time since the last start, so the start would give GCE a
+`--max-run-duration` for budget already spent. `recover` waits and tries on its next poll;
+`resume` changes nothing and says to run it again. `launch` onto a run already in the bucket
+does the same as `resume`. A first launch, where the bucket doesn't exist yet, goes ahead as
+before: when reading and listing `status.json` both fail, `launch` asks Google whether the
+bucket exists.
 
 A preemption is recognised from the supervisor's last report (its stop reason is "preempted") or
 from GCE's `compute.instances.preempted` operation. Each start and each new machine counts as one

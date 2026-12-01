@@ -16,6 +16,7 @@ depend on any one chat.
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
+| `IDEAS.md` | Ideas not yet planned for a faster, stronger or cheaper bot, ranked by gain per dollar, with notes for Mark 7 and the variance work (1 Dec 2026; proposals only) |
 
 ## Rules
 

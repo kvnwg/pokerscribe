@@ -96,6 +96,15 @@ def write(path: Path | str, net: NetFile) -> dict:
     return header
 
 
+def write_text(path: Path | str, text: str) -> None:
+    """Writes ``text`` to ``path`` whole, then renamed (``NAME.part`` first, a name
+    ``tools/cloud`` never uploads), so a stop never leaves half a file under its real name."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
 def read(path: Path | str) -> NetFile:
     """Reads and checks a network file as the engine does: the format, the sizes, the suit
     renaming's version, the length and the weights' checksum."""
