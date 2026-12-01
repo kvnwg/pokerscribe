@@ -131,6 +131,7 @@ fn main() {
         slots: 0,
         iterations: 0,
         train_seconds: 0.0,
+        post: None,
     };
     let bytes = if table {
         let spec: TableSpec = serde_json::from_value(value).expect("a table spec");

@@ -244,6 +244,11 @@ pub struct Header {
     pub iterations: u64,
     /// Seconds of training behind it, over every session of the run.
     pub train_seconds: f64,
+    /// The post-processing for play applied after training (`blueprint post-process`,
+    /// [`crate::post`]), if any. Left out of files as trained, so they are byte for byte as
+    /// before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub post: Option<crate::post::PostProcess>,
 }
 
 /// Where each decision point's block starts.
@@ -548,6 +553,7 @@ impl StrategyFile {
             slots: layout.slots,
             iterations: cfr::Solver::iterations(solver),
             train_seconds,
+            post: None,
         };
         Export {
             file: StrategyFile { header, probs },

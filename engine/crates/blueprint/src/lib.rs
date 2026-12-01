@@ -15,6 +15,7 @@
 //!   strategies measured on the same deals can be compared with a paired standard error.
 //! - [`ResponseGame`] and [`response_value`]: BR6, a best response to a table strategy in
 //!   the abstract game, and what it wins (Phase 8).
+//! - [`PostProcess`]: thresholding or purifying a strategy for play (Phase 8's check A5).
 //!
 //! ```no_run
 //! use blueprint::{Blueprint, Run, Spec, Training};
@@ -48,6 +49,7 @@ pub mod file;
 pub mod gate;
 pub mod matches;
 pub mod play;
+pub mod post;
 pub mod probs;
 pub mod respond;
 pub mod seat;
@@ -62,6 +64,7 @@ pub use file::{
 };
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
+pub use post::{PostProcess, PostStats};
 pub use probs::{resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use spec::{
