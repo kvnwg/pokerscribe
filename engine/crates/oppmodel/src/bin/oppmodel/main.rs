@@ -8,6 +8,8 @@
 //! oppmodel n1    --bp <strategy.bps> --tables <dir> --out n1.json [--sessions 40] [--oracle-hands 200000]
 //! oppmodel bench --bp <strategy.bps> --tables <dir> --out m2a.json [--hands 100000]
 //! ```
+//!
+//! `bench` checks M2(a)'s bounds and exits with code 1 when one is exceeded.
 
 mod count;
 mod session;
@@ -599,6 +601,33 @@ struct BenchPoint {
     six_max_l5_nodes: Option<usize>,
 }
 
+/// M2(a)'s bounds (plan, section 1.8): p99 of a read, of a range adjustment and of the update
+/// after a hand, and the memory a player (heads-up and six-max), the spare copy included. The
+/// bench fails (exit code 1) when a point exceeds one, so a later build (F5) sees it at once.
+const BOUND_READ_P99_NS: f64 = 1_000.0;
+const BOUND_ADJUST_P99_NS: f64 = 100_000.0;
+const BOUND_UPDATE_P99_NS: f64 = 5_000_000.0;
+const BOUND_HEADS_UP_BYTES: f64 = 3.8e6;
+const BOUND_SIX_MAX_BYTES: f64 = 7.4e6;
+
+/// The bounds a point exceeds, as text.
+fn exceeded(p: &BenchPoint) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut check = |what: &str, value: f64, bound: f64| {
+        if value > bound {
+            out.push(format!("{} {} hands: {what} {value:.0} > {bound:.0}", p.bot, p.hands));
+        }
+    };
+    check("read p99 (ns)", p.read.p99_ns, BOUND_READ_P99_NS);
+    check("range adjustment p99 (ns)", p.adjust.p99_ns, BOUND_ADJUST_P99_NS);
+    check("update p99 (ns)", p.update.p99_ns, BOUND_UPDATE_P99_NS);
+    check("heads-up bytes a player", p.player_bytes as f64, BOUND_HEADS_UP_BYTES);
+    if let Some(b) = p.six_max_player_bytes {
+        check("six-max bytes a player", b as f64, BOUND_SIX_MAX_BYTES);
+    }
+    out
+}
+
 /// Timing of `f` per call, `n` calls.
 fn time_calls(n: usize, mut f: impl FnMut(usize)) -> Vec<f64> {
     let mut out = Vec::with_capacity(n);
@@ -757,7 +786,24 @@ fn bench(a: &Args) {
             p.six_max_player_bytes.unwrap_or(0) as f64 / 1e6
         );
     }
-    write(&a.out, &serde_json::json!({"config": cfg, "points": points}));
+    let failures: Vec<String> = points.iter().flat_map(exceeded).collect();
+    let bounds = serde_json::json!({
+        "read_p99_ns": BOUND_READ_P99_NS, "adjust_p99_ns": BOUND_ADJUST_P99_NS, "update_p99_ns": BOUND_UPDATE_P99_NS,
+        "heads_up_bytes": BOUND_HEADS_UP_BYTES, "six_max_bytes": BOUND_SIX_MAX_BYTES,
+    });
+    write(
+        &a.out,
+        &serde_json::json!({"config": cfg, "points": points, "bounds": bounds, "pass": failures.is_empty(), "exceeded": failures}),
+    );
+    if failures.is_empty() {
+        println!("M2(a): every bound holds");
+    } else {
+        println!("M2(a): FAIL, bounds exceeded:");
+        for f in &failures {
+            println!("  {f}");
+        }
+        std::process::exit(1);
+    }
 }
 
 fn main() {
@@ -770,5 +816,38 @@ fn main() {
             eprintln!("usage: oppmodel m1|n1|bench --bp <strategy.bps> --tables <dir> --out <file.json> [--sessions N] [--hands N] [--oracle-hands N] [--bots a,b]");
             std::process::exit(2);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn q(p99_ns: f64) -> Quantiles {
+        Quantiles { n: 1, mean_ns: p99_ns, p50_ns: p99_ns, p99_ns, max_ns: p99_ns }
+    }
+
+    #[test]
+    fn the_bench_names_every_bound_a_point_exceeds() {
+        let mut p = BenchPoint {
+            bot: "tag".into(),
+            hands: 500,
+            read: q(150.0),
+            read_batched_mean_ns: 60.0,
+            adjust: q(40_000.0),
+            update: q(4_400_000.0),
+            model_bytes: 370_000,
+            player_bytes: 740_000,
+            l5_nodes: 300,
+            six_max_bytes: Some(800_000),
+            six_max_player_bytes: Some(1_600_000),
+            six_max_l5_nodes: Some(1_000),
+        };
+        assert!(exceeded(&p).is_empty());
+        p.update = q(5_100_000.0);
+        p.six_max_player_bytes = Some(8_000_000);
+        let e = exceeded(&p);
+        assert_eq!(e.len(), 2, "{e:?}");
+        assert!(e[0].contains("update p99") && e[1].contains("six-max bytes"), "{e:?}");
     }
 }

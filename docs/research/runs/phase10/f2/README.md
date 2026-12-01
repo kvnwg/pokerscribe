@@ -19,9 +19,9 @@ whatever the bots), but its update times will be measured again with B's larger 
 | M1, beside it (provisional) | the same against counts that also bin raise sizes | 9.5% worse (z -34.9): one size number can't follow pre-flop raise sizes. |
 | N1 (provisional) | confident notes agree in direction with the oracle's, precision ≥ 0.90 pooled | **Pass.** 0.960 pooled (24,564 notes), 0.967 on the held-out bots; 0.919 and 0.930 with the stricter reading. |
 | N1, reported | recall; the switcher's change notes; false notes about the tag | Recall 0.10 to 0.22. 106 of 398 switches noted within 40 hands, and every change note (88) within 40 hands of a switch. Tag: 13 of 1,989 confident notes disagree with the oracle in sign. |
-| M2(a), read | p99 ≤ 1 µs | **Pass.** p99 at most 193 ns a call (the clock's own cost included); 53 to 87 ns batched. |
-| M2(a), range adjustment | p99 ≤ 100 µs | **Pass.** p99 at most 46 µs. |
-| M2(a), update after a hand | p99 ≤ 5 ms | **Pass, narrowly.** p99 2.2 to 4.4 ms, median 0.5 to 0.8 ms. |
+| M2(a), read | p99 ≤ 1 µs | **Pass.** p99 at most 198 ns a call over two runs (the clock's own cost included); 53 to 87 ns batched. |
+| M2(a), range adjustment | p99 ≤ 100 µs | **Pass.** p99 at most 53 µs (46 and 53 in the two runs). |
+| M2(a), update after a hand | p99 ≤ 5 ms | **Pass, narrowly.** p99 2.2 to 4.4 ms (at most 4.44 and 4.01 in the two runs), median 0.5 to 0.8 ms. |
 | M2(a), memory a player | ≤ 3.8 MB heads-up, ≤ 7.4 MB six-max | **Pass.** At most 0.74 MB heads-up and 1.59 MB six-max (an estimate), the spare copy included. |
 
 ## The setting (for all three)
@@ -214,7 +214,8 @@ cd engine
 RAYON_NUM_THREADS=1 cargo run --release -p oppmodel --bin oppmodel -- bench --bp /root/p10f2/bp/strategy-64000000.bps --tables /root/abstraction/k200 --out ../docs/research/runs/phase10/f2/m2a.json
 ```
 
-One thread, nothing else running (4 Xeon threads at 2.1 GHz), 18.5 minutes. For each tuning bot,
+One thread, nothing else running (4 Xeon threads at 2.1 GHz), 18 minutes; run twice (the
+second with the bounds check, below). For each tuning bot,
 100,000 hands from seed mix(10473, bot) into one store, measured when the store has seen 500,
 10,000 and 100,000 hands:
 
@@ -230,32 +231,37 @@ One thread, nothing else running (4 Xeon threads at 2.1 GHz), 18.5 minutes. For 
   four six-max positions and every third hand marked multiway (an estimate until six-max σ*
   exists).
 
+`bench` checks the bounds and exits with code 1 when one is exceeded (`m2a.json`: `bounds`,
+`pass`, `exceeded`). The table is the second run (`m2a.json`, `m2a.log`); the first run's is
+`m2a_first_run.log`, within a few percent of it, its worst update p99 4.44 ms (fish247 at 500
+hands).
+
 | bot | hands | read p50 / p99 (ns) | read, batched mean (ns) | adjust p50 / p99 (µs) | update p50 / p99 (ms) | heads-up MB a player | six-max MB a player (estimate) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| station | 500 | 112 / 149 | 78 | 13.8 / 37.4 | 0.55 / 4.25 | 0.59 | 1.06 |
-| station | 10000 | 111 / 128 | 62 | 13.4 / 37.5 | 0.56 / 3.95 | 0.74 | 1.28 |
-| station | 100000 | 111 / 177 | 64 | 15.5 / 46.4 | 0.57 / 3.98 | 0.74 | 1.59 |
-| nit | 500 | 94 / 138 | 59 | 14.2 / 42.5 | 0.55 / 2.26 | 0.51 | 0.96 |
-| nit | 10000 | 95 / 143 | 55 | 13.8 / 44.9 | 0.57 / 2.46 | 0.66 | 1.28 |
-| nit | 100000 | 95 / 147 | 55 | 13.5 / 35.5 | 0.58 / 2.43 | 0.74 | 1.28 |
-| tag | 500 | 94 / 125 | 58 | 13.4 / 33.1 | 0.55 / 2.19 | 0.53 | 0.96 |
-| tag | 10000 | 97 / 147 | 59 | 14.1 / 39.2 | 0.58 / 2.56 | 0.66 | 1.28 |
-| tag | 100000 | 95 / 136 | 56 | 13.7 / 37.7 | 0.57 / 2.46 | 0.74 | 1.59 |
-| lag | 500 | 95 / 123 | 55 | 13.1 / 31.8 | 0.54 / 3.10 | 0.53 | 0.96 |
-| lag | 10000 | 85 / 130 | 53 | 12.9 / 35.5 | 0.56 / 3.21 | 0.74 | 1.28 |
-| lag | 100000 | 96 / 131 | 56 | 14.0 / 43.5 | 0.58 / 3.47 | 0.74 | 1.59 |
-| maniac | 500 | 117 / 193 | 77 | 15.6 / 44.5 | 0.81 / 3.48 | 0.53 | 0.96 |
-| maniac | 10000 | 96 / 137 | 58 | 17.0 / 45.9 | 0.72 / 3.11 | 0.74 | 1.28 |
-| maniac | 100000 | 93 / 133 | 57 | 13.2 / 35.8 | 0.60 / 2.68 | 0.74 | 1.59 |
-| fish247 | 500 | 142 / 184 | 87 | 13.5 / 35.1 | 0.63 / 4.44 | 0.54 | 0.97 |
-| fish247 | 10000 | 103 / 162 | 74 | 15.8 / 45.2 | 0.58 / 3.84 | 0.74 | 1.28 |
-| fish247 | 100000 | 102 / 129 | 61 | 13.5 / 38.5 | 0.58 / 3.68 | 0.74 | 1.59 |
+| station | 500 | 111 / 131 | 62 | 13.4 / 35.3 | 0.55 / 4.01 | 0.59 | 1.06 |
+| station | 10000 | 111 / 143 | 65 | 13.4 / 34.6 | 0.56 / 3.97 | 0.74 | 1.28 |
+| station | 100000 | 111 / 137 | 62 | 13.5 / 33.7 | 0.56 / 3.89 | 0.74 | 1.59 |
+| nit | 500 | 94 / 137 | 59 | 13.5 / 37.2 | 0.54 / 2.23 | 0.51 | 0.96 |
+| nit | 10000 | 95 / 132 | 55 | 13.6 / 39.3 | 0.56 / 2.36 | 0.66 | 1.28 |
+| nit | 100000 | 95 / 138 | 65 | 13.5 / 38.2 | 0.57 / 2.38 | 0.74 | 1.28 |
+| tag | 500 | 99 / 198 | 65 | 13.5 / 38.9 | 0.55 / 2.40 | 0.53 | 0.96 |
+| tag | 10000 | 96 / 133 | 56 | 13.4 / 37.8 | 0.56 / 2.34 | 0.66 | 1.28 |
+| tag | 100000 | 96 / 143 | 55 | 14.1 / 53.2 | 0.57 / 2.41 | 0.74 | 1.59 |
+| lag | 500 | 105 / 162 | 62 | 13.2 / 32.6 | 0.53 / 3.13 | 0.53 | 0.96 |
+| lag | 10000 | 90 / 132 | 56 | 13.4 / 36.9 | 0.56 / 3.27 | 0.74 | 1.28 |
+| lag | 100000 | 96 / 131 | 56 | 15.2 / 39.7 | 0.57 / 3.28 | 0.74 | 1.59 |
+| maniac | 500 | 97 / 145 | 59 | 13.6 / 40.0 | 0.56 / 2.24 | 0.53 | 0.96 |
+| maniac | 10000 | 97 / 162 | 59 | 13.2 / 31.9 | 0.59 / 2.84 | 0.74 | 1.28 |
+| maniac | 100000 | 94 / 138 | 58 | 13.2 / 32.9 | 0.58 / 2.42 | 0.74 | 1.59 |
+| fish247 | 500 | 111 / 138 | 66 | 13.6 / 38.2 | 0.54 / 3.23 | 0.54 | 0.97 |
+| fish247 | 10000 | 99 / 136 | 59 | 13.5 / 36.2 | 0.57 / 3.43 | 0.74 | 1.28 |
+| fish247 | 100000 | 108 / 138 | 60 | 13.6 / 35.3 | 0.57 / 3.37 | 0.74 | 1.59 |
 
 **Reading.**
 
 1. Reads and range adjustments are far inside their bounds (the plan estimated 0.1 µs and 10
    to 30 µs).
-2. The update's p99 is 2.2 to 4.4 ms against the plan's estimate of under 2 ms and its bound
+2. The update's p99 is 2.2 to 4.4 ms over the two runs, against the plan's estimate of under 2 ms and its bound
    of 5 ms. The median is 0.5 to 0.8 ms; the tail is hidden hands that reach the river, where
    the Hessian's hidden-hand term is an outer product over all the hand's class numbers for
    each of the 1,200 or so hands the bot could hold, in each of three Newton steps. Hands with
@@ -265,7 +271,8 @@ One thread, nothing else running (4 Xeon threads at 2.1 GHz), 18.5 minutes. For 
    With B's tree the menu has more sizes, which should add little: the cost is in the hands,
    not the actions.
 3. The slowest single update in each bot's 87,000 from 10,000 to 100,000 hands was 12 to 25 ms,
-   and 98 ms once (nit); the bench doesn't say whether that one was the machine or the hand.
+   and 98 ms once in the first run (nit); the second run's slowest was 24 ms on the same hands,
+   so that one was most likely the machine.
    The bound is on p99; an update runs between hands and never holds up a decision (the
    decision reads the previous snapshot).
 4. Memory is a fifth of the heads-up bound; L5 holds 319 to 487 classes after 100,000 hands
@@ -314,10 +321,13 @@ cost is the switcher of 30 hands a style: N1 has the figures.
 1. M1 and N1 again on F1's bots (the stand-ins in `src/bin/oppmodel/simbots.rs` are then
    deleted; `play_session` takes an `arena::Player` by bot name and number).
 2. M1, N1 and M2(a) again with B (S's 200bb blueprint) as σ* and as the player the bots face.
-3. Whether M1 should also be read against the counts with sizes (it fails them); if so, a size
-   number per menu size at L1 and L2 is the fix to build.
+3. The 9.5% gap to the counts with sizes (all in the small blind's opening size): a number per
+   menu size at L1 and L2 is the fix, a later build. M1 is not judged against those counts
+   (Manager Fred, as the plan says).
 
-## Decisions taken here (for Manager Fred)
+## Decisions taken here (confirmed by Manager Fred, 1 Dec 2026)
+
+Written into the plan as "F2 notes" (`../README.md`).
 
 Manager Fred approved, before the runs: the check binary takes a bot by name through
 `arena::Player`, nothing in the library depends on the bots; the stand-in bots live in the
@@ -328,9 +338,8 @@ check binary only; σ* for the local runs is the 20bb blueprint, not B.
 2. Exponential forgetting instead of a random walk (above).
 3. The detector's settings, chained signals, one declaration per change, the collapse after a
    declaration (above).
-4. M1's count model is B0's categories (no sizes); the size-aware one is reported beside it,
-   and the model loses to it. Whether M1 should be read against it is the decision this PR
-   asks for (it would fail).
+4. M1's count model is B0's categories (no sizes), as the plan says; the size-aware one is
+   reported beside it, not judged, and the model loses to it.
 5. N1's oracle is the model with no forgetting and no change detection after 200,000 hands of
    the bot (the switcher's oracle is its average over both styles); the wildcard is its first
    style (number 0) in the oracle and in every session.
@@ -341,10 +350,12 @@ check binary only; σ* for the local runs is the 20bb blueprint, not B.
    and both player counts) until six-max σ* exists.
 8. `Blueprint::read_action_edge` was added to `blueprint` (the observer reads a bot's action on
    the menu with it); its test is in `blueprint/tests/play.rs`.
+9. The update's speed-up (grouping hands that share every bucket) waits until needed; the bench
+   checks M2(a)'s bounds and fails when one is exceeded, so F5 sees it at once.
 
 ## Files
 
 - `m1.json`, `m1.log`: M1 (each session's losses; summaries; the context table).
 - `n1.json`, `n1.log`: N1 (per bot; every oracle's notes). `n1_before_notes_fix.log`: the
   first N1 run, before the notes fix.
-- `m2a.json`, `m2a.log`: M2(a).
+- `m2a.json`, `m2a.log`: M2(a), the second run. `m2a_first_run.log`: the first.

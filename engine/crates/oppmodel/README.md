@@ -14,7 +14,7 @@ bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/
 | --- | --- |
 | M1 (provisional): log-loss on the bots' actions in the last 100 hands of 500, held-out bots, at least 5% below σ* and below a B0-like count model, paired over sessions, z ≥ 2.5 | Pass. 39.9% below σ* (z 61.5) and 7.6% below the counts (z 9.2, the 5% margin included), 350 sessions. Tuning bots: 45.8% and 10.9%. A stricter count model that also bins raise sizes is 9.5% better than the model: "Things to know", 1. |
 | N1 (provisional): confident notes agree in direction with the oracle's (the model after 200,000 hands of the bot), precision ≥ 0.90 pooled | Pass. 0.960 pooled (24,564 confident notes in 520 sessions of 300 hands), 0.967 on the held-out bots; 0.919 with a stricter reading (the oracle has a note of its own there). Recall 0.10 to 0.22. Tag: 13 of 1,989 confident notes disagree with the oracle. The switcher: 27% of switches noted within 40 hands, no change note elsewhere. |
-| M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | Pass. Read p99 at most 193 ns (53 to 87 ns batched); range adjustment p99 at most 46 µs; update p99 2.2 to 4.4 ms, narrowly inside (median 0.5 to 0.8 ms); at most 0.74 MB a player heads-up and 1.59 MB six-max (an estimate), the spare copy included. |
+| M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | Pass, over two runs. Read p99 at most 198 ns (53 to 87 ns batched); range adjustment p99 at most 53 µs; update p99 2.2 to 4.4 ms, narrowly inside (median 0.5 to 0.8 ms); at most 0.74 MB a player heads-up and 1.59 MB six-max (an estimate), the spare copy included. |
 | A known tilt is recovered; a player who plays σ* deviates by nothing; the model predicts a deviating player better than σ*; snapshots hold still; the file round-trips | Pass (`tests/recover.rs`). |
 
 ## Use
@@ -34,7 +34,8 @@ cargo run --release -p oppmodel --bin oppmodel -- m1 --bp <strategy.bps> --table
 - The tests take a few seconds once built.
 - The checks binary has three commands, each on our bots in our simulator: `m1` (`--sessions`
   50, `--hands` 500, `--bots a,b` for a subset), `n1` (`--sessions` 40, `--hands` 300,
-  `--oracle-hands` 200,000) and `bench` (`--hands` 100,000; M2(a), one thread: run it alone).
+  `--oracle-hands` 200,000) and `bench` (`--hands` 100,000; M2(a), one thread: run it alone;
+  it exits with code 1 when a bound is exceeded).
   The F2 runs used the 20bb heads-up blueprint (`standard-k200`, 64M iterations) and its
   tables; `docs/research/runs/phase10/f2/README.md` has the commands and times.
 
@@ -155,6 +156,8 @@ session.
 
 ## Where F2 departs from the plan, or chose what it left open
 
+Confirmed by Manager Fred, 1 Dec 2026 (the plan's "F2 notes").
+
 1. **The node keeps A and b, not a mean and a precision.** The plan's layout (section 1.5) has
    each node keep its own 6 by 6 block. Built that way, every node on a path took the full
    information of each hand, so a hand counted once a level; on the recovery test (8 seeds of
@@ -193,7 +196,8 @@ session.
 6. **The update's p99 is close to its bound** (4.4 ms of 5). The tail is hidden hands that
    reach the river: an outer product over the hand's class numbers for each hand the player
    could hold, in each Newton step. Grouping hands with the same bucket on every street (they
-   share a gradient) would cut it several times; not done yet.
+   share a gradient) would cut it several times; left until needed (`bench` fails if the
+   bound is exceeded).
 
 ## Files
 
