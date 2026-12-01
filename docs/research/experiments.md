@@ -4462,6 +4462,55 @@ rules failed.
 about $1.30, cap $3 suggested. If both parts pass, six-max gates may read AIVAT for this
 trainer's blueprint files, with shared randomness off or on.
 
+## Sequential gates (A2): the proposal (1 Dec 2026)
+
+Kevin approved work on A2 of `IDEAS.md` (group-sequential gates) on 1 Dec 2026, on one
+condition: any sacrifice is reported to the manager first, so that he can decide. **A proposal,
+not adopted**: no gate, rule or `CLAUDE.md` text was changed, and if adopted it applies only to
+gates pre-registered after that day. Local runs, $0. Write-up, the exact proposed wording and
+the scripts: `runs/sequential/README.md`.
+
+**The design.** A condition that today reads z once at a fixed N reads it at up to four looks,
+after 25%, 50%, 75% and 100% of a largest N 1.02 times today's (whole chunks), and passes at the
+first look where z reaches the bar: 5.35, 3.70, 2.96, 2.53 at equal looks, from Lan-DeMets
+O'Brien-Fleming spending of today's one-sided 0.621%. An option: stop and fail at look 2 or 3 if
+z < 0 (non-binding). The SE at a look comes from the deals so far, one sample per deal as today.
+Sequential: "beats by 2.5 SE", the no-worse bar (as (x + 2.0) / SE), LBR winning less (paired),
+each repeat on its own. Read once as today: no-loss conditions, BR6.
+
+**Runs.**
+
+- `design.py` (exact, normal theory): bars for 2 to 5 looks, the largest N that keeps today's
+  chance of passing (four looks: 1.011 sized for 50%, 1.013 with the futility stop), expected
+  deals, the overstatement of an edge read at a stop (1,000,000 simulated runs a row).
+- `bootstrap.py` (seed 20261201, about 4 minutes): each simulated gate draws its deals from an
+  identical-agent lab match (`six-identical-4m`, 200,000 six-max deals; `hu-identical-16m`,
+  500,000 heads-up deals; AIVAT and main), with the SE estimated at each look; today's N of
+  4,000, 10,000 and 40,000 deals; 1,360,000 gates with no edge, 480,000 with one.
+- `phase7_replay.py`: Phase 7's 30 chunks read look by look (an illustration; Phase 7 stands).
+
+**Results.**
+
+- False passes with no edge: 0.609% ± 0.007% (today's rule on the same deals 0.607%; theory
+  0.621%), at excess kurtosis up to 60 and first looks of 1,020 deals.
+- Passes at the sized edge: 49.9% to 51.5% across the 12 rows (today's rule 49.5% to 51.2%); at
+  twice it 99.3% to 99.5% (the same).
+- Deals as a share of today's N, with the futility stop: 0.74 with no edge, 0.94 at the sized
+  edge, 0.67 at twice, 0.51 at three times (exact; the bootstrap agrees to 0.01).
+- Phase 7: the gate would have stopped after 24,000 of 30,000 deals (z 3.79, bar 2.96), the
+  repeat after 16,000 (z 5.05, bar 3.70): 40,000 deals in place of 60,000, about 3.2 of 9.7
+  machine hours.
+
+**Sacrifices, for Kevin** (README, section 4): the largest N 2% above today's (plus chunk
+rounding); the last bar 2.53, not 2.50; an edge read at an early stop overstates the true edge
+(at the sized edge 1.40 times on average among passes, against 1.32 today), so a bias-adjusted
+edge is reported beside it; the futility option costs 0.1 point of chance at the sized edge and
+its stop is final; no-loss conditions and BR6 don't shrink; side figures get fewer deals; the
+jobs need a stop rule (1 to 2 days, $0).
+
+**Tests**: `app/tests/test_sequential.py` (gsDesign's and Jennison and Turnbull's published
+bars and constants, a brute-force simulation, non-binding futility, the median-unbiased edge).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
