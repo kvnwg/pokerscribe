@@ -1,0 +1,44 @@
+blueprint loaded in 0.2 s
+station 500: read p99 149 ns, adjust p99 37.4 µs, update p99 4.25 ms, 0.59 MB a player (144 L5), six-max 1.06 MB (308 L5); 2 s
+station 10000: read p99 128 ns, adjust p99 37.5 µs, update p99 3.95 ms, 0.74 MB a player (276 L5), six-max 1.28 MB (838 L5); 21 s
+station 100000: read p99 177 ns, adjust p99 46.4 µs, update p99 3.98 ms, 0.74 MB a player (384 L5), six-max 1.59 MB (1282 L5); 196 s
+nit 500: read p99 138 ns, adjust p99 42.5 µs, update p99 2.26 ms, 0.51 MB a player (63 L5), six-max 0.96 MB (132 L5); 2 s
+nit 10000: read p99 143 ns, adjust p99 44.9 µs, update p99 2.46 ms, 0.66 MB a player (214 L5), six-max 1.28 MB (553 L5); 19 s
+nit 100000: read p99 147 ns, adjust p99 35.5 µs, update p99 2.43 ms, 0.74 MB a player (319 L5), six-max 1.28 MB (996 L5); 176 s
+tag 500: read p99 125 ns, adjust p99 33.1 µs, update p99 2.19 ms, 0.53 MB a player (74 L5), six-max 0.96 MB (144 L5); 2 s
+tag 10000: read p99 147 ns, adjust p99 39.2 µs, update p99 2.56 ms, 0.66 MB a player (251 L5), six-max 1.28 MB (652 L5); 19 s
+tag 100000: read p99 136 ns, adjust p99 37.7 µs, update p99 2.46 ms, 0.74 MB a player (394 L5), six-max 1.59 MB (1177 L5); 174 s
+lag 500: read p99 123 ns, adjust p99 31.8 µs, update p99 3.10 ms, 0.53 MB a player (104 L5), six-max 0.96 MB (198 L5); 2 s
+lag 10000: read p99 130 ns, adjust p99 35.5 µs, update p99 3.21 ms, 0.74 MB a player (309 L5), six-max 1.28 MB (817 L5); 19 s
+lag 100000: read p99 131 ns, adjust p99 43.5 µs, update p99 3.47 ms, 0.74 MB a player (449 L5), six-max 1.59 MB (1452 L5); 187 s
+maniac 500: read p99 193 ns, adjust p99 44.5 µs, update p99 3.48 ms, 0.53 MB a player (115 L5), six-max 0.96 MB (220 L5); 2 s
+maniac 10000: read p99 137 ns, adjust p99 45.9 µs, update p99 3.11 ms, 0.74 MB a player (347 L5), six-max 1.28 MB (917 L5); 21 s
+maniac 100000: read p99 133 ns, adjust p99 35.8 µs, update p99 2.68 ms, 0.74 MB a player (487 L5), six-max 1.59 MB (1633 L5); 179 s
+fish247 500: read p99 184 ns, adjust p99 35.1 µs, update p99 4.44 ms, 0.54 MB a player (121 L5), six-max 0.97 MB (254 L5); 2 s
+fish247 10000: read p99 162 ns, adjust p99 45.2 µs, update p99 3.84 ms, 0.74 MB a player (269 L5), six-max 1.28 MB (788 L5); 22 s
+fish247 100000: read p99 129 ns, adjust p99 38.5 µs, update p99 3.68 ms, 0.74 MB a player (377 L5), six-max 1.59 MB (1228 L5); 201 s
+| bot | hands | read p50 / p99 (ns) | read, batched mean (ns) | adjust p50 / p99 (µs) | update p50 / p99 (ms) | heads-up MB a player | six-max MB a player (estimate) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| station | 500 | 112 / 149 | 78 | 13.8 / 37.4 | 0.55 / 4.25 | 0.59 | 1.06 |
+| station | 10000 | 111 / 128 | 62 | 13.4 / 37.5 | 0.56 / 3.95 | 0.74 | 1.28 |
+| station | 100000 | 111 / 177 | 64 | 15.5 / 46.4 | 0.57 / 3.98 | 0.74 | 1.59 |
+| nit | 500 | 94 / 138 | 59 | 14.2 / 42.5 | 0.55 / 2.26 | 0.51 | 0.96 |
+| nit | 10000 | 95 / 143 | 55 | 13.8 / 44.9 | 0.57 / 2.46 | 0.66 | 1.28 |
+| nit | 100000 | 95 / 147 | 55 | 13.5 / 35.5 | 0.58 / 2.43 | 0.74 | 1.28 |
+| tag | 500 | 94 / 125 | 58 | 13.4 / 33.1 | 0.55 / 2.19 | 0.53 | 0.96 |
+| tag | 10000 | 97 / 147 | 59 | 14.1 / 39.2 | 0.58 / 2.56 | 0.66 | 1.28 |
+| tag | 100000 | 95 / 136 | 56 | 13.7 / 37.7 | 0.57 / 2.46 | 0.74 | 1.59 |
+| lag | 500 | 95 / 123 | 55 | 13.1 / 31.8 | 0.54 / 3.10 | 0.53 | 0.96 |
+| lag | 10000 | 85 / 130 | 53 | 12.9 / 35.5 | 0.56 / 3.21 | 0.74 | 1.28 |
+| lag | 100000 | 96 / 131 | 56 | 14.0 / 43.5 | 0.58 / 3.47 | 0.74 | 1.59 |
+| maniac | 500 | 117 / 193 | 77 | 15.6 / 44.5 | 0.81 / 3.48 | 0.53 | 0.96 |
+| maniac | 10000 | 96 / 137 | 58 | 17.0 / 45.9 | 0.72 / 3.11 | 0.74 | 1.28 |
+| maniac | 100000 | 93 / 133 | 57 | 13.2 / 35.8 | 0.60 / 2.68 | 0.74 | 1.59 |
+| fish247 | 500 | 142 / 184 | 87 | 13.5 / 35.1 | 0.63 / 4.44 | 0.54 | 0.97 |
+| fish247 | 10000 | 103 / 162 | 74 | 15.8 / 45.2 | 0.58 / 3.84 | 0.74 | 1.28 |
+| fish247 | 100000 | 102 / 129 | 61 | 13.5 / 38.5 | 0.58 / 3.68 | 0.74 | 1.59 |
+wrote ../docs/research/runs/phase10/f2/m2a.json
+
+real	18m32.509s
+user	18m20.687s
+sys	0m0.235s
