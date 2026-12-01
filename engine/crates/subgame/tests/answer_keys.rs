@@ -21,8 +21,8 @@ use subgame::expected::check_expected;
 use subgame::exploit::{exploitability, strategy_value};
 use subgame::result::{checks, encode, records, strategy_from_records, SolveInfo};
 use subgame::{
-    solve, Action, Exploitability, Game, Method, NodeKind, ResultFile, Solution, SolveConfig,
-    Spot, Strategy, IP, OOP,
+    solve, Action, Exploitability, Game, Method, NodeKind, Precision, ResultFile, Solution,
+    SolveConfig, Spot, Strategy, IP, OOP,
 };
 
 /// The update rules that are switches, off by default (A3(b), `docs/research/IDEAS.md`).
@@ -136,6 +136,7 @@ fn config(target: f64, threads: usize) -> SolveConfig {
         time_ms: None,
         threads,
         method: Default::default(),
+        precision: Default::default(),
     }
 }
 
@@ -529,6 +530,7 @@ fn a_solve_repeats_exactly_and_stops_on_each_limit() {
         time_ms: None,
         threads: 1,
         method: Default::default(),
+        precision: Default::default(),
     };
     let (a, b) = (solve(&game, &fixed), solve(&game, &fixed));
     assert_eq!(a.iterations, 40);
@@ -560,6 +562,7 @@ fn a_solve_repeats_exactly_and_stops_on_each_limit() {
             time_ms: Some(20.0),
             threads: 1,
             method: Default::default(),
+            precision: Default::default(),
         },
     );
     assert!(
@@ -631,10 +634,49 @@ fn every_method_passes_the_gate_on_the_turn_on_any_threads() {
             time_ms: None,
             threads,
             method,
+            precision: Default::default(),
         };
         let (one, many) = (solve(&game, &fixed(1)), solve(&game, &fixed(4)));
         assert_eq!(one.strategy, many.strategy, "{name}");
         assert_eq!(one.exploitability, many.exploitability, "{name}");
+    }
+}
+
+/// f32 storage (A3(a), a switch, off by default) passes the same gate as the default on
+/// all 40 spots, with the default rule and with DCFR+, and gives the same answer on one
+/// thread and on several.
+#[test]
+#[cfg_attr(debug_assertions, ignore = "slow in a debug build: run with --release")]
+fn f32_storage_passes_the_gate_on_any_threads() {
+    for method in [Method::DCFR, Method::DCFR_PLUS] {
+        for street in ["river", "turn"] {
+            for id in spot_ids(street) {
+                let game = load_game(&id);
+                let threads = if street == "turn" { threads() } else { 1 };
+                let solution = solve(
+                    &game,
+                    &SolveConfig {
+                        method,
+                        precision: Precision::F32,
+                        ..config(DEFAULT_TARGET, threads)
+                    },
+                );
+                assert!(solution.converged, "{method:?} {id}");
+                check_against_key(&game, &solution);
+            }
+        }
+        let game = load_game("t05");
+        let fixed = |threads| SolveConfig {
+            target_exploitability: 0.0,
+            max_iterations: Some(30),
+            time_ms: None,
+            threads,
+            method,
+            precision: Precision::F32,
+        };
+        let (one, many) = (solve(&game, &fixed(1)), solve(&game, &fixed(4)));
+        assert_eq!(one.strategy, many.strategy, "{method:?}");
+        assert_eq!(one.exploitability, many.exploitability, "{method:?}");
     }
 }
 
@@ -680,6 +722,7 @@ fn a_turn_solve_is_the_same_on_one_thread_and_on_many() {
         time_ms: None,
         threads,
         method: Default::default(),
+        precision: Default::default(),
     };
     let (one, many) = (solve(&game, &fixed(1)), solve(&game, &fixed(4)));
     assert_eq!(one.strategy, many.strategy);
