@@ -146,7 +146,8 @@ pr/91 pr/92 pr/93 pr/94`, on 1 Dec 2026: main at `ea94224` and the open pull req
 (not inside a longer number or a decimal) in every file of each ref, leaving out these checks'
 own files: all 37 were "unused". Three picks were found and replaced: 14902 and 14906 (figures
 in another document), then 14936, Check 2's BR6 value seed at seat 5 with V = 14931 (a count in
-pull request 90's data), so V is 14971. The configs use no seed twice (`derive_plan` refuses
+pull request 90's data), so V is 14971. Checked again, all unused, once pull request 82 was
+merged (main at `03693d1`). The configs use no seed twice (`derive_plan` refuses
 one, and a test checks it).
 
 | | Check 1 | Check 2 |

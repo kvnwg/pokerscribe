@@ -12,7 +12,7 @@ use arena::{
     bots, run_match, run_match_scored, Agent, Aivat, AllInEquity, Decisions, EvalRanker, Facing,
     HandRecord, MatchConfig, MatchReport, Player, Scorer, Stakes, View,
 };
-use nlhe::{Action, Card, Config, Deal, Rng, State, MAX_PLAYERS};
+use nlhe::{Action, Card, Config, Deal, Rake, Rng, State, MAX_PLAYERS};
 
 /// A random table: 2 to 6 players, stacks from 1 to 120 big blinds, sometimes an ante.
 fn random_table(rng: &mut Rng) -> Config {
@@ -604,6 +604,7 @@ fn aivat_is_a_scorer_too_and_its_scores_add_up_to_zero() {
         state: &state,
         payouts: &payouts[..2],
         decisions: &decisions,
+        rake: Rake::NONE,
     };
     let scored = Aivat::default().score_hand(&record);
     assert!((scored.scores[0] + scored.scores[1]).abs() < 1e-9);

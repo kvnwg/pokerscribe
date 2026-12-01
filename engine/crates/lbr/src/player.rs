@@ -1,6 +1,6 @@
 //! The LBR player: range tracking and the local best response decision.
 
-use nlhe::{Action, Card, Chips, RaiseRange, Rng, State};
+use nlhe::{Action, Card, Chips, RaiseRange, Rake, Rng, State, Street};
 
 use crate::config::{BetSize, LbrConfig, PreflopEquity, StreetPolicy};
 use crate::equity::{preflop_equities, preflop_equities_sampled, showdown_equities, EquityTable};
@@ -36,6 +36,8 @@ pub struct Lbr<'a> {
     /// The number of board cards `equities` was worked out for.
     equities_for: Option<usize>,
     rng: Rng,
+    /// The table's rake (Phase 10; none by default).
+    rake: Rake,
     // Buffers: the hands of the range still possible, and one probability for each.
     live: Vec<u16>,
     hands: Vec<[Card; 2]>,
@@ -79,11 +81,19 @@ impl<'a> Lbr<'a> {
             equities: [0.0; NUM_COMBOS],
             equities_for: None,
             rng: Rng::new(seed),
+            rake: Rake::NONE,
             live: Vec::new(),
             hands: Vec::new(),
             probs: Vec::new(),
             targets: Vec::new(),
         }
+    }
+
+    /// The same player at a table where the house takes `rake` (Phase 10): a pot LBR wins
+    /// is worth what is left of it after the rake.
+    pub fn with_rake(mut self, rake: Rake) -> Lbr<'a> {
+        self.rake = rake;
+        self
     }
 
     pub fn seat(&self) -> usize {
@@ -207,12 +217,28 @@ impl<'a> Lbr<'a> {
         // Without a single possible hand there is nothing to go on: call it a coin flip.
         let wp = if total > 0.0 { won / total } else { 0.5 };
 
+        // The rake of a pot of `chips` when the hand ends at a showdown (which sees the flop)
+        // or with a fold on this street: 0 without a rake. A tie splits the pot after it, so
+        // taking it from a win weighted by the chance of winning (ties counted half) is exact.
+        let rake = self.rake;
+        let saw_flop = state.street() != Street::Preflop;
+        let raked = |chips: f64, at_showdown: bool| -> f64 {
+            rake.amount(chips as Chips, at_showdown || saw_flop) as f64
+        };
+
         // Check or call, then no more betting: win what is in the pot (only the part of the
         // opponent's bet we can match, if we are the shorter stack) or lose what we add.
         let mut options = Vec::with_capacity(1 + bets.len());
         let added = legal.call.unwrap_or(0) as f64;
         let matched = in_opp.min(in_me + added);
-        options.push((passive, wp * (in_me + matched) - (1.0 - wp) * added));
+        let rake_called = raked(2.0 * matched, true);
+        options.push((
+            passive,
+            wp * (in_me + matched - rake_called) - (1.0 - wp) * added,
+        ));
+        // A fold to our raise: the pot as it stands once our raise is returned beyond what
+        // the opponent has in.
+        let rake_folded = raked(2.0 * in_opp, false);
 
         // A bet or raise: the opponent folds as their strategy says, and otherwise calls
         // and the hand is checked down against the hands that did not fold.
@@ -241,9 +267,10 @@ impl<'a> Lbr<'a> {
                 let wp_called = if stays > 0.0 { stays_won / stays } else { 0.0 };
                 // Chips we have in if called: no more than the opponent can match.
                 let in_called = (in_me + (to - state.bets()[me]) as f64).min(reach_opp);
-                let value = fp * pot
+                let rake_called = raked(2.0 * in_called, true);
+                let value = fp * (pot - rake_folded)
                     + (1.0 - fp)
-                        * (wp_called * (in_me + in_called)
+                        * (wp_called * (in_me + in_called - rake_called)
                             - (1.0 - wp_called) * (in_called - in_me));
                 options.push((Action::RaiseTo(to), value));
             }

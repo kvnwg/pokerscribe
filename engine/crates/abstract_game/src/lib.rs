@@ -47,12 +47,13 @@ pub use menu::{pot_fraction, raises_this_street, MenuError, Menus, Size};
 pub use ranker::EvalRanker;
 pub use size::TreeSize;
 pub use table::{
-    count_table, table_root, uniform_traversal, Limp, Offers, TableMenus, TableSize,
-    TABLE_MENU_NAMES,
+    count_table, table_root, table_root_with_ante, uniform_traversal, Limp, Offers, TableMenus,
+    TableSize, TABLE_MENU_NAMES,
 };
 pub use table_game::{
-    winnings, Ending, TableError, TableGame, TableNext, TableNode, TableState, TableTree,
+    winnings, Ending, TableError, TableGame, TableNext, TableNode, TableRules, TableState,
+    TableTree,
 };
 pub use tree::{BettingTree, Edge, Next, Node, Payoff, Showdown};
 
-pub use nlhe::{Card, Chips, Street};
+pub use nlhe::{Card, Chips, Rake, Street};

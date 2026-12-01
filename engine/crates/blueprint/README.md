@@ -194,6 +194,27 @@ actions` probabilities each, in decision point order, with no keys:
   that the tables are the ones it was trained with (their checksums), so a strategy is never
   played with other tables.
 
+### Antes and the rake (Phase 10)
+
+A spec (heads-up or table) takes `ante` (chips each seat posts before the blinds) and `rake`
+(a `format::Rake`, in big blinds: `{"percent": 5.0, "cap_bb": 3.0, "no_flop_no_drop": true}` is
+K1), both left out of the JSON when there are none, so every spec and file written before
+reads and writes the same. With them the game is trained with them (`abstract_game`'s raked
+payoffs), and the file's header records both in chips (`game.ante`, `game.rake`, again left out
+when there are none). A file is refused by a game with another ante or rake.
+
+A strategy trained with a rake plays only at a table with the same rake, unless asked
+(`blueprint::check_rake`; section 3.2 of `docs/research/runs/phase10/README.md`); an unraked
+strategy plays anywhere. The ante the same way (`blueprint::check_ante`): a strategy trained
+with an ante plays only at that ante unless asked, one trained without plays anywhere. `lbr`
+and `table-match` play at tables with no rake and no ante, so they refuse a raked file unless
+`--any-rake 1` and an anted one unless `--any-ante 1`; `search` refuses a raked file at a
+table with another rake (its `--rake`) and an anted one (its tables have no ante) the same
+way. The gate (`gate --plan`) plays LBR at each spec's rake (`gate::lbr_table`, the rake in
+`lbr.jsonl` and `final.jsonl` when there is one), and refuses a spec with an ante before any
+training, as LBR plays without antes. The Python bindings refuse a raked file, and an anted
+one at a table with another ante.
+
 ## Playing in the real game
 
 `Blueprint` (`src/play.rs`) answers `lbr`'s `Strategy`: for a public state and a hand, a
@@ -433,8 +454,16 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   gives exactly the strategy of a straight run, and refuses a heads-up directory (and a
   heads-up run a table one); the cloud trainer trains a table game in stages, and `export`
   from its checkpoint gives the same strategy.
-- Unit tests: quantizing, the spec's JSON and menus (table specs too), and paired differences
-  on the same deals.
+- `tests/rake.rs` (Phase 10): a heads-up and a table file record their ante and rake in the
+  header (and leave them out when there are none), read back the same, and are refused by a
+  game with another ante or rake; the blueprint plays real hands with an ante along its tree
+  from the root; a raked strategy plays only at its own rake unless asked, an unraked one
+  anywhere, and an anted one only at its own ante unless asked; the gate's LBR plays at the
+  spec's rake, and a plan with a spec with an ante stops before opening the run; without them a heads-up file, a table file and three of the repository's specs
+  are the same byte for byte as on the commit before (a pinned hash). `tests/table_file.rs`
+  checks that a table header without them has neither key.
+- Unit tests: quantizing, the spec's JSON and menus (table specs too, antes and the rake only
+  in the JSON when there are some), and paired differences on the same deals.
 
 ## Layout
 

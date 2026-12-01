@@ -67,6 +67,7 @@ fn tables(bp: &Blueprint<Category>, deals: u64) -> LeafTables {
         block: 4096,
         lanes: MODICUM_LANES,
         start: Default::default(),
+        rake: Default::default(),
     };
     build(bp, &strategy, &config, |_| {}).unwrap()
 }
@@ -579,6 +580,8 @@ fn a_depth_limited_solve_with_exact_values_at_its_leaves_reaches_the_full_solves
             board: board.clone(),
             behind,
         }),
+        rake: subgame::Rake::NONE,
+        ip_tables: Vec::new(),
     };
     let mut solver = flop::Solver::new(&problem);
     for _ in 0..150 {

@@ -46,6 +46,15 @@
 //! the same random numbers in a deal's two plays, so two close versions of an agent are
 //! compared on the same draws.
 //!
+//! `leaf`, `match` and `lbr` take `--rake none|PERCENT,CAP[,nfnd]` (Phase 10), the table's
+//! rake in big blinds (`5,3,nfnd` is K1: 5%, at most 3 big blinds, no flop no drop; none by
+//! default). `leaf` then builds the tables with raked payoffs (the header records the rake);
+//! `match` and `lbr` play at that table (results after the rake), and the search agent
+//! searches at it, with leaf tables built at the same rake (others are refused) and the
+//! preflop search and the value networks off. In `match --against search`, `--b-rake` is
+//! the rake side B searches at (by default the table's). A strategy file trained with a rake
+//! is refused at a table with another rake (none included) unless `--any-rake 1` asks for it.
+//!
 //! Every command that loads a strategy file takes `--tables DIR`: the bucket tables, for a
 //! file trained on another machine (by default the folder the file names). They must be the
 //! tables it was trained with; the file's checksums are checked.
@@ -119,11 +128,33 @@ fn tables(opts: &HashMap<String, String>) -> Option<PathBuf> {
     opts.get("tables").map(PathBuf::from)
 }
 
+/// The blueprint in `strategy`. A strategy trained with a rake plays only at a table with
+/// the same rake (`--rake`) unless `--any-rake 1` asks for it (Phase 10, section 3.2); one
+/// trained with an ante only if `--any-ante 1` asks, as every table here has none.
 fn load_blueprint(
     opts: &HashMap<String, String>,
     strategy: &Path,
 ) -> Blueprint<Arc<blueprint::Buckets>> {
-    Blueprint::load(strategy, tables(opts).as_deref()).expect("the blueprint loads")
+    let bp = Blueprint::load(strategy, tables(opts).as_deref()).expect("the blueprint loads");
+    let table = rake_chips(&table_rake(opts), &bp);
+    let asked = get(opts, "any-rake", 0u32) != 0;
+    if let Err(e) = blueprint::check_rake(&bp.game().config().rake, &table, asked) {
+        panic!("{}: {e} (--any-rake 1)", strategy.display());
+    }
+    let asked = get(opts, "any-ante", 0u32) != 0;
+    if let Err(e) = blueprint::check_ante(bp.game().config().ante, 0, asked) {
+        panic!("{}: {e} (--any-ante 1)", strategy.display());
+    }
+    bp
+}
+
+/// `bench` and `pair` play their hands without a rake (`runs::play_hands`,
+/// `paired::paired_deals`), so they refuse `--rake` rather than search at one rake and play
+/// at another: `match` and `lbr` take it.
+fn refuse_rake(opts: &HashMap<String, String>, command: &str) {
+    if !table_rake(opts).is_none() {
+        panic!("search {command} plays its hands without a rake: --rake is refused (match and lbr take it)");
+    }
 }
 
 fn load_search(opts: &HashMap<String, String>, strategy: &Path, settings: Settings) -> SearchAgent {
@@ -139,6 +170,10 @@ fn search_on(
     strategy: &Path,
     settings: Settings,
 ) -> SearchAgent {
+    let settings = Settings {
+        rake: rake_chips(&table_rake(opts), &bp),
+        ..settings
+    };
     let net_kind = settings.leaf_source.net_kind();
     let agent = match opts.get("leaf") {
         Some(leaf) => SearchAgent::with_leaf_file(bp, strategy, Path::new(leaf), settings),
@@ -173,6 +208,21 @@ fn side_b(opts: &HashMap<String, String>) -> HashMap<String, String> {
         }
     }
     b
+}
+
+/// `--rake none|PERCENT,CAP[,nfnd]` (Phase 10): the table's rake, in big blinds (`5,3,nfnd`
+/// is K1). None by default.
+fn table_rake(opts: &HashMap<String, String>) -> format::Rake {
+    match opts.get("rake") {
+        None => format::Rake::NONE,
+        Some(r) => format::Rake::parse(r).unwrap_or_else(|e| panic!("--rake {r}: {e}")),
+    }
+}
+
+/// `rake` in the blueprint's chips.
+fn rake_chips(rake: &format::Rake, bp: &Blueprint<Arc<blueprint::Buckets>>) -> nlhe::Rake {
+    rake.at(bp.game().config().big_blind)
+        .unwrap_or_else(|e| panic!("--rake: {e}"))
 }
 
 /// The table every 20 big blind game here is played at: 2,000 chips, blinds 50 and 100.
@@ -322,6 +372,7 @@ fn leaf(opts: &HashMap<String, String>) {
         part_nodes: get(opts, "part-nodes", leaf_job::PART_NODES),
         lanes: get(opts, "lanes", search::leaf::MODICUM_LANES),
         out: None,
+        rake: table_rake(opts),
         // `--start flop`: the preflop search's tables (flop starts by starting hands).
         start: match opts.get("start").map(String::as_str) {
             None | Some("turn") => search::leaf::Start::Turn,
@@ -537,7 +588,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         against.clone()
     };
     let t0 = Instant::now();
-    let report = runs::head_to_head_with(
+    let report = runs::head_to_head_raked(
         runs::Side {
             name: "search",
             strategy: Arc::new(searcher),
@@ -553,6 +604,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
         seed,
         threads,
         shared_randomness,
+        table_rake(opts),
     )
     .expect("the match runs");
     eprintln!("{} s", t0.elapsed().as_secs_f64());
@@ -563,6 +615,7 @@ fn head_to_head(opts: &HashMap<String, String>) {
 }
 
 fn pair(opts: &HashMap<String, String>) {
+    refuse_rake(opts, "pair");
     let strategy = PathBuf::from(need(opts, "strategy"));
     let deals: u64 = get(opts, "deals", 1000);
     let seed: u64 = get(opts, "seed", 1);
@@ -618,7 +671,7 @@ fn lbr(opts: &HashMap<String, String>) {
         None if name == "blueprint" => Arc::clone(&bp) as Arc<dyn Strategy + Send + Sync>,
         None => agent_named(opts, &name, &strategy, settings(opts)),
     };
-    let (deals, summary) = runs::lbr_run(
+    let (deals, summary) = runs::lbr_run_raked(
         &name,
         agent,
         searcher.as_deref(),
@@ -626,6 +679,7 @@ fn lbr(opts: &HashMap<String, String>) {
         stack_of(&bp),
         hands,
         seed,
+        rake_chips(&table_rake(opts), &bp),
     )
     .expect("LBR runs");
     println!("{summary}");
@@ -724,6 +778,7 @@ fn compare(rest: &[String]) {
 }
 
 fn bench(opts: &HashMap<String, String>) {
+    refuse_rake(opts, "bench");
     let strategy = PathBuf::from(need(opts, "strategy"));
     let hands: u64 = get(opts, "hands", 100);
     let seed: u64 = get(opts, "seed", 1);

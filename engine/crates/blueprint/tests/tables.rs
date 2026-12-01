@@ -95,6 +95,8 @@ fn a_run_trains_resumes_saves_and_plays() {
             linear: Some([10_000, 50_000]),
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let mut run = Run::open_with(spec.clone(), &run_dir, buckets.clone()).unwrap();
     let first = run.train(40_000, None).unwrap();
@@ -159,6 +161,8 @@ fn the_cloud_trainer_keeps_the_contract() {
             threads: 2,
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let until = 6_000_000u64;
     let config = dir.join("config.json");
@@ -260,6 +264,8 @@ fn the_cloud_trainer_writes_strategies_at_stages() {
             }),
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let until = 4_000_000u64;
     let stages = [500_000u64, 1_000_000, 2_000_000, 4_000_000];
@@ -395,6 +401,8 @@ fn a_gate_plan_trains_in_stages_measures_and_resumes() {
             threads: 2,
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let lbr = |seed| LbrPlan {
         hands: 400,
@@ -507,6 +515,8 @@ fn a_table_run_resumes_to_the_same_strategy() {
             linear: Some([2_000, 8_000]),
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let (half, all) = (6_000, 12_000);
     let mut run = TableRun::open_with(spec.clone(), &base.join("a"), buckets.clone()).unwrap();
@@ -542,6 +552,8 @@ fn a_table_run_resumes_to_the_same_strategy() {
         menu: "minimal".into(),
         abstraction: tables.clone(),
         training: spec.training.clone(),
+        ante: 0,
+        rake: Default::default(),
     };
     let err = Run::open_with(heads_up.clone(), &base.join("a"), buckets.clone())
         .err()
@@ -580,6 +592,8 @@ fn the_cloud_trainer_trains_a_table() {
             threads: 2,
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let until = 400_000u64;
     let config = dir.join("config.json");
@@ -677,6 +691,8 @@ fn table_match_plays_strategy_files_in_the_arena() {
             threads: 2,
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let config = dir.join("config.json");
     std::fs::write(

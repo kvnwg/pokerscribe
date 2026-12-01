@@ -667,8 +667,13 @@ leave every agent exactly as today.
 **Not zero-sum.** With rake both players prefer smaller pots a little, so CFR's average is not
 guaranteed to reach an equilibrium. The game is close to zero-sum (at most 3bb a hand leaves the
 table), and NashConv measures how close each solve gets: on the 40 answer-key spots with K1
-added, raked solves must reach the same targets as unraked ones (river 0.5% of the pot, turn 2%,
-read as NashConv), or the raked search is not used.
+added, raked solves must reach the same targets as unraked ones (river 0.5% of the pot, turn 2%),
+or the raked search is not used. **The targets read against NashConv / 2 as a share of the pot,
+never against the raw NashConv** (F0 note 2 below): a solve stops on half its NashConv, which
+is the exploitability as before without a rake, and reports the raw NashConv, twice as large,
+beside it. A target of 1% means NashConv / 2 at 1% (raw NashConv at 2%). The check is judged
+with a big blind of 10 chips of the spot (the spots start with 100 in the pot), with 2 and 20
+reported.
 
 ### 3.3 Search alone, or retrain the blueprint?
 
@@ -951,6 +956,42 @@ Kevin approved the plan with these answers to section 6 (relayed by Manager Fred
 8. **Rule 4**: notes on real players only once Kevin names an environment that authorizes it;
    until then the model, the notes and every test run in the simulator and the arena only.
 9. **HandHQ stays shelved**: M1 runs on our bots only.
+
+## F0 notes (Manager, 1 Dec 2026)
+
+The manager's answers to the questions F0 raised, as built (`engine/crates/*/README.md` has the
+details):
+
+1. **Rounding**: the rake is `min(floor(called pot x rate), cap)` in whole chips, the cap
+   rounded down to a whole chip. With side pots each pot pays in proportion to its size, each
+   share rounded down, and the chips left over come from the main pot (`nlhe::rake`; worked
+   examples in `engine/crates/nlhe/tests/rake.rs`).
+2. **The solver's measure**: raked solves stop on NashConv / 2 as a share of the pot and report
+   the raw NashConv beside it. Every NashConv target in this plan (section 3.2's 0.5% and 2%,
+   and any set later for L1 and L3) reads against NashConv / 2, never against the raw
+   NashConv.
+3. **Section 3.2's check**: judged at a big blind of 10 chips of the spot, 2 and 20 reported, a
+   release-mode test (`engine/crates/subgame/tests/rake.rs`). Passed 1 Dec 2026: the largest
+   NashConv / 2 at a big blind of 10 is 0.191% of the pot on the river and 0.198% on the turn
+   (raw NashConv 0.383% and 0.395%); the table is in `engine/crates/subgame/README.md`.
+4. **Raked leaf tables** keep the expected rake's share per cell beside the shares, twice the
+   values. A raked 200bb search run is estimated at about 62.5 to 69 GB with f32 tables and 40
+   to 47 GB with f16 (Phase 7 peaked at 40.3 GB unraked), so f32 fits the 128 GB
+   c4a-highcpu-64 and stays the default (`engine/crates/search/README.md`, "Rake"). Unraked
+   files and results stay byte-identical, pinned by tests.
+5. **The blueprint takes the rake in F0** (its spec's `rake`, recorded in the file; a raked file
+   is refused at another rake unless asked). The preflop search and value-network leaves are
+   refused under rake, with an error that says so. **Antes, for F4**: antes are whole chips
+   everywhere today (`abstract_game`, `blueprint`, `format`'s levels). When a structure's ante
+   is not a whole number of chips at the game's chip unit (a 12.5% ante with a big blind of
+   100 chips), a finer chip unit is preferred over rounding; F4 decides.
+6. **Stacks** in the arena: equal (the default), per seat, or drawn per deal from a list.
+   Drawn stacks belong to the seats and come from the deal's seed alone, so every replay and
+   seat rotation of a deal starts from the same stacks (tested, heads-up and at 3 and 6 seats).
+
+**Open after F0**: the Python bindings (`engine/crates/py`) take no rake yet, so a match or a
+blueprint run from Python is unraked; they are left for later (no raked strategy file exists
+until a raked blueprint is trained).
 
 ## 7. Seeds
 
