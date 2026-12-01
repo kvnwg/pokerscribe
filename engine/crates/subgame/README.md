@@ -37,7 +37,7 @@ cargo build --release -p subgame
 
 ```
 subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2]
-              [--max-iterations N] [--time-ms N] [--threads N]
+              [--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]]
 ```
 
 | Option | Meaning | Default |
@@ -48,6 +48,7 @@ subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2]
 | `--max-iterations N` | Stop after N iterations. | 10000 |
 | `--time-ms N` | Stop when the next iteration and the last check would not fit in N ms. | no limit |
 | `--threads N` | Threads for the river cards of a turn spot. River spots always use 1. | every core |
+| `--rake PCT[,CAP]` | A raked game (Phase 10): PCT percent of the called pot, at most CAP chips of the spot. The target is then read as half the NashConv. See "Rake". | none |
 
 - The solve stops at the first limit it reaches. At least one iteration always runs.
 - The RESULT is plain JSON Lines: the header, then one line per decision node in the order of
@@ -75,6 +76,50 @@ let game = Game::new(Spot::load("data/answer_keys/spots/r05.json".as_ref())?)?;
 let solution = solve(&game, &SolveConfig::default());
 // solution.strategy, .iterations, .elapsed_ms, .exploitability, .trace, .converged, .values
 ```
+
+## Rake (Phase 10)
+
+`Game::with_rake(Rake::new(500, Some(30.0)))` (or `--rake 5,30`) solves the spot at a raked
+table, the rule of `docs/research/runs/phase10/README.md`, section 3.1, for two players: every
+end of the hand pays `min(floor(called pot x rate), cap)` in whole chips of the spot, the
+called pot being the starting pot plus twice what the player who put in less put in. The
+player who takes the pot pays it, and each pays half in a split. A spot starts after the
+flop, so no flop no drop never applies. The cap is in the spot's chips: a spot has no big
+blind, so whoever builds the spot converts the table's cap (the search: 3 big blinds of the
+real hand's chips).
+
+With a rake the two players' values add up to the pot less the rake their strategy pays, so
+the game is general-sum and CFR's average is not guaranteed to reach an equilibrium. The
+measure is NashConv, the sum of both players' best-response gains, 0 exactly at an
+equilibrium. In a zero-sum game it is twice the exploitability, so the crate keeps one
+number with one meaning: `exploitability`, the target and the trace are half the NashConv
+(and are today's exploitability without a rake), and `nash_conv()` gives the whole. A raked
+RESULT's header adds `rake` (`basis_points`, `cap`), `solver.nash_conv_pot`,
+`checks.nash_conv_pot` and `checks.rake_per_hand`, and leaves out `checks.oop_value_bounds`
+(a general-sum game has no single value to bound). Without a rake none of these keys is
+written and every solve, number and RESULT is the same as before, to the bit
+(`tests/rake.rs` pins a hash printed on the commit before the rake).
+
+The plan's check (section 3.2): on the 40 answer-key spots with K1 added (5%, capped at 3 big
+blinds), raked solves must reach the same targets as unraked ones, read as NashConv: river
+0.5% of the pot, turn 2%. The spots start with 100 chips in the pot, so three big blinds are
+tried: 2 chips (a pot of 50 big blinds: the cap of 6 binds almost everywhere), 10 (the cap
+of 30 binds once the called pot passes 600) and 20 (the cap of 60 never binds here). Measured
+1 Dec 2026 at the default target (half the NashConv at 0.2%, so NashConv at 0.4%), 4 threads:
+
+| Spots | Big blind | Iterations | NashConv, largest | NashConv, median | Rake a hand (chips) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 30 river | 2 | 16 to 154 | 0.400% | 0.349% | 5.00 to 5.69 |
+| 30 river | 10 | 16 to 194 | 0.383% | 0.347% | 5.02 to 10.19 |
+| 30 river | 20 | 16 to 154 | 0.396% | 0.355% | 5.02 to 11.04 |
+| 10 turn | 2 | 63 to 173 | 0.385% | 0.359% | 5.11 to 5.74 |
+| 10 turn | 10 | 63 to 173 | 0.395% | 0.351% | 5.48 to 11.43 |
+| 10 turn | 20 | 63 to 173 | 0.397% | 0.340% | 5.54 to 11.77 |
+
+Every raked solve converges, in about as many iterations as without the rake (12 to 154 on
+the river, 63 to 173 on the turn), well inside both targets: the game is close to zero-sum,
+and the general-sum solve settles as the plan hoped. A raked iteration costs the same; a
+check costs four walks instead of two (both values are walked).
 
 ## Tests
 
@@ -119,9 +164,10 @@ python engine/crates/subgame/tests/fixtures/make_phase2_values.py
 | `a_turn_solve_is_the_same_on_one_thread_and_on_many` | Bit-for-bit. |
 | `a_solve_repeats_exactly_and_stops_on_each_limit` | Target, iterations, time. |
 | `the_binary_*` | The RESULT file (header fields and their order, `checks` against the node lines read back and against the key), standard output, and bad spots and bad command lines. |
+| `tests/rake.rs` | The rake: both players' values against a deal-by-deal enumeration with the rake taken by hand (r05, r17, and t05 in a release build; uniform and solved strategies); NashConv is the sum of both players' best-response gains, and the solver's own number is the checker's; a raked RESULT records the rake and NashConv and leaves out the value bounds, in the header's order; the K1 check above on the 40 spots (the turn in a release build); and without a rake three solves (river to the target, river handing back the last iteration, turn on 2 threads) give the same strategies, numbers and RESULT text as before, to the bit. |
 | `tests/search_hooks.rs` | The search's hooks: a tree rebuilt from its parts solves the same, a frozen node keeps its strategy and the best response follows it, and each combo's value at the root (`exploit::root_values`, the Phase 9 data job's labels) adds up, weighted, to the strategy's value per deal and over both players to the pot, the same with the river cards on the rayon pool. |
 | `tests/best_response.rs` | The best-response values of hands left out of a solve (`exploit::best_response_root_values_for`, the Phase 9 data job's labels for them), on a small river spot and a small turn spot, for each player: each equals the hand's best response worked out by brute force over its pure strategies against the other player's solved strategy (payoffs from the rules), the same on the rayon pool; with the hands in the solve at weight 0, the same label, and at least the hand's value under the solve's own strategy; a frozen decision of the player is refused. |
-| Unit tests (30) | Card removal against a pair-by-pair sum on every terminal, the tree's size rules, spot checks, Python's rounding and JSON, sha256, gzip, the expected checks. |
+| Unit tests (34) | Card removal against a pair-by-pair sum on every terminal (raked too, where each pair's payoffs add up to the pot less the rake, and the same bits with no rake), the tree's size rules, spot checks, Python's rounding and JSON, sha256, gzip, the expected checks, the rake's amount against integer arithmetic and its parsing. |
 
 Also checked by hand, with the Python tools: `python -m tools.answer_keys validate` accepts
 all 40 RESULT files from `subgame-solve`, and `tools.answer_keys.checks.river_checks`

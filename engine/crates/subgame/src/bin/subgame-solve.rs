@@ -2,13 +2,15 @@
 //!
 //! ```text
 //! subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2]
-//!               [--max-iterations N] [--time-ms N] [--threads N]
+//!               [--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]]
 //! ```
 //!
 //! The solve stops at the first of: the target exploitability (percent of the pot)
 //! reached, the iteration limit, or the time limit. The RESULT goes to `--out`, or to
 //! standard output, as plain JSON Lines (a turn RESULT is 2.5 to 6 MB; gzip it afterwards to
-//! store it as `<id>.jsonl.gz`). A one-line summary goes to standard error. Exit codes:
+//! store it as `<id>.jsonl.gz`). With `--rake` the game is raked (Phase 10): the target is
+//! read as half the NashConv, and the RESULT's header records the rake and the NashConv.
+//! A one-line summary goes to standard error. Exit codes:
 //! 0 solved, 1 the spot is bad or a file can't be read or written, 2 the command line is
 //! wrong.
 
@@ -17,10 +19,10 @@ use std::process::ExitCode;
 
 use subgame::expected::check_expected;
 use subgame::result::{checks, encode, records, SolveInfo};
-use subgame::{solve, Game, SolveConfig, Spot};
+use subgame::{solve, Game, Rake, SolveConfig, Spot};
 
 const USAGE: &str = "usage: subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2] \
-[--max-iterations N] [--time-ms N] [--threads N]
+[--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]]
 
   <spot.json>                   a SPOT (data/SPOT_FORMAT.md), river or turn
   --out FILE                    where to write the RESULT (default: standard output)
@@ -28,6 +30,8 @@ const USAGE: &str = "usage: subgame-solve <spot.json> [--out result.json] [--tar
   --max-iterations N            stop after N iterations (default 10000)
   --time-ms N                   stop when the next iteration wouldn't fit in N milliseconds (default: no limit)
   --threads N                   threads for the river cards of a turn spot (default: every core; river spots use 1)
+  --rake PCT[,CAP]              a raked game: PCT percent of the called pot, at most CAP chips of the spot (default: none);
+                                the target is then half the NashConv, as a share of the pot
 
 The solve stops at the first of the three limits it reaches.";
 
@@ -36,6 +40,7 @@ struct Args {
     out: Option<PathBuf>,
     config: SolveConfig,
     threads_given: bool,
+    rake: Rake,
 }
 
 fn parse_args(args: &[String]) -> Result<Args, String> {
@@ -43,6 +48,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     let mut out = None;
     let mut config = SolveConfig::default();
     let mut threads_given = false;
+    let mut rake = Rake::NONE;
     let mut i = 0;
     while i < args.len() {
         let arg = args[i].as_str();
@@ -105,6 +111,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
                 config.threads = n;
                 threads_given = true;
             }
+            "--rake" => {
+                let text = value(flag)?;
+                rake = Rake::parse(&text).map_err(|e| format!("--rake: {e}"))?;
+            }
             _ if flag.starts_with('-') && flag.len() > 1 => {
                 return Err(format!("unknown option {flag}"))
             }
@@ -125,6 +135,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         out,
         config,
         threads_given,
+        rake,
     })
 }
 
@@ -139,6 +150,7 @@ fn main() -> ExitCode {
         out,
         mut config,
         threads_given,
+        rake,
     } = match parse_args(&args) {
         Ok(a) => a,
         Err(e) => {
@@ -147,7 +159,7 @@ fn main() -> ExitCode {
         }
     };
     let game = match Spot::load(&path).and_then(Game::new) {
-        Ok(g) => g,
+        Ok(g) => g.with_rake(rake),
         Err(e) => {
             eprintln!("subgame-solve: {}: {e}", path.display());
             return ExitCode::from(1);
@@ -204,12 +216,20 @@ fn main() -> ExitCode {
         eprintln!("subgame-solve: {e}");
         return ExitCode::from(1);
     }
+    let measure = if game.is_zero_sum() {
+        format!("exploitability {:.3}%", 100.0 * solution.exploitability)
+    } else {
+        format!(
+            "rake {}, NashConv {:.3}%",
+            game.rake,
+            100.0 * solution.nash_conv()
+        )
+    };
     eprintln!(
-        "{}: {} iterations in {:.1} ms, exploitability {:.3}% of the pot{}, EV oop {:.3} ip {:.3}",
+        "{}: {} iterations in {:.1} ms, {measure} of the pot{}, EV oop {:.3} ip {:.3}",
         game.spot.id,
         solution.iterations,
         solution.elapsed_ms,
-        100.0 * solution.exploitability,
         if solution.converged {
             ""
         } else {
