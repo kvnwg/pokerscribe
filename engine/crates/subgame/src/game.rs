@@ -13,6 +13,10 @@
 //! plus what the loser put in, the loser loses what they put in, a split gives each half
 //! the pot. The two players' payoffs add up to the pot.
 //!
+//! With a rake ([`Game::with_rake`], Phase 10) the player who takes the pot pays the rake of
+//! the called pot, and each pays half of it in a split ([`crate::rake`]). The payoffs then
+//! add up to the pot less that rake.
+//!
 //! On a turn spot every river card that is in neither hand is equally likely: 44 cards
 //! for any two hands that can be dealt together, so each deal (oop combo, ip combo, river)
 //! weighs `w_oop * w_ip / 44`. The factor is applied to the opponent's reach where the
@@ -21,6 +25,7 @@
 use eval::{Card, Hand};
 
 use crate::cards::Combo;
+use crate::rake::Rake;
 use crate::spot::{Spot, SpotError, Street};
 use crate::tree::{Node, NodeId, NodeKind, Tree};
 
@@ -67,6 +72,9 @@ pub struct Game {
     /// pot. Only that and `chance_weight` change when the tests redo TexasSolver's own
     /// turn arithmetic (river weight 1/46 on zero-sum payoffs; see the README).
     pub payoff_shift: f64,
+    /// The house's take at the end of the hand ([`crate::rake`]): [`Rake::NONE`] unless
+    /// [`Game::with_rake`] sets one.
+    pub rake: Rake,
     /// Decision nodes whose strategy is fixed (`[combo][action]`, by node id; empty when
     /// none is). The solver plays them as given and never updates them, and a best response
     /// follows them too: they are part of the game, not choices. The search crate freezes a
@@ -138,6 +146,7 @@ impl Game {
             total: 0.0,
             chance_weight: 1.0 / RIVERS_PER_DEAL,
             payoff_shift: 0.0,
+            rake: Rake::NONE,
             frozen: Vec::new(),
         };
         let mut meets = vec![0.0; game.n(0)];
@@ -149,6 +158,24 @@ impl Game {
             ));
         }
         Ok(game)
+    }
+
+    /// The same game at a raked table: each end of the hand pays `rake` from its called pot.
+    pub fn with_rake(mut self, rake: Rake) -> Game {
+        self.rake = rake;
+        self
+    }
+
+    /// What the house takes at a fold or showdown node: the rake of the called pot (the
+    /// starting pot and twice what the player who put in less put in). 0 without a rake.
+    pub fn rake_at(&self, node: &Node) -> f64 {
+        self.rake
+            .amount(self.spot.pot + 2.0 * node.put[0].min(node.put[1]))
+    }
+
+    /// Whether the two players' payoffs add up to the pot at every end of the hand.
+    pub fn is_zero_sum(&self) -> bool {
+        self.rake.is_none()
     }
 
     /// Fixes the strategy at decision node `node`: `probs` is `[combo][action]` for the
@@ -206,14 +233,19 @@ impl Game {
     /// The value of a fold or showdown node for every combo of `player`: its payoff summed
     /// over the opposing combos, weighted by `opp_reach` (how often each gets here, times
     /// its range weight and the chance of the river card).
+    ///
+    /// With a rake, the player who takes the pot pays its rake: a fold is worth the pot
+    /// and the folder's chips less the rake to the other player, and a showdown splits the
+    /// pot less the rake. Without one the rake is 0.0 and every number is as before.
     pub fn terminal_values(&self, node: &Node, player: usize, opp_reach: &[f64], out: &mut [f64]) {
         let pot = self.spot.pot;
+        let rake = self.rake_at(node);
         match node.kind {
             NodeKind::Fold { folder } => {
                 let u = if folder == player {
                     -node.put[player]
                 } else {
-                    pot + node.put[folder]
+                    pot + node.put[folder] - rake
                 };
                 let u = u - self.payoff_shift;
                 self.meets(player, opp_reach, out);
@@ -229,8 +261,9 @@ impl Game {
             }
             NodeKind::Showdown => {
                 let runout = &self.runouts[node.runout.expect("a showdown has a full board")];
-                let tie = 0.5 * pot - self.payoff_shift;
-                self.showdown(runout, player, opp_reach, tie, 0.5 * pot + node.put[0], out);
+                let kept = 0.5 * (pot - rake);
+                let tie = kept - self.payoff_shift;
+                self.showdown(runout, player, opp_reach, tie, kept + node.put[0], out);
             }
             _ => panic!("not a terminal node: {:?}", node.key),
         }
@@ -306,6 +339,7 @@ impl Game {
     pub fn terminal_values_naive(&self, node: &Node, player: usize, opp_reach: &[f64]) -> Vec<f64> {
         let opp = 1 - player;
         let pot = self.spot.pot;
+        let rake = self.rake_at(node);
         let river = node.runout.and_then(|r| self.runouts[r].river);
         let board: Vec<Card> = self.spot.board.iter().copied().chain(river).collect();
         let strength = |c: &Combo| {
@@ -326,11 +360,11 @@ impl Game {
                 }
                 let payoff = match node.kind {
                     NodeKind::Fold { folder } if folder == player => -node.put[player],
-                    NodeKind::Fold { folder } => pot + node.put[folder],
+                    NodeKind::Fold { folder } => pot + node.put[folder] - rake,
                     NodeKind::Showdown => match strength(mine).cmp(&strength(theirs)) {
-                        std::cmp::Ordering::Greater => pot + node.put[opp],
+                        std::cmp::Ordering::Greater => pot + node.put[opp] - rake,
                         std::cmp::Ordering::Less => -node.put[player],
-                        std::cmp::Ordering::Equal => 0.5 * pot,
+                        std::cmp::Ordering::Equal => 0.5 * (pot - rake),
                     },
                     _ => panic!("not a terminal node"),
                 };
@@ -342,7 +376,7 @@ impl Game {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::spot::tests::RIVER;
     use serde_json::Value;
@@ -447,6 +481,92 @@ mod tests {
                 }
             }
             assert!(checked > 20, "{street}: {checked} terminals checked");
+        }
+    }
+
+    #[test]
+    fn raked_terminals_match_the_pair_by_pair_sum_and_pay_the_rake() {
+        for street in ["river", "turn"] {
+            let plain = Game::new(wide_spot(street)).unwrap();
+            let game = plain.clone().with_rake(Rake::new(500, Some(30.0)));
+            assert!(!game.is_zero_sum() && plain.is_zero_sum());
+            let mut checked = 0;
+            for (id, node) in game.tree.nodes.iter().enumerate() {
+                if !node.is_terminal()
+                    || (street == "turn" && node.runout.is_some_and(|r| r % 20 != 3))
+                {
+                    continue;
+                }
+                let rake = game.rake_at(node);
+                let called = game.spot.pot + 2.0 * node.put[0].min(node.put[1]);
+                assert_eq!(rake, (0.05 * called).floor().min(30.0), "{:?}", node.key);
+                assert!(rake > 0.0);
+                // Both players' payoffs against a single opposing combo add up to the pot
+                // less the rake, wherever the two can meet.
+                for player in 0..2 {
+                    let mut reach = fake_reach(game.n(1 - player), (id * 2 + player) as u64 + 7);
+                    if let Some(r) = node.runout {
+                        for (x, alive) in reach.iter_mut().zip(&game.runouts[r].alive[1 - player]) {
+                            *x *= alive;
+                        }
+                    }
+                    let mut fast = vec![f64::NAN; game.n(player)];
+                    game.terminal_values(node, player, &reach, &mut fast);
+                    let slow = game.terminal_values_naive(node, player, &reach);
+                    assert_close(&fast, &slow, &format!("raked {street} {:?}", node.key));
+                    let mut unraked = vec![f64::NAN; game.n(player)];
+                    plain.terminal_values(node, player, &reach, &mut unraked);
+                    // The plain game's values are the naive sum with no rake.
+                    assert_close(
+                        &unraked,
+                        &plain.terminal_values_naive(node, player, &reach),
+                        "plain",
+                    );
+                    checked += 1;
+                }
+                for i in 0..game.n(0) {
+                    let j = (i * 7 + id) % game.n(1);
+                    let (a, b) = (&game.combos[0][i], &game.combos[1][j]);
+                    let river = node.runout.and_then(|r| game.runouts[r].river);
+                    if b.contains(a.hi)
+                        || b.contains(a.lo)
+                        || river.is_some_and(|c| a.contains(c) || b.contains(c))
+                    {
+                        continue;
+                    }
+                    let mut one = vec![0.0; game.n(1)];
+                    one[j] = 1.0;
+                    let oop = game.terminal_values_naive(node, 0, &one)[i];
+                    let mut other = vec![0.0; game.n(0)];
+                    other[i] = 1.0;
+                    let ip = game.terminal_values_naive(node, 1, &other)[j];
+                    assert!(
+                        (oop + ip - (game.spot.pot - rake)).abs() < 1e-9,
+                        "{:?}: {oop} + {ip}",
+                        node.key
+                    );
+                }
+            }
+            assert!(checked > 20, "{street}: {checked} terminals checked");
+        }
+    }
+
+    #[test]
+    fn without_a_rake_terminal_values_are_the_same_bits() {
+        let plain = Game::new(wide_spot("river")).unwrap();
+        let none = plain.clone().with_rake(Rake::NONE);
+        for (id, node) in plain.tree.nodes.iter().enumerate() {
+            if !node.is_terminal() {
+                continue;
+            }
+            for player in 0..2 {
+                let reach = fake_reach(plain.n(1 - player), id as u64 + 3);
+                let mut a = vec![0.0; plain.n(player)];
+                let mut b = vec![0.0; plain.n(player)];
+                plain.terminal_values(node, player, &reach, &mut a);
+                none.terminal_values(node, player, &reach, &mut b);
+                assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+            }
         }
     }
 

@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::cards::Combo;
-use crate::cfr::{Solution, SolveConfig, DCFR_ALPHA, DCFR_BETA, DCFR_GAMMA};
+use crate::cfr::{Solution, SolveConfig};
 use crate::exploit::{exploitability, Strategy};
 use crate::game::Game;
 use crate::gz::gunzip;
@@ -242,11 +242,17 @@ pub struct Checks {
     pub exploitability_pot: f64,
     /// Combos the answer leaves out at some node, given a uniform row.
     pub filled_rows: usize,
-    /// Chips a hand each player wins when both follow the answer. They add up to the pot.
+    /// Chips a hand each player wins when both follow the answer. They add up to the pot
+    /// (less `rake_per_hand` with a rake).
     pub values: [f64; 2],
     /// `[low, high]`: the spot's true value for OOP lies between pot - (IP's best response)
-    /// and OOP's best response. The width is twice the exploitability in chips.
+    /// and OOP's best response. The width is twice the exploitability in chips. Only
+    /// meaningful without a rake (a raked game has no single value), and only written then.
     pub oop_value_bounds: [f64; 2],
+    /// NashConv as a share of the pot: twice `exploitability_pot`. Written only with a rake.
+    pub nash_conv_pot: f64,
+    /// The rake the answer pays per hand, in chips: 0 without a rake.
+    pub rake_per_hand: f64,
 }
 
 /// Measures an answer as it is written: the node lines are read back
@@ -259,6 +265,8 @@ pub fn checks(game: &Game, nodes: &[NodeRecord], parallel: bool) -> Result<Check
         filled_rows,
         values: e.value,
         oop_value_bounds: [e.pot - e.best_response[IP], e.best_response[OOP]],
+        nash_conv_pot: e.nash_conv_share(),
+        rake_per_hand: e.rake,
     })
 }
 
@@ -299,7 +307,7 @@ fn header(game: &Game, info: &SolveInfo, n_nodes: usize) -> String {
         .map(|(i, pct)| serde_json::json!([i, round_to(*pct, 6)]))
         .collect();
     let created = info.created.clone().unwrap_or_else(now);
-    let header = serde_json::json!({
+    let mut header = serde_json::json!({
         "format": RESULT_FORMAT,
         "version": RESULT_VERSION,
         "kind": "header",
@@ -311,10 +319,10 @@ fn header(game: &Game, info: &SolveInfo, n_nodes: usize) -> String {
             "name": SOLVER_NAME,
             "version": env!("CARGO_PKG_VERSION"),
             "settings": {
-                "method": "dcfr",
-                "alpha": DCFR_ALPHA,
-                "beta": DCFR_BETA,
-                "gamma": DCFR_GAMMA,
+                "method": config.method.family(),
+                "alpha": config.method.alpha,
+                "beta": config.method.beta,
+                "gamma": config.method.gamma,
                 "accuracy_pct_of_pot": round_to(100.0 * config.target_exploitability, 6),
                 "max_iterations": config.max_iterations,
                 "time_ms": config.time_ms,
@@ -343,6 +351,22 @@ fn header(game: &Game, info: &SolveInfo, n_nodes: usize) -> String {
         "nodes": n_nodes,
         "created": created,
     });
+    // A raked solve (Phase 10) says so, and reports NashConv; the bounds on the spot's value
+    // only hold in a zero-sum game. Without a rake none of this is written.
+    if !game.is_zero_sum() {
+        header["rake"] = serde_json::json!({
+            "basis_points": game.rake.basis_points,
+            "cap": game.rake.cap,
+        });
+        header["solver"]["nash_conv_pot"] = round_to(solution.nash_conv(), 8).into();
+        let block = &mut header["checks"];
+        block["nash_conv_pot"] = round_to(checks.nash_conv_pot, 8).into();
+        block["rake_per_hand"] = round_to(checks.rake_per_hand, 6).into();
+        block
+            .as_object_mut()
+            .expect("the checks block is an object")
+            .remove("oop_value_bounds");
+    }
     // Keys in the order of the format's example, whatever order the JSON map keeps.
     let mut out = String::new();
     write_ordered(
@@ -355,6 +379,7 @@ fn header(game: &Game, info: &SolveInfo, n_nodes: usize) -> String {
             "spot_id",
             "spot_sha256",
             "street",
+            "rake",
             "solver",
             "checks",
             "nodes",
@@ -400,6 +425,7 @@ fn write_ordered(value: &Value, first: &[&str], out: &mut String) {
                     "iterations",
                     "elapsed_s",
                     "exploitability_pot",
+                    "nash_conv_pot",
                     "exploitability_trace",
                     "converged",
                     "notes",
@@ -410,8 +436,10 @@ fn write_ordered(value: &Value, first: &[&str], out: &mut String) {
                 &map[key],
                 &[
                     "exploitability_pot",
+                    "nash_conv_pot",
                     "filled_rows",
                     "values",
+                    "rake_per_hand",
                     "oop_value_bounds",
                     "expected_failures",
                 ],

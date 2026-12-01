@@ -1,0 +1,44 @@
+=== n-wildcards
+hands: 3000
+replayed6: (-45.3, 12.3)
+b0_raw: (48.3, 20.0)
+bp_raw: (-9.0, 38.3)
+agent: {'decisions': 1743}
+decisions_first: 1743
+errors: 2
+off_tree_share: 0.0163
+off_tree_by_street: {'preflop': '4/2153 (0.2%)', 'flop': '29/1783 (1.6%)', 'turn': '34/1235 (2.8%)', 'river': '29/703 (4.1%)'}
+off_tree_why: {'after a raise read as all in': 94, 'stopped at raise on the turn': 2}
+others_and_own_raises: 4011
+raise_read_as_all_in_share: 0.0192
+limp_read_as_open: 1374
+plays_with_a_misread_all_in: 0.0252
+plays_with_a_limp_read_as_open: 0.4495
+facing_a_bet: {'postflop, off tree': 'n 18, folds 0%, calls 100%, raises 0%', 'postflop, read as a menu raise': 'n 476, folds 35%, calls 30%, raises 34%', 'preflop, limp read as open': 'n 356, folds 28%, calls 32%, raises 40%', 'preflop, misread all in': 'n 73, folds 63%, calls 37%, raises 0%', 'preflop, off tree': 'n 4, folds 0%, calls 100%, raises 0%', 'preflop, read as a menu raise': 'n 1530, folds 30%, calls 25%, raises 45%'}
+parted_at (contribution to the replayed-6 figure, most negative first):
+      -34.7 bb/100 | preflop, facing a bet: B0 F, BP R | 93 hands, -1119 bb/100 each
+       -7.0 bb/100 | preflop, facing a bet: B0 R, BP R | 57 hands, -370 bb/100 each
+       -3.4 bb/100 | preflop, facing a bet: B0 C, BP F | 75 hands, -136 bb/100 each
+       -3.2 bb/100 | preflop, facing a bet: B0 R, BP C [limp read as open] | 31 hands, -310 bb/100 each
+       -2.8 bb/100 | preflop, facing a bet: B0 R, BP F | 108 hands, -79 bb/100 each
+       -2.1 bb/100 | preflop, facing a bet: B0 C, BP F [limp read as open] | 42 hands, -149 bb/100 each
+       -1.9 bb/100 | preflop, facing a bet: B0 F, BP C [limp read as open] | 20 hands, -292 bb/100 each
+       -1.3 bb/100 | flop, no bet: B0 R, BP R [limp read as open] | 9 hands, -435 bb/100 each
+       -1.2 bb/100 | river, no bet: B0 X, BP R | 3 hands, -1185 bb/100 each
+       -1.1 bb/100 | flop, facing a bet: B0 F, BP C | 3 hands, -1145 bb/100 each
+       -0.9 bb/100 | preflop, facing a bet: B0 R, BP F [limp read as open] | 7 hands, -372 bb/100 each
+       -0.9 bb/100 | flop, no bet: B0 R, BP X | 12 hands, -215 bb/100 each
+       -0.8 bb/100 | preflop, facing a bet: B0 C, BP R | 34 hands, -73 bb/100 each
+       -0.7 bb/100 | flop, no bet: B0 R, BP R | 28 hands, -77 bb/100 each
+    ... 44 categories; positive end:
+       +0.9 bb/100 | flop, no bet: B0 R, BP X [limp read as open] | 5 hands, +532 bb/100 each
+       +1.0 bb/100 | turn, facing a bet: B0 F, BP R | 2 hands, +1506 bb/100 each
+       +1.1 bb/100 | preflop, facing a bet: B0 R, BP C | 26 hands, +130 bb/100 each
+       +8.6 bb/100 | preflop, facing a bet: B0 F, BP C | 88 hands, +293 bb/100 each
+n-wildcards 2390 decisions: fold chance 0.0811, folded 0.0828 (z +0.47); raise chance 0.5352, raised 0.5310 (z -0.53)
+n-wildcards
+    blueprint played its own hand (parted from B0) : 849 hands, -45.3 bb/100
+      went off its tree at some decision : 5 hands, -1.3 bb/100
+      met a raise read as all in : 11 hands, -3.5 bb/100
+      met a limp read as an open : 373 hands, -16.1 bb/100
+      met neither : 471 hands, -25.2 bb/100

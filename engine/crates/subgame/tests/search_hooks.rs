@@ -18,6 +18,7 @@ fn fixed(iterations: u32) -> SolveConfig {
         max_iterations: Some(iterations),
         time_ms: None,
         threads: 1,
+        method: Default::default(),
     }
 }
 

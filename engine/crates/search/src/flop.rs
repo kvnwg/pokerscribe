@@ -22,6 +22,12 @@
 //! Card removal is exact everywhere: at a leaf, the bucket sums over the whole opposing
 //! range are corrected combo by combo for the opposing combos that share a card.
 //!
+//! At a raked table ([`Problem::rake`], Phase 10) the player who takes the pot pays the rake
+//! of the called pot at a fold, an all-in call and a checked-down leaf, and a table leaf's
+//! shares are net of the rake (`leaf.rs`): there the two players' shares add up to 1 less
+//! the rake's, so the in-position player reads its own ([`Problem::ip_tables`]). The game is
+//! then general-sum, and the exploitability is half the NashConv (as `subgame`).
+//!
 //! The same discounts and update order as the subgame crate (alpha 1.5, beta 0, gamma 2;
 //! out of position first). A node can be frozen (the searching player's earlier decisions
 //! on the street, when the street is solved again).
@@ -100,6 +106,15 @@ pub struct Problem<'a> {
     pub frozen: Vec<Option<Vec<f64>>>,
     /// What values the [`Leaf::Net`] leaves (`None` when there are none).
     pub net: Option<NetSource<'a>>,
+    /// The rake, in the hand's chips ([`subgame::Rake::NONE`] for none): the player who
+    /// takes the pot at a fold, an all-in call or a checked-down leaf pays it from the called
+    /// pot (the pot at the start and twice what the player who put in less put in).
+    pub rake: subgame::Rake,
+    /// With a rake, the in-position player's pot share at each table leaf, by node id, laid
+    /// out as the leaf's [`Leaf::Table`] (empty for other nodes). A raked table's shares add
+    /// up to 1 less the rake's share, so neither player's follows from the other's. Without
+    /// a rake it is empty and the in-position player's share is 1 less the other's.
+    pub ip_tables: Vec<Vec<f32>>,
 }
 
 /// A value network at the leaves, and what it needs besides the reaches.
@@ -272,15 +287,26 @@ impl<'a> Solver<'a> {
                 "a player picks among 1 or {LANES} at a leaf"
             );
         }
-        for leaf in &p.leaves {
+        for (id, leaf) in p.leaves.iter().enumerate() {
             if let Leaf::Table(q) = leaf {
                 assert_eq!(
                     q.len(),
                     p.num_buckets[0] * p.num_buckets[1] * p.choices[0] * p.choices[1],
                     "a value per cell and pair of picks"
                 );
+                if !p.rake.is_none() {
+                    assert_eq!(
+                        p.ip_tables.get(id).map_or(0, Vec::len),
+                        q.len(),
+                        "a raked table leaf has the in-position player's shares too"
+                    );
+                }
             }
         }
+        assert!(
+            p.rake.is_none() || p.leaves.iter().all(|l| !matches!(l, Leaf::Net)),
+            "network leaves have no raked values"
+        );
         let leaf = [0, 1].map(|q: usize| {
             p.leaves
                 .iter()
@@ -460,6 +486,12 @@ impl<'a> Solver<'a> {
         let Leaf::Table(q) = &self.p.leaves[id] else {
             unreachable!("a table leaf")
         };
+        // At a raked table the in-position player reads its own shares.
+        let q = if player == 1 && !self.p.rake.is_none() {
+            &self.p.ip_tables[id]
+        } else {
+            q
+        };
         match self.p.choices[0] * self.p.choices[1] {
             1 => self.table_leaf_with::<1>(q, id, player, opp, opp_picks, out, picks_out),
             4 => self.table_leaf_with::<4>(q, id, player, opp, opp_picks, out, picks_out),
@@ -577,12 +609,16 @@ impl<'a> Solver<'a> {
                 oop[pick * n + i] = a;
             }
         }
-        // The out-of-position share over the whole reach; `shared` makes it a value.
+        // The out-of-position share over the whole reach (the player's own share at a raked
+        // table); `shared` makes it a value. A table's shares are already net of the rake.
+        let pot = p.pot + 2.0 * x;
+        let own = !p.rake.is_none();
         for (i, share) in oop.chunks_exact(n.max(1)).enumerate().take(mine) {
             if mine == 1 {
-                self.shared(player, x, &met, share, out);
+                self.shared(player, x, pot, own, &met, share, out);
             } else {
-                self.shared(player, x, &met, share, &mut picks_out[i * n..(i + 1) * n]);
+                let to = &mut picks_out[i * n..(i + 1) * n];
+                self.shared(player, x, pot, own, &met, share, to);
             }
         }
         if mine > 1 {
@@ -656,12 +692,24 @@ impl<'a> Solver<'a> {
     }
 
     /// Values where each player has put in `x` more than at the start and `oop` is the
-    /// out-of-position share summed over the reach met: `-x met + (pot + 2x) mine`.
-    fn shared(&self, player: usize, x: f64, met: &[f64], oop: &[f64], out: &mut [f64]) {
-        let pot = self.p.pot + 2.0 * x;
+    /// out-of-position share summed over the reach met: `-x met + kept mine`, with `kept`
+    /// the pot (`pot + 2x`) less any rake its winner pays from it. `own` says `oop` is
+    /// already the player's own share (a raked table leaf); else the in-position player's
+    /// is the reach met less the other's.
+    #[allow(clippy::too_many_arguments)]
+    fn shared(
+        &self,
+        player: usize,
+        x: f64,
+        kept: f64,
+        own: bool,
+        met: &[f64],
+        oop: &[f64],
+        out: &mut [f64],
+    ) {
         for ((o, m), s) in out.iter_mut().zip(met).zip(oop) {
-            let mine = if player == 0 { *s } else { m - s };
-            *o = -x * m + pot * mine;
+            let mine = if player == 0 || own { *s } else { m - s };
+            *o = -x * m + kept * mine;
         }
     }
 
@@ -711,10 +759,12 @@ impl<'a> Solver<'a> {
                 }
             }
             // The out-of-position share over the whole reach; `shared` makes it a value.
+            let pot = p.pot + 2.0 * x;
             if mine == 1 {
-                self.shared(player, x, &met, &oop, out);
+                self.shared(player, x, pot, false, &met, &oop, out);
             } else {
-                self.shared(player, x, &met, &oop, &mut picks_out[i * n..(i + 1) * n]);
+                let to = &mut picks_out[i * n..(i + 1) * n];
+                self.shared(player, x, pot, false, &met, &oop, to);
             }
         }
         if mine > 1 {
@@ -813,7 +863,10 @@ impl<'a> Solver<'a> {
             let mut met = vec![0.0; n];
             self.meets(player, &reach[o][id], &mut met);
             let mut v = vec![0.0; n];
-            self.shared(player, node.put[0].min(node.put[1]), &met, oop, &mut v);
+            let x = node.put[0].min(node.put[1]);
+            let pot = p.pot + 2.0 * x;
+            let kept = pot - p.rake.amount(pot);
+            self.shared(player, x, kept, false, &met, oop, &mut v);
             values[id] = v;
         }
         // Network leaves: one call for all of them.
@@ -837,7 +890,7 @@ impl<'a> Solver<'a> {
                     let u = if folder == player {
                         -node.put[player]
                     } else {
-                        p.pot + node.put[folder]
+                        p.pot + node.put[folder] - p.rake.amount(p.pot + 2.0 * node.put[folder])
                     };
                     self.meets(player, &reach[o][id], &mut v);
                     v.iter_mut().for_each(|x| *x *= u);
@@ -1135,11 +1188,18 @@ impl<'a> Solver<'a> {
         self.exploitability_of(&sigma)
     }
 
-    /// Exploitability of `sigma` as a share of the pot.
+    /// Exploitability of `sigma` as a share of the pot. With a rake, half its NashConv (the
+    /// sum of both players' best-response gains), as `subgame` reports: the two values add
+    /// up to the pot less the rake `sigma` pays, so they are walked too.
     pub fn exploitability_of(&mut self, sigma: &Sigma) -> f64 {
         let b0 = self.value_against(0, sigma, true);
         let b1 = self.value_against(1, sigma, true);
-        (b0 + b1 - self.p.pot) / 2.0 / self.p.pot
+        if self.p.rake.is_none() {
+            return (b0 + b1 - self.p.pot) / 2.0 / self.p.pot;
+        }
+        let v0 = self.value_against(0, sigma, false);
+        let v1 = self.value_against(1, sigma, false);
+        (b0 + b1 - v0 - v1) / 2.0 / self.p.pot
     }
 }
 
@@ -1326,6 +1386,8 @@ mod tests {
             choices,
             frozen: Vec::new(),
             net: None,
+            rake: subgame::Rake::NONE,
+            ip_tables: Vec::new(),
         }
     }
 
@@ -1477,6 +1539,8 @@ mod tests {
             choices,
             frozen: Vec::new(),
             net: None,
+            rake: subgame::Rake::NONE,
+            ip_tables: Vec::new(),
         }
     }
 
@@ -1591,6 +1655,171 @@ mod tests {
                 assert!((x - y).abs() < 1e-6);
             }
         }
+    }
+
+    /// 10% of the called pot, at most 30 chips: it bites at both ends of the setup's tree.
+    const RAKE: subgame::Rake = subgame::Rake::new(1_000, Some(30.0));
+
+    #[test]
+    fn a_raked_flop_takes_the_rake_of_the_called_pot_from_the_winner() {
+        // The same strategies, with and without the rake: at a fold the winner gets the pot
+        // less the rake of the called pot (the folder's chips matched), and the folder loses
+        // what it put in either way; at a showdown or a checked-down leaf each player's share
+        // is of the pot less its rake.
+        let s = setup();
+        let plain = problem(&s, [1, 1], None);
+        let raked = Problem {
+            rake: RAKE,
+            ..problem(&s, [1, 1], None)
+        };
+        let mut a = Solver::new(&plain);
+        let b = Solver::new(&raked);
+        for _ in 0..20 {
+            a.iterate();
+        }
+        let sigma = a.strategies(false);
+        let reach = a.reaches(&sigma);
+        let close = |x: f64, y: f64| (x - y).abs() <= 1e-9 * (1.0 + y.abs());
+        let (mut folds, mut shows, mut capped) = (0, 0, 0);
+        for player in 0..2 {
+            let (va, _) = a.terminal_values(player, &sigma, &reach);
+            let (vb, _) = b.terminal_values(player, &sigma, &reach);
+            let n = s.combos[player].len();
+            let mut met = vec![0.0; n];
+            for (id, node) in s.tree.nodes.iter().enumerate() {
+                a.meets(player, &reach[1 - player][id], &mut met);
+                match node.kind {
+                    Kind::Fold { folder } => {
+                        folds += 1;
+                        let r = RAKE.amount(200.0 + 2.0 * node.put[folder]);
+                        for h in 0..n {
+                            let want = if folder == player {
+                                va[id][h]
+                            } else {
+                                va[id][h] - r * met[h]
+                            };
+                            assert!(close(vb[id][h], want), "{} {want}", vb[id][h]);
+                        }
+                    }
+                    Kind::Showdown | Kind::End => {
+                        shows += 1;
+                        let x = node.put[0].min(node.put[1]);
+                        let pot = 200.0 + 2.0 * x;
+                        let r = RAKE.amount(pot);
+                        capped += (r == 30.0) as usize;
+                        assert!(r > 0.0);
+                        for h in 0..n {
+                            // Plain: -x m + pot e; raked: -x m + (pot - r) e.
+                            let e = (va[id][h] + x * met[h]) / pot;
+                            let want = va[id][h] - r * e;
+                            assert!(close(vb[id][h], want), "{} {want}", vb[id][h]);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        assert!(folds > 0 && shows > 0 && capped > 0 && capped < shows);
+    }
+
+    /// Raked tables of the equity: at each leaf, each player's share of the leaf's pot is
+    /// its equity in what the rake leaves (`ip` the in-position player's).
+    fn raked_equity_leaves(s: &Setup, choices: [usize; 2], ip: bool) -> Vec<Leaf> {
+        s.tree
+            .nodes
+            .iter()
+            .map(|node| match node.kind {
+                Kind::End => {
+                    let pot = 200.0 + 2.0 * node.put[0].min(node.put[1]);
+                    let kept = (pot - RAKE.amount(pot)) / pot;
+                    let share: Vec<f64> = s
+                        .equity
+                        .w
+                        .iter()
+                        .map(|&w| kept * if ip { 1.0 - w as f64 } else { w as f64 })
+                        .collect();
+                    Leaf::from_pairs(&vec![share; choices[0] * choices[1]])
+                }
+                _ => Leaf::None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn raked_tables_of_the_raked_equity_give_the_raked_check_downs() {
+        // As `leaf_tables_of_the_equity_give_the_checked_down_values` at a raked table: each
+        // player reads its own share, and the two add up to what the rake leaves.
+        let s = setup();
+        let plain = Problem {
+            rake: RAKE,
+            ..problem(&s, [1, 1], None)
+        };
+        for choices in [[1, 1], [LANES, 1], [1, LANES], [LANES, LANES]] {
+            let ip_tables = raked_equity_leaves(&s, choices, true)
+                .into_iter()
+                .map(|l| match l {
+                    Leaf::Table(q) => q,
+                    _ => Vec::new(),
+                })
+                .collect();
+            let tables = Problem {
+                leaves: raked_equity_leaves(&s, choices, false),
+                ip_tables,
+                rake: RAKE,
+                ..problem(&s, choices, None)
+            };
+            let mut a = Solver::new(&plain);
+            let mut b = Solver::new(&tables);
+            for _ in 0..20 {
+                a.iterate();
+                b.iterate();
+            }
+            let sigma = b.strategies(false);
+            let reach = b.reaches(&sigma);
+            for player in 0..2 {
+                let (va, _) = a.terminal_values(player, &sigma, &reach);
+                let (vb, picks) = b.terminal_values(player, &sigma, &reach);
+                let n = s.combos[player].len();
+                let close = |x: f64, y: f64| (x - y).abs() <= 1e-4 * (1.0 + y.abs());
+                for id in table_leaves(&s) {
+                    let want = &va[id];
+                    if choices[player] > 1 {
+                        for l in 0..LANES {
+                            for h in 0..n {
+                                let x = picks[id][l * n + h];
+                                assert!(close(x, want[h]), "{choices:?} {x} {}", want[h]);
+                            }
+                        }
+                    } else {
+                        for (&x, &y) in vb[id].iter().zip(want) {
+                            assert!(close(x, y), "{choices:?} {x} {y}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_raked_flop_solves_to_a_small_nash_conv() {
+        // Half the NashConv, as the exploitability without a rake: it falls to the target.
+        let s = setup();
+        let p = Problem {
+            rake: RAKE,
+            ..problem(&s, [1, 1], None)
+        };
+        let early = solve(&p, 0.0, 10, false);
+        let late = solve(&p, 0.0, 300, false);
+        assert!(late.exploitability >= -1e-9);
+        assert!(late.exploitability < early.exploitability);
+        assert!(late.exploitability < 0.005, "{}", late.exploitability);
+        // The rake changes the play.
+        let unraked = solve(&problem(&s, [1, 1], None), 0.0, 300, false);
+        assert!(unraked
+            .strategy
+            .iter()
+            .zip(&late.strategy)
+            .any(|(a, b)| a.iter().zip(b).any(|(x, y)| (x - y).abs() > 1e-3)));
     }
 
     #[test]

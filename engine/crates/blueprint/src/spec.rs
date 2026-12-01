@@ -3,9 +3,20 @@
 
 use std::path::PathBuf;
 
-use abstract_game::{GameConfig, Limp, Menus, Size, TableMenus, TABLE_MENU_NAMES};
+use abstract_game::{GameConfig, Limp, Menus, Size, TableMenus, TableRules, TABLE_MENU_NAMES};
 use cfr::{MccfrConfig, Sampling};
 use serde::{Deserialize, Serialize};
+
+/// Blinds are 50 and 100 chips in every blueprint.
+pub const BIG_BLIND: u32 = 100;
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
+}
+
+fn is_no_rake(rake: &format::Rake) -> bool {
+    *rake == format::Rake::NONE
+}
 
 /// The menus this crate knows by name: `abstract_game`'s five ready-made ones and `rich`.
 pub const MENU_NAMES: [&str; 6] = ["push_fold", "minimal", "small", "standard", "wide", "rich"];
@@ -173,10 +184,23 @@ pub struct Spec {
     /// The directory of bucket tables (`flop.abs`, `turn.abs`, `river.abs`).
     pub abstraction: PathBuf,
     pub training: Training,
+    /// Each player's ante in chips, posted before the blinds (Phase 10). Left out of the
+    /// JSON when 0, so specs and files without antes read and write as before.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub ante: u32,
+    /// The house's rake (Phase 10; `{"percent": 5.0, "cap_bb": 3.0, "no_flop_no_drop":
+    /// true}` is K1). Left out of the JSON when there is none.
+    #[serde(default, skip_serializing_if = "is_no_rake")]
+    pub rake: format::Rake,
+}
+
+/// The rake of a spec in chips, at blinds of 50 and 100.
+pub fn rake_chips(rake: &format::Rake) -> Result<nlhe::Rake, String> {
+    rake.at(BIG_BLIND).map_err(|e| format!("rake: {e}"))
 }
 
 impl Spec {
-    /// The abstract game's settings, or an error naming the unknown menu.
+    /// The abstract game's settings, or an error naming the unknown menu or a bad rake.
     pub fn game_config(&self) -> Result<GameConfig, String> {
         let menus = menu(&self.menu).ok_or_else(|| {
             format!(
@@ -185,7 +209,9 @@ impl Spec {
                 MENU_NAMES.join(", ")
             )
         })?;
-        Ok(GameConfig::new(self.stack_bb, menus))
+        Ok(GameConfig::new(self.stack_bb, menus)
+            .with_ante(self.ante)
+            .with_rake(rake_chips(&self.rake)?))
     }
 
     /// Reads a spec from JSON text.
@@ -220,9 +246,24 @@ pub struct TableSpec {
     /// The directory of bucket tables (`flop.abs`, `turn.abs`, `river.abs`).
     pub abstraction: PathBuf,
     pub training: Training,
+    /// Every seat's ante in chips, posted before the blinds (Phase 10). Left out of the JSON
+    /// when 0.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub ante: u32,
+    /// The house's rake (Phase 10), left out of the JSON when there is none.
+    #[serde(default, skip_serializing_if = "is_no_rake")]
+    pub rake: format::Rake,
 }
 
 impl TableSpec {
+    /// The antes and the rake in chips, or an error for a bad rake.
+    pub fn rules(&self) -> Result<TableRules, String> {
+        Ok(TableRules {
+            ante: self.ante,
+            rake: rake_chips(&self.rake)?,
+        })
+    }
+
     /// The table menu, or an error naming the unknown one.
     pub fn menus(&self) -> Result<TableMenus, String> {
         if !(2..=6).contains(&self.players) {
@@ -273,6 +314,8 @@ mod tests {
                 }),
                 ..Training::default()
             },
+            ante: 0,
+            rake: format::Rake::NONE,
         };
         assert_eq!(Spec::from_json(&spec.to_json()).unwrap(), spec);
         assert!(spec.game_config().is_ok());
@@ -294,6 +337,8 @@ mod tests {
             menu: "six-lean".into(),
             abstraction: "/tmp/k200".into(),
             training: Training::default(),
+            ante: 0,
+            rake: format::Rake::NONE,
         };
         let text = spec.to_json();
         assert_eq!(TableSpec::from_json(&text).unwrap(), spec);
@@ -304,6 +349,8 @@ mod tests {
                 menu: "small".into(),
                 abstraction: "/tmp/k200".into(),
                 training: Training::default(),
+                ante: 0,
+                rake: format::Rake::NONE,
             }
             .to_json()
         )
@@ -332,5 +379,74 @@ mod tests {
         assert!(unknown.menus().unwrap_err().contains("six-lean"));
         let seven = TableSpec { players: 7, ..spec };
         assert!(seven.menus().is_err());
+    }
+
+    /// Phase 10: antes and the rake. Without them a spec's JSON has neither field, so every
+    /// spec and file written before reads and writes the same; with them the game has them.
+    #[test]
+    fn antes_and_the_rake_are_in_the_game_and_only_then_in_the_json() {
+        let plain = Spec {
+            stack_bb: 100,
+            menu: "small".into(),
+            abstraction: "/tmp/k200".into(),
+            training: Training::default(),
+            ante: 0,
+            rake: format::Rake::NONE,
+        };
+        let text = plain.to_json();
+        assert!(!text.contains("ante") && !text.contains("rake"), "{text}");
+        let old = r#"{"stack_bb": 100, "menu": "small", "abstraction": "/tmp/k200",
+            "training": {"seed": 1, "threads": 4, "compact_scale": 100.0,
+            "regret_floor": -3100000.0, "linear": null, "pruning": null}}"#;
+        assert_eq!(Spec::from_json(old).unwrap(), plain);
+        let config = plain.game_config().unwrap();
+        assert_eq!((config.ante, config.rake), (0, nlhe::Rake::NONE));
+
+        let raked = Spec {
+            ante: 12,
+            rake: format::Rake::K1,
+            ..plain.clone()
+        };
+        let text = raked.to_json();
+        assert!(text.contains("\"ante\": 12"), "{text}");
+        assert!(text.contains("\"cap_bb\": 3.0"), "{text}");
+        assert_eq!(Spec::from_json(&text).unwrap(), raked);
+        let config = raked.game_config().unwrap();
+        assert_eq!(config.ante, 12);
+        assert_eq!(config.rake, nlhe::Rake::new(500, Some(300), true));
+        let bad = Spec {
+            rake: format::Rake {
+                percent: 120.0,
+                ..format::Rake::K1
+            },
+            ..plain.clone()
+        };
+        assert!(bad.game_config().unwrap_err().contains("rake"));
+
+        let table = TableSpec {
+            players: 6,
+            stack_bb: 100,
+            menu: "six-lean".into(),
+            abstraction: "/tmp/k200".into(),
+            training: Training::default(),
+            ante: 0,
+            rake: format::Rake::NONE,
+        };
+        assert_eq!(table.rules().unwrap(), TableRules::default());
+        let text = table.to_json();
+        assert!(!text.contains("ante") && !text.contains("rake"), "{text}");
+        let raked = TableSpec {
+            ante: 13,
+            rake: format::Rake::K1,
+            ..table
+        };
+        assert_eq!(TableSpec::from_json(&raked.to_json()).unwrap(), raked);
+        assert_eq!(
+            raked.rules().unwrap(),
+            TableRules {
+                ante: 13,
+                rake: nlhe::Rake::new(500, Some(300), true)
+            }
+        );
     }
 }

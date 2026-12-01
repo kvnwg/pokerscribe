@@ -53,7 +53,16 @@ diamonds, hearts and spades. The eval crate uses the same encoding. `parse_card(
   after the button, then five board cards. The same seed gives the same cards everywhere.
   `Deal::new(hole, board)` takes fixed cards instead.
 
-Not covered: straddles, rake, running it twice, more than 6 players. A small blind equal
+- The rake (optional, Phase 10, `src/rake.rs`): the house takes `min(floor(called pot x
+  rate), cap)` in whole chips once the hand is over, the called pot being every chip put in
+  after an uncalled bet has gone back. With no flop no drop a hand that ends before the flop
+  pays nothing (one whose board runs out after an all-in before the flop saw a flop). With
+  side pots the rake comes from each pot in proportion to its size, rounded down, the chips
+  left over from the main pot; the rest of each pot is paid as without rake, so a seat pays
+  the rake of the pots it wins (each winner of a split its share). `Rake::NONE`, the default,
+  takes nothing and every payout is as before.
+
+Not covered: straddles, running it twice, more than 6 players. A small blind equal
 to the big blind is allowed (the button still acts first heads-up), but the reference
 fixtures only use a small blind below the big blind.
 
@@ -74,6 +83,10 @@ while let Some(seat) = state.current_player() {
 }
 let net = state.payouts(&EvalRanker).unwrap();        // final stack minus starting stack
 let fin = state.final_stacks(&EvalRanker).unwrap();
+// at a raked table (K1 at blinds 50/100: 5%, at most 300 chips, no flop no drop); they add
+// up to minus the rake, state.rake(&k1)
+let k1 = Rake::new(500, Some(300), true);
+let raked = state.raked_payouts(&EvalRanker, &k1).unwrap();
 ```
 
 - `Action::RaiseTo(x)` is the total bet for the street, not the increment.
@@ -163,6 +176,12 @@ deals, long histories), checks the brute-force ranker against the known count of
 category over all 2,598,960 five-card hands, and plays 20,000 random hands checking that
 no chip is lost.
 
+`tests/rake.rs` works out the rake of hand-made hands by hand (a fold after the flop pays from
+the called pot, no flop no drop, the cap, a split pot sharing the rake, side pots paying in
+proportion, a pot formed again without a dead hand, antes and folded chips raked with the
+rest), checks that no rake pays exactly as before, and plays random hands of 2 to 6 players
+against a slow version of the rule, checking that the payouts add up to minus the rake.
+
 `EvalRanker` is checked in two ways (both need the feature `eval`):
 
 - `tests/eval_ranker.rs` deals 100,000 random showdowns with 2 to 6 players (399,794
@@ -183,4 +202,5 @@ no chip is lost.
 | `src/cards.rs` | card encoding, `Deal`, the seeded `Rng` |
 | `src/ranker.rs` | `HandRanker`, `BruteForceRanker` and `EvalRanker` |
 | `src/history.rs` | `Move` and the inline history |
+| `src/rake.rs` | `Rake`, the rule in chips, and how a rake is split between pots |
 | `tests/` | the PokerKit replay, the rule tests, the two rankers compared, the fixture file |

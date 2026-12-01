@@ -31,6 +31,8 @@ fn small_blueprint(tables: &Path, dir: &Path) -> PathBuf {
             threads: 2,
             ..Training::default()
         },
+        ante: 0,
+        rake: Default::default(),
     };
     let mut run = Run::open_with(spec, &dir.join("run"), buckets).unwrap();
     run.train(200_000, None).unwrap();

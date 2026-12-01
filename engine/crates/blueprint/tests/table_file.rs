@@ -19,6 +19,8 @@ fn a_table_file_holds_the_average_strategy() {
         menu: "test".into(),
         abstraction: "/nowhere".into(),
         training: Training::default(),
+        ante: 0,
+        rake: Default::default(),
     };
     let export = StrategyFile::from_table_solver(&solver, Some(spec.clone()), None, 2.0);
     let file = &export.file;
@@ -93,6 +95,9 @@ fn heads_up_headers_are_unchanged() {
     let file = StrategyFile::from_solver(&solver, None, None, 0.0).file;
     let header = serde_json::to_value(&file.header).unwrap();
     assert!(header["game"].get("players").is_none(), "{header}");
+    // Nor antes or a rake (Phase 10) when the game has none.
+    assert!(header["game"].get("ante").is_none(), "{header}");
+    assert!(header["game"].get("rake").is_none(), "{header}");
     assert!(header.get("table").is_none(), "{header}");
     assert_eq!(file.header.game.players, 2);
     // A header written before table games (no `players`, no `table`) reads as heads-up.

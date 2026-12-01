@@ -14,6 +14,7 @@
 //!   strategies measured on the same deals can be compared with a paired standard error.
 //! - [`ResponseGame`] and [`response_value`]: BR6, a best response to a table strategy in
 //!   the abstract game, and what it wins (Phase 8).
+//! - [`PostProcess`]: thresholding or purifying a strategy for play (Phase 8's check A5).
 //!
 //! ```no_run
 //! use blueprint::{Blueprint, Run, Spec, Training};
@@ -24,6 +25,8 @@
 //!     menu: "small".into(),
 //!     abstraction: "/root/abstraction/k50".into(),
 //!     training: Training::default(),
+//!     ante: 0,
+//!     rake: format::Rake::NONE,
 //! };
 //! let mut run = Run::open(spec, "runs/small-k50".as_ref()).unwrap();
 //! run.train(10_000_000, Some(10.0)).unwrap();
@@ -45,6 +48,7 @@ pub mod file;
 pub mod gate;
 pub mod matches;
 pub mod play;
+pub mod post;
 pub mod respond;
 pub mod seat;
 pub mod spec;
@@ -52,13 +56,17 @@ pub mod table_play;
 pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
-pub use file::{decode, quantize, Export, FileGame, GameInfo, Header, Layout, StrategyFile};
+pub use file::{
+    check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout,
+    RakeInfo, StrategyFile,
+};
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
+pub use post::{PostProcess, PostStats};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use spec::{
-    describe_menu, describe_table_menus, menu, table_menus, PruneSettings, Spec, TableSpec,
-    Training, MENU_NAMES,
+    describe_menu, describe_table_menus, menu, rake_chips, table_menus, PruneSettings, Spec,
+    TableSpec, Training, MENU_NAMES,
 };
 pub use table_play::TableBlueprint;
 pub use train::{

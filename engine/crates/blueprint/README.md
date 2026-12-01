@@ -68,6 +68,7 @@ A run is a spec (JSON) and a directory:
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
 | `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report |
+| `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
@@ -192,6 +193,27 @@ actions` probabilities each, in decision point order, with no keys:
 - Loading checks the magic, version, length and checksum, that the file fits the game, and
   that the tables are the ones it was trained with (their checksums), so a strategy is never
   played with other tables.
+
+### Antes and the rake (Phase 10)
+
+A spec (heads-up or table) takes `ante` (chips each seat posts before the blinds) and `rake`
+(a `format::Rake`, in big blinds: `{"percent": 5.0, "cap_bb": 3.0, "no_flop_no_drop": true}` is
+K1), both left out of the JSON when there are none, so every spec and file written before
+reads and writes the same. With them the game is trained with them (`abstract_game`'s raked
+payoffs), and the file's header records both in chips (`game.ante`, `game.rake`, again left out
+when there are none). A file is refused by a game with another ante or rake.
+
+A strategy trained with a rake plays only at a table with the same rake, unless asked
+(`blueprint::check_rake`; section 3.2 of `docs/research/runs/phase10/README.md`); an unraked
+strategy plays anywhere. The ante the same way (`blueprint::check_ante`): a strategy trained
+with an ante plays only at that ante unless asked, one trained without plays anywhere. `lbr`
+and `table-match` play at tables with no rake and no ante, so they refuse a raked file unless
+`--any-rake 1` and an anted one unless `--any-ante 1`; `search` refuses a raked file at a
+table with another rake (its `--rake`) and an anted one (its tables have no ante) the same
+way. The gate (`gate --plan`) plays LBR at each spec's rake (`gate::lbr_table`, the rake in
+`lbr.jsonl` and `final.jsonl` when there is one), and refuses a spec with an ante before any
+training, as LBR plays without antes. The Python bindings refuse a raked file, and an anted
+one at a table with another ante.
 
 ## Playing in the real game
 
@@ -420,6 +442,10 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   threads, and it beats the rule bot and the random bot. The seat of `src/seat.rs` plays
   exactly as the Python bindings' seat (the same report on the same seed, against a bot and
   against itself).
+- `tests/post.rs`: thresholding drops every action under the threshold and nothing else
+  (the most likely always kept), purification plays the most likely action, unreached sets
+  stay uniform, the same bytes on 1 and 3 threads, a playable file with `post` in its
+  header, and files as trained written without it.
 - `tests/respond.rs`: the response game draws the seat and the file's actions and keeps the
   table's keys; a response trained against a weak table strategy beats it by more than 5
   standard errors in the abstract game, where the strategy against itself wins nothing, and
@@ -428,8 +454,16 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   gives exactly the strategy of a straight run, and refuses a heads-up directory (and a
   heads-up run a table one); the cloud trainer trains a table game in stages, and `export`
   from its checkpoint gives the same strategy.
-- Unit tests: quantizing, the spec's JSON and menus (table specs too), and paired differences
-  on the same deals.
+- `tests/rake.rs` (Phase 10): a heads-up and a table file record their ante and rake in the
+  header (and leave them out when there are none), read back the same, and are refused by a
+  game with another ante or rake; the blueprint plays real hands with an ante along its tree
+  from the root; a raked strategy plays only at its own rake unless asked, an unraked one
+  anywhere, and an anted one only at its own ante unless asked; the gate's LBR plays at the
+  spec's rake, and a plan with a spec with an ante stops before opening the run; without them a heads-up file, a table file and three of the repository's specs
+  are the same byte for byte as on the commit before (a pinned hash). `tests/table_file.rs`
+  checks that a table header without them has neither key.
+- Unit tests: quantizing, the spec's JSON and menus (table specs too, antes and the rake only
+  in the JSON when there are some), and paired differences on the same deals.
 
 ## Layout
 
@@ -442,6 +476,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |
 | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
 | `src/respond.rs` | BR6: the response game and its measure |
+| `src/post.rs` | Thresholding and purification for play (`post-process`) |
 | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |

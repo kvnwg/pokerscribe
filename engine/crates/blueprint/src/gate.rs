@@ -24,10 +24,10 @@ use nlhe::Street;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::file::{Layout, StrategyFile};
+use crate::file::{check_ante, Layout, RakeInfo, StrategyFile};
 use crate::matches::{lbr_match, Deals};
 use crate::play::{Blueprint, SmallBets};
-use crate::spec::Spec;
+use crate::spec::{rake_chips, Spec};
 use crate::train::{build_game, peak_resident_bytes, Run};
 use crate::Buckets;
 
@@ -120,20 +120,25 @@ fn append(path: &Path, line: &serde_json::Value) -> io::Result<()> {
     Ok(())
 }
 
-fn table(stack_bb: u32, plan: &LbrPlan) -> MatchConfig {
-    MatchConfig {
-        stack: stack_bb * 100,
+/// The table LBR plays a spec's blueprint at: the spec's stack and rake (Phase 10), so a
+/// raked blueprint is measured in the game it was trained for. LBR plays without antes, so
+/// a spec with an ante is refused ([`crate::check_ante`]).
+pub fn lbr_table(spec: &Spec, plan: &LbrPlan) -> Result<MatchConfig, String> {
+    check_ante(spec.ante, 0, false).map_err(|e| format!("LBR plays without antes: {e}"))?;
+    Ok(MatchConfig {
+        stack: spec.stack_bb * 100,
+        rake: rake_chips(&spec.rake)?,
         ..MatchConfig::acpc(plan.hands, plan.seed)
-    }
+    })
 }
 
-/// Plays (or reads back) one LBR match and logs it, with `extra()` read after the match
-/// (the blueprint's counters). Returns the deals.
+/// Plays (or reads back) one LBR match at the table of `spec` ([`lbr_table`]) and logs it,
+/// with `extra()` read after the match (the blueprint's counters). Returns the deals.
 #[allow(clippy::too_many_arguments)]
 pub fn measured(
     strategy: &dyn Strategy,
     label: &str,
-    stack_bb: u32,
+    spec: &Spec,
     plan: &LbrPlan,
     setting: &str,
     deals_dir: &Path,
@@ -149,18 +154,17 @@ pub fn measured(
     if let Ok(deals) = Deals::load(&path) {
         return Ok(deals);
     }
+    let table = lbr_table(spec, plan).map_err(other)?;
     let start = Instant::now();
-    let deals = lbr_match(strategy, &config, &table(stack_bb, plan));
+    let deals = lbr_match(strategy, &config, &table);
     let seconds = start.elapsed().as_secs_f64();
     deals.save(&path)?;
     let r = deals.result();
-    append(
-        log,
-        &json!({
+    let mut line = json!({
             "label": label,
             "setting": setting,
             "setting_name": long,
-            "stack_bb": stack_bb,
+            "stack_bb": spec.stack_bb,
             "hands": r.hands,
             "seed": plan.seed,
             "bb_per_100": r.bb_per_100,
@@ -171,8 +175,12 @@ pub fn measured(
             "hands_per_second": r.hands as f64 / seconds,
             "deals_file": path,
             "extra": extra(),
-        }),
-    )?;
+    });
+    // The rake LBR played at, only when there is one: unraked logs are as before.
+    if let Some(rake) = RakeInfo::of(&table.rake) {
+        line["rake"] = json!(rake);
+    }
+    append(log, &line)?;
     Ok(deals)
 }
 
@@ -197,9 +205,11 @@ fn run_one(plan: &Plan, planned: &PlannedRun) -> io::Result<()> {
     if dir.join("done.json").exists() {
         return Ok(());
     }
+    // Before any training: a spec LBR can't measure is refused at once.
+    lbr_table(&planned.spec, &plan.stage_lbr)
+        .map_err(|e| other(format!("{}: {e}", planned.name)))?;
     let mut run = Run::open(planned.spec.clone(), &dir)?;
     let buckets: Arc<Buckets> = run.buckets.clone();
-    let stack_bb = planned.spec.stack_bb;
     let deals_dir = dir.join("deals");
     let main = plan
         .stage_lbr
@@ -257,7 +267,7 @@ fn run_one(plan: &Plan, planned: &PlannedRun) -> io::Result<()> {
             let deals = measured(
                 &blueprint,
                 &label,
-                stack_bb,
+                &planned.spec,
                 &plan.stage_lbr,
                 setting,
                 &deals_dir,
@@ -329,7 +339,7 @@ fn run_one(plan: &Plan, planned: &PlannedRun) -> io::Result<()> {
         let d = measured(
             &blueprint,
             &format!("{}-final-{last}", planned.name),
-            stack_bb,
+            &planned.spec,
             &plan.final_lbr,
             setting,
             &deals_dir,
@@ -362,7 +372,7 @@ fn run_one(plan: &Plan, planned: &PlannedRun) -> io::Result<()> {
             measured(
                 &blueprint,
                 &format!("{}-final-{last}-{reading}", planned.name),
-                stack_bb,
+                &planned.spec,
                 &plan.final_lbr,
                 setting,
                 &deals_dir,
