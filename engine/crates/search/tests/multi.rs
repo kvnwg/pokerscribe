@@ -723,6 +723,7 @@ fn two_players_agree_with_subgame() {
             max_iterations: Some(20_000),
             time_ms: None,
             threads: 1,
+            method: subgame::Method::DCFR,
         },
     );
     let value = subgame::exploitability(&sub, &sol.strategy, false).value[0];
