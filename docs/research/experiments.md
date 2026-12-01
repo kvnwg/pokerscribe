@@ -4770,6 +4770,40 @@ answer-key gate on all 40 spots and gives the same turn answer on 1 thread and o
 - **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
   passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
 
+## Phase 8b: six-max search, the plan (1 Dec 2026)
+
+Pre-registered in `runs/phase8b/README.md`, before anything is built or run; nothing spent.
+Written by a worker session for Manager Fred. B0, the rules and every gate already set are
+unchanged; every cap is a proposal for Kevin.
+
+**The agent.** Mark 4 is Mark 3 (Phase 8's `six-lean` 100bb 1,024M file, promoted if Phase 8's
+G4 passes) with Pluribus's search after the flop: from the start of each round; in pots of two,
+Phase 7's search as it is (new leaf tables for the 8,510 two-player turn starts, 21.8 GB); in
+pots of three or more, a new Linear MCCFR solver over exact hands in the current round, leaves
+on the multiway flop at the turn's card or right after the second raise with four
+continuations a player valued by rollouts, turn and river to the end with search menus from a
+ladder of at most 2,000 decision points; off-tree actions added and the round solved again;
+unsafe. Preflop it plays Mark 3 (Pluribus's preflop rule built later, off). Hooks for Phase 10
+(opponent models, payoffs, stacks, hand context, antes, NashConv), each a no-op by default.
+
+**Measured here, for sizing**: subgame sizes by players and menu (`runs/phase8b/subgame_sizes.txt`):
+a three-way flop to the second raise has 39 decision points with the search list, a six-way
+one 750; three-way turns to the end 1,278 per river card with the second list, four-way 1,112
+with the fourth, five-way none under 2,000.
+
+**The gate**: G1, Mark 4 among five Mark 3 in six-max duplicate, z ≥ 2.5 on the plain figure (an
+AIVAT fix may take over only by passing Phase 8's checks first), N for 80% power at 5 bb/100
+from a 2,000-deal pilot, 20,000 to 60,000 deals, seeds 12100 + k; G2, Mark 4 minus Mark 3 in
+the app's seat on the four held-out tables, z ≥ 2.5; G3, LBR6 (new, a six-max local best
+response) not winning more against Mark 4 at z ≥ +2.5; each repeated on fresh seeds. Before
+them: solver checks here (Q1 to Q6), and on the cloud a census, the iteration budgets by a
+registered rule (else the fallback, two-player search only), a time bound (p95 15 s on 16
+threads) and the pilot.
+
+**Cost**: C1 build and bench about $6.50 (cap $15), C2 the gate about $29 (cap $45), C3 the
+repeat about $23 (cap $40); $59 central, $21 to $194, $100 in caps, C2 and C3 confirmed from
+C1's speeds. Mark 4 needs about 29 GB to search a hand, so it doesn't run on Kevin's 8 GB Mac.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -55,6 +55,11 @@ features for the trained agents, each with its own gates in the shape above: opp
 safe exploitation (tested only on our own bots, rule 4), any stack depth, rake as a table
 setting, cash or tournament. Plan and Kevin's decisions: `runs/phase10/README.md`.
 
+**Phase 8b, planned 1 Dec 2026 (not approved)**: Pluribus-style search on the six-max
+blueprint (Mark 3), the result Mark 4, with a gate in rule 1's shape (2.5 SE over Mark 3 in the
+arena and on the held-out tables, a six-max LBR not winning more, fresh seeds). Plan, costs and
+Kevin's decisions to make: `runs/phase8b/README.md`.
+
 ### Shelved
 
 Not part of the plan unless a later result calls for it.
