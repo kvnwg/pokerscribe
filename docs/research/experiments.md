@@ -4776,8 +4776,9 @@ Pre-registered in `runs/phase8b/README.md`, before anything is built or run; not
 Written by a worker session for Manager Fred. B0, the rules and every gate already set are
 unchanged. Kevin approved the plan, the gate and the caps on 1 Dec 2026 (its section 7).
 
-**The agent.** Mark 4 is Mark 3 (Phase 8's `six-lean` 100bb 1,024M file, promoted if Phase 8's
-G4 passes) with Pluribus's search after the flop: from the start of each round; in pots of two,
+**The agent.** Mark 4 is Mark 3 (Phase 8's `six-lean` 100bb file, 1,024M or a longer one if
+#96's check passes, a parameter of every build; promoted only if Phase 8's G4 passes, and G4
+failed on 1 Dec 2026, so the cloud steps are on hold) with Pluribus's search after the flop: from the start of each round; in pots of two,
 Phase 7's search as it is (new leaf tables for the 8,510 two-player turn starts, 21.8 GB); in
 pots of three or more, a new Linear MCCFR solver over exact hands in the current round, leaves
 on the multiway flop at the turn's card or right after the second raise with four
@@ -4798,12 +4799,23 @@ the app's seat on the four held-out tables, z ≥ 2.5; G3, LBR6 (new, a six-max 
 response) winning less against Mark 4 than against Mark 3 (the paired estimate below 0, rule
 1's words); each repeated on fresh seeds. Before
 them: solver checks here (Q1 to Q6), and on the cloud a census, the iteration budgets by a
-registered rule (else the fallback, two-player search only), a time bound (p95 15 s on 16
-threads) and the pilot.
+registered rule under the 10 s cap (else the fallback, two-player search only), the bench of
+the limit and the pilot.
 
-**Cost**: C1 build and bench about $6.50 (cap $15), C2 the gate about $29 (cap $45), C3 the
-repeat about $23 (cap $40); $59 central, $21 to $194, $100 in caps, C2 and C3 confirmed from
-C1's speeds. Mark 4 needs about 29 GB to search a hand, so it doesn't run on Kevin's 8 GB Mac.
+**The limit** (Kevin, 1 Dec 2026, replacing 15 s at p95): every decision at most 10 s of
+wall-clock time on 16 threads, one at a time, a hard limit on the maximum. Every solve is
+anytime and stops at a work cap calibrated in C1 to end it by 8 s (counted in work, so matches
+still repeat exactly), with a clock guard at 8.5 s; a solve stopped before its minimum leaves
+the decision to Mark 3, counted. Mark 4 is judged with the limit on, and each judged step
+replays its 100 heaviest decisions on 16 threads: every one at most 10 s. **Its cost**: by
+S3b's convergence measurements, multiway search is unlikely to meet its river rule (median
+NashConv 2% of the pot) in 10 s, so Mark 4 is likely V1, two-player search only, about +2 to
++4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5 (to be measured at $0 on
+real-size rivers before any cloud step). No cap changes; the sizing stays.
+
+**Cost**: C1 build and bench about $7 (cap $15), C2 the gate about $30 (cap $45), C3 the repeat
+about $24 (cap $40); $61 central, $22 to $197, $100 in caps, C2 and C3 confirmed from C1's
+speeds. Mark 4 needs about 29 GB to search a hand, so it doesn't run on Kevin's 8 GB Mac.
 
 **Kevin's decisions (1 Dec 2026)**: start the $0 builds now, the cloud steps only after Phase
 8's gate part 2 passes and Mark 3 is promoted; the gate as written (G1, G2, G3, each repeated on
@@ -4811,7 +4823,8 @@ fresh seeds); G3 in rule 1's exact words, "LBR6 wins less", not "doesn't win mor
 5 bb/100 at 80% power; caps C1 $15, C2 $45, C3 $40 ($100), C2 and C3 confirmed from C1 before
 launch and never raised without him; preflop search built but off, checked later on its own;
 the fallback, two-player search only, judged by the same gate; no Mac version now, planned with
-Mark 5 (Phase 9's value networks replacing the leaf tables); 15 s at p95 on 16 threads.
+Mark 5 (Phase 9's value networks replacing the leaf tables); every decision at most 10 s on 16
+threads, a hard limit (corrected the same day from 15 s at p95).
 
 ## Research notes (paraphrased, with sources)
 
