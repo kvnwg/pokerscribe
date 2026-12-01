@@ -51,13 +51,21 @@ Checked one by one:
 
 ### A wrong SE: no
 
-The SE of AIVAT minus main comes from one sample per deal (deals are independent: each has its
-own seed). Across the 11 gate matches (`gate1_check.md`, from the gate's own reports) the z of
-AIVAT minus main has a mean square of 0.90 (11 degrees of freedom, P = 0.54): the SEs are not
-understated (an SE too small by a factor f would give about f squared). In the local runs the
-z of 20 to 40 batches of deals have a mean square near 1 too (below), and the per-deal
-differences have moderate tails (excess kurtosis 2 to 10), which at 20,000 deals and more
-leaves the normal approximation sound.
+The SE of AIVAT minus main comes from one sample per deal, and deals are independent: every
+number of a deal comes from its own seed (checked here: a match's rows are the same bit for
+bit on 1 thread and on 4, and a 20,000-deal match equals the first 20,000 deals of the
+200,000-deal match on the same seed). Across the 11 gate matches (`gate1_check.md`, from the
+gate's own reports) the z of AIVAT minus main has a mean square of 0.90 (11 degrees of
+freedom, P = 0.54): the SEs are not understated (an SE too small by a factor f would give
+about f squared). The per-deal differences have heavy tails (excess kurtosis 2 to 40 in the
+lab runs), but at 20,000 deals and more their mean is close to normal.
+
+One exploratory finding stays open. In 2 of the 8 independent exploratory matches the
+batches of AIVAT minus main were more spread than random orders of the same deals give
+(permutation p 0.008 and 0.004 at 10 batches, `explore/order_check.md`), and so were the real
+chips and main, so it is not AIVAT's alone. Over the 8 together p is 0.02, for a statistic
+chosen after seeing the first. With no way in the code for deals to depend on each other it
+reads as chance; the validation's SE rule, fixed in advance, is the test: ORDER_RESULT
 
 ### Chance: yes
 
@@ -82,7 +90,85 @@ here; its cloud part waits for approval.
 
 ## 2. What each tool cuts
 
-_Written once the runs are in._
+Two sources:
+
+- **The gates' own reports** (`hands.py`, `hands.md`): the sd of one hand for plain play,
+  duplicate in real chips, main and AIVAT, on the real files. Six-max: the Phase 8 gate,
+  part 1 (11 matches, 5.6M hands, 100bb). Heads-up: the Phase 7 gate (search against the
+  blueprint at 200bb, 31 matches, 124,000 hands).
+- **Every hand of exploratory matches** (`explore.sh`, `explore2.sh`, `explore3.sh`;
+  `explore/variance.md` from `tools/variance.py`), for what a report can't show: AIVAT's
+  corrections by kind, control variates, seat rotation, shared randomness, AIVAT without
+  duplicate play. Played on lab blueprints (`six_max_lab`: the real `six-lean` tree at 100bb
+  and the `rich` menu heads-up at 200bb, but 9 buckets a street; 1M, 4M and 16M iterations,
+  seed 1) and on the arena's bots, 200,000 deals a six-max match and 500,000 heads-up. The lab
+  files play much wilder than the real ones (they go all in far more often: all-in equity
+  leaves 0.14 to 0.19 of plain play's hands there, 0.66 on the real files), so what carries
+  over from the lab is a tool's ratio on top of main, not the hands.
+
+Below, a ratio is hands at equal SE (below 1, fewer); "main" is the arena's main figure, the
+one Phase 8's gate read.
+
+| Tool | Six-max | Heads-up | Source |
+| --- | --- | --- | --- |
+| Seat rotation (each seat equally often) | 0.03% to 0.4% of one hand's variance lies between the seats: no measurable cut. It is there so the seats are balanced (no bias), not for the SE | 0.00% to 0.01%: none | lab rows |
+| Duplicate deals (every rotation of a deal), real chips, over plain play | 0.67 (lab 0.70 to 0.77) | 0.59 | reports |
+| All-in equity, duplicate to main | 0.66 | 0.92 | reports |
+| **AIVAT**, main to AIVAT | **0.48** (0.43 to 0.55 by match; lab 0.45 to 0.54) | **0.48** (0.34 to 0.63 by match; lab 0.40 to 0.51) | reports |
+| AIVAT by kind, the board cards (main to "duplicate+cards") | 0.89 to 0.94 | 0.85 | lab rows |
+| ... and the agent's own actions | 0.68 to 0.77 | 0.62 to 0.67 | lab rows |
+| ... and the others' actions (all of AIVAT) | 0.45 to 0.54 | 0.40 to 0.51 | lab rows |
+| ... the deal's correction, in plain play | 1.00: none (check-down values see only the blinds) | 1.00: none | lab rows |
+| Duplicate on top of AIVAT (plain play with AIVAT to duplicate with AIVAT) | 0.54 to 0.62 on the blueprints (0.40 with shared randomness) | 0.66 to 0.74 | lab rows |
+| **Shared randomness**, the same deals with it on | **0.70** on AIVAT, 0.72 on main | **0.80** on AIVAT, 0.80 on main | lab rows |
+| Control variates, cross-fitted, the best set (AIVAT's kinds and all-in equity), over AIVAT | 0.92 to 0.96 (blueprints), 0.92 to 0.93 (bots) | 0.87 to 0.88 | lab rows |
+| Control variate main plus b (AIVAT minus main) | 1.00 (b about 0.97: AIVAT is already the best mix) | 1.00 (b 0.96 to 1.00) | lab rows |
+
+The Python simulator for the rule engine (`tools/compare.py`, Phase 1) already uses its
+best combination: duplicate deals, 6 replays that redeal the opponents, and luck where nobody
+can bet again, at 0.42 of classic play's SE six-max (0.18 of the hands) and 0.38 heads-up
+(0.14), for 1.17 and 1.41 times the CPU. B0 is shelved, so nothing was measured again there.
+
+### The cheapest combination
+
+**Read AIVAT on duplicate play with shared randomness, main beside it.** Neither costs a
+hand or a second: every arena match already scores every hand with AIVAT (the Phase 8 gate
+matches ran at 245,000 hands a second with it), and shared randomness is a switch
+(`--shared-randomness on`). Reading AIVAT halves a six-max gate's hands; shared randomness
+takes about 30% off what is left six-max and 20% heads-up (lab; the cloud part measures it
+on the real six-max files). Hands for a 2.5 SE gate, on the real files' sd (`hands.md`),
+shared randomness at the lab's ratio:
+
+| Gate | Edge 3 bb/100 | 5 | 10 | 20 |
+| --- | ---: | ---: | ---: | ---: |
+| Six-max now (main) | 480,000 | 173,000 | 43,000 | 10,800 |
+| Six-max, AIVAT | 229,000 | 83,000 | 20,600 | 5,200 |
+| Six-max, AIVAT and shared randomness | 161,000 | 58,000 | 14,500 | 3,600 |
+| Heads-up now (AIVAT, Phase 7) | 680,000 | 245,000 | 61,000 | 15,300 |
+| Heads-up, AIVAT and shared randomness | 544,000 | 196,000 | 49,000 | 12,200 |
+| (Heads-up on main, before 28 Nov 2026) | 1,411,000 | 508,000 | 127,000 | 31,700 |
+
+Six-max hands divide by 6 for deals (each deal is played in 6 rotations), heads-up by 2. A
+six-max gate at an edge of 3 bb/100 goes from 80,000 deals to 27,000, a third.
+
+Not proposed:
+
+- **Control variates**: 4% to 8% fewer hands than AIVAT six-max, 12% to 13% heads-up, for
+  a fitted step that would need its own validation (weights fitted on other deals or
+  frozen). Not worth it now; heads-up they are the next step if its gates grow costly.
+  `tools/variance.py` keeps them measured.
+- **AIVAT without duplicate play**: duplicate still cuts AIVAT's hands by a quarter to a
+  half.
+- **Seat rotation as a variance tool**: it has no measurable effect on the SE (it stays, for
+  balance).
+
+The lever left is AIVAT's value function. Its values are check-downs: the chips in the pot
+shared by showdown equity, which knows nothing of the betting to come. That is why the deal's
+own correction does nothing (1.00 in plain play) and why the others' actions, valued by the
+answers the agents give, carry most of the cut. A value from the agents' own play (the
+blueprint's expected values, or Phase 9's value networks) would correct the deal and every
+action by what it is really worth. It changes AIVAT's v, so it would need the same validation
+again; a project of its own, not measured here.
 
 ## 3. The validation (pre-registered)
 
