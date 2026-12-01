@@ -97,7 +97,7 @@ class ImageView(QWidget):
         self.dets: List[Detection] = []
         self.selected: Optional[str] = None
         self.labels = True
-        self.setStyleSheet("background: #1b1b1f;")
+        self.setStyleSheet("background: #0b0e14;")
 
     def set_image(self, img: Optional[QImage]):
         self.image = img
@@ -314,7 +314,7 @@ class Viewer(QMainWindow):
             t.itemSelectionChanged.connect(lambda t=t: self._row_selected(t))
         self.headline = QLabel("No picture yet")
         self.headline.setWordWrap(True)
-        self.headline.setStyleSheet("padding: 6px; font-size: 13px;")
+        self.headline.setStyleSheet("padding: 10px 12px; font-size: 14px; background: #121722; border: 1px solid #1c2333; border-radius: 12px;")
         right = QWidget()
         right.setMinimumWidth(360)
         self.tabs.setMinimumWidth(360)
@@ -861,6 +861,9 @@ class Viewer(QMainWindow):
 def main(argv: Optional[List[str]] = None, backend: str = "classic", path: Optional[str] = None,
          truth: Optional[str] = None, profile: Optional[str] = None) -> int:
     app = QApplication.instance() or QApplication(sys.argv[:1])
+    if not app.styleSheet():
+        from .style import apply_theme
+        apply_theme(app)
     win = Viewer(backend, profile=profile)
     win.show()
     if truth:

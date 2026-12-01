@@ -20,9 +20,12 @@ TONE_STYLE = {
     "go": ("#0f2e1f", "#2ec27e", "#6ef0b0"),  # CALL
     "strong": ("#33250b", "#f2b33d", "#ffd27a"),  # BET / RAISE / ALL IN
     "neutral": ("#112538", "#5aa9e6", "#a6d4ff"),  # CHECK
-    "idle": ("#171b21", "#2a313b", "#8d97a5"),  # WAIT
+    "idle": ("#151a26", "#252e40", "#8b95a8"),  # WAIT
     "warn": ("#2f2608", "#f2b33d", "#f2b33d"),  # can't read something
 }
+# the small label over the instruction
+TONE_KICKER = {"stop": "YOUR MOVE", "go": "YOUR MOVE", "strong": "YOUR MOVE", "neutral": "YOUR MOVE",
+               "idle": "STATUS", "warn": "CHECK THE TABLE"}
 SUIT_HTML = {"s": "#e7e9ec", "c": "#e7e9ec", "h": "#ff6b6b", "d": "#ff6b6b"}
 
 
@@ -56,10 +59,21 @@ class SimpleView(QWidget):
         self._watching = False
         self._hand = 0  # number of the hand being followed (it counts up when a new one starts)
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 14, 16, 12)
-        root.setSpacing(10)
+        root.setContentsMargins(20, 16, 20, 14)
+        root.setSpacing(12)
+
+        head = QHBoxLayout()
+        brand = QLabel('PokerScribe')
+        brand.setObjectName("brand")
+        head.addWidget(brand)
+        head.addStretch(1)
+        self.status = QLabel()
+        self.status.setObjectName("chip")
+        head.addWidget(self.status)
+        root.addLayout(head)
 
         top = QHBoxLayout()
+        top.setSpacing(8)
         self.setup_btn = QPushButton("1. Set table box")
         self.setup_btn.setToolTip("Grab the screen and draw a box around the poker table")
         self.setup_btn.clicked.connect(self.setupRequested)
@@ -72,6 +86,7 @@ class SimpleView(QWidget):
         self.read_btn.setToolTip("Read the table right away (starts watching if it isn't)")
         self.read_btn.clicked.connect(self.readNowRequested)
         self.details_btn = QPushButton("Details")
+        self.details_btn.setObjectName("ghost")
         self.details_btn.setToolTip("Everything that was read, corrections, text for the AI")
         self.details_btn.clicked.connect(self.detailsRequested)
         top.addWidget(self.setup_btn)
@@ -80,16 +95,15 @@ class SimpleView(QWidget):
         top.addWidget(self.details_btn)
         root.addLayout(top)
 
-        self.status = QLabel()
-        self.status.setObjectName("muted")
-        root.addWidget(self.status)
-
         self.card = QFrame()
         self.card.setObjectName("adviceCard")
-        self.card.setMinimumHeight(150)
+        self.card.setMinimumHeight(170)
         cl = QVBoxLayout(self.card)
-        cl.setContentsMargins(14, 18, 14, 18)
-        cl.setSpacing(6)
+        cl.setContentsMargins(18, 16, 18, 20)
+        cl.setSpacing(4)
+        self.kicker = QLabel()
+        self.kicker.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        cl.addWidget(self.kicker)
         self.headline = QLabel()
         self.headline.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.headline.setWordWrap(True)
@@ -104,20 +118,20 @@ class SimpleView(QWidget):
 
         self.reason = QLabel()
         self.reason.setWordWrap(True)
-        self.reason.setStyleSheet("font-size: 17px; line-height: 130%;")
+        self.reason.setStyleSheet("font-size: 17px; font-weight: 500; padding: 2px 4px;")
         self.reason.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         root.addWidget(self.reason)
         self.detail = QLabel()
         self.detail.setWordWrap(True)
         self.detail.setObjectName("muted")
-        self.detail.setStyleSheet("font-size: 14px;")
+        self.detail.setStyleSheet("font-size: 14px; padding: 0 4px;")
         root.addWidget(self.detail)
 
         # one-click check of cards that aren't confirmed yet
         self.fix_box = QFrame()
         self.fix_box.setObjectName("fixBox")
-        self.fix_box.setStyleSheet(f"QFrame#fixBox {{ background: {theme.PANEL_2}; border: 1px solid {theme.WARN}; "
-                                   "border-radius: 8px; }")
+        self.fix_box.setStyleSheet(f"QFrame#fixBox {{ background: {theme.PANEL}; border: 1px solid #6b5212; "
+                                   "border-left: 3px solid " + theme.WARN + "; border-radius: 12px; }")
         fl = QVBoxLayout(self.fix_box)
         fl.setContentsMargins(12, 10, 12, 10)
         fl.setSpacing(8)
@@ -154,20 +168,26 @@ class SimpleView(QWidget):
 
         self.warning = QLabel()
         self.warning.setWordWrap(True)
-        self.warning.setStyleSheet(f"background: #2f2608; color: {theme.WARN}; border: 1px solid #6b5212; "
-                                   "border-radius: 6px; padding: 8px; font-size: 13px;")
+        self.warning.setStyleSheet(f"background: #211b0b; color: {theme.WARN}; border: 1px solid #5a4512; "
+                                   "border-radius: 10px; padding: 10px 12px; font-size: 13px;")
         self.warning.hide()
         root.addWidget(self.warning)
 
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setStyleSheet(f"color: {theme.BORDER};")
-        root.addWidget(line)
+        self.facts_panel = QFrame()
+        self.facts_panel.setObjectName("panel")
+        fp = QVBoxLayout(self.facts_panel)
+        fp.setContentsMargins(16, 12, 16, 14)
+        fp.setSpacing(6)
+        facts_title = QLabel("AT THE TABLE")
+        facts_title.setObjectName("kicker")
+        fp.addWidget(facts_title)
         self.facts = QLabel()
         self.facts.setTextFormat(Qt.TextFormat.RichText)
         self.facts.setWordWrap(True)
         self.facts.setStyleSheet("font-size: 15px;")
-        root.addWidget(self.facts)
+        fp.addWidget(self.facts)
+        self.facts_panel.hide()
+        root.addWidget(self.facts_panel)
         root.addStretch(1)
 
         bottom = QHBoxLayout()
@@ -179,6 +199,7 @@ class SimpleView(QWidget):
         self.explain_btn.clicked.connect(self.explainRequested)
         self.explain_btn.hide()
         self.save_btn = QPushButton("Save last reads")
+        self.save_btn.setObjectName("ghost")
         self.save_btn.setToolTip("Something looks wrong? Saves the last reads (pictures of the table box and what "
                                  "was read) to a folder on your Mac, with a note on what went wrong. Sent to your private "
                                  "GitHub repository for Claude only if you set up Settings, Send reads.")
@@ -205,6 +226,7 @@ class SimpleView(QWidget):
                         "Press 1. Set table box and draw a box around the poker table. Then press 2. Start watching.")
         self.detail.setText("")
         self.facts.setText("")
+        self.facts_panel.hide()
 
     def show_advice(self, advice: Advice, state: Optional[GameState] = None, invested: Optional[float] = None,
                     bets_note: str = "") -> None:
@@ -212,6 +234,7 @@ class SimpleView(QWidget):
         self.detail.setText(advice.detail)
         self.detail.setVisible(bool(advice.detail))
         self.facts.setText(self._facts_html(advice, state, invested, bets_note))
+        self.facts_panel.setVisible(bool(self.facts.text()))
         self._last_update = time.time()
         self._refresh_status()
 
@@ -261,7 +284,7 @@ class SimpleView(QWidget):
 
     def hide_fix(self) -> None:
         self.fix_box.hide()
-        self.card.setMinimumHeight(150)
+        self.card.setMinimumHeight(170)
         self._fix_items = []
 
     def _fix_yes(self) -> None:
@@ -324,9 +347,14 @@ class SimpleView(QWidget):
 
     def _paint(self, tone: str, headline: str, reason: str, close: bool = False) -> None:
         bg, border, fg = TONE_STYLE.get(tone, TONE_STYLE["idle"])
-        self.card.setStyleSheet(f"QFrame#adviceCard {{ background: {bg}; border: 2px solid {border}; "
-                                "border-radius: 14px; }")
-        size = 44 if len(headline) <= 12 else 34 if len(headline) <= 20 else 26
+        edge = border if tone != "idle" else theme.BORDER
+        self.card.setStyleSheet(
+            f"QFrame#adviceCard {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {bg}, stop:1 {theme.PANEL}); "
+            f"border: 1px solid {edge}; border-top: 3px solid {border}; border-radius: 18px; }}")
+        self.kicker.setText(TONE_KICKER.get(tone, "YOUR MOVE"))
+        self.kicker.setStyleSheet(f"background: transparent; color: {border if tone != 'idle' else theme.MUTED}; "
+                                  "font-size: 11px; font-weight: 700; letter-spacing: 2px;")
+        size = 52 if len(headline) <= 12 else 38 if len(headline) <= 20 else 28
         self.headline.setStyleSheet(f"background: transparent; color: {fg}; font-size: {size}px; "
                                     "font-weight: 800; letter-spacing: 1px;")
         self.close_tag.setStyleSheet(f"background: transparent; color: {fg}; font-size: 12px; font-weight: 600;")
