@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::cards::Combo;
-use crate::cfr::{Solution, SolveConfig, DCFR_ALPHA, DCFR_BETA, DCFR_GAMMA};
+use crate::cfr::{Solution, SolveConfig};
 use crate::exploit::{exploitability, Strategy};
 use crate::game::Game;
 use crate::gz::gunzip;
@@ -319,10 +319,10 @@ fn header(game: &Game, info: &SolveInfo, n_nodes: usize) -> String {
             "name": SOLVER_NAME,
             "version": env!("CARGO_PKG_VERSION"),
             "settings": {
-                "method": "dcfr",
-                "alpha": DCFR_ALPHA,
-                "beta": DCFR_BETA,
-                "gamma": DCFR_GAMMA,
+                "method": config.method.family(),
+                "alpha": config.method.alpha,
+                "beta": config.method.beta,
+                "gamma": config.method.gamma,
                 "accuracy_pct_of_pot": round_to(100.0 * config.target_exploitability, 6),
                 "max_iterations": config.max_iterations,
                 "time_ms": config.time_ms,

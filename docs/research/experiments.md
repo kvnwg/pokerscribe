@@ -4323,6 +4323,45 @@ the off-tree rule are the plan's, and changing them changes the agent, which nee
   tree, so the dense layout), or the search (section 3), which covers limps and off-menu sizes
   once four or fewer players are left.
 
+### Two checks of Mark 3: more iterations, and A5, pre-registered (1 Dec 2026, not run)
+
+Kevin approved two cheap checks on 1 Dec 2026 (relayed by Manager Fred): whether the
+calibration's 4,096M and 2,048M files beat the 1,024M one (under $5), and A5, Mark 3
+thresholded or purified (under $3); and asked whether either should change the file Mark 4
+builds on. Pre-registered in `runs/phase8/CHECKS.md` before any launch, as rule 1's shape: a
+candidate passes only if it beats the 1,024M file at z >= 2.5 in the arena (one seat among five
+of the base, 3,000,000 deals, the plain figure) and on the four held-out tables pooled (400,008
+hands, the "replayed 6 times" figure, `tools/compare.py` with the 1,024M file as the
+baseline), and BR6 wins less against it than against the base, each in a run and a repeat on
+fresh seeds (checked unused in main and the five open PRs). A5's variant is chosen on a
+selection match in the arena, never on a table. A candidate that fails the arena or the tables
+is measured no further; one that passes both but not BR6 is a sacrifice, reported to Manager
+Fred for Kevin and never applied. Question 3, fixed before the results: a passing 4,096M (or
+2,048M) would become Mark 3's file, and Phase 8b's C1 and Mark 4 would build on it; a passing
+A5 variant changes only how Mark 3 plays where the blueprint plays alone, never the file
+Mark 4's search builds from.
+
+Sacrifices listed for Kevin before the launch (`CHECKS.md`, "Sacrifices"): BR6 trains a sixth
+of G3's budget (iterations a seat, derived from part 1's results; G3's full budget would cost
+about $12.60 and $8.40, over both caps); the BR6 condition is the point estimate; the held-out
+tables' power on files this close is unknown.
+
+Built: `blueprint post-process` (`engine/crates/blueprint/src/post.rs`: thresholding and
+purification, the same bytes on any number of threads, the header's `post` field; files as
+trained unchanged), `tools/phase8_checks/job.py` (one job, both checks; standard library and
+the gate's helpers), `seeds.py` (the seed check), `runs/phase8/checks-iterations.json`,
+`checks-a5.json`, their settings examples (c4a-standard-8 Spot, $0.2415 an hour all in) and
+`LAUNCH_CHECKS.md`. Central estimates: Check 1 12.1 h, $2.92, cap $4.40; Check 2 7.9 h, $1.91,
+cap $2.85. They wait until the Slumbot machine is gone (about 8 AM EST, 2 Dec), then run one
+after the other beside Phase 9 Stage 1 (64 + 8 of the 72 vCPUs). Tested: the Rust tests, the
+job's tests on stand-ins, and both jobs for real on small files here (6-max, 10 buckets, 2M and
+8M iterations; `CHECKS.md`, "Tested before launch"). Nothing launched and nothing spent.
+
+Written before G4's result (above). The checks compare each candidate with the 1,024M file,
+not with B0, so a pass promotes nothing past B0; on the held-out tables they measure whether
+longer training or post-processing narrows the 1,024M file's gap there (`CHECKS.md`, "What a
+pass is").
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
@@ -4663,6 +4702,73 @@ grouping hands that share every bucket would cut it, when needed.
 bin raise sizes, all in the small blind's opening size: every bot opens to 3 or 4 big blinds,
 the third of four menu sizes, and one size number can't single it out (the plan's risk 4).
 The fix is a number per menu size at L1 and L2, a later build.
+
+## A3: faster subgame solves (1 Dec 2026)
+
+Item A3 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026, with one condition:
+anything given up (play that changes, strength, memory, accuracy, a looser test) goes to
+Manager Fred before it is applied. Three switches of `subgame`, the solver behind the
+search's turn and river decisions, each off by default and each in its own pull request: (b)
+the update rule, (a) f32 storage, (c) warm starts. Built and measured here (this container:
+4 vCPU, Intel Xeon at 2.1 GHz), at $0. No default changes; B0, the gates and the rules are
+unchanged. Scripts and raw outputs: `runs/a3_solver/`.
+
+**How it was measured.** A build of main and a build with all three parts, both with A1's
+release profile. Two sets of spots:
+
+- the 40 answer-key spots (30 rivers, 10 turns) to 0.2% of the pot, 4 threads, the median of
+  3 solves each;
+- the search's timing spots at the search's own settings (`search::Settings`): 4 turn spots
+  (200bb, random ranges, `runs/phase9/measure`) to 2% with 300 iterations at most on 4
+  threads, and 3 river spots to 0.5% with 1,000 at most on 1 thread.
+
+Speed in ABBA order, two rounds (main, every rule with f64 and f32, the same again, main);
+"x" is how many times faster than main. Accuracy: the exact exploitability of every answer
+(NashConv is twice it here: two players, zero-sum), and the answer-key gate (every EV within
+0.5% of the pot of TexasSolver's, exploitability under 0.5%: `tests/answer_keys.rs`), now run
+for every rule and storage.
+
+### (b) The update rule
+
+`SolveConfig::method` (`--method` in `subgame-solve` and the search) picks one of four rules,
+all with players updated in turn and the average strategy returned (`subgame/README.md`,
+"Update rules"):
+
+| Name | Rule | alpha | beta | gamma | Floored | Predictive |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `dcfr` (default) | Discounted CFR, as before | 1.5 | 0 | 2 | no | no |
+| `dcfr+` | DCFR+ (AutoCFR, 2022) | 1.5 | | 4 | yes | no |
+| `pcfr+` | Predictive CFR+ (2021) | none | | 2 | yes | yes |
+| `pdcfr+` | PDCFR+ (2024) | 2.3 | | 5 | yes | yes |
+
+The default gives main's answers bit for bit: the fingerprints of all 47 solves (40 answer
+keys, 7 timing spots) are main's, in both rounds (94 of 94), and again (47 of 47) after the
+branches were rebased onto main of 1 Dec 2026 (`df5aff4`, with Phase 10's rake). The times
+here were measured against main before that rebase (`7b58d85`).
+
+Iterations to the target, the average checked after every iteration (`--exact`), and the time
+with f64 storage, against main:
+
+| Spots | DCFR iterations | DCFR+ | PCFR+ | PDCFR+ | Time: DCFR+ | PCFR+ | PDCFR+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 answer-key rivers, 0.2% | 2,028 | 0.80 | 1.68 | 1.43 | **1.29** | 0.64 | 0.74 |
+| 10 answer-key turns, 0.2% | 1,001 | 0.97 | 1.96 | 1.70 | **1.08** | 0.55 | 0.62 |
+| the search's 4 turn spots, 2% | 322 | 0.92 | 1.94 | 1.65 | **1.15** | 0.56 | 0.65 |
+| the search's 3 river spots, 0.5% | 355 | 0.91 | 2.08 | 1.64 | **1.20** | 0.56 | 0.68 |
+
+(Iterations as a share of DCFR's; time as x main, which includes the layout of (a), 1.00 to
+1.06 by itself.) Every solve of every rule reached its target. Every rule passes the
+answer-key gate on all 40 spots and gives the same turn answer on 1 thread and on 4 (`t05`,
+30 iterations): `tests/answer_keys.rs`.
+
+- **DCFR+ is the faster rule here**: 3 to 20% fewer iterations, 1.08 to 1.29 times main.
+  IDEAS.md guessed 1.2 to 2 times fewer iterations; this is 1.03 to 1.25 times, at or
+  under the low end, as it warned (our targets are loose, where DCFR is already good).
+- **PCFR+ and PDCFR+ are slower**: 1.4 to 2.1 times DCFR's iterations at these targets,
+  and each iteration costs more (the prediction is one more array to read and write). The
+  papers' gains are at tight targets. Not proposed.
+- **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
+  passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
 
 ## Research notes (paraphrased, with sources)
 
