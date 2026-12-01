@@ -13,8 +13,8 @@ bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/
 | Check (plan, section 1.8) | Result |
 | --- | --- |
 | M1 (provisional): log-loss on the bots' actions in the last 100 hands of 500, held-out bots, at least 5% below σ* and below a B0-like count model, paired over sessions, z ≥ 2.5 | Pass. 39.9% below σ* (z 61.5) and 7.6% below the counts (z 9.2, the 5% margin included), 350 sessions. Tuning bots: 45.8% and 10.9%. A stricter count model that also bins raise sizes is 9.5% better than the model: "Things to know", 1. |
-| N1 (provisional): confident notes agree in direction with the oracle's (the model after 200,000 hands of the bot), precision ≥ 0.90 pooled | {N1} |
-| M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | {M2} |
+| N1 (provisional): confident notes agree in direction with the oracle's (the model after 200,000 hands of the bot), precision ≥ 0.90 pooled | Pass. 0.960 pooled (24,564 confident notes in 520 sessions of 300 hands), 0.967 on the held-out bots; 0.919 with a stricter reading (the oracle has a note of its own there). Recall 0.10 to 0.22. Tag: 13 of 1,989 confident notes disagree with the oracle. The switcher: 27% of switches noted within 40 hands, no change note elsewhere. |
+| M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | Pass. Read p99 at most 193 ns (53 to 87 ns batched); range adjustment p99 at most 46 µs; update p99 2.2 to 4.4 ms, narrowly inside (median 0.5 to 0.8 ms); at most 0.74 MB a player heads-up and 1.59 MB six-max (an estimate), the spare copy included. |
 | A known tilt is recovered; a player who plays σ* deviates by nothing; the model predicts a deviating player better than σ*; snapshots hold still; the file round-trips | Pass (`tests/recover.rs`). |
 
 ## Use
@@ -31,7 +31,7 @@ cargo test --release -p oppmodel
 cargo run --release -p oppmodel --bin oppmodel -- m1 --bp <strategy.bps> --tables <dir> --out m1.json
 ```
 
-- The tests take about 10 seconds in a release build.
+- The tests take a few seconds once built.
 - The checks binary has three commands, each on our bots in our simulator: `m1` (`--sessions`
   50, `--hands` 500, `--bots a,b` for a subset), `n1` (`--sessions` 40, `--hands` 300,
   `--oracle-hands` 200,000) and `bench` (`--hands` 100,000; M2(a), one thread: run it alone).
@@ -128,8 +128,9 @@ spot (the restricted opponent's fixed part, F5).
 one feature: confident at a posterior probability of the direction of at least 0.95 and an
 effective sample of at least 30, "some evidence" at 0.80 and 10, nothing when the deviation is
 under 0.25. Fold and aggression notes quote the player's frequency beside solid play's with the
-same hands, and are written only when the two agree with θ's direction. Image notes and change
-notes too.
+same hands; bluffing and trapping notes quote the hands shown at showdowns beside what solid
+play would have shown. A note is written only when what it quotes agrees with θ's direction.
+Also image notes and change notes.
 
 ## The store
 
@@ -185,6 +186,14 @@ session.
 3. **The bots are stand-ins**: a Rust port of `bot_decide` in `tools/simulate.py`
    (`src/bin/oppmodel/simbots.rs`), until F1 puts the simulator's own bots in the arena.
 4. Six-max memory is an estimate: the heads-up stores' classes mapped onto six-max positions.
+5. **Bluffing and trapping notes are often withheld.** Their numbers are relative to the
+   player's own aggression and to σ*'s range on the line; the counts they quote are raw
+   showdowns. When the two disagree the note is not written (a quarter of the oracles' notes
+   in N1).
+6. **The update's p99 is close to its bound** (4.4 ms of 5). The tail is hidden hands that
+   reach the river: an outer product over the hand's class numbers for each hand the player
+   could hold, in each Newton step. Grouping hands with the same bucket on every street (they
+   share a gradient) would cut it several times; not done yet.
 
 ## Files
 

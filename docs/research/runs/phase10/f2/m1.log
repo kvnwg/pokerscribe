@@ -1,5 +1,5 @@
 blueprint loaded in 0.2 s
-M1: 650 sessions in 86 s
+M1: 650 sessions in 82 s
 | group | sessions | decisions | model | σ* | counts | counts with sizes | vs σ*: gain, z | vs counts: gain, z | vs counts with sizes: gain, z |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | held-out | 350 | 71451 | 56749 | 94495 | 61421 | 51828 | +39.9%, 61.5 | +7.6%, 9.2 | -9.5%, -34.9 |
@@ -37,6 +37,6 @@ M1: 650 sessions in 86 s
 | river, a raise | 244 | 210 | 186 | 180 | 180 |
 wrote ../docs/research/runs/phase10/f2/m1.json
 
-real	1m25.703s
-user	5m29.529s
-sys	0m0.277s
+real	1m22.560s
+user	5m23.449s
+sys	0m0.143s

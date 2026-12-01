@@ -1,0 +1,604 @@
+{
+  "config": {
+    "change_threshold": 0.5,
+    "change_window": 15,
+    "floor": 0.02,
+    "half_life": 1000.0,
+    "hazard_hands": 1000.0,
+    "image_hands": 100,
+    "max_run": 500,
+    "n0": 20.0,
+    "newton_steps": 3,
+    "population_min": 30.0,
+    "population_prior": 2.0,
+    "relax": 0.3,
+    "showdowns_kept": 1000,
+    "tau": [
+      1.0,
+      0.6,
+      0.6,
+      0.45,
+      0.35,
+      0.3
+    ],
+    "tau_image": 0.15
+  },
+  "points": [
+    {
+      "adjust": {
+        "max_ns": 1179133.0,
+        "mean_ns": 15327.12696,
+        "n": 50000,
+        "p50_ns": 13824.0,
+        "p99_ns": 37432.0
+      },
+      "bot": "station",
+      "hands": 500,
+      "l5_nodes": 144,
+      "model_bytes": 294204,
+      "player_bytes": 588408,
+      "read": {
+        "max_ns": 528700.0,
+        "mean_ns": 115.53836,
+        "n": 200000,
+        "p50_ns": 112.0,
+        "p99_ns": 149.0
+      },
+      "read_batched_mean_ns": 77.69334,
+      "six_max_bytes": 528700,
+      "six_max_l5_nodes": 308,
+      "six_max_player_bytes": 1057400,
+      "update": {
+        "max_ns": 5904843.0,
+        "mean_ns": 889634.0186335404,
+        "n": 483,
+        "p50_ns": 550971.0,
+        "p99_ns": 4248293.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 245648.0,
+        "mean_ns": 13542.11294,
+        "n": 50000,
+        "p50_ns": 13401.0,
+        "p99_ns": 37465.0
+      },
+      "bot": "station",
+      "hands": 10000,
+      "l5_nodes": 276,
+      "model_bytes": 368968,
+      "player_bytes": 737936,
+      "read": {
+        "max_ns": 31467.0,
+        "mean_ns": 102.9487,
+        "n": 200000,
+        "p50_ns": 111.0,
+        "p99_ns": 128.0
+      },
+      "read_batched_mean_ns": 61.725795,
+      "six_max_bytes": 641352,
+      "six_max_l5_nodes": 838,
+      "six_max_player_bytes": 1282704,
+      "update": {
+        "max_ns": 10651438.0,
+        "mean_ns": 889668.4163852271,
+        "n": 9179,
+        "p50_ns": 560517.0,
+        "p99_ns": 3950720.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2287707.0,
+        "mean_ns": 17260.87594,
+        "n": 50000,
+        "p50_ns": 15467.0,
+        "p99_ns": 46420.0
+      },
+      "bot": "station",
+      "hands": 100000,
+      "l5_nodes": 384,
+      "model_bytes": 369276,
+      "player_bytes": 738552,
+      "read": {
+        "max_ns": 4549047.0,
+        "mean_ns": 141.44263,
+        "n": 200000,
+        "p50_ns": 111.0,
+        "p99_ns": 177.0
+      },
+      "read_batched_mean_ns": 64.15208,
+      "six_max_bytes": 793212,
+      "six_max_l5_nodes": 1282,
+      "six_max_player_bytes": 1586424,
+      "update": {
+        "max_ns": 17103959.0,
+        "mean_ns": 895867.9561388361,
+        "n": 86865,
+        "p50_ns": 565498.0,
+        "p99_ns": 3979382.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 6678029.0,
+        "mean_ns": 16033.12318,
+        "n": 50000,
+        "p50_ns": 14230.0,
+        "p99_ns": 42471.0
+      },
+      "bot": "nit",
+      "hands": 500,
+      "l5_nodes": 63,
+      "model_bytes": 255036,
+      "player_bytes": 510072,
+      "read": {
+        "max_ns": 57823.0,
+        "mean_ns": 101.03462,
+        "n": 200000,
+        "p50_ns": 94.0,
+        "p99_ns": 138.0
+      },
+      "read_batched_mean_ns": 58.64926,
+      "six_max_bytes": 480060,
+      "six_max_l5_nodes": 132,
+      "six_max_player_bytes": 960120,
+      "update": {
+        "max_ns": 2469891.0,
+        "mean_ns": 749562.1064718163,
+        "n": 479,
+        "p50_ns": 546809.0,
+        "p99_ns": 2261059.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2060290.0,
+        "mean_ns": 16065.83318,
+        "n": 50000,
+        "p50_ns": 13817.0,
+        "p99_ns": 44905.0
+      },
+      "bot": "nit",
+      "hands": 10000,
+      "l5_nodes": 214,
+      "model_bytes": 331080,
+      "player_bytes": 662160,
+      "read": {
+        "max_ns": 202561.0,
+        "mean_ns": 97.60267,
+        "n": 200000,
+        "p50_ns": 95.0,
+        "p99_ns": 143.0
+      },
+      "read_batched_mean_ns": 55.15157,
+      "six_max_bytes": 641352,
+      "six_max_l5_nodes": 553,
+      "six_max_player_bytes": 1282704,
+      "update": {
+        "max_ns": 5524978.0,
+        "mean_ns": 821098.2077131993,
+        "n": 9205,
+        "p50_ns": 568605.0,
+        "p99_ns": 2455662.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 828747.0,
+        "mean_ns": 14424.6741,
+        "n": 50000,
+        "p50_ns": 13540.0,
+        "p99_ns": 35514.0
+      },
+      "bot": "nit",
+      "hands": 100000,
+      "l5_nodes": 319,
+      "model_bytes": 369276,
+      "player_bytes": 738552,
+      "read": {
+        "max_ns": 118299.0,
+        "mean_ns": 97.489355,
+        "n": 200000,
+        "p50_ns": 95.0,
+        "p99_ns": 147.0
+      },
+      "read_batched_mean_ns": 55.08919,
+      "six_max_bytes": 641660,
+      "six_max_l5_nodes": 996,
+      "six_max_player_bytes": 1283320,
+      "update": {
+        "max_ns": 97990422.0,
+        "mean_ns": 834792.3147059162,
+        "n": 86897,
+        "p50_ns": 583944.0,
+        "p99_ns": 2426272.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 356715.0,
+        "mean_ns": 14072.63592,
+        "n": 50000,
+        "p50_ns": 13424.0,
+        "p99_ns": 33067.0
+      },
+      "bot": "tag",
+      "hands": 500,
+      "l5_nodes": 74,
+      "model_bytes": 266016,
+      "player_bytes": 532032,
+      "read": {
+        "max_ns": 27730.0,
+        "mean_ns": 99.16633,
+        "n": 200000,
+        "p50_ns": 94.0,
+        "p99_ns": 125.0
+      },
+      "read_batched_mean_ns": 58.282095,
+      "six_max_bytes": 481568,
+      "six_max_l5_nodes": 144,
+      "six_max_player_bytes": 963136,
+      "update": {
+        "max_ns": 2322018.0,
+        "mean_ns": 741539.8744769874,
+        "n": 478,
+        "p50_ns": 546095.0,
+        "p99_ns": 2190845.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2970232.0,
+        "mean_ns": 15246.75464,
+        "n": 50000,
+        "p50_ns": 14079.0,
+        "p99_ns": 39226.0
+      },
+      "bot": "tag",
+      "hands": 10000,
+      "l5_nodes": 251,
+      "model_bytes": 331068,
+      "player_bytes": 662136,
+      "read": {
+        "max_ns": 989082.0,
+        "mean_ns": 103.980985,
+        "n": 200000,
+        "p50_ns": 97.0,
+        "p99_ns": 147.0
+      },
+      "read_batched_mean_ns": 58.781275,
+      "six_max_bytes": 641340,
+      "six_max_l5_nodes": 652,
+      "six_max_player_bytes": 1282680,
+      "update": {
+        "max_ns": 11896415.0,
+        "mean_ns": 825764.0739693245,
+        "n": 9193,
+        "p50_ns": 575589.0,
+        "p99_ns": 2563922.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 327962.0,
+        "mean_ns": 14793.51774,
+        "n": 50000,
+        "p50_ns": 13656.0,
+        "p99_ns": 37667.0
+      },
+      "bot": "tag",
+      "hands": 100000,
+      "l5_nodes": 394,
+      "model_bytes": 369276,
+      "player_bytes": 738552,
+      "read": {
+        "max_ns": 587753.0,
+        "mean_ns": 98.72641,
+        "n": 200000,
+        "p50_ns": 95.0,
+        "p99_ns": 136.0
+      },
+      "read_batched_mean_ns": 55.895945,
+      "six_max_bytes": 793212,
+      "six_max_l5_nodes": 1177,
+      "six_max_player_bytes": 1586424,
+      "update": {
+        "max_ns": 14255607.0,
+        "mean_ns": 810287.2422964682,
+        "n": 87038,
+        "p50_ns": 573417.0,
+        "p99_ns": 2456512.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 1666518.0,
+        "mean_ns": 13611.8993,
+        "n": 50000,
+        "p50_ns": 13111.0,
+        "p99_ns": 31782.0
+      },
+      "bot": "lag",
+      "hands": 500,
+      "l5_nodes": 104,
+      "model_bytes": 266016,
+      "player_bytes": 532032,
+      "read": {
+        "max_ns": 44411.0,
+        "mean_ns": 98.1536,
+        "n": 200000,
+        "p50_ns": 95.0,
+        "p99_ns": 123.0
+      },
+      "read_batched_mean_ns": 55.41914,
+      "six_max_bytes": 481568,
+      "six_max_l5_nodes": 198,
+      "six_max_player_bytes": 963136,
+      "update": {
+        "max_ns": 4129682.0,
+        "mean_ns": 755648.8589211619,
+        "n": 482,
+        "p50_ns": 539303.0,
+        "p99_ns": 3100862.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 559717.0,
+        "mean_ns": 13451.09596,
+        "n": 50000,
+        "p50_ns": 12878.0,
+        "p99_ns": 35489.0
+      },
+      "bot": "lag",
+      "hands": 10000,
+      "l5_nodes": 309,
+      "model_bytes": 369048,
+      "player_bytes": 738096,
+      "read": {
+        "max_ns": 209112.0,
+        "mean_ns": 92.77171,
+        "n": 200000,
+        "p50_ns": 85.0,
+        "p99_ns": 130.0
+      },
+      "read_batched_mean_ns": 52.965705,
+      "six_max_bytes": 641432,
+      "six_max_l5_nodes": 817,
+      "six_max_player_bytes": 1282864,
+      "update": {
+        "max_ns": 10427255.0,
+        "mean_ns": 828681.5111014367,
+        "n": 9188,
+        "p50_ns": 562345.0,
+        "p99_ns": 3214538.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2453450.0,
+        "mean_ns": 15802.64268,
+        "n": 50000,
+        "p50_ns": 14014.0,
+        "p99_ns": 43494.0
+      },
+      "bot": "lag",
+      "hands": 100000,
+      "l5_nodes": 449,
+      "model_bytes": 369276,
+      "player_bytes": 738552,
+      "read": {
+        "max_ns": 31306.0,
+        "mean_ns": 96.06394,
+        "n": 200000,
+        "p50_ns": 96.0,
+        "p99_ns": 131.0
+      },
+      "read_batched_mean_ns": 56.08193,
+      "six_max_bytes": 793212,
+      "six_max_l5_nodes": 1452,
+      "six_max_player_bytes": 1586424,
+      "update": {
+        "max_ns": 11633661.0,
+        "mean_ns": 873829.7445746753,
+        "n": 86769,
+        "p50_ns": 583628.0,
+        "p99_ns": 3470532.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2187196.0,
+        "mean_ns": 17335.71932,
+        "n": 50000,
+        "p50_ns": 15617.0,
+        "p99_ns": 44540.0
+      },
+      "bot": "maniac",
+      "hands": 500,
+      "l5_nodes": 115,
+      "model_bytes": 266016,
+      "player_bytes": 532032,
+      "read": {
+        "max_ns": 36685.0,
+        "mean_ns": 122.34031,
+        "n": 200000,
+        "p50_ns": 117.0,
+        "p99_ns": 193.0
+      },
+      "read_batched_mean_ns": 77.005285,
+      "six_max_bytes": 481568,
+      "six_max_l5_nodes": 220,
+      "six_max_player_bytes": 963136,
+      "update": {
+        "max_ns": 4550477.0,
+        "mean_ns": 1069901.6255144032,
+        "n": 486,
+        "p50_ns": 809184.0,
+        "p99_ns": 3478927.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2358135.0,
+        "mean_ns": 18004.40742,
+        "n": 50000,
+        "p50_ns": 17044.0,
+        "p99_ns": 45930.0
+      },
+      "bot": "maniac",
+      "hands": 10000,
+      "l5_nodes": 347,
+      "model_bytes": 369048,
+      "player_bytes": 738096,
+      "read": {
+        "max_ns": 32870.0,
+        "mean_ns": 100.54676,
+        "n": 200000,
+        "p50_ns": 96.0,
+        "p99_ns": 137.0
+      },
+      "read_batched_mean_ns": 57.89422,
+      "six_max_bytes": 641432,
+      "six_max_l5_nodes": 917,
+      "six_max_player_bytes": 1282864,
+      "update": {
+        "max_ns": 6419707.0,
+        "mean_ns": 886619.2975125464,
+        "n": 9166,
+        "p50_ns": 719430.0,
+        "p99_ns": 3106699.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 1146245.0,
+        "mean_ns": 13500.24244,
+        "n": 50000,
+        "p50_ns": 13188.0,
+        "p99_ns": 35838.0
+      },
+      "bot": "maniac",
+      "hands": 100000,
+      "l5_nodes": 487,
+      "model_bytes": 369276,
+      "player_bytes": 738552,
+      "read": {
+        "max_ns": 21058.0,
+        "mean_ns": 97.04367,
+        "n": 200000,
+        "p50_ns": 93.0,
+        "p99_ns": 133.0
+      },
+      "read_batched_mean_ns": 57.232645,
+      "six_max_bytes": 793212,
+      "six_max_l5_nodes": 1633,
+      "six_max_player_bytes": 1586424,
+      "update": {
+        "max_ns": 19417273.0,
+        "mean_ns": 819871.9006364149,
+        "n": 86893,
+        "p50_ns": 599280.0,
+        "p99_ns": 2677026.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 228574.0,
+        "mean_ns": 14732.35628,
+        "n": 50000,
+        "p50_ns": 13523.0,
+        "p99_ns": 35068.0
+      },
+      "bot": "fish247",
+      "hands": 500,
+      "l5_nodes": 121,
+      "model_bytes": 269116,
+      "player_bytes": 538232,
+      "read": {
+        "max_ns": 44004.0,
+        "mean_ns": 139.09661,
+        "n": 200000,
+        "p50_ns": 142.0,
+        "p99_ns": 184.0
+      },
+      "read_batched_mean_ns": 87.058365,
+      "six_max_bytes": 484668,
+      "six_max_l5_nodes": 254,
+      "six_max_player_bytes": 969336,
+      "update": {
+        "max_ns": 8012112.0,
+        "mean_ns": 1006582.3105590062,
+        "n": 483,
+        "p50_ns": 626174.0,
+        "p99_ns": 4442608.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2065813.0,
+        "mean_ns": 17003.32394,
+        "n": 50000,
+        "p50_ns": 15792.0,
+        "p99_ns": 45157.0
+      },
+      "bot": "fish247",
+      "hands": 10000,
+      "l5_nodes": 269,
+      "model_bytes": 368996,
+      "player_bytes": 737992,
+      "read": {
+        "max_ns": 171424.0,
+        "mean_ns": 107.41002,
+        "n": 200000,
+        "p50_ns": 103.0,
+        "p99_ns": 162.0
+      },
+      "read_batched_mean_ns": 73.9325,
+      "six_max_bytes": 641380,
+      "six_max_l5_nodes": 788,
+      "six_max_player_bytes": 1282760,
+      "update": {
+        "max_ns": 7605731.0,
+        "mean_ns": 934885.5437622468,
+        "n": 9186,
+        "p50_ns": 579047.0,
+        "p99_ns": 3836350.0
+      }
+    },
+    {
+      "adjust": {
+        "max_ns": 2590768.0,
+        "mean_ns": 14603.72048,
+        "n": 50000,
+        "p50_ns": 13549.0,
+        "p99_ns": 38469.0
+      },
+      "bot": "fish247",
+      "hands": 100000,
+      "l5_nodes": 377,
+      "model_bytes": 369248,
+      "player_bytes": 738496,
+      "read": {
+        "max_ns": 48276.0,
+        "mean_ns": 101.144665,
+        "n": 200000,
+        "p50_ns": 102.0,
+        "p99_ns": 129.0
+      },
+      "read_batched_mean_ns": 61.2109,
+      "six_max_bytes": 793184,
+      "six_max_l5_nodes": 1228,
+      "six_max_player_bytes": 1586368,
+      "update": {
+        "max_ns": 24767323.0,
+        "mean_ns": 930495.43390755,
+        "n": 86901,
+        "p50_ns": 578921.0,
+        "p99_ns": 3676990.0
+      }
+    }
+  ]
+}

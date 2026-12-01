@@ -9,7 +9,8 @@
 //! note. A deviation smaller than `min_effect` gets no note. The fold and aggression notes
 //! quote the player's frequency beside what solid play would do with the same hands in the
 //! same spots (from the counts kept beside each node), and are written only when the two
-//! agree with θ's direction. Image notes are about the image coefficients, change notes about
+//! agree with θ's direction; so are the bluffing and trapping notes, from the hands shown at
+//! showdowns, once any were shown (a note never quotes evidence that reads the other way). Image notes are about the image coefficients, change notes about
 //! the change detector's declared changes.
 
 use serde::Serialize;
@@ -224,12 +225,14 @@ pub fn notes(model: &PlayerModel, cfg: &ModelConfig, nc: &NoteConfig) -> Vec<Not
                 }
                 2 => {
                     let shown = tl(tally::SHOWN_RAISES);
+                    let (weak, solid) = (tl(tally::SHOWN_RAISES_WEAK), tl(tally::SHOWN_RAISES_WEAK_SOLID));
+                    if shown >= 1.0 && (weak - solid) * th <= 0.0 {
+                        continue; // the hands shown read the other way
+                    }
                     let extra = if shown >= 1.0 {
                         format!(
                             ": of {:.0} bets shown, {:.0} were weak hands, where solid play would show about {:.0}",
-                            shown,
-                            tl(tally::SHOWN_RAISES_WEAK),
-                            tl(tally::SHOWN_RAISES_WEAK_SOLID)
+                            shown, weak, solid
                         )
                     } else {
                         String::new()
@@ -242,12 +245,14 @@ pub fn notes(model: &PlayerModel, cfg: &ModelConfig, nc: &NoteConfig) -> Vec<Not
                 }
                 3 => {
                     let shown = tl(tally::SHOWN_STRONG);
+                    let (raised, solid) = (tl(tally::SHOWN_STRONG_RAISED), tl(tally::SHOWN_STRONG_RAISED_SOLID));
+                    if shown >= 1.0 && (solid - raised) * th <= 0.0 {
+                        continue; // the hands shown read the other way
+                    }
                     let extra = if shown >= 1.0 {
                         format!(
                             ": of {:.0} strong hands shown, bet or raised {:.0}, where solid play would about {:.0}",
-                            shown,
-                            tl(tally::SHOWN_STRONG_RAISED),
-                            tl(tally::SHOWN_STRONG_RAISED_SOLID)
+                            shown, raised, solid
                         )
                     } else {
                         String::new()
@@ -425,4 +430,60 @@ pub fn page(model: &PlayerModel, cfg: &ModelConfig, nc: &NoteConfig, title: &str
     }
     let _ = DENSE_LEVELS;
     text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::linalg::sym_index;
+
+    /// A player whose L0 number for `feature` is `value`, known well (posterior sd 0.1), seen
+    /// raising 100 times, and whose L0 counts are `counts` (index, value).
+    fn player(feature: usize, value: f32, counts: &[(usize, f32)]) -> PlayerModel {
+        let cfg = ModelConfig::default();
+        let mut m = PlayerModel::new(Format::HeadsUp, &cfg, [0.0; FEATURES]);
+        m.hands = 500;
+        let node = &mut m.dense[0];
+        node.last_hand = 500;
+        node.decisions = 200;
+        node.n_eff = 200.0;
+        node.a = [0.0; crate::linalg::SYM];
+        for f in 0..FEATURES {
+            node.a[sym_index(f, f)] = 0.01;
+        }
+        node.b[feature] = value;
+        let t = &mut m.tallies[0].v;
+        t[tally::RAISE_OFFERED] = 100.0;
+        for &(k, v) in counts {
+            t[k] = v;
+        }
+        m
+    }
+
+    fn note_on(m: &PlayerModel, feature: u8) -> Option<Note> {
+        let cfg = ModelConfig::default();
+        notes(m, &cfg, &NoteConfig::default())
+            .into_iter()
+            .find(|n| n.key == NoteKey::Class { node: 0, feature })
+    }
+
+    #[test]
+    fn a_bluffing_or_trapping_note_never_quotes_hands_shown_that_read_the_other_way() {
+        // θ says "bluffs more"; the bets shown had fewer weak hands than solid play's would.
+        let against = [(tally::SHOWN_RAISES, 40.0), (tally::SHOWN_RAISES_WEAK, 2.0), (tally::SHOWN_RAISES_WEAK_SOLID, 10.0)];
+        assert!(note_on(&player(2, 1.0, &against), 2).is_none());
+        // The same hands with more weak ones: the note, with them.
+        let with = [(tally::SHOWN_RAISES, 40.0), (tally::SHOWN_RAISES_WEAK, 18.0), (tally::SHOWN_RAISES_WEAK_SOLID, 10.0)];
+        let n = note_on(&player(2, 1.0, &with), 2).expect("a bluffing note");
+        assert!(n.text.starts_with("Bluffs more") && n.text.contains("18 were weak"), "{}", n.text);
+        // No hands shown: the note from θ alone.
+        assert!(note_on(&player(2, 1.0, &[]), 2).is_some());
+        // θ says "bets its strongest hands more" (trapping negative); the strong hands shown
+        // were bet less often than solid play would.
+        let against = [(tally::SHOWN_STRONG, 30.0), (tally::SHOWN_STRONG_RAISED, 5.0), (tally::SHOWN_STRONG_RAISED_SOLID, 20.0)];
+        assert!(note_on(&player(3, -1.0, &against), 3).is_none());
+        let with = [(tally::SHOWN_STRONG, 30.0), (tally::SHOWN_STRONG_RAISED, 27.0), (tally::SHOWN_STRONG_RAISED_SOLID, 20.0)];
+        let n = note_on(&player(3, -1.0, &with), 3).expect("a trapping note");
+        assert!(n.text.starts_with("Bets its strongest hands more"), "{}", n.text);
+    }
 }

@@ -1,5 +1,37 @@
 blueprint loaded in 0.2 s
-oracle mimic: 419 notes, 181 s
-oracle overbettor: 439 notes, 196 s
-oracle minbettor: 540 notes, 204 s
-oracle station: 458 notes, 211 s
+oracle nit: 286 notes, 192 s
+oracle overbettor: 359 notes, 199 s
+oracle lag: 360 notes, 202 s
+oracle station: 314 notes, 218 s
+oracle tag: 315 notes, 367 s
+oracle maniac: 375 notes, 374 s
+oracle mimic: 322 notes, 387 s
+oracle minbettor: 421 notes, 391 s
+oracle regular: 318 notes, 557 s
+oracle fish247: 337 notes, 575 s
+oracle switcher: 374 notes, 579 s
+oracle trapper: 314 notes, 585 s
+oracle wildcard: 372 notes, 752 s
+N1: 520 sessions done at 787 s
+| bot | sessions | oracle notes (confident) | confident | agree (sign) | agree (strict) | some evidence | recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| station | 40 | 314 (224) | 2040 | 0.912 | 0.832 | 4075 | 0.19 |
+| nit | 40 | 286 (211) | 1897 | 0.999 | 0.989 | 1991 | 0.22 |
+| tag | 40 | 315 (252) | 1989 | 0.993 | 0.971 | 2273 | 0.19 |
+| lag | 40 | 360 (301) | 1947 | 0.961 | 0.921 | 2631 | 0.15 |
+| maniac | 40 | 375 (328) | 1601 | 0.918 | 0.910 | 2490 | 0.10 |
+| fish247 | 40 | 337 (255) | 2182 | 0.934 | 0.835 | 3661 | 0.17 |
+| overbettor | 40 | 359 (321) | 2312 | 0.996 | 0.964 | 2024 | 0.17 |
+| minbettor | 40 | 421 (379) | 2078 | 0.955 | 0.894 | 2486 | 0.12 |
+| trapper | 40 | 314 (257) | 2101 | 0.990 | 0.974 | 2575 | 0.20 |
+| mimic | 40 | 322 (259) | 1268 | 0.975 | 0.934 | 1850 | 0.11 |
+| switcher | 40 | 374 (319) | 1428 | 0.917 | 0.866 | 2820 | 0.10 |
+| regular | 40 | 318 (283) | 1638 | 0.976 | 0.943 | 2313 | 0.14 |
+| wildcard | 40 | 372 (313) | 2083 | 0.947 | 0.913 | 3260 | 0.15 |
+pooled: 24564 confident notes, precision 0.960 (sign), 0.919 (strict); held-out 12908: 0.967 / 0.930; tuning 11656: 0.953 / 0.908
+switcher: 106 of 398 switches followed by a change note within 40 hands; 88 of 88 change notes within 40 hands after a switch
+wrote ../docs/research/runs/phase10/f2/n1.json
+
+real	13m7.596s
+user	42m10.949s
+sys	0m0.712s
