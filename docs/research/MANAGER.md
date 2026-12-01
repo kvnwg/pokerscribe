@@ -66,5 +66,8 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 - **Rule 4 stands** (1 Dec): Kevin asked once to remove it; the manager declined to help with
   cheating or detection evasion either way and kept the rule; it is Kevin's to rewrite if a
   legitimate use needs it.
+- **Held for later** (Kevin, 1 Dec): more bet sizes (est. +1 to +5 bb/100 before search) and
+  training six-max past 1,024M (est. +1 to +2 at 4,096M; G2's gains shrink about 2.5x per 4x).
+  Proposed, not approved: a $0 plan for faster, lower-variance testing.
 - **Open, not started:** a safe re-solving comparison; huge pages for six-max
   (`runs/phase6/calibration/huge-pages.md`). Reader bugs wait for Kevin's saved reads.
