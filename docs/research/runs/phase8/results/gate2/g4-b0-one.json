@@ -1,0 +1,341 @@
+{
+ "b0": [
+  {
+   "always_wrong": {},
+   "always_wrong_examples": [],
+   "hands": 60000,
+   "illegal": {},
+   "illegal_examples": [],
+   "instructions": 85689,
+   "name": "b0",
+   "seconds": {
+    "advice": 3677.139988556998,
+    "checks": 9.940453952011751,
+    "spot": 3.037341101989739
+   },
+   "variant": null
+  }
+ ],
+ "b0_seats": 1,
+ "deals": 10000,
+ "file_reading": {
+  "agent": "blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps",
+  "aivat": {
+   "bb_per_100": 0.6586193256786432,
+   "corrected_decisions": 452455,
+   "minus_main": -0.46001808269673194,
+   "minus_main_se": 0.28756398840243186,
+   "se": 0.49630341077132095,
+   "unknown_decisions": 0
+  },
+  "bb_per_100": 1.1186374083753747,
+  "deals": 10000,
+  "deals_needed": 254,
+  "gate_deals": 10000,
+  "hands": 300000,
+  "illegal_actions": 0,
+  "plain_se": 0.8458934668251589,
+  "sd_per_deal": 63.64176406116053,
+  "se": 0.6364176406116053,
+  "seats": 5,
+  "z": 1.757709618640285
+ },
+ "judged_agent": 0,
+ "output": "6 players [b0 blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps], 16 processes, seeds 8301 to 8316: 10000 deals, 60000 hands\nagent          seats     bb/100       SE       z   plain SE  sd a deal deals for 2.5 SE at 10  illegal\nb0                 1      -5.59     3.18    -1.8       4.23      318.2                  6,329        0\n  AIVAT                   -3.29     2.48   minus the above +2.30 +- 1.44, decisions corrected 0 of 85689\nblueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps     5      +1.12     0.64    +1.8       0.85       63.6                    254        0\n  AIVAT                   +0.66     0.50   minus the above -0.46 +- 0.29, decisions corrected 452455 of 452455\nto read: b0, the side with one place: -5.59 +- 3.18 bb/100; a gate match at this sd: 10,000 deals\n236.6 s, 253.6 hands/s in all\nb0: 85689 instructions in 60000 hands; not legal as said: none; the simulator's always-wrong checks: none\n",
+ "pooled": {
+  "agents": [
+   "b0",
+   "blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps"
+  ],
+  "b0": [
+   {
+    "always_wrong": {},
+    "always_wrong_examples": [],
+    "hands": 60000,
+    "illegal": {},
+    "illegal_examples": [],
+    "instructions": 85689,
+    "name": "b0",
+    "seconds": {
+     "advice": 3677.139988556998,
+     "checks": 9.940453952011751,
+     "spot": 3.037341101989739
+    },
+    "variant": null
+   }
+  ],
+  "config": {
+   "aivat": {
+    "boards": 2000,
+    "facing": "minimum-defense"
+   },
+   "all_in_equity": true,
+   "ante": 0,
+   "big_blind": 100,
+   "duplicate": true,
+   "lineup": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "max_runouts": 10000,
+   "shared_randomness": false,
+   "small_blind": 50,
+   "stack": 10000,
+   "threads": 1
+  },
+  "deals": 10000,
+  "edge": 10.0,
+  "format": "b0-arena-pooled/1",
+  "hands": 60000,
+  "lineup": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   {
+    "deals": 625,
+    "seed": 8301
+   },
+   {
+    "deals": 625,
+    "seed": 8302
+   },
+   {
+    "deals": 625,
+    "seed": 8303
+   },
+   {
+    "deals": 625,
+    "seed": 8304
+   },
+   {
+    "deals": 625,
+    "seed": 8305
+   },
+   {
+    "deals": 625,
+    "seed": 8306
+   },
+   {
+    "deals": 625,
+    "seed": 8307
+   },
+   {
+    "deals": 625,
+    "seed": 8308
+   },
+   {
+    "deals": 625,
+    "seed": 8309
+   },
+   {
+    "deals": 625,
+    "seed": 8310
+   },
+   {
+    "deals": 625,
+    "seed": 8311
+   },
+   {
+    "deals": 625,
+    "seed": 8312
+   },
+   {
+    "deals": 625,
+    "seed": 8313
+   },
+   {
+    "deals": 625,
+    "seed": 8314
+   },
+   {
+    "deals": 625,
+    "seed": 8315
+   },
+   {
+    "deals": 625,
+    "seed": 8316
+   }
+  ],
+  "players": 6,
+  "results": [
+   {
+    "agent": "b0",
+    "aivat": {
+     "bb_per_100": -3.2930966283932133,
+     "corrected_decisions": 0,
+     "minus_main": 2.3000904134836646,
+     "minus_main_se": 1.4378199420121591,
+     "se": 2.4815170538566043,
+     "se_ratio": 0.7798391796531083,
+     "unexplained_decisions": 0,
+     "unknown_decisions": 85689
+    },
+    "bb_per_100": -5.593187041876875,
+    "by_seat": [
+     {
+      "bb_per_100": 20.888070775015017,
+      "hands": 10000,
+      "position": "BTN",
+      "se": 10.351931944560897,
+      "seat": 0
+     },
+     {
+      "bb_per_100": -20.566155097597594,
+      "hands": 10000,
+      "position": "SB",
+      "se": 10.530782668079558,
+      "seat": 1
+     },
+     {
+      "bb_per_100": -63.84022792717718,
+      "hands": 10000,
+      "position": "BB",
+      "se": 11.030631203197776,
+      "seat": 2
+     },
+     {
+      "bb_per_100": 9.48915167867868,
+      "hands": 10000,
+      "position": "UTG",
+      "se": 7.999442144497478,
+      "seat": 3
+     },
+     {
+      "bb_per_100": 12.698412787537539,
+      "hands": 10000,
+      "position": "HJ",
+      "se": 8.09338532086749,
+      "seat": 4
+     },
+     {
+      "bb_per_100": 7.771625532282281,
+      "hands": 10000,
+      "position": "CO",
+      "se": 8.798171270001827,
+      "seat": 5
+     }
+    ],
+    "deals": 10000,
+    "deals_needed": 6329,
+    "gate_deals": 10000,
+    "hands": 60000,
+    "illegal_actions": 0,
+    "index": 0,
+    "plain_se": 4.229467334125794,
+    "sd_per_deal": 318.2088203058026,
+    "se": 3.1820882030580258,
+    "seats": 1,
+    "z": -1.7577096186402859
+   },
+   {
+    "agent": "blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps",
+    "aivat": {
+     "bb_per_100": 0.6586193256786432,
+     "corrected_decisions": 452455,
+     "minus_main": -0.46001808269673194,
+     "minus_main_se": 0.28756398840243186,
+     "se": 0.49630341077132095,
+     "se_ratio": 0.7798391796531082,
+     "unexplained_decisions": 0,
+     "unknown_decisions": 0
+    },
+    "bb_per_100": 1.1186374083753747,
+    "by_seat": [
+     {
+      "bb_per_100": 22.040464037027025,
+      "hands": 50000,
+      "position": "BTN",
+      "se": 8.243903582533317,
+      "seat": 0
+     },
+     {
+      "bb_per_100": -30.93573147494895,
+      "hands": 50000,
+      "position": "SB",
+      "se": 7.491923414558294,
+      "seat": 1
+     },
+     {
+      "bb_per_100": -51.2833019411111,
+      "hands": 50000,
+      "position": "BB",
+      "se": 8.635990500257803,
+      "seat": 2
+     },
+     {
+      "bb_per_100": 14.932474809831835,
+      "hands": 50000,
+      "position": "UTG",
+      "se": 5.995759098647711,
+      "seat": 3
+     },
+     {
+      "bb_per_100": 21.632345316882883,
+      "hands": 50000,
+      "position": "HJ",
+      "se": 6.362219026679126,
+      "seat": 4
+     },
+     {
+      "bb_per_100": 30.325573702570576,
+      "hands": 50000,
+      "position": "CO",
+      "se": 7.076014466836331,
+      "seat": 5
+     }
+    ],
+    "deals": 10000,
+    "deals_needed": 254,
+    "gate_deals": 10000,
+    "hands": 300000,
+    "illegal_actions": 0,
+    "index": 1,
+    "plain_se": 0.8458934668251589,
+    "sd_per_deal": 63.64176406116053,
+    "se": 0.6364176406116053,
+    "seats": 5,
+    "z": 1.757709618640285
+   }
+  ],
+  "timing": {
+   "hands_per_second": 253.59347878307412,
+   "seconds": 236.599143984
+  },
+  "z": 2.5
+ },
+ "processes": 16,
+ "reading": {
+  "agent": "b0",
+  "aivat": {
+   "bb_per_100": -3.2930966283932133,
+   "corrected_decisions": 0,
+   "minus_main": 2.3000904134836646,
+   "minus_main_se": 1.4378199420121591,
+   "se": 2.4815170538566043,
+   "unknown_decisions": 85689
+  },
+  "bb_per_100": -5.593187041876875,
+  "deals": 10000,
+  "deals_needed": 6329,
+  "gate_deals": 10000,
+  "hands": 60000,
+  "illegal_actions": 0,
+  "plain_se": 4.229467334125794,
+  "sd_per_deal": 318.2088203058026,
+  "se": 3.1820882030580258,
+  "seats": 1,
+  "z": -1.7577096186402859
+ },
+ "seed": 8301,
+ "step": "b0-one",
+ "wall_seconds": 240.47376239199997
+}

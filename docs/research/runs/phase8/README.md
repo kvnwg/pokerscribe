@@ -16,7 +16,12 @@ The calibration ran on 30 Nov 2026 (section 5, `results/calibration/`, about $6.
 rule says stop at 1,024M, a stage it reached, so no more training. **Kevin approved the gate's
 cap, $55 for its two parts together, on 30 Nov 2026** (relayed by Manager Fred; section 6).
 Both parts are built, each a `tools/cloud` job with its launch brief (section 4, "The gate in
-two parts"); neither has run.
+two parts"). **The gate ran on 30 Nov and 1 Dec 2026: part 1 passed, part 2 (G4) failed, so the
+1,024M file is not promoted** and B0 stays the six-max agent (`results/gate1/`,
+`results/gate2/`, about $12.14 of the $55). The file is ahead of B0 head to head but takes far
+less than B0 from the held-out bots; no bug was found, and about a quarter of the loss comes
+from how the bots' off-menu bets are read (`g4_diagnosis/`; `docs/research/experiments.md`,
+"G4: the diagnosis").
 
 The sizing comes from tools built for this plan and tested here: `blueprint size --players 6`
 and `blueprint bench --players 6` (`engine/crates/blueprint/README.md`), on the six-max table

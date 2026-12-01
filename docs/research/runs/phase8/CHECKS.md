@@ -17,6 +17,13 @@ can decide. Manager Fred approves each launch. The job is `tools/phase8_checks/j
 docstring has every step), the configs `checks-iterations.json` and `checks-a5.json` in this
 folder, the launch brief `LAUNCH_CHECKS.md`.
 
+**G4's result came after this was written** (1 Dec 2026, `experiments.md`, "The gate, part 2
+(G4): the result"): failed, so the 1,024M file is not promoted and B0 stays the six-max agent.
+The checks are unchanged. They compare each candidate with the 1,024M file, not with B0, so a
+pass promotes nothing past B0; on the held-out tables they measure whether longer training or
+post-processing narrows the 1,024M file's gap there. Question 3 below is about which file
+Phase 8b and Mark 4 would build on; whether they go on after G4 is Kevin's call.
+
 ## What a pass is
 
 Rule 1's shape (`CLAUDE.md`): a strength claim needs 2.5 standard errors in paired simulation,
@@ -147,7 +154,8 @@ pr/91 pr/92 pr/93 pr/94`, on 1 Dec 2026: main at `ea94224` and the open pull req
 own files: all 37 were "unused". Three picks were found and replaced: 14902 and 14906 (figures
 in another document), then 14936, Check 2's BR6 value seed at seat 5 with V = 14931 (a count in
 pull request 90's data), so V is 14971. Checked again, all unused, once pull request 82 was
-merged (main at `03693d1`). The configs use no seed twice (`derive_plan` refuses
+merged (main at `03693d1`), and once 90 and 97 were (main at `df5aff4`, with the open pull
+requests 84, 87, 88, 91 to 95 and 98). The configs use no seed twice (`derive_plan` refuses
 one, and a test checks it).
 
 | | Check 1 | Check 2 |
@@ -160,13 +168,13 @@ one, and a test checks it).
 
 ## Machines, quota and timing
 
-The project's quota is 72 vCPUs. Phase 8's gate part 2 uses 64 until it ends, then Phase 9
-Stage 1 takes 64; the Phase 7 Slumbot run uses 8 until about 8 AM EST on 2 Dec. So **the checks
-wait until the Slumbot machine is gone**, then run beside Stage 1 (64 + 8 = 72), one after the
-other, Check 1 first (it matters before C1). Not beside the gate part 2's machine unless Manager
-Fred says so: Stage 1's brief (`../phase9/LAUNCH_STAGE1.md`, the leftovers step) stops on any
-machine it doesn't name, so a check still running when the gate ends would hold Stage 1 until
-Kevin answers.
+The project's quota is 72 vCPUs. Phase 8's gate part 2 used 64 until it ended (1 Dec 2026,
+20:30 UTC; its machine and disk are deleted), and Phase 9 Stage 1 takes 64 next; the Phase 7
+Slumbot run uses 8 until about 8 AM EST on 2 Dec. So **the checks wait until the Slumbot machine
+is gone**, then run beside Stage 1 (64 + 8 = 72), one after the other, Check 1 first (it matters
+before C1). Only once Stage 1 is running, unless Manager Fred says otherwise: Stage 1's brief
+(`../phase9/LAUNCH_STAGE1.md`, the leftovers step) stops on any machine it doesn't name, so a
+check launched first would hold Stage 1 until Kevin answers.
 
 - c4a-standard-8 (8 vCPUs, 32 GB), Spot, $0.2415 an hour all in by `tools/cloud`'s count
   (the machine about $0.2138, worked out from the Spot prices of c4a-highcpu-64 and

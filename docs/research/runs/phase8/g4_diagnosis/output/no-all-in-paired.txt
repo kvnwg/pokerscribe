@@ -1,0 +1,6 @@
+heldout {"hands": 3000, "as_built": -56.1, "no_all_in_reads": -43.1, "gained": 13.0, "se": 6.7, "z": 1.93, "hands_changed": 84}
+regulars {"hands": 3000, "as_built": -42.0, "no_all_in_reads": -22.7, "gained": 19.3, "se": 5.9, "z": 3.27, "hands_changed": 92}
+switchers {"hands": 3000, "as_built": -141.8, "no_all_in_reads": -114.5, "gained": 27.4, "se": 13.2, "z": 2.08, "hands_changed": 168}
+wildcards {"hands": 3000, "as_built": -61.5, "no_all_in_reads": -45.3, "gained": 16.3, "se": 6.6, "z": 2.46, "hands_changed": 105}
+stations {"hands": 3000, "as_built": -206.5, "no_all_in_reads": -218.2, "gained": -11.8, "se": 5.4, "z": -2.19, "hands_changed": 47}
+mixed {"hands": 3000, "as_built": -67.8, "no_all_in_reads": -51.3, "gained": 16.5, "se": 7.0, "z": 2.35, "hands_changed": 106}

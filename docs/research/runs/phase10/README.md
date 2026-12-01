@@ -993,6 +993,51 @@ details):
 blueprint run from Python is unraked; they are left for later (no raked strategy file exists
 until a raked blueprint is trained).
 
+## F2 notes (Manager, 1 Dec 2026)
+
+The manager's answers to the questions F2 raised, as built (`engine/crates/oppmodel/README.md`;
+the checks in `runs/phase10/f2/README.md`). Items 1 to 4 depart from sections 1.2 and 1.5.
+
+1. **The class tree is exact Gaussian belief propagation.** Each node keeps A = (I + τ²J)⁻¹
+   (21 numbers) and b = τ²Ah (6 numbers) for the information (J, h) of the hands in its
+   subtree, instead of its own six means and 6 by 6 precision. Still 128 bytes; a read is one
+   6 by 6 product a level; a node passes τ⁻²(I - A) and τ⁻²b up to its parent. Reason: with
+   each node keeping its own block, every node on a decision's path took the full information
+   of each hand, so a hand counted once a level. On the recovery test (8 seeds of 3,000 hands)
+   the error was 1.8 times the tree's (0.25 against 0.14, RMS over the six numbers), and the
+   tree matches the exact one-node reference.
+2. **Forgetting is exponential, not a random walk** (section 1.5, item 4). The information
+   beyond the prior decays by 2^(-1/1000) a hand (a half-life of 1,000 of the player's hands),
+   applied lazily when a node is next updated; n_eff decays by the same factor. Reason: the
+   same effect on a node's weight as the walk's q, it keeps every node's A and b exact under
+   the tree, and it costs nothing at reads.
+3. **The change detector** (section 1.5, item 5): hazard 1/1,000 hands, a 15-hand window,
+   threshold 0.5. The four signals are chained (plays the hand; raises, given it plays; bets
+   or raises first after the flop; folds, given it faced a bet there and did not raise) so
+   they are independent given the rates. A change is declared once, and after a declaration
+   only runs shorter than the window are kept. Reason: taken as they come, one streak counted
+   twice, and at hazard 1/250 a steady player got 13 to 22 false changes in 3,000 hands, each
+   pulling the numbers back toward the prior. The cost: a switcher of 30 hands a style is
+   noted at 27% of its switches within 40 hands (N1).
+4. **Counts for the notes**: 64 bytes a dense node beside the nodes (75 KB heads-up, 141 KB
+   six-max), not in section 1.5's layout and not read by decisions. Reason: the notes quote
+   the player's frequencies and showdowns beside what solid play would do, and a note is
+   written only when what it quotes agrees with θ's direction.
+5. **M1 is judged against B0's three categories**, as section 1.8 says ("a count model like
+   B0's profiles"); counts that also bin raise sizes are reported, not judged.
+6. **The update's bound stays in the checks binary**: `oppmodel bench` checks M2(a)'s bounds
+   and exits with an error when one is exceeded, so F5 sees it at once. Grouping the hands
+   that share every bucket (which would cut the update's tail) waits until it is needed.
+
+**Open after F2**:
+
+- M1 and N1 are provisional (stand-in bots, the 20bb blueprint as σ* and as B): both again on
+  F1's bots and with B.
+- M1's gap to the counts with sizes: 9.5% on the held-out bots, all in the small blind's opening
+  size (every bot opens to 3 or 4 big blinds, the third of four menu sizes, and the tilt has one
+  size number, the plan's risk 4). The fix is a number per menu size at L1 and L2, a later
+  build.
+
 ## 7. Seeds
 
 None of these appear in the repository's plans, configs or `experiments.md` (checked 30 Nov 2026:

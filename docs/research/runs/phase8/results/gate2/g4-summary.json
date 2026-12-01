@@ -1,0 +1,663 @@
+{
+ "arena": {
+  "n": {
+   "deals": 10000,
+   "deals_needed": 6011,
+   "sd_per_deal": 310.1120230626433
+  },
+  "repeat": {
+   "agent": "blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps",
+   "aivat": {
+    "bb_per_100": 5.530037368410005,
+    "corrected_decisions": 87110,
+    "minus_main": -2.873616155238644,
+    "minus_main_se": 1.478708041370907,
+    "se": 2.4859540960476405,
+    "unknown_decisions": 0
+   },
+   "bb_per_100": 8.403653523648648,
+   "deals": 10000,
+   "hands": 60000,
+   "illegal_actions": 0,
+   "sd_per_deal": 315.1410756077222,
+   "se": 3.151410756077222,
+   "seed": 8351,
+   "z": 2.666632240003285
+  },
+  "run": {
+   "agent": "blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps",
+   "aivat": {
+    "bb_per_100": 2.573257498607982,
+    "corrected_decisions": 86598,
+    "minus_main": 0.0325497761355097,
+    "minus_main_se": 1.4575140878955568,
+    "se": 2.5089466628317094,
+    "unknown_decisions": 0
+   },
+   "bb_per_100": 2.540707722472473,
+   "deals": 10000,
+   "hands": 60000,
+   "illegal_actions": 0,
+   "sd_per_deal": 319.71736427231286,
+   "se": 3.1971736427231288,
+   "seed": 8301,
+   "z": 0.7946730476323068
+  },
+  "sizing": {
+   "agent": "blueprint:/var/lib/pscloud/checkpoints/strategy-1024000000.bps",
+   "aivat": {
+    "bb_per_100": 0.6509133133421424,
+    "corrected_decisions": 34485,
+    "minus_main": -2.3386558514476463,
+    "minus_main_se": 2.3667388977787525,
+    "se": 3.82571055795059,
+    "unknown_decisions": 0
+   },
+   "bb_per_100": 2.9895691647897893,
+   "deals": 4000,
+   "hands": 24000,
+   "illegal_actions": 0,
+   "sd_per_deal": 310.1120230626433,
+   "se": 4.903301613403091,
+   "seed": 8201,
+   "z": 0.6097053374440302
+  },
+  "state": "failed",
+  "z_at_least": 2.5
+ },
+ "b0": {
+  "always_wrong": {},
+  "illegal": {},
+  "instructions": 1076725
+ },
+ "bindings": {
+  "bytes": 3543728,
+  "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "python_version": "3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]",
+  "sha256": "96f84e18a853b61d62b16de93f1a7d941475a13f53cbffc7765e7edb761c0133",
+  "wall_seconds": 9.759820807000011
+ },
+ "compare_counts": {
+  "tables-8501-heldout": {
+   "differ": 4126,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 35046,
+   "unreplayable": 1
+  },
+  "tables-8501-mixed": {
+   "differ": 4000,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 34636,
+   "unreplayable": 3
+  },
+  "tables-8501-regulars": {
+   "differ": 3866,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 33255,
+   "unreplayable": 6
+  },
+  "tables-8501-stations": {
+   "differ": 4993,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 40364,
+   "unreplayable": 9
+  },
+  "tables-8501-switchers": {
+   "differ": 3960,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 34229,
+   "unreplayable": 5
+  },
+  "tables-8501-wildcards": {
+   "differ": 4053,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 34585,
+   "unreplayable": 2
+  },
+  "tables-8551-heldout": {
+   "differ": 4041,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 35138,
+   "unreplayable": 8
+  },
+  "tables-8551-regulars": {
+   "differ": 3823,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 33388,
+   "unreplayable": 7
+  },
+  "tables-8551-switchers": {
+   "differ": 3940,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 34277,
+   "unreplayable": 6
+  },
+  "tables-8551-wildcards": {
+   "differ": 4027,
+   "hands": 20004,
+   "problems": "none",
+   "strategy_decisions": 34586,
+   "unreplayable": 6
+  }
+ },
+ "complete": true,
+ "decides": "Part 2 alone decides nothing, as part 1 alone doesn't: the gate passes, and the certified file is promoted, only if part 1 (the AIVAT check, G1, G2, G3) and part 2 (G4) both pass.",
+ "format": "phase8-gate2-summary/1",
+ "g4": "failed",
+ "memory": {
+  "b0-gate": {
+   "least_available_gb": 30.699282432,
+   "peak_in_use_gb": 104.115171328
+  },
+  "b0-one": {
+   "least_available_gb": 30.648283136,
+   "peak_in_use_gb": 104.16617472
+  },
+  "b0-repeat": {
+   "least_available_gb": 30.682947584,
+   "peak_in_use_gb": 104.131506176
+  },
+  "b0-size": {
+   "least_available_gb": 30.686756864,
+   "peak_in_use_gb": 104.127696896
+  },
+  "bindings": {
+   "least_available_gb": 131.940052992,
+   "peak_in_use_gb": 2.874400768
+  },
+  "bindings-check": {
+   "least_available_gb": 132.89570304,
+   "peak_in_use_gb": 1.91875072
+  },
+  "cargo-version": {
+   "least_available_gb": 132.830687232,
+   "peak_in_use_gb": 1.983766528
+  },
+  "tables-8501-heldout": {
+   "least_available_gb": 124.95112192,
+   "peak_in_use_gb": 9.86333184
+  },
+  "tables-8501-mixed": {
+   "least_available_gb": 124.850630656,
+   "peak_in_use_gb": 9.9638272
+  },
+  "tables-8501-regulars": {
+   "least_available_gb": 124.896292864,
+   "peak_in_use_gb": 9.918160896
+  },
+  "tables-8501-stations": {
+   "least_available_gb": 124.859994112,
+   "peak_in_use_gb": 9.954463744
+  },
+  "tables-8501-switchers": {
+   "least_available_gb": 124.873408512,
+   "peak_in_use_gb": 9.941045248
+  },
+  "tables-8501-wildcards": {
+   "least_available_gb": 124.869394432,
+   "peak_in_use_gb": 9.945059328
+  },
+  "tables-8551-heldout": {
+   "least_available_gb": 124.85996544,
+   "peak_in_use_gb": 9.954492416
+  },
+  "tables-8551-regulars": {
+   "least_available_gb": 124.894560256,
+   "peak_in_use_gb": 9.9198976
+  },
+  "tables-8551-switchers": {
+   "least_available_gb": 124.891103232,
+   "peak_in_use_gb": 9.923354624
+  },
+  "tables-8551-wildcards": {
+   "least_available_gb": 124.891045888,
+   "peak_in_use_gb": 9.923411968
+  }
+ },
+ "plan": {
+  "certified": 1024000000,
+  "file": "strategy-1024000000.bps",
+  "file_bytes": 5881958696,
+  "files": [
+   16000000,
+   64000000,
+   256000000,
+   1024000000
+  ],
+  "memory": {
+   "arena_gb": 107.2,
+   "available_gb": 132.918075392,
+   "need_gb": 107.2,
+   "tables_gb": 30.2,
+   "total_gb": 134.81445376
+  },
+  "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+ },
+ "reported": {
+  "one_b0_among_five": {
+   "agent": "b0",
+   "aivat": {
+    "bb_per_100": -3.2930966283932133,
+    "corrected_decisions": 0,
+    "minus_main": 2.3000904134836646,
+    "minus_main_se": 1.4378199420121591,
+    "se": 2.4815170538566043,
+    "unknown_decisions": 85689
+   },
+   "bb_per_100": -5.593187041876875,
+   "deals": 10000,
+   "hands": 60000,
+   "illegal_actions": 0,
+   "sd_per_deal": 318.2088203058026,
+   "se": 3.1820882030580258,
+   "seed": 8301,
+   "z": -1.7577096186402859
+  },
+  "tuning_tables": {
+   "mixed": {
+    "b0": {
+     "bb_per_100": 51.32194502740391,
+     "hands": 20004,
+     "se": 7.846393369818893,
+     "z": 6.540832533940177
+    },
+    "blueprint": {
+     "bb_per_100": 12.692580024136957,
+     "hands": 20004,
+     "se": 8.953569170726876,
+     "z": 1.4176000410690452
+    },
+    "difference": {
+     "bb_per_100": -38.62936500326694,
+     "hands": 20004,
+     "se": 9.640310979792497,
+     "z": -4.00706627454651
+    },
+    "hands": 20004,
+    "hands_that_differ": 4000,
+    "luck_adjusted": {
+     "bb_per_100": -38.91704592682383,
+     "hands": 20004,
+     "se": 8.443056737810616,
+     "z": -4.609355016239708
+    },
+    "replayed_6": {
+     "bb_per_100": -36.374745249126036,
+     "hands": 20004,
+     "se": 4.273559359596491,
+     "z": -8.511580672781514
+    }
+   },
+   "stations": {
+    "b0": {
+     "bb_per_100": 83.39655631437226,
+     "hands": 20004,
+     "se": 8.593983971314604,
+     "z": 9.704062352540701
+    },
+    "blueprint": {
+     "bb_per_100": 24.60165508316876,
+     "hands": 20004,
+     "se": 13.328682957034202,
+     "z": 1.8457678948830618
+    },
+    "difference": {
+     "bb_per_100": -58.79490123120335,
+     "hands": 20004,
+     "se": 13.792528547619986,
+     "z": -4.262808014368685
+    },
+    "hands": 20004,
+    "hands_that_differ": 4993,
+    "luck_adjusted": {
+     "bb_per_100": -48.32546749299645,
+     "hands": 20004,
+     "se": 11.863963637440854,
+     "z": -4.073298685819355
+    },
+    "replayed_6": {
+     "bb_per_100": -59.620586600366366,
+     "hands": 20004,
+     "se": 6.200589634694687,
+     "z": -9.615309206525493
+    }
+   }
+  }
+ },
+ "tables": {
+  "repeat": {
+   "pooled": {
+    "bb_per_100": -40.39724862058964,
+    "hands": 80016,
+    "se": 2.316995305437699,
+    "tables": [
+     "heldout",
+     "regulars",
+     "switchers",
+     "wildcards"
+    ],
+    "z": -17.435187946122436
+   },
+   "seed": 8551,
+   "tables": {
+    "heldout": {
+     "b0": {
+      "bb_per_100": 33.58991089768695,
+      "hands": 20004,
+      "se": 6.5980283105736355,
+      "z": 5.090901299083185
+     },
+     "blueprint": {
+      "bb_per_100": 11.899151956873824,
+      "hands": 20004,
+      "se": 7.865477898745409,
+      "z": 1.5128326733677315
+     },
+     "difference": {
+      "bb_per_100": -21.69075894081305,
+      "hands": 20004,
+      "se": 8.686828329216718,
+      "z": -2.4969710599505865
+     },
+     "hands": 20004,
+     "hands_that_differ": 4041,
+     "luck_adjusted": {
+      "bb_per_100": -27.780370782751522,
+      "hands": 20004,
+      "se": 7.380452638534793,
+      "z": -3.764047023038228
+     },
+     "replayed_6": {
+      "bb_per_100": -29.72248187299057,
+      "hands": 20004,
+      "se": 3.854673273954793,
+      "z": -7.710765546283534
+     }
+    },
+    "regulars": {
+     "b0": {
+      "bb_per_100": 27.941857111659925,
+      "hands": 20004,
+      "se": 6.1981723386586065,
+      "z": 4.508080057307189
+     },
+     "blueprint": {
+      "bb_per_100": -6.900368083272655,
+      "hands": 20004,
+      "se": 7.5662807051785395,
+      "z": -0.9119894373664833
+     },
+     "difference": {
+      "bb_per_100": -34.84222519493261,
+      "hands": 20004,
+      "se": 8.611754264992554,
+      "z": -4.045891710655162
+     },
+     "hands": 20004,
+     "hands_that_differ": 3823,
+     "luck_adjusted": {
+      "bb_per_100": -32.160766687765005,
+      "hands": 20004,
+      "se": 7.86462272372768,
+      "z": -4.089295547609106
+     },
+     "replayed_6": {
+      "bb_per_100": -24.407850483568698,
+      "hands": 20004,
+      "se": 4.016236572879586,
+      "z": -6.077294014099525
+     }
+    },
+    "switchers": {
+     "b0": {
+      "bb_per_100": 82.23196637085361,
+      "hands": 20004,
+      "se": 11.57803435391406,
+      "z": 7.102411675178209
+     },
+     "blueprint": {
+      "bb_per_100": 30.246662514669097,
+      "hands": 20004,
+      "se": 13.979342486357087,
+      "z": 2.163668466109035
+     },
+     "difference": {
+      "bb_per_100": -51.98530385618447,
+      "hands": 20004,
+      "se": 15.933875527101813,
+      "z": -3.262564952748818
+     },
+     "hands": 20004,
+     "hands_that_differ": 3940,
+     "luck_adjusted": {
+      "bb_per_100": -76.39822372705896,
+      "hands": 20004,
+      "se": 12.943934598028005,
+      "z": -5.902241173151335
+     },
+     "replayed_6": {
+      "bb_per_100": -70.63455778446837,
+      "hands": 20004,
+      "se": 6.115691630986208,
+      "z": -11.549725206317824
+     }
+    },
+    "wildcards": {
+     "b0": {
+      "bb_per_100": 41.592672002749644,
+      "hands": 20004,
+      "se": 7.202377242999525,
+      "z": 5.774853301828415
+     },
+     "blueprint": {
+      "bb_per_100": 6.786188925700243,
+      "hands": 20004,
+      "se": 8.23045498867583,
+      "z": 0.8245217226796414
+     },
+     "difference": {
+      "bb_per_100": -34.806483077049414,
+      "hands": 20004,
+      "se": 9.69064652169953,
+      "z": -3.591760673460733
+     },
+     "hands": 20004,
+     "hands_that_differ": 4027,
+     "luck_adjusted": {
+      "bb_per_100": -43.113760718010454,
+      "hands": 20004,
+      "se": 7.932982301369983,
+      "z": -5.43474812877938
+     },
+     "replayed_6": {
+      "bb_per_100": -36.82410434133089,
+      "hands": 20004,
+      "se": 4.139494768318325,
+      "z": -8.895796806693568
+     }
+    }
+   }
+  },
+  "run": {
+   "pooled": {
+    "bb_per_100": -37.9140914928355,
+    "hands": 80016,
+    "se": 2.347556800131844,
+    "tables": [
+     "heldout",
+     "regulars",
+     "switchers",
+     "wildcards"
+    ],
+    "z": -16.150446920264578
+   },
+   "seed": 8501,
+   "tables": {
+    "heldout": {
+     "b0": {
+      "bb_per_100": 30.294972001723984,
+      "hands": 20004,
+      "se": 6.6362467889918975,
+      "z": 4.565076159008554
+     },
+     "blueprint": {
+      "bb_per_100": 3.367838390346025,
+      "hands": 20004,
+      "se": 7.654832507190475,
+      "z": 0.4399623880969945
+     },
+     "difference": {
+      "bb_per_100": -26.927133611377958,
+      "hands": 20004,
+      "se": 8.121559541709162,
+      "z": -3.315512676240407
+     },
+     "hands": 20004,
+     "hands_that_differ": 4126,
+     "luck_adjusted": {
+      "bb_per_100": -23.9818901827975,
+      "hands": 20004,
+      "se": 7.365892985310683,
+      "z": -3.2558021451876926
+     },
+     "replayed_6": {
+      "bb_per_100": -25.487891453710677,
+      "hands": 20004,
+      "se": 4.008924313997032,
+      "z": -6.357788139007891
+     }
+    },
+    "regulars": {
+     "b0": {
+      "bb_per_100": 26.061729394918704,
+      "hands": 20004,
+      "se": 6.906215066663045,
+      "z": 3.7736631633036075
+     },
+     "blueprint": {
+      "bb_per_100": 3.2762120005486706,
+      "hands": 20004,
+      "se": 7.402881931140229,
+      "z": 0.44255899675601773
+     },
+     "difference": {
+      "bb_per_100": -22.785517394370018,
+      "hands": 20004,
+      "se": 8.500058412784151,
+      "z": -2.6806306836786473
+     },
+     "hands": 20004,
+     "hands_that_differ": 3866,
+     "luck_adjusted": {
+      "bb_per_100": -20.52890106335506,
+      "hands": 20004,
+      "se": 7.888550106261183,
+      "z": -2.6023668211299267
+     },
+     "replayed_6": {
+      "bb_per_100": -24.46917127440699,
+      "hands": 20004,
+      "se": 4.169819557403795,
+      "z": -5.868160705170163
+     }
+    },
+    "switchers": {
+     "b0": {
+      "bb_per_100": 77.52004174477636,
+      "hands": 20004,
+      "se": 10.589195165496154,
+      "z": 7.320673623748834
+     },
+     "blueprint": {
+      "bb_per_100": 18.713496100350145,
+      "hands": 20004,
+      "se": 13.974042178613193,
+      "z": 1.339161272104254
+     },
+     "difference": {
+      "bb_per_100": -58.806545644426066,
+      "hands": 20004,
+      "se": 15.150475354928268,
+      "z": -3.8814983864712205
+     },
+     "hands": 20004,
+     "hands_that_differ": 3960,
+     "luck_adjusted": {
+      "bb_per_100": -59.56724811727231,
+      "hands": 20004,
+      "se": 12.489575053682001,
+      "z": -4.7693574730320005
+     },
+     "replayed_6": {
+      "bb_per_100": -72.90427748867064,
+      "hands": 20004,
+      "se": 6.199249127542471,
+      "z": -11.760178690797611
+     }
+    },
+    "wildcards": {
+     "b0": {
+      "bb_per_100": 49.031875819062435,
+      "hands": 20004,
+      "se": 6.794263061166739,
+      "z": 7.216658433393434
+     },
+     "blueprint": {
+      "bb_per_100": 17.62834314848425,
+      "hands": 20004,
+      "se": 7.291088341787956,
+      "z": 2.4177931088078606
+     },
+     "difference": {
+      "bb_per_100": -31.403532670578276,
+      "hands": 20004,
+      "se": 8.495970666711468,
+      "z": -3.6962854395934053
+     },
+     "hands": 20004,
+     "hands_that_differ": 4053,
+     "luck_adjusted": {
+      "bb_per_100": -27.263156463640243,
+      "hands": 20004,
+      "se": 7.835197394442956,
+      "z": -3.4795749348926925
+     },
+     "replayed_6": {
+      "bb_per_100": -28.795025754554004,
+      "hands": 20004,
+      "se": 3.9766576640424174,
+      "z": -7.2410119721703206
+     }
+    }
+   }
+  },
+  "state": "failed",
+  "z_at_least": 2.5
+ },
+ "timing": {
+  "g4-b0-gate.json": 331.590632346,
+  "g4-b0-one.json": 240.47376239199997,
+  "g4-b0-repeat.json": 343.08717624099995,
+  "g4-b0-size.json": 138.39453062,
+  "g4-bindings.json": 9.759820807000011,
+  "g4-tables-8501-heldout.json": 65.30486172400003,
+  "g4-tables-8501-mixed.json": 65.47784207999996,
+  "g4-tables-8501-regulars.json": 62.77793997899994,
+  "g4-tables-8501-stations.json": 93.74206666399994,
+  "g4-tables-8501-switchers.json": 72.11834507000003,
+  "g4-tables-8501-wildcards.json": 69.52985226999999,
+  "g4-tables-8551-heldout.json": 67.13372198600001,
+  "g4-tables-8551-regulars.json": 61.25235526200004,
+  "g4-tables-8551-switchers.json": 68.964973875,
+  "g4-tables-8551-wildcards.json": 71.048822298
+ }
+}
