@@ -4431,6 +4431,49 @@ fails without the fix:
 - Raw NashConv is reported beside NashConv / 2 in `subgame-solve`'s summary and in the
   search's solve records.
 
+## Phase 10, F2: the opponent model and its store; M1, N1, M2(a) (1 Dec 2026)
+
+Built by a worker session for Manager Fred, F2 of the approved Phase 10 plan
+(`runs/phase10/README.md`, sections 1.2, 1.3, 1.5 and 1.8): `engine/crates/oppmodel` (each
+opponent as a tilt of σ* by situation class with partial pooling, the update after every hand
+with hidden hands summed over, forgetting, a change detector, notes from fixed templates) and
+`oppmodel::Store` (128-byte nodes, dense L0 to L4, L5 in a hash table, double-buffered
+snapshots, a checksummed file). Local, $0. Rule 4: our blueprint against our own bots in our
+own arena only. Details: `runs/phase10/f2/README.md`.
+
+**M1 and N1 are provisional** (Manager Fred): stand-in bots (a Rust port of the simulator's
+`bot_decide`, not F1's) and the 20bb blueprint as σ* and as B. Open: both again on F1's bots,
+and with B.
+
+| Check | Bar | Result |
+| --- | --- | --- |
+| M1, held-out bots (provisional) | log-loss 5% below σ* and below B0-like counts, z ≥ 2.5 | Pass: 39.9% below σ* (z 61.5), 7.6% below the counts (z 9.2), 350 sessions of 500 hands |
+| M1, beside it | counts that also bin raise sizes | 9.5% worse (z -34.9), all in the small blind's opening size |
+| N1 (provisional) | confident notes agree with the oracle in direction, precision ≥ 0.90 pooled | Pass: 0.960 pooled, 0.967 held-out (0.919 and 0.930 strict); recall 0.10 to 0.22; switcher 27% of switches noted within 40 hands, no change note elsewhere on it |
+| M2(a), one thread | read p99 ≤ 1 µs, adjust ≤ 100 µs, update ≤ 5 ms, ≤ 3.8 / 7.4 MB | Pass, two runs: at most 198 ns, 53 µs, 4.4 ms (narrowly), 0.74 / 1.59 MB (six-max an estimate) |
+
+**Where it departs from the plan** (confirmed by Manager Fred): each node keeps A = (I + τ²J)⁻¹
+and b (exact Gaussian belief propagation on the class tree) instead of its own mean and
+precision, which counted each hand once a level (1.8 times the error on the recovery test);
+forgetting is exponential (half-life 1,000 hands), not a random walk; the change detector's
+signals are chained so they are independent, with one declaration per change; M1's count
+model is B0's three categories (B0 reads no sizes). Found and fixed on the way: bluffing and
+trapping notes could quote shown hands that read the other way; such notes are now dropped,
+as fold and aggression notes already were.
+
+Manager Fred confirmed the four departures and that M1 is judged against B0's categories only
+(`runs/phase10/README.md`, "F2 notes"). `oppmodel bench` now fails when an M2(a) bound is
+exceeded, so F5 sees it at once.
+
+**What it says.** The model predicts the bots far better than σ* and better than B0's
+frequencies. The update is inside its bound with little room (the plan estimated under 2 ms);
+grouping hands that share every bucket would cut it, when needed.
+
+**Open.** (1) M1 and N1 again on F1's bots and with B. (2) The 9.5% gap to counts that also
+bin raise sizes, all in the small blind's opening size: every bot opens to 3 or 4 big blinds,
+the third of four menu sizes, and one size number can't single it out (the plan's risk 4).
+The fix is a number per menu size at L1 and L2, a later build.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
