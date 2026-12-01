@@ -906,6 +906,38 @@ def test_gcs_store_reports_real_errors(tmp_path):
         GcsStore("/not/a/bucket")
 
 
+def fake_gcloud_script(tmp_path, name, cat_err, ls_err):
+    """A gcloud whose `storage cat` and `storage ls` fail with these messages."""
+    script = tmp_path / name
+    script.write_text("#!/bin/sh\n"
+                      f"case \"$2\" in cat) echo '{cat_err}' >&2;; ls) echo '{ls_err}' >&2;; esac\n"
+                      "exit 1\n")
+    script.chmod(0o755)
+    return str(script)
+
+
+def test_gcs_store_stat_trusts_only_matched_no_objects(tmp_path):
+    # PR 46 review: stat() checks a read of status.json that found nothing, and it took any
+    # answer matching _NOT_FOUND ("not found", "404") as "not listed", the same loose match that
+    # made a failed read look like a missing report on 27 Nov 2026.
+    for i, err in enumerate(["ERROR: (gcloud.storage.ls) HTTPError 404: Not Found",
+                             "ERROR: (gcloud.storage.ls) gs://b not found: 404.",
+                             "ERROR: (gcloud.storage.ls) the resource does not exist"]):
+        store = GcsStore("gs://b/runs/r",
+                         gcloud=[fake_gcloud_script(tmp_path, f"g{i}", "not found", err)])
+        with pytest.raises(sup.StoreError, match="list status.json"):
+            store.stat("status.json")
+        status, how = control.load_status(store)
+        assert status is None and how["state"] == "unknown", how
+    missing = "ERROR: (gcloud.storage.ls) One or more URLs matched no objects."
+    store = GcsStore("gs://b/runs/r",
+                     gcloud=[fake_gcloud_script(tmp_path, "g9", missing, missing)])
+    assert store.stat("status.json") is None
+    assert control.load_status(store)[1]["state"] == "missing"
+    # list() and get_bytes() keep their match: a folder or object not there yet is no error
+    assert store.list("checkpoints/") == [] and store.get_bytes("status.json") is None
+
+
 # --- gcloud commands -----------------------------------------------------------------------------
 
 def test_duration_and_times():
@@ -1023,6 +1055,29 @@ def test_decide(tmp_path):
     assert control.decide(snap(), one_zone, failed_starts=9)[0] == "start"
     anystop = make_settings(tmp_path, RESTART_ANY_STOP="true")
     assert control.decide(snap(preempted_at=None), anystop)[0] == "start"
+
+
+def test_decide_starts_nothing_while_the_report_cant_be_read(tmp_path):
+    # PR 46 review: with status.json unread, the cost leaves out everything the reports
+    # counted, so a start or a new machine on that poll got --max-run-duration for budget
+    # already spent. It waits for a read instead.
+    s = make_settings(tmp_path)
+    for st in ("unreadable", "unknown"):
+        r = read(st, 4000.0 if st == "unreadable" else None)
+        for sn in (snap(status_read=r), snap(instance=None, status_read=r),
+                   snap(status_read=r, cost=39.9)):
+            action, why = control.decide(sn, s)
+            assert action == "wait" and "not starting a machine" in why, (st, action, why)
+        assert control.decide(snap(status_read=r), s, failed_starts=9)[0] == "wait"
+    assert control.decide(snap(status_read=read("missing")), s)[0] == "start"
+    assert control.decide(snap(status_read=read("ok")), s)[0] == "start"
+    assert control.decide(snap(instance=None, status_read=read("missing")), s)[0] == "create"
+    # what comes first is unchanged: a finished run, a stop, a running machine
+    running = {"name": "x", "zone": "us-central1-a", "status": "RUNNING"}
+    r = read("unknown")
+    assert control.decide(snap(status_read=r, stop_requested=True), s)[0] == "finished"
+    assert control.decide(snap(status_read=r, state={"state": "done"}), s)[0] == "finished"
+    assert control.decide(snap(status_read=r, instance=running), s)[0] == "wait"
 
 
 # --- the bundle ----------------------------------------------------------------------------------
