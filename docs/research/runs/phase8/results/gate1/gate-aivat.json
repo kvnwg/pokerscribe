@@ -1,0 +1,23 @@
+{
+ "agreement": {
+  "aivat_minus_main": -2.327259555942196,
+  "corrected_decisions": 448214,
+  "illegal_actions": 0,
+  "passes": false,
+  "se": 1.1017906547171212,
+  "unexplained_decisions": 0,
+  "unknown_decisions": 0
+ },
+ "deals": 96000,
+ "identical": {
+  "bb_per_100": -1.2457558934185966,
+  "corrected_decisions": 175664,
+  "illegal_actions": 0,
+  "passes": true,
+  "se": 1.618003857226815,
+  "unexplained_decisions": 0,
+  "unknown_decisions": 0
+ },
+ "measure": "main",
+ "within_se": 2.0
+}

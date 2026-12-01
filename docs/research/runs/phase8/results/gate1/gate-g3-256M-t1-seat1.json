@@ -1,0 +1,78 @@
+{
+ "file": 256000000,
+ "hands": 1000000,
+ "iterations_per_second": 2082185.0287358074,
+ "respond": {
+  "command": "respond",
+  "info_sets": 1384710084,
+  "iterations": 1250234239,
+  "linear": null,
+  "nodes_per_second": 488952905.77305603,
+  "peak_resident_bytes": 24343080960,
+  "prepare_seconds": 4.175423076,
+  "response": "/var/lib/pscloud/checkpoints/gate/br6/response.bps",
+  "response_bytes": 5881958621,
+  "seat": 1,
+  "seed": 1,
+  "strategy": "/var/lib/pscloud/checkpoints/strategy-256000000.bps",
+  "threads": 64,
+  "train_seconds": 600.443390835,
+  "value": null,
+  "visited": 24984400
+ },
+ "respond_peak_resident_bytes": 24343080960,
+ "respond_wall_seconds": 613.23509896,
+ "seat": 1,
+ "seconds": 600,
+ "train_seed": 1,
+ "value": {
+  "command": "respond-value",
+  "response": "/var/lib/pscloud/checkpoints/gate/br6/response.bps",
+  "seat": 1,
+  "seconds": 0.102228479,
+  "seed": 8402,
+  "strategy": "/var/lib/pscloud/checkpoints/strategy-256000000.bps",
+  "value": {
+   "bb_per_100": -9.431325999999999,
+   "by_seat": [
+    [
+     0.0,
+     null,
+     0
+    ],
+    [
+     -9.431325999999999,
+     1.3895797385165534,
+     1000000
+    ],
+    [
+     0.0,
+     null,
+     0
+    ],
+    [
+     0.0,
+     null,
+     0
+    ],
+    [
+     0.0,
+     null,
+     0
+    ],
+    [
+     0.0,
+     null,
+     0
+    ]
+   ],
+   "hands": 1000000,
+   "std_err": 1.3895797385165534
+  }
+ },
+ "value_bb_per_100": -9.431325999999999,
+ "value_peak_resident_bytes": 12314177536,
+ "value_se": 1.3895797385165534,
+ "value_seed": 8402,
+ "value_wall_seconds": 5.102018490999399
+}

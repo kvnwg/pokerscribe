@@ -1,0 +1,90 @@
+{
+ "config": {
+  "aivat_check": {
+   "agreement": {
+    "against": 64000000,
+    "deals": 50000,
+    "file": 256000000,
+    "seed": 8651
+   },
+   "identical": {
+    "deals": 20000,
+    "file": 64000000,
+    "seed": 8601
+   },
+   "within_se": 2.0
+  },
+  "arena": {
+   "threads": 0
+  },
+  "checkpoints": {
+   "certified": 1024000000,
+   "every": 4,
+   "files": [
+    16000000,
+    64000000,
+    256000000,
+    1024000000
+   ],
+   "first": 16000000,
+   "middle": 256000000,
+   "stop_change": 0.08
+  },
+  "format": "phase8-gate1/1",
+  "g1": {
+   "repeat_seed": 8151,
+   "seed": 8101,
+   "z": 2.5
+  },
+  "g2": {
+   "repeat_seed": 8151,
+   "seed": 8101,
+   "z": -2.5
+  },
+  "g3": {
+   "hands": 1000000,
+   "hands_rule": {
+    "at": 1000000,
+    "round_to": 1000000,
+    "target_se": 2.0
+   },
+   "repeat_train_seed": 2,
+   "repeat_value_seed": 8451,
+   "seats": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "seconds": 600,
+   "threads": 0,
+   "train_seed": 1,
+   "value_seed": 8401,
+   "z": 2.5
+  },
+  "inputs": {
+   "br6": "/opt/pscloud/bundle/files/calibration-br6.json",
+   "sizing": "/opt/pscloud/bundle/files/calibration-arena-sizing.json",
+   "stages": "/opt/pscloud/bundle/files/stages.jsonl"
+  },
+  "reversed": {
+   "seed": 8101
+  },
+  "sizing": {
+   "against": 16000000,
+   "at_least": 20000,
+   "deals": 4000,
+   "deals_on_aivat": 46000,
+   "deals_on_main": 96000,
+   "edge": 3.0,
+   "file": 64000000,
+   "round_to": 1000,
+   "seed": 8001,
+   "z": 2.5
+  }
+ },
+ "fingerprint": "e5c45635d74cd69b",
+ "started_at": 1796055480.7176447
+}

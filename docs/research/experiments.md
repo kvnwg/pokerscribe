@@ -4048,6 +4048,31 @@ the $55. Tested: 15 tests in `tools/phase8_gate/tests/test_g4.py`, one of them t
 and the real commands from a copy of what tools/cloud ships, and a settings test in
 `tools/cloud/tests`. Nothing launched and nothing spent.
 
+### The gate, part 1: the result (30 Nov 2026)
+
+Run `six-lean-1-gate1` from Kevin's Mac (`runs/phase8/LAUNCH_GATE1.md`, launched from a separate
+worktree of main at 36e4f24 so the Slumbot run's folder stayed untouched): one c4a-highcpu-64
+Spot machine, about 16:15 to 21:29 UTC, no crash, no preemption, no restart, $8.05 of the $15
+cap (the gate's $55 in all). Machine and disk deleted; the bucket keeps the run's folder. Files:
+`runs/phase8/results/gate1/` (the job's JSON, `gate-summary.md`, `recover.log` with the bucket
+name replaced).
+
+**Part 1: passed** (G1, G2 and G3, each in the run and the repeat). Part 1 alone decides
+nothing: the 1,024M file is promoted only if part 2 (G4) passes too.
+
+- **The AIVAT check**: identical agents -1.25 ± 1.62 bb/100 (passes); agreement, AIVAT minus
+  plain, -2.33 ± 1.10 (fails). So the gate reads the plain figure on 96,000 deals, as
+  pre-registered; AIVAT is reported beside it and agrees in every match.
+- **G1** (1,024M among five 16M): +21.90 ± 1.16 (z +18.88), repeat +17.98 ± 1.15 (z +15.61).
+- **G2** (each file among five of the one before): 64M +19.88 and +16.19; 256M +8.07 and +7.01;
+  1,024M +3.45 ± 0.99 (z +3.49) and +3.02 ± 0.96 (z +3.14). None loses; the gains shrink as
+  training converges.
+- **Reported**: 16M among five 1,024M, -21.85 ± 1.13.
+- **G3** (BR6, 1M hands a seat, mean of six seats): against 16M 115.74 ± 0.96 and 115.69 ±
+  0.96; against 1,024M 6.09 ± 0.49 and 5.56 ± 0.49; against 256M (reported) 13.91 ± 0.55.
+  First minus last +109.65 ± 1.08 (z +101.8) and +110.13 ± 1.08 (z +102.4), bar 2.69.
+- **Time and memory**: the matches 94 s in all; 30 BR6 seats at 618 s each; peak 25.6 GB.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
