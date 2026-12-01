@@ -30,8 +30,8 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 
 - **Mark names** (Kevin, 1 Dec): Mark 0 B0; Mark 1 heads-up blueprint it512M; Mark 2 heads-up
   search S; Mark 3 six-max 1,024M blueprint; Mark 4 six-max search (8b); Mark 5 value networks
-  (Phase 9); Mark 6 the Phase 10 features. Kevin's explainer page:
-  https://claude.ai/artifact/MRx4HV88mUgCqYjneH3iqW (private to him).
+  (Phase 9); Mark 6 the Phase 10 features. Kevin has a private explainer page of them
+  (an Artifact, 1 Dec).
 - **Done before:** Phase 6 gate (it512M, PR 47); Phase 7 first condition (+20.88 ± 3.94 AIVAT,
   repeated); Phase 7 checks run ($25.64); Phase 8 calibration ($6.75, PR 74). Details in
   `experiments.md`.
