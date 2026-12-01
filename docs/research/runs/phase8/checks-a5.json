@@ -1,0 +1,15 @@
+{
+ "format": "phase8-checks/1",
+ "kind": "a5",
+ "inputs": {"stages": "/opt/pscloud/bundle/files/stages.jsonl", "gate_plan": "/opt/pscloud/bundle/files/gate1/gate-plan.json", "br6": ["/opt/pscloud/bundle/files/gate1/gate-g3-1024M-t1-seat0.json", "/opt/pscloud/bundle/files/gate1/gate-g3-1024M-t1-seat1.json", "/opt/pscloud/bundle/files/gate1/gate-g3-1024M-t1-seat2.json", "/opt/pscloud/bundle/files/gate1/gate-g3-1024M-t1-seat3.json", "/opt/pscloud/bundle/files/gate1/gate-g3-1024M-t1-seat4.json", "/opt/pscloud/bundle/files/gate1/gate-g3-1024M-t1-seat5.json"]},
+ "base": 1024000000,
+ "candidates": ["threshold:0.05", "threshold:0.1", "threshold:0.15", "purify"],
+ "agent": "blueprint:{file}",
+ "scripts": {"compare": "tools/compare.py"},
+ "bindings": {"source": "/opt/pscloud/src/engine", "cargo": "/opt/pscloud/rust/cargo/bin/cargo", "env": {"CARGO_HOME": "/opt/pscloud/rust/cargo", "RUSTUP_HOME": "/opt/pscloud/rust/rustup"}, "target_dir": null, "package": "py", "features": "python", "library": "libpokerscribe_engine.so", "module": "pokerscribe_engine.abi3.so"},
+ "memory": {"meminfo": "/proc/meminfo", "need_gb": 26.0},
+ "selection": {"deals": 500000, "seed": 14501},
+ "arena": {"deals": 3000000, "seed": 14601, "repeat_seed": 14651, "z": 2.5, "threads": null},
+ "tables": {"hands": 100000, "jobs": 8, "judged": ["heldout", "regulars", "switchers", "wildcards"], "seed": 14701, "repeat_seed": 14751, "z": 2.5},
+ "br6": {"part1_train_seed": 1, "part1_seconds": 600, "divide": 6, "round_to": 1000000, "iterations": [460000000, 199000000, 254000000, 482000000, 470000000, 459000000], "seats": [0, 1, 2, 3, 4, 5], "hands": 1000000, "threads": null, "train_seed": 14801, "repeat_train_seed": 14851, "value_seed": 14971, "repeat_value_seed": 14961}
+}
