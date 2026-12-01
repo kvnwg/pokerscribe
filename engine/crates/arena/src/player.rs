@@ -3,7 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use nlhe::{Action, Card, Chips, Config, LegalActions, Move, Rng, State, Street};
+use nlhe::{Action, Card, Chips, Config, LegalActions, Move, Rake, Rng, State, Street};
 
 use crate::mix;
 
@@ -77,6 +77,7 @@ pub struct View<'a> {
     hole: [Card; 2],
     seed: u64,
     net: Option<i64>,
+    rake: Rake,
 }
 
 impl<'a> View<'a> {
@@ -90,7 +91,14 @@ impl<'a> View<'a> {
             hole: state.hole_cards(seat),
             seed,
             net: None,
+            rake: Rake::NONE,
         }
+    }
+
+    /// The same view at a table where the house takes `rake` (Phase 10).
+    pub fn with_rake(mut self, rake: Rake) -> View<'a> {
+        self.rake = rake;
+        self
     }
 
     pub(crate) fn finished(state: &'a State, seat: usize, seed: u64, net: i64) -> View<'a> {
@@ -190,6 +198,10 @@ impl<'a> View<'a> {
     }
     pub fn ante(&self) -> Chips {
         self.state.ante()
+    }
+    /// What the house takes from each hand, in chips (Phase 10; none by default).
+    pub fn rake(&self) -> Rake {
+        self.rake
     }
     /// Each seat's stack before the blinds.
     pub fn starting_stacks(&self) -> &'a [Chips] {
