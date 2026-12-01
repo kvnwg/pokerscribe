@@ -26,6 +26,7 @@ use rayon::prelude::*;
 use crate::exploit::{exploitability_share, strategy_values, Policy, Strategy};
 use crate::game::Game;
 use crate::tree::{NodeId, NodeKind};
+use crate::warm::{WarmRegrets, WarmStart};
 
 pub const DCFR_ALPHA: f64 = 1.5;
 pub const DCFR_BETA: f64 = 0.0;
@@ -732,10 +733,9 @@ impl<'a, F: Store> Solver<'a, F> {
         self.iterations += 1;
         let t = self.iterations as f64;
         let (keep_positive, keep_negative) = self.method.keep(self.iterations);
-        let game = self.game;
         for player in 0..2 {
             let update = Update {
-                game,
+                game: self.game,
                 player,
                 weight: t.powf(self.method.gamma),
                 keep_positive,
@@ -743,42 +743,205 @@ impl<'a, F: Store> Solver<'a, F> {
                 floor: self.method.floor,
                 river_depth: self.depth, // a river branch is never deeper than the whole tree
             };
-            let opp_reach = &game.weights[1 - player];
-            let (own_reach, out) = (&self.ones[player], &mut self.root_values[player]);
-            if self.parallel && !self.dealt.is_empty() {
-                let mut note = Rivers::Note(&mut self.dealt);
-                update.walk(
-                    0,
-                    &mut self.data,
-                    opp_reach,
-                    own_reach,
-                    out,
-                    &mut self.scratch,
-                    &mut note,
+            self.run(&update);
+        }
+    }
+
+    /// One player's update: a walk of the whole tree (on a turn spot with `parallel`, the
+    /// turn's nodes, every river card at once, then the turn's nodes again).
+    fn run(&mut self, update: &Update) {
+        let game = self.game;
+        let player = update.player;
+        let opp_reach = &game.weights[1 - player];
+        let (own_reach, out) = (&self.ones[player], &mut self.root_values[player]);
+        if self.parallel && !self.dealt.is_empty() {
+            let mut note = Rivers::Note(&mut self.dealt);
+            update.walk(
+                0,
+                &mut self.data,
+                opp_reach,
+                own_reach,
+                out,
+                &mut self.scratch,
+                &mut note,
+            );
+            update.rivers(&mut self.data, &mut self.dealt);
+            let mut known = Rivers::Known(&self.dealt);
+            update.walk(
+                0,
+                &mut self.data,
+                opp_reach,
+                own_reach,
+                out,
+                &mut self.scratch,
+                &mut known,
+            );
+        } else {
+            update.walk(
+                0,
+                &mut self.data,
+                opp_reach,
+                own_reach,
+                out,
+                &mut self.scratch,
+                &mut Rivers::Inline,
+            );
+        }
+    }
+
+    /// Starts the solve from a strategy σ instead of from nothing (A3(c) of
+    /// `docs/research/IDEAS.md`), as Brown and Sandholm's strategy-based warm start (2016):
+    /// the solver is set as if σ had been played for `warm.iterations` iterations, `T`,
+    /// with the same values each time. At each node σ covers, the strategy sum is the sum
+    /// of those `T` iterations' weights times the player's reach under σ times σ, and the
+    /// regrets are `T` times σ's instantaneous regrets against the other player's σ
+    /// (floored at 0 for the CFR+ family; a predictive method's prediction is σ's
+    /// instantaneous regrets, or nothing with [`WarmRegrets::Strategy`], so that the first
+    /// iteration plays σ). The nodes σ doesn't cover start from nothing (they play
+    /// evenly while σ's values are worked out). The iteration count starts at `T`, so the
+    /// discounts and weights carry on from there. Costs about one iteration.
+    ///
+    /// Panics when called after an iteration, or when a strategy doesn't fit its node.
+    pub fn warm_start(&mut self, warm: &WarmStart) {
+        assert_eq!(self.iterations, 0, "a warm start comes before the first iteration");
+        let t = warm.iterations;
+        if t == 0 {
+            return;
+        }
+        let game = self.game;
+        let nodes = &game.tree.nodes;
+        // The nodes σ covers (and the solver updates): their regrets are set to σ, so that
+        // regret matching plays σ while its values are worked out.
+        let covered: Vec<bool> = (0..nodes.len())
+            .map(|id| {
+                nodes[id].player().is_some()
+                    && game.frozen_at(id).is_none()
+                    && warm.probs.get(id).is_some_and(|p| !p.is_empty())
+            })
+            .collect();
+        // σ where it is known, evenly elsewhere (regrets 0): at every node, or only at one
+        // player's.
+        let play_sigma = |data: &mut [NodeData<F>], player: Option<usize>| {
+            for (id, node) in nodes.iter().enumerate() {
+                let Some(owner) = node.player() else { continue };
+                if player.is_some_and(|p| p != owner) || game.frozen_at(id).is_some() {
+                    continue;
+                }
+                let d = &mut data[id];
+                d.prediction.iter_mut().for_each(|m| *m = F::default());
+                if !covered[id] {
+                    d.regret.iter_mut().for_each(|r| *r = F::default());
+                    continue;
+                }
+                let p = &warm.probs[id];
+                assert_eq!(
+                    p.len(),
+                    d.regret.len(),
+                    "node {id}: a warm strategy has one row per combo and one entry per action"
                 );
-                update.rivers(&mut self.data, &mut self.dealt);
-                let mut known = Rivers::Known(&self.dealt);
-                update.walk(
-                    0,
-                    &mut self.data,
-                    opp_reach,
-                    own_reach,
-                    out,
-                    &mut self.scratch,
-                    &mut known,
-                );
-            } else {
-                update.walk(
-                    0,
-                    &mut self.data,
-                    opp_reach,
-                    own_reach,
-                    out,
-                    &mut self.scratch,
-                    &mut Rivers::Inline,
-                );
+                let mut cols = vec![0.0; p.len()];
+                to_action_major(p, node.actions().len(), &mut cols);
+                for (r, &x) in d.regret.iter_mut().zip(&cols) {
+                    *r = F::put(x);
+                }
+            }
+        };
+        play_sigma(&mut self.data, None);
+        // σ's instantaneous regrets, both players against σ: an update that keeps nothing
+        // of the old regrets leaves them in the regrets, and adds the weight of `T`
+        // iterations to the strategy sums. OOP's are put aside, and σ played again, while
+        // IP's are worked out.
+        let weight: f64 = (1..=t)
+            .map(|s| (s as f64).powf(self.method.gamma))
+            .sum();
+        let depth = self.depth;
+        let probe = |player| Update {
+            game,
+            player,
+            weight,
+            keep_positive: 0.0,
+            keep_negative: 0.0,
+            floor: false,
+            river_depth: depth,
+        };
+        self.run(&probe(0));
+        let oop: Vec<(Vec<F>, Vec<F>)> = self
+            .data
+            .iter()
+            .zip(nodes)
+            .map(|(d, node)| match node.player() {
+                Some(0) => (d.regret.clone(), d.prediction.clone()),
+                _ => (Vec::new(), Vec::new()),
+            })
+            .collect();
+        play_sigma(&mut self.data, Some(0));
+        self.run(&probe(1));
+        for (id, (regret, prediction)) in oop.into_iter().enumerate() {
+            if nodes[id].player() == Some(0) {
+                self.data[id].regret = regret;
+                self.data[id].prediction = prediction;
             }
         }
+        // T times the instantaneous regrets where σ is known; nothing elsewhere.
+        let scale = t as f64;
+        for (id, d) in self.data.iter_mut().enumerate() {
+            if nodes[id].player().is_none() || game.frozen_at(id).is_some() {
+                continue;
+            }
+            if !warm.average {
+                d.strategy_sum.iter_mut().for_each(|s| *s = F::default());
+            }
+            if covered[id] {
+                let k = nodes[id].actions().len();
+                let n = d.regret.len() / k;
+                let sigma = &warm.probs[id];
+                for h in 0..n {
+                    let rho: f64 = (0..k).map(|a| d.regret[a * n + h].get().abs()).sum();
+                    for a in 0..k {
+                        let r = d.regret[a * n + h].get();
+                        let s = sigma[h * k + a];
+                        let x = match warm.regrets {
+                            WarmRegrets::Values => scale * r,
+                            WarmRegrets::Strategy(lambda) if s > 0.0 => lambda * scale * rho * s,
+                            WarmRegrets::Strategy(_) => scale * r,
+                            WarmRegrets::Transfer(c) => c * warm.carried[id][h * k + a],
+                        };
+                        d.regret[a * n + h] = F::put(if self.method.floor { x.max(0.0) } else { x });
+                    }
+                }
+                // Played on its own, the prediction would turn the first strategy away from
+                // σ: the strategy form starts it at nothing, as a cold solve does.
+                if matches!(warm.regrets, WarmRegrets::Strategy(_)) {
+                    d.prediction.iter_mut().for_each(|m| *m = F::default());
+                }
+            } else {
+                d.regret.iter_mut().for_each(|r| *r = F::default());
+                d.strategy_sum.iter_mut().for_each(|s| *s = F::default());
+                d.prediction.iter_mut().for_each(|m| *m = F::default());
+            }
+        }
+        self.iterations = if warm.count { t } else { 0 };
+    }
+
+    /// The regrets at every decision node, `[combo][action]` (empty elsewhere): what a
+    /// warm start that carries them over needs ([`WarmStart::transferred`]).
+    pub fn regrets(&self) -> Vec<Vec<f64>> {
+        self.game
+            .tree
+            .nodes
+            .iter()
+            .zip(&self.data)
+            .map(|(node, d)| {
+                let k = node.actions().len();
+                if node.player().is_none() || k == 0 {
+                    return Vec::new();
+                }
+                let cols: Vec<f64> = d.regret.iter().map(|r| r.get()).collect();
+                let mut out = vec![0.0; cols.len()];
+                to_combo_major(&cols, k, &mut out);
+                out
+            })
+            .collect()
     }
 
     /// The average strategy at every decision node. A combo that never reached a node by
@@ -963,6 +1126,20 @@ pub fn solve(game: &Game, config: &SolveConfig) -> Solution {
 /// same either way (the average's exploitability against the target); the exploitability,
 /// values and trace's last entry are those of the strategy handed back.
 pub fn solve_as(game: &Game, config: &SolveConfig, play: Play) -> Solution {
+    solve_warm(game, config, play, None)
+}
+
+/// [`solve_as`], started from `warm` when one is given ([`Solver::warm_start`], A3(c)).
+/// The iterations counted (against `max_iterations`, in the trace and in the solution)
+/// are the ones run, not the ones the warm start counts for; a warm solve checks its
+/// exploitability after its first iteration (the warm strategy may already be close), then
+/// as a cold one does. Without `warm` it is [`solve_as`] exactly.
+pub fn solve_warm(
+    game: &Game,
+    config: &SolveConfig,
+    play: Play,
+    warm: Option<&WarmStart>,
+) -> Solution {
     assert!(
         config.target_exploitability > 0.0
             || config.max_iterations.is_some()
@@ -974,16 +1151,22 @@ pub fn solve_as(game: &Game, config: &SolveConfig, play: Play) -> Solution {
             .num_threads(config.threads)
             .build()
         {
-            return pool.install(|| solve_here(game, config, true, play));
+            return pool.install(|| solve_here(game, config, true, play, warm));
         }
     }
-    solve_here(game, config, false, play)
+    solve_here(game, config, false, play, warm)
 }
 
-fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> Solution {
+fn solve_here(
+    game: &Game,
+    config: &SolveConfig,
+    parallel: bool,
+    play: Play,
+    warm: Option<&WarmStart>,
+) -> Solution {
     match config.precision {
-        Precision::F64 => solve_stored::<f64>(game, config, parallel, play),
-        Precision::F32 => solve_stored::<f32>(game, config, parallel, play),
+        Precision::F64 => solve_stored::<f64>(game, config, parallel, play, warm),
+        Precision::F32 => solve_stored::<f32>(game, config, parallel, play, warm),
     }
 }
 
@@ -992,14 +1175,22 @@ fn solve_stored<F: Store>(
     config: &SolveConfig,
     parallel: bool,
     play: Play,
+    warm: Option<&WarmStart>,
 ) -> Solution {
     let start = Instant::now();
     let ms = |since: Instant| since.elapsed().as_secs_f64() * 1000.0;
     let mut solver = Solver::<F>::stored(game, config.method);
     solver.parallel = parallel;
+    let mut next_check = FIRST_CHECK;
+    if let Some(w) = warm.filter(|w| w.iterations > 0) {
+        solver.warm_start(w);
+        next_check = 1;
+    }
+    // Iterations run in this solve (a cold solve's iteration count).
+    let skip = solver.iterations;
+    let ran = |s: &Solver<F>| s.iterations - skip;
     let target = config.target_exploitability;
     let mut trace = Vec::new();
-    let mut next_check = FIRST_CHECK;
     let mut spent_iterating = 0.0;
     let mut last: Option<f64>;
     loop {
@@ -1007,16 +1198,13 @@ fn solve_stored<F: Store>(
         solver.iterate();
         spent_iterating += ms(t0);
         last = None;
-        if config
-            .max_iterations
-            .is_some_and(|m| solver.iterations >= m)
-        {
+        if config.max_iterations.is_some_and(|m| ran(&solver) >= m) {
             break;
         }
-        if target > 0.0 && solver.iterations >= next_check {
-            next_check = next_check_after(solver.iterations);
+        if target > 0.0 && ran(&solver) >= next_check {
+            next_check = next_check_after(ran(&solver));
             let e = solver.exploitability();
-            trace.push((solver.iterations, 100.0 * e));
+            trace.push((ran(&solver), 100.0 * e));
             last = Some(e);
             if e <= target {
                 break;
@@ -1024,7 +1212,7 @@ fn solve_stored<F: Store>(
         }
         // Another iteration, then the last check (about one more), must still fit.
         if let Some(budget) = config.time_ms {
-            if ms(start) + 3.0 * spent_iterating / solver.iterations as f64 > budget {
+            if ms(start) + 3.0 * spent_iterating / ran(&solver) as f64 > budget {
                 break;
             }
         }
@@ -1032,11 +1220,11 @@ fn solve_stored<F: Store>(
     if play == Play::Final {
         let strategy = solver.current();
         let exploitability = exploitability_share(game, &strategy, parallel);
-        trace.push((solver.iterations, 100.0 * exploitability));
+        trace.push((ran(&solver), 100.0 * exploitability));
         let values = strategy_values(game, &strategy, parallel);
         return Solution {
             strategy,
-            iterations: solver.iterations,
+            iterations: ran(&solver),
             elapsed_ms: ms(start),
             exploitability,
             trace,
@@ -1046,14 +1234,14 @@ fn solve_stored<F: Store>(
     }
     let exploitability = last.unwrap_or_else(|| {
         let e = solver.exploitability();
-        trace.push((solver.iterations, 100.0 * e));
+        trace.push((ran(&solver), 100.0 * e));
         e
     });
     let strategy = solver.average();
     let elapsed_ms = ms(start);
     Solution {
         strategy,
-        iterations: solver.iterations,
+        iterations: ran(&solver),
         elapsed_ms,
         exploitability,
         trace,
@@ -1066,6 +1254,7 @@ fn solve_stored<F: Store>(
 mod tests {
     use super::*;
     use crate::game::tests::wide_spot;
+    use crate::tree::Action;
 
     #[test]
     fn methods_are_read_by_name_with_their_parameters() {
@@ -1161,5 +1350,132 @@ mod tests {
                 assert!(solver.exploitability() < early, "{street} {method:?}");
             }
         }
+    }
+
+    fn config(target: f64) -> SolveConfig {
+        SolveConfig {
+            target_exploitability: target,
+            max_iterations: Some(2_000),
+            ..SolveConfig::default()
+        }
+    }
+
+    /// A warm start counting for 0 iterations, or none, is the cold solve to the last bit.
+    #[test]
+    fn a_warm_start_of_no_iterations_is_the_cold_solve() {
+        let game = Game::new(wide_spot("river")).unwrap();
+        let cold = solve(&game, &config(0.005));
+        let some = solve(&game, &config(0.02));
+        let zero = WarmStart::mapped(&game, &some.strategy, &game, 0);
+        for warm in [None, Some(&zero)] {
+            let s = solve_warm(&game, &config(0.005), Play::Average, warm);
+            assert_eq!(s.iterations, cold.iterations);
+            assert_eq!(s.trace, cold.trace);
+            assert_eq!(s.strategy.probs, cold.strategy.probs);
+        }
+    }
+
+    /// Carried over to the same game, a strategy is itself. Brown and Sandholm's warm start
+    /// sets the average to it and the iteration count to `T`; the default one plays it
+    /// (regret matching gives it back) and starts the count at 0. Neither leaves a
+    /// negative regret for the CFR+ family.
+    #[test]
+    fn a_warm_start_plays_or_averages_its_strategy() {
+        for street in ["river", "turn"] {
+            let game = Game::new(wide_spot(street)).unwrap();
+            let some = solve(&game, &config(0.01));
+            let warm = WarmStart::mapped(&game, &some.strategy, &game, 25);
+            for (id, node) in game.tree.nodes.iter().enumerate() {
+                match node.player() {
+                    Some(_) => assert_eq!(warm.probs[id], some.strategy.probs[id], "{street} {id}"),
+                    None => assert!(warm.probs[id].is_empty()),
+                }
+            }
+            let brown = WarmStart {
+                regrets: WarmRegrets::Values,
+                average: true,
+                count: true,
+                ..warm.clone()
+            };
+            let k = game.tree.nodes[0].actions().len();
+            for method in [Method::DCFR, Method::DCFR_PLUS, Method::PCFR_PLUS] {
+                let mut solver = Solver::with_method(&game, method);
+                solver.warm_start(&brown);
+                assert_eq!(solver.iterations, 25);
+                let average = solver.average();
+                for (a, b) in average.probs[0].iter().zip(&some.strategy.probs[0]) {
+                    assert!((a - b).abs() < 1e-12, "{street} {method:?}: {a} {b}");
+                }
+                let floored = |s: &Solver| s.data.iter().all(|d| d.regret.iter().all(|&r| r >= 0.0));
+                assert!(!method.floor || floored(&solver), "{street} {method:?}");
+
+                let mut solver = Solver::with_method(&game, method);
+                solver.warm_start(&warm);
+                assert_eq!(solver.iterations, 0);
+                let current = solver.current();
+                let rows = current.probs[0].chunks_exact(k).zip(some.strategy.probs[0].chunks_exact(k));
+                for (now, sigma) in rows {
+                    if sigma.iter().all(|&p| p > 0.0) {
+                        let even = now.iter().all(|&p| p == 1.0 / k as f64);
+                        let same = now.iter().zip(sigma).all(|(a, b)| (a - b).abs() < 1e-9);
+                        assert!(same || even, "{street} {method:?}: {now:?} {sigma:?}");
+                    }
+                }
+                assert!(!method.floor || floored(&solver), "{street} {method:?}");
+            }
+        }
+    }
+
+    /// Started from a good strategy of the same game, a solve to a target takes fewer
+    /// iterations than a cold one, and gets there.
+    #[test]
+    fn a_warm_start_from_a_good_strategy_needs_fewer_iterations() {
+        for street in ["river", "turn"] {
+            let game = Game::new(wide_spot(street)).unwrap();
+            let before = solve(&game, &config(0.003));
+            let warm = WarmStart::mapped(&game, &before.strategy, &game, before.iterations);
+            for precision in [Precision::F64, Precision::F32] {
+                let c = SolveConfig { precision, ..config(0.002) };
+                let cold = solve(&game, &c);
+                let hot = solve_warm(&game, &c, Play::Average, Some(&warm));
+                assert!(hot.converged && cold.converged, "{street}");
+                assert!(
+                    hot.iterations < cold.iterations,
+                    "{street} {precision:?}: warm {} cold {}",
+                    hot.iterations,
+                    cold.iterations
+                );
+            }
+        }
+    }
+
+    /// Nodes below an action the strategy doesn't have start from nothing, and the action
+    /// itself starts at 0.
+    #[test]
+    fn a_warm_start_maps_nodes_by_their_actions() {
+        let mut small = wide_spot("river");
+        small.sizes[crate::spot::IP].bets = vec![0.75];
+        let from = Game::new(small).unwrap();
+        let game = Game::new(wide_spot("river")).unwrap();
+        let s = solve(&from, &config(0.01));
+        let warm = WarmStart::mapped(&from, &s.strategy, &game, 10);
+        let mut cold = 0;
+        for (id, node) in game.tree.nodes.iter().enumerate() {
+            if node.player().is_none() {
+                continue;
+            }
+            let below_new_bet = node.key.split(' ').nth(1) == Some("b50");
+            assert_eq!(warm.probs[id].is_empty(), below_new_bet, "{}", node.key);
+            cold += below_new_bet as usize;
+            if node.key == "x" {
+                // IP after a check: check, bet 50 (new: 0), all in
+                let k = node.actions().len();
+                let b = node.actions().iter().position(|a| *a == Action::Bet(50.0)).unwrap();
+                assert!(warm.probs[id].chunks_exact(k).all(|row| row[b] == 0.0));
+            }
+        }
+        assert!(cold > 0);
+        let hot = solve_warm(&game, &config(0.002), Play::Average, Some(&warm));
+        assert!(hot.converged);
     }
 }
