@@ -2,8 +2,8 @@
 
 Pre-registered 1 Dec 2026, before anything here is built or run. Written by a worker session
 for Manager Fred. Planning only: nothing is built, launched or spent; no engine code changed.
-B0, the rules in `docs/research/README.md` and every gate already set are unchanged. Every cap
-below is a proposal until Kevin approves it.
+B0, the rules in `docs/research/README.md` and every gate already set are unchanged. **Kevin
+approved the plan, the gate and the caps on 1 Dec 2026** (section 7, his decisions).
 
 **Names** (the manager session's): **Mark 3** is Phase 8's certified six-max blueprint,
 `six-lean` at 100 big blinds, the 1,024M-iteration file (5.9 GB). It is promoted only when
@@ -40,7 +40,8 @@ and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evas
   antes, and NashConv out of every solve.
 - **Memory**: about 29 GB to search one hand at a time (the file 5.9, the leaf tables 21.8),
   45 to 60 GB in a match with 64 deals in play: one c4a-highcpu-64 (128 GB). **Not Kevin's
-  8 GB Mac**: Mark 4 won't run there; a Mac version is a separate plan (section 2.5).
+  8 GB Mac**: Mark 4 won't run there, and there is no Mac version now; it is planned with
+  Mark 5 (Phase 9's value networks, which replace the leaf tables), section 2.5.
 - **Speed**: two-player pots cost about what Phase 7's search did (about 9 to 19
   thread-seconds a hand that reaches the flop). Multiway searches have fixed iteration budgets,
   set by a pre-registered study, under a bound of 15 s at the 95th percentile on 16 threads.
@@ -49,16 +50,21 @@ and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evas
 - **The gate** (section 3), in the shape of rules 1 to 3: Mark 4 among five Mark 3 in six-max
   duplicate beats them by 2.5 SE (sized for an edge of 5 bb/100 at 80% power, 20,000 to 60,000
   deals); Mark 4 minus Mark 3 in the app's seat on the four held-out tables, z ≥ 2.5; LBR6,
-  a new six-max local best response, doesn't win more against Mark 4 than against Mark 3
-  (BR6 can't measure a search agent); each repeated on fresh seeds. Read on the plain figure,
+  a new six-max local best response, wins less against Mark 4 than against Mark 3 (the paired
+  estimate below 0, rule 1's words; BR6 can't measure a search agent); each repeated on fresh
+  seeds. Read on the plain figure,
   since Phase 8's AIVAT agreement check failed, unless a fix passes first.
 - **Builds at $0** (section 4), the bulk being the multiway solver; a dry run here on a small
   six-max blueprint before any cloud step.
 - **Cloud, three steps** (section 5): C1 build and bench (about $6.50, cap $15), C2 the gate
   (about $29, cap $45), C3 the repeat (about $23, cap $40): **about $59 central, $100 in
-  caps**. C2's and C3's caps are confirmed, or lowered, from C1's measured speed before launch.
-- **For Kevin** (section 7): the go-ahead, the exploiter reading, the edge, the caps, preflop
-  search left for later, the fallback to two-player search only, and the Mac.
+  caps, approved**. C2's and C3's caps are confirmed, or lowered, from C1's measured speed
+  before launch, and never raised without Kevin. No cloud step starts before Phase 8's gate
+  part 2 passes and Mark 3 is promoted.
+- **Kevin's decisions** (1 Dec 2026, section 7): the builds start now at $0; the gate as
+  written, with "LBR6 wins less"; sized for 5 bb/100; the caps; preflop search built but off;
+  the fallback to two-player search only; no Mac version until Mark 5; 15 s at p95 on 16
+  threads.
 
 ## 0. Where we start
 
@@ -381,7 +387,9 @@ unplanned. A Mac version of Mark 4 would need, each measured before it is promis
   at the 95th percentile at the bound. Real-time play is unlikely; reviewing hands after a
   session is plausible.
 
-That is a separate plan, if Kevin wants it (section 7, item 8).
+**Kevin's decision (1 Dec 2026): no Mac version now.** It is planned with Mark 5 (Phase 9's
+value networks), which replace the leaf tables, the largest part of the memory above
+(section 7, item 8).
 
 ## 3. The gate (pre-registered)
 
@@ -417,7 +425,7 @@ In C1, on Mark 3, before any judged match:
 | --- | --- | --- |
 | **G1** | **Mark 4 beats Mark 3** in the arena | `[Mark 4, Mark 3 x 5]`, six-max duplicate (every deal six times, Mark 4 in each seat in turn; with Mark 3 in every seat a deal comes out at exactly 0, so this is paired), all-in equity. N = (3.34 x sd / 5)², sd the pilot's sd a deal on the deciding figure: the deals for an 80% chance to pass at an edge of 5 bb/100, rounded up to 2,000, at least 20,000, at most 60,000 (at the cap, the edge seen with 80% power is 3.34 x sd / sqrt(60,000)). Chunks of 2,000, chunk k on seed 12100 + k. **Passes at z ≥ 2.5** |
 | **G2** | **Mark 4 beats Mark 3 on the held-out tables** | `tools/compare.py search6:F --base blueprint:F`, Mark 4 and Mark 3 in the app's seat on the same seeds, at `heldout`, `regulars`, `switchers` and `wildcards`, 100bb, pooled with equal weight on the "replayed 6 times" figure. A pilot of 2,000 hands a table (seed 12301, never pooled) gives the pooled sd a hand; hands a table = (3.34 x sd / 5)² / 4, rounded up to 2,000 (whole decks), at least 20,000, at most 40,000; seed 12311. **Passes at z ≥ 2.5** |
-| **G3** | **LBR6 doesn't win more against Mark 4** | LBR6 (`fcpa6`, below) at one seat among five Mark 4, and among five Mark 3, on the same seeds: 20 runs of 1,000 hands, seeds 12401 to 12420, LBR6's seat moving one place a hand; the difference paired hand by hand, pooled with equal weights over the runs. **Fails if LBR6 wins more against Mark 4 at z ≥ +2.5.** Reported beside it: whether it wins less (the point estimate below 0, rule 1's words) and at what z |
+| **G3** | **LBR6 wins less against Mark 4** (rule 1's words; Kevin, 1 Dec 2026) | LBR6 (`fcpa6`, below) at one seat among five Mark 4, and among five Mark 3, on the same seeds: 20 runs of 1,000 hands, seeds 12401 to 12420, LBR6's seat moving one place a hand; the difference (LBR6's bb/100 against Mark 4 minus against Mark 3) paired hand by hand, pooled with equal weights over the runs. **Passes when the difference is below 0** (the estimate against Mark 4 below the one against Mark 3). Its SE and z are reported beside it, not judged |
 | **Repeat** | C3, only after C2 passes all three | G1 on seeds 12200 + k, same N; G2 on seed 12311 replaced by 12321, same hands; G3 on seeds 12421 to 12440. Each read alone, by the same rule |
 
 **LBR6** (new, S6): before the flop it plays Mark 3; after it, at each of its decisions, it
@@ -515,7 +523,7 @@ CPUs), at about **$1.52 an hour** with a 100 GB disk. Each step is its own `tool
 its own `BUDGET_USD`, launched by Kevin from his Mac; a cap stops a run and keeps every result
 written. Estimates below are low / **central** / high, from 2.4's figures.
 
-| Step | What | Hours | Cost | Proposed cap |
+| Step | What | Hours | Cost | Cap (approved 1 Dec 2026) |
 | --- | --- | ---: | ---: | ---: |
 | **C1, build and bench** | Boot, build, Mark 3 and the bucket tables (0.4 h); the leaf tables (1 to 2.5 h); census P1 (minutes); budgets P2 (0.5 to 2 h); bench P3 (0.5 to 1 h); pilot P4 (0.1 to 0.9 h) | 2.6 / **4.3** / 6.9 | $4 / **$6.50** / $10.50 | **$15** |
 | **C2, the gate** | G1 at N (1.2 / 7.8 / 27.9 h); G2 pilot and tables (1.7 / 3.8 / 18.2 h); G3, LBR6 against both (1.7 / 3.5 / 8.7 h); reported V1, V2, reversed, tuning tables (1.7 / 3.7 / 11.2 h); boot (0.4 h) | 6.5 / **19.2** / 66.5 | $10 / **$29** / $101 | **$45** |
@@ -547,8 +555,11 @@ written. Estimates below are low / **central** / high, from 2.4's figures.
    improve. Our guess: +3 to +10 bb/100, so roughly even odds to pass at an edge sized for 5.
 4. **AIVAT's six-max bias** (Phase 8's agreement check) leaves the plain figure, so twice the
    deals.
-5. **LBR6 is new and approximate** in multiway pots (independent answers); "doesn't win more"
-   is weak evidence of safety. Unsafe search carries no guarantee, as Pluribus's didn't.
+5. **LBR6 is new and approximate** in multiway pots (independent answers). "Wins less" reads
+   the point estimate: heads-up, LBR won 35.8 ± 5.7 bb/100 less against search (Phase 7's
+   groundwork), far from the line, but if Mark 4 is about as exploitable as Mark 3, G3 is
+   close to a coin toss either way, and a pass is weak evidence of safety. Unsafe search
+   carries no guarantee, as Pluribus's didn't.
 6. **Not zero-sum**: with three or more players there is no equilibrium guarantee for search
    either; Pluribus's results are the practical evidence.
 7. **Ranges from a model of play**: an opponent off its modelled strategy (the simulator's bots,
@@ -556,35 +567,32 @@ written. Estimates below are low / **central** / high, from 2.4's figures.
    option (`STATE_OF_THE_ART.md`, item 7).
 8. **Folded players' cards** are ignored in ranges and rollouts, as Pluribus.
 9. **Memory** with 64 searches in play is estimated, not measured: 45 to 60 GB of 128.
-10. **Kevin's Mac**: Mark 4 won't run there (2.5).
+10. **Kevin's Mac**: Mark 4 won't run there (2.5); a Mac version waits for Mark 5.
 11. **Rollouts versus tables in two-player pots**: kept as tables (validated); H7 makes rollouts
     possible there later, judged on its own.
 12. **Ordering**: C1 to C3 need a 64-core slot after Phase 8's G4 and beside Phase 9 Stage 1 and
     Phase 10's cloud steps; the manager orders them.
 
-## 7. For Kevin to decide
+## 7. Kevin's decisions (1 Dec 2026)
 
-1. **Go ahead with the builds now** ($0, mostly engine work). The cloud steps start only after
-   Phase 8's part 2 passes and Mark 3 is promoted.
-2. **The gate as written**: Mark 4 must beat Mark 3 by 2.5 SE in the arena and on the four
-   held-out tables, the new six-max exploiter LBR6 must not win more against Mark 4, and all
-   three must repeat on fresh seeds.
-3. **How strict the exploiter check is**: "doesn't win more" (proposed, z below +2.5), or rule
-   1's exact words "wins less" (the estimate below zero), or "clearly wins less" (z at or below
-   -2.5, which may fail a good agent for lack of hands).
-4. **The edge the gate is sized for**: 5 bb/100 (proposed). A bigger edge is cheaper but can
-   miss a real, smaller gain.
-5. **The caps**: C1 $15, C2 $45, C3 $40, $100 in all (central estimate about $59). C2's and
-   C3's are confirmed from C1's measurements before they launch, never raised without you.
-6. **Preflop search** (Pluribus's rule) is built but left out of Mark 4, and checked later on its
-   own, as in Phase 7, where it didn't pass.
-7. **The fallback**: if multiway search fails its checks or its time limit, Mark 4 is two-player
-   search only, judged by the same gate.
-8. **Your Mac**: Mark 4 needs about 30 to 60 GB and many cores, so it won't run on your 8 GB
-   Mac. A Mac version (no leaf tables, a smaller strategy file, slower decisions, likely for
-   reviewing hands rather than live play) would be its own plan. Say if you want one.
-9. **The time limit per decision**: 15 s at the 95th percentile on 16 threads (proposed;
-   Pluribus took 1 to 33 s on 28 cores).
+Decided by Kevin on 1 Dec 2026, through the manager session. The proposals they answer are in
+this file's first version (PR #84's first commit).
+
+1. **Go ahead**: yes. The builds start now at $0 (section 4), one PR per coherent piece. The
+   cloud steps start only after Phase 8's gate part 2 passes and Mark 3 is promoted.
+2. **The gate as written**: yes. G1, G2 and G3, each repeated on fresh seeds (section 3).
+3. **The exploiter check**: rule 1's exact words, **"LBR6 wins less"**: the paired estimate
+   against Mark 4 below the one against Mark 3 (G3). Not "doesn't win more".
+4. **The edge**: the gate is sized for 5 bb/100 at 80% power.
+5. **The caps**: approved, C1 $15, C2 $45, C3 $40, $100 in all. C2's and C3's are confirmed from
+   C1's measurements before they launch and never raised without Kevin.
+6. **Preflop search**: yes, built (S11) but off in Mark 4, and checked later on its own.
+7. **The fallback**: yes. If multiway search fails its checks or its time limit, Mark 4 is
+   two-player search only (V1), judged by the same gate.
+8. **The Mac**: no Mac version now. It is planned with Mark 5 (Phase 9's value networks), which
+   replace the leaf tables.
+9. **The time limit per decision**: 15 s at the 95th percentile on 16 threads (P3's bound, the
+   slowest decision at most 60 s).
 
 ## Reproduce
 

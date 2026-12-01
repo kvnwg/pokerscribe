@@ -4770,11 +4770,11 @@ answer-key gate on all 40 spots and gives the same turn answer on 1 thread and o
 - **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
   passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
 
-## Phase 8b: six-max search, the plan (1 Dec 2026)
+## Phase 8b: six-max search, the plan (approved 1 Dec 2026)
 
 Pre-registered in `runs/phase8b/README.md`, before anything is built or run; nothing spent.
 Written by a worker session for Manager Fred. B0, the rules and every gate already set are
-unchanged; every cap is a proposal for Kevin.
+unchanged. Kevin approved the plan, the gate and the caps on 1 Dec 2026 (its section 7).
 
 **The agent.** Mark 4 is Mark 3 (Phase 8's `six-lean` 100bb 1,024M file, promoted if Phase 8's
 G4 passes) with Pluribus's search after the flop: from the start of each round; in pots of two,
@@ -4795,7 +4795,8 @@ with the fourth, five-way none under 2,000.
 AIVAT fix may take over only by passing Phase 8's checks first), N for 80% power at 5 bb/100
 from a 2,000-deal pilot, 20,000 to 60,000 deals, seeds 12100 + k; G2, Mark 4 minus Mark 3 in
 the app's seat on the four held-out tables, z ≥ 2.5; G3, LBR6 (new, a six-max local best
-response) not winning more against Mark 4 at z ≥ +2.5; each repeated on fresh seeds. Before
+response) winning less against Mark 4 than against Mark 3 (the paired estimate below 0, rule
+1's words); each repeated on fresh seeds. Before
 them: solver checks here (Q1 to Q6), and on the cloud a census, the iteration budgets by a
 registered rule (else the fallback, two-player search only), a time bound (p95 15 s on 16
 threads) and the pilot.
@@ -4803,6 +4804,14 @@ threads) and the pilot.
 **Cost**: C1 build and bench about $6.50 (cap $15), C2 the gate about $29 (cap $45), C3 the
 repeat about $23 (cap $40); $59 central, $21 to $194, $100 in caps, C2 and C3 confirmed from
 C1's speeds. Mark 4 needs about 29 GB to search a hand, so it doesn't run on Kevin's 8 GB Mac.
+
+**Kevin's decisions (1 Dec 2026)**: start the $0 builds now, the cloud steps only after Phase
+8's gate part 2 passes and Mark 3 is promoted; the gate as written (G1, G2, G3, each repeated on
+fresh seeds); G3 in rule 1's exact words, "LBR6 wins less", not "doesn't win more"; sized for
+5 bb/100 at 80% power; caps C1 $15, C2 $45, C3 $40 ($100), C2 and C3 confirmed from C1 before
+launch and never raised without him; preflop search built but off, checked later on its own;
+the fallback, two-player search only, judged by the same gate; no Mac version now, planned with
+Mark 5 (Phase 9's value networks replacing the leaf tables); 15 s at p95 on 16 threads.
 
 ## Research notes (paraphrased, with sources)
 
