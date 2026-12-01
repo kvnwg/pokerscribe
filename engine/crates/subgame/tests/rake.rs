@@ -3,8 +3,10 @@
 //! general-sum, and solves report NashConv. Checked here: NashConv is the sum of both
 //! players' best-response gains; raked values match a deal-by-deal enumeration with the rake
 //! taken by hand; the RESULT records the rake; on the 40 answer-key spots with K1 added
-//! (5%, capped at 3 big blinds) raked solves reach the plan's targets read as NashConv (river
-//! 0.5% of the pot, turn 2%); and without a rake every solve is the same, to the bit.
+//! (5%, capped at 3 big blinds) raked solves reach the plan's targets (river 0.5% of the pot,
+//! turn 2%) read against half the NashConv, judged at a big blind of 10, with the raw NashConv
+//! reported beside it and held to them too; and without a rake every solve is the same, to the
+//! bit.
 //!
 //! Run in a release build: the turn spots are skipped in a debug build, as in
 //! `answer_keys.rs`.
@@ -27,7 +29,13 @@ fn k1(bb: f64) -> Rake {
 
 const BIG_BLINDS: [f64; 3] = [2.0, 10.0, 20.0];
 
-/// The plan's targets, read as NashConv: river 0.5% of the pot, turn 2%.
+/// The big blind the check is judged at (Manager, 1 Dec 2026): 10. The others are reported,
+/// and held to the same bounds.
+const JUDGED_BIG_BLIND: f64 = 10.0;
+
+/// The plan's targets: river 0.5% of the pot, turn 2%. They read against half the NashConv,
+/// the solver's stop (the exploitability as before without a rake), never against the raw
+/// NashConv, which is reported beside it.
 const RIVER_TARGET: f64 = 0.005;
 const TURN_TARGET: f64 = 0.02;
 
@@ -319,8 +327,10 @@ fn a_raked_result_records_the_rake_and_nash_conv() {
 }
 
 /// The 40 answer-key spots with K1 added, at three big blinds, solved to the default target
-/// (half the NashConv at 0.2% of the pot): every solve converges, its NashConv is under the
-/// plan's target, the checker agrees with the solver, and the values pay the rake.
+/// (half the NashConv at 0.2% of the pot): every solve converges, half its NashConv is under
+/// the plan's target (the check, judged at a big blind of 10, the others reported), and with
+/// room to spare the raw NashConv is under it too; the checker agrees with the solver, and
+/// the values pay the rake.
 fn raked_spots_reach_the_targets(street: &str) {
     let ids: Vec<String> = if street == "river" {
         (1..=30).map(|i| format!("r{i:02}")).collect()
@@ -345,9 +355,15 @@ fn raked_spots_reach_the_targets(street: &str) {
             };
             let solution = solve(&game, &config);
             let e = exploitability(&game, &solution.strategy, threads > 1);
+            let judged = if bb == JUDGED_BIG_BLIND {
+                "judged"
+            } else {
+                "reported"
+            };
             println!(
-                "{id} bb {bb:>2}: {:>4} iterations, NashConv {:.3}% of the pot, rake {:.3} a hand, EV oop {:.3} ip {:.3}",
+                "{id} bb {bb:>2} ({judged}): {:>4} iterations, NashConv / 2 {:.3}% and NashConv {:.3}% of the pot, rake {:.3} a hand, EV oop {:.3} ip {:.3}",
                 solution.iterations,
+                100.0 * solution.exploitability,
                 100.0 * solution.nash_conv(),
                 e.rake,
                 solution.values[OOP],
@@ -357,6 +373,11 @@ fn raked_spots_reach_the_targets(street: &str) {
                 solution.converged,
                 "{id} bb {bb}: {:?}",
                 solution.trace.last()
+            );
+            assert!(
+                solution.exploitability <= target,
+                "{id} bb {bb} ({judged}): NashConv / 2 {:.3}%",
+                100.0 * solution.exploitability
             );
             assert!(
                 solution.nash_conv() <= target,

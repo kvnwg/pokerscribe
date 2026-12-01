@@ -447,7 +447,9 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   header (and leave them out when there are none), read back the same, and are refused by a
   game with another ante or rake; the blueprint plays real hands with an ante along its tree
   from the root; a raked strategy plays only at its own rake unless asked, an unraked one
-  anywhere. `tests/table_file.rs` checks that a table header without them has neither key.
+  anywhere; without them a heads-up file, a table file and three of the repository's specs
+  are the same byte for byte as on the commit before (a pinned hash). `tests/table_file.rs`
+  checks that a table header without them has neither key.
 - Unit tests: quantizing, the spec's JSON and menus (table specs too, antes and the rake only
   in the JSON when there are some), and paired differences on the same deals.
 

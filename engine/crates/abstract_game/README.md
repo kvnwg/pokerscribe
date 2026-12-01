@@ -197,6 +197,10 @@ the game's tree at another rake: the same decision points and actions, numbered 
 with that rake's payoffs (the search's leaf tables at a raked table, built from a blueprint
 trained without one).
 
+An ante is whole chips, like the blinds. For F4 (tournaments): when a structure's ante is not a
+whole number of chips at the game's chip unit (a 12.5% ante with a big blind of 100 chips), a
+finer chip unit is preferred over rounding (Manager, 1 Dec 2026); F4 decides.
+
 `AbstractGame::new` refuses trees of more than 10 million decision points
 (`BuildError::TooLarge`, with the count); `AbstractGame::with_limit` sets another limit. A
 decision point takes about 65 bytes (2.3 MB for the 36,092 of the default menu at 100 big

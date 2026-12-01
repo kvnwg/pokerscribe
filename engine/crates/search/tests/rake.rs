@@ -273,6 +273,14 @@ fn raked_leaf_tables_take_the_rake_from_the_pot() {
     let back = LeafTables::load(&path).unwrap();
     assert!(back.file_values() == raked.file_values());
     let half = LeafTables::load_as(&path, LeafValues::F16).unwrap();
+    // The memory: a raked table holds twice the values of an unraked one, in either
+    // precision, and f16 halves it (the 200bb estimates in the README rest on this).
+    assert_eq!(back.value_bytes(), 2 * plain.value_bytes());
+    assert_eq!(half.value_bytes(), plain.value_bytes());
+    assert_eq!(
+        half.value_bytes(),
+        plain.to_precision(LeafValues::F16).value_bytes() * 2
+    );
     for &node in &raked.header.nodes {
         for lane in 0..MODICUM_LANES {
             let want = raked.node_rake(node).unwrap().get(0, 0, lane);

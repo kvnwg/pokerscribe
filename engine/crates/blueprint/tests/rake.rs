@@ -1,14 +1,15 @@
 //! Antes and the rake in blueprint files (Phase 10): the header records them, and leaves
 //! them out when there are none so older files read and write the same; a game without
 //! them refuses the file; the blueprint plays real hands with antes along its tree; and a
-//! strategy trained with a rake plays only at the same rake unless asked.
+//! strategy trained with a rake plays only at the same rake unless asked. Without them files
+//! and specs are the same, byte for byte (a hash printed on the commit before, 7999d95).
 
 mod common;
 
 use abstract_game::{AbstractGame, GameConfig, Menus, Rake, TableGame, TableRules};
-use blueprint::{check_rake, Blueprint, RakeInfo, StrategyFile, TableBlueprint};
+use blueprint::{check_rake, Blueprint, RakeInfo, Spec, StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
-use common::{deal, table, table_menus, trained, Category};
+use common::{deal, table, table_menus, table_trained, trained, Category};
 use lbr::PublicState;
 use nlhe::{Card, Config, Deal, State};
 
@@ -46,7 +47,9 @@ fn a_heads_up_file_records_its_ante_and_rake() {
     assert!(back.check_game(solver.game()).is_ok());
     assert!(back.check_game(&raked_game(0, K1)).is_err());
     assert!(back.check_game(&raked_game(10, Rake::NONE)).is_err());
-    assert!(back.check_game(&raked_game(10, Rake::new(500, None, true))).is_err());
+    assert!(back
+        .check_game(&raked_game(10, Rake::new(500, None, true)))
+        .is_err());
     assert!(back.check_game(&common::game(8, Menus::minimal())).is_err());
     let plain = StrategyFile::from_solver(&trained(8, Menus::minimal(), 50), None, None, 0.0).file;
     assert!(plain.check_game(solver.game()).is_err());
@@ -144,4 +147,33 @@ fn a_raked_strategy_plays_only_at_its_rake_unless_asked() {
     assert!(check_rake(&K1, &other, false).is_err());
     assert!(check_rake(&K1, &none, true).is_ok());
     assert!(check_rake(&K1, &other, true).is_ok());
+}
+
+fn fnv(h: &mut u64, bytes: &[u8]) {
+    for &b in bytes {
+        *h ^= b as u64;
+        *h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+}
+
+/// FNV-1a of the bytes below, printed on the commit before the rake (7999d95).
+const PINNED: u64 = 0x6fa8_514a_b411_a58b;
+
+#[test]
+fn files_and_specs_without_a_rake_are_byte_for_byte_as_before() {
+    let mut h = 0xcbf2_9ce4_8422_2325u64;
+    let hu = StrategyFile::from_solver(&trained(8, Menus::minimal(), 2_000), None, None, 0.0).file;
+    fnv(&mut h, &hu.to_bytes());
+    let table = StrategyFile::from_table_solver(&table_trained(3, 8, 300), None, None, 0.0).file;
+    fnv(&mut h, &table.to_bytes());
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    for spec in [
+        "docs/research/runs/phase5_100bb/run/standard-k200/spec.json",
+        "docs/research/runs/phase5_gate/after/rich/spec.json",
+        "docs/research/runs/phase5_gate/after/specs/bench-standard-k200-prune1e4.json",
+    ] {
+        let text = std::fs::read_to_string(root.join(spec)).unwrap();
+        fnv(&mut h, Spec::from_json(&text).unwrap().to_json().as_bytes());
+    }
+    assert_eq!(h, PINNED, "{h:#018x}");
 }

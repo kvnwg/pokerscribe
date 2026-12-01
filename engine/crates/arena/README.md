@@ -553,7 +553,7 @@ cargo clippy -p arena --all-targets
 | `a_raked_match_is_net_of_the_rake_and_adds_up` | Heads-up and six-max under K1: the agents' results plus the house's take add up to 0 (real chips and all-in equity), the rake they paid is the house's take, AIVAT agrees with the main figure within 3 SE, the summary and the JSON |
 | `identical_agents_tie_under_rake_and_each_pays_half` | `mixed` against itself with shared randomness under K1: the same result for both, each minus half the house's take, AIVAT too |
 | `no_rake_and_equal_stacks_leave_the_match_and_its_json_as_they_were` | The defaults and the same settings written out give the same results; the JSON has no `rake` or `stacks` |
-| `seats_keep_their_own_stacks`, `drawn_stacks_change_by_deal_and_repeat_in_its_replays`, `stack_and_rake_settings_are_checked` | Per-seat stacks as set; drawn stacks the same in both replays of a deal, from the list, different between deals, and the same on 1 or 3 threads; refused settings; the view's rake |
+| `seats_keep_their_own_stacks`, `drawn_stacks_change_by_deal_and_repeat_in_its_replays`, `drawn_stacks_are_the_same_in_every_rotation_of_a_deal`, `stack_and_rake_settings_are_checked` | Per-seat stacks as set; drawn stacks the same in both replays of a deal, from the list, different between deals, and the same on 1 or 3 threads; at 3 and 6 seats, a different agent in each, every rotation of a deal starts from the deal's stacks seat by seat; refused settings; the view's rake |
 | `default_matches_are_unchanged_to_the_bit` | Four matches (heads-up and six-max, AIVAT, all-in equity, antes, plain play) hash to the figures printed on the commit before Phase 10 |
 
 `tests/equity.rs`:

@@ -100,26 +100,33 @@ RESULT's header adds `rake` (`basis_points`, `cap`), `solver.nash_conv_pot`,
 written and every solve, number and RESULT is the same as before, to the bit
 (`tests/rake.rs` pins a hash printed on the commit before the rake).
 
-The plan's check (section 3.2): on the 40 answer-key spots with K1 added (5%, capped at 3 big
-blinds), raked solves must reach the same targets as unraked ones, read as NashConv: river
-0.5% of the pot, turn 2%. The spots start with 100 chips in the pot, so three big blinds are
-tried: 2 chips (a pot of 50 big blinds: the cap of 6 binds almost everywhere), 10 (the cap
-of 30 binds once the called pot passes 600) and 20 (the cap of 60 never binds here). Measured
-1 Dec 2026 at the default target (half the NashConv at 0.2%, so NashConv at 0.4%), 4 threads:
+The plan's check (section 3.2, with the manager's reading of 1 Dec 2026): on the 40
+answer-key spots with K1 added (5%, capped at 3 big blinds), raked solves must reach the same
+targets as unraked ones, river 0.5% of the pot and turn 2%, **read against half the NashConv,
+never against the raw NashConv**. Half the NashConv is the solver's stop and its
+`exploitability`, the number the targets always meant (today's exploitability without a
+rake); the raw NashConv, twice as large, is reported beside it. The spots start with 100
+chips in the pot and have no big blind, so three are tried: 2 chips (a pot of 50 big blinds:
+the cap of 6 binds almost everywhere), 10 (the cap of 30 binds once the called pot passes
+600) and 20 (the cap of 60 never binds here). The check is judged at a big blind of 10 and
+the other two are reported (`tests/rake.rs`, release build), every one also held to the
+targets with the raw NashConv. Measured 1 Dec 2026 at the default stop (half the NashConv at
+0.2% of the pot), 4 threads:
 
-| Spots | Big blind | Iterations | NashConv, largest | NashConv, median | Rake a hand (chips) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 30 river | 2 | 16 to 154 | 0.400% | 0.349% | 5.00 to 5.69 |
-| 30 river | 10 | 16 to 194 | 0.383% | 0.347% | 5.02 to 10.19 |
-| 30 river | 20 | 16 to 154 | 0.396% | 0.355% | 5.02 to 11.04 |
-| 10 turn | 2 | 63 to 173 | 0.385% | 0.359% | 5.11 to 5.74 |
-| 10 turn | 10 | 63 to 173 | 0.395% | 0.351% | 5.48 to 11.43 |
-| 10 turn | 20 | 63 to 173 | 0.397% | 0.340% | 5.54 to 11.77 |
+| Spots | Big blind | Iterations | NashConv / 2, largest | NashConv / 2, median | NashConv, largest | NashConv, median | Rake a hand (chips) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 river | 2 (reported) | 16 to 154 | 0.200% | 0.174% | 0.400% | 0.348% | 5.00 to 5.69 |
+| 30 river | 10 (judged) | 16 to 194 | 0.191% | 0.173% | 0.383% | 0.346% | 5.02 to 10.19 |
+| 30 river | 20 (reported) | 16 to 154 | 0.198% | 0.177% | 0.396% | 0.353% | 5.02 to 11.04 |
+| 10 turn | 2 (reported) | 63 to 173 | 0.199% | 0.184% | 0.398% | 0.368% | 5.11 to 5.74 |
+| 10 turn | 10 (judged) | 63 to 173 | 0.198% | 0.173% | 0.395% | 0.346% | 5.48 to 11.43 |
+| 10 turn | 20 (reported) | 63 to 173 | 0.199% | 0.170% | 0.397% | 0.339% | 5.54 to 11.77 |
 
 Every raked solve converges, in about as many iterations as without the rake (12 to 154 on
-the river, 63 to 173 on the turn), well inside both targets: the game is close to zero-sum,
-and the general-sum solve settles as the plan hoped. A raked iteration costs the same; a
-check costs four walks instead of two (both values are walked).
+the river, 63 to 173 on the turn), well inside both targets (judged: river 0.191% against
+0.5%, turn 0.198% against 2%): the game is close to zero-sum, and the general-sum solve
+settles as the plan hoped. A raked iteration costs the same; a check costs four walks instead
+of two (both values are walked).
 
 ## Tests
 

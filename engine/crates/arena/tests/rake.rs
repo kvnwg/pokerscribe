@@ -13,8 +13,8 @@ use arena::{
     all_in_equity, all_in_equity_raked, all_in_runout, bots, run_match, Agent, EvalRanker,
     MatchConfig, MatchReport, Pots, Stacks, View,
 };
-use nlhe::{Action, BruteForceRanker, Card, Chips, Config, Deal, HandRanker, Rake, Rng, State};
 use nlhe::MAX_PLAYERS;
+use nlhe::{Action, BruteForceRanker, Card, Chips, Config, Deal, HandRanker, Rake, Rng, State};
 
 const K1: Rake = Rake::new(500, Some(6), true);
 
@@ -253,7 +253,10 @@ fn a_raked_match_is_net_of_the_rake_and_adds_up() {
             assert_eq!(aivat.unexplained_decisions, 0);
         }
         let text = r.summary();
-        assert!(text.contains("rake 5,3,nfnd") && text.contains("rake paid"), "{text}");
+        assert!(
+            text.contains("rake 5,3,nfnd") && text.contains("rake paid"),
+            "{text}"
+        );
         // The JSON keeps the rake, and reads back (numbers to within rounding of the text).
         let json = r.to_json();
         assert!(json.contains("\"rake\"") && json.contains("rake_paid_bb_per_100"));
@@ -263,7 +266,10 @@ fn a_raked_match_is_net_of_the_rake_and_adds_up() {
         assert_eq!((&x.structure, x.raked_hands), (&y.structure, y.raked_hands));
         assert!((x.bb_per_100_hands - y.bb_per_100_hands).abs() < 1e-9);
         for (a, b) in back.results.iter().zip(&r.results) {
-            let (p, q) = (a.rake_paid_bb_per_100.unwrap(), b.rake_paid_bb_per_100.unwrap());
+            let (p, q) = (
+                a.rake_paid_bb_per_100.unwrap(),
+                b.rake_paid_bb_per_100.unwrap(),
+            );
             assert!((p - q).abs() < 1e-9);
         }
     }
@@ -313,7 +319,10 @@ fn no_rake_and_equal_stacks_leave_the_match_and_its_json_as_they_were() {
     let back = MatchReport::from_json(&json).unwrap();
     assert_eq!(back.config, plain);
     assert!(back.rake.is_none());
-    assert!(back.results.iter().all(|r| r.rake_paid_bb_per_100.is_none()));
+    assert!(back
+        .results
+        .iter()
+        .all(|r| r.rake_paid_bb_per_100.is_none()));
 }
 
 /// Records each hand's starting stacks as the seat's player saw them.
@@ -321,7 +330,11 @@ fn recorder(seen: Arc<Mutex<Vec<Vec<Chips>>>>) -> Agent {
     Agent::new("recorder", move || {
         let seen = seen.clone();
         Box::new(move |view: &View<'_>| {
-            if view.history().iter().all(|m| m.seat as usize != view.seat()) {
+            if view
+                .history()
+                .iter()
+                .all(|m| m.seat as usize != view.seat())
+            {
                 seen.lock().unwrap().push(view.starting_stacks().to_vec());
             }
             view.check_or_call()
@@ -376,25 +389,96 @@ fn drawn_stacks_change_by_deal_and_repeat_in_its_replays() {
         assert_eq!(pair[0].1, pair[1].1);
     }
     let distinct: std::collections::HashSet<&Vec<Chips>> = seen.iter().map(|x| &x.1).collect();
-    assert!(distinct.len() >= 8, "{} different pairs of stacks", distinct.len());
+    assert!(
+        distinct.len() >= 8,
+        "{} different pairs of stacks",
+        distinct.len()
+    );
     assert!(seen.iter().all(|x| x.1.iter().all(|s| choices.contains(s))));
     // The draw is the config's, from the deal's seed alone.
     assert_eq!(config.stacks_for(77), config.stacks_for(77));
     // A whole match repeats.
-    let tag = || -> Vec<Agent> { vec![bots::builtin("tag").unwrap(), bots::builtin("mixed").unwrap()] };
+    let tag = || -> Vec<Agent> {
+        vec![
+            bots::builtin("tag").unwrap(),
+            bots::builtin("mixed").unwrap(),
+        ]
+    };
     let config = MatchConfig {
         threads: 3,
         ..MatchConfig::heads_up(400, 8).with_stacks(Stacks::parse("uneven", 100).unwrap())
     };
     let a = run_match(&config, &tag()).unwrap();
-    let b = run_match(&MatchConfig { threads: 1, ..config.clone() }, &tag()).unwrap();
+    let b = run_match(
+        &MatchConfig {
+            threads: 1,
+            ..config.clone()
+        },
+        &tag(),
+    )
+    .unwrap();
     assert_eq!(a.results, b.results);
     assert!(a.summary().contains("stacks drawn from"));
 }
 
 #[test]
+fn drawn_stacks_are_the_same_in_every_rotation_of_a_deal() {
+    // Three and six seats, a different agent in each: duplicate play rotates the agents
+    // round the seats, and every rotation of a deal starts from the same stack at each seat
+    // (the stacks belong to the seats, drawn from the deal's seed alone).
+    for players in [3usize, 6] {
+        let choices = vec![800, 2_000, 5_000, 12_000];
+        let lineup: Vec<usize> = (0..players).collect();
+        let config = MatchConfig {
+            threads: 1,
+            ..MatchConfig::new(&lineup, 40, 9).with_stacks(Stacks::Drawn(choices.clone()))
+        };
+        let seen = Arc::new(Mutex::new(Vec::<(String, Vec<Chips>)>::new()));
+        let agents: Vec<Agent> = (0..players)
+            .map(|i| {
+                let log = seen.clone();
+                let name = format!("agent{i}");
+                let me = name.clone();
+                Agent::new(&name, move || {
+                    let (log, me) = (log.clone(), me.clone());
+                    Box::new(move |view: &View<'_>| {
+                        if view.history().is_empty() {
+                            log.lock()
+                                .unwrap()
+                                .push((me.clone(), view.starting_stacks().to_vec()));
+                        }
+                        view.check_or_call()
+                    })
+                })
+            })
+            .collect();
+        let report = run_match(&config, &agents).unwrap();
+        let replays = report.replays_per_deal;
+        assert!(replays >= players, "{players} seats: {replays} replays");
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.len() as u64, report.hands, "one first decision a hand");
+        let mut distinct = std::collections::HashSet::new();
+        for (deal, plays) in seen.chunks(replays).enumerate() {
+            // Every rotation starts from the deal's stacks, seat by seat.
+            let want = config.stacks_for(arena::mix(config.seed, deal as u64));
+            for (who, stacks) in plays {
+                assert_eq!(stacks, &want, "{players} seats, deal {deal}, {who}");
+            }
+            // And the agents did rotate: the first to act is not always the same one.
+            let first: std::collections::HashSet<&String> = plays.iter().map(|p| &p.0).collect();
+            assert!(first.len() > 1, "{players} seats, deal {deal}");
+            distinct.insert(want);
+        }
+        assert!(distinct.len() > 10, "{} different draws", distinct.len());
+    }
+}
+
+#[test]
 fn stack_and_rake_settings_are_checked() {
-    let agents = [bots::builtin("call").unwrap(), bots::builtin("tag").unwrap()];
+    let agents = [
+        bots::builtin("call").unwrap(),
+        bots::builtin("tag").unwrap(),
+    ];
     let bad = [
         MatchConfig::heads_up(10, 1).with_stacks(Stacks::Seats(vec![100])),
         MatchConfig::heads_up(10, 1).with_stacks(Stacks::Seats(vec![100, 0])),
@@ -442,16 +526,29 @@ fn aivat_values_pay_the_rake() {
         // Into a random point of the hand.
         let stop = rng.below(6);
         for _ in 0..stop {
-            let Some(_) = state.current_player() else { break };
+            let Some(_) = state.current_player() else {
+                break;
+            };
             let legal = state.legal_actions();
-            let action = if legal.check { Action::Check } else { Action::Call };
+            let action = if legal.check {
+                Action::Check
+            } else {
+                Action::Call
+            };
             state.apply(action).unwrap();
         }
         let known = state.street().board_len();
         let stakes = Stakes::of(&state);
         let n = state.num_players();
         let plain = checkdown(state.deal(), n, known, &stakes, Some((200, seed)));
-        let none = checkdown_raked(state.deal(), n, known, &stakes, Some((200, seed)), &Rake::NONE);
+        let none = checkdown_raked(
+            state.deal(),
+            n,
+            known,
+            &stakes,
+            Some((200, seed)),
+            &Rake::NONE,
+        );
         assert_eq!(plain, none);
         let total: Chips = stakes.committed[..n].iter().sum();
         for rake in RAKES {
@@ -459,7 +556,10 @@ fn aivat_values_pay_the_rake() {
             let ends_now = stakes.active.count_ones() <= 1;
             let taken = rake.amount(total, !ends_now || known >= 3) as f64;
             let sum: f64 = v[..n].iter().sum();
-            assert!((sum + taken).abs() < 1e-6, "{sum} against a rake of {taken}");
+            assert!(
+                (sum + taken).abs() < 1e-6,
+                "{sum} against a rake of {taken}"
+            );
             for seat in 0..n {
                 assert!(v[seat] <= plain[seat] + 1e-9);
             }

@@ -519,6 +519,25 @@ pot pays the rake of the called pot (each half of it in a split).
 Without a rake (the default) every value, file and decision is as before, bit for bit
 (`tests/rake.rs` pins a hash of tables built and hands played, printed on the commit before).
 
+**Memory at 200 big blinds** (estimated 1 Dec 2026 from Phase 7's measurements, not run): the
+16-lane tables hold 22.2 GB of values in f32 and 11.1 GB in f16, and the gate run peaked at
+40.3 GB with 63 blocks in play on the 128 GB c4a-highcpu-64. A raked table holds twice the
+values in either precision (`tests/rake.rs` checks `value_bytes`), and each flop solve keeps
+the small blind's leaf values beside the big blind's, at most 0.1 GB more a block (the size
+Phase 7 gave the flop's leaf values), so at most 6.3 GB more at 63 blocks:
+
+| Tables | Values | Search run, peak |
+| --- | ---: | ---: |
+| unraked, f32 | 22.2 GB | 40.3 GB (measured) |
+| unraked, f16 | 11.1 GB | about 29 GB |
+| raked, f32 | 44.4 GB | about 62.5 to 69 GB |
+| raked, f16 | 22.2 GB | about 40 to 47 GB |
+
+Raked f32 fits the 128 GB machine with about 59 GB to spare, so raked tables stay f32 by
+default, as unraked ones; f16 is the setting it was (`--leaf-values f16`). A raked build
+needs its parts: in one piece the 16-lane sums would be about 134 GB (67 GB unraked), while a
+part of 256 turn starts holds at most about twice the 2.65 GB measured unraked.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
