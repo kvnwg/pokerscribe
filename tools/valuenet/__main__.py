@@ -61,7 +61,7 @@ def cmd_train(a) -> int:
     header = netfile.write(out, model.to_file(a.kind, data_sha256=sha256_file(info), note=note))
     summary = {"net": header, "file": str(out), "data": str(data), "set": a.set, "info": str(info),
                "size": a.size, "first": a.first, **report.as_dict()}
-    Path(str(out) + ".json").write_text(json.dumps(summary, indent=1))
+    netfile.write_text(Path(str(out) + ".json"), json.dumps(summary, indent=1))
     print(json.dumps({"best_validation_loss": report.best_validation_loss,
                       "validation_error": report.validation_error, "best_epoch": report.best_epoch,
                       "out": str(out)}))

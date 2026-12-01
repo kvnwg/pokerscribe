@@ -13,13 +13,12 @@ import os
 import shutil
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 pytest.importorskip("torch")
 
 from tools.valuenet import stage1  # noqa: E402
-from tools.valuenet.tests.test_valuenet import synthetic  # noqa: E402
+from tools.valuenet.tests import fake_search  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 FOLDER = REPO / "docs" / "research" / "runs" / "phase9"
@@ -90,52 +89,18 @@ def small_plan(tmp: Path) -> Path:
     return path
 
 
-def save(rows, folder: Path, name: str):
-    folder.mkdir(parents=True, exist_ok=True)
-    for s, a in zip(("x", "y", "m", "meta"), (rows.x, rows.y, rows.m, rows.meta)):
-        np.save(folder / f"{name}-{s}.npy", a)
-
-
 class Stub(stage1.Run):
     """Stage 1 with the engine's commands replaced: the data job writes a manifest; netdata
-    and netvalues write synthetic arrays and their descriptions; o1 reads made-up errors."""
+    and netvalues write synthetic arrays and their descriptions; o1 reads made-up errors
+    (``fake_search.arrays_command``, the job's tests' stand-in for the engine)."""
 
     def search(self, cmd, *args):
-        a = dict(zip(args[::2], args[1::2]))
         if cmd == "valuedata":
             (self.work / "manifest.json").write_text('{"files": {}}')
             (self.work / "pool-train.pbs").write_bytes(b"states")
             (self.work / "random-train-5261-000.pbs").write_bytes(b"states")
-        elif cmd == "netdata":
-            out = Path(a["--out"])
-            save(synthetic(600, 1), out, "t-train")
-            save(synthetic(80, 2), out, "t-test")
-            save(synthetic(10, 2), out, "t-noise")
-            sha = gate.sha256_file(self.work / "manifest.json")
-            (out / "t.json").write_text(json.dumps({"kind": "turn", "data_sha256": sha, "prune": 0.001,
-                                                    "rows": {"train": 600, "test": 80, "noise": 10}}))
-        elif cmd == "netvalues":
-            out = Path(a["--out"])
-            save(synthetic(700, 3, teacher_seed=12), out, "f-train")
-            (out / "f-train.json").write_text(json.dumps({"net": gate.net_header(a["--net"]),
-                                                          "prune": float(a["--prune"]), "rows": 700,
-                                                          "best_response": a["--best-response"] == "on",
-                                                          "states": a["--states"].split(",")}))
-        elif cmd == "o1":
-            out = Path(a["--out"])
-            out.mkdir(parents=True, exist_ok=True)
-            rng = np.random.default_rng(4)
-            lines = [{"index": i, "f": float(0.010 + 0.002 * rng.random()),
-                      "lanes": [float(0.013 + 0.002 * rng.random()) for _ in range(16)]} for i in range(40)]
-            for x in lines:
-                x["best_lane"] = min(x["lanes"])
-            (out / "o1.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
-            summary = gate.o1_reading(lines, -2.5)
-            summary.update({"net": gate.net_header(a["--net"]),
-                            "data_sha256": json.loads((self.arrays / "t.json").read_text())["data_sha256"]})
-            (out / "o1.json").write_text(json.dumps(summary))
         else:
-            raise AssertionError(cmd)
+            fake_search.arrays_command(cmd, dict(zip(args[::2], args[1::2])), self.work)
         return ""
 
 
@@ -258,12 +223,12 @@ def test_gate_catches_each_kind_of_tampering(stage1_out, tmp_path):
                                                               lambda d: d.update(best_response=False)),
         "another best-response weight": lambda out: edit(out / "t-M.psvnet.json",
                                                          lambda d: d["settings"].update(best_response_weight=0.5)),
-        "O1 with another F": lambda out: edit(out / "o1" / "o1.json",
+        "O1 with another F": lambda out: edit(out / "o1.json",
                                               lambda d: d["net"].update(weights_sha256="0" * 64)),
-        "O1 read differently": lambda out: edit(out / "o1" / "o1.json", lambda d: d.update(passes=False)),
-        "a changed error line": lambda out: (out / "o1" / "o1.jsonl").write_text(
+        "O1 read differently": lambda out: edit(out / "o1.json", lambda d: d.update(passes=False)),
+        "a changed error line": lambda out: (out / "o1.jsonl").write_text(
             "".join(json.dumps({**json.loads(l), "f": 1.0}) + "\n"
-                    for l in (out / "o1" / "o1.jsonl").read_text().splitlines())),
+                    for l in (out / "o1.jsonl").read_text().splitlines())),
         "other arrays": lambda out: edit(out / "t.json", lambda d: d.update(prune=0.5)),
     }
     for name, change in cases.items():
