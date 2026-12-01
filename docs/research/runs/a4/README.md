@@ -74,6 +74,11 @@ anything about strength.
 | Mark 2 stand-in at 16 lanes, both choosing (Mark 2's agent), `search serve`, 8 hands (28 decisions) | mapped, cold, 8 GiB cap | mapped, warm, 8 GiB cap | the two transcripts the same byte for byte |
 | Mark 2 stand-in at 16 lanes, `search bench`, 20 hands | mapped, cold and warm under 8 GiB | mapped, cold under 4 GiB | the play fields equal (every street's mean iterations and exploitability) |
 
+After #92 was rebased onto Phase 10 F0 (#82, the rake and antes through the crates), its
+binaries were checked again against the results here (`results/rebased.log`): both
+`play_bench` fingerprints, read and mapped; the 12 serve hands at 7 lanes, mapped, against
+main's read (all 55 answers); LBR, mapped, against main's read. All the same.
+
 The serve transcripts of the 7-lane runs were compared without each solve's `ms` (the solve's
 time, inside `solves`); `serve_driver.py` now leaves it out of the transcript itself. At 16
 lanes in f32, reading the tables into memory needs 24 GB (Phase 7), so it can't be compared
