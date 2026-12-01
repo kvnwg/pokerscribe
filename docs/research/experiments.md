@@ -4133,6 +4133,40 @@ were ones the engine couldn't replay ("the engine has seat 0 to act on the flop,
 simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
 cause is not known yet.
 
+### Two checks of Mark 3: more iterations, and A5, pre-registered (1 Dec 2026, not run)
+
+Kevin approved two cheap checks on 1 Dec 2026 (relayed by Manager Fred): whether the
+calibration's 4,096M and 2,048M files beat the 1,024M one (under $5), and A5, Mark 3
+thresholded or purified (under $3); and asked whether either should change the file Mark 4
+builds on. Pre-registered in `runs/phase8/CHECKS.md` before any launch, as rule 1's shape: a
+candidate passes only if it beats the 1,024M file at z >= 2.5 in the arena (one seat among five
+of the base, 3,000,000 deals, the plain figure) and on the four held-out tables pooled (400,008
+hands, the "replayed 6 times" figure, `tools/compare.py` with the 1,024M file as the
+baseline), and BR6 wins less against it than against the base, each in a run and a repeat on
+fresh seeds (checked unused in main and the five open PRs). A5's variant is chosen on a
+selection match in the arena, never on a table. A candidate that fails the arena or the tables
+is measured no further; one that passes both but not BR6 is a sacrifice, reported to Manager
+Fred for Kevin and never applied. Question 3, fixed before the results: a passing 4,096M (or
+2,048M) would become Mark 3's file, and Phase 8b's C1 and Mark 4 would build on it; a passing
+A5 variant changes only how Mark 3 plays where the blueprint plays alone, never the file
+Mark 4's search builds from.
+
+Sacrifices listed for Kevin before the launch (`CHECKS.md`, "Sacrifices"): BR6 trains a sixth
+of G3's budget (iterations a seat, derived from part 1's results; G3's full budget would cost
+about $12.60 and $8.40, over both caps); the BR6 condition is the point estimate; the held-out
+tables' power on files this close is unknown.
+
+Built: `blueprint post-process` (`engine/crates/blueprint/src/post.rs`: thresholding and
+purification, the same bytes on any number of threads, the header's `post` field; files as
+trained unchanged), `tools/phase8_checks/job.py` (one job, both checks; standard library and
+the gate's helpers), `seeds.py` (the seed check), `runs/phase8/checks-iterations.json`,
+`checks-a5.json`, their settings examples (c4a-standard-8 Spot, $0.2415 an hour all in) and
+`LAUNCH_CHECKS.md`. Central estimates: Check 1 12.1 h, $2.92, cap $4.40; Check 2 7.9 h, $1.91,
+cap $2.85. They wait until the Slumbot machine is gone (about 8 AM EST, 2 Dec), then run one
+after the other beside Phase 9 Stage 1 (64 + 8 of the 72 vCPUs). Tested: the Rust tests, the
+job's tests on stand-ins, and both jobs for real on small files here (6-max, 10 buckets, 2M and
+8M iterations; `CHECKS.md`, "Tested before launch"). Nothing launched and nothing spent.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.

@@ -191,7 +191,10 @@ Three changes to the solver behind every search decision, each measured alone fi
 - **Risk.** The exploiter condition: thresholding usually lets BR6 or LBR win more, which
   rule 1 forbids. Read the held-out tables and B0's tables beside it, as Phase 8's G4 does.
 - **Claim.** Strength (2.5 SE, the exploiter condition, fresh seeds).
-- **Where.** Marks 3 and 2. Listed, not scheduled (`STATE_OF_THE_ART.md`, item 8).
+- **Where.** Marks 3 and 2. Mark 3's check approved by Kevin (1 Dec 2026, under $3) and
+  pre-registered, not launched: `runs/phase8/CHECKS.md`, Check 2 (thresholds 5, 10 and 15%
+  and purification, one chosen on a selection match, judged on the arena, the held-out
+  tables and BR6). Mark 2's preflop is not in it.
 
 ### A6. Variance reduction for LBR
 
@@ -350,6 +353,9 @@ pruning, as we train, the gain is unclear, and training is already cheap here. L
    second, about $13. **Timing:** Phase 8b's first cloud step builds 21.8 GB of leaf tables on
    the 1,024M file; swapping later redoes them (about $3) and 8b's gate (about $30 to $60).
    Which file 8b sits on is Kevin's call; this only says when it is cheapest to know.
+   **Status (1 Dec 2026):** Kevin approved this gate as a check (under $5); pre-registered,
+   not launched: `runs/phase8/CHECKS.md`, Check 1 (4,096M and 2,048M against 1,024M; 3,000,000
+   arena deals for power at +1.4 bb/100, the held-out tables and BR6).
 2. **Put new sizes where search doesn't reach.** Heads-up, the search re-solves every postflop
    decision on its own trees; the blueprint's postflop sizes matter only through the ranges
    that reach the flop and the leaf values. Preflop has no search (it is off), so new heads-up
