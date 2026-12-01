@@ -77,6 +77,7 @@ dependencies = [
  "arena",
  "cfr",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "rayon",

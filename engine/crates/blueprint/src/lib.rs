@@ -24,6 +24,8 @@
 //!     menu: "small".into(),
 //!     abstraction: "/root/abstraction/k50".into(),
 //!     training: Training::default(),
+//!     ante: 0,
+//!     rake: format::Rake::NONE,
 //! };
 //! let mut run = Run::open(spec, "runs/small-k50".as_ref()).unwrap();
 //! run.train(10_000_000, Some(10.0)).unwrap();
@@ -52,13 +54,16 @@ pub mod table_play;
 pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
-pub use file::{decode, quantize, Export, FileGame, GameInfo, Header, Layout, StrategyFile};
+pub use file::{
+    check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout, RakeInfo,
+    StrategyFile,
+};
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use spec::{
-    describe_menu, describe_table_menus, menu, table_menus, PruneSettings, Spec, TableSpec,
-    Training, MENU_NAMES,
+    describe_menu, describe_table_menus, menu, rake_chips, table_menus, PruneSettings, Spec,
+    TableSpec, Training, MENU_NAMES,
 };
 pub use table_play::TableBlueprint;
 pub use train::{

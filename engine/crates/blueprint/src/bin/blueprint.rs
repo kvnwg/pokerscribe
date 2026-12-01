@@ -64,7 +64,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
-use abstract_game::{count_table, table_root, uniform_traversal, GameConfig, TableGame};
+use abstract_game::{
+    count_table, table_root, table_root_with_ante, uniform_traversal, GameConfig, TableGame,
+    TableRules,
+};
 use blueprint::{
     build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, Blueprint, Buckets, Deals,
     FileGame, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
@@ -398,6 +401,8 @@ fn bench(a: &Args) -> Result<(), String> {
             menu: t.menu,
             abstraction: t.abstraction,
             training: t.training,
+            ante: t.ante,
+            rake: t.rake,
         };
         (spec, Some(t.players))
     } else {
@@ -432,9 +437,21 @@ fn bench(a: &Args) -> Result<(), String> {
             }
             Some(n) => {
                 let menus = table_menus(&spec.menu)?;
-                let game = TableGame::new(n, spec.stack_bb, &menus, buckets.clone(), max_decisions)
-                    .map_err(|e| e.to_string())?;
-                let root = table_root(n, spec.stack_bb).map_err(|e| e.to_string())?;
+                let rules = TableRules {
+                    ante: spec.ante,
+                    rake: blueprint::rake_chips(&spec.rake)?,
+                };
+                let game = TableGame::with_rules(
+                    n,
+                    spec.stack_bb,
+                    rules,
+                    &menus,
+                    buckets.clone(),
+                    max_decisions,
+                )
+                .map_err(|e| e.to_string())?;
+                let root =
+                    table_root_with_ante(n, spec.stack_bb, spec.ante).map_err(|e| e.to_string())?;
                 let uniform: f64 = (0..n).map(|p| uniform_traversal(&root, &menus, p)).sum();
                 let table = json!({
                     "players": n,
