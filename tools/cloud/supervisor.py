@@ -238,6 +238,10 @@ class LocalStore:
 
 _NOT_FOUND = re.compile(r"matched no objects|no urls matched|not found|404|does not exist",
                         re.IGNORECASE)
+# What `gcloud storage ls` says when a URL lists nothing. stat() takes only this as "not
+# listed": it is the check on a read of status.json that found nothing, and a looser match
+# ("not found", "404") is the kind of answer that fooled that read on 27 Nov 2026.
+_NOT_LISTED = re.compile(r"matched no objects|no urls matched", re.IGNORECASE)
 
 
 class GcsStore:
@@ -313,10 +317,11 @@ class GcsStore:
 
     def stat(self, name: str) -> tuple[int, float] | None:
         """(size, time of the last write) of one object from the listing, or None if it isn't
-        there. A listing that fails for another reason raises StoreError."""
+        there. A listing that fails for another reason raises StoreError, a 404 or "not found"
+        included unless gcloud says the URL matched no objects (_NOT_LISTED)."""
         p = self._run(["ls", "-l", self.url(name)], timeout=300)
         if p.returncode:
-            if _NOT_FOUND.search(self._err(p)):
+            if _NOT_LISTED.search(self._err(p)):
                 return None
             raise StoreError(f"list {name}: {self._err(p)}")
         for obj, size, updated in parse_ls_long_times(p.stdout.decode("utf-8", "replace"),

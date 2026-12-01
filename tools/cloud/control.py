@@ -334,6 +334,18 @@ def restarts_used(snap: dict) -> int:
     return sum(1 for e in snap["restarts"].get("events", []) if e.get("counted", True))
 
 
+def report_unread(snap: dict) -> str | None:
+    """Why the snapshot's cost can't be trusted to set a machine's run time, or None if it can.
+    The cost so far is in status.json: when it couldn't be read, the cost counts only the time
+    since the machine's last start, so --max-run-duration would get budget already spent."""
+    st = (snap.get("status_read") or {}).get("state")
+    if st == "unreadable":
+        return "status.json is listed but couldn't be read just now, and the cost so far is in it"
+    if st == "unknown":
+        return "status.json couldn't be read or listed just now, and the cost so far is in it"
+    return None
+
+
 def decide(snap: dict, s: Settings, failed_starts: int = 0) -> tuple[str, str]:
     """What the recovery loop does next: (action, why). Actions: wait, finished, give-up,
     start, recreate, create."""
@@ -352,6 +364,9 @@ def decide(snap: dict, s: Settings, failed_starts: int = 0) -> tuple[str, str]:
         return "wait", f"machine {inst['status']}"
     if inst is not None and inst["status"] == "SUSPENDED":
         return "give-up", "the machine is suspended, which these tools never do: look at it"
+    unread = report_unread(snap)
+    if unread:
+        return "wait", f"{unread}: not starting a machine until it can be read"
     margin = float(s.BUDGET_MARGIN_MINUTES) / 60.0 * s.price_per_hour
     if snap["cost"] >= float(s.BUDGET_USD) - margin \
             or run_seconds_left(snap["cost"], s) < MIN_RUN_SECONDS:
@@ -672,6 +687,19 @@ def watch_hint(s: Settings, zone: str | None = None) -> list[str]:
 
 # --- launch --------------------------------------------------------------------------------------
 
+def bucket_missing(ctx: Ctx) -> bool:
+    """True if the run's bucket doesn't exist yet (a first launch). A describe that fails for
+    another reason raises GcloudError."""
+    try:
+        ctx.gcloud(["storage", "buckets", "describe", f"gs://{ctx.s.BUCKET}"], json_out=True,
+                   mutating=False)
+    except GcloudError as e:
+        if e.not_found:
+            return True
+        raise
+    return False
+
+
 def ensure_bucket(ctx: Ctx) -> None:
     s = ctx.s
     url = f"gs://{s.BUCKET}"
@@ -732,7 +760,14 @@ def launch(ctx: Ctx, force: bool = False) -> int:
         ctx.out(f"run {s.RUN_NAME} is already done. Pick a new RUN_NAME, or --force to start a "
                 f"machine on it again.")
         return 2
-    status = read_json(ctx.store, STATUS)
+    status, read = load_status(ctx.store)
+    if read["state"] == "unknown" and bucket_missing(ctx):
+        read = {"state": "missing", "listed_at": None, "error": None}   # a first launch
+    unread = report_unread({"status_read": read})
+    if unread:
+        ctx.out(f"run {s.RUN_NAME}: {unread}, and it sets how long GCE lets the machine run. "
+                f"Nothing changed; run launch again in a minute.")
+        return 2
     cost = estimate_cost(status, None, ctx.clock(), s, unreported_boots(ctx.store))
     if run_seconds_left(cost, s) < MIN_RUN_SECONDS:
         ctx.out(f"run {s.RUN_NAME} has cost about ${cost:.2f} already; BUDGET_USD "
@@ -1084,13 +1119,19 @@ def resume(ctx: Ctx) -> int:
     if state and state.get("state") == "done":
         ctx.out("the run is done; nothing to resume")
         return 2
+    snap = snapshot(ctx)
+    inst = snap["instance"]
+    running = inst is not None and inst["status"] in gce.RUNNING_STATES
+    unread = None if running else report_unread(snap)
+    if unread:
+        ctx.out(f"resume: {unread}, and it sets how long GCE lets the machine run. Nothing "
+                f"changed; run resume again in a minute.")
+        return 1
     ctx.store.delete(STOP_MARKER)
     if state and state.get("state") in ("stopped", "budget", "failed"):
         ctx.out(f"clearing state {state['state']}")
         ctx.store.delete(STATE)
-    snap = snapshot(ctx)
-    inst = snap["instance"]
-    if inst is not None and inst["status"] in gce.RUNNING_STATES:
+    if running:
         ctx.out(f"{inst['name']} is already {inst['status']}")
         return 0
     try:
