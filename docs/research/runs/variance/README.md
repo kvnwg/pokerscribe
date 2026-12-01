@@ -9,7 +9,30 @@ spent; no gate, test or past result was changed.
 
 ## Summary
 
-_Written once the runs are in._
+- **Why six-max AIVAT disagreed with the plain figure in the Phase 8 gate: chance, not a
+  bias.** Nothing in the code differs from heads-up in a way that could bias it. The same
+  lineup on the gate's own two other seeds agrees (+0.33 ± 0.80 and +0.46 ± 0.79; the three
+  pooled -0.17 ± 0.50), and the 11 gate matches together pool to -0.22 ± 0.26 with a z mean
+  square of 0.90. The check that failed (2 SE, one match of 50,000 deals) fails an unbiased
+  AIVAT about 1 time in 11 and could only see a bias of about 2 bb/100. The fix is a stronger
+  check (section 3); two new tests pin what was read by hand.
+- **What each tool cuts** (hands at equal SE, six-max and heads-up): AIVAT 0.48 and 0.48 of
+  main; shared randomness a further 0.70 and 0.80 (lab); duplicate deals 0.67 and 0.59 of plain
+  play; all-in equity 0.66 and 0.92; cross-fitted control variates 0.92 to 0.96 and 0.87 to
+  0.88 of AIVAT; seat rotation nothing measurable.
+- **Proposed: read AIVAT on duplicate play with shared randomness, main beside it.** It costs
+  no hand and no second. A six-max gate at an edge of 3 bb/100 goes from 480,000 hands (80,000
+  deals) to about 161,000 (27,000 deals); heads-up from 680,000 to about 544,000. Six-max: not
+  for any gate until both parts of the validation pass. Heads-up gates already read AIVAT (28
+  Nov 2026); shared randomness there is checked on the lab files only, so it is Kevin's call.
+- **The validation**, pre-registered (commit 3fe7626) before any of its matches. **The local
+  part passes**: 12 matches on lab blueprints, six-max and heads-up, identical and agreement,
+  shared randomness off and on, each repeated on fresh seeds, 0 rules failed (section 3). The
+  cloud part (the Phase 8 files, 42M deals, about 50 minutes and $1.30, cap $3 suggested) waits
+  for approval; until it passes no gate reads AIVAT on six-max.
+- **Closed by the validation**: 2 of the 8 independent exploratory matches had batches more
+  spread than chance (p 0.008 and 0.004), with no mechanism found. The validation's 12 matches,
+  on fresh seeds, gave batch z mean squares of 0.67 to 1.45 (mean 1.01): it did not recur.
 
 ## 1. Why six-max AIVAT disagreed with the plain figure
 
@@ -47,7 +70,12 @@ Checked one by one:
   rotations, heads-up and six-max alike (now a test, `arena/tests/rows.rs`). A mistake there
   could not show in a duplicate match, so it can't be the cause.
 
-**The data, at 20 times the check's size.** _Written once the runs are in._
+**The data, at 20 times the check's size.** The validation's local part (section 3) played
+the same checks on the lab blueprints at 1,000,000 deals a match. Six-max agreement, AIVAT
+minus main: +0.12 ± 0.31 and +0.75 ± 0.31 (shared randomness off, the run and its repeat),
+-0.11 ± 0.27 and -0.09 ± 0.27 (on); pooled +0.13 ± 0.15, an SE 7 times smaller than Phase 8's
+check had. Identical agents: -0.51 ± 0.42 and -0.03 ± 0.42. Nothing six-max-specific shows.
+These are lab files, not Phase 8's; the cloud part checks those.
 
 ### A wrong SE: no
 
@@ -65,7 +93,9 @@ batches of AIVAT minus main were more spread than random orders of the same deal
 (permutation p 0.008 and 0.004 at 10 batches, `explore/order_check.md`), and so were the real
 chips and main, so it is not AIVAT's alone. Over the 8 together p is 0.02, for a statistic
 chosen after seeing the first. With no way in the code for deals to depend on each other it
-reads as chance; the validation's SE rule, fixed in advance, is the test: ORDER_RESULT
+reads as chance; the validation's SE rule, fixed in advance, was the test. Its 12 matches
+(40 batches each, fresh seeds) gave batch z mean squares of 0.67 to 1.45, mean 1.01, all inside
+the band: the spread did not come back.
 
 ### Chance: yes
 
@@ -86,7 +116,7 @@ read by hand: `arena/tests/rows.rs` (AIVAT is the real chips less its correction
 deal's correction adds up to 0 over a duplicate deal) and the slow
 `six_max_aivat_has_no_bias_on_table_blueprints_at_scale` (identical and agreement checks on
 trained table blueprints, 60,000 deals each, every night). The validation's local part ran
-here; its cloud part waits for approval.
+here and passes; its cloud part waits for approval.
 
 ## 2. What each tool cuts
 
@@ -234,6 +264,16 @@ files played). Matches as in `local.json`, run by `validate_local.sh` and read b
 The local part checks the machinery on the real `six-lean` tree with blueprint agents; it
 can't stand for the Phase 8 files themselves, whose strategies differ. So passing it lets the
 cloud part go ahead; it doesn't by itself let a gate read AIVAT.
+
+**Result: the local part passes** (`validation/result.md`, read by `validate.py` as committed;
+0 of its rules failed). AIVAT minus main within 3 SE in all 12 matches (largest |z| 2.39, L2r);
+AIVAT minus the real chips likewise (largest 1.79); batch z mean squares 0.67 to 1.45; no
+unexplained or unknown decision. Pooled, AIVAT minus main: six-max agreement +0.13 ± 0.15,
+heads-up agreement -0.58 ± 0.53, identical six-max -0.27 ± 0.30 and heads-up -1.16 ± 0.82. The
+bias bounds (reported, not judged locally): 1.10 and 0.67 bb/100 six-max, 3.2 and 2.5
+heads-up; the 0.3 bound is the cloud part's, on 36M deals. On fresh seeds the exploratory cuts
+held: AIVAT's SE 0.64 to 0.69 of main's six-max and 0.63 to 0.67 heads-up, and shared
+randomness 0.69 of the hands six-max (L3 against L2) and 0.82 heads-up (H3 against H2).
 
 ### The cloud part (not run: waits for approval and a cap)
 

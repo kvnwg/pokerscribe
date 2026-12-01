@@ -4383,6 +4383,85 @@ decisions agree with `gate.py`. O1's reading here means nothing (32 examples). W
 show: the full sizes' time and memory on 64 cores; the brief has the dry run's figures and
 stops at 115 GB of memory.
 
+## Variance: fewer hands for the same SE (1 Dec 2026)
+
+Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
+fewer hands for the same SE, never biasing a result, in three steps: why six-max AIVAT
+disagreed with the plain figure in the Phase 8 gate, part 1; what each tool cuts, heads-up and
+six-max, and the cheapest combination; a pre-registered validation, its local part run here.
+Everything ran on this 4-thread session, offline and at $0, on our own agents (rule 4). No
+gate, test or past result was changed. Write-up, scripts and raw results:
+`runs/variance/README.md`.
+
+**Built.** The arena can save every hand of one agent (`arena::run_match_rows`, `--rows` in
+`arena` and `blueprint table-match`): real chips, main, AIVAT and AIVAT's corrections by kind
+(the deal, the flop, turn and river, the agent's own actions and the others', before and after
+the flop). Reports gain AIVAT minus the real chips with its SE (`minus_actual`).
+`tools/variance.py` reads the rows and gives every estimator's SE, the checks, and
+cross-fitted control variates. `blueprint/examples/six_max_lab.rs` trains small table
+blueprints on the real betting trees (9 buckets a street) in minutes, for local checks. Tests:
+`arena/tests/rows.rs`, `app/tests/test_variance.py`, and a slow one
+(`six_max_aivat_has_no_bias_on_table_blueprints_at_scale`, 2.3 minutes on 4 threads, nightly;
+passes).
+
+**1. Why AIVAT disagreed: chance.** The agreement check (256M among five 64M, 50,000 deals)
+gave AIVAT minus main -2.33 ± 1.10 (z -2.11) on a 2 SE bar.
+
+- The code was read for what could differ from heads-up (dead cards, side pots, the cached
+  showdowns, the preflop boards, the agents' chances, the deal's correction): nothing biased.
+- The same lineup on G2's two seeds (96,000 deals each) gave +0.33 ± 0.80 and +0.46 ± 0.79; the
+  three pooled -0.17 ± 0.50.
+- All 11 gate matches: z mean square 0.90 (P 0.54), pooled -0.22 ± 0.26: the SEs are right.
+- Two checks at 2 SE fail an unbiased AIVAT 8.9% of the time, and could only see a bias of
+  about 2 bb/100.
+- At 20 times the check's size, on the lab blueprints (the validation below), six-max
+  agreement pooled +0.13 ± 0.15 over four matches of 1,000,000 deals.
+
+Nothing in the code needed fixing; the fix is a stronger check (below).
+
+**2. What each tool cuts** (hands at equal SE; real files from the gates' reports, the rest
+from the lab rows):
+
+| Tool | Six-max | Heads-up |
+| --- | --- | --- |
+| Duplicate deals, real chips, over plain play | 0.67 | 0.59 |
+| All-in equity (duplicate to main) | 0.66 | 0.92 |
+| AIVAT over main | 0.48 (0.43 to 0.55) | 0.48 (0.34 to 0.63) |
+| Shared randomness on top (lab) | 0.70 | 0.80 |
+| Control variates over AIVAT (lab) | 0.92 to 0.96 | 0.87 to 0.88 |
+| Seat rotation | none measurable (under 0.4% of the variance between seats) | none measurable (0.01% or less) |
+
+Proposal: gates read AIVAT on duplicate play with shared randomness, main beside it (six-max
+only once both parts of the validation pass; heads-up shared randomness is Kevin's call). Neither
+costs a hand or a second (AIVAT is already scored in every match). A six-max gate at an edge of
+3 bb/100 goes from 480,000 hands on main (80,000 deals) to about 161,000 (27,000 deals);
+heads-up, already on AIVAT, from 680,000 hands to about 544,000. Control variates (4% to 8%
+six-max, 12% to 13% heads-up) are not worth a validation of their own yet; the lever left is
+AIVAT's value function (the agents' own values in place of check-downs), a project of its own.
+
+**3. The validation, pre-registered** in commit 3fe7626 before any of its matches: identical
+and agreement checks at 3 SE, the SEs checked over batches against chi-squared, repeats on
+fresh seeds, shared randomness off and on, and on the real files a bias bound of 0.3 bb/100.
+
+**The local part passes** (`runs/variance/validation/result.md`): 12 matches on the lab
+blueprints (seeds 9501 to 9533; six-max 500,000 or 1,000,000 deals, heads-up 1,000,000), 0
+rules failed.
+
+- AIVAT minus main within 3 SE in every match (largest |z| 2.39), and AIVAT minus the real
+  chips (largest 1.79).
+- Batch z mean squares 0.67 to 1.45 (mean 1.01; band 0.45 to 1.84). The over-dispersion seen
+  in 2 of the 8 exploratory matches did not recur.
+- Pooled AIVAT minus main: six-max agreement +0.13 ± 0.15, heads-up agreement -0.58 ± 0.53;
+  identical agents -0.27 ± 0.30 and -1.16 ± 0.82.
+- The cuts held on fresh seeds: AIVAT's SE 0.63 to 0.69 of main's; shared randomness 0.69 of the
+  hands six-max, 0.82 heads-up.
+- About 45 minutes on 4 threads.
+
+**The cloud part, not run** (waits for approval and a cap): on the Phase 8 files, 4 checks of
+10 matches and their repeats, 42M deals; about 50 minutes on one c4a-highcpu-64 Spot machine,
+about $1.30, cap $3 suggested. If both parts pass, six-max gates may read AIVAT for this
+trainer's blueprint files, with shared randomness off or on.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

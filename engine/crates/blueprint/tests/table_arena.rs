@@ -198,7 +198,7 @@ fn mean_se(x: &[f64]) -> (f64, f64) {
 /// identical agents within 3.5 SE of 0 on AIVAT; and the SEs right, the 30 batches of deals
 /// giving z whose mean square is between 0.4 and 2 (about 1 when the SEs are right).
 #[test]
-#[ignore = "slow: about 4 minutes on 4 cores"]
+#[ignore = "slow: about 2.5 minutes on 4 cores"]
 fn six_max_aivat_has_no_bias_on_table_blueprints_at_scale() {
     let early = Arc::new(table_play(&table_trained(6, 20, 2_000)));
     let late = Arc::new(table_play(&table_trained(6, 20, 30_000)));
