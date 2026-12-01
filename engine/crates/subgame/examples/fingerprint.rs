@@ -80,6 +80,7 @@ fn main() {
         max_iterations: Some(max_iterations),
         time_ms: None,
         threads,
+        ..SolveConfig::default()
     };
     let mut all = Fnv::new();
     println!("spot\titerations\texploitability_pct\tms_median\tfingerprint");
