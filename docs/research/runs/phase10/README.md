@@ -1,9 +1,11 @@
 # Phase 10: opponents, stack depths, rake, cash or tournament, the plan
 
-**Proposed, not approved.** Pre-registered 30 Nov 2026, before anything here is built or run.
-Written by a worker session for Manager Fred. Docs only: nothing has been built, launched or
-spent. B0, the rules in `docs/research/README.md` and every gate already set are unchanged.
-Every cap below is a proposal: Kevin approves caps, gates and the order.
+**Approved by Kevin, 1 Dec 2026** (relayed by Manager Fred; "Decisions (Kevin, 1 Dec 2026)",
+after section 6). Caps are approved step by step when each run is ready; none is approved yet.
+Pre-registered 30 Nov 2026, before anything here is built or run. Written by a worker session
+for Manager Fred. Docs only: nothing has been built, launched or spent. B0, the rules in
+`docs/research/README.md` and every gate already set are unchanged. Every cap below stays a
+proposal until Kevin approves it for its run.
 
 Kevin decided on 30 Nov 2026 (relayed by Manager Fred) to plan four features for the trained
 agents (the heads-up search agent of Phase 7, the six-max blueprint of Phase 8 and its Phase 8b
@@ -923,6 +925,32 @@ third; six-max waits for Phase 8's gate.
    before any are kept.
 9. **Optional**: the shelved HandHQ dataset as a second test of M1 (predicting what people do
    is an observation, not a label, so rule 3 allows it), only if you unshelve it.
+
+## Decisions (Kevin, 1 Dec 2026)
+
+Kevin approved the plan with these answers to section 6 (relayed by Manager Fred, 1 Dec 2026):
+
+1. **Order**: as in section 5. The builds (F0 to F6) start at $0; the cloud steps follow in the
+   table's order, the six-max ones after Phase 8's gate.
+2. **Caps**: approved step by step, each when its run is ready. None is approved yet; section
+   5's caps are proposals until then.
+3. **Gate readings**:
+   - (a) E3a and E3b on Kevin's no-worse bar: x - 2.5 SE > -2.0 bb/100.
+   - (b) E5 on the weak reading, z > -2.5 on each adversary.
+   - (c) E1 and E2 must both pass.
+   - (d) The LBR readings as written (E4, G-D2, K-b2 and their repeats).
+   - (e) The tournament gate at the blueprint level now (T1 to T3); the search level is
+     planned with Phase 8b.
+   - (f) M2's decision-time bar stands: with notes on, at most 5% above S's p95 on each street.
+4. **Rake**: K1, 5% with a cap of 3bb and no flop no drop, with the side-pot rule of section 3.1.
+5. **Tournaments**: SNG6 with payouts 50/30/20; 65/35 reported.
+6. **Depths**: heads-up 20, 50 and 100bb beside today's 200; six-max 20, 50 and 200bb beside
+   P's 100. No 400bb for now (its sizes in section 0 stay as a measurement only).
+7. **The app**: the heads-up blueprint goes into the app first. A smaller six-max file is not
+   planned now.
+8. **Rule 4**: notes on real players only once Kevin names an environment that authorizes it;
+   until then the model, the notes and every test run in the simulator and the arena only.
+9. **HandHQ stays shelved**: M1 runs on our bots only.
 
 ## 7. Seeds
 
