@@ -989,6 +989,10 @@ details):
    Drawn stacks belong to the seats and come from the deal's seed alone, so every replay and
    seat rotation of a deal starts from the same stacks (tested, heads-up and at 3 and 6 seats).
 
+**Open after F0**: the Python bindings (`engine/crates/py`) take no rake yet, so a match or a
+blueprint run from Python is unraked; they are left for later (no raked strategy file exists
+until a raked blueprint is trained).
+
 ## 7. Seeds
 
 None of these appear in the repository's plans, configs or `experiments.md` (checked 30 Nov 2026:
