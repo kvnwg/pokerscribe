@@ -69,6 +69,6 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 - **Held for later** (Kevin, 1 Dec): to look at once Kevin has tested everything else, not
   before. More bet sizes (est. +1 to +5 bb/100 before search) and
   training six-max past 1,024M (est. +1 to +2 at 4,096M; G2's gains shrink about 2.5x per 4x).
-  Proposed, not approved: a $0 plan for faster, lower-variance testing.
+  Faster, lower-variance testing: approved at $0 (1 Dec), Phase 1 - 2 building it.
 - **Open, not started:** a safe re-solving comparison; huge pages for six-max
   (`runs/phase6/calibration/huge-pages.md`). Reader bugs wait for Kevin's saved reads.
