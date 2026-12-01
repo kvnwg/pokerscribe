@@ -4703,6 +4703,152 @@ bin raise sizes, all in the small blind's opening size: every bot opens to 3 or 
 the third of four menu sizes, and one size number can't single it out (the plan's risk 4).
 The fix is a number per menu size at L1 and L2, a later build.
 
+## A1: the release build profile (1 Dec 2026)
+
+Item A1 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026. Built and measured here
+(this container: 4 vCPU, Intel Xeon at 2.1 GHz, 15 GB, rustc 1.97.0), at $0. Nothing was
+launched on Google Cloud. B0, the gates and the rules are unchanged. Scripts and raw outputs:
+`runs/a1_build/`.
+
+**What changed.** `engine/Cargo.toml` gets a release profile, which every release build uses:
+the cloud trainer (`tools/cloud/vm/startup.sh` builds on the machine with `cargo build
+--release`), the app's `subgame-solve` and the Python module (`setup_mac.sh`), and `cargo test
+--release` in CI:
+
+```toml
+[profile.release]
+lto = "fat"
+codegen-units = 1
+```
+
+No `target-cpu` is set anywhere (below, "CPU flags").
+
+### Same play, bit for bit
+
+Three builds of the same commit were compared: the default profile (**base**), the new profile
+(**LTO**), and the new profile with `RUSTFLAGS="-C target-cpu=native"` (**LTO+native**, this
+machine's AVX-512). Every output below is the same in all three, to the last bit or byte, once
+the fields that are times are left out (`runs/a1_build/outputs.sh`, `outputs2.sh`,
+`search.sh`):
+
+| Output | Fixed seed or input | How compared |
+| --- | --- | --- |
+| `subgame`: the 40 answer-key spots, solved to 0.2% on 4 threads | the spots | a fingerprint of every bit of each answer (iterations, exploitability, values, trace, every probability): `examples/fingerprint.rs`, new here |
+| `subgame-solve`: the 40 RESULT files | the spots | the files, `elapsed_s` and `created` left out |
+| `subgame`: five search-like timing spots (`runs/phase9/measure`), to 2% on 4 threads | seeds 5, 6, 11 to 13 | fingerprints |
+| `abstraction-build`: 10-bucket tables | seed 1 | sha256 of `river.abs`, `turn.abs`, `flop.abs` |
+| `blueprint train`: 20bb, standard menu, 10 buckets, 3M iterations on 1 thread | seed 1 | sha256 of the checkpoint (every regret and sum); the strategy file's probabilities and header (`train_seconds` left out) |
+| `blueprint lbr`: `fcpa14`, 2,000 hands against that file | seed 5 | the result line |
+| `arena`: tag against tag-loose, random and raise (20,000 deals), six-max (5,000) | seeds 11, 12 | the JSON reports |
+| `search leaf`: leaf tables of that blueprint, 2M deals, 16 lanes | seed 7 | sha256 of the table file |
+| `search match`: search (both picking) against the blueprint, 40 deals | seed 7101 | the JSON report |
+
+The strategy files themselves differ byte for byte, because their header records
+`train_seconds` (a shorter number shifts every byte after it, and the file's checksum covers
+the header); their probabilities and the rest of the header are identical, and so is the
+checkpoint.
+
+**Why it holds.** Rust never fuses, reorders or reassociates floating-point operations on its
+own, at any optimization level or CPU target: LTO and `target-cpu` change inlining, code
+layout and the instructions chosen, not the arithmetic. There is no CPU-dependent code
+(`target_feature`, `is_x86_feature_detected`, `mul_add`) in the engine.
+
+**The tests** pass with the new profile: `cargo test --release` in `engine/`, the golden runs
+of `cfr/tests/golden.rs` and every pinned fingerprint and hash among them (the CI check runs
+them on the pull request).
+
+**On ARM too.** The engine cross-builds for `aarch64-unknown-linux-gnu` with the new profile,
+generic and with `-C target-cpu=neoverse-v2` (the C4A's core); both binaries, run under qemu
+(`QEMU_CPU=max`, which has SVE2), give the 40 answer-key fingerprints of the x86 builds, bit
+for bit. So the profile, and that CPU flag, keep the cloud's play the same as here.
+
+**Checked again on today's main.** After this branch was rebased onto main of 1 Dec 2026
+(`df5aff4`, with Phase 10's rake), base and LTO give the same fingerprints on the 40
+answer-key spots and on seven of the search's timing spots at its own settings (4 turn spots
+to 2% on 4 threads, 3 river spots to 0.5% on 1 thread): 47 of 47.
+
+### Speed
+
+Six rounds on the otherwise idle machine, in ABBA order (base, LTO, LTO+native, LTO+native,
+LTO, base). Each figure is the mean of a build's two rounds; "x" is how many times faster than
+base. Every bench is in `runs/a1_build/speed.sh`; the raw lines are `results/speed.jsonl`
+(`summary.py` prints the full table).
+
+| What | Measure | base | LTO | LTO x | LTO+native x |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `subgame`: the 40 answer-key spots to 0.2%, 4 threads (median of 3 solves each) | the 30 river spots, total ms | 105 | 69 | **1.52** | 1.22 |
+| | the 10 turn spots, total ms | 2,399 | 2,072 | **1.16** | 1.15 |
+| `subgame`: the search's turn spots (200bb, to 2%, 4 threads) | `turn_s1`, ms | 17,139 | 14,212 | **1.21** | 1.14 |
+| | `turn_s2p` | 8,067 | 6,794 | **1.19** | 1.19 |
+| | `turn_s4` | 6,839 | 5,501 | **1.24** | 1.13 |
+| | `turn_s5` | 3,356 | 2,567 | **1.31** | 1.26 |
+| `subgame`: the search's river spots (to 0.5%, 1 thread) | `river_s11`, `s12`, `s13`, ms | 207, 134, 55 | 148, 98, 38 | **1.40, 1.38, 1.45** | 1.13, 0.91, 1.13 |
+| `blueprint bench` (200bb, rich menu, 200 buckets) | iterations a second, 1 thread | 3,665 | 4,060 | **1.11** | 1.08 |
+| | 4 threads | 10,716 | 12,509 | **1.17** | 1.29 |
+| `arena`: tag against tag-loose, 4 threads | hands a second, with AIVAT | 156,136 | 160,661 | **1.03** | 1.03 |
+| | without AIVAT | 2,963,102 | 3,188,098 | **1.08** | 0.98 |
+| `search bench`: the 20bb blueprint above, 60 hands, 4 threads | the whole bench, s | 85.0 | 71.8 | **1.18** | 1.12 |
+| | flop solve p50, p95 | 617, 875 ms | 562, 804 ms | **1.10, 1.09** | 1.08, 1.12 |
+| | turn solve p50, p95 | 2,833, 7,034 ms | 2,391, 5,938 ms | **1.18, 1.18** | 1.11, 1.12 |
+| | river solve p50, p95 | 55, 88 ms | 38, 66 ms | **1.44, 1.34** | 1.30, 1.09 |
+
+- **Every bench is faster with LTO**, and LTO's two rounds are both faster than base's two
+  rounds on every line. The solvers gain most: river solves 1.4 to 1.5 times, turn solves
+  1.16 to 1.31 times, the search's whole bench 1.18 times (its turn p95, the figure Phase
+  8b's 10 s limit is about, 7.0 s to 5.9 s). Training gains 1.11 times on 1 thread; the arena
+  little (its time is in the bots and AIVAT, not in the engine's loops).
+- **Noise.** A build's two rounds agree within 6% on every line but three: the river spots
+  (whole solves of 1 to 7 ms, up to 30% apart), and 4-thread training (base's first round,
+  9,455 a second, was low: on the second rounds alone LTO is 1.06 times base, 12,643 against
+  11,977).
+
+### CPU flags
+
+- **Not set.** `target-cpu` is not in `Cargo.toml` or a `.cargo/config.toml`. A flag there
+  would apply to every build, the Python module's abi3 wheel included (one wheel for Python
+  3.10 and later, `cp310-abi3`, which must run on any machine of its architecture), and a
+  binary built with `native` on one machine can crash with an illegal instruction on another.
+  The wheel builds with the new profile (`pip wheel ./engine/crates/py`, 71 s here) and
+  imports.
+- **x86 (measured here).** `-C target-cpu=native` (AVX-512 on this Xeon) is slower than
+  plain LTO on 16 of the 20 lines, as much as 0.91 against 1.38 times base on `river_s12`,
+  level on two (`turn_s2p`, the arena with AIVAT), and faster on two: 4-thread training (1.29
+  against 1.17, the noisiest line) and the flop's p95 (1.12 against 1.09). Why was not looked
+  into. So no flag on x86.
+- **The cloud (C4A, Neoverse-V2).** Not measured: no ARM machine at $0. The build is safe
+  (above: it builds, and plays bit for bit under qemu). The cloud builds the trainer on the
+  machine itself, so `-C target-cpu=neoverse-v2` there would be safe for the trainer, but its
+  gain is unknown. Next to x86, two reasons to expect little: `aarch64-unknown-linux-gnu`
+  already assumes NEON (128-bit, as wide as the V2's SVE2 vectors), and it already uses the
+  large-system atomics through outline calls (`+outline-atomics`). To find out, a bench pair
+  inside the next cloud job (a few minutes on the machine already paid for): `blueprint
+  bench` and `search bench` from two builds, with and without the flag, in ABBA order.
+  `runs/a1_build/README.md` has the commands.
+- **Kevin's Mac (M3).** Not measured. `aarch64-apple-darwin` already targets the Apple M1 by
+  default, so `apple-m3` adds little that the code would use (rustc accepts the name). The
+  Mac builds on itself (`setup_mac.sh`), so `RUSTFLAGS="-C target-cpu=native"` there is safe
+  for `subgame-solve`, but not for a wheel meant for other Macs.
+
+### Build times
+
+The new profile makes builds longer, not play slower (`runs/a1_build/results/build_times.md`):
+
+- **CI's Rust job** (`cargo test --release`, a 20-minute limit): on main before, 8 min 5 s
+  and 11 min 7 s (building 1 min 50 s, the tests 6 to 9 min); on this branch, 15 min 19 s
+  (building 5 min 57 s, the tests 9 min 21 s). Main's cache won't win it back: here, building
+  the workspace's crates again with the dependencies already built takes 284 s, against
+  292 s from nothing (the default profile: 101 s and 121 s). So expect 12 to 15 minutes a
+  run, inside the limit with less room than before. The cache key now hashes
+  `engine/Cargo.toml` as well as `Cargo.lock`, so main saves a cache built with the profile
+  (without it, the old cache would keep hitting and every crate would be built every run).
+- **CI's Python job**: building the engine (the module, `subgame-solve`, `valuenet`) takes
+  62 to 63 s against 43 to 59 s; the tests took 14.5 to 15 minutes, within main's 13.5 to
+  21.
+- **Not done: thin LTO for CI.** IDEAS.md said thin LTO would be enough for CI. CI still
+  fits its limit with fat LTO, and with thin LTO it would test other binaries than the ones
+  that play (the same play by construction, but not by test), so that is left to Kevin, as
+  is raising the limit, if the job comes close to it.
+
 ## A3: faster subgame solves (1 Dec 2026)
 
 Item A3 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026, with one condition:
