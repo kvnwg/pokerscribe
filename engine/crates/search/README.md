@@ -577,6 +577,32 @@ default, as unraked ones; f16 is the setting it was (`--leaf-values f16`). A rak
 needs its parts: in one piece the 16-lane sums would be about 134 GB (67 GB unraked), while a
 part of 256 turn starts holds at most about twice the 2.65 GB measured unraked.
 
+### Six-max (Phase 8b, `table.rs`)
+
+The groundwork for Mark 4, the six-max search on Mark 3 (`docs/research/runs/phase8b/README.md`,
+build S1), not yet an agent:
+
+- **A round's root** (`RoundRoot`): the seats still in at the round's start in the order they
+  act (after the flop the first after the button first, so in a pot of two the first to act is
+  out of position, whoever they are: between the blinds the small blind, heads-up the big blind
+  as in Phase 7), the seats all in (in the pot, not acting), every seat's chips in the pot and
+  behind, and the folded seats' **dead chips**, a constant in every payoff of the round.
+- **The subgame by round and players** (`subgame`, the plan's 1.2): preflop the blueprint;
+  two players Phase 7's search; three or more the multiway solver, its subgame ending at the
+  turn's card or right after the second raise on the flop, at the river's card on a turn with
+  five or six, at the end of the hand otherwise. Players all in count.
+- **Ranges** (`TableRanges`, `ActionModel`, `replay`, `ranges_at`; the plan's 1.5): every
+  seat's weights over the 1,326 combos. An action multiplies its actor's weights by a model's
+  probabilities; the board's cards remove combos; an action no live combo explains keeps the
+  range and is listed (Phase 7's rule). The model is chosen per round and seat by the caller:
+  `TableBlueprint` is one (Mark 3's reading: `mapped_action_prob_for_range`), and a solve's
+  average strategy or an opponent model (hook H1) will be others. Folded seats remove nothing
+  from anyone's range.
+- **The census** (`Census`, the plan's check P1): hands by the street reached and the players
+  in when its cards came (dealt) and when someone also acted (played), and per seat f (in at
+  the flop) and m (of those, three or more), also counting only hands where the seat acts
+  after the flop. Census counts add, and read back from JSON.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -757,6 +783,15 @@ method.
   without `<file>.pfleaf`, a misspelt switch (`--preflop-search on`) is refused rather than
   ignored, `search leaf --start flop` builds the tables, and the bench then runs.
 - `app/tests/test_preflop_equity_bin.py`: the Rust crate's equity table is the npz's.
+- `tests/table.rs` (Phase 8b, S1; a small six-max blueprint trained in the test): round roots
+  on hands set by hand (players in acting order, all-in seats, dead chips, a pot between the
+  blinds with the small blind out of position, heads-up as Phase 7) and on 400 random hands of
+  2 to 6 players (every seat acting is in the root, the pot is the chips committed, the first
+  able to act at a round's start is the one to act); the subgame table; an update multiplies by
+  the model (on the menu the blueprint's own number) and keeps what nothing explains;
+  replayed ranges are the updates in order with the board removed, the blueprint's own play
+  explains every action and keeps every real hand, and a model per seat changes only that
+  seat; the census on three hands set by hand, f, m, adding and JSON.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -841,6 +876,8 @@ method.
   the plan job.
 - `src/equity.rs`: exact flop all-in equity.
 - `src/real.rs`, `src/cards.rs`: real states from public information; card and combo numbering.
+- `src/table.rs`: the six-max real state for search (Phase 8b): round roots, the subgame by
+  round and players, every seat's range and its updates, the census.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.
