@@ -67,7 +67,7 @@ A run is a spec (JSON) and a directory:
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
-| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report |
+| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows") |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
@@ -446,3 +446,4 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |
+| `examples/six_max_lab.rs` | Small table blueprints (the real betting tree, 169 classes then 9 hand categories a street) trained in minutes, for local checks of the arena's estimators (`docs/research/runs/variance/`) |

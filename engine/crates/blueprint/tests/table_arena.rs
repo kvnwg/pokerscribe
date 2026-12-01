@@ -181,3 +181,100 @@ fn the_seat_module_plays_as_the_bindings_seat() {
         assert_eq!(me.aivat.as_ref().unwrap().unexplained_decisions, 0);
     }
 }
+
+/// Mean and SE of per-deal samples.
+fn mean_se(x: &[f64]) -> (f64, f64) {
+    let n = x.len() as f64;
+    let mean = x.iter().sum::<f64>() / n;
+    let var = x.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (n - 1.0);
+    (mean, (var / n).sqrt())
+}
+
+/// Phase 8's AIVAT check (256M among five 64M, 50,000 deals) failed at 2.11 SE on a 2 SE
+/// bar, which an unbiased AIVAT does 9% of the time over its two checks; the same match on
+/// the gate's two other seeds agreed (docs/research/runs/variance/README.md). This checks
+/// six-max AIVAT with table blueprints at a finer scale than that check could: AIVAT minus
+/// the main figure and AIVAT minus the real chips, deal by deal, within 3.5 SE of 0;
+/// identical agents within 3.5 SE of 0 on AIVAT; and the SEs right, the 30 batches of deals
+/// giving z whose mean square is between 0.4 and 2 (about 1 when the SEs are right).
+#[test]
+#[ignore = "slow: about 4 minutes on 4 cores"]
+fn six_max_aivat_has_no_bias_on_table_blueprints_at_scale() {
+    let early = Arc::new(table_play(&table_trained(6, 20, 2_000)));
+    let late = Arc::new(table_play(&table_trained(6, 20, 30_000)));
+    let deals = 60_000u64;
+    let batches = 30usize;
+    for (label, agents, stack, seed) in [
+        ("identical", [seated(&early), seated(&early)], 2_000, 61),
+        (
+            "late among five early",
+            [seated(&early), seated(&late)],
+            2_000,
+            62,
+        ),
+        (
+            "the same at 100bb",
+            [seated(&early), seated(&late)],
+            10_000,
+            63,
+        ),
+    ] {
+        let mut config = MatchConfig::one_against_the_rest(6, deals, seed).with_aivat();
+        config.stack = stack;
+        let (report, rows) = arena::run_match_rows(&config, &agents, 1).unwrap();
+        let me = report.result_of(1).unwrap();
+        let aivat = me.aivat.as_ref().unwrap();
+        assert_eq!(aivat.unexplained_decisions, 0, "{label}");
+        assert_eq!(aivat.unknown_decisions, 0, "{label}");
+        // Per deal, in bb/100: AIVAT minus main, AIVAT minus the real chips.
+        let per_100 = 100.0 / config.big_blind as f64 / 6.0;
+        let minus_main: Vec<f64> = rows
+            .chunks(6)
+            .map(|d| d.iter().map(|r| r.aivat - r.main).sum::<f64>() * per_100)
+            .collect();
+        let minus_actual: Vec<f64> = rows
+            .chunks(6)
+            .map(|d| d.iter().map(|r| r.aivat - r.actual).sum::<f64>() * per_100)
+            .collect();
+        let (m, se) = mean_se(&minus_main);
+        assert!(
+            (m - aivat.minus_main).abs() < 1e-9 && (se - aivat.minus_main_se.unwrap()).abs() < 1e-9
+        );
+        for (what, x) in [("minus main", &minus_main), ("minus actual", &minus_actual)] {
+            let (m, se) = mean_se(x);
+            assert!(
+                (m / se).abs() < 3.5,
+                "{label}: AIVAT {what} {m:+.3} ± {se:.3}"
+            );
+            let size = x.len() / batches;
+            let mean_square = x
+                .chunks(size)
+                .take(batches)
+                .map(|b| {
+                    let (m, se) = mean_se(b);
+                    (m / se).powi(2)
+                })
+                .sum::<f64>()
+                / batches as f64;
+            assert!(
+                (0.4..2.0).contains(&mean_square),
+                "{label}: AIVAT {what}, the batches' mean square z {mean_square:.2}"
+            );
+            eprintln!(
+                "{label}: AIVAT {what} {m:+.3} ± {se:.3} bb/100, batches' z² {mean_square:.2}"
+            );
+        }
+        if label == "identical" {
+            let z = aivat.bb_per_100 / aivat.se.unwrap();
+            assert!(z.abs() < 3.5, "{label}: {}", report.summary());
+        }
+        eprintln!(
+            "{label}: main {:+.2} ± {:.2}, AIVAT {:+.2} ± {:.2} bb/100 (SE x {:.3})",
+            me.bb_per_100,
+            me.se.unwrap(),
+            aivat.bb_per_100,
+            aivat.se.unwrap(),
+            aivat.se_ratio.unwrap()
+        );
+    }
+}

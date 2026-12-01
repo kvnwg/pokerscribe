@@ -3,13 +3,13 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use arena::{bots, run_match, Aivat, Facing, MatchConfig};
+use arena::{bots, run_match, run_match_rows, save_rows, Aivat, Facing, MatchConfig};
 
 const USAGE: &str = "\
 arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N]
       [--plain] [--no-equity] [--max-runouts N | --exact-equity] [--shared-randomness]
       [--stack-bb N] [--blinds SB/BB] [--ante N] [--threads N] [--out FILE]
-      [--no-aivat | --aivat-facing NAME --aivat-boards N]
+      [--no-aivat | --aivat-facing NAME --aivat-boards N] [--rows FILE [--rows-agent I]]
 
   --agents A,B       Agents by name. Built in: fold call raise minraise jam random tag tag-loose
                      mixed mixed-loose.
@@ -35,7 +35,11 @@ arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N
                      hand heads-up, more at six-max).
   --aivat-facing NAME  How AIVAT values a bet still to be answered: minimum-defense (default),
                      called or taken-back.
-  --aivat-boards N   Boards AIVAT draws for its values before the flop (default 2000).";
+  --aivat-boards N   Boards AIVAT draws for its values before the flop (default 2000).
+  --rows FILE        Also save every hand of one agent (by default the second) for
+                     tools/variance.py: its real chips, the main score, AIVAT and AIVAT's
+                     corrections by kind.
+  --rows-agent I     The agent (a number, 0 for the first) whose hands --rows saves.";
 
 fn usage(problem: &str) -> ExitCode {
     eprintln!("{problem}\n\n{USAGE}");
@@ -51,6 +55,8 @@ fn main() -> ExitCode {
     let mut use_aivat = true;
     let mut stack_bb = 100u32;
     let mut out: Option<PathBuf> = None;
+    let mut rows_path: Option<PathBuf> = None;
+    let mut rows_agent: Option<usize> = None;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -107,6 +113,8 @@ fn main() -> ExitCode {
             "--ante" => config.ante = number!(),
             "--threads" => config.threads = number!(),
             "--out" => out = Some(PathBuf::from(value!())),
+            "--rows" => rows_path = Some(PathBuf::from(value!())),
+            "--rows-agent" => rows_agent = Some(number!()),
             "--no-aivat" => use_aivat = false,
             "--aivat-facing" => {
                 let v = value!();
@@ -157,13 +165,30 @@ fn main() -> ExitCode {
         None => return usage("--stack-bb: the stack is too large"),
     };
 
-    let report = match run_match(&config, &agents) {
-        Ok(report) => report,
+    let rows_agent = rows_agent.unwrap_or(1.min(agents.len() - 1));
+    let result = match &rows_path {
+        None => run_match(&config, &agents).map(|r| (r, Vec::new())),
+        Some(_) => run_match_rows(&config, &agents, rows_agent),
+    };
+    let (report, rows) = match result {
+        Ok(x) => x,
         Err(e) => {
             eprintln!("{e}");
             return ExitCode::FAILURE;
         }
     };
+    if let Some(path) = &rows_path {
+        let header = serde_json::json!({
+            "agent": rows_agent,
+            "agents": names,
+            "config": config,
+        });
+        if let Err(e) = save_rows(path, header, &rows) {
+            eprintln!("{}: {e}", path.display());
+            return ExitCode::FAILURE;
+        }
+        println!("saved {} rows to {}", rows.len(), path.display());
+    }
     println!("{}", report.summary());
     if let Some(path) = out {
         if let Err(e) = report.save(&path) {

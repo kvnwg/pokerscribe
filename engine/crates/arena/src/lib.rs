@@ -38,14 +38,17 @@ pub mod ranker;
 pub mod report;
 pub mod runner;
 
-pub use aivat::{Aivat, AivatHand, Facing, Stakes, DEFAULT_AIVAT_BOARDS};
+pub use aivat::{Aivat, AivatHand, AivatParts, Facing, Stakes, DEFAULT_AIVAT_BOARDS, PART_NAMES};
 pub use equity::{all_in_equity, all_in_runout, Pots};
 pub use hand::{play_hand, play_hand_recorded, Decisions, PlayedHand};
 pub use luck::{ActualChips, AllInEquity, HandRecord, Scorer};
 pub use player::{Agent, Player, View};
 pub use ranker::EvalRanker;
 pub use report::{position_name, AgentResult, AivatResult, MatchReport, SeatResult, Timing};
-pub use runner::{run_match, run_match_scored, ArenaError, MatchConfig, DEFAULT_MAX_RUNOUTS};
+pub use runner::{
+    run_match, run_match_rows, run_match_scored, save_rows, ArenaError, HandRow, MatchConfig,
+    DEFAULT_MAX_RUNOUTS,
+};
 
 /// Mixes two numbers into one seed. Every seed of a match (the cards of a deal, each
 /// seat's private random numbers) comes from the match seed through this, so a match

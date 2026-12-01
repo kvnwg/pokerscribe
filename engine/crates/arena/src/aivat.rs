@@ -145,6 +145,30 @@ pub struct AivatHand {
     pub unexplained: [u32; MAX_PLAYERS],
 }
 
+/// The kinds of correction AIVAT makes, in the order of [`AivatParts::parts`]: the deal,
+/// the board cards of each street, and the corrected actions, split by whose they are
+/// (the seat's own or the other seats') and by street (before the flop or after it).
+pub const PART_NAMES: [&str; 8] = [
+    "deal",
+    "flop",
+    "turn",
+    "river",
+    "own-preflop",
+    "own-postflop",
+    "others-preflop",
+    "others-postflop",
+];
+
+/// A hand's AIVAT corrections by kind ([`PART_NAMES`]), for studies of the estimator:
+/// `parts[k][seat]` is what corrections of kind `k` took off `seat`'s real result, so the
+/// seat's AIVAT score is its payout minus the sum over `k`. Each kind averages 0 on its
+/// own (each is a sum of corrections that do), so any fixed weighting of them is an
+/// unbiased score too.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct AivatParts {
+    pub parts: [[f64; MAX_PLAYERS]; PART_NAMES.len()],
+}
+
 /// The chips of a hand at one moment: what is in, what is behind, who is still in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stakes {
@@ -637,6 +661,20 @@ impl Aivat {
         hand: &HandRecord<'_>,
         players: Option<&[Box<dyn Player>]>,
     ) -> AivatHand {
+        self.score_hand_parts(hand, players, None)
+    }
+
+    /// [`Aivat::score_hand_with`], also writing the corrections by kind into `parts` when
+    /// given (see [`AivatParts`]). The scores are the same to the last bit either way.
+    pub fn score_hand_parts(
+        &self,
+        hand: &HandRecord<'_>,
+        players: Option<&[Box<dyn Player>]>,
+        mut parts: Option<&mut AivatParts>,
+    ) -> AivatHand {
+        if let Some(p) = parts.as_deref_mut() {
+            *p = AivatParts::default();
+        }
         let fin = hand.state;
         let n = fin.num_players();
         let config = Config::new(
@@ -665,10 +703,19 @@ impl Aivat {
         let dealt = self.value(&root, |s| showdowns.checkdown(0, alive, s));
         let average = self.value(&root, Stakes::even_shares);
         add(&mut luck, &dealt, &average);
+        if let Some(p) = parts.as_deref_mut() {
+            add(&mut p.parts[0], &dealt, &average);
+        }
 
         let mut known = 0;
         let mut answers = Vec::new();
-        self.cards(&state, &mut known, &mut showdowns, &mut luck);
+        self.cards(
+            &state,
+            &mut known,
+            &mut showdowns,
+            &mut luck,
+            parts.as_deref_mut(),
+        );
         for (t, m) in fin.history().iter().enumerate() {
             let seat = m.seat as usize;
             match hand.decisions.get(t) {
@@ -686,13 +733,26 @@ impl Aivat {
                         for s in 0..n {
                             luck[s] += correction[s];
                         }
+                        if let Some(p) = parts.as_deref_mut() {
+                            let later = usize::from(known > 0);
+                            for s in 0..n {
+                                let kind = if s == seat { 4 } else { 6 } + later;
+                                p.parts[kind][s] += correction[s];
+                            }
+                        }
                         out.corrected[seat] += 1;
                     }
                     None => out.unexplained[seat] += 1,
                 },
             }
             state.apply(m.action).expect("the history is legal");
-            self.cards(&state, &mut known, &mut showdowns, &mut luck);
+            self.cards(
+                &state,
+                &mut known,
+                &mut showdowns,
+                &mut luck,
+                parts.as_deref_mut(),
+            );
         }
         for seat in 0..n {
             out.scores[seat] = hand.payouts[seat] as f64 - luck[seat];
@@ -708,6 +768,7 @@ impl Aivat {
         known: &mut usize,
         showdowns: &mut Showdowns,
         luck: &mut [f64; MAX_PLAYERS],
+        mut parts: Option<&mut AivatParts>,
     ) {
         let face_up = state.street().board_len();
         if face_up == *known {
@@ -721,6 +782,12 @@ impl Aivat {
             let before = showdowns.checkdown(*known, alive, &stakes);
             for seat in 0..stakes.n {
                 luck[seat] += after[seat] - before[seat];
+            }
+            if let Some(p) = parts.as_deref_mut() {
+                // Kinds 1, 2 and 3: the flop (3 cards), the turn (4), the river (5).
+                for seat in 0..stakes.n {
+                    p.parts[next - 2][seat] += after[seat] - before[seat];
+                }
             }
             *known = next;
         }

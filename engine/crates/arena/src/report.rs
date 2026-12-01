@@ -80,6 +80,13 @@ pub struct AivatResult {
     /// no bias, so this is 0 up to `minus_main_se`.
     pub minus_main: f64,
     pub minus_main_se: Option<f64>,
+    /// AIVAT minus the real chips (`actual_bb_per_100`), deal by deal: 0 up to
+    /// `minus_actual_se` too, and free of the all-in equity's own sampling. Reports written
+    /// before 1 Dec 2026 don't have it (read as 0 and `null`).
+    #[serde(default)]
+    pub minus_actual: f64,
+    #[serde(default)]
+    pub minus_actual_se: Option<f64>,
     /// `se` over the main figure's SE: how much AIVAT narrows it (the hands needed for the
     /// same SE shrink by its square).
     pub se_ratio: Option<f64>,

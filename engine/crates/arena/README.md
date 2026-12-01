@@ -72,6 +72,7 @@ at about 2,900,000 hands a second here).
 | `--no-aivat` | Don't score with AIVAT as well. | AIVAT on |
 | `--aivat-facing NAME` | How AIVAT values a bet still to be answered: `minimum-defense`, `called` or `taken-back` (see "AIVAT"). | `minimum-defense` |
 | `--aivat-boards N` | Boards AIVAT draws for its values before the flop. | 2000 |
+| `--rows FILE`, `--rows-agent I` | Also save every hand of agent I (a row each: real chips, main score, AIVAT and AIVAT's corrections by kind) for `tools/variance.py`; see "Rows". | agent 1 |
 
 Exit code 0: played. 1: the match settings are wrong or the file can't be written. 2: the
 command line is wrong.
@@ -431,8 +432,21 @@ Each entry of `results`:
 | `actual_bb_per_100`, `actual_se` | The same match in real chips, before the scorer's adjustment |
 | `plain_se` | The SE plain play would give over the same number of hands: real chips, every hand its own sample |
 | `illegal_actions` | Illegal actions it returned |
-| `aivat` | `null` without AIVAT, otherwise: `bb_per_100` and `se` (AIVAT's figure), `minus_main` and `minus_main_se` (AIVAT minus `bb_per_100` deal by deal), `se_ratio` (`se` over the main `se`), `corrected_decisions`, `unknown_decisions`, `unexplained_decisions` (its decisions corrected, without known chances, and with chances that can't be right) |
+| `aivat` | `null` without AIVAT, otherwise: `bb_per_100` and `se` (AIVAT's figure), `minus_main` and `minus_main_se` (AIVAT minus `bb_per_100` deal by deal), `minus_actual` and `minus_actual_se` (AIVAT minus the real chips deal by deal; not in reports written before 1 Dec 2026), `se_ratio` (`se` over the main `se`), `corrected_decisions`, `unknown_decisions`, `unexplained_decisions` (its decisions corrected, without known chances, and with chances that can't be right) |
 | `by_seat` | For each seat: `seat`, `position` (`BTN`, `SB`, `BB`, `UTG`, `HJ`, `CO`; heads-up `BTN/SB` and `BB`), `hands`, `bb_per_100`, `se` |
+
+## Rows
+
+`run_match_rows(&config, &agents, agent)` plays the match as `run_match` does (the same report)
+and also returns one `HandRow` per hand for one agent, in deal and rotation order: `deal`,
+`rotation`, `actual` (real chips), `main` (the main scorer), `aivat`, and `parts`, AIVAT's
+corrections by kind (`PART_NAMES`: the deal, the flop, the turn, the river, the agent's own
+actions before and after the flop, the others' before and after), so that `aivat` is `actual`
+minus the sum of `parts`. With several seats the agent's seats are added up. `save_rows` writes
+them: one line of JSON (the caller's header plus `fields` and `rows`), then the numbers as
+little-endian f64, row by row. `arena --rows`, `blueprint table-match --rows` and the
+`six_max_lab` example save them; `tools/variance.py` reads them (every estimator's SE, the
+checks; `docs/research/runs/variance/README.md`).
 
 ## Test bots
 

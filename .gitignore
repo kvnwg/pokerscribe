@@ -11,8 +11,8 @@ uoftcprg/
 
 # per-hand data from experiment runs (rebuilt exactly by the scripts in docs/research/runs)
 docs/research/runs/*/*.json
-# ...but the Phase 6 and 8 trainer configs, the Phase 8 calibration and gate and the Phase 7 and
-# 9 plans are the runs themselves, not data from one
+# ...but the Phase 6 and 8 trainer configs, the Phase 8 calibration and gate, the Phase 7 and
+# 9 plans and the variance validation's plan are the runs themselves, not data from one
 !docs/research/runs/phase6/trainer.json
 !docs/research/runs/phase8/trainer.json
 !docs/research/runs/phase8/calibration.json
@@ -25,6 +25,7 @@ docs/research/runs/*/*.json
 !docs/research/runs/phase7_slumbot/pr60_slots.json
 !docs/research/runs/phase7/layout_check.json
 !docs/research/runs/phase7_gtowizard/gtowizard.json
+!docs/research/runs/variance/local.json
 
 # TexasSolver (AGPL) and its raw output stay outside the repo (data/answer_keys/README.md)
 console_solver
