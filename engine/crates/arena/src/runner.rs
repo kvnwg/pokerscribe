@@ -26,29 +26,105 @@
 //! # Seeds
 //!
 //! Every random number comes from `seed`: the cards of deal `d`, and one private number
-//! per seat and hand that the players draw their own randomness from. Deals are split
-//! into fixed blocks, each block is added up in order and the blocks are merged in
-//! order, so the result is the same to the last bit on 1 thread or 64.
+//! per seat and hand that the players draw their own randomness from (and, with
+//! [`Stacks::Drawn`], each seat's stack). Deals are split into fixed blocks, each block is
+//! added up in order and the blocks are merged in order, so the result is the same to the
+//! last bit on 1 thread or 64.
+//!
+//! # Rake and stacks (Phase 10)
+//!
+//! With [`MatchConfig::rake`] the house takes its chips from every hand as nlhe's raked
+//! payouts do; every figure is net of it, and the report says what each agent paid.
+//! [`MatchConfig::stacks`] gives the seats their own stacks: fixed per seat, or drawn per
+//! deal from the seed (the same in every replay of the deal). The stacks belong to the
+//! seats, so in duplicate play every agent plays every seat's stack. Both default to what
+//! a match was before (no rake, equal stacks), with the same results to the last bit, and
+//! a report without them has the same JSON.
 
 use std::fmt;
 use std::time::Instant;
 
-use nlhe::{Chips, Config, ConfigError, Deal, MAX_PLAYERS};
+use nlhe::{Chips, Config, ConfigError, Deal, Rake, Rng, MAX_PLAYERS};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::aivat::Aivat;
-use crate::hand::{play_hand_recorded, Decisions};
+use crate::equity::below;
+use crate::hand::{play_hand_raked, Decisions};
 use crate::luck::{ActualChips, AllInEquity, HandRecord, Scorer};
 use crate::mix;
 use crate::player::{Agent, Player};
 use crate::report::{
-    position_name, AgentResult, AivatResult, MatchReport, SeatResult, Timing, FORMAT,
+    position_name, AgentResult, AivatResult, MatchReport, RakeReport, SeatResult, Timing,
+    FORMAT,
 };
 
 /// The default of [`MatchConfig::max_runouts`]. On the test bots it gives the same
 /// standard error as every board, to three digits (see the README).
 pub const DEFAULT_MAX_RUNOUTS: u32 = 10_000;
+
+/// Each seat's starting stack (Phase 10, D1). The button is seat 0, so a seat is a
+/// position; the stacks stay with the seats when the agents rotate.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Stacks {
+    /// Every seat starts with [`MatchConfig::stack`].
+    #[default]
+    Equal,
+    /// Seat `s` starts with the `s`-th, in chips: one per seat.
+    Seats(Vec<Chips>),
+    /// For every deal, each seat's stack is drawn from these (in chips), each equally
+    /// likely, from the deal's seed: the same in every replay of the deal.
+    Drawn(Vec<Chips>),
+}
+
+/// The bots' stacks of `tools/simulate.py --stacks uneven`, in big blinds.
+pub const UNEVEN_BB: [Chips; 7] = [15, 25, 40, 60, 100, 150, 250];
+/// The bots' stacks of `tools/simulate.py --stacks tourney`, in big blinds.
+pub const TOURNEY_BB: [Chips; 8] = [8, 12, 15, 20, 25, 35, 50, 70];
+
+impl Stacks {
+    pub fn is_equal(&self) -> bool {
+        *self == Stacks::Equal
+    }
+
+    /// Reads `equal`, `uneven`, `tourney` (drawn from [`UNEVEN_BB`] or [`TOURNEY_BB`]),
+    /// `seats:A,B,...` or `drawn:A,B,...`, in big blinds of `big_blind` chips.
+    pub fn parse(text: &str, big_blind: Chips) -> Result<Stacks, String> {
+        let chips = |list: &[Chips]| -> Result<Vec<Chips>, String> {
+            list.iter()
+                .map(|&bb| {
+                    bb.checked_mul(big_blind)
+                        .ok_or_else(|| format!("{bb} big blinds is too many chips"))
+                })
+                .collect()
+        };
+        let numbers = |list: &str| -> Result<Vec<Chips>, String> {
+            let bbs = list
+                .split(',')
+                .map(|x| x.trim().parse::<Chips>())
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|_| format!("{list:?} is not a list of big blinds"))?;
+            chips(&bbs)
+        };
+        match text {
+            "equal" => Ok(Stacks::Equal),
+            "uneven" => Ok(Stacks::Drawn(chips(&UNEVEN_BB)?)),
+            "tourney" => Ok(Stacks::Drawn(chips(&TOURNEY_BB)?)),
+            _ => match text.split_once(':') {
+                Some(("seats", list)) => Ok(Stacks::Seats(numbers(list)?)),
+                Some(("drawn", list)) => Ok(Stacks::Drawn(numbers(list)?)),
+                _ => Err(format!(
+                    "{text:?}: equal, uneven, tourney, seats:A,B,... or drawn:A,B,... (big blinds)"
+                )),
+            },
+        }
+    }
+}
+
+fn is_no_rake(rake: &format::Rake) -> bool {
+    *rake == format::Rake::NONE
+}
 
 /// The settings of a match.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -56,7 +132,7 @@ pub struct MatchConfig {
     /// The agent (an index into the agents given to [`run_match`]) at each place of the
     /// table. Its length is the table size, 2 to 6.
     pub lineup: Vec<usize>,
-    /// Every seat starts every hand with this many chips.
+    /// Every seat starts every hand with this many chips (with [`Stacks::Equal`]).
     pub stack: Chips,
     pub small_blind: Chips,
     pub big_blind: Chips,
@@ -84,6 +160,14 @@ pub struct MatchConfig {
     /// microseconds a hand heads-up, more at six-max).
     #[serde(default)]
     pub aivat: Option<Aivat>,
+    /// What the house takes from each hand (Phase 10): `--rake 5,3,nfnd` is K1, 5% capped
+    /// at 3 big blinds with no flop no drop. Left out of the JSON when there is none.
+    #[serde(default, skip_serializing_if = "is_no_rake")]
+    pub rake: format::Rake,
+    /// Each seat's stack (Phase 10): equal (the default, left out of the JSON), fixed per
+    /// seat, or drawn per deal.
+    #[serde(default, skip_serializing_if = "Stacks::is_equal")]
+    pub stacks: Stacks,
 }
 
 impl MatchConfig {
@@ -104,6 +188,42 @@ impl MatchConfig {
             shared_randomness: false,
             threads: 0,
             aivat: None,
+            rake: format::Rake::NONE,
+            stacks: Stacks::Equal,
+        }
+    }
+
+    /// The same match with the house taking `rake`.
+    pub fn with_rake(mut self, rake: format::Rake) -> MatchConfig {
+        self.rake = rake;
+        self
+    }
+
+    /// The same match with these stacks.
+    pub fn with_stacks(mut self, stacks: Stacks) -> MatchConfig {
+        self.stacks = stacks;
+        self
+    }
+
+    /// The rake in chips, or why it can't be one.
+    pub fn rake_chips(&self) -> Result<Rake, ArenaError> {
+        self.rake
+            .at(self.big_blind)
+            .map_err(|e| ArenaError::Config(format!("rake: {e}")))
+    }
+
+    /// Each seat's stack for the deal with this seed.
+    pub fn stacks_for(&self, deal_seed: u64) -> Vec<Chips> {
+        let n = self.lineup.len();
+        match &self.stacks {
+            Stacks::Equal => vec![self.stack; n],
+            Stacks::Seats(stacks) => stacks.clone(),
+            Stacks::Drawn(choices) => {
+                let mut rng = Rng::new(mix(deal_seed, 0x5_7AC4));
+                (0..n)
+                    .map(|_| choices[below(&mut rng, choices.len() as u64) as usize])
+                    .collect()
+            }
         }
     }
 
@@ -176,14 +296,31 @@ impl MatchConfig {
         if self.aivat.is_some_and(|a| a.boards == 0) {
             return Err(ArenaError::Config("AIVAT needs at least 1 board".into()));
         }
-        let stacks = vec![self.stack; n];
-        Ok(Config::new(
-            &stacks,
-            self.small_blind,
-            self.big_blind,
-            self.ante,
-            0,
-        )?)
+        self.rake_chips()?;
+        let config = |stacks: &[Chips]| {
+            Config::new(stacks, self.small_blind, self.big_blind, self.ante, 0)
+        };
+        match &self.stacks {
+            Stacks::Equal => {}
+            Stacks::Seats(stacks) => {
+                if stacks.len() != n {
+                    return Err(ArenaError::Config(format!(
+                        "{} stacks for a table of {n}",
+                        stacks.len()
+                    )));
+                }
+                config(stacks)?;
+            }
+            Stacks::Drawn(choices) => {
+                let (Some(&low), Some(&high)) = (choices.iter().min(), choices.iter().max())
+                else {
+                    return Err(ArenaError::Config("no stacks to draw from".into()));
+                };
+                config(&vec![low; n])?;
+                config(&vec![high; n])?;
+            }
+        }
+        Ok(config(&vec![self.stack; n])?)
     }
 }
 
@@ -284,6 +421,8 @@ struct AgentTally {
     corrected: u64,
     unknown: u64,
     unexplained: u64,
+    /// Per deal: the rake the agent paid, averaged over its seats and the replays.
+    rake_paid: Tally,
 }
 
 /// The sums of a block of deals.
@@ -291,6 +430,10 @@ struct AgentTally {
 struct Totals {
     agents: Vec<AgentTally>,
     adjusted_hands: u64,
+    /// Chips the house took, hands it took any from, and hands that saw a flop.
+    raked_chips: u64,
+    raked_hands: u64,
+    flop_hands: u64,
 }
 
 impl Totals {
@@ -298,11 +441,17 @@ impl Totals {
         Totals {
             agents: vec![AgentTally::default(); agents],
             adjusted_hands: 0,
+            raked_chips: 0,
+            raked_hands: 0,
+            flop_hands: 0,
         }
     }
 
     fn merge(&mut self, other: &Totals) {
         self.adjusted_hands += other.adjusted_hands;
+        self.raked_chips += other.raked_chips;
+        self.raked_hands += other.raked_hands;
+        self.flop_hands += other.flop_hands;
         for (mine, theirs) in self.agents.iter_mut().zip(&other.agents) {
             mine.score.merge(&theirs.score);
             mine.actual.merge(&theirs.actual);
@@ -317,6 +466,7 @@ impl Totals {
             mine.corrected += theirs.corrected;
             mine.unknown += theirs.unknown;
             mine.unexplained += theirs.unexplained;
+            mine.rake_paid.merge(&theirs.rake_paid);
         }
     }
 }
@@ -369,6 +519,8 @@ pub fn run_match_scored(
     scorer: &dyn Scorer,
 ) -> Result<MatchReport, ArenaError> {
     let table = config.table(agents.len())?;
+    let rake = config.rake_chips()?;
+    let raked = !rake.is_none();
     let n = config.players();
     let replays = config.replays();
     let mut places = vec![0usize; agents.len()];
@@ -384,14 +536,31 @@ pub fn run_match_scored(
         let mut seat_sum = vec![[0.0; MAX_PLAYERS]; agents.len()];
         let mut seat_count = vec![[0u32; MAX_PLAYERS]; agents.len()];
         let mut aivat_score = vec![0.0; agents.len()];
+        let mut rake_paid = vec![0.0; agents.len()];
         for d in first..(first + BLOCK).min(config.deals) {
             let deal_seed = mix(config.seed, d);
             let deal = Deal::from_seed(deal_seed, n, 0);
+            // The seats' stacks: the same table every deal unless they differ.
+            let dealt_table;
+            let table = if config.stacks.is_equal() {
+                &table
+            } else {
+                dealt_table = Config::new(
+                    &config.stacks_for(deal_seed),
+                    config.small_blind,
+                    config.big_blind,
+                    config.ante,
+                    0,
+                )
+                .expect("the stacks were checked");
+                &dealt_table
+            };
             score.fill(0.0);
             actual.fill(0.0);
             seat_sum.fill([0.0; MAX_PLAYERS]);
             seat_count.fill([0; MAX_PLAYERS]);
             aivat_score.fill(0.0);
+            rake_paid.fill(0.0);
             for k in 0..replays {
                 let rotation = if config.duplicate {
                     k
@@ -410,14 +579,23 @@ pub fn run_match_scored(
                     seeds[s] = mix(mix(deal_seed, replay_key), 100 + s as u64);
                     agent_at[s] = config.lineup[(s + n - rotation) % n];
                 }
-                let played = play_hand_recorded(
-                    &table,
+                let played = play_hand_raked(
+                    table,
+                    &rake,
                     deal,
                     &mut seats.players,
                     &seeds[..n],
                     &mut seats.decisions,
                 )
                 .expect("a seeded deal is valid");
+                if raked {
+                    totals.raked_chips += played.rake as u64;
+                    totals.raked_hands += (played.rake > 0) as u64;
+                    for s in 0..n {
+                        rake_paid[agent_at[s]] += played.rake_paid[s] as f64;
+                    }
+                }
+                totals.flop_hands += played.state.saw_flop() as u64;
                 let mut scores = [0.0; MAX_PLAYERS];
                 for s in 0..n {
                     scores[s] = played.payouts[s] as f64;
@@ -430,6 +608,7 @@ pub fn run_match_scored(
                     state: &played.state,
                     payouts: &played.payouts[..n],
                     decisions: &seats.decisions,
+                    rake,
                 };
                 scorer.score(&record, &mut scores[..n]);
                 if let Some(aivat) = &config.aivat {
@@ -472,6 +651,9 @@ pub fn run_match_scored(
                 let hands = (places[a] * replays) as f64;
                 totals.agents[a].score.add(score[a] / hands);
                 totals.agents[a].actual.add(actual[a] / hands);
+                if raked {
+                    totals.agents[a].rake_paid.add(rake_paid[a] / hands);
+                }
                 if config.aivat.is_some() {
                     totals.agents[a].aivat.add(aivat_score[a] / hands);
                     totals.agents[a]
@@ -536,6 +718,7 @@ pub fn run_match_scored(
                 actual_se: t.actual.se().map(|x| x * per_100),
                 plain_se: t.per_hand.se().map(|x| x * per_100),
                 illegal_actions: t.illegal,
+                rake_paid_bb_per_100: raked.then(|| t.rake_paid.mean() * per_100),
                 aivat: config.aivat.map(|_| {
                     let se = t.aivat.se().map(|x| x * per_100);
                     let main = t.score.se().map(|x| x * per_100);
@@ -578,6 +761,12 @@ pub fn run_match_scored(
         replays_per_deal: replays,
         hands: config.hands(),
         adjusted_hands: totals.adjusted_hands,
+        rake: raked.then(|| RakeReport {
+            structure: config.rake.to_string(),
+            bb_per_100_hands: totals.raked_chips as f64 / config.hands() as f64 * per_100,
+            raked_hands: totals.raked_hands,
+            flop_share: totals.flop_hands as f64 / config.hands() as f64,
+        }),
         results,
         timing: Timing {
             seconds,

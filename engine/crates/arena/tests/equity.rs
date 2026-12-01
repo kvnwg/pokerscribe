@@ -7,7 +7,8 @@ use arena::{
     all_in_equity, all_in_runout, AllInEquity, Decisions, EvalRanker, HandRecord, Pots, Scorer,
 };
 use nlhe::{
-    parse_card, Action, BruteForceRanker, Card, Config, Deal, HandRanker, Rng, State, MAX_PLAYERS,
+    parse_card, Action, BruteForceRanker, Card, Config, Deal, HandRanker, Rake, Rng, State,
+    MAX_PLAYERS,
 };
 
 fn cards(s: &str) -> Vec<Card> {
@@ -369,6 +370,7 @@ fn the_scorer_leaves_other_hands_alone_and_reuses_a_deal() {
             state,
             payouts: &payouts[..2],
             decisions: &Decisions::new(),
+            rake: Rake::NONE,
         };
         scorer.score(&record, &mut scores);
         scores

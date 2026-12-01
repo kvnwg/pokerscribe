@@ -23,9 +23,8 @@ use std::time::Instant;
 
 use rayon::prelude::*;
 
-use crate::exploit::{exploitability_share, strategy_value, Policy, Strategy};
+use crate::exploit::{exploitability_share, strategy_values, Policy, Strategy};
 use crate::game::Game;
-use crate::spot::OOP;
 use crate::tree::{NodeId, NodeKind};
 
 pub const DCFR_ALPHA: f64 = 1.5;
@@ -516,15 +515,15 @@ impl<'a> Solver<'a> {
         Strategy { probs }
     }
 
-    /// Exploitability of the average strategy, as a share of the pot.
+    /// Exploitability of the average strategy, as a share of the pot (with a rake, half its
+    /// NashConv: `exploit.rs`).
     pub fn exploitability(&self) -> f64 {
         exploitability_share(self.game, self, self.parallel)
     }
 
     /// What (OOP, IP) win, in chips per hand, when both play the average strategy.
     pub fn values(&self) -> [f64; 2] {
-        let oop = strategy_value(self.game, self, OOP, self.parallel);
-        [oop, self.game.spot.pot - oop]
+        strategy_values(self.game, self, self.parallel)
     }
 }
 
@@ -595,14 +594,25 @@ pub struct Solution {
     /// From the start of the solve to the finished strategy, the solver's own tables and
     /// every exploitability check included.
     pub elapsed_ms: f64,
-    /// Exploitability of `strategy`, as a share of the pot.
+    /// Exploitability of `strategy`, as a share of the pot. With a rake, half its NashConv
+    /// ([`Solution::nash_conv`]): the same measure, as a zero-sum game's NashConv is twice
+    /// its exploitability.
     pub exploitability: f64,
     /// (iteration, exploitability in percent of the pot) at every check.
     pub trace: Vec<(u32, f64)>,
     /// The exploitability is at or under the target.
     pub converged: bool,
-    /// What (OOP, IP) win, in chips per hand, when both play `strategy`.
+    /// What (OOP, IP) win, in chips per hand, when both play `strategy`. They add up to the
+    /// pot less the rake the strategy pays.
     pub values: [f64; 2],
+}
+
+impl Solution {
+    /// NashConv of `strategy` as a share of the pot: the sum of both players' best-response
+    /// gains, twice `exploitability`.
+    pub fn nash_conv(&self) -> f64 {
+        2.0 * self.exploitability
+    }
 }
 
 /// The first iteration the exploitability is checked on, and how the gap to the next
@@ -683,7 +693,7 @@ fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> 
         let strategy = solver.current();
         let exploitability = exploitability_share(game, &strategy, parallel);
         trace.push((solver.iterations, 100.0 * exploitability));
-        let oop = strategy_value(game, &strategy, OOP, parallel);
+        let values = strategy_values(game, &strategy, parallel);
         return Solution {
             strategy,
             iterations: solver.iterations,
@@ -691,7 +701,7 @@ fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> 
             exploitability,
             trace,
             converged: target > 0.0 && exploitability <= target,
-            values: [oop, game.spot.pot - oop],
+            values,
         };
     }
     let exploitability = last.unwrap_or_else(|| {

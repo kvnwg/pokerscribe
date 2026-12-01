@@ -54,7 +54,9 @@ cd engine
 cargo run --release -p oppmodel --bin oppmodel -- m1 --bp /root/p10f2/bp/strategy-64000000.bps --tables /root/abstraction/k200 --out ../docs/research/runs/phase10/f2/m1.json
 ```
 
-50 sessions of 500 hands per bot, 650 in all, about 85 s on 4 threads (run twice, the same figures). Seeds: session s of bot i
+50 sessions of 500 hands per bot, 650 in all, about 85 s on 4 threads (run twice, the same figures;
+and a third time after F0 merged into main, on the merged code: every session's losses
+identical). Seeds: session s of bot i
 plays deals from mix(mix(10461, i), s) for the tuning bots and 10462 for the held-out ones.
 Each hand in 401 to 500 is scored before the model learns from it: minus the log-probability
 of the bot's actions, summed over every hand the bot could hold (as in play: cards shown later

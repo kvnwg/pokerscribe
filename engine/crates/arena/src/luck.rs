@@ -11,9 +11,9 @@
 
 use std::cell::RefCell;
 
-use nlhe::{Chips, Deal, State, MAX_PLAYERS};
+use nlhe::{Chips, Deal, Rake, State, MAX_PLAYERS};
 
-use crate::equity::{all_in_equity, all_in_runout};
+use crate::equity::{all_in_equity_raked, all_in_runout};
 use crate::hand::Decisions;
 
 /// One finished hand of a match, with everything known about it.
@@ -29,11 +29,13 @@ pub struct HandRecord<'a> {
     pub agents: &'a [usize],
     /// The final state: all hole cards, the board, the history, the stacks.
     pub state: &'a State,
-    /// The real result per seat, in chips.
+    /// The real result per seat, in chips, after the rake.
     pub payouts: &'a [i64],
     /// The chances each player reported for its actions, one entry per move of
     /// `state.history()` ([`crate::Player::probabilities`]).
     pub decisions: &'a Decisions,
+    /// What the house takes from each hand (Phase 10; [`Rake::NONE`] for none).
+    pub rake: Rake,
 }
 
 /// Scores a finished hand.
@@ -59,7 +61,8 @@ impl Scorer for ActualChips {
 }
 
 /// When players are all in before the river, scores each seat's equity in place of the
-/// cards that came: its payout averaged over every board that could still come.
+/// cards that came: its payout averaged over every board that could still come, after the
+/// rake when there is one.
 ///
 /// `AllInEquity::default()` is exact. A match uses [`crate::DEFAULT_MAX_RUNOUTS`] unless
 /// its config says otherwise.
@@ -95,6 +98,7 @@ impl Scorer for AllInEquity {
             active: state.active_mask(),
             committed,
             sample,
+            rake: hand.rake,
         };
         let expected = LAST_DEAL.with_borrow_mut(|seen| {
             // The replays of a deal often end all in with the same cards and chips: one
@@ -105,7 +109,8 @@ impl Scorer for AllInEquity {
             if let Some((_, expected)) = seen.iter().find(|(k, _)| *k == key) {
                 return *expected;
             }
-            let expected = all_in_equity(state, sample).expect("the hand is an all-in runout");
+            let expected = all_in_equity_raked(state, sample, &hand.rake)
+                .expect("the hand is an all-in runout");
             seen.push((key, expected));
             expected
         });
@@ -123,6 +128,7 @@ struct Situation {
     active: u8,
     committed: [Chips; MAX_PLAYERS],
     sample: Option<(u32, u64)>,
+    rake: Rake,
 }
 
 thread_local! {

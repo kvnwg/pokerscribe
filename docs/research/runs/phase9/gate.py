@@ -16,7 +16,7 @@ differ.
 - the size kept for T and for F by section 1's rule, from the training reports;
 - F's labels came from the T that was kept (``f-train.json`` names its weights);
 - the learning curve's drop (Stage 1+'s rule);
-- O1 from ``o1/o1.jsonl`` (F's error less lane 0's, paired over the states, z against
+- O1 from ``o1.jsonl`` (F's error less lane 0's, paired over the states, z against
   ``o1.pass_z``), with the F that was kept, on the data job's states;
 - what comes next: Stage 2, Stage 1+ (proposed) or stopping the line (section 8).
 
@@ -275,11 +275,11 @@ def stage1(out: str, plan: dict) -> dict:
     else:
         r["curve"] = {"first": None, "drop": None, "why": f"{rows} training rows"}
     # O1.
-    with open(os.path.join(out, "o1", "o1.jsonl"), encoding="utf-8") as f:
+    with open(os.path.join(out, "o1.jsonl"), encoding="utf-8") as f:
         lines = [json.loads(x) for x in f if x.strip()]
     o1 = o1_reading(lines, plan["o1"]["pass_z"])
     r["o1"] = o1
-    jo = load(os.path.join(out, "o1", "o1.json"))
+    jo = load(os.path.join(out, "o1.json"))
     if jo["net"]["weights_sha256"] != r["f"]["weights_sha256"]:
         diff("O1 was read with another F than the one kept")
     if jo["data_sha256"] != manifest:

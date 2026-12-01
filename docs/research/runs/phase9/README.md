@@ -542,9 +542,15 @@ here changes a gate, a seed or a cap.
     `tools/cloud`'s `TRAINER_PYTHON_REQUIREMENTS`, off by default, names a file of wheels pinned
     by version and sha256 (`tools/valuenet/requirements-cloud.txt`, PyTorch 2.15.0's CPU build
     for C4A and its dependencies), installed into a venv at the machine's setup, which fails if
-    a hash doesn't match (`tools/cloud/tests`, both paths). The stage1 command doesn't yet take
-    the trainer contract's `--config` and `--checkpoint-dir`, so the launch itself is not wired
-    in yet.
+    a hash doesn't match (`tools/cloud/tests`, both paths). On the machine it runs as
+    `python3 -m tools.valuenet.job` (`job.py`, under the trainer contract), with WORK and OUT
+    one folder, so the data job's finished files and every result are top-level artifacts that
+    a new machine gets back (`cloud-stage1.env.example`; `LAUNCH_STAGE1.md`, Kevin's brief).
+    A move costs the step it stopped in: the table file is put together again from the parts,
+    and the arrays are made again (T's in minutes; F's labels with `search netvalues`).
+    O1's two files are in OUT itself (`o1.jsonl`, `o1.json`), not in `OUT/o1`.
+    `stage1_rehearsal.py` runs the job under the real supervisor with the real engine on a
+    small blueprint, moving machine twice (`experiments.md`).
 23. **Stages 2 and 3's jobs are not built** (section 9 doesn't list them). `gate.py` reads their
     results under Phase 7's file names (`bench.json`, `pilot.json`, `match-NN.json`,
     `compare-SETTING-NN.json` and so on, its docstring); the jobs, when built, write those names.

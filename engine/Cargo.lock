@@ -56,6 +56,7 @@ name = "arena"
 version = "0.1.0"
 dependencies = [
  "eval",
+ "format",
  "nlhe",
  "rayon",
  "serde",
@@ -77,6 +78,7 @@ dependencies = [
  "arena",
  "cfr",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "rayon",
@@ -255,6 +257,15 @@ name = "find-msvc-tools"
 version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
+
+[[package]]
+name = "format"
+version = "0.1.0"
+dependencies = [
+ "nlhe",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "futures-core"
@@ -616,6 +627,7 @@ dependencies = [
  "blueprint",
  "cfr",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "rayon",

@@ -20,7 +20,7 @@ use lbr::{
     ActionProbs, AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, PublicState, RaiseSize,
     Strategy, UniformRandom,
 };
-use nlhe::{Action, Card, Deal, State, MAX_PLAYERS};
+use nlhe::{Action, Card, Chips, Deal, State, MAX_PLAYERS};
 
 /// The agents [`rust_agent`] knows, in the order `agents()` lists them.
 pub const RUST_AGENTS: [&str; 15] = [
@@ -52,10 +52,10 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
     if let Some(agent) = bots::builtin(name) {
         return Some(agent);
     }
-    if let Some(made) = blueprint_agent(name) {
+    if let Some(made) = blueprint_agent(name, 0) {
         return made.ok();
     }
-    if let Some(made) = search_agent(name) {
+    if let Some(made) = search_agent(name, 0) {
         return made.ok();
     }
     Some(match name {
@@ -83,7 +83,10 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
 ///
 /// A table strategy file (Phase 8, a header with a table spec) plays as a
 /// [`blueprint::TableBlueprint`], at a table of as many seats as it was trained for.
-pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
+///
+/// The table has no rake and an ante of `ante` chips: a file trained with a rake, or with
+/// another ante, is refused ([`trained_ante`]).
+pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("blueprint:")?;
     let (path, tables) = split_tables(rest);
     let path = Path::new(path);
@@ -91,6 +94,9 @@ pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
         Ok(spec) => spec.is_some(),
         Err(e) => return Some(Err(format!("{name}: {e}"))),
     };
+    if let Err(e) = trained_ante(name, path).and_then(|trained| check_ante(name, trained, ante)) {
+        return Some(Err(e));
+    }
     Some(if table {
         blueprint::TableBlueprint::load(path, tables)
             .map(|b| answering_strategy_agent(name, b))
@@ -108,15 +114,51 @@ pub fn blueprint_agent(name: &str) -> Option<Result<Agent, String>> {
 /// checked down), and the search crate's default settings. `search:<file>?tables=<dir>`
 /// loads the bucket tables from `dir`, as for the blueprint. `None` for any other name; an
 /// error when the file, its bucket tables or its leaf tables can't be loaded. Like the
-/// blueprint, play it at the stacks and blinds it was trained for.
-pub fn search_agent(name: &str) -> Option<Result<Agent, String>> {
+/// blueprint, play it at the stacks and blinds it was trained for, without a rake and at
+/// the ante it was trained with (`ante`, the table's, is checked as for the blueprint).
+pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("search:")?;
     let (path, tables) = split_tables(rest);
+    if let Err(e) =
+        trained_ante(name, Path::new(path)).and_then(|trained| check_ante(name, trained, ante))
+    {
+        return Some(Err(e));
+    }
     Some(
         search::SearchAgent::load_with(Path::new(path), tables, search::Settings::default())
             .map(|s| strategy_agent(name, s))
             .map_err(|e| format!("{name}: {e}")),
     )
+}
+
+/// The ante a strategy file was trained with, read from its header alone, or an error naming
+/// `name` when it was trained with a rake: the Python bindings play without one for now
+/// (Phase 10), so a raked strategy would play a game it wasn't trained for.
+pub(crate) fn trained_ante(name: &str, path: &Path) -> Result<Chips, String> {
+    let game = blueprint::StrategyFile::read_header(path)
+        .map_err(|e| format!("{name}: {e}"))?
+        .game;
+    let rake = game.rake();
+    if !rake.is_none() {
+        return Err(format!(
+            "{name}: the strategy was trained with a rake ({} basis points, cap {:?} chips) \
+             and the Python bindings play without one",
+            rake.basis_points, rake.cap
+        ));
+    }
+    Ok(game.ante)
+}
+
+/// [`blueprint::check_ante`] for a strategy trained with an ante of `trained` chips at a
+/// table whose ante is `table`, nothing asked (Python can't ask), the error naming `name`.
+pub(crate) fn check_ante(name: &str, trained: Chips, table: Chips) -> Result<(), String> {
+    match blueprint::check_ante(trained, table, false) {
+        Ok(()) => Ok(()),
+        Err(_) => Err(format!(
+            "{name}: the strategy was trained with an ante of {trained} chips and the table's \
+             is {table}"
+        )),
+    }
 }
 
 /// `<file>?tables=<dir>` as the file and the tables' directory (`None` without one).

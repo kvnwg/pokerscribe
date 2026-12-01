@@ -112,6 +112,7 @@ fn main() {
             strategy_hash: String::new(),
             cell_deals: [0; 3],
             seconds: 0.0,
+            rake: None,
         };
         let mut f = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
         search::leaf::write_header(&mut f, &header).unwrap();
@@ -207,6 +208,8 @@ fn main() {
             choices,
             frozen: Vec::new(),
             net: None,
+            rake: subgame::Rake::NONE,
+            ip_tables: Vec::new(),
         };
         let mut ms = Vec::new();
         let mut print = String::new();
@@ -247,6 +250,7 @@ fn main() {
         strategy_hash: String::new(),
         cell_deals: [0; 3],
         seconds: 0.0,
+        rake: None,
     };
     let global = [0, 1].map(|q: usize| {
         let mut g: Vec<u64> = (0..full as u64)

@@ -137,7 +137,7 @@ impl<B: Bucketer> Blueprint<B> {
     pub fn new(game: AbstractGame<B>, file: StrategyFile) -> Result<Blueprint<B>, String> {
         let layout = file.check_game(&game)?;
         let c = game.config();
-        let rules = Config::new(&[c.stack, c.stack], c.small_blind, c.big_blind, 0, 0)
+        let rules = Config::new(&[c.stack, c.stack], c.small_blind, c.big_blind, c.ante, 0)
             .map_err(|e| e.to_string())?;
         Ok(Blueprint {
             root: State::from_seed(&rules, 0),

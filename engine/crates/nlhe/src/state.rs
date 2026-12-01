@@ -4,6 +4,7 @@ use std::fmt;
 
 use crate::cards::{Card, Deal, DealError};
 use crate::history::{History, Move};
+use crate::rake::{self, Rake};
 use crate::ranker::HandRanker;
 use crate::{Chips, MAX_PLAYERS};
 
@@ -548,25 +549,46 @@ impl State {
 
     /// Final stacks once the hand is over (`None` before). Showdowns use the ranker.
     pub fn final_stacks<R: HandRanker>(&self, ranker: &R) -> Option<[Chips; MAX_PLAYERS]> {
-        if !self.terminal {
-            return None;
-        }
-        let won = self.winnings(ranker);
-        let mut out = [0; MAX_PLAYERS];
-        for i in 0..self.n as usize {
-            out[i] = self.stacks[i] + won[i];
-        }
-        Some(out)
+        self.stacks_after(ranker, 0)
     }
 
     /// Net result per seat once the hand is over: final stack minus starting stack.
     pub fn payouts<R: HandRanker>(&self, ranker: &R) -> Option<[i64; MAX_PLAYERS]> {
         let fin = self.final_stacks(ranker)?;
-        let mut out = [0; MAX_PLAYERS];
-        for i in 0..self.n as usize {
-            out[i] = fin[i] as i64 - self.starting[i] as i64;
-        }
-        Some(out)
+        Some(self.net_of(&fin))
+    }
+
+    /// True once the flop has been dealt: the hand went past the betting before the flop.
+    /// A hand whose board runs out after an all-in before the flop saw one.
+    pub fn saw_flop(&self) -> bool {
+        self.street != Street::Preflop
+    }
+
+    /// The chips `rake` takes from this hand once it is over (`None` before): see
+    /// [`crate::rake`] for the rule.
+    pub fn rake(&self, rake: &Rake) -> Option<Chips> {
+        self.terminal
+            .then(|| rake.amount(self.pot(), self.saw_flop()))
+    }
+
+    /// [`State::final_stacks`] with the house taking `rake`: each pot is paid less its
+    /// share of the rake ([`crate::rake`]). With [`Rake::NONE`] it is `final_stacks`.
+    pub fn raked_final_stacks<R: HandRanker>(
+        &self,
+        ranker: &R,
+        rake: &Rake,
+    ) -> Option<[Chips; MAX_PLAYERS]> {
+        self.stacks_after(ranker, self.rake(rake)?)
+    }
+
+    /// [`State::payouts`] with the house taking `rake`. They add up to minus the rake.
+    pub fn raked_payouts<R: HandRanker>(
+        &self,
+        ranker: &R,
+        rake: &Rake,
+    ) -> Option<[i64; MAX_PLAYERS]> {
+        let fin = self.raked_final_stacks(ranker, rake)?;
+        Some(self.net_of(&fin))
     }
 
     /// The main and side pots from what everyone has put in, with the seats that have not
@@ -576,6 +598,28 @@ impl State {
     }
 
     // ----- internals -----
+
+    /// Final stacks with `rake` chips taken from the pots, once the hand is over.
+    fn stacks_after<R: HandRanker>(&self, ranker: &R, rake: Chips) -> Option<[Chips; MAX_PLAYERS]> {
+        if !self.terminal {
+            return None;
+        }
+        let won = self.winnings(ranker, rake);
+        let mut out = [0; MAX_PLAYERS];
+        for i in 0..self.n as usize {
+            out[i] = self.stacks[i] + won[i];
+        }
+        Some(out)
+    }
+
+    /// Final stacks less starting stacks.
+    fn net_of(&self, fin: &[Chips; MAX_PLAYERS]) -> [i64; MAX_PLAYERS] {
+        let mut out = [0; MAX_PLAYERS];
+        for i in 0..self.n as usize {
+            out[i] = fin[i] as i64 - self.starting[i] as i64;
+        }
+        out
+    }
 
     fn all_mask(&self) -> u8 {
         ((1u16 << self.n) - 1) as u8
@@ -693,6 +737,13 @@ impl State {
     /// Pots by contribution level. Each level's contenders are the seats in `contenders`
     /// that put in at least that much; neighbouring levels with the same contenders merge.
     fn pots_for(&self, contenders: u8) -> Pots {
+        self.pots_and_tops(contenders).0
+    }
+
+    /// [`State::pots_for`], with each pot's highest contribution level: a pot holds the
+    /// levels above the previous pot's top, up to its own.
+    fn pots_and_tops(&self, contenders: u8) -> (Pots, [Chips; MAX_PLAYERS + 1]) {
+        let mut tops = [0 as Chips; MAX_PLAYERS + 1];
         let n = self.n as usize;
         let mut levels = [0 as Chips; MAX_PLAYERS];
         levels[..n].copy_from_slice(&self.committed[..n]);
@@ -725,20 +776,22 @@ impl State {
             }
             if amount > 0 {
                 out.pots[out.len] = Pot { amount, eligible };
+                tops[out.len] = level;
                 out.len += 1;
             }
             previous = level;
         }
-        out
+        (out, tops)
     }
 
-    /// Chips each seat takes from the pots at the end of the hand.
-    fn winnings<R: HandRanker>(&self, ranker: &R) -> [Chips; MAX_PLAYERS] {
+    /// Chips each seat takes from the pots at the end of the hand, with `rake` chips taken
+    /// from them first ([`crate::rake`]).
+    fn winnings<R: HandRanker>(&self, ranker: &R, rake: Chips) -> [Chips; MAX_PLAYERS] {
         let n = self.n as usize;
         let mut won = [0; MAX_PLAYERS];
         let active = self.active_mask();
         if active.count_ones() == 1 {
-            won[active.trailing_zeros() as usize] = self.pot();
+            won[active.trailing_zeros() as usize] = self.pot() - rake;
             return won;
         }
 
@@ -769,9 +822,31 @@ impl State {
             }
         }
 
+        // The rake comes from the pots as they stand with every seat still in (`pots`), and
+        // a pot formed again without the killed hands pays the rake of the pots it joins.
+        let (paid, tops) = self.pots_and_tops(alive);
+        let mut pot_rake = [0 as Chips; MAX_PLAYERS + 1];
+        if rake > 0 {
+            let (standing, standing_tops) = self.pots_and_tops(active);
+            let len = standing.as_slice().len();
+            let mut amounts = [0 as Chips; MAX_PLAYERS + 1];
+            for (a, pot) in amounts.iter_mut().zip(standing.as_slice()) {
+                *a = pot.amount;
+            }
+            let mut by_pot = [0 as Chips; MAX_PLAYERS + 1];
+            rake::split(rake, &amounts[..len], &mut by_pot);
+            let mut k = 0;
+            for j in 0..len {
+                while standing_tops[j] > tops[k] {
+                    k += 1;
+                }
+                pot_rake[k] += by_pot[j];
+            }
+        }
+
         // Each pot is split evenly between its best hands; the chips that do not divide go to
         // the first of them clockwise from the button.
-        for pot in self.pots_for(alive).as_slice() {
+        for (pot_index, pot) in paid.as_slice().iter().enumerate() {
             let best = best_of(pot.eligible);
             debug_assert!(best.is_some(), "a pot nobody can win");
             let mut winners = [0usize; MAX_PLAYERS];
@@ -786,8 +861,9 @@ impl State {
             if k == 0 {
                 continue;
             }
-            let share = pot.amount / k as Chips;
-            let odd = pot.amount % k as Chips;
+            let amount = pot.amount - pot_rake[pot_index];
+            let share = amount / k as Chips;
+            let odd = amount % k as Chips;
             for &w in &winners[..k] {
                 won[w] += share;
             }

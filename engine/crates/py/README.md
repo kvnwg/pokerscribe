@@ -238,8 +238,8 @@ same thing:
 | --- | --- |
 | `fold`, `call`, `raise`, `minraise`, `jam`, `random`, `tag`, `tag-loose`, `mixed`, `mixed-loose` | The arena's test bots (`engine/crates/arena/README.md`, "Test bots"), arena `Player`s |
 | `lbr-fold`, `lbr-call`, `lbr-jam`, `lbr-call-or-raise`, `lbr-random` | LBR's chumps (`engine/crates/lbr/src/chumps.rs`): always fold, always check or call, always all in, call or raise half and half, and fold, call or raise with equal chances. They are `Strategy`s, played through the adapter below |
-| `blueprint:<file>` | The blueprint in that strategy file (`engine/crates/blueprint`), with the bucket tables it was trained with (the directory the file records). `blueprint:<file>?tables=<dir>` reads the tables from `dir` instead, for a file trained on another machine (they must be the same tables: the file's checksums are checked). A `Strategy`, played through the adapter below. Seat it at the stacks and blinds it was trained for: `blueprint info <file>` shows them. A file that can't be loaded is a `ValueError` naming it. `agents()` doesn't list it, since the name holds a path |
-| `search:<file>` | Depth-limited search on that blueprint (`engine/crates/search`): the blueprint before the flop, a solve of every street after it, with the leaf tables `<file>.leaf` next to it if they are there (`search leaf` builds them; without them the flop's leaves are checked down). Slow: seconds a decision after the flop. A `Strategy`, like the blueprint; a file that can't be loaded is a `ValueError` naming it |
+| `blueprint:<file>` | The blueprint in that strategy file (`engine/crates/blueprint`), with the bucket tables it was trained with (the directory the file records). `blueprint:<file>?tables=<dir>` reads the tables from `dir` instead, for a file trained on another machine (they must be the same tables: the file's checksums are checked). A `Strategy`, played through the adapter below. Seat it at the stacks and blinds it was trained for: `blueprint info <file>` shows them. A file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake (the bindings play without one for now, Phase 10) or with an ante other than `run_match`'s `ante`. `agents()` doesn't list it, since the name holds a path |
+| `search:<file>` | Depth-limited search on that blueprint (`engine/crates/search`): the blueprint before the flop, a solve of every street after it, with the leaf tables `<file>.leaf` next to it if they are there (`search leaf` builds them; without them the flop's leaves are checked down). Slow: seconds a decision after the flop. A `Strategy`, like the blueprint; a file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake or another ante, as for the blueprint |
 
 **The hook for new agents** is `rust_agent` in `src/agents.rs`. A Rust agent becomes
 playable from Python, B0 included, with one line there:
@@ -264,7 +264,8 @@ The blueprint went in this way, as `blueprint_agent`, with a name that carries t
 ### A strategy's chances, outside the arena
 
 `Strategy(name)` holds a Rust strategy, `blueprint:<file>` (heads-up or table, `?tables=<dir>`
-as above) or one of LBR's chumps, and `probabilities(state)` gives its chances for the player
+as above; a file trained with a rake is a `ValueError`, and one trained with an ante answers
+only at that ante) or one of LBR's chumps, and `probabilities(state)` gives its chances for the player
 to act in a `State`: a list of `(action, probability)` adding up to 1, each action legal
 (`"fold"`, `"check"`, `"call"` or `("raise", to)`). It is asked at the public state and that
 player's own cards (lbr's `PublicState`), so the other cards in the `State` change nothing.

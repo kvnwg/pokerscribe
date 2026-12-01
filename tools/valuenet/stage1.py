@@ -5,6 +5,9 @@ stopped run goes on where it was.
     python -m tools.valuenet stage1 --plan docs/research/runs/phase9/phase9.json \\
         --work WORK --out OUT [--engine engine/target/release] [--threads T]
 
+On the cloud machine it runs under the ``tools/cloud`` trainer contract as
+``python3 -m tools.valuenet.job`` (``job.py``), with WORK and OUT one folder.
+
 1. ``data``: the data job (``search valuedata``) on the plan's ``data`` config, in WORK.
 2. ``arrays``: T's arrays (``search netdata``) in WORK/arrays; ``t.json`` is copied to OUT.
 3. ``t``: T in each of ``networks.t_sizes``, seed ``networks.seeds[size]`` (OUT/t-SIZE.psvnet
@@ -16,27 +19,57 @@ stopped run goes on where it was.
    harvested training states and the random states of ``networks.f_states.random_seed``, in
    WORK/arrays as ``f-train``; ``f-train.json`` is copied to OUT.
 7. ``f``: F in each of ``networks.f_sizes``, the same seeds and rule.
-8. ``o1``: O1 with the kept F (``search o1``, OUT/o1).
+8. ``o1``: O1 with the kept F (``search o1`` in WORK/o1; its ``o1.jsonl`` and ``o1.json`` are
+   copied to OUT).
 9. OUT/stage1.json and OUT/stage1.md: every step's figures and what comes next by the plan's
    rules. ``docs/research/runs/phase9/gate.py`` reads every decision again from OUT.
 
 The large files (the data job's, the arrays) stay in WORK; OUT holds what is read and kept.
+Every file is written whole and then renamed, so a stop leaves no half file under its own name.
+``--engine`` is the folder with the engine's ``search``, or that program itself.
+
+**A stop** (``Run.stop``, from a SIGTERM handler): the engine command running gets SIGTERM
+(the data job saves its unit and ends within a second; the others are only cut off), then
+``Stopped`` is raised; with no command running (training, in this process), at once. The step
+given up is done again at the next start; nothing finished is.
 """
 from __future__ import annotations
 
 import collections
 import glob
 import hashlib
+import io
 import json
 import shutil
+import signal
 import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 
+from . import netfile
+
 REPO = Path(__file__).resolve().parents[2]
 STEPS = ["data", "arrays", "t", "curve", "t_test", "noise", "f_labels", "f", "o1", "report"]
+#: ``Run.child`` while an engine command is being started.
+STARTING = "starting"
+
+
+class Stopped(BaseException):
+    """Stage 1 was asked to stop (SIGTERM): the step being run is given up. A BaseException, so
+    that no ``except Exception`` on the way takes it for a failure."""
+
+
+class Refused(RuntimeError):
+    """Stage 1 won't run here (another plan's data job in WORK, no engine)."""
+
+
+def copy_whole(src: Path, dst: Path) -> None:
+    """Copies ``src`` to ``dst`` whole, then renamed (``netfile.write_text``'s ``.part`` name)."""
+    tmp = Path(dst).with_name(Path(dst).name + ".part")
+    shutil.copyfile(src, tmp)
+    tmp.replace(dst)
 
 
 def sha256_file(path: Path) -> str:
@@ -47,6 +80,25 @@ def read(path: Path):
     return json.loads(Path(path).read_text())
 
 
+class LineRelay(io.TextIOBase):
+    """A standard output that hands each whole line written to it to ``relay`` and keeps it."""
+
+    def __init__(self, relay):
+        self.relay, self.part, self.lines = relay, "", []
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, text: str) -> int:
+        self.part += text
+        while "\n" in self.part:
+            line, self.part = self.part.split("\n", 1)
+            if line.strip():
+                self.lines.append(line)
+                self.relay(line)
+        return len(text)
+
+
 def print_now(line: str):
     """The default log: standard output, flushed at once (it is usually a file)."""
     print(line, flush=True)
@@ -54,12 +106,17 @@ def print_now(line: str):
 
 class Run:
     def __init__(self, plan_path: Path, work: Path, out: Path, engine: Path, threads: int | None,
-                 log=print_now):
+                 log=print_now, on_step=None):
         self.plan_path, self.plan = Path(plan_path), read(plan_path)
         self.work, self.out, self.engine, self.threads = Path(work), Path(out), Path(engine), threads
+        self.search_bin = self.engine if self.engine.is_file() else self.engine / "search"
         self.arrays = self.work / "arrays"
         self.log = log
+        self.on_step = on_step
         self.net = self.plan["networks"]
+        self.child = None
+        self.stop_asked = False
+        self.finished = False
         for d in (self.work, self.out):
             d.mkdir(parents=True, exist_ok=True)
 
@@ -67,58 +124,109 @@ class Run:
     def say(self, **line):
         self.log(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **line}))
 
+    def at(self, step: str):
+        """The step starting now: in the log, and to ``on_step(its number, its name)``."""
+        self.say(step=step)
+        if self.on_step:
+            self.on_step(STEPS.index(step), step)
+
+    def stop(self):
+        """Asks the run to stop (a SIGTERM handler calls it, in the main thread). An engine
+        command running gets SIGTERM and ``search`` raises ``Stopped`` when it has ended; with
+        none running, ``Stopped`` is raised here, in whatever Python was doing. Only the first
+        request raises: a stop comes as two SIGTERMs (the system's to every process, then the
+        supervisor's), and the second must not cut the first one's way out short. Once the
+        whole stage is done, a stop changes nothing."""
+        if self.finished:
+            return
+        first = not self.stop_asked
+        self.stop_asked = True
+        child = self.child
+        if child is STARTING:
+            return                          # search() looks at stop_asked once it has started
+        if child is not None:
+            try:
+                child.send_signal(signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            return
+        if first:
+            raise Stopped()
+
     def search(self, *args: str) -> str:
         """Runs ``search ARGS`` and returns its standard output. Each line the command writes
         to standard error (the data job's progress, one JSON object a line) goes to the log as
         it comes, as ``{"time", "engine"}``, so a data job of hours is not silent; the last
         lines are in the error if the command fails."""
-        cmd = [str(self.engine / "search"), *args]
+        cmd = [str(self.search_bin), *args]
         if self.threads:
             cmd += ["--threads", str(self.threads)]
+        if self.stop_asked:
+            raise Stopped()
         self.say(run=" ".join(cmd))
-        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         last = collections.deque(maxlen=40)
+        self.child = STARTING
+        try:
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            self.child = p
+            if self.stop_asked:
+                p.send_signal(signal.SIGTERM)
 
-        def relay():
-            for line in p.stderr:
-                line = line.rstrip("\n")
-                last.append(line)
-                try:
-                    said = json.loads(line)
-                except ValueError:
-                    said = line
-                self.say(engine=said)
+            def relay():
+                for line in p.stderr:
+                    line = line.rstrip("\n")
+                    last.append(line)
+                    try:
+                        said = json.loads(line)
+                    except ValueError:
+                        said = line
+                    self.say(engine=said)
 
-        t = threading.Thread(target=relay, daemon=True)
-        t.start()
-        out = p.stdout.read()
-        p.wait()
-        t.join()
+            t = threading.Thread(target=relay, daemon=True)
+            t.start()
+            out = p.stdout.read()
+            p.wait()
+            t.join()
+        finally:
+            self.child = None
+        if self.stop_asked:
+            self.say(stopped=" ".join(cmd), exit=p.returncode)
+            raise Stopped()
         if p.returncode != 0:
             raise RuntimeError(f"{' '.join(cmd)} exited {p.returncode}: {chr(10).join(last)[-2000:]}")
         return out
 
     def valuenet(self, *args: str) -> dict:
-        """``python -m tools.valuenet ARGS`` in this process; its last output line, as JSON."""
+        """``python -m tools.valuenet ARGS`` in this process; its last output line, as JSON.
+        Each line it writes (training's, one an epoch) goes to the log as it comes, as
+        ``{"time", "valuenet"}``, so the hours of F's training are not silent."""
         from .__main__ import main
         import contextlib
-        import io
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
+        real = sys.stdout
+
+        def relay(line: str):
+            try:
+                said = json.loads(line)
+            except ValueError:
+                said = line
+            with contextlib.redirect_stdout(real):
+                self.say(valuenet=said)
+
+        out = LineRelay(relay)
+        with contextlib.redirect_stdout(out):
             code = main(list(args))
         if code != 0:
             raise RuntimeError(f"tools.valuenet {' '.join(args)} exited {code}")
-        lines = [l for l in buf.getvalue().splitlines() if l.strip()]
-        return json.loads(lines[-1])
+        return json.loads(out.lines[-1])
 
     # -- the steps --------------------------------------------------------------------------
     def data(self):
         config = self.work / "data.json"
         text = json.dumps(self.plan["data"], indent=1) + "\n"
         if config.exists() and json.loads(config.read_text()) != self.plan["data"]:
-            raise RuntimeError(f"{config} is another plan's data job: a new WORK folder is needed")
+            raise Refused(f"{config} is another plan's data job: a new WORK folder is needed")
         if not config.exists():
-            config.write_text(text)
+            netfile.write_text(config, text)
         if (self.work / "manifest.json").exists():
             return
         self.search("valuedata", "--config", str(config), "--work", str(self.work))
@@ -126,7 +234,7 @@ class Run:
     def arrays_step(self):
         if not (self.arrays / "t.json").exists():
             self.search("netdata", "--work", str(self.work), "--out", str(self.arrays))
-        shutil.copyfile(self.arrays / "t.json", self.out / "t.json")
+        copy_whole(self.arrays / "t.json", self.out / "t.json")
 
     def train(self, kind: str, prefix: str, data_set: str, size: str, first: int = 0) -> Path:
         name = f"{prefix}-{size}" + (f"-first{first}" if first else "")
@@ -139,7 +247,7 @@ class Run:
                 "--kind", kind, "--out", str(out), "--epochs", str(t["epochs"]),
                 "--patience", str(t["patience"]), "--lr-patience", str(t["lr_patience"]),
                 "--batch", str(t["batch"]), "--lr", str(t["lr"]), "--huber-delta", str(t["huber_delta"]),
-                "--best-response-weight", str(t.get("best_response_weight", 1.0)), "--quiet"]
+                "--best-response-weight", str(t.get("best_response_weight", 1.0))]
         if first:
             args += ["--first", str(first)]
         if self.threads:
@@ -176,27 +284,33 @@ class Run:
             self.search("netvalues", "--net", str(t_net), "--states", ",".join(str(f) for f in self.f_states()),
                         "--prune", str(self.plan["data"]["solve"]["prune"]), "--out", str(self.arrays),
                         "--name", "f-train", "--best-response", "on" if best else "off")
-        shutil.copyfile(self.arrays / "f-train.json", self.out / "f-train.json")
+        copy_whole(self.arrays / "f-train.json", self.out / "f-train.json")
 
     def o1(self, f_net: Path):
-        if not (self.out / "o1" / "o1.json").exists():
-            self.search("o1", "--work", str(self.work), "--net", str(f_net), "--out", str(self.out / "o1"))
-        return read(self.out / "o1" / "o1.json")
+        """O1 in WORK/o1, then its two files in OUT (o1.json last: it says O1 is done)."""
+        if not (self.out / "o1.json").exists():
+            scratch = self.work / "o1"
+            if not (scratch / "o1.json").exists():
+                self.search("o1", "--work", str(self.work), "--net", str(f_net), "--out", str(scratch))
+            copy_whole(scratch / "o1.jsonl", self.out / "o1.jsonl")
+            copy_whole(scratch / "o1.json", self.out / "o1.json")
+        return read(self.out / "o1.json")
 
     # -- the whole stage --------------------------------------------------------------------
     def run(self, until: str = "report") -> dict:
         stop = STEPS.index(until)
         r: dict = {"plan": str(self.plan_path), "plan_sha256": sha256_file(self.plan_path)}
-        self.say(step="data")
+        self.at("data")
         self.data()
         r["manifest_sha256"] = sha256_file(self.work / "manifest.json")
         if stop < 1:
             return r
-        self.say(step="arrays")
+        self.at("arrays")
         self.arrays_step()
         r["t_arrays"] = read(self.out / "t.json")
         if stop < 2:
             return r
+        self.at("t")
         for s in self.net["t_sizes"]:
             self.train("turn", "t", "t-train", s)
         r["t"] = self.sizes("t", self.net["t_sizes"])
@@ -204,6 +318,7 @@ class Run:
         t_net = self.out / f"t-{t_size}.psvnet"
         if stop < 3:
             return r
+        self.at("curve")
         first = self.curve_first()
         if first:
             self.train("turn", "t", "t-train", t_size, first=first)
@@ -219,35 +334,40 @@ class Run:
                                  f"{self.net['learning_curve_first']}"}
         if stop < 4:
             return r
+        self.at("t_test")
         if not (self.out / "t-test.json").exists():
-            (self.out / "t-test.json").write_text(json.dumps(
+            netfile.write_text(self.out / "t-test.json", json.dumps(
                 self.valuenet("evaluate", "--net", str(t_net), "--data", str(self.arrays), "--set", "t-test"), indent=1))
         r["t_test"] = read(self.out / "t-test.json")
         if stop < 5:
             return r
+        self.at("noise")
         if not (self.out / "noise.json").exists():
-            (self.out / "noise.json").write_text(json.dumps(
+            netfile.write_text(self.out / "noise.json", json.dumps(
                 self.valuenet("noise", "--data", str(self.arrays)), indent=1))
         r["noise"] = read(self.out / "noise.json")
         if stop < 6:
             return r
-        self.say(step="f_labels")
+        self.at("f_labels")
         self.f_labels(t_net)
         r["f_arrays"] = {k: v for k, v in read(self.out / "f-train.json").items() if k != "net"}
         if stop < 7:
             return r
+        self.at("f")
         for s in self.net["f_sizes"]:
             self.train("flop_end", "f", "f-train", s)
         r["f"] = self.sizes("f", self.net["f_sizes"])
         if stop < 8:
             return r
-        self.say(step="o1")
+        self.at("o1")
         r["o1"] = self.o1(self.out / f"f-{r['f']['chosen']}.psvnet")
         if stop < 9:
             return r
+        self.at("report")
         r["next"] = next_step(r, self.plan)
-        (self.out / "stage1.json").write_text(json.dumps(r, indent=1))
-        (self.out / "stage1.md").write_text(markdown(r, self.plan))
+        netfile.write_text(self.out / "stage1.md", markdown(r, self.plan))
+        netfile.write_text(self.out / "stage1.json", json.dumps(r, indent=1))
+        self.finished = True
         self.say(step="done", next=r["next"])
         return r
 

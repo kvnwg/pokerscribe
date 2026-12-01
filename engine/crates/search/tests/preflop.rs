@@ -61,6 +61,7 @@ fn config(start: Start, deals: u64, lanes: usize) -> BuildConfig {
         block: 4096,
         lanes,
         start,
+        rake: Default::default(),
     }
 }
 
@@ -186,6 +187,7 @@ fn the_preflop_leaf_tables_are_the_same_on_any_threads_in_parts_and_in_range() {
         block: 700,
         lanes: MODICUM_LANES,
         start: Start::Flop,
+        rake: Default::default(),
     };
     let reference = build_reference(&bp, &nodes, &c);
     assert_eq!(reference.len(), nodes.len() * MODICUM_LANES * 169 * 169);
@@ -253,6 +255,7 @@ fn the_leaf_job_builds_the_preflop_tables() {
         lanes: MODICUM_LANES,
         out: None,
         start: Start::Flop,
+        rake: Default::default(),
     };
     assert!(config.out_name().ends_with(".pfleaf"));
     let bad = JobConfig {

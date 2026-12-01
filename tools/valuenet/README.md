@@ -55,6 +55,23 @@ JSON line a step on standard output, carries the engine's progress lines as they
 schedule and the kept epoch, the sizes kept, that F's labels came from the kept T, the
 learning curve and O1 from its lines.
 
+## On the cloud machine
+
+```
+python3 -m tools.valuenet.job --config phase9.json --checkpoint-dir D [--resume] [--threads 64]
+```
+
+`job.py` is Stage 1 under `tools/cloud`'s trainer contract
+(`docs/research/runs/phase9/cloud-stage1.env.example`, `LAUNCH_STAGE1.md`). D is WORK and OUT
+at once, so every file the data job finishes and every result is a top-level file the supervisor
+uploads and puts back on a new machine; the arrays (`D/arrays`) and O1's scratch (`D/o1`) stay
+on the machine and are made again after a move. Its engine is the `search` binary `tools/cloud`
+built (`PSCLOUD_ENGINE_BIN`). Every file is written whole and then renamed. A SIGTERM goes to
+the engine command running (the data job saves its unit) or stops the Python step at once, and
+the job exits 75; the step is done again at the next start. Progress lines count the ten steps
+(`{"iterations", "target_iterations", "step"}`). Exit codes: 0 done, 75 stopped, 2 refused (no
+engine, or D holds another plan's data job), 1 failed.
+
 ## The pieces
 
 - **The arrays.** A set `NAME` is `NAME-x.npy` (float32, rows x 2,705: both ranges adding up to
@@ -125,3 +142,12 @@ second run doing nothing again, and each kind of tampering caught (another size 
 seed, a learning rate off the schedule, not the best epoch, labels from another T, O1 with
 another F or read otherwise, other arrays); Stages 2 and 3 on made-up results (N, G1 on AIVAT
 or the plain figure, G2, G3, the stops, the no-worse bar, O3, O4).
+
+`tools/valuenet/tests/test_job.py`: the cloud job with the engine replaced by
+`fake_search.py` (the data job in units, as the real one): Stage 1 in one folder with every
+result and data file top-level and matched by the settings example's patterns, and `gate.py`
+agreeing; SIGTERM in the data job (exit 75, the unit given up, the restart keeping the units
+done), in training (the network given up and trained again, the results equal to a run that
+never stopped) and many times while stopping (still 75); the refusals; the settings example;
+and a run under the real supervisor, with a local folder as the bucket, that moves machine
+twice and ends with every result in the bucket and `gate.py` agreeing.
