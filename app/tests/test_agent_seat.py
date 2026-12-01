@@ -132,6 +132,128 @@ def test_a_raise_the_betting_was_not_reopened_for_cant_be_replayed(tools, monkey
     assert sim._engine_action(state, "raise", 40.0, False) == ("call",)
 
 
+def _scripted_hand(sim, compare, monkeypatch, bots, app_moves, stacks=None):
+    """One three-handed hand, the app on the button: the bots play `bots` ({seat: [moves]},
+    then check), the app plays `app_moves` and then asks lbr-call through agent_decision.
+    Returns the stats, and the app's instructions from agent_decision with the hand at each."""
+    from app.poker.advice import Advice
+
+    monkeypatch.setattr(sim, "bot_decide", lambda h, i, rng: bots[i].pop(0) if bots[i] else ("check", 0.0))
+    if stacks is not None:
+        monkeypatch.setattr(sim, "stack_sizes", lambda styles, seed, depth_bb, stacks_="even": list(stacks))
+    asked = []
+
+    def decision(h, me, overrides, st=None):
+        if app_moves:
+            kind, to = app_moves.pop(0)
+            return Advice(kind, kind.upper(), "", amount=to)
+        asked.append((sim.agent_decision(h, me, "lbr-call"), copy.deepcopy(h)))
+        return asked[-1][0]
+
+    monkeypatch.setattr(sim, "decision", decision)
+    stats = compare.new_stats()
+    sim.play_hand(["app", "bot", "bot"], 0, 1, 0, 100.0, stats, keyed=True)
+    return stats, asked
+
+
+def test_a_raise_rounded_to_all_in_ends_the_engines_hand_and_the_app_checks(tools, monkeypatch):
+    """The Phase 8 gate's crash (G4, tables-8551-heldout, 1 Dec 2026): a bot raises to 199.996
+    of its 200 chips, and the app calls with as many. Rounded to whole engine chips the raise is
+    all in, so both are all in there and the engine deals the board out; here both keep 0.004
+    chips, so the simulator still plays the flop, the turn and the river between them. A
+    strategy in the app's seat was asked at a hand that was over ("the hand is over: nobody is
+    to act") and the run stopped. Nothing is left to decide: the app checks to the showdown
+    (basis "agent-over", counted)."""
+    sim, compare = tools
+    stats, asked = _scripted_hand(sim, compare, monkeypatch, {1: [("fold", 0.0)], 2: [("raise", 199.996)]},
+                                  [("call", None), ("call", None)])
+    assert len(asked) == 3  # the flop, the turn and the river
+    for adv, h in asked:
+        assert adv.action == "check" and adv.basis == "agent-over"
+        assert "the hand is over in the engine: seats [0, 2] are all in there" in adv.reason
+        for i in (0, 2):  # a sliver behind here, all in there
+            assert not h.seats[i].all_in and 0 < h.seats[i].stack <= sim.SLIVER / sim.UNIT
+    assert stats["agent"]["decisions"] == stats["agent"]["hand_over"] == 3
+    assert stats["agent"]["unreplayable"] == 0
+    last = stats["last"]
+    assert len(last["final_board"]) == 5 and last["final_live"] == (0, 2)
+    assert abs(last["final_put_in"][0] - 199.996) < 1e-9 and abs(last["final_put_in"][2] - 199.996) < 1e-9
+
+
+def test_the_app_with_chips_against_a_sliver_checks_every_street(tools, monkeypatch):
+    """Uneven stacks: the big blind has 80.0082 chips (4,000 engine chips) and calls the app's
+    raise to 80, all in there and 0.0082 behind here. The app keeps 120 chips and the engine's
+    hand is over: the app checks on the flop, and on the turn and the river its own checks
+    since are no reason the engine can't follow (they add nothing)."""
+    sim, compare = tools
+    stats, asked = _scripted_hand(sim, compare, monkeypatch, {1: [("fold", 0.0)], 2: [("call", 0.0)]},
+                                  [("raise", 80.0)], stacks=[100.0, 100.0, 40.0041])
+    assert [(a.action, a.basis) for a, _ in asked] == [("check", "agent-over")] * 3
+    assert all("seats [2] are all in there, with 0.41 engine chips" in a.reason for a, _ in asked)
+    assert stats["agent"]["hand_over"] == 3 and stats["agent"]["unreplayable"] == 0
+    assert stats["last"]["final_live"] == (0, 2) and len(stats["last"]["final_board"]) == 5
+
+
+def test_the_comparison_names_each_deal_where_the_hand_was_over(tools, monkeypatch):
+    """compare.py lists every play in which the strategy met a hand over in the engine, by deck
+    and rotation, the replays from the split included (the gate's crash was in one), so a run
+    on the cloud names the deal. Here the big blind raises to 199.996 whenever it is limped to:
+    in the five rotations where the app isn't the big blind, the strategy calls and meets the
+    hand over on the flop, in the first play and in each of the five replays."""
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+
+    def bot(h, i, rng):
+        if not h.board and h.current == sim.BB and i == sim.blind_seats(h.button, len(h.seats))[1]:
+            return "raise", 199.996
+        return ("fold", 0.0) if h.current > h.seats[i].bet else ("check", 0.0)
+
+    def decision(h, me, overrides, st=None):
+        if sim.agent_name(overrides) is None:
+            return Advice("check", "CHECK", "")  # the base: folds to a bet, checks otherwise
+        if not h.board:
+            return Advice("call", "CALL", "")
+        return sim.agent_decision(h, me, "lbr-call")
+
+    monkeypatch.setattr(sim, "bot_decide", bot)
+    monkeypatch.setattr(sim, "decision", decision)
+    sa, sb, diffs, replayed, extra = compare.paired({}, {"agent": "lbr-call"}, 6, "heldout", 3,
+                                                    method="duplicate", resample=6)
+    found = extra["hand_over"]
+    assert replayed == 5 and {x["deck"] for x in found} == {0} and {x["played"] for x in found} == {"other"}
+    rotations = {x["rotation"] for x in found}
+    assert len(rotations) == 5
+    for r in rotations:
+        assert sorted(x["replay"] for x in found if x["rotation"] == r) == [0, 1, 2, 3, 4, 5]
+    assert sb["agent"]["hand_over"] == 5 * 3 and sb["agent"]["unreplayable"] == 0  # flop, turn, river
+
+
+def test_a_hand_the_engine_has_over_for_another_reason_is_named_not_a_crash(tools, monkeypatch):
+    """A hand the engine has over while the simulator's isn't, other than by rounding (here the
+    river checked round in the engine, the app still to act here): the engine can't follow it
+    (Unreplayable), so a strategy in the seat checks (counted) and the run goes on."""
+    sim, compare = tools
+    seen = []
+
+    def at_the_river(h, me, overrides, st=None):
+        from app.poker.advice import Advice
+
+        if len(h.board) == 5 and not seen:
+            closed = copy.deepcopy(h)
+            closed.log.append((me, "check", 0, 5))  # the river checked round: over in the engine
+            with pytest.raises(sim.Unreplayable, match="the engine's hand is over, the simulator has seat 0 to act"):
+                sim.engine_state(closed, me)
+            seen.append(sim.agent_decision(closed, me, "lbr-call"))
+        return Advice("call" if h.current > h.seats[me].bet else "check", "X", "")
+
+    monkeypatch.setattr(sim, "bot_decide", lambda h, i, rng: ("call", 0.0) if h.current > h.seats[i].bet
+                        else ("check", 0.0))
+    monkeypatch.setattr(sim, "decision", at_the_river)
+    sim.play_hand(["app", "bot", "bot"], 0, 1, 0, 100.0, compare.new_stats(), keyed=True)
+    assert len(seen) == 1 and seen[0].action == "check" and seen[0].basis == "agent-fallback"
+
+
 def test_the_move_drawn_is_the_move_played(tools, monkeypatch):
     """At random spots, every kind of move a strategy can make (fold, check, call, the smallest
     raise, the largest, any size): the instruction agent_decision makes of it, played by the

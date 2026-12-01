@@ -4073,6 +4073,66 @@ nothing: the 1,024M file is promoted only if part 2 (G4) passes too.
   First minus last +109.65 ± 1.08 (z +101.8) and +110.13 ± 1.08 (z +102.4), bar 2.69.
 - **Time and memory**: the matches 94 s in all; 30 BR6 seats at 618 s each; peak 25.6 GB.
 
+### The gate, part 2 (G4): the crash at tables-8551-heldout, and the fix (1 Dec 2026)
+
+Run `six-lean-1-gate2` (bundle from main at 36e4f24) measured the sizing match, the arena's
+match and its repeat, and the four held-out tables on seed 8501, then stopped at
+`tables-8551-heldout`: `tools/compare.py` crashed on all four starts with "the hand is over:
+nobody is to act", in a replay from the split (`compare.py` line 183), when a strategy in the
+app's seat was asked on a street after the flop. About $1.79 spent; the machine stopped.
+
+**Cause.** The simulator's chips are fractions; the engine's are whole (50 a simulator chip).
+`simulate.engine_state` replays the simulator's hand in the engine for the strategy, rounding
+each raise to whole chips. A raise that leaves a fraction of a chip behind (under half an
+engine chip: a bot's raise size is drawn at random, and once in a long while it lands that
+close to the bot's stack) is all in once rounded. The app calls with as many chips (stacks are
+even, so it keeps the same fraction). In the engine both are all in and it deals the board out;
+in the simulator both keep a sliver, are not all in, and play the next street. The engine had
+nobody to act, `engine_state` returned the finished hand, and the strategy refused it.
+Reproduced with a scripted hand (a raise to 199.996 of 200), which raises the same error at
+the same lines. The gate's own deal can't be found here: the hands follow the 1,024M file's
+decisions, and the file is in the bucket only. A replay of the whole table on seed 8551 with
+the 6M-iteration `six-lean` file (20,004 hands, every replay from the split, 11,646 of the
+strategy's decisions) met no finished hand: the case is rare, once in the gate's five tables
+so far.
+
+**Fix** (`tools/simulate.py`). When the engine has nobody to act at the app's decision,
+`engine_state` tells two cases apart:
+- over by rounding (`HandOver`): at most one player still in has more than a sliver
+  (`SLIVER`, 2 engine chips) in the simulator, every other one is all in in the engine, and
+  the app has a sliver at most to call. Nothing is left to decide: the app checks, or calls
+  the sliver (basis `agent-over`), as the engine's hand goes to the showdown. Counted, and
+  shown on compare's line; `compare.py` also lists each play where it happened (deck,
+  rotation, first play or which replay) and saves the list with the table's results, so the
+  relaunch names the gate's deal;
+- anything else: a hand the engine can't follow (`Unreplayable`, the counted fallback that
+  already existed), named, not a crash.
+
+The replay also lets the app's own moves after the engine's hand was over (its checks, a
+sliver called) pass; without that, its decisions on the turn and the river of such a hand
+were counted as ones the engine couldn't replay.
+
+**Nothing measured changes.** Every changed path is reached only where the old code raised
+(the strategy refusing a finished hand), so a run that finished never met one: the four
+tables on seed 8501 and G4's three B0 matches stand as measured (the B0 matches are played by
+`tools/b0_arena.py`, which never replays a hand in this way), and so do part 1 (the Rust
+arena) and Phases 6 and 7 (no strategy in the simulator's app seat). Checked hand for hand:
+6,000 hands of the held-out table on seed 8501 with the 6M file (1,619 replayed from the
+split, 3,435 of the strategy's decisions), on main and with the fix, give the same figures,
+byte for byte.
+
+**The relaunch** keeps the run: the job's fingerprint covers `gate2.json` and `stages.jsonl`
+only (both unchanged), its results and the bindings it built are artifacts in the bucket
+(put back on a new machine), and it runs only the steps that are left. No setting changes.
+`launch` refuses while the stopped machine exists and `resume` would start it with the old
+code; Kevin ran `cleanup --yes` after the crash, so it is `launch` from main (with `cleanup`
+first only if `leftovers` still lists the machine): `runs/phase8/RELAUNCH_GATE2.md`.
+
+**Open item** (not chased now): in the replay with the 6M file, 13 of the 11,646 decisions
+were ones the engine couldn't replay ("the engine has seat 0 to act on the flop, the
+simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
+cause is not known yet.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.

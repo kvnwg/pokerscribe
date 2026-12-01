@@ -518,6 +518,15 @@ class Unreplayable(Exception):
     does not, or rounding to whole chips changed who is to act."""
 
 
+class HandOver(Exception):
+    """The engine's hand has no decision left where the simulator still asks the app: every
+    other player in it is all in in the engine and has at most a sliver (SLIVER) behind in the
+    simulator, and the app has at most a sliver to call. A bet that leaves a fraction of a chip
+    in the simulator is all in once the engine rounds it to whole chips, so the engine deals the
+    board out while the simulator plays a street of slivers. Nothing is left to decide: the app
+    checks, or calls the sliver (agent_decision), as the engine's hand goes to the showdown."""
+
+
 def agent_name(overrides: Optional[dict]) -> Optional[str]:
     """The Rust strategy a variant names ({"agent": name}), or None for a TUNING variant."""
     return overrides.get("agent") if isinstance(overrides, dict) else None
@@ -601,8 +610,12 @@ def engine_state(h: Hand, me: int):
         if board_len != street:
             street, bet = board_len, [0.0] * n
         if state.is_terminal or state.is_all_in(i):
-            # the engine has this player all in, the simulator a sliver behind: it adds no more
-            if stack[i] <= SLIVER / UNIT and (kind != "raise" or amount - bet[i] <= SLIVER / UNIT):
+            # the engine has this player all in, the simulator a sliver behind: it adds no more;
+            # or the engine's hand was over at the app's own move (HandOver: it checked, or
+            # called a sliver)
+            adds = amount - bet[i] if kind == "raise" else amount
+            over = state.is_terminal and i == me and kind != "fold" and adds <= SLIVER / UNIT
+            if over or (stack[i] <= SLIVER / UNIT and (kind != "raise" or adds <= SLIVER / UNIT)):
                 stack[i] -= amount - bet[i] if kind == "raise" else amount
                 bet[i] = amount if kind == "raise" else bet[i] + amount
                 continue
@@ -613,6 +626,21 @@ def engine_state(h: Hand, me: int):
         bet[i] += add
         state.apply(*_engine_action(state, kind, amount, stack[i] <= 1e-9))
     catch_up(me, len(h.board))
+    if state.is_terminal:
+        # the engine has nobody to act. Over by rounding (HandOver): one player at most has more
+        # than a sliver here, and every other one still in is all in there. Otherwise a hand the
+        # engine can't follow.
+        live = [j for j, s in enumerate(h.seats) if not s.folded]
+        rich = [j for j in live if h.seats[j].stack > SLIVER / UNIT]
+        short = [j for j in live if j not in rich]
+        to_call = h.current - h.seats[me].bet
+        if (len(rich) <= 1 and to_call <= SLIVER / UNIT and not state.is_folded(me)
+                and all(state.is_all_in(j) for j in short)):
+            raise HandOver(f"the hand is over in the engine: seats {short} are all in there, with "
+                           f"{max(h.seats[j].stack for j in short) * UNIT:.2f} engine chips or less "
+                           f"behind here")
+        raise Unreplayable(f"the engine's hand is over, the simulator has seat {me} to act on the "
+                           f"{STREETS[len(h.board)]}")
     return state
 
 
@@ -630,7 +658,8 @@ def agent_decision(h: Hand, me: int, name: str):
     """The Rust strategy `name` at this spot: its chances at the hand replayed in the engine,
     one move drawn (agent_spec), as an instruction that simulate.app_move plays exactly
     (basis "agent"). When the engine can't follow the hand it checks, or folds to a bet
-    (basis "agent-fallback", counted)."""
+    (basis "agent-fallback", counted). When the engine's hand is over by rounding (HandOver) it
+    checks, or calls the sliver (basis "agent-over", counted): there is nothing to decide."""
     from app.poker.advice import Advice
 
     if h.rng_key is None:
@@ -641,6 +670,11 @@ def agent_decision(h: Hand, me: int, name: str):
     total = seat.stack + seat.bet
     try:
         state = engine_state(h, me)
+    except HandOver as e:
+        if to_call > 1e-9:
+            return Advice("call", f"CALL {min(to_call, seat.stack):g}", f"{name}: {e}",
+                          amount=min(to_call, seat.stack), basis="agent-over")
+        return Advice("check", "CHECK", f"{name}: {e}", basis="agent-over")
     except Unreplayable as e:
         if to_call > 1e-9:
             return Advice("fold", "FOLD", f"{name}: {e}", basis="agent-fallback")
@@ -668,10 +702,13 @@ def agent_decision(h: Hand, me: int, name: str):
 
 
 def count_agent(stats, adv) -> None:
-    """A Rust strategy's decisions, and those the engine couldn't replay, in stats["agent"]."""
-    if adv.basis in ("agent", "agent-fallback"):
+    """A Rust strategy's decisions, those the engine couldn't replay, and those with the hand
+    over in the engine (HandOver), in stats["agent"]."""
+    if adv.basis in ("agent", "agent-fallback", "agent-over"):
         counts = stats.setdefault("agent", defaultdict(int))
         counts["decisions"] += 1
+        if adv.basis == "agent-over":
+            counts["hand_over"] += 1
         if adv.basis == "agent-fallback":
             counts["unreplayable"] += 1
             if len(stats.setdefault("agent_examples", [])) < 10:
