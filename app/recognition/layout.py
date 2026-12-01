@@ -993,6 +993,8 @@ def _framed_backs(image: np.ndarray, hsv: np.ndarray, text_h: float) -> List[Tup
         hull = cv2.convexHull(c)
         if cv2.contourArea(hull) < 0.65 * w * h:
             continue
+        if 4 * math.pi * cv2.contourArea(hull) / (cv2.arcLength(hull, True) ** 2 + 1e-6) > 0.85:
+            continue  # round: a player's picture in a light ring, an icon (backs are rectangles)
         inner = np.zeros(hsv.shape[:2], np.uint8)
         cv2.drawContours(inner, [hull], -1, 255, -1)
         k = max(3, int(round(h / 20.0)))

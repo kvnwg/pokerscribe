@@ -121,3 +121,17 @@ def test_a_one_and_a_zero_side_by_side_is_a_ten():
     cv2.line(k, (20, 31), (45, 2), 1, 7)
     cv2.line(k, (20, 31), (45, 59), 1, 7)
     assert not looks_like_ten(k.astype(bool))
+
+
+def test_a_picture_in_a_light_ring_is_not_framed_backs():
+    """A drawn avatar table: a round icon and a player's picture in a white ring, coloured
+    inside, were taken for framed backs and turned two players to folded."""
+    import cv2
+    from app.recognition.layout import _framed_backs
+
+    img = np.full((200, 300, 3), (90, 40, 20), np.uint8)
+    cv2.circle(img, (80, 100), 40, (245, 245, 245), -1)
+    cv2.circle(img, (80, 100), 34, (40, 40, 200), -1)
+    cv2.circle(img, (200, 100), 36, (245, 245, 245), 4)
+    cv2.circle(img, (200, 100), 32, (60, 150, 230), -1)
+    assert not _framed_backs(img, cv2.cvtColor(img, cv2.COLOR_BGR2HSV), 24.0)
