@@ -1,0 +1,86 @@
+{
+ "br6_calibration": {
+  "calibration_file": "strategy-64000000.bps",
+  "calibration_se": 1.9771291380606362,
+  "calibration_seat": 0,
+  "hands": 1000000
+ },
+ "change": [
+  {
+   "change": null,
+   "iterations": 16000000
+  },
+  {
+   "change": 0.13985933187317903,
+   "iterations": 32000000
+  },
+  {
+   "change": 0.12319194379894358,
+   "iterations": 64000000
+  },
+  {
+   "change": 0.11035622595372917,
+   "iterations": 128000000
+  },
+  {
+   "change": 0.09902993863915659,
+   "iterations": 256000000
+  },
+  {
+   "change": 0.08266192188532867,
+   "iterations": 512000000
+  },
+  {
+   "change": 0.06408421172979606,
+   "iterations": 1024000000
+  },
+  {
+   "change": 0.05329153709246607,
+   "iterations": 2048000000
+  },
+  {
+   "change": 0.04408448173263547,
+   "iterations": 4096000000
+  }
+ ],
+ "deals": {
+  "aivat": 46000,
+  "main": 96000
+ },
+ "file_bytes": {
+  "1024000000": 5881958696,
+  "16000000": 5881958691,
+  "256000000": 5881958695,
+  "64000000": 5881958692
+ },
+ "files": [
+  16000000,
+  64000000,
+  256000000,
+  1024000000
+ ],
+ "first": 16000000,
+ "format": "phase8-gate1/1",
+ "hands": 1000000,
+ "last": 1024000000,
+ "middle": 256000000,
+ "sha256": {
+  "1024000000": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445",
+  "16000000": "b486b75ac34c4f698b85d0e8b6ceba7f4527b5371710951ae19c59bab584287a",
+  "256000000": "9f1f737f8c342c10ae5c1cfa890d7927b389f432b6af19c0608b35c6bb76ec5c",
+  "64000000": "9613d77b758dbbdef02f05e54cf080b1303a980df418fd77b0e15cba181ba5ab"
+ },
+ "sizing": {
+  "aivat": 46000,
+  "deals_needed": {
+   "aivat": 45425,
+   "main": 95574
+  },
+  "main": 96000,
+  "sd_per_deal": {
+   "aivat": 255.75694800447934,
+   "main": 370.9802031632673
+  }
+ },
+ "stop_stage": 1024000000
+}
