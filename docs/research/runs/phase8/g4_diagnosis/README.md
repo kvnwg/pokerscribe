@@ -2,12 +2,19 @@
 
 The scripts behind "G4: the diagnosis" in `docs/research/experiments.md`, run here at $0 with
 the 6M-iteration `six-lean` file (the 1,024M file is on Kevin's Mac and in the bucket only). They
-need the Python bindings built from this branch (`Strategy.reading` is new):
+need Python bindings with `Strategy.reading`, a diagnostic binding of
+`TableBlueprint::reading` (in the engine, with a test in `engine/crates/blueprint/tests/table_play.rs`).
+The binding itself is not in the engine: a meaningful Python test needs a table strategy file and
+its bucket tables, minutes and about 3 GB to build. It is `reading_binding.patch` here:
 
 ```
+git apply docs/research/runs/phase8/g4_diagnosis/reading_binding.patch
 cd engine && cargo build --release -p py --features python
 cp target/release/libpokerscribe_engine.so <dir>/pokerscribe_engine.abi3.so
+git apply -R ../docs/research/runs/phase8/g4_diagnosis/reading_binding.patch
 ```
+
+For the counterfactual, apply `no_all_in_reads.patch` as well and build into another directory.
 
 Run from the repository's root, with `PYTHONPATH=<dir>:.`.
 
@@ -19,6 +26,7 @@ Run from the repository's root, with `PYTHONPATH=<dir>:.`.
 | `paired.py R_DIR N_DIR` | The counterfactual against the agent as built, hand by hand (the same hands and draws): the difference and its SE |
 | `arena_rec.py OUT.jsonl -- <b0_arena.py arguments>` | Plays `tools/b0_arena.py` and records each B0 decision's public hand |
 | `arena_read.py AGENT OUT.jsonl` | Reads those hands with the blueprint (`Strategy.reading`): raises read as all in, limps read as opens, its own decisions off the tree |
+| `reading_binding.patch` | `Strategy.reading(state)` for the Python bindings (`engine/crates/py/src/strategy.rs`): the decision point reached, or None off the tree, and the abstract move taken for each real one; None for a strategy that isn't a table blueprint |
 | `no_all_in_reads.patch` | The counterfactual's engine change (not committed): with `PS_NO_ALL_IN_READS` set, a raise that isn't all in is never read as the menu's all-in where the menu has another size. `git apply`, build the bindings into another directory, run `diag.py` with the variable set |
 
 Commands as run (seed 8501, 3,000 hands a table, 4 workers; about 3 minutes a table on 4 cores):

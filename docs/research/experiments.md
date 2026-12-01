@@ -4196,9 +4196,11 @@ from the strategy against bots that B0's rules were tuned to exploit.
 **How it was measured.** `tools/compare.py`'s comparison as G4 runs it (`run_paired`, B0 the
 base, the file the other, duplicate deals, replays from the split, 6 replays, 100bb even
 stacks), 3,000 hands a table on seed 8501. Every decision of the file in its own plays was
-recorded and read by a new binding, `Strategy.reading(state)` (`engine/crates/py`, from
-`TableBlueprint::reading`): the decision point reached, or none when off the tree, and the
-abstract move taken for each real one (a test in `engine/crates/blueprint/tests/table_play.rs`).
+recorded and read by `TableBlueprint::reading` (new in the engine, with a test in
+`engine/crates/blueprint/tests/table_play.rs`): the decision point reached, or none when off the
+tree, and the abstract move taken for each real one. Python reaches it through a diagnostic
+binding kept as a patch (`g4_diagnosis/reading_binding.patch`), not in the engine: its only
+meaningful test needs a table file and bucket tables, too heavy for the checks.
 In B0's first plays, B0's move and the blueprint's at each decision up to where they part, so
 each hand's figure can be put down to the first decision where they differ.
 

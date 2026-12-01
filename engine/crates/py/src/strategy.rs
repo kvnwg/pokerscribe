@@ -17,7 +17,6 @@ use crate::agents::split_tables;
 use crate::game::State;
 
 type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
-type Table = Arc<blueprint::TableBlueprint<Arc<blueprint::Buckets>>>;
 
 /// The names [`Strategy`] knows besides `blueprint:<file>`: LBR's chumps.
 const CHUMPS: [&str; 5] = [
@@ -28,9 +27,8 @@ const CHUMPS: [&str; 5] = [
     "lbr-random",
 ];
 
-/// The strategy a name asks for, as [`Strategy::new`] describes it, and the table blueprint
-/// itself when it is one (for [`Strategy::reading`]).
-fn named(name: &str) -> Result<(Shared, Option<Table>), String> {
+/// The strategy a name asks for, as [`Strategy::new`] describes it.
+fn named(name: &str) -> Result<Shared, String> {
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables) = split_tables(rest);
         let path = Path::new(path);
@@ -38,18 +36,16 @@ fn named(name: &str) -> Result<(Shared, Option<Table>), String> {
             .map_err(|e| format!("{name}: {e}"))?
             .is_some();
         return if table {
-            let b: Table = Arc::new(
-                blueprint::TableBlueprint::load(path, tables)
-                    .map_err(|e| format!("{name}: {e}"))?,
-            );
-            Ok((b.clone() as Shared, Some(b)))
+            blueprint::TableBlueprint::load(path, tables)
+                .map(|b| Arc::new(b) as Shared)
+                .map_err(|e| format!("{name}: {e}"))
         } else {
             blueprint::Blueprint::load(path, tables)
-                .map(|b| (Arc::new(b) as Shared, None))
+                .map(|b| Arc::new(b) as Shared)
                 .map_err(|e| format!("{name}: {e}"))
         };
     }
-    let chump: Shared = match name {
+    Ok(match name {
         "lbr-fold" => Arc::new(AlwaysFold),
         "lbr-call" => Arc::new(AlwaysCall),
         "lbr-jam" => Arc::new(AlwaysRaise {
@@ -63,8 +59,7 @@ fn named(name: &str) -> Result<(Shared, Option<Table>), String> {
                 CHUMPS.join(", ")
             ))
         }
-    };
-    Ok((chump, None))
+    })
 }
 
 /// A Rust strategy, asked from Python for the chances of each action.
@@ -79,15 +74,14 @@ fn named(name: &str) -> Result<(Shared, Option<Table>), String> {
 pub struct Strategy {
     name: String,
     inner: Shared,
-    table: Option<Table>,
 }
 
 #[pymethods]
 impl Strategy {
     #[new]
     fn new(py: Python<'_>, name: String) -> PyResult<Strategy> {
-        let (inner, table) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
-        Ok(Strategy { name, inner, table })
+        let inner = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
+        Ok(Strategy { name, inner })
     }
 
     /// The name it was made with.
@@ -124,35 +118,6 @@ impl Strategy {
                 Ok((action, p))
             })
             .collect()
-    }
-
-    /// How a table blueprint reads `state` (for diagnostics): (node, line), node the
-    /// decision point of its abstract game or None where that game can't follow the hand
-    /// (the blueprint then checks or calls), line the abstract action taken for each real
-    /// one, as (seat counted from the button, action), shorter than the real history once
-    /// the abstract game stopped following. None for any other strategy.
-    fn reading<'py>(
-        &self,
-        py: Python<'py>,
-        state: &State,
-    ) -> PyResult<Option<(Option<u32>, Vec<(usize, Bound<'py, PyAny>)>)>> {
-        let Some(table) = &self.table else {
-            return Ok(None);
-        };
-        let (node, line) = table.reading(&PublicState::new(state.engine()));
-        let line = line
-            .into_iter()
-            .map(|(seat, action)| {
-                let action = match action {
-                    Action::Fold => "fold".into_bound_py_any(py)?,
-                    Action::Check => "check".into_bound_py_any(py)?,
-                    Action::Call => "call".into_bound_py_any(py)?,
-                    Action::RaiseTo(to) => ("raise", to).into_bound_py_any(py)?,
-                };
-                Ok((seat, action))
-            })
-            .collect::<PyResult<Vec<_>>>()?;
-        Ok(Some((node, line)))
     }
 
     fn __repr__(&self) -> String {
