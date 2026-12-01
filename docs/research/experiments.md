@@ -4809,7 +4809,7 @@ f64, rounded once when written back. The exploitability check and everything els
 - **It changes play** (the answers move by f32's rounding, so later decisions differ a
   little). Off until the no-worse check below passes.
 
-### The no-worse check on the cloud (proposed 1 Dec 2026, not run)
+### The no-worse check on the cloud (proposed 1 Dec 2026, not run; cost corrected the same day)
 
 Nothing below is launched without Kevin's go-ahead and cap. Written for Manager Fred.
 
@@ -4847,24 +4847,37 @@ the same price.
 - **Seeds**: 6901, 6911 to 6925, 6951 to 6965 and 6991 appear nowhere in the repo's code,
   configs or plans on main (checked 1 Dec 2026, and on the eleven open pull requests' branches).
 
-**What it needs first ($0, here)**: the checks job (`tools/slumbot/job.py`) runs Part B as
-its `f16` step, which checks the bench for `leaf_values` f16. A general `no_worse` step (the
-same code, side B's settings and the bench fields to check given in the config) and its
-tests; the bench report already names the method and precision (A3(b), A3(a)).
+**What it needs first ($0, here)**: a general `no_worse` step in the checks job
+(`tools/slumbot/job.py`). It is built and tested in PR #106, with this check pre-registered
+there as a slot (`runs/a3_solver/no_worse_slot.json`).
 
-**Cost**, at Part B's estimates (two searchers, 0.95 s a deal on 64 threads; C's solves are
-faster, so this is high): fixed parts about 2.8 h (start, tables, bench, pilot, LBR, the
-chunk against the blueprint, upload), then 0.53 h for each 2,000 deals, on a c4a-highcpu-64
-Spot machine at $1.476 an hour:
+**Cost, corrected the same day.** The first estimate here (N of 4,000 to 8,000 deals, $5.7
+to $10.4, cap $12) used PR #60's sd of 21 bb/100 a deal, a 20bb figure, and is withdrawn.
+The Phase 7 checks run measured this design at 200bb, on f16 ("Phase 7: the bundled checks
+run, the result"):
 
-| N | Without the repeat | With the repeat |
-| ---: | --- | --- |
-| 4,000 | 3.9 h, $5.7 | 4.9 h, $7.3 |
-| 8,000 | 4.9 h, $7.3 | 7.0 h, $10.4 |
+- f16's pilot: sd 296 a deal on AIVAT, so N = (3.34 x 296 / 2.0)^2, about 245,000 deals.
+  Its 9 chunks (18,000 deals): sd 193, about 104,000 deals. Nothing suggests C's sd is
+  smaller: any change of strategy makes the two searchers' actions part ways.
+- So N is the 30,000-deal cap. There the SE is about 193 / sqrt(30,000) = 1.1 bb/100, and C
+  passes only if it measures above 2.5 x 1.1 - 2.0 = +0.8.
+- If C is exactly as good as G, it passes the match about 24% of the time, and the match and
+  its repeat about 6%. If C is truly +1 bb/100 better, it passes the match about 58% of the
+  time.
+- Times, from that run: a chunk of 2,000 deals took 0.59 h, the pilot 0.69 h, and the
+  reproduction (which the job always plays first, and which the first estimate left out)
+  0.32 h. The run cost $25.64 for 14.8 h, so $1.73 an hour all in.
+- Total: fixed parts about 3.3 h, the match 8.8 h. That is about 12 h and $21 without the
+  repeat, and 21 h and $36 with it.
+- A check with 80% power if C is as good as G needs N = (3.34 x 193 / 2.0)^2, about 104,000
+  deals for each match: about 30 h each, over $100 with the repeat.
 
-Proposed cap: $12. As a slot of the next checks run (Phase 7's or 8's) instead of a run of its own,
-the start and the tables are already paid (0.4 h, about $0.6 less). The A1 bench pair for
-`target-cpu=neoverse-v2` (a few minutes) fits in the same job.
+Not proposed as planned. Options for Kevin, through Manager Fred:
+1. Keep DCFR+ and f32 as off switches and run nothing ($0).
+2. The 30,000-deal run (about $21 to $36), which most likely ends "not shown not worse".
+3. C as a slot of a later run that plays many deals anyway.
+
+The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
 ## Research notes (paraphrased, with sources)
 
