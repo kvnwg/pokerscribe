@@ -12,7 +12,7 @@ use nlhe::{parse_card, Action, Card, Config, HandRanker, State, Street, MAX_PLAY
 use search::cards::{eval_card, mix, subgame_combo};
 use search::multi::game::round_start;
 use search::multi::{
-    exact, ExactHands, Kind, MultiGame, MultiSettings, MultiSolve, MultiSpot, MultiTree,
+    exact, DepthRule, ExactHands, Kind, MultiGame, MultiSettings, MultiSolve, MultiSpot, MultiTree,
 };
 use search::street::{to_subgame, Extra, Kind as StreetKind, StreetTree};
 
@@ -102,7 +102,7 @@ fn exact_game(
     ranges: &[Option<&[f64]>],
     menus: &Menus,
 ) -> MultiGame<ExactHands> {
-    let tree = MultiTree::build(start, menus, &[]);
+    let tree = MultiTree::build(start, menus, &[], DepthRule::END);
     MultiGame::new(tree, board, ranges, 0.0, ExactHands).unwrap()
 }
 
@@ -114,7 +114,7 @@ fn the_tree_is_the_real_betting() {
         action: Action::RaiseTo(130),
     };
     let menus = small_menus();
-    let tree = MultiTree::build(&start, &menus, std::slice::from_ref(&extra));
+    let tree = MultiTree::build(&start, &menus, std::slice::from_ref(&extra), DepthRule::END);
     assert_eq!(tree.holders(), 0b111);
     assert_eq!(tree.deciders(), 0b111);
     assert_eq!(tree.node(0).kind, Kind::Decision);
@@ -146,7 +146,7 @@ fn the_tree_is_the_real_betting() {
                 }
                 assert!(actions.windows(2).all(|w| w[0] != w[1]));
             }
-            Kind::Chance => panic!("no card comes on the river"),
+            Kind::Chance | Kind::Leaf => panic!("no card comes on the river, and no leaf"),
             Kind::Terminal => {
                 // What the tree pays is what nlhe pays, from the root.
                 let deal = state.deal();
@@ -175,7 +175,7 @@ fn the_tree_is_the_real_betting() {
 #[test]
 fn an_all_in_before_the_river_deals_the_cards_still_to_come() {
     let start = three_way(Street::Flop);
-    let tree = MultiTree::build(&start, &small_menus(), &[]);
+    let tree = MultiTree::build(&start, &small_menus(), &[], DepthRule::END);
     // Every path to a showdown deals the turn and then the river, and every decision after
     // a chance node is on its street.
     let mut showdowns_through_two = 0;
@@ -219,6 +219,7 @@ fn an_all_in_before_the_river_deals_the_cards_still_to_come() {
                 }
             }
             Kind::Chance => walk(tree, tree.chance_child(id), known + 1),
+            Kind::Leaf => panic!("no leaf to the end of the hand"),
             Kind::Terminal => {
                 if tree.ending(id).contenders.count_ones() > 1 {
                     assert_eq!(known, 5);
@@ -364,6 +365,8 @@ fn a_solve_is_the_same_on_any_number_of_threads() {
         board: &board,
         ranges: ranges.iter().map(|r| Some(&r[..])).collect(),
         extras: &[],
+        depth: DepthRule::END,
+        rollout: None,
     };
     let iterations = if cfg!(debug_assertions) { 640 } else { 6_400 };
     let fingerprint = |threads| {
@@ -499,7 +502,7 @@ fn brute(
         .clone();
     let mut out = vec![0.0; NUM_COMBOS];
     match n.kind {
-        Kind::Chance => unreachable!(),
+        Kind::Chance | Kind::Leaf => unreachable!(),
         Kind::Terminal => {
             let others: Vec<usize> = reach.keys().copied().filter(|&s| s != seat).collect();
             for &h in &mine {
@@ -667,6 +670,8 @@ fn two_players_agree_with_subgame() {
         board: &board,
         ranges: ranges.iter().map(|r| Some(&r[..])).collect(),
         extras: &[],
+        depth: DepthRule::END,
+        rollout: None,
     };
     let settings = MultiSettings {
         threads: 4,
@@ -753,6 +758,8 @@ fn three_player_nash_conv_falls_on_a_river() {
         board: &board,
         ranges: ranges.iter().map(|r| Some(&r[..])).collect(),
         extras: &[],
+        depth: DepthRule::END,
+        rollout: None,
     };
     let settings = MultiSettings {
         threads: 4,

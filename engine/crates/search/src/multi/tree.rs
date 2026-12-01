@@ -7,8 +7,13 @@
 //! card it can deal; the cards are in the solver's state and in its information keys, not
 //! in the tree. A hand that ends at a showdown before the river (everyone all in) passes
 //! through a chance node for each card still to come.
+//!
+//! A [`DepthRule`] can stop the tree short of the end (1.2): a leaf where the next card would
+//! come, or right after the round's second bet or raise. The rest of the hand is played out
+//! from a leaf by rollouts (`multi::game`), each seat still able to act choosing one of four
+//! continuations there.
 
-use abstract_game::{winnings, Ending, Offers};
+use abstract_game::{raises_this_street, winnings, Ending, Offers};
 use nlhe::{Action, Chips, State, Street, MAX_PLAYERS};
 
 use crate::street::{legalize, order_key, Extra};
@@ -22,6 +27,44 @@ pub enum Kind {
     Chance,
     /// The hand is over.
     Terminal,
+    /// The subgame stops here; the hand goes on in a rollout.
+    Leaf,
+}
+
+/// Where a subgame stops short of the end of the hand (1.2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DepthRule {
+    /// A leaf where the next card would come with the hand still to be played (a showdown
+    /// with everyone all in runs its cards out instead).
+    pub next_card: bool,
+    /// A leaf right after this many bets and raises in the root's round.
+    pub raises: Option<usize>,
+}
+
+impl DepthRule {
+    /// To the end of the hand.
+    pub const END: DepthRule = DepthRule {
+        next_card: false,
+        raises: None,
+    };
+
+    /// The plan's rule for a multiway subgame starting on `street` with `players` in the
+    /// hand: from the flop to the turn's card or right after the second raise, whichever
+    /// first; from the turn with five or six players to the river's card; otherwise to the
+    /// end of the hand (two-player pots use Phase 7's search, not this one).
+    pub fn for_round(street: Street, players: usize) -> DepthRule {
+        match street {
+            Street::Flop => DepthRule {
+                next_card: true,
+                raises: Some(2),
+            },
+            Street::Turn if players >= 5 => DepthRule {
+                next_card: true,
+                raises: None,
+            },
+            _ => DepthRule::END,
+        }
+    }
 }
 
 /// One node, compact. Its real state is in [`MultiTree::state`].
@@ -32,10 +75,19 @@ pub struct MultiNode {
     pub seat: u8,
     /// The street the node is on; for a chance node, the street whose card it deals.
     pub street: Street,
-    /// A decision's first edge, a chance node's child, or a terminal's ending.
+    /// A decision's first edge, a chance node's child, a terminal's ending, or a leaf's
+    /// index.
     first: u32,
     /// A decision's number of actions.
     len: u32,
+}
+
+/// What a build reads at every node.
+struct Build<'a> {
+    menus: &'a dyn Offers,
+    extras: &'a [Extra],
+    depth: DepthRule,
+    root_street: Street,
 }
 
 /// A decision's action and the node it leads to.
@@ -52,6 +104,8 @@ pub struct MultiTree {
     nodes: Vec<MultiNode>,
     edges: Vec<MultiEdge>,
     endings: Vec<Ending>,
+    /// Each leaf's choosers: the seats in the hand there with chips, a bit per seat.
+    leaves: Vec<u8>,
     states: Vec<State>,
     /// What every seat had put in at the root.
     root_committed: [Chips; MAX_PLAYERS],
@@ -64,9 +118,14 @@ pub struct MultiTree {
 
 impl MultiTree {
     /// The tree from `start` (the start of a betting round, someone to act) to the end of
-    /// the hand: `menus` at every decision and each of `extras` at the decision its path
-    /// (the actions since `start`) reaches.
-    pub fn build(start: &State, menus: &dyn Offers, extras: &[Extra]) -> MultiTree {
+    /// the hand or the leaves of `depth`: `menus` at every decision and each of `extras` at
+    /// the decision its path (the actions since `start`) reaches.
+    pub fn build(
+        start: &State,
+        menus: &dyn Offers,
+        extras: &[Extra],
+        depth: DepthRule,
+    ) -> MultiTree {
         assert!(
             !start.is_terminal() && start.current_player().is_some(),
             "a subgame starts at a decision"
@@ -77,6 +136,7 @@ impl MultiTree {
             nodes: Vec::new(),
             edges: Vec::new(),
             endings: Vec::new(),
+            leaves: Vec::new(),
             states: Vec::new(),
             root_committed,
             holders: start.active_mask(),
@@ -85,14 +145,13 @@ impl MultiTree {
         };
         let mut scratch = Vec::new();
         let known = start.street().board_len();
-        tree.grow(
-            start.clone(),
-            known,
-            &mut Vec::new(),
+        let build = Build {
             menus,
             extras,
-            &mut scratch,
-        );
+            depth,
+            root_street: start.street(),
+        };
+        tree.grow(start.clone(), known, &mut Vec::new(), &build, &mut scratch);
         tree
     }
 
@@ -103,8 +162,7 @@ impl MultiTree {
         state: State,
         known: usize,
         path: &mut Vec<Action>,
-        menus: &dyn Offers,
-        extras: &[Extra],
+        b: &Build<'_>,
         scratch: &mut Vec<Action>,
     ) -> u32 {
         let id = self.nodes.len() as u32;
@@ -118,6 +176,24 @@ impl MultiTree {
         } else {
             state.street().board_len()
         };
+        let leaf = !state.is_terminal()
+            && ((needed > known && b.depth.next_card)
+                || (state.street() == b.root_street
+                    && b.depth
+                        .raises
+                        .is_some_and(|r| raises_this_street(&state) >= r)));
+        if leaf {
+            let mut choosers = 0u8;
+            for seat in 0..state.num_players() {
+                if !state.is_folded(seat) && state.stacks()[seat] > 0 {
+                    choosers |= 1 << seat;
+                }
+            }
+            let index = self.leaves.len() as u32;
+            self.leaves.push(choosers);
+            self.push(Kind::Leaf, 0, state.street(), index, 0, state);
+            return id;
+        }
         if needed > known {
             let street = if known + 1 == 4 {
                 Street::Turn
@@ -125,7 +201,7 @@ impl MultiTree {
                 Street::River
             };
             self.push(Kind::Chance, 0, street, 0, 0, state.clone());
-            let child = self.grow(state, known + 1, path, menus, extras, scratch);
+            let child = self.grow(state, known + 1, path, b, scratch);
             self.nodes[id as usize].first = child;
             return id;
         }
@@ -145,9 +221,9 @@ impl MultiTree {
         }
         let seat = state.current_player().expect("someone acts");
         scratch.clear();
-        menus.offer(&state, scratch);
+        b.menus.offer(&state, scratch);
         let mut actions = scratch.clone();
-        for e in extras.iter().filter(|e| e.path == *path) {
+        for e in b.extras.iter().filter(|e| e.path == *path) {
             let a = legalize(&state, e.action);
             if !actions.contains(&a) {
                 actions.push(a);
@@ -174,7 +250,7 @@ impl MultiTree {
             let mut next = state.clone();
             next.apply(a).expect("menu and extra actions are legal");
             path.push(a);
-            let child = self.grow(next, known, path, menus, extras, scratch);
+            let child = self.grow(next, known, path, b, scratch);
             path.pop();
             self.edges[first as usize + i].child = child;
         }
@@ -255,6 +331,23 @@ impl MultiTree {
     /// Every way the hand ends, in the order of the terminals.
     pub fn endings(&self) -> &[Ending] {
         &self.endings
+    }
+
+    /// A leaf's choosers: the seats in the hand there with chips left, a bit per seat.
+    pub fn choosers(&self, id: u32) -> u8 {
+        let n = &self.nodes[id as usize];
+        debug_assert!(n.kind == Kind::Leaf);
+        self.leaves[n.first as usize]
+    }
+
+    /// The number of leaves.
+    pub fn leaves(&self) -> usize {
+        self.leaves.len()
+    }
+
+    /// What every seat had put in at the root.
+    pub fn root_committed(&self) -> &[Chips; MAX_PLAYERS] {
+        &self.root_committed
     }
 
     /// The seats in the hand at the root, a bit per seat.

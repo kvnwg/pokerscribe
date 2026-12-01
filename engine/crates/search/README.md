@@ -551,9 +551,9 @@ part of 256 turn starts holds at most about twice the 2.65 GB measured unraked.
 Phase 8b's plan (`docs/research/runs/phase8b/`, section 1.4) solves a pot of three or more
 players at the table with Pluribus's search: external-sampling Monte Carlo CFR with Linear
 weighting, in batches so a solve is the same on any number of threads (`cfr::BatchedMccfr`,
-the cfr crate's README). This piece (S3b) solves subgames that run to the end of the hand; the
-depth rule, the leaves' continuations and rollouts, the ladder of menus, frozen own actions and
-re-solving come next.
+the cfr crate's README). Pieces S3b and S3c are here: subgames that run to the end of the hand,
+and subgames cut by the depth rule with the leaves' continuations and rollouts. The ladder of
+menus, frozen own actions and re-solving come next.
 
 - **The tree** (`multi/tree.rs`, `MultiTree::build`): from the real state at a round's start,
   over real `nlhe` states, any menu (`abstract_game::Offers`: the blueprint's or a search menu)
@@ -603,6 +603,30 @@ at 1.6M); larger ranges converge more slowly (three players at 1.6M: 20 hands 0.
 reached at 1M by three 50-hand ranges (0.029 in the test below; the table's median passes 0.02
 between 409,600 and 1.6M), so real ranges on the plan's menus may need more iterations; the dry
 run (S10) measures it on the answer-key spots.
+
+**Leaves** (S3c: `DepthRule` in `multi/tree.rs`, `multi/rollout.rs`). The plan's depth rule
+(`DepthRule::for_round`): a subgame from the flop stops where the turn's card would come or
+right after the flop's second bet or raise, whichever comes first; one from the turn with five
+or six players stops at the river's card; any other runs to the end of the hand. A card dealt
+to an all-in runout is not a stop. At a leaf, each seat that hasn't folded and has chips left
+(and decides somewhere in the subgame) picks one of four continuations: the strategy as it is,
+or biased toward folding, checking or calling, or betting and raising, that kind's
+probabilities times 5 and renormalized, as Phase 7's leaves bias the blueprint (Modicum's four,
+which Pluribus uses too). The seats pick in seat order, but each pick's information set is the
+leaf, the seat and its own hand only, so no seat sees another's pick: the picks are
+simultaneous, as Pluribus's are. Then a chance node draws a seed for one rollout: the rest of
+the board from the cards left (the board and every holder's hand out), made-up cards for the
+seats that folded before the root, the leaf's real line dealt those cards
+(`nlhe::State::with_deal`), and the hand played to the end by a `Rollout`, each seat through
+its continuation. `StrategyRollout` plays an `lbr::Strategy` (Mark 3 at the table, which maps
+the real line to its own tree as it does when it plays). A rollout pays as `nlhe` pays, from
+the root as an ending does. A subgame with leaves and no rollout is refused.
+
+The rollouts' check (Q3 at a small size, `tests/multi_leaves.rs`): on a three-way turn of a
+four-seat table blueprint, at each of 19 leaves at the river's card, two random sets of picks,
+2,000 rollouts each against the exact expectation (every river card and every action of the
+biased strategy): 90 of 90 seat values within 3 standard errors, the largest gap 2.50. The full
+Q3 (200 leaves, 10,000 rollouts each) is the dry run's (S10).
 
 ## Settings
 
@@ -844,6 +868,19 @@ method.
   and a three-way river's NashConv falls the same way and ends under 5% of the pot (2.9%).
   Each of three changes on purpose fails them: no same-hand term or no shared-card term in the
   exact walk, and a deal that draws again only the hand that clashed.
+- `tests/multi_leaves.rs` (the leaves, S3c): the depth rule stops where the plan says (no
+  decision after the flop or after the second raise; leaves at the turn's card and at the
+  second raise; the river's card for five on the turn; a leaf's choosers are the seats not
+  folded with chips left); at every leaf each picker in seat order has four continuations and
+  a key of its own hand only, whatever the earlier picks, and every rollout pays the whole pot
+  at the root with nothing to the folded seat; the bias of each continuation is Phase 7's (a
+  fold, a call and two raises; a check and a raise); rollouts through a table blueprint match
+  the exact rest of the hand (above); a solve with leaves is the same bit for bit on 1 and 3
+  threads; and a seat learns the continuation that pays it most (a rollout that pays only
+  continuation 2: under the average profile, every pick reached is on it). Each of four
+  changes on purpose fails them: the bias on the wrong kind, the earlier picks in a pick's
+  key, the chips put in before the root left out of a rollout's payoff, and made-up cards for
+  the holders in a rollout.
 
 ## Layout
 
@@ -871,8 +908,9 @@ method.
   fixed-size record files with a checksum.
 - `src/valuedata.rs`: Phase 9's data job (the harvest, the states, the labels, the manifest).
 - `src/netdata.rs`: the trainer's arrays, a network's values at flop-end states, and O1.
-- `src/multi/`: the multiway solver (Phase 8b): the tree (`tree.rs`), the subgame as a
-  `cfr::Game` (`game.rs`), exact values and NashConv on river subgames (`exact.rs`).
+- `src/multi/`: the multiway solver (Phase 8b): the tree and the depth rule (`tree.rs`), the
+  subgame as a `cfr::Game` (`game.rs`), exact values and NashConv on river subgames
+  (`exact.rs`), rollouts from the leaves (`rollout.rs`).
 - `examples/multi_river.rs`: the multiway solver's convergence on a river, as above.
 - `src/bin/search.rs`: the command line.
 - `examples/leaf_layout.rs`: the flop solve's cost and a fingerprint of its result (the same
