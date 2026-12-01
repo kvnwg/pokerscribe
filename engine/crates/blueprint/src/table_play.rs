@@ -135,6 +135,21 @@ impl<B: Bucketer> TableBlueprint<B> {
         self.place(public).node
     }
 
+    /// How the abstract game reads a public state: the decision point (as
+    /// [`TableBlueprint::decision_point`]) and the abstract action taken for each real one,
+    /// in the abstract game's seats (the button is seat 0). The line is shorter than the real
+    /// history once the abstract game stopped following it. For diagnostics.
+    pub fn reading(&self, public: &PublicState<'_>) -> (Option<u32>, Vec<(usize, Action)>) {
+        let place = self.place(public);
+        let line = place
+            .abs
+            .history()
+            .iter()
+            .map(|m| (m.seat as usize, m.action))
+            .collect();
+        (place.node, line)
+    }
+
     /// The uniform draw for reading the raise at `index` of the history, from the public
     /// information at that moment (as the heads-up blueprint draws it).
     fn draw(&self, public: &PublicState<'_>, index: usize) -> f64 {

@@ -236,3 +236,27 @@ fn raises_between_two_sizes_follow_the_mapping() {
         "{share} read as the lower size, the mapping says {p_lower}"
     );
 }
+
+#[test]
+fn the_reading_gives_the_abstract_move_taken_for_each_real_one() {
+    let n = 4;
+    let bp = table_play(&table_trained(n, 8, 50));
+    let tree = bp.game().tree();
+    let open = tree
+        .actions(0)
+        .find(|a| matches!(a, Action::RaiseTo(_)))
+        .unwrap();
+    let mut rng = Rng::new(2);
+    let cards = deal(&mut rng, 2 * n + 5);
+    let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+    let button = 1;
+    let mut real = real_table(800, button, &holes(&cards, n), board);
+    let limper = real.current_player().unwrap();
+    // A limp, read as the smallest open: the line holds the open, in the abstract game's seats
+    // (counted from the button).
+    real.apply(Action::Call).unwrap();
+    let (node, line) = bp.reading(&PublicState::new(&real));
+    assert_eq!(node, bp.decision_point(&PublicState::new(&real)));
+    assert!(node.is_some());
+    assert_eq!(line, vec![((limper + n - button) % n, open)]);
+}
