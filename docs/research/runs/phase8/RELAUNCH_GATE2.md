@@ -8,7 +8,8 @@ sections 4 (watch), 5 (on finish) and 6 (report) are used as they are.
 The first launch (run `six-lean-1-gate2`, 1 Dec 2026) measured the sizing match, the arena's
 match and its repeat, and the four held-out tables on seed 8501. It stopped at
 `tables-8551-heldout`: `tools/compare.py` crashed there on every start ("the hand is over:
-nobody is to act"), and the machine was stopped at about $1.79. The cause was in the
+nobody is to act"), and the machine was stopped at about $1.79; Kevin then ran `cleanup --yes`
+(leftovers showed only the Slumbot run and the bucket). The cause was in the
 simulator's replay of the hand in the engine, and is fixed on main (`experiments.md`, "The
 gate, part 2 (G4): the crash at tables-8551-heldout"). The fix changes no hand of a run that
 finished, so the results in the bucket stand; the relaunch keeps them and runs only the steps
@@ -40,16 +41,21 @@ settings file.
   `g4-b0-size.json`, `g4-b0-gate.json`, `g4-b0-repeat.json` and the four
   `g4-tables-8501-<table>.json` (heldout, regulars, switchers, wildcards), and no
   `g4-tables-8551-*`. Anything else: stop and ask Kevin.
-- `python -m tools.cloud --settings "$S" leftovers`: this run's stopped machine
-  `ps-six-lean-1-gate2` and its disk are expected now. Otherwise as `LAUNCH_GATE2.md` says
-  (the Slumbot run's machine may be live; anything else: stop and ask Kevin).
+- `python -m tools.cloud --settings "$S" leftovers`: Kevin ran `cleanup --yes` after the
+  crash, so this run's machine `ps-six-lean-1-gate2` and its disk are expected to be gone. If
+  they are still listed, section 3 starts with `cleanup --yes`. Otherwise as `LAUNCH_GATE2.md`
+  says (the Slumbot run's machine may be live; anything else: stop and ask Kevin).
 - `python -m tools.cloud --settings "$S" check` ends with "all checks passed", with the quota
   lines `LAUNCH_GATE2.md` names.
 
 **3. Relaunch.** `launch` doesn't start a run whose machine still exists, and `resume` would
-start the old machine with the old code, so:
+start the old machine with the old code. Only if `leftovers` still listed
+`ps-six-lean-1-gate2`:
 ```
 python -m tools.cloud --settings "$S" cleanup --yes         # deletes the stopped machine and its disk; the bucket stays
+```
+Then, in every case:
+```
 python -m tools.cloud --settings "$S" launch --dry-run
 ```
 The dry run must show the same machine and disk as the first launch, a new bundle, and a cap

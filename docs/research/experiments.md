@@ -4125,11 +4125,13 @@ byte for byte.
 only (both unchanged), its results and the bindings it built are artifacts in the bucket
 (put back on a new machine), and it runs only the steps that are left. No setting changes.
 `launch` refuses while the stopped machine exists and `resume` would start it with the old
-code, so `cleanup`, then `launch` from main: `runs/phase8/RELAUNCH_GATE2.md`.
+code; Kevin ran `cleanup --yes` after the crash, so it is `launch` from main (with `cleanup`
+first only if `leftovers` still lists the machine): `runs/phase8/RELAUNCH_GATE2.md`.
 
-Seen in the replay with the 6M file, not changed here: 13 of the 11,646 decisions were ones
-the engine couldn't replay ("the engine has seat 0 to act on the flop, the simulator seat 3
-on the preflop"), counted on the table's line as before.
+**Open item** (not chased now): in the replay with the 6M file, 13 of the 11,646 decisions
+were ones the engine couldn't replay ("the engine has seat 0 to act on the flop, the
+simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
+cause is not known yet.
 
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
