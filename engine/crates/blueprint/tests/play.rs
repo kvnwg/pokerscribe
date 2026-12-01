@@ -447,6 +447,45 @@ fn a_range_update_reads_an_off_menu_raise_as_the_blueprint_does() {
 }
 
 #[test]
+fn the_menu_edge_an_action_is_read_as_is_the_one_the_history_takes() {
+    // 20 big blinds, default menu: the small blind may limp, or open to 200, 250, 300 or all
+    // in. `read_action_edge` (the opponent model's reading of a player's action) names the
+    // decision point and the edge the blueprint's own reading takes.
+    let solver = trained(20, Menus::standard(), 500);
+    let mut bp = play(&solver);
+    let tree = bp.game().tree().clone();
+    let root = tree.find(&[]).unwrap();
+    let mut rng = Rng::new(17);
+    let cards = deal(&mut rng, 9);
+    let board: [Card; 5] = cards[4..9].try_into().unwrap();
+    let start = real_hand(2_000, 0, hand_of(&cards, 0), hand_of(&cards, 1), board);
+    let public = PublicState::new(&start);
+    let edge_of = |action| tree.edges(root).iter().position(|e| e.action == action).unwrap();
+    // On the menu: the action's own edge.
+    for action in [Action::Call, Action::RaiseTo(200), Action::RaiseTo(250), Action::RaiseTo(300), Action::RaiseTo(2_000)] {
+        assert_eq!(bp.read_action_edge(&public, action), Some((root, edge_of(action))), "{action:?}");
+    }
+    // Off the menu: the menu raise the history maps it to, seed by seed.
+    let mut lower = 0;
+    for seed in 0..60 {
+        bp.set_translation_seed(seed);
+        let mut after = start.clone();
+        after.apply(Action::RaiseTo(275)).unwrap();
+        let menu = match bp.decision_point(&PublicState::new(&after)) {
+            Some(x) if x == tree.find(&[Action::RaiseTo(250)]).unwrap() => {
+                lower += 1;
+                250
+            }
+            Some(x) if x == tree.find(&[Action::RaiseTo(300)]).unwrap() => 300,
+            other => panic!("read as {other:?}"),
+        };
+        let want = Some((root, edge_of(Action::RaiseTo(menu))));
+        assert_eq!(bp.read_action_edge(&public, Action::RaiseTo(275)), want, "seed {seed}");
+    }
+    assert!(lower > 0 && lower < 60, "both readings happen: {lower} of 60");
+}
+
+#[test]
 fn every_reading_of_an_off_menu_raise_and_the_reading_averaged_over_the_draw() {
     // 20 big blinds, default menu: the small blind may open to 200, 250, 300 or all in.
     let solver = trained(20, Menus::standard(), 500);

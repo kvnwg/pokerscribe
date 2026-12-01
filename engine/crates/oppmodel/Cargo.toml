@@ -1,0 +1,21 @@
+[package]
+name = "oppmodel"
+version = "0.1.0"
+edition = "2021"
+description = "Opponent notes for PokerScribe (Phase 10, F2): a Bayesian model of each opponent as a tilt of our own solid strategy, by situation with partial pooling, kept in a compact double-buffered store; notes a person can read; the M1, N1 and M2(a) checks."
+publish = false
+
+[dependencies]
+abstract_game = { path = "../abstract_game" }
+arena = { path = "../arena" }
+blueprint = { path = "../blueprint" }
+eval = { path = "../eval" }
+lbr = { path = "../lbr" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "oppmodel"
+path = "src/bin/oppmodel/main.rs"
