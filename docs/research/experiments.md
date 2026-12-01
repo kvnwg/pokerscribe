@@ -4117,8 +4117,9 @@ were counted as ones the engine couldn't replay.
 tables on seed 8501 and G4's three B0 matches stand as measured (the B0 matches are played by
 `tools/b0_arena.py`, which never replays a hand in this way), and so do part 1 (the Rust
 arena) and Phases 6 and 7 (no strategy in the simulator's app seat). Checked hand for hand:
-6,000 hands of the held-out table on seed 8501 with the 6M file, on main and with the fix,
-give the same figures.
+6,000 hands of the held-out table on seed 8501 with the 6M file (1,619 replayed from the
+split, 3,435 of the strategy's decisions), on main and with the fix, give the same figures,
+byte for byte.
 
 **The relaunch** keeps the run: the job's fingerprint covers `gate2.json` and `stages.jsonl`
 only (both unchanged), its results and the bindings it built are artifacts in the bucket
