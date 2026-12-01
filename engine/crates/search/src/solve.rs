@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use abstract_game::{Bucketer, Menus, Size};
 use lbr::PublicState;
-use nlhe::{Action, Card, State, Street};
+use nlhe::{Action, Card, Rake, State, Street};
 
 use crate::cards::{blocked, card_mask, combo_cards, subgame_combo, NUM_COMBOS};
 use crate::equity::{flop_equity, Equity};
@@ -56,6 +56,58 @@ pub struct Settings {
     /// (Phase 9). With a network both players' ranges at a leaf decide its value, so no
     /// one picks a continuation and [`Settings::leaf_choice`] has nothing to do there.
     pub leaf_source: LeafSource,
+    /// The table's rake in the hand's chips (Phase 10; [`Rake::NONE`], the default, for
+    /// none). Every end of the hand after the flop pays it: the flop's folds, all-in calls and
+    /// checked-down leaves here, the turn and river through `subgame`, and the leaf tables,
+    /// which must be built at the same rake ([`crate::leaf::Header::rake`]). The solves then
+    /// report half their NashConv as their exploitability (`subgame::exploit`). The preflop
+    /// search and the value networks have no raked values yet: [`Settings::check_rake`]
+    /// refuses them with a rake.
+    pub rake: Rake,
+}
+
+impl Settings {
+    /// With a rake, only what has raked values: the turn leaf tables or the checked-down
+    /// leaves at the end of the flop, and the blueprint before it. The preflop search
+    /// ([`Settings::preflop`]) and value networks at the leaves ([`Settings::leaf_source`])
+    /// are refused until their values are raked.
+    pub fn check_rake(&self) -> Result<(), String> {
+        if self.rake.is_none() {
+            return Ok(());
+        }
+        if !self.rake.is_valid() {
+            return Err(format!(
+                "the rake {:?} is not a share of the pot",
+                self.rake
+            ));
+        }
+        if self.preflop.is_some() {
+            return Err(
+                "the preflop search has no raked values yet: turn it off with a rake".into(),
+            );
+        }
+        if self.leaf_source != LeafSource::Tables {
+            return Err(format!(
+                "leaf source {} has no raked values yet: use the leaf tables with a rake",
+                self.leaf_source.name()
+            ));
+        }
+        Ok(())
+    }
+
+    /// The rake of the turn and river solves and the flop's ends: every hand there saw the
+    /// flop, so no flop no drop has nothing to say.
+    pub fn postflop_rake(&self) -> subgame::Rake {
+        subgame_rake(&self.rake)
+    }
+}
+
+/// A table's rake as `subgame` takes it, in the same chips, for a hand that saw the flop.
+pub fn subgame_rake(rake: &Rake) -> subgame::Rake {
+    if rake.is_none() {
+        return subgame::Rake::NONE;
+    }
+    subgame::Rake::new(rake.basis_points, rake.cap.map(|c| c as f64))
 }
 
 /// What values the flop's leaves.
@@ -183,6 +235,31 @@ pub fn check_lanes(lanes: usize, choice: LeafChoice) -> Result<(), String> {
     Ok(())
 }
 
+/// Whether leaf tables may value the leaves of a search at `rake`: their payoffs must have
+/// been built at the same rake (none with none), since a table's shares are net of its rake.
+pub fn check_table_rake(header: &crate::leaf::Header, rake: &Rake) -> Result<(), String> {
+    let built = header.rake();
+    if built == *rake {
+        return Ok(());
+    }
+    let name = |r: &Rake| {
+        if r.is_none() {
+            "none".to_string()
+        } else {
+            format!(
+                "{} basis points, cap {:?} chips, no flop no drop {}",
+                r.basis_points, r.cap, r.no_flop_no_drop
+            )
+        }
+    };
+    Err(format!(
+        "the leaf tables were built at rake {} and the search's is {}: build them at the \
+         search's rake",
+        name(&built),
+        name(rake)
+    ))
+}
+
 /// `play` by name: `average` or `final`.
 pub fn play_named(name: &str) -> Option<Play> {
     match name {
@@ -218,6 +295,7 @@ impl Default for Settings {
             leaf_values: LeafValues::F32,
             preflop: None,
             leaf_source: LeafSource::Tables,
+            rake: Rake::NONE,
         }
     }
 }
@@ -375,6 +453,7 @@ pub fn solve_street_with<B: Bucketer + Sync>(
     inputs: &Inputs<'_>,
     equity: Option<EquityCache<'_>>,
 ) -> Result<StreetSolve, SolveError> {
+    settings.check_rake().map_err(SolveError)?;
     let street = inputs.start.street();
     if matches!(street, Street::Turn | Street::River) {
         return solve_late_street(menus, settings, inputs, extras);
@@ -515,7 +594,9 @@ fn solve_late(
         expected: Vec::new(),
         sha256: String::new(),
     };
-    let mut game = subgame::Game::with_tree(spot, converted.tree).map_err(|e| SolveError(e.0))?;
+    let mut game = subgame::Game::with_tree(spot, converted.tree)
+        .map_err(|e| SolveError(e.0))?
+        .with_rake(settings.postflop_rake());
     for &(id, probs) in frozen {
         check_frozen(tree, id, probs, &out.combos)?;
         game.freeze(converted.ids[id], probs.iter().map(|&p| p as f64).collect());
@@ -609,6 +690,34 @@ pub fn leaf_table(
     Some(q)
 }
 
+/// The in-position player's pot shares at abstract node `d` of raked tables, laid out as
+/// [`leaf_table`]: 1 less the out-of-position player's share and the rake's. `None` when the
+/// node has no table or the tables are unraked.
+pub fn leaf_table_ip(
+    lt: &LeafTables,
+    d: u32,
+    global: &[Vec<u64>; 2],
+    choices: [usize; 2],
+) -> Option<Vec<f32>> {
+    let t = lt.node(d)?;
+    let r = lt.node_rake(d)?;
+    let lanes = lt.header.lanes;
+    let pairs: Vec<usize> = (0..choices[0])
+        .flat_map(|c0| (0..choices[1]).map(move |c1| (c0, c1)))
+        .map(|(c0, c1)| lane_of(lanes, c1, c0).expect("the lanes the choices need"))
+        .collect();
+    let (mut cell, mut rake) = (vec![0f32; lanes], vec![0f32; lanes]);
+    let mut q = Vec::with_capacity(global[0].len() * global[1].len() * pairs.len());
+    for &go in &global[0] {
+        for &gi in &global[1] {
+            t.cell(go as usize, gi as usize, &mut cell);
+            r.cell(go as usize, gi as usize, &mut rake);
+            q.extend(pairs.iter().map(|&lane| 1.0 - cell[lane] - rake[lane]));
+        }
+    }
+    Some(q)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_flop<B: Bucketer + Sync>(
     bp: &blueprint::Blueprint<B>,
@@ -678,8 +787,11 @@ fn solve_flop<B: Bucketer + Sync>(
     };
     if let (false, Some(lt)) = (by_net, leaf) {
         check_lanes(lt.header.lanes, settings.leaf_choice).map_err(SolveError)?;
+        check_table_rake(&lt.header, &settings.rake).map_err(SolveError)?;
     }
+    let raked = !settings.rake.is_none();
     let mut leaves = vec![Leaf::None; tree.nodes.len()];
+    let mut ip_tables = vec![Vec::new(); if raked { tree.nodes.len() } else { 0 }];
     for (id, node) in tree.nodes.iter().enumerate() {
         if !matches!(node.kind, Kind::End) {
             continue;
@@ -692,7 +804,11 @@ fn solve_flop<B: Bucketer + Sync>(
         let table = leaf.and_then(|lt| {
             let public = PublicState::new(&node.state);
             let d = bp.decision_point(&public)?;
-            leaf_table(lt, d, &global, choices)
+            let q = leaf_table(lt, d, &global, choices)?;
+            if raked {
+                ip_tables[id] = leaf_table_ip(lt, d, &global, choices)?;
+            }
+            Some(q)
         });
         leaves[id] = match table {
             Some(q) => {
@@ -722,6 +838,8 @@ fn solve_flop<B: Bucketer + Sync>(
         choices,
         frozen: frozen_by_id,
         net,
+        rake: settings.postflop_rake(),
+        ip_tables,
     };
     let solution = flop::solve_with(
         &problem,

@@ -32,7 +32,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use abstract_game::{map_size, pot_fraction, table_root, Bucketer, TableGame, TableNext};
+use abstract_game::{map_size, pot_fraction, table_root_with_ante, Bucketer, TableGame, TableNext};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State};
 
@@ -72,7 +72,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
     pub fn new(game: TableGame<B>, file: StrategyFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
-        let root = table_root(game.players(), game.stack_bb()).map_err(|e| e.to_string())?;
+        let root = table_root_with_ante(game.players(), game.stack_bb(), game.rules().ante)
+            .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
             game,
             layout,
@@ -133,6 +134,21 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// game can't follow the hand (the blueprint then checks or calls).
     pub fn decision_point(&self, public: &PublicState<'_>) -> Option<u32> {
         self.place(public).node
+    }
+
+    /// How the abstract game reads a public state: the decision point (as
+    /// [`TableBlueprint::decision_point`]) and the abstract action taken for each real one,
+    /// in the abstract game's seats (the button is seat 0). The line is shorter than the real
+    /// history once the abstract game stopped following it. For diagnostics.
+    pub fn reading(&self, public: &PublicState<'_>) -> (Option<u32>, Vec<(usize, Action)>) {
+        let place = self.place(public);
+        let line = place
+            .abs
+            .history()
+            .iter()
+            .map(|m| (m.seat as usize, m.action))
+            .collect();
+        (place.node, line)
     }
 
     /// The uniform draw for reading the raise at `index` of the history, from the public

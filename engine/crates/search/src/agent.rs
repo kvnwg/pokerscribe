@@ -108,7 +108,14 @@ pub struct SolveRecord {
     pub street: Street,
     pub ms: f64,
     pub iterations: u32,
+    /// The solve's stop, as a share of the pot: half its NashConv (its exploitability
+    /// without a rake).
     pub exploitability: f64,
+    /// The raw NashConv, as a share of the pot: twice `exploitability`, reported beside it at
+    /// a raked table (Phase 10).
+    pub nash_conv: f64,
+    /// Whether the solve was at a raked table.
+    pub raked: bool,
     pub combos: [usize; 2],
     pub resolve: bool,
     pub solver_nodes: usize,
@@ -193,6 +200,9 @@ impl SearchAgent<Arc<Buckets>> {
         leaf: Option<&Path>,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
+        settings
+            .check_rake()
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
         // With a value network at the flop's leaves the turn tables are never read.
         let by_net = settings.leaf_source != LeafSource::Tables;
         let leaf = match leaf {
@@ -259,6 +269,7 @@ fn load_tables(
     };
     let header = LeafTables::read_header(path)?;
     crate::solve::check_lanes(header.lanes, settings.leaf_choice).map_err(bad)?;
+    crate::solve::check_table_rake(&header, &settings.rake).map_err(bad)?;
     if header.start != start {
         return Err(bad(format!(
             "these are {} tables, not {} tables",
@@ -282,8 +293,14 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         leaf: Option<Arc<LeafTables>>,
         settings: Settings,
     ) -> SearchAgent<B> {
+        if let Err(e) = settings.check_rake() {
+            panic!("{e}");
+        }
         if let Some(tables) = &leaf {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.leaf_choice) {
+                panic!("{e}");
+            }
+            if let Err(e) = crate::solve::check_table_rake(&tables.header, &settings.rake) {
                 panic!("{e}");
             }
             assert_eq!(
@@ -749,6 +766,8 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                                     ms: solved.ms,
                                     iterations: solved.iterations,
                                     exploitability: solved.exploitability,
+                                    nash_conv: 2.0 * solved.exploitability,
+                                    raked: !self.settings.rake.is_none(),
                                     combos: [solved.combos[0].len(), solved.combos[1].len()],
                                     resolve: prev.is_some(),
                                     solver_nodes: solved.solver_nodes,

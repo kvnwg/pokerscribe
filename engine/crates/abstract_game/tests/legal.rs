@@ -6,7 +6,7 @@
 
 use abstract_game::{
     raise_amount, AbstractGame, Bucketer, EquityBands, EvalRanker, GameConfig, HandState, Menus,
-    Size, CALL, FOLD,
+    Rake, Size, CALL, FOLD,
 };
 use cfr::{Game, Node, Rng};
 use nlhe::{Action, BruteForceRanker, Config, Deal, State, Street};
@@ -20,6 +20,8 @@ fn config(stack: u32, small_blind: u32, big_blind: u32, menus: Menus) -> GameCon
         stack,
         small_blind,
         big_blind,
+        ante: 0,
+        rake: Rake::NONE,
         menus,
     }
 }
@@ -220,6 +222,23 @@ fn random_hands_are_legal_and_pay_what_nlhe_pays() {
             config(301, 1, 2, Menus::wide()),
         ),
         ("awkward, 150 bb", GameConfig::new(150, awkward())),
+        // Phase 10: the rake (K1: 5%, capped at 3 big blinds, no flop no drop) and antes.
+        (
+            "standard, 100 bb, K1 rake",
+            GameConfig::new(100, Menus::standard()).with_rake(Rake::new(500, Some(300), true)),
+        ),
+        (
+            "wide, 30 bb, ante, 10% of every pot",
+            GameConfig::new(30, Menus::wide())
+                .with_ante(25)
+                .with_rake(Rake::new(1_000, None, false)),
+        ),
+        (
+            "awkward, blinds 1 and 2, ante 1, 301 chips, rake 7.77% capped at 5",
+            config(301, 1, 2, awkward())
+                .with_ante(1)
+                .with_rake(Rake::new(777, Some(5), false)),
+        ),
     ];
     let hands = if cfg!(debug_assertions) { 600 } else { 6_000 };
     let mut rng = Rng::new(77);
@@ -228,11 +247,13 @@ fn random_hands_are_legal_and_pay_what_nlhe_pays() {
             &[config.stack, config.stack],
             config.small_blind,
             config.big_blind,
-            0,
+            config.ante,
             0,
         )
         .unwrap();
         let big_blind = config.big_blind as f64;
+        let rake = config.rake;
+        let mut raked = 0;
         let game = AbstractGame::new(config, bands()).unwrap();
         let mut scratch = Vec::new();
         let (mut showdowns, mut rivers, mut raises) = (0, 0, 0);
@@ -272,19 +293,36 @@ fn random_hands_are_legal_and_pay_what_nlhe_pays() {
             rivers += (hand.street() == Street::River) as u32;
             showdowns += (!hand.is_folded(0) && !hand.is_folded(1)) as u32;
             // The payoffs are nlhe's, with a different ranker doing the showdown, in big
-            // blinds; what one player wins the other loses.
-            let paid = hand.payouts(&BruteForceRanker).unwrap();
-            assert_eq!(paid, hand.payouts(&EvalRanker).unwrap(), "{name}");
+            // blinds; what one player wins the other loses, less the rake.
+            let paid = hand.raked_payouts(&BruteForceRanker, &rake).unwrap();
+            assert_eq!(
+                paid,
+                hand.raked_payouts(&EvalRanker, &rake).unwrap(),
+                "{name}"
+            );
+            if rake.is_none() {
+                assert_eq!(paid, hand.payouts(&EvalRanker).unwrap(), "{name}");
+            }
             let (small, big) = (game.utility(&state, 0), game.utility(&state, 1));
             assert_eq!(small, paid[0] as f64 / big_blind, "{name}");
             assert_eq!(big, paid[1] as f64 / big_blind, "{name}");
-            assert_eq!(small + big, 0.0, "{name}");
+            let taken = hand.rake(&rake).unwrap();
+            raked += (taken > 0) as u32;
+            if rake.is_none() {
+                assert_eq!(small + big, 0.0, "{name}");
+            } else {
+                assert!(
+                    (small + big + taken as f64 / big_blind).abs() < 1e-9,
+                    "{name}"
+                );
+            }
         }
-        println!("{name}: {hands} hands, {showdowns} showdowns, {rivers} reached the river, {raises} raises");
+        println!("{name}: {hands} hands, {showdowns} showdowns, {rivers} reached the river, {raises} raises, {raked} raked");
         assert!(
             showdowns > hands / 10 && raises > hands,
             "{name}: the hands are too tame"
         );
+        assert_eq!(rake.is_none(), raked == 0, "{name}: {raked} hands raked");
     }
 }
 
@@ -352,4 +390,52 @@ fn menus_are_legal_at_any_real_state() {
     }
     println!("{checked} offered actions checked");
     assert!(checked > 100_000);
+}
+
+/// A game's tree rebuilt at another rake (Phase 10, the search's raked leaf tables for an
+/// unraked blueprint): the same decision points and actions as the game's own tree, and the
+/// payoffs of the game trained at that rake; at the game's own rake, the game's own tree.
+#[test]
+fn a_tree_rebuilt_at_another_rake_is_the_raked_games_tree() {
+    let k1 = Rake::new(500, Some(300), true);
+    let plain = GameConfig::new(20, Menus::standard());
+    let raked = plain.clone().with_rake(k1);
+    let rebuilt = plain.tree_with_rake(&k1).unwrap();
+    let trained = AbstractGame::new(raked.clone(), bands()).unwrap();
+    let own = AbstractGame::new(plain.clone(), bands()).unwrap();
+    assert_eq!(rebuilt.len(), own.tree().len());
+    assert_eq!(rebuilt.payoffs(), trained.tree().payoffs());
+    for id in 0..rebuilt.len() as u32 {
+        let (a, b) = (rebuilt.edges(id), own.tree().edges(id));
+        assert_eq!(a.len(), b.len());
+        for (x, y) in a.iter().zip(b) {
+            assert_eq!(x.action, y.action);
+            match (x.next(), y.next()) {
+                (abstract_game::Next::Decision(p), abstract_game::Next::Decision(q)) => {
+                    assert_eq!(p, q)
+                }
+                (abstract_game::Next::End(p), abstract_game::Next::End(_)) => {
+                    let abstract_game::Next::End(t) = trained
+                        .tree()
+                        .edges(id)
+                        .iter()
+                        .find(|e| e.action == x.action)
+                        .unwrap()
+                        .next()
+                    else {
+                        panic!("the raked game ends here too")
+                    };
+                    assert_eq!(rebuilt.payoff(p), trained.tree().payoff(t));
+                }
+                _ => panic!("the trees differ at {id}"),
+            }
+        }
+    }
+    assert_eq!(
+        plain.tree_with_rake(&Rake::NONE).unwrap().payoffs(),
+        own.tree().payoffs()
+    );
+    assert!(plain
+        .tree_with_rake(&Rake::new(20_000, None, false))
+        .is_err());
 }

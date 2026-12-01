@@ -105,6 +105,12 @@ Two details the paper leaves open, as done here:
 - When check is free, LBR never folds (the rules engine does not allow it): if no action is
   worth more than 0 it checks.
 
+At a raked table (Phase 10, `MatchConfig::rake`, `Lbr::with_rake`) the values are what LBR
+keeps: a line that ends in a showdown loses the rake of the called pot when LBR wins it, and a
+bet that is folded to loses the rake of what is in the middle (none before the flop with no
+flop no drop). Matches pay out with `nlhe`'s raked payouts. With `Rake::NONE`, the default,
+every value and every match is as before, to the bit.
+
 ## Settings
 
 The paper names a setting by its bets and by the rounds where LBR thinks. In the other rounds
@@ -307,6 +313,7 @@ Where the time goes, on one core:
 | `tests/decisions.rs` | Bayes' rule by hand (a strategy that raises aces always and kings half the time: 1/9 and 1/18 per combination after a raise, with LBR's own cards counted); board cards remove hands; an action the strategy never takes changes nothing; every option's value equals the paper's formula for five hands against three strategies; calling by pot odds; unequal stacks; never folding a free check. |
 | `tests/chumps.rs` | The trivial strategies: exact results where there are any (always fold 75, always call with fc 0, always all in with rounds 3-4 0), "wins big" by more than 5 standard errors elsewhere (3 for the smallest edge), the paper's numbers within 4 standard errors at 3,000 hands, the same result on 1 core and on all. Ignored: `paper_table_2` and `paper_table_2_rounds_1_to_4`, the 100,000-hand comparison above. |
 | `tests/perfect_play.rs` | The AKQ game, the solved river spot and the one-big-blind match above. LBR's expected winnings are computed exactly there: its own actions are followed and the opponent's are averaged with their probabilities, each branch with its own copy of the range. |
+| `tests/rake.rs` | At a raked table: always fold's exact results under K1 and under 10% of every pot; every river option's value against three strategies equals the paper's formula with the rake taken out; an all-in before the flop that is folded to pays nothing under K1; without a rake three matches give the same bits as the commit before the rake (a pinned hash). |
 | `src/*.rs` | Unit tests: the evaluator adapter agrees with nlhe's brute-force ranker on who wins 3,000 random showdowns; the 169 classes and their suit renaming; hand indices; the 56 bet sizes; every trivial strategy's list is legal, sums to 1 and agrees with its per-range shortcut. |
 
 ## Things to know

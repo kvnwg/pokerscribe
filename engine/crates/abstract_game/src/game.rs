@@ -18,7 +18,7 @@
 use std::fmt;
 
 use cfr::{Action, Game, InfoKey, Node, Rng};
-use nlhe::{Card, Chips, Config, ConfigError, Deal, DealError, HandRanker, State, Street};
+use nlhe::{Card, Chips, Config, ConfigError, Deal, DealError, HandRanker, Rake, State, Street};
 
 use crate::bucket::Bucketer;
 use crate::mapping::{map_size, Mapping};
@@ -67,23 +67,43 @@ pub const DEFAULT_MAX_DECISIONS: usize = 10_000_000;
 /// The settings of an abstract game.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GameConfig {
-    /// Each player's stack in chips, before the blinds are posted.
+    /// Each player's stack in chips, before the antes and blinds are posted.
     pub stack: Chips,
     pub small_blind: Chips,
     pub big_blind: Chips,
+    /// Posted by both players before the blinds (0 for none).
+    pub ante: Chips,
+    /// What the house takes from each hand, in chips ([`Rake::NONE`] for nothing). The
+    /// payoffs are net of it.
+    pub rake: Rake,
     /// The bets on offer.
     pub menus: Menus,
 }
 
 impl GameConfig {
-    /// Stacks of `stack_bb` big blinds, with blinds of 50 and 100 chips.
+    /// Stacks of `stack_bb` big blinds, with blinds of 50 and 100 chips, no ante and no
+    /// rake.
     pub fn new(stack_bb: u32, menus: Menus) -> GameConfig {
         GameConfig {
             stack: stack_bb * CHIPS_PER_BIG_BLIND,
             small_blind: CHIPS_PER_BIG_BLIND / 2,
             big_blind: CHIPS_PER_BIG_BLIND,
+            ante: 0,
+            rake: Rake::NONE,
             menus,
         }
+    }
+
+    /// The same game with both players posting `ante` chips.
+    pub fn with_ante(mut self, ante: Chips) -> GameConfig {
+        self.ante = ante;
+        self
+    }
+
+    /// The same game with the house taking `rake`.
+    pub fn with_rake(mut self, rake: Rake) -> GameConfig {
+        self.rake = rake;
+        self
     }
 
     /// Push-or-fold: all in or fold for the small blind, call or fold for the big blind.
@@ -95,11 +115,14 @@ impl GameConfig {
     /// they do not change what may be bet.
     fn root(&self) -> Result<(Config, State), BuildError> {
         self.menus.validate().map_err(BuildError::Menu)?;
+        if !self.rake.is_valid() {
+            return Err(BuildError::Rake(self.rake));
+        }
         let rules = Config::new(
             &[self.stack, self.stack],
             self.small_blind,
             self.big_blind,
-            0,
+            self.ante,
             0,
         )
         .map_err(BuildError::Rules)?;
@@ -108,6 +131,18 @@ impl GameConfig {
             return Err(BuildError::NoDecision);
         }
         Ok((rules, state))
+    }
+
+    /// This game's betting tree with the house taking `rake` in place of the config's: the
+    /// same decision points and actions, numbered the same, and payoffs net of `rake`
+    /// (Phase 10: the search's leaf values at a table raked otherwise than the game a
+    /// blueprint was trained in).
+    pub fn tree_with_rake(&self, rake: &Rake) -> Result<BettingTree, BuildError> {
+        if !rake.is_valid() {
+            return Err(BuildError::Rake(*rake));
+        }
+        let (_, root) = self.root()?;
+        Ok(BettingTree::build_raked(&root, &self.menus, rake))
     }
 
     /// The size of this game's betting tree, counted without building it. Works for
@@ -125,6 +160,8 @@ pub enum BuildError {
     Rules(ConfigError),
     /// A bet size in the menus is not usable.
     Menu(MenuError),
+    /// The rake takes more than the pot.
+    Rake(Rake),
     /// The stacks are so short that the blinds put everyone all in.
     NoDecision,
     /// The betting tree has more decision points than the limit. The count is still
@@ -137,6 +174,9 @@ impl fmt::Display for BuildError {
         match self {
             BuildError::Rules(e) => write!(f, "{e}"),
             BuildError::Menu(e) => write!(f, "{e}"),
+            BuildError::Rake(r) => {
+                write!(f, "a rake of {} basis points is over 100%", r.basis_points)
+            }
             BuildError::NoDecision => write!(f, "the blinds put everyone all in"),
             BuildError::TooLarge { decisions, limit } => write!(
                 f,
@@ -262,7 +302,7 @@ impl<B: Bucketer> AbstractGame<B> {
                 limit: max_decisions,
             });
         }
-        let tree = BettingTree::build(&root, &config.menus);
+        let tree = BettingTree::build_raked(&root, &config.menus, &config.rake);
         debug_assert_eq!(tree.len() as u128, decisions);
         let streets = size.last_street().map_or(0, |s| s.index() + 1);
         Ok(AbstractGame {

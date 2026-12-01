@@ -34,6 +34,9 @@
 //! `tables` (the bucket tables; by default the folder the strategy file names), `lanes`
 //! (7, Modicum's, the default; or 16, both players choosing: `crate::leaf`), `part_nodes`
 //! (default 256) and `out` (the table file's name in the job's folder) can be left out.
+//! So can `rake` (Phase 10, none by default): `{"percent": 5.0, "cap_bb": 3.0,
+//! "no_flop_no_drop": true}` builds raked tables (`crate::leaf`, "Raked tables"), each part
+//! holding its nodes' rake shares after their shares, so the parts still go end to end.
 
 use std::fs;
 use std::io::{self, BufReader, BufWriter, Read, Write};
@@ -45,8 +48,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::leaf::{
-    self, build_part, cell_deals, fnv, write_header, BuildConfig, Header, Start, BIAS, FNV_START,
-    PRIOR_DEALS,
+    self, build_part_with, cell_deals, fnv, write_header, BuildConfig, Header, Start, BIAS,
+    FNV_START, PRIOR_DEALS,
 };
 
 /// The checkpoint's name in the job's folder (it matches `tools/cloud`'s `*.ckpt`).
@@ -78,6 +81,10 @@ pub struct JobConfig {
     /// search's, by starting-hand classes).
     #[serde(default, skip_serializing_if = "Start::is_turn")]
     pub start: Start,
+    /// The table's rake (Phase 10), in big blinds of the blueprint's game: the tables are
+    /// raked ([`BuildConfig::rake`]). None by default, and then left out of the config.
+    #[serde(default, skip_serializing_if = "format::Rake::is_none")]
+    pub rake: format::Rake,
 }
 
 fn part_nodes() -> usize {
@@ -120,7 +127,26 @@ impl JobConfig {
         if out.contains('/') || !out.ends_with(&ext) {
             return Err(format!("out {out:?}: a file name ending in {ext}"));
         }
+        if !self.rake.is_none() {
+            self.rake.validate().map_err(|e| format!("rake: {e}"))?;
+            if !self.start.is_turn() {
+                return Err("rake: the preflop search's tables have no raked values yet".into());
+            }
+        }
         Ok(())
+    }
+
+    /// The rake in `bp`'s chips.
+    pub fn rake_chips<B: Bucketer>(
+        &self,
+        bp: &blueprint::play::Blueprint<B>,
+    ) -> Result<nlhe::Rake, String> {
+        if self.rake.is_none() {
+            return Ok(nlhe::Rake::NONE);
+        }
+        self.rake
+            .at(bp.game().config().big_blind)
+            .map_err(|e| format!("rake: {e}"))
     }
 }
 
@@ -178,9 +204,13 @@ fn fingerprint(strategy_hash: &str, config: &JobConfig, nodes: &[u32], buckets: 
         "prior_deals": PRIOR_DEALS,
     });
     // Only a flop-start build names its start, so a turn build's fingerprint is what it
-    // was before flop starts existed (a checkpoint from then still resumes).
+    // was before flop starts existed (a checkpoint from then still resumes); the same for
+    // a raked build's rake.
     if !config.start.is_turn() {
         id["start"] = json!(config.start.name());
+    }
+    if !config.rake.is_none() {
+        id["rake"] = json!(config.rake);
     }
     format!("{:016x}", fnv(FNV_START, id.to_string().as_bytes()))
 }
@@ -324,6 +354,9 @@ pub fn run_with_state<B: Bucketer + Sync>(
     say: &mut dyn FnMut(serde_json::Value),
 ) -> Result<JobEnd, String> {
     config.check()?;
+    let rake = config.rake_chips(bp)?;
+    let payoffs = leaf::payoff_tree(bp, &rake).map_err(|e| format!("rake: {e}"))?;
+    let blocks = if rake.is_none() { 1 } else { 2 };
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let started = Instant::now();
     let strategy_hash = leaf::file_hash(&config.strategy)
@@ -374,7 +407,14 @@ pub fn run_with_state<B: Bucketer + Sync>(
     let mut done = vec![false; parts];
     for (k, d) in done.iter_mut().enumerate() {
         let (a, b) = range(k);
-        *d = part_is_good(dir, k, &fp, a, b - a, (b - a) * config.lanes * cells);
+        *d = part_is_good(
+            dir,
+            k,
+            &fp,
+            a,
+            b - a,
+            blocks * (b - a) * config.lanes * cells,
+        );
     }
     let rebuilt: Vec<usize> = listed
         .iter()
@@ -424,6 +464,7 @@ pub fn run_with_state<B: Bucketer + Sync>(
         seed: config.seed,
         lanes: config.lanes,
         start: config.start,
+        rake,
         ..Default::default()
     };
     for k in 0..parts {
@@ -433,7 +474,7 @@ pub fn run_with_state<B: Bucketer + Sync>(
         let (a, b) = range(k);
         let base = done.iter().filter(|&&d| d).count() as u64 * config.deals;
         let mut last = Instant::now();
-        let part = build_part(bp, &nodes[a..b], &block, stop, |deals| {
+        let part = build_part_with(bp, payoffs.as_ref(), &nodes[a..b], &block, stop, |deals| {
             if last.elapsed().as_secs_f64() >= 60.0 {
                 last = Instant::now();
                 say(json!({"iterations": base + deals, "target_iterations": target, "part": k}));
@@ -450,13 +491,14 @@ pub fn run_with_state<B: Bucketer + Sync>(
             }));
             return Ok(JobEnd::Stopped);
         };
-        let bytes = f32_bytes(&part.q);
+        let values = part.file_values();
+        let bytes = f32_bytes(&values);
         let header = PartHeader {
             fingerprint: fp.clone(),
             part: k,
             first: a,
             nodes: b - a,
-            values: part.q.len(),
+            values: values.len(),
             checksum: format!("{:016x}", fnv(FNV_START, &bytes)),
             cell_deals: cell_deals(&part.count),
             count_hash: count_hash(&part.count),
@@ -478,7 +520,16 @@ pub fn run_with_state<B: Bucketer + Sync>(
             "peak_resident_bytes": blueprint::peak_resident_bytes(),
         }));
     }
-    let out = assemble(dir, config, &nodes, nb, &strategy_hash, parts, &range)?;
+    let out = assemble(
+        dir,
+        config,
+        &rake,
+        &nodes,
+        nb,
+        &strategy_hash,
+        parts,
+        &range,
+    )?;
     let bytes = fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
     say(json!({
         "event": "done",
@@ -494,9 +545,11 @@ pub fn run_with_state<B: Bucketer + Sync>(
 
 /// Puts the parts together into the table file, streaming (never more than a slice of it
 /// in memory), whole and then renamed.
+#[allow(clippy::too_many_arguments)]
 fn assemble(
     dir: &Path,
     config: &JobConfig,
+    rake: &nlhe::Rake,
     nodes: &[u32],
     nb: usize,
     strategy_hash: &str,
@@ -538,6 +591,7 @@ fn assemble(
         strategy_hash: strategy_hash.to_string(),
         cell_deals: first.cell_deals,
         seconds: headers.iter().map(|(h, _)| h.seconds).sum(),
+        rake: blueprint::RakeInfo::of(rake),
     };
     let name = config.out_name();
     write_atomic(dir, &name, |f| {
@@ -605,6 +659,7 @@ mod tests {
             part_nodes: 1,
             out: None,
             start: Start::Turn,
+            rake: Default::default(),
         };
         let range = |k: usize| (k, k + 1);
         // One bucket: a node's values are its 7 lanes.
@@ -612,7 +667,17 @@ mod tests {
         let b: Vec<f32> = (0..leaf::MODICUM_LANES).map(|i| 0.5 + i as f32).collect();
         part(&dir, 0, 0, &a);
         part(&dir, 1, 1, &b);
-        let out = assemble(&dir, &config, &[10, 20], 1, "h", 2, &range).unwrap();
+        let out = assemble(
+            &dir,
+            &config,
+            &nlhe::Rake::NONE,
+            &[10, 20],
+            1,
+            "h",
+            2,
+            &range,
+        )
+        .unwrap();
         let tables = leaf::LeafTables::load(&out).unwrap();
         assert_eq!(tables.file_values(), [a, b].concat());
 
@@ -631,7 +696,17 @@ mod tests {
         let last = bytes.len() - 1;
         bytes[last] ^= 1;
         fs::write(&path, bytes).unwrap();
-        let err = assemble(&dir, &config, &[10, 20], 1, "h", 2, &range).unwrap_err();
+        let err = assemble(
+            &dir,
+            &config,
+            &nlhe::Rake::NONE,
+            &[10, 20],
+            1,
+            "h",
+            2,
+            &range,
+        )
+        .unwrap_err();
         assert!(
             err.contains("part-00001") && err.contains("checksum"),
             "{err}"
