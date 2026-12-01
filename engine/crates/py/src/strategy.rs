@@ -39,7 +39,8 @@ fn named(name: &str) -> Result<(Shared, Option<Table>), String> {
             .is_some();
         return if table {
             let b: Table = Arc::new(
-                blueprint::TableBlueprint::load(path, tables).map_err(|e| format!("{name}: {e}"))?,
+                blueprint::TableBlueprint::load(path, tables)
+                    .map_err(|e| format!("{name}: {e}"))?,
             );
             Ok((b.clone() as Shared, Some(b)))
         } else {
