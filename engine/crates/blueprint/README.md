@@ -68,6 +68,7 @@ A run is a spec (JSON) and a directory:
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
 | `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report |
+| `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
 Every command prints one JSON object per result. Menus by name: `abstract_game`'s
@@ -441,6 +442,10 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   threads, and it beats the rule bot and the random bot. The seat of `src/seat.rs` plays
   exactly as the Python bindings' seat (the same report on the same seed, against a bot and
   against itself).
+- `tests/post.rs`: thresholding drops every action under the threshold and nothing else
+  (the most likely always kept), purification plays the most likely action, unreached sets
+  stay uniform, the same bytes on 1 and 3 threads, a playable file with `post` in its
+  header, and files as trained written without it.
 - `tests/respond.rs`: the response game draws the seat and the file's actions and keeps the
   table's keys; a response trained against a weak table strategy beats it by more than 5
   standard errors in the abstract game, where the strategy against itself wins nothing, and
@@ -471,6 +476,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |
 | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
 | `src/respond.rs` | BR6: the response game and its measure |
+| `src/post.rs` | Thresholding and purification for play (`post-process`) |
 | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
