@@ -414,6 +414,7 @@ pub fn bench_against<B: Bucketer + Sync + Send>(
         "leaf_values".into(),
         json!(agent.settings.leaf_values.name()),
     );
+    out.insert("method".into(), method_json(agent.settings.method));
     out.insert(
         "leaf_value_bytes".into(),
         json!(agent.leaf.as_ref().map(|t| t.value_bytes())),
@@ -423,4 +424,9 @@ pub fn bench_against<B: Bucketer + Sync + Send>(
         json!(blueprint::peak_resident_bytes()),
     );
     Value::Object(out)
+}
+
+/// The turn and river solves' update rule, as the reports give it.
+pub fn method_json(m: subgame::Method) -> Value {
+    json!({"family": m.family(), "alpha": m.alpha, "beta": m.beta, "gamma": m.gamma})
 }
