@@ -687,6 +687,19 @@ def watch_hint(s: Settings, zone: str | None = None) -> list[str]:
 
 # --- launch --------------------------------------------------------------------------------------
 
+def bucket_missing(ctx: Ctx) -> bool:
+    """True if the run's bucket doesn't exist yet (a first launch). A describe that fails for
+    another reason raises GcloudError."""
+    try:
+        ctx.gcloud(["storage", "buckets", "describe", f"gs://{ctx.s.BUCKET}"], json_out=True,
+                   mutating=False)
+    except GcloudError as e:
+        if e.not_found:
+            return True
+        raise
+    return False
+
+
 def ensure_bucket(ctx: Ctx) -> None:
     s = ctx.s
     url = f"gs://{s.BUCKET}"
@@ -747,7 +760,14 @@ def launch(ctx: Ctx, force: bool = False) -> int:
         ctx.out(f"run {s.RUN_NAME} is already done. Pick a new RUN_NAME, or --force to start a "
                 f"machine on it again.")
         return 2
-    status = read_json(ctx.store, STATUS)
+    status, read = load_status(ctx.store)
+    if read["state"] == "unknown" and bucket_missing(ctx):
+        read = {"state": "missing", "listed_at": None, "error": None}   # a first launch
+    unread = report_unread({"status_read": read})
+    if unread:
+        ctx.out(f"run {s.RUN_NAME}: {unread}, and it sets how long GCE lets the machine run. "
+                f"Nothing changed; run launch again in a minute.")
+        return 2
     cost = estimate_cost(status, None, ctx.clock(), s, unreported_boots(ctx.store))
     if run_seconds_left(cost, s) < MIN_RUN_SECONDS:
         ctx.out(f"run {s.RUN_NAME} has cost about ${cost:.2f} already; BUDGET_USD "
