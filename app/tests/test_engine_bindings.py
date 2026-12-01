@@ -13,6 +13,7 @@ import json
 import os
 import random
 import re
+import struct
 
 import pytest
 
@@ -477,6 +478,49 @@ def test_the_search_agent_is_named_by_its_strategy_file(tmp_path):
         pe.run_match(["tag", f"search:{missing}?tables={tmp_path}"], 10)
     with pytest.raises(ValueError, match=r"missing\.bps"):
         pe.run_match(["tag", f"search:{missing}?tables={tmp_path}"], 10)
+
+
+def _strategy_header(path, **game):
+    # A strategy file's header alone (engine/crates/blueprint/src/file.rs: the magic, the
+    # format, the header's length, the JSON header): what the loaders read first, enough for
+    # their rake and ante checks. Loading the strategy itself then fails.
+    header = {
+        "format": 1, "built_by": "test",
+        "game": {"stack": 20_000, "small_blind": 50, "big_blind": 100, "menu": "test",
+                 "decision_points": 1, "actions": 1, "buckets": [1, 1, 1, 1], **game},
+        "spec": None, "tables": None,
+        "info_sets": 1, "visited": 1, "slots": 1, "iterations": 1, "train_seconds": 0.0,
+    }
+    text = json.dumps(header).encode()
+    path.write_bytes(b"PSBLUEP\n" + struct.pack("<II", 1, len(text)) + text)
+
+
+def test_strategy_files_trained_with_a_rake_or_another_ante_are_refused(tmp_path):
+    # Phase 10: the bindings play without a rake for now, so a strategy trained with one is
+    # refused, as is one trained with an ante at a table with another ante.
+    raked = tmp_path / "raked.bps"
+    _strategy_header(raked, rake={"basis_points": 500, "cap": 300, "no_flop_no_drop": True})
+    for kind in ("blueprint", "search"):
+        with pytest.raises(ValueError, match=f"{kind}:.*trained with a rake"):
+            pe.run_match(["tag", f"{kind}:{raked}"], 10)
+    with pytest.raises(ValueError, match="blueprint:.*trained with a rake"):
+        pe.Strategy(f"blueprint:{raked}")
+    anted = tmp_path / "anted.bps"
+    _strategy_header(anted, ante=25)
+    for kind in ("blueprint", "search"):
+        with pytest.raises(ValueError, match=f"{kind}:.*an ante of 25 chips and the table's is 0"):
+            pe.run_match(["tag", f"{kind}:{anted}"], 10)
+        # At its own ante the check passes: what fails is loading the rest of this file.
+        with pytest.raises(ValueError, match=f"{kind}:") as refused:
+            pe.run_match(["tag", f"{kind}:{anted}"], 10, ante=25)
+        assert "trained with" not in str(refused.value)
+    # Neither a rake nor an ante: only the load fails, as for any damaged file.
+    plain = tmp_path / "plain.bps"
+    _strategy_header(plain)
+    for kind in ("blueprint", "search"):
+        with pytest.raises(ValueError, match=f"{kind}:") as refused:
+            pe.run_match(["tag", f"{kind}:{plain}"], 10)
+        assert "trained with" not in str(refused.value)
 
 
 def test_a_match_from_python_adds_up_and_repeats():

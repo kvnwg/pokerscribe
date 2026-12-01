@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use nlhe::{Chips, Config, Deal, Rng, State};
+use nlhe::{Chips, Config, Deal, Rake, Rng, State};
 use rayon::prelude::*;
 
 use crate::config::LbrConfig;
@@ -24,6 +24,9 @@ pub struct MatchConfig {
     pub big_blind: Chips,
     /// Both players' stack at the start of every hand.
     pub stack: Chips,
+    /// What the house takes from each hand (Phase 10): LBR's values and its winnings are
+    /// after it. None in [`MatchConfig::acpc`].
+    pub rake: Rake,
 }
 
 impl MatchConfig {
@@ -36,6 +39,7 @@ impl MatchConfig {
             small_blind: 50,
             big_blind: 100,
             stack: 20_000,
+            rake: Rake::NONE,
         }
     }
 }
@@ -119,7 +123,8 @@ pub fn play_hand(
         LBR,
         state.hole_cards(LBR),
         mix(seed ^ 0x4C42_5221),
-    );
+    )
+    .with_rake(table.rake);
     let opponent_hole = state.hole_cards(OPPONENT);
     let mut rng = Rng::new(mix(seed ^ (0x4F50_5021 + button as u64)));
     let mut probs = ActionProbs::new();
@@ -141,7 +146,9 @@ pub fn play_hand(
             panic!("{who} chose an illegal action: {error}");
         }
     }
-    state.payouts(&EvalRanker).expect("the hand is over")[LBR]
+    state
+        .raked_payouts(&EvalRanker, &table.rake)
+        .expect("the hand is over")[LBR]
 }
 
 /// Plays LBR against `opponent` and reports what LBR won.

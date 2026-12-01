@@ -4383,6 +4383,54 @@ decisions agree with `gate.py`. O1's reading here means nothing (32 examples). W
 show: the full sizes' time and memory on 64 cores; the brief has the dry run's figures and
 stops at 115 GB of memory.
 
+## Phase 10: F0 built, the format and the rake (1 Dec 2026)
+
+F0 of `runs/phase10/README.md` (section 5), with the manager's answers of 1 Dec 2026 ("F0
+notes" there). Nothing was launched on Google Cloud and nothing was spent.
+
+**What was built.** `engine/crates/format` (the table's format: cash with its rake, or a
+tournament's payouts, levels and field; nothing plays tournaments yet). K1 and any rake through
+`nlhe` (the rule, raked payouts, side pots), `abstract_game` (raked payoffs, antes, a tree
+rebuilt at another rake), `blueprint` (the spec's `rake` and `ante`, recorded in the file; a
+raked file refused at another rake unless asked), `lbr`, `subgame` (general-sum, NashConv),
+`search` (the flop raked, raked leaf tables with a rake share per cell, the turn and river
+through `subgame`) and `arena` (`--rake`, results net of rake, rake paid per seat, AIVAT under
+rake; per-seat stacks: equal, per seat, or drawn per deal). The Python bindings take no rake
+yet (F0 names none).
+
+**Without a rake nothing changes**: hashes printed on the commit before (7999d95) pin strategy
+files and specs (`blueprint`), LBR (`lbr`), solves and RESULTs (`subgame`), leaf tables, files
+and hands played (`search`), each in its `tests/rake.rs`, and matches (`arena`,
+`tests/unchanged.rs`); `nlhe` checks its plain payouts against a zero rake; and every existing
+test passes unchanged.
+
+**Section 3.2's check** (release build, 4 threads, the default stop of NashConv / 2 at 0.2% of
+the pot): judged at a big blind of 10 chips of the spot, the largest NashConv / 2 is 0.191% of
+the pot on the 30 river spots (target 0.5%) and 0.198% on the 10 turn spots (target 2%), raw
+NashConv 0.383% and 0.395%; at 2 and 20 (reported) at most 0.200% and 0.199% (raw 0.400% and
+0.398%). Every raked solve converged, in 16 to 194 iterations on the river and 63 to 173 on
+the turn, about as many as without the rake. The table is in `engine/crates/subgame/README.md`.
+
+**Memory at 200bb** (estimated from Phase 7's figures, not run): raked tables hold twice the
+values (44.4 GB in f32, 22.2 GB in f16 at 16 lanes), so a raked search run would peak at about
+62.5 to 69 GB in f32 and 40 to 47 GB in f16, against 40.3 GB measured unraked. f32 fits the 128
+GB c4a-highcpu-64 and stays the default. `engine/crates/search/README.md`, "Rake".
+
+**Independent review** (1 Dec 2026, nothing blocking; unraked play unchanged, every pin
+reproduced on the base after a clean rebuild). Fixed on the same PR, each with a test that
+fails without the fix:
+- AIVAT raked an uncalled bet (a flop bet of 200 into 200 folded to: 80 against nlhe's 90 at an
+  uncapped 5%); its raked values now take the rake from the called pot.
+- Raked or anted strategy files are refused wherever they would play another game: the gate's
+  LBR plays at the spec's rake and refuses an ante, the Python bindings refuse a raked file and
+  another ante, `blueprint::check_ante` beside `check_rake` (`lbr`, `table-match`, `search`),
+  and the search's plan and value data jobs, whose hands are unraked and unanted, refuse both
+  (found after the review, the same gap).
+- `search bench` and `search pair` refuse `--rake` (their hands are unraked).
+- `solve::leaf_table_ip` has a test that fails if the rake is left out.
+- Raw NashConv is reported beside NashConv / 2 in `subgame-solve`'s summary and in the
+  search's solve records.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

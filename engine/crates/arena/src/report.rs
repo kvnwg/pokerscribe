@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::runner::{ArenaError, MatchConfig};
+use crate::runner::{ArenaError, MatchConfig, Stacks};
 
 /// The `format` field of a report file.
 pub const FORMAT: &str = "pokerscribe-arena/1";
@@ -32,9 +32,25 @@ pub struct MatchReport {
     pub hands: u64,
     /// Hands whose score differs from the real chips (all-in before the river).
     pub adjusted_hands: u64,
+    /// The house's take, when the match had a rake (Phase 10; left out otherwise).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rake: Option<RakeReport>,
     /// One entry per agent in the lineup.
     pub results: Vec<AgentResult>,
     pub timing: Timing,
+}
+
+/// What the house took from a raked match.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RakeReport {
+    /// The rake setting as text: `5,3,nfnd` is 5% capped at 3 big blinds, no flop no drop.
+    pub structure: String,
+    /// The rake in big blinds per 100 hands, from the whole table.
+    pub bb_per_100_hands: f64,
+    /// Hands the house took any chips from.
+    pub raked_hands: u64,
+    /// The share of hands that saw a flop.
+    pub flop_share: f64,
 }
 
 /// One agent's result.
@@ -61,6 +77,10 @@ pub struct AgentResult {
     pub plain_se: Option<f64>,
     /// Illegal actions it returned (each replaced by a check or a fold).
     pub illegal_actions: u64,
+    /// The rake it paid in big blinds per 100 hands, per seat it holds, in real chips
+    /// (Phase 10; left out without a rake). Its results are already net of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rake_paid_bb_per_100: Option<f64>,
     /// The same hands scored with AIVAT, when the match was (`null` otherwise).
     #[serde(default)]
     pub aivat: Option<AivatResult>,
@@ -177,6 +197,11 @@ impl MatchReport {
         let mut out = String::new();
         let c = &self.config;
         let lineup: Vec<&str> = c.lineup.iter().map(|&a| self.agents[a].as_str()).collect();
+        let stacks = match &c.stacks {
+            Stacks::Equal => c.stack.to_string(),
+            Stacks::Seats(s) => format!("by seat {s:?}"),
+            Stacks::Drawn(s) => format!("drawn from {s:?}"),
+        };
         let _ = writeln!(
             out,
             "{} players [{}], blinds {}/{}, stacks {}, seed {}",
@@ -184,9 +209,19 @@ impl MatchReport {
             lineup.join(" "),
             c.small_blind,
             c.big_blind,
-            c.stack,
+            stacks,
             c.seed
         );
+        if let Some(r) = &self.rake {
+            let _ = writeln!(
+                out,
+                "rake {}: {:.2} bb per 100 hands, {} hands raked, {:.1}% of hands saw a flop",
+                r.structure,
+                r.bb_per_100_hands,
+                r.raked_hands,
+                100.0 * r.flop_share
+            );
+        }
         let _ = writeln!(
             out,
             "{} deals x {} = {} hands, {}, scored as {} ({} hands adjusted)",
@@ -216,6 +251,9 @@ impl MatchReport {
                 se(r.plain_se),
                 r.illegal_actions
             );
+            if let Some(paid) = r.rake_paid_bb_per_100 {
+                let _ = writeln!(out, "  {:<12} {:>5} {:>10.2}", "rake paid", "", paid);
+            }
             if let Some(a) = &r.aivat {
                 let _ = writeln!(
                     out,

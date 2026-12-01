@@ -53,12 +53,22 @@
 //! no bias drawn from a random number of its own, which is all the corrections need. The
 //! deal's correction uses the exact average over all deals, worked out without dealing:
 //! every seat that can win a pot is as likely as any other to hold the best hand.
+//!
+//! # With a rake
+//!
+//! At a raked table (Phase 10; [`HandRecord::rake`]) the payouts are after the rake, and so
+//! are the values: the rake is taken from the called pot, as nlhe takes it (the part of the
+//! largest commitment nobody matched goes back to its owner first and pays nothing). A hand
+//! that ends with one seat left pays the rake of its called pot (no flop no drop included),
+//! and a check-down pays the rake of its called pot, taken from every pot in proportion
+//! without rounding (the value need not be exact, only fixed by the situation). The corrections still average 0, so the argument above is unchanged;
+//! the scores then add up to minus the rake, up to the luck of the rake itself.
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use eval::Hand;
-use nlhe::{Action, Chips, Config, Deal, Rng, State, MAX_PLAYERS};
+use nlhe::{Action, Chips, Config, Deal, Rake, Rng, State, MAX_PLAYERS};
 use serde::{Deserialize, Serialize};
 
 use crate::equity::{below, choose};
@@ -134,7 +144,8 @@ impl Default for Aivat {
 /// One hand scored by AIVAT.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct AivatHand {
-    /// Each seat's corrected score in chips. They add up to 0, as the payouts do.
+    /// Each seat's corrected score in chips. Without a rake they add up to 0, as the
+    /// payouts do.
     pub scores: [f64; MAX_PLAYERS],
     /// Per seat: decisions whose random choice was corrected.
     pub corrected: [u32; MAX_PLAYERS],
@@ -218,26 +229,94 @@ impl Stakes {
         (out, len)
     }
 
-    /// Each seat's net result when only one seat is left in: it takes everything.
-    fn decided(&self) -> [f64; MAX_PLAYERS] {
+    /// The seat with the largest commitment, and the part of it nobody else matched: it
+    /// goes back to that seat when the betting ends, so the rake never takes it (nlhe's
+    /// called pot).
+    pub fn uncalled(&self) -> (usize, Chips) {
+        let (mut top, mut first, mut second) = (0, 0, 0);
+        for seat in 0..self.n {
+            let c = self.committed[seat];
+            if c > first {
+                (second, first, top) = (first, c, seat);
+            } else if c > second {
+                second = c;
+            }
+        }
+        (top, first - second)
+    }
+
+    /// These stakes with the uncalled part of the largest commitment back with its owner:
+    /// every chip left in is called.
+    pub fn called(&self) -> Stakes {
+        let (top, back) = self.uncalled();
+        let mut s = *self;
+        s.committed[top] -= back;
+        s.behind[top] += back;
+        s
+    }
+
+    /// Each seat's net result when only one seat is left in, at a table with `rake`, for
+    /// a hand that ends now: `saw_flop` says whether the flop is out. An uncalled bet goes
+    /// back to its owner and the seat left takes the rest but the rake of the called pot
+    /// (everything without a rake).
+    pub fn decided_raked(&self, rake: &Rake, saw_flop: bool) -> [f64; MAX_PLAYERS] {
         let mut out = [0.0; MAX_PLAYERS];
         let total: Chips = self.committed[..self.n].iter().sum();
         let winner = self.active.trailing_zeros() as usize;
         for seat in 0..self.n {
             out[seat] = -(self.committed[seat] as f64);
         }
-        out[winner] += total as f64;
+        if rake.is_none() {
+            out[winner] += total as f64;
+            return out;
+        }
+        let (top, back) = self.uncalled();
+        let called = total - back;
+        out[top] += back as f64;
+        out[winner] += (called - rake.amount(called, saw_flop)) as f64;
         out
+    }
+
+    /// The share of the chips a check-down of these stakes leaves the players at a table
+    /// with `rake`: 1 without one. A check-down sees the flop. The stakes must be called
+    /// ([`Stakes::called`]): an uncalled bet pays no rake.
+    fn kept(&self, rake: &Rake) -> f64 {
+        if rake.is_none() {
+            return 1.0;
+        }
+        debug_assert_eq!(self.uncalled().1, 0, "the stakes are called");
+        let total: Chips = self.committed[..self.n].iter().sum();
+        if total == 0 {
+            return 1.0;
+        }
+        1.0 - rake.amount(total, true) as f64 / total as f64
     }
 
     /// Each seat's average net result over every deal of the cards, with these chips
     /// checked down: each pot is shared evenly between the seats that can win it, since
     /// the deal treats every seat alike.
     pub fn even_shares(&self) -> [f64; MAX_PLAYERS] {
+        self.even_shares_raked(&Rake::NONE, false)
+    }
+
+    /// [`Stakes::even_shares`] at a table with `rake`, every pot less its share of the
+    /// rake. `saw_flop` says whether the flop is out, for a hand already decided.
+    pub fn even_shares_raked(&self, rake: &Rake, saw_flop: bool) -> [f64; MAX_PLAYERS] {
         if self.active.count_ones() <= 1 {
-            return self.decided();
+            return self.decided_raked(rake, saw_flop);
         }
-        let (levels, len) = self.levels();
+        if !rake.is_none() && self.uncalled().1 > 0 {
+            // The uncalled part goes back first and pays no rake; the owner's result is the
+            // same either way, as it is counted against what is left in.
+            return self.called().even_shares_raked(rake, saw_flop);
+        }
+        let (mut levels, len) = self.levels();
+        let keep = self.kept(rake);
+        if keep != 1.0 {
+            for level in &mut levels[..len] {
+                level.0 *= keep;
+            }
+        }
         let mut won = [0.0; MAX_PLAYERS];
         share_levels(
             &levels[..len],
@@ -405,13 +484,24 @@ impl Outcomes {
         }
     }
 
-    /// Each seat's average net result with these chips checked down. Every seat of
-    /// `stakes.active` must be one of the seats the showdowns were made for.
-    fn checkdown(&self, stakes: &Stakes) -> [f64; MAX_PLAYERS] {
+    /// Each seat's average net result with these chips checked down, at a table with
+    /// `rake` (`saw_flop`: whether the flop is out, for a hand already decided). Every
+    /// seat of `stakes.active` must be one of the seats the showdowns were made for.
+    fn checkdown(&self, stakes: &Stakes, rake: &Rake, saw_flop: bool) -> [f64; MAX_PLAYERS] {
         if stakes.active.count_ones() <= 1 {
-            return stakes.decided();
+            return stakes.decided_raked(rake, saw_flop);
         }
-        let (levels, len) = stakes.levels();
+        if !rake.is_none() && stakes.uncalled().1 > 0 {
+            // As in `Stakes::even_shares_raked`: the uncalled part goes back, unraked.
+            return self.checkdown(&stakes.called(), rake, saw_flop);
+        }
+        let (mut levels, len) = stakes.levels();
+        let keep = stakes.kept(rake);
+        if keep != 1.0 {
+            for level in &mut levels[..len] {
+                level.0 *= keep;
+            }
+        }
         let levels = &levels[..len];
         let mut won = [0.0; MAX_PLAYERS];
         match self {
@@ -459,11 +549,24 @@ pub fn checkdown(
     stakes: &Stakes,
     sample: Option<(u32, u64)>,
 ) -> [f64; MAX_PLAYERS] {
+    checkdown_raked(deal, n, known, stakes, sample, &Rake::NONE)
+}
+
+/// [`checkdown`] at a table with `rake` (Phase 10): each pot less its share of the rake,
+/// and a hand already decided raked as nlhe rakes it.
+pub fn checkdown_raked(
+    deal: &Deal,
+    n: usize,
+    known: usize,
+    stakes: &Stakes,
+    sample: Option<(u32, u64)>,
+    rake: &Rake,
+) -> [f64; MAX_PLAYERS] {
     assert!(matches!(known, 0 | 3 | 4 | 5), "0, 3, 4 or 5 board cards");
     if stakes.active.count_ones() <= 1 {
-        return stakes.decided();
+        return stakes.decided_raked(rake, known >= 3);
     }
-    Outcomes::new(deal, n, known, stakes.active, sample).checkdown(stakes)
+    Outcomes::new(deal, n, known, stakes.active, sample).checkdown(stakes, rake, known >= 3)
 }
 
 /// Calls `f` with every board made of `base` and `missing` cards of `stub`.
@@ -493,20 +596,23 @@ thread_local! {
     static SHOWDOWNS: RefCell<Vec<(Key, Rc<Outcomes>)>> = const { RefCell::new(Vec::new()) };
 }
 
-/// The showdowns one hand needs, by the number of board cards face up.
+/// The showdowns one hand needs, by the number of board cards face up, and the table's
+/// rake.
 struct Showdowns {
     deal: Deal,
     n: usize,
     sample: (u32, u64),
+    rake: Rake,
     tables: [Option<Rc<Outcomes>>; 6],
 }
 
 impl Showdowns {
-    fn new(deal: Deal, n: usize, sample: (u32, u64)) -> Showdowns {
+    fn new(deal: Deal, n: usize, sample: (u32, u64), rake: Rake) -> Showdowns {
         Showdowns {
             deal,
             n,
             sample,
+            rake,
             tables: Default::default(),
         }
     }
@@ -515,7 +621,7 @@ impl Showdowns {
     /// is really still in at this point of the hand (`stakes.active` is within it).
     fn checkdown(&mut self, known: usize, alive: u8, stakes: &Stakes) -> [f64; MAX_PLAYERS] {
         if stakes.active.count_ones() <= 1 {
-            return stakes.decided();
+            return stakes.decided_raked(&self.rake, known >= 3);
         }
         let table = match &self.tables[known] {
             Some(t) => Rc::clone(t),
@@ -542,7 +648,7 @@ impl Showdowns {
                 t
             }
         };
-        table.checkdown(stakes)
+        table.checkdown(stakes, &self.rake, known >= 3)
     }
 }
 
@@ -553,10 +659,22 @@ impl Aivat {
     pub fn value(
         &self,
         stakes: &Stakes,
+        checkdown: impl FnMut(&Stakes) -> [f64; MAX_PLAYERS],
+    ) -> [f64; MAX_PLAYERS] {
+        self.value_raked(stakes, &Rake::NONE, false, checkdown)
+    }
+
+    /// [`Aivat::value`] at a table with `rake` (Phase 10): a hand left to one seat pays
+    /// the rake, `saw_flop` saying whether the flop is out. `checkdown` should be raked too.
+    pub fn value_raked(
+        &self,
+        stakes: &Stakes,
+        rake: &Rake,
+        saw_flop: bool,
         mut checkdown: impl FnMut(&Stakes) -> [f64; MAX_PLAYERS],
     ) -> [f64; MAX_PLAYERS] {
         if stakes.active.count_ones() <= 1 {
-            return stakes.decided();
+            return stakes.decided_raked(rake, saw_flop);
         }
         let n = stakes.n;
         let top = (0..n)
@@ -601,7 +719,7 @@ impl Aivat {
                 continue;
             }
             let v = if s.active.count_ones() <= 1 {
-                s.decided()
+                s.decided_raked(rake, saw_flop)
             } else {
                 checkdown(&s)
             };
@@ -649,7 +767,8 @@ impl Aivat {
         .expect("the hand was played on this table");
         let deal = *fin.deal();
         let mut state = State::new(&config, deal).expect("the hand was dealt from this deal");
-        let mut showdowns = Showdowns::new(deal, n, (self.boards, mix(hand.seed, 0xA17A7)));
+        let rake = hand.rake;
+        let mut showdowns = Showdowns::new(deal, n, (self.boards, mix(hand.seed, 0xA17A7)), rake);
         let mut out = AivatHand::default();
         let mut luck = [0.0; MAX_PLAYERS];
         let add =
@@ -662,8 +781,8 @@ impl Aivat {
         // The deal: its value against the average over every deal.
         let root = Stakes::of(&state);
         let alive = state.active_mask();
-        let dealt = self.value(&root, |s| showdowns.checkdown(0, alive, s));
-        let average = self.value(&root, Stakes::even_shares);
+        let dealt = self.value_raked(&root, &rake, false, |s| showdowns.checkdown(0, alive, s));
+        let average = self.value_raked(&root, &rake, false, |s| s.even_shares_raked(&rake, false));
         add(&mut luck, &dealt, &average);
 
         let mut known = 0;
@@ -745,13 +864,14 @@ impl Aivat {
         }
         let alive = state.active_mask();
         let n = state.num_players();
+        let rake = showdowns.rake;
         let mut value = |a: Action| {
             if let Some(v) =
                 players.and_then(|p| self.answered(state, a, known, alive, showdowns, p, answers))
             {
                 return v;
             }
-            self.value(&Stakes::after(state, a), |s| {
+            self.value_raked(&Stakes::after(state, a), &rake, known >= 3, |s| {
                 showdowns.checkdown(known, alive, s)
             })
         };
@@ -792,8 +912,9 @@ impl Aivat {
         }
         let merged = merge(&next, answers)?;
         let mut out = [0.0; MAX_PLAYERS];
+        let rake = showdowns.rake;
         for &(a, w) in &merged {
-            let v = self.value(&Stakes::after(&next, a), |s| {
+            let v = self.value_raked(&Stakes::after(&next, a), &rake, known >= 3, |s| {
                 showdowns.checkdown(known, alive, s)
             });
             for s in 0..state.num_players() {

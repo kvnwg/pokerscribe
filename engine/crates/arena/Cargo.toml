@@ -7,6 +7,7 @@ publish = false
 
 [dependencies]
 eval = { path = "../eval" }
+format = { path = "../format" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }

@@ -183,9 +183,11 @@ pub fn build_game(spec: &Spec, buckets: Arc<Buckets>) -> io::Result<BlueprintGam
 /// Builds the game of a table spec with tables already loaded.
 pub fn build_table_game(spec: &TableSpec, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
     let menus = spec.menus().map_err(bad)?;
-    TableGame::new(
+    let rules = spec.rules().map_err(bad)?;
+    TableGame::with_rules(
         spec.players,
         spec.stack_bb,
+        rules,
         &menus,
         buckets,
         MAX_TABLE_DECISIONS,
