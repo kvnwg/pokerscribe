@@ -1,7 +1,13 @@
 # Phase 10, F2: the opponent model and its store, checks M1, N1 and M2(a)
 
 Built and run on 1 Dec 2026 by a worker session for Manager Fred, on this 4-thread cloud
-session, $0. The plan is `../README.md` (sections 1.2, 1.3, 1.5 and 1.8); the code is
+session, $0.
+
+**M1 and N1 are provisional** (Manager Fred, 1 Dec 2026): they ran on stand-in bots (a Rust
+port of the simulator's, not F1's) and with the 20bb blueprint as σ* and as B. Open: run both
+again, locally at $0, on F1's bots once F1 is built, and with B (S's 200bb blueprint) as σ*
+and as the player the bots face. M2(a) is not provisional in the same way (it times the store,
+whatever the bots), but its update times will be measured again with B's larger tree. The plan is `../README.md` (sections 1.2, 1.3, 1.5 and 1.8); the code is
 `engine/crates/oppmodel` (its README says how it works). Rule 4: every hand here is our
 blueprint against our own bots in our own arena; no real-player data.
 
@@ -9,8 +15,8 @@ blueprint against our own bots in our own arena; no real-player data.
 
 | Check | Bar | Result |
 | --- | --- | --- |
-| M1, held-out bots | log-loss at least 5% below σ* and below the B0-like counts, z ≥ 2.5 | **Pass.** 39.9% below σ* (z 61.5), 7.6% below the counts (z 9.2). |
-| M1, beside it | the same against counts that also bin raise sizes | 9.5% worse (z -34.9): one size number can't follow pre-flop raise sizes. |
+| M1, held-out bots (provisional) | log-loss at least 5% below σ* and below the B0-like counts, z ≥ 2.5 | **Pass.** 39.9% below σ* (z 61.5), 7.6% below the counts (z 9.2). |
+| M1, beside it (provisional) | the same against counts that also bin raise sizes | 9.5% worse (z -34.9): one size number can't follow pre-flop raise sizes. |
 {N1_ROWS}
 {M2_ROWS}
 
@@ -35,7 +41,7 @@ blueprint against our own bots in our own arena; no real-player data.
   0.35, 0.3; τ for the image 0.15; half-life 1,000 hands; n0 20; floor 0.02; three Newton
   steps; change hazard 1/1,000, window 15, threshold 0.5, relax 0.3.
 
-## M1: the model predicts
+## M1: the model predicts (provisional)
 
 ```bash
 cd engine
@@ -89,7 +95,7 @@ earlier decisions; "pre-flop, a bet" is the small blind's first decision, facing
    which would cost 3 more numbers a node; the plan's six features and 128-byte node are kept
    here.
 
-## N1: the notes are right
+## N1: the notes are right (provisional)
 
 {N1_SECTION}
 
@@ -135,7 +141,19 @@ none).
 A switch between two clearly different styles is caught within 25 hands (the unit test). The
 cost is the switcher of 30 hands a style: N1 has the figures.
 
+## Open
+
+1. M1 and N1 again on F1's bots (the stand-ins in `src/bin/oppmodel/simbots.rs` are then
+   deleted; `play_session` takes an `arena::Player` by bot name and number).
+2. M1, N1 and M2(a) again with B (S's 200bb blueprint) as σ* and as the player the bots face.
+3. Whether M1 should also be read against the counts with sizes (it fails them); if so, a size
+   number per menu size at L1 and L2 is the fix to build.
+
 ## Decisions taken here (for Manager Fred)
+
+Manager Fred approved, before the runs: the check binary takes a bot by name through
+`arena::Player`, nothing in the library depends on the bots; the stand-in bots live in the
+check binary only; σ* for the local runs is the 20bb blueprint, not B.
 
 1. The tree instead of per-node blocks (above): the plan's node layout changes in content, not
    in size.

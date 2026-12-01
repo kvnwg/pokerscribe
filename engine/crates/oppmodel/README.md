@@ -6,13 +6,14 @@ notes a person can read. It is F2 of the Phase 10 plan (`docs/research/runs/phas
 sections 1.2, 1.3, 1.5 and 1.8); search will read it in F5 (the restricted opponent).
 
 Status, 1 Dec 2026: built, and checked on our own bots in our own simulator (rule 4: no
-real-player data anywhere). Nothing in the agent or the app uses it yet. The checks' full
-results are in `docs/research/runs/phase10/f2/README.md`.
+real-player data anywhere). Nothing in the agent or the app uses it yet. M1 and N1 are
+provisional: they ran on stand-in bots with the 20bb blueprint as σ*, and run again on F1's
+bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/README.md`.
 
 | Check (plan, section 1.8) | Result |
 | --- | --- |
-| M1: log-loss on the bots' actions in the last 100 hands of 500, held-out bots, at least 5% below σ* and below a B0-like count model, paired over sessions, z ≥ 2.5 | Pass. 39.9% below σ* (z 61.5) and 7.6% below the counts (z 9.2, the 5% margin included), 350 sessions. Tuning bots: 45.8% and 10.9%. A stricter count model that also bins raise sizes is 9.5% better than the model: "Things to know", 1. |
-| N1: confident notes agree in direction with the oracle's (the model after 200,000 hands of the bot), precision ≥ 0.90 pooled | {N1} |
+| M1 (provisional): log-loss on the bots' actions in the last 100 hands of 500, held-out bots, at least 5% below σ* and below a B0-like count model, paired over sessions, z ≥ 2.5 | Pass. 39.9% below σ* (z 61.5) and 7.6% below the counts (z 9.2, the 5% margin included), 350 sessions. Tuning bots: 45.8% and 10.9%. A stricter count model that also bins raise sizes is 9.5% better than the model: "Things to know", 1. |
+| N1 (provisional): confident notes agree in direction with the oracle's (the model after 200,000 hands of the bot), precision ≥ 0.90 pooled | {N1} |
 | M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | {M2} |
 | A known tilt is recovered; a player who plays σ* deviates by nothing; the model predicts a deviating player better than σ*; snapshots hold still; the file round-trips | Pass (`tests/recover.rs`). |
 
