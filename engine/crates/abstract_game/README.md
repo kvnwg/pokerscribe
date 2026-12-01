@@ -184,6 +184,19 @@ table can serve several games.
   decisions on, when the last card is dealt.
 - Training does not allocate once the solver has met every information set (`tests/no_alloc.rs`).
 
+Antes and the rake (Phase 10, `docs/research/runs/phase10/README.md`): `GameConfig` has
+`ante` (posted by both players before the blinds, chips) and `rake` (an `nlhe::Rake` in chips,
+the house's take from each hand), both 0 by default, which builds the same tree as before.
+`config.with_ante(25)` and `config.with_rake(Rake::new(500, Some(300), true))` (K1 at blinds 50
+and 100: 5%, at most 3 big blinds, no flop no drop) build the game with them: the tree is
+played through `nlhe` with the ante posted, and every ending stores the payoffs `nlhe` gives
+at that rake, so the two players' payoffs add up to minus the rake of the ending. The table
+game takes the same through `TableRules { ante, rake }` (`TableGame::with_rules`), its pots
+paying the rake as `nlhe` splits it between side pots. `config.tree_with_rake(&rake)` builds
+the game's tree at another rake: the same decision points and actions, numbered the same,
+with that rake's payoffs (the search's leaf tables at a raked table, built from a blueprint
+trained without one).
+
 `AbstractGame::new` refuses trees of more than 10 million decision points
 (`BuildError::TooLarge`, with the count); `AbstractGame::with_limit` sets another limit. A
 decision point takes about 65 bytes (2.3 MB for the 36,092 of the default menu at 100 big
@@ -430,7 +443,8 @@ comparison and the walk through every flop deal).
 | Test | Checks |
 | --- | --- |
 | `tests/legal.rs`, `every_offered_action_is_legal_in_nlhe` | 18 settings (all five menus, stacks from 1.5 to 200 big blinds, odd blinds such as 3 and 7, a menu of awkward sizes): the whole betting tree is walked through the `Game` interface, 118,682 decision points in all, with a hand played in `nlhe` on the side: each offered action is asked of it, and at every decision `game.replay` must equal it |
-| `tests/legal.rs`, `random_hands_are_legal_and_pay_what_nlhe_pays` | 30,000 random hands on 5 bigger games, from the chance node on: every offer legal, and the payoffs equal `nlhe`'s with its brute-force ranker and with `EvalRanker`, in big blinds, summing to zero |
+| `tests/legal.rs`, `random_hands_are_legal_and_pay_what_nlhe_pays` | 48,000 random hands on 8 bigger games (3 of them with a rake, 2 with antes), from the chance node on: every offer legal, and the payoffs equal `nlhe`'s (raked where there is a rake) with its brute-force ranker and with `EvalRanker`, in big blinds, summing to zero, or to minus the rake; with a rake some hands are raked, without one none |
+| `tests/legal.rs`, `a_tree_rebuilt_at_another_rake_is_the_raked_games_tree` | A tree rebuilt at K1 has the game's decision points and actions and the payoffs of the game built at K1; at the game's own rake it is the game's own tree |
 | `tests/legal.rs`, `menus_are_legal_at_any_real_state` | Real hands played with raises of any legal size (states the abstract game never reaches): about 2 million menu actions, all legal, none twice |
 | `tests/push_fold.rs` | The comparison above, the payoffs of the push-or-fold game by hand, and the fixture against the numbers the Python tests check |
 | `tests/game.rs` | Chance deals each unseen card with equal probability; one key per (betting, bucket) and one (betting, bucket) per key; a player's keys do not change with the other player's cards or with board cards not yet dealt, and renaming suits changes nothing; sizes, limits and errors; the mapping at the game level; a 6 big blind game with every street trains, repeats exactly for a seed and beats random play from both seats; the same game trains on 4 threads with integer regrets; the game can be shared between threads |
@@ -441,7 +455,7 @@ comparison and the walk through every flop deal).
 | `src/size.rs`, `src/tree.rs` | Counts for push-or-fold and a 2 big blind game worked out by hand; counting against trees built in full on 9 settings; the tree does not depend on the cards; the payoffs stored for every ending are what `nlhe` pays for real hands |
 | `src/ranker.rs` | `EvalRanker` and `nlhe`'s brute-force ranker agree on the winner of 20,000 showdowns |
 | `src/table.rs` | Heads-up table counts equal `size::count`; the memoized count and traversal equal a brute-force walk at 2 to 6 players, every limp rule, 3 and 12 big blinds; limps and opens by seat; street starts counted once; the named menus' counts as quoted (release only) |
-| `src/table_game.rs` | The built tree equals the count; random hands at 2, 3 and 6 players pay what `nlhe` pays, uneven stacks included; chance is uniform and keys are private; it trains on 2 threads |
+| `src/table_game.rs` | The built tree equals the count; random hands at 2, 3 and 6 players pay what `nlhe` pays, uneven stacks included, plain and with an ante and a rake (K1, and 5% of every pot); side pots, killed hands and odd chips on uneven contributions, with and without a rake; chance is uniform and keys are private; it trains on 2 threads |
 
 To rebuild the push-or-fold fixture (needs numpy and treys, as the app does), from the
 repository root:
@@ -459,8 +473,8 @@ python engine/crates/abstract_game/tests/fixtures/make_push_fold.py
 2. Lossless ids are not dense after the flop (they run up to 7.9 x 10^10 on the river), so the
    information set key overflows 64 bits for trees of more than about 230 million decision
    points. The game panics with a clear message if that ever happens.
-3. `AbstractGame` is heads-up only, equal stacks, no ante. `nlhe` handles more; the table game
-   (above) has 2 to 6 players, still equal stacks and no ante.
+3. `AbstractGame` is heads-up only, with equal stacks. `nlhe` handles more; the table game
+   (above) has 2 to 6 players, still equal stacks. Both take an ante and a rake (Phase 10).
 4. The count of information sets is an upper bound when a bucketer leaves a bucket empty.
 5. A key holds the bucket of the current street only. With `Lossless` that still tells the
    whole story (a hand on the river says what it was on the flop). With a bucketer that

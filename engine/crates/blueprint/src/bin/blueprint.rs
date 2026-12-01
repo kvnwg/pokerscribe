@@ -50,6 +50,9 @@
 //! files against each other in the arena (six-max duplicate with AIVAT, as the Phase 8 gate
 //! does), for a machine that has this binary and no Python.
 //!
+//! `lbr` and `table-match` play at a table with no rake: a strategy file trained with a rake
+//! (Phase 10) is refused there unless `--any-rake 1` asks for it (`blueprint::check_rake`).
+//!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
 //! tables (`--tables`, or the directory the spec names).
@@ -113,6 +116,16 @@ impl Args {
                 .parse()
                 .map_err(|_| format!("--{name}: {v:?} is not a number")),
         }
+    }
+}
+
+/// `--any-rake 1`: a strategy trained with a rake may play in this command's unraked
+/// matches anyway (Phase 10, section 3.2; [`blueprint::check_rake`]).
+fn any_rake(a: &Args) -> Result<bool, String> {
+    match a.num("any-rake", 0u32)? {
+        0 => Ok(false),
+        1 => Ok(true),
+        x => Err(format!("--any-rake: 0 or 1, not {x}")),
     }
 }
 
@@ -315,6 +328,13 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         let blueprint = Blueprint::load(&path, tables.as_deref())
             .map_err(|e| e.to_string())?
             .with_small_bets(small_bets);
+        // LBR's table has no rake.
+        blueprint::check_rake(
+            &blueprint.game().config().rake,
+            &nlhe::Rake::NONE,
+            any_rake(a)?,
+        )
+        .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
         let stack_bb = blueprint.game().config().stack / blueprint.game().config().big_blind;
         let header = StrategyFile::load(&path).map_err(|e| e.to_string())?.header;
         measure(
@@ -1246,6 +1266,13 @@ fn table_match(a: &Args) -> Result<(), String> {
                 let spec = blueprint::TableBlueprint::spec_of(path)
                     .map_err(|e| format!("{}: {e}", path.display()))?
                     .ok_or_else(|| format!("{}: not a table strategy file", path.display()))?;
+                // The match has no rake.
+                blueprint::check_rake(
+                    &blueprint::rake_chips(&spec.rake)?,
+                    &nlhe::Rake::NONE,
+                    any_rake(a)?,
+                )
+                .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
                 let bp = blueprint::TableBlueprint::load(path, tables.as_deref())
                     .map_err(|e| format!("{}: {e}", path.display()))?;
                 loaded.push((path.clone(), Arc::new(bp), spec));
