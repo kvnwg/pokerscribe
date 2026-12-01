@@ -285,11 +285,13 @@ def test_same_play_reads_a_bench_as_layout_check_does():
              "flop": {"decisions": 140, "solves": 115, "mean_iterations": 122.7,
                       "mean_exploitability": 0.009133911681623974, "decision_ms_p95": 4493.3}}
     new = json.loads(json.dumps(bench))
-    new.update(seconds=600.0, leaf_values="f32", leaf_value_bytes=1, peak_resident_bytes=2)
+    new.update(seconds=600.0, leaf_values="f32", leaf_value_bytes=1, peak_resident_bytes=2,
+               method={"family": "dcfr", "alpha": 1.5, "beta": 0.0, "gamma": 2.0},
+               precision="f64")
     new["flop"]["decision_ms_p95"] = 1200.0
     new["flop"]["mean_exploitability"] *= 1 + 1e-12
-    # Times and PR #60's new fields are left out; a solve's exploitability may move in its
-    # last bits, but not to the last digit.
+    # Times and the fields added since (PR #60's, and A3's update rule and storage) are left
+    # out; a solve's exploitability may move in its last bits, but not to the last digit.
     assert jobmod.same_play(bench, new) == []
     assert jobmod.same_play(bench, new, exact=True) == [
         f"flop.mean_exploitability: {bench['flop']['mean_exploitability']} then "
@@ -304,6 +306,9 @@ def test_same_play_reads_a_bench_as_layout_check_does():
     # A field the gate run's bench had too is compared.
     bench["leaf_values"] = "f16"
     assert "leaf_values: f16 then f32" in jobmod.same_play(bench, new)
+    bench.update(method=dict(new["method"], family="dcfr+"), precision="f32")
+    diffs = jobmod.same_play(bench, new)
+    assert "method.family: dcfr+ then dcfr" in diffs and "precision: f32 then f64" in diffs
 
 
 def test_f16_size_and_reading_follow_pr60s_rules():
