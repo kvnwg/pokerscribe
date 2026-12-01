@@ -597,6 +597,17 @@ own, and once for real: the bindings built with cargo, and the real `tools/b0_ar
 the files tools/cloud ships, in a venv with only treys. `tools/cloud/tests/test_units.py`
 checks the settings example.
 
+### Two checks of Mark 3's file (1 Dec 2026, pre-registered, not run)
+
+Approved by Kevin on 1 Dec 2026 (relayed by Manager Fred), each with its own cap: whether the
+calibration's 4,096M or 2,048M file beats Mark 3's 1,024M one (under $5; cap $4.40), and A5,
+Mark 3 thresholded or purified (under $3; cap $2.85). Each candidate is judged against the
+1,024M file in the arena, on the held-out tables and against BR6, in a run and a repeat on
+fresh seeds. The pre-registration, with what a pass changes for Phase 8b and Mark 4, the
+sacrifices for Kevin and the seeds: `CHECKS.md`. The launch brief: `LAUNCH_CHECKS.md`. One
+job runs either check: `tools/phase8_checks/job.py`, on c4a-standard-8 Spot machines beside
+Phase 9's Stage 1 once Slumbot's machine is gone.
+
 ## 5. The calibration run (cap $20, for Kevin to approve)
 
 The first hours of the full run itself, on its machine and settings, as Phase 6's calibration
