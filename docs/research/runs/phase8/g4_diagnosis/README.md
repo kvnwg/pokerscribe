@@ -1,0 +1,35 @@
+# G4 diagnosis: where the six-max blueprint loses to B0 at the tables (1 Dec 2026)
+
+The scripts behind "G4: the diagnosis" in `docs/research/experiments.md`, run here at $0 with
+the 6M-iteration `six-lean` file (the 1,024M file is on Kevin's Mac and in the bucket only). They
+need the Python bindings built from this branch (`Strategy.reading` is new):
+
+```
+cd engine && cargo build --release -p py --features python
+cp target/release/libpokerscribe_engine.so <dir>/pokerscribe_engine.abi3.so
+```
+
+Run from the repository's root, with `PYTHONPATH=<dir>:.`.
+
+| File | What it does |
+| --- | --- |
+| `diag.py AGENT TABLE SEED HANDS JOBS OUT` | `tools/compare.py`'s paired comparison as G4 runs it (B0 the base, AGENT the other, duplicate deals, replays from the split, 6 replays, 100bb even stacks), recording every decision AGENT makes in its own plays and how its abstract game read the hand (`OUT/dec-*.jsonl`), and, in B0's first plays, B0's move and the blueprint's at each decision up to where they part (`OUT/split-*.jsonl`); the per-hand figures in `OUT/run.json` |
+| `analyze.py OUT [OUT ...]` | Per table: the "replayed 6 times" figure, the share of decisions off the tree (by street, and why), raises read as all in, limps read as opens, what the blueprint does facing a bet by how the bet was read, and each hand's figure put down to the first decision where B0 and the blueprint part. `BYHAND=1` adds the hands by what the blueprint met; `DRAWS=1` checks the moves played against the strategy's chances on fresh draws |
+| `threebet.py OUT` | The hands where B0 folds before the flop and the blueprint raises: its raise, the price, the position, its later decisions |
+| `arena_rec.py OUT.jsonl -- <b0_arena.py arguments>` | Plays `tools/b0_arena.py` and records each B0 decision's public hand |
+| `arena_read.py AGENT OUT.jsonl` | Reads those hands with the blueprint (`Strategy.reading`): raises read as all in, limps read as opens, its own decisions off the tree |
+| `no_all_in_reads.patch` | The counterfactual's engine change (not committed): with `PS_NO_ALL_IN_READS` set, a raise that isn't all in is never read as the menu's all-in where the menu has another size. `git apply`, build the bindings into another directory, run `diag.py` with the variable set |
+
+Commands as run (seed 8501, 3,000 hands a table, 4 workers; about 3 minutes a table on 4 cores):
+
+```
+python docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:<strategy-6000000.bps> heldout 8501 3000 4 r-heldout
+PS_NO_ALL_IN_READS=1 PYTHONPATH=<patched>:. python .../diag.py blueprint:<...> heldout 8501 3000 4 n-heldout
+BYHAND=1 DRAWS=1 python .../analyze.py r-heldout n-heldout
+python .../arena_rec.py arena.jsonl -- blueprint:<...> --players 6 --deals 300 --seed 8301 --processes 1
+python .../arena_read.py blueprint:<...> arena.jsonl
+```
+
+`output/` holds what they printed (`as-built-*.txt` and `no-all-in-*.txt` from `analyze.py`,
+`threebet-*.txt`, `arena.txt`, and the runs' own lines). `records.tar.xz` holds the raw records
+(each run's `dec-*.jsonl`, `split-*.jsonl` and `run.json`, and the arena's `arena.jsonl`).
