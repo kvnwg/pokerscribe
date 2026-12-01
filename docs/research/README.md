@@ -49,6 +49,11 @@ is local best response, an exploiter that measures how much a strategy can be be
 | 7 | Depth-limited search on every postflop decision (Modicum, with Pluribus's fixes): both players pick among blueprint and fold/call/raise-biased versions at the leaf; ranges updated every action; off-tree bets added and re-solved; preflop search for off-tree raises | Beats blueprint by 2.5 SE; luck-adjusted Slumbot match; GTO Wizard Benchmark. SEs may come from AIVAT once it is shown unbiased on identical agents; the plain figure is reported beside it (28 Nov 2026, "Decisions" below) |
 | 8 | Six-max blueprint and search (Pluribus); plan `runs/phase8/README.md` | The last checkpoint beats the first by 2.5 SE in six-max duplicate; no checkpoint loses to the one before by 2.5 SE; BR6 (a best response in the abstract game) wins less against the last than the first by 2.5 SE; the last beats B0 six-max in the arena and on the held-out tables; each repeated on fresh seeds (changed by Kevin, 29 Nov 2026, from "Each checkpoint beats the last by 2.5 SE in six-max duplicate; exploiters win little; beats B0 six-max": near convergence a checkpoint gains too little for 2.5 SE, as Phase 6's late doublings did; `experiments.md`, Phase 8: the plan) |
 
+**Phase 10, approved 1 Dec 2026 (caps approved per step when each run is ready)**: four
+features for the trained agents, each with its own gates in the shape above: opponent notes and
+safe exploitation (tested only on our own bots, rule 4), any stack depth, rake as a table
+setting, cash or tournament. Plan and Kevin's decisions: `runs/phase10/README.md`.
+
 ### Shelved
 
 Not part of the plan unless a later result calls for it.
