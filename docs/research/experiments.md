@@ -4703,6 +4703,73 @@ bin raise sizes, all in the small blind's opening size: every bot opens to 3 or 
 the third of four menu sizes, and one size number can't single it out (the plan's risk 4).
 The fix is a number per menu size at L1 and L2, a later build.
 
+## A3: faster subgame solves (1 Dec 2026)
+
+Item A3 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026, with one condition:
+anything given up (play that changes, strength, memory, accuracy, a looser test) goes to
+Manager Fred before it is applied. Three switches of `subgame`, the solver behind the
+search's turn and river decisions, each off by default and each in its own pull request: (b)
+the update rule, (a) f32 storage, (c) warm starts. Built and measured here (this container:
+4 vCPU, Intel Xeon at 2.1 GHz), at $0. No default changes; B0, the gates and the rules are
+unchanged. Scripts and raw outputs: `runs/a3_solver/`.
+
+**How it was measured.** A build of main and a build with all three parts, both with A1's
+release profile. Two sets of spots:
+
+- the 40 answer-key spots (30 rivers, 10 turns) to 0.2% of the pot, 4 threads, the median of
+  3 solves each;
+- the search's timing spots at the search's own settings (`search::Settings`): 4 turn spots
+  (200bb, random ranges, `runs/phase9/measure`) to 2% with 300 iterations at most on 4
+  threads, and 3 river spots to 0.5% with 1,000 at most on 1 thread.
+
+Speed in ABBA order, two rounds (main, every rule with f64 and f32, the same again, main);
+"x" is how many times faster than main. Accuracy: the exact exploitability of every answer
+(NashConv is twice it here: two players, zero-sum), and the answer-key gate (every EV within
+0.5% of the pot of TexasSolver's, exploitability under 0.5%: `tests/answer_keys.rs`), now run
+for every rule and storage.
+
+### (b) The update rule
+
+`SolveConfig::method` (`--method` in `subgame-solve` and the search) picks one of four rules,
+all with players updated in turn and the average strategy returned (`subgame/README.md`,
+"Update rules"):
+
+| Name | Rule | alpha | beta | gamma | Floored | Predictive |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `dcfr` (default) | Discounted CFR, as before | 1.5 | 0 | 2 | no | no |
+| `dcfr+` | DCFR+ (AutoCFR, 2022) | 1.5 | | 4 | yes | no |
+| `pcfr+` | Predictive CFR+ (2021) | none | | 2 | yes | yes |
+| `pdcfr+` | PDCFR+ (2024) | 2.3 | | 5 | yes | yes |
+
+The default gives main's answers bit for bit: the fingerprints of all 47 solves (40 answer
+keys, 7 timing spots) are main's, in both rounds (94 of 94), and again (47 of 47) after the
+branches were rebased onto main of 1 Dec 2026 (`df5aff4`, with Phase 10's rake). The times
+here were measured against main before that rebase (`7b58d85`).
+
+Iterations to the target, the average checked after every iteration (`--exact`), and the time
+with f64 storage, against main:
+
+| Spots | DCFR iterations | DCFR+ | PCFR+ | PDCFR+ | Time: DCFR+ | PCFR+ | PDCFR+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 answer-key rivers, 0.2% | 2,028 | 0.80 | 1.68 | 1.43 | **1.29** | 0.64 | 0.74 |
+| 10 answer-key turns, 0.2% | 1,001 | 0.97 | 1.96 | 1.70 | **1.08** | 0.55 | 0.62 |
+| the search's 4 turn spots, 2% | 322 | 0.92 | 1.94 | 1.65 | **1.15** | 0.56 | 0.65 |
+| the search's 3 river spots, 0.5% | 355 | 0.91 | 2.08 | 1.64 | **1.20** | 0.56 | 0.68 |
+
+(Iterations as a share of DCFR's; time as x main, which includes the layout of (a), 1.00 to
+1.06 by itself.) Every solve of every rule reached its target. Every rule passes the
+answer-key gate on all 40 spots and gives the same turn answer on 1 thread and on 4 (`t05`,
+30 iterations): `tests/answer_keys.rs`.
+
+- **DCFR+ is the faster rule here**: 3 to 20% fewer iterations, 1.08 to 1.29 times main.
+  IDEAS.md guessed 1.2 to 2 times fewer iterations; this is 1.03 to 1.25 times, at or
+  under the low end, as it warned (our targets are loose, where DCFR is already good).
+- **PCFR+ and PDCFR+ are slower**: 1.4 to 2.1 times DCFR's iterations at these targets,
+  and each iteration costs more (the prediction is one more array to read and write). The
+  papers' gains are at tight targets. Not proposed.
+- **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
+  passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
