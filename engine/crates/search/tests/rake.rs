@@ -665,6 +665,76 @@ fn bench_and_pair_refuse_a_rake() {
     }
 }
 
+/// The plan job and the value data job play their hands without a rake or an ante, so a
+/// blueprint trained with either is refused before anything is written (Phase 10). The jobs
+/// are asked to stop at once: without the check they would stop and return `Ok`.
+#[test]
+fn the_plan_and_value_data_jobs_refuse_a_raked_or_anted_blueprint() {
+    use search::{plan_job, valuedata};
+    let trained = |config: GameConfig| {
+        let game = AbstractGame::new(config, Category).unwrap();
+        let mut solver = Mccfr::new(game, MccfrConfig::new(Sampling::External, 7));
+        solver.run(200);
+        let file = StrategyFile::from_solver(&solver, None, None, 0.0).file;
+        let config = solver.game().config().clone();
+        Arc::new(Blueprint::new(AbstractGame::new(config, Category).unwrap(), file).unwrap())
+    };
+    let plain = GameConfig::new(20, Menus::standard());
+    assert!(runs::check_plain_table(&*trained(plain.clone())).is_ok());
+    let strategy = std::env::current_exe().unwrap();
+    let agent = serde_json::json!({"leaf_choice": "both", "play": "average",
+        "flop_iterations": 40, "turn_iterations": 16, "river_iterations": 60, "prune": 0.02});
+    let leaf = serde_json::json!({"deals": 2000, "seed": 3, "lanes": 16, "part_nodes": 9});
+    let plan = plan_job::PlanConfig::from_json(
+        &serde_json::json!({
+            "strategy": strategy, "leaf": leaf, "agent": agent,
+            "bench": {"hands": 2, "seed": 581, "threads": 2,
+                      "bound_ms": {"flop": 600000, "turn": 600000, "river": 600000}},
+            "pilot": {"deals": 8, "seed": 501},
+            "size": {"edge_bb_per_100": 10, "z": 2.5, "step": 8, "min": 8, "max": 16},
+            "gate": {"chunk": 8, "seed": 600, "pass_z": 2.5, "measure": "aivat"},
+            "variants": [],
+            "lbr": {"hands": 4, "chunks": 1, "settings": [{"name": "fcpa14", "seed": 560}]},
+            "repeat": {"seed": 700}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let data = valuedata::DataConfig::from_json(
+        &serde_json::json!({
+            "valuedata": 1, "strategy": strategy, "leaf": leaf, "agent": agent,
+            "harvest": [{"set": "train", "seed": 11, "deals": 20, "chunk": 10}],
+            "select": {"train": 5, "test": 0},
+            "solve": {"target": 0.02, "iterations": 40, "prune": 0.001, "shard": 3}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    for (name, config) in [
+        ("raked", plain.clone().with_rake(K1)),
+        ("anted", plain.clone().with_ante(10)),
+    ] {
+        let bp = trained(config);
+        let check = runs::check_plain_table(&*bp).unwrap_err();
+        assert!(check.contains("trained with"), "{name}: {check}");
+        let dir = std::env::temp_dir().join(format!("search-plain-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let err =
+            plan_job::run(Arc::clone(&bp), &plan, &dir, false, &|| true, &mut |_| {}).unwrap_err();
+        assert!(
+            err.contains("without a rake or an ante") && err.contains("trained with"),
+            "{name}: {err}"
+        );
+        let err =
+            valuedata::run(Arc::clone(&bp), &data, &dir, false, &|| true, &mut |_| {}).unwrap_err();
+        assert!(
+            err.contains("without a rake or an ante") && err.contains("trained with"),
+            "{name}: {err}"
+        );
+        assert!(!dir.exists(), "{name}: nothing is written");
+    }
+}
+
 #[test]
 fn what_has_no_raked_values_is_refused() {
     // The settings: a rate over 100%, the preflop search, the value networks.

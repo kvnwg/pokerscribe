@@ -513,7 +513,9 @@ pot pays the rake of the called pot (each half of it in a split).
   values yet (`Settings::check_rake`); flop-start (preflop) tables built at a rake; `--rake` in
   `search bench` and `search pair`, whose hands are played without one (`runs::play_hands`
   refuses an agent that searches at a rake); a strategy file trained with an ante, as every
-  table here has none, unless `--any-ante 1` (`blueprint::check_ante`).
+  table here has none, unless `--any-ante 1` (`blueprint::check_ante`); a strategy file
+  trained with a rake or an ante in the plan job and the value data job, whose hands are
+  played without either, before anything is written (`runs::check_plain_table`).
 - **The solve records** (`SolveRecord`) keep each solve's stop, NashConv / 2
   (`exploitability`), and the raw NashConv beside it (`nash_conv`); at a raked table the solve
   summaries of LBR and the bench (`runs::solves_by_street`) give both means on every street.
@@ -762,7 +764,8 @@ method.
   unraked tables (the test fails if the rake is left out); the raked agent's solve records
   carry the raw NashConv, twice their stop, and the bench's hands refuse it; the solve
   summaries give both means at a rake and neither without; `search bench` and `search pair`
-  refuse `--rake`.
+  refuse `--rake`; the plan job and the value data job refuse a blueprint trained with a rake
+  or an ante before writing anything (the test fails without the check).
 - `../subgame/tests/best_response.rs`: the best-response labels against a brute force over
   every pure strategy of the hand, on small exact games.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every

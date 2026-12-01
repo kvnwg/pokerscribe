@@ -225,6 +225,17 @@ pub fn compare(a: &Deals, b: &Deals) -> Result<Value, String> {
               "z": if se > 0.0 { diff / se } else { 0.0 }}))
 }
 
+/// Whether `bp` may play a job's hands, which are played without a rake or an ante (the
+/// plan job's matches and LBR, the value data job's searches and matches): a blueprint
+/// trained with either is refused, with the reason (Phase 10, `blueprint::check_rake` and
+/// `blueprint::check_ante`, never asked).
+pub fn check_plain_table<B: Bucketer>(bp: &Blueprint<B>) -> Result<(), String> {
+    let config = bp.game().config();
+    blueprint::check_rake(&config.rake, &Rake::NONE, false)
+        .and_then(|()| blueprint::check_ante(config.ante, 0, false))
+        .map_err(|e| format!("its hands are played without a rake or an ante: {e}"))
+}
+
 /// Plays `hands` hands of the search agent (seat 0) against its blueprint, the button
 /// alternating, calling `look` after every decision of the search agent with its time in
 /// ms. Returns the search agent's chips won and its decisions.

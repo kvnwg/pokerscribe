@@ -4345,7 +4345,9 @@ fails without the fix:
   uncapped 5%); its raked values now take the rake from the called pot.
 - Raked or anted strategy files are refused wherever they would play another game: the gate's
   LBR plays at the spec's rake and refuses an ante, the Python bindings refuse a raked file and
-  another ante, `blueprint::check_ante` beside `check_rake` (`lbr`, `table-match`, `search`).
+  another ante, `blueprint::check_ante` beside `check_rake` (`lbr`, `table-match`, `search`),
+  and the search's plan and value data jobs, whose hands are unraked and unanted, refuse both
+  (found after the review, the same gap).
 - `search bench` and `search pair` refuse `--rake` (their hands are unraked).
 - `solve::leaf_table_ip` has a test that fails if the rake is left out.
 - Raw NashConv is reported beside NashConv / 2 in `subgame-solve`'s summary and in the

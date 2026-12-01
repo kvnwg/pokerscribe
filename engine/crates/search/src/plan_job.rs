@@ -27,6 +27,9 @@
 //! checkpoint (`plan.ckpt`) holds the plan's fingerprint: another plan or strategy file is
 //! refused on `--resume`.
 //!
+//! The plan's matches and LBR are played without a rake or an ante, so a blueprint trained
+//! with either is refused before anything is written (Phase 10, [`runs::check_plain_table`]).
+//!
 //! The leaf table file (`<strategy file name>.leaf`) is not an artifact: a new machine puts
 //! it together again from the parts (the leaf job does that when every part is there).
 //!
@@ -839,6 +842,8 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
     say: &mut dyn FnMut(Value),
 ) -> Result<PlanEnd, String> {
     config.check()?;
+    crate::runs::check_plain_table(&bp)
+        .map_err(|e| format!("{}: {e}", config.strategy.display()))?;
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let hash = leaf::file_hash(&config.strategy)
         .map_err(|e| format!("{}: {e}", config.strategy.display()))?;
