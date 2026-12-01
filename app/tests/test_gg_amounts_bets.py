@@ -20,7 +20,7 @@ def test_a_dropped_thousands_comma_is_still_thousands():
 
 def test_well_formed_amounts_are_unchanged():
     for text, value in (("1,930,447", 1930447), ("2,035", 2035), ("2.035", 2035), ("12,50", 12.5),
-                        ("1,5", 1.5), ("$1,234.56", 1234.56), ("1.234,56", 1234.56), ("0.25", 0.25),
+                        ("1,5", 1.5), ("$1,234.56", 1234.56), ("1.234,56", 1234.56), ("0.25", 0.25), ("0.035", 0.035),
                         ("12.50", 12.5)):
         a = parse_amount(text)
         assert a is not None and a.value == value and not a.corrected, text

@@ -51,7 +51,8 @@ def _to_number(num: str) -> Optional[float]:
         # "2.035": money never has three digits after the point. A thousands point
         # ("2.035" in Europe), or "2,035" with the comma read as a point by OCR.
         return float(num.replace(".", ""))
-    if re.fullmatch(r"[\d.,]*\.\d{3,}", num) and not re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", num):
+    if (re.fullmatch(r"[1-9][\d.,]*\.\d{3,}", num)  # (a leading "0." is a real fraction: 0.035)
+            and not re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", num)):
         # "1,930.447", "1.937947": three or more digits after the point are no cents (money
         # never has them), so every mark is a thousands separator the OCR misread or misplaced
         return float(re.sub(r"[.,]", "", num)) if re.sub(r"[.,]", "", num) else None
@@ -77,7 +78,7 @@ def _to_number(num: str) -> Optional[float]:
 def _odd_grouping(num: str) -> bool:
     """Thousands commas in the wrong places ("4247,719", "2,952166"): a comma was lost."""
     num = num.replace("\u00a0", "").replace("\u202f", "").replace(" ", "")
-    if re.fullmatch(r"[\d.,]*\.\d{3,}", num):
+    if re.fullmatch(r"[1-9][\d.,]*\.\d{3,}", num):
         return not re.fullmatch(r"\d{1,3}(\.\d{3})+", num)
     if "." in num:
         return False
