@@ -43,7 +43,7 @@ maturin by itself. To check the build:
 .venv/bin/python -m pytest app/tests/test_engine_bindings.py
 ```
 
-63 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
+64 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
 
 After changing the Rust code, build again. The same `pip install` works; this is quicker
 when you do it often:
@@ -421,7 +421,7 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 
 ## Tests
 
-`app/tests/test_engine_bindings.py` (63 tests, a few seconds):
+`app/tests/test_engine_bindings.py` (64 tests, a few seconds):
 
 - `eval7` is exactly 7463 minus the treys rank on 20,000 random seven-card hands, and
   `eval6` and `eval5` on 3,000 each. It orders 3,000 pairs of hands as
