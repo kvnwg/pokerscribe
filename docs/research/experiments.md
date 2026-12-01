@@ -4460,7 +4460,11 @@ rules failed.
 **The cloud part, not run** (waits for approval and a cap): on the Phase 8 files, 4 checks of
 10 matches and their repeats, 42M deals; about 50 minutes on one c4a-highcpu-64 Spot machine,
 about $1.30, cap $3 suggested. If both parts pass, six-max gates may read AIVAT for this
-trainer's blueprint files, with shared randomness off or on.
+trainer's blueprint files, with shared randomness off or on. Ready to launch, not launched:
+`tools/variance_cloud/job.py` plays the 80 matches under tools/cloud and judges the rules from
+the reports alone (pooling each match's deals, mean and SE gives the deal-by-deal figures
+exactly, checked against the local part's rows); `cloud.json`, `cloud-validation.env.example`
+($3) and Kevin's brief, `LAUNCH_CLOUD.md`, in `docs/research/runs/variance/`.
 
 ## Research notes (paraphrased, with sources)
 

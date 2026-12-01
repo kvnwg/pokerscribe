@@ -296,6 +296,14 @@ build, files from the bucket). About 50 minutes on one c4a-highcpu-64 Spot machi
 $1.30 at the gate's $1.54 an hour; a cap of $3 would cover a restart. C2 against C4 also
 measures shared randomness's cut on the real files.
 
+Ready to launch (not launched): `cloud.json` holds this plan as data, and
+`tools/variance_cloud/job.py` plays it on a tools/cloud machine, checks the files by their
+sha256 first, and judges every rule above from the `table-match` reports alone: pooling each
+match's deals, mean and SE gives the deal-by-deal figures exactly (checked against the local
+part's rows to 9 digits). `cloud-validation.env.example` has the settings and the $3 cap;
+`LAUNCH_CLOUD.md` is Kevin's brief (the checks before launch, what to download, and what a
+pass and a fail look like).
+
 If both parts pass, gate SEs may come from AIVAT for six-max blueprint files of this trainer,
 shared randomness off or on (the plain figure always beside it), as the 28 Nov 2026 decision
 allows. Any other kind of agent (the six-max search agent of Phase 8b, B0) needs its own
@@ -307,6 +315,8 @@ identical and agreement checks before a gate reads AIVAT on it.
 - `explore.sh`, `explore/`: the exploratory runs (seeds 9101 on), their reports and
   `tools/variance.py`'s tables.
 - `local.json`, `validate.py`, `validate_local.sh`, `validation/`: the validation's local part.
+- `cloud.json`, `cloud-validation.env.example`, `LAUNCH_CLOUD.md`, and
+  `tools/variance_cloud/` (the job and its tests, on a fake engine): the cloud part, ready.
 - `tools/variance.py`: every estimator's SE and the checks, from a match's rows.
 - Engine: `arena::run_match_rows` and `--rows` in `arena` and `blueprint table-match` (every
   hand of one agent: real chips, main, AIVAT and AIVAT's corrections by kind,
