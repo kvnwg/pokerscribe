@@ -55,4 +55,5 @@ pub mod street;
 pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
+pub use blueprint::Load;
 pub use solve::{LeafSource, PreflopSettings, Settings, StreetSolve};

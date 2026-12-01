@@ -6,7 +6,8 @@
 //! - [`Run`]: training with threads and checkpoints, resumable, with a log of sessions.
 //!   [`TableRun`] trains a table of 2 to 6 players the same way, from a [`TableSpec`]
 //!   (Phase 8).
-//! - [`StrategyFile`]: the average strategy, two bytes a probability, dense, checked.
+//! - [`StrategyFile`]: the average strategy, two bytes a probability, dense, checked. To
+//!   play, a file is read into memory or memory-mapped ([`Load`], [`Probs`]): the same play.
 //! - [`Blueprint`]: the strategy in the real game, as `lbr`'s [`Strategy`], with bets that
 //!   are not on the menu read by the pseudo-harmonic mapping. [`TableBlueprint`] plays a
 //!   table strategy the same way at a table of 2 to 6.
@@ -47,6 +48,7 @@ pub mod file;
 pub mod gate;
 pub mod matches;
 pub mod play;
+pub mod probs;
 pub mod respond;
 pub mod seat;
 pub mod spec;
@@ -55,11 +57,12 @@ pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
 pub use file::{
-    check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout,
+    check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout, OpenFile,
     RakeInfo, StrategyFile,
 };
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
+pub use probs::{resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, PruneSettings, Spec,
@@ -67,7 +70,7 @@ pub use spec::{
 };
 pub use table_play::TableBlueprint;
 pub use train::{
-    anon_huge_bytes, build_game, build_table_game, load_table_file, peak_resident_bytes,
-    resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame, TableRun, Trainer,
-    MAX_TABLE_DECISIONS,
+    anon_huge_bytes, build_game, build_table_game, load_table_file, open_table_file,
+    peak_resident_bytes, resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame,
+    TableRun, Trainer, MAX_TABLE_DECISIONS,
 };
