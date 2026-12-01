@@ -1,0 +1,9 @@
+spot	start	iterations	ms	map_ms	exploitability_pct	nashconv_pct	converged	covered	before_iterations
+t01	cold	122	16162.9	0.0	1.9513	3.9025	true	0.000	122
+t01	warmprev	144	19445.3	328.7	1.7140	3.4279	true	0.857	122
+t01	cold	109	7730.1	0.0	1.7002	3.4004	true	0.000	109
+t01	warmprev	81	6378.3	182.2	1.9843	3.9686	true	0.857	109
+t01	cold	70	7206.2	0.0	1.6758	3.3516	true	0.000	63
+t01	warmprev	51	5898.2	242.8	1.9363	3.8725	true	0.849	63
+t01	cold	50	3262.9	0.0	1.8839	3.7678	true	0.000	50
+t01	warmprev	41	2718.4	130.7	1.8460	3.6919	true	0.842	50
