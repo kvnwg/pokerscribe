@@ -30,7 +30,8 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 
 - **Mark names** (Kevin, 1 Dec): Mark 0 B0; Mark 1 heads-up blueprint it512M; Mark 2 heads-up
   search S; Mark 3 six-max 1,024M blueprint; Mark 4 six-max search (8b); Mark 5 value networks
-  (Phase 9); Mark 6 the Phase 10 features. Kevin has a private explainer page of them
+  (Phase 9); Mark 6 the Phase 10 features; Mark 7 (planned, Kevin 1 Dec) a blueprint upgrade:
+  more bet sizes, longer training, and the value network retrained to match. Kevin has a private explainer page of them
   (an Artifact, 1 Dec).
 - **Done before:** Phase 6 gate (it512M, PR 47); Phase 7 first condition (+20.88 ± 3.94 AIVAT,
   repeated); Phase 7 checks run ($25.64); Phase 8 calibration ($6.75, PR 74). Details in
@@ -66,8 +67,8 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 - **Rule 4 stands** (1 Dec): Kevin asked once to remove it; the manager declined to help with
   cheating or detection evasion either way and kept the rule; it is Kevin's to rewrite if a
   legitimate use needs it.
-- **Held for later** (Kevin, 1 Dec): to look at once Kevin has tested everything else, not
-  before. More bet sizes (est. +1 to +5 bb/100 before search) and
+- **Held for later as Mark 7** (Kevin, 1 Dec): to look at once Kevin has tested everything
+  else, not before; budget a value-network retrain with it. More bet sizes (est. +1 to +5 bb/100 before search) and
   training six-max past 1,024M (est. +1 to +2 at 4,096M; G2's gains shrink about 2.5x per 4x).
   Faster, lower-variance testing: approved at $0 (1 Dec), Phase 1 - 2 building it.
 - **Open, not started:** a safe re-solving comparison; huge pages for six-max
