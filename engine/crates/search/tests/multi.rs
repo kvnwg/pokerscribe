@@ -367,6 +367,7 @@ fn a_solve_is_the_same_on_any_number_of_threads() {
         extras: &[],
         depth: DepthRule::END,
         rollout: None,
+        frozen: &[],
     };
     let iterations = if cfg!(debug_assertions) { 640 } else { 6_400 };
     let fingerprint = |threads| {
@@ -672,6 +673,7 @@ fn two_players_agree_with_subgame() {
         extras: &[],
         depth: DepthRule::END,
         rollout: None,
+        frozen: &[],
     };
     let settings = MultiSettings {
         threads: 4,
@@ -760,6 +762,7 @@ fn three_player_nash_conv_falls_on_a_river() {
         extras: &[],
         depth: DepthRule::END,
         rollout: None,
+        frozen: &[],
     };
     let settings = MultiSettings {
         threads: 4,

@@ -551,9 +551,10 @@ part of 256 turn starts holds at most about twice the 2.65 GB measured unraked.
 Phase 8b's plan (`docs/research/runs/phase8b/`, section 1.4) solves a pot of three or more
 players at the table with Pluribus's search: external-sampling Monte Carlo CFR with Linear
 weighting, in batches so a solve is the same on any number of threads (`cfr::BatchedMccfr`,
-the cfr crate's README). Pieces S3b and S3c are here: subgames that run to the end of the hand,
-and subgames cut by the depth rule with the leaves' continuations and rollouts. The ladder of
-menus, frozen own actions and re-solving come next.
+the cfr crate's README). Pieces S3b to S3d are here: subgames that run to the end of the hand;
+subgames cut by the depth rule with the leaves' continuations and rollouts; and the ladder of
+menus, the searcher's frozen decisions, re-solving after an off-tree action and the ranges
+between rounds.
 
 - **The tree** (`multi/tree.rs`, `MultiTree::build`): from the real state at a round's start,
   over real `nlhe` states, any menu (`abstract_game::Offers`: the blueprint's or a search menu)
@@ -627,6 +628,59 @@ four-seat table blueprint, at each of 19 leaves at the river's card, two random 
 2,000 rollouts each against the exact expectation (every river card and every action of the
 biased strategy): 90 of 90 seat values within 3 standard errors, the largest gap 2.50. The full
 Q3 (200 leaves, 10,000 rollouts each) is the dry run's (S10).
+
+**The ladder** (S3d: `multi/ladder.rs`, `ladder`, `choose`; the plan's 1.4). Each round has a
+fixed ladder of search menus, widest first; a list gives the sizes of the round's first bet,
+its first raise and so on, as shares of the pot after calling, and past the list only all in:
+
+| Round | Rungs, widest first |
+| --- | --- |
+| Flop | F1: 0.33, 0.5, 1, all in / 0.75, all in |
+| Turn | T1: turn 0.33, 0.66, 1, all in / 0.75, all in / all in, river 0.75, all in / all in; T2: turn 0.33, 0.66, 1, all in / all in, river as T1; T3: turn 0.66, all in / all in, river as T1; T4: turn as T3, river all in only |
+| River | R1: 0.33, 0.66, 1, all in / 0.75, all in / all in; R2: 0.66, 1, all in / all in; R3: 0.66, all in / all in |
+
+`choose` takes the widest rung whose tree on the real state (with the round's off-menu actions
+and the depth rule's leaves) has at most 2,000 decision points (`MAX_DECISIONS`;
+`MultiTree::build_capped` stops building a rung once it passes the cap), else the narrowest
+(`fits` false). A round keeps that rung when it is solved again. The engine counts the plan's
+subgames (`docs/research/runs/phase8b/subgame_sizes.txt`) exactly: the flop's F1 (39, 116, 305
+and 750 decision points for 3 to 6 players), the turn to the river's card on every rung (three
+players 300, 102, 42 and 42; four 1,856, 488, 184 and 184; five 6,880, 2,030, 730 and 730, with
+the plan's leaves too) and the river (three 168, 72 and 42; four 688, 336 and 184; five 2,030,
+1,380 and 730; six 7,788, 5,256 and 2,724). A turn subgame to the end of the hand is smaller
+than the plan's count, which gave every river a whole river tree at three times the turn's pot:
+on the real tree a river after turn bets has fewer players or fewer chips behind. After a flop
+bet of 4 big blinds called by all, three players' T1 has 1,260 decision points (the plan's
+4,122) and four players' T3 1,704 (the plan's 5,520), so the rule picks T1 for three players
+and T3 for four, a rung wider than the plan expected (T2 and T4). Five players on the turn get
+T3 (730; T2 is 2,030), and the rivers R1, R1, R2 and, for six, R3 though it doesn't fit
+(2,724), all as the plan.
+
+**Frozen decisions** (`Frozen` in `multi/game.rs`, `MultiSpot::frozen`; the plan's 1.5 and
+1.6). The searcher's decisions earlier in the round are frozen in later solves to the strategy
+it played them with, for every hand: a `Frozen` is the decision's path from the root, its
+actions, and a probability for each action and each of the 1,326 hands (`MultiSolve::freeze`
+makes one from a solve). In the game a frozen decision is a chance node that draws the action
+from the acting hand's row, so nobody learns there. Inside each of the actor's later
+information sets this only scales its regrets by one constant (the frozen probability of its
+own line), which regret matching ignores, and the average strategy is weighted by the actor's
+own reach as it should be. `MultiSolve::strategy` gives the frozen row at a frozen decision,
+and the exact walk follows it there with no best response (the seat played it already). A
+frozen decision must be the tree's, have a probability for each action and hand and be frozen
+once; an action the decision doesn't have may be listed only with probability 0 everywhere.
+A hand whose row is all zero draws uniformly (it has no weight in the range).
+
+**Re-solving** (`extras_for`, the plan's 1.6). A real action within `street::tolerance` of one
+in the round's tree (1% of the pot after calling, at least 2 chips) reuses the solve
+(`MultiTree::walk`). An action that isn't in the tree is added where it was made (`extras_for`
+returns the round's extras with it, Phase 7's way), and the round is solved again from its
+start with the same menus and the searcher's decisions so far frozen (`freeze` on the last
+solve's nodes): the searcher's strategy at those decisions stays what it was, bit for bit.
+
+**Ranges between rounds** (`MultiSolve::ranges_after`, the plan's 1.5). The next round's root
+ranges are the current root's times the last solve's strategy (frozen or average) at each
+action taken in the round, for every seat; a range that would have no weight left is kept as
+it was. The walk covers the root's round only: an action past a leaf or a card is `Err(k)`.
 
 ## Settings
 
@@ -881,6 +935,26 @@ method.
   changes on purpose fails them: the bias on the wrong kind, the earlier picks in a pick's
   key, the chips put in before the root left out of a rollout's payoff, and made-up cards for
   the holders in a rollout.
+- `tests/multi_resolve.rs` (the ladder and re-solving, S3d): the ladder is the plan's, every rung
+  holding Mark 3's sizes where its round starts; the engine's counts equal
+  `subgame_sizes.txt`'s (above); the widest rung that fits is chosen at seven spots (every
+  wider rung over the cap, the capped build the whole tree); every decision is found by its
+  path, across the river's card; a frozen decision draws each hand's action from its row, has
+  no information set, solves the same on 2 and 3 threads, takes its actions in any order, and
+  is refused when it isn't the tree's, has the wrong number of probabilities, is frozen twice
+  or plays an action the decision doesn't have; the ranges after a frozen check drop exactly
+  the hands that bet, and a range with no weight left is kept; in release builds, a
+  two-player river with the first check frozen for every hand solves to the values of the
+  subgame after the check (within 1% of the pot at 1M iterations, the actor's best response
+  too); an off-tree half-pot bet on a three-way river is added after the check and the round
+  solved again with the check frozen (the root's strategy the same bit for bit), the ranges
+  after it being the check's and the new solve's bet; and a flop round's ranges follow its
+  solve through a leaf. Each of twelve changes on purpose fails them: a frozen decision
+  played as a player's, a best response at a frozen decision, no zero-weight rule, the ladder
+  narrowest first, the frozen row of the wrong seat, a path stopping at a card, the frozen
+  list ignored, the ranges multiplied by the first action's probability, a decision frozen
+  twice, a missing action played, the frozen probabilities matched by position and not by
+  action, and no size check.
 
 ## Layout
 
@@ -909,8 +983,9 @@ method.
 - `src/valuedata.rs`: Phase 9's data job (the harvest, the states, the labels, the manifest).
 - `src/netdata.rs`: the trainer's arrays, a network's values at flop-end states, and O1.
 - `src/multi/`: the multiway solver (Phase 8b): the tree and the depth rule (`tree.rs`), the
-  subgame as a `cfr::Game` (`game.rs`), exact values and NashConv on river subgames
-  (`exact.rs`), rollouts from the leaves (`rollout.rs`).
+  subgame as a `cfr::Game` with frozen decisions (`game.rs`), exact values and NashConv on
+  river subgames (`exact.rs`), rollouts from the leaves (`rollout.rs`), the ladder and the
+  rung choice (`ladder.rs`), the solve, re-solving and the ranges after a round (`mod.rs`).
 - `examples/multi_river.rs`: the multiway solver's convergence on a river, as above.
 - `src/bin/search.rs`: the command line.
 - `examples/leaf_layout.rs`: the flop solve's cost and a fingerprint of its result (the same
