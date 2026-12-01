@@ -95,6 +95,12 @@ target/release/search netdata --work DIR --out ARRAYS
 target/release/search netvalues --net t.psvnet --states DIR/pool-train.pbs --prune 0.001 --out ARRAYS --name f-train
 target/release/search o1 --work DIR --net f.psvnet --out O1
 
+# Phase 10: a raked table (K1: 5%, at most 3 big blinds, no flop no drop). The leaf tables
+# built at the rake ($S.leaf then records it), then the agent searching at it
+target/release/search leaf  --strategy $S --deals 16000000 --seed 7 --rake 5,3,nfnd
+target/release/search match --strategy $S --deals 3000 --seed 7101 --rake 5,3,nfnd --out h2h.json
+target/release/search lbr   --strategy $S --agent search --setting fcpa14 --hands 1500 --seed 7102 --rake 5,3,nfnd --out s.deals
+
 # the flop solve's cost with the leaf values side by side, and what f16 values change
 cargo run --release -p search --example leaf_layout -- --iterations 400 --repeats 3
 cargo run --release -p search --example leaf_f16
@@ -476,6 +482,43 @@ decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on mai
   test state's error of F and of every lane of the tables against the example's flop-end
   estimate).
 
+### Rake (Phase 10, F0)
+
+At a raked table (`Settings::rake`, the table's rake in the hand's chips, `nlhe::Rake`; `--rake`
+on the command line, in big blinds, `format::Rake`) the search counts the rake at every end of
+the hand after the flop, as `docs/research/runs/phase10/README.md` (section 3.2) asks: every
+hand there saw the flop, so no flop no drop has nothing to say, and the player who takes the
+pot pays the rake of the called pot (each half of it in a split).
+
+- **The flop** (`flop.rs`): a fold pays the winner the pot less the rake of the called pot
+  (the folder's chips matched); an all-in call and a checked-down leaf give each player its
+  equity in the pot less its rake. The game is general-sum, and a solve's exploitability is
+  half its NashConv (both players' best-response gains), which is the exploitability as before
+  without a rake.
+- **The leaf tables** (`leaf.rs`, `leaf_job.rs`): built at a rake (`BuildConfig::rake`, the
+  job's `rake`), the blueprint's continuation strategies play on the abstract tree rebuilt at
+  that rake (`abstract_game::GameConfig::tree_with_rake`; the blueprint's own tree when it was
+  trained at it), so a table's share is the big blind's net of the rake. Each node then holds a
+  second block, the expected rake's share of the pot, after its shares in the file and in
+  memory: the small blind's share is 1 less the two (`search::solve::leaf_table_ip`), as the
+  two players' shares no longer add up to 1. A raked file is twice the size of an unraked one,
+  and its header records the rake (`Header::rake`, left out when there is none, so an
+  unraked file is byte for byte as before). The job's fingerprint names the rake only when
+  there is one.
+- **The turn and river** go through `subgame` at the same rake (`subgame::Game::with_rake`),
+  stopping on half the NashConv.
+- **What is refused**: leaf tables built at another rake than the search's (none with a rake
+  or a rake with none, `solve::check_table_rake`: on load, in `SearchAgent::new` and in the
+  flop's solve); the preflop search and the value networks at the leaves, which have no raked
+  values yet (`Settings::check_rake`); flop-start (preflop) tables built at a rake.
+- **The runs** (`runs.rs`): `head_to_head_raked` plays the match at a raked table (the arena's
+  rake, the results after it, the rake paid in the report) and `lbr_run_raked` runs LBR at one
+  (its winnings after the rake, its values counting it); without a rake each is the plain run
+  to the bit.
+
+Without a rake (the default) every value, file and decision is as before, bit for bit
+(`tests/rake.rs` pins a hash of tables built and hands played, printed on the commit before).
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -498,6 +541,7 @@ preflop's; the tables an agent is given must be held as its settings say. `prefl
 an off-menu raise with `trigger` 0.2, `target` 1% of the pot at the raise and at most 400
 `iterations`, on the flop's `leaf_choice` and `play`. `leaf_source` is `tables` (Phase 7's leaf
 tables); `fnet` and `tnet` value the flop's leaves with a value network instead (Phase 9, above).
+`rake` is none (Phase 10, above).
 
 ## Results (Phase 7 groundwork, 20 big blinds)
 
@@ -570,7 +614,12 @@ method.
   (strategies, picks and exploitability) are the old code's (a table per pair) bit for bit on a
   wide 200 big blind flop (240 combos and 37 buckets a player, some combos at weight 0, some
   leaves checked down) for every way of choosing, both ways of playing a solve, on one thread
-  and many and to a target, and on the small flops with a frozen node.
+  and many and to a target, and on the small flops with a frozen node. At a raked table: with
+  the same strategies, a fold pays the winner the pot less the rake of the called pot and costs
+  the folder the same as without, and a showdown or a checked-down leaf is each player's equity
+  in the pot less its rake (capped and not); raked tables of the raked equity give the raked
+  check-downs for each player reading its own share, whoever picks; the raked flop's half
+  NashConv falls to the target, and the rake changes the play.
 - `src/plan_job.rs`: the registered plan (`phase7.json`) reads, with the seeds and caps of the
   pre-registration; the size rule rounds up within its limits; chunks pool by deals; a plan that
   can't be played is refused; the bound check names the streets over.
@@ -667,6 +716,22 @@ method.
   data job under the trainer contract exits 75 on SIGTERM after a harvest chunk, refuses a fresh
   start over its checkpoint, finishes on `--resume`, and `search valuedata` on one thread in
   another folder writes the same files.
+- `tests/rake.rs` (Phase 10, the small blueprint): without a rake, tables built (7 and 16
+  lanes) and hands played by the agent on them and without them hash as on the commit before
+  the rake, bit for bit; on a blueprint with one bucket after the flop (each table a plain
+  mean), raked tables take the rake from the pot: every node's rake share is above 0, and the
+  big blind's share falls by some of it but not all (the rest is the small blind's), the same
+  deals and strategies as the unraked build; a raked file saves and loads (f32 and f16, its
+  header naming the rake) and a byte short is refused; raked tables built in parts, on 3
+  threads, are the sequential build's bit for bit (K1 on 7 lanes, 10% uncapped on 16); the
+  raked leaf job gives the one-piece tables, its config names the rake (an unraked one as
+  before), refuses flop starts at a rake, and the same job without the rake is another build;
+  the agent plays legal actions at K1 on raked tables and without tables (every solve's half
+  NashConv finite), and plays otherwise than without the rake; the settings refuse a rate over
+  100%, the preflop search and the value networks at a rake, and tables built at another rake
+  (or none) are refused, by the check and by `SearchAgent::new`; matches and LBR at a raked
+  table are the plain runs bit for bit without a rake, and at K1 the house takes chips and
+  LBR's results change.
 - `../subgame/tests/best_response.rs`: the best-response labels against a brute force over
   every pure strategy of the hand, on small exact games.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every

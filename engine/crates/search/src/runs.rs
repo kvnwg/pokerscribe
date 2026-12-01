@@ -10,7 +10,7 @@ use arena::{run_match, MatchConfig, MatchReport};
 use blueprint::play::Blueprint;
 use blueprint::{lbr_match, Deals};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Card, Config, Deal, State, Street};
+use nlhe::{Card, Config, Deal, Rake, State, Street};
 use serde_json::{json, Map, Value};
 
 use crate::cards::mix;
@@ -72,6 +72,32 @@ pub fn head_to_head_with(
     threads: usize,
     shared_randomness: bool,
 ) -> Result<MatchReport, String> {
+    head_to_head_raked(
+        a,
+        b,
+        stack,
+        deals,
+        seed,
+        threads,
+        shared_randomness,
+        format::Rake::NONE,
+    )
+}
+
+/// [`head_to_head_with`] at a raked table (Phase 10): the house takes `rake` from each hand,
+/// and the report has the rake paid beside the results, which are after it. With
+/// [`format::Rake::NONE`] it is [`head_to_head_with`].
+#[allow(clippy::too_many_arguments)]
+pub fn head_to_head_raked(
+    a: Side<'_>,
+    b: Side<'_>,
+    stack: u32,
+    deals: u64,
+    seed: u64,
+    threads: usize,
+    shared_randomness: bool,
+    rake: format::Rake,
+) -> Result<MatchReport, String> {
     let seat = |s: Side<'_>| {
         let strategy = Arc::new(Dyn(s.strategy));
         if s.answers {
@@ -85,6 +111,7 @@ pub fn head_to_head_with(
     config.stack = stack;
     config.threads = threads;
     config.shared_randomness = shared_randomness;
+    config.rake = rake;
     run_match(&config, &agents).map_err(|e| e.to_string())
 }
 
@@ -101,10 +128,40 @@ pub fn lbr_run<B: Bucketer + Sync + Send>(
     hands: u64,
     seed: u64,
 ) -> Result<(Deals, Value), String> {
+    lbr_run_raked(
+        name,
+        agent,
+        searcher,
+        setting,
+        stack,
+        hands,
+        seed,
+        Rake::NONE,
+    )
+}
+
+/// [`lbr_run`] at a raked table (Phase 10): the house takes `rake` (in chips, at blinds 50
+/// and 100) from each hand, what LBR wins is after it, and LBR's values count it. The
+/// summary then names the rake. With [`Rake::NONE`] it is [`lbr_run`].
+#[allow(clippy::too_many_arguments)]
+pub fn lbr_run_raked<B: Bucketer + Sync + Send>(
+    name: &str,
+    agent: Arc<dyn Strategy + Send + Sync>,
+    searcher: Option<&SearchAgent<B>>,
+    setting: &str,
+    stack: u32,
+    hands: u64,
+    seed: u64,
+    rake: Rake,
+) -> Result<(Deals, Value), String> {
     let (paper, lbr_config) = blueprint::gate::lbr_setting(setting)
         .ok_or_else(|| format!("no LBR setting {setting:?}"))?;
+    if !rake.is_valid() {
+        return Err(format!("the rake {rake:?} is not a share of the pot"));
+    }
     let table = lbr::MatchConfig {
         stack,
+        rake,
         ..lbr::MatchConfig::acpc(hands, seed)
     };
     let t0 = Instant::now();
@@ -115,9 +172,13 @@ pub fn lbr_run<B: Bucketer + Sync + Send>(
         Some(a) => solves_by_street(&a.take_records()),
         None => Map::new(),
     };
-    let summary = json!({"agent": name, "setting": setting, "paper": paper, "hands": r.hands,
+    let mut summary = json!({"agent": name, "setting": setting, "paper": paper, "hands": r.hands,
                          "seed": seed, "lbr_bb_per_100": r.bb_per_100, "se": r.std_err,
                          "seconds": seconds, "solves": solves});
+    if !rake.is_none() {
+        summary["rake"] = json!({"basis_points": rake.basis_points, "cap": rake.cap,
+                                 "no_flop_no_drop": rake.no_flop_no_drop});
+    }
     Ok((deals, summary))
 }
 

@@ -612,6 +612,7 @@ dependencies = [
  "blueprint",
  "cfr",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "rayon",

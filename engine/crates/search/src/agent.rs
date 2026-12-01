@@ -193,6 +193,9 @@ impl SearchAgent<Arc<Buckets>> {
         leaf: Option<&Path>,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
+        settings
+            .check_rake()
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
         // With a value network at the flop's leaves the turn tables are never read.
         let by_net = settings.leaf_source != LeafSource::Tables;
         let leaf = match leaf {
@@ -259,6 +262,7 @@ fn load_tables(
     };
     let header = LeafTables::read_header(path)?;
     crate::solve::check_lanes(header.lanes, settings.leaf_choice).map_err(bad)?;
+    crate::solve::check_table_rake(&header, &settings.rake).map_err(bad)?;
     if header.start != start {
         return Err(bad(format!(
             "these are {} tables, not {} tables",
@@ -282,8 +286,14 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         leaf: Option<Arc<LeafTables>>,
         settings: Settings,
     ) -> SearchAgent<B> {
+        if let Err(e) = settings.check_rake() {
+            panic!("{e}");
+        }
         if let Some(tables) = &leaf {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.leaf_choice) {
+                panic!("{e}");
+            }
+            if let Err(e) = crate::solve::check_table_rake(&tables.header, &settings.rake) {
                 panic!("{e}");
             }
             assert_eq!(

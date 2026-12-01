@@ -314,6 +314,7 @@ impl DataConfig {
             part_nodes: self.leaf.part_nodes,
             out: None,
             start: Default::default(),
+            rake: Default::default(),
         }
     }
 

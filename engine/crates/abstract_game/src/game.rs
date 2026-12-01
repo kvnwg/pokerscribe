@@ -133,6 +133,18 @@ impl GameConfig {
         Ok((rules, state))
     }
 
+    /// This game's betting tree with the house taking `rake` in place of the config's: the
+    /// same decision points and actions, numbered the same, and payoffs net of `rake`
+    /// (Phase 10: the search's leaf values at a table raked otherwise than the game a
+    /// blueprint was trained in).
+    pub fn tree_with_rake(&self, rake: &Rake) -> Result<BettingTree, BuildError> {
+        if !rake.is_valid() {
+            return Err(BuildError::Rake(*rake));
+        }
+        let (_, root) = self.root()?;
+        Ok(BettingTree::build_raked(&root, &self.menus, rake))
+    }
+
     /// The size of this game's betting tree, counted without building it. Works for
     /// menus far too big to train.
     pub fn tree_size(&self) -> Result<TreeSize, BuildError> {
@@ -162,7 +174,9 @@ impl fmt::Display for BuildError {
         match self {
             BuildError::Rules(e) => write!(f, "{e}"),
             BuildError::Menu(e) => write!(f, "{e}"),
-            BuildError::Rake(r) => write!(f, "a rake of {} basis points is over 100%", r.basis_points),
+            BuildError::Rake(r) => {
+                write!(f, "a rake of {} basis points is over 100%", r.basis_points)
+            }
             BuildError::NoDecision => write!(f, "the blinds put everyone all in"),
             BuildError::TooLarge { decisions, limit } => write!(
                 f,
