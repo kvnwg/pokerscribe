@@ -23,20 +23,169 @@ use std::time::Instant;
 
 use rayon::prelude::*;
 
-use crate::exploit::{exploitability_share, strategy_value, Policy, Strategy};
+use crate::exploit::{exploitability_share, strategy_values, Policy, Strategy};
 use crate::game::Game;
-use crate::spot::OOP;
 use crate::tree::{NodeId, NodeKind};
 
 pub const DCFR_ALPHA: f64 = 1.5;
 pub const DCFR_BETA: f64 = 0.0;
 pub const DCFR_GAMMA: f64 = 2.0;
 
-/// What the solver keeps for one decision node, both laid out `[combo][action]`.
+/// The rule that updates the regrets and weighs each iteration in the average strategy
+/// (A3(b) of `docs/research/IDEAS.md`). Every rule keeps the players' updates in turn and
+/// hands back the average strategy (or the last iteration's, `Play::Final`). The default is
+/// [`Method::DCFR`], the solver as it always was; the others are switches, off until judged.
+///
+/// - `alpha`: before iteration `t` adds its regrets, old positive regrets are multiplied
+///   by `(t-1)^alpha / ((t-1)^alpha + 1)`. `None` keeps them whole.
+/// - `beta`: the same for old negative regrets (only without `floor`, where there are any).
+/// - `gamma`: iteration `t` weighs `t^gamma` in the average strategy.
+/// - `floor`: regrets are floored at 0 after every update, as in CFR+.
+/// - `predictive`: the strategy played is regret matching on the regrets plus a prediction
+///   of the next iteration's regrets, the last iteration's instantaneous regrets
+///   (predictive regret matching, Farina, Kroer and Sandholm 2021). Costs one more array
+///   the size of the regrets.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Method {
+    pub alpha: Option<f64>,
+    pub beta: Option<f64>,
+    pub gamma: f64,
+    pub floor: bool,
+    pub predictive: bool,
+}
+
+impl Method {
+    /// Discounted CFR (Brown and Sandholm 2019) with alpha 1.5, beta 0, gamma 2: the
+    /// default, as `app/solver/cfr.py`.
+    pub const DCFR: Method = Method {
+        alpha: Some(DCFR_ALPHA),
+        beta: Some(DCFR_BETA),
+        gamma: DCFR_GAMMA,
+        floor: false,
+        predictive: false,
+    };
+    /// DCFR+ (AutoCFR, Xu et al. 2022): DCFR's discount of positive regrets, regrets
+    /// floored at 0, iteration `t` weighing `t^4`.
+    pub const DCFR_PLUS: Method = Method {
+        alpha: Some(1.5),
+        beta: None,
+        gamma: 4.0,
+        floor: true,
+        predictive: false,
+    };
+    /// Predictive CFR+ (Farina, Kroer and Sandholm 2021): regrets floored at 0, no
+    /// discount, predictive regret matching, quadratic averaging.
+    pub const PCFR_PLUS: Method = Method {
+        alpha: None,
+        beta: None,
+        gamma: 2.0,
+        floor: true,
+        predictive: true,
+    };
+    /// PDCFR+ (Xu et al. 2024): PCFR+ with a discount of positive regrets, alpha 2.3 and
+    /// gamma 5.
+    pub const PDCFR_PLUS: Method = Method {
+        alpha: Some(2.3),
+        beta: None,
+        gamma: 5.0,
+        floor: true,
+        predictive: true,
+    };
+
+    /// A rule by name, `dcfr`, `dcfr+`, `pcfr+` or `pdcfr+`, optionally followed by
+    /// parameters that replace the named rule's: `dcfr+:alpha=2,gamma=3`, `pcfr+:alpha=1.5`
+    /// (`alpha=none` for no discount).
+    pub fn named(text: &str) -> Result<Method, String> {
+        let (name, params) = match text.split_once(':') {
+            Some((n, p)) => (n, Some(p)),
+            None => (text, None),
+        };
+        let mut m = match name {
+            "dcfr" => Method::DCFR,
+            "dcfr+" => Method::DCFR_PLUS,
+            "pcfr+" => Method::PCFR_PLUS,
+            "pdcfr+" => Method::PDCFR_PLUS,
+            _ => return Err(format!("unknown method {name:?}: dcfr, dcfr+, pcfr+ or pdcfr+")),
+        };
+        for param in params.into_iter().flat_map(|p| p.split(',')) {
+            let (key, value) = param
+                .split_once('=')
+                .ok_or_else(|| format!("{param:?}: give a parameter as name=value"))?;
+            let number = |v: &str| -> Result<Option<f64>, String> {
+                if v == "none" {
+                    return Ok(None);
+                }
+                match v.parse::<f64>() {
+                    Ok(x) if x.is_finite() && x >= 0.0 => Ok(Some(x)),
+                    _ => Err(format!("{key}={v:?}: a number, 0 or more, or none")),
+                }
+            };
+            match key {
+                "alpha" => m.alpha = number(value)?,
+                "beta" => m.beta = number(value)?,
+                "gamma" => {
+                    m.gamma = number(value)?.ok_or_else(|| "gamma needs a number".to_string())?
+                }
+                _ => return Err(format!("unknown parameter {key:?}: alpha, beta or gamma")),
+            }
+        }
+        Ok(m)
+    }
+
+    /// The family's name: `dcfr`, `dcfr+`, `pcfr+` or `pdcfr+` (the parameters aside).
+    pub fn family(&self) -> &'static str {
+        match (self.floor, self.predictive, self.alpha.is_some()) {
+            (false, _, _) => "dcfr",
+            (true, false, _) => "dcfr+",
+            (true, true, false) => "pcfr+",
+            (true, true, true) => "pdcfr+",
+        }
+    }
+
+    /// What old (positive, negative) regrets are multiplied by on iteration `t` (both 1 on
+    /// the first iteration). For the default this is the arithmetic the solver always did.
+    fn keep(&self, iteration: u32) -> (f64, f64) {
+        if iteration <= 1 {
+            return (1.0, 1.0);
+        }
+        let s = (iteration - 1) as f64;
+        let discount = |e: Option<f64>| match e {
+            Some(e) => {
+                let a = s.powf(e);
+                a / (a + 1.0)
+            }
+            None => 1.0,
+        };
+        (discount(self.alpha), discount(self.beta))
+    }
+}
+
+impl Default for Method {
+    fn default() -> Method {
+        Method::DCFR
+    }
+}
+
+/// What the solver keeps for one decision node, all laid out `[combo][action]`.
+/// `prediction` (the last iteration's instantaneous regrets) is empty unless the method
+/// is predictive.
 #[derive(Clone, Debug, Default)]
 struct NodeData {
     regret: Vec<f64>,
     strategy_sum: Vec<f64>,
+    prediction: Vec<f64>,
+}
+
+impl NodeData {
+    /// The current strategy at the node: regret matching on the regrets, plus the
+    /// prediction for a predictive method.
+    fn current(&self, k: usize, out: &mut [f64]) {
+        if self.prediction.is_empty() {
+            regret_match(&self.regret, k, out);
+        } else {
+            regret_match_predicted(&self.regret, &self.prediction, k, out);
+        }
+    }
 }
 
 /// Work space for one level of the walk.
@@ -84,6 +233,27 @@ fn regret_match(regret: &[f64], k: usize, out: &mut [f64]) {
     }
 }
 
+/// Predictive regret matching: [`regret_match`] on `regret + prediction`.
+fn regret_match_predicted(regret: &[f64], prediction: &[f64], k: usize, out: &mut [f64]) {
+    let even = 1.0 / k as f64;
+    for ((r, m), s) in regret
+        .chunks_exact(k)
+        .zip(prediction.chunks_exact(k))
+        .zip(out.chunks_exact_mut(k))
+    {
+        let mut total = 0.0;
+        for ((x, p), y) in r.iter().zip(m).zip(s.iter_mut()) {
+            *y = (x + p).max(0.0);
+            total += *y;
+        }
+        if total > 0.0 {
+            s.iter_mut().for_each(|y| *y /= total);
+        } else {
+            s.fill(even);
+        }
+    }
+}
+
 /// What is known at one chance node between the steps of a parallel update.
 #[derive(Clone, Debug, Default)]
 struct Dealt {
@@ -111,6 +281,8 @@ struct Update<'a> {
     /// What old positive and negative regrets are multiplied by (1 on the first iteration).
     keep_positive: f64,
     keep_negative: f64,
+    /// Floor regrets at 0 after the update (the CFR+ family).
+    floor: bool,
     /// Levels of work space a river branch needs.
     river_depth: usize,
 }
@@ -153,7 +325,7 @@ impl Update<'_> {
                 let frozen = game.frozen_at(id);
                 match frozen {
                     Some(fixed) => sigma.copy_from_slice(fixed),
-                    None => regret_match(&me.regret, k, sigma),
+                    None => me.current(k, sigma),
                 }
                 // where a child's subtree sits in `below`
                 let slice = |child: NodeId| {
@@ -190,8 +362,12 @@ impl Update<'_> {
                         }
                         return;
                     }
-                    let regret = &mut me.regret;
-                    let strategy_sum = &mut me.strategy_sum;
+                    let NodeData {
+                        regret,
+                        strategy_sum,
+                        prediction,
+                    } = me;
+                    let predictive = !prediction.is_empty();
                     for h in 0..n {
                         let row = h * k;
                         let mut v = 0.0;
@@ -200,16 +376,33 @@ impl Update<'_> {
                         }
                         out[h] = v;
                         let w = self.weight * own_reach[h];
-                        for a in 0..k {
-                            let i = row + a;
-                            strategy_sum[i] += w * sigma[i];
-                            let r = regret[i];
-                            let kept = r * if r > 0.0 {
-                                self.keep_positive
-                            } else {
-                                self.keep_negative
-                            };
-                            regret[i] = kept + (action_values[a * n + h] - v);
+                        if !self.floor {
+                            // Discounted CFR: the solver as it always was.
+                            for a in 0..k {
+                                let i = row + a;
+                                strategy_sum[i] += w * sigma[i];
+                                let r = regret[i];
+                                let kept = r * if r > 0.0 {
+                                    self.keep_positive
+                                } else {
+                                    self.keep_negative
+                                };
+                                regret[i] = kept + (action_values[a * n + h] - v);
+                                if predictive {
+                                    prediction[i] = action_values[a * n + h] - v;
+                                }
+                            }
+                        } else {
+                            // The CFR+ family: regrets are never negative.
+                            for a in 0..k {
+                                let i = row + a;
+                                strategy_sum[i] += w * sigma[i];
+                                let instant = action_values[a * n + h] - v;
+                                regret[i] = (regret[i] * self.keep_positive + instant).max(0.0);
+                                if predictive {
+                                    prediction[i] = instant;
+                                }
+                            }
                         }
                     }
                 } else {
@@ -376,10 +569,17 @@ pub struct Solver<'a> {
     pub iterations: u32,
     /// Walk the river cards of a turn spot on the current rayon pool.
     pub parallel: bool,
+    method: Method,
 }
 
 impl<'a> Solver<'a> {
+    /// A solver with the default method, Discounted CFR.
     pub fn new(game: &'a Game) -> Solver<'a> {
+        Solver::with_method(game, Method::default())
+    }
+
+    /// A solver with the update rule `method`.
+    pub fn with_method(game: &'a Game, method: Method) -> Solver<'a> {
         let data = game
             .tree
             .nodes
@@ -390,6 +590,11 @@ impl<'a> Solver<'a> {
                     NodeData {
                         regret: vec![0.0; len],
                         strategy_sum: vec![0.0; len],
+                        prediction: if method.predictive {
+                            vec![0.0; len]
+                        } else {
+                            Vec::new()
+                        },
                     }
                 }
                 None => NodeData::default(),
@@ -406,6 +611,7 @@ impl<'a> Solver<'a> {
             depth,
             iterations: 0,
             parallel: false,
+            method,
         }
     }
 
@@ -413,24 +619,24 @@ impl<'a> Solver<'a> {
         self.game
     }
 
+    pub fn method(&self) -> Method {
+        self.method
+    }
+
     /// One iteration: OOP's update, then IP's against OOP's new strategy.
     pub fn iterate(&mut self) {
         self.iterations += 1;
         let t = self.iterations as f64;
-        let (keep_positive, keep_negative) = if self.iterations > 1 {
-            let (a, b) = ((t - 1.0).powf(DCFR_ALPHA), (t - 1.0).powf(DCFR_BETA));
-            (a / (a + 1.0), b / (b + 1.0))
-        } else {
-            (1.0, 1.0)
-        };
+        let (keep_positive, keep_negative) = self.method.keep(self.iterations);
         let game = self.game;
         for player in 0..2 {
             let update = Update {
                 game,
                 player,
-                weight: t.powf(DCFR_GAMMA),
+                weight: t.powf(self.method.gamma),
                 keep_positive,
                 keep_negative,
+                floor: self.method.floor,
                 river_depth: self.depth, // a river branch is never deeper than the whole tree
             };
             let opp_reach = &game.weights[1 - player];
@@ -506,7 +712,7 @@ impl<'a> Solver<'a> {
                     let mut out = vec![0.0; self.data[id].regret.len()];
                     match self.game.frozen_at(id) {
                         Some(fixed) => out.copy_from_slice(fixed),
-                        None => regret_match(&self.data[id].regret, node.actions().len(), &mut out),
+                        None => self.data[id].current(node.actions().len(), &mut out),
                     }
                     out
                 }
@@ -516,15 +722,15 @@ impl<'a> Solver<'a> {
         Strategy { probs }
     }
 
-    /// Exploitability of the average strategy, as a share of the pot.
+    /// Exploitability of the average strategy, as a share of the pot (with a rake, half its
+    /// NashConv: `exploit.rs`).
     pub fn exploitability(&self) -> f64 {
         exploitability_share(self.game, self, self.parallel)
     }
 
     /// What (OOP, IP) win, in chips per hand, when both play the average strategy.
     pub fn values(&self) -> [f64; 2] {
-        let oop = strategy_value(self.game, self, OOP, self.parallel);
-        [oop, self.game.spot.pot - oop]
+        strategy_values(self.game, self, self.parallel)
     }
 }
 
@@ -537,7 +743,7 @@ impl Policy for Solver<'_> {
         }
         let data = &self.data[node];
         let k = self.game.tree.nodes[node].actions().len();
-        regret_match(&data.regret, k, out);
+        data.current(k, out);
         for (sum, s) in data
             .strategy_sum
             .chunks_exact(k)
@@ -573,6 +779,8 @@ pub struct SolveConfig {
     pub time_ms: Option<f64>,
     /// Threads for the river cards of a turn spot. 1 walks them one after another.
     pub threads: usize,
+    /// The update rule; Discounted CFR by default.
+    pub method: Method,
 }
 
 impl Default for SolveConfig {
@@ -582,6 +790,7 @@ impl Default for SolveConfig {
             max_iterations: Some(10_000),
             time_ms: None,
             threads: 1,
+            method: Method::DCFR,
         }
     }
 }
@@ -595,14 +804,25 @@ pub struct Solution {
     /// From the start of the solve to the finished strategy, the solver's own tables and
     /// every exploitability check included.
     pub elapsed_ms: f64,
-    /// Exploitability of `strategy`, as a share of the pot.
+    /// Exploitability of `strategy`, as a share of the pot. With a rake, half its NashConv
+    /// ([`Solution::nash_conv`]): the same measure, as a zero-sum game's NashConv is twice
+    /// its exploitability.
     pub exploitability: f64,
     /// (iteration, exploitability in percent of the pot) at every check.
     pub trace: Vec<(u32, f64)>,
     /// The exploitability is at or under the target.
     pub converged: bool,
-    /// What (OOP, IP) win, in chips per hand, when both play `strategy`.
+    /// What (OOP, IP) win, in chips per hand, when both play `strategy`. They add up to the
+    /// pot less the rake the strategy pays.
     pub values: [f64; 2],
+}
+
+impl Solution {
+    /// NashConv of `strategy` as a share of the pot: the sum of both players' best-response
+    /// gains, twice `exploitability`.
+    pub fn nash_conv(&self) -> f64 {
+        2.0 * self.exploitability
+    }
 }
 
 /// The first iteration the exploitability is checked on, and how the gap to the next
@@ -645,7 +865,7 @@ pub fn solve_as(game: &Game, config: &SolveConfig, play: Play) -> Solution {
 fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> Solution {
     let start = Instant::now();
     let ms = |since: Instant| since.elapsed().as_secs_f64() * 1000.0;
-    let mut solver = Solver::new(game);
+    let mut solver = Solver::with_method(game, config.method);
     solver.parallel = parallel;
     let target = config.target_exploitability;
     let mut trace = Vec::new();
@@ -683,7 +903,7 @@ fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> 
         let strategy = solver.current();
         let exploitability = exploitability_share(game, &strategy, parallel);
         trace.push((solver.iterations, 100.0 * exploitability));
-        let oop = strategy_value(game, &strategy, OOP, parallel);
+        let values = strategy_values(game, &strategy, parallel);
         return Solution {
             strategy,
             iterations: solver.iterations,
@@ -691,7 +911,7 @@ fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> 
             exploitability,
             trace,
             converged: target > 0.0 && exploitability <= target,
-            values: [oop, game.spot.pot - oop],
+            values,
         };
     }
     let exploitability = last.unwrap_or_else(|| {
@@ -709,5 +929,103 @@ fn solve_here(game: &Game, config: &SolveConfig, parallel: bool, play: Play) -> 
         trace,
         converged: target > 0.0 && exploitability <= target,
         values: solver.values(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::tests::wide_spot;
+
+    #[test]
+    fn methods_are_read_by_name_with_their_parameters() {
+        assert_eq!(Method::named("dcfr"), Ok(Method::DCFR));
+        assert_eq!(Method::default(), Method::DCFR);
+        assert_eq!(Method::named("dcfr+"), Ok(Method::DCFR_PLUS));
+        assert_eq!(Method::named("pcfr+"), Ok(Method::PCFR_PLUS));
+        assert_eq!(Method::named("pdcfr+"), Ok(Method::PDCFR_PLUS));
+        let m = Method::named("dcfr+:alpha=2,gamma=3").unwrap();
+        assert_eq!((m.alpha, m.gamma, m.floor), (Some(2.0), 3.0, true));
+        assert_eq!(Method::named("pdcfr+:alpha=none").unwrap().family(), "pcfr+");
+        assert_eq!(Method::named("pcfr+:alpha=1").unwrap().family(), "pdcfr+");
+        for (m, family) in [
+            (Method::DCFR, "dcfr"),
+            (Method::DCFR_PLUS, "dcfr+"),
+            (Method::PCFR_PLUS, "pcfr+"),
+            (Method::PDCFR_PLUS, "pdcfr+"),
+        ] {
+            assert_eq!(m.family(), family);
+        }
+        for bad in ["cfr", "dcfr+:alpha", "dcfr:gamma=none", "dcfr:alpha=-1", "dcfr:delta=1"] {
+            assert!(Method::named(bad).is_err(), "{bad}");
+        }
+    }
+
+    /// The default's discounts are the arithmetic the solver always did.
+    #[test]
+    fn the_default_discounts_are_the_old_ones_bit_for_bit() {
+        for iteration in 1..=20_000u32 {
+            let t = iteration as f64;
+            let old = if iteration > 1 {
+                let (a, b) = ((t - 1.0).powf(DCFR_ALPHA), (t - 1.0).powf(DCFR_BETA));
+                (a / (a + 1.0), b / (b + 1.0))
+            } else {
+                (1.0, 1.0)
+            };
+            let new = Method::DCFR.keep(iteration);
+            assert_eq!(old.0.to_bits(), new.0.to_bits(), "{iteration}");
+            assert_eq!(old.1.to_bits(), new.1.to_bits(), "{iteration}");
+        }
+        assert_eq!(Method::PCFR_PLUS.keep(50), (1.0, 1.0));
+    }
+
+    /// The CFR+ family never holds a negative regret, plain DCFR does; a predictive rule
+    /// keeps the last iteration's instantaneous regrets and plays on them.
+    #[test]
+    fn floored_rules_hold_no_negative_regret_and_predictive_ones_play_on_the_prediction() {
+        for street in ["river", "turn"] {
+            let game = Game::new(wide_spot(street)).unwrap();
+            for method in [
+                Method::DCFR,
+                Method::DCFR_PLUS,
+                Method::PCFR_PLUS,
+                Method::PDCFR_PLUS,
+            ] {
+                let mut solver = Solver::with_method(&game, method);
+                for _ in 0..12 {
+                    solver.iterate();
+                }
+                let regrets = solver.data.iter().flat_map(|d| d.regret.iter());
+                let negative = regrets.filter(|&&r| r < 0.0).count();
+                assert_eq!(negative == 0, method.floor, "{street} {method:?}");
+                let predicted = solver
+                    .data
+                    .iter()
+                    .filter(|d| !d.regret.is_empty())
+                    .all(|d| d.prediction.len() == d.regret.len());
+                assert_eq!(predicted, method.predictive, "{street} {method:?}");
+                // the current strategy is regret matching on regret + prediction
+                let current = solver.current();
+                for (id, node) in game.tree.nodes.iter().enumerate() {
+                    let Some(_) = node.player() else { continue };
+                    let d = &solver.data[id];
+                    let mut want = vec![0.0; d.regret.len()];
+                    if method.predictive {
+                        let sum: Vec<f64> =
+                            d.regret.iter().zip(&d.prediction).map(|(r, m)| r + m).collect();
+                        regret_match(&sum, node.actions().len(), &mut want);
+                    } else {
+                        regret_match(&d.regret, node.actions().len(), &mut want);
+                    }
+                    assert_eq!(current.probs[id], want, "{street} {method:?}");
+                }
+                // and the exploitability falls
+                let early = solver.exploitability();
+                for _ in 0..100 {
+                    solver.iterate();
+                }
+                assert!(solver.exploitability() < early, "{street} {method:?}");
+            }
+        }
     }
 }

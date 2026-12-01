@@ -7,7 +7,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use nlhe::{Action, Card, HandRanker, State, Street};
+use nlhe::{Action, Card, HandRanker, Rake, State, Street};
 
 use crate::menu::Menus;
 
@@ -102,8 +102,9 @@ impl HandRanker for Fixed {
     }
 }
 
-/// The payoffs of a finished hand for each showdown result, from `nlhe`.
-fn payoff_of(state: &State) -> Payoff {
+/// The payoffs of a finished hand for each showdown result, from `nlhe`, with the house
+/// taking `rake`.
+fn payoff_of(state: &State, rake: &Rake) -> Payoff {
     let mut chips = [[0i64; 2]; 3];
     let results = [Showdown::SmallBlind, Showdown::Tie, Showdown::BigBlind];
     for (row, result) in chips.iter_mut().zip(results) {
@@ -111,7 +112,9 @@ fn payoff_of(state: &State) -> Payoff {
             small_blind_card: state.hole_cards(0)[0],
             result,
         };
-        let won = state.payouts(&ranker).expect("the hand is over");
+        let won = state
+            .raked_payouts(&ranker, rake)
+            .expect("the hand is over");
         *row = [won[0], won[1]];
     }
     Payoff { chips }
@@ -130,11 +133,18 @@ impl BettingTree {
     /// Walks every line of play the menus allow from `root`, a heads-up hand. The tree is
     /// empty when `root` is already over.
     pub fn build(root: &State, menus: &Menus) -> BettingTree {
+        BettingTree::build_raked(root, menus, &Rake::NONE)
+    }
+
+    /// [`BettingTree::build`] with the house taking `rake` at every ending: the same
+    /// decision points and actions, numbered the same, and raked payoffs. With
+    /// [`Rake::NONE`] it is `build`.
+    pub fn build_raked(root: &State, menus: &Menus, rake: &Rake) -> BettingTree {
         assert_eq!(root.num_players(), 2, "the betting tree is heads-up");
         let mut tree = BettingTree::default();
         let mut known = HashMap::new();
         if !root.is_terminal() {
-            tree.grow(root, menus, 0, 0, &mut known);
+            tree.grow(root, menus, rake, 0, 0, &mut known);
         }
         tree
     }
@@ -143,13 +153,14 @@ impl BettingTree {
         &mut self,
         state: &State,
         menus: &Menus,
+        rake: &Rake,
         parent: u32,
         via: u16,
         known: &mut HashMap<Payoff, u32>,
     ) -> u32 {
         let Some(player) = state.current_player() else {
             // The same few payoffs end most lines: keep one copy of each.
-            let payoff = payoff_of(state);
+            let payoff = payoff_of(state, rake);
             let id = *known.entry(payoff).or_insert_with(|| {
                 self.payoffs.push(payoff);
                 (self.payoffs.len() - 1) as u32
@@ -176,7 +187,7 @@ impl BettingTree {
             let mut next = state.clone();
             next.apply(action)
                 .expect("the menus only offer legal actions");
-            self.edges[first + i].target = self.grow(&next, menus, id, i as u16, known);
+            self.edges[first + i].target = self.grow(&next, menus, rake, id, i as u16, known);
         }
         id
     }
@@ -371,9 +382,26 @@ mod tests {
             ),
             (Showdown::BigBlind, Deal::new(&[rags, aces], dry).unwrap()),
         ];
-        for (stack, small_blind, big_blind) in [(700, 50, 100), (37, 1, 2), (64, 3, 7)] {
-            let config = Config::new(&[stack, stack], small_blind, big_blind, 0, 0).unwrap();
-            let tree = BettingTree::build(&State::from_seed(&config, 5), &Menus::small());
+        // Plain, then with antes and the rake (Phase 10).
+        let k1 = Rake::new(500, Some(300), true);
+        let games = [
+            (700, 50, 100, 0, Rake::NONE),
+            (37, 1, 2, 0, Rake::NONE),
+            (64, 3, 7, 0, Rake::NONE),
+            (700, 50, 100, 0, k1),
+            (700, 50, 100, 10, k1),
+            (64, 3, 7, 2, Rake::new(1_000, None, false)),
+            (37, 1, 2, 1, Rake::new(333, Some(2), false)),
+        ];
+        for (stack, small_blind, big_blind, ante, rake) in games {
+            let config = Config::new(&[stack, stack], small_blind, big_blind, ante, 0).unwrap();
+            let root = State::from_seed(&config, 5);
+            let tree = BettingTree::build_raked(&root, &Menus::small(), &rake);
+            if rake.is_none() {
+                let plain = BettingTree::build(&root, &Menus::small());
+                assert_eq!(tree.payoffs(), plain.payoffs());
+                assert_eq!(tree.len(), plain.len());
+            }
             let mut endings = 0;
             for id in 0..tree.len() as u32 {
                 for edge in tree.edges(id) {
@@ -384,7 +412,7 @@ mod tests {
                             hand.apply(action).unwrap();
                         }
                         hand.apply(edge.action).unwrap();
-                        let paid = hand.payouts(&BruteForceRanker).unwrap();
+                        let paid = hand.raked_payouts(&BruteForceRanker, &rake).unwrap();
                         assert_eq!(tree.payoff(p).chips[*result as usize], paid[..2]);
                     }
                     endings += 1;
@@ -393,6 +421,13 @@ mod tests {
             assert!(endings > 300);
             // Few different payoffs for many endings.
             assert!(tree.payoffs().len() * 4 < endings);
+            if !rake.is_none() {
+                // The rake shows: some payoffs sum to less than nothing.
+                assert!(tree
+                    .payoffs()
+                    .iter()
+                    .any(|p| p.chips.iter().any(|c| c[0] + c[1] < 0)));
+            }
         }
     }
 }

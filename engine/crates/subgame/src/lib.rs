@@ -29,7 +29,8 @@
 //! | [`tree`] | The betting tree: the format's size rules, and the river card on turn spots. |
 //! | [`game`] | Ranges as combo weight vectors, exact card removal, sorted showdowns. |
 //! | [`cfr`] | Discounted CFR over all combos, and `solve`. |
-//! | [`exploit`] | Exact best response, strategy values and exploitability. |
+//! | [`exploit`] | Exact best response, strategy values and exploitability (NashConv with a rake). |
+//! | [`rake`] | The rake at a raked table (Phase 10). |
 //! | [`result`] | Writing a RESULT, and reading one (plain or gzipped) as a strategy. |
 //! | [`expected`] | The "expected" checks of a spot. |
 
@@ -40,15 +41,17 @@ pub mod exploit;
 pub mod game;
 pub mod gz;
 pub mod pyfmt;
+pub mod rake;
 pub mod result;
 pub mod sha256;
 pub mod spot;
 pub mod tree;
 
 pub use cards::Combo;
-pub use cfr::{solve, solve_as, Play, Solution, SolveConfig, Solver};
+pub use cfr::{solve, solve_as, Method, Play, Solution, SolveConfig, Solver};
 pub use exploit::{exploitability, Exploitability, Policy, Strategy};
 pub use game::Game;
+pub use rake::Rake;
 pub use result::{NodeRecord, ResultFile};
 pub use spot::{Spot, SpotError, Street, IP, OOP, PLAYER_NAMES};
 pub use tree::{Action, Node, NodeId, NodeKind, Tree};

@@ -18,6 +18,7 @@
 //! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
 //!                       [--shared-randomness on|off] [--out FILE]
+//! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -50,6 +51,15 @@
 //! files against each other in the arena (six-max duplicate with AIVAT, as the Phase 8 gate
 //! does), for a machine that has this binary and no Python.
 //!
+//! `lbr` and `table-match` play at a table with no rake and no ante: a strategy file trained
+//! with a rake or an ante (Phase 10) is refused there unless `--any-rake 1` or `--any-ante 1`
+//! asks for it (`blueprint::check_rake`, `blueprint::check_ante`). `gate` plays LBR at each
+//! spec's rake and refuses a spec with an ante (`blueprint::gate::lbr_table`).
+//!
+//! `post-process` writes a table strategy file thresholded (actions under T dropped, the rest
+//! renormalized) or purified (the most likely action only), for Phase 8's check A5
+//! (`blueprint::post`).
+//!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
 //! tables (`--tables`, or the directory the spec names).
@@ -64,7 +74,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
-use abstract_game::{count_table, table_root, uniform_traversal, GameConfig, TableGame};
+use abstract_game::{
+    count_table, table_root, table_root_with_ante, uniform_traversal, GameConfig, TableGame,
+    TableRules,
+};
 use blueprint::{
     build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, Blueprint, Buckets, Deals,
     FileGame, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
@@ -110,6 +123,26 @@ impl Args {
                 .parse()
                 .map_err(|_| format!("--{name}: {v:?} is not a number")),
         }
+    }
+}
+
+/// `--any-rake 1`: a strategy trained with a rake may play in this command's unraked
+/// matches anyway (Phase 10, section 3.2; [`blueprint::check_rake`]).
+fn any_rake(a: &Args) -> Result<bool, String> {
+    match a.num("any-rake", 0u32)? {
+        0 => Ok(false),
+        1 => Ok(true),
+        x => Err(format!("--any-rake: 0 or 1, not {x}")),
+    }
+}
+
+/// `--any-ante 1`: a strategy trained with an ante may play in this command's matches,
+/// which have none, anyway (Phase 10; [`blueprint::check_ante`]).
+fn any_ante(a: &Args) -> Result<bool, String> {
+    match a.num("any-ante", 0u32)? {
+        0 => Ok(false),
+        1 => Ok(true),
+        x => Err(format!("--any-ante: 0 or 1, not {x}")),
     }
 }
 
@@ -312,6 +345,16 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         let blueprint = Blueprint::load(&path, tables.as_deref())
             .map_err(|e| e.to_string())?
             .with_small_bets(small_bets);
+        // LBR's table has no rake.
+        blueprint::check_rake(
+            &blueprint.game().config().rake,
+            &nlhe::Rake::NONE,
+            any_rake(a)?,
+        )
+        .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
+        // Nor an ante.
+        blueprint::check_ante(blueprint.game().config().ante, 0, any_ante(a)?)
+            .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
         let stack_bb = blueprint.game().config().stack / blueprint.game().config().big_blind;
         let header = StrategyFile::load(&path).map_err(|e| e.to_string())?.header;
         measure(
@@ -398,6 +441,8 @@ fn bench(a: &Args) -> Result<(), String> {
             menu: t.menu,
             abstraction: t.abstraction,
             training: t.training,
+            ante: t.ante,
+            rake: t.rake,
         };
         (spec, Some(t.players))
     } else {
@@ -432,9 +477,21 @@ fn bench(a: &Args) -> Result<(), String> {
             }
             Some(n) => {
                 let menus = table_menus(&spec.menu)?;
-                let game = TableGame::new(n, spec.stack_bb, &menus, buckets.clone(), max_decisions)
-                    .map_err(|e| e.to_string())?;
-                let root = table_root(n, spec.stack_bb).map_err(|e| e.to_string())?;
+                let rules = TableRules {
+                    ante: spec.ante,
+                    rake: blueprint::rake_chips(&spec.rake)?,
+                };
+                let game = TableGame::with_rules(
+                    n,
+                    spec.stack_bb,
+                    rules,
+                    &menus,
+                    buckets.clone(),
+                    max_decisions,
+                )
+                .map_err(|e| e.to_string())?;
+                let root =
+                    table_root_with_ante(n, spec.stack_bb, spec.ante).map_err(|e| e.to_string())?;
                 let uniform: f64 = (0..n).map(|p| uniform_traversal(&root, &menus, p)).sum();
                 let table = json!({
                     "players": n,
@@ -1027,6 +1084,52 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// `post-process`: a table strategy file thresholded or purified (`blueprint::post`), written
+/// as a strategy file of the same game with the post-processing in its header. One JSON line:
+/// what changed, over the file and by street.
+fn post_process(a: &Args) -> Result<(), String> {
+    let path = PathBuf::from(a.need("strategy")?);
+    let out = PathBuf::from(a.need("out")?);
+    let how = blueprint::PostProcess::parse(a.need("how")?)?;
+    if fs::canonicalize(&path).ok() == fs::canonicalize(&out).ok() || path == out {
+        return Err("--out must be another file than --strategy".into());
+    }
+    let tables = a.get("tables").map(PathBuf::from);
+    let started = Instant::now();
+    let (_, game, mut file) =
+        blueprint::load_table_file(&path, tables.as_deref()).map_err(|e| e.to_string())?;
+    let layout = file.check_game(&game)?;
+    let loaded = started.elapsed().as_secs_f64();
+    let (all, streets) = file.post_process(&layout, how)?;
+    let bytes = file.save(&out).map_err(|e| e.to_string())?;
+    let by_street: Vec<serde_json::Value> = streets
+        .iter()
+        .zip(["preflop", "flop", "turn", "river"])
+        .map(|(s, name)| {
+            json!({"street": name, "visited": s.visited, "changed": s.changed,
+                   "mean_moved": s.mean_moved()})
+        })
+        .collect();
+    let line = json!({
+        "command": "post-process",
+        "strategy": path,
+        "out": out,
+        "how": how,
+        "bytes": bytes,
+        "iterations": file.header.iterations,
+        "info_sets": file.header.info_sets,
+        "visited": all.visited,
+        "changed": all.changed,
+        "mean_moved": all.mean_moved(),
+        "by_street": by_street,
+        "threads": rayon::current_num_threads(),
+        "load_seconds": loaded,
+        "seconds": started.elapsed().as_secs_f64(),
+        "peak_resident_bytes": peak_resident_bytes(),
+    });
+    append(a.get("log"), &line)
+}
+
 /// `--seat K`: a seat of the table, or every seat when left out.
 fn seat(a: &Args, players: usize) -> Result<Option<usize>, String> {
     a.get("seat")
@@ -1229,6 +1332,16 @@ fn table_match(a: &Args) -> Result<(), String> {
                 let spec = blueprint::TableBlueprint::spec_of(path)
                     .map_err(|e| format!("{}: {e}", path.display()))?
                     .ok_or_else(|| format!("{}: not a table strategy file", path.display()))?;
+                // The match has no rake.
+                blueprint::check_rake(
+                    &blueprint::rake_chips(&spec.rake)?,
+                    &nlhe::Rake::NONE,
+                    any_rake(a)?,
+                )
+                .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
+                // Nor an ante.
+                blueprint::check_ante(spec.ante, 0, any_ante(a)?)
+                    .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
                 let bp = blueprint::TableBlueprint::load(path, tables.as_deref())
                     .map_err(|e| format!("{}: {e}", path.display()))?;
                 loaded.push((path.clone(), Arc::new(bp), spec));
@@ -1334,11 +1447,12 @@ fn main() -> ExitCode {
             "respond" => respond(&a),
             "respond-value" => respond_value(&a),
             "table-match" => table_match(&a),
+            "post-process" => post_process(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),
         None => Err(
             "a command: train, lbr, reference, bench, size, compare, gate, export, \
-                     respond, respond-value, table-match or info"
+                     respond, respond-value, table-match, post-process or info"
                 .into(),
         ),
     };

@@ -667,8 +667,13 @@ leave every agent exactly as today.
 **Not zero-sum.** With rake both players prefer smaller pots a little, so CFR's average is not
 guaranteed to reach an equilibrium. The game is close to zero-sum (at most 3bb a hand leaves the
 table), and NashConv measures how close each solve gets: on the 40 answer-key spots with K1
-added, raked solves must reach the same targets as unraked ones (river 0.5% of the pot, turn 2%,
-read as NashConv), or the raked search is not used.
+added, raked solves must reach the same targets as unraked ones (river 0.5% of the pot, turn 2%),
+or the raked search is not used. **The targets read against NashConv / 2 as a share of the pot,
+never against the raw NashConv** (F0 note 2 below): a solve stops on half its NashConv, which
+is the exploitability as before without a rake, and reports the raw NashConv, twice as large,
+beside it. A target of 1% means NashConv / 2 at 1% (raw NashConv at 2%). The check is judged
+with a big blind of 10 chips of the spot (the spots start with 100 in the pot), with 2 and 20
+reported.
 
 ### 3.3 Search alone, or retrain the blueprint?
 
@@ -951,6 +956,87 @@ Kevin approved the plan with these answers to section 6 (relayed by Manager Fred
 8. **Rule 4**: notes on real players only once Kevin names an environment that authorizes it;
    until then the model, the notes and every test run in the simulator and the arena only.
 9. **HandHQ stays shelved**: M1 runs on our bots only.
+
+## F0 notes (Manager, 1 Dec 2026)
+
+The manager's answers to the questions F0 raised, as built (`engine/crates/*/README.md` has the
+details):
+
+1. **Rounding**: the rake is `min(floor(called pot x rate), cap)` in whole chips, the cap
+   rounded down to a whole chip. With side pots each pot pays in proportion to its size, each
+   share rounded down, and the chips left over come from the main pot (`nlhe::rake`; worked
+   examples in `engine/crates/nlhe/tests/rake.rs`).
+2. **The solver's measure**: raked solves stop on NashConv / 2 as a share of the pot and report
+   the raw NashConv beside it. Every NashConv target in this plan (section 3.2's 0.5% and 2%,
+   and any set later for L1 and L3) reads against NashConv / 2, never against the raw
+   NashConv.
+3. **Section 3.2's check**: judged at a big blind of 10 chips of the spot, 2 and 20 reported, a
+   release-mode test (`engine/crates/subgame/tests/rake.rs`). Passed 1 Dec 2026: the largest
+   NashConv / 2 at a big blind of 10 is 0.191% of the pot on the river and 0.198% on the turn
+   (raw NashConv 0.383% and 0.395%); the table is in `engine/crates/subgame/README.md`.
+4. **Raked leaf tables** keep the expected rake's share per cell beside the shares, twice the
+   values. A raked 200bb search run is estimated at about 62.5 to 69 GB with f32 tables and 40
+   to 47 GB with f16 (Phase 7 peaked at 40.3 GB unraked), so f32 fits the 128 GB
+   c4a-highcpu-64 and stays the default (`engine/crates/search/README.md`, "Rake"). Unraked
+   files and results stay byte-identical, pinned by tests.
+5. **The blueprint takes the rake in F0** (its spec's `rake`, recorded in the file; a raked file
+   is refused at another rake unless asked). The preflop search and value-network leaves are
+   refused under rake, with an error that says so. **Antes, for F4**: antes are whole chips
+   everywhere today (`abstract_game`, `blueprint`, `format`'s levels). When a structure's ante
+   is not a whole number of chips at the game's chip unit (a 12.5% ante with a big blind of
+   100 chips), a finer chip unit is preferred over rounding; F4 decides.
+6. **Stacks** in the arena: equal (the default), per seat, or drawn per deal from a list.
+   Drawn stacks belong to the seats and come from the deal's seed alone, so every replay and
+   seat rotation of a deal starts from the same stacks (tested, heads-up and at 3 and 6 seats).
+
+**Open after F0**: the Python bindings (`engine/crates/py`) take no rake yet, so a match or a
+blueprint run from Python is unraked; they are left for later (no raked strategy file exists
+until a raked blueprint is trained).
+
+## F2 notes (Manager, 1 Dec 2026)
+
+The manager's answers to the questions F2 raised, as built (`engine/crates/oppmodel/README.md`;
+the checks in `runs/phase10/f2/README.md`). Items 1 to 4 depart from sections 1.2 and 1.5.
+
+1. **The class tree is exact Gaussian belief propagation.** Each node keeps A = (I + τ²J)⁻¹
+   (21 numbers) and b = τ²Ah (6 numbers) for the information (J, h) of the hands in its
+   subtree, instead of its own six means and 6 by 6 precision. Still 128 bytes; a read is one
+   6 by 6 product a level; a node passes τ⁻²(I - A) and τ⁻²b up to its parent. Reason: with
+   each node keeping its own block, every node on a decision's path took the full information
+   of each hand, so a hand counted once a level. On the recovery test (8 seeds of 3,000 hands)
+   the error was 1.8 times the tree's (0.25 against 0.14, RMS over the six numbers), and the
+   tree matches the exact one-node reference.
+2. **Forgetting is exponential, not a random walk** (section 1.5, item 4). The information
+   beyond the prior decays by 2^(-1/1000) a hand (a half-life of 1,000 of the player's hands),
+   applied lazily when a node is next updated; n_eff decays by the same factor. Reason: the
+   same effect on a node's weight as the walk's q, it keeps every node's A and b exact under
+   the tree, and it costs nothing at reads.
+3. **The change detector** (section 1.5, item 5): hazard 1/1,000 hands, a 15-hand window,
+   threshold 0.5. The four signals are chained (plays the hand; raises, given it plays; bets
+   or raises first after the flop; folds, given it faced a bet there and did not raise) so
+   they are independent given the rates. A change is declared once, and after a declaration
+   only runs shorter than the window are kept. Reason: taken as they come, one streak counted
+   twice, and at hazard 1/250 a steady player got 13 to 22 false changes in 3,000 hands, each
+   pulling the numbers back toward the prior. The cost: a switcher of 30 hands a style is
+   noted at 27% of its switches within 40 hands (N1).
+4. **Counts for the notes**: 64 bytes a dense node beside the nodes (75 KB heads-up, 141 KB
+   six-max), not in section 1.5's layout and not read by decisions. Reason: the notes quote
+   the player's frequencies and showdowns beside what solid play would do, and a note is
+   written only when what it quotes agrees with θ's direction.
+5. **M1 is judged against B0's three categories**, as section 1.8 says ("a count model like
+   B0's profiles"); counts that also bin raise sizes are reported, not judged.
+6. **The update's bound stays in the checks binary**: `oppmodel bench` checks M2(a)'s bounds
+   and exits with an error when one is exceeded, so F5 sees it at once. Grouping the hands
+   that share every bucket (which would cut the update's tail) waits until it is needed.
+
+**Open after F2**:
+
+- M1 and N1 are provisional (stand-in bots, the 20bb blueprint as σ* and as B): both again on
+  F1's bots and with B.
+- M1's gap to the counts with sizes: 9.5% on the held-out bots, all in the small blind's opening
+  size (every bot opens to 3 or 4 big blinds, the third of four menu sizes, and the tilt has one
+  size number, the plan's risk 4). The fix is a number per menu size at L1 and L2, a later
+  build.
 
 ## 7. Seeds
 

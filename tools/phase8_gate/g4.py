@@ -258,6 +258,12 @@ def passes(fig: Optional[dict], z: float) -> Optional[bool]:
 # --- the job -------------------------------------------------------------------------------------
 
 class Job(Runner):
+    # The bindings' record, the prefix of their artifact and the memory record in D. Phase 8's
+    # checks (tools/phase8_checks/job.py) run these helpers under names of their own.
+    bindings_record = BINDINGS
+    artifact_prefix = PREFIX
+    memory_record = MEMORY
+
     def __init__(self, config: dict, folder: str, *, config_text: str, stages_text: str,
                  python: Optional[str] = None, root: str = ROOT, clock=time.monotonic,
                  tick_seconds: float = 1.0, out=None, err=None):
@@ -297,10 +303,10 @@ class Job(Runner):
                     seconds: float) -> None:
         if least_available is None:
             return
-        mem = read_json(self.dir, MEMORY) or {}
+        mem = read_json(self.dir, self.memory_record) or {}
         mem.setdefault(step, []).append({"least_available_gb": least_available / GB,
                                          "peak_in_use_gb": most_used / GB, "seconds": seconds})
-        write_json(self.dir, MEMORY, mem)
+        write_json(self.dir, self.memory_record, mem)
 
     def run_command(self, cmd: Sequence, step: str, *, env: Dict[str, str], cwd: str) -> tuple:
         """Run ``cmd`` in a process group of its own: (exit code, its output). Its output goes
@@ -346,7 +352,7 @@ class Job(Runner):
                     eof = True
                 elif raw:
                     got.append(raw)
-                    print(f"g4: {step}: {raw.rstrip()}", file=self.err, flush=True)
+                    print(f"{self.label}: {step}: {raw.rstrip()}", file=self.err, flush=True)
                 m = self.meminfo()
                 if m is not None and "available" in m:
                     least = m["available"] if least is None else min(least, m["available"])
@@ -488,12 +494,12 @@ class Job(Runner):
         """The module built here (or before, on this run's first machine), copied to the
         folder every command finds first, and checked to be what they import."""
         b = self.cfg["bindings"]
-        art = os.path.join(self.dir, module_name(self.cfg))
-        rec = read_json(self.dir, BINDINGS)
+        art = os.path.join(self.dir, self.artifact_prefix + b["module"])
+        rec = read_json(self.dir, self.bindings_record)
         if rec is None:
             rec = self.build_bindings(art)
         elif not os.path.exists(art) or sha256_of(art) != rec["sha256"]:
-            raise Refused(f"{module_name(self.cfg)} is not the module built at the first start "
+            raise Refused(f"{os.path.basename(art)} is not the module built at the first start "
                           f"(sha256)")
         self.lib = os.path.join(self.scratch, "lib")
         os.makedirs(self.lib, exist_ok=True)
@@ -549,7 +555,7 @@ class Job(Runner):
                os.path.basename(art), "command": cmd, "cargo_version": version.strip(),
                "source": src, "python": self.python, "python_version": sys.version,
                "wall_seconds": self.clock() - t0}
-        write_json(self.dir, BINDINGS, rec)
+        write_json(self.dir, self.bindings_record, rec)
         self.say(event="step", step="bindings", state="done")
         self.after("bindings")
         return rec

@@ -10,7 +10,7 @@ use arena::{run_match, MatchConfig, MatchReport};
 use blueprint::play::Blueprint;
 use blueprint::{lbr_match, Deals};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Card, Config, Deal, State, Street};
+use nlhe::{Card, Config, Deal, Rake, State, Street};
 use serde_json::{json, Map, Value};
 
 use crate::cards::mix;
@@ -72,6 +72,32 @@ pub fn head_to_head_with(
     threads: usize,
     shared_randomness: bool,
 ) -> Result<MatchReport, String> {
+    head_to_head_raked(
+        a,
+        b,
+        stack,
+        deals,
+        seed,
+        threads,
+        shared_randomness,
+        format::Rake::NONE,
+    )
+}
+
+/// [`head_to_head_with`] at a raked table (Phase 10): the house takes `rake` from each hand,
+/// and the report has the rake paid beside the results, which are after it. With
+/// [`format::Rake::NONE`] it is [`head_to_head_with`].
+#[allow(clippy::too_many_arguments)]
+pub fn head_to_head_raked(
+    a: Side<'_>,
+    b: Side<'_>,
+    stack: u32,
+    deals: u64,
+    seed: u64,
+    threads: usize,
+    shared_randomness: bool,
+    rake: format::Rake,
+) -> Result<MatchReport, String> {
     let seat = |s: Side<'_>| {
         let strategy = Arc::new(Dyn(s.strategy));
         if s.answers {
@@ -85,6 +111,7 @@ pub fn head_to_head_with(
     config.stack = stack;
     config.threads = threads;
     config.shared_randomness = shared_randomness;
+    config.rake = rake;
     run_match(&config, &agents).map_err(|e| e.to_string())
 }
 
@@ -101,10 +128,40 @@ pub fn lbr_run<B: Bucketer + Sync + Send>(
     hands: u64,
     seed: u64,
 ) -> Result<(Deals, Value), String> {
+    lbr_run_raked(
+        name,
+        agent,
+        searcher,
+        setting,
+        stack,
+        hands,
+        seed,
+        Rake::NONE,
+    )
+}
+
+/// [`lbr_run`] at a raked table (Phase 10): the house takes `rake` (in chips, at blinds 50
+/// and 100) from each hand, what LBR wins is after it, and LBR's values count it. The
+/// summary then names the rake. With [`Rake::NONE`] it is [`lbr_run`].
+#[allow(clippy::too_many_arguments)]
+pub fn lbr_run_raked<B: Bucketer + Sync + Send>(
+    name: &str,
+    agent: Arc<dyn Strategy + Send + Sync>,
+    searcher: Option<&SearchAgent<B>>,
+    setting: &str,
+    stack: u32,
+    hands: u64,
+    seed: u64,
+    rake: Rake,
+) -> Result<(Deals, Value), String> {
     let (paper, lbr_config) = blueprint::gate::lbr_setting(setting)
         .ok_or_else(|| format!("no LBR setting {setting:?}"))?;
+    if !rake.is_valid() {
+        return Err(format!("the rake {rake:?} is not a share of the pot"));
+    }
     let table = lbr::MatchConfig {
         stack,
+        rake,
         ..lbr::MatchConfig::acpc(hands, seed)
     };
     let t0 = Instant::now();
@@ -115,9 +172,13 @@ pub fn lbr_run<B: Bucketer + Sync + Send>(
         Some(a) => solves_by_street(&a.take_records()),
         None => Map::new(),
     };
-    let summary = json!({"agent": name, "setting": setting, "paper": paper, "hands": r.hands,
+    let mut summary = json!({"agent": name, "setting": setting, "paper": paper, "hands": r.hands,
                          "seed": seed, "lbr_bb_per_100": r.bb_per_100, "se": r.std_err,
                          "seconds": seconds, "solves": solves});
+    if !rake.is_none() {
+        summary["rake"] = json!({"basis_points": rake.basis_points, "cap": rake.cap,
+                                 "no_flop_no_drop": rake.no_flop_no_drop});
+    }
     Ok((deals, summary))
 }
 
@@ -141,6 +202,15 @@ pub fn solves_by_street(records: &[crate::SolveRecord]) -> Map<String, Value> {
             entry["mean_exploitability"] =
                 json!(of.iter().map(|r| r.exploitability).sum::<f64>() / n);
         }
+        // At a raked table (Phase 10) every street reports the solves' stop, NashConv / 2,
+        // and the raw NashConv beside it, both as shares of the pot. Without a rake the
+        // entries are as before.
+        if !of.is_empty() && of.iter().any(|r| r.raked) {
+            let n = of.len() as f64;
+            entry["mean_exploitability"] =
+                json!(of.iter().map(|r| r.exploitability).sum::<f64>() / n);
+            entry["mean_nash_conv"] = json!(of.iter().map(|r| r.nash_conv).sum::<f64>() / n);
+        }
         solves.insert(street_name(street).into(), entry);
     }
     solves
@@ -153,6 +223,17 @@ pub fn compare(a: &Deals, b: &Deals) -> Result<Value, String> {
     Ok(json!({"a_bb_per_100": ra.bb_per_100, "a_se": ra.std_err,
               "b_bb_per_100": rb.bb_per_100, "b_se": rb.std_err, "a_minus_b": diff, "se": se,
               "z": if se > 0.0 { diff / se } else { 0.0 }}))
+}
+
+/// Whether `bp` may play a job's hands, which are played without a rake or an ante (the
+/// plan job's matches and LBR, the value data job's searches and matches): a blueprint
+/// trained with either is refused, with the reason (Phase 10, `blueprint::check_rake` and
+/// `blueprint::check_ante`, never asked).
+pub fn check_plain_table<B: Bucketer>(bp: &Blueprint<B>) -> Result<(), String> {
+    let config = bp.game().config();
+    blueprint::check_rake(&config.rake, &Rake::NONE, false)
+        .and_then(|()| blueprint::check_ante(config.ante, 0, false))
+        .map_err(|e| format!("its hands are played without a rake or an ante: {e}"))
 }
 
 /// Plays `hands` hands of the search agent (seat 0) against its blueprint, the button
@@ -168,7 +249,8 @@ pub fn play_hands<B: Bucketer + Sync + Send>(
 }
 
 /// [`play_hands`] with `opponent` in the other seat instead of the blueprint (the same
-/// cards and draws).
+/// cards and draws). The hands are played without a rake or an ante, so an agent that
+/// searches at a rake is refused (Phase 10): [`head_to_head_raked`] plays at one.
 pub fn play_hands_against<B: Bucketer + Sync + Send>(
     agent: &SearchAgent<B>,
     opponent: &dyn Strategy,
@@ -176,6 +258,11 @@ pub fn play_hands_against<B: Bucketer + Sync + Send>(
     seed: u64,
     mut look: impl FnMut(&State, usize, f64),
 ) -> (f64, u64) {
+    assert!(
+        agent.settings.rake.is_none(),
+        "these hands are played without a rake, and the agent searches at one: \
+         head_to_head_raked plays at a rake"
+    );
     let bp: &Blueprint<B> = &agent.bp;
     let c = bp.game().config();
     let mut won = 0.0;
@@ -327,6 +414,7 @@ pub fn bench_against<B: Bucketer + Sync + Send>(
         "leaf_values".into(),
         json!(agent.settings.leaf_values.name()),
     );
+    out.insert("method".into(), method_json(agent.settings.method));
     out.insert(
         "leaf_value_bytes".into(),
         json!(agent.leaf.as_ref().map(|t| t.value_bytes())),
@@ -336,4 +424,9 @@ pub fn bench_against<B: Bucketer + Sync + Send>(
         json!(blueprint::peak_resident_bytes()),
     );
     Value::Object(out)
+}
+
+/// The turn and river solves' update rule, as the reports give it.
+pub fn method_json(m: subgame::Method) -> Value {
+    json!({"family": m.family(), "alpha": m.alpha, "beta": m.beta, "gamma": m.gamma})
 }

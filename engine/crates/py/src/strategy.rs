@@ -13,7 +13,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::IntoPyObjectExt;
 
-use crate::agents::split_tables;
+use crate::agents::{check_ante, split_tables, trained_ante};
 use crate::game::State;
 
 type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
@@ -27,15 +27,18 @@ const CHUMPS: [&str; 5] = [
     "lbr-random",
 ];
 
-/// The strategy a name asks for, as [`Strategy::new`] describes it.
-fn named(name: &str) -> Result<Shared, String> {
+/// The strategy a name asks for, as [`Strategy::new`] describes it, and the ante it was
+/// trained with (0 for the chumps). A strategy file trained with a rake is refused: Python
+/// plays without one for now (Phase 10).
+fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables) = split_tables(rest);
         let path = Path::new(path);
         let table = blueprint::TableBlueprint::spec_of(path)
             .map_err(|e| format!("{name}: {e}"))?
             .is_some();
-        return if table {
+        let ante = trained_ante(name, path)?;
+        let strategy = if table {
             blueprint::TableBlueprint::load(path, tables)
                 .map(|b| Arc::new(b) as Shared)
                 .map_err(|e| format!("{name}: {e}"))
@@ -44,8 +47,9 @@ fn named(name: &str) -> Result<Shared, String> {
                 .map(|b| Arc::new(b) as Shared)
                 .map_err(|e| format!("{name}: {e}"))
         };
+        return strategy.map(|s| (s, ante));
     }
-    Ok(match name {
+    let chump: Shared = match name {
         "lbr-fold" => Arc::new(AlwaysFold),
         "lbr-call" => Arc::new(AlwaysCall),
         "lbr-jam" => Arc::new(AlwaysRaise {
@@ -59,7 +63,8 @@ fn named(name: &str) -> Result<Shared, String> {
                 CHUMPS.join(", ")
             ))
         }
-    })
+    };
+    Ok((chump, 0))
 }
 
 /// A Rust strategy, asked from Python for the chances of each action.
@@ -69,19 +74,23 @@ fn named(name: &str) -> Result<Shared, String> {
 /// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random").
 /// probabilities(state) gives its chances for the player to act. It sees what that player
 /// sees: the public state and the player's own cards, never the other cards in `state`.
-/// Play a blueprint at the stacks, blinds and table size it was trained for.
+/// Play a blueprint at the stacks, blinds and table size it was trained for: a strategy file
+/// trained with a rake is refused (Python plays without one for now), and one trained with
+/// an ante answers only at that ante (ValueError at another).
 #[pyclass(module = "pokerscribe_engine", frozen)]
 pub struct Strategy {
     name: String,
     inner: Shared,
+    /// The ante it was trained with, in chips.
+    ante: nlhe::Chips,
 }
 
 #[pymethods]
 impl Strategy {
     #[new]
     fn new(py: Python<'_>, name: String) -> PyResult<Strategy> {
-        let inner = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
-        Ok(Strategy { name, inner })
+        let (inner, ante) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
+        Ok(Strategy { name, inner, ante })
     }
 
     /// The name it was made with.
@@ -102,6 +111,7 @@ impl Strategy {
         let Some(seat) = state.current_player() else {
             return Err(PyValueError::new_err("the hand is over: nobody is to act"));
         };
+        check_ante(&self.name, self.ante, state.ante()).map_err(PyValueError::new_err)?;
         let mut probs = ActionProbs::new();
         self.inner
             .action_probs(&PublicState::new(state), state.hole_cards(seat), &mut probs);

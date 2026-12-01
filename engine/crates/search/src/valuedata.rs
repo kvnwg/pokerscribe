@@ -47,6 +47,10 @@
 //! checkpoint (`valuedata.ckpt`) holds the job's fingerprint (its config and the strategy
 //! file's hash): another config is refused on `--resume`.
 //!
+//! The job's searches and matches are played without a rake or an ante, so a blueprint
+//! trained with either is refused before anything is written (Phase 10,
+//! [`crate::runs::check_plain_table`]).
+//!
 //! The config is JSON (`noise`, `random` and `tables` may be left out):
 //!
 //! ```json
@@ -314,6 +318,7 @@ impl DataConfig {
             part_nodes: self.leaf.part_nodes,
             out: None,
             start: Default::default(),
+            rake: Default::default(),
         }
     }
 
@@ -960,6 +965,8 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
     say: &mut dyn FnMut(Value),
 ) -> Result<DataEnd, String> {
     config.check()?;
+    crate::runs::check_plain_table(&bp)
+        .map_err(|e| format!("{}: {e}", config.strategy.display()))?;
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let hash = leaf::file_hash(&config.strategy)
         .map_err(|e| format!("{}: {e}", config.strategy.display()))?;

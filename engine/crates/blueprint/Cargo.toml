@@ -10,6 +10,7 @@ abstract_game = { path = "../abstract_game" }
 abstraction = { path = "../abstraction" }
 arena = { path = "../arena" }
 cfr = { path = "../cfr" }
+format = { path = "../format" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 rayon = "1"

@@ -27,7 +27,7 @@ use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 
-use abstract_game::{AbstractGame, BettingTree, Bucketer, TableGame};
+use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
 use cfr::{Game, Mccfr};
 use rayon::prelude::*;
@@ -60,6 +60,43 @@ pub struct GameInfo {
     /// read and write as they did before table games.
     #[serde(default = "two", skip_serializing_if = "is_two")]
     pub players: u32,
+    /// Each seat's ante in chips (Phase 10). Left out of the header when 0, so files
+    /// without antes read and write as before.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub ante: u32,
+    /// The rake the strategy was trained with, in chips (Phase 10). Left out of the header
+    /// when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rake: Option<RakeInfo>,
+}
+
+/// A rake in chips as a header records it: [`nlhe::Rake`]'s fields.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RakeInfo {
+    /// The rate in hundredths of a percent: 500 is 5%.
+    pub basis_points: u32,
+    /// The most a hand pays, in chips, or none.
+    pub cap: Option<u32>,
+    pub no_flop_no_drop: bool,
+}
+
+impl RakeInfo {
+    /// The record of a rake: `None` for none.
+    pub fn of(rake: &Rake) -> Option<RakeInfo> {
+        (*rake != Rake::NONE).then_some(RakeInfo {
+            basis_points: rake.basis_points,
+            cap: rake.cap,
+            no_flop_no_drop: rake.no_flop_no_drop,
+        })
+    }
+
+    /// The rake a record names; `None` is no rake.
+    pub fn rake(info: Option<RakeInfo>) -> Rake {
+        info.map_or(Rake::NONE, |r| {
+            Rake::new(r.basis_points, r.cap, r.no_flop_no_drop)
+        })
+    }
 }
 
 fn two() -> u32 {
@@ -68,6 +105,10 @@ fn two() -> u32 {
 
 fn is_two(n: &u32) -> bool {
     *n == 2
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 impl GameInfo {
@@ -82,6 +123,8 @@ impl GameInfo {
             actions: game.tree().num_actions() as u64,
             buckets: game.buckets(),
             players: 2,
+            ante: c.ante,
+            rake: RakeInfo::of(&c.rake),
         }
     }
 
@@ -97,8 +140,54 @@ impl GameInfo {
             actions: game.tree().num_actions() as u64,
             buckets: game.buckets(),
             players: game.players() as u32,
+            ante: game.rules().ante,
+            rake: RakeInfo::of(&game.rules().rake),
         }
     }
+
+    /// The rake the strategy was trained with, in chips.
+    pub fn rake(&self) -> Rake {
+        RakeInfo::rake(self.rake)
+    }
+}
+
+/// Whether a strategy trained with `trained`'s rake may play at a table with `table`'s: a
+/// strategy trained with a rake plays only where the rake is the same, unless `asked`
+/// (Phase 10, section 3.2). A strategy trained without one plays anywhere: an unraked
+/// blueprint is the opponent the raked agents are measured against.
+pub fn check_rake(trained: &Rake, table: &Rake, asked: bool) -> Result<(), String> {
+    if *trained == Rake::NONE || trained == table || asked {
+        return Ok(());
+    }
+    Err(format!(
+        "the strategy was trained with a rake ({} basis points, cap {:?} chips, no flop no \
+         drop {}) and the table's is {}: ask for it to play anyway",
+        trained.basis_points,
+        trained.cap,
+        trained.no_flop_no_drop,
+        if *table == Rake::NONE {
+            "none".to_string()
+        } else {
+            format!(
+                "{} basis points, cap {:?} chips, no flop no drop {}",
+                table.basis_points, table.cap, table.no_flop_no_drop
+            )
+        }
+    ))
+}
+
+/// Whether a strategy trained with an ante of `trained` chips may play at a table whose
+/// ante is `table` chips, as [`check_rake`] for the rake: a strategy trained with an ante
+/// plays only where the ante is the same, unless `asked` (Phase 10). A strategy trained
+/// without one plays anywhere.
+pub fn check_ante(trained: u32, table: u32, asked: bool) -> Result<(), String> {
+    if trained == 0 || trained == table || asked {
+        return Ok(());
+    }
+    Err(format!(
+        "the strategy was trained with an ante of {trained} chips and the table's is \
+         {table}: ask for it to play anyway"
+    ))
 }
 
 /// A game whose average strategy a strategy file holds: one block of `buckets x actions`
@@ -153,6 +242,11 @@ pub struct Header {
     pub iterations: u64,
     /// Seconds of training behind it, over every session of the run.
     pub train_seconds: f64,
+    /// The post-processing for play applied after training (`blueprint post-process`,
+    /// [`crate::post`]), if any. Left out of files as trained, so they are byte for byte as
+    /// before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub post: Option<crate::post::PostProcess>,
 }
 
 /// Where each decision point's block starts.
@@ -457,6 +551,7 @@ impl StrategyFile {
             slots: layout.slots,
             iterations: cfr::Solver::iterations(solver),
             train_seconds,
+            post: None,
         };
         Export {
             file: StrategyFile { header, probs },

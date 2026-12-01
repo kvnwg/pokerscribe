@@ -1,0 +1,20 @@
+hands 76 their replayed-6 contribution, bb/100 of the table -24.8
+raise to (simulator chips, BB=2; 200 is all in): [(200.0, 24), (5.0, 19), (6.0, 8), (19.0, 5), (21.0, 5), (17.0, 4), (16.0, 2), (7.0, 2)]
+facing to_call: [(2.0, 21), (1.0, 10), (10.0, 5), (7.2, 3), (4.4, 3), (4.9, 2), (6.0, 2), (4.7, 2)]
+pos: [(0, 15), (1, 22), (2, 14), (3, 12), (4, 7), (5, 6)] live: [(2, 10), (3, 20), (4, 13), (5, 19), (6, 14)]
+blueprint's own decisions in that play (street+move, * facing a bet):
+   21 pA*
+   17 pR*
+   8 pR* pF*
+   5 pR* pA*
+   4 pR* fA
+   3 pR* fB tC rC
+   3 pR* fB
+   2 pR* pC* fA
+   1 pR* fC tB
+   1 pR* fC tC rC
+   1 pR* pR* pC* fC fC*
+   1 pR* fF*
+   1 pR* pR* pC* fC tC tC*
+   1 pR* fB tF*
+   1 pR* fC tF*

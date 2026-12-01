@@ -36,11 +36,13 @@
 
 pub mod cards;
 pub mod history;
+pub mod rake;
 pub mod ranker;
 pub mod state;
 
 pub use cards::{card, card_string, parse_card, Card, Deal, DealError, Rng};
 pub use history::Move;
+pub use rake::Rake;
 #[cfg(feature = "eval")]
 pub use ranker::EvalRanker;
 pub use ranker::{BruteForceRanker, HandRanker};

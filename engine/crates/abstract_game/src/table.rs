@@ -285,8 +285,17 @@ pub fn in_hand(state: &State) -> usize {
 /// The first state of a table hand: `players` seats of `stack_bb` big blinds each, blinds
 /// of 50 and 100 chips, button 0, no ante. The cards don't change the betting tree.
 pub fn table_root(players: usize, stack_bb: u32) -> Result<State, ConfigError> {
+    table_root_with_ante(players, stack_bb, 0)
+}
+
+/// [`table_root`] with every seat posting `ante` chips before the blinds.
+pub fn table_root_with_ante(
+    players: usize,
+    stack_bb: u32,
+    ante: Chips,
+) -> Result<State, ConfigError> {
     let stacks = vec![stack_bb as Chips * 100; players];
-    let config = Config::new(&stacks, 50, 100, 0, 0)?;
+    let config = Config::new(&stacks, 50, 100, ante, 0)?;
     Ok(State::from_seed(&config, 9))
 }
 

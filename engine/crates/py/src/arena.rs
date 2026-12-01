@@ -316,11 +316,12 @@ fn to_action(answer: &Bound<'_, PyAny>) -> PyResult<Action> {
     )))
 }
 
-/// The agent a run_match argument names: a Rust agent by name, or a Python object.
-fn agent(spec: &Bound<'_, PyAny>, failure: &Failure) -> PyResult<(Agent, bool)> {
+/// The agent a run_match argument names: a Rust agent by name, or a Python object. A
+/// strategy file is played at a table with no rake and an ante of `ante` chips.
+fn agent(spec: &Bound<'_, PyAny>, failure: &Failure, ante: Chips) -> PyResult<(Agent, bool)> {
     if let Ok(name) = spec.cast::<PyString>() {
         let name = name.to_cow()?;
-        if let Some(made) = blueprint_agent(&name).or_else(|| search_agent(&name)) {
+        if let Some(made) = blueprint_agent(&name, ante).or_else(|| search_agent(&name, ante)) {
             return made
                 .map(|agent| (agent, false))
                 .map_err(PyValueError::new_err);
@@ -487,7 +488,7 @@ pub fn run_match(
     let mut list = Vec::with_capacity(agents.len());
     let mut python = false;
     for spec in &agents {
-        let (agent, is_python) = agent(spec, &failure)?;
+        let (agent, is_python) = agent(spec, &failure, ante)?;
         list.push(agent);
         python |= is_python;
     }

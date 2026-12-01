@@ -1,0 +1,26 @@
+6 players [blueprint:<6M file dir>/strategy-6000000.bps b0 b0 b0 b0 b0], blinds 50/100, stacks 10000, seed 8301
+300 deals x 6 = 1800 hands, duplicate, scored as all-in equity (at most 10000 boards) (30 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+b0                 5     +10.69     5.30    +2.0       6.68         0
+  AIVAT                   +9.53     4.68    +2.0   SE x 0.883, minus the above -1.16 +- 1.62
+  BTN                     -0.75    54.57
+  SB                      +2.83    39.69
+  BB                     -31.24    65.03
+  UTG                    +46.36    33.39
+  HJ                     +14.60    60.05
+  CO                     +32.34    66.68
+blueprint:<6M file dir>/strategy-6000000.bps     1     -53.44    26.52    -2.0      33.39         0
+  AIVAT                  -47.64    23.41    -2.0   SE x 0.883, minus the above +5.81 +- 8.12
+  BTN                     +4.75    40.20
+  SB                    -116.99    86.92
+  BB                    -153.96    88.30
+  UTG                    -44.95    43.60
+  HJ                     -18.59    53.25
+  CO                      +9.08    30.59
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: b0 0 of 12344, blueprint:<6M file dir>/strategy-6000000.bps 2297 of 2297
+185.42 s, 10 hands/s on 1 threads
+b0: 12344 instructions in 1800 hands; not legal as said: none; the simulator's always-wrong checks: none
+time: 185.4 s, 9.7 hands/s, 15.0 ms per B0 instruction. In B0: advice 182.7 s, building the spot 0.7 s, checks and mapping 1.1 s; the rest (arena, Rust agent, crossing to Python) 1.0 s
+
+arena_read.py:
+{"hands": 1800, "raises": 2965, "raise_read_as_all_in_share": 0.0027, "limps_read_as_opens": 0, "blueprint_decisions_seen": 1881, "off_tree_share": 0.0011}

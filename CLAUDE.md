@@ -71,7 +71,9 @@ Rust engine as it does. README.md, "Checks", has the rest.
   Crates in `engine/crates/*`, each with a README: `cfr`, `toygames`, `nlhe`, `eval`, `subgame`
   (river and turn solver, `docs/research/PHASE4.md`), `abstract_game`, `abstraction`, `lbr`,
   `blueprint` (heads-up blueprint, the `tools/cloud` trainer), `search` (depth-limited search),
-  `arena` (matches, bb/100 with SE), `py` (Python bindings `pokerscribe_engine`).
+  `arena` (matches, bb/100 with SE), `format` (the table's format: cash with its rake, or a
+  tournament; `docs/research/runs/phase10/README.md`), `py` (Python bindings
+  `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
   references (`docs/research/RIVER_SOLVER.md`).
