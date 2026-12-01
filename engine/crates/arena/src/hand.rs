@@ -1,6 +1,6 @@
 //! Playing one hand between players.
 
-use nlhe::{Action, Config, Deal, DealError, State, MAX_PLAYERS};
+use nlhe::{Action, Chips, Config, Deal, DealError, Rake, State, MAX_PLAYERS};
 
 use crate::player::{Player, View};
 use crate::ranker::EvalRanker;
@@ -10,11 +10,18 @@ use crate::ranker::EvalRanker;
 pub struct PlayedHand {
     /// The final state: every card, the whole betting, the stacks.
     pub state: State,
-    /// Chips won or lost per seat (final stack minus starting stack). They add up to 0.
+    /// Chips won or lost per seat (final stack minus starting stack), after the rake.
+    /// They add up to minus the rake: 0 without one.
     pub payouts: [i64; MAX_PLAYERS],
     /// Illegal actions returned per seat. Each was replaced by a check, or by a fold
     /// when checking was not allowed.
     pub illegal: [u32; MAX_PLAYERS],
+    /// The house's chips from the hand (Phase 10; 0 without a rake).
+    pub rake: Chips,
+    /// What each seat paid of it: its payout without the rake minus its payout with it.
+    /// A seat pays the rake of the pots it wins; odd chips can make a share a chip or two
+    /// below 0.
+    pub rake_paid: [i64; MAX_PLAYERS],
 }
 
 /// What the players reported at each decision of a hand: the chances their action was
@@ -87,18 +94,34 @@ pub fn play_hand_recorded(
     seeds: &[u64],
     decisions: &mut Decisions,
 ) -> Result<PlayedHand, DealError> {
+    play_hand_raked(config, &Rake::NONE, deal, players, seeds, decisions)
+}
+
+/// [`play_hand_recorded`] at a table where the house takes `rake` (Phase 10): the payouts
+/// are nlhe's raked ones, and the players' views show the rake ([`View::rake`]).
+pub fn play_hand_raked(
+    config: &Config,
+    rake: &Rake,
+    deal: Deal,
+    players: &mut [Box<dyn Player>],
+    seeds: &[u64],
+    decisions: &mut Decisions,
+) -> Result<PlayedHand, DealError> {
     let n = config.num_players();
     assert_eq!(players.len(), n, "one player per seat");
     assert_eq!(seeds.len(), n, "one seed per seat");
     decisions.clear();
     let mut state = State::new(config, deal)?;
+    fn view<'s>(state: &'s State, seat: usize, seed: u64, rake: Rake) -> View<'s> {
+        View::new(state, seat, seed).with_rake(rake)
+    }
     for seat in 0..n {
-        players[seat].begin_hand(&View::new(&state, seat, seeds[seat]));
+        players[seat].begin_hand(&view(&state, seat, seeds[seat], *rake));
     }
     let mut illegal = [0; MAX_PLAYERS];
     while let Some(seat) = state.current_player() {
         let legal = state.legal_actions();
-        let mut action = players[seat].act(&View::new(&state, seat, seeds[seat]));
+        let mut action = players[seat].act(&view(&state, seat, seeds[seat], *rake));
         if legal.allows(action) {
             decisions.push(players[seat].probabilities());
         } else {
@@ -114,13 +137,27 @@ pub fn play_hand_recorded(
             .apply(action)
             .expect("the action was checked against the legal ones");
     }
-    let payouts = state.payouts(&EvalRanker).expect("the hand is over");
+    let payouts = state
+        .raked_payouts(&EvalRanker, rake)
+        .expect("the hand is over");
+    let taken = state.rake(rake).expect("the hand is over");
+    let mut rake_paid = [0; MAX_PLAYERS];
+    if taken > 0 {
+        let plain = state.payouts(&EvalRanker).expect("the hand is over");
+        for seat in 0..n {
+            rake_paid[seat] = plain[seat] - payouts[seat];
+        }
+    }
     for seat in 0..n {
-        players[seat].end_hand(&View::finished(&state, seat, seeds[seat], payouts[seat]));
+        players[seat].end_hand(
+            &View::finished(&state, seat, seeds[seat], payouts[seat]).with_rake(*rake),
+        );
     }
     Ok(PlayedHand {
         state,
         payouts,
         illegal,
+        rake: taken,
+        rake_paid,
     })
 }

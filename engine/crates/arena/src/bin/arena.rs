@@ -3,13 +3,14 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use arena::{bots, run_match, run_match_rows, save_rows, Aivat, Facing, MatchConfig};
+use arena::{bots, run_match, run_match_rows, save_rows, Aivat, Facing, MatchConfig, Stacks};
 
 const USAGE: &str = "\
 arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N]
       [--plain] [--no-equity] [--max-runouts N | --exact-equity] [--shared-randomness]
-      [--stack-bb N] [--blinds SB/BB] [--ante N] [--threads N] [--out FILE]
-      [--no-aivat | --aivat-facing NAME --aivat-boards N] [--rows FILE [--rows-agent I]]
+      [--stack-bb N] [--stacks KIND] [--blinds SB/BB] [--ante N] [--rake PCT,CAP[,nfnd]]
+      [--threads N] [--out FILE] [--no-aivat | --aivat-facing NAME --aivat-boards N]
+      [--rows FILE [--rows-agent I]]
 
   --agents A,B       Agents by name. Built in: fold call raise minraise jam random tag tag-loose
                      mixed mixed-loose.
@@ -27,8 +28,15 @@ arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N
   --exact-equity     Average over every board, also before the flop (10 to 15 ms a hand).
   --shared-randomness  A seat gets the same random numbers in every replay of a deal.
   --stack-bb N       Starting stacks in big blinds (default 100).
+  --stacks KIND      Each seat's stack: equal (default, --stack-bb), seats:A,B,... (one per
+                     seat, the button first), drawn:A,B,... (each seat's drawn per deal from
+                     these, the same in every replay), uneven (drawn:15,25,40,60,100,150,250)
+                     or tourney (drawn:8,12,15,20,25,35,50,70); in big blinds.
   --blinds SB/BB     Blinds in chips (default 50/100).
   --ante N           Ante in chips (default 0).
+  --rake PCT,CAP[,nfnd]  The house takes PCT percent of each pot, at most CAP big blinds
+                     (\"none\" for no cap), only from hands that see a flop with nfnd: 5,3,nfnd
+                     is the registered K1. Every figure is then net of the rake. Default none.
   --threads N        Worker threads (default: every core).
   --out FILE         Save the report as JSON.
   --no-aivat         Don't score the match with AIVAT as well (it costs 20 to 50 microseconds a
@@ -54,6 +62,7 @@ fn main() -> ExitCode {
     let mut aivat = Aivat::default();
     let mut use_aivat = true;
     let mut stack_bb = 100u32;
+    let mut stacks: Option<String> = None;
     let mut out: Option<PathBuf> = None;
     let mut rows_path: Option<PathBuf> = None;
     let mut rows_agent: Option<usize> = None;
@@ -95,6 +104,14 @@ fn main() -> ExitCode {
             "--exact-equity" => config.max_runouts = None,
             "--shared-randomness" => config.shared_randomness = true,
             "--stack-bb" => stack_bb = number!(),
+            "--stacks" => stacks = Some(value!()),
+            "--rake" => {
+                let v = value!();
+                match format::Rake::parse(&v) {
+                    Ok(rake) => config.rake = rake,
+                    Err(e) => return usage(&format!("--rake: {e}")),
+                }
+            }
             "--blinds" => {
                 let v = value!();
                 let parts: Vec<&str> = v.split('/').collect();
@@ -164,6 +181,12 @@ fn main() -> ExitCode {
         Some(stack) => stack,
         None => return usage("--stack-bb: the stack is too large"),
     };
+    if let Some(kind) = stacks {
+        config.stacks = match Stacks::parse(&kind, config.big_blind) {
+            Ok(s) => s,
+            Err(e) => return usage(&format!("--stacks: {e}")),
+        };
+    }
 
     let rows_agent = rows_agent.unwrap_or(1.min(agents.len() - 1));
     let result = match &rows_path {

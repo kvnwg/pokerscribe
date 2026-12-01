@@ -1,0 +1,12 @@
+{"table": "heldout", "hands": 3000, "replayed6": [-43.11, 10.92], "agent": {"decisions": 1607, "unreplayable": 1}}
+real	3m18.585s
+{"table": "regulars", "hands": 3000, "replayed6": [-22.75, 9.43], "agent": {"decisions": 1485, "unreplayable": 4}}
+real	2m42.547s
+{"table": "switchers", "hands": 3000, "replayed6": [-114.47, 19.55], "agent": {"decisions": 1794, "unreplayable": 2}}
+real	3m21.085s
+{"table": "wildcards", "hands": 3000, "replayed6": [-45.27, 12.31], "agent": {"decisions": 1743}}
+real	3m22.072s
+{"table": "stations", "hands": 3000, "replayed6": [-218.23, 23.96], "agent": {"decisions": 2410}}
+real	3m57.835s
+{"table": "mixed", "hands": 3000, "replayed6": [-51.29, 12.98], "agent": {"decisions": 1621}}
+real	2m51.643s

@@ -190,6 +190,8 @@ fn solve_level(opts: &HashMap<String, String>) {
             choices: [LANES, LANES],
             frozen: Vec::new(),
             net: None,
+            rake: subgame::Rake::NONE,
+            ip_tables: Vec::new(),
         };
         let exact = problem(make(&|v, _| v as f32));
         let half = problem(make(&|v, _| search::leaf::round_f16(v as f32)));
@@ -272,6 +274,7 @@ fn agent_level(opts: &HashMap<String, String>) {
             seed,
             block: 1 << 14,
             lanes: BOTH_LANES,
+            rake: Default::default(),
         };
         build(&bp, &strategy, &config, |_| {}).unwrap()
     };

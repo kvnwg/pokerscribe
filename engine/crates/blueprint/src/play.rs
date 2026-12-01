@@ -137,7 +137,7 @@ impl<B: Bucketer> Blueprint<B> {
     pub fn new(game: AbstractGame<B>, file: StrategyFile) -> Result<Blueprint<B>, String> {
         let layout = file.check_game(&game)?;
         let c = game.config();
-        let rules = Config::new(&[c.stack, c.stack], c.small_blind, c.big_blind, 0, 0)
+        let rules = Config::new(&[c.stack, c.stack], c.small_blind, c.big_blind, c.ante, 0)
             .map_err(|e| e.to_string())?;
         Ok(Blueprint {
             root: State::from_seed(&rules, 0),
@@ -271,6 +271,36 @@ impl<B: Bucketer> Blueprint<B> {
                 stored[index] as f64 / sum as f64
             };
         }
+    }
+
+    /// The decision point at `public` and the index, among its edges, of the menu action
+    /// `action` is read as: the same reading as [`Blueprint::read_action_prob_for_range`]
+    /// (an off-menu raise mapped with the draw it gets once it is in the history). `None`
+    /// where the abstract game can't follow the hand or can't take the action. The
+    /// opponent model (`oppmodel`) reads a player's actions on the menu with it.
+    pub fn read_action_edge(&self, public: &PublicState<'_>, action: Action) -> Option<(u32, usize)> {
+        let place = self.place(public);
+        let at = place.node?;
+        let edges = self.game.tree().edges(at);
+        let mut abs = place.abs.clone();
+        let history = public.history();
+        let seat = public.current_player()? as u64;
+        let draw = || {
+            let mut h = mix(self.seed);
+            for m in history {
+                h = mix(h ^ action_code(m.action) ^ (m.seat as u64) << 40);
+            }
+            h = mix(h ^ action_code(action) ^ seat << 40);
+            for &card in &public.board()[..public.street().board_len()] {
+                h = mix(h ^ (card as u64 + 1) << 48);
+            }
+            (h >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let before = abs.history().len();
+        let _ = self.step(at, &mut abs, &place.real, action, |m| m.pick(draw()));
+        let taken = abs.history().get(before).map(|m| m.action)?;
+        let index = edges.iter().position(|e| e.action == taken)?;
+        Some((at, index))
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.

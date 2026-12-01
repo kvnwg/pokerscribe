@@ -1,0 +1,26 @@
+--- a/engine/crates/blueprint/src/table_play.rs
++++ b/engine/crates/blueprint/src/table_play.rs
+@@ -250,12 +250,21 @@
+                 if real_all_in && abs_all_in == Some(last.1) {
+                     last.0
+                 } else {
++                    // DIAGNOSTIC ONLY (not committed): with PS_NO_ALL_IN_READS set, a raise that
++                    // isn't all in is never read as the menu's all-in when the menu has another size.
++                    let mut k_len = raises.len();
++                    if std::env::var_os("PS_NO_ALL_IN_READS").is_some()
++                        && abs_all_in == Some(last.1)
++                        && raises.len() > 1
++                    {
++                        k_len -= 1;
++                    }
+                     let mut sizes = [0f64; MAX_ACTIONS];
+-                    for (k, &(_, y)) in raises.iter().enumerate() {
++                    for (k, &(_, y)) in raises[..k_len].iter().enumerate() {
+                         sizes[k] = pot_fraction(abs, y);
+                     }
+                     let x = pot_fraction(real, to);
+-                    raises[map_size(&sizes[..raises.len()], x).pick(draw())].0
++                    raises[map_size(&sizes[..k_len], x).pick(draw())].0
+                 }
+             }
+         };

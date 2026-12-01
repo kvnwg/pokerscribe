@@ -56,6 +56,7 @@ name = "arena"
 version = "0.1.0"
 dependencies = [
  "eval",
+ "format",
  "nlhe",
  "rayon",
  "serde",
@@ -77,6 +78,7 @@ dependencies = [
  "arena",
  "cfr",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "rayon",
@@ -257,6 +259,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
+name = "format"
+version = "0.1.0"
+dependencies = [
+ "nlhe",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -382,6 +393,21 @@ name = "oorandom"
 version = "11.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
+
+[[package]]
+name = "oppmodel"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "eval",
+ "lbr",
+ "nlhe",
+ "rayon",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "page_size"
@@ -601,6 +627,7 @@ dependencies = [
  "blueprint",
  "cfr",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "rayon",

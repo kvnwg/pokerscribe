@@ -14,7 +14,7 @@ use lbr::{
     play_match, ActionProbs, AlwaysCall, BetSize, EvalRanker, Lbr, LbrConfig, MatchConfig,
     PublicState, Range, Strategy,
 };
-use nlhe::{parse_card, Action, Card, Config, Deal, HandRanker, State, Street};
+use nlhe::{parse_card, Action, Card, Config, Deal, HandRanker, Rake, State, Street};
 
 const BUTTON: usize = 0;
 const BIG_BLIND: usize = 1;
@@ -504,6 +504,7 @@ fn one_big_blind_stacks_lbr_wins_exactly_nothing() {
         small_blind: 1,
         big_blind: 2,
         stack: 2,
+        rake: Rake::NONE,
     };
     let config = LbrConfig::fcpa(Street::Preflop).with_sampled_preflop(300);
     let result = play_match(&AlwaysCall, &config, &table);

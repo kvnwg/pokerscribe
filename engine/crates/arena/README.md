@@ -67,6 +67,8 @@ at about 2,900,000 hands a second here).
 | `--exact-equity` | Average over every board, also before the flop (10 to 15 ms a hand). | |
 | `--shared-randomness` | A seat gets the same random numbers in every replay of a deal. | off |
 | `--stack-bb N`, `--blinds SB/BB`, `--ante N` | Stacks in big blinds, blinds and ante in chips. | 100, 50/100, 0 |
+| `--stacks KIND` | Each seat's stack, in big blinds: `equal` (`--stack-bb`), `seats:A,B,...` (one per seat, the button first), `drawn:A,B,...` (drawn per deal, the same in every replay), `uneven` or `tourney` (the simulator's bot stacks, drawn). See "Rake and per-seat stacks". | `equal` |
+| `--rake PCT,CAP[,nfnd]` | The house takes PCT percent of each pot, at most CAP big blinds (`none` for no cap); with `nfnd` only from hands that see a flop. `5,3,nfnd` is the registered K1. | none |
 | `--threads N` | Worker threads. | every core |
 | `--out FILE` | Save the report as JSON. | |
 | `--no-aivat` | Don't score with AIVAT as well. | AIVAT on |
@@ -176,7 +178,7 @@ How the coming agents fit:
 **Seats.** The button is always seat 0, so a seat number is a position: seat 1 is the small
 blind, seat 2 the big blind, then UTG, HJ and CO at six-max. Heads-up, seat 0 is the button
 and small blind and seat 1 the big blind. The agents move, not the button. Every seat starts
-every hand with the same stack.
+every hand with the same stack, unless `stacks` says otherwise ("Rake and per-seat stacks").
 
 **Lineup and rotations.** `lineup` names the agent at each place of the table. Rotation `r`
 moves every place `r` seats clockwise.
@@ -407,6 +409,52 @@ the time.
 defense frequency, and the answers: `docs/research/experiments.md`, "Phase 7: AIVAT in the
 arena", with the checks that show it unbiased (pre-registered there before they ran).
 
+## Rake and per-seat stacks
+
+Phase 10 (`docs/research/runs/phase10/README.md`, sections 2.6 and 3). Both are off by
+default, and then a match gives the same figures as before to the last bit
+(`tests/unchanged.rs` holds hashes printed on the commit before them) and its JSON has
+neither field.
+
+**Rake** (`--rake`, `MatchConfig::rake`, a `format::Rake`). The house takes its chips from
+every hand as nlhe's raked payouts do (`nlhe::rake`: the called pot, rounded down, capped,
+side pots in proportion with the odd chips from the main pot, no flop no drop if set). Every
+figure is then net of the rake: the real chips, the all-in equity (each board raked; the rake
+itself is the same on every board) and AIVAT (its values raked as nlhe rakes: from the called
+pot, an uncalled bet going back to its owner first; a hand left to one seat pays the rake of
+its called pot, and a check-down pays it from every pot in proportion). AIVAT's corrections still average 0, so it stays unbiased; its scores add
+up to minus the rake, up to the luck of the rake itself. The players see the rake
+(`View::rake()`). The report adds `rake` (the setting, the house's take in big blinds per 100
+hands, the hands raked, the share of hands that saw a flop) and, per agent,
+`rake_paid_bb_per_100`: what it paid, in real chips, per seat held (a seat pays the rake of the
+pots it wins). Head to head in a raked game the two sides don't add up to 0: with the rake
+paid back they do (`tests/rake.rs`).
+
+```bash
+./target/release/arena --agents tag,mixed-loose --deals 2000 --rake 5,3,nfnd --stacks uneven
+```
+
+```
+2 players [mixed-loose tag], blinds 50/100, stacks drawn from [1500, 2500, 4000, 6000, 10000, 15000, 25000], seed 1
+rake 5,3,nfnd: 13.01 bb per 100 hands, 1236 hands raked, 30.9% of hands saw a flop
+2000 deals x 2 = 4000 hands, duplicate, scored as all-in equity (at most 10000 boards) (62 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+tag                1     +52.85    11.67    +4.5      13.56         0
+  rake paid                8.51
+  AIVAT                  +52.47    11.32    +4.6   SE x 0.970, minus the above -0.38 +- 2.94
+...
+```
+
+**Per-seat stacks** (`--stacks`, `MatchConfig::stacks`, D1 of the plan). `Seats` fixes a
+stack per seat; `Drawn` draws each seat's stack for every deal from a list, each equally
+likely, from the deal's seed, so every replay of a deal has the same stacks. The stacks
+belong to the seats: in duplicate play every agent plays every seat's stack. `uneven` and
+`tourney` draw from the bots' stacks of `tools/simulate.py --stacks` (15 to 250 and 8 to 70
+big blinds).
+
+The `format` crate's tournament mode is not in the arena yet (Phase 10's tournament runner is
+a later build).
+
 ## The report
 
 `report.save(path)` writes JSON (`MatchReport::load` reads it back):
@@ -414,12 +462,13 @@ arena", with the checks that show it unbiased (pre-registered there before they 
 | Field | What |
 | --- | --- |
 | `format` | `"pokerscribe-arena/1"` |
-| `config` | The settings: `lineup`, `stack`, `small_blind`, `big_blind`, `ante`, `deals`, `seed`, `duplicate`, `all_in_equity`, `max_runouts`, `shared_randomness`, `threads`, `aivat` (`null`, or its `boards` and `facing`) |
+| `config` | The settings: `lineup`, `stack`, `small_blind`, `big_blind`, `ante`, `deals`, `seed`, `duplicate`, `all_in_equity`, `max_runouts`, `shared_randomness`, `threads`, `aivat` (`null`, or its `boards` and `facing`); with a rake `rake` (`percent`, `cap_bb`, `no_flop_no_drop`), with per-seat stacks `stacks` (`{"seats": [...]}` or `{"drawn": [...]}`, in chips) |
 | `scoring` | The scorer's name, such as `"all-in equity (at most 10000 boards)"` |
 | `aivat_scoring` | AIVAT's settings in words, or `null` without AIVAT |
 | `agents` | The agents' names; the lineup holds indexes into this list |
 | `players`, `deals`, `replays_per_deal`, `hands` | Table size, deals, replays of each deal, hands played |
 | `adjusted_hands` | Hands whose score differs from the real chips |
+| `rake` | Only with a rake: `structure` (`5,3,nfnd`), `bb_per_100_hands` (the house's take from the table), `raked_hands`, `flop_share` |
 | `results` | One entry per agent, below |
 | `timing` | `seconds`, `hands_per_second`, `threads`. The only part that changes between two runs of the same match |
 
@@ -432,6 +481,7 @@ Each entry of `results`:
 | `actual_bb_per_100`, `actual_se` | The same match in real chips, before the scorer's adjustment |
 | `plain_se` | The SE plain play would give over the same number of hands: real chips, every hand its own sample |
 | `illegal_actions` | Illegal actions it returned |
+| `rake_paid_bb_per_100` | Only with a rake: what it paid, per seat held, in real chips |
 | `aivat` | `null` without AIVAT, otherwise: `bb_per_100` and `se` (AIVAT's figure), `minus_main` and `minus_main_se` (AIVAT minus `bb_per_100` deal by deal), `minus_actual` and `minus_actual_se` (AIVAT minus the real chips deal by deal; not in reports written before 1 Dec 2026), `se_ratio` (`se` over the main `se`), `corrected_decisions`, `unknown_decisions`, `unexplained_decisions` (its decisions corrected, without known chances, and with chances that can't be right) |
 | `by_seat` | For each seat: `seat`, `position` (`BTN`, `SB`, `BB`, `UTG`, `HJ`, `CO`; heads-up `BTN/SB` and `BB`), `hands`, `bb_per_100`, `se` |
 
@@ -470,7 +520,7 @@ tag by 11 (400,000 hands each). tag is not strong: jam beats it by 10 bb/100 (SE
 ## Tests
 
 ```bash
-cargo test -p arena              # 40 tests, about 70 seconds (most of it the AIVAT tests)
+cargo test -p arena              # 50 tests, about 70 seconds (most of it the AIVAT tests)
 cargo test --release -p arena    # the same in 5 seconds
 cargo clippy -p arena --all-targets
 ```
@@ -506,6 +556,20 @@ cargo clippy -p arena --all-targets
 | `chances_that_cannot_be_right_are_not_used_and_are_counted` | A player that reports chances it did not play with is never corrected and is counted as unexplained |
 | `aivat_repeats_on_any_number_of_threads_and_saves_to_json` | 1, 2 and 3 threads the same to the last bit; the JSON fields; a report from before AIVAT still loads |
 | `aivat_is_a_scorer_too_and_its_scores_add_up_to_zero` | As the main scorer it gives the figure it gives next to it; one hand's scores add up to 0 |
+
+`tests/rake.rs` and `tests/unchanged.rs` (Phase 10):
+
+| Test | Checks |
+| --- | --- |
+| `raked_pots_pay_every_showdown_like_the_engine` | 20,000 random hands, five rakes (capped, uncapped, every hand, tiny), exact and banded ranks: the raked pots pay what nlhe's raked payouts pay (over 500 hands each with side pots and with a live hand that won nothing are required) |
+| `raked_all_in_equity_equals_replaying_every_board` | 72 random all-ins: the raked equity equals the betting replayed on every board with nlhe's raked payouts, and adds up to minus the rake; no rake is the plain equity to the bit |
+| `aivat_values_pay_the_rake` | Raked check-down values add up to minus the rake of the called pot and are never above the unraked ones; no rake is the plain value; a fold before the flop pays nothing with no flop no drop |
+| `aivat_never_rakes_an_uncalled_bet` | With an uncapped 5%: a flop bet of 200 into 200 folded to wins 90, as nlhe pays (not 80); an all-in called for less checks down to nlhe's raked payouts on 40 boards, to the chip |
+| `a_raked_match_is_net_of_the_rake_and_adds_up` | Heads-up and six-max under K1: the agents' results plus the house's take add up to 0 (real chips and all-in equity), the rake they paid is the house's take, AIVAT agrees with the main figure within 3 SE, the summary and the JSON |
+| `identical_agents_tie_under_rake_and_each_pays_half` | `mixed` against itself with shared randomness under K1: the same result for both, each minus half the house's take, AIVAT too |
+| `no_rake_and_equal_stacks_leave_the_match_and_its_json_as_they_were` | The defaults and the same settings written out give the same results; the JSON has no `rake` or `stacks` |
+| `seats_keep_their_own_stacks`, `drawn_stacks_change_by_deal_and_repeat_in_its_replays`, `drawn_stacks_are_the_same_in_every_rotation_of_a_deal`, `stack_and_rake_settings_are_checked` | Per-seat stacks as set; drawn stacks the same in both replays of a deal, from the list, different between deals, and the same on 1 or 3 threads; at 3 and 6 seats, a different agent in each, every rotation of a deal starts from the deal's stacks seat by seat; refused settings; the view's rake |
+| `default_matches_are_unchanged_to_the_bit` | Four matches (heads-up and six-max, AIVAT, all-in equity, antes, plain play) hash to the figures printed on the commit before Phase 10 |
 
 `tests/equity.rs`:
 
