@@ -13,6 +13,10 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 - Sessions are titled "Phase X - N". Model Opus 5.5, never Fable. Effort (28 Nov 2026): xhigh
   for solver and engine code and experiment design, high for normal coding, medium for write-ups,
   docs and routine checks.
+- **Before approving any paid launch** (Kevin, 1 Dec 2026, after Phase 8's G4): check the four
+  quality safeguards in `CLAUDE.md` (trade-offs listed with costs, free check against the
+  tuning tables and off-menu bets done, coverage stated, independent review for more than $10).
+  Anything missing: no launch. Anything over the 2 bb/100 line or of unknown cost: ask Kevin.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
