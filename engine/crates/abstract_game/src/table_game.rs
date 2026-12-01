@@ -12,11 +12,11 @@
 use std::collections::HashMap;
 
 use cfr::{Action, Game, InfoKey, Node, Rng};
-use nlhe::{Action as Play, Card, Chips, HandRanker, State, Street, MAX_PLAYERS};
+use nlhe::{Action as Play, Card, Chips, HandRanker, Rake, State, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
 use crate::ranker::EvalRanker;
-use crate::table::{count_table, table_root, Offers, TableMenus, TableSize};
+use crate::table::{count_table, table_root_with_ante, Offers, TableMenus, TableSize};
 
 /// Flag in an edge's target: the action ends the hand.
 const END: u32 = 1 << 31;
@@ -55,13 +55,25 @@ pub enum TableNext {
     End(u32),
 }
 
-/// How a hand ends: what each seat put in, after any uncalled bet went back, and who is
-/// still in. The cards then say who wins.
+/// How a hand ends: what each seat put in, after any uncalled bet went back, who is still
+/// in, and the rake. The cards then say who wins.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Ending {
     pub committed: [Chips; MAX_PLAYERS],
     /// Seats that have not folded, a bit per seat.
     pub contenders: u8,
+    /// The chips the house takes from the pots (0 without a rake): [`nlhe::rake`].
+    pub rake: Chips,
+}
+
+/// What a table game adds to the bets: antes and the rake (Phase 10). The default is
+/// neither, today's game.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct TableRules {
+    /// Posted by every seat before the blinds, in chips (blinds are 50 and 100).
+    pub ante: Chips,
+    /// What the house takes from each hand, in chips.
+    pub rake: Rake,
 }
 
 /// Every betting sequence of a table game, numbered depth first from the root (0).
@@ -75,10 +87,16 @@ pub struct TableTree {
 impl TableTree {
     /// Walks every line `menus` allow from `root`.
     pub fn build(root: &State, menus: &impl Offers) -> TableTree {
+        TableTree::build_raked(root, menus, &Rake::NONE)
+    }
+
+    /// [`TableTree::build`] with the house taking `rake` at every ending: the same decision
+    /// points and actions, numbered the same. With [`Rake::NONE`] it is `build`.
+    pub fn build_raked(root: &State, menus: &impl Offers, rake: &Rake) -> TableTree {
         let mut tree = TableTree::default();
         let mut known = HashMap::new();
         if !root.is_terminal() {
-            tree.grow(root, menus, &mut known);
+            tree.grow(root, menus, rake, &mut known);
         }
         tree
     }
@@ -87,6 +105,7 @@ impl TableTree {
         &mut self,
         state: &State,
         menus: &impl Offers,
+        rake: &Rake,
         known: &mut HashMap<Ending, u32>,
     ) -> u32 {
         let Some(player) = state.current_player() else {
@@ -94,6 +113,7 @@ impl TableTree {
             let mut ending = Ending {
                 committed: [0; MAX_PLAYERS],
                 contenders: 0,
+                rake: state.rake(rake).expect("the hand is over"),
             };
             ending.committed[..n].copy_from_slice(&state.committed()[..n]);
             for i in 0..n {
@@ -128,7 +148,7 @@ impl TableTree {
             let mut next = state.clone();
             next.apply(action)
                 .expect("the menus only offer legal actions");
-            self.edges[first + i].target = self.grow(&next, menus, known);
+            self.edges[first + i].target = self.grow(&next, menus, rake, known);
         }
         id
     }
@@ -188,12 +208,13 @@ impl TableTree {
 /// The chips each seat takes from the pots at the end of a hand, as `nlhe` pays them:
 /// pots by contribution level, hands that can't win any pot dropped and the pots formed
 /// again, each pot split between its best hands, odd chips to the first of them clockwise
-/// from the button (seat 0). `ranks` matter for contenders only.
+/// from the button (seat 0). The ending's rake comes off the pots first, as `nlhe` takes
+/// it ([`nlhe::rake`]). `ranks` matter for contenders only.
 pub fn winnings(ending: &Ending, n: usize, ranks: &[u32; MAX_PLAYERS]) -> [Chips; MAX_PLAYERS] {
     let mut won = [0; MAX_PLAYERS];
     let pot: Chips = ending.committed[..n].iter().sum();
     if ending.contenders.count_ones() == 1 {
-        won[ending.contenders.trailing_zeros() as usize] = pot;
+        won[ending.contenders.trailing_zeros() as usize] = pot - ending.rake;
         return won;
     }
     let best_of = |mask: u8| {
@@ -203,7 +224,7 @@ pub fn winnings(ending: &Ending, n: usize, ranks: &[u32; MAX_PLAYERS]) -> [Chips
             .max()
     };
     let mut alive = 0u8;
-    for_each_pot(ending, n, ending.contenders, |_, eligible| {
+    for_each_pot(ending, n, ending.contenders, |_, eligible, _| {
         let best = best_of(eligible);
         for (i, &rank) in ranks.iter().enumerate().take(n) {
             if eligible & (1 << i) != 0 && Some(rank) == best {
@@ -211,7 +232,15 @@ pub fn winnings(ending: &Ending, n: usize, ranks: &[u32; MAX_PLAYERS]) -> [Chips
             }
         }
     });
-    for_each_pot(ending, n, alive, |amount, eligible| {
+    let pot_rake = if ending.rake > 0 {
+        rake_by_pot(ending, n, alive)
+    } else {
+        [0; MAX_PLAYERS + 1]
+    };
+    let mut paid = 0;
+    for_each_pot(ending, n, alive, |amount, eligible, _| {
+        let amount = amount - pot_rake[paid];
+        paid += 1;
         let best = best_of(eligible);
         let mut winners = [0usize; MAX_PLAYERS];
         let mut k = 0;
@@ -233,13 +262,45 @@ pub fn winnings(ending: &Ending, n: usize, ranks: &[u32; MAX_PLAYERS]) -> [Chips
     won
 }
 
-/// Calls `f(amount, eligible)` for each main and side pot, as `nlhe` forms them: one per
-/// contribution level, neighbouring levels with the same contenders merged.
-fn for_each_pot(ending: &Ending, n: usize, contenders: u8, mut f: impl FnMut(Chips, u8)) {
+/// The rake each pot formed with `alive` as the contenders pays: the ending's rake split
+/// over the pots formed with every seat still in ([`nlhe::rake::split`]), a pot formed again
+/// paying the rake of the pots it joins.
+fn rake_by_pot(ending: &Ending, n: usize, alive: u8) -> [Chips; MAX_PLAYERS + 1] {
+    let mut amounts = [0 as Chips; MAX_PLAYERS + 1];
+    let mut standing_tops = [0 as Chips; MAX_PLAYERS + 1];
+    let mut len = 0;
+    for_each_pot(ending, n, ending.contenders, |amount, _, top| {
+        amounts[len] = amount;
+        standing_tops[len] = top;
+        len += 1;
+    });
+    let mut by_standing = [0 as Chips; MAX_PLAYERS + 1];
+    nlhe::rake::split(ending.rake, &amounts[..len], &mut by_standing);
+    let mut tops = [0 as Chips; MAX_PLAYERS + 1];
+    let mut paid = 0;
+    for_each_pot(ending, n, alive, |_, _, top| {
+        tops[paid] = top;
+        paid += 1;
+    });
+    let mut out = [0 as Chips; MAX_PLAYERS + 1];
+    let mut k = 0;
+    for j in 0..len {
+        while standing_tops[j] > tops[k] {
+            k += 1;
+        }
+        out[k] += by_standing[j];
+    }
+    out
+}
+
+/// Calls `f(amount, eligible, top)` for each main and side pot, as `nlhe` forms them: one
+/// per contribution level, neighbouring levels with the same contenders merged; `top` is
+/// the highest contribution level in the pot.
+fn for_each_pot(ending: &Ending, n: usize, contenders: u8, mut f: impl FnMut(Chips, u8, Chips)) {
     let mut levels = [0 as Chips; MAX_PLAYERS];
     levels[..n].copy_from_slice(&ending.committed[..n]);
     levels[..n].sort_unstable();
-    let mut pots: [(Chips, u8); MAX_PLAYERS + 1] = [(0, 0); MAX_PLAYERS + 1];
+    let mut pots: [(Chips, u8, Chips); MAX_PLAYERS + 1] = [(0, 0, 0); MAX_PLAYERS + 1];
     let mut len = 0;
     let mut previous = 0;
     for k in 0..n {
@@ -262,13 +323,13 @@ fn for_each_pot(ending: &Ending, n: usize, contenders: u8, mut f: impl FnMut(Chi
             amount += pots[len].0;
         }
         if amount > 0 {
-            pots[len] = (amount, eligible);
+            pots[len] = (amount, eligible, level);
             len += 1;
         }
         previous = level;
     }
-    for &(amount, eligible) in &pots[..len] {
-        f(amount, eligible);
+    for &(amount, eligible, top) in &pots[..len] {
+        f(amount, eligible, top);
     }
 }
 
@@ -314,6 +375,7 @@ impl std::error::Error for TableError {}
 pub struct TableGame<B> {
     players: usize,
     stack_bb: u32,
+    rules: TableRules,
     menus: TableMenus,
     tree: TableTree,
     size: TableSize,
@@ -332,10 +394,30 @@ impl<B: Bucketer> TableGame<B> {
         bucketer: B,
         max_decisions: usize,
     ) -> Result<Self, TableError> {
-        if !(2..=MAX_PLAYERS).contains(&players) {
+        Self::with_rules(
+            players,
+            stack_bb,
+            TableRules::default(),
+            menus,
+            bucketer,
+            max_decisions,
+        )
+    }
+
+    /// [`TableGame::new`] with antes and a rake. With the default rules it is `new`.
+    pub fn with_rules(
+        players: usize,
+        stack_bb: u32,
+        rules: TableRules,
+        menus: &TableMenus,
+        bucketer: B,
+        max_decisions: usize,
+    ) -> Result<Self, TableError> {
+        if !(2..=MAX_PLAYERS).contains(&players) || !rules.rake.is_valid() {
             return Err(TableError::Table);
         }
-        let root = table_root(players, stack_bb).map_err(|_| TableError::Table)?;
+        let root =
+            table_root_with_ante(players, stack_bb, rules.ante).map_err(|_| TableError::Table)?;
         if root.is_terminal() {
             return Err(TableError::Table);
         }
@@ -347,12 +429,13 @@ impl<B: Bucketer> TableGame<B> {
                 limit: max_decisions,
             });
         }
-        let tree = TableTree::build(&root, menus);
+        let tree = TableTree::build_raked(&root, menus, &rules.rake);
         debug_assert_eq!(tree.len() as u128, decisions);
         let streets = size.tree.last_street().map_or(0, |s| s.index() + 1);
         Ok(TableGame {
             players,
             stack_bb,
+            rules,
             menus: menus.clone(),
             tree,
             size,
@@ -373,6 +456,11 @@ impl<B: Bucketer> TableGame<B> {
     /// Every seat's stack in big blinds, before the blinds (50 and 100 chips).
     pub fn stack_bb(&self) -> u32 {
         self.stack_bb
+    }
+
+    /// The antes and the rake.
+    pub fn rules(&self) -> &TableRules {
+        &self.rules
     }
 
     pub fn menus(&self) -> &TableMenus {
@@ -673,14 +761,38 @@ mod tests {
         ));
     }
 
-    /// Random hands through the tree pay what nlhe pays, to every seat.
+    /// Random hands through the tree pay what nlhe pays, to every seat: plain, and with an
+    /// ante and the rake (K1, 5% capped at 3 big blinds with no flop no drop, and 5% of
+    /// every pot with no cap).
     #[test]
     fn hands_pay_what_nlhe_pays() {
         let mut rng = Rng::new(11);
-        for players in [2, 3, 6] {
-            let game = TableGame::new(players, 12, &menus(), Coarse, 1 << 24).unwrap();
+        let k1 = Rake::new(500, Some(300), true);
+        let every = Rake::new(500, None, false);
+        let rules = [
+            TableRules::default(),
+            TableRules { ante: 0, rake: k1 },
+            TableRules {
+                ante: 13,
+                rake: every,
+            },
+        ];
+        for (players, rules) in [2, 3, 6]
+            .into_iter()
+            .flat_map(|p| rules.iter().map(move |r| (p, *r)))
+        {
+            let game =
+                TableGame::with_rules(players, 12, rules, &menus(), Coarse, 1 << 24).unwrap();
+            assert_eq!(game.rules(), &rules);
+            if rules == TableRules::default() {
+                // The default rules are today's game.
+                let plain = TableGame::new(players, 12, &menus(), Coarse, 1 << 24).unwrap();
+                assert_eq!(plain.tree().endings(), game.tree().endings());
+                assert_eq!(plain.tree().nodes, game.tree().nodes);
+                assert_eq!(plain.tree().edges, game.tree().edges);
+            }
             let stacks = vec![1_200; players];
-            let config = Config::new(&stacks, 50, 100, 0, 0).unwrap();
+            let config = Config::new(&stacks, 50, 100, rules.ante, 0).unwrap();
             let mut showdowns = 0;
             for _ in 0..3_000 {
                 let mut s = game.root();
@@ -706,14 +818,15 @@ mod tests {
                     game.apply(&mut s, actions[i]);
                 }
                 assert!(real.is_terminal());
-                let paid = real.payouts(&EvalRanker).unwrap();
+                let paid = real.raked_payouts(&EvalRanker, &rules.rake).unwrap();
                 let mut total = 0.0;
                 for (p, &chips) in paid.iter().enumerate().take(players) {
                     let u = game.utility(&s, p);
                     assert_eq!(u, chips as f64 / 100.0, "{players} players, seat {p}");
                     total += u;
                 }
-                assert!(total.abs() < 1e-9);
+                let rake = real.rake(&rules.rake).unwrap() as f64 / 100.0;
+                assert!((total + rake).abs() < 1e-9);
                 showdowns += (!real.pots().as_slice().is_empty()
                     && (0..players).filter(|&i| !real.is_folded(i)).count() > 1)
                     as usize;
@@ -722,10 +835,17 @@ mod tests {
         }
     }
 
-    /// Side pots, killed hands and odd chips, on uneven contributions the tree never makes.
+    /// Side pots, killed hands and odd chips, on uneven contributions the tree never makes,
+    /// with and without a rake.
     #[test]
     fn winnings_split_like_nlhe() {
         let mut rng = Rng::new(5);
+        let rakes = [
+            Rake::NONE,
+            Rake::new(500, Some(6), true),
+            Rake::new(1_000, None, false),
+            Rake::new(37, None, false),
+        ];
         for _ in 0..5_000 {
             let n = 2 + rng.below(5);
             let stacks: Vec<Chips> = (0..n).map(|_| 1 + rng.below(30) as Chips * 7).collect();
@@ -743,11 +863,15 @@ mod tests {
                 assert!(p < n);
                 real.apply(a).unwrap();
             }
+            let rake = rakes[rng.below(rakes.len())];
             let mut ending = Ending {
                 committed: [0; MAX_PLAYERS],
                 contenders: 0,
+                rake: real.rake(&rake).unwrap(),
             };
             ending.committed[..n].copy_from_slice(&real.committed()[..n]);
+            // Every other hand on coarse ranks: more ties, split pots and dead hands.
+            let coarse = if rng.below(2) == 0 { 1 } else { 500 };
             let mut ranks = [0; MAX_PLAYERS];
             for (i, rank) in ranks.iter_mut().enumerate().take(n) {
                 if !real.is_folded(i) {
@@ -755,15 +879,31 @@ mod tests {
                 }
                 let [a, b] = real.hole_cards(i);
                 let d = real.deal().board;
-                *rank = EvalRanker.rank7(&[a, b, d[0], d[1], d[2], d[3], d[4]]);
+                *rank = EvalRanker.rank7(&[a, b, d[0], d[1], d[2], d[3], d[4]]) / coarse;
+            }
+            struct Ranks([u32; MAX_PLAYERS], [Card; 2 * MAX_PLAYERS]);
+            impl HandRanker for Ranks {
+                fn rank7(&self, cards: &[Card; 7]) -> u32 {
+                    let seat = (0..MAX_PLAYERS)
+                        .find(|&i| {
+                            let hole = &self.1[2 * i..2 * i + 2];
+                            hole.contains(&cards[0]) && hole.contains(&cards[1])
+                        })
+                        .unwrap();
+                    self.0[seat]
+                }
+            }
+            let mut holes = [0; 2 * MAX_PLAYERS];
+            for i in 0..n {
+                holes[2 * i..2 * i + 2].copy_from_slice(&real.hole_cards(i));
             }
             let won = winnings(&ending, n, &ranks);
-            let paid = real.payouts(&EvalRanker).unwrap();
+            let paid = real.raked_payouts(&Ranks(ranks, holes), &rake).unwrap();
             for i in 0..n {
                 assert_eq!(
                     won[i] as i64 - ending.committed[i] as i64,
                     paid[i],
-                    "seat {i} of {n}"
+                    "seat {i} of {n}, {rake:?}"
                 );
             }
         }
