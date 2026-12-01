@@ -42,6 +42,14 @@ sets when TRAINER_PYTHON_MODULE names this module). The config's ``stage`` picks
    ``lbr.z`` or more), and
    a chunk of H against the blueprint (its memory alone). Reported; it decides nothing for the
    Slumbot match.
+8. ``no_worse`` (Kevin's no-worse bar for a change that only saves time or memory, CLAUDE.md):
+   the f16 check's design for any options, one check a name (``no_worse.NAME``, its files
+   named after it: ``bench-NAME.json``, ``match-NAME-01.json``, ``check-NAME.json``, ...). H is
+   the gate agent with the check's ``args``; its bench must show what they ask for (``bench.
+   expect``: the fields and values, a dict's keys only those given), or the check stops there,
+   as f16's does on a build without its option. H's bench times are put beside the gate
+   agent's (``bench.json``, the layout slot's, when it was played). Reported; it decides
+   nothing for the Slumbot match.
 
 **slumbot** (``slumbot.json``): ``decision.json`` must be on the disk (the checks run's,
 through REUSE_ARTIFACTS) and say the reproduction passed. Then the leaf table, the tables and
@@ -105,10 +113,16 @@ AIVAT_TOLERANCE = 1e-6
 CHANCE_TOLERANCE = 1e-6
 CHANCE_FIELDS = {"mean_exploitability"}
 FLOAT_TOLERANCE = 1e-9
-# The bench's fields from PR #60, which the gate run's bench.json doesn't have.
-NEW_BENCH_FIELDS = {"leaf_values", "leaf_value_bytes", "peak_resident_bytes"}
+# The bench's fields the gate run's bench.json doesn't have: PR #60's (how the leaf tables are
+# held, the peak memory), and how the turn and river solves run (A3 of IDEAS.md: ``method``,
+# ``precision``). Each is compared when the reference has it.
+NEW_BENCH_FIELDS = {"leaf_values", "leaf_value_bytes", "peak_resident_bytes", "method",
+                    "precision"}
 STREETS = ("flop", "turn", "river")
-H = "search-b"      # side B of search against search: the f16 check's H
+H = "search-b"      # side B of search against search: the f16 check's H, a no-worse check's
+# The files of the other steps: a no-worse check's name can't be one of these.
+RESERVED_NAMES = {"gate", "search", "preflop", "f16", "reproduce", "pilot", "layout", "blueprint",
+                  "decision", "check", "fresh"}
 
 
 class Stopped(BaseException):
@@ -230,12 +244,7 @@ def layout_reading(rule: str, pairs: dict) -> dict:
         files[name] = {"same": not d, "differences": d[:100],
                        "bit_identical": not same_play(ref, new, exact=True)}
     gate, ours = pairs["bench.json"]
-    times = {s: {k: {"gate": (gate.get(s) or {}).get(k), "check": (ours.get(s) or {}).get(k),
-                     "faster": _ratio((gate.get(s) or {}).get(k), (ours.get(s) or {}).get(k))}
-                 for k in ("decision_ms_p50", "decision_ms_p95", "decision_ms_max")}
-             for s in STREETS}
-    times["bench_seconds"] = {"gate": gate.get("seconds"), "check": ours.get("seconds"),
-                              "faster": _ratio(gate.get("seconds"), ours.get("seconds"))}
+    times = bench_times(gate, ours)
     for name in ("pilot.json", "match-01.json"):
         a = (pairs[name][0].get("timing") or {}).get("hands_per_second")
         b = (pairs[name][1].get("timing") or {}).get("hands_per_second")
@@ -246,8 +255,47 @@ def layout_reading(rule: str, pairs: dict) -> dict:
             "bench_peak_resident_bytes": ours.get("peak_resident_bytes")}
 
 
+def bench_times(gate: dict, ours: dict) -> dict:
+    """Two benches' times beside each other, reported and not judged: the decision times per
+    street (p50, p95, max) and the whole bench's seconds; ``faster`` is gate's over ours."""
+    times = {s: {k: {"gate": (gate.get(s) or {}).get(k), "check": (ours.get(s) or {}).get(k),
+                     "faster": _ratio((gate.get(s) or {}).get(k), (ours.get(s) or {}).get(k))}
+                 for k in ("decision_ms_p50", "decision_ms_p95", "decision_ms_max")}
+             for s in STREETS}
+    times["bench_seconds"] = {"gate": gate.get("seconds"), "check": ours.get("seconds"),
+                              "faster": _ratio(gate.get("seconds"), ours.get("seconds"))}
+    return times
+
+
+def expected_fields(report, expect: dict, path: str = "") -> List[str]:
+    """How a bench differs from what a check's options should make it say: each field of
+    ``expect`` with its value, a dict's keys only those given (the method's ``family``, say).
+    An empty list: the bench says it all."""
+    out = []
+    for k, want in sorted(expect.items()):
+        p = f"{path}.{k}" if path else k
+        if not isinstance(report, dict) or k not in report:
+            out.append(f"{p}: missing, {want!r} expected")
+        elif isinstance(want, dict):
+            out += expected_fields(report[k], want, p)
+        elif report[k] != want:
+            out.append(f"{p}: {report[k]!r}, {want!r} expected")
+    return out
+
+
+def check_name(name) -> Optional[str]:
+    """Why ``name`` can't name a no-worse check (its files are named after it), or None."""
+    if not isinstance(name, str) or not name or not name[0].isalpha() or \
+            not all(c.isascii() and (c.islower() or c.isdigit() or c == "_") for c in name):
+        return f"{name!r}: a lower-case letter, then lower-case letters, digits or _"
+    if name in RESERVED_NAMES:
+        return f"{name!r} names another step's files"
+    return None
+
+
 def f16_size(pilot: dict, size: dict, margin: float) -> dict:
-    """PR #60's Part B, the match's size from the pilot: N = (z x sd / margin)^2 deals, sd being
+    """PR #60's Part B (and every no-worse check), the match's size from the pilot:
+    N = (z x sd / margin)^2 deals, sd being
     H's sd a deal on the pilot's measure (SE times the square root of its deals), rounded up
     to a multiple of ``step`` and kept from ``min`` to ``max``."""
     p = pool([pilot], H)
@@ -751,15 +799,23 @@ class Job:
         if missing:
             raise Refused(f"{len(missing)} files the checks read are missing (TRAINER_FILES): "
                           f"{', '.join(missing[:6])}")
-        if cfg.get("f16"):
-            lc = cfg["f16"]["lbr"]
+        bad = [why for why in map(check_name, cfg.get("no_worse") or {}) if why]
+        if bad:
+            raise Refused(f"no_worse: {'; '.join(bad)}")
+        for name, spec in self.paired_checks():
+            lc = spec["lbr"]
             gone = [self.gate_lbr_deals(s, k) for s in sorted(lc["settings"])
                     for k in range(1, int(lc["chunks"]) + 1)]
             gone = [os.path.basename(p) for p in gone if not os.path.exists(p)]
             if gone:
                 self.log(f"{len(gone)} of the gate run's LBR deals files are not here "
-                         f"(REUSE_ARTIFACTS): the f16 check plays LBR against L for them "
+                         f"(REUSE_ARTIFACTS): the {name} check plays LBR against L for them "
                          f"({', '.join(gone[:4])}{', ...' if len(gone) > 4 else ''})")
+
+    def paired_checks(self) -> List[tuple]:
+        """The checks that play H against the gate agent: f16, then the no-worse ones."""
+        out = [("f16", self.cfg["f16"])] if self.cfg.get("f16") else []
+        return out + list((self.cfg.get("no_worse") or {}).items())
 
     def layout_check(self, lay: dict, rep: dict, reference: dict) -> dict:
         """PR #60's Part A: the gate agent's bench and the gate run's pilot played again, read
@@ -780,8 +836,8 @@ class Job:
                                           "pilot.json": (gate_pilot, pilot),
                                           "match-01.json": (reference, rep)})
 
-    def f16_matches(self, prefix: str, first_seed: int, chunks: int, step: int,
-                    a: Sequence[str], h: Sequence[str], margin: float, label: str) -> dict:
+    def h_matches(self, prefix: str, first_seed: int, chunks: int, step: int,
+                  a: Sequence[str], h: Sequence[str], margin: float, label: str) -> dict:
         reports = []
         for k in range(1, chunks + 1):
             reports.append(self.match(f"{prefix}-{k:02d}", step, first_seed + k, a, h,
@@ -790,52 +846,73 @@ class Job:
         return f16_reading(reports, margin)
 
     def f16_check(self, f16: dict) -> dict:
-        """PR #60's Part B. H (the gate agent with ``args``, side B) against L (the gate agent,
-        side A) with shared randomness: H's bench, the pilot and the size it gives, the match
-        and (if it passes) its repeat, LBR against H, and a chunk of H against the blueprint."""
-        a, h = self.agent_args(), fill(f16["args"], self.places)
-        margin = float(f16["margin_bb_per_100"])
+        """PR #60's Part B: ``h_check`` with f16 leaf values, which H's bench must show."""
+        return self.h_check("f16", f16, {"leaf_values": "f16"},
+                            "this build doesn't have PR #60's option")
+
+    def no_worse_check(self, name: str, spec: dict) -> dict:
+        """A no-worse check (Kevin's bar, CLAUDE.md, 29 Nov 2026): ``h_check`` with the
+        check's options, whose bench must show ``bench.expect``."""
+        return self.h_check(name, spec, spec["bench"].get("expect") or {},
+                            "this build doesn't have these options, or ignores them")
+
+    def h_check(self, name: str, spec: dict, expect: dict, missing: str) -> dict:
+        """H (the gate agent with ``args``, side B) against L (the gate agent, side A) with
+        shared randomness: H's bench, the pilot and the size it gives, the match and (if it
+        passes) its repeat, LBR against H, and a chunk of H against the blueprint. Its files
+        are named after the check (``bench-NAME.json``, ``match-NAME-01.json``, ...). It
+        stops after the bench if the bench doesn't show ``expect`` (a build without the
+        options), and after the pilot if that wasn't played with shared randomness."""
+        a, h = self.agent_args(), fill(spec["args"], self.places)
+        margin = float(spec["margin_bb_per_100"])
         result = {"args": h, "margin_bb_per_100": margin, "error": None, "passes": False,
                   "bench": None, "size": None, "main": None, "repeat": None, "lbr": None,
                   "blueprint": None}
-        bench = self.bench("bench-f16", f16["bench"], a + h)
-        result["bench"] = {"file": "bench-f16.json", "leaf_values": bench.get("leaf_values"),
+        bench = self.bench(f"bench-{name}", spec["bench"], a + h)
+        result["bench"] = {"file": f"bench-{name}.json",
                            "peak_resident_bytes": bench.get("peak_resident_bytes"),
                            "seconds": bench.get("seconds"),
                            "decision_ms_p95": {s: (bench.get(s) or {}).get("decision_ms_p95")
                                                for s in STREETS}}
-        if bench.get("leaf_values") != "f16":
-            result["error"] = (f"H's bench says leaf_values {bench.get('leaf_values')!r}, not "
-                               f"'f16': this build doesn't have PR #60's option")
+        for k in expect:
+            result["bench"][k] = bench.get(k)
+        gate = read_json(self.dir, "bench.json")
+        if name != "f16":
+            result["bench"]["expect"] = expect
+            result["bench"]["times"] = bench_times(gate, bench) if gate else None
+        wrong = expected_fields(bench, expect)
+        if wrong:
+            result["error"] = f"H's bench says {'; '.join(wrong)}: {missing}"
             return result
-        pc = f16["pilot"]
-        pilot = self.match("f16-pilot", pc["deals"], pc["seed"], a, h, shared=True)
+        pc = spec["pilot"]
+        pilot = self.match(f"{name}-pilot", pc["deals"], pc["seed"], a, h, shared=True)
         if (pilot.get("config") or {}).get("shared_randomness") is not True:
             result["error"] = "the pilot was not played with shared randomness: this build " \
                               "doesn't have PR #60's --shared-randomness"
             return result
-        size = f16_size(pilot, f16["size"], margin)
+        size = f16_size(pilot, spec["size"], margin)
         result["size"] = size
-        step = int(f16["size"]["step"])
+        step = int(spec["size"]["step"])
         chunks = size["deals"] // step
-        self.say(step="f16-size", deals=size["deals"], sd_per_deal=size["sd_per_deal"])
-        result["main"] = self.f16_matches("f16", int(f16["seed"]), chunks, step, a, h, margin,
-                                          "f16")
+        self.say(step=f"{name}-size", deals=size["deals"], sd_per_deal=size["sd_per_deal"])
+        result["main"] = self.h_matches(name, int(spec["seed"]), chunks, step, a, h, margin,
+                                        name)
         if result["main"]["passes"]:
-            result["repeat"] = self.f16_matches("f16-repeat", int(f16["repeat_seed"]), chunks,
-                                                step, a, h, margin, "f16-repeat")
-        lc = f16["lbr"]
+            result["repeat"] = self.h_matches(f"{name}-repeat", int(spec["repeat_seed"]), chunks,
+                                              step, a, h, margin, f"{name}-repeat")
+        lc = spec["lbr"]
         compares, fresh = {}, {}
         for setting, base in sorted(lc["settings"].items()):
             compares[setting], fresh[setting] = [], {}
             for k in range(1, int(lc["chunks"]) + 1):
                 seed = int(base) + k
-                mine = self.lbr("f16", setting, lc["hands"], seed, h)
-                c, why = self.f16_lbr_pair(setting, k, seed, int(lc["hands"]), mine)
+                mine = self.lbr(name, setting, lc["hands"], seed, h)
+                c, why = self.h_lbr_pair(name, setting, k, seed, int(lc["hands"]), mine)
                 compares[setting].append(c)
                 if why:
                     fresh[setting][str(k)] = why
-                self.say(step="f16-lbr", setting=setting, runs=k, target_runs=int(lc["chunks"]))
+                self.say(step=f"{name}-lbr", setting=setting, runs=k,
+                         target_runs=int(lc["chunks"]))
         result["lbr"] = f16_lbr_reading(compares, float(lc["z"]))
         for setting, r in result["lbr"].items():
             r["seeds"] = [int(lc["settings"][setting]) + 1,
@@ -844,43 +921,44 @@ class Job:
                                 "LBR against L played here" if len(fresh[setting]) ==
                                 int(lc["chunks"]) else "both")
             r["played_here"] = fresh[setting]
-        bp = f16["blueprint"]
-        r = self.match("f16-blueprint", bp["deals"], bp["seed"], a + h)
+        bp = spec["blueprint"]
+        r = self.match(f"{name}-blueprint", bp["deals"], bp["seed"], a + h)
         s = agent_of(r, "search")
         peaks = read_json(self.dir, "peaks.json") or {}
-        result["blueprint"] = {"file": "match-f16-blueprint.json",
+        result["blueprint"] = {"file": f"match-{name}-blueprint.json",
                                "bb_per_100": s.get("bb_per_100"), "se": s.get("se"),
                                "aivat": s.get("aivat"),
-                               "peak_resident_bytes": peaks.get("match-f16-blueprint.json")}
+                               "peak_resident_bytes": peaks.get(f"match-{name}-blueprint.json")}
         result["passes"] = f16_passes(result)
         return result
 
-    def f16_lbr_pair(self, setting: str, k: int, seed: int, hands: int,
-                     mine: str) -> tuple:
+    def h_lbr_pair(self, name: str, setting: str, k: int, seed: int, hands: int,
+                   mine: str) -> tuple:
         """LBR against H, run k of a setting, paired with the gate run's LBR against the gate
-        agent on the same seed (``compare-f16-SETTING-K.json``). PR #60's fallback: if that
+        agent on the same seed (``compare-NAME-SETTING-K.json``). PR #60's fallback: if that
         file is missing, or ``search compare`` finds it was not played on the same deals,
         LBR against L is played here on the same seed (``lbr-gate-SETTING-SEED``, the same run
-        as the preflop check's on a seed both play) and H is paired with that
-        (``compare-f16-fresh-SETTING-K.json``). The comparison and why it fell back."""
+        as the preflop check's on a seed both play, and every check's) and H is paired with
+        that (``compare-NAME-fresh-SETTING-K.json``). The comparison and why it fell back."""
         gate, why = self.gate_lbr_deals(setting, k), None
-        if read_json(self.dir, f"compare-f16-fresh-{setting}-{k}.json") is not None:
-            why = (read_json(self.dir, "f16-fallback.json") or {}).get(f"{setting}-{k}") \
+        notes_file = f"{name}-fallback.json"
+        if read_json(self.dir, f"compare-{name}-fresh-{setting}-{k}.json") is not None:
+            why = (read_json(self.dir, notes_file) or {}).get(f"{setting}-{k}") \
                 or "the gate run's deals could not be used"
         elif not os.path.exists(gate):
             why = f"{os.path.basename(gate)} is not here"
         else:
             try:
-                return self.compare(f"compare-f16-{setting}-{k}.json", mine, gate), None
+                return self.compare(f"compare-{name}-{setting}-{k}.json", mine, gate), None
             except Failed as e:
                 why = f"{os.path.basename(gate)} was not played on the same deals ({e})"
-        notes = read_json(self.dir, "f16-fallback.json") or {}
+        notes = read_json(self.dir, notes_file) or {}
         if notes.get(f"{setting}-{k}") != why:
             notes[f"{setting}-{k}"] = why
-            write_json(self.dir, "f16-fallback.json", notes)
-        self.log(f"f16 LBR {setting} run {k}: {why}; LBR against L is played here")
+            write_json(self.dir, notes_file, notes)
+        self.log(f"{name} LBR {setting} run {k}: {why}; LBR against L is played here")
         theirs = self.lbr("gate", setting, hands, seed, [])
-        return self.compare(f"compare-f16-fresh-{setting}-{k}.json", mine, theirs), why
+        return self.compare(f"compare-{name}-fresh-{setting}-{k}.json", mine, theirs), why
 
     def stop_checks(self, decision: dict, end: dict) -> None:
         """A check that bars the Slumbot match failed: decision.json says so, and the job ends."""
@@ -965,6 +1043,9 @@ class Job:
         decision["slumbot_agent"] = slumbot_agent
         decision["slumbot_slots"] = slumbot_slots
         decision["f16"] = "pending" if cfg.get("f16") else None
+        nw = cfg.get("no_worse") or {}
+        if nw:
+            decision["no_worse"] = {name: "pending" for name in nw}
         write_json(self.dir, "decision.json", decision)
         self.say(step="decision", slumbot_agent=slumbot_agent)
 
@@ -975,6 +1056,14 @@ class Job:
             result = self.f16_check(f16)
             decision["f16"] = result
             write_json(self.dir, "check-f16.json", result)
+            write_json(self.dir, "decision.json", decision)
+
+        # 5. No-worse checks: Part B's design for other options. Reported only.
+        for name, spec in nw.items():
+            self.checkpoint(f"no_worse-{name}")
+            result = self.no_worse_check(name, spec)
+            decision["no_worse"][name] = result
+            write_json(self.dir, f"check-{name}.json", result)
             write_json(self.dir, "decision.json", decision)
         self.end({"end": "checks done", "reproduced": True,
                   "slumbot_agent": slumbot_agent})
