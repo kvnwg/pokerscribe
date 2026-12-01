@@ -384,8 +384,11 @@ def main():
         asked = sa["agent"]["decisions"] + sb["agent"]["decisions"]
         if asked:
             missed = sa["agent"]["unreplayable"] + sb["agent"]["unreplayable"]
+            over = sa["agent"]["hand_over"] + sb["agent"]["hand_over"]
             print(f"          the Rust strategy: asked {asked} times, {missed} the engine could not replay"
-                  + (f" ({(sa['agent_examples'] + sb['agent_examples'])[0]})" if missed else "") +
+                  + (f" ({(sa['agent_examples'] + sb['agent_examples'])[0]})" if missed else "")
+                  + (f", {over} with the hand over in the engine (all in there, a sliver behind here: "
+                     f"checked or called)" if over else "") +
                   f"; problems in its hands {dict(sb['problems']) or 'none'}", flush=True)
         if a.resample > 1 and not lean:
             rs, rse = summary(extra["resampled"], units)
