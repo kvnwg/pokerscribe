@@ -334,6 +334,18 @@ def restarts_used(snap: dict) -> int:
     return sum(1 for e in snap["restarts"].get("events", []) if e.get("counted", True))
 
 
+def report_unread(snap: dict) -> str | None:
+    """Why the snapshot's cost can't be trusted to set a machine's run time, or None if it can.
+    The cost so far is in status.json: when it couldn't be read, the cost counts only the time
+    since the machine's last start, so --max-run-duration would get budget already spent."""
+    st = (snap.get("status_read") or {}).get("state")
+    if st == "unreadable":
+        return "status.json is listed but couldn't be read just now, and the cost so far is in it"
+    if st == "unknown":
+        return "status.json couldn't be read or listed just now, and the cost so far is in it"
+    return None
+
+
 def decide(snap: dict, s: Settings, failed_starts: int = 0) -> tuple[str, str]:
     """What the recovery loop does next: (action, why). Actions: wait, finished, give-up,
     start, recreate, create."""
@@ -352,6 +364,9 @@ def decide(snap: dict, s: Settings, failed_starts: int = 0) -> tuple[str, str]:
         return "wait", f"machine {inst['status']}"
     if inst is not None and inst["status"] == "SUSPENDED":
         return "give-up", "the machine is suspended, which these tools never do: look at it"
+    unread = report_unread(snap)
+    if unread:
+        return "wait", f"{unread}: not starting a machine until it can be read"
     margin = float(s.BUDGET_MARGIN_MINUTES) / 60.0 * s.price_per_hour
     if snap["cost"] >= float(s.BUDGET_USD) - margin \
             or run_seconds_left(snap["cost"], s) < MIN_RUN_SECONDS:
@@ -1084,13 +1099,19 @@ def resume(ctx: Ctx) -> int:
     if state and state.get("state") == "done":
         ctx.out("the run is done; nothing to resume")
         return 2
+    snap = snapshot(ctx)
+    inst = snap["instance"]
+    running = inst is not None and inst["status"] in gce.RUNNING_STATES
+    unread = None if running else report_unread(snap)
+    if unread:
+        ctx.out(f"resume: {unread}, and it sets how long GCE lets the machine run. Nothing "
+                f"changed; run resume again in a minute.")
+        return 1
     ctx.store.delete(STOP_MARKER)
     if state and state.get("state") in ("stopped", "budget", "failed"):
         ctx.out(f"clearing state {state['state']}")
         ctx.store.delete(STATE)
-    snap = snapshot(ctx)
-    inst = snap["instance"]
-    if inst is not None and inst["status"] in gce.RUNNING_STATES:
+    if running:
         ctx.out(f"{inst['name']} is already {inst['status']}")
         return 0
     try:

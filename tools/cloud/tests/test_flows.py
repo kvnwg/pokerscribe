@@ -497,6 +497,49 @@ def test_a_report_that_cant_be_read_or_listed_stops_nothing(tmp_path):
 
 
 @pytest.mark.parametrize("stat_error", [None, "list status.json: 503 backend"])
+def test_recover_doesnt_start_a_machine_while_the_report_cant_be_read(tmp_path, stat_error):
+    # PR 46 review: Spot took the machine back, and on that poll status.json couldn't be read.
+    # The cost then left out the $25 the reports had counted, and the start gave GCE a
+    # --max-run-duration worth the whole $40 cap. Now recover waits for a read.
+    ctx, fake, out = flaky_ctx(tmp_path, BUDGET_USD="40")
+    preempted_machine(fake)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 120, "stop_reason": "shutdown",
+                                   "cost": {"total_usd": 25.0}})
+    ctx.store.bad[STATUS] = [None] * 6
+    ctx.store.stat_error = stat_error
+    assert control.snapshot(ctx)["cost"] < 1.0                # what the start would have used
+    ctx.store.bad[STATUS] = [None] * 3
+    for _ in range(3):
+        assert control.recover(ctx, once=True) == 0
+    assert fake.verbs() == [] and "not starting a machine until it can be read" in out[-1], out
+    assert read_json(ctx.store.inner, RESTARTS) is None
+    # the next good read starts it, with the run time the cap has left after the $25
+    assert control.recover(ctx, once=True) == 0
+    assert fake.verbs() == ["add-metadata", "set-scheduling", "start"]
+    got = _seconds(fake.instances["ps-hu-test"]["scheduling"]["maxRunDuration"])
+    left = control.run_seconds_left(25.0, ctx.s)
+    assert left - 120 < got <= left + 30, (got, left)
+
+
+def test_resume_changes_nothing_while_the_report_cant_be_read(tmp_path):
+    ctx, fake, out = flaky_ctx(tmp_path)
+    fake.add("ps-hu-test", status="TERMINATED", started=time.time() - 3600)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 120, "cost": {"total_usd": 25.0}})
+    write_json(ctx.store, STOP_MARKER, {})
+    write_json(ctx.store, STATE, {"state": "stopped"})
+    ctx.store.bad[STATUS] = [None]
+    assert control.resume(ctx) == 1
+    assert "Nothing changed; run resume again in a minute" in out[-1], out
+    assert fake.verbs() == []
+    assert read_json(ctx.store.inner, STOP_MARKER) is not None
+    assert read_json(ctx.store.inner, STATE) == {"state": "stopped"}
+    assert control.resume(ctx) == 0                          # the read works again
+    assert fake.verbs()[-1] == "start" and read_json(ctx.store.inner, STOP_MARKER) is None
+    got = _seconds(fake.instances["ps-hu-test"]["scheduling"]["maxRunDuration"])
+    assert got <= control.run_seconds_left(25.0, ctx.s) + 30
+
+
+@pytest.mark.parametrize("stat_error", [None, "list status.json: 503 backend"])
 def test_stop_and_cleanup_dont_record_a_boot_whose_report_couldnt_be_read(tmp_path, stat_error):
     ctx, fake, out = flaky_ctx(tmp_path)
     started = time.time() - 600
