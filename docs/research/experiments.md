@@ -5058,6 +5058,40 @@ Not proposed as planned. Options for Kevin, through Manager Fred:
 
 The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
+### The no-worse step in the checks job (1 Dec 2026)
+
+Built here at $0, nothing run on the cloud. `tools/slumbot/job.py` has a general `no_worse` step:
+PR #60's Part B design (the f16 check) for any options, one check a name (`no_worse.NAME`),
+its files named after it (`bench-NAME.json`, `match-NAME-01.json`, `check-NAME.json`, ...).
+H is the gate agent with the check's options. H's bench must show what the options ask for
+(`bench.expect`): `search` ignores an option it doesn't know, so a build without them can't
+pass. H's bench times are put beside the gate agent's bench when the layout check played it.
+`slumbot_gate.py` reads each check again from the raw files. Tests: `tools/slumbot/tests/`
+(a check that passes, one that loses, one that LBR beats more, one on a build that ignores
+`--precision`, names that would clash with another step's files).
+
+A3's check is pre-registered in `runs/a3_solver/no_worse_slot.json`:
+- H is the gate agent with `--method dcfr+ --precision f32`. H's bench is the layout
+  check's (200 hands, seed 7581, 4 threads) and must say `method.family` `dcfr+` and
+  `precision` `f32`.
+- The pilot is 2,000 deals on seed 6901. Then N = (3.34 x sd / 2.0)^2 deals, 4,000 to 30,000
+  in steps of 2,000: chunk k on 6910 + k, the repeat's on 6950 + k.
+- LBR `fcpa14` and `b56_14`: 10 runs of 1,000 hands on the gate run's seeds, paired with
+  its LBR against the gate agent.
+- One chunk against the blueprint (seed 6991), for memory.
+- The bar is Kevin's no-worse bar. No plan, config or code in the repo uses a 69xx seed.
+
+**A regression fixed on the way** (merged on its own as #107). The layout check compares a bench with the gate run's
+and leaves out the fields the gate run's bench lacks (PR #60's three). #102 added `method`
+to the bench, and #103 adds `precision`. Neither was left out, so the next checks run's
+layout check would have stopped the job ("this build doesn't play as the gate run did").
+Both are left out now when the gate run's bench lacks them, and are compared when it has
+them. The fake engine reports them, so the tests fail without the fix (6 of them).
+
+**Not run.** At 200bb, Part B's size runs this check to the 30,000-deal cap, with
+little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
+Kevin's call.
+
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 
 Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
