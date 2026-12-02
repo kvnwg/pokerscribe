@@ -1,0 +1,50 @@
+{
+  "flop bet 0.50": {
+    "count": 3612,
+    "off": 3612,
+    "untracked": 0,
+    "distance": 611.8687230016179
+  },
+  "flop bet 0.75": {
+    "count": 15655,
+    "off": 1234,
+    "untracked": 10,
+    "distance": 308.89643878750326
+  },
+  "flop raise 1.00": {
+    "count": 3452,
+    "off": 3442,
+    "untracked": 10,
+    "distance": 2280.4535842815953
+  },
+  "flop raise all-in": {
+    "count": 837,
+    "off": 628,
+    "untracked": 144,
+    "distance": 0.0
+  },
+  "preflop all-in": {
+    "count": 988,
+    "off": 0,
+    "untracked": 0,
+    "distance": 0.0
+  },
+  "preflop open 2.5bb": {
+    "count": 83130,
+    "off": 24686,
+    "untracked": 0,
+    "distance": 12343.0
+  },
+  "preflop open 3.5bb": {
+    "count": 1099,
+    "off": 1099,
+    "untracked": 0,
+    "distance": 1099.0
+  },
+  "preflop raise 3x": {
+    "count": 5421,
+    "off": 0,
+    "untracked": 0,
+    "distance": 0.0
+  }
+}
