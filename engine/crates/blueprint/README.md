@@ -158,14 +158,27 @@ heads-up spec with `dense` is refused).
   uploads them as it uploads the stages (its default `ARTIFACT_PATTERNS`, `*.bps`; a run that
   sets its own patterns must keep `*.bps`) and puts them back on a new machine. A run's disk
   and bucket need room for every snapshot: choose `snapshot_every` with that in mind.
+- **The snapshot mean is far more exploitable than the full average** (S1a's free check on
+  k10 lab files, `docs/research/runs/phase8b/s1a/NO_WORSE.md`): to 64M with the cloud
+  trainer's settings scaled by 1/16, BR6 won +38 to +43 bb/100 against means of 12 to 16
+  snapshots, against +3.9 and +5.5 for two index runs' files. LBR6 fcpa6 saw only a few bb/100
+  of it (it mattered there that the snapshots start early), LBR6-wide-T most of it (+25 ± 10,
+  z +2.6), the arena among index files and the training tables none. Not used for a blueprint until that is solved. A snapshot stores
+  zeros at a set with no positive regret, which the mean counts as absent rather than as the
+  uniform strategy training plays there; counting them as uniform didn't change BR6.
 
 `tests/dense.rs` checks all of it on the test bucketer (below). Measured on `six-lean` at six
 players with k10 (`docs/research/runs/phase8b/s1a/`, 2 Dec 2026): 46% to 50% more iterations a
 second than the index; memory the model (0.91 GB of arrays and records against 0.92 modelled),
-resident early under huge pages whatever play reaches, so the gain is where the index meets most
-of the game (k200: 12.04 GB modelled against the index's 32.6 GB measured peak); checkpoints
-the whole arrays (0.75 GB here, 11.88 GB at k200). An export still holds the file and the
-weights (2 bytes a slot, 8 an information set) on top of training, as with the index.
+resident early under huge pages whatever play reaches. So it saves memory only where the index
+meets more than about a sixth of the game (the index: about 52 bytes a met information set;
+dense: 8.7 bytes for every one). `six-lean` with k200 met 10.5% at 1,024M: the index held
+10.57 GB in training there, against about 14 GB for dense (12.04 GB modelled, plus the
+process's base), and both peak near 31 GB with an export (`runs/phase8b/s1a/NO_WORSE.md`,
+"Memory"; corrected 2 Dec 2026: this paragraph first set the 12.04 GB model against the
+index's 32.6 GB peak, which included an export). Checkpoints are the whole arrays (0.75 GB
+here, 11.88 GB at k200). An export still holds the file and the weights (2 bytes a slot, 8 an
+information set) on top of training, as with the index.
 
 ### On a rented machine (`tools/cloud`)
 

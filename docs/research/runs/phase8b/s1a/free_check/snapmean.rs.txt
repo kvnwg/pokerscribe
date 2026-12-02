@@ -1,0 +1,47 @@
+//! The free check's scratch tool, kept here as text (copy it to
+//! engine/crates/blueprint/examples/ to build it): a dense run's file with the postflop mean of a chosen subset of
+//! its snapshot files, as the trainer's export computes it (u16 integers summed, quantized once),
+//! to read other snapshot schedules from one run.
+//!
+//!   zz_snapmean FINAL OUT DIR T1 T2 ...
+//!
+//! FINAL is the run's own export at its last iteration (its preflop average is kept), DIR holds
+//! snapshot-<T>.bps, T1.. are the iterations to average after the flop.
+use std::path::Path;
+
+use blueprint::{quantize, StrategyFile, TableBlueprint};
+
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let (final_path, out_path, dir) = (&a[1], &a[2], Path::new(&a[3]));
+    let points: Vec<u64> = a[4..].iter().map(|s| s.parse().unwrap()).collect();
+    let mut out = StrategyFile::load(final_path.as_ref()).unwrap();
+    let layout = TableBlueprint::load(final_path.as_ref(), None).unwrap().layout().clone();
+    let mut acc = vec![0u32; out.probs.len()];
+    for &t in &points {
+        let f = StrategyFile::load(&dir.join(format!("snapshot-{t}.bps"))).unwrap();
+        assert_eq!(f.header.iterations, t);
+        assert_eq!(f.probs.len(), acc.len());
+        for (s, &p) in acc.iter_mut().zip(&f.probs) {
+            *s += p as u32;
+        }
+    }
+    let mut changed = 0u64;
+    for node in (0..layout.len() as u32).filter(|&n| layout.street(n) > 0) {
+        let k = layout.actions(node);
+        for bucket in 0..layout.buckets_at(node) {
+            let at = layout.start(node, bucket);
+            let sums: Vec<f64> = acc[at..at + k].iter().map(|&s| s as f64).collect();
+            if sums.iter().any(|&s| s > 0.0) {
+                let before = out.probs[at..at + k].to_vec();
+                quantize(&sums, &mut out.probs[at..at + k]);
+                changed += (before != out.probs[at..at + k]) as u64;
+            }
+        }
+    }
+    out.header.snapshots = Some(points.clone());
+    out.save(out_path.as_ref()).unwrap();
+    println!(
+        "{{\"out\":\"{out_path}\",\"snapshots\":{points:?},\"postflop_sets_changed_from_final\":{changed}}}"
+    );
+}

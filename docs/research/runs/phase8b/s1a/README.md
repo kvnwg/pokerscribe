@@ -74,10 +74,13 @@ snapshots.
   arrays are resident early whatever play reaches. Without huge pages it holds at 4 KiB pages:
   0.31 GB of the 0.75 GB arrays after 3.06M iterations (resident 0.89 GB, 0.58 before).
 - **At this lab scale the index holds less**: it has met 11% of the sets, and dense is about
-  0.4 GB more. The gain is where the index meets most of the game: `six-lean` with k200
-  peaked at 32.6 GB in training (Phase 8's calibration, to 4,096M iterations; 65 to 94 GB
-  modelled with every set met)
-  against 12.04 GB for dense (11.88 GB of arrays, 0.17 GB of records), which it can't exceed.
+  0.4 GB more. The gain is only where the index meets more than about a sixth of the game
+  (about 52 bytes a met set against 8.7 for every set). **Corrected 2 Dec 2026**: this line
+  first set dense's 12.04 GB against the 32.6 GB the index peaked at in Phase 8's
+  calibration, but that peak included an export, which dense has too. At Mark 3's 1,024M the
+  index held 10.57 GB in training (10.5% of the sets met) and peaked at 31.3 GB with the
+  export; dense would hold about 14 GB (12.04 GB modelled plus the process's base) and peak
+  about the same. `NO_WORSE.md`, "Memory, measured against the model".
 - **Faster**: +46% to +50% iterations a second here (no hash probe, the offset computed). Not
   measured at k200; the cloud no-worse run would show it.
 - **Checkpoints are the whole arrays**: 11.88 GB at k200, whatever was reached. At 400 MB/s
@@ -104,7 +107,9 @@ last checkpoint gave the same strategy. 73 s.
 
 ## Next, not run
 
-- **The cloud no-worse run** (ROADMAP 4.1's table, $5 to $8, cap $10): waits for Kevin. The
-  spec is `runs/phase8/trainer.json`'s with `"dense": {"first_snapshot": F, "snapshot_every":
-  E}`; F and E are the run's choice (disk above: 5.9 GB a snapshot).
+- **The cloud no-worse run**: not proposed. Its free check on k10 lab files (`NO_WORSE.md`,
+  2 Dec 2026) found the mean of snapshots after the flop far more exploitable than the full
+  average (BR6 about +33 bb/100 more, whatever the schedule; the arena, the tables and LBR6
+  fcpa6 saw little or none of it). Proposed instead, Kevin's call: the full average kept
+  everywhere in this layout (the index's file byte for byte; more memory, speed to measure).
 - Streamed snapshot writes and weights preflop only, if R1's exports need the memory.
