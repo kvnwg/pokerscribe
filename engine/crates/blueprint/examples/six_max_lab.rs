@@ -10,6 +10,9 @@
 //! cargo run --release -p blueprint --example six_max_lab -- match --files A,B \
 //!     [--lineup 1,0,0,0,0,0] --deals N --seed S [--threads T] [--out FILE] [--rows FILE] \
 //!     [--stack-bb 100] [--shared-randomness on|off]
+//! cargo run --release -p blueprint --example six_max_lab -- respond --file A \
+//!     --stages N,N,... [--threads T] [--seed S] [--value-hands N] [--value-seed S] \
+//!     [--seat K] [--out DIR]
 //! ```
 //!
 //! `train` writes `strategy-<iterations>.bps` at each stage and `lab.json` (the game) in
@@ -17,6 +20,11 @@
 //! the lineup, by index into `--files`; by default the second file among five of the
 //! first), duplicate with all-in equity and AIVAT, and prints the report; `--rows` saves
 //! every hand of the agent at the lineup's first place for `tools/variance.py`.
+//!
+//! `respond` trains BR6 (`blueprint::respond`, Phase 8's exploiter) against a lab file, as
+//! `blueprint respond` does against a real one: at each stage of iterations it measures what
+//! the response wins against the file in the abstract game (`response_value`, every seat drawn
+//! hand by hand unless `--seat`) and prints a line; `--out` saves the response at each stage.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -59,7 +67,7 @@ const MAX_DECISIONS: usize = 1 << 24;
 
 fn args() -> (String, HashMap<String, String>) {
     let mut it = std::env::args().skip(1);
-    let cmd = it.next().expect("train or match");
+    let cmd = it.next().expect("train, match or respond");
     let mut map = HashMap::new();
     while let Some(k) = it.next() {
         let key = k.trim_start_matches("--").to_string();
@@ -117,17 +125,79 @@ fn train(a: &HashMap<String, String>) {
     }
 }
 
-fn load(path: &Path) -> Arc<TableBlueprint<Category>> {
+/// The game of a lab file (`lab.json` beside it).
+fn lab_game(path: &Path) -> TableGame<Category> {
     let lab: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(path.parent().unwrap().join("lab.json")).unwrap(),
     )
     .unwrap();
-    let g = game(
+    game(
         lab["players"].as_u64().unwrap() as usize,
         lab["stack_bb"].as_u64().unwrap() as u32,
         lab["menu"].as_str().unwrap(),
-    );
+    )
+}
+
+fn load(path: &Path) -> Arc<TableBlueprint<Category>> {
+    let g = lab_game(path);
     Arc::new(TableBlueprint::new(g, StrategyFile::load(path).unwrap()).unwrap())
+}
+
+fn respond(a: &HashMap<String, String>) {
+    let path = PathBuf::from(a.get("file").expect("--file A"));
+    let stages: Vec<u64> = a
+        .get("stages")
+        .expect("--stages N,N,...")
+        .split(',')
+        .map(|x| x.parse().expect("a number"))
+        .collect();
+    let seat: Option<usize> = a.get("seat").map(|s| s.parse().expect("a seat"));
+    let value_hands = num(a, "value-hands", 1_000_000u64);
+    let value_seed = num(a, "value-seed", 8401u64);
+    let out = a.get("out").map(PathBuf::from);
+    if let Some(dir) = &out {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    let game = Arc::new(lab_game(&path));
+    let file = StrategyFile::load(&path).unwrap();
+    let mut response = blueprint::ResponseGame::new(Arc::clone(&game), &file).unwrap();
+    if let Some(k) = seat {
+        response = response.seat(k);
+    }
+    let mut config = MccfrConfig::new(Sampling::External, num(a, "seed", 1u64));
+    config.threads = num(a, "threads", 4usize);
+    let mut solver = Mccfr::new(response, config);
+    let mut done = 0u64;
+    let mut train_seconds = 0.0;
+    for &stage in &stages {
+        let started = Instant::now();
+        solver.run(stage - done);
+        train_seconds += started.elapsed().as_secs_f64();
+        done = stage;
+        let export = StrategyFile::from_file_game(&solver, None, None, None, train_seconds);
+        let valued = Instant::now();
+        let value = blueprint::response_value(
+            &game,
+            &export.file,
+            &file,
+            seat,
+            value_hands,
+            value_seed,
+        )
+        .unwrap();
+        let saved = out.as_ref().map(|dir| {
+            let p = dir.join(format!("response-{stage}.bps"));
+            export.file.save(&p).unwrap();
+            p
+        });
+        println!(
+            "{}",
+            json!({"file": path, "stage": stage, "train_seconds": train_seconds,
+                "value_seconds": valued.elapsed().as_secs_f64(), "value": value,
+                "visited": export.file.header.visited, "info_sets": export.file.header.info_sets,
+                "response": saved, "peak_resident_bytes": blueprint::peak_resident_bytes()})
+        );
+    }
 }
 
 fn play(a: &HashMap<String, String>) {
@@ -179,6 +249,7 @@ fn main() {
     match cmd.as_str() {
         "train" => train(&a),
         "match" => play(&a),
-        other => panic!("unknown command {other:?}: train or match"),
+        "respond" => respond(&a),
+        other => panic!("unknown command {other:?}: train, match or respond"),
     }
 }
