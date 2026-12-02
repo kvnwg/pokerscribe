@@ -17,7 +17,7 @@
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
 //! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
-//!                       [--shared-randomness on|off] [--out FILE]
+//!                       [--shared-randomness on|off] [--out FILE] [--rows FILE]
 //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -1401,7 +1401,23 @@ fn table_match(a: &Args) -> Result<(), String> {
     if on_off(a, "aivat", true)? {
         config.aivat = Some(arena::Aivat::default());
     }
-    let report = arena::run_match(&config, &agents).map_err(|e| e.to_string())?;
+    // --rows: every hand of the agent at the first place of the lineup (the one being
+    // measured), for tools/variance.py. The report is the same either way.
+    let report = match a.get("rows") {
+        None => arena::run_match(&config, &agents).map_err(|e| e.to_string())?,
+        Some(rows_path) => {
+            let (report, rows) =
+                arena::run_match_rows(&config, &agents, lineup[0]).map_err(|e| e.to_string())?;
+            let header = json!({
+                "agent": lineup[0],
+                "agents": paths,
+                "config": config,
+            });
+            arena::save_rows(Path::new(rows_path), header, &rows)
+                .map_err(|e| format!("{rows_path}: {e}"))?;
+            report
+        }
+    };
     if let Some(out) = a.get("out") {
         report
             .save(Path::new(out))
