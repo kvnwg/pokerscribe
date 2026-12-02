@@ -6111,6 +6111,39 @@ snapshot mean is refused) and `tests/dense.rs`.
 spec with `"dense": {}` to 64M on Mark 3's machine, to read speed, memory and the 35 GB
 checkpoint's save against Mark 3's calibration, segment by segment. About $0.71.
 
+## Range floors: built, and the lab count (2 Dec 2026)
+
+ROADMAP 4.1 item 3 (IDEAS B1), Manager Fred's #29. $0, this container. Write-up:
+`runs/phase8b/s1a/range_floors/RESULT.md`. Code: `engine/crates/search/src/floor.rs`.
+
+**Built, off by default.** A floor `f` mixes `f` of an opponent's range at the street's start
+back in, by mass. Nothing is changed bit for bit when it is off. Only opponents are floored.
+After the flop the opponent's range is pruned first, then floored, and the solve takes it whole.
+The floor is in three places:
+- the heads-up agent: `--range-floor F`, at every street and at the preflop search's root;
+- the table preflop search, at its root;
+- the six-max primitive for S4: `table::RangeFloor`, `replay_with`, `ranges_at_with`.
+
+Nothing was played with a floor on (Kevin's rule of 2 Dec 2026).
+
+**The lab count** (`search table-ranges`). The file was the free check's k10 index file I. There
+were 2,000 hands per bot: one seat a bot, five the blueprint, every range replayed with the
+blueprint as the model.
+- Off-model bots: the real hand was at weight 0 in 26% to 47% of looks and out of the solve in
+  51% to 80%. The figures by bot: random, minraise, raise, call and mixed, across the flop, the
+  turn and the river.
+- `tag`: 0% to 1.4% at 0 and 3% to 6% out of the solve.
+- The blueprint as the control: 0% at 0 and 0.3% to 0.8% out of the solve.
+- With any floor (0.5%, 2% or 5%): 0 at weight 0, and 0 out of the solve.
+
+**The floor's cost is solve time.** On pots of two, the opponent's combos go from a median of 277
+to 1,128 on the turn. Solves take 1.75 times as long over all spots on the turn (2.7 times at the
+median spot) and 2.3 times on the river. The longest floored turn was 8.5 s against 6.4 s, on 4
+threads. The effect on strength is unknown, and the floor stays off until judged.
+
+**The Slumbot count** needs Phase 6's 512M heads-up file (not in this container) and a replay of
+`phase7_slumbot`'s 42,000 hands, which carry Slumbot's cards. The note is in the write-up.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

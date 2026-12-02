@@ -12,6 +12,15 @@
 //! the hand it holds always stays in its range (with the blueprint's numbers it would drop
 //! out whenever the search plays something the blueprint never would).
 //!
+//! **Range floor** (off by default, [`Settings::range_floor`]). An opponent off the
+//! blueprint's model can reach a street with its real hand at weight 0. With a floor `f`,
+//! the opponent's range at each street's start is mixed with `f` of its range at the start
+//! of the street before (every combo at weight 1 before the flop), by mass
+//! ([`crate::floor`]); the same at the preflop search's root, against the preflop's start.
+//! After the flop the opponent's range is pruned first ([`Settings::prune`]) and the solve
+//! takes it whole, so the floored combos are in it. The searcher's own range is never
+//! floored.
+//!
 //! **Solving and re-solving.** At a decision on a street, the street is solved from its
 //! start with the ranges there. Later on the same street the same solve is used while the
 //! opponent's actions are in its tree (a raise within [`crate::street::tolerance`] of a
@@ -334,6 +343,9 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         if let Err(e) = settings.check_rake() {
             panic!("{e}");
         }
+        if let Err(e) = settings.check_range_floor() {
+            panic!("{e}");
+        }
         if let Some(tables) = &leaf {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.leaf_choice) {
                 panic!("{e}");
@@ -482,6 +494,9 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                 w[c] *= x;
             }
         }
+        if let Some(f) = self.settings.range_floor {
+            crate::floor::apply(&mut r[1 - me], &crate::floor::uniform(), 0, f);
+        }
         let r = Arc::new(r);
         self.caches.lock().unwrap().ranges.insert(k, Arc::clone(&r));
         r
@@ -584,17 +599,20 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             Street::Flop => self.searched_preflop_ranges(public, me),
             _ => None,
         };
-        let mut r = match searched {
-            Some(r) => r,
+        // The ranges at the start of the street whose actions are applied here: the floor's
+        // `w0` (the preflop's every combo at weight 1, or the last street's ranges).
+        let (mut r, start) = match searched {
+            Some(r) => (r, None),
             None => {
-                let mut r = (*self.street_ranges(public, prev, me)).clone();
+                let start = self.street_ranges(public, prev, me);
+                let mut r = (*start).clone();
                 let history = public.history();
                 let cfg = config(public);
                 let (from, to) = (street_start(history, prev), street_start(history, street));
                 for i in from..to {
                     self.update(&cfg, public, i, me, &mut r);
                 }
-                r
+                (r, Some(start))
             }
         };
         let mask = card_mask(board_at(public.board(), street));
@@ -603,6 +621,15 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                 if blocked(c, mask) {
                     *x = 0.0;
                 }
+            }
+        }
+        if let Some(f) = self.settings.range_floor {
+            // Pruned first, as the solve would; the solve then takes it whole.
+            let opp = 1 - me;
+            crate::floor::prune(&mut r[opp], mask, self.settings.prune);
+            match &start {
+                Some(s) => crate::floor::apply(&mut r[opp], &s[opp], mask, f),
+                None => crate::floor::apply(&mut r[opp], &crate::floor::uniform(), mask, f),
             }
         }
         r

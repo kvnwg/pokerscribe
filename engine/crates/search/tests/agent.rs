@@ -1048,3 +1048,186 @@ fn the_server_answers_as_the_agent_plays() {
     assert!(close(&lines[0]["probs"], &a["probs"]));
     assert_eq!(lines[1]["agent"], "search");
 }
+
+/// A range floor's flop and turn: at the flop (the blueprint played the preflop for both),
+/// the opponent's range is the unfloored one pruned as a solve prunes, then floored against
+/// every combo at weight 1, bit for bit, and the searcher's own range is the unfloored one;
+/// at the turn every combo the board doesn't block keeps at least the floor's share of its
+/// flop weight, by mass.
+#[test]
+fn a_range_floor_mixes_the_street_start_range_back_into_the_opponents_only() {
+    use search::cards::{blocked, card_mask, NUM_COMBOS};
+    let bp = blueprint();
+    let leaf = Arc::new(tables(&bp, 20_000));
+    let off = SearchAgent::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), fast());
+    let f = 0.05;
+    let on = SearchAgent::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        Settings {
+            range_floor: Some(f),
+            ..fast()
+        },
+    );
+    assert_eq!(Settings::default().range_floor, None, "off by default");
+    let lines: [&[Action]; 3] = [
+        &[Action::Call, Action::Check],
+        &[Action::RaiseTo(250), Action::Call],
+        &[Action::RaiseTo(300), Action::RaiseTo(900), Action::Call],
+    ];
+    let mut turns = 0;
+    for (h, line) in lines.iter().enumerate() {
+        let flop = hand(mix(h as u64 + 40), line);
+        assert_eq!(flop.street(), nlhe::Street::Flop);
+        let public = PublicState::new(&flop);
+        let mask = card_mask(public.board());
+        for me in 0..2 {
+            let a = off.street_ranges(&public, nlhe::Street::Flop, me);
+            let b = on.street_ranges(&public, nlhe::Street::Flop, me);
+            assert_eq!(a[me], b[me], "the searcher's own range is never floored");
+            let mut want = a[1 - me].clone();
+            search::floor::prune(&mut want, mask, fast().prune);
+            search::floor::apply(&mut want, &search::floor::uniform(), mask, f);
+            assert_eq!(b[1 - me], want, "line {h}, searcher {me}");
+            assert_ne!(a[1 - me], b[1 - me], "the floor changed something");
+            for c in 0..NUM_COMBOS {
+                assert_eq!(b[1 - me][c] > 0.0, !blocked(c, mask), "combo {c}");
+            }
+        }
+        // The flop checked through: the turn's ranges against the flop's.
+        let mut turn = flop.clone();
+        turn.apply(Action::Check).unwrap();
+        turn.apply(Action::Check).unwrap();
+        assert_eq!(turn.street(), nlhe::Street::Turn);
+        let tp = PublicState::new(&turn);
+        let tmask = card_mask(tp.board());
+        for me in 0..2 {
+            let flop_r = on.street_ranges(&public, nlhe::Street::Flop, me);
+            let turn_r = on.street_ranges(&tp, nlhe::Street::Turn, me);
+            let live = |c: &usize| !blocked(*c, tmask);
+            let m: f64 = (0..NUM_COMBOS)
+                .filter(live)
+                .map(|c| turn_r[1 - me][c])
+                .sum();
+            let m0: f64 = (0..NUM_COMBOS)
+                .filter(live)
+                .map(|c| flop_r[1 - me][c])
+                .sum();
+            for c in (0..NUM_COMBOS).filter(live) {
+                let least = f * m / m0 * flop_r[1 - me][c];
+                assert!(turn_r[1 - me][c] >= least * (1.0 - 1e-12) && turn_r[1 - me][c] > 0.0);
+            }
+            turns += 1;
+        }
+    }
+    assert_eq!(turns, 6);
+}
+
+/// The small blueprint thresholded at `at` (Phase 8's post-processing): actions played under
+/// `at` are dropped, so many hands never take them, as in a long-trained blueprint.
+fn thresholded_blueprint(at: f64) -> Arc<Blueprint<Category>> {
+    let game = AbstractGame::new(GameConfig::new(20, Menus::standard()), Category).unwrap();
+    let mut solver = Mccfr::new(game, MccfrConfig::new(Sampling::External, 7));
+    solver.run(3_000);
+    let mut file = StrategyFile::from_solver(&solver, None, None, 0.0).file;
+    let layout = file.check_game(solver.game()).unwrap();
+    file.post_process(&layout, blueprint::PostProcess::Threshold { at })
+        .unwrap();
+    let config = solver.game().config().clone();
+    Arc::new(Blueprint::new(AbstractGame::new(config, Category).unwrap(), file).unwrap())
+}
+
+/// An opponent off the blueprint's model (random sizes, calls and checks) reaches streets
+/// with its real hand at weight 0 in the opponent's range; with a floor it never does, the
+/// hand is in every solve (the floored range is taken whole), and the agent still plays legal
+/// actions and keeps its own hand in its range.
+#[test]
+fn with_a_range_floor_an_off_model_opponents_real_hand_keeps_weight() {
+    let bp = thresholded_blueprint(0.25);
+    let leaf = Arc::new(tables(&bp, 20_000));
+    let mut zeros = [0u32; 2];
+    let mut looked = [0u32; 2];
+    let mut in_solve = 0;
+    for (k, floor) in [None, Some(0.02)].into_iter().enumerate() {
+        let agent = SearchAgent::new(
+            Arc::clone(&bp),
+            Some(Arc::clone(&leaf)),
+            Settings {
+                range_floor: floor,
+                ..fast()
+            },
+        );
+        for h in 0..12u64 {
+            let me = (h % 2) as usize;
+            let mut state = hand(mix(h + 700), &[]);
+            let mut step = 0;
+            while !state.is_terminal() {
+                step += 1;
+                let u = (mix(h * 1000 + step) >> 11) as f64 / (1u64 << 53) as f64;
+                let seat = state.current_player().unwrap();
+                let public = PublicState::new(&state);
+                if seat == me {
+                    let hole = state.hole_cards(seat);
+                    if state.street() != nlhe::Street::Preflop {
+                        let r = agent.street_ranges(&public, state.street(), me);
+                        let opp = state.hole_cards(1 - me);
+                        let c = combo_index(opp[0], opp[1]);
+                        looked[k] += 1;
+                        zeros[k] += (r[1 - me][c] == 0.0) as u32;
+                        assert!(r[me][combo_index(hole[0], hole[1])] > 0.0);
+                        // With the floor the solve takes the opponent's range whole: its
+                        // real hand is in it.
+                        if floor.is_some() {
+                            let plan = agent.plan(&public).expect("a solve");
+                            let combos = &plan.solve.combos[1 - plan.player];
+                            assert!(combos.binary_search(&c).is_ok(), "the real hand is solved");
+                            in_solve += 1;
+                        }
+                    }
+                    let mut probs = ActionProbs::new();
+                    agent.action_probs(&public, hole, &mut probs);
+                    let legal = state.legal_actions();
+                    assert!(probs.as_slice().iter().all(|&(a, _)| legal.allows(a)));
+                    state.apply(probs.sample(u).unwrap()).unwrap();
+                } else {
+                    // Off the model: a raise of a random size a third of the time (never
+                    // all in), else a check or a call.
+                    let legal = state.legal_actions();
+                    let a = match legal.raise {
+                        Some(r) if u < 1.0 / 3.0 && r.min_to < r.max_to => {
+                            let span = (r.max_to - r.min_to) as f64;
+                            Action::RaiseTo(r.min_to + (3.0 * u * span * 0.5) as u32)
+                        }
+                        _ if legal.check => Action::Check,
+                        _ => Action::Call,
+                    };
+                    state.apply(a).unwrap();
+                }
+            }
+        }
+    }
+    assert!(looked[0] > 0 && looked[1] > 0, "{looked:?}");
+    assert_eq!(in_solve, looked[1]);
+    assert!(
+        zeros[0] > 0,
+        "without a floor the real hand reached weight 0: {zeros:?} of {looked:?}"
+    );
+    assert_eq!(
+        zeros[1], 0,
+        "with a floor it never does: {zeros:?} of {looked:?}"
+    );
+}
+
+#[test]
+#[should_panic(expected = "a range floor is a share strictly between 0 and 1")]
+fn a_range_floor_outside_zero_to_one_is_refused() {
+    let bp = blueprint();
+    let _ = SearchAgent::new(
+        bp,
+        None,
+        Settings {
+            range_floor: Some(1.0),
+            ..fast()
+        },
+    );
+}

@@ -9,7 +9,8 @@ use lbr::{PublicState, Strategy};
 use nlhe::{Action, Config, Deal, State};
 use search::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use search::table::{
-    ranges_at, replay, subgame, ActionModel, Census, End, RoundRoot, Subgame, TableRanges, Update,
+    ranges_at, ranges_at_with, replay, subgame, ActionModel, Census, End, RangeFloor, RoundRoot,
+    Subgame, TableRanges, Update,
 };
 
 /// The 169 starting hands, then the category of the best hand (9 buckets a street).
@@ -386,6 +387,169 @@ fn replayed_ranges_are_the_updates_in_order_with_the_board_removed() {
         }
     }
     assert!(flops > 30 && pure_flops > 10, "{flops} {pure_flops}");
+}
+
+/// A model under which no combo holding `card` takes any action: a seat read this way loses
+/// its real hand when it holds the card, as an opponent off the model does.
+struct NoCard(u8);
+
+impl ActionModel for NoCard {
+    fn probs(&self, _: &PublicState<'_>, _: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        for (o, h) in out.iter_mut().zip(hands) {
+            *o = if h.contains(&self.0) { 0.0 } else { 0.5 };
+        }
+    }
+}
+
+/// A floor on replayed ranges (ROADMAP 4.1 item 3): without one, `ranges_at_with` is
+/// `ranges_at`, bit for bit; with one, at the flop each floored seat's range is the unfloored
+/// one pruned and floored against every combo at weight 1, bit for bit, and the searcher's
+/// is untouched; at the turn and the river every combo off the board keeps the floor's
+/// share of its weight at the last street's start, by mass. A seat read by a model that
+/// rules its real hand out has it at weight 0 without the floor and keeps it with one.
+#[test]
+fn a_floor_on_replayed_ranges_lifts_the_floored_seats_only() {
+    let bp = blueprint(6, 20);
+    let mut rng = Rng::new(47);
+    let (f, prune) = (0.02, 1e-3);
+    let mut checked = [0u32; 3];
+    let mut lifted = 0;
+    for h in 0..200u64 {
+        let mut s = hand(&[2_000; 6], (h % 6) as usize, 300 + h);
+        while let Some(seat) = s.current_player() {
+            let a = if rng.below(3) == 0 {
+                random_action(&s, &mut rng)
+            } else {
+                let mut out = lbr::ActionProbs::new();
+                bp.action_probs(&PublicState::new(&s), s.hole_cards(seat), &mut out);
+                out.sample(rng.below(1 << 30) as f64 / (1u64 << 30) as f64)
+                    .unwrap()
+            };
+            s.apply(a).unwrap();
+        }
+        let public = PublicState::new(&s);
+        let searcher = (h % 6) as usize;
+        let floor = RangeFloor::opponents_of(searcher, 6, f, prune);
+        assert!(floor.check().is_ok());
+        // One opponent is read as ruling out its real hand's first card.
+        let odd = (searcher + 1) % 6;
+        let no_card = NoCard(s.hole_cards(odd)[0]);
+        let model = |_: nlhe::Street, seat: usize| {
+            if seat == odd {
+                &no_card as &dyn ActionModel
+            } else {
+                &bp as &dyn ActionModel
+            }
+        };
+        let mut prev: Option<TableRanges> = None;
+        for (k, street) in [Street::Flop, Street::Turn, Street::River]
+            .into_iter()
+            .enumerate()
+        {
+            if public.board().len() < street.board_len() {
+                break;
+            }
+            let plain = ranges_at(&public, street, model);
+            assert_eq!(ranges_at_with(&public, street, model, None), plain);
+            let floored = ranges_at_with(&public, street, model, Some(&floor));
+            assert_eq!(floored.kept, plain.kept);
+            assert_eq!(floored.ranges.seat(searcher), plain.ranges.seat(searcher));
+            let board = &public.board()[..street.board_len()];
+            let mask = card_mask(board);
+            for &seat in &floor.seats {
+                let w = floored.ranges.seat(seat);
+                for (c, &x) in w.iter().enumerate() {
+                    assert_eq!(x > 0.0, !blocked(c, mask), "seat {seat}, combo {c}");
+                }
+                match &prev {
+                    None => {
+                        let mut want = plain.ranges.clone();
+                        want.floor(seat, &vec![1.0; NUM_COMBOS], board, f, prune);
+                        assert_eq!(w, want.seat(seat), "the flop, seat {seat}");
+                    }
+                    Some(p) => {
+                        let live = |c: &usize| !blocked(*c, mask);
+                        let m: f64 = (0..NUM_COMBOS).filter(live).map(|c| w[c]).sum();
+                        let m0: f64 = (0..NUM_COMBOS).filter(live).map(|c| p.seat(seat)[c]).sum();
+                        for c in (0..NUM_COMBOS).filter(live) {
+                            assert!(w[c] >= f * m / m0 * p.seat(seat)[c] * (1.0 - 1e-12));
+                        }
+                    }
+                }
+            }
+            let hole = s.hole_cards(odd);
+            let c = combo_index(hole[0], hole[1]);
+            if plain.ranges.seat(odd)[c] == 0.0 && !blocked(c, mask) {
+                assert!(floored.ranges.seat(odd)[c] > 0.0);
+                lifted += 1;
+            }
+            checked[k] += 1;
+            prev = Some(floored.ranges);
+        }
+    }
+    assert!(
+        checked.iter().all(|&n| n > 10) && lifted > 10,
+        "{checked:?} {lifted}"
+    );
+    // Floors outside their ranges are refused.
+    for (share, prune) in [(0.0, 0.0), (1.0, 0.0), (0.02, 1.0), (0.02, -0.1)] {
+        let bad = RangeFloor {
+            share,
+            prune,
+            seats: vec![1],
+        };
+        assert!(bad.check().is_err(), "{share} {prune}");
+    }
+}
+
+/// The range check at a table (`search table-ranges`, `search::range_check`): it repeats on
+/// its seed; with a floor no real hand is at weight 0 or out of the solve, on the same looks
+/// as without one; a pot of two at the turn or the river solves with the opponent's range
+/// whole under a floor, the searcher's as without one.
+#[test]
+fn the_range_check_counts_real_hands_and_times_pots_of_two() {
+    use search::range_check::{run, time_spot, Check};
+    use search::solve::Settings;
+    use std::sync::Arc;
+    let bp = Arc::new(blueprint(6, 20));
+    let seated = blueprint::seat::answering_agent("blueprint", Arc::clone(&bp));
+    let bot = arena::bots::builtin("random").unwrap();
+    let check = Check {
+        hands: 600,
+        seed: 5,
+        floors: vec![0.02],
+        prune: 1e-3,
+        spots: 3,
+    };
+    let r = run(&bp, &seated, &bot, &check);
+    assert_eq!(run(&bp, &seated, &bot, &check).counts, r.counts);
+    let mut looks = [0; 2];
+    for (kind, counts) in r.counts.iter().enumerate() {
+        for by in counts {
+            let (none, floored) = (&by[0], &by[1]);
+            assert_eq!(none.looks, floored.looks);
+            assert_eq!((floored.zero, floored.out_of_solve), (0, 0));
+            assert!(none.zero <= none.out_of_solve && none.out_of_solve <= none.looks);
+            looks[kind] += none.looks;
+        }
+    }
+    assert!(looks[0] > 50 && looks[1] > 100, "{looks:?}");
+    let settings = Settings {
+        turn_iterations: 20,
+        river_iterations: 40,
+        ..Settings::default()
+    };
+    let spots: Vec<_> = r.spots.iter().flatten().collect();
+    assert!(spots.len() >= 2, "{}", spots.len());
+    for spot in spots {
+        let off = time_spot(&*bp, spot, None, &settings).unwrap();
+        let on = time_spot(&*bp, spot, Some(0.02), &settings).unwrap();
+        let mask = card_mask(&spot.state.board()[..spot.street.board_len()]);
+        let unblocked = (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)).count();
+        assert_eq!(on.opponent_combos, unblocked);
+        assert!(off.opponent_combos <= unblocked);
+        assert_eq!(on.searcher_combos, off.searcher_combos);
+    }
 }
 
 #[test]

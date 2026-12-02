@@ -4,6 +4,8 @@
 //! - [`agent`]: the search agent ([`SearchAgent`], an `lbr::Strategy`): Bayesian ranges
 //!   from the betting, a solve of each street from its start, re-solving after an
 //!   off-tree action.
+//! - [`floor`]: range floors (ROADMAP 4.1 item 3, off by default): a share of an opponent's
+//!   range at a street's start mixed back in, so its real hand never reaches weight 0.
 //! - [`street`]: one street's betting over real states (the blueprint's menu plus the real
 //!   off-menu actions), and its conversion to a `subgame::Tree`.
 //! - [`solve`]: the solve of one street: the flop depth-limited, the turn and the river
@@ -39,6 +41,9 @@
 //! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
 //!   acting order and dead chips, which subgame a round gets, every seat's range and its
 //!   updates, and the census of streets reached.
+//! - [`range_check`]: the range check at a table (`search table-ranges`): how often a seat's
+//!   real hand is out of its replayed range, with and without a range floor, and the floor's
+//!   cost in a two-player turn or river solve.
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
@@ -46,6 +51,7 @@
 pub mod agent;
 pub mod cards;
 pub mod equity;
+pub mod floor;
 pub mod flop;
 pub mod leaf;
 pub mod harvest;
@@ -57,6 +63,7 @@ pub mod paired;
 pub mod plan_job;
 pub mod play;
 pub mod preflop;
+pub mod range_check;
 pub mod real;
 pub mod runs;
 pub mod serve;

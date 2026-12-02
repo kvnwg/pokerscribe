@@ -71,9 +71,24 @@ pub struct Settings {
     /// How the turn and river solves store their regrets and strategy sums
     /// (`subgame::Precision`): f64 by default; f32 is a switch, off until judged (A3(a)).
     pub precision: subgame::Precision,
+    /// A floor on the opponent's range at every search root (ROADMAP 4.1 item 3,
+    /// [`crate::floor`]): this share of its range at the street's start mixed back in, by
+    /// mass, after the street's actions. After the flop the opponent's range is pruned first
+    /// and the solve then takes it whole, the floored combos included (no [`Settings::prune`]
+    /// for it). `None` (the default): no floor, every range and solve as before, bit for bit.
+    /// A strategy change, off until judged.
+    pub range_floor: Option<f64>,
 }
 
 impl Settings {
+    /// A range floor, when set, is a share strictly between 0 and 1.
+    pub fn check_range_floor(&self) -> Result<(), String> {
+        match self.range_floor {
+            None => Ok(()),
+            Some(f) => crate::floor::check(f),
+        }
+    }
+
     /// With a rake, only what has raked values: the turn leaf tables or the checked-down
     /// leaves at the end of the flop, and the blueprint before it. The preflop search
     /// ([`Settings::preflop`]) and value networks at the leaves ([`Settings::leaf_source`])
@@ -305,6 +320,7 @@ impl Default for Settings {
             rake: Rake::NONE,
             method: subgame::Method::DCFR,
             precision: subgame::Precision::F64,
+            range_floor: None,
         }
     }
 }
@@ -400,6 +416,17 @@ pub struct Inputs<'a> {
     /// The player searching (0 out of position): with [`LeafChoice::Opponent`], the other
     /// one picks at the flop's leaves.
     pub searcher: usize,
+}
+
+/// The prune for player `p`'s range in a solve: [`Settings::prune`], except the opponent's
+/// (not `inputs.searcher`) with a range floor set, which is taken whole: it comes floored,
+/// its model's part pruned already ([`crate::floor`]).
+fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
+    if settings.range_floor.is_some() && p != inputs.searcher {
+        0.0
+    } else {
+        settings.prune
+    }
 }
 
 /// The combos of a range worth solving: not blocked by the board and at least
@@ -518,8 +545,8 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
     }
     let t0 = Instant::now();
     let mask = card_mask(inputs.board);
-    let (c0, w0) = live_combos(inputs.weights[0], mask, settings.prune);
-    let (c1, w1) = live_combos(inputs.weights[1], mask, settings.prune);
+    let (c0, w0) = live_combos(inputs.weights[0], mask, prune_of(settings, inputs, 0));
+    let (c1, w1) = live_combos(inputs.weights[1], mask, prune_of(settings, inputs, 1));
     if c0.is_empty() || c1.is_empty() {
         return Err(SolveError("a range is empty".into()));
     }
@@ -965,8 +992,8 @@ fn solve_late_street(
     let t0 = Instant::now();
     let street = inputs.start.street();
     let mask = card_mask(inputs.board);
-    let (c0, w0) = live_combos(inputs.weights[0], mask, settings.prune);
-    let (c1, w1) = live_combos(inputs.weights[1], mask, settings.prune);
+    let (c0, w0) = live_combos(inputs.weights[0], mask, prune_of(settings, inputs, 0));
+    let (c1, w1) = live_combos(inputs.weights[1], mask, prune_of(settings, inputs, 1));
     if c0.is_empty() || c1.is_empty() {
         return Err(SolveError("a range is empty".into()));
     }
