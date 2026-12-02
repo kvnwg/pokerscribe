@@ -548,6 +548,77 @@ fn exact_inner<L: LaterHands, P: MultiPolicy + ?Sized>(
     rest: Option<&LeafRest>,
     threads: usize,
 ) -> ExactReport {
+    prepare(game, policy, rest, threads).report()
+}
+
+/// The values of each action at the root decision, by hand of the seat acting there
+/// ([`root_actions`]): the numbers an EV loss is read from (S0.3, `bank`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct RootActions {
+    /// The seat acting at the root.
+    pub seat: usize,
+    /// `values[a][c]`: what hand `c` wins taking the root's action `a` (chips taken from the
+    /// pots less chips put in from the root on), every later decision following the
+    /// profile, summed over the other holders' hands it can meet, each weighted by its
+    /// holder's weight. 0 for a hand off the seat's range.
+    pub values: Vec<Vec<f64>>,
+    /// `mass[c]`: the total weight of the others' hands that hand `c` meets (what `values`
+    /// sum over), so `values[a][c] / mass[c]` is the hand's value per deal.
+    pub mass: Vec<f64>,
+    /// The seat's weight for each hand in the subgame (pruned and scaled as dealt; 0 off
+    /// its range).
+    pub weights: Vec<f64>,
+}
+
+/// Each action's exact value at the root, for every hand of the seat acting there, when
+/// every later decision follows `policy` (a frozen one its own) in `game`, which must be
+/// one [`exact`] walks (no leaf, from the turn or the river, two or three holders) and start
+/// at a decision that is not frozen.
+pub fn root_actions<L: LaterHands, P: MultiPolicy + ?Sized>(
+    game: &MultiGame<L>,
+    policy: &P,
+) -> RootActions {
+    let tree = game.tree();
+    assert!(
+        (0..tree.len() as u32).all(|id| tree.node(id).kind != Kind::Leaf),
+        "no leaf: the hand is played to its end"
+    );
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let x = prepare(game, policy, None, threads);
+    let root = tree.node(0);
+    assert_eq!(root.kind, Kind::Decision, "the root is a decision");
+    assert!(game.frozen(0).is_none(), "the root is not frozen");
+    let seat = root.seat as usize;
+    let k = x
+        .holders
+        .iter()
+        .position(|&s| s == seat)
+        .expect("the seat to act holds a hand");
+    let reach = x.root_reach();
+    let here = Here {
+        ranks: &x.root,
+        river: None,
+    };
+    let ones = [1.0; CLASSES * CLASSES];
+    let mass = x.terminal_with(here, k, &reach, &ones);
+    let values = (0..tree.num_actions(0))
+        .map(|a| x.walk(here, tree.child(0, a), k, &reach).follow)
+        .collect();
+    RootActions {
+        seat,
+        values,
+        mass,
+        weights: reach[k].clone(),
+    }
+}
+
+/// The ranks of `game`'s board (and of every river from the turn), ready to walk.
+fn prepare<'a, L: LaterHands, P: MultiPolicy + ?Sized>(
+    game: &'a MultiGame<L>,
+    policy: &'a P,
+    rest: Option<&'a LeafRest>,
+    threads: usize,
+) -> Exact<'a, L, P> {
     let tree = game.tree();
     let board = game.board();
     assert!(
@@ -597,7 +668,7 @@ fn exact_inner<L: LaterHands, P: MultiPolicy + ?Sized>(
             });
         }
     }
-    let x = Exact {
+    Exact {
         game,
         policy,
         rest,
@@ -606,14 +677,14 @@ fn exact_inner<L: LaterHands, P: MultiPolicy + ?Sized>(
         holders,
         live,
         threads: threads.max(1),
-    };
-    x.report()
+    }
 }
 
 impl<L: LaterHands, P: MultiPolicy + ?Sized> Exact<'_, L, P> {
-    fn report(&self) -> ExactReport {
-        let ranges = self.game.ranges();
-        let root_reach: Vec<Vec<f64>> = ranges
+    /// Each holder's weights at the root, over the 1,326 combos (holder order).
+    fn root_reach(&self) -> Vec<Vec<f64>> {
+        self.game
+            .ranges()
             .iter()
             .map(|r| {
                 let mut v = vec![0.0; NUM_COMBOS];
@@ -622,7 +693,12 @@ impl<L: LaterHands, P: MultiPolicy + ?Sized> Exact<'_, L, P> {
                 }
                 v
             })
-            .collect();
+            .collect()
+    }
+
+    fn report(&self) -> ExactReport {
+        let ranges = self.game.ranges();
+        let root_reach = self.root_reach();
         let here = Here {
             ranks: &self.root,
             river: None,

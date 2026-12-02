@@ -4,9 +4,10 @@
 
 Kevin's macOS app (Python, PySide6). It reads a poker table from screen captures (cards by template
 matching, amounts by OCR, layout analysis, a hand tracker between reads) and shows one instruction
-per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is a
-solver-based No-Limit Hold'em agent: Modicum (heads-up) first, then Pluribus (six-max), following
-the roadmap in `docs/research/README.md`. This repo is the source of truth (it replaced the zip
+per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is the
+strongest six-max No-Limit Hold'em engine per dollar, with Pluribus a strength benchmark, not an
+architecture to copy (Kevin, 2 Dec 2026), following `docs/research/ROADMAP.md` (the heads-up
+phases before it are in `docs/research/README.md`). This repo is the source of truth (it replaced the zip
 builds shared in chat on 26 Nov 2026).
 
 ## Ground rules
@@ -17,8 +18,9 @@ builds shared in chat on 26 Nov 2026).
   is permitted only in environments that explicitly authorize it, regardless of currency.
 - The baseline agent B0 (`docs/research/baseline_tuning.json`) is frozen and is the floor. A new
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
-  simulation (`tools/compare.py`), LBR (local best response) wins less against it, and the result
-  repeats on fresh seeds. Log every run in `docs/research/experiments.md`.
+  simulation (`tools/compare.py`), the result repeats on fresh seeds, and its robustness is not
+  materially worse: the exploiter condition, `docs/research/ROADMAP.md` section 2.2 (Kevin,
+  2 Dec 2026). Log every run in `docs/research/experiments.md`.
 - A change that only saves memory or time may pass a no-worse bar instead (Kevin, 29 Nov 2026),
   never a claim of strength: in paired simulation against the previous version, x - 2.5 SE >
   -2.0 bb/100 (x its edge), LBR doesn't win more against it (paired), and the result repeats on
@@ -92,19 +94,22 @@ Rust engine as it does. README.md, "Checks", has the rest.
   (river and turn solver, `docs/research/PHASE4.md`), `abstract_game`, `abstraction`, `lbr`,
   `lbr6` (six-max LBR and LBR6-wide, `docs/research/runs/s0/lbr6.md`), `blueprint` (heads-up blueprint, the `tools/cloud` trainer), `search` (depth-limited search),
   `arena` (matches, bb/100 with SE), `format` (the table's format: cash with its rake, or a
-  tournament; `docs/research/runs/phase10/README.md`), `py` (Python bindings
-  `pokerscribe_engine`).
+  tournament; `docs/research/runs/phase10/README.md`), `bank` (the spot bank: known mistakes
+  with reference solves, EV loss against a tolerance; `data/spot_bank/`,
+  `docs/research/runs/s0/spot_bank.md`), `py` (Python bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
   references (`docs/research/RIVER_SOLVER.md`).
 - `tools/slumbot/`: Slumbot benchmark; `tools/b0_arena.py`: B0 against Rust agents; `tools/phh/`:
   hand histories, shelved. Each has a README or docstring.
 
-## Status, 29 Nov 2026
+## Status, 2 Dec 2026
 
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **2 Dec 2026**: Kevin approved the roadmap (`docs/research/ROADMAP.md`) and $100; section 13's
+  proposed values are adopted as written. Each paid run's cap still goes to Kevin one by one.
 - **Phase 0** done: correct inputs, capture log, frozen B0.
 - **Phase 1** done: duplicate deals, luck adjustment, replays, heads-up simulator mode. Gate failed
   narrowly as written (one comparison at 0.7507 of classic SE; heads-up 1.41 times the CPU) and
@@ -121,14 +126,14 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
   `experiments.md`, Phase 5; `runs/phase5_gate/`.
 - **Phase 6** done, gate passed: the heads-up 200bb blueprint (512M iterations) beats the 1M file
   by +147.7 ± 3.9 bb/100 and B0 by +16.3 ± 4.1. `experiments.md`, Phase 6; `runs/phase6/`.
-- **Phase 7, in progress**: depth-limited search on every postflop decision (Modicum) on this
-  blueprint. Gate: beat the blueprint by 2.5 SE, a luck-adjusted Slumbot match, the GTO Wizard
-  Benchmark. The first condition passed (29 Nov 2026): +20.9 ± 3.9 bb/100 on AIVAT, z +5.30,
-  repeated at z +5.07, LBR wins less against it. Slumbot and GTO Wizard are next.
-  `experiments.md`, "Phase 7: the gate run"; `runs/phase7/results/`.
-- **Phase 8, planned** (29 Nov 2026): six-max `six-lean` blueprint at 100bb, then
-  Pluribus-style search. Kevin chose `six-lean` and the gate (Phase 6's shape, row 8 of the
-  roadmap); the caps (calibration $20, full run $55) wait for approval. `runs/phase8/README.md`.
+- **Phase 7**: depth-limited search on every postflop decision (Modicum) on this blueprint.
+  Beats the blueprint (29 Nov 2026): +20.9 ± 3.9 bb/100 on AIVAT, z +5.30, repeated at z +5.07,
+  LBR wins less against it. Slumbot passed: +12.51 ± 8.39 bb/100 on equity, z +1.49 (PR #135).
+  The GTO Wizard Benchmark is parked by Kevin's choice. `experiments.md`, "Phase 7: the gate
+  run"; `runs/phase7/results/`.
+- **Phase 8**: G4 failed; the six-max work now follows `ROADMAP.md`: S0-min, then S1a, then S1b.
+  `runs/phase8/README.md`.
+- **Phase 9 Stage 1**: O1 passed (z -4.81); Stages 2 and 3 stay paused. `runs/phase9/README.md`.
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 
 Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and

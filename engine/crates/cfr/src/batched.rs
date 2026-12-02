@@ -13,7 +13,13 @@
 //! One iteration is one traversal per player, players in order, as in [`crate::Mccfr`]: the
 //! traverser tries every one of its actions, chance and the other players are sampled (the
 //! others from their current strategy), and the average strategy is accumulated where the
-//! others act ("simple" averaging, as OpenSpiel and Pluribus). With linear weighting
+//! others act ("simple" averaging, as OpenSpiel and Pluribus). A game with one player (the
+//! multiway search's spots where every other seat is all in) has no other traverser, so
+//! there the player's own traversal accumulates it, at each of its nodes with its current
+//! strategy weighted by its own reach (the product of its current strategy along the path;
+//! chance is sampled, as in the other players' traversals). Before that, such a player's
+//! average strategy stayed uniform. Games of two or more players run as before, to the bit.
+//! With linear weighting
 //! ([`BatchConfig::linear_until`]) iteration `t` adds its regrets and its strategy with
 //! weight `min(t, until)`: Linear CFR (Brown and Sandholm 2019) up to `until`, then every
 //! iteration alike, as Pluribus stopped its discounting (exactly, rather than in Pluribus's
@@ -318,7 +324,7 @@ impl<G: Game> Walk<'_, G> {
         let weight = self.cfg.weight(t);
         let root = self.game.root();
         for p in 0..self.game.num_players() {
-            self.external(&root, p, &mut rng, scratch, part, weight, 0);
+            self.external(&root, p, &mut rng, scratch, part, weight, 1.0, 0);
         }
     }
 
@@ -352,6 +358,8 @@ impl<G: Game> Walk<'_, G> {
     }
 
     /// The external sampling traversal for `player` from `s`; returns the sampled value.
+    /// `reach` is `player`'s own reach of `s` under its current strategy, used only when it is
+    /// the game's one player (it then accumulates its own average strategy).
     #[allow(clippy::too_many_arguments)]
     fn external(
         &self,
@@ -361,6 +369,7 @@ impl<G: Game> Walk<'_, G> {
         scratch: &mut Scratch,
         part: &mut Part,
         weight: f64,
+        reach: f64,
         depth: usize,
     ) -> f64 {
         part.nodes += 1;
@@ -371,7 +380,7 @@ impl<G: Game> Walk<'_, G> {
                 let a = self.game.sample_chance(s, rng, &mut f.chance);
                 scratch.put(depth, f);
                 let c = child(self.game, s, a);
-                self.external(&c, player, rng, scratch, part, weight, depth + 1)
+                self.external(&c, player, rng, scratch, part, weight, reach, depth + 1)
             }
             Node::Player(q) => {
                 let mut f = scratch.take(depth);
@@ -382,12 +391,19 @@ impl<G: Game> Walk<'_, G> {
                 f.probs.resize(n, 0.0);
                 self.store.current(set, &mut f.probs[..n]);
                 let v = if q == player {
+                    // Nobody else traverses in a one-player game: the player accumulates its
+                    // own average strategy here, weighted by its own reach.
+                    let alone = self.game.num_players() == 1;
+                    if alone && reach > 0.0 {
+                        self.push(part, key, set, q, &f.probs[..n], false, weight * reach);
+                    }
                     f.values.clear();
                     f.values.resize(n, 0.0);
                     let mut v = 0.0;
                     for i in 0..n {
                         let c = child(self.game, s, f.actions[i]);
-                        let u = self.external(&c, player, rng, scratch, part, weight, depth + 1);
+                        let r = if alone { reach * f.probs[i] } else { reach };
+                        let u = self.external(&c, player, rng, scratch, part, weight, r, depth + 1);
                         f.values[i] = u;
                         v += f.probs[i] * u;
                     }
@@ -400,7 +416,7 @@ impl<G: Game> Walk<'_, G> {
                     self.push(part, key, set, q, &f.probs[..n], false, weight);
                     let i = rng.sample(&f.probs[..n]);
                     let c = child(self.game, s, f.actions[i]);
-                    self.external(&c, player, rng, scratch, part, weight, depth + 1)
+                    self.external(&c, player, rng, scratch, part, weight, reach, depth + 1)
                 };
                 scratch.put(depth, f);
                 v

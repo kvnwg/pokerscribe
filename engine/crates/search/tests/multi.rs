@@ -785,3 +785,70 @@ fn three_player_nash_conv_falls_on_a_river() {
     }
     assert!(*curve.last().unwrap() < 0.05, "{curve:?}");
 }
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "slow in a debug build: cargo test --release"
+)]
+fn a_lone_decider_s_average_strategy_is_its_answer() {
+    // Three-way on the river: the small blind bets all in, the big blind calls, the button
+    // decides alone. External sampling accumulates a player's average strategy while another
+    // player traverses; here nobody else does, and before the fix the average stayed uniform:
+    // half calls with every hand (the spot bank's three-way test met it, 0.2 of the pot lost).
+    let config = Config::new(&[10_000, 10_000, 10_000], 50, 100, 0, 0).unwrap();
+    let mut actions = vec![Action::Call, Action::Call, Action::Check];
+    actions.extend(std::iter::repeat_n(Action::Check, 6));
+    actions.extend([Action::RaiseTo(9_900), Action::Call]);
+    let start = round_start(&config, &actions);
+    assert_eq!(
+        (start.street(), start.current_player()),
+        (Street::River, Some(0))
+    );
+    let board = cards("Kh 8d 5c Qs 2h");
+    let ranges: Vec<Vec<f64>> = [(5, 120), (6, 140), (7, 150)]
+        .iter()
+        .map(|&(seed, n)| random_range(seed, n, &board))
+        .collect();
+    let spot = MultiSpot {
+        start: &start,
+        board: &board,
+        ranges: ranges.iter().map(|r| Some(&r[..])).collect(),
+        extras: &[],
+        depth: DepthRule::END,
+        rollout: None,
+        frozen: &[],
+    };
+    let settings = MultiSettings {
+        threads: 2,
+        prune: 0.0,
+        ..MultiSettings::default()
+    };
+    let mut solve = MultiSolve::new(&spot, &small_menus(), ExactHands, &settings).unwrap();
+    assert_eq!(solve.game().players(), &[0], "the button decides alone");
+    solve.run(1 << 20);
+    let share = exact(solve.game(), &solve.average_policy()).nash_conv_share();
+    let current = |node: u32, combo: usize, out: &mut [f64]| solve.current(node, combo, out);
+    let current_share = exact(solve.game(), &current).nash_conv_share();
+    // The hands' play: each near one action.
+    let (mut weight, mut settled) = (0.0, 0.0);
+    let mut probs = [0.0; 2];
+    for (combo, &w) in ranges[0].iter().enumerate().filter(|(_, &w)| w > 0.0) {
+        solve.average(0, combo, &mut probs);
+        weight += w;
+        if probs[0].max(probs[1]) > 0.95 {
+            settled += w;
+        }
+    }
+    println!(
+        "a lone decider: NashConv {share:.2e} of the pot (the current strategy {current_share:.2e}), \
+         {:.1}% of the hands' weight over 95% on one action",
+        100.0 * settled / weight
+    );
+    assert!(share < 0.001, "NashConv {share} of the pot");
+    assert!(
+        current_share < 0.001,
+        "the current strategy's NashConv {current_share}"
+    );
+    assert!(settled > 0.9 * weight, "{settled} of {weight}");
+}

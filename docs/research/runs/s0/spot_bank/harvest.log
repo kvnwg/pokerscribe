@@ -1,0 +1,5 @@
+L1 tag,mixed,tag,mixed,random: 200000 hands in 42 s: 22343 decisions on the turn or river; kept [589, 2072, 2777] (all-in-read, off-tree, limp-read), no reference [143, 651, 881], empty range 0
+L2 mixed,mixed,mixed,mixed,mixed: 200000 hands in 242 s: 42869 decisions on the turn or river; kept [693, 1071, 14816] (all-in-read, off-tree, limp-read), no reference [965, 972, 8841], empty range 0
+L3 tag,mixed,raise,tag,mixed: 200000 hands in 19 s: 11153 decisions on the turn or river; kept [96, 4032, 186] (all-in-read, off-tree, limp-read), no reference [19, 898, 36], empty range 0
+L4 tag,mixed,minraise,tag,mixed: 200000 hands in 39 s: 20453 decisions on the turn or river; kept [957, 6888, 453] (all-in-read, off-tree, limp-read), no reference [85, 751, 57], empty range 0
+L5 tag,tag,tag,tag,tag: 200000 hands in 6 s: 20798 decisions on the turn or river; kept [140, 281, 0] (all-in-read, off-tree, limp-read), no reference [12, 6, 0], empty range 0

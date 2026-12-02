@@ -170,7 +170,8 @@ def test_the_battery_refuses_lbr6_wide_h_outside_a_registered_gate(tools, tmp_pa
     assert "wide-h only" in battery.lbr6_problem("fcpa6", "gate-nowhere", reg=reg)
     assert "one of" in battery.lbr6_problem("fcpa-all", None, reg=reg)
     # A gate registered beforehand (here in a copy of the registry): wide-H takes its seeds.
-    s1a = reg["milestones"]["S1a"][0]
+    first, last = reg["milestones"]["S1a"]
+    s1a = next(x for x in range(first, last + 1) if seeds.owner(x, reg) is None)  # a seed no allocation holds
     gated = copy.deepcopy(reg)
     gated["allocations"].append({"name": "gate-x", "milestone": "S1a", "seeds": [s1a, s1a], "use": "x",
                                  "registered_in": "x", "date": "x"})
