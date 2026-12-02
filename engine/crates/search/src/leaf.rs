@@ -38,6 +38,13 @@
 //! the same way, flop, turn and river; everything else (lanes, bias, prior, parts, file) is
 //! as for turn starts, and a turn build is what it was before flop starts existed.
 //!
+//! The build takes any [`LeafGame`]: the heads-up blueprint, or a table blueprint's pots of
+//! two (Phase 8b, [`crate::table_leaf`]), whose leaves are the turn starts with two seats in
+//! and whose values are the share of the player out of position (in the big blind's place
+//! above; the player in position takes the small blind's). The heads-up build is what it was,
+//! raked or not; a table's pots of two are built without a rake only (the six-max game has
+//! none yet: [`LeafGame::payoffs`] refuses one).
+//!
 //! A build can be split into parts, each a run of the turn starts ([`build_part`]): a part
 //! walks every deal for its nodes only, so its memory is the part's, and the parts put
 //! together are the whole build's tables bit for bit (`crate::leaf_job` runs them as a
@@ -90,7 +97,7 @@ pub const BIAS: f64 = 5.0;
 pub const PRIOR_DEALS: f64 = 3.0;
 
 const MAGIC: &[u8; 8] = b"PSLEAF1\n";
-const MAX_EDGES: usize = 16;
+pub(crate) const MAX_EDGES: usize = 16;
 
 /// The lane of a table with `lanes` lanes in which the small blind plays choice `sb` and
 /// the big blind choice `bb` (0 the blueprint, 1, 2, 3 biased), or `None` when the table
@@ -903,12 +910,14 @@ pub fn flop_starts_in(tree: &abstract_game::tree::BettingTree) -> Vec<u32> {
 
 /// One random deal and its buckets: `[flop, turn, river][small blind, big blind]`, and the
 /// showdown result as an abstract `Payoff` row (0 small blind wins, 1 tie, 2 big blind).
+/// For a table's pot of two ([`LeafGame`]) the small blind's slot is the player in position
+/// and the big blind's the player out of position.
 #[derive(Clone, Copy, Debug)]
-struct Deal {
-    buckets: [[u64; 2]; 3],
+pub struct Deal {
+    pub buckets: [[u64; 2]; 3],
     /// The two hands' starting-hand classes: small blind, big blind.
-    classes: [u8; 2],
-    result: usize,
+    pub classes: [u8; 2],
+    pub result: usize,
 }
 
 impl Deal {
@@ -927,7 +936,7 @@ impl Deal {
     }
 }
 
-fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
+pub(crate) fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
     let mut cards: [Card; 52] = std::array::from_fn(|i| i as Card);
     let mut h = mix(seed ^ mix(index.wrapping_add(0x9E37_79B9_7F4A_7C15)));
     for i in 0..9 {
@@ -976,7 +985,7 @@ pub(crate) fn kind(a: Action) -> usize {
 
 /// The bias a lane of a table with `lanes` lanes puts on `player` (0 small blind, 1 big
 /// blind): the kind favoured, or `None` for the blueprint.
-fn lane_bias(lanes: usize, lane: usize, player: usize) -> Option<usize> {
+pub(crate) fn lane_bias(lanes: usize, lane: usize, player: usize) -> Option<usize> {
     lane_choices(lanes, lane)[player].checked_sub(1)
 }
 
@@ -989,6 +998,116 @@ pub fn biased(probs: &[f64], kinds: &[usize], favoured: usize, out: &mut [f64]) 
     }
     if total > 0.0 {
         out.iter_mut().for_each(|o| *o /= total);
+    }
+}
+
+/// A game whose leaf tables [`build_part`] builds: the heads-up blueprint, or a table
+/// blueprint's pots of two (Phase 8b, `crate::table_leaf::TableLeaves`). A table's values
+/// are player 0's shares of the pot: heads-up the big blind's, at a table the player out of
+/// position's (the first of `crate::street::pot_seats`). In a [`Deal`] player 0 is the big
+/// blind's slot and player 1 (heads-up the small blind, at a table the player in position)
+/// the small blind's, and a lane's choices are `[player 1, player 0]` ([`lane_choices`]).
+pub trait LeafGame: Sync {
+    type Bucketer: Bucketer + Sync;
+    /// What a build at a rake reads its payoffs from, made once a build ([`LeafGame::payoffs`]).
+    type Payoffs: Sync;
+    /// The bucketer the deals are bucketed with.
+    fn deal_bucketer(&self) -> &Self::Bucketer;
+    /// The tables' nodes at `start`, in id order.
+    fn leaf_nodes(&self, start: Start) -> Vec<u32>;
+    /// The cells on each side of a table at `start`.
+    fn leaf_cells(&self, start: Start) -> usize;
+    /// Player 0's chips in, and the pot, at decision point `node`.
+    fn committed_and_pot(&self, node: u32) -> (f64, f64);
+    /// The game's big blind, in its chips (a rake in big blinds is read at it).
+    fn big_blind(&self) -> nlhe::Chips;
+    /// The payoffs of a build at `rake` (in the game's chips), or why the game has none.
+    fn payoffs(&self, rake: &Rake) -> io::Result<Self::Payoffs>;
+    /// Player 0's net chips over the hand, in each of the first `lanes` lanes of `out`, from
+    /// decision point `node`, with the deal's buckets and result, paid from `payoffs`; with
+    /// `RAKED`, the rake the hand pays in each lane of `rake` too.
+    fn walk<const RAKED: bool>(
+        &self,
+        payoffs: &Self::Payoffs,
+        node: u32,
+        d: &Deal,
+        lanes: usize,
+        out: &mut [f64; MAX_LANES],
+        rake: &mut [f64; MAX_LANES],
+    );
+}
+
+impl<B: Bucketer + Sync> LeafGame for blueprint::play::Blueprint<B> {
+    type Bucketer = B;
+    /// The blueprint's tree raked as the table is, `None` when its own tree is at that rake.
+    type Payoffs = Option<BettingTree>;
+    fn deal_bucketer(&self) -> &B {
+        self.game().bucketer()
+    }
+    fn leaf_nodes(&self, start: Start) -> Vec<u32> {
+        start.nodes(self)
+    }
+    fn leaf_cells(&self, start: Start) -> usize {
+        start.cells(self)
+    }
+    fn committed_and_pot(&self, node: u32) -> (f64, f64) {
+        committed_and_pot(self, node)
+    }
+    fn big_blind(&self) -> nlhe::Chips {
+        self.game().config().big_blind
+    }
+    fn payoffs(&self, rake: &Rake) -> io::Result<Option<BettingTree>> {
+        payoff_tree(self, rake)
+    }
+    fn walk<const RAKED: bool>(
+        &self,
+        payoffs: &Option<BettingTree>,
+        node: u32,
+        d: &Deal,
+        lanes: usize,
+        out: &mut [f64; MAX_LANES],
+        rake: &mut [f64; MAX_LANES],
+    ) {
+        Walker {
+            bp: self,
+            lanes,
+            payoffs: payoffs.as_ref().unwrap_or_else(|| self.game().tree()),
+        }
+        .walk::<RAKED>(node, d, out, rake)
+    }
+}
+
+impl<G: LeafGame + Send> LeafGame for std::sync::Arc<G> {
+    type Bucketer = G::Bucketer;
+    type Payoffs = G::Payoffs;
+    fn deal_bucketer(&self) -> &G::Bucketer {
+        (**self).deal_bucketer()
+    }
+    fn leaf_nodes(&self, start: Start) -> Vec<u32> {
+        (**self).leaf_nodes(start)
+    }
+    fn leaf_cells(&self, start: Start) -> usize {
+        (**self).leaf_cells(start)
+    }
+    fn committed_and_pot(&self, node: u32) -> (f64, f64) {
+        (**self).committed_and_pot(node)
+    }
+    fn big_blind(&self) -> nlhe::Chips {
+        (**self).big_blind()
+    }
+    fn payoffs(&self, rake: &Rake) -> io::Result<G::Payoffs> {
+        (**self).payoffs(rake)
+    }
+    fn walk<const RAKED: bool>(
+        &self,
+        payoffs: &G::Payoffs,
+        node: u32,
+        d: &Deal,
+        lanes: usize,
+        out: &mut [f64; MAX_LANES],
+        rake: &mut [f64; MAX_LANES],
+    ) {
+        (**self).walk::<RAKED>(payoffs, node, d, lanes, out, rake)
     }
 }
 
@@ -1184,25 +1303,28 @@ impl Part {
 /// is in one range only and adds its deals in the stream's order.
 const SLICES: usize = 64;
 
-/// Builds the tables of `nodes` (turn starts of `bp` in table order, or flop starts with
-/// `config.start` [`Start::Flop`]) over the deals of `config`. `stop` is asked between blocks of deals; when it says yes the part is given up
-/// (`None`). `progress` gets the deals done after each block.
-pub fn build_part<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
+/// Builds the tables of `nodes` (turn starts of `game` in table order, or flop starts with
+/// `config.start` [`Start::Flop`]) over the deals of `config`. `stop` is asked between blocks
+/// of deals; when it says yes the part is given up (`None`). `progress` gets the deals done
+/// after each block.
+pub fn build_part<G: LeafGame + ?Sized>(
+    game: &G,
     nodes: &[u32],
     config: &BuildConfig,
     stop: &dyn Fn() -> bool,
     progress: impl FnMut(u64),
 ) -> Option<Part> {
-    let tree = payoff_tree(bp, &config.rake).expect("the rake builds the blueprint's tree");
-    build_part_with(bp, tree.as_ref(), nodes, config, stop, progress)
+    let payoffs = game
+        .payoffs(&config.rake)
+        .expect("the game has payoffs at the rake");
+    build_part_with(game, &payoffs, nodes, config, stop, progress)
 }
 
-/// [`build_part`] with the payoff tree [`payoff_tree`] gives for `config.rake` (built once
+/// [`build_part`] with the payoffs [`LeafGame::payoffs`] gives for `config.rake` (made once
 /// for every part of a job).
-pub fn build_part_with<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
-    payoffs: Option<&BettingTree>,
+pub fn build_part_with<G: LeafGame + ?Sized>(
+    game: &G,
+    payoffs: &G::Payoffs,
     nodes: &[u32],
     config: &BuildConfig,
     stop: &dyn Fn() -> bool,
@@ -1211,33 +1333,28 @@ pub fn build_part_with<B: Bucketer + Sync>(
     if let Err(e) = config.check_rake() {
         panic!("{e}");
     }
-    let walker = Walker {
-        bp,
-        lanes: config.lanes,
-        payoffs: payoffs.unwrap_or_else(|| bp.game().tree()),
-    };
     if config.rake.is_none() {
-        build_walked::<B, false>(&walker, nodes, config, stop, progress)
+        build_walked::<G, false>(game, payoffs, nodes, config, stop, progress)
     } else {
-        build_walked::<B, true>(&walker, nodes, config, stop, progress)
+        build_walked::<G, true>(game, payoffs, nodes, config, stop, progress)
     }
 }
 
-fn build_walked<B: Bucketer + Sync, const RAKED: bool>(
-    walker: &Walker<'_, B>,
+fn build_walked<G: LeafGame + ?Sized, const RAKED: bool>(
+    game: &G,
+    payoffs: &G::Payoffs,
     nodes: &[u32],
     config: &BuildConfig,
     stop: &dyn Fn() -> bool,
     mut progress: impl FnMut(u64),
 ) -> Option<Part> {
-    let bp = walker.bp;
     let start = std::time::Instant::now();
-    let bucketer = bp.game().bucketer();
-    let nb = config.start.cells(bp);
+    let bucketer = game.deal_bucketer();
+    let nb = game.leaf_cells(config.start);
     let cells = nb * nb;
     let lanes = config.lanes;
     lane_choices(lanes, 0); // a known layout
-    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| committed_and_pot(bp, n)).collect();
+    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| game.committed_and_pot(n)).collect();
     // sums[node][cell][lane]: a cell's lanes side by side, so a range of cells is one slice;
     // with a rake, the rake's shares after the shares (`[node][block][cell][lane]`).
     let blocks = if RAKED { 2 } else { 1 };
@@ -1292,7 +1409,14 @@ fn build_walked<B: Bucketer + Sync, const RAKED: bool>(
             let mut v = [0f64; MAX_LANES];
             let mut paid = [0f64; MAX_LANES];
             for &(cell, k) in &order[firsts[r]..firsts[r + 1]] {
-                walker.walk::<RAKED>(nodes[i], &deals[k as usize], &mut v, &mut paid);
+                game.walk::<RAKED>(
+                    payoffs,
+                    nodes[i],
+                    &deals[k as usize],
+                    lanes,
+                    &mut v,
+                    &mut paid,
+                );
                 let at = (cell as usize - bounds[r]) * lanes;
                 for (lane, x) in v[..lanes].iter().enumerate() {
                     piece[at + lane] += (x + c) / p;
@@ -1339,10 +1463,10 @@ pub fn cell_deals(count: &[u64]) -> [u64; 3] {
     [sorted[0], sorted[n / 2], sorted[n - 1]]
 }
 
-/// Builds the tables of `bp` (made from `strategy`, hashed into the header) in one part,
+/// Builds the tables of `game` (made from `strategy`, hashed into the header) in one part,
 /// held in memory. `crate::leaf_job` builds the same tables in parts.
-pub fn build<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
+pub fn build<G: LeafGame + ?Sized>(
+    game: &G,
     strategy: &Path,
     config: &BuildConfig,
     progress: impl FnMut(u64),
@@ -1350,13 +1474,13 @@ pub fn build<B: Bucketer + Sync>(
     config
         .check_rake()
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
-    let nodes = config.start.nodes(bp);
-    let tree = payoff_tree(bp, &config.rake)?;
-    let part = build_part_with(bp, tree.as_ref(), &nodes, config, &|| false, progress)
+    let nodes = game.leaf_nodes(config.start);
+    let payoffs = game.payoffs(&config.rake)?;
+    let part = build_part_with(game, &payoffs, &nodes, config, &|| false, progress)
         .expect("never stopped");
     let header = Header {
         nodes: nodes.clone(),
-        buckets: config.start.cells(bp),
+        buckets: game.leaf_cells(config.start),
         start: config.start,
         lanes: config.lanes,
         deals: config.deals,
@@ -1431,23 +1555,20 @@ impl LeafTables {
 /// The sequential build the parallel one must match bit for bit: every node walks every
 /// deal in the stream's order (the build as it was before parts). For tests.
 #[doc(hidden)]
-pub fn build_reference<B: Bucketer>(
-    bp: &blueprint::play::Blueprint<B>,
+pub fn build_reference<G: LeafGame + ?Sized>(
+    game: &G,
     nodes: &[u32],
     config: &BuildConfig,
 ) -> Vec<f32> {
-    let bucketer = bp.game().bucketer();
-    let nb = config.start.cells(bp);
+    let bucketer = game.deal_bucketer();
+    let nb = game.leaf_cells(config.start);
     let cells = nb * nb;
     let lanes = config.lanes;
     let raked = !config.rake.is_none();
-    let tree = payoff_tree(bp, &config.rake).expect("the rake builds the blueprint's tree");
-    let walker = Walker {
-        bp,
-        lanes,
-        payoffs: tree.as_ref().unwrap_or_else(|| bp.game().tree()),
-    };
-    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| committed_and_pot(bp, n)).collect();
+    let payoffs = game
+        .payoffs(&config.rake)
+        .expect("the game has payoffs at the rake");
+    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| game.committed_and_pot(n)).collect();
     let mut count = vec![0u64; cells];
     // `[node][block][lane][cell]`: the shares, then with a rake the rake's shares.
     let blocks = if raked { 2 } else { 1 };
@@ -1461,9 +1582,9 @@ pub fn build_reference<B: Bucketer>(
             let mut v = [0f64; MAX_LANES];
             let mut paid = [0f64; MAX_LANES];
             if raked {
-                walker.walk::<true>(node, &d, &mut v, &mut paid);
+                game.walk::<true>(&payoffs, node, &d, lanes, &mut v, &mut paid);
             } else {
-                walker.walk::<false>(node, &d, &mut v, &mut paid);
+                game.walk::<false>(&payoffs, node, &d, lanes, &mut v, &mut paid);
             }
             for (lane, x) in v[..lanes].iter().enumerate() {
                 sums[k][lane * cells + cell] += (x + c) / p;
