@@ -92,13 +92,22 @@ promoted agent, in offline simulation and authorized benchmarks; rule 4 is uncha
 - **Fallbacks count**: every decision the deadline guard hands to the fallback (the blueprint)
   is played and counted in the strength figure. Fallback frequency and deadline violations are
   reported separately as well.
+- **Always a valid action before the deadline**, in every condition, stress included: the
+  engine tries to return its fallback's action before 10 s even when a solve is late or fails.
+- **Where promotion is judged**: condition D (below) is the primary promotion gate. The stress
+  conditions are diagnostic unless Kevin designates one a supported operating condition.
+
+**What every latency report gives**, for each agent and condition: sample size; median, p95,
+p99 and maximum latency; deadline violations; fallback frequency; peak memory; CPU
+utilization; and, where the condition has a memory limit, memory reclaim, page faults and OOM
+events (a limit alone doesn't show the memory was under pressure).
 
 **Reference hardware** (Kevin, 2 Dec 2026): 16 threads of the c4a-highcpu-64 (64 Arm cores,
 128 GB), the primary reference for every figure. The Mac (8 GB, 8 cores, 4 fast) is reported
 separately once an agent fits there; Mark 4 as planned does not (`runs/phase8b/README.md`, 2.5).
 
-**Load conditions, proposed** (L1 makes them settings; Kevin approves the levels before any
-paid run). Built on Linux cgroup v2 and `stress-ng` on the cloud machine, all with fixed
+**Load conditions, approved** (Kevin, 2 Dec 2026, with C50+M105 added; L1 makes them
+settings). Built on Linux cgroup v2 and `stress-ng` on the cloud machine, all with fixed
 settings so a run repeats; W is the agent's peak resident memory measured in condition D.
 
 | Code | Condition | How it is set |
@@ -109,10 +118,13 @@ settings so a run repeats; W is the agent's peak resident memory measured in con
 | CA | A second agent deciding on the same 16 cores at the same time (realistic contention: memory bandwidth and caches as well as CPU) | two engine processes, one cpuset, decisions started together |
 | M125 | Memory pressure, light: the agent's cgroup limited to 1.25 W (page cache included, so memory-mapped files can be evicted) | `memory.max` = 1.25 W |
 | M105 | Memory pressure, tight: 1.05 W | `memory.max` = 1.05 W |
+| C50+M105 | CPU contention and memory pressure together | C50's load and M105's limit at once |
 
-Each condition replays the same decision set: a fixed sample from self-play (seeded) plus a
-hard set (the heaviest decisions by work from the pilot and each judged step, deep multiway
-turns, off-tree bets, re-solves). For Mark 4 (W about 29 GB) M105 is about 30.5 GB; the
+Every agent and condition replays the same decision sets, fixed and seeded so they are
+identical across agents and conditions: a representative sample from self-play; a hard set
+(the heaviest decisions by work from the pilot and each judged step, deep multiway turns,
+off-tree bets, re-solves); and an unseen set, states drawn from deals and opponents no agent
+was tuned or calibrated on (held-out tables and seeds never used before). For Mark 4 (W about 29 GB) M105 is about 30.5 GB; the
 machine's 128 GB leaves room for every level. Strength matches run in D; the other conditions
 report latency, fallbacks and violations on the replayed set, which costs far less than a
 match. A condition whose violations or fallbacks are high gets a strength check, planned and
@@ -127,6 +139,16 @@ turns, the bb/100 bought per thread-second and per dollar, and the cheapest budg
 worse than the best by rule 1's no-worse bar. Each architecture (for six-max: two-player search
 only and full multiway search) is measured, not just the one a proxy prefers.
 
+**Architectures compared, not chosen by convergence** (Kevin, 2 Dec 2026, for Phase 8b and
+after): two-player search only (V1) and three-way search are compared on the same hardware and
+decision-time budgets, in matched evaluation conditions, by strength in play with confidence
+intervals, fallback frequency, and strength per dollar and per thread-second. Solver
+convergence (strategy change, NashConv) stays a diagnostic, never a substitute for strength.
+The architecture that is strongest within the 10 s limit is kept; if each is better in
+different game states (by street, pot type or number of players), a hybrid that uses each
+where it is stronger is evaluated rather than forcing one choice. The experiment's plan and
+estimated cost go to Kevin before it runs.
+
 **What changes from the plans before this** (Phase 8b's 10 s limit, 1 Dec 2026, was the only
 latency rule, and only for Mark 4):
 
@@ -134,9 +156,9 @@ latency rule, and only for Mark 4):
 | --- | --- | --- |
 | Scope | Mark 4 only | every promoted agent, including Phase 7's heads-up search (turn p95 13.5 s, slowest 21.3 s on 4 threads: over the deadline as it stands) |
 | Clock | from the decision being asked, warm | from a complete state to an initialized engine; initialization and memory reported apart |
-| Conditions | dedicated machine only | D, C50, C100, CA, M125, M105 |
+| Conditions | dedicated machine only | D (the promotion gate); C50, C100, CA, M125, M105, C50+M105 (diagnostic) |
 | Percentiles | p95 and slowest reported | p50, p95, p99, slowest reported; targets after L3 |
-| Budgets | P2 picks multiway budgets by convergence; if none converges, two-player search only (V1) | convergence still reported; the choice between V1 and full search is made by strength under the deadline |
+| Budgets | P2 picks multiway budgets by convergence; if none converges, two-player search only (V1) | convergence a diagnostic; V1, three-way search or a hybrid chosen by strength under the deadline |
 | Strength | at one budget | at six budgets and a reference, per thread-second and per dollar |
 
 **Workstream L** (each step at $0 unless marked; no compute is launched without Kevin's
@@ -144,14 +166,16 @@ approval of its cap; the quality safeguards in `CLAUDE.md` apply):
 
 | Step | Work | Done when |
 | --- | --- | --- |
-| L0 | Decisions | Done 2 Dec 2026: the c4a-highcpu-64 at 16 threads; no percentile targets until L3; clock and initialization as above. Open: Kevin approves the load levels above |
-| L1 | Harness in `arena` and `search`: the decision clock; an enforced budget as a setting; a deadline guard that always returns the fallback's action even if a solve fails or is late; counts of fallbacks and violations; p50, p95, p99, slowest; initialization time, peak and resident memory; the load conditions as scripts | Tests on toy and small games, at $0 here |
+| L0 | Decisions | Done 2 Dec 2026: the c4a-highcpu-64 at 16 threads; no percentile targets until L3; clock and initialization as above; the load levels approved |
+| L1 | Harness (`arena::latency`, the `latency` tool, `tools/latency/`): the decision clock; an enforced budget as a setting; a deadline guard that always returns the fallback's action even if a solve fails or is late; decision sets saved to a file and replayed; the report above; initialization time, peak and resident memory; the load conditions as scripts | Tests on simple and slow bots, at $0 here |
 | L2 | Re-measure what exists: B0, the heads-up blueprint, Phase 7's search with the deadline added, in every condition | At $0 where it fits locally (a 4-vCPU stand-in, reported as such); the reference machine runs go to Kevin with a cap |
 | L3 | Strength against latency, as above, heads-up (Phase 7's search) first, then six-max (Mark 4's variants) | A $0 small version first (safeguard 2); each paid run planned and capped for Kevin |
 | L4 | Every gate from here (Phase 7's remaining conditions, 8b, 9, 10) runs its agent with the deadline and the budget L3 supports, and reports the latency table, initialization and memory | Written into each plan before its paid run |
 
 Nothing already approved is re-costed or launched because of this section; plans that change
-come back to Kevin with their costs.
+come back to Kevin with their costs. Runs launched before 2 Dec 2026 (Phase 7's Slumbot match,
+Phase 9's harvest) keep the rules they were launched under; their reports say they ran without
+the deadline.
 
 ### Shelved
 

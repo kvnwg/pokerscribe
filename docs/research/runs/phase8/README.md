@@ -350,6 +350,8 @@ where the pot has two players.
   turn and 0.4 on the river on 4 threads.
 - Proposed bounds for Phase 8b, to pre-register then: p95 under 15 seconds a decision on 16
   threads, with an anytime stop at the bound.
+  *Superseded: every decision at most 10 s on 16 threads (Kevin, 1 Dec 2026), and the
+  roadmap's latency objective (2 Dec 2026, `docs/research/README.md`, "Decision latency").*
 - Memory: the `six-lean` strategy file (5.9 GB), the leaf tables (9.5 to 22 GB) and the
   subgames, so 30 to 45 GB, as Phase 7's 40.3 GB. Not Kevin's 8 GB Mac. Playing on the Mac
   later needs a smaller file (one action an information set, or the information sets play

@@ -59,8 +59,12 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026.
 - **Waiting on Kevin:** A1 release profile (CI about 4 min slower; PR 101); the $3 variance
   check (PR 93 merged); the two Phase 8 checks (about $7.25, PR 96 merged, free version being
   redone under the new rule); A2 sequential gates (PR 94, 8 sacrifices). The A3 $12 check is
-  dropped (it would really cost $21 to $36). Mark 4's hard 10 s limit likely rules out multiway
-  search; Phase 8b - 1 measures real-size three-way rivers at $0 before Kevin decides.
+  dropped (it would really cost $21 to $36). Mark 4's hard 10 s limit is tight for multiway
+  search, but convergence alone no longer rules it out (Kevin, 2 Dec): V1 and three-way search
+  are compared by strength under the deadline, plan and cost to Kevin first.
+- **Latency objective** (Kevin, 2 Dec 2026; `docs/research/README.md`, "Decision latency"):
+  hard 10 s for every promoted agent, condition D the gate, stress conditions diagnostic, no
+  percentile targets until strength against latency is measured. L1 harness built at $0.
 - **Remind Kevin Thursday 3 Dec** to resubmit the C4A quota request (denied 1 Dec).
 - **GTO Wizard Benchmark** (code PR 69): after Slumbot; needs Kevin's approval of the $20 cap
   and a new key put in Secret Manager from his own Terminal (never in chat).
