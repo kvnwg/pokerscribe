@@ -166,16 +166,17 @@ jobs:
           python -m pip install -r tools/valuenet/requirements.txt --index-url https://download.pytorch.org/whl/cpu
           python -m pip freeze
 
-      # Three test files need the Rust engine built and are skipped without it:
+      # Four test files need the Rust engine built and are skipped without it:
       # test_engine_bindings.py imports the Python module pokerscribe_engine,
-      # test_solver_rust_backend.py runs the solver program subgame-solve, and
-      # tools/valuenet's tests run the value network program valuenet. The first two are the
-      # builds setup_mac.sh does when Rust is installed (Rust is already on the runner).
+      # test_solver_rust_backend.py runs the solver program subgame-solve,
+      # tools/valuenet's tests run the value network program valuenet, and test_battery.py runs
+      # the standard battery, whose LBR6 slot is the program lbr6. The first two are the builds
+      # setup_mac.sh does when Rust is installed (Rust is already on the runner).
       - name: Build the Rust engine for the Python tests
         run: |
           rustc --version
           python -m pip install ./engine/crates/py
-          cargo build --release --locked --bin subgame-solve --bin valuenet --manifest-path engine/Cargo.toml
+          cargo build --release --locked --bin subgame-solve --bin valuenet --bin lbr6 --manifest-path engine/Cargo.toml
 
       - name: python -m pytest
         run: python -m pytest -rfEs --durations=15 --junitxml="$RUNNER_TEMP/pytest.xml"
