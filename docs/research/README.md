@@ -1,10 +1,15 @@
 # Research folder
 
+**From 2 Dec 2026, `ROADMAP.md` (approved by Kevin) supersedes the six-max part of the roadmap
+below** (row 8, the Phase 8b and Phase 10 paragraphs) and sets the objective: the strongest
+six-max engine per dollar, with Pluribus a strength benchmark, not an architecture to copy.
+
 Everything decided, measured and learned about PokerScribe's strategy lives here, so it doesn't
 depend on any one chat.
 
 | File | What |
 | --- | --- |
+| `ROADMAP.md` | The roadmap from 2 Dec 2026 (approved): the six-max milestones, the gates, the neural ladder, the budget |
 | [Research report](https://claude.ai/artifact/TuZxQAGj4dUivyWhPjsNYS) | Where strength is lost, the eight research directions, the roadmap with gates |
 | `KNOWLEDGE.md` | Principles from the books and papers, in plain words, and where each one is used |
 | `baseline_tuning.json` | The frozen baseline agent B0 (26 Nov 2026). Never edited, only added to |
@@ -20,8 +25,9 @@ depend on any one chat.
 
 ## Rules
 
-1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE,
-   LBR wins less against it, and the result repeats on fresh seeds. A change that only saves
+1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE
+   in paired simulation, the result repeats on fresh seeds, and its robustness is not materially
+   worse: the exploiter condition, `ROADMAP.md` section 2.2 (Kevin, 2 Dec 2026). A change that only saves
    memory or time may pass a no-worse bar instead, never a claim of strength (Kevin, 29 Nov
    2026): in paired simulation against the previous version, x - 2.5 SE > -2.0 bb/100 (x its
    edge), LBR doesn't win more against it (paired), and the result repeats on fresh seeds.
@@ -67,7 +73,9 @@ and Kevin's decisions: `runs/phase8b/README.md`.
 Not part of the plan unless a later result calls for it.
 
 - HandHQ priors and the `tools/phh` dataset work (old Phase 3).
-- Deep CFR and ReBeL (old Phase 5). (Value networks for re-solving are back in, below.)
+- Deep CFR and ReBeL (old Phase 5). (Value networks for re-solving are back in, below. From
+  2 Dec 2026, Deep CFR and ESCHER return at low priority on the neural ladder's small rungs and
+  ReBeL-style expert iteration is its step L2: `ROADMAP.md` section 5.)
 - Tuning B0.
 - Reader work, except bugs already reported.
 - Python in speed-critical loops.

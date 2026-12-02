@@ -25,8 +25,8 @@ run again; the longest is the bank's build. The results come back as `~/mark3/re
 Every step ran here first, end to end, on A4's stand-in for Mark 3 (`runs/a4/`: the same game,
 header and size, made-up probabilities) under an 8 GiB memory cap: "What the container
 measured", at the end. Seeds are registered (`docs/research/seeds.json`): `mark3-g4-split`
-(1,300,401), `mark3-bank-harvest` (1,300,411 to 1,300,415), `mark3-lbr6` (1,300,421 and
-1,300,422).
+(1,300,801), `mark3-bank-harvest` (1,300,811 to 1,300,815), `mark3-lbr6` (1,300,821 and
+1,300,822).
 
 ---
 

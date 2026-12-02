@@ -1,4 +1,4 @@
-# Roadmap from 2 Dec 2026: the strongest six-max engine per dollar (proposed)
+# Roadmap from 2 Dec 2026: the strongest six-max engine per dollar (approved by Kevin, 2 Dec 2026)
 
 Written by a worker session (Roadmap - 1) for Manager Fred from Kevin's decisions and addendum of
 2 Dec 2026. Docs only: nothing was built, launched or spent. **Every threshold, sample size, seed,
@@ -396,11 +396,11 @@ conditions keep 5 bb/100 (section 15, finding 5). Section 4 and 5 give each mile
 
 | Milestone | Condition | Board (2.7) | Rule | Size, seeds | MDE (80%) |
 | --- | --- | --- | --- | --- | --- |
-| S0.1 AIVAT (S0-later) | Identical agents, then agreement with plain | n/a | each match within 3 SE of 0; pooled bias bound at most 0.3 bb/100; batch z mean squares in 0.45 to 1.84 (the variance work's pre-registered rules, commit 3fe7626); value function's sha256 fixed before any hand | the variance work's registered sizes (lab blueprints 0.5M to 1M deals a match; the real files 4 checks of 10 matches and their repeats, 42M deals); 1,300,001 on | a bias of about 0.3 bb/100 |
-| S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later) | Correctness | n/a | LBR6 and LBR6-wide: exact values against always-fold and always-call agents within 3 SE; ABR6 on 3-player Leduc reaches at least 80% of the exact best response's value against 5 fixed strategies; all three rank Mark 3's 16M and 1,024M files as BR6 does | 1,300,101 on | n/a |
-| S0.3 EV-loss tool (S0-min) | Correctness | n/a | On the 30 river answer-key spots, TexasSolver's answer has EV loss under the reference's own error plus 0.2% of the pot; on 20 planted mistakes, the measured loss matches the exact loss within 10% | 1,300,201 on | n/a |
+| S0.1 AIVAT (S0-later) | Identical agents, then agreement with plain | n/a | each match within 3 SE of 0; pooled bias bound at most 0.3 bb/100; batch z mean squares in 0.45 to 1.84 (the variance work's pre-registered rules, commit 3fe7626); value function's sha256 fixed before any hand | the variance work's registered sizes (lab blueprints 0.5M to 1M deals a match; the real files 4 checks of 10 matches and their repeats, 42M deals); 1,300,401 on* | a bias of about 0.3 bb/100 |
+| S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later) | Correctness | n/a | LBR6 and LBR6-wide: exact values against always-fold and always-call agents within 3 SE; ABR6 on 3-player Leduc reaches at least 80% of the exact best response's value against 5 fixed strategies; all three rank Mark 3's 16M and 1,024M files as BR6 does | 1,300,501 on* | n/a |
+| S0.3 EV-loss tool (S0-min) | Correctness | n/a | On the 30 river answer-key spots, TexasSolver's answer has EV loss under the reference's own error plus 0.2% of the pot; on 20 planted mistakes, the measured loss matches the exact loss within 10% | 1,300,601 on* | n/a |
 | S0.3 Spot bank (S0-min) | Regression | n/a | For every agent version: no spot's EV loss over its tolerance (the larger of 0.5% of the pot and twice the teacher error) | about 50 spots in S0-min, about 2,000 later | n/a |
-| S0.5 Leak and legality test (S0-min) | Zero dependence; legal actions | n/a | Every agent path, replaying the same public history with its own random seed held, plays the same, bit for bit, when only the opponents' hidden cards are replaced by other legal cards (a replay, not a new match: there the opponents' play would change with their cards), and every action it takes is legal | 1,000 hands a path, 1,300,301 | n/a |
+| S0.5 Leak and legality test (S0-min) | Zero dependence; legal actions | n/a | Every agent path, replaying the same public history with its own random seed held, plays the same, bit for bit, when only the opponents' hidden cards are replaced by other legal cards (a replay, not a new match: there the opponents' play would change with their cards), and every action it takes is legal | 1,000 hands a path, 1,300,701* | n/a |
 | S1a, memory layout | No-worse bar (unchanged) | equilibrium, robustness | `six-lean` trained in the new layout to Mark 3's iterations against Mark 3: x - 2.5 SE > -2.0 bb/100 in the arena; LBR6 doesn't win more (paired); the seven training tables, paired, on the same bar; repeat | 1M deals; 1,301,001 on | n/a (bar) |
 | S1a, play-time fixes (off-menu reading, the off-tree rule, purification) | Screen on Mark 3 (2.3), never a promotion | exploitative (training tables only), robustness | Training tables pooled (each on its own decks) and LBR6-wide-T, read by Benjamini-Hochberg at q = 0.10; arena among five Mark 3 on the no-worse bar. Survivors go into S1b's combination and are judged there (gate and leave-one-out), so the development tables never choose them | 40,000 hands a table; 1,301,101 on | about 4 bb/100 pooled |
 | S1b.0 comparisons | Screens, never a promotion (4.2) | per candidate | One yardstick (4.2): a lab-scale paired match against a lab R0 at matched core-hours on the training tables and LBR6-wide-T, its p value read with Benjamini-Hochberg at q = 0.10, the bank's weighted EV loss beside it; the survivor with the highest expected gain per dollar (pre-registered transfer factor and cost) that clears the bar (2.10) is funded, after its projection against B0 (4.2) | lab runs, the bank; 1,301,501 on | stated in each candidate's pre-registration |
@@ -417,6 +417,10 @@ conditions keep 5 bb/100 (section 15, finding 5). Section 4 and 5 give each mile
 | N1, N1b, N2 | Correctness; at N1 the architecture comparison (a screen) | n/a | section 5.2 to 5.4 | 1,305,001 on | |
 | N3 | Clears the rung | equilibrium, robustness | beats a tabular blueprint of the same game at equal core-hours by 2.5 SE; exploiter condition; repeat; the architecture comparison before either is committed to | 1,307,001 on | 5 bb/100 |
 | Final validation | The success criteria | all six | section 5.9 | 1,310,001 on | |
+
+\* Moved 2 Dec 2026, the earlier blocks were the battery's (#126): S0.1, S0.2, S0.3 and S0.5 had
+1,300,001, 1,300,101, 1,300,201 and 1,300,301. Every seed block the table names is registered in
+`seeds.json`.
 
 The no-worse bar for efficiency-only changes (rule 1, Kevin 29 Nov 2026) is unchanged.
 

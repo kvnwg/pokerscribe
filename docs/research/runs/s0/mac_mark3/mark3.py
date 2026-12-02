@@ -54,9 +54,9 @@ MARK3_BYTES = 5_881_958_696  # strategy-1024000000.bps (runs/a4/MAC.md)
 STANDIN_BYTES = 5_881_958_724  # runs/a4's stand-in: the same layout, a longer header
 
 # The seeds (docs/research/seeds.json; tools/seeds.py check FIRST LAST --use NAME).
-SPLIT_SEED = 1300401  # mark3-g4-split: diag.py's seed, every table, both runs
-HARVEST_SEED = 1300411  # mark3-bank-harvest, to 1,300,415: one a lineup, in LINEUPS's order
-FCPA6_SEED, WIDE_SEED = 1300421, 1300422  # mark3-lbr6
+SPLIT_SEED = 1300801  # mark3-g4-split: diag.py's seed, every table, both runs
+HARVEST_SEED = 1300811  # mark3-bank-harvest, to 1,300,815: one a lineup, in LINEUPS's order
+FCPA6_SEED, WIDE_SEED = 1300821, 1300822  # mark3-lbr6
 
 # The spot bank's lineups (runs/s0/spot_bank.md, "The harvest") and its build's quotas (run 3).
 LINEUPS = ["tag,mixed,tag,mixed,random", "mixed,mixed,mixed,mixed,mixed", "tag,mixed,raise,tag,mixed",
