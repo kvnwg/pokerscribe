@@ -17,6 +17,15 @@ for Kevin). The lab's 16M file has Mark 3's menu (`six-lean`) at 100 big blinds 
 buckets and 16M iterations (`runs/s0/lbr6.md`, "The lab files"). So the menu and the method are
 Mark 3's and the numbers are the stand-in's; the steps for Mark 3 are at the end.
 
+**In short.** At the turn and river the menu costs little where it can be measured: on
+two-player spots 0.02% to 0.06% of the pot on average (none of 42 over 0.5%), about 0.04 bb/100
+over the three kinds measured; three-way rivers aren't measured (their references don't settle).
+What the menu lacks there is small first bets, a quarter to a third of the pot. Before the turn
+the bots' actions are mostly off the menu (74.5%), most of it their own style (limps,
+min-raises, odd opens), which reaches the blueprint through the translation (S1a); LBR6-wide-T's
+sizes off fcpa's add 71 of its 306 bb/100, three quarters of it before the flop, the same
+exposure seen from the exploiter's side.
+
 ## What is measured
 
 ROADMAP S0.3 lists the bet menu among the abstraction errors to measure as EV loss: "the spot
@@ -152,7 +161,86 @@ survives S1a's repair is a candidate for the menu.
 
 ### Turn and river: the menu error
 
-TURNRIVER
+The harvest also kept one in 20 of the blueprint's decisions on its tree on the turn and the
+river (`menu_error/harvest.sh`, `--sample 20 --classes on-tree`): 2,575 with a reference, 1,690
+two-player turns, 827 two-player rivers and 58 three-way rivers. `bank menu` solved a sample of
+each kind, 54 spots: 30 two-player rivers, 12 two-player turns and 12 three-way rivers, each
+kind's candidates in an order fixed by the seed (a hash of each spot's id with seed 1). Results
+in `menu_error/menu.jsonl`, the summary in `menu_error/summary.txt`. By group: the menu error
+over the pot (the mean over the spots, with its standard error), the mean of each spot's error
+bar (twice the value drift), the error in big blinds a decision, the spots over 0.5% of the pot,
+how often the reference plays an action the menu lacks, and the spots whose error bar is over
+0.5% of the pot ("unsettled"):
+
+| Group | Spots | Menu error, % of the pot | Error bar, % | bb a decision | Over 0.5% | Reference off the menu | Unsettled |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| turn, 2 players, first to bet | 10 | 0.025 ± 0.014 | 0.30 | 0.009 ± 0.006 | 0 | 38.0% | 1 |
+| turn, 2 players, facing a bet | 2 | 0.056 ± 0.056 | 0.56 | 0.012 ± 0.012 | 0 | 5.9% | 1 |
+| river, 2 players, first to bet | 25 | 0.023 ± 0.014 | 0.62 | 0.002 ± 0.001 | 0 | 19.6% | 2 |
+| river, 2 players, facing a bet | 5 | 0.032 ± 0.024 | 0.18 | 0.003 ± 0.002 | 0 | 8.4% | 0 |
+| river, 3 players, first to bet | 10 | 0.111 ± 0.045 | 6.97 | 0.021 ± 0.008 | 0 | 29.9% | 10 |
+| river, 3 players, facing a bet | 2 | 0.022 ± 0.022 | 12.41 | 0.004 ± 0.004 | 0 | 2.4% | 2 |
+| all | 54 | 0.042 ± 0.012 | 2.13 | 0.007 ± 0.002 | 0 | 22.7% | 16 |
+
+**Small where it is measured.** On two-player turns and rivers the menu error is 0.02% to 0.06%
+of the pot on average, a hundredth of a big blind a decision or less; the largest spot is 0.34%
+of a 4-big-blind river pot (error bar 0.12%), and none is over 0.5% of the pot, the bank's
+smallest tolerance. The reference plays sizes the menu lacks often (a fifth to two fifths of its
+play first to bet), but they are worth little more than the menu's best: the gap is what a hand
+gains with the size, not how often it would use it. Weighted by how often the blueprint meets
+each kind (its on-tree decisions with a reference, a hundred hands: 3.38 two-player turns, 1.65
+two-player rivers, 0.12 three-way rivers, from the harvest's counts), the three kinds come to
+about 0.04 bb/100 together (`menu_error/merge.py`), against 25 to 73 bb/100 lost to B0 at G4's
+tables by Mark 3 itself.
+
+**Not measured on three-way rivers.** Their references (`search::multi`, the bank's three-way
+river solver) end with value drifts of 0.3% to 10.2% of the pot, so all 12 are unsettled: their
+menu errors (0.11% of the pot on average first to bet) sit inside error bars of 0.6% to 20%. The
+drift covers every action, those far below a hand's best too, so it overstates the menu error's
+own error, but this sample can say only that the error there is small or hidden by the solver's
+noise. A sharper three-way reference (more iterations at the decision, which the bank's marginal
+spots need too) would settle it; at 0.12 decisions a hundred hands, even a large error there
+would weigh little.
+
+**Where the gap would close**, by the size each hand's gap is credited to (each group's gap in
+big blinds): first to bet on the turn, a third of the pot (96%; the turn's menu starts at half
+the pot); first to bet on the river, a quarter (84%) and a third (7%) (the river's also starts at
+half); facing a bet on the river, raises of 2, 1 and 1.5 pots after calling (56%, 29%, 14%; the
+menu raises three quarters of the pot or all in); three-way, first to bet, a third (56%) and a
+half (16%) (the menu has two thirds or all in). So the menu lacks small first bets, a quarter to
+a third of the pot, and on this evidence they are worth about a hundredth of a big blind a
+decision: section 9's upper bound for (c)(i) at the turn and river is small, and by itself no
+reason for a bigger tree there.
+
+**The runs.** Two processes of `bank menu` on the same sample. The first (one thread,
+`menu_error/menu_1_r2.log` and `menu_1_t2.log`) solved the 30 two-player rivers in 0 to 174
+seconds each (median 55), then the first five turns, the fifth in 12,567 seconds (a limped pot
+of 2 big blinds with both ranges nearly full, the kind the spot bank left out). To use the other
+three cores, the rest went to a second process with three threads (`menu_error/menu_2.log`): its
+candidates without that turn spot (the sample's order is a hash of each id with the seed, so
+dropping one spot keeps every other spot's place) and its output seeded with the first's 34
+results. The first was stopped after its fifth turn; `merge.py` merged the two by id. Turns took
+3 to 12,567 seconds (median 658), three-way rivers 229 to 821 seconds on three threads, about 2
+hours 46 minutes for the second process. Counting the first process's seconds once and the
+second's three times, 100 spots of each kind would take about 69 core-hours (turns), 2
+(two-player rivers) and 42 (three-way rivers).
+
+```bash
+cd engine   # with the harvest's M1.jsonl to M5.jsonl (menu_error/harvest.sh)
+# The first process: the rivers, then (resuming: it skips the spots in its output) the rest,
+# stopped by hand after its fifth turn spot
+target/release/bank menu --candidates M1.jsonl,M2.jsonl,M3.jsonl,M4.jsonl,M5.jsonl --per r2=30 \
+    --seed 1 --threads 1 --out menu.jsonl --solved solved.jsonl
+target/release/bank menu --candidates M1.jsonl,M2.jsonl,M3.jsonl,M4.jsonl,M5.jsonl \
+    --per r2=30,t2=12,r3=12 --seed 1 --threads 1 --out menu.jsonl --solved solved.jsonl
+# The second: the candidates without on-tree-t2-15-150860-8, its output a copy of the first's
+mkdir b && for i in 1 2 3 4 5; do grep -v '"id":"on-tree-t2-15-150860-8"' M$i.jsonl > b/M$i.jsonl; done
+head -34 menu.jsonl > b/menu_b.jsonl && cd b
+../target/release/bank menu --candidates M1.jsonl,M2.jsonl,M3.jsonl,M4.jsonl,M5.jsonl \
+    --per r2=30,t2=11,r3=12 --seed 1 --threads 3 --out menu_b.jsonl --solved solved_b.jsonl
+cd .. && python3 ../docs/research/runs/s0/menu_error/merge.py menu.jsonl b/menu_b.jsonl merged.jsonl
+target/release/bank menu --summary merged.jsonl
+```
 
 ## On Mark 3 (written, not run)
 
@@ -169,8 +257,13 @@ Mark 3's file and its k200 bucket tables (the download or cloud decision is Kevi
    second a thread projected, `runs/s0/lbr6.md`: 12,000 hands in about 20 minutes on 1 thread).
 3. **Turn and river**: `bank menu --candidates L1.jsonl,...,L5.jsonl --per t2=100,r2=100,r3=100
    --threads 4 --out menu.jsonl --solved solved.jsonl` (resumable: it skips spots already in its
-   output), then `bank menu --summary menu.jsonl`. At the stand-in's solve times (below) the 300
-   spots are XX core-hours.
+   output), then `bank menu --summary menu.jsonl`. At the stand-in's solve times ("The runs") the 300
+   spots are about 110 core-hours (69 for the turns, most of it their long tail of
+   limped pots; 42 for the three-way rivers; 2 for the two-player rivers): about 28 hours of
+   4 cores, here or on Kevin's Mac, or a few dollars of the 64-core machine run as many
+   processes. Mark 3's finer buckets change its ranges, so its times may differ. Three-way
+   rivers need a sharper reference to be measured at all (above): more iterations at the
+   decision, which adds to their 42.
 4. **Reading**: the menu error by group and the sizes it credits place S1b's wider menu (ROADMAP
    section 9, (c)(i)): a size credited with a large share of a frequent group's error is a
    candidate; sizes the bots use that are off the menu and that LBR6-wide-T profits from at the
