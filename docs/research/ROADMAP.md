@@ -1,0 +1,1197 @@
+# Roadmap from 2 Dec 2026: the strongest six-max engine per dollar (proposed)
+
+Written by a worker session (Roadmap - 1) for Manager Fred from Kevin's decisions and addendum of
+2 Dec 2026. Docs only: nothing was built, launched or spent. **Every threshold, sample size, seed,
+tolerance, cap and stopping rule below is a proposal, for Kevin's approval**, unless it is marked
+as Kevin's decision. No strategy experiment starts until Kevin approves the gates (his
+clarification 3). B0, rule 3 and rule 4 are unchanged. `README.md`, `CLAUDE.md`, `KNOWLEDGE.md`
+and `MANAGER.md` are not edited here: Fred updates them after approval (section 11 lists what
+would change).
+
+Labels used throughout:
+
+- **Established**: a published result or a measurement in this repository, with its source.
+- **Hypothesis**: our expectation, to be tested. Never quoted as a result.
+- **Opinion**: a probability or judgment someone gave in discussion. Not evidence.
+- **Proposed**: a number or rule waiting for Kevin.
+
+## 0. The plan on one page
+
+**What we want.** The strongest six-player No-Limit Hold'em engine we can build for offline
+simulation and authorized benchmarks, measured as strength per dollar. Reaching the level of a
+Pluribus-method agent built at the same scale is the minimum; going past it is the stretch goal.
+Strength against people stays unverified unless Kevin names an authorized environment for a
+human test (rule 4).
+
+**Where we are (established, this repository).**
+
+- Heads-up is strong: the 200bb blueprint (Mark 1) beat B0 by +16.3 ± 4.1 bb/100, and search on
+  it (Mark 2) beat the blueprint by +20.9 ± 3.9 (AIVAT), repeated. The Slumbot match is running.
+- Six-max is not: the `six-lean` blueprint (1,024M iterations, Mark 3) is slightly ahead of B0
+  head to head (+2.5 ± 3.2 and +8.4 ± 3.2 bb/100, among five B0), but at the four held-out bot
+  tables it wins 38 to 40 bb/100 less than B0 (z about -16). No bug was found. On a 6M-iteration
+  stand-in file, about a quarter of the loss came from reading the bots' raises as all in (the
+  menu has one open size); the rest came from the strategy against bots that B0's rules exploit.
+  The share for Mark 3 itself is not measured (approximate, Kevin's addendum).
+- Six-max multiway search (Phase 8b) is mostly built. A three-way turn searched to the end of the
+  hand does not converge in seconds (36% of the pot from equilibrium after 16.8M iterations);
+  rivers do (2% of the pot in about 6M iterations).
+
+**What we do next, in order.**
+
+1. **S0, measurement first, mostly $0.** Exploiters that work in the real game (several kinds),
+   a decision log with EV-loss estimates against long reference solves, a permanent bank of past
+   mistakes used as regression tests, separate measures of the three abstraction errors (card
+   buckets, bet menu, reading of off-menu bets), three opponent sets (training, development,
+   sealed), a hidden-card leak test on every agent path, a repaired six-max AIVAT (not quoted
+   until its agreement check passes) and a permanent strength-versus-cost leaderboard.
+2. **S1a, fixes to the tabular tree, $0 to build.** Limps in the tree, better handling of raises
+   off the menu (preflop search included), range floors in search, and Pluribus's memory layout
+   (an efficiency change, judged on the no-worse bar). Mark 3 is measured again with S0's tools.
+3. **S1b, the first paid strength run.** A modestly wider bet menu on the repaired tree, the new
+   sizes placed where S0's EV-loss log shows the menu loses most. Gated against B0, the held-out
+   tables and a six-max exploiter. Its cap goes to Kevin.
+4. **Search on S1b.** Phase 8b's multiway solver carries over. A keep-or-revert check for each
+   search result is tried first on small games where its mistakes are visible.
+5. **Neural research in parallel at about $0**, on a ladder of games from Kuhn poker to a
+   simplified six-max. No money goes to neural work until an approach clears the simplified
+   six-max rung (N3) and Kevin approves.
+6. **Later**, each only if the step before it gains: search with learned parts, expert
+   iteration, opponent adaptation, final validation on sealed opponents, then deployment (8 GB
+   Mac, short time limits) as its own track.
+
+**How a new version is promoted (Kevin's standard, numbers proposed).** Its gain is
+statistically credible (2.5 SE in paired simulation, repeated on fresh seeds) and its robustness
+is not materially worse: for every exploiter in a diverse set, the paired rise in what the
+exploiter wins against it, compared with the incumbent, stays under a tolerance fixed in advance
+(proposed: the upper 97.5% bound under +20 bb/100, calibrated by a pilot). Efficiency-only
+changes keep the no-worse bar.
+
+**Money.** $100 is approved as the first limit; about $1,000 is the planning envelope (up to
+$3,000 if evidence justifies it; not an authorization). S0 to S1b are planned at about $79 central
+($40 to $167, section 12), which fits the $100 only if the two runs now in progress (Phase 9
+Stage 1 and the Slumbot match, about $45 central) do not count against it. That is a question
+for Kevin. Search on S1b (about $200 central, about $130 if AIVAT passes) and everything after it
+fall in the envelope.
+
+**What Kevin is asked to approve** (full list in section 13): the gates table (section 3), the
+PIR-1 spec (section 6), the trade-offs over the line (section 7), the S0 and S1 caps, how the
+running and already-approved runs count against the $100, the opponent-set rules, and the open
+questions in section 11.
+
+## 1. Ground rules this plan works under
+
+Kevin's decisions of 2 Dec 2026 (relayed by Fred) are the frame. In short:
+
+1. **Objective**: strategic strength per dollar; Pluribus is a strength benchmark, not an
+   architecture to copy.
+2. **Success needs evidence, not resemblance**: beat a Pluribus-method agent built from our own
+   engine at matched scale (PIR, section 6); hold up against independently built opponents and
+   several diverse exploiters; stay consistent on unseen strategies and table mixes; and do well
+   on the heads-up benchmarks (Slumbot, GTO Wizard) with the parts shared with six-max.
+   Exploiter results are evidence, never proof of unexploitability.
+3. **Main path**: the improved tabular blueprint plus search. Neural work earns money only
+   through evidence.
+4. **Money**: $100 first limit; every paid run needs Kevin's cap and the four quality safeguards.
+5. **Compute for research**: the 10 s per decision limit no longer constrains strategy research.
+   Standard benchmark: 30 s on 28 cores (Pluribus's search machine), not an absolute limit.
+   Strength against compute at 1, 5, 10, 30, 60 and 120 s where practical. Deployment limits
+   come later, as their own track.
+6. **Iterative framework, permanent** (section 2.8).
+7. **Existing work**: Phase 9 Stage 1 and the Slumbot match finish; heads-up benchmarking goes on
+   where it validates shared parts; heads-up-only features pause (section 10).
+
+Kevin's clarifications that bind every section:
+
+- **Gates before experiments.** The numerical gates and PIR's spec are approved before any
+  strategy experiment. Allowed before that: strategy-neutral measurement infrastructure
+  (logging, EV-loss tools, exploiters, the AIVAT repair, the leaderboard, opponent sets, leak
+  tests, rule checks) and engineering fixes that are bit for bit, exactly testable, or pass the
+  existing no-worse bar. Limps, off-tree handling and range floors change strategy, so they wait.
+- **Li and Huang's theorem is not a guarantee for our search** (S0.4, in section 4.0). We never
+  call our search "safe".
+- **Neural stopping rules**: small-game inefficiency never eliminates an algorithm; a stop is an
+  implementation failure by default (section 5.0).
+- **Recorded human or Pluribus actions are observations, never labels** (rule 3). Behavior
+  cloning of humans as training is ruled out.
+- **Outside solvers and code** (AGPL solvers, any paper's code) run only as black boxes, never
+  copied. Rule 4 stands unchanged: everything here runs offline, against our own agents and
+  bots, or on the Slumbot API and the GTO Wizard Benchmark under their terms.
+
+## 2. Measurement standards shared by every gate (proposed)
+
+### 2.1 Units and statistics
+
+- **bb/100**: big blinds won per 100 hands. 1 mbb/g = 0.1 bb/100.
+- **Paired**: both agents meet the same deals and, where possible, the same random draws
+  (duplicate deals with seat rotation; shared randomness), and the figure is the difference deal
+  by deal.
+- **Pass**: z = estimate / SE at least 2.5 (one-sided false-pass chance 0.62%).
+- **Smallest detectable effect (MDE)**, reported with every result: the edge a test of that size
+  passes with 80% chance, 3.34 x SE (2.5 + 0.84). Also reported: 2.5 x SE, the edge it passes half
+  the time.
+- **Sizing**: N = (3.34 x sd / d)^2 for an edge d, sd from a pilot never pooled into the result.
+- **Deciding figure**: the plain duplicate figure (all-in equity) until six-max AIVAT passes its
+  checks (S0.1); AIVAT reported beside it. Large effects (the 38 to 40 bb/100 loss to B0) are
+  judged on the plain figure meanwhile (Kevin).
+- **Repeat**: every judged condition again on fresh seeds, read alone by the same rule.
+- **No second tries**: a result that misses is not run again with more hands or other seeds; a
+  new test is a new pre-registration in `experiments.md`.
+- **Sequential looks**: only if Kevin adopts A2 (PR 94); until then, one look at the end.
+
+### 2.2 The exploiter condition (Kevin's promotion standard, numbers proposed)
+
+For each exploiter e in the diverse set D (section 4.2), with the incumbent I and the candidate C
+on the same seeds:
+
+- Δe = (what e wins against C) - (what e wins against I), in bb/100, paired hand by hand where the
+  exploiter's play allows, else unpaired.
+- **Passes when Δe + 1.96 x SE(Δe) < Te** for every e in D (the upper 97.5% bound under the
+  tolerance).
+- **Proposed Te = +20 bb/100** for every real-game exploiter (LBR6, LBR6-wide, ABR6), Kevin's
+  example.
+- **Calibration pilot**, before the gate's seeds are used: each exploiter against I alone on
+  pilot seeds gives SE(Δe) at the planned hand count. If 2.8 x SE(Δe) > Te, a candidate exactly as
+  robust as I would fail more than 20% of the time. Then either the hand count rises (within the
+  cap) or the question goes to Kevin (a larger Te, or accept the weaker test). Te is fixed before
+  any judged hand.
+- **Hands needed** (an illustration from heads-up, where LBR's SE was about 34 bb/100 per 10,000
+  hands, `runs/phase9/README.md`): SE(Δe) of 7.1 bb/100 needs about 230,000 hands a side unpaired,
+  about 15 hours against a heads-up search agent on 64 cores. Six-max LBR6's sd is not yet
+  measured; the pilot measures it.
+- **BR6** (a best response inside one abstract game) is reported, never judged across agents
+  with different menus: its values live in each agent's own abstract game.
+- Exploitability need not fall with every improvement (Kevin).
+
+### 2.3 Screening many ideas, and false discoveries
+
+- **Screens** are cheap, small tests that decide which ideas get a full gate. They never promote.
+- **False-discovery control** (proposed): each batch of screens is read with the
+  Benjamini-Hochberg rule at q = 0.10 on one-sided p values; only survivors go to a gate. Every
+  screened idea is logged, failures included, in `experiments.md`.
+- **No winner's curse in reports**: a promoted gain is quoted from its gate run, never from the
+  screen that picked it.
+- **Importance-sampling screens** (C7 of `IDEAS.md`) may rank close variants from one match;
+  never used in a gate.
+
+### 2.4 Seeds
+
+Proposed: every seed of this roadmap from **1,300,001 to 1,399,999**, a block of 1,000 per
+milestone (S0 1,300,001 on, S1a 1,301,001, S1b 1,302,001, search 1,303,001, N0 to N3 1,304,001
+to 1,307,999, later steps 1,310,001 on). Checked 2 Dec 2026: numbers in this block appear in the
+repository only as data values in two result files (`runs/phase10/f2/m2a.json`,
+`runs/benchmarks_2026-11-26/gtowizard_leaderboard.json`), never as a seed. Each
+pre-registration lists its seeds and checks them again. Training seed 1, as before.
+
+### 2.5 How costs are estimated
+
+- **Machine**: c4a-highcpu-64 Spot (64 cores, 128 GB), about $1.45 an hour, $1.48 to $1.54 all
+  in: **about $0.024 per core-hour**. c4a-highmem-64 Spot (512 GB) $2.25 an hour: about $0.035
+  per core-hour (`BENCHMARKS.md`, read 26 to 27 Nov 2026; Spot prices move).
+- **Quota**: 72 vCPUs across all regions, so one 64-core machine at a time beside an 8-core one.
+- **Local**: this 4-core container and Kevin's Mac cost $0; their hours are listed when large.
+- **Measured bases** (this repository): `six-lean` training reached the 1,024M stage in about an
+  hour on 64 cores (about 64 core-hours) and 4,096M in 3.2 hours; blueprint matches run 245,000
+  hands a second on one machine; BR6 618 s a seat; held-out table runs of 20,004 hands 61 to 94 s
+  each; heads-up search matches 18.6 thread-seconds a hand; multiway river solves 97,000 to
+  126,000 iterations a second a thread (R1), turns 24,000 (T1) to 47,500 (T3).
+- **Ranges** are low / central / high; "central" is the planning figure.
+
+### 2.6 Opponent sets (Kevin's three sets; rules proposed)
+
+| Set | Members | Allowed use |
+| --- | --- | --- |
+| **Training** | The seven tuning tables (`TUNING_TABLES`), B0, our own agents and their checkpoints, the arena's simple bots (`random`, `minraise`, `raise`, `mixed`, `tag`), retired development opponents | Tuning, choosing settings, screens, free checks |
+| **Development** | The four held-out tables (`HELD_OUT_TABLES`, as today: never tuned on, judge promotions), plus new opponents each cycle (Phase 10 F1's frozen bots with fresh parameters, older Marks, PIR), refreshed each cycle; retired ones move to training | Promotion gates only; never tuning |
+| **Sealed final** | Built now by a fresh session that never tunes anything: new bot families (adaptive bots, size-varying bots, bots that limp and min-raise), unseen table mixes. Its spec's sha256 is committed; the spec itself is kept off the repository until final validation | Final validation only (L4) |
+| **Out of distribution** | Bet sizes no menu has (0.2, 0.9, 2.5 pot; opens of 2.2x and 5x), depths (50bb, 150bb, uneven stacks), table mixes (three stations and two maniacs, and others) | Reported every cycle, never tuned on |
+
+### 2.7 The leaderboard (proposed)
+
+A permanent file, `docs/research/LEADERBOARD.md` with a JSON twin, one row per agent version:
+training core-hours and dollars; decision compute (seconds and cores) and memory; results
+against a fixed reference set REF-1 (B0, Mark 3, the seven tuning and four held-out tables) with
+SE and MDE; each exploiter's value; PIR's figure at the same scale; heads-up benchmarks where they
+apply; status (promoted, rejected, reported). When REF-1 changes, REF-2 keeps an overlap of at
+least two members so rows stay comparable. Strength per dollar is read off it.
+
+### 2.8 The permanent loop, and "undertrained" versus "unsuitable"
+
+For each engine version (Kevin's decision 6): find its biggest weaknesses (S0's tools), estimate
+their EV cost, try several fixes cheapest first, screen cheaply (2.3), run full gates only for
+promotion candidates, keep the best checkpoints, evaluate every meaningful improvement
+independently, and revise this roadmap from measured results.
+
+Before each experiment (proposed numbers):
+
+- **At least 3 checkpoints**, each with twice the compute of the one before.
+- **Undertrained** if the main measure (exploitability, NashConv, EV loss on the bank, or the
+  head-to-head figure) improved by at least 10% between the last two checkpoints: it may continue
+  if its cap allows.
+- **Stalled** if it improved by under 5% over each of the last two doublings while still short
+  of its target. A stalled experiment gets a diagnosis before anything is dropped: capacity
+  (a larger model or finer abstraction on the same data), data (more or different samples),
+  algorithm (a different method on the same budget), or compute (one more doubling, if the cap
+  allows). The diagnosis and its result go in `experiments.md`.
+- **A fixed dollar and time cap** per experimental architecture, set in its pre-registration.
+- **Transfer between game sizes**: small games show correctness and feasibility, not six-max
+  scalability. Each gain found on a smaller game is checked on the next larger one before it is
+  relied on.
+
+## 3. The gates table (proposed, for Kevin's approval)
+
+One row per judged condition. "Repeat" means the same rule on fresh seeds. Hands and deals are
+the maximum unless the pilot sizes them lower. Section 4 and 5 give each milestone's details.
+
+| Milestone | Condition | Rule | Size, seeds | MDE (80%) |
+| --- | --- | --- | --- | --- |
+| S0.1 AIVAT | Identical agents, then agreement with plain | each match within 3 SE of 0; pooled bias bound at most 0.3 bb/100; batch z mean squares in 0.45 to 1.84 (the variance work's pre-registered rules, commit 3fe7626); value function's sha256 fixed before any hand | the variance work's registered sizes (lab blueprints 0.5M to 1M deals a match; the real files 4 checks of 10 matches and their repeats, 42M deals); 1,300,001 on | a bias of about 0.3 bb/100 |
+| S0.2 Exploiters | Correctness | LBR6 and LBR6-wide: exact values against always-fold and always-call agents within 3 SE; ABR6 on 3-player Leduc reaches at least 80% of the exact best response's value against 5 fixed strategies; all three rank Mark 3's 16M and 1,024M files as BR6 does | 1,300,101 on | n/a |
+| S0.3 EV-loss tool | Correctness | On the 30 river answer-key spots, TexasSolver's answer has EV loss under the reference's own error plus 0.2% of the pot; on 20 planted mistakes, the measured loss matches the exact loss within 10% | 1,300,201 on | n/a |
+| S0.5 Leak test | Zero dependence | Every agent path plays the same, bit for bit, when the opponents' hidden cards are replaced by other legal cards | 1,000 hands a path, 1,300,301 | n/a |
+| S1a, memory layout | No-worse bar (unchanged) | `six-lean` trained in the new layout to Mark 3's iterations against Mark 3: x - 2.5 SE > -2.0 bb/100 in the arena; LBR6 doesn't win more (paired); repeat | 1M deals; 1,301,001 on | n/a (bar) |
+| S1a, play-time fixes (off-menu reading, off-tree rule, range floors) | Strength, on Mark 3 | development tables pooled z ≥ 2.5 against Mark 3 as built; arena among five Mark 3 on the no-worse bar; exploiter condition (2.2); repeat; chosen on training tables only | 40,000 hands a table; 1,301,101 on | about 5.5 bb/100 |
+| S1b | Strength, against B0 | arena among five B0 z ≥ 2.5 (sized for 5 bb/100 at G4's sd of 310, N about 43,000 deals, at most 60,000); held-out tables pooled z ≥ 2.5 against B0 in the app's seat; exploiter condition against Mark 3's values (B0 is a rule bot, so "not materially worse" is read against Mark 3); repeat | 1,302,001 on | 5 bb/100 (arena), about 5.5 (tables) |
+| S1b, reported | Against Mark 3 and PIR-1 | arena among five Mark 3; PIR-1 on the same deals | 1,302,501 on | |
+| Search on S1b | Strength, against the S1b blueprint | searcher among five S1b blueprints z ≥ 2.5, sized for 5 bb/100 (N about 58,000 on the plain figure, about 29,000 on AIVAT if it passes), at the gate budget (section 4.3); development tables pooled z ≥ 2.5; exploiter condition by players in the pot; repeat | 1,303,001 on | 5 bb/100 |
+| Search on S1b, reported | Against PIR-1 at the same blueprint and budget; keep-or-revert check | both against a common field of S1b blueprints, paired by deal, 8,000 deals | 1,303,501 on | about 10 to 19 bb/100 (the pairing's gain is not measured yet) |
+| N0 | Correctness | exploitability targets in section 5.1, median of 3 seeds | 1,304,001 on | n/a |
+| N1, N1b, N2 | Correctness | section 5.2 to 5.4 | 1,305,001 on | |
+| N3 | Clears the rung | beats a tabular blueprint of the same game at equal core-hours by 2.5 SE; exploiter condition; repeat | 1,307,001 on | 5 bb/100 |
+| Final validation | The success criteria | section 5.9 | 1,310,001 on | |
+
+The no-worse bar for efficiency-only changes (rule 1, Kevin 29 Nov 2026) is unchanged.
+
+## 4. The main path: milestones
+
+Each milestone gives the change, the research behind it, sub-steps, cost, memory, gates,
+retraining, risks, alternatives, abandon conditions, and what is established versus hypothesis.
+
+### 4.0 S0: measurement first
+
+**The change.** No agent changes. New tools: six-max AIVAT repaired (S0.1); exploiters in the
+real game (S0.2); a decision log, EV-loss estimates and a spot bank (S0.3); abstraction errors
+measured one by one (S0.3); a robustness check of search (S0.4); opponent sets and a leak test
+(S0.5); the leaderboard (S0.6).
+
+**S0.1 Six-max AIVAT, repaired and frozen.**
+
+- Today: Phase 8's agreement check failed (AIVAT minus plain -2.33 ± 1.10). The variance work
+  found that to be chance (three matches pooled -0.17 ± 0.50; at 20 times the size on lab
+  blueprints +0.13 ± 0.15) and its local validation passed; the $3 cloud part is not run (Kevin's
+  call, section 10).
+- The repair adds a better value function (the agents' own blueprint or solve values in place of
+  check-down values, `IDEAS.md` B3), the lever the variance work found left (size unknown; B3
+  guesses 10% to 30% lower SE on search matches).
+- **Frozen before any evaluation hand**: Kim and Sandholm (arXiv 2605.14261, 2026) show that a
+  heuristic value function fitted to the data can give implausibly small variance and
+  contradictory tests, and say the value function "should be fixed prior to observing the
+  evaluation data". So: the value function is trained only on training-set hands, its file's
+  sha256 is written in the pre-registration, and the checks above run on fresh seeds.
+- Their second idea, inverse-variance weighting of several estimates, cuts SE by about 24.5% but
+  gives up AIVAT's unbiasedness unless the weights are independent of the data. Not adopted.
+- Until S0.1 passes, AIVAT is reported, never deciding.
+
+**S0.2 Exploiters, several kinds** (promotion needs several diverse exploiters, Kevin):
+
+| Exploiter | What it is | Finds | Works against |
+| --- | --- | --- | --- |
+| BR6 (built) | A best response trained inside the agent's abstract game | Weaknesses on the agent's own menu | Blueprints only; reported, not compared across menus |
+| LBR6 `fcpa6` (Phase 8b's S6 design) | Local best response: at each decision, fold, call, pot or all in by local value, opponents answering by their strategy for every hand in range | Over-folding and over-calling against pot and all-in bets | Any agent, search included (re-solving for new sizes) |
+| LBR6-wide (new) | LBR6 with sizes off every menu: 0.2, 0.5, 1.1 and 2 pots, min-raises, and before the flop limps and opens of 2x, 3.5x and 5x | Weak reading of off-menu bets, the gap G4 found | Any agent |
+| ABR6 (new) | A learned best response (Timbers et al., IJCAI 2022): a policy trained by reinforcement learning against the frozen target, in the real game, sizes from a grid that includes off-menu ones | Multi-street exploits LBR's one-step look-ahead misses | Blueprint-speed agents; against search agents, trained on the blueprint and replayed against the searcher (reported as a transfer test) |
+| Havoc (later, optional) | An outside agent, run offline as a black box (section 5.9) | Behavior unlike ours | Any agent |
+
+- LBR (Lisy and Bowling, arXiv 1612.07547) is a lower bound on exploitability; in multiway pots
+  LBR6 treats the opponents' answers as independent, an approximation. A6 of `IDEAS.md`
+  (all-hands averaging) cuts LBR's SE by about 20% (the paper's figure) and is built here.
+- Training a learned best response against a search agent is not affordable: about 10^7 hands at
+  about 20 core-seconds a hand would be over 50,000 core-hours (hypothesis, from Phase 7's match
+  speed). So ABR6 targets blueprints, and its play is replayed against the search agent.
+
+**S0.3 Decision log, EV loss, spot bank, abstraction errors.**
+
+- **Decision log**: every decision of a judged agent can be saved (public state, its hand, the
+  ranges it used, its action probabilities, solve statistics, whether it was off the tree).
+- **EV loss of a decision**: a long reference solve of the spot (the real state, exact hands in
+  the current round, a rich menu) gives each action's value against the reference opponents;
+  EV loss = best action value - the agent's expected action value, in big blinds and as a share
+  of the pot.
+- **Teacher error and student error, measured apart**: the teacher error is the reference's own
+  distance from equilibrium (exact NashConv where it can be computed, else the disagreement of
+  two independent reference solves); the student error is the agent's EV loss against the
+  reference. A student error below the teacher error is reported as "not resolved".
+- **Where references are good** (established, `runs/phase8b/turn_rate.md`): two-player rivers and
+  turns (exact, `subgame`, to 0.1% of the pot); multiway rivers (R1, 200 hands, 0.5% of the pot in
+  about 30M iterations, about 4 core-minutes); multiway turns to the end of the hand only on narrow
+  menus (T3: about 6% of the pot at 67M iterations, about 25 core-minutes). Multiway flops and wide
+  turns get references with large stated teacher error.
+- **Abstraction errors, each as EV loss on the bank**, holding everything else fixed:
+  - card buckets: the same spot solved with the k200 buckets in the current round, scored in the
+    exact game;
+  - bet menu: the spot solved with the blueprint's menu, against the rich reference menu;
+  - off-tree translation: spots where an opponent bet off the menu, the agent's mapped answer
+    against a solve with the real size.
+- **Strength against compute**: EV loss on the bank at budgets of 1, 5, 10, 30, 60 and 120 s on
+  28 cores, as fixed iteration counts measured once on the cloud machine.
+- **The spot bank**: about 2,000 spots, stratified by street, players in the pot, pot type and
+  off-tree status, drawn from matches against the training and development sets (never the
+  sealed set), plus every mistake found by an exploiter or a diagnosis (G4's preflop raises
+  where B0 folds, its calls off the tree). Each spot keeps its reference and an EV-loss
+  tolerance (proposed: the larger of 0.5% of the pot and twice the teacher error). A version
+  passes the bank's regression tests when no fixed mistake comes back over its tolerance:
+  tolerance on EV loss, never exact actions.
+- Rule 3: the bank's references are our own solves; a recorded action only says which spot to
+  look at.
+
+**S0.4 Does search worsen robustness?**
+
+- **Small games, exact**: on 3-player Kuhn and 3-player Leduc (`toygames`), the exact NashConv
+  of a blueprint and of the same blueprint with each public subgame re-solved, as our search
+  does (unsafe; and depth-limited, as ours is).
+- **The keep-or-revert check** (Li and Huang, "Safe Subgame Resolving in Multiplayer Games",
+  arXiv 2611.25981, 2026). What it establishes: for uncorrelated multiplayer resolving of
+  full-depth public subgames, a certificate computed after resolving bounds how much the
+  resolved profile's best-response gap can rise over the blueprint's, by the value the
+  blueprint promised, the solve error, the opponents' best-response gains inside the subgame,
+  and a structural term that is 0 in constant-sum games and positive under rake. Their
+  experiments are on multiplayer Kuhn and 3-player Leduc, where the certificate flagged every
+  harmful update and falling back to the blueprint avoided them. They call depth-limited
+  resolving "the main open problem". So no guarantee holds for our depth-limited search.
+- **Use** (Kevin's clarification 1): implement the certificate from the paper (never its code),
+  run it as keep-or-revert on Kuhn and 3-player Leduc, and count false accepts (kept although
+  exact NashConv rose) and false rejects, for full-depth and for our depth-limited resolving.
+  It goes onto real hands only if it can be shown valid for our search.
+- **Six-max**: every exploiter against the search agent and against its own blueprint, reported
+  by the number of players in the pot at the decision.
+
+**S0.5 Opponent sets, out-of-distribution sets, leak test.** Section 2.6's sets built; the
+sealed set by a fresh session. The leak test runs every agent path (the Rust arena, the Python
+bindings, the simulator's app seat, `search serve`, LBR6, ABR6) with the opponents' hidden cards
+swapped for other legal cards and checks the decisions are bit for bit the same. Phase 8's open
+item (13 of 11,646 decisions the engine couldn't replay) is chased here.
+
+**S0.6 Leaderboard** (section 2.7), filled first with B0, Marks 1 to 3 and the Slumbot result.
+
+**Research behind it.** AIVAT (Burch et al., arXiv 1612.06915) and its caveats (Kim and Sandholm,
+arXiv 2605.14261); LBR (Lisy and Bowling, arXiv 1612.07547); learned best responses (Timbers et
+al., IJCAI 2022, arXiv 2004.09677); Pluribus's own AIVAT-based evaluation (Brown and Sandholm,
+Science 2019); keep-or-revert resolving (Li and Huang, arXiv 2611.25981); false discovery
+(Benjamini and Hochberg 1995).
+
+**Sub-steps.** S0.5 leak test and S0.6 first (days); S0.2 LBR6 and LBR6-wide, with 8b's S6;
+S0.3 the decision log and the EV-loss tool, then the bank; S0.1 in parallel; S0.4 on toy games;
+ABR6 last.
+
+**Cost.**
+
+| Part | Paid? | Estimate | Core-hours | How estimated |
+| --- | --- | --- | --- | --- |
+| Builds, toy-game checks, lab-blueprint checks | no | $0 | local | 4-core container |
+| AIVAT agreement on the real files (the variance run, then the new value function) | yes | $3 to $6 | 125 to 250 | the variance work's estimate, 50 minutes on 64 cores, twice |
+| Spot-bank references (about 2,000 spots) | either | $0 locally (about 3 days of 4 cores) or about $6 | about 250 | 500 two-player rivers x 1 core-s, 500 two-player turns x 80, 500 multiway rivers x 240, 300 multiway turns on narrow menus x 1,900 (turn_rate.md speeds) |
+| ABR6 against Mark 3 | yes | $2 to $10 | 80 to 400 | hypothesis: 10^7 to 10^8 training hands at blueprint speed; measured first on lab files at $0 |
+| **S0 in all** | | **$5 to $22, central $12** | | |
+
+Proposed cap for S0's paid parts: **$15**, each run with its own `BUDGET_USD`.
+
+**Memory.** BR6 25 GB (cloud); Mark 3's file 5.9 GB read, under 2 GB memory-mapped (A4);
+reference solves under 2 GB each; ABR6 networks a few MB, buffers a few GB. All but BR6 fit the
+15 GB container.
+
+**Gates.** Section 3, rows S0.1 to S0.5: correctness of each tool, not strength.
+
+**Retraining.** None.
+
+**Risks.** References too weak on multiway flops and turns to separate small errors (the teacher
+error is reported, and such spots are marked "not resolved"); LBR6's independence approximation
+understates multiway exploits; ABR6 may need far more hands than estimated; the sealed set leaks
+into decisions by accident (only its hash is in the repository).
+
+**Alternatives.** BR6 alone (cheaper, blind to search and to off-menu bets); human review of
+hands instead of an EV-loss log (no numbers); OpenSpiel's exploitability tools for the toy games
+(we already match OpenSpiel's Leduc to 1e-12).
+
+**Abandon if.** S0 is infrastructure and isn't abandoned as a whole. A single tool is dropped
+(and reported) if its correctness check fails twice after diagnosis; for AIVAT the plain figure
+then stays the decider.
+
+**Established versus hypothesis.** Established: AIVAT's unbiasedness with a fixed value function
+(Burch et al.); LBR as a lower bound; the measured convergence rates above. Hypothesis: that the
+EV-loss log finds the menu's biggest losses well enough to place S1b's sizes; that ABR6 finds
+exploits LBR6 misses.
+
+### 4.1 S1a: fixes to the tabular tree
+
+**The change**, each a setting, off by default:
+
+1. **Limps in the tree**: every seat may limp (today only the small blind completes; other limps
+   are read as the smallest open, in 27% to 71% of the 6M file's hands at the tables). The tree
+   grows 7 to 8 times (`runs/phase8/README.md`, measured), so it needs the memory layout (item 4)
+   and retraining (S1b). Built and checked here on lab blueprints.
+2. **Off-menu raises**: (a) a raise between the open and all in is never read as all in where the
+   menu has another size (G4's counterfactual: +19.0 ± 4.3 bb/100 pooled on the held-out tables
+   for the 6M file, but -11.8 ± 5.4 at `stations`); (b) off the tree, play the last decision
+   point's strategy for the hand instead of calling everything (G4: 2,353 of 2,353 bets called
+   off the tree); (c) preflop search for raises and limps more than one big blind off every menu
+   size with four or fewer players left (Pluribus's rule; Phase 8b's S11; heads-up, Phase 7's
+   preflop search was inconclusive, LBR -60.8 ± 39.9).
+3. **Range floors in search**: mix 0.5%, 2% or 5% of the street-start range back in, so an
+   opponent off its modelled strategy can't reach a line where its real hand has weight 0
+   (`IDEAS.md` B1).
+4. **Pluribus's memory layout**: average strategy kept for the preflop only; after the flop,
+   snapshots of the current strategy; regrets allocated only where play reaches. `six-lean`
+   drops from 70 GB to about 12 GB (measured model). An efficiency change and an enabler for
+   wider menus, judged on the no-worse bar, never a strength claim (Kevin's addendum).
+5. **Mark 3 measured again with S0's tools**: EV-loss by source on the bank, every exploiter,
+   the development tables. This replaces the 6M stand-in's "about a quarter" with Mark 3's own
+   split.
+
+**Research behind it.** Pluribus's supplement (limping, preflop search for off-tree raises, the
+memory layout, the pseudo-harmonic mapping); Ganzfried and Sandholm on action translation
+(IJCAI 2013, pseudo-harmonic mapping, unverified page numbers); G4's diagnosis here
+(`runs/phase8/g4_diagnosis/`).
+
+**Sub-steps.** Builds and lab checks first ($0, allowed now only where bit for bit or no-worse);
+the strategy-changing settings wait for Kevin's gate approval; then Mark 3's measurement; then the
+play-time fixes judged on Mark 3 (gate row in section 3); the memory layout's no-worse run.
+
+**Cost.**
+
+| Part | Paid? | Estimate | Core-hours | How estimated |
+| --- | --- | --- | --- | --- |
+| Builds and lab checks | no | $0 | local | |
+| Mark 3 measured with S0's tools | either | $0 on Kevin's Mac (memory-mapped, hours of his machine) or $6 to $10 on the cloud | 250 to 420 | BR6 1 h, LBR6 and LBR6-wide 2 to 4 h, development tables minutes, bank replay 1 h, boot 0.4 h |
+| Play-time fixes on Mark 3 (the gate row) | either | $0 on the Mac or $2 to $4 | 80 to 170 | 40,000 hands x 4 tables x 2 (run, repeat), table speed above; arena minutes; exploiters 1 to 2 h |
+| Memory layout, no-worse run | yes | $4 to $7 | 170 to 290 | 1,024M iterations about 1 h, arena minutes, LBR6 paired 1 to 2 h, repeat |
+| **S1a in all** | | **$4 to $21, central $12** | | |
+
+Proposed caps: Mark 3's measurement $12; the memory layout's check $10 (it may run as step 0 of
+S1b's job to save a boot).
+
+**Memory.** Mark 3 5.9 GB (or mapped); the new layout on `six-lean` about 12 GB in training;
+with limps (S1b) about 83 to 95 GB (estimate: 11.9 GB x 7 to 8).
+
+**Gates.** Section 3: the memory layout on the no-worse bar; the play-time fixes on Mark 3 as a
+strength claim, chosen on training tables, judged on development tables.
+
+**Retraining.** Limps and the memory layout: yes (S1b, and the no-worse run). Off-menu reading,
+the off-tree rule, range floors and preflop search: no (play-time).
+
+**Risks.** Off-menu reading that helps against odd sizes can hurt where rare raises are strong
+(G4: `stations`); range floors may lose a little against on-model play (the arena's no-worse
+reading checks); preflop search may again lack power to show its effect; the layout's postflop
+snapshots may differ from the full average enough to fail the no-worse bar.
+
+**Alternatives.** Leave limps off the tree and rely on preflop search (Pluribus searched preflop
+only with four or fewer players, so six-way limped pots stay mapped); 16-bit regrets instead of
+the layout (`IDEAS.md`, Mark 7 note 4; unpublished at this scale); keep the full average and
+rent the 512 GB machine.
+
+**Abandon if.** A fix fails its gate and its repeat-free diagnosis shows no route (recorded, the
+setting stays off). The memory layout: if it fails the no-worse bar twice after diagnosis, S1b
+runs on the 512 GB machine in today's layout (with a smaller widening).
+
+**Established versus hypothesis.** Established: the measured losses and off-tree shares (6M file),
+the tree sizes, Pluribus's design choices. Hypothesis: that these fixes recover a large part of
+the held-out loss for the 1,024M file.
+
+### 4.2 S1b: the first paid strength run
+
+**The change.** A new six-max blueprint on the repaired tree (limps, the memory layout) with a
+modestly wider menu: sizes added where S0's EV-loss log says the menu loses most, at most doubling
+`six-lean`'s tree before limps (examples measured here: a second open size multiplies the tree by
+1.9; one more two-player postflop size adds 2% to 9%). The menu is fixed in S1b's
+pre-registration after S0 and S1a report, never during the run.
+
+**Research behind it.** Phase 5 here: more sizes, not more buckets, lowered LBR (established, at
+20bb). Pluribus used 1 to 14 sizes, the most preflop (its 665M action sequences against
+`six-lean`'s 14.7M). Libratus's self-improvement added sizes where opponents found holes (Brown
+and Sandholm, Science 2018).
+
+**Sub-steps.** (1) The free check (section 8). (2) A calibration run: train to the first stop-rule
+reading, measure speed and memory, write the full run's cost. (3) The full run to the stop rule
+(change of the average strategy between doublings at most 0.08, Phase 8's rule). (4) The gate
+and its repeat (section 3). (5) Reported: S1b against Mark 3 and PIR-1, the leaderboard row.
+
+**Cost.**
+
+| Part | Estimate | Core-hours | How estimated |
+| --- | --- | --- | --- |
+| Calibration | $10 to $20 | 300 to 570 | about 1 to 2.5 h on the 512 GB machine plus boot and checks |
+| Training to the stop rule | $13 to $84, central $35 | 375 to 2,400, central 1,000 | `six-lean` took about 64 core-hours to its stop stage; the repaired tree has 10 to 15 times the information sets (limps 7 to 8, the widening 1.3 to 2), each iteration visits 1.5 to 2.5 times the states: 6 to 38 times the work. Pluribus's 12,400 core-hours for about 45 times `six-lean`'s actions is the outside check |
+| Gate and repeat | $8 to $20 | 330 to 830 | B0 arena 2 x 43,000 deals (G4's 10,000-deal matches took 138 to 343 s on 16 processes, plus the boot and B0's build), held-out tables 2 x 160,000 hands, exploiters 4 to 8 h |
+| **S1b in all** | **$31 to $124, central $55** (the calibration's training is kept and counts toward the full run) | | |
+
+Proposed: calibration cap **$20**; the full run's cap set from the calibration's measured speed
+and sent to Kevin before it launches (as Phase 8 did), central about $40.
+
+**Memory.** About 83 to 190 GB in the new layout (estimate), so the c4a-highmem-64 (512 GB) unless
+the calibration shows it fits 128 GB. The strategy file about 3 to 5 times Mark 3's 5.9 GB
+(memory-mapped in play).
+
+**Gates.** Section 3, S1b rows. Coverage: section 9.
+
+**Retraining.** This is the retraining. Phase 8b's two-player leaf tables (21.8 GB for
+`six-lean`) must be rebuilt for S1b's two-player turn starts (about 1.5 to 3 times as many), or
+replaced by rollouts.
+
+**Risks.** The widening is placed by an EV-loss log whose multiway references are rough; the
+tree is bigger than estimated (the calibration catches it before the full run); the blueprint
+still loses to B0 at the tables, if most of the loss is strategy against exploitable bots rather
+than reading (G4's diagnosis points that way for three quarters of the 6M file's loss), which a
+better equilibrium approximation may not fix. Opinion, not evidence: Kevin's discussion
+considered that possible.
+
+**Alternatives.** `six-rich` as planned on 29 Nov (72 GB in the new layout, without limps);
+training `six-lean` longer (the 2,048M and 4,096M files exist, Phase 8 Check 1); opponent
+adaptation earlier (L3) if S0 shows the loss is mostly exploitation.
+
+**Abandon if.** The free check loses clearly (pooled z below -2 on the tuning tables, or below
+-2.5 on any one) or shows a systematic problem: stop before paying, report. The calibration's
+projected full cost is over twice the central estimate: back to Kevin. The gate fails: no
+promotion; the diagnosis decides between a different menu (a new pre-registration) and moving
+effort to search (4.3) or adaptation (L3).
+
+**Established versus hypothesis.** Established: tree sizes, training speeds, Phase 5's sizes
+result at 20bb. Hypothesis: that the repaired, wider tree turns the held-out loss into a win
+against B0.
+
+### 4.3 Search on S1b
+
+**The change.** Phase 8b's search on the S1b blueprint, with these settled by S0's measurements
+and approved before the gate: every postflop decision searched; two-player pots by Phase 7's
+search (leaf tables or rollouts); multiway pots by 8b's batched Linear MCCFR (built: PRs
+#95, #98, #100, #105, #112 and their stack); multiway turns depth-limited (a leaf at the river's card,
+since a three-way turn to the end of the hand doesn't converge: established, `turn_rate.md`);
+range floors and preflop search if S1a passed them; the keep-or-revert check only if S0.4 shows
+it valid for this search.
+
+**What 30 s on 28 cores buys** (from `turn_rate.md`'s single-thread speeds and 4-thread
+efficiencies held at 28 threads, so optimistic): a three-way river on R1 about 81M iterations,
+about 0.35% of the pot from equilibrium; a three-way turn to the end of the hand on T1 about 15M
+to 19M iterations, still about 35% of the pot; on T3 about 36M, about 10%. The depth-limited turn
+now being measured by Phase 8b shows river-like convergence in early runs (Fred's note, not yet a
+result in the repository).
+
+**The budget for gate matches (a question for Kevin).** At the full 30 s on every multiway
+decision, a deal (six hands, the searcher in each seat once) costs about 1,150 core-seconds, so a
+gate-sized match of 58,000 deals would cost about 18,500 core-hours, about $450, and its repeat as
+much (estimate from about 4.5 searched decisions a deal, 30% of them multiway). Proposed: the gate
+match at a 5 s budget (140 core-seconds of work at most a decision, as a fixed work cap so matches
+repeat exactly), PIR at the same budget; the 30 s point measured by EV loss on the bank at every
+budget in Kevin's list, plus one reported match at 30 s of 4,000 deals (MDE about 19 bb/100
+plain).
+
+**Research behind it.** Pluribus's search (Brown and Sandholm, Science 2019, and its supplement):
+depth-limited search with four continuation strategies at leaves, unsafe, final iteration played;
+Modicum (Brown, Sandholm and Amos, arXiv 1805.08195): depth-limited solving; Phase 7 here (+20.9
+bb/100 heads-up over the blueprint). Li and Huang (arXiv 2611.25981) for the keep-or-revert
+check's limits.
+
+**Sub-steps.** The free check; a build and bench step (8b's C1 shape: census, budgets study,
+bench, pilot) on the cloud; the gate; the repeat; reported comparisons (PIR-1, the 30 s match,
+search against its blueprint under every exploiter by players in the pot).
+
+**Cost.**
+
+| Part | Estimate | Core-hours | How estimated |
+| --- | --- | --- | --- |
+| Two-player leaf tables for S1b (or none, with rollouts) | $3 to $8 | 125 to 330 | 8b: 21.8 GB for 8,510 starts in 1 to 2.5 h; 1.5 to 3 times the starts |
+| Build and bench (census, budgets, bench, pilot) | $7 to $15 | 290 to 625 | 8b's C1: 2.8 to 7.5 h |
+| Gate at the 5 s budget, 58,000 deals plain (29,000 on AIVAT) | $25 to $115, central $75 | 1,000 to 4,800 | 120 to 300 core-seconds a deal at that budget (at most about 205 if every multiway decision used its whole cap; 8b estimated 13 to 107 thread-seconds a deal at 10 s on 16 threads) |
+| Development tables, exploiters by players in the pot | $10 to $25 | 400 to 1,000 | 8b's C2: G2 1.7 to 18 h, G3 1.7 to 8.7 h |
+| Repeat | $25 to $115, central $75 | 1,000 to 4,800 | the gate's matches again, no pilot |
+| PIR-1 on the same deals (8,000 deals, reported), the 30 s match (4,000 deals), EV-loss curves on the bank | $20 to $50 | 830 to 2,100 | PIR's match about $11; the 30 s match about $31; the curves about $5 |
+| **Search on S1b in all** | **$90 to $330, central $200 on the plain figure; about $130 if AIVAT passes** | | |
+
+AIVAT, once it passes, about halves the matches; A2's sequential looks (PR 94, Kevin's decision)
+would cut the expected deals by 6% to 50% depending on the true edge.
+
+**Memory.** About 29 GB a hand for `six-lean` (8b), more with S1b's larger file and tables: about
+40 to 70 GB (estimate) with tables, less with rollouts or memory mapping. The 128 GB machine.
+
+**Gates.** Section 3, search rows.
+
+**Retraining.** Leaf tables for S1b (or rollouts). The blueprint is not retrained.
+
+**Risks.** Multiway flops and turns may not converge well even depth-limited; leaf values from
+four biased continuations may be poor in multiway pots; the gate edge of 5 bb/100 may be larger
+than search's real gain at six-max (8b guessed +3 to +10, opinion; a self-reported project,
+NexusGTO 2026, not peer reviewed, reported +5.73 with a 95% interval of 2.74 to 8.72); search can
+make an agent more exploitable (S0.4 measures it).
+
+**Alternatives.** Two-player search only (8b's V1, guessed +2 to +4 bb/100); search at the river
+only in multiway pots; knowledge-limited or opponent-limited subgames (`IDEAS.md` C2); value
+networks at multiway leaves (later, L1).
+
+**Abandon if.** The free check loses clearly or shows a systematic problem; the bench shows
+multiway solves at the gate budget no better than the blueprint on the bank's EV loss (then the
+gate agent is two-player search only, as 8b's registered fallback); the gate fails twice on
+fresh pre-registrations with a point estimate at or below 0.
+
+**Established versus hypothesis.** Established: heads-up search's gain here; the measured
+convergence rates; Pluribus's published design and its result against professionals.
+Hypothesis: that multiway search gains at six-max on our blueprint, and at a 5 s budget.
+
+## 5. The neural ladder (parallel, about $0) and the later steps
+
+### 5.0 Rules for the whole ladder
+
+- **Money**: effort, not cash. Runs on the 4-core container and other local machines only. No
+  neural spending until an arm clears N3 and Kevin approves (his addendum).
+- **Arms** (Kevin's decisions):
+  - **(a) self-play reinforcement learning with a league**: well-tuned PPO (Schulman et al.,
+    arXiv 1707.06347) or MMD, magnetic mirror descent (Sokota et al., ICLR 2023, arXiv
+    2206.05825), against a pool of past checkpoints and exploiters.
+  - **(b) soft-label distillation of the tabular search, then RL fine-tuning**: a network trained
+    to match our own search agent's action probabilities on states it reaches (our own labels,
+    which rule 3 allows), then fine-tuned with (a) so it can pass its teacher. Teacher error and
+    student error are measured apart (S0.3).
+  - **(c) Deep CFR** (Brown et al., arXiv 1811.00164) **or ESCHER** (McAleer et al., ICLR 2023,
+    arXiv 2206.04122), low priority, small rungs only.
+- **Why (a) is the main RL method.** Rudolph, Lichtle, ..., Farina, Vinitsky and Sokota
+  ("Reevaluating Policy Gradient Methods for Imperfect-Information Games", ICLR 2026, arXiv
+  2502.08938) tuned every method equally (50 configurations, 10M steps, 3 seeds, the best 5 again
+  on 10 fresh seeds) on five games where exact exploitability can be computed, and found that
+  the fictitious-play, double-oracle and CFR-based methods (NFSP, PSRO, ESCHER) did not
+  outperform generic policy gradient (PPO, PPG, MMD); R-NaD sometimes came close but usually
+  trailed. **Its limits**: the games are Liar's Dice, Dark Hex, Phantom Tic-Tac-Toe and two
+  variants, not poker; every method was still improving at 10M steps; the authors don't claim
+  proof. N0 checks whether the finding holds on poker's small games.
+- **Practice** (Kevin): standard stability practice (gradient clipping, entropy and value-loss
+  monitoring, checkpoints kept); 3 seeds at small scale; one independent replication (a fresh
+  session implementing from the written spec, not the first session's code) of any architecture
+  before a strong claim; each rung time-boxed.
+- **What a rung decides.** N0 to N2 are correctness gates, never used to drop an arm for
+  inefficiency; N3 may weigh efficiency (Kevin).
+- **Stopping rules** (Kevin's clarification 4; numbers proposed). After a diagnosis (section 2.8),
+  an experiment may stop only for:
+  1. **failure to show correctness**: not reaching the rung's pre-set target;
+  2. **instability**, by tests fixed in advance: *divergence* (the measure worse than its best
+     checkpoint by over 50% at two checkpoints in a row, in 2 of 3 seeds, or any NaN);
+     *collapse* (policy entropy under 5% of its starting value while the measure is above 3
+     times its target); *cycling* (over the last four checkpoints the measure swings by more
+     than 30% of its mean with no downward trend);
+  3. **insufficient progress within its budget**: the stall rule of section 2.8 at its last
+     checkpoint, with its dollar and time budget spent.
+- **How a stop is recorded**: (a) implementation failure (a bug, tuning, hyperparameters; the arm
+  stays eligible), the default; or (b) fundamental unsuitability, only when the diagnosis shows
+  the limit persists across reasonable implementations and budgets.
+
+### 5.1 N0: Kuhn (2 and 3 players) and Leduc (2 and 3 players)
+
+- **Change**: the three arms on `toygames`, scored by the exact exploitability the `cfr` crate
+  computes (NashConv divided by the number of players, OpenSpiel's definition).
+- **Targets** (proposed; tabular figures from `engine/crates/cfr/README.md`):
+
+  | Game | Target exploitability | Tabular ES-MCCFR for scale |
+  | --- | ---: | --- |
+  | Kuhn, 2 players | 0.005 | 5.4e-4 at 2M iterations |
+  | Kuhn, 3 players | 0.01 | 8.6e-3 at 10^4, 5.3e-4 at 10^7 |
+  | Leduc, 2 players | 0.10 | 8.2e-2 at 10^5, 2.0e-2 at 10^6 (the uniform policy: 2.37) |
+  | Leduc, 3 players | 5 times tabular ES-MCCFR at 10^7 iterations | not in the repository yet; measured at $0 before approval |
+
+- **Budget** (proposed): per arm and seed, Kuhn 4 core-hours, Leduc 2-player 40, Leduc 3-player
+  100; about 430 core-hours per arm for 3 seeds, about 4.5 days of the 4-core container. Time box:
+  three weeks of session time for N0 in all.
+- **Gate**: the median of 3 seeds under the target at the end of the budget, no instability flag.
+- **Memory**: tiny. **Retraining**: n/a. **Cost**: $0.
+- **Risks**: hyperparameters found here don't carry up. **Alternatives**: OpenSpiel's own
+  implementations as black-box references (Apache 2.0, used only to cross-check numbers).
+- **Established**: the tabular figures; PPO and MMD as methods. **Hypothesis**: that tuned policy
+  gradient also does as well as the others on poker's small games.
+
+### 5.2 N1: heads-up short stacks
+
+- **Change**: the arms on heads-up No-Limit at 20bb (and 10bb), a small menu (Phase 5's menus).
+- **References**: a tabular blueprint of the same game and menu (Phase 5's machinery, minutes to
+  train here), LBR `fcpa14` and `b56_14`; the push-or-fold equilibrium (`app/solver/pushfold.py`)
+  only for the restricted push-or-fold game, since short stacks with a full menu are a
+  different game strategically (Kevin).
+- **Gate** (proposed): in the push-or-fold game, exact exploitability at most 5 mbb a hand; in the
+  full game, head to head against the tabular blueprint (duplicate, 200,000 hands) with the lower
+  97.5% bound above -10 bb/100, and the exploiter condition of 2.2 against the tabular blueprint
+  (Te = +20).
+- **Budget**: about 300 core-hours an arm and seed (proposed). **Cost**: $0.
+
+### 5.3 N1b: heads-up 100bb, small menu
+
+- The same shape at 100bb with a small menu, against a tabular blueprint of that game (Phase 5's
+  100bb check built these). Budget about 600 core-hours an arm and seed (proposed). $0.
+
+### 5.4 N2: three players
+
+- Three seats, 50bb, a small menu, on the table game (`TableGame` takes 3 seats). Reference: a
+  tabular 3-player blueprint at equal core-hours, LBR6 and LBR6-wide at 3 players. Gate as N1
+  (head to head, one arm among two tabular copies with seats rotated; exploiter condition).
+  Budget about 1,000 core-hours an arm and seed (proposed). $0.
+
+### 5.5 N3: simplified six-max
+
+- **Change**: six seats, 100bb, a small menu for the arm's own bets, realistic multiway pots,
+  and opponents that bet off the menu (the training tables' bots, LBR6-wide).
+- **Reference**: a tabular six-max blueprint of the same game, with S1a's fixes, trained at the
+  same core-hours (lab-sized buckets).
+- **Clears the rung** (proposed): beats the tabular reference by 2.5 SE (one arm among five
+  references, duplicate; and on the training tables pooled), the exploiter condition, both
+  repeated on fresh seeds. Efficiency counts here: strength per core-hour is reported against
+  the reference's.
+- **Budget**: about 3,000 core-hours an arm (proposed), about a month of the 4-core container;
+  time box six weeks. $0. If that is too slow to be useful, the question of a small paid N3 goes
+  to Kevin (not proposed now).
+- **After N3**: paid full six-max neural training only if an arm clears N3 and Kevin approves,
+  with its own plan, cap and the four safeguards.
+- **Risks** (whole ladder): small-scale results may not transfer; multiplayer RL has no
+  convergence guarantee; CPU-only training is slow. **Alternatives**: AlphaHoldem-style
+  end-to-end RL (Zhao et al., AAAI 2022; heads-up only); ReBeL-style search with learned values
+  (L1, L2). **Established**: none of this at six-max in the literature we checked.
+  **Hypothesis**: a neural arm can match a tabular blueprint at equal compute in six-max.
+
+### 5.5b The rungs' fields at a glance
+
+| Field | N0 | N1 and N1b | N2 | N3 |
+| --- | --- | --- | --- | --- |
+| Change | The three arms on Kuhn and Leduc, 2 and 3 players | Heads-up 20bb (10bb), then 100bb, small menus | Three players, 50bb, small menu | Six players, 100bb, multiway pots, off-menu bets |
+| Research | Rudolph et al. 2026 (not poker); MMD; ESCHER; Deep CFR | as N0; Phase 5's tabular games and LBR | as N0; `TableGame` | as N0; Pluribus's tabular design as the reference |
+| Sub-steps | Tabular references measured; each arm on each game, 3 seeds, 3 or more checkpoints; the stop rules | Tabular references trained; arms; push-or-fold check; head to head; LBR | Tabular reference; arms; head to head; LBR6 | Tabular reference at equal core-hours; arms; arena and training tables; exploiters; repeat; independent replication of the arm that clears |
+| Cost | $0; about 430 core-hours an arm (3 seeds), local | $0; about 900 and 1,800 core-hours an arm (3 seeds), local | $0; about 3,000 an arm (3 seeds), local | $0; about 3,000 an arm, local |
+| How estimated | Tabular speeds in `cfr/README.md` times an assumed 100 to 1,000 times slower network update | Phase 5's 20bb game (1.1M information sets) trained in minutes; networks assumed 100 times slower | proportional to the tree | a month of the 4-core container, the time box |
+| Memory | under 1 GB | under 4 GB | under 8 GB | under 12 GB (fits the container) |
+| Gate (correctness unless said) | Exploitability targets, 5.1 | 5.2, 5.3 | 5.4 | Clears the rung: 2.5 SE over the tabular reference, exploiter condition, repeat |
+| Retraining | n/a | n/a | n/a | n/a |
+| Risks | Toy-game tuning doesn't carry up | Short stacks differ strategically from deep ones | No exact exploitability: LBR6 is approximate | Too slow at $0 to be informative; small-scale results may not transfer |
+| Alternatives | OpenSpiel's implementations to cross-check numbers | the push-or-fold game alone (too narrow) | skip to N3 (loses a correctness check) | a small paid N3, only if Kevin asks |
+| Abandon if | Only by 5.0's stopping rules; never for inefficiency | the same | the same | 5.0's rules; efficiency may count here |
+| Established or hypothesis | Established: exact exploitability; Rudolph et al.'s result on other games. Hypothesis: it holds on poker toys | Hypothesis | Hypothesis | Hypothesis; nothing published at six-max that we found |
+
+### 5.6 L1: search with learned parts
+
+- **Change**, each its own pre-registration, in this order: value networks at two-player leaves
+  (DeepStack, Moravcik et al., arXiv 1701.01724; Supremus, Zarick et al., arXiv 2007.10442;
+  Phase 9's networks retrained for six-max two-player pots at 100bb with dead chips);
+  policy-network rollouts at multiway leaves; selective search (search only where the EV-loss
+  log says it pays); dynamic search menus (RL-CFR, Li, Fang and Huang, ICML 2024, arXiv
+  2403.04344).
+- **Evidence first**: Phase 9 Stage 1's offline check (O1, network against the leaf tables on
+  exact solves) is the first data point for the value-network part.
+- **Cost**: $100 to $400, central $200 (Phase 9's measured data cost: about $0.26 per 1,000 turn
+  solves on the cloud machine; Stage 1 about $23). **Memory**: networks of MBs replace leaf
+  tables of tens of GBs (good for the Mac). **Gates**: strength parts on the promotion standard;
+  time savers on the no-worse bar. **Abandon if**: the offline check fails twice after diagnosis,
+  or the gate fails with a point estimate at or below 0.
+- **Established**: value networks behind the best published heads-up results (Supremus,
+  DeepStack); Modicum found a small network worse than its rollouts (11 ± 10 mbb/g). Hypothesis:
+  they help in six-max two-player pots.
+
+### 5.7 L2: expert iteration, only if L1 gains
+
+- Search improves the network's targets and the network improves search, in a loop (Anthony,
+  Tian and Barber, arXiv 1705.08439; ReBeL, Brown et al., arXiv 2007.13544; Student of Games,
+  Schmid et al., arXiv 2112.03178). Likely GPUs; $200 to $1,000, back to Kevin with a measured
+  price. Abandon if two cycles bring no gain at 2.5 SE.
+
+### 5.8 L3: opponent adaptation, gated on its own
+
+- Phase 10's opponent model (F2, built; M1 and N1 provisional) with restricted or data-biased
+  responses (Johanson et al. 2007 and 2009) and safe exploitation (Ganzfried and Sandholm, 2015),
+  inside search.
+- **Gate** (Kevin's shape, numbers proposed): gains against imperfect bots (development tables
+  pooled, z ≥ 2.5) **and** no worse against equilibrium agents (x - 2.5 SE > -2.0 bb/100 against
+  the incumbent's field and PIR), each repeated. Rule 4: our own bots only, until Kevin names an
+  environment that authorizes notes on real players.
+- **Cost**: $50 to $150, central $80 (Phase 10's heads-up estimates as the scale).
+
+### 5.9 L4: final validation
+
+- Everything at once on fresh seeds, the sealed set opened for the first time. **The success
+  criteria as numbers** (proposed):
+  1. **Beats PIR at matched scale**: z ≥ 2.5 paired against common fields (the incumbent's
+     blueprint field, the development tables), head to head reported; repeated.
+  2. **Robust against independently built opponents**: on the sealed set and the
+     out-of-distribution sets, the edge over PIR has the same sign as on the development set in
+     every table family, and no family is below z = -2.5.
+  3. **Low measured exploitability**: every exploiter's value with its SE; the exploiter
+     condition against PIR. Reported as evidence, never as proof.
+  4. **Heads-up benchmarks for shared parts**: Slumbot not behind (z above -2.5, Phase 7's bar),
+     GTO Wizard Benchmark reported.
+- **Havoc**, optional: Shapira, Rom, Shabtai and Katz, "Team of Rivals: Hierarchical Deep
+  Reinforcement Learning and Behavior Cloning for Multiplayer Poker", AAMAS 2026. Eight
+  specialists behavior-cloned from individual human players in the public 10,000-hand Pluribus
+  dataset, and a recurrent master policy that picks one at each decision; evaluated in average
+  winnings per game against a behavior clone of Pluribus (not Pluribus) and small pools, not in
+  bb/100 with AIVAT. The code (github.com/AvishagShapi/HAVOC) states no license (checked 2 Dec
+  2026), which by default grants no permission to copy or run it. Use: at most an extra held-out
+  opponent, run offline as a black box, never trained on, never a stand-in for Pluribus, after
+  LBR6. Using a human-cloned bot only as an opponent is an observation, which rule 3 allows; it
+  never labels our play. Whether to ask the authors for a license is Kevin's call.
+- **Cost**: $50 to $150, central $100.
+
+### 5.10 L5: deployment, its own track
+
+- Kevin's 8 GB Mac and short time limits: memory-mapped files (A4, built), smaller strategy files,
+  a distilled policy (`IDEAS.md` B5), Phase 8b's anytime search under a hard time limit. Judged
+  on the no-worse bar against the research agent at the deployment budget, and on the
+  leaderboard's cost columns. Rule 4: the app plays offline, or only where a platform explicitly
+  authorizes it. Cost $0 to $20.
+
+### 5.11 The later steps' fields at a glance
+
+| Field | L1 learned parts | L2 expert iteration | L3 adaptation | L4 final validation | L5 deployment |
+| --- | --- | --- | --- | --- | --- |
+| Cost, $ | $100 to $400 | $200 to $1,000 | $50 to $150 | $50 to $150 | $0 to $20 |
+| Core-hours (at $0.024) | about 4,000 to 17,000 | GPU likely; priced from L1 | 2,000 to 6,000 | 2,000 to 6,000 | local |
+| How estimated | Phase 9's measured data and training cost scaled to six-max two-player pots | Supremus-scale data cost (Phase 9, section 6: about $300 to $1,000 on GPUs) | Phase 10's heads-up E steps | the search gate's match cost at a smaller N, plus every exploiter | Mac benches |
+| Memory | networks of MBs; leaf tables dropped | GPU memory | the model's store, at most 7.4 MB a table (Phase 10, M2) | as the search agent | 8 GB Mac |
+| Retraining | networks for six-max two-player pots; blueprint unchanged | the networks, repeatedly | none to the blueprint | none | smaller files or a distilled policy |
+| Risks | networks lose to simpler leaves (Modicum's experience) | cost; instability | over-fitting to our bots | the sealed set leaks earlier | speed on the Mac |
+| Alternatives | finer card buckets for the leaf tables | none planned | a portfolio of restricted-response blueprints (Phase 10's X6) | none | B0 in the app |
+| Abandon if | offline check fails twice after diagnosis | two cycles without a 2.5 SE gain | no gain at z 2.5, or worse than the no-worse bar against equilibrium agents | n/a | no agent passes the no-worse bar at the deployment budget |
+| Established or hypothesis | Established heads-up (DeepStack, Supremus); hypothesis in six-max | Established in two-player games (ReBeL, Student of Games); hypothesis here | Established in theory (restricted and data-biased responses); hypothesis against our bots | n/a | n/a |
+
+## 6. PIR-1: the Pluribus-inspired reference agent (proposed spec, version 1.0)
+
+Kevin's clarification 2: our engine with Pluribus's documented methods, run at the **same tree,
+buckets and compute** as the candidate it is compared with. The spec is fixed and approved with
+the gates before any comparison. A change makes PIR-1.1 (and so on), logged, and the comparison
+is run again. Pluribus's documented methods are taken from the paper [P] and its supplement [PS]
+as quoted in `runs/phase8b/README.md`, section 0; no code was read or copied.
+
+| Field | PIR-1.0 |
+| --- | --- |
+| Version | PIR-1.0, frozen on Kevin's approval; stored as `runs/roadmap/pir-1.json` with this table's text |
+| Table | Six-max, 100bb equal stacks, blinds 0.5/1 (50 and 100 chips), no ante, no rake; stacks reset every hand (as Pluribus's evaluation) |
+| Action menus | The candidate's own blueprint menu. PIR-1 uses S1b's menu once fixed: every size listed per street, raise level and player count, including the limp rule, copied into `pir-1.json` at S1b's pre-registration. Until then no comparison runs |
+| Buckets | 169 preflop; 200 per street after, our potential-aware tables (k200: earth mover's distance, OCHS on the river), built from equity against one opponent |
+| Blueprint training | Linear MCCFR (external sampling) with Pluribus's discounting and negative-regret pruning, as in `runs/phase6/trainer.json` and Phase 8's run: linear weighting every 1.75M iterations up to 70M, pruning from 35M iterations with probability 0.95 below -3M big blinds, regrets floored at -3.1M big blinds. Pluribus's memory layout (averages preflop only, regrets only where play reaches), once S1a builds it. The same iteration count or core-hours as the candidate's blueprint; the stop rule's readings reported. If the candidate's blueprint is trained exactly this way, PIR-1 reuses the file |
+| Compute | Machine type, cores and core-hours for training and per decision, stated in every report |
+| Search, when | Every postflop decision. Preflop only for an opponent's raise more than 1bb off every menu size with four or fewer players left; otherwise the pseudo-harmonic mapping and the blueprint |
+| Search, subgame | From the start of the current betting round. Ends at the round's end, or right after the second raise on a multiway flop, whichever is first (Kevin's wording; deviation D5 below) |
+| Search, leaves | Each player still in chooses one of four continuation strategies: the blueprint, or it with fold, call or raise probabilities multiplied by 5 and renormalized; the same choice at every leaf of one information set; values by rollouts of the rest of the hand. A leaf off the blueprint's tree mapped to the nearest node by the deterministic pseudo-harmonic mapping |
+| Search, solver and abstraction | Linear MCCFR over the subgame; exact hands (1,326) in the current round, the blueprint's 200 buckets in later rounds; search menus from Phase 8b's ladder (at most 2,000 decision points) |
+| Search, safety | Unsafe (no gadget); hands at weight 0 not drawn |
+| Search, beliefs and play | Ranges updated by Bayes' rule with the blueprint before the first search, else the previous search's weighted-average strategy; **the final iteration played**; off-tree actions added and the subgame searched again from its root; **only the searcher's actual hand frozen**; folded players' cards ignored |
+| Search budget | 30 s on 28 cores, as fixed iteration counts measured once on the cloud machine; and also at the candidate's budget when the two differ (the proposed 5 s gate budget) |
+| Pluribus's own results | About +48 mbb/game with a standard error of 25 against professionals (five humans and one AI, 10,000 hands, AIVAT), and +32, SE 15, in the one-human format [P]. Reported separately, never compared numerically with ours |
+
+**Every deviation from Pluribus in PIR-1.0** (as far as the paper and supplement document it):
+
+| | Pluribus | PIR-1.0 |
+| --- | --- | --- |
+| D1 Menu | Its own, 1 to 14 sizes, 665M action sequences, 413M met in training | The candidate's menu (S1b) |
+| D2 Card abstraction | k-means on features for the postflop rounds (Kevin's spec; the features not reproduced) | Our potential-aware k200 tables from equity against one opponent |
+| D3 Compute | 12,400 core-hours, 8 days on a 64-core server, under 512 GB | Matched to the candidate |
+| D4 Training schedule | Discounting and pruning set in minutes (the first 400 and after 200 minutes); 64 threads on its server | The same rules set in iterations, on our machines |
+| D5 Search depth | Two-player flops, every turn and every river to the end of the game; multiway flops to the turn's card or the second raise | Every subgame ends at its round's end (Kevin's wording): two-player flops and turns are depth-limited too. To confirm with Kevin (section 13); a three-way turn to the end of the hand reaches only about 35% of the pot from equilibrium at 30 s on 28 cores (T1), so the literal Pluribus rule may not be practical |
+| D6 Later rounds in search | 500 buckets per round, built per flop | The blueprint's 200 buckets (per-flop buckets not built) |
+| D7 Solver form | Monte Carlo Linear CFR for large or early subgames; an optimized vector-based Linear CFR (one board sampled per thread) for smaller ones | Our batched, deterministic Linear MCCFR for all |
+| D8 Continuation storage | Compressed: one sampled action per abstract information set | Probabilities kept, sampled at each rollout (the same expectation, less noise) |
+| D9 Zero-probability hands | Skipped | Hands under 0.1% of a range's top weight never drawn (our prune) |
+| D10 Search menus | 1 to 6 raise sizes, 100 to 2,000 action sequences, chosen per situation | Phase 8b's fixed ladder, at most 2,000 decision points |
+| D11 Hardware | Two Intel Haswell E5-2695 v3 CPUs (14 cores each by Intel's spec; the paper gives no core count), under 128 GB, 1 to 33 s a search | Arm (Axion) cores; 30 s of our cores is more work than 30 s of Pluribus's |
+| D12 Stopping a search | By time | By fixed iteration counts, so results repeat exactly |
+| D13 Blueprint mapping preflop | Pseudo-harmonic mapping, randomized | The same mapping, its draw made from a hash of the state so a match repeats exactly |
+
+## 7. Trade-offs under safeguard 1
+
+Each choice below saves money, time or memory at a possible cost to play. **Anything over 2
+bb/100 against any opponent group, or of unknown cost, or that no gate would detect, goes to
+Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over the line.
+
+| # | Trade-off | Saves | Estimated cost to play | How measured | Status |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Card buckets: k200 from equity against one opponent, used in multiway pots too | memory, training | unknown | S0.3 card-bucket EV loss on the bank, by players in the pot | to Kevin |
+| T2 | A modest widening of the menu in S1b, not `six-rich` or wider | memory, money | unknown (heads-up at 20bb, more sizes lowered LBR by 14 to 18 bb/100, Phase 5) | S0.3 menu EV loss; S1b against Mark 3 | to Kevin |
+| T3 | Blueprint training stopped by the stop rule (change at most 0.08 a doubling) | money | about 1 to 2 bb/100 (estimate: Phase 8's doublings gained +19.9, +8.1 and +3.5; the next quadrupling about +1.4) | Phase 8 Check 1 (approved, not run); S1b's last doubling reported | near the line; to Kevin |
+| T4 | Gate matches at a 5 s budget, not the 30 s benchmark | about $450 a match | unknown | EV loss at 1 to 120 s on the bank; one reported 30 s match | to Kevin |
+| T5 | Multiway turns depth-limited (a leaf at the river's card) | time | unknown | EV loss against full-depth references on narrow-menu turns (T3) | to Kevin |
+| T6 | Multiway flops end at the turn's card or the second raise, four continuations valued by rollouts (Pluribus's design) | time | unknown | EV loss on the bank's flops (large teacher error) | to Kevin |
+| T7 | Later rounds in search by 200 buckets (Pluribus 500, per flop) | time, memory | unknown | S0.3 card buckets on later-round spots | to Kevin |
+| T8 | Search menus from the ladder, at most 2,000 decision points | time | unknown | S0.3 menu error on search spots | to Kevin |
+| T9 | Hands under 0.1% of a range's top weight left out | time | believed under 1, unmeasured | EV loss with and without on bank spots | to Kevin (unknown) |
+| T10 | Two-player search at Phase 7's caps (flop 400, turn 300, river 1,000 iterations) | time | unknown at six-max (part of Phase 7's +20.9 heads-up) | EV loss at higher caps on two-player bank spots | to Kevin |
+| T11 | Two-player leaves from bucketed tables rather than rollouts | time | unknown (tables validated heads-up in Phase 7) | the bank, tables against rollouts | to Kevin |
+| T12 | Preflop search only with four or fewer players (Pluribus's rule) | time | unknown | S0.3 off-tree preflop spots with 5 or 6 players | to Kevin |
+| T13 | Pluribus's memory layout (postflop snapshots, not the full average) | memory | under 2 by construction | the no-worse run | the bar decides |
+| T14 | Exploiters are approximate: LBR6's multiway answers independent; ABR6 trained on blueprints only | money | unknown (exploits missed) | ABR6's transfer test; S0.4 | to Kevin |
+| T15 | Exploiter hands capped, tolerance +20 bb/100 | money | a candidate up to about 20 bb/100 more exploitable than the incumbent can pass | the calibration pilot reports the real power | over 2; to Kevin |
+| T16 | Gates sized for 5 bb/100 | money | none to play; a real gain of 2 to 4 may be missed | stated MDE on every result | listed |
+| T17 | The spot bank's multiway flop and turn references carry large teacher error | money | EV-loss estimates there may be off by that error | teacher error reported per spot | to Kevin (unknown) |
+| T18 | A bank of about 2,000 stratified spots | money | rare costly spots may be missed | coverage report by stratum; exploiters add spots | to Kevin (unknown) |
+| T19 | Free checks on lab-sized blueprints, not the real files | money | a problem only visible at full scale shows in the paid run | the paid run's own checks | listed (safeguard 2 allows small versions) |
+| T20 | The neural ladder at $0 and small scale | money | none to play now; a risk of calling an arm unsuitable too early | the undertrained and stall rules, default (a) | listed |
+| T21 | The plain figure decides until AIVAT passes | none to play | about twice the deals | | listed |
+
+## 8. Free checks before each paid run (safeguard 2)
+
+Before any paid run that trains or certifies an agent, a small version runs at $0 against every
+kind of opponent its gate uses: the training set's tables (never the development or sealed
+ones) and bets off the agent's menu. It reports the result against the current best, the share of
+decisions off the abstract tree and anything systematic. **It stops the launch** if the small
+version loses clearly (pooled z below -2 on the tuning tables, or below -2.5 on any one; or, for
+a no-worse check, x - 2.5 SE below -2.0 by a clear margin) or shows a systematic problem.
+
+| Paid run | Trains or certifies? | Free small version (here, or on Kevin's Mac) |
+| --- | --- | --- |
+| S0 AIVAT on the real files | certifies a tool | The variance work's local validation (passed, 1 Dec); the new value function validated the same way on lab blueprints first |
+| S0 spot-bank references, ABR6 against Mark 3 | neither (measurement) | Not required; each tool's correctness check (section 3) runs first anyway |
+| S1a Mark 3 measured | neither | Not required; the same tools on a lab file first |
+| S1a play-time fixes judged on Mark 3 (if run on the cloud) | certifies | Each fix on a lab six-max blueprint (`six_max_lab.rs`, 9 to 50 buckets): the seven tuning tables, 3,000 hands each; LBR6 and LBR6-wide; arena among five of the lab file and among five B0, 1,000 deals; off-tree shares by street |
+| S1a memory layout, no-worse run | trains | A lab blueprint in both layouts at equal iterations: arena paired, the seven tuning tables, LBR6 and LBR6-wide; the no-worse reading at lab scale |
+| S1b calibration and full run | trains and certifies | S1b's menu with limps on lab buckets, trained here to the same core-hours as a lab `six-lean` with S1a's fixes (the current best at lab scale): the seven tuning tables, LBR6 and LBR6-wide, arena among five B0, off-tree shares, limp shares. Its result against the current best is reported before launch |
+| Search on S1b, every step | certifies | Phase 8b's free version on a lab blueprint: the seven tuning tables (1,000 hands each), the gate's arena shape (2,000 deals), LBR6 and LBR6-wide against the searcher and its blueprint, off-tree shares, the cap's and fallback's counts, the keep-or-revert statistics |
+| Heads-up benchmark of a shared part (Slumbot, GTO Wizard) | certifies a part | The part on Mark 2 against Mark 2, 2,000 deals, and against LBR `b56_14`, on Kevin's Mac or here |
+| Any paid neural run (after N3) | trains | N3 itself |
+| L1 to L4 steps | each | Written into each plan, in this shape |
+
+## 9. Coverage (safeguard 3)
+
+Which opponents and bet sizes each gate condition meets. Rule: if a run's early conditions meet
+only opponents that share the agent's own menu, a check against other play runs before the paid
+run (the free checks above do this for every run).
+
+| Condition | Opponents | Bets off the agent's menu | Not covered |
+| --- | --- | --- | --- |
+| S0.1 AIVAT checks | our own agents | none | not a strength test |
+| S1a fixes, development tables | the four held-out tables (nine rule-bot styles; overbets of 1.1 to 1.8 pots, min-bets, limps) and new development opponents | many (12.6% to 25.8% of a blueprint's decisions off its tree in G4's diagnosis) | adaptive bots, people |
+| S1a fixes, arena no-worse | five Mark 3 | none | off-menu play |
+| Exploiter condition (every promotion) | LBR6 (pot, all in); LBR6-wide (0.2, 0.5, 1.1 and 2 pots, min-raises, limps, opens of 2x, 3.5x and 5x); ABR6 (its size grid) | yes, by design | exploits outside the size grids; multi-street exploits of search agents beyond ABR6's transfer test |
+| S1b arena against B0 | five B0 (opens of 2.5 and 3bb, bets of two thirds of the pot) | almost none (0.27% of raises read as all in, G4) | off-menu play |
+| S1b held-out tables | as the development tables | many | as above |
+| Search gate arena | five S1b blueprints | none from the opponents (the searcher's own sizes are off their tree) | off-menu bets against the searcher |
+| Search, development tables and exploiters by players in the pot | as above | many | as above |
+| PIR comparison | a common field of S1b blueprints, the development tables | the tables' | head to head at small N only |
+| N1 to N3 | tabular references of each game, LBR variants, N3's off-menu bots | N3: yes | other neural styles |
+| Final validation | the sealed set, the out-of-distribution sets, Havoc (if allowed), Slumbot's and GTO Wizard's own sizes | the widest | people (unless Kevin names an authorized human test) |
+
+**Not covered by any condition**: people; opponents that adapt to us over many hands (Phase 10's
+model is ours, not an adversary's); an exploiter that searches every bet size (LBR6-wide and ABR6
+try fixed grids).
+
+**Safeguard 4, independent review.** This roadmap leads to well over $10, so Fred starts a review
+by a fresh session given only this plan and the code. Each paid plan over $10 that follows (S0's
+paid parts together, S1b, search on S1b, any neural or later step) gets its own review before
+launch, and its findings are answered first.
+
+## 10. What is paused, what continues, what is replaced
+
+Every open item in `MANAGER.md` and the phase READMEs. "Kevin" means he decided it on 2 Dec;
+"proposed" means this plan's suggestion, waiting for him; "Kevin's call" means a decision is
+pending with him.
+
+| Item | Status | Where it goes |
+| --- | --- | --- |
+| Phase 9 Stage 1 (`p9-data`, running, cap $30) | **Continues to its end** (Kevin) | Its O1 result is the first evidence for L1 |
+| Slumbot match (running, cap $35) | **Continues to its end** (Kevin) | Then Brief 2's steps 5 and 6 and a results PR; the leaderboard's first heads-up row |
+| Whether those two count against the $100 | Kevin's call | Section 12 |
+| Phase 8 checks: Check 1 ($4.40 cap) and Check 2 ($2.85), approved, not launched | Kevin's call (Fred is asking) | Check 1 measures trade-off T3 (training length) cheaply. Check 2 (A5, purification of Mark 3) is a strength claim on a file this plan doesn't build on; under the new standard its exploiter reading would change |
+| Variance cloud run ($3), approved, not launched | Kevin's call (Fred is asking) | It is S0.1's first cloud step (the agreement check on the real files) |
+| Phase 8 gate (G4 failed), Mark 3 not promoted | Stands as measured | Mark 3 is measured again in S1a; B0 stays the six-max agent until a promotion |
+| Phase 8's open item: 13 decisions the engine couldn't replay | Continues | S0.5 |
+| Phase 8b's gate as written (Mark 4: G1 to G3 at a hard 10 s on 16 threads, on `six-lean`) | **Replaced** (Kevin) | Search on S1b (section 4.3), at the 30 s benchmark and the proposed 5 s gate budget |
+| Phase 8b's 10 s hard limit | **Replaced for research** (Kevin, item 5) | The deployment track (L5) |
+| Phase 8b's approved caps (C1 $15, C2 $45, C3 $40) | Lapse with the gate they were for (proposed; Kevin's call) | New caps come with the search plan |
+| Phase 8b's $0 builds and open PRs (#88, #91, #95, #98, #100, #105, #112) | **Continue** (code with tests, off by default) | The multiway and two-player search of section 4.3 |
+| Phase 8b's depth-limited turn measurement (running, $0) | **Continues** | Trade-off T5; PIR's D5 question |
+| Phase 9 Stages 2 and 3 (caps $50 and $55 approved) | **Paused** (proposed; Kevin's call after Stage 1's O1) | L1. If O1 passes, Kevin decides whether Stage 2 runs now heads-up as a test of the value-network method shared with six-max, or waits for L1 |
+| Phase 9 Stage 1+ (not approved) | Paused | L1 |
+| Phase 10, heads-up depths (D-train, D-gate), raked heads-up (K-a, K-b), tournaments (F4, T), the app bridge (F6) | **Paused** (Kevin) | Later, as their own plans |
+| Phase 10, F0 (built) and F2 (built; M1 and N1 provisional) | Kept | F2 is L3's model |
+| Phase 10, F1 (the simulator's bots in the arena) | Continues (proposed) | S0.5's opponent sets |
+| Phase 10, F3 (heads-up depth set), F5 (the 20bb exploitation dry run), E-a, E-b, E-c (heads-up exploitation) | Paused (proposed: heads-up-only, or L3 work) | L3 for the exploitation parts |
+| Phase 10, six-max steps D6, X6, K6 | Paused (proposed) | D6 and K6 to deployment; X6 to L3 |
+| Mark 4 | **Replaced** (Kevin) | Search on S1b |
+| Mark 7 (more sizes, longer training, value network retrained) | **Folded in** (Kevin) | More sizes: S1b. Longer training: T3 and Check 1. The retrain: L1 |
+| A1, the release profile (PR 101) | Merged 2 Dec | Done |
+| A2, sequential gates (PR 94) | Kevin's call | Would cut the deals of every gate here (section 4.3); if adopted, section 2.1's "one look" changes |
+| A3, faster solves: the no-worse cloud check (not run); warm starts (PR 104, merged 2 Dec, off unless given; saves at most about 12% of a re-solve's time) | The cloud check: Kevin's call. Warm starts: built, not wired into search | Efficiency candidates for search on S1b, judged on the no-worse bar inside its bench (proposed) |
+| A4, memory-mapped files | Built | Free checks and Mark 3's measurement on Kevin's Mac; L5 |
+| A5 | Is Phase 8 Check 2 | Above |
+| A6 (LBR variance), A7 (common random numbers), B3 (AIVAT values from solves), B4 (price per unit of work), C7 (importance-sampling screens) | Continue | S0.2, section 4.3, S0.1, the leaderboard's cost columns, section 2.3 |
+| B1 (range floor), B2 (preflop search) | Continue, gated | S1a |
+| B5 (distilled policy for the Mac) | Continues | Neural arm (b) and L5 |
+| C1 (per-flop buckets), C2 (smaller subgames), C3 (RL-chosen menus), C4 to C6, C8 | Later | PIR's D6; alternatives in 4.3; L1; search options |
+| "A safe re-solving comparison" (`MANAGER.md`, open) | Replaced | S0.4's keep-or-revert check on small games |
+| Huge pages for six-max (`MANAGER.md`, open) | Close (proposed): measured 1.000 and 1.002 times as fast on the C4A | Reopen only for x86 machines |
+| GTO Wizard Benchmark ($20 cap proposed, key from Kevin's Terminal) | Continues where it validates shared parts (Kevin) | L4 and heads-up checks of shared parts; cap still Kevin's |
+| Finer heads-up blueprint (500 to 1,000 buckets at 200bb, decided 28 Nov) | Paused (proposed: heads-up-only) | Reopen if S0's card-bucket errors call for it in six-max |
+| Phases 7 to 10 (cloud-tool fixes from PR 46's review) | Continues | Every paid run uses `tools/cloud` |
+| C4A quota resubmission (Thursday 3 Dec) | Continues | One 64-core machine at a time limits every schedule here |
+| Reader bugs | Unchanged (`CLAUDE.md`) | |
+
+## 11. Conflicts with the current repository
+
+What Kevin's decisions change in `README.md`'s rules and roadmap, `CLAUDE.md` and approved caps.
+Changes Kevin decided are marked so; Fred records them after approval. **Everything else is a
+question for Kevin, not an edit.**
+
+**Changed by Kevin's decisions (to record):**
+
+1. **Rule 1's promotion wording** (`README.md` rule 1; `CLAUDE.md`, second ground rule): "beats
+   it by 2.5 SE, LBR wins less against it, and the result repeats on fresh seeds" becomes Kevin's
+   standard: 2.5 SE in paired simulation, repeated on fresh seeds, and robustness not materially
+   worse (the exploiter condition, numbers in section 2.2 once approved). The no-worse bar for
+   efficiency-only changes is unchanged.
+2. **The objective** (`README.md`, roadmap intro: "Modicum first, then Pluribus"; `CLAUDE.md`,
+   "What this is": "a solver-based agent: Modicum first, then Pluribus"): the strongest six-max
+   engine per dollar, with Pluribus a strength benchmark, not an architecture to copy.
+3. **Roadmap rows and paragraphs**: row 8's six-max search and the Phase 8b paragraph (the gate,
+   the hard 10 s limit, "$100 in caps") are replaced by sections 4.0 to 4.3; the Phase 10
+   paragraph's heads-up and tournament steps are paused; Phase 8b's decisions 3 ("LBR6 wins
+   less") and 9 (the 10 s limit) are superseded.
+4. **"Shelved: Deep CFR and ReBeL (old Phase 5)"** (`README.md`): Deep CFR and ESCHER return at low
+   priority on small rungs, and RL arms are added (section 5); ReBeL-style expert iteration is L2.
+5. **Mark 4 and Mark 7** in `MANAGER.md`'s names: replaced and folded in.
+6. **`KNOWLEDGE.md`**, the Pluribus row ("The Phase 4 target") and the Deep CFR row ("Planned only
+   if Phase 4 shows abstraction limits strength"): out of date under the new objective and the
+   ladder.
+
+**Questions for Kevin (not edits):**
+
+7. **The no-worse bar's exploiter clause**: today "LBR doesn't win more against it (paired)". With
+   several exploiters, should it read "no exploiter in the diverse set wins more", or stay LBR
+   alone?
+8. **Phase 8's blueprint checkpoint conditions** (row 8: the last checkpoint beats the first, none
+   loses to the one before, BR6 falls): does S1b keep them as judged conditions, or report them
+   (proposed: report)?
+9. **The held-out tables** (`CLAUDE.md`: never tune on them; judge promotions on them): proposed to
+   stay as the fixed core of the development set, with new opponents added and refreshed each
+   cycle. The sealed set is a new rule: built now, its spec off the public repository with only
+   its sha256 committed, opened only at final validation. Agree?
+10. **Approved caps under the new $100 limit**: do Phase 8b's ($100) and Phase 9 Stages 2 and 3's
+    ($105) approvals lapse, or stay dormant? Do the Phase 8 checks and the variance run (about
+    $10 in caps) count against the $100 if launched? Do the running Stage 1 and Slumbot runs
+    count?
+11. **"Python in speed-critical loops"** (shelved): RL training needs a fast game loop. Proposed:
+    games and agents in Rust through the bindings, PyTorch only for learning; Python game loops
+    allowed only on N0's toy games. Agree?
+12. **Phase 9's decided G2 reading** ("LBR's paired difference below 0 on both settings") and
+    Phase 10's LBR readings: if those steps resume, do they move to the new standard?
+13. **PIR-1's depth** (deviation D5): "ends at the round's end" makes two-player flops and every
+    turn depth-limited, where Pluribus searched to the end of the game. Keep the wording (and the
+    deviation), or follow Pluribus there?
+14. **PIR-1's leaves in two-player pots**: rollouts (Pluribus's method, proposed) or our bucketed
+    leaf tables (cheaper, Phase 7's validated design)?
+15. **Licenses**: Havoc's code states no license; Li and Huang's code (github.com/lbn187/
+    MultiPlayerSolver) was not checked. Our rule: never copy code; reimplement from the paper.
+    Running Havoc needs a license or the authors' permission: ask them?
+16. **The finer heads-up blueprint** (decided 28 Nov) and Phase 10's F3, F5, E-a to E-c, D6, X6, K6,
+    which Kevin's decisions don't name: paused as proposed in section 10?
+17. **Mark names** for the new versions (S1b's blueprint, its search agent, PIR-1): Fred's or
+    Kevin's.
+
+No change here touches B0, rule 2, rule 3, rule 4, the TUNING dict rule or the AGPL rule.
+
+## 12. Budget
+
+Estimates are low / central / high. "Counts?" is the open question of item 10 above.
+
+| Item | Central | Range | Cap | Status |
+| --- | ---: | --- | ---: | --- |
+| Phase 9 Stage 1 (running) | $22 | $21 to $30 | $30 | Counts? |
+| Slumbot match (running) | $23 | to $35 | $35 | Counts? |
+| Phase 8 Checks 1 and 2, variance run (approved, not launched) | $6 | to $10 | $10.25 | Kevin's call |
+| **S0, paid parts** | $12 | $5 to $22 | $15 proposed | New |
+| **S1a**: Mark 3 measured; memory layout no-worse run | $12 | $4 to $21 | $12 and $10 proposed | New |
+| **S1b**: calibration and full run, gate and repeat | $55 | $31 to $124 | calibration $20 proposed; full run from the calibration | New |
+| **S0 to S1b** | **$79** | **$40 to $167** | | |
+| Search on S1b | $200 ($130 if AIVAT passes) | $90 to $330 | with its plan | Envelope |
+| Heads-up benchmarks of shared parts (GTO Wizard; a Slumbot rerun if a shared part changes) | $36 | $13 to $58 | $20 and $35 | Envelope |
+| L1, search with learned parts | $200 | $100 to $400 | with its plan | Envelope |
+| L3, opponent adaptation | $80 | $50 to $150 | with its plan | Envelope |
+| L4, final validation | $100 | $50 to $150 | with its plan | Envelope |
+| L5, deployment | $10 | $0 to $20 | | Envelope |
+| Paid neural work, only after N3 and Kevin's approval | $200 | $0 to $300 | with its plan | Envelope |
+| **New items in all (without L2 and the table's first three rows)** | **about $905** | **about $340 to $1,600** | | |
+| L2, expert iteration, only if L1 gains | | $200 to $1,000 | | Beyond $1,000 |
+
+**Against the $100.** If the running runs don't count, S0 to S1b fit at the central estimate
+($79), and S1b's full-run cap is set so the total stays under $100, or goes to Kevin. If they
+count (about $45 central), about $55 is left: S0 ($12), S1a ($12) and S1b's calibration fit, and
+S1b's full run needs Kevin's approval beyond the $100.
+
+**Against about $1,000.** The plan's central total is about $905 without L2, plus about $51
+already running or approved (the first three rows). The largest single
+item is the search gate, whose cost depends mostly on the match budget (T4), on AIVAT passing and
+on A2.
+
+## 13. Decisions waiting on Kevin
+
+1. **The gates table** (section 3), with every proposed threshold, size, seed block and MDE.
+2. **The exploiter condition** (section 2.2): Te = +20 bb/100, its calibration pilot, and the
+   diverse set {LBR6, LBR6-wide, ABR6}, BR6 reported only.
+3. **PIR-1.0** (section 6), including D5 (depth) and the two-player leaves (questions 13, 14).
+4. **The trade-offs marked "to Kevin"** (section 7): T1 to T12, T14, T15, T17, T18.
+5. **The gate budget for search** (section 4.3): 5 s on 28 cores for gate matches, 30 s by EV
+   loss and one reported match, or another split.
+6. **Caps**: S0's paid parts $15; Mark 3's measurement $12; the memory layout's no-worse run $10
+   (or as step 0 of S1b); S1b's calibration $20, its full run from the calibration.
+7. **Counting against the $100**: the running Stage 1 and Slumbot runs, the approved-not-launched
+   Phase 8 checks and variance run, and whether older approved caps lapse (question 10).
+8. **Phase 9 Stages 2 and 3**: paused until Stage 1's O1 (proposed), then his call.
+9. **Opponent sets** (section 2.6, question 9) and the sealed set's storage.
+10. **The screening rule** (section 2.3): Benjamini-Hochberg at q = 0.10.
+11. **The neural ladder's targets, budgets and time boxes** (section 5), and the instability
+    tests.
+12. **Kevin's Mac** for free checks and Mark 3's measurement ($0, hours of his machine), or the
+    cloud for a few dollars.
+13. **A2** (PR 94) and **A3's no-worse cloud check**, already pending.
+14. **Havoc**: whether to ask the authors for a license (question 15).
+15. Questions 7, 8, 11, 12, 16 and 17 of section 11.
+16. **A human test**: strength against people stays unverified unless he names an authorized
+    environment (rule 4).
+
+## 14. Sources
+
+Checked on 2 Dec 2026 against arXiv, the publishers' pages or the PDFs (by a helper session for
+this roadmap), unless marked "not checked". What each claims is paraphrased; no code from any of
+them was read or copied.
+
+- **[P] Pluribus**: Brown, Sandholm, "Superhuman AI for multiplayer poker", Science 365(6456),
+  885 to 890, 2019. Checked: 48 mbb/game, SE 25, after AIVAT, five humans and one AI, 10,000
+  hands; 32, SE 15, one human and five AIs; the blueprint 12,400 core-hours, 8 days on a 64-core
+  server, under 512 GB; search on two Intel Haswell E5-2695 v3 CPUs, under 128 GB, 1 to 33 s a
+  subgame (the core count, 28, is Intel's spec, not the paper's).
+- **[PS] Pluribus's supplement**, as quoted in `runs/phase8b/README.md`, section 0. The memory
+  layout's snapshot schedule is not checked here.
+- Kim, Sandholm, "Heuristic Pathologies and Further Variance Reduction via Uncertainty Propagation
+  in the AIVAT Family of Techniques", arXiv 2605.14261, May 2026, preprint. Checked: a critique of
+  learned value functions in AIVAT-style estimators (implausibly low variance, contradictory
+  tests when fitted to the data), with uncertainty propagation and inverse-variance weighting
+  (about 24.5% lower SE, unbiased only with data-independent weights); tested on the public
+  Pluribus hands; says the value function should be fixed before observing the evaluation data.
+  Not a six-max AIVAT method as such.
+- Li, Huang, "Safe Subgame Resolving in Multiplayer Games", arXiv 2611.25981, Nov 2026,
+  preprint. Checked: a post-hoc certificate for uncorrelated multiplayer resolving of full-depth
+  public subgames (four terms, a structural one zero only in constant-sum games); experiments on
+  multiplayer Kuhn and 3-player Leduc; depth-limited resolving called the main open problem.
+- Rudolph, Lichtle, Mohammadpour, Bayen, Kolter, Zhang, Farina, Vinitsky, Sokota, "Reevaluating
+  Policy Gradient Methods for Imperfect-Information Games", ICLR 2026, arXiv 2502.08938. Checked
+  (section 5.0 for the claim and its limits).
+- Sokota et al., "A Unified Approach to Reinforcement Learning, Quantal Response Equilibria, and
+  Two-Player Zero-Sum Games" (MMD), ICLR 2023, arXiv 2206.05825. Checked.
+- Shapira, Rom, Shabtai, Katz, "Team of Rivals: Hierarchical Deep Reinforcement Learning and
+  Behavior Cloning for Multiplayer Poker" (Havoc), AAMAS 2026. Checked; its code's repository
+  exists with no license stated.
+- McAleer, Farina, Lanctot, Sandholm, "ESCHER", ICLR 2023, arXiv 2206.04122. Checked.
+- Timbers et al., "Approximate Exploitability: Learning a Best Response", IJCAI 2022 (arXiv
+  2004.09677). Checked.
+- Brown, Sandholm, Amos, "Depth-Limited Solving for Imperfect-Information Games" (Modicum), arXiv
+  1805.08195. Moravcik et al., DeepStack, arXiv 1701.01724. Brown, Bakhtin, Lerer, Gong, ReBeL,
+  arXiv 2007.13544. Brown, Lerer, Gross, Sandholm, Deep CFR, arXiv 1811.00164. Zarick et al.,
+  Supremus, arXiv 2007.10442. Lisy, Bowling, LBR, arXiv 1612.07547. Burch et al., AIVAT, arXiv
+  1612.06915. Brown, Sandholm, Discounted and Linear CFR, arXiv 1809.04040. Brown, Sandholm, safe
+  and nested subgame solving, arXiv 1705.02955. Heinrich, Silver, NFSP, arXiv 1603.01121. Lanctot
+  et al., PSRO, arXiv 1711.00832. Perolat et al., R-NaD (DeepNash), arXiv 2206.15378. Schulman et
+  al., PPO, arXiv 1707.06347. Anthony, Tian, Barber, expert iteration, arXiv 1705.08439. Schmid et
+  al., Student of Games, arXiv 2112.03178. Zhao et al., AlphaHoldem, AAAI 2022. Li, Fang, Huang,
+  RL-CFR, ICML 2024, arXiv 2403.04344. All checked (identifiers and titles).
+- **Unverified** (not checked for this roadmap; cited as background only): Brown, Sandholm, Libratus, Science
+  2018; Ganzfried, Sandholm, action translation (IJCAI 2013) and safe opponent exploitation
+  (2015); Johanson et al., restricted Nash responses (2007) and data-biased responses (2009);
+  Benjamini, Hochberg, false discovery rate (1995); NexusGTO (2026, self-reported, not peer
+  reviewed, as in `IDEAS.md`).
+- This repository: `experiments.md` (Phases 6 to 9 and the 1 to 2 Dec entries),
+  `runs/phase8/README.md`, `runs/phase8/g4_diagnosis/`, `runs/phase8b/README.md`,
+  `runs/phase8b/turn_rate.md`, `runs/phase9/README.md`, `runs/phase10/README.md`, `IDEAS.md`,
+  `STATE_OF_THE_ART.md`, `BENCHMARKS.md`, the crate READMEs.
