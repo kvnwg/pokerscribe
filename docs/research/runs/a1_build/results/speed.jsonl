@@ -1,0 +1,36 @@
+{"variant": "base", "round": 1, "bench": "subgame_keys", "river_ms_total": 98.0, "turn_ms_total": 2456.4}
+{"variant": "base", "round": 1, "bench": "subgame_timing", "turn_s1_ms": 17126.9, "turn_s2p_ms": 8114.5, "turn_s4_ms": 6990.9, "turn_s5_ms": 3366.0, "river_s11_ms": 185.7, "river_s12_ms": 128.2, "river_s13_ms": 55.2}
+{"variant": "base", "round": 1, "bench": "blueprint", "it_per_s_1t": 3661.4490220592957, "it_per_s_4t": 9454.917138655424}
+{"variant": "base", "round": 1, "bench": "arena", "hands_per_second": 155722.17991449573}
+{"variant": "base", "round": 1, "bench": "arena--no-aivat", "hands_per_second": 2967372.878006479}
+{"variant": "base", "round": 1, "bench": "search_bench", "seconds": 85.2104227, "flop_solve_ms_p50": 614.1234989999999, "flop_solve_ms_p95": 882.638146, "turn_solve_ms_p50": 2868.259343, "turn_solve_ms_p95": 7126.084215, "river_solve_ms_p50": 54.575925, "river_solve_ms_p95": 86.487295}
+{"variant": "lto", "round": 1, "bench": "subgame_keys", "river_ms_total": 61.3, "turn_ms_total": 2134.7}
+{"variant": "lto", "round": 1, "bench": "subgame_timing", "turn_s1_ms": 14089.1, "turn_s2p_ms": 6683.5, "turn_s4_ms": 5504.0, "turn_s5_ms": 2500.3, "river_s11_ms": 134.1, "river_s12_ms": 91.5, "river_s13_ms": 36.0}
+{"variant": "lto", "round": 1, "bench": "blueprint", "it_per_s_1t": 4112.821469157951, "it_per_s_4t": 12375.356366623308}
+{"variant": "lto", "round": 1, "bench": "arena", "hands_per_second": 161641.00868015896}
+{"variant": "lto", "round": 1, "bench": "arena--no-aivat", "hands_per_second": 3114848.5152275786}
+{"variant": "lto", "round": 1, "bench": "search_bench", "seconds": 72.249241438, "flop_solve_ms_p50": 573.1080400000001, "flop_solve_ms_p95": 780.083998, "turn_solve_ms_p50": 2439.6256, "turn_solve_ms_p95": 5861.529723000001, "river_solve_ms_p50": 39.396561, "river_solve_ms_p95": 59.387724000000006}
+{"variant": "ltonat", "round": 1, "bench": "subgame_keys", "river_ms_total": 73.3, "turn_ms_total": 2127.8}
+{"variant": "ltonat", "round": 1, "bench": "subgame_timing", "turn_s1_ms": 14921.0, "turn_s2p_ms": 6666.6, "turn_s4_ms": 5975.8, "turn_s5_ms": 2707.7, "river_s11_ms": 178.4, "river_s12_ms": 164.6, "river_s13_ms": 47.7}
+{"variant": "ltonat", "round": 1, "bench": "blueprint", "it_per_s_1t": 3909.0030225039864, "it_per_s_4t": 13901.594975859603}
+{"variant": "ltonat", "round": 1, "bench": "arena", "hands_per_second": 161140.6529979304}
+{"variant": "ltonat", "round": 1, "bench": "arena--no-aivat", "hands_per_second": 2989825.450581794}
+{"variant": "ltonat", "round": 1, "bench": "search_bench", "seconds": 77.194135015, "flop_solve_ms_p50": 576.003059, "flop_solve_ms_p95": 779.215341, "turn_solve_ms_p50": 2612.0911380000002, "turn_solve_ms_p95": 6293.537878, "river_solve_ms_p50": 41.810030999999995, "river_solve_ms_p95": 81.410149}
+{"variant": "ltonat", "round": 2, "bench": "subgame_keys", "river_ms_total": 99.0, "turn_ms_total": 2060.6}
+{"variant": "ltonat", "round": 2, "bench": "subgame_timing", "turn_s1_ms": 15077.1, "turn_s2p_ms": 6902.9, "turn_s4_ms": 6110.9, "turn_s5_ms": 2634.0, "river_s11_ms": 189.7, "river_s12_ms": 131.7, "river_s13_ms": 49.5}
+{"variant": "ltonat", "round": 2, "bench": "blueprint", "it_per_s_1t": 4009.3629849408876, "it_per_s_4t": 13791.33774736617}
+{"variant": "ltonat", "round": 2, "bench": "arena", "hands_per_second": 160270.76720386182}
+{"variant": "ltonat", "round": 2, "bench": "arena--no-aivat", "hands_per_second": 2840329.2532250956}
+{"variant": "ltonat", "round": 2, "bench": "search_bench", "seconds": 74.54840936, "flop_solve_ms_p50": 563.789269, "flop_solve_ms_p95": 789.640667, "turn_solve_ms_p50": 2485.615401, "turn_solve_ms_p95": 6286.518618, "river_solve_ms_p50": 43.152102, "river_solve_ms_p95": 79.52512}
+{"variant": "lto", "round": 2, "bench": "subgame_keys", "river_ms_total": 77.4, "turn_ms_total": 2009.7}
+{"variant": "lto", "round": 2, "bench": "subgame_timing", "turn_s1_ms": 14335.4, "turn_s2p_ms": 6905.4, "turn_s4_ms": 5497.3, "turn_s5_ms": 2633.8, "river_s11_ms": 161.8, "river_s12_ms": 103.5, "river_s13_ms": 39.4}
+{"variant": "lto", "round": 2, "bench": "blueprint", "it_per_s_1t": 4007.551193646263, "it_per_s_4t": 12643.11910821451}
+{"variant": "lto", "round": 2, "bench": "arena", "hands_per_second": 159681.50903458797}
+{"variant": "lto", "round": 2, "bench": "arena--no-aivat", "hands_per_second": 3261348.27929999}
+{"variant": "lto", "round": 2, "bench": "search_bench", "seconds": 71.27827557, "flop_solve_ms_p50": 551.218477, "flop_solve_ms_p95": 828.7560480000001, "turn_solve_ms_p50": 2342.905585, "turn_solve_ms_p95": 6014.347347, "river_solve_ms_p50": 37.069245, "river_solve_ms_p95": 72.34707999999999}
+{"variant": "base", "round": 2, "bench": "subgame_keys", "river_ms_total": 112.4, "turn_ms_total": 2341.1}
+{"variant": "base", "round": 2, "bench": "subgame_timing", "turn_s1_ms": 17150.6, "turn_s2p_ms": 8020.1, "turn_s4_ms": 6686.2, "turn_s5_ms": 3346.5, "river_s11_ms": 229.2, "river_s12_ms": 140.5, "river_s13_ms": 54.5}
+{"variant": "base", "round": 2, "bench": "blueprint", "it_per_s_1t": 3668.520915108194, "it_per_s_4t": 11977.39424208538}
+{"variant": "base", "round": 2, "bench": "arena", "hands_per_second": 156549.2463917118}
+{"variant": "base", "round": 2, "bench": "arena--no-aivat", "hands_per_second": 2958831.687643909}
+{"variant": "base", "round": 2, "bench": "search_bench", "seconds": 84.70849733, "flop_solve_ms_p50": 620.3775440000001, "flop_solve_ms_p95": 867.8809779999999, "turn_solve_ms_p50": 2797.672785, "turn_solve_ms_p95": 6941.440981, "river_solve_ms_p50": 55.827585, "river_solve_ms_p95": 89.398695}
