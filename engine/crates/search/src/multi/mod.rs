@@ -24,6 +24,7 @@ pub mod rollout;
 pub mod tree;
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use cfr::{BatchConfig, BatchedMccfr, Solver};
 use nlhe::{Action, Card, State};
@@ -89,9 +90,61 @@ pub struct MultiSpot<'a> {
     pub frozen: &'a [Frozen],
 }
 
+/// What may stop a multiway solve before its iterations: the 10 s limit (plan 2.3). The
+/// default stops nothing.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MultiBound {
+    /// The work cap: no batch starts once the run's work ([`MultiSolve::work`]: states the
+    /// solver's walks visited, the rollouts' included) has reached this. Counted, not timed,
+    /// so a capped solve is the same on any machine and any number of threads.
+    pub work: Option<u64>,
+    /// The clock guard: no batch starts unless three batches at the run's mean pace so far
+    /// (one more, and room for the check after it) end before this; none starts after it.
+    pub deadline: Option<Instant>,
+    /// A run stopped by the cap or the clock under this many iterations (in all) is not to
+    /// be played ([`MultiRun::playable`]): the plan's 4,096 for a multiway solve.
+    pub min_iterations: u64,
+}
+
+/// Why a bounded run ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MultiStop {
+    /// Its iterations were done.
+    Done,
+    /// The work cap.
+    Work,
+    /// The clock guard.
+    Clock,
+}
+
+/// What a bounded run did ([`MultiSolve::run_bounded`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MultiRun {
+    /// Iterations in all, after the run.
+    pub iterations: u64,
+    /// The run's work.
+    pub work: u64,
+    pub stop: MultiStop,
+    /// The bound's minimum.
+    pub min_iterations: u64,
+    /// Seconds the run took.
+    pub seconds: f64,
+}
+
+impl MultiRun {
+    /// Whether the solve may be played: it did its iterations, or it reached the minimum
+    /// before the cap or the clock stopped it. Otherwise Mark 3 plays the decision (plan 2.3,
+    /// the fallback).
+    pub fn playable(&self) -> bool {
+        self.stop == MultiStop::Done || self.iterations >= self.min_iterations
+    }
+}
+
 /// A solved (or solving) multiway subgame.
 pub struct MultiSolve<L: LaterHands> {
     solver: BatchedMccfr<MultiGame<L>>,
+    /// The work of every run so far ([`MultiSolve::work`]).
+    work: u64,
 }
 
 impl<L: LaterHands> MultiSolve<L> {
@@ -120,6 +173,7 @@ impl<L: LaterHands> MultiSolve<L> {
             .linear_until(settings.linear_until);
         Ok(MultiSolve {
             solver: BatchedMccfr::new(game, cfg),
+            work: 0,
         })
     }
 
@@ -137,7 +191,70 @@ impl<L: LaterHands> MultiSolve<L> {
 
     /// Runs whole batches until at least `iterations` more are done.
     pub fn run(&mut self, iterations: u64) {
+        let before = self.counted();
         self.solver.run_batches(iterations);
+        self.work += self.counted() - before;
+    }
+
+    /// [`MultiSolve::run`] within `bound`: whole batches until at least `iterations` more
+    /// are done, or until the work cap or the clock guard stops it, between two batches.
+    /// Without a deadline the run depends only on the subgame, the settings and the bound,
+    /// the same to the bit on any number of threads; a run nothing stops is
+    /// [`MultiSolve::run`]'s.
+    pub fn run_bounded(&mut self, iterations: u64, bound: &MultiBound) -> MultiRun {
+        let started = Instant::now();
+        let before = self.counted();
+        let first = self.solver.iterations();
+        let batch = self.solver.config().batch as u64;
+        let mut stop = MultiStop::Done;
+        let mut last = started;
+        let mut batching = Duration::ZERO;
+        self.solver
+            .run_batches_while(iterations, |game, done, nodes| {
+                let now = Instant::now();
+                if done > first {
+                    batching += now - last;
+                }
+                if let Some(cap) = bound.work {
+                    if nodes + game.rollout_states() - before >= cap {
+                        stop = MultiStop::Work;
+                        return false;
+                    }
+                }
+                if let Some(deadline) = bound.deadline {
+                    let batches = ((done - first) / batch) as u32;
+                    let next = match batches {
+                        0 => now,
+                        b => now + 3 * batching / b,
+                    };
+                    if next >= deadline {
+                        stop = MultiStop::Clock;
+                        return false;
+                    }
+                }
+                last = Instant::now();
+                true
+            });
+        let work = self.counted() - before;
+        self.work += work;
+        MultiRun {
+            iterations: self.solver.iterations(),
+            work,
+            stop,
+            min_iterations: bound.min_iterations,
+            seconds: started.elapsed().as_secs_f64(),
+        }
+    }
+
+    /// The work of every run so far: the states the solver's walks visited (`cfr`'s nodes
+    /// touched), the rollouts' states included (plan 2.3's measure for a multiway solve).
+    pub fn work(&self) -> u64 {
+        self.work
+    }
+
+    /// The solver's nodes touched and the game's rollout states, in all.
+    fn counted(&self) -> u64 {
+        self.solver.nodes_touched() + self.solver.game().rollout_states()
     }
 
     pub fn iterations(&self) -> u64 {

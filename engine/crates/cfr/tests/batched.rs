@@ -68,6 +68,45 @@ fn a_run_is_the_same_bit_for_bit_on_any_number_of_threads() {
     assert!(leduc(1) == leduc(4));
 }
 
+/// A run that `go_on` stops between batches is a run of the iterations it reached, to the bit,
+/// on any number of threads; `go_on` is asked before each batch with the iterations and nodes
+/// touched so far.
+#[test]
+fn a_run_stopped_between_batches_is_a_run_of_the_iterations_it_reached() {
+    let (batch, stop_at) = (50u64, 1_000u64);
+    let plain = {
+        let mut s = BatchedMccfr::new(Leduc::new(2), BatchConfig::new(9).batch(batch as usize));
+        s.run_batches(stop_at);
+        (fingerprint(&s), s.nodes_touched())
+    };
+    for threads in [1, 3] {
+        let cfg = BatchConfig::new(9).batch(batch as usize).threads(threads);
+        let mut s = BatchedMccfr::new(Leduc::new(2), cfg);
+        let mut asked = Vec::new();
+        s.run_batches_while(100 * stop_at, |_, done, nodes| {
+            asked.push((done, nodes));
+            done < stop_at
+        });
+        assert_eq!(s.iterations(), stop_at, "{threads} threads");
+        assert!(
+            (fingerprint(&s), s.nodes_touched()) == plain,
+            "{threads} threads"
+        );
+        let done: Vec<u64> = asked.iter().map(|a| a.0).collect();
+        let every: Vec<u64> = (0..=stop_at / batch).map(|b| b * batch).collect();
+        assert_eq!(done, every, "asked before each batch and once more");
+        assert_eq!(asked.last().unwrap().1, plain.1);
+        assert!(asked.windows(2).all(|w| w[0].1 < w[1].1));
+    }
+    // Stopped before the first batch: nothing runs.
+    let mut s = BatchedMccfr::new(Leduc::new(2), BatchConfig::new(9).threads(2));
+    s.run_batches_while(stop_at, |_, _, _| false);
+    assert_eq!(
+        (s.iterations(), s.nodes_touched(), s.info_sets()),
+        (0, 0, 0)
+    );
+}
+
 #[test]
 fn the_seed_and_the_batch_size_make_the_run() {
     let run = |seed, batch| {
