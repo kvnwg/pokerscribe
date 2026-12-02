@@ -10,6 +10,11 @@
 //! bit, and can be saved and resumed without changing it
 //! ([`Mccfr::save`], [`Mccfr::resume`]).
 //!
+//! Information sets are found through an index of the keys met so far (the
+//! default), or by arithmetic on keys a game numbers densely ([`Mccfr::dense`],
+//! [`DenseLayout`]: Pluribus's layout, no index, strategy sums only where the
+//! game keeps an average).
+//!
 //! Several threads ([`MccfrConfig::threads`], external sampling only), as
 //! Pluribus trained: every thread runs its own traversals with its own random
 //! stream, and all of them read and write the same regrets and strategy sums
@@ -21,11 +26,12 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Instant;
 
+use crate::dense::DenseLayout;
 use crate::game::{child, Game, InfoKey, Node};
 use crate::policy::TabularPolicy;
 use crate::rng::Rng;
 use crate::scratch::Scratch;
-use crate::shared::{Entry, SharedTable};
+use crate::shared::SharedTable;
 use crate::signal;
 use crate::store::{RegretStorage, Regrets, Sums};
 use crate::table::InfoTable;
@@ -192,11 +198,115 @@ impl Worker {
     }
 }
 
+/// How the solver finds an information set's slots.
+pub(crate) enum Places {
+    /// The index of the keys met so far: the default.
+    Index(SharedTable),
+    /// Arithmetic on keys the game numbers densely ([`DenseLayout`]).
+    Dense(DenseLayout),
+}
+
+/// Parts the dense layout's groups are split into for the read-outs that go part by part,
+/// as many as the index has shards.
+const DENSE_PARTS: usize = 1024;
+
+/// One information set as the read-outs see it, in either layout.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Slots {
+    pub key: InfoKey,
+    pub offset: usize,
+    /// First strategy sum slot; `None` where the dense layout keeps no sums.
+    pub sum: Option<usize>,
+    pub num_actions: usize,
+    pub player: usize,
+}
+
+impl Places {
+    /// Information sets: met so far with the index, every one of the dense layout.
+    pub fn len(&self) -> usize {
+        match self {
+            Places::Index(table) => table.len(),
+            Places::Dense(layout) => layout.info_sets() as usize,
+        }
+    }
+
+    /// One past the last regret slot in use.
+    pub fn used_slots(&self) -> usize {
+        match self {
+            Places::Index(table) => table.used_slots(),
+            Places::Dense(layout) => layout.used_slots(),
+        }
+    }
+
+    /// One past the last strategy sum slot in use.
+    pub fn used_sum_slots(&self) -> usize {
+        match self {
+            Places::Index(table) => table.used_slots(),
+            Places::Dense(layout) => layout.used_sum_slots(),
+        }
+    }
+
+    /// Frees the index's outgrown tables (nothing to do for the dense layout).
+    #[inline]
+    pub fn collect(&mut self) {
+        if let Places::Index(table) = self {
+            table.collect();
+        }
+    }
+
+    pub fn parts(&self) -> usize {
+        match self {
+            Places::Index(table) => table.parts(),
+            Places::Dense(_) => DENSE_PARTS,
+        }
+    }
+
+    /// The information sets of one part: an index shard's, or a run of the dense layout's
+    /// groups (all their sets, met or not).
+    pub fn for_each_in(&self, part: usize, mut f: impl FnMut(Slots)) {
+        match self {
+            Places::Index(table) => table.for_each_in(part, |e| {
+                f(Slots {
+                    key: e.key,
+                    offset: e.offset,
+                    sum: Some(e.offset),
+                    num_actions: e.num_actions,
+                    player: e.player,
+                })
+            }),
+            Places::Dense(layout) => {
+                let groups = layout.groups();
+                let (from, to) = (
+                    part * groups / DENSE_PARTS,
+                    (part + 1) * groups / DENSE_PARTS,
+                );
+                for (key, p) in layout.sets_in(from, to) {
+                    f(Slots {
+                        key,
+                        offset: p.offset,
+                        sum: p.sum,
+                        num_actions: p.num_actions,
+                        player: p.player,
+                    });
+                }
+            }
+        }
+    }
+
+    /// Bytes of the index, or of the dense layout's records.
+    pub fn index_bytes(&self) -> usize {
+        match self {
+            Places::Index(table) => table.index_bytes(),
+            Places::Dense(layout) => layout.bytes(),
+        }
+    }
+}
+
 /// What all the threads share.
 pub(crate) struct Core<G: Game> {
     pub game: G,
     pub cfg: MccfrConfig,
-    pub table: SharedTable,
+    pub places: Places,
     pub regret: Regrets,
     pub sums: Sums,
 }
@@ -231,24 +341,49 @@ impl Pause {
 const CLOCK_EVERY: u64 = 64;
 
 impl<G: Game> Core<G> {
-    fn new(game: G, cfg: MccfrConfig, table: SharedTable) -> Self {
-        Core {
+    fn new(game: G, cfg: MccfrConfig, places: Places) -> Self {
+        let core = Core {
             game,
             cfg,
-            table,
+            places,
             regret: Regrets::new(cfg.storage, cfg.regret_floor),
             sums: Sums::new(),
+        };
+        if let Places::Dense(layout) = &core.places {
+            // The whole layout's segments, zeroed: pages no traversal writes take no memory.
+            let mut slot = 0;
+            while slot < layout.used_slots() {
+                core.regret.ensure(slot);
+                slot = (slot + 4096) * 2 - 4096;
+            }
+            let mut slot = 0;
+            while slot < layout.used_sum_slots() {
+                core.sums.ensure(slot);
+                slot = (slot + 4096) * 2 - 4096;
+            }
         }
+        core
     }
 
-    /// First slot of the information set at `s`, adding it if it is new.
+    /// The first regret slot of the information set at `s`, and its first strategy sum
+    /// slot (`None` where the dense layout keeps no sums), adding it to the index if new.
     #[inline]
-    fn lookup(&self, s: &G::State, num_actions: usize, player: usize) -> usize {
-        self.table
-            .get_or_insert(self.game.info_key(s), num_actions, player, |offset| {
-                self.regret.ensure(offset);
-                self.sums.ensure(offset);
-            })
+    fn lookup(&self, s: &G::State, num_actions: usize, player: usize) -> (usize, Option<usize>) {
+        match &self.places {
+            Places::Index(table) => {
+                let offset =
+                    table.get_or_insert(self.game.info_key(s), num_actions, player, |offset| {
+                        self.regret.ensure(offset);
+                        self.sums.ensure(offset);
+                    });
+                (offset, Some(offset))
+            }
+            Places::Dense(layout) => {
+                let p = layout.place(self.game.info_key(s), num_actions);
+                debug_assert_eq!(p.player, player, "the layout's player acts here");
+                (p.offset, p.sum)
+            }
+        }
     }
 
     /// Iteration `t`: one traversal per player, players in order.
@@ -296,7 +431,7 @@ impl<G: Game> Core<G> {
                 let mut f = w.scratch.take(depth);
                 self.game.legal_actions(s, &mut f.actions);
                 let n = f.actions.len();
-                let off = self.lookup(s, n, q);
+                let (off, sum) = self.lookup(s, n, q);
                 f.probs.resize(n, 0.0);
                 self.regret.matching(off, &mut f.probs);
                 let v = if q == player {
@@ -324,7 +459,9 @@ impl<G: Game> Core<G> {
                     self.regret.update(off, &f.values, v, &f.explored);
                     v
                 } else {
-                    self.sums.add_plain(off, &f.probs);
+                    if let Some(sum) = sum {
+                        self.sums.add_plain(sum, &f.probs);
+                    }
                     let i = w.rng.sample(&f.probs);
                     let c = child(&self.game, s, f.actions[i]);
                     self.external(w, &c, player, prune, depth + 1)
@@ -367,7 +504,7 @@ impl<G: Game> Core<G> {
                 let mut f = w.scratch.take(depth);
                 self.game.legal_actions(s, &mut f.actions);
                 let n = f.actions.len();
-                let off = self.lookup(s, n, q);
+                let (off, sum) = self.lookup(s, n, q);
                 f.probs.resize(n, 0.0);
                 self.regret.matching(off, &mut f.probs);
                 let v = if q == player {
@@ -401,7 +538,9 @@ impl<G: Game> Core<G> {
                         let av = if a == i { action_value } else { 0.0 };
                         self.regret.add(off + a, weight * (av - value));
                     }
-                    self.sums.add(off, &f.probs, my_reach / sample_reach);
+                    if let Some(sum) = sum {
+                        self.sums.add(sum, &f.probs, my_reach / sample_reach);
+                    }
                     value
                 } else {
                     let i = w.rng.sample(&f.probs);
@@ -429,7 +568,18 @@ impl<G: Game> Core<G> {
 impl<G: Game> Mccfr<G> {
     pub fn new(game: G, cfg: MccfrConfig) -> Self {
         Self::check(&cfg);
-        Self::from_parts(game, cfg, SharedTable::new())
+        Self::from_parts(game, cfg, Places::Index(SharedTable::new()))
+    }
+
+    /// A solver whose information sets are laid out by `layout` (Pluribus's layout, the
+    /// [`crate::dense`] module): no index, the regret and strategy sum arrays allocated for
+    /// the whole layout up front (untouched pages take no memory), strategy sums only for
+    /// the groups that keep an average. `game` must number its keys as the layout says.
+    /// Where the algorithm is the same, so is the run: on one thread every regret, every
+    /// kept strategy sum and every draw is the bit for bit the index's.
+    pub fn dense(game: G, cfg: MccfrConfig, layout: DenseLayout) -> Self {
+        Self::check(&cfg);
+        Self::from_parts(game, cfg, Places::Dense(layout))
     }
 
     fn check(cfg: &MccfrConfig) {
@@ -456,9 +606,9 @@ impl<G: Game> Mccfr<G> {
         );
     }
 
-    pub(crate) fn from_parts(game: G, cfg: MccfrConfig, table: SharedTable) -> Self {
+    pub(crate) fn from_parts(game: G, cfg: MccfrConfig, places: Places) -> Self {
         Mccfr {
-            core: Core::new(game, cfg, table),
+            core: Core::new(game, cfg, places),
             workers: (0..cfg.threads)
                 .map(|t| Worker::new(Rng::for_thread(cfg.seed, t)))
                 .collect(),
@@ -471,11 +621,11 @@ impl<G: Game> Mccfr<G> {
     /// during the run if the estimates are high enough. Call it before the
     /// first iteration.
     pub fn reserve(&mut self, info_sets: usize, slots: usize) {
-        assert!(
-            self.core.table.len() == 0,
-            "reserve before the first iteration"
-        );
-        self.core.table = SharedTable::with_capacity(info_sets);
+        let Places::Index(table) = &self.core.places else {
+            panic!("the dense layout has its arrays from the start: nothing to reserve");
+        };
+        assert!(table.len() == 0, "reserve before the first iteration");
+        self.core.places = Places::Index(SharedTable::with_capacity(info_sets));
         // Touch the first slot of every segment the arrays will need.
         let mut slot = 0;
         while slot < slots {
@@ -491,6 +641,14 @@ impl<G: Game> Mccfr<G> {
 
     pub fn config(&self) -> &MccfrConfig {
         &self.core.cfg
+    }
+
+    /// The dense layout, if the solver has one ([`Mccfr::dense`]).
+    pub fn dense_layout(&self) -> Option<&DenseLayout> {
+        match &self.core.places {
+            Places::Dense(layout) => Some(layout),
+            Places::Index(_) => None,
+        }
     }
 
     /// Changes how many threads traverse from now on (a run resumed on a
@@ -516,24 +674,32 @@ impl<G: Game> Mccfr<G> {
     /// The information sets seen so far, in key order. Slot `i` of
     /// [`Mccfr::regrets`] and [`Mccfr::strategy_sums`] belongs to the set
     /// whose range holds `i`.
+    ///
+    /// The dense layout keeps no record of which sets were reached: for it, "seen" is every
+    /// set with a regret or strategy sum that is not zero. A set reached whose numbers are
+    /// all still zero is left out, as one never reached (both play uniformly).
     pub fn table(&self) -> InfoTable {
         self.view().0
     }
 
     /// Every regret, in the game's units, laid out as [`Mccfr::table`] says.
     pub fn regrets(&self) -> Vec<f64> {
-        let mut out = Vec::with_capacity(self.core.table.used_slots());
-        for e in self.core.table.sorted() {
+        let mut out = Vec::new();
+        for e in self.sorted() {
             out.extend((0..e.num_actions).map(|i| self.core.regret.get(e.offset + i)));
         }
         out
     }
 
-    /// Every strategy sum, laid out as [`Mccfr::table`] says.
+    /// Every strategy sum, laid out as [`Mccfr::table`] says: zeros where the dense layout
+    /// keeps none.
     pub fn strategy_sums(&self) -> Vec<f64> {
-        let mut out = Vec::with_capacity(self.core.table.used_slots());
-        for e in self.core.table.sorted() {
-            out.extend((0..e.num_actions).map(|i| self.core.sums.get(e.offset + i)));
+        let mut out = Vec::new();
+        for e in self.sorted() {
+            match e.sum {
+                Some(sum) => out.extend((0..e.num_actions).map(|i| self.core.sums.get(sum + i))),
+                None => out.extend(std::iter::repeat_n(0.0, e.num_actions)),
+            }
         }
         out
     }
@@ -542,7 +708,8 @@ impl<G: Game> Mccfr<G> {
     /// in no particular order, with that set's regrets (in the game's units) and strategy
     /// sums. Unlike [`Mccfr::table`], [`Mccfr::regrets`] and [`Mccfr::strategy_sums`] it
     /// copies nothing but one set's numbers at a time, so a big run can be read (to write a
-    /// strategy file, say) without twice its memory.
+    /// strategy file, say) without twice its memory. The strategy sums are empty where the
+    /// dense layout keeps none; "seen" is as [`Mccfr::table`] says.
     pub fn for_each_set(&self, mut f: impl FnMut(InfoKey, &[f64], &[f64])) {
         for part in 0..self.set_parts() {
             self.for_each_set_in(part, &mut f);
@@ -551,7 +718,7 @@ impl<G: Game> Mccfr<G> {
 
     /// How many parts [`Mccfr::for_each_set_in`] splits the information sets into.
     pub fn set_parts(&self) -> usize {
-        self.core.table.parts()
+        self.core.places.parts()
     }
 
     /// [`Mccfr::for_each_set`] for one part of the information sets: the parts
@@ -561,18 +728,49 @@ impl<G: Game> Mccfr<G> {
     pub fn for_each_set_in(&self, part: usize, mut f: impl FnMut(InfoKey, &[f64], &[f64])) {
         let mut regrets = Vec::new();
         let mut sums = Vec::new();
-        self.core.table.for_each_in(part, |e| {
+        self.for_each_seen_in(part, |e| {
             regrets.clear();
             sums.clear();
             regrets.extend((0..e.num_actions).map(|i| self.core.regret.get(e.offset + i)));
-            sums.extend((0..e.num_actions).map(|i| self.core.sums.get(e.offset + i)));
+            if let Some(sum) = e.sum {
+                sums.extend((0..e.num_actions).map(|i| self.core.sums.get(sum + i)));
+            }
             f(e.key, &regrets, &sums);
         });
     }
 
-    /// The table in key order, with each entry of the shared index.
-    fn view(&self) -> (InfoTable, Vec<Entry>) {
-        let entries = self.core.table.sorted();
+    /// The information sets of one part seen so far: all of the index's, the dense
+    /// layout's with a number that is not zero.
+    fn for_each_seen_in(&self, part: usize, mut f: impl FnMut(Slots)) {
+        let dense = matches!(self.core.places, Places::Dense(_));
+        self.core.places.for_each_in(part, |e| {
+            if dense && !self.has_numbers(&e) {
+                return;
+            }
+            f(e);
+        });
+    }
+
+    /// Whether a set has a regret or strategy sum that is not zero.
+    fn has_numbers(&self, e: &Slots) -> bool {
+        (0..e.num_actions).any(|i| self.core.regret.get(e.offset + i) != 0.0)
+            || e.sum
+                .is_some_and(|sum| (0..e.num_actions).any(|i| self.core.sums.get(sum + i) != 0.0))
+    }
+
+    /// Every information set seen so far, in key order.
+    fn sorted(&self) -> Vec<Slots> {
+        let mut all = Vec::new();
+        for part in 0..self.set_parts() {
+            self.for_each_seen_in(part, |e| all.push(e));
+        }
+        all.sort_unstable_by_key(|e| e.key);
+        all
+    }
+
+    /// The table in key order, with each set's slots.
+    fn view(&self) -> (InfoTable, Vec<Slots>) {
+        let entries = self.sorted();
         let mut table = InfoTable::with_capacity(entries.len());
         for e in &entries {
             table.get_or_insert(e.key, e.num_actions, e.player);
@@ -591,16 +789,28 @@ impl<G: Game> Mccfr<G> {
         total
     }
 
-    /// What the tables take.
+    /// What the tables take. For the dense layout: every information set and slot of the
+    /// layout, its records as the index, strategy sums where it keeps them (what is in use is
+    /// what play reached, as the process's resident memory shows).
     pub fn memory(&self) -> Memory {
-        let mut slots = 0;
-        self.core.table.for_each(|e| slots += e.num_actions);
+        let (info_sets, slots, sum_slots) = match &self.core.places {
+            Places::Index(table) => {
+                let mut slots = 0;
+                table.for_each(|e| slots += e.num_actions);
+                (table.len(), slots, slots)
+            }
+            Places::Dense(layout) => (
+                layout.info_sets() as usize,
+                layout.slots() as usize,
+                layout.sum_slots() as usize,
+            ),
+        };
         Memory {
-            info_sets: self.core.table.len(),
+            info_sets,
             slots,
-            index_bytes: self.core.table.index_bytes(),
+            index_bytes: self.core.places.index_bytes(),
             regret_bytes: slots * self.core.regret.bytes_per_slot(),
-            strategy_bytes: slots * 8,
+            strategy_bytes: sum_slots * 8,
             reserved_bytes: self.core.regret.allocated_bytes() + self.core.sums.allocated_bytes(),
         }
     }
@@ -625,9 +835,10 @@ impl<G: Game> Mccfr<G> {
         }
         let k = (t / l.interval) as f64;
         let d = k / (k + 1.0);
-        let used = self.core.table.used_slots();
-        self.core.regret.scale_all(used, d);
-        self.core.sums.scale_all(used, d);
+        self.core.regret.scale_all(self.core.places.used_slots(), d);
+        self.core
+            .sums
+            .scale_all(self.core.places.used_sum_slots(), d);
     }
 
     /// The last iteration that can run before the next discount is due.
@@ -702,7 +913,7 @@ impl<G: Game + Sync> Mccfr<G> {
             });
             // Every number taken up to `end` was run to its end.
             self.iteration = (next.into_inner() - 1).min(end);
-            self.core.table.collect();
+            self.core.places.collect();
             self.discount();
             if halt.into_inner() && self.iteration < until {
                 return true;
@@ -717,33 +928,40 @@ impl<G: Game + Sync> Solver for Mccfr<G> {
     fn iterate(&mut self) {
         self.iteration += 1;
         self.core.traverse(&mut self.workers[0], self.iteration);
-        self.core.table.collect();
+        self.core.places.collect();
         self.discount();
     }
 
     /// `n` more iterations, on as many threads as the configuration says.
     fn run(&mut self, n: u64) {
         self.advance(self.iteration + n, None);
-        self.core.table.collect();
+        self.core.places.collect();
     }
 
     fn iterations(&self) -> u64 {
         self.iteration
     }
 
+    /// The average strategy; where the dense layout keeps no strategy sums, the current
+    /// one (regret matching).
     fn average_policy(&self) -> TabularPolicy {
         let (table, entries) = self.view();
         let mut sums = vec![0.0; table.slots()];
         for (set, e) in table.sets().iter().zip(&entries) {
-            for (i, x) in sums[set.range()].iter_mut().enumerate() {
-                *x = self.core.sums.get(e.offset + i);
+            match e.sum {
+                Some(sum) => {
+                    for (i, x) in sums[set.range()].iter_mut().enumerate() {
+                        *x = self.core.sums.get(sum + i);
+                    }
+                }
+                None => self.core.regret.matching(e.offset, &mut sums[set.range()]),
             }
         }
         TabularPolicy::from_weights(&table, &sums)
     }
 
     fn info_sets(&self) -> usize {
-        self.core.table.len()
+        self.core.places.len()
     }
 
     fn nodes_touched(&self) -> u64 {

@@ -296,3 +296,87 @@ fn runs_are_the_ones_s3a_made() {
         }
     }
 }
+
+/// A decision problem for one player: take the detour A (then X, worth 3, or Y, worth 0) or
+/// stay home with B (worth 1). Information sets: 0 at the start, 1 after A.
+struct Detour;
+
+impl Game for Detour {
+    /// The actions taken (0 or 1 each), and how many.
+    type State = ([u32; 2], usize);
+
+    fn num_players(&self) -> usize {
+        1
+    }
+
+    fn root(&self) -> Self::State {
+        ([0; 2], 0)
+    }
+
+    fn node(&self, s: &Self::State) -> cfr::Node {
+        match s {
+            (_, 0) => cfr::Node::Player(0),
+            ([0, _], 1) => cfr::Node::Player(0),
+            _ => cfr::Node::Terminal,
+        }
+    }
+
+    fn chance_outcomes(&self, _: &Self::State, _: &mut Vec<(cfr::Action, f64)>) {
+        unreachable!("no chance node")
+    }
+
+    fn legal_actions(&self, _: &Self::State, out: &mut Vec<cfr::Action>) {
+        out.extend([0, 1]);
+    }
+
+    fn apply(&self, s: &mut Self::State, a: cfr::Action) {
+        s.0[s.1] = a;
+        s.1 += 1;
+    }
+
+    fn info_key(&self, s: &Self::State) -> InfoKey {
+        s.1 as InfoKey
+    }
+
+    fn utility(&self, s: &Self::State, _: usize) -> f64 {
+        match s.0 {
+            [1, _] => 1.0,
+            [0, 0] => 3.0,
+            _ => 0.0,
+        }
+    }
+}
+
+#[test]
+fn a_lone_player_accumulates_its_own_average_weighted_by_its_reach() {
+    // Before the fix nobody else traversed, so both averages stayed uniform.
+    let close = |got: [f64; 2], want: [f64; 2]| {
+        assert!(
+            (got[0] - want[0]).abs() < 1e-12 && (got[1] - want[1]).abs() < 1e-12,
+            "{got:?} against {want:?}"
+        );
+    };
+    for threads in [1, 2] {
+        let mut s = BatchedMccfr::new(Detour, BatchConfig::new(1).batch(1).threads(threads));
+        s.run(2);
+        let (mut start, mut after_a) = ([0.0; 2], [0.0; 2]);
+        s.average(0, &mut start);
+        s.average(1, &mut after_a);
+        // Iteration 1 (weight 1) plays uniformly: the start adds (0.5, 0.5), and after A,
+        // reached half the time, (0.25, 0.25). Its regrets: (0.25, -0.25) at the start (A is
+        // worth 1.5, B 1), (1.5, -1.5) after A. Iteration 2 (weight 2) plays A then X,
+        // reached always: (2, 0) at both.
+        close(start, [2.5 / 3.0, 0.5 / 3.0]);
+        close(after_a, [2.25 / 2.5, 0.25 / 2.5]);
+    }
+    // Over many iterations the average takes the detour and X.
+    let mut s = BatchedMccfr::new(Detour, BatchConfig::new(1).batch(16));
+    s.run(4_096);
+    let (mut start, mut after_a) = ([0.0; 2], [0.0; 2]);
+    s.average(0, &mut start);
+    s.average(1, &mut after_a);
+    assert!(
+        start[0] > 0.99 && after_a[0] > 0.99,
+        "{start:?} {after_a:?}"
+    );
+}

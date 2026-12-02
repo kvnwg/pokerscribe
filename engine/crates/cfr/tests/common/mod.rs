@@ -202,3 +202,145 @@ impl Drop for TempDir {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
+
+/// Which groups of a [`Densified`] game keep an average.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Averages {
+    /// Every group: the algorithm of the index, so the same run.
+    All,
+    /// Only the sets before the first chance node after a decision (the first betting
+    /// round), as Pluribus kept them.
+    FirstRound,
+}
+
+/// A game with its information sets numbered as [`cfr::DenseLayout`] wants them: the whole
+/// tree is walked, the sets grouped by (first round or not, player, actions), each group's
+/// members in key order, and keys renumbered `member * groups + group`. Everything else is
+/// the inner game's, draws included, so a run of it is the inner game's run with other keys.
+pub struct Densified<G: cfr::Game> {
+    pub inner: G,
+    /// Inner key to dense key.
+    pub keys: std::collections::HashMap<cfr::InfoKey, cfr::InfoKey>,
+    /// Inner keys of the first round.
+    pub first_round: std::collections::HashSet<cfr::InfoKey>,
+    pub groups: Vec<cfr::DenseGroup>,
+}
+
+impl<G: cfr::Game> Densified<G> {
+    /// `extra` groups go after the game's own: sets no play reaches.
+    pub fn new(inner: G, averages: Averages, extra: &[cfr::DenseGroup]) -> Self {
+        use std::collections::{BTreeMap, BTreeSet};
+        let mut found: BTreeMap<(bool, usize, usize), BTreeSet<cfr::InfoKey>> = BTreeMap::new();
+        fn walk<G: cfr::Game>(
+            g: &G,
+            s: &G::State,
+            decided: bool,
+            later: bool,
+            found: &mut BTreeMap<(bool, usize, usize), BTreeSet<cfr::InfoKey>>,
+        ) {
+            match g.node(s) {
+                cfr::Node::Terminal => {}
+                cfr::Node::Chance => {
+                    let mut out = Vec::new();
+                    g.chance_outcomes(s, &mut out);
+                    for (a, _) in out {
+                        walk(g, &cfr::child(g, s, a), decided, later || decided, found);
+                    }
+                }
+                cfr::Node::Player(p) => {
+                    let mut actions = Vec::new();
+                    g.legal_actions(s, &mut actions);
+                    found
+                        .entry((later, p, actions.len()))
+                        .or_default()
+                        .insert(g.info_key(s));
+                    for a in actions {
+                        walk(g, &cfr::child(g, s, a), true, later, found);
+                    }
+                }
+            }
+        }
+        walk(&inner, &inner.root(), false, false, &mut found);
+        let total = (found.len() + extra.len()) as u64;
+        let mut keys = std::collections::HashMap::new();
+        let mut first_round = std::collections::HashSet::new();
+        let mut groups = Vec::new();
+        for (g, ((later, player, actions), members)) in found.into_iter().enumerate() {
+            for (m, &key) in members.iter().enumerate() {
+                keys.insert(key, m as u64 * total + g as u64);
+                if !later {
+                    first_round.insert(key);
+                }
+            }
+            groups.push(cfr::DenseGroup {
+                sets: members.len() as u64,
+                actions,
+                player,
+                average: averages == Averages::All || !later,
+            });
+        }
+        groups.extend_from_slice(extra);
+        Densified {
+            inner,
+            keys,
+            first_round,
+            groups,
+        }
+    }
+
+    pub fn layout(&self) -> cfr::DenseLayout {
+        cfr::DenseLayout::new(self.groups.iter().copied())
+    }
+}
+
+impl<G: cfr::Game> cfr::Game for Densified<G> {
+    type State = G::State;
+    fn num_players(&self) -> usize {
+        self.inner.num_players()
+    }
+    fn root(&self) -> G::State {
+        self.inner.root()
+    }
+    fn node(&self, s: &G::State) -> cfr::Node {
+        self.inner.node(s)
+    }
+    fn chance_outcomes(&self, s: &G::State, out: &mut Vec<(cfr::Action, f64)>) {
+        self.inner.chance_outcomes(s, out)
+    }
+    fn legal_actions(&self, s: &G::State, out: &mut Vec<cfr::Action>) {
+        self.inner.legal_actions(s, out)
+    }
+    fn apply(&self, s: &mut G::State, a: cfr::Action) {
+        self.inner.apply(s, a)
+    }
+    fn info_key(&self, s: &G::State) -> cfr::InfoKey {
+        self.keys[&self.inner.info_key(s)]
+    }
+    fn utility(&self, s: &G::State, player: usize) -> f64 {
+        self.inner.utility(s, player)
+    }
+    fn sample_chance(
+        &self,
+        s: &G::State,
+        rng: &mut cfr::Rng,
+        scratch: &mut Vec<(cfr::Action, f64)>,
+    ) -> cfr::Action {
+        self.inner.sample_chance(s, rng, scratch)
+    }
+    fn prune_exempt(&self, s: &G::State) -> bool {
+        self.inner.prune_exempt(s)
+    }
+}
+
+/// Each information set's regrets and strategy sums as raw bits, by key: what
+/// [`cfr::Mccfr::for_each_set`] gives (no sums where the dense layout keeps none).
+pub fn numbers<G: cfr::Game + Sync>(
+    solver: &cfr::Mccfr<G>,
+) -> std::collections::HashMap<cfr::InfoKey, (Vec<u64>, Vec<u64>)> {
+    let mut out = std::collections::HashMap::new();
+    solver.for_each_set(|key, r, s| {
+        let bits = |x: &[f64]| x.iter().map(|v| v.to_bits()).collect::<Vec<u64>>();
+        assert!(out.insert(key, (bits(r), bits(s))).is_none(), "{key} twice");
+    });
+    out
+}
