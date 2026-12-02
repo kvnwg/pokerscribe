@@ -182,7 +182,7 @@ class MatchReport:
 
 class Strategy:
     """A Rust strategy asked for its chances: "blueprint:<file>" (heads-up or table, with
-    "?tables=<dir>", "&read=never-all-in" for a table file's read rules, and "?map=1" or
+    "?tables=<dir>", "&read=never-all-in+last-node" for a table file's read rules, and "?map=1" or
     "&map=1" to memory-map the file: the same play) or one of LBR's chumps ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random")."""
     def __init__(self, name: str) -> None: ...
     @property

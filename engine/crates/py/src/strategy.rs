@@ -74,7 +74,7 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
 ///
 /// Strategy(name): "blueprint:<file>" (a heads-up or a table strategy file, with
 /// "?tables=<dir>" for the bucket tables as in run_match, "&read=<rules>" for a table file's
-/// read rules (ROADMAP 4.1 item 2, e.g. never-all-in), and "?map=1" or "&map=1" to
+/// read rules (ROADMAP 4.1 item 2: never-all-in, last-node), and "?map=1" or "&map=1" to
 /// memory-map the file rather than read it: the same play), or one of LBR's chumps
 /// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random").
 /// probabilities(state) gives its chances for the player to act. It sees what that player

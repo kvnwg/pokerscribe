@@ -98,7 +98,7 @@ def lbr6_opponent(agent: str):
         # lbr6 memory-maps a strategy file by default (the same play bit for bit, blueprint::Load):
         # the arena's "?map=1" and "&map=1" have nothing to add.
         rest = re.sub(r"[?&]map=[^?&]*$", "", rest)
-        # Read rules (blueprint::ReadRules, "&read=never-all-in") go with the file, as lbr6 reads them.
+        # Read rules (blueprint::ReadRules, "&read=never-all-in+last-node") go with the file, as lbr6 reads them.
         read = re.search(r"[?&]read=([^?&]*)$", rest)
         if read:
             rest = rest[:read.start()]

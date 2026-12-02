@@ -154,6 +154,8 @@ def test_the_battery_names_the_agent_as_lbr6_does_or_says_why_it_cant(tools):
         ("blueprint:six.bps?read=never-all-in", "t"), None)
     assert battery.lbr6_opponent("blueprint:six.bps?read=never-all-in") == (
         ("blueprint:six.bps?read=never-all-in", None), None)
+    assert battery.lbr6_opponent("blueprint:six.bps?read=never-all-in+last-node&map=1") == (
+        ("blueprint:six.bps?read=never-all-in+last-node", None), None)
     assert battery.lbr6_opponent("lbr-call-or-raise") == (("call-or-raise", None), None)
     assert battery.lbr6_opponent("tag") == (("agent:tag", None), None)
     assert battery.lbr6_opponent("call") == (("agent:call", None), None)  # the arena's bot, as b0_arena seats it

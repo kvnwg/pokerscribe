@@ -8,12 +8,18 @@
 //!   else: until the first such raise the two readings are the same, and where they stay the
 //!   same play is the same, bit for bit. With it no such raise is ever read as the all-in, a
 //!   real all-in still is, and play and the range reading agree.
-//! - Names: `ReadRules::parse`, `name` and `split` (`FILE?read=never-all-in`), as the agents'
-//!   names, `table-match` and `lbr6` write them.
+//! - `last_node` (item 2b) changes play only where the abstract game can't follow the hand:
+//!   on the tree play is the default's, bit for bit; off it, a seat that acted on the tree
+//!   plays the stored strategy of the last decision point where it did (found here by walking
+//!   the reading's line through the tree), for its bucket on that point's street, each action
+//!   carried over by kind; a seat that never acted on the tree checks or calls as before. The
+//!   range readings are play's own numbers.
+//! - Names: `ReadRules::parse`, `name` and `split` (`FILE?read=never-all-in+last-node`), as
+//!   the agents' names, `table-match` and `lbr6` write them.
 
 mod common;
 
-use abstract_game::{table_root_with_ante, TableNext};
+use abstract_game::{table_root_with_ante, Bucketer, TableNext};
 use blueprint::{ReadRules, TableBlueprint};
 use cfr::Rng;
 use common::{deal, real_table, table_play, table_trained, Category};
@@ -22,14 +28,39 @@ use nlhe::{Action, Card, State};
 
 #[test]
 fn rules_are_named_and_split_from_a_file_name() {
-    assert_eq!(ReadRules::default(), ReadRules { never_all_in: false });
-    let on = ReadRules { never_all_in: true };
+    assert_eq!(
+        ReadRules::default(),
+        ReadRules {
+            never_all_in: false,
+            last_node: false
+        }
+    );
+    let on = ReadRules {
+        never_all_in: true,
+        ..ReadRules::default()
+    };
+    let last = ReadRules {
+        last_node: true,
+        ..ReadRules::default()
+    };
+    let both = ReadRules {
+        never_all_in: true,
+        last_node: true,
+    };
     assert_eq!(ReadRules::parse("never-all-in").unwrap(), on);
+    assert_eq!(ReadRules::parse("last-node").unwrap(), last);
+    assert_eq!(ReadRules::parse("last-node+never-all-in").unwrap(), both);
     assert_eq!(ReadRules::parse("none").unwrap(), ReadRules::default());
-    assert_eq!(ReadRules::parse(&on.name()).unwrap(), on);
+    for r in [on, last, both, ReadRules::default()] {
+        assert_eq!(ReadRules::parse(&r.name()).unwrap(), r);
+    }
+    assert_eq!(both.name(), "never-all-in+last-node");
     assert_eq!(ReadRules::default().name(), "none");
-    assert!(ReadRules::parse("all-in").unwrap_err().contains("never-all-in"));
+    let e = ReadRules::parse("all-in").unwrap_err();
+    assert!(e.contains("never-all-in") && e.contains("last-node"), "{e}");
     assert!(ReadRules::parse("").is_err());
+    assert!(ReadRules::parse("never-all-in+").is_err());
+    assert!(ReadRules::parse("never-all-in,last-node").is_err());
     assert_eq!(ReadRules::split("six.bps").unwrap(), ("six.bps", ReadRules::default()));
     assert_eq!(
         ReadRules::split("six.bps?read=never-all-in").unwrap(),
@@ -45,6 +76,10 @@ fn rules_are_named_and_split_from_a_file_name() {
         ("six.bps?tables=k200", ReadRules::default())
     );
     assert!(ReadRules::split("six.bps?read=sometimes").is_err());
+    assert_eq!(
+        ReadRules::split("six.bps?tables=k200&read=never-all-in+last-node").unwrap(),
+        ("six.bps?tables=k200", both)
+    );
 }
 
 /// A random legal action, with raises of any size: the minimum, all in, or anything between.
@@ -108,7 +143,10 @@ fn never_all_in_changes_the_reading_only_where_a_raise_was_read_as_all_in() {
     let stack_bb = 40;
     let solver = table_trained(n, stack_bb, if cfg!(debug_assertions) { 300 } else { 3_000 });
     let default = table_play(&solver);
-    let on = table_play(&solver).with_read_rules(ReadRules { never_all_in: true });
+    let on = table_play(&solver).with_read_rules(ReadRules {
+        never_all_in: true,
+        ..ReadRules::default()
+    });
     assert_eq!(default.read_rules(), ReadRules::default());
     let mut rng = Rng::new(17);
     let (mut same, mut changed, mut real_all_ins) = (0, 0, 0);
@@ -188,4 +226,139 @@ fn never_all_in_changes_the_reading_only_where_a_raise_was_read_as_all_in() {
     }
     assert!(same > 1_000 && changed > 50, "{same} {changed}");
     assert!(real_all_ins > 50, "{real_all_ins}");
+}
+
+/// The last decision point where each abstract seat acted, walking the reading's abstract
+/// line through the tree: each step of the line, and where the line stops at a decision
+/// point the real hand's next move if its seat is that point's (its action the tree couldn't
+/// read).
+fn last_nodes(
+    bp: &TableBlueprint<Category>,
+    line: &[(usize, Action)],
+    real: &State,
+) -> Vec<Option<u32>> {
+    let tree = bp.game().tree();
+    let n = bp.game().players();
+    let mut last = vec![None; n];
+    let mut node = Some(0u32);
+    for &(seat, a) in line {
+        let at = node.unwrap();
+        assert_eq!(tree.node(at).player as usize, seat);
+        last[seat] = Some(at);
+        let j = tree.actions(at).position(|x| x == a).unwrap();
+        node = match tree.next(at, j) {
+            TableNext::Node(next) => Some(next),
+            TableNext::End(_) => None,
+        };
+    }
+    if let (Some(at), Some(m)) = (node, real.history().get(line.len())) {
+        let seat = (m.seat as usize + n - real.button()) % n;
+        if tree.node(at).player as usize == seat {
+            last[seat] = Some(at);
+        }
+    }
+    last
+}
+
+#[test]
+fn last_node_plays_the_seats_last_decision_point_off_the_tree_and_nothing_else_changes() {
+    let n = 3;
+    let stack_bb = 40;
+    let solver = table_trained(n, stack_bb, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let default = table_play(&solver);
+    let on = table_play(&solver).with_read_rules(ReadRules {
+        last_node: true,
+        ..ReadRules::default()
+    });
+    let tree = on.game().tree();
+    let mut rng = Rng::new(29);
+    let (mut on_tree, mut fallbacks, mut never_acted, mut folds_to_bets) = (0, 0, 0, 0);
+    for hand in 0..400 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+        let stack = [4_000, 6_000][hand % 2];
+        let button = hand % n;
+        let mut real = real_table(stack, button, &hole, board);
+        while let Some(seat) = real.current_player() {
+            let public = PublicState::new(&real);
+            let mine = hole[(seat + n - button) % n];
+            let (a, b) = (probs_of(&default, &real, mine), probs_of(&on, &real, mine));
+            let legal = real.legal_actions();
+            let (node, line) = default.reading(&public);
+            assert_eq!(on.reading(&public), (node, line.clone()));
+            let expected = if node.is_some() {
+                None
+            } else {
+                last_nodes(&on, &line, &real)[(seat + n - button) % n]
+            };
+            assert_eq!(on.fallback_point(&public), expected, "{line:?}");
+            match (node, expected) {
+                (Some(_), _) => {
+                    // On the tree: the default's play, bit for bit.
+                    assert_eq!(a.as_slice(), b.as_slice());
+                    on_tree += 1;
+                }
+                (None, None) => {
+                    // A seat that never acted on the tree checks or calls, as by default.
+                    assert_eq!(a.as_slice(), b.as_slice());
+                    never_acted += 1;
+                }
+                (None, Some(at)) => {
+                    // The last decision point's strategy, for the hand's bucket on its
+                    // street, carried over by kind.
+                    assert_eq!(tree.node(at).player as usize, (seat + n - button) % n);
+                    let shown = tree.node(at).street.board_len();
+                    let bucket = on.game().bucketer().bucket(mine, &public.board()[..shown]);
+                    let sigma = on.strategy(at, bucket);
+                    let (mut fold, mut raise) = (0.0, 0.0);
+                    for (k, x) in tree.actions(at).enumerate() {
+                        match x {
+                            Action::Fold if legal.fold => fold += sigma[k],
+                            Action::RaiseTo(_) if legal.raise.is_some() => raise += sigma[k],
+                            _ => {}
+                        }
+                    }
+                    let (mut got_fold, mut got_raise, mut total) = (0.0, 0.0, 0.0);
+                    for &(x, p) in b.as_slice() {
+                        let ok = match x {
+                            Action::Fold => legal.fold,
+                            Action::Check => legal.check,
+                            Action::Call => legal.call.is_some(),
+                            Action::RaiseTo(to) => {
+                                legal.raise.is_some_and(|r| r.min_to <= to && to <= r.max_to)
+                            }
+                        };
+                        assert!(ok, "{x:?}");
+                        match x {
+                            Action::Fold => got_fold += p,
+                            Action::RaiseTo(_) => got_raise += p,
+                            _ => {}
+                        }
+                        total += p;
+                    }
+                    assert!((total - 1.0).abs() < 1e-9);
+                    assert!((got_fold - fold).abs() < 1e-9, "{got_fold} {fold}");
+                    assert!((got_raise - raise).abs() < 1e-9, "{got_raise} {raise}");
+                    if legal.fold && got_fold > 0.0 {
+                        folds_to_bets += 1;
+                    }
+                    // The range readings are play's numbers.
+                    for &(x, p) in b.as_slice() {
+                        let mut range = [0.0];
+                        on.action_prob_for_range(&public, x, &[mine], &mut range);
+                        assert!((range[0] - p).abs() < 1e-12, "{x:?}");
+                        on.mapped_action_prob_for_range(&public, x, &[mine], &mut range);
+                        assert!((range[0] - p).abs() < 1e-12, "{x:?}");
+                    }
+                    fallbacks += 1;
+                }
+            }
+            let action = random_action(&real, &mut rng);
+            real.apply(action).unwrap();
+        }
+    }
+    assert!(on_tree > 1_000 && fallbacks > 100, "{on_tree} {fallbacks}");
+    assert!(folds_to_bets > 20, "{folds_to_bets}");
+    eprintln!("on the tree {on_tree}, last node {fallbacks}, never acted {never_acted}");
 }

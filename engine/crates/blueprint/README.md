@@ -411,8 +411,15 @@ the gate: `docs/research/runs/phase8/README.md`.
   each off by default): `never_all_in` (2a, G4's counterfactual) never reads a raise that
   isn't all in as the menu's all-in where the node has another raise: the mapping chooses
   among the other raises instead. A real all-in is still the menu's all-in, and a node whose
-  only raise is all in (every multiway raise in `six-lean`) still reads any raise as it. By
-  name: `FILE?read=never-all-in` in `table-match`, `lbr6` and the Python bindings.
+  only raise is all in (every multiway raise in `six-lean`) still reads any raise as it.
+  `last_node` (2b): where the abstract game can't follow, the seat to act plays the stored
+  strategy of the last decision point of the tree where it acted (the one where its own
+  action left the tree included), for its bucket on that point's street, each action carried
+  over by kind (a fold stays a fold, or a check with nothing to call; a raise the same share
+  of the real pot; all in stays all in), instead of checking or calling; a seat that never
+  acted on the tree still checks or calls (`fallback_point` names the point). By name:
+  `FILE?read=never-all-in`, `last-node` or both joined by `+`, in `table-match`, `lbr6` and
+  the Python bindings.
   For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
   real action for a list of hands: exact for an action the node plays (as
   `action_prob_for_range`), and for any other the node's reading of it in play averaged over
@@ -565,7 +572,11 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   differently, the reading, the node and play are the default's bit for bit; that first
   difference is always a raise that isn't all in, read as the menu's all-in by default at a
   node with another raise; with the rule no such raise is ever read as the all-in, a real
-  all-in still is, and the range reading is play's own number.
+  all-in still is, and the range reading is play's own number. `last_node` on the same
+  table: on the tree play is the default's bit for bit; off it the point played is the
+  seat's last on the tree (found by walking the reading's line through the tree), and play
+  is that point's strategy for the bucket on its street, carried over by kind (the fold and
+  raise shares checked), every action legal; the range readings are play's numbers.
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3

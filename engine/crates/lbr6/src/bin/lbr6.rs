@@ -15,8 +15,9 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
 
   --against SPEC     The opponents: one for every seat, or one per place clockwise from LBR6.
                      blueprint:FILE[?read=RULES] (a table strategy file; a lab file needs
-                     lab.json beside it; RULES the blueprint's reading of raises, ROADMAP 4.1
-                     item 2: never-all-in), fold, call, jam, min-raise, call-or-raise, random,
+                     lab.json beside it; RULES the blueprint's play-time rules, ROADMAP 4.1
+                     item 2: never-all-in, last-node, or both joined by +), fold, call, jam,
+                     min-raise, call-or-raise, random,
                      overfold:FOLD[:THRESHOLD], agent:NAME (an arena bot read through its
                      agent interface: tag, tag-loose, mixed, mixed-loose, ...).
   --settings NAME    fcpa6 (default: --play before the flop, then fold, call, pot or all in),
