@@ -180,9 +180,20 @@ fn run_build(a: &HashMap<String, String>) {
     let quotas = parse_quotas(get(a, "quotas")).unwrap_or_else(|e| fail(&e));
     let tries = num(a, "tries", 40usize);
     let settings = settings(a);
+    let out_dir = PathBuf::from(get(a, "out"));
+    std::fs::create_dir_all(&out_dir).unwrap_or_else(|e| fail(&e.to_string()));
     let t0 = Instant::now();
     let (spots, strata) = build(&candidates, &quotas, tries, &settings, |spot, res| {
         let r = spot.reference.as_ref();
+        // Each kept spot is written as it is found, so a long build that stops keeps them;
+        // the index is written at the end.
+        if let (Ok(loss), Some(r)) = (res, r) {
+            if loss.over(r) && !loss.marginal(r) {
+                let text = serde_json::to_string(spot).expect("a spot serializes");
+                std::fs::write(out_dir.join(format!("{}.json", spot.id)), text + "\n")
+                    .unwrap_or_else(|e| fail(&e.to_string()));
+            }
+        }
         match res {
             Ok(loss) => eprintln!(
                 "{:>7.1} s  {}  {} {:>5.1} s  teacher {:.3}%  drift {:.3}%  tolerance {:.2}%  recorded loss {:.2}%{}",
@@ -215,7 +226,7 @@ fn run_build(a: &HashMap<String, String>) {
             .join(","),
         get(a, "quotas")
     );
-    save(Path::new(get(a, "out")), &spots, &strata, &made).unwrap_or_else(|e| fail(&e));
+    save(&out_dir, &spots, &strata, &made).unwrap_or_else(|e| fail(&e));
     for st in &strata {
         eprintln!(
             "{}: {} candidates, {} solved, {} failed, {} over tolerance ({} marginal), kept {} of {}",
