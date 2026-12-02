@@ -1,0 +1,352 @@
+{
+ "checks": {
+  "f16": {
+   "blueprint": null,
+   "deals": null,
+   "error": null,
+   "lbr": null,
+   "main": null,
+   "passes": false,
+   "repeat": null
+  },
+  "fingerprint": "52c91479e501991f",
+  "layout": {
+   "bench_peak_resident_bytes": 24199503872,
+   "bit_identical": true,
+   "files": {
+    "bench.json": {
+     "bit_identical": true,
+     "differences": [],
+     "same": true
+    },
+    "match-01.json": {
+     "bit_identical": true,
+     "differences": [],
+     "same": true
+    },
+    "pilot.json": {
+     "bit_identical": true,
+     "differences": [],
+     "same": true
+    }
+   },
+   "leaf_values": "f32",
+   "passes": true,
+   "rule": "same_play",
+   "times": {
+    "bench_seconds": {
+     "check": 626.037041421,
+     "faster": 1.2429317508765838,
+     "gate": 778.121316007
+    },
+    "flop": {
+     "decision_ms_max": {
+      "check": 2649.874425,
+      "faster": 2.2367296057812247,
+      "gate": 5927.052578
+     },
+     "decision_ms_p50": {
+      "check": 682.605966,
+      "faster": 2.3195347343331014,
+      "gate": 1583.328248
+     },
+     "decision_ms_p95": {
+      "check": 1925.505813,
+      "faster": 2.333571698752384,
+      "gate": 4493.3058710000005
+     }
+    },
+    "match-01.json hands_per_second": {
+     "check": 3.49642348299762,
+     "faster": 1.1253659674150516,
+     "gate": 3.10692128981726
+    },
+    "pilot.json hands_per_second": {
+     "check": 3.972730048551822,
+     "faster": 1.1544226568176608,
+     "gate": 3.4413133050448335
+    },
+    "river": {
+     "decision_ms_max": {
+      "check": 721.370584,
+      "faster": 1.0033311408217886,
+      "gate": 723.773571
+     },
+     "decision_ms_p50": {
+      "check": 118.43587099999999,
+      "faster": 1.0108841349256426,
+      "gate": 119.724943
+     },
+     "decision_ms_p95": {
+      "check": 422.62302800000003,
+      "faster": 0.998875267156526,
+      "gate": 422.14769
+     }
+    },
+    "turn": {
+     "decision_ms_max": {
+      "check": 14212.125396,
+      "faster": 1.0387224226965301,
+      "gate": 14762.453323000002
+     },
+     "decision_ms_p50": {
+      "check": 4738.451041,
+      "faster": 1.0305751129950314,
+      "gate": 4883.329717
+     },
+     "decision_ms_p95": {
+      "check": 13057.884463,
+      "faster": 1.0343963296101035,
+      "gate": 13507.027761
+     }
+    }
+   }
+  },
+  "no_harm_rule": "same_play",
+  "phase7_lbr_differences": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "preflop": {
+   "lbr": {
+    "a_bb_per_100": 174.10629999999998,
+    "a_minus_b": -60.764649999999996,
+    "b_bb_per_100": 234.87095,
+    "runs": 20,
+    "se": 39.929016616342594,
+    "z": -1.5218168427200776
+   },
+   "no_harm": true,
+   "no_harm_bit_identical": true,
+   "passes": false,
+   "repeat": null
+  },
+  "reproduced": true,
+  "reproduced_bit_for_bit": true,
+  "slumbot_agent": [
+   "--leaf-choice",
+   "both",
+   "--play",
+   "average",
+   "--flop-iterations",
+   "400",
+   "--turn-iterations",
+   "300",
+   "--river-iterations",
+   "1000",
+   "--prune",
+   "0.001"
+  ],
+  "slumbot_slots": []
+ },
+ "differences": [],
+ "slumbot": {
+  "ahead": false,
+  "chosen": "equity",
+  "counts": {
+   "main": {
+    "aborted": 0,
+    "cut_off": 0,
+    "outages": 0
+   },
+   "pilot": {
+    "aborted": 0,
+    "cut_off": 0,
+    "outages": 0
+   }
+  },
+  "decides": {
+   "ahead": false,
+   "bb_per_100": 12.51151186868687,
+   "measure": "equity",
+   "pass_if_z_above": -2.5,
+   "passes": true,
+   "se": 8.389080679773615,
+   "z": 1.4914044036854468
+  },
+  "detectable_edge_bb_per_100": 20.972701699434037,
+  "finished": true,
+  "fixed_actions": {},
+  "hands": 40000,
+  "main": {
+   "baseline": {
+    "BB": {
+     "bb_per_100": 0.2580999999999999,
+     "hands": 20000,
+     "sd_per_hand_bb": 18.141893052617625,
+     "se": 12.828255601067037
+    },
+    "SB": {
+     "bb_per_100": 6.22865,
+     "hands": 20000,
+     "sd_per_hand_bb": 18.56896328438372,
+     "se": 13.130239857991754
+    },
+    "bb_per_100": 3.243375,
+    "hands": 40000,
+    "measure": "baseline",
+    "missing": 0,
+    "sd_per_hand_bb": 18.356670190824453,
+    "se": 9.178335095412226,
+    "z": 0.35337291200243875
+   },
+   "baseline_equity": {
+    "BB": {
+     "bb_per_100": 4.103434343434343,
+     "hands": 20000,
+     "sd_per_hand_bb": 17.603735752466182,
+     "se": 12.447720924784907
+    },
+    "SB": {
+     "bb_per_100": 8.544589393939395,
+     "hands": 20000,
+     "sd_per_hand_bb": 18.091470219614422,
+     "se": 12.792601273923834
+    },
+    "bb_per_100": 6.324011868686869,
+    "hands": 40000,
+    "measure": "baseline_equity",
+    "missing": 0,
+    "sd_per_hand_bb": 17.849268992732608,
+    "se": 8.924634496366304,
+    "z": 0.7086017776147261
+   },
+   "equity": {
+    "BB": {
+     "bb_per_100": -14.959065656565656,
+     "hands": 20000,
+     "sd_per_hand_bb": 16.28371412163711,
+     "se": 11.514324678312747
+    },
+    "SB": {
+     "bb_per_100": 39.9820893939394,
+     "hands": 20000,
+     "sd_per_hand_bb": 17.258448702557356,
+     "se": 12.203566110338478
+    },
+    "bb_per_100": 12.51151186868687,
+    "hands": 40000,
+    "measure": "equity",
+    "missing": 0,
+    "sd_per_hand_bb": 16.77816135954723,
+    "se": 8.389080679773615,
+    "z": 1.4914044036854468
+   },
+   "raw": {
+    "BB": {
+     "bb_per_100": -18.8044,
+     "hands": 20000,
+     "sd_per_hand_bb": 18.0557159973808,
+     "se": 12.76731922092639
+    },
+    "SB": {
+     "bb_per_100": 37.66615,
+     "hands": 20000,
+     "sd_per_hand_bb": 18.534508632816,
+     "se": 13.105876740224799
+    },
+    "bb_per_100": 9.430875,
+    "hands": 40000,
+    "measure": "raw",
+    "missing": 0,
+    "sd_per_hand_bb": 18.296678529694994,
+    "se": 9.148339264847497,
+    "z": 1.0308838278700647
+   }
+  },
+  "pilot": {
+   "baseline": {
+    "BB": {
+     "bb_per_100": -101.13700000000001,
+     "hands": 1000,
+     "sd_per_hand_bb": 20.50273759945662,
+     "se": 64.83534908305593
+    },
+    "SB": {
+     "bb_per_100": -77.654,
+     "hands": 1000,
+     "sd_per_hand_bb": 20.946079735470423,
+     "se": 66.23732001558372
+    },
+    "bb_per_100": -89.3955,
+    "hands": 2000,
+    "measure": "baseline",
+    "missing": 0,
+    "sd_per_hand_bb": 20.72559414536598,
+    "se": 46.343837383109985,
+    "z": -1.9289619731097234
+   },
+   "baseline_equity": {
+    "BB": {
+     "bb_per_100": -128.52409090909092,
+     "hands": 1000,
+     "sd_per_hand_bb": 20.012962255892152,
+     "se": 63.28654345560073
+    },
+    "SB": {
+     "bb_per_100": -72.23985858585858,
+     "hands": 1000,
+     "sd_per_hand_bb": 20.552951635226155,
+     "se": 64.99413980659683
+    },
+    "bb_per_100": -100.38197474747474,
+    "hands": 2000,
+    "measure": "baseline_equity",
+    "missing": 0,
+    "sd_per_hand_bb": 20.28475387052687,
+    "se": 45.358088561350044,
+    "z": -2.2130997564348633
+   },
+   "equity": {
+    "BB": {
+     "bb_per_100": -47.27409090909091,
+     "hands": 1000,
+     "sd_per_hand_bb": 18.407432325116016,
+     "se": 58.209412022775666
+    },
+    "SB": {
+     "bb_per_100": -48.38985858585858,
+     "hands": 1000,
+     "sd_per_hand_bb": 20.365682803951287,
+     "se": 64.40194376501049
+    },
+    "bb_per_100": -47.831974747474746,
+    "hands": 2000,
+    "measure": "equity",
+    "missing": 0,
+    "sd_per_hand_bb": 19.41126735783735,
+    "se": 43.404913341547044,
+    "z": -1.1019944763186553
+   },
+   "raw": {
+    "BB": {
+     "bb_per_100": -19.887000000000004,
+     "hands": 1000,
+     "sd_per_hand_bb": 21.01183080688013,
+     "se": 66.44524315983477
+    },
+    "SB": {
+     "bb_per_100": -53.803999999999995,
+     "hands": 1000,
+     "sd_per_hand_bb": 20.836597110313804,
+     "se": 65.89110555587436
+    },
+    "bb_per_100": -36.8455,
+    "hands": 2000,
+    "measure": "raw",
+    "missing": 0,
+    "sd_per_hand_bb": 20.924397398664734,
+    "se": 46.788374971634106,
+    "z": -0.7874926201719537
+   }
+  }
+ }
+}

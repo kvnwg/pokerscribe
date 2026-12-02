@@ -1,0 +1,12 @@
+{
+ "decides": {
+  "ahead": false,
+  "bb_per_100": 12.511511868686842,
+  "measure": "equity",
+  "pass_if_z_above": -2.5,
+  "passes": true,
+  "se": 8.389080679773416,
+  "z": 1.4914044036854788
+ },
+ "end": "match played"
+}

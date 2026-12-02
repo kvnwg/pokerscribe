@@ -5777,6 +5777,50 @@ way: the batched MCCFR bug fixed in PR #133.
 **Next, not run**: the same harvest and build with Mark 3's file (about 2 hours here), then
 `bank check` on Mark 3 and on S1a's repaired R0.
 
+## Phase 7: the Slumbot match, the result (2 Dec 2026)
+
+The gate's second condition (plan: "Phase 7: the Slumbot match and the bundled checks, the plan
+(29 Nov 2026)"). Run on c4a-highmem-8 Spot, 42,000 hands (2,000 pilot, seed 9100; 40,000 match,
+seed 9101), ended 2 Dec 2026 12:24 UTC, about $18.91 against the $35 cap, 0 restarts.
+`slumbot_gate.py` reread every decision from the downloaded files (the checks run's 82 files
+unchanged from `results/checks/`) and found no differences (exit 0). No `"token"` field in any
+hand log.
+
+- Pilot: SE by measure raw 46.79, equity 43.40, baseline 46.34, baseline plus equity 45.36;
+  chosen **equity**.
+- Match, 40,000 of 40,000 hands, 0 aborted, 0 cut off, 0 outages; showdown checks 32,397 ok,
+  0 mismatches:
+
+| Measure | bb/100 | SE | z |
+| --- | ---: | ---: | ---: |
+| raw | +9.43 | 9.15 | +1.03 |
+| equity (decides) | +12.51 | 8.39 | +1.49 |
+| baseline | +3.24 | 9.18 | +0.35 |
+| baseline plus equity | +6.32 | 8.92 | +0.71 |
+
+**Passes** Kevin's bar (not behind Slumbot, z above -2.5). Not shown ahead (z under 2.5); the
+match could detect +20.97 bb/100. Agent: the gate agent without preflop search
+(`--leaf-choice both --play average --flop-iterations 400 --turn-iterations 300
+--river-iterations 1000 --prune 0.001`). Files: `runs/phase7_slumbot/results/slumbot/`
+(the hand logs as `hands.tar.xz`). Phase 7's last condition, the GTO Wizard Benchmark, waits
+for Kevin (key and cap).
+
+## Phase 9 Stage 1: the result (2 Dec 2026)
+
+Run `p9-data`, c4a-highcpu-64 Spot, finished 2 Dec 2026 11:37 UTC, about $21.41 final against
+the $30 cap, 0 restarts. `gate.py 1` reread the downloaded results: exit 0, no differences.
+
+- T (turn network): validation losses S 0.0364525, M 0.0350108, L 0.0334578; **kept L**.
+  Test error 0.0417765 +/- 0.0013 over 2,000 rows; label noise 0.000143502 (max 0.00114337)
+  over 100 examples.
+- F (flop-end network): validation losses S 0.000554595, M 0.000363711; **kept M**.
+- Learning curve (L): 18.2% lower validation loss on all 36,027 rows than on the first 17,940.
+- **O1 passes**: 1,000 states, F 0.112489, lane 0 0.118872, best lane 0.105386; F minus lane 0
+  -0.00638271 +/- 0.0013, z -4.81 (bar z <= -2.5).
+
+Stage 2 is paused under the 2 Dec roadmap (PR 118) until Kevin approves. Files:
+`runs/phase9/results/stage1/` (the network weights stay in the bucket).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
