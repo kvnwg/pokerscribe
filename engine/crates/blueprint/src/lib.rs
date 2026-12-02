@@ -59,10 +59,9 @@ pub mod table_play;
 pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
-pub use dense::{snapshot_name, snapshots_in, Snapshots};
 pub use file::{
-    check_ante, check_rake, decode, quantize, Export, FileGame, FileStream, GameInfo, Header,
-    Layout, OpenFile, RakeInfo, StrategyFile,
+    check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout, OpenFile,
+    RakeInfo, StrategyFile,
 };
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
