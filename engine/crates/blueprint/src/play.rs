@@ -287,7 +287,11 @@ impl<B: Bucketer> Blueprint<B> {
     /// (an off-menu raise mapped with the draw it gets once it is in the history). `None`
     /// where the abstract game can't follow the hand or can't take the action. The
     /// opponent model (`oppmodel`) reads a player's actions on the menu with it.
-    pub fn read_action_edge(&self, public: &PublicState<'_>, action: Action) -> Option<(u32, usize)> {
+    pub fn read_action_edge(
+        &self,
+        public: &PublicState<'_>,
+        action: Action,
+    ) -> Option<(u32, usize)> {
         let place = self.place(public);
         let at = place.node?;
         let edges = self.game.tree().edges(at);

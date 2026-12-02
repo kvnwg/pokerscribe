@@ -176,15 +176,9 @@ fn respond(a: &HashMap<String, String>) {
         done = stage;
         let export = StrategyFile::from_file_game(&solver, None, None, None, train_seconds);
         let valued = Instant::now();
-        let value = blueprint::response_value(
-            &game,
-            &export.file,
-            &file,
-            seat,
-            value_hands,
-            value_seed,
-        )
-        .unwrap();
+        let value =
+            blueprint::response_value(&game, &export.file, &file, seat, value_hands, value_seed)
+                .unwrap();
         let saved = out.as_ref().map(|dir| {
             let p = dir.join(format!("response-{stage}.bps"));
             export.file.save(&p).unwrap();

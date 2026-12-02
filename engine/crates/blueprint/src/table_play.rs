@@ -132,7 +132,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
         let n = self.layout.actions(node);
         let start = self.layout.start(node, bucket);
-        self.probs.with(start, n, |stored| decode(stored, &mut out[..n]));
+        self.probs
+            .with(start, n, |stored| decode(stored, &mut out[..n]));
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.

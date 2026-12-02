@@ -205,16 +205,48 @@ flop (63% of them) give -0.7 ± 0.4 bb/100 (LBR6 plays the file there); flops of
 +46.3 ± 4.3 (140.6 bb/100 in those hands); three +9.2 ± 2.2; four +0.9 ± 1.1; five -0.4 ±
 0.3. fcpa6 makes 0.19 local decisions a hand, 92% of them against one opponent.
 
-**The 16M file reads as more exploitable than the 1M one** (A6, seeds 2 to 4 pooled: +58.5 ±
-2.0 against +47.2 ± 3.0). On Mark 3's real files BR6 ranks the 16M file far above the 1,024M
-one (115.7 against 6.1 bb/100, Phase 8's G3), and S0.2 asks LBR6 to rank them the same way.
-These lab files are not that pair: with 9 buckets after the flop (a pair of twos and a pair
-of aces share one), training sharpens play inside an abstraction that can't see the cards a
-real best response sees, and BR6 measures inside the abstraction. So this doesn't show LBR6
-mis-ranks, and it doesn't show it ranks well either: the ranking of Mark 3's 16M and 1,024M
-files is the first reading of the pilot (below). BR6 on the lab files ($0 here; `blueprint
-respond` opens only files with a table spec, so it needs a small change first) would say
-whether the two disagree on the lab pair.
+**The 16M file reads as more exploitable than the 1M one to LBR6, and BR6 reads it the other
+way** (LBR6: A6, seeds 2 to 4 pooled, +58.5 ± 2.0 against +47.2 ± 3.0). BR6 on the lab files
+(`six_max_lab respond`, Reproduce below; reports `lbr6/br6_lab.jsonl`, `lbr6/wide_lab_*`):
+
+| Exploiter (bb/100, ± SE) | 1M file | 16M file |
+| --- | ---: | ---: |
+| BR6, 16M iterations | 166.0 ± 4.1 | 14.7 ± 1.9 |
+| BR6, 64M | 226.3 ± 4.3 | 38.1 ± 2.1 |
+| BR6, 256M | 255.8 ± 4.5 | 57.2 ± 2.3 |
+| BR6, 512M | **262.0 ± 4.6** | **59.2 ± 2.4** |
+| LBR6 fcpa6, A6, seeds 2 to 4 (24,000 deals) | 47.2 ± 3.0 | 58.5 ± 2.0 |
+| LBR6-wide-T, A6, seed 5 (600 deals) | 353.5 ± 32.3 | 339.7 ± 25.9 |
+
+BR6 is Phase 8's exploiter (`blueprint::respond`): external-sampling MCCFR for one seat
+(drawn each hand) against five copies of the file, valued on 1M hands (seed 8401; SE over
+hands). 512M iterations took 1,754 s on the 1M file and 3,224 s on the 16M one (4 threads,
+sharing the cores with other work), at most 2.4 GB. Its response is a strategy file of the
+file's own game: it sees the file's buckets and plays the file's menu, so it is also a legal
+way to play the real game, and against it the file never leaves its tree. So BR6's value is
+a lower bound on how far the file can be beaten in the real game, as LBR6's is. (The first
+version of this paragraph said BR6 measures inside the abstraction: true of what BR6 sees and
+does, not of what its number bounds.) What the table says:
+
+- **fcpa6 misses most of the 1M file's weakness.** The 1M file can be beaten by at least 262
+  bb/100, over 5 times what fcpa6 finds (47); on the 16M file BR6 and fcpa6 find the same (59,
+  58.5). fcpa6's reversed ranking comes from what it misses on the less trained file, not from
+  the 16M file being easier to beat. Where the 1M file loses the rest is not measured: fcpa6
+  plays the file's own strategy before the flop and only pot and all in after it, one step
+  ahead; BR6 plays every menu action on every street and plans across streets.
+- **LBR6-wide-T reads both files the same** (difference 13.8 ± 41.6) and takes more than BR6
+  from both: with sizes off the files' menu it wins mostly through their answers off the tree,
+  the same mapping in both files, which more training doesn't change.
+- BR6 still rises at 512M (+6.2 and +2.0 since 256M): both its values are lower bounds.
+
+**For S0.2's ranking check on Mark 3** (16M against 1,024M; BR6 115.7 against 6.1): the lab
+pair shows the mechanism by which LBR6 could read that pair the wrong way too: fcpa6 can miss
+most of what a less trained file gives away on its own menu, and wide-T's reading can be
+dominated by off-tree answers both files share. Proposed, before that check is read: report
+fcpa6's winnings by street and players beside the ranking (as for the 16M lab file above), so
+a reversal can be traced; and read BR6 as the measure of weakness on the menu and LBR6-wide as
+the measure off it, so that a reversal like the lab's counts as a finding about fcpa6's reach,
+not about the files. The pass rule itself is the manager's and Kevin's.
 
 ## Speed
 
@@ -297,9 +329,9 @@ to the bound is unknown, so each goes to Kevin first.
    and the cost of each; then a proposed Te with its false-fail rate goes to Kevin. The file's
    download (about 6 GB, a few dollars of egress) is asked first.
 2. **S0.2's ranking check**: LBR6 and LBR6-wide on Mark 3's 16M and 1,024M files, against
-   BR6's 115.7 and 6.1 bb/100. BR6 on the lab files first ($0) says whether the lab pair's
-   reading above (the longer-trained file read as more exploitable) is a disagreement between
-   the two tools.
+   BR6's 115.7 and 6.1 bb/100. BR6 on the lab files (done, above) ranks the lab pair the
+   opposite way from fcpa6, because fcpa6 misses most of the 1M file's weakness on its menu;
+   the proposal above says how to read a reversal on Mark 3.
 3. **B0**: a cache of B0's answers (or B0 in Rust) and the bindings' player handed to
    `AgentStrategy`, then a cost measurement on a few hundred hands.
 4. **The six-max searcher** (Phase 8b) gets read through its `Strategy` implementation once it
@@ -319,6 +351,14 @@ target/release/lbr6 --against blueprint:LAB16/strategy-16000000.bps --settings w
     --deals 100 --threads 1 --out wide_16M_t1.json
 target/release/examples/speed --file LAB16/strategy-16000000.bps --settings fcpa6 \
     --deals 2000 --threads 1 --cost real --out sp_fcpa6_real.json
+# BR6 on the lab files (br6_lab.jsonl: one line a stage, the 1M file's four then the 16M's)
+cargo build --release -p blueprint --example six_max_lab
+target/release/examples/six_max_lab respond --file LAB/strategy-1000000.bps \
+    --stages 16000000,64000000,256000000,512000000 --threads 4 --value-hands 1000000 --value-seed 8401
+target/release/examples/six_max_lab respond --file LAB16/strategy-16000000.bps \
+    --stages 16000000,64000000,256000000,512000000 --threads 4 --value-hands 1000000 --value-seed 8401
+target/release/lbr6 --against blueprint:LAB/strategy-1000000.bps --settings wide-t \
+    --deals 600 --seed 5 --threads 2 --out wide_lab_1M_s5.json
 ```
 
 The other runs change the file, the seed, `--deals`, `--threads`, `--a6 off` or `--cost lab`

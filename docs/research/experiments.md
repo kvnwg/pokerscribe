@@ -5590,6 +5590,23 @@ speed, a proposed Te to Kevin; the file's download asked first); S0.2's ranking 
 and 1,024M files against BR6's 115.7 and 6.1; B0 through `AgentStrategy` after a cache (30 to 90
 s a question as it stands); the six-max searcher once built.
 
+## S0.2: BR6 on the lab files, against LBR6's ranking (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores. Write-up `runs/s0/lbr6.md` ("Results on the
+lab files"), reports `runs/s0/lbr6/br6_lab.jsonl` and `wide_lab_*`. Code: `six_max_lab respond`
+(`blueprint`'s lab example), BR6 against a lab file as `blueprint respond` is against a real
+one. No agent, gate or rule changed.
+
+**BR6** (one seat drawn each hand against five copies, valued on 1M hands) at 16M, 64M, 256M and
+512M iterations: the 1M lab file 166.0, 226.3, 255.8, **262.0 ± 4.6** bb/100; the 16M file 14.7,
+38.1, 57.2, **59.2 ± 2.4**. LBR6 fcpa6 read them +47.2 ± 3.0 and +58.5 ± 2.0 (A6, seeds 2 to 4),
+the other way round. BR6's response plays the file's buckets and menu, so it is a legal way to
+play the real game and its value is a real-game lower bound too: fcpa6 finds under a fifth of
+what the 1M file gives away on its own menu, and the same as BR6 on the 16M file. LBR6-wide-T
+(600 deals, seed 5, A6) reads both the same, 353.5 ± 32.3 and 339.7 ± 25.9, mostly through the
+files' shared off-tree answers. For Mark 3's ranking check, proposed: fcpa6's winnings by street
+and players beside the ranking, and BR6 read as the measure on the menu, LBR6-wide off it.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
