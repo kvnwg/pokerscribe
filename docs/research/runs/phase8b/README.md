@@ -345,12 +345,13 @@ Disk: 100 GB (the file, the leaf parts and the table file, results).
 
 ### 2.3 Decision time
 
-**Update, 2 Dec 2026**: latency is now a roadmap-wide objective (`docs/research/README.md`,
-"Decision latency"): median under 1 s, p95 under 3 s, p99 under 7 s, the 10 s deadline also
-under cold start, memory pressure and concurrent load, on reference hardware Kevin names. Until
-he answers its two questions, this section's registered limit stands unchanged and P3, P4 and
-the judged steps also report p50, p95 and p99. By the estimates below, two-player turns (p95
-about 6 s on 16 threads) and any multiway search capped near 8 s would miss the p95 target.
+**Update, 2 Dec 2026** (Kevin; `docs/research/README.md`, "Decision latency"): the 10 s limit
+stays, now timed from a complete state to an initialized engine, with initialization, peak and
+resident memory reported apart. P3, P4 and the judged steps also report p50, p95 and p99 (no
+targets yet), fallbacks and violations, and the latency conditions once Kevin approves their
+levels. **P2's last rule changes**: if no budget meets (a) or (b), Mark 4 does not become V1 by
+that alone; V1 and full multiway search are compared by strength under the deadline, and that
+comparison's plan and cost go to Kevin before it runs.
 
 **The limit** (registered; Kevin, 1 Dec 2026, section 7, item 9): **every decision Mark 4
 makes takes at most 10 s** of wall-clock time on 16 threads with the decision to itself, from

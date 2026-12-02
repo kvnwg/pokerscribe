@@ -64,57 +64,94 @@ and Kevin's decisions: `runs/phase8b/README.md`.
 
 ### Decision latency, a primary objective (Kevin, 2 Dec 2026)
 
-Decision latency is now a research objective beside strength and compute cost, and **strength
-under the latency and hardware limits below is a primary benchmark metric**: an agent is judged
-as it would play with the limits on, never with them off.
+**The objective**: the strongest engine we can build within a strict 10 s decision budget, with
+the most strength per dollar. Not the strongest engine regardless of time, nor the fastest.
+**Strength under the deadline, on the reference hardware, is a primary benchmark metric**: an
+agent is judged as it plays with the deadline on, never with it off. This applies to every
+promoted agent, in offline simulation and authorized benchmarks; rule 4 is unchanged.
 
-**Requirements for the finished engine** (offline simulation and authorized benchmarks; rule 4
-unchanged):
+**Requirements**
 
-- **Hard deadline**: every decision returns a legal action within 10 s of wall-clock time, from
-  the moment it is asked to the action, in every condition listed below. Not a percentile.
-- **Targets**: median under 1 s, p95 under 3 s, p99 under 7 s, per agent, reported by street
-  and pot type (two-player, multiway) as well as overall.
+- **Hard deadline, mandatory for every promoted agent**: a legal action within 10 s of
+  wall-clock time. The clock starts when the fully initialized engine receives a complete,
+  valid game state and stops when it returns its decision. Not a percentile.
+- **Initialization is separate**: loading files and tables, building caches and starting
+  threads are outside the decision clock. Reported separately: initialization time, peak
+  memory and resident memory (after initialization and at the peak of a match).
+- **Percentiles reported, no targets yet**: median, p95, p99 and slowest, by street and pot
+  type (two-player, multiway) and overall, at every gate. Targets are set only after L3 has
+  measured strength against latency, and go to Kevin then.
+- **No architecture ruled out in advance**: three-way search and other possibly stronger
+  designs stay in until measured under the deadline. A rule that would drop one on a proxy
+  (convergence, an estimate) is replaced by a comparison of strength under the deadline.
 - **No external LLM API** on the decision path. The app's optional AI providers (`app/ai/`:
-  card reading help and explanations) stay outside it; the engine, the agents and every
-  benchmark run with them off and no network.
-- **Measured, not assumed**: faster is not presumed weaker and longer search is not presumed
-  stronger. Each relationship is established by paired matches across budgets (L3 below).
+  card reading help, explanations) stay outside it; the engine, the agents and every benchmark
+  run with them off and no network.
+- **Measured, not assumed**: faster is not presumed weaker, longer search not presumed
+  stronger.
+- **Fallbacks count**: every decision the deadline guard hands to the fallback (the blueprint)
+  is played and counted in the strength figure. Fallback frequency and deadline violations are
+  reported separately as well.
 
-**Conditions every latency figure is measured in**, on the reference hardware (L0):
+**Reference hardware** (Kevin, 2 Dec 2026): 16 threads of the c4a-highcpu-64 (64 Arm cores,
+128 GB), the primary reference for every figure. The Mac (8 GB, 8 cores, 4 fast) is reported
+separately once an agent fits there; Mark 4 as planned does not (`runs/phase8b/README.md`, 2.5).
 
-1. warm, the decision with the machine to itself (today's Phase 8b bench);
-2. difficult states: the heaviest decisions by work from the pilot and each judged step, and a
-   fixed hard set (deep multiway turns, off-tree bets, re-solves);
-3. cold start: the first decision after the process starts, files and tables not yet in memory;
-4. memory pressure: free memory held down to a set margin above the agent's working set;
-5. concurrent load: other processes using a set share of the cores during the decision.
+**Load conditions, proposed** (L1 makes them settings; Kevin approves the levels before any
+paid run). Built on Linux cgroup v2 and `stress-ng` on the cloud machine, all with fixed
+settings so a run repeats; W is the agent's peak resident memory measured in condition D.
+
+| Code | Condition | How it is set |
+| --- | --- | --- |
+| D | Dedicated: the agent's 16 threads pinned to 16 cores of their own, the rest of the machine idle | `cpuset` of 16 cores; nothing else on them |
+| C50 | Concurrent load, half: 8 busy threads competing on the agent's 16 cores | `stress-ng --cpu 8 --cpu-method matrixprod` pinned to the same cpuset |
+| C100 | Concurrent load, full: 16 busy threads on the same cores (each core shared two ways) | as C50 with `--cpu 16` |
+| CA | A second agent deciding on the same 16 cores at the same time (realistic contention: memory bandwidth and caches as well as CPU) | two engine processes, one cpuset, decisions started together |
+| M125 | Memory pressure, light: the agent's cgroup limited to 1.25 W (page cache included, so memory-mapped files can be evicted) | `memory.max` = 1.25 W |
+| M105 | Memory pressure, tight: 1.05 W | `memory.max` = 1.05 W |
+
+Each condition replays the same decision set: a fixed sample from self-play (seeded) plus a
+hard set (the heaviest decisions by work from the pilot and each judged step, deep multiway
+turns, off-tree bets, re-solves). For Mark 4 (W about 29 GB) M105 is about 30.5 GB; the
+machine's 128 GB leaves room for every level. Strength matches run in D; the other conditions
+report latency, fallbacks and violations on the replayed set, which costs far less than a
+match. A condition whose violations or fallbacks are high gets a strength check, planned and
+capped for Kevin.
+
+**Strength against latency (L3)**: each search agent at enforced budgets of **100 ms, 500 ms,
+1 s, 3 s, 5 s and 10 s**, and a longer reference (for example 30 s, or no limit) where it
+helps explain the curve. At each budget, in condition D, fallbacks included: paired matches
+against the blueprint and against the neighbouring budgets, LBR, fallback frequency, deadline
+violations and thread-seconds a hand. Reported: the curve with SEs, where it flattens or
+turns, the bb/100 bought per thread-second and per dollar, and the cheapest budget that is no
+worse than the best by rule 1's no-worse bar. Each architecture (for six-max: two-player search
+only and full multiway search) is measured, not just the one a proxy prefers.
 
 **What changes from the plans before this** (Phase 8b's 10 s limit, 1 Dec 2026, was the only
 latency rule, and only for Mark 4):
 
 | | Before | Now |
 | --- | --- | --- |
-| Scope | Mark 4 only | every agent that can be promoted, including Phase 7's heads-up search (turn p95 13.5 s, slowest 21.3 s on 4 threads: over the deadline today) |
-| Limit | at most 10 s, warm, 16 threads, one decision at a time | the same deadline in all five conditions, plus median 1 s, p95 3 s, p99 7 s |
-| Hardware | 16 threads of the c4a-highcpu-64 | a named reference machine, chosen by Kevin (L0) |
-| Budget | P2 picks the smallest multiway budget that converges (strategy change, NashConv) | P2 stays; L3 adds strength measured in play at several budgets |
-| Gate | strength with the 10 s limit on | strength with the reference limits on, and the latency figures reported beside it at every gate |
+| Scope | Mark 4 only | every promoted agent, including Phase 7's heads-up search (turn p95 13.5 s, slowest 21.3 s on 4 threads: over the deadline as it stands) |
+| Clock | from the decision being asked, warm | from a complete state to an initialized engine; initialization and memory reported apart |
+| Conditions | dedicated machine only | D, C50, C100, CA, M125, M105 |
+| Percentiles | p95 and slowest reported | p50, p95, p99, slowest reported; targets after L3 |
+| Budgets | P2 picks multiway budgets by convergence; if none converges, two-player search only (V1) | convergence still reported; the choice between V1 and full search is made by strength under the deadline |
+| Strength | at one budget | at six budgets and a reference, per thread-second and per dollar |
 
 **Workstream L** (each step at $0 unless marked; no compute is launched without Kevin's
 approval of its cap; the quality safeguards in `CLAUDE.md` apply):
 
 | Step | Work | Done when |
 | --- | --- | --- |
-| L0 | Kevin names the reference hardware (proposal: 16 threads of the c4a-highcpu-64 for the gates, plus the Mac as a second, reported figure once an agent fits it) and whether the p50/p95/p99 targets block a promotion or are reported only | Written here |
-| L1 | Latency harness in `arena`/`search`: a per-decision deadline with a guaranteed fallback action (the blueprint's) that holds even if a solve fails or is late; timings p50, p95, p99, max by street and pot type; the five conditions above as settings | Tests on toy and small games, at $0 here |
-| L2 | Re-measure what exists on L0's machine: B0, the heads-up blueprint, Phase 7's search with a deadline added, in all five conditions | Run locally at $0 where it fits; anything needing the cloud goes to Kevin with a cap |
-| L3 | Strength against latency: each search agent at several budgets (for example 0.25, 0.5, 1, 2, 4, 8 s), paired matches between neighbouring budgets and against the blueprint, LBR at each. Reports the curve with SEs, where it flattens or turns, and the cheapest budget not worse than the best by the no-worse bar | A $0 small version first (safeguard 2); the paid run is planned and capped for Kevin |
-| L4 | Every gate from here (Phase 7's remaining conditions, 8b, 9, 10) runs its agent with the deadline and the budget L3 supports, and reports the latency table | Written into each plan before its paid run |
+| L0 | Decisions | Done 2 Dec 2026: the c4a-highcpu-64 at 16 threads; no percentile targets until L3; clock and initialization as above. Open: Kevin approves the load levels above |
+| L1 | Harness in `arena` and `search`: the decision clock; an enforced budget as a setting; a deadline guard that always returns the fallback's action even if a solve fails or is late; counts of fallbacks and violations; p50, p95, p99, slowest; initialization time, peak and resident memory; the load conditions as scripts | Tests on toy and small games, at $0 here |
+| L2 | Re-measure what exists: B0, the heads-up blueprint, Phase 7's search with the deadline added, in every condition | At $0 where it fits locally (a 4-vCPU stand-in, reported as such); the reference machine runs go to Kevin with a cap |
+| L3 | Strength against latency, as above, heads-up (Phase 7's search) first, then six-max (Mark 4's variants) | A $0 small version first (safeguard 2); each paid run planned and capped for Kevin |
+| L4 | Every gate from here (Phase 7's remaining conditions, 8b, 9, 10) runs its agent with the deadline and the budget L3 supports, and reports the latency table, initialization and memory | Written into each plan before its paid run |
 
-Open questions for Kevin are L0's two. Until he answers, Phase 8b keeps its registered limit
-(at most 10 s on 16 threads) and adds the p50/p95/p99 report; nothing already approved is
-re-costed or launched because of this section.
+Nothing already approved is re-costed or launched because of this section; plans that change
+come back to Kevin with their costs.
 
 ### Shelved
 
