@@ -376,9 +376,21 @@ Pluribus took 1 to 33 s a search on 28 cores.
   with 400**: about 6 s and 12 s of 16 threads at 80% efficiency, against 8 s; as built, about
   23 s and 44 s. Narrower menus converge faster in iterations and run faster: R3 (42 decision
   points) 2.5% at 1M and 1.1% at 4.2M, R2 (72) 3.9% and 1.6%.
-- **Multiway turns and flops**: not measured yet (the turn's river by buckets, the flop's
-  rollouts through Mark 3); a traversal there is longer, so they converge more slowly a
-  second. S10's dry run measures them.
+- **Multiway turns, measured here** (2 Dec 2026, `runs/phase8b/turn_rate.md`, with the exact
+  walk extended to the turn): a three-way turn at 100bb played to the end of the hand (the
+  river by exact hands) learns far slower than a river, since each river card has information
+  sets of its own. On T1 (1,776 decision points), NashConv is 207% of the pot at 1M
+  iterations, 36% at 16.8M and 13.6% at 67M (200 hands; a second seed the same; 400 hands about
+  1.45 times as high); on T3 (258), 151%, 17% and 6.3%. Extrapolated, **5% of the pot needs
+  about 275M iterations on T1 and 91M on T3, 2% about 1.0B and 318M**: on 16 threads, 89 and
+  15 times what the machine can do in 8 s. In 8 s, 16 threads reach about 117% (T1) and 40%
+  (T3), 32 threads 73% and 24%, against 1.3% (R1) and 0.33% (R3) on rivers. So a three-way
+  turn searched to the end of the hand doesn't fit the limit on any rung; the levers (V1, a
+  leaf at the river's card as for five and six players, river sets shared across cards) are
+  in that file, their costs unknown.
+- **Multiway flops**: not measured (the flop's rollouts through Mark 3); a flop subgame stops
+  at the turn's card, so its size is near a turn's round, but every leaf is a rollout. S10's
+  dry run measures them.
 
 **How Mark 4 keeps it**
 
@@ -733,7 +745,7 @@ to G3; no gate measures one row alone.
 | Search menus from the ladder, at most 2,000 decision points, so bigger subgames get fewer sizes (1.4) | time, memory | unknown | no gate alone | to Kevin |
 | The multiway flop stops at the turn's card or after the second raise, its leaves valued by rollouts of four continuations (1.4) | time | unknown (Pluribus's design) | no gate alone | to Kevin |
 | Later rounds of a multiway subgame by the 200 buckets, not exact hands (Pluribus had 500); five or six players on the turn stop at the river's card (1.2, 1.4) | time, memory | unknown | no gate alone | to Kevin |
-| P2's budget rule on turns and flops is only (a), the strategy's change between doublings at most 0.08; rivers also need (b), NashConv at most 2% of the pot (3.1) | time | unknown, possibly large: on a three-way river (R1, 200 hands) (a) is met at 262,144 iterations, where NashConv is still 23% of the pot, and (b) needs about 6M; on three-way turns (T1) (a) is met at 131,072 to 262,144 iterations (2 to 4 s on 4 threads here), so turn and flop solves may be played far from converged | the turns' exact NashConv by doubling, measured here at $0 next (2 Dec 2026; the figures go in this folder) | to Kevin |
+| P2's budget rule on turns and flops is only (a), the strategy's change between doublings at most 0.08; rivers also need (b), NashConv at most 2% of the pot (3.1) | time | unknown, possibly large: on a three-way river (R1, 200 hands) (a) is met at 262,144 iterations, where NashConv is still 23% of the pot, and (b) needs about 6M; on three-way turns (T1) (a) is met at 131,072 to 262,144 iterations (2 to 4 s on 4 threads here), so turn and flop solves may be played far from converged | the turns' exact NashConv by doubling, measured (2 Dec 2026, `turn_rate.md`): on T1, (a) holds where NashConv is 473% to 628% of the pot, and 5% would need about 275M iterations (89 times what 16 threads do in 8 s) | to Kevin |
 | Smaller ones: hands under 0.001 of a range's top weight left out (Phase 7's rule, part of its +20.9); folded players' cards ignored (Pluribus) | time | unmeasured, believed under 1 bb/100 | no gate alone | to Kevin |
 
 **2. The free small version.** Before C1, here at $0, on S10's dry-run files: the small

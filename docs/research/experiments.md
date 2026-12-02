@@ -5323,6 +5323,20 @@ only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5.
 until S7's cloud bench, so the 200-hand river fitting in 8 s on 16 threads is a hope, not a
 measurement.
 
+**Turns measured** (2 Dec 2026, `runs/phase8b/turn_rate.md`; the exact walk extended to the
+turn and checked against the game deal by deal and a brute force): a three-way turn at 100bb
+played to the end of the hand, river by exact hands, 200 hands a player. NashConv on T1 (1,776
+decision points) is 207% of the pot at 1M iterations, 36% at 16.8M, 13.6% at 67M, falling by
+0.61 a doubling (a second seed the same; 400 hands about 1.45 times as high); on T3 (258),
+151%, 17%, 6.3%. One thread runs 24,175 iterations a second on T1 and 47,516 on T3, 4 threads
+92% and 91% efficient (rivers 77% and 79%). Extrapolated: 5% needs about 275M iterations on T1
+and 91M on T3, 2% about 1.0B and 318M; on 16 threads in 8 s that is 89 and 15 times too much.
+In 8 s 16 threads reach about 117% (T1) and 40% (T3), against 1.27% on an R1 river and 0.33%
+on R3 (each spot's 4-thread efficiency assumed at 16). **A multiway turn searched to the end of
+the hand doesn't fit the 10 s limit on any rung**; the levers (V1; a leaf at the river's card
+on three- and four-way turns; river sets shared across cards) are listed, their costs
+unknown, for Kevin.
+
 **Kevin's quality safeguards** (his rule of 1 Dec 2026, added as the plan's section 8 on 2 Dec):
 the trade-offs with their estimated costs, the ones he hasn't decided going to him before C1
 (the ladder's menus, the multiway flop's depth and rollouts, later rounds by buckets, the
