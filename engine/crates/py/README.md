@@ -43,7 +43,7 @@ maturin by itself. To check the build:
 .venv/bin/python -m pytest app/tests/test_engine_bindings.py
 ```
 
-62 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
+64 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
 
 After changing the Rust code, build again. The same `pip install` works; this is quicker
 when you do it often:
@@ -238,8 +238,8 @@ same thing:
 | --- | --- |
 | `fold`, `call`, `raise`, `minraise`, `jam`, `random`, `tag`, `tag-loose`, `mixed`, `mixed-loose` | The arena's test bots (`engine/crates/arena/README.md`, "Test bots"), arena `Player`s |
 | `lbr-fold`, `lbr-call`, `lbr-jam`, `lbr-call-or-raise`, `lbr-random` | LBR's chumps (`engine/crates/lbr/src/chumps.rs`): always fold, always check or call, always all in, call or raise half and half, and fold, call or raise with equal chances. They are `Strategy`s, played through the adapter below |
-| `blueprint:<file>` | The blueprint in that strategy file (`engine/crates/blueprint`), with the bucket tables it was trained with (the directory the file records). `blueprint:<file>?tables=<dir>` reads the tables from `dir` instead, for a file trained on another machine (they must be the same tables: the file's checksums are checked). A `Strategy`, played through the adapter below. Seat it at the stacks and blinds it was trained for: `blueprint info <file>` shows them. A file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake (the bindings play without one for now, Phase 10) or with an ante other than `run_match`'s `ante`. `agents()` doesn't list it, since the name holds a path |
-| `search:<file>` | Depth-limited search on that blueprint (`engine/crates/search`): the blueprint before the flop, a solve of every street after it, with the leaf tables `<file>.leaf` next to it if they are there (`search leaf` builds them; without them the flop's leaves are checked down). Slow: seconds a decision after the flop. A `Strategy`, like the blueprint; a file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake or another ante, as for the blueprint |
+| `blueprint:<file>` | The blueprint in that strategy file (`engine/crates/blueprint`), with the bucket tables it was trained with (the directory the file records). `blueprint:<file>?tables=<dir>` reads the tables from `dir` instead, for a file trained on another machine (they must be the same tables: the file's checksums are checked). A `Strategy`, played through the adapter below. Seat it at the stacks and blinds it was trained for: `blueprint info <file>` shows them. A file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake (the bindings play without one for now, Phase 10) or with an ante other than `run_match`'s `ante`. `agents()` doesn't list it, since the name holds a path. `?map=1` (after the tables, `&map=1`) memory-maps the file instead of reading it: below |
+| `search:<file>` | Depth-limited search on that blueprint (`engine/crates/search`): the blueprint before the flop, a solve of every street after it, with the leaf tables `<file>.leaf` next to it if they are there (`search leaf` builds them; without them the flop's leaves are checked down). Slow: seconds a decision after the flop. A `Strategy`, like the blueprint; a file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake or another ante, as for the blueprint. `?tables=<dir>` and `?map=1` as for the blueprint (`map=1` maps the leaf tables too) |
 
 **The hook for new agents** is `rust_agent` in `src/agents.rs`. A Rust agent becomes
 playable from Python, B0 included, with one line there:
@@ -260,6 +260,20 @@ The blueprint went in this way, as `blueprint_agent`, with a name that carries t
 - The adapter is checked by playing the three chumps that do what an arena bot does:
   `lbr-call`, `lbr-fold` and `lbr-jam` give exactly the reports of `call`, `fold` and
   `jam`, to the last bit.
+
+### Memory-mapped files (`?map=1`)
+
+`blueprint:<file>?map=1`, `search:<file>?map=1` and `Strategy("blueprint:<file>?map=1")`
+(with bucket tables, `<file>?tables=<dir>&map=1`) memory-map the strategy file, and for search
+the leaf tables, instead of reading them into memory (`blueprint::Load`, `docs/research/IDEAS.md`
+A4). The play is the same, bit for bit (`engine/crates/blueprint/tests/mapped.rs`,
+`engine/crates/search/tests/mapped.rs`); only the pages a decision touches are read from the
+file, and the system can drop them again under memory pressure. That is for running the six-max
+blueprint (a 5.9 GB file) and heads-up search (22 GB of leaf tables) on an 8 GB Mac
+(`docs/research/experiments.md`, "A4", measured under a memory cap as a stand-in). The
+file is still checked whole once when it opens (its checksum), so opening takes as long as
+reading it; the first decisions that touch new pages wait for the disk. `map=0` (the default)
+reads the files as before.
 
 ### A strategy's chances, outside the arena
 
@@ -407,7 +421,7 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 
 ## Tests
 
-`app/tests/test_engine_bindings.py` (62 tests, a few seconds):
+`app/tests/test_engine_bindings.py` (64 tests, a few seconds):
 
 - `eval7` is exactly 7463 minus the treys rank on 20,000 random seven-card hands, and
   `eval6` and `eval5` on 3,000 each. It orders 3,000 pairs of hands as
@@ -427,6 +441,9 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 - `Strategy`: the chumps' chances at hand-made spots, legal and adding up to 1, the same
   whatever the other seats hold; a finished hand, an unknown name, a missing or damaged
   blueprint file refused.
+- `?map=1`: read or mapped, a missing strategy file is refused naming it (`blueprint:`,
+  `search:` and `Strategy`, with and without `?tables=`) and a damaged one with the same
+  message; `map=` other than 0, 1, on or off is refused.
 
 `app/tests/test_b0_arena.py` (15 tests, about a minute and a half, most of it B0 against always-call):
 
