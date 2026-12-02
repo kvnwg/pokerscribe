@@ -248,7 +248,9 @@ def _cards_in_blob(img: np.ndarray, hsv: np.ndarray, cnt: np.ndarray, rect: Box,
         if id(a) in merged_away:
             continue
         partner = None
-        if a.w < 0.62 * a.h:
+        # (the "1" is a stroke, not a hairline: the slanted edge of an overlapping card beside
+        # a 5 made a "15", read as a 3)
+        if a.w < 0.62 * a.h and a.area >= max(2.0, 0.08 * a.h) * a.h:
             for b in near_top:
                 if b is a or id(b) in merged_away or b.x <= a.x:
                     continue
@@ -403,6 +405,8 @@ def _suit_below(r: _Comp, comps: List[_Comp], used: set) -> Optional[_Comp]:
             continue
         if not 0.35 * r.h <= c.h <= 1.5 * r.h:
             continue
+        if c.w < 0.35 * c.h:
+            continue  # a sliver (a shaded card edge, the line of an overlapping card): suits are about as wide as tall
         if best is None or gap < best_gap:
             best, best_gap = c, gap
     return best

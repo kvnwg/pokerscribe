@@ -135,3 +135,25 @@ def test_a_picture_in_a_light_ring_is_not_framed_backs():
     cv2.circle(img, (200, 100), 36, (245, 245, 245), 4)
     cv2.circle(img, (200, 100), 32, (60, 150, 230), -1)
     assert not _framed_backs(img, cv2.cvtColor(img, cv2.COLOR_BGR2HSV), 24.0)
+
+
+def test_a_sliver_beside_the_rank_is_not_its_suit():
+    """GGPoker clip 1, frame 0: under the A of A-J, the shaded left edge of the card (2 px wide,
+    26 tall, starting just above the rank's bottom) was nearer than the diamond and was taken
+    for the suit; the suit scored about zero and the ace was unknown. Boxes as read there."""
+    from app.vision.cards import _Comp, _suit_below
+
+    rank = _Comp(13, 9, 20, 36, 300, [1])  # the A
+    sliver = _Comp(2, 39, 2, 26, 40, [2])  # the card's shaded edge
+    diamond = _Comp(14, 49, 16, 19, 180, [3])  # the suit
+    assert _suit_below(rank, [rank, sliver, diamond], set()) is diamond
+    assert _suit_below(rank, [rank, sliver], set()) is None
+
+
+def test_a_card_edge_beside_a_five_does_not_make_a_fifteen():
+    """8d 5s with the 5 turned 6 degrees: the slanted edge of the card under it ran 1 px from
+    the 5, the "1" + "0" rule joined the two into a "15" and the card was guessed 3s."""
+    from app.tests.synthetic import render_fanned
+
+    codes = [r.code for r in CardRecognizer().read(render_fanned(["8d", "5s"], [0, 6], h=110)) if r.code]
+    assert sorted(codes) == ["5s", "8d"], codes

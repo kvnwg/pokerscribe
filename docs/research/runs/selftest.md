@@ -364,3 +364,20 @@ in both (bets 2 to 4 per layout, tags position 2, portrait in hand 2 and pot 1, 
 19 and pot 7). The fixes changed nothing on these layouts; the eight-player misreads were
 already there and are a separate item. The level-badge fix (a number at a nameplate's top corner
 is not a bet) came after these runs; its benchmark is `runs/vision/badge_after_seed1.md`.
+
+## GGPoker card fixes (2 Dec)
+
+Two unknown cards traced to their cause, each with a regression test in
+`app/tests/test_gg_hole_cards.py`:
+
+- A of A-J (GGPoker clip 1, frame 0): the shaded left edge of the card (2 by 26 px) was taken as
+  the ace's suit. A suit is now at least 0.35 times as wide as it is tall.
+- 5s of 8d 5s with the 5 turned about 6 degrees (Kevin's live hand, rebuilt in
+  `render_fanned`): the slanted edge of the card under it ran beside the 5, and the "1" + "0"
+  rule joined them into a "15" (guessed 3s). The "1" of a ten must now be a stroke, at least
+  0.08 times its height thick on average, not a hairline.
+
+Fanned grid (8 hands, 9 angle pairs, 2 sizes, 288 cards): read 194 before, 218 after; wrong 11
+before, 9 after. The 9 left were there before: a ten on the left card with half its "0" covered
+by the right card, read from the lone "1" as 7 or J at high confidence. Open item.
+Benchmark: `runs/vision/gg4_after_seed1.md`.

@@ -142,3 +142,12 @@ Known gaps: `SCREEN_READING.md`, "Next".
 ## Writing for Kevin
 
 Never use em dashes.
+
+Kevin's working preferences (2 Dec 2026):
+- Focus on the specific technical problem he reports. Short, plain answers.
+- He has acknowledged the platform risks and restrictions (rule 4, `PLATFORMS.md`): don't repeat
+  them unless genuinely new information changes the risk.
+- Keep technical limitations separate from policy considerations, and don't infer intentions
+  beyond the task he asked for.
+- If a task can't be done, state the blocker in one sentence and carry on with the rest.
+- Prioritize concrete findings, reproducible tests, implementation quality and measured accuracy.
