@@ -136,11 +136,58 @@ def test_the_opponent_sets_sit_beside_the_tables_and_never_overlap(tools):
 def test_the_battery_takes_its_seeds_and_tables_from_the_registry_and_the_simulator(tools):
     seeds, _, sim, battery = tools
     assert battery.held_out_tables() == list(sim.HELD_OUT_TABLES)
-    for name in (battery.ARENA, battery.ARENA_REPEAT, battery.HELDOUT, battery.HELDOUT_REPEAT, battery.LBR6):
+    for name in (battery.ARENA, battery.ARENA_REPEAT, battery.HELDOUT, battery.HELDOUT_REPEAT, battery.LBR6,
+                 battery.LBR6_REPEAT):
         first, last = seeds.allocation(name)
         assert seeds.load()["milestones"]["S0"][0] <= first <= last
     assert battery.compare_can_seat("blueprint:x.bps") and battery.compare_can_seat("lbr-call")
     assert not battery.compare_can_seat("search:x.bps") and not battery.compare_can_seat("tag")
+
+
+def test_the_battery_names_the_agent_as_lbr6_does_or_says_why_it_cant(tools):
+    battery = tools[3]
+    assert battery.lbr6_opponent("blueprint:six.bps") == (("blueprint:six.bps", None), None)
+    assert battery.lbr6_opponent("blueprint:six.bps?tables=t&map=1") == (("blueprint:six.bps", "t"), None)
+    assert battery.lbr6_opponent("blueprint:six.bps?map=0") == (("blueprint:six.bps", None), None)
+    assert battery.lbr6_opponent("lbr-call-or-raise") == (("call-or-raise", None), None)
+    assert battery.lbr6_opponent("tag") == (("agent:tag", None), None)
+    assert battery.lbr6_opponent("call") == (("agent:call", None), None)  # the arena's bot, as b0_arena seats it
+    for agent, words in (("b0", "Python"), ("search:x.bps", "search agent"), ("nobody", "can't read")):
+        spec, why = battery.lbr6_opponent(agent)
+        assert spec is None and words in why, agent
+
+
+def test_the_battery_refuses_lbr6_wide_h_outside_a_registered_gate(tools, tmp_path, capsys):
+    """LBR6-wide-H (the held-out grid, section 2.6) never runs in the battery's routine: only with
+    --gate naming a gate registered beforehand in the seed registry. Refused before anything runs."""
+    seeds, _, _, battery = tools
+    reg = seeds.load()
+    assert battery.lbr6_problem("fcpa6", None, reg=reg) is None  # the default
+    assert battery.lbr6_problem("wide-t", None, reg=reg) is None
+    assert "gate" in battery.lbr6_problem("wide-h", None, reg=reg)
+    assert "no allocation" in battery.lbr6_problem("wide-h", "gate-nowhere", reg=reg)
+    assert "no allocation" in battery.lbr6_problem("wide-h", "battery-lbr6", reg=reg)  # not a gate's
+    assert "wide-h only" in battery.lbr6_problem("fcpa6", "gate-nowhere", reg=reg)
+    assert "one of" in battery.lbr6_problem("fcpa-all", None, reg=reg)
+    # A gate registered beforehand (here in a copy of the registry): wide-H takes its seeds.
+    s1a = reg["milestones"]["S1a"][0]
+    gated = copy.deepcopy(reg)
+    gated["allocations"].append({"name": "gate-x", "milestone": "S1a", "seeds": [s1a, s1a], "use": "x",
+                                 "registered_in": "x", "date": "x"})
+    assert seeds.problems(gated) == []
+    assert battery.lbr6_problem("wide-h", "gate-x", reg=gated) is None
+    assert "second" in battery.lbr6_problem("wide-h", "gate-x", repeat=True, reg=gated)
+
+    # The command line: refused (argparse's exit 2) with nothing written.
+    out = tmp_path / "never"
+    for extra in ([], ["--gate", "gate-nowhere"]):
+        with pytest.raises(SystemExit) as e:
+            battery.main(["lbr-call", "--version", "never", "--lbr6", "wide-h", "--out", str(out), "--no-row"] + extra)
+        assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "LBR6-wide-H" in err and "--gate gate-nowhere: no allocation" in err
+    assert not out.exists()
+    assert battery.parser().parse_args(["lbr-call", "--version", "v"]).lbr6 == "fcpa6"  # the default
 
 
 def test_the_battery_pools_the_held_out_tables_deck_by_deck(tools):
@@ -159,29 +206,41 @@ def test_the_battery_pools_the_held_out_tables_deck_by_deck(tools):
 def test_the_battery_runs_end_to_end_and_writes_its_row(tools, tmp_path, monkeypatch):
     pytest.importorskip("pokerscribe_engine", reason="the Rust engine module isn't built (engine/crates/py/README.md)")
     _, lb, sim, battery = tools
+    if not os.path.isfile(battery.LBR6_BIN):
+        pytest.skip("the lbr6 program isn't built (cargo build --release --bin lbr6 in engine/)")
     board = str(tmp_path / "board.csv")
     out = tmp_path / "run"
     assert battery.main(["lbr-call", "--version", "tiny", "--deals", "4", "--hands", "12", "--processes", "2",
-                         "--jobs", "2", "--out", str(out), "--leaderboard", board,
+                         "--jobs", "2", "--lbr6-deals", "3", "--out", str(out), "--leaderboard", board,
                          "--source", "docs/research/seeds.json"]) == 0
     result = json.loads((out / "battery.json").read_text())
+    lbr = result["lbr6"]
+    assert lbr["settings"] == "fcpa6" and lbr["against"] == ["call"] and lbr["seed"] == 1300301
+    assert lbr["deals"] == 3 and lbr["hands"] == 18 and lbr["illegal_lbr6"] == lbr["illegal_opponents"] == 0
+    assert lbr["bb_per_100"] > 0  # always calling loses to LBR6's pot bets
     assert result["b0_arena"]["seeds"] == [1300001, 1300002] and result["b0_arena"]["illegal_actions"] == 0
     assert result["heldout"]["seed"] == 1300201 and set(result["heldout"]["tables"]) == set(sim.HELD_OUT_TABLES)
     assert result["heldout"]["pooled"]["hands"] == 12 * len(sim.HELD_OUT_TABLES)
-    assert "not built" in result["lbr6"]["skipped"]
     (row,) = lb.read(board)
     assert lb.problems([row]) == []
     assert row["version"] == "tiny" and row["status"] == "reported" and row["b0_seeds"] == "1300001-1300002"
     assert row["heldout_seeds"] == "1300201" and row["heldout_hands"] == str(12 * len(sim.HELD_OUT_TABLES))
     assert float(row["heldout_bb100"]) == pytest.approx(result["heldout"]["pooled"]["bb_per_100"], abs=0.006)
+    assert row["exploiter"].startswith("LBR6 fcpa6") and row["exploiter_seeds"] == "1300301"
+    assert float(row["exploiter_bb100"]) == pytest.approx(lbr["bb_per_100"], abs=0.006)
 
     # An agent tools/compare.py can't seat: the arena slot runs, the held-out slot says why not.
     # The repository's own leaderboard (here a stand-in) is never written with a source outside
     # the repository.
+    # LBR6-wide-T reads it through its agent interface; --repeat plays every slot on the repeat seeds.
     assert battery.main(["tag", "--version", "tiny-tag", "--players", "2", "--deals", "2", "--processes", "1",
-                         "--out", str(tmp_path / "tag"), "--leaderboard", board]) == 0
+                         "--lbr6", "wide-t", "--lbr6-deals", "2", "--repeat", "--out", str(tmp_path / "tag"),
+                         "--leaderboard", board]) == 0
     tag = json.loads((tmp_path / "tag" / "battery.json").read_text())
     assert "can't seat tag" in tag["heldout"]["skipped"] and tag["b0_arena"]["seeds"] == [1300001, 1300001]
+    assert tag["lbr6"]["settings"] == "wide-t" and tag["lbr6"]["against"] == ["agent:tag"]
+    assert tag["repeat"]["lbr6"]["seed"] == 1300351 and tag["repeat"]["b0_arena"]["seeds"] == [1300101, 1300101]
+    assert lb.read(board)[1]["exploiter"].startswith("LBR6-wide-T")
     assert [r["version"] for r in lb.read(board)] == ["tiny", "tiny-tag"]
     monkeypatch.setattr(lb, "PATH", board)
     assert battery.main(["tag", "--version", "never", "--players", "2", "--deals", "2", "--processes", "1",

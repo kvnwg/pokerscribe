@@ -96,6 +96,10 @@ cargo run --release -p lbr6 --example speed -- --file DIR/strategy-16000000.bps 
     --settings fcpa6,wide-t --cost real --deals 2000
 ```
 
+The standard battery (`tools/battery.py`) runs this program as its LBR6 slot: fcpa6 by default,
+`--lbr6 wide-t` as an option, and wide-H only with `--gate` naming a gate registered beforehand
+in the seed registry (`docs/research/seeds.json`); it refuses wide-H otherwise.
+
 The tests take about 30 s with the build. A match is the arena's duplicate play: every deal
 once from every seat with the lineup rotated, all-in equity, bb/100 with the SE over deals
 (`--deals`, `--seed`, `--threads`, `--rake`, `--stack-bb`). The same run gives the same result

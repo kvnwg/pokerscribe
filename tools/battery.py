@@ -18,11 +18,22 @@ never chosen here):
    Seed `battery-heldout`. Only for an agent `tools/compare.py` can seat (a Rust strategy,
    `blueprint:<file>` or LBR's chumps, or B0 with `--variant`) at 100 big blinds; otherwise the
    slot says why it is empty.
-3. **LBR6**: a stub until S0-min item 3 (S0 - 2) builds it; its seeds are reserved
-   (`battery-lbr6`).
+3. **LBR6** (`engine/crates/lbr6`, its program `lbr6`): six-max local best response against the
+   agent at every other seat, duplicate deals with the seats rotated, the all-in equity figure
+   with A6 beside it. A lower bound on what the agent loses to a best response (the robustness
+   board). Setting `fcpa6` by default (LBR6 plays the agent's own strategy before the flop, then
+   fold, check or call, pot or all in); `--lbr6 wide-t` for LBR6-wide-T, the training grid's
+   exploiter (section 2.6), reported like any other figure. Seed `battery-lbr6`. It reads table
+   blueprints (`blueprint:<file>`), LBR's chumps and the arena's bots; for B0 and the search
+   agents the slot says why it is empty (lbr6's README, "Any agent"). It runs first: it is
+   cheap with fcpa6, and an agent LBR6 can't read stops the battery before the long slots.
 
-`--repeat` plays slots 1 and 2 again on fresh seeds (`...-repeat`), reported beside the run, as
-every judged condition is (section 2.1). The battery measures; it never judges or promotes, and
+   **LBR6-wide-H is never part of the battery's routine** (section 2.6: the held-out grid is
+   kept for gates). `--lbr6 wide-h` is refused unless `--gate NAME` names a gate registered
+   beforehand in the seed registry (an allocation named `gate-...`), whose seeds it then uses.
+
+`--repeat` plays every slot again on fresh seeds (`...-repeat`; a gate's second seed for
+wide-H), reported beside the run, as every judged condition is (section 2.1). The battery measures; it never judges or promotes, and
 it never tunes: the held-out tables are for promotion gates and reports only.
 
 Everything goes to `--out` (default a new folder under the system's temporary folder): each
@@ -36,6 +47,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -49,8 +61,18 @@ import seeds  # noqa: E402
 
 ARENA, ARENA_REPEAT = "battery-b0-arena", "battery-b0-arena-repeat"
 HELDOUT, HELDOUT_REPEAT = "battery-heldout", "battery-heldout-repeat"
-LBR6 = "battery-lbr6"
+LBR6, LBR6_REPEAT = "battery-lbr6", "battery-lbr6-repeat"
 DEALS, HANDS = 10_000, 20_004  # G4's sizes: at least 10,000 deals; 20,000 hands rounded to decks
+# LBR6's deals, each played once from every seat (120,000 hands six-max): the fcpa6 sizes of
+# runs/s0/lbr6.md ("Sizes": 72,000 to 129,000 hands a side for Te = 20 bb/100), about 150
+# core-seconds a reading at its projected speed. wide-T plays about 10 hands a second a core
+# there, so a wide-T reading at this size is several core-hours: set --lbr6-deals for it.
+LBR6_DEALS = 20_000
+LBR6_SETTINGS = ("fcpa6", "wide-t", "wide-h")  # the battery's; the lbr6 program has more
+LBR6_BIN = os.path.join(os.path.dirname(TOOLS), "engine", "target", "release", "lbr6")
+# LBR's chumps as the arena names them (pokerscribe_engine) and as lbr6 does.
+LBR_CHUMPS = {"lbr-fold": "fold", "lbr-call": "call", "lbr-jam": "jam",
+              "lbr-call-or-raise": "call-or-raise", "lbr-random": "random"}
 
 
 def held_out_tables() -> List[str]:
@@ -64,6 +86,63 @@ def compare_can_seat(agent: str) -> bool:
     """tools/compare.py seats B0's variants and the Rust strategies pokerscribe_engine.Strategy
     knows ("blueprint:<file>" and LBR's chumps), not the arena's other agents."""
     return agent == "b0" or agent.startswith("blueprint:") or agent.startswith("lbr-")
+
+
+def lbr6_opponent(agent: str):
+    """The agent as lbr6's --against names it, with the tables' directory to pass as --tables
+    (None without one), or None and the reason LBR6 can't read it."""
+    import simulate
+
+    if agent.startswith("blueprint:"):
+        rest = agent[len("blueprint:"):]
+        # lbr6 memory-maps a strategy file by default (the same play bit for bit, blueprint::Load):
+        # the arena's "?map=1" and "&map=1" have nothing to add.
+        rest = re.sub(r"[?&]map=[^?&]*$", "", rest)
+        path, _, tables = rest.partition("?tables=")
+        return ("blueprint:" + path, tables or None), None
+    if agent in LBR_CHUMPS:
+        return (LBR_CHUMPS[agent], None), None
+    if agent in simulate.ARENA_BOTS:
+        return ("agent:" + agent, None), None
+    if agent == "b0":
+        return None, ("B0 plays in Python: LBR6 reads it through the arena's interface at 30 to 90 s a "
+                      "question, too slow for a reading (engine/crates/lbr6/README.md, \"Any agent\")")
+    if agent.startswith("search:"):
+        return None, ("lbr6 reads no search agent from its command line yet (the six-max searcher, "
+                      "Phase 8b, is not built; engine/crates/lbr6/README.md, \"Any agent\")")
+    return None, f"lbr6 can't read {agent}"
+
+
+def gate_allocation(name: str, reg: Optional[dict] = None):
+    """The seeds of a gate registered beforehand (an allocation named gate-...), or None."""
+    reg = reg or seeds.load()
+    if not name.startswith("gate-"):
+        return None
+    for al in reg.get("allocations", []):
+        if al.get("name") == name:
+            return seeds._span(al["seeds"])
+    return None
+
+
+def lbr6_problem(settings: str, gate: Optional[str], repeat: bool = False, reg: Optional[dict] = None):
+    """Why the battery refuses this LBR6 setting, or None. LBR6-wide-H runs only inside a gate
+    registered beforehand (section 2.6), never in the routine."""
+    if settings not in LBR6_SETTINGS:
+        return f"--lbr6 {settings}: one of {', '.join(LBR6_SETTINGS)}"
+    if settings != "wide-h":
+        if gate:
+            return "--gate goes with --lbr6 wide-h only"
+        return None
+    if not gate:
+        return ("--lbr6 wide-h is LBR6-wide-H, the held-out grid: it runs only inside a gate registered "
+                "beforehand (section 2.6). Name it with --gate gate-...")
+    span = gate_allocation(gate, reg)
+    if span is None:
+        return (f"--gate {gate}: no allocation of that name in the seed registry (a gate is registered "
+                f"there, named gate-..., before it is run)")
+    if repeat and span[1] == span[0]:
+        return f"--gate {gate} --repeat: the gate's allocation has one seed, the repeat needs a second"
+    return None
 
 
 def clustered(values: Sequence[float], units: Sequence) -> dict:
@@ -149,9 +228,47 @@ def heldout_slot(a, out: str, name: str) -> dict:
     return reading
 
 
-def lbr6_slot() -> dict:
-    first, last = seeds.allocation(LBR6)
-    return {"skipped": "LBR6 is not built yet (S0-min item 3, S0 - 2)", "seeds_reserved": [first, last]}
+def lbr6_seed(a, repeat: bool = False) -> int:
+    """LBR6's seed: the battery's, or a registered gate's for wide-H (its second for the repeat)."""
+    if a.lbr6 == "wide-h":
+        first, _ = gate_allocation(a.gate)
+        return first + 1 if repeat else first
+    first, _ = seeds.allocation(LBR6_REPEAT if repeat else LBR6)
+    return first
+
+
+def lbr6_reading(report: dict) -> dict:
+    """lbr6's --out as the battery reads it: all-in equity (the main figure), A6 beside it."""
+    eq, a6 = report["all_in_equity"], report["a6"]
+    return {"settings": report["settings"]["name"], "against": report["against"], "plays": report.get("plays"),
+            "bb_per_100": eq["bb_per_100"], "se": eq["se"],
+            "a6": {"bb_per_100": a6["bb_per_100"], "se": a6["se"]},
+            "a6_minus_all_in_equity": report["a6_minus_all_in_equity"],
+            "actual": report["actual"], "deals": report["deals"], "hands": report["hands"],
+            "illegal_lbr6": report["illegal_lbr6"], "illegal_opponents": report["illegal_opponents"],
+            "seconds": report["seconds"], "approximation": report["approximation"]}
+
+
+def lbr6_slot(a, out: str, repeat: bool = False) -> dict:
+    spec, why = lbr6_opponent(a.agent)
+    if spec is None:
+        return {"skipped": why}
+    against, tables = spec
+    seed = lbr6_seed(a, repeat)
+    name = (a.gate if a.lbr6 == "wide-h" else LBR6) + ("-repeat" if repeat else "")
+    report = os.path.join(out, f"{name}.json")
+    cmd = [a.lbr6_bin, "--against", against, "--settings", a.lbr6, "--players", str(a.players),
+           "--stack-bb", str(int(a.stack_bb)), "--deals", str(a.lbr6_deals), "--seed", str(seed),
+           "--threads", str(a.processes), "--out", report]
+    if tables:
+        cmd += ["--tables", tables]
+    run(cmd, os.path.join(out, f"{name}.log"))
+    with open(report) as f:
+        reading = lbr6_reading(json.load(f))
+    reading["seed"] = seed
+    if a.lbr6 == "wide-h":
+        reading["gate"] = a.gate
+    return reading
 
 
 def fmt(x: Optional[float]) -> Optional[str]:
@@ -175,7 +292,18 @@ def row_for(a, result: dict, source: str) -> Dict[str, str]:
         values.update(heldout_set="the four held-out tables, the agent minus B0, replayed 6 times",
                       heldout_bb100=fmt(p["bb_per_100"]), heldout_se=fmt(p["se"]), heldout_hands=p["hands"],
                       heldout_seeds=str(held["seed"]))
-    notes.append("LBR6: not built yet")
+    lbr = result["lbr6"]
+    if "skipped" in lbr:
+        notes.append(f"LBR6: {lbr['skipped']}")
+    else:
+        name = {"fcpa6": "LBR6 fcpa6", "wide-t": "LBR6-wide-T", "wide-h": "LBR6-wide-H"}[lbr["settings"]]
+        values.update(exploiter=f"{name} (engine/crates/lbr6) at every other seat, all-in equity"
+                                + (", playing the agent before the flop" if lbr["settings"] == "fcpa6" else "")
+                                + (f", inside the gate {lbr['gate']}" if lbr.get("gate") else ""),
+                      exploiter_bb100=fmt(lbr["bb_per_100"]), exploiter_se=fmt(lbr["se"]),
+                      exploiter_seeds=str(lbr["seed"]))
+        notes.append(f"{name}: A6 {lbr['a6']['bb_per_100']:+.2f} ± {lbr['a6']['se']:.2f}, {lbr['deals']} deals "
+                     f"({lbr['hands']} hands), what it wins is a lower bound up to its multiway approximation")
     rep = result.get("repeat")
     if rep:
         rb = rep["b0_arena"]
@@ -183,11 +311,14 @@ def row_for(a, result: dict, source: str) -> Dict[str, str]:
         if "pooled" in rep["heldout"]:
             rp = rep["heldout"]["pooled"]
             notes.append(f"held-out {rp['bb_per_100']:+.2f} ± {rp['se']:.2f} (seed {rep['heldout']['seed']})")
+        if "skipped" not in rep["lbr6"]:
+            rl = rep["lbr6"]
+            notes.append(f"LBR6 {rl['bb_per_100']:+.2f} ± {rl['se']:.2f} (seed {rl['seed']})")
     values["notes"] = "; ".join(notes)
     return leaderboard.blank_row(**{k: v for k, v in values.items() if v is not None})
 
 
-def main(argv=None) -> int:
+def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("agent", help="a Rust agent as tools/b0_arena.py names it (blueprint:<file>, search:<file>, "
                                   "lbr-call, tag, ...), or b0 with --variant")
@@ -199,26 +330,52 @@ def main(argv=None) -> int:
     ap.add_argument("--hands", type=int, default=HANDS, help=f"hands a held-out table (default {HANDS:,})")
     ap.add_argument("--processes", type=int, default=os.cpu_count() or 1, help="arena processes")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="tools/compare.py's processes")
-    ap.add_argument("--repeat", action="store_true", help="also slots 1 and 2 on the repeat seeds")
+    ap.add_argument("--repeat", action="store_true", help="also every slot on the repeat seeds")
+    ap.add_argument("--lbr6", default="fcpa6", metavar="SETTINGS",
+                    help="LBR6's setting: fcpa6 (default) or wide-t (LBR6-wide-T); wide-h (LBR6-wide-H) only "
+                         "with --gate")
+    ap.add_argument("--gate", default=None, help="for --lbr6 wide-h only: the gate it runs inside, registered "
+                                                 "beforehand in the seed registry (gate-...)")
+    ap.add_argument("--lbr6-deals", type=int, default=LBR6_DEALS,
+                    help=f"LBR6's deals, each played from every seat (default {LBR6_DEALS:,})")
+    ap.add_argument("--lbr6-bin", default=LBR6_BIN, help="the lbr6 program (default: engine's release build)")
     ap.add_argument("--out", default=None, help="folder for every output (default: a new temporary one)")
     ap.add_argument("--leaderboard", default=leaderboard.PATH)
     ap.add_argument("--no-row", action="store_true", help="print the row, don't write it")
     ap.add_argument("--source", default=None, help="the row's source (default the summary file)")
     ap.add_argument("--cost-usd", default=None, help="the measurement's cost (blank by default)")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
+    return ap
+
+
+def main(argv=None) -> int:
+    ap = parser()
     a = ap.parse_args(argv)
     if a.variant and a.agent != "b0":
         ap.error("--variant goes with the agent b0")
-    bad = seeds.problems(seeds.load())
+    reg = seeds.load()
+    bad = seeds.problems(reg)
     if bad:
         ap.error("the seed registry is not sound: " + "; ".join(bad))
+    bad = lbr6_problem(a.lbr6, a.gate, a.repeat, reg)
+    if bad:
+        ap.error(bad)
+    if lbr6_opponent(a.agent)[0] is not None:
+        if not float(a.stack_bb).is_integer():
+            ap.error(f"--stack-bb {a.stack_bb:g}: lbr6 plays whole big blinds")
+        if not os.path.isfile(a.lbr6_bin):
+            ap.error(f"{a.lbr6_bin} is not built: cargo build --release --locked --bin lbr6 "
+                     f"--manifest-path engine/Cargo.toml")
     out = a.out or tempfile.mkdtemp(prefix="battery.")
     os.makedirs(out, exist_ok=True)
     result = {"format": "pokerscribe-battery/1", "agent": a.agent, "variant": a.variant, "version": a.version,
-              "players": a.players, "stack_bb": a.stack_bb, "date": a.date,
-              "b0_arena": b0_slot(a, out, ARENA), "heldout": heldout_slot(a, out, HELDOUT), "lbr6": lbr6_slot()}
+              "players": a.players, "stack_bb": a.stack_bb, "date": a.date}
+    result["lbr6"] = lbr6_slot(a, out)  # first: cheap with fcpa6, and it fails fast
+    result["b0_arena"] = b0_slot(a, out, ARENA)
+    result["heldout"] = heldout_slot(a, out, HELDOUT)
     if a.repeat:
-        result["repeat"] = {"b0_arena": b0_slot(a, out, ARENA_REPEAT), "heldout": heldout_slot(a, out, HELDOUT_REPEAT)}
+        result["repeat"] = {"lbr6": lbr6_slot(a, out, repeat=True), "b0_arena": b0_slot(a, out, ARENA_REPEAT),
+                            "heldout": heldout_slot(a, out, HELDOUT_REPEAT)}
     summary = os.path.join(out, "battery.json")
     source = a.source or os.path.relpath(summary, leaderboard.ROOT)
     row = row_for(a, result, source)
@@ -236,7 +393,13 @@ def main(argv=None) -> int:
                                                 for t, x in held["tables"].items()))
     else:
         print(f"held-out tables: {held['skipped']}")
-    print(f"LBR6: {result['lbr6']['skipped']}")
+    lbr = result["lbr6"]
+    if "skipped" in lbr:
+        print(f"LBR6: {lbr['skipped']}")
+    else:
+        print(f"LBR6 {lbr['settings']}: {lbr['bb_per_100']:+.2f} ± {lbr['se']:.2f} bb/100 all-in equity, A6 "
+              f"{lbr['a6']['bb_per_100']:+.2f} ± {lbr['a6']['se']:.2f}, over {lbr['deals']} deals ({lbr['hands']} "
+              f"hands, seed {lbr['seed']}), {lbr['illegal_lbr6'] + lbr['illegal_opponents']} illegal actions")
     print(f"written to {summary}")
     print(leaderboard.to_text([row]), end="")
     if a.no_row:
