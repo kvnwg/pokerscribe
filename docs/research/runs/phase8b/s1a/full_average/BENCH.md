@@ -87,7 +87,16 @@ run's folder once the logs are down, after Kevin says yes.
 - `cloud-bench.env.example`, with placeholder names and a $1 budget, passes the settings'
   own checks (`Settings.problems`): disk needed 189.16 GB of 200, the trainer's 55 GB inside
   the machine's 128 GB with 10% spare.
-- DRESS_REHEARSAL
+- A dress rehearsal with the cloud tools' own `local-test` (2 Dec 2026, this container, 4
+  threads, this PR's `blueprint`): `bench_k200.json` with `until` 16M and stages from 1M,
+  the k10 tables standing in for k200 at the same path. It passed in 6.8 minutes:
+  - Google's stop (SIGTERM) at the 2M stage: the trainer saved at iteration 2,108,565 in 5.3 s
+    and exited 75 (the save took 4.8 s);
+  - a new machine with an empty disk got the 1.92 GB checkpoint back and resumed at 2,108,565
+    after 9.0 s;
+  - stages at 1M, 2M, 4M and 8M, the first after the resume read against the 2M file;
+  - the stop marker: saved at 8,073,289, stopped 6.9 s after it;
+  - the trainer's peak 3.31 GB.
 
 ---
 
