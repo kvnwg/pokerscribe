@@ -26,6 +26,13 @@ top of it (the same changes, refreshed for main at `d63baad`; written for S0's M
 `../../s0/MAC_MARK3.md`, whose script `../../s0/mac_mark3/mark3.py` builds both with
 `pip install --target` and runs everything below on Mark 3's file, 2 Dec 2026).
 
+Since S1a's read rules (#139) changed both files again, use `reading_binding_after_s1a.patch`
+(the same binding, with the table's read rules kept), and for the counterfactual no patch: main
+has it as a read rule, `read=never-all-in` in the strategy's name before `map=`
+(`blueprint:<file>?tables=<dir>&read=never-all-in&map=1`), the same rule as
+`no_all_in_reads.patch`. The Mac brief uses these; on the stand-in, a small split gives the same
+hands, as built and in the counterfactual, as the patches before #139 did.
+
 For the counterfactual, apply `no_all_in_reads.patch` as well and build into another directory.
 
 Run from the repository's root, with `PYTHONPATH=<dir>:.`.
@@ -41,6 +48,7 @@ Run from the repository's root, with `PYTHONPATH=<dir>:.`.
 | `reading_binding.patch` | `Strategy.reading(state)` for the Python bindings (`engine/crates/py/src/strategy.rs`): the decision point reached, or None off the tree, and the abstract move taken for each real one; None for a strategy that isn't a table blueprint |
 | `reading_binding_after_f0.patch` | The same binding for the engine after F0 (`named` also returns the ante the file was trained with) |
 | `reading_binding_after_a4.patch`, `no_all_in_reads_after_a4.patch` | Both for main after A4, S1 and S2 (`d63baad`); the second on top of the first |
+| `reading_binding_after_s1a.patch` | The binding for main after S1a's read rules (#139); the counterfactual is then `read=never-all-in` |
 | `no_all_in_reads.patch` | The counterfactual's engine change (not committed): with `PS_NO_ALL_IN_READS` set, a raise that isn't all in is never read as the menu's all-in where the menu has another size. `git apply`, build the bindings into another directory, run `diag.py` with the variable set |
 
 Commands as run (seed 8501, 3,000 hands a table, 4 workers; about 3 minutes a table on 4 cores):

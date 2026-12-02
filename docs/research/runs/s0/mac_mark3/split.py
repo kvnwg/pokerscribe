@@ -1,6 +1,7 @@
 """S0-min item 7 (the roadmap of 2 Dec 2026, 4.0): G4's loss split on a table blueprint, from
 `docs/research/runs/phase8/g4_diagnosis/diag.py` runs as built (`r-<table>`) and without raises
-read as all in (`n-<table>`, the counterfactual: `no_all_in_reads_after_a4.patch`).
+read as all in (`n-<table>`, the counterfactual: main's read rule `never-all-in`, which is G4's
+`no_all_in_reads.patch`).
 
     python split.py ROOT [--out split.json]
 

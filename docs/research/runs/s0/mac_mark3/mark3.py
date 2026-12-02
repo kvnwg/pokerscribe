@@ -12,11 +12,11 @@ run or a lineup at a time; the bank's build from its start).
 
 Steps, in order (each says what it needs):
   check          the file's size, the tables, the disk, and 200 hands played from the mapped file
-  bindings       two builds of the Python bindings with the G4 diagnosis's patches, each in its
-                 own folder under --work (the repository is left as it was)
+  bindings       the Python bindings with the G4 diagnosis's reading patch, in --work/py-reading
+                 (the repository is left as it was)
   split-training S0-min item 7 on the training tables (tools/simulate.py's TUNING_TABLES): G4's
-                 diagnosis (diag.py) as built and without raises read as all in, --split-hands
-                 hands a table
+                 diagnosis (diag.py) as built and with no raise read as all in (main's read rule
+                 never-all-in, the counterfactual G4 patched in), --split-hands hands a table
   split-heldout  the same on the held-out tables (reported only, never a choice)
   split-report   analyze.py, paired.py and split.py on every table run
   lbr6           LBR6 fcpa6 against the file
@@ -67,8 +67,9 @@ LINEUPS = ["tag,mixed,tag,mixed,random", "mixed,mixed,mixed,mixed,mixed", "tag,m
            "tag,mixed,minraise,tag,mixed", "tag,tag,tag,tag,tag"]
 QUOTAS = ("all-in-read:r2=8,off-tree:r2=8,limp-read:r2=4,all-in-read:t2=6,off-tree:t2=6,"
           "all-in-read:r3=6,off-tree:r3=6")
-PATCHES = {"reading": ["reading_binding_after_a4.patch"],
-           "noallin": ["reading_binding_after_a4.patch", "no_all_in_reads_after_a4.patch"]}
+# G4's reading binding, refreshed for main's read rules (#139). The counterfactual needs no patch
+# since #139: it is the read rule never-all-in (G4's no_all_in_reads.patch, built in).
+PATCHES = {"reading": ["reading_binding_after_s1a.patch"]}
 
 
 def say(msg):
@@ -224,9 +225,13 @@ class Runner:
 
     # -- the steps ------------------------------------------------------------------------------
 
-    def agent(self, python=False):
+    def agent(self, python=False, read=None):
+        """The file as an agent's name: for Python with its tables, the read rules (which must
+        come before map=) and memory-mapped; for the Rust tools the file alone."""
         f, k = self.a.file, self.a.tables
-        return f"blueprint:{f}?tables={k}&map=1" if python else f"blueprint:{f}"
+        if not python:
+            return f"blueprint:{f}"
+        return f"blueprint:{f}?tables={k}" + (f"&read={read}" if read else "") + "&map=1"
 
     def check(self):
         f, k = self.a.file, self.a.tables
@@ -311,17 +316,16 @@ class Runner:
         root = os.path.join(self.work, "split")
         os.makedirs(root, exist_ok=True)
         for t in tables:
-            for v, py in (("r", "reading"), ("n", "noallin")):
+            for v, read in (("r", None), ("n", "never-all-in")):
                 out = os.path.join(root, f"{v}-{t}")
                 if os.path.exists(os.path.join(out, "run.json")):
                     say(f"split {v}-{t}: there already")
                     continue
                 shutil.rmtree(out, ignore_errors=True)  # a stopped run's partial records
-                env = {"PYTHONPATH": os.path.join(self.work, "py-" + py) + os.pathsep + REPO}
-                if v == "n":
-                    env["PS_NO_ALL_IN_READS"] = "1"
-                self.run(f"split-{v}-{t}", [self.a.python, os.path.join(G4, "diag.py"), self.agent(python=True), t,
-                                            str(SPLIT_SEED), str(self.a.split_hands), str(self.a.jobs), out], env=env)
+                env = {"PYTHONPATH": os.path.join(self.work, "py-reading") + os.pathsep + REPO}
+                self.run(f"split-{v}-{t}", [self.a.python, os.path.join(G4, "diag.py"),
+                                            self.agent(python=True, read=read), t, str(SPLIT_SEED),
+                                            str(self.a.split_hands), str(self.a.jobs), out], env=env)
 
     def split_report(self):
         root = os.path.join(self.work, "split")

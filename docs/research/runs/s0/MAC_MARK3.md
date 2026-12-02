@@ -6,7 +6,8 @@ S0 - 2 for Manager Fred (2 Dec 2026). It runs three of S0's measurements (ROADMA
 own file, the six-max 1,024M blueprint (`strategy-1024000000.bps`, 5.9 GB), memory-mapped:
 
 - **S0-min item 7, G4's loss split and its counterfactual**: G4's diagnosis
-  (`runs/phase8/g4_diagnosis/`) as built and with no raise read as all in, at the seven training
+  (`runs/phase8/g4_diagnosis/`) as built and with no raise read as all in (main's read rule
+  `never-all-in` since #139, the same rule G4 patched in), at the seven training
   tables (the decision: if the strategy's share of the loss is over half, L3 goes to Kevin) and
   the four held-out tables (reported beside G4's 6M figure, never a choice);
 - **the spot bank on Mark 3's play** (`spot_bank.md`, "On Mark 3"): the harvest against the
@@ -102,8 +103,8 @@ cd ~/pokerscribe && caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mar
 ```
 It checks the file's size, the k200 tables in `~/abstraction/k200` (`river.abs`, `turn.abs`,
 `flop.abs`), the free disk and the Python packages, plays 200 hands from the mapped file (which
-also checks that the tables are the file's own), then builds G4's two diagnostic versions of the
-Python bindings into `~/mark3` (it patches `engine/` for a few minutes and puts it back). Normal
+also checks that the tables are the file's own), then builds the Python bindings with G4's
+diagnostic patch into `~/mark3` (it patches `engine/` for a few minutes and puts it back). Normal
 output:
 ```
 strategy file: 5,881,958,696 bytes
@@ -115,8 +116,6 @@ machine: system Darwin, ...
 check: done
 ...
 bindings reading: built in /Users/.../mark3/py-reading
-...
-bindings noallin: built in /Users/.../mark3/py-noallin
 DONE: check bindings
 ```
 The `STOP:` lines you might see here, and what to do:
@@ -228,7 +227,7 @@ lineup).
 | Step | Here | Memory here, GiB | On the Mac, expected |
 | --- | --- | --- | --- |
 | check | 4.7 s | 0.42 | seconds |
-| bindings | 47 s and 43 s (the engine built already) | 0.65 (cargo) | 5 to 15 minutes |
+| bindings | 43 to 47 s (one build; the engine built already) | 0.65 (cargo) | 5 to 15 minutes |
 | split-training, split-heldout | 470 to 496 s a table run (6,000 hands, 4 workers sharing the file), so 2.9 hours for the 22 | 0.50 in all; cgroup 6.1 at the first run (the file read for its checksum), 0.53 after | 2 to 3 hours |
 | split-report | 7 s | 0.10 | seconds |
 | lbr6 (fcpa6) | 75 s for 20,000 deals (120,000 hands, 430 a second a thread) | 0.46 | 2 minutes |
@@ -242,7 +241,9 @@ Every step also ran end to end at small sizes first (60 hands a table, 2,000 a l
 of two spots, 20 and 1 deals of LBR6): every command worked, `bank-check` exited 1 as expected,
 `bindings` left `engine/` as it was, the counterfactual's runs changed hands where raises were
 read as all in (so the patched bindings were the ones used), and `pack` wrote the zip. After
-main moved (#137, #138), `check`, `bindings`, a small split and every engine step ran again on
-the merged tree. The harvest's trimming gives the same `cand.jsonl` byte for byte as mixing the
+main moved (#137, #138, #139), `check`, `bindings`, a small split and every engine step ran again
+on the merged tree. Since #139 the counterfactual is main's read rule (`read=never-all-in`, no
+second build): the small split gives the same hands, as built and in the counterfactual, as G4's
+patches did before it. The harvest's trimming gives the same `cand.jsonl` byte for byte as mixing the
 five full files, on the stand-in's full 6.9 GB harvest and on a small one, and the same `bank
 check`.

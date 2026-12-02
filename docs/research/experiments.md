@@ -5961,8 +5961,10 @@ what normal output, `DONE:`, `STOP:` and `WARNING:` look like) with one script f
 table and pooled, as built, in the counterfactual, the gain and the reading's share of the loss
 with a 95% deck-bootstrap interval; the decision line reads the training tables only). $0: no
 cloud, nothing launched; the file is memory-mapped. Seeds registered first (`mark3-g4-split`,
-`mark3-bank-harvest`, `mark3-lbr6`). G4's two diagnostic patches refreshed for main
-(`g4_diagnosis/*_after_a4.patch`).
+`mark3-bank-harvest`, `mark3-lbr6`). G4's reading binding refreshed for main
+(`g4_diagnosis/reading_binding_after_s1a.patch`); the counterfactual is main's read rule
+`never-all-in` (#139, the same rule as G4's patch: on the stand-in a small split gives the same
+hands, as built and in the counterfactual, as the patches did before #139).
 
 **Dry run here** on A4's stand-in (same game, header and size, made-up probabilities) under an 8
 GiB cgroup cap, 4 cores: every step end to end at small sizes, then at full size where the
