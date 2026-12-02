@@ -4703,6 +4703,152 @@ bin raise sizes, all in the small blind's opening size: every bot opens to 3 or 
 the third of four menu sizes, and one size number can't single it out (the plan's risk 4).
 The fix is a number per menu size at L1 and L2, a later build.
 
+## A1: the release build profile (1 Dec 2026)
+
+Item A1 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026. Built and measured here
+(this container: 4 vCPU, Intel Xeon at 2.1 GHz, 15 GB, rustc 1.97.0), at $0. Nothing was
+launched on Google Cloud. B0, the gates and the rules are unchanged. Scripts and raw outputs:
+`runs/a1_build/`.
+
+**What changed.** `engine/Cargo.toml` gets a release profile, which every release build uses:
+the cloud trainer (`tools/cloud/vm/startup.sh` builds on the machine with `cargo build
+--release`), the app's `subgame-solve` and the Python module (`setup_mac.sh`), and `cargo test
+--release` in CI:
+
+```toml
+[profile.release]
+lto = "fat"
+codegen-units = 1
+```
+
+No `target-cpu` is set anywhere (below, "CPU flags").
+
+### Same play, bit for bit
+
+Three builds of the same commit were compared: the default profile (**base**), the new profile
+(**LTO**), and the new profile with `RUSTFLAGS="-C target-cpu=native"` (**LTO+native**, this
+machine's AVX-512). Every output below is the same in all three, to the last bit or byte, once
+the fields that are times are left out (`runs/a1_build/outputs.sh`, `outputs2.sh`,
+`search.sh`):
+
+| Output | Fixed seed or input | How compared |
+| --- | --- | --- |
+| `subgame`: the 40 answer-key spots, solved to 0.2% on 4 threads | the spots | a fingerprint of every bit of each answer (iterations, exploitability, values, trace, every probability): `examples/fingerprint.rs`, new here |
+| `subgame-solve`: the 40 RESULT files | the spots | the files, `elapsed_s` and `created` left out |
+| `subgame`: five search-like timing spots (`runs/phase9/measure`), to 2% on 4 threads | seeds 5, 6, 11 to 13 | fingerprints |
+| `abstraction-build`: 10-bucket tables | seed 1 | sha256 of `river.abs`, `turn.abs`, `flop.abs` |
+| `blueprint train`: 20bb, standard menu, 10 buckets, 3M iterations on 1 thread | seed 1 | sha256 of the checkpoint (every regret and sum); the strategy file's probabilities and header (`train_seconds` left out) |
+| `blueprint lbr`: `fcpa14`, 2,000 hands against that file | seed 5 | the result line |
+| `arena`: tag against tag-loose, random and raise (20,000 deals), six-max (5,000) | seeds 11, 12 | the JSON reports |
+| `search leaf`: leaf tables of that blueprint, 2M deals, 16 lanes | seed 7 | sha256 of the table file |
+| `search match`: search (both picking) against the blueprint, 40 deals | seed 7101 | the JSON report |
+
+The strategy files themselves differ byte for byte, because their header records
+`train_seconds` (a shorter number shifts every byte after it, and the file's checksum covers
+the header); their probabilities and the rest of the header are identical, and so is the
+checkpoint.
+
+**Why it holds.** Rust never fuses, reorders or reassociates floating-point operations on its
+own, at any optimization level or CPU target: LTO and `target-cpu` change inlining, code
+layout and the instructions chosen, not the arithmetic. There is no CPU-dependent code
+(`target_feature`, `is_x86_feature_detected`, `mul_add`) in the engine.
+
+**The tests** pass with the new profile: `cargo test --release` in `engine/`, the golden runs
+of `cfr/tests/golden.rs` and every pinned fingerprint and hash among them (the CI check runs
+them on the pull request).
+
+**On ARM too.** The engine cross-builds for `aarch64-unknown-linux-gnu` with the new profile,
+generic and with `-C target-cpu=neoverse-v2` (the C4A's core); both binaries, run under qemu
+(`QEMU_CPU=max`, which has SVE2), give the 40 answer-key fingerprints of the x86 builds, bit
+for bit. So the profile, and that CPU flag, keep the cloud's play the same as here.
+
+**Checked again on today's main.** After this branch was rebased onto main of 1 Dec 2026
+(`df5aff4`, with Phase 10's rake), base and LTO give the same fingerprints on the 40
+answer-key spots and on seven of the search's timing spots at its own settings (4 turn spots
+to 2% on 4 threads, 3 river spots to 0.5% on 1 thread): 47 of 47.
+
+### Speed
+
+Six rounds on the otherwise idle machine, in ABBA order (base, LTO, LTO+native, LTO+native,
+LTO, base). Each figure is the mean of a build's two rounds; "x" is how many times faster than
+base. Every bench is in `runs/a1_build/speed.sh`; the raw lines are `results/speed.jsonl`
+(`summary.py` prints the full table).
+
+| What | Measure | base | LTO | LTO x | LTO+native x |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `subgame`: the 40 answer-key spots to 0.2%, 4 threads (median of 3 solves each) | the 30 river spots, total ms | 105 | 69 | **1.52** | 1.22 |
+| | the 10 turn spots, total ms | 2,399 | 2,072 | **1.16** | 1.15 |
+| `subgame`: the search's turn spots (200bb, to 2%, 4 threads) | `turn_s1`, ms | 17,139 | 14,212 | **1.21** | 1.14 |
+| | `turn_s2p` | 8,067 | 6,794 | **1.19** | 1.19 |
+| | `turn_s4` | 6,839 | 5,501 | **1.24** | 1.13 |
+| | `turn_s5` | 3,356 | 2,567 | **1.31** | 1.26 |
+| `subgame`: the search's river spots (to 0.5%, 1 thread) | `river_s11`, `s12`, `s13`, ms | 207, 134, 55 | 148, 98, 38 | **1.40, 1.38, 1.45** | 1.13, 0.91, 1.13 |
+| `blueprint bench` (200bb, rich menu, 200 buckets) | iterations a second, 1 thread | 3,665 | 4,060 | **1.11** | 1.08 |
+| | 4 threads | 10,716 | 12,509 | **1.17** | 1.29 |
+| `arena`: tag against tag-loose, 4 threads | hands a second, with AIVAT | 156,136 | 160,661 | **1.03** | 1.03 |
+| | without AIVAT | 2,963,102 | 3,188,098 | **1.08** | 0.98 |
+| `search bench`: the 20bb blueprint above, 60 hands, 4 threads | the whole bench, s | 85.0 | 71.8 | **1.18** | 1.12 |
+| | flop solve p50, p95 | 617, 875 ms | 562, 804 ms | **1.10, 1.09** | 1.08, 1.12 |
+| | turn solve p50, p95 | 2,833, 7,034 ms | 2,391, 5,938 ms | **1.18, 1.18** | 1.11, 1.12 |
+| | river solve p50, p95 | 55, 88 ms | 38, 66 ms | **1.44, 1.34** | 1.30, 1.09 |
+
+- **Every bench is faster with LTO**, and LTO's two rounds are both faster than base's two
+  rounds on every line. The solvers gain most: river solves 1.4 to 1.5 times, turn solves
+  1.16 to 1.31 times, the search's whole bench 1.18 times (its turn p95, the figure Phase
+  8b's 10 s limit is about, 7.0 s to 5.9 s). Training gains 1.11 times on 1 thread; the arena
+  little (its time is in the bots and AIVAT, not in the engine's loops).
+- **Noise.** A build's two rounds agree within 6% on every line but three: the river spots
+  (whole solves of 1 to 7 ms, up to 30% apart), and 4-thread training (base's first round,
+  9,455 a second, was low: on the second rounds alone LTO is 1.06 times base, 12,643 against
+  11,977).
+
+### CPU flags
+
+- **Not set.** `target-cpu` is not in `Cargo.toml` or a `.cargo/config.toml`. A flag there
+  would apply to every build, the Python module's abi3 wheel included (one wheel for Python
+  3.10 and later, `cp310-abi3`, which must run on any machine of its architecture), and a
+  binary built with `native` on one machine can crash with an illegal instruction on another.
+  The wheel builds with the new profile (`pip wheel ./engine/crates/py`, 71 s here) and
+  imports.
+- **x86 (measured here).** `-C target-cpu=native` (AVX-512 on this Xeon) is slower than
+  plain LTO on 16 of the 20 lines, as much as 0.91 against 1.38 times base on `river_s12`,
+  level on two (`turn_s2p`, the arena with AIVAT), and faster on two: 4-thread training (1.29
+  against 1.17, the noisiest line) and the flop's p95 (1.12 against 1.09). Why was not looked
+  into. So no flag on x86.
+- **The cloud (C4A, Neoverse-V2).** Not measured: no ARM machine at $0. The build is safe
+  (above: it builds, and plays bit for bit under qemu). The cloud builds the trainer on the
+  machine itself, so `-C target-cpu=neoverse-v2` there would be safe for the trainer, but its
+  gain is unknown. Next to x86, two reasons to expect little: `aarch64-unknown-linux-gnu`
+  already assumes NEON (128-bit, as wide as the V2's SVE2 vectors), and it already uses the
+  large-system atomics through outline calls (`+outline-atomics`). To find out, a bench pair
+  inside the next cloud job (a few minutes on the machine already paid for): `blueprint
+  bench` and `search bench` from two builds, with and without the flag, in ABBA order.
+  `runs/a1_build/README.md` has the commands.
+- **Kevin's Mac (M3).** Not measured. `aarch64-apple-darwin` already targets the Apple M1 by
+  default, so `apple-m3` adds little that the code would use (rustc accepts the name). The
+  Mac builds on itself (`setup_mac.sh`), so `RUSTFLAGS="-C target-cpu=native"` there is safe
+  for `subgame-solve`, but not for a wheel meant for other Macs.
+
+### Build times
+
+The new profile makes builds longer, not play slower (`runs/a1_build/results/build_times.md`):
+
+- **CI's Rust job** (`cargo test --release`, a 20-minute limit): on main before, 8 min 5 s
+  and 11 min 7 s (building 1 min 50 s, the tests 6 to 9 min); on this branch, 15 min 19 s
+  (building 5 min 57 s, the tests 9 min 21 s). Main's cache won't win it back: here, building
+  the workspace's crates again with the dependencies already built takes 284 s, against
+  292 s from nothing (the default profile: 101 s and 121 s). So expect 12 to 15 minutes a
+  run, inside the limit with less room than before. The cache key now hashes
+  `engine/Cargo.toml` as well as `Cargo.lock`, so main saves a cache built with the profile
+  (without it, the old cache would keep hitting and every crate would be built every run).
+- **CI's Python job**: building the engine (the module, `subgame-solve`, `valuenet`) takes
+  62 to 63 s against 43 to 59 s; the tests took 14.5 to 15 minutes, within main's 13.5 to
+  21.
+- **Not done: thin LTO for CI.** IDEAS.md said thin LTO would be enough for CI. CI still
+  fits its limit with fat LTO, and with thin LTO it would test other binaries than the ones
+  that play (the same play by construction, but not by test), so that is left to Kevin, as
+  is raising the limit, if the job comes close to it.
+
 ## A3: faster subgame solves (1 Dec 2026)
 
 Item A3 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026, with one condition:
@@ -4769,6 +4915,89 @@ answer-key gate on all 40 spots and gives the same turn answer on 1 thread and o
   papers' gains are at tight targets. Not proposed.
 - **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
   passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
+
+## Variance: fewer hands for the same SE (1 Dec 2026)
+
+Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
+fewer hands for the same SE, never biasing a result, in three steps: why six-max AIVAT
+disagreed with the plain figure in the Phase 8 gate, part 1; what each tool cuts, heads-up and
+six-max, and the cheapest combination; a pre-registered validation, its local part run here.
+Everything ran on this 4-thread session, offline and at $0, on our own agents (rule 4). No
+gate, test or past result was changed. Write-up, scripts and raw results:
+`runs/variance/README.md`.
+
+**Built.** The arena can save every hand of one agent (`arena::run_match_rows`, `--rows` in
+`arena` and `blueprint table-match`): real chips, main, AIVAT and AIVAT's corrections by kind
+(the deal, the flop, turn and river, the agent's own actions and the others', before and after
+the flop). Reports gain AIVAT minus the real chips with its SE (`minus_actual`).
+`tools/variance.py` reads the rows and gives every estimator's SE, the checks, and
+cross-fitted control variates. `blueprint/examples/six_max_lab.rs` trains small table
+blueprints on the real betting trees (9 buckets a street) in minutes, for local checks. Tests:
+`arena/tests/rows.rs`, `app/tests/test_variance.py`, and a slow one
+(`six_max_aivat_has_no_bias_on_table_blueprints_at_scale`, 2.3 minutes on 4 threads, nightly;
+passes).
+
+**1. Why AIVAT disagreed: chance.** The agreement check (256M among five 64M, 50,000 deals)
+gave AIVAT minus main -2.33 ± 1.10 (z -2.11) on a 2 SE bar.
+
+- The code was read for what could differ from heads-up (dead cards, side pots, the cached
+  showdowns, the preflop boards, the agents' chances, the deal's correction): nothing biased.
+- The same lineup on G2's two seeds (96,000 deals each) gave +0.33 ± 0.80 and +0.46 ± 0.79; the
+  three pooled -0.17 ± 0.50.
+- All 11 gate matches: z mean square 0.90 (P 0.54), pooled -0.22 ± 0.26: the SEs are right.
+- Two checks at 2 SE fail an unbiased AIVAT 8.9% of the time, and could only see a bias of
+  about 2 bb/100.
+- At 20 times the check's size, on the lab blueprints (the validation below), six-max
+  agreement pooled +0.13 ± 0.15 over four matches of 1,000,000 deals.
+
+Nothing in the code needed fixing; the fix is a stronger check (below).
+
+**2. What each tool cuts** (hands at equal SE; real files from the gates' reports, the rest
+from the lab rows):
+
+| Tool | Six-max | Heads-up |
+| --- | --- | --- |
+| Duplicate deals, real chips, over plain play | 0.67 | 0.59 |
+| All-in equity (duplicate to main) | 0.66 | 0.92 |
+| AIVAT over main | 0.48 (0.43 to 0.55) | 0.48 (0.34 to 0.63) |
+| Shared randomness on top (lab) | 0.70 | 0.80 |
+| Control variates over AIVAT (lab) | 0.92 to 0.96 | 0.87 to 0.88 |
+| Seat rotation | none measurable (under 0.4% of the variance between seats) | none measurable (0.01% or less) |
+
+Proposal: gates read AIVAT on duplicate play with shared randomness, main beside it (six-max
+only once both parts of the validation pass; heads-up shared randomness is Kevin's call). Neither
+costs a hand or a second (AIVAT is already scored in every match). A six-max gate at an edge of
+3 bb/100 goes from 480,000 hands on main (80,000 deals) to about 161,000 (27,000 deals);
+heads-up, already on AIVAT, from 680,000 hands to about 544,000. Control variates (4% to 8%
+six-max, 12% to 13% heads-up) are not worth a validation of their own yet; the lever left is
+AIVAT's value function (the agents' own values in place of check-downs), a project of its own.
+
+**3. The validation, pre-registered** in commit 3fe7626 before any of its matches: identical
+and agreement checks at 3 SE, the SEs checked over batches against chi-squared, repeats on
+fresh seeds, shared randomness off and on, and on the real files a bias bound of 0.3 bb/100.
+
+**The local part passes** (`runs/variance/validation/result.md`): 12 matches on the lab
+blueprints (seeds 9501 to 9533; six-max 500,000 or 1,000,000 deals, heads-up 1,000,000), 0
+rules failed.
+
+- AIVAT minus main within 3 SE in every match (largest |z| 2.39), and AIVAT minus the real
+  chips (largest 1.79).
+- Batch z mean squares 0.67 to 1.45 (mean 1.01; band 0.45 to 1.84). The over-dispersion seen
+  in 2 of the 8 exploratory matches did not recur.
+- Pooled AIVAT minus main: six-max agreement +0.13 ± 0.15, heads-up agreement -0.58 ± 0.53;
+  identical agents -0.27 ± 0.30 and -1.16 ± 0.82.
+- The cuts held on fresh seeds: AIVAT's SE 0.63 to 0.69 of main's; shared randomness 0.69 of the
+  hands six-max, 0.82 heads-up.
+- About 45 minutes on 4 threads.
+
+**The cloud part, not run** (waits for approval and a cap): on the Phase 8 files, 4 checks of
+10 matches and their repeats, 42M deals; about 50 minutes on one c4a-highcpu-64 Spot machine,
+about $1.30, cap $3 suggested. If both parts pass, six-max gates may read AIVAT for this
+trainer's blueprint files, with shared randomness off or on. Ready to launch, not launched:
+`tools/variance_cloud/job.py` plays the 80 matches under tools/cloud and judges the rules from
+the reports alone (pooling each match's deals, mean and SE gives the deal-by-deal figures
+exactly, checked against the local part's rows); `cloud.json`, `cloud-validation.env.example`
+($3) and Kevin's brief, `LAUNCH_CLOUD.md`, in `docs/research/runs/variance/`.
 
 ## Phase 8b: six-max search, the plan (approved 1 Dec 2026)
 

@@ -1,0 +1,23 @@
+saved 1200000 rows to /tmp/claude-0/-home-user-pokerscribe/556ff8f4-77b2-5a19-b345-f2b6167771bc/scratchpad/lab/six-bots.bin
+6 players [mixed-loose mixed mixed mixed mixed mixed], blinds 50/100, stacks 10000, seed 9104
+200000 deals x 6 = 1200000 hands, duplicate, scored as all-in equity (at most 10000 boards) (340957 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+mixed              5     +40.73     0.70   +58.1       1.07         0
+  AIVAT                  +41.46     0.54   +76.3   SE x 0.776, minus the above +0.74 +- 0.49
+  BTN                    +57.45     4.68
+  SB                     -16.61     4.66
+  BB                     -67.23     6.54
+  UTG                   +100.27     4.64
+  HJ                     +86.94     4.67
+  CO                     +83.53     4.67
+mixed-loose        1    -203.63     3.50   -58.1       5.36         0
+  AIVAT                 -207.31     2.72   -76.3   SE x 0.776, minus the above -3.69 +- 2.45
+  BTN                   -176.14     9.51
+  SB                    -252.46     9.47
+  BB                    -385.16    10.61
+  UTG                   -116.59     9.43
+  HJ                    -143.98     9.41
+  CO                    -147.43     9.47
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: mixed 12426453 of 12426453, mixed-loose 2951392 of 2951392
+122.05 s, 9832 hands/s on 4 threads
+saved /home/user/pokerscribe/docs/research/runs/variance/explore/six-bots.json
