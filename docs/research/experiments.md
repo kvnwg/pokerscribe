@@ -5869,6 +5869,7 @@ reported beside it; the estimator is frozen (commit b3ac14b, sha256s in the pre-
 the validation results are kept; search agents, B0, a new value function and other formats or
 menus need their own validation first; real wall-clock and cloud-cost savings are measured on
 each run (`runs/variance/SAVINGS.md`). No new spend. `ROADMAP.md`, S0.1, "AIVAT approved".
+
 ## S0.3: the menu error, a minimal targeted analysis on a lab stand-in (2 Dec 2026)
 
 ROADMAP S0-min item 5 (`docs/research/ROADMAP.md`, S0.3; section 9, (c)(i)), for Manager Fred.
