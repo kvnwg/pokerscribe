@@ -631,10 +631,10 @@ build S1), not yet an agent:
 Phase 8b's plan (`docs/research/runs/phase8b/`, section 1.4) solves a pot of three or more
 players at the table with Pluribus's search: external-sampling Monte Carlo CFR with Linear
 weighting, in batches so a solve is the same on any number of threads (`cfr::BatchedMccfr`,
-the cfr crate's README). Pieces S3b to S3d are here: subgames that run to the end of the hand;
-subgames cut by the depth rule with the leaves' continuations and rollouts; and the ladder of
-menus, the searcher's frozen decisions, re-solving after an off-tree action and the ranges
-between rounds.
+the cfr crate's README). Pieces S3b to S3d and S3f are here: subgames that run to the end of
+the hand; subgames cut by the depth rule with the leaves' continuations and rollouts; the
+ladder of menus, the searcher's frozen decisions, re-solving after an off-tree action and the
+ranges between rounds; and the 10 s limit's bound on a solve.
 
 - **The tree** (`multi/tree.rs`, `MultiTree::build`): from the real state at a round's start,
   over real `nlhe` states, any menu (`abstract_game::Offers`: the blueprint's or a search menu)
@@ -657,14 +657,27 @@ between rounds.
   The players are the seats that decide somewhere; a seat all in at the root holds a hand and
   is paid, but has no information sets.
 - **Exact values and NashConv** (`multi/exact.rs`, `exact`): on a subgame that starts on the
-  river with two or three holders, each player's value under a profile and the value of its
-  best response against the others', by a walk with every holder's reach over its hands.
+  turn or the river and is played to the end of the hand, with two or three holders, each
+  player's value under a profile and the value of its best response against the others', by
+  a walk with every holder's reach over its hands.
   What a seat wins at a showdown depends only on how its hand compares with each other
   contender's (lower, equal, higher), so at an end of the hand the others' hands are summed by
   class from one rank-sorted sweep, with the hands that share a card taken out by inclusion and
   exclusion over the 52 cards (O(45 n) a hand for three holders). This is the check Q2's
   NashConv; with two holders it is `subgame`'s exploitability measure exactly (NashConv is
-  twice it).
+  twice it). From the turn, the walk below a chance node runs once for each river card (on
+  every thread, `exact_on` to choose: the same numbers on any number), each counting
+  1/(48 - 2h) for h holders as the game deals it, and the river's decisions read the policy's
+  strategy for the information set the solver learns in (`MultiPolicy::later_probs`: the card
+  and the hand's `LaterHands` number; `MultiSolve::average_policy` gives it). The profile's
+  values and the best responses come from one walk, since the others play the same in both.
+  A subgame from the turn with leaves at the river's card (lever (2) of the 10 s limit) has
+  its own walk, `exact_limited`: at a leaf each seat able to act picks a continuation from its
+  own hand, then every river card and every action of the rollouts' strategy (`LeafRest`,
+  built once from the strategy the rollouts play, `StrategyRollout`'s), biased by each seat's
+  continuation; the best response picks the continuation worth the most. NashConv in the
+  depth-limited game, the rollouts averaged out, not in the game played to the end of the
+  hand.
 
 Convergence on a river (`examples/multi_river.rs`: random ranges, bets of half and the whole
 pot, all-in raises; NashConv as a share of the pot, the median of seeds 1 to 3; batch 64,
@@ -761,6 +774,28 @@ solve's nodes): the searcher's strategy at those decisions stays what it was, bi
 ranges are the current root's times the last solve's strategy (frozen or average) at each
 action taken in the round, for every seat; a range that would have no weight left is kept as
 it was. The walk covers the root's round only: an action past a leaf or a card is `Err(k)`.
+
+**The limit** (S3f: `MultiBound`, `MultiSolve::run_bounded`; the plan's 2.3, Kevin's 10 s a
+decision). A bounded run does whole batches until its iterations are done or one of two
+stops comes first, checked between batches while the threads wait
+(`cfr::BatchedMccfr::run_batches_while`):
+
+- **The work cap** (`work`): no batch starts once the run's work has reached it. The work
+  (`MultiSolve::work`) is the states the solver's walks visited (`cfr`'s nodes touched) plus
+  the states the rollouts walked (`Rollout::play_counted`: for `StrategyRollout` each decision
+  it asked the strategy about and the end; one a rollout for a rollout that doesn't count).
+  It is counted, not timed, so a capped run is the same to the bit on any number of threads
+  and any machine, and stops at the first batch that reaches the cap.
+- **The clock guard** (`deadline`): no batch starts unless three batches at the run's mean
+  pace so far end before the deadline (the two-player solves' rule, S4c), and none after it.
+  This one depends on the machine; the plan uses it only where a decision has the threads to
+  itself.
+- **The minimum** (`min_iterations`, 4,096 for a multiway solve): `MultiRun::playable` is
+  false for a run the cap or the clock stopped under it, and Mark 3 then plays the decision.
+  A run that did its iterations is playable whatever the minimum: its budget is the caller's.
+
+`MultiRun` reports the iterations reached, the run's work, the stop (`Done`, `Work` or
+`Clock`) and the seconds. A run nothing stops is `MultiSolve::run`'s to the bit.
 
 ## Settings
 
@@ -913,7 +948,9 @@ method.
   for bit, and every action is legal. The arena's bots, the gate's seat
   (`blueprint::seat`) with heads-up and table blueprints, `search::play` with the blueprint, the
   search agent and the rescaled opponent, strategies asked at the real state (as Python asks
-  them), heads-up LBR, and `search serve`. A player fed the opponents' cards is caught.
+  them), heads-up LBR, and `search serve`. A player fed the opponents' cards (through a
+  thread-local back door to the deal being played) is caught. The five worlds of a check play
+  side by side in threads, each with its own agent (about 50 s in all on 4 cores).
   `docs/research/experiments.md`, "S0-min 1".
 - `tests/cloud_job.rs` (ignored; set `BLUEPRINT_TABLES`, as the nightly workflow does): the
   leaf job through the binary under the `tools/cloud` contract on a blueprint whose tables
@@ -1043,6 +1080,23 @@ method.
   and a three-way river's NashConv falls the same way and ends under 5% of the pot (2.9%).
   Each of three changes on purpose fails them: no same-hand term or no shared-card term in the
   exact walk, and a deal that draws again only the hand that clashed.
+- `tests/multi_turn.rs` (the exact walk from the turn): on two and three players, with lines
+  that go all in on the turn, the walk's values under a strategy made up for every
+  information set are the game's own, deal by deal through `cfr::Game` (its chance outcomes,
+  keys and payoffs; to 1e-9); its values and best responses are a brute force's (every river
+  card, every pair of the others' hands); it is the same to the bit on 1, 2, 3 and 8 threads;
+  and in release builds a three-way turn's NashConv falls as the iterations quadruple (to 41%
+  of the pot at 1M, 20 big blinds, 30 hands a range: each river card has information sets of
+  its own, so a turn learns far slower than a river).
+- `tests/multi_limited.rs` (the walk of a depth-limited subgame, lever (2)): on a three-way turn
+  stopped at the river's card, rollouts through a table blueprint, the walk's values and best
+  responses under a strategy made up for every information set and pick are a brute force's
+  (every deal, every profile of continuations, every river card and every action of the
+  strategy; to 1e-9), the same to the bit on 1, 2, 3 and 8 threads; with one hand a seat its
+  values are the mean of 200,000 of the game's own playouts, the rollouts included (within 4
+  standard errors); and in release builds a solve's NashConv in the depth-limited game falls
+  as the iterations quadruple (to 4.2% of the pot at 256,000, 20 big blinds, 30 hands a range,
+  against 41% at 1M for the same turn played to the end of the hand).
 - `tests/multi_leaves.rs` (the leaves, S3c): the depth rule stops where the plan says (no
   decision after the flop or after the second raise; leaves at the turn's card and at the
   second raise; the river's card for five on the turn; a leaf's choosers are the seats not
@@ -1056,6 +1110,17 @@ method.
   changes on purpose fails them: the bias on the wrong kind, the earlier picks in a pick's
   key, the chips put in before the root left out of a rollout's payoff, and made-up cards for
   the holders in a rollout.
+- `tests/multi_limit.rs` (the limit, S3f), on a three-way flop with leaves and rollouts: a
+  bounded run that nothing stops (no bound, or a cap and a deadline far away) is a plain run to
+  the bit on 1 and 3 threads, and two bounded runs add up to one; the work is the solver's
+  nodes touched plus the rollouts' states, the same on 1 and 3 threads; `StrategyRollout`'s
+  count is one state for each decision it walked and the end, with the same payouts and draws
+  as `play`, and a rollout that doesn't count counts one; a cap of half a run's work stops at
+  the first batch that reaches it (the batch before is under it), the same to the bit as a
+  plain run of those iterations and on 1, 2 and 3 threads; a cap of one state stops after a
+  batch and of none before any, under the minimum not playable, and a run that does its
+  iterations is playable under it; a deadline already passed starts no batch, and a budget far
+  past a deadline 0.1 s away is stopped by the clock near it.
 - `tests/multi_resolve.rs` (the ladder and re-solving, S3d): the ladder is the plan's, every rung
   holding Mark 3's sizes where its round starts; the engine's counts equal
   `subgame_sizes.txt`'s (above); the widest rung that fits is chosen at seven spots (every
@@ -1112,7 +1177,7 @@ method.
 - `src/netdata.rs`: the trainer's arrays, a network's values at flop-end states, and O1.
 - `src/multi/`: the multiway solver (Phase 8b): the tree and the depth rule (`tree.rs`), the
   subgame as a `cfr::Game` with frozen decisions (`game.rs`), exact values and NashConv on
-  river subgames (`exact.rs`), rollouts from the leaves (`rollout.rs`), the ladder and the
+  turn and river subgames (`exact.rs`), rollouts from the leaves (`rollout.rs`), the ladder and the
   rung choice (`ladder.rs`), the solve, re-solving and the ranges after a round (`mod.rs`).
 - `examples/multi_river.rs`: the multiway solver's convergence on a river, as above.
 - `src/bin/search.rs`: the command line.

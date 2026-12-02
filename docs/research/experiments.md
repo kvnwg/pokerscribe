@@ -5590,6 +5590,60 @@ speed, a proposed Te to Kevin; the file's download asked first); S0.2's ranking 
 and 1,024M files against BR6's 115.7 and 6.1; B0 through `AgentStrategy` after a cache (30 to 90
 s a question as it stands); the six-max searcher once built.
 
+## S0-min 2: the seed registry, the standard battery and the opponent sets (2 Dec 2026)
+
+The roadmap of 2 Dec 2026 (ROADMAP.md, PR #118), S0-min item 2. Measurement tools only: no agent's
+strategy changes, nothing was run on the cloud ($0).
+
+- **Seed registry** (`docs/research/seeds.json`, `tools/seeds.py`): section 2.4's block (1,300,001
+  to 1,399,999), each milestone's part (S0, S1a, S1b, search, N0 to N3, later; 1,308,000 to
+  1,310,000 unassigned) and training seed 1. Every use is an allocation written before the run;
+  `python tools/seeds.py check FIRST LAST --use NAME` checks a pre-registration's seeds, and a test
+  keeps `python tools/seeds.py scan` empty (no number of the block written as a seed in the
+  repository outside every allocation). Allocated so far, all in S0: the battery's arena seeds
+  (1,300,001 to 1,300,064, one a process), their repeat (1,300,101 to 1,300,164), the held-out
+  tables' seed (1,300,201) and its repeat (1,300,251), and LBR6's slot, reserved (1,300,301 to
+  1,300,400). Seeds before the roadmap stay with their runs.
+- **The standard battery** (`python tools/battery.py AGENT --version NAME`): B0 in the arena
+  (`tools/b0_arena.py`, six-max the agent at one place among five B0 as G4; heads-up against B0;
+  10,000 deals by default), the four held-out tables replayed 6 times (`tools/compare.py`, the
+  agent minus B0 in the app's seat, 20,004 hands a table by default, pooled with each deck of each
+  table one unit, as G4) and an LBR6 slot left as a stub until S0-min item 3 builds it.
+  `--repeat` plays both again on the repeat seeds. It writes every output and `battery.json` to
+  `--out`, and the agent's row to `docs/research/leaderboard.csv` (status "reported"; it refuses to
+  write a row whose source is outside the repository). The held-out slot runs only for agents
+  `tools/compare.py` can seat (`blueprint:<file>`, LBR's chumps, B0's variants) at 100 big blinds
+  and says why otherwise; search agents (`search:<file>`) get the arena slot only, for now.
+- **Leaderboard format** (`tools/leaderboard.py`): section 2.7's boards as column groups (version;
+  equilibrium; B0 head to head; held-out tables; robustness; generalization; efficiency;
+  consistency; source). A row needs a version, a status (baseline, promoted, rejected, reported,
+  pending), each figure with its SE and the opponents it was measured against, and a source that is
+  a file of the repository (with a section whose words appear in it). The file itself and its
+  rows come with S0-min item 6.
+- **Opponent sets** (section 2.6, `OPPONENT_SETS` and `ARENA_BOTS` in `tools/simulate.py`, beside
+  the tables): training (the tuning tables, B0, our agents, the arena's bots, retired development
+  opponents), development (the held-out tables, unchanged, plus each cycle's new opponents: gates
+  and reports only), sealed (spec hash only, every use logged in SEALED_LOG.md) and out of
+  distribution (reported, never tuned on), with the rotation rule. A test keeps every table in
+  exactly one set and the held-out tables as G4 judged them.
+- Tests: `app/tests/test_battery.py` (9, about 10 s), including the battery end to end on a tiny run
+  (the B0 arena and the four held-out tables with LBR's call bot, and an arena bot the comparison
+  can't seat).
+
+## S0-min 6: the leaderboard (2 Dec 2026)
+
+`docs/research/leaderboard.csv`, one row per agent version, a column group per board (section 2.7;
+format and checks in `tools/leaderboard.py`). The first rows are the recorded results, each with its
+source section in this file: B0 (the baseline, no figures of its own), Mark 1 (the heads-up 512M
+blueprint: B0 +16.3 ± 4.1), Mark 2 (search on it: +20.88 ± 3.94 AIVAT against Mark 1, pending the
+Slumbot match and the GTO Wizard Benchmark), Mark 3 (the `six-lean` 1,024M file, rejected at G4:
+B0 arena +2.54 ± 3.20, held-out tables -37.91 ± 2.35, BR6 6.09 ± 0.49) and a blank row for the
+Slumbot match until its write-up lands. Repeats, AIVAT beside plain figures and what each cost
+covers are in each row's notes. Cost is the training run's (Mark 1's and Mark 3's calibration
+runs trained past the file chosen); measurement runs are noted, not counted. New versions get their
+row from `tools/battery.py`. Test: `app/tests/test_leaderboard.py` (the file parses, every row
+cites a source in the repository, the recorded figures are there).
+
 ## S0.2: BR6 on the lab files, against LBR6's ranking (2 Dec 2026)
 
 For Manager Fred, $0, this container's 4 cores. Write-up `runs/s0/lbr6.md` ("Results on the
