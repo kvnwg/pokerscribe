@@ -206,7 +206,10 @@ depends only on the game, the seed and the batch size, never on the threads or t
   reads the regrets as they were when the batch started and lists its own changes; at the
   batch's end the lists are added in iteration order, and information sets met for the first
   time join the table in that order. Iteration `t` draws from its own generator, made from the
-  seed and `t`. A batch's iterations are split among `BatchConfig::threads` threads.
+  seed and `t`. A batch's iterations are handed out in chunks to `BatchConfig::threads`
+  threads, kept for the whole run; each thread then applies the changes of the information
+  sets it owns, in iteration order, so every sum gets the same additions in the same order as
+  on one thread (`tests/batched.rs` checks runs against S3a's to the bit on 1, 2, 3 and 8).
 - One iteration is one traversal per player, as in `Mccfr`; the average strategy is "simple"
   (at the other players' decisions). Weights: iteration `t` adds with `min(t, until)`
   (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
@@ -241,10 +244,14 @@ seeds 1 to 5, linear to 10^5):
 - In a search subgame an information set is a (decision, hand) pair, met far more rarely
   than every iteration, so a batch's lag is a small fraction of its visits. Phase 8b's Q1
   check (two-player river spots against `subgame`) measures it where it matters.
-- **Speed**: the batch's threads start at every batch and its changes are added on one thread,
-  so on toy games more threads are slower (Leduc: 348,000 iterations/s on 1 thread, 261,000 on
-  4; plain `Mccfr` 441,000 on 1). It is built for subgames whose iterations take far longer
-  (rollouts at the leaves); Phase 8b's bench (S7) measures it there.
+- **Speed** (S3e, this 4-core session): on Leduc, 405,000 iterations/s on 1 thread and
+  1,279,000 on 4 in batches of 1,024 (768,000 in batches of 64), against S3a's 293,000 and
+  513,000 (244,000). On a three-way river (R1 menu, 200 hands a player, pot 900 at 100bb,
+  `docs/research/runs/phase8b/river_rate.md`), 1,048,576 iterations in batches of 1,024 take
+  8.5 to 9.5 s on 1 thread, 5.4 s on 2 and 2.8 to 3.1 s on 4 (2.7 s in batches of 4,096),
+  about 3.1 times one thread. What is left: a thread's walk is about a fifth slower than
+  alone (it reads the sums the other threads just wrote), and the threads meet four times a
+  batch. Phase 8b's bench (S7) measures 16 threads.
 
 ## Integer regrets
 
