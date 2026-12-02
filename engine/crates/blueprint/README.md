@@ -347,6 +347,11 @@ the gate: `docs/research/runs/phase8/README.md`.
   "Playing in the real game" (the smallest-raise reading of small bets only). A limp where the
   tree has no call (the first to act may only fold or open) is read as the smallest open.
   Where the abstract game can't follow it checks or calls, counted by `off_tree_share`.
+  For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
+  real action for a list of hands: exact for an action the node plays (as
+  `action_prob_for_range`), and for any other the node's reading of it in play averaged over
+  the mapping's draw (a raise between two menu raises, a limp read as the smallest open, the
+  menu's all-in). Play and this reading share one function (`read`), so they can't drift.
   It keeps the file's probabilities as they were loaded (no copy), so a process holding a
   six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
   blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
@@ -464,7 +469,10 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 - `tests/table_play.rs`: on the menu a table blueprint plays exactly the stored strategy,
   whatever seat the button is in; off the menu every answer is legal and the same through
   both interfaces, at deeper stacks too; a limp where the tree has none is the smallest open;
-  raises between two sizes follow the mapping (within 4 standard errors over 2,000 seeds).
+  raises between two sizes follow the mapping (within 4 standard errors over 2,000 seeds);
+  the range reading (`mapped_action_prob_for_range`) is play's own number for every action
+  play chooses, on and off the tree, the mapping's average of the two sizes for a raise
+  between them, the smallest open for a limp, and check or call off the tree.
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
