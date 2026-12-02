@@ -6,9 +6,11 @@ everything below the line as one message. It launches and watches the validation
 
 **Approved** by Kevin on 2 Dec 2026, capped at $3 (an estimate of about $1.30, and room for a
 restart), relayed by Manager Fred. It launches when the quota check in step 2 shows room for
-its 64 vCPUs: that check decides, nothing else. Kevin's quota increase to 136 CPUs was approved
-on 2 Dec 2026 (relayed by Manager Fred), which leaves room beside Phase 9 Stage 1 (64) and the
-Phase 7 Slumbot run (8); if the check still finds less, the launch stops there.
+its 64 vCPUs: that check decides, nothing else. The binding limit is CPUS_ALL_REGIONS, still 72
+(an increase was denied on 2 Dec 2026; Kevin asks again on Thursday evening, 3 Dec), and all 72
+are in use while Phase 9 Stage 1 (64) and the Phase 7 Slumbot run (8) are live. The C4A
+per-family quota is 136 (raised on 2 Dec 2026). So the run most likely waits until Stage 1 ends
+(about 12:35 UTC, 2 Dec 2026). If the check finds less than 64 free, the launch stops there.
 
 The plan is `README.md` in this folder, section 3, "The validation (pre-registered)" (its rules
 committed in 3fe7626, before any match was played); the job is `tools/variance_cloud/job.py`
@@ -115,9 +117,10 @@ fails. Shell variables don't carry over between your commands, so set `S` in eac
   `ps-six-lean-1-variance`, or anything else (a machine or disk with another name, a static IP,
   a snapshot, an image): stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" check` must end with "all checks passed". It reads the
-  project's CPU quota: this machine needs 64 vCPUs, and the limit is 136 (raised from 72 on
-  2 Dec 2026). Its quota lines must
-  include "CPUS_ALL_REGIONS has room for 64 vCPUs" and one of:
+  project's CPU quota: this machine needs 64 vCPUs free under two limits, CPUS_ALL_REGIONS (72,
+  the binding one: Phase 9 Stage 1 and the Slumbot run use all 72 while both are live) and the
+  C4A per-family quota (136 since 2 Dec 2026). Its quota lines must include "CPUS_ALL_REGIONS
+  has room for 64 vCPUs" (its usage is read, live machines included) and one of:
   - "C4A CPU quota in us-central1 has room for 64 vCPUs": the usage was read, live machines
     included, so it is enough.
   - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 64 vCPUs if no other C4A
@@ -125,7 +128,8 @@ fails. Shell variables don't carry over between your commands, so set `S` in eac
     machine you wrote down (72 with the Slumbot machine alone, 128 with Phase 9's alone, 136
     with both).
   - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the run waits until
-    64 vCPUs are free (the increase to 136 not in force yet, or more machines live than these).
+    64 vCPUs are free under both limits (most likely once Phase 9 Stage 1 has ended, or a higher
+    CPUS_ALL_REGIONS limit is granted).
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-highcpu-64, SPOT, a
   100 GB Hyperdisk Balanced at 4,000 IOPS and 1,000 MiB/s, a build-mode bundle with
   `config/cloud.json` and its trainer files (the job's Python files from `tools/variance_cloud`
