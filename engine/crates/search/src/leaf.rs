@@ -966,7 +966,7 @@ fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
 }
 
 /// The kind an action is biased as: 0 fold, 1 check or call, 2 bet or raise.
-fn kind(a: Action) -> usize {
+pub(crate) fn kind(a: Action) -> usize {
     match a {
         Action::Fold => 0,
         Action::Check | Action::Call => 1,

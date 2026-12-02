@@ -278,7 +278,7 @@ impl StreetTree {
 
 /// Fold, check, call, then raises from small to large: the order of `Menus::actions` and of
 /// the subgame crate.
-fn order_key(a: &Action) -> (u8, u32) {
+pub(crate) fn order_key(a: &Action) -> (u8, u32) {
     match a {
         Action::Fold => (0, 0),
         Action::Check => (1, 0),
