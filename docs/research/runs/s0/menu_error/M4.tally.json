@@ -1,0 +1,296 @@
+{
+  "flop bet 0.00": {
+    "count": 1911,
+    "off": 98,
+    "untracked": 1813,
+    "distance": 40.45557049963418
+  },
+  "flop bet 0.05": {
+    "count": 9199,
+    "off": 5466,
+    "untracked": 3733,
+    "distance": 1691.0537036482506
+  },
+  "flop bet 0.10": {
+    "count": 7047,
+    "off": 7003,
+    "untracked": 44,
+    "distance": 1881.8692178390863
+  },
+  "flop bet 0.15": {
+    "count": 15516,
+    "off": 15516,
+    "untracked": 0,
+    "distance": 4688.388413919583
+  },
+  "flop bet 0.20": {
+    "count": 35701,
+    "off": 35701,
+    "untracked": 0,
+    "distance": 4717.3338383842065
+  },
+  "flop bet 0.25": {
+    "count": 2877,
+    "off": 2877,
+    "untracked": 0,
+    "distance": 230.16000000001358
+  },
+  "flop bet 0.50": {
+    "count": 8246,
+    "off": 4978,
+    "untracked": 597,
+    "distance": 843.2429054784525
+  },
+  "flop bet 0.75": {
+    "count": 3075,
+    "off": 1039,
+    "untracked": 121,
+    "distance": 259.9209317196376
+  },
+  "flop bet 1.00": {
+    "count": 5749,
+    "off": 5367,
+    "untracked": 382,
+    "distance": 1821.6674823580936
+  },
+  "flop bet all-in": {
+    "count": 3259,
+    "off": 0,
+    "untracked": 489,
+    "distance": 0.0
+  },
+  "flop raise 0.15": {
+    "count": 23,
+    "off": 8,
+    "untracked": 15,
+    "distance": 17.78921568627451
+  },
+  "flop raise 0.20": {
+    "count": 2103,
+    "off": 1558,
+    "untracked": 545,
+    "distance": 1953.3223316933315
+  },
+  "flop raise 0.25": {
+    "count": 20141,
+    "off": 16051,
+    "untracked": 4090,
+    "distance": 45413.150788768384
+  },
+  "flop raise 0.30": {
+    "count": 4847,
+    "off": 4641,
+    "untracked": 206,
+    "distance": 9081.593026941235
+  },
+  "flop raise 0.35": {
+    "count": 16091,
+    "off": 12819,
+    "untracked": 3272,
+    "distance": 17741.551509145334
+  },
+  "flop raise 0.40": {
+    "count": 254,
+    "off": 254,
+    "untracked": 0,
+    "distance": 100.61211224557306
+  },
+  "flop raise 0.50": {
+    "count": 13505,
+    "off": 10810,
+    "untracked": 2695,
+    "distance": 23060.47372415423
+  },
+  "flop raise 1.00": {
+    "count": 13399,
+    "off": 11624,
+    "untracked": 1775,
+    "distance": 21541.810742324567
+  },
+  "flop raise all-in": {
+    "count": 15401,
+    "off": 1731,
+    "untracked": 10331,
+    "distance": 0.0
+  },
+  "preflop all-in": {
+    "count": 7941,
+    "off": 917,
+    "untracked": 1251,
+    "distance": 0.0
+  },
+  "preflop limp": {
+    "count": 73255,
+    "off": 61850,
+    "untracked": 0,
+    "distance": 0.0
+  },
+  "preflop open 2.5bb": {
+    "count": 15600,
+    "off": 5831,
+    "untracked": 0,
+    "distance": 1628.0
+  },
+  "preflop open 2bb": {
+    "count": 156567,
+    "off": 156567,
+    "untracked": 0,
+    "distance": 141826.14000006428
+  },
+  "preflop open 3.5bb": {
+    "count": 5197,
+    "off": 5197,
+    "untracked": 0,
+    "distance": 2892.910000000127
+  },
+  "preflop open 3bb": {
+    "count": 663,
+    "off": 514,
+    "untracked": 0,
+    "distance": 479.6199999999989
+  },
+  "preflop open 4.5bb": {
+    "count": 261,
+    "off": 261,
+    "untracked": 0,
+    "distance": 219.9600000000004
+  },
+  "preflop open 4bb": {
+    "count": 86,
+    "off": 86,
+    "untracked": 0,
+    "distance": 43.0
+  },
+  "preflop open 5.5bb": {
+    "count": 4,
+    "off": 4,
+    "untracked": 0,
+    "distance": 8.0
+  },
+  "preflop open 5bb": {
+    "count": 7,
+    "off": 7,
+    "untracked": 0,
+    "distance": 11.55
+  },
+  "preflop raise 1.5x": {
+    "count": 39424,
+    "off": 38512,
+    "untracked": 912,
+    "distance": 138812.77840816622
+  },
+  "preflop raise 1.75x": {
+    "count": 21245,
+    "off": 20808,
+    "untracked": 437,
+    "distance": 42163.832756328324
+  },
+  "preflop raise 2.25x": {
+    "count": 4223,
+    "off": 3939,
+    "untracked": 93,
+    "distance": 7097.595884379922
+  },
+  "preflop raise 2.5x": {
+    "count": 3703,
+    "off": 2954,
+    "untracked": 77,
+    "distance": 4457.671547626187
+  },
+  "preflop raise 2.75x": {
+    "count": 1378,
+    "off": 1189,
+    "untracked": 22,
+    "distance": 1486.9074602921482
+  },
+  "preflop raise 2x": {
+    "count": 1231,
+    "off": 944,
+    "untracked": 287,
+    "distance": 3265.9285221009764
+  },
+  "preflop raise 3.25x": {
+    "count": 1088,
+    "off": 1050,
+    "untracked": 38,
+    "distance": 1626.1902666308335
+  },
+  "preflop raise 3.5x": {
+    "count": 1011,
+    "off": 1004,
+    "untracked": 7,
+    "distance": 1585.5284611171583
+  },
+  "preflop raise 3.75x": {
+    "count": 1258,
+    "off": 1240,
+    "untracked": 18,
+    "distance": 2225.6171226666866
+  },
+  "preflop raise 3x": {
+    "count": 6038,
+    "off": 5303,
+    "untracked": 111,
+    "distance": 2471.0321815581874
+  },
+  "preflop raise 4.25x": {
+    "count": 396,
+    "off": 389,
+    "untracked": 7,
+    "distance": 985.327697378174
+  },
+  "preflop raise 4.5x": {
+    "count": 216,
+    "off": 214,
+    "untracked": 2,
+    "distance": 504.023200510775
+  },
+  "preflop raise 4.75x": {
+    "count": 135,
+    "off": 129,
+    "untracked": 6,
+    "distance": 265.886955420466
+  },
+  "preflop raise 4x": {
+    "count": 511,
+    "off": 494,
+    "untracked": 17,
+    "distance": 1197.6035673691952
+  },
+  "preflop raise 5.25x": {
+    "count": 41,
+    "off": 36,
+    "untracked": 5,
+    "distance": 99.87297619047617
+  },
+  "preflop raise 5.5x": {
+    "count": 19,
+    "off": 19,
+    "untracked": 0,
+    "distance": 56.63999999999999
+  },
+  "preflop raise 5.75x": {
+    "count": 3,
+    "off": 2,
+    "untracked": 1,
+    "distance": 6.02
+  },
+  "preflop raise 5x": {
+    "count": 63,
+    "off": 58,
+    "untracked": 5,
+    "distance": 146.35817099567103
+  },
+  "preflop raise 6.5x": {
+    "count": 1,
+    "off": 1,
+    "untracked": 0,
+    "distance": 4.16
+  },
+  "preflop raise 6x": {
+    "count": 4,
+    "off": 4,
+    "untracked": 0,
+    "distance": 13.5
+  }
+}
