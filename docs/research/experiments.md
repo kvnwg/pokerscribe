@@ -5872,7 +5872,8 @@ stand-in's time means something. A table run of the split (6,000 hands, 4 worker
 hour), both 0.46 GiB; the harvest 11 minutes for the five lineups. The stand-in's figures (it
 loses about 450 bb/100 to B0) mean nothing. Projected on the Mac: 7 to 9 hours in all, each
 step under 12 hours; the bank's build is the one whose time on Mark 3 is unknown (the lab's took
-1.7 hours), flagged at 12 hours. Records: `runs/s0/mac_mark3/dryrun/`.
+1.7 hours), flagged at 12 hours; its heaviest solve, the lab bank's slowest turn spot, took 876
+seconds on 4 threads at 1.25 GiB here. Records: `runs/s0/mac_mark3/dryrun/`.
 
 ## Research notes (paraphrased, with sources)
 

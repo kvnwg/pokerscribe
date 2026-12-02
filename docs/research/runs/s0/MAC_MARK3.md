@@ -170,7 +170,7 @@ or writes, which the system can drop). The stand-in plays as no trained file wou
 and raises where Mark 3 wouldn't), so its results mean nothing and its times are a guide only;
 an M3's cores are faster than these, and it has no fan. Records:
 `docs/research/runs/s0/mac_mark3/dryrun/` (`small_*` every step at small sizes, `full_*` the
-full-size ones).
+full-size ones, `build_probes.jsonl` the two solves).
 
 | Step | Here | Memory here, GiB | On the Mac, expected |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ full-size ones).
 | split-report | 7 s | 0.10 | seconds |
 | lbr6 (fcpa6) | 75 s for 20,000 deals (120,000 hands, 430 a second a thread) | 0.46 | 2 minutes |
 | bank-harvest | 662 s for the five lineups, then 104 s to mix them; 6.9 GB of files | 0.43; cgroup up to 3.1 (the files written and read) | 15 minutes, a few GB of files (the lab file's were 3.4 GB) |
-| bank-build | ⟨BUILD⟩ | ⟨BUILDMEM⟩ | 2 to 4 hours, under 1 GiB |
+| bank-build | not run at full size (the stand-in's candidates come from made-up play, so its time would say little); the lab's build of the same quotas: 55 solves in 6,081 s on 4 threads, the longest 1,084 s. Alone under the cap: its turn spot `off-tree-t2-101-213-12` 876 s on 4 threads, its three-way river `all-in-read-r3-104-45799-17` 991 s on 1 thread | 1.25 (the turn solve; the river 0.01) | 2 to 4 hours, under 1.5 GiB |
 | bank-check | 4.7 s each | 0.45 | seconds |
 | lbr6-wide (wide-T) | 40 s for 200 deals (8.4 hands a second a thread), so about an hour for 20,000 | 0.46 | 1 to 1.5 hours |
 | pack | seconds (4.4 MB at the small sizes) | | a minute, tens of MB |
