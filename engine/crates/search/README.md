@@ -591,6 +591,13 @@ ranges between rounds; and the 10 s limit's bound on a solve.
   strategy for the information set the solver learns in (`MultiPolicy::later_probs`: the card
   and the hand's `LaterHands` number; `MultiSolve::average_policy` gives it). The profile's
   values and the best responses come from one walk, since the others play the same in both.
+  A subgame from the turn with leaves at the river's card (lever (2) of the 10 s limit) has
+  its own walk, `exact_limited`: at a leaf each seat able to act picks a continuation from its
+  own hand, then every river card and every action of the rollouts' strategy (`LeafRest`,
+  built once from the strategy the rollouts play, `StrategyRollout`'s), biased by each seat's
+  continuation; the best response picks the continuation worth the most. NashConv in the
+  depth-limited game, the rollouts averaged out, not in the game played to the end of the
+  hand.
 
 Convergence on a river (`examples/multi_river.rs`: random ranges, bets of half and the whole
 pot, all-in raises; NashConv as a share of the pot, the median of seeds 1 to 3; batch 64,
@@ -958,6 +965,15 @@ method.
   and in release builds a three-way turn's NashConv falls as the iterations quadruple (to 41%
   of the pot at 1M, 20 big blinds, 30 hands a range: each river card has information sets of
   its own, so a turn learns far slower than a river).
+- `tests/multi_limited.rs` (the walk of a depth-limited subgame, lever (2)): on a three-way turn
+  stopped at the river's card, rollouts through a table blueprint, the walk's values and best
+  responses under a strategy made up for every information set and pick are a brute force's
+  (every deal, every profile of continuations, every river card and every action of the
+  strategy; to 1e-9), the same to the bit on 1, 2, 3 and 8 threads; with one hand a seat its
+  values are the mean of 200,000 of the game's own playouts, the rollouts included (within 4
+  standard errors); and in release builds a solve's NashConv in the depth-limited game falls
+  as the iterations quadruple (to 4.2% of the pot at 256,000, 20 big blinds, 30 hands a range,
+  against 41% at 1M for the same turn played to the end of the hand).
 - `tests/multi_leaves.rs` (the leaves, S3c): the depth rule stops where the plan says (no
   decision after the flop or after the second raise; leaves at the turn's card and at the
   second raise; the river's card for five on the turn; a leaf's choosers are the seats not
