@@ -62,7 +62,7 @@ A run is a spec (JSON) and a directory:
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
 | `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play; with Pluribus's memory layout if the spec's `training.dense` asks for it (below). `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
-| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the checkpoint and the strategy file, and with Pluribus's memory layout (below) the training memory and the checkpoint, `dense` and `dense_checkpoint_file`) |
+| `size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]` | Information sets and regret slots of a game, without building it. With `--players`, a table game (`--limp` as a spec's `limp`, and then in the line): also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the checkpoint and the strategy file, and with Pluribus's memory layout (below) the training memory and the checkpoint, `dense` and `dense_checkpoint_file`) |
 | `info F` | A strategy file's header |
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR] [--snapshots DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout also needs its snapshot files (below), next to the checkpoint unless `--snapshots` says where; the line lists the snapshots averaged and any missing |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
@@ -373,7 +373,14 @@ the gate: `docs/research/runs/phase8/README.md`.
 - **Spec**: a `TableSpec` is a spec with `players` (`src/spec.rs`). Its menu is a table menu
   by name (`six-lean` and the others in `abstract_game::TABLE_MENU_NAMES`) or a heads-up menu
   used at every pot size. A run's `spec.json` says which kind of run it is: a heads-up spec
-  never opens a table run, and the other way round.
+  never opens a table run, and the other way round. `limp` (`nobody`, `small_blind` or
+  `everyone`; ROADMAP 4.1 item 1, off by default) sets who may limp in place of the menu's
+  own rule (in `six-lean` the small blind only). Left out, it is left out of the JSON, so
+  every spec and file written before reads, writes and builds the same game. With
+  `everyone` every seat may limp first in and limp behind, and the big blind may check
+  after limps; the hands without such a limp are the menu's own tree, node for node, and the
+  tree grows 7 to 8 times at six players (`size --players 6 --limp everyone`). A run
+  directory refuses a spec with another rule, as any other change to the spec.
 
   ```json
   {"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
@@ -397,7 +404,8 @@ the gate: `docs/research/runs/phase8/README.md`.
   kind (`engine/crates/py`). Real seats map to the abstract game's by their place after the
   button, so any button works. Bets off the menu are read by the pseudo-harmonic mapping as in
   "Playing in the real game" (the smallest-raise reading of small bets only). A limp where the
-  tree has no call (the first to act may only fold or open) is read as the smallest open.
+  tree has no call (the first to act may only fold or open) is read as the smallest open;
+  with `limp: everyone` the tree has one, and a limp is read as the limp.
   Where the abstract game can't follow it checks or calls, counted by `off_tree_share`.
   For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
   real action for a list of hands: exact for an action the node plays (as
@@ -539,6 +547,13 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   the range reading (`mapped_action_prob_for_range`) is play's own number for every action
   play chooses, on and off the tree, the mapping's average of the two sizes for a raise
   between them, the smallest open for a limp, and check or call off the tree.
+- `tests/limps.rs`: limps in the tree (`limp: everyone`): every seat may limp and limp behind,
+  and every hand without such a limp is the menu's own tree, node for node and ending for
+  ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and preflop
+  strategy sum of the index's run, bit for bit; play reads a real limp as the limp and plays
+  the stored strategy at every decision, limps included. The ignored test trains a run on
+  built tables: the file records the rule and plays it, and a run directory refuses the
+  other rule. `src/spec.rs` tests that a spec without the rule is as before.
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
