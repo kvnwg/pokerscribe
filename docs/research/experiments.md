@@ -5917,6 +5917,86 @@ with `never_all_in`).
 preflop search deferred: days of work, and Phase 7's preflop search was inconclusive (LBR
 -60.8 ± 39.9).
 
+## S1a: limps without the whole tree, pre-registered (2 Dec 2026)
+
+For Manager Fred, on Kevin's decision of 2 Dec 2026 (limps: option A deferred until $0 lab
+experiments measure the EV lost to limps). $0, this container's 4 cores; a measurement, so no
+agent is promoted, nothing is tuned and no default changes. Written before any evaluation run;
+only the lab files' training had started. Write-up `runs/phase8b/s1a/LIMP_ALTERNATIVES.md`,
+scripts and results `runs/phase8b/s1a/limp_alternatives/`. Opponents: the seven training tables
+(`TUNING_TABLES`), the arena's bots and LBR6-wide-T only; never the held-out tables, never
+LBR6-wide-H.
+
+**Agents.** Four lab blueprints of the same game (six-lean, 6 players, 100bb), the same k10
+tables (built here: river `dcea9e9f1c2c1500`, turn `b472b71710cced64`, flop `2e5a07f7749f10bd`)
+and the free check's training settings (seed 1, 4 threads, linear 437,500 to 17.5M, pruning
+from 8.75M at -3M with 0.95, floor -3.1M), differing only in the spec's `limp`:
+
+| Agent | `limp` | What it is | Slots at k200 (`blueprint size`) |
+| --- | --- | --- | --- |
+| S | `small_blind` (the default) | Mark 3's tree: a limp by any other seat is read as the 2.5bb open | 2.94 billion (1.00x) |
+| L | `everyone` | full support (options B and D) | 21.52 billion (7.32x) |
+| F | `first_in` | alternative (iii): one limper, no limp behind (a second limp read as the raise) | 6.36 billion (2.16x) |
+| M | `merged` | alternatives (ii) and (v): every limp, the limp lines' postflop shared by flop start (imperfect recall) | 7.33 billion (2.49x) |
+
+**Matched compute.** S trains 64M iterations in one session; its CPU seconds C_S (user plus
+system of the trainer, all threads) are the budget. L, F and M train to 8M and 16M in two
+sessions, then one session to N = 16M + (C_S - C_16M) / r, r the CPU seconds an iteration of
+their 8M to 16M session, rounded down to a whole million. Tolerance: each total within 5% of
+C_S; one more session if under, reported as is if over. Iterations and CPU seconds are reported
+for each.
+
+**E1, the tables (the main figure).** `limp_tables.py` (compare.py's paired duplicate
+comparison, replayed 6 times, 100bb, 4 jobs; nothing in `tools/` changes): L, F and M each
+against S at each training table, 20,004 hands a table; seeds 1,301,701 plus the table's place
+in `TUNING_TABLES` (the same deals for the three). If the first run takes over 12 minutes, every
+E1 run keeps its first 10,002 hands (the same deals), decided on that time alone. Each hand is
+tagged before the agents can differ: class A when a bot limped (called the big blind before any
+raise, not from a blind) before the agent's first action, class B otherwise.
+- **Twin tables**: the same runs with the same seeds at tables whose bots are the same except
+  that every such limp becomes a fold (`--twin fold`); the hands whose limp was replaced are
+  tagged, so class A is the same set of deals at both.
+- **Figures**, per table and pooled (the mean of the seven): the total, class A's and class B's
+  contributions in bb/100 over all hands, with deck-clustered SEs; the agents' own limps.
+- **G(Y)** = Y's class-A contribution at the original tables minus at the twin tables (a
+  difference in differences, paired deal by deal): what Y gains over S because the limp is
+  there, net of what Y gains in the same deals without it. **G(L) is the EV S loses to its limp
+  handling**; the raw class-A contribution is reported beside it.
+
+**Decision rules.**
+1. Material: G(L) pooled over 2 SE. Over the line (safeguard 1, to Kevin): the 95% upper bound
+   of G(L) over 2 bb/100 at any training table.
+2. If G(L) is material, recovery R(Y) = G(Y) / G(L) for F and M; Y recovers most when R(Y) is
+   at least 0.5. Otherwise the alternatives are told apart by memory and robustness only, and
+   the write-up says G(L) is not detectable at this scale, with its bound.
+3. Ranking of the alternatives: by the plain total of Y against S pooled at the original tables
+   (equal compute), then memory; any Y with the robustness flag below is listed as such.
+4. If G(L) is material, its repeat on fresh seeds (1,301,711 to 1,301,717, L against S, original
+   and twin) must give the same sign with G(L) over 1 SE; otherwise the result is reported as
+   not repeated.
+
+**E2, LBR6-wide-T** (the exploiter condition's training tool): against S, L, F and M, 4,000
+deals each, seed 1,301,721 (the same deals). Reported: LBR6's win (all-in equity and A6) and
+Δe = (win against Y) - (win against S) with its SE, paired by deal from `--deal-rows`. Flag:
+Δe's 95% upper bound over +20 bb/100 (Kevin's example; Te is not adopted, so a flag, not a
+verdict). BR6 is not run: it compares strategies of one tree, and these trees differ
+(ROADMAP 2.2). The new storage rule doesn't apply: no storage, averaging, compression or
+serialization changes.
+
+**E3, the arena** (secondary): each agent against the arena's `mixed`, `mixed-loose`, `call`,
+`tag` and `tag-loose`, duplicate, all-in equity, 20,000 deals, seed 1,301,731; differences
+against S with an unpaired SE (conservative). AIVAT is not used anywhere: L, F and M have limps
+in their menus, outside its approval, so the plain figures decide.
+
+**The Mac (MAC_LIMPS.md)**: Mark 3 against a lab S that the Mac trains with this spec, at the
+training tables, original and twin, 6,000 hands a table, seeds 1,301,761 to 1,301,767. G(Mark 3
+over S) near 0 (within 2 SE) means Mark 3 handles limps no better than S does, so G(L) is the
+estimate at its scale; at or above G(L), Mark 3 already gets what full support gets at lab
+scale. Its dry run here plays a lab file in Mark 3's place, under an 8 GiB cap.
+
+**Reported however it comes out**, with the sizes of every alternative, their cost and
+complexity, and the trade-offs of safeguard 1.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
