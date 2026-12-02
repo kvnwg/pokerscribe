@@ -32,6 +32,7 @@ pub mod aivat;
 pub mod bots;
 pub mod equity;
 pub mod hand;
+pub mod latency;
 pub mod luck;
 pub mod player;
 pub mod ranker;
