@@ -57,7 +57,12 @@
 //!
 //! Every command that loads a strategy file takes `--tables DIR`: the bucket tables, for a
 //! file trained on another machine (by default the folder the file names). They must be the
-//! tables it was trained with; the file's checksums are checked.
+//! tables it was trained with; the file's checksums are checked. They also take `--map
+//! on|off` (off by default): `on` memory-maps the strategy file and the leaf tables instead of
+//! reading them into memory (`blueprint::Load`, `LeafTables::map_as`; IDEAS.md A4), the same
+//! play bit for bit in a fraction of the memory; `bench` and `serve` then report the memory
+//! split into private memory and mapped pages (`resident_now`). The cloud jobs (the last form)
+//! read their files as before.
 //!
 //! `pair` is the preflop search's paired match (`search::paired`): the search agent with
 //! the preflop search on (`--preflop on` is implied) and the same agent with it off each
@@ -128,6 +133,16 @@ fn tables(opts: &HashMap<String, String>) -> Option<PathBuf> {
     opts.get("tables").map(PathBuf::from)
 }
 
+/// `--map on|off`: the strategy file and the leaf tables memory-mapped rather than read
+/// into memory (`blueprint::Load`, IDEAS.md A4). Off by default. The same play either way.
+fn load_option(opts: &HashMap<String, String>) -> search::Load {
+    match opts.get("map").map(String::as_str) {
+        None | Some("off") => search::Load::Read,
+        Some("on") => search::Load::Map,
+        Some(x) => panic!("--map on or off, not {x:?}"),
+    }
+}
+
 /// The blueprint in `strategy`. A strategy trained with a rake plays only at a table with
 /// the same rake (`--rake`) unless `--any-rake 1` asks for it (Phase 10, section 3.2); one
 /// trained with an ante only if `--any-ante 1` asks, as every table here has none.
@@ -135,7 +150,8 @@ fn load_blueprint(
     opts: &HashMap<String, String>,
     strategy: &Path,
 ) -> Blueprint<Arc<blueprint::Buckets>> {
-    let bp = Blueprint::load(strategy, tables(opts).as_deref()).expect("the blueprint loads");
+    let bp = Blueprint::open(strategy, tables(opts).as_deref(), load_option(opts))
+        .expect("the blueprint loads");
     let table = rake_chips(&table_rake(opts), &bp);
     let asked = get(opts, "any-rake", 0u32) != 0;
     if let Err(e) = blueprint::check_rake(&bp.game().config().rake, &table, asked) {
@@ -175,9 +191,10 @@ fn search_on(
         ..settings
     };
     let net_kind = settings.leaf_source.net_kind();
+    let load = load_option(opts);
     let agent = match opts.get("leaf") {
-        Some(leaf) => SearchAgent::with_leaf_file(bp, strategy, Path::new(leaf), settings),
-        None => SearchAgent::with_leaf_tables(bp, strategy, settings),
+        Some(leaf) => SearchAgent::with_leaf_file_as(bp, strategy, Path::new(leaf), settings, load),
+        None => SearchAgent::with_leaf_tables_as(bp, strategy, settings, load),
     }
     .expect("the search agent loads");
     match (net_kind, opts.get("value-net")) {
@@ -733,7 +750,8 @@ fn serve(opts: &HashMap<String, String>) {
             eprintln!("search serve: {}: {e}", leaf.display());
             std::process::exit(1);
         }
-        let tables = LeafTables::load(&leaf).expect("the leaf tables load");
+        let tables = LeafTables::open_as(&leaf, LeafValues::F32, load_option(opts))
+            .expect("the leaf tables load");
         info["leaf"] = json!({"file": leaf, "header": header});
         info["settings"] = json!({
             "flop_target": settings.flop_target, "flop_iterations": settings.flop_iterations,
@@ -755,6 +773,10 @@ fn serve(opts: &HashMap<String, String>) {
         std::process::exit(2);
     };
     info["resident_bytes"] = json!(blueprint::resident_bytes());
+    if load_option(opts).is_map() {
+        info["load"] = json!("map");
+        info["resident_now"] = json!(blueprint::resident_split());
+    }
     let strategy_ref: &dyn Strategy = match &searcher {
         Some(a) => a,
         None => bp.as_ref(),
@@ -814,6 +836,13 @@ fn bench(opts: &HashMap<String, String>) {
             report
         }
     };
+    let mut report = report;
+    if load_option(opts).is_map() {
+        // Mapped: say so, with the memory at the end split into private memory and the
+        // mapped files' pages (resident now; the system can drop those).
+        report["load"] = json!("map");
+        report["resident_now"] = json!(blueprint::resident_split());
+    }
     let text = serde_json::to_string_pretty(&report).unwrap();
     println!("{text}");
     if let Some(path) = opts.get("out") {

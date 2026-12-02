@@ -523,6 +523,36 @@ def test_strategy_files_trained_with_a_rake_or_another_ante_are_refused(tmp_path
         assert "trained with" not in str(refused.value)
 
 
+def test_files_are_memory_mapped_with_map_1(tmp_path):
+    # "?map=1" (after the tables, "&map=1") memory-maps the strategy file, and for search the
+    # leaf tables, instead of reading them into memory: the same play (the Rust tests check it
+    # bit for bit). A file that can't be loaded is refused as without it, naming the file, and
+    # a map= value other than 1, on, 0 or off is an error.
+    missing = tmp_path / "missing.bps"
+    damaged = tmp_path / "damaged.bps"
+    damaged.write_bytes(b"PSBLUEP\n" + bytes(100))
+    for kind in ("blueprint", "search"):
+        for suffix in ("?map=1", "?map=on", f"?tables={tmp_path}&map=1", "?map=0", "?map=off"):
+            name = f"{kind}:{missing}{suffix}"
+            with pytest.raises(ValueError, match=re.escape(name)):
+                pe.run_match(["tag", name], 10)
+            with pytest.raises(ValueError, match=r"missing\.bps"):
+                pe.run_match(["tag", name], 10)
+        for suffix in ("", "?map=1"):
+            with pytest.raises(ValueError, match="damaged") as read:
+                pe.run_match(["tag", f"{kind}:{damaged}"], 10)
+            with pytest.raises(ValueError, match="damaged") as mapped:
+                pe.run_match(["tag", f"{kind}:{damaged}{suffix}"], 10)
+            # The same refusal, whichever way the file is opened.
+            assert str(mapped.value).split(": ", 1)[1] == str(read.value).split(": ", 1)[1]
+        with pytest.raises(ValueError, match="map=1 or map=0"):
+            pe.run_match(["tag", f"{kind}:{missing}?map=yes"], 10)
+    with pytest.raises(ValueError, match=re.escape(f"blueprint:{missing}?map=1")):
+        pe.Strategy(f"blueprint:{missing}?map=1")
+    with pytest.raises(ValueError, match="map=1 or map=0"):
+        pe.Strategy(f"blueprint:{missing}?map=2")
+
+
 def test_a_match_from_python_adds_up_and_repeats():
     report = pe.run_match(["call", "tag"], 3000, seed=7)
     d = report.to_dict()
