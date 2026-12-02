@@ -20,7 +20,7 @@ Coaching features are out of scope.
 
 ## In short
 
-- **Rule 4 holds throughout.** Every build, check and gate here plays in our own simulator and
+- **Where it runs.** Every build, check and gate here plays in our own simulator and
   arena, against our own agents and bots. Notes on real players, and play that exploits them,
   only in environments that explicitly authorize it, whatever the currency. Nothing here adds
   auto-play, clicks in other programs or detection evasion (section 0).
@@ -70,7 +70,7 @@ Coaching features are out of scope.
 
 ## 0. Ground rules, names and measured speeds
 
-**Rule 4.** All development, checks and gates here run offline: the Python simulator
+**Where it runs.** All development, checks and gates here run offline: the Python simulator
 (`tools/simulate.py`), the Rust arena, our agents and our bots. The opponent model is a tool
 for our own matches. Keeping notes on real players, or exploiting them, is allowed only in
 environments that explicitly authorize that assistance, whatever the currency; this plan names
@@ -339,8 +339,8 @@ Per player: about 220 KB heads-up and 350 KB six-max before any L5 class, plus 1
 met. At most 3.8 MB heads-up and 7.4 MB six-max if every class were met (24,576 and 49,152 L5
 classes); play reaches far fewer, since preflop has no board and a player checked to faces no
 size. With 2,000 classes met, about 0.5 MB heads-up and 0.64 MB six-max. The same layout is the
-file format (a version header, then the arrays), written to disk only where rule 4 allows
-keeping notes; in the arena a store lives in memory for one session (O4).
+file format (a version header, then the arrays), written to disk only where Kevin has
+approved keeping notes; in the arena a store lives in memory for one session (O4).
 
 **The update, after each hand, off the decision path.** For each opponent in the hand:
 
@@ -809,7 +809,7 @@ agent answers.
 4. **Settings**: `agent` (b0 by default; blueprint; later search), with the files' paths.
 5. **Tests**: `tools/selftest.py` on our demo table with the agent, the simulator (B8), and
    saved reads from authorized environments only.
-6. **Rule 4**: the app with a trained agent is used live only where the platform authorizes it;
+6. **Live use**: the app with a trained agent is used live only where the platform authorizes it;
    the app never acts for Kevin.
 
 ### 4.5 Tournaments in the arena, and the measure
@@ -926,7 +926,7 @@ third; six-max waits for Phase 8's gate.
    Whether to add 400bb heads-up for deep tables.
 7. **The app**: which agent first (proposed: the heads-up blueprint, the only one that fits
    the Mac today), and whether to plan the smaller six-max file.
-8. **Rule 4**: no environment is assumed to authorize notes on real players; you name one
+8. **Real players' notes**: no environment is assumed to authorize notes on real players; you name one
    before any are kept.
 9. **Optional**: the shelved HandHQ dataset as a second test of M1 (predicting what people do
    is an observation, not a label, so rule 3 allows it), only if you unshelve it.
@@ -953,7 +953,7 @@ Kevin approved the plan with these answers to section 6 (relayed by Manager Fred
    P's 100. No 400bb for now (its sizes in section 0 stay as a measurement only).
 7. **The app**: the heads-up blueprint goes into the app first. A smaller six-max file is not
    planned now.
-8. **Rule 4**: notes on real players only once Kevin names an environment that authorizes it;
+8. **Real players' notes**: notes on real players only once Kevin names an environment that authorizes it;
    until then the model, the notes and every test run in the simulator and the arena only.
 9. **HandHQ stays shelved**: M1 runs on our bots only.
 

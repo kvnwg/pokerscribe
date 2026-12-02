@@ -8,8 +8,7 @@ run logs what would be done without doing it, and stop() halts everything at onc
 
 Every backend acts inside our own process: the simulator's game, the demo table's picture or a
 Qt widget tree (through QtTest, which sends events to the widget, not to the computer's pointer).
-There is no backend for the system pointer or keyboard, and none is to be added: rule 4 in
-docs/research/README.md (no automated play on live sites). app/tests/test_interact.py checks
+There is no backend for the system pointer or keyboard. app/tests/test_interact.py checks
 that this package imports nothing that could drive the system pointer or keyboard, and that the
 poker engine and the reader don't import it. See docs/research/INTERACT.md.
 """

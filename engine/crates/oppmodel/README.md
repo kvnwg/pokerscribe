@@ -5,8 +5,8 @@ hand, kept in a compact store the agent reads in a fraction of a microsecond, an
 notes a person can read. It is F2 of the Phase 10 plan (`docs/research/runs/phase10/README.md`,
 sections 1.2, 1.3, 1.5 and 1.8); search will read it in F5 (the restricted opponent).
 
-Status, 1 Dec 2026: built, and checked on our own bots in our own simulator (rule 4: no
-real-player data anywhere). Nothing in the agent or the app uses it yet. M1 and N1 are
+Status, 1 Dec 2026: built, and checked on our own bots in our own simulator (no real-player
+data anywhere). Nothing in the agent or the app uses it yet. M1 and N1 are
 provisional: they ran on stand-in bots with the 20bb blueprint as σ*, and run again on F1's
 bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/README.md`.
 
@@ -151,7 +151,7 @@ entry into the spare buffer (no allocation once warm), updates the copy and swap
 
 The file (`save`, `load`) is the same layout: a header (`PSOPPMD`, version 1, the format, the
 constants as JSON), each player's arrays, an FNV-1a checksum. A damaged file is refused. Files
-are for places where rule 4 allows keeping notes; in the arena a store lives in memory for one
+are for places where Kevin has approved keeping notes; in the arena a store lives in memory for one
 session.
 
 ## Where F2 departs from the plan, or chose what it left open

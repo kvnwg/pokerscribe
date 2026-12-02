@@ -13,8 +13,7 @@ wrote them; what the "±" means differs between papers and is noted each time.
   blind stacks (20,000 chips), stacks reset every hand [G1, G2, S1]. That is the old ACPC format.
   Neither is six-max, so they can test heads-up parts of PokerScribe (the river solver, push-or-fold),
   not the six-max agent as a whole.
-- Both are built for bots and invite them, with play chips, so they fit Rule 4 ("environments we own
-  or may use"). GTO Wizard's terms forbid using the hands to train or calibrate our agent [G3], so
+- Both are built for bots and invite them, with play chips. GTO Wizard's terms forbid using the hands to train or calibrate our agent [G3], so
   it can only be a test, never a tuning set.
 - GTO Wizard luck-adjusts with AIVAT on their side and returns a standard error [G1, G4]. Slumbot
   returns raw chips per hand through the API [S1]; luck adjustment would be our job.

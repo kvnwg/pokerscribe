@@ -453,7 +453,7 @@ def repo_files(suffixes):
 
 
 def test_nothing_in_the_repository_can_drive_another_program():
-    """Rule 4: whatever app/interact is given, nothing here can click or type into another
+    """Whatever app/interact is given, nothing here can click or type into another
     program (a poker client, even a play-money one). Enforced over every source file."""
     import re
 

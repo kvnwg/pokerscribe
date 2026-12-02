@@ -16,8 +16,7 @@ Nothing in `app/` imports this package. Bot B0 is only a stub here: it gets wire
   `/robots.txt` all return 404. The API page and the Help page set no rate limits, no hand caps
   and no other usage rules.
 - **No money is involved.** Play is free with chips that reset every hand.
-- **Rule 4** (`docs/research/README.md`) allows this: the operator offers this environment for
-  exactly this use. There is no real money and no evasion: the client sends an honest
+- **Use.** The operator offers this environment for exactly this use. There is no real money and no evasion: the client sends an honest
   `User-Agent`, plays one hand at a time, and uses only the documented API, never the web UI.
 - **Our own limits.** By default the client sends at most one request a second (it never goes
   below 0.2 s between requests). It backs off exponentially on network errors, HTTP 429 and 5xx,

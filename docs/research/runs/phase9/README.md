@@ -273,7 +273,7 @@ Run order: O2, pilot, G1, G2, V against it512M, then G3 if G1 and G2 passed. Not
 changed after the run starts; a bug found means the whole plan is played again from O2 on the
 same seeds, and both runs are logged.
 
-**Proposed 2 Dec 2026** (section 12, rule 3; for Kevin): O5, V against S at other play, after
+**Proposed 2 Dec 2026** (section 12, safeguard 3; for Kevin): O5, V against S at other play, after
 O2, and G2 moved before the pilot, each with a stop. The run order would be O2, O5, G2, pilot,
 G1, V against it512M, then G3.
 
@@ -295,7 +295,7 @@ strength.
   2: fails if LBR wins more against C_R at z >= +2.5 on either setting. Repeat after a pass on
   chunk seeds 9850 + k and LBR seeds 9901 to 9910 (`fcpa14`) and 9911 to 9920 (`b56_14`), the
   same reading.
-- **Proposed 2 Dec 2026** (section 12, rule 3; for Kevin): O6, C_R against C at other play, after
+- **Proposed 2 Dec 2026** (section 12, safeguard 3; for Kevin): O6, C_R against C at other play, after
   O4, and the LBR reading moved before the pilot, each with a stop.
 
 ## 6. Stages, costs and caps
@@ -370,7 +370,7 @@ price measured from Stages 1 to 3, only if they show the networks help.
 **For Kevin, under the quality safeguards** (2 Dec 2026, section 12; the manager checks all four
 rules before each launch):
 
-1. Rule 1's rows over the line, each with a recommendation:
+1. Safeguard 1's rows over the line, each with a recommendation:
    - V's own choices (40,000 examples, the harvest from S, labels to 0.5%, F's labels from T,
      F's size): each unknown alone and measured as a sum by G1, G2 and O5. Recommended: adopt.
    - G2's reading and Stage 3's LBR reading, both chosen before the rule: in LBR's figure, G2
@@ -381,11 +381,11 @@ rules before each launch):
      20 bb/100; 1,000 (about $6 each) about 7 to 14.
    - The choices inherited from S (the blueprint's abstraction, the solves' caps, the `075`
      river, the prune). Recommended: keep them for Phase 9.
-2. Rule 3: O5 before Stage 2's pilot and O6 before Stage 3's, and each stage's LBR moved before
+2. Safeguard 3: O5 before Stage 2's pilot and O6 before Stage 3's, and each stage's LBR moved before
    its pilot, with their stops (about $3 a stage; the stages' estimates in section 6 include
    them).
 3. The held-out reading after G3: a condition, reported only, or not run.
-4. Kevin's Mac for the free versions (rule 2): about 13 hours before Stage 2 (22 with S beside
+4. Kevin's Mac for the free versions (safeguard 2): about 13 hours before Stage 2 (22 with S beside
    V) and 10 before Stage 3; and, if A4's Mac brief hasn't put S's table file on the Mac,
    whether to download it for this (about $3.40), so the free version meets S itself.
 5. Stage 2's cap: the estimate's high end ($49) is close to the $50 cap; a cap stop near the end
@@ -426,7 +426,7 @@ again after Stage 1+; or G1 fails with a point estimate at or below 0; or LBR wi
 V at z >= +2.5 on either setting.
 
 Rules: B0 is untouched. Labels come from our own solver, never from recorded play (rule 3). All
-play is offline against our own agents (rule 4). GTO Wizard Benchmark hands are never data or a
+play is offline against our own agents. GTO Wizard Benchmark hands are never data or a
 choice between versions. No code from TexasSolver, postflop-solver or any other solver or
 network project is read or copied; the papers are paraphrased.
 
@@ -636,7 +636,7 @@ safeguards (Kevin, 1 Dec 2026, after Phase 8's G4) apply to every plan that trai
 certifies an agent. Stage 1 was launched before them. Stages 2 and 3 meet all four before
 launch, and the manager checks them.
 
-### Rule 1: the trade-offs
+### Safeguard 1: the trade-offs
 
 A trade-off's cost is what the cheaper choice could cost in play, in bb/100, against each kind
 of opponent: S (the current best), it512M, LBR, the tuning styles and bets off the menu. V
@@ -663,9 +663,9 @@ the gate measures their sum against S, LBR and other play.
 | --- | --- | --- | --- | --- |
 | G1 at most 40,000 deals, sized for an 8 bb/100 edge | the deals beyond 40,000 | none in play: z >= 2.5 keeps a false pass near 0.6% at any N; a smaller N can fail a better V (risk 6), not pass a worse one | G1's SE | no |
 | G2's reading, below 0 on both settings, 10 runs of 1,000 hands (Kevin, 30 Nov, before the rule) | about 16 h and $23 against the strict reading (section 7) | in LBR's figure, not bb/100: a V that LBR beats by 34 bb/100 more than S (1 SE) on both settings passes 2.5% of the time, by 10 more 15%, by as much 25% | G2's z, reported | yes: to reconfirm |
-| G1 meets only S, on V's own menu | O5's cost | unknown against other play | O5 (rule 3) | answered by O5 |
+| G1 meets only S, on V's own menu | O5's cost | unknown against other play | O5 (safeguard 3) | answered by O5 |
 | O5 at 500 deals an opponent, without replays | about $3 for each further 6,000 deals; 6 plays a hand would cost about 4 times as much | sees a pooled loss of about 10 to 20 bb/100, and 40 to 80 at one opponent (2.5 and 3 SE at an assumed sd of 300 to 600 a deal, which the free version measures); smaller losses pass unseen | O5's SE, reported | yes |
-| No held-out reading for V's promotion (`CLAUDE.md`: judge promotions on them) | about $1 | unknown | nothing in Phase 9 (nor in Phase 7) | yes: an option under rule 3 |
+| No held-out reading for V's promotion (`CLAUDE.md`: judge promotions on them) | about $1 | unknown | nothing in Phase 9 (nor in Phase 7) | yes: an option under safeguard 3 |
 
 **Inherited from S, unchanged in V and C_R.** Adopted in Phase 7, before the rule, and the same
 on both sides of every Phase 9 match, so no Phase 9 condition measures them. Recommended: keep
@@ -682,14 +682,14 @@ search).
 
 | Choice | Saves | Estimated cost | How it is measured | Over the line |
 | --- | --- | --- | --- | --- |
-| R at the turn's leaves in place of the 48 river subtrees | the turn 2.5 to 3.5 times faster (section 3) | at most about 2 bb/100 against C, by the bar (bb/100 - 2.5 SE > -2.0); unknown against other play | the match; O6 (rule 3) against other play | against C, no; against other play, yes, within O6's limit |
+| R at the turn's leaves in place of the 48 river subtrees | the turn 2.5 to 3.5 times faster (section 3) | at most about 2 bb/100 against C, by the bar (bb/100 - 2.5 SE > -2.0); unknown against other play | the match; O6 (safeguard 3) against other play | against C, no; against other play, yes, within O6's limit |
 | R's data: 1M river solves (Supremus had 50M) | about $44 for 50M | unknown alone | O3 (errors in values, not bb/100), then the match | yes (unknown) |
 | R's size, chosen on validation as F's is | time at each turn iteration | unknown alone | each size's validation loss | yes (unknown) |
 | Stage 3's LBR reading: fails only if LBR wins more against C_R at z >= +2.5 | the LBR hands a stricter reading needs | in LBR's figure: a C_R that LBR beats by 85 bb/100 more than C (2.5 SE) passes half the time | its z, reported | yes: Kevin's bar says LBR doesn't win more; to reconfirm the reading |
 | N at most 40,000 (Kevin, 30 Nov) | about $18 against 60,000 | none in play: a smaller N makes the bar harder to pass (+0.5 bb/100 at an sd of 200) | the match's SE | no |
 | O6 at 500 deals an opponent, without replays | as O5 | as O5, against the bar of -2.0 | O6's SE, reported | yes |
 
-### Rule 2: the free small version
+### Safeguard 2: the free small version
 
 **Stage 2's**, after Stage 1 (with O1 passed) and before Stage 2's launch. It runs on Kevin's Mac
 at 200 big blinds with Stage 1's F (the size Stage 1 kept), it512M and its bucket tables, which
@@ -764,7 +764,7 @@ V's; V_R minus V is clearly below the bar (bb/100 + 2.5 SE < -2.0) head to head,
 tables or pooled over the bots; there is an illegal action, a crash or a decision over the
 bounds; or anything systematic shows.
 
-### Rule 3: coverage, and a check against other play before each match
+### Safeguard 3: coverage, and a check against other play before each match
 
 | Condition | Opponent | Bets it meets |
 | --- | --- | --- |
@@ -837,19 +837,19 @@ after `gate.py 1` has read Stage 1: `phase9.json` is the plan file Stage 1 runs 
 4. `gate.py`: O5 and O6, and the stops before each pilot.
 5. The free versions' script and report, and the rehearsals at 20 big blinds.
 
-### Rule 4: an independent review before each launch
+### Safeguard 4: an independent review before each launch
 
 Stages 2 and 3 each lead to more than $10 of cloud spend ($20 to $49 and $22 to $51, section 6).
-So each stage's launch brief, once it holds the free version's results and rules 1 to 3, goes to
+So each stage's launch brief, once it holds the free version's results and safeguards 1 to 3, goes to
 a fresh session that is given only the plan (this README, `phase9.json` and the brief) and the
 code at the commit to be launched: not this session's notes or conclusions. It looks for
-quality risks: trade-offs missing from rule 1 or costed too low, opponents or bet sizes the
+quality risks: trade-offs missing from safeguard 1 or costed too low, opponents or bet sizes the
 conditions don't meet, systematic risks in V or C_R, and wrong seeds, readings or stops. Each
 finding is answered in the brief (changed, or why not) before the launch. The manager starts the
 review and checks all four rules before approving a launch.
 
-The order before each launch: the job built and tested; the free version (rule 2); the brief
-with rules 1 to 3 and the free version's results; the review and its answers (rule 4); the
+The order before each launch: the job built and tested; the free version (safeguard 2); the brief
+with safeguards 1 to 3 and the free version's results; the review and its answers (safeguard 4); the
 manager's check; Kevin's approval.
 
 ## Sources

@@ -15,7 +15,7 @@ cloud steps are on hold while Phase 8's worker finds out whether the loss is the
 seat or real. The $0 builds go on; nothing specific to the 1,024M file is built until then.
 **Mark 4** is Mark 3 with this plan's search: the agent the gate below judges.
 
-**Rule 4.** Everything here runs offline, in our arena and simulator, against our own agents
+**Where it runs.** Everything here runs offline, in our arena and simulator, against our own agents
 and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evasion.
 
 ## In short

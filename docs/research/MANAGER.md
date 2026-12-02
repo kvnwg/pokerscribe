@@ -8,7 +8,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026.
 
 - The manager starts, verifies and merges the work of the other sessions. Sessions open PRs and
   don't merge them. Small decisions are the manager's; crucial ones are Kevin's: money beyond what
-  he approved, changing B0 beyond bug fixes, gates or rules in `README.md`, rule 4, anything that
+  he approved, changing B0 beyond bug fixes, gates or rules in `README.md`, anything that
   can't be undone.
 - Sessions are titled "Phase X - N". Model Opus 5.5, never Fable. Effort (28 Nov 2026): xhigh
   for solver and engine code and experiment design, high for normal coding, medium for write-ups,
@@ -77,9 +77,9 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026.
   wants short, plain-English messages, one step at a time on his Mac (zsh, 8 GB M3), full
   commands with `--settings $HOME/.config/pokerscribe/...env`, code blocks with code only,
   Eastern time.
-- **Rule 4 stands** (1 Dec): Kevin asked once to remove it; the manager declined to help with
-  cheating or detection evasion either way and kept the rule; it is Kevin's to rewrite if a
-  legitimate use needs it.
+- **Rule 4 retired** (Kevin, 2 Dec, final): a documentation and governance change only; it
+  approves no spending, deployment or change of priorities. Older records still cite it; they
+  are history, not current rules (`README.md`, "Decisions, 2 Dec 2026").
 - **Held for later as Mark 7** (Kevin, 1 Dec): to look at once Kevin has tested everything
   else, not before; budget a value-network retrain with it. More bet sizes (est. +1 to +5 bb/100 before search) and
   training six-max past 1,024M (est. +1 to +2 at 4,096M; G2's gains shrink about 2.5x per 4x).

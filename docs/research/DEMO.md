@@ -9,7 +9,7 @@ Startups apply through vancouver.websummit.com/startups.
 
 1. Everyone at the table knows they are playing an AI.
 2. Not on commercial poker sites' tables, private lobbies included: their rules ban bots on every
-   table (PokerStars lists bots as prohibited at all times). Same as rule 4 in `README.md`.
+   table (PokerStars lists bots as prohibited at all times).
 3. Free play: no buy-ins, no real money. Confirm with Web Summit that a poker demo is fine on the floor.
 
 ## Open question: which platform

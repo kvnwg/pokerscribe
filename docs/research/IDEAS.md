@@ -171,8 +171,7 @@ Three changes to the solver behind every search decision, each measured alone fi
   for V) measures it.
 - **Risk.** Low. macOS's page cache under memory pressure is the unknown.
 - **Claim.** None (same play).
-- **Where.** Marks 1 to 3 in the app (Phase 10, 4.4). Rule 4: the app plays offline, or only
-  where a platform explicitly authorizes it.
+- **Where.** Marks 1 to 3 in the app (Phase 10, 4.4).
 
 ### A5. Purify or threshold the blueprint
 
@@ -436,7 +435,6 @@ already found that Phase 8's AIVAT failure was chance. What it may miss:
 - Use the four fast cores; the four efficiency cores add little to a solve.
 - The order that gets the most strength onto the Mac soonest: A4 (Mark 2 and 3 fit), A3
   (faster decisions), then Phase 9's V, then B5 only if decisions are still too slow.
-- Rule 4 holds: the app plays offline, or only where a platform explicitly authorizes it.
 
 ## 6. The literature, and what we take from it
 

@@ -11,10 +11,6 @@ builds shared in chat on 26 Nov 2026).
 
 ## Ground rules
 
-- Rule 4 in `docs/research/README.md`: testing and automated play stay offline or in environments we
-  own or are authorized to use. No unauthorized live assistance, auto-play on live sites, or detection
-  evasion. Keep reader development platform-independent using authorized test inputs. Live coaching
-  is permitted only in environments that explicitly authorize it, regardless of currency.
 - The baseline agent B0 (`docs/research/baseline_tuning.json`) is frozen and is the floor. A new
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
   simulation (`tools/compare.py`), LBR (local best response) wins less against it, and the result
@@ -81,8 +77,8 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `tools/fetch_reads.py`, `tools/replay_reads.py`: Kevin's saved reads (see Reader work below).
 - `tools/selftest.py`: plays our demo table (`app/tests/demo_table.py`) and checks every read and
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
-- `app/interact/`: clicks and keys in our own programs only; no backend for the system pointer or
-  keyboard, and none is to be added (rule 4). `docs/research/INTERACT.md`.
+- `app/interact/`: clicks and keys in our own programs; there is no backend for the system pointer
+  or keyboard (`app/tests/test_interact.py` checks this). `docs/research/INTERACT.md`.
 - `tools/simulate.py`, `tools/compare.py`: simulator (six-max, `--players 2` heads-up) and paired
   comparisons; use the "replayed 6 times" figure. `tools/luck.py`, `tools/hidden.py`,
   `tools/weakness.py`: luck adjustment, opponents' hidden cards, weakness report.
@@ -129,6 +125,9 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
 - **Phase 8, planned** (29 Nov 2026): six-max `six-lean` blueprint at 100bb, then
   Pluribus-style search. Kevin chose `six-lean` and the gate (Phase 6's shape, row 8 of the
   roadmap); the caps (calibration $20, full run $55) wait for approval. `runs/phase8/README.md`.
+- **Governance, 2 Dec 2026**: rule 4 retired (Kevin, final); rules 1 to 3, the gates, caps,
+  approvals and quality safeguards unchanged. Older records still cite it
+  (`docs/research/README.md`, "Decisions, 2 Dec 2026").
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 
 Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and
@@ -140,8 +139,7 @@ Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
-notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4). Currency symbols alone do not establish
-permission; verify authorization before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
+notes and `--replay` replays the newest. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
 each picture), find the cause, fix it, add a regression test.
 
 Waiting for saved reads (some may already be fixed; confirm on 247):

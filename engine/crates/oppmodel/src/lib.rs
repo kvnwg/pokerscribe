@@ -16,7 +16,7 @@
 //! (θ̂ and a confidence for a class in about 0.1 µs, a range adjustment in microseconds),
 //! updated after each hand beside the snapshot and swapped in. People read [`notes`].
 //!
-//! Rule 4: the model, the notes and every test run in our simulator and arena on our own bots;
+//! The model, the notes and every test run in our simulator and arena on our own bots;
 //! nothing here keeps notes on real players.
 
 pub mod changes;

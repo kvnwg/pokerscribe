@@ -6,7 +6,7 @@
 //! on its menu), the two would play the same: the difference would be 0 on every deal.
 //!
 //! The opponent is [`Rescaled`]: the blueprint with its preflop raises made larger, an
-//! opponent that raises off the menu before the flop and that we own (rule 4).
+//! opponent that raises off the menu before the flop and that we own.
 
 use std::sync::Arc;
 

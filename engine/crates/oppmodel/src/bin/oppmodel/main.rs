@@ -1,7 +1,7 @@
 //! The F2 checks (plan, `docs/research/runs/phase10/README.md`, sections 1.7 and 7): M1
 //! (the model predicts the bots' actions better than σ* and than counts), N1 (confident
 //! notes agree with the oracle's) and M2(a) (micro-benches and memory). All local, on our
-//! own bots in our own simulator (rule 4). Results: `docs/research/runs/phase10/f2/`.
+//! own bots in our own simulator. Results: `docs/research/runs/phase10/f2/`.
 //!
 //! ```text
 //! oppmodel m1    --bp <strategy.bps> --tables <dir> --out m1.json [--sessions 50]

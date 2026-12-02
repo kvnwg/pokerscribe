@@ -28,10 +28,6 @@ depend on any one chat.
 2. Bug fixes for things that are plainly wrong (a misread, folding when checking is free) don't need
    a simulation, but get a regression test.
 3. Recorded human or Pluribus actions are observations, never labels of correct play.
-4. All testing and automated play stay offline or in environments we own or are authorized to use.
-   Live coaching is permitted only where explicitly authorized by the platform, regardless of currency.
-   No unauthorized live assistance, auto-play on live sites, or detection evasion. The Slumbot API
-   and the GTO Wizard Benchmark count as environments we may use, subject to their terms.
 
 ## Roadmap (26 Nov 2026)
 
@@ -52,7 +48,7 @@ is local best response, an exploiter that measures how much a strategy can be be
 
 **Phase 10, approved 1 Dec 2026 (caps approved per step when each run is ready)**: four
 features for the trained agents, each with its own gates in the shape above: opponent notes and
-safe exploitation (tested only on our own bots, rule 4), any stack depth, rake as a table
+safe exploitation (tested on our own bots), any stack depth, rake as a table
 setting, cash or tournament. Plan and Kevin's decisions: `runs/phase10/README.md`.
 
 **Phase 8b, approved 1 Dec 2026**: Pluribus-style search on the six-max blueprint (Mark 3),
@@ -91,9 +87,18 @@ session to make the decisions it recommended in `STATE_OF_THE_ART.md`; they are 
   results, are unshelved: first a small test, a learned turn-start value against the leaf tables,
   after Phase 7. A full GPU build comes back to Kevin with its cost.
 - **Safe exploitation** of weak opponents, after the equilibrium agent is strong: a layer that
-  departs from equilibrium only on strong evidence (as Libratus did). Tested only on our own bots
-  (rule 4).
+  departs from equilibrium only on strong evidence (as Libratus did). Tested on our own bots.
 - Money: each cloud run still gets a cap that Kevin sees before launch.
+
+### Decisions, 2 Dec 2026
+
+- **Rule 4 retired** (Kevin, final). The current rules are 1 to 3 above. Rules 1 to 3, the gates,
+  the spending caps, the approvals, the quality safeguards in `CLAUDE.md` and the current
+  priorities are unchanged; the decision approves no spending, deployment or change of priority.
+- **Historical records.** `experiments.md`, the run folders under `runs/` and launch briefs
+  written before 2 Dec 2026 still cite rule 4 (and "Rules 1 to 4" in the 28 Nov decisions above);
+  they record the rules of their time and are not current governance. In a plan's section on
+  `CLAUDE.md`'s quality safeguards, "safeguard N" means that list, not the rules above.
 
 ## Previous roadmap (replaced 26 Nov 2026)
 

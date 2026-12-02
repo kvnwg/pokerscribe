@@ -4,7 +4,7 @@ A small framework for clicking and typing in programs of our own, so the self-te
 table and PokerScribe's own windows can be driven and checked automatically. It is kept apart
 from the poker engine: it doesn't decide moves, and the engine doesn't know it exists.
 
-## What it can and can't drive (rule 4)
+## What it can and can't drive
 
 It can drive three things, all inside the Python process that runs it:
 
@@ -19,7 +19,7 @@ It can drive three things, all inside the Python process that runs it:
   never leave the process.
 
 It can't drive anything else: no other program's window, no browser, no poker client, not
-even play-money 247 (rule 4 in `docs/research/README.md`; Kevin, 27 Nov: "Do not implement
+even play-money 247 (Kevin, 27 Nov: "Do not implement
 live poker client integration or mechanisms designed to evade platform bot detection."). There
 is no pointer movement of any kind and no backend for the system pointer or keyboard.
 
