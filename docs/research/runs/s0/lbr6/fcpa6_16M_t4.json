@@ -1,0 +1,159 @@
+{
+  "settings": {
+    "streets": [
+      "play",
+      {
+        "local": {
+          "bets": [
+            {
+              "pot": 1.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            {
+              "pot": 1.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            {
+              "pot": 1.0
+            },
+            "all_in"
+          ]
+        }
+      }
+    ],
+    "equity": {
+      "preflop_boards": 300,
+      "flop_boards": null
+    },
+    "name": "fcpa6"
+  },
+  "against": [
+    "blueprint:LAB/lab16/strategy-16000000.bps"
+  ],
+  "plays": "blueprint:LAB/lab16/strategy-16000000.bps",
+  "players": 6,
+  "deals": 4000,
+  "hands": 24000,
+  "replays_per_deal": 6,
+  "stack_bb": 100.0,
+  "rake": null,
+  "seed": 1,
+  "approximation": "In pots of three or more players LBR6 takes the opponents' answers to a bet, and their hands at a showdown, as independent given the public actions: the cards their hands share (and a folded hand's cards) are ignored. Heads-up it is lbr's rule exactly. What it wins is a lower bound on the opponents' exploitability up to this approximation.",
+  "actual": {
+    "bb_per_100": 60.600875000000045,
+    "se": 10.41460206693874
+  },
+  "all_in_equity": {
+    "bb_per_100": 61.72755840381631,
+    "se": 6.833116227730767
+  },
+  "a6": {
+    "bb_per_100": 53.67104292432162,
+    "se": 4.918206331011118
+  },
+  "a6_minus_all_in_equity": {
+    "bb_per_100": -8.056515479494747,
+    "se": 4.924034425367387
+  },
+  "a6_se_ratio": 0.7197603797593272,
+  "a6_hands": 815,
+  "by_seat": [
+    {
+      "seat": 0,
+      "position": "BTN",
+      "hands": 4000,
+      "bb_per_100": 95.31069817027036,
+      "se": 15.034733674088763
+    },
+    {
+      "seat": 1,
+      "position": "SB",
+      "hands": 4000,
+      "bb_per_100": 49.45732192987784,
+      "se": 14.220384755091287
+    },
+    {
+      "seat": 2,
+      "position": "BB",
+      "hands": 4000,
+      "bb_per_100": 54.91511580262041,
+      "se": 18.663856900826584
+    },
+    {
+      "seat": 3,
+      "position": "UTG",
+      "hands": 4000,
+      "bb_per_100": 36.9303631570574,
+      "se": 7.904252676508399
+    },
+    {
+      "seat": 4,
+      "position": "HJ",
+      "hands": 4000,
+      "bb_per_100": 43.1478482286032,
+      "se": 10.58044119066161
+    },
+    {
+      "seat": 5,
+      "position": "CO",
+      "hands": 4000,
+      "bb_per_100": 42.26491025750025,
+      "se": 12.125698062219655
+    }
+  ],
+  "illegal_lbr6": 0,
+  "illegal_opponents": 0,
+  "stats": {
+    "decisions": [
+      24760,
+      3350,
+      1067,
+      450
+    ],
+    "local": [
+      0,
+      3350,
+      1067,
+      450
+    ],
+    "by_opponents": [
+      0,
+      4440,
+      394,
+      33,
+      0,
+      0
+    ],
+    "folds": 339,
+    "passive": 1136,
+    "raises": 3392,
+    "questions": 11188,
+    "unexplained": 0,
+    "local_seconds": 18.238408286000002,
+    "local_ms_by_opponents": [
+      0.0,
+      2.311735822072072,
+      17.05855962182741,
+      37.976628636363635,
+      0.0,
+      0.0
+    ],
+    "chosen_value": 4396955.732
+  },
+  "seconds": 5.342377336,
+  "threads": 4,
+  "hands_per_second": 4492.382040907939,
+  "hands_per_second_per_thread": 1123.0955102269847
+}

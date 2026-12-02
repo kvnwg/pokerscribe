@@ -70,6 +70,7 @@ fn main() {
         extras: &[],
         depth: DepthRule::END,
         rollout: None,
+        frozen: &[],
     };
     let settings = MultiSettings {
         threads,

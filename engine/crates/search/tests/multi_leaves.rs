@@ -492,6 +492,7 @@ fn a_solve_with_leaves_is_the_same_on_any_number_of_threads() {
         extras: &[],
         depth: DepthRule::for_round(Street::Flop, 3),
         rollout: Some(rollout),
+        frozen: &[],
     };
     let iterations = if cfg!(debug_assertions) { 128 } else { 1_280 };
     let run = |threads| {
@@ -576,6 +577,7 @@ fn a_seat_learns_the_continuation_that_pays_it_most() {
         extras: &[],
         depth: DepthRule::for_round(Street::Flop, 3),
         rollout: Some(Arc::new(PaysForTwo)),
+        frozen: &[],
     };
     let settings = MultiSettings {
         iterations: 64_000,

@@ -381,8 +381,8 @@ fn global_threads(threads: Option<usize>) {
     }
 }
 
-/// `search leaf`: the leaf tables of a strategy file, in parts in a work folder, then
-/// `<file>.leaf`.
+/// `search leaf`: the leaf tables of a strategy file (heads-up, or a table blueprint's pots
+/// of two), in parts in a work folder, then `<file>.leaf`.
 fn leaf(opts: &HashMap<String, String>) {
     use search::leaf_job::{self, JobConfig, JobEnd, CHECKPOINT};
     let strategy = PathBuf::from(need(opts, "strategy"));
@@ -408,12 +408,11 @@ fn leaf(opts: &HashMap<String, String>) {
         w.push(format!(".{}-parts", config.start.extension()));
         w.into()
     });
-    let bp = load_blueprint(opts, &strategy);
     cfr::signal::watch_sigterm().ok();
     cfr::signal::watch_sigint().ok();
     let resume = work.join(CHECKPOINT).exists();
-    let end = leaf_job::run(
-        &bp,
+    // A heads-up strategy file, or a table blueprint's (its pots of two).
+    let end = leaf_job::run_file(
         &config,
         &work,
         resume,
@@ -551,12 +550,7 @@ fn cloud_job(items: &[String]) -> i32 {
     if let Err(e) = config.check() {
         return fail(format!("--config: {e}"));
     }
-    let bp = match Blueprint::load(&config.strategy, config.tables.as_deref()) {
-        Ok(bp) => bp,
-        Err(e) => return fail(format!("{}: {e}", config.strategy.display())),
-    };
-    match leaf_job::run(
-        &bp,
+    match leaf_job::run_file(
         &config,
         dir,
         resume,

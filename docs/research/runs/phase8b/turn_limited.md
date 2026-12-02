@@ -49,12 +49,12 @@ so the depth-limited game itself, depend on the blueprint.
 ## In short
 
 - In its own game the depth-limited turn learns fast: NashConv is 12.2% of the pot at 1M
-  iterations on T1 and 5.4% on T3 (played to the end: 207% and 151%), and falls by about 0.62
+  iterations on T1 and 5.4% on T3 (played to the end: 207% and 151%), and falls by about 0.65
   (T1) and 0.67 (T3) a doubling from there.
 - An iteration costs more: 6,547 iterations a second on one thread on T1 and 10,017 on T3,
   3.7 and 4.7 times slower than played to the end, for the rollouts. Four threads are 92% and
   89% efficient.
-- On 4 threads, 5% of the pot takes 164 s on T1 and 33 s on T3, 2% about 630 s and 166 s
+- On 4 threads, 5% of the pot takes 164 s on T1 and 33 s on T3, 2% about 690 s and 166 s
   (played to the end: about 4,900 s and 670 s to 5%, `turn_rate.md`).
 - **30 s on 28 threads** (4-thread efficiency assumed): 4.2% of the pot on T1 and 1.7% on T3
   in the depth-limited game, against 33% and 9.8% played to the end (and 0.35% and 0.10% on
@@ -81,13 +81,15 @@ threads: 1M iterations on 1 and on 4 threads gave the curves' figures to the dig
 | 2,097,152 | 3.48% | 7.40% | | |
 | 4,194,304 | 2.46% | 4.81% | 49.2% | 89.9% |
 | 8,388,608 | 1.62% | 2.99% | | |
-| 16,777,216 | 1.09% | | 17.3% | 35.7% |
+| 16,777,216 | 1.09% | 1.99% | 17.3% | 35.7% |
 
 Early on each doubling about halves it (T3 to 262,144 iterations, T1 to 1M); then it slows to
-a steady rate, about 0.62 a doubling on T1 (0.606, 0.650, 0.622 for the last three) and 0.67
-on T3 (0.707, 0.660, 0.672), near the rate of the turn played to the end (0.60 to 0.62) but 16
-to 28 times lower at the same iterations. T1's run stopped at 8.4M (a time limit), so its 2% figure below is extrapolated by
-about one doubling.
+a steady rate, about 0.65 a doubling on T1 (0.650, 0.622, 0.666 for the last three) and 0.67
+on T3 (0.707, 0.660, 0.672), near the rate of the turn played to the end (0.60 to 0.62) but 17
+to 19 times lower at the same iterations on T1 and 16 to 28 times on T3. T1's first run
+stopped at 8.4M (a time limit); a second, from 1M to 16.8M, gave the same figures to the digit
+and 1.99% at 16.8M. Its last doubling (8.4M to 16.8M, on a quiet machine) ran at 22,701
+iterations a second on 4 threads, 6% under the first 1M's speed.
 
 ## Speed and threads
 
@@ -121,7 +123,7 @@ then the last measured speed).
 
 | Spot | To 5% | Seconds, 4 threads | To 2% | Seconds, 4 threads |
 | --- | ---: | ---: | ---: | ---: |
-| T1 turn, limited | 3.9M | 164 | ~15.1M | ~630 |
+| T1 turn, limited | 3.9M | 164 | 16.7M | 693 |
 | T3 turn, limited | 1.2M | 33 | 5.9M | 166 |
 | T1 turn, to the end | ~275M | ~4,900 (82 min) | ~1,005M | ~18,000 (5.0 h) |
 | T3 turn, to the end | ~91M | ~670 (11 min) | ~318M | ~2,300 (38 min) |
@@ -151,7 +153,7 @@ at full efficiency):
 
 | Spot | 5%, 8 s on 16 | 2%, 8 s on 16 | 5%, 30 s on 28 | 2%, 30 s on 28 |
 | --- | ---: | ---: | ---: | ---: |
-| T1 turn, limited | 4.7 times | 18 times | 72% | 2.7 times |
+| T1 turn, limited | 4.7 times | 20 times | 72% | 3.0 times |
 | T3 turn, limited | 93% | 4.6 times | 14% | 70% |
 | T1 turn, to the end | 89 times | 325 times | 14 times | 49 times |
 | T3 turn, to the end | 15 times | 52 times | 2.3 times | 8.0 times |

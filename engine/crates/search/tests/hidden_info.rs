@@ -22,6 +22,8 @@
 //! - `search serve` (the Slumbot client's path), with the board's future cards sent and not.
 //! - heads-up LBR (`lbr::play_match`, the exploiter of Phases 5 to 7), which is handed the real
 //!   state: its evaluations, with fcpa and with the 56 sizes.
+//! - LBR6 (`lbr6`, the six-max exploiter of S0.2) as the arena seats it, with `fcpa6` and
+//!   LBR6-wide-T.
 //!
 //! The py crate's own seat (`answering_strategy_agent` in engine/crates/py/src/agents.rs) is
 //! the same code as `blueprint::seat`; it is checked from Python (app/tests/test_hidden_info.py),
@@ -662,6 +664,40 @@ fn lbr_sees_only_its_own_cards() {
     assert!(check_lbr(&bp, &fcpa, 200) > 50);
     let wide = lbr::LbrConfig::bets56(nlhe::Street::Turn);
     assert!(check_lbr(&bp, &wide, 100) > 10);
+}
+
+// ------------------------------------------------------------------ LBR6 (six-max)
+
+/// LBR6 (`lbr6`, the six-max exploiter of S0.2) as the arena seats it: an agent that sees its
+/// seat's view and is handed the opponents' strategy, here the table blueprint. The card-blind
+/// opponents don't follow it, so some of their actions are ones the blueprint never plays;
+/// LBR6 then keeps the range as it was, which changes nothing here. `fcpa6` (the blueprint
+/// before the flop, local after it) six-handed and three-handed, and LBR6-wide-T (local on
+/// every street, with fewer boards for its preflop values than it plays with, for speed)
+/// three-handed.
+#[test]
+fn lbr6_sees_only_its_own_cards() {
+    let scale = if cfg!(debug_assertions) { 4 } else { 1 };
+    let mut wide = lbr6::Lbr6Config::wide();
+    wide.equity.preflop_boards = 30;
+    wide.equity.flop_boards = Some(60);
+    let mut fcpa6 = lbr6::Lbr6Config::fcpa6();
+    fcpa6.equity.flop_boards = Some(60);
+    for (players, config, hands) in [(6, &fcpa6, 120), (3, &fcpa6, 90), (3, &wide, 30)] {
+        let bp: lbr6::Shared = table_blueprint(players, 100);
+        let play = config.plays().then(|| Arc::clone(&bp));
+        let setup = lbr6::Lbr6Setup::new(config.clone(), vec![Arc::clone(&bp)], play);
+        let make = || setup.agent(&format!("LBR6 {}", config.name));
+        let decisions = check_agent(&make, players, &even(players, 10_000), hands / scale, 51);
+        assert!(decisions > 10, "{players} players, {}: {decisions}", config.name);
+        let local: u64 = setup
+            .stats
+            .local
+            .iter()
+            .map(|l| l.load(std::sync::atomic::Ordering::Relaxed))
+            .sum();
+        assert!(local > 0, "{}: no local decision", config.name);
+    }
 }
 
 // ------------------------------------------------------------------ search serve

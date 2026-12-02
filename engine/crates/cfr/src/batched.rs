@@ -529,15 +529,26 @@ where
     /// Runs whole batches until at least `iterations` more are done (a multiple of the
     /// batch size).
     pub fn run_batches(&mut self, iterations: u64) {
+        self.run_batches_while(iterations, |_, _, _| true);
+    }
+
+    /// [`BatchedMccfr::run_batches`], with `go_on` asked before each batch: it sees the
+    /// game, the iterations done in all and the nodes touched in all, and `false` ends the
+    /// run there. Between batches the threads only wait, so a run `go_on` stops is the same
+    /// to the bit as one of the iterations it reached, on any number of threads.
+    pub fn run_batches_while<F>(&mut self, iterations: u64, go_on: F)
+    where
+        F: FnMut(&G, u64, u64) -> bool + Send,
+    {
         let target = self.iteration + iterations;
         if self.iteration >= target {
             return;
         }
         let threads = self.cfg.threads.min(self.cfg.batch);
         if threads == 1 {
-            self.run_alone(target);
+            self.run_alone(target, go_on);
         } else {
-            self.run_shared(target, threads);
+            self.run_shared(target, threads, go_on);
         }
     }
 
@@ -546,13 +557,13 @@ where
         self.run_batches(self.cfg.batch as u64);
     }
 
-    /// Batches on this thread until `target`.
-    fn run_alone(&mut self, target: u64) {
+    /// Batches on this thread until `target`, or until `go_on` says stop.
+    fn run_alone<F: FnMut(&G, u64, u64) -> bool>(&mut self, target: u64, mut go_on: F) {
         let n = self.cfg.batch as u64;
         let mut scratch = Scratch::default();
         let mut part = Part::default();
         let order: Order = vec![(0, 0)];
-        while self.iteration < target {
+        while self.iteration < target && go_on(&self.game, self.iteration, self.nodes_touched) {
             let first = self.iteration + 1;
             part.clear(1);
             part.start(0);
@@ -572,7 +583,8 @@ where
         }
     }
 
-    /// Batches on `threads` new threads, kept for the whole run, until `target`. A batch's
+    /// Batches on `threads` new threads, kept for the whole run, until `target` or until
+    /// `go_on` says stop (asked by the first thread while the others wait). A batch's
     /// iterations are handed out in chunks, in order, to whichever thread is free; they read
     /// the sums as the batch found them; then the first thread adds the batch's new
     /// information sets in iteration order, and every thread applies the changes of the
@@ -582,7 +594,10 @@ where
     /// This thread only waits. It made the game and the table, and what a walking thread
     /// allocates (its buffers, written at every node) can land beside them: walking here
     /// cost every thread about a quarter of its speed on a three-way river (S3e).
-    fn run_shared(&mut self, target: u64, threads: usize) {
+    fn run_shared<F>(&mut self, target: u64, threads: usize, mut go_on: F)
+    where
+        F: FnMut(&G, u64, u64) -> bool + Send,
+    {
         let n = self.cfg.batch as u64;
         // About 16 chunks a thread: small enough that the threads finish together, big
         // enough that taking one costs nothing.
@@ -656,7 +671,7 @@ where
             scope.spawn(|| {
                 let _guard = BreakOnPanic(&barrier);
                 let mut scratch = Scratch::default();
-                while *iteration < target {
+                while *iteration < target && go_on(game, *iteration, *nodes_touched) {
                     first.store(*iteration + 1, Relaxed);
                     next.store(0, Relaxed);
                     barrier.wait();

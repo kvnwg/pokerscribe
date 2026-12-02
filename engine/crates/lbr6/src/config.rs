@@ -1,0 +1,208 @@
+//! LBR6's settings: what it does on each street and which bets it weighs.
+
+use serde::{Deserialize, Serialize};
+
+/// A bet or raise LBR6 may weigh. Each becomes a legal amount at the decision (moved up to
+/// the minimum raise or down to all in); amounts that come out equal are weighed once.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Bet {
+    /// A fraction of the pot after LBR6's call, on top of the call, as `lbr`'s `Pot`:
+    /// `Pot(1.0)` is the usual pot-sized bet or raise.
+    Pot(f64),
+    /// The smallest legal bet or raise.
+    MinRaise,
+    /// Before the flop with nobody having raised (limpers allowed): a raise to this many big
+    /// blinds. Not offered elsewhere.
+    OpenBb(f64),
+    /// The whole stack.
+    AllIn,
+}
+
+/// What LBR6 does on one street.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StreetPolicy {
+    /// Plays the strategy it was given for this (`Lbr6Player`'s `play`), as Phase 8b's
+    /// design plays Mark 3 before the flop. Ranges are still tracked.
+    Play,
+    /// Always checks or calls. Ranges are still tracked.
+    CheckCall,
+    /// Local best response over fold, check or call, and these bets.
+    Local { bets: Vec<Bet> },
+}
+
+/// How LBR6 values a showdown after the flop: every way to finish the board (exact), or a
+/// sample of them when several opponents are in.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Equity {
+    /// Boards drawn before the flop (from LBR6's own random numbers for the decision).
+    pub preflop_boards: u32,
+    /// On the flop, with two or more opponents in a showdown: `Some(k)` draws `k` of the
+    /// 1,081 turn and river pairs (the same draw for every option of the decision), `None`
+    /// counts them all. With one opponent the flop is always exact.
+    pub flop_boards: Option<u32>,
+}
+
+impl Default for Equity {
+    fn default() -> Equity {
+        Equity {
+            preflop_boards: 300,
+            flop_boards: None,
+        }
+    }
+}
+
+/// LBR6's settings: one policy per street (preflop, flop, turn, river) and the equity.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Lbr6Config {
+    pub streets: [StreetPolicy; 4],
+    pub equity: Equity,
+    /// A label for reports.
+    #[serde(default)]
+    pub name: String,
+}
+
+/// The paper's "fcpa" bets: pot and all in.
+pub fn bets_fcpa() -> Vec<Bet> {
+    vec![Bet::Pot(1.0), Bet::AllIn]
+}
+
+/// LBR6-wide-T's bets after the flop (and facing a raise before it): fcpa's pot and all in
+/// plus the training grid of ROADMAP 2.6, 0.2, 0.5, 1.1 and 2 pots and the minimum raise.
+pub fn bets_wide() -> Vec<Bet> {
+    vec![
+        Bet::MinRaise,
+        Bet::Pot(0.2),
+        Bet::Pot(0.5),
+        Bet::Pot(1.0),
+        Bet::Pot(1.1),
+        Bet::Pot(2.0),
+        Bet::AllIn,
+    ]
+}
+
+/// LBR6-wide-T's bets before the flop: limps are its call; opens to 2, 3.5 and 5 big blinds
+/// when nobody has raised; and the wide bets.
+pub fn bets_wide_preflop() -> Vec<Bet> {
+    let mut bets = vec![Bet::OpenBb(2.0), Bet::OpenBb(3.5), Bet::OpenBb(5.0)];
+    bets.extend(bets_wide());
+    bets
+}
+
+/// LBR6-wide-H's bets after the flop: pot and all in plus the held-out grid of ROADMAP 2.6,
+/// 0.35, 0.8, 1.4 and 3 pots.
+pub fn bets_wide_h() -> Vec<Bet> {
+    vec![
+        Bet::Pot(0.35),
+        Bet::Pot(0.8),
+        Bet::Pot(1.0),
+        Bet::Pot(1.4),
+        Bet::Pot(3.0),
+        Bet::AllIn,
+    ]
+}
+
+/// LBR6-wide-H's bets before the flop: opens to 2.2, 4 and 6 big blinds and its bets.
+pub fn bets_wide_h_preflop() -> Vec<Bet> {
+    let mut bets = vec![Bet::OpenBb(2.2), Bet::OpenBb(4.0), Bet::OpenBb(6.0)];
+    bets.extend(bets_wide_h());
+    bets
+}
+
+impl Lbr6Config {
+    /// `fcpa6`, Phase 8b's design (`docs/research/runs/phase8b/README.md`, 3.2): before the
+    /// flop LBR6 plays the strategy it is given (Mark 3 in the design); on the flop, turn
+    /// and river it weighs fold, check or call, pot and all in.
+    pub fn fcpa6() -> Lbr6Config {
+        Lbr6Config {
+            streets: [
+                StreetPolicy::Play,
+                StreetPolicy::Local { bets: bets_fcpa() },
+                StreetPolicy::Local { bets: bets_fcpa() },
+                StreetPolicy::Local { bets: bets_fcpa() },
+            ],
+            equity: Equity::default(),
+            name: "fcpa6".into(),
+        }
+    }
+
+    /// LBR6-wide-T (ROADMAP 2.6, the training set): local best response on every street,
+    /// with the training grid of sizes off every menu (0.2, 0.5, 1.1 and 2 pots, minimum
+    /// raises, and before the flop limps and opens of 2, 3.5 and 5 big blinds), fcpa's pot and
+    /// all in included.
+    pub fn wide() -> Lbr6Config {
+        Lbr6Config::local_grid(bets_wide_preflop(), bets_wide(), "wide-t")
+    }
+
+    /// LBR6-wide-H (ROADMAP 2.6, the development set): the same tool with the held-out grid
+    /// (0.35, 0.8, 1.4 and 3 pots, opens of 2.2, 4 and 6 big blinds, pot and all in). It is
+    /// never run before a gate, so no menu is placed on it: nothing in this crate runs it
+    /// (its test only checks the grid).
+    pub fn wide_h() -> Lbr6Config {
+        Lbr6Config::local_grid(bets_wide_h_preflop(), bets_wide_h(), "wide-h")
+    }
+
+    /// Local best response on every street with `preflop` bets before the flop and `post`
+    /// after it.
+    pub fn local_grid(preflop: Vec<Bet>, post: Vec<Bet>, name: &str) -> Lbr6Config {
+        Lbr6Config {
+            streets: [
+                StreetPolicy::Local { bets: preflop },
+                StreetPolicy::Local { bets: post.clone() },
+                StreetPolicy::Local { bets: post.clone() },
+                StreetPolicy::Local { bets: post },
+            ],
+            equity: Equity::default(),
+            name: name.into(),
+        }
+    }
+
+    /// Local best response over `bets` from street `first` on (0 preflop, 1 flop, 2 turn,
+    /// 3 river), checking or calling before it: the paper's "rounds" settings.
+    pub fn local_from(bets: &[Bet], first: usize) -> Lbr6Config {
+        let policy = |street: usize| {
+            if street < first {
+                StreetPolicy::CheckCall
+            } else {
+                StreetPolicy::Local {
+                    bets: bets.to_vec(),
+                }
+            }
+        };
+        Lbr6Config {
+            streets: [policy(0), policy(1), policy(2), policy(3)],
+            equity: Equity::default(),
+            name: format!("local from street {first}"),
+        }
+    }
+
+    /// The same settings under another name.
+    pub fn renamed(mut self, name: &str) -> Lbr6Config {
+        self.name = name.to_string();
+        self
+    }
+
+    /// Whether some street plays a given strategy.
+    pub fn plays(&self) -> bool {
+        self.streets.contains(&StreetPolicy::Play)
+    }
+
+    /// The setting by name: `fcpa6`, `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on
+    /// every street), `fcpa-flop` and `fcpa-river` (check or call before the flop or the
+    /// river, then fcpa), `fc-all` (fold or call on every street).
+    pub fn named(name: &str) -> Option<Lbr6Config> {
+        let mut c = match name {
+            "fcpa6" => Lbr6Config::fcpa6(),
+            "wide" | "wide-t" => Lbr6Config::wide(),
+            "wide-h" => Lbr6Config::wide_h(),
+            "fcpa-all" => Lbr6Config::local_from(&bets_fcpa(), 0),
+            "fcpa-flop" => Lbr6Config::local_from(&bets_fcpa(), 1),
+            "fcpa-river" => Lbr6Config::local_from(&bets_fcpa(), 3),
+            "fc-all" => Lbr6Config::local_from(&[], 0),
+            _ => return None,
+        };
+        c.name = name.to_string();
+        Some(c)
+    }
+}
