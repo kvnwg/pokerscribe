@@ -96,7 +96,9 @@ seat, a bench's counts and means, to 1e-9 for rounding; whole numbers, names and
 exactly). The figures that sum the agents' chances may move in their last bits: AIVAT's must
 agree to 1e-6 bb/100, a solve's mean exploitability (in a bench) to 1e-6 of itself. A bench's
 three fields that PR #60 added (`leaf_values`, `leaf_value_bytes`, `peak_resident_bytes`) are
-left out when Phase 7's file lacks them, as in PR #60's `layout_check.py`.
+left out when Phase 7's file lacks them, as in PR #60's `layout_check.py`, and so are the two
+that A3 of IDEAS.md added (`method`, the turn and river solves' update rule, since #102, and
+`precision`, their storage).
 `tools/slumbot/job.py`, `same_play`.
 
 **The same play, not bit for bit.** The preflop check Kevin approved (PR #58, from this

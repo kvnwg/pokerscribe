@@ -18,10 +18,12 @@ runs, with made-up but repeatable results.
   from one run to the next, as a re-solve's do. FAKE_SLOW seconds of sleep first.
 - ``bench``: a bench report on --out and stdout, drawn from the agent's options; its mean
   exploitability moves in the 16th digit from one run to the next. It says how the tables are
-  held (``--leaf-values``) and its peak memory, as PR #60's build does. FAKE_BENCH_CHANGE adds
-  an iteration to the flop's mean (a change of play).
-- FAKE_OLD_ENGINE: a build without PR #60 (no ``leaf_values`` in the bench, shared randomness
-  and ``--b-leaf-values`` ignored, decisions 3.7 times as slow on the flop).
+  held (``--leaf-values``) and its peak memory, as PR #60's build does, and the solves' update
+  rule (``--method``, as A3(b) of IDEAS.md added) and storage (``--precision``, A3(a)).
+  FAKE_BENCH_CHANGE adds an iteration to the flop's mean (a change of play).
+- FAKE_OLD_ENGINE: a build without PR #60 (no ``leaf_values``, ``method`` or ``precision`` in
+  the bench, shared randomness and ``--b-leaf-values`` ignored, decisions 3.7 times as slow on
+  the flop).
 - ``lbr``: a summary line on stdout and a deals file on --out. ``--preflop on`` makes LBR win
   250 bb/100 less, and ``--leaf-values f16`` FAKE_F16_LBR bb/100 more (default 0).
 - ``compare A B``: the paired difference of two LBR deals files; deals files of different
@@ -222,8 +224,11 @@ def bench(args) -> int:
     if not old_engine():
         values = o.get("--leaf-values", "f32")
         rep["leaf_values"] = values
+        rep["method"] = {"family": o.get("--method", "dcfr"), "alpha": 1.5, "beta": 0.0,
+                         "gamma": 2.0}
         rep["leaf_value_bytes"] = 22192640000 // (2 if values == "f16" else 1)
         rep["peak_resident_bytes"] = rep["leaf_value_bytes"] + 8 * 10 ** 9
+        rep["precision"] = o.get("--precision", "f64")
     text = json.dumps(rep, indent=2)
     with open(o["--out"], "w", encoding="utf-8") as f:
         f.write(text)

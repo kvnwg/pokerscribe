@@ -466,7 +466,8 @@ decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on mai
 - **The data job** (`valuedata.rs`, `search valuedata --config F --work D`, or under the
   `tools/cloud` contract when the config has a `valuedata` key): the leaf tables, the harvest
   (S against the blueprint in chunks, S's flop on one thread so a chunk is the same on any
-  machine), the states solved (harvested ones picked by a hash of their key, random ones with
+  machine; one deal a block, `HARVEST_BLOCK`, so a chunk keeps every thread busy, where the
+  arena's 32 kept a 250-deal chunk on 8 of 64), the states solved (harvested ones picked by a hash of their key, random ones with
   DeepStack's recursive ranges over a hand-strength order), the leaf tables' values for O1, the
   examples (each state's turn card, the turn solved to the target, the counterfactual values of
   every combo at the root of the turn: the solved ones', and with `solve.best_response` the
@@ -721,7 +722,8 @@ method.
   exploitabilities); the agent with an untrained F or T network at the flop's leaves
   plays legal actions, a network of the wrong kind is refused and a network source without a
   network is an error; the harvest is the same on 1 and 3 threads, harvesting changes no
-  decision, every record rebuilds its state at the end of the flop with ranges that are
+  decision, a harvest chunk (`valuedata::harvest_chunk`) is the same bytes in blocks of 1, 7
+  and 32 deals on 1, 2 or 3 threads, every record rebuilds its state at the end of the flop with ranges that are
   positive and largest 1, and the records' file reads back and refuses damage; a turn solve's
   best-response values are at least each solved combo's value, add up over the solved combos
   to the solver's own exploitability, cover every combo off the board (pruned and left-out
