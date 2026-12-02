@@ -4807,11 +4807,18 @@ wall-clock time on 16 threads, one at a time, a hard limit on the maximum. Every
 anytime and stops at a work cap calibrated in C1 to end it by 8 s (counted in work, so matches
 still repeat exactly), with a clock guard at 8.5 s; a solve stopped before its minimum leaves
 the decision to Mark 3, counted. Mark 4 is judged with the limit on, and each judged step
-replays its 100 heaviest decisions on 16 threads: every one at most 10 s. **Its cost**: by
-S3b's convergence measurements, multiway search is unlikely to meet its river rule (median
-NashConv 2% of the pot) in 10 s, so Mark 4 is likely V1, two-player search only, about +2 to
-+4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5 (to be measured at $0 on
-real-size rivers before any cloud step). No cap changes; the sizing stays.
+replays its 100 heaviest decisions on 16 threads: every one at most 10 s. No cap changes; the
+sizing stays.
+
+**Measured for the limit** (2 Dec 2026, here, S3's solver on 4 vCPU at 2.1 GHz; the plan's
+2.3 and `runs/phase8b/river_rate.md`): on a three-way river at 100bb (R1, 300 decision points),
+97,000 iterations a second on one thread; exact NashConv reaches 2% of the pot at about 6M
+iterations with 200-hand ranges (two seeds) and 9.5M with 400. The batched solver as built
+scales poorly (4 threads 2.0 times one at batches of 1,024, 1.2 times at 64; one thread applies
+every batch). **The limit's cost**: multiway search meets P2's river rule in 10 s only if the
+solver scales near-linearly on 16 threads (S3e, a $0 fix, comes first) and real ranges are
+near 200 hands; turns and flops aren't measured yet. Otherwise Mark 4 is V1, two-player search
+only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5.
 
 **Cost**: C1 build and bench about $7 (cap $15), C2 the gate about $30 (cap $45), C3 the repeat
 about $24 (cap $40); $61 central, $22 to $197, $100 in caps, C2 and C3 confirmed from C1's

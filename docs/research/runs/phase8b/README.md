@@ -54,9 +54,10 @@ and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evas
   (about 9 to 19 thread-seconds a hand that reaches the flop). Multiway searches have iteration
   budgets set by a pre-registered study under the cap. The cost a deal (6 hands) is estimated
   at 31 thread-seconds (13 to 107); the first cloud step measures it. **The limit's cost,
-  plainly**: on the evidence so far, multiway search is unlikely to meet its convergence rule
-  on the river within 10 s, and the registered rule then makes Mark 4 two-player search only
-  (V1), whose edge is smaller (section 6, item 1).
+  plainly**: measured on three-way rivers, multiway search meets its convergence rule within
+  10 s only if the solver scales near-linearly on 16 threads (as built it doesn't; a $0 fix
+  comes first) and ranges are near 200 hands, not 400. Otherwise the registered rule makes
+  Mark 4 two-player search only (V1), whose edge is smaller (section 6, items 1 and 3).
 - **The gate** (section 3), in the shape of rules 1 to 3: Mark 4 among five Mark 3 in six-max
   duplicate beats them by 2.5 SE (sized for an edge of 5 bb/100 at 80% power, 20,000 to 60,000
   deals); Mark 4 minus Mark 3 in the app's seat on the four held-out tables, z ≥ 2.5; LBR6,
@@ -360,16 +361,22 @@ Pluribus took 1 to 33 s a search on 28 cores.
   about 6 s and its slowest about 9.5 s at 200bb, at the limit. At 100bb the trees are smaller
   (fewer raises before all in), so most two-player turns should fit; the cap cuts any that
   don't, counted. Not measured on 16 threads.
-- **Multiway pots**: per iteration, a traversal for each of 3 to 6 players, about 300 to 1,500
-  states with the rollouts; the blueprint trainer's 2.4M states a second a thread (Phase 8,
-  the same kind of work: regret matching, draws, bucket lookups of 0.1 to 0.2 µs) gives 1,600
-  to 8,000 iterations a second a thread, so 8 s on 16 threads holds about 0.15M to 0.8M
-  iterations (at 80% parallel efficiency). Estimates; C1 measures them.
-- **Convergence** (S3b, measured here): on three-way river spots with a small menu, the median
-  exact NashConv crosses 2% of the pot between 0.4M and 1.6M iterations with 50-hand ranges,
-  and is still 3.5% at 1.6M with 150-hand ranges. Mark 3's real river roots have bigger
-  ranges and menus. So P2's river rule (2% by the budget) is unlikely to be met within the
-  limit; see section 6, item 1.
+- **Multiway rivers, measured here** (2 Dec 2026, S3's solver, this container's 4 vCPU at 2.1
+  GHz, `runs/phase8b/river_rate.md`): a three-way river at 100bb (a pot of 9 big blinds, R1,
+  300 decision points, exact hands, random ranges) runs 97,000 iterations a second on one
+  thread with 200 hands a player. **The solver as built scales poorly**: 4 threads are 2.0
+  times one with batches of 1,024 iterations (1.2 times with the default 64), because one
+  thread applies every batch's changes (about 32% of the work), so 16 threads would be about
+  2.7 times one. That is fixable at $0 (S3e, section 4).
+- **Convergence on those rivers** (linear weighting, exact NashConv as a share of the pot, at
+  1M, 4.2M and 16.8M iterations): 7.4%, 2.7%, 0.95% and 6.8%, 2.5%, 1.0% with 200 hands (two
+  seeds); 11.7%, 3.5%, 1.35% with 400. **2% needs about 6M iterations with 200 hands and 9.5M
+  with 400**: about 6 s and 12 s of 16 threads at 80% efficiency, against 8 s; as built, about
+  23 s and 44 s. Narrower menus converge faster in iterations and run faster: R3 (42 decision
+  points) 2.5% at 1M and 1.1% at 4.2M, R2 (72) 3.9% and 1.6%.
+- **Multiway turns and flops**: not measured yet (the turn's river by buckets, the flop's
+  rollouts through Mark 3); a traversal there is longer, so they converge more slowly a
+  second. S10's dry run measures them.
 
 **How Mark 4 keeps it**
 
@@ -588,7 +595,11 @@ Q6 before any cloud step.
 | S10 | A dry run here: a `six-test` blueprint at 100bb trained in minutes on 4 cores, every step at small sizes, SIGTERM and resume, seeds 12601 on | here |
 | S11 | Later, off in Mark 4: Pluribus's preflop search (1.1) | `search` |
 
-S3 is most of the work. S2 is mostly Phase 7's code with a new state underneath.
+S3 is most of the work. S2 is mostly Phase 7's code with a new state underneath. **S3e**
+(added 2 Dec 2026): make the batched MCCFR scale on 16 threads (each iteration records the
+table slots it read, so the batch's changes apply without hash lookups and in parallel by
+slot, still in iteration order and so bit for bit the same on any threads; threads kept
+across batches), measured on the river spots of 2.3.
 
 ## 5. Cloud steps, estimates and caps
 
@@ -622,15 +633,18 @@ written. Estimates below are low / **central** / high, from 2.4's figures.
 ## 6. Risks
 
 1. **Multiway convergence within the 10 s limit** is the biggest unknown, and the limit makes
-   it worse. Lossless hands with sampled MCCFR need many iterations per hand: S3b's
-   measurements (2.3) put P2's river rule (median NashConv at most 2% of the pot) at 0.4M to
-   1.6M iterations or more on small three-way spots, against an estimated 0.15M to 0.8M
-   iterations in 8 s on 16 threads on real roots. Under 15 s at p95 the slowest roots could
-   have run longer; under a hard 10 s they can't. **So, on the evidence so far, multiway search
-   is unlikely to pass P2, and the registered rule then makes the gate agent V1**, two-player
-   search only (what that costs: item 3). The rate on real roots is not measured yet. It is
-   measured at $0 here, on real-size three-way rivers with S3's solver, before any cloud
-   step; if (b) clearly can't be met, that comes back to Kevin then, not after C1.
+   it worse: under 15 s at p95 the slowest roots could have run longer; under a hard 10 s they
+   can't. Measured on three-way rivers (2.3): P2's river rule (median NashConv at most 2% of
+   the pot) needs about 6M iterations with 200-hand ranges and 9.5M with 400. **With the solver
+   scaling near-linearly on 16 threads, 200-hand ranges fit in 8 s and 400-hand ones don't; as
+   built (one thread applying every batch), neither does.** So multiway search passes P2 only
+   if S3e makes the solver scale, Mark 3's real river ranges are nearer 200 hands than 400,
+   and the turn and the flop (not measured yet) converge in time. Otherwise the registered
+   rule makes the gate agent V1, two-player search only (what that costs: item 3). Ways to
+   more room, each Kevin's call and none in the plan: 32 threads instead of 16; narrower
+   river menus (R2 and R3 reach 2% in a half to a third of R1's iterations); warm starts from
+   Mark 3 (Speed - 1's work). S3e and S10 measure all of this at $0 before any cloud step; if
+   (b) clearly can't be met, that comes back to Kevin then, not after C1.
 2. **The cost a deal** spans 13 to 107 thread-seconds; C1 measures it before C2's cap is
    confirmed.
 3. **The edge may be small.** Phase 7 gained +20.9 bb/100 heads-up, where nearly every hand
@@ -689,9 +703,10 @@ this file's first version (PR #84's first commit).
    included) and plays the strategy it has; when even a minimal solve doesn't fit, Mark 3's
    action is played, counted. 16 threads stay the budget. Mark 4 is judged with the limit on,
    and every judged step checks that no decision took over 10 s, with the counts (2.3, 3.1,
-   3.2). The cost, plainly: multiway search is now unlikely to pass its iteration-budget rule,
-   so Mark 4 is likely V1, with a smaller edge and a lower chance to pass G1 (section 6, items
-   1 and 3). The caps and the 5 bb/100 sizing don't change.
+   3.2). The cost, plainly: multiway search passes its iteration-budget rule only if the
+   solver scales near-linearly on 16 threads and real ranges are small enough (measured on
+   three-way rivers, 2.3); otherwise Mark 4 is V1, with a smaller edge and a lower chance to
+   pass G1 (section 6, items 1 and 3). The caps and the 5 bb/100 sizing don't change.
 
 ## Reproduce
 
