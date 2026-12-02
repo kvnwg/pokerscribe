@@ -347,6 +347,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "lbr6"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "abstraction",
+ "arena",
+ "blueprint",
+ "eval",
+ "format",
+ "lbr",
+ "nlhe",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -640,6 +656,7 @@ dependencies = [
  "eval",
  "format",
  "lbr",
+ "lbr6",
  "memmap2",
  "nlhe",
  "rayon",
