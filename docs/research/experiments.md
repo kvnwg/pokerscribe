@@ -5742,6 +5742,41 @@ iteration and finished with all eight averaged, `export` from the checkpoint the
 **Next, not run**: the cloud no-worse run (cap $10) waits for Kevin; streamed snapshot writes
 if R1's exports need the memory.
 
+## S0.3: the spot bank, built on a lab stand-in (2 Dec 2026)
+
+ROADMAP S0-min item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0, this
+container's 4 cores; no agent, gate or rule changed. Write-up `runs/s0/spot_bank.md`, commands
+and logs `runs/s0/spot_bank/`; code `engine/crates/bank`; the bank `data/spot_bank/`.
+
+**Built.** A spot is a turn or river decision where an agent goes wrong, with the hand up to it,
+the exact range of every seat still in, the class of G4's mistake (`all-in-read`, `off-tree`,
+`limp-read`), the agent's play for every hand and a reference: every action's value for every
+hand of the seat to act, with raises of 0.33 to 2 pots and all in added at the decision
+(`subgame` for two players from the start of the street, `search::multi` for three on the
+river). Tolerance = max(0.5% of the pot, 2 x NashConv over the pot). Each solve runs in stages
+and reports its value drift, the mean largest move of a hand's action values between the last
+two stages: NashConv doesn't bound the value of an action the range never plays, and a mistake
+is mostly such an action (a planted mistake was measured 30% off its exact loss at a NashConv
+of a few hundredths of a percent). A spot is kept when the recorded loss is over the tolerance
+by more than twice the drift. `bank check --agent SPEC` scores any agent on the whole bank.
+
+**Checks of the tool** on TexasSolver's 30 river answer keys: its answers lose under the
+reference's NashConv plus 0.2% of the pot (the closest 0.026% under); 20 planted mistakes are
+measured within 10% of their exact loss (the largest miss 0.73%) and within twice the drift.
+
+**The bank**: the lab's 16M file (a stand-in for Mark 3) played five lineups of the training
+set's bots, 200,000 hands each (seeds 101 to 105); 588 candidates, 55 solved, 44 kept: 20
+`all-in-read`, 20 `off-tree`, 4 `limp-read`; 20 two-player rivers, 12 two-player turns, 12
+three-way rivers. Recorded losses 0.75% to 56.3% of the pot (median 10.4%, 6.3 bb). Three
+builds, deterministic: the first two were stopped in `limp-read` on the turn and on three-way
+rivers, which are left out (limped pots with full ranges, small against the stacks: one turn
+solve ran 90 minutes without ending, a three-way one ended with a drift of 5.8% of the pot).
+Tests run in Rust CI in about 25 seconds; the slow re-solves (nightly) 100 seconds. Found on the
+way: the batched MCCFR bug fixed in PR #133.
+
+**Next, not run**: the same harvest and build with Mark 3's file (about 2 hours here), then
+`bank check` on Mark 3 and on S1a's repaired R0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

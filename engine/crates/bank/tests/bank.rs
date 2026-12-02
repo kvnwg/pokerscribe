@@ -115,11 +115,26 @@ fn references_are_consistent() {
             );
         }
         // The reference's own play at the decision loses no more than its NashConv (both
-        // a deal from the decision on; the stored values are rounded to 1e-4 bb).
+        // a deal from the decision on). The stored figures are rounded (values to 1e-4 bb,
+        // the play to 1e-4, chances to 1e-9, NashConv to 1e-6 bb), and the loss read from
+        // them can be over the exact one by at most what that rounding moves, hand by hand:
+        // half a unit of play on each action times its gap, half a unit of value on the
+        // best action and on the play's, half a unit of chance times the largest gap.
         let own = reference_loss(r);
+        let rounding: f64 = r
+            .hands
+            .iter()
+            .map(|h| {
+                let best = h.q.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                let gaps: f64 = h.q.iter().map(|q| best - q).sum();
+                let widest = h.q.iter().map(|q| best - q).fold(0.0, f64::max);
+                let play: f64 = h.play.iter().sum();
+                h.p * (5e-5 * gaps + 1e-4 * play) + 5e-10 * widest
+            })
+            .sum();
         assert!(
-            own <= r.nash_conv_bb + 1e-3,
-            "{id}: the reference loses {own} bb at its own decision, NashConv {}",
+            own <= r.nash_conv_bb + 5e-7 + rounding,
+            "{id}: the reference loses {own} bb at its own decision, NashConv {} (rounding {rounding})",
             r.nash_conv_bb
         );
         assert!(
@@ -134,16 +149,25 @@ fn references_are_consistent() {
 fn the_play_each_spot_was_found_with_is_a_mistake_clear_of_the_tolerance() {
     let spots = spots();
     let index = index();
-    let rows = index["spots"].as_array().unwrap();
+    // The index lists the spots in the order the build kept them, stratum by stratum.
+    let rows: BTreeMap<&str, &serde_json::Value> = index["spots"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| (row["id"].as_str().unwrap(), row))
+        .collect();
+    assert_eq!(
+        rows.len(),
+        index["spots"].as_array().unwrap().len(),
+        "the index lists each spot once"
+    );
     assert_eq!(rows.len(), spots.len(), "the index lists every spot");
     let mut per_stratum: BTreeMap<String, u64> = BTreeMap::new();
-    for (spot, row) in spots.iter().zip(rows) {
+    for spot in &spots {
         let id = &spot.id;
-        assert_eq!(
-            row["id"].as_str().unwrap(),
-            id,
-            "the index is in the bank's order"
-        );
+        let row = rows
+            .get(id.as_str())
+            .unwrap_or_else(|| panic!("{id}: not in the index"));
         let r = reference(spot);
         let loss = recorded_loss(spot).unwrap();
         assert!(

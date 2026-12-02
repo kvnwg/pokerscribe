@@ -12,8 +12,10 @@ file here.
   in the hand (`r2`, `t2`, `r3`), then the harvest's seed, hand and the length of the history.
 - `index.json`: the command that made the bank, each stratum (class, street and players) with
   its quota, candidates solved, how many were over the tolerance or marginal and how many were
-  kept, with every recorded loss; and each spot's id, class, recorded loss and tolerance, in the
-  order of the files.
+  kept, with every recorded loss; and a line for each spot (its id, class, street, players,
+  solver, iterations, seconds, pot, teacher error, tolerance, value drift, recorded loss over
+  the pot and in big blinds, the reference's own loss, hands and the share pruned), in the order
+  the build kept them.
 
 ## A spot
 

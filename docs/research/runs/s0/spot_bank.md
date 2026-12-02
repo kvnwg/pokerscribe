@@ -36,12 +36,13 @@ Written by worker session S0 - 2 for Manager Fred. ROADMAP S0-min item 4 (PR #11
 
 1. **TexasSolver's answer** at each key's first decision loses, against our reference, less
    than the reference's NashConv plus 0.2% of the pot: all 30 pass; the closest is r19 at
-   XX% of the pot under its bound.
+   0.026% of the pot under its bound.
 2. **Planted mistakes**: on the first 20 keys that aren't trivial, the quarter of the hands with
    the most at stake play their worst action. The loss measured against the bank's reference is
    within 10% of the exact loss (against a solve 25 times closer to equilibrium) on all 20, the
-   largest relative miss XX (rXX), and within twice the reference's value drift; the arithmetic
-   matches a walk of the whole tree to 1e-9 of the pot.
+   largest relative miss 0.73% (r08), and within twice the reference's value drift (the closest,
+   r19, off by 0.050% of the pot against twice its drift, 0.060%); the arithmetic matches a walk
+   of the whole tree to 1e-9 of the pot.
 
 ## Value drift: the error bar NashConv doesn't give
 
@@ -118,11 +119,64 @@ lineup by lineup (`spot_bank/mix.py`): 588 in all; it solves at most 40 a stratu
 
 ## The build
 
-XX
+`bank build` takes each stratum's candidates in the file's order and solves them one at a time
+(4 threads a solve) until the stratum has kept its quota or solved 40. The quotas asked for 50
+spots, ROADMAP's "about 50": on two-player rivers 8 `all-in-read`, 8 `off-tree` and 4
+`limp-read`; on two-player turns and on three-way rivers 6 `all-in-read`, 6 `off-tree` and 3
+`limp-read`. Three runs (commands and logs in `spot_bank/builds.md`):
+
+1. All nine strata: stopped in `limp-read` on the turn, its second candidate 90 minutes in
+   (Coverage, below), after 39 solves.
+2. Without `limp-read` on the turn: stopped in `limp-read` on three-way rivers, after its first
+   candidate (763 seconds, marginal; Coverage), at 6,920 seconds.
+3. Without either: 55 solves in 6,081 seconds, with one of the 4 cores busy with the menu
+   analysis meanwhile. This is the bank: 44 spots, every quota met.
+
+The runs are deterministic: run 2 gave run 1's 38 shared solves to the printed digit (teacher
+error, drift, loss and verdict), run 3 gave run 2's 55, and the tests' re-solves come back with
+values moved 0.0000% of the pot.
+
+| Stratum | Quota | Candidates | Solved | Under the tolerance | Marginal | Kept | Seconds (all solves, longest) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `all-in-read`, river, 2 players | 8 | 80 | 8 | 0 | 0 | 8 | 290, 177 |
+| `off-tree`, river, 2 players | 8 | 80 | 10 | 2 | 0 | 8 | 83, 38 |
+| `limp-read`, river, 2 players | 4 | 64 | 4 | 0 | 0 | 4 | 200, 160 |
+| `all-in-read`, turn, 2 players | 6 | 80 | 6 | 0 | 0 | 6 | 394, 237 |
+| `off-tree`, turn, 2 players | 6 | 80 | 10 | 2 | 2 | 6 | 2,041, 1,084 |
+| `all-in-read`, river, 3 players | 6 | 42 | 9 | 0 | 3 | 6 | 2,610, 432 |
+| `off-tree`, river, 3 players | 6 | 65 | 8 | 2 | 0 | 6 | 462, 259 |
+
+A river spot with two players is solved by the three-way solver when a third player was in at
+the start of the river and folded on it (3 of the 20).
 
 ## What the bank holds
 
-XX
+44 spots (`data/spot_bank/`, 6.7 MB): 20 `all-in-read`, 20 `off-tree`, 4 `limp-read`; 20 on
+two-player rivers, 12 on two-player turns, 12 on three-way rivers. The recorded play loses from
+0.75% to 56.3% of the pot (median 10.4%; 0.11 to 73.4 big blinds, median 6.3):
+
+| Class, street, players | Spots | Pot, bb | Recorded loss, % of the pot (median) | In bb (median) | Largest teacher error | Largest drift |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `all-in-read`, river, 2 | 8 | 26 to 148 | 5.3 to 35.8 (14.9) | 4.6 to 23.2 (10.1) | 0.25% | 1.49% |
+| `off-tree`, river, 2 | 8 | 21 to 275 | 0.8 to 19.0 (5.1) | 0.2 to 27.9 (3.5) | 0.006% | 0.32% |
+| `limp-read`, river, 2 | 4 | 7 to 173 | 1.5 to 33.9 (12.5) | 0.1 to 58.7 (1.5) | 0.008% | 0.26% |
+| `all-in-read`, turn, 2 | 6 | 41 to 144 | 3.4 to 51.1 (20.5) | 2.7 to 73.4 (15.7) | 0.020% | 0.11% |
+| `off-tree`, turn, 2 | 6 | 30 to 182 | 0.8 to 29.1 (3.0) | 0.2 to 23.3 (2.7) | 0.039% | 0.15% |
+| `all-in-read`, river, 3 | 6 | 11 to 186 | 13.3 to 56.3 (21.9) | 2.0 to 28.2 (6.9) | 0.29% | 7.86% |
+| `off-tree`, river, 3 | 6 | 97 to 287 | 0.8 to 12.4 (2.7) | 1.4 to 16.9 (6.8) | 0.052% | 0.32% |
+
+Every tolerance is 0.5% of the pot but two (three-way `all-in-read` rivers whose teacher error
+is over 0.25%: 0.54% and 0.59%). A spot's drift can be large and the spot still clear of its
+tolerance: the three-way `all-in-read` spot with a drift of 7.9% loses 56.3%. The references
+leave out at most 0.5% of the hero's range by weight (hands under 1e-4 of a range's largest
+weight are pruned), and their own play at the decision loses at most its NashConv (tests).
+
+**Tests** (`cargo test --release -p bank`, in Rust CI; about 25 seconds of tests on these 4
+cores): `bank.rs` checks every spot (replay, ranges, reference, the recorded loss clear of the
+tolerance and drift, the index) and solves the quickest two-player river spot of each class
+again; `keys.rs` and `values.rs` check the tool (above and the crate README). The slow test
+(`--ignored`, nightly) solves again the quickest turn spot of each class and the quickest spot
+of each class solved by the three-way solver: 100 seconds. Any other spot: `bank solve --spot`.
 
 ## Coverage: what the bank does not test
 
@@ -163,8 +217,11 @@ or cloud). With it:
    cold: minutes a lineup, on Kevin's Mac or here.
 2. `python docs/research/runs/s0/spot_bank/mix.py cand.jsonl 16 L1.jsonl ... L5.jsonl`, then
    `bank build --candidates cand.jsonl --quotas ... --tries 40 --threads 4 --out NEW` with the
-   quotas above, about XX hours of this container. NEW replaces `data/spot_bank/` (its README
-   apart) and `cargo test --release -p bank` runs on it.
+   quotas of run 3, about 2 hours of this container at the lab file's solve times (run 3: 6,081
+   seconds for 55 solves); Mark 3's ranges, and how many of its candidates come out marginal,
+   can make it longer. The limped turn and three-way river strata stay out until there is a
+   quicker reference for small limped pots (Coverage). NEW replaces `data/spot_bank/` (its
+   README apart) and `cargo test --release -p bank` runs on it.
 3. `bank check --agent blueprint:MARK3/strategy.bps --tables K200 --load map`: every spot over
    its tolerance (they were found with it); S1a's repaired R0 is then checked on the same bank,
    and its rows say which of G4's mistakes the repair fixed.
