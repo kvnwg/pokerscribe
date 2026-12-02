@@ -1,0 +1,252 @@
+{
+ "check": "C1r",
+ "deals": 300000,
+ "files": [
+  "1024M",
+  "1024M"
+ ],
+ "kind": "identical",
+ "line": {
+  "command": "table-match",
+  "deals": 300000,
+  "lineup": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "load_seconds": 3.363165768,
+  "peak_resident_bytes": 6371602432,
+  "report": {
+   "adjusted_hands": 16298,
+   "agents": [
+    "0:strategy-1024000000.bps",
+    "1:strategy-1024000000.bps"
+   ],
+   "aivat_scoring": "AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop)",
+   "config": {
+    "aivat": {
+     "boards": 2000,
+     "facing": "minimum-defense"
+    },
+    "all_in_equity": true,
+    "ante": 0,
+    "big_blind": 100,
+    "deals": 300000,
+    "duplicate": true,
+    "lineup": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "max_runouts": 10000,
+    "seed": 9655,
+    "shared_randomness": false,
+    "small_blind": 50,
+    "stack": 10000,
+    "threads": 0
+   },
+   "deals": 300000,
+   "format": "pokerscribe-arena/1",
+   "hands": 1800000,
+   "players": 6,
+   "replays_per_deal": 6,
+   "results": [
+    {
+     "actual_bb_per_100": 0.1609345555555561,
+     "actual_se": 0.11285669072823452,
+     "agent": "0:strategy-1024000000.bps",
+     "aivat": {
+      "bb_per_100": 0.1045362702943185,
+      "corrected_decisions": 13718465,
+      "minus_actual": -0.05639828526123711,
+      "minus_actual_se": 0.09560235553363612,
+      "minus_main": -0.018992463380222688,
+      "minus_main_se": 0.08334467448390953,
+      "se": 0.06804429406515891,
+      "se_ratio": 0.6404472874809146,
+      "unexplained_decisions": 0,
+      "unknown_decisions": 0
+     },
+     "bb_per_100": 0.12352873367454088,
+     "by_seat": [
+      {
+       "bb_per_100": 25.615071297446573,
+       "hands": 1500000,
+       "position": "BTN",
+       "se": 1.561201468598529,
+       "seat": 0
+      },
+      {
+       "bb_per_100": -26.72291779777512,
+       "hands": 1500000,
+       "position": "SB",
+       "se": 1.3937104565631677,
+       "seat": 1
+      },
+      {
+       "bb_per_100": -44.45889553894461,
+       "hands": 1500000,
+       "position": "BB",
+       "se": 1.5646370237417115,
+       "seat": 2
+      },
+      {
+       "bb_per_100": 11.38545385800142,
+       "hands": 1500000,
+       "position": "UTG",
+       "se": 1.0125326822526342,
+       "seat": 3
+      },
+      {
+       "bb_per_100": 16.230511710041952,
+       "hands": 1500000,
+       "position": "HJ",
+       "se": 1.1360721127453348,
+       "seat": 4
+      },
+      {
+       "bb_per_100": 18.691948873277045,
+       "hands": 1500000,
+       "position": "CO",
+       "se": 1.3089154891446604,
+       "seat": 5
+      }
+     ],
+     "hands": 9000000,
+     "illegal_actions": 0,
+     "index": 0,
+     "plain_se": 0.1583201348886909,
+     "se": 0.1062449562910931,
+     "seats": 5
+    },
+    {
+     "actual_bb_per_100": -0.8046727777777776,
+     "actual_se": 0.5642834536411724,
+     "agent": "1:strategy-1024000000.bps",
+     "aivat": {
+      "bb_per_100": -0.522681351471591,
+      "corrected_decisions": 2743315,
+      "minus_actual": 0.28199142630618684,
+      "minus_actual_se": 0.47801177766818,
+      "minus_main": 0.09496231690111483,
+      "minus_main_se": 0.4167233724195479,
+      "se": 0.3402214703257945,
+      "se_ratio": 0.6404472874809152,
+      "unexplained_decisions": 0,
+      "unknown_decisions": 0
+     },
+     "bb_per_100": -0.6176436683727071,
+     "by_seat": [
+      {
+       "bb_per_100": 24.783057874294293,
+       "hands": 300000,
+       "position": "BTN",
+       "se": 2.021143585926712,
+       "seat": 0
+      },
+      {
+       "bb_per_100": -27.03922271979977,
+       "hands": 300000,
+       "position": "SB",
+       "se": 1.8564458812377937,
+       "seat": 1
+      },
+      {
+       "bb_per_100": -44.480683542837795,
+       "hands": 300000,
+       "position": "BB",
+       "se": 2.070123480096166,
+       "seat": 2
+      },
+      {
+       "bb_per_100": 9.665303050552554,
+       "hands": 300000,
+       "position": "UTG",
+       "se": 1.3468030182530673,
+       "seat": 3
+      },
+      {
+       "bb_per_100": 16.561754781482477,
+       "hands": 300000,
+       "position": "HJ",
+       "se": 1.5013020455128183,
+       "seat": 4
+      },
+      {
+       "bb_per_100": 16.80392854607208,
+       "hands": 300000,
+       "position": "CO",
+       "se": 1.7169180374102273,
+       "seat": 5
+      }
+     ],
+     "hands": 1800000,
+     "illegal_actions": 0,
+     "index": 1,
+     "plain_se": 0.7916006744434528,
+     "se": 0.5312247814554649,
+     "seats": 1
+    }
+   ],
+   "scoring": "all-in equity (at most 10000 boards)",
+   "timing": {
+    "hands_per_second": 278791.2390446026,
+    "seconds": 6.456443919,
+    "threads": 64
+   }
+  },
+  "seconds": 9.819649607,
+  "seed": 9655,
+  "strategies": [
+   "/var/lib/pscloud/checkpoints/strategy-1024000000.bps",
+   "/var/lib/pscloud/checkpoints/strategy-1024000000.bps"
+  ]
+ },
+ "reading": {
+  "actual": [
+   -0.8046727777777776,
+   0.5642834536411724
+  ],
+  "agent": "1:strategy-1024000000.bps",
+  "aivat": [
+   -0.522681351471591,
+   0.3402214703257945
+  ],
+  "corrected_decisions": 2743315,
+  "deals": 300000,
+  "hands_per_second": 278791.2390446026,
+  "illegal_actions": 0,
+  "index": 1,
+  "load_seconds": 3.363165768,
+  "main": [
+   -0.6176436683727071,
+   0.5312247814554649
+  ],
+  "match_seconds": 6.456443919,
+  "minus_actual": [
+   0.28199142630618684,
+   0.47801177766818
+  ],
+  "minus_main": [
+   0.09496231690111483,
+   0.4167233724195479
+  ],
+  "peak_resident_bytes": 6371602432,
+  "se_ratio": 0.6404472874809152,
+  "threads": 64,
+  "unexplained_decisions": 0,
+  "unknown_decisions": {
+   "0:strategy-1024000000.bps": 0,
+   "1:strategy-1024000000.bps": 0
+  }
+ },
+ "seed": 9655,
+ "shared": false,
+ "wall_seconds": 9.835111305000055
+}
