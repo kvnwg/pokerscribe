@@ -1,0 +1,41 @@
+# Flop rounds. Pot at the flop: 6bb with two players (a 2.5x open called), 8, 10.5, 13 and
+# 15.5bb with 3 to 6 (an open and calls); 97 to 97.5bb behind.
+2 players, six-lean's two-player list, to the end of the flop (Phase 7's depth): {'decisions': 28, 'leaves': 13, 'terminals': 40, 'actions': 80}
+2 players, the same with one real off-menu bet (0.5) added: {'decisions': 36, 'leaves': 17, 'terminals': 52, 'actions': 104}
+3 players, six-lean's multiway list, leaf after the second raise: {'decisions': 21, 'leaves': 19, 'terminals': 15, 'actions': 54}
+3 players, search list F1, leaf after the second raise: {'decisions': 39, 'leaves': 82, 'terminals': 21, 'actions': 141}
+3 players, a wider list (six first bets, three raises): {'decisions': 57, 'leaves': 181, 'terminals': 27, 'actions': 264}
+4 players, search list F1: {'decisions': 116, 'leaves': 253, 'terminals': 44, 'actions': 412}
+5 players, search list F1: {'decisions': 305, 'leaves': 676, 'terminals': 95, 'actions': 1075}
+6 players, search list F1: {'decisions': 750, 'leaves': 1675, 'terminals': 210, 'actions': 2634}
+
+# Turn subgames to the end of the hand: decisions per river card, for the ladder T1 to T4.
+# Pot at the turn 20, 26 and 32bb for 3 to 5 players, 91bb behind; the river's pot taken
+# as three times the turn's.
+3 players, T1 (turn 0.33,0.66,1,a/0.75,a/a, river 0.75,a/a): turn 300 decisions, 91 leaves; river tree 42; to the end 4122
+3 players, T2 (turn 0.33,0.66,1,a/a, river 0.75,a/a): turn 102 decisions, 28 leaves; river tree 42; to the end 1278
+3 players, T3 (turn 0.66,a/a, river 0.75,a/a): turn 42 decisions, 10 leaves; river tree 42; to the end 462
+3 players, T4 (turn 0.66,a/a, river a): turn 42 decisions, 10 leaves; river tree 12; to the end 162
+4 players, T1 (turn 0.33,0.66,1,a/0.75,a/a, river 0.75,a/a): turn 1856 decisions, 377 leaves; river tree 184; to the end 71224
+4 players, T2 (turn 0.33,0.66,1,a/a, river 0.75,a/a): turn 488 decisions, 85 leaves; river tree 184; to the end 16128
+4 players, T3 (turn 0.66,a/a, river 0.75,a/a): turn 184 decisions, 29 leaves; river tree 184; to the end 5520
+4 players, T4 (turn 0.66,a/a, river a): turn 184 decisions, 29 leaves; river tree 32; to the end 1112
+5 players, T1 (turn 0.33,0.66,1,a/0.75,a/a, river 0.75,a/a): turn 6880 decisions, 931 leaves; river tree 730; to the end 686510
+5 players, T2 (turn 0.33,0.66,1,a/a, river 0.75,a/a): turn 2030 decisions, 226 leaves; river tree 730; to the end 167010
+5 players, T3 (turn 0.66,a/a, river 0.75,a/a): turn 730 decisions, 76 leaves; river tree 730; to the end 56210
+5 players, T4 (turn 0.66,a/a, river a): turn 730 decisions, 76 leaves; river tree 80; to the end 6810
+
+# River subgames (decisions), for the ladder R1 to R3. Pot 40, 52, 64 and 76bb for 3 to 6
+# players, 84bb behind.
+3 players, R1 (river 0.33,0.66,1,a/0.75,a/a): 168
+3 players, R2 (river 0.66,1,a/a): 72
+3 players, R3 (river 0.66,a/a): 42
+4 players, R1 (river 0.33,0.66,1,a/0.75,a/a): 688
+4 players, R2 (river 0.66,1,a/a): 336
+4 players, R3 (river 0.66,a/a): 184
+5 players, R1 (river 0.33,0.66,1,a/0.75,a/a): 2030
+5 players, R2 (river 0.66,1,a/a): 1380
+5 players, R3 (river 0.66,a/a): 730
+6 players, R1 (river 0.33,0.66,1,a/0.75,a/a): 7788
+6 players, R2 (river 0.66,1,a/a): 5256
+6 players, R3 (river 0.66,a/a): 2724

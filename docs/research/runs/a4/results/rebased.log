@@ -1,0 +1,9 @@
+hu off: 1c274ddb79b1ce93  read | before: 1c274ddb79b1ce93  read
+six off: 9b4b889ec36ca477  read | before: 9b4b889ec36ca477  read
+hu on: 1c274ddb79b1ce93  map | before: 1c274ddb79b1ce93  map
+six on: 9b4b889ec36ca477  map | before: 9b4b889ec36ca477  map
+search serve: ready (search)
+{"hands": 12, "seed": 1, "decisions": 55, "seconds": 187.1, "flop_ms": {"decisions": 11, "p50": 1561.5, "p95": 3251.0, "max": 3251.0}, "preflop_ms": {"decisions": 29, "p50": 0.0, "p95": 0.1, "max": 0.1}, "river_ms": {"decisions": 5, "p50": 85.6, "p95": 913.3, "max": 913.3}, "turn_ms": {"decisions": 10, "p50": 4584.8, "p95": 49803.7, "max": 49803.7}}
+serve7 main-read vs rebased-map: same 55 55
+lbr main-read vs rebased-map: same
+exit 0

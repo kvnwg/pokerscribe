@@ -1,0 +1,116 @@
+{
+"adjusted_hands": 3,
+"agents": [
+"search",
+"blueprint"
+],
+"aivat_scoring": "AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop)",
+"config": {
+"aivat": {
+"boards": 2000,
+"facing": "minimum-defense"
+},
+"all_in_equity": true,
+"ante": 0,
+"big_blind": 100,
+"deals": 40,
+"duplicate": true,
+"lineup": [
+0,
+1
+],
+"max_runouts": 10000,
+"seed": 7101,
+"shared_randomness": false,
+"small_blind": 50,
+"stack": 2000,
+"threads": 4
+},
+"deals": 40,
+"format": "pokerscribe-arena/1",
+"hands": 80,
+"players": 2,
+"replays_per_deal": 2,
+"results": [
+{
+"actual_bb_per_100": -37.55,
+"actual_se": 37.220508890278246,
+"agent": "search",
+"aivat": {
+"bb_per_100": -17.82124671545595,
+"corrected_decisions": 181,
+"minus_main": 52.31850075929153,
+"minus_main_se": 37.50243930133631,
+"se": 31.406305059413565,
+"se_ratio": 0.6083613115693914,
+"unexplained_decisions": 0,
+"unknown_decisions": 0
+},
+"bb_per_100": -70.13974747474748,
+"by_seat": [
+{
+"bb_per_100": -48.724494949494954,
+"hands": 40,
+"position": "BTN/SB",
+"se": 70.59152172938256,
+"seat": 0
+},
+{
+"bb_per_100": -91.55499999999999,
+"hands": 40,
+"position": "BB",
+"se": 76.01291101112109,
+"seat": 1
+}
+],
+"hands": 80,
+"illegal_actions": 0,
+"index": 0,
+"plain_se": 66.68991843988856,
+"se": 51.62442854624438,
+"seats": 1
+},
+{
+"actual_bb_per_100": 37.55,
+"actual_se": 37.220508890278246,
+"agent": "blueprint",
+"aivat": {
+"bb_per_100": 17.82124671545596,
+"corrected_decisions": 183,
+"minus_main": -52.318500759291524,
+"minus_main_se": 37.5024393013363,
+"se": 31.406305059413565,
+"se_ratio": 0.6083613115693914,
+"unexplained_decisions": 0,
+"unknown_decisions": 0
+},
+"bb_per_100": 70.13974747474747,
+"by_seat": [
+{
+"bb_per_100": 91.55499999999999,
+"hands": 40,
+"position": "BTN/SB",
+"se": 76.01291101112109,
+"seat": 0
+},
+{
+"bb_per_100": 48.72449494949495,
+"hands": 40,
+"position": "BB",
+"se": 70.59152172938256,
+"seat": 1
+}
+],
+"hands": 80,
+"illegal_actions": 0,
+"index": 1,
+"plain_se": 66.68991843988856,
+"se": 51.62442854624438,
+"seats": 1
+}
+],
+"scoring": "all-in equity (at most 10000 boards)",
+"timing": {
+"threads": 4
+}
+}
