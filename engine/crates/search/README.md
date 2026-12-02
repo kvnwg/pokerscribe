@@ -577,14 +577,20 @@ ranges between rounds; and the 10 s limit's bound on a solve.
   The players are the seats that decide somewhere; a seat all in at the root holds a hand and
   is paid, but has no information sets.
 - **Exact values and NashConv** (`multi/exact.rs`, `exact`): on a subgame that starts on the
-  river with two or three holders, each player's value under a profile and the value of its
-  best response against the others', by a walk with every holder's reach over its hands.
+  turn or the river and is played to the end of the hand, with two or three holders, each
+  player's value under a profile and the value of its best response against the others', by
+  a walk with every holder's reach over its hands.
   What a seat wins at a showdown depends only on how its hand compares with each other
   contender's (lower, equal, higher), so at an end of the hand the others' hands are summed by
   class from one rank-sorted sweep, with the hands that share a card taken out by inclusion and
   exclusion over the 52 cards (O(45 n) a hand for three holders). This is the check Q2's
   NashConv; with two holders it is `subgame`'s exploitability measure exactly (NashConv is
-  twice it).
+  twice it). From the turn, the walk below a chance node runs once for each river card (on
+  every thread, `exact_on` to choose: the same numbers on any number), each counting
+  1/(48 - 2h) for h holders as the game deals it, and the river's decisions read the policy's
+  strategy for the information set the solver learns in (`MultiPolicy::later_probs`: the card
+  and the hand's `LaterHands` number; `MultiSolve::average_policy` gives it). The profile's
+  values and the best responses come from one walk, since the others play the same in both.
 
 Convergence on a river (`examples/multi_river.rs`: random ranges, bets of half and the whole
 pot, all-in raises; NashConv as a share of the pot, the median of seeds 1 to 3; batch 64,
@@ -944,6 +950,14 @@ method.
   and a three-way river's NashConv falls the same way and ends under 5% of the pot (2.9%).
   Each of three changes on purpose fails them: no same-hand term or no shared-card term in the
   exact walk, and a deal that draws again only the hand that clashed.
+- `tests/multi_turn.rs` (the exact walk from the turn): on two and three players, with lines
+  that go all in on the turn, the walk's values under a strategy made up for every
+  information set are the game's own, deal by deal through `cfr::Game` (its chance outcomes,
+  keys and payoffs; to 1e-9); its values and best responses are a brute force's (every river
+  card, every pair of the others' hands); it is the same to the bit on 1, 2, 3 and 8 threads;
+  and in release builds a three-way turn's NashConv falls as the iterations quadruple (to 41%
+  of the pot at 1M, 20 big blinds, 30 hands a range: each river card has information sets of
+  its own, so a turn learns far slower than a river).
 - `tests/multi_leaves.rs` (the leaves, S3c): the depth rule stops where the plan says (no
   decision after the flop or after the second raise; leaves at the turn's card and at the
   second raise; the river's card for five on the turn; a leaf's choosers are the seats not
@@ -1017,7 +1031,7 @@ method.
 - `src/netdata.rs`: the trainer's arrays, a network's values at flop-end states, and O1.
 - `src/multi/`: the multiway solver (Phase 8b): the tree and the depth rule (`tree.rs`), the
   subgame as a `cfr::Game` with frozen decisions (`game.rs`), exact values and NashConv on
-  river subgames (`exact.rs`), rollouts from the leaves (`rollout.rs`), the ladder and the
+  turn and river subgames (`exact.rs`), rollouts from the leaves (`rollout.rs`), the ladder and the
   rung choice (`ladder.rs`), the solve, re-solving and the ranges after a round (`mod.rs`).
 - `examples/multi_river.rs`: the multiway solver's convergence on a river, as above.
 - `src/bin/search.rs`: the command line.
