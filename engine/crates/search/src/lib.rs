@@ -15,6 +15,8 @@
 //!   `tools/cloud` trainer contract, and `search leaf`).
 //! - [`table_leaf`]: a six-max table blueprint's pots of two as a game the leaf tables are
 //!   built for (Phase 8b).
+//! - [`multi`]: the multiway solver (Phase 8b): a subgame of three or more players as a
+//!   `cfr::Game`, solved by batched MCCFR; exact values and NashConv on river subgames.
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
 //!   an off-menu raise before the flop).
 //! - [`equity`]: exact flop all-in equity for every pair of combos.
@@ -46,6 +48,7 @@ pub mod flop;
 pub mod leaf;
 pub mod harvest;
 pub mod leaf_job;
+pub mod multi;
 pub mod netdata;
 pub mod netleaf;
 pub mod paired;
