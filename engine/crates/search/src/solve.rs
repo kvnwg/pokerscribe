@@ -341,6 +341,13 @@ pub struct StreetSolve {
     pub ms: f64,
     /// Nodes of the tree the solver worked on (a turn's includes every river).
     pub solver_nodes: usize,
+    /// The solve's work: its iterations times its solver nodes times the live combos of both
+    /// players (Phase 7's cost model; [`Bound::work`] caps it).
+    pub work: u64,
+    /// The work cap cut the solve's iterations below its street's cap ([`Bound::work`]).
+    pub work_capped: bool,
+    /// The clock guard stopped the solve before its target or its cap ([`Bound::deadline`]).
+    pub clock_stopped: bool,
     /// Flop leaves valued from the leaf tables, and checked down (before the flop: flop
     /// starts); and by a value network.
     pub table_leaves: usize,
@@ -452,6 +459,69 @@ impl<B: Bucketer + Sync> LeafBlueprint for blueprint::TableBlueprint<B> {
 #[derive(Clone, Debug)]
 pub struct SolveError(pub String);
 
+impl SolveError {
+    /// A solve its [`Bound`] wouldn't let reach its minimum iterations: not played.
+    pub fn bound() -> SolveError {
+        SolveError(BOUND.into())
+    }
+
+    /// Whether this is [`SolveError::bound`].
+    pub fn is_bound(&self) -> bool {
+        self.0 == BOUND
+    }
+}
+
+const BOUND: &str = "the bound allows fewer than the solve's minimum iterations";
+
+/// A bound on one flop, turn or river solve: Kevin's 10 s limit (Phase 8b's plan, 2.3). The
+/// default bounds nothing, and the solve is the one it always was.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Bound {
+    /// The most work the solve may do: its iterations times its solver nodes times the live
+    /// combos of both players (Phase 7's cost model; the exploitability checks are not
+    /// counted, and a calibration's time per unit of work includes them). Turned into an
+    /// iteration cap before the solve starts, so a capped solve still depends only on its
+    /// inputs.
+    pub work: Option<u64>,
+    /// A clock guard: no iteration starts that, by the mean so far, wouldn't leave room for
+    /// one more and the last check before this instant. A solve it stops depends on the
+    /// machine and its load; matches leave it off.
+    pub deadline: Option<Instant>,
+    /// The fewest iterations a bounded solve must reach to be played (0: any). A work cap
+    /// that allows fewer, or a clock that stops it with fewer, makes the solve
+    /// [`SolveError::bound`]. A solve that reaches its exploitability target sooner is
+    /// played.
+    pub min_iterations: u32,
+}
+
+impl Bound {
+    /// The iterations a solve of `unit` work an iteration may run, of `iterations` (its
+    /// street's cap), and whether the work cap cut them; [`SolveError::bound`] below the
+    /// minimum or with the deadline already past.
+    pub fn iterations(&self, unit: u64, iterations: u32) -> Result<(u32, bool), SolveError> {
+        if self.deadline.is_some_and(|d| Instant::now() >= d) {
+            return Err(SolveError::bound());
+        }
+        let Some(work) = self.work else {
+            return Ok((iterations, false));
+        };
+        let allowed = work / unit.max(1);
+        if allowed < self.min_iterations.max(1) as u64 {
+            return Err(SolveError::bound());
+        }
+        match u32::try_from(allowed) {
+            Ok(a) if a < iterations => Ok((a, true)),
+            _ => Ok((iterations, false)),
+        }
+    }
+
+    /// The deadline as the milliseconds left from now (`subgame`'s budget).
+    fn ms_left(&self) -> Option<f64> {
+        self.deadline
+            .map(|d| d.saturating_duration_since(Instant::now()).as_secs_f64() * 1000.0)
+    }
+}
+
 /// Cached flop equity, keyed by the caller.
 pub type EquityCache<'a> = &'a dyn Fn(&[Card], [&[usize]; 2]) -> Arc<Equity>;
 
@@ -480,6 +550,8 @@ pub struct Extras<'a> {
     pub harvest: Option<u64>,
     pub root_values: bool,
     pub best_response: bool,
+    /// The bound on the flop, turn or river solve ([`Bound`]; none by default).
+    pub bound: Bound,
 }
 
 /// [`solve_street`] with [`Extras`].
@@ -524,6 +596,9 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
         exploitability: 0.0,
         ms: 0.0,
         solver_nodes: 0,
+        work: 0,
+        work_capped: false,
+        clock_stopped: false,
         table_leaves: 0,
         equity_leaves: 0,
         net_leaves: 0,
@@ -640,17 +715,27 @@ fn solve_late(
         check_frozen(tree, id, probs, &out.combos)?;
         game.freeze(converted.ids[id], probs.iter().map(|&p| p as f64).collect());
     }
+    let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
+    let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
     let solution = subgame::solve_as(
         &game,
         &subgame::SolveConfig {
             target_exploitability: target,
             max_iterations: Some(iterations),
-            time_ms: None,
+            time_ms: extras.bound.ms_left(),
             threads,
             method: settings.method,
         },
         settings.play,
     );
+    let stopped =
+        extras.bound.deadline.is_some() && solution.iterations < iterations && !solution.converged;
+    if stopped && solution.iterations < extras.bound.min_iterations {
+        return Err(SolveError::bound());
+    }
+    out.work = solution.iterations as u64 * unit;
+    out.work_capped = capped;
+    out.clock_stopped = stopped;
     out.strategy = tree
         .nodes
         .iter()
@@ -880,14 +965,23 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         rake: settings.postflop_rake(),
         ip_tables,
     };
-    let solution = flop::solve_with(
+    let unit = tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
+    let (iterations, capped) = extras.bound.iterations(unit, settings.flop_iterations)?;
+    let solution = flop::solve_until(
         &problem,
         settings.flop_target,
-        settings.flop_iterations,
+        iterations,
         settings.flop_parallel,
         settings.play,
         extras.harvest,
+        extras.bound.deadline,
     );
+    if solution.clock_stopped && solution.iterations < extras.bound.min_iterations {
+        return Err(SolveError::bound());
+    }
+    out.work = solution.iterations as u64 * unit;
+    out.work_capped = capped;
+    out.clock_stopped = solution.clock_stopped;
     out.strategy = tree
         .nodes
         .iter()
@@ -969,6 +1063,9 @@ fn solve_late_street(
         exploitability: 0.0,
         ms: 0.0,
         solver_nodes: 0,
+        work: 0,
+        work_capped: false,
+        clock_stopped: false,
         table_leaves: 0,
         equity_leaves: 0,
         net_leaves: 0,
@@ -1124,6 +1221,9 @@ pub fn solve_preflop<B: Bucketer + Sync>(
         exploitability: solution.exploitability,
         ms: t0.elapsed().as_secs_f64() * 1000.0,
         solver_nodes,
+        work: 0,
+        work_capped: false,
+        clock_stopped: false,
         table_leaves,
         equity_leaves,
         net_leaves: 0,
