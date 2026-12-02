@@ -5108,6 +5108,53 @@ the reports alone (pooling each match's deals, mean and SE gives the deal-by-dea
 exactly, checked against the local part's rows); `cloud.json`, `cloud-validation.env.example`
 ($3) and Kevin's brief, `LAUNCH_CLOUD.md`, in `docs/research/runs/variance/`.
 
+## Phase 9: Stage 1's harvest on 8 of 64 threads, a correction (2 Dec 2026)
+
+Stage 1 (`p9-data`) was launched at 21:13 UTC on 1 Dec 2026. Its leaf table parts were reused
+(34 of 34, the table put together in 97 s). Its harvest then took 13 to 15 minutes a 250-deal
+chunk, about 13.7 on average: 5.5 h for the 24 chunks where the plan and the brief said 0.8 h.
+Manager Fred asked for the cause at $0; the run was not touched.
+
+**The cause.** The arena plays a match in fixed blocks of 32 deals, so that its sums don't
+depend on the number of threads, and runs the blocks side by side, one block a thread. While it
+harvests, S searches on one thread (`flop_parallel` off, so a chunk is the same bytes on any
+machine), so a 250-deal chunk (8 blocks) kept at most 8 of 64 threads busy. The plan's 0.6 s a
+deal came from Phase 7's match, whose flop solves spread over the idle threads. The pace fits:
+13.7 min x 8 threads / 250 deals is 26 core-seconds a deal, against Phase 7's 0.57 s x 64 = 36
+with the parallel solves' overhead. Nothing harvested is wrong; it was only slow. Measured here
+on 4 threads (the small blueprint, the rehearsal's tables): one chunk of 64 deals (2 blocks) in
+147 s with 1.83 cores busy, and of 128 deals (4 blocks) in 161 s with 3.63.
+
+**A correction to the dry run** (above, "Phase 9: Stage 0 built, and the 20bb dry run"): its
+harvest, "300 deals (4.8 s a deal)", was played in 50-deal chunks, 2 blocks each, so on 2 of
+its 4 threads. The figure is right for that run, but it is not a harvest's speed on 4 threads,
+and the dry run did not catch the problem: I didn't check the brief's 0.8 h against it.
+
+**What follows for Stage 1** (reported to Fred, 2 Dec 2026): the solves are not affected (a
+shard's 512 states are solved side by side on every thread). From launch, at $1.4846 an hour:
+the harvest to about 02:45 UTC (5.5 h); central, at the plan's 40 core-seconds a solve, the data
+job done about 10:20 UTC and the run about 12:35 UTC, 15.4 h and about $23; at 60 core-seconds a
+solve and 3 h of training it reaches the $30 cap. Fred decided: let it run, no stop after the
+harvest; the decision point is the data job's `done`, where Kevin may stop it if less than about
+3.5 h of the cap is left (above about $24.5) and run the training under a small new cap. The
+running Stage 1 keeps the engine it was launched with (a restart reads the bundle in the bucket).
+
+**The fix** (2 Dec 2026, for the harvests to come): the arena's block is now a setting
+(`MatchConfig::block`, 32 by default and left out of the JSON, so every other match is the same
+to the bit: `arena/tests/unchanged.rs`), and a harvest chunk plays one deal a block
+(`valuedata::HARVEST_BLOCK`), so it keeps every thread busy. Tests: another block plays every
+hand the same, to the bit, and the figures within 1e-9, the same on 1 or 3 threads for each
+block (`the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits`); a harvest chunk is
+the same bytes in blocks of 1, 7 and 32 deals on 1, 2 and 3 threads
+(`a_harvest_chunk_is_the_same_bytes_whatever_the_block_and_the_threads`). The old harvest test
+played 20 deals, one block, so it never ran two deals at once; this one does. Measured here after
+the fix, the same 64-deal chunk as above: 75 s with 3.68 of 4 cores busy (147 s and 1.83
+before), the same 793 states. Each chunk still
+ends with its slowest deals, so a 250-deal chunk of S should take about 3 to 6 minutes on 64
+threads, not 1.7. Section 6 of `runs/phase9/README.md` has the new estimates: Stage 1+'s V
+harvest 2.5 to 4 h (planned 2 h, about 8 times that without the fix), Stage 3's river harvest
+about 0.1 to 0.2 h per 1,000 deals.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

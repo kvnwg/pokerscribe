@@ -52,7 +52,7 @@ pub use report::{
 };
 pub use runner::{
     run_match, run_match_rows, run_match_scored, save_rows, ArenaError, HandRow, MatchConfig,
-    Stacks, DEFAULT_MAX_RUNOUTS, TOURNEY_BB, UNEVEN_BB,
+    Stacks, DEFAULT_BLOCK, DEFAULT_MAX_RUNOUTS, TOURNEY_BB, UNEVEN_BB,
 };
 
 /// Mixes two numbers into one seed. Every seed of a match (the cards of a deal, each
