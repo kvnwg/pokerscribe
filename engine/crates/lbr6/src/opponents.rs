@@ -4,6 +4,8 @@
 //!   (Phase 8's real blueprints, Mark 3) is opened with its bucket tables (`tables`
 //!   overrides the directory the file names); a lab file (no spec) with the `lab.json` next
 //!   to it. `load` reads it whole or memory-maps it (A4: the same play either way).
+//!   `blueprint:<file>?read=<rules>` plays it with `blueprint::ReadRules` (ROADMAP 4.1 item 2,
+//!   e.g. `never-all-in`); without it, the default reading.
 //! - `fold`, `call`, `jam` (all in whenever it may), `min-raise`, `call-or-raise`,
 //!   `random`: `lbr`'s chumps.
 //! - `overfold:<fold>[:<threshold>]`: [`crate::Overfold`] (threshold 0.75 by default).
@@ -18,7 +20,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use blueprint::{Load, TableBlueprint};
+use blueprint::{Load, ReadRules, TableBlueprint};
 use lbr::{AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, RaiseSize, UniformRandom};
 
 use crate::bots::Overfold;
@@ -34,17 +36,23 @@ pub struct Opponent {
 
 /// The opponent `spec` names (module docs).
 pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponent, String> {
-    let strategy: Shared = if let Some(path) = spec.strip_prefix("blueprint:") {
+    let strategy: Shared = if let Some(rest) = spec.strip_prefix("blueprint:") {
+        let (path, rules) = ReadRules::split(rest)?;
         let path = Path::new(path);
         let header = blueprint::StrategyFile::read_header(path)
             .map_err(|e| format!("{}: {e}", path.display()))?;
         if header.table.is_some() {
             Arc::new(
                 TableBlueprint::open(path, tables, load)
-                    .map_err(|e| format!("{}: {e}", path.display()))?,
+                    .map_err(|e| format!("{}: {e}", path.display()))?
+                    .with_read_rules(rules),
             )
         } else {
-            Arc::new(lab::open(path, load).map_err(|e| format!("{}: {e}", path.display()))?)
+            Arc::new(
+                lab::open(path, load)
+                    .map_err(|e| format!("{}: {e}", path.display()))?
+                    .with_read_rules(rules),
+            )
         }
     } else if let Some(name) = spec.strip_prefix("agent:") {
         let agent = arena::bots::builtin(name).ok_or_else(|| format!("no arena agent {name:?}"))?;
@@ -82,4 +90,26 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
         name: spec.to_string(),
         strategy,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_blueprint_opponent_takes_read_rules_and_refuses_unknown_ones() {
+        let err = |spec: &str| opponent(spec, None, Load::Read).err().unwrap();
+        // An unknown rule is refused before the file is looked at.
+        let e = err("blueprint:/no/such/dir/six.bps?read=sometimes");
+        assert!(e.contains("never-all-in"), "{e}");
+        // A known rule, or none, gets as far as the file.
+        for spec in [
+            "blueprint:/no/such/dir/six.bps?read=never-all-in",
+            "blueprint:/no/such/dir/six.bps?read=none",
+            "blueprint:/no/such/dir/six.bps",
+        ] {
+            let e = err(spec);
+            assert!(e.starts_with("/no/such/dir/six.bps: "), "{e}");
+        }
+    }
 }

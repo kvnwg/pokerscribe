@@ -1,0 +1,231 @@
+{
+ "config": {
+  "bias_bound": 0.3,
+  "bias_over": [
+   "C2",
+   "C3",
+   "C4",
+   "C2r",
+   "C3r",
+   "C4r"
+  ],
+  "checks": [
+   {
+    "deals": 300000,
+    "five": "1024M",
+    "id": "C1",
+    "kind": "identical",
+    "one": "1024M",
+    "seeds": [
+     9601,
+     9602,
+     9603,
+     9604,
+     9605,
+     9606,
+     9607,
+     9608,
+     9609,
+     9610
+    ],
+    "shared": false
+   },
+   {
+    "deals": 600000,
+    "five": "64M",
+    "id": "C2",
+    "kind": "agreement",
+    "one": "256M",
+    "seeds": [
+     9611,
+     9612,
+     9613,
+     9614,
+     9615,
+     9616,
+     9617,
+     9618,
+     9619,
+     9620
+    ],
+    "shared": false
+   },
+   {
+    "deals": 600000,
+    "five": "256M",
+    "id": "C3",
+    "kind": "agreement",
+    "one": "1024M",
+    "seeds": [
+     9621,
+     9622,
+     9623,
+     9624,
+     9625,
+     9626,
+     9627,
+     9628,
+     9629,
+     9630
+    ],
+    "shared": false
+   },
+   {
+    "deals": 600000,
+    "five": "64M",
+    "id": "C4",
+    "kind": "agreement",
+    "one": "256M",
+    "seeds": [
+     9631,
+     9632,
+     9633,
+     9634,
+     9635,
+     9636,
+     9637,
+     9638,
+     9639,
+     9640
+    ],
+    "shared": true
+   },
+   {
+    "deals": 300000,
+    "five": "1024M",
+    "id": "C1r",
+    "kind": "identical",
+    "one": "1024M",
+    "seeds": [
+     9651,
+     9652,
+     9653,
+     9654,
+     9655,
+     9656,
+     9657,
+     9658,
+     9659,
+     9660
+    ],
+    "shared": false
+   },
+   {
+    "deals": 600000,
+    "five": "64M",
+    "id": "C2r",
+    "kind": "agreement",
+    "one": "256M",
+    "seeds": [
+     9661,
+     9662,
+     9663,
+     9664,
+     9665,
+     9666,
+     9667,
+     9668,
+     9669,
+     9670
+    ],
+    "shared": false
+   },
+   {
+    "deals": 600000,
+    "five": "256M",
+    "id": "C3r",
+    "kind": "agreement",
+    "one": "1024M",
+    "seeds": [
+     9671,
+     9672,
+     9673,
+     9674,
+     9675,
+     9676,
+     9677,
+     9678,
+     9679,
+     9680
+    ],
+    "shared": false
+   },
+   {
+    "deals": 600000,
+    "five": "64M",
+    "id": "C4r",
+    "kind": "agreement",
+    "one": "256M",
+    "seeds": [
+     9681,
+     9682,
+     9683,
+     9684,
+     9685,
+     9686,
+     9687,
+     9688,
+     9689,
+     9690
+    ],
+    "shared": true
+   }
+  ],
+  "files": {
+   "1024M": {
+    "bytes": 5881958696,
+    "name": "strategy-1024000000.bps",
+    "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+   },
+   "256M": {
+    "bytes": 5881958695,
+    "name": "strategy-256000000.bps",
+    "sha256": "9f1f737f8c342c10ae5c1cfa890d7927b389f432b6af19c0608b35c6bb76ec5c"
+   },
+   "64M": {
+    "bytes": 5881958692,
+    "name": "strategy-64000000.bps",
+    "sha256": "9613d77b758dbbdef02f05e54cf080b1303a980df418fd77b0e15cba181ba5ab"
+   }
+  },
+  "format": "variance-cloud/1",
+  "lineup": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "mean_square_band": [
+   0.58,
+   1.56
+  ],
+  "players": 6,
+  "pre_registered": "docs/research/runs/variance/README.md, section 3, commit 3fe7626",
+  "repeats": [
+   [
+    "C1",
+    "C1r"
+   ],
+   [
+    "C2",
+    "C2r"
+   ],
+   [
+    "C3",
+    "C3r"
+   ],
+   [
+    "C4",
+    "C4r"
+   ]
+  ],
+  "stack_bb": 100,
+  "threads": 0,
+  "title": "Variance validation, cloud part: the Phase 8 files (six-lean-1), AIVAT as committed",
+  "z_bar": 3.0
+ },
+ "fingerprint": "2252fddc4f070fda",
+ "started_at": 1796232498.7423809
+}
