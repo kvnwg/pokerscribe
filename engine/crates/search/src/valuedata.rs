@@ -17,7 +17,8 @@
 //!    `s` plays on seed `1000 s + k` and keeps its flop solves' leaves (`crate::harvest`;
 //!    the sink's seed is the chunk's). S's flop is solved on one thread, so the sums are
 //!    added in one order and a chunk is the same on any machine with any number of
-//!    threads. Files `harvest-SET-SEED-KKK.pbs` and `.json` (the match).
+//!    threads. Its deals are played one a block ([`HARVEST_BLOCK`]), so every thread works.
+//!    Files `harvest-SET-SEED-KKK.pbs` and `.json` (the match).
 //! 3. **pbs**: each set's harvested states (`pool-SET.pbs`, sorted by key, one of each),
 //!    the ones solved (the first `select.SET` of them by a hash of the key, so the choice
 //!    needs no seed of its own), and the random ones ([`random_pbs`]: DeepStack's
@@ -80,6 +81,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use abstract_game::{Bucketer, Menus};
+use arena::MatchReport;
 use blueprint::play::Blueprint;
 use eval::Hand;
 use lbr::{PublicState, Strategy};
@@ -98,7 +100,7 @@ use crate::leaf_job::{self, JobConfig, JobEnd};
 use crate::netleaf::counterfactual_values;
 use crate::plan_job::{read_json, table_is_built, unit, write_json, AgentPlan, LeafPlan};
 use crate::real::rebuild_actions;
-use crate::runs::{head_to_head, Side};
+use crate::runs::{head_to_head_in_blocks, Side};
 use crate::solve::{check_lanes, live_combos, solve_street_values_with, Inputs, Settings};
 use crate::SearchAgent;
 
@@ -894,6 +896,52 @@ fn fingerprint(config: &DataConfig, strategy_hash: &str) -> String {
     format!("{h:016x}")
 }
 
+/// Deals a block in a harvest chunk's match (the arena's `MatchConfig::block`). S searches
+/// on one thread while it harvests, and a thread plays one block at a time, so a chunk keeps
+/// at most `deals / block` threads busy: with the arena's 32, a chunk of 250 deals used 8 of
+/// a machine's 64 (Stage 1, 1 Dec 2026). The states kept are the same whatever the block
+/// (`tests/phase9.rs`), so the `.pbs` files are too; only the sums in a chunk's `.json` (the
+/// match's report) can differ in their last bits.
+pub const HARVEST_BLOCK: u64 = 1;
+
+/// One harvest chunk: S (`settings`, on `tables`) against the blueprint for `deals` deals on
+/// `seed`, in blocks of `block` deals ([`HARVEST_BLOCK`] in the job) on every thread of the
+/// current pool. Returns the match and the states kept, sorted, each marked with `origin`
+/// and `set`. The sink's seed is the chunk's.
+#[allow(clippy::too_many_arguments)]
+pub fn harvest_chunk<B: Bucketer + Send + Sync + 'static>(
+    bp: &Arc<Blueprint<B>>,
+    tables: &Arc<LeafTables>,
+    settings: &Settings,
+    deals: u64,
+    seed: u64,
+    block: u64,
+    origin: u32,
+    set: u8,
+) -> Result<(MatchReport, Vec<Pbs>), String> {
+    let sink = Arc::new(HarvestSink::new(seed));
+    let agent = SearchAgent::new(Arc::clone(bp), Some(Arc::clone(tables)), settings.clone())
+        .with_harvest(Arc::clone(&sink));
+    let a = Side {
+        name: "search",
+        strategy: Arc::new(agent) as Arc<dyn Strategy + Send + Sync>,
+        answers: false,
+    };
+    let b = Side {
+        name: "blueprint",
+        strategy: Arc::clone(bp) as Arc<dyn Strategy + Send + Sync>,
+        answers: false,
+    };
+    let stack = bp.game().config().stack;
+    let report = head_to_head_in_blocks(a, b, stack, deals, seed, 0, block)?;
+    let mut records = sink.take_sorted();
+    for r in records.iter_mut() {
+        r.origin = origin;
+        r.set = set;
+    }
+    Ok((report, records))
+}
+
 fn harvest_name(run: &HarvestRun, k: u64) -> String {
     format!("harvest-{}-{}-{k:03}", run.set.name(), run.seed)
 }
@@ -1053,7 +1101,6 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
 
     // 2. The harvest.
     job.checkpoint("harvest")?;
-    let stack = job.bp.game().config().stack;
     for run in &config.harvest {
         for k in 0..run.deals.div_ceil(run.chunk) {
             let name = harvest_name(run, k);
@@ -1067,26 +1114,16 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
             let (origin, set) = (run.seed as u32, run.set.code());
             let t0 = std::time::Instant::now();
             let done = job.unit(move || {
-                let sink = Arc::new(HarvestSink::new(seed));
-                let agent = SearchAgent::new(Arc::clone(&bp), Some(tables), settings)
-                    .with_harvest(Arc::clone(&sink));
-                let a = Side {
-                    name: "search",
-                    strategy: Arc::new(agent) as Arc<dyn Strategy + Send + Sync>,
-                    answers: false,
-                };
-                let b = Side {
-                    name: "blueprint",
-                    strategy: bp as Arc<dyn Strategy + Send + Sync>,
-                    answers: false,
-                };
-                let report = head_to_head(a, b, stack, deals, seed, 0)?;
-                let mut records = sink.take_sorted();
-                for r in records.iter_mut() {
-                    r.origin = origin;
-                    r.set = set;
-                }
-                Ok::<_, String>((report, records))
+                harvest_chunk(
+                    &bp,
+                    &tables,
+                    &settings,
+                    deals,
+                    seed,
+                    HARVEST_BLOCK,
+                    origin,
+                    set,
+                )
             })?;
             let Some(done) = done else {
                 return job.stopped("harvest");
@@ -1094,7 +1131,7 @@ pub fn run<B: Bucketer + Send + Sync + 'static>(
             let (report, records) = done?;
             harvest::write_file(&pbs, &records).map_err(|e| format!("{}: {e}", pbs.display()))?;
             let v = json!({"set": run.set.name(), "run_seed": run.seed, "chunk": k, "seed": seed,
-                           "deals": deals, "states": records.len(),
+                           "deals": deals, "block": HARVEST_BLOCK, "states": records.len(),
                            "seconds": t0.elapsed().as_secs_f64(),
                            "match": serde_json::to_value(&report).map_err(|e| e.to_string())?});
             write_json(dir, &format!("{name}.json"), &v)?;

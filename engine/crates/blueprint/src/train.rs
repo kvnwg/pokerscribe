@@ -26,7 +26,8 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::{Buckets, TablesInfo};
-use crate::file::{Export, FileGame, StrategyFile};
+use crate::file::{Export, FileGame, Header, OpenFile, StrategyFile};
+use crate::probs::Load;
 use crate::spec::{Spec, TableSpec, Training};
 
 /// The game a blueprint trains on.
@@ -203,7 +204,30 @@ pub fn load_table_file(
     tables: Option<&Path>,
 ) -> io::Result<(TableSpec, TableBlueprintGame, StrategyFile)> {
     let file = StrategyFile::load(path)?;
-    let spec = file.header.table.clone().ok_or_else(|| {
+    let (spec, game) = table_game_for(path, &file.header, tables)?;
+    file.check_game(&game).map_err(bad)?;
+    Ok((spec, game, file))
+}
+
+/// [`load_table_file`], with the file read into memory or memory-mapped ([`Load`]).
+pub fn open_table_file(
+    path: &Path,
+    tables: Option<&Path>,
+    load: Load,
+) -> io::Result<(TableSpec, TableBlueprintGame, OpenFile)> {
+    let file = StrategyFile::open(path, load)?;
+    let (spec, game) = table_game_for(path, &file.header, tables)?;
+    file.check_game(&game).map_err(bad)?;
+    Ok((spec, game, file))
+}
+
+/// The table game a strategy file's header records, with its bucket tables checked.
+fn table_game_for(
+    path: &Path,
+    header: &Header,
+    tables: Option<&Path>,
+) -> io::Result<(TableSpec, TableBlueprintGame)> {
+    let spec = header.table.clone().ok_or_else(|| {
         bad(format!(
             "{} is not a table strategy file: its header has no table spec",
             path.display()
@@ -211,7 +235,7 @@ pub fn load_table_file(
     })?;
     let dir = tables.unwrap_or(&spec.abstraction);
     let buckets = Arc::new(Buckets::load(dir)?);
-    if let Some(info) = &file.header.tables {
+    if let Some(info) = &header.tables {
         if info != buckets.info() {
             return Err(bad(format!(
                 "the tables in {} are not the ones the strategy was trained with",
@@ -220,8 +244,7 @@ pub fn load_table_file(
         }
     }
     let game = build_table_game(&spec, buckets)?;
-    file.check_game(&game).map_err(bad)?;
-    Ok((spec, game, file))
+    Ok((spec, game))
 }
 
 fn spec_json<S: Serialize>(spec: &S) -> String {

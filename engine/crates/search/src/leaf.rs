@@ -73,7 +73,8 @@ use std::path::Path;
 
 use abstract_game::tree::BettingTree;
 use abstract_game::{preflop_class, Bucketer, Next, PREFLOP_CLASSES};
-use blueprint::RakeInfo;
+use blueprint::{Load, RakeInfo};
+use memmap2::{Advice, Mmap};
 use nlhe::{Action, Card, Config, Rake, State, Street};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -330,6 +331,16 @@ pub fn round_f16(x: f32) -> f32 {
 enum Store {
     F32(Vec<f32>),
     F16(Vec<u16>),
+    /// Memory-mapped from the file ([`LeafTables::map_as`]): the file's own values, lane
+    /// by lane (`[node][lane][bb][sb]`, little-endian `f32`; with a rake, each node's rake
+    /// shares after its shares), from byte `start`; rounded to 16-bit floats as they are
+    /// read when `half`. The rake's shares are read from here too, not from a store of
+    /// their own.
+    Mapped {
+        map: Mmap,
+        start: usize,
+        half: bool,
+    },
 }
 
 /// The leaf tables of one blueprint.
@@ -347,38 +358,75 @@ pub struct LeafTables {
     rake: Option<Store>,
 }
 
-/// One node's table, `[bb][sb][lane]`.
+/// One node's table: in memory `[bb][sb][lane]`, mapped as the file holds it
+/// (`[lane][bb][sb]`). Either way a read gives the same value, bit for bit.
 #[derive(Clone, Copy)]
 pub struct NodeTable<'a> {
-    f32s: &'a [f32],
-    f16s: &'a [u16],
+    values: Values<'a>,
     buckets: usize,
     lanes: usize,
 }
 
+/// A node's values as they are held.
+#[derive(Clone, Copy)]
+enum Values<'a> {
+    /// In memory, a cell's lanes side by side.
+    F32(&'a [f32]),
+    F16(&'a [u16]),
+    /// The file's bytes, lane by lane, little-endian `f32`; rounded to 16-bit floats as
+    /// they are read when `half` (as [`LeafValues::F16`] rounds them when it loads).
+    File {
+        bytes: &'a [u8],
+        half: bool,
+    },
+}
+
 impl NodeTable<'_> {
+    /// The value of `cell` (`bb * buckets + sb`) in `lane`.
+    #[inline]
+    fn value(&self, cell: usize, lane: usize) -> f32 {
+        match self.values {
+            Values::F32(v) => v[cell * self.lanes + lane],
+            Values::F16(v) => f16_value(v[cell * self.lanes + lane]),
+            Values::File { bytes, half } => {
+                // Lane by lane, a cell past the end would read the next lane: refused.
+                assert!(cell < self.buckets * self.buckets, "cell {cell}");
+                let i = 4 * (lane * self.buckets * self.buckets + cell);
+                let x = f32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
+                if half {
+                    f16_value(f16_bits(x))
+                } else {
+                    x
+                }
+            }
+        }
+    }
+
     /// The big blind's pot share in `lane` for big blind flop bucket `bb` against small
     /// blind flop bucket `sb`.
     #[inline]
     pub fn get(&self, bb: usize, sb: usize, lane: usize) -> f32 {
         assert!(lane < self.lanes, "lane {lane} of {}", self.lanes);
-        let i = (bb * self.buckets + sb) * self.lanes + lane;
-        if self.f16s.is_empty() {
-            self.f32s[i]
-        } else {
-            f16_value(self.f16s[i])
-        }
+        self.value(bb * self.buckets + sb, lane)
     }
 
     /// Every lane of a cell, into `out` (as long as the table's lanes).
     #[inline]
     pub fn cell(&self, bb: usize, sb: usize, out: &mut [f32]) {
         let i = (bb * self.buckets + sb) * self.lanes;
-        if self.f16s.is_empty() {
-            out.copy_from_slice(&self.f32s[i..i + self.lanes]);
-        } else {
-            for (o, &h) in out.iter_mut().zip(&self.f16s[i..i + self.lanes]) {
-                *o = f16_value(h);
+        match self.values {
+            Values::F32(v) => out.copy_from_slice(&v[i..i + self.lanes]),
+            Values::F16(v) => {
+                for (o, &h) in out.iter_mut().zip(&v[i..i + self.lanes]) {
+                    *o = f16_value(h);
+                }
+            }
+            Values::File { .. } => {
+                assert_eq!(out.len(), self.lanes, "a value for every lane");
+                let cell = bb * self.buckets + sb;
+                for (lane, o) in out.iter_mut().enumerate() {
+                    *o = self.value(cell, lane);
+                }
             }
         }
     }
@@ -419,14 +467,7 @@ impl Lane<'_> {
     pub fn at(&self, cell: usize) -> f32 {
         match self {
             Lane::Slice(s) => s[cell],
-            Lane::Node(t, lane) => {
-                let i = cell * t.lanes + lane;
-                if t.f16s.is_empty() {
-                    t.f32s[i]
-                } else {
-                    f16_value(t.f16s[i])
-                }
-            }
+            Lane::Node(t, lane) => t.value(cell, *lane),
         }
     }
 }
@@ -463,27 +504,48 @@ fn bad_lanes(lanes: usize) -> Option<io::Error> {
 impl LeafTables {
     /// The table of abstract node `node`; `None` when the node has no table.
     pub fn node(&self, node: u32) -> Option<NodeTable<'_>> {
-        self.node_in(&self.store, node)
+        self.node_in(0, node)
     }
 
     /// The expected rake's share of the pot at abstract node `node`, laid out as
     /// [`LeafTables::node`]; `None` when the node has no table or the tables are unraked.
     /// The small blind's share is 1 less the big blind's and this.
     pub fn node_rake(&self, node: u32) -> Option<NodeTable<'_>> {
-        self.node_in(self.rake.as_ref()?, node)
+        if !self.header.is_raked() {
+            return None;
+        }
+        self.node_in(1, node)
     }
 
-    fn node_in<'s>(&'s self, store: &'s Store, node: u32) -> Option<NodeTable<'s>> {
+    /// Block 0 of a node, its shares, or block 1, its rake's shares.
+    fn node_in(&self, block: usize, node: u32) -> Option<NodeTable<'_>> {
         let &i = self.index.get(&node)?;
         let (b, lanes) = (self.header.buckets, self.header.lanes);
         let size = b * b * lanes;
-        let (f32s, f16s): (&[f32], &[u16]) = match store {
-            Store::F32(v) => (&v[i * size..(i + 1) * size], &[]),
-            Store::F16(v) => (&[], &v[i * size..(i + 1) * size]),
+        // In memory the rake's shares have a store of their own; mapped, both blocks are
+        // in the file.
+        let store = match (block, &self.rake) {
+            (1, Some(rake)) => rake,
+            _ => &self.store,
+        };
+        let values = match store {
+            Store::Mapped { map, start, half } => {
+                // With a rake, each node's rake shares follow its shares in the file.
+                let blocks = if self.header.is_raked() { 2 } else { 1 };
+                let from = start + 4 * (i * blocks + block) * size;
+                // The node's table is about to be read whole (a flop solve reads most of
+                // its cells): ask for all of it at once rather than a page at a time.
+                let _ = map.advise_range(Advice::WillNeed, from, 4 * size);
+                Values::File {
+                    bytes: &map[from..from + 4 * size],
+                    half: *half,
+                }
+            }
+            Store::F32(v) => Values::F32(&v[i * size..(i + 1) * size]),
+            Store::F16(v) => Values::F16(&v[i * size..(i + 1) * size]),
         };
         Some(NodeTable {
-            f32s,
-            f16s,
+            values,
             buckets: b,
             lanes,
         })
@@ -501,19 +563,38 @@ impl LeafTables {
         )
     }
 
-    /// How the values are held.
+    /// How the values are read: as the file holds them, or rounded to 16-bit floats.
     pub fn precision(&self) -> LeafValues {
         match self.store {
             Store::F32(_) => LeafValues::F32,
             Store::F16(_) => LeafValues::F16,
+            Store::Mapped { half, .. } => {
+                if half {
+                    LeafValues::F16
+                } else {
+                    LeafValues::F32
+                }
+            }
         }
     }
 
-    /// The memory the values take, in bytes.
+    /// Whether the values are memory-mapped from the file ([`LeafTables::map_as`]) rather
+    /// than held in memory.
+    pub fn is_mapped(&self) -> bool {
+        matches!(self.store, Store::Mapped { .. })
+    }
+
+    /// The bytes the values take: in memory, or for mapped tables the file's values (which
+    /// are resident only as far as they have been read and kept).
     pub fn value_bytes(&self) -> usize {
         let bytes = |store: &Store| match store {
             Store::F32(v) => v.len() * 4,
             Store::F16(v) => v.len() * 2,
+            Store::Mapped { .. } => {
+                let h = &self.header;
+                let blocks = if h.is_raked() { 2 } else { 1 };
+                blocks * h.nodes.len() * h.lanes * h.buckets * h.buckets * 4
+            }
         };
         bytes(&self.store) + self.rake.as_ref().map_or(0, bytes)
     }
@@ -562,6 +643,63 @@ impl LeafTables {
         LeafTables::load_as(path, LeafValues::F32)
     }
 
+    /// The tables of a file, read into memory ([`Load::Read`], as [`LeafTables::load_as`])
+    /// or memory-mapped ([`Load::Map`], as [`LeafTables::map_as`]): the same values either
+    /// way.
+    pub fn open_as(path: &Path, values: LeafValues, load: Load) -> io::Result<LeafTables> {
+        match load {
+            Load::Read => LeafTables::load_as(path, values),
+            Load::Map => LeafTables::map_as(path, values),
+        }
+    }
+
+    /// The tables of a file, memory-mapped rather than read: the file's values are read
+    /// where they lie (lane by lane, the file's order), as a flop solve asks for them, and
+    /// rounded to 16-bit floats as they are read when `values` is [`LeafValues::F16`]. Every
+    /// value is the one [`LeafTables::load_as`] gives, bit for bit, and a file is refused for
+    /// the same reasons (a header that isn't one, lanes other than 7 or 16, a file shorter or
+    /// longer than its header says). Only the pages a decision touches are read, and the
+    /// system can drop them again: the 22 GB of the 200bb tables need not fit in memory.
+    pub fn map_as(path: &Path, values: LeafValues) -> io::Result<LeafTables> {
+        let file = std::fs::File::open(path)?;
+        let (header, header_len) = read_header_and_len(&mut io::BufReader::new(&file))?;
+        if let Some(e) = bad_lanes(header.lanes) {
+            return Err(e);
+        }
+        // The values follow the magic, the header's length and the header.
+        let start = 16 + header_len as usize;
+        let (b, lanes) = (header.buckets, header.lanes);
+        let blocks = if header.is_raked() { 2 } else { 1 };
+        let bytes = 4 * blocks * header.nodes.len() * lanes * b * b;
+        let len = file.metadata()?.len() as usize;
+        if len < start + bytes {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "failed to fill whole buffer",
+            ));
+        }
+        if len > start + bytes {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "the file is longer than its header says",
+            ));
+        }
+        let map = blueprint::probs::map_file(&file, Advice::Normal)?;
+        if map.len() != len {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "the leaf table file changed while it was opened",
+            ));
+        }
+        let store = Store::Mapped {
+            map,
+            start,
+            half: values == LeafValues::F16,
+        };
+        // Mapped, the rake's shares (with a rake) are read from the file too.
+        Ok(LeafTables::from_stores(header, store, None))
+    }
+
     /// The tables of a file, held as `values`.
     pub fn load_as(path: &Path, values: LeafValues) -> io::Result<LeafTables> {
         let mut f = io::BufReader::new(std::fs::File::open(path)?);
@@ -601,11 +739,13 @@ impl LeafTables {
     }
 
     fn from_stores(header: Header, store: Store, rake: Option<Store>) -> LeafTables {
-        assert_eq!(
-            header.is_raked(),
-            rake.is_some(),
-            "raked tables hold the rake's shares"
-        );
+        if !matches!(store, Store::Mapped { .. }) {
+            assert_eq!(
+                header.is_raked(),
+                rake.is_some(),
+                "raked tables hold the rake's shares"
+            );
+        }
         let index = header
             .nodes
             .iter()
@@ -632,10 +772,17 @@ fn push_side_by_side(store: &mut Store, lane_major: &[f32], lanes: usize, cells:
         Store::F16(v) => v.extend(
             (0..cells).flat_map(|cell| (0..lanes).map(move |lane| f16_bits(at(cell, lane)))),
         ),
+        Store::Mapped { .. } => unreachable!("values are pushed into tables in memory"),
     }
 }
 
 fn read_header_from(f: &mut impl Read) -> io::Result<Header> {
+    Ok(read_header_and_len(f)?.0)
+}
+
+/// The header of a table file and its length in bytes (the values start 16 bytes after it:
+/// the magic and the length come first).
+fn read_header_and_len(f: &mut impl Read) -> io::Result<(Header, u64)> {
     let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidData, m.to_string());
     let mut magic = [0u8; 8];
     f.read_exact(&mut magic)?;
@@ -650,7 +797,7 @@ fn read_header_from(f: &mut impl Read) -> io::Result<Header> {
     }
     let mut header = vec![0u8; len as usize];
     f.read_exact(&mut header)?;
-    Ok(serde_json::from_slice(&header)?)
+    Ok((serde_json::from_slice(&header)?, len))
 }
 
 /// The start of a table file: the magic and the header (the values follow it).
@@ -686,9 +833,11 @@ pub fn fnv(mut h: u64, bytes: &[u8]) -> u64 {
 pub const FNV_START: u64 = 0xcbf2_9ce4_8422_2325;
 
 /// FNV-1a over a file's bytes, as hex: ties a table file to its strategy file. Read in
-/// slices, so hashing a 0.5 GB strategy file doesn't hold it all in memory.
+/// slices, so hashing a 0.5 GB strategy file doesn't hold it all in memory, and where the
+/// system allows without filling the file cache with it (`blueprint::probs::open_uncached`:
+/// macOS; elsewhere a plain read).
 pub fn file_hash(path: &Path) -> io::Result<String> {
-    let mut f = std::fs::File::open(path)?;
+    let mut f = blueprint::probs::open_uncached(path)?;
     let mut buf = vec![0u8; 1 << 20];
     let mut h = FNV_START;
     loop {
@@ -1379,8 +1528,11 @@ impl LeafTables {
         LeafTables::from_stores(header, store, rake)
     }
 
-    /// The same tables held as `values` (rounded when that is f16).
+    /// The same tables held in memory as `values` (rounded when that is f16).
     pub fn to_precision(&self, values: LeafValues) -> LeafTables {
+        if self.is_mapped() {
+            return LeafTables::new_as(self.header.clone(), self.file_values(), values);
+        }
         let convert = |store: &Store| match (store, values) {
             (Store::F32(v), LeafValues::F32) => Store::F32(v.clone()),
             (Store::F16(v), LeafValues::F16) => Store::F16(v.clone()),
@@ -1390,6 +1542,7 @@ impl LeafTables {
             (Store::F16(v), LeafValues::F32) => {
                 Store::F32(v.iter().map(|&h| f16_value(h)).collect())
             }
+            (Store::Mapped { .. }, _) => unreachable!("mapped tables are copied above"),
         };
         LeafTables::from_stores(
             self.header.clone(),

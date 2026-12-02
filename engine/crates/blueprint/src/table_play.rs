@@ -32,15 +32,18 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use abstract_game::{map_size, pot_fraction, table_root_with_ante, Bucketer, TableGame, TableNext};
+use abstract_game::{
+    map_size, pot_fraction, table_root_with_ante, Bucketer, Mapping, TableGame, TableNext,
+};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State};
 
 use crate::buckets::Buckets;
-use crate::file::{decode, Layout, StrategyFile};
+use crate::file::{decode, Layout, OpenFile, StrategyFile};
 use crate::play::{action_code, mix, passive};
+use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
-use crate::train::load_table_file;
+use crate::train::open_table_file;
 
 /// Up to this many actions at a decision point (fold, call and the menu's 64 sizes).
 const MAX_ACTIONS: usize = 66;
@@ -49,7 +52,8 @@ const MAX_ACTIONS: usize = 66;
 pub struct TableBlueprint<B> {
     game: TableGame<B>,
     layout: Layout,
-    probs: Arc<Vec<u16>>, // the file's own vector, not a copy of it (5.9 GB for six-lean)
+    /// The strategy file's numbers (5.9 GB for six-lean), in memory or mapped ([`Load`]).
+    probs: Probs,
     /// The abstract game's first state as a real `nlhe` hand.
     root: State,
     /// Feeds the hash that draws the mapping of off-menu raises.
@@ -68,16 +72,30 @@ struct Place {
     real: State,
 }
 
+/// How a decision point reads a real action (see `TableBlueprint::read`).
+enum Read {
+    /// As this edge.
+    Edge(usize),
+    /// As one of two menu raises (edge indices), by the mapping's probabilities.
+    Between(Mapping),
+}
+
 impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
     pub fn new(game: TableGame<B>, file: StrategyFile) -> Result<TableBlueprint<B>, String> {
+        TableBlueprint::from_open(game, file.into())
+    }
+
+    /// A blueprint from a table game and a strategy file opened for it
+    /// ([`StrategyFile::open`]), in memory or mapped.
+    pub fn from_open(game: TableGame<B>, file: OpenFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
         let root = table_root_with_ante(game.players(), game.stack_bb(), game.rules().ante)
             .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
             game,
             layout,
-            probs: Arc::new(file.probs),
+            probs: file.probs,
             root,
             seed: 0x5053_5441_424C_4550,
             decisions: AtomicU64::new(0),
@@ -105,7 +123,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         let n = self.layout.actions(node);
         let start = self.layout.start(node, bucket);
         let mut out = vec![0.0; n];
-        decode(&self.probs[start..start + n], &mut out);
+        self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
     }
 
@@ -114,7 +132,7 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
         let n = self.layout.actions(node);
         let start = self.layout.start(node, bucket);
-        decode(&self.probs[start..start + n], &mut out[..n]);
+        self.probs.with(start, n, |stored| decode(stored, &mut out[..n]));
     }
 
     /// Decisions answered through [`Strategy::action_probs`] so far.
@@ -213,16 +231,10 @@ impl<B: Bucketer> TableBlueprint<B> {
         Place { node, abs, real }
     }
 
-    /// The edge taken at decision point `at` for a real action; `abs` moves along it.
-    /// Returns the next decision point, or `None` when the abstract game can't follow.
-    fn step(
-        &self,
-        at: u32,
-        abs: &mut State,
-        real: &State,
-        action: Action,
-        draw: impl FnOnce() -> f64,
-    ) -> Option<u32> {
+    /// How the node `at` reads a real action: one edge, or two menu raises with the
+    /// pseudo-harmonic mapping's probability of the lower; `None` when the abstract game
+    /// can't follow (no such edge).
+    fn read(&self, at: u32, abs: &State, real: &State, action: Action) -> Option<Read> {
         let tree = self.game.tree();
         let mut edges = [Action::Fold; MAX_ACTIONS];
         let mut len = 0;
@@ -232,21 +244,22 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
         let edges = &edges[..len];
         let find = |want: fn(&Action) -> bool| edges.iter().position(want);
-        let raises: Vec<(usize, u32)> = edges
-            .iter()
-            .enumerate()
-            .filter_map(|(i, a)| match a {
-                Action::RaiseTo(x) => Some((i, *x)),
-                _ => None,
-            })
-            .collect();
-        let index = match action {
-            Action::Fold => find(|a| *a == Action::Fold)?,
+        let mut raises = [(0usize, 0u32); MAX_ACTIONS];
+        let mut count = 0;
+        for (i, a) in edges.iter().enumerate() {
+            if let Action::RaiseTo(x) = a {
+                raises[count] = (i, *x);
+                count += 1;
+            }
+        }
+        let raises = &raises[..count];
+        Some(match action {
+            Action::Fold => Read::Edge(find(|a| *a == Action::Fold)?),
             Action::Check | Action::Call => {
                 match find(|a| matches!(a, Action::Check | Action::Call)) {
-                    Some(i) => i,
+                    Some(i) => Read::Edge(i),
                     // A limp the tree has no room for: the smallest open.
-                    None => raises.first()?.0,
+                    None => Read::Edge(raises.first()?.0),
                 }
             }
             Action::RaiseTo(to) => {
@@ -257,19 +270,44 @@ impl<B: Bucketer> TableBlueprint<B> {
                 let abs_all_in = abs.legal_actions().raise.map(|r| r.max_to);
                 let last = raises[raises.len() - 1];
                 if real_all_in && abs_all_in == Some(last.1) {
-                    last.0
+                    Read::Edge(last.0)
                 } else {
                     let mut sizes = [0f64; MAX_ACTIONS];
                     for (k, &(_, y)) in raises.iter().enumerate() {
                         sizes[k] = pot_fraction(abs, y);
                     }
-                    let x = pot_fraction(real, to);
-                    raises[map_size(&sizes[..raises.len()], x).pick(draw())].0
+                    let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
+                    if m.lower == m.upper {
+                        Read::Edge(raises[m.lower].0)
+                    } else {
+                        Read::Between(Mapping {
+                            lower: raises[m.lower].0,
+                            upper: raises[m.upper].0,
+                            p_lower: m.p_lower,
+                        })
+                    }
                 }
             }
+        })
+    }
+
+    /// The edge taken at decision point `at` for a real action; `abs` moves along it.
+    /// Returns the next decision point, or `None` when the abstract game can't follow.
+    fn step(
+        &self,
+        at: u32,
+        abs: &mut State,
+        real: &State,
+        action: Action,
+        draw: impl FnOnce() -> f64,
+    ) -> Option<u32> {
+        let index = match self.read(at, abs, real, action)? {
+            Read::Edge(i) => i,
+            Read::Between(m) => m.pick(draw()),
         };
-        abs.apply(edges[index])
-            .expect("the tree holds legal actions");
+        let tree = self.game.tree();
+        let edge = tree.actions(at).nth(index).expect("an edge of the node");
+        abs.apply(edge).expect("the tree holds legal actions");
         match tree.next(at, index) {
             TableNext::Node(next) => Some(next),
             TableNext::End(_) => None,
@@ -302,10 +340,73 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
     }
 
-    /// The stored numbers at `at` for a hand in `bucket`.
-    fn stored(&self, at: u32, bucket: u64) -> &[u16] {
+    /// For each of `hands`, the probability this blueprint gives the real `action` at
+    /// `public`, as Phase 8b's range updates read it (`docs/research/runs/phase8b/README.md`,
+    /// 1.5). An action the node plays exactly (its menu actions turned into real chips as in
+    /// play, those landing on the same real action added up) gets that probability, as
+    /// [`Strategy::action_prob_for_range`] gives it. Any other action is read as the node
+    /// reads it in play, averaged over the mapping's draw: a raise between menu raises `a`
+    /// and `b`, read as `a` with probability `f`, gets `f σ(a) + (1 - f) σ(b)` (`σ` the
+    /// stored strategy of the hand's bucket); an all-in is the menu's all-in when it has
+    /// one; a limp where the tree has none is the smallest open. The history before
+    /// `action` is placed as always (its off-menu raises by their draws). Where the abstract
+    /// game can't follow the hand the blueprint checks or calls: 1 for that action, 0 for
+    /// the others; an action the node can't read (a raise where the menu has none) is 0.
+    pub fn mapped_action_prob_for_range(
+        &self,
+        public: &PublicState<'_>,
+        action: Action,
+        hands: &[[Card; 2]],
+        out: &mut [f64],
+    ) {
+        let place = self.place(public);
+        let Some(at) = place.node else {
+            return passive_only(&place.real.legal_actions(), action, out);
+        };
+        let n = self.layout.actions(at);
+        let mut actions = [Action::Fold; MAX_ACTIONS];
+        self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
+        let mut weight = [0f64; MAX_ACTIONS];
+        if actions[..n].contains(&action) {
+            for i in 0..n {
+                if actions[i] == action {
+                    weight[i] = 1.0;
+                }
+            }
+        } else {
+            match self.read(at, &place.abs, &place.real, action) {
+                None => {
+                    out.fill(0.0);
+                    return;
+                }
+                Some(Read::Edge(i)) => weight[i] = 1.0,
+                Some(Read::Between(m)) => {
+                    weight[m.lower] = m.p_lower;
+                    weight[m.upper] = 1.0 - m.p_lower;
+                }
+            }
+        }
+        let uniform = weight[..n].iter().sum::<f64>() / n as f64;
+        let board = public.board();
+        for (hand, slot) in hands.iter().zip(out.iter_mut()) {
+            let bucket = self.game.bucketer().bucket(*hand, board);
+            let (hit, sum) = self.with_stored(at, bucket, |stored| {
+                let (mut hit, mut sum) = (0f64, 0u32);
+                for i in 0..n {
+                    sum += stored[i] as u32;
+                    hit += weight[i] * stored[i] as f64;
+                }
+                (hit, sum)
+            });
+            *slot = if sum == 0 { uniform } else { hit / sum as f64 };
+        }
+    }
+
+    /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
+    #[inline]
+    fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
         let start = self.layout.start(at, bucket);
-        &self.probs[start..start + self.layout.actions(at)]
+        self.probs.with(start, self.layout.actions(at), f)
     }
 }
 
@@ -313,8 +414,19 @@ impl TableBlueprint<Arc<Buckets>> {
     /// Loads a table strategy file and the bucket tables it was trained with (`tables`
     /// overrides the directory the file records; the checksums must match).
     pub fn load(path: &Path, tables: Option<&Path>) -> io::Result<TableBlueprint<Arc<Buckets>>> {
-        let (_, game, file) = load_table_file(path, tables)?;
-        TableBlueprint::new(game, file).map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
+        TableBlueprint::open(path, tables, Load::Read)
+    }
+
+    /// [`TableBlueprint::load`], with the strategy file read into memory or memory-mapped
+    /// ([`Load`]): the same play either way.
+    pub fn open(
+        path: &Path,
+        tables: Option<&Path>,
+        load: Load,
+    ) -> io::Result<TableBlueprint<Arc<Buckets>>> {
+        let (_, game, file) = open_table_file(path, tables, load)?;
+        TableBlueprint::from_open(game, file)
+            .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
     }
 
     /// The spec a table strategy file records, read from its header alone.
@@ -342,7 +454,7 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let bucket = self.game.bucketer().bucket(hole, public.board());
         let mut probs = [0f64; MAX_ACTIONS];
-        decode(self.stored(at, bucket), &mut probs[..n]);
+        self.with_stored(at, bucket, |stored| decode(stored, &mut probs[..n]));
         // Merge actions that became the same real action.
         for i in 0..n {
             if probs[i] == 0.0 {
@@ -389,15 +501,18 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         let uniform = mask[..n].iter().filter(|&&m| m).count() as f64 / n as f64;
         let board = public.board();
         for (hand, slot) in hands.iter().zip(out.iter_mut()) {
-            let stored = self.stored(at, self.game.bucketer().bucket(*hand, board));
-            let (mut hit, mut sum) = (0u32, 0u32);
-            for i in 0..n {
-                let q = stored[i] as u32;
-                sum += q;
-                if mask[i] {
-                    hit += q;
+            let bucket = self.game.bucketer().bucket(*hand, board);
+            let (hit, sum) = self.with_stored(at, bucket, |stored| {
+                let (mut hit, mut sum) = (0u32, 0u32);
+                for i in 0..n {
+                    let q = stored[i] as u32;
+                    sum += q;
+                    if mask[i] {
+                        hit += q;
+                    }
                 }
-            }
+                (hit, sum)
+            });
             *slot = if sum == 0 {
                 uniform
             } else {

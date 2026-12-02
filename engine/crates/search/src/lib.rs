@@ -32,6 +32,9 @@
 //!   plan job run them.
 //! - [`serve`]: one decision at a time for a program outside the arena (`search serve`,
 //!   the Slumbot client).
+//! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
+//!   acting order and dead chips, which subgame a round gets, every seat's range and its
+//!   updates, and the census of streets reached.
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
@@ -54,8 +57,10 @@ pub mod runs;
 pub mod serve;
 pub mod solve;
 pub mod street;
+pub mod table;
 pub mod table_leaf;
 pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
+pub use blueprint::Load;
 pub use solve::{LeafSource, PreflopSettings, Settings, StreetSolve};

@@ -276,6 +276,28 @@ are rounded to 16-bit floats as they load (to the nearest, ties to even; `leaf::
 the memory (11.1 GB instead of 22.2 at 200 big blinds and 16 lanes), each within 2^-12 of its
 size. Tables held in f16 are not saved: the file always holds the 32-bit values.
 
+### Read or memory-mapped (`leaf.rs`; IDEAS.md A4)
+
+Every command that loads a strategy file and leaf tables takes `--map on|off` (off by default,
+and the cloud jobs always read): `on` memory-maps the strategy file and the leaf tables
+instead of reading them into memory (`blueprint::Load`, `LeafTables::open_as`,
+`SearchAgent::open`). The play is the same to the last bit, f32 and f16 alike:
+
+- Mapped, the tables are read where they are in the file, lane by lane (`[node][lane][bb][sb]`),
+  with no layout change and no copy; a value is the file's 4 bytes, and with `leaf_values`
+  `f16` it is rounded as loading rounds it (`f16_bits`), so the solver sees the same numbers.
+- A node's pages are asked for as a flop solve starts on it (`madvise` WILLNEED), so the system
+  reads them ahead; the pages the solves have read stay while there is room and are dropped
+  when memory is short, so the 22.2 GB of 16-lane tables at 200 big blinds play on a machine
+  with much less memory. The price is speed when a node's pages aren't in memory (a read from
+  the disk), and about 1 to 2 ms a flop solve to read the lane-by-lane file layout rather than
+  the side-by-side one in memory (PR #60's measure: 8.0 ms against 6.7 ms to read a flop's
+  tables). The measures are in `docs/research/experiments.md`, "A4".
+- Opening checks what loading checks, with the same messages (magic, header, lanes, length,
+  the strategy file's hash); `bench` and `serve` add `load` and `resident_now` (the memory
+  split into private memory and mapped pages) to their reports.
+- From Python: `search:<file>?map=1` (the py crate's README).
+
 ### Building the leaf tables in parts (`leaf.rs`, `leaf_job.rs`)
 
 The 200 big blind game's tables are 9.7 GB at 7 lanes (8,669 turn starts, 200 x 200 cells,
@@ -497,7 +519,8 @@ decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on mai
 - **The data job** (`valuedata.rs`, `search valuedata --config F --work D`, or under the
   `tools/cloud` contract when the config has a `valuedata` key): the leaf tables, the harvest
   (S against the blueprint in chunks, S's flop on one thread so a chunk is the same on any
-  machine), the states solved (harvested ones picked by a hash of their key, random ones with
+  machine; one deal a block, `HARVEST_BLOCK`, so a chunk keeps every thread busy, where the
+  arena's 32 kept a 250-deal chunk on 8 of 64), the states solved (harvested ones picked by a hash of their key, random ones with
   DeepStack's recursive ranges over a hand-strength order), the leaf tables' values for O1, the
   examples (each state's turn card, the turn solved to the target, the counterfactual values of
   every combo at the root of the turn: the solved ones', and with `solve.best_response` the
@@ -576,6 +599,32 @@ Raked f32 fits the 128 GB machine with about 59 GB to spare, so raked tables sta
 default, as unraked ones; f16 is the setting it was (`--leaf-values f16`). A raked build
 needs its parts: in one piece the 16-lane sums would be about 134 GB (67 GB unraked), while a
 part of 256 turn starts holds at most about twice the 2.65 GB measured unraked.
+
+### Six-max (Phase 8b, `table.rs`)
+
+The groundwork for Mark 4, the six-max search on Mark 3 (`docs/research/runs/phase8b/README.md`,
+build S1), not yet an agent:
+
+- **A round's root** (`RoundRoot`): the seats still in at the round's start in the order they
+  act (after the flop the first after the button first, so in a pot of two the first to act is
+  out of position, whoever they are: between the blinds the small blind, heads-up the big blind
+  as in Phase 7), the seats all in (in the pot, not acting), every seat's chips in the pot and
+  behind, and the folded seats' **dead chips**, a constant in every payoff of the round.
+- **The subgame by round and players** (`subgame`, the plan's 1.2): preflop the blueprint;
+  two players Phase 7's search; three or more the multiway solver, its subgame ending at the
+  turn's card or right after the second raise on the flop, at the river's card on a turn with
+  five or six, at the end of the hand otherwise. Players all in count.
+- **Ranges** (`TableRanges`, `ActionModel`, `replay`, `ranges_at`; the plan's 1.5): every
+  seat's weights over the 1,326 combos. An action multiplies its actor's weights by a model's
+  probabilities; the board's cards remove combos; an action no live combo explains keeps the
+  range and is listed (Phase 7's rule). The model is chosen per round and seat by the caller:
+  `TableBlueprint` is one (Mark 3's reading: `mapped_action_prob_for_range`), and a solve's
+  average strategy or an opponent model (hook H1) will be others. Folded seats remove nothing
+  from anyone's range.
+- **The census** (`Census`, the plan's check P1): hands by the street reached and the players
+  in when its cards came (dealt) and when someone also acted (played), and per seat f (in at
+  the flop) and m (of those, three or more), also counting only hands where the seat acts
+  after the flop. Census counts add, and read back from JSON.
 
 ## Settings
 
@@ -757,6 +806,15 @@ method.
   without `<file>.pfleaf`, a misspelt switch (`--preflop-search on`) is refused rather than
   ignored, `search leaf --start flop` builds the tables, and the bench then runs.
 - `app/tests/test_preflop_equity_bin.py`: the Rust crate's equity table is the npz's.
+- `tests/table.rs` (Phase 8b, S1; a small six-max blueprint trained in the test): round roots
+  on hands set by hand (players in acting order, all-in seats, dead chips, a pot between the
+  blinds with the small blind out of position, heads-up as Phase 7) and on 400 random hands of
+  2 to 6 players (every seat acting is in the root, the pot is the chips committed, the first
+  able to act at a round's start is the one to act); the subgame table; an update multiplies by
+  the model (on the menu the blueprint's own number) and keeps what nothing explains;
+  replayed ranges are the updates in order with the board removed, the blueprint's own play
+  explains every action and keeps every real hand, and a model per seat changes only that
+  seat; the census on three hands set by hand, f, m, adding and JSON.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -768,7 +826,8 @@ method.
   exploitabilities); the agent with an untrained F or T network at the flop's leaves
   plays legal actions, a network of the wrong kind is refused and a network source without a
   network is an error; the harvest is the same on 1 and 3 threads, harvesting changes no
-  decision, every record rebuilds its state at the end of the flop with ranges that are
+  decision, a harvest chunk (`valuedata::harvest_chunk`) is the same bytes in blocks of 1, 7
+  and 32 deals on 1, 2 or 3 threads, every record rebuilds its state at the end of the flop with ranges that are
   positive and largest 1, and the records' file reads back and refuses damage; a turn solve's
   best-response values are at least each solved combo's value, add up over the solved combos
   to the solver's own exploitability, cover every combo off the board (pruned and left-out
@@ -817,8 +876,14 @@ method.
   every pure strategy of the hand, on small exact games.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every
   reading of an off-menu raise with its probability, and the reading averaged over the draw).
+- `tests/mapped.rs` (the small blueprint): mapped leaf tables hold the loaded values bit for
+  bit (turn tables of 7 and 16 lanes and flop tables, f32 and f16; saved again, the same file
+  as the loaded tables saved again, with the original's values); a damaged table file (empty, wrong magic, cut short, too long, a header too
+  long, too few lanes) is refused with the same message as by loading; the agent on mapped
+  files (16 lanes, `both`, with and without the preflop search) plays the same answers and the
+  same solves as on loaded ones, 40 hands, bit for bit.
 - `app/tests/test_engine_bindings.py`: `search:<file>` (and `search:<file>?tables=<dir>`) is
-  named in the arena's errors when the file is missing or damaged.
+  named in the arena's errors when the file is missing or damaged, read or mapped (`?map=1`).
 
 ## Layout
 
@@ -832,15 +897,20 @@ method.
   the script that writes it from the npz.
 - `src/leaf.rs`: the leaf tables (build, a build's part, save, load), of turn starts or of flop
   starts; in memory a cell's lanes side by side, in f32 or f16, read a node at a time
-  (`LeafTables::node`) or a lane at a time (`leaf::Lane`, the preflop solver's reads).
+  (`LeafTables::node`) or a lane at a time (`leaf::Lane`, the preflop solver's reads); or
+  memory-mapped, read lane by lane from the file (`LeafTables::open_as`).
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
 - `src/table_leaf.rs`: a table blueprint's pots of two as a game the leaf tables are built for
   (Phase 8b).
+- `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
+  both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
   the plan job.
 - `src/equity.rs`: exact flop all-in equity.
 - `src/real.rs`, `src/cards.rs`: real states from public information; card and combo numbering.
+- `src/table.rs`: the six-max real state for search (Phase 8b): round roots, the subgame by
+  round and players, every seat's range and its updates, the census.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.

@@ -64,6 +64,13 @@ pub struct Settings {
     /// search and the value networks have no raked values yet: [`Settings::check_rake`]
     /// refuses them with a rake.
     pub rake: Rake,
+    /// The update rule of the turn and river solves (`subgame::Method`): Discounted CFR by
+    /// default; DCFR+, PCFR+ and PDCFR+ are switches, off until judged (A3(b) of
+    /// `docs/research/IDEAS.md`). The flop and preflop solvers keep Discounted CFR.
+    pub method: subgame::Method,
+    /// How the turn and river solves store their regrets and strategy sums
+    /// (`subgame::Precision`): f64 by default; f32 is a switch, off until judged (A3(a)).
+    pub precision: subgame::Precision,
 }
 
 impl Settings {
@@ -296,6 +303,8 @@ impl Default for Settings {
             preflop: None,
             leaf_source: LeafSource::Tables,
             rake: Rake::NONE,
+            method: subgame::Method::DCFR,
+            precision: subgame::Precision::F64,
         }
     }
 }
@@ -642,6 +651,8 @@ fn solve_late(
             max_iterations: Some(iterations),
             time_ms: None,
             threads,
+            method: settings.method,
+            precision: settings.precision,
         },
         settings.play,
     );

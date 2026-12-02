@@ -14,6 +14,11 @@ cp target/release/libpokerscribe_engine.so <dir>/pokerscribe_engine.abi3.so
 git apply -R ../docs/research/runs/phase8/g4_diagnosis/reading_binding.patch
 ```
 
+`reading_binding.patch` applies to the engine before Phase 10's F0 (#82). Since F0 gave `Strategy`
+the ante it was trained with, use `reading_binding_after_f0.patch` instead (the same binding,
+merged with the ante; written for the Phase 8 checks' free small version, `../checks_free/`, 2 Dec
+2026, and applies to main at `b3ac14b`).
+
 For the counterfactual, apply `no_all_in_reads.patch` as well and build into another directory.
 
 Run from the repository's root, with `PYTHONPATH=<dir>:.`.
@@ -27,6 +32,7 @@ Run from the repository's root, with `PYTHONPATH=<dir>:.`.
 | `arena_rec.py OUT.jsonl -- <b0_arena.py arguments>` | Plays `tools/b0_arena.py` and records each B0 decision's public hand |
 | `arena_read.py AGENT OUT.jsonl` | Reads those hands with the blueprint (`Strategy.reading`): raises read as all in, limps read as opens, its own decisions off the tree |
 | `reading_binding.patch` | `Strategy.reading(state)` for the Python bindings (`engine/crates/py/src/strategy.rs`): the decision point reached, or None off the tree, and the abstract move taken for each real one; None for a strategy that isn't a table blueprint |
+| `reading_binding_after_f0.patch` | The same binding for the engine after F0 (`named` also returns the ante the file was trained with) |
 | `no_all_in_reads.patch` | The counterfactual's engine change (not committed): with `PS_NO_ALL_IN_READS` set, a raise that isn't all in is never read as the menu's all-in where the menu has another size. `git apply`, build the bindings into another directory, run `diag.py` with the variable set |
 
 Commands as run (seed 8501, 3,000 hands a table, 4 workers; about 3 minutes a table on 4 cores):

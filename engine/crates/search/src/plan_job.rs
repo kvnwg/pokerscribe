@@ -128,6 +128,13 @@ pub struct AgentPlan {
     pub river_iterations: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prune: Option<f64>,
+    /// The turn and river solves' update rule by name (`subgame::Method::named`), when it
+    /// isn't the default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub method: Option<String>,
+    /// `f32` for the turn and river solves' f32 storage (`subgame::Precision`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub precision: Option<String>,
 }
 
 impl AgentPlan {
@@ -144,6 +151,15 @@ impl AgentPlan {
             turn_iterations: self.turn_iterations.unwrap_or(d.turn_iterations),
             river_iterations: self.river_iterations.unwrap_or(d.river_iterations),
             prune: self.prune.unwrap_or(d.prune),
+            method: match &self.method {
+                Some(m) => subgame::Method::named(m).map_err(|e| format!("method: {e}"))?,
+                None => d.method,
+            },
+            precision: match &self.precision {
+                Some(p) => subgame::Precision::named(p)
+                    .ok_or_else(|| format!("precision {p:?}: f64 or f32"))?,
+                None => d.precision,
+            },
             ..d
         })
     }
