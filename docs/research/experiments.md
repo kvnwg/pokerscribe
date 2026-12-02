@@ -5092,6 +5092,57 @@ them. The fake engine reports them, so the tests fail without the fix (6 of them
 little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
 Kevin's call.
 
+### (c) Warm starts
+
+**What was built.** `cfr::solve_warm` starts a solve from a strategy σ (`WarmStart`) instead
+of from nothing. `WarmStart::mapped` carries a solve's strategy over to another game on the
+same board, node by node (the same actions) and combo by combo; nodes below an action the
+earlier solve didn't have start from nothing. That is the search's case: it solves a round
+again when an opponent bets a size its tree doesn't have. Three ways to set the regrets, from
+σ's instantaneous regrets `r` against itself:
+
+- **strategy** (the default): regret matching plays σ (`λ T ρ σ` on σ's actions, `ρ` the
+  combo's `sum |r|`; `T r` on the others), the average and the count start from nothing;
+- **Brown and Sandholm (2016)**: `T r`, the average already holding `T` iterations of σ and
+  the count starting at `T` (`--regrets values --average --count`);
+- **transfer**: the earlier solve's own regrets, times a scale ("from the earlier solve's
+  regrets, scaled down", IDEAS.md).
+
+`T` is how many iterations σ counts for: 4, 8 or 16, or `prev` (the earlier solve's own
+count). Every solve below reached the same target as the cold one, and a warm start passes
+the answer-key gate on all 40 spots (`tests/answer_keys.rs`).
+
+**Measured.** Iterations and time (the solve and the carrying over), summed over the spots,
+against a cold solve of the same spot (the best `T` of each way; all in `runs/a3_solver/`):
+
+| Case | Spots | strategy | Brown and Sandholm | transfer |
+| --- | --- | --- | --- | --- |
+| IP's first sizes changed, the answer keys to 0.2% | rivers | 0.84 it, **0.90** time (`T` 4) | 1.43, 1.43 (`T` 8) | 1.05, 1.12 (scale 0.1) |
+| | turns | 1.09, 1.18 (`T` 4) | 1.38, 1.47 | 1.05, 1.13 |
+| An IP bet of 0.4 pot added, the answer keys to 0.2% | rivers | 0.80, **0.88** (`T` 16) | 1.48, 1.48 | 0.86, 0.89 (scale 1) |
+| | turns | 0.99, 1.05 (`T` 16) | 1.47, 1.55 | 1.02, 1.09 (scale 0.1) |
+| The same on the search's turn spots, to 2% | turns | 0.85, **0.93** (`T` 16) | | 0.90, 1.03 (scale 1) |
+
+- **Brown and Sandholm's form is slower everywhere**, 1.4 to 6.6 times the iterations,
+  probably because the average starts as `T` iterations of a strategy for another game,
+  which the `t^2` weights of Discounted CFR take long to outweigh.
+- **The other forms save at most 12% of the time** (rivers), and nothing on the answer-key
+  turns. The search's turn spots save 7% at `T` 16 and lose 4% at `T` 4, one solve each:
+  inside the noise of a single round.
+- **The search would use it on a share of its solves.** It solves a round again only after
+  an opponent's action off its menu: never in Phase 7's bench against the blueprint
+  (`runs/phase7/results/bench.json`), and on 24% of the turn solves and 16% of the river
+  solves in the LBR runs against the gate agent of 29 Nov (`runs/phase7_slumbot/results/
+  checks/lbr-gate-*.json`). So even a 10% saving on those is roughly 2% of all the turn
+  and river solving.
+- **A warm start from the blueprint was not built.** The blueprint's strategy is on its
+  buckets and its own menu, so it would have to be carried to every combo and size first,
+  and the closer start, the solve before on the same spot, already gives little.
+
+So the warm start is not wired into the search. The code stays as a switch, off unless a
+`WarmStart` is given, for tighter targets where it may pay; or the pull request can be closed
+if Kevin prefers less code. Nothing here changes play.
+
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 
 Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
@@ -5322,6 +5373,20 @@ only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5.
 #112) then measured 78% efficiency on 4 threads (3.1 times one); 16 threads are unmeasured
 until S7's cloud bench, so the 200-hand river fitting in 8 s on 16 threads is a hope, not a
 measurement.
+
+**Turns measured** (2 Dec 2026, `runs/phase8b/turn_rate.md`; the exact walk extended to the
+turn and checked against the game deal by deal and a brute force): a three-way turn at 100bb
+played to the end of the hand, river by exact hands, 200 hands a player. NashConv on T1 (1,776
+decision points) is 207% of the pot at 1M iterations, 36% at 16.8M, 13.6% at 67M, falling by
+0.61 a doubling (a second seed the same; 400 hands about 1.45 times as high); on T3 (258),
+151%, 17%, 6.3%. One thread runs 24,175 iterations a second on T1 and 47,516 on T3, 4 threads
+92% and 91% efficient (rivers 77% and 79%). Extrapolated: 5% needs about 275M iterations on T1
+and 91M on T3, 2% about 1.0B and 318M; on 16 threads in 8 s that is 89 and 15 times too much.
+In 8 s 16 threads reach about 117% (T1) and 40% (T3), against 1.27% on an R1 river and 0.33%
+on R3 (each spot's 4-thread efficiency assumed at 16). **A multiway turn searched to the end of
+the hand doesn't fit the 10 s limit on any rung**; the levers (V1; a leaf at the river's card
+on three- and four-way turns; river sets shared across cards) are listed, their costs
+unknown, for Kevin.
 
 **Kevin's quality safeguards** (his rule of 1 Dec 2026, added as the plan's section 8 on 2 Dec):
 the trade-offs with their estimated costs, the ones he hasn't decided going to him before C1
