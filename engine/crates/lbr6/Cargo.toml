@@ -1,0 +1,26 @@
+[package]
+name = "lbr6"
+version = "0.1.0"
+edition = "2021"
+description = "LBR6: local best response (Lisy and Bowling 2017) for No-Limit Hold'em tables of 2 to 6 players, played in the arena against any agent that offers its strategy."
+publish = false
+
+[dependencies]
+abstract_game = { path = "../abstract_game" }
+arena = { path = "../arena" }
+# The binary loads table strategy files (`blueprint:<file>` opponents).
+blueprint = { path = "../blueprint" }
+eval = { path = "../eval" }
+format = { path = "../format" }
+lbr = { path = "../lbr" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+# The speed example's stand-in for real bucket tables (the hand index).
+abstraction = { path = "../abstraction" }
+
+[[bin]]
+name = "lbr6"
+path = "src/bin/lbr6.rs"
