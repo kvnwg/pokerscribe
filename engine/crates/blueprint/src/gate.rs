@@ -236,7 +236,7 @@ fn run_one(plan: &Plan, planned: &PlannedRun) -> io::Result<()> {
             if session.stopped {
                 return Ok(());
             }
-            let export = run.export();
+            let export = run.export()?;
             let bytes = export.file.save(&path)?;
             let change = previous
                 .as_ref()

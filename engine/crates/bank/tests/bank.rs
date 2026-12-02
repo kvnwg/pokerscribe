@@ -2,8 +2,9 @@
 //! to its decision with the ranges of the seats in the hand, its reference is consistent,
 //! the play it was found with is a mistake clear of the tolerance, an agent asked at the
 //! decision is scored as the recorded play is, and references come back when solved again
-//! (every two-player river spot here; the quickest turn and three-way spot of each class
-//! in the slow test).
+//! (the quickest two-player river spot of each class here; the quickest turn and three-way
+//! river spot of each class in the slow test, `--ignored`, which CI runs nightly; the rest by
+//! hand with `bank solve`, as `docs/research/runs/s0/spot_bank.md` says).
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -114,11 +115,26 @@ fn references_are_consistent() {
             );
         }
         // The reference's own play at the decision loses no more than its NashConv (both
-        // a deal from the decision on; the stored values are rounded to 1e-4 bb).
+        // a deal from the decision on). The stored figures are rounded (values to 1e-4 bb,
+        // the play to 1e-4, chances to 1e-9, NashConv to 1e-6 bb), and the loss read from
+        // them can be over the exact one by at most what that rounding moves, hand by hand:
+        // half a unit of play on each action times its gap, half a unit of value on the
+        // best action and on the play's, half a unit of chance times the largest gap.
         let own = reference_loss(r);
+        let rounding: f64 = r
+            .hands
+            .iter()
+            .map(|h| {
+                let best = h.q.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                let gaps: f64 = h.q.iter().map(|q| best - q).sum();
+                let widest = h.q.iter().map(|q| best - q).fold(0.0, f64::max);
+                let play: f64 = h.play.iter().sum();
+                h.p * (5e-5 * gaps + 1e-4 * play) + 5e-10 * widest
+            })
+            .sum();
         assert!(
-            own <= r.nash_conv_bb + 1e-3,
-            "{id}: the reference loses {own} bb at its own decision, NashConv {}",
+            own <= r.nash_conv_bb + 5e-7 + rounding,
+            "{id}: the reference loses {own} bb at its own decision, NashConv {} (rounding {rounding})",
             r.nash_conv_bb
         );
         assert!(
@@ -133,16 +149,25 @@ fn references_are_consistent() {
 fn the_play_each_spot_was_found_with_is_a_mistake_clear_of_the_tolerance() {
     let spots = spots();
     let index = index();
-    let rows = index["spots"].as_array().unwrap();
+    // The index lists the spots in the order the build kept them, stratum by stratum.
+    let rows: BTreeMap<&str, &serde_json::Value> = index["spots"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| (row["id"].as_str().unwrap(), row))
+        .collect();
+    assert_eq!(
+        rows.len(),
+        index["spots"].as_array().unwrap().len(),
+        "the index lists each spot once"
+    );
     assert_eq!(rows.len(), spots.len(), "the index lists every spot");
     let mut per_stratum: BTreeMap<String, u64> = BTreeMap::new();
-    for (spot, row) in spots.iter().zip(rows) {
+    for spot in &spots {
         let id = &spot.id;
-        assert_eq!(
-            row["id"].as_str().unwrap(),
-            id,
-            "the index is in the bank's order"
-        );
+        let row = rows
+            .get(id.as_str())
+            .unwrap_or_else(|| panic!("{id}: not in the index"));
         let r = reference(spot);
         let loss = recorded_loss(spot).unwrap();
         assert!(
@@ -249,32 +274,21 @@ fn solves_again(spot: &Spot, threads: usize) {
     );
 }
 
-#[test]
-fn two_player_river_spots_solve_again_to_their_values() {
-    let mut n = 0;
-    for spot in spots()
-        .iter()
-        .filter(|s| s.street() == Street::River && reference(s).solver == "subgame")
-    {
-        solves_again(spot, 1);
-        n += 1;
+/// The kind of solve a spot's reference took.
+fn kind(spot: &Spot) -> &'static str {
+    match (spot.street(), reference(spot).solver.as_str()) {
+        (Street::Turn, _) => "turn",
+        (Street::River, "multi") => "three-way river",
+        _ => "two-player river",
     }
-    assert!(n > 0, "the bank has two-player river spots");
 }
 
-/// The quickest stored turn and three-way spot of each class, solved again (minutes each).
-#[test]
-#[ignore]
-fn the_quickest_turn_and_three_way_spot_of_each_class_solve_again() {
-    let spots = spots();
-    let mut picked: BTreeMap<(String, &'static str), &Spot> = BTreeMap::new();
-    for spot in &spots {
-        let kind = match (spot.street(), reference(spot).solver.as_str()) {
-            (Street::Turn, _) => "turn",
-            (Street::River, "multi") => "three-way",
-            _ => continue,
-        };
-        let key = (spot.class.name().to_string(), kind);
+/// The quickest stored spot of each class among those of `kinds` (by the reference's
+/// seconds), at least one of each kind.
+fn quickest(spots: &[Spot], kinds: &[&str]) -> Vec<Spot> {
+    let mut picked: BTreeMap<(&str, &str), &Spot> = BTreeMap::new();
+    for spot in spots.iter().filter(|s| kinds.contains(&kind(s))) {
+        let key = (spot.class.name(), kind(spot));
         let quicker = picked
             .get(&key)
             .is_none_or(|p| reference(spot).seconds < reference(p).seconds);
@@ -282,8 +296,27 @@ fn the_quickest_turn_and_three_way_spot_of_each_class_solve_again() {
             picked.insert(key, spot);
         }
     }
-    assert!(!picked.is_empty());
-    for spot in picked.values() {
-        solves_again(spot, 4);
+    for k in kinds {
+        assert!(
+            picked.keys().any(|(_, kk)| kk == k),
+            "the bank has {k} spots"
+        );
+    }
+    picked.into_values().cloned().collect()
+}
+
+#[test]
+fn the_quickest_two_player_river_spot_of_each_class_solves_again_to_its_values() {
+    for spot in quickest(&spots(), &["two-player river"]) {
+        solves_again(&spot, 1);
+    }
+}
+
+/// The quickest turn and three-way river spot of each class, solved again (minutes).
+#[test]
+#[ignore]
+fn the_quickest_turn_and_three_way_spot_of_each_class_solve_again() {
+    for spot in quickest(&spots(), &["turn", "three-way river"]) {
+        solves_again(&spot, 4);
     }
 }

@@ -34,6 +34,7 @@ use std::time::Instant;
 use bank::bank::{build, load, parse_quotas, save, street_letter};
 use bank::harvest::{harvest, Harvest};
 use bank::menu::{menu_error, summarize, MenuError};
+use bank::reference::value_drift;
 use bank::{agent_loss, recorded_loss, reference_loss, Class, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
@@ -202,9 +203,20 @@ fn run_build(a: &HashMap<String, String>) {
     let quotas = parse_quotas(get(a, "quotas")).unwrap_or_else(|e| fail(&e));
     let tries = num(a, "tries", 40usize);
     let settings = settings(a);
+    let out_dir = PathBuf::from(get(a, "out"));
+    std::fs::create_dir_all(&out_dir).unwrap_or_else(|e| fail(&e.to_string()));
     let t0 = Instant::now();
     let (spots, strata) = build(&candidates, &quotas, tries, &settings, |spot, res| {
         let r = spot.reference.as_ref();
+        // Each kept spot is written as it is found, so a long build that stops keeps them;
+        // the index is written at the end.
+        if let (Ok(loss), Some(r)) = (res, r) {
+            if loss.over(r) && !loss.marginal(r) {
+                let text = serde_json::to_string(spot).expect("a spot serializes");
+                std::fs::write(out_dir.join(format!("{}.json", spot.id)), text + "\n")
+                    .unwrap_or_else(|e| fail(&e.to_string()));
+            }
+        }
         match res {
             Ok(loss) => eprintln!(
                 "{:>7.1} s  {}  {} {:>5.1} s  teacher {:.3}%  drift {:.3}%  tolerance {:.2}%  recorded loss {:.2}%{}",
@@ -237,7 +249,7 @@ fn run_build(a: &HashMap<String, String>) {
             .join(","),
         get(a, "quotas")
     );
-    save(Path::new(get(a, "out")), &spots, &strata, &made).unwrap_or_else(|e| fail(&e));
+    save(&out_dir, &spots, &strata, &made).unwrap_or_else(|e| fail(&e));
     for st in &strata {
         eprintln!(
             "{}: {} candidates, {} solved, {} failed, {} over tolerance ({} marginal), kept {} of {}",
@@ -268,6 +280,14 @@ fn run_solve(a: &HashMap<String, String>) {
         r.actions,
         100.0 * reference_loss(&r) / r.pot_bb
     );
+    if let Some(stored) = &spot.reference {
+        let moved = value_drift(&r.hands, &stored.hands, stored.pot_bb);
+        println!(
+            "  against the stored reference: values moved {:.4}% of the pot (twice its drift {:.4}%)",
+            100.0 * moved,
+            200.0 * stored.value_drift
+        );
+    }
     spot.reference = Some(r);
     if spot.recorded.is_some() {
         let loss = recorded_loss(&spot).unwrap_or_else(|e| fail(&e));

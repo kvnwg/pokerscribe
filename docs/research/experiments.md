@@ -5644,6 +5644,139 @@ runs trained past the file chosen); measurement runs are noted, not counted. New
 row from `tools/battery.py`. Test: `app/tests/test_leaderboard.py` (the file parses, every row
 cites a source in the repository, the recorded figures are there).
 
+## S0-min 2b: LBR6 in the standard battery, and Rust CI's limit (2 Dec 2026)
+
+Written by worker session S0 - 1 for Manager Fred, on his decisions of 2 Dec 2026. $0: no cloud,
+no launch; the only runs are the tests'. No agent, gate or rule changed.
+
+- **LBR6 slot** (`tools/battery.py`): the program `lbr6` (S0.2, `engine/crates/lbr6`) against the
+  agent at every other seat, duplicate deals with the seats rotated; the all-in equity figure in
+  the leaderboard's robustness columns (`exploiter...`), A6 in the notes. Setting fcpa6 by default
+  (LBR6 plays the agent's own strategy before the flop); `--lbr6 wide-t` (LBR6-wide-T, the
+  training grid's exploiter, reported). 20,000 deals by default (120,000 hands six-max, the
+  fcpa6 sizes of `runs/s0/lbr6.md` for Te = 20 bb/100; a wide-T reading at that size is
+  several core-hours, so `--lbr6-deals` sets it). It reads table blueprints, LBR's chumps and
+  the arena's bots; for B0 (Python, too slow a question) and search agents (not readable from
+  lbr6's command line yet) it says why it is empty. It runs first, so an agent LBR6 can't read
+  stops the battery before the long slots. `--repeat` now repeats every slot.
+- **LBR6-wide-H is never in the routine.** `--lbr6 wide-h` is refused before anything runs unless
+  `--gate NAME` names a gate registered beforehand in the seed registry (an allocation named
+  `gate-...`), whose seeds it then uses (its second seed for the repeat). No gate is registered
+  yet, so the battery can't run wide-H today. A test checks the refusal (no flag, an unregistered
+  gate, a non-gate allocation) and that a registered gate (in a copy of the registry) would pass.
+- **Seeds**: `battery-lbr6` narrowed from the reserved 1,300,301 to 1,300,400 to its one seed
+  (1,300,301), and `battery-lbr6-repeat` (1,300,351) added. 1,300,302 to 1,300,350 and 1,300,352
+  to 1,300,400 stay free in S0's part.
+- **Rust CI**: `rust.yml`'s limit raised from 20 to 35 minutes (python.yml's). Main's runs take
+  15 to 20 minutes (the run for #129: 6 minutes building with the cache restored, 9 testing),
+  so 20 cut off runs whose tests had all passed. The cargo registry and `engine/target` are
+  already cached (restored from main's cache on every run); the 6 minutes are the workspace's
+  own crates, rebuilt whenever their source changes, so more caching would save little. No test
+  skipped or split.
+- **Python CI** builds `lbr6` with the other programs, for `test_battery.py`.
+- **One stray run, logged here**: while checking the `lbr6` program by hand, S0 - 1 ran
+  `--settings wide-h` once, 1 deal against the always-call chump (`call`), no agent and no
+  blueprint involved; the report was deleted unread beyond its summary line. Nothing was tuned
+  or compared on it. Every other run was fcpa6 or wide-T on the tests' tiny sizes.
+- Tests: `app/tests/test_battery.py` (11, about 17 s here), the end-to-end run now with LBR6
+  (fcpa6 against always call; wide-T against the arena's `tag` heads-up, with `--repeat`).
+
+## S0.2: BR6 on the lab files, against LBR6's ranking (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores. Write-up `runs/s0/lbr6.md` ("Results on the
+lab files"), reports `runs/s0/lbr6/br6_lab.jsonl` and `wide_lab_*`. Code: `six_max_lab respond`
+(`blueprint`'s lab example), BR6 against a lab file as `blueprint respond` is against a real
+one. No agent, gate or rule changed.
+
+**BR6** (one seat drawn each hand against five copies, valued on 1M hands) at 16M, 64M, 256M and
+512M iterations: the 1M lab file 166.0, 226.3, 255.8, **262.0 ± 4.6** bb/100; the 16M file 14.7,
+38.1, 57.2, **59.2 ± 2.4**. LBR6 fcpa6 read them +47.2 ± 3.0 and +58.5 ± 2.0 (A6, seeds 2 to 4),
+the other way round. BR6's response plays the file's buckets and menu, so it is a legal way to
+play the real game and its value is a real-game lower bound too: fcpa6 finds under a fifth of
+what the 1M file gives away on its own menu, and the same as BR6 on the 16M file. LBR6-wide-T
+(600 deals, seed 5, A6) reads both the same, 353.5 ± 32.3 and 339.7 ± 25.9, mostly through the
+files' shared off-tree answers. For Mark 3's ranking check, proposed: fcpa6's winnings by street
+and players beside the ranking, and BR6 read as the measure on the menu, LBR6-wide off it.
+
+## S1a: Pluribus's memory layout for table blueprints, built and proved on lab files (2 Dec 2026)
+
+ROADMAP 4.1 item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0: this
+container's 4 cores; nothing launched or downloaded. An efficiency change, judged on the no-worse
+bar, never a strength claim; no agent, gate or rule changed. Write-up, scripts and logs
+`runs/phase8b/s1a/`; code `engine/crates/cfr` (`src/dense.rs`) and `engine/crates/blueprint`
+(`src/dense.rs`, `training.dense`).
+
+**Built.** cfr's dense layout: information sets found by arithmetic on their keys instead of
+through the index, strategy sums only where asked, arrays allocated zeroed for the whole tree
+(pages never written take no memory), checkpoint version 2. blueprint's `training.dense` for
+table runs: a group per decision point, the average kept preflop only, after the flop snapshots
+of the current strategy (`snapshot-<iterations>.bps`) and every export their mean, in the
+existing file format with the snapshots listed in its header. Trainer, cloud trainer, `export`,
+`bench` and `size` take it. A snapshot lost with a machine is left out of the mean and named.
+
+**Proved, exactly** (`cfr/tests/dense.rs`, `cfr/tests/dense_memory.rs`,
+`blueprint/tests/dense.rs`): on one thread every regret, kept strategy sum, generator draw and
+counter is the index run's (Leduc under four settings; a three-seat table with floats and with
+the cloud's settings, pruning firing; the trainer on k10); the strategy file is the index run's
+byte for byte preflop and after the flop the mean of the snapshots, each snapshot the solver at
+its iteration (taking it changes nothing), the mean equal to an independent computation, and
+`TableBlueprint` plays exactly the file at every information set; checkpoints and resumes bit
+for bit, including a stop between a snapshot's save and its file; 16M unreached sets cost
+nothing through training, saves, resumes and discounts. Index files unchanged byte for byte.
+Nine mutations, all caught.
+
+**Lab** (`six-lean`, six players, 100bb, k10: 75.5M information sets, 160.4M slots; 16M
+iterations on 4 threads, two sessions each). Dense trains 46% to 50% faster (36,100 to 36,600
+iterations a second against 24,800 to 24,900 in the bench; 29,200 to 32,900 against 19,600 to
+21,700 in training). Its memory is the model: 1.32 GB resident less the 0.41 GB baseline is
+0.91 GB against 0.92 modelled; huge pages make the arrays resident within about a million
+iterations, and without them only reached pages are (0.31 of 0.75 GB after 3M). At this scale
+the index had met 11% of the sets and held about 0.4 GB less; on `six-lean` with k200 the
+index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB.
+Checkpoint 0.75 GB against 0.40 (the whole arrays: 11.88 GB at k200, about 30 s at 400 MB/s).
+An export still holds the file and the weights on top (about 17 GB at k200), and each snapshot
+is a strategy file (5.9 GB at k200). The real cloud supervisor, run locally: SIGTERM after
+three snapshots, a new machine with an empty disk got them back, resumed at the exact
+iteration and finished with all eight averaged, `export` from the checkpoint the same strategy.
+
+**Next, not run**: the cloud no-worse run (cap $10) waits for Kevin; streamed snapshot writes
+if R1's exports need the memory.
+
+## S0.3: the spot bank, built on a lab stand-in (2 Dec 2026)
+
+ROADMAP S0-min item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0, this
+container's 4 cores; no agent, gate or rule changed. Write-up `runs/s0/spot_bank.md`, commands
+and logs `runs/s0/spot_bank/`; code `engine/crates/bank`; the bank `data/spot_bank/`.
+
+**Built.** A spot is a turn or river decision where an agent goes wrong, with the hand up to it,
+the exact range of every seat still in, the class of G4's mistake (`all-in-read`, `off-tree`,
+`limp-read`), the agent's play for every hand and a reference: every action's value for every
+hand of the seat to act, with raises of 0.33 to 2 pots and all in added at the decision
+(`subgame` for two players from the start of the street, `search::multi` for three on the
+river). Tolerance = max(0.5% of the pot, 2 x NashConv over the pot). Each solve runs in stages
+and reports its value drift, the mean largest move of a hand's action values between the last
+two stages: NashConv doesn't bound the value of an action the range never plays, and a mistake
+is mostly such an action (a planted mistake was measured 30% off its exact loss at a NashConv
+of a few hundredths of a percent). A spot is kept when the recorded loss is over the tolerance
+by more than twice the drift. `bank check --agent SPEC` scores any agent on the whole bank.
+
+**Checks of the tool** on TexasSolver's 30 river answer keys: its answers lose under the
+reference's NashConv plus 0.2% of the pot (the closest 0.026% under); 20 planted mistakes are
+measured within 10% of their exact loss (the largest miss 0.73%) and within twice the drift.
+
+**The bank**: the lab's 16M file (a stand-in for Mark 3) played five lineups of the training
+set's bots, 200,000 hands each (seeds 101 to 105); 588 candidates, 55 solved, 44 kept: 20
+`all-in-read`, 20 `off-tree`, 4 `limp-read`; 20 two-player rivers, 12 two-player turns, 12
+three-way rivers. Recorded losses 0.75% to 56.3% of the pot (median 10.4%, 6.3 bb). Three
+builds, deterministic: the first two were stopped in `limp-read` on the turn and on three-way
+rivers, which are left out (limped pots with full ranges, small against the stacks: one turn
+solve ran 90 minutes without ending, a three-way one ended with a drift of 5.8% of the pot).
+Tests run in Rust CI in about 25 seconds; the slow re-solves (nightly) 100 seconds. Found on the
+way: the batched MCCFR bug fixed in PR #133.
+
+**Next, not run**: the same harvest and build with Mark 3's file (about 2 hours here), then
+`bank check` on Mark 3 and on S1a's repaired R0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

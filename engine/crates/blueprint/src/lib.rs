@@ -31,7 +31,7 @@
 //! };
 //! let mut run = Run::open(spec, "runs/small-k50".as_ref()).unwrap();
 //! run.train(10_000_000, Some(10.0)).unwrap();
-//! let file = run.export().file;
+//! let file = run.export().unwrap().file;
 //! file.save("runs/small-k50/strategy.bps".as_ref()).unwrap();
 //!
 //! let blueprint = Blueprint::load("runs/small-k50/strategy.bps".as_ref(), None).unwrap();
@@ -45,6 +45,7 @@
 //! [`Strategy`]: lbr::Strategy
 
 pub mod buckets;
+pub mod dense;
 pub mod file;
 pub mod gate;
 pub mod matches;
@@ -58,9 +59,10 @@ pub mod table_play;
 pub mod train;
 
 pub use buckets::{tables_info, Buckets, TablesInfo};
+pub use dense::{snapshot_name, snapshots_in, Snapshots};
 pub use file::{
-    check_ante, check_rake, decode, quantize, Export, FileGame, GameInfo, Header, Layout, OpenFile,
-    RakeInfo, StrategyFile,
+    check_ante, check_rake, decode, quantize, Export, FileGame, FileStream, GameInfo, Header,
+    Layout, OpenFile, RakeInfo, StrategyFile,
 };
 pub use matches::{lbr_match, Deals};
 pub use play::{Blueprint, SmallBets};
@@ -68,8 +70,8 @@ pub use post::{PostProcess, PostStats};
 pub use probs::{resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use spec::{
-    describe_menu, describe_table_menus, menu, rake_chips, table_menus, PruneSettings, Spec,
-    TableSpec, Training, MENU_NAMES,
+    describe_menu, describe_table_menus, menu, rake_chips, table_menus, DenseSettings,
+    PruneSettings, Spec, TableSpec, Training, MENU_NAMES,
 };
 pub use table_play::TableBlueprint;
 pub use train::{

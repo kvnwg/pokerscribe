@@ -1,0 +1,276 @@
+{
+  "settings": {
+    "streets": [
+      {
+        "local": {
+          "bets": [
+            {
+              "open_bb": 2.0
+            },
+            {
+              "open_bb": 3.5
+            },
+            {
+              "open_bb": 5.0
+            },
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      }
+    ],
+    "equity": {
+      "preflop_boards": 300,
+      "flop_boards": null
+    },
+    "name": "wide-t"
+  },
+  "against": [
+    "blueprint:LAB/strategy-1000000.bps"
+  ],
+  "plays": null,
+  "players": 6,
+  "deals": 600,
+  "hands": 3600,
+  "replays_per_deal": 6,
+  "stack_bb": 100.0,
+  "rake": null,
+  "seed": 5,
+  "approximation": "In pots of three or more players LBR6 takes the opponents' answers to a bet, and their hands at a showdown, as independent given the public actions: the cards their hands share (and a folded hand's cards) are ignored. Heads-up it is lbr's rule exactly. The approximation touches only LBR6's choices (against players who call everything its values come out 1 to 4.5% above what it gets with 3 to 6 players): it is still a legal way to play that sees no hidden card, so what it wins is a lower bound on what a best response wins against these opponents, possibly a looser one.",
+  "actual": {
+    "bb_per_100": 254.58472222222224,
+    "se": 67.96104241878116
+  },
+  "all_in_equity": {
+    "bb_per_100": 361.1593479183353,
+    "se": 43.17525917730229
+  },
+  "a6": {
+    "bb_per_100": 353.5093642199509,
+    "se": 32.29279718175718
+  },
+  "a6_minus_all_in_equity": {
+    "bb_per_100": -7.64998369838414,
+    "se": 27.146572351172903
+  },
+  "a6_se_ratio": 0.747946805580124,
+  "a6_hands": 817,
+  "by_players_at_flop": [
+    {
+      "players": 0,
+      "hands": 1725,
+      "contribution": {
+        "bb_per_100": 14.709166666666658,
+        "se": 3.5567409130119816
+      },
+      "bb_per_100_in_these": 30.69739130434781
+    },
+    {
+      "players": 2,
+      "hands": 1258,
+      "contribution": {
+        "bb_per_100": 221.85102937203877,
+        "se": 27.28913728160616
+      },
+      "bb_per_100_in_these": 634.8678106036085
+    },
+    {
+      "players": 3,
+      "hands": 476,
+      "contribution": {
+        "bb_per_100": 67.63388653845509,
+        "se": 25.871736095095866
+      },
+      "bb_per_100_in_these": 511.51678894629896
+    },
+    {
+      "players": 4,
+      "hands": 130,
+      "contribution": {
+        "bb_per_100": 57.02853265348685,
+        "se": 19.65797241399866
+      },
+      "bb_per_100_in_these": 1579.2516734811743
+    },
+    {
+      "players": 5,
+      "hands": 11,
+      "contribution": {
+        "bb_per_100": -0.0632673123123128,
+        "se": 2.1118611596926535
+      },
+      "bb_per_100_in_these": -20.70566584766601
+    }
+  ],
+  "by_seat": [
+    {
+      "seat": 0,
+      "position": "BTN",
+      "hands": 600,
+      "bb_per_100": 175.20149115407045,
+      "se": 48.052286877943914
+    },
+    {
+      "seat": 1,
+      "position": "SB",
+      "hands": 600,
+      "bb_per_100": 256.10099539597627,
+      "se": 60.56993232441941
+    },
+    {
+      "seat": 2,
+      "position": "BB",
+      "hands": 600,
+      "bb_per_100": 140.8228289936734,
+      "se": 47.76105156479962
+    },
+    {
+      "seat": 3,
+      "position": "UTG",
+      "hands": 600,
+      "bb_per_100": 921.9527324155714,
+      "se": 124.08158610026311
+    },
+    {
+      "seat": 4,
+      "position": "HJ",
+      "hands": 600,
+      "bb_per_100": 161.2121705592109,
+      "se": 49.43785240926274
+    },
+    {
+      "seat": 5,
+      "position": "CO",
+      "hands": 600,
+      "bb_per_100": 465.76596680120275,
+      "se": 92.40262749449697
+    }
+  ],
+  "illegal_lbr6": 0,
+  "illegal_opponents": 0,
+  "stats": {
+    "decisions": [
+      4133,
+      849,
+      458,
+      351
+    ],
+    "local": [
+      4133,
+      849,
+      458,
+      351
+    ],
+    "by_opponents": [
+      0,
+      2009,
+      1218,
+      951,
+      817,
+      796
+    ],
+    "folds": 1607,
+    "passive": 1193,
+    "raises": 2991,
+    "questions": 309170,
+    "unexplained": 0,
+    "local_seconds": 341.148187946,
+    "local_ms_by_opponents": [
+      0.0,
+      1.7632037356893977,
+      17.587266908045976,
+      40.584277368033646,
+      102.42810937209302,
+      243.59950680025125
+    ],
+    "chosen_value": 2611434.72
+  },
+  "seconds": 176.35860662300001,
+  "threads": 2,
+  "hands_per_second": 20.412953294055466,
+  "hands_per_second_per_thread": 10.206476647027733
+}

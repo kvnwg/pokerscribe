@@ -39,7 +39,7 @@ fn small_blueprint(tables: &Path, dir: &Path) -> PathBuf {
     let mut run = Run::open_with(spec, &dir.join("run"), buckets).unwrap();
     run.train(200_000, None).unwrap();
     let path = dir.join("strategy.bps");
-    run.export().file.save(&path).unwrap();
+    run.export().unwrap().file.save(&path).unwrap();
     std::fs::remove_file(&named).unwrap();
     assert!(
         Blueprint::load(&path, None).is_err(),
@@ -452,7 +452,7 @@ fn small_table_blueprint(tables: &Path, dir: &Path) -> PathBuf {
     let mut run = TableRun::open_with(spec, &dir.join("table-run"), buckets).unwrap();
     run.train(60_000, None).unwrap();
     let path = dir.join("table.bps");
-    run.export().file.save(&path).unwrap();
+    run.export().unwrap().file.save(&path).unwrap();
     std::fs::remove_file(&named).unwrap();
     path
 }

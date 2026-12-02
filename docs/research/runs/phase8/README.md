@@ -269,7 +269,7 @@ Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work 
 | B7 | B0 six-max: lineups of one blueprint and five B0, one B0 and five blueprints | `tools/b0_arena.py` | The gate's B0 condition |
 | B8 | A blueprint seat in the simulator, compared with B0 in the same seat on the same seeds | `tools/simulate.py`, `tools/compare.py` | The held-out tables |
 | B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
-| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
+| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | Built (Phase 8b's S1a, 2 Dec 2026): `training.dense` in a table spec (`blueprint` README, "Pluribus's memory layout"), proved bit for bit where the algorithm is unchanged; the cloud no-worse run waits for Kevin. `runs/phase8b/s1a/` |
 
 Status, 29 Nov 2026 (the build PR after this plan's): B1, B3, B4, B6 and B9 are built and
 tested, and B2 apart from the memory-mapped file (an arena process loads the file once and every seat

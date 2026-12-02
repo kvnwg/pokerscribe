@@ -127,5 +127,6 @@ bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mi
   with every action of the reference costs nothing.
 - `tests/bank.rs`: every stored spot replays with consistent ranges and reference, the
   recorded play is over the tolerance plus twice the drift, an agent that calls is scored as
-  the recorded play on off-tree spots, the two-player river spots solve again to their values;
-  the slow test (`--ignored`) solves the quickest turn and three-way spot of each class again.
+  the recorded play on off-tree spots, and the quickest two-player river spot of each class
+  solves again to its values (within twice the stored drift); the slow test (`--ignored`) solves
+  the quickest turn and three-way spot of each class again. Any other spot: `bank solve`.

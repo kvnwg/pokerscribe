@@ -211,7 +211,10 @@ depends only on the game, the seed and the batch size, never on the threads or t
   sets it owns, in iteration order, so every sum gets the same additions in the same order as
   on one thread (`tests/batched.rs` checks runs against S3a's to the bit on 1, 2, 3 and 8).
 - One iteration is one traversal per player, as in `Mccfr`; the average strategy is "simple"
-  (at the other players' decisions). Weights: iteration `t` adds with `min(t, until)`
+  (at the other players' decisions). A game of one player (the multiway search's spots where
+  every other seat is all in) has no other traverser, so its player accumulates its own
+  average at its own decisions, weighted by its own reach (before 2 Dec 2026 it stayed
+  uniform; `tests/batched.rs` works a case out by hand). Weights: iteration `t` adds with `min(t, until)`
   (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
   flat throughout; the default is linear throughout). No pruning.
 - `current(key)` and `average(key)` read one information set (uniform where never met).
@@ -292,12 +295,54 @@ Memory in use for each information set (`Mccfr::memory()`):
 - Integer regrets save 15% in total here, because the strategy sums are now the bigger half.
   That is the next thing to shrink.
 
+## The dense layout (Pluribus's, Phase 8b)
+
+`Mccfr::dense(game, cfg, layout)` finds each information set by arithmetic on its key instead
+of through the index, and keeps strategy sums only where the game asks for them
+(`src/dense.rs`; ROADMAP 4.1 item 4). A game whose information sets come in groups of one shape
+numbers its keys `member * groups + group`, and a `DenseLayout` lists the groups in order
+(`DenseGroup`: how many sets, their actions, the player, whether to keep the average). Both
+abstract games number their keys this way: a decision point is a group, a bucket of its street
+a member. `blueprint` builds a table game's layout with the average kept preflop only, as
+Pluribus did, and averages snapshots of the current strategy after the flop
+(`blueprint::dense`). It is an efficiency change, never a strength claim.
+
+- **Memory:** 4 bytes a regret slot with integer regrets (8 with floats), 8 a strategy sum
+  slot where sums are kept, and a 24-byte record a group. No index. The arrays are the
+  store's segments, all of them allocated zeroed when the solver is made: pages never written
+  take no memory, so the sets play never reaches cost address space only. A group never
+  straddles two segments (`store::fit`); the slots skipped are zeros. `Mccfr::memory()`
+  reports the layout's totals; `reserve` doesn't apply.
+- **The same run where the algorithm is the same:** on one thread every regret, every kept
+  strategy sum, every generator draw and every counter is the index run's, bit for bit
+  (`tests/dense.rs`: Leduc under four settings, floats and integers, linear weighting,
+  pruning and a floor, with the average kept everywhere and on the first round only). A set
+  that keeps no sums has none, and its average is its current strategy (`average_policy`;
+  `for_each_set_in` passes it empty sums).
+- **What the read-outs list:** the layout can't tell a set whose numbers are all zero from one
+  never reached, so `for_each_set_in` visits the sets with a number that isn't zero. The index
+  lists every set reached; the difference is sets whose numbers are all still zero.
+- **Checkpoints** are version 2: the layout's fingerprint, then the whole regret and sum arrays
+  front to back, then the checksum (version 1, the index's, is unchanged). Loading skips
+  blocks that are all zeros, so a resume leaves the pages of unreached sets unwritten too. A
+  dense checkpoint is refused by `Mccfr::resume`, an index one by `Mccfr::resume_dense`, and
+  one of another layout by both. A dense run resumes bit for bit, to the checkpoint's last
+  byte (`tests/dense.rs`).
+- **No hidden writes:** `tests/dense_memory.rs` adds 16 million sets that play never reaches
+  (384 MB of integer regrets and sums if written, 512 MB with floats) and reads the process's
+  resident memory after training, a save, a resume and linear weighting's discounts: at most
+  160 MB more (measured: 0.2 to 17 MB with integers, 64 MB with floats, which is the C
+  library raising its allocation threshold after a large free). Each of four mutations that
+  writes the unreached arrays (training, discounting, saving or loading all of it) adds 262
+  to 787 MB and fails it.
+- **Threads** share the arrays as they share the index's: Leduc on 4 threads converges as the
+  index run does (`tests/dense.rs`).
+
 ## Next steps for Phase 6
 
 - Run `--example scale` on the rented machine: the thread table above stops at 4 cores.
-- Smaller strategy sums. Pluribus kept the average strategy only for the first betting round
-  and took snapshots of the current strategy for the others. That, or 32-bit sums, would bring
-  a slot from 12 bytes to 8 or less.
+- Smaller strategy sums: done for table games by the dense layout above (sums preflop only).
+  32-bit sums would bring a slot from 12 bytes to 8 for the index too.
 - If the blueprint outgrows what the disk can take in 25 seconds, write the checkpoint from
   several threads into several files, or save only what changed.
 - NUMA: on a two-socket machine the arrays should be spread over both sockets' memory.

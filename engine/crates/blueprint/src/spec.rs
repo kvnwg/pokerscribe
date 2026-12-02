@@ -122,6 +122,57 @@ pub struct PruneSettings {
     pub probability: f64,
 }
 
+/// Pluribus's memory layout (ROADMAP 4.1 item 4; `cfr::DenseLayout`, [`crate::dense`]):
+/// regrets laid out by the betting tree with no index, the average strategy kept preflop
+/// only, and after the flop the average of snapshots of the current strategy, taken at
+/// iterations `first_snapshot`, `first_snapshot + snapshot_every`, ... Table runs only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DenseSettings {
+    pub first_snapshot: u64,
+    pub snapshot_every: u64,
+}
+
+impl DenseSettings {
+    /// Whether a snapshot is taken at iteration `t`.
+    pub fn is_snapshot(&self, t: u64) -> bool {
+        t >= self.first_snapshot && (t - self.first_snapshot).is_multiple_of(self.snapshot_every)
+    }
+
+    /// The first snapshot after iteration `t`.
+    pub fn next_after(&self, t: u64) -> u64 {
+        if t < self.first_snapshot {
+            self.first_snapshot
+        } else {
+            let k = (t - self.first_snapshot) / self.snapshot_every + 1;
+            self.first_snapshot
+                .saturating_add(k.saturating_mul(self.snapshot_every))
+        }
+    }
+
+    /// The snapshots taken up to iteration `t` (included), in order.
+    pub fn upto(&self, t: u64) -> Vec<u64> {
+        let mut out = Vec::new();
+        let mut at = self.first_snapshot;
+        while at <= t {
+            out.push(at);
+            at = at.saturating_add(self.snapshot_every);
+            if at == u64::MAX {
+                break;
+            }
+        }
+        out
+    }
+
+    /// An error for settings that make no sense.
+    pub fn check(&self) -> Result<(), String> {
+        if self.first_snapshot == 0 || self.snapshot_every == 0 {
+            return Err("dense: first_snapshot and snapshot_every must be more than 0".into());
+        }
+        Ok(())
+    }
+}
+
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Training {
@@ -137,6 +188,10 @@ pub struct Training {
     /// strategy sums are multiplied by k / (k + 1).
     pub linear: Option<[u64; 2]>,
     pub pruning: Option<PruneSettings>,
+    /// Pluribus's memory layout, or `None` for the index (the default). Left out of the
+    /// JSON when off, so specs and the files that record them are as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dense: Option<DenseSettings>,
 }
 
 impl Default for Training {
@@ -150,6 +205,7 @@ impl Default for Training {
             regret_floor: Some(-3.1e6),
             linear: None,
             pruning: None,
+            dense: None,
         }
     }
 }
