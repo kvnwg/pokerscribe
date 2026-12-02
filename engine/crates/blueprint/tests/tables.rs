@@ -116,7 +116,7 @@ fn a_run_trains_resumes_saves_and_plays() {
     assert!(Run::open_with(other, &run_dir, buckets.clone()).is_err());
 
     // Saved, loaded with its tables, played against LBR.
-    let export = run.export();
+    let export = run.export().unwrap();
     assert!(export.file.header.tables.is_some());
     let path = run_dir.join("strategy.bps");
     export.file.save(&path).unwrap();
@@ -528,11 +528,11 @@ fn a_table_run_resumes_to_the_same_strategy() {
     let second = run.train(all, None).unwrap();
     assert_eq!((second.from, second.to), (half, all));
     assert_eq!(run.sessions().len(), 2);
-    let resumed = run.export().file;
+    let resumed = run.export().unwrap().file;
 
     let mut once = TableRun::open_with(spec.clone(), &base.join("b"), buckets.clone()).unwrap();
     once.train(all, None).unwrap();
-    let straight = once.export().file;
+    let straight = once.export().unwrap().file;
     assert_eq!(resumed.probs, straight.probs, "a resume changes nothing");
     assert_eq!(resumed.header.table.as_ref(), Some(&spec));
     assert!(resumed.header.spec.is_none());

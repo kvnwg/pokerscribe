@@ -1,0 +1,26 @@
+model (size, GB): {"checkpoint_file": 3.36, "dense": 0.92, "dense_checkpoint_file": 0.92, "index_fresh": [1.61, 3.22], "index_resumed": [1.61, 3.22], "regrets_and_sums": 1.92, "strategy_file": 0.32}
+info sets 75470624, slots 160397865, decision points 6929570
+
+index
+  session          0 to    8000000:   369.1 s,    21714 it/s, info sets    7295566, table 0.48 GB, resident at the end 1.17 GB, saves 1 (longest 0.67 s)
+  session    8000000 to   16000000:   409.9 s,    19560 it/s, info sets    8477634, table 0.51 GB, resident at the end 0.90 GB, saves 1 (longest 0.94 s)
+  train line at 8000000: open 6.20 s, export 1.1 s, peak (with the export) 1.72 GB, visited 7285483, from regrets 1424563, change None, scope None, snapshots None missing None
+  train line at 16000000: open 3.85 s, export 1.8 s, peak (with the export) 1.81 GB, visited 8466845, from regrets 1581788, change 0.10134538581088268, scope None, snapshots None missing None
+  checkpoint 0.40 GB, run directory 1.05 GB
+  export from the checkpoint: resume 4.0 s, export 0.8 s, save 0.5 s, peak 1.49 GB, snapshots None
+
+dense
+  session          0 to    8000000:   246.5 s,    32907 it/s, info sets   75470624, table 0.92 GB, resident at the end 1.31 GB, saves 2 (longest 1.71 s)
+  session    8000000 to   16000000:   277.7 s,    29171 it/s, info sets   75470624, table 0.92 GB, resident at the end 1.32 GB, saves 2 (longest 1.74 s)
+  train line at 8000000: open 6.30 s, export 1.6 s, peak (with the export) 1.88 GB, visited 5305591, from regrets 467201, change None, scope preflop, snapshots [4000000, 8000000] missing []
+  train line at 16000000: open 4.23 s, export 3.1 s, peak (with the export) 2.19 GB, visited 6234838, from regrets 534352, change 0.08507604346962461, scope preflop, snapshots [4000000, 8000000, 12000000, 16000000] missing []
+  checkpoint 0.75 GB, run directory 2.68 GB
+  export from the checkpoint: resume 4.3 s, export 1.7 s, save 0.5 s, peak 1.94 GB, snapshots [4000000, 8000000, 12000000, 16000000]
+
+files: {"compare": "files", "index_export_is_trainers": true, "index_snapshots": null, "index_visited": 8466845, "dense_export_is_trainers": true, "dense_snapshots": [4000000, 8000000, 12000000, 16000000], "dense_visited": 6234838}
+
+bench (4 threads, 60 s after 20 s):
+  index:   24940 it/s, 13.90M states/s, resident 0.79 GB, huge pages backing 0.15 GB
+  dense:   36120 it/s, 21.50M states/s, resident 1.29 GB, huge pages backing 0.71 GB
+  dense:   36613 it/s, 22.06M states/s, resident 1.29 GB, huge pages backing 0.71 GB
+  index:   24755 it/s, 13.73M states/s, resident 0.79 GB, huge pages backing 0.15 GB

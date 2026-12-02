@@ -19,7 +19,7 @@
 //!
 //! ```text
 //! "PSCFRCK1"                                  8 bytes
-//! version                                     u32
+//! version                                     u32: 1, or 2 for the dense layout
 //! sampling 0 external, 1 outcome              u8, then epsilon f64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
@@ -44,15 +44,34 @@
 //! read memory front to back and go about as fast as the disk does. Slots
 //! no information set owns (a few at the end of a block of memory, when the
 //! next set didn't fit) are zero.
+//!
+//! Version 2, a run with the dense layout ([`Mccfr::dense`]), has the same
+//! settings, iteration and thread states, then no keys (the layout places
+//! every set):
+//!
+//! ```text
+//! layout                                      groups u64, fingerprint u64
+//! counts                                      regret slots u64, strategy sum slots u64
+//! regrets                                     regret slots x f64 or i32
+//! strategy sums                               strategy sum slots x f64
+//! "END_CFR!"                                  8 bytes
+//! checksum of everything above                u64
+//! ```
+//!
+//! Loading skips the blocks of a version 2 file that are all zeros, so the
+//! regrets of information sets play never reached take no memory after a
+//! resume either. [`Mccfr::resume`] reads version 1, [`Mccfr::resume_dense`]
+//! version 2 with the run's layout.
 
 use std::fs::{self, File};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use crate::dense::DenseLayout;
 use crate::game::Game;
 use crate::mccfr::{
-    LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Pause, Pruning, Sampling, Worker,
+    LinearWeighting, Mccfr, MccfrConfig, MccfrStats, Pause, Places, Pruning, Sampling, Worker,
 };
 use crate::rng::Rng;
 use crate::shared::{Entry, SharedTable};
@@ -62,6 +81,8 @@ use crate::store::{Cursor, RegretStorage};
 const MAGIC: &[u8; 8] = b"PSCFRCK1";
 const END: &[u8; 8] = b"END_CFR!";
 const VERSION: u32 = 1;
+/// The version of a run with the dense layout.
+const DENSE_VERSION: u32 = 2;
 const BUFFER: usize = 1 << 20;
 /// Bytes of an information set's record.
 const RECORD: usize = 19;
@@ -236,7 +257,10 @@ impl<G: Game> Mccfr<G> {
         };
         let cfg = &self.core.cfg;
         out.bytes(MAGIC)?;
-        out.u32(VERSION)?;
+        out.u32(match self.core.places {
+            Places::Index(_) => VERSION,
+            Places::Dense(_) => DENSE_VERSION,
+        })?;
         match cfg.sampling {
             Sampling::External => {
                 out.u8(0)?;
@@ -288,13 +312,30 @@ impl<G: Game> Mccfr<G> {
             out.u64(w.stats.pruned_traversals)?;
             out.u64(w.stats.pruned_actions)?;
         }
-        let used = self.core.table.used_slots();
-        out.u64(self.core.table.len() as u64)?;
+        let table = match &self.core.places {
+            Places::Index(table) => table,
+            Places::Dense(layout) => {
+                let (used, used_sums) = (layout.used_slots(), layout.used_sum_slots());
+                out.u64(layout.groups() as u64)?;
+                out.u64(layout.fingerprint())?;
+                out.u64(used as u64)?;
+                out.u64(used_sums as u64)?;
+                self.core.regret.dump(used, |bytes| out.bytes(bytes))?;
+                self.core.sums.dump(used_sums, |bytes| out.bytes(bytes))?;
+                out.bytes(END)?;
+                let sum = out.sum.finish();
+                out.file.write_all(&sum.to_le_bytes())?;
+                out.file.flush()?;
+                return out.file.get_ref().sync_all();
+            }
+        };
+        let used = table.used_slots();
+        out.u64(table.len() as u64)?;
         out.u64(used as u64)?;
         let mut records = Vec::with_capacity(BUFFER + RECORD);
         let mut failed = None;
         let mut written = 0usize;
-        self.core.table.for_each(|e| {
+        table.for_each(|e| {
             records.extend_from_slice(&e.key.to_le_bytes());
             records.extend_from_slice(&(e.offset as u64).to_le_bytes());
             records.extend_from_slice(&(e.num_actions as u16).to_le_bytes());
@@ -309,7 +350,7 @@ impl<G: Game> Mccfr<G> {
             return Err(err);
         }
         out.bytes(&records)?;
-        debug_assert_eq!(written, self.core.table.len());
+        debug_assert_eq!(written, table.len());
         self.core.regret.dump(used, |bytes| out.bytes(bytes))?;
         self.core.sums.dump(used, |bytes| out.bytes(bytes))?;
         out.bytes(END)?;
@@ -324,9 +365,21 @@ impl<G: Game> Mccfr<G> {
     /// thread count is the saved one; change it with [`Mccfr::set_threads`].
     ///
     /// A file that is cut short, altered, or not a checkpoint gives an
-    /// `InvalidData` error and no solver.
+    /// `InvalidData` error and no solver, as does a run with the dense layout
+    /// ([`Mccfr::resume_dense`] loads those).
     pub fn resume(game: G, path: impl AsRef<Path>) -> io::Result<Self> {
-        let file = File::open(path.as_ref())?;
+        Self::load(game, None, path.as_ref())
+    }
+
+    /// [`Mccfr::resume`] for a run with the dense layout ([`Mccfr::dense`]):
+    /// `layout` must be the one it was saved with (the file's fingerprint of it
+    /// is checked). A run with the index is refused.
+    pub fn resume_dense(game: G, layout: DenseLayout, path: impl AsRef<Path>) -> io::Result<Self> {
+        Self::load(game, Some(layout), path.as_ref())
+    }
+
+    fn load(game: G, layout: Option<DenseLayout>, path: &Path) -> io::Result<Self> {
+        let file = File::open(path)?;
         let size = file.metadata()?.len();
         let mut inp = In {
             file: BufReader::with_capacity(BUFFER, file),
@@ -338,10 +391,24 @@ impl<G: Game> Mccfr<G> {
             return Err(bad("not a cfr checkpoint"));
         }
         let version = inp.u32()?;
-        if version != VERSION {
-            return Err(bad(format!(
-                "checkpoint version {version}, this build reads version {VERSION}"
-            )));
+        match (version, &layout) {
+            (VERSION, None) | (DENSE_VERSION, Some(_)) => {}
+            (DENSE_VERSION, None) => {
+                return Err(bad(
+                    "a checkpoint of a run with the dense layout: resume it with its layout",
+                ))
+            }
+            (VERSION, Some(_)) => {
+                return Err(bad(
+                    "a checkpoint of a run with the index, not the dense layout",
+                ))
+            }
+            _ => {
+                return Err(bad(format!(
+                    "checkpoint version {version}, this build reads versions {VERSION} and \
+                     {DENSE_VERSION}"
+                )))
+            }
         }
         let (tag, epsilon) = (inp.u8()?, inp.f64()?);
         let sampling = match tag {
@@ -412,6 +479,9 @@ impl<G: Game> Mccfr<G> {
             };
             workers.push(w);
         }
+        if let Some(layout) = layout {
+            return Self::load_dense(game, cfg, layout, iteration, workers, inp, size);
+        }
         let (info_sets, used) = (inp.u64()?, inp.u64()?);
         let per_slot = match storage {
             RegretStorage::F64 => 16,
@@ -426,9 +496,7 @@ impl<G: Game> Mccfr<G> {
             return Err(bad("more information sets than the file can hold"));
         }
         let used = used as usize;
-        let mut solver = Mccfr::from_parts(game, cfg, SharedTable::for_restore(info_sets as usize));
-        solver.workers = workers;
-        solver.iteration = iteration;
+        let mut table = SharedTable::for_restore(info_sets as usize);
         let mut records = vec![0u8; BUFFER / RECORD * RECORD];
         let mut left = info_sets as usize;
         let mut owned = 0usize;
@@ -453,7 +521,7 @@ impl<G: Game> Mccfr<G> {
                     return Err(bad(format!("information set {:#x} is damaged", e.key)));
                 }
                 owned += e.num_actions;
-                if !solver.core.table.restore(e) {
+                if !table.restore(e) {
                     return Err(bad(format!("information set {:#x} is there twice", e.key)));
                 }
             }
@@ -463,10 +531,65 @@ impl<G: Game> Mccfr<G> {
             return Err(bad("information sets that share slots"));
         }
         // The tables shards outgrew while they were restored go before the arrays come in.
-        solver.core.table.collect();
-        solver.core.table.restore_used(used);
+        table.collect();
+        table.restore_used(used);
+        let mut solver = Mccfr::from_parts(game, cfg, Places::Index(table));
+        solver.workers = workers;
+        solver.iteration = iteration;
         solver.core.regret.load(used, |bytes| inp.bytes(bytes))?;
         solver.core.sums.load(used, |bytes| inp.bytes(bytes))?;
+        finish(&mut inp)?;
+        solver.core.places.collect();
+        Ok(solver)
+    }
+
+    /// The rest of a version 2 file, after the thread states.
+    fn load_dense<R: Read>(
+        game: G,
+        cfg: MccfrConfig,
+        layout: DenseLayout,
+        iteration: u64,
+        workers: Vec<Worker>,
+        mut inp: In<R>,
+        size: u64,
+    ) -> io::Result<Self> {
+        let (groups, fingerprint) = (inp.u64()?, inp.u64()?);
+        if groups != layout.groups() as u64 || fingerprint != layout.fingerprint() {
+            return Err(bad(format!(
+                "the checkpoint's layout ({groups} groups) is not this game's ({} groups)",
+                layout.groups()
+            )));
+        }
+        let (used, used_sums) = (inp.u64()?, inp.u64()?);
+        let per_slot = match cfg.storage {
+            RegretStorage::F64 => 8,
+            RegretStorage::I32 { .. } => 4,
+        };
+        if used != layout.used_slots() as u64
+            || used_sums != layout.used_sum_slots() as u64
+            || used.saturating_mul(per_slot) > size
+        {
+            return Err(bad("the checkpoint's arrays are not the layout's"));
+        }
+        let mut solver = Mccfr::from_parts(game, cfg, Places::Dense(layout));
+        solver.workers = workers;
+        solver.iteration = iteration;
+        solver
+            .core
+            .regret
+            .load(used as usize, |bytes| inp.bytes(bytes))?;
+        solver
+            .core
+            .sums
+            .load(used_sums as usize, |bytes| inp.bytes(bytes))?;
+        finish(&mut inp)?;
+        Ok(solver)
+    }
+}
+
+/// The end of a checkpoint: the end mark, the checksum, and nothing after it.
+fn finish<R: Read>(inp: &mut In<R>) -> io::Result<()> {
+    {
         let mut end = [0; 8];
         inp.bytes(&mut end)?;
         if &end != END {
@@ -485,8 +608,7 @@ impl<G: Game> Mccfr<G> {
         if inp.file.read(&mut [0u8; 1])? != 0 {
             return Err(bad("bytes after the end of the checkpoint"));
         }
-        solver.core.table.collect();
-        Ok(solver)
+        Ok(())
     }
 }
 
@@ -597,7 +719,7 @@ impl<G: Game + Sync> Mccfr<G> {
                         .map(|every| Instant::now() + every),
                 };
                 self.advance(until, Some(&pause));
-                self.core.table.collect();
+                self.core.places.collect();
             }
             let done = self.iteration >= until;
             let asked = signal::stop_requested();

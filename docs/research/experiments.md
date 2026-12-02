@@ -5698,6 +5698,50 @@ what the 1M file gives away on its own menu, and the same as BR6 on the 16M file
 files' shared off-tree answers. For Mark 3's ranking check, proposed: fcpa6's winnings by street
 and players beside the ranking, and BR6 read as the measure on the menu, LBR6-wide off it.
 
+## S1a: Pluribus's memory layout for table blueprints, built and proved on lab files (2 Dec 2026)
+
+ROADMAP 4.1 item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0: this
+container's 4 cores; nothing launched or downloaded. An efficiency change, judged on the no-worse
+bar, never a strength claim; no agent, gate or rule changed. Write-up, scripts and logs
+`runs/phase8b/s1a/`; code `engine/crates/cfr` (`src/dense.rs`) and `engine/crates/blueprint`
+(`src/dense.rs`, `training.dense`).
+
+**Built.** cfr's dense layout: information sets found by arithmetic on their keys instead of
+through the index, strategy sums only where asked, arrays allocated zeroed for the whole tree
+(pages never written take no memory), checkpoint version 2. blueprint's `training.dense` for
+table runs: a group per decision point, the average kept preflop only, after the flop snapshots
+of the current strategy (`snapshot-<iterations>.bps`) and every export their mean, in the
+existing file format with the snapshots listed in its header. Trainer, cloud trainer, `export`,
+`bench` and `size` take it. A snapshot lost with a machine is left out of the mean and named.
+
+**Proved, exactly** (`cfr/tests/dense.rs`, `cfr/tests/dense_memory.rs`,
+`blueprint/tests/dense.rs`): on one thread every regret, kept strategy sum, generator draw and
+counter is the index run's (Leduc under four settings; a three-seat table with floats and with
+the cloud's settings, pruning firing; the trainer on k10); the strategy file is the index run's
+byte for byte preflop and after the flop the mean of the snapshots, each snapshot the solver at
+its iteration (taking it changes nothing), the mean equal to an independent computation, and
+`TableBlueprint` plays exactly the file at every information set; checkpoints and resumes bit
+for bit, including a stop between a snapshot's save and its file; 16M unreached sets cost
+nothing through training, saves, resumes and discounts. Index files unchanged byte for byte.
+Nine mutations, all caught.
+
+**Lab** (`six-lean`, six players, 100bb, k10: 75.5M information sets, 160.4M slots; 16M
+iterations on 4 threads, two sessions each). Dense trains 46% to 50% faster (36,100 to 36,600
+iterations a second against 24,800 to 24,900 in the bench; 29,200 to 32,900 against 19,600 to
+21,700 in training). Its memory is the model: 1.32 GB resident less the 0.41 GB baseline is
+0.91 GB against 0.92 modelled; huge pages make the arrays resident within about a million
+iterations, and without them only reached pages are (0.31 of 0.75 GB after 3M). At this scale
+the index had met 11% of the sets and held about 0.4 GB less; on `six-lean` with k200 the
+index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB.
+Checkpoint 0.75 GB against 0.40 (the whole arrays: 11.88 GB at k200, about 30 s at 400 MB/s).
+An export still holds the file and the weights on top (about 17 GB at k200), and each snapshot
+is a strategy file (5.9 GB at k200). The real cloud supervisor, run locally: SIGTERM after
+three snapshots, a new machine with an empty disk got them back, resumed at the exact
+iteration and finished with all eight averaged, `export` from the checkpoint the same strategy.
+
+**Next, not run**: the cloud no-worse run (cap $10) waits for Kevin; streamed snapshot writes
+if R1's exports need the memory.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
