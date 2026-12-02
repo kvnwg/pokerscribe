@@ -35,7 +35,10 @@ human test (rule 4).
   The share for Mark 3 itself is not measured (approximate, Kevin's addendum).
 - Six-max multiway search (Phase 8b) is mostly built. A three-way turn searched to the end of the
   hand does not converge in seconds (36% of the pot from equilibrium after 16.8M iterations);
-  rivers do (2% of the pot in about 6M iterations).
+  rivers do (2% of the pot in about 6M iterations). Cut at the river's card (depth-limited, as
+  Pluribus did), a three-way turn gets to about 2% to 4% of the pot in 30 s on 28 cores, though
+  only within the cut-down game and with a small stand-in blueprint (Fred's report of a new $0
+  measurement; section 4.5 has the caveats).
 
 **What we do next, in order** (the order adopted from a second outside review, 2 Dec).
 
@@ -882,17 +885,27 @@ is planned below. If (b) won S1b.0, this section is the first paid run itself, o
 **The change.** Phase 8b's search on the S1b blueprint, with these settled by S0's measurements
 and approved before the gate: every postflop decision searched; two-player pots by Phase 7's
 search (leaf tables or rollouts); multiway pots by 8b's batched Linear MCCFR (built: PRs
-#95, #98, #100, #105, #112 and their stack); multiway turns depth-limited (a leaf at the river's card,
-since a three-way turn to the end of the hand doesn't converge: established, `turn_rate.md`);
+#95, #98, #100, #105, #112 and their stack); multiway turns depth-limited (a leaf at the river's card:
+a three-way turn to the end of the hand doesn't converge in time, established in `turn_rate.md`,
+and the depth-limited turn does far better, below);
 range floors and preflop search if their lab screens passed (S1a); the keep-or-revert check
 only if S0.4 shows it valid for this search.
 
 **What 30 s on 28 cores buys** (from `turn_rate.md`'s single-thread speeds and 4-thread
 efficiencies held at 28 threads, so optimistic): a three-way river on R1 about 81M iterations,
 about 0.35% of the pot from equilibrium; a three-way turn to the end of the hand on T1 about 15M
-to 19M iterations, still about 35% of the pot; on T3 about 36M, about 10%. The depth-limited turn
-now being measured by Phase 8b shows river-like convergence in early runs (Fred's note, not yet a
-result in the repository).
+to 19M iterations, still about 35% of the pot; on T3 about 36M, about 10%.
+
+**The depth-limited turn** (Phase 8b, $0; Fred's report of 2 Dec, write-up to come in
+`runs/phase8b/turn_limited.md`, not yet in the repository). A three-way turn cut at the river's
+card, with leaf values from rollouts of four continuation strategies through a stand-in
+blueprint. At 30 s on 28 cores (assuming the 89% to 92% 4-thread efficiency holds): T3 about 1.7%
+of the pot from equilibrium, T1 about 4.2% (6.3% if efficiency falls to 50%). At 8 s on 16
+threads: T3 5.1%, T1 16%. A limited iteration costs 3.7 to 4.7 times one played to the end (the
+rollouts). Caveats: this is the distance from equilibrium of the cut-down game, not of the full
+game, so it says nothing about how good the leaf values are (that is the bank's EV loss, S0);
+four-way turns are not measured; the stand-in blueprint is small, so the rollout cost on Mark 3 or
+S1b's file is unknown.
 
 **The budget for gate matches (a question for Kevin).** At the full 30 s on every multiway
 decision, a deal (six hands, the searcher in each seat once) costs about 1,150 core-seconds, so a
@@ -939,7 +952,8 @@ would cut the expected deals by 6% to 50% depending on the true edge.
 
 **Retraining.** Leaf tables for S1b (or rollouts). The blueprint is not retrained.
 
-**Risks.** Multiway flops and turns may not converge well even depth-limited; leaf values from
+**Risks.** Multiway flops and four-way turns may not converge well even depth-limited (three-way
+turns do, within the cut-down game, above); leaf values from
 four biased continuations may be poor in multiway pots; the gate edge of 5 bb/100 may be larger
 than search's real gain at six-max (8b guessed +3 to +10, opinion; a self-reported project,
 NexusGTO 2026, not peer reviewed, reported +5.73 with a 95% interval of 2.74 to 8.72); search can
@@ -1232,7 +1246,7 @@ as quoted in `runs/phase8b/README.md`, section 0; no code was read or copied.
 | D2 Card abstraction | k-means on features for the postflop rounds (Kevin's spec; the features not reproduced) | Our potential-aware k200 tables from equity against one opponent |
 | D3 Compute | 12,400 core-hours, 8 days on a 64-core server, under 512 GB | Matched to the candidate |
 | D4 Training schedule | Discounting and pruning set in minutes (the first 400 and after 200 minutes); 64 threads on its server | The same rules set in iterations, on our machines |
-| D5 Search depth | Two-player flops, every turn and every river to the end of the game; multiway flops to the turn's card or the second raise | Every subgame ends at its round's end (Kevin's wording): two-player flops and turns are depth-limited too. To confirm with Kevin (section 13); a three-way turn to the end of the hand reaches only about 35% of the pot from equilibrium at 30 s on 28 cores (T1), so the literal Pluribus rule may not be practical |
+| D5 Search depth | Two-player flops, every turn and every river to the end of the game; multiway flops to the turn's card or the second raise | Every subgame ends at its round's end (Kevin's wording): two-player flops and turns are depth-limited too. To confirm with Kevin (section 13); a three-way turn to the end of the hand reaches only about 35% of the pot from equilibrium at 30 s on 28 cores (T1), so the literal Pluribus rule may not be practical; cut at the river's card it reaches about 4% (T1) within the cut-down game (4.5) |
 | D6 Later rounds in search | 500 buckets per round, built per flop | The blueprint's 200 buckets (per-flop buckets not built) |
 | D7 Solver form | Monte Carlo Linear CFR for large or early subgames; an optimized vector-based Linear CFR (one board sampled per thread) for smaller ones | Our batched, deterministic Linear MCCFR for all |
 | D8 Continuation storage | Compressed: one sampled action per abstract information set | Probabilities kept, sampled at each rollout (the same expectation, less noise) |
@@ -1254,7 +1268,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T2 | A modest widening of the menu in S1b, not `six-rich` or wider | memory, money | unknown (heads-up at 20bb, more sizes lowered LBR by 14 to 18 bb/100, Phase 5) | S0.3 menu EV loss; S1b against Mark 3 | to Kevin |
 | T3 | Blueprint training stopped by the stop rule (change at most 0.08 a doubling) | money | about 1 to 2 bb/100 (estimate: Phase 8's doublings gained +19.9, +8.1 and +3.5; the next quadrupling about +1.4) | Phase 8 Check 1 (approved, not run); S1b's last doubling reported | near the line; to Kevin |
 | T4 | Gate matches at a 5 s budget, not the 30 s benchmark | about $450 a match | unknown | EV loss at 1 to 120 s on the bank; one reported 30 s match | to Kevin |
-| T5 | Multiway turns depth-limited (a leaf at the river's card) | time | unknown | EV loss against full-depth references on narrow-menu turns (T3) | to Kevin |
+| T5 | Multiway turns depth-limited (a leaf at the river's card) | time | unknown (the cut-down game converges, about 1.7% to 4.2% of the pot at 30 s, 4.5; the cost of the cut itself is not measured) | EV loss against full-depth references on narrow-menu turns (T3) | to Kevin |
 | T6 | Multiway flops end at the turn's card or the second raise, four continuations valued by rollouts (Pluribus's design) | time | unknown | EV loss on the bank's flops (large teacher error) | to Kevin |
 | T7 | Later rounds in search by 200 buckets (Pluribus 500, per flop) | time, memory | unknown | S0.3 card buckets on later-round spots | to Kevin |
 | T8 | Search menus from the ladder, at most 2,000 decision points | time | unknown | S0.3 menu error on search spots | to Kevin |
@@ -1354,7 +1368,7 @@ suggestion, waiting for Kevin; "Kevin's call" means a decision is pending with h
 | Phase 8b's 10 s hard limit | **Replaced for research** (Kevin, item 5) | The deployment track (L5) |
 | Phase 8b's approved caps (C1 $15, C2 $45, C3 $40) | Lapse with the gate they were for (proposed; Kevin's call) | New caps come with the search plan |
 | Phase 8b's $0 builds and open PRs (#88, #91, #95, #98, #100, #105, #112) | **Continue** (code with tests, off by default) | The multiway and two-player search of section 4.5 |
-| Phase 8b's depth-limited turn measurement (running, $0) | **Continues** | Trade-off T5; PIR's D5 question |
+| Phase 8b's depth-limited turn measurement ($0; three-way measured, write-up coming; four-way not yet) | **Continues** | Trade-off T5; PIR's D5 question |
 | Phase 9 Stages 2 and 3 (caps $50 and $55 approved) | **Paused** (proposed; Kevin's call after Stage 1's O1) | L1. If O1 passes, Kevin decides whether Stage 2 runs now heads-up as a test of the value-network method shared with six-max, or waits for L1 |
 | Phase 9 Stage 1+ (not approved) | Paused | L1 |
 | Phase 10, heads-up depths (D-train, D-gate), raked heads-up (K-a, K-b), tournaments (F4, T), the app bridge (F6) | **Paused** (Kevin) | Later, as their own plans |
