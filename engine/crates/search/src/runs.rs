@@ -415,6 +415,7 @@ pub fn bench_against<B: Bucketer + Sync + Send>(
         json!(agent.settings.leaf_values.name()),
     );
     out.insert("method".into(), method_json(agent.settings.method));
+    out.insert("precision".into(), json!(agent.settings.precision.name()));
     out.insert(
         "leaf_value_bytes".into(),
         json!(agent.leaf.as_ref().map(|t| t.value_bytes())),
