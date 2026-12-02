@@ -4367,9 +4367,11 @@ pass is").
 Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
 certifies an agent, a free small version on the tuning tables and bets off the menu, and each
 gate condition's opponent coverage. Kevin approved both checks (caps $4.40 and $2.85) on
-condition that this looks right, and Manager Fred said go. The order: the variance run, then
-Check 1, then Check 2, each as the quota allows (136 vCPUs since 2 Dec; `LAUNCH_CHECKS.md`).
-Both added to `runs/phase8/CHECKS.md`; nothing in the pre-registration changed.
+condition that this looks right, and Manager Fred said go. Gated by the quota check, whose
+binding limit is the global one, 72 vCPUs (C4A's went to 136 on 2 Dec; the global one did
+not): Check 1 once Slumbot's machine is gone, beside Stage 1; the variance run after Stage 1;
+Check 2 when there is room (`LAUNCH_CHECKS.md`). Both added to `runs/phase8/CHECKS.md`; nothing
+in the pre-registration changed.
 
 Coverage, in short: the arena meets only copies of the 1,024M file (bets on the menu), the
 held-out tables nine rule-bot styles that bet off the menu but don't exploit, BR6 the worst case

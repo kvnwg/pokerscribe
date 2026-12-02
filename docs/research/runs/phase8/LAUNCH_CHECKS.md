@@ -11,12 +11,13 @@ The plan is `CHECKS.md` in this folder (the pre-registration); the job is
 `tools/phase8_checks/job.py` (its docstring has every step). Where they differ from this brief,
 the brief wins (it never raises a cap). Kevin approved both checks on 2 Dec 2026 (relayed by
 Manager Fred), after the free small version (`CHECKS.md`). **The gate is the quota check**
-(step 1, `check`): the project's quota is 136 vCPUs (Kevin, 2 Dec 2026) and a check needs 8.
-**The order**, each on Manager Fred's launch message: the variance run first
-(`../variance/LAUNCH_CLOUD.md`, 64 vCPUs, beside Phase 9 Stage 1's 64 and the Slumbot run's 8),
-then Check 1 as soon as there is room (the Slumbot machine gone, or the variance run ended), then
-Check 2 once Check 1 has launched, beside it if there is room. (The gate part 2 ended on 1 Dec
-2026; its machine and disk are deleted.)
+(step 1, `check`), and **the binding limit is the global one**: `CPUS_ALL_REGIONS`, 72 vCPUs
+(the C4A family's own went to 136 on 2 Dec 2026; the global one did not). A check needs 8.
+**The order**, each on Manager Fred's launch message: Check 1 once the Slumbot machine is gone
+(about 13:00 UTC, 2 Dec 2026), beside Phase 9 Stage 1 if it still runs (64 + 8 = 72); the
+variance run (`../variance/LAUNCH_CLOUD.md`, 64 vCPUs) after Stage 1 ends, never beside it;
+Check 2 once Check 1 has launched and the quota check finds room (Check 1 ended, or a 64-vCPU
+run ended). (The gate part 2 ended on 1 Dec 2026; its machine and disk are deleted.)
 
 ---
 
@@ -52,7 +53,8 @@ Kevin tells you which check to launch: **1** (`iterations`) or **2** (`a5`). Bel
 - Nothing in a check is run again: a result that misses is not measured again with more deals,
   hands or other seeds (CHECKS.md, "Fixed once a run starts").
 - Check 1 before Check 2: Check 2 only once Check 1 has launched, each on Manager Fred's launch
-  message and only when the quota check finds room. The two may run at once.
+  message and only when the quota check finds room. The two may run at once only while no
+  64-vCPU run is live (the global 72).
 - On anything unexpected, stop and ask Kevin. Don't stop, resume or delete anything he hasn't
   asked for here. Never touch another run's machine (Phase 9 Stage 1's `ps-p9-data`, the
   variance run's `ps-six-lean-1-variance`, the Slumbot run's `ps-hu-phase7-slumbot`, the other
@@ -126,16 +128,17 @@ one.
   order). The gate part 2's `ps-six-lean-1-gate2` (deleted on 1 Dec) or anything else (a machine
   or disk with another name, a static IP, a snapshot, an image): stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" check` must end with "all checks passed". This machine
-  needs 8 vCPUs; the limit is 136 (Kevin, 2 Dec 2026). Its quota lines must include
-  "CPUS_ALL_REGIONS has room for 8 vCPUs" and one of:
-  - "C4A CPU quota in us-central1 has room for 8 vCPUs": the usage was read, live machines
-    included, so it is enough.
+  needs 8 vCPUs. **The binding line is the global one:** the quota lines must include
+  `quota ... CPUS_ALL_REGIONS: U used of 72` (write U down) and "CPUS_ALL_REGIONS has room for 8
+  vCPUs" (the live usage is read, every live machine included, so U is at most 64). That line
+  missing (the global quota not read), a FIX line on it, or a limit other than 72: stop and tell
+  Kevin the check waits (for room: the Slumbot machine gone, Check 1 ended, or a 64-vCPU run
+  ended). The C4A family's limit is 136, and one of these must be there as well:
+  - "C4A CPU quota in us-central1 has room for 8 vCPUs": the usage was read, so it is enough.
   - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 8 vCPUs if no other C4A
     machine runs (usage not read)": N must be at least 8 plus the CPUs of every live C4A machine
-    you wrote down: 136 with Stage 1's and the variance run's machines live, 144 with the Slumbot
-    machine as well (more than the quota: wait).
-  - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the check waits for
-    room (the Slumbot machine gone, or the variance run ended).
+    you wrote down (136 is enough under the global 72).
+  - Less, a FIX line on it, or the quota not read: stop and tell Kevin the check waits.
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-standard-8, SPOT, a
   100 GB Hyperdisk Balanced at 3,000 IOPS and 400 MiB/s, a build-mode bundle with
   `config/checks-<kind>.json`, the pinned wheels file (one wheel, treys) and its trainer files
