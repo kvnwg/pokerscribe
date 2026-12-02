@@ -64,7 +64,7 @@ A run is a spec (JSON) and a directory:
 | `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play; with Pluribus's memory layout if the spec's `training.dense` asks for it (below). `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
 | `size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]` | Information sets and regret slots of a game, without building it. With `--players`, a table game (`--limp` as a spec's `limp`, and then in the line): also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the checkpoint and the strategy file, and with Pluribus's memory layout (below) the training memory and the checkpoint, `dense` and `dense_checkpoint_file`) |
 | `info F` | A strategy file's header |
-| `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR] [--snapshots DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout also needs its snapshot files (below), next to the checkpoint unless `--snapshots` says where; the line lists the snapshots averaged and any missing |
+| `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout (below) needs nothing more: its checkpoint holds every sum |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
 | `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
@@ -113,7 +113,7 @@ seconds, speed, memory, saves). It trains with `cfr`'s `Mccfr` as configured by 
 | `regret_floor` | Regrets never go below this many big blinds (Pluribus: -310 million chips, which is -3.1 million big blinds at 100 chips a big blind) | -3.1 million |
 | `linear` | `[interval, until]`: linear weighting every `interval` iterations up to `until` | none |
 | `pruning` | `{warmup, threshold, probability}`: Pluribus's negative-regret pruning, the threshold in big blinds (Pluribus: -300 million chips, -3 million big blinds). The river is never pruned (`abstract_game`) | none |
-| `dense` | `{first_snapshot, snapshot_every}`: Pluribus's memory layout for a table run (below), with snapshots after the flop at these iterations. Left out of the JSON when off, so specs and files are as before | none (the index) |
+| `dense` | `{}`: Pluribus's memory layout for a table run (below), the same run as the index's. Left out of the JSON when off, so specs and files are as before. The first version's `first_snapshot` and `snapshot_every` are refused (dropped on 2 Dec 2026) | none (the index) |
 
 A stop asked for with SIGTERM saves and returns (`Session::stopped`). The strategy file is
 written from the run at any point (`Run::export`), so a stage of a long run can be measured
@@ -121,64 +121,48 @@ while it goes on.
 
 ### Pluribus's memory layout (`training.dense`, Phase 8b's S1a)
 
-`src/dense.rs`, on cfr's dense layout (`cfr::DenseLayout`, cfr's README); ROADMAP 4.1 item 4.
-An efficiency change, judged on the no-worse bar, never a strength claim. Table runs only (a
-heads-up spec with `dense` is refused).
+`src/dense.rs`, on cfr's dense layout (`cfr::DenseLayout`, cfr's README); ROADMAP 4.1 item 4,
+and the full average everywhere as Kevin decided on 2 Dec 2026 (ROADMAP section 13). An
+efficiency change, judged on section 13's conditions, never a strength claim. Table runs only
+(a heads-up spec with `dense` is refused). A spec turns it on with `"dense": {}`.
 
-- **Regrets** are laid out by the betting tree, a group per decision point and a member per
-  bucket of its street, so there is no index: 4 bytes a slot with integer regrets. The arrays
-  cover the whole tree, but pages that training never writes take no memory, so the sets play
-  never reaches cost nothing (by page: 4 KiB, or 2 MiB under huge pages).
-- **The average strategy** is kept preflop only (8 bytes a preflop slot), as Pluribus kept it.
-  On one thread every regret, every preflop strategy sum, every draw and every counter is the
-  index run's, bit for bit, so the strategy file is the index run's byte for byte preflop.
-- **After the flop** the strategy is the average of snapshots of the current strategy, taken
-  at `first_snapshot`, `first_snapshot + snapshot_every`, and so on (Pluribus: every 200
-  minutes after the first 800). A session stops at each snapshot, saves the checkpoint there,
-  then writes `snapshot-<iterations>.bps` in the run's directory: a strategy file (the
-  average so far preflop, the current strategy after the flop; its header's `snapshots` is an
-  empty list). A stop between the save and the file is caught up when the run goes on.
-- **The strategy file** of a dense run (`Run::export`, the stages, `strategy.bps`, `export`)
-  is the same format: preflop the average; after the flop, each information set the plain
-  mean of the snapshots that reached it (their stored integers summed and rounded once), or
-  the current strategy where none did. Its header's `snapshots` lists the snapshots averaged.
-  Play (`TableBlueprint`) reads it as any table file. A snapshot due at the export's own
-  iteration is the solver itself, so its file isn't read. A snapshot whose file is missing (a
-  machine lost before the file reached the bucket while a later checkpoint did) is left out
-  and named (`snapshots_missing` in the stage lines and in `export`'s line); a damaged one, or
-  one of another game or run, is an error.
-- **The change between stages** is weighted by the strategy sums, which a dense run keeps
-  preflop only: its stage lines say `"change_scope": "preflop"`, with the layout's size and
-  the snapshots under `dense`.
-- **Checkpoints** hold the whole regret array and the preflop sums (cfr's version 2), 4 bytes
-  a slot and 8 a preflop slot, whatever was reached. A dense checkpoint is refused by a run
-  with the index and the other way round.
-- **The disk:** each snapshot is a strategy file, 2 bytes a slot (0.32 GB for six-lean with
-  k10, 5.9 GB with k200, 41 to 47 GB for the tree with limps), and the cloud supervisor
-  uploads them as it uploads the stages (its default `ARTIFACT_PATTERNS`, `*.bps`; a run that
-  sets its own patterns must keep `*.bps`) and puts them back on a new machine. A run's disk
-  and bucket need room for every snapshot: choose `snapshot_every` with that in mind.
-- **The snapshot mean is far more exploitable than the full average** (S1a's free check on
-  k10 lab files, `docs/research/runs/phase8b/s1a/NO_WORSE.md`): to 64M with the cloud
-  trainer's settings scaled by 1/16, BR6 won +38 to +43 bb/100 against means of 12 to 16
-  snapshots, against +3.9 and +5.5 for two index runs' files. LBR6 fcpa6 saw only a few bb/100
-  of it (it mattered there that the snapshots start early), LBR6-wide-T most of it (+25 ± 10,
-  z +2.6), the arena among index files and the training tables none. Not used for a blueprint until that is solved. A snapshot stores
-  zeros at a set with no positive regret, which the mean counts as absent rather than as the
-  uniform strategy training plays there; counting them as uniform didn't change BR6.
+- **Regrets and strategy sums** are laid out by the betting tree, a group per decision point
+  and a member per bucket of its street, so there is no index: 4 bytes a slot for the regret
+  with integer regrets and 8 for the strategy sum, on every street. The arrays cover the whole
+  tree, but pages training never writes take no memory (by page: 4 KiB, or 2 MiB under huge
+  pages, where a long run soon writes them all).
+- **The run is the index's.** On one thread every regret, every strategy sum, every draw and
+  every counter is the index run's, bit for bit, so the strategy file and its weights are the
+  index run's byte for byte, and the change between stages is measured as for the index. With
+  more threads a run isn't repeatable to the bit, with either layout (the threads' order).
+- **Checkpoints** hold the whole arrays (cfr's version 2), 12 bytes a slot whatever was
+  reached. A dense checkpoint is refused by a run with the index and the other way round.
+- **The memory** (`size`'s `dense`): 12 bytes a slot and 24 a decision point, 2.09 GB for
+  `six-lean` at 100 big blinds with six players and k10, 35.46 GB with k200. Everyone's limps
+  (`limp: everyone`) make that tree 7.3 times larger: 15.32 GB with k10. An export holds the
+  file and the weights (2 bytes a slot, 8 an information set) on top of training, as with the
+  index.
+- **The first version** kept the average preflop only, as Pluribus did, and averaged
+  snapshots of the current strategy after the flop (`first_snapshot`, `snapshot_every`).
+  S1a's free check on k10 lab files (`docs/research/runs/phase8b/s1a/NO_WORSE.md`) found it
+  far more exploitable: BR6 won +38 to +43 bb/100 against means of 12 to 16 snapshots,
+  against +3.9 and +5.5 for two index runs' files. Its LBR6-wide-T reading, +25 ± 10 against
+  one index run, turned out to be within the spread of two index runs
+  (`runs/phase8b/s1a/full_average/RESULT.md`). It was dropped on 2 Dec 2026. Its settings are
+  refused with a message saying so; its files (a header with `snapshots`) still load and
+  play.
 
-`tests/dense.rs` checks all of it on the test bucketer (below). Measured on `six-lean` at six
-players with k10 (`docs/research/runs/phase8b/s1a/`, 2 Dec 2026): 46% to 50% more iterations a
-second than the index; memory the model (0.91 GB of arrays and records against 0.92 modelled),
-resident early under huge pages whatever play reaches. So it saves memory only where the index
-meets more than about a sixth of the game (the index: about 52 bytes a met information set;
-dense: 8.7 bytes for every one). `six-lean` with k200 met 10.5% at 1,024M: the index held
-10.57 GB in training there, against about 14 GB for dense (12.04 GB modelled, plus the
-process's base), and both peak near 31 GB with an export (`runs/phase8b/s1a/NO_WORSE.md`,
-"Memory"; corrected 2 Dec 2026: this paragraph first set the 12.04 GB model against the
-index's 32.6 GB peak, which included an export). Checkpoints are the whole arrays (0.75 GB
-here, 11.88 GB at k200). An export still holds the file and the weights (2 bytes a slot, 8 an
-information set) on top of training, as with the index.
+`tests/dense.rs` checks it (below). Measured on `six-lean` at six players with k10 against
+two index runs of the same spec, 64M iterations on 4 threads
+(`docs/research/runs/phase8b/s1a/full_average/RESULT.md`, 2 Dec 2026):
+- BR6 and LBR6-wide-T within their pre-registered tolerances.
+- 1.56 to 1.61 times as many iterations a second.
+- 2.44 GB resident at the end of training and 3.09 GB at the export's peak; the index's were
+  1.10 GB and 1.72 GB. The model: 2.09 GB of arrays plus a 0.50 GB base.
+- Checkpoints of 1.92 GB, against 0.56 GB.
+
+At k200 that projects to about 37.5 GB in training and 54.5 GB at an export's peak, against
+Mark 3's index at 11.65 GB and 32.6 GB.
 
 ### On a rented machine (`tools/cloud`)
 
@@ -249,10 +233,10 @@ actions` probabilities each, in decision point order, with no keys:
 | 8 | XXH64 of every byte before it |
 
 - It holds the average strategy. Information sets reached only while their own player was
-  traversing have no strategy sums; they get the current strategy (regret matching). A run on
-  Pluribus's memory layout keeps the average preflop only: after the flop its file holds the
-  mean of its snapshots, and the header's `snapshots` lists them (above; left out of other
-  files, which are as before).
+  traversing have no strategy sums; they get the current strategy (regret matching). Files of
+  the dense layout's first version (above) hold the mean of snapshots after the flop, and
+  their header's `snapshots` lists them; they still load, and nothing writes the field now
+  (left out of other files, which are as before).
 - Two bytes a probability: 5.5 MB for standard-k200 at 20 big blinds, 0.50 GB for the Phase 6
   game (251.7M slots).
 - Loading checks the magic, version, length and checksum, that the file fits the game, and
@@ -553,20 +537,19 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   file), with the numbers aligned and not; a damaged file is refused with the same message
   as by loading, whatever the damage, and a file of another game is refused; a file
   replaced while mapped keeps the old numbers.
-- `tests/dense.rs`: Pluribus's memory layout on a three-seat table. On one thread, with floats
-  and with the cloud's settings (integers, floor, linear weighting, pruning that fires), the
-  dense run has the index run's regrets, preflop sums, draws and counters bit for bit, and no
-  sums after the flop; its file is the index run's byte for byte preflop and after the flop
-  the index run's own regrets matched; each snapshot is the solver at its iteration, and
-  stopping there changes nothing; the export is the mean of the snapshots (exactly, and within
-  a unit of 65,535 of a mean in floats computed here), and play reads exactly the file's
-  strategy; a run in three sessions, one stopped between a save and its snapshot, ends with
-  the same checkpoint, snapshot files and strategy, byte for byte; a snapshot due at the
-  export's iteration is the solver; missing snapshots are left out and named, damaged ones,
-  ones of another game and files that aren't snapshots refused. With `BLUEPRINT_TABLES`, the
-  trainer itself: two sessions are one, the index run of the same spec has the same regrets
-  and file preflop, `export` from the checkpoint is the trainer's file, the cloud trainer's
-  stages carry their snapshots, and a heads-up spec is refused.
+- `tests/dense.rs`: Pluribus's memory layout with the full average. On one thread, with the
+  cloud trainer's settings (integer regrets, the floor, linear weighting, pruning that fires)
+  and with floats, on tables of 2, 3 and 6 seats, limps off and on, with the test bucketer's
+  counts and with k200's bucket count: the dense run has the index run's counters, draws,
+  regrets and strategy sums bit for bit and no other sets, and its file and weights are the
+  index run's byte for byte. A dense run stopped and resumed twice ends with the checkpoint
+  and the file of the run in one session, byte for byte, and the index layout refuses its
+  checkpoint. The first version's settings are refused and its files still load. With
+  `BLUEPRINT_TABLES`, the trainer itself: two sessions are one, the index run of the same spec
+  is the same run, `export` from the checkpoint is the trainer's file, the cloud trainer's
+  stages, the first version's settings refused by `train` and `export`, and a heads-up spec
+  refused; and at full size, `six-lean` with six seats (100 big blinds without limps, 50 with
+  everyone's), the index run bit for bit.
 - `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
   seats, is refused by other tables and by the heads-up game, and measures change; heads-up
   headers are unchanged (no `players`, no `table`), and old ones still read.
@@ -583,7 +566,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   default rules and with `never_all_in`.
 - `tests/limps.rs`: limps in the tree (`limp: everyone`): every seat may limp and limp behind,
   and every hand without such a limp is the menu's own tree, node for node and ending for
-  ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and preflop
+  ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and
   strategy sum of the index's run, bit for bit; play reads a real limp as the limp and plays
   the stored strategy at every decision, limps included. The ignored test trains a run on
   built tables: the file records the rule and plays it, and a run directory refuses the
@@ -634,7 +617,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/buckets.rs` | The adapter: `abstraction`'s tables as `abstract_game`'s `Bucketer`, with what identifies them |
 | `src/spec.rs` | A run's game and training settings (heads-up and table), and the menus by name |
 | `src/train.rs` | `Trainer` (`Run`, `TableRun`): training with threads and checkpoints, the session log, export |
-| `src/dense.rs` | Pluribus's memory layout for table runs: the snapshots and their average |
+| `src/dense.rs` | Pluribus's memory layout for table runs (what it is; the layout is `TableGame::dense_layout` on cfr's `DenseLayout`) |
 | `src/file.rs` | The strategy file, for heads-up and table games |
 | `src/probs.rs` | The probabilities read into memory or memory-mapped (`Load`, `Probs`), and memory split into private and mapped |
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |

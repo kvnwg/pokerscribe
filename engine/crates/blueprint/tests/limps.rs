@@ -5,8 +5,8 @@
 //! - Every seat may limp first in and limp behind. Every hand without a limp by a seat
 //!   other than the small blind is the menu's own tree, node for node and ending for ending:
 //!   the setting only adds the limps and what follows them.
-//! - The trainer trains it, and the dense layout keeps every regret and every preflop
-//!   strategy sum of the index's run bit for bit (as `tests/dense.rs` shows without limps).
+//! - The trainer trains it, and the dense layout keeps every regret and every strategy sum
+//!   of the index's run bit for bit (as `tests/dense.rs` shows too).
 //! - Play reads a real limp as the tree's limp, not as the smallest open (the reading without
 //!   the setting, `tests/table_play.rs`), and plays the stored strategy at every decision.
 //!
@@ -174,12 +174,11 @@ fn the_dense_layout_trains_it_as_the_index_does_where_the_algorithm_is_the_same(
         match b.get(key) {
             Some((r, s)) => {
                 assert_eq!(r, regrets, "regrets of {key}");
+                assert_eq!(s, sums, "strategy sums of {key}");
                 if first {
-                    assert_eq!(s, sums, "preflop sums of {key}");
                     preflop += 1;
                     behind += (node == after_limp) as usize;
                 } else {
-                    assert!(s.is_empty(), "{key} keeps no sums after the flop");
                     later += 1;
                 }
             }
@@ -187,7 +186,7 @@ fn the_dense_layout_trains_it_as_the_index_does_where_the_algorithm_is_the_same(
                 // The dense layout can't tell a set whose numbers are all zero from one never
                 // reached.
                 let zero = |x: &[u64]| x.iter().all(|&v| f64::from_bits(v) == 0.0);
-                assert!(zero(regrets) && (!first || zero(sums)), "{key}");
+                assert!(zero(regrets) && zero(sums), "{key}");
             }
         }
     }

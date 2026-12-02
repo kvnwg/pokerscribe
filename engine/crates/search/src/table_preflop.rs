@@ -23,7 +23,8 @@
 //! blueprint's probability of it, an off-menu raise averaged over the mapping's draw
 //! (`TableBlueprint::mapped_action_prob_for_range`); an action nothing in the range explains
 //! keeps the range (Phase 7's rule). Folded seats remove nothing from anyone's range
-//! (Pluribus).
+//! (Pluribus). With a range floor ([`TablePreflopSettings::range_floor`], off by default)
+//! the other seat's range there gets that share of every combo back ([`crate::floor`]).
 //!
 //! **The solve.** The rest of the preflop, the menu's actions plus the real ones off it, over
 //! the 169 starting hands; the flop starts valued from the preflop leaf tables of the table
@@ -72,6 +73,11 @@ pub struct TablePreflopSettings {
     pub play: Play,
     /// Each iteration's leaves valued on every core.
     pub parallel: bool,
+    /// A floor on the other seat's range at the root ([`crate::floor`]): this share of its
+    /// range at the preflop's start (every combo at weight 1) mixed back in, by mass. `None`
+    /// (the default): the root's ranges as the betting gives them, bit for bit. A strategy
+    /// change, off until judged (ROADMAP 4.1 item 3).
+    pub range_floor: Option<f64>,
 }
 
 impl Default for TablePreflopSettings {
@@ -84,6 +90,7 @@ impl Default for TablePreflopSettings {
             leaf_choice: LeafChoice::Opponent,
             play: Play::Average,
             parallel: true,
+            range_floor: None,
         }
     }
 }
@@ -214,6 +221,9 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
         settings: Option<TablePreflopSettings>,
     ) -> Result<TablePreflop<B>, String> {
         let solve_settings = settings.clone().unwrap_or_default().solve_settings();
+        if let Some(f) = settings.as_ref().and_then(|s| s.range_floor) {
+            crate::floor::check(f)?;
+        }
         if let Some(t) = &leaf {
             if t.header.start != Start::Flop || t.header.buckets != crate::preflop::CLASSES {
                 return Err(
@@ -334,6 +344,33 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
         r
     }
 
+    /// The two seats' weights at the root as the solve for `player` (its index in `seats`,
+    /// 0 or 1) takes them: [`Self::root_ranges`], with the other seat's range floored when
+    /// [`TablePreflopSettings::range_floor`] is set ([`crate::floor`]; the range at the
+    /// preflop's start is every combo at weight 1). The searcher's own range is never
+    /// floored. Without a floor, `root_ranges` itself.
+    pub fn searched_ranges(
+        &self,
+        public: &PublicState<'_>,
+        start: usize,
+        seats: [usize; 2],
+        player: usize,
+    ) -> Arc<[Vec<f64>; 2]> {
+        let ranges = self.root_ranges(public, start, seats);
+        let Some(f) = self.settings.as_ref().and_then(|s| s.range_floor) else {
+            return ranges;
+        };
+        let k = format!("F{player}{}{}|{}", seats[0], seats[1], key(public, start));
+        if let Some(r) = self.caches.lock().unwrap().ranges.get(&k) {
+            return r;
+        }
+        let mut r = (*ranges).clone();
+        crate::floor::apply(&mut r[1 - player], &crate::floor::uniform(), 0, f);
+        let r = Arc::new(r);
+        self.caches.lock().unwrap().ranges.insert(k, Arc::clone(&r));
+        r
+    }
+
     /// The solve and node for the decision at `public` (the seat to act searching), or
     /// `None` where the blueprint plays.
     pub fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
@@ -366,7 +403,7 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
                                 prev.as_ref().map(|p| p.extras.clone()).unwrap_or_default(),
                                 &actions[..k],
                             )?;
-                            let ranges = self.root_ranges(public, start, seats);
+                            let ranges = self.searched_ranges(public, start, seats, player);
                             let inputs = Inputs {
                                 start: &start_state,
                                 board: &[],

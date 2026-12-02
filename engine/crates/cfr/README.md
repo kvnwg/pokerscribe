@@ -303,9 +303,10 @@ of through the index, and keeps strategy sums only where the game asks for them
 numbers its keys `member * groups + group`, and a `DenseLayout` lists the groups in order
 (`DenseGroup`: how many sets, their actions, the player, whether to keep the average). Both
 abstract games number their keys this way: a decision point is a group, a bucket of its street
-a member. `blueprint` builds a table game's layout with the average kept preflop only, as
-Pluribus did, and averages snapshots of the current strategy after the flop
-(`blueprint::dense`). It is an efficiency change, never a strength claim.
+a member. `blueprint` builds a table game's layout with the average kept everywhere, so a
+table run on it is the index run (`blueprint::dense`; its first version kept the average
+preflop only, as Pluribus did, and averaged snapshots after the flop: dropped on 2 Dec 2026,
+it failed BR6). It is an efficiency change, never a strength claim.
 
 - **Memory:** 4 bytes a regret slot with integer regrets (8 with floats), 8 a strategy sum
   slot where sums are kept, and a 24-byte record a group. No index. The arrays are the
@@ -341,8 +342,9 @@ Pluribus did, and averages snapshots of the current strategy after the flop
 ## Next steps for Phase 6
 
 - Run `--example scale` on the rented machine: the thread table above stops at 4 cores.
-- Smaller strategy sums: done for table games by the dense layout above (sums preflop only).
-  32-bit sums would bring a slot from 12 bytes to 8 for the index too.
+- Smaller strategy sums: 32-bit sums would bring a slot from 12 bytes to 8, for the index and
+  the dense layout (which keeps every sum since 2 Dec 2026: sums preflop only, with snapshots
+  after the flop, failed BR6).
 - If the blueprint outgrows what the disk can take in 25 seconds, write the checkpoint from
   several threads into several files, or save only what changed.
 - NUMA: on a two-socket machine the arrays should be spread over both sockets' memory.

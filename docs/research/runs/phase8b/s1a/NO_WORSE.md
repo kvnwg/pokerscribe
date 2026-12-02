@@ -25,7 +25,9 @@ file reads as I's equal to both (LBR6 fcpa6 -0.30 ± 2.49 against I, the arena -
 BR6 finds 15 bb/100 more in it, and the current strategy alone held its own in the arena (+1.17 ±
 0.62) at +494 bb/100 to BR6. LBR6-wide-T saw
 most of it (against C minus against I +25.3 ± 9.9 bb/100, z +2.56, so it wins more at the 2.5
-bar; against the revised schedule +22.9 ± 10.0, z +2.30). **So the snapshot mean fails
+bar; against the revised schedule +22.9 ± 10.0, z +2.30). (Corrected 2 Dec 2026, after the
+full-average lab run: A, the second index run, read on the same deals afterwards, is +28.4 ± 10.8 above I (z +2.62), and C minus A is -3.1 ± 11.1. So this C minus I is within the spread of two index runs and is not
+evidence; the fail rests on BR6. `full_average/RESULT.md`.) **So the snapshot mean fails
 at lab scale, whatever schedule this run could give.** Without it, the layout saves no memory
 (the index meets only a tenth of `six-lean`'s sets), so S1a's aim, Pluribus's memory for R1's
 bigger tree, is not met by this layout as built.
@@ -55,9 +57,10 @@ average than the snapshot mean is found (a strategy question, paused under Kevin
 
 **A lesson for the gates (coverage, safeguard 3).** The arena among blueprint copies and the
 rule-bot tables cannot see exploitability on the menu: even the current strategy alone held its
-own there (+1.17 ± 0.62 among five I) while BR6 wins +494 bb/100 against it. LBR6 fcpa6 saw a tenth of it, LBR6-wide-T most of it (z +2.56 at 3,000 deals). A change to the
-strategy's form (an average, a compression, a rounding) needs BR6 in its gate, and LBR6-wide-T
-beside it.
+own there (+1.17 ± 0.62 among five I) while BR6 wins +494 bb/100 against it. LBR6 fcpa6 saw a tenth of it. LBR6-wide-T seemed to see most of it (z +2.56 at 3,000 deals), but
+two index runs differ there as much (corrected 2 Dec 2026: A minus I z +2.62,
+`full_average/RESULT.md`). A change to the strategy's form (an average, a compression, a
+rounding) needs BR6 in its gate, and LBR6-wide-T beside it, read against two reference runs.
 
 ## The free check (2 Dec 2026, $0, this container's 4 cores)
 
@@ -92,7 +95,7 @@ A was stopped at 12,956,388 iterations by the container's 2-hour limit on a back
 | LBR6 fcpa6, 20,000 deals a file, A6, against C minus against I | +3.99 ± 2.53 (z +1.58); repeat +6.03 ± 2.57 (z +2.35); pooled +5.01 ± 1.80 (z +2.78). Control A minus I: -0.52 ± 2.46, +1.67 ± 2.46, pooled +0.57 ± 1.74. LBR6 wins 35.7 and 39.6 against I | each reading passes (z < 2.5); systematic |
 | The seven tables, 6,000 hands a table, C against I | pooled +2.15 ± 2.40 (z +0.90); no table below z -0.22 (paired sd 491 a hand) | not powered at this size; nothing seen |
 | BR6 (reported) | I +3.89 ± 1.19, A +5.51 ± 1.19, C +43.27 ± 1.98 | reported |
-| LBR6-wide-T, 3,000 deals (reported) | I +312.1 ± 11.0 (A6); C +337.4 ± 11.4; C minus I, paired by deal, +25.3 ± 9.9 (z +2.56) | reported (it would fail the LBR condition) |
+| LBR6-wide-T, 3,000 deals (reported) | I +312.1 ± 11.0 (A6); C +337.4 ± 11.4; C minus I, paired by deal, +25.3 ± 9.9 (z +2.56) | reported (it would fail the LBR condition). Corrected 2 Dec 2026: A minus I on the same deals is +28.4 ± 10.8 (z +2.62), C minus A -3.1 ± 11.1 |
 
 The declared stop rule (ROADMAP section 8) stops a launch when "anything systematic shows":
 LBR6's excess on both seeds, with the control flat, stopped the first plan before BR6 was read.

@@ -5850,7 +5850,9 @@ ones each declared before its reading. The first plan's candidate C (snapshots f
   fresh deals, and the plan was revised to it.
 - **BR6** (reported; 256M iterations, 1M valuation hands): I +3.89 ± 1.19, A +5.51 ± 1.19, C
   +43.27 ± 1.98, 16 from 4M +38.48 ± 1.87; 32 from 2M (the trainer's own file, I's equal to LBR6 fcpa6 and
-  the arena) +18.91 ± 1.55; the current strategy alone +494.17 ± 2.86. LBR6-wide-T minus I: C +25.3 ± 9.9 (z +2.56, it wins more), 16 from 4M +22.9 ± 10.0 (z +2.30). The mean of
+  the arena) +18.91 ± 1.55; the current strategy alone +494.17 ± 2.86. LBR6-wide-T minus I: C +25.3 ± 9.9 (z +2.56, it wins more), 16 from 4M +22.9 ± 10.0 (z +2.30)
+(corrected 2 Dec 2026: two index runs differ as much, A minus I +28.4 ± 10.8, z +2.62; "S1a: the
+dense layout with the full average" below). The mean of
   snapshots is far more exploitable on the menu than the full average, whatever the schedule.
 - Not the export's zeros: a snapshot stores zeros at a set with no positive regret, counted by
   the mean as absent instead of uniform (3.08M sets are zero in some snapshots and not
@@ -5867,9 +5869,10 @@ that included an export).
 **Lesson for the gates (coverage).** The arena among blueprint copies and the rule-bot tables
 cannot see exploitability on the menu (even the current strategy alone held its own there, at
 +494 bb/100 to BR6), and
-LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found, LBR6-wide-T about 25 (z +2.56). A change to a
-strategy's form (an average, a compression, a rounding) needs BR6 in its gate, LBR6-wide-T
-beside it.
+LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found, LBR6-wide-T about 25 (z +2.56; corrected
+2 Dec 2026: within the spread of two index runs). A change to a strategy's form (an average, a
+compression, a rounding) needs BR6 in its gate, LBR6-wide-T beside it, read against two
+reference runs.
 
 ## S1a: limps in the tree, built (2 Dec 2026)
 
@@ -6064,6 +6067,82 @@ seconds on 4 threads at 1.25 GiB here. Disk: the harvest trims each lineup's fil
 the candidates the build uses and deletes it (the same `cand.jsonl` byte for byte as mixing the
 five full files, 6.9 GB on the stand-in), so at most one lineup's file is on the disk; 6 GB free
 is enough, 8 comfortable (Kevin has about 12). Records: `runs/s0/mac_mark3/dryrun/`.
+
+## S1a: the dense layout with the full average, Kevin's four conditions (2 Dec 2026)
+
+Kevin's decision of 2 Dec, item 1 (`ROADMAP.md`, section 13, "Decided by Kevin, 2 Dec 2026"),
+for Manager Fred. $0, this container's 4 cores. Write-up
+`runs/phase8b/s1a/full_average/RESULT.md`; pre-registration `declared.md` (committed before
+the run); code `blueprint` (`training.dense` is now `{}`, the full average everywhere; the
+snapshot mean is refused) and `tests/dense.rs`.
+
+**All four conditions pass, so the $10 no-worse run is skipped** (Kevin: skipped if (a) holds).
+
+- **(a) Equivalence, exact.** Every regret and strategy sum bit for bit with the index's run on
+  one thread. Covered: 2, 3 and 6 players; the cloud trainer's settings and floats; limps off
+  and on; the test bucketer's counts and k200's; and `six-lean` at full size on built k10
+  tables (100 big blinds without limps, 50 with them: at 100 with limps the arrays are 15.3 GB,
+  more than this container). The strategy file and weights are byte for byte the same.
+- **(d) Checkpoint recovery, exact.** Two stops and resumes are the run in one session; the
+  trainer itself on built tables too.
+- **(b) D**, the free check's index spec with `"dense": {}`, 64M iterations on 4 threads.
+  - BR6 +4.54 ± 1.20 bb/100, against I's +3.89 and A's +5.51. D minus I +0.64 and D minus A
+    -0.97, inside the ±4.2 bar.
+  - LBR6-wide-T: D minus I +22.8 ± 9.9 paired, z +2.30, inside the 2.5 SE bar.
+  - A post-hoc control: A, the second index run, read on the same deals, minus I is +28.4 ±
+    10.8 (z +2.62), and D minus A is -5.6. LBR6-wide-T moves between two training runs about
+    as much as with the deals, so a single reference run makes a tight bar.
+  - The free check's wide-T reading of the snapshot mean (C minus I, z +2.56) was within that
+    spread (C minus A -3.1 ± 11.1). The snapshot mean's drop rests on BR6 (+43.3 against +3.9
+    to +5.5), which stands.
+  - Proposed for Kevin's new rule: an LBR6-wide-T bar against two reference runs, not one.
+- **(c) Memory.** 2.44 GB resident at the end, under the declared 2.85 GB (the model's 2.09 GB
+  of arrays plus I's 0.50 GB base, plus 10%). The peak with the export was 3.09 GB (I: 1.10
+  and 1.72 GB).
+  - Projected to k200: about 37.5 GB in training and 54.5 GB at an export, a margin of about
+    73.5 GB on the 128 GB machine.
+  - That is more than the index: Mark 3 was resident at 11.65 GB with a 32.6 GB peak.
+  - With everyone's limps the k200 arrays would be 259 GB.
+- **Reported:** 1.56 to 1.61 times the index's iterations a second (25,240 against 16,200 and
+  15,706); checkpoints of 1.92 GB against 0.56 GB.
+
+**Prepared, not launched:** the k200 speed bench, at Kevin's $1 cap
+(`runs/phase8b/s1a/full_average/BENCH.md`, with the brief for Kevin's Mac). It trains Mark 3's
+spec with `"dense": {}` to 64M on Mark 3's machine, to read speed, memory and the 35 GB
+checkpoint's save against Mark 3's calibration, segment by segment. About $0.71.
+
+## Range floors: built, and the lab count (2 Dec 2026)
+
+ROADMAP 4.1 item 3 (IDEAS B1), Manager Fred's #29. $0, this container. Write-up:
+`runs/phase8b/s1a/range_floors/RESULT.md`. Code: `engine/crates/search/src/floor.rs`.
+
+**Built, off by default.** A floor `f` mixes `f` of an opponent's range at the street's start
+back in, by mass. Nothing is changed bit for bit when it is off. Only opponents are floored.
+After the flop the opponent's range is pruned first, then floored, and the solve takes it whole.
+The floor is in three places:
+- the heads-up agent: `--range-floor F`, at every street and at the preflop search's root;
+- the table preflop search, at its root;
+- the six-max primitive for S4: `table::RangeFloor`, `replay_with`, `ranges_at_with`.
+
+Nothing was played with a floor on (Kevin's rule of 2 Dec 2026).
+
+**The lab count** (`search table-ranges`). The file was the free check's k10 index file I. There
+were 2,000 hands per bot: one seat a bot, five the blueprint, every range replayed with the
+blueprint as the model.
+- Off-model bots: the real hand was at weight 0 in 26% to 47% of looks and out of the solve in
+  51% to 80%. The figures by bot: random, minraise, raise, call and mixed, across the flop, the
+  turn and the river.
+- `tag`: 0% to 1.4% at 0 and 3% to 6% out of the solve.
+- The blueprint as the control: 0% at 0 and 0.3% to 0.8% out of the solve.
+- With any floor (0.5%, 2% or 5%): 0 at weight 0, and 0 out of the solve.
+
+**The floor's cost is solve time.** On pots of two, the opponent's combos go from a median of 277
+to 1,128 on the turn. Solves take 1.75 times as long over all spots on the turn (2.7 times at the
+median spot) and 2.3 times on the river. The longest floored turn was 8.5 s against 6.4 s, on 4
+threads. The effect on strength is unknown, and the floor stays off until judged.
+
+**The Slumbot count** needs Phase 6's 512M heads-up file (not in this container) and a replay of
+`phase7_slumbot`'s 42,000 hands, which carry Slumbot's cards. The note is in the write-up.
 
 ## Research notes (paraphrased, with sources)
 

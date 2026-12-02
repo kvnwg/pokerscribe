@@ -10,6 +10,8 @@
 //! search pair    --strategy F --deals N --seed S [--rescale K] [--threads T] [--out FILE]
 //! search bench   --strategy F --hands N --seed S [--threads T] [--rescale K] [--out FILE]
 //! search ranges  --strategy F --hands N --seed S [--out FILE]
+//! search table-ranges --strategy F [--hands N] [--seed S] [--bots B1,B2,...] [--floors F1,F2,...]
+//!                [--prune P] [--spots K] [--threads T] [--out FILE]   (a table blueprint's range check)
 //! search trees   [--stack-bb B] [--menu standard]     (tree sizes, for the 200bb estimate)
 //! search scale   --strategy F --hands N --seed S [--spots K] (the same solves on 1, 2, 4 threads)
 //! search serve   --strategy F [--agent search|blueprint] [--leaf FILE] [--threads T]
@@ -32,7 +34,9 @@
 //! allin|075|standard`, `--leaf-choice opponent|both` (who picks at the flop's leaves; both
 //! needs 16-lane tables), `--play average|final` (the strategy a solve plays) and
 //! `--leaf-values f32|f16` (how the leaf tables are held: as the file holds them, or rounded
-//! to 16-bit floats, half the memory; f32 by default); and `--preflop on` (search the rest of
+//! to 16-bit floats, half the memory; f32 by default), `--range-floor F|off` (a floor on the
+//! opponent's range, `search::floor`: F a share such as 0.005, off by default); and
+//! `--preflop on` (search the rest of
 //! the preflop after an opponent's off-menu raise, off by default; it needs the preflop leaf
 //! tables, `<strategy file>.pfleaf`) with `--preflop-trigger`, `--preflop-target` and
 //! `--preflop-iterations`. They also take `--leaf FILE`, the turn leaf tables (by default
@@ -78,6 +82,17 @@
 //! trainer"): the config is a `search::leaf_job::JobConfig` in JSON, the parts and the
 //! table file are written in the checkpoint directory, SIGTERM stops it with exit code 75,
 //! and it exits with 0 once the table file is written.
+//!
+//! `table-ranges` is the range check on a table blueprint (`search::range_check`; ROADMAP 4.1
+//! item 3): `--hands` hands (default 1,000) per bot, one seat each of the `--bots` (arena
+//! bots, or `blueprint` as a control; by default random, minraise, raise, call, tag, mixed
+//! and blueprint) against the blueprint in the others, the same deals for each bot. It
+//! reports, by street and for the bot's seat and the blueprint's, how often a seat's real
+//! hand is at weight 0 or out of the solve in the ranges replayed from the betting, with no
+//! floor and with each of `--floors` (default 0.005,0.02,0.05) at `--prune` (default the
+//! search's, 0.001). With `--spots K` (0 by default) it also times two-player turn and river
+//! solves on up to K pots of two per bot and street, with each setting (the search's
+//! defaults, the turn on `--threads` threads; no leaf tables).
 //!
 //! `netfile` writes an untrained value network (random weights, `valuenet::Net::random`) for
 //! timing the agent with a network before one is trained. `valuedata` is Phase 9's data job
@@ -281,6 +296,18 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     if let Some(v) = opts.get("leaf-source") {
         s.leaf_source = search::LeafSource::named(v).expect("--leaf-source tables, fnet or tnet");
     }
+    match opts.get("range-floor").map(String::as_str) {
+        None | Some("off") => {}
+        Some(f) => {
+            let share: f64 = f.parse().unwrap_or_else(|_| {
+                panic!("--range-floor {f}: a share of the range (0.005 for 0.5%) or off")
+            });
+            if let Err(e) = search::floor::check(share) {
+                panic!("--range-floor {f}: {e}");
+            }
+            s.range_floor = Some(share);
+        }
+    }
     // Unknown options are not refused, so a misspelt preflop switch would leave the preflop
     // search off without a word: those are refused here.
     const PREFLOP: [&str; 4] = [
@@ -325,6 +352,7 @@ fn main() {
         "compare" => compare(&rest),
         "bench" => bench(&opts),
         "ranges" => ranges(&opts),
+        "table-ranges" => table_ranges(&opts),
         "trees" => trees(&opts),
         "scale" => scale(&opts),
         "serve" => serve(&opts),
@@ -756,6 +784,7 @@ fn serve(opts: &HashMap<String, String>) {
             "leaf_choice": settings.leaf_choice.name(),
             "method": search::runs::method_json(settings.method),
             "precision": settings.precision.name(),
+            "range_floor": settings.range_floor,
             "play": format!("{:?}", settings.play).to_lowercase()});
         let mut a = SearchAgent::new(Arc::clone(&bp), Some(Arc::new(tables)), settings);
         a.keep_records = true;
@@ -896,6 +925,105 @@ fn ranges(opts: &HashMap<String, String>) {
     println!("{text}");
     if let Some(path) = opts.get("out") {
         std::fs::write(path, text).expect("the report saves");
+    }
+}
+
+/// `search table-ranges`: the range check on a table blueprint (`search::range_check`).
+fn table_ranges(opts: &HashMap<String, String>) {
+    use search::range_check::{self, Check, Count, STREETS};
+    let strategy = PathBuf::from(need(opts, "strategy"));
+    global_threads(opts.get("threads").and_then(|t| t.parse().ok()));
+    let list = |k: &str, default: &str| -> Vec<String> {
+        opts.get(k)
+            .map(String::as_str)
+            .unwrap_or(default)
+            .split(',')
+            .map(str::to_string)
+            .collect()
+    };
+    let floors: Vec<f64> = list("floors", "0.005,0.02,0.05")
+        .iter()
+        .map(|x| {
+            let f: f64 = x.parse().unwrap_or(f64::NAN);
+            search::floor::check(f).unwrap_or_else(|e| panic!("--floors: {e}"));
+            f
+        })
+        .collect();
+    let check = Check {
+        hands: get(opts, "hands", 1_000),
+        seed: get(opts, "seed", 1),
+        floors,
+        prune: get(opts, "prune", Settings::default().prune),
+        spots: get(opts, "spots", 0),
+    };
+    let bp = Arc::new(
+        blueprint::TableBlueprint::open(&strategy, tables(opts).as_deref(), load_option(opts))
+            .unwrap_or_else(|e| panic!("{}: {e}", strategy.display())),
+    );
+    let seated = blueprint::seat::answering_agent("blueprint", Arc::clone(&bp));
+    let bots = list("bots", "random,minraise,raise,call,tag,mixed,blueprint");
+    let settings_names: Vec<String> = std::iter::once("none".to_string())
+        .chain(check.floors.iter().map(|f| f.to_string()))
+        .collect();
+    let one = |n: &Count| {
+        let looks = n.looks.max(1) as f64;
+        json!({"looks": n.looks, "zero": n.zero as f64 / looks,
+               "out_of_solve": n.out_of_solve as f64 / looks,
+               "mean_weight_below": n.weight_below / looks})
+    };
+    let mut report = Vec::new();
+    for name in &bots {
+        let bot = if name == "blueprint" {
+            seated.clone()
+        } else {
+            arena::bots::builtin(name).unwrap_or_else(|| panic!("--bots: no bot {name:?}"))
+        };
+        let t0 = Instant::now();
+        let r = range_check::run(&bp, &seated, &bot, &check);
+        let mut kinds = serde_json::Map::new();
+        for (kind, label) in ["bot_seat", "blueprint_seats"].into_iter().enumerate() {
+            let mut streets = serde_json::Map::new();
+            for (k, street) in STREETS.into_iter().enumerate() {
+                let mut by = serde_json::Map::new();
+                for (j, s) in settings_names.iter().enumerate() {
+                    by.insert(s.clone(), one(&r.counts[kind][k][j]));
+                }
+                streets.insert(street_name(street).into(), by.into());
+            }
+            kinds.insert(label.into(), streets.into());
+        }
+        let mut timings = serde_json::Map::new();
+        for (k, spots) in r.spots.iter().enumerate() {
+            let mut rows = Vec::new();
+            for spot in spots {
+                let mut row = serde_json::Map::new();
+                row.insert("hand".into(), json!(spot.hand));
+                for (j, s) in settings_names.iter().enumerate() {
+                    let share = (j > 0).then(|| check.floors[j - 1]);
+                    let settings = Settings {
+                        prune: check.prune,
+                        turn_threads: rayon::current_num_threads(),
+                        ..Settings::default()
+                    };
+                    let t = range_check::time_spot(&*bp, spot, share, &settings)
+                        .unwrap_or_else(|e| panic!("hand {}: {}", spot.hand, e.0));
+                    row.insert(s.clone(), json!(t));
+                }
+                rows.push(serde_json::Value::Object(row));
+            }
+            timings.insert(["turn", "river"][k].into(), rows.into());
+        }
+        let line = json!({"bot": r.bot, "hands": check.hands, "seed": check.seed,
+                          "prune": check.prune, "seats": kinds, "timings": timings,
+                          "seconds": t0.elapsed().as_secs_f64()});
+        eprintln!("{}: {:.1} s", r.bot, t0.elapsed().as_secs_f64());
+        report.push(line);
+    }
+    let text = serde_json::to_string_pretty(&json!({"strategy": strategy, "bots": report}))
+        .expect("the report is JSON");
+    println!("{text}");
+    if let Some(path) = opts.get("out") {
+        write_text(Path::new(path), &text);
     }
 }
 
