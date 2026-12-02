@@ -95,7 +95,19 @@ and training settings (the free check's), differing only in the spec's `limp`: *
 tree, Mark 3's: a limp by any seat but the small blind is read as the 2.5bb open), **L** (full
 limps), **F** (`first_in`) and **M** (`merged`). S trained 64M iterations in one session:
 14,106 CPU seconds (3.92 core-hours, 1.7 GB at its peak). L, F and M trained to the same CPU
-seconds (two sessions to 16M, then one to the matched count): MATCHED_TABLE
+seconds (two sessions to 16M, then one to the matched count):
+
+| Agent | `limp` | Iterations | CPU seconds | vs S | Sessions (CPU s) | Peak memory | File (k10) | Information sets visited |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
+| S | `small_blind` | 64M | 14,106 | 1.000 | one (wall 3,734 s) | 1.72 GB | 0.32 GB | 11.8M of 75.5M (15.7%) |
+| L | `everyone` | 47M | 15,517 | 1.100 | 2,135 + 2,451 + 10,931 | 9.88 GB | 2.35 GB | 38.4M of 549.8M (7.0%) |
+| F | `first_in` | 47M | 13,782 | 0.977 | 2,077 + 2,434 + 9,271 | 3.82 GB | 0.69 GB | 21.4M of 162.7M (13.2%) |
+| M | `merged` | 45M | 14,653 | 1.039 | 2,150 + 2,528 + 9,976 | 5.77 GB | 0.93 GB | 31.5M of 213.1M (14.8%) |
+
+L's last session ran slower an iteration than its 8M to 16M session (the estimate the rule uses),
+so it ended 10% over S, outside the 5% tolerance; as pre-registered it is reported as is. The
+excess favours L. Builds and a size count ran beside some sessions (a few minutes in all), which
+slows wall time, not CPU seconds.
 
 - **E1, the training tables**: `limp_alternatives/limp_tables.py`, tools/compare.py's paired
   duplicate comparison (replayed 6 times, 100bb), each of L, F and M against S at the seven
