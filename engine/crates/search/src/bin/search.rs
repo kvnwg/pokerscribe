@@ -255,6 +255,9 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     if let Some(v) = opts.get("leaf-values") {
         s.leaf_values = LeafValues::named(v).expect("--leaf-values f32 or f16");
     }
+    if let Some(p) = opts.get("precision") {
+        s.precision = subgame::Precision::named(p).expect("--precision f64 or f32");
+    }
     if let Some(m) = opts.get("method") {
         s.method = subgame::Method::named(m).unwrap_or_else(|e| panic!("--method: {e}"));
     }
@@ -740,6 +743,7 @@ fn serve(opts: &HashMap<String, String>) {
             "turn_threads": settings.turn_threads, "flop_parallel": settings.flop_parallel,
             "leaf_choice": settings.leaf_choice.name(),
             "method": search::runs::method_json(settings.method),
+            "precision": settings.precision.name(),
             "play": format!("{:?}", settings.play).to_lowercase()});
         let mut a = SearchAgent::new(Arc::clone(&bp), Some(Arc::new(tables)), settings);
         a.keep_records = true;

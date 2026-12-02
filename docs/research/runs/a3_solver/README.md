@@ -30,9 +30,11 @@ here through `CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=
    - warm starts, each way of starting, on the answer keys after a change of IP's sizes
      and after an added size, and on the search's turn spots.
 3. `summary.py`: the tables of the write-up from `results/`.
+4. `memory.sh` (same `A3` and `SPOTS`): the peak memory of one solve with f64 and with f32
+   storage, two rounds, in `results/memory.tsv`.
 
 ## Results
 
-`results/`: every file `measure.sh` wrote. In each, `fingerprint` is FNV-1a over every bit
+`results/`: every file `measure.sh` and `memory.sh` wrote. In each, `fingerprint` is FNV-1a over every bit
 of the answer (iterations, exploitability, values, trace, every probability), and NashConv
 is twice the exploitability (two players, zero-sum).

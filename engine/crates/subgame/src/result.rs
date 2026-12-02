@@ -367,6 +367,10 @@ fn header(game: &Game, info: &SolveInfo, n_nodes: usize) -> String {
             .expect("the checks block is an object")
             .remove("oop_value_bounds");
     }
+    // f32 storage (A3(a)) is named only when it is on: the default header is as it was.
+    if config.precision != crate::cfr::Precision::F64 {
+        header["solver"]["settings"]["precision"] = serde_json::json!(config.precision.name());
+    }
     // Keys in the order of the format's example, whatever order the JSON map keeps.
     let mut out = String::new();
     write_ordered(

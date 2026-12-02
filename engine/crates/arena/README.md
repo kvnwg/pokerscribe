@@ -200,8 +200,12 @@ per seat: against a lone opponent winning 10 bb/100 it shows -2.
 
 **Seeds.** Every random number comes from the match seed: the cards of deal `d` (shuffled
 by nlhe's `Deal::from_seed`), each seat's private number for each hand, and the boards drawn
-for the all-in equity. Deals are added up in fixed blocks of 32 and the blocks merged in
-order, so the result does not depend on the number of threads, to the last bit.
+for the all-in equity. Deals are added up in fixed blocks of 32 (`block` in the config) and
+the blocks merged in order, so the result does not depend on the number of threads, to the
+last bit. A thread plays one block at a time, so a match keeps at most `deals / block`
+threads busy: agents that each play on one thread in a short match want a smaller block
+(Phase 9's harvest plays one deal a block). Another block plays the same hands; the sums
+differ only in their last bits.
 
 ## Luck reduction
 
@@ -462,7 +466,7 @@ a later build).
 | Field | What |
 | --- | --- |
 | `format` | `"pokerscribe-arena/1"` |
-| `config` | The settings: `lineup`, `stack`, `small_blind`, `big_blind`, `ante`, `deals`, `seed`, `duplicate`, `all_in_equity`, `max_runouts`, `shared_randomness`, `threads`, `aivat` (`null`, or its `boards` and `facing`); with a rake `rake` (`percent`, `cap_bb`, `no_flop_no_drop`), with per-seat stacks `stacks` (`{"seats": [...]}` or `{"drawn": [...]}`, in chips) |
+| `config` | The settings: `lineup`, `stack`, `small_blind`, `big_blind`, `ante`, `deals`, `seed`, `duplicate`, `all_in_equity`, `max_runouts`, `shared_randomness`, `threads`, `aivat` (`null`, or its `boards` and `facing`); with a rake `rake` (`percent`, `cap_bb`, `no_flop_no_drop`), with per-seat stacks `stacks` (`{"seats": [...]}` or `{"drawn": [...]}`, in chips); `block` when it isn't 32 |
 | `scoring` | The scorer's name, such as `"all-in equity (at most 10000 boards)"` |
 | `aivat_scoring` | AIVAT's settings in words, or `null` without AIVAT |
 | `agents` | The agents' names; the lineup holds indexes into this list |
@@ -535,6 +539,7 @@ cargo clippy -p arena --all-targets
 | `duplicate_and_all_in_equity_cut_the_standard_error` | tag-loose against tag over the same number of hands: the SE is at least 1.6 times smaller heads-up (measured 2.08) and 1.3 times at six-max (1.90), the report's own `plain_se` agrees with the plain run, and both runs measure the same win rate |
 | `all_in_equity_alone_cuts_the_standard_error_and_keeps_the_mean` | raise against random in plain play: 15% of hands adjusted, SE 32.4 to 23.6, same win rate |
 | `the_same_seed_gives_the_same_result` | Twice the same; 1, 2 and 3 threads the same to the last bit; another seed differs; a longer match starts with the same deals |
+| `the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits` | Blocks of 1, 5, 32 and 100 deals: every hand's row the same to the bit, the figures (AIVAT too) within 1e-9; for each block 1 and 3 threads the same to the bit; the default left out of the JSON, another read back; a block of 0 refused |
 | `heads_up_duplicate_plays_each_deal_twice_with_the_seats_swapped`, `six_max_duplicate_seats_b_in_every_seat_in_turn`, `any_mix_of_agents_visits_every_seat`, `plain_play_moves_the_lineup_one_seat_a_deal` | Who sat where with which cards, hand by hand |
 | `the_report_adds_up`, `the_report_saves_to_json_and_loads_back`, `bad_settings_are_refused` | Counts, seat names, seats averaging to the overall result, the JSON fields, refused settings |
 | `an_illegal_action_becomes_a_check_or_a_fold_and_is_counted`, `the_test_bots_only_make_legal_actions` | An always-illegal player scores exactly as `fold` does; the eight bots never return an illegal action, at 3 and 100 big blinds |

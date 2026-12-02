@@ -4362,6 +4362,39 @@ not with B0, so a pass promotes nothing past B0; on the held-out tables they mea
 longer training or post-processing narrows the 1,024M file's gap there (`CHECKS.md`, "What a
 pass is").
 
+### The checks' free small version and opponent coverage (2 Dec 2026, $0)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, a free small version on the tuning tables and bets off the menu, and each
+gate condition's opponent coverage. Kevin approved both checks (caps $4.40 and $2.85) on
+condition that this looks right, and Manager Fred said go. Gated by the quota check, whose
+binding limit is the global one, 72 vCPUs (C4A's went to 136 on 2 Dec; the global one did
+not): Check 1 once Slumbot's machine is gone, beside Stage 1; the variance run after Stage 1;
+Check 2 when there is room (`LAUNCH_CHECKS.md`). Both added to `runs/phase8/CHECKS.md`; nothing
+in the pre-registration changed.
+
+Coverage, in short: the arena meets only copies of the 1,024M file (bets on the menu), the
+held-out tables nine rule-bot styles that bet off the menu but don't exploit, BR6 the worst case
+inside the abstract game. Nothing in the checks measures exploitation through bets off the menu,
+the gap G4's diagnosis found.
+
+The free version: the held-out tables' comparison as the job runs it, but on the seven tuning
+tables, 3,000 hands each, seed 14991, with the small `six-lean` files (10 buckets) and every
+decision read by `Strategy.reading` (`runs/phase8/checks_free/`; the binding patch updated for
+F0 beside G4's, `g4_diagnosis/reading_binding_after_f0.patch`). About 20 minutes on 4 cores
+here.
+
+| Analogue | Pooled, 21,000 hands | Tables ahead | Off the tree: base, candidate |
+| --- | ---: | ---: | ---: |
+| Check 1: 8M against 2M | +40.17 ± 5.17 (z +7.77) | 7 of 7 (z +1.19 to +4.11) | 8.2%, 3.6% |
+| Check 2: 2M purified against 2M | +27.58 ± 5.01 (z +5.51) | 6 of 7 (`nits` -10.43 ± 5.51, z -1.89) | 6.9%, 4.6% |
+
+Nothing systematic (no reversal across tables, at most 0.13% of decisions unreadable); neither
+candidate is off the tree more than the base at any table (90% to 100% of the off-tree
+decisions follow a raise read as all in). The one table behind, purification at `nits`, is not
+clear at 2.5 and is to watch in Check 2's results. These files are far from Mark 3; the run
+says the comparison and the reading work as intended, not how large the checks' effects are.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
@@ -4703,6 +4736,152 @@ bin raise sizes, all in the small blind's opening size: every bot opens to 3 or 
 the third of four menu sizes, and one size number can't single it out (the plan's risk 4).
 The fix is a number per menu size at L1 and L2, a later build.
 
+## A1: the release build profile (1 Dec 2026)
+
+Item A1 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026. Built and measured here
+(this container: 4 vCPU, Intel Xeon at 2.1 GHz, 15 GB, rustc 1.97.0), at $0. Nothing was
+launched on Google Cloud. B0, the gates and the rules are unchanged. Scripts and raw outputs:
+`runs/a1_build/`.
+
+**What changed.** `engine/Cargo.toml` gets a release profile, which every release build uses:
+the cloud trainer (`tools/cloud/vm/startup.sh` builds on the machine with `cargo build
+--release`), the app's `subgame-solve` and the Python module (`setup_mac.sh`), and `cargo test
+--release` in CI:
+
+```toml
+[profile.release]
+lto = "fat"
+codegen-units = 1
+```
+
+No `target-cpu` is set anywhere (below, "CPU flags").
+
+### Same play, bit for bit
+
+Three builds of the same commit were compared: the default profile (**base**), the new profile
+(**LTO**), and the new profile with `RUSTFLAGS="-C target-cpu=native"` (**LTO+native**, this
+machine's AVX-512). Every output below is the same in all three, to the last bit or byte, once
+the fields that are times are left out (`runs/a1_build/outputs.sh`, `outputs2.sh`,
+`search.sh`):
+
+| Output | Fixed seed or input | How compared |
+| --- | --- | --- |
+| `subgame`: the 40 answer-key spots, solved to 0.2% on 4 threads | the spots | a fingerprint of every bit of each answer (iterations, exploitability, values, trace, every probability): `examples/fingerprint.rs`, new here |
+| `subgame-solve`: the 40 RESULT files | the spots | the files, `elapsed_s` and `created` left out |
+| `subgame`: five search-like timing spots (`runs/phase9/measure`), to 2% on 4 threads | seeds 5, 6, 11 to 13 | fingerprints |
+| `abstraction-build`: 10-bucket tables | seed 1 | sha256 of `river.abs`, `turn.abs`, `flop.abs` |
+| `blueprint train`: 20bb, standard menu, 10 buckets, 3M iterations on 1 thread | seed 1 | sha256 of the checkpoint (every regret and sum); the strategy file's probabilities and header (`train_seconds` left out) |
+| `blueprint lbr`: `fcpa14`, 2,000 hands against that file | seed 5 | the result line |
+| `arena`: tag against tag-loose, random and raise (20,000 deals), six-max (5,000) | seeds 11, 12 | the JSON reports |
+| `search leaf`: leaf tables of that blueprint, 2M deals, 16 lanes | seed 7 | sha256 of the table file |
+| `search match`: search (both picking) against the blueprint, 40 deals | seed 7101 | the JSON report |
+
+The strategy files themselves differ byte for byte, because their header records
+`train_seconds` (a shorter number shifts every byte after it, and the file's checksum covers
+the header); their probabilities and the rest of the header are identical, and so is the
+checkpoint.
+
+**Why it holds.** Rust never fuses, reorders or reassociates floating-point operations on its
+own, at any optimization level or CPU target: LTO and `target-cpu` change inlining, code
+layout and the instructions chosen, not the arithmetic. There is no CPU-dependent code
+(`target_feature`, `is_x86_feature_detected`, `mul_add`) in the engine.
+
+**The tests** pass with the new profile: `cargo test --release` in `engine/`, the golden runs
+of `cfr/tests/golden.rs` and every pinned fingerprint and hash among them (the CI check runs
+them on the pull request).
+
+**On ARM too.** The engine cross-builds for `aarch64-unknown-linux-gnu` with the new profile,
+generic and with `-C target-cpu=neoverse-v2` (the C4A's core); both binaries, run under qemu
+(`QEMU_CPU=max`, which has SVE2), give the 40 answer-key fingerprints of the x86 builds, bit
+for bit. So the profile, and that CPU flag, keep the cloud's play the same as here.
+
+**Checked again on today's main.** After this branch was rebased onto main of 1 Dec 2026
+(`df5aff4`, with Phase 10's rake), base and LTO give the same fingerprints on the 40
+answer-key spots and on seven of the search's timing spots at its own settings (4 turn spots
+to 2% on 4 threads, 3 river spots to 0.5% on 1 thread): 47 of 47.
+
+### Speed
+
+Six rounds on the otherwise idle machine, in ABBA order (base, LTO, LTO+native, LTO+native,
+LTO, base). Each figure is the mean of a build's two rounds; "x" is how many times faster than
+base. Every bench is in `runs/a1_build/speed.sh`; the raw lines are `results/speed.jsonl`
+(`summary.py` prints the full table).
+
+| What | Measure | base | LTO | LTO x | LTO+native x |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `subgame`: the 40 answer-key spots to 0.2%, 4 threads (median of 3 solves each) | the 30 river spots, total ms | 105 | 69 | **1.52** | 1.22 |
+| | the 10 turn spots, total ms | 2,399 | 2,072 | **1.16** | 1.15 |
+| `subgame`: the search's turn spots (200bb, to 2%, 4 threads) | `turn_s1`, ms | 17,139 | 14,212 | **1.21** | 1.14 |
+| | `turn_s2p` | 8,067 | 6,794 | **1.19** | 1.19 |
+| | `turn_s4` | 6,839 | 5,501 | **1.24** | 1.13 |
+| | `turn_s5` | 3,356 | 2,567 | **1.31** | 1.26 |
+| `subgame`: the search's river spots (to 0.5%, 1 thread) | `river_s11`, `s12`, `s13`, ms | 207, 134, 55 | 148, 98, 38 | **1.40, 1.38, 1.45** | 1.13, 0.91, 1.13 |
+| `blueprint bench` (200bb, rich menu, 200 buckets) | iterations a second, 1 thread | 3,665 | 4,060 | **1.11** | 1.08 |
+| | 4 threads | 10,716 | 12,509 | **1.17** | 1.29 |
+| `arena`: tag against tag-loose, 4 threads | hands a second, with AIVAT | 156,136 | 160,661 | **1.03** | 1.03 |
+| | without AIVAT | 2,963,102 | 3,188,098 | **1.08** | 0.98 |
+| `search bench`: the 20bb blueprint above, 60 hands, 4 threads | the whole bench, s | 85.0 | 71.8 | **1.18** | 1.12 |
+| | flop solve p50, p95 | 617, 875 ms | 562, 804 ms | **1.10, 1.09** | 1.08, 1.12 |
+| | turn solve p50, p95 | 2,833, 7,034 ms | 2,391, 5,938 ms | **1.18, 1.18** | 1.11, 1.12 |
+| | river solve p50, p95 | 55, 88 ms | 38, 66 ms | **1.44, 1.34** | 1.30, 1.09 |
+
+- **Every bench is faster with LTO**, and LTO's two rounds are both faster than base's two
+  rounds on every line. The solvers gain most: river solves 1.4 to 1.5 times, turn solves
+  1.16 to 1.31 times, the search's whole bench 1.18 times (its turn p95, the figure Phase
+  8b's 10 s limit is about, 7.0 s to 5.9 s). Training gains 1.11 times on 1 thread; the arena
+  little (its time is in the bots and AIVAT, not in the engine's loops).
+- **Noise.** A build's two rounds agree within 6% on every line but three: the river spots
+  (whole solves of 1 to 7 ms, up to 30% apart), and 4-thread training (base's first round,
+  9,455 a second, was low: on the second rounds alone LTO is 1.06 times base, 12,643 against
+  11,977).
+
+### CPU flags
+
+- **Not set.** `target-cpu` is not in `Cargo.toml` or a `.cargo/config.toml`. A flag there
+  would apply to every build, the Python module's abi3 wheel included (one wheel for Python
+  3.10 and later, `cp310-abi3`, which must run on any machine of its architecture), and a
+  binary built with `native` on one machine can crash with an illegal instruction on another.
+  The wheel builds with the new profile (`pip wheel ./engine/crates/py`, 71 s here) and
+  imports.
+- **x86 (measured here).** `-C target-cpu=native` (AVX-512 on this Xeon) is slower than
+  plain LTO on 16 of the 20 lines, as much as 0.91 against 1.38 times base on `river_s12`,
+  level on two (`turn_s2p`, the arena with AIVAT), and faster on two: 4-thread training (1.29
+  against 1.17, the noisiest line) and the flop's p95 (1.12 against 1.09). Why was not looked
+  into. So no flag on x86.
+- **The cloud (C4A, Neoverse-V2).** Not measured: no ARM machine at $0. The build is safe
+  (above: it builds, and plays bit for bit under qemu). The cloud builds the trainer on the
+  machine itself, so `-C target-cpu=neoverse-v2` there would be safe for the trainer, but its
+  gain is unknown. Next to x86, two reasons to expect little: `aarch64-unknown-linux-gnu`
+  already assumes NEON (128-bit, as wide as the V2's SVE2 vectors), and it already uses the
+  large-system atomics through outline calls (`+outline-atomics`). To find out, a bench pair
+  inside the next cloud job (a few minutes on the machine already paid for): `blueprint
+  bench` and `search bench` from two builds, with and without the flag, in ABBA order.
+  `runs/a1_build/README.md` has the commands.
+- **Kevin's Mac (M3).** Not measured. `aarch64-apple-darwin` already targets the Apple M1 by
+  default, so `apple-m3` adds little that the code would use (rustc accepts the name). The
+  Mac builds on itself (`setup_mac.sh`), so `RUSTFLAGS="-C target-cpu=native"` there is safe
+  for `subgame-solve`, but not for a wheel meant for other Macs.
+
+### Build times
+
+The new profile makes builds longer, not play slower (`runs/a1_build/results/build_times.md`):
+
+- **CI's Rust job** (`cargo test --release`, a 20-minute limit): on main before, 8 min 5 s
+  and 11 min 7 s (building 1 min 50 s, the tests 6 to 9 min); on this branch, 15 min 19 s
+  (building 5 min 57 s, the tests 9 min 21 s). Main's cache won't win it back: here, building
+  the workspace's crates again with the dependencies already built takes 284 s, against
+  292 s from nothing (the default profile: 101 s and 121 s). So expect 12 to 15 minutes a
+  run, inside the limit with less room than before. The cache key now hashes
+  `engine/Cargo.toml` as well as `Cargo.lock`, so main saves a cache built with the profile
+  (without it, the old cache would keep hitting and every crate would be built every run).
+- **CI's Python job**: building the engine (the module, `subgame-solve`, `valuenet`) takes
+  62 to 63 s against 43 to 59 s; the tests took 14.5 to 15 minutes, within main's 13.5 to
+  21.
+- **Not done: thin LTO for CI.** IDEAS.md said thin LTO would be enough for CI. CI still
+  fits its limit with fat LTO, and with thin LTO it would test other binaries than the ones
+  that play (the same play by construction, but not by test), so that is left to Kevin, as
+  is raising the limit, if the job comes close to it.
+
 ## A3: faster subgame solves (1 Dec 2026)
 
 Item A3 of `docs/research/IDEAS.md`, approved by Kevin on 1 Dec 2026, with one condition:
@@ -4769,6 +4948,115 @@ answer-key gate on all 40 spots and gives the same turn answer on 1 thread and o
   papers' gains are at tight targets. Not proposed.
 - **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
   passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
+
+### (a) f32 storage, and the layout under it
+
+**The layout (not a switch).** Each decision node's regrets, strategy sums and predictions,
+and the walk's strategies and action values, are now laid out `[action][combo]` instead of
+`[combo][action]`, so the loops over a node's combos run over contiguous memory and the
+compiler can vectorize them. The additions are the same in the same order: the answers are
+main's bit for bit (the 94 fingerprints of (b)). Speed alone: 1.06 times main on the
+answer-key rivers, 1.02 on the turns, 1.03 on the search's turns, 1.00 on its rivers. No
+hand-written SIMD: `std::simd` is not stable Rust, and intrinsics would mean one code path
+for x86 and another for the Mac's and the cloud's ARM.
+
+**The switch.** `SolveConfig::precision` (`--precision f32` in `subgame-solve` and the
+search) stores the regrets, strategy sums and predictions as f32: read into f64, computed in
+f64, rounded once when written back. The exploitability check and everything else stay f64.
+
+| Spots | Iterations, f64 | f32 | Time, x main: DCFR f32 | DCFR+ f64 | DCFR+ f32 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 30 answer-key rivers, 0.2% | 2,123 | 2,125 | 1.11 | 1.29 | **1.33** |
+| 10 answer-key turns, 0.2% | 1,060 | 1,039 | 1.11 | 1.08 | **1.12** |
+| the search's 4 turn spots, 2% | 344 | 344 | 1.15 | 1.15 | **1.23** |
+| the search's 3 river spots, 0.5% | 388 | 373 | 1.05 | 1.20 | **1.20** |
+
+(Iterations as the solver runs them, DCFR. Time: the mean of two ABBA rounds.)
+
+- **f32 is 1.05 to 1.15 times faster than main** with DCFR (1.03 to 1.12 over the f64 layout),
+  in about the same iterations, every solve at its target. With DCFR+ it is the fastest pair:
+  1.12 to 1.33 times main, 1.23 on the search's turn spots. IDEAS.md guessed 1.3 to 2 times
+  on turn solves; it is less. Only the stored numbers are f32: the arithmetic, and so the
+  width of the vectors, stays f64.
+- **Accuracy.** f32 passes the answer-key gate on all 40 spots with DCFR and DCFR+, and gives
+  the same turn answer on 1 thread and on 4 (`t05`, `tests/answer_keys.rs`). The largest NashConv of an f32 solve with DCFR or DCFR+ is
+  0.398% of the pot on the answer keys (the target, 0.2% exploitability, is 0.4% NashConv).
+- **Memory.** The peak memory of one solve of a search turn spot on 4 threads, the whole
+  process (`examples/methods`, DCFR, `runs/a3_solver/memory.sh`): `turn_s1` 476 MB with
+  f64, 328 MB with f32 (0.69); `turn_s2p` 270 and 188 MB (0.70). A small answer-key turn
+  (`t10`) is 14 and 13 MB. The stored arrays are most of a big solve's memory.
+- **It changes play** (the answers move by f32's rounding, so later decisions differ a
+  little). Off until the no-worse check below passes.
+
+### The no-worse check on the cloud (proposed 1 Dec 2026, not run; cost corrected the same day)
+
+Nothing below is launched without Kevin's go-ahead and cap. Written for Manager Fred.
+
+**What is judged.** The switches that change play (A3(b)'s update rule, A3(a)'s f32 storage)
+give the same exploitability targets here, but not the same strategies, so the search agent
+that uses them plays differently. Kevin's no-worse bar (CLAUDE.md, 29 Nov 2026) decides
+whether one may become the default: a change that only saves time must not lose more than
+2.0 bb/100 at 2.5 SE, LBR must not win more against it, and both must repeat on fresh seeds.
+The layout is not judged: the same answers bit for bit (the 94 fingerprints above).
+
+**The candidate.** C's turn and river solves use DCFR+ (`dcfr+`) with f32 storage, the
+fastest pair here: 1.23 times main on the search's turn spots, 1.20 on its river spots, 1.12
+and 1.33 on the answer-key turns and rivers (above). PCFR+ and PDCFR+ are slower at the
+search's targets and are not proposed. One candidate, not one per switch, to keep the cost
+down: if it passes, the pair can become the default; if it fails, each is checked alone at
+the same price.
+
+**The design** is PR #60's Part B (the f16 check), with side B's settings changed:
+
+- **The agents**: C is the gate agent (Phase 7, 512M-iteration 200bb blueprint, 16 lanes)
+  with `--b-method dcfr+ --b-precision f32` (its turn and river solves); G is the gate agent.
+  C plays G heads-up on duplicate deals with shared randomness, scored on all-in equity and
+  read on AIVAT as the gate was (the plain figure when AIVAT is missing; both reported).
+- **The size**: a pilot of 2,000 deals on seed 6901 gives the sd a deal. N = (3.34 x sd /
+  2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000. Chunks of 2,000,
+  chunk k on seed 6910 + k.
+- **It passes if x - 2.5 SE > -2.0 bb/100**, then must repeat on fresh seeds (chunk k on
+  6950 + k).
+- **LBR**: `fcpa14` and `b56_14` against C, 10 x 1,000 hands each on the gate run's LBR
+  seeds (7301 to 7310, 7401 to 7410), paired with the gate run's LBR against the gate agent.
+  C fails if LBR wins more against it at z +2.5 or more on either setting.
+- **Timing**: C's bench on seed 7581, next to the gate run's: the turn's decision p50, p95 and
+  max (the number Phase 8b's 10 s limit cares about), and one chunk of C against the
+  blueprint (seed 6991) for its memory alone.
+- **Seeds**: 6901, 6911 to 6925, 6951 to 6965 and 6991 appear nowhere in the repo's code,
+  configs or plans on main (checked 1 Dec 2026, and on the eleven open pull requests' branches).
+
+**What it needs first ($0, here)**: a general `no_worse` step in the checks job
+(`tools/slumbot/job.py`). It is built and tested in PR #106, with this check pre-registered
+there as a slot (`runs/a3_solver/no_worse_slot.json`).
+
+**Cost, corrected the same day.** The first estimate here (N of 4,000 to 8,000 deals, $5.7
+to $10.4, cap $12) used PR #60's sd of 21 bb/100 a deal, a 20bb figure, and is withdrawn.
+The Phase 7 checks run measured this design at 200bb, on f16 ("Phase 7: the bundled checks
+run, the result"):
+
+- f16's pilot: sd 296 a deal on AIVAT, so N = (3.34 x 296 / 2.0)^2, about 245,000 deals.
+  Its 9 chunks (18,000 deals): sd 193, about 104,000 deals. Nothing suggests C's sd is
+  smaller: any change of strategy makes the two searchers' actions part ways.
+- So N is the 30,000-deal cap. There the SE is about 193 / sqrt(30,000) = 1.1 bb/100, and C
+  passes only if it measures above 2.5 x 1.1 - 2.0 = +0.8.
+- If C is exactly as good as G, it passes the match about 24% of the time, and the match and
+  its repeat about 6%. If C is truly +1 bb/100 better, it passes the match about 58% of the
+  time.
+- Times, from that run: a chunk of 2,000 deals took 0.59 h, the pilot 0.69 h, and the
+  reproduction (which the job always plays first, and which the first estimate left out)
+  0.32 h. The run cost $25.64 for 14.8 h, so $1.73 an hour all in.
+- Total: fixed parts about 3.3 h, the match 8.8 h. That is about 12 h and $21 without the
+  repeat, and 21 h and $36 with it.
+- A check with 80% power if C is as good as G needs N = (3.34 x 193 / 2.0)^2, about 104,000
+  deals for each match: about 30 h each, over $100 with the repeat.
+
+Not proposed as planned. Options for Kevin, through Manager Fred:
+1. Keep DCFR+ and f32 as off switches and run nothing ($0).
+2. The 30,000-deal run (about $21 to $36), which most likely ends "not shown not worse".
+3. C as a slot of a later run that plays many deals anyway.
+
+The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 
@@ -4852,6 +5140,53 @@ trainer's blueprint files, with shared randomness off or on. Ready to launch, no
 the reports alone (pooling each match's deals, mean and SE gives the deal-by-deal figures
 exactly, checked against the local part's rows); `cloud.json`, `cloud-validation.env.example`
 ($3) and Kevin's brief, `LAUNCH_CLOUD.md`, in `docs/research/runs/variance/`.
+
+## Phase 9: Stage 1's harvest on 8 of 64 threads, a correction (2 Dec 2026)
+
+Stage 1 (`p9-data`) was launched at 21:13 UTC on 1 Dec 2026. Its leaf table parts were reused
+(34 of 34, the table put together in 97 s). Its harvest then took 13 to 15 minutes a 250-deal
+chunk, about 13.7 on average: 5.5 h for the 24 chunks where the plan and the brief said 0.8 h.
+Manager Fred asked for the cause at $0; the run was not touched.
+
+**The cause.** The arena plays a match in fixed blocks of 32 deals, so that its sums don't
+depend on the number of threads, and runs the blocks side by side, one block a thread. While it
+harvests, S searches on one thread (`flop_parallel` off, so a chunk is the same bytes on any
+machine), so a 250-deal chunk (8 blocks) kept at most 8 of 64 threads busy. The plan's 0.6 s a
+deal came from Phase 7's match, whose flop solves spread over the idle threads. The pace fits:
+13.7 min x 8 threads / 250 deals is 26 core-seconds a deal, against Phase 7's 0.57 s x 64 = 36
+with the parallel solves' overhead. Nothing harvested is wrong; it was only slow. Measured here
+on 4 threads (the small blueprint, the rehearsal's tables): one chunk of 64 deals (2 blocks) in
+147 s with 1.83 cores busy, and of 128 deals (4 blocks) in 161 s with 3.63.
+
+**A correction to the dry run** (above, "Phase 9: Stage 0 built, and the 20bb dry run"): its
+harvest, "300 deals (4.8 s a deal)", was played in 50-deal chunks, 2 blocks each, so on 2 of
+its 4 threads. The figure is right for that run, but it is not a harvest's speed on 4 threads,
+and the dry run did not catch the problem: I didn't check the brief's 0.8 h against it.
+
+**What follows for Stage 1** (reported to Fred, 2 Dec 2026): the solves are not affected (a
+shard's 512 states are solved side by side on every thread). From launch, at $1.4846 an hour:
+the harvest to about 02:45 UTC (5.5 h); central, at the plan's 40 core-seconds a solve, the data
+job done about 10:20 UTC and the run about 12:35 UTC, 15.4 h and about $23; at 60 core-seconds a
+solve and 3 h of training it reaches the $30 cap. Fred decided: let it run, no stop after the
+harvest; the decision point is the data job's `done`, where Kevin may stop it if less than about
+3.5 h of the cap is left (above about $24.5) and run the training under a small new cap. The
+running Stage 1 keeps the engine it was launched with (a restart reads the bundle in the bucket).
+
+**The fix** (2 Dec 2026, for the harvests to come): the arena's block is now a setting
+(`MatchConfig::block`, 32 by default and left out of the JSON, so every other match is the same
+to the bit: `arena/tests/unchanged.rs`), and a harvest chunk plays one deal a block
+(`valuedata::HARVEST_BLOCK`), so it keeps every thread busy. Tests: another block plays every
+hand the same, to the bit, and the figures within 1e-9, the same on 1 or 3 threads for each
+block (`the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits`); a harvest chunk is
+the same bytes in blocks of 1, 7 and 32 deals on 1, 2 and 3 threads
+(`a_harvest_chunk_is_the_same_bytes_whatever_the_block_and_the_threads`). The old harvest test
+played 20 deals, one block, so it never ran two deals at once; this one does. Measured here after
+the fix, the same 64-deal chunk as above: 75 s with 3.68 of 4 cores busy (147 s and 1.83
+before), the same 793 states. Each chunk still
+ends with its slowest deals, so a 250-deal chunk of S should take about 3 to 6 minutes on 64
+threads, not 1.7. Section 6 of `runs/phase9/README.md` has the new estimates: Stage 1+'s V
+harvest 2.5 to 4 h (planned 2 h, about 8 times that without the fix), Stage 3's river harvest
+about 0.1 to 0.2 h per 1,000 deals.
 
 ## Sequential gates (A2): the proposal (1 Dec 2026)
 

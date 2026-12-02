@@ -73,6 +73,7 @@ fn pin_hash(make: &dyn Fn(&str) -> Game) -> u64 {
                 time_ms: None,
                 threads: 2,
                 method: Default::default(),
+                precision: Default::default(),
             },
             Play::Average,
         ),
