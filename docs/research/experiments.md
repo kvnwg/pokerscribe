@@ -4362,6 +4362,39 @@ not with B0, so a pass promotes nothing past B0; on the held-out tables they mea
 longer training or post-processing narrows the 1,024M file's gap there (`CHECKS.md`, "What a
 pass is").
 
+### The checks' free small version and opponent coverage (2 Dec 2026, $0)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, a free small version on the tuning tables and bets off the menu, and each
+gate condition's opponent coverage. Kevin approved both checks (caps $4.40 and $2.85) on
+condition that this looks right, and Manager Fred said go. Gated by the quota check, whose
+binding limit is the global one, 72 vCPUs (C4A's went to 136 on 2 Dec; the global one did
+not): Check 1 once Slumbot's machine is gone, beside Stage 1; the variance run after Stage 1;
+Check 2 when there is room (`LAUNCH_CHECKS.md`). Both added to `runs/phase8/CHECKS.md`; nothing
+in the pre-registration changed.
+
+Coverage, in short: the arena meets only copies of the 1,024M file (bets on the menu), the
+held-out tables nine rule-bot styles that bet off the menu but don't exploit, BR6 the worst case
+inside the abstract game. Nothing in the checks measures exploitation through bets off the menu,
+the gap G4's diagnosis found.
+
+The free version: the held-out tables' comparison as the job runs it, but on the seven tuning
+tables, 3,000 hands each, seed 14991, with the small `six-lean` files (10 buckets) and every
+decision read by `Strategy.reading` (`runs/phase8/checks_free/`; the binding patch updated for
+F0 beside G4's, `g4_diagnosis/reading_binding_after_f0.patch`). About 20 minutes on 4 cores
+here.
+
+| Analogue | Pooled, 21,000 hands | Tables ahead | Off the tree: base, candidate |
+| --- | ---: | ---: | ---: |
+| Check 1: 8M against 2M | +40.17 ± 5.17 (z +7.77) | 7 of 7 (z +1.19 to +4.11) | 8.2%, 3.6% |
+| Check 2: 2M purified against 2M | +27.58 ± 5.01 (z +5.51) | 6 of 7 (`nits` -10.43 ± 5.51, z -1.89) | 6.9%, 4.6% |
+
+Nothing systematic (no reversal across tables, at most 0.13% of decisions unreadable); neither
+candidate is off the tree more than the base at any table (90% to 100% of the off-tree
+decisions follow a raise read as all in). The one table behind, purification at `nits`, is not
+clear at 2.5 and is to watch in Check 2's results. These files are far from Mark 3; the run
+says the comparison and the reading work as intended, not how large the checks' effects are.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
@@ -5025,6 +5058,40 @@ Not proposed as planned. Options for Kevin, through Manager Fred:
 
 The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
+### The no-worse step in the checks job (1 Dec 2026)
+
+Built here at $0, nothing run on the cloud. `tools/slumbot/job.py` has a general `no_worse` step:
+PR #60's Part B design (the f16 check) for any options, one check a name (`no_worse.NAME`),
+its files named after it (`bench-NAME.json`, `match-NAME-01.json`, `check-NAME.json`, ...).
+H is the gate agent with the check's options. H's bench must show what the options ask for
+(`bench.expect`): `search` ignores an option it doesn't know, so a build without them can't
+pass. H's bench times are put beside the gate agent's bench when the layout check played it.
+`slumbot_gate.py` reads each check again from the raw files. Tests: `tools/slumbot/tests/`
+(a check that passes, one that loses, one that LBR beats more, one on a build that ignores
+`--precision`, names that would clash with another step's files).
+
+A3's check is pre-registered in `runs/a3_solver/no_worse_slot.json`:
+- H is the gate agent with `--method dcfr+ --precision f32`. H's bench is the layout
+  check's (200 hands, seed 7581, 4 threads) and must say `method.family` `dcfr+` and
+  `precision` `f32`.
+- The pilot is 2,000 deals on seed 6901. Then N = (3.34 x sd / 2.0)^2 deals, 4,000 to 30,000
+  in steps of 2,000: chunk k on 6910 + k, the repeat's on 6950 + k.
+- LBR `fcpa14` and `b56_14`: 10 runs of 1,000 hands on the gate run's seeds, paired with
+  its LBR against the gate agent.
+- One chunk against the blueprint (seed 6991), for memory.
+- The bar is Kevin's no-worse bar. No plan, config or code in the repo uses a 69xx seed.
+
+**A regression fixed on the way** (merged on its own as #107). The layout check compares a bench with the gate run's
+and leaves out the fields the gate run's bench lacks (PR #60's three). #102 added `method`
+to the bench, and #103 adds `precision`. Neither was left out, so the next checks run's
+layout check would have stopped the job ("this build doesn't play as the gate run did").
+Both are left out now when the gate run's bench lacks them, and are compared when it has
+them. The fake engine reports them, so the tests fail without the fix (6 of them).
+
+**Not run.** At 200bb, Part B's size runs this check to the 30,000-deal cap, with
+little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
+Kevin's call.
+
 ### (c) Warm starts
 
 **What was built.** `cfr::solve_warm` starts a solve from a strategy σ (`WarmStart`) instead
@@ -5158,6 +5225,53 @@ trainer's blueprint files, with shared randomness off or on. Ready to launch, no
 the reports alone (pooling each match's deals, mean and SE gives the deal-by-deal figures
 exactly, checked against the local part's rows); `cloud.json`, `cloud-validation.env.example`
 ($3) and Kevin's brief, `LAUNCH_CLOUD.md`, in `docs/research/runs/variance/`.
+
+## Phase 9: Stage 1's harvest on 8 of 64 threads, a correction (2 Dec 2026)
+
+Stage 1 (`p9-data`) was launched at 21:13 UTC on 1 Dec 2026. Its leaf table parts were reused
+(34 of 34, the table put together in 97 s). Its harvest then took 13 to 15 minutes a 250-deal
+chunk, about 13.7 on average: 5.5 h for the 24 chunks where the plan and the brief said 0.8 h.
+Manager Fred asked for the cause at $0; the run was not touched.
+
+**The cause.** The arena plays a match in fixed blocks of 32 deals, so that its sums don't
+depend on the number of threads, and runs the blocks side by side, one block a thread. While it
+harvests, S searches on one thread (`flop_parallel` off, so a chunk is the same bytes on any
+machine), so a 250-deal chunk (8 blocks) kept at most 8 of 64 threads busy. The plan's 0.6 s a
+deal came from Phase 7's match, whose flop solves spread over the idle threads. The pace fits:
+13.7 min x 8 threads / 250 deals is 26 core-seconds a deal, against Phase 7's 0.57 s x 64 = 36
+with the parallel solves' overhead. Nothing harvested is wrong; it was only slow. Measured here
+on 4 threads (the small blueprint, the rehearsal's tables): one chunk of 64 deals (2 blocks) in
+147 s with 1.83 cores busy, and of 128 deals (4 blocks) in 161 s with 3.63.
+
+**A correction to the dry run** (above, "Phase 9: Stage 0 built, and the 20bb dry run"): its
+harvest, "300 deals (4.8 s a deal)", was played in 50-deal chunks, 2 blocks each, so on 2 of
+its 4 threads. The figure is right for that run, but it is not a harvest's speed on 4 threads,
+and the dry run did not catch the problem: I didn't check the brief's 0.8 h against it.
+
+**What follows for Stage 1** (reported to Fred, 2 Dec 2026): the solves are not affected (a
+shard's 512 states are solved side by side on every thread). From launch, at $1.4846 an hour:
+the harvest to about 02:45 UTC (5.5 h); central, at the plan's 40 core-seconds a solve, the data
+job done about 10:20 UTC and the run about 12:35 UTC, 15.4 h and about $23; at 60 core-seconds a
+solve and 3 h of training it reaches the $30 cap. Fred decided: let it run, no stop after the
+harvest; the decision point is the data job's `done`, where Kevin may stop it if less than about
+3.5 h of the cap is left (above about $24.5) and run the training under a small new cap. The
+running Stage 1 keeps the engine it was launched with (a restart reads the bundle in the bucket).
+
+**The fix** (2 Dec 2026, for the harvests to come): the arena's block is now a setting
+(`MatchConfig::block`, 32 by default and left out of the JSON, so every other match is the same
+to the bit: `arena/tests/unchanged.rs`), and a harvest chunk plays one deal a block
+(`valuedata::HARVEST_BLOCK`), so it keeps every thread busy. Tests: another block plays every
+hand the same, to the bit, and the figures within 1e-9, the same on 1 or 3 threads for each
+block (`the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits`); a harvest chunk is
+the same bytes in blocks of 1, 7 and 32 deals on 1, 2 and 3 threads
+(`a_harvest_chunk_is_the_same_bytes_whatever_the_block_and_the_threads`). The old harvest test
+played 20 deals, one block, so it never ran two deals at once; this one does. Measured here after
+the fix, the same 64-deal chunk as above: 75 s with 3.68 of 4 cores busy (147 s and 1.83
+before), the same 793 states. Each chunk still
+ends with its slowest deals, so a 250-deal chunk of S should take about 3 to 6 minutes on 64
+threads, not 1.7. Section 6 of `runs/phase9/README.md` has the new estimates: Stage 1+'s V
+harvest 2.5 to 4 h (planned 2 h, about 8 times that without the fix), Stage 3's river harvest
+about 0.1 to 0.2 h per 1,000 deals.
 
 ## Research notes (paraphrased, with sources)
 

@@ -38,3 +38,12 @@ here through `CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=
 `results/`: every file `measure.sh` and `memory.sh` wrote. In each, `fingerprint` is FNV-1a over every bit
 of the answer (iterations, exploitability, values, trace, every probability), and NashConv
 is twice the exploitability (two players, zero-sum).
+
+## The no-worse check (pre-registered, not run)
+
+`no_worse_slot.json` is A3's no-worse check as a slot of the Phase 7 checks job
+(`tools/slumbot/job.py`, its `no_worse` step; `runs/phase7_slumbot/README.md`, check 6): the
+gate agent with DCFR+ and f32 storage against the gate agent, Part B's design, its own seeds
+in a 69xx block. A test (`tools/slumbot/tests/test_job.py`) keeps it as planned. Its size at
+200bb and what that costs: `experiments.md`, "The no-worse step in the checks job". Nothing
+is launched without Kevin's go-ahead and cap.

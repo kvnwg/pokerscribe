@@ -4,11 +4,14 @@ A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`. Kevi
 everything below the line as one message. It launches and watches the validation's cloud part
 (about 50 minutes on a rented machine), then writes its report.
 
-**Not approved yet.** The proposed cap is $3 (an estimate of about $1.30, and room for a
-restart). Manager Fred takes the cost to Kevin with the next free slot: the project's 72-CPU
-quota is full while Phase 9 Stage 1 (64 CPUs) and the Phase 7 Slumbot run (8) are live, and this
-run needs 64. Before the brief is pasted, write the date and who approved the cap into the
-first rule below, in place of `<date>`.
+**Approved** by Kevin on 2 Dec 2026, capped at $3 (an estimate of about $1.30, and room for a
+restart), relayed by Manager Fred. It launches when the quota check in step 2 shows room for
+its 64 vCPUs: that check decides, nothing else. The binding limit is CPUS_ALL_REGIONS, still 72
+(an increase was denied on 2 Dec 2026; Kevin asks again on Thursday evening, 3 Dec), and all 72
+are in use while Phase 9 Stage 1 (64) and the Phase 7 Slumbot run (8) are live. The C4A
+per-family quota is 136 (raised on 2 Dec 2026). So the run most likely waits until Stage 1 ends
+(about 12:35 UTC, 2 Dec 2026), and then fits beside one 8-CPU machine (the Slumbot run's or a
+Phase 8 checks machine), not two. If the check finds less than 64 free, the launch stops there.
 
 The plan is `README.md` in this folder, section 3, "The validation (pre-registered)" (its rules
 committed in 3fe7626, before any match was played); the job is `tools/variance_cloud/job.py`
@@ -47,13 +50,14 @@ plan is `docs/research/runs/variance/README.md`, section 3; read only what a ste
 **Rules, for the whole session**
 - Never write a project, bucket, service account or billing account name in a reply, a file you
   write or the repo. Tool output will show them; write `<project>`, `<bucket>`, `<account>`.
-- The cap is $3, approved by Kevin on `<date>` (relayed by Manager Fred). `BUDGET_USD` is 3;
+- The cap is $3, approved by Kevin on 2 Dec 2026 (relayed by Manager Fred). `BUDGET_USD` is 3;
   never raise it. Never `resume` or relaunch after the cap stops the run.
 - Nothing is run again: a match that misses is not played again with more deals or other seeds
   (the rules were fixed before any match was played).
 - On anything unexpected, stop and ask Kevin. Don't stop, resume or delete anything he hasn't
   asked for here. Never touch another run's machine (Phase 9 Stage 1's `ps-p9-data`, the Phase 7
-  Slumbot run's `ps-hu-phase7-slumbot`, or any other) or another run's folder in the bucket (the
+  Slumbot run's `ps-hu-phase7-slumbot`, the Phase 8 checks' `ps-six-lean-1-checks-iterations` and
+  `ps-six-lean-1-checks-a5`, or any other) or another run's folder in the bucket (the
   `six-lean-1` run's stage files stay as they are).
 - Don't commit or push. Rule 4 holds: no automated play on live sites, nothing on a platform that
   hasn't allowed it.
@@ -108,23 +112,27 @@ fails. Shell variables don't carry over between your commands, so set `S` in eac
   gate's; the job checks them again by sha256 and refuses other ones). Not 0, or not these
   three: stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" leftovers`: only these may be listed: the bucket, and
-  machines and disks of runs that may be live: Phase 9 Stage 1's `ps-p9-data` (a
-  c4a-highcpu-64) and the Phase 7 Slumbot run's `ps-hu-phase7-slumbot` (a c4a-highmem-8), each
-  with its disk of the same name. `(this run)` marks every machine these tools made: that alone
-  is not a stop. Write down each live machine and its type for the next check. Anything named
-  `ps-six-lean-1-variance`, or anything else (a machine or disk with another name, a static IP,
-  a snapshot, an image): stop and ask Kevin.
+  machines and disks of runs that may be live: Phase 9 Stage 1's `ps-p9-data` (a c4a-highcpu-64),
+  the Phase 7 Slumbot run's `ps-hu-phase7-slumbot` (a c4a-highmem-8) and the Phase 8 checks'
+  `ps-six-lean-1-checks-iterations` and `ps-six-lean-1-checks-a5` (each a c4a-standard-8), each
+  with its disk of the same name. `(this run)` marks every machine these tools made: that alone is
+  not a stop. Write down each live machine and its type for the next check. Anything named
+  `ps-six-lean-1-variance`, or anything else (a machine or disk with another name, a static IP, a
+  snapshot, an image): stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" check` must end with "all checks passed". It reads the
-  project's CPU quota: this machine needs 64 vCPUs, and the limit is 72. Its quota lines must
-  include "CPUS_ALL_REGIONS has room for 64 vCPUs" and one of:
+  project's CPU quota: this machine needs 64 vCPUs free under two limits, CPUS_ALL_REGIONS (72,
+  the binding one: it leaves room for one other 8-CPU machine at most, none while Phase 9's is
+  live) and the C4A per-family quota (136 since 2 Dec 2026). Its quota lines must include
+  "CPUS_ALL_REGIONS has room for 64 vCPUs" (its usage is read, live machines included) and one of:
   - "C4A CPU quota in us-central1 has room for 64 vCPUs": the usage was read, live machines
     included, so it is enough.
   - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 64 vCPUs if no other C4A
     machine runs (usage not read)": N must be at least 64 plus the CPUs of every live C4A
-    machine you wrote down (72 with the Slumbot machine alone; with Phase 9's machine live there
-    is no room).
+    machine you wrote down (64 for Phase 9's, 8 for the Slumbot machine and for each Phase 8
+    checks machine).
   - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the run waits until
-    a 64-CPU slot is free (Phase 9 Stage 1 ended, or a quota increase).
+    64 vCPUs are free under both limits (most likely once Phase 9 Stage 1 has ended, or a higher
+    CPUS_ALL_REGIONS limit is granted).
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-highcpu-64, SPOT, a
   100 GB Hyperdisk Balanced at 4,000 IOPS and 1,000 MiB/s, a build-mode bundle with
   `config/cloud.json` and its trainer files (the job's Python files from `tools/variance_cloud`
