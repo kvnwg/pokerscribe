@@ -9,13 +9,13 @@ central estimate, already in its settings example.
 
 The plan is `CHECKS.md` in this folder (the pre-registration); the job is
 `tools/phase8_checks/job.py` (its docstring has every step). Where they differ from this brief,
-the brief wins (it never raises a cap). **The checks wait until the Phase 7 Slumbot machine is
-gone** (about 8 AM EST, 2 Dec 2026), **and launch once Phase 9 Stage 1's machine is running**:
-the project's 72 vCPUs then hold Stage 1's 64 and one check's 8. Not before Stage 1 unless
-Manager Fred's launch message says so: Stage 1's brief stops on any machine it doesn't name, so
-a check launched first would hold Stage 1 until Kevin answers. (The gate part 2 ended on 1 Dec
-2026; its machine and disk are deleted.) Check 1 runs first; Check 2 after Check 1's machine is
-cleaned up.
+the brief wins (it never raises a cap). Kevin approved both checks on 2 Dec 2026 (relayed by
+Manager Fred), after the free small version (`CHECKS.md`). **The order, one at a time, each on
+Manager Fred's launch message:** once the Phase 7 Slumbot machine is gone (about 8 AM EST, 2 Dec
+2026), the variance run (`../variance/LAUNCH_CLOUD.md`, 64 vCPUs), then Check 1, then Check
+2. A check may run beside Phase 9 Stage 1's machine (64 + 8 of the 72 vCPUs), never beside the
+variance run's or the other check's: the variance brief, like Stage 1's, stops on any machine it
+doesn't name. (The gate part 2 ended on 1 Dec 2026; its machine and disk are deleted.)
 
 ---
 
@@ -113,23 +113,23 @@ one.
   `stages.jsonl`; the job refuses others, and the 1,024M file must also have part 1's sha256).
   Not 0, or a size not this: stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" leftovers`: only these may be listed: the bucket; Phase 9
-  Stage 1's machine `ps-p9-data` (a c4a-highcpu-64) and its disk, which must be there. `(this
-  run)` marks every machine these tools made: that alone is not a stop. Write down each live
-  machine and its type. **The Slumbot machine `ps-hu-phase7-slumbot` listed: stop and tell Kevin
-  the check waits until it is gone** (the quota). No `ps-p9-data` listed (Stage 1 not running):
-  stop and tell Kevin the check waits for Stage 1's launch, unless Manager Fred's launch message
-  says it goes first. The gate part 2's `ps-six-lean-1-gate2` (deleted on 1 Dec) listed: stop and
-  ask Kevin. The other check's machine (`ps-six-lean-1-checks-...`) listed: stop and tell Kevin
-  this one waits until that one is done and cleaned up. Anything else (a machine or disk with
-  another name, two 64-core machines, a static IP, a snapshot, an image): stop and ask Kevin.
+  Stage 1's machine `ps-p9-data` (a c4a-highcpu-64) and its disk, live or not. `(this run)` marks
+  every machine these tools made: that alone is not a stop. Write down each live machine and its
+  type. **The Slumbot machine `ps-hu-phase7-slumbot` listed: stop and tell Kevin the check waits
+  until it is gone** (the quota). The variance run's `ps-six-lean-1-variance` listed: stop and
+  tell Kevin the check waits until that run is done and cleaned up (the order above). The other
+  check's machine (`ps-six-lean-1-checks-...`) listed: stop and tell Kevin this one waits until
+  that one is done and cleaned up. The gate part 2's `ps-six-lean-1-gate2` (deleted on 1 Dec) or
+  anything else (a machine or disk with another name, two 64-core machines, a static IP, a
+  snapshot, an image): stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" check` must end with "all checks passed". This machine
-  needs 8 vCPUs; the limit is 72 with 64 in use. Its quota lines must include
+  needs 8 vCPUs; the limit is 72, with 64 in use while Stage 1 runs. Its quota lines must include
   "CPUS_ALL_REGIONS has room for 8 vCPUs" and one of:
   - "C4A CPU quota in us-central1 has room for 8 vCPUs": the usage was read, live machines
     included, so it is enough.
   - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 8 vCPUs if no other C4A
     machine runs (usage not read)": N must be at least 8 plus the CPUs of every live C4A machine
-    you wrote down: 72 with one 64-core machine.
+    you wrote down: 72 with Stage 1's machine, 8 with none.
   - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the check waits.
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-standard-8, SPOT, a
   100 GB Hyperdisk Balanced at 3,000 IOPS and 400 MiB/s, a build-mode bundle with
