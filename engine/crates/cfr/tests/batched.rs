@@ -170,3 +170,90 @@ fn three_player_kuhn_nash_conv_falls() {
     }
     assert!(*curve.last().unwrap() < 5e-3, "{curve:?}");
 }
+
+/// A hash of a run: every information set's key, its average and current strategies' bits,
+/// in the table's order, and the nodes touched.
+fn run_hash<G>(solver: &BatchedMccfr<G>) -> u64
+where
+    G: Game + Sync,
+    G::State: Send,
+{
+    let mut h = 0xcbf2_9ce4_8422_2325u64;
+    let mut eat = |x: u64| {
+        for b in x.to_le_bytes() {
+            h = (h ^ b as u64).wrapping_mul(0x0100_0000_01b3);
+        }
+    };
+    for (key, bits) in fingerprint(solver) {
+        eat(key);
+        let mut current = vec![0.0; bits.len()];
+        solver.current(key, &mut current);
+        for (b, c) in bits.iter().zip(&current) {
+            eat(*b);
+            eat(c.to_bits());
+        }
+    }
+    eat(solver.nodes_touched());
+    h
+}
+
+/// A run and the hash S3a's implementation gave it.
+struct Golden {
+    game: &'static str,
+    seed: u64,
+    batch: usize,
+    until: Option<u64>,
+    iterations: u64,
+    hash: u64,
+}
+
+#[test]
+fn runs_are_the_ones_s3a_made() {
+    // S3e made batches apply in parallel and hands a batch's iterations out in chunks; every
+    // run is still S3a's to the bit (these hashes are S3a's implementation's), on any number
+    // of threads. The last case has chunks of 85 iterations on 3 threads, the last one short.
+    let golden = |game, seed, batch, until, iterations, hash| Golden {
+        game,
+        seed,
+        batch,
+        until,
+        iterations,
+        hash,
+    };
+    let cases = [
+        golden("kuhn3", 7, 50, Some(u64::MAX), 4_000, 0xa0fe_499c_cb2f_ca64),
+        golden("kuhn3", 11, 1, Some(300), 1_000, 0x79f3_95f5_1d72_60c7),
+        golden("leduc", 3, 64, Some(u64::MAX), 1_280, 0x1c0e_8a39_159c_95a8),
+        golden("leduc", 5, 200, None, 2_000, 0xeca2_4986_f514_3b34),
+        golden(
+            "leduc",
+            9,
+            4_096,
+            Some(u64::MAX),
+            8_192,
+            0xcb68_bd5c_33fc_e3df,
+        ),
+    ];
+    for c in cases {
+        for threads in [1, 2, 3, 8] {
+            let cfg = BatchConfig::new(c.seed)
+                .batch(c.batch)
+                .threads(threads)
+                .linear_until(c.until);
+            let h = if c.game == "kuhn3" {
+                let mut s = BatchedMccfr::new(Kuhn::new(3), cfg);
+                s.run(c.iterations);
+                run_hash(&s)
+            } else {
+                let mut s = BatchedMccfr::new(Leduc::new(2), cfg);
+                s.run(c.iterations);
+                run_hash(&s)
+            };
+            assert_eq!(
+                h, c.hash,
+                "{} seed {} batch {} on {threads} threads",
+                c.game, c.seed, c.batch
+            );
+        }
+    }
+}
