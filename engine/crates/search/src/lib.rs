@@ -15,6 +15,8 @@
 //!   `tools/cloud` trainer contract, and `search leaf`).
 //! - [`table_leaf`]: a six-max table blueprint's pots of two as a game the leaf tables are
 //!   built for (Phase 8b).
+//! - [`table_preflop`]: a table blueprint with the preflop search of pots of two after an
+//!   action off the menu (ROADMAP 4.1 item 2c), off by default.
 //! - [`multi`]: the multiway solver (Phase 8b): a subgame of three or more players as a
 //!   `cfr::Game`, solved by batched MCCFR; exact values and NashConv on river subgames.
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
@@ -62,6 +64,7 @@ pub mod solve;
 pub mod street;
 pub mod table;
 pub mod table_leaf;
+pub mod table_preflop;
 pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};

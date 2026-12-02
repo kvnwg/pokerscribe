@@ -98,8 +98,12 @@ def lbr6_opponent(agent: str):
         # lbr6 memory-maps a strategy file by default (the same play bit for bit, blueprint::Load):
         # the arena's "?map=1" and "&map=1" have nothing to add.
         rest = re.sub(r"[?&]map=[^?&]*$", "", rest)
+        # Read rules (blueprint::ReadRules, "&read=never-all-in+last-node") go with the file, as lbr6 reads them.
+        read = re.search(r"[?&]read=([^?&]*)$", rest)
+        if read:
+            rest = rest[:read.start()]
         path, _, tables = rest.partition("?tables=")
-        return ("blueprint:" + path, tables or None), None
+        return ("blueprint:" + path + (f"?read={read.group(1)}" if read else ""), tables or None), None
     if agent in LBR_CHUMPS:
         return (LBR_CHUMPS[agent], None), None
     if agent in simulate.ARENA_BOTS:
