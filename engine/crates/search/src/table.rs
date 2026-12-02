@@ -15,7 +15,9 @@
 //!   which action is the caller's: Mark 3's probabilities before the flop (the blueprint is
 //!   an [`ActionModel`], reading an off-menu action as it plays it, averaged over the
 //!   mapping's draw), the last solve's average strategy in a multiway round, Phase 7's rule
-//!   in a two-player one.
+//!   in a two-player one. A [`RangeFloor`] ([`replay_with`], [`ranges_at_with`]; off by
+//!   default, `crate::floor`) mixes a share of each street's start range back into the seats
+//!   it names at each street's start, so no opponent's real hand reaches weight 0.
 //! - [`Census`]: how hands reach each street and with how many players (check P1 of the plan:
 //!   the shares, and f and m of its cost model, section 2.4).
 
@@ -252,6 +254,19 @@ impl TableRanges {
         }
     }
 
+    /// Floors `seat`'s range against `start`, its range at the start of the street just
+    /// played ([`crate::floor`]): over the combos `board` (the cards face up now) doesn't
+    /// block, the range is pruned first at `prune` of its largest weight (0 for none, as a
+    /// solve's prune), then `share` of `start` is mixed back in by mass.
+    pub fn floor(&mut self, seat: usize, start: &[f64], board: &[Card], share: f64, prune: f64) {
+        let mask = card_mask(board);
+        let w = &mut self.weights[seat];
+        if prune > 0.0 {
+            crate::floor::prune(w, mask, prune);
+        }
+        crate::floor::apply(w, start, mask, share);
+    }
+
     /// The update for `action` by the seat to act at `before`: its weights times `model`'s
     /// probabilities, combos holding a board card at `before` left out; kept as they were
     /// when that would leave nothing.
@@ -300,12 +315,75 @@ pub fn replay<'m, M>(public: &PublicState<'_>, len: usize, street: Street, model
 where
     M: Fn(Street, usize) -> &'m dyn ActionModel,
 {
+    replay_with(public, len, street, model, None)
+}
+
+/// A floor on ranges worked out from the betting ([`replay_with`], [`crate::floor`]; ROADMAP
+/// 4.1 item 3, off unless asked for).
+#[derive(Clone, Debug, PartialEq)]
+pub struct RangeFloor {
+    /// The share of a seat's range at a street's start mixed back in at the street's end.
+    pub share: f64,
+    /// Before the floor, combos under this share of the range's largest weight go to 0, as a
+    /// solve's prune would leave them out (0 for none). A solve then takes the range whole.
+    pub prune: f64,
+    /// The seats floored: a searcher's opponents. The others' ranges are the betting's.
+    pub seats: Vec<usize>,
+}
+
+impl RangeFloor {
+    /// The floor of `share` on every seat of a table of `players` but `searcher`.
+    pub fn opponents_of(searcher: usize, players: usize, share: f64, prune: f64) -> RangeFloor {
+        RangeFloor {
+            share,
+            prune,
+            seats: (0..players).filter(|&s| s != searcher).collect(),
+        }
+    }
+
+    /// The share is strictly between 0 and 1 and the prune a share below 1.
+    pub fn check(&self) -> Result<(), String> {
+        crate::floor::check(self.share)?;
+        if !(0.0..1.0).contains(&self.prune) {
+            return Err(format!(
+                "a prune is a share from 0 to below 1, not {}",
+                self.prune
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// [`replay`] with a floor: at the end of each street the hand has gone past (the preflop's,
+/// the flop's and the turn's, up to `street`), the floored seats' ranges, that street's
+/// board cards removed, are pruned and then floored against their ranges at that street's
+/// start ([`TableRanges::floor`]; every combo at weight 1 at the preflop's start). Without a
+/// floor it is [`replay`], bit for bit.
+pub fn replay_with<'m, M>(
+    public: &PublicState<'_>,
+    len: usize,
+    street: Street,
+    model: M,
+    floor: Option<&RangeFloor>,
+) -> Replay
+where
+    M: Fn(Street, usize) -> &'m dyn ActionModel,
+{
     let history = public.history();
     let cfg = config(public);
     let mut state = rebuild_actions(&cfg, &[], public.board());
     let mut ranges = TableRanges::uniform(public.num_players());
     let mut kept = Vec::new();
+    // With a floor: every seat's ranges at the start of the street being played.
+    let mut start = floor.map(|_| ranges.clone());
+    let mut current = Street::Preflop;
     for (i, m) in history[..len].iter().enumerate() {
+        if let (Some(f), Some(st)) = (floor, start.as_mut()) {
+            while current < m.street {
+                current = Street::ALL[current.index() + 1];
+                floor_street(&mut ranges, st, f, board_at(public.board(), current));
+            }
+        }
         let before = PublicState::new(&state);
         if ranges.update(&before, m.action, model(m.street, m.seat as usize)) == Update::Kept {
             kept.push(i);
@@ -314,8 +392,24 @@ where
             .apply(m.action)
             .expect("the public history is legal in its own table");
     }
+    if let (Some(f), Some(st)) = (floor, start.as_mut()) {
+        while current < street {
+            current = Street::ALL[current.index() + 1];
+            floor_street(&mut ranges, st, f, board_at(public.board(), current));
+        }
+    }
     ranges.remove_cards(board_at(public.board(), street));
     Replay { ranges, kept }
+}
+
+/// The end of a street under a floor: the new street's board cards removed, the floored seats
+/// floored against `start`, and `start` becomes the new street's ranges.
+fn floor_street(ranges: &mut TableRanges, start: &mut TableRanges, f: &RangeFloor, board: &[Card]) {
+    ranges.remove_cards(board);
+    for &seat in &f.seats {
+        ranges.floor(seat, &start.weights[seat], board, f.share, f.prune);
+    }
+    *start = ranges.clone();
 }
 
 /// Every seat's ranges at the root of the round of `street` (its start), each earlier action
@@ -326,6 +420,20 @@ where
 {
     let len = street_start(public.history(), street);
     replay(public, len, street, model)
+}
+
+/// [`ranges_at`] with a floor ([`replay_with`]).
+pub fn ranges_at_with<'m, M>(
+    public: &PublicState<'_>,
+    street: Street,
+    model: M,
+    floor: Option<&RangeFloor>,
+) -> Replay
+where
+    M: Fn(Street, usize) -> &'m dyn ActionModel,
+{
+    let len = street_start(public.history(), street);
+    replay_with(public, len, street, model, floor)
 }
 
 /// How hands reach each street, by the players in the hand when it is dealt.

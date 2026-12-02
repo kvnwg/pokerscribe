@@ -738,3 +738,63 @@ fn an_agent_loaded_with_the_preflop_search_on_needs_its_tables() {
     assert_eq!(e.kind(), std::io::ErrorKind::NotFound);
     assert!(e.to_string().contains("strategy.bps.pfleaf"), "{e}");
 }
+
+/// With a range floor the preflop search floors the opponent's range at its root against
+/// every combo at weight 1 (the preflop solve has no prune), and again at the flop after it,
+/// pruned first: the small blind's flop range is its root range (the blueprint's reading of
+/// the raise) floored, pruned and floored again, bit for bit; the big blind's (the
+/// searcher's) is its calls in the last solve, never floored.
+#[test]
+fn a_range_floor_lifts_the_opponents_range_at_the_preflop_root_and_the_flop() {
+    use search::cards::card_mask;
+    let s = setup();
+    let f = 0.02;
+    let agent = s.agent(Settings {
+        range_floor: Some(f),
+        ..on()
+    });
+    let pre = hand(13, &[Action::RaiseTo(600)]);
+    let plan = agent.plan(&PublicState::new(&pre)).unwrap();
+    let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[0].kind else {
+        panic!("a decision")
+    };
+    let call = actions.iter().position(|a| *a == Action::Call).unwrap();
+    let k = actions.len();
+    let flop = hand(13, &[Action::RaiseTo(600), Action::Call]);
+    let public = PublicState::new(&flop);
+    let r = agent.street_ranges(&public, Street::Flop, 1);
+    let unfloored = s.agent(on()).street_ranges(&public, Street::Flop, 1);
+    let mut want = vec![0.0; NUM_COMBOS];
+    let hands: Vec<[u8; 2]> = (0..NUM_COMBOS).map(combo_cards).collect();
+    s.bp.mapped_action_prob_for_range(
+        &PublicState::new(&hand(13, &[])),
+        Action::RaiseTo(600),
+        &hands,
+        &mut want,
+    );
+    search::floor::apply(&mut want, &search::floor::uniform(), 0, f);
+    let mask = card_mask(public.board());
+    for (c, w) in want.iter_mut().enumerate() {
+        if search::cards::blocked(c, mask) {
+            *w = 0.0;
+        }
+    }
+    search::floor::prune(&mut want, mask, on().prune);
+    search::floor::apply(&mut want, &search::floor::uniform(), mask, f);
+    let board = public.board();
+    let mut lifted = 0;
+    for c in 0..NUM_COMBOS {
+        let [a, b] = combo_cards(c);
+        if board.contains(&a) || board.contains(&b) {
+            assert_eq!((r[0][c], r[1][c]), (0.0, 0.0));
+            continue;
+        }
+        assert_eq!(r[0][c], want[c], "combo {c}");
+        assert!(r[0][c] > 0.0);
+        lifted += (unfloored[0][c] == 0.0) as u32;
+        let class = preflop_class([a, b]) as usize;
+        let called = plan.solve.strategy[0][class * k + call] as f64;
+        assert!((r[1][c] - called).abs() < 1e-9, "combo {c}");
+    }
+    assert!(lifted > 0, "combos at weight 0 without the floor are back");
+}

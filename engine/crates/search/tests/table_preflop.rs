@@ -523,3 +523,71 @@ fn the_dead_chips_are_in_the_pot_the_preflop_solve_plays_for() {
         assert!(solved.strategy[0][c * 2 + 1] > 0.99, "{name} calls");
     }
 }
+
+/// A range floor lifts the other seat's range at the root, against every combo at weight 1
+/// ([`search::floor`]), bit for bit, and never the searcher's; the solve is the preflop solve
+/// with those ranges. Without a floor the ranges are the root's own. A floor outside 0 to 1
+/// is refused.
+#[test]
+fn a_range_floor_lifts_the_other_seats_range_at_the_root_only() {
+    let (bp, tables) = setup();
+    let off = TablePreflop::new(Arc::clone(&bp), Some(Arc::clone(&tables)), Some(on())).unwrap();
+    let f = 0.05;
+    let with = |floor: f64| TablePreflopSettings {
+        range_floor: Some(floor),
+        ..on()
+    };
+    let floored =
+        TablePreflop::new(Arc::clone(&bp), Some(Arc::clone(&tables)), Some(with(f))).unwrap();
+    assert_eq!(
+        TablePreflopSettings::default().range_floor,
+        None,
+        "off by default"
+    );
+    let line = [RaiseTo(700), Fold, Fold];
+    let state = hand(5, &line);
+    let public = PublicState::new(&state);
+    let root = off.root_ranges(&public, 3, [0, 1]);
+    assert!(Arc::ptr_eq(
+        &off.searched_ranges(&public, 3, [0, 1], 0),
+        &root
+    ));
+    // The big blind (player 0) searches: the opener's range is floored, its own isn't.
+    let r = floored.searched_ranges(&public, 3, [0, 1], 0);
+    assert_eq!(r[0], root[0]);
+    let mut want = root[1].clone();
+    search::floor::apply(&mut want, &search::floor::uniform(), 0, f);
+    assert_eq!(r[1], want);
+    assert!(r[1].iter().all(|&w| w > 0.0));
+    assert!(root[1].contains(&0.0), "the reading left some combos at 0");
+    // The opener searching instead: the big blind's range (every combo at weight 1, as at the
+    // preflop's start) floored, its own the reading.
+    let r1 = floored.searched_ranges(&public, 3, [0, 1], 1);
+    assert_eq!(r1[1], root[1]);
+    let mut bb = root[0].clone();
+    search::floor::apply(&mut bb, &search::floor::uniform(), 0, f);
+    assert_eq!(r1[0], bb);
+    // The plan solves with the floored ranges.
+    let plan = floored.plan(&public).expect("searched");
+    let inputs = Inputs {
+        start: &plan.solve.tree.nodes[0].state,
+        board: &[],
+        weights: [&r[0], &r[1]],
+        extras: Vec::new(),
+        frozen: Vec::new(),
+        searcher: 0,
+    };
+    let s = with(f).solve_settings();
+    let solved = solve_preflop(&*bp, Some(&*tables), &menus(), &s, &inputs).unwrap();
+    assert_eq!(plan.solve.strategy, solved.strategy);
+    assert_ne!(
+        plan.solve.strategy,
+        off.plan(&public).unwrap().solve.strategy
+    );
+    for bad in [0.0, 1.0, -0.5, f64::NAN] {
+        assert!(
+            TablePreflop::new(Arc::clone(&bp), Some(Arc::clone(&tables)), Some(with(bad))).is_err(),
+            "{bad}"
+        );
+    }
+}
