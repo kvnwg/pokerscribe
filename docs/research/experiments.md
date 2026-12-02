@@ -4362,6 +4362,39 @@ not with B0, so a pass promotes nothing past B0; on the held-out tables they mea
 longer training or post-processing narrows the 1,024M file's gap there (`CHECKS.md`, "What a
 pass is").
 
+### The checks' free small version and opponent coverage (2 Dec 2026, $0)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, a free small version on the tuning tables and bets off the menu, and each
+gate condition's opponent coverage. Kevin approved both checks (caps $4.40 and $2.85) on
+condition that this looks right, and Manager Fred said go. Gated by the quota check, whose
+binding limit is the global one, 72 vCPUs (C4A's went to 136 on 2 Dec; the global one did
+not): Check 1 once Slumbot's machine is gone, beside Stage 1; the variance run after Stage 1;
+Check 2 when there is room (`LAUNCH_CHECKS.md`). Both added to `runs/phase8/CHECKS.md`; nothing
+in the pre-registration changed.
+
+Coverage, in short: the arena meets only copies of the 1,024M file (bets on the menu), the
+held-out tables nine rule-bot styles that bet off the menu but don't exploit, BR6 the worst case
+inside the abstract game. Nothing in the checks measures exploitation through bets off the menu,
+the gap G4's diagnosis found.
+
+The free version: the held-out tables' comparison as the job runs it, but on the seven tuning
+tables, 3,000 hands each, seed 14991, with the small `six-lean` files (10 buckets) and every
+decision read by `Strategy.reading` (`runs/phase8/checks_free/`; the binding patch updated for
+F0 beside G4's, `g4_diagnosis/reading_binding_after_f0.patch`). About 20 minutes on 4 cores
+here.
+
+| Analogue | Pooled, 21,000 hands | Tables ahead | Off the tree: base, candidate |
+| --- | ---: | ---: | ---: |
+| Check 1: 8M against 2M | +40.17 ± 5.17 (z +7.77) | 7 of 7 (z +1.19 to +4.11) | 8.2%, 3.6% |
+| Check 2: 2M purified against 2M | +27.58 ± 5.01 (z +5.51) | 6 of 7 (`nits` -10.43 ± 5.51, z -1.89) | 6.9%, 4.6% |
+
+Nothing systematic (no reversal across tables, at most 0.13% of decisions unreadable); neither
+candidate is off the tree more than the base at any table (90% to 100% of the off-tree
+decisions follow a raise read as all in). The one table behind, purification at `nits`, is not
+clear at 2.5 and is to watch in Check 2's results. These files are far from Mark 3; the run
+says the comparison and the reading work as intended, not how large the checks' effects are.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
