@@ -5869,6 +5869,37 @@ cannot see exploitability on the menu (even the current strategy alone held its 
 LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found. A change to a strategy's form (an average, a
 compression, a rounding) needs BR6 in its gate, LBR6-wide-T beside it.
 
+## S1a: limps in the tree, built (2 Dec 2026)
+
+ROADMAP 4.1 item 1, for Manager Fred. $0, this container. Write-up
+`runs/phase8b/s1a/LIMPS.md`; code `engine/crates/blueprint` (`TableSpec::limp`, `LimpRule`,
+`size --limp`), tests `tests/limps.rs` and `src/spec.rs`.
+
+**Built.** `limp` in a table spec (`nobody`, `small_blind`, `everyone`), off by default and then
+left out of the JSON, so every spec and file written before is unchanged. With `everyone` every
+seat may limp and limp behind; the tree, the dense layout, the trainer, the file and play
+follow the menus, so nothing else changed.
+
+**Proved, exact.** Off: the same JSON and the same menus (so the same game); every existing test
+passes unchanged. On: every hand without such a limp is the menu's own tree, node for node and
+ending for ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and
+preflop sum of the index's run, bit for bit; play reads a limp as the limp and plays the stored
+strategy at every decision; the trainer on k10 records the rule in the file, and a run
+directory refuses the other rule.
+
+**Measured** (`blueprint size`, six-lean, six players, 100bb): 7.27 times the information sets
+(10.07 billion at k200), 7.32 times the slots, 1.31 times the betting nodes an iteration under
+uniform play. In training at k200: 88.1 GB in the dense layout as built, 258.3 GB with the full
+average everywhere; strategy file 43.1 GB.
+
+**Trade-offs (to Kevin, the write-up's table):** gain only where opponents limp, 0 to about +12
+bb/100 at a table of limpers (an upper bound from G4's 6M file at `switchers`), none in the arena;
+about -0.3 to -0.7 bb/100 at equal core-hours from the slower iterations; the memory depends on
+the layout, and the 88 GB route uses the snapshot mean that failed BR6 at lab scale.
+
+**Not run:** the lab comparison with and without limps (S1b.0 (a)): it changes the strategy, so
+it waits for Kevin's gate approval.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
