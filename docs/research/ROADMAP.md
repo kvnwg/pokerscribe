@@ -6,7 +6,8 @@ tolerance, cap and stopping rule below is a proposal, for Kevin's approval**, un
 as Kevin's decision. No strategy experiment starts until Kevin approves the gates (his
 clarification 3). B0, rule 3 and rule 4 are unchanged. `README.md`, `CLAUDE.md`, `KNOWLEDGE.md`
 and `MANAGER.md` are not edited here: Fred updates them after approval (section 11 lists what
-would change).
+would change). Section 15 answers the independent review (safeguard 4, PR #120), finding by
+finding.
 
 Labels used throughout:
 
@@ -33,8 +34,10 @@ human test (rule 4).
   stand-in file, about a quarter of the loss came from reading the bots' raises as all in (the
   menu has one open size); the rest came from the strategy against bots that B0's rules exploit.
   The share for Mark 3 itself is not measured (approximate, Kevin's addendum).
-- Six-max multiway search (Phase 8b) is mostly built. A three-way turn searched to the end of the
-  hand does not converge in seconds (36% of the pot from equilibrium after 16.8M iterations);
+- Six-max multiway search (Phase 8b) is partly built: the multiway solver is merged; the depth
+  rule, continuations, re-solving and two-player leaf tables are open PRs; the agent and its seats
+  are not built (the build list, 4.2). A three-way turn searched to the end of the hand does not
+  converge in seconds (36% of the pot from equilibrium after 16.8M iterations);
   rivers do (2% of the pot in about 6M iterations). Cut at the river's card (depth-limited, as
   Pluribus did), a three-way turn gets to about 2% to 4% of the pot in 30 s on 28 cores, though
   only within the cut-down game and with a small stand-in blueprint (Fred's report of a new $0
@@ -56,7 +59,7 @@ human test (rule 4).
    on every board, with early stack-depth and rake checks (report only).
 3. **S1b.0: cheap controlled comparisons. About $0.** Four candidates against R0, each measured
    as cheaply as it honestly can be: (a) repaired lean retrained with limps, (b) repaired lean
-   plus search (the solver exists), (c) repaired plus more bet sizes, (d) repaired plus better
+   plus search (the multiway solver exists; the agent around it is a build step), (c) repaired plus more bet sizes, (d) repaired plus better
    card abstraction.
 4. **S1b: the first paid run, on the winner**: the candidate with the best expected gain per
    dollar, gated against B0, the held-out tables and a six-max exploiter. Its cap goes to Kevin.
@@ -88,12 +91,14 @@ advance (proposed: 1 bb/100 per $40); statistical significance alone never pays 
 $3,000 if evidence justifies it; not an authorization). The $100 counts new spending from 2 Dec
 (Fred's decision under Kevin's guidance): Phase 9 Stage 1 and the Slumbot match, approved
 earlier, don't count; the variance run ($3) does. S0-min costs $0. The variance run, S1a, the
-cheap comparisons, the first paid run and S0-later's paid parts come to about $90 central ($26 to
-$205, section 12, with a running total), planning the first paid run at the wider-menu figure:
-inside the $100 at the central estimate, with the first paid run's cap set to keep it there or
-sent to Kevin. If search (b) wins the comparisons, its full gate doesn't fit the $100 unless it is
-sized for 10 bb/100 or AIVAT passes first (4.3). Search at scale (about $240 central, about $150
-if AIVAT passes) and everything after it fall in the envelope.
+cheap comparisons, the first paid run and S0-later's paid parts come to about $120 central ($50
+to $270, section 12, with a running total), planning the first paid run at the wider-menu figure:
+**over the $100 at the central estimate**, since the review corrected S1b's training cost
+(section 15, finding 10). The calibration measures the real cost before the full run; the full
+run's cap is set to keep the total inside the $100 (a smaller widening, or candidate (a)), or the
+overrun goes to Kevin first. If search (b) wins the comparisons, its gate fits the $100 only if it
+is sized for 10 bb/100 (4.3). Search at scale (about $180 central, about $120 if AIVAT passes) and
+everything after it fall in the envelope.
 
 **What Kevin is asked to approve** (full list in section 13): the gates table (section 3), the
 PIR-1 spec (section 6), the trade-offs over the line (section 7), the S0-later and S1 caps, the
@@ -175,7 +180,12 @@ Kevin's clarifications that bind every section:
 - **Several gated conditions**: a candidate must pass every gated condition and every repeat.
   Each MDE is what one condition sees 80% of the time; a candidate whose true edge equals every
   MDE would pass four independent conditions and their repeats only about 17% of the time
-  (0.8^8). Real edges larger than the MDEs pass far more often.
+  (0.8^8). Real edges larger than the MDEs pass far more often. The exploiter conditions share
+  one family-wise false-fail rate instead (2.2).
+- **Tables pooled**: each table is dealt its own decks (the table joins the hand seed in
+  `tools/compare.py`, a setting so past runs replay). Where decks are shared, the pooled SE takes
+  the deck across tables as the unit: G4's tables shared their decks, so its pooled SE was about
+  31% too small (its verdict stands, section 15, finding 1).
 
 ### 2.2 The exploiter condition (Kevin's promotion standard, numbers proposed)
 
@@ -190,15 +200,25 @@ candidate C on the same seeds:
   example of +20 bb/100 is a starting point, not a decision.
 - **The pilot** (S0-min, item 3, $0 on lab files and on Mark 3 memory-mapped): each exploiter
   plays the incumbent twice on separate pilot seeds (an A/A test), giving the per-hand sd of
-  Δe, SE(Δe) at the planned hand count, and its cost. A candidate exactly as robust as I fails
-  with chance about P(Z > Te / SE(Δe) - 1.96); keeping that under 20% needs Te > 2.8 x SE(Δe).
+  Δe, paired and unpaired, SE(Δe) at the planned hand count, the exploiter's hands a second, and
+  its cost (LBR6-wide-T stands in for LBR6-wide-H, which is never run before a gate, 2.6). A
+  candidate exactly as robust as I fails one condition with chance about P(Z > Te / SE(Δe) -
+  1.96). **One family-wise false-fail rate** (proposed 20%) covers every exploiter condition and
+  its repeat together, and each Te is derived from it: with k conditions, each may fail an
+  equally robust candidate with chance 1 - 0.8^(1/k), so with four (LBR6 and LBR6-wide-H, each
+  repeated) Te ≥ 3.6 x SE(Δe), and with six (ABR6 added) about 3.8 x SE(Δe). Results by players
+  in the pot are reported, not judged one by one.
 - **What goes to Kevin**: the pilot's numbers for each exploiter (sd, SE(Δe) at two or three hand
   counts, the hours and dollars of each) and a proposed Te with its false-fail rate. He fixes Te
-  before any judged hand.
-- **Hands needed** (an illustration from heads-up, where LBR's SE was about 34 bb/100 per 10,000
-  hands, `runs/phase9/README.md`): SE(Δe) of 7.1 bb/100 needs about 230,000 hands a side unpaired,
-  about 15 hours against a heads-up search agent on 64 cores. Six-max LBR6's sd is not yet
-  measured; the pilot measures it.
+  before any judged hand, and chooses the anchor: R0 (the repaired baseline, which shares the
+  candidate's play-time fixes) or a fixed ceiling on what LBR6-wide-H may win (question 32). Mark
+  3 would be a weak anchor: it calls every bet off its tree (G4), so LBR6-wide likely wins a lot
+  against it with a large sd, and a Te built on that passes almost anything.
+- **Hands needed** (an illustration from heads-up, where the SE of LBR's paired difference
+  between two agents was about 34 bb/100 per 10,000 hands, `runs/phase9/README.md`): SE(Δe) of
+  7.1 bb/100 needs about 230,000 hands a side, paired; unpaired needs more, by a factor not
+  measured. Six-max LBR6's sd and speed are not measured; the pilot measures both, and every
+  exploiter cost line in this plan is a placeholder until then.
 - **BR6** (a best response inside one abstract game) is reported, never judged across agents
   with different menus: its values live in each agent's own abstract game.
 - Exploitability need not fall with every improvement (Kevin).
@@ -221,7 +241,9 @@ milestone (S0 1,300,001 on, S1a 1,301,001, S1b 1,302,001, search 1,303,001, N0 t
 to 1,307,999, later steps 1,310,001 on). Checked 2 Dec 2026: numbers in this block appear in the
 repository only as data values in two result files (`runs/phase10/f2/m2a.json`,
 `runs/benchmarks_2026-11-26/gtowizard_leaderboard.json`), never as a seed. Each
-pre-registration lists its seeds and checks them again. Training seed 1, as before.
+pre-registration lists its seeds and checks them again. Training seed 1, as before. Chunked
+runs take one seed a chunk: blueprint arenas in chunks of 50,000 deals, B0 arenas of 10,000 (as
+G4) and searcher arenas of 2,000 (as 8b), so a run and its repeat fit a sub-block of 100 seeds.
 
 ### 2.5 How costs are estimated
 
@@ -233,7 +255,7 @@ pre-registration lists its seeds and checks them again. Training seed 1, as befo
 - **Measured bases** (this repository): `six-lean` training reached the 1,024M stage in about an
   hour on 64 cores (about 64 core-hours) and 4,096M in 3.2 hours; blueprint matches run 245,000
   hands a second on one machine; BR6 618 s a seat; held-out table runs of 20,004 hands 61 to 94 s
-  each; heads-up search matches 18.6 thread-seconds a hand; multiway river solves 97,000 to
+  each on 64 workers (1.1 to 1.7 core-hours); heads-up search matches 18.6 thread-seconds a hand; multiway river solves 97,000 to
   126,000 iterations a second a thread (R1), turns 24,000 (T1) to 47,500 (T3).
 - **Ranges** are low / central / high; "central" is the planning figure.
 
@@ -241,19 +263,24 @@ pre-registration lists its seeds and checks them again. Training seed 1, as befo
 
 | Set | Members | Allowed use |
 | --- | --- | --- |
-| **Training** | The seven tuning tables (`TUNING_TABLES`), B0, our own agents and their checkpoints, the arena's simple bots (`random`, `minraise`, `raise`, `mixed`, `tag`), retired development opponents | Tuning, choosing settings, screens, free checks |
-| **Development** | The four held-out tables (`HELD_OUT_TABLES`, as today: never tuned on, judge promotions), plus new opponents each cycle (Phase 10 F1's frozen bots with fresh parameters, older Marks, PIR), refreshed each cycle; retired ones move to training | Promotion gates and reports only; never tuning, never choosing settings or bet sizes |
-| **Sealed final** | Built now by a fresh session that never tunes anything: new bot families (adaptive bots, size-varying bots, bots that limp and min-raise), unseen table mixes. Its spec's sha256 is committed; the spec itself is kept off the repository until final validation | Final validation only (L4) |
-| **Out of distribution** | Bet sizes no menu has (0.2, 0.9, 2.5 pot; opens of 2.2x and 5x), depths (50bb, 150bb, uneven stacks), table mixes (three stations and two maniacs, and others) | Reported every cycle, never tuned on |
+| **Training** | The seven tuning tables (`TUNING_TABLES`), B0, our own agents and their checkpoints (Mark 3 included; its field is also the equilibrium board's reference, a stated exception: a strong balanced field, not a style to tune against), the arena's simple bots (`random`, `minraise`, `raise`, `mixed`, `tag`), LBR6-wide-T (LBR6's pot and all in plus a training grid: 0.2, 0.5, 1.1 and 2 pots, min-raises, limps, opens of 2x, 3.5x and 5x), retired development opponents and exploiter grids | Tuning, choosing settings and sizes, screens, leave-one-out, free checks |
+| **Development** | The four held-out tables (`HELD_OUT_TABLES`, as today: never tuned on, judge promotions), plus new opponents each cycle (Phase 10 F1's frozen bots with fresh parameters, PIR), refreshed each cycle; LBR6 (pot, all in) and LBR6-wide-H (pot and all in plus a held-out grid fixed now and never run before a gate: 0.35, 0.8, 1.4 and 3 pots, opens of 2.2x, 4x and 6x); ABR6 once built, on LBR6-wide-H's sizes; retired ones move to training | Promotion gates and reports only; never tuning, never choosing settings or bet sizes |
+| **Sealed final** | Built now by a fresh session that never tunes anything: new bot families (adaptive bots, size-varying bots, bots that limp and min-raise), unseen table mixes. The sha256 of its spec and its bots' code is committed; both are kept in a private repository of Kevin's (as his reads are) until final validation | Final validation only (L4) |
+| **Out of distribution** | Bet sizes no menu and neither LBR6-wide grid has (0.15, 0.9 and 2.5 pots; opens of 2.75x and 7x), depths (50bb, 150bb, uneven stacks), table mixes (three stations and two maniacs, and others) | Reported every cycle, never tuned on |
 
 - **Rotation** (the second outside review, adopted 2 Dec; numbers proposed): repeated promotion
   tests on the same tables slowly turn them into development tables, since every decision about
   what to try next is shaped by them. So each cycle's development set is drawn fresh: at least
   half its tables new each cycle (Phase 10 F1's frozen bots with fresh parameters, new mixes), and
   a table that has judged three promotion decisions retires to the training set. The four
-  held-out tables stay for S1b, for continuity with G4, then begin to retire (question 30).
+  held-out tables stay for S1b, for continuity with G4, then begin to retire (question 30). Since
+  G4's diagnosis worked through those four table by table, fresh development tables (F1's bots
+  with new parameters, never looked at) are reported beside them at S1b (question 33). An
+  exploiter grid that has judged a promotion retires to training like a table; the next cycle
+  fixes a new held-out grid.
 - **The sealed set is protected**: every use is logged in `docs/research/SEALED_LOG.md` (date,
-  session, purpose, who approved); it is never used before final validation. Any earlier use is
+  session, purpose, who approved); it is never used before final validation, except a smoke test
+  run by a session Kevin starts with its repository attached, which reports pass or fail only. Any earlier use is
   a breach: the set retires to development and a new sealed set is built by a fresh session.
 
 ### 2.7 Six leaderboards, two of them gated (Kevin, PART 3; reference sets proposed)
@@ -267,7 +294,7 @@ least two members of the old so rows stay comparable. S0-min starts with one CSV
 | --- | --- | --- | --- |
 | Equilibrium strength | Play against strong balanced opponents | A field of five of the strongest six-max blueprint (Mark 3 now; S1b's blueprint and PIR-1 once they exist); heads-up, Slumbot and the GTO Wizard Benchmark for shared parts | **Gated**: the 2.5 SE gain (2.1) |
 | Exploitative strength | Play against imperfect opponents | B0 head to head (one seat among five B0); the development tables; the training tables, reported | Reported, except at S1b (below) |
-| Robustness | The diverse exploiters | LBR6, LBR6-wide, ABR6 once built; BR6 reported | **Gated**: the exploiter condition (2.2) |
+| Robustness | The diverse exploiters | LBR6, LBR6-wide-H, ABR6 once built; BR6 reported | **Gated**: the exploiter condition (2.2) |
 | Generalization | Unseen opponents | The out-of-distribution sets; the sealed set at final validation only | Reported |
 | Efficiency | Strength per unit of compute and per dollar | Training core-hours and dollars, decision compute (seconds and cores), memory | Reported |
 | Consistency | Where the strength comes from | Every result split by position, stack depth, table mix and players in the pot | Reported |
@@ -276,8 +303,9 @@ least two members of the old so rows stay comparable. S0-min starts with one CSV
 - Proposed: a loss on a reported board at z ≤ -2.5 is sent to Kevin before any promotion; it
   doesn't block by itself.
 - **Rake**: each promotion candidate is also reported once under rake K1 (5%, capped at 3 big
-  blinds, no flop no drop; the arena supports it, `engine/crates/format`). Raked training stays
-  later (Kevin).
+  blinds, no flop no drop; the Rust arena plays raked hands, `engine/crates/format`, but the
+  bindings' `run_match` and `tools/b0_arena.py` take no rake yet: a small build, 4.2). Raked
+  training stays later (Kevin).
 - **Uneven stacks**: stack behind is an input to every network, and uneven stacks are in the
   out-of-distribution sets; training on them waits (Kevin).
 - **S1b and the held-out tables**: Kevin's addendum gates S1b against B0, the held-out tables and
@@ -316,12 +344,15 @@ Before each experiment (proposed numbers):
   together). So every promotion candidate made of several components is compared with the best
   of its subsets, by **leave-one-out on the full combination** (Kevin: enough, no full matrix).
 - **Proposed rule**: for each component, the full combination plays against the same
-  combination without it, paired by deal with the full combination's own gate hands, on the
-  gated conditions where that component acts. (An off-menu fix acts only where opponents bet
-  off the menu: LBR6-wide and the tables, not an arena of blueprints.) The component stays only
-  if the full combination's figure is above the leave-one-out version's (point estimate above
-  0; z reported). Otherwise it is removed, and the smaller combination becomes the candidate,
-  judged by the full gate on fresh seeds.
+  combination without it, paired by deal, on the training-side conditions where that component
+  acts: the training tables, LBR6-wide-T and the arena (an off-menu fix acts only where opponents
+  bet off the menu: LBR6-wide-T and the tables, not an arena of blueprints). On the development
+  tables leave-one-out is reported, never decides (`CLAUDE.md`: never tune on held-out
+  opponents). The component stays only if the full combination's figure is above the
+  leave-one-out version's (point estimate above 0; z reported). Otherwise it is removed, and the
+  smaller combination becomes the candidate, judged by the full gate on fresh seeds. If Kevin
+  wants the held-out tables able to remove a component, each removal goes to him and the re-gate
+  runs on fresh development tables that took no part in the choice.
 - **Sizes**: from a pilot of the paired difference's sd. Two versions that differ only where one
   component acts play the same on most hands, so the pairing should need far fewer deals than
   the gate (hypothesis; the pilot measures it). Caps per milestone in sections 4.3 and 4.5.
@@ -343,20 +374,25 @@ Before each experiment (proposed numbers):
 - **Scaling curves**: every paid series records strength against cost at each doubling (training
   iterations, search seconds, network size or data) and the cost at which the next doubling's
   expected gain falls below the bar; spending on that series stops there. For S1b: each
-  doubling's file against the one before, a small paired arena match (about $1 each), beside the
-  stop rule's 0.08 reading; training stops at whichever comes first.
+  doubling's file against the one before, a small paired arena match plus the seven training
+  tables and LBR6-wide-T (about $1.50 each; an arena of blueprints can't see the table and
+  off-menu gains S1b is for), beside the stop rule's 0.08 reading; training stops at whichever
+  comes first.
 - **Significance alone never justifies another run.** A gain at z ≥ 2.5 that is below the bar
   still promotes the version whose run is already paid, but doesn't buy the next run.
 - **Free changes** ($0 runs) may still be promoted on smaller credible gains (2.5 SE and the
   gated boards; no gain-per-dollar bar).
-- **For scale** (hypothesis): search on the S1b blueprint at about $200 for an expected +5 bb/100 (8b guessed
-  +3 to +10, an opinion) is 0.025 bb/100 per dollar, at the proposed bar; at the full 30 s for
-  every match (about $450 a match, 4.5) it would fall below it.
+- **For scale** (hypothesis): search on the S1b blueprint at about $180 for an expected +5
+  bb/100 (8b guessed +3 to +10, an opinion) is about 0.028 bb/100 per dollar, just above the
+  proposed bar; at the full 30 s for every gate match (about $225 a match, 4.5) it would fall
+  below it.
 
 ## 3. The gates table (proposed, for Kevin's approval)
 
-One row per judged condition. "Repeat" means the same rule on fresh seeds. Hands and deals are
-the maximum unless the pilot sizes them lower. Section 4 and 5 give each milestone's details.
+One row per judged condition. "Repeat" means the same rule on fresh seeds. Sizes come from the
+sds assumed here; the pilot may raise or lower them before the pre-registration. Conditions whose
+full run costs a few dollars are sized for 2 bb/100 (blueprint arenas for 1); only search
+conditions keep 5 bb/100 (section 15, finding 5). Section 4 and 5 give each milestone's details.
 
 | Milestone | Condition | Board (2.7) | Rule | Size, seeds | MDE (80%) |
 | --- | --- | --- | --- | --- | --- |
@@ -364,18 +400,18 @@ the maximum unless the pilot sizes them lower. Section 4 and 5 give each milesto
 | S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later) | Correctness | n/a | LBR6 and LBR6-wide: exact values against always-fold and always-call agents within 3 SE; ABR6 on 3-player Leduc reaches at least 80% of the exact best response's value against 5 fixed strategies; all three rank Mark 3's 16M and 1,024M files as BR6 does | 1,300,101 on | n/a |
 | S0.3 EV-loss tool (S0-min) | Correctness | n/a | On the 30 river answer-key spots, TexasSolver's answer has EV loss under the reference's own error plus 0.2% of the pot; on 20 planted mistakes, the measured loss matches the exact loss within 10% | 1,300,201 on | n/a |
 | S0.3 Spot bank (S0-min) | Regression | n/a | For every agent version: no spot's EV loss over its tolerance (the larger of 0.5% of the pot and twice the teacher error) | about 50 spots in S0-min, about 2,000 later | n/a |
-| S0.5 Leak and legality test (S0-min) | Zero dependence; legal actions | n/a | Every agent path plays the same, bit for bit, when the opponents' hidden cards are replaced by other legal cards, and every action it takes is legal | 1,000 hands a path, 1,300,301 | n/a |
-| S1a, memory layout | No-worse bar (unchanged) | equilibrium, robustness | `six-lean` trained in the new layout to Mark 3's iterations against Mark 3: x - 2.5 SE > -2.0 bb/100 in the arena; LBR6 doesn't win more (paired); repeat | 1M deals; 1,301,001 on | n/a (bar) |
-| S1a, play-time fixes (off-menu reading, the off-tree rule, purification) | Screen on Mark 3 (2.3), never a promotion | exploitative (training tables only), robustness | Training tables pooled and LBR6-wide, read by Benjamini-Hochberg at q = 0.10; arena among five Mark 3 on the no-worse bar. Survivors go into S1b's combination and are judged there (gate and leave-one-out), so the development tables never choose them | 40,000 hands a table; 1,301,101 on | about 4 bb/100 pooled |
-| S1b.0 comparisons | Screens, never a promotion (4.2) | per candidate | Each candidate's cheap result against R0, read with Benjamini-Hochberg at q = 0.10; the survivor with the highest expected gain per dollar that clears the bar (2.10) is funded | lab runs, the bank, small matches; 1,301,501 on | stated in each candidate's plan |
-| S1b (the winner) | Strength against the incumbent, B0 | exploitative (gated for S1b, Kevin's addendum) | Arena among five B0 z ≥ 2.5 (sized for 5 bb/100 at G4's sd of 310, N about 43,000 deals, at most 60,000); held-out tables pooled z ≥ 2.5 against B0 in the app's seat; repeat | 1,302,001 on | 5 bb/100 (arena), about 5.5 (tables) |
-| S1b (the winner) | Equilibrium strength (Kevin, PART 3) | equilibrium | S1b at one seat among five Mark 3, z ≥ 2.5 (Mark 3 stands in for the incumbent here: B0 is a rule engine); repeat. Question 21 | sized for 5 bb/100 by a pilot (G4's sd: about 43,000 deals); 1,302,101 on | 5 bb/100 |
-| S1b (the winner) | Robustness | robustness | Exploiter condition (2.2) with D = {LBR6, LBR6-wide}, ABR6 added if it has passed its check, against Mark 3's values (B0 is a rule bot, so "not materially worse" is read against Mark 3); repeat | 1,302,201 on | Te from the pilot |
-| S1b (the winner) | Leave-one-out (2.9) | where each acts | Off-menu reading, the off-tree rule and purification (if they survived the screens), each left out of S1b once; limps and the wider menu left out at lab scale in the free check | pilot-sized, on the gate's deals | reported |
-| S1b (the winner), reported | Against PIR-1; the other boards | reported | PIR-1 on the same deals; one match among five B0 under rake K1; generalization, efficiency and consistency rows | 1,302,501 on | |
+| S0.5 Leak and legality test (S0-min) | Zero dependence; legal actions | n/a | Every agent path, replaying the same public history with its own random seed held, plays the same, bit for bit, when only the opponents' hidden cards are replaced by other legal cards (a replay, not a new match: there the opponents' play would change with their cards), and every action it takes is legal | 1,000 hands a path, 1,300,301 | n/a |
+| S1a, memory layout | No-worse bar (unchanged) | equilibrium, robustness | `six-lean` trained in the new layout to Mark 3's iterations against Mark 3: x - 2.5 SE > -2.0 bb/100 in the arena; LBR6 doesn't win more (paired); the seven training tables, paired, on the same bar; repeat | 1M deals; 1,301,001 on | n/a (bar) |
+| S1a, play-time fixes (off-menu reading, the off-tree rule, purification) | Screen on Mark 3 (2.3), never a promotion | exploitative (training tables only), robustness | Training tables pooled (each on its own decks) and LBR6-wide-T, read by Benjamini-Hochberg at q = 0.10; arena among five Mark 3 on the no-worse bar. Survivors go into S1b's combination and are judged there (gate and leave-one-out), so the development tables never choose them | 40,000 hands a table; 1,301,101 on | about 4 bb/100 pooled |
+| S1b.0 comparisons | Screens, never a promotion (4.2) | per candidate | One yardstick (4.2): a lab-scale paired match against a lab R0 at matched core-hours on the training tables and LBR6-wide-T, its p value read with Benjamini-Hochberg at q = 0.10, the bank's weighted EV loss beside it; the survivor with the highest expected gain per dollar (pre-registered transfer factor and cost) that clears the bar (2.10) is funded, after its projection against B0 (4.2) | lab runs, the bank; 1,301,501 on | stated in each candidate's pre-registration |
+| S1b (the winner) | Strength against the incumbent, B0 | exploitative (gated for S1b, Kevin's addendum) | Arena among five B0 z ≥ 2.5 (sized for 2 bb/100 at G4's sd of 310: about 268,000 deals); held-out tables pooled z ≥ 2.5 against B0 in the app's seat, each table on its own decks (about 1,230,000 hands); repeat. A searcher in the seat ((b) won) keeps 5 bb/100 (42,900 deals; 197,000 hands) | 1,302,001 on | 2 bb/100 (5 with a searcher) |
+| S1b (the winner) | Equilibrium strength (Kevin, PART 3) | equilibrium | S1b at one seat among five Mark 3, z ≥ 2.5 (Mark 3 stands in for the incumbent here: B0 is a rule engine); repeat. Question 21 | sized for 1 bb/100 (G4's sd: about 1,072,000 deals, minutes); a searcher keeps 5 bb/100 (58,000 deals); 1,302,101 on | 1 bb/100 (5 with a searcher) |
+| S1b (the winner) | Robustness | robustness | Exploiter condition (2.2) with D = {LBR6, LBR6-wide-H}, ABR6 added if it has passed its check, one family-wise false-fail rate across them and their repeats; read against the anchor Kevin chooses (R0 or a fixed ceiling, question 32; B0 is a rule bot); repeat | 1,302,201 on | Te from the pilot |
+| S1b (the winner) | Leave-one-out (2.9) | where each acts | Off-menu reading, the off-tree rule and purification (if they survived the screens), each left out of S1b once, on the training tables, LBR6-wide-T and the arena (reported on the held-out tables, never decided there); limps and the wider menu left out at lab scale in the free check | pilot-sized | reported |
+| S1b (the winner), reported | Fresh development tables; the other boards | reported | Fresh development tables (F1's bots, new parameters) beside the four (a loss at z ≤ -2.5 goes to Kevin; question 33); one match among five B0 under rake K1; generalization, efficiency and consistency rows. PIR-1 is compared at the search step | 1,302,501 on | |
 | Search on the S1b blueprint | Strength against the S1b blueprint | equilibrium | Searcher among five S1b blueprints z ≥ 2.5, sized for 5 bb/100 (N about 58,000 on the plain figure, about 29,000 on AIVAT if it passes), at the gate budget (section 4.5); repeat | 1,303,001 on | 5 bb/100 |
-| Search on the S1b blueprint | Robustness | robustness | Exploiter condition by players in the pot, D = {LBR6, LBR6-wide, ABR6 (its transfer test)}; repeat | 1,303,201 on | Te from the pilot |
-| Search on the S1b blueprint | Leave-one-out (2.9) | where each acts | Two-player search, multiway search, range floors, preflop search (and the keep-or-revert check, if used), each left out once | pilot-sized, on the gate's deals | reported |
+| Search on the S1b blueprint | Robustness | robustness | Exploiter condition over the whole match, D = {LBR6, LBR6-wide-H, ABR6 (its transfer test)}, one family-wise false-fail rate; by players in the pot reported; repeat | 1,303,201 on | Te from the pilot |
+| Search on the S1b blueprint | Leave-one-out (2.9) | where each acts | Two-player search, multiway search, range floors, preflop search (and the keep-or-revert check, if used), each left out once, on the arena's gate deals, the training tables and LBR6-wide-T | pilot-sized | reported |
 | Search on the S1b blueprint, reported | Development tables; against PIR-1 at the same blueprint and budget; the keep-or-revert check; rake K1 | reported (the development tables: question 20) | Development tables pooled against the S1b blueprint (a loss at z ≤ -2.5 goes to Kevin); PIR-1 and the searcher against a common field of S1b blueprints, paired by deal, 8,000 deals; one match under rake K1 | 1,303,501 on | about 10 to 19 bb/100 for PIR (the pairing's gain is not measured yet) |
 | N0 | Correctness | n/a | exploitability targets in section 5.1, median of 3 seeds | 1,304,001 on | n/a |
 | N1, N1b, N2 | Correctness; at N1 the architecture comparison (a screen) | n/a | section 5.2 to 5.4 | 1,305,001 on | |
@@ -401,8 +437,8 @@ table). N = (z x sd / effect)^2, with z = 2.5 (passes half the time at that effe
 | Duplicate deals, real chips | about 380 | derived: 310 / sqrt(0.66) |
 | Duplicate deals, all-in equity (the "plain figure" of this roadmap) | 310 (307 to 359) | G4; Phase 8 part 1 |
 | AIVAT, once its checks pass | about 215 (203 to 230) | 0.48 (0.43 to 0.55) of the variance, the variance work |
-| Held-out or training tables, per hand ("replayed 6 times" figure) | about 665 a hand | G4: SE 2.35 pooled over 4 x 20,000 hands |
-| Exploiters (LBR6, LBR6-wide) | not measured | the pilot (2.2); heads-up LBR was about 3,400 a hand |
+| Held-out or training tables, per hand ("replayed 6 times" figure) | about 665 a hand, each table on its own decks; about 870 with decks shared (the deck as the unit) | G4: SE 2.35 pooled over 4 x 20,000 hands as `compare.py` pools it; 3.05 to 3.08 with the deck as the unit (the review's `table_correlation.py`, run again here) |
+| Exploiters (LBR6, LBR6-wide) | not measured | the pilot (2.2); heads-up LBR's paired difference was about 3,400 a hand |
 
 **Deals needed** (hands for the tables), z = 2.5 / z = 3.34:
 
@@ -412,22 +448,22 @@ table). N = (z x sd / effect)^2, with z = 2.5 (passes half the time at that effe
 | Duplicate, real chips (380) | 9,000 / 16,100 | 36,100 / 64,400 | 226,000 / 403,000 |
 | Duplicate, all-in equity (310) | 6,000 / 10,700 | 24,000 / 42,900 | 150,000 / 268,000 |
 | AIVAT (215) | 2,900 / 5,200 | 11,600 / 20,600 | 72,200 / 129,000 |
-| Tables, hands (665 a hand) | 27,600 / 49,300 | 111,000 / 197,000 | 691,000 / 1,230,000 |
+| Tables, hands (665 a hand, own decks; 1.7 times with shared decks) | 27,600 / 49,300 | 111,000 / 197,000 | 691,000 / 1,230,000 |
 
 **Cost of each condition, one run at z = 3.34** (double it for the repeat; machine-hours on the
 64-core machine, $0.024 a core-hour; the boot, about $0.60, comes once per job):
 
-| Condition | Speed (measured) | Screen at 10 bb/100 | Confirm at 5 bb/100 |
+| Condition | Speed (measured) | Screen at 10 bb/100 | Confirm at the gate's size |
 | --- | --- | --- | --- |
-| Blueprint arena (equilibrium board, S1a's no-worse reading) | 245,000 hands a second on one machine | seconds | seconds |
-| B0 arena | G4: 10,000 deals in 138 to 343 s on 16 processes (0.2 to 0.55 core-seconds a deal) | 10,700 deals: under 2 core-hours, about $1 with the boot | 42,900 deals: 2.6 to 6.6 core-hours, $1 to $2 |
-| Tables, blueprint seat | 20,004 hands in 61 to 94 s on one core | 49,300 hands: about 4 core-minutes ($0 here) | 197,000 hands: 10 to 15 core-minutes ($0 here) |
-| Searcher, arena, 5 s budget | 60 to 300 core-seconds a deal (estimate, 4.5) | 10,700 deals: 180 to 890 core-hours, 3 to 14 machine-hours, $4 to $21 | 42,900 deals: 710 to 3,570 core-hours, 11 to 56 machine-hours, $17 to $86 |
-| Searcher, tables | about a sixth of a deal a hand: 10 to 50 core-seconds (estimate) | 49,300 hands: 140 to 690 core-hours, $3 to $17 | 197,000 hands: 550 to 2,740 core-hours, $13 to $66 |
+| Blueprint arena (equilibrium board, S1a's no-worse reading) | 245,000 hands a second on one machine | seconds | 1,072,000 deals at 1 bb/100: about half a minute (more with a large file mapped) |
+| B0 arena | G4: 10,000 deals in 138 to 343 s on 16 processes, each with its own copy of the file (larger files must be mapped; that speed is not measured) | 10,700 deals: about $1 with the boot | 268,000 deals at 2 bb/100: 1 to 2.6 machine-hours, $2 to $4 |
+| Tables, blueprint seat | 20,004 hands in 61 to 94 s on 64 workers (1.1 to 1.7 core-hours) | 49,300 hands: 2.7 to 4.2 core-hours ($0 here, or about $1) | 1,230,000 hands at 2 bb/100: 68 to 105 core-hours, 1.1 to 1.6 machine-hours, $2 to $3 |
+| Searcher, arena, 5 s budget | 18 to 320, central about 100 core-seconds a deal (estimate, 4.5's cost model) | 10,700 deals: 55 to 950, central 300 core-hours; $1 to $23, central $7 | 42,900 deals at 5 bb/100: 215 to 3,810, central 1,190 core-hours; $5 to $91, central $29 |
+| Searcher, tables | 5 to 90, central about 30 core-seconds a hand (estimate, 4.5) | 49,300 hands: 70 to 1,230, central 410 core-hours; $2 to $30, central $10 | 197,000 hands at 5 bb/100: 270 to 4,930, central 1,640 core-hours; $7 to $118, central $39 |
 | Exploiters | not measured for six-max | from the pilot | from the pilot |
 
-So blueprint gates are cheap at any of these sizes (about $1 to $5 a gate with the boot), and
-search gates are where the money goes: the size of the effect a search gate is built to see is a
+So blueprint gates are cheap even at 2 bb/100 (about $4 to $7 a run with the boot), and search
+gates are where the money goes: the size of the effect a search gate is built to see is a
 decision worth Kevin's attention (section 11, question 29; section 13, item 5).
 
 ## 4. The main path: milestones
@@ -454,19 +490,19 @@ it.
 | # | Item, in its simplest useful form | What exists | What is missing | Days | Cloud |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Hidden-information and action-legality tests through every agent path (S0.5) | The arena replaces and counts an illegal action (`engine/crates/arena/tests/matches.rs`); the search agents' legality tests (`search/tests/agent.rs`, `phase9.rs`); the arena seat never prints hidden cards | One test over every path (the Rust arena, the Python bindings, the simulator's app seat, `search serve`, LBR6) that swaps the opponents' hidden cards for other legal cards and checks the decisions are bit for bit the same and every action legal; Phase 8's 13 decisions the engine couldn't replay | 1 to 2 | $0 |
-| 2 | Fixed baseline, held-out opponents, duplicate deals and standard errors | B0 frozen (`baseline_tuning.json`); `HELD_OUT_TABLES` and `tools/compare.py` (the "replayed 6 times" figure); duplicate deals with seat rotation (`blueprint table-match`) and B0 in the arena (`tools/b0_arena.py`); luck adjustment (`tools/luck.py`) | The seed block of 2.4 as a registry file; one command that runs the standard battery (B0 arena, held-out tables, LBR6) on any agent and writes its leaderboard row; section 2.6's set rules written where the tables are defined | 1 | $0 |
-| 3 | A basic six-max LBR: LBR6, with the wide size grid as a setting (LBR6-wide) (S0.2) | Phase 8b's design (step S6, `runs/phase8b/README.md`, 3.2, not built); heads-up LBR (`lbr`) | The code and its correctness tests (section 3, S0.2). LBR6-wide is the same tool with more sizes, kept in S0-min because G4's gap was off-menu bets. Then the exploiter-tolerance pilot (2.2) | 4 to 6 | $0 |
+| 2 | Fixed baseline, held-out opponents, duplicate deals and standard errors | B0 frozen (`baseline_tuning.json`); `HELD_OUT_TABLES` and `tools/compare.py` (the "replayed 6 times" figure); duplicate deals with seat rotation (`blueprint table-match`) and B0 in the arena (`tools/b0_arena.py`); luck adjustment (`tools/luck.py`) | The seed block of 2.4 as a registry file; each table dealt its own decks in `tools/compare.py` (the table joins the hand seed, a setting so past runs replay), with a test that, where decks are shared, the pooled SE equals the deck-clustered SE; one command that runs the standard battery (B0 arena, held-out tables, LBR6) on any agent and writes its leaderboard row; section 2.6's set rules, exploiters included, written where the tables are defined | 1 to 2 | $0 |
+| 3 | A basic six-max LBR: LBR6, with the wide size grid as a setting (LBR6-wide) (S0.2) | Phase 8b's design (step S6, `runs/phase8b/README.md`, 3.2, not built); heads-up LBR (`lbr`) | The code and its correctness tests (section 3, S0.2). LBR6-wide is the same tool with more sizes, in two disjoint grids (2.6: LBR6-wide-T for training, LBR6-wide-H held back for gates), kept in S0-min because G4's gap was off-menu bets. Then the exploiter-tolerance pilot (2.2): sd paired and unpaired, hands a second | 4 to 6 | $0 |
 | 4 | Regression tests for known strategic bugs: a small spot bank (S0.3) | The 40 heads-up answer-key spots; G4's diagnosis files | About 50 spots: G4's raises read as all in, its calls off the tree and the other mistakes found so far, each with a reference solve (two-player spots exact by `subgame`, multiway rivers by R1) and an EV-loss tolerance, run as tests | 2 to 3 | $0 |
-| 5 | A minimal targeted EV-loss analysis: just enough to place the wider menu's sizes (S0.3) | `subgame`, the multiway river solver, Phase 8's off-tree shares | Menu error only, on about 300 spots from Mark 3's play against the training set (never the development set: choosing sizes is tuning). Turns and rivers by reference solves with a rich menu (about 35 core-hours, about 9 hours of this container); preflop and flop sizes by the share of training-set actions off the menu, their mapping error, and LBR6-wide's gain at each size | 3 to 5 | $0 |
+| 5 | A minimal targeted EV-loss analysis: just enough to place the wider menu's sizes (S0.3) | `subgame`, the multiway river solver, Phase 8's off-tree shares | Menu error only, on about 300 spots from Mark 3's play against the training set (never the development set: choosing sizes is tuning). Turns and rivers by reference solves with a rich menu (about 35 core-hours, about 9 hours of this container); preflop and flop sizes by the share of training-set actions off the menu, their mapping error, and LBR6-wide-T's gain at each size | 3 to 5 | $0 |
 | 6 | A basic strength-versus-cost leaderboard: a CSV (2.7) | Results spread through `experiments.md` | `docs/research/leaderboard.csv`, one row per agent version, filled with B0, Marks 1 to 3 and the Slumbot result | half a day | $0 |
-| 7 | G4's loss split checked on Mark 3's own file, before any training money is placed (the second review's point 5) | G4's diagnosis and counterfactual (`runs/phase8/g4_diagnosis/`), run on the 6M stand-in | The same diagnosis on the 1,024M file: the share of the loss from raises read as all in and from calls off the tree, and the counterfactual with correct reading; on the training tables (for decisions) and the held-out tables (reported beside G4's 6M figure, never a choice) | 1 to 2 | $0 (memory-mapped, here or on Kevin's Mac) |
-| | Also: the sealed final opponent set defined now, never used (2.6) | | A fresh session writes its spec; only the spec's sha256 is committed | 1, beside the rest | $0 |
+| 7 | G4's loss split checked on Mark 3's own file, before any training money is placed (the second review's point 5) | G4's diagnosis and counterfactual (`runs/phase8/g4_diagnosis/`), run on the 6M stand-in | The same diagnosis on the 1,024M file: the share of the loss from raises read as all in and from calls off the tree, and the counterfactual with correct reading; on the training tables (for decisions) and the held-out tables (reported beside G4's 6M figure, never a choice). The decision point for L3: if over half of the 1,024M file's loss is strategy against exploitable bots rather than reading (proposed), opponent adaptation (L3) goes to Kevin as a candidate before S1b.0 ranks | 1 to 2 | $0 (memory-mapped, here or on Kevin's Mac; the file's egress from the bucket, a few dollars at most, asked first) |
+| | Also: the sealed final opponent set defined now, never used (2.6) | | A fresh session writes its spec and its bots' code into a private repository of Kevin's; only the sha256 of both is committed here | 1, beside the rest | $0 |
 | | Also: a miniature training smoke test before the first paid run (safeguard 2's free check for S1b, section 8) | Phase 8b's dry-run shape (S10: a blueprint trained in minutes, stopped and resumed) | On S1b's repaired tree with lab buckets: convergence (the stop rule's readings), peak memory against the memory model, checkpoint recovery (stopped and resumed, bit for bit), and the full run's cost projected from the measured speed | 1 to 2, after S1a's limps and layout are built | $0 |
 
-**S0-min in all: about 15 to 23 session days, about 2.5 to 3.5 weeks with two sessions in
+**S0-min in all: about 15 to 24 session days, about 2.5 to 3.5 weeks with two sessions in
 parallel, $0 in cloud.** No S0-min item needs cloud money. Mark 3's own readings (LBR6 and the bank on the
-1,024M file) are S1a's measurement: $0 on Kevin's Mac (memory-mapped), or about $8 on the cloud
-(4.1). The earliest S1b launch (estimate, not a promise): S0-min and S1a's builds in about 3 to
+1,024M file) are S1a's measurement: $0 on Kevin's Mac (memory-mapped; the file's egress, a few
+dollars at most, asked first), or about $8 on the cloud (4.1). The earliest S1b launch (estimate, not a promise): S0-min and S1a's builds in about 3 to
 4 weeks of session time, then the smoke test, Kevin's approval of the gates and S1b's cap, and
 the calibration.
 
@@ -503,8 +539,8 @@ LBR6-wide in S0-min, ABR6 in S0-later):
 | --- | --- | --- | --- |
 | BR6 (built) | A best response trained inside the agent's abstract game | Weaknesses on the agent's own menu | Blueprints only; reported, not compared across menus |
 | LBR6 `fcpa6` (Phase 8b's S6 design) | Local best response: at each decision, fold, call, pot or all in by local value, opponents answering by their strategy for every hand in range | Over-folding and over-calling against pot and all-in bets | Any agent, search included (re-solving for new sizes) |
-| LBR6-wide (new) | LBR6 with sizes off every menu: 0.2, 0.5, 1.1 and 2 pots, min-raises, and before the flop limps and opens of 2x, 3.5x and 5x | Weak reading of off-menu bets, the gap G4 found | Any agent |
-| ABR6 (new) | A learned best response (Timbers et al., IJCAI 2022): a policy trained by reinforcement learning against the frozen target, in the real game, sizes from a grid that includes off-menu ones | Multi-street exploits LBR's one-step look-ahead misses | Blueprint-speed agents; against search agents, trained on the blueprint and replayed against the searcher (reported as a transfer test) |
+| LBR6-wide (new), two disjoint grids | LBR6 with sizes off every menu. LBR6-wide-T (training): 0.2, 0.5, 1.1 and 2 pots, min-raises, limps, opens of 2x, 3.5x and 5x. LBR6-wide-H (held back for gates, never run before one): 0.35, 0.8, 1.4 and 3 pots, opens of 2.2x, 4x and 6x | Weak reading of off-menu bets, the gap G4 found | Any agent |
+| ABR6 (new) | A learned best response (Timbers et al., IJCAI 2022): a policy trained by reinforcement learning against the frozen target, in the real game, on LBR6-wide-H's sizes | Multi-street exploits LBR's one-step look-ahead misses | Blueprint-speed agents; against search agents, trained on the blueprint and replayed against the searcher (reported as a transfer test) |
 | Havoc (later, optional) | An outside agent, run offline as a black box (section 5.9) | Behavior unlike ours | Any agent |
 
 - LBR (Lisy and Bowling, arXiv 1612.07547) is a lower bound on exploitability; in multiway pots
@@ -576,7 +612,10 @@ bank of about 50 spots and the menu error only; S0-later: the rest).
 test, the sets' rules, the sealed set's definition; S0-later: the out-of-distribution sets).
 Section 2.6's sets built; the sealed set by a fresh session. The leak test runs every agent path (the Rust arena, the Python
 bindings, the simulator's app seat, `search serve`, LBR6, ABR6) with the opponents' hidden cards
-swapped for other legal cards and checks the decisions are bit for bit the same. Phase 8's open
+swapped for other legal cards and checks the decisions are bit for bit the same. It replays the
+same public history with only the hidden cards swapped and the agent's random seed held: a new
+match would not do, since the opponents' play changes with their cards and the arena derives
+every seed from the match seed and the deal. Phase 8's open
 item (13 of 11,646 decisions the engine couldn't replay) is chased here.
 
 **S0.6 Leaderboards** (section 2.7): a CSV in S0-min, filled first with B0, Marks 1 to 3 and the
@@ -667,11 +706,13 @@ which change helped. Two levels:
    search on a lab blueprint, judged inside search on the S1b blueprint (4.5).
 4. **Pluribus's memory layout**: average strategy kept for the preflop only; after the flop,
    snapshots of the current strategy; regrets allocated only where play reaches. `six-lean`
-   drops from 70 GB to about 12 GB (measured model). An efficiency change and an enabler for
+   drops from about 70 GB (Phase 8's model; the calibration measured a 32.6 GB peak) to about
+   12 GB (the model). An efficiency change and an enabler for
    wider menus, judged on the no-worse bar, never a strength claim (Kevin's addendum).
 5. **Mark 3 measured again with S0's tools**: EV-loss by source on the bank, every exploiter,
    the development tables (a reading, never a choice); then R0 the same way, as the baseline's
-   leaderboard row. Mark 3's own loss split is S0-min's item 7. **Early sensitivity tests**
+   leaderboard row, with R0 against B0 on the seven training tables ($0): the start of S1b.0's
+   projection against B0 (4.2). Mark 3's own loss split is S0-min's item 7. **Early sensitivity tests**
    (report only; the review's point 6): Mark 3 and R0 at 50bb and 200bb stacks and under rake
    K1, played as they are (their 100bb strategy, all-ins capped by the real stacks). Whether the
    six-max arena and the table player take other depths is to be checked (Phase 10's depth work
@@ -682,7 +723,7 @@ which change helped. Two levels:
    Kevin's Mac or this container. Check 2's cloud run as registered is not needed (section 10).
 
 **How the play-time fixes are judged.** Items 2a, 2b and 6 are screened on Mark 3 against the
-training tables and LBR6-wide (section 3), never chosen on the development tables. The survivors
+training tables and LBR6-wide-T (section 3), never chosen on the development tables. The survivors
 go into S1b's combination, where the gate and leave-one-out (2.9) judge them; Mark 3 itself is
 never promoted with them.
 
@@ -700,16 +741,18 @@ play-time fixes screened on Mark 3 (section 3); the memory layout's no-worse run
 | Part | Paid? | Estimate | Core-hours | How estimated |
 | --- | --- | --- | --- | --- |
 | Builds and lab checks | no | $0 | local | |
-| Mark 3 measured with S0's tools | either | $0 on Kevin's Mac (memory-mapped, hours of his machine) or $6 to $10 on the cloud | 250 to 420 | BR6 1 h, LBR6 and LBR6-wide 2 to 4 h, development tables minutes, bank replay 1 h, boot 0.4 h |
-| Play-time fixes screened on Mark 3 | either | $0 on the Mac or $2 to $4 | 80 to 170 | 40,000 hands x 7 training tables a fix, table speed above; arena minutes; LBR6-wide 1 to 2 h |
-| Memory layout, no-worse run | yes | $4 to $7 | 170 to 290 | 1,024M iterations about 1 h, arena minutes, LBR6 paired 1 to 2 h, repeat |
-| **S1a in all** | | **$4 to $21, central $12** | | |
+| Mark 3 measured with S0's tools | either | $0 on Kevin's Mac (memory-mapped, hours of his machine) or $6 to $10 on the cloud | 250 to 420 | BR6 1 h, LBR6 and LBR6-wide-T 2 to 4 h (a placeholder until the pilot measures LBR6's speed), development tables and R0 against B0 on the training tables minutes, bank replay 1 h, boot 0.4 h. Off the cloud: the file's egress, a few dollars at most, asked first |
+| Play-time fixes screened on Mark 3 | either | $0 on the Mac or $2 to $4 | 80 to 170 | 40,000 hands x 7 training tables a fix, table speed above; arena minutes; LBR6-wide-T 1 to 2 h (placeholder) |
+| Memory layout, no-worse run | yes | $5 to $8 | 200 to 330 | 1,024M iterations about 1 h, arena minutes, the seven training tables paired (about 30 core-hours), LBR6 paired 1 to 2 h (placeholder), repeat |
+| **S1a in all** | | **$5 to $22, central $12** | | |
 
 Proposed caps: Mark 3's measurement $12; the memory layout's check $10 (it may run as step 0 of
 S1b's job to save a boot).
 
 **Memory.** Mark 3 5.9 GB (or mapped); the new layout on `six-lean` about 12 GB in training;
-with limps (R1) about 83 to 95 GB (estimate: 11.9 GB x 7 to 8).
+with limps (R1) about 83 to 95 GB in training (estimate: 11.9 GB x 7 to 8), and its strategy
+file about 41 to 47 GB (2 bytes a slot), so with the export R1 may not fit 128 GB: planned on the
+512 GB machine unless its calibration shows it fits.
 
 **Gates.** Section 3: the memory layout on the no-worse bar; the play-time fixes as screens on
 Mark 3, judged later inside S1b.
@@ -746,8 +789,8 @@ menu" (section 11, item 26).
 
 | Candidate | What "cheap" means for it | Cost | How well it transfers to the full run |
 | --- | --- | --- | --- |
-| **(a) Repaired lean** (R1) | R0 is measured directly on the real file ($0). Limps and the memory layout: a lab-scale `six-lean` tree (9 to 20 buckets, so it fits this container) trained with and without limps at matched core-hours, then arena, the training tables and LBR6-wide | $0 | R0's play-time fixes: well (measured on Mark 3 itself). Limps: moderate (the lab tree has the same actions but coarse buckets) |
-| **(b) Repaired lean plus search** | The solver exists (Phase 8b). EV loss of the searcher's decisions against the blueprint's on the spot bank ($0 here); a small arena match here at a low budget (1,000 to 2,000 deals at 1 s: only effects over about 20 bb/100 show); optionally a small cloud bench (8b's C1 shape, cut down) | $0, or $5 to $10 with the bench | The bank's EV loss: moderate (it covers the spots, not their frequency; weighted by how often each stratum occurs). The small arena: direct but low power. Possibly the cheapest big gain, but its evaluation is the costliest: every hand of every gate match runs the solver (4.3) |
+| **(a) Repaired lean** (R1) | R0 is measured directly on the real file ($0). Limps and the memory layout: a lab-scale `six-lean` tree (9 to 20 buckets, so it fits this container) trained with and without limps at matched core-hours, then arena, the training tables and LBR6-wide-T | $0 | R0's play-time fixes: well (measured on Mark 3 itself). Limps: moderate (the lab tree has the same actions but coarse buckets) |
+| **(b) Repaired lean plus search** | The multiway solver exists (Phase 8b); the agent around it and its seats are builds (the build list below). The census at $0 (Mark 3 against itself at blueprint speed: the share of hands reaching the flop, the share multiway, multiway decisions a hand by street) fixes (b)'s cost before ranking (4.5). EV loss of the searcher's decisions against the blueprint's on the spot bank ($0 here); a small arena match here at a low budget (1,000 to 2,000 deals at 1 s: only effects over about 20 bb/100 show); optionally a small cloud bench (8b's C1 shape, cut down) | $0, or $5 to $10 with the bench | The bank's EV loss: moderate (it covers the spots, not their frequency; weighted by how often each stratum occurs). The small arena: direct but low power. Possibly the cheapest big gain, but its evaluation is the costliest: every hand of every gate match runs the solver (4.3) |
 | **(c) Repaired plus more bet sizes** | Three options, cheapest first: (i) the menu error on the spot bank (S0-min, item 5): what the extra sizes are worth at those spots if training reached them; (ii) short runs at equal compute on lab-bucket `six-lean`-sized trees with and without the extra sizes (here, or $2 to $5 on the cloud if the tree outgrows 15 GB); (iii) smaller games (3 players, 50bb) | $0 to $5 | (i) an upper bound, not what training delivers. (ii) at a small equal budget the bigger tree is further from converged, so the result leans against it; the stop rule's readings are reported for both. (iii) the weakest: sizes that matter change with stacks and player count |
 | **(d) Repaired plus better card abstraction** | (i) the card-bucket error on the spot bank (S0.3's measure, pulled forward from S0-later): spots solved with the k200 buckets against exact hands in the current round, multiway spots apart (trade-off T1); (ii) short runs at lab scale with multiway-aware buckets | $0 to $5 | (i) moderate, as (c)(i). (ii) weak: a lab bucket change is not k200 to finer at full scale. Phase 5 found more buckets didn't show in LBR heads-up at 20bb (established), which lowers (d)'s prior |
 
@@ -758,30 +801,59 @@ never at equal iterations, since a richer tree costs more per iteration.
 fixes, then the existing multiway search, then wider menus, then card abstraction, then neural
 work. The comparisons test it.
 
-**The selection rule** (proposed). Each candidate's cheap result is a screen (2.3), read against
-R0 with Benjamini-Hochberg at q = 0.10. For each survivor, its expected full-scale gain (the cheap
-result, discounted for transfer as in the table, written down as a hypothesis) is divided by its
-full-run cost, gate included (4.3). The candidate with the highest ratio that clears the bar is
-funded. If none clears it, the comparison goes to Kevin with its numbers. Every candidate's result
-is reported, losers included.
+**The selection rule** (proposed). Every candidate is put on one yardstick, and each part below
+is pre-registered before any comparison runs:
 
-**Days and cost.** About 2 to 3 weeks of session time after S1a's builds; $0 to $20 in cloud,
-central $8 (counted against the $100).
+- **The statistic**: a lab-scale paired match of the candidate against a lab R0 at matched
+  core-hours (a `six-lean`-shaped tree on lab buckets, with R0's play-time fixes), on the seven
+  training tables and LBR6-wide-T, pooled; null: no gain; a one-sided p value. For (b), the
+  searcher on the lab R0 against the lab R0 at a lab budget. Read with Benjamini-Hochberg at
+  q = 0.10 (2.3).
+- **Beside it, never deciding alone**: the bank's EV loss, weighted by how often each stratum
+  occurs, on the same strata for every candidate.
+- **A transfer factor**, a number: proposed 0.5 for every lab-scale result (the full-scale gain
+  expected to be half the lab gain; an opinion until S1b measures one), 1.0 for what is measured
+  on Mark 3 itself (R0's own fixes).
+- **The cost**: the full run with its gate (4.3), by the cost models of 4.3 and 4.5.
+
+For each survivor, expected gain = lab gain x transfer factor; the candidate with the highest
+expected gain per dollar that clears the bar (2.10) is funded. If none clears it, the comparison
+goes to Kevin with its numbers. Every candidate's result is reported, losers included.
+
+**Before any paid S1b step**: S1b.0 writes down the winner's projected reading against B0, R0's
+figure on the training tables (4.1, item 5) plus the winner's expected gain. If the projection is
+under the edge S1b's table condition needs to pass half the time (about +1.5 bb/100 at its size),
+it goes back to Kevin before any money is spent. The training tables are B0's own tuning tables,
+so the projection leans pessimistic (hypothesis).
+
+**The build list** (days are session days, estimates). (b)'s comparison and any searcher seat
+need Phase 8b's S3c and S3d merged (#100, #105, with the limit, #122), S2's leaf tables (#91) or
+rollouts, S4 (the `search6` agent, begun on branches) and S5 (its seat in `blueprint
+table-match`, the bindings and `compare.py`): about 5 to 10 days, before S1b.0 ranks (b). Rake K1
+in the bindings' `run_match` and `tools/b0_arena.py`: about 1 day, before S1b's K1 report. A
+depth option for the six-max arena and table player, if they lack one (4.1, item 5): 1 to 2
+days. PIR-1's parts (preflop search, 8b's S11; rollouts at two-player leaves; the re-solve
+rules): about 5 to 8 days, before the search step, where PIR-1 is compared. LBR6 is S0-min's
+item 3.
+
+**Days and cost.** About 2 to 3 weeks of session time after S1a's builds, plus the build list
+for (b); $0 to $20 in cloud, central $8 (counted against the $100).
 
 ### 4.3 S1b: the first paid run, on the winner
 
 **Gate.** Whatever wins is judged by the S1b rows of section 3: against B0 in the arena and at the
 held-out tables (the addendum's gate), on the equilibrium board, and by the exploiter condition,
-then leave-one-out. If (b) wins, the searcher takes the seat in each condition.
+then leave-one-out on the training side (2.9). If (b) wins, the searcher takes the seat in each
+condition (after the build list, 4.2), and those conditions keep 5 bb/100.
 
 **Full-run cost by winner** (section 3.1 has the sizes):
 
 | Winner | Training | Gate and repeat | In all |
 | --- | --- | --- | --- |
-| (a) R1, repaired lean retrained | $6 to $31, central $15 (limps make the tree 7 to 8 times larger; 4 to 20 times `six-lean`'s 64 core-hours) | $8 to $20 | $15 to $50, central $30 |
-| (b) Search on R0 | none; leaf tables $3 to $8, bench $7 to $15 | at 5 bb/100: about $100 to $480 (every gate hand is searched); at 10 bb/100, a quarter of that | about $35 to $500: over the $100 at 5 bb/100 unless Kevin approves more; inside it if the gate is sized at 10 bb/100 or AIVAT passes first (it halves the arena parts) |
-| (c) More bet sizes | the plan below | | $34 to $134, central $59 |
-| (d) Better card abstraction | $15 to $100, central $45 (finer or multiway buckets multiply the postflop information sets; clustering $2 to $5) | $8 to $20 | $25 to $125, central $60 |
+| (a) R1, repaired lean retrained | $16 to $72, central $34 (limps make the tree 7 to 8 times larger: 7 to 32 times `six-lean`'s 64 core-hours, the low end the size ratio, the high end Pluribus's rate; on the 512 GB machine unless the export fits 128 GB) | $13 to $27; doubling curve, leave-one-out and reports $5 to $15; calibration $4 to $10 | $38 to $124, central $67 |
+| (b) Search on R0 | none; leaf tables $3 to $8, bench $7 to $15 | at 5 bb/100 (searcher among five R0 58,000 deals, among five B0 42,900, the held-out tables 197,000 hands, each with its repeat): about $37 to $667, central $214, by 4.5's cost model; at 10 bb/100, a quarter of that | about $50 to $690, central $230, at 5 bb/100 (over the $100 unless Kevin approves more; the census narrows it); about $20 to $190, central $70, at 10 bb/100. AIVAT alone doesn't bring it inside: the tables aren't AIVAT figures |
+| (c) More bet sizes | the plan below | | $44 to $197, central $89 |
+| (d) Better card abstraction | $15 to $100, central $45 (finer or multiway buckets multiply the postflop information sets; clustering $2 to $5; a rough range, redone from its own calibration) | $13 to $27; curve and reports $5 to $15; calibration $4 to $10 | $37 to $152, central $78 |
 
 #### If (c), more bet sizes, wins: the plan
 
@@ -804,26 +876,30 @@ calibration run: train to the first stop-rule reading, measure speed and memory,
 run's cost. (4) The full run to the stop rule (change of the average strategy between doublings
 at most 0.08, Phase 8's rule), or to the doubling where the next one's expected gain per dollar
 falls below the bar (2.10), whichever comes first; each doubling's file is played against the one
-before in a small paired match to draw the curve. (5) The gate and its repeat (section 3), then
-leave-one-out of the play-time fixes. (6) Reported: PIR-1, one match under rake K1, the other
-boards, the leaderboard row.
+before in a small paired match, plus the training tables and LBR6-wide-T, to draw the curve. (5)
+The gate and its repeat (section 3), then leave-one-out of the play-time fixes on the training
+side (2.9). (6) Reported: fresh development tables, one match under rake K1, the other boards, the
+leaderboard row (PIR-1 at the search step).
 
 **Cost.**
 
 | Part | Estimate | Core-hours | How estimated |
 | --- | --- | --- | --- |
-| Calibration | $10 to $20 | 300 to 570 | about 1 to 2.5 h on the 512 GB machine plus boot and checks |
-| Training to the stop rule | $13 to $84, central $35 | 375 to 2,400, central 1,000 | `six-lean` took about 64 core-hours to its stop stage; the repaired tree has 10 to 15 times the information sets (limps 7 to 8, the widening 1.3 to 2), each iteration visits 1.5 to 2.5 times the states: 6 to 38 times the work. Pluribus's 12,400 core-hours for about 45 times `six-lean`'s actions is the outside check |
-| Gate and repeat | $8 to $20 | 330 to 830 | B0 arena 2 x 43,000 deals (G4's 10,000-deal matches took 138 to 343 s on 16 processes, plus the boot and B0's build), held-out tables 2 x 160,000 hands, exploiters 4 to 8 h; the arena among five Mark 3 takes minutes (245,000 hands a second) |
-| Doubling curve, leave-one-out, the K1 report | $3 to $10, central $4 | 125 to 420 | a small paired arena match at each doubling (about $1 each); up to three play-time fixes left out on the held-out tables and LBR6-wide, pilot-sized; one B0 arena match under K1 |
-| **S1b in all** | **$34 to $134, central $59** (the calibration's training is kept and counts toward the full run) | | |
+| Calibration | $4 to $10 | 64 to 160, plus boot, export and checks | 1 to 2.5 h of training on the 512 GB machine ($2.25 an hour) to the first stop-rule reading |
+| Training to the stop rule | $22 to $145, central $56 | 640 to 4,150, central 1,600 | `six-lean` took about 64 core-hours to its stop stage; the repaired tree has 10 to 15 times the information sets (limps 7 to 8, the widening 1.3 to 2). Low: the size ratio, 10 times the work. Central: 25 times (the ratio's middle, times about 2 for the states an iteration visits). High: Pluribus's rate (12,400 core-hours for about 45 times `six-lean`'s action sequences, about 4.3 times our work per unit of size) on 15 times the size, 65 times. Pluribus's rate overpredicts `six-lean` itself (276 core-hours by action sequences, 441 by Phase 8's W2, against 64 measured), so it is the high end, not the centre. On the 512 GB machine, $0.035 a core-hour |
+| Gate and repeat | $13 to $27, central $18 | 520 to 1,060 | B0 arena 2 x 268,000 deals at 2 bb/100 (G4's 10,000-deal matches took 138 to 343 s on 16 processes; the file mapped in every process, at a speed still to be measured), held-out tables 2 x 1,230,000 hands (68 to 105 core-hours each), exploiters 4 to 8 machine-hours (a placeholder until the pilot); the arena among five Mark 3 at 1 bb/100 takes minutes |
+| Doubling curve, leave-one-out, fresh development tables, the K1 report | $5 to $15, central $8 | 200 to 600 | at each doubling a small paired arena match plus the training tables and LBR6-wide-T (about $1.50 each); up to three play-time fixes left out on the training tables, LBR6-wide-T and the arena, pilot-sized; fresh development tables (about $2); one B0 arena match under K1 |
+| **S1b in all** | **$44 to $197, central $89** (the calibration's training is kept and counts toward the full run) | | |
 
-Proposed: calibration cap **$20**; the full run's cap set from the calibration's measured speed
-and sent to Kevin before it launches (as Phase 8 did), central about $40.
+Proposed: calibration cap **$10**; the full run's cap set from the calibration's measured speed
+and sent to Kevin before it launches (as Phase 8 did), central about $56, after the running total
+is recomputed from the calibration (section 12): at the central estimate the counted items now
+pass the $100.
 
-**Memory.** About 83 to 190 GB in the new layout (estimate), so the c4a-highmem-64 (512 GB) unless
-the calibration shows it fits 128 GB. The strategy file about 3 to 5 times Mark 3's 5.9 GB
-(memory-mapped in play).
+**Memory.** About 83 to 190 GB in training in the new layout (estimate), so the c4a-highmem-64
+(512 GB) unless the calibration shows it fits 128 GB. The strategy file about 59 to 88 GB (2
+bytes a slot, 10 to 15 times Mark 3's slots; Phase 8's sizing table), memory-mapped in play and
+in every gate process (G4's arena gave each of its 16 processes its own copy).
 
 **Gates.** Section 3, S1b rows. Coverage: section 9.
 
@@ -833,14 +909,15 @@ replaced by rollouts.
 
 **Risks.** The widening is placed by a minimal EV-loss analysis whose multiway references are
 rough (T25); the tree is bigger than estimated (the calibration catches it before the full run); the blueprint
-still loses to B0 at the tables, if most of the loss is strategy against exploitable bots rather
-than reading (G4's diagnosis points that way for three quarters of the 6M file's loss), which a
+still loses to B0 at the tables (S0-min's item 7 and S1b.0's projection check this before money,
+4.2), if most of the loss is strategy against exploitable bots rather than reading (G4's diagnosis points that way for three quarters of the 6M file's loss), which a
 better equilibrium approximation may not fix. Opinion, not evidence: Kevin's discussion
 considered that possible.
 
 **Alternatives.** `six-rich` as planned on 29 Nov (72 GB in the new layout, without limps);
 training `six-lean` longer (the 2,048M and 4,096M files exist, Phase 8 Check 1); opponent
-adaptation earlier (L3) if S0 shows the loss is mostly exploitation.
+adaptation earlier (L3) if S0-min's item 7 shows most of the loss is strategy against
+exploitable bots (the trigger, 4.0).
 
 **Abandon if.** The free check loses clearly (pooled z below -2 on the tuning tables, or below
 -2.5 on any one) or shows a systematic problem: stop before paying, report. The calibration's
@@ -856,7 +933,9 @@ against B0.
 
 - **(a)**: R1 is trained by the (c) plan's steps (free check with the smoke test, calibration,
   full run to the stop rule or the gain-per-dollar stop, gate, leave-one-out) on the lean menu
-  with limps. Its memory (83 to 95 GB in the new layout, estimate) fits the 128 GB machine.
+  with limps. Its memory in training (83 to 95 GB in the new layout, estimate) fits 128 GB, but
+  exporting its 41 to 47 GB file beside it may not: planned on the 512 GB machine unless the
+  calibration shows the export fits.
 - **(b)**: the search plan of 4.5 on R0's blueprint, with the first paid run's gate (above). The
   gate's size (5 or 10 bb/100) and whether to wait for AIVAT go to Kevin (question 29).
 - **(d)**: the (c) plan's steps with new buckets in place of new sizes; the buckets are built
@@ -884,8 +963,9 @@ is planned below. If (b) won S1b.0, this section is the first paid run itself, o
 
 **The change.** Phase 8b's search on the S1b blueprint, with these settled by S0's measurements
 and approved before the gate: every postflop decision searched; two-player pots by Phase 7's
-search (leaf tables or rollouts); multiway pots by 8b's batched Linear MCCFR (built: PRs
-#95, #98, #100, #105, #112 and their stack); multiway turns depth-limited (a leaf at the river's card:
+search (leaf tables or rollouts); multiway pots by 8b's batched Linear MCCFR (the solver merged:
+#95, #98, #112; the depth rule, continuations, re-solving and the limit open: #100, #105, #122;
+the agent and its seats in the build list, 4.2); multiway turns depth-limited (a leaf at the river's card:
 a three-way turn to the end of the hand doesn't converge in time, established in `turn_rate.md`,
 and the depth-limited turn does far better, below);
 range floors and preflop search if their lab screens passed (S1a); the keep-or-revert check
@@ -896,8 +976,8 @@ efficiencies held at 28 threads, so optimistic): a three-way river on R1 about 8
 about 0.35% of the pot from equilibrium; a three-way turn to the end of the hand on T1 about 15M
 to 19M iterations, still about 35% of the pot; on T3 about 36M, about 10%.
 
-**The depth-limited turn** (Phase 8b, $0; Fred's report of 2 Dec, write-up to come in
-`runs/phase8b/turn_limited.md`, not yet in the repository). A three-way turn cut at the river's
+**The depth-limited turn** (Phase 8b, $0; Fred's report of 2 Dec, write-up in PR #121,
+`runs/phase8b/turn_limited.md`, not yet merged; its figures match those below). A three-way turn cut at the river's
 card, with leaf values from rollouts of four continuation strategies through a stand-in
 blueprint. At 30 s on 28 cores (assuming the 89% to 92% 4-thread efficiency holds): T3 about 1.7%
 of the pot from equilibrium, T1 about 4.2% (6.3% if efficiency falls to 50%). At 8 s on 16
@@ -907,14 +987,30 @@ game, so it says nothing about how good the leaf values are (that is the bank's 
 four-way turns are not measured; the stand-in blueprint is small, so the rollout cost on Mark 3 or
 S1b's file is unknown.
 
-**The budget for gate matches (a question for Kevin).** At the full 30 s on every multiway
-decision, a deal (six hands, the searcher in each seat once) costs about 1,150 core-seconds, so a
-gate-sized match of 58,000 deals would cost about 18,500 core-hours, about $450, and its repeat as
-much (estimate from about 4.5 searched decisions a deal, 30% of them multiway). Proposed: the gate
-match at a 5 s budget (140 core-seconds of work at most a decision, as a fixed work cap so matches
-repeat exactly), PIR at the same budget; the 30 s point measured by EV loss on the bank at every
-budget in Kevin's list, plus one reported match at 30 s of 4,000 deals (MDE about 19 bb/100
-plain).
+**The budget and its cost (a question for Kevin, question 35).** Proposed: the gate's budget is
+a fixed iteration count for each kind of decision (street and players in the pot), set by the
+budgets study so that the slowest kind takes 5 s on 28 cores (140 core-seconds of work): counts,
+not time, so matches repeat exactly (D12). Multiway flops and turns are expected to spend their
+whole count, since they don't converge in 5 s (above); rivers stop at a smaller count. One cost
+model is used throughout, Phase 8b's (its README, 2.4): core-seconds a deal (six hands, the
+searcher in each seat once) = 6 x f x ((1 - m) x c2 + m x cm), with f the share of the
+searcher's hands that reach the flop, m the share of those that are multiway, c2 and cm the cost
+of a two-player and a multiway postflop hand (c2 from Phase 7: 9 to 19).
+
+| At the 5 s budget | f | m | c2 | cm | Core-seconds a deal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Low (8b's central: multiway decisions stop well under the cap) | 0.20 | 0.2 | 9 | 40 | about 18 |
+| Central (one to two multiway decisions a hand at the full count) | 0.25 | 0.3 | 12 | 200 | about 100 |
+| High (three at the full count) | 0.30 | 0.4 | 19 | 420 | about 320 |
+
+At the tables, a hand costs about 1.7 times a sixth of a deal (8b's ratio, looser bots): about 30
+core-seconds (5 to 90). At 30 s on every multiway decision (cm about 1,260 at the central) a deal
+costs about 580 core-seconds, so a gate match of 58,000 deals would cost about 9,300 core-hours,
+about $225, and its repeat as much. A census at $0 (Mark 3 against itself at blueprint speed,
+counting f, m and multiway decisions a hand by street) narrows this before S1b.0 ranks (b).
+Proposed: the gate match at the 5 s budget, PIR at the same budget; the 30 s point measured by EV
+loss on the bank at every budget in Kevin's list, plus one reported match at 30 s of 4,000 deals
+(MDE about 19 bb/100 plain).
 
 **Research behind it.** Pluribus's search (Brown and Sandholm, Science 2019, and its supplement):
 depth-limited search with four continuation strategies at leaves, unsafe, final iteration played;
@@ -926,8 +1022,8 @@ check's limits.
 from the free check and the bench; at the proposed bar, search's central estimate sits on the
 line, so the number goes to Kevin); a build and bench step (8b's C1 shape: census, budgets study,
 bench, pilot) on the cloud; the gate; the repeat; leave-one-out of the search components (2.9);
-reported comparisons (the development tables, PIR-1, the 30 s match, rake K1, search against its
-blueprint under every exploiter by players in the pot).
+reported comparisons (the development tables, PIR-1 with its parts from the build list, the 30 s
+match, rake K1, search against its blueprint under every exploiter, by players in the pot).
 
 **Cost.**
 
@@ -935,12 +1031,12 @@ blueprint under every exploiter by players in the pot).
 | --- | --- | --- | --- |
 | Two-player leaf tables for S1b (or none, with rollouts) | $3 to $8 | 125 to 330 | 8b: 21.8 GB for 8,510 starts in 1 to 2.5 h; 1.5 to 3 times the starts |
 | Build and bench (census, budgets, bench, pilot) | $7 to $15 | 290 to 625 | 8b's C1: 2.8 to 7.5 h |
-| Gate at the 5 s budget, 58,000 deals plain (29,000 on AIVAT) | $25 to $115, central $75 | 1,000 to 4,800 | 120 to 300 core-seconds a deal at that budget (at most about 205 if every multiway decision used its whole cap; 8b estimated 13 to 107 thread-seconds a deal at 10 s on 16 threads) |
-| Development tables, exploiters by players in the pot | $10 to $25 | 400 to 1,000 | 8b's C2: G2 1.7 to 18 h, G3 1.7 to 8.7 h |
-| Repeat | $25 to $115, central $75 | 1,000 to 4,800 | the gate's matches again, no pilot |
-| PIR-1 on the same deals (8,000 deals, reported), the 30 s match (4,000 deals), EV-loss curves on the bank | $20 to $50 | 830 to 2,100 | PIR's match about $11; the 30 s match about $31; the curves about $5 |
-| Leave-one-out (2.9): two-player search, multiway search, range floors, preflop search | $20 to $80, central $40 (about $20 on AIVAT) | 830 to 3,300 | hypothesis: each paired leave-one-out match needs a quarter to a half of the gate's deals, so the four together cost about one gate match; the pilot measures it |
-| **Search on the S1b blueprint in all** | **$110 to $410, central $240 on the plain figure; about $150 if AIVAT passes** | | |
+| Gate at the 5 s budget, 58,000 deals plain (29,000 on AIVAT) | $7 to $125, central $40 | 290 to 5,160, central 1,610 | the cost model above: 18 to 320, central about 100 core-seconds a deal |
+| Development tables (reported, 49,300 hands, sized for 10 bb/100) and the exploiters | $5 to $40, central $15 | 200 to 1,700 | the tables 70 to 1,230, central 410 core-hours (the model above); the exploiters from the pilot (8b guessed about 40 thread-seconds a hand for LBR6 against searchers) |
+| Repeat | $7 to $125, central $40 | 290 to 5,160 | the gate's match again |
+| PIR-1 on the same deals (8,000 deals, reported), the 30 s match (4,000 deals), EV-loss curves on the bank | $10 to $50, central $25 | 400 to 2,100 | at the central: PIR's match about 220 core-hours ($5), the 30 s match about 640 ($15), the curves about $5 |
+| Leave-one-out (2.9): two-player search, multiway search, range floors, preflop search | $15 to $125, central $40 (about $20 on AIVAT) | 600 to 5,200 | hypothesis: each paired leave-one-out match needs a quarter to a half of the gate's deals, so the four together cost about one gate match; the pilot measures it |
+| **Search on the S1b blueprint in all** | **$55 to $490, central $180 on the plain figure; about $120 if AIVAT passes** | | |
 
 AIVAT, once it passes, about halves the matches; A2's sequential looks (PR 94, Kevin's decision)
 would cut the expected deals by 6% to 50% depending on the true edge.
@@ -980,6 +1076,8 @@ Hypothesis: that multiway search gains at six-max on our blueprint, and at a 5 s
 
 - **Money**: effort, not cash. Runs on the 4-core container and other local machines only. No
   neural spending until an arm clears N3 and Kevin approves (his addendum, unchanged by PART 3).
+  ABR6 (S0-later, $2 to $10) is a measuring tool trained by reinforcement learning, not an arm:
+  proposed as outside this rule, with Kevin's yes (question 36).
   Effort between the tracks shifts with evidence (Kevin).
 - **Arms** (Kevin's decisions):
   - **(a) self-play reinforcement learning with a league**: well-tuned PPO (Schulman et al.,
@@ -1267,7 +1365,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T1 | Card buckets: k200 from equity against one opponent, used in multiway pots too | memory, training | unknown | S0.3 card-bucket EV loss on the bank, by players in the pot | to Kevin |
 | T2 | A modest widening of the menu in S1b, not `six-rich` or wider | memory, money | unknown (heads-up at 20bb, more sizes lowered LBR by 14 to 18 bb/100, Phase 5) | S0.3 menu EV loss; S1b against Mark 3 | to Kevin |
 | T3 | Blueprint training stopped by the stop rule (change at most 0.08 a doubling) | money | about 1 to 2 bb/100 (estimate: Phase 8's doublings gained +19.9, +8.1 and +3.5; the next quadrupling about +1.4) | Phase 8 Check 1 (approved, not run); S1b's last doubling reported | near the line; to Kevin |
-| T4 | Gate matches at a 5 s budget, not the 30 s benchmark | about $450 a match | unknown | EV loss at 1 to 120 s on the bank; one reported 30 s match | to Kevin |
+| T4 | Gate matches at a 5 s budget, not the 30 s benchmark | about $185 a match (central: about $225 at 30 s against $40 at 5 s, 4.5) | unknown | EV loss at 1 to 120 s on the bank; one reported 30 s match | to Kevin |
 | T5 | Multiway turns depth-limited (a leaf at the river's card) | time | unknown (the cut-down game converges, about 1.7% to 4.2% of the pot at 30 s, 4.5; the cost of the cut itself is not measured) | EV loss against full-depth references on narrow-menu turns (T3) | to Kevin |
 | T6 | Multiway flops end at the turn's card or the second raise, four continuations valued by rollouts (Pluribus's design) | time | unknown | EV loss on the bank's flops (large teacher error) | to Kevin |
 | T7 | Later rounds in search by 200 buckets (Pluribus 500, per flop) | time, memory | unknown | S0.3 card buckets on later-round spots | to Kevin |
@@ -1276,10 +1374,10 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T10 | Two-player search at Phase 7's caps (flop 400, turn 300, river 1,000 iterations) | time | unknown at six-max (part of Phase 7's +20.9 heads-up) | EV loss at higher caps on two-player bank spots | to Kevin |
 | T11 | Two-player leaves from bucketed tables rather than rollouts | time | unknown (tables validated heads-up in Phase 7) | the bank, tables against rollouts | to Kevin |
 | T12 | Preflop search only with four or fewer players (Pluribus's rule) | time | unknown | S0.3 off-tree preflop spots with 5 or 6 players | to Kevin |
-| T13 | Pluribus's memory layout (postflop snapshots, not the full average) | memory | under 2 by construction | the no-worse run | the bar decides |
+| T13 | Pluribus's memory layout (postflop snapshots, not the full average) | memory | under 2 by construction against the arena and LBR6; at the bot tables, measured rather than assumed | the no-worse run, with the seven training tables paired added | the bar decides |
 | T14 | Exploiters are approximate: LBR6's multiway answers independent; ABR6 trained on blueprints only | money | unknown (exploits missed) | ABR6's transfer test; S0.4 | to Kevin |
-| T15 | Exploiter hands capped, tolerance Te from the pilot (Kevin's example +20 bb/100) | money | a candidate up to about Te more exploitable than the incumbent can pass | the calibration pilot reports the real power | over 2; to Kevin |
-| T16 | Gates sized for 5 bb/100 | money | none to play; a real gain of 2 to 4 may be missed | stated MDE on every result | listed |
+| T15 | Exploiter hands capped, tolerance Te from the pilot (Kevin's example +20 bb/100), one family-wise false-fail rate (proposed 20%) | money | a candidate up to about Te more exploitable than the anchor can pass | the pilot reports the real power, paired and unpaired | over 2; to Kevin |
+| T16 | Search conditions sized for 5 bb/100 (blueprint conditions for 2, the blueprint arena for 1) | about $200 a search gate match (2 bb/100 needs 6.25 times the deals) | none to play; a real search gain of 2 to 4 may be missed | stated MDE on every result | listed |
 | T17 | The spot bank's multiway flop and turn references carry large teacher error | money | EV-loss estimates there may be off by that error | teacher error reported per spot | to Kevin (unknown) |
 | T18 | A bank of about 2,000 stratified spots | money | rare costly spots may be missed | coverage report by stratum; exploiters add spots | to Kevin (unknown) |
 | T19 | Free checks on lab-sized blueprints, not the real files | money | a problem only visible at full scale shows in the paid run | the paid run's own checks | listed (safeguard 2 allows small versions) |
@@ -1288,7 +1386,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T22 | S1b's robustness gate without ABR6 (built in S0-later) | time | unknown: multi-street exploits missed at S1b's gate | ABR6 on S1b's file once built, reported | to Kevin |
 | T23 | Training-time components (limps, the wider menu) left out only at lab scale (2.9) | one more full training run, about $35 | unknown: a lab-scale result may not hold at full scale | the lab leave-one-out in the free check; S1b's equilibrium board against Mark 3 | to Kevin |
 | T24 | Leave-one-out read on its point estimate at a pilot-sized N (2.9) | money | unknown: a component worth less than about one SE of its match can be kept or removed by chance | each component's z reported | to Kevin |
-| T25 | S0-min's minimal EV-loss analysis places S1b's sizes (menu error only, about 300 spots; preflop and flop by off-menu shares and LBR6-wide), not the full log | time | unknown: the sizes may miss where the menu loses most | the full log in S0-later, on S1b's file | to Kevin |
+| T25 | S0-min's minimal EV-loss analysis places S1b's sizes (menu error only, about 300 spots; preflop and flop by off-menu shares and LBR6-wide-T), not the full log | time | unknown: the sizes may miss where the menu loses most | the full log in S0-later, on S1b's file | to Kevin |
 | T26 | Spending on a series stops where the next doubling's expected gain per dollar falls below the bar (2.10) | money | the gains below the bar, by design (for example T3's 1 to 2 bb/100 of more training) | each scaling curve, recorded | listed (Kevin's rule) |
 | T27 | The first paid run chosen by cheap comparisons (lab runs, the bank's EV loss, small matches) rather than by full-scale tests of each candidate (4.2) | three or four full runs, about $100 to $300 | unknown: a candidate whose gain shows only at full scale can lose the comparison (a bigger tree is further from converged at a small equal budget) | each comparison's transfer note; the winner's full gate; the losers rerun against the new baseline before scaling (4.5) | to Kevin |
 | T28 | Sensitivity to stack depth and rake measured, not trained (Mark 3 and R0 at 50bb, 200bb and under K1, report only) | money, time | unknown away from 100bb and without rake; none at the table we train for | the consistency board and the K1 reports | listed (Kevin: training on them later) |
@@ -1298,7 +1396,8 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 Before any paid run that trains or certifies an agent, a small version runs at $0 against every
 kind of opponent its gate uses: the training set's tables (never the development or sealed
 ones) and bets off the agent's menu. It reports the result against the current best, the share of
-decisions off the abstract tree and anything systematic. **It stops the launch** if the small
+decisions off the abstract tree and anything systematic; for six-max the current best is B0
+(G4), so it reports against B0 on the tuning tables as well. **It stops the launch** if the small
 version loses clearly (pooled z below -2 on the tuning tables, or below -2.5 on any one; or, for
 a no-worse check, x - 2.5 SE below -2.0 by a clear margin) or shows a systematic problem.
 
@@ -1307,11 +1406,11 @@ a no-worse check, x - 2.5 SE below -2.0 by a clear margin) or shows a systematic
 | S0-later AIVAT on the real files (the variance run, then the new value function) | certifies a tool | The variance work's local validation (passed, 1 Dec); the new value function validated the same way on lab blueprints first |
 | S0-later spot-bank references, ABR6 against Mark 3 | neither (measurement) | Not required; each tool's correctness check (section 3) runs first anyway |
 | S1a Mark 3 measured | neither | Not required; the same tools on a lab file first |
-| S1a play-time screens on Mark 3 (if run on the cloud) | neither (screens; judged inside S1b) | Each fix on a lab six-max blueprint (`six_max_lab.rs`, 9 to 50 buckets): the seven tuning tables, 3,000 hands each; LBR6 and LBR6-wide; arena among five of the lab file and among five B0, 1,000 deals; off-tree shares by street |
-| S1a memory layout, no-worse run | trains | A lab blueprint in both layouts at equal iterations: arena paired, the seven tuning tables, LBR6 and LBR6-wide; the no-worse reading at lab scale |
+| S1a play-time screens on Mark 3 (if run on the cloud) | neither (screens; judged inside S1b) | Each fix on a lab six-max blueprint (`six_max_lab.rs`, 9 to 50 buckets): the seven tuning tables, 3,000 hands each; LBR6-wide-T; arena among five of the lab file and among five B0, 1,000 deals; off-tree shares by street |
+| S1a memory layout, no-worse run | trains | A lab blueprint in both layouts at equal iterations: arena paired, the seven tuning tables, LBR6-wide-T; the no-worse reading at lab scale |
 | S1b.0 comparisons | neither (screens) | They are themselves at $0 or a few dollars; each paid part (a cloud bench, a short cloud run) is preceded by the same thing here at lab size |
-| S1b, the winner's calibration and full run (a, c or d) | trains and certifies | **The miniature training smoke test** (S0-min): S1b's menu with limps on lab buckets, trained here: convergence (the stop rule's readings), peak memory against the memory model, checkpoint recovery (stopped and resumed, bit for bit), the full run's cost projected from the measured speed. Then against the current best at lab scale (a lab `six-lean` with S1a's fixes, the same core-hours): the seven tuning tables, LBR6 and LBR6-wide, arena among five B0, off-tree shares, limp shares; and limps and the wider menu each left out at lab scale (2.9). Its result against the current best is reported before launch |
-| Search, as the winner (b) or at scale, every step | certifies | Phase 8b's free version on a lab blueprint: the seven tuning tables (1,000 hands each), the gate's arena shape (2,000 deals), LBR6 and LBR6-wide against the searcher and its blueprint, off-tree shares, the cap's and fallback's counts, the keep-or-revert statistics |
+| S1b, the winner's calibration and full run (a, c or d) | trains and certifies | **The miniature training smoke test** (S0-min): S1b's menu with limps on lab buckets, trained here: convergence (the stop rule's readings), peak memory against the memory model, checkpoint recovery (stopped and resumed, bit for bit), the full run's cost projected from the measured speed. Then against the current best at lab scale (a lab `six-lean` with S1a's fixes at the same core-hours, and B0): the seven tuning tables, LBR6-wide-T, arena among five B0, an arena among five of the lab baseline (the equilibrium board's lab version), off-tree shares, limp shares; and limps and the wider menu each left out at lab scale (2.9). Its result against the current best is reported before launch |
+| Search, as the winner (b) or at scale, every step | certifies | Phase 8b's free version on a lab blueprint: the seven tuning tables (1,000 hands each), the gate's arena shape (2,000 deals), LBR6-wide-T against the searcher and its blueprint, off-tree shares, the cap's and fallback's counts, the keep-or-revert statistics |
 | Heads-up benchmark of a shared part (Slumbot, GTO Wizard) | certifies a part | The part on Mark 2 against Mark 2, 2,000 deals, and against LBR `b56_14`, on Kevin's Mac or here |
 | Any paid neural run (after N3) | trains | N3 itself |
 | L1 to L4 steps | each | Written into each plan, in this shape |
@@ -1325,16 +1424,16 @@ run (the free checks above do this for every run).
 | Condition | Opponents | Bets off the agent's menu | Not covered |
 | --- | --- | --- | --- |
 | S0.1 AIVAT checks | our own agents | none | not a strength test |
-| S1a screens | the seven tuning tables' rule bots; LBR6-wide | yes, at least LBR6-wide's grid | the development tables' styles (by design), adaptive bots, people |
+| S1a screens | the seven tuning tables' rule bots; LBR6-wide-T | yes, LBR6-wide-T's grid | the development tables' styles (by design), adaptive bots, people |
 | S1a screens, arena no-worse | five Mark 3 | none | off-menu play |
-| Exploiter condition (every promotion) | LBR6 (pot, all in); LBR6-wide (0.2, 0.5, 1.1 and 2 pots, min-raises, limps, opens of 2x, 3.5x and 5x); ABR6 (its size grid; from S0-later, so not at S1b's gate unless ready) | yes, by design | exploits outside the size grids; multi-street exploits of search agents beyond ABR6's transfer test |
+| Exploiter condition (every promotion) | LBR6 (pot, all in); LBR6-wide-H (0.35, 0.8, 1.4 and 3 pots, opens of 2.2x, 4x and 6x; never run before the gate, so no menu is placed on it); ABR6 (LBR6-wide-H's sizes; from S0-later, so not at S1b's gate unless ready) | yes, by design | exploits outside the size grids; multi-street exploits of search agents beyond ABR6's transfer test |
 | S1b arena against B0 | five B0 (opens of 2.5 and 3bb, bets of two thirds of the pot) | almost none (0.27% of raises read as all in, G4) | off-menu play |
-| S1b.0 comparisons | the training tables, LBR6-wide, lab arenas, the bank's spots | yes (LBR6-wide, the bank's off-tree spots) | the development tables (by design), full-scale effects |
+| S1b.0 comparisons | the training tables, LBR6-wide-T, lab arenas, the bank's spots | yes (LBR6-wide-T, the bank's off-tree spots) | the development tables (by design), full-scale effects |
 | S1b equilibrium board | five Mark 3 | none | off-menu play |
-| S1b held-out tables | the four held-out tables (nine rule-bot styles; overbets of 1.1 to 1.8 pots, min-bets, limps) | many (12.6% to 25.8% of a blueprint's decisions off its tree in G4's diagnosis) | adaptive bots, people |
-| S1b leave-one-out | the held-out tables, LBR6-wide | many | as above |
+| S1b held-out tables | the four held-out tables (nine rule-bot styles; overbets of 1.1 to 1.8 pots, min-bets, limps); fresh development tables reported beside them | many (12.6% to 25.8% of a blueprint's decisions off its tree in G4's diagnosis) | adaptive bots, people |
+| S1b leave-one-out | the training tables, LBR6-wide-T, the arena (the held-out tables reported only) | many | the development tables' styles (by design) |
 | Search gate arena | five S1b blueprints | none from the opponents (the searcher's own sizes are off their tree) | off-menu bets against the searcher |
-| Search: exploiters by players in the pot (gated), development tables (reported), leave-one-out | as above | many | as above |
+| Search: exploiters over the whole match (gated; by players in the pot reported), development tables (reported), leave-one-out (training side) | as above | many | as above |
 | PIR comparison | a common field of S1b blueprints, the development tables | the tables' | head to head at small N only |
 | N1 to N3 | tabular references of each game, LBR variants, N3's off-menu bots | N3: yes | other neural styles |
 | Final validation | the sealed set, the out-of-distribution sets, Havoc (if allowed), Slumbot's and GTO Wizard's own sizes | the widest | people (unless Kevin names an authorized human test) |
@@ -1343,8 +1442,8 @@ run (the free checks above do this for every run).
 model is ours, not an adversary's); an exploiter that searches every bet size (LBR6-wide and ABR6
 try fixed grids).
 
-**Safeguard 4, independent review.** This roadmap leads to well over $10, so Fred starts a review
-by a fresh session given only this plan and the code. Each paid plan over $10 that follows
+**Safeguard 4, independent review.** This roadmap leads to well over $10, so Fred started a review
+by a fresh session given only this plan and the code (PR #120); section 15 answers its findings. Each paid plan over $10 that follows
 (S0-later's paid parts together, S1b, search on the S1b blueprint, any neural or later step) gets its own
 review before launch, and its findings are answered first.
 
@@ -1359,16 +1458,16 @@ suggestion, waiting for Kevin; "Kevin's call" means a decision is pending with h
 | Phase 9 Stage 1 (`p9-data`, running, cap $30) | **Continues to its end** (Kevin) | Its O1 result is the first evidence for L1 |
 | Slumbot match (running, cap $35) | **Continues to its end** (Kevin) | Then Brief 2's steps 5 and 6 and a results PR; the leaderboard's first heads-up row |
 | Whether those two count against the $100 | **They don't** (Fred, 2 Dec: the $100 counts new spending from 2 Dec) | Section 12 |
-| Phase 8 Check 1 ($4.40 cap; 2,048M and 4,096M against 1,024M on the lean menu), approved, not launched | **Held** until this roadmap places it (Fred, 2 Dec). Proposed: not run as registered, its cap released | Its question (which file Phase 8b's leaf tables and Mark 4 build on) went with Mark 4. What is left, a point on the lean menu's training curve (T3), is replaced by S1b's own scaling curve (2.10), which measures the tree that matters. Run it as registered only if Kevin wants T3 measured on the lean menu before S1b's pre-registration |
+| Phase 8 Check 1 ($4.40 cap; 2,048M and 4,096M against 1,024M on the lean menu), approved, not launched | **Held** until this roadmap places it (Fred, 2 Dec). Proposed: not run as registered, its cap released; if run, its pooled tables take the deck as the unit (2.1) | Its question (which file Phase 8b's leaf tables and Mark 4 build on) went with Mark 4. What is left, a point on the lean menu's training curve (T3), is replaced by S1b's own scaling curve (2.10), which measures the tree that matters. Run it as registered only if Kevin wants T3 measured on the lean menu before S1b's pre-registration |
 | Phase 8 Check 2 ($2.85 cap; A5, purification of Mark 3), approved, not launched | **Held** (Fred, 2 Dec). Proposed: folded into S1a, its cap released | A play-time setting, screened with S1a's other fixes on Mark 3 under the new standard, at $0 on Kevin's Mac or this container (4.1, item 6); survivors judged inside S1b |
-| Variance cloud run ($3), approved, not launched | **Goes ahead after Phase 9 Stage 1** (Fred, 2 Dec, under Kevin's guidance); counts $3 against the $100 | S0.1's first cloud step (S0-later): the agreement check on the real files, and the variance figures the new gates' sizes need |
+| Variance cloud run ($3 cap, central about $1.30), approved, not launched | **Goes ahead after Phase 9 Stage 1** (Fred, 2 Dec, under Kevin's guidance); counts $3 against the $100 | S0.1's first cloud step (S0-later): the agreement check on the real files, and the variance figures the new gates' sizes need |
 | Phase 8 gate (G4 failed), Mark 3 not promoted | Stands as measured | Mark 3 is measured again in S1a; B0 stays the six-max agent until a promotion |
 | Phase 8's open item: 13 decisions the engine couldn't replay | Continues | S0.5 |
 | Phase 8b's gate as written (Mark 4: G1 to G3 at a hard 10 s on 16 threads, on `six-lean`) | **Replaced** (Kevin) | Search on the S1b blueprint (section 4.5), at the 30 s benchmark and the proposed 5 s gate budget |
 | Phase 8b's 10 s hard limit | **Replaced for research** (Kevin, item 5) | The deployment track (L5) |
 | Phase 8b's approved caps (C1 $15, C2 $45, C3 $40) | Lapse with the gate they were for (proposed; Kevin's call) | New caps come with the search plan |
-| Phase 8b's $0 builds and open PRs (#88, #91, #95, #98, #100, #105, #112) | **Continue** (code with tests, off by default) | The multiway and two-player search of section 4.5 |
-| Phase 8b's depth-limited turn measurement ($0; three-way measured, write-up coming; four-way not yet) | **Continues** | Trade-off T5; PIR's D5 question |
+| Phase 8b's $0 builds (#88, #95, #98 and #112 merged; #91, #100, #105 and #122 open; S4 begun on branches) | **Continue** (code with tests, off by default) | The multiway and two-player search of section 4.5; the build list (4.2) |
+| Phase 8b's depth-limited turn measurement ($0; three-way measured, PR #121; four-way not yet) | **Continues** | Trade-off T5; PIR's D5 question |
 | Phase 9 Stages 2 and 3 (caps $50 and $55 approved) | **Paused** (proposed; Kevin's call after Stage 1's O1) | L1. If O1 passes, Kevin decides whether Stage 2 runs now heads-up as a test of the value-network method shared with six-max, or waits for L1 |
 | Phase 9 Stage 1+ (not approved) | Paused | L1 |
 | Phase 10, heads-up depths (D-train, D-gate), raked heads-up (K-a, K-b), tournaments (F4, T), the app bridge (F6) | **Paused** (Kevin) | Later, as their own plans |
@@ -1499,9 +1598,9 @@ Questions for Kevin (not edits):
 
 Questions for Kevin (not edits):
 
-29. **If search (b) wins S1b.0, how large a gate?** Sized for 5 bb/100 it costs about $100 to
-    $480 with its repeat, over the $100; for 10 bb/100, a quarter of that, but a real +5 would
-    then pass only about one time in five. Proposed: size it for the gain the comparison
+29. **If search (b) wins S1b.0, how large a gate?** Sized for 5 bb/100 it costs about $50 to
+    $690, central $230, with its repeat (4.3; the census narrows it), over the $100; for 10
+    bb/100, about $70 central, but a real +5 would then pass only about one time in five. Proposed: size it for the gain the comparison
     expects (at least 5 bb/100), on AIVAT if AIVAT has passed by then; any overrun of the $100 to
     Kevin first.
 30. **The four held-out tables** (2.6): kept for S1b for continuity with G4, then each retires to
@@ -1510,6 +1609,24 @@ Questions for Kevin (not edits):
 31. **The sensitivity tests** (4.1): Mark 3 and R0 played as they are at 50bb and 200bb (their
     100bb strategy, all-ins capped by the real stacks) and under rake K1, report only. Agree, or
     wait for a depth-aware player?
+
+**Added with the independent review (safeguard 4, PR #120; section 15).** Questions for Kevin
+(not edits):
+
+32. **The exploiter condition's anchor at S1b**: R0 (proposed) or a fixed ceiling on what
+    LBR6-wide-H may win (Mark 3 as the anchor would pass almost anything); and one family-wise
+    false-fail rate of 20% across all exploiter conditions and repeats (proposed). Agree?
+33. **Fresh development tables at S1b**: reported beside the four held-out tables (proposed), or
+    gated by the same rule?
+34. **Gate sizes**: blueprint conditions sized for 2 bb/100 and the blueprint arena for 1 (a few
+    dollars more), search conditions kept at 5 (proposed). Agree?
+35. **The search budget's form** (4.5): a fixed iteration count for each kind of decision, the
+    slowest kind 5 s on 28 cores, with Phase 8b's cost model (proposed). Agree?
+36. **ABR6's $2 to $10** (S0-later): a measuring tool, proposed as outside 5.0's rule of no
+    neural spending before N3. Agree?
+37. **The $100 at the central estimate**: with S1b's training cost corrected, the counted items
+    come to about $120 central. When the calibration reports: a smaller widening, candidate (a),
+    or a higher limit?
 
 No change here touches B0, rule 2, rule 3, rule 4, the TUNING dict rule or the AGPL rule.
 
@@ -1523,31 +1640,33 @@ they are expected to run.
 | --- | ---: | --- | ---: | --- | ---: |
 | Phase 9 Stage 1 (running) | $22 | $21 to $30 | $30 | No (approved before 2 Dec) | |
 | Slumbot match (running) | $23 | to $35 | $35 | No (approved before 2 Dec) | |
-| Variance run (after Stage 1; S0-later's first step) | $3 | $3 | $3 | Yes | $3 |
+| Variance run (after Stage 1; S0-later's first step; central about $1.30, counted at its cap) | $3 | $3 | $3 | Yes | $3 |
 | Phase 8 Checks 1 and 2 (held) | $0 if question 25 is agreed | $0 to $7.25 | $7.25, held | Yes, if launched | $3 |
 | **S0-min** | $0 | $0 | | Yes | $3 |
-| **S1a**: Mark 3 and R0 measured (on the cloud; $0 on Kevin's Mac); the memory layout's no-worse run | $12 | $4 to $21 | $12 and $10 proposed | Yes | $15 |
+| **S1a**: Mark 3 and R0 measured (on the cloud; $0 on Kevin's Mac but for the file's egress); the memory layout's no-worse run with the training tables | $12 | $5 to $22 | $12 and $10 proposed | Yes | $15 |
 | **S1b.0**: cheap comparisons (a cloud bench, short cloud runs if needed) | $8 | $0 to $20 | $20 proposed | Yes | $23 |
-| **S1b**: the first paid run on the winner, planned at (c)'s figure: calibration, full run, gate and repeat, doubling curve, leave-one-out, the K1 report | $59 | $15 to $134 ((a) $30 central; (d) $60; (b) $35 to $500 by gate size, 4.3) | calibration $20 proposed; full run from the calibration | Yes | $82 |
-| **S0-later**, paid parts (AIVAT's new value function, ABR6) | $8 | $4 to $20 | $12 proposed | Yes | $90 |
-| **Counted, to the end of S1b and S0-later** | **$90** | **$26 to $205** | | | |
-| Scaling: search on the S1b blueprint, with leave-one-out (if (b) didn't win first) | $240 ($150 if AIVAT passes) | $110 to $410 | with its plan | Envelope | |
+| **S1b**: the first paid run on the winner, planned at (c)'s figure: calibration, full run, gate and repeat, doubling curve, leave-one-out, the K1 report | $89 | $38 to $197 ((a) $67 central; (d) $78; (b) $20 to $690 by gate size, 4.3) | calibration $10 proposed; full run from the calibration | Yes | $112 |
+| **S0-later**, paid parts (AIVAT's new value function, ABR6) | $8 | $4 to $20 | $12 proposed | Yes | $120 |
+| **Counted, to the end of S1b and S0-later** | **$120** | **$50 to $270** | | | |
+| Scaling: search on the S1b blueprint, with leave-one-out (if (b) didn't win first) | $180 ($120 if AIVAT passes) | $55 to $490 | with its plan | Envelope | |
 | Heads-up benchmarks of shared parts (GTO Wizard; a Slumbot rerun if a shared part changes) | $36 | $13 to $58 | $20 and $35 | Envelope | |
 | L1, search with learned parts | $200 | $100 to $400 | with its plan | Envelope | |
 | L3, opponent adaptation | $80 | $50 to $150 | with its plan | Envelope | |
 | L4, final validation | $100 | $50 to $150 | with its plan | Envelope | |
 | L5, deployment | $10 | $0 to $20 | | Envelope | |
 | Paid neural work, only after N3 and Kevin's approval | $200 | $0 to $300 | with its plan | Envelope | |
-| **New items in all (without L2 and the table's first two rows)** | **about $960** | **about $350 to $1,690** | | | |
+| **New items in all (without L2 and the table's first two rows)** | **about $930** | **about $320 to $1,840** | | | |
 | L2, expert iteration, only if L1 gains | | $200 to $1,000 | | Beyond $1,000 | |
 
-**Against the $100.** At the central estimates the counted items come to $90 by the end of S1b
-and S0-later's paid parts, inside the $100 with little room. At the high end ($205) they are not:
-the first paid run's cap is set from the calibration so the running total stays under $100, or
-the overrun goes to Kevin before launch; S0-later's paid parts can wait until after S1b if room is
-short. If search (b) wins the comparisons, its gate size decides whether it fits (question 29).
+**Against the $100.** At the central estimates the counted items come to about $120 by the end of
+S1b and S0-later's paid parts: over the $100, since the review corrected S1b's training cost
+(finding 10; it was $90). The calibration measures that cost before the full run; the full run's
+cap is then set so the running total stays under $100 (a smaller widening, or (a) at about $67
+central instead of (c)), or the overrun goes to Kevin before launch (question 37). S0-later's paid
+parts can wait until after S1b if room is short. If search (b) wins the comparisons, it fits only
+at 10 bb/100 (question 29).
 
-**Against about $1,000.** The new items come to about $960 central without L2. Under the
+**Against about $1,000.** The new items come to about $930 central without L2. Under the
 gain-per-dollar bar (2.10) each later item runs only when its expected gain clears the bar, so
 the envelope is a ceiling, not a plan to spend it all. The largest single item is the search
 gate, whose cost depends mostly on the match budget (T4), on AIVAT passing and on A2.
@@ -1557,13 +1676,13 @@ gate, whose cost depends mostly on the match budget (T4), on AIVAT passing and o
 1. **The gates table** (section 3), with every proposed threshold, size, seed block and MDE, and
    section 3.1's sizes and costs.
 2. **The exploiter condition** (section 2.2): Te from the pilot's numbers (not +20 automatically), and the
-   diverse set {LBR6, LBR6-wide, ABR6}, BR6 reported only.
+   diverse set {LBR6, LBR6-wide-H, ABR6}, BR6 reported only.
 3. **PIR-1.0** (section 6), including D5 (depth) and the two-player leaves (questions 13, 14).
 4. **The trade-offs marked "to Kevin"** (section 7): T1 to T12, T14, T15, T17, T18, T22 to T25, T27.
 5. **The gate budget for search** (section 4.5): 5 s on 28 cores for gate matches, 30 s by EV
    loss and one reported match, or another split.
 6. **Caps**: S0-later's paid parts $12; Mark 3's measurement $12; the memory layout's no-worse
-   run $10 (or as step 0 of S1b); S1b's calibration $20, its full run from the calibration.
+   run $10 (or as step 0 of S1b); S1b's calibration $10, its full run from the calibration.
 7. **Older approved caps**: whether Phase 8b's and Phase 9 Stages 2 and 3's lapse (question 10;
    Fred has settled what counts against the $100), and the Phase 8 checks' placement (question
    25).
@@ -1593,6 +1712,10 @@ gate, whose cost depends mostly on the match budget (T4), on AIVAT passing and o
 26. **Rotation of the development tables and the sealed set's log** (2.6, question 30), and the
     sensitivity tests (question 31).
 27. **The sample sizes and costs** of section 3.1, condition by condition.
+28. **The answers to the independent review** (section 15) and questions 32 to 37: the exploiter
+    condition's anchor and its family-wise rate, fresh development tables at S1b, gate sizes of 2
+    and 1 bb/100, the search budget's form and cost model, ABR6's spending, and the counted total
+    of about $120 central.
 
 ## 14. Sources
 
@@ -1648,3 +1771,29 @@ them was read or copied.
   `runs/phase8/README.md`, `runs/phase8/g4_diagnosis/`, `runs/phase8b/README.md`,
   `runs/phase8b/turn_rate.md`, `runs/phase9/README.md`, `runs/phase10/README.md`, `IDEAS.md`,
   `STATE_OF_THE_ART.md`, `BENCHMARKS.md`, the crate READMEs.
+
+## 15. Answers to the independent review (safeguard 4)
+
+The review: PR #120, `docs/research/runs/roadmap_review/REVIEW.md`, by a fresh session given only
+this plan (at commit 43bbf0e) and the code; 15 findings, ranked. Fred's steer (2 Dec) adopted the
+top five and asked for an answer to each. Every finding is adopted; none is rejected. Where an
+answer changes a gate or rule beyond Kevin's decisions, it is a proposal, and the question for
+Kevin is named.
+
+| # | Finding (severity) | Answer | Where |
+| ---: | --- | --- | --- |
+| 1 | The pooled held-out-table SE is about 31% too small: the tables share their decks (High) | **Fixed.** Checked here: the review's `table_correlation.py`, run again on G4's saved runs, gives the same figures (pooled SE 2.35 and 2.32 as `compare.py` pools it, 3.08 and 3.05 with the deck as the unit). Each table now gets its own decks (the table joins the hand seed, a setting so past runs replay; S0-min item 2, with a test that the pooled SE equals the deck-clustered SE when decks are shared). That costs nothing and keeps 665 a hand valid, so the table sizes stand; where decks stay shared, the deck is the unit (about 870 a hand, 1.7 times the hands). S1a's screens get the same fix. G4's verdict stands (z -12.3 and -13.3 corrected) | 2.1, 3, 3.1, 4.0, 10 |
+| 2 | Leave-one-out on the held-out tables chooses S1b's components (High) | **Fixed.** Leave-one-out runs on the training tables, LBR6-wide-T and the arena; on the held-out tables it is reported only. If Kevin wants the held-out tables able to remove a component, each removal goes to him and the re-gate runs on fresh development tables | 2.9, 3, 4.3, 9 |
+| 3 | LBR6-wide (and Mark 3) are used both to choose and to judge (High) | **Fixed.** Every exploiter and Mark is placed in one set. Two disjoint grids: LBR6-wide-T (screens, size placement, leave-one-out, free checks) and LBR6-wide-H (gates only, fixed now, never run before a gate; the pilot uses LBR6-wide-T as its stand-in). The out-of-distribution sizes are disjoint from both, and a grid that has judged a promotion retires to training. Mark 3 stays in training; its field is also the equilibrium board's reference, a stated exception (a strong balanced field, not a style) | 2.2, 2.6, 2.7, 3, 4.0, 8, 9 |
+| 4 | The exploiter condition fails an equally robust candidate most of the time; its sizes rest on a misread (High) | **Fixed.** One family-wise false-fail rate (20%, proposed) across all exploiter conditions and repeats, each Te derived from it (3.6 SE with four conditions, 3.8 with six); strata by players in the pot reported, not judged; the 230,000 hands are a paired count; the pilot measures the sd paired and unpaired and LBR6's speed, and every exploiter cost line is marked a placeholder until then. The anchor (R0 or a fixed ceiling) goes to Kevin | 2.2, 3, 7 (T15); question 32 |
+| 5 | Cheap gates are capped at 5 bb/100; S1b's equilibrium condition will likely fail a good candidate (Medium-high) | **Fixed, as a proposal.** The B0 arena and the held-out tables sized for 2 bb/100 (268,000 deals; 1,230,000 hands), the equilibrium arena for 1 (1,072,000 deals, minutes), search conditions at 5; the pilot may raise N as well as lower it; chunked runs take one seed a chunk, sized so a run and its repeat fit a sub-block. S1b's gate and repeat go from $8 to $20 to $13 to $27 | 2.4, 3, 3.1, 4.3, 7 (T16); question 34 |
+| 6 | Nothing checks, before the money, that the winner can pass its absolute gate against B0 (Medium-high) | **Fixed.** S1a reports R0 against B0 on the seven training tables ($0); S1b.0 writes the winner's projected reading against B0 and sends it to Kevin before any paid step if it is short of the gate's bar; S0-min item 7 is the decision point for L3 (over half the loss from strategy, proposed); the free check reports against B0 and adds a lab-baseline arena | 4.0, 4.1, 4.2, 4.3, 8 |
+| 7 | The S1b.0 selection rule can't be applied as written (Medium) | **Fixed.** One yardstick for all four candidates: a lab-scale paired match against a lab R0 at matched core-hours on the training tables and LBR6-wide-T, with a p value for Benjamini-Hochberg; the bank's weighted EV loss beside it; a numeric transfer factor (0.5 proposed, an opinion) and the cost, all pre-registered | 3, 4.2 |
+| 8 | The search cost estimates contradict each other and Phase 8b's (Medium) | **Fixed.** The choice is stated: a fixed iteration count for each kind of decision, the slowest 5 s on 28 cores; multiway flops and turns spend all of it, since they don't converge in 5 s (the turn measurements). One model is used throughout, 8b's formula: 18 to 320, central about 100 core-seconds a deal (8b's own 31 assumed decisions stop well under the cap; that is now the low case). A census on Mark 3 at $0 narrows it before S1b.0 ranks (b). Search at scale $55 to $490, central $180 ($120 on AIVAT); (b) as the first paid run about $230 central at 5 bb/100, $70 at 10. Sections 2.10 and 4.5 now agree | 2.10, 3.1, 4.2, 4.3, 4.5, 7 (T4), 12; question 35 |
+| 9 | Steps depend on code that isn't built, with no build step or days (Medium) | **Fixed.** A build list with days (4.2): S3c, S3d and the limit merged, S2's leaf tables, S4, S5, rake in `run_match` and `b0_arena.py`, a depth option, PIR-1's parts; before S1b.0 for (b), before the search step for PIR-1. PIR-1's comparison moves from S1b's report to the search step. The build status is corrected (#112 is merged too; S3f is PR #122) | 0, 2.7, 3, 4.2, 4.5, 10 |
+| 10 | S1b's training cost and memory: the plan's own checks point higher (Medium) | **Fixed.** Training 10 to 65 times `six-lean`'s work, central 25 (Pluribus's rate is the high end: it overpredicts `six-lean` itself 4 to 7 times): (c) $44 to $197, central $89; (a) $38 to $124, central $67; the calibration 64 to 160 core-hours, $4 to $10 (cap $10 proposed). The file size follows slots: 59 to 88 GB (41 to 47 GB for (a)), mapped in every gate process; (a) planned on the 512 GB machine unless the export fits; 4.1's 70 GB marked as the model (32.6 GB measured). The counted total is now about $120 central, over the $100: the calibration decides, and an overrun goes to Kevin | 0, 4.1, 4.3, 12; question 37 |
+| 11 | The four held-out tables already shaped the fixes they will judge (Medium-low) | **Adopted.** The four stay (Kevin's addendum); fresh development tables (F1's bots, new parameters, never looked at) are reported beside them at S1b; whether they are gated goes to Kevin | 2.6, 3, 4.3, 9; question 33 |
+| 12 | Two trade-offs are measured on the wrong opponents (Low-medium) | **Fixed.** The memory layout's no-worse run adds the seven training tables, paired; each doubling of the scaling curve adds the training tables and LBR6-wide-T | 2.10, 3, 4.1, 4.3, 7 (T13) |
+| 13 | The leak test and the sealed set each need one more sentence of design (Low-medium) | **Fixed.** The leak test replays the same public history with only the hidden cards swapped and the agent's seed held; the sealed set's spec and its bots' code live in a private repository of Kevin's, the sha256 of both committed here, and its only earlier use is a smoke test reporting pass or fail | 2.6, 3, 4.0 |
+| 14 | ABR6 is paid neural training; the money rule says none before N3 (Low) | **Adopted.** Stated as a measuring tool outside 5.0's rule (proposed), with Kevin's yes | 5.0; question 36 |
+| 15 | Factual slips (Low) | **Fixed.** The tables ran on 64 workers (1.1 to 1.7 core-hours per 20,000 hands); the 230,000 hands are paired; #88, #95, #98 and #112 are merged; the variance run's central (about $1.30) is noted, counted at its $3 cap; the 1,024M file's egress (a few dollars at most, asked first) is noted on the "$0" items; 2.10 and 4.5 agree on search's cost | 2.2, 2.5, 3.1, 4.0, 4.1, 10, 12 |
