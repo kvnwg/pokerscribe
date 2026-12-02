@@ -80,6 +80,33 @@ What the rows mean, and what each leaves out:
   (a limper against the big blind), at 200 big blinds and without the folded blinds' dead money;
   section 3 gives the share of limped pots that are heads-up at the flop.
 
+## 2. How the lab measured it
+
+As pre-registered. Four lab blueprints of `six-lean` (6 players, 100bb) on the same k10 tables
+and training settings (the free check's), differing only in the spec's `limp`: **S** (today's
+tree, Mark 3's: a limp by any seat but the small blind is read as the 2.5bb open), **L** (full
+limps), **F** (`first_in`) and **M** (`merged`). S trained 64M iterations in one session:
+14,106 CPU seconds (3.92 core-hours, 1.7 GB at its peak). L, F and M trained to the same CPU
+seconds (two sessions to 16M, then one to the matched count): MATCHED_TABLE
+
+- **E1, the training tables**: `limp_alternatives/limp_tables.py`, tools/compare.py's paired
+  duplicate comparison (replayed 6 times, 100bb), each of L, F and M against S at the seven
+  training tables, HANDS hands a table, seeds 1,301,701 to 1,301,707. Every hand is tagged before
+  the two agents can differ: **class A** when a bot limped before the agent's first action.
+  The **twin tables** are the same bots and the same deals with every such limp turned into a fold;
+  class A is the same set of deals at both (checked hand by hand). **G(Y)** = Y's class-A gain over
+  S at the original tables minus its gain on the same deals at the twin tables: what Y gains
+  because the limp is there, net of whatever Y gains in those hands anyway (its bigger tree's
+  thinner training, a loose bot at the table). G(L) is the EV that S, and so today's reading,
+  loses to limps.
+- **E2, LBR6-wide-T** (it limps, and opens to 2, 3.5 and 5bb): 4,000 deals against each agent,
+  seed 1,301,721, paired by deal. BR6 is not used: it compares strategies of one tree.
+- **E3, the arena**: each agent against `mixed`, `mixed-loose`, `call`, `tag` and `tag-loose`
+  (three of them limp), 20,000 deals, seed 1,301,731; arm P (S with part (c)'s preflop search)
+  on the same deals.
+- AIVAT is not used: three of the four menus have limps, outside its approval; every figure is
+  the plain one (luck-adjusted replays at the tables, all-in equity in the arena and LBR6).
+
 LAB_RESULTS
 
 ## 4. Literature: what published systems did with limps
