@@ -580,6 +580,27 @@ def test_a_table_blueprint_takes_read_rules_in_its_name(tmp_path):
         pe.Strategy(f"blueprint:{heads_up}?read=never-all-in")
 
 
+def test_the_table_preflop_search_is_named_by_its_table_file(tmp_path):
+    # "pfsearch:<file>" plays a table strategy file with the preflop search of pots of two
+    # (engine/crates/search, table_preflop; the Rust tests check its play). A file that can't
+    # be loaded is an error naming it, with any of the blueprint's options; a heads-up file
+    # and an unknown read rule are refused.
+    missing = tmp_path / "missing.bps"
+    for suffix in ("", f"?tables={tmp_path}", "?read=never-all-in&map=1", "?map=1"):
+        name = f"pfsearch:{missing}{suffix}"
+        with pytest.raises(ValueError, match=r"missing\.bps"):
+            pe.run_match(["tag", name], 10)
+        with pytest.raises(ValueError, match=re.escape(name)):
+            pe.run_match(["tag", name], 10)
+    with pytest.raises(ValueError, match="never-all-in"):
+        pe.run_match(["tag", f"pfsearch:{missing}?read=sometimes"], 10)
+    heads_up = tmp_path / "heads_up.bps"
+    _strategy_header(heads_up)
+    with pytest.raises(ValueError, match="pfsearch: is for table strategy files"):
+        pe.run_match(["tag", f"pfsearch:{heads_up}"], 10)
+    assert not any(a.startswith("pfsearch") for a in pe.agents())
+
+
 def test_a_match_from_python_adds_up_and_repeats():
     report = pe.run_match(["call", "tag"], 3000, seed=7)
     d = report.to_dict()

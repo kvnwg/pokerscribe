@@ -626,6 +626,35 @@ build S1), not yet an agent:
   the flop) and m (of those, three or more), also counting only hands where the seat acts
   after the flop. Census counts add, and read back from JSON.
 
+### Preflop search at a table, pots of two (`table_preflop.rs`; ROADMAP 4.1 item 2c; off by default)
+
+`TablePreflop` is a table blueprint (Mark 3) that searches the rest of the preflop once the pot
+is down to two players after another seat's action off the menu, and plays the blueprint
+everywhere else, bit for bit (and off, `settings` `None`, everywhere). Three- and four-way
+preflop search (Pluribus's rule allows up to four players) is deferred
+(`docs/research/runs/phase8b/s1a/OFF_MENU.md`).
+
+- **When** (Pluribus's rule, `off_menu_by`): an action before the flop of another seat more
+  than one big blind (`TablePreflopSettings::trigger_bb`) from the size of every action of the
+  blueprint's menu at that real state; a raise's size is the amount it raises to, a check or
+  call's the bet it matches, so a limp where the menu has no limp is one when the smallest
+  open is more than a big blind above it. Folds never.
+- **The root**: the later of where the pot became one of two and just after the first such
+  action. The two seats are `pot_seats` (0 out of position after the flop); the folded seats'
+  chips are the preflop problem's dead chips (`preflop::Problem::dead`: part of the pot at
+  every end and at the root, 0 heads-up, where nothing changes). The ranges there are the
+  blueprint's readings of every action before it (`mapped_action_prob_for_range`, an off-menu
+  raise averaged over the mapping's draw; an action nothing explains keeps the range).
+- **The solve**: `solve_preflop` on the table state with the table's menus, its flop starts
+  valued from the table file's preflop leaf tables (`search leaf --start flop` on the table
+  file builds them, `TableLeaves` with `Start::Flop`) as a mix over the readings
+  `TableBlueprint::decision_points_mapped` gives (each off-menu raise followed both ways with
+  the mapping's probabilities, as the heads-up `decision_points_mapped`). Re-solving and the
+  searcher's earlier decisions fixed as in the heads-up agent. After the flop the blueprint
+  plays, reading the real line as always.
+- **By name**: `pfsearch:<file>` in the Python bindings (`TablePreflop::open`, which needs
+  `<file>.pfleaf`).
+
 ### The multiway solver (`multi/`, Phase 8b)
 
 Phase 8b's plan (`docs/research/runs/phase8b/`, section 1.4) solves a pot of three or more
@@ -917,6 +946,20 @@ method.
   (none by equity), and the tables change its strategy. In `tests/cloud_job.rs` (ignored, needs built bucket tables): a
   table strategy file's tables through the cloud job and `search leaf`, the same bit for bit
   as a build in one piece.
+- `tests/table_preflop.rs` (ROADMAP 4.1 item 2c): on a trained table of four at 20 big blinds
+  with its preflop leaf tables, off the agent is the blueprint bit for bit at every decision
+  of 300 hands with raises of any size and limps, and on it is still the blueprint wherever
+  it doesn't search; it searches exactly where the rule (worked out apart from the code) says,
+  from the root it says (lines by hand: an odd open, one within a big blind, a limp, three in
+  the pot, a 3-bet off the menu, the searcher's own odd open, after the flop); a searched
+  answer is legal, its range reading is play's number; the root is the real pot with the dead
+  chips, its ranges the blueprint's readings; an answer off the solve's tree is solved again
+  with the searcher's raise fixed, one on it reuses the solve; and a call that is right only
+  with the dead chips in the pot is made (32o and 42o call 200 into 650). In `src/preflop.rs`:
+  the dead chips are paid at a fold, a checked-down flop and an all-in with chips handed back,
+  and the two players' values add up to the pot with them. Heads-up the preflop search is the
+  same bit for bit (`tests/preflop.rs` unchanged; and checked once by a digest of 177
+  decisions, 135 searched, before and after the change).
 - `tests/table_pot.rs` (Phase 8b, S2): the pot's two seats at a table (out of position first,
   the small blind between the blinds, heads-up the big blind) and a pot of three refused; a
   six-max pot with both blinds' chips dead solves on the flop (leaves by equity), the turn and
@@ -1159,6 +1202,8 @@ method.
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
 - `src/table_leaf.rs`: a table blueprint's pots of two as a game the leaf tables are built for
   (Phase 8b).
+- `src/table_preflop.rs`: a table blueprint with the preflop search of pots of two (ROADMAP 4.1
+  item 2c), off by default.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
