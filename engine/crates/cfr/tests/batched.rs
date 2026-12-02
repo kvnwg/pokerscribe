@@ -1,0 +1,172 @@
+//! Batched Monte Carlo CFR (Phase 8b, S3): the same run bit for bit on any number of
+//! threads, and it converges as plain external sampling does (two-player Kuhn and Leduc to
+//! their values; three-player Kuhn's NashConv falling).
+
+mod common;
+
+use cfr::{
+    nash_conv, BatchConfig, BatchedMccfr, Game, InfoKey, Mccfr, MccfrConfig, Policy, Sampling,
+    Solver,
+};
+use common::measure;
+use toygames::{Kuhn, Leduc};
+
+/// Leduc's value for player 0 (OpenSpiel, CFR+ to 4e-6).
+const LEDUC_VALUE: f64 = -0.085606;
+
+/// Every information set's average strategy, in the table's order, as bits.
+fn fingerprint<G>(solver: &BatchedMccfr<G>) -> Vec<(InfoKey, Vec<u64>)>
+where
+    G: Game + Sync,
+    G::State: Send,
+{
+    let policy = solver.average_policy();
+    let table = solver.table();
+    table
+        .keys()
+        .iter()
+        .zip(table.sets())
+        .map(|(&key, set)| {
+            let mut probs = vec![0.0; set.num_actions as usize];
+            policy.action_probs(key, &mut probs);
+            (key, probs.iter().map(|p| p.to_bits()).collect())
+        })
+        .collect()
+}
+
+#[test]
+fn a_run_is_the_same_bit_for_bit_on_any_number_of_threads() {
+    let iterations = if cfg!(debug_assertions) {
+        2_000
+    } else {
+        40_000
+    };
+    for players in [2, 3] {
+        let runs: Vec<_> = [1, 2, 3, 8]
+            .into_iter()
+            .map(|threads| {
+                let cfg = BatchConfig::new(7).batch(50).threads(threads);
+                let mut s = BatchedMccfr::new(Kuhn::new(players), cfg);
+                s.run(iterations);
+                assert_eq!(s.iterations(), iterations);
+                (fingerprint(&s), s.nodes_touched())
+            })
+            .collect();
+        for r in &runs[1..] {
+            assert!(
+                r == &runs[0],
+                "{players} players: a thread count changed the run"
+            );
+        }
+        assert_eq!(runs[0].0.len(), if players == 2 { 12 } else { 48 });
+    }
+    let leduc = |threads| {
+        let mut s = BatchedMccfr::new(Leduc::new(2), BatchConfig::new(3).threads(threads));
+        s.run(if cfg!(debug_assertions) { 640 } else { 6_400 });
+        fingerprint(&s)
+    };
+    assert!(leduc(1) == leduc(4));
+}
+
+#[test]
+fn the_seed_and_the_batch_size_make_the_run() {
+    let run = |seed, batch| {
+        let mut s = BatchedMccfr::new(Kuhn::new(3), BatchConfig::new(seed).batch(batch));
+        s.run(4_800);
+        fingerprint(&s)
+    };
+    assert!(run(1, 16) == run(1, 16));
+    assert!(run(1, 16) != run(2, 16));
+    assert!(run(1, 16) != run(1, 32));
+    // Whole batches only.
+    let mut s = BatchedMccfr::new(Kuhn::new(2), BatchConfig::new(1).batch(64));
+    s.run(100);
+    assert_eq!(s.iterations(), 128);
+    s.iterate();
+    assert_eq!(s.iterations(), 192);
+}
+
+#[test]
+fn the_current_and_average_strategies_are_uniform_where_never_met() {
+    let s = BatchedMccfr::new(Kuhn::new(2), BatchConfig::new(1));
+    let mut out = [0.0; 2];
+    s.current(12345, &mut out);
+    assert_eq!(out, [0.5, 0.5]);
+    s.average(12345, &mut out);
+    assert_eq!(out, [0.5, 0.5]);
+    assert_eq!(s.info_sets(), 0);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "slow in a debug build: cargo test --release"
+)]
+fn batches_of_one_converge_on_two_player_kuhn_as_plain_external_sampling_does() {
+    // Plain external sampling's bar (`tests/kuhn2.rs`): exploitability under 1e-3 and the
+    // value within 1e-3 after 2 million iterations.
+    for until in [Some(100_000), None] {
+        let cfg = BatchConfig::new(1).batch(1).linear_until(until);
+        let mut s = BatchedMccfr::new(Kuhn::new(2), cfg);
+        s.run(2_000_000);
+        let (expl, value) = measure(&Kuhn::new(2), &s);
+        println!("Kuhn, batches of 1, linear until {until:?}: {expl:.2e}, value {value:.6}");
+        assert!(expl < 1e-3, "{expl}");
+        assert!((value + 1.0 / 18.0).abs() < 1e-3, "{value}");
+    }
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "slow in a debug build: cargo test --release"
+)]
+fn batches_of_64_converge_with_the_lag_they_cost() {
+    // Two-player Kuhn meets every information set at every iteration, so a batch's lag is
+    // at its worst there: after 2 million iterations batches of 64 are at 1.2e-3 to 1.8e-3
+    // over seeds 1 to 5, batches of one and plain external sampling at 3e-4 to 9e-4.
+    let cfg = BatchConfig::new(1).linear_until(Some(100_000));
+    let mut s = BatchedMccfr::new(Kuhn::new(2), cfg);
+    s.run(2_000_000);
+    let (expl, value) = measure(&Kuhn::new(2), &s);
+    println!("Kuhn, batches of 64: exploitability {expl:.2e}, value {value:.6}");
+    assert!(expl < 2.5e-3, "{expl}");
+    assert!((value + 1.0 / 18.0).abs() < 2.5e-3, "{value}");
+    // Leduc on 4 threads, beside plain external sampling on one with the same iterations.
+    let iterations = 2_000_000;
+    let mut batched = BatchedMccfr::new(Leduc::new(2), BatchConfig::new(1).threads(4));
+    batched.run(iterations);
+    let mut plain = Mccfr::new(Leduc::new(2), MccfrConfig::new(Sampling::External, 1));
+    plain.run(iterations);
+    let (e_batched, v_batched) = measure(&Leduc::new(2), &batched);
+    let (e_plain, v_plain) = measure(&Leduc::new(2), &plain);
+    println!(
+        "Leduc: batched {e_batched:.2e} (value {v_batched:.6}), plain {e_plain:.2e} \
+         (value {v_plain:.6})"
+    );
+    assert_eq!(batched.info_sets(), 936);
+    assert!(e_batched < 2.5e-2, "{e_batched}");
+    assert!((v_batched - LEDUC_VALUE).abs() < 5e-2, "{v_batched}");
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "slow in a debug build: cargo test --release"
+)]
+fn three_player_kuhn_nash_conv_falls() {
+    let game = Kuhn::new(3);
+    let cfg = BatchConfig::new(1).threads(4).linear_until(Some(100_000));
+    let mut s = BatchedMccfr::new(Kuhn::new(3), cfg);
+    let mut curve = Vec::new();
+    for c in [10_000, 100_000, 1_000_000, 4_000_000] {
+        s.run(c - s.iterations());
+        curve.push(nash_conv(&game, &s.average_policy()));
+    }
+    let shown: Vec<String> = curve.iter().map(|x| format!("{x:.2e}")).collect();
+    println!("3-player Kuhn, batched: NashConv {}", shown.join(", "));
+    for w in curve.windows(2) {
+        assert!(w[1] < w[0], "NashConv rose: {curve:?}");
+    }
+    assert!(*curve.last().unwrap() < 5e-3, "{curve:?}");
+}

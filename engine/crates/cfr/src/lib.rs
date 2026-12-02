@@ -8,6 +8,8 @@
 //!   thread or on many that share the tables without locks, stores regrets
 //!   as floats or as 32-bit integers, and saves and resumes a run
 //!   ([`checkpoint`], [`signal`]).
+//! - [`BatchedMccfr`]: external-sampling Linear MCCFR in batches, the same run bit for bit
+//!   on any number of threads (Phase 8b's multiway search).
 //! - [`eval`]: exact expected values, best responses, NashConv and
 //!   exploitability for games small enough to walk.
 //!
@@ -17,6 +19,7 @@
 //! for transparent huge pages ([`huge_pages`]). Sampling uses this crate's own
 //! seeded [`Rng`], so on one thread a seed always reproduces the same run.
 
+pub mod batched;
 pub mod cfr;
 pub mod checkpoint;
 pub mod eval;
@@ -31,6 +34,7 @@ pub mod signal;
 mod store;
 pub mod table;
 
+pub use crate::batched::{BatchConfig, BatchedMccfr};
 pub use crate::cfr::{Cfr, Variant};
 pub use crate::checkpoint::{Checkpoints, Stop, TrainReport};
 pub use crate::eval::{best_response_value, expected_values, exploitability, nash_conv};

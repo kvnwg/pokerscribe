@@ -25,6 +25,9 @@ Pluribus). The crate has no dependencies. The test games live next to it in `../
     Pluribus ran it. One thread (the default) is deterministic. See "Threads" below.
   - `.compact(scale)`: regrets as 32-bit integers with a floor in place of 64-bit floats. See
     "Integer regrets" below.
+- Batched Monte Carlo CFR (`BatchedMccfr`, `src/batched.rs`, Phase 8b), configured with
+  `BatchConfig`: external sampling with linear weighting, the same run bit for bit on any
+  number of threads. See "Batched MCCFR" below.
 - Checkpoints (`src/checkpoint.rs`, `src/signal.rs`): `Mccfr::save`, `Mccfr::resume`, and
   `Mccfr::train`, which runs with a save every N minutes, at the end, and on SIGTERM. See
   "Checkpoints" below.
@@ -194,6 +197,55 @@ on exploitability and 5e-2 on the value; one thread is at about 1.05e-2 after th
 
 These are single runs and change a little every time, because the threads' timing does.
 
+## Batched MCCFR
+
+`BatchedMccfr` (Phase 8b's multiway search, `search::multi`) is external sampling whose run
+depends only on the game, the seed and the batch size, never on the threads or their timing:
+
+- Iterations run in batches of `BatchConfig::batch` (64 by default). Every iteration of a batch
+  reads the regrets as they were when the batch started and lists its own changes; at the
+  batch's end the lists are added in iteration order, and information sets met for the first
+  time join the table in that order. Iteration `t` draws from its own generator, made from the
+  seed and `t`. A batch's iterations are split among `BatchConfig::threads` threads.
+- One iteration is one traversal per player, as in `Mccfr`; the average strategy is "simple"
+  (at the other players' decisions). Weights: iteration `t` adds with `min(t, until)`
+  (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
+  flat throughout; the default is linear throughout). No pruning.
+- `current(key)` and `average(key)` read one information set (uniform where never met).
+
+The price is a lag: an iteration doesn't see the rest of its batch. It is at its worst where
+every information set is met at every iteration (`cargo run --release -p cfr --example batched`,
+seeds 1 to 5, linear to 10^5):
+
+| 2-player Kuhn, 2M iterations, exploitability | Seeds 1 to 5 | Median |
+|---|---|---:|
+| Batches of 1 | 5.9e-4, 8.8e-4, 5.6e-4, 5.4e-4, 7.4e-4 | 5.9e-4 |
+| Batches of 64 | 1.6e-3, 1.3e-3, 1.2e-3, 1.5e-3, 1.7e-3 | 1.5e-3 |
+| Plain external sampling (`Mccfr`) | 3.0e-4, 5.1e-4, 6.5e-4, 5.1e-4, 7.8e-4 | 5.1e-4 |
+
+| 3-player Kuhn, 16M iterations, NashConv | Seeds 11 to 15 | Median |
+|---|---|---:|
+| Batches of 1 | 1.9e-3, 1.2e-3, 2.7e-4, 1.0e-3, 9.2e-4 | 1.0e-3 |
+| Batches of 8 | 1.2e-3, 5.5e-4, 6.0e-4, 1.3e-3, 2.8e-3 | 1.2e-3 |
+| Batches of 64 | 1.4e-3, 2.6e-3, 1.2e-3, 7.2e-4, 1.3e-3 | 1.3e-3 |
+| Plain external sampling | 6.8e-4, 5.2e-4, 1.2e-3, 2.4e-3, 6.1e-4 | 6.8e-4 |
+
+- On 2-player Kuhn batches of 64 cost about 2.5 times the exploitability at the same
+  iterations; batches of one match plain external sampling (`tests/batched.rs` holds them to
+  plain's own bar, under 1e-3 after 2M). On Leduc (936 information sets), 4 threads in
+  batches of 64 are at 1.69e-2 after 2M iterations, plain at 1.44e-2.
+- On 3-player Kuhn every variant sits at external sampling's noise floor, about 3e-4 to 3e-3
+  from seed to seed at 16M iterations, with or without batches. Linear weighting throughout
+  (the default) gave 3.3e-4, 7.9e-4 and 2.8e-3 at 64M (seeds 1 to 3). Under 1e-3 is not
+  reached on every seed by any of them.
+- In a search subgame an information set is a (decision, hand) pair, met far more rarely
+  than every iteration, so a batch's lag is a small fraction of its visits. Phase 8b's Q1
+  check (two-player river spots against `subgame`) measures it where it matters.
+- **Speed**: the batch's threads start at every batch and its changes are added on one thread,
+  so on toy games more threads are slower (Leduc: 348,000 iterations/s on 1 thread, 261,000 on
+  4; plain `Mccfr` 441,000 on 1). It is built for subgames whose iterations take far longer
+  (rollouts at the leaves); Phase 8b's bench (S7) measures it there.
+
 ## Integer regrets
 
 `MccfrConfig::compact(scale)` stores each regret as a 32-bit integer, `round(regret * scale)`,
@@ -344,13 +396,15 @@ Full-width CFR on 3-player Kuhn: 1.2e-4 after 10,000 iterations, DCFR 1.3e-8.
 From `engine/`:
 
 ```
-cargo test --release            # everything, about 50 s
-cargo test                      # debug build: skips the 10 long Monte Carlo tests of this crate
+cargo test --release            # everything, about 80 s
+cargo test                      # debug build: skips the 13 long Monte Carlo tests of this crate
 cargo run --release -p cfr --example bench              # the Results tables, about 3 minutes
 cargo run --release -p cfr --example bench -- leduc es  # one game, one solver
 cargo run --release -p cfr --example scale              # threads, memory, checkpoint: 5 minutes
 cargo run --release -p cfr --example scale -- wide      # one part: kuhn3, leduc, leduc3, wide,
                                                         # memory or checkpoint
+cargo run --release -p cfr --example batched -- kuhn2 2000000 1,64    # batched MCCFR's tables,
+cargo run --release -p cfr --example batched -- kuhn3 16000000 1,8,64 # about 2 and 6 minutes
 ```
 
 To regenerate the OpenSpiel reference (about 2 minutes, mostly the Python CFR):
