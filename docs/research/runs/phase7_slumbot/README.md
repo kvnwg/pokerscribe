@@ -86,6 +86,7 @@ decide the Slumbot match come before the one that doesn't.
 | 3c | Preflop, repeat | The same on fresh seeds 7421 to 7440 | z at most -2.5 again | No preflop search for Slumbot |
 | 4 | `decision.json` | Written here | | |
 | 5 | f16, PR #60's Part B (slot) | H, the gate agent with f16 values (`--leaf-values f16`, side B), against L, the gate agent in f32 (side A), on duplicate deals with shared randomness (`--shared-randomness 1`). In order: H's bench (seed 7581, `bench-f16.json`); a pilot of 2,000 deals (seed 6801), whose sd a deal gives N = (3.34 x sd / 2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000; the match, chunk k on seed 6810 + k (`match-f16-NN.json`); if it passes, the repeat, chunk k on 6850 + k (`match-f16-repeat-NN.json`); LBR `fcpa14` and `b56_14` against H, 10 runs of 1,000 hands each on Phase 7's LBR seeds (7301 to 7310, 7401 to 7410), paired with Phase 7's LBR against the gate agent (`compare-f16-SETTING-K.json`), or, for a run whose file is missing or was not played on the same deals (`search compare` refuses it), with LBR against L played here on the same seed (PR #60's fallback: `lbr-gate-SETTING-SEED`, `compare-f16-fresh-SETTING-K.json`, and the reason in `f16-fallback.json` and the report); one chunk of H against the blueprint (seed 6891), for H's memory alone | Kevin's no-worse bar (29 Nov 2026): H's bb/100 minus 2.5 SE above -2.0 in the match and again in the repeat (read on AIVAT, or the plain figure when a decision is unexplained), and LBR winning more against H at z +2.5 or more on neither setting (`check-f16.json`) | Reported. It decides nothing for the Slumbot match, which stays on f32 |
+| 6 | No-worse checks (`no_worse`, one a name) | Check 5's design for other options, for a change that only saves time or memory (Kevin's bar, CLAUDE.md, 29 Nov 2026): H is the gate agent with the check's `args`. Its files are named after it (`bench-NAME.json`, `match-NAME-pilot.json`, `match-NAME-NN.json`, `match-NAME-repeat-NN.json`, `lbr-NAME-*`, `compare-NAME-*`, `match-NAME-blueprint.json`, `check-NAME.json`), so a name is a lower-case letter, then lower-case letters, digits or `_`, and not one of another step's files (`f16`, `preflop`, `pilot`, ...: the job refuses it before anything is played). H's bench must show what the options ask for (`bench.expect`), and its times are put beside `bench.json`'s when check 2 played it | As check 5 (`check-NAME.json`) | Reported. It decides nothing for the Slumbot match |
 
 **The same-play rule** (checks 1, 2 and 3a). A re-solve after a cache is cleared can differ in
 the last bits (seen once here: 1e-16 in a chance, below; PR #60's session could not make it
@@ -265,6 +266,14 @@ same-play checks and change nothing.
   a file made first. `{engine}`, `{strategy}`, `{tables}`, `{table}` (the f32 table file) and
   `{dir}` (the job's folder) are filled in; a file it makes is named in `args` the same way.
   Big files go under `{dir}/leaf/`, which is never uploaded. Add its size to `DISK_SIZE_GB`.
+- **`no_worse`** (optional): `{"NAME": slot, ...}`, each slot as `f16`'s, with
+  `bench.expect`: the fields H's bench must show and their values (a dict's keys only those
+  given: `{"method": {"family": "dcfr+"}}`). `search` ignores an option it doesn't know, so
+  without `expect` a check could "pass" on a build that lacks the option. A check whose bench
+  doesn't show it records an error, passes nothing and stops after the bench. A3's check
+  (DCFR+ and f32 storage) is pre-registered in `runs/a3_solver/no_worse_slot.json`, its own
+  seeds in a 69xx block. Not run: at 200bb its size runs to the 30,000-deal cap with little
+  chance to pass (`experiments.md`, A3); running it is Kevin's call.
 - The sizes and seeds above are the pre-registered ones. If a PR changes how its option is
   judged, its values replace these here, in `pr60_slots.json` and in `experiments.md` before
   the launch.

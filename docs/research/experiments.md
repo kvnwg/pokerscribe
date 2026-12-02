@@ -4362,6 +4362,39 @@ not with B0, so a pass promotes nothing past B0; on the held-out tables they mea
 longer training or post-processing narrows the 1,024M file's gap there (`CHECKS.md`, "What a
 pass is").
 
+### The checks' free small version and opponent coverage (2 Dec 2026, $0)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, a free small version on the tuning tables and bets off the menu, and each
+gate condition's opponent coverage. Kevin approved both checks (caps $4.40 and $2.85) on
+condition that this looks right, and Manager Fred said go. Gated by the quota check, whose
+binding limit is the global one, 72 vCPUs (C4A's went to 136 on 2 Dec; the global one did
+not): Check 1 once Slumbot's machine is gone, beside Stage 1; the variance run after Stage 1;
+Check 2 when there is room (`LAUNCH_CHECKS.md`). Both added to `runs/phase8/CHECKS.md`; nothing
+in the pre-registration changed.
+
+Coverage, in short: the arena meets only copies of the 1,024M file (bets on the menu), the
+held-out tables nine rule-bot styles that bet off the menu but don't exploit, BR6 the worst case
+inside the abstract game. Nothing in the checks measures exploitation through bets off the menu,
+the gap G4's diagnosis found.
+
+The free version: the held-out tables' comparison as the job runs it, but on the seven tuning
+tables, 3,000 hands each, seed 14991, with the small `six-lean` files (10 buckets) and every
+decision read by `Strategy.reading` (`runs/phase8/checks_free/`; the binding patch updated for
+F0 beside G4's, `g4_diagnosis/reading_binding_after_f0.patch`). About 20 minutes on 4 cores
+here.
+
+| Analogue | Pooled, 21,000 hands | Tables ahead | Off the tree: base, candidate |
+| --- | ---: | ---: | ---: |
+| Check 1: 8M against 2M | +40.17 ± 5.17 (z +7.77) | 7 of 7 (z +1.19 to +4.11) | 8.2%, 3.6% |
+| Check 2: 2M purified against 2M | +27.58 ± 5.01 (z +5.51) | 6 of 7 (`nits` -10.43 ± 5.51, z -1.89) | 6.9%, 4.6% |
+
+Nothing systematic (no reversal across tables, at most 0.13% of decisions unreadable); neither
+candidate is off the tree more than the base at any table (90% to 100% of the off-tree
+decisions follow a raise read as all in). The one table behind, purification at `nits`, is not
+clear at 2.5 and is to watch in Check 2's results. These files are far from Mark 3; the run
+says the comparison and the reading work as intended, not how large the checks' effects are.
+
 ## Phase 9: value networks, the plan (30 Nov 2026)
 
 Pre-registered in `runs/phase9/README.md`, nothing run on a rented machine and nothing spent.
@@ -5025,6 +5058,40 @@ Not proposed as planned. Options for Kevin, through Manager Fred:
 
 The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
+### The no-worse step in the checks job (1 Dec 2026)
+
+Built here at $0, nothing run on the cloud. `tools/slumbot/job.py` has a general `no_worse` step:
+PR #60's Part B design (the f16 check) for any options, one check a name (`no_worse.NAME`),
+its files named after it (`bench-NAME.json`, `match-NAME-01.json`, `check-NAME.json`, ...).
+H is the gate agent with the check's options. H's bench must show what the options ask for
+(`bench.expect`): `search` ignores an option it doesn't know, so a build without them can't
+pass. H's bench times are put beside the gate agent's bench when the layout check played it.
+`slumbot_gate.py` reads each check again from the raw files. Tests: `tools/slumbot/tests/`
+(a check that passes, one that loses, one that LBR beats more, one on a build that ignores
+`--precision`, names that would clash with another step's files).
+
+A3's check is pre-registered in `runs/a3_solver/no_worse_slot.json`:
+- H is the gate agent with `--method dcfr+ --precision f32`. H's bench is the layout
+  check's (200 hands, seed 7581, 4 threads) and must say `method.family` `dcfr+` and
+  `precision` `f32`.
+- The pilot is 2,000 deals on seed 6901. Then N = (3.34 x sd / 2.0)^2 deals, 4,000 to 30,000
+  in steps of 2,000: chunk k on 6910 + k, the repeat's on 6950 + k.
+- LBR `fcpa14` and `b56_14`: 10 runs of 1,000 hands on the gate run's seeds, paired with
+  its LBR against the gate agent.
+- One chunk against the blueprint (seed 6991), for memory.
+- The bar is Kevin's no-worse bar. No plan, config or code in the repo uses a 69xx seed.
+
+**A regression fixed on the way** (merged on its own as #107). The layout check compares a bench with the gate run's
+and leaves out the fields the gate run's bench lacks (PR #60's three). #102 added `method`
+to the bench, and #103 adds `precision`. Neither was left out, so the next checks run's
+layout check would have stopped the job ("this build doesn't play as the gate run did").
+Both are left out now when the gate run's bench lacks them, and are compared when it has
+them. The fake engine reports them, so the tests fail without the fix (6 of them).
+
+**Not run.** At 200bb, Part B's size runs this check to the 30,000-deal cap, with
+little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
+Kevin's call.
+
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 
 Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
@@ -5155,6 +5222,54 @@ threads, not 1.7. Section 6 of `runs/phase9/README.md` has the new estimates: St
 harvest 2.5 to 4 h (planned 2 h, about 8 times that without the fix), Stage 3's river harvest
 about 0.1 to 0.2 h per 1,000 deals.
 
+## A4: memory-mapped strategy files and leaf tables (1 Dec 2026)
+
+Kevin approved `IDEAS.md` A4 on 1 Dec 2026, on one condition: any sacrifice (play that changes,
+speed, accuracy) is reported to Manager Fred before it is applied. The goal: Mark 2 (heads-up
+search on the 512M blueprint with its leaf tables) and Mark 3 (the six-max 1,024M blueprint)
+on Kevin's 8 GB MacBook Air. $0: nothing launched, nothing downloaded. The details, the tables
+and every output are in `runs/a4/README.md`; the code is PR #92.
+
+**What was built.** The strategy file and the leaf tables can be memory-mapped instead of read
+into memory (`blueprint::Load`; `--map on` on `lbr`, `table-match` and `search`, `?map=1` in
+the Python bindings). Mapped, the numbers stay in the file and the system reads the pages a
+decision needs. Opening checks exactly what loading checks (the XXH64 included, so the file is
+read once at open), and mapped leaf tables are read where they lie, lane by lane, raked tables
+with their rake's shares. Read stays the default everywhere: the cloud runs and both file
+formats are unchanged.
+
+**Measured** on stand-ins of the real files' size and layout (the real files are in the bucket):
+the six-max file's game with made-up numbers (5.88 GB), a 200bb heads-up blueprint trained here
+for 16M iterations (0.50 GB) with 16-lane tables widened from 7-lane tables of 100,000 deals
+(22.2 GB). A cgroup memory cap stood in for the Mac's 8 GB (a stand-in only: macOS compresses
+and swaps, and shares its memory with the system and the apps), with 4 and 2 GiB caps too.
+
+- **The same play, bit for bit**, read and mapped, on main's binaries and this branch's: the
+  six-max stand-in's 29,706 decisions (one fingerprint in all 10 runs, every cap, cold and
+  warm), a 400-deal `table-match`, the heads-up blueprint's 15,658 decisions, LBR (the same
+  +286.22 ± 277.56 bb/100 to the last digit), the Python bindings (4,121 decisions, 0 differ),
+  the search agent through `search serve` (55 decisions at 7 lanes; 28 at 16 lanes, cold
+  against warm), the f16 bench at 16 lanes against main's (every field but time and memory).
+  The Rust tests check the same on small games, raked tables included.
+- **Mark 3** (six-max), private memory 0.43 GiB mapped against 5.9 GiB read; read is killed by
+  a 4 GiB cap, mapped plays under 2 GiB. Decisions p50 0.001 ms either way; cold, p95 0.03 to
+  0.06 ms against 0.002 to 0.007 warm, the slowest a few ms read or mapped. Open 6.4 to 7.6 s
+  mapped (the checksum), 10 to 16 s read.
+- **Mark 2** (heads-up search, Phase 7's gate agent, 20 hands): read, the 22.2 GB allocation
+  for the tables fails at once; mapped, 0.8 to 1.0 GiB of private memory and 0.23 GiB of
+  mapped pages, under the 8 GiB cap and the 4 GiB one alike. Flop p50 about 1.1 s, turn about
+  10 s, river about 0.2 s, cold and warm alike; open about 1.5 s.
+- **Speed**: no cost shows above this machine's noise (the paired 7-lane runs: flop +3.8%
+  mapped, but the river, which reads no table, +3.5% too and the turn -2.2%). PR #60 measured
+  the lane-by-lane read at about 0.1% of a flop decision.
+
+**For the decision (nothing applied).** Opening a mapped file still reads it whole once for the
+checksum (6 to 8 s for the six-max file here); checking lazily or not at all would make
+opening instant but play a damaged file instead of refusing it, so it is Kevin's call. Cold
+decisions wait for the disk, which doesn't show next to the solves. `runs/a4/MAC.md` is the
+brief that confirms all this on Kevin's Mac with the real files (about 28 GB of downloads,
+a few dollars of egress, asked first).
+
 ## Phase 9: the quality safeguards for Stages 2 and 3, proposed (2 Dec 2026)
 
 Manager Fred asked for `CLAUDE.md`'s four quality safeguards (Kevin, 1 Dec 2026) to be applied
@@ -5173,14 +5288,14 @@ section 12's seeds go into it with Stage 2's job.
   before the rule; O5's own size; and no held-out reading for promotion. S's own choices (the
   blueprint's abstraction, the solves' caps, the `075` river, the prune) are listed as
   inherited, the same on both sides of every Phase 9 match.
-- **Rule 2, the free small versions.** S's 22.2 GB of leaf tables fit neither Kevin's 8 GB Mac
-  nor a session, so Stage 2's free version plays V alone at 200 big blinds on the Mac with Stage
-  1's F: O2's bench; V against it512M on Phase 7's gate chunk 1, paired deal by deal with S's
+- **Rule 2, the free small versions.** Stage 2's plays V at 200 big blinds on Kevin's Mac with
+  Stage 1's F, and S beside it, memory-mapped (A4), if S's 22.2 GB table file is on the Mac
+  (A4's Mac brief downloads it, about $3.40, asked first); without it, V alone: O2's bench; V against it512M on Phase 7's gate chunk 1, paired deal by deal with S's
   result there; V against it512M in the app's seat at the six one-style tuning tables heads-up;
   the arena's off-menu bots and LBR `b56_14` (paired with Phase 7's runs against S); and O5's
-  rehearsal at 20 big blinds. About 13 hours of the Mac. It stops the launch on a clear loss or
-  anything systematic. Stage 3's: R_small from 100,000 random river solves in a session, then
-  V_R against V on the Mac (V stands in for C either way).
+  rehearsal at 20 big blinds. About 13 hours of the Mac (22 with S). It stops the launch on a
+  clear loss or anything systematic. Stage 3's: R_small from 100,000 random river solves in a
+  session, then V_R against V on the Mac.
 - **Rule 3, coverage.** O1, O2, G1 and Stage 3's match meet only the agent's own menu. New: O5,
   V minus S paired against twelve other opponents (the six tuning styles heads-up, the arena's
   `random`, `minraise`, `raise`, `mixed` and `tag`, and it512M with its preflop raises 4 times

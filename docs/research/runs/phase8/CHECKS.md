@@ -53,6 +53,30 @@ result that misses is not run again with more deals, hands or other seeds. The j
 its config and inputs and refuses another (`checks-job.json`), and keeps each result once
 written (`checks-*.json`).
 
+## Opponent coverage of each condition (added 2 Dec 2026)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, state each gate condition's opponent coverage. Added after the
+pre-registration; nothing above changes. In every condition the candidate and the base meet the
+same opponents on the same deals, so each figure is a difference between two files of the same
+menu, read the same way.
+
+| Condition | Opponents | Bets off the menu | Not covered |
+| --- | --- | --- | --- |
+| Arena (and A5's selection match, not judged) | five copies of the 1,024M file, the candidate at one seat | almost none: every bet is a menu size (G4's diagnosis: 0.11% of a blueprint's decisions off the tree even among five B0, whose sizes are on the menu) | anything but the base itself |
+| Held-out tables | four tables of rule bots, nine styles: `heldout` (an overbettor at 1.1 to 1.8 times the pot, a minbettor at a quarter to a third, a trapper, a mimic, a switcher), `regulars` (five bots at the HandHQ population's action shares), `switchers` (calling station for 30 hands, then maniac for 30, out of step), `wildcards` (five random styles from a fixed seed) | the most: 12.6% to 25.8% of the 6M file's decisions were off the tree (G4's diagnosis, table (b)), 96% to 98% of them after a raise read as all in, where it checks or calls | B0; people; bots that adapt |
+| BR6 | at each seat, a best response trained against the candidate in the other five seats (the six seats' mean), in the abstract game, on its information sets (buckets) | none: BR6 bets only menu sizes | exploitation through bets off the menu or limps, which no tool here measures for six-max (LBR is heads-up only); a lower bound on the abstract game's exploitability, not the real game's |
+
+**Nothing in these checks measures exploitation through bets off the menu.** The arena and
+BR6 bet only menu sizes; the held-out tables bet off the menu but don't exploit (fixed rule
+bots); no six-max tool here searches for the best way to beat a file with off-menu sizes (LBR
+is heads-up only). That is the gap G4's diagnosis found (a raise read as all in, then calling
+everything off the tree): a candidate that passes is no better covered there than the base.
+
+Covered by none either: B0, the six-max agent today (G4 measured the 1,024M file against it and
+it failed; the checks don't measure the candidates against B0); the tuning tables, by design
+(used only for the free small version below); people.
+
 ## Check 1: 4,096M and 2,048M against 1,024M
 
 - **Base**: `strategy-1024000000.bps`, part 1's certified file. The job checks its sha256
@@ -168,22 +192,23 @@ one, and a test checks it).
 
 ## Machines, quota and timing
 
-The project's quota is 72 vCPUs. Phase 8's gate part 2 used 64 until it ended (1 Dec 2026,
-20:30 UTC; its machine and disk are deleted), and Phase 9 Stage 1 takes 64 next; the Phase 7
-Slumbot run uses 8 until about 8 AM EST on 2 Dec. So **the checks wait until the Slumbot machine
-is gone**, then run beside Stage 1 (64 + 8 = 72), one after the other, Check 1 first (it matters
-before C1). Only once Stage 1 is running, unless Manager Fred says otherwise: Stage 1's brief
-(`../phase9/LAUNCH_STAGE1.md`, the leftovers step) stops on any machine it doesn't name, so a
-check launched first would hold Stage 1 until Kevin answers.
+The binding quota is the global one, `CPUS_ALL_REGIONS`: 72 vCPUs (the C4A family's went to
+136 on 2 Dec 2026; the global one did not). Phase 8's gate part 2 used 64 until it ended (1 Dec
+2026, 20:30 UTC; its machine and disk are deleted); Phase 9 Stage 1 has 64 now; the Phase 7
+Slumbot run uses 8 until about 13:00 UTC on 2 Dec. **The order** (Kevin, relayed by Manager
+Fred), each on Manager Fred's launch message, **gated by the quota check**: Check 1 once the
+Slumbot machine is gone, beside Stage 1 if it still runs (64 + 8 = 72); the variance run (64
+vCPUs, `../variance/LAUNCH_CLOUD.md`) after Stage 1 ends; Check 2 once Check 1 has launched
+and there is room (Check 1 ended, or a 64-vCPU run ended).
 
 - c4a-standard-8 (8 vCPUs, 32 GB), Spot, $0.2415 an hour all in by `tools/cloud`'s count
   (the machine about $0.2138, worked out from the Spot prices of c4a-highcpu-64 and
   c4a-highmem-8; the IP; a 100 GB Hyperdisk Balanced at 400 MiB/s).
 - Memory: BR6's `respond` peaked at 24.0 GB in part 1; the job refuses a machine under 26 GB
   (`memory.need_gb`), and `TRAINER_MEMORY_GB` is 26 (at most 0.9 times 32).
-- Two checks at once would need 16 vCPUs; smaller machines don't hold BR6 (c4a-standard-4 has
-  16 GB) or cost more (two c4a-highmem-4 at $0.17 an hour each, twice as long: Check 2 would
-  pass $3).
+- Both checks at once take 16 vCPUs, which the global 72 allows only while no 64-vCPU run is
+  live; smaller machines don't hold BR6 (c4a-standard-4 has 16 GB) or cost more (two
+  c4a-highmem-4 at $0.17 an hour each, twice as long: Check 2 would pass $3).
 
 ## Cost
 
@@ -228,3 +253,72 @@ says what was measured, and the verdict stays "pending" (never a pass).
     the arena +47.58 ± 3.06 and +44.38 ± 3.09; the held-out tables pooled +29.71 ± 11.97, z
     2.48: failed, and BR6 was not run.
   These small files say nothing about Mark 3; they show the job runs as written.
+
+## The free small version (2 Dec 2026, $0)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, a free small version against the tuning tables (never the held-out ones)
+and bets off the menu. The small runs above don't meet it: they ran the held-out tables (600
+hands, a test of the job, nothing chosen on them) and didn't measure the reading. Kevin approved
+both checks on 2 Dec 2026 on condition that this looks right.
+
+**What ran.** The held-out tables' comparison as the job runs it (`tools/compare.py`'s
+`run_paired`: duplicate deals, replays from the split, 6 replays, 100bb even stacks, the
+candidate in the app's seat against the base in the same seat on the same hands), on all seven
+tuning tables (`TUNING_TABLES` in `tools/simulate.py`: `mixed`, `stations`, `nits`, `tags`,
+`lags`, `maniacs`, `fish247`), 3,000 hands each, seed 14991 (unused, checked; not one of the
+checks' seeds), here on 4 cores (about 20 minutes in all). Every decision of either file was
+read by `Strategy.reading` (`g4_diagnosis/reading_binding_after_f0.patch`): on the tree or off
+it, and whether a raise before it was read as all in. The files are the small `six-lean` ones
+(10 buckets): the base 2M; for Check 1, 8M; for Check 2, the 2M file purified (the variant the
+small run's selection chose). Script, summary and records: `checks_free/`.
+
+Check 1's analogue, 8M against 2M:
+
+| Table | Hands | Cand minus base | z | Base off the tree | Cand off the tree | Base, river | Cand, river |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| mixed | 3,000 | +14.07 ± 11.83 | +1.19 | 8.6% | 3.8% | 20.8% | 8.4% |
+| stations | 3,000 | +80.10 ± 23.14 | +3.46 | 1.8% | 1.0% | 3.7% | 2.3% |
+| nits | 3,000 | +22.30 ± 6.44 | +3.47 | 4.9% | 1.4% | 18.7% | 5.6% |
+| tags | 3,000 | +27.15 ± 7.86 | +3.46 | 9.1% | 2.8% | 27.9% | 8.8% |
+| lags | 3,000 | +46.07 ± 11.20 | +4.11 | 13.7% | 5.4% | 33.6% | 13.6% |
+| maniacs | 3,000 | +48.37 ± 16.35 | +2.96 | 19.9% | 12.6% | 57.8% | 37.7% |
+| fish247 | 3,000 | +43.16 ± 11.66 | +3.70 | 1.4% | 0.5% | 3.1% | 1.0% |
+| **pooled** | 21,000 | **+40.17 ± 5.17** | **+7.77** | 8.2% | 3.6% | 17.9% | 7.0% |
+
+Decisions read: base 59,411, cand 60,579; not replayable (the app checks, or folds facing a bet): base 42, cand 38.
+
+Check 2's analogue, the 2M file purified against the 2M file:
+
+| Table | Hands | Cand minus base | z | Base off the tree | Cand off the tree | Base, river | Cand, river |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| mixed | 3,000 | +20.05 ± 11.91 | +1.68 | 6.7% | 4.0% | 16.6% | 8.4% |
+| stations | 3,000 | +88.12 ± 21.61 | +4.08 | 1.6% | 1.5% | 3.5% | 3.0% |
+| nits | 3,000 | -10.43 ± 5.51 | -1.89 | 3.6% | 1.8% | 15.0% | 5.2% |
+| tags | 3,000 | +6.48 ± 7.34 | +0.88 | 7.4% | 3.2% | 24.3% | 8.3% |
+| lags | 3,000 | +21.52 ± 11.28 | +1.91 | 12.1% | 7.4% | 31.6% | 17.8% |
+| maniacs | 3,000 | +33.77 ± 15.48 | +2.18 | 17.4% | 15.4% | 51.4% | 41.8% |
+| fish247 | 3,000 | +33.58 ± 12.90 | +2.60 | 1.2% | 0.6% | 2.8% | 1.3% |
+| **pooled** | 21,000 | **+27.58 ± 5.01** | **+5.51** | 6.9% | 4.6% | 15.2% | 8.5% |
+
+Decisions read: base 54,181, cand 57,510; not replayable (the app checks, or folds facing a bet): base 69, cand 17.
+
+(The base's own share differs between the two comparisons because the replays follow where the
+two files part.)
+
+**What it says.**
+- **Nothing systematic.** No reversal across the tables like G4's, no crash, and at most 0.13%
+  of a file's decisions couldn't be read (the engine couldn't replay the hand; the simulator
+  then checks, or folds facing a bet).
+- **Off the menu, neither candidate is more exposed than the base.** Both are off the tree less
+  often at every table (pooled 3.6% and 4.6% against the base's 8.2% and 6.9%); the shares are
+  highest at `maniacs` (12.6% to 19.9%) and lowest at `fish247` and `stations` (under 2%), and
+  90% to 100% of them follow a raise read as all in, as in G4's diagnosis.
+- **One table where a candidate is behind:** purification at `nits`, -10.43 ± 5.51 (z -1.89),
+  not clear at 2.5; Check 2's analogue is ahead at the other six (pooled +27.58 ± 5.01). Worth
+  watching in Check 2's held-out results; nothing is chosen or changed for it.
+- **What it can't say.** These files are far from Mark 3 (10 buckets against 200; 2M against
+  1,024M, where four times the iterations is a large step, against G2's +3.45 bb/100 at the last
+  step). The free version shows the comparison runs as intended for a blueprint against a
+  blueprint and how the reading behaves on the tuning tables; it says nothing about the size of
+  the checks' effects.

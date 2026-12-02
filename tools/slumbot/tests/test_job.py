@@ -36,7 +36,8 @@ def engine_bin(tmp_path, monkeypatch):
     path.chmod(0o755)
     for k in ("FAKE_PARTS", "FAKE_GOOD_PARTS", "FAKE_NEUTRAL", "FAKE_SLOW", "FAKE_PF_PARTS",
               "FAKE_PF_SLOW", "FAKE_OLD_ENGINE", "FAKE_BENCH_CHANGE", "FAKE_F16_EDGE",
-              "FAKE_F16_SE", "FAKE_F16_LBR"):
+              "FAKE_F16_SE", "FAKE_F16_LBR", "FAKE_H_EDGE", "FAKE_H_SE", "FAKE_H_LBR",
+              "FAKE_NO_PRECISION"):
         monkeypatch.delenv(k, raising=False)
     return str(path)
 
@@ -90,6 +91,10 @@ PLAN = os.path.join(REPO, "docs", "research", "runs", "phase7_slumbot")
 with open(os.path.join(PLAN, "pr60_slots.json"), encoding="utf-8") as _f:
     PR60 = json.load(_f)     # PR #60's slots, as checks.json has them, played here as they are
 F16 = dict(PR60["f16"], lbr=dict(PR60["f16"]["lbr"], chunks=GATE_LBR_RUNS))
+with open(os.path.join(REPO, "docs", "research", "runs", "a3_solver", "no_worse_slot.json"),
+          encoding="utf-8") as _f:
+    A3_SLOT = json.load(_f)["a3"]      # A3's no-worse check (DCFR+ and f32), pre-registered
+NW = dict(A3_SLOT, lbr=dict(A3_SLOT["lbr"], chunks=GATE_LBR_RUNS))
 
 
 def checks_config(ref, **over):
@@ -343,6 +348,26 @@ def test_f16_size_and_reading_follow_pr60s_rules():
     assert lbr["fcpa14"]["worse"] and not lbr["b56_14"]["worse"]        # z 2.5 is worse
 
 
+def test_a_no_worse_checks_bench_must_show_its_options_and_its_name_names_its_files():
+    expect = NW["bench"]["expect"]
+    bench = {"method": {"family": "dcfr+", "alpha": 1.5, "beta": 0.0, "gamma": 2.0},
+             "precision": "f32", "seconds": 1.0}
+    assert jobmod.expected_fields(bench, expect) == []      # a dict's other keys are free
+    assert jobmod.expected_fields(dict(bench, precision="f64"), expect) == [
+        "precision: 'f64', 'f32' expected"]
+    # A build without the options says nothing of them, or the defaults.
+    assert jobmod.expected_fields({"method": {"family": "dcfr"}}, expect) == [
+        "method.family: 'dcfr', 'dcfr+' expected", "precision: missing, 'f32' expected"]
+    assert jobmod.expected_fields({"method": "dcfr+"}, expect)[0] == \
+        "method.family: missing, 'dcfr+' expected"
+    for good in ("a3", "dcfr_plus_f32", "x"):
+        assert jobmod.check_name(good) is None
+    for bad in ("", "A3", "3a", "_a", "a-3", "a3.x", "a 3", "\u00e9t\u00e9", None, 3):
+        assert "a lower-case letter" in jobmod.check_name(bad), bad
+    for taken in ("f16", "preflop", "pilot", "layout", "blueprint", "reproduce", "fresh"):
+        assert "names another step's files" in jobmod.check_name(taken), taken
+
+
 # --- the checks run -------------------------------------------------------------------------------
 
 def test_the_plans_slots_are_pr60s_pre_registered_ones():
@@ -375,6 +400,29 @@ def test_the_plans_slots_are_pr60s_pre_registered_ones():
         assert 6800 < seed < 6900, seed
     # The repeat's seeds never meet the match's (at most 15 chunks each).
     assert f16["seed"] + f16["size"]["max"] // f16["size"]["step"] < f16["repeat_seed"]
+
+
+def test_a3s_no_worse_slot_is_the_planned_one_on_its_own_seeds():
+    """runs/a3_solver/no_worse_slot.json against the plan (experiments.md, "A3", "The no-worse
+    check on the cloud"): the gate agent with DCFR+ and f32 storage, which its bench must show;
+    the layout check's bench; Part B's size, bar and LBR (paired with the gate run's); its own
+    seeds in a 69xx block, clear of Part B's (68xx), Phase 7's (71xx to 79xx) and Phase 8's
+    (80xx to 87xx)."""
+    s = A3_SLOT
+    assert s["args"] == ["--method", "dcfr+", "--precision", "f32"]
+    assert s["bench"]["expect"] == {"method": {"family": "dcfr+"}, "precision": "f32"}
+    lay = PR60["layout"]["bench"]
+    assert {k: v for k, v in s["bench"].items() if k != "expect"} == \
+        {k: v for k, v in lay.items() if k != "reference"}
+    for k in ("size", "margin_bb_per_100", "lbr"):
+        assert s[k] == PR60["f16"][k], k
+    assert s["margin_bb_per_100"] == 2.0 and s["size"]["z"] == 3.34
+    top = s["repeat_seed"] + s["size"]["max"] // s["size"]["step"]
+    for seed in (s["pilot"]["seed"], s["seed"] + 1, top, s["blueprint"]["seed"]):
+        assert 6900 < seed < 7000, seed
+    assert s["seed"] + s["size"]["max"] // s["size"]["step"] < s["repeat_seed"]
+    assert top < s["blueprint"]["seed"]
+    assert jobmod.check_name("a3") is None
 
 
 def test_the_checks_run_judges_each_slot_and_writes_the_decision(tmp_path, engine_bin, monkeypatch):
@@ -535,6 +583,128 @@ def test_f16_that_loses_too_much_or_feeds_lbr_fails_and_is_reported(tmp_path, en
         assert run_job(cfg, ck, engine_bin)[0] == 0
         f16 = read(ck, "decision.json")["f16"]
         assert f16["size"]["deals"] == deals and f16["main"]["chunks"] == deals // 2000
+
+
+def reader_agrees(tmp_path, cfg, ck, tag="configs"):
+    """The reader run on a checks folder: its exit code and summary.json."""
+    configs = tmp_path / tag
+    configs.mkdir(exist_ok=True)
+    (configs / "checks.json").write_text(json.dumps(cfg, sort_keys=True))
+    r = subprocess.run([sys.executable, READER, "--checks", str(ck), "--configs", str(configs),
+                        "--phase7", str(tmp_path)], capture_output=True, text=True)
+    return r.returncode, json.loads((ck / "summary.json").read_text()), r.stdout + r.stderr
+
+
+def test_a_no_worse_check_plays_part_bs_design_under_its_own_name(tmp_path, engine_bin):
+    """Beside f16: H the gate agent with the check's options (side B), its bench showing them
+    and its times beside the gate agent's bench; the pilot's size, the match, its repeat, LBR
+    paired with the gate run's, a chunk against the blueprint; every file named after the
+    check. The gate run's bench (before A3) has no method or precision, and the layout check
+    still passes. The reader works it all out the same."""
+    ck = tmp_path / "ck"
+    put_parts(str(ck))
+    cfg = checks_config(reference(tmp_path, engine_bin), preflop=None, no_worse={"a3": NW})
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    d = read(ck, "decision.json")
+    assert d["layout"]["passes"] and d["f16"]["passes"]
+    assert "method" not in read(tmp_path, "bench.json")
+    assert read(ck, "bench.json")["method"]["family"] == "dcfr"
+    nw = d["no_worse"]["a3"]
+    assert nw["passes"] and nw["error"] is None and nw["args"] == NW["args"]
+    b = nw["bench"]
+    assert b["file"] == "bench-a3.json" and b["expect"] == NW["bench"]["expect"]
+    assert b["method"]["family"] == "dcfr+" and b["precision"] == "f32"
+    assert set(b["times"]) == {"flop", "turn", "river", "bench_seconds"}
+    assert b["times"]["bench_seconds"]["gate"] == read(ck, "bench.json")["seconds"]
+    assert b["times"]["turn"]["decision_ms_p95"]["check"] == \
+        read(ck, "bench-a3.json")["turn"]["decision_ms_p95"]
+    # AIVAT SE 1.0 on the pilot's 2,000 deals: 6,000 deals; H at -0.45 passes, twice.
+    assert nw["size"]["deals"] == 6000 and nw["main"]["chunks"] == 3
+    assert nw["main"]["h_bb_per_100"] == pytest.approx(-0.45)
+    assert nw["main"]["seeds"] == [6911, 6912, 6913]
+    assert nw["repeat"]["passes"] and nw["repeat"]["seeds"] == [6951, 6952, 6953]
+    for setting, base in GATE_LBR.items():
+        r = nw["lbr"][setting]
+        assert r["paired_with"] == "the gate run's deals" and r["a_minus_b"] == 0
+        assert r["seeds"] == [base + 1, base + 2] and not r["worse"]
+    assert nw["blueprint"]["file"] == "match-a3-blueprint.json"
+    assert nw["blueprint"]["peak_resident_bytes"] > 0
+    assert read(ck, "check-a3.json") == nw
+    names = set(os.listdir(ck))
+    assert {"bench-a3.json", "match-a3-pilot.json", "match-a3-01.json", "match-a3-03.json",
+            "match-a3-repeat-03.json", "lbr-a3-fcpa14-7302.deals", "compare-a3-b56_14-2.json",
+            "match-a3-blueprint.json"} <= names
+    f = read(ck, "match-a3-01.json")
+    assert f["agents"] == ["search", "search-b"] and f["config"]["shared_randomness"] is True
+    assert f["config"]["seed"] == 6911
+    # f16's files and figures are its own still.
+    assert read(ck, "check-f16.json") == d["f16"]
+    assert d["f16"]["main"]["seeds"] == [6811, 6812, 6813]
+    assert read(ck, "end.json")["end"] == "checks done"
+    rc, s, out = reader_agrees(tmp_path, cfg, ck)
+    assert rc == 0, out
+    assert s["differences"] == []
+    r = s["checks"]["no_worse"]["a3"]
+    assert r["passes"] and r["deals"] == 6000 and r["error"] is None
+    assert "no-worse check a3 (`--method dcfr+ --precision f32`, Kevin's no-worse bar)**: " \
+           "not worse" in (ck / "summary.md").read_text()
+    # A pass the rules don't give is flagged.
+    dec = read(ck, "decision.json")
+    dec["no_worse"]["a3"]["passes"] = False
+    jobmod.write_json(str(ck), "decision.json", dec)
+    rc, s, _ = reader_agrees(tmp_path, cfg, ck)
+    assert rc == 1 and s["differences"] == ["a3: the rules say True, the job False"]
+
+
+def test_a_no_worse_check_that_loses_feeds_lbr_or_isnt_in_the_build_fails(tmp_path, engine_bin,
+                                                                          monkeypatch):
+    cfg = checks_config(reference(tmp_path, engine_bin), layout=None, preflop=None, f16=None,
+                        no_worse={"a3": NW})
+
+    def run(tag):
+        ck = tmp_path / tag
+        put_parts(str(ck))
+        assert run_job(cfg, ck, engine_bin)[0] == 0
+        assert read(ck, "end.json")["end"] == "checks done"
+        rc, s, out = reader_agrees(tmp_path, cfg, ck)
+        assert rc == 0 and s["differences"] == [], out
+        return ck, read(ck, "decision.json")["no_worse"]["a3"]
+
+    monkeypatch.setenv("FAKE_H_EDGE", "-3")     # H loses 3 bb/100 (2.7 on AIVAT)
+    ck, nw = run("loses")
+    assert not nw["passes"] and not nw["main"]["passes"] and nw["repeat"] is None
+    assert nw["main"]["h_bb_per_100"] == pytest.approx(-2.7)
+    assert nw["lbr"] is not None and nw["blueprint"] is not None      # reported anyway
+    assert nw["bench"]["times"] is None         # no layout slot: no gate agent's bench here
+    assert not [n for n in os.listdir(ck) if n.startswith("match-a3-repeat")]
+    # The match passes but LBR wins 200 bb/100 more against H (z 4.7): it fails.
+    monkeypatch.setenv("FAKE_H_EDGE", "-0.5")
+    monkeypatch.setenv("FAKE_H_LBR", "200")
+    ck, nw = run("lbr")
+    assert nw["main"]["passes"] and nw["repeat"]["passes"]
+    assert nw["lbr"]["fcpa14"]["worse"] and nw["lbr"]["b56_14"]["worse"] and not nw["passes"]
+    # A build without A3(a) ignores --precision (search ignores options it doesn't know) and
+    # its bench doesn't report it: the check stops after the bench, and says why.
+    monkeypatch.delenv("FAKE_H_LBR")
+    monkeypatch.setenv("FAKE_NO_PRECISION", "1")
+    ck, nw = run("old")
+    assert not nw["passes"] and nw["size"] is None and nw["main"] is None
+    assert nw["error"] == "H's bench says precision: missing, 'f32' expected: this build " \
+                          "doesn't have these options, or ignores them"
+    assert nw["bench"]["method"]["family"] == "dcfr+" and nw["bench"]["precision"] is None
+    assert not os.path.exists(ck / "match-a3-pilot.json")
+
+
+def test_a_no_worse_check_named_like_another_steps_files_is_refused(tmp_path, engine_bin):
+    ck = tmp_path / "ck"
+    put_parts(str(ck))
+    cfg = checks_config(reference(tmp_path, engine_bin), no_worse={"f16": NW, "A3": NW})
+    assert run_job(cfg, ck, engine_bin)[0] == 0
+    end = read(ck, "end.json")
+    assert end["end"] == "refused"
+    assert "'f16' names another step's files" in end["why"] and "'A3': a lower-case" in end["why"]
+    assert not os.path.exists(ck / "leaf" / (STRATEGY + ".leaf"))
+    assert not os.path.exists(ck / "match-reproduce.json")
 
 
 def test_a_missing_input_ends_the_checks_before_anything_is_played(tmp_path, engine_bin):

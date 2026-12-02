@@ -385,8 +385,9 @@ rules before each launch):
    its pilot, with their stops (about $3 a stage; the stages' estimates in section 6 include
    them).
 3. The held-out reading after G3: a condition, reported only, or not run.
-4. Kevin's Mac for the free versions (rule 2): about 13 hours before Stage 2 and 10 before
-   Stage 3.
+4. Kevin's Mac for the free versions (rule 2): about 13 hours before Stage 2 (22 with S beside
+   V) and 10 before Stage 3; and, if A4's Mac brief hasn't put S's table file on the Mac,
+   whether to download it for this (about $3.40), so the free version meets S itself.
 5. Stage 2's cap: the estimate's high end ($49) is close to the $50 cap; a cap stop near the end
    of G3 resumes after Kevin's approval.
 
@@ -693,10 +694,20 @@ search).
 **Stage 2's**, after Stage 1 (with O1 passed) and before Stage 2's launch. It runs on Kevin's Mac
 at 200 big blinds with Stage 1's F (the size Stage 1 kept), it512M and its bucket tables, which
 are all on the Mac (`mac_bench.sh`'s defaults): $0, about 13 hours on 4 threads (estimated from
-the Xeon times here; step 1 measures the Mac's). S can't play there: its 22.2 GB of leaf tables
-fit neither the Mac's 8 GB nor a session's 15 GB, and copying them out of the bucket costs. So
-the current best is met through S's own Phase 7 results on the same deals and seeds, and V
-against S at other play waits for O5, in the paid run before G1. Never the held-out tables.
+the Xeon times here; step 1 measures the Mac's). Never the held-out tables.
+
+S, the current best, plays there only if its 22.2 GB leaf table file is on the Mac. Read into
+memory it needs 24 GB; memory-mapped (A4, PR #92: opt-in, the same play bit for bit) it played
+in about 1 GiB besides the file under an 8 GiB cap (`experiments.md`, "A4"). A4's own Mac brief
+(`runs/a4/MAC.md`) downloads that file, about $3.40 of egress, asked of Kevin first. So:
+
+- **If the file is on the Mac**, S plays too, mapped (`--map on`, `?map=1`): step 2 also plays S
+  on its Phase 7 deals again (the same play, as a check of the file and the build), and steps 3
+  and 4 compare V with S directly, paired (S the base at the tables; both against the same bots
+  and LBR seeds), with it512M beside them. About 22 hours of the Mac instead of 13.
+- **If it isn't**, the current best is met through S's own Phase 7 results on the same deals and
+  seeds, as below, and V against S at other play waits for O5, in the paid run before G1.
+  Downloading the file only for this is a cost, so it is Kevin's call.
 
 1. **O2 at $0**: `mac_bench.sh` with Stage 1's F in place of the untrained one: 200 hands on
    seed 7581, 4 threads; each street's times and the peak memory against O2's bounds.
@@ -741,8 +752,8 @@ flop with weak hands). With so few deals it sees only large losses (about ±10 b
    and O3 read on 1,000 PBSs of seed 5332 (not 5302, the registered test set). It has a tenth of
    R's data, so the report gives its loss on half of it too, as a learning curve, and a near miss
    on O3 is read with that in mind.
-2. **On Kevin's Mac at 200 big blinds**, with V standing in for C either way (S doesn't fit the
-   Mac, and R changes the turn's leaves alike under either flop): O4 at $0 (V_R's bench against
+2. **On Kevin's Mac at 200 big blinds**, with V standing in for C unless C is S and S's table
+   file is on the Mac (R changes the turn's leaves alike under either flop): O4 at $0 (V_R's bench against
    V's from Stage 2's step 1); V_R against V, 500 deals on seed 9761 with shared randomness;
    V_R as the base and V as the other at the six tuning tables (seed 9763); and V_R against the
    five bots on Stage 2's seeds (9562 to 9566), paired with V's results there. About 10 h.
