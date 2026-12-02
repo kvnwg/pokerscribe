@@ -53,7 +53,7 @@ STANDIN_BYTES = 5_881_958_724  # runs/a4's stand-in: the same layout, a longer h
 
 # The seeds (docs/research/seeds.json; tools/seeds.py check FIRST LAST --use NAME).
 SPLIT_SEED = 1300401  # mark3-g4-split: diag.py's seed, every table, both runs
-HARVEST_SEED = 1300411  # mark3-bank-harvest: lineup i (1 to 5) is seed 1300410 + i
+HARVEST_SEED = 1300411  # mark3-bank-harvest, to 1,300,415: one a lineup, in LINEUPS's order
 FCPA6_SEED, WIDE_SEED = 1300421, 1300422  # mark3-lbr6
 
 # The spot bank's lineups (runs/s0/spot_bank.md, "The harvest") and its build's quotas (run 3).
@@ -112,6 +112,7 @@ class Runner:
             rec.update(parse_time_l(err))
         elif self.a.cap_gb and os.path.exists(stats_path):
             st = json.loads(open(stats_path).read())
+            code = rec["exit"] = st["exit"]  # capped.py itself exits 0 or 1
             rec.update({k: st[k] for k in ("cgroup_peak_bytes", "peak_private_bytes", "peak_resident_bytes",
                                             "oom_kills", "limit_bytes") if k in st})
         with open(os.path.join(self.work, "steps.jsonl"), "a") as f:
@@ -246,7 +247,7 @@ class Runner:
             fail("no bank/cand.jsonl: run bank-harvest first")
         shutil.rmtree(spots, ignore_errors=True)
         self.run("bank-build", [os.path.join(RELEASE, "bank"), "build", "--candidates",
-                                os.path.join(root, "cand.jsonl"), "--quotas", QUOTAS, "--tries", "40", "--threads",
+                                os.path.join(root, "cand.jsonl"), "--quotas", self.a.quotas, "--tries", str(self.a.tries), "--threads",
                                 str(self.a.threads), "--out", spots])
 
     def bank_check(self):
@@ -300,6 +301,8 @@ def main():
     ap.add_argument("--threads", type=int, default=4, help="the bank's and lbr6's threads")
     ap.add_argument("--split-hands", type=int, default=6000, help="hands a table and run (whole decks of 6)")
     ap.add_argument("--harvest-hands", type=int, default=200_000, help="hands a lineup")
+    ap.add_argument("--quotas", default=QUOTAS, help="the bank's quotas (default data/spot_bank's)")
+    ap.add_argument("--tries", type=int, default=40, help="the bank's candidates solved at most a stratum")
     ap.add_argument("--fcpa6-deals", type=int, default=20_000)
     ap.add_argument("--wide-deals", type=int, default=2_000)
     ap.add_argument("--cap-gb", type=float, default=None, help="Linux only: a memory cap for each command")
