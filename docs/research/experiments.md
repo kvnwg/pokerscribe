@@ -5900,6 +5900,20 @@ translation's exposure (S1a) as much as the menu's.
 limped pots); Mark 3's 300 spots would take about 110 core-hours at these times. Next, not run:
 the same on Mark 3 (`menu_error.md`, "On Mark 3"), with a sharper three-way reference.
 
+## Kevin's decisions after the S1a free check (2 Dec 2026)
+
+1. The dense layout with the full running average everywhere: adopted on conditions
+   (equivalence on representative configurations, BR6 and LBR6-wide-T, memory headroom,
+   checkpoint recovery); the k200 speed benchmark approved at a $1 cap; the $10 no-worse run
+   skipped only if equivalence holds. The snapshot mean is dropped.
+2. Limps: option A, off until $0 lab experiments measure their value, what preflop search
+   recovers and the multiway weaknesses left; memory measured before any paid proposal.
+3. New rule: storage, averaging, compression and serialization changes pass BR6 and
+   LBR6-wide-T, with equivalence, checkpoint recovery and representative scale where they
+   apply; tolerances pre-registered.
+
+No paid run beyond the benchmark. `ROADMAP.md`, section 13, "Decided by Kevin, 2 Dec 2026".
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

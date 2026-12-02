@@ -1710,6 +1710,34 @@ gate, whose cost depends mostly on the match budget (T4), on AIVAT passing and o
 
 ## 13. Decisions waiting on Kevin
 
+### Decided by Kevin, 2 Dec 2026 (after the S1a free check)
+
+Kevin's priority: strategic strength per dollar, and the strongest validated baseline kept. No
+paid run beyond the benchmark below.
+
+1. **The dense layout with the full running average everywhere: adopted, on conditions.** The
+   snapshot mean after the flop failed BR6 at lab scale and is dropped. The full-average layout
+   is accepted once it shows, before any paid training uses it: (a) strategy equivalence with the
+   index layout (every regret and strategy sum bit for bit) on representative configurations:
+   two, three and six players, the cloud trainer's settings (integer regrets, the floor, linear
+   weighting, pruning), with and without limps, k10 and a larger bucket count where it fits;
+   (b) BR6 and LBR6-wide-T on the lab file of each layout, within the tolerances pre-registered
+   for them; (c) memory headroom: peak memory measured against the memory model, at k10 and
+   projected to k200, with the margin on the 128 GB machine stated; (d) checkpoint recovery:
+   stopped and resumed, bit for bit. The speed benchmark at k200 is approved, cap $1. The
+   expensive strength test (the $10 no-worse run) is skipped only if (a) holds on the
+   representative configurations; otherwise it comes back to Kevin.
+2. **Limps: option A, deferred.** Off until cheap controlled experiments ($0, lab scale) show
+   their marginal value: the EV lost to limps (hands with a limp, read as an open, against
+   limping tables and LBR6-wide-T), how much preflop search (item 2c) recovers, and the
+   multiway weaknesses left. The memory estimates (88 GB dense as built, 258 GB full average,
+   about 77 GB index) are measured, not projected, before any paid training is proposed.
+3. **A new testing rule, adopted.** Any change to how a strategy is stored, averaged,
+   compressed or serialized must pass BR6 and LBR6-wide-T, besides the ordinary matches. Also,
+   where they apply: strategy equivalence (bit for bit, or within a stated tolerance), checkpoint
+   recovery, and a test at representative scale. Every stochastic test of this kind has its
+   numerical tolerance written down before it runs.
+
 1. **The gates table** (section 3), with every proposed threshold, size, seed block and MDE, and
    section 3.1's sizes and costs.
 2. **The exploiter condition** (section 2.2): Te from the pilot's numbers (not +20 automatically), and the

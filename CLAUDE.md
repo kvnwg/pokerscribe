@@ -36,6 +36,10 @@ builds shared in chat on 26 Nov 2026).
   the variance validation covered, with the estimator frozen (sha256s in the pre-registration) and
   the plain figure beside it; anything else (search agents, B0, a new value function, other
   formats or menus) needs its own validation first. `ROADMAP.md`, S0.1, "AIVAT approved".
+- Strategy storage (Kevin, 2 Dec 2026): any change to how a strategy is stored, averaged, compressed
+  or serialized passes BR6 and LBR6-wide-T as well as the ordinary matches, plus strategy
+  equivalence, checkpoint recovery and a representative-scale test where they apply; tolerances
+  for stochastic tests are written down before they run. `ROADMAP.md`, section 13.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
