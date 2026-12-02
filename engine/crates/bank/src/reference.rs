@@ -141,6 +141,20 @@ pub fn decision_raises(at: &State) -> Vec<Action> {
     out
 }
 
+/// The raises the reference values at `spot`'s decision: [`decision_raises`], and the raises
+/// of the menu the spot was found with (`Spot::menu`, the blueprint's own sizes there), so
+/// that a menu's size is valued as itself and never read as the nearest.
+pub fn spot_raises(spot: &Spot, at: &State) -> Result<Vec<Action>, String> {
+    let mut out = decision_raises(at);
+    for token in spot.menu.iter().flatten() {
+        let a = legalize(at, crate::spot::parse_action(token)?);
+        if matches!(a, Action::RaiseTo(_)) && !out.contains(&a) {
+            out.push(a);
+        }
+    }
+    Ok(out)
+}
+
 /// Which solver a spot takes, or why it can't be solved.
 pub fn solver_for(replay: &Replay) -> Result<&'static str, String> {
     let street = replay.at.street();
@@ -384,7 +398,8 @@ fn two_player(
             action: a,
         })
         .collect();
-    extras.extend(decision_raises(at).into_iter().map(|a| Extra {
+    let raises = spot_raises(spot, at)?;
+    extras.extend(raises.iter().map(|&a| Extra {
         path: prefix.clone(),
         action: a,
     }));
@@ -508,7 +523,7 @@ fn two_player(
     let teacher = nash_conv / pot_bb;
     let menu_name = format!(
         "{menu_name}; at the decision also {}",
-        sizes_name(&decision_raises(at), at)
+        sizes_name(&raises, at)
     );
     Ok(finish(
         Reference {
@@ -540,9 +555,10 @@ fn multiway(
     let (at, board) = (&replay.at, &replay.board);
     let bb = replay.config.big_blind() as f64;
     let menu = menus(&[(Street::River, RIVER_MULTI)]);
-    let extras: Vec<Extra> = decision_raises(at)
-        .into_iter()
-        .map(|a| Extra {
+    let raises = spot_raises(spot, at)?;
+    let extras: Vec<Extra> = raises
+        .iter()
+        .map(|&a| Extra {
             path: Vec::new(),
             action: legalize(at, a),
         })
@@ -626,7 +642,7 @@ fn multiway(
             solver: "multi".into(),
             menu: format!(
                 "river {RIVER_MULTI} (R1); at the decision also {}",
-                sizes_name(&decision_raises(at), at)
+                sizes_name(&raises, at)
             ),
             iterations: solve.iterations(),
             seconds: t0.elapsed().as_secs_f64(),

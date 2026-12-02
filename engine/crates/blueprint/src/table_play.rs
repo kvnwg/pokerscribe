@@ -162,6 +162,24 @@ impl<B: Bucketer> TableBlueprint<B> {
         self.place(public).node
     }
 
+    /// The real actions of the menu at a public state (the node's abstract actions turned
+    /// into chips as in play, each once), or `None` when the abstract game can't follow the
+    /// hand there. For measuring what the menu leaves out (ROADMAP S0.3's menu error).
+    pub fn menu_at(&self, public: &PublicState<'_>) -> Option<Vec<Action>> {
+        let place = self.place(public);
+        let at = place.node?;
+        let n = self.layout.actions(at);
+        let mut actions = [Action::Fold; MAX_ACTIONS];
+        self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
+        let mut out: Vec<Action> = Vec::with_capacity(n);
+        for &a in &actions[..n] {
+            if !out.contains(&a) {
+                out.push(a);
+            }
+        }
+        Some(out)
+    }
+
     /// How the abstract game reads a public state: the decision point (as
     /// [`TableBlueprint::decision_point`]) and the abstract action taken for each real one,
     /// in the abstract game's seats (the button is seat 0). The line is shorter than the real

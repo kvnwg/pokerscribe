@@ -48,7 +48,8 @@ pub mod showdown;
 
 pub use a6::{players_at_flop, DealScore, Lbr6Scorer, A6};
 pub use agent::{
-    shared, strategy_agent, visible_state, Lbr6Player, Lbr6Setup, Stats, StatsSummary,
+    shared, size_label, strategy_agent, visible_state, Lbr6Player, Lbr6Setup, SizeGain, Stats,
+    StatsSummary,
 };
 pub use agent_strategy::AgentStrategy;
 pub use bots::Overfold;
