@@ -458,6 +458,12 @@ impl<L: LaterHands> MultiGame<L> {
         (self.player_of[seat] != usize::MAX).then_some(self.player_of[seat])
     }
 
+    /// The [`LaterHands`] number of `combo` on `board` (four or five cards, none of them in
+    /// the combo): how the information sets after the root's round know the hand.
+    pub fn hand_number(&self, combo: usize, board: &[Card]) -> u32 {
+        self.later.hand_id(combo_cards(combo), board)
+    }
+
     pub fn root_street(&self) -> Street {
         self.root_street
     }
