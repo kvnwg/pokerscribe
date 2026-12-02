@@ -27,9 +27,10 @@
 //!
 //! Every random number comes from `seed`: the cards of deal `d`, and one private number
 //! per seat and hand that the players draw their own randomness from (and, with
-//! [`Stacks::Drawn`], each seat's stack). Deals are split into fixed blocks, each block is
-//! added up in order and the blocks are merged in order, so the result is the same to the
-//! last bit on 1 thread or 64.
+//! [`Stacks::Drawn`], each seat's stack). Deals are split into fixed blocks
+//! ([`MatchConfig::block`], 32 by default), each block is added up in order and the blocks
+//! are merged in order, so the result is the same to the last bit on 1 thread or 64. A thread
+//! plays one block at a time, so a match keeps at most `deals / block` threads busy.
 //!
 //! # Rake and stacks (Phase 10)
 //!
@@ -48,7 +49,7 @@ use nlhe::{Chips, Config, ConfigError, Deal, Rake, Rng, MAX_PLAYERS};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::aivat::Aivat;
+use crate::aivat::{Aivat, AivatParts, PART_NAMES};
 use crate::equity::below;
 use crate::hand::{play_hand_raked, Decisions};
 use crate::luck::{ActualChips, AllInEquity, HandRecord, Scorer};
@@ -62,6 +63,17 @@ use crate::report::{
 /// The default of [`MatchConfig::max_runouts`]. On the test bots it gives the same
 /// standard error as every board, to three digits (see the README).
 pub const DEFAULT_MAX_RUNOUTS: u32 = 10_000;
+
+/// The default of [`MatchConfig::block`]: deals a thread plays in a row.
+pub const DEFAULT_BLOCK: u64 = 32;
+
+fn default_block() -> u64 {
+    DEFAULT_BLOCK
+}
+
+fn is_default_block(block: &u64) -> bool {
+    *block == DEFAULT_BLOCK
+}
 
 /// Each seat's starting stack (Phase 10, D1). The button is seat 0, so a seat is a
 /// position; the stacks stay with the seats when the agents rotate.
@@ -168,6 +180,15 @@ pub struct MatchConfig {
     /// seat, or drawn per deal.
     #[serde(default, skip_serializing_if = "Stacks::is_equal")]
     pub stacks: Stacks,
+    /// Deals in a block (module docs, Seeds): a thread plays a block's deals in a row and
+    /// the blocks run side by side, so a match keeps at most `deals / block` threads busy.
+    /// For a given block the result is the same on any number of threads; another block
+    /// plays the same hands, and its sums differ only in the last bits. [`DEFAULT_BLOCK`]
+    /// (32) unless set, and then left out of the JSON. A short match of agents that each
+    /// play on one thread wants a small block (the harvest of Phase 9 plays one deal a
+    /// block, `search::valuedata`).
+    #[serde(default = "default_block", skip_serializing_if = "is_default_block")]
+    pub block: u64,
 }
 
 impl MatchConfig {
@@ -190,7 +211,14 @@ impl MatchConfig {
             aivat: None,
             rake: format::Rake::NONE,
             stacks: Stacks::Equal,
+            block: DEFAULT_BLOCK,
         }
+    }
+
+    /// The same match played `block` deals at a time on a thread ([`MatchConfig::block`]).
+    pub fn with_block(mut self, block: u64) -> MatchConfig {
+        self.block = block;
+        self
     }
 
     /// The same match with the house taking `rake`.
@@ -289,6 +317,9 @@ impl MatchConfig {
         }
         if self.deals == 0 {
             return Err(ArenaError::Config("a match needs at least 1 deal".into()));
+        }
+        if self.block == 0 {
+            return Err(ArenaError::Config("a block needs at least 1 deal".into()));
         }
         if self.max_runouts == Some(0) {
             return Err(ArenaError::Config("max_runouts must be at least 1".into()));
@@ -417,6 +448,7 @@ struct AgentTally {
     /// Per deal: the AIVAT score, and the AIVAT score minus the main one.
     aivat: Tally,
     aivat_minus: Tally,
+    aivat_minus_actual: Tally,
     /// Decisions: corrected by AIVAT, without known chances, with chances that can't be.
     corrected: u64,
     unknown: u64,
@@ -463,6 +495,7 @@ impl Totals {
             mine.illegal += theirs.illegal;
             mine.aivat.merge(&theirs.aivat);
             mine.aivat_minus.merge(&theirs.aivat_minus);
+            mine.aivat_minus_actual.merge(&theirs.aivat_minus_actual);
             mine.corrected += theirs.corrected;
             mine.unknown += theirs.unknown;
             mine.unexplained += theirs.unexplained;
@@ -496,9 +529,6 @@ impl Table {
     }
 }
 
-/// Deals per block. Fixed, so that the sums do not depend on the number of threads.
-const BLOCK: u64 = 32;
-
 /// Plays the match and scores it as the config says: all-in equity or real chips.
 pub fn run_match(config: &MatchConfig, agents: &[Agent]) -> Result<MatchReport, ArenaError> {
     if config.all_in_equity {
@@ -518,6 +548,105 @@ pub fn run_match_scored(
     agents: &[Agent],
     scorer: &dyn Scorer,
 ) -> Result<MatchReport, ArenaError> {
+    Ok(run(config, agents, scorer, None)?.0)
+}
+
+/// One hand of a match for one agent, as [`run_match_rows`] records it: everything the
+/// estimators of `tools/variance.py` are built from. Chips are the agent's total over its
+/// seats in the hand.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct HandRow {
+    /// The deal, from 0.
+    pub deal: u64,
+    /// The rotation of the lineup it was played with.
+    pub rotation: u32,
+    /// The real chips.
+    pub actual: f64,
+    /// The main scorer's score (all-in equity, or the real chips).
+    pub main: f64,
+    /// AIVAT's score (0 without AIVAT): `actual` minus the sum of `parts`.
+    pub aivat: f64,
+    /// AIVAT's corrections by kind ([`PART_NAMES`]).
+    pub parts: [f64; PART_NAMES.len()],
+}
+
+impl HandRow {
+    /// The names of the numbers [`HandRow::values`] gives, in order.
+    pub fn fields() -> Vec<String> {
+        let mut out: Vec<String> = ["deal", "rotation", "actual", "main", "aivat"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        out.extend(PART_NAMES.iter().map(|k| format!("part:{k}")));
+        out
+    }
+
+    /// The row as numbers, in the order of [`HandRow::fields`].
+    pub fn values(&self) -> Vec<f64> {
+        let mut out = vec![
+            self.deal as f64,
+            self.rotation as f64,
+            self.actual,
+            self.main,
+            self.aivat,
+        ];
+        out.extend_from_slice(&self.parts);
+        out
+    }
+}
+
+/// Saves rows for `tools/variance.py`: one line of JSON (`header`, with the field names
+/// added as `fields`), then every row as little-endian 64-bit floats, field by field.
+pub fn save_rows(
+    path: &std::path::Path,
+    header: serde_json::Value,
+    rows: &[HandRow],
+) -> Result<(), ArenaError> {
+    use std::io::Write as _;
+    let mut header = header;
+    header["fields"] = serde_json::json!(HandRow::fields());
+    header["rows"] = serde_json::json!(rows.len());
+    let mut out = std::io::BufWriter::new(std::fs::File::create(path)?);
+    out.write_all(serde_json::to_string(&header)?.as_bytes())?;
+    out.write_all(b"\n")?;
+    for row in rows {
+        for x in row.values() {
+            out.write_all(&x.to_le_bytes())?;
+        }
+    }
+    out.flush()?;
+    Ok(())
+}
+
+/// [`run_match`], also returning every hand of the match for agent `agent` (an index into
+/// `agents`) in the order played: deal by deal, rotation by rotation. The report is the
+/// same as without the rows.
+pub fn run_match_rows(
+    config: &MatchConfig,
+    agents: &[Agent],
+    agent: usize,
+) -> Result<(MatchReport, Vec<HandRow>), ArenaError> {
+    if !config.lineup.contains(&agent) {
+        return Err(ArenaError::Config(format!(
+            "rows for agent {agent}, which has no place in the lineup"
+        )));
+    }
+    if config.all_in_equity {
+        let scorer = AllInEquity {
+            max_runouts: config.max_runouts,
+        };
+        run(config, agents, &scorer, Some(agent))
+    } else {
+        run(config, agents, &ActualChips, Some(agent))
+    }
+}
+
+fn run(
+    config: &MatchConfig,
+    agents: &[Agent],
+    scorer: &dyn Scorer,
+    rows_for: Option<usize>,
+) -> Result<(MatchReport, Vec<HandRow>), ArenaError> {
     let table = config.table(agents.len())?;
     let rake = config.rake_chips()?;
     let raked = !rake.is_none();
@@ -528,8 +657,10 @@ pub fn run_match_scored(
         places[a] += 1;
     }
 
-    let block = |seats: &mut Table, first: u64| -> Totals {
+    let block = |seats: &mut Table, first: u64| -> (Totals, Vec<HandRow>) {
         let mut totals = Totals::new(agents.len());
+        let mut rows: Vec<HandRow> = Vec::new();
+        let mut parts = AivatParts::default();
         let mut score = vec![0.0; agents.len()];
         let mut actual = vec![0.0; agents.len()];
         let mut hand_actual = vec![0.0; agents.len()];
@@ -537,7 +668,7 @@ pub fn run_match_scored(
         let mut seat_count = vec![[0u32; MAX_PLAYERS]; agents.len()];
         let mut aivat_score = vec![0.0; agents.len()];
         let mut rake_paid = vec![0.0; agents.len()];
-        for d in first..(first + BLOCK).min(config.deals) {
+        for d in first..(first + config.block).min(config.deals) {
             let deal_seed = mix(config.seed, d);
             let deal = Deal::from_seed(deal_seed, n, 0);
             // The seats' stacks: the same table every deal unless they differ.
@@ -611,14 +742,31 @@ pub fn run_match_scored(
                     rake,
                 };
                 scorer.score(&record, &mut scores[..n]);
+                let mut row = rows_for.map(|_| HandRow {
+                    deal: d,
+                    rotation: rotation as u32,
+                    ..HandRow::default()
+                });
                 if let Some(aivat) = &config.aivat {
-                    let scored = aivat.score_hand_with(&record, Some(&seats.players));
+                    let scored = aivat.score_hand_parts(
+                        &record,
+                        Some(&seats.players),
+                        row.is_some().then_some(&mut parts),
+                    );
                     for s in 0..n {
                         let t = &mut totals.agents[agent_at[s]];
                         aivat_score[agent_at[s]] += scored.scores[s];
                         t.corrected += scored.corrected[s] as u64;
                         t.unknown += scored.unknown[s] as u64;
                         t.unexplained += scored.unexplained[s] as u64;
+                    }
+                    if let (Some(row), Some(a)) = (row.as_mut(), rows_for) {
+                        for s in (0..n).filter(|&s| agent_at[s] == a) {
+                            row.aivat += scored.scores[s];
+                            for (k, part) in parts.parts.iter().enumerate() {
+                                row.parts[k] += part[s];
+                            }
+                        }
                     }
                 }
                 if (0..n).any(|s| scores[s] != played.payouts[s] as f64) {
@@ -643,6 +791,13 @@ pub fn run_match_scored(
                             .add(hand_actual[a] / places[a] as f64);
                     }
                 }
+                if let (Some(mut row), Some(a)) = (row, rows_for) {
+                    for s in (0..n).filter(|&s| agent_at[s] == a) {
+                        row.actual += played.payouts[s] as f64;
+                        row.main += scores[s];
+                    }
+                    rows.push(row);
+                }
             }
             for a in 0..agents.len() {
                 if places[a] == 0 {
@@ -659,6 +814,9 @@ pub fn run_match_scored(
                     totals.agents[a]
                         .aivat_minus
                         .add((aivat_score[a] - score[a]) / hands);
+                    totals.agents[a]
+                        .aivat_minus_actual
+                        .add((aivat_score[a] - actual[a]) / hands);
                 }
                 for s in 0..n {
                     if seat_count[a][s] > 0 {
@@ -667,12 +825,12 @@ pub fn run_match_scored(
                 }
             }
         }
-        totals
+        (totals, rows)
     };
 
     let start = Instant::now();
-    let firsts: Vec<u64> = (0..config.deals).step_by(BLOCK as usize).collect();
-    let (blocks, threads): (Vec<Totals>, usize) = if config.threads == 1 {
+    let firsts: Vec<u64> = (0..config.deals).step_by(config.block as usize).collect();
+    let (blocks, threads): (Vec<(Totals, Vec<HandRow>)>, usize) = if config.threads == 1 {
         let mut seats = Table::new(&config.lineup, agents);
         (firsts.iter().map(|&f| block(&mut seats, f)).collect(), 1)
     } else {
@@ -697,8 +855,10 @@ pub fn run_match_scored(
         }
     };
     let mut totals = Totals::new(agents.len());
-    for b in &blocks {
-        totals.merge(b);
+    let mut rows = Vec::new();
+    for (b, r) in blocks {
+        totals.merge(&b);
+        rows.extend(r);
     }
     let seconds = start.elapsed().as_secs_f64();
 
@@ -727,6 +887,8 @@ pub fn run_match_scored(
                         se,
                         minus_main: t.aivat_minus.mean() * per_100,
                         minus_main_se: t.aivat_minus.se().map(|x| x * per_100),
+                        minus_actual: t.aivat_minus_actual.mean() * per_100,
+                        minus_actual_se: t.aivat_minus_actual.se().map(|x| x * per_100),
                         se_ratio: match (se, main) {
                             (Some(a), Some(m)) if m > 0.0 => Some(a / m),
                             _ => None,
@@ -750,7 +912,7 @@ pub fn run_match_scored(
         })
         .collect();
 
-    Ok(MatchReport {
+    let report = MatchReport {
         format: FORMAT.to_string(),
         config: config.clone(),
         scoring: scorer.name(),
@@ -773,5 +935,6 @@ pub fn run_match_scored(
             hands_per_second: config.hands() as f64 / seconds.max(1e-9),
             threads,
         },
-    })
+    };
+    Ok((report, rows))
 }

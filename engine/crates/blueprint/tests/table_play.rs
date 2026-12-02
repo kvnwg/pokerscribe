@@ -260,3 +260,148 @@ fn the_reading_gives_the_abstract_move_taken_for_each_real_one() {
     assert!(node.is_some());
     assert_eq!(line, vec![((limper + n - button) % n, open)]);
 }
+
+/// The range updates' reading of a real action (Phase 8b): on the menu exactly the
+/// probability play gives it; a raise between two menu sizes the mapping's average of the
+/// two; a limp where the tree has none the smallest open; off the tree, check or call.
+#[test]
+fn the_range_reading_is_exact_on_the_menu_and_the_mapping_average_off_it() {
+    // On and off the menu, at random: where play would choose the action, the same number.
+    let n = 6;
+    let solver = table_trained(n, 8, if cfg!(debug_assertions) { 200 } else { 2_000 });
+    let bp = table_play(&solver);
+    let mut rng = Rng::new(17);
+    let (mut exact, mut off_tree) = (0, 0);
+    for hand in 0..200 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole = holes(&cards, n);
+        let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+        let button = hand % n;
+        let mut real = real_table([800, 1_000][hand % 2], button, &hole, board);
+        while let Some(seat) = real.current_player() {
+            let mine = hole[(seat + n - button) % n];
+            let public = PublicState::new(&real);
+            let got = probs_of(&bp, &real, mine);
+            for &(a, p) in got.as_slice() {
+                let mut range = [0.0];
+                bp.mapped_action_prob_for_range(&public, a, &[mine], &mut range);
+                assert!(
+                    (range[0] - p).abs() < 1e-12,
+                    "{a:?}: {} against {p}",
+                    range[0]
+                );
+                exact += 1;
+            }
+            if bp.decision_point(&public).is_none() {
+                off_tree += 1;
+                let legal = real.legal_actions();
+                let passive = if legal.check {
+                    Action::Check
+                } else {
+                    Action::Call
+                };
+                let mut range = [0.0];
+                bp.mapped_action_prob_for_range(&public, passive, &[mine], &mut range);
+                assert_eq!(range[0], 1.0);
+                if let Some(r) = legal.raise {
+                    bp.mapped_action_prob_for_range(
+                        &public,
+                        Action::RaiseTo(r.max_to),
+                        &[mine],
+                        &mut range,
+                    );
+                    assert_eq!(range[0], 0.0);
+                }
+            }
+            real.apply(random_action(&real, &mut rng)).unwrap();
+        }
+    }
+    assert!(exact > 1_000 && off_tree > 0, "{exact} {off_tree}");
+
+    // A raise between two sizes: f σ(lower) + (1 - f) σ(upper).
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 50 } else { 500 });
+    let bp = table_play(&solver);
+    let tree = bp.game().tree();
+    let mut real = real_table(4_000, 0, &[[0, 1], [2, 3], [4, 5]], [6, 7, 8, 9, 10]);
+    let mut node = 0u32;
+    for step in 0..3 {
+        let i = tree
+            .actions(node)
+            .position(|a| match step {
+                0 => matches!(a, Action::RaiseTo(_)),
+                _ => a == Action::Call,
+            })
+            .unwrap();
+        real.apply(tree.actions(node).nth(i).unwrap()).unwrap();
+        let TableNext::Node(next) = tree.next(node, i) else {
+            panic!("the hand ended")
+        };
+        node = next;
+    }
+    let menu: Vec<(usize, u32)> = tree
+        .actions(node)
+        .enumerate()
+        .filter_map(|(i, a)| match a {
+            Action::RaiseTo(x) => Some((i, x)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(menu.len(), 2, "{menu:?}");
+    let to = (menu[0].1 + menu[1].1) / 2;
+    let f = pseudo_harmonic(
+        pot_fraction(&real, menu[0].1),
+        pot_fraction(&real, menu[1].1),
+        pot_fraction(&real, to),
+    );
+    assert!(f > 0.05 && f < 0.95, "{f}");
+    let board = &real.board().to_vec();
+    let public = PublicState::new(&real);
+    let mut checked = 0;
+    for a in 0..52u8 {
+        for b in a + 1..52 {
+            let hand = [a, b];
+            if hand.iter().any(|c| board.contains(c)) || (a + b) % 7 != 0 {
+                continue;
+            }
+            let sigma = bp.strategy(node, bp.game().bucketer().bucket(hand, board));
+            let total: f64 = sigma.iter().sum();
+            let want = (f * sigma[menu[0].0] + (1.0 - f) * sigma[menu[1].0]) / total;
+            let mut got = [0.0];
+            bp.mapped_action_prob_for_range(&public, Action::RaiseTo(to), &[hand], &mut got);
+            assert!(
+                (got[0] - want).abs() < 1e-9,
+                "{hand:?}: {} against {want}",
+                got[0]
+            );
+            checked += 1;
+        }
+    }
+    assert!(checked > 100, "{checked}");
+
+    // A limp where the tree has none: the smallest open's probability.
+    let n = 4;
+    let bp = table_play(&table_trained(n, 8, 50));
+    let tree = bp.game().tree();
+    let smallest = tree
+        .actions(0)
+        .position(|a| matches!(a, Action::RaiseTo(_)))
+        .unwrap();
+    let real = real_table(
+        800,
+        1,
+        &[[0, 1], [2, 3], [4, 5], [6, 7]],
+        [8, 9, 10, 11, 12],
+    );
+    let hand = [20, 30];
+    let sigma = bp.strategy(0, bp.game().bucketer().bucket(hand, &[]));
+    let total: f64 = sigma.iter().sum();
+    let mut got = [0.0];
+    bp.mapped_action_prob_for_range(&PublicState::new(&real), Action::Call, &[hand], &mut got);
+    assert!(
+        (got[0] - sigma[smallest] / total).abs() < 1e-9,
+        "{} against {}",
+        got[0],
+        sigma[smallest] / total
+    );
+}

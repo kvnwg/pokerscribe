@@ -3,7 +3,7 @@
 //! ```text
 //! subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2]
 //!               [--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]]
-//!               [--method dcfr]
+//!               [--method dcfr] [--precision f64]
 //! ```
 //!
 //! The solve stops at the first of: the target exploitability (percent of the pot)
@@ -23,7 +23,7 @@ use subgame::result::{checks, encode, records, SolveInfo};
 use subgame::{solve, Game, Rake, SolveConfig, Spot};
 
 const USAGE: &str = "usage: subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2] \
-[--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]] [--method dcfr]
+[--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]] [--method dcfr] [--precision f64]
 
   <spot.json>                   a SPOT (data/SPOT_FORMAT.md), river or turn
   --out FILE                    where to write the RESULT (default: standard output)
@@ -35,6 +35,7 @@ const USAGE: &str = "usage: subgame-solve <spot.json> [--out result.json] [--tar
                                 the target is then half the NashConv, as a share of the pot
   --method NAME                 the update rule: dcfr (the default), or, off until judged, dcfr+, pcfr+ or pdcfr+,
                                 with parameters as dcfr+:alpha=1.5,gamma=4 (engine/crates/subgame/README.md)
+  --precision f64|f32           how regrets and strategy sums are stored: f64 (the default), or, off until judged, f32
 
 The solve stops at the first of the three limits it reaches.";
 
@@ -121,6 +122,11 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--method" => {
                 let text = value(flag)?;
                 config.method = subgame::Method::named(&text).map_err(|e| format!("--method: {e}"))?;
+            }
+            "--precision" => {
+                let text = value(flag)?;
+                config.precision = subgame::Precision::named(&text)
+                    .ok_or_else(|| format!("--precision: {text:?} is not f64 or f32"))?;
             }
             _ if flag.starts_with('-') && flag.len() > 1 => {
                 return Err(format!("unknown option {flag}"))

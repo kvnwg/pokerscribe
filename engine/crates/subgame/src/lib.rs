@@ -46,12 +46,16 @@ pub mod result;
 pub mod sha256;
 pub mod spot;
 pub mod tree;
+pub mod warm;
 
 pub use cards::Combo;
-pub use cfr::{solve, solve_as, Method, Play, Solution, SolveConfig, Solver};
+pub use cfr::{
+    solve, solve_as, solve_warm, Method, Play, Precision, Solution, SolveConfig, Solver,
+};
 pub use exploit::{exploitability, Exploitability, Policy, Strategy};
 pub use game::Game;
 pub use rake::Rake;
 pub use result::{NodeRecord, ResultFile};
 pub use spot::{Spot, SpotError, Street, IP, OOP, PLAYER_NAMES};
 pub use tree::{Action, Node, NodeId, NodeKind, Tree};
+pub use warm::{WarmRegrets, WarmStart};

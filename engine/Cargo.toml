@@ -1,3 +1,12 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
+
+# Every release build (the cloud trainer, the app's subgame-solve, the Python bindings, and
+# `cargo test --release`): the whole program optimized as one unit. Same play bit for bit as
+# the default profile, and faster: docs/research/experiments.md, "A1: the release build
+# profile". No `target-cpu` here or in a .cargo/config.toml: that would tie every binary, and
+# the abi3 wheel, to the CPU of the machine that built it (same section, "CPU flags").
+[profile.release]
+lto = "fat"
+codegen-units = 1
