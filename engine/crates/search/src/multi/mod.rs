@@ -6,8 +6,9 @@
 //!   the hand, with chance nodes where cards come.
 //! - [`game`]: the subgame as a `cfr::Game`: the hands drawn from the ranges, exact hands in
 //!   the root's round and [`LaterHands`] numbers after it, payoffs as `nlhe` pays.
-//! - [`exact`]: exact values, best responses and NashConv on river subgames of two or three
-//!   holders (the checks Q1 and Q2).
+//! - [`exact`]: exact values, best responses and NashConv on turn and river subgames of two
+//!   or three holders (the checks Q1 and Q2), and on turns stopped at the river's card
+//!   ([`exact_limited`], the rollouts' expectation at the leaves).
 //! - [`rollout`]: the rest of the hand from a leaf, through a strategy (Mark 3) biased by each
 //!   seat's continuation.
 //! - [`ladder`]: the search menus, a ladder for each round, and the rule that picks a rung.
@@ -31,7 +32,7 @@ use nlhe::{Action, Card, State};
 
 use abstract_game::Offers;
 
-pub use exact::{exact, exact_on, ExactReport, MultiPolicy};
+pub use exact::{exact, exact_limited, exact_on, ExactReport, LeafRest, MultiPolicy};
 pub use game::{
     BucketHands, DealRange, ExactHands, Frozen, LaterHands, MultiError, MultiGame, MultiState,
 };
@@ -386,6 +387,12 @@ impl<L: LaterHands> MultiPolicy for AveragePolicy<'_, L> {
         self.0
             .solver
             .average(MultiGame::<L>::key(node, later, hand), out)
+    }
+
+    fn pick_probs(&self, leaf: u32, seat: usize, combo: usize, out: &mut [f64]) {
+        self.0
+            .solver
+            .average(MultiGame::<L>::pick_key(leaf, seat, combo), out)
     }
 }
 

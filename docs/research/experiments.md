@@ -5630,6 +5630,74 @@ strategy changes, nothing was run on the cloud ($0).
   (the B0 arena and the four held-out tables with LBR's call bot, and an arena bot the comparison
   can't seat).
 
+## S0-min 6: the leaderboard (2 Dec 2026)
+
+`docs/research/leaderboard.csv`, one row per agent version, a column group per board (section 2.7;
+format and checks in `tools/leaderboard.py`). The first rows are the recorded results, each with its
+source section in this file: B0 (the baseline, no figures of its own), Mark 1 (the heads-up 512M
+blueprint: B0 +16.3 ± 4.1), Mark 2 (search on it: +20.88 ± 3.94 AIVAT against Mark 1, pending the
+Slumbot match and the GTO Wizard Benchmark), Mark 3 (the `six-lean` 1,024M file, rejected at G4:
+B0 arena +2.54 ± 3.20, held-out tables -37.91 ± 2.35, BR6 6.09 ± 0.49) and a blank row for the
+Slumbot match until its write-up lands. Repeats, AIVAT beside plain figures and what each cost
+covers are in each row's notes. Cost is the training run's (Mark 1's and Mark 3's calibration
+runs trained past the file chosen); measurement runs are noted, not counted. New versions get their
+row from `tools/battery.py`. Test: `app/tests/test_leaderboard.py` (the file parses, every row
+cites a source in the repository, the recorded figures are there).
+
+## S0-min 2b: LBR6 in the standard battery, and Rust CI's limit (2 Dec 2026)
+
+Written by worker session S0 - 1 for Manager Fred, on his decisions of 2 Dec 2026. $0: no cloud,
+no launch; the only runs are the tests'. No agent, gate or rule changed.
+
+- **LBR6 slot** (`tools/battery.py`): the program `lbr6` (S0.2, `engine/crates/lbr6`) against the
+  agent at every other seat, duplicate deals with the seats rotated; the all-in equity figure in
+  the leaderboard's robustness columns (`exploiter...`), A6 in the notes. Setting fcpa6 by default
+  (LBR6 plays the agent's own strategy before the flop); `--lbr6 wide-t` (LBR6-wide-T, the
+  training grid's exploiter, reported). 20,000 deals by default (120,000 hands six-max, the
+  fcpa6 sizes of `runs/s0/lbr6.md` for Te = 20 bb/100; a wide-T reading at that size is
+  several core-hours, so `--lbr6-deals` sets it). It reads table blueprints, LBR's chumps and
+  the arena's bots; for B0 (Python, too slow a question) and search agents (not readable from
+  lbr6's command line yet) it says why it is empty. It runs first, so an agent LBR6 can't read
+  stops the battery before the long slots. `--repeat` now repeats every slot.
+- **LBR6-wide-H is never in the routine.** `--lbr6 wide-h` is refused before anything runs unless
+  `--gate NAME` names a gate registered beforehand in the seed registry (an allocation named
+  `gate-...`), whose seeds it then uses (its second seed for the repeat). No gate is registered
+  yet, so the battery can't run wide-H today. A test checks the refusal (no flag, an unregistered
+  gate, a non-gate allocation) and that a registered gate (in a copy of the registry) would pass.
+- **Seeds**: `battery-lbr6` narrowed from the reserved 1,300,301 to 1,300,400 to its one seed
+  (1,300,301), and `battery-lbr6-repeat` (1,300,351) added. 1,300,302 to 1,300,350 and 1,300,352
+  to 1,300,400 stay free in S0's part.
+- **Rust CI**: `rust.yml`'s limit raised from 20 to 35 minutes (python.yml's). Main's runs take
+  15 to 20 minutes (the run for #129: 6 minutes building with the cache restored, 9 testing),
+  so 20 cut off runs whose tests had all passed. The cargo registry and `engine/target` are
+  already cached (restored from main's cache on every run); the 6 minutes are the workspace's
+  own crates, rebuilt whenever their source changes, so more caching would save little. No test
+  skipped or split.
+- **Python CI** builds `lbr6` with the other programs, for `test_battery.py`.
+- **One stray run, logged here**: while checking the `lbr6` program by hand, S0 - 1 ran
+  `--settings wide-h` once, 1 deal against the always-call chump (`call`), no agent and no
+  blueprint involved; the report was deleted unread beyond its summary line. Nothing was tuned
+  or compared on it. Every other run was fcpa6 or wide-T on the tests' tiny sizes.
+- Tests: `app/tests/test_battery.py` (11, about 17 s here), the end-to-end run now with LBR6
+  (fcpa6 against always call; wide-T against the arena's `tag` heads-up, with `--repeat`).
+
+## S0.2: BR6 on the lab files, against LBR6's ranking (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores. Write-up `runs/s0/lbr6.md` ("Results on the
+lab files"), reports `runs/s0/lbr6/br6_lab.jsonl` and `wide_lab_*`. Code: `six_max_lab respond`
+(`blueprint`'s lab example), BR6 against a lab file as `blueprint respond` is against a real
+one. No agent, gate or rule changed.
+
+**BR6** (one seat drawn each hand against five copies, valued on 1M hands) at 16M, 64M, 256M and
+512M iterations: the 1M lab file 166.0, 226.3, 255.8, **262.0 ± 4.6** bb/100; the 16M file 14.7,
+38.1, 57.2, **59.2 ± 2.4**. LBR6 fcpa6 read them +47.2 ± 3.0 and +58.5 ± 2.0 (A6, seeds 2 to 4),
+the other way round. BR6's response plays the file's buckets and menu, so it is a legal way to
+play the real game and its value is a real-game lower bound too: fcpa6 finds under a fifth of
+what the 1M file gives away on its own menu, and the same as BR6 on the 16M file. LBR6-wide-T
+(600 deals, seed 5, A6) reads both the same, 353.5 ± 32.3 and 339.7 ± 25.9, mostly through the
+files' shared off-tree answers. For Mark 3's ranking check, proposed: fcpa6's winnings by street
+and players beside the ranking, and BR6 read as the measure on the menu, LBR6-wide off it.
+
 ## S1a: Pluribus's memory layout for table blueprints, built and proved on lab files (2 Dec 2026)
 
 ROADMAP 4.1 item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0: this

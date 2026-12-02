@@ -587,5 +587,5 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |
 | `examples/play_bench.rs` | A strategy file's decisions timed one by one, read or mapped, with a fingerprint of every answer (A4) |
-| `examples/six_max_lab.rs` | Small table blueprints (the real betting tree, 169 classes then 9 hand categories a street) trained in minutes, for local checks of the arena's estimators (`docs/research/runs/variance/`) |
+| `examples/six_max_lab.rs` | Small table blueprints (the real betting tree, 169 classes then 9 hand categories a street) trained in minutes, for local checks of the arena's estimators (`docs/research/runs/variance/`); `respond` trains BR6 against one, measured at each stage (`docs/research/runs/s0/lbr6.md`) |
 | `examples/standin_strategy.rs` | A stand-in strategy file: a spec's real game and layout with made-up numbers, for memory and speed only (A4) |

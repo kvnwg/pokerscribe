@@ -52,8 +52,16 @@
     {
       "name": "battery-lbr6",
       "milestone": "S0",
-      "seeds": [1300301, 1300400],
-      "use": "Reserved for the standard battery's LBR6 slot, a stub until S0-min item 3 lands LBR6 (its session sets the exact use).",
+      "seeds": [1300301, 1300301],
+      "use": "The standard battery's LBR6 slot (tools/battery.py): lbr6 --seed, one seed deals every hand of the match, whatever the setting (fcpa6 by default, or wide-t). Never wide-H, which uses its gate's own allocation.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-lbr6-repeat",
+      "milestone": "S0",
+      "seeds": [1300351, 1300351],
+      "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), the LBR6 slot, as above.",
       "registered_in": "tools/battery.py",
       "date": "2026-12-02"
     }
