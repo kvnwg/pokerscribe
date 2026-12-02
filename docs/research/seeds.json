@@ -125,7 +125,7 @@
       "name": "s1a-limp-alternatives",
       "milestone": "S1a",
       "seeds": [1301701, 1301780],
-      "use": "The limp alternatives' measurement (runs/phase8b/s1a/LIMP_ALTERNATIVES.md), $0, pre-registered in experiments.md (\"S1a: limps without the whole tree, pre-registered\"). Lab: the tables (compare.py, one seed a table: 1,301,701 plus the table's place in TUNING_TABLES; the original and twin tables share them by design), 1,301,701 to 1,301,707; their repeat 1,301,711 to 1,301,717; LBR6-wide-T 1,301,721 (repeat 1,301,722); the arena 1,301,731 (repeat 1,301,732). Mac (MAC_LIMPS.md): the tables 1,301,761 to 1,301,767, also used by its dry run here. Training seed 1, as every lab file.",
+      "use": "The limp alternatives' measurement (runs/phase8b/s1a/LIMP_ALTERNATIVES.md), $0, pre-registered in experiments.md (\"S1a: limps without the whole tree, pre-registered\"). Lab: the tables (compare.py, one seed a table: 1,301,701 plus the table's place in TUNING_TABLES; the original and twin tables share them by design), 1,301,701 to 1,301,707; their repeat 1,301,711 to 1,301,717; LBR6-wide-T 1,301,721 (repeat 1,301,722); the arena 1,301,731 (repeat 1,301,732); the preflop search arm's leaf build (search leaf --start flop) 1,301,741. Mac (MAC_LIMPS.md): the tables 1,301,761 to 1,301,767, also used by its dry run here. Training seed 1, as every lab file.",
       "registered_in": "docs/research/experiments.md",
       "date": "2026-12-02"
     },

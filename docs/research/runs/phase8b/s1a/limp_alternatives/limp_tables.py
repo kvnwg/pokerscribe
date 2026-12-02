@@ -19,6 +19,10 @@ agent's first action, so a hand's tag is the same whichever variant plays it):
 - `replaced`: at twin tables, the limps replaced before the agent's first action (the hand
   would have been one with `limpers` >= 1 at the original table);
 - `limps`: each of those limps (replaced or not) as (the limper's position, limps before it);
+- `players_at_first`: players still in at the agent's first decision (2: a pot of two, where
+  two-player preflop search could act);
+- `pot_of_two_preflop`: some decision before the flop (a bot's or the agent's) had only two
+  players in (where part (c)'s preflop search may act);
 - `own_limp`: the agent limped itself (called the big blind before any raise, not from a blind);
 - `flop_players`: players still in at the first bot decision on the flop (None if no bot
   decided there).
@@ -83,7 +87,11 @@ def tag(rec) -> dict:
         if len(snap["board"]) == 3:
             flop = len(snap["live"])
             break
+    first = rec["spots"][0] if rec["spots"] else None
+    two = (any(not b["board"] and len(b["live"]) == 2 for b in rec["bot_decisions"])
+           or any(sp["street"] == "preflop" and sp["players"] == 2 for sp in rec["spots"]))
     return {"limpers": limpers, "replaced": replaced, "limps": limps, "own_limp": own_limp, "pos": rec["pos"],
+            "players_at_first": first["players"] if first else None, "pot_of_two_preflop": two,
             "flop_players": flop}
 
 

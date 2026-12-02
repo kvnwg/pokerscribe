@@ -5997,6 +5997,18 @@ scale. Its dry run here plays a lab file in Mark 3's place, under an 8 GiB cap.
 **Reported however it comes out**, with the sizes of every alternative, their cost and
 complexity, and the trade-offs of safeguard 1.
 
+**Addendum, 2 Dec 2026, before any evaluation run** (on Manager Fred's note: Kevin asked how
+much preflop search recovers). **Arm P**: S with part (c)'s preflop search for pots of two
+(`pfsearch:`, commit a3d8089 of `claude/s1a-preflop-search`, built in a separate checkout; that
+branch is not changed), against S at the training tables, original and twin, E1's seeds and
+hands; G(P) and R(P) by rules 1 and 2. Its preflop leaf tables for S: `search leaf --start
+flop`, 16M deals, seed 1,301,741; if the build takes more than 2 hours on the 4 cores, arm P is
+not run and only its coverage is reported. Coverage, from E1's tags for every agent: the share
+of class-A hands with a decision before the flop in a pot of two (where part (c) can act), the
+players in at the agent's first decision, and each limp's seat and the limps before it (what
+(iii) and (vi) would keep on the tree). The Mac's brief is plain Terminal commands for Kevin
+(no Claude Code there); its measurement is unchanged.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
