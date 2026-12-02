@@ -352,6 +352,7 @@ nodes) solves to 0.5% in 2.0 s on 4 threads (one run, 26 Nov 2026).
 | `src/tree.rs` | The betting tree. One street follows `app/solver/tree.py` line by line: the same sizes, caps, min-raise rule, rounding and order. A turn spot gets a chance node after every way the turn ends without a fold, with one branch per card left (2c 2d 2h 2s 3c ... As): a river street with pot `pot + 2 * called` and stack `stack - called`, or a plain showdown when the turn call was all in. |
 | `src/game.rs` | Ranges as combo weight vectors, and the value of every end of the hand. |
 | `src/cfr.rs` | Discounted CFR (and the other update rules) and `solve`. |
+| `src/warm.rs` | Warm starts: a strategy carried over from another solve. |
 | `src/exploit.rs` | Exact best response, strategy values, exploitability. |
 | `src/result.rs` | Writes a RESULT, reads one (plain or gzipped) as a strategy on our tree, and works out the header's `checks`. |
 | `src/expected.rs` | The expected checks, with a small pattern matcher for node keys (no `regex` crate). |
@@ -397,6 +398,14 @@ nodes) solves to 0.5% in 2.0 s on 4 threads (one run, 26 Nov 2026).
   which halves the memory each iteration walks over. A switch, off by default: f32 changes
   the answers a little, so it is judged as any change of play is (`docs/research/
   experiments.md`, "A3(a)"). The exploitability is computed in f64 either way.
+- **Warm starts** (A3(c) of `docs/research/IDEAS.md`; `cfr::solve_warm`,
+  `Solver::warm_start`, `src/warm.rs`). A solve can start from a strategy instead of from
+  nothing: `WarmStart::mapped` carries a solve's strategy over to another game on the same
+  board, node by node (the same actions, the same key) and combo by combo, for the search's
+  solve again after an opponent's bet off its menu. How the regrets start: so that regret
+  matching plays the strategy (the default), as Brown and Sandholm (2016) set them, or the
+  earlier solve's own regrets, scaled. Not wired into the search: measured in
+  `docs/research/experiments.md`, "A3(c)", it saves too little (`examples/warm.rs`).
 - **Stopping.** Exploitability is checked at iteration 8 and then every `max(4, t / 8)`
   iterations. The final number is always the exact exploitability of the strategy returned.
 - **Turn.** A chance node deals every card left. For each card the opponent's combos that
