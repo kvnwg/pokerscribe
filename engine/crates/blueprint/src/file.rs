@@ -27,7 +27,7 @@ use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 
-use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, Street, TableGame};
+use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
 use cfr::{DenseGroup, DenseLayout, Game, Mccfr};
 use memmap2::Advice;
@@ -201,7 +201,7 @@ pub trait FileGame: Game {
     /// Where each decision point's block starts.
     fn layout(&self) -> Layout;
     /// Pluribus's memory layout for training ([`crate::dense`]): a group per decision point,
-    /// a member per bucket, strategy sums kept preflop only. `None` where a game has none.
+    /// a member per bucket, strategy sums kept everywhere. `None` where a game has none.
     fn dense_layout(&self) -> Option<DenseLayout> {
         None
     }
@@ -232,7 +232,7 @@ impl<B: Bucketer> FileGame for TableGame<B> {
                 sets: buckets[node.street.index()],
                 actions: node.num_actions(),
                 player: node.player as usize,
-                average: node.street == Street::Preflop,
+                average: true,
             }
         })))
     }
@@ -267,11 +267,11 @@ pub struct Header {
     /// before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub post: Option<crate::post::PostProcess>,
-    /// A run with Pluribus's memory layout ([`crate::dense`]) keeps no average after the
-    /// flop: there the file holds the average of the snapshots of the current strategy taken
-    /// at these iterations, or the current strategy at `iterations` when the list is empty
-    /// (a snapshot itself, or a file from before the first snapshot). Left out of files of
-    /// runs with the index, which hold the average everywhere, so they are as before.
+    /// Files of the dense layout's first version only (the snapshot mean, dropped on 2 Dec
+    /// 2026, [`crate::spec::DenseSettings`]): after the flop such a file held the average of
+    /// the snapshots of the current strategy taken at these iterations, or the current
+    /// strategy at `iterations` when the list is empty. Read so those files load; never
+    /// written, so every file holds the average everywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub snapshots: Option<Vec<u64>>,
 }
@@ -476,9 +476,9 @@ pub struct Export {
 
 impl StrategyFile {
     /// The average strategy of a trained solver. Information sets that have regrets but
-    /// no strategy sums get their current strategy (regret matching) instead: with
-    /// Pluribus's memory layout ([`crate::dense`]) that is every set after the flop, and the
-    /// header's `snapshots` is an empty list.
+    /// no strategy sums get their current strategy (regret matching) instead (sets reached
+    /// only while their own player was traversing). With Pluribus's memory layout
+    /// ([`crate::dense`]) the solver keeps the same numbers, so the file is the same.
     ///
     /// The solver is read one information set at a time (`Mccfr::for_each_set_in`, its parts
     /// on every core), so this needs the file and the weights on top of the solver's own
@@ -540,7 +540,6 @@ impl StrategyFile {
                              dense layout needs buckets numbered from 0",
                             layout.street(node)
                         );
-                        // No sums where the dense layout keeps none.
                         assert!(sums.is_empty() || sums.len() == layout.actions(node));
                         let weight: f64 = sums.iter().sum();
                         weights[(first[node as usize] + bucket) as usize]
@@ -582,7 +581,7 @@ impl StrategyFile {
             iterations: cfr::Solver::iterations(solver),
             train_seconds,
             post: None,
-            snapshots: solver.dense_layout().map(|_| Vec::new()),
+            snapshots: None,
         };
         Export {
             file: StrategyFile { header, probs },
@@ -929,114 +928,6 @@ fn read_checked(f: &fs::File, keep: bool) -> io::Result<(Header, Vec<u16>, u64)>
         )));
     }
     Ok((header, probs, 16 + h))
-}
-
-/// A strategy file read front to back in pieces, with no copy of it in memory: the
-/// snapshots a dense run averages ([`crate::dense`]). Its checksum is checked by
-/// [`FileStream::finish`], once every probability has been read.
-pub struct FileStream {
-    input: BufReader<fs::File>,
-    hash: Xxh64,
-    header: Header,
-    /// Probabilities not read yet.
-    left: u64,
-    bytes: Vec<u8>,
-}
-
-impl FileStream {
-    /// Opens a strategy file and reads its header.
-    pub fn open(path: &Path) -> io::Result<FileStream> {
-        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
-        let f = fs::File::open(path)?;
-        let len = f.metadata()?.len();
-        let mut input = BufReader::with_capacity(1 << 20, f);
-        let mut start = [0u8; 16];
-        if len < 24 || input.read_exact(&mut start).is_err() || &start[..8] != MAGIC {
-            return Err(bad(format!(
-                "{}: not a blueprint strategy file",
-                path.display()
-            )));
-        }
-        let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
-        if version != FORMAT_VERSION {
-            return Err(bad(format!(
-                "{}: strategy file format {version}, this code reads {FORMAT_VERSION}",
-                path.display()
-            )));
-        }
-        let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as u64;
-        if 24 + h > len {
-            return Err(bad(format!(
-                "{}: the header runs past the end",
-                path.display()
-            )));
-        }
-        let mut hash = Xxh64::new(0);
-        hash.update(&start);
-        let mut text = vec![0u8; h as usize];
-        input.read_exact(&mut text)?;
-        hash.update(&text);
-        let header: Header =
-            serde_json::from_slice(&text).map_err(|e| bad(format!("{}: {e}", path.display())))?;
-        if len - 24 - h != 2 * header.slots {
-            return Err(bad(format!(
-                "{}: {} bytes of probabilities, the header says {} slots",
-                path.display(),
-                len - 24 - h,
-                header.slots
-            )));
-        }
-        Ok(FileStream {
-            input,
-            hash,
-            left: header.slots,
-            header,
-            bytes: Vec::new(),
-        })
-    }
-
-    pub fn header(&self) -> &Header {
-        &self.header
-    }
-
-    /// The next `out.len()` probabilities.
-    pub fn read(&mut self, out: &mut [u16]) -> io::Result<()> {
-        if out.len() as u64 > self.left {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "read past the probabilities",
-            ));
-        }
-        self.bytes.resize(2 * out.len(), 0);
-        self.input.read_exact(&mut self.bytes)?;
-        self.hash.update(&self.bytes);
-        for (o, c) in out.iter_mut().zip(self.bytes.chunks_exact(2)) {
-            *o = u16::from_le_bytes([c[0], c[1]]);
-        }
-        self.left -= out.len() as u64;
-        Ok(())
-    }
-
-    /// Reads what is left of the file and checks its checksum: an error if it is damaged.
-    pub fn finish(mut self) -> io::Result<()> {
-        let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidData, m.to_string());
-        let mut rest = vec![0u16; CHUNK];
-        while self.left > 0 {
-            let n = self.left.min(CHUNK as u64) as usize;
-            self.read(&mut rest[..n])?;
-        }
-        let mut tail = [0u8; 8];
-        self.input.read_exact(&mut tail)?;
-        if self.hash.finish() != u64::from_le_bytes(tail) {
-            return Err(bad(
-                "the strategy file's checksum doesn't match: it is damaged",
-            ));
-        }
-        if self.input.read(&mut [0u8; 1])? != 0 {
-            return Err(bad("bytes after the end of the strategy file"));
-        }
-        Ok(())
-    }
 }
 
 #[cfg(test)]
