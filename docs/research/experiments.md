@@ -5590,6 +5590,46 @@ speed, a proposed Te to Kevin; the file's download asked first); S0.2's ranking 
 and 1,024M files against BR6's 115.7 and 6.1; B0 through `AgentStrategy` after a cache (30 to 90
 s a question as it stands); the six-max searcher once built.
 
+## S0-min 2: the seed registry, the standard battery and the opponent sets (2 Dec 2026)
+
+The roadmap of 2 Dec 2026 (ROADMAP.md, PR #118), S0-min item 2. Measurement tools only: no agent's
+strategy changes, nothing was run on the cloud ($0).
+
+- **Seed registry** (`docs/research/seeds.json`, `tools/seeds.py`): section 2.4's block (1,300,001
+  to 1,399,999), each milestone's part (S0, S1a, S1b, search, N0 to N3, later; 1,308,000 to
+  1,310,000 unassigned) and training seed 1. Every use is an allocation written before the run;
+  `python tools/seeds.py check FIRST LAST --use NAME` checks a pre-registration's seeds, and a test
+  keeps `python tools/seeds.py scan` empty (no number of the block written as a seed in the
+  repository outside every allocation). Allocated so far, all in S0: the battery's arena seeds
+  (1,300,001 to 1,300,064, one a process), their repeat (1,300,101 to 1,300,164), the held-out
+  tables' seed (1,300,201) and its repeat (1,300,251), and LBR6's slot, reserved (1,300,301 to
+  1,300,400). Seeds before the roadmap stay with their runs.
+- **The standard battery** (`python tools/battery.py AGENT --version NAME`): B0 in the arena
+  (`tools/b0_arena.py`, six-max the agent at one place among five B0 as G4; heads-up against B0;
+  10,000 deals by default), the four held-out tables replayed 6 times (`tools/compare.py`, the
+  agent minus B0 in the app's seat, 20,004 hands a table by default, pooled with each deck of each
+  table one unit, as G4) and an LBR6 slot left as a stub until S0-min item 3 builds it.
+  `--repeat` plays both again on the repeat seeds. It writes every output and `battery.json` to
+  `--out`, and the agent's row to `docs/research/leaderboard.csv` (status "reported"; it refuses to
+  write a row whose source is outside the repository). The held-out slot runs only for agents
+  `tools/compare.py` can seat (`blueprint:<file>`, LBR's chumps, B0's variants) at 100 big blinds
+  and says why otherwise; search agents (`search:<file>`) get the arena slot only, for now.
+- **Leaderboard format** (`tools/leaderboard.py`): section 2.7's boards as column groups (version;
+  equilibrium; B0 head to head; held-out tables; robustness; generalization; efficiency;
+  consistency; source). A row needs a version, a status (baseline, promoted, rejected, reported,
+  pending), each figure with its SE and the opponents it was measured against, and a source that is
+  a file of the repository (with a section whose words appear in it). The file itself and its
+  rows come with S0-min item 6.
+- **Opponent sets** (section 2.6, `OPPONENT_SETS` and `ARENA_BOTS` in `tools/simulate.py`, beside
+  the tables): training (the tuning tables, B0, our agents, the arena's bots, retired development
+  opponents), development (the held-out tables, unchanged, plus each cycle's new opponents: gates
+  and reports only), sealed (spec hash only, every use logged in SEALED_LOG.md) and out of
+  distribution (reported, never tuned on), with the rotation rule. A test keeps every table in
+  exactly one set and the held-out tables as G4 judged them.
+- Tests: `app/tests/test_battery.py` (9, about 10 s), including the battery end to end on a tiny run
+  (the B0 arena and the four held-out tables with LBR's call bot, and an arena bot the comparison
+  can't seat).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

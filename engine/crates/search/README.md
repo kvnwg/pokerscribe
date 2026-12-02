@@ -941,7 +941,9 @@ method.
   for bit, and every action is legal. The arena's bots, the gate's seat
   (`blueprint::seat`) with heads-up and table blueprints, `search::play` with the blueprint, the
   search agent and the rescaled opponent, strategies asked at the real state (as Python asks
-  them), heads-up LBR, and `search serve`. A player fed the opponents' cards is caught.
+  them), heads-up LBR, and `search serve`. A player fed the opponents' cards (through a
+  thread-local back door to the deal being played) is caught. The five worlds of a check play
+  side by side in threads, each with its own agent (about 50 s in all on 4 cores).
   `docs/research/experiments.md`, "S0-min 1".
 - `tests/cloud_job.rs` (ignored; set `BLUEPRINT_TABLES`, as the nightly workflow does): the
   leaf job through the binary under the `tools/cloud` contract on a blueprint whose tables

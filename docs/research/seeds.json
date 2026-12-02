@@ -1,0 +1,61 @@
+{
+  "format": "pokerscribe-seeds/1",
+  "about": "The seed registry of the roadmap of 2 Dec 2026 (ROADMAP.md, section 2.4, proposed). Every seed of the roadmap is in the block; each milestone has its own part of it; each use is an allocation, listed here before it is run, and checked by tools/seeds.py (python tools/seeds.py check FIRST LAST --use NAME). Seeds before this roadmap (8201 to 9504 and the rest) are not in the block and stay with their runs. Training seed 1, as before.",
+  "source": "docs/research/ROADMAP.md, section 2.4",
+  "block": [1300001, 1399999],
+  "training_seed": 1,
+  "milestones": {
+    "S0": [1300001, 1301000],
+    "S1a": [1301001, 1302000],
+    "S1b": [1302001, 1303000],
+    "search": [1303001, 1304000],
+    "N0": [1304001, 1305000],
+    "N1": [1305001, 1306000],
+    "N2": [1306001, 1307000],
+    "N3": [1307001, 1307999],
+    "later": [1310001, 1399999]
+  },
+  "unassigned": [[1308000, 1310000]],
+  "allocations": [
+    {
+      "name": "battery-b0-arena",
+      "milestone": "S0",
+      "seeds": [1300001, 1300064],
+      "use": "The standard battery (tools/battery.py): the agent against B0 in the arena, one seed a process (tools/b0_arena.py --seed FIRST --processes P uses FIRST to FIRST + P - 1).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-b0-arena-repeat",
+      "milestone": "S0",
+      "seeds": [1300101, 1300164],
+      "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-heldout",
+      "milestone": "S0",
+      "seeds": [1300201, 1300201],
+      "use": "The standard battery: the agent minus B0 in the app's seat at the held-out tables, replayed 6 times (tools/compare.py --seed; one seed deals every hand of every table).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-heldout-repeat",
+      "milestone": "S0",
+      "seeds": [1300251, 1300251],
+      "use": "The standard battery's repeat on fresh seeds, as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-lbr6",
+      "milestone": "S0",
+      "seeds": [1300301, 1300400],
+      "use": "Reserved for the standard battery's LBR6 slot, a stub until S0-min item 3 lands LBR6 (its session sets the exact use).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    }
+  ]
+}
