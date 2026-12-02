@@ -295,19 +295,47 @@ All cloud runs are `tools/cloud` jobs on a c4a-highcpu-64 Spot machine at $1.48 
 with its own cap, launched from Kevin's Mac. A cap stops a run without losing what is done; it
 goes on after a resume. Times use the measurements above, a two-searcher deal at about 1.1 s on
 64 threads (1.03 to 1.24 s in the bundled checks' f16 chunks), a searcher against the blueprint
-at 0.6 s (0.57 there) and Phase 7's LBR at 1.3 h for 20 runs against a searcher.
+at 0.6 s (0.57 there) and Phase 7's LBR at 1.3 h for 20 runs against a searcher. Those matches
+spread each flop solve over the idle threads. A harvest can't: its searcher runs on one thread
+so that a chunk is the same bytes on any machine (section 11, item 4), so it is counted in
+core-seconds. Stage 1 measured S against it512M at about 26 core-seconds a deal (a 250-deal
+chunk in 13.7 min on 8 of 64 threads, 1 Dec 2026, because the arena played 32 deals a block).
+Since 2 Dec 2026 a harvest plays one deal a block, so every thread works: about 0.11 h per
+1,000 deals of S on 64 threads, plus each chunk's slowest deals at its end.
 
 | Stage | What | Time | Estimate | Proposed cap |
 | --- | --- | --- | --- | --- |
 | 0 | Build and test (section 9), the 20bb dry run here, V's bench on Kevin's Mac | days of sessions | $0 | |
-| 1 | `p9-data`: start and S's tables from the bucket's 34 parts (0.4 h), harvest 5,000 deals (0.8 h), 42,000 solves (7.3 h; 5.5 to 10.9), training (2 h; 1 to 3), O1 and reports (0.2 h) | 8 to 15 h | $12 to $23, central $16 | **$30** |
-| 1+ | Optional, only by the rule below: V's own harvest (12,000 deals, 2 h), 80,000 more solves (13.9 h; 10.4 to 20.8), retraining, O1 again | 14 to 27 h | $20 to $39, central $28 | **$40** |
+| 1 | `p9-data`: start and S's tables from the bucket's 34 parts (0.4 h), harvest 5,000 deals and 1,000 test deals (5.5 h as launched, on 8 of 64 threads; planned 0.8 h), 42,000 solves (7.3 h; 5.5 to 10.9), training (2 h; 1 to 3), O1 and reports (0.2 h) | 13 to 20 h, central 15.4 h (planned 8 to 15 h) | $19 to $30, central $23 (planned $12 to $23) | **$30** |
+| 1+ | Optional, only by the rule below: V's own harvest (12,000 deals, one deal a block: 2.5 to 4 h, from Stage 1's 26 core-seconds a deal of S and V's slower flop; planned 2 h), 80,000 more solves (13.9 h; 10.4 to 20.8), retraining, O1 again. Estimated again from Stage 1's measured solves and training before it is proposed | 15 to 28 h | $22 to $42, central $29 | **$40** |
 | 2 | `p9-gate`: O2, pilot, G1, G2, V against it512M, G3 | 11 h at N = 8,000 to 31 h at 40,000 (about 24 h at N = 28,000, an sd of 400) | $17 to $46, central $35; $9 to $24 if G1 fails (no repeat) | **$50** |
-| 3 | `p9-river`: river harvest and 1M solves (1.1 h), R (1.5 h), O3, O4, pilot, match, LBR, repeat | 13 h at N = 8,000 to 32 h at 40,000 (the likely N on this bar) | $19 to $48 | **$55** |
+| 3 | `p9-river`: river harvest (from C's turn solves, one deal a block: about 0.1 to 0.2 h per 1,000 deals, its deals not set yet; in blocks of 32 about 8 times that) and 1M solves (0.6 h), R (1.5 h), O3, O4, pilot, match, LBR, repeat | 13 h at N = 8,000 to 32 h at 40,000 (the likely N on this bar) | $19 to $48 | **$55** |
 | 4 | Not planned here: the full set (flop-start and preflop networks, depth-limited search on every street, millions of examples) | | roughly $300 to $1,000 on GPUs | Kevin, later |
 
-**In all**: about $100 for Stages 1 to 3 (central: $16, $35 and $48), $12 to $23 if O1 stops
-it after Stage 1, up to about $120 ($160 with Stage 1+). Caps: $135, or $175 with Stage 1+.
+**In all**: about $106 for Stages 1 to 3 (central: $23, $35 and $48), $19 to $30 if O1 stops
+it after Stage 1, up to about $125 ($165 with Stage 1+). Caps: $135, or $175 with Stage 1+.
+(Before Stage 1's harvest was measured: about $100, central $16 for Stage 1.)
+
+**Quality safeguards** (`CLAUDE.md`, Kevin, 1 Dec 2026, after Phase 8's G4). Stage 1 was
+launched before them. Stages 2 and 3 meet all four before launch, and the manager checks them:
+the trade-offs listed with their estimated cost in bb/100 (over 2 bb/100, or unknown, goes to
+Kevin); a free small version first against the tuning opponents (never the held-out ones) and
+bets off the agent's menu; each gate condition's coverage; and an independent review (each
+stage leads to more than $10). Coverage as the plan stands, for rule 3:
+
+| Condition | Opponent | Bets it meets |
+| --- | --- | --- |
+| O1 | none: F's error on S's harvested test states (S against it512M) | the states S reaches against the blueprint |
+| O2 | it512M, 200 hands (time only) | the blueprint's menu |
+| G1, and G3's match | S | the blueprint's menu: S and V share it |
+| G2, and G3's LBR | LBR `fcpa14` (fold, call, pot, all in) and `b56_14` (56 bet sizes), every street | `b56_14`'s sizes, mostly off V's menu |
+| Reported: V against it512M | it512M | the blueprint's menu |
+| Stage 3's match | C | C's menu, shared with C_R |
+| Stage 3's LBR | as G2 | as G2 |
+
+G1 and Stage 3's match meet only opponents on the agent's own menu, so rule 3 asks for a check
+against other play before each paid run. Rules 1, 2 and 4 are not done yet: they come with
+each stage's launch brief.
 
 **Stage 1+'s rule**, fixed now: it is proposed only if O1 failed, or G1 failed with a positive
 point estimate, and in either case T's validation loss on all 40,000 examples was at least 10%
@@ -464,7 +492,11 @@ here changes a gate, a seed or a cap.
    who doesn't reach it is recorded with its range at the start of the street, as the network is
    asked. S's flop is solved on one thread while harvesting (`flop_parallel` false), so a
    harvest chunk is the same bytes on any machine and any number of threads; harvesting changes
-   no decision (tested).
+   no decision (tested). Since 2 Dec 2026 the chunk's match plays one deal a block
+   (`valuedata::HARVEST_BLOCK`; the arena's `MatchConfig::block`, 32 before): a thread plays one
+   block at a time, so in blocks of 32 a 250-deal chunk kept 8 of 64 threads busy (Stage 1, 13.7
+   min a chunk). A chunk is the same bytes in blocks of 1, 7 or 32 on 1 to 3 threads (tested);
+   the match's sums in its `.json` differ only in their last bits.
 5. **Main's decisions bit for bit** are checked by a fingerprint recorded on main (8 hands and
    two off-tree bets on the small blueprint), exactly on x86_64 Linux, where it was recorded:
    elsewhere the system library's `powf` can differ in the last bit, and the test checks that

@@ -245,6 +245,28 @@ are rounded to 16-bit floats as they load (to the nearest, ties to even; `leaf::
 the memory (11.1 GB instead of 22.2 at 200 big blinds and 16 lanes), each within 2^-12 of its
 size. Tables held in f16 are not saved: the file always holds the 32-bit values.
 
+### Read or memory-mapped (`leaf.rs`; IDEAS.md A4)
+
+Every command that loads a strategy file and leaf tables takes `--map on|off` (off by default,
+and the cloud jobs always read): `on` memory-maps the strategy file and the leaf tables
+instead of reading them into memory (`blueprint::Load`, `LeafTables::open_as`,
+`SearchAgent::open`). The play is the same to the last bit, f32 and f16 alike:
+
+- Mapped, the tables are read where they are in the file, lane by lane (`[node][lane][bb][sb]`),
+  with no layout change and no copy; a value is the file's 4 bytes, and with `leaf_values`
+  `f16` it is rounded as loading rounds it (`f16_bits`), so the solver sees the same numbers.
+- A node's pages are asked for as a flop solve starts on it (`madvise` WILLNEED), so the system
+  reads them ahead; the pages the solves have read stay while there is room and are dropped
+  when memory is short, so the 22.2 GB of 16-lane tables at 200 big blinds play on a machine
+  with much less memory. The price is speed when a node's pages aren't in memory (a read from
+  the disk), and about 1 to 2 ms a flop solve to read the lane-by-lane file layout rather than
+  the side-by-side one in memory (PR #60's measure: 8.0 ms against 6.7 ms to read a flop's
+  tables). The measures are in `docs/research/experiments.md`, "A4".
+- Opening checks what loading checks, with the same messages (magic, header, lanes, length,
+  the strategy file's hash); `bench` and `serve` add `load` and `resident_now` (the memory
+  split into private memory and mapped pages) to their reports.
+- From Python: `search:<file>?map=1` (the py crate's README).
+
 ### Building the leaf tables in parts (`leaf.rs`, `leaf_job.rs`)
 
 The 200 big blind game's tables are 9.7 GB at 7 lanes (8,669 turn starts, 200 x 200 cells,
@@ -466,7 +488,8 @@ decision is main's bit for bit (`tests/phase9.rs`, a fingerprint recorded on mai
 - **The data job** (`valuedata.rs`, `search valuedata --config F --work D`, or under the
   `tools/cloud` contract when the config has a `valuedata` key): the leaf tables, the harvest
   (S against the blueprint in chunks, S's flop on one thread so a chunk is the same on any
-  machine), the states solved (harvested ones picked by a hash of their key, random ones with
+  machine; one deal a block, `HARVEST_BLOCK`, so a chunk keeps every thread busy, where the
+  arena's 32 kept a 250-deal chunk on 8 of 64), the states solved (harvested ones picked by a hash of their key, random ones with
   DeepStack's recursive ranges over a hand-strength order), the leaf tables' values for O1, the
   examples (each state's turn card, the turn solved to the target, the counterfactual values of
   every combo at the root of the turn: the solved ones', and with `solve.best_response` the
@@ -756,7 +779,8 @@ method.
   exploitabilities); the agent with an untrained F or T network at the flop's leaves
   plays legal actions, a network of the wrong kind is refused and a network source without a
   network is an error; the harvest is the same on 1 and 3 threads, harvesting changes no
-  decision, every record rebuilds its state at the end of the flop with ranges that are
+  decision, a harvest chunk (`valuedata::harvest_chunk`) is the same bytes in blocks of 1, 7
+  and 32 deals on 1, 2 or 3 threads, every record rebuilds its state at the end of the flop with ranges that are
   positive and largest 1, and the records' file reads back and refuses damage; a turn solve's
   best-response values are at least each solved combo's value, add up over the solved combos
   to the solver's own exploitability, cover every combo off the board (pruned and left-out
@@ -805,8 +829,14 @@ method.
   every pure strategy of the hand, on small exact games.
 - `../subgame/tests/search_hooks.rs`, `../blueprint/tests/play.rs`: the hooks above (and every
   reading of an off-menu raise with its probability, and the reading averaged over the draw).
+- `tests/mapped.rs` (the small blueprint): mapped leaf tables hold the loaded values bit for
+  bit (turn tables of 7 and 16 lanes and flop tables, f32 and f16; saved again, the same file
+  as the loaded tables saved again, with the original's values); a damaged table file (empty, wrong magic, cut short, too long, a header too
+  long, too few lanes) is refused with the same message as by loading; the agent on mapped
+  files (16 lanes, `both`, with and without the preflop search) plays the same answers and the
+  same solves as on loaded ones, 40 hands, bit for bit.
 - `app/tests/test_engine_bindings.py`: `search:<file>` (and `search:<file>?tables=<dir>`) is
-  named in the arena's errors when the file is missing or damaged.
+  named in the arena's errors when the file is missing or damaged, read or mapped (`?map=1`).
 
 ## Layout
 
@@ -820,8 +850,11 @@ method.
   the script that writes it from the npz.
 - `src/leaf.rs`: the leaf tables (build, a build's part, save, load), of turn starts or of flop
   starts; in memory a cell's lanes side by side, in f32 or f16, read a node at a time
-  (`LeafTables::node`) or a lane at a time (`leaf::Lane`, the preflop solver's reads).
+  (`LeafTables::node`) or a lane at a time (`leaf::Lane`, the preflop solver's reads); or
+  memory-mapped, read lane by lane from the file (`LeafTables::open_as`).
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
+- `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
+  both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
   the plan job.

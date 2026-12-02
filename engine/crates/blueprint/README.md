@@ -57,7 +57,7 @@ A run is a spec (JSON) and a directory:
 | Command | What it does |
 | --- | --- |
 | `train --spec F --dir D --until N [--every-minutes M] [--threads T]` | Trains the run in `D` to `N` iterations in all, resuming its checkpoint if there is one (the spec must be the same, apart from the threads), saving every `M` minutes and on SIGTERM, then writes `strategy-N.bps`, `latest.txt` and a line in `stages.jsonl`. A table spec (with `players`) trains a table game |
-| `lbr --strategy F[,F...] [--label L[,L...]] [--settings LIST] [--hands N] [--seed S] [--deals DIR] [--small-bets smallest\|check-or-call]` | LBR against strategy files, one after the other, on every core. `LIST` is short names (`fc14`, `fc34`, `fcpa14`, `fcpa34`, `b56_14`, `b56_34`) or `paper`. Several files in one call share LBR's exact preflop win probabilities, which take minutes the first time (3.5 minutes on 4 cores here) |
+| `lbr --strategy F[,F...] [--label L[,L...]] [--settings LIST] [--hands N] [--seed S] [--deals DIR] [--small-bets smallest\|check-or-call] [--map on\|off]` | LBR against strategy files, one after the other, on every core. `LIST` is short names (`fc14`, `fc34`, `fcpa14`, `fcpa34`, `b56_14`, `b56_34`) or `paper`. Several files in one call share LBR's exact preflop win probabilities, which take minutes the first time (3.5 minutes on 4 cores here). `--map on` memory-maps the files (below) |
 | `reference --stack BB ...` | The same for always call, random action and random kind of action |
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
@@ -67,7 +67,7 @@ A run is a spec (JSON) and a directory:
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
-| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report |
+| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
@@ -214,6 +214,30 @@ way. The gate (`gate --plan`) plays LBR at each spec's rake (`gate::lbr_table`, 
 `lbr.jsonl` and `final.jsonl` when there is one), and refuses a spec with an ante before any
 training, as LBR plays without antes. The Python bindings refuse a raked file, and an anted
 one at a table with another ante.
+
+### Read or memory-mapped (IDEAS.md A4)
+
+A strategy file is played from memory (`Load::Read`, the default everywhere, as before) or
+memory-mapped (`Load::Map`): `Blueprint::open`, `TableBlueprint::open`, `StrategyFile::open`
+(`src/probs.rs`). Mapped, the probabilities stay in the file and the system reads the pages a
+decision needs, keeps them while there is room and drops them when memory is short, so the
+six-max 1,024M file (5.9 GB) plays on a machine with less memory to spare than that. The play
+is the same to the last bit: `Probs::with` gives the same `u16`s from the mapping as from
+memory (in place where the file's numbers are aligned, else copied a decision point at a
+time; the header's length decides).
+
+- Opening a mapped file checks exactly what loading checks, in the same order and with the
+  same messages (magic, version, header, length, checksum, game, tables): it reads the file
+  once to check the XXH64 and maps it after. The read goes around the page cache on macOS
+  (`F_NOCACHE`), so the check doesn't fill memory with the file.
+- The mapping is of the file that was checked (same device, inode and length). A file
+  replaced on disk afterwards (a new export renamed over it) leaves the mapping on the old
+  one; a file changed in place while mapped is not supported (no command does that).
+- `--map on` on `lbr` and `table-match`; `blueprint:<file>?map=1` in the Python bindings and
+  `--map on` in `search` (their READMEs). Read is the default, so the cloud runs are
+  unchanged.
+- `resident_split()` gives the memory split into private memory (`anon`) and mapped file
+  pages (`file`), from `/proc/self/status` (Linux; `None` elsewhere).
 
 ## Playing in the real game
 
@@ -434,6 +458,11 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   refuses). Without `BLUEPRINT_TABLES` these pass without checking anything. The nightly "Rust slow tests"
   workflow builds k10 and k50 first (cached until `abstraction`'s code changes) and sets
   `BLUEPRINT_TABLES` and `BLUEPRINT_OTHER_TABLES`, so it checks them.
+- `tests/mapped.rs`: a mapped file plays exactly as the loaded one (every information set
+  of a heads-up file, 500 hands of answers and the three range readings, and a six-player
+  file), with the numbers aligned and not; a damaged file is refused with the same message
+  as by loading, whatever the damage, and a file of another game is refused; a file
+  replaced while mapped keeps the old numbers.
 - `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
   seats, is refused by other tables and by the heads-up game, and measures change; heads-up
   headers are unchanged (no `players`, no `table`), and old ones still read.
@@ -481,6 +510,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/spec.rs` | A run's game and training settings (heads-up and table), and the menus by name |
 | `src/train.rs` | `Trainer` (`Run`, `TableRun`): training with threads and checkpoints, the session log, export |
 | `src/file.rs` | The strategy file, for heads-up and table games |
+| `src/probs.rs` | The probabilities read into memory or memory-mapped (`Load`, `Probs`), and memory split into private and mapped |
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |
 | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
 | `src/respond.rs` | BR6: the response game and its measure |
@@ -489,3 +519,6 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |
+| `examples/play_bench.rs` | A strategy file's decisions timed one by one, read or mapped, with a fingerprint of every answer (A4) |
+| `examples/six_max_lab.rs` | Small table blueprints (the real betting tree, 169 classes then 9 hand categories a street) trained in minutes, for local checks of the arena's estimators (`docs/research/runs/variance/`) |
+| `examples/standin_strategy.rs` | A stand-in strategy file: a spec's real game and layout with made-up numbers, for memory and speed only (A4) |

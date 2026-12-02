@@ -13,7 +13,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::IntoPyObjectExt;
 
-use crate::agents::{check_ante, split_tables, trained_ante};
+use crate::agents::{check_ante, split_options, trained_ante};
 use crate::game::State;
 
 type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
@@ -32,18 +32,18 @@ const CHUMPS: [&str; 5] = [
 /// plays without one for now (Phase 10).
 fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
     if let Some(rest) = name.strip_prefix("blueprint:") {
-        let (path, tables) = split_tables(rest);
+        let (path, tables, load) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
         let path = Path::new(path);
         let table = blueprint::TableBlueprint::spec_of(path)
             .map_err(|e| format!("{name}: {e}"))?
             .is_some();
         let ante = trained_ante(name, path)?;
         let strategy = if table {
-            blueprint::TableBlueprint::load(path, tables)
+            blueprint::TableBlueprint::open(path, tables, load)
                 .map(|b| Arc::new(b) as Shared)
                 .map_err(|e| format!("{name}: {e}"))
         } else {
-            blueprint::Blueprint::load(path, tables)
+            blueprint::Blueprint::open(path, tables, load)
                 .map(|b| Arc::new(b) as Shared)
                 .map_err(|e| format!("{name}: {e}"))
         };
@@ -70,7 +70,8 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
 /// A Rust strategy, asked from Python for the chances of each action.
 ///
 /// Strategy(name): "blueprint:<file>" (a heads-up or a table strategy file, with
-/// "?tables=<dir>" for the bucket tables as in run_match), or one of LBR's chumps
+/// "?tables=<dir>" for the bucket tables as in run_match, and "?map=1" or "&map=1" to
+/// memory-map the file rather than read it: the same play), or one of LBR's chumps
 /// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random").
 /// probabilities(state) gives its chances for the player to act. It sees what that player
 /// sees: the public state and the player's own cards, never the other cards in `state`.
