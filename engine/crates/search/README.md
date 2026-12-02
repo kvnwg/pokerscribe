@@ -180,6 +180,25 @@ ones with nothing to correct: a table pot solves bit for bit as the heads-up pot
 size, stacks and ranges (`tests/table_pot.rs`). Heads-up play is unchanged (Phase 9's
 fingerprint of decisions holds).
 
+**Leaf tables for a table's pots of two** (Phase 8b, build S2, `table_leaf.rs`). The leaf
+build takes any `leaf::LeafGame`: the heads-up blueprint (its build unchanged), or
+`table_leaf::TableLeaves`, a table blueprint's pots of two. Its leaves are the table tree's
+turn starts with exactly two seats in (keyed by their table node, which `TableBlueprint`'s
+`decision_point` returns there, so the flop solve at a table finds them as it finds the
+heads-up ones); turn starts with three or more in have none (the multiway search, S3, values
+those by rollouts). A value is the share of the pot (the folded seats' chips in it) of the
+player out of position, in the big blind's place: a cell is `[out of position][in position]`
+and a lane `4 x in position + out of position`, as the flop solve reads them. Each leaf's
+subtree is copied once into a compact form (the table node, the street, which of the two acts,
+the actions' kinds, and at each end the out-of-position player's net chips for each showdown
+result, paid by `abstract_game::winnings` as `nlhe` pays them, side pots included); the
+subtrees never share a node, so together they are at most the table tree. `search leaf` and the
+cloud job read the strategy file's header and build either kind; for a table file the job first
+says how many leaves have tables (a line without `iterations`, which the trainer contract's
+progress reading skips). A table's pots of two are built without a rake only: the six-max game
+has none yet, so a build at a rake (or from a table blueprint trained at one) is refused
+(`LeafGame::payoffs`); the heads-up build takes Phase 10's rake as before.
+
 ### River and turn (`solve.rs`)
 
 The tree is turned into a `subgame` spot with the real pot, stacks and bets and the two ranges,
@@ -876,6 +895,15 @@ method.
   as written, and held in f16 every value is the rounded one (and not saved).
 - `src/leaf_job.rs`: a part damaged on the disk after it was written stops the table file (and
   leaves no half-written file); a table file with a byte too many is refused.
+- `tests/table_leaf.rs` (Phase 8b, S2): on a table of four at 20 big blinds, the leaves are
+  the turn starts with two seats in, found again from the real betting, with their seats,
+  chips in and pot; each leaf's walk gives in all 16 lanes what an independent expectation over
+  the real game gives (`nlhe`'s payouts, the stored strategy by real buckets, the lanes' biases
+  by position), at every leaf on several deals; the build in parts is the reference bit for
+  bit; a raked build is refused; a flop solve at a table values every leaf from these tables
+  (none by equity), and the tables change its strategy. In `tests/cloud_job.rs` (ignored, needs built bucket tables): a
+  table strategy file's tables through the cloud job and `search leaf`, the same bit for bit
+  as a build in one piece.
 - `tests/table_pot.rs` (Phase 8b, S2): the pot's two seats at a table (out of position first,
   the small blind between the blinds, heads-up the big blind) and a pot of three refused; a
   six-max pot with both blinds' chips dead solves on the flop (leaves by equity), the turn and
@@ -1097,6 +1125,8 @@ method.
   (`LeafTables::node`) or a lane at a time (`leaf::Lane`, the preflop solver's reads); or
   memory-mapped, read lane by lane from the file (`LeafTables::open_as`).
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
+- `src/table_leaf.rs`: a table blueprint's pots of two as a game the leaf tables are built for
+  (Phase 8b).
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
