@@ -1727,7 +1727,13 @@ paid run beyond the benchmark below.
    stopped and resumed, bit for bit. The speed benchmark at k200 is approved, cap $1. The
    expensive strength test (the $10 no-worse run) is skipped only if (a) holds on the
    representative configurations; otherwise it comes back to Kevin.
-2. **Limps: option A, deferred.** Off until cheap controlled experiments ($0, lab scale) show
+2. **Limps: off for now; A, B or D not chosen yet.** Kevin asked first for a study of cheaper
+   routes to limped pots without the 7.3 times larger blueprint (reading limps apart from
+   limping ourselves, smaller abstractions or single-limper trees for limped pots, on-demand
+   subgame solving, reusing Mark 3's parts, expanding only important branches, and how Pluribus
+   and other published systems handled limps), each with memory, cost, limitations and
+   complexity, and the EV lost to limp handling measured on Mark 3 against diverse opponents
+   ($0; `runs/phase8b/s1a/LIMP_ALTERNATIVES.md`, to come). Limps stay off until cheap controlled experiments ($0, lab scale) show
    their marginal value: the EV lost to limps (hands with a limp, read as an open, against
    limping tables and LBR6-wide-T), how much preflop search (item 2c) recovers, and the
    multiway weaknesses left. The memory estimates (88 GB dense as built, 258 GB full average,

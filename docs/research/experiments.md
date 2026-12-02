@@ -5906,8 +5906,10 @@ the same on Mark 3 (`menu_error.md`, "On Mark 3"), with a sharper three-way refe
    (equivalence on representative configurations, BR6 and LBR6-wide-T, memory headroom,
    checkpoint recovery); the k200 speed benchmark approved at a $1 cap; the $10 no-worse run
    skipped only if equivalence holds. The snapshot mean is dropped.
-2. Limps: option A, off until $0 lab experiments measure their value, what preflop search
-   recovers and the multiway weaknesses left; memory measured before any paid proposal.
+2. Limps: off; A, B or D not chosen until a $0 study of cheaper alternatives (limp reading
+   apart from limping, smaller limped-pot abstractions, single-limper trees, subgame solving,
+   reuse, selective expansion, published systems) and the EV lost on Mark 3 are in. Memory
+   measured before any paid proposal.
 3. New rule: storage, averaging, compression and serialization changes pass BR6 and
    LBR6-wide-T, with equivalence, checkpoint recovery and representative scale where they
    apply; tolerances pre-registered.
