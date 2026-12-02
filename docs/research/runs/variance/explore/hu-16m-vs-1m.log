@@ -1,0 +1,14 @@
+2 players [1:strategy-16000000.bps 0:strategy-1000000.bps], blinds 50/100, stacks 20000, seed 9123
+500000 deals x 2 = 1000000 hands, duplicate, scored as all-in equity (at most 10000 boards) (24052 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+0:strategy-1000000.bps     1     -80.66     2.27   -35.5       3.58         0
+  AIVAT                  -83.34     1.62   -51.6   SE x 0.712, minus the above -2.68 +- 1.66
+  BTN/SB                 -58.82     3.30
+  BB                    -102.51     3.71
+1:strategy-16000000.bps     1     +80.66     2.27   +35.5       3.58         0
+  AIVAT                  +83.34     1.62   +51.6   SE x 0.712, minus the above +2.68 +- 1.66
+  BTN/SB                +102.51     3.71
+  BB                     +58.82     3.30
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: 0:strategy-1000000.bps 1661954 of 1661954, 1:strategy-16000000.bps 1527367 of 1527367
+38.92 s, 25691 hands/s on 4 threads
+39.1 s

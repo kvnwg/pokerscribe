@@ -22,6 +22,8 @@ and luck.py), and says where they differ:
 - PR #60's Part B (the f16 slot): the size from the pilot, the match and its repeat pooled (H's
   own figures, on AIVAT unless a decision is unexplained) against the margin, LBR against H
   minus against the gate agent by setting, and H's bench and chunk against the blueprint;
+- each no-worse check (``no_worse.NAME``, Part B's design for other options) the same way, its
+  bench against what its options must make it say (``bench.expect``), its files named after it;
 - what the Slumbot run plays (decision.json's slumbot_agent, and slumbot_slots, the slots
   whose tables and prepare it needs), from the passes;
 - the Slumbot pilot and match from every hand of the logs: the measures, the pilot's choice,
@@ -47,8 +49,9 @@ sys.path.insert(0, REPO)
 
 from tools.slumbot import luck  # noqa: E402
 from tools.slumbot.bots import draw  # noqa: E402
-from tools.slumbot.job import (STREETS, f16_lbr_reading, f16_passes, f16_reading,  # noqa: E402
-                               f16_size, layout_reading, pool_compares, same_play)
+from tools.slumbot.job import (STREETS, expected_fields, f16_lbr_reading,  # noqa: E402
+                               f16_passes, f16_reading, f16_size, layout_reading,
+                               pool_compares, same_play)
 from tools.slumbot.session import hands_in, read_log  # noqa: E402
 
 PHASE7 = os.path.join(REPO, "docs", "research", "runs", "phase7", "results")
@@ -174,6 +177,11 @@ class Reader:
                 out["f16"] = self.f16(folder, cfg["f16"], dec)
             else:
                 md.append("- **f16 (PR #60, Part B)**: slot empty, skipped")
+            for name, spec in (cfg.get("no_worse") or {}).items():
+                out.setdefault("no_worse", {})[name] = self.h_check(
+                    folder, name, spec, (dec.get("no_worse") or {}).get(name),
+                    spec["bench"].get("expect") or {}, f"no-worse check {name}",
+                    f"no-worse check {name} (`{' '.join(spec['args'])}`, Kevin's no-worse bar)")
             # Reported: the gate agent's LBR runs on Phase 7's own seeds.
             same = []
             for k in range(1, 11):
@@ -232,31 +240,37 @@ class Reader:
 
     def f16(self, folder, f16, dec):
         """PR #60's Part B, read again from the reports and the comparisons."""
+        return self.h_check(folder, "f16", f16, dec.get("f16"), {"leaf_values": "f16"},
+                            "f16 (PR #60, Part B)", "f16 (PR #60, Part B, Kevin's no-worse bar)")
+
+    def h_check(self, folder, name, spec, job, expect, title, long_title):
+        """H against the gate agent (Part B's design; the f16 check, a no-worse check), read
+        again from the reports and the comparisons: its files are named after the check."""
         md = self.md
-        job = dec.get("f16")
-        margin = float(f16["margin_bb_per_100"])
-        bench = maybe(folder, "bench-f16.json")
-        pilot = maybe(folder, "match-f16-pilot.json")
+        margin = float(spec["margin_bb_per_100"])
+        bench = maybe(folder, f"bench-{name}.json")
+        pilot = maybe(folder, f"match-{name}-pilot.json")
         res = {"passes": False, "error": None, "deals": None, "main": None, "repeat": None,
                "lbr": None, "blueprint": None}
         if not isinstance(job, dict):
-            md.append("- **f16 (PR #60, Part B)**: not finished (the run stopped first?)")
+            md.append(f"- **{title}**: not finished (the run stopped first?)")
             return res
-        if bench is not None and bench.get("leaf_values") != "f16":
-            res["error"] = "H's bench is not in f16"
+        wrong = expected_fields(bench, expect) if bench is not None else []
+        if wrong:
+            res["error"] = f"H's bench doesn't show its options ({'; '.join(wrong)})"
         elif pilot is not None and (pilot.get("config") or {}).get("shared_randomness") \
                 is not True:
             res["error"] = "the pilot was not played with shared randomness"
         elif bench is None or pilot is None:
-            res["error"] = "bench-f16.json or match-f16-pilot.json missing"
+            res["error"] = f"bench-{name}.json or match-{name}-pilot.json missing"
         if res["error"]:
-            md.append(f"- **f16 (PR #60, Part B)**: not judged: {res['error']}")
+            md.append(f"- **{title}**: not judged: {res['error']}")
             if job.get("passes") or not job.get("error"):
-                self.differ(f"f16: the rules say not judged ({res['error']}), the job "
+                self.differ(f"{name}: the rules say not judged ({res['error']}), the job "
                             f"{job.get('passes')}")
             return res
-        size = f16_size(pilot, f16["size"], margin)
-        step = int(f16["size"]["step"])
+        size = f16_size(pilot, spec["size"], margin)
+        step = int(spec["size"]["step"])
         chunks = size["deals"] // step
         res["deals"] = size["deals"]
 
@@ -264,19 +278,19 @@ class Reader:
             reports = [maybe(folder, f"match-{prefix}-{k:02d}.json") for k in range(1, chunks + 1)]
             return f16_reading(reports, margin) if all(reports) else None
 
-        res["main"] = reading("f16")
+        res["main"] = reading(name)
         if res["main"] and res["main"]["passes"]:
-            res["repeat"] = reading("f16-repeat")
-        lc = f16["lbr"]
+            res["repeat"] = reading(f"{name}-repeat")
+        lc = spec["lbr"]
         compares, here = {}, {}
         for st in lc["settings"]:
             compares[st], here[st] = [], []
             for k in range(1, int(lc["chunks"]) + 1):
                 # Paired with the gate run's deals, or (PR #60's fallback) with LBR against L
                 # played in this run.
-                c = maybe(folder, f"compare-f16-{st}-{k}.json")
+                c = maybe(folder, f"compare-{name}-{st}-{k}.json")
                 if c is None:
-                    c = maybe(folder, f"compare-f16-fresh-{st}-{k}.json")
+                    c = maybe(folder, f"compare-{name}-fresh-{st}-{k}.json")
                     if c is not None:
                         here[st].append(str(k))
                 compares[st].append(c)
@@ -286,25 +300,25 @@ class Reader:
                 r["played_here"] = here[st]
                 theirs = sorted(((job.get("lbr") or {}).get(st) or {}).get("played_here") or {})
                 if theirs != sorted(here[st]):
-                    self.differ(f"f16: LBR {st} against L played here in runs {here[st]} by "
+                    self.differ(f"{name}: LBR {st} against L played here in runs {here[st]} by "
                                 f"the files, {theirs} by the job")
-        bp = maybe(folder, "match-f16-blueprint.json")
+        bp = maybe(folder, f"match-{name}-blueprint.json")
         if bp:
             s = [r for r in bp["results"] if r["agent"] == "search"][0]
             res["blueprint"] = {"bb_per_100": s.get("bb_per_100"), "se": s.get("se"),
                                 "aivat": (s.get("aivat") or {}).get("bb_per_100"),
                                 "peak_resident_bytes": (maybe(folder, "peaks.json") or {})
-                                .get("match-f16-blueprint.json")}
+                                .get(f"match-{name}-blueprint.json")}
         res["passes"] = f16_passes(res)
         if res["passes"] != job.get("passes"):
-            self.differ(f"f16: the rules say {res['passes']}, the job {job.get('passes')}")
+            self.differ(f"{name}: the rules say {res['passes']}, the job {job.get('passes')}")
 
         def line(r):
             return (f"H {fmt(r['h_bb_per_100'])} ± {r['se']:.2f} bb/100 on {r['measure']}, "
                     f"{r['deals']:,} deals, lower bound {fmt(r['lower_bound'])} against "
                     f"{-margin:+.1f}: {'passes' if r['passes'] else 'fails'}")
 
-        md.append(f"- **f16 (PR #60, Part B, Kevin's no-worse bar)**: "
+        md.append(f"- **{long_title}**: "
                   f"{'not worse' if res['passes'] else 'not shown not worse'}. The pilot's sd "
                   f"{size['sd_per_deal']:.1f} a deal ({size['measure']}) gives "
                   f"{size['deals']:,} deals.")

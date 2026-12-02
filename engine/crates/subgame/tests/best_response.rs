@@ -22,6 +22,7 @@ fn fixed(iterations: u32) -> SolveConfig {
         time_ms: None,
         threads: 1,
         method: Default::default(),
+        precision: Default::default(),
     }
 }
 
