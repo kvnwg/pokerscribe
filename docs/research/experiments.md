@@ -5630,6 +5630,20 @@ strategy changes, nothing was run on the cloud ($0).
   (the B0 arena and the four held-out tables with LBR's call bot, and an arena bot the comparison
   can't seat).
 
+## S0-min 6: the leaderboard (2 Dec 2026)
+
+`docs/research/leaderboard.csv`, one row per agent version, a column group per board (section 2.7;
+format and checks in `tools/leaderboard.py`). The first rows are the recorded results, each with its
+source section in this file: B0 (the baseline, no figures of its own), Mark 1 (the heads-up 512M
+blueprint: B0 +16.3 ± 4.1), Mark 2 (search on it: +20.88 ± 3.94 AIVAT against Mark 1, pending the
+Slumbot match and the GTO Wizard Benchmark), Mark 3 (the `six-lean` 1,024M file, rejected at G4:
+B0 arena +2.54 ± 3.20, held-out tables -37.91 ± 2.35, BR6 6.09 ± 0.49) and a blank row for the
+Slumbot match until its write-up lands. Repeats, AIVAT beside plain figures and what each cost
+covers are in each row's notes. Cost is the training run's (Mark 1's and Mark 3's calibration
+runs trained past the file chosen); measurement runs are noted, not counted. New versions get their
+row from `tools/battery.py`. Test: `app/tests/test_leaderboard.py` (the file parses, every row
+cites a source in the repository, the recorded figures are there).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
