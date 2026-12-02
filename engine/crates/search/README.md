@@ -168,6 +168,18 @@ sizes it), plus every real action that is not on the menu, at the decision where
 A real raise within 1% of the pot after the call (at least 2 chips) of a size in the tree counts
 as that size.
 
+**A pot of two at a table** (Phase 8b, build S2). The tree and the solves take any menu that
+offers actions at a real state (`abstract_game::Offers`: a heads-up `Menus`, or a table
+blueprint's `TableMenus`, whose lists depend on the players still in), and the flop's leaves
+any blueprint that buckets hands and reads a real state as an abstract node (`LeafBlueprint`:
+the heads-up `Blueprint`, and `TableBlueprint`). The two players are `pot_seats`: heads-up the
+big blind (player 0) and the button, as in Phase 7; at a table the two seats not folded, the
+first after the button out of position (player 0), whoever they are. The folded seats' chips
+are in the real pot and the subgame pays the pot to its winner, so the payoffs are the real
+ones with nothing to correct: a table pot solves bit for bit as the heads-up pot of the same
+size, stacks and ranges (`tests/table_pot.rs`). Heads-up play is unchanged (Phase 9's
+fingerprint of decisions holds).
+
 ### River and turn (`solve.rs`)
 
 The tree is turned into a `subgame` spot with the real pot, stacks and bets and the two ranges,
@@ -864,6 +876,13 @@ method.
   as written, and held in f16 every value is the rounded one (and not saved).
 - `src/leaf_job.rs`: a part damaged on the disk after it was written stops the table file (and
   leaves no half-written file); a table file with a byte too many is refused.
+- `tests/table_pot.rs` (Phase 8b, S2): the pot's two seats at a table (out of position first,
+  the small blind between the blinds, heads-up the big blind) and a pot of three refused; a
+  six-max pot with both blinds' chips dead solves on the flop (leaves by equity), the turn and
+  the river bit for bit as the heads-up pot of the same size, stacks and ranges, with the same
+  tree (actions, chips, players, folds), and so does a pot between the blinds; `six-lean`'s menus
+  build a legal tree at a table, an off-menu bet added where it was made, whose turn and river
+  solve.
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
   and 3 threads; built in parts, on any threads and block size, they are the sequential build's
   bit for bit, and a stop gives up its part; the leaf job stops after some parts, refuses a fresh
@@ -881,6 +900,15 @@ method.
   actions and its real hand stays in its own range; an off-tree bet is added and the street is
   solved again with the searcher's check frozen, and an on-menu bet reuses the solve; the same
   public state gives the same answer.
+- `tests/hidden_info.rs` (S0-min item 1, roadmap of 2 Dec 2026; small blueprints trained in the
+  test): no agent path sees a card its seat can't. Each hand is played as dealt and with the
+  opponents' hole cards replaced, and again with the board still to come replaced, against
+  card-blind opponents; the agent's decisions, probabilities and AIVAT answers are the same bit
+  for bit, and every action is legal. The arena's bots, the gate's seat
+  (`blueprint::seat`) with heads-up and table blueprints, `search::play` with the blueprint, the
+  search agent and the rescaled opponent, strategies asked at the real state (as Python asks
+  them), heads-up LBR, and `search serve`. A player fed the opponents' cards is caught.
+  `docs/research/experiments.md`, "S0-min 1".
 - `tests/cloud_job.rs` (ignored; set `BLUEPRINT_TABLES`, as the nightly workflow does): the
   leaf job through the binary under the `tools/cloud` contract on a blueprint whose tables
   folder is gone (so every load needs `--tables`): `--resume` with nothing to resume and an
