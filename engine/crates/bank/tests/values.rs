@@ -284,8 +284,9 @@ fn three_way_river_facing_an_all_in() {
     check(&r, &hero_w, deals);
     own_loss_within_nash_conv(&r);
     // Both others are all in: the hero decides alone, so its play is the best action of
-    // each hand up to sampling noise (external sampling leaves a lone player's average
-    // uniform, a fifth of the pot lost here: the reference reads its current strategy).
+    // each hand up to sampling noise (before PR #133 external sampling left a lone player's
+    // average uniform, a fifth of the pot lost here: the reference reads its current
+    // strategy, which was right before the fix and is after it).
     let own = bank::reference_loss(&r) / r.pot_bb;
     assert!(
         own < 0.002,

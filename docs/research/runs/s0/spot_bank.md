@@ -75,12 +75,18 @@ average strategy is never accumulated and stays uniform. A three-way river spot 
 players all in showed it: the reference called and folded half and half with every hand, with
 a NashConv of 12.3% of the pot. The bank reads the current strategy (regret matching) in that
 case (`reference.rs`); `tests/values.rs`'s three-way test covers it (it fails without the fix:
-the reference's own loss 0.202 of the pot). **Any other user of `search::multi` where one seat
-decides alone gets the uniform average.** No agent plays from `search::multi` yet (its users are
-its tests, Phase 8b's measurements and now the bank), but the six-max searcher built on it
-(ROADMAP S1b.0, candidate (b)) will meet such rounds (a river with the others all in) and must
-read the current strategy there, or average on the lone decider's own visits. Not changed in
-`search` here: reported to the manager.
+the reference's own loss 0.202 of the pot). Until the fix below, any other user of
+`search::multi` where one seat decides alone got the uniform average; no agent plays from
+`search::multi` yet (its users are its tests, Phase 8b's measurements and now the bank), but
+the six-max searcher built on it (ROADMAP S1b.0, candidate (b)) will meet such rounds (a river
+with the others all in).
+
+**Fixed in `cfr`** (PR #133, approved by the manager as a plain bug fix): in a game of one
+player its own traversal accumulates its average strategy, weighted by its own reach; games of
+two or more players are unchanged to the bit. Its regression test is this spot rebuilt in
+`search` (NashConv 0.199 of the pot before, 5.3e-5 after). The bank keeps reading the current
+strategy where the hero decides alone: its references were made that way, and after the fix
+the average and the current strategy are both within 0.1% of the pot of equilibrium there.
 
 ## The harvest
 

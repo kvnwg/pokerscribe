@@ -576,7 +576,8 @@ fn multiway(
     let mut result = None;
     // External sampling builds a player's average strategy while another player traverses,
     // so where the hero is the only one left to decide (the others all in) its average
-    // stays uniform: there the current strategy (regret matching) is the solve's answer.
+    // stayed uniform until PR #133: there the current strategy (regret matching) is the
+    // solve's answer, as the bank's references were made (after the fix both are).
     let alone = solve.game().players().len() == 1;
     for (i, &stage) in settings.multi_stages.iter().enumerate() {
         solve.run(stage.saturating_sub(solve.iterations()));
