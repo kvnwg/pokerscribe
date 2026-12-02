@@ -1,0 +1,8 @@
+$ python docs/research/runs/phase8b/s1a/cloud_local_dense.py --trainer engine/target/release/blueprint --tables ~/abstraction/k10
+machine 1: fresh start
+machine 1: at iteration 3023773, snapshots in the bucket [1000000, 2000000, 3000000]; SIGTERM to every process
+machine 1: saved at iteration 3087493
+machine 2: new machine, empty disk
+machine 2: resumed at 3087493, finished at 8000000; snapshots [1000000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000] on its disk and in the bucket (artifacts restored at boot: 6); the final file averages all 8; export from the checkpoint is the same strategy; state done
+all checks passed
+73 s

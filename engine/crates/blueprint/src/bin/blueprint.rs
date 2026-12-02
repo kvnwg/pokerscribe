@@ -12,6 +12,7 @@
 //! blueprint gate --plan FILE
 //! blueprint info FILE
 //! blueprint export (--config FILE | --spec FILE) --checkpoint CKPT --out FILE [--tables DIR]
+//!                  [--snapshots DIR]
 //! blueprint respond --strategy FILE --out FILE (--seconds S | --iterations N) [--seat K]
 //!                   [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
@@ -42,7 +43,8 @@
 //! ([`abstract_game::TableGame`]): the menu is then a table menu (`six-lean` and the others
 //! in [`abstract_game::TABLE_MENU_NAMES`]) or a heads-up menu used at every pot size. `size`
 //! adds the memory a run would need; `bench` trains the table game as it would the
-//! heads-up one (`--huge-pages off` to measure without huge pages).
+//! heads-up one (`--huge-pages off` to measure without huge pages), with Pluribus's memory
+//! layout if the spec's `training.dense` asks for it.
 //!
 //! Table games train for real as heads-up ones do: `train`, the cloud trainer and `export`
 //! take a table spec ([`blueprint::TableSpec`], a spec with `players`) wherever they take a
@@ -62,7 +64,10 @@
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
-//! tables (`--tables`, or the directory the spec names).
+//! tables (`--tables`, or the directory the spec names). A run with Pluribus's memory
+//! layout (`training.dense` in a table spec, `blueprint::dense`) also needs its snapshots
+//! up to the checkpoint's iteration, the `snapshot-<iterations>.bps` files, which are next
+//! to the checkpoint unless `--snapshots` says where.
 //!
 //! `lbr` and `table-match` take `--map on` to memory-map the strategy files instead of
 //! reading them into memory (`blueprint::Load`, IDEAS.md A4): the same play, bit for bit,
@@ -228,7 +233,7 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
     let open_seconds = opened.elapsed().as_secs_f64();
     let session = run.train(until, every).map_err(|e| e.to_string())?;
     let exported = Instant::now();
-    let export = run.export();
+    let export = run.export().map_err(|e| e.to_string())?;
     let layout = run.solver.game().layout();
     let name = format!("strategy-{}.bps", session.to);
     let path = dir.join(&name);
@@ -243,7 +248,7 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
         _ => None,
     };
     fs::write(&latest, &name).map_err(|e| e.to_string())?;
-    let line = json!({
+    let mut line = json!({
         "command": "train",
         "dir": dir,
         "session": session,
@@ -258,7 +263,32 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
         "change": change,
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    dense_fields(&run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)
+}
+
+/// With Pluribus's memory layout (`training.dense`): the layout's size, the snapshots
+/// averaged so far and any missing (`blueprint::Snapshots::missing`: left out of the
+/// average), and `"change_scope": "preflop"`, since the change between two files is
+/// weighted by the strategy sums and the run keeps them preflop only. Lines of runs with the
+/// index are as before.
+fn dense_fields<S: RunSpec>(run: &Trainer<S>, line: &mut serde_json::Value) {
+    let (Some(layout), Some(snapshots)) = (run.solver.dense_layout(), run.snapshots()) else {
+        return;
+    };
+    let at = run.solver.iterations();
+    line["change_scope"] = json!("preflop");
+    let missing = snapshots.missing(at);
+    let mut averaged = snapshots.settings.upto(at);
+    averaged.retain(|t| !missing.contains(t));
+    line["dense"] = json!({
+        "groups": layout.groups(),
+        "info_sets": layout.info_sets(),
+        "slots": layout.slots(),
+        "sum_slots": layout.sum_slots(),
+        "snapshots": averaged,
+        "snapshots_missing": missing,
+    });
 }
 
 fn measure(
@@ -478,6 +508,9 @@ fn bench(a: &Args) -> Result<(), String> {
         // The huge pages and the resident memory are measured while the solver is alive.
         let (timing, memory, table, (huge, resident)) = match players {
             None => {
+                if spec.training.dense.is_some() {
+                    return Err("the dense layout (`training.dense`) is for table runs only".into());
+                }
                 let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
                 let mut solver = Mccfr::new(game, cfg);
                 (
@@ -514,7 +547,14 @@ fn bench(a: &Args) -> Result<(), String> {
                     "chance_nodes_per_iteration": (n * (n + 3)) as f64,
                     "betting_nodes_per_iteration_uniform": uniform,
                 });
-                let mut solver = Mccfr::new(game, cfg);
+                // Pluribus's memory layout if the spec asks for it (`training.dense`).
+                let mut solver = match game
+                    .dense_layout()
+                    .filter(|_| spec.training.dense.is_some())
+                {
+                    Some(layout) => Mccfr::dense(game, cfg, layout),
+                    None => Mccfr::new(game, cfg),
+                };
                 let timing = time(&mut solver, seconds, warmup);
                 let alive = (huge_pages_report(), blueprint::resident_bytes());
                 (timing, solver.memory(), table, alive)
@@ -600,8 +640,11 @@ fn size(a: &Args) -> Result<(), String> {
 /// (`compact_scale` set), and a key index of 16-byte cells that doubles when it is three
 /// quarters full (so 21 to 43 bytes an information set on a fresh run; a resumed run sizes
 /// it at 2 to 4 cells an information set, 32 to 64 bytes). "dense" is the layout Pluribus
-/// used, not built: regrets only (4 bytes a slot) in arrays laid out by the tree, so no
-/// index, with strategy sums (8 bytes) kept preflop only.
+/// used (`training.dense`, `blueprint::dense`): regrets only (4 bytes a slot) in arrays laid
+/// out by the tree, so no index, strategy sums (8 bytes) kept preflop only, and a 24-byte
+/// record a decision point; its checkpoint holds the whole arrays (not the records), and each
+/// snapshot is a strategy file. The dense arrays cover the whole tree, so the figure is an upper bound:
+/// pages of information sets play never reaches are never written and take no memory.
 fn table_size(
     a: &Args,
     players: usize,
@@ -622,6 +665,7 @@ fn table_size(
     let info_sets = size.info_sets(buckets) as f64;
     let slots = size.slots(buckets) as f64;
     let preflop_slots = (t.actions[0] * buckets[0] as u128) as f64;
+    let decisions = t.decisions.iter().sum::<u128>() as f64;
     let gb = |bytes: f64| (bytes / 1e7).round() / 100.0;
     let line = json!({
         "command": "size",
@@ -644,8 +688,10 @@ fn table_size(
             "index_fresh": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
             // A resume sizes the index as the fresh run had it (cfr's `for_restore`).
             "index_resumed": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
-            "dense": gb(4.0 * slots + 8.0 * preflop_slots),
+            "dense": gb(4.0 * slots + 8.0 * preflop_slots + 24.0 * decisions),
             "checkpoint_file": gb(19.0 * info_sets + 12.0 * slots),
+            // The arrays only: a checkpoint records the layout by its fingerprint.
+            "dense_checkpoint_file": gb(4.0 * slots + 8.0 * preflop_slots),
             "strategy_file": gb(2.0 * slots),
         },
         "seconds": seconds,
@@ -851,7 +897,7 @@ fn stage<S: RunSpec>(
 ) -> Result<serde_json::Value, String> {
     let at = run.solver.iterations();
     let started = Instant::now();
-    let export = run.export();
+    let export = run.export().map_err(|e| e.to_string())?;
     let name = stage_name(at);
     let bytes = export
         .file
@@ -874,7 +920,7 @@ fn stage<S: RunSpec>(
         }
         None => None,
     };
-    let line = json!({
+    let mut line = json!({
         "event": "stage",
         "iterations": at,
         "target_iterations": until,
@@ -893,6 +939,7 @@ fn stage<S: RunSpec>(
         "resident_bytes": blueprint::resident_bytes(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    dense_fields(run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)?;
     Ok(line)
 }
@@ -1009,7 +1056,8 @@ fn cloud_with<S: RunSpec>(
     }
     let path = dir.join("strategy.bps");
     let bytes = if stages.is_empty() {
-        run.export().file.save(&path).map_err(|e| e.to_string())?
+        let export = run.export().map_err(|e| e.to_string())?;
+        export.file.save(&path).map_err(|e| e.to_string())?
     } else {
         // The last stage is the end: its file is strategy.bps too (a hard link, so no
         // second copy on the disk).
@@ -1069,16 +1117,41 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     let buckets =
         Arc::new(Buckets::load(&tables).map_err(|e| format!("{}: {e}", tables.display()))?);
     let game = spec.build(buckets.clone()).map_err(|e| e.to_string())?;
-    let solver =
-        Mccfr::resume(game, &checkpoint).map_err(|e| format!("{}: {e}", checkpoint.display()))?;
+    let dense = spec.training().dense;
+    let solver = match dense {
+        Some(_) => {
+            let layout = game
+                .dense_layout()
+                .ok_or("the dense layout (`training.dense`) is for table runs only")?;
+            Mccfr::resume_dense(game, layout, &checkpoint)
+        }
+        None => Mccfr::resume(game, &checkpoint),
+    }
+    .map_err(|e| format!("{}: {e}", checkpoint.display()))?;
     let train_seconds: f64 = a.num("train-seconds", 0.0)?;
     let resumed = started.elapsed().as_secs_f64();
     let timer = Instant::now();
-    let exported = spec.export(&solver, buckets.info().clone(), train_seconds);
+    let mut exported = spec.export(&solver, buckets.info().clone(), train_seconds);
+    let mut missing = None;
+    if let Some(d) = dense {
+        // The snapshots are next to the checkpoint unless --snapshots says where.
+        let dir = match a.get("snapshots") {
+            Some(d) => PathBuf::from(d),
+            None => checkpoint
+                .parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_default(),
+        };
+        let snapshots = blueprint::Snapshots::new(d, &dir);
+        missing = Some(snapshots.missing(solver.iterations()));
+        exported = snapshots
+            .average(solver.game(), exported)
+            .map_err(|e| e.to_string())?;
+    }
     let export_seconds = timer.elapsed().as_secs_f64();
     let timer = Instant::now();
     let bytes = exported.file.save(&out).map_err(|e| e.to_string())?;
-    let line = json!({
+    let mut line = json!({
         "command": "export",
         "checkpoint": checkpoint,
         "strategy": out,
@@ -1093,6 +1166,10 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
         "seconds": started.elapsed().as_secs_f64(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    if let Some(missing) = missing {
+        line["snapshots"] = json!(exported.file.header.snapshots);
+        line["snapshots_missing"] = json!(missing);
+    }
     append(a.get("log"), &line)
 }
 

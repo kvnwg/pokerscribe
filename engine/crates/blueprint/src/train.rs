@@ -13,6 +13,7 @@
 //! | `spec.json` | The spec. A resumed run must be given the same one (threads may differ) |
 //! | `checkpoint.ckpt` | The cfr crate's checkpoint: every regret and strategy sum |
 //! | `log.jsonl` | One line per training session: iterations, seconds, speed, memory |
+//! | `snapshot-<iterations>.bps` | With Pluribus's memory layout ([`crate::dense`]): the current strategy at each snapshot |
 
 use std::fs;
 use std::io::{self, Write};
@@ -26,6 +27,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::{Buckets, TablesInfo};
+use crate::dense::Snapshots;
 use crate::file::{Export, FileGame, Header, OpenFile, StrategyFile};
 use crate::probs::Load;
 use crate::spec::{Spec, TableSpec, Training};
@@ -138,6 +140,8 @@ pub struct Trainer<S: RunSpec> {
     pub solver: Mccfr<S::Game>,
     dir: PathBuf,
     sessions: Vec<Session>,
+    /// With Pluribus's memory layout: the run's snapshots.
+    snapshots: Option<Snapshots>,
 }
 
 /// A heads-up run.
@@ -290,13 +294,32 @@ impl<S: RunSpec> Trainer<S> {
                 return Err(mismatch());
             }
         }
+        let dense = spec.training().dense;
+        if let Some(d) = dense {
+            d.check().map_err(bad)?;
+        }
         fs::write(&spec_path, spec_json(&spec))?;
         let game = spec.build(buckets.clone())?;
-        let mut solver = match Mccfr::resume(game, Self::checkpoint_path(dir)) {
+        let layout = match dense {
+            Some(_) => Some(game.dense_layout().ok_or_else(|| {
+                bad("the dense layout (`training.dense`) is for table runs only".into())
+            })?),
+            None => None,
+        };
+        let path = Self::checkpoint_path(dir);
+        let resumed = match &layout {
+            Some(layout) => Mccfr::resume_dense(game, layout.clone(), &path),
+            None => Mccfr::resume(game, &path),
+        };
+        let mut solver = match resumed {
             Ok(solver) => solver,
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
                 let game = spec.build(buckets.clone())?;
-                Mccfr::new(game, spec.training().mccfr_config())
+                let cfg = spec.training().mccfr_config();
+                match layout {
+                    Some(layout) => Mccfr::dense(game, cfg, layout),
+                    None => Mccfr::new(game, cfg),
+                }
             }
             Err(e) => return Err(e),
         };
@@ -319,6 +342,7 @@ impl<S: RunSpec> Trainer<S> {
             solver,
             dir: dir.to_path_buf(),
             sessions,
+            snapshots: dense.map(|d| Snapshots::new(d, dir)),
         })
     }
 
@@ -335,9 +359,16 @@ impl<S: RunSpec> Trainer<S> {
         self.sessions.iter().map(|s| s.seconds).sum()
     }
 
+    /// The run's snapshots, with Pluribus's memory layout.
+    pub fn snapshots(&self) -> Option<&Snapshots> {
+        self.snapshots.as_ref()
+    }
+
     /// Trains until `until` iterations in all, saving every `every_minutes` if given and at
     /// the end, and appends the session to `log.jsonl`. A SIGTERM (once
-    /// `cfr::signal::watch_sigterm` is on) saves and returns early with `stopped` set.
+    /// `cfr::signal::watch_sigterm` is on) saves and returns early with `stopped` set. With
+    /// Pluribus's memory layout it also saves at each snapshot on the way and writes the
+    /// snapshot's file ([`Snapshots::train`]).
     pub fn train(&mut self, until: u64, every_minutes: Option<f64>) -> io::Result<Session> {
         let mut saves = Checkpoints::new(Self::checkpoint_path(&self.dir));
         if let Some(m) = every_minutes {
@@ -346,7 +377,16 @@ impl<S: RunSpec> Trainer<S> {
         let from = self.solver.iterations();
         let nodes_before = self.solver.nodes_touched();
         let start = Instant::now();
-        let report = self.solver.train(until, Some(&saves))?;
+        let report = match &self.snapshots {
+            Some(snapshots) => {
+                let (spec, tables) = (&self.spec, self.buckets.info().clone());
+                let seconds = self.sessions.iter().map(|s| s.seconds).sum::<f64>();
+                snapshots.train(&mut self.solver, until, Some(&saves), |s| {
+                    spec.export(s, tables.clone(), seconds)
+                })?
+            }
+            None => self.solver.train(until, Some(&saves))?,
+        };
         let seconds = start.elapsed().as_secs_f64();
         let done = self.solver.iterations() - from;
         let save_seconds = report.longest_save.as_secs_f64() * report.saves as f64;
@@ -384,11 +424,20 @@ impl<S: RunSpec> Trainer<S> {
     }
 
     /// The average strategy as a strategy file, with each information set's visit weight.
-    pub fn export(&self) -> Export {
-        self.spec.export(
-            &self.solver,
-            self.buckets.info().clone(),
-            self.train_seconds(),
-        )
+    /// With Pluribus's memory layout: the average preflop, the average of the snapshots so
+    /// far after the flop ([`Snapshots::average`]); a snapshot due now and missing is
+    /// written first.
+    pub fn export(&self) -> io::Result<Export> {
+        let make = |s: &Mccfr<S::Game>| {
+            self.spec
+                .export(s, self.buckets.info().clone(), self.train_seconds())
+        };
+        match &self.snapshots {
+            Some(snapshots) => {
+                snapshots.catch_up(&self.solver, make)?;
+                snapshots.average(self.solver.game(), make(&self.solver))
+            }
+            None => Ok(make(&self.solver)),
+        }
     }
 }

@@ -14,7 +14,9 @@
 //!   exploitability for games small enough to walk.
 //!
 //! Regrets and strategy sums live in flat per-action arrays found through an
-//! index of information set keys; tree walks reuse per-depth buffers, so a
+//! index of information set keys, or laid out by a game that numbers its keys
+//! densely ([`DenseLayout`], Pluribus's layout: no index, strategy sums only
+//! where an average is kept); tree walks reuse per-depth buffers, so a
 //! warmed-up iteration allocates nothing. On Linux the big arrays are marked
 //! for transparent huge pages ([`huge_pages`]). Sampling uses this crate's own
 //! seeded [`Rng`], so on one thread a seed always reproduces the same run.
@@ -22,6 +24,7 @@
 pub mod batched;
 pub mod cfr;
 pub mod checkpoint;
+pub mod dense;
 pub mod eval;
 pub mod game;
 pub mod huge_pages;
@@ -37,6 +40,7 @@ pub mod table;
 pub use crate::batched::{BatchConfig, BatchedMccfr};
 pub use crate::cfr::{Cfr, Variant};
 pub use crate::checkpoint::{Checkpoints, Stop, TrainReport};
+pub use crate::dense::{DenseGroup, DenseLayout};
 pub use crate::eval::{best_response_value, expected_values, exploitability, nash_conv};
 pub use crate::game::{child, Action, Game, InfoKey, Node};
 pub use crate::mccfr::{
