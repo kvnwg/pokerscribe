@@ -733,6 +733,7 @@ to G3; no gate measures one row alone.
 | Search menus from the ladder, at most 2,000 decision points, so bigger subgames get fewer sizes (1.4) | time, memory | unknown | no gate alone | to Kevin |
 | The multiway flop stops at the turn's card or after the second raise, its leaves valued by rollouts of four continuations (1.4) | time | unknown (Pluribus's design) | no gate alone | to Kevin |
 | Later rounds of a multiway subgame by the 200 buckets, not exact hands (Pluribus had 500); five or six players on the turn stop at the river's card (1.2, 1.4) | time, memory | unknown | no gate alone | to Kevin |
+| P2's budget rule on turns and flops is only (a), the strategy's change between doublings at most 0.08; rivers also need (b), NashConv at most 2% of the pot (3.1) | time | unknown, possibly large: on a three-way river (R1, 200 hands) (a) is met at 262,144 iterations, where NashConv is still 23% of the pot, and (b) needs about 6M; on three-way turns (T1) (a) is met at 131,072 to 262,144 iterations (2 to 4 s on 4 threads here), so turn and flop solves may be played far from converged | the turns' exact NashConv by doubling, measured here at $0 next (2 Dec 2026; the figures go in this folder) | to Kevin |
 | Smaller ones: hands under 0.001 of a range's top weight left out (Phase 7's rule, part of its +20.9); folded players' cards ignored (Pluribus) | time | unmeasured, believed under 1 bb/100 | no gate alone | to Kevin |
 
 **2. The free small version.** Before C1, here at $0, on S10's dry-run files: the small

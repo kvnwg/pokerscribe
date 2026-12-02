@@ -5326,7 +5326,8 @@ measurement.
 **Kevin's quality safeguards** (his rule of 1 Dec 2026, added as the plan's section 8 on 2 Dec):
 the trade-offs with their estimated costs, the ones he hasn't decided going to him before C1
 (the ladder's menus, the multiway flop's depth and rollouts, later rounds by buckets, the
-smaller ones), all of unknown cost; a free small version here before C1, on the dry run's
+smaller ones, and P2's weak rule for turns and flops: on a three-way river its rule (a) is met
+at 262,144 iterations, where NashConv is still 23% of the pot), all of unknown cost; a free small version here before C1, on the dry run's
 files: the seven tuning tables, G1's and G3's shapes, the off-tree shares, stopping if Mark 4
 loses clearly; each condition's opponents and off-menu bets (only G2 and G3 meet bets off the
 menu, and nothing measures an opponent searching for the best off-menu sizes); an independent
