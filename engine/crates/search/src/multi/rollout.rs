@@ -25,6 +25,17 @@ pub trait Rollout: Send + Sync {
     /// draws from `rng`. Returns what each seat won or lost over the whole hand (`nlhe`'s
     /// payouts).
     fn play(&self, state: State, choices: &[u8; MAX_PLAYERS], rng: &mut Rng) -> [i64; MAX_PLAYERS];
+
+    /// [`Rollout::play`], and the states it walked: its work, which a solve's work cap
+    /// counts (plan 2.3). One a rollout unless the rollout counts them.
+    fn play_counted(
+        &self,
+        state: State,
+        choices: &[u8; MAX_PLAYERS],
+        rng: &mut Rng,
+    ) -> ([i64; MAX_PLAYERS], u64) {
+        (self.play(state, choices, rng), 1)
+    }
 }
 
 /// A rollout through an `lbr::Strategy` (Mark 3 at the table): each action drawn from the
@@ -64,15 +75,22 @@ pub fn biased_probs(probs: &ActionProbs, choice: u8, out: &mut Vec<f64>) {
 }
 
 impl<S: Strategy + Send + ?Sized> Rollout for StrategyRollout<S> {
-    fn play(
+    fn play(&self, state: State, choices: &[u8; MAX_PLAYERS], rng: &mut Rng) -> [i64; MAX_PLAYERS] {
+        self.play_counted(state, choices, rng).0
+    }
+
+    /// The states walked: every decision the strategy is asked about, and the end.
+    fn play_counted(
         &self,
         mut state: State,
         choices: &[u8; MAX_PLAYERS],
         rng: &mut Rng,
-    ) -> [i64; MAX_PLAYERS] {
+    ) -> ([i64; MAX_PLAYERS], u64) {
         let mut probs = ActionProbs::new();
         let mut weights = Vec::new();
+        let mut states = 1;
         while let Some(seat) = state.current_player() {
+            states += 1;
             probs.clear();
             self.strategy.action_probs(
                 &PublicState::new(&state),
@@ -84,6 +102,7 @@ impl<S: Strategy + Send + ?Sized> Rollout for StrategyRollout<S> {
             let action = probs.as_slice()[i].0;
             state.apply(action).expect("a strategy's actions are legal");
         }
-        state.payouts(&EvalRanker).expect("the hand is over")
+        let paid = state.payouts(&EvalRanker).expect("the hand is over");
+        (paid, states)
     }
 }

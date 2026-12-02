@@ -25,3 +25,7 @@ valuenet = { path = "../valuenet" }
 [[bin]]
 name = "search"
 path = "src/bin/search.rs"
+
+[dev-dependencies]
+# The hidden-information test's LBR6 path (tests/hidden_info.rs).
+lbr6 = { path = "../lbr6" }

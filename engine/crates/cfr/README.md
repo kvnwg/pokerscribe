@@ -215,6 +215,10 @@ depends only on the game, the seed and the batch size, never on the threads or t
   (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
   flat throughout; the default is linear throughout). No pruning.
 - `current(key)` and `average(key)` read one information set (uniform where never met).
+- `run_batches_while(iterations, go_on)` asks `go_on` before each batch, with the game, the
+  iterations and the nodes touched so far; `false` ends the run there. The threads wait
+  between batches, so a stopped run is the same to the bit as a run of the iterations it
+  reached (`search::multi`'s work cap and clock guard, Phase 8b's 10 s limit).
 
 The price is a lag: an iteration doesn't see the rest of its batch. It is at its worst where
 every information set is met at every iteration (`cargo run --release -p cfr --example batched`,

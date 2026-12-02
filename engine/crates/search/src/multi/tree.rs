@@ -88,6 +88,8 @@ struct Build<'a> {
     extras: &'a [Extra],
     depth: DepthRule,
     root_street: Street,
+    /// The build stops once it has more decision points than this.
+    cap: usize,
 }
 
 /// A decision's action and the node it leads to.
@@ -102,6 +104,8 @@ struct MultiEdge {
 #[derive(Clone, Debug)]
 pub struct MultiTree {
     nodes: Vec<MultiNode>,
+    /// Each node's parent (`u32::MAX` for the root).
+    parents: Vec<u32>,
     edges: Vec<MultiEdge>,
     endings: Vec<Ending>,
     /// Each leaf's choosers: the seats in the hand there with chips, a bit per seat.
@@ -114,6 +118,8 @@ pub struct MultiTree {
     /// The seats that decide somewhere in the tree, a bit per seat.
     deciders: u8,
     decisions: usize,
+    /// A capped build went past its cap (the tree is then incomplete and dropped).
+    over: bool,
 }
 
 impl MultiTree {
@@ -126,6 +132,19 @@ impl MultiTree {
         extras: &[Extra],
         depth: DepthRule,
     ) -> MultiTree {
+        MultiTree::build_capped(start, menus, extras, depth, usize::MAX)
+            .expect("an uncapped build is whole")
+    }
+
+    /// [`MultiTree::build`], or `None` as soon as the tree has more than `cap` decision
+    /// points (so a wide menu is never built whole just to be counted: the ladder's way).
+    pub fn build_capped(
+        start: &State,
+        menus: &dyn Offers,
+        extras: &[Extra],
+        depth: DepthRule,
+        cap: usize,
+    ) -> Option<MultiTree> {
         assert!(
             !start.is_terminal() && start.current_player().is_some(),
             "a subgame starts at a decision"
@@ -134,6 +153,7 @@ impl MultiTree {
         root_committed[..start.num_players()].copy_from_slice(start.committed());
         let mut tree = MultiTree {
             nodes: Vec::new(),
+            parents: Vec::new(),
             edges: Vec::new(),
             endings: Vec::new(),
             leaves: Vec::new(),
@@ -142,6 +162,7 @@ impl MultiTree {
             holders: start.active_mask(),
             deciders: 0,
             decisions: 0,
+            over: false,
         };
         let mut scratch = Vec::new();
         let known = start.street().board_len();
@@ -150,9 +171,17 @@ impl MultiTree {
             extras,
             depth,
             root_street: start.street(),
+            cap,
         };
-        tree.grow(start.clone(), known, &mut Vec::new(), &build, &mut scratch);
-        tree
+        tree.grow(
+            start.clone(),
+            u32::MAX,
+            known,
+            &mut Vec::new(),
+            &build,
+            &mut scratch,
+        );
+        (!tree.over).then_some(tree)
     }
 
     /// Adds the node of `state` (with `known` board cards dealt before it) and its subtree;
@@ -160,12 +189,17 @@ impl MultiTree {
     fn grow(
         &mut self,
         state: State,
+        parent: u32,
         known: usize,
         path: &mut Vec<Action>,
         b: &Build<'_>,
         scratch: &mut Vec<Action>,
     ) -> u32 {
         let id = self.nodes.len() as u32;
+        if self.over {
+            return id;
+        }
+        self.parents.push(parent);
         let contenders = state.active_mask();
         let needed = if state.is_terminal() {
             if contenders.count_ones() == 1 {
@@ -201,7 +235,7 @@ impl MultiTree {
                 Street::River
             };
             self.push(Kind::Chance, 0, street, 0, 0, state.clone());
-            let child = self.grow(state, known + 1, path, b, scratch);
+            let child = self.grow(state, id, known + 1, path, b, scratch);
             self.nodes[id as usize].first = child;
             return id;
         }
@@ -246,11 +280,15 @@ impl MultiTree {
         );
         self.deciders |= 1 << seat;
         self.decisions += 1;
+        if self.decisions > b.cap {
+            self.over = true;
+            return id;
+        }
         for (i, &a) in actions.iter().enumerate() {
             let mut next = state.clone();
             next.apply(a).expect("menu and extra actions are legal");
             path.push(a);
-            let child = self.grow(next, known, path, b, scratch);
+            let child = self.grow(next, id, known, path, b, scratch);
             path.pop();
             self.edges[first as usize + i].child = child;
         }
@@ -391,6 +429,47 @@ impl MultiTree {
                 0.0
             }
         })
+    }
+
+    /// The tree's actions from the root to node `id` (the decisions' actions; a chance
+    /// node's card is not one).
+    pub fn path(&self, id: u32) -> Vec<Action> {
+        let mut path = Vec::new();
+        let mut at = id;
+        while at != 0 {
+            let parent = self.parents[at as usize];
+            if self.nodes[parent as usize].kind == Kind::Decision {
+                let i = (0..self.num_actions(parent))
+                    .find(|&i| self.child(parent, i) == at)
+                    .expect("a child of its parent");
+                path.push(self.action(parent, i));
+            }
+            at = parent;
+        }
+        path.reverse();
+        path
+    }
+
+    /// The node the tree's own `path` (as [`MultiTree::path`] gives it) leads to, past any
+    /// card dealt after its last action: every action matched exactly, no raise read as
+    /// another.
+    pub fn node_at(&self, path: &[Action]) -> Option<u32> {
+        let mut at = 0u32;
+        let past_cards = |mut at: u32| {
+            while self.node(at).kind == Kind::Chance {
+                at = self.chance_child(at);
+            }
+            at
+        };
+        for &a in path {
+            at = past_cards(at);
+            if self.node(at).kind != Kind::Decision {
+                return None;
+            }
+            let i = self.actions(at).position(|b| b == a)?;
+            at = self.child(at, i);
+        }
+        Some(past_cards(at))
     }
 
     /// The node the round's real `actions` from the root lead to, a raise read as the

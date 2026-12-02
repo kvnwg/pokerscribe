@@ -1,0 +1,112 @@
+{
+  "cost": "lab",
+  "file": "LAB/lab16/strategy-16000000.bps",
+  "load": "Map",
+  "peak_resident_bytes": 356483072,
+  "per_lookup": [],
+  "results": [
+    {
+      "a6": {
+        "bb_per_100": 284.00111723017045,
+        "se": 88.0640463874522
+      },
+      "all_in_equity": {
+        "bb_per_100": 318.80643910660655,
+        "se": 134.6485007127676
+      },
+      "by_players_at_flop": [
+        {
+          "bb_per_100_in_these": 205.01293103448276,
+          "contribution": {
+            "bb_per_100": 132.11944444444444,
+            "se": 14.225466812063992
+          },
+          "hands": 232,
+          "players": 0
+        },
+        {
+          "bb_per_100_in_these": 280.5038083538083,
+          "contribution": {
+            "bb_per_100": 77.1385472972973,
+            "se": 83.07203338442328
+          },
+          "hands": 99,
+          "players": 2
+        },
+        {
+          "bb_per_100_in_these": 2091.345276145711,
+          "contribution": {
+            "bb_per_100": 133.61372597597597,
+            "se": 100.76252509889655
+          },
+          "hands": 23,
+          "players": 3
+        },
+        {
+          "bb_per_100_in_these": -1290.78,
+          "contribution": {
+            "bb_per_100": -10.756499999999999,
+            "se": 10.477695844199086
+          },
+          "hands": 3,
+          "players": 4
+        },
+        {
+          "bb_per_100_in_these": -1597.0534333333333,
+          "contribution": {
+            "bb_per_100": -13.30877861111111,
+            "se": 13.976148278588738
+          },
+          "hands": 3,
+          "players": 5
+        }
+      ],
+      "cost": "lab",
+      "deals": 60,
+      "hands": 360,
+      "hands_per_second_per_thread": 12.554632635189277,
+      "lookups_per_hand_by_board_len_0_3_4_5": null,
+      "seconds": 28.674674159,
+      "settings": "wide-t",
+      "stats": {
+        "by_opponents": [
+          0,
+          236,
+          108,
+          72,
+          86,
+          70
+        ],
+        "chosen_value": 195755.967,
+        "decisions": [
+          398,
+          97,
+          40,
+          37
+        ],
+        "folds": 47,
+        "local": [
+          398,
+          97,
+          40,
+          37
+        ],
+        "local_ms_by_opponents": [
+          0.0,
+          1.6833299237288135,
+          16.883211092592592,
+          41.166437430555554,
+          92.41980626744186,
+          220.70696731428572
+        ],
+        "local_seconds": 28.582227206000002,
+        "passive": 113,
+        "questions": 30437,
+        "raises": 412,
+        "unexplained": 0
+      },
+      "threads": 1
+    }
+  ],
+  "setup_seconds": 2.661278171
+}

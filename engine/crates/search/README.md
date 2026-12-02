@@ -180,6 +180,25 @@ ones with nothing to correct: a table pot solves bit for bit as the heads-up pot
 size, stacks and ranges (`tests/table_pot.rs`). Heads-up play is unchanged (Phase 9's
 fingerprint of decisions holds).
 
+**Leaf tables for a table's pots of two** (Phase 8b, build S2, `table_leaf.rs`). The leaf
+build takes any `leaf::LeafGame`: the heads-up blueprint (its build unchanged), or
+`table_leaf::TableLeaves`, a table blueprint's pots of two. Its leaves are the table tree's
+turn starts with exactly two seats in (keyed by their table node, which `TableBlueprint`'s
+`decision_point` returns there, so the flop solve at a table finds them as it finds the
+heads-up ones); turn starts with three or more in have none (the multiway search, S3, values
+those by rollouts). A value is the share of the pot (the folded seats' chips in it) of the
+player out of position, in the big blind's place: a cell is `[out of position][in position]`
+and a lane `4 x in position + out of position`, as the flop solve reads them. Each leaf's
+subtree is copied once into a compact form (the table node, the street, which of the two acts,
+the actions' kinds, and at each end the out-of-position player's net chips for each showdown
+result, paid by `abstract_game::winnings` as `nlhe` pays them, side pots included); the
+subtrees never share a node, so together they are at most the table tree. `search leaf` and the
+cloud job read the strategy file's header and build either kind; for a table file the job first
+says how many leaves have tables (a line without `iterations`, which the trainer contract's
+progress reading skips). A table's pots of two are built without a rake only: the six-max game
+has none yet, so a build at a rake (or from a table blueprint trained at one) is refused
+(`LeafGame::payoffs`); the heads-up build takes Phase 10's rake as before.
+
 ### River and turn (`solve.rs`)
 
 The tree is turned into a `subgame` spot with the real pot, stacks and bets and the two ranges,
@@ -612,9 +631,10 @@ build S1), not yet an agent:
 Phase 8b's plan (`docs/research/runs/phase8b/`, section 1.4) solves a pot of three or more
 players at the table with Pluribus's search: external-sampling Monte Carlo CFR with Linear
 weighting, in batches so a solve is the same on any number of threads (`cfr::BatchedMccfr`,
-the cfr crate's README). Pieces S3b and S3c are here: subgames that run to the end of the hand,
-and subgames cut by the depth rule with the leaves' continuations and rollouts. The ladder of
-menus, frozen own actions and re-solving come next.
+the cfr crate's README). Pieces S3b to S3d and S3f are here: subgames that run to the end of
+the hand; subgames cut by the depth rule with the leaves' continuations and rollouts; the
+ladder of menus, the searcher's frozen decisions, re-solving after an off-tree action and the
+ranges between rounds; and the 10 s limit's bound on a solve.
 
 - **The tree** (`multi/tree.rs`, `MultiTree::build`): from the real state at a round's start,
   over real `nlhe` states, any menu (`abstract_game::Offers`: the blueprint's or a search menu)
@@ -688,6 +708,81 @@ four-seat table blueprint, at each of 19 leaves at the river's card, two random 
 2,000 rollouts each against the exact expectation (every river card and every action of the
 biased strategy): 90 of 90 seat values within 3 standard errors, the largest gap 2.50. The full
 Q3 (200 leaves, 10,000 rollouts each) is the dry run's (S10).
+
+**The ladder** (S3d: `multi/ladder.rs`, `ladder`, `choose`; the plan's 1.4). Each round has a
+fixed ladder of search menus, widest first; a list gives the sizes of the round's first bet,
+its first raise and so on, as shares of the pot after calling, and past the list only all in:
+
+| Round | Rungs, widest first |
+| --- | --- |
+| Flop | F1: 0.33, 0.5, 1, all in / 0.75, all in |
+| Turn | T1: turn 0.33, 0.66, 1, all in / 0.75, all in / all in, river 0.75, all in / all in; T2: turn 0.33, 0.66, 1, all in / all in, river as T1; T3: turn 0.66, all in / all in, river as T1; T4: turn as T3, river all in only |
+| River | R1: 0.33, 0.66, 1, all in / 0.75, all in / all in; R2: 0.66, 1, all in / all in; R3: 0.66, all in / all in |
+
+`choose` takes the widest rung whose tree on the real state (with the round's off-menu actions
+and the depth rule's leaves) has at most 2,000 decision points (`MAX_DECISIONS`;
+`MultiTree::build_capped` stops building a rung once it passes the cap), else the narrowest
+(`fits` false). A round keeps that rung when it is solved again. The engine counts the plan's
+subgames (`docs/research/runs/phase8b/subgame_sizes.txt`) exactly: the flop's F1 (39, 116, 305
+and 750 decision points for 3 to 6 players), the turn to the river's card on every rung (three
+players 300, 102, 42 and 42; four 1,856, 488, 184 and 184; five 6,880, 2,030, 730 and 730, with
+the plan's leaves too) and the river (three 168, 72 and 42; four 688, 336 and 184; five 2,030,
+1,380 and 730; six 7,788, 5,256 and 2,724). A turn subgame to the end of the hand is smaller
+than the plan's count, which gave every river a whole river tree at three times the turn's pot:
+on the real tree a river after turn bets has fewer players or fewer chips behind. After a flop
+bet of 4 big blinds called by all, three players' T1 has 1,260 decision points (the plan's
+4,122) and four players' T3 1,704 (the plan's 5,520), so the rule picks T1 for three players
+and T3 for four, a rung wider than the plan expected (T2 and T4). Five players on the turn get
+T3 (730; T2 is 2,030), and the rivers R1, R1, R2 and, for six, R3 though it doesn't fit
+(2,724), all as the plan.
+
+**Frozen decisions** (`Frozen` in `multi/game.rs`, `MultiSpot::frozen`; the plan's 1.5 and
+1.6). The searcher's decisions earlier in the round are frozen in later solves to the strategy
+it played them with, for every hand: a `Frozen` is the decision's path from the root, its
+actions, and a probability for each action and each of the 1,326 hands (`MultiSolve::freeze`
+makes one from a solve). In the game a frozen decision is a chance node that draws the action
+from the acting hand's row, so nobody learns there. Inside each of the actor's later
+information sets this only scales its regrets by one constant (the frozen probability of its
+own line), which regret matching ignores, and the average strategy is weighted by the actor's
+own reach as it should be. `MultiSolve::strategy` gives the frozen row at a frozen decision,
+and the exact walk follows it there with no best response (the seat played it already). A
+frozen decision must be the tree's, have a probability for each action and hand and be frozen
+once; an action the decision doesn't have may be listed only with probability 0 everywhere.
+A hand whose row is all zero draws uniformly (it has no weight in the range).
+
+**Re-solving** (`extras_for`, the plan's 1.6). A real action within `street::tolerance` of one
+in the round's tree (1% of the pot after calling, at least 2 chips) reuses the solve
+(`MultiTree::walk`). An action that isn't in the tree is added where it was made (`extras_for`
+returns the round's extras with it, Phase 7's way), and the round is solved again from its
+start with the same menus and the searcher's decisions so far frozen (`freeze` on the last
+solve's nodes): the searcher's strategy at those decisions stays what it was, bit for bit.
+
+**Ranges between rounds** (`MultiSolve::ranges_after`, the plan's 1.5). The next round's root
+ranges are the current root's times the last solve's strategy (frozen or average) at each
+action taken in the round, for every seat; a range that would have no weight left is kept as
+it was. The walk covers the root's round only: an action past a leaf or a card is `Err(k)`.
+
+**The limit** (S3f: `MultiBound`, `MultiSolve::run_bounded`; the plan's 2.3, Kevin's 10 s a
+decision). A bounded run does whole batches until its iterations are done or one of two
+stops comes first, checked between batches while the threads wait
+(`cfr::BatchedMccfr::run_batches_while`):
+
+- **The work cap** (`work`): no batch starts once the run's work has reached it. The work
+  (`MultiSolve::work`) is the states the solver's walks visited (`cfr`'s nodes touched) plus
+  the states the rollouts walked (`Rollout::play_counted`: for `StrategyRollout` each decision
+  it asked the strategy about and the end; one a rollout for a rollout that doesn't count).
+  It is counted, not timed, so a capped run is the same to the bit on any number of threads
+  and any machine, and stops at the first batch that reaches the cap.
+- **The clock guard** (`deadline`): no batch starts unless three batches at the run's mean
+  pace so far end before the deadline (the two-player solves' rule, S4c), and none after it.
+  This one depends on the machine; the plan uses it only where a decision has the threads to
+  itself.
+- **The minimum** (`min_iterations`, 4,096 for a multiway solve): `MultiRun::playable` is
+  false for a run the cap or the clock stopped under it, and Mark 3 then plays the decision.
+  A run that did its iterations is playable whatever the minimum: its budget is the caller's.
+
+`MultiRun` reports the iterations reached, the run's work, the stop (`Done`, `Work` or
+`Clock`) and the seconds. A run nothing stops is `MultiSolve::run`'s to the bit.
 
 ## Settings
 
@@ -800,6 +895,15 @@ method.
   as written, and held in f16 every value is the rounded one (and not saved).
 - `src/leaf_job.rs`: a part damaged on the disk after it was written stops the table file (and
   leaves no half-written file); a table file with a byte too many is refused.
+- `tests/table_leaf.rs` (Phase 8b, S2): on a table of four at 20 big blinds, the leaves are
+  the turn starts with two seats in, found again from the real betting, with their seats,
+  chips in and pot; each leaf's walk gives in all 16 lanes what an independent expectation over
+  the real game gives (`nlhe`'s payouts, the stored strategy by real buckets, the lanes' biases
+  by position), at every leaf on several deals; the build in parts is the reference bit for
+  bit; a raked build is refused; a flop solve at a table values every leaf from these tables
+  (none by equity), and the tables change its strategy. In `tests/cloud_job.rs` (ignored, needs built bucket tables): a
+  table strategy file's tables through the cloud job and `search leaf`, the same bit for bit
+  as a build in one piece.
 - `tests/table_pot.rs` (Phase 8b, S2): the pot's two seats at a table (out of position first,
   the small blind between the blinds, heads-up the big blind) and a pot of three refused; a
   six-max pot with both blinds' chips dead solves on the flop (leaves by equity), the turn and
@@ -976,6 +1080,37 @@ method.
   changes on purpose fails them: the bias on the wrong kind, the earlier picks in a pick's
   key, the chips put in before the root left out of a rollout's payoff, and made-up cards for
   the holders in a rollout.
+- `tests/multi_limit.rs` (the limit, S3f), on a three-way flop with leaves and rollouts: a
+  bounded run that nothing stops (no bound, or a cap and a deadline far away) is a plain run to
+  the bit on 1 and 3 threads, and two bounded runs add up to one; the work is the solver's
+  nodes touched plus the rollouts' states, the same on 1 and 3 threads; `StrategyRollout`'s
+  count is one state for each decision it walked and the end, with the same payouts and draws
+  as `play`, and a rollout that doesn't count counts one; a cap of half a run's work stops at
+  the first batch that reaches it (the batch before is under it), the same to the bit as a
+  plain run of those iterations and on 1, 2 and 3 threads; a cap of one state stops after a
+  batch and of none before any, under the minimum not playable, and a run that does its
+  iterations is playable under it; a deadline already passed starts no batch, and a budget far
+  past a deadline 0.1 s away is stopped by the clock near it.
+- `tests/multi_resolve.rs` (the ladder and re-solving, S3d): the ladder is the plan's, every rung
+  holding Mark 3's sizes where its round starts; the engine's counts equal
+  `subgame_sizes.txt`'s (above); the widest rung that fits is chosen at seven spots (every
+  wider rung over the cap, the capped build the whole tree); every decision is found by its
+  path, across the river's card; a frozen decision draws each hand's action from its row, has
+  no information set, solves the same on 2 and 3 threads, takes its actions in any order, and
+  is refused when it isn't the tree's, has the wrong number of probabilities, is frozen twice
+  or plays an action the decision doesn't have; the ranges after a frozen check drop exactly
+  the hands that bet, and a range with no weight left is kept; in release builds, a
+  two-player river with the first check frozen for every hand solves to the values of the
+  subgame after the check (within 1% of the pot at 1M iterations, the actor's best response
+  too); an off-tree half-pot bet on a three-way river is added after the check and the round
+  solved again with the check frozen (the root's strategy the same bit for bit), the ranges
+  after it being the check's and the new solve's bet; and a flop round's ranges follow its
+  solve through a leaf. Each of twelve changes on purpose fails them: a frozen decision
+  played as a player's, a best response at a frozen decision, no zero-weight rule, the ladder
+  narrowest first, the frozen row of the wrong seat, a path stopping at a card, the frozen
+  list ignored, the ranges multiplied by the first action's probability, a decision frozen
+  twice, a missing action played, the frozen probabilities matched by position and not by
+  action, and no size check.
 
 ## Layout
 
@@ -992,6 +1127,8 @@ method.
   (`LeafTables::node`) or a lane at a time (`leaf::Lane`, the preflop solver's reads); or
   memory-mapped, read lane by lane from the file (`LeafTables::open_as`).
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
+- `src/table_leaf.rs`: a table blueprint's pots of two as a game the leaf tables are built for
+  (Phase 8b).
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
@@ -1009,8 +1146,9 @@ method.
 - `src/valuedata.rs`: Phase 9's data job (the harvest, the states, the labels, the manifest).
 - `src/netdata.rs`: the trainer's arrays, a network's values at flop-end states, and O1.
 - `src/multi/`: the multiway solver (Phase 8b): the tree and the depth rule (`tree.rs`), the
-  subgame as a `cfr::Game` (`game.rs`), exact values and NashConv on river subgames
-  (`exact.rs`), rollouts from the leaves (`rollout.rs`).
+  subgame as a `cfr::Game` with frozen decisions (`game.rs`), exact values and NashConv on
+  river subgames (`exact.rs`), rollouts from the leaves (`rollout.rs`), the ladder and the
+  rung choice (`ladder.rs`), the solve, re-solving and the ranges after a round (`mod.rs`).
 - `examples/multi_river.rs`: the multiway solver's convergence on a river, as above.
 - `src/bin/search.rs`: the command line.
 - `examples/leaf_layout.rs`: the flop solve's cost and a fingerprint of its result (the same
