@@ -192,22 +192,23 @@ one, and a test checks it).
 
 ## Machines, quota and timing
 
-The project's quota is 72 vCPUs. Phase 8's gate part 2 used 64 until it ended (1 Dec 2026,
-20:30 UTC; its machine and disk are deleted); Phase 9 Stage 1 has 64 now; the Phase 7 Slumbot
-run uses 8 until about 8 AM EST on 2 Dec. **The order** (Kevin, 2 Dec 2026, relayed by Manager
-Fred), one at a time, each on Manager Fred's launch message: once the Slumbot machine is gone,
-the variance run (64 vCPUs, `../variance/LAUNCH_CLOUD.md`), then Check 1, then Check 2. A check
-may run beside Stage 1 (64 + 8 = 72), never beside the variance run or the other check: the
-variance brief and Stage 1's (`../phase9/LAUNCH_STAGE1.md`) stop on any machine they don't name.
+The project's quota is 136 vCPUs (Kevin, 2 Dec 2026; 72 before). Phase 8's gate part 2 used 64
+until it ended (1 Dec 2026, 20:30 UTC; its machine and disk are deleted); Phase 9 Stage 1 has 64
+now; the Phase 7 Slumbot run uses 8 until about 8 AM EST on 2 Dec. **The order** (Kevin, relayed
+by Manager Fred), each on Manager Fred's launch message, **gated by the quota check**: the
+variance run first (64 vCPUs, `../variance/LAUNCH_CLOUD.md`, beside Stage 1 and Slumbot), then
+Check 1 as soon as there is room (the Slumbot machine gone, or the variance run ended), then
+Check 2 once Check 1 has launched, beside it if there is room. The variance run launches before
+any check, so its brief (which stops on a machine it doesn't name) never meets one.
 
 - c4a-standard-8 (8 vCPUs, 32 GB), Spot, $0.2415 an hour all in by `tools/cloud`'s count
   (the machine about $0.2138, worked out from the Spot prices of c4a-highcpu-64 and
   c4a-highmem-8; the IP; a 100 GB Hyperdisk Balanced at 400 MiB/s).
 - Memory: BR6's `respond` peaked at 24.0 GB in part 1; the job refuses a machine under 26 GB
   (`memory.need_gb`), and `TRAINER_MEMORY_GB` is 26 (at most 0.9 times 32).
-- Two checks at once would need 16 vCPUs; smaller machines don't hold BR6 (c4a-standard-4 has
-  16 GB) or cost more (two c4a-highmem-4 at $0.17 an hour each, twice as long: Check 2 would
-  pass $3).
+- Both checks at once take 16 vCPUs, which the quota of 136 allows once there is room; smaller
+  machines don't hold BR6 (c4a-standard-4 has 16 GB) or cost more (two c4a-highmem-4 at $0.17 an
+  hour each, twice as long: Check 2 would pass $3).
 
 ## Cost
 

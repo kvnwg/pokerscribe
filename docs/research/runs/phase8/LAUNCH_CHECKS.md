@@ -10,12 +10,13 @@ central estimate, already in its settings example.
 The plan is `CHECKS.md` in this folder (the pre-registration); the job is
 `tools/phase8_checks/job.py` (its docstring has every step). Where they differ from this brief,
 the brief wins (it never raises a cap). Kevin approved both checks on 2 Dec 2026 (relayed by
-Manager Fred), after the free small version (`CHECKS.md`). **The order, one at a time, each on
-Manager Fred's launch message:** once the Phase 7 Slumbot machine is gone (about 8 AM EST, 2 Dec
-2026), the variance run (`../variance/LAUNCH_CLOUD.md`, 64 vCPUs), then Check 1, then Check
-2. A check may run beside Phase 9 Stage 1's machine (64 + 8 of the 72 vCPUs), never beside the
-variance run's or the other check's: the variance brief, like Stage 1's, stops on any machine it
-doesn't name. (The gate part 2 ended on 1 Dec 2026; its machine and disk are deleted.)
+Manager Fred), after the free small version (`CHECKS.md`). **The gate is the quota check**
+(step 1, `check`): the project's quota is 136 vCPUs (Kevin, 2 Dec 2026) and a check needs 8.
+**The order**, each on Manager Fred's launch message: the variance run first
+(`../variance/LAUNCH_CLOUD.md`, 64 vCPUs, beside Phase 9 Stage 1's 64 and the Slumbot run's 8),
+then Check 1 as soon as there is room (the Slumbot machine gone, or the variance run ended), then
+Check 2 once Check 1 has launched, beside it if there is room. (The gate part 2 ended on 1 Dec
+2026; its machine and disk are deleted.)
 
 ---
 
@@ -50,11 +51,13 @@ Kevin tells you which check to launch: **1** (`iterations`) or **2** (`a5`). Bel
   relaunch after the cap stops the run.
 - Nothing in a check is run again: a result that misses is not measured again with more deals,
   hands or other seeds (CHECKS.md, "Fixed once a run starts").
-- One check at a time: never launch the other while one has a machine.
+- Check 1 before Check 2: Check 2 only once Check 1 has launched, each on Manager Fred's launch
+  message and only when the quota check finds room. The two may run at once.
 - On anything unexpected, stop and ask Kevin. Don't stop, resume or delete anything he hasn't
-  asked for here. Never touch another run's machine (Phase 9 Stage 1's `ps-p9-data`, the gate
-  part 2's `ps-six-lean-1-gate2`, the Slumbot run's `ps-hu-phase7-slumbot`) or the
-  `six-lean-1`, `six-lean-1-gate1` and `six-lean-1-gate2` folders in the bucket.
+  asked for here. Never touch another run's machine (Phase 9 Stage 1's `ps-p9-data`, the
+  variance run's `ps-six-lean-1-variance`, the Slumbot run's `ps-hu-phase7-slumbot`, the other
+  check's, the gate part 2's `ps-six-lean-1-gate2`) or the `six-lean-1`, `six-lean-1-gate1` and
+  `six-lean-1-gate2` folders in the bucket.
 - A sacrifice (the summary's word for a candidate that is stronger but that BR6 beats by more)
   is never applied: it is reported to Manager Fred for Kevin.
 - Don't commit or push. Rule 4 holds: no automated play on live sites, nothing on a platform
@@ -112,25 +115,27 @@ one.
   5881958696` and `strategy-4096000000.bps 5881958700` (the sizes in the calibration's
   `stages.jsonl`; the job refuses others, and the 1,024M file must also have part 1's sha256).
   Not 0, or a size not this: stop and ask Kevin.
-- `python -m tools.cloud --settings "$S" leftovers`: only these may be listed: the bucket; Phase 9
-  Stage 1's machine `ps-p9-data` (a c4a-highcpu-64) and its disk, live or not. `(this run)` marks
-  every machine these tools made: that alone is not a stop. Write down each live machine and its
-  type. **The Slumbot machine `ps-hu-phase7-slumbot` listed: stop and tell Kevin the check waits
-  until it is gone** (the quota). The variance run's `ps-six-lean-1-variance` listed: stop and
-  tell Kevin the check waits until that run is done and cleaned up (the order above). The other
-  check's machine (`ps-six-lean-1-checks-...`) listed: stop and tell Kevin this one waits until
-  that one is done and cleaned up. The gate part 2's `ps-six-lean-1-gate2` (deleted on 1 Dec) or
-  anything else (a machine or disk with another name, two 64-core machines, a static IP, a
-  snapshot, an image): stop and ask Kevin.
+- `python -m tools.cloud --settings "$S" leftovers`: only these may be listed: the bucket, and the
+  machines and disks of runs that may be live: Phase 9 Stage 1's `ps-p9-data` (a c4a-highcpu-64),
+  the variance run's `ps-six-lean-1-variance` (a c4a-highcpu-64), the Slumbot run's
+  `ps-hu-phase7-slumbot` (a c4a-highmem-8) and, for Check 2, Check 1's
+  `ps-six-lean-1-checks-iterations` (a c4a-standard-8), each with its disk of the same name.
+  `(this run)` marks every machine these tools made: that alone is not a stop. Write down each
+  live machine and its type for the quota check. This check's own machine listed: stop and ask
+  Kevin (it was launched already). For Check 1, Check 2's machine listed: stop and ask Kevin (the
+  order). The gate part 2's `ps-six-lean-1-gate2` (deleted on 1 Dec) or anything else (a machine
+  or disk with another name, a static IP, a snapshot, an image): stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" check` must end with "all checks passed". This machine
-  needs 8 vCPUs; the limit is 72, with 64 in use while Stage 1 runs. Its quota lines must include
+  needs 8 vCPUs; the limit is 136 (Kevin, 2 Dec 2026). Its quota lines must include
   "CPUS_ALL_REGIONS has room for 8 vCPUs" and one of:
   - "C4A CPU quota in us-central1 has room for 8 vCPUs": the usage was read, live machines
     included, so it is enough.
   - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 8 vCPUs if no other C4A
     machine runs (usage not read)": N must be at least 8 plus the CPUs of every live C4A machine
-    you wrote down: 72 with Stage 1's machine, 8 with none.
-  - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the check waits.
+    you wrote down: 136 with Stage 1's and the variance run's machines live, 144 with the Slumbot
+    machine as well (more than the quota: wait).
+  - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the check waits for
+    room (the Slumbot machine gone, or the variance run ended).
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-standard-8, SPOT, a
   100 GB Hyperdisk Balanced at 3,000 IOPS and 400 MiB/s, a build-mode bundle with
   `config/checks-<kind>.json`, the pinned wheels file (one wheel, treys) and its trainer files
