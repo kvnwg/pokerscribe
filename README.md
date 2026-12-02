@@ -233,7 +233,9 @@ engine/              the Rust core (a Cargo workspace): CFR, toy games, the rule
 tools/               benchmarks, template builders, the simulator, paired comparisons,
                      the luck adjustment (luck.py), the opponents' hidden cards (hidden.py),
                      the weakness report (weakness.py), the self-test (PokerScribe reading our
-                     own demo table, checked against the truth) and fetch_reads.py (saved reads)
+                     own demo table, checked against the truth), fetch_reads.py (saved reads),
+                     the standard battery (battery.py), the seed registry (seeds.py) and the
+                     leaderboard's format (leaderboard.py)
   phh/               hand history dataset pipeline (separate from the app, see tools/phh/README.md)
   slumbot/           heads-up benchmark against Slumbot's bot API (see tools/slumbot/README.md)
   gtowizard/         heads-up benchmark against GTO Wizard AI: benchmark only, its hands are never
