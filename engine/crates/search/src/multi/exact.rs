@@ -6,7 +6,8 @@
 //! action worth the most against the others' fixed strategies; a value follows the profile
 //! everywhere. Every deal counts with its weight in the subgame's own distribution (each
 //! holder's pruned weight, the hands sharing no card), so these are the numbers of the game
-//! the solver plays.
+//! the solver plays. A frozen decision (1.6) plays its own strategy in both, the seat's
+//! best response included: the seat played it already.
 //!
 //! A hand's value at an end of the hand is a sum over the other holders' hands that it can
 //! meet, each weighted by how likely its holder is to have reached that end with it. What
@@ -201,11 +202,19 @@ impl<L: LaterHands, P: MultiPolicy + ?Sized> Exact<'_, L, P> {
                 let actor = self.holders.iter().position(|&s| s == seat).unwrap();
                 let m = tree.num_actions(node);
                 let live = &self.game.ranges()[actor].combos;
-                // The actor's probabilities, [combo][action] for its live combos.
+                // The actor's probabilities, [combo][action] for its live combos: a frozen
+                // decision's own (1.6), else the profile's.
+                let frozen = self.game.frozen(node);
                 let mut probs = vec![0.0; live.len() * m];
                 for (i, &c) in live.iter().enumerate() {
-                    self.policy
-                        .probs(node, c as usize, &mut probs[i * m..(i + 1) * m]);
+                    let row = &mut probs[i * m..(i + 1) * m];
+                    match frozen {
+                        Some(f) => {
+                            let c = c as usize;
+                            row.copy_from_slice(&f[c * m..(c + 1) * m]);
+                        }
+                        None => self.policy.probs(node, c as usize, row),
+                    }
                 }
                 if actor == k {
                     let children: Vec<Vec<f64>> = (0..m)
@@ -214,12 +223,13 @@ impl<L: LaterHands, P: MultiPolicy + ?Sized> Exact<'_, L, P> {
                     let mut out = vec![0.0; NUM_COMBOS];
                     for (i, &c) in live.iter().enumerate() {
                         let c = c as usize;
+                        // No best response at a frozen decision: the seat played it already.
                         out[c] = match mode {
-                            Mode::Best => children
+                            Mode::Best if frozen.is_none() => children
                                 .iter()
                                 .map(|v| v[c])
                                 .fold(f64::NEG_INFINITY, f64::max),
-                            Mode::Follow => (0..m).map(|a| probs[i * m + a] * children[a][c]).sum(),
+                            _ => (0..m).map(|a| probs[i * m + a] * children[a][c]).sum(),
                         };
                     }
                     out

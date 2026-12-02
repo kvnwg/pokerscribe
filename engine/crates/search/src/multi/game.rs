@@ -21,12 +21,18 @@
 //!   traverser tries all four, the others' are drawn. A chance action then seeds a rollout of
 //!   the rest of the hand (the remaining board, made-up cards for the seats folded before,
 //!   the leaf's real line dealt with them), which gives every seat's payoff.
+//! - **Frozen decisions** (1.6). The searcher's decisions earlier in the round, when the
+//!   round is solved again, keep the strategy it played them with ([`Frozen`]): such a
+//!   decision is a chance node of the game, its action drawn from that strategy for the
+//!   actor's hand. Nobody learns there. Drawing the searcher's own action (rather than
+//!   weighing every action) only scales its later regrets in an information set by a
+//!   constant, the frozen probability of its own line, which regret matching ignores.
 
 use std::sync::Arc;
 
 use abstract_game::Bucketer;
 use cfr::{Action as CfrAction, Game, InfoKey, Node, Rng};
-use nlhe::{Card, Deal, State, Street, MAX_PLAYERS};
+use nlhe::{Action, Card, Deal, State, Street, MAX_PLAYERS};
 
 use crate::cards::{card_mask, combo_cards, mix, NUM_COMBOS};
 use crate::multi::rollout::{Rollout, CONTINUATIONS};
@@ -114,6 +120,20 @@ impl DealRange {
     }
 }
 
+/// One of the searcher's decisions earlier in the round, frozen to the strategy it played
+/// it with (1.6): when the round is solved again, the seat plays this strategy there for
+/// every hand, and nobody learns there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Frozen {
+    /// The tree's actions from the root to the decision ([`MultiTree::path`]).
+    pub path: Vec<Action>,
+    /// The decision's actions.
+    pub actions: Vec<Action>,
+    /// `probs[combo * actions.len() + i]`: the probability of `actions[i]` with `combo`, for
+    /// every one of the 1,326 combos.
+    pub probs: Vec<f64>,
+}
+
 /// Why a subgame can't be set up.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MultiError(pub String);
@@ -166,6 +186,10 @@ pub struct MultiGame<L> {
     player_of: [usize; MAX_PLAYERS],
     later: L,
     rollout: Option<Arc<dyn Rollout>>,
+    /// Each node's frozen strategy (an index into `frozen_probs`), or `u32::MAX`.
+    frozen_at: Vec<u32>,
+    /// Each frozen decision's `[combo * actions + i]`, in the node's action order.
+    frozen_probs: Vec<Vec<f64>>,
 }
 
 impl<L: LaterHands> MultiGame<L> {
@@ -223,6 +247,7 @@ impl<L: LaterHands> MultiGame<L> {
         }
         let mut b = [0; 5];
         b[..board.len()].copy_from_slice(board);
+        let nodes = tree.len();
         let game = MultiGame {
             tree,
             board: b,
@@ -234,6 +259,8 @@ impl<L: LaterHands> MultiGame<L> {
             player_of,
             later,
             rollout: None,
+            frozen_at: vec![u32::MAX; nodes],
+            frozen_probs: Vec::new(),
         };
         let mut hands = [0; MAX_PLAYERS];
         if !game.try_deal(0, &mut hands) {
@@ -252,6 +279,76 @@ impl<L: LaterHands> MultiGame<L> {
 
     pub fn has_rollout(&self) -> bool {
         self.rollout.is_some()
+    }
+
+    /// The searcher's earlier decisions in the round frozen to `frozen`'s strategies (1.6).
+    /// Each must be a decision of this tree (its path matched exactly), every action it
+    /// plays with any hand one of the decision's; a decision's other actions (none, when the
+    /// round keeps its menus) get probability 0.
+    pub fn with_frozen(mut self, frozen: &[Frozen]) -> Result<MultiGame<L>, MultiError> {
+        for f in frozen {
+            let node = self
+                .tree
+                .node_at(&f.path)
+                .filter(|&n| self.tree.node(n).kind == Kind::Decision)
+                .ok_or_else(|| {
+                    MultiError(format!("a frozen decision not in the tree: {:?}", f.path))
+                })?;
+            let m = f.actions.len();
+            if m == 0 || f.probs.len() != NUM_COMBOS * m {
+                return Err(MultiError(format!(
+                    "a frozen decision with {} actions and {} probabilities",
+                    m,
+                    f.probs.len()
+                )));
+            }
+            if self.frozen_at[node as usize] != u32::MAX {
+                return Err(MultiError(format!("{:?} frozen twice", f.path)));
+            }
+            let here: Vec<Action> = self.tree.actions(node).collect();
+            let k = here.len();
+            let mut probs = vec![0.0; NUM_COMBOS * k];
+            for (i, a) in f.actions.iter().enumerate() {
+                match here.iter().position(|b| b == a) {
+                    Some(j) => {
+                        for c in 0..NUM_COMBOS {
+                            probs[c * k + j] = f.probs[c * m + i];
+                        }
+                    }
+                    None if (0..NUM_COMBOS).all(|c| f.probs[c * m + i] == 0.0) => {}
+                    None => {
+                        return Err(MultiError(format!(
+                            "the frozen action {a} is not at {:?}",
+                            f.path
+                        )))
+                    }
+                }
+            }
+            self.frozen_at[node as usize] = self.frozen_probs.len() as u32;
+            self.frozen_probs.push(probs);
+        }
+        Ok(self)
+    }
+
+    /// A frozen decision's strategy, `[combo * actions + i]` in the node's action order;
+    /// `None` when `node` is not frozen.
+    pub fn frozen(&self, node: u32) -> Option<&[f64]> {
+        match self.frozen_at.get(node as usize) {
+            Some(&i) if i != u32::MAX => Some(&self.frozen_probs[i as usize]),
+            _ => None,
+        }
+    }
+
+    /// The frozen strategy of the hand acting at `s`, if `s` is at a frozen decision.
+    fn frozen_row(&self, s: &MultiState) -> Option<&[f64]> {
+        if !s.dealt {
+            return None;
+        }
+        let probs = self.frozen(s.node)?;
+        let n = self.tree.node(s.node);
+        let k = self.tree.num_actions(s.node);
+        let c = s.hands[n.seat as usize] as usize;
+        Some(&probs[c * k..(c + 1) * k])
     }
 
     pub fn tree(&self) -> &MultiTree {
@@ -448,6 +545,7 @@ impl<L: LaterHands> Game for MultiGame<L> {
         }
         let n = self.tree.node(s.node);
         match n.kind {
+            Kind::Decision if self.frozen_at[s.node as usize] != u32::MAX => Node::Chance,
             Kind::Decision => Node::Player(self.player_of[n.seat as usize]),
             Kind::Chance => Node::Chance,
             Kind::Terminal => Node::Terminal,
@@ -461,6 +559,15 @@ impl<L: LaterHands> Game for MultiGame<L> {
 
     fn chance_outcomes(&self, s: &MultiState, out: &mut Vec<(CfrAction, f64)>) {
         assert!(s.dealt, "the deal is drawn, not listed");
+        if let Some(row) = self.frozen_row(s) {
+            let total: f64 = row.iter().sum();
+            for (i, &p) in row.iter().enumerate() {
+                if p > 0.0 {
+                    out.push((i as CfrAction, p / total));
+                }
+            }
+            return;
+        }
         assert!(
             self.tree.node(s.node).kind != Kind::Leaf,
             "a rollout is drawn, not listed"
@@ -482,6 +589,18 @@ impl<L: LaterHands> Game for MultiGame<L> {
     ) -> CfrAction {
         if !s.dealt || self.tree.node(s.node).kind == Kind::Leaf {
             return (rng.next_u64() >> 32) as u32;
+        }
+        if let Some(row) = self.frozen_row(s) {
+            let total: f64 = row.iter().sum();
+            if total > 0.0 && (total - 1.0).abs() > 1e-9 {
+                let scaled: Vec<f64> = row.iter().map(|p| p / total).collect();
+                return rng.sample(&scaled) as CfrAction;
+            }
+            if total > 0.0 {
+                return rng.sample(row) as CfrAction;
+            }
+            // A hand the frozen strategy never played: any action, uniformly.
+            return rng.below(row.len()) as CfrAction;
         }
         let used = self.used_mask(s);
         loop {
