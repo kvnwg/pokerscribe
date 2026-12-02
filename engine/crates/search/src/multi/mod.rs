@@ -30,7 +30,7 @@ use nlhe::{Action, Card, State};
 
 use abstract_game::Offers;
 
-pub use exact::{exact, ExactReport, MultiPolicy};
+pub use exact::{exact, root_actions, ExactReport, MultiPolicy, RootActions};
 pub use game::{
     BucketHands, DealRange, ExactHands, Frozen, LaterHands, MultiError, MultiGame, MultiState,
 };

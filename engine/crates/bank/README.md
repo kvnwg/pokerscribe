@@ -1,0 +1,106 @@
+# bank: the spot bank (ROADMAP S0.3, S0-min item 4)
+
+The spot bank holds decisions where our agents are known to go wrong. Each spot has a
+reference solve (every action's value for every hand of the player to act) and an EV-loss
+tolerance. Any agent can be scored on every spot, and a version passes when no spot's EV loss
+is over its tolerance: a tolerance on EV loss, never exact actions (ROADMAP S0.3). The bank is
+in `data/spot_bank/`, one JSON file a spot. `docs/research/runs/s0/spot_bank.md` has how it
+was built, what it holds and every measurement below.
+
+Status, 2 Dec 2026: built on a lab stand-in for Mark 3 (the lab's 16M file, `lbr6`'s lab
+files), against the training set's bots. The harvest from Mark 3's real file and the check of
+Mark 3 on the bank are written steps, not run (`spot_bank.md`, "On Mark 3").
+
+## What a spot is
+
+- **The hand up to the decision**: the table (stacks, blinds, button), every action, the
+  board, the seat to act (the hero), and where it was found (agent, bots, seed, hand).
+- **The ranges** of every seat still in the hand at the decision, over the 1,326 hands: the
+  chance each seat's strategy (the agent's or a bot's) took every action it took with that
+  hand (Bayes' rule from a uniform start), scaled to a top of 1. The bots' strategies are
+  known exactly, so the ranges are exact.
+- **The class**, one of G4's mistakes (Phase 8's diagnosis):
+  - `all-in-read`: the agent faces a bet or raise its table blueprint read as all in (the
+    pseudo-harmonic mapping put an off-menu size on all in);
+  - `off-tree`: the agent faces a bet off its tree, where the blueprint checks or calls;
+  - `limp-read`: a limp before the flop was read as the smallest open.
+  G4's other mistake (raises before the flop where B0 folds) has no reference yet: there is
+  no preflop solver.
+- **The recorded play**: what the agent played with every hand there.
+- **The reference** (below), with its teacher error, tolerance and value drift.
+
+## The reference solve
+
+- **Two players on the turn or river** (both in the hand when the street began): `subgame`,
+  exact CFR on the street tree of `search::street`, from the start of the street, with the
+  street's actions before the decision frozen as played and the decision-time ranges.
+  Menus: river `0.25,0.33,0.5,0.66,0.75,1,1.5,2,a/0.5,0.75,1,a/0.75,a/a`; turn
+  `0.33,0.66,1,1.5,a/0.75,a/a`, then the river `0.33,0.66,1,a/0.75,a/a`.
+- **Three players on the river** (or two after a third folded on the river): the multiway
+  solver (`search::multi`, Linear MCCFR, exact hands), from the decision, R1's river menu
+  `0.33,0.66,1,a/0.75,a/a`, with the exact NashConv of `multi::exact`.
+- **At the decision** the hero may also raise 0.33, 0.5, 0.75, 1, 1.5 and 2 times the pot
+  after calling, and go all in, so that most sizes an agent plays are close to one the reference
+  values. A raise further from every size than `search::street`'s tolerance is valued at the
+  nearest and counted as `mapped`.
+- **Teacher error** = the NashConv over the pot at the decision. **Tolerance** =
+  max(0.5% of the pot, 2 x teacher error) (ROADMAP S0.3).
+- **Value drift.** The NashConv bounds what a best response gains. It does not bound the
+  value of an action the range never plays, and a mistake is mostly such an action, so
+  the bank measures its own error bar. Each solve runs in stages, and the value drift is
+  the chance-weighted mean, over the hero's hands, of the largest change in one of the hand's
+  action values between the last two stages, as a share of the pot. Any play's EV loss
+  differs by at most twice the drift between the two. A solve stops at the first stage past
+  its NashConv target where twice the drift is under 0.1% of the pot, or at its last stage:
+  - two players: exploitability twice the target, the target, then halved up to 4 times
+    (targets 5e-5 of the pot on the river, 1e-3 on the turn; at most 20,000 iterations);
+  - three players: 4M, 8M, 16M, 32M, 64M, 128M iterations (NashConv target 0.4% of the
+    pot).
+  On the answer keys a solve's distance from one 25 times closer to equilibrium was always
+  under twice its drift (`tests/keys.rs`).
+
+## EV loss
+
+For each of the reference's hands, the best action's value less the value of the play,
+weighted by the hand's chance at the decision: in big blinds and as a share of the pot. The
+play is either the recorded one or any agent's (`lbr::Strategy`), asked hand by hand on a
+state with the hand dealt to the hero and the real board. A spot's verdict is "over" when the
+loss is over the tolerance, and "marginal" when the loss is within twice the drift of the
+tolerance.
+
+## The command line
+
+```bash
+cargo build --release -p bank --bin bank
+# Candidates: the agent plays the bots, every turn or river decision of the three classes
+target/release/bank harvest --agent LAB16/strategy-16000000.bps --hands 20000 --seed 1 \
+    --bots tag,mixed,tag,mixed,random --out cand.jsonl
+# The bank: solve candidates stratum by stratum, keep those where the recorded play is a
+# mistake clear of the tolerance
+target/release/bank build --candidates cand.jsonl \
+    --quotas all-in-read:r2=8,all-in-read:t2=6,all-in-read:r3=6 --threads 4 \
+    --out ../data/spot_bank
+target/release/bank solve --spot ../data/spot_bank/SPOT.json   # one reference, printed
+# Score an agent on every spot (lbr6's names: blueprint:FILE, agent:tag, call, ...)
+target/release/bank check --agent blueprint:LAB16/strategy-16000000.bps
+```
+
+`harvest` takes a lab file (with its `lab.json`) or a real blueprint (with `--tables`). Its
+bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mixed`, `tag`).
+`check` exits with 1 when a spot is over its tolerance.
+
+## Tests
+
+`cargo test --release -p bank`:
+
+- `tests/values.rs`: the values against brute force on small spots (two players facing an
+  all in on the river and on the turn, three on the river), an agent scored hand by hand,
+  raises read onto the reference.
+- `tests/keys.rs`: the EV-loss tool's checks on the 30 river answer keys (ROADMAP S0.3):
+  TexasSolver's answers lose under the reference's NashConv plus 0.2% of the pot; on 20
+  planted mistakes the loss measured with the bank's solve is within 10% of the exact loss
+  (and within twice the drift); the arithmetic matches a walk of the whole tree to 1e-9.
+- `tests/bank.rs`: every stored spot replays with consistent ranges and reference, the
+  recorded play is over the tolerance plus twice the drift, an agent that calls is scored as
+  the recorded play on off-tree spots, the two-player river spots solve again to their values;
+  the slow test (`--ignored`) solves the quickest turn and three-way spot of each class again.
