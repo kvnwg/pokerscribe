@@ -105,8 +105,11 @@ AIVAT_TOLERANCE = 1e-6
 CHANCE_TOLERANCE = 1e-6
 CHANCE_FIELDS = {"mean_exploitability"}
 FLOAT_TOLERANCE = 1e-9
-# The bench's fields from PR #60, which the gate run's bench.json doesn't have.
-NEW_BENCH_FIELDS = {"leaf_values", "leaf_value_bytes", "peak_resident_bytes"}
+# The bench's fields the gate run's bench.json doesn't have: PR #60's (how the leaf tables are
+# held, the peak memory), and how the turn and river solves run (A3 of IDEAS.md: ``method``,
+# ``precision``). Each is compared when the reference has it.
+NEW_BENCH_FIELDS = {"leaf_values", "leaf_value_bytes", "peak_resident_bytes", "method",
+                    "precision"}
 STREETS = ("flop", "turn", "river")
 H = "search-b"      # side B of search against search: the f16 check's H
 
