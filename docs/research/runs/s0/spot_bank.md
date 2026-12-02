@@ -130,14 +130,21 @@ XX
   mistake (raises before the flop where B0 folds) and every preflop or flop decision are out.
 - **Multiway turns**, and rivers of four or more: no reference good enough (ROADMAP S0.3,
   "where references are good").
-- **`limp-read` on the turn**: left out of this build. Its candidates are limped pots with
-  nearly full ranges on both sides (56 of the 64 have both ranges over 1,000 hands), some of
-  them tiny against the stacks (the second, a pot of 2.5 big blinds with 99 behind). The
-  reference's targets are shares of the pot, so such a solve has to settle values to a few
-  thousandths of a big blind on a tree whose bets are stack-sized: it ran 90 minutes on the 4
-  cores without ending, and the stratum (3 to keep, up to 40 tries) could have taken days.
-  The first build was stopped there and run again without it (below). The class is in the
-  bank on the river (`limp-read`, two players).
+- **`limp-read` on the turn and on three-way rivers**: left out of this build. Their
+  candidates are limped pots with nearly full ranges on every side (on the turn 56 of the 64
+  have both ranges over 1,000 hands; on three-way rivers nearly all have three), many of them
+  small against the stacks. The reference's targets are shares of the pot, so such a solve
+  has to settle values to a few thousandths of a big blind on a tree whose bets are
+  stack-sized:
+  - on the turn, the second candidate (a pot of 2.5 big blinds with 99 behind) ran 90 minutes
+    on the 4 cores without ending, and the stratum (3 to keep, up to 40 tries) could have
+    taken days. The first build was stopped there.
+  - on three-way rivers, the first candidate (a pot of 17.2 big blinds, three ranges of 837
+    to 1,081 hands) took 763 seconds to its last stage, 128M iterations, and its value drift
+    was still 5.8% of the pot, so its recorded loss (6.8%) was marginal; the stratum's median
+    pot is 7.4 big blinds with 99 behind. The second build was stopped there.
+  The third build, without either, is the bank (below). The class is in the bank on the
+  river with two players.
 - **The lab file is not Mark 3**: its buckets are coarse, so its mistakes are partly the
   buckets'. The classes are the same mechanisms (the table blueprint's reading of off-menu
   sizes), so the bank's code and its tests carry over; its spots must come from Mark 3.
@@ -164,4 +171,26 @@ or cloud). With it:
 
 ## Reproduce
 
-XX
+```bash
+cd engine
+cargo test --release -p bank                      # the tests above (CI)
+cargo test --release -p bank -- --ignored          # the slow re-solves (nightly)
+# The lab's 16M file (runs/s0/lbr6.md, Reproduce)
+cargo run --release -p blueprint --example six_max_lab -- train --out LAB16 --stages 16000000 --threads 3
+cargo build --release -p bank --bin bank
+# The harvest: five lineups, seeds 101 to 105 (spot_bank/harvest.log)
+i=0
+for bots in tag,mixed,tag,mixed,random mixed,mixed,mixed,mixed,mixed tag,mixed,raise,tag,mixed \
+            tag,mixed,minraise,tag,mixed tag,tag,tag,tag,tag; do
+  i=$((i+1))
+  target/release/bank harvest --agent LAB16/strategy-16000000.bps --hands 200000 \
+      --seed $((100+i)) --bots $bots --out L$i.jsonl
+done
+python3 ../docs/research/runs/s0/spot_bank/mix.py mixed.jsonl 16 L1.jsonl L2.jsonl L3.jsonl L4.jsonl L5.jsonl
+# The build (run 3 above; the runs are deterministic)
+target/release/bank build --candidates mixed.jsonl \
+    --quotas all-in-read:r2=8,off-tree:r2=8,limp-read:r2=4,all-in-read:t2=6,off-tree:t2=6,all-in-read:r3=6,off-tree:r3=6 \
+    --tries 40 --threads 4 --out NEW
+# NEW's files replace data/spot_bank's (its README apart)
+target/release/bank solve --spot ../data/spot_bank/SPOT.json   # any one spot's reference again
+```
