@@ -5270,6 +5270,82 @@ decisions wait for the disk, which doesn't show next to the solves. `runs/a4/MAC
 brief that confirms all this on Kevin's Mac with the real files (about 28 GB of downloads,
 a few dollars of egress, asked first).
 
+## Phase 8b: six-max search, the plan (approved 1 Dec 2026)
+
+Pre-registered in `runs/phase8b/README.md`, before anything is built or run; nothing spent.
+Written by a worker session for Manager Fred. B0, the rules and every gate already set are
+unchanged. Kevin approved the plan, the gate and the caps on 1 Dec 2026 (its section 7).
+
+**The agent.** Mark 4 is Mark 3 (Phase 8's `six-lean` 100bb file, 1,024M or a longer one if
+#96's check passes, a parameter of every build; promoted only if Phase 8's G4 passes, and G4
+failed on 1 Dec 2026, so the cloud steps are on hold) with Pluribus's search after the flop: from the start of each round; in pots of two,
+Phase 7's search as it is (new leaf tables for the 8,510 two-player turn starts, 21.8 GB); in
+pots of three or more, a new Linear MCCFR solver over exact hands in the current round, leaves
+on the multiway flop at the turn's card or right after the second raise with four
+continuations a player valued by rollouts, turn and river to the end with search menus from a
+ladder of at most 2,000 decision points; off-tree actions added and the round solved again;
+unsafe. Preflop it plays Mark 3 (Pluribus's preflop rule built later, off). Hooks for Phase 10
+(opponent models, payoffs, stacks, hand context, antes, NashConv), each a no-op by default.
+
+**Measured here, for sizing**: subgame sizes by players and menu (`runs/phase8b/subgame_sizes.txt`):
+a three-way flop to the second raise has 39 decision points with the search list, a six-way
+one 750; three-way turns to the end 1,278 per river card with the second list, four-way 1,112
+with the fourth, five-way none under 2,000.
+
+**The gate**: G1, Mark 4 among five Mark 3 in six-max duplicate, z ≥ 2.5 on the plain figure (an
+AIVAT fix may take over only by passing Phase 8's checks first), N for 80% power at 5 bb/100
+from a 2,000-deal pilot, 20,000 to 60,000 deals, seeds 12100 + k; G2, Mark 4 minus Mark 3 in
+the app's seat on the four held-out tables, z ≥ 2.5; G3, LBR6 (new, a six-max local best
+response) winning less against Mark 4 than against Mark 3 (the paired estimate below 0, rule
+1's words); each repeated on fresh seeds. Before
+them: solver checks here (Q1 to Q6), and on the cloud a census, the iteration budgets by a
+registered rule under the 10 s cap (else the fallback, two-player search only), the bench of
+the limit and the pilot.
+
+**The limit** (Kevin, 1 Dec 2026, replacing 15 s at p95): every decision at most 10 s of
+wall-clock time on 16 threads, one at a time, a hard limit on the maximum. Every solve is
+anytime and stops at a work cap calibrated in C1 to end it by 8 s (counted in work, so matches
+still repeat exactly), with a clock guard at 8.5 s; a solve stopped before its minimum leaves
+the decision to Mark 3, counted. Mark 4 is judged with the limit on, and each judged step
+replays its 100 heaviest decisions on 16 threads: every one at most 10 s. No cap changes; the
+sizing stays.
+
+**Measured for the limit** (2 Dec 2026, here, S3's solver on 4 vCPU at 2.1 GHz; the plan's
+2.3 and `runs/phase8b/river_rate.md`): on a three-way river at 100bb (R1, 300 decision points),
+97,000 iterations a second on one thread; exact NashConv reaches 2% of the pot at about 6M
+iterations with 200-hand ranges (two seeds) and 9.5M with 400. The batched solver as built
+scales poorly (4 threads 2.0 times one at batches of 1,024, 1.2 times at 64; one thread applies
+every batch). **The limit's cost**: multiway search meets P2's river rule in 10 s only if the
+solver scales near-linearly on 16 threads (S3e, a $0 fix, comes first) and real ranges are
+near 200 hands; turns and flops aren't measured yet. Otherwise Mark 4 is V1, two-player search
+only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5. S3e (PR
+#112) then measured 78% efficiency on 4 threads (3.1 times one); 16 threads are unmeasured
+until S7's cloud bench, so the 200-hand river fitting in 8 s on 16 threads is a hope, not a
+measurement.
+
+**Kevin's quality safeguards** (his rule of 1 Dec 2026, added as the plan's section 8 on 2 Dec):
+the trade-offs with their estimated costs, the ones he hasn't decided going to him before C1
+(the ladder's menus, the multiway flop's depth and rollouts, later rounds by buckets, the
+smaller ones, and P2's weak rule for turns and flops: on a three-way river its rule (a) is met
+at 262,144 iterations, where NashConv is still 23% of the pot), all of unknown cost; a free small version here before C1, on the dry run's
+files: the seven tuning tables, G1's and G3's shapes, the off-tree shares, stopping if Mark 4
+loses clearly; each condition's opponents and off-menu bets (only G2 and G3 meet bets off the
+menu, and nothing measures an opponent searching for the best off-menu sizes); an independent
+review of the plan before C1.
+
+**Cost**: C1 build and bench about $7 (cap $15), C2 the gate about $30 (cap $45), C3 the repeat
+about $24 (cap $40); $61 central, $22 to $197, $100 in caps, C2 and C3 confirmed from C1's
+speeds. Mark 4 needs about 29 GB to search a hand, so it doesn't run on Kevin's 8 GB Mac.
+
+**Kevin's decisions (1 Dec 2026)**: start the $0 builds now, the cloud steps only after Phase
+8's gate part 2 passes and Mark 3 is promoted; the gate as written (G1, G2, G3, each repeated on
+fresh seeds); G3 in rule 1's exact words, "LBR6 wins less", not "doesn't win more"; sized for
+5 bb/100 at 80% power; caps C1 $15, C2 $45, C3 $40 ($100), C2 and C3 confirmed from C1 before
+launch and never raised without him; preflop search built but off, checked later on its own;
+the fallback, two-player search only, judged by the same gate; no Mac version now, planned with
+Mark 5 (Phase 9's value networks replacing the leaf tables); every decision at most 10 s on 16
+threads, a hard limit (corrected the same day from 15 s at p95).
+
 ## Phase 9: the quality safeguards for Stages 2 and 3, proposed (2 Dec 2026)
 
 Manager Fred asked for `CLAUDE.md`'s four quality safeguards (Kevin, 1 Dec 2026) to be applied
