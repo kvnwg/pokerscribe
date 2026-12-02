@@ -5732,7 +5732,10 @@ iterations a second against 24,800 to 24,900 in the bench; 29,200 to 32,900 agai
 0.91 GB against 0.92 modelled; huge pages make the arrays resident within about a million
 iterations, and without them only reached pages are (0.31 of 0.75 GB after 3M). At this scale
 the index had met 11% of the sets and held about 0.4 GB less; on `six-lean` with k200 the
-index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB.
+index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB
+(corrected the same day, "S1a: the no-worse run's free check" below: that peak
+included an export, which dense has too; in training at 1,024M the index held 10.57 GB
+against about 14 GB for dense).
 Checkpoint 0.75 GB against 0.40 (the whole arrays: 11.88 GB at k200, about 30 s at 400 MB/s).
 An export still holds the file and the weights on top (about 17 GB at k200), and each snapshot
 is a strategy file (5.9 GB at k200). The real cloud supervisor, run locally: SIGTERM after
@@ -5820,6 +5823,53 @@ the $30 cap, 0 restarts. `gate.py 1` reread the downloaded results: exit 0, no d
 
 Stage 2 is paused under the 2 Dec roadmap (PR 118) until Kevin approves. Files:
 `runs/phase9/results/stage1/` (the network weights stay in the bucket).
+
+## S1a: the no-worse run's free check: the snapshot mean fails BR6 (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores; nothing launched or paid, and no cloud run
+proposed. Write-up `runs/phase8b/s1a/NO_WORSE.md`; declarations, scripts, logs and results
+`runs/phase8b/s1a/free_check/`. Seeds `s1a-layout-free-check` (and, kept for a later
+candidate, `s1a-layout-gate` and its repeat) in `seeds.json`.
+
+**The check.** `six-lean`, 100bb, k10, the cloud trainer's settings scaled by 1/16, three runs
+to 64M on 4 threads: the new layout with a snapshot every 2M (any schedule read from it by a
+scratch mean, byte for byte the trainer's on all 32), the index I, and a second index run A
+(the control for two trainings of one spec). Readings declared before any 64M result, later
+ones each declared before its reading. The first plan's candidate C (snapshots from 320M every
+64M on the cloud; 20M every 4M here):
+
+- Arena, C at one seat among five I, 400,000 deals: +0.44 ± 0.41 bb/100, repeat -0.16 ± 0.41;
+  A -0.50 ± 0.40. Passes.
+- LBR6 fcpa6, A6, against C minus against I, paired by deal, 20,000 deals: +3.99 ± 2.53,
+  repeat +6.03 ± 2.57, pooled +5.01 ± 1.80 (z +2.78); A minus I +0.57 ± 1.74. Each reading
+  under the declared z +2.5, but systematic: the declared stop rule stopped the plan.
+- Seven training tables, 6,000 hands a table: pooled +2.15 ± 2.40, nothing seen.
+- For LBR6 the schedule mattered: 1 snapshot (the current strategy) +33.6, 5 from 32M +9.1,
+  12 from 20M +4.0, 32 from 2M -0.3; starting early helped (z -3.04), more late ones did not.
+  16 from 4M, chosen by a rule declared before its confirmation, read +0.61 ± 2.53 against A on
+  fresh deals, and the plan was revised to it.
+- **BR6** (reported; 256M iterations, 1M valuation hands): I +3.89 ± 1.19, A +5.51 ± 1.19, C
+  +43.27 ± 1.98, 16 from 4M +38.48 ± 1.87; 32 from 2M (the trainer's own file, I's equal to LBR6 fcpa6 and
+  the arena) +18.91 ± 1.55; the current strategy alone +494.17 ± 2.86. LBR6-wide-T minus I: C +25.3 ± 9.9 (z +2.56, it wins more), 16 from 4M +22.9 ± 10.0 (z +2.30). The mean of
+  snapshots is far more exploitable on the menu than the full average, whatever the schedule.
+- Not the export's zeros: a snapshot stores zeros at a set with no positive regret, counted by
+  the mean as absent instead of uniform (3.08M sets are zero in some snapshots and not
+  others); counted as uniform, BR6 read +37.20 ± 1.88.
+
+**Proposed instead** (Kevin's call, through the manager): the full average kept everywhere in
+the new layout, the index's file byte for byte on one thread, so play cannot change; at k200
+about 37.5 GB in training against the index's 10.57 (+27 GB), a peak near 55 GB, checkpoints
+of 35.3 GB; its speed with sums everywhere to be measured on the lab first ($0). It doesn't fit
+R1's tree; for R1 the index stays. Also corrected: the layout as built holds about 3.5 GB more
+than the index in training at Mark 3's scale, not less (PR #132 had compared it with a peak
+that included an export).
+
+**Lesson for the gates (coverage).** The arena among blueprint copies and the rule-bot tables
+cannot see exploitability on the menu (even the current strategy alone held its own there, at
++494 bb/100 to BR6), and
+LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found, LBR6-wide-T about 25 (z +2.56). A change to a
+strategy's form (an average, a compression, a rounding) needs BR6 in its gate, LBR6-wide-T
+beside it.
 
 ## S1a: limps in the tree, built (2 Dec 2026)
 

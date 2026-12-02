@@ -232,6 +232,14 @@
       "use": "LBR6 against Mark 3's file (lbr6 --seed): fcpa6 the first, LBR6-wide-T the second.",
       "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-free-check",
+      "milestone": "S1a",
+      "seeds": [1301901, 1301999],
+      "use": "The memory layout's free check on k10 lab files (docs/research/runs/phase8b/s1a/NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
     }
   ]
 }
