@@ -1,0 +1,7 @@
+{
+ "net": "/var/lib/pscloud/checkpoints/t-L.psvnet",
+ "set": "t-test",
+ "rows": 2000,
+ "error": 0.04177646002185725,
+ "se": 0.0012984142141143752
+}

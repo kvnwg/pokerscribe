@@ -1,0 +1,22 @@
+{
+  "data_sha256": "c2ef8c98d2a1aad3801b1a7519d1af53dddf62f39e9021ffada94fa336eef4d1",
+  "kind": "turn",
+  "meta": [
+    "index",
+    "set",
+    "source",
+    "turn",
+    "iterations",
+    "exploitability_ppm",
+    "origin",
+    "key"
+  ],
+  "naming": "standard (valuenet::standard_row)",
+  "prune": 0.001,
+  "rows": {
+    "noise": 100,
+    "test": 2000,
+    "train": 39995
+  },
+  "without_labels": 5
+}

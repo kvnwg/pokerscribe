@@ -1,0 +1,80 @@
+{
+ "valuedata": 1,
+ "strategy": "/opt/pscloud/bundle/files/strategy-512000000.bps",
+ "tables": "/opt/pscloud/bundle/files/k200",
+ "leaf": {
+  "deals": 16000000,
+  "seed": 7,
+  "lanes": 16,
+  "part_nodes": 256
+ },
+ "agent": {
+  "leaf_choice": "both",
+  "play": "average",
+  "flop_iterations": 400,
+  "turn_iterations": 300,
+  "river_iterations": 1000,
+  "prune": 0.001
+ },
+ "harvest": [
+  {
+   "set": "train",
+   "seed": 5211,
+   "deals": 2000,
+   "chunk": 250
+  },
+  {
+   "set": "train",
+   "seed": 5212,
+   "deals": 2000,
+   "chunk": 250
+  },
+  {
+   "set": "train",
+   "seed": 5213,
+   "deals": 1000,
+   "chunk": 250
+  },
+  {
+   "set": "test",
+   "seed": 5214,
+   "deals": 1000,
+   "chunk": 250
+  }
+ ],
+ "random": [
+  {
+   "set": "train",
+   "seed": 5201,
+   "count": 20000
+  },
+  {
+   "set": "test",
+   "seed": 5202,
+   "count": 1000
+  },
+  {
+   "set": "train",
+   "seed": 5261,
+   "count": 900000,
+   "solve": false,
+   "chunk": 10000
+  }
+ ],
+ "select": {
+  "train": 20000,
+  "test": 1000
+ },
+ "solve": {
+  "target": 0.005,
+  "iterations": 1000,
+  "prune": 0.001,
+  "shard": 512,
+  "best_response": true
+ },
+ "noise": {
+  "count": 100,
+  "target": 0.001,
+  "iterations": 4000
+ }
+}
