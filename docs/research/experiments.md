@@ -5732,7 +5732,10 @@ iterations a second against 24,800 to 24,900 in the bench; 29,200 to 32,900 agai
 0.91 GB against 0.92 modelled; huge pages make the arrays resident within about a million
 iterations, and without them only reached pages are (0.31 of 0.75 GB after 3M). At this scale
 the index had met 11% of the sets and held about 0.4 GB less; on `six-lean` with k200 the
-index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB.
+index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB
+(corrected the same day, "S1a: the no-worse run's plan and free check" below: that peak
+included an export, which dense has too; in training at 1,024M the index held 10.57 GB
+against about 14 GB for dense).
 Checkpoint 0.75 GB against 0.40 (the whole arrays: 11.88 GB at k200, about 30 s at 400 MB/s).
 An export still holds the file and the weights on top (about 17 GB at k200), and each snapshot
 is a strategy file (5.9 GB at k200). The real cloud supervisor, run locally: SIGTERM after
@@ -5741,6 +5744,51 @@ iteration and finished with all eight averaged, `export` from the checkpoint the
 
 **Next, not run**: the cloud no-worse run (cap $10) waits for Kevin; streamed snapshot writes
 if R1's exports need the memory.
+
+## S1a: the no-worse run's plan and free check (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores; nothing launched or paid. The cloud run waits
+for Kevin's approval of #118 and its cap. Plan `runs/phase8b/s1a/NO_WORSE.md` (with
+`trainer-dense.json`, `cloud-dense.env.example`); the check's declarations, scripts, logs and
+results `runs/phase8b/s1a/free_check/`. Seeds: `s1a-layout-gate`, `s1a-layout-gate-repeat`
+(the run) and `s1a-layout-free-check` in `seeds.json`.
+
+**The free check.** `six-lean`, 100bb, k10, the cloud trainer's settings scaled by 1/16, three
+runs to 64M on 4 threads: the new layout with a snapshot every 2M (any schedule read from it by
+a scratch mean, byte for byte the trainer's on all 32), the index I, and a second index run A
+(the control for the run-to-run difference). Readings declared before any 64M result. The first
+plan's candidate C (snapshots from 320M every 64M on the cloud; 20M every 4M here):
+
+- Arena, C at one seat among five I, 400,000 deals: +0.44 ± 0.41 bb/100, repeat -0.16 ± 0.41;
+  A -0.50 ± 0.40. Passes.
+- LBR6 fcpa6, A6, against C minus against I, paired by deal, 20,000 deals: +3.99 ± 2.53 (z
+  +1.58), repeat +6.03 ± 2.57 (z +2.35), pooled +5.01 ± 1.80 (z +2.78); A minus I +0.57 ±
+  1.74. Each reading under the declared z +2.5, but systematic: by the declared stop rule the
+  first plan doesn't launch.
+- Seven training tables, 6,000 hands a table: pooled +2.15 ± 2.40 (z +0.90), nothing seen
+  (not powered at this size).
+
+**The schedule.** On the same deals LBR6's excess fell with the snapshots: 1 (the current
+strategy) +33.6, 5 from 32M +9.1, 12 from 20M +4.0, 24 from 18M +3.9, 32 from 2M -0.3 (the
+arena among I saw none of it, +1.17 to -0.08). Starting early is what helped (32 from 2M minus
+24 from 18M -4.23 ± 1.39, z -3.04; 24 from 18M minus 12 from 20M -0.06 ± 1.24). Two post-hoc
+schedules matching cloud ones, declared before their reading with a choice rule, confirmed on
+fresh deals: from 4M every 4M (16; the cloud's 64M every 64M) +0.61 ± 2.53 against A, passes;
+from 8M every 8M (8) +3.66 ± 2.55, fails. The plan now takes snapshots from 64M every 64M.
+The chosen schedule's other readings: tables {{F4E4_TABLES_SHORT}}; BR6 and LBR6-wide-T
+{{BR6_WIDET_SHORT}}.
+
+**The plan.** Two runs (training $2.0 to $2.6, needs no code; measurement $2.2 to $2.8 with
+`phase8_checks` kind `layout`, about half a day to build), $4.2 to $5.4 in all, cap $10. Judged:
+arena 1M deals, LBR6 fcpa6 100,000 deals a file, the seven tables 150,000 hands a table (sized
+from the free check's paired sd, about 490 bb/100 a hand), each repeated on fresh seeds.
+Memory, corrected: at Mark 3's scale (10.5% of the sets met) the new layout holds about 3.5 GB
+more in training and peaks about the same; its gain for `six-lean` is speed (+46% to +63% in
+the lab). With huge pages "always", as on the cloud, the arrays are resident whole; measuring
+4 KiB pages before R1 needs the arrays marked `MADV_NOHUGEPAGE` (proposed). SIGTERM at k200:
+a save of 11.88 GB takes about 23 s, inside the 30 s and well inside the 120 s notice; a save
+cut short leaves the previous checkpoint whole (written under a temporary name), and at most
+one 64M interval is lost.
 
 ## Research notes (paraphrased, with sources)
 

@@ -64,6 +64,30 @@
       "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), the LBR6 slot, as above.",
       "registered_in": "tools/battery.py",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-gate",
+      "milestone": "S1a",
+      "seeds": [1301101, 1301150],
+      "use": "The memory layout's cloud no-worse run (docs/research/runs/phase8b/s1a/NO_WORSE.md): 1,301,101 the arena (1M deals), 1,301,102 LBR6 fcpa6 against both files, 1,301,103 LBR6-wide-T (reported), 1,301,104 and 1,301,105 BR6's training and value (reported), 1,301,110 to 1,301,116 the seven training tables in the order of simulate.TUNING_TABLES; the rest kept (1,301,001 to 1,301,100 left free: app/tests/test_battery.py registers a test gate at the block's first seed).",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-gate-repeat",
+      "milestone": "S1a",
+      "seeds": [1301151, 1301200],
+      "use": "That run's repeat on fresh seeds: each judged reading at its seed plus 50 (the arena 1,301,151, LBR6 1,301,152, the tables 1,301,160 to 1,301,166).",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-free-check",
+      "milestone": "S1a",
+      "seeds": [1301901, 1301999],
+      "use": "The memory layout's free check on k10 lab files (NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
     }
   ]
 }
