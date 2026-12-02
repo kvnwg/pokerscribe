@@ -380,7 +380,7 @@ def main():
     ap.add_argument("--quotas", default=QUOTAS, help="the bank's quotas (default data/spot_bank's)")
     ap.add_argument("--tries", type=int, default=40, help="the bank's candidates solved at most a stratum")
     ap.add_argument("--fcpa6-deals", type=int, default=20_000)
-    ap.add_argument("--wide-deals", type=int, default=2_000)
+    ap.add_argument("--wide-deals", type=int, default=20_000)
     ap.add_argument("--cap-gb", type=float, default=None, help="Linux only: a memory cap for each command")
     ap.add_argument("--standin", action="store_true", help="accept runs/a4's stand-in file (a dry run)")
     a = ap.parse_args()
