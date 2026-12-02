@@ -211,7 +211,10 @@ depends only on the game, the seed and the batch size, never on the threads or t
   sets it owns, in iteration order, so every sum gets the same additions in the same order as
   on one thread (`tests/batched.rs` checks runs against S3a's to the bit on 1, 2, 3 and 8).
 - One iteration is one traversal per player, as in `Mccfr`; the average strategy is "simple"
-  (at the other players' decisions). Weights: iteration `t` adds with `min(t, until)`
+  (at the other players' decisions). A game of one player (the multiway search's spots where
+  every other seat is all in) has no other traverser, so its player accumulates its own
+  average at its own decisions, weighted by its own reach (before 2 Dec 2026 it stayed
+  uniform; `tests/batched.rs` works a case out by hand). Weights: iteration `t` adds with `min(t, until)`
   (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
   flat throughout; the default is linear throughout). No pruning.
 - `current(key)` and `average(key)` read one information set (uniform where never met).
