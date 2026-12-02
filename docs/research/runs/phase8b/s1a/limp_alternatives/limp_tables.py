@@ -18,6 +18,7 @@ agent's first action, so a hand's tag is the same whichever variant plays it):
 - `pos`: the agent's position;
 - `replaced`: at twin tables, the limps replaced before the agent's first action (the hand
   would have been one with `limpers` >= 1 at the original table);
+- `limps`: each of those limps (replaced or not) as (the limper's position, limps before it);
 - `own_limp`: the agent limped itself (called the big blind before any raise, not from a blind);
 - `flop_players`: players still in at the first bot decision on the flop (None if no bot
   decided there).
@@ -59,6 +60,10 @@ REPLACED = set()  # the seeds (h.last_spec) of the bot decisions a twin table re
 def tag(rec) -> dict:
     """What happened before the agent's first action, and how many saw the flop."""
     limpers = replaced = 0
+    seats = len(rec["seats"])
+    names = sim.POSITIONS if seats == 6 else sim.position_names(seats)
+    button = (rec["me"] - names.index(rec["pos"])) % seats
+    limps = []  # (the limper's position, limpers before it), every limp before the agent's first action
     for kind, idx in rec["events"]:
         if kind == "app":
             break
@@ -66,8 +71,10 @@ def tag(rec) -> dict:
         if snap["board"] or snap["current"] > sim.BB + 1e-9 or snap["bet"] > 1e-9:
             continue
         if snap["action"][0] == "call":
+            limps.append((names[(snap["i"] - button) % seats], limpers + replaced))
             limpers += 1
         elif snap.get("spec") is not None and snap["spec"] in REPLACED:
+            limps.append((names[(snap["i"] - button) % seats], limpers + replaced))
             replaced += 1
     own_limp = any(sp["street"] == "preflop" and sp["move"] == "call" and sp["put_in_bb"] <= 1e-9
                    and sp["current_bb"] <= 1.0 + 1e-9 for sp in rec["spots"])
@@ -76,7 +83,7 @@ def tag(rec) -> dict:
         if len(snap["board"]) == 3:
             flop = len(snap["live"])
             break
-    return {"limpers": limpers, "replaced": replaced, "own_limp": own_limp, "pos": rec["pos"],
+    return {"limpers": limpers, "replaced": replaced, "limps": limps, "own_limp": own_limp, "pos": rec["pos"],
             "flop_players": flop}
 
 
@@ -87,7 +94,7 @@ _bot_decide = sim.bot_decide
 def play_hand(*args, **kwargs):
     net = _play_hand(*args, **kwargs)
     if kwargs.get("split_at") is None:
-        stats = args[4]
+        stats = args[5] if len(args) > 5 else kwargs["stats"]
         stats.setdefault("limp_tags", []).append(tag(stats["last"]))
     return net
 
@@ -96,7 +103,8 @@ def bot_decide(h, i, rng):
     kind, to = _bot_decide(h, i, rng)
     if TWIN != "none" and kind == "call" and not h.board and h.current <= sim.BB + 1e-9:
         if h.seats[i].bet <= 1e-9:  # a limp (not the small blind completing)
-            REPLACED.add(h.last_spec)
+            if getattr(h, "last_spec", None) is not None:
+                REPLACED.add(h.last_spec)
             return ("fold", 0.0) if TWIN == "fold" else ("raise", 2.5 * sim.BB)
     return kind, to
 
@@ -113,10 +121,10 @@ def by_class(values, units, tags, total):
     """Each class's contribution to the table's bb/100 (its hands' values over all hands)
     with a deck-clustered SE, and its mean per hand of the class."""
     out = {}
-    def n(t):
+    def limps(t):
         return t["limpers"] + t["replaced"]
-    classes = {"A": lambda t: n(t) >= 1, "B": lambda t: n(t) == 0, "A1": lambda t: n(t) == 1,
-               "A2": lambda t: n(t) == 2, "A3+": lambda t: n(t) >= 3}
+    classes = {"A": lambda t: limps(t) >= 1, "B": lambda t: limps(t) == 0, "A1": lambda t: limps(t) == 1,
+               "A2": lambda t: limps(t) == 2, "A3+": lambda t: limps(t) >= 3}
     for name, keep in classes.items():
         masked = [v if keep(t) else 0.0 for v, t in zip(values, tags)]
         contrib, se = summary(masked, units)

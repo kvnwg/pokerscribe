@@ -1,0 +1,130 @@
+# S1a: limps without the whole tree (2 Dec 2026)
+
+For Manager Fred, on Kevin's request of 2 Dec 2026: before choosing among limp options A (off),
+B (the index layout, $16 to $72) and D (the dense layout with the full average, 512 GB), find
+whether limped pots can be supported without making the whole blueprint 7.3 times larger. $0,
+this container's 4 cores; no paid or cloud run. Pre-registered in `docs/research/experiments.md`
+("S1a: limps without the whole tree, pre-registered") before any evaluation; seeds
+`s1a-limp-alternatives` (1,301,701 to 1,301,780). Scripts and results:
+`limp_alternatives/`. The Mac brief: `MAC_LIMPS.md`.
+
+RESULTS_SUMMARY
+
+## 1. The alternatives: memory, cost, limits, work
+
+Sizes from `blueprint size --players 6 --stack 100 --menu six-lean --buckets 200 --limp RULE`
+(measured; the new rules are prototypes built for this, `abstract_game::Limp::Limited` and
+`Limp::Merged`, off by default), or counted by `examples/limp_merge_sizes.rs` (the layouts not
+built as trees: "counted"). Memory at k200: the full average everywhere (12 bytes a slot, today's
+layout, what option D pays for), and the strategy file (2 bytes a slot). Training at full scale:
+`six-lean` took about 64 core-hours to its stop stage (ROADMAP section 13); the low end scales
+that by the slots, the high end by Pluribus's rate, 4.4 times more (the range ROADMAP's R1 used,
+$16 to $72 for full limps); dollars at $0.024 a core-hour where the full average fits the
+128 GB machine, $0.035 on the 512 GB machine otherwise. An estimate, not a measurement: the
+work an iteration and the iterations to the stop rule both change with the tree.
+
+| Approach | Slots, k200 | vs today | Full average; file | Machine | Core-hours (low to high) | Dollars | Limps on the tree | Work |
+| --- | ---: | ---: | --- | --- | ---: | ---: | --- | --- |
+| Today, `six-lean` (S: the small blind completes; any other limp read as the 2.5bb open) | 2.94 B | 1.00 | 35.3 GB; 5.9 GB | 128 GB | 64 | $1.5 | SB only | none |
+| **Full limps** (`everyone`, L; options B and D) | 21.52 B | 7.32 | 258.3 GB; 43.0 GB | 512 GB | 468 to 2,061 | $16 to $72 | all | built (PR #137) |
+| (i) We never limp, read theirs | 21.52 B | 7.32 | as full | 512 GB | as full | as full | all (theirs) | a play-time switch |
+| (iii) One limper (`first_in`, F) | 6.36 B | 2.16 | 76.3 GB; 12.7 GB | 128 GB | 138 to 609 | $3.3 to $15 | the first limp; a second read as a raise | built here |
+| (iii) Up to 2 limpers (`limited:all:2`) | 10.28 B | 3.50 | 123.4 GB; 20.6 GB | 512 GB (128 too tight) | 224 to 984 | $8 to $34 | two limps | built here |
+| (iii) Up to 3 limpers (`limited:all:3`) | 14.54 B | 4.94 | 174.5 GB; 29.1 GB | 512 GB | 316 to 1,392 | $11 to $49 | three | built here |
+| (vi) BTN and SB, one limper (`limited:btn+sb:1`) | 2.95 B | 1.00 | 35.4 GB; 5.9 GB | 128 GB | 64 to 283 | $1.5 to $7 | BTN, SB | built here |
+| (vi) BTN, SB, CO, one limper | 3.02 B | 1.03 | 36.2 GB; 6.0 GB | 128 GB | 66 to 289 | $1.6 to $7 | CO, BTN, SB | built here |
+| (vi) BTN, SB, CO, two limpers | 3.09 B | 1.05 | 37.1 GB; 6.2 GB | 128 GB | 67 to 296 | $1.6 to $7 | CO, BTN, SB | built here |
+| (vi) BTN, SB, CO, HJ, one limper | 3.43 B | 1.17 | 41.2 GB; 6.9 GB | 128 GB | 75 to 329 | $1.8 to $8 | all but UTG | built here |
+| **(ii)/(v) Merged limp lines** (`merged`, M: every limp; after the flop, limp lines that reach the same state share one tree) | 7.33 B | 2.49 | 88.0 GB; 14.7 GB | 128 GB | 160 to 702 | $3.8 to $17 | all | built here |
+| (v) Merged, reusing `six-lean`'s own postflop where a limp line reaches its flop state | 6.41 B | 2.18 | 76.9 GB; 12.8 GB | 128 GB | 139 to 613 | $3.3 to $15 | all | counted; a few days |
+| (ii) Full limps, limped pots at 10 / 20 / 50 buckets after the flop | 3.96 / 4.88 / 7.65 B | 1.35 / 1.66 / 2.60 | 47.5 / 58.6 / 91.9 GB | 128 GB | 86 to 733 | $2.1 to $18 | all | counted; a bucketer by line, about a week |
+| (ii)+(v) Merged, limped pots at 10 / 20 / 50 buckets | 3.25 / 3.46 / 4.11 B | 1.10 / 1.18 / 1.40 | 39.0 / 41.5 / 49.3 GB | 128 GB | 71 to 393 | $1.7 to $9 | all | counted (from the merge's counts); a week or more |
+| (iv) Search limped pots at play time | 2.94 B | 1.00 | as today | 128 GB | 64 (+ play-time solves) | $1.5 | none (solved) | weeks: six-max multiway search is not built |
+| (v) Mark 3's postflop through the open (what play does today) | 2.94 B | 1.00 | as today | none | 0 | $0 | none | none |
+
+What the rows mean, and what each leaves out:
+
+- **(i) Separating our limps from theirs saves no memory.** In a self-play blueprint the
+  subtrees after a limp are where every seat's limp leads, ours and theirs; to read an
+  opponent's limp at the right pot, the tree needs the limp node and everything below it, and
+  the strategy found there is the one every seat plays. What is left is a play-time choice: never
+  limp ourselves (renormalize over fold and raise). Pluribus found limping a mistake for every
+  seat but the small blind (main paper, p. 890), so the switch should rarely act; the lab
+  measures how often L limps (section 3).
+- **(iii) Restricting the number of limpers** cuts the tree to 2.2, 3.5 or 4.9 times. The first
+  limp is read right; a limp behind it is off the tree and read as the raise above it (a misread
+  like today's, one level later). At the training tables, most class-A hands have one limper
+  before us (section 3 gives the shares).
+- **(vi) Restricting the seats** is almost free (1.00 to 1.17 times) but the training tables'
+  bots limp from every seat: an UTG or HJ limp is still read as the open. Its value is the share
+  of real limps it covers, measured in section 3.
+- **(ii) and (v) Merging the limp lines after the flop** keeps every limp on the tree and every
+  pot right, and gives up perfect recall of the preflop order among limp lines: two preflop
+  sequences that start the flop with the same players in and the same chips put in (for example
+  UTG limp, BTN limp, blinds in, against HJ limp, CO limp, ...) play one postflop strategy. The
+  six-lean lines (raised pots, the small blind's complete) keep their own trees. That costs
+  2.49 times, and the full average fits the 128 GB machine (88 GB), so no new memory layout is
+  needed. Reusing `six-lean`'s own postflop where a limp line meets one of its flop states saves
+  a little more (2.18 times; 1,628 of 8,553 limp flop starts are also `six-lean`'s).
+- **(ii) Fewer buckets in limped pots** (the dedicated sub-abstraction, as Gibson's
+  three-player agents did the other way round, finer buckets on the sequences that matter) cuts
+  the full tree to 1.35 times at 10 buckets, and the merged one to 1.10 times. It needs a bucketer
+  that depends on the betting line (today's takes the street only): the trainer, the file and
+  play all change. Not built; the cost of coarse buckets in limped pots is not measured here.
+- **(iv) Solving limped pots at play time** needs no memory in the blueprint, but our search is
+  heads-up (Phase 7) and two-player preflop search is part (c) in progress elsewhere; limped
+  pots are mostly three-way or more, and the search's leaves would still need a blueprint value
+  for limped states, which the tree without limps doesn't have. Pluribus searched the preflop
+  only with four or fewer players left and translated otherwise; its limps were on the tree.
+- **(v) Reusing the heads-up blueprint** fits only limped pots that reach the flop two-handed
+  (a limper against the big blind), at 200 big blinds and without the folded blinds' dead money;
+  section 3 gives the share of limped pots that are heads-up at the flop.
+
+LAB_RESULTS
+
+## 4. Literature: what published systems did with limps
+
+From the papers themselves (read this session; paraphrased, printed page numbers):
+
+- **Pluribus** (Brown and Sandholm, Science 2019, and its supplement): fold and call were always
+  in the tree when legal, in the blueprint and in search (supplement p. 13), so every seat could
+  limp. The blueprint tried limping early in self-play and dropped it for every seat but the
+  small blind (main p. 890; no frequency or EV given). Preflop off-tree raises were translated
+  with the randomized pseudo-harmonic mapping unless they were more than one big blind from every
+  blueprint size and four or fewer players remained, when it searched (supplement p. 15, 18).
+  Regrets were allocated on first visit except preflop; 38% of the action sequences were never
+  visited (supplement p. 3-4, 13).
+- **Libratus** (Science 2018; Brown's thesis 2020): detailed first two rounds, nested subgame
+  solving for off-tree actions from the turn (p. 421), and a nightly self-improver adding three
+  first-round sizes. Whether the blueprint had the small blind's limp is not in what I could read;
+  its self-improver subgames left out the opponent's call at the game's first action (thesis
+  p. 186). Its predecessor Claudico was named for limping (thesis p. 180).
+- **DeepStack** (Science 2017) and **Supremus** (2020): continual re-solving, so opponents' actions
+  are never translated; both have call at the first preflop action (DeepStack Table 4, p. 22;
+  Supremus Table 2).
+- **Student of Games** (2023) and **ReBeL** (2020): call at every decision; off-tree actions added
+  to the search tree, no translation.
+- **Slumbot** (2013): 11 first-bet sizes, runtime translation; most capacity spent on the betting
+  abstraction (sections 5.1-5.2). The later Slumbots' menus are not published in what I found.
+- **Gibson's three-player agents** (2013): limit poker, so calls are always on the tree; the 2012
+  agent spent fine buckets on the 0.023% of betting sequences that mattered most (frequency times
+  pot) and coarse ones elsewhere, with half the information sets of the 2011 agent and better
+  results (sections 7.2-7.3). That is (ii)'s idea, the other way round.
+- **Translation's cost when exploited**: 1,465 mbb/hand against 119 to 150 for nested solving
+  (Flop Hold'em, Brown and Sandholm 2017, Table 4); LBR winning 2,403 mbb/hand from a bot
+  exploitable by 90 inside its abstraction (Lisy and Bowling 2017, Table 3). A limp is not a size
+  between two sizes, so none of the published mappings covers it; reading it as a fold or a raise
+  is untested in the literature.
+- **No published system kept limps off its own tree while reading opponents' limps**; every one
+  whose preflop menu I could check had the call (Pluribus for all six seats). Waugh et al. (AAMAS
+  2009) show abstractions are not monotone: giving either side more actions can make a strategy
+  more exploitable when the other side is abstracted too, so the effect of limps has to be
+  measured against opponents who limp, not assumed.
+
+Sources, each read here: Pluribus main and supplement (noambrown.com/papers/19-Science-Superhuman.pdf
+and _Supp.pdf); Libratus (noambrown.com/papers/17-Science-Superhuman.pdf) and the thesis
+(CMU-CS-20-132); Safe and Nested Subgame Solving (arXiv 1705.02955); Ganzfried and Sandholm,
+IJCAI 2013; Gilpin, Sandholm and Sorensen, AAMAS 2008; Schnizlein, Bowling and Szafron, IJCAI
+2009; Lisy and Bowling (arXiv 1612.07547); Modicum (arXiv 1805.08195); DeepStack (arXiv
+1701.01724); ReBeL (arXiv 2007.13544); Supremus (arXiv 2007.10442); Slumbot (AAAI 2013 workshop);
+Student of Games (arXiv 2112.03178); Gibson (arXiv 1305.0034); Waugh et al., AAMAS 2009.
