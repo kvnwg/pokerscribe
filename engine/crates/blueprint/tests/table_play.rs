@@ -51,6 +51,14 @@ fn on_the_menu_it_plays_the_stored_strategy_from_any_button() {
             let want = bp.strategy(node, bucket);
             let got = probs_of(&bp, &real, hole[player]);
             assert!((got.total() - 1.0).abs() < 1e-9);
+            // The menu in chips is the node's actions, each once.
+            let mut menu: Vec<Action> = Vec::new();
+            for a in tree.actions(node) {
+                if !menu.contains(&a) {
+                    menu.push(a);
+                }
+            }
+            assert_eq!(bp.menu_at(&PublicState::new(&real)), Some(menu));
             for (action, &p) in tree.actions(node).zip(&want) {
                 assert!(
                     (got.prob(action) - p).abs() < 1e-12,
@@ -126,9 +134,18 @@ fn off_the_menu_every_answer_is_legal_and_the_same_both_ways() {
             let got = probs_of(&bp, &real, mine);
             assert!((got.total() - 1.0).abs() < 1e-9, "{got:?}");
             let legal = real.legal_actions();
+            // On its tree it plays its menu; off it there is no menu.
+            let menu = bp.menu_at(&PublicState::new(&real));
+            assert_eq!(
+                menu.is_some(),
+                bp.decision_point(&PublicState::new(&real)).is_some()
+            );
             for &(a, p) in got.as_slice() {
                 assert!(p > 0.0);
                 assert!(legal.allows(a), "{a:?} is not legal in {real:?}");
+                if let Some(menu) = &menu {
+                    assert!(menu.contains(&a), "{a:?} is not in the menu {menu:?}");
+                }
                 let mut range = [0.0];
                 bp.action_prob_for_range(&PublicState::new(&real), a, &[mine], &mut range);
                 assert!(

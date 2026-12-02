@@ -8,7 +8,8 @@ use lbr::{card_mask, combo_cards, combo_index, NUM_COMBOS};
 use nlhe::{card_string, parse_card, Action, Card, Config, Deal, State, Street, MAX_PLAYERS};
 
 /// Why a spot is in the bank: the kind of known mistake it was found by (G4's diagnosis,
-/// `docs/research/runs/phase8/g4_diagnosis/`).
+/// `docs/research/runs/phase8/g4_diagnosis/`), or a decision on the agent's tree sampled
+/// for the menu error (`crate::menu`), not a known mistake.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Class {
@@ -21,16 +22,25 @@ pub enum Class {
     /// The agent is on its tree in a hand where a limp was read as an open: its tree's pot
     /// and ranges are not the real ones.
     LimpRead,
+    /// A decision on the agent's tree, none of the above, sampled (the harvest's `sample`):
+    /// for the menu error, not a known mistake.
+    OnTree,
 }
 
 impl Class {
-    pub const ALL: [Class; 3] = [Class::AllInRead, Class::OffTree, Class::LimpRead];
+    pub const ALL: [Class; 4] = [
+        Class::AllInRead,
+        Class::OffTree,
+        Class::LimpRead,
+        Class::OnTree,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             Class::AllInRead => "all-in-read",
             Class::OffTree => "off-tree",
             Class::LimpRead => "limp-read",
+            Class::OnTree => "on-tree",
         }
     }
 
@@ -156,6 +166,10 @@ pub struct Spot {
     pub recorded: Option<Recorded>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference: Option<Reference>,
+    /// The agent's menu at the decision (its tree's actions in real chips, as
+    /// `TableBlueprint::menu_at` gives them), when it is on its tree there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub menu: Option<Vec<String>>,
 }
 
 pub fn action_token(a: Action) -> String {

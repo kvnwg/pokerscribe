@@ -6,7 +6,7 @@ strategy compared: a setting that changes play waits for Kevin's gate approval (
 "Sub-steps"), so the screen of items 2a, 2b and 6 on Mark 3 ("How the play-time fixes are
 judged") is not run here. Part (c), preflop search, is for pots of two players only (Manager
 Fred, 2 Dec); three- and four-way preflop search is deferred (below). Parts (a) and (b) are
-PR 139; part (c) is a second PR on top of it.
+PR 139 (merged); part (c) is the PR after it.
 
 ## What was built
 
@@ -59,10 +59,12 @@ PR 139; part (c) is a second PR on top of it.
 | `last_node` on | Nothing in memory; off the tree, a strategy lookup instead of a fixed answer | Unknown. It applies to the decisions off the tree: 3% to 26% of the 6M file's at the tables (G4), 0.5% to 5.6% with `never_all_in`. Facing a bet there the blueprint called every time; with the rule it folds the hands its last point folds. It can also cost: the point's strategy was for another spot (for example a call share facing an all-in, carried to a smaller bet later) | The same screen, with and without `never_all_in` | to Kevin (changes play) |
 | What it leaves | Most of G4's loss: the blueprint's preflop raises where B0 folds and its bluffs against callers (G4: the loss shrank by about a quarter) | No gain claimed beyond G4's figures | S0-min item 7 (G4's split on the 1,024M file) | ROADMAP |
 
+Parts (a) and (b): no seeds were used (the tests' seeds are fixed in the code).
+
 ## Part (c): preflop search at a table, pots of two (built 2 Dec 2026)
 
 Scoped by Manager Fred on 2 Dec: Pluribus's preflop search, for pots of two players only, with
-Phase 7's heads-up preflop solver (`search::preflop`) on the table state. A second PR on top of
+Phase 7's heads-up preflop solver (`search::preflop`) on the table state. The PR after
 PR 139. Off by default; nothing changes for heads-up search or for a table blueprint without it.
 
 ### What was built

@@ -5852,6 +5852,70 @@ the layout, and the 88 GB route uses the snapshot mean that failed BR6 at lab sc
 **Not run:** the lab comparison with and without limps (S1b.0 (a)): it changes the strategy, so
 it waits for Kevin's gate approval.
 
+## Variance validation, cloud part: passed, and AIVAT approved (2 Dec 2026)
+
+The pre-registered cloud part of the variance validation (`runs/variance/README.md`, section 3,
+C1 to C4 and repeats, seeds 9601 to 9690) on the Phase 8 files, one c4a-highcpu-64 Spot machine,
+launched from Kevin's Mac. **Passed every rule, every repeat.** Pooled bias -0.041 ± 0.039 bb/100
+over 36M deals; batch z mean square 1.001; AIVAT needs 0.41 to 0.45 of the deals of the plain
+figure. Cost $0.61 of the $3 cap. Per check, AIVAT's deals at equal SE: 0.410 (C1), 0.448 (C2),
+0.422 (C3), 0.432 (C4), the repeats within 0.001. Shared randomness on top: 0.766 of the deals on
+AIVAT, 0.794 on the plain figure. 80 matches in 1,292 s, 470 s of it loading files; peak memory
+12.7 GB. Results: `runs/variance/cloud/` (`variance-result.md`, one JSON per match).
+
+**Decision (Kevin, 2 Dec 2026):** AIVAT approved as a measurement improvement. Promotion gates
+may decide on it for blueprint agents in the validated configurations; the plain figure is
+reported beside it; the estimator is frozen (commit b3ac14b, sha256s in the pre-registration);
+the validation results are kept; search agents, B0, a new value function and other formats or
+menus need their own validation first; real wall-clock and cloud-cost savings are measured on
+each run (`runs/variance/SAVINGS.md`). No new spend. `ROADMAP.md`, S0.1, "AIVAT approved".
+
+## S0.3: the menu error, a minimal targeted analysis on a lab stand-in (2 Dec 2026)
+
+ROADMAP S0-min item 5 (`docs/research/ROADMAP.md`, S0.3; section 9, (c)(i)), for Manager Fred.
+$0, this container's 4 cores; no agent, gate or rule changed, nothing tuned. Only the training
+set's opponents (the arena's five bots, LBR6-wide-T): choosing sizes is tuning, so no
+development, sealed or out-of-distribution opponent was used. Write-up `runs/s0/menu_error.md`,
+results and logs `runs/s0/menu_error/`; code `bank::menu` and the harvest's sampling and tally
+(`engine/crates/bank`), `lbr6`'s tally by size. The lab's 16M file stands in for Mark 3 (its
+menu, `six-lean`, at 100 big blinds).
+
+**Turn and river**: the menu error at a decision is what a hand would gain with the reference's
+rich sizes there over the menu's best, weighted by the range (heads-up a lower bound on the
+equilibrium value of the sizes, an upper bound on what training would deliver); error bar twice
+the reference's value drift. One in 20 of the blueprint's on-tree decisions sampled over five
+lineups of 200,000 hands; 54 solved. Two-player: turns first to bet 0.025 ± 0.014% of the pot,
+facing a bet 0.056 ± 0.056%, rivers 0.023 ± 0.014% and 0.032 ± 0.024% (42 spots, none over 0.5%
+of the pot, the largest 0.34%); three-way rivers unsettled (12 of 12: drift 0.3% to 10.2% of the
+pot). Weighted by how often each kind comes up, about 0.04 bb/100. The gap closes with small
+first bets (a third of the pot on the turn, a quarter on the river).
+
+**Before the turn**: 74.5% of 2,032,692 bot actions were off the menu (limps a quarter of them,
+min-raises, odd opens, flop bets near the pot); LBR6-wide-T +305.5 ± 20.1 bb/100 against the
+16M file (2,000 deals), its sizes off fcpa's adding 71.3, three quarters of it before the flop
+(re-raises of 1.1 and 2 pots, min re-raises, opens to 5 and 2 big blinds). That is the
+translation's exposure (S1a) as much as the menu's.
+
+**Cost**: the 54 solves took about 14 core-hours (turns 3 to 12,567 seconds, the long tail in
+limped pots); Mark 3's 300 spots would take about 110 core-hours at these times. Next, not run:
+the same on Mark 3 (`menu_error.md`, "On Mark 3"), with a sharper three-way reference.
+
+## Kevin's decisions after the S1a free check (2 Dec 2026)
+
+1. The dense layout with the full running average everywhere: adopted on conditions
+   (equivalence on representative configurations, BR6 and LBR6-wide-T, memory headroom,
+   checkpoint recovery); the k200 speed benchmark approved at a $1 cap; the $10 no-worse run
+   skipped only if equivalence holds. The snapshot mean is dropped.
+2. Limps: off; A, B or D not chosen until a $0 study of cheaper alternatives (limp reading
+   apart from limping, smaller limped-pot abstractions, single-limper trees, subgame solving,
+   reuse, selective expansion, published systems) and the EV lost on Mark 3 are in. Memory
+   measured before any paid proposal.
+3. New rule: storage, averaging, compression and serialization changes pass BR6 and
+   LBR6-wide-T, with equivalence, checkpoint recovery and representative scale where they
+   apply; tolerances pre-registered.
+
+No paid run beyond the benchmark. `ROADMAP.md`, section 13, "Decided by Kevin, 2 Dec 2026".
+
 ## S1a: off-menu raises and off the tree, parts (a) and (b) built (2 Dec 2026)
 
 ROADMAP 4.1 items 2a and 2b, for Manager Fred. $0, this container. Write-up

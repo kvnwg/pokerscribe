@@ -2,10 +2,14 @@
 //!
 //! ```text
 //! bank harvest --agent FILE --hands N [--seed S] [--first F] [--bots tag,mixed,tag,mixed,random]
-//!              [--tables DIR] --out CANDIDATES.jsonl
+//!              [--tables DIR] [--sample N] [--classes on-tree,...] [--tally TALLY.json]
+//!              --out CANDIDATES.jsonl
 //! bank build --candidates FILE[,FILE...] --quotas all-in-read:r2=8,... [--tries N] [--threads T] --out DIR
 //! bank solve --spot FILE
 //! bank check --agent SPEC [--bank DIR] [--tables DIR] [--load map]
+//! bank menu --candidates FILE[,FILE...] --per t2=40,r2=40,r3=40 [--seed S] [--threads T] \
+//!           --out RESULTS.jsonl [--solved SPOTS.jsonl]
+//! bank menu --summary RESULTS.jsonl[,...]
 //! ```
 //!
 //! `harvest` plays a table blueprint (a lab file with its `lab.json`, or a real one with its
@@ -17,6 +21,9 @@
 //! `blueprint:FILE`, `agent:tag`, `call`, ...) on every spot of the bank and exits with 1 when
 //! a spot's EV loss is over its tolerance: the bank's regression test for an agent version.
 //! A loss within twice the reference's value drift of the tolerance is marked marginal.
+//! `menu` solves the on-tree candidates a harvest sampled (`--sample`) and writes each
+//! one's menu error (`bank::menu`), appending to its output and skipping spots already in
+//! it; with `--summary` it prints the menu error by group and by the sizes it credits.
 
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
@@ -26,8 +33,9 @@ use std::time::Instant;
 
 use bank::bank::{build, load, parse_quotas, save, street_letter};
 use bank::harvest::{harvest, Harvest};
+use bank::menu::{menu_error, summarize, MenuError};
 use bank::reference::value_drift;
-use bank::{agent_loss, recorded_loss, reference_loss, Settings, Spot};
+use bank::{agent_loss, recorded_loss, reference_loss, Class, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
 
@@ -81,7 +89,9 @@ fn main() {
         "build" => run_build(&a),
         "solve" => run_solve(&a),
         "check" => run_check(&a),
-        _ => fail("a command: harvest, build, solve or check"),
+        "menu" if a.contains_key("summary") => run_menu_summary(&a),
+        "menu" => run_menu(&a),
+        _ => fail("a command: harvest, build, solve, check or menu"),
     }
 }
 
@@ -91,6 +101,7 @@ fn run_harvest(a: &HashMap<String, String>) {
         hands: num(a, "hands", 1000u64),
         seed: num(a, "seed", 1u64),
         first: num(a, "first", 0u64),
+        sample: num(a, "sample", 0u64),
         ..Harvest::default()
     };
     let bots: Vec<(String, Arc<dyn Strategy>)> = a
@@ -127,7 +138,15 @@ fn run_harvest(a: &HashMap<String, String>) {
         .to_string();
     let header = StrategyFile::read_header(&path).unwrap_or_else(|e| fail(&e.to_string()));
     let t0 = Instant::now();
+    let classes: Option<Vec<Class>> = a.get("classes").map(|list| {
+        list.split(',')
+            .map(|c| Class::named(c).unwrap_or_else(|| fail(&format!("no class {c:?}"))))
+            .collect()
+    });
     let mut write = |s: Spot| {
+        if classes.as_ref().is_some_and(|cs| !cs.contains(&s.class)) {
+            return;
+        }
         let line = serde_json::to_string(&s).expect("a spot serializes");
         writeln!(out, "{line}").expect("written");
     };
@@ -143,7 +162,7 @@ fn run_harvest(a: &HashMap<String, String>) {
     drop(write);
     out.flush().expect("flushed");
     eprintln!(
-        "{} hands in {:.0} s: {} decisions on the turn or river; kept {:?} (all-in-read, off-tree, limp-read), no reference {:?}, empty range {}",
+        "{} hands in {:.0} s: {} decisions on the turn or river; kept {:?} (all-in-read, off-tree, limp-read, on-tree), no reference {:?}, empty range {}",
         counts.hands,
         t0.elapsed().as_secs_f64(),
         counts.late_decisions,
@@ -151,6 +170,10 @@ fn run_harvest(a: &HashMap<String, String>) {
         counts.unsolvable,
         counts.empty_range
     );
+    if let Some(path) = a.get("tally") {
+        let text = serde_json::to_string_pretty(&counts.menu).expect("a tally serializes");
+        std::fs::write(path, text + "\n").unwrap_or_else(|e| fail(&e.to_string()));
+    }
 }
 
 fn read_candidates(list: &str) -> Vec<Spot> {
@@ -317,5 +340,167 @@ fn run_check(a: &HashMap<String, String>) {
     );
     if over > 0 {
         std::process::exit(1);
+    }
+}
+
+/// A stratum's name for the menu error: street letter and players (`t2`, `r2`, `r3`).
+fn menu_stratum(spot: &Spot) -> String {
+    format!("{}{}", street_letter(spot.street()), spot.players())
+}
+
+fn run_menu(a: &HashMap<String, String>) {
+    let candidates = read_candidates(get(a, "candidates"));
+    let mut per: HashMap<String, usize> = HashMap::new();
+    for item in get(a, "per").split(',') {
+        let (k, v) = item
+            .split_once('=')
+            .unwrap_or_else(|| fail(&format!("--per: {item:?} is not STRATUM=N")));
+        per.insert(
+            k.to_string(),
+            v.parse()
+                .unwrap_or_else(|_| fail(&format!("--per: {v:?} is not a number"))),
+        );
+    }
+    let seed = num(a, "seed", 1u64);
+    let settings = settings(a);
+    let out_path = get(a, "out");
+    let done: std::collections::HashSet<String> = std::fs::read_to_string(out_path)
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| {
+            serde_json::from_str::<MenuError>(l)
+                .unwrap_or_else(|e| fail(&format!("{out_path}: {e}")))
+                .id
+        })
+        .collect();
+    // The on-tree candidates of each stratum, in an order drawn from the seed.
+    let mut pool: Vec<&Spot> = candidates
+        .iter()
+        .filter(|s| s.class == Class::OnTree && s.menu.is_some())
+        .collect();
+    let key = |s: &Spot| {
+        let mut h = seed ^ 0x9E37_79B9_7F4A_7C15;
+        for b in s.id.bytes() {
+            h = (h ^ b as u64).wrapping_mul(0x100_0000_01B3);
+        }
+        h
+    };
+    pool.sort_by_key(|s| key(s));
+    let open = |p: &str| {
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(p)
+            .unwrap_or_else(|e| fail(&format!("{p}: {e}")))
+    };
+    let mut out = open(out_path);
+    let mut solved_out = a.get("solved").map(|p| open(p));
+    let mut taken: HashMap<String, usize> = HashMap::new();
+    let t0 = Instant::now();
+    for spot in pool {
+        let stratum = menu_stratum(spot);
+        let Some(&want) = per.get(&stratum) else {
+            continue;
+        };
+        let have = taken.entry(stratum.clone()).or_default();
+        if *have >= want {
+            continue;
+        }
+        if done.contains(&spot.id) {
+            *have += 1;
+            continue;
+        }
+        let mut spot = spot.clone();
+        let result = bank::solve(&spot, &settings).and_then(|r| {
+            spot.reference = Some(r);
+            menu_error(&spot)
+        });
+        match result {
+            Ok(m) => {
+                *have += 1;
+                eprintln!(
+                    "{:>7.1} s  {}  {:>5.1} s  drift {:.3}%  menu error {:.3}% of the pot ({:.3} bb), the reference off the menu {:.1}%",
+                    t0.elapsed().as_secs_f64(),
+                    m.id,
+                    m.seconds,
+                    100.0 * m.value_drift,
+                    100.0 * m.gap,
+                    m.gap_bb,
+                    100.0 * m.off_menu_play
+                );
+                let line = serde_json::to_string(&m).expect("serializes");
+                writeln!(out, "{line}").expect("written");
+                out.flush().expect("flushed");
+                if let Some(f) = solved_out.as_mut() {
+                    let line = serde_json::to_string(&spot).expect("serializes");
+                    writeln!(f, "{line}").expect("written");
+                    f.flush().expect("flushed");
+                }
+            }
+            Err(e) => eprintln!(
+                "{:>7.1} s  {}  failed: {e}",
+                t0.elapsed().as_secs_f64(),
+                spot.id
+            ),
+        }
+    }
+    for (stratum, want) in &per {
+        eprintln!(
+            "{stratum}: {} of {want}",
+            taken.get(stratum).copied().unwrap_or(0)
+        );
+    }
+}
+
+fn run_menu_summary(a: &HashMap<String, String>) {
+    let mut results: Vec<MenuError> = Vec::new();
+    for path in get(a, "summary").split(',') {
+        let text = std::fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            results
+                .push(serde_json::from_str(line).unwrap_or_else(|e| fail(&format!("{path}: {e}"))));
+        }
+    }
+    println!(
+        "{:<38} {:>5} {:>14} {:>9} {:>14} {:>7} {:>9} {:>9}",
+        "group", "spots", "gap % pot", "2 drift", "gap bb", ">0.5%", "off menu", "unsettled"
+    );
+    let groups = summarize(&results);
+    for g in &groups {
+        println!(
+            "{:<38} {:>5} {:>7.3} ± {:<5.3} {:>9.3} {:>7.3} ± {:<5.3} {:>7} {:>8.1}% {:>9}",
+            g.name,
+            g.spots,
+            100.0 * g.mean_gap,
+            100.0 * g.se_gap,
+            100.0 * g.mean_drift_bar,
+            g.mean_gap_bb,
+            g.se_gap_bb,
+            g.over_half_percent,
+            100.0 * g.off_menu_play,
+            g.unsettled
+        );
+    }
+    for g in &groups {
+        let total: f64 = g.credit_bb.values().sum();
+        if total <= 0.0 {
+            continue;
+        }
+        let mut sizes: Vec<(&String, &f64)> = g.credit_bb.iter().collect();
+        sizes.sort_by(|x, y| y.1.total_cmp(x.1));
+        let list: Vec<String> = sizes
+            .iter()
+            .map(|(k, v)| format!("{k} {:.0}%", 100.0 * *v / total))
+            .collect();
+        println!(
+            "{}: the gap by the size that closes it: {}",
+            g.name,
+            list.join(", ")
+        );
+    }
+    if let Some(path) = a.get("json") {
+        let text = serde_json::to_string_pretty(&groups).expect("serializes");
+        std::fs::write(path, text + "\n").unwrap_or_else(|e| fail(&e.to_string()));
     }
 }
