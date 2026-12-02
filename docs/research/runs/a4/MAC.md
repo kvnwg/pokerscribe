@@ -33,7 +33,8 @@ warm, check that the play doesn't change, and report. The background is
 - Close other apps before the measurements (a browser holds gigabytes), and keep the Mac on
   power. On anything unexpected, stop and ask Kevin.
 
-**1. Pull and build.** About 5 minutes.
+**1. Pull and build.** About 15 minutes (main's release profile, A1, optimizes each program as
+one unit, which builds slower).
 ```
 cd ~/pokerscribe && git fetch origin && git checkout main && git pull --ff-only
 git status --short                                   # must print nothing
@@ -144,7 +145,9 @@ Keep `~/a4` and the downloaded files until Kevin says otherwise.
 **What the container measured** (stand-ins of the same size, 4 Xeon cores at 2.1 GHz, a
 cgroup cap standing in for 8 GB; `README.md` in this folder). The real files hold other
 numbers, so the fingerprints and the play differ from the container's; only the Mac's own
-runs must agree with one another. Memory in GiB (2^30 bytes).
+runs must agree with one another. Memory in GiB (2^30 bytes). The container's programs were
+built before main's release profile (A1, #101), which makes solves 1.2 to 1.5 times faster
+with the same play, so the Mac's Mark 2 times may come in lower for that reason too.
 - Mark 3, mapped: open 6.6 s cold, 7.2 s warm (the checksum read: on the Mac's SSD it may
   be faster); decisions p50 0.001 ms, p95 0.03 to 0.06 ms cold and 0.002 to 0.007 ms warm,
   max a few ms; private memory 0.43 GiB, file pages tens of MiB. Read: open 10 to 16 s,

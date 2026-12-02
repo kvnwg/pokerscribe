@@ -19,6 +19,9 @@ container's noise, warm and cold. Opening a mapped file still reads it once for 
 ## How it was measured
 
 - **Where**: this Linux container, 4 Intel Xeon cores at 2.1 GHz, 15.7 GiB of memory, no swap.
+- **Builds**: the release profile before A1's (#101, fat LTO, merged after these runs). Each
+  comparison here is between two builds of the same profile; A1 changes no play and makes
+  solves 1.2 to 1.5 times faster, so Mark 2's decision times on main now are likely lower.
 - **Units**: memory and caps in GiB and MiB (2^30 and 2^20 bytes, as the caps are set); file
   sizes in GB (10^9 bytes).
 - **The 8 GB Mac is stood in for by a memory cap**, a cgroup v1 memory limit (`capped.py`) on
