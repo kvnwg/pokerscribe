@@ -5858,7 +5858,10 @@ The pre-registered cloud part of the variance validation (`runs/variance/README.
 C1 to C4 and repeats, seeds 9601 to 9690) on the Phase 8 files, one c4a-highcpu-64 Spot machine,
 launched from Kevin's Mac. **Passed every rule, every repeat.** Pooled bias -0.041 ± 0.039 bb/100
 over 36M deals; batch z mean square 1.001; AIVAT needs 0.41 to 0.45 of the deals of the plain
-figure. Cost $0.61 of the $3 cap. Raw results go to `runs/variance/cloud/` when downloaded.
+figure. Cost $0.61 of the $3 cap. Per check, AIVAT's deals at equal SE: 0.410 (C1), 0.448 (C2),
+0.422 (C3), 0.432 (C4), the repeats within 0.001. Shared randomness on top: 0.766 of the deals on
+AIVAT, 0.794 on the plain figure. 80 matches in 1,292 s, 470 s of it loading files; peak memory
+12.7 GB. Results: `runs/variance/cloud/` (`variance-result.md`, one JSON per match).
 
 **Decision (Kevin, 2 Dec 2026):** AIVAT approved as a measurement improvement. Promotion gates
 may decide on it for blueprint agents in the validated configurations; the plain figure is

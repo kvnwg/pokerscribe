@@ -313,7 +313,8 @@ identical and agreement checks before a gate reads AIVAT on it.
 
 Both parts passed; the cloud part on the Phase 8 files: bias -0.041 ± 0.039 bb/100 over 36M
 deals, batch z mean square 1.001, AIVAT needing 0.41 to 0.45 of the deals; $0.61 of the $3 cap
-(results in `cloud/` once downloaded). Kevin approved AIVAT as a deciding figure for
+(`cloud/variance-result.md`, the job's own report, with every match's JSON beside it). 80 matches in
+1,292 s (470 s of it loading files), peak memory 12.7 GB. Kevin approved AIVAT as a deciding figure for
 promotion gates within the validated configurations, as a measurement improvement. The terms
 are in `ROADMAP.md`, S0.1, "AIVAT approved"; in short:
 
