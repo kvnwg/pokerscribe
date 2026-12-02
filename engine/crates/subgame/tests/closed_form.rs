@@ -135,6 +135,7 @@ fn the_solver_finds_the_closed_form_answer() {
             time_ms: None,
             threads: 1,
             method: Default::default(),
+            precision: Default::default(),
         };
         let solution = solve(&game, &config);
         assert!(
@@ -176,6 +177,7 @@ fn a_solve_can_hand_back_the_last_iteration() {
         time_ms: None,
         threads: 1,
         method: Default::default(),
+        precision: Default::default(),
     };
     let average = solve(&game, &config);
     assert_eq!(

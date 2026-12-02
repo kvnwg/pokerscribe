@@ -37,8 +37,11 @@ Benchmark stays the final exam: nothing here uses its hands.
   (duplicate deals, shared randomness), LBR wins less against V than against S, and both repeat
   on fresh seeds. Before any match, an offline check must show F's values closer than the
   tables' to exact solves; if not, the run stops there. R is judged on Kevin's no-worse bar.
+  The quality safeguards of 1 Dec 2026 add, for Kevin, a check against other play before each
+  stage's match and a free small version before each launch (section 12).
 - **Cost**: about $100 for Stages 1 to 3 (central estimate; $12 to $23 if the offline check
-  stops it after Stage 1). Proposed caps: Stage 1 $30, Stage 2 $50, Stage 3 $55, and $40 for
+  stops it after Stage 1). As measured and with section 12's checks: about $112, and $19 to $30
+  after Stage 1 alone (section 6). Proposed caps: Stage 1 $30, Stage 2 $50, Stage 3 $55, and $40 for
   an optional Stage 1+ (more data) only if its rule calls for it. A full Supremus-style build
   (Stage 4) is not planned here: roughly $300 to $1,000 on GPUs, back to Kevin with a measured
   price later.
@@ -270,6 +273,10 @@ Run order: O2, pilot, G1, G2, V against it512M, then G3 if G1 and G2 passed. Not
 changed after the run starts; a bug found means the whole plan is played again from O2 on the
 same seeds, and both runs are logged.
 
+**Proposed 2 Dec 2026** (section 12, rule 3; for Kevin): O5, V against S at other play, after
+O2, and G2 moved before the pilot, each with a stop. The run order would be O2, O5, G2, pilot,
+G1, V against it512M, then G3.
+
 ### Stage 3's gate: R at the turn, on the no-worse bar
 
 R only saves time, so it is judged on Kevin's no-worse bar (29 Nov 2026), never as a claim of
@@ -288,6 +295,8 @@ strength.
   2: fails if LBR wins more against C_R at z >= +2.5 on either setting. Repeat after a pass on
   chunk seeds 9850 + k and LBR seeds 9901 to 9910 (`fcpa14`) and 9911 to 9920 (`b56_14`), the
   same reading.
+- **Proposed 2 Dec 2026** (section 12, rule 3; for Kevin): O6, C_R against C at other play, after
+  O4, and the LBR reading moved before the pilot, each with a stop.
 
 ## 6. Stages, costs and caps
 
@@ -295,19 +304,33 @@ All cloud runs are `tools/cloud` jobs on a c4a-highcpu-64 Spot machine at $1.48 
 with its own cap, launched from Kevin's Mac. A cap stops a run without losing what is done; it
 goes on after a resume. Times use the measurements above, a two-searcher deal at about 1.1 s on
 64 threads (1.03 to 1.24 s in the bundled checks' f16 chunks), a searcher against the blueprint
-at 0.6 s (0.57 there) and Phase 7's LBR at 1.3 h for 20 runs against a searcher.
+at 0.6 s (0.57 there) and Phase 7's LBR at 1.3 h for 20 runs against a searcher. Those matches
+spread each flop solve over the idle threads. A harvest can't: its searcher runs on one thread
+so that a chunk is the same bytes on any machine (section 11, item 4), so it is counted in
+core-seconds. Stage 1 measured S against it512M at about 26 core-seconds a deal (a 250-deal
+chunk in 13.7 min on 8 of 64 threads, 1 Dec 2026, because the arena played 32 deals a block).
+Since 2 Dec 2026 a harvest plays one deal a block, so every thread works: about 0.11 h per
+1,000 deals of S on 64 threads, plus each chunk's slowest deals at its end.
 
 | Stage | What | Time | Estimate | Proposed cap |
 | --- | --- | --- | --- | --- |
 | 0 | Build and test (section 9), the 20bb dry run here, V's bench on Kevin's Mac | days of sessions | $0 | |
-| 1 | `p9-data`: start and S's tables from the bucket's 34 parts (0.4 h), harvest 5,000 deals (0.8 h), 42,000 solves (7.3 h; 5.5 to 10.9), training (2 h; 1 to 3), O1 and reports (0.2 h) | 8 to 15 h | $12 to $23, central $16 | **$30** |
-| 1+ | Optional, only by the rule below: V's own harvest (12,000 deals, 2 h), 80,000 more solves (13.9 h; 10.4 to 20.8), retraining, O1 again | 14 to 27 h | $20 to $39, central $28 | **$40** |
-| 2 | `p9-gate`: O2, pilot, G1, G2, V against it512M, G3 | 11 h at N = 8,000 to 31 h at 40,000 (about 24 h at N = 28,000, an sd of 400) | $17 to $46, central $35; $9 to $24 if G1 fails (no repeat) | **$50** |
-| 3 | `p9-river`: river harvest and 1M solves (1.1 h), R (1.5 h), O3, O4, pilot, match, LBR, repeat | 13 h at N = 8,000 to 32 h at 40,000 (the likely N on this bar) | $19 to $48 | **$55** |
+| 1 | `p9-data`: start and S's tables from the bucket's 34 parts (0.4 h), harvest 5,000 deals and 1,000 test deals (5.5 h as launched, on 8 of 64 threads; planned 0.8 h), 42,000 solves (7.3 h; 5.5 to 10.9), training (2 h; 1 to 3), O1 and reports (0.2 h) | 13 to 20 h, central 15.4 h (planned 8 to 15 h) | $19 to $30, central $23 (planned $12 to $23) | **$30** |
+| 1+ | Optional, only by the rule below: V's own harvest (12,000 deals, one deal a block: 2.5 to 4 h, from Stage 1's 26 core-seconds a deal of S and V's slower flop; planned 2 h), 80,000 more solves (13.9 h; 10.4 to 20.8), retraining, O1 again. Estimated again from Stage 1's measured solves and training before it is proposed | 15 to 28 h | $22 to $42, central $29 | **$40** |
+| 2 | `p9-gate`: O2, O5 (2 h, section 12), G2, pilot, G1, V against it512M, G3 | 13 h at N = 8,000 to 33 h at 40,000 (about 26 h at N = 28,000, an sd of 400) | $20 to $49, central $38; $12 to $27 if G1 fails (no repeat); about $4 if O5 stops it (before section 12: $17 to $46, central $35) | **$50** |
+| 3 | `p9-river`: river harvest (from C's turn solves, one deal a block: about 0.1 to 0.2 h per 1,000 deals, its deals not set yet; in blocks of 32 about 8 times that) and 1M solves (0.6 h), R (1.5 h), O3, O4, O6 (2 h, section 12), LBR, pilot, match, repeat | 15 h at N = 8,000 to 34 h at 40,000 (the likely N on this bar) | $22 to $51 (before section 12: $19 to $48) | **$55** |
 | 4 | Not planned here: the full set (flop-start and preflop networks, depth-limited search on every street, millions of examples) | | roughly $300 to $1,000 on GPUs | Kevin, later |
 
-**In all**: about $100 for Stages 1 to 3 (central: $16, $35 and $48), $12 to $23 if O1 stops
-it after Stage 1, up to about $120 ($160 with Stage 1+). Caps: $135, or $175 with Stage 1+.
+**In all**: about $112 for Stages 1 to 3 (central: $23, $38 and $51), $19 to $30 if O1 stops
+it after Stage 1, up to about $130 ($170 with Stage 1+). Caps: $135, or $175 with Stage 1+.
+(Before section 12's checks against other play: about $106. Before Stage 1's harvest was
+measured: about $100, central $16 for Stage 1.) Stage 2's high end, $49, is close to its $50
+cap: a cap stops the run near the end of G3, and it goes on after a resume (section 7).
+
+**Quality safeguards** (`CLAUDE.md`, Kevin, 1 Dec 2026, after Phase 8's G4): section 12. Stage 1
+was launched before them; Stages 2 and 3 meet all four before launch, and the manager checks
+them. Section 12 adds a check against other play before each stage's match (O5 and O6, about
+$3 each, in the rows above) and free small versions before each launch.
 
 **Stage 1+'s rule**, fixed now: it is proposed only if O1 failed, or G1 failed with a positive
 point estimate, and in either case T's validation loss on all 40,000 examples was at least 10%
@@ -344,6 +367,30 @@ price measured from Stages 1 to 3, only if they show the networks help.
 3. Stage 3's cap on N: 40,000.
 4. Not decided yet.
 
+**For Kevin, under the quality safeguards** (2 Dec 2026, section 12; the manager checks all four
+rules before each launch):
+
+1. Rule 1's rows over the line, each with a recommendation:
+   - V's own choices (40,000 examples, the harvest from S, labels to 0.5%, F's labels from T,
+     F's size): each unknown alone and measured as a sum by G1, G2 and O5. Recommended: adopt.
+   - G2's reading and Stage 3's LBR reading, both chosen before the rule: in LBR's figure, G2
+     lets a V that LBR beats by 34 bb/100 more than S pass 2.5% of the time, and Stage 3's lets
+     a C_R 85 more pass half the time. To reconfirm, or the strict readings (G2's: about $23
+     more, item 2 above).
+   - O5's and O6's size: 500 deals an opponent (about $3 each) sees a pooled loss of about 10 to
+     20 bb/100; 1,000 (about $6 each) about 7 to 14.
+   - The choices inherited from S (the blueprint's abstraction, the solves' caps, the `075`
+     river, the prune). Recommended: keep them for Phase 9.
+2. Rule 3: O5 before Stage 2's pilot and O6 before Stage 3's, and each stage's LBR moved before
+   its pilot, with their stops (about $3 a stage; the stages' estimates in section 6 include
+   them).
+3. The held-out reading after G3: a condition, reported only, or not run.
+4. Kevin's Mac for the free versions (rule 2): about 13 hours before Stage 2 (22 with S beside
+   V) and 10 before Stage 3; and, if A4's Mac brief hasn't put S's table file on the Mac,
+   whether to download it for this (about $3.40), so the free version meets S itself.
+5. Stage 2's cap: the estimate's high end ($49) is close to the $50 cap; a cap stop near the end
+   of G3 resumes after Kevin's approval.
+
 ## 8. Risks, and what makes us stop
 
 1. **Random ranges teach little.** ReBeL's random-belief network failed in its small game [R].
@@ -364,7 +411,8 @@ price measured from Stages 1 to 3, only if they show the networks help.
    seen at 2.5 SE is 6 bb/100 or more. A real gain of 3 bb/100 would fail and be reported as
    such.
 7. **Other opponents.** Slumbot or LBR can put ranges where the harvest never went; the random
-   half is there for them, and G2 checks LBR.
+   half is there for them, and G2 checks LBR. Section 12 adds O5 and O6, the agents against
+   the tuning styles and bets off the menu before each match, and free versions before launch.
 8. **Repeatability.** Judged runs use the plain Rust forward pass with a fixed order of sums;
    the Mac's Accelerate path (if built) is for the app only.
 9. **Cost.** Solve times could be off by half (30 to 60 core-seconds); Spot machines can be
@@ -464,7 +512,11 @@ here changes a gate, a seed or a cap.
    who doesn't reach it is recorded with its range at the start of the street, as the network is
    asked. S's flop is solved on one thread while harvesting (`flop_parallel` false), so a
    harvest chunk is the same bytes on any machine and any number of threads; harvesting changes
-   no decision (tested).
+   no decision (tested). Since 2 Dec 2026 the chunk's match plays one deal a block
+   (`valuedata::HARVEST_BLOCK`; the arena's `MatchConfig::block`, 32 before): a thread plays one
+   block at a time, so in blocks of 32 a 250-deal chunk kept 8 of 64 threads busy (Stage 1, 13.7
+   min a chunk). A chunk is the same bytes in blocks of 1, 7 or 32 on 1 to 3 threads (tested);
+   the match's sums in its `.json` differ only in their last bits.
 5. **Main's decisions bit for bit** are checked by a fingerprint recorded on main (8 hands and
    two off-tree bets on the small blueprint), exactly on x86_64 Linux, where it was recorded:
    elsewhere the system library's `powf` can differ in the last bit, and the test checks that
@@ -575,6 +627,230 @@ here changes a gate, a seed or a cap.
     weights them by `best_response_weight` (`--best-response-weight`, 1.0; 0 leaves them out),
     reporting the validation loss over each kind of label as well. `gate.py` checks the weight
     and that F's labels were made as the plan says.
+
+## 12. Quality safeguards for Stages 2 and 3
+
+Proposed 2 Dec 2026 by a worker session for Manager Fred, at $0: nothing here has been run or
+spent, and each change to a stage below is for Kevin (section 7). `CLAUDE.md`'s four quality
+safeguards (Kevin, 1 Dec 2026, after Phase 8's G4) apply to every plan that trains, changes or
+certifies an agent. Stage 1 was launched before them. Stages 2 and 3 meet all four before
+launch, and the manager checks them.
+
+### Rule 1: the trade-offs
+
+A trade-off's cost is what the cheaper choice could cost in play, in bb/100, against each kind
+of opponent: S (the current best), it512M, LBR, the tuning styles and bets off the menu. V
+differs from S in one thing, the flop's leaf values, but that one change is built from several
+cheaper choices whose costs can't be measured one at a time at a sensible price. The gate
+measures their sum: against S (G1), LBR (G2) and, with this section, other play (O5). So most
+rows read "unknown alone", which the rule counts as over the line: they go to Kevin, each with
+a recommendation.
+
+**Stage 2: V's own choices**, made in Stage 1, which is paid for. Recommended: adopt them, as
+the gate measures their sum against S, LBR and other play.
+
+| Choice | Saves | Estimated cost | How it is measured | Over the line |
+| --- | --- | --- | --- | --- |
+| 40,000 solved examples (DeepStack had 10M, Supremus 20M) | about $2,600 for 10M, at $0.26 per 1,000 | unknown alone | O1 and the learning curve (errors in values, not bb/100); in bb/100 only as the sum (G1, G2, O5) | yes (unknown) |
+| The harvested half from S's solves, not V's (Stage 1+ harvests from V) | Stage 1+, $22 to $42 | unknown alone | O1 is read on S's states; O5 and G2 reach ranges S's harvest never saw | yes (unknown) |
+| Labels to 0.5% of the pot or 1,000 iterations, not 0.1% | about 2.2 times the solves (1.4 times a halving): about $13 in Stage 1 | unknown alone | the label noise (100 test PBSs solved again to 0.1%) beside F's error, in Stage 1's report (risk 3) | yes (unknown) |
+| F's labels from T, not from solves | 49 turn solves for each flop-end state | unknown alone; T's error carries into F (risk 4) | O1 judges F itself against exact solves | yes (unknown) |
+| F's size: the smallest within 2% of the best validation loss | about 0.5 s a flop solve at the mean (M against S, section 11, item 10) | unknown alone; a validation loss up to 2% worse | each size's validation loss, in Stage 1's report | yes (unknown) |
+
+**Stage 2's tests** (a smaller or lighter test is a trade-off too):
+
+| Choice | Saves | Estimated cost | How it is measured | Over the line |
+| --- | --- | --- | --- | --- |
+| G1 at most 40,000 deals, sized for an 8 bb/100 edge | the deals beyond 40,000 | none in play: z >= 2.5 keeps a false pass near 0.6% at any N; a smaller N can fail a better V (risk 6), not pass a worse one | G1's SE | no |
+| G2's reading, below 0 on both settings, 10 runs of 1,000 hands (Kevin, 30 Nov, before the rule) | about 16 h and $23 against the strict reading (section 7) | in LBR's figure, not bb/100: a V that LBR beats by 34 bb/100 more than S (1 SE) on both settings passes 2.5% of the time, by 10 more 15%, by as much 25% | G2's z, reported | yes: to reconfirm |
+| G1 meets only S, on V's own menu | O5's cost | unknown against other play | O5 (rule 3) | answered by O5 |
+| O5 at 500 deals an opponent, without replays | about $3 for each further 6,000 deals; 6 plays a hand would cost about 4 times as much | sees a pooled loss of about 10 to 20 bb/100, and 40 to 80 at one opponent (2.5 and 3 SE at an assumed sd of 300 to 600 a deal, which the free version measures); smaller losses pass unseen | O5's SE, reported | yes |
+| No held-out reading for V's promotion (`CLAUDE.md`: judge promotions on them) | about $1 | unknown | nothing in Phase 9 (nor in Phase 7) | yes: an option under rule 3 |
+
+**Inherited from S, unchanged in V and C_R.** Adopted in Phase 7, before the rule, and the same
+on both sides of every Phase 9 match, so no Phase 9 condition measures them. Recommended: keep
+them for Phase 9; changing them is other work (the roadmap's finer blueprint and preflop
+search).
+
+| Choice | Saves | What is known | Over the line |
+| --- | --- | --- | --- |
+| it512M's abstraction: 200 buckets and the `rich` menu, raises before the flop read as menu sizes | the blueprint's size and training time | Phase 5: the standard menu was 13.6 to 16.6 bb/100 less exploitable to LBR than the small one; buckets from 10 to 200 showed nothing in LBR. LBR `b56_14` won +236.5 ± 30.4 against S, and the preflop search of off-menu raises was 60.8 ± 39.9 better there, short of its bar (z -1.52) | yes, against bets off the menu: known since Phase 7 |
+| Solve caps and targets: flop 1% or 400 iterations, turn 2% or 300, river 0.5% or 1,000; prune 0.1% | time a decision (turn p95 13.5 s on 4 threads) | unknown in bb/100 | yes (unknown) |
+| The river inside the turn's solves at `075` | the turn's time | unknown; Stage 3's O3 is the first measure of its error | yes (unknown) |
+
+**Stage 3: C_R's choices and tests.**
+
+| Choice | Saves | Estimated cost | How it is measured | Over the line |
+| --- | --- | --- | --- | --- |
+| R at the turn's leaves in place of the 48 river subtrees | the turn 2.5 to 3.5 times faster (section 3) | at most about 2 bb/100 against C, by the bar (bb/100 - 2.5 SE > -2.0); unknown against other play | the match; O6 (rule 3) against other play | against C, no; against other play, yes, within O6's limit |
+| R's data: 1M river solves (Supremus had 50M) | about $44 for 50M | unknown alone | O3 (errors in values, not bb/100), then the match | yes (unknown) |
+| R's size, chosen on validation as F's is | time at each turn iteration | unknown alone | each size's validation loss | yes (unknown) |
+| Stage 3's LBR reading: fails only if LBR wins more against C_R at z >= +2.5 | the LBR hands a stricter reading needs | in LBR's figure: a C_R that LBR beats by 85 bb/100 more than C (2.5 SE) passes half the time | its z, reported | yes: Kevin's bar says LBR doesn't win more; to reconfirm the reading |
+| N at most 40,000 (Kevin, 30 Nov) | about $18 against 60,000 | none in play: a smaller N makes the bar harder to pass (+0.5 bb/100 at an sd of 200) | the match's SE | no |
+| O6 at 500 deals an opponent, without replays | as O5 | as O5, against the bar of -2.0 | O6's SE, reported | yes |
+
+### Rule 2: the free small version
+
+**Stage 2's**, after Stage 1 (with O1 passed) and before Stage 2's launch. It runs on Kevin's Mac
+at 200 big blinds with Stage 1's F (the size Stage 1 kept), it512M and its bucket tables, which
+are all on the Mac (`mac_bench.sh`'s defaults): $0, about 13 hours on 4 threads (estimated from
+the Xeon times here; step 1 measures the Mac's). Never the held-out tables.
+
+S, the current best, plays there only if its 22.2 GB leaf table file is on the Mac. Read into
+memory it needs 24 GB; memory-mapped (A4, PR #92: opt-in, the same play bit for bit) it played
+in about 1 GiB besides the file under an 8 GiB cap (`experiments.md`, "A4"). A4's own Mac brief
+(`runs/a4/MAC.md`) downloads that file, about $3.40 of egress, asked of Kevin first. So:
+
+- **If the file is on the Mac**, S plays too, mapped (`--map on`, `?map=1`): step 2 also plays S
+  on its Phase 7 deals again (the same play, as a check of the file and the build), and steps 3
+  and 4 compare V with S directly, paired (S the base at the tables; both against the same bots
+  and LBR seeds), with it512M beside them. About 22 hours of the Mac instead of 13.
+- **If it isn't**, the current best is met through S's own Phase 7 results on the same deals and
+  seeds, as below, and V against S at other play waits for O5, in the paid run before G1.
+  Downloading the file only for this is a cost, so it is Kevin's call.
+
+1. **O2 at $0**: `mac_bench.sh` with Stage 1's F in place of the untrained one: 200 hands on
+   seed 7581, 4 threads; each street's times and the peak memory against O2's bounds.
+2. **Against the current best**: V against it512M on Phase 7's gate chunk 1 (seed 7601, 2,000
+   deals), paired deal by deal with S's result on the same deals (`runs/phase7/results/`
+   `match-01.json` and its `.deals`, on Kevin's Mac), on AIVAT and the plain figure. About 5 h.
+3. **The tuning tables, heads-up at 200 big blinds**: `tools/compare.py --players 2`, V as the
+   base and it512M as the other in the app's seat, on the six one-style tuning tables
+   (`stations`, `nits`, `tags`, `lags`, `maniacs`, `fish247`; heads-up, `mixed` draws one of the
+   same five styles a deal), 250 deals (500 hands) a table on seed 9561, without replays
+   (`--resample 1`); B0 against it512M on the same hands beside it. The bots open for 3 to 4 big
+   blinds or limp, re-raise to 3 times, bet 0.5 to 0.9 of the pot after the flop and raise to 3
+   times the bet plus a fifth of the pot. About 3 h.
+4. **Bets off the menu**: the arena's `random` (any raise from the minimum to the pot),
+   `minraise`, `raise` (the pot), `mixed` (half the pot, the pot, all in) and `tag` (opens of
+   2.5 big blinds, half-pot bets), 200 deals each, bot k on seed 9561 + k (9562 to 9566, in that
+   order), V and it512M each against the same deals, paired; and LBR `b56_14` against V on
+   seeds 7401 and 7402 (2 runs of 1,000 hands), paired with Phase 7's runs against S on them.
+   About 5 h.
+5. **O5's rehearsal**, in a session at 20 big blinds: O5 end to end (V and S against all twelve
+   opponents, the job's stop, `gate.py`'s reading) with the dry run's blueprint, tables and
+   networks (`dryrun/run.sh`), as `stage1_rehearsal.py` did for Stage 1. Its figures say nothing
+   of V's strength (the dry run's F failed O1): it checks the code before money is spent.
+
+It reports each result with its SE; the sd a deal against each kind of opponent (for O5's size);
+the share of V's decisions after a bet off the menu (before the flop read as a menu size, after
+it added to the solve's tree) and its fallbacks; all-ins before the flop with hands outside the
+top 25% (`tools/simulate.py`'s flag); and anything systematic.
+
+**Stop and report before Stage 2 is launched** if: V minus S on chunk 1's deals is below 0 at z
+<= -2.5; V minus it512M is below 0 at z <= -2.5 pooled over the six tables or over the five bots,
+or at z <= -3.0 at one of them; LBR wins more against V than against S at z >= +2.5; there is an
+illegal action, a crash or a decision over O2's bounds; or a systematic pattern shows (one action
+at nearly every decision of a kind, calling down after bets off the menu, all-ins before the
+flop with weak hands). With so few deals it sees only large losses (about ±10 bb/100 in step 2,
+±50 at a table): it looks for systematic problems, it is not a gate.
+
+**Stage 3's**, before Stage 3's launch, $0:
+
+1. **R_small**, in a session: 100,000 random river PBSs (seed 5331) solved with the river's
+   full menu (about 1 to 2 h on 4 threads at 72 to 211 ms a solve), R in size S trained on them,
+   and O3 read on 1,000 PBSs of seed 5332 (not 5302, the registered test set). It has a tenth of
+   R's data, so the report gives its loss on half of it too, as a learning curve, and a near miss
+   on O3 is read with that in mind.
+2. **On Kevin's Mac at 200 big blinds**, with V standing in for C unless C is S and S's table
+   file is on the Mac (R changes the turn's leaves alike under either flop): O4 at $0 (V_R's bench against
+   V's from Stage 2's step 1); V_R against V, 500 deals on seed 9761 with shared randomness;
+   V_R as the base and V as the other at the six tuning tables (seed 9763); and V_R against the
+   five bots on Stage 2's seeds (9562 to 9566), paired with V's results there. About 10 h.
+3. **O6's rehearsal** at 20 big blinds, as O5's.
+
+**Stop and report** if: R_small's O3 fails (R minus 075 at z >= +2.5); V_R's turn p95 is not below
+V's; V_R minus V is clearly below the bar (bb/100 + 2.5 SE < -2.0) head to head, pooled over the
+tables or pooled over the bots; there is an illegal action, a crash or a decision over the
+bounds; or anything systematic shows.
+
+### Rule 3: coverage, and a check against other play before each match
+
+| Condition | Opponent | Bets it meets |
+| --- | --- | --- |
+| O1 | none: F's error on S's harvested test states (S against it512M) | the states S reaches against the blueprint |
+| O2 | it512M, 200 hands (time only) | the blueprint's menu |
+| O5 (new, before the pilot) | the six one-style tuning tables heads-up; the arena's `random`, `minraise`, `raise`, `mixed` and `tag`; it512M with its raises before the flop 4 times larger | limps and opens of 3 to 4 big blinds, bets of 0.5 to 0.9 of the pot, raises from the minimum to the pot, half-pot and pot bets, raises before the flop 4 times the menu's |
+| G2 (moved before the pilot), and G3's LBR | LBR `fcpa14` (fold, call, pot, all in) and `b56_14` (56 bet sizes), every street | `b56_14`'s sizes, mostly off V's menu |
+| G1, and G3's match | S | the blueprint's menu: S and V share it |
+| Reported: V against it512M | it512M | the blueprint's menu |
+| Optional, for Kevin: a held-out reading | the four held-out tables heads-up | overbets, small bets, traps, switching styles, random styles |
+| Stage 3's O6 (new, before its pilot) | as O5 | as O5 |
+| Stage 3's LBR (moved before its pilot) | as G2 | as G2 |
+| Stage 3's match | C | C's menu, shared with C_R |
+
+O1, O2, G1 and Stage 3's match meet only the agent's own menu, so each stage gets checks
+against other play before its match:
+
+- **O5 (Stage 2), after O2.** V and S each play the same deals against twelve opponents, none of
+  which plays the blueprint's strategy and most of whose sizes the menu lacks: the six one-style
+  tuning tables heads-up (through `tools/compare.py`, S the base and V the other, at 200 big
+  blinds, without replays); the arena's `random`, `minraise`, `raise`, `mixed` and `tag`; and
+  it512M with its raises before the flop made 4 times larger (`search pair`'s opponent). 500
+  deals an opponent, opponent k on seed 9580 + k in that order (9581 to 9592): 6,000 deals,
+  about 2 h (1.5 to 3) and $3 on the machine. The figure is V minus S, paired by deal, plain
+  (all-in equity: not every bot reports its chances, so no AIVAT). **It stops the run** (no
+  match; back to Kevin with the figures) if the twelve, pooled with equal weights, are below 0
+  at z <= -2.5; or one opponent is at z <= -3.0 (a false stop about 2% of the time in all, if V
+  plays as S does); or there is an illegal action, a crash or a decision over O2's bounds.
+  Reported: each opponent's figure and SE, each agent's share of decisions after a bet off the
+  menu, the fallbacks and the sd a deal.
+- **G2, moved before the pilot.** It meets bets off the menu (`b56_14`) and costs the same
+  wherever it runs. Its reading is unchanged (below 0 on both settings to pass). It stops the
+  run before the pilot only on section 8's condition for stopping the line, LBR winning more
+  against V at z >= +2.5 on either setting, which today is read only after G1 is paid for. A
+  G2 that fails without that still lets the match be played and reported. **Run order**: O2,
+  O5, G2, pilot, G1, V against it512M, then G3 if G1 and G2 passed.
+- **O6 and Stage 3's LBR, before Stage 3's pilot**: the same for C_R minus C, against the same
+  twelve opponents, 500 deals each, opponent k on seed 9780 + k (9781 to 9792). O6 stops the run
+  if the pooled figure is clearly below the no-worse bar (bb/100 + 2.5 SE < -2.0), or one
+  opponent's is (bb/100 + 3 SE < -2.0), or there is an illegal action, a crash or a decision
+  over the bounds. Stage 3's LBR runs next and stops the run on its own fail condition (LBR wins
+  more against C_R at z >= +2.5 on either setting). **Run order**: data, R, O3, O4, O6, LBR,
+  pilot, match, repeat.
+- **Optional, for Kevin: a held-out reading.** No Phase 9 condition meets the held-out tables,
+  and `CLAUDE.md` says to judge promotions on them (Phase 7's promotion didn't either). After G3
+  passes: V minus S at the four held-out tables heads-up (`heldout`, `regulars`, `switchers`,
+  `wildcards`), as O5 plays the tuning ones, 500 deals each, about 40 minutes and $1. Either a
+  condition (not below 0 pooled at z <= -2.5) or reported; never used to change V.
+
+**Seeds** (checked 2 Dec 2026: none is in an earlier plan or config; Phase 7's 7581, 7601, 7401
+and 7402 are reused on purpose). They go into `phase9.json` and section 10 with Stage 2's job,
+after `gate.py 1` has read Stage 1: `phase9.json` is the plan file Stage 1 runs on, and `gate.py
+1` checks its sha256, so it stays as launched until then.
+
+| Seeds | Use |
+| --- | --- |
+| 9561; 9562 to 9566 | Stage 2's free version: the tuning tables; the arena's bots |
+| 9581 to 9592 | Stage 2: O5, opponent k on 9580 + k |
+| 5331, 5332; 9761; 9763 | Stage 3's free version: random river PBSs (training, test); V_R against V; the tuning tables |
+| 9781 to 9792 | Stage 3: O6, opponent k on 9780 + k |
+
+**To build, at $0**, with Stage 2's and Stage 3's jobs (not built yet: section 11, item 23):
+
+1. `tools/simulate.py` and `tools/compare.py`: a search agent in the app's seat (`search:`
+   names, which the bindings already have), and heads-up stacks of 200 big blinds.
+2. `engine/crates/py`: `search:` names that take the agent's settings (S's leaf choice, caps and
+   prune; V's `fnet` and its F), one thread a search when `--jobs` runs many processes.
+3. `search match --against BOT` for the arena's bots and the 4-times blueprint, and a paired
+   reading of two such matches on the same deals (V's and S's).
+4. `gate.py`: O5 and O6, and the stops before each pilot.
+5. The free versions' script and report, and the rehearsals at 20 big blinds.
+
+### Rule 4: an independent review before each launch
+
+Stages 2 and 3 each lead to more than $10 of cloud spend ($20 to $49 and $22 to $51, section 6).
+So each stage's launch brief, once it holds the free version's results and rules 1 to 3, goes to
+a fresh session that is given only the plan (this README, `phase9.json` and the brief) and the
+code at the commit to be launched: not this session's notes or conclusions. It looks for
+quality risks: trade-offs missing from rule 1 or costed too low, opponents or bet sizes the
+conditions don't meet, systematic risks in V or C_R, and wrong seeds, readings or stops. Each
+finding is answered in the brief (changed, or why not) before the launch. The manager starts the
+review and checks all four rules before approving a launch.
+
+The order before each launch: the job built and tested; the free version (rule 2); the brief
+with rules 1 to 3 and the free version's results; the review and its answers (rule 4); the
+manager's check; Kevin's approval.
 
 ## Sources
 

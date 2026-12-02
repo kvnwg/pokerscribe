@@ -6,7 +6,7 @@
 //!
 //! ```bash
 //! cargo run --release -p subgame --example methods -- --methods dcfr,dcfr+,pcfr+,pdcfr+ \
-//!     --target 0.2 --threads 4 --repeats 3 ../data/answer_keys/spots/*.json
+//!     --target 0.2 --threads 4 --repeats 3 [--precision f32] ../data/answer_keys/spots/*.json
 //! ```
 //!
 //! Output: one tab-separated line per spot and method. `ms` is the solver's own time (tables
@@ -18,7 +18,7 @@
 
 use std::path::PathBuf;
 
-use subgame::{solve, Game, Method, Solution, SolveConfig, Solver, Spot};
+use subgame::{solve, Game, Method, Precision, Solution, SolveConfig, Solver, Spot};
 
 struct Fnv(u64);
 
@@ -54,9 +54,29 @@ fn fingerprint(s: &Solution) -> u64 {
 
 /// The first iteration whose average strategy is at or under `target`, checking after
 /// every iteration, up to `max`.
-fn exact_iterations(game: &Game, method: Method, target: f64, max: u32, threads: usize) -> Option<u32> {
+fn exact_iterations(
+    game: &Game,
+    method: Method,
+    precision: Precision,
+    target: f64,
+    max: u32,
+    threads: usize,
+) -> Option<u32> {
+    match precision {
+        Precision::F64 => exact_stored::<f64>(game, method, target, max, threads),
+        Precision::F32 => exact_stored::<f32>(game, method, target, max, threads),
+    }
+}
+
+fn exact_stored<F: subgame::cfr::Store>(
+    game: &Game,
+    method: Method,
+    target: f64,
+    max: u32,
+    threads: usize,
+) -> Option<u32> {
     let run = || {
-        let mut solver = Solver::with_method(game, method);
+        let mut solver = Solver::<F>::stored(game, method);
         solver.parallel = threads > 1 && game.is_turn();
         for _ in 0..max {
             solver.iterate();
@@ -83,6 +103,7 @@ fn main() {
     let mut target = 0.2f64;
     let mut max_iterations = 10_000u32;
     let mut exact = false;
+    let mut precision = Precision::F64;
     let mut methods: Vec<(String, Method)> = vec![("dcfr".into(), Method::DCFR)];
     let mut spots: Vec<PathBuf> = Vec::new();
     let mut args = std::env::args().skip(1);
@@ -96,6 +117,9 @@ fn main() {
                 max_iterations = value("--max-iterations").parse().expect("--max-iterations N")
             }
             "--exact" => exact = true,
+            "--precision" => {
+                precision = Precision::named(&value("--precision")).expect("--precision f64 or f32")
+            }
             "--methods" => {
                 // separated by ';' when a method has parameters (dcfr+:alpha=2,gamma=3)
                 let text = value("--methods");
@@ -122,6 +146,7 @@ fn main() {
                 time_ms: None,
                 threads,
                 method: *method,
+                precision,
             };
             let mut times = Vec::new();
             let mut first: Option<Solution> = None;
@@ -140,7 +165,7 @@ fn main() {
             times.sort_by(|a, b| a.total_cmp(b));
             let s = first.expect("one solve");
             let exact_text = if exact {
-                exact_iterations(&game, *method, target / 100.0, max_iterations, threads)
+                exact_iterations(&game, *method, precision, target / 100.0, max_iterations, threads)
                     .map_or("-".to_string(), |i| i.to_string())
             } else {
                 String::new()
