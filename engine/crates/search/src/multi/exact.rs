@@ -92,8 +92,8 @@ pub fn exact<L: LaterHands, P: MultiPolicy + ?Sized>(
     let tree = game.tree();
     assert_eq!(game.board().len(), 5, "the exact walk starts on the river");
     assert!(
-        (0..tree.len() as u32).all(|id| tree.node(id).kind != Kind::Chance),
-        "no card may come"
+        (0..tree.len() as u32).all(|id| !matches!(tree.node(id).kind, Kind::Chance | Kind::Leaf)),
+        "no card may come, and no leaf"
     );
     let holders: Vec<usize> = game.ranges().iter().map(|r| r.seat).collect();
     assert!(
@@ -195,7 +195,7 @@ impl<L: LaterHands, P: MultiPolicy + ?Sized> Exact<'_, L, P> {
         let n = tree.node(node);
         match n.kind {
             Kind::Terminal => self.terminal(node, k, reach),
-            Kind::Chance => unreachable!("checked: no card comes"),
+            Kind::Chance | Kind::Leaf => unreachable!("checked: no card comes, no leaf"),
             Kind::Decision => {
                 let seat = n.seat as usize;
                 let actor = self.holders.iter().position(|&s| s == seat).unwrap();

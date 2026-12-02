@@ -15,13 +15,25 @@
 //! - **Payoffs.** What a seat takes from the pots less what it put in since the root, as
 //!   `nlhe` pays (side pots, odd chips), so the players' payoffs add up to the pot at the
 //!   root less what the seats all in at the root take. General-sum in general.
+//! - **Leaves.** At a leaf each player still able to act picks one of four continuations
+//!   ([`crate::multi::rollout`]), one after another in seat order but each from an
+//!   information set of the leaf and its own hand only (so the picks are simultaneous): the
+//!   traverser tries all four, the others' are drawn. A chance action then seeds a rollout of
+//!   the rest of the hand (the remaining board, made-up cards for the seats folded before,
+//!   the leaf's real line dealt with them), which gives every seat's payoff.
+
+use std::sync::Arc;
 
 use abstract_game::Bucketer;
 use cfr::{Action as CfrAction, Game, InfoKey, Node, Rng};
-use nlhe::{Card, State, Street, MAX_PLAYERS};
+use nlhe::{Card, Deal, State, Street, MAX_PLAYERS};
 
 use crate::cards::{card_mask, combo_cards, mix, NUM_COMBOS};
+use crate::multi::rollout::{Rollout, CONTINUATIONS};
 use crate::multi::tree::{Kind, MultiTree};
+
+/// The [`MultiState::later`] field of a leaf's picks: this bit and the seat.
+const LEAF_PICK: u16 = 0x800;
 
 /// The draws a deal may take before the ranges are judged impossible to deal together.
 const MAX_ATTEMPTS: u32 = 100_000;
@@ -129,6 +141,14 @@ pub struct MultiState {
     pub ranks: [u32; MAX_PLAYERS],
     /// The cards dealt since the root, each plus one, six bits apiece.
     pub later: u16,
+    /// At a leaf: the picks made so far.
+    pub picked: u8,
+    /// At a leaf: each seat's continuation (0 for a seat that doesn't pick).
+    pub choices: [u8; MAX_PLAYERS],
+    /// At a leaf: the rollout is over and `payoffs` hold its result.
+    pub ended: bool,
+    /// A rollout's payoff to each seat (as a terminal's, from the root).
+    pub payoffs: [f64; MAX_PLAYERS],
 }
 
 /// A multiway subgame ([`crate::multi::game`]).
@@ -145,6 +165,7 @@ pub struct MultiGame<L> {
     /// Each seat's player, or `usize::MAX`.
     player_of: [usize; MAX_PLAYERS],
     later: L,
+    rollout: Option<Arc<dyn Rollout>>,
 }
 
 impl<L: LaterHands> MultiGame<L> {
@@ -212,6 +233,7 @@ impl<L: LaterHands> MultiGame<L> {
             players,
             player_of,
             later,
+            rollout: None,
         };
         let mut hands = [0; MAX_PLAYERS];
         if !game.try_deal(0, &mut hands) {
@@ -222,8 +244,84 @@ impl<L: LaterHands> MultiGame<L> {
         Ok(game)
     }
 
+    /// The rollouts that play the hand out from the leaves (a tree with leaves needs them).
+    pub fn with_rollout(mut self, rollout: Arc<dyn Rollout>) -> MultiGame<L> {
+        self.rollout = Some(rollout);
+        self
+    }
+
+    pub fn has_rollout(&self) -> bool {
+        self.rollout.is_some()
+    }
+
     pub fn tree(&self) -> &MultiTree {
         &self.tree
+    }
+
+    /// The information key of `seat`'s continuation at leaf `node` with `combo`.
+    pub fn pick_key(node: u32, seat: usize, combo: usize) -> InfoKey {
+        Self::key(node, LEAF_PICK | seat as u16, combo as u32)
+    }
+
+    /// The seat to pick next at the leaf `s` is at, or `None` once every pick is made. The
+    /// seats that pick are the leaf's choosers that are players, in seat order.
+    pub fn picker(&self, s: &MultiState) -> Option<usize> {
+        let mut mask = self.tree.choosers(s.node);
+        let mut k = 0;
+        while mask != 0 {
+            let seat = mask.trailing_zeros() as usize;
+            mask &= mask - 1;
+            if self.player_of[seat] == usize::MAX {
+                continue;
+            }
+            if k == s.picked {
+                return Some(seat);
+            }
+            k += 1;
+        }
+        None
+    }
+
+    /// The rollout of seed `seed` from the leaf `s` is at: each seat's payoff from the root.
+    fn roll(&self, s: &MultiState, seed: u32) -> [f64; MAX_PLAYERS] {
+        let rollout = self
+            .rollout
+            .as_ref()
+            .expect("a tree with leaves needs a rollout");
+        let mut rng = Rng::new(mix(0x726f_6c6c_6f75_7473 ^ seed as u64));
+        let leaf = self.tree.state(s.node);
+        let n = leaf.num_players();
+        let mut used = self.used_mask(s);
+        let mut draw = |used: &mut u64| loop {
+            let c = rng.below(52) as Card;
+            if *used & (1 << c) == 0 {
+                *used |= 1 << c;
+                return c;
+            }
+        };
+        let mut board = s.board;
+        for card in board.iter_mut().skip(s.board_len as usize) {
+            *card = draw(&mut used);
+        }
+        let mut hole = [[0 as Card; 2]; MAX_PLAYERS];
+        for (seat, h) in hole.iter_mut().enumerate().take(n) {
+            *h = if self.tree.holders() & (1 << seat) != 0 {
+                combo_cards(s.hands[seat] as usize)
+            } else {
+                [draw(&mut used), draw(&mut used)]
+            };
+        }
+        let deal = Deal::new(&hole[..n], board).expect("the rollout's cards are all different");
+        let state = leaf.with_deal(deal).expect("a valid deal");
+        let paid = rollout.play(state, &s.choices, &mut rng);
+        let root = self.tree.root_committed();
+        std::array::from_fn(|seat| {
+            if seat < n {
+                paid[seat] as f64 + root[seat] as f64
+            } else {
+                0.0
+            }
+        })
     }
 
     /// The board at the root.
@@ -310,9 +408,13 @@ impl<L: LaterHands> MultiGame<L> {
         used
     }
 
-    /// The payoff to `seat` at terminal state `s`.
+    /// The payoff to `seat` at terminal state `s` (or at the end of a leaf's rollout).
     pub fn seat_utility(&self, s: &MultiState, seat: usize) -> f64 {
-        self.tree.payoff(s.node, &s.ranks, seat)
+        if s.ended {
+            s.payoffs[seat]
+        } else {
+            self.tree.payoff(s.node, &s.ranks, seat)
+        }
     }
 }
 
@@ -333,6 +435,10 @@ impl<L: LaterHands> Game for MultiGame<L> {
             ids: [0; MAX_PLAYERS],
             ranks: [0; MAX_PLAYERS],
             later: 0,
+            picked: 0,
+            choices: [0; MAX_PLAYERS],
+            ended: false,
+            payoffs: [0.0; MAX_PLAYERS],
         }
     }
 
@@ -345,11 +451,20 @@ impl<L: LaterHands> Game for MultiGame<L> {
             Kind::Decision => Node::Player(self.player_of[n.seat as usize]),
             Kind::Chance => Node::Chance,
             Kind::Terminal => Node::Terminal,
+            Kind::Leaf if s.ended => Node::Terminal,
+            Kind::Leaf => match self.picker(s) {
+                Some(seat) => Node::Player(self.player_of[seat]),
+                None => Node::Chance,
+            },
         }
     }
 
     fn chance_outcomes(&self, s: &MultiState, out: &mut Vec<(CfrAction, f64)>) {
         assert!(s.dealt, "the deal is drawn, not listed");
+        assert!(
+            self.tree.node(s.node).kind != Kind::Leaf,
+            "a rollout is drawn, not listed"
+        );
         let used = self.used_mask(s);
         let left = 52 - used.count_ones();
         for c in 0..52u32 {
@@ -365,7 +480,7 @@ impl<L: LaterHands> Game for MultiGame<L> {
         rng: &mut Rng,
         _scratch: &mut Vec<(CfrAction, f64)>,
     ) -> CfrAction {
-        if !s.dealt {
+        if !s.dealt || self.tree.node(s.node).kind == Kind::Leaf {
             return (rng.next_u64() >> 32) as u32;
         }
         let used = self.used_mask(s);
@@ -378,7 +493,11 @@ impl<L: LaterHands> Game for MultiGame<L> {
     }
 
     fn legal_actions(&self, s: &MultiState, out: &mut Vec<CfrAction>) {
-        out.extend(0..self.tree.num_actions(s.node) as u32);
+        if self.tree.node(s.node).kind == Kind::Leaf {
+            out.extend(0..CONTINUATIONS as u32);
+        } else {
+            out.extend(0..self.tree.num_actions(s.node) as u32);
+        }
     }
 
     fn apply(&self, s: &mut MultiState, action: CfrAction) {
@@ -410,11 +529,27 @@ impl<L: LaterHands> Game for MultiGame<L> {
                 s.node = self.tree.chance_child(s.node);
             }
             Kind::Terminal => panic!("nothing to play at the end of the hand"),
+            Kind::Leaf => match self.picker(s) {
+                Some(seat) => {
+                    debug_assert!((action as usize) < CONTINUATIONS);
+                    s.choices[seat] = action as u8;
+                    s.picked += 1;
+                }
+                None => {
+                    assert!(!s.ended, "nothing to play after a rollout");
+                    s.payoffs = self.roll(s, action);
+                    s.ended = true;
+                }
+            },
         }
     }
 
     fn info_key(&self, s: &MultiState) -> InfoKey {
         let n = self.tree.node(s.node);
+        if n.kind == Kind::Leaf {
+            let seat = self.picker(s).expect("a pick to make");
+            return Self::pick_key(s.node, seat, s.hands[seat] as usize);
+        }
         let seat = n.seat as usize;
         let hand = if n.street == self.root_street {
             s.hands[seat] as u32

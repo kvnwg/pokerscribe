@@ -13,7 +13,7 @@ use cfr::Rng;
 use lbr::{card_mask, combo_cards, NUM_COMBOS};
 use nlhe::{parse_card, Action, Card, Config, Street};
 use search::multi::game::round_start;
-use search::multi::{exact, ExactHands, MultiSettings, MultiSolve, MultiSpot};
+use search::multi::{exact, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -68,6 +68,8 @@ fn main() {
         board: &board,
         ranges: ranges.iter().map(|r| Some(&r[..])).collect(),
         extras: &[],
+        depth: DepthRule::END,
+        rollout: None,
     };
     let settings = MultiSettings {
         threads,

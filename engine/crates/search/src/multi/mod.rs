@@ -8,14 +8,19 @@
 //!   the root's round and [`LaterHands`] numbers after it, payoffs as `nlhe` pays.
 //! - [`exact`]: exact values, best responses and NashConv on river subgames of two or three
 //!   holders (the checks Q1 and Q2).
+//! - [`rollout`]: the rest of the hand from a leaf, through a strategy (Mark 3) biased by each
+//!   seat's continuation.
 //!
-//! This is the piece S3b of the plan: subgames that run to the end of the hand. The depth
-//! rule, the leaves' continuations and rollouts, the ladder, frozen own actions and
+//! Pieces S3b and S3c of the plan: subgames to the end of the hand, and the depth rule with
+//! its leaves (four continuations a seat, rollouts). The ladder, frozen own actions and
 //! re-solving come next.
 
 pub mod exact;
 pub mod game;
+pub mod rollout;
 pub mod tree;
+
+use std::sync::Arc;
 
 use cfr::{BatchConfig, BatchedMccfr, Solver};
 use nlhe::{Card, State};
@@ -24,7 +29,8 @@ use abstract_game::Offers;
 
 pub use exact::{exact, ExactReport, MultiPolicy};
 pub use game::{BucketHands, DealRange, ExactHands, LaterHands, MultiError, MultiGame, MultiState};
-pub use tree::{Kind, MultiNode, MultiTree};
+pub use rollout::{Rollout, StrategyRollout, CONTINUATIONS};
+pub use tree::{DepthRule, Kind, MultiNode, MultiTree};
 
 use crate::street::Extra;
 
@@ -67,6 +73,10 @@ pub struct MultiSpot<'a> {
     pub ranges: Vec<Option<&'a [f64]>>,
     /// The real off-menu actions of the round, where they were taken.
     pub extras: &'a [Extra],
+    /// Where the subgame stops ([`DepthRule::for_round`] in play).
+    pub depth: DepthRule,
+    /// What plays the hand out from the leaves (needed when the depth rule makes any).
+    pub rollout: Option<Arc<dyn Rollout>>,
 }
 
 /// A solved (or solving) multiway subgame.
@@ -82,8 +92,17 @@ impl<L: LaterHands> MultiSolve<L> {
         later: L,
         settings: &MultiSettings,
     ) -> Result<MultiSolve<L>, MultiError> {
-        let tree = MultiTree::build(spot.start, menus, spot.extras);
-        let game = MultiGame::new(tree, spot.board, &spot.ranges, settings.prune, later)?;
+        let tree = MultiTree::build(spot.start, menus, spot.extras, spot.depth);
+        let mut game = MultiGame::new(tree, spot.board, &spot.ranges, settings.prune, later)?;
+        match &spot.rollout {
+            Some(r) => game = game.with_rollout(r.clone()),
+            None if game.tree().leaves() > 0 => {
+                return Err(MultiError(
+                    "the subgame has leaves and nothing to play them out".into(),
+                ))
+            }
+            None => {}
+        }
         let cfg = BatchConfig::new(settings.seed)
             .batch(settings.batch)
             .threads(settings.threads)
@@ -138,6 +157,13 @@ impl<L: LaterHands> MultiSolve<L> {
     pub fn current(&self, node: u32, combo: usize, out: &mut [f64]) {
         self.solver
             .current(MultiGame::<L>::key(node, 0, combo as u32), out);
+    }
+
+    /// The average strategy of `seat`'s continuations at leaf `node` with `combo` (uniform
+    /// where never met).
+    pub fn pick_average(&self, node: u32, seat: usize, combo: usize, out: &mut [f64]) {
+        self.solver
+            .average(MultiGame::<L>::pick_key(node, seat, combo), out);
     }
 
     /// The average strategy as a [`MultiPolicy`].
