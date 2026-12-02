@@ -16,7 +16,7 @@ use std::time::Instant;
 
 use arena::{Agent, Player, View};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Deal, State, MAX_PLAYERS};
+use nlhe::{Action, Card, Deal, State, Street, MAX_PLAYERS};
 use serde::Serialize;
 
 use crate::config::{Bet, Lbr6Config, StreetPolicy};
@@ -61,8 +61,10 @@ pub struct SizeGain {
     pub over_fcpa: f64,
 }
 
-/// A local decision's label: its street, and the first of the street's bets that gives the
-/// action taken (`pot 0.5`, `min-raise`, `open 3.5bb`, `all-in`), or `fold`, `check-call`.
+/// A local decision's label: its street, `fold` or `check-call`, or the kind of raise (`open`
+/// or `raise` before the flop, as nobody or somebody has raised; `bet` or `raise` after it)
+/// and the first of the street's bets that gives the action taken (`pot 0.5`, `min`, `to
+/// 3.5bb`, `all-in`): `preflop open to 2bb`, `preflop raise pot 1.1`, `flop bet min`.
 pub fn size_label(state: &State, bets: &[Bet], action: Action) -> String {
     let street = format!("{:?}", state.street()).to_lowercase();
     let what = match action {
@@ -71,13 +73,30 @@ pub fn size_label(state: &State, bets: &[Bet], action: Action) -> String {
         Action::RaiseTo(to) => {
             let me = state.current_player().expect("someone acts");
             let range = state.legal_actions().raise.expect("a raise was taken");
+            let kind = if state.street() == Street::Preflop {
+                let raised = state
+                    .history()
+                    .iter()
+                    .any(|m| matches!(m.action, Action::RaiseTo(_)));
+                if raised {
+                    "raise"
+                } else {
+                    "open"
+                }
+            } else if state.max_bet() > 0 {
+                "raise"
+            } else {
+                "bet"
+            };
             let mut targets = Vec::new();
-            bets.iter()
+            let bet = bets
+                .iter()
                 .find(|bet| {
                     raise_targets(std::slice::from_ref(*bet), state, me, range, &mut targets);
                     targets.first() == Some(&to)
                 })
-                .map_or_else(|| format!("raise to {to}"), bet_name)
+                .map_or_else(|| format!("to {to} chips"), bet_name);
+            format!("{kind} {bet}")
         }
     };
     format!("{street} {what}")
@@ -86,8 +105,8 @@ pub fn size_label(state: &State, bets: &[Bet], action: Action) -> String {
 fn bet_name(bet: &Bet) -> String {
     match *bet {
         Bet::Pot(f) => format!("pot {f}"),
-        Bet::MinRaise => "min-raise".into(),
-        Bet::OpenBb(x) => format!("open {x}bb"),
+        Bet::MinRaise => "min".into(),
+        Bet::OpenBb(x) => format!("to {x}bb"),
         Bet::AllIn => "all-in".into(),
     }
 }

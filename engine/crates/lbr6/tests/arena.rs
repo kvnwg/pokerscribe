@@ -133,7 +133,7 @@ fn a_small_bluff_is_counted_over_fcpa() {
     // Heads-up against a bot that folds to any bet of 0.15 pots or more with chance 0.6 and
     // otherwise calls (and checks when it can). On the river the pot is 2 big blinds, so the
     // grid's small bets (min-raise, 0.2 and 0.5 pots) are all the smallest bet, 1 big blind,
-    // labelled by the first, `min-raise`. With nothing it wins 0.6 P - 0.4 x 0.5 P = 0.4 P, a
+    // labelled by the first, `min`. With nothing it wins 0.6 P - 0.4 x 0.5 P = 0.4 P, a
     // pot bet 0.2 P: LBR6 with the wide grid on the river takes it with its weakest hands, and
     // the tally credits it with what it adds over fcpa's best option.
     let config = Lbr6Config::local_from(&lbr6::bets_wide(), 3);
@@ -152,14 +152,14 @@ fn a_small_bluff_is_counted_over_fcpa() {
     );
     let by_size = &report.stats.by_size;
     let small = by_size
-        .get("river min-raise")
+        .get("river bet min")
         .unwrap_or_else(|| panic!("the small bet is taken: {by_size:?}"));
     assert!(small.count > 0 && small.over_fcpa > 0.0, "{by_size:?}");
     for (label, g) in by_size {
         assert!(g.over_fcpa >= -1e-9, "{label}: {g:?}");
     }
-    for label in ["river check-call", "river pot 1", "river all-in"] {
-        if let Some(g) = by_size.get(label) {
+    for (label, g) in by_size {
+        if label.ends_with("check-call") || label.ends_with("pot 1") || label.ends_with("all-in") {
             assert!(g.over_fcpa.abs() < 1e-9, "{label} is fcpa's own: {g:?}");
         }
     }
