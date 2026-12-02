@@ -39,7 +39,8 @@ work an iteration and the iterations to the stop rule both change with the tree.
 | (v) Merged, reusing `six-lean`'s own postflop where a limp line reaches its flop state | 6.41 B | 2.18 | 76.9 GB; 12.8 GB | 128 GB | 139 to 613 | $3.3 to $15 | all | counted; a few days |
 | (ii) Full limps, limped pots at 10 / 20 / 50 buckets after the flop | 3.96 / 4.88 / 7.65 B | 1.35 / 1.66 / 2.60 | 47.5 / 58.6 / 91.9 GB | 128 GB | 86 to 733 | $2.1 to $18 | all | counted; a bucketer by line, about a week |
 | (ii)+(v) Merged, limped pots at 10 / 20 / 50 buckets | 3.25 / 3.46 / 4.11 B | 1.10 / 1.18 / 1.40 | 39.0 / 41.5 / 49.3 GB | 128 GB | 71 to 393 | $1.7 to $9 | all | counted (from the merge's counts); a week or more |
-| (iv) Search limped pots at play time | 2.94 B | 1.00 | as today | 128 GB | 64 (+ play-time solves) | $1.5 | none (solved) | weeks: six-max multiway search is not built |
+| (iv) Part (c): two-player preflop search on today's tree (`pfsearch:`, P) | 2.94 B | 1.00 | as today, plus the preflop leaf tables | 128 GB | 64 (+ a leaf build, + solves at play) | $1.5 | none: a limp is solved, preflop only, once two players are left | built (a3d8089, its PR from the Phase 8b worker) |
+| (iv) Search every limped pot at play time | 2.94 B | 1.00 | as today | 128 GB | 64 (+ play-time solves) | $1.5 | none (solved) | weeks: preflop search of three or more players is deferred; postflop multiway search is Phase 8b's |
 | (v) Mark 3's postflop through the open (what play does today) | 2.94 B | 1.00 | as today | none | 0 | $0 | none | none |
 
 What the rows mean, and what each leaves out:
@@ -71,11 +72,18 @@ What the rows mean, and what each leaves out:
   the full tree to 1.35 times at 10 buckets, and the merged one to 1.10 times. It needs a bucketer
   that depends on the betting line (today's takes the street only): the trainer, the file and
   play all change. Not built; the cost of coarse buckets in limped pots is not measured here.
-- **(iv) Solving limped pots at play time** needs no memory in the blueprint, but our search is
-  heads-up (Phase 7) and two-player preflop search is part (c) in progress elsewhere; limped
-  pots are mostly three-way or more, and the search's leaves would still need a blueprint value
-  for limped states, which the tree without limps doesn't have. Pluribus searched the preflop
-  only with four or fewer players left and translated otherwise; its limps were on the tree.
+- **(iv) Solving limped pots at play time** needs no memory in the blueprint. Part (c)
+  (`search::table_preflop`, `pfsearch:<file>`, built at a3d8089) is the piece that exists: once
+  the pot is down to two players after another seat's action more than a big blind from every
+  menu size (a limp counts, the smallest open being 2.5bb), it solves the rest of the preflop
+  with the folded seats' chips dead and the flop valued from the file's preflop leaf tables; after
+  the flop the blueprint plays, reading the limp as the open as today. So it can fix a heads-up
+  limped pot's preflop decisions (the big blind against one limper; an isolation raise called by
+  the limper alone), and nothing in a pot of three or more, nor any postflop decision: the pot
+  and ranges after the flop are still read through the open. Searching three or more players
+  preflop (Pluribus allowed up to four) is deferred, and postflop multiway search is Phase 8b's
+  work; leaves for limped states would still need values the tree without limps doesn't have.
+  Section 3 gives the share of class-A hands it can reach, and arm P its effect in the arena.
 - **(v) Reusing the heads-up blueprint** fits only limped pots that reach the flop two-handed
   (a limper against the big blind), at 200 big blinds and without the folded blinds' dead money;
   section 3 gives the share of limped pots that are heads-up at the flop.
