@@ -53,6 +53,24 @@ result that misses is not run again with more deals, hands or other seeds. The j
 its config and inputs and refuses another (`checks-job.json`), and keeps each result once
 written (`checks-*.json`).
 
+## Opponent coverage of each condition (added 2 Dec 2026)
+
+Kevin's rule of 2 Dec 2026 (relayed by Manager Fred): before a paid run that trains or
+certifies an agent, state each gate condition's opponent coverage. Added after the
+pre-registration; nothing above changes. In every condition the candidate and the base meet the
+same opponents on the same deals, so each figure is a difference between two files of the same
+menu, read the same way.
+
+| Condition | Opponents | Bets off the menu | Not covered |
+| --- | --- | --- | --- |
+| Arena (and A5's selection match, not judged) | five copies of the 1,024M file, the candidate at one seat | almost none: every bet is a menu size (G4's diagnosis: 0.11% of a blueprint's decisions off the tree even among five B0, whose sizes are on the menu) | anything but the base itself |
+| Held-out tables | four tables of rule bots, nine styles: `heldout` (an overbettor at 1.1 to 1.8 times the pot, a minbettor at a quarter to a third, a trapper, a mimic, a switcher), `regulars` (five bots at the HandHQ population's action shares), `switchers` (calling station for 30 hands, then maniac for 30, out of step), `wildcards` (five random styles from a fixed seed) | the most: 12.6% to 25.8% of the 6M file's decisions were off the tree (G4's diagnosis, table (b)), 96% to 98% of them after a raise read as all in, where it checks or calls | B0; people; bots that adapt |
+| BR6 | at each seat, a best response trained against the candidate in the other five seats (the six seats' mean), in the abstract game, on its information sets (buckets) | none: BR6 bets only menu sizes | exploitation through bets off the menu or limps, which no tool here measures for six-max (LBR is heads-up only); a lower bound on the abstract game's exploitability, not the real game's |
+
+Covered by none: B0, the six-max agent today (G4 measured the 1,024M file against it and it
+failed; the checks don't measure the candidates against B0); the tuning tables, by design (used
+only for the free small version below); people.
+
 ## Check 1: 4,096M and 2,048M against 1,024M
 
 - **Base**: `strategy-1024000000.bps`, part 1's certified file. The job checks its sha256
