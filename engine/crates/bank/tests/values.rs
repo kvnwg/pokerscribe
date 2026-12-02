@@ -70,6 +70,7 @@ fn spot(actions: &str, board: &str, hero: usize, ranges: Vec<SeatRange>) -> Spot
         ranges,
         recorded: None,
         reference: None,
+        menu: None,
     }
 }
 
