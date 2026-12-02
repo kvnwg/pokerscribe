@@ -5346,6 +5346,46 @@ the fallback, two-player search only, judged by the same gate; no Mac version no
 Mark 5 (Phase 9's value networks replacing the leaf tables); every decision at most 10 s on 16
 threads, a hard limit (corrected the same day from 15 s at p95).
 
+## Phase 9: the quality safeguards for Stages 2 and 3, proposed (2 Dec 2026)
+
+Manager Fred asked for `CLAUDE.md`'s four quality safeguards (Kevin, 1 Dec 2026) to be applied
+to Stages 2 and 3 at $0. Written as section 12 of `runs/phase9/README.md`; nothing was run or
+spent, and every change to a stage is for Kevin (section 7 lists them). Stage 1 is running and
+is not touched: its plan file, `phase9.json`, is unchanged (`gate.py 1` checks its sha256), and
+section 12's seeds go into it with Stage 2's job.
+
+- **Rule 1, the trade-offs**, with each one's estimated cost and how it is measured. V differs
+  from S in one thing, the flop's leaf values, built from several cheaper choices (40,000
+  examples, the harvest from S, labels to 0.5% of the pot, F's labels from T, F's size). None
+  can be measured alone at a sensible price, so each is "unknown alone", over the line by the
+  rule, and the gate measures their sum against S (G1), LBR (G2) and now other play (O5).
+  Lighter tests are listed too: G2's reading (a V that LBR beats by 34 bb/100 more than S passes
+  2.5% of the time) and Stage 3's LBR reading (a C_R 85 more passes half the time), both chosen
+  before the rule; O5's own size; and no held-out reading for promotion. S's own choices (the
+  blueprint's abstraction, the solves' caps, the `075` river, the prune) are listed as
+  inherited, the same on both sides of every Phase 9 match.
+- **Rule 2, the free small versions.** Stage 2's plays V at 200 big blinds on Kevin's Mac with
+  Stage 1's F, and S beside it, memory-mapped (A4), if S's 22.2 GB table file is on the Mac
+  (A4's Mac brief downloads it, about $3.40, asked first); without it, V alone: O2's bench; V against it512M on Phase 7's gate chunk 1, paired deal by deal with S's
+  result there; V against it512M in the app's seat at the six one-style tuning tables heads-up;
+  the arena's off-menu bots and LBR `b56_14` (paired with Phase 7's runs against S); and O5's
+  rehearsal at 20 big blinds. About 13 hours of the Mac (22 with S). It stops the launch on a
+  clear loss or anything systematic. Stage 3's: R_small from 100,000 random river solves in a
+  session, then V_R against V on the Mac.
+- **Rule 3, coverage.** O1, O2, G1 and Stage 3's match meet only the agent's own menu. New: O5,
+  V minus S paired against twelve other opponents (the six tuning styles heads-up, the arena's
+  `random`, `minraise`, `raise`, `mixed` and `tag`, and it512M with its preflop raises 4 times
+  larger), 500 deals each, after O2 and before the pilot, with stops; and G2 moved before the
+  pilot, stopping only on section 8's existing condition (LBR wins more against V at z >= +2.5).
+  The same for Stage 3 (O6, and its LBR before its pilot). About $3 a stage: section 6's
+  estimates are now about $112 for Stages 1 to 3 (central), up from $106. A held-out reading
+  after G3 (about $1) is an option for Kevin.
+- **Rule 4**: each stage's launch brief goes to a fresh session given only the plan and the
+  code, and its findings are answered before the launch.
+- **A test**: `test_plan.py` checks that section 12's seeds are none of section 10's, that O5's
+  and O6's are one an opponent, and that rule 2 and O5 name only tuning tables (the held-out
+  ones only in the held-out option) and bots the arena has.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
