@@ -5916,6 +5916,41 @@ the same on Mark 3 (`menu_error.md`, "On Mark 3"), with a sharper three-way refe
 
 No paid run beyond the benchmark. `ROADMAP.md`, section 13, "Decided by Kevin, 2 Dec 2026".
 
+## S1a: off-menu raises and off the tree, parts (a) and (b) built (2 Dec 2026)
+
+ROADMAP 4.1 items 2a and 2b, for Manager Fred. $0, this container. Write-up
+`runs/phase8b/s1a/OFF_MENU.md`; code `engine/crates/blueprint/src/table_play.rs` (`ReadRules`),
+tests `tests/read_rules.rs`.
+
+**Built.** `blueprint::ReadRules`, play-time settings of a table blueprint, off by default.
+`never_all_in`: a raise that isn't all in is never read as the menu's all-in where the node has
+another raise; the mapping chooses among the other raises. It is G4's diagnostic patch
+(`runs/phase8/g4_diagnosis/no_all_in_reads.patch`) as a setting. By name `FILE?read=never-all-in`
+in `table-match`, `lbr6`, the Python bindings and the battery. `last_node`: off the tree the
+seat to act plays the stored strategy of the last decision point where it acted on the tree,
+for its bucket on that point's street, each action carried over by kind, instead of checking
+or calling (G4: 2,353 of 2,353 bets called off the tree); a seat that never acted there still
+checks or calls. Both by name, joined by `+`.
+
+**Proved, exact.** Off: the old path, every existing test unchanged. On, over 400 random hands on
+a trained three-seat table: until the readings first differ, play is the same bit for bit; the
+first difference is always a non-all-in raise read as the all-in by default at a node with
+another raise; with the rule no such raise is read as the all-in, a real all-in still is, and
+the range reading is play's number. `last_node`, over 400 hands: on the tree (1,472
+decisions) play is the default's bit for bit; off it (439) the point is the seat's last on the
+tree, found apart from the code, and play is its strategy carried over by kind.
+
+**Trade-offs (to Kevin, the write-up's table):** nothing in memory or time; on play, G4's
+counterfactual on the 6M file (the same rule): +19.0 ± 4.3 bb/100 pooled on the held-out tables
+(reported only), +16.5 ± 7.0 at `mixed`, -11.8 ± 5.4 at `stations`; about 0 in the arena. Judged
+as ROADMAP 4.1 says (Mark 3, the training tables and LBR6-wide-T), once Kevin approves the gate.
+`last_node`: free; its effect unknown, on the 3% to 26% of decisions off the tree (0.5% to 5.6%
+with `never_all_in`).
+
+**Next:** part (c), preflop search in pots of two (Manager Fred's scope). Three- and four-way
+preflop search deferred: days of work, and Phase 7's preflop search was inconclusive (LBR
+-60.8 ± 39.9).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

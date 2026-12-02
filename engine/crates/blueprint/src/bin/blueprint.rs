@@ -16,7 +16,8 @@
 //! blueprint respond --strategy FILE --out FILE (--seconds S | --iterations N) [--seat K]
 //!                   [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
-//! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
+//! blueprint table-match --strategies FILE[?read=RULES],FILE[,...] [--lineup I,J,...]
+//!                       [--deals N] [--seed S]
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
 //!                       [--shared-randomness on|off] [--out FILE] [--rows FILE] [--map on|off]
 //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
@@ -1406,15 +1407,21 @@ fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
 /// `blueprint::seat`. `--strategies` lists the agents, files of one table game; the same file
 /// twice plays it against itself (it is loaded once, and every seat shares a file). `--lineup`
 /// is the agent at each place, by default the second at one place and the first at the others,
-/// so the second's result is the one to read. One JSON line: the arena's report, the time
-/// the files took to load, and the peak memory.
+/// so the second's result is the one to read. A file written `FILE?read=RULES` plays with
+/// those read rules (`blueprint::ReadRules`, ROADMAP 4.1 item 2; loaded apart from the same file
+/// without them). One JSON line: the arena's report, the time the files took to load, and the
+/// peak memory.
 fn table_match(a: &Args) -> Result<(), String> {
     let list = a.need("strategies")?;
-    let paths: Vec<PathBuf> = list
-        .split(',')
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
-        .collect();
+    let names: Vec<&str> = list.split(',').filter(|s| !s.is_empty()).collect();
+    let mut paths: Vec<PathBuf> = Vec::new();
+    let mut rules: Vec<blueprint::ReadRules> = Vec::new();
+    for name in &names {
+        let (path, r) =
+            blueprint::ReadRules::split(name).map_err(|e| format!("--strategies: {e}"))?;
+        paths.push(PathBuf::from(path));
+        rules.push(r);
+    }
     if paths.len() < 2 {
         return Err(
             "--strategies: two files or more (the same file twice plays it against itself)".into(),
@@ -1427,13 +1434,14 @@ fn table_match(a: &Args) -> Result<(), String> {
     let started = Instant::now();
     type Loaded = (
         PathBuf,
+        blueprint::ReadRules,
         Arc<blueprint::TableBlueprint<Arc<Buckets>>>,
         TableSpec,
     );
     let mut loaded: Vec<Loaded> = Vec::new();
     let mut agents = Vec::new();
-    for (i, path) in paths.iter().enumerate() {
-        let k = match loaded.iter().position(|(p, _, _)| p == path) {
+    for (i, (path, rule)) in paths.iter().zip(&rules).enumerate() {
+        let k = match loaded.iter().position(|(p, r, _, _)| p == path && r == rule) {
             Some(k) => k,
             None => {
                 let spec = blueprint::TableBlueprint::spec_of(path)
@@ -1450,22 +1458,26 @@ fn table_match(a: &Args) -> Result<(), String> {
                 blueprint::check_ante(spec.ante, 0, any_ante(a)?)
                     .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
                 let bp = blueprint::TableBlueprint::open(path, tables.as_deref(), load)
-                    .map_err(|e| format!("{}: {e}", path.display()))?;
-                loaded.push((path.clone(), Arc::new(bp), spec));
+                    .map_err(|e| format!("{}: {e}", path.display()))?
+                    .with_read_rules(*rule);
+                loaded.push((path.clone(), *rule, Arc::new(bp), spec));
                 loaded.len() - 1
             }
         };
-        let file = path.file_name().map_or_else(
+        let mut file = path.file_name().map_or_else(
             || path.display().to_string(),
             |n| n.to_string_lossy().into(),
         );
+        if *rule != blueprint::ReadRules::default() {
+            file = format!("{file}?read={}", rule.name());
+        }
         agents.push(blueprint::seat::answering_agent(
             &format!("{i}:{file}"),
-            Arc::clone(&loaded[k].1),
+            Arc::clone(&loaded[k].2),
         ));
     }
-    let first = loaded[0].2.clone();
-    for (path, _, spec) in &loaded[1..] {
+    let first = loaded[0].3.clone();
+    for (path, _, _, spec) in &loaded[1..] {
         if (spec.players, spec.stack_bb) != (first.players, first.stack_bb) {
             return Err(format!(
                 "{}: {} players at {} bb, the first file {} at {} bb",
@@ -1517,7 +1529,7 @@ fn table_match(a: &Args) -> Result<(), String> {
                 arena::run_match_rows(&config, &agents, lineup[0]).map_err(|e| e.to_string())?;
             let header = json!({
                 "agent": lineup[0],
-                "agents": paths,
+                "agents": names,
                 "config": config,
             });
             arena::save_rows(Path::new(rows_path), header, &rows)
@@ -1532,7 +1544,7 @@ fn table_match(a: &Args) -> Result<(), String> {
     }
     let mut line = json!({
         "command": "table-match",
-        "strategies": paths,
+        "strategies": names,
         "lineup": lineup,
         "deals": deals,
         "seed": seed,
