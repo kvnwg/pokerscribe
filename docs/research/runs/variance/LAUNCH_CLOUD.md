@@ -4,11 +4,11 @@ A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`. Kevi
 everything below the line as one message. It launches and watches the validation's cloud part
 (about 50 minutes on a rented machine), then writes its report.
 
-**Not approved yet.** The proposed cap is $3 (an estimate of about $1.30, and room for a
-restart). Manager Fred takes the cost to Kevin with the next free slot: the project's 72-CPU
-quota is full while Phase 9 Stage 1 (64 CPUs) and the Phase 7 Slumbot run (8) are live, and this
-run needs 64. Before the brief is pasted, write the date and who approved the cap into the
-first rule below, in place of `<date>`.
+**Approved** by Kevin on 2 Dec 2026, capped at $3 (an estimate of about $1.30, and room for a
+restart), relayed by Manager Fred. It launches once a slot is free, not before the Phase 7
+Slumbot machine is gone (about 13:00 UTC, 2 Dec 2026): the run needs 64 CPUs of the project's
+72-CPU quota, and Phase 9 Stage 1 (64) and the Slumbot run (8) hold them now. The check in step
+2 below stops the launch if the quota is still short.
 
 The plan is `README.md` in this folder, section 3, "The validation (pre-registered)" (its rules
 committed in 3fe7626, before any match was played); the job is `tools/variance_cloud/job.py`
@@ -47,7 +47,7 @@ plan is `docs/research/runs/variance/README.md`, section 3; read only what a ste
 **Rules, for the whole session**
 - Never write a project, bucket, service account or billing account name in a reply, a file you
   write or the repo. Tool output will show them; write `<project>`, `<bucket>`, `<account>`.
-- The cap is $3, approved by Kevin on `<date>` (relayed by Manager Fred). `BUDGET_USD` is 3;
+- The cap is $3, approved by Kevin on 2 Dec 2026 (relayed by Manager Fred). `BUDGET_USD` is 3;
   never raise it. Never `resume` or relaunch after the cap stops the run.
 - Nothing is run again: a match that misses is not played again with more deals or other seeds
   (the rules were fixed before any match was played).
