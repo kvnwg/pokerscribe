@@ -102,5 +102,6 @@ bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mi
   (and within twice the drift); the arithmetic matches a walk of the whole tree to 1e-9.
 - `tests/bank.rs`: every stored spot replays with consistent ranges and reference, the
   recorded play is over the tolerance plus twice the drift, an agent that calls is scored as
-  the recorded play on off-tree spots, the two-player river spots solve again to their values;
-  the slow test (`--ignored`) solves the quickest turn and three-way spot of each class again.
+  the recorded play on off-tree spots, and the quickest two-player river spot of each class
+  solves again to its values (within twice the stored drift); the slow test (`--ignored`) solves
+  the quickest turn and three-way spot of each class again. Any other spot: `bank solve`.

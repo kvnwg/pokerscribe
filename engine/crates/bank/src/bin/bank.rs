@@ -26,6 +26,7 @@ use std::time::Instant;
 
 use bank::bank::{build, load, parse_quotas, save, street_letter};
 use bank::harvest::{harvest, Harvest};
+use bank::reference::value_drift;
 use bank::{agent_loss, recorded_loss, reference_loss, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
@@ -245,6 +246,14 @@ fn run_solve(a: &HashMap<String, String>) {
         r.actions,
         100.0 * reference_loss(&r) / r.pot_bb
     );
+    if let Some(stored) = &spot.reference {
+        let moved = value_drift(&r.hands, &stored.hands, stored.pot_bb);
+        println!(
+            "  against the stored reference: values moved {:.4}% of the pot (twice its drift {:.4}%)",
+            100.0 * moved,
+            200.0 * stored.value_drift
+        );
+    }
     spot.reference = Some(r);
     if spot.recorded.is_some() {
         let loss = recorded_loss(&spot).unwrap_or_else(|e| fail(&e));

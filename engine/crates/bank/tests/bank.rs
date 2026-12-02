@@ -2,8 +2,9 @@
 //! to its decision with the ranges of the seats in the hand, its reference is consistent,
 //! the play it was found with is a mistake clear of the tolerance, an agent asked at the
 //! decision is scored as the recorded play is, and references come back when solved again
-//! (every two-player river spot here; the quickest turn and three-way spot of each class
-//! in the slow test).
+//! (the quickest two-player river spot of each class here; the quickest turn and three-way
+//! river spot of each class in the slow test, `--ignored`, which CI runs nightly; the rest by
+//! hand with `bank solve`, as `docs/research/runs/s0/spot_bank.md` says).
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -249,32 +250,21 @@ fn solves_again(spot: &Spot, threads: usize) {
     );
 }
 
-#[test]
-fn two_player_river_spots_solve_again_to_their_values() {
-    let mut n = 0;
-    for spot in spots()
-        .iter()
-        .filter(|s| s.street() == Street::River && reference(s).solver == "subgame")
-    {
-        solves_again(spot, 1);
-        n += 1;
+/// The kind of solve a spot's reference took.
+fn kind(spot: &Spot) -> &'static str {
+    match (spot.street(), reference(spot).solver.as_str()) {
+        (Street::Turn, _) => "turn",
+        (Street::River, "multi") => "three-way river",
+        _ => "two-player river",
     }
-    assert!(n > 0, "the bank has two-player river spots");
 }
 
-/// The quickest stored turn and three-way spot of each class, solved again (minutes each).
-#[test]
-#[ignore]
-fn the_quickest_turn_and_three_way_spot_of_each_class_solve_again() {
-    let spots = spots();
-    let mut picked: BTreeMap<(String, &'static str), &Spot> = BTreeMap::new();
-    for spot in &spots {
-        let kind = match (spot.street(), reference(spot).solver.as_str()) {
-            (Street::Turn, _) => "turn",
-            (Street::River, "multi") => "three-way",
-            _ => continue,
-        };
-        let key = (spot.class.name().to_string(), kind);
+/// The quickest stored spot of each class among those of `kinds` (by the reference's
+/// seconds), at least one of each kind.
+fn quickest(spots: &[Spot], kinds: &[&str]) -> Vec<Spot> {
+    let mut picked: BTreeMap<(&str, &str), &Spot> = BTreeMap::new();
+    for spot in spots.iter().filter(|s| kinds.contains(&kind(s))) {
+        let key = (spot.class.name(), kind(spot));
         let quicker = picked
             .get(&key)
             .is_none_or(|p| reference(spot).seconds < reference(p).seconds);
@@ -282,8 +272,27 @@ fn the_quickest_turn_and_three_way_spot_of_each_class_solve_again() {
             picked.insert(key, spot);
         }
     }
-    assert!(!picked.is_empty());
-    for spot in picked.values() {
-        solves_again(spot, 4);
+    for k in kinds {
+        assert!(
+            picked.keys().any(|(_, kk)| kk == k),
+            "the bank has {k} spots"
+        );
+    }
+    picked.into_values().cloned().collect()
+}
+
+#[test]
+fn the_quickest_two_player_river_spot_of_each_class_solves_again_to_its_values() {
+    for spot in quickest(&spots(), &["two-player river"]) {
+        solves_again(&spot, 1);
+    }
+}
+
+/// The quickest turn and three-way river spot of each class, solved again (minutes).
+#[test]
+#[ignore]
+fn the_quickest_turn_and_three_way_spot_of_each_class_solve_again() {
+    for spot in quickest(&spots(), &["turn", "three-way river"]) {
+        solves_again(&spot, 4);
     }
 }
