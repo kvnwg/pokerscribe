@@ -55,6 +55,13 @@ features for the trained agents, each with its own gates in the shape above: opp
 safe exploitation (tested only on our own bots, rule 4), any stack depth, rake as a table
 setting, cash or tournament. Plan and Kevin's decisions: `runs/phase10/README.md`.
 
+**Phase 8b, approved 1 Dec 2026**: Pluribus-style search on the six-max blueprint (Mark 3),
+the result Mark 4, with a gate in rule 1's shape (2.5 SE over Mark 3 in the arena and on the
+held-out tables, a six-max LBR winning less, fresh seeds), and every decision at most 10 s on
+16 threads. Builds at $0 now; the cloud steps ($100 in caps) after Phase 8's gate part 2
+passes and Mark 3 is promoted (part 2 failed on 1 Dec 2026, so they are on hold). Plan, costs
+and Kevin's decisions: `runs/phase8b/README.md`.
+
 ### Shelved
 
 Not part of the plan unless a later result calls for it.
