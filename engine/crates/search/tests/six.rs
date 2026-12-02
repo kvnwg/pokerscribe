@@ -7,6 +7,7 @@
 //! of threads.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
 use arena::{run_match, MatchConfig};
@@ -17,7 +18,7 @@ use nlhe::{Action, Config, Deal as Cards, Rake, State};
 use search::cards::{combo_index, NUM_COMBOS};
 use search::leaf::{build_reference, BuildConfig, Header, LeafGame, LeafTables, Start, BOTH_LANES};
 use search::play::strategy_agent;
-use search::six::{table_key, Multiway, Search6, SixSettings};
+use search::six::{table_key, Limit, LimitCounts, Multiway, Search6, SixSettings};
 use search::solve::{solve_street_with, Extras, Inputs, LeafChoice, Settings, StreetSolve};
 use search::street::{find_action, pot_seats, Kind};
 use search::table::{ranges_at, ActionModel, Subgame, TableRanges};
@@ -121,6 +122,7 @@ fn settings() -> SixSettings {
             ..Settings::default()
         },
         multiway: Multiway::Blueprint,
+        limit: Limit::default(),
     }
 }
 
@@ -451,6 +453,11 @@ fn loading_needs_the_leaf_tables_and_no_preflop_search() {
     );
     assert_eq!(g.two.prune, 1e-3);
     assert_eq!(g.multiway, Multiway::Blueprint);
+    assert_eq!(g.limit, Limit::default());
+    assert_eq!(
+        (g.limit.work, g.limit.clock, g.limit.min_iterations),
+        ([None; 3], None, 32)
+    );
 }
 
 #[test]
@@ -462,4 +469,264 @@ fn the_cache_key_names_every_seats_stack() {
     let ka = table_key(&PublicState::new(&sa), 0, Street::Preflop);
     let kb = table_key(&PublicState::new(&sb), 0, Street::Preflop);
     assert_ne!(ka, kb);
+}
+
+// S4c: Kevin's 10 s limit on the solves of pots of two (the plan's 2.3).
+
+/// Seat 1 opens, the button and the small blind fold, the big blind calls: the flop of a pot
+/// of two, the big blind (seat 0) to act.
+fn flop_of_two(seed: u64) -> State {
+    let mut s = hand(seed);
+    for a in [
+        Action::RaiseTo(300),
+        Action::Fold,
+        Action::Fold,
+        Action::Call,
+    ] {
+        s.apply(a).unwrap();
+    }
+    s
+}
+
+/// The test's settings with the flop run to its cap (no exploitability target), so that a
+/// work cap is what stops it.
+fn flop_to_cap(limit: Limit) -> SixSettings {
+    let mut s = settings();
+    s.two.flop_target = 0.0;
+    s.limit = limit;
+    s
+}
+
+#[test]
+fn a_work_cap_cuts_a_solve_to_the_iterations_it_pays_for() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let flop = flop_of_two(17);
+    let public = PublicState::new(&flop);
+    let hole = flop.hole_cards(0);
+    let free = Search6::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        flop_to_cap(Limit::default()),
+    );
+    let full = free.plan(&public).unwrap().solve;
+    assert_eq!(full.iterations, 60);
+    assert!(!full.work_capped && !full.clock_stopped);
+    let unit = full.work / 60;
+    assert_eq!(full.work, 60 * unit);
+    assert_eq!(
+        unit,
+        (full.solver_nodes * (full.combos[0].len() + full.combos[1].len())) as u64
+    );
+
+    // A cap that pays for 40 iterations and a bit: the solve is the one with 40.
+    let capped = Limit {
+        work: [Some(40 * unit + unit / 2), None, None],
+        ..Limit::default()
+    };
+    let agent = Search6::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        flop_to_cap(capped),
+    );
+    let mine = probs_of(&agent, &flop, hole);
+    let plan = agent.plan(&public).unwrap();
+    assert_eq!(plan.solve.iterations, 40);
+    assert!(plan.solve.work_capped);
+    assert_eq!(plan.solve.work, 40 * unit);
+    let mut forty = flop_to_cap(Limit::default());
+    forty.two.flop_iterations = 40;
+    let want = Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), forty);
+    assert_eq!(
+        plan.solve.strategy,
+        want.plan(&public).unwrap().solve.strategy
+    );
+    assert_eq!(mine, probs_of(&want, &flop, hole));
+    assert_eq!(
+        agent.take_counts(),
+        LimitCounts {
+            decisions: 1,
+            searched: 1,
+            work_capped: 1,
+            heaviest_work: 40 * unit,
+            ..LimitCounts::default()
+        }
+    );
+    // The cap depends on nothing but the solve: a second agent plays the same.
+    let again = Search6::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        flop_to_cap(capped),
+    );
+    assert_eq!(probs_of(&again, &flop, hole), mine);
+
+    // A cap the street's own cap is under changes nothing.
+    let loose = Limit {
+        work: [Some(1_000 * unit), Some(1), Some(1)],
+        ..Limit::default()
+    };
+    let agent = Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), flop_to_cap(loose));
+    let plan = agent.plan(&public).unwrap();
+    assert_eq!(plan.solve.strategy, full.strategy);
+    assert!(!plan.solve.work_capped);
+}
+
+#[test]
+fn under_the_minimum_mark_3_plays_the_round_and_the_range_follows_it() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let mut s = flop_of_two(17);
+    let free = Search6::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        flop_to_cap(Limit::default()),
+    );
+    let unit = free.plan(&PublicState::new(&s)).unwrap().solve.work / 60;
+    // 31 iterations' work on the flop: one short of the minimum.
+    let short = Limit {
+        work: [Some(31 * unit + unit - 1), None, None],
+        ..Limit::default()
+    };
+    let agent = Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), flop_to_cap(short));
+    let hole = s.hole_cards(0);
+    assert_eq!(
+        probs_of(&agent, &s, hole),
+        probs_of(&*bp, &s, hole),
+        "Mark 3 plays"
+    );
+    assert!(agent.plan(&PublicState::new(&s)).is_none());
+    // The big blind checks, seat 1 bets the pot, the big blind decides again: still Mark 3,
+    // with no solve run.
+    s.apply(Action::Check).unwrap();
+    let bet = s.max_bet() + s.pot();
+    s.apply(Action::RaiseTo(bet)).unwrap();
+    assert_eq!(probs_of(&agent, &s, hole), probs_of(&*bp, &s, hole));
+    assert_eq!(
+        agent.take_counts(),
+        LimitCounts {
+            decisions: 2,
+            fallback: 2,
+            ..LimitCounts::default()
+        }
+    );
+    // The big blind calls: on the turn its flop actions are read by Mark 3, as every other
+    // action is, and its hand is still in its range.
+    s.apply(Action::Call).unwrap();
+    assert_eq!(s.street(), Street::Turn);
+    let turn = PublicState::new(&s);
+    let by_mark_3 = |_: Street, _: usize| -> &dyn ActionModel { &*bp };
+    let want = ranges_at(&turn, Street::Turn, by_mark_3).ranges;
+    let got = agent.round_ranges(&turn, Street::Turn, 0);
+    assert_eq!(*got, want);
+    assert!(got.weight(0, hole) > 0.0);
+    // The turn has no cap: it is searched.
+    assert!(agent.plan(&turn).is_some());
+}
+
+#[test]
+fn the_clock_guard_falls_back_when_no_time_is_left_and_is_free_otherwise() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let flop = flop_of_two(29);
+    let hole = flop.hole_cards(0);
+    let none_left = Limit {
+        clock: Some(Duration::ZERO),
+        ..Limit::default()
+    };
+    let agent = Search6::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        flop_to_cap(none_left),
+    );
+    assert_eq!(probs_of(&agent, &flop, hole), probs_of(&*bp, &flop, hole));
+    assert_eq!(agent.take_counts().fallback, 1);
+    let free = Search6::new(
+        Arc::clone(&bp),
+        Some(Arc::clone(&leaf)),
+        flop_to_cap(Limit::default()),
+    );
+    let hour = Limit {
+        clock: Some(Duration::from_secs(3_600)),
+        ..Limit::default()
+    };
+    let agent = Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), flop_to_cap(hour));
+    assert_eq!(probs_of(&agent, &flop, hole), probs_of(&free, &flop, hole));
+    let counts = agent.take_counts();
+    assert_eq!(
+        (counts.searched, counts.clock_stopped, counts.fallback),
+        (1, 0, 0)
+    );
+}
+
+#[test]
+fn with_no_limit_every_searched_decision_is_counted_and_none_is_cut() {
+    let bp = blueprint();
+    let agent = Search6::new(Arc::clone(&bp), Some(tables(&bp)), settings());
+    let mut rng = Rng::new(9);
+    let mut decisions = 0;
+    for seed in 0..12 {
+        let mut s = flop_of_two(seed);
+        while let Some(seat) = s.current_player() {
+            let mine = probs_of(&agent, &s, s.hole_cards(seat));
+            decisions += 1;
+            let w: Vec<f64> = mine.iter().map(|x| x.1).collect();
+            s.apply(mine[rng.sample(&w)].0).unwrap();
+        }
+    }
+    let c = agent.take_counts();
+    assert_eq!(c.decisions, decisions);
+    assert!(c.searched > 10, "{c:?}");
+    assert_eq!(
+        (c.work_capped, c.clock_stopped, c.fallback, c.unsolved),
+        (0, 0, 0, 0)
+    );
+    assert!(c.heaviest_work > 0);
+    assert_eq!(agent.take_counts(), LimitCounts::default(), "taken");
+}
+
+#[test]
+fn a_work_cap_cuts_a_turn_solve_too() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    // The flop checks through: the big blind's turn, run to its cap of 40.
+    let mut s = flop_of_two(17);
+    s.apply(Action::Check).unwrap();
+    s.apply(Action::Check).unwrap();
+    assert_eq!(s.street(), Street::Turn);
+    let public = PublicState::new(&s);
+    let hole = s.hole_cards(0);
+    let to_cap = |limit: Limit, turn_iterations: u32| {
+        let mut settings = flop_to_cap(limit);
+        settings.two.turn_target = 0.0;
+        settings.two.turn_iterations = turn_iterations;
+        Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), settings)
+    };
+    let full = to_cap(Limit::default(), 40).plan(&public).unwrap().solve;
+    assert_eq!(full.iterations, 40);
+    let unit = full.work / 40;
+    assert_eq!(
+        unit,
+        (full.solver_nodes * (full.combos[0].len() + full.combos[1].len())) as u64
+    );
+    let capped = Limit {
+        work: [None, Some(35 * unit + 1), None],
+        ..Limit::default()
+    };
+    let agent = to_cap(capped, 40);
+    let plan = agent.plan(&public).unwrap();
+    assert_eq!((plan.solve.iterations, plan.solve.work_capped), (35, true));
+    let want = to_cap(Limit::default(), 35);
+    assert_eq!(
+        plan.solve.strategy,
+        want.plan(&public).unwrap().solve.strategy
+    );
+    assert_eq!(probs_of(&agent, &s, hole), probs_of(&want, &s, hole));
+    // Under the minimum, Mark 3 plays the turn.
+    let short = Limit {
+        work: [None, Some(31 * unit), None],
+        ..Limit::default()
+    };
+    let agent = to_cap(short, 40);
+    assert_eq!(probs_of(&agent, &s, hole), probs_of(&*bp, &s, hole));
+    assert_eq!(agent.take_counts().fallback, 1);
 }

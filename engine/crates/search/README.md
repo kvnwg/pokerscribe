@@ -893,10 +893,24 @@ S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway sol
   Seated in the arena with `play::strategy_agent`, it reports the probabilities each action
   was drawn from, so AIVAT takes out the luck of its own choices; it gives no answers
   elsewhere (each would be a search).
-- **Not yet: the 10 s limit** (Kevin's decision 9, the plan's 2.3). S4a's solves run their
-  full iterations with no deadline. The limit comes in its own piece: anytime solves stopped
-  by a work cap (counted in work, not read from the clock, so a match repeats), a clock guard
-  behind it, and Mark 3's action, counted, when even the minimum solve doesn't fit.
+- **The 10 s limit** (S4c; Kevin's decision 9, the plan's 2.3; `SixSettings::limit`, a
+  `Limit`). Each solve of a pot of two can be bounded by:
+  - a work cap by street (flop, turn, river): work is iterations times solver nodes times
+    both players' live combos (Phase 7's cost model, `StreetSolve::work`). The cap becomes an
+    iteration cap before the solve starts, so a capped match still repeats exactly;
+  - a clock guard counted from the moment the decision is asked (`Strategy::action_probs`):
+    no iteration starts that, by the mean so far, wouldn't leave room for one more and the
+    last check (`flop::solve_until`, `subgame`'s time budget). For the bench, the replays
+    and an app, never for matches;
+  - a minimum (32 iterations): a solve the cap or the clock leaves short of it isn't
+    played. Mark 3 plays the decision and the rest of the round, and the searcher's range
+    follows Mark 3 there. A solve that reaches its target sooner is played.
+
+  One solve a decision at most: a round's solves and fallbacks are cached. `take_counts`
+  gives the decisions, those searched, those played from a solve the cap or the clock cut,
+  the fallbacks, the hands pruned from a solve, the failed solves, and the heaviest
+  decision's work. `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
+  come from C1's calibration (P3a). The multiway solver's limit comes with S4b.
 
 ## Settings
 
@@ -1144,7 +1158,13 @@ method.
   plays the solve's row for its hand; an off-menu bet is added where it was made and the flop
   solved again with the searcher's check frozen; seated in the arena against three Mark 3 it
   plays only legal actions and the same match on 1 and 3 threads; loading refuses missing leaf
-  tables and a preflop search; the cache key names every seat's stack.
+  tables and a preflop search; the cache key names every seat's stack. The limit (S4c): a
+  work cap cuts a flop and a turn solve to the iterations it pays for, bit for bit the solve
+  run to that many, and a second agent plays the same; a cap under the street's own changes
+  nothing; under the minimum Mark 3 plays the decision and the rest of the round, and the
+  turn's ranges read the big blind's flop actions by Mark 3; a clock with no time left falls
+  back and an hour's changes nothing; with no limit every decision is counted and none is
+  cut. Ignoring the cap, or the minimum, fails them.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
