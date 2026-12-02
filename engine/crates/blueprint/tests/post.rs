@@ -19,6 +19,7 @@ fn trained_file() -> (StrategyFile, Layout) {
         training: Training::default(),
         ante: 0,
         rake: Default::default(),
+        limp: None,
     };
     let file = StrategyFile::from_table_solver(&solver, Some(spec), None, 1.0).file;
     let layout = file.check_game(solver.game()).unwrap();

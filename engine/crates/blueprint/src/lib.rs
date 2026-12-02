@@ -70,8 +70,8 @@ pub use post::{PostProcess, PostStats};
 pub use probs::{resident_split, Load, Probs, ResidentSplit};
 pub use respond::{response_value, ResponseGame, ResponseState, ResponseValue};
 pub use spec::{
-    describe_menu, describe_table_menus, menu, rake_chips, table_menus, DenseSettings,
-    PruneSettings, Spec, TableSpec, Training, MENU_NAMES,
+    describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
+    LimpRule, PruneSettings, Spec, TableSpec, Training, MENU_NAMES,
 };
 pub use table_play::{ReadRules, TableBlueprint};
 pub use train::{
