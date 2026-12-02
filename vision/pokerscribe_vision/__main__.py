@@ -5,6 +5,7 @@
     python -m pokerscribe_vision view [IMAGE-OR-VIDEO] [--truth truth.json]            # test window
     python -m pokerscribe_vision calibrate DIR --name NAME [--out profile.json]       # interface profile
     python -m pokerscribe_vision report [ROOT]                                          # accuracy per interface
+    python -m pokerscribe_vision recording VIDEO --out obs.jsonl [--profile P]         # raw reads of a recording
     python -m pokerscribe_vision schema                                                # the JSON Schema
     python -m pokerscribe_vision version
 """
@@ -60,6 +61,13 @@ def main(argv=None) -> int:
     r = sub.add_parser("report", help="score every interface folder of labeled pictures; update ACCURACY.md")
     r.add_argument("root", nargs="?")
     r.add_argument("--backend", default="classic")
+    rc = sub.add_parser("recording", help="read the frames of a recording where the table changed; "
+                                          "write the raw observations as JSON lines")
+    rc.add_argument("video")
+    rc.add_argument("--out", required=True)
+    rc.add_argument("--profile", help="interface profile (its crop decides which part must change)")
+    rc.add_argument("--backend", default="classic")
+    rc.add_argument("--every", type=float, default=0.2, help="seconds between frames looked at")
     sub.add_parser("schema")
     sub.add_parser("version")
     args = ap.parse_args(argv)
@@ -84,6 +92,15 @@ def main(argv=None) -> int:
         out = prof.save(args.out or PROFILE_DIR / f"{args.name}.json")
         print(json.dumps(prof.verified, indent=1))
         print(out)
+        return 0
+    if args.command == "recording":
+        from .profiles import InterfaceProfile
+        from .recording import ChangeSettings, read_recording
+
+        prof = InterfaceProfile.load(args.profile) if args.profile else None
+        eng = create_engine(args.backend, VisionConfig(include_text=False), profile=prof)
+        print(json.dumps(read_recording(args.video, args.out, eng, prof, ChangeSettings(sample_every=args.every)),
+                         indent=1))
         return 0
     if args.command == "report":
         from .fixtures import accuracy_report
