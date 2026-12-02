@@ -280,15 +280,21 @@ impl Player for Recorder {
     }
 }
 
+thread_local! {
+    /// The deal being played in this thread's world: read only by the self-check's `Peeker`,
+    /// which stands for a leak. No agent under test can reach it.
+    static BACK_DOOR: std::cell::Cell<Option<Deal>> = const { std::cell::Cell::new(None) };
+}
+
 /// Plays `hands` deals with `make()`'s agent in seat `h % n` of hand `h` among card-blind
 /// opponents, in a world where each deal is `pick(deals)`: the agent's decisions in order.
 fn world(
-    make: &dyn Fn() -> Agent,
+    make: &(dyn Fn() -> Agent + Sync),
     n: usize,
     stacks: &[Chips],
     hands: u64,
     seed: u64,
-    pick: &dyn Fn(&Deals) -> Deal,
+    pick: &(dyn Fn(&Deals) -> Deal + Sync),
 ) -> (String, Vec<Decision>) {
     let agent = make();
     let log = Arc::new(Mutex::new(Vec::new()));
@@ -316,7 +322,9 @@ fn world(
         let seeds: Vec<u64> = (0..n as u64)
             .map(|s| arena::mix(seed ^ 0x5EED, h * 8 + s))
             .collect();
-        let played = play_hand(&config, pick(&d), &mut players, &seeds).unwrap();
+        let deal = pick(&d);
+        BACK_DOOR.with(|b| b.set(Some(deal)));
+        let played = play_hand(&config, deal, &mut players, &seeds).unwrap();
         assert_eq!(
             played.illegal[seat],
             0,
@@ -331,14 +339,34 @@ fn world(
 /// The check for one agent: decisions the same bit for bit whatever the opponents hold, and
 /// before each street whatever its cards; every action legal. Returns the decisions played.
 fn check_agent(
-    make: &dyn Fn() -> Agent,
+    make: &(dyn Fn() -> Agent + Sync),
     n: usize,
     stacks: &[Chips],
     hands: u64,
     seed: u64,
 ) -> usize {
-    let (name, dealt) = world(make, n, stacks, hands, seed, &|d| d.dealt);
-    let (_, holes) = world(make, n, stacks, hands, seed, &|d| d.other_holes);
+    // The five worlds (as dealt, other hole cards, other cards from the flop, the turn and the
+    // river) are independent, each with its own agent: played side by side, in threads.
+    let picks: [&(dyn Fn(&Deals) -> Deal + Sync); 5] = [
+        &|d| d.dealt,
+        &|d| d.other_holes,
+        &|d| d.other_boards[0].1,
+        &|d| d.other_boards[1].1,
+        &|d| d.other_boards[2].1,
+    ];
+    let mut worlds: Vec<(String, Vec<Decision>)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = picks
+            .iter()
+            .map(|pick| scope.spawn(move || world(make, n, stacks, hands, seed, *pick)))
+            .collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .collect::<Vec<_>>()
+    });
+    let boards: Vec<Vec<Decision>> = worlds.drain(2..).map(|(_, d)| d).collect();
+    let (_, holes) = worlds.pop().unwrap();
+    let (name, dealt) = worlds.pop().unwrap();
     assert!(!dealt.is_empty(), "{name}: no decision");
     if let Some(k) = (0..dealt.len().min(holes.len())).find(|&k| dealt[k] != holes[k]) {
         panic!(
@@ -351,8 +379,7 @@ fn check_agent(
         holes.len(),
         "{name}: the opponents' cards changed the play"
     );
-    for i in 0..3 {
-        let (_, board) = world(make, n, stacks, hands, seed, &|d| d.other_boards[i].1);
+    for (i, board) in boards.into_iter().enumerate() {
         let k = [0usize, 3, 4][i];
         let before = |list: &[Decision]| -> Vec<Decision> {
             list.iter().filter(|x| x.board <= k).cloned().collect()
@@ -766,20 +793,17 @@ fn search_serve_answers_from_the_seats_cards_and_the_board_dealt() {
 
 // ------------------------------------------------------------------ the check itself
 
-/// A player that peeks: it is given every deal's hole cards by a back door (as a leak would),
-/// and raises with the best hand at the table. The check must catch it.
-#[derive(Clone)]
-struct Peeker {
-    holes: Arc<Mutex<Vec<[Card; 2]>>>,
-}
+/// A player that peeks: it reads the deal being played through a back door (as a leak
+/// would) and raises with the best hand at the table. The check must catch it.
+struct Peeker;
 
 impl Player for Peeker {
     fn act(&mut self, view: &View<'_>) -> Action {
-        let holes = self.holes.lock().unwrap();
+        let deal = BACK_DOOR.with(|b| b.get()).expect("the deal being played");
         let mine = preflop_class(view.hole());
         let best = (0..view.num_players())
             .filter(|&s| s != view.seat())
-            .all(|s| preflop_class(holes[s]) <= mine);
+            .all(|s| preflop_class(deal.hole[s]) <= mine);
         if best {
             view.raise_pot(1.0)
         } else {
@@ -791,51 +815,6 @@ impl Player for Peeker {
 #[test]
 #[should_panic(expected = "hidden cards changed a decision")]
 fn the_check_catches_a_player_that_sees_the_opponents_cards() {
-    // The back door is filled per world: the cards dealt in the first, the replaced ones after.
-    let worlds = Arc::new(Mutex::new(0u32));
-    let make = || {
-        let mut w = worlds.lock().unwrap();
-        *w += 1;
-        let which = *w;
-        let holes = Arc::new(Mutex::new(Vec::new()));
-        let filled = Arc::clone(&holes);
-        Agent::new("peeker", move || {
-            Box::new(PeekerFor {
-                peeker: Peeker {
-                    holes: Arc::clone(&filled),
-                },
-                world: which,
-            })
-        })
-    };
+    let make = || Agent::new("peeker", || Box::new(Peeker));
     check_agent(&make, 2, &even(2, 10_000), 60, 71);
-}
-
-/// The peeker with its back door filled from the deal of the hand it is in: in the first world
-/// the cards dealt, in the second the replaced ones (`deals` with the same seeds).
-struct PeekerFor {
-    peeker: Peeker,
-    world: u32,
-}
-
-impl Player for PeekerFor {
-    fn begin_hand(&mut self, view: &View<'_>) {
-        // Find the hand's deal from the seat's cards: the seeds `world` uses for hand h.
-        let n = view.num_players();
-        let seat = view.seat();
-        let found = (0..60u64)
-            .map(|h| (h, deals(arena::mix(71, h), n, (h % n as u64) as usize)))
-            .find(|(h, d)| (h % n as u64) as usize == seat && d.dealt.hole[seat] == view.hole());
-        if let Some((_, d)) = found {
-            let deal = if self.world == 1 {
-                d.dealt
-            } else {
-                d.other_holes
-            };
-            *self.peeker.holes.lock().unwrap() = deal.hole[..n].to_vec();
-        }
-    }
-    fn act(&mut self, view: &View<'_>) -> Action {
-        self.peeker.act(view)
-    }
 }
