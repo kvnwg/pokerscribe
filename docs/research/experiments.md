@@ -5394,10 +5394,10 @@ game's playouts): the same three-way turn, the subgame stopped at the river's ca
 valued by four continuations (S3c) and rollouts through a stand-in table blueprint (three
 players, 10 buckets, 20M iterations; Mark 3 isn't trained). NashConv in the depth-limited game
 (the rollouts' expectation; **not NashConv in the game played to the end**): T1 (300 decision
-points, 91 leaves) 12.2% of the pot at 1M iterations, 4.8% at 4.2M, 3.0% at 8.4M; T3 (42, 10)
+points, 91 leaves) 12.2% of the pot at 1M iterations, 4.8% at 4.2M, 2.0% at 16.8M; T3 (42, 10)
 5.4%, 2.5%, 1.6%, 1.1% at 16.8M. On a quiet machine one thread runs 6,547 iterations a second
 on T1 and 10,017 on T3 (3.7 and 4.7 times slower than played to the end, for the rollouts), 4
-threads 92% and 89% efficient. 5% takes 164 s (T1) and 33 s (T3) on 4 threads, 2% about 630 s
+threads 92% and 89% efficient. 5% takes 164 s (T1) and 33 s (T3) on 4 threads, 2% about 690 s
 and 166 s. With each spot's 4-thread efficiency assumed: on 30 s of 28 threads (Kevin's
 research benchmark of 2 Dec), 4.2% (T1) and 1.7% (T3), against 33% and 9.8% played to the end;
 on 8 s of 16 threads, 16% and 5.1%. What the leaves cost in the full game is unmeasured;
