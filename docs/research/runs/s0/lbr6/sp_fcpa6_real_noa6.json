@@ -1,0 +1,145 @@
+{
+  "cost": "real",
+  "file": "LAB/lab16/strategy-16000000.bps",
+  "load": "Map",
+  "peak_resident_bytes": 504934400,
+  "per_lookup": [
+    {
+      "board": 3,
+      "bucketer": "lab",
+      "ns": 12.286545
+    },
+    {
+      "board": 3,
+      "bucketer": "real",
+      "ns": 92.465573
+    },
+    {
+      "board": 4,
+      "bucketer": "lab",
+      "ns": 14.2046245
+    },
+    {
+      "board": 4,
+      "bucketer": "real",
+      "ns": 115.3458545
+    },
+    {
+      "board": 5,
+      "bucketer": "lab",
+      "ns": 16.737918
+    },
+    {
+      "board": 5,
+      "bucketer": "real",
+      "ns": 94.984105
+    }
+  ],
+  "results": [
+    {
+      "a6": null,
+      "all_in_equity": {
+        "bb_per_100": 58.126624518418396,
+        "se": 9.81446700790318
+      },
+      "by_players_at_flop": [
+        {
+          "bb_per_100_in_these": 0.8496801705756919,
+          "contribution": {
+            "bb_per_100": 0.5313333333333327,
+            "se": 0.6962326727710871
+          },
+          "hands": 7504,
+          "players": 0
+        },
+        {
+          "bb_per_100_in_these": 123.24514069175338,
+          "contribution": {
+            "bb_per_100": 40.6298147147147,
+            "se": 8.710120424690626
+          },
+          "hands": 3956,
+          "players": 2
+        },
+        {
+          "bb_per_100_in_these": 415.96757601737534,
+          "contribution": {
+            "bb_per_100": 16.846686828703703,
+            "se": 5.406121799886123
+          },
+          "hands": 486,
+          "players": 3
+        },
+        {
+          "bb_per_100_in_these": 462.3895244897959,
+          "contribution": {
+            "bb_per_100": 1.8880905583333332,
+            "se": 2.6022136740672477
+          },
+          "hands": 49,
+          "players": 4
+        },
+        {
+          "bb_per_100_in_these": -4246.3222,
+          "contribution": {
+            "bb_per_100": -1.7693009166666664,
+            "se": 1.1937772799205713
+          },
+          "hands": 5,
+          "players": 5
+        }
+      ],
+      "cost": "real",
+      "deals": 2000,
+      "hands": 12000,
+      "hands_per_second_per_thread": 1114.3654354158618,
+      "lookups_per_hand_by_board_len_0_3_4_5": [
+        3311.08375,
+        492.41725,
+        120.40208333333334,
+        35.45333333333333
+      ],
+      "seconds": 10.768460344,
+      "settings": "fcpa6",
+      "stats": {
+        "by_opponents": [
+          0,
+          2214,
+          219,
+          12,
+          0,
+          0
+        ],
+        "chosen_value": 2210317.733,
+        "decisions": [
+          12441,
+          1644,
+          559,
+          242
+        ],
+        "folds": 179,
+        "local": [
+          0,
+          1644,
+          559,
+          242
+        ],
+        "local_ms_by_opponents": [
+          0.0,
+          2.279654464769648,
+          17.040597789954337,
+          42.76987941666667,
+          0.0,
+          0.0
+        ],
+        "local_seconds": 9.292284454,
+        "passive": 601,
+        "questions": 5639,
+        "raises": 1665,
+        "unexplained": 0
+      },
+      "threads": 1
+    }
+  ],
+  "setup_seconds": 3.317133882
+}

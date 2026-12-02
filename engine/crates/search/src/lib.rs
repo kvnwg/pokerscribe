@@ -13,6 +13,8 @@
 //!   the blueprint and its biased versions).
 //! - [`leaf_job`]: the leaf tables built in parts, a job that can stop and go on (the
 //!   `tools/cloud` trainer contract, and `search leaf`).
+//! - [`table_leaf`]: a six-max table blueprint's pots of two as a game the leaf tables are
+//!   built for (Phase 8b).
 //! - [`multi`]: the multiway solver (Phase 8b): a subgame of three or more players as a
 //!   `cfr::Game`, solved by batched MCCFR; exact values and NashConv on river subgames.
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
@@ -59,6 +61,7 @@ pub mod serve;
 pub mod solve;
 pub mod street;
 pub mod table;
+pub mod table_leaf;
 pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};

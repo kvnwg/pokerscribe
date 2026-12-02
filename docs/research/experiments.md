@@ -5395,10 +5395,10 @@ game's playouts): the same three-way turn, the subgame stopped at the river's ca
 valued by four continuations (S3c) and rollouts through a stand-in table blueprint (three
 players, 10 buckets, 20M iterations; Mark 3 isn't trained). NashConv in the depth-limited game
 (the rollouts' expectation; **not NashConv in the game played to the end**): T1 (300 decision
-points, 91 leaves) 12.2% of the pot at 1M iterations, 4.8% at 4.2M, 3.0% at 8.4M; T3 (42, 10)
+points, 91 leaves) 12.2% of the pot at 1M iterations, 4.8% at 4.2M, 2.0% at 16.8M; T3 (42, 10)
 5.4%, 2.5%, 1.6%, 1.1% at 16.8M. On a quiet machine one thread runs 6,547 iterations a second
 on T1 and 10,017 on T3 (3.7 and 4.7 times slower than played to the end, for the rollouts), 4
-threads 92% and 89% efficient. 5% takes 164 s (T1) and 33 s (T3) on 4 threads, 2% about 630 s
+threads 92% and 89% efficient. 5% takes 164 s (T1) and 33 s (T3) on 4 threads, 2% about 690 s
 and 166 s. With each spot's 4-thread efficiency assumed: on 30 s of 28 threads (Kevin's
 research benchmark of 2 Dec), 4.2% (T1) and 1.7% (T3), against 33% and 9.8% played to the end;
 on 8 s of 16 threads, 16% and 5.1%. What the leaves cost in the full game is unmeasured;
@@ -5529,6 +5529,66 @@ B0, could also fold to the dust.
   33,255 to 40,364. Even if each had cost a whole stack in a first play, a table's figure would
   move by under 4.5 bb/100 (9 x 100 big blinds over 20,004 hands), against -24.41 to -72.90
   bb/100 a table and -37.91 ± 2.35 pooled. The verdict is unchanged.
+
+## S0.2: LBR6 and LBR6-wide, built and measured on lab files (2 Dec 2026)
+
+ROADMAP S0-min item 3 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0: nothing
+launched or downloaded; this container's 4 cores. Write-up `runs/s0/lbr6.md`, reports
+`runs/s0/lbr6/`, code `engine/crates/lbr6`. No agent, gate or rule changed.
+
+**Built.** LBR6, Lisy and Bowling's local best response at a table of 2 to 6 (Phase 8b's design,
+3.2): `fcpa6` plays a given strategy before the flop and weighs fold, call, pot and all in after
+it; LBR6-wide as settings, `wide-t` (ROADMAP 2.6's training grid, local on every street) and
+`wide-h` (the held-out grid, never run: its test only checks the grid). Opponents answering a
+bet fold or call in turn as their strategies do over their ranges, every pattern a branch;
+side pots and rake as the rules engine forms them. **The approximation**: in pots of three or
+more the opponents' answers and showdown hands are taken as independent (shared cards
+ignored); heads-up it is `lbr` exactly. It affects only LBR6's choices, so what LBR6 wins stays a
+lower bound on a best response's winnings. Against players who call everything its values
+come out 1 to 4.5% above what it gets with 3 to 6 players. A6 (all-hands averaging) is a second
+figure in every report, exact and unbiased. LBR6 reads any `lbr::Strategy` (table blueprints
+real or lab, search agents) and any arena agent through its agent interface (`AgentStrategy`).
+Reports: duplicate deals with seat rotation, all-in equity, bb/100 with SE; the same result on
+any number of threads.
+
+**Tests** (21, all passing): values equal brute force to 1e-9 in spots where the local choice is
+the true best response (2 to 5 players, side pots, ties, turns checked down); heads-up equal to
+`lbr` to 1e-9 (deep, and short with a rake); hidden cards and future boards change nothing, bit
+for bit (and LBR6 joins S0-min 1's shared test, `search/tests/hidden_info.rs`); 1 and 4 threads
+identical; always fold exactly +125/+100/+75 bb/100 (6/3/2 players);
+always call heads-up exactly what LBR6's values promise; checking down exactly 0; an overfolder
+exactly +500; a 60% overfolder 60.3 ± 2.8 against 61.2 promised; arena bots (`tag` through `act`,
+`mixed` through `chances_at`) legal with A6 agreeing.
+
+**Lab files** (`six-lean` tree, 100bb, lab buckets; 1M, 4M, 16M iterations, trained here in 44 to
+1,004 s). fcpa6 against five copies of the 16M file, LBR6 playing it before the flop, seeds 2 to
+4, 8,000 deals each: all-in equity +55.3 ± 4.8, +64.3 ± 4.8, +61.5 ± 4.6 bb/100 (sd a deal 412 to
+431); A6 +53.8 ± 3.6, +62.2 ± 3.5, +59.5 ± 3.5 (sd 315 to 322); A6 minus all-in equity -1.5,
+-2.2, -2.0 (± 3.5). Against the 1M file +47.1, +49.9, +49.0 (± 6.4, sd 572 to 582), A6 +45.3,
++49.0, +47.4 (± 5.1). A6's SE is 0.72 to 0.80 of all-in equity's (fcpa6), 0.66 with wide-T: 36 to
+57% fewer hands. wide-T against the 16M file, 100 deals: +321 ± 89 (sd 889), A6 +308 ± 59 (sd 585).
+Illegal and unexplained actions 0 everywhere. The 16M lab file reads as more exploitable than
+the 1M one; with 9 buckets after the flop that need not mean LBR6 mis-ranks (BR6 measures inside
+the abstraction): the ranking check belongs to Mark 3's real 16M and 1,024M files.
+
+**Speed** (one thread): fcpa6 1,082 to 1,236 hands a second (four threads, 1,120 to 1,200 each),
+12% slower with the measured cost of real bucket tables; wide-T 12.4 to 12.9, most of it in
+preflop decisions with five opponents (219 ms each). Memory 0.5 GB plus the file.
+
+**Projection for Mark 3's 1,024M file** (not run): fcpa6 about 800 hands a second a thread (250 to
+1,100), wide-T about 10 (6 to 12.4). At Kevin's example Te = 20 bb/100 (SE(Δe) 5.6, unpaired), one
+exploiter condition in full (both sides and the repeat) needs 0.04 to 0.6 core-hours with fcpa6,
+and 12 to 25 core-hours with wide-T and A6 at the lab's sd (28 to 57 on all-in equity alone): $0
+here or on Kevin's Mac, or on the 64-core machine under $1.20 with A6 and under $2 without,
+its boot included. At Te = 10 and twice the
+lab's wide-T sd, up to 415 core-hours (about $10) with A6. The sd against Mark 3 is the main
+unknown.
+
+**Next, stated and not run**: the exploiter-tolerance pilot of ROADMAP 2.2 (fcpa6 and wide-T on
+Mark 3 memory-mapped, A/A on pilot seeds: sd paired and unpaired, SE(Δe) at two or three sizes,
+speed, a proposed Te to Kevin; the file's download asked first); S0.2's ranking of Mark 3's 16M
+and 1,024M files against BR6's 115.7 and 6.1; B0 through `AgentStrategy` after a cache (30 to 90
+s a question as it stands); the six-max searcher once built.
 
 ## Research notes (paraphrased, with sources)
 
