@@ -553,6 +553,33 @@ def test_files_are_memory_mapped_with_map_1(tmp_path):
         pe.Strategy(f"blueprint:{missing}?map=2")
 
 
+def test_a_table_blueprint_takes_read_rules_in_its_name(tmp_path):
+    # "&read=<rules>" (ROADMAP 4.1 item 2: blueprint::ReadRules, never-all-in and last-node joined by +; before
+    # "&map=") plays a table strategy file with those rules; the Rust tests check what they
+    # change. Unknown rules are an error; a heads-up file and the search agent refuse them; a
+    # file that can't be loaded is refused as without them, naming the file.
+    missing = tmp_path / "missing.bps"
+    for suffix in ("?read=never-all-in", f"?tables={tmp_path}&read=never-all-in&map=1", "?read=none",
+                   "?read=last-node", "?read=never-all-in+last-node&map=1"):
+        name = f"blueprint:{missing}{suffix}"
+        with pytest.raises(ValueError, match=r"missing\.bps"):
+            pe.run_match(["tag", name], 10)
+        with pytest.raises(ValueError, match=r"missing\.bps"):
+            pe.Strategy(name)
+    with pytest.raises(ValueError, match="never-all-in"):
+        pe.run_match(["tag", f"blueprint:{missing}?read=sometimes"], 10)
+    with pytest.raises(ValueError, match="never-all-in"):
+        pe.Strategy(f"blueprint:{missing}?read=sometimes")
+    with pytest.raises(ValueError, match="read= is for blueprint agents"):
+        pe.run_match(["tag", f"search:{missing}?read=never-all-in"], 10)
+    heads_up = tmp_path / "heads_up.bps"
+    _strategy_header(heads_up)
+    with pytest.raises(ValueError, match="read= is for table strategy files"):
+        pe.run_match(["tag", f"blueprint:{heads_up}?read=never-all-in"], 10)
+    with pytest.raises(ValueError, match="read= is for table strategy files"):
+        pe.Strategy(f"blueprint:{heads_up}?read=never-all-in")
+
+
 def test_a_match_from_python_adds_up_and_repeats():
     report = pe.run_match(["call", "tag"], 3000, seed=7)
     d = report.to_dict()
