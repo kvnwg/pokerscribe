@@ -54,7 +54,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
     BR6 and LBR6-wide-T against the free check's runs; branch `claude/s1a-dense-full-average`),
     then the $1 bench brief (not launched), then #29 range floors.
   - S1a limps (session_01UoYu8qqqojaFKPyA68ksDJ): cheaper limp routes and the EV lost, $0,
-    pre-registered (seeds 1,301,701 to 1,301,780), lab arms S, L, F, M, P; Mac brief
+    pre-registered, lab arms S, L, F, M, P; Mac brief
     `MAC_LIMPS.md` (about 3 to 4 Mac hours, one 1-hour lab training there).
   - S0 - 2: #140, the Mac brief for Mark 3 (loss split, spot bank, LBR6), rewritten as plain
     Terminal steps; merge when green, then walk Kevin through it.
