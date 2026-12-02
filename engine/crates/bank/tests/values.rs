@@ -90,9 +90,10 @@ fn mask2(c: usize) -> u64 {
 /// at one decision gains at most what a best response gains). The tests' solves are short
 /// (the three-way one is far from converged): the values they check don't depend on it.
 fn own_loss_within_nash_conv(r: &bank::Reference) {
+    // The stored values are rounded to 1e-4 bb, which moves a loss by at most that.
     let own = bank::reference_loss(r);
     assert!(
-        own <= r.nash_conv_bb + 1e-6,
+        own <= r.nash_conv_bb + 1e-4,
         "{own} against {}",
         r.nash_conv_bb
     );
@@ -282,6 +283,12 @@ fn three_way_river_facing_an_all_in() {
     };
     check(&r, &hero_w, deals);
     own_loss_within_nash_conv(&r);
+    // Both others are all in: the hero decides alone, so its play is the best action of
+    // each hand up to sampling noise (external sampling leaves a lone player's average
+    // uniform, a fifth of the pot lost here: the reference reads its current strategy).
+    let own = bank::reference_loss(&r) / r.pot_bb;
+    assert!(own < 0.002, "a lone decider's reference loses {own} of the pot");
+    assert!(r.teacher_error < 0.002, "teacher error {}", r.teacher_error);
 }
 
 /// An agent is asked through `lbr::Strategy` for each hand: always calling there loses what

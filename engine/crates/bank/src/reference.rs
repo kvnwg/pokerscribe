@@ -574,9 +574,20 @@ fn multiway(
     let pot_bb = at.pot() as f64 / bb;
     let mut before: Option<Vec<HandValues>> = None;
     let mut result = None;
+    // External sampling builds a player's average strategy while another player traverses,
+    // so where the hero is the only one left to decide (the others all in) its average
+    // stays uniform: there the current strategy (regret matching) is the solve's answer.
+    let alone = solve.game().players().len() == 1;
     for (i, &stage) in settings.multi_stages.iter().enumerate() {
         solve.run(stage.saturating_sub(solve.iterations()));
-        let policy = solve.average_policy();
+        let solve = &solve;
+        let policy = move |node: u32, combo: usize, out: &mut [f64]| {
+            if alone {
+                solve.current(node, combo, out)
+            } else {
+                solve.average(node, combo, out)
+            }
+        };
         let report = exact(solve.game(), &policy);
         let ra = root_actions(solve.game(), &policy);
         let k = solve.tree().num_actions(0);
