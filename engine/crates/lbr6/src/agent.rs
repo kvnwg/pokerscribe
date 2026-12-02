@@ -9,8 +9,9 @@
 //! The arena rotates the whole lineup, so that order holds in every replay of a deal. One
 //! strategy stands for every place.
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, Player, View};
@@ -18,8 +19,8 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Deal, State, MAX_PLAYERS};
 use serde::Serialize;
 
-use crate::config::{Lbr6Config, StreetPolicy};
-use crate::player::{Lbr6, Shared};
+use crate::config::{Bet, Lbr6Config, StreetPolicy};
+use crate::player::{raise_targets, Evaluation, Lbr6, Shared};
 
 /// Counters shared by every LBR6 player of a match.
 #[derive(Debug, Default)]
@@ -44,6 +45,75 @@ pub struct Stats {
     /// The values LBR6 gave the actions it took at its local decisions (fold 0), summed,
     /// in thousandths of a chip: what it expected to win from them.
     pub chosen_value_milli: AtomicI64,
+    /// Local decisions by street and the bet LBR6 took ([`size_label`]).
+    pub by_size: Mutex<BTreeMap<String, SizeGain>>,
+}
+
+/// LBR6's local decisions that took one street's bet (or fold, or check or call).
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct SizeGain {
+    pub count: u64,
+    /// The sum of the values of the action taken, in chips.
+    pub value: f64,
+    /// The sum of what it was worth over the best of fcpa's options (fold, check or call,
+    /// pot, all in) at the same decision, in chips: what the bet adds to LBR6's local
+    /// estimate beyond the paper's menu.
+    pub over_fcpa: f64,
+}
+
+/// A local decision's label: its street, and the first of the street's bets that gives the
+/// action taken (`pot 0.5`, `min-raise`, `open 3.5bb`, `all-in`), or `fold`, `check-call`.
+pub fn size_label(state: &State, bets: &[Bet], action: Action) -> String {
+    let street = format!("{:?}", state.street()).to_lowercase();
+    let what = match action {
+        Action::Fold => "fold".to_string(),
+        Action::Check | Action::Call => "check-call".to_string(),
+        Action::RaiseTo(to) => {
+            let me = state.current_player().expect("someone acts");
+            let range = state.legal_actions().raise.expect("a raise was taken");
+            let mut targets = Vec::new();
+            bets.iter()
+                .find(|bet| {
+                    raise_targets(std::slice::from_ref(*bet), state, me, range, &mut targets);
+                    targets.first() == Some(&to)
+                })
+                .map_or_else(|| format!("raise to {to}"), bet_name)
+        }
+    };
+    format!("{street} {what}")
+}
+
+fn bet_name(bet: &Bet) -> String {
+    match *bet {
+        Bet::Pot(f) => format!("pot {f}"),
+        Bet::MinRaise => "min-raise".into(),
+        Bet::OpenBb(x) => format!("open {x}bb"),
+        Bet::AllIn => "all-in".into(),
+    }
+}
+
+/// What the action taken at a local decision was worth over the best of fcpa's options.
+fn over_fcpa(state: &State, e: &Evaluation) -> (f64, f64) {
+    let value_of = |a: Action| e.options.iter().find(|o| o.0 == a).map(|o| o.1);
+    let chosen = value_of(e.action).unwrap_or(0.0);
+    let me = state.current_player().expect("someone acts");
+    let mut fcpa: Vec<Action> = e.options.first().map(|o| o.0).into_iter().collect();
+    if let Some(range) = state.legal_actions().raise {
+        let mut targets = Vec::new();
+        raise_targets(&[Bet::Pot(1.0), Bet::AllIn], state, me, range, &mut targets);
+        fcpa.extend(targets.into_iter().map(Action::RaiseTo));
+    }
+    let mut best = if state.legal_actions().fold {
+        0.0
+    } else {
+        f64::NEG_INFINITY
+    };
+    for a in fcpa {
+        if let Some(v) = value_of(a) {
+            best = best.max(v);
+        }
+    }
+    (chosen, chosen - best)
 }
 
 /// [`Stats`] as numbers.
@@ -62,6 +132,8 @@ pub struct StatsSummary {
     pub local_ms_by_opponents: [f64; MAX_PLAYERS],
     /// The sum of the values of the actions LBR6 took at its local decisions, in chips.
     pub chosen_value: f64,
+    /// Local decisions by street and bet taken, with what each added over fcpa's options.
+    pub by_size: BTreeMap<String, SizeGain>,
 }
 
 impl Stats {
@@ -86,6 +158,7 @@ impl Stats {
                 }
             }),
             chosen_value: self.chosen_value_milli.load(Ordering::Relaxed) as f64 * 1e-3,
+            by_size: self.by_size.lock().expect("not poisoned").clone(),
         }
     }
 }
@@ -218,7 +291,7 @@ impl Player for Lbr6Player {
                 probs.as_slice()[view.pick(&weights)].0
             }
             StreetPolicy::CheckCall => view.check_or_call(),
-            StreetPolicy::Local { .. } => {
+            StreetPolicy::Local { bets } => {
                 let t = Instant::now();
                 core.reseed(arena::mix(view.seed(), view.history().len() as u64));
                 let e = core.evaluate(&state);
@@ -240,6 +313,15 @@ impl Player for Lbr6Player {
                 stats
                     .chosen_value_milli
                     .fetch_add((chosen * 1000.0).round() as i64, Ordering::Relaxed);
+                if !e.options.is_empty() {
+                    let (value, over) = over_fcpa(&state, &e);
+                    let label = size_label(&state, bets, e.action);
+                    let mut by_size = stats.by_size.lock().expect("not poisoned");
+                    let g = by_size.entry(label).or_default();
+                    g.count += 1;
+                    g.value += value;
+                    g.over_fcpa += over;
+                }
                 let nanos = t.elapsed().as_nanos() as u64;
                 stats.nanos.fetch_add(nanos, Ordering::Relaxed);
                 stats.nanos_by_opponents[e.opponents_in.min(MAX_PLAYERS - 1)]
