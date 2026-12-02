@@ -27,9 +27,10 @@
 //!
 //! Every random number comes from `seed`: the cards of deal `d`, and one private number
 //! per seat and hand that the players draw their own randomness from (and, with
-//! [`Stacks::Drawn`], each seat's stack). Deals are split into fixed blocks, each block is
-//! added up in order and the blocks are merged in order, so the result is the same to the
-//! last bit on 1 thread or 64.
+//! [`Stacks::Drawn`], each seat's stack). Deals are split into fixed blocks
+//! ([`MatchConfig::block`], 32 by default), each block is added up in order and the blocks
+//! are merged in order, so the result is the same to the last bit on 1 thread or 64. A thread
+//! plays one block at a time, so a match keeps at most `deals / block` threads busy.
 //!
 //! # Rake and stacks (Phase 10)
 //!
@@ -62,6 +63,17 @@ use crate::report::{
 /// The default of [`MatchConfig::max_runouts`]. On the test bots it gives the same
 /// standard error as every board, to three digits (see the README).
 pub const DEFAULT_MAX_RUNOUTS: u32 = 10_000;
+
+/// The default of [`MatchConfig::block`]: deals a thread plays in a row.
+pub const DEFAULT_BLOCK: u64 = 32;
+
+fn default_block() -> u64 {
+    DEFAULT_BLOCK
+}
+
+fn is_default_block(block: &u64) -> bool {
+    *block == DEFAULT_BLOCK
+}
 
 /// Each seat's starting stack (Phase 10, D1). The button is seat 0, so a seat is a
 /// position; the stacks stay with the seats when the agents rotate.
@@ -168,6 +180,15 @@ pub struct MatchConfig {
     /// seat, or drawn per deal.
     #[serde(default, skip_serializing_if = "Stacks::is_equal")]
     pub stacks: Stacks,
+    /// Deals in a block (module docs, Seeds): a thread plays a block's deals in a row and
+    /// the blocks run side by side, so a match keeps at most `deals / block` threads busy.
+    /// For a given block the result is the same on any number of threads; another block
+    /// plays the same hands, and its sums differ only in the last bits. [`DEFAULT_BLOCK`]
+    /// (32) unless set, and then left out of the JSON. A short match of agents that each
+    /// play on one thread wants a small block (the harvest of Phase 9 plays one deal a
+    /// block, `search::valuedata`).
+    #[serde(default = "default_block", skip_serializing_if = "is_default_block")]
+    pub block: u64,
 }
 
 impl MatchConfig {
@@ -190,7 +211,14 @@ impl MatchConfig {
             aivat: None,
             rake: format::Rake::NONE,
             stacks: Stacks::Equal,
+            block: DEFAULT_BLOCK,
         }
+    }
+
+    /// The same match played `block` deals at a time on a thread ([`MatchConfig::block`]).
+    pub fn with_block(mut self, block: u64) -> MatchConfig {
+        self.block = block;
+        self
     }
 
     /// The same match with the house taking `rake`.
@@ -289,6 +317,9 @@ impl MatchConfig {
         }
         if self.deals == 0 {
             return Err(ArenaError::Config("a match needs at least 1 deal".into()));
+        }
+        if self.block == 0 {
+            return Err(ArenaError::Config("a block needs at least 1 deal".into()));
         }
         if self.max_runouts == Some(0) {
             return Err(ArenaError::Config("max_runouts must be at least 1".into()));
@@ -498,9 +529,6 @@ impl Table {
     }
 }
 
-/// Deals per block. Fixed, so that the sums do not depend on the number of threads.
-const BLOCK: u64 = 32;
-
 /// Plays the match and scores it as the config says: all-in equity or real chips.
 pub fn run_match(config: &MatchConfig, agents: &[Agent]) -> Result<MatchReport, ArenaError> {
     if config.all_in_equity {
@@ -640,7 +668,7 @@ fn run(
         let mut seat_count = vec![[0u32; MAX_PLAYERS]; agents.len()];
         let mut aivat_score = vec![0.0; agents.len()];
         let mut rake_paid = vec![0.0; agents.len()];
-        for d in first..(first + BLOCK).min(config.deals) {
+        for d in first..(first + config.block).min(config.deals) {
             let deal_seed = mix(config.seed, d);
             let deal = Deal::from_seed(deal_seed, n, 0);
             // The seats' stacks: the same table every deal unless they differ.
@@ -801,7 +829,7 @@ fn run(
     };
 
     let start = Instant::now();
-    let firsts: Vec<u64> = (0..config.deals).step_by(BLOCK as usize).collect();
+    let firsts: Vec<u64> = (0..config.deals).step_by(config.block as usize).collect();
     let (blocks, threads): (Vec<(Totals, Vec<HandRow>)>, usize) = if config.threads == 1 {
         let mut seats = Table::new(&config.lineup, agents);
         (firsts.iter().map(|&f| block(&mut seats, f)).collect(), 1)

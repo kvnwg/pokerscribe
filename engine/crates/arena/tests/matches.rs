@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 
 use arena::bots::{self, AlwaysCall, AlwaysFold, RandomBot, TightAggressive};
 use arena::{
-    position_name, run_match, run_match_scored, Agent, HandRecord, MatchConfig, MatchReport,
-    Player, Scorer, View,
+    position_name, run_match, run_match_rows, run_match_scored, Agent, HandRecord, MatchConfig,
+    MatchReport, Player, Scorer, View,
 };
 use nlhe::{Action, Card};
 
@@ -244,6 +244,61 @@ fn the_same_seed_gives_the_same_result() {
         log
     };
     assert_eq!(recorded(40)[..], recorded(80)[..160]);
+}
+
+/// The block size (`MatchConfig::block`) is how many deals a thread plays in a row. It
+/// changes no hand: every hand's row is the same to the bit, and the figures only in the
+/// last bits of their sums. For a given block the threads change nothing, to the bit.
+#[test]
+fn the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits() {
+    let bots = agents(&["random", "tag"]);
+    let config = MatchConfig::heads_up(70, 12).with_aivat();
+    assert_eq!(config.block, arena::DEFAULT_BLOCK);
+    let (base, base_rows) = run_match_rows(&config, &bots, 1).unwrap();
+    let close = |x: f64, y: f64, what: &str| {
+        assert!(
+            (x - y).abs() <= 1e-9 * (1.0 + y.abs()),
+            "{what}: {x} against {y}"
+        )
+    };
+    for block in [1, 5, 32, 100] {
+        let mut by_threads = Vec::new();
+        for threads in [1, 3] {
+            let c = MatchConfig {
+                threads,
+                ..config.clone().with_block(block)
+            };
+            let (r, rows) = run_match_rows(&c, &bots, 1).unwrap();
+            assert_eq!(rows, base_rows, "block {block}, {threads} threads");
+            assert_eq!(r.hands, base.hands);
+            assert_eq!(r.adjusted_hands, base.adjusted_hands);
+            for (x, y) in r.results.iter().zip(&base.results) {
+                assert_eq!((x.hands, x.illegal_actions), (y.hands, y.illegal_actions));
+                close(x.bb_per_100, y.bb_per_100, "bb/100");
+                close(x.se.unwrap(), y.se.unwrap(), "SE");
+                close(x.actual_bb_per_100, y.actual_bb_per_100, "actual");
+                let (xa, ya) = (x.aivat.as_ref().unwrap(), y.aivat.as_ref().unwrap());
+                close(xa.bb_per_100, ya.bb_per_100, "AIVAT");
+                close(xa.se.unwrap(), ya.se.unwrap(), "AIVAT SE");
+            }
+            by_threads.push(r.results);
+        }
+        assert_eq!(
+            by_threads[0], by_threads[1],
+            "block {block}: 1 thread and 3"
+        );
+    }
+
+    // The default is left out of the JSON, so reports read as before; another block is
+    // written and read back, and a config without one reads as the default.
+    let json = serde_json::to_value(&config).unwrap();
+    assert!(json.get("block").is_none());
+    let one = serde_json::to_value(config.clone().with_block(1)).unwrap();
+    assert_eq!(one["block"], 1);
+    let back: MatchConfig = serde_json::from_value(one).unwrap();
+    assert_eq!(back.block, 1);
+    let back: MatchConfig = serde_json::from_value(json).unwrap();
+    assert_eq!(back.block, arena::DEFAULT_BLOCK);
 }
 
 // ----- seats and rotations -----
@@ -513,6 +568,7 @@ fn bad_settings_are_refused() {
     assert!(run(|c| c.stack = 0).is_err());
     assert!(run(|c| c.big_blind = 0).is_err());
     assert!(run(|c| c.max_runouts = Some(0)).is_err());
+    assert!(run(|c| c.block = 0).is_err());
     // One deal is a match, with no standard error yet.
     let one = run_match(&MatchConfig::heads_up(1, 1), &bots).unwrap();
     assert_eq!(one.results[0].se, None);

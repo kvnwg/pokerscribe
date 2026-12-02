@@ -98,6 +98,40 @@ pub fn head_to_head_raked(
     shared_randomness: bool,
     rake: format::Rake,
 ) -> Result<MatchReport, String> {
+    let mut config = heads_up(stack, deals, seed, threads);
+    config.shared_randomness = shared_randomness;
+    config.rake = rake;
+    play(a, b, &config)
+}
+
+/// [`head_to_head`] with `block` deals a block (the arena's [`MatchConfig::block`];
+/// [`head_to_head`] plays 32). A thread plays one block at a time, so `deals` keep at most
+/// `deals / block` threads busy: with agents that each search on one thread, as the
+/// harvest's does (`flop_parallel` off, `crate::valuedata`), a chunk of 250 deals in blocks
+/// of 32 uses 8 threads. Every hand and decision is the same whatever the block; the
+/// report's sums differ in their last bits.
+pub fn head_to_head_in_blocks(
+    a: Side<'_>,
+    b: Side<'_>,
+    stack: u32,
+    deals: u64,
+    seed: u64,
+    threads: usize,
+    block: u64,
+) -> Result<MatchReport, String> {
+    let config = heads_up(stack, deals, seed, threads).with_block(block);
+    play(a, b, &config)
+}
+
+/// [`head_to_head`]'s match: duplicate, all-in equity, AIVAT beside it.
+fn heads_up(stack: u32, deals: u64, seed: u64, threads: usize) -> MatchConfig {
+    let mut config = MatchConfig::heads_up(deals, seed).with_aivat();
+    config.stack = stack;
+    config.threads = threads;
+    config
+}
+
+fn play(a: Side<'_>, b: Side<'_>, config: &MatchConfig) -> Result<MatchReport, String> {
     let seat = |s: Side<'_>| {
         let strategy = Arc::new(Dyn(s.strategy));
         if s.answers {
@@ -107,12 +141,7 @@ pub fn head_to_head_raked(
         }
     };
     let agents = [seat(a), seat(b)];
-    let mut config = MatchConfig::heads_up(deals, seed).with_aivat();
-    config.stack = stack;
-    config.threads = threads;
-    config.shared_randomness = shared_randomness;
-    config.rake = rake;
-    run_match(&config, &agents).map_err(|e| e.to_string())
+    run_match(config, &agents).map_err(|e| e.to_string())
 }
 
 /// LBR (`setting`, such as `fcpa14` or `b56_14`) against `agent` for `hands` hands from
