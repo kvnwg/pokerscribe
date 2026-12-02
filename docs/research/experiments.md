@@ -4916,6 +4916,115 @@ answer-key gate on all 40 spots and gives the same turn answer on 1 thread and o
 - **DCFR+ changes play**: other strategies at the same exploitability. It stays off until it
   passes Kevin's no-worse bar on the cloud: the plan is under (a), "The no-worse check".
 
+### (a) f32 storage, and the layout under it
+
+**The layout (not a switch).** Each decision node's regrets, strategy sums and predictions,
+and the walk's strategies and action values, are now laid out `[action][combo]` instead of
+`[combo][action]`, so the loops over a node's combos run over contiguous memory and the
+compiler can vectorize them. The additions are the same in the same order: the answers are
+main's bit for bit (the 94 fingerprints of (b)). Speed alone: 1.06 times main on the
+answer-key rivers, 1.02 on the turns, 1.03 on the search's turns, 1.00 on its rivers. No
+hand-written SIMD: `std::simd` is not stable Rust, and intrinsics would mean one code path
+for x86 and another for the Mac's and the cloud's ARM.
+
+**The switch.** `SolveConfig::precision` (`--precision f32` in `subgame-solve` and the
+search) stores the regrets, strategy sums and predictions as f32: read into f64, computed in
+f64, rounded once when written back. The exploitability check and everything else stay f64.
+
+| Spots | Iterations, f64 | f32 | Time, x main: DCFR f32 | DCFR+ f64 | DCFR+ f32 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 30 answer-key rivers, 0.2% | 2,123 | 2,125 | 1.11 | 1.29 | **1.33** |
+| 10 answer-key turns, 0.2% | 1,060 | 1,039 | 1.11 | 1.08 | **1.12** |
+| the search's 4 turn spots, 2% | 344 | 344 | 1.15 | 1.15 | **1.23** |
+| the search's 3 river spots, 0.5% | 388 | 373 | 1.05 | 1.20 | **1.20** |
+
+(Iterations as the solver runs them, DCFR. Time: the mean of two ABBA rounds.)
+
+- **f32 is 1.05 to 1.15 times faster than main** with DCFR (1.03 to 1.12 over the f64 layout),
+  in about the same iterations, every solve at its target. With DCFR+ it is the fastest pair:
+  1.12 to 1.33 times main, 1.23 on the search's turn spots. IDEAS.md guessed 1.3 to 2 times
+  on turn solves; it is less. Only the stored numbers are f32: the arithmetic, and so the
+  width of the vectors, stays f64.
+- **Accuracy.** f32 passes the answer-key gate on all 40 spots with DCFR and DCFR+, and gives
+  the same turn answer on 1 thread and on 4 (`t05`, `tests/answer_keys.rs`). The largest NashConv of an f32 solve with DCFR or DCFR+ is
+  0.398% of the pot on the answer keys (the target, 0.2% exploitability, is 0.4% NashConv).
+- **Memory.** The peak memory of one solve of a search turn spot on 4 threads, the whole
+  process (`examples/methods`, DCFR, `runs/a3_solver/memory.sh`): `turn_s1` 476 MB with
+  f64, 328 MB with f32 (0.69); `turn_s2p` 270 and 188 MB (0.70). A small answer-key turn
+  (`t10`) is 14 and 13 MB. The stored arrays are most of a big solve's memory.
+- **It changes play** (the answers move by f32's rounding, so later decisions differ a
+  little). Off until the no-worse check below passes.
+
+### The no-worse check on the cloud (proposed 1 Dec 2026, not run; cost corrected the same day)
+
+Nothing below is launched without Kevin's go-ahead and cap. Written for Manager Fred.
+
+**What is judged.** The switches that change play (A3(b)'s update rule, A3(a)'s f32 storage)
+give the same exploitability targets here, but not the same strategies, so the search agent
+that uses them plays differently. Kevin's no-worse bar (CLAUDE.md, 29 Nov 2026) decides
+whether one may become the default: a change that only saves time must not lose more than
+2.0 bb/100 at 2.5 SE, LBR must not win more against it, and both must repeat on fresh seeds.
+The layout is not judged: the same answers bit for bit (the 94 fingerprints above).
+
+**The candidate.** C's turn and river solves use DCFR+ (`dcfr+`) with f32 storage, the
+fastest pair here: 1.23 times main on the search's turn spots, 1.20 on its river spots, 1.12
+and 1.33 on the answer-key turns and rivers (above). PCFR+ and PDCFR+ are slower at the
+search's targets and are not proposed. One candidate, not one per switch, to keep the cost
+down: if it passes, the pair can become the default; if it fails, each is checked alone at
+the same price.
+
+**The design** is PR #60's Part B (the f16 check), with side B's settings changed:
+
+- **The agents**: C is the gate agent (Phase 7, 512M-iteration 200bb blueprint, 16 lanes)
+  with `--b-method dcfr+ --b-precision f32` (its turn and river solves); G is the gate agent.
+  C plays G heads-up on duplicate deals with shared randomness, scored on all-in equity and
+  read on AIVAT as the gate was (the plain figure when AIVAT is missing; both reported).
+- **The size**: a pilot of 2,000 deals on seed 6901 gives the sd a deal. N = (3.34 x sd /
+  2.0)^2 deals, rounded up to a multiple of 2,000, from 4,000 to 30,000. Chunks of 2,000,
+  chunk k on seed 6910 + k.
+- **It passes if x - 2.5 SE > -2.0 bb/100**, then must repeat on fresh seeds (chunk k on
+  6950 + k).
+- **LBR**: `fcpa14` and `b56_14` against C, 10 x 1,000 hands each on the gate run's LBR
+  seeds (7301 to 7310, 7401 to 7410), paired with the gate run's LBR against the gate agent.
+  C fails if LBR wins more against it at z +2.5 or more on either setting.
+- **Timing**: C's bench on seed 7581, next to the gate run's: the turn's decision p50, p95 and
+  max (the number Phase 8b's 10 s limit cares about), and one chunk of C against the
+  blueprint (seed 6991) for its memory alone.
+- **Seeds**: 6901, 6911 to 6925, 6951 to 6965 and 6991 appear nowhere in the repo's code,
+  configs or plans on main (checked 1 Dec 2026, and on the eleven open pull requests' branches).
+
+**What it needs first ($0, here)**: a general `no_worse` step in the checks job
+(`tools/slumbot/job.py`). It is built and tested in PR #106, with this check pre-registered
+there as a slot (`runs/a3_solver/no_worse_slot.json`).
+
+**Cost, corrected the same day.** The first estimate here (N of 4,000 to 8,000 deals, $5.7
+to $10.4, cap $12) used PR #60's sd of 21 bb/100 a deal, a 20bb figure, and is withdrawn.
+The Phase 7 checks run measured this design at 200bb, on f16 ("Phase 7: the bundled checks
+run, the result"):
+
+- f16's pilot: sd 296 a deal on AIVAT, so N = (3.34 x 296 / 2.0)^2, about 245,000 deals.
+  Its 9 chunks (18,000 deals): sd 193, about 104,000 deals. Nothing suggests C's sd is
+  smaller: any change of strategy makes the two searchers' actions part ways.
+- So N is the 30,000-deal cap. There the SE is about 193 / sqrt(30,000) = 1.1 bb/100, and C
+  passes only if it measures above 2.5 x 1.1 - 2.0 = +0.8.
+- If C is exactly as good as G, it passes the match about 24% of the time, and the match and
+  its repeat about 6%. If C is truly +1 bb/100 better, it passes the match about 58% of the
+  time.
+- Times, from that run: a chunk of 2,000 deals took 0.59 h, the pilot 0.69 h, and the
+  reproduction (which the job always plays first, and which the first estimate left out)
+  0.32 h. The run cost $25.64 for 14.8 h, so $1.73 an hour all in.
+- Total: fixed parts about 3.3 h, the match 8.8 h. That is about 12 h and $21 without the
+  repeat, and 21 h and $36 with it.
+- A check with 80% power if C is as good as G needs N = (3.34 x 193 / 2.0)^2, about 104,000
+  deals for each match: about 30 h each, over $100 with the repeat.
+
+Not proposed as planned. Options for Kevin, through Manager Fred:
+1. Keep DCFR+ and f32 as off switches and run nothing ($0).
+2. The 30,000-deal run (about $21 to $36), which most likely ends "not shown not worse".
+3. C as a slot of a later run that plays many deals anyway.
+
+The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
+
 ### The no-worse step in the checks job (1 Dec 2026)
 
 Built here at $0, nothing run on the cloud. `tools/slumbot/job.py` has a general `no_worse` step:
@@ -4939,24 +5048,16 @@ A3's check is pre-registered in `runs/a3_solver/no_worse_slot.json`:
 - One chunk against the blueprint (seed 6991), for memory.
 - The bar is Kevin's no-worse bar. No plan, config or code in the repo uses a 69xx seed.
 
-**A regression fixed on the way.** The layout check compares a bench with the gate run's
+**A regression fixed on the way** (merged on its own as #107). The layout check compares a bench with the gate run's
 and leaves out the fields the gate run's bench lacks (PR #60's three). #102 added `method`
 to the bench, and #103 adds `precision`. Neither was left out, so the next checks run's
 layout check would have stopped the job ("this build doesn't play as the gate run did").
 Both are left out now when the gate run's bench lacks them, and are compared when it has
 them. The fake engine reports them, so the tests fail without the fix (6 of them).
 
-**Not run, and not proposed as planned.** Part B's size at 200bb, measured by the Phase 7
-checks run's f16 check (above), is far over the cap:
-- f16's pilot: sd 296 a deal on AIVAT, so 245,000 deals wanted. Its 9 chunks: sd 193, so
-  104,000 deals.
-- At the 30,000-deal cap the SE is about 1.1 bb/100. An agent exactly as good as the gate
-  agent passes the match about 24% of the time, and the match and its repeat about 6%.
-- That run, at its own times (0.59 h for each chunk of 2,000 deals, $1.73 an hour all in),
-  costs about $21 without the repeat and $36 with it.
-
-The plan's first estimate ($12 cap) assumed 4,000 to 8,000 deals and is withdrawn. Whether
-to run it is Kevin's call (sent to Manager Fred, 1 Dec 2026).
+**Not run.** At 200bb, Part B's size runs this check to the 30,000-deal cap, with
+little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
+Kevin's call.
 
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 

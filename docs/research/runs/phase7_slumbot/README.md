@@ -272,7 +272,8 @@ same-play checks and change nothing.
   without `expect` a check could "pass" on a build that lacks the option. A check whose bench
   doesn't show it records an error, passes nothing and stops after the bench. A3's check
   (DCFR+ and f32 storage) is pre-registered in `runs/a3_solver/no_worse_slot.json`, its own
-  seeds in a 69xx block; it waits for Kevin's approval of its cost.
+  seeds in a 69xx block. Not run: at 200bb its size runs to the 30,000-deal cap with little
+  chance to pass (`experiments.md`, A3); running it is Kevin's call.
 - The sizes and seeds above are the pre-registered ones. If a PR changes how its option is
   judged, its values replace these here, in `pr60_slots.json` and in `experiments.md` before
   the launch.
