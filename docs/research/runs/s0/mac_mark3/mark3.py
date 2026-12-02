@@ -106,15 +106,24 @@ class MacWatch:
 
     def __init__(self):
         self.swap, self.free, self.start = 0.0, None, _pageins()
+        self.swap0 = self.swap_used()
         self.done = threading.Event()
         self.thread = threading.Thread(target=self.loop, daemon=True)
         self.thread.start()
 
-    def sample(self):
+    @staticmethod
+    def swap_used():
         try:
             m = re.search(r"used = ([\d.]+)M", _sh("sysctl", "-n", "vm.swapusage"))
-            if m:
-                self.swap = max(self.swap, float(m.group(1)) * 2**20)
+            return float(m.group(1)) * 2**20 if m else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    def sample(self):
+        try:
+            used = self.swap_used()
+            if used is not None:
+                self.swap = max(self.swap, used)
             m = re.search(r"free percentage: (\d+)%", _sh("memory_pressure"))
             if m:
                 self.free = int(m.group(1)) if self.free is None else min(self.free, int(m.group(1)))
@@ -131,7 +140,8 @@ class MacWatch:
         self.done.set()
         self.thread.join()
         end = _pageins()
-        return {"swap_used_max_bytes": int(self.swap), "memory_free_min_percent": self.free,
+        return {"swap_used_start_bytes": int(self.swap0 or 0), "swap_used_max_bytes": int(self.swap),
+                "memory_free_min_percent": self.free,
                 "pageins_bytes": end - self.start if end is not None and self.start is not None else None}
 
 
@@ -173,7 +183,8 @@ class Runner:
         gib = lambda k: f"{rec[k] / 2**30:.2f} GiB" if rec.get(k) is not None else "?"
         if self.mac:
             mem = (f", peak footprint {gib('peak_footprint_bytes')} (its largest process), swap up to "
-                   f"{gib('swap_used_max_bytes')}, free memory down to {rec.get('memory_free_min_percent')}%")
+                   f"{gib('swap_used_max_bytes')} ({gib('swap_used_start_bytes')} at its start), free memory down "
+                   f"to {rec.get('memory_free_min_percent')}%")
         elif "cgroup_peak_bytes" in rec:
             mem = (f", cgroup peak {gib('cgroup_peak_bytes')} (every process, file pages included), "
                    f"private {gib('peak_private_bytes')} (the command's own process), oom kills {rec.get('oom_kills')}")

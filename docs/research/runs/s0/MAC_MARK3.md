@@ -18,8 +18,9 @@ One script runs every step and records its time and memory: `mac_mark3/mark3.py`
 docstring lists the steps). It needs the PR that adds this brief merged into main, and the file
 on the Mac (Kevin is downloading it to `~/phase8/six-lean-1/`). It costs no machine time: it
 launches nothing and never touches the cloud. It needs about 15 GB of free disk (the harvest's
-files, up to a few GB, are the largest) and about ⟨TOTAL⟩ hours in all, in steps that can stop and
-run again; the longest is the bank's build. The results come back as `~/mark3/results.zip`
+files, up to a few GB, are the largest) and about 7 to 9 hours in all (about 7 here), in steps
+that can stop and run again; the longest are the loss split (about 3 hours) and the bank's build
+(2 to 4 hours, the one step whose time on Mark 3 is not known: flagged at 12 hours). The results come back as `~/mark3/results.zip`
 (tens of MB), which Kevin sends to the manager; a cloud session writes them up.
 
 Every step ran here first, end to end, on A4's stand-in for Mark 3 (`runs/a4/`: the same game,
@@ -48,13 +49,14 @@ docstring; read other files only if a step needs it). At the end you report to K
 - Close other apps first (a browser holds gigabytes). Keep the Mac on power, lid open, on a
   hard surface (it has no fan: heat slows it). The commands below start with `caffeinate -i`, so
   the Mac stays awake while they run.
-- Steps longer than a few minutes run in the background: start the command with your Bash
-  tool's background mode, then check `tail -3` of its log every 15 to 30 minutes. Don't wait on
-  it in one call. A step stopped for any reason runs again from where it was with the same
-  command (a table's run, a lineup, at a time; the bank's build from its start).
+- Any command that can take over five minutes (the builds of step 1 included) runs in the
+  background: start it with your Bash tool's background mode, then check `tail -3` of its log
+  every 15 to 30 minutes. Don't wait on it in one call. A step stopped for any reason runs again
+  from where it was with the same command (a table's run, a lineup, at a time; the bank's build
+  from its start).
 - Stop and ask Kevin on anything unexpected: a line starting `STOP:`, an exit other than the
-  ones named below, swap in use over 2 GB or free memory under 10% (the script prints both
-  after each command), or a step past twice its time below.
+  ones named below, swap growing by more than 2 GB during a command or free memory under 5%
+  (the script prints both after each command), or a step past twice its time below.
 
 Every command is whole: run each as it stands, from `~/pokerscribe` (shell variables don't carry
 over between your commands). The script's defaults are this Mac's paths: `--file
@@ -88,17 +90,20 @@ cargo build --release --manifest-path engine/Cargo.toml -p abstraction --bin abs
 engine/target/release/abstraction-build build --out ~/abstraction/k200 --buckets 200
 ```
 
-**3. Check and the bindings.** About ⟨CHECKBIND⟩ minutes.
+**3. Check and the bindings.** 5 to 15 minutes (the first build of the bindings compiles the
+engine; here, with it already built, 1.5 minutes).
 ```
-caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py check bindings 2>&1 | tee ~/mark3/check.log | tail -20
+caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py check bindings > ~/mark3/check.log 2>&1
 ```
+In the background; when it ends, `tail -20 ~/mark3/check.log`.
 `check` reads the file's size, the tables, the disk, that `engine/` is clean, and plays 200
 hands from the mapped file (which checks that the tables are the file's own: their checksums
 must match). `bindings` builds the Python bindings twice into `~/mark3` with G4's diagnostic
 patches (the reading, and the reading with no raise read as all in), then restores `engine/`.
 It ends with `bindings noallin: built in ...`.
 
-**4. The loss split (item 7).** About ⟨SPLIT⟩ hours; in the background.
+**4. The loss split (item 7).** About 3 hours (22 runs of about 8 minutes here); in the
+background.
 ```
 caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py split-training split-heldout split-report > ~/mark3/split.log 2>&1
 ```
@@ -109,14 +114,14 @@ held-out ones, 6,000 hands a table, twice: as built and with no raise read as al
 counterfactual, the gain, and the reading's share of the loss with its 95% interval), and the
 decision line, from the training tables only. Done when the log's last lines show that table.
 
-**5. LBR6 fcpa6.** About ⟨FCPA⟩ minutes.
+**5. LBR6 fcpa6.** About 2 minutes.
 ```
 caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py lbr6 > ~/mark3/lbr6.log 2>&1
 ```
 20,000 deals, each played from every seat (120,000 hands), 4 threads: `~/mark3/lbr6/fcpa6.json`.
 
-**6. The spot bank.** The harvest about ⟨HARVEST⟩ minutes, the build about ⟨BUILD⟩ hours (it
-can take longer: Mark 3's spots are not the lab's), the check a minute; in the background.
+**6. The spot bank.** The harvest about 15 minutes, the build 2 to 4 hours (it can take longer:
+Mark 3's spots are not the lab's), the checks seconds; in the background.
 ```
 caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py bank-harvest bank-build bank-check > ~/mark3/bank.log 2>&1
 ```
@@ -126,11 +131,11 @@ the tree, a limp read as an open); the build solves them with a reference solver
 stratum's quota is met; the check scores the file on the new bank and on the repository's lab
 bank. Both checks exit 1, and that is expected: the spots were found as the file's mistakes, so
 each should be over its tolerance. The build saves nothing until it ends: stopped, it starts
-again from its beginning. If it passes 12 hours, stop it (kill the process), say so, run
+again from its beginning. If it passes 12 hours, stop it (`pkill -f 'bank build'`), say so, run
 `caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py bank-check > ~/mark3/bank-check.log 2>&1`
 (the lab bank only, then), and go on.
 
-**7. LBR6-wide-T (optional).** About ⟨WIDE⟩ hours; in the background.
+**7. LBR6-wide-T (optional).** About 1 to 1.5 hours; in the background.
 ```
 caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py lbr6-wide > ~/mark3/wide.log 2>&1
 ```
@@ -145,7 +150,8 @@ ls -l ~/mark3/results.zip
 Report to Kevin, as one message he can pass to the manager session, and nothing else (don't
 paste whole files):
 - each line of `~/mark3/steps.jsonl`: the step, its exit, seconds, `peak_footprint_bytes` and
-  `max_rss_bytes` (GiB), `swap_used_max_bytes`, `memory_free_min_percent`, `pageins_bytes`;
+  `max_rss_bytes` (GiB), `swap_used_start_bytes` and `swap_used_max_bytes`,
+  `memory_free_min_percent`, `pageins_bytes`;
 - `~/mark3/split/split.txt` as printed (the table and the decision line);
 - the bank: the last lines of `~/mark3/logs/bank-build.out` (each stratum's candidates, solved
   and kept), and the last line of `~/mark3/bank/check-own.txt` and `check-lab.txt`;
@@ -156,11 +162,29 @@ paste whole files):
 Kevin sends `~/mark3/results.zip` back. Keep `~/mark3` (and the file) until he says otherwise.
 
 **What the container measured** (A4's stand-in of the same size with made-up probabilities, 4
-Xeon cores at 2.1 GHz, a cgroup cap of 8 GiB standing in for the Mac; `/usr/bin/time` doesn't
-exist there, so memory is the cgroup's peak, every process and the file pages it touched,
-which the system can drop). The stand-in's play is not Mark 3's: the bindings' and the bank's
-reference solves time as Mark 3's will, the plays and the harvest's size don't (a made-up
-strategy calls and raises where Mark 3 wouldn't). An M3's cores are faster than these, and it
-has no fan.
+Xeon cores at 2.1 GHz, a cgroup cap of 8 GiB standing in for the Mac). Memory is private memory
+summed over every process of the step (what the system can't drop), with the cgroup's peak
+beside it where file pages make it larger (the strategy file's pages and the files a step reads
+or writes, which the system can drop). The stand-in plays as no trained file would (it calls
+and raises where Mark 3 wouldn't), so its results mean nothing and its times are a guide only;
+an M3's cores are faster than these, and it has no fan. Records:
+`docs/research/runs/s0/mac_mark3/dryrun/` (`small_*` every step at small sizes, `full_*` the
+full-size ones).
 
-⟨MEASURED⟩
+| Step | Here | Memory here, GiB | On the Mac, expected |
+| --- | --- | --- | --- |
+| check | 4.7 s | 0.42 | seconds |
+| bindings | 47 s and 43 s (the engine built already) | 0.65 (cargo) | 5 to 15 minutes |
+| split-training, split-heldout | 470 to 496 s a table run (6,000 hands, 4 workers sharing the file), so 2.9 hours for the 22 | 0.50 in all; cgroup 6.1 at the first run (the file read for its checksum), 0.53 after | 2 to 3 hours |
+| split-report | 7 s | 0.10 | seconds |
+| lbr6 (fcpa6) | 75 s for 20,000 deals (120,000 hands, 430 a second a thread) | 0.46 | 2 minutes |
+| bank-harvest | 662 s for the five lineups, then 104 s to mix them; 6.9 GB of files | 0.43; cgroup up to 3.1 (the files written and read) | 15 minutes, a few GB of files (the lab file's were 3.4 GB) |
+| bank-build | ⟨BUILD⟩ | ⟨BUILDMEM⟩ | 2 to 4 hours, under 1 GiB |
+| bank-check | 4.7 s each | 0.45 | seconds |
+| lbr6-wide (wide-T) | 40 s for 200 deals (8.4 hands a second a thread), so about an hour for 20,000 | 0.46 | 1 to 1.5 hours |
+| pack | seconds (4.4 MB at the small sizes) | | a minute, tens of MB |
+
+Every step also ran end to end at small sizes first (60 hands a table, 2,000 a lineup, a bank
+of two spots, 20 and 1 deals of LBR6): every command worked, `bank-check` exited 1 as expected,
+`bindings` left `engine/` as it was, the counterfactual's runs changed hands where raises were
+read as all in (so the patched bindings were the ones used), and `pack` wrote the zip.

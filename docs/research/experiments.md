@@ -5821,6 +5821,28 @@ the $30 cap, 0 restarts. `gate.py 1` reread the downloaded results: exit 0, no d
 Stage 2 is paused under the 2 Dec roadmap (PR 118) until Kevin approves. Files:
 `runs/phase9/results/stage1/` (the network weights stay in the bucket).
 
+## S0: Mark 3's measurements on Kevin's Mac, the brief and its dry run (2 Dec 2026)
+
+For Manager Fred: S0-min item 7 (G4's loss split and counterfactual on Mark 3's own file), the
+spot bank's Mark 3 run (harvest, build, `bank check`) and LBR6 fcpa6 and wide-T against Mark 3,
+written as a brief for a local session on Kevin's 8 GB M3 (`runs/s0/MAC_MARK3.md`) with one
+script for every step (`runs/s0/mac_mark3/mark3.py`) and the split's report (`split.py`: per
+table and pooled, as built, in the counterfactual, the gain and the reading's share of the loss
+with a 95% deck-bootstrap interval; the decision line reads the training tables only). $0: no
+cloud, nothing launched; the file is memory-mapped. Seeds registered first (`mark3-g4-split`,
+`mark3-bank-harvest`, `mark3-lbr6`). G4's two diagnostic patches refreshed for main
+(`g4_diagnosis/*_after_a4.patch`).
+
+**Dry run here** on A4's stand-in (same game, header and size, made-up probabilities) under an 8
+GiB cgroup cap, 4 cores: every step end to end at small sizes, then at full size where the
+stand-in's time means something. A table run of the split (6,000 hands, 4 workers) took 470 to
+496 seconds (2.9 hours for the 22), 0.50 GiB of private memory over every process; LBR6 fcpa6
+430 hands a second a thread (20,000 deals in 75 seconds), wide-T 8.4 (20,000 deals about an
+hour), both 0.46 GiB; the harvest 11 minutes for the five lineups. The stand-in's figures (it
+loses about 450 bb/100 to B0) mean nothing. Projected on the Mac: 7 to 9 hours in all, each
+step under 12 hours; the bank's build is the one whose time on Mark 3 is unknown (the lab's took
+1.7 hours), flagged at 12 hours. Records: `runs/s0/mac_mark3/dryrun/`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
