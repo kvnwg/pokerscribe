@@ -131,7 +131,8 @@ the tree, a limp read as an open); the build solves them with a reference solver
 stratum's quota is met; the check scores the file on the new bank and on the repository's lab
 bank. Both checks exit 1, and that is expected: the spots were found as the file's mistakes, so
 each should be over its tolerance. The build saves nothing until it ends: stopped, it starts
-again from its beginning. If it passes 12 hours, stop it (`pkill -f 'bank build'`), say so, run
+again from its beginning. If it passes 12 hours, stop it (`pkill -f 'bank build'`; the script
+then prints a `STOP:` line for the build, the one expected `STOP:`), say so, run
 `caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py bank-check > ~/mark3/bank-check.log 2>&1`
 (the lab bank only, then), and go on.
 
