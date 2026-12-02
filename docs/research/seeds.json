@@ -66,6 +66,38 @@
       "date": "2026-12-02"
     },
     {
+      "name": "roadmap-s0-1-aivat",
+      "milestone": "S0",
+      "seeds": [1300401, 1300500],
+      "use": "S0.1 AIVAT (S0-later): identical agents, then agreement with the plain figure. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,401 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-2-exploiters",
+      "milestone": "S0",
+      "seeds": [1300501, 1300600],
+      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-3-ev-loss",
+      "milestone": "S0",
+      "seeds": [1300601, 1300700],
+      "use": "S0.3 EV-loss tool (S0-min): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,601 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-5-leak-legality",
+      "milestone": "S0",
+      "seeds": [1300701, 1300800],
+      "use": "S0.5 Leak and legality test (S0-min): zero dependence on hidden cards, legal actions. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,701\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
       "name": "roadmap-s1a-memory-layout",
       "milestone": "S1a",
       "seeds": [1301001, 1301100],
