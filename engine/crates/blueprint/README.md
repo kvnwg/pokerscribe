@@ -158,13 +158,14 @@ heads-up spec with `dense` is refused).
   uploads them as it uploads the stages (its default `ARTIFACT_PATTERNS`, `*.bps`; a run that
   sets its own patterns must keep `*.bps`) and puts them back on a new machine. A run's disk
   and bucket need room for every snapshot: choose `snapshot_every` with that in mind.
-- **The schedule matters to LBR6, not to the arena** (S1a's free check on k10 lab files,
-  `docs/research/runs/phase8b/s1a/NO_WORSE.md`): to 64M with the cloud trainer's settings
-  scaled by 1/16, LBR6 fcpa6 won +33.6 bb/100 more against the current strategy alone than
-  against the index run's file, about +5 more against 12 snapshots taken after the discounting,
-  and about +1 against 16 from 1/16 of the run (level with a second index run); more snapshots
-  over the same late span did not help, starting early did. The arena among index files saw
-  none of it. Start the snapshots early, as Pluribus did (at about 7% of its run).
+- **The snapshot mean is far more exploitable than the full average** (S1a's free check on
+  k10 lab files, `docs/research/runs/phase8b/s1a/NO_WORSE.md`): to 64M with the cloud
+  trainer's settings scaled by 1/16, BR6 won +38 to +43 bb/100 against means of 12 to 16
+  snapshots, against +3.9 and +5.5 for two index runs' files. LBR6 fcpa6 saw only a few bb/100
+  of it (it mattered there that the snapshots start early), the arena among index files and
+  the training tables none. Not used for a blueprint until that is solved. A snapshot stores
+  zeros at a set with no positive regret, which the mean counts as absent rather than as the
+  uniform strategy training plays there; counting them as uniform didn't change BR6.
 
 `tests/dense.rs` checks all of it on the test bucketer (below). Measured on `six-lean` at six
 players with k10 (`docs/research/runs/phase8b/s1a/`, 2 Dec 2026): 46% to 50% more iterations a

@@ -107,8 +107,9 @@ last checkpoint gave the same strategy. 73 s.
 
 ## Next, not run
 
-- **The cloud no-worse run** (ROADMAP 4.1's table, cap $10): waits for Kevin. Planned in
-  `NO_WORSE.md` (2 Dec 2026), with its free check on k10 lab files: snapshots from 64M, every
-  64M (16), after the check showed that a mean of snapshots taken only after the discounting
-  lets LBR6 win about 5 bb/100 more than the full average does.
+- **The cloud no-worse run**: not proposed. Its free check on k10 lab files (`NO_WORSE.md`,
+  2 Dec 2026) found the mean of snapshots after the flop far more exploitable than the full
+  average (BR6 about +33 bb/100 more, whatever the schedule; the arena, the tables and LBR6
+  fcpa6 saw little or none of it). Proposed instead, Kevin's call: the full average kept
+  everywhere in this layout (the index's file byte for byte; more memory, speed to measure).
 - Streamed snapshot writes and weights preflop only, if R1's exports need the memory.
