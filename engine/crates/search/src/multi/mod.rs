@@ -31,7 +31,7 @@ use nlhe::{Action, Card, State};
 
 use abstract_game::Offers;
 
-pub use exact::{exact, ExactReport, MultiPolicy};
+pub use exact::{exact, exact_on, ExactReport, MultiPolicy};
 pub use game::{
     BucketHands, DealRange, ExactHands, Frozen, LaterHands, MultiError, MultiGame, MultiState,
 };
@@ -294,9 +294,9 @@ impl<L: LaterHands> MultiSolve<L> {
             .average(MultiGame::<L>::pick_key(node, seat, combo), out);
     }
 
-    /// The average strategy as a [`MultiPolicy`].
+    /// The average strategy as a [`MultiPolicy`], in every round.
     pub fn average_policy(&self) -> impl MultiPolicy + '_ {
-        move |node: u32, combo: usize, out: &mut [f64]| self.average(node, combo, out)
+        AveragePolicy(self)
     }
 
     /// The strategy the solve plays at decision `node` of the root's round with `combo`
@@ -371,6 +371,21 @@ impl<L: LaterHands> MultiSolve<L> {
             at = tree.child(at, i);
         }
         Ok(out)
+    }
+}
+
+/// A solve's average strategy in every round (uniform where never met).
+struct AveragePolicy<'a, L: LaterHands>(&'a MultiSolve<L>);
+
+impl<L: LaterHands> MultiPolicy for AveragePolicy<'_, L> {
+    fn probs(&self, node: u32, combo: usize, out: &mut [f64]) {
+        self.0.average(node, combo, out)
+    }
+
+    fn later_probs(&self, node: u32, later: u16, hand: u32, out: &mut [f64]) {
+        self.0
+            .solver
+            .average(MultiGame::<L>::key(node, later, hand), out)
     }
 }
 
