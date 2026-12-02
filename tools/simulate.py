@@ -837,7 +837,11 @@ def act(h: Hand, i: int, kind: str, to: float) -> None:
         add = min(to_call, s.stack)
         s.stack -= add
         s.put_in += add
-        s.bet += add
+        # A full call matches the bet exactly. bet + (current - bet) can land a hair under
+        # current in floating point (2.8e-14 under, after a raise to 22.48 is called to
+        # 179.88), and the betting round then asked the player again for that dust: a phantom
+        # decision after the round had closed, which the engine (whole chips) can't replay.
+        s.bet = h.current if add >= to_call else s.bet + add
         s.all_in = s.stack <= 1e-9
         s.last = Action("call", s.bet)
         h.log.append((i, "call", add, len(h.board)))

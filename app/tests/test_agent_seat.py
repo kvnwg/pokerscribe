@@ -156,6 +156,42 @@ def _scripted_hand(sim, compare, monkeypatch, bots, app_moves, stacks=None):
     return stats, asked
 
 
+def test_a_full_call_matches_the_bet_exactly(tools):
+    """Floating point: 22.4799430268625 + (179.87646234935076 - 22.4799430268625) is 2.8e-14
+    under 179.87646234935076. A full call must leave the caller's bet equal to the bet it
+    calls, or the betting round asks it again for the dust (Phase 8's 13 unreplayable
+    decisions, 1 Dec 2026)."""
+    sim, _ = tools
+    seats = [sim.Seat("app", stack=200.0), sim.Seat("bot", stack=200.0)]
+    h = sim.Hand(seats, 0)
+    sim.act(h, 0, "raise", 22.4799430268625)
+    sim.act(h, 1, "raise", 179.87646234935076)
+    sim.act(h, 0, "call", 0.0)
+    assert seats[0].bet == h.current == 179.87646234935076
+    assert abs(seats[0].put_in - 179.87646234935076) < 1e-9 and abs(seats[0].stack - 20.12353765064924) < 1e-9
+    assert h.log[-1][:2] == (0, "call") and h.log[-1][2] > 157
+
+
+def test_a_closed_round_asks_nobody_again_and_the_engine_follows(tools, monkeypatch):
+    """Phase 8's open item (experiments.md, G4: 13 of 11,646 decisions the engine couldn't
+    replay, "the engine has seat 0 to act on the flop, the simulator seat 3 on the preflop").
+    The app raises to 22.48, the small blind re-raises to 179.88, and the app calls. In floats
+    the app's bet was 2.8e-14 under the raise, so the simulator asked it again before the flop
+    for that dust while the engine, in whole chips, was already on the flop: the engine
+    couldn't follow, and the strategy's fallback (check) became a fold of 179.88 chips. Now the
+    round closes and the strategy plays the flop, the turn and the river."""
+    sim, compare = tools
+    stats, asked = _scripted_hand(sim, compare, monkeypatch,
+                                  {1: [("raise", 179.87646234935076)], 2: [("fold", 0.0)]},
+                                  [("raise", 22.4799430268625), ("call", None)])
+    assert [a.basis for a, _ in asked] == ["agent"] * 3
+    assert [len(h.board) for _, h in asked] == [3, 4, 5]
+    assert stats["agent"]["unreplayable"] == 0
+    assert stats["last"]["final_live"] == (0, 1)
+    for _, h in asked:
+        assert not any(kind == "call" and 0 < amount < 1e-9 for _, kind, amount, _ in h.log)
+
+
 def test_a_raise_rounded_to_all_in_ends_the_engines_hand_and_the_app_checks(tools, monkeypatch):
     """The Phase 8 gate's crash (G4, tables-8551-heldout, 1 Dec 2026): a bot raises to 199.996
     of its 200 chips, and the app calls with as many. Rounded to whole engine chips the raise is
