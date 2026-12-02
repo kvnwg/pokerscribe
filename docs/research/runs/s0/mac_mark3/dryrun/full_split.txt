@@ -1,0 +1,6 @@
+table      set        hands         as built  no all-in reads          gained      reading share (95%)
+heldout    held-out    6000   -404.3 ± 16.4    -397.2 ± 16.9     +7.1 ± 6.7       0.02 (-0.01 to 0.05)
+mixed      training    6000   -455.3 ± 17.3    -441.1 ± 17.6    +14.1 ± 7.5       0.03 (-0.00 to 0.06)
+pooled     training    6000   -455.3 ± 17.3    -441.1 ± 17.6    +14.1 ± 7.5       0.03 (-0.00 to 0.06)
+pooled     held-out    6000   -404.3 ± 16.4    -397.2 ± 16.9     +7.1 ± 6.7       0.02 (-0.01 to 0.05)
+training tables: the strategy's share of the loss is 0.97 (95% 0.94 to 1.00), over half; over half sends L3 to Kevin as a candidate (roadmap item 7, proposed)

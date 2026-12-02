@@ -1,0 +1,17 @@
+{"step": "check-play", "exit": 0, "seconds": 4.7, "oom_kills": 0, "cgroup_peak_gib": 0.436, "private_all_processes_gib": 0.422, "private_main_process_gib": 0.422, "mapped_file_pages_gib": 0.0}
+{"step": "bank-harvest-L1", "exit": 0, "seconds": 131.6, "oom_kills": 0, "cgroup_peak_gib": 1.933, "private_all_processes_gib": 0.433, "private_main_process_gib": 0.433, "mapped_file_pages_gib": 0.0}
+{"step": "bank-harvest-L2", "exit": 0, "seconds": 305.1, "oom_kills": 0, "cgroup_peak_gib": 1.926, "private_all_processes_gib": 0.433, "private_main_process_gib": 0.433, "mapped_file_pages_gib": 0.0}
+{"step": "bank-harvest-L3", "exit": 0, "seconds": 81.3, "oom_kills": 0, "cgroup_peak_gib": 1.465, "private_all_processes_gib": 0.433, "private_main_process_gib": 0.433, "mapped_file_pages_gib": 0.0}
+{"step": "bank-harvest-L4", "exit": 0, "seconds": 133.7, "oom_kills": 0, "cgroup_peak_gib": 1.701, "private_all_processes_gib": 0.433, "private_main_process_gib": 0.433, "mapped_file_pages_gib": 0.0}
+{"step": "bank-harvest-L5", "exit": 0, "seconds": 9.8, "oom_kills": 0, "cgroup_peak_gib": 0.485, "private_all_processes_gib": 0.433, "private_main_process_gib": 0.433, "mapped_file_pages_gib": 0.0}
+{"step": "bank-mix", "exit": 0, "seconds": 104.3, "oom_kills": 0, "cgroup_peak_gib": 3.085, "private_all_processes_gib": 0.057, "private_main_process_gib": 0.057, "mapped_file_pages_gib": 0.0}
+{"step": "bindings-reading", "exit": 0, "seconds": 47.5, "oom_kills": 0, "cgroup_peak_gib": 0.932, "private_all_processes_gib": 0.646, "private_main_process_gib": 0.03, "mapped_file_pages_gib": 0.184}
+{"step": "bindings-noallin", "exit": 0, "seconds": 43.0, "oom_kills": 0, "cgroup_peak_gib": 0.694, "private_all_processes_gib": 0.652, "private_main_process_gib": 0.03, "mapped_file_pages_gib": 0.027}
+{"step": "split-r-mixed", "exit": 0, "seconds": 469.7, "oom_kills": 0, "cgroup_peak_gib": 6.14, "private_all_processes_gib": 0.502, "private_main_process_gib": 0.454, "mapped_file_pages_gib": 0.404}
+{"step": "split-n-mixed", "exit": 0, "seconds": 475.7, "oom_kills": 0, "cgroup_peak_gib": 0.527, "private_all_processes_gib": 0.502, "private_main_process_gib": 0.454, "mapped_file_pages_gib": 0.0}
+{"step": "split-r-heldout", "exit": 0, "seconds": 482.6, "oom_kills": 0, "cgroup_peak_gib": 0.528, "private_all_processes_gib": 0.503, "private_main_process_gib": 0.452, "mapped_file_pages_gib": 0.0}
+{"step": "split-n-heldout", "exit": 0, "seconds": 495.8, "oom_kills": 0, "cgroup_peak_gib": 0.527, "private_all_processes_gib": 0.503, "private_main_process_gib": 0.454, "mapped_file_pages_gib": 0.0}
+{"step": "split-analyze", "exit": 0, "seconds": 4.0, "oom_kills": 0, "cgroup_peak_gib": 0.101, "private_all_processes_gib": 0.1, "private_main_process_gib": 0.1, "mapped_file_pages_gib": 0.0}
+{"step": "split-split", "exit": 0, "seconds": 2.5, "oom_kills": 0, "cgroup_peak_gib": 0.014, "private_all_processes_gib": 0.014, "private_main_process_gib": 0.014, "mapped_file_pages_gib": 0.0}
+{"step": "lbr6-fcpa6", "exit": 0, "seconds": 74.6, "oom_kills": 0, "cgroup_peak_gib": 0.464, "private_all_processes_gib": 0.455, "private_main_process_gib": 0.455, "mapped_file_pages_gib": 0.001}
+{"step": "lbr6-wide-t", "exit": 0, "seconds": 40.1, "oom_kills": 0, "cgroup_peak_gib": 0.467, "private_all_processes_gib": 0.464, "private_main_process_gib": 0.464, "mapped_file_pages_gib": 0.0}
