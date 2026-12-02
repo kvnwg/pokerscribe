@@ -603,6 +603,41 @@ build S1), not yet an agent:
   the flop) and m (of those, three or more), also counting only hands where the seat acts
   after the flop. Census counts add, and read back from JSON.
 
+### Mark 4's agent, `search6` (Phase 8b, `six.rs`)
+
+`Search6` is Mark 4 (the plan's build S4) on Mark 3, a `TableBlueprint`. This first piece,
+S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway solver.
+
+- **Before the flop** Mark 3 plays, with its mapping of off-menu raises and limps (the plan's
+  1.1).
+- **After the flop** each round is played by the players in the pot at its start
+  (`table::subgame`, 1.2). A pot of two is searched with Phase 7's search as its gate agent ran
+  it (`SixSettings::gate`: both players choosing at the flop's leaves, the average played, 400,
+  300 and 1,000 iterations, prune 0.001, f32), on the table's pot as S2 solves it
+  (`solve_street_with` with Mark 3's menus and the leaf tables of its two-player turn starts).
+  In a pot of three or more Mark 3 plays (`Multiway::Blueprint`).
+- **Ranges** (1.3 and 1.5, `Search6::round_ranges`): every seat's 1,326 weights at each
+  round's start, through `table::TableRanges::update`. Every action is read by Mark 3 (exactly
+  on its menu, an off-menu one by its mapping averaged over the draw) before the flop and in
+  the rounds Mark 3 plays, and so is the opponent's in a pot of two. The searcher's own actions
+  in a pot of two are read by the solve it played them from, so its hand stays in its range.
+- **Re-solving**, as Phase 7's agent: one solve a round, reused while every action is in its
+  tree; an off-tree action is added where it was made and the round solved again from its
+  start, the searcher's earlier decisions frozen to the strategy it played them with.
+- **Loading** (`Search6::load`): Mark 3's strategy file, its bucket tables, and the leaf tables
+  of its two-player turn starts (`<file>.leaf` or a file named, built by `search leaf` from the
+  same file). Without the leaf tables it refuses to load, as it does a preflop search setting
+  (S11's, off in Mark 4).
+- Every solve is cached by the public state (every seat's stack, the blinds, the ante, the
+  button, the board and the betting) and the searcher's seat, so a match repeats exactly.
+  Seated in the arena with `play::strategy_agent`, it reports the probabilities each action
+  was drawn from, so AIVAT takes out the luck of its own choices; it gives no answers
+  elsewhere (each would be a search).
+- **Not yet: the 10 s limit** (Kevin's decision 9, the plan's 2.3). S4a's solves run their
+  full iterations with no deadline. The limit comes in its own piece: anytime solves stopped
+  by a work cap (counted in work, not read from the clock, so a match repeats), a clock guard
+  behind it, and Mark 3's action, counted, when even the minimum solve doesn't fit.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -792,6 +827,16 @@ method.
   replayed ranges are the updates in order with the board removed, the blueprint's own play
   explains every action and keeps every real hand, and a model per seat changes only that
   seat; the census on three hands set by hand, f, m, adding and JSON.
+- `tests/six.rs` (Phase 8b, S4a; a table of four at 20 big blinds, its leaf tables built in
+  the test): before the flop and in pots of three or more `search6` plays Mark 3 exactly,
+  over 60 hands (every other one called around before the flop, so that pots of four see
+  it), and every action it gives is legal; a pot of two is solved as S2
+  solves the table's pot, bit for bit, on the flop with Mark 3's ranges and on the turn with
+  the searcher's flop actions read by its own flop solve and the opponent's bet by Mark 3; it
+  plays the solve's row for its hand; an off-menu bet is added where it was made and the flop
+  solved again with the searcher's check frozen; seated in the arena against three Mark 3 it
+  plays only legal actions and the same match on 1 and 3 threads; loading refuses missing leaf
+  tables and a preflop search; the cache key names every seat's stack.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -878,6 +923,8 @@ method.
 - `src/real.rs`, `src/cards.rs`: real states from public information; card and combo numbering.
 - `src/table.rs`: the six-max real state for search (Phase 8b): round roots, the subgame by
   round and players, every seat's range and its updates, the census.
+- `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
+  in pots of two, the ranges through the rounds.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.
