@@ -5058,6 +5058,40 @@ Not proposed as planned. Options for Kevin, through Manager Fred:
 
 The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
+### The no-worse step in the checks job (1 Dec 2026)
+
+Built here at $0, nothing run on the cloud. `tools/slumbot/job.py` has a general `no_worse` step:
+PR #60's Part B design (the f16 check) for any options, one check a name (`no_worse.NAME`),
+its files named after it (`bench-NAME.json`, `match-NAME-01.json`, `check-NAME.json`, ...).
+H is the gate agent with the check's options. H's bench must show what the options ask for
+(`bench.expect`): `search` ignores an option it doesn't know, so a build without them can't
+pass. H's bench times are put beside the gate agent's bench when the layout check played it.
+`slumbot_gate.py` reads each check again from the raw files. Tests: `tools/slumbot/tests/`
+(a check that passes, one that loses, one that LBR beats more, one on a build that ignores
+`--precision`, names that would clash with another step's files).
+
+A3's check is pre-registered in `runs/a3_solver/no_worse_slot.json`:
+- H is the gate agent with `--method dcfr+ --precision f32`. H's bench is the layout
+  check's (200 hands, seed 7581, 4 threads) and must say `method.family` `dcfr+` and
+  `precision` `f32`.
+- The pilot is 2,000 deals on seed 6901. Then N = (3.34 x sd / 2.0)^2 deals, 4,000 to 30,000
+  in steps of 2,000: chunk k on 6910 + k, the repeat's on 6950 + k.
+- LBR `fcpa14` and `b56_14`: 10 runs of 1,000 hands on the gate run's seeds, paired with
+  its LBR against the gate agent.
+- One chunk against the blueprint (seed 6991), for memory.
+- The bar is Kevin's no-worse bar. No plan, config or code in the repo uses a 69xx seed.
+
+**A regression fixed on the way** (merged on its own as #107). The layout check compares a bench with the gate run's
+and leaves out the fields the gate run's bench lacks (PR #60's three). #102 added `method`
+to the bench, and #103 adds `precision`. Neither was left out, so the next checks run's
+layout check would have stopped the job ("this build doesn't play as the gate run did").
+Both are left out now when the gate run's bench lacks them, and are compared when it has
+them. The fake engine reports them, so the tests fail without the fix (6 of them).
+
+**Not run.** At 200bb, Part B's size runs this check to the 30,000-deal cap, with
+little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
+Kevin's call.
+
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 
 Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
@@ -5187,6 +5221,54 @@ ends with its slowest deals, so a 250-deal chunk of S should take about 3 to 6 m
 threads, not 1.7. Section 6 of `runs/phase9/README.md` has the new estimates: Stage 1+'s V
 harvest 2.5 to 4 h (planned 2 h, about 8 times that without the fix), Stage 3's river harvest
 about 0.1 to 0.2 h per 1,000 deals.
+
+## A4: memory-mapped strategy files and leaf tables (1 Dec 2026)
+
+Kevin approved `IDEAS.md` A4 on 1 Dec 2026, on one condition: any sacrifice (play that changes,
+speed, accuracy) is reported to Manager Fred before it is applied. The goal: Mark 2 (heads-up
+search on the 512M blueprint with its leaf tables) and Mark 3 (the six-max 1,024M blueprint)
+on Kevin's 8 GB MacBook Air. $0: nothing launched, nothing downloaded. The details, the tables
+and every output are in `runs/a4/README.md`; the code is PR #92.
+
+**What was built.** The strategy file and the leaf tables can be memory-mapped instead of read
+into memory (`blueprint::Load`; `--map on` on `lbr`, `table-match` and `search`, `?map=1` in
+the Python bindings). Mapped, the numbers stay in the file and the system reads the pages a
+decision needs. Opening checks exactly what loading checks (the XXH64 included, so the file is
+read once at open), and mapped leaf tables are read where they lie, lane by lane, raked tables
+with their rake's shares. Read stays the default everywhere: the cloud runs and both file
+formats are unchanged.
+
+**Measured** on stand-ins of the real files' size and layout (the real files are in the bucket):
+the six-max file's game with made-up numbers (5.88 GB), a 200bb heads-up blueprint trained here
+for 16M iterations (0.50 GB) with 16-lane tables widened from 7-lane tables of 100,000 deals
+(22.2 GB). A cgroup memory cap stood in for the Mac's 8 GB (a stand-in only: macOS compresses
+and swaps, and shares its memory with the system and the apps), with 4 and 2 GiB caps too.
+
+- **The same play, bit for bit**, read and mapped, on main's binaries and this branch's: the
+  six-max stand-in's 29,706 decisions (one fingerprint in all 10 runs, every cap, cold and
+  warm), a 400-deal `table-match`, the heads-up blueprint's 15,658 decisions, LBR (the same
+  +286.22 ± 277.56 bb/100 to the last digit), the Python bindings (4,121 decisions, 0 differ),
+  the search agent through `search serve` (55 decisions at 7 lanes; 28 at 16 lanes, cold
+  against warm), the f16 bench at 16 lanes against main's (every field but time and memory).
+  The Rust tests check the same on small games, raked tables included.
+- **Mark 3** (six-max), private memory 0.43 GiB mapped against 5.9 GiB read; read is killed by
+  a 4 GiB cap, mapped plays under 2 GiB. Decisions p50 0.001 ms either way; cold, p95 0.03 to
+  0.06 ms against 0.002 to 0.007 warm, the slowest a few ms read or mapped. Open 6.4 to 7.6 s
+  mapped (the checksum), 10 to 16 s read.
+- **Mark 2** (heads-up search, Phase 7's gate agent, 20 hands): read, the 22.2 GB allocation
+  for the tables fails at once; mapped, 0.8 to 1.0 GiB of private memory and 0.23 GiB of
+  mapped pages, under the 8 GiB cap and the 4 GiB one alike. Flop p50 about 1.1 s, turn about
+  10 s, river about 0.2 s, cold and warm alike; open about 1.5 s.
+- **Speed**: no cost shows above this machine's noise (the paired 7-lane runs: flop +3.8%
+  mapped, but the river, which reads no table, +3.5% too and the turn -2.2%). PR #60 measured
+  the lane-by-lane read at about 0.1% of a flop decision.
+
+**For the decision (nothing applied).** Opening a mapped file still reads it whole once for the
+checksum (6 to 8 s for the six-max file here); checking lazily or not at all would make
+opening instant but play a damaged file instead of refusing it, so it is Kevin's call. Cold
+decisions wait for the disk, which doesn't show next to the solves. `runs/a4/MAC.md` is the
+brief that confirms all this on Kevin's Mac with the real files (about 28 GB of downloads,
+a few dollars of egress, asked first).
 
 ## Phase 8b: six-max search, the plan (approved 1 Dec 2026)
 

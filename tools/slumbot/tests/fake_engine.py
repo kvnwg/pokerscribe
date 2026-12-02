@@ -13,7 +13,9 @@ runs, with made-up but repeatable results.
 - ``match``: a match report on --out, its numbers drawn from the seed, the deals, the opponent
   and the agent's options. Options named in FAKE_NEUTRAL (comma-separated flags, each with its
   value) don't change the play; any other changes it. With ``--b-leaf-values f16`` side B (H)
-  wins FAKE_F16_EDGE bb/100 (default -0.5) with an AIVAT SE of FAKE_F16_SE (default 1.0).
+  wins FAKE_F16_EDGE bb/100 (default -0.5) with an AIVAT SE of FAKE_F16_SE (default 1.0); with
+  ``--b-method`` or ``--b-precision`` (a no-worse check's H), FAKE_H_EDGE and FAKE_H_SE (the
+  same defaults).
   ``--shared-randomness 1`` is in the report's config. The AIVAT figures move in the 13th digit
   from one run to the next, as a re-solve's do. FAKE_SLOW seconds of sleep first.
 - ``bench``: a bench report on --out and stdout, drawn from the agent's options; its mean
@@ -23,9 +25,11 @@ runs, with made-up but repeatable results.
   FAKE_BENCH_CHANGE adds an iteration to the flop's mean (a change of play).
 - FAKE_OLD_ENGINE: a build without PR #60 (no ``leaf_values``, ``method`` or ``precision`` in
   the bench, shared randomness and ``--b-leaf-values`` ignored, decisions 3.7 times as slow on
-  the flop).
+  the flop). FAKE_NO_PRECISION: a build without A3(a), which ignores ``--precision`` (as
+  ``search`` ignores an option it doesn't know) and doesn't report it.
 - ``lbr``: a summary line on stdout and a deals file on --out. ``--preflop on`` makes LBR win
-  250 bb/100 less, and ``--leaf-values f16`` FAKE_F16_LBR bb/100 more (default 0).
+  250 bb/100 less, ``--leaf-values f16`` FAKE_F16_LBR bb/100 more (default 0), and
+  ``--method`` or ``--precision`` FAKE_H_LBR more (default 0).
 - ``compare A B``: the paired difference of two LBR deals files; deals files of different
   seeds are refused (status 101, as the engine's panic), as the engine refuses other deals.
 - ``serve``: ``search serve``'s protocol with a simple policy that can go all in.
@@ -149,8 +153,17 @@ def old_engine() -> bool:
     return bool(os.environ.get("FAKE_OLD_ENGINE"))
 
 
-def f16_side_b(o) -> bool:
-    return o.get("--b-leaf-values") == "f16" and not old_engine()
+H_OPTIONS = ("--method", "--precision")     # a no-worse check's options in the tests
+
+
+def side_b_knobs(o):
+    """H's knobs when side B is H: ``FAKE_F16_`` for f16 leaf values (which a build without
+    PR #60 ignores), ``FAKE_H_`` for a no-worse check's options; else None."""
+    if o.get("--b-leaf-values") == "f16" and not old_engine():
+        return "FAKE_F16_"
+    if any("--b-" + k[2:] in o for k in H_OPTIONS):
+        return "FAKE_H_"
+    return None
 
 
 def match(args) -> int:
@@ -160,12 +173,12 @@ def match(args) -> int:
     against = o.get("--against", "blueprint")
     r = rng_for("match", play_key(args))
     jitter = (time.time_ns() % 1000) * 1e-13
-    f16 = f16_side_b(o)
-    h_edge = float(os.environ.get("FAKE_F16_EDGE", "-0.5"))
+    knobs = side_b_knobs(o)
+    h_edge = float(os.environ.get(f"{knobs}EDGE", "-0.5")) if knobs else 0.0
 
     def result(name, sign):
         m = r.uniform(-20, 40) * sign
-        if f16:
+        if knobs:
             m = -h_edge * sign
         return {"agent": name, "hands": 2 * deals, "illegal_actions": 0,
                 "actual_bb_per_100": m + 1.5, "actual_se": 24.0, "bb_per_100": m,
@@ -175,7 +188,7 @@ def match(args) -> int:
                             {"seat": 1, "position": "BB", "hands": deals,
                              "bb_per_100": m - 10, "se": 41.0}],
                 "aivat": {"bb_per_100": m * 0.9 + jitter,
-                          "se": float(os.environ.get("FAKE_F16_SE", "1.0")) if f16 else 13.6,
+                          "se": float(os.environ.get(f"{knobs}SE", "1.0")) if knobs else 13.6,
                           "minus_main": 1.0, "minus_main_se": 18.0,
                           "corrected_decisions": 9917, "unknown_decisions": 0,
                           "unexplained_decisions": 0}}
@@ -228,7 +241,8 @@ def bench(args) -> int:
                          "gamma": 2.0}
         rep["leaf_value_bytes"] = 22192640000 // (2 if values == "f16" else 1)
         rep["peak_resident_bytes"] = rep["leaf_value_bytes"] + 8 * 10 ** 9
-        rep["precision"] = o.get("--precision", "f64")
+        if not os.environ.get("FAKE_NO_PRECISION"):
+            rep["precision"] = o.get("--precision", "f64")
     text = json.dumps(rep, indent=2)
     with open(o["--out"], "w", encoding="utf-8") as f:
         f.write(text)
@@ -251,6 +265,8 @@ def lbr(args) -> int:
         x -= 250
     if o.get("--leaf-values") == "f16":
         x += float(os.environ.get("FAKE_F16_LBR", "0"))
+    if any(k in o for k in H_OPTIONS):
+        x += float(os.environ.get("FAKE_H_LBR", "0"))
     with open(o["--out"], "w", encoding="utf-8") as f:
         json.dump({"x": x, "se": 90.0, "seed": seed}, f)
     print(json.dumps({"agent": "search", "hands": int(o["--hands"]), "lbr_bb_per_100": x,

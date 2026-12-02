@@ -525,6 +525,7 @@ tests" workflow runs, with `ABSTRACTION_TABLES` set to 50-bucket tables it build
 | `equity::tests` | The one-pass showdown against comparing every pair of hands one at a time, with and without opponent groups |
 | `emd::tests` | The exact transport solver on cases done by hand; the line distance equals the exact one; the greedy distance is never below the exact one and the lower bound never above |
 | `bounds_never_change_the_nearest_centre` | With the lower bounds or without, every hand lands on the same centre at the same cost |
+| `full_comparisons_is_each_runs_own_while_other_runs_go_on` | A run's share of comparisons worked out in full is the same while another k-means runs at the same time (the counts are kept per call, not in counters shared by every run) |
 | `same_seed_same_buckets_with_one_thread_or_many`, `same_seed_same_tables_whatever_the_thread_count` | Same seed, same buckets, with 1, 3 or 4 threads; another seed gives other buckets |
 | `river_buckets_follow_equity` | 24-card deck: the royal flush is in the top bucket, quads share it (the nuts and the near-nuts), the best and worst hands sit in the best and worst buckets, a hand's equity is close to its bucket's |
 | `turn_and_flop_buckets_follow_equity_and_potential` | 24-card deck: the buckets explain the hands' equity and more of its spread over the next card than buckets cut from equity alone; hands sit closer to their bucket's mean histogram than in those; the stored bucket equity is the exact average |

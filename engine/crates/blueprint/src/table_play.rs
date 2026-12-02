@@ -37,10 +37,11 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State};
 
 use crate::buckets::Buckets;
-use crate::file::{decode, Layout, StrategyFile};
+use crate::file::{decode, Layout, OpenFile, StrategyFile};
 use crate::play::{action_code, mix, passive};
+use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
-use crate::train::load_table_file;
+use crate::train::open_table_file;
 
 /// Up to this many actions at a decision point (fold, call and the menu's 64 sizes).
 const MAX_ACTIONS: usize = 66;
@@ -49,7 +50,8 @@ const MAX_ACTIONS: usize = 66;
 pub struct TableBlueprint<B> {
     game: TableGame<B>,
     layout: Layout,
-    probs: Arc<Vec<u16>>, // the file's own vector, not a copy of it (5.9 GB for six-lean)
+    /// The strategy file's numbers (5.9 GB for six-lean), in memory or mapped ([`Load`]).
+    probs: Probs,
     /// The abstract game's first state as a real `nlhe` hand.
     root: State,
     /// Feeds the hash that draws the mapping of off-menu raises.
@@ -71,13 +73,19 @@ struct Place {
 impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
     pub fn new(game: TableGame<B>, file: StrategyFile) -> Result<TableBlueprint<B>, String> {
+        TableBlueprint::from_open(game, file.into())
+    }
+
+    /// A blueprint from a table game and a strategy file opened for it
+    /// ([`StrategyFile::open`]), in memory or mapped.
+    pub fn from_open(game: TableGame<B>, file: OpenFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
         let root = table_root_with_ante(game.players(), game.stack_bb(), game.rules().ante)
             .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
             game,
             layout,
-            probs: Arc::new(file.probs),
+            probs: file.probs,
             root,
             seed: 0x5053_5441_424C_4550,
             decisions: AtomicU64::new(0),
@@ -105,7 +113,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         let n = self.layout.actions(node);
         let start = self.layout.start(node, bucket);
         let mut out = vec![0.0; n];
-        decode(&self.probs[start..start + n], &mut out);
+        self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
     }
 
@@ -294,10 +302,11 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
     }
 
-    /// The stored numbers at `at` for a hand in `bucket`.
-    fn stored(&self, at: u32, bucket: u64) -> &[u16] {
+    /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
+    #[inline]
+    fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
         let start = self.layout.start(at, bucket);
-        &self.probs[start..start + self.layout.actions(at)]
+        self.probs.with(start, self.layout.actions(at), f)
     }
 }
 
@@ -305,8 +314,19 @@ impl TableBlueprint<Arc<Buckets>> {
     /// Loads a table strategy file and the bucket tables it was trained with (`tables`
     /// overrides the directory the file records; the checksums must match).
     pub fn load(path: &Path, tables: Option<&Path>) -> io::Result<TableBlueprint<Arc<Buckets>>> {
-        let (_, game, file) = load_table_file(path, tables)?;
-        TableBlueprint::new(game, file).map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
+        TableBlueprint::open(path, tables, Load::Read)
+    }
+
+    /// [`TableBlueprint::load`], with the strategy file read into memory or memory-mapped
+    /// ([`Load`]): the same play either way.
+    pub fn open(
+        path: &Path,
+        tables: Option<&Path>,
+        load: Load,
+    ) -> io::Result<TableBlueprint<Arc<Buckets>>> {
+        let (_, game, file) = open_table_file(path, tables, load)?;
+        TableBlueprint::from_open(game, file)
+            .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
     }
 
     /// The spec a table strategy file records, read from its header alone.
@@ -334,7 +354,7 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let bucket = self.game.bucketer().bucket(hole, public.board());
         let mut probs = [0f64; MAX_ACTIONS];
-        decode(self.stored(at, bucket), &mut probs[..n]);
+        self.with_stored(at, bucket, |stored| decode(stored, &mut probs[..n]));
         // Merge actions that became the same real action.
         for i in 0..n {
             if probs[i] == 0.0 {
@@ -381,15 +401,18 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         let uniform = mask[..n].iter().filter(|&&m| m).count() as f64 / n as f64;
         let board = public.board();
         for (hand, slot) in hands.iter().zip(out.iter_mut()) {
-            let stored = self.stored(at, self.game.bucketer().bucket(*hand, board));
-            let (mut hit, mut sum) = (0u32, 0u32);
-            for i in 0..n {
-                let q = stored[i] as u32;
-                sum += q;
-                if mask[i] {
-                    hit += q;
+            let bucket = self.game.bucketer().bucket(*hand, board);
+            let (hit, sum) = self.with_stored(at, bucket, |stored| {
+                let (mut hit, mut sum) = (0u32, 0u32);
+                for i in 0..n {
+                    let q = stored[i] as u32;
+                    sum += q;
+                    if mask[i] {
+                        hit += q;
+                    }
                 }
-            }
+                (hit, sum)
+            });
             *slot = if sum == 0 {
                 uniform
             } else {

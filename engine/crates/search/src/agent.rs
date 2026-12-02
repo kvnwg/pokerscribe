@@ -50,7 +50,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use abstract_game::{pot_fraction, preflop_class, Bucketer, Menus};
-use blueprint::{Blueprint, Buckets};
+use blueprint::{Blueprint, Buckets, Load};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Move, State, Street};
 
@@ -166,8 +166,21 @@ impl SearchAgent<Arc<Buckets>> {
         tables: Option<&Path>,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        let bp = Arc::new(Blueprint::load(strategy, tables)?);
-        SearchAgent::with_leaf_tables(bp, strategy, settings)
+        SearchAgent::open(strategy, tables, settings, Load::Read)
+    }
+
+    /// [`SearchAgent::load_with`], with the strategy file and the leaf tables read into
+    /// memory or memory-mapped ([`Load`], IDEAS.md A4): the same play, bit for bit. Mapped,
+    /// the 200bb agent's 22 GB of leaf tables need not fit in memory: a decision reads the
+    /// pages it needs and the system can drop them again.
+    pub fn open(
+        strategy: &Path,
+        tables: Option<&Path>,
+        settings: Settings,
+        load: Load,
+    ) -> std::io::Result<SearchAgent> {
+        let bp = Arc::new(Blueprint::open(strategy, tables, load)?);
+        SearchAgent::load_tables_for(bp, strategy, None, settings, load)
     }
 
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
@@ -179,7 +192,17 @@ impl SearchAgent<Arc<Buckets>> {
         strategy: &Path,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        SearchAgent::load_tables_for(bp, strategy, None, settings)
+        SearchAgent::load_tables_for(bp, strategy, None, settings, Load::Read)
+    }
+
+    /// [`SearchAgent::with_leaf_tables`], the tables read or mapped as `load` says.
+    pub fn with_leaf_tables_as(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        settings: Settings,
+        load: Load,
+    ) -> std::io::Result<SearchAgent> {
+        SearchAgent::load_tables_for(bp, strategy, None, settings, load)
     }
 
     /// The same with the turn leaf tables in `leaf` (which must be there) instead of
@@ -191,7 +214,18 @@ impl SearchAgent<Arc<Buckets>> {
         leaf: &Path,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings)
+        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings, Load::Read)
+    }
+
+    /// [`SearchAgent::with_leaf_file`], the tables read or mapped as `load` says.
+    pub fn with_leaf_file_as(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        leaf: &Path,
+        settings: Settings,
+        load: Load,
+    ) -> std::io::Result<SearchAgent> {
+        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings, load)
     }
 
     fn load_tables_for(
@@ -199,6 +233,7 @@ impl SearchAgent<Arc<Buckets>> {
         strategy: &Path,
         leaf: Option<&Path>,
         settings: Settings,
+        load: Load,
     ) -> std::io::Result<SearchAgent> {
         settings
             .check_rake()
@@ -207,8 +242,8 @@ impl SearchAgent<Arc<Buckets>> {
         let by_net = settings.leaf_source != LeafSource::Tables;
         let leaf = match leaf {
             _ if by_net => None,
-            None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?,
-            Some(path) => match load_tables(path, strategy, Start::Turn, &settings)? {
+            None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings, load)?,
+            Some(path) => match load_tables(path, strategy, Start::Turn, &settings, load)? {
                 Some(tables) => Some(tables),
                 None => {
                     return Err(std::io::Error::new(
@@ -220,7 +255,7 @@ impl SearchAgent<Arc<Buckets>> {
         };
         let preflop_leaf = if settings.preflop.is_some() {
             let path = preflop_leaf_path(strategy);
-            let tables = load_tables(&path, strategy, Start::Flop, &settings)?;
+            let tables = load_tables(&path, strategy, Start::Flop, &settings, load)?;
             need_preflop_tables(&settings, tables.is_some(), &path)?;
             tables
         } else {
@@ -250,13 +285,15 @@ pub fn need_preflop_tables(settings: &Settings, loaded: bool, path: &Path) -> st
 }
 
 /// The leaf tables at `path` for `strategy`, when the file is there, held as
-/// `settings.leaf_values` says. The header is read first: tables for another file, of
-/// another street or with too few lanes are refused before gigabytes load.
+/// `settings.leaf_values` says, read or mapped as `load` says. The header is read first:
+/// tables for another file, of another street or with too few lanes are refused before
+/// gigabytes load.
 fn load_tables(
     path: &Path,
     strategy: &Path,
     start: Start,
     settings: &Settings,
+    load: Load,
 ) -> std::io::Result<Option<Arc<LeafTables>>> {
     if !path.exists() {
         return Ok(None);
@@ -281,9 +318,10 @@ fn load_tables(
     if header.strategy_hash != hash {
         return Err(bad("built from another strategy file".into()));
     }
-    Ok(Some(Arc::new(LeafTables::load_as(
+    Ok(Some(Arc::new(LeafTables::open_as(
         path,
         settings.leaf_values,
+        load,
     )?)))
 }
 

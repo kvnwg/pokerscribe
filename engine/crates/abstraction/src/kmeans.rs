@@ -97,6 +97,13 @@ pub trait Space: Sync {
     fn squared_distance(&self, cost: f32) -> f64 {
         cost as f64
     }
+    /// The comparisons of [`Space::nearest`] calls with `scratch` since it was made:
+    /// `[tried, full]`, those a plain k-means would make and those worked out in full
+    /// (statistics only, behind [`Clustering::full_comparisons`]). `[0, 0]` when the space
+    /// doesn't count them.
+    fn comparisons(&self, _scratch: &Self::Scratch) -> [u64; 2] {
+        [0, 0]
+    }
 }
 
 /// The result of [`kmeans`].
@@ -172,8 +179,11 @@ fn assign<S: Space>(
     ids: Option<&[u32]>,
     assignment: &mut [u32],
     costs: Option<&mut [f32]>,
-) -> (f64, usize) {
-    let block = |b: usize, assignment: &mut [u32], mut costs: Option<&mut [f32]>| -> (f64, usize) {
+) -> (f64, usize, [u64; 2]) {
+    let block = |b: usize,
+                 assignment: &mut [u32],
+                 mut costs: Option<&mut [f32]>|
+     -> (f64, usize, [u64; 2]) {
         let mut scratch = space.scratch();
         let (mut total, mut changed) = (0f64, 0usize);
         for (off, slot) in assignment.iter_mut().enumerate() {
@@ -188,9 +198,9 @@ fn assign<S: Space>(
                 costs[off] = cost;
             }
         }
-        (total, changed)
+        (total, changed, space.comparisons(&scratch))
     };
-    let per_block: Vec<(f64, usize)> = match costs {
+    let per_block: Vec<(f64, usize, [u64; 2])> = match costs {
         Some(costs) => assignment
             .par_chunks_mut(BLOCK)
             .zip(costs.par_chunks_mut(BLOCK))
@@ -203,9 +213,13 @@ fn assign<S: Space>(
             .map(|(b, a)| block(b, a, None))
             .collect(),
     };
-    per_block
-        .iter()
-        .fold((0.0, 0), |acc, x| (acc.0 + x.0, acc.1 + x.1))
+    per_block.iter().fold((0.0, 0, [0, 0]), |acc, x| {
+        (
+            acc.0 + x.0,
+            acc.1 + x.1,
+            [acc.2[0] + x.2[0], acc.2[1] + x.2[1]],
+        )
+    })
 }
 
 /// k-means++ seeding on the hands in `ids`: the first centre is a hand picked at random,
@@ -364,7 +378,7 @@ pub fn kmeans<S: Space>(
         for _ in 0..settings.max_iters.max(1) {
             iterations += 1;
             let centers = space.centers(&centroids, live);
-            let (total, changed) = assign(
+            let (total, changed, _) = assign(
                 space,
                 &centers,
                 Some(&ids),
@@ -430,9 +444,7 @@ pub fn kmeans<S: Space>(
     let started = std::time::Instant::now();
     let centers = space.centers(&trained, live);
     let mut assignment = vec![u32::MAX; n];
-    TRIED.store(0, std::sync::atomic::Ordering::Relaxed);
-    FULL.store(0, std::sync::atomic::Ordering::Relaxed);
-    let (total, _) = assign(space, &centers, None, &mut assignment, None);
+    let (total, _, [tried, full]) = assign(space, &centers, None, &mut assignment, None);
     let (sums, weights) = cluster_sums(space, None, &assignment, live);
     let total_weight: u64 = weights.iter().sum();
 
@@ -467,18 +479,13 @@ pub fn kmeans<S: Space>(
         cost: total / total_weight as f64,
         iterations,
         trained_on,
-        full_comparisons: match TRIED.load(std::sync::atomic::Ordering::Relaxed) {
+        full_comparisons: match tried {
             0 => 1.0,
-            tried => FULL.load(std::sync::atomic::Ordering::Relaxed) as f64 / tried as f64,
+            tried => full as f64 / tried as f64,
         },
         seconds,
     }
 }
-
-/// Counters behind [`Clustering::full_comparisons`]: comparisons a plain k-means would
-/// make, and those worked out in full. They are statistics only and never change a result.
-static TRIED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-static FULL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Renumbers buckets so that `key` increases with the bucket number (weakest hands in
 /// bucket 0). Returns the new order: `order[new] = old`.
@@ -676,6 +683,9 @@ pub struct HistogramScratch {
     buckets: Vec<u16>,
     shares: Vec<f32>,
     greedy: GreedyScratch,
+    /// [`Space::comparisons`]: tried and worked out in full, by this scratch's calls.
+    tried: u64,
+    full: u64,
 }
 
 /// Sum of absolute differences, in eight running sums so the compiler can use wide
@@ -822,6 +832,10 @@ impl Space for HistogramSpace<'_> {
         HistogramScratch::default()
     }
 
+    fn comparisons(&self, s: &HistogramScratch) -> [u64; 2] {
+        [s.tried, s.full]
+    }
+
     fn nearest(
         &self,
         centers: &HistogramCenters,
@@ -937,8 +951,8 @@ impl Space for HistogramSpace<'_> {
             }
             _ => unreachable!("centres made for another metric"),
         };
-        TRIED.fetch_add(k as u64, std::sync::atomic::Ordering::Relaxed);
-        FULL.fetch_add(full, std::sync::atomic::Ordering::Relaxed);
+        s.tried += k as u64;
+        s.full += full;
         best
     }
 
@@ -1274,5 +1288,54 @@ mod tests {
         // Another seed gives other buckets.
         let other = run(4, 6);
         assert_ne!(a.assignment, other.assignment);
+    }
+
+    /// `full_comparisons` is each run's own: other k-means runs at the same time (as the
+    /// pipeline's tests run in one process) never change it. With the counters shared by
+    /// every run, the other runs' comparisons were mixed in, and a reset by another run just
+    /// before the read gave 1.0.
+    #[test]
+    fn full_comparisons_is_each_runs_own_while_other_runs_go_on() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let mut rng = Rng::new(78);
+        let (next_k, outcomes) = (30, 46);
+        let metric = Metric::Line(Line::new((0..next_k).map(|i| i as f32 / 29.0).collect()));
+        let (n, others_n) = (6000, 3000);
+        let labels = histogram_hands(&mut rng, n, next_k, outcomes);
+        let other_labels = histogram_hands(&mut rng, others_n, next_k, outcomes);
+        let weights = vec![1u8; n];
+        let space = HistogramSpace {
+            labels: &labels,
+            outcomes,
+            weights: &weights,
+            metric: &metric,
+        };
+        let others = HistogramSpace {
+            labels: &other_labels,
+            outcomes,
+            weights: &weights[..others_n],
+            metric: &metric,
+        };
+        let settings = KMeansSettings::default();
+        let alone = kmeans(&space, 12, &settings, 5).full_comparisons;
+        assert!(alone > 0.0 && alone < 1.0, "{alone}");
+        let stop = AtomicBool::new(false);
+        let (during, others_runs) = std::thread::scope(|scope| {
+            let others_run = scope.spawn(|| {
+                let mut runs = 0u64;
+                while runs == 0 || !stop.load(Ordering::Relaxed) {
+                    kmeans(&others, 7, &settings, 9 + runs);
+                    runs += 1;
+                }
+                runs
+            });
+            let during: Vec<f64> = (0..4)
+                .map(|_| kmeans(&space, 12, &settings, 5).full_comparisons)
+                .collect();
+            stop.store(true, Ordering::Relaxed);
+            (during, others_run.join().unwrap())
+        });
+        assert!(others_runs > 0);
+        assert_eq!(during, vec![alone; 4]);
     }
 }
