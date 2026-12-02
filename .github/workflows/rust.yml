@@ -25,7 +25,11 @@ jobs:
   test:
     name: cargo test --release
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The release profile (A1) and the growing tests put main's runs at 15 to 20 minutes (2 Dec
+    # 2026: about 6 to build with the cache restored, 9 to test), so 20 cut off runs whose tests
+    # all passed. The limit stops a hung job, not a slow one: 35, as python.yml. Tests are never
+    # skipped or split to fit it.
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: engine
