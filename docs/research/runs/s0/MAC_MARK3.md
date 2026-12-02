@@ -232,7 +232,7 @@ lineup).
 | split-training, split-heldout | 470 to 496 s a table run (6,000 hands, 4 workers sharing the file), so 2.9 hours for the 22 | 0.50 in all; cgroup 6.1 at the first run (the file read for its checksum), 0.53 after | 2 to 3 hours |
 | split-report | 7 s | 0.10 | seconds |
 | lbr6 (fcpa6) | 75 s for 20,000 deals (120,000 hands, 430 a second a thread) | 0.46 | 2 minutes |
-| bank-harvest | HARVEST_ROW | 0.43; cgroup up to 3.1 (the files written and read) | 20 minutes; at most about 2.5 GB of disk at a time |
+| bank-harvest | 689 s for the five lineups (132, 319, 83, 145 and 10 s), each trimmed in 1 to 30 s (99 s in all), the mix 1 s; 6.9 GB harvested, at most 2.24 GB on the disk at a time, 51 MB kept | 0.43; cgroup up to 2.6 (the lineup's file as it is written) | 15 to 20 minutes; at most about 2.5 GB of disk at a time |
 | bank-build | not run at full size (the stand-in's candidates come from made-up play, so its time would say little); the lab's build of the same quotas: 55 solves in 6,081 s on 4 threads, the longest 1,084 s. Alone under the cap: its turn spot `off-tree-t2-101-213-12` 876 s on 4 threads, its three-way river `all-in-read-r3-104-45799-17` 991 s on 1 thread | 1.25 (the turn solve; the river 0.01) | 2 to 4 hours, under 1.5 GiB |
 | bank-check | 4.7 s each | 0.45 | seconds |
 | lbr6-wide (wide-T) | 40 s for 200 deals (8.4 hands a second a thread), so about an hour for 20,000 | 0.46 | 1 to 1.5 hours |
