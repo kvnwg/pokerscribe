@@ -1,0 +1,18 @@
+{
+ "title": "Variance validation, local part: the lab blueprints (six_max_lab), AIVAT as committed",
+ "matches": [
+  {"id": "L1",  "kind": "identical", "players": 6, "files": ["bp/strategy-16000000.bps", "bp/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 500000,  "seed": 9501},
+  {"id": "L2",  "kind": "agreement", "players": 6, "files": ["bp/strategy-4000000.bps",  "bp/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 1000000, "seed": 9502},
+  {"id": "L3",  "kind": "agreement", "players": 6, "files": ["bp/strategy-4000000.bps",  "bp/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": true,  "deals": 1000000, "seed": 9503},
+  {"id": "L1r", "kind": "identical", "players": 6, "files": ["bp/strategy-16000000.bps", "bp/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 500000,  "seed": 9511},
+  {"id": "L2r", "kind": "agreement", "players": 6, "files": ["bp/strategy-4000000.bps",  "bp/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": false, "deals": 1000000, "seed": 9512},
+  {"id": "L3r", "kind": "agreement", "players": 6, "files": ["bp/strategy-4000000.bps",  "bp/strategy-16000000.bps"], "lineup": "1,0,0,0,0,0", "stack_bb": 100, "shared": true,  "deals": 1000000, "seed": 9513},
+  {"id": "H1",  "kind": "identical", "players": 2, "files": ["hu/strategy-16000000.bps", "hu/strategy-16000000.bps"], "lineup": "1,0", "stack_bb": 200, "shared": false, "deals": 1000000, "seed": 9521},
+  {"id": "H2",  "kind": "agreement", "players": 2, "files": ["hu/strategy-4000000.bps",  "hu/strategy-16000000.bps"], "lineup": "1,0", "stack_bb": 200, "shared": false, "deals": 1000000, "seed": 9522},
+  {"id": "H3",  "kind": "agreement", "players": 2, "files": ["hu/strategy-4000000.bps",  "hu/strategy-16000000.bps"], "lineup": "1,0", "stack_bb": 200, "shared": true,  "deals": 1000000, "seed": 9523},
+  {"id": "H1r", "kind": "identical", "players": 2, "files": ["hu/strategy-16000000.bps", "hu/strategy-16000000.bps"], "lineup": "1,0", "stack_bb": 200, "shared": false, "deals": 1000000, "seed": 9531},
+  {"id": "H2r", "kind": "agreement", "players": 2, "files": ["hu/strategy-4000000.bps",  "hu/strategy-16000000.bps"], "lineup": "1,0", "stack_bb": 200, "shared": false, "deals": 1000000, "seed": 9532},
+  {"id": "H3r", "kind": "agreement", "players": 2, "files": ["hu/strategy-4000000.bps",  "hu/strategy-16000000.bps"], "lineup": "1,0", "stack_bb": 200, "shared": true,  "deals": 1000000, "seed": 9533}
+ ],
+ "pairs": [["L2", "L2r"], ["L3", "L3r"], ["H2", "H2r"], ["H3", "H3r"]]
+}
