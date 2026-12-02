@@ -425,6 +425,10 @@ the gate: `docs/research/runs/phase8/README.md`.
   `action_prob_for_range`), and for any other the node's reading of it in play averaged over
   the mapping's draw (a raise between two menu raises, a limp read as the smallest open, the
   menu's all-in). Play and this reading share one function (`read`), so they can't drift.
+  `decision_points_mapped` gives every decision point a public state can be read as, with
+  its probability over the mapping's draws (each raise between two menu raises followed both
+  ways, by the same read rules), as the heads-up `decision_points_mapped` does: the table
+  preflop search values its flop starts with it (`engine/crates/search`, ROADMAP 4.1 item 2c).
   It keeps the file's probabilities as they were loaded (no copy), so a process holding a
   six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
   blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
@@ -559,7 +563,11 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   raises between two sizes follow the mapping (within 4 standard errors over 2,000 seeds);
   the range reading (`mapped_action_prob_for_range`) is play's own number for every action
   play chooses, on and off the tree, the mapping's average of the two sizes for a raise
-  between them, the smallest open for a limp, and check or call off the tree.
+  between them, the smallest open for a limp, and check or call off the tree; every reading
+  of a line (`decision_points_mapped`, decisions of 240 hands with raises of any size) is a
+  decision point of the street with the seat to act, and over 300 translation seeds each
+  is the one drawn as often as its probability says (within 5 standard errors), with the
+  default rules and with `never_all_in`.
 - `tests/limps.rs`: limps in the tree (`limp: everyone`): every seat may limp and limp behind,
   and every hand without such a limp is the menu's own tree, node for node and ending for
   ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and preflop

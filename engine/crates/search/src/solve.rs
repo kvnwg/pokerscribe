@@ -432,6 +432,15 @@ pub trait LeafBlueprint: Sync {
     /// The abstract decision point `public` is read as, or `None` when the abstract game
     /// can't follow the hand.
     fn leaf_node(&self, public: &PublicState<'_>) -> Option<u32>;
+    /// Every abstract decision point `public` can be read as, with the probability of each
+    /// reading over the mapping's draws of the off-menu raises before it (the preflop
+    /// search's leaves, [`solve_preflop`]). By default the one reading [`Self::leaf_node`]
+    /// gives, at probability 1.
+    fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        self.leaf_node(public)
+            .map(|n| vec![(n, 1.0)])
+            .unwrap_or_default()
+    }
 }
 
 impl<B: Bucketer + Sync> LeafBlueprint for blueprint::Blueprint<B> {
@@ -441,6 +450,9 @@ impl<B: Bucketer + Sync> LeafBlueprint for blueprint::Blueprint<B> {
     fn leaf_node(&self, public: &PublicState<'_>) -> Option<u32> {
         self.decision_point(public)
     }
+    fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        self.decision_points_mapped(public)
+    }
 }
 
 impl<B: Bucketer + Sync> LeafBlueprint for blueprint::TableBlueprint<B> {
@@ -449,6 +461,9 @@ impl<B: Bucketer + Sync> LeafBlueprint for blueprint::TableBlueprint<B> {
     }
     fn leaf_node(&self, public: &PublicState<'_>) -> Option<u32> {
         self.decision_point(public)
+    }
+    fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        self.decision_points_mapped(public)
     }
 }
 
@@ -997,15 +1012,19 @@ fn solve_late_street(
 /// raise), over the 169 starting hands, with the flop starts valued from `leaf` (preflop
 /// leaf tables, [`crate::leaf::Start::Flop`]) or checked down where there is none. A real
 /// flop start is valued as the mix of the tables of every abstract flop start the
-/// blueprint can read its line as ([`blueprint::Blueprint::decision_points_mapped`]),
-/// weighted by the probability of each reading, over the readings that reach a flop start
-/// (a raise read as all in ends the abstract hand before the flop).
+/// blueprint can read its line as ([`LeafBlueprint::leaf_nodes_mapped`]: the heads-up
+/// [`blueprint::Blueprint::decision_points_mapped`] or the table's
+/// [`blueprint::TableBlueprint::decision_points_mapped`]), weighted by the probability of
+/// each reading, over the readings that reach a flop start (a raise read as all in ends the
+/// abstract hand before the flop). `menus` are the blueprint's (a heads-up [`Menus`] or a
+/// table blueprint's `TableMenus`). At a table (Phase 8b) `inputs.start` is a pot of two
+/// ([`crate::street::pot_seats`]) and the folded seats' chips are the problem's dead chips.
 /// `inputs.weights` are per combo; a class's weight is its combos' mean (they are equal
 /// before the flop). Every class gets a strategy, so the list of each player is all 169.
-pub fn solve_preflop<B: Bucketer + Sync>(
-    bp: &blueprint::Blueprint<B>,
+pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
+    bp: &P,
     leaf: Option<&LeafTables>,
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
 ) -> Result<StreetSolve, SolveError> {
@@ -1056,7 +1075,7 @@ pub fn solve_preflop<B: Bucketer + Sync>(
             let table = leaf.and_then(|lt| {
                 let public = PublicState::new(&node.state);
                 let readings: Vec<(u32, f64)> = bp
-                    .decision_points_mapped(&public)
+                    .leaf_nodes_mapped(&public)
                     .into_iter()
                     .filter(|&(d, w)| w > 0.0 && lt.node(d).is_some())
                     .collect();
@@ -1091,13 +1110,17 @@ pub fn solve_preflop<B: Bucketer + Sync>(
         })
         .collect();
     let seats = tree.seats;
+    let committed = [
+        inputs.start.committed()[seats[0]] as f64,
+        inputs.start.committed()[seats[1]] as f64,
+    ];
+    // The folded seats' chips (none heads-up, so 0 there and nothing changes).
+    let dead = inputs.start.pot() as f64 - committed[0] - committed[1];
     let problem = pf::Problem {
         tree: &tree,
         weights,
-        committed: [
-            inputs.start.committed()[seats[0]] as f64,
-            inputs.start.committed()[seats[1]] as f64,
-        ],
+        committed,
+        dead,
         leaves,
         choices,
         frozen,
