@@ -10,7 +10,8 @@
 //! [`rust_agent`] is the list Python chooses from. To let Python play a new agent, add one
 //! line to it. The blueprint is named by its strategy file: `blueprint:<file>`
 //! ([`blueprint_agent`]), and so is the search agent on top of it: `search:<file>`
-//! ([`search_agent`]).
+//! ([`search_agent`]); a table file with the preflop search of pots of two is
+//! `pfsearch:<file>` ([`pfsearch_agent`]).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -56,6 +57,9 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
         return made.ok();
     }
     if let Some(made) = search_agent(name, 0) {
+        return made.ok();
+    }
+    if let Some(made) = pfsearch_agent(name, 0) {
         return made.ok();
     }
     Some(match name {
@@ -141,6 +145,42 @@ pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     }
     Some(
         search::SearchAgent::open(Path::new(path), tables, search::Settings::default(), load)
+            .map(|s| strategy_agent(name, s))
+            .map_err(|e| format!("{name}: {e}")),
+    )
+}
+
+/// The agent a name `pfsearch:<file>` asks for: a table strategy file (Phase 8) played as
+/// its blueprint, with the preflop search of pots of two on (ROADMAP 4.1 item 2c,
+/// `search::table_preflop`, its default settings: Pluribus's rule of one big blind). It
+/// needs the file's preflop leaf tables, `<file>.pfleaf` (`search leaf --start flop
+/// --strategy <file>`). The options are the blueprint's: `?tables=<dir>`, `&read=<rules>`
+/// (the blueprint's reading, `blueprint::ReadRules`) and `&map=1` ([`split_options`]). A
+/// heads-up file is refused: its preflop search is the search agent's preflop option. It
+/// is played through [`strategy_agent`], as the search agent is. `None` for any other name;
+/// an error when the file, its tables or its preflop leaf tables can't be loaded.
+pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("pfsearch:")?;
+    let (path, tables, load, read) = match split_options(rest) {
+        Ok(x) => x,
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
+    let path = Path::new(path);
+    match blueprint::TableBlueprint::spec_of(path) {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            return Some(Err(format!(
+                "{name}: pfsearch: is for table strategy files"
+            )))
+        }
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    }
+    if let Err(e) = trained_ante(name, path).and_then(|trained| check_ante(name, trained, ante)) {
+        return Some(Err(e));
+    }
+    let settings = search::table_preflop::TablePreflopSettings::default();
+    Some(
+        search::table_preflop::TablePreflop::open(path, tables, read, Some(settings), load)
             .map(|s| strategy_agent(name, s))
             .map_err(|e| format!("{name}: {e}")),
     )

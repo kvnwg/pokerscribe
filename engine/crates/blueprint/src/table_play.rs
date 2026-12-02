@@ -45,7 +45,7 @@ use nlhe::{Action, Card, Config, LegalActions, State};
 
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
-use crate::play::{action_code, mix, passive};
+use crate::play::{action_code, mix, passive, MAX_READINGS};
 use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
 use crate::train::open_table_file;
@@ -305,17 +305,21 @@ impl<B: Bucketer> TableBlueprint<B> {
         (h >> 11) as f64 / (1u64 << 53) as f64
     }
 
-    /// Walks the public betting through the table tree.
-    fn place(&self, public: &PublicState<'_>) -> Place {
-        let config = Config::new(
+    /// The real table of a public state.
+    fn config_of(public: &PublicState<'_>) -> Config {
+        Config::new(
             public.starting_stacks(),
             public.small_blind(),
             public.big_blind(),
             public.ante(),
             public.button(),
         )
-        .expect("the public state's table is valid");
-        let mut real = State::from_seed(&config, 0);
+        .expect("the public state's table is valid")
+    }
+
+    /// Walks the public betting through the table tree.
+    fn place(&self, public: &PublicState<'_>) -> Place {
+        let mut real = State::from_seed(&Self::config_of(public), 0);
         let mut abs = self.root.clone();
         let tree = self.game.tree();
         let n = self.game.players();
@@ -479,6 +483,12 @@ impl<B: Bucketer> TableBlueprint<B> {
             Read::Edge(i) => i,
             Read::Between(m) => m.pick(draw()),
         };
+        self.follow(at, abs, index)
+    }
+
+    /// Takes edge `index` of decision point `at`, `abs` moving along it: the next decision
+    /// point, or `None` where the abstract hand ends.
+    fn follow(&self, at: u32, abs: &mut State, index: usize) -> Option<u32> {
         let tree = self.game.tree();
         let edge = tree.actions(at).nth(index).expect("an edge of the node");
         abs.apply(edge).expect("the tree holds legal actions");
@@ -486,6 +496,77 @@ impl<B: Bucketer> TableBlueprint<B> {
             TableNext::Node(next) => Some(next),
             TableNext::End(_) => None,
         }
+    }
+
+    /// Every decision point `public` can be read as, with the probability of each reading
+    /// over the mapping's draws: each off-menu raise read as one of the two menu raises
+    /// around it is followed both ways, the lower with the pseudo-harmonic mapping's
+    /// probability and the upper with the rest (as the heads-up
+    /// [`crate::Blueprint::decision_points_mapped`]). Every other action is read as play
+    /// reads it, by the same [`ReadRules`]. Readings the abstract game can't follow to the
+    /// end, or that end on another street or with another seat to act, are left out, so the
+    /// probabilities sum to 1 only when every reading is followed; off the tree
+    /// [`ReadRules::last_node`] has no part here. In node order; the same public state gives
+    /// the same answer whatever the translation seed, and
+    /// [`TableBlueprint::decision_point`] is the one reading the draws pick. Past 64
+    /// readings only the likeliest are followed. The table preflop search values its flop
+    /// starts with it (the search crate).
+    pub fn decision_points_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        let tree = self.game.tree();
+        let n = self.game.players();
+        if tree.is_empty() || public.num_players() != n {
+            return Vec::new();
+        }
+        let button = public.button();
+        let mut real = State::from_seed(&Self::config_of(public), 0);
+        let mut branches: Vec<(u32, State, f64)> = vec![(0, self.root.clone(), 1.0)];
+        for m in public.history() {
+            let seat = (m.seat as usize + n - button) % n;
+            let mut next = Vec::with_capacity(branches.len() * 2);
+            for (at, abs, p) in branches {
+                if tree.node(at).player as usize != seat {
+                    continue;
+                }
+                let mut go = |mut abs: State, index: usize, p: f64| {
+                    if let Some(to) = self.follow(at, &mut abs, index) {
+                        next.push((to, abs, p));
+                    }
+                };
+                match self.read(at, &abs, &real, m.action) {
+                    None => {}
+                    Some(Read::Edge(i)) => go(abs, i, p),
+                    Some(Read::Between(map)) => {
+                        if map.p_lower > 0.0 {
+                            go(abs.clone(), map.lower, p * map.p_lower);
+                        }
+                        if map.p_lower < 1.0 {
+                            go(abs, map.upper, p * (1.0 - map.p_lower));
+                        }
+                    }
+                }
+            }
+            if next.len() > MAX_READINGS {
+                next.sort_by(|x, y| y.2.total_cmp(&x.2));
+                next.truncate(MAX_READINGS);
+            }
+            branches = next;
+            real.apply(m.action)
+                .expect("the public history is legal in its own table");
+        }
+        let to_act = public.current_player().map(|p| (p + n - button) % n);
+        let mut out: Vec<(u32, f64)> = Vec::new();
+        for (at, _, p) in branches {
+            let node = tree.node(at);
+            if node.street != public.street() || to_act != Some(node.player as usize) {
+                continue;
+            }
+            match out.iter_mut().find(|(x, _)| *x == at) {
+                Some(e) => e.1 += p,
+                None => out.push((at, p)),
+            }
+        }
+        out.sort_by_key(|&(at, _)| at);
+        out
     }
 
     /// The real action for each of the node's abstract actions.

@@ -6001,6 +6001,41 @@ with `never_all_in`).
 preflop search deferred: days of work, and Phase 7's preflop search was inconclusive (LBR
 -60.8 ± 39.9).
 
+## S1a: preflop search at a table, pots of two, part (c) built (2 Dec 2026)
+
+ROADMAP 4.1 item 2c, for Manager Fred (scope of 2 Dec: pots of two players only). $0, this
+container. Write-up `runs/phase8b/s1a/OFF_MENU.md`, "Part (c)"; code
+`engine/crates/search/src/table_preflop.rs`, tests `tests/table_preflop.rs`.
+
+**Built.** `search::table_preflop::TablePreflop`, a table blueprint that searches the rest of
+the preflop with Phase 7's heads-up preflop solver once the pot is down to two players after
+another seat's action more than one big blind from every size of the menu (Pluribus's rule; a
+limp where the menu has none counts). The root is the later of where the pot became one of two
+and just after that action; the folded seats' chips are dead money in the solve
+(`preflop::Problem::dead`, new); the ranges are the blueprint's readings of the actions before
+it; flop starts are valued from the table file's preflop leaf tables over every reading of the
+line (`TableBlueprint::decision_points_mapped`, new). Re-solving as Phase 7's agent. Off by
+default; by name `pfsearch:<file>` in the Python bindings.
+
+**Proved, exact.** Heads-up search unchanged (its tests, and a digest of 177 decisions the same
+before and after). On a trained table of four, 300 hands with raises of any size and limps (1,718
+decisions): off, the blueprint bit for bit; on, it searches exactly where the rule, worked out
+apart from the code, says (36 decisions) and is the blueprint bit for bit everywhere else. The
+root's pot holds the dead chips and its ranges are the blueprint's; an answer off the solve's tree
+is solved again with the earlier decision fixed; a call right only with the dead chips in the pot
+is made. Mutations of the root, the trigger, the dead chips and the ranges' order are caught; one
+guard in `decision_points_mapped` is not (no case in the sample).
+
+**Trade-offs (to Kevin, the write-up's table):** a solve took 4 to 31 ms on `six-lean` at 100 big
+blinds (flop starts checked down here); the preflop leaf tables of a six-lean file at 100 big
+blinds, 1,701 flop starts of two, about 1.36 GB in f32 (0.68 in f16), plus their build. Effect on
+play unknown; Phase 7's heads-up preflop search was inconclusive (LBR -60.8 ± 39.9). Judged on Mark
+3 as ROADMAP 4.1 says, once Kevin approves the gate.
+
+**Deferred:** three- and four-way preflop search (about 3 to 5 days: a multiway preflop solve,
+leaf values at multiway flop starts, a range reading for each seat); its effect unknown, for
+Kevin's list.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -94,8 +94,9 @@ struct Branch {
     answer_due: bool,
 }
 
-/// The most readings [`Blueprint::decision_points_mapped`] follows (the likeliest).
-const MAX_READINGS: usize = 64;
+/// The most readings [`Blueprint::decision_points_mapped`] follows (the likeliest), and
+/// [`crate::TableBlueprint::decision_points_mapped`].
+pub(crate) const MAX_READINGS: usize = 64;
 
 /// Where a public state falls in the abstract game.
 struct Place {
