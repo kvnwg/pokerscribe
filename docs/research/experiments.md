@@ -4131,7 +4131,8 @@ first only if `leftovers` still lists the machine): `runs/phase8/RELAUNCH_GATE2.
 **Open item** (not chased now): in the replay with the 6M file, 13 of the 11,646 decisions
 were ones the engine couldn't replay ("the engine has seat 0 to act on the flop, the
 simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
-cause is not known yet.
+cause is not known yet. (Found and fixed on 2 Dec 2026: floating-point dust in the
+simulator's calls, "S0-min 1" below.)
 
 ### The gate, part 2 (G4): the result (1 Dec 2026)
 
@@ -5466,6 +5467,68 @@ section 12's seeds go into it with Stage 2's job.
 - **A test**: `test_plan.py` checks that section 12's seeds are none of section 10's, that O5's
   and O6's are one an opponent, and that rule 2 and O5 name only tuning tables (the held-out
   ones only in the held-out option) and bots the arena has.
+
+## S0-min 1: the hidden-information and legality test, and Phase 8's 13 decisions (2 Dec 2026)
+
+Item 1 of S0-min in the roadmap of 2 Dec 2026 (`ROADMAP.md`, section 4.0, S0.5). $0, this
+container. No agent changes.
+
+**The test.** Every agent path plays each hand twice: as dealt, and with every opponent's hole
+cards replaced by other cards (none of theirs, none of the agent's, none on the board). The
+agent's decisions must be the same bit for bit: its action, its probabilities and its answers
+to AIVAT. Again with the board cards still to come replaced (from the flop, the turn and the
+river on): the decisions made before those cards are dealt must be the same. Every action, and
+every action given a chance above 0, must be legal. The opponents are card-blind (they draw
+from their seat's random number only, with sizes mostly off every menu), so the betting changes
+only if the agent's play does.
+
+| Path | Agents | Where |
+| --- | --- | --- |
+| The arena's seats: `arena::bots`, the gate's `blueprint::seat` (`blueprint table-match`), `search::play` (`search head-to-head`) | The ten builtin bots (2 and 6 players); a heads-up 20bb blueprint; six-max and three-handed 100bb table blueprints; the search agent; the paired match's rescaled opponent | `engine/crates/search/tests/hidden_info.rs` |
+| A strategy asked at the real state, every card in it (as `pokerscribe_engine.Strategy` asks) | The same blueprints and search agent; LBR's chumps | the same file, and `app/tests/test_hidden_info.py` |
+| Heads-up LBR (`lbr::play_match`, handed the real state) | fcpa from the flop; the 56 sizes from the turn | `hidden_info.rs` |
+| `search serve` (the Slumbot client) | The search agent: the board sent as dealt, all five real cards, five with other cards to come, and an `equity` request with other hole cards before each hand | `hidden_info.rs` |
+| The simulator's app seat (`tools/simulate.py`, `tools/compare.py`, G4's held-out tables) | B0; `lbr-call-or-raise` and `lbr-random` through `Strategy` | `test_hidden_info.py` |
+| B0 in the arena (`tools/b0_arena.py`, G4's B0 matches) and the py crate's Rust seats in `run_match` | B0 at 2 and 6 players; the builtin bots and LBR's chumps | `test_hidden_info.py`: what each seat is shown (no other seat's cards before a showdown, no board card not yet dealt) and no illegal action |
+
+The blueprints are lab files trained in the test in seconds, bucketed by hand category, so no
+bucket tables are needed. Two self-checks show the comparison catches a leak: a player fed the
+opponents' cards by a back door (Rust), and an app that reads them from the simulator's hand
+(Python). Time: about 90 s (Rust, release) and 25 s (Python).
+
+**Result: no leak and no illegal action on any path.** Not covered: the py crate's own seat
+with a real strategy file (`blueprint:<file>` in `run_match`). A file blueprint needs 52-card
+bucket tables, which no test has; its seat is the same code as `blueprint::seat`, checked
+above, and the strategies it seats are checked at the real state. LBR6 and ABR6 join the test
+when they are built (S0-min item 3, S0-later).
+
+**Phase 8's 13 decisions the engine couldn't replay: a simulator bug, fixed.** The message G4
+recorded ("the engine has seat 0 to act on the flop, the simulator seat 3 on the preflop") is
+floating-point dust. In `simulate.act` a call set the caller's bet to `bet + (current - bet)`,
+which can land a hair under `current`: 22.4799430268625 + (179.87646234935076 -
+22.4799430268625) is 2.8e-14 under 179.87646234935076. The betting round then asked that
+player again, before the flop, to call 2.8e-14 chips, after the round had closed. The engine,
+in whole chips, was already on the flop, so it couldn't follow; every later decision of a Rust
+strategy in that hand fell back to check, or fold facing a bet, and when the dust decision was
+the strategy's own, the fallback's check became a fold of everything it had put in. A bot, or
+B0, could also fold to the dust.
+
+- **Fix** (`tools/simulate.py`): a full call sets the bet to exactly the bet called. Regression
+  tests in `app/tests/test_agent_seat.py`: the call above, and a scripted hand (the app raises
+  to 22.48, the small blind re-raises to 179.88, the app calls) that before the fix ended in
+  that fold, and now plays the flop, the turn and the river through the strategy. Both fail on
+  the old code.
+- **How often**: with a card-blind app on the four held-out tables (seed 777), 2 dust decisions
+  in 6,000 hands (both bots'; the app's later decisions in those hands were the 3 the engine
+  couldn't replay); with B0 in the seat at all eleven tables, 1 in 13,200 hands. After the fix,
+  none, and the same 6,000 hands give no decision the engine can't follow.
+- **Nothing else changes**: B0 in the app seat at the four held-out tables, 600 hands each on
+  seed 8501, gives the same result for every hand, byte for byte, before and after the fix (no
+  dust in those hands).
+- **G4 stands.** The gate's tables had 1 to 9 decisions a table the engine couldn't replay, of
+  33,255 to 40,364. Even if each had cost a whole stack in a first play, a table's figure would
+  move by under 4.5 bb/100 (9 x 100 big blinds over 20,004 hands), against -24.41 to -72.90
+  bb/100 a table and -37.91 ± 2.35 pooled. The verdict is unchanged.
 
 ## Research notes (paraphrased, with sources)
 
