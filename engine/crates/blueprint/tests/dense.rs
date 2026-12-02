@@ -587,6 +587,7 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
         },
         ante: 0,
         rake: Default::default(),
+        limp: None,
     };
     let mut spec = index_spec.clone();
     spec.training.dense = Some(settings);

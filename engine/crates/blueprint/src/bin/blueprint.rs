@@ -7,7 +7,7 @@
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
 //! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
 //!                 [--huge-pages on|off]
-//! blueprint size --stack BB --menu NAME --buckets B [--players N]
+//! blueprint size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]
 //! blueprint compare --a DEALS --b DEALS
 //! blueprint gate --plan FILE
 //! blueprint info FILE
@@ -44,7 +44,9 @@
 //! in [`abstract_game::TABLE_MENU_NAMES`]) or a heads-up menu used at every pot size. `size`
 //! adds the memory a run would need; `bench` trains the table game as it would the
 //! heads-up one (`--huge-pages off` to measure without huge pages), with Pluribus's memory
-//! layout if the spec's `training.dense` asks for it.
+//! layout if the spec's `training.dense` asks for it. Who may limp is the menu's rule, or
+//! the spec's `limp` (`nobody`, `small_blind` or `everyone`; ROADMAP 4.1 item 1), which
+//! `size` takes as `--limp`.
 //!
 //! Table games train for real as heads-up ones do: `train`, the cloud trainer and `export`
 //! take a table spec ([`blueprint::TableSpec`], a spec with `players`) wherever they take a
@@ -88,8 +90,8 @@ use abstract_game::{
     TableRules,
 };
 use blueprint::{
-    build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, Blueprint, Buckets, Deals,
-    FileGame, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
+    build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, with_limp, Blueprint,
+    Buckets, Deals, FileGame, LimpRule, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
 };
 use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
@@ -475,8 +477,8 @@ fn bench(a: &Args) -> Result<(), String> {
     let text = fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?;
     let value: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| format!("--spec: {e}"))?;
-    // A table spec benches its table (unless --players says otherwise).
-    let (spec, seats) = if is_table_spec(&value) {
+    // A table spec benches its table (unless --players says otherwise), with its limp rule.
+    let (spec, seats, limp) = if is_table_spec(&value) {
         let t: TableSpec = read_spec(value, "--spec")?;
         let spec = Spec {
             stack_bb: t.stack_bb,
@@ -486,9 +488,9 @@ fn bench(a: &Args) -> Result<(), String> {
             ante: t.ante,
             rake: t.rake,
         };
-        (spec, Some(t.players))
+        (spec, Some(t.players), t.limp)
     } else {
-        (read_spec::<Spec>(value, "--spec")?, None)
+        (read_spec::<Spec>(value, "--spec")?, None, None)
     };
     let seconds: f64 = a.num("seconds", 30.0)?;
     let warmup: f64 = a.num("warmup", 10.0)?;
@@ -521,7 +523,7 @@ fn bench(a: &Args) -> Result<(), String> {
                 )
             }
             Some(n) => {
-                let menus = table_menus(&spec.menu)?;
+                let menus = with_limp(table_menus(&spec.menu)?, limp);
                 let rules = TableRules {
                     ante: spec.ante,
                     rake: blueprint::rake_chips(&spec.rake)?,
@@ -652,7 +654,8 @@ fn table_size(
     name: &str,
     buckets: [u64; 4],
 ) -> Result<(), String> {
-    let menus = table_menus(name)?;
+    let limp = a.get("limp").map(LimpRule::parse).transpose()?;
+    let menus = with_limp(table_menus(name)?, limp);
     menus.validate().map_err(|e| format!("{name}: {e:?}"))?;
     let root = table_root(players, stack).map_err(|e| e.to_string())?;
     let start = Instant::now();
@@ -667,7 +670,7 @@ fn table_size(
     let preflop_slots = (t.actions[0] * buckets[0] as u128) as f64;
     let decisions = t.decisions.iter().sum::<u128>() as f64;
     let gb = |bytes: f64| (bytes / 1e7).round() / 100.0;
-    let line = json!({
+    let mut line = json!({
         "command": "size",
         "players": players,
         "stack_bb": stack,
@@ -696,6 +699,10 @@ fn table_size(
         },
         "seconds": seconds,
     });
+    // Only when asked, so the line is as before for the menu's own rule.
+    if let Some(rule) = limp {
+        line["limp"] = json!(rule);
+    }
     append(a.get("out"), &line)
 }
 
@@ -1653,6 +1660,15 @@ mod tests {
             "--stack", "20", "--menu", "standard", "--out", out_s,
         ]))
         .unwrap();
+        // Limps by every seat: a larger tree, the rule in the line; a bad rule is refused.
+        let limps = |rule: &str| {
+            args(&[
+                "--players", "6", "--stack", "100", "--menu", "six-test", "--limp", rule, "--out",
+                out_s,
+            ])
+        };
+        size(&limps("everyone")).unwrap();
+        assert!(size(&limps("all")).unwrap_err().contains("everyone"));
         let lines: Vec<serde_json::Value> = fs::read_to_string(&out)
             .unwrap()
             .lines()
@@ -1680,6 +1696,10 @@ mod tests {
         let share = six["multiway_share"].as_f64().unwrap();
         assert!(share > 0.5 && share < 0.8, "{share}");
         assert!(six["betting_nodes_per_iteration_uniform"].as_f64().unwrap() > 6.0);
+        assert!(six.get("limp").is_none());
+        let everyone = &lines[2];
+        assert_eq!(everyone["limp"], "everyone");
+        assert!(everyone["info_sets"].as_f64().unwrap() > 2.0 * info);
         let hu = &lines[1];
         assert!(hu.get("players").is_none());
         let want = GameConfig::new(20, menu("standard").unwrap())
