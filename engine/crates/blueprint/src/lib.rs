@@ -73,7 +73,7 @@ pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, DenseSettings,
     PruneSettings, Spec, TableSpec, Training, MENU_NAMES,
 };
-pub use table_play::TableBlueprint;
+pub use table_play::{ReadRules, TableBlueprint};
 pub use train::{
     anon_huge_bytes, build_game, build_table_game, load_table_file, open_table_file,
     peak_resident_bytes, resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame,

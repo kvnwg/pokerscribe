@@ -26,6 +26,10 @@
 //! When the abstract game cannot follow (a raise where the menu has none, a seat to act that
 //! is not the abstract game's, or a hand over in the abstract game but not in the real one)
 //! the blueprint checks or calls; [`TableBlueprint::off_tree_share`] says how often.
+//!
+//! [`ReadRules`] change the reading at play time (ROADMAP 4.1 item 2), each off by default:
+//! with `never_all_in` a raise that isn't all in is never read as the menu's all-in where the
+//! menu has another raise.
 
 use std::io;
 use std::path::Path;
@@ -48,6 +52,57 @@ use crate::train::open_table_file;
 /// Up to this many actions at a decision point (fold, call and the menu's 64 sizes).
 const MAX_ACTIONS: usize = 66;
 
+/// Play-time rules for reading real raises (ROADMAP 4.1 item 2). Each is off by default, so
+/// `ReadRules::default()` reads as Phase 8 did; play and the range reading follow the same
+/// rules (they share [`TableBlueprint`]'s reading).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ReadRules {
+    /// Item 2a, G4's counterfactual (`docs/research/runs/phase8/g4_diagnosis/`): a raise that
+    /// isn't all in is never read as the menu's all-in where the menu has another raise; it
+    /// is read between the other raises by the mapping (above the largest, as the largest).
+    /// A real all-in is still the menu's all-in.
+    pub never_all_in: bool,
+}
+
+impl ReadRules {
+    /// Rules as a name writes them: `none`, or a comma-separated list of `never-all-in`.
+    pub fn parse(text: &str) -> Result<ReadRules, String> {
+        let mut rules = ReadRules::default();
+        if text == "none" {
+            return Ok(rules);
+        }
+        for word in text.split(',') {
+            match word {
+                "never-all-in" => rules.never_all_in = true,
+                _ => return Err(format!("read={text}: none, or a list of never-all-in")),
+            }
+        }
+        Ok(rules)
+    }
+
+    /// The rules as [`ReadRules::parse`] reads them.
+    pub fn name(&self) -> String {
+        if self.never_all_in {
+            "never-all-in".into()
+        } else {
+            "none".into()
+        }
+    }
+
+    /// A strategy file's name with the rules written after it (`FILE?read=RULES` or, after
+    /// other options, `...&read=RULES`) as the name and the rules; the default rules when
+    /// there are none. The rules must come last.
+    pub fn split(text: &str) -> Result<(&str, ReadRules), String> {
+        match text.rsplit_once(['?', '&']) {
+            Some((head, last)) => match last.strip_prefix("read=") {
+                Some(rules) => Ok((head, ReadRules::parse(rules)?)),
+                None => Ok((text, ReadRules::default())),
+            },
+            None => Ok((text, ReadRules::default())),
+        }
+    }
+}
+
 /// A trained table strategy, ready to play.
 pub struct TableBlueprint<B> {
     game: TableGame<B>,
@@ -58,6 +113,7 @@ pub struct TableBlueprint<B> {
     root: State,
     /// Feeds the hash that draws the mapping of off-menu raises.
     seed: u64,
+    rules: ReadRules,
     decisions: AtomicU64,
     off_tree: AtomicU64,
 }
@@ -98,6 +154,7 @@ impl<B: Bucketer> TableBlueprint<B> {
             probs: file.probs,
             root,
             seed: 0x5053_5441_424C_4550,
+            rules: ReadRules::default(),
             decisions: AtomicU64::new(0),
             off_tree: AtomicU64::new(0),
         })
@@ -107,6 +164,16 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn with_translation_seed(mut self, seed: u64) -> TableBlueprint<B> {
         self.seed = seed;
         self
+    }
+
+    /// The same blueprint reading real raises by `rules`.
+    pub fn with_read_rules(mut self, rules: ReadRules) -> TableBlueprint<B> {
+        self.rules = rules;
+        self
+    }
+
+    pub fn read_rules(&self) -> ReadRules {
+        self.rules
     }
 
     pub fn game(&self) -> &TableGame<B> {
@@ -272,6 +339,16 @@ impl<B: Bucketer> TableBlueprint<B> {
                 if real_all_in && abs_all_in == Some(last.1) {
                     Read::Edge(last.0)
                 } else {
+                    // Item 2a: the menu's all-in is no reading of a raise that isn't all in
+                    // where the menu has another raise.
+                    let raises = if self.rules.never_all_in
+                        && abs_all_in == Some(last.1)
+                        && raises.len() > 1
+                    {
+                        &raises[..raises.len() - 1]
+                    } else {
+                        raises
+                    };
                     let mut sizes = [0f64; MAX_ACTIONS];
                     for (k, &(_, y)) in raises.iter().enumerate() {
                         sizes[k] = pot_fraction(abs, y);

@@ -32,15 +32,18 @@ const CHUMPS: [&str; 5] = [
 /// plays without one for now (Phase 10).
 fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
     if let Some(rest) = name.strip_prefix("blueprint:") {
-        let (path, tables, load) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
+        let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
         let path = Path::new(path);
         let table = blueprint::TableBlueprint::spec_of(path)
             .map_err(|e| format!("{name}: {e}"))?
             .is_some();
         let ante = trained_ante(name, path)?;
+        if !table && read != blueprint::ReadRules::default() {
+            return Err(format!("{name}: read= is for table strategy files"));
+        }
         let strategy = if table {
             blueprint::TableBlueprint::open(path, tables, load)
-                .map(|b| Arc::new(b) as Shared)
+                .map(|b| Arc::new(b.with_read_rules(read)) as Shared)
                 .map_err(|e| format!("{name}: {e}"))
         } else {
             blueprint::Blueprint::open(path, tables, load)
@@ -70,7 +73,8 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
 /// A Rust strategy, asked from Python for the chances of each action.
 ///
 /// Strategy(name): "blueprint:<file>" (a heads-up or a table strategy file, with
-/// "?tables=<dir>" for the bucket tables as in run_match, and "?map=1" or "&map=1" to
+/// "?tables=<dir>" for the bucket tables as in run_match, "&read=<rules>" for a table file's
+/// read rules (ROADMAP 4.1 item 2, e.g. never-all-in), and "?map=1" or "&map=1" to
 /// memory-map the file rather than read it: the same play), or one of LBR's chumps
 /// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random").
 /// probabilities(state) gives its chances for the player to act. It sees what that player

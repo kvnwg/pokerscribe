@@ -73,6 +73,8 @@ LBR6 reads anything that implements `lbr::Strategy`:
 
 - **Table blueprints**: `blueprint:FILE`, Phase 8's real files with their bucket tables (Mark 3:
   `--load map` memory-maps it, A4), or a lab file with its `lab.json` (`lab.rs`).
+  `blueprint:FILE?read=never-all-in` plays it with that read rule (`blueprint::ReadRules`,
+  ROADMAP 4.1 item 2a), as `tools/battery.py` passes it on.
 - **Any arena agent** through its agent interface alone (`AgentStrategy`): the public state is
   rebuilt with each hand of the range in the agent's seat and the agent is asked for its chances
   (`chances_at`) or, failing that, its action (`act`, taken as a pure strategy). `agent:tag`,

@@ -67,7 +67,7 @@ A run is a spec (JSON) and a directory:
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR] [--snapshots DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout also needs its snapshot files (below), next to the checkpoint unless `--snapshots` says where; the line lists the snapshots averaged and any missing |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
-| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
+| `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
@@ -399,6 +399,12 @@ the gate: `docs/research/runs/phase8/README.md`.
   "Playing in the real game" (the smallest-raise reading of small bets only). A limp where the
   tree has no call (the first to act may only fold or open) is read as the smallest open.
   Where the abstract game can't follow it checks or calls, counted by `off_tree_share`.
+  **Read rules** (`ReadRules`, `with_read_rules`; ROADMAP 4.1 item 2, play-time settings,
+  each off by default): `never_all_in` (2a, G4's counterfactual) never reads a raise that
+  isn't all in as the menu's all-in where the node has another raise: the mapping chooses
+  among the other raises instead. A real all-in is still the menu's all-in, and a node whose
+  only raise is all in (every multiway raise in `six-lean`) still reads any raise as it. By
+  name: `FILE?read=never-all-in` in `table-match`, `lbr6` and the Python bindings.
   For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
   real action for a list of hands: exact for an action the node plays (as
   `action_prob_for_range`), and for any other the node's reading of it in play averaged over
@@ -506,8 +512,8 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   75 on SIGTERM, `--resume`, 0 and a strategy at the end); a small gate plan trains in stages,
   logs everything, stops by its rule, and reads its results back when started again; `table-match`
   plays a small table run's stage files against each other (no illegal action, every decision
-  corrected by AIVAT, the same match on 1 and 3 threads, a file against itself, and what it
-  refuses). Without `BLUEPRINT_TABLES` these pass without checking anything. The nightly "Rust slow tests"
+  corrected by AIVAT, the same match on 1 and 3 threads, a file against itself, a file with
+  read rules as a second agent, and what it refuses). Without `BLUEPRINT_TABLES` these pass without checking anything. The nightly "Rust slow tests"
   workflow builds k10 and k50 first (cached until `abstraction`'s code changes) and sets
   `BLUEPRINT_TABLES` and `BLUEPRINT_OTHER_TABLES`, so it checks them.
 - `tests/mapped.rs`: a mapped file plays exactly as the loaded one (every information set
@@ -539,6 +545,12 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   the range reading (`mapped_action_prob_for_range`) is play's own number for every action
   play chooses, on and off the tree, the mapping's average of the two sizes for a raise
   between them, the smallest open for a limp, and check or call off the tree.
+- `tests/read_rules.rs`: the read rules' names, and `never_all_in` on a trained three-seat
+  table over 400 random hands with raises of any size: until the first raise it reads
+  differently, the reading, the node and play are the default's bit for bit; that first
+  difference is always a raise that isn't all in, read as the menu's all-in by default at a
+  node with another raise; with the rule no such raise is ever read as the all-in, a real
+  all-in still is, and the range reading is play's own number.
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3

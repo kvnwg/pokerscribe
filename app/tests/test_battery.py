@@ -149,6 +149,11 @@ def test_the_battery_names_the_agent_as_lbr6_does_or_says_why_it_cant(tools):
     assert battery.lbr6_opponent("blueprint:six.bps") == (("blueprint:six.bps", None), None)
     assert battery.lbr6_opponent("blueprint:six.bps?tables=t&map=1") == (("blueprint:six.bps", "t"), None)
     assert battery.lbr6_opponent("blueprint:six.bps?map=0") == (("blueprint:six.bps", None), None)
+    # A table file's read rules (ROADMAP 4.1 item 2) go with it, as lbr6 reads them.
+    assert battery.lbr6_opponent("blueprint:six.bps?tables=t&read=never-all-in&map=1") == (
+        ("blueprint:six.bps?read=never-all-in", "t"), None)
+    assert battery.lbr6_opponent("blueprint:six.bps?read=never-all-in") == (
+        ("blueprint:six.bps?read=never-all-in", None), None)
     assert battery.lbr6_opponent("lbr-call-or-raise") == (("call-or-raise", None), None)
     assert battery.lbr6_opponent("tag") == (("agent:tag", None), None)
     assert battery.lbr6_opponent("call") == (("agent:call", None), None)  # the arena's bot, as b0_arena seats it

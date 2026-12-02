@@ -5821,6 +5821,32 @@ the $30 cap, 0 restarts. `gate.py 1` reread the downloaded results: exit 0, no d
 Stage 2 is paused under the 2 Dec roadmap (PR 118) until Kevin approves. Files:
 `runs/phase9/results/stage1/` (the network weights stay in the bucket).
 
+## S1a: off-menu raises, part (a) built (2 Dec 2026)
+
+ROADMAP 4.1 item 2a, for Manager Fred. $0, this container. Write-up
+`runs/phase8b/s1a/OFF_MENU.md`; code `engine/crates/blueprint/src/table_play.rs` (`ReadRules`),
+tests `tests/read_rules.rs`.
+
+**Built.** `blueprint::ReadRules`, a play-time setting of a table blueprint, off by default.
+`never_all_in`: a raise that isn't all in is never read as the menu's all-in where the node has
+another raise; the mapping chooses among the other raises. It is G4's diagnostic patch
+(`runs/phase8/g4_diagnosis/no_all_in_reads.patch`) as a setting. By name `FILE?read=never-all-in`
+in `table-match`, `lbr6`, the Python bindings and the battery.
+
+**Proved, exact.** Off: the old path, every existing test unchanged. On, over 400 random hands on
+a trained three-seat table: until the readings first differ, play is the same bit for bit; the
+first difference is always a non-all-in raise read as the all-in by default at a node with
+another raise; with the rule no such raise is read as the all-in, a real all-in still is, and
+the range reading is play's number.
+
+**Trade-offs (to Kevin, the write-up's table):** nothing in memory or time; on play, G4's
+counterfactual on the 6M file (the same rule): +19.0 ± 4.3 bb/100 pooled on the held-out tables
+(reported only), +16.5 ± 7.0 at `mixed`, -11.8 ± 5.4 at `stations`; about 0 in the arena. Judged
+as ROADMAP 4.1 says (Mark 3, the training tables and LBR6-wide-T), once Kevin approves the gate.
+
+**Not built yet:** parts (b) (off the tree, the last decision point's strategy) and (c) (preflop
+search off the menu), whose definition and scope wait for Manager Fred's answer.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
