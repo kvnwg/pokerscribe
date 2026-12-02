@@ -38,7 +38,10 @@ pub mod ranker;
 pub mod report;
 pub mod runner;
 
-pub use aivat::{checkdown_raked, Aivat, AivatHand, Facing, Stakes, DEFAULT_AIVAT_BOARDS};
+pub use aivat::{
+    checkdown_raked, Aivat, AivatHand, AivatParts, Facing, Stakes, DEFAULT_AIVAT_BOARDS,
+    PART_NAMES,
+};
 pub use equity::{all_in_equity, all_in_equity_raked, all_in_runout, Pots};
 pub use hand::{play_hand, play_hand_raked, play_hand_recorded, Decisions, PlayedHand};
 pub use luck::{ActualChips, AllInEquity, HandRecord, Scorer};
@@ -48,8 +51,8 @@ pub use report::{
     position_name, AgentResult, AivatResult, MatchReport, RakeReport, SeatResult, Timing,
 };
 pub use runner::{
-    run_match, run_match_scored, ArenaError, MatchConfig, Stacks, DEFAULT_MAX_RUNOUTS,
-    TOURNEY_BB, UNEVEN_BB,
+    run_match, run_match_rows, run_match_scored, save_rows, ArenaError, HandRow, MatchConfig,
+    Stacks, DEFAULT_BLOCK, DEFAULT_MAX_RUNOUTS, TOURNEY_BB, UNEVEN_BB,
 };
 
 /// Mixes two numbers into one seed. Every seed of a match (the cards of a deal, each

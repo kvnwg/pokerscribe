@@ -1,0 +1,23 @@
+saved 1200000 rows to /tmp/claude-0/-home-user-pokerscribe/556ff8f4-77b2-5a19-b345-f2b6167771bc/scratchpad/lab/six-mixed-among-tag.bin
+6 players [mixed tag tag tag tag tag], blinds 50/100, stacks 10000, seed 9105
+200000 deals x 6 = 1200000 hands, duplicate, scored as all-in equity (at most 10000 boards) (23753 hands adjusted)
+agent          seats     bb/100       SE       z   plain SE   illegal
+tag                5     +29.25     0.26  +112.1       0.29         0
+  AIVAT                  +29.10     0.23  +127.9   SE x 0.872, minus the above -0.14 +- 0.09
+  BTN                    +51.04     1.29
+  SB                      -6.21     1.32
+  BB                     +23.31     1.57
+  UTG                    +32.91     1.11
+  HJ                     +32.26     1.13
+  CO                     +42.17     1.24
+mixed              1    -146.23     1.30  -112.1       1.46         0
+  AIVAT                 -145.51     1.14  -127.9   SE x 0.872, minus the above +0.72 +- 0.44
+  BTN                   -136.59     3.20
+  SB                    -213.68     3.23
+  BB                    -169.38     3.07
+  UTG                   -108.63     2.84
+  HJ                    -123.17     2.99
+  CO                    -125.94     3.03
+AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop); decisions corrected: tag 0 of 6887846, mixed 1970828 of 1970828
+63.68 s, 18843 hands/s on 4 threads
+saved /home/user/pokerscribe/docs/research/runs/variance/explore/six-mixed-among-tag.json

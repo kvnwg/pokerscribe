@@ -32,6 +32,26 @@ builds shared in chat on 26 Nov 2026).
   results; never copy their code.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
+- Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
+  changes or certifies an agent:
+  1. **Trade-offs are listed.** Each choice that saves money, time or memory at a possible cost
+     to play is listed in the plan with its estimated cost in bb/100 and how it is measured.
+     Examples: fewer bet sizes or buckets, fewer iterations, a time limit, a smaller or lighter
+     test. A trade-off that could cost more than 2 bb/100 against any opponent group, or whose
+     cost no gate would detect, goes to Kevin before it is adopted. An unknown cost counts as
+     over the line.
+  2. **Free check before paying.** Before any paid run that trains or certifies an agent, a
+     small version runs at $0 against every kind of opponent the gate uses: the tuning tables
+     (never the held-out ones) and bets off the agent's menu. It reports the result against the
+     current best, the share of decisions off the abstract tree and anything systematic. If the
+     small version loses clearly or shows a systematic problem, stop and report before spending.
+  3. **Coverage is stated.** The plan says which opponents and bet sizes each gate condition
+     tests. If the early conditions only meet opponents that share the agent's own menu, add a
+     check against other play before the paid run.
+  4. **Independent review.** A plan that leads to more than $10 of cloud spend gets a review
+     by a fresh session given only the plan and the code, which looks for quality risks. Its
+     findings are answered before launch.
+  The manager checks all four before approving a launch.
 
 ## Setup and tests
 
