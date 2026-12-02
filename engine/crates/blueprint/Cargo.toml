@@ -12,10 +12,16 @@ arena = { path = "../arena" }
 cfr = { path = "../cfr" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
+# Strategy files memory-mapped to play (src/probs.rs).
+memmap2 = "0.9"
 nlhe = { path = "../nlhe", features = ["eval"] }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# F_NOCACHE for the checksum read of a mapped file (src/probs.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
 
 [[bin]]
 name = "blueprint"
@@ -23,3 +29,5 @@ path = "src/bin/blueprint.rs"
 
 [dev-dependencies]
 eval = { path = "../eval" }
+# examples/play_bench.rs: --evict (posix_fadvise) for a cold start on Linux.
+libc = "0.2"

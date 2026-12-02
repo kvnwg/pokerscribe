@@ -23,7 +23,7 @@ use search::real::rebuild;
 use search::runs::{head_to_head, Side};
 use search::solve::{live_combos, solve_street_values, solve_street_values_with, Inputs};
 use search::street::{Kind, StreetTree};
-use search::{LeafSource, SearchAgent, Settings};
+use search::{valuedata, LeafSource, SearchAgent, Settings};
 
 /// The 169 starting hands, then the category of the best hand (9 buckets a street).
 #[derive(Clone, Copy, Debug, Default)]
@@ -697,6 +697,63 @@ fn the_agent_with_a_network_at_the_flops_leaves_plays_legal_actions() {
 /// same; with the harvest off the match is the same match; each record rebuilds to the
 /// start of the turn with its pot and stacks, its ranges are 0 to 1 with a largest of 1 and
 /// nothing on the flop's cards, and the record file reads back and refuses damage.
+/// A harvest chunk (`valuedata::harvest_chunk`, written as the data job writes it) is the
+/// same bytes whatever the block and the threads: one deal a block on 3 threads (the job's
+/// `HARVEST_BLOCK`, every thread working) as one block of 32 on 1 thread (the job before
+/// 2 Dec 2026, when S's single-threaded search kept a 250-deal chunk on 8 threads). The
+/// match plays the same hands; its sums agree to 1e-9.
+#[test]
+fn a_harvest_chunk_is_the_same_bytes_whatever_the_block_and_the_threads() {
+    let bp = blueprint();
+    let leaf = Arc::new(tables(&bp, 20_000));
+    let settings = Settings {
+        flop_parallel: false,
+        ..fast()
+    };
+    assert_eq!(valuedata::HARVEST_BLOCK, 1);
+    let dir = std::env::temp_dir().join(format!("harvest-blocks-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let chunk = |block: u64, threads: usize| {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
+        let (report, records) = pool
+            .install(|| {
+                valuedata::harvest_chunk(
+                    &bp,
+                    &leaf,
+                    &settings,
+                    20,
+                    5_211_007,
+                    block,
+                    5211,
+                    harvest::SET_TRAIN,
+                )
+            })
+            .expect("the chunk plays");
+        assert_eq!(report.timing.threads, threads);
+        let path = dir.join(format!("block-{block}-threads-{threads}.pbs"));
+        harvest::write_file(&path, &records).unwrap();
+        (report, std::fs::read(&path).unwrap(), records)
+    };
+    let (before, bytes, records) = chunk(32, 1);
+    assert!(!records.is_empty(), "the chunk kept no state");
+    assert!(records
+        .iter()
+        .all(|r| r.origin == 5211 && r.set == harvest::SET_TRAIN));
+    for (block, threads) in [(1, 3), (1, 1), (7, 2), (32, 3)] {
+        let (report, b, _) = chunk(block, threads);
+        assert_eq!(b, bytes, "block {block}, {threads} threads: other bytes");
+        assert_eq!(report.hands, before.hands);
+        for (x, y) in report.results.iter().zip(&before.results) {
+            assert_eq!((x.hands, x.illegal_actions), (y.hands, y.illegal_actions));
+            assert!((x.bb_per_100 - y.bb_per_100).abs() <= 1e-9 * (1.0 + y.bb_per_100.abs()));
+        }
+    }
+    std::fs::remove_dir_all(&dir).ok();
+}
+
 #[test]
 fn the_harvest_is_the_same_on_any_threads_changes_nothing_and_rebuilds() {
     let bp = blueprint();

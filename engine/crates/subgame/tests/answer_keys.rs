@@ -21,9 +21,17 @@ use subgame::expected::check_expected;
 use subgame::exploit::{exploitability, strategy_value};
 use subgame::result::{checks, encode, records, strategy_from_records, SolveInfo};
 use subgame::{
-    solve, Action, Exploitability, Game, NodeKind, ResultFile, Solution, SolveConfig, Spot,
-    Strategy, IP, OOP,
+    solve, Action, Exploitability, Game, Method, NodeKind, Precision, ResultFile, Solution,
+    SolveConfig, Spot, Strategy, IP, OOP,
 };
+
+/// The update rules that are switches, off by default (A3(b), `docs/research/IDEAS.md`).
+/// Each must pass the same gate as the default.
+const OTHER_METHODS: [(&str, Method); 3] = [
+    ("dcfr+", Method::DCFR_PLUS),
+    ("pcfr+", Method::PCFR_PLUS),
+    ("pdcfr+", Method::PDCFR_PLUS),
+];
 
 /// The gates of the task: exploitability under 0.5% of the pot, each player's value within
 /// 0.5% of the pot of TexasSolver's, river p95 under 400 ms at a 0.5% target.
@@ -127,6 +135,8 @@ fn config(target: f64, threads: usize) -> SolveConfig {
         max_iterations: Some(20_000),
         time_ms: None,
         threads,
+        method: Default::default(),
+        precision: Default::default(),
     }
 }
 
@@ -431,6 +441,27 @@ fn river_spots_solve_under_half_a_percent_with_texassolvers_values() {
     }
 }
 
+/// The same gate for the other update rules: exploitability under 0.5% of the pot and each
+/// player's value within 0.5% of the pot of TexasSolver's at the default target, on the 30
+/// river spots.
+#[test]
+fn every_method_passes_the_gate_on_the_river() {
+    for (name, method) in OTHER_METHODS {
+        for id in spot_ids("river") {
+            let game = load_game(&id);
+            let solution = solve(
+                &game,
+                &SolveConfig {
+                    method,
+                    ..config(DEFAULT_TARGET, 1)
+                },
+            );
+            assert!(solution.converged, "{name} {id}");
+            check_against_key(&game, &solution);
+        }
+    }
+}
+
 /// `tests/fixtures/phase2_values.json` is what the Phase 2 solver (`app/solver`) wins on the
 /// 30 river spots, solved to 0.1% of the pot (`tests/fixtures/make_phase2_values.py`). At
 /// the same target both are within 0.2% of the pot of the game's value, so they can't be
@@ -498,6 +529,8 @@ fn a_solve_repeats_exactly_and_stops_on_each_limit() {
         max_iterations: Some(40),
         time_ms: None,
         threads: 1,
+        method: Default::default(),
+        precision: Default::default(),
     };
     let (a, b) = (solve(&game, &fixed), solve(&game, &fixed));
     assert_eq!(a.iterations, 40);
@@ -528,6 +561,8 @@ fn a_solve_repeats_exactly_and_stops_on_each_limit() {
             max_iterations: None,
             time_ms: Some(20.0),
             threads: 1,
+            method: Default::default(),
+            precision: Default::default(),
         },
     );
     assert!(
@@ -574,6 +609,77 @@ fn turn_spots_solve_under_half_a_percent_with_texassolvers_values() {
     }
 }
 
+/// The same for the 10 turn spots, and each rule gives the same answer on one thread and
+/// on several.
+#[test]
+#[cfg_attr(debug_assertions, ignore = "slow in a debug build: run with --release")]
+fn every_method_passes_the_gate_on_the_turn_on_any_threads() {
+    for (name, method) in OTHER_METHODS {
+        for id in spot_ids("turn") {
+            let game = load_game(&id);
+            let solution = solve(
+                &game,
+                &SolveConfig {
+                    method,
+                    ..config(DEFAULT_TARGET, threads())
+                },
+            );
+            assert!(solution.converged, "{name} {id}");
+            check_against_key(&game, &solution);
+        }
+        let game = load_game("t05");
+        let fixed = |threads| SolveConfig {
+            target_exploitability: 0.0,
+            max_iterations: Some(30),
+            time_ms: None,
+            threads,
+            method,
+            precision: Default::default(),
+        };
+        let (one, many) = (solve(&game, &fixed(1)), solve(&game, &fixed(4)));
+        assert_eq!(one.strategy, many.strategy, "{name}");
+        assert_eq!(one.exploitability, many.exploitability, "{name}");
+    }
+}
+
+/// f32 storage (A3(a), a switch, off by default) passes the same gate as the default on
+/// all 40 spots, with the default rule and with DCFR+, and gives the same answer on one
+/// thread and on several.
+#[test]
+#[cfg_attr(debug_assertions, ignore = "slow in a debug build: run with --release")]
+fn f32_storage_passes_the_gate_on_any_threads() {
+    for method in [Method::DCFR, Method::DCFR_PLUS] {
+        for street in ["river", "turn"] {
+            for id in spot_ids(street) {
+                let game = load_game(&id);
+                let threads = if street == "turn" { threads() } else { 1 };
+                let solution = solve(
+                    &game,
+                    &SolveConfig {
+                        method,
+                        precision: Precision::F32,
+                        ..config(DEFAULT_TARGET, threads)
+                    },
+                );
+                assert!(solution.converged, "{method:?} {id}");
+                check_against_key(&game, &solution);
+            }
+        }
+        let game = load_game("t05");
+        let fixed = |threads| SolveConfig {
+            target_exploitability: 0.0,
+            max_iterations: Some(30),
+            time_ms: None,
+            threads,
+            method,
+            precision: Precision::F32,
+        };
+        let (one, many) = (solve(&game, &fixed(1)), solve(&game, &fixed(4)));
+        assert_eq!(one.strategy, many.strategy, "{method:?}");
+        assert_eq!(one.exploitability, many.exploitability, "{method:?}");
+    }
+}
+
 /// TexasSolver's turn answers by our exact measure, next to its own number. Ours is higher
 /// on every spot, by up to half a percent of the pot, and the reason is known: redoing
 /// TexasSolver's arithmetic on our tree (`texassolver_arithmetic`) gives its number to the
@@ -615,6 +721,8 @@ fn a_turn_solve_is_the_same_on_one_thread_and_on_many() {
         max_iterations: Some(30),
         time_ms: None,
         threads,
+        method: Default::default(),
+        precision: Default::default(),
     };
     let (one, many) = (solve(&game, &fixed(1)), solve(&game, &fixed(4)));
     assert_eq!(one.strategy, many.strategy);

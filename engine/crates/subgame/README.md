@@ -38,6 +38,7 @@ cargo build --release -p subgame
 ```
 subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2]
               [--max-iterations N] [--time-ms N] [--threads N] [--rake PCT[,CAP]]
+              [--method dcfr] [--precision f64]
 ```
 
 | Option | Meaning | Default |
@@ -49,6 +50,8 @@ subgame-solve <spot.json> [--out result.json] [--target-exploitability 0.2]
 | `--time-ms N` | Stop when the next iteration and the last check would not fit in N ms. | no limit |
 | `--threads N` | Threads for the river cards of a turn spot. River spots always use 1. | every core |
 | `--rake PCT[,CAP]` | A raked game (Phase 10): PCT percent of the called pot, at most CAP chips of the spot. The target is then read as half the NashConv. See "Rake". | none |
+| `--method NAME` | The update rule: `dcfr`, or, off until judged, `dcfr+`, `pcfr+` or `pdcfr+` ("How it works", Update rules). Parameters replace the named rule's: `dcfr+:alpha=2,gamma=3`. | `dcfr` |
+| `--precision f64\|f32` | How regrets and strategy sums are stored. `f32`, off until judged, halves that memory ("How it works", Storage). The arithmetic is f64 either way. | `f64` |
 
 - The solve stops at the first limit it reaches. At least one iteration always runs.
 - The RESULT is plain JSON Lines: the header, then one line per decision node in the order of
@@ -338,7 +341,8 @@ nodes) solves to 0.5% in 2.0 s on 4 threads (one run, 26 Nov 2026).
    with that version of `app/solver` and came out the same, byte for byte.
 
 6. **Not done.** Suit isomorphism (optional in the brief). Writing gzip (`--out x.jsonl.gz`
-   is refused with a message). Single precision and SIMD: everything is `f64`.
+   is refused with a message). Hand-written SIMD: the loops are left to the compiler
+   ("How it works", Storage).
 
 ## How it works
 
@@ -347,7 +351,7 @@ nodes) solves to 0.5% in 2.0 s on 4 threads (one run, 26 Nov 2026).
 | `src/spot.rs` | Reads and checks a SPOT. Ranges keep the file's order. `spot_sha256` as `spots.spot_hash`. |
 | `src/tree.rs` | The betting tree. One street follows `app/solver/tree.py` line by line: the same sizes, caps, min-raise rule, rounding and order. A turn spot gets a chance node after every way the turn ends without a fold, with one branch per card left (2c 2d 2h 2s 3c ... As): a river street with pot `pot + 2 * called` and stack `stack - called`, or a plain showdown when the turn call was all in. |
 | `src/game.rs` | Ranges as combo weight vectors, and the value of every end of the hand. |
-| `src/cfr.rs` | Discounted CFR and `solve`. |
+| `src/cfr.rs` | Discounted CFR (and the other update rules) and `solve`. |
 | `src/exploit.rs` | Exact best response, strategy values, exploitability. |
 | `src/result.rs` | Writes a RESULT, reads one (plain or gzipped) as a strategy on our tree, and works out the header's `checks`. |
 | `src/expected.rs` | The expected checks, with a small pattern matcher for node keys (no `regex` crate). |
@@ -363,8 +367,36 @@ nodes) solves to 0.5% in 2.0 s on 4 threads (one run, 26 Nov 2026).
   combo beats and strongest first for the reach it loses to, keeping the same per-card sums
   for the combos passed so far. O(n log n) to set up, O(n) per showdown per iteration.
 - **Discounted CFR.** Alpha 1.5, beta 0, gamma 2, players updated in turn, the average
-  strategy returned: as `app/solver/cfr.py`. Regrets and strategy sums are stored
-  `[node][combo][action]`. One update of a player is one walk of the tree for all its combos.
+  strategy returned: as `app/solver/cfr.py`. The default, and the rule of every answer above. One update of a player is one walk of the tree for
+  all its combos.
+- **Update rules** (A3(b) of `docs/research/IDEAS.md`; `SolveConfig::method`, `--method`,
+  and the search's `--method`). Switches, off by default, measured in
+  `docs/research/experiments.md`, "A3(b)". Each is a `Method`: a discount of old positive
+  regrets (`alpha`), of negative ones (`beta`), the weight `t^gamma` of iteration `t` in the
+  average, regrets floored at 0 (`floor`, as CFR+), and predictive regret matching
+  (`predictive`: the strategy played is regret matching on the regrets plus the last
+  iteration's instantaneous regrets).
+
+  | Name | Rule | alpha | beta | gamma | floor | predictive |
+  | --- | --- | ---: | ---: | ---: | --- | --- |
+  | `dcfr` | Discounted CFR (Brown and Sandholm 2019) | 1.5 | 0 | 2 | no | no |
+  | `dcfr+` | DCFR+ (Xu et al., AutoCFR 2022) | 1.5 | | 4 | yes | no |
+  | `pcfr+` | Predictive CFR+ (Farina, Kroer and Sandholm 2021) | none | | 2 | yes | yes |
+  | `pdcfr+` | PDCFR+ (Xu et al. 2024) | 2.3 | | 5 | yes | yes |
+
+  The default is the solver as it was, bit for bit: the 40 answer-key solves give the same
+  fingerprints as before (`examples/methods.rs`; `docs/research/experiments.md`, "A3(b)"). The
+  exploitability stop, and so the target, is the same for every rule.
+- **Storage** (A3(a) of `docs/research/IDEAS.md`). Each decision node keeps its regrets and
+  strategy sums (and a predictive rule's prediction) laid out `[action][combo]`, as are the
+  walk's strategies and action values, so the loops over a node's combos run over contiguous
+  memory and the compiler vectorizes them. The answers are the same, bit for bit, as with the
+  `[combo][action]` layout before (the same additions in the same order). They are stored as
+  f64 by default; `SolveConfig::precision`, `--precision f32` and the search's `--precision
+  f32` store them as f32 (read into f64, computed in f64, rounded once when written back),
+  which halves the memory each iteration walks over. A switch, off by default: f32 changes
+  the answers a little, so it is judged as any change of play is (`docs/research/
+  experiments.md`, "A3(a)"). The exploitability is computed in f64 either way.
 - **Stopping.** Exploitability is checked at iteration 8 and then every `max(4, t / 8)`
   iterations. The final number is always the exact exploitability of the strategy returned.
 - **Turn.** A chance node deals every card left. For each card the opponent's combos that

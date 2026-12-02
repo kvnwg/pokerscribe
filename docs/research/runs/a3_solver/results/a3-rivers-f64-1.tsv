@@ -1,0 +1,13 @@
+spot	method	iterations	ms	exploitability_pct	nashconv_pct	converged	exact_iterations	fingerprint
+r01	dcfr	173	154.0	0.4375	0.8751	true		fa1387c434f3716a
+r01	dcfr+	154	135.3	0.4840	0.9681	true		dcbc87c188ed9616
+r01	pcfr+	390	282.4	0.4994	0.9989	true		db019c113a1ac1c2
+r01	pdcfr+	309	235.7	0.4437	0.8874	true		5f4d3c39ba421c84
+r01	dcfr	137	94.1	0.4110	0.8219	true		5145f6a7158c752c
+r01	dcfr+	97	67.3	0.4881	0.9762	true		7f738f4bfabcdd74
+r01	pcfr+	218	149.9	0.4442	0.8884	true		09724cffa5135185
+r01	pdcfr+	173	118.7	0.4943	0.9887	true		6dd62ee59199a6d2
+r01	dcfr	78	35.7	0.4594	0.9188	true		c9e24447b32b5567
+r01	dcfr+	78	36.6	0.4929	0.9858	true		36f03b6b909d44f7
+r01	pcfr+	154	72.1	0.4761	0.9522	true		d3f3fc4e74841eb2
+r01	pdcfr+	137	59.4	0.4693	0.9386	true		2d11be8d2dbd4897

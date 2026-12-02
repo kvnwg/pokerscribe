@@ -1,0 +1,1 @@
+{"bb_per_100": 17.3405, "big_blind_bb_per_100": 14.894, "button_bb_per_100": 19.787, "command": "lbr", "deals_file": null, "extra": {"decisions": 3896, "iterations": 3000000, "off_tree_share": 0.002053388090349076, "small_bets": "smallest"}, "hands": 2000, "seed": 5, "setting": "fcpa, rounds 1-4", "stack_bb": 20, "std_err": 13.847938572670731}
