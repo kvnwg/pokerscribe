@@ -15,7 +15,13 @@
 //!   `minraise`, `random`) by default. Never a held-out or development table.
 //! - **Only spots a reference can solve**: two players in the hand when the turn or the river
 //!   started, or two or three on the river (`crate::reference`).
+//! - **For the menu error** (`crate::menu`): with `sample` set, one in `sample` of the
+//!   blueprint's other turn and river decisions on its tree is kept too ([`Class::OnTree`]),
+//!   and every bot action before the turn is tallied against the blueprint's menu there
+//!   ([`MenuTally`]): on it, off it (with how far from the nearest menu size), or where the
+//!   abstract game no longer follows the hand.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use abstract_game::{table_root_with_ante, Bucketer};
@@ -37,6 +43,9 @@ pub struct Harvest {
     pub hands: u64,
     /// The first hand (so a harvest can be split and run again in parts).
     pub first: u64,
+    /// Keep one in this many of the blueprint's other turn and river decisions on its tree
+    /// ([`Class::OnTree`]); 0 keeps none.
+    pub sample: u64,
 }
 
 impl Default for Harvest {
@@ -47,6 +56,7 @@ impl Default for Harvest {
             seed: 1,
             hands: 1000,
             first: 0,
+            sample: 0,
         }
     }
 }
@@ -57,12 +67,117 @@ pub struct Counts {
     pub hands: u64,
     /// The blueprint's decisions on the turn and the river.
     pub late_decisions: u64,
-    /// Of them, by class: candidates kept, and those no reference can solve (players).
-    pub kept: [u64; 3],
-    pub unsolvable: [u64; 3],
+    /// Of them, by class ([`Class::ALL`]'s order): candidates kept, and those no reference
+    /// can solve (players).
+    pub kept: [u64; 4],
+    pub unsolvable: [u64; 4],
     /// Candidates dropped because a range came out empty (a move no hand of the
     /// strategy plays; should not happen).
     pub empty_range: u64,
+    /// The bots' actions before the turn against the blueprint's menu, by kind and size.
+    pub menu: BTreeMap<String, MenuTally>,
+}
+
+/// Bot actions of one kind and size against the blueprint's menu at the moment they were
+/// taken (`TableBlueprint::menu_at`).
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct MenuTally {
+    pub count: u64,
+    /// Not one of the menu's actions: a passive action the menu lacks, or a raise further
+    /// than the reading's tolerance (`search::street::tolerance`, 1% of the pot after
+    /// calling) from every raise of the menu.
+    pub off: u64,
+    /// Where the abstract game no longer followed the hand (no menu to compare with).
+    pub untracked: u64,
+    /// Over the raises off the menu: the sum of the distance to the nearest raise of the
+    /// menu (none when the menu has no raise), in the size's own unit (big blinds for an open, times the bet faced for a
+    /// re-raise before the flop, a share of the pot after calling on the flop).
+    pub distance: f64,
+}
+
+/// The kind and size of a bot's action before the turn, as tallied: `preflop limp`,
+/// `preflop open 2.5bb`, `preflop raise 3x`, `flop bet 0.75`, `flop raise 1.0`, `... all-in`;
+/// passive actions other than a limp are not tallied. Also the unit sizes are measured in.
+fn menu_kind(state: &State, action: Action) -> Option<(String, f64)> {
+    let street = state.street();
+    let seat = state.current_player()?;
+    let bb = state.big_blind() as f64;
+    let to_call = state.max_bet() - state.bets()[seat];
+    let after_call = (state.pot() + to_call) as f64;
+    let raised_before = state
+        .history()
+        .iter()
+        .any(|m| m.street == street && matches!(m.action, Action::RaiseTo(_)));
+    let all_in = state.legal_actions().raise.map(|r| r.max_to);
+    match (street, action) {
+        (Street::Preflop, Action::Call) if !raised_before => Some(("preflop limp".into(), bb)),
+        (Street::Preflop, Action::RaiseTo(to)) if Some(to) == all_in => {
+            Some(("preflop all-in".into(), bb))
+        }
+        (Street::Preflop, Action::RaiseTo(to)) if !raised_before => {
+            let x = (to as f64 / bb * 2.0).round() / 2.0;
+            Some((format!("preflop open {x}bb"), bb))
+        }
+        (Street::Preflop, Action::RaiseTo(to)) => {
+            let faced = state.max_bet() as f64;
+            let x = (to as f64 / faced * 4.0).round() / 4.0;
+            Some((format!("preflop raise {x}x"), faced))
+        }
+        (Street::Flop, Action::RaiseTo(to)) => {
+            let kind = if state.max_bet() > 0 { "raise" } else { "bet" };
+            if Some(to) == all_in {
+                return Some((format!("flop {kind} all-in"), after_call));
+            }
+            let share = (to - state.max_bet()) as f64 / after_call;
+            let x = (share * 20.0).round() / 20.0;
+            Some((format!("flop {kind} {x:.2}"), after_call))
+        }
+        _ => None,
+    }
+}
+
+/// Tallies a bot's `action` at `state` against the blueprint's menu there.
+fn tally<B: Bucketer + Sync>(
+    agent: &TableBlueprint<B>,
+    state: &State,
+    action: Action,
+    out: &mut BTreeMap<String, MenuTally>,
+) {
+    if state.street() > Street::Flop {
+        return;
+    }
+    let Some((kind, unit)) = menu_kind(state, action) else {
+        return;
+    };
+    let t = out.entry(kind).or_default();
+    t.count += 1;
+    let Some(menu) = agent.menu_at(&PublicState::new(state)) else {
+        t.untracked += 1;
+        return;
+    };
+    if menu.contains(&action) {
+        return;
+    }
+    let Action::RaiseTo(to) = action else {
+        t.off += 1;
+        return;
+    };
+    let nearest = menu
+        .iter()
+        .filter_map(|a| match a {
+            Action::RaiseTo(x) => Some(x.abs_diff(to)),
+            _ => None,
+        })
+        .min();
+    match nearest {
+        // As the reading takes it: the same raise when within its tolerance.
+        Some(d) if d <= search::street::tolerance(state) => {}
+        Some(d) => {
+            t.off += 1;
+            t.distance += d as f64 / unit;
+        }
+        None => t.off += 1,
+    }
 }
 
 /// The seat of the blueprint in hand `hand`, and the button: the blueprint takes every
@@ -170,7 +285,9 @@ pub fn harvest<B: Bucketer + Sync>(
             let public = PublicState::new(&state);
             if seat == me && state.street() >= Street::Turn {
                 counts.late_decisions += 1;
-                if let Some(class) = classify(agent, &root, &state, &states) {
+                let sampled = config.sample > 0
+                    && mix(hand_seed ^ (state.history().len() as u64) << 32) % config.sample == 0;
+                if let Some(class) = classify(agent, &root, &state, &states, sampled) {
                     let spot = candidate(
                         agent,
                         agent_name,
@@ -197,6 +314,9 @@ pub fn harvest<B: Bucketer + Sync>(
             players[seat].action_probs(&public, state.hole_cards(seat), &mut probs);
             let u = (rng.next_u64() >> 11) as f64 / (1u64 << 53) as f64;
             let action = draw(&probs, u);
+            if seat != me && config.sample > 0 {
+                tally(agent, &state, action, &mut counts.menu);
+            }
             states.push(state.clone());
             state.apply(action).expect("strategies play legal actions");
         }
@@ -204,12 +324,14 @@ pub fn harvest<B: Bucketer + Sync>(
     counts
 }
 
-/// The class of the blueprint's decision at `state`, if it is one of the known mistakes.
+/// The class of the blueprint's decision at `state`, if it is one of the known mistakes, or
+/// a decision on its tree when `sampled`.
 fn classify<B: Bucketer + Sync>(
     agent: &TableBlueprint<B>,
     root: &State,
     state: &State,
     states: &[State],
+    sampled: bool,
 ) -> Option<Class> {
     let public = PublicState::new(state);
     let (node, line) = agent.reading(&public);
@@ -228,6 +350,8 @@ fn classify<B: Bucketer + Sync>(
                 Some(Class::AllInRead)
             } else if r.limp.iter().any(|&x| x) {
                 Some(Class::LimpRead)
+            } else if sampled {
+                Some(Class::OnTree)
             } else {
                 None
             }
@@ -343,6 +467,9 @@ fn candidate<B: Bucketer + Sync>(
         _ => "r",
     };
     let note = note(class, state);
+    let menu = agent
+        .menu_at(&public)
+        .map(|m| m.into_iter().map(action_token).collect());
     Some(Ok(Spot {
         id: format!(
             "{}-{street}{}-{seed}-{hand}-{}",
@@ -368,6 +495,7 @@ fn candidate<B: Bucketer + Sync>(
             play,
         }),
         reference: None,
+        menu,
     }))
 }
 
@@ -381,6 +509,7 @@ fn note(class: Class, state: &State) -> String {
         Class::AllInRead => "facing a bet or raise read as the menu's all-in (not all in)",
         Class::OffTree => "off its tree facing a bet",
         Class::LimpRead => "on its tree after a limp read as an open",
+        Class::OnTree => "on its tree (sampled for the menu error)",
     };
     format!("{what}: {players} players on the {street}, {to_call} chips to call into {pot}")
 }

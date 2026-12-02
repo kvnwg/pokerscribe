@@ -5852,6 +5852,36 @@ the layout, and the 88 GB route uses the snapshot mean that failed BR6 at lab sc
 **Not run:** the lab comparison with and without limps (S1b.0 (a)): it changes the strategy, so
 it waits for Kevin's gate approval.
 
+## S0.3: the menu error, a minimal targeted analysis on a lab stand-in (2 Dec 2026)
+
+ROADMAP S0-min item 5 (`docs/research/ROADMAP.md`, S0.3; section 9, (c)(i)), for Manager Fred.
+$0, this container's 4 cores; no agent, gate or rule changed, nothing tuned. Only the training
+set's opponents (the arena's five bots, LBR6-wide-T): choosing sizes is tuning, so no
+development, sealed or out-of-distribution opponent was used. Write-up `runs/s0/menu_error.md`,
+results and logs `runs/s0/menu_error/`; code `bank::menu` and the harvest's sampling and tally
+(`engine/crates/bank`), `lbr6`'s tally by size. The lab's 16M file stands in for Mark 3 (its
+menu, `six-lean`, at 100 big blinds).
+
+**Turn and river**: the menu error at a decision is what a hand would gain with the reference's
+rich sizes there over the menu's best, weighted by the range (heads-up a lower bound on the
+equilibrium value of the sizes, an upper bound on what training would deliver); error bar twice
+the reference's value drift. One in 20 of the blueprint's on-tree decisions sampled over five
+lineups of 200,000 hands; 54 solved. Two-player: turns first to bet 0.025 ± 0.014% of the pot,
+facing a bet 0.056 ± 0.056%, rivers 0.023 ± 0.014% and 0.032 ± 0.024% (42 spots, none over 0.5%
+of the pot, the largest 0.34%); three-way rivers unsettled (12 of 12: drift 0.3% to 10.2% of the
+pot). Weighted by how often each kind comes up, about 0.04 bb/100. The gap closes with small
+first bets (a third of the pot on the turn, a quarter on the river).
+
+**Before the turn**: 74.5% of 2,032,692 bot actions were off the menu (limps a quarter of them,
+min-raises, odd opens, flop bets near the pot); LBR6-wide-T +305.5 ± 20.1 bb/100 against the
+16M file (2,000 deals), its sizes off fcpa's adding 71.3, three quarters of it before the flop
+(re-raises of 1.1 and 2 pots, min re-raises, opens to 5 and 2 big blinds). That is the
+translation's exposure (S1a) as much as the menu's.
+
+**Cost**: the 54 solves took about 14 core-hours (turns 3 to 12,567 seconds, the long tail in
+limped pots); Mark 3's 300 spots would take about 110 core-hours at these times. Next, not run:
+the same on Mark 3 (`menu_error.md`, "On Mark 3"), with a sharper three-way reference.
+
 ## S1a: off-menu raises and off the tree, parts (a) and (b) built (2 Dec 2026)
 
 ROADMAP 4.1 items 2a and 2b, for Manager Fred. $0, this container. Write-up
