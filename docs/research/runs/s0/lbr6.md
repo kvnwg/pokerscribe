@@ -76,8 +76,9 @@ players):
 | 6 | 6,220.1 | 5,938.3 ± 40.1 | 4.5% |
 
 So with every hand in every range, the independence assumption makes LBR6 expect 1 to 4.5% more
-than it gets, growing with the players (with many callers, the hands that beat LBR6 are less
-likely to be held together than independence says). Blueprint ranges are narrower and the
+than it gets, growing with the players (most likely card removal: hands drawn from one deck
+crowd each other out, so the chance that none of them beats LBR6 is below the product of the
+single chances that independence uses). Blueprint ranges are narrower and the
 effect on LBR6's choices is not measured; ROADMAP's risk line ("LBR6's independence
 approximation understates multiway exploits") stands. `tests/arena.rs` keeps the gap under 6%
 plus 3 SE with 3 to 6 players: a broken pot, side pot or tie share would miss by far more.
@@ -137,8 +138,9 @@ equity figure only, as the decider.
   Tested on `fold` (exactly +125 bb/100), `tag` (read through `act`) and `mixed` (through
   `chances_at`), three-handed: legal throughout, A6 within 3 SE of all-in equity.
 - **B0** is an arena agent in Python (`tools/b0_arena.py`, `act` only). The adapter reads it the
-  same way once the Python bindings hand a player over as an `AgentStrategy` (not built: the
-  bindings' `PythonPlayer` is not exposed to Rust crates). The cost rules out a full reading for
+  same way once the Python bindings hand a player over as an `AgentStrategy` (not built: the py
+  crate needs an entry point that gives LBR6 a Python player as an opponent's strategy). The
+  cost rules out a full reading for
   now: a question asks B0 once for each of up to 1,326 hands, at 22 to 70 ms an instruction
   (`experiments.md`, B0 in the arena), 30 to 90 s a question, and fcpa6 asks 3 to 4 questions
   a hand (the range updates included). A B0 reading needs a cache of B0's answers by public state
@@ -157,7 +159,7 @@ build. Two planted mistakes (the tie share, the side pots' weighting) were caugh
 | --- | --- | --- |
 | Exact BR agreement on small games where LBR's local choice is the true BR | `tests/exact.rs`: rivers (2 players last to act; 3 with side pots and ties; 4 facing a bet in the middle; 5 first to act) and turns checked down (2 players; 3 board by board), opponents who only fold or call facing a bet, ranges with no card in common (so independence holds) | every option's value equals brute force through the rules engine's payouts to 1e-9 of the stacks |
 | Agreement with heads-up `lbr` in two-player spots | `tests/heads_up.rs`: 300 hands each, 100bb, and 23 against 61 big blinds with a rake (5%, capped) | values to 1e-9, the same actions, ranges to 1e-12 |
-| Legality and hidden information | `tests/hidden.rs`: 40 four-player hands, wide grids, other hidden cards and other future boards; every arena test counts illegal actions | the same decisions, values and ranges bit for bit; LBR6's illegal actions 0 everywhere |
+| Legality and hidden information | `tests/hidden.rs`: 40 four-player hands, wide grids, other hidden cards and other future boards; LBR6 seated as an arena agent in S0-min 1's shared test (`search/tests/hidden_info.rs`, `lbr6_sees_only_its_own_cards`: fcpa6 six- and three-handed, wide-T three-handed, against card-blind opponents); every arena test counts illegal actions | the same decisions, values and ranges bit for bit; LBR6's illegal actions 0 everywhere |
 | Thread determinism | `a_match_repeats_exactly_on_any_number_of_threads` (wide grid, 3 players) | 1 and 4 threads give the same rows deal by deal |
 | Known exploitable bots lose what theory says | always fold, six-max, three-handed, heads-up | exactly +125, +100, +75 bb/100 (SE 0); wide-T +125 |
 | | always call, heads-up, LBR6 on the river (fcpa and the wide grid) | A6 equals what LBR6's values promised to 0.01 bb/100 |
@@ -190,7 +192,7 @@ sd is per deal (six hands) in bb/100, ROADMAP 3.1's unit.
 | 16M, fcpa6 | 8,000, seed 4 | +61.5 ± 4.6 (412) | +59.5 ± 3.5 (315) | -2.0 ± 3.4 | 1,160 |
 | 16M, fcpa6 | 4,000, seed 1 | +61.7 ± 6.8 (432) | +53.7 ± 4.9 (311) | -8.1 ± 4.9 | 1,123 |
 | 4M, fcpa6 | 1,000, seed 1 | +63.6 ± 15.1 (477) | +57.4 ± 12.1 (383) | -6.2 ± 9.7 | 1,116 (1 thread) |
-| 1M, fcpa6 | 8,000, seed 2 | +47.1 ± 6.4 (576) | +45.3 ± 5.2 (463) | -1.7 ± 4.8 | 962 |
+| 1M, fcpa6 | 8,000, seed 2 | +47.1 ± 6.4 (576) | +45.3 ± 5.2 (463) | -1.7 ± 4.8 | 962 (4 threads) |
 | 1M, fcpa6 | 8,000, seed 3 | +49.9 ± 6.5 (582) | +49.0 ± 5.2 (463) | -0.8 ± 4.8 | 960 |
 | 1M, fcpa6 | 8,000, seed 4 | +49.0 ± 6.4 (572) | +47.4 ± 5.0 (451) | -1.6 ± 4.8 | 994 |
 | 16M, wide-T | 100, seed 1 | +321.0 ± 88.9 (889) | +308.1 ± 58.5 (585) | -12.9 ± 52.9 | 12.9 (1 thread) |
@@ -210,7 +212,8 @@ These lab files are not that pair: with 9 buckets after the flop (a pair of twos
 of aces share one), training sharpens play inside an abstraction that can't see the cards a
 real best response sees, and BR6 measures inside the abstraction. So this doesn't show LBR6
 mis-ranks, and it doesn't show it ranks well either: the ranking of Mark 3's 16M and 1,024M
-files is the first reading of the pilot (below). BR6 on the lab files ($0, minutes) would say
+files is the first reading of the pilot (below). BR6 on the lab files ($0 here; `blueprint
+respond` opens only files with a table spec, so it needs a small change first) would say
 whether the two disagree on the lab pair.
 
 ## Speed
@@ -229,9 +232,9 @@ Four threads give 1,120 to 1,200 hands a second a thread (fcpa6), so it scales w
 hand indexer (1.3M canonical hands on the flop, 14M on the turn, 123M on the river).
 `examples/speed.rs --cost real` does that index and a read from a random table of that size
 for every lookup beside the lab's own bucket (the play stays the same bit for bit). A lookup
-then costs 86 to 138 ns (two runs) against the lab's 12 to 23; fcpa6 makes about 3,365 lookups a hand
-before the flop (the range updates), 514 on the flop, 130 on the turn and 40 on the river, and
-runs 12% slower. wide-T makes about 102,000 a hand before the flop and runs 2% slower.
+then costs 86 to 138 ns (two runs) against the lab's 12 to 23; fcpa6 makes about 3,365
+lookups a hand before the flop (the range updates), 514 on the flop, 130 on the turn and 40 on
+the river, and runs 12% slower. wide-T makes about 102,000 a hand before the flop and runs 2% slower.
 
 **Memory.** 0.37 GB resident with the lab file mapped, 0.50 GB with the stand-in tables.
 
@@ -272,11 +275,12 @@ projected speeds.
 
 **What it costs.** fcpa6 is cheap at any of these sizes: under an hour of one core even at the
 floor's speed, $0 here or on Kevin's Mac (72,000 to 129,000 hands a side at Te = 20, against
-the 230,000 a side of ROADMAP 2.2's heads-up illustration). wide-T is the cost: with
-A6 at the lab's sd and Te = 20, 12 to 25 core-hours, 3 to 6 hours of this container or about
-$0.30 to $0.60 of the 64-core machine plus its $0.60 boot; at twice the sd and Te = 10, 200 to
-415 core-hours, about $5 to $10 on the 64-core machine ($11 to $22 on all-in equity alone). Memory: Mark 3 mapped under 2 GB (A4)
-plus LBR6's 0.5 GB, so a reading fits Kevin's 8 GB Mac and this container.
+the 230,000 a side of ROADMAP 2.2's heads-up illustration). wide-T is the cost: with A6 at the
+lab's sd and Te = 20, 12 to 25 core-hours, 3 to 6 hours of this container or about $0.30 to
+$0.60 of the 64-core machine plus its $0.60 boot; at twice the sd and Te = 10, 200 to 415
+core-hours, about $5 to $10 on the 64-core machine ($11 to $22 on all-in equity alone).
+Memory: Mark 3 mapped under 2 GB (A4) plus LBR6's 0.5 GB, so a reading fits Kevin's 8 GB Mac
+and this container.
 
 **Trade-offs not taken** (safeguard 1; each would make wide-T cheaper at a cost to the bound):
 fewer preflop boards for LBR6's preflop values (300 now), the exact preflop table `lbr` builds
@@ -294,7 +298,8 @@ to the bound is unknown, so each goes to Kevin first.
    download (about 6 GB, a few dollars of egress) is asked first.
 2. **S0.2's ranking check**: LBR6 and LBR6-wide on Mark 3's 16M and 1,024M files, against
    BR6's 115.7 and 6.1 bb/100. BR6 on the lab files first ($0) says whether the lab pair's
-   reversed reading above is a disagreement between the two tools.
+   reading above (the longer-trained file read as more exploitable) is a disagreement between
+   the two tools.
 3. **B0**: a cache of B0's answers (or B0 in Rust) and the bindings' player handed to
    `AgentStrategy`, then a cost measurement on a few hundred hands.
 4. **The six-max searcher** (Phase 8b) gets read through its `Strategy` implementation once it

@@ -111,6 +111,6 @@ figure), A6, LBR6 by seat and by players who saw the flop, illegal actions (LBR6
 | --- | --- |
 | `tests/exact.rs` (6) | Every option's value equals brute force through the rules engine to 1e-9 of the stacks, where LBR6's local choice is the true best response (opponents who only fold or call, ranges that share no card): heads-up, 3 players with side pots and ties, 4 facing a bet, 5 first to act, turns checked down |
 | `tests/heads_up.rs` (2) | Heads-up LBR6 equals `lbr` to 1e-9 (values, actions, ranges), 300 hands each, deep stacks and short stacks with a rake |
-| `tests/hidden.rs` | Other hidden cards and other future boards change no decision, value or range, bit for bit |
+| `tests/hidden.rs` | Other hidden cards and other future boards change no decision, value or range, bit for bit. LBR6 as an arena agent is also in S0-min 1's shared test, `search/tests/hidden_info.rs` |
 | `tests/arena.rs` (10) | Always fold: exactly +125 (6 players), +100 (3), +75 (2), wide-T too. Always call heads-up: A6 pays what LBR6's values promised to 0.01 bb/100; 3 to 6 players: within 6% plus 3 SE (the approximation). Checking down against always call: exactly 0, never folding a free check. An overfolder: exactly +500; a 60% overfolder: what the values promised within 3 SE. Threads 1 against 4: identical deal by deal. A6 against all-in equity: no bias. Arena agents through their interface: always fold +125 exactly; `tag` and `mixed` legal, A6 agrees. LBR6-wide-H only described |
 | `src/showdown.rs` (2) | Multiway showdown sums against a direct comparison |
