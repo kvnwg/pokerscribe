@@ -129,7 +129,7 @@ jobs:
 
       # Only main saves the cache, as in rust.yml: every pull request reads what main saved.
       - name: Save the packages for the next runs
-        if: github.ref == 'refs/heads/main' && steps.apt-cache.outputs.cache-hit != 'true'
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/python-apt-cache') && steps.apt-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/apt-debs
