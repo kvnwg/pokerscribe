@@ -7,3 +7,6 @@
 {"all_variant_is_the_trainers_file":true}
 {"out":"files/dense-f4e4.bps","snapshots":[4000000, 8000000, 12000000, 16000000, 20000000, 24000000, 28000000, 32000000, 36000000, 40000000, 44000000, 48000000, 52000000, 56000000, 60000000, 64000000],"postflop_sets_changed_from_final":2383821}
 {"out":"files/dense-f8e8.bps","snapshots":[8000000, 16000000, 24000000, 32000000, 40000000, 48000000, 56000000, 64000000],"postflop_sets_changed_from_final":2553484}
+{"all_variant_is_the_trainers_file":true}
+{"out":"files/dense-f4e4u.bps","zeros_as_uniform":true,"mixed_sets":3075163,"snapshots":[4000000, 8000000, 12000000, 16000000, 20000000, 24000000, 28000000, 32000000, 36000000, 40000000, 44000000, 48000000, 52000000, 56000000, 60000000, 64000000],"postflop_sets_changed_from_final":4659463}
+{"all_variant_is_the_trainers_file":true}

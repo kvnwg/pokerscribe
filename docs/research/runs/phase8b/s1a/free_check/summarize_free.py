@@ -69,11 +69,12 @@ def per_deal(rs, k):
 pooled = {}
 for name, rs in lbr.items():
     parts = name.split("-")
-    if parts[0] != "fcpa6":
+    kind = parts[0]
+    if kind not in ("fcpa6", "widet"):
         continue
     seed, who = parts[-1], "-".join(parts[1:-1])
     for base in ("I", "A", "C"):
-        other = lbr.get(f"fcpa6-{base}-{seed}")
+        other = lbr.get(f"{kind}-{base}-{seed}")
         if other is None or base == who:
             continue
         pair = {}
@@ -82,9 +83,11 @@ for name, rs in lbr.items():
             st = stat(d)
             st["z"] = st["bb_per_100"] / st["se"] if st["se"] else None
             pair[k] = st
-            pooled.setdefault((who, base, k), []).extend(d)
+            if kind == "fcpa6":
+                pooled.setdefault((who, base, k), []).extend(d)
         pair["lbr6_wins_more_at_2_5"] = (pair["a6"]["z"] or 0) >= Z
-        out["lbr6_paired"][f"{who} minus {base}, seed {seed}"] = pair
+        label = "" if kind == "fcpa6" else "wide-T "
+        out["lbr6_paired"][f"{label}{who} minus {base}, seed {seed}"] = pair
 # Between schedules on the same deals (seed 1301905), the comparisons NO_WORSE.md cites.
 for who, base in (("var-f18e2", "var-f32e2"), ("var-all", "var-f18e2"), ("var-f32e8", "var-f32e2"),
                   ("var-f4e4", "var-f8e8"), ("var-f4e4", "var-all")):

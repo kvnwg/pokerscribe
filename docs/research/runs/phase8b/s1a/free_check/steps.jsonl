@@ -40,3 +40,23 @@
 {"step":"tables-f4e4-tags","at":"2026-12-02T14:03:03Z"}
 {"step":"tables-f4e4-lags","at":"2026-12-02T14:03:42Z"}
 {"step":"tables-f4e4-maniacs","at":"2026-12-02T14:04:43Z"}
+{"step":"tables-f4e4-fish247","at":"2026-12-02T14:07:12Z"}
+{"step":"br6-f4e4","at":"2026-12-02T14:08:56Z"}
+{"step":"br6-C","at":"2026-12-02T14:38:15Z"}
+{"part":2,"at":"2026-12-02T14:38:40Z","note":"part 1 stopped by hand at the start of br6-C, before its 6900 s limit would have cut it"}
+{"step":"br6-C","at":"2026-12-02T14:38:41Z"}
+{"step":"lbr6-widet-f4e4-1301909","at":"2026-12-02T15:08:54Z"}
+{"step":"done3","at":"2026-12-02T15:23:52Z"}
+{"step":"br6-A","at":"2026-12-02T15:29:59Z"}
+{"step":"lbr6-fcpa6-var-f4e4u-1301905","at":"2026-12-02T15:38:02Z"}
+{"step":"lbr6-fcpa6-var-f4e4u-1301906","at":"2026-12-02T15:39:25Z"}
+{"step":"br6-f4e4u","at":"2026-12-02T15:40:46Z"}
+{"step":"lbr6-widet-I-1301909","at":"2026-12-02T16:16:39Z"}
+{"step":"lbr6-widet-C-1301909","at":"2026-12-02T16:31:32Z"}
+{"part":3,"at":"2026-12-02T16:34:16Z","note":"part 2 reached its 6900 s limit during lbr6-widet-C"}
+{"step":"lbr6-widet-C-1301909","at":"2026-12-02T16:34:16Z"}
+{"step":"done4","at":"2026-12-02T16:35:02Z"}
+{"step":"br6-all","at":"2026-12-02T16:35:45Z"}
+{"step":"done","at":"2026-12-02T16:48:39Z"}
+{"step":"br6-cur","at":"2026-12-02T17:21:40Z"}
+{"step":"done5","at":"2026-12-02T17:57:35Z"}

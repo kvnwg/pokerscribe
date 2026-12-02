@@ -5849,8 +5849,8 @@ ones each declared before its reading. The first plan's candidate C (snapshots f
   16 from 4M, chosen by a rule declared before its confirmation, read +0.61 ± 2.53 against A on
   fresh deals, and the plan was revised to it.
 - **BR6** (reported; 256M iterations, 1M valuation hands): I +3.89 ± 1.19, A +5.51 ± 1.19, C
-  +43.27 ± 1.98, 16 from 4M +38.48 ± 1.87; 32 from 2M {{BR6_ALL_SHORT}}; the current strategy
-  {{BR6_CUR_SHORT}}. LBR6-wide-T: 16 from 4M minus I +22.9 ± 10.0 (z +2.30). The mean of
+  +43.27 ± 1.98, 16 from 4M +38.48 ± 1.87; 32 from 2M (the trainer's own file, I's equal to LBR6 fcpa6 and
+  the arena) +18.91 ± 1.55; the current strategy alone +494.17 ± 2.86. LBR6-wide-T minus I: C +25.3 ± 9.9 (z +2.56, it wins more), 16 from 4M +22.9 ± 10.0 (z +2.30). The mean of
   snapshots is far more exploitable on the menu than the full average, whatever the schedule.
 - Not the export's zeros: a snapshot stores zeros at a set with no positive regret, counted by
   the mean as absent instead of uniform (3.08M sets are zero in some snapshots and not
@@ -5865,9 +5865,11 @@ than the index in training at Mark 3's scale, not less (PR #132 had compared it 
 that included an export).
 
 **Lesson for the gates (coverage).** The arena among blueprint copies and the rule-bot tables
-cannot see exploitability on the menu (even the current strategy alone held its own there), and
-LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found. A change to a strategy's form (an average, a
-compression, a rounding) needs BR6 in its gate, LBR6-wide-T beside it.
+cannot see exploitability on the menu (even the current strategy alone held its own there, at
++494 bb/100 to BR6), and
+LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found, LBR6-wide-T about 25 (z +2.56). A change to a
+strategy's form (an average, a compression, a rounding) needs BR6 in its gate, LBR6-wide-T
+beside it.
 
 ## S1a: limps in the tree, built (2 Dec 2026)
 

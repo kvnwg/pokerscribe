@@ -15,13 +15,17 @@ scaled by 1/16, k10 tables) that mean is far more exploitable than the full aver
 | The first plan's schedule C (12 snapshots from 20M) | +43.27 ± 1.98 |
 | The revised schedule (16 snapshots from 4M) | +38.48 ± 1.87 |
 | The same, each all-zero snapshot counted as uniform | +37.20 ± 1.88 |
-| All 32 snapshots from 2M (the trainer's own file) | {{BR6_ALL}} |
-| The current strategy alone (one snapshot) | {{BR6_CUR}} |
+| All 32 snapshots from 2M (the trainer's own file) | +18.91 ± 1.55 |
+| The current strategy alone (one snapshot) | +494.17 ± 2.86 |
 
 (± is the valuation's SE only; the response's own training adds noise, which the control
 bounds: I and A, trained apart, read 1.6 apart.) The arena among index files and the seven
-training tables saw none of it, and LBR6 fcpa6 saw only a few bb/100 (below); LBR6-wide-T saw
-part of it (+22.9 ± 10.0 against the revised schedule, z +2.3). **So the snapshot mean fails
+training tables saw none of it, and LBR6 fcpa6 saw only a few bb/100 (below): the trainer's own
+file reads as I's equal to both (LBR6 fcpa6 -0.30 ± 2.49 against I, the arena -0.01 ± 0.59), yet
+BR6 finds 15 bb/100 more in it, and the current strategy alone held its own in the arena (+1.17 ±
+0.62) at +494 bb/100 to BR6. LBR6-wide-T saw
+most of it (against C minus against I +25.3 ± 9.9 bb/100, z +2.56, so it wins more at the 2.5
+bar; against the revised schedule +22.9 ± 10.0, z +2.30). **So the snapshot mean fails
 at lab scale, whatever schedule this run could give.** Without it, the layout saves no memory
 (the index meets only a tenth of `six-lean`'s sets), so S1a's aim, Pluribus's memory for R1's
 bigger tree, is not met by this layout as built.
@@ -51,8 +55,9 @@ average than the snapshot mean is found (a strategy question, paused under Kevin
 
 **A lesson for the gates (coverage, safeguard 3).** The arena among blueprint copies and the
 rule-bot tables cannot see exploitability on the menu: even the current strategy alone held its
-own there. LBR6 fcpa6 saw a tenth of it. A change to the strategy's form (an average, a
-compression, a rounding) needs BR6 in its gate, and LBR6-wide-T beside it.
+own there (+1.17 ± 0.62 among five I) while BR6 wins +494 bb/100 against it. LBR6 fcpa6 saw a tenth of it, LBR6-wide-T most of it (z +2.56 at 3,000 deals). A change to the
+strategy's form (an average, a compression, a rounding) needs BR6 in its gate, and LBR6-wide-T
+beside it.
 
 ## The free check (2 Dec 2026, $0, this container's 4 cores)
 
@@ -87,7 +92,7 @@ A was stopped at 12,956,388 iterations by the container's 2-hour limit on a back
 | LBR6 fcpa6, 20,000 deals a file, A6, against C minus against I | +3.99 ± 2.53 (z +1.58); repeat +6.03 ± 2.57 (z +2.35); pooled +5.01 ± 1.80 (z +2.78). Control A minus I: -0.52 ± 2.46, +1.67 ± 2.46, pooled +0.57 ± 1.74. LBR6 wins 35.7 and 39.6 against I | each reading passes (z < 2.5); systematic |
 | The seven tables, 6,000 hands a table, C against I | pooled +2.15 ± 2.40 (z +0.90); no table below z -0.22 (paired sd 491 a hand) | not powered at this size; nothing seen |
 | BR6 (reported) | I +3.89 ± 1.19, A +5.51 ± 1.19, C +43.27 ± 1.98 | reported |
-| LBR6-wide-T, 3,000 deals (reported) | I +312.1 ± 11.0 (A6); C {{WIDET_C}} | reported |
+| LBR6-wide-T, 3,000 deals (reported) | I +312.1 ± 11.0 (A6); C +337.4 ± 11.4; C minus I, paired by deal, +25.3 ± 9.9 (z +2.56) | reported (it would fail the LBR condition) |
 
 The declared stop rule (ROADMAP section 8) stops a launch when "anything systematic shows":
 LBR6's excess on both seeds, with the control flat, stopped the first plan before BR6 was read.

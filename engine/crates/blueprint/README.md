@@ -162,8 +162,8 @@ heads-up spec with `dense` is refused).
   k10 lab files, `docs/research/runs/phase8b/s1a/NO_WORSE.md`): to 64M with the cloud
   trainer's settings scaled by 1/16, BR6 won +38 to +43 bb/100 against means of 12 to 16
   snapshots, against +3.9 and +5.5 for two index runs' files. LBR6 fcpa6 saw only a few bb/100
-  of it (it mattered there that the snapshots start early), the arena among index files and
-  the training tables none. Not used for a blueprint until that is solved. A snapshot stores
+  of it (it mattered there that the snapshots start early), LBR6-wide-T most of it (+25 ± 10,
+  z +2.6), the arena among index files and the training tables none. Not used for a blueprint until that is solved. A snapshot stores
   zeros at a set with no positive regret, which the mean counts as absent rather than as the
   uniform strategy training plays there; counting them as uniform didn't change BR6.
 

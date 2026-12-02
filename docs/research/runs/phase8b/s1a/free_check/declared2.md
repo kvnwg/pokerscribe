@@ -28,3 +28,26 @@ Part 2's rule chose f4e4 (F = E = 64M on the cloud): on seed 1301906 LBR6 fcpa6 
 C's remaining readings, reported (the proposal's measure, not a verdict): the seven tables on C's
 seeds (1301910 + k, the same decks, so f4e4 and C compare paired), BR6 as declared.md's
 reading 4 (seeds 1301907, 1301908), LBR6-wide-T as reading 5 (3,000 deals, seed 1301909).
+
+## Part 4, declared 2026-12-02T15:37:09Z, after BR6 against I, C and f4e4
+
+BR6 read I +3.89 ± 1.19, C +43.27 ± 1.98, f4e4 +38.48 ± 1.87 (A not yet read). A cause in the
+export, not in the idea: a snapshot stores all zeros at a set whose regrets have no positive
+part (the export writes nothing there; play reads zeros as uniform, as regret matching plays),
+and the mean sums the stored integers, so such a snapshot counts as absent instead of as
+uniform, and the mean leans to the snapshots where the set was pure. The index file has a
+strategy at 11,756,861 sets, the dense run's at 8,858,353.
+
+Reading (post hoc, reported): f4e4u, the same 16 snapshots with every all-zero set in a
+snapshot counted as uniform (the training's current strategy there), sets all-zero in every
+snapshot left at zero (played uniformly either way). The count of sets where the two means
+differ. BR6 as reading 4 (seeds 1301907, 1301908); LBR6 fcpa6 on 1301905 and 1301906 (paired
+with part 1's files). If BR6 against f4e4u is near I's, the export's mean is to be fixed (zeros
+as uniform) before any cloud run, and the cloud's candidate is that mean.
+
+## Part 5, declared 2026-12-02T16:35:42Z, after part 4
+
+BR6 against f4e4u: +37.2 ± 1.9 (f4e4 +38.5 ± 1.9, I +3.9 ± 1.2, A +5.5 ± 1.2): the zeros
+explain nothing. Reading (post hoc, reported): BR6 as reading 4 against all (32 snapshots from
+2M, the trainer's own file and LBR6's best) and against cur (the current strategy alone), to
+see whether any schedule this run can give comes near the index, and the scale of the effect.
