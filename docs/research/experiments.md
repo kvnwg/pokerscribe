@@ -6003,7 +6003,11 @@ much preflop search recovers). **Arm P**: S with part (c)'s preflop search for p
 branch is not changed), against S at the training tables, original and twin, E1's seeds and
 hands; G(P) and R(P) by rules 1 and 2. Its preflop leaf tables for S: `search leaf --start
 flop`, 16M deals, seed 1,301,741; if the build takes more than 2 hours on the 4 cores, arm P is
-not run and only its coverage is reported. Coverage, from E1's tags for every agent: the share
+not run and only its coverage is reported. *Amended the same day, still before any evaluation
+run*: `pfsearch:` is an arena agent only (the bindings' `Strategy`, which the training tables'
+simulator asks, doesn't offer it), so arm P runs in the arena instead: S and P on E3's deals
+(seed 1,301,731), the difference with an unpaired SE; at the training tables only its coverage
+is reported. Coverage, from E1's tags for every agent: the share
 of class-A hands with a decision before the flop in a pot of two (where part (c) can act), the
 players in at the agent's first decision, and each limp's seat and the limps before it (what
 (iii) and (vi) would keep on the tree). The Mac's brief is plain Terminal commands for Kevin
