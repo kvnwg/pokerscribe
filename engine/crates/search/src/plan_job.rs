@@ -132,6 +132,9 @@ pub struct AgentPlan {
     /// isn't the default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub method: Option<String>,
+    /// `f32` for the turn and river solves' f32 storage (`subgame::Precision`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub precision: Option<String>,
 }
 
 impl AgentPlan {
@@ -151,6 +154,11 @@ impl AgentPlan {
             method: match &self.method {
                 Some(m) => subgame::Method::named(m).map_err(|e| format!("method: {e}"))?,
                 None => d.method,
+            },
+            precision: match &self.precision {
+                Some(p) => subgame::Precision::named(p)
+                    .ok_or_else(|| format!("precision {p:?}: f64 or f32"))?,
+                None => d.precision,
             },
             ..d
         })

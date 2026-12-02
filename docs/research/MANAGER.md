@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
+history belongs in `experiments.md`, not here. Updated 2 Dec 2026.
 
 ## Standing rules (Kevin)
 
@@ -13,6 +13,10 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 - Sessions are titled "Phase X - N". Model Opus 5.5, never Fable. Effort (28 Nov 2026): xhigh
   for solver and engine code and experiment design, high for normal coding, medium for write-ups,
   docs and routine checks.
+- **Before approving any paid launch** (Kevin, 1 Dec 2026, after Phase 8's G4): check the four
+  quality safeguards in `CLAUDE.md` (trade-offs listed with costs, free check against the
+  tuning tables and off-menu bets done, coverage stated, independent review for more than $10).
+  Anything missing: no launch. Anything over the 2 bb/100 line or of unknown cost: ask Kevin.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
@@ -26,7 +30,7 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Now (1 Dec 2026)
+## Now (2 Dec 2026)
 
 - **Mark names** (Kevin, 1 Dec): Mark 0 B0; Mark 1 heads-up blueprint it512M; Mark 2 heads-up
   search S; Mark 3 six-max 1,024M blueprint; Mark 4 six-max search (8b); Mark 5 value networks
@@ -37,18 +41,27 @@ history belongs in `experiments.md`, not here. Updated 1 Dec 2026.
   repeated); Phase 7 checks run ($25.64); Phase 8 calibration ($6.75, PR 74). Details in
   `experiments.md`.
 - **Phase 8 gate part 1 passed** (30 Nov, $8.05; PR 80; `runs/phase8/results/gate1/`).
-- **Phase 8 gate part 2 failed on a bug** (1 Dec, $1.79 of the $40 cap): G4 step 8,
-  `tables-8551-heldout`, `ValueError: the hand is over: nobody is to act` from
-  simulate.py's agent_decision. Machine and disk deleted; the 14 finished artifacts are in the
-  bucket and in Kevin's `~/phase8/gate2`. Phase 8 - 1 is fixing it (regression test, effect on
-  past results, whether g4 resumes). Then Kevin updates `~/pokerscribe-gate` to main and
-  relaunches with the same settings file (`cloud-phase8-gate2.env`). Mark 3 is certified only
-  when part 2 passes.
-- **Slumbot match running** (Brief 2, recover window on Kevin's Mac, 8 CPUs, cap $35): at
-  1 Dec 19:20 UTC 29,980 of 42,000 hands, $13.49, about 18 h left (about 2 Dec 13:00 UTC).
-  Then Brief 2 steps 5 and 6 and a results PR.
-- **Next on the 64-CPU slot** (Kevin, 1 Dec): the gate relaunch first, then Phase 9 Stage 1
-  ($30, approved).
+- **Phase 8 gate part 2 (G4) FAILED** (1 Dec, relaunch $2.30 after the HandOver fix, PR 85):
+  arena +2.54 ± 3.20 and +8.40 ± 3.15; held-out tables pooled -37.9 and -40.4 bb/100. Mark 3 is
+  not promoted; B0 stays. Diagnosis (PR 97): no bug. About a quarter of the loss is the lean
+  menu misreading bots' raises as all in; the rest is the strategy against bots B0 exploits.
+  Fix direction (more sizes, search, opponent model) is Kevin's call, later.
+- **Quality safeguards** (Kevin, 1 Dec, PR 108, `CLAUDE.md`): trade-offs listed with costs
+  (over 2 bb/100 or unknown goes to Kevin), a free check on the tuning tables and off-menu
+  bets before paying, coverage stated, an independent review over $10. Check before any launch.
+- **Phase 9 Stage 1 running** (p9-data, launched 1 Dec 21:13 UTC, cap $30; recover window on
+  Kevin's Mac). The harvest uses 8 of 64 cores (32-deal blocks, one-thread search), about
+  5.5 h; central end about 2 Dec 12:35 UTC, about $23. Decision point: the data job's "done";
+  over about $24.5 then, stop and train later under a small new cap. Phase 9 - 1 is making the
+  harvest block size settable.
+- **Slumbot match running** (Brief 2, recover window on Kevin's Mac, 8 CPUs, cap $35): ends
+  about 2 Dec 13:00 UTC. Then Brief 2 steps 5 and 6 and a results PR.
+- **Waiting on Kevin:** A1 release profile (CI about 4 min slower; PR 101); the $3 variance
+  check (PR 93 merged); the two Phase 8 checks (about $7.25, PR 96 merged, free version being
+  redone under the new rule); A2 sequential gates (PR 94, 8 sacrifices). The A3 $12 check is
+  dropped (it would really cost $21 to $36). Mark 4's hard 10 s limit likely rules out multiway
+  search; Phase 8b - 1 measures real-size three-way rivers at $0 before Kevin decides.
+- **Remind Kevin Thursday 3 Dec** to resubmit the C4A quota request (denied 1 Dec).
 - **GTO Wizard Benchmark** (code PR 69): after Slumbot; needs Kevin's approval of the $20 cap
   and a new key put in Secret Manager from his own Terminal (never in chat).
 - **Phase 10 approved** (1 Dec, PR 79; `runs/phase10/README.md`): builds F0 to F6 at $0, cloud

@@ -74,6 +74,7 @@ at about 2,900,000 hands a second here).
 | `--no-aivat` | Don't score with AIVAT as well. | AIVAT on |
 | `--aivat-facing NAME` | How AIVAT values a bet still to be answered: `minimum-defense`, `called` or `taken-back` (see "AIVAT"). | `minimum-defense` |
 | `--aivat-boards N` | Boards AIVAT draws for its values before the flop. | 2000 |
+| `--rows FILE`, `--rows-agent I` | Also save every hand of agent I (a row each: real chips, main score, AIVAT and AIVAT's corrections by kind) for `tools/variance.py`; see "Rows". | agent 1 |
 
 Exit code 0: played. 1: the match settings are wrong or the file can't be written. 2: the
 command line is wrong.
@@ -199,8 +200,12 @@ per seat: against a lone opponent winning 10 bb/100 it shows -2.
 
 **Seeds.** Every random number comes from the match seed: the cards of deal `d` (shuffled
 by nlhe's `Deal::from_seed`), each seat's private number for each hand, and the boards drawn
-for the all-in equity. Deals are added up in fixed blocks of 32 and the blocks merged in
-order, so the result does not depend on the number of threads, to the last bit.
+for the all-in equity. Deals are added up in fixed blocks of 32 (`block` in the config) and
+the blocks merged in order, so the result does not depend on the number of threads, to the
+last bit. A thread plays one block at a time, so a match keeps at most `deals / block`
+threads busy: agents that each play on one thread in a short match want a smaller block
+(Phase 9's harvest plays one deal a block). Another block plays the same hands; the sums
+differ only in their last bits.
 
 ## Luck reduction
 
@@ -461,7 +466,7 @@ a later build).
 | Field | What |
 | --- | --- |
 | `format` | `"pokerscribe-arena/1"` |
-| `config` | The settings: `lineup`, `stack`, `small_blind`, `big_blind`, `ante`, `deals`, `seed`, `duplicate`, `all_in_equity`, `max_runouts`, `shared_randomness`, `threads`, `aivat` (`null`, or its `boards` and `facing`); with a rake `rake` (`percent`, `cap_bb`, `no_flop_no_drop`), with per-seat stacks `stacks` (`{"seats": [...]}` or `{"drawn": [...]}`, in chips) |
+| `config` | The settings: `lineup`, `stack`, `small_blind`, `big_blind`, `ante`, `deals`, `seed`, `duplicate`, `all_in_equity`, `max_runouts`, `shared_randomness`, `threads`, `aivat` (`null`, or its `boards` and `facing`); with a rake `rake` (`percent`, `cap_bb`, `no_flop_no_drop`), with per-seat stacks `stacks` (`{"seats": [...]}` or `{"drawn": [...]}`, in chips); `block` when it isn't 32 |
 | `scoring` | The scorer's name, such as `"all-in equity (at most 10000 boards)"` |
 | `aivat_scoring` | AIVAT's settings in words, or `null` without AIVAT |
 | `agents` | The agents' names; the lineup holds indexes into this list |
@@ -481,8 +486,21 @@ Each entry of `results`:
 | `plain_se` | The SE plain play would give over the same number of hands: real chips, every hand its own sample |
 | `illegal_actions` | Illegal actions it returned |
 | `rake_paid_bb_per_100` | Only with a rake: what it paid, per seat held, in real chips |
-| `aivat` | `null` without AIVAT, otherwise: `bb_per_100` and `se` (AIVAT's figure), `minus_main` and `minus_main_se` (AIVAT minus `bb_per_100` deal by deal), `se_ratio` (`se` over the main `se`), `corrected_decisions`, `unknown_decisions`, `unexplained_decisions` (its decisions corrected, without known chances, and with chances that can't be right) |
+| `aivat` | `null` without AIVAT, otherwise: `bb_per_100` and `se` (AIVAT's figure), `minus_main` and `minus_main_se` (AIVAT minus `bb_per_100` deal by deal), `minus_actual` and `minus_actual_se` (AIVAT minus the real chips deal by deal; not in reports written before 1 Dec 2026), `se_ratio` (`se` over the main `se`), `corrected_decisions`, `unknown_decisions`, `unexplained_decisions` (its decisions corrected, without known chances, and with chances that can't be right) |
 | `by_seat` | For each seat: `seat`, `position` (`BTN`, `SB`, `BB`, `UTG`, `HJ`, `CO`; heads-up `BTN/SB` and `BB`), `hands`, `bb_per_100`, `se` |
+
+## Rows
+
+`run_match_rows(&config, &agents, agent)` plays the match as `run_match` does (the same report)
+and also returns one `HandRow` per hand for one agent, in deal and rotation order: `deal`,
+`rotation`, `actual` (real chips), `main` (the main scorer), `aivat`, and `parts`, AIVAT's
+corrections by kind (`PART_NAMES`: the deal, the flop, the turn, the river, the agent's own
+actions before and after the flop, the others' before and after), so that `aivat` is `actual`
+minus the sum of `parts`. With several seats the agent's seats are added up. `save_rows` writes
+them: one line of JSON (the caller's header plus `fields` and `rows`), then the numbers as
+little-endian f64, row by row. `arena --rows`, `blueprint table-match --rows` and the
+`six_max_lab` example save them; `tools/variance.py` reads them (every estimator's SE, the
+checks; `docs/research/runs/variance/README.md`).
 
 ## Test bots
 
@@ -521,6 +539,7 @@ cargo clippy -p arena --all-targets
 | `duplicate_and_all_in_equity_cut_the_standard_error` | tag-loose against tag over the same number of hands: the SE is at least 1.6 times smaller heads-up (measured 2.08) and 1.3 times at six-max (1.90), the report's own `plain_se` agrees with the plain run, and both runs measure the same win rate |
 | `all_in_equity_alone_cuts_the_standard_error_and_keeps_the_mean` | raise against random in plain play: 15% of hands adjusted, SE 32.4 to 23.6, same win rate |
 | `the_same_seed_gives_the_same_result` | Twice the same; 1, 2 and 3 threads the same to the last bit; another seed differs; a longer match starts with the same deals |
+| `the_block_size_changes_no_hand_and_the_sums_only_in_the_last_bits` | Blocks of 1, 5, 32 and 100 deals: every hand's row the same to the bit, the figures (AIVAT too) within 1e-9; for each block 1 and 3 threads the same to the bit; the default left out of the JSON, another read back; a block of 0 refused |
 | `heads_up_duplicate_plays_each_deal_twice_with_the_seats_swapped`, `six_max_duplicate_seats_b_in_every_seat_in_turn`, `any_mix_of_agents_visits_every_seat`, `plain_play_moves_the_lineup_one_seat_a_deal` | Who sat where with which cards, hand by hand |
 | `the_report_adds_up`, `the_report_saves_to_json_and_loads_back`, `bad_settings_are_refused` | Counts, seat names, seats averaging to the overall result, the JSON fields, refused settings |
 | `an_illegal_action_becomes_a_check_or_a_fold_and_is_counted`, `the_test_bots_only_make_legal_actions` | An always-illegal player scores exactly as `fold` does; the eight bots never return an illegal action, at 3 and 100 big blinds |
