@@ -388,6 +388,16 @@ Pluribus took 1 to 33 s a search on 28 cores.
   turn searched to the end of the hand doesn't fit the limit on any rung; the levers (V1, a
   leaf at the river's card as for five and six players, river sets shared across cards) are
   in that file, their costs unknown.
+- **Multiway turns stopped at the river's card, measured** (lever (2), 2 Dec 2026,
+  `runs/phase8b/turn_limited.md`; the exact walk of a depth-limited game): the same turn, its
+  leaves valued by four continuations and rollouts through a small stand-in table blueprint.
+  NashConv **in the depth-limited game** (not in the game played to the end, so the cost of
+  the leaves isn't in it) is 12.2% of the pot at 1M iterations on T1 (300 decision points, 91
+  leaves) and 5.4% on T3 (42, 10), then falls about 0.62 and 0.67 a doubling. An iteration is
+  3.7 (T1) and 4.7 (T3) times slower for the rollouts (6,547 and 10,017 a second on one
+  thread). On 30 s of 28 threads (Kevin's research benchmark of 2 Dec), 4.2% on T1 and 1.7%
+  on T3 (played to the end, 33% and 9.8%); on 8 s of 16 threads, 16% and 5.1%. Its effect on
+  strength in the full game is unmeasured; four-way turns aren't measured.
 - **Multiway flops**: not measured (the flop's rollouts through Mark 3); a flop subgame stops
   at the turn's card, so its size is near a turn's round, but every leaf is a rollout. S10's
   dry run measures them.
