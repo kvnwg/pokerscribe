@@ -21,7 +21,9 @@ fn spots() -> Vec<Spot> {
 }
 
 fn reference(spot: &Spot) -> &Reference {
-    spot.reference.as_ref().expect("a bank spot has its reference")
+    spot.reference
+        .as_ref()
+        .expect("a bank spot has its reference")
 }
 
 fn index() -> serde_json::Value {
@@ -38,16 +40,30 @@ fn every_spot_replays_to_its_decision_with_the_ranges_of_the_seats_in_the_hand()
             matches!(spot.street(), Street::Turn | Street::River),
             "{id}: a turn or river spot"
         );
-        assert_eq!(replay.at.street(), spot.street(), "{id}: the board's street");
+        assert_eq!(
+            replay.at.street(),
+            spot.street(),
+            "{id}: the board's street"
+        );
         let in_hand: Vec<usize> = (0..replay.config.num_players())
             .filter(|&s| replay.at.active_mask() & (1 << s) != 0)
             .collect();
         let with_range: Vec<usize> = spot.ranges.iter().map(|r| r.seat).collect();
-        assert_eq!(with_range, in_hand, "{id}: a range for each seat in the hand");
-        assert!(in_hand.contains(&spot.hero), "{id}: the hero is in the hand");
+        assert_eq!(
+            with_range, in_hand,
+            "{id}: a range for each seat in the hand"
+        );
+        assert!(
+            in_hand.contains(&spot.hero),
+            "{id}: the hero is in the hand"
+        );
         let board = card_mask(&parse_board(&spot.board).unwrap());
         for r in &spot.ranges {
-            assert!(!r.weights.is_empty(), "{id}: seat {}'s range is empty", r.seat);
+            assert!(
+                !r.weights.is_empty(),
+                "{id}: seat {}'s range is empty",
+                r.seat
+            );
             let mut seen = HashSet::new();
             let mut top: f64 = 0.0;
             for (h, w) in &r.weights {
@@ -62,7 +78,11 @@ fn every_spot_replays_to_its_decision_with_the_ranges_of_the_seats_in_the_hand()
                 );
                 top = top.max(*w);
             }
-            assert_eq!(top, 1.0, "{id}: seat {}'s range is scaled to a top of 1", r.seat);
+            assert_eq!(
+                top, 1.0,
+                "{id}: seat {}'s range is scaled to a top of 1",
+                r.seat
+            );
         }
     }
 }
@@ -72,7 +92,11 @@ fn references_are_consistent() {
     for spot in spots() {
         let id = &spot.id;
         let r = reference(&spot);
-        assert_eq!(r.tolerance, bank::tolerance(r.teacher_error), "{id}: the tolerance");
+        assert_eq!(
+            r.tolerance,
+            bank::tolerance(r.teacher_error),
+            "{id}: the tolerance"
+        );
         assert!(r.tolerance >= 0.005, "{id}");
         assert!(r.value_drift >= 0.0 && r.value_drift.is_finite(), "{id}");
         let k = r.actions.len();
@@ -83,7 +107,11 @@ fn references_are_consistent() {
             assert_eq!(h.q.len(), k, "{id}: {}'s values", h.hand);
             assert_eq!(h.play.len(), k, "{id}: {}'s play", h.hand);
             let s: f64 = h.play.iter().sum();
-            assert!((s - 1.0).abs() <= 1e-3, "{id}: {}'s play adds up to {s}", h.hand);
+            assert!(
+                (s - 1.0).abs() <= 1e-3,
+                "{id}: {}'s play adds up to {s}",
+                h.hand
+            );
         }
         // The reference's own play at the decision loses no more than its NashConv (both
         // a deal from the decision on; the stored values are rounded to 1e-4 bb).
@@ -93,7 +121,11 @@ fn references_are_consistent() {
             "{id}: the reference loses {own} bb at its own decision, NashConv {}",
             r.nash_conv_bb
         );
-        assert!(r.pruned >= 0.0 && r.pruned < 0.01, "{id}: {} pruned", r.pruned);
+        assert!(
+            r.pruned >= 0.0 && r.pruned < 0.01,
+            "{id}: {} pruned",
+            r.pruned
+        );
     }
 }
 
@@ -106,7 +138,11 @@ fn the_play_each_spot_was_found_with_is_a_mistake_clear_of_the_tolerance() {
     let mut per_stratum: BTreeMap<String, u64> = BTreeMap::new();
     for (spot, row) in spots.iter().zip(rows) {
         let id = &spot.id;
-        assert_eq!(row["id"].as_str().unwrap(), id, "the index is in the bank's order");
+        assert_eq!(
+            row["id"].as_str().unwrap(),
+            id,
+            "the index is in the bank's order"
+        );
         let r = reference(spot);
         let loss = recorded_loss(spot).unwrap();
         assert!(
@@ -117,7 +153,10 @@ fn the_play_each_spot_was_found_with_is_a_mistake_clear_of_the_tolerance() {
             100.0 * r.value_drift
         );
         let stored = row["recorded_loss"].as_f64().unwrap();
-        assert!((loss.share - stored).abs() <= 1e-6, "{id}: the index's loss");
+        assert!(
+            (loss.share - stored).abs() <= 1e-6,
+            "{id}: the index's loss"
+        );
         let name = format!(
             "{}:{}{}",
             spot.class.name(),
@@ -139,7 +178,10 @@ fn the_play_each_spot_was_found_with_is_a_mistake_clear_of_the_tolerance() {
             kept,
             "{name}: the index's count"
         );
-        assert!(kept <= st["quota"].as_u64().unwrap(), "{name}: over its quota");
+        assert!(
+            kept <= st["quota"].as_u64().unwrap(),
+            "{name}: over its quota"
+        );
     }
 }
 
@@ -160,7 +202,10 @@ fn calling_off_the_tree_is_scored_as_the_recorded_play() {
             recorded.share
         );
         assert!(called.over(reference(spot)), "{id}");
-        assert_eq!(called.mapped, 0.0, "{id}: a call is an action of the reference");
+        assert_eq!(
+            called.mapped, 0.0,
+            "{id}: a call is an action of the reference"
+        );
         n += 1;
     }
     assert!(n > 0, "the bank has off-tree spots");
@@ -190,7 +235,12 @@ fn solves_again(spot: &Spot, threads: usize) {
     );
     let mut again = spot.clone();
     again.reference = Some(fresh);
-    assert!(recorded_loss(&again).unwrap().over(again.reference.as_ref().unwrap()), "{id}");
+    assert!(
+        recorded_loss(&again)
+            .unwrap()
+            .over(again.reference.as_ref().unwrap()),
+        "{id}"
+    );
     println!(
         "{id}: {:.1} s, values moved {:.4}% of the pot (bound {:.4}%)",
         again.reference.as_ref().unwrap().seconds,

@@ -287,7 +287,10 @@ fn three_way_river_facing_an_all_in() {
     // each hand up to sampling noise (external sampling leaves a lone player's average
     // uniform, a fifth of the pot lost here: the reference reads its current strategy).
     let own = bank::reference_loss(&r) / r.pot_bb;
-    assert!(own < 0.002, "a lone decider's reference loses {own} of the pot");
+    assert!(
+        own < 0.002,
+        "a lone decider's reference loses {own} of the pot"
+    );
     assert!(r.teacher_error < 0.002, "teacher error {}", r.teacher_error);
 }
 

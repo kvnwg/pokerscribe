@@ -28,6 +28,7 @@
 //!   weighing every action) only scales its later regrets in an information set by a
 //!   constant, the frozen probability of its own line, which regret matching ignores.
 
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::Arc;
 
 use abstract_game::Bucketer;
@@ -171,6 +172,12 @@ pub struct MultiState {
     pub payoffs: [f64; MAX_PLAYERS],
 }
 
+/// A count every thread adds to, on a cache line of its own so the adds don't slow the reads
+/// of the data beside it.
+#[derive(Debug, Default)]
+#[repr(align(128))]
+struct Counter(AtomicU64);
+
 /// A multiway subgame ([`crate::multi::game`]).
 pub struct MultiGame<L> {
     tree: MultiTree,
@@ -186,6 +193,8 @@ pub struct MultiGame<L> {
     player_of: [usize; MAX_PLAYERS],
     later: L,
     rollout: Option<Arc<dyn Rollout>>,
+    /// The states the rollouts walked ([`MultiGame::rollout_states`]).
+    rolled: Counter,
     /// Each node's frozen strategy (an index into `frozen_probs`), or `u32::MAX`.
     frozen_at: Vec<u32>,
     /// Each frozen decision's `[combo * actions + i]`, in the node's action order.
@@ -259,6 +268,7 @@ impl<L: LaterHands> MultiGame<L> {
             player_of,
             later,
             rollout: None,
+            rolled: Counter::default(),
             frozen_at: vec![u32::MAX; nodes],
             frozen_probs: Vec::new(),
         };
@@ -279,6 +289,12 @@ impl<L: LaterHands> MultiGame<L> {
 
     pub fn has_rollout(&self) -> bool {
         self.rollout.is_some()
+    }
+
+    /// The states the rollouts from this game's leaves have walked so far
+    /// ([`Rollout::play_counted`]), whoever ran them: part of a solve's work (plan 2.3).
+    pub fn rollout_states(&self) -> u64 {
+        self.rolled.0.load(Relaxed)
     }
 
     /// The searcher's earlier decisions in the round frozen to `frozen`'s strategies (1.6).
@@ -410,7 +426,8 @@ impl<L: LaterHands> MultiGame<L> {
         }
         let deal = Deal::new(&hole[..n], board).expect("the rollout's cards are all different");
         let state = leaf.with_deal(deal).expect("a valid deal");
-        let paid = rollout.play(state, &s.choices, &mut rng);
+        let (paid, states) = rollout.play_counted(state, &s.choices, &mut rng);
+        self.rolled.0.fetch_add(states, Relaxed);
         let root = self.tree.root_committed();
         std::array::from_fn(|seat| {
             if seat < n {
@@ -439,6 +456,12 @@ impl<L: LaterHands> MultiGame<L> {
     /// The player of `seat`, if it decides somewhere.
     pub fn player_of(&self, seat: usize) -> Option<usize> {
         (self.player_of[seat] != usize::MAX).then_some(self.player_of[seat])
+    }
+
+    /// The [`LaterHands`] number of `combo` on `board` (four or five cards, none of them in
+    /// the combo): how the information sets after the root's round know the hand.
+    pub fn hand_number(&self, combo: usize, board: &[Card]) -> u32 {
+        self.later.hand_id(combo_cards(combo), board)
     }
 
     pub fn root_street(&self) -> Street {

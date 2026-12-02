@@ -98,7 +98,9 @@ fn run_harvest(a: &HashMap<String, String>) {
         .split(',')
         .map(|name| {
             if !TRAINING_BOTS.contains(&name) {
-                fail(&format!("{name:?} is not one of the training set's bots {TRAINING_BOTS:?}"));
+                fail(&format!(
+                    "{name:?} is not one of the training set's bots {TRAINING_BOTS:?}"
+                ));
             }
             let agent = arena::bots::builtin(name)
                 .unwrap_or_else(|| fail(&format!("no arena bot {name:?}")));
