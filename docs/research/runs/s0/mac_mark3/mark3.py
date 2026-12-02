@@ -20,11 +20,15 @@ Steps, in order (each says what it needs):
   split-heldout  the same on the held-out tables (reported only, never a choice)
   split-report   analyze.py, paired.py and split.py on every table run
   lbr6           LBR6 fcpa6 against the file
-  bank-harvest   the spot bank's harvest: five lineups of the training set's bots, then mix.py
+  bank-harvest   the spot bank's harvest: five lineups of the training set's bots, each trimmed at
+                 once to the candidates mix.py keeps (one lineup's file on the disk at a time)
   bank-build     the bank from the harvest (the quotas of data/spot_bank's build)
   bank-check     the file on its own bank and on the repository's (the lab stand-in's) bank
   lbr6-wide      LBR6-wide-T against the file (the longest, and optional)
-  pack           results.zip: everything but the harvest's big files and the bindings
+  pack           results.zip: everything but the harvest's files and the bindings
+
+It prints `WARNING:` lines and goes on (the Mac short of memory or disk), `STOP:` lines when it
+stops, and `DONE: STEP ...` when every step asked for has ended.
 
 Each command runs under `/usr/bin/time -l` on macOS (maximum resident set size and peak memory
 footprint), or under --cap-gb's memory cap on Linux (A4's capped.py, a cgroup v1 cap standing
@@ -73,7 +77,23 @@ def say(msg):
 
 def fail(msg):
     say("STOP: " + msg)
+    say("STOP: the run has stopped. Send the manager this log's last 25 lines; run the same command again "
+        "once it is fixed (it goes on from where it was).")
     sys.exit(2)
+
+
+def warn(msg):
+    say("WARNING: " + msg)
+
+
+# Free disk: the harvest writes one lineup's file at a time (up to about 2.5 GB, trimmed to a few MB
+# and deleted before the next), the builds and the rest about 1 GB, and macOS's swap lives on the
+# same disk.
+DISK_STOP, DISK_WARN, DISK_LINEUP = 6e9, 8e9, 4e9
+DISK_HELP = ("free some space: empty the Trash, delete what you don't need from ~/Downloads (`du -sh ~/* | sort -h"
+             " | tail` lists the largest folders), and `du -sh ~/pokerscribe/engine/target/debug`: that folder is"
+             " only a cache of test builds and can go (rm -rf ~/pokerscribe/engine/target/debug). Never delete"
+             " ~/phase8/six-lean-1, ~/abstraction or ~/mark3.")
 
 
 def parse_time_l(text):
@@ -191,6 +211,12 @@ class Runner:
         else:
             mem = ""
         say(f"    exit {code}, {rec['seconds']} s{mem}")
+        if self.mac:
+            grew = (rec.get("swap_used_max_bytes") or 0) - (rec.get("swap_used_start_bytes") or 0)
+            if grew > 2 * 2**30:
+                warn(f"swap grew by {grew / 2**30:.1f} GiB during {name}: the Mac ran short of memory (close other apps)")
+            if rec.get("memory_free_min_percent") is not None and rec["memory_free_min_percent"] < 5:
+                warn(f"free memory fell to {rec['memory_free_min_percent']}% during {name} (close other apps)")
         if code not in ok:
             tail = "".join(open(err_path, errors="replace").readlines()[-15:])
             fail(f"{name} exited with {code}; the end of {err_path}:\n{tail}")
@@ -214,12 +240,19 @@ class Runner:
         for t in ("river.abs", "turn.abs", "flop.abs"):
             p = os.path.join(k, t)
             if not os.path.isfile(p):
-                fail(f"no {t} in {k}")
+                fail(f"no {t} in {k}: the k200 tables are missing (the brief, step 2, says how to build them)")
             say(f"tables: {t} {os.path.getsize(p):,} bytes")
         free = shutil.disk_usage(self.work).free
         say(f"free disk where --work is: {free / 1e9:.1f} GB")
-        if free < 12e9:
-            fail("less than 12 GB free: the harvest writes up to about 4 GB, the rest needs a few more")
+        if free < DISK_STOP:
+            fail(f"only {free / 1e9:.1f} GB free; this needs 6 GB (8 to be comfortable): " + DISK_HELP)
+        if free < DISK_WARN:
+            warn(f"{free / 1e9:.1f} GB free: enough, but 8 GB would be comfortable")
+        try:
+            import numpy, treys  # noqa: F401  (diag.py's packages)
+        except ImportError as e:
+            fail(f"this Python lacks a package ({e}): run the steps with ~/pokerscribe/.venv/bin/python")
+        self.machine()
         if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "engine"], cwd=REPO,
                           capture_output=True, text=True).stdout.strip():
             fail("engine/ has changes: the bindings step patches it and needs it clean")
@@ -230,6 +263,22 @@ class Runner:
         self.run("check-play", [os.path.join(RELEASE, "examples", "play_bench"), "--strategy", f, "--tables", k,
                                 "--map", "on", "--hands", "200", "--seed", "1"])
         say("check: done")
+
+    def machine(self):
+        """The machine's record for the report (machine.json)."""
+        rec = {"system": platform.system(), "release": platform.release(), "machine": platform.machine(),
+               "cpus": os.cpu_count(), "python": platform.python_version()}
+        if self.mac:
+            rec["macos"] = platform.mac_ver()[0]
+            for key, name in (("hw.memsize", "memory_bytes"), ("machdep.cpu.brand_string", "cpu"),
+                              ("hw.model", "model")):
+                try:
+                    rec[name] = _sh("sysctl", "-n", key).strip()
+                except (OSError, subprocess.SubprocessError):
+                    pass
+        with open(os.path.join(self.work, "machine.json"), "w") as f:
+            json.dump(rec, f, indent=1)
+        say("machine: " + ", ".join(f"{k} {v}" for k, v in rec.items()))
 
     def bindings(self):
         for name, patches in PATCHES.items():
@@ -294,22 +343,38 @@ class Runner:
         say(open(os.path.join(root, "split.txt")).read())
 
     def bank_harvest(self):
+        """Each lineup's harvest, then at once its trim: mix.py on that file alone keeps the first 16
+        candidates of each stratum in hand order, exactly what mix.py keeps of it among the five, and
+        the full file goes. mix.py on the five trimmed files then writes the same cand.jsonl as on the
+        full ones (checked byte for byte on the stand-in's 6.9 GB harvest), with one lineup's file on
+        the disk at a time instead of all five."""
         root = os.path.join(self.work, "bank")
         os.makedirs(root, exist_ok=True)
-        files = []
+        kept = []
         for i, bots in enumerate(LINEUPS, 1):
-            out = os.path.join(root, f"L{i}.jsonl")
-            files.append(out)
-            if os.path.exists(out + ".done"):
+            out, keep = os.path.join(root, f"L{i}.jsonl"), os.path.join(root, f"L{i}.keep.jsonl")
+            kept.append(keep)
+            if os.path.exists(keep + ".done"):
                 say(f"harvest L{i}: there already")
                 continue
+            free = shutil.disk_usage(root).free
+            if free < DISK_LINEUP:
+                fail(f"only {free / 1e9:.1f} GB free before lineup {i}; a lineup's file takes up to about 2.5 GB: "
+                     + DISK_HELP)
             self.run(f"bank-harvest-L{i}", [os.path.join(RELEASE, "bank"), "harvest", "--agent", self.a.file,
                                             "--tables", self.a.tables, "--load", "map", "--hands",
                                             str(self.a.harvest_hands), "--seed", str(HARVEST_SEED - 1 + i), "--bots",
                                             bots, "--out", out])
-            open(out + ".done", "w").close()
+            size = os.path.getsize(out)
+            self.run(f"bank-trim-L{i}", [self.a.python, os.path.join(BANK_DIR, "mix.py"), keep, "16", out])
+            os.remove(out)
+            open(keep + ".done", "w").close()
+            say(f"harvest L{i}: {size / 1e9:.2f} GB harvested, {os.path.getsize(keep) / 1e6:.1f} MB kept, the rest deleted")
+            with open(os.path.join(self.work, "steps.jsonl"), "a") as f:
+                f.write(json.dumps({"step": f"bank-harvest-L{i}-size", "harvest_bytes": size,
+                                    "kept_bytes": os.path.getsize(keep)}) + "\n")
         self.run("bank-mix", [self.a.python, os.path.join(BANK_DIR, "mix.py"), os.path.join(root, "cand.jsonl"),
-                              "16"] + files)
+                              "16"] + kept)
 
     def bank_build(self):
         root = os.path.join(self.work, "bank")
@@ -334,6 +399,8 @@ class Runner:
             self.run(f"bank-check-{name}", [os.path.join(RELEASE, "bank"), "check", "--agent", self.agent(),
                                             "--tables", self.a.tables, "--load", "map", "--bank", bank], ok=(0, 1),
                      stdout_file=os.path.join(self.work, "bank", f"check-{name}.txt"))
+            last = open(os.path.join(self.work, "bank", f"check-{name}.txt")).read().strip().splitlines()
+            say(f"bank check {name}: " + (last[-1] if last else "no output"))
 
     def lbr6(self, settings, deals, seed):
         root = os.path.join(self.work, "lbr6")
@@ -345,6 +412,8 @@ class Runner:
         self.run(f"lbr6-{settings}", [os.path.join(RELEASE, "lbr6"), "--against", self.agent(), "--tables",
                                       self.a.tables, "--load", "map", "--settings", settings, "--deals", str(deals),
                                       "--seed", str(seed), "--threads", str(self.a.threads), "--out", out])
+        first = open(os.path.join(self.logs, f"lbr6-{settings}.out")).read().strip().splitlines()
+        say(f"lbr6 {settings}: " + (first[0] if first else "no output"))
 
     def pack(self):
         out = os.path.join(self.work, "results.zip")
@@ -353,10 +422,11 @@ class Runner:
                 for n in names:
                     p = os.path.join(base, n)
                     rel = os.path.relpath(p, self.work)
-                    if (rel == "results.zip" or rel.startswith("py-") or re.fullmatch(r"bank/L\d\.jsonl(\.done)?", rel)):
+                    # the bindings, and the harvest's files (cand.jsonl holds what the build used)
+                    if (rel == "results.zip" or rel.startswith("py-") or re.fullmatch(r"bank/L\d\..*", rel)):
                         continue
                     z.write(p, rel)
-        say(f"pack: {out}, {os.path.getsize(out) / 1e6:.1f} MB")
+        say(f"pack: {out}, {os.path.getsize(out) / 1e6:.1f} MB: send this file to the manager")
 
 
 STEPS = ["check", "bindings", "split-training", "split-heldout", "split-report", "lbr6", "bank-harvest",
@@ -414,6 +484,7 @@ def main():
             r.lbr6("wide-t", a.wide_deals, WIDE_SEED)
         elif s == "pack":
             r.pack()
+    say("DONE: " + " ".join(steps))
 
 
 if __name__ == "__main__":
