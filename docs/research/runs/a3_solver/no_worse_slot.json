@@ -1,0 +1,11 @@
+{
+ "a3": {"args": ["--method", "dcfr+", "--precision", "f32"],
+        "bench": {"hands": 200, "seed": 7581, "threads": 4,
+                  "expect": {"method": {"family": "dcfr+"}, "precision": "f32"}},
+        "pilot": {"deals": 2000, "seed": 6901},
+        "size": {"z": 3.34, "step": 2000, "min": 4000, "max": 30000},
+        "seed": 6910, "repeat_seed": 6950, "margin_bb_per_100": 2.0,
+        "lbr": {"hands": 1000, "chunks": 10, "z": 2.5,
+                "settings": {"fcpa14": 7300, "b56_14": 7400}},
+        "blueprint": {"deals": 2000, "seed": 6991}}
+}
