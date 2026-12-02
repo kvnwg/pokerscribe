@@ -67,9 +67,15 @@ menu, read the same way.
 | Held-out tables | four tables of rule bots, nine styles: `heldout` (an overbettor at 1.1 to 1.8 times the pot, a minbettor at a quarter to a third, a trapper, a mimic, a switcher), `regulars` (five bots at the HandHQ population's action shares), `switchers` (calling station for 30 hands, then maniac for 30, out of step), `wildcards` (five random styles from a fixed seed) | the most: 12.6% to 25.8% of the 6M file's decisions were off the tree (G4's diagnosis, table (b)), 96% to 98% of them after a raise read as all in, where it checks or calls | B0; people; bots that adapt |
 | BR6 | at each seat, a best response trained against the candidate in the other five seats (the six seats' mean), in the abstract game, on its information sets (buckets) | none: BR6 bets only menu sizes | exploitation through bets off the menu or limps, which no tool here measures for six-max (LBR is heads-up only); a lower bound on the abstract game's exploitability, not the real game's |
 
-Covered by none: B0, the six-max agent today (G4 measured the 1,024M file against it and it
-failed; the checks don't measure the candidates against B0); the tuning tables, by design (used
-only for the free small version below); people.
+**Nothing in these checks measures exploitation through bets off the menu.** The arena and
+BR6 bet only menu sizes; the held-out tables bet off the menu but don't exploit (fixed rule
+bots); no six-max tool here searches for the best way to beat a file with off-menu sizes (LBR
+is heads-up only). That is the gap G4's diagnosis found (a raise read as all in, then calling
+everything off the tree): a candidate that passes is no better covered there than the base.
+
+Covered by none either: B0, the six-max agent today (G4 measured the 1,024M file against it and
+it failed; the checks don't measure the candidates against B0); the tuning tables, by design
+(used only for the free small version below); people.
 
 ## Check 1: 4,096M and 2,048M against 1,024M
 

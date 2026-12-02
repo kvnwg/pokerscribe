@@ -2,7 +2,8 @@
 version"): the held-out tables' comparison as the job runs it (tools/compare.py's run_paired,
 duplicate deals, replays from the split, 6 replays, 100bb even stacks), but on a tuning table
 and with small files, recording for every decision of either blueprint how its abstract game
-read the hand (Strategy.reading, the G4 diagnosis's binding: g4_diagnosis/README.md).
+read the hand (Strategy.reading, the G4 diagnosis's binding, built with
+g4_diagnosis/reading_binding_after_f0.patch: g4_diagnosis/README.md).
 
 python free.py BASE CAND TABLE SEED HANDS JOBS OUTDIR
 
