@@ -636,8 +636,11 @@ measured, comes before any paid run, so that every later change is compared with
 which change helped. Two levels:
 
 - **R0, the repaired lean baseline**: Mark 3 (the 1,024M `six-lean` file) with the play-time
-  fixes below that survive their screens. No retraining, $0. Every comparison in 4.2 is measured
-  against R0.
+  fixes below that survive their screens. No retraining, $0. **Frozen and named before any
+  improvement** (the review): its file's sha256 and every setting written to
+  `runs/roadmap/r0.json` and never changed. The contributions of search, extra bet sizes and
+  better card abstraction are each measured against R0, and leave-one-out runs on the final
+  combination (2.9).
 - **R1, repaired lean retrained**: `six-lean` trained again with limps in the tree and the memory
   layout, with R0's play-time fixes. At lab scale it is candidate (a)'s cheap version in 4.2; at
   full scale it is candidate (a)'s paid run (4.3).
@@ -742,8 +745,15 @@ menu" (section 11, item 26).
 | --- | --- | --- | --- |
 | **(a) Repaired lean** (R1) | R0 is measured directly on the real file ($0). Limps and the memory layout: a lab-scale `six-lean` tree (9 to 20 buckets, so it fits this container) trained with and without limps at matched core-hours, then arena, the training tables and LBR6-wide | $0 | R0's play-time fixes: well (measured on Mark 3 itself). Limps: moderate (the lab tree has the same actions but coarse buckets) |
 | **(b) Repaired lean plus search** | The solver exists (Phase 8b). EV loss of the searcher's decisions against the blueprint's on the spot bank ($0 here); a small arena match here at a low budget (1,000 to 2,000 deals at 1 s: only effects over about 20 bb/100 show); optionally a small cloud bench (8b's C1 shape, cut down) | $0, or $5 to $10 with the bench | The bank's EV loss: moderate (it covers the spots, not their frequency; weighted by how often each stratum occurs). The small arena: direct but low power. Possibly the cheapest big gain, but its evaluation is the costliest: every hand of every gate match runs the solver (4.3) |
-| **(c) Repaired plus more bet sizes** | Three options, cheapest first: (i) the menu error on the spot bank (S0-min, item 5): what the extra sizes are worth at those spots if training reached them; (ii) short runs at matched small iteration counts on lab-bucket `six-lean`-sized trees with and without the extra sizes (here, or $2 to $5 on the cloud if the tree outgrows 15 GB); (iii) smaller games (3 players, 50bb) | $0 to $5 | (i) an upper bound, not what training delivers. (ii) biased against the bigger tree at equal small iteration counts (each information set is visited less), so compared at matched core-hours and, where possible, at matched stop-rule readings. (iii) the weakest: sizes that matter change with stacks and player count |
+| **(c) Repaired plus more bet sizes** | Three options, cheapest first: (i) the menu error on the spot bank (S0-min, item 5): what the extra sizes are worth at those spots if training reached them; (ii) short runs at equal compute on lab-bucket `six-lean`-sized trees with and without the extra sizes (here, or $2 to $5 on the cloud if the tree outgrows 15 GB); (iii) smaller games (3 players, 50bb) | $0 to $5 | (i) an upper bound, not what training delivers. (ii) at a small equal budget the bigger tree is further from converged, so the result leans against it; the stop rule's readings are reported for both. (iii) the weakest: sizes that matter change with stacks and player count |
 | **(d) Repaired plus better card abstraction** | (i) the card-bucket error on the spot bank (S0.3's measure, pulled forward from S0-later): spots solved with the k200 buckets against exact hands in the current round, multiway spots apart (trade-off T1); (ii) short runs at lab scale with multiway-aware buckets | $0 to $5 | (i) moderate, as (c)(i). (ii) weak: a lab bucket change is not k200 to finer at full scale. Phase 5 found more buckets didn't show in LBR heads-up at 20bb (established), which lowers (d)'s prior |
+
+**Equal compute** (the review): training candidates are compared at equal core-hours or dollars,
+never at equal iterations, since a richer tree costs more per iteration.
+
+**The reviewer's guess at the cheapest gains**, in order (opinion, not evidence): strategic bug
+fixes, then the existing multiway search, then wider menus, then card abstraction, then neural
+work. The comparisons test it.
 
 **The selection rule** (proposed). Each candidate's cheap result is a screen (2.3), read against
 R0 with Benjamini-Hochberg at q = 0.10. For each survivor, its expected full-scale gain (the cheap
@@ -1266,7 +1276,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T24 | Leave-one-out read on its point estimate at a pilot-sized N (2.9) | money | unknown: a component worth less than about one SE of its match can be kept or removed by chance | each component's z reported | to Kevin |
 | T25 | S0-min's minimal EV-loss analysis places S1b's sizes (menu error only, about 300 spots; preflop and flop by off-menu shares and LBR6-wide), not the full log | time | unknown: the sizes may miss where the menu loses most | the full log in S0-later, on S1b's file | to Kevin |
 | T26 | Spending on a series stops where the next doubling's expected gain per dollar falls below the bar (2.10) | money | the gains below the bar, by design (for example T3's 1 to 2 bb/100 of more training) | each scaling curve, recorded | listed (Kevin's rule) |
-| T27 | The first paid run chosen by cheap comparisons (lab runs, the bank's EV loss, small matches) rather than by full-scale tests of each candidate (4.2) | three or four full runs, about $100 to $300 | unknown: a candidate whose gain shows only at full scale can lose the comparison (bigger trees look worse at small, equal iteration counts) | each comparison's transfer note; the winner's full gate; the losers rerun against the new baseline before scaling (4.5) | to Kevin |
+| T27 | The first paid run chosen by cheap comparisons (lab runs, the bank's EV loss, small matches) rather than by full-scale tests of each candidate (4.2) | three or four full runs, about $100 to $300 | unknown: a candidate whose gain shows only at full scale can lose the comparison (a bigger tree is further from converged at a small equal budget) | each comparison's transfer note; the winner's full gate; the losers rerun against the new baseline before scaling (4.5) | to Kevin |
 | T28 | Sensitivity to stack depth and rake measured, not trained (Mark 3 and R0 at 50bb, 200bb and under K1, report only) | money, time | unknown away from 100bb and without rake; none at the table we train for | the consistency board and the K1 reports | listed (Kevin: training on them later) |
 
 ## 8. Free checks before each paid run (safeguard 2)
