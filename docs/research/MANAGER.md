@@ -63,7 +63,12 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   every command starting `cd ~/pokerscribe && `. 18 GB free disk after cleanup (2 Dec); Mark 3
   at `~/phase8/six-lean-1/strategy-1024000000.bps`. Results come back as zips.
 - **Known flake:** cfr `four_threads_converge_on_leduc` (ES linear pruning 2.82e-2 against
-  2.5e-2), offered to Kevin as a task card; never loosened. Re-run the failed job once.
+  2.5e-2). Cause: at threshold -10,000 with linear weighting ending at 400k, Leduc freezes out
+  in about 2% of runs; more iterations don't fix it. The Phase 8b worker's PR moves the case to
+  -15,000 (bound and checks kept, plus pruned_actions > 0) if 200 runs stay at 1.8e-2 or less.
+  Until it merges, re-run the failed job once.
+- **For S1a training:** the blueprint trainer prunes too (threshold -3e6 at compact_scale 100);
+  check for the same freeze-out before a paid training run.
 - **Waiting on Kevin:** #117, #119, #94 (A2). GTO Wizard Benchmark parked. Remind him Thursday
   3 Dec evening to resubmit the cloud quota request.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.
