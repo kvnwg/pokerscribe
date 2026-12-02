@@ -5,10 +5,10 @@ everything below the line as one message. It launches and watches the validation
 (about 50 minutes on a rented machine), then writes its report.
 
 **Approved** by Kevin on 2 Dec 2026, capped at $3 (an estimate of about $1.30, and room for a
-restart), relayed by Manager Fred. It launches once a slot is free, not before the Phase 7
-Slumbot machine is gone (about 13:00 UTC, 2 Dec 2026): the run needs 64 CPUs of the project's
-72-CPU quota, and Phase 9 Stage 1 (64) and the Slumbot run (8) hold them now. The check in step
-2 below stops the launch if the quota is still short.
+restart), relayed by Manager Fred. It launches when the quota check in step 2 shows room for
+its 64 vCPUs: that check decides, nothing else. Kevin's quota increase to 136 CPUs was approved
+on 2 Dec 2026 (relayed by Manager Fred), which leaves room beside Phase 9 Stage 1 (64) and the
+Phase 7 Slumbot run (8); if the check still finds less, the launch stops there.
 
 The plan is `README.md` in this folder, section 3, "The validation (pre-registered)" (its rules
 committed in 3fe7626, before any match was played); the job is `tools/variance_cloud/job.py`
@@ -115,16 +115,17 @@ fails. Shell variables don't carry over between your commands, so set `S` in eac
   `ps-six-lean-1-variance`, or anything else (a machine or disk with another name, a static IP,
   a snapshot, an image): stop and ask Kevin.
 - `python -m tools.cloud --settings "$S" check` must end with "all checks passed". It reads the
-  project's CPU quota: this machine needs 64 vCPUs, and the limit is 72. Its quota lines must
+  project's CPU quota: this machine needs 64 vCPUs, and the limit is 136 (raised from 72 on
+  2 Dec 2026). Its quota lines must
   include "CPUS_ALL_REGIONS has room for 64 vCPUs" and one of:
   - "C4A CPU quota in us-central1 has room for 64 vCPUs": the usage was read, live machines
     included, so it is enough.
   - "C4A CPU quota (CPUs per VM family) in us-central1 is N, room for 64 vCPUs if no other C4A
     machine runs (usage not read)": N must be at least 64 plus the CPUs of every live C4A
-    machine you wrote down (72 with the Slumbot machine alone; with Phase 9's machine live there
-    is no room).
+    machine you wrote down (72 with the Slumbot machine alone, 128 with Phase 9's alone, 136
+    with both).
   - Less, a FIX line on a quota, or the quota not read: stop and tell Kevin the run waits until
-    a 64-CPU slot is free (Phase 9 Stage 1 ended, or a quota increase).
+    64 vCPUs are free (the increase to 136 not in force yet, or more machines live than these).
 - `python -m tools.cloud --settings "$S" launch --dry-run` must show c4a-highcpu-64, SPOT, a
   100 GB Hyperdisk Balanced at 4,000 IOPS and 1,000 MiB/s, a build-mode bundle with
   `config/cloud.json` and its trainer files (the job's Python files from `tools/variance_cloud`
