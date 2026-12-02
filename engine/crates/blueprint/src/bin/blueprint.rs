@@ -3,7 +3,7 @@
 //! ```text
 //! blueprint train --spec FILE --dir RUN --until N [--every-minutes M] [--threads T]
 //! blueprint lbr --strategy FILE[,FILE...] [--tables DIR] [--hands N] [--seed S] [--settings LIST]
-//!               [--small-bets smallest|check-or-call]
+//!               [--small-bets smallest|check-or-call] [--map on|off]
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
 //! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
 //!                 [--huge-pages on|off]
@@ -17,7 +17,7 @@
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
 //! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
-//!                       [--shared-randomness on|off] [--out FILE]
+//!                       [--shared-randomness on|off] [--out FILE] [--rows FILE] [--map on|off]
 //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -63,6 +63,10 @@
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
 //! tables (`--tables`, or the directory the spec names).
+//!
+//! `lbr` and `table-match` take `--map on` to memory-map the strategy files instead of
+//! reading them into memory (`blueprint::Load`, IDEAS.md A4): the same play, bit for bit,
+//! in a fraction of the memory. Off by default.
 //!
 //! Every command prints one JSON object per result on standard output.
 
@@ -340,9 +344,10 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         Some(name) => SmallBets::parse(name)
             .ok_or_else(|| format!("--small-bets: smallest or check-or-call, not {name:?}"))?,
     };
+    let load = load_option(a)?;
     for (path, label) in paths.iter().zip(labels) {
         let path = PathBuf::from(path);
-        let blueprint = Blueprint::load(&path, tables.as_deref())
+        let blueprint = Blueprint::open(&path, tables.as_deref(), load)
             .map_err(|e| e.to_string())?
             .with_small_bets(small_bets);
         // LBR's table has no rake.
@@ -356,7 +361,14 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         blueprint::check_ante(blueprint.game().config().ante, 0, any_ante(a)?)
             .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
         let stack_bb = blueprint.game().config().stack / blueprint.game().config().big_blind;
-        let header = StrategyFile::load(&path).map_err(|e| e.to_string())?.header;
+        // Mapped, the header alone (the blueprint has checked the file); read, the whole file
+        // as before, so a read run's figures (its peak memory) are what they were.
+        let header = if load.is_map() {
+            StrategyFile::read_header(&path)
+        } else {
+            StrategyFile::load(&path).map(|f| f.header)
+        }
+        .map_err(|e| e.to_string())?;
         measure(
             &blueprint,
             label,
@@ -1284,6 +1296,16 @@ fn respond_value(a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// `--map on|off`: whether strategy files are memory-mapped rather than read into memory
+/// (`blueprint::Load`; off by default). The same play either way.
+fn load_option(a: &Args) -> Result<blueprint::Load, String> {
+    Ok(if on_off(a, "map", false)? {
+        blueprint::Load::Map
+    } else {
+        blueprint::Load::Read
+    })
+}
+
 /// An option that is `on` or `off` (`default` when it isn't given).
 fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
     match a.get(name) {
@@ -1317,6 +1339,7 @@ fn table_match(a: &Args) -> Result<(), String> {
     let tables = a.get("tables").map(PathBuf::from);
     let deals: u64 = a.num("deals", 10_000)?;
     let seed: u64 = a.num("seed", 1)?;
+    let load = load_option(a)?;
     let started = Instant::now();
     type Loaded = (
         PathBuf,
@@ -1342,7 +1365,7 @@ fn table_match(a: &Args) -> Result<(), String> {
                 // Nor an ante.
                 blueprint::check_ante(spec.ante, 0, any_ante(a)?)
                     .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
-                let bp = blueprint::TableBlueprint::load(path, tables.as_deref())
+                let bp = blueprint::TableBlueprint::open(path, tables.as_deref(), load)
                     .map_err(|e| format!("{}: {e}", path.display()))?;
                 loaded.push((path.clone(), Arc::new(bp), spec));
                 loaded.len() - 1
@@ -1401,13 +1424,29 @@ fn table_match(a: &Args) -> Result<(), String> {
     if on_off(a, "aivat", true)? {
         config.aivat = Some(arena::Aivat::default());
     }
-    let report = arena::run_match(&config, &agents).map_err(|e| e.to_string())?;
+    // --rows: every hand of the agent at the first place of the lineup (the one being
+    // measured), for tools/variance.py. The report is the same either way.
+    let report = match a.get("rows") {
+        None => arena::run_match(&config, &agents).map_err(|e| e.to_string())?,
+        Some(rows_path) => {
+            let (report, rows) =
+                arena::run_match_rows(&config, &agents, lineup[0]).map_err(|e| e.to_string())?;
+            let header = json!({
+                "agent": lineup[0],
+                "agents": paths,
+                "config": config,
+            });
+            arena::save_rows(Path::new(rows_path), header, &rows)
+                .map_err(|e| format!("{rows_path}: {e}"))?;
+            report
+        }
+    };
     if let Some(out) = a.get("out") {
         report
             .save(Path::new(out))
             .map_err(|e| format!("{out}: {e}"))?;
     }
-    let line = json!({
+    let mut line = json!({
         "command": "table-match",
         "strategies": paths,
         "lineup": lineup,
@@ -1418,6 +1457,11 @@ fn table_match(a: &Args) -> Result<(), String> {
         "peak_resident_bytes": peak_resident_bytes(),
         "report": report,
     });
+    if load.is_map() {
+        // Mapped files: say so, with the memory now split into private and mapped pages.
+        line["load"] = json!(load.name());
+        line["resident_now"] = json!(blueprint::resident_split());
+    }
     append(a.get("log"), &line)
 }
 
