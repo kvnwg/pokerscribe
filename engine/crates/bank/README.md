@@ -68,6 +68,22 @@ state with the hand dealt to the hero and the real board. A spot's verdict is "o
 loss is over the tolerance, and "marginal" when the loss is within twice the drift of the
 tolerance.
 
+## The menu error (S0-min item 5)
+
+`bank::menu` measures what the blueprint's bet menu costs at its own turn and river decisions
+(ROADMAP S0.3, "bet menu"). The harvest's `--sample N` keeps one in N of the blueprint's other
+decisions on its tree (class `on-tree`, not a mistake) with the real actions of its menu there;
+the reference values those actions as themselves besides the rich decision sizes above. For each
+hand, the menu error is its best value less its best value on the menu, weighted by its chance:
+what the hero would gain at that decision, against the reference's play everywhere else, if its
+menu had the reference's sizes. Heads-up it is at most the equilibrium loss of dropping those
+sizes there, and more than training would deliver with them (ROADMAP section 9, (c)(i)); its
+error bar is twice the value drift. Each hand's gap is credited to the size it would take
+instead. With `--sample` the harvest also tallies every bot action before the turn against
+the blueprint's menu (`--tally`): the share off it (further than the reading's tolerance from
+every menu size) and how far, by kind and size. `docs/research/runs/s0/menu_error.md` has the
+lab stand-in's results and the steps for Mark 3.
+
 ## The command line
 
 ```bash
@@ -83,6 +99,12 @@ target/release/bank build --candidates cand.jsonl \
 target/release/bank solve --spot ../data/spot_bank/SPOT.json   # one reference, printed
 # Score an agent on every spot (lbr6's names: blueprint:FILE, agent:tag, call, ...)
 target/release/bank check --agent blueprint:LAB16/strategy-16000000.bps
+# The menu error: sample on-tree decisions, solve some of each kind, summarize
+target/release/bank harvest --agent LAB16/strategy-16000000.bps --hands 200000 --seed 11 \
+    --sample 20 --classes on-tree --tally tally.json --out ontree.jsonl
+target/release/bank menu --candidates ontree.jsonl --per t2=40,r2=40,r3=40 --threads 4 \
+    --out menu.jsonl
+target/release/bank menu --summary menu.jsonl
 ```
 
 `harvest` takes a lab file (with its `lab.json`) or a real blueprint (with `--tables`). Its
@@ -100,6 +122,9 @@ bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mi
   TexasSolver's answers lose under the reference's NashConv plus 0.2% of the pot; on 20
   planted mistakes the loss measured with the bank's solve is within 10% of the exact loss
   (and within twice the drift); the arithmetic matches a walk of the whole tree to 1e-9.
+- `tests/menu.rs`: the menu error on a river spot: a menu size no decision size is near is
+  valued as itself, the error and its credit match the values worked out by hand, and a menu
+  with every action of the reference costs nothing.
 - `tests/bank.rs`: every stored spot replays with consistent ranges and reference, the
   recorded play is over the tolerance plus twice the drift, an agent that calls is scored as
   the recorded play on off-tree spots, the two-player river spots solve again to their values;

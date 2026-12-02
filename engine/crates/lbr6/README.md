@@ -102,7 +102,11 @@ once from every seat with the lineup rotated, all-in equity, bb/100 with the SE 
 on any number of threads. Opponents are given by place clockwise from LBR6, one for every
 place or one each. The report (JSON with `--out`) has the real chips, all-in equity (the main
 figure), A6, LBR6 by seat and by players who saw the flop, illegal actions (LBR6's are always
-0), local decisions by street and by opponents in, and hands a second per thread.
+0), local decisions by street and by opponents in, and hands a second per thread. Its
+`stats.by_size` counts the local decisions by street and the bet taken, each with the sum of
+its value and of what it added over the best of fcpa's options there (fold, check or call, pot,
+all in), in chips: where LBR6-wide's extra sizes find what fcpa doesn't (ROADMAP S0.3's menu
+error, `bank::menu`).
 `--deal-rows` saves every deal's figures as CSV.
 
 ## Tests

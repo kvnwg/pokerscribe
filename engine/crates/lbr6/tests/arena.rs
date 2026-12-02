@@ -111,6 +111,57 @@ fn always_call_pays_exactly_what_lbr6_expects_heads_up() {
             "A6 {a6:?}, promised {promised}"
         );
         assert!(report.stats.raises > 0);
+        // The decisions by bet taken: all on the river, adding up to the local decisions
+        // and to the values taken. Against a caller all in is the best bet of either grid:
+        // nothing over fcpa's options.
+        let by_size = &report.stats.by_size;
+        assert!(
+            by_size.keys().all(|k| k.starts_with("river ")),
+            "{by_size:?}"
+        );
+        let count: u64 = by_size.values().map(|g| g.count).sum();
+        assert_eq!(count, report.stats.local[3]);
+        let value: f64 = by_size.values().map(|g| g.value).sum();
+        assert!((value - report.stats.chosen_value).abs() < 1e-3 * count as f64);
+        let over: f64 = by_size.values().map(|g| g.over_fcpa).sum();
+        assert!(over.abs() < 1e-9, "{by_size:?}");
+    }
+}
+
+#[test]
+fn a_small_bluff_is_counted_over_fcpa() {
+    // Heads-up against a bot that folds to any bet of 0.15 pots or more with chance 0.6 and
+    // otherwise calls (and checks when it can). On the river the pot is 2 big blinds, so the
+    // grid's small bets (min-raise, 0.2 and 0.5 pots) are all the smallest bet, 1 big blind,
+    // labelled by the first, `min-raise`. With nothing it wins 0.6 P - 0.4 x 0.5 P = 0.4 P, a
+    // pot bet 0.2 P: LBR6 with the wide grid on the river takes it with its weakest hands, and
+    // the tally credits it with what it adds over fcpa's best option.
+    let config = Lbr6Config::local_from(&lbr6::bets_wide(), 3);
+    let overfold = Arc::new(Overfold {
+        threshold: 0.15,
+        fold: 0.6,
+    });
+    let (report, _) = play(
+        config,
+        vec![opponent("overfold 0.15", overfold)],
+        None,
+        2,
+        200,
+        0,
+        true,
+    );
+    let by_size = &report.stats.by_size;
+    let small = by_size
+        .get("river min-raise")
+        .unwrap_or_else(|| panic!("the small bet is taken: {by_size:?}"));
+    assert!(small.count > 0 && small.over_fcpa > 0.0, "{by_size:?}");
+    for (label, g) in by_size {
+        assert!(g.over_fcpa >= -1e-9, "{label}: {g:?}");
+    }
+    for label in ["river check-call", "river pot 1", "river all-in"] {
+        if let Some(g) = by_size.get(label) {
+            assert!(g.over_fcpa.abs() < 1e-9, "{label} is fcpa's own: {g:?}");
+        }
     }
 }
 
@@ -240,6 +291,14 @@ fn a_match_repeats_exactly_on_any_number_of_threads() {
     assert!(one.stats.raises > 0);
     assert_eq!(one.stats.decisions, four.stats.decisions);
     assert_eq!(one.stats.questions, four.stats.questions);
+    let counts = |r: &Lbr6Report| {
+        r.stats
+            .by_size
+            .iter()
+            .map(|(k, g)| (k.clone(), g.count))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(counts(&one), counts(&four));
 }
 
 #[test]
