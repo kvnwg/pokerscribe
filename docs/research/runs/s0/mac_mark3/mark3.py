@@ -1,10 +1,11 @@
 """Mark 3's own measurements on one machine, memory-mapped, $0 (`../MAC_MARK3.md`, the brief for
-Kevin's 8 GB Mac; run end to end in a Linux container first on a stand-in, `README.md` here).
+Kevin's 8 GB Mac, with what a Linux container measured running it end to end on a stand-in).
 
-    python docs/research/runs/s0/mac_mark3/mark3.py --file FILE --tables K200 STEP [STEP ...]
+    python docs/research/runs/s0/mac_mark3/mark3.py [--file FILE] [--tables K200] STEP [STEP ...]
 
-From the repository's root. FILE is the six-max 1,024M strategy file, K200 the bucket tables it
-was trained with. Everything goes to --work (default ~/mark3): each step's outputs, its logs in
+From the repository's root, with the project's Python (`.venv/bin/python`). FILE is the six-max
+1,024M strategy file, K200 the bucket tables it was trained with (by default where Kevin's Mac
+keeps them). Everything goes to --work (default ~/mark3): each step's outputs, its logs in
 `logs/`, and one line a command in `steps.jsonl` (seconds, exit, peak memory). A step whose
 outputs are there already is skipped, so a stopped step runs again from where it was (a table's
 run or a lineup at a time; the bank's build from its start).
@@ -18,12 +19,12 @@ Steps, in order (each says what it needs):
                  hands a table
   split-heldout  the same on the held-out tables (reported only, never a choice)
   split-report   analyze.py, paired.py and split.py on every table run
+  lbr6           LBR6 fcpa6 against the file
   bank-harvest   the spot bank's harvest: five lineups of the training set's bots, then mix.py
   bank-build     the bank from the harvest (the quotas of data/spot_bank's build)
   bank-check     the file on its own bank and on the repository's (the lab stand-in's) bank
-  lbr6           LBR6 fcpa6 against the file
-  lbr6-wide      LBR6-wide-T against the file
-  pack           results.zip: everything but the harvest's big files
+  lbr6-wide      LBR6-wide-T against the file (the longest, and optional)
+  pack           results.zip: everything but the harvest's big files and the bindings
 
 Each command runs under `/usr/bin/time -l` on macOS (maximum resident set size and peak memory
 footprint), or under --cap-gb's memory cap on Linux (A4's capped.py, a cgroup v1 cap standing
@@ -39,6 +40,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import zipfile
 
@@ -84,6 +86,55 @@ def parse_time_l(text):
     return out
 
 
+def _sh(*argv):
+    return subprocess.run(argv, capture_output=True, text=True, timeout=60).stdout
+
+
+def _pageins():
+    """vm_stat's pages read from the disk since boot, in bytes (macOS)."""
+    out = _sh("vm_stat")
+    page = re.search(r"page size of (\d+) bytes", out)
+    n = re.search(r"Pageins:\s+(\d+)", out)
+    return int(n.group(1)) * int(page.group(1)) if n and page else None
+
+
+class MacWatch:
+    """macOS, while a command runs, every 15 seconds: the most swap in use (sysctl vm.swapusage)
+    and the least free memory (memory_pressure's system-wide free percentage); and the pages read
+    from the disk over the command (vm_stat). /usr/bin/time -l measures the command's largest
+    process only, so for diag.py's workers these say how the whole Mac fared."""
+
+    def __init__(self):
+        self.swap, self.free, self.start = 0.0, None, _pageins()
+        self.done = threading.Event()
+        self.thread = threading.Thread(target=self.loop, daemon=True)
+        self.thread.start()
+
+    def sample(self):
+        try:
+            m = re.search(r"used = ([\d.]+)M", _sh("sysctl", "-n", "vm.swapusage"))
+            if m:
+                self.swap = max(self.swap, float(m.group(1)) * 2**20)
+            m = re.search(r"free percentage: (\d+)%", _sh("memory_pressure"))
+            if m:
+                self.free = int(m.group(1)) if self.free is None else min(self.free, int(m.group(1)))
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    def loop(self):
+        while True:
+            self.sample()
+            if self.done.wait(15):
+                return
+
+    def stop(self):
+        self.done.set()
+        self.thread.join()
+        end = _pageins()
+        return {"swap_used_max_bytes": int(self.swap), "memory_free_min_percent": self.free,
+                "pageins_bytes": end - self.start if end is not None and self.start is not None else None}
+
+
 class Runner:
     def __init__(self, a):
         self.a = a
@@ -104,12 +155,14 @@ class Runner:
             full = [sys.executable, CAPPED, "--limit-gb", str(self.a.cap_gb), "--out", stats_path, "--"] + full
         say(f"[{time.strftime('%H:%M:%S')}] {name}: {' '.join(argv)}")
         t0 = time.time()
+        watch = MacWatch() if self.mac else None
         with open(out_path, "w") as so, open(err_path, "w") as se:
             code = subprocess.call(full, stdout=so, stderr=se, env=dict(os.environ, **(env or {})), cwd=REPO)
         rec = {"step": name, "exit": code, "seconds": round(time.time() - t0, 1), "command": argv}
         err = open(err_path, errors="replace").read()
         if self.mac:
             rec.update(parse_time_l(err))
+            rec.update(watch.stop())
         elif self.a.cap_gb and os.path.exists(stats_path):
             st = json.loads(open(stats_path).read())
             code = rec["exit"] = st["exit"]  # capped.py itself exits 0 or 1
@@ -117,8 +170,16 @@ class Runner:
                                             "oom_kills", "limit_bytes") if k in st})
         with open(os.path.join(self.work, "steps.jsonl"), "a") as f:
             f.write(json.dumps(rec) + "\n")
-        mem = rec.get("peak_footprint_bytes", rec.get("peak_private_bytes"))
-        say(f"    exit {code}, {rec['seconds']} s" + (f", peak memory {mem / 2**30:.2f} GiB" if mem else ""))
+        gib = lambda k: f"{rec[k] / 2**30:.2f} GiB" if rec.get(k) is not None else "?"
+        if self.mac:
+            mem = (f", peak footprint {gib('peak_footprint_bytes')} (its largest process), swap up to "
+                   f"{gib('swap_used_max_bytes')}, free memory down to {rec.get('memory_free_min_percent')}%")
+        elif "cgroup_peak_bytes" in rec:
+            mem = (f", cgroup peak {gib('cgroup_peak_bytes')} (every process, file pages included), "
+                   f"private {gib('peak_private_bytes')} (the command's own process), oom kills {rec.get('oom_kills')}")
+        else:
+            mem = ""
+        say(f"    exit {code}, {rec['seconds']} s{mem}")
         if code not in ok:
             tail = "".join(open(err_path, errors="replace").readlines()[-15:])
             fail(f"{name} exited with {code}; the end of {err_path}:\n{tail}")
@@ -148,9 +209,9 @@ class Runner:
         say(f"free disk where --work is: {free / 1e9:.1f} GB")
         if free < 12e9:
             fail("less than 12 GB free: the harvest writes up to about 4 GB, the rest needs a few more")
-        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=REPO,
+        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "engine"], cwd=REPO,
                           capture_output=True, text=True).stdout.strip():
-            fail("the repository has changes: the bindings step needs it clean")
+            fail("engine/ has changes: the bindings step patches it and needs it clean")
         for b in ("bank", "lbr6", os.path.join("examples", "play_bench")):
             if not os.path.isfile(os.path.join(RELEASE, b)):
                 fail(f"engine/target/release/{b} is missing: build it first (the brief, step 1)")
@@ -165,8 +226,8 @@ class Runner:
             if os.path.isdir(os.path.join(target, "pokerscribe_engine")):
                 say(f"bindings {name}: there already")
                 continue
-            if subprocess.run(["git", "diff", "--quiet"], cwd=REPO).returncode != 0:
-                fail("the repository has changes: the patches need it clean")
+            if subprocess.run(["git", "diff", "--quiet", "--", "engine"], cwd=REPO).returncode != 0:
+                fail("engine/ has changes: the patches need it clean")
             applied = []
             try:
                 for p in patches:
@@ -177,14 +238,16 @@ class Runner:
             finally:
                 for p in reversed(applied):
                     subprocess.run(["git", "apply", "-R", os.path.join(G4, p)], cwd=REPO, check=True)
-            if subprocess.run(["git", "diff", "--quiet"], cwd=REPO).returncode != 0:
-                fail("the repository was not restored after the patches: git diff shows what is left")
+            if subprocess.run(["git", "diff", "--quiet", "--", "engine"], cwd=REPO).returncode != 0:
+                fail("engine/ was not restored after the patches: git diff shows what is left")
             say(f"bindings {name}: built in {target}")
 
     def split(self, tables):
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import simulate as sim  # noqa: E402
         tables = sim.TUNING_TABLES if tables == "training" else sim.HELD_OUT_TABLES
+        if self.a.only:
+            tables = [t for t in tables if t in self.a.only.split(",")]
         root = os.path.join(self.work, "split")
         os.makedirs(root, exist_ok=True)
         for t in tables:
@@ -202,8 +265,8 @@ class Runner:
 
     def split_report(self):
         root = os.path.join(self.work, "split")
-        runs = sorted(d for d in os.listdir(root) if d[:2] in ("r-", "n-") and
-                      os.path.exists(os.path.join(root, d, "run.json")))
+        runs = sorted((d for d in os.listdir(root) if d[:2] in ("r-", "n-") and
+                       os.path.exists(os.path.join(root, d, "run.json"))), key=lambda d: (d[2:], d[0] == "n"))
         if not runs:
             fail("no table runs in split/: run split-training first")
         dirs = [os.path.join(root, d) for d in runs]
@@ -285,21 +348,23 @@ class Runner:
         say(f"pack: {out}, {os.path.getsize(out) / 1e6:.1f} MB")
 
 
-STEPS = ["check", "bindings", "split-training", "split-heldout", "split-report", "bank-harvest", "bank-build",
-         "bank-check", "lbr6", "lbr6-wide", "pack"]
+STEPS = ["check", "bindings", "split-training", "split-heldout", "split-report", "lbr6", "bank-harvest",
+         "bank-build", "bank-check", "lbr6-wide", "pack"]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("steps", nargs="+", choices=STEPS + ["all"], metavar="STEP")
-    ap.add_argument("--file", required=True, help="the six-max 1,024M strategy file")
-    ap.add_argument("--tables", required=True, help="the k200 bucket tables it was trained with")
+    ap.add_argument("--file", default="~/phase8/six-lean-1/strategy-1024000000.bps",
+                    help="the six-max 1,024M strategy file (default where Kevin's Mac has it)")
+    ap.add_argument("--tables", default="~/abstraction/k200", help="the k200 bucket tables it was trained with")
     ap.add_argument("--work", default="~/mark3")
     ap.add_argument("--python", default=sys.executable, help="the project's Python (default this one)")
     ap.add_argument("--jobs", type=int, default=4, help="diag.py's processes")
     ap.add_argument("--threads", type=int, default=4, help="the bank's and lbr6's threads")
     ap.add_argument("--split-hands", type=int, default=6000, help="hands a table and run (whole decks of 6)")
+    ap.add_argument("--only", help="split steps: only these tables (comma separated), for a trial")
     ap.add_argument("--harvest-hands", type=int, default=200_000, help="hands a lineup")
     ap.add_argument("--quotas", default=QUOTAS, help="the bank's quotas (default data/spot_bank's)")
     ap.add_argument("--tries", type=int, default=40, help="the bank's candidates solved at most a stratum")
