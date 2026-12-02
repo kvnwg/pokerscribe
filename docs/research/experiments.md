@@ -5236,7 +5236,19 @@ scales poorly (4 threads 2.0 times one at batches of 1,024, 1.2 times at 64; one
 every batch). **The limit's cost**: multiway search meets P2's river rule in 10 s only if the
 solver scales near-linearly on 16 threads (S3e, a $0 fix, comes first) and real ranges are
 near 200 hands; turns and flops aren't measured yet. Otherwise Mark 4 is V1, two-player search
-only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5.
+only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5. S3e (PR
+#112) then measured 78% efficiency on 4 threads (3.1 times one); 16 threads are unmeasured
+until S7's cloud bench, so the 200-hand river fitting in 8 s on 16 threads is a hope, not a
+measurement.
+
+**Kevin's quality safeguards** (his rule of 1 Dec 2026, added as the plan's section 8 on 2 Dec):
+the trade-offs with their estimated costs, the ones he hasn't decided going to him before C1
+(the ladder's menus, the multiway flop's depth and rollouts, later rounds by buckets, the
+smaller ones), all of unknown cost; a free small version here before C1, on the dry run's
+files: the seven tuning tables, G1's and G3's shapes, the off-tree shares, stopping if Mark 4
+loses clearly; each condition's opponents and off-menu bets (only G2 and G3 meet bets off the
+menu, and nothing measures an opponent searching for the best off-menu sizes); an independent
+review of the plan before C1.
 
 **Cost**: C1 build and bench about $7 (cap $15), C2 the gate about $30 (cap $45), C3 the repeat
 about $24 (cap $40); $61 central, $22 to $197, $100 in caps, C2 and C3 confirmed from C1's

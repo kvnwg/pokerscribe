@@ -367,7 +367,9 @@ Pluribus took 1 to 33 s a search on 28 cores.
   thread with 200 hands a player. **The solver as built scales poorly**: 4 threads are 2.0
   times one with batches of 1,024 iterations (1.2 times with the default 64), because one
   thread applies every batch's changes (about 32% of the work), so 16 threads would be about
-  2.7 times one. That is fixable at $0 (S3e, section 4).
+  2.7 times one. That is fixable at $0 (S3e, section 4). **S3e (PR #112, 2 Dec 2026)**: 3.1
+  times one thread on 4 on the same river (about 78% efficiency), every answer the same to the
+  bit; 16 threads are unmeasured until S7's bench on the cloud machine.
 - **Convergence on those rivers** (linear weighting, exact NashConv as a share of the pot, at
   1M, 4.2M and 16.8M iterations): 7.4%, 2.7%, 0.95% and 6.8%, 2.5%, 1.0% with 200 hands (two
   seeds); 11.7%, 3.5%, 1.35% with 400. **2% needs about 6M iterations with 200 hands and 9.5M
@@ -637,9 +639,12 @@ written. Estimates below are low / **central** / high, from 2.4's figures.
    can't. Measured on three-way rivers (2.3): P2's river rule (median NashConv at most 2% of
    the pot) needs about 6M iterations with 200-hand ranges and 9.5M with 400. **With the solver
    scaling near-linearly on 16 threads, 200-hand ranges fit in 8 s and 400-hand ones don't; as
-   built (one thread applying every batch), neither does.** So multiway search passes P2 only
-   if S3e makes the solver scale, Mark 3's real river ranges are nearer 200 hands than 400,
-   and the turn and the flop (not measured yet) converge in time. Otherwise the registered
+   built (one thread applying every batch), neither does.** S3e (PR #112) measured 78%
+   efficiency on 4 threads; 16 threads are unmeasured until S7's cloud bench; the 200-hand
+   three-way river fitting in 8 s on 16 threads is a hope, not a measurement. So multiway
+   search passes P2 only if S3e makes the solver scale on 16 threads, Mark 3's real river
+   ranges are nearer 200 hands than 400, and the turn and the flop (not measured yet) converge
+   in time. Otherwise the registered
    rule makes the gate agent V1, two-player search only (what that costs: item 3). Ways to
    more room, each Kevin's call and none in the plan: 32 threads instead of 16; narrower
    river menus (R2 and R3 reach 2% in a half to a third of R1's iterations); warm starts from
@@ -707,6 +712,77 @@ this file's first version (PR #84's first commit).
    solver scales near-linearly on 16 threads and real ranges are small enough (measured on
    three-way rivers, 2.3); otherwise Mark 4 is V1, with a smaller edge and a lower chance to
    pass G1 (section 6, items 1 and 3). The caps and the 5 bb/100 sizing don't change.
+
+## 8. Kevin's quality safeguards (added 2 Dec 2026)
+
+Kevin's rule of 1 Dec 2026 (CLAUDE.md, "Quality safeguards"; relayed by Manager Fred on 2 Dec):
+C1 to C3 lead to certifying Mark 4, so all four safeguards hold before C1 launches, and the
+manager checks them. Added after the pre-registration; sections 1 to 7 don't change.
+
+**1. Trade-offs.** Each choice below saves time or memory at a possible cost to play. An
+unknown cost counts as over Kevin's 2 bb/100 line, so each row Kevin hasn't decided goes to him
+before C1. The gate measures Mark 4 with every row on against Mark 3, so their sum is inside G1
+to G3; no gate measures one row alone.
+
+| Trade-off | Saves | Estimated cost | Measured by | Status |
+| --- | --- | --- | --- | --- |
+| The 10 s limit, 16 threads (2.3) | time | unknown; at worst it makes Mark 4 V1 (next row) | P2, P3; every step counts the cap's stops and the fallbacks | Kevin decided (7, item 9) |
+| V1 (two-player search only) if P2 fails | time | Mark 4 guessed at +3 to +10 bb/100, V1 at +2 to +4: about 1 to 6 bb/100 (6, item 3) | V1 reported beside G1 in C2, unpaired (about ±10) | Kevin decided (item 7) |
+| Mark 3 plays a decision whose solve stops under its minimum (2.3, item 4) | time | unknown: the share of such decisions times search's gain there | counted in every step | part of item 9 |
+| No preflop search (1.1) | time | unknown; heads-up, Phase 7's preflop search lost in its LBR check (-60.8 ± 39.9), so off is the safer side | S11, later, on its own | Kevin decided (item 6) |
+| Search menus from the ladder, at most 2,000 decision points, so bigger subgames get fewer sizes (1.4) | time, memory | unknown | no gate alone | to Kevin |
+| The multiway flop stops at the turn's card or after the second raise, its leaves valued by rollouts of four continuations (1.4) | time | unknown (Pluribus's design) | no gate alone | to Kevin |
+| Later rounds of a multiway subgame by the 200 buckets, not exact hands (Pluribus had 500); five or six players on the turn stop at the river's card (1.2, 1.4) | time, memory | unknown | no gate alone | to Kevin |
+| Smaller ones: hands under 0.001 of a range's top weight left out (Phase 7's rule, part of its +20.9); folded players' cards ignored (Pluribus) | time | unmeasured, believed under 1 bb/100 | no gate alone | to Kevin |
+
+**2. The free small version.** Before C1, here at $0, on S10's dry-run files: the small
+blueprint at 100bb stands in for Mark 3, and Mark 4 on it with its own leaf tables for Mark 4.
+Mark 4 needs about 29 GB, so Mark 3 itself can't run here; Phase 8's free version also used
+small files. Never on the held-out tables.
+
+- **Tuning tables**: Mark 4 against Mark 3 in the app's seat on all seven (`TUNING_TABLES`:
+  `mixed`, `stations`, `nits`, `tags`, `lags`, `maniacs`, `fish247`), the held-out comparison's
+  way (duplicate deals, 6 replays, 100bb), at least 1,000 hands a table, seed 12611. Their bots
+  bet off the menu and limp.
+- **G1's shape**: Mark 4 among five Mark 3, 2,000 deals, seed 12612.
+- **G3's shape**: LBR6 against five Mark 4 and five Mark 3, 2 runs of 500 hands, seeds 12613
+  and 12614. LBR6's pot bets are off the multiway menus.
+- All with the cap and the clock guard on, at this machine's rates. The sizes are fixed from
+  S10's measured speed and written here before it runs.
+- **Reported**:
+  - Mark 4 minus Mark 3, by table and pooled (bb/100, SE, z);
+  - the share of Mark 4's decisions facing an action off Mark 3's tree, by street, and how each
+    was answered: search with the action added, or Mark 3's mapping (preflop, and in
+    fallbacks);
+  - the share of preflop raises read as all in, G4's finding, which Mark 4 inherits before the
+    flop;
+  - the cap's, the clock guard's and the fallback's counts;
+  - anything systematic.
+- **Stop and report before C1** if Mark 4 loses clearly (pooled z below -2 on the tuning
+  tables, or below -2.5 on any one) or shows a systematic problem.
+
+**3. Coverage.** In every condition Mark 4 and Mark 3 meet the same opponents on the same deals.
+
+| Condition | Opponents | Bets off Mark 3's menu | Not covered |
+| --- | --- | --- | --- |
+| P1 to P4 (C1) | Mark 3 | none from the opponents | anything but Mark 3 |
+| G1 | five Mark 3 | none from the opponents; Mark 4's own searched sizes are off their tree, so G1 tests Mark 3 facing search, not Mark 4 facing off-menu bets | off-menu bets against Mark 4; other styles |
+| G2 | the four held-out tables (Phase 8's `CHECKS.md`, coverage: nine styles, overbets of 1.1 to 1.8 pots, minbets, limps) | the most (12.6% to 25.8% of a blueprint's decisions off its tree in G4's diagnosis) | bots that adapt; people; B0 |
+| G3 | LBR6 at one seat among five Mark 4, and among five Mark 3 | the pot and all in: the pot is on the menu only as a two-player turn or river bet | other sizes; LBR6 plays Mark 3 before the flop, so preflop off-menu raises and limps go untested |
+| Reported (3.3) | Mark 3 (V1, V2, reversed); `stations` and `mixed` | the tuning tables' | not judged |
+
+C1's steps and G1 meet only Mark 3's menu. Other play is met first in the free small version
+(item 2), before any money is spent, then by G2 and G3. **Not covered by any condition**:
+exploitation by an opponent that searches for the best off-menu sizes against Mark 4 (LBR6
+tries only the pot and all in); B0, the six-max agent today (Mark 3 against B0 is Phase 8's G4);
+people.
+
+**4. Independent review.** The plan leads to more than $10 (C1's cap is $15, $100 in all), so
+before C1 launches the manager starts a fresh session with only this file and the code, no chat
+history, asked to look for quality risks. Its findings and our answers are added to this
+section, and C1 waits until every finding is answered. One review covers C1 to C3. If C1 changes the
+plan for C2 or C3 (a lever from section 6, V1, the caps), the change gets its own review before
+that step.
 
 ## Reproduce
 
