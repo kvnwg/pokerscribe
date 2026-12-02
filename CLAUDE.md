@@ -32,6 +32,10 @@ builds shared in chat on 26 Nov 2026).
   any more (shelved).
 - Outside solvers (TexasSolver, postflop-solver) are AGPL. Run them as black boxes to check our
   results; never copy their code.
+- AIVAT (Kevin, 2 Dec 2026): gates may decide on it only for blueprint agents in the configurations
+  the variance validation covered, with the estimator frozen (sha256s in the pre-registration) and
+  the plain figure beside it; anything else (search agents, B0, a new value function, other
+  formats or menus) needs its own validation first. `ROADMAP.md`, S0.1, "AIVAT approved".
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,

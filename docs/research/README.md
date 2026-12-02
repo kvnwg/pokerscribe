@@ -90,6 +90,9 @@ session to make the decisions it recommended in `STATE_OF_THE_ART.md`; they are 
 - **AIVAT in the Rust arena**, and gate SEs may come from it once it is shown unbiased (mean about 0
   on identical agents, and agreeing with the plain figure on a large run). The plain figure is always
   reported beside it. Rules 1 to 4 are unchanged.
+  **Done, 2 Dec 2026:** the variance validation passed and Kevin approved AIVAT as a deciding
+  figure for blueprint agents in the validated configurations, the estimator frozen, savings
+  measured, other agents validated separately (`ROADMAP.md`, S0.1, "AIVAT approved").
 - **Self-improvement (Libratus)**: off-menu bet sizes that LBR, B0 and Slumbot use may decide which
   sizes are added to the blueprint's menu. Only the sizes are used (rule 3); GTO Wizard hands are
   never used.

@@ -5852,6 +5852,21 @@ the layout, and the 88 GB route uses the snapshot mean that failed BR6 at lab sc
 **Not run:** the lab comparison with and without limps (S1b.0 (a)): it changes the strategy, so
 it waits for Kevin's gate approval.
 
+## Variance validation, cloud part: passed, and AIVAT approved (2 Dec 2026)
+
+The pre-registered cloud part of the variance validation (`runs/variance/README.md`, section 3,
+C1 to C4 and repeats, seeds 9601 to 9690) on the Phase 8 files, one c4a-highcpu-64 Spot machine,
+launched from Kevin's Mac. **Passed every rule, every repeat.** Pooled bias -0.041 ± 0.039 bb/100
+over 36M deals; batch z mean square 1.001; AIVAT needs 0.41 to 0.45 of the deals of the plain
+figure. Cost $0.61 of the $3 cap. Raw results go to `runs/variance/cloud/` when downloaded.
+
+**Decision (Kevin, 2 Dec 2026):** AIVAT approved as a measurement improvement. Promotion gates
+may decide on it for blueprint agents in the validated configurations; the plain figure is
+reported beside it; the estimator is frozen (commit b3ac14b, sha256s in the pre-registration);
+the validation results are kept; search agents, B0, a new value function and other formats or
+menus need their own validation first; real wall-clock and cloud-cost savings are measured on
+each run (`runs/variance/SAVINGS.md`). No new spend. `ROADMAP.md`, S0.1, "AIVAT approved".
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

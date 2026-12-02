@@ -170,9 +170,10 @@ Kevin's clarifications that bind every section:
   passes with 80% chance, 3.34 x SE (2.5 + 0.84). Also reported: 2.5 x SE, the edge it passes half
   the time.
 - **Sizing**: N = (3.34 x sd / d)^2 for an edge d, sd from a pilot never pooled into the result.
-- **Deciding figure**: the plain duplicate figure (all-in equity) until six-max AIVAT passes its
-  checks (S0.1); AIVAT reported beside it. Large effects (the 38 to 40 bb/100 loss to B0) are
-  judged on the plain figure meanwhile (Kevin).
+- **Deciding figure**: AIVAT, within the configurations its validation covered (Kevin, 2 Dec
+  2026, section S0.1, "AIVAT approved"); the plain duplicate figure everywhere else. The plain
+  figure is always reported beside AIVAT. Large effects (the 38 to 40 bb/100 loss to B0) are
+  judged on the plain figure (Kevin).
 - **Repeat**: every judged condition again on fresh seeds, read alone by the same rule.
 - **No second tries**: a result that misses is not run again with more hands or other seeds; a
   new test is a new pre-registration in `experiments.md`.
@@ -535,6 +536,38 @@ set once it passes its check; S1b's gate doesn't wait for it (trade-off T22).
 - Their second idea, inverse-variance weighting of several estimates, cuts SE by about 24.5% but
   gives up AIVAT's unbiasedness unless the weights are independent of the data. Not adopted.
 - Until S0.1 passes, AIVAT is reported, never deciding.
+
+**AIVAT approved (Kevin, 2 Dec 2026)** as a measurement improvement, after the variance
+validation passed both parts (local, and the cloud part on the Phase 8 files: bias -0.041 ±
+0.039 bb/100 over 36M deals, batch z mean square 1.001, 0.41 to 0.45 of the deals needed;
+$0.61 of the $3 cap; `runs/variance/`). The approval is for the estimator as validated, not
+for the S0.1 repair above, which changes the value function and needs the validation again.
+
+- **Scope.** Promotion gates may decide on AIVAT for blueprint agents of our trainer (strategy
+  files played by `blueprint table-match`), duplicate play, shared randomness off or on, in the
+  configurations validated: six-max six-lean at 100bb (the Phase 8 files) and the lab
+  blueprints, six-max and heads-up. Agent first in the lineup, as validated.
+- **Frozen.** The estimator is the arena's AIVAT as of commit b3ac14b (check-down values,
+  minimum-defense, the agents' own answers, 2,000 boards before the flop):
+  `engine/crates/arena/src/aivat.rs` and `luck.rs`, their sha256s in `runs/variance/README.md`,
+  section 4. Every
+  pre-registration that decides on AIVAT writes both hashes before any hand; if either changed,
+  AIVAT is reported only, never deciding, until validated again.
+- **The plain figure beside it.** Every AIVAT-decided result reports the plain duplicate figure
+  (all-in equity) and its SE next to it, in the same table.
+- **Validation kept.** `runs/variance/validation/` (local) and `runs/variance/cloud/` (cloud)
+  stay in the repo unchanged; they are the evidence this approval rests on.
+- **Separate validation before extending it** (identical agents, then agreement with the plain
+  figure, the same pre-registered rules, fresh seeds) to: search agents (Phase 7 and 8b), B0,
+  Phase 9's value networks, a new value function (the S0.1 repair), another stack depth, table
+  format (rake, antes), a menu with limps or other bet sizes, or a change to how
+  `table-match` plays. Small checks on lab files at $0 where they show the point.
+- **Savings measured, not assumed.** Each AIVAT-decided run reports its measured wall-clock and
+  cloud cost, its hands a second with AIVAT on against off (AIVAT's own compute), and what the
+  plain figure would have needed for the same SE (its deals times the measured cost a deal).
+  `runs/variance/SAVINGS.md` keeps the running tally; the 2.3 times fewer deals is the
+  expectation it checks.
+- **Budget.** No new spend: it runs inside the caps already approved.
 
 **S0.2 Exploiters, several kinds** (promotion needs several diverse exploiters, Kevin; LBR6 and
 LBR6-wide in S0-min, ABR6 in S0-later):
