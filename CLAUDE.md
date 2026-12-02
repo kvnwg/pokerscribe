@@ -32,6 +32,11 @@ builds shared in chat on 26 Nov 2026).
   results; never copy their code.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
+- Decision latency (Kevin, 2 Dec 2026) is a primary objective: every decision a legal action
+  within a hard 10 s, targets median under 1 s, p95 under 3 s, p99 under 7 s, on named
+  reference hardware, including cold starts, memory pressure and concurrent load. Strength is
+  judged with these limits on. No external LLM API on the decision path. Speed-strength
+  relationships are measured, never assumed. `docs/research/README.md`, "Decision latency".
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
   changes or certifies an agent:
   1. **Trade-offs are listed.** Each choice that saves money, time or memory at a possible cost

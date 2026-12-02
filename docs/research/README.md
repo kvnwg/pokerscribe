@@ -62,6 +62,60 @@ held-out tables, a six-max LBR winning less, fresh seeds), and every decision at
 passes and Mark 3 is promoted (part 2 failed on 1 Dec 2026, so they are on hold). Plan, costs
 and Kevin's decisions: `runs/phase8b/README.md`.
 
+### Decision latency, a primary objective (Kevin, 2 Dec 2026)
+
+Decision latency is now a research objective beside strength and compute cost, and **strength
+under the latency and hardware limits below is a primary benchmark metric**: an agent is judged
+as it would play with the limits on, never with them off.
+
+**Requirements for the finished engine** (offline simulation and authorized benchmarks; rule 4
+unchanged):
+
+- **Hard deadline**: every decision returns a legal action within 10 s of wall-clock time, from
+  the moment it is asked to the action, in every condition listed below. Not a percentile.
+- **Targets**: median under 1 s, p95 under 3 s, p99 under 7 s, per agent, reported by street
+  and pot type (two-player, multiway) as well as overall.
+- **No external LLM API** on the decision path. The app's optional AI providers (`app/ai/`:
+  card reading help and explanations) stay outside it; the engine, the agents and every
+  benchmark run with them off and no network.
+- **Measured, not assumed**: faster is not presumed weaker and longer search is not presumed
+  stronger. Each relationship is established by paired matches across budgets (L3 below).
+
+**Conditions every latency figure is measured in**, on the reference hardware (L0):
+
+1. warm, the decision with the machine to itself (today's Phase 8b bench);
+2. difficult states: the heaviest decisions by work from the pilot and each judged step, and a
+   fixed hard set (deep multiway turns, off-tree bets, re-solves);
+3. cold start: the first decision after the process starts, files and tables not yet in memory;
+4. memory pressure: free memory held down to a set margin above the agent's working set;
+5. concurrent load: other processes using a set share of the cores during the decision.
+
+**What changes from the plans before this** (Phase 8b's 10 s limit, 1 Dec 2026, was the only
+latency rule, and only for Mark 4):
+
+| | Before | Now |
+| --- | --- | --- |
+| Scope | Mark 4 only | every agent that can be promoted, including Phase 7's heads-up search (turn p95 13.5 s, slowest 21.3 s on 4 threads: over the deadline today) |
+| Limit | at most 10 s, warm, 16 threads, one decision at a time | the same deadline in all five conditions, plus median 1 s, p95 3 s, p99 7 s |
+| Hardware | 16 threads of the c4a-highcpu-64 | a named reference machine, chosen by Kevin (L0) |
+| Budget | P2 picks the smallest multiway budget that converges (strategy change, NashConv) | P2 stays; L3 adds strength measured in play at several budgets |
+| Gate | strength with the 10 s limit on | strength with the reference limits on, and the latency figures reported beside it at every gate |
+
+**Workstream L** (each step at $0 unless marked; no compute is launched without Kevin's
+approval of its cap; the quality safeguards in `CLAUDE.md` apply):
+
+| Step | Work | Done when |
+| --- | --- | --- |
+| L0 | Kevin names the reference hardware (proposal: 16 threads of the c4a-highcpu-64 for the gates, plus the Mac as a second, reported figure once an agent fits it) and whether the p50/p95/p99 targets block a promotion or are reported only | Written here |
+| L1 | Latency harness in `arena`/`search`: a per-decision deadline with a guaranteed fallback action (the blueprint's) that holds even if a solve fails or is late; timings p50, p95, p99, max by street and pot type; the five conditions above as settings | Tests on toy and small games, at $0 here |
+| L2 | Re-measure what exists on L0's machine: B0, the heads-up blueprint, Phase 7's search with a deadline added, in all five conditions | Run locally at $0 where it fits; anything needing the cloud goes to Kevin with a cap |
+| L3 | Strength against latency: each search agent at several budgets (for example 0.25, 0.5, 1, 2, 4, 8 s), paired matches between neighbouring budgets and against the blueprint, LBR at each. Reports the curve with SEs, where it flattens or turns, and the cheapest budget not worse than the best by the no-worse bar | A $0 small version first (safeguard 2); the paid run is planned and capped for Kevin |
+| L4 | Every gate from here (Phase 7's remaining conditions, 8b, 9, 10) runs its agent with the deadline and the budget L3 supports, and reports the latency table | Written into each plan before its paid run |
+
+Open questions for Kevin are L0's two. Until he answers, Phase 8b keeps its registered limit
+(at most 10 s on 16 threads) and adds the p50/p95/p99 report; nothing already approved is
+re-costed or launched because of this section.
+
 ### Shelved
 
 Not part of the plan unless a later result calls for it.
