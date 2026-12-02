@@ -59,7 +59,100 @@ and anything training would do differently with a bigger menu.
 
 ## Results
 
-XX
+### Before the turn: the bots' sizes against the menu
+
+The harvest (`menu_error/harvest.sh`, the five lineups, 200,000 hands each, seeds 11 to 15,
+`menu_error/harvest.log`) tallied 2,032,692 bot actions before the turn: 74.5% off the menu at
+that moment, 4.7% untracked (the hand already off the blueprint's tree). By kind, with each
+kind's share of the bots' actions, and how far its off-menu actions are from the nearest menu
+size (big blinds for opens, times the bet faced for raises before the flop, pots after calling
+on the flop; `menu_error/tally.py M*.tally.json`):
+
+| Street | Bot action | Share of actions | Off the menu | Untracked | Mean distance to the menu |
+| --- | --- | ---: | ---: | ---: | ---: |
+| preflop | limp | 25.5% | 66% | 0% |  |
+| preflop | open to 2.5 to 3bb | 12.8% | 62% | 0% | 0.40bb |
+| preflop | open to 2bb or less | 8.4% | 100% | 0% | 0.96bb |
+| preflop | open to 3.5 to 4bb | 7.3% | 92% | 0% | 0.84bb |
+| preflop | re-raise 3 to 3.75x | 4.3% | 87% | 2% | 1.05x |
+| preflop | re-raise under 2x | 3.1% | 98% | 2% | 3.03x |
+| preflop | open to 4.5bb or more | 2.4% | 100% | 0% | 1.06bb |
+| preflop | re-raise 2 to 2.75x | 2.3% | 90% | 2% | 1.71x |
+| preflop | all-in | 1.3% | 19% | 15% |  |
+| preflop | re-raise 4x or more | 1.0% | 94% | 6% | 1.88x |
+| flop | bet 0.9 to 1.25 | 6.2% | 86% | 14% | 0.33 pots |
+| flop | bet 0.45 to 0.6 | 4.6% | 52% | 4% | 0.14 pots |
+| flop | bet under 0.25 | 4.0% | 93% | 7% | 0.20 pots |
+| flop | raise 0.9 to 1.25 | 3.5% | 89% | 11% | 1.77 pots |
+| flop | raise 0.45 to 0.6 | 2.9% | 87% | 13% | 2.61 pots |
+| flop | raise all-in | 2.9% | 25% | 42% |  |
+| flop | bet 0.65 to 0.85 | 2.5% | 53% | 3% | 0.16 pots |
+| flop | raise 0.25 to 0.4 | 2.3% | 82% | 18% | 2.15 pots |
+| flop | bet all-in | 1.6% | 0% | 23% |  |
+| flop | bet 0.25 to 0.4 | 1.0% | 98% | 2% | 0.08 pots |
+| flop | raise 0.65 to 0.85 | 0.2% | 87% | 11% | 2.05 pots |
+| flop | raise under 0.25 | 0.1% | 73% | 27% | 1.26 pots |
+
+Most of it is the bots' own style rather than sizes a strong player needs: limps (a quarter of
+the actions; the menu has the small blind's completion only), min-raises and opens of 2bb or
+less, opens of 4.5bb or more. Those reach the blueprint through its reading of off-menu sizes
+(the translation, S1a), which this item does not measure. Two kinds are close to sizes a menu
+could hold for itself: flop bets near the pot (0.9 to 1.25 pots, 6.2% of the actions, 86% off:
+the multiway flop has half the pot or all in, heads-up a third, three quarters, one and a half
+or all in) and flop raises, 1.3 to 2.6 pots on average from the nearest menu raise (multiway
+the only raise is all in).
+
+### Before the turn: what LBR6-wide-T gains with sizes off the menu
+
+LBR6-wide-T against the 16M file, 2,000 deals (12,000 hands), seed 6, one thread, 946 seconds
+(`menu_error/wide_t_16M_s6.json`): +305.5 ± 20.1 bb/100 on all-in equity (A6 +315.7 ±
+14.7). Its local decisions by street and bet, with what each bet added over the best of fcpa's
+options at the same decision (`menu_error/lbr6_sizes.py`; bets with no gain left out):
+
+| Street, bet | Decisions | Over fcpa, bb/100 | Over fcpa, bb a decision |
+| --- | ---: | ---: | ---: |
+| preflop raise pot 1.1 | 886 | 16.8 | 2.27 |
+| preflop raise min | 1,832 | 13.8 | 0.90 |
+| preflop raise pot 2 | 1,179 | 12.5 | 1.27 |
+| preflop open to 5bb | 1,515 | 5.9 | 0.47 |
+| preflop open to 2bb | 3,230 | 4.6 | 0.17 |
+| flop raise min | 206 | 4.5 | 2.63 |
+| flop bet pot 2 | 356 | 3.2 | 1.07 |
+| turn bet min | 105 | 1.7 | 1.93 |
+| flop bet pot 1.1 | 189 | 1.4 | 0.92 |
+| river bet min | 40 | 1.3 | 3.78 |
+| flop bet min | 114 | 1.1 | 1.16 |
+| flop raise pot 2 | 60 | 1.1 | 2.19 |
+| flop raise pot 1.1 | 45 | 0.8 | 2.25 |
+| turn bet pot 2 | 46 | 0.7 | 1.89 |
+| turn raise min | 26 | 0.6 | 2.61 |
+| flop bet pot 0.5 | 86 | 0.4 | 0.55 |
+| turn bet pot 1.1 | 28 | 0.2 | 0.88 |
+| preflop open pot 2 | 198 | 0.2 | 0.11 |
+| river bet pot 1.1 | 8 | 0.1 | 2.02 |
+| river bet pot 2 | 12 | 0.1 | 0.90 |
+| river raise min | 1 | 0.1 | 9.17 |
+| turn raise pot 2 | 5 | 0.1 | 1.56 |
+| turn raise pot 0.5 | 4 | 0.1 | 1.90 |
+| turn raise pot 1.1 | 4 | 0.1 | 1.71 |
+| turn bet pot 0.5 | 8 | 0.0 | 0.57 |
+| preflop open pot 1.1 | 55 | 0.0 | 0.03 |
+| river raise pot 0.5 | 1 | 0.0 | 1.01 |
+| river bet pot 0.5 | 3 | 0.0 | 0.30 |
+
+Over fcpa's own options its bets add 71.3 bb/100 of the 305.5, three quarters of it before the
+flop: re-raises of 1.1 and 2 pots and min re-raises (43.1 bb/100 together), opens to 5bb and to
+2bb (10.5), then flop min-raises and bets of 2 pots (7.7). These are LBR6's local values, which
+take the blueprint's answers as they are: a re-raise of 1.1 pots gains 2.27 bb a decision over
+the best of fold, call, a pot-sized raise and all in, which a tenth of a pot more can hardly be
+worth by itself; the gain is in how the blueprint reads and answers the size (neither is on its
+menu). They say where the blueprint is exposed to sizes
+off its menu, which is the translation's side (S1a) as much as the menu's; a size whose gain
+survives S1a's repair is a candidate for the menu.
+
+### Turn and river: the menu error
+
+TURNRIVER
 
 ## On Mark 3 (written, not run)
 

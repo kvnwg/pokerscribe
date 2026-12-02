@@ -171,6 +171,10 @@ pub struct Group {
     pub se_gap_bb: f64,
     /// Spots whose menu error is over 0.5% of the pot.
     pub over_half_percent: usize,
+    /// Spots whose error bar (twice the value drift) is over 0.5% of the pot. The drift
+    /// covers every action, those far below a hand's best too (a large bet nobody makes
+    /// settles slowly), so it overstates the menu error's own error there.
+    pub unsettled: usize,
     /// The mean chance the reference takes an action the menu lacks.
     pub off_menu_play: f64,
     /// The gap credited to each size, in big blinds summed over the group's spots.
@@ -237,6 +241,7 @@ fn group(name: String, rs: &[&MenuError]) -> Group {
         mean_gap_bb,
         se_gap_bb,
         over_half_percent: rs.iter().filter(|r| r.gap > 0.005).count(),
+        unsettled: rs.iter().filter(|r| 2.0 * r.value_drift > 0.005).count(),
         off_menu_play: rs.iter().map(|r| r.off_menu_play).sum::<f64>() / rs.len() as f64,
         credit_bb,
     }

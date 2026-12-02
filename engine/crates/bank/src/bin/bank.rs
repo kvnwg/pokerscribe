@@ -443,13 +443,13 @@ fn run_menu_summary(a: &HashMap<String, String>) {
         }
     }
     println!(
-        "{:<38} {:>5} {:>14} {:>9} {:>14} {:>7} {:>9}",
-        "group", "spots", "gap % pot", "2 drift", "gap bb", ">0.5%", "off menu"
+        "{:<38} {:>5} {:>14} {:>9} {:>14} {:>7} {:>9} {:>9}",
+        "group", "spots", "gap % pot", "2 drift", "gap bb", ">0.5%", "off menu", "unsettled"
     );
     let groups = summarize(&results);
     for g in &groups {
         println!(
-            "{:<38} {:>5} {:>7.3} ± {:<5.3} {:>9.3} {:>7.3} ± {:<5.3} {:>7} {:>8.1}%",
+            "{:<38} {:>5} {:>7.3} ± {:<5.3} {:>9.3} {:>7.3} ± {:<5.3} {:>7} {:>8.1}% {:>9}",
             g.name,
             g.spots,
             100.0 * g.mean_gap,
@@ -458,7 +458,8 @@ fn run_menu_summary(a: &HashMap<String, String>) {
             g.mean_gap_bb,
             g.se_gap_bb,
             g.over_half_percent,
-            100.0 * g.off_menu_play
+            100.0 * g.off_menu_play,
+            g.unsettled
         );
     }
     for g in &groups {
