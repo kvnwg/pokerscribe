@@ -130,6 +130,14 @@ XX
   mistake (raises before the flop where B0 folds) and every preflop or flop decision are out.
 - **Multiway turns**, and rivers of four or more: no reference good enough (ROADMAP S0.3,
   "where references are good").
+- **`limp-read` on the turn**: left out of this build. Its candidates are limped pots with
+  nearly full ranges on both sides (56 of the 64 have both ranges over 1,000 hands), some of
+  them tiny against the stacks (the second, a pot of 2.5 big blinds with 99 behind). The
+  reference's targets are shares of the pot, so such a solve has to settle values to a few
+  thousandths of a big blind on a tree whose bets are stack-sized: it ran 90 minutes on the 4
+  cores without ending, and the stratum (3 to keep, up to 40 tries) could have taken days.
+  The first build was stopped there and run again without it (below). The class is in the
+  bank on the river (`limp-read`, two players).
 - **The lab file is not Mark 3**: its buckets are coarse, so its mistakes are partly the
   buckets'. The classes are the same mechanisms (the table blueprint's reading of off-menu
   sizes), so the bank's code and its tests carry over; its spots must come from Mark 3.
