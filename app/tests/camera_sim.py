@@ -17,7 +17,9 @@ The model, in the order light goes through it:
   the screen's) and a black level lifted by the room's light;
 - the rig (phone): a pinhole camera at a tilt (yaw, pitch, roll) and offset, residual lens
   distortion (k1), the monitor's bezel and the room around it, a stand that jitters a little;
-- optics: defocus, motion blur, a lamp reflected in the screen (glare), vignetting;
+- optics: defocus, depth of field (a tilted screen is sharp where the camera focused and
+  softer with the depth away from there), motion blur, a lamp reflected in the screen (glare),
+  vignetting;
 - the sensor and its processing: exposure (with flicker), a colour cast, shot and read noise, the
   camera's own tone curve, JPEG;
 - HDMI/UVC instead: the desktop scaled to the capture size, chroma subsampling (4:2:2 or 4:2:0),
@@ -167,6 +169,29 @@ def _motion_kernel(length: float, angle: float) -> np.ndarray:
     return k / k.sum()
 
 
+BLUR_STEP = 0.2  # the spacing (sigma, pixels) of the blur levels varying_blur blends between
+
+
+def varying_blur(img: np.ndarray, sigma: np.ndarray, step: float = BLUR_STEP) -> np.ndarray:
+    """A Gaussian blur whose sigma changes from pixel to pixel (`sigma`, the image's height and
+    width): the image is blurred at levels `step` apart spanning the map's range, and each pixel
+    blends linearly between the two levels around its own sigma. Below 0.05 a level is the image
+    itself. The result is within a fraction of `step` of the exact blur, as the tests check."""
+    sigma = np.asarray(sigma, np.float32)
+    lo, hi = float(sigma.min()), float(sigma.max())
+    n = max(1, int(math.ceil((hi - lo) / step)))
+    levels = np.linspace(lo, hi, n + 1) if hi > lo else np.array([lo])
+    out = np.zeros_like(img, dtype=np.float32)
+    for i, s in enumerate(levels):
+        b = img if s <= 0.05 else cv2.GaussianBlur(img, (0, 0), sigmaX=float(s), sigmaY=float(s))
+        if len(levels) == 1:
+            return b.astype(np.float32)
+        gap = levels[1] - levels[0]
+        w = np.clip(1.0 - np.abs(sigma - s) / gap, 0.0, 1.0)  # the hat around level i
+        out += b * (w[:, :, None] if img.ndim == 3 else w)
+    return out
+
+
 # ---------------------------------------------------------------- the shot
 @dataclass
 class Shot:
@@ -207,6 +232,11 @@ class CameraRig:
         r["glare_strength"] = _draw(rng, p["glare_strength"])
         r["glare_radius"] = _draw(rng, p["glare_radius"])
         r["glare_at"] = (rng.uniform(0.15, 0.85), rng.uniform(0.15, 0.85))  # share of the desktop
+        # depth of field: its own stream, so a profile without it draws everything else as before
+        frng = random.Random(f"{self.profile.name}/{self.seed}/focus")
+        r["dof_px"] = _draw(frng, p.get("dof_px", 0.0))
+        fa = p.get("focus_at", [0.5, 0.5])
+        r["focus_at"] = (_draw(frng, fa), _draw(frng, fa))  # where the camera focused, share of the desktop
         return r
 
     def _setup_phone(self) -> None:
@@ -222,6 +252,7 @@ class CameraRig:
         rmat = _rot(float(self.run["yaw"]), float(self.run["pitch"]), float(self.run["roll"]))
         ox, oy = self.run["offset"]
         t = np.array([ox * fw * dist / f, oy * fh * dist / f, dist])
+        self._rmat, self._t = rmat, t  # world (desktop pixels, centred) -> camera
         # the world picture: the desktop inside its bezel; edge coordinates, centred on the desktop
         world_edges = np.array([[0, 0], [ww, 0], [ww, wh], [0, wh]], dtype=np.float64)
         pts3 = np.c_[world_edges - [ww / 2.0, wh / 2.0], np.zeros(4)]
@@ -305,6 +336,46 @@ class CameraRig:
                         q[:, 0].max() - q[:, 0].min(), q[:, 1].max() - q[:, 1].min()))
         return (x0, y0, x1, y1), out
 
+    # ----------------------------------------------------------- depth of field
+    def _depth(self, wx: np.ndarray, wy: np.ndarray) -> np.ndarray:
+        """Distance from the camera (desktop pixels) of world points given in world pixel
+        coordinates (OpenCV pixel centres of the desktop inside its bezel)."""
+        ww, wh = self.world_size
+        r = self._rmat[2]
+        return r[0] * (wx + 0.5 - ww / 2.0) + r[1] * (wy + 0.5 - wh / 2.0) + self._t[2]
+
+    def blur_sigma(self, wx: np.ndarray, wy: np.ndarray, defocus: Optional[float] = None) -> np.ndarray:
+        """The optical blur (Gaussian sigma, frame pixels) at world points: the run's defocus
+        (the focus error where the camera focused) combined with the depth of field. A thin lens
+        focused at distance z_f blurs a point at distance z into a disc whose diameter is
+        proportional to |1 - z_f / z|; `dof_px` is the sigma for |1 - z_f / z| = 1 (the
+        aperture's image, a quarter of the disc's diameter at that depth error)."""
+        d = float(self.run["defocus"] if defocus is None else defocus)
+        k = float(self.run.get("dof_px", 0.0))
+        wx = np.asarray(wx, np.float64)
+        wy = np.asarray(wy, np.float64)
+        if self.profile.kind != "phone" or k <= 0:
+            return np.full(np.broadcast(wx, wy).shape, d)
+        dw, dh = self.desktop_size
+        fx, fy = self.run["focus_at"]
+        zf = self._depth(np.float64(self.bezel_px + fx * dw - 0.5), np.float64(self.bezel_px + fy * dh - 0.5))
+        z = np.maximum(self._depth(wx, wy), 1e-6 * abs(zf))
+        return np.sqrt(d * d + (k * np.abs(1.0 - zf / z)) ** 2)
+
+    def blur_map(self, jitter: Tuple[float, float] = (0.0, 0.0), defocus: Optional[float] = None) -> np.ndarray:
+        """The optical blur at every frame pixel (fh x fw, sigma in frame pixels)."""
+        mx, my = self._frame_to_world(jitter)
+        return self.blur_sigma(mx, my, defocus)
+
+    def _frame_to_world(self, jitter: Tuple[float, float]) -> Tuple[np.ndarray, np.ndarray]:
+        fw, fh = self.frame_size
+        hinv = np.linalg.inv(self._frame_h(jitter))
+        u = self._undist.reshape(-1, 2)
+        den = hinv[2, 0] * u[:, 0] + hinv[2, 1] * u[:, 1] + hinv[2, 2]
+        mx = ((hinv[0, 0] * u[:, 0] + hinv[0, 1] * u[:, 1] + hinv[0, 2]) / den).reshape(fh, fw).astype(np.float32)
+        my = ((hinv[1, 0] * u[:, 0] + hinv[1, 1] * u[:, 1] + hinv[1, 2]) / den).reshape(fh, fw).astype(np.float32)
+        return mx, my
+
     # ----------------------------------------------------------- shooting
     def shoot(self, table_img: np.ndarray, frame: int = 0) -> Shot:
         """The camera's frame of the table picture `table_img` shown full screen."""
@@ -364,11 +435,7 @@ class CameraRig:
             s = 0.45 / self.ratio
             lin = cv2.GaussianBlur(lin, (0, 0), sigmaX=s, sigmaY=s)
         # frame pixel -> world pixel
-        hinv = np.linalg.inv(self._frame_h(jitter))
-        u = self._undist.reshape(-1, 2)
-        den = hinv[2, 0] * u[:, 0] + hinv[2, 1] * u[:, 1] + hinv[2, 2]
-        mx = ((hinv[0, 0] * u[:, 0] + hinv[0, 1] * u[:, 1] + hinv[0, 2]) / den).reshape(fh, fw).astype(np.float32)
-        my = ((hinv[1, 0] * u[:, 0] + hinv[1, 1] * u[:, 1] + hinv[1, 2]) / den).reshape(fh, fw).astype(np.float32)
+        mx, my = self._frame_to_world(jitter)
         room = tuple(((float(c) / 255.0) ** 2.2) for c in par["room_color"])
         img = cv2.remap(lin, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=room)
         # the screen's own area in the frame
@@ -390,7 +457,13 @@ class CameraRig:
             blob = np.exp(-((xs - pt[0]) ** 2 + (ys - pt[1]) ** 2) / (2 * sig * sig)).astype(np.float32)
             img += float(run["glare_strength"]) * blob[:, :, None]
         d = float(run["defocus"])
-        if d > 0.05:
+        blur_range = (d, d)
+        if float(run.get("dof_px", 0.0)) > 0:
+            sig = self.blur_sigma(mx, my, d).astype(np.float32)
+            scr = sig[on_screen > 0]
+            blur_range = (float(scr.min()), float(scr.max())) if scr.size else (d, d)
+            img = varying_blur(img, sig)
+        elif d > 0.05:
             img = cv2.GaussianBlur(img, (0, 0), sigmaX=d, sigmaY=d)
         if motion > 0.5:
             img = cv2.filter2D(img, -1, _motion_kernel(motion, angle), borderType=cv2.BORDER_REPLICATE)
@@ -408,7 +481,8 @@ class CameraRig:
         return Shot(out, self.desktop_corners(jitter),
                     {"jitter": jitter, "motion": motion, "motion_angle": angle, "defocus": run["defocus"],
                      "flicker": flick, "glare": run["glare_strength"] if run["glare"] else 0.0,
-                     "glare_radius": run["glare_radius"] if run["glare"] else 0.0, "mode": over})
+                     "glare_radius": run["glare_radius"] if run["glare"] else 0.0, "mode": over,
+                     "blur_range": blur_range})
 
     def _shoot_uvc(self, desk: np.ndarray) -> Shot:
         p = self.profile.params

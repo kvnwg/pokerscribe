@@ -143,11 +143,15 @@ scorer. Outcome names: "correct, incorrect, missing" everywhere. (`CAMERA.md` ca
   and B show it is needed (Stage S5), and only under the no-regression rule. Not built.
 
 **The degradation set, smaller first.** Modelled now: perspective (yaw, pitch, roll, offset,
-stand jitter), lens (radial distortion), blur (defocus, motion), noise (shot and read), exposure
-(and flicker), white balance (colour cast), glare (a lamp's reflection), JPEG and MJPEG (with
-4:2:2 and 4:2:0 chroma for HDMI/UVC), moiré (sub-pixel stripes), vignetting. **Not yet
-modelled: spatially varying blur** (focus falling off across a tilted screen); it is added
-before S2's pre-registration. Added only when the measured synthetic-to-real gap points to
+stand jitter), lens (radial distortion), blur (defocus, motion, and **depth of field**: blur
+that varies across a tilted screen, sharp where the camera focused), noise (shot and read),
+exposure (and flicker), white balance (colour cast), glare (a lamp's reflection), JPEG and MJPEG
+(with 4:2:2 and 4:2:0 chroma for HDMI/UVC), moiré (sub-pixel stripes), vignetting. The depth of
+field is a thin lens: a point at distance z, with the camera focused at z_f, gets a blur
+proportional to |1 - z_f / z| (`dof_px` in the profiles, the focus point drawn per rig). With a
+phone's main camera at desk distance it is small: under 0.05 px of extra blur on
+`phone-nominal` (tilted within 4 degrees), up to about 0.45 px on `phone-hard` (10 to 20
+degrees); `app/tests/test_camera_dof.py`. Added only when the measured synthetic-to-real gap points to
 them: rolling shutter, refresh banding, finer sub-pixel effects, phone sharpening and
 denoising, occlusion, unseen combinations. Every fixture's seed and drawn parameters are
 recorded (`CaptureInfo.params`, `params.jsonl` from `synth`, the profiles file's sha256).
@@ -252,7 +256,7 @@ as the highest coverage at which criterion 1 holds, then frozen.
 | Stage | What | Go when | Status |
 | --- | --- | --- | --- |
 | S0, audit | Both branches compared, one plan | `CONSOLIDATION.md`; one scorer, one plan | Done |
-| S1, generator | `camera_sim`, five profiles, `synth`, channels | Unit tests pass; every fixture seeded and its parameters recorded; the smaller degradation set complete | Built; spatially varying blur missing |
+| S1, generator | `camera_sim`, five profiles, `synth`, channels | Unit tests pass; every fixture seeded and its parameters recorded; the smaller degradation set complete | Done (depth of field added 3 Dec 2026) |
 | S2, paired benchmarks | Dataset A: power pilot (development seeds), pre-registration, the paired run on measurement seeds, configurations A and B | Criteria 1 to 4 on synthetic; criterion 6 measured | Not started |
 | S3, normalization and quality apart | Geometry alone, then the tone table, then the gate, each measured against the one before | Each step earns its place: it lowers confident errors or raises correct fields, paired; a step that doesn't is switched off | Not started |
 | S4, the synthetic-to-real gap | Dataset B against synthetic at the matched profile, field by field | The gap is measured and explained; extra degradations added only where it points | Waiting for the iPhone run |
@@ -323,7 +327,6 @@ fixtures; the operator-specific values wait for R-c.
 ## 12. Blockers, and next steps by priority
 
 **Technical blockers** (ours to remove):
-- spatially varying blur isn't in the generator (S1);
 - `UvcBackend` and reconnection haven't run on a real device (R3, R7);
 - 247 can't carry markers, so its photos need hand labels and a labels format (dataset B's 247
   part).
@@ -338,7 +341,7 @@ fixtures; the operator-specific values wait for R-c.
 **Next steps, by priority:**
 1. The first iPhone run of `camera_bench` (Kevin, scheduled by the manager): dataset B's first
    numbers, configurations A and B on real photos.
-2. Spatially varying blur in `camera_sim` (S1 complete).
+2. Spatially varying blur in `camera_sim` (S1 complete): done, 3 Dec 2026.
 3. The power pilot on development seeds, then S2's pre-registration (seeds in `seeds.json`,
    thresholds frozen) and the paired synthetic run.
 4. S3: normalization steps and the gate measured apart.
