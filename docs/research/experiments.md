@@ -6685,8 +6685,8 @@ both at once needs the combined error rate calibrated by simulation first.
 **Tests**: `app/tests/test_sequential.py` 19 passed (six new for the futility stop: its bars,
 `decide` against the exact chances on 100,000 walks, the stated cost, the stage-wise chance
 uniform with futility stops, the look table); the full suite as `python.yml` runs it (its
-packages, PyTorch CPU and the Rust programs built, Python 3.13): 1,653 passed, none skipped, none
-failed, in 18 minutes.
+packages, PyTorch CPU and the Rust programs built, Python 3.13), on this branch with the futility
+stop and main merged up to #153: 1,681 passed, none skipped, none failed, in 18 minutes.
 
 ## Research notes (paraphrased, with sources)
 
