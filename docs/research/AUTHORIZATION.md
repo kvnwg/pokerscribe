@@ -178,6 +178,32 @@ present a project rule as a GGPoker condition.
   private contact details in the repository (it is public). Name them here only in general
   terms.
 
+## Acceptance criteria for the operative flip (Kevin asked, 3 Dec 2026)
+
+Fixed here so they do not move. The record flips to operative, enabling live capture inside the
+Testing Hub only, when all of the following hold. Live work does not begin before then.
+
+Verification (satisfiable with evidence this session or Kevin can actually see):
+- Email authentication (SPF, DKIM, DMARC) passes for the genuine GGPoker domain on the
+  ggpoker.ca messages, and ggpoker.ca is confirmed to be a real GGPoker / NSUS domain.
+- The system-owner execution approval that RA-2026-001 section 9 requires of itself, confirmed
+  through a GGPoker-controlled channel Kevin signs in to, not pasted text alone.
+- Confirmation that the designated Testing Hub is non-public and that no real-money third-party
+  opponents are at stake in the hands PokerScribe would read (play-money or staffed test seats).
+
+Permanent operating restrictions (hold regardless of any verification or authorization):
+- No input automation or auto-play; PokerScribe reads and advises only (`app/interact/` keeps no
+  pointer or keyboard backend).
+- Nothing built into the tool to hide, disguise or evade detection; it runs as it is and GGPoker
+  measures detection.
+- No use in the public or real-money environment; the sandbox only. If real opponents' money is
+  ever at stake in a read hand, it stops there, authorization notwithstanding.
+- Testing Hub measurements are not committed to this public repository; summaries go through the
+  designated reporting process.
+
+Proceeds now, needs no authorization: all offline and synthetic engineering (see "Which
+activities the manager can support").
+
 ## Original correspondence (verbatim)
 
 Both emails as Kevin pasted them on 3 Dec 2026, unedited. Kevin gave the titles (in the
