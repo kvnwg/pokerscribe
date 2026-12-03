@@ -6464,7 +6464,67 @@ I, A and D enter with their stored readings.
   a new bank: four-thread training doesn't repeat bit for bit, about 1.8 container-hours a
   member. Where to keep them is Kevin's call.
 
-**Next**: E2's readings (below, when done).
+## S0: E2, the training sd against the budget, results (3 Dec 2026)
+
+Run as pre-registered (above, in the E1 and E2 entry), in the same driver after E1: 13:41 to
+15:17 UTC, $0. R and B1 to B5's 16M and 32M files read on LBR6-wide-T (1,301,909, 3,000 deals)
+and LBR6 fcpa6 (1,301,905, 20,000 deals); the 64M readings are E1's, on the same deals. BR6 not
+read (E1's rule). One deviation from the text: it says K = 5 (B1 to B5), but `run.sh` and
+`analyze.py`, both written before the bank ran (PR #151), read R too, so K = 6 at each budget. Records
+as E1's (`analysis.txt`, section "E2"; `posthoc.txt`, section 3). Proposed for Kevin; no gate
+changes.
+
+**Pre-registered** (σ_T by the method of moments, 95% interval by test inversion; R and B1 to
+B5, so the 64M figures are E1's "new runs only" ones):
+
+| Metric | 16M | 32M | 64M | Evaluation sd a run |
+| --- | --- | --- | --- | --- |
+| LBR6-wide-T A6, 3,000 deals | 0 (0 to 5.5) | 0 (0 to 14.5) | 4.4 (0 to 19.5) | 7.6, 7.4, 7.4 |
+| LBR6 fcpa6 A6, 20,000 deals | 0 (0 to 2.6) | 0 (0 to F32) | 0 (0 to F64) | 1.85, 1.83, 1.77 |
+
+- **The slope can't be estimated.** The rule leaves out budgets with σ_T 0: one point is left
+  on wide-T, none on fcpa6. At every budget the six runs spread no more than their evaluation
+  error explains (the sd of the six scores on wide-T: 3.9, 6.7 and 8.6; on fcpa6 1.3, 1.6 and
+  1.5).
+- **What it decides**: nothing on transfer. Whether the training sd falls with the budget
+  roughly as 1/sqrt(iterations per information set) is neither supported nor ruled out at six
+  runs; the upper ends of the intervals bound it at each budget. The lab figure can't be scaled
+  to Mark 3 by a measured budget law; E4 (paid, Kevin's call) would have to measure full-scale
+  σ_T directly.
+
+**Post hoc** (`posthoc.txt`, section 3, not pre-registered): the readings' level moves with the
+budget. Every run is read on the same deals at each budget, so the change is paired.
+
+| Metric | Mean of the six at 16M | 32M | 64M | 64M minus 16M (by run: R, B1 to B5) |
+| --- | ---: | ---: | ---: | --- |
+| LBR6-wide-T A6 | 312.3 ± 8.4 | 321.1 ± 8.5 | 326.9 ± 9.0 | **+14.6 ± 4.9**, z +2.99 (+20.9, +5.9, +28.3, +6.1, +15.3, +10.9) |
+| LBR6 fcpa6 A6 | 34.7 ± 1.4 | 36.8 ± 1.5 | 35.6 ± 1.6 | +0.9 ± 1.2, z +0.77 (-2.2, +3.9, -1.5, +0.9, +1.1, +3.3) |
+
+The standard errors count the shared deals (a run's errors at two budgets correlate +0.70 on
+wide-T, +0.44 on fcpa6, so the change is read more precisely than either level) and the runs'
+training sd in each change, estimated as σ_T is (0 for wide-T's 64M minus 16M).
+
+- **LBR6-wide-T wins more against the 64M files than against the 16M ones**, in all six runs:
+  +14.6 ± 4.9 bb/100, z +2.99. Six changes were read (three per metric), and 2.64 is the
+  two-sided 5% level for six; it is post hoc all the same. 32M sits between: +8.8 ± 3.8 from
+  16M, +5.8 ± 3.4 to 64M.
+- fcpa6 shows no trend: +2.1 ± 1.0 from 16M to 32M, then -1.2 ± 0.9.
+- This fits what `runs/s0/lbr6.md` found on an earlier lab spec: LBR6-wide-T read a 1M and a
+  16M file the same (353.5 and 339.7, SE of the difference 41.6) while BR6 fell from 262 to 59,
+  because it wins mostly through the files' answers to sizes off their menu, which training on
+  the menu doesn't fix. Here, with SEs ten times smaller, training to 64M makes those answers
+  more exploitable, not less. Why is not measured (one guess: the average strategy sharpens on
+  the tree, and its translated answers off it get more predictable).
+- **What it means for the framework** (proposed):
+  - LBR6-wide-T is not a measure of training progress at lab scale. A comparison of files or
+    configurations at different budgets can't be read on it as "better trained"; the bank's
+    rule that a different budget invalidates it (`EVALUATION.md` section 8) holds a fortiori.
+  - It stays what 7.2 proposed: a safety metric on how far sizes off the menu exploit a file,
+    compared at equal budgets.
+  - A short-budget screen on wide-T would favour less trained files; with the existing rule
+    (it may FAIL only gross losses, never PASS) that is harmless, and it is now measured.
+
+**Next**: the follow-up PR with E1 and E2's data and write-up (Fred, 3 Dec 2026).
 
 ## Research notes (paraphrased, with sources)
 

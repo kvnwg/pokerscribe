@@ -405,7 +405,10 @@ Before each experiment (proposed numbers):
   (0 to 1.65), LBR6 fcpa6 1.0 (0 to 3.0), the arena 0 (0 to 0.69), the mean of the seven
   training tables 0 (0 to 5.0). Read one run against one, LBR6-wide-T's z ≥ 2.5 passes a
   no-better configuration about 3% of the time (17% at the interval's upper end). Three
-  trainings alone had suggested 13 (2.5 to 94).
+  trainings alone had suggested 13 (2.5 to 94). E2, the same runs' 16M and 32M files: the
+  training sd reads 0 at both on the two LBR6 metrics, so no budget law; LBR6-wide-T's level
+  rises with training (+14.6 ± 4.9 bb/100 from 16M to 64M, post hoc), so it compares files at
+  equal budgets only and is no measure of training progress.
 - **The bank.** n trainings of the reference configuration on distinct seeds, every metric read
   on one fixed set of deals. Candidate runs are read against it with a pooled two-sample t on
   run scores (degrees of freedom m + n - 2), with a guard when the candidate's runs are noisier

@@ -51,12 +51,14 @@ exact exploitability of the six-player game, and nothing here presents them as t
 7. **The bank** (section 8). At lab scale it is $0: about 1.5 container-hours a run. At S1b's
    scale it is about $56 a run for training alone, so five would cost about $300 central:
    beyond the $100. The lab bank is built (E1: six new runs, with I, A and D's stored
-   readings, K = 9; $0). Next: the $0 check of how the training sd changes with the budget
-   (E2), and, only if Kevin wants a full-scale case-B reading, two replicate runs of Mark 3's
-   spec (about $8 to $10 with their evaluation).
-8. **Next experiments, by information per dollar** (section 11): the lab bank (E1), the budget
-   check inside it (E2), the heads-up bucket re-check (E3), the full-scale transfer check (E4,
-   paid, Kevin). Keyed random streams were a candidate and are dropped (section 5.4).
+   readings, K = 9; $0). The $0 check against the budget (E2) is done too: on both LBR6 metrics
+   the training sd reads 0 at 16M and 32M, so no budget law could be fitted, and LBR6-wide-T's
+   level rises with training (+14.6 ± 4.9 bb/100 from 16M to 64M, post hoc; section 8). Next,
+   only if Kevin wants a full-scale case-B reading: two replicate runs of Mark 3's spec (about
+   $8 to $10 with their evaluation).
+8. **Next experiments, by information per dollar** (section 11): the lab bank (E1, done), the
+   budget check inside it (E2, done), the heads-up bucket re-check (E3), the full-scale
+   transfer check (E4, paid, Kevin). Keyed random streams were a candidate and are dropped (section 5.4).
 
 ## 0.1 The review's deliverables (its item 12), where each is
 
@@ -70,7 +72,7 @@ exact exploitability of the six-player game, and nothing here presents them as t
 | 6 | The cheapest defensible protocol | Sections 6, 7.2, 7.4 and 9 | Case A unchanged; case B in three looks (1, 3, 5 runs) against a lab bank, PASS, FAIL or INCONCLUSIVE |
 | 7 | Past conclusions worth re-evaluating | Section 4; E3 in section 11 | Phase 5's bucket half and 200 over 50 buckets in play; nothing adopted rests on a case-B reading alone |
 | 8 | Framework, records and roadmap updates, as proposals | Section 13; ROADMAP 2.11; `experiments.md` | All marked proposed for Kevin; no gate changes |
-| 9 | Next experiments by information per dollar | Section 11 | E1 lab bank (done, $0), E2 budget ($0), E3 heads-up buckets ($0), E4 full-scale transfer (paid, Kevin's call) |
+| 9 | Next experiments by information per dollar | Section 11 | E1 lab bank (done, $0), E2 budget (done, $0), E3 heads-up buckets ($0), E4 full-scale transfer (paid, Kevin's call) |
 
 **Which stored blueprints qualify as references** (the review's item 3 list: distinct seed,
 identical configuration, matched budget, commit and configuration recorded, compatible
@@ -507,6 +509,8 @@ So (proposed for Kevin):
   the rule fixed before E1 ran (at most 5), it **stays a safety metric (non-inferiority) at lab
   scale**, not a primary one. Reading 6,000 deals a run instead (both of the bank's deal sets,
   0.11 h more a run) brings it to 5. Whether to do that, or take a 33 margin, is Kevin's call.
+  E2 adds that its level rises with training (section 8), so it compares files at equal
+  budgets only.
 - **The tier counts** are set per metric from 7.1, the largest of the metrics a comparison
   judges, at the point estimates; the upper ends say how wrong they can be with this bank.
 
@@ -551,7 +555,10 @@ measured σ_T):
   budget (a bigger tree is further from converged at equal compute, ROADMAP 4.2 (c)(ii)).
   - A short-budget screen may FAIL only gross losses, never PASS a configuration for a longer
     run.
-  - E2 measures σ_T at 16M and 32M from the bank's checkpoints at no extra training.
+  - E2 (done, from the bank's 16M and 32M checkpoints): σ_T reads 0 at both on LBR6-wide-T
+    and LBR6 fcpa6 (six runs), so no budget law is measured. LBR6-wide-T's level rises with
+    the budget (+14.6 ± 4.9 bb/100 from 16M to 64M, all six runs, post hoc), so a short-budget
+    screen on it favours less trained files: one more reason it may never PASS.
 - **AIVAT**: cuts evaluation variance only (the arena's per-run σ_E from 0.29 to 0.20 here).
   - It never touches σ_T.
   - Per `CLAUDE.md`, gates may decide on it only for blueprint agents in the configurations
@@ -586,9 +593,17 @@ supply the reference arm's mean and the pooled σ_T.
      container only. A re-read on fresh deals or a new metric needs them, or a new bank
      (four-thread training doesn't repeat bit for bit). Where to keep them is Kevin's call.
 2. **Test whether lab-scale noise predicts full scale**, in two steps:
-   - **$0, E2**: σ_T at 16M, 32M and 64M from the bank's own checkpoints. If σ_T falls with the
-     budget roughly as 1/sqrt(iterations per information set), the lab figure is a
-     training-depth figure.
+   - **$0, E2 (done)**: σ_T at 16M, 32M and 64M from the bank's own checkpoints (R and B1 to
+     B5, `experiments.md`, "S0: E2"). It was to show whether σ_T falls with the budget roughly
+     as 1/sqrt(iterations per information set). It can't: σ_T reads 0 at 16M and 32M on
+     LBR6-wide-T and fcpa6, and at 64M too on fcpa6 (4.4 on wide-T), so the slope has at most
+     one point. The training sd is below what six runs separate from evaluation error at every
+     budget, and the lab figure can't be scaled by a measured budget law.
+   - E2, post hoc: LBR6-wide-T's level rises with training, +14.6 ± 4.9 bb/100 from 16M to 64M
+     (z +2.99, all six runs), while fcpa6 doesn't move (+0.9 ± 1.2). It wins through the
+     files' answers to sizes off their menu, which training on the menu doesn't fix
+     (`runs/s0/lbr6.md`) and here makes more exploitable. So wide-T is not a measure of
+     training progress.
    - There is an argument it transfers: the lab spec has **0.85 iterations per information
      set** (64M over 75.5M), and Mark 3 has **0.74** (1,024M over 1,385M). The depth of
      training per information set is about the same (hypothesis).
@@ -596,8 +611,9 @@ supply the reference arm's mean and the pooled σ_T.
      Mark 3's spec on new seeds (Mark 3 itself is the third), each read on LBR6-wide-T, BR6,
      LBR6 fcpa6 and the arena at lab-bank sizes. About $8 to $10.
    - The lab predicts full scale if the full-scale σ_T on each metric falls inside the lab
-     bank's 95% interval, scaled by E2's budget law, and if the effects already measured at both
-     scales (none yet) agree in sign.
+     bank's 95% interval (unscaled: E2 measured no budget law, so equal depth per information
+     set is the stated assumption), and if the effects already measured at both scales (none
+     yet) agree in sign.
 3. **At S1b's scale there is no bank.** A case-B question there is answered at lab scale, with
    a stated transfer factor (2.10), or not at all. A paid S1b run is judged as a file (case A).
 
@@ -613,7 +629,8 @@ only if all of them match its reference arm):
   the tables' bots, `compare.py`'s pooling, and their code;
 - the evaluation seeds (a re-read on fresh deals is a new reading of the same runs, not a new
   bank);
-- the budget (a bank at 64M says nothing at 128M; E2 gives σ_T at the budgets it reads).
+- the budget (a bank at 64M says nothing at 128M; on LBR6-wide-T the level itself moves with
+  the budget, E2).
 
 A bank's σ_T may inform a *related* configuration's plan as a stated assumption, never as data
 in its test.
@@ -714,7 +731,7 @@ a scale where every run costs hours, has no precedent in the poker literature we
 | Rank | Experiment | Cost | What it buys |
 | --- | --- | --- | --- |
 | 1 | **E1, the lab bank** (**done**, section 3.1): five more trainings of the lab reference (new seeds), every metric including the training tables, on the free check's evaluation deals; amended before any run: a sixth, R, replaces I (whose file is gone) as the arena's and tables' reference (`experiments.md`) | $0, 7 to 10 container-hours (took 10.4) | σ_T per metric with 8 df on wide-T and BR6 (before: 2 or 1, or none for the tables); every case-B count in section 7 comes from it |
-| 2 | **E2, σ_T against the budget**: the bank's 16M and 32M checkpoints read on the same metrics | $0, about 3 more container-hours of evaluation | Whether σ_T falls with training depth, the first evidence on transfer to full scale |
+| 2 | **E2, σ_T against the budget** (**done**, section 8): the bank's 16M and 32M checkpoints read on LBR6-wide-T and fcpa6 | $0, about 3 more container-hours of evaluation (took 1.6) | Whether σ_T falls with training depth. It reads 0 at 16M and 32M, so no slope; post hoc, wide-T's level rises with training |
 | 3 | **E3, the heads-up bucket re-check**: two more trainings each of 100bb standard-k50 and standard-k200, head to head | $0, about 5 container-hours | Whether "200 buckets beat 50 in play" holds as a configuration claim (it decided Phase 6's buckets); heads-up arena σ_T |
 | 4 | **E4, the transfer check at Mark 3's scale**: two replicate trainings of Mark 3's spec | about $8 to $10 (paid, Kevin) | Full-scale σ_T against the lab's |
 

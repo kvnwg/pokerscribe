@@ -19,9 +19,9 @@ lab bank, results"). Usage, from this directory, after analyze.py:
    mean of the two readings, Sigma_E from the rows of each (the two deal sets independent).
 3. E2's readings against the budget. Every run is read at 16M, 32M and 64M on the same deals, so
    the change from one budget to another is paired. For each metric and budget: the mean of the
-   six runs, with two standard errors: the spread of the six (training and evaluation together)
-   and evaluation alone (Sigma_E from the rows of all eighteen readings). The same for the change
-   64M minus 16M and 64M minus 32M, run by run.
+   six runs, its standard error from Sigma_E (the rows of all eighteen readings) and the runs'
+   training sd at that budget. The same for the changes 64M minus 16M, 64M minus 32M and 32M
+   minus 16M, run by run.
 """
 
 import gzip
@@ -103,17 +103,24 @@ def budget_trend(metric, kind, seed):
     res = []
 
     def contrast(name, w):
-        """w: weights over the 18 readings, one row per run (the run's own value of the contrast)."""
-        per_run = [sum(wr[i] * y[i] for i in range(len(y))) for wr in w]
+        """w: weights over the 18 readings, one row per run (the run's own value of the contrast).
+        The runs' values have evaluation covariance W Sigma_E W' (the same deals throughout) and a
+        training sd sigma_c, estimated by variance.py's method of moments. The mean's standard
+        error counts both: sqrt(1' W Sigma_E W' 1 / k^2 + sigma_c^2 / k)."""
+        n = len(y)
+        per_run = [sum(wr[i] * y[i] for i in range(n)) for wr in w]
+        sd = [[sum(wa[i] * wb[j] * sig[i][j] for i in range(n) for j in range(n)) for wb in w] for wa in w]
         m = V.mean(per_run)
-        sd = math.sqrt(sum((v - m) ** 2 for v in per_run) / (k - 1))
-        wm = [sum(wr[i] for wr in w) / k for i in range(len(y))]
-        ev = math.sqrt(sum(wm[i] * wm[j] * sig[i][j] for i in range(len(y)) for j in range(len(y))))
+        s2 = max(0.0, (V.q_stat(per_run) - V.trace_c(sd)) / (k - 1))
+        ev = sum(sd[a][b] for a in range(k) for b in range(k)) / k**2
+        se = math.sqrt(ev + s2 / k)
         runs = ", ".join(f"{v:+.1f}" for v in per_run)
-        print(f"{metric}, {name}: {m:+.2f}, se {sd / math.sqrt(k):.2f} (spread of the six) or {ev:.2f} "
-              f"(evaluation alone); by run (R, B1 to B5) {runs}")
-        res.append(dict(metric=f"E2 {name}, {metric}", mean=round(m, 3), se_runs=round(sd / math.sqrt(k), 3),
-                        se_evaluation=round(ev, 3), runs=[round(v, 3) for v in per_run]))
+        z = f"z {m / se:+.2f}; " if "minus" in name else ""
+        print(f"{metric}, {name}: {m:+.2f} ± {se:.2f} ({z}evaluation alone ± {math.sqrt(ev):.2f}, "
+              f"training sd of the runs' values {math.sqrt(s2):.2f}); by run (R, B1 to B5) {runs}")
+        res.append(dict(metric=f"E2 {name}, {metric}", mean=round(m, 3), se=round(se, 3),
+                        se_evaluation=round(math.sqrt(ev), 3), sigma_runs=round(math.sqrt(s2), 3),
+                        runs=[round(v, 3) for v in per_run]))
 
     def unit(b, r):
         w = [0.0] * len(y)
