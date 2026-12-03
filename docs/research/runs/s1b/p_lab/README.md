@@ -76,6 +76,9 @@ the arena among five N. Reported as what the rule would have said here, never as
 
 ## Files
 
-- `spec.json`, `train.sh`: the file. `run.sh`: the readings, in the order above.
+- `spec.json`, `train.sh`: the file. `run.sh`: the readings, in the order above. Added after
+  this pre-registration was committed, with no change to what runs: each command was dry-run
+  at a tiny size on the 16M stage file first (nothing kept), and `reduce_tables.py` keeps each
+  deck's sum of compare.py's "replayed 6 times" values (the full saves stay in scratch).
 - `results/`: the trainer's lines and memory, every reading's report and deal rows (big files
   stay in the scratch directory), `summary.txt` from `summarize.py`.
