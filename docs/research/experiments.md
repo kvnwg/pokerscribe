@@ -6020,6 +6020,12 @@ the sign is the finding); (b) `first_moves.py`, each agent's first move in class
 the stations table on E1's deals (seed 1,301,702) without replays, to describe where the
 difference comes from (a description, not a measurement); (c) the Mac dry run plays all seven
 tables at 2,004 hands (instead of one), alone on the machine, to project each table's time.
+(d) Added after F's E1 result (L, F and M limp themselves 8,251, 10,431 and 8,012 times in
+the 140,028 hands, S over-limps 1,070, and all three lose in class B too): alternative (i) as a
+play-time switch, `limp_tables.py --no-own-limp` (the other agent never calls the big blind
+before a raise from outside the blinds; its chances there renormalized without the call), for
+L, M and F against S, original and twin, on E1's seeds and hands; G and the totals as in E1.
+It asks whether reading the bots' limps on the tree helps once our own limps are gone.
 
 ## Research notes (paraphrased, with sources)
 

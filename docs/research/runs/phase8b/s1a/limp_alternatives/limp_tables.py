@@ -4,7 +4,7 @@ what the opponents did before the agent's first action, and optionally at "twin"
 every bot's limp is replaced.
 
     python limp_tables.py OTHER BASE --tables mixed,stations --hands 20004 --seed 1301701 \
-        [--twin none|fold|open] [--jobs 4] --out result.json
+        [--twin none|fold|open] [--no-own-limp] [--jobs 4] --out result.json
 
 OTHER and BASE are compare.py variants (`blueprint:FILE?tables=DIR`, `{}` for B0). Each table
 gets its own seed, `--seed` plus the table's place in TUNING_TABLES (mixed 0, stations 1, nits 2,
@@ -29,6 +29,9 @@ agent's first action, so a hand's tag is the same whichever variant plays it):
 
 The base variant's tags give the classes (every hand is played by it); the other variant's,
 kept for the hands it played differently, give its own limps.
+
+`--no-own-limp` is alternative (i) as a play-time switch: OTHER never limps itself (open, or
+behind a limper), its chances at such a spot renormalized without the call; BASE is unchanged.
 
 Twin tables (`--twin`): the same bots, each limp replaced: `fold` (the hand the bot would limp
 with folds) or `open` (it raises to 2.5 big blinds, the size the lean blueprint reads a limp
@@ -120,6 +123,38 @@ def bot_decide(h, i, rng):
 sim.play_hand = play_hand
 sim.bot_decide = bot_decide
 
+# Alternative (i), a play-time switch (--no-own-limp): OTHER never limps itself (open or behind a
+# limper: calling the big blind before any raise, not from a blind). At such a spot its chances
+# without the call are renormalized and drawn as usual; everything else is as it was.
+NO_LIMP_NAME = None
+_agent_decision = sim.agent_decision
+_strategy = sim.strategy
+
+
+class _NoCall:
+    def __init__(self, inner):
+        self.inner = inner
+
+    def probabilities(self, state):
+        probs = self.inner.probabilities(state)
+        kept = [(m, p) for m, p in probs if m != "call"]
+        return kept if sum(p for _, p in kept) > 0 else probs
+
+
+def agent_decision(h, me, name):
+    seat = h.seats[me]
+    if (name is not None and name == NO_LIMP_NAME and not h.board and h.current <= sim.BB + 1e-9
+            and seat.bet <= 1e-9):
+        sim.strategy = lambda n: _NoCall(_strategy(n)) if n == name else _strategy(n)
+        try:
+            return _agent_decision(h, me, name)
+        finally:
+            sim.strategy = _strategy
+    return _agent_decision(h, me, name)
+
+
+sim.agent_decision = agent_decision
+
 
 def summary(values, units):
     return compare.summary(values, units) if values else (float("nan"), float("nan"))
@@ -144,7 +179,7 @@ def by_class(values, units, tags, total):
 
 
 def main():
-    global TWIN
+    global TWIN, NO_LIMP_NAME
     ap = argparse.ArgumentParser()
     ap.add_argument("other")
     ap.add_argument("base")
@@ -154,6 +189,8 @@ def main():
     ap.add_argument("--twin", default="none", choices=("none", "fold", "open"))
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--no-own-limp", action="store_true",
+                    help="alternative (i): OTHER never limps itself (its chances renormalized without the call)")
     a = ap.parse_args()
     TWIN = a.twin
     for t in a.tables.split(","):
@@ -162,6 +199,10 @@ def main():
     if a.hands % 6:
         sys.exit("--hands must be a multiple of 6 (whole decks)")
     other, base = sim.parse_variant(a.other), sim.parse_variant(a.base)
+    if a.no_own_limp:
+        NO_LIMP_NAME = sim.agent_name(other)
+        if NO_LIMP_NAME is None or NO_LIMP_NAME == sim.agent_name(base):
+            sys.exit("--no-own-limp needs OTHER to be a Rust strategy other than BASE")
     result = {"args": vars(a), "tables": {}}
     pooled = defaultdict(list)
     for table in a.tables.split(","):
