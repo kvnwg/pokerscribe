@@ -6243,6 +6243,54 @@ Written before either run started; the full declaration is
   next to I (+3.89 ± 1.19) and A (+5.51 ± 1.19); training time.
 - **The trade-off** is T29 in `ROADMAP.md`, section 7 (to Kevin, cost unknown at scale).
 
+## cfr pruning audit: the Leduc experiments, declared (3 Dec 2026)
+
+Manager Fred's audit brief, items 4 to 6: settle importance-weighted pruning (IW) before any paid
+run. $0, this container. Written before any of them ran; the full declaration, with the
+criteria, is `runs/phase8b/cfr_pruning/audit/declared.md`.
+
+- **Frozen-policy estimator test:** five frozen Leduc states (seeds 53, 110 and 1; one with a
+  line at -2,000 for nested cases; one with a set edited into regret matching's uniform fallback;
+  one with integer regrets and a floor), p 0.95 and 0.90, both players, 2M independent
+  traversals per mode (none, plain, IW with the probe's "mode 3" averages), against exact
+  expectations from a full-width walk. Read per category (pruned, nested, descendant, sibling,
+  fallback, the other player's sums under pruned actions): the expected update relative to
+  none's, z-scores, variance. A for the traverser's regrets is read as confirmed only on the
+  criteria stated there.
+- **Leduc tails:** none, plain and IW at p 0.95, seeds 1 to 1,000 paired, the test's settings,
+  failure above 2.5e-2; freeze episodes of in-support pairs; the main conclusion ("IW fails less
+  often than plain, with a lower p99") confirmed on fresh seeds 1,001 to 1,500 by a stated test.
+- **Screen:** plain with a floor at 1.033 times the line, IW with that floor, IW at p 0.90, and
+  IW with mode 3, on seeds 1 to 200 first, with a stated drop rule; survivors to 1,000 seeds. Not
+  run, with reasons: a scaled threshold, VR-MCCFR baselines, a fix for the uniform fallback.
+
+## cfr pruning audit: is pruning worth keeping? The savings, declared (3 Dec 2026)
+
+Kevin's refocus (relayed by Manager Fred): compare **none**, **plain** and **importance-weighted
+(IW)** pruning on compute saved at matched quality, with his provisional bands (under 5%:
+strongly favour none; 5 to 15%: needs real evidence; 15 to 30%: worth serious consideration; over
+30%: prioritise validating the corrected pruning). $0, this container; every figure is screening.
+Written before any run below; the full declaration is
+`runs/phase8b/cfr_pruning/audit/savings_declared.md`.
+
+- **The Leduc experiments above now run only if pruning survives this step** (the production
+  estimate at 5% or more).
+- **Already recorded:** Mark 3's stage log (plain at -3M, k200, to 4,096M) has nodes touched and
+  pruning's counters at every stage: nodes and pruned actions per iteration by interval, and an
+  upper bound on the saving from the fall in nodes per iteration after its peak.
+- **Lab branches:** the A/B's P and W at 64M, and the free check's second run (effectively
+  unpruned), loaded and run on 4 threads with pruning switched: on and off at P and W (ABBA, 2M
+  iterations a part); a ladder at the unpruned state (none; plain at -3M, -1M, -300,000,
+  -100,000, -30,000, -10,000; IW at -300,000 and -30,000; 1M a part, each twice). Read: iterations
+  a second, CPU-hours per million iterations, nodes per iteration, pruning rate, pruned actions,
+  memory, and by street in separate counted parts. Mapped to production through nodes saved per
+  pruned action at Mark 3's pruning rate, with Mark 3's bound as the ceiling.
+- **The threshold** (step 3): plain at -3M only; IW's candidate -30,000 on the lab (a decade above
+  the A/B's line) gets a lab training run only if plain's production estimate is under 15% and IW
+  at -30,000 saves at least 5 points more than at -300,000.
+- **Option B** (a branch of Mark 3's own late checkpoint on the 64-core machine) is costed, not
+  launched.
+
 ## S1a: plain against importance-weighted pruning on the lab, the readings (3 Dec 2026)
 
 As declared above (`runs/phase8b/s1a/pruning_ab/declared.md`); readings in `RESULT.md` beside
@@ -6261,6 +6309,45 @@ it. Reported, not judged; one run an arm, so a screen in `EVALUATION.md`'s terms
 - **Time:** P 3,350 s, W 3,373 s (IW 0.7% slower for the same nodes); about 15% less than the
   free check's I and A (3,952 and 3,961 s), which pruned almost nothing at -3M, with about 10%
   fewer nodes an iteration. One run each, on different days: indicative only.
+
+## cfr pruning audit: is pruning worth keeping? The readings (3 Dec 2026)
+
+As declared above (`savings_declared.md`, `declared.md`, `iw30k/README.md`); the report is
+`runs/phase8b/cfr_pruning/AUDIT.md`. $0, this container; every figure is screening in
+`EVALUATION.md`'s terms. **Recommended: no pruning in S1b, by route A** (Kevin decides; `ROADMAP.md`
+T29 and section 13, item 30).
+
+- **Savings at lab states** (branches, each arm twice, reversed): at -300,000, P64 15.8% of CPU
+  and 20.1% of nodes, W64 16.1% and 20.5%. The A64 ladder, nodes: -3M 1.7%, -1M 8.7%, -300,000
+  20.9%, -100,000 36.7%, -30,000 60.1%, -10,000 70.6%; CPU about 0.8 times as much. IW saves as
+  much as plain at the same line. No memory saved.
+- **The production estimate** (A64's nodes per pruned action at -1M times Mark 3's pruned actions
+  by interval; Mark 3's fall below its peak as the ceiling): over the calibration from 128M to
+  4,096M, as declared, 6.7% of nodes (ceiling 14.6%), so step 4 ran. To Mark 3's 1,024M stage,
+  the stop rule's file, 1.9% (ceiling 0), about 1.5% of CPU; S1b is expected to stop at about as
+  many visits a set. **Under 5% for S1b**: about $1 of its $56 central.
+- **IW at -30,000** (one lab run, triggered as declared): 22.1% less training time than W to 64M;
+  BR6 +6.97 ± 1.27 at 64M and +8.53 ± 1.22 at 83M (matched compute), **4.48 ± 1.70 above W
+  (z 2.64)**. A screen pointing to a loss.
+- **Frozen-policy test:** IW's traverser regrets have the unpruned expectation (exact R 1 in every
+  category; sampled within 2.57 SE); plain's are 1 - p times it under pruned actions. Variance
+  below the line: IW 1 / (1 - p) times none's, plain 1 - p times. Strategy sums under pruned
+  actions: 63 to 79% of the unpruned amount in plain and IW (the committed mode 2), 100% in mode 3.
+  The uniform fallback is biased under both. Class A confirmed, with one reading changed after
+  the data (the walker's chi2/df pooled per state, 0.99 to 1.11). Deviation: the parallel jobs
+  shared the process-wide mode 3 switch; rerun one at a time.
+- **Tails, seeds 1 to 1,000** (4M, failure above 2.5e-2): none 0, plain 28, IW 0; p99 1.30e-2,
+  2.94e-2, 1.47e-2; IW minus none +4.94e-4 ± 0.45e-4 (4.6%). **Fresh seeds 1,001 to 1,500
+  confirm the declared conclusion:** plain 7 of 500, IW 0 (one-sided Fisher p 0.008), p99 2.54e-2
+  against 1.54e-2. Quiet timing (seeds 1 to 10, one run at a time): plain -2.4% ± 3.2% and IW
+  -5.6% ± 2.2% of CPU against none.
+- **Screen** (drop rule as declared): all four passed stage 1 (seeds 1 to 200) and ran to seed
+  1,000. Failures and exploitability at 4M above none: plain with a floor at 1.033 times the line
+  (D) 1, 9.1% (plain without it: 28, 36%); IW with that floor (E) 0, 3.7%, freeze episodes p90
+  30,000 iterations against none's 290,000, but 71% fewer pruned actions than IW; IW at p 0.90
+  (F) 0, 3.1%; IW with mode 3 (C3, C's regrets exactly) 0, 4.0%; IW 4.6%. Against IW, paired:
+  D +7.5 SE, E -2.2, F -3.3, C3 -3.7. Post-hoc and unconfirmed on fresh seeds; they do not change
+  the recommendation.
 
 ## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
@@ -6787,6 +6874,117 @@ both at once needs the combined error rate calibrated by simulation first.
 uniform with futility stops, the look table); the full suite as `python.yml` runs it (its
 packages, PyTorch CPU and the Rust programs built, Python 3.13), on this branch with the futility
 stop and main merged up to #153: 1,681 passed, none skipped, none failed, in 18 minutes.
+
+## S0: Mark 3 on Kevin's Mac, the results (3 Dec 2026)
+
+For Manager Fred: the brief `runs/s0/MAC_MARK3.md` run by Kevin on his 8 GB M3 MacBook Air, the
+1,024M file memory-mapped, $0. Write-up `runs/s0/mac_mark3/RESULT.md`; records
+`runs/s0/mac_mark3/results/` (per-hand files and the bank's candidate list left out). Each item
+read as the brief and its plans declared. Seeds as registered (`mark3-g4-split`,
+`mark3-bank-harvest`, `mark3-lbr6`).
+
+- **G4's loss split (S0-min item 7)**, 6,000 hands a table, blueprint minus B0 "replayed 6
+  times", counterfactual main's `never-all-in`. Training tables pooled: as built -44.0 ± 4.4,
+  no all-in reads -19.4 ± 3.3, gained +24.5 ± 2.8; **the strategy's share of the loss 0.44 (95%
+  0.34 to 0.54)**. Not over half on the point estimate or the interval's lower end, so roadmap
+  item 7's line (proposed) does not send L3 to Kevin on this reading; the interval doesn't rule
+  out just over half. By table the reading is most of the loss where bots raise odd sizes
+  (lags 0.89, maniacs 0.70, mixed 0.80, tags 1.17) and none of it at fish247 and stations.
+- **Held-out tables (reported, never a choice)**: as built -49.2 ± 5.6, no all-in reads -23.6 ±
+  4.0, gained +25.6 ± 4.0, reading share 0.52 (0.41 to 0.63). G4's 6M stand-in: gained +19.0 ±
+  4.3, share about 0.25. The rule gains as much on Mark 3, which loses less to start with; it no
+  longer costs at stations (-0.6 ± 1.7, 6M -11.8 ± 5.4). Beside G4's gate (seed 8501) `regulars`
+  reads -49.0 ± 7.4 against -24.5 ± 4.2 (z -2.9), not investigated.
+- **LBR6 fcpa6** (20,000 deals): **+42.0 ± 2.9 bb/100** on all-in equity, A6 +42.4 ± 2.5, A6
+  minus all-in equity +0.4 ± 2.0; 774 hands a second a thread (projected 800). The lab files:
+  A6 47.2 ± 3.0 (1M) and 58.5 ± 2.0 (16M); BR6 puts Mark 3 far lower (6.1 against 59 and 262),
+  so fcpa6 again finds about the same on every file. No ranking check read.
+- **Spot bank**: harvest 264 s for the five lineups (2.50 GB, trimmed to 27 MB); build 3,962 s,
+  56 solves, 44 kept, every stratum filled. `bank check` 44 of 44 over tolerance on its own bank
+  (expected by construction: kept only when over, the same file replayed; losses match the
+  index to 0.0005% of the pot) and 44 of 44 on the lab bank (expected from the mechanism: the
+  same reading of off-menu bets; median loss 12.1% of the pot against the lab file's 10.4%).
+  Neither is a measure of strength. `data/spot_bank/` now holds Mark 3's bank
+  (`spot_bank.md`, step 2, done after the write-up; the bank's tests pass on it unchanged).
+- **LBR6-wide-T: not done.** Stopped by Kevin after about 9.5 hours of wall time with no
+  output. The cause was the Mac sleeping: Kevin's power log shows it on battery, lid closed,
+  cycling Sleep and DarkWake until the lid was opened at 08:57 (`caffeinate -i` doesn't stop
+  lid-close sleep). When it first slept is not known yet, so wide-T's speed on the Mac is
+  unknown; the brief's 1 to 1.5 hours is neither confirmed nor contradicted. The brief now says
+  plugged in with the lid open for the whole run. Ways to the figure, none launched: re-run
+  plugged in with the lid open; time 200 deals first; fewer deals (2,000: SE about 13 on A6);
+  fewer threads if memory turns out short; a cloud session's container (15 GiB) if Kevin moves
+  the file there; a progress line in `lbr6`.
+- **Time**: everything before wide-T took 2.9 hours (brief: about 5 to 8): the split 1.68 hours,
+  the build 1.10. Memory at most 0.44 GiB a process except the build, 1.64 GiB peak footprint
+  (brief: under 1.5; 1.42 resident).
+
+## S1a: the repair screen on Mark 3, pre-registered (3 Dec 2026)
+
+For Manager Fred, on Kevin's decision of 3 Dec 2026: the S1a repair screen on Mark 3 on the
+cloud (ROADMAP 4.1 items 2a, 2b and 6; the gates table's row "S1a, play-time fixes"). Written
+before anything ran on the cloud; nothing is launched until Kevin approves the cap. The plan,
+trade-offs, coverage, cost and monitoring: `runs/phase8b/s1a/screen/README.md`; the job
+`tools/s1a_screen/job.py`; the config `runs/phase8b/s1a/screen/screen.json` (the job refuses
+any other on the run); the launch brief `runs/phase8b/s1a/screen/LAUNCH.md`. **A screen, never
+a promotion**: what passes goes into S1b's combination, judged there by S1b's gate and
+leave-one-out. Case A of `EVALUATION.md` (fixed files: Mark 3 and its purified copy, written on
+the machine from Mark 3 and checked by sha256); one look at the end, so no sequential rule.
+
+**Agents.** Mark 3 as built (`strategy-1024000000.bps`, 5,881,958,696 bytes, sha256
+`0b20bc0b...17445`) against seven arms, every combination of three play-time fixes (Kevin:
+"individually and together"): N `never_all_in` (`read=never-all-in`), L `last_node`
+(`read=last-node`), P purification (`blueprint post-process --how purify`); N, L, P, NL, NP, LP,
+NLP. Known before: N +24.5 ± 2.8 bb/100 pooled on the training tables on Kevin's Mac (6,000
+hands a table, `runs/s0/mac_mark3/results/split/split.txt`).
+
+**Measures, sizes and seeds** (`s1a-repair-screen` in `seeds.json`, 1,301,101 to 1,301,200):
+
+| Condition | Measure | Size | Seed |
+| --- | --- | --- | --- |
+| T | `tools/compare.py`, the arm in the app's seat against Mark 3, each of the seven training tables on its own decks, pooled on "replayed 6 times" with each deck of each table one unit | 40,000 hands a table | 1,301,101 + the table's place in `TUNING_TABLES` |
+| E | LBR6-wide-T against Mark 3 and each arm on one seed; De = arm - Mark 3, paired by deal, all-in equity (A6 reported) | 50,000 deals a reading | 1,301,111 |
+| A | the arena, the arm at one seat among five Mark 3, plain figure (AIVAT reported) | 1,000,000 deals | 1,301,121 |
+| Speed (reported) | `blueprint latency`, one decision set (Mark 3 and five arena bots, every street), each agent on one thread, deadline 10,000 ms | 2,000 deals | 1,301,131 |
+
+**Decision rules.**
+1. Fourteen one-sided p values (p_T = 1 - Φ(x_T / SE), p_E = Φ(De / SE)), read together by
+   Benjamini-Hochberg at q = 0.10.
+2. An arm survives with at least one discovery and every guard: tables x_T + 1.96 SE >= 0 (no
+   loss shown); the exploiter condition De + 1.96 SE < Te, Te = +20 bb/100 provisional (Kevin's
+   example, ROADMAP 2.2; not adopted until the pilot); arena x_A - 2.5 SE > -2.0 bb/100.
+3. The tables' no-worse bar (x_T - 2.5 SE > -2.0) is a flag for Kevin, not a guard: at about
+   1.1 SE an arm with no table effect would fail it three times in four, and a fix that only
+   makes Mark 3 harder to exploit would be lost.
+4. A fix passes when its own arm survives. Recommended for S1b's combination: the arm of every
+   passing fix together if it survives, else the survivor of those fixes with the highest
+   pooled table figure (fewer fixes on a tie); none if no fix passes alone (a combination that
+   survives without its parts goes to Kevin).
+5. Flags for Kevin, whatever the verdict: a table whose 95% lower bound is under -2 bb/100, the
+   rule 3 flag, LBR6's deal rows not matching its report, illegal actions.
+6. Reported, never judged: each fix's effect in each context on the tables (hand by hand), the
+   per-table figures, A6, AIVAT, the arena's off-tree shares, decision speed (p50, p95, p99,
+   worst, fallbacks, violations).
+7. Nothing is measured again: no more hands, deals or seeds after a miss. The screen's figure is
+   never quoted as the gain.
+
+**Tolerances.** Te = 20 bb/100 (provisional); the no-worse margin 2.0 bb/100 at 2.5 SE; the
+no-loss bar at 1.96 SE; LBR6's deal rows must reproduce its report's figure to 1e-6 relative.
+
+**Safeguard 2's free check** (3 Dec 2026, $0, a 4-core cloud session's container;
+`runs/phase8b/s1a/screen/free_check/README.md`, seeds 1,301,201 to 1,301,240): the job end to
+end at small sizes on a 64M-iteration `six-lean` lab blueprint (k10) and on a stand-in of Mark
+3's size and layout (k200, made-up probabilities, for time and memory). Both exit 0 with all 76
+steps (22.0 and 21.8 minutes). On the lab file (1,200 hands a table, 512 LBR6 deals, 20,000
+arena deals): tables N +26.1 ± 4.7, NL +24.4 ± 4.7, NP +25.7 ± 7.2, NLP +25.7 ± 7.2 (BH
+discoveries), L -0.6 ± 1.6, P +1.3 ± 5.3, LP +1.4 ± 5.3; no arm survives at these sizes (SE(De)
+18 to 35, the arena's SE 2.2). Systematic, for Kevin: P moves single tables both ways
+(stations +60.3 ± 23.8, fish247 -32.2 ± 10.5, lags -20.9 ± 12.0). LBR6 pairs at correlation
+0.47 to 0.88, so SE(De) at 50,000 deals is about 1.8 to 3.6 (the exploiter condition needs at
+most 5.6). Off the tree at the seven training tables: 2.5% (stations) to 45.7% (maniacs) of the lab
+file's decisions as built, 0.1% to 5.1% with N and L (0 in the arena). Decision speed: p99 at most
+0.08 ms, worst 2.9 ms, no fallbacks. Projection of the paid run: 2.8 h and $4.22 central, 5.2 h
+and $7.82 pessimistic; proposed cap $9.50 (`runs/phase8b/s1a/screen/README.md`, "Cost").
 
 ## Research notes (paraphrased, with sources)
 

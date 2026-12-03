@@ -1,0 +1,1 @@
+LBR6 fcpa6 against blueprint:~/phase8/six-lean-1/strategy-1024000000.bps (6 players, 20000 deals, 120000 hands): +42.0 ± 2.9 bb/100 (all-in equity), +44.2 ± 3.2 bb/100 actual; A6 +42.4 ± 2.5 bb/100 (A6 minus all-in equity +0.4 ± 2.0 bb/100, SE ratio 0.85); 3097.1 hands/s on 4 threads (774.29 a thread)

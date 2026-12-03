@@ -1,0 +1,11 @@
+{"hands": 6000, "as_built": -19.9, "no_all_in_reads": -19.3, "gained": 0.6, "se": 1.0, "z": 0.61, "hands_changed": 39, "table": "fish247"}
+{"hands": 6000, "as_built": -30.3, "no_all_in_reads": -12.6, "gained": 17.7, "se": 4.7, "z": 3.73, "hands_changed": 174, "table": "heldout"}
+{"hands": 6000, "as_built": -41.0, "no_all_in_reads": -4.5, "gained": 36.5, "se": 5.7, "z": 6.38, "hands_changed": 227, "table": "lags"}
+{"hands": 6000, "as_built": -116.1, "no_all_in_reads": -34.9, "gained": 81.2, "se": 10.8, "z": 7.49, "hands_changed": 381, "table": "maniacs"}
+{"hands": 6000, "as_built": -30.9, "no_all_in_reads": -6.3, "gained": 24.6, "se": 4.9, "z": 5.04, "hands_changed": 193, "table": "mixed"}
+{"hands": 6000, "as_built": 1.8, "no_all_in_reads": 9.2, "gained": 7.3, "se": 1.7, "z": 4.29, "hands_changed": 93, "table": "nits"}
+{"hands": 6000, "as_built": -49.0, "no_all_in_reads": -17.3, "gained": 31.7, "se": 5.0, "z": 6.29, "hands_changed": 176, "table": "regulars"}
+{"hands": 6000, "as_built": -83.0, "no_all_in_reads": -83.5, "gained": -0.6, "se": 2.2, "z": -0.25, "hands_changed": 56, "table": "stations"}
+{"hands": 6000, "as_built": -72.4, "no_all_in_reads": -43.8, "gained": 28.7, "se": 6.5, "z": 4.41, "hands_changed": 223, "table": "switchers"}
+{"hands": 6000, "as_built": -18.9, "no_all_in_reads": 3.2, "gained": 22.0, "se": 3.3, "z": 6.76, "hands_changed": 170, "table": "tags"}
+{"hands": 6000, "as_built": -45.0, "no_all_in_reads": -20.7, "gained": 24.3, "se": 4.8, "z": 5.08, "hands_changed": 180, "table": "wildcards"}

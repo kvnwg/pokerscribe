@@ -1,0 +1,8 @@
+('all-in-read', 'r', 2) [16]
+('all-in-read', 't', 2) [16]
+('limp-read', 'r', 2) [16]
+('limp-read', 't', 2) [16]
+('off-tree', 'r', 2) [16]
+('off-tree', 'r', 3) [16]
+('off-tree', 't', 2) [16]
+112 candidates

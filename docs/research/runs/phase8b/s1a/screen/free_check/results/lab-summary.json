@@ -1,0 +1,2968 @@
+{
+ "arms": {
+  "L": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": -1.9548430564931611,
+     "se": 1.4784170970279298,
+     "within_2_se_of_0": true,
+     "z": -1.3222540921793946
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2806516,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 560526,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": "last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": -1.9751113617017018,
+     "se": 2.1620976587974017,
+     "within_2_se_of_0": true,
+     "z": -0.9135162575405104
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -6.50 under -2 bb/100",
+    "stations: 95% lower bound -4.18 under -2 bb/100",
+    "lags: 95% lower bound -11.90 under -2 bb/100",
+    "maniacs: 95% lower bound -20.41 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 354.9639063262046,
+      "n": 512,
+      "report": {
+       "bb_per_100": 354.9639063262051,
+       "se": 26.279909074060967
+      },
+      "rows_match": true,
+      "sd": 594.6464612875006,
+      "se": 26.279909074060967,
+      "z": 13.507044690522322
+     },
+     "all_in_equity": {
+      "bb_per_100": 336.9001667438923,
+      "n": 512,
+      "report": {
+       "bb_per_100": 336.90016674389256,
+       "se": 34.75445698548764
+      },
+      "rows_match": true,
+      "sd": 786.4035907486234,
+      "se": 34.754456985487636,
+      "z": 9.693725523738472
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 40.201170394104665,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 76.41568566
+    },
+    "de": {
+     "bb_per_100": 18.68695404388763,
+     "correlation": 0.8775769698265612,
+     "n": 512,
+     "sd": 402.5843453604455,
+     "se": 17.79188253774488,
+     "z": 1.0503078583305554
+    },
+    "de_a6": {
+     "bb_per_100": 26.66573749657825,
+     "correlation": 0.911389623465484,
+     "n": 512,
+     "sd": 248.20657500688907,
+     "se": 10.969284520153668,
+     "z": 2.4309459242839195
+    },
+    "p": 0.853211703317846
+   },
+   "setting": {
+    "arm": "L",
+    "file": "strategy-64000000.bps",
+    "post": null,
+    "read": "last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 0,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 3790,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 6,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3185,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 5,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3283,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 1,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3362,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 0,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2736,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 1,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 3874,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 0,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 2946,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": 0.0,
+     "lags": -11.89617338189825,
+     "maniacs": -20.411286656899,
+     "mixed": -6.4986975926802435,
+     "nits": 0.0,
+     "stations": -4.17861075794751,
+     "tags": 0.0
+    },
+    "no_worse": false,
+    "p": 0.6355876326021614,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 1200,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 7.796195588701043,
+       "hands": 1200,
+       "se": 9.468597498756408,
+       "z": 0.8233738512725864
+      },
+      "hands": 1200,
+      "hands_that_differ": 6,
+      "luck_adjusted": {
+       "bb_per_100": -1.3303839451739292,
+       "hands": 1200,
+       "se": 4.601418266893887,
+       "z": -0.289124758500162
+      },
+      "replayed_6": {
+       "bb_per_100": -3.1031803676987373,
+       "hands": 1200,
+       "se": 4.486220925611996,
+       "z": -0.6917136759767155
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": -12.78274205090879,
+       "hands": 1200,
+       "se": 18.291404583963722,
+       "z": -0.6988387355509901
+      },
+      "hands": 1200,
+      "hands_that_differ": 5,
+      "luck_adjusted": {
+       "bb_per_100": -8.086353162019904,
+       "hands": 1200,
+       "se": 13.786537747985204,
+       "z": -0.5865398049776248
+      },
+      "replayed_6": {
+       "bb_per_100": -2.9043663829221935,
+       "hands": 1200,
+       "se": 8.932102180600412,
+       "z": -0.3251604520635884
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -3.051522070906702,
+       "hands": 1200,
+       "se": 3.051522070906702,
+       "z": -1.0
+      },
+      "hands": 1200,
+      "hands_that_differ": 1,
+      "luck_adjusted": {
+       "bb_per_100": -3.051522070906702,
+       "hands": 1200,
+       "se": 3.051522070906702,
+       "z": -1.0
+      },
+      "replayed_6": {
+       "bb_per_100": -2.195505943473055,
+       "hands": 1200,
+       "se": 2.1955059434730555,
+       "z": -0.9999999999999998
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 1200,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 4.781119639542111,
+       "hands": 1200,
+       "se": 4.781119639542112,
+       "z": 0.9999999999999998
+      },
+      "hands": 1200,
+      "hands_that_differ": 1,
+      "luck_adjusted": {
+       "bb_per_100": 4.781119639542111,
+       "hands": 1200,
+       "se": 4.781119639542112,
+       "z": 0.9999999999999998
+      },
+      "replayed_6": {
+       "bb_per_100": 4.352719539528657,
+       "hands": 1200,
+       "se": 4.352719539528657,
+       "z": 1.0
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 1200,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 1200,
+       "se": 0.0,
+       "z": null
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": -0.5500475935093329,
+     "hands": 8400,
+     "se": 1.5865720753976877,
+     "z": -0.3466893197218656
+    }
+   },
+   "verdict": "screened out"
+  },
+  "LP": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.300602510818234,
+     "se": 1.4247227920340073,
+     "within_2_se_of_0": true,
+     "z": 1.6147720270086898
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2554155,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 569783,
+      "file": "purified-strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": "last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 1.435442455515516,
+     "se": 1.914365064613152,
+     "within_2_se_of_0": true,
+     "z": 0.7498269175767607
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -26.62 under -2 bb/100",
+    "nits: 95% lower bound -13.89 under -2 bb/100",
+    "tags: 95% lower bound -9.02 under -2 bb/100",
+    "lags: 95% lower bound -44.33 under -2 bb/100",
+    "maniacs: 95% lower bound -26.11 under -2 bb/100",
+    "fish247: 95% lower bound -52.73 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 330.39370713346966,
+      "n": 512,
+      "report": {
+       "bb_per_100": 330.3937071334699,
+       "se": 25.764280295247836
+      },
+      "rows_match": true,
+      "sd": 582.9791138931423,
+      "se": 25.764280295247843,
+      "z": 12.82371187346576
+     },
+     "all_in_equity": {
+      "bb_per_100": 330.4358242375188,
+      "n": 512,
+      "report": {
+       "bb_per_100": 330.43582423751866,
+       "se": 34.7810775332083
+      },
+      "rows_match": true,
+      "sd": 787.0059449826134,
+      "se": 34.781077533208304,
+      "z": 9.500448165299796
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 107.86146631947435,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 28.480977543
+    },
+    "de": {
+     "bb_per_100": 12.222611537514071,
+     "correlation": 0.7199044134902387,
+     "n": 512,
+     "sd": 606.9992440246155,
+     "se": 26.825830101557095,
+     "z": 0.4556284555311716
+    },
+    "de_a6": {
+     "bb_per_100": 2.0955383038432656,
+     "correlation": 0.6707628130671417,
+     "n": 512,
+     "sd": 473.2336343983784,
+     "se": 20.91416949804055,
+     "z": 0.10019706037285375
+    },
+    "p": 0.6756714113660521
+   },
+   "setting": {
+    "arm": "LP",
+    "file": "purified-strategy-64000000.bps",
+    "post": "purify",
+    "read": "last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 151,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 4142,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 109,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3369,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 105,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3449,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 117,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3564,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 108,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2963,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 186,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 4197,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 93,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 3141,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -52.727778386122864,
+     "lags": -44.334135009637876,
+     "maniacs": -26.10629671581947,
+     "mixed": -26.61917809488607,
+     "nits": -13.893016253625161,
+     "stations": 13.566811885171681,
+     "tags": -9.016728452795437
+    },
+    "no_worse": false,
+    "p": 0.3968102112267906,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -29.498745643105305,
+       "hands": 1200,
+       "se": 27.617829856692236,
+       "z": -1.0681051261512242
+      },
+      "hands": 1200,
+      "hands_that_differ": 151,
+      "luck_adjusted": {
+       "bb_per_100": -31.41489842088308,
+       "hands": 1200,
+       "se": 22.281878015246303,
+       "z": -1.4098855760446916
+      },
+      "replayed_6": {
+       "bb_per_100": -32.20300471861679,
+       "hands": 1200,
+       "se": 10.471823299748,
+       "z": -3.075205128737394
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 13.586981790418198,
+       "hands": 1200,
+       "se": 28.920238706714038,
+       "z": 0.4698087705363194
+      },
+      "hands": 1200,
+      "hands_that_differ": 109,
+      "luck_adjusted": {
+       "bb_per_100": 3.53170177478055,
+       "hands": 1200,
+       "se": 20.727507040561417,
+       "z": 0.1703871945559784
+      },
+      "replayed_6": {
+       "bb_per_100": -20.913707703806907,
+       "hands": 1200,
+       "se": 11.949197605015803,
+       "z": -1.750218583298694
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 41.65266606531795,
+       "hands": 1200,
+       "se": 47.23991761355538,
+       "z": 0.8817260522352356
+      },
+      "hands": 1200,
+      "hands_that_differ": 105,
+      "luck_adjusted": {
+       "bb_per_100": 12.22229304179906,
+       "hands": 1200,
+       "se": 31.777647497128935,
+       "z": 0.3846191900424135
+      },
+      "replayed_6": {
+       "bb_per_100": 9.9983929316985,
+       "hands": 1200,
+       "se": 18.420760024243865,
+       "z": 0.5427785237166898
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -10.54361733018028,
+       "hands": 1200,
+       "se": 34.35322829700092,
+       "z": -0.30691780228121246
+      },
+      "hands": 1200,
+      "hands_that_differ": 117,
+      "luck_adjusted": {
+       "bb_per_100": -2.6276381158291864,
+       "hands": 1200,
+       "se": 25.055318276722364,
+       "z": -0.1048734678525474
+      },
+      "replayed_6": {
+       "bb_per_100": -1.8990929706111086,
+       "hands": 1200,
+       "se": 12.612288328711715,
+       "z": -0.15057481411107987
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": -1.7280188673179313,
+       "hands": 1200,
+       "se": 5.604610995308602,
+       "z": -0.3083209287432058
+      },
+      "hands": 1200,
+      "hands_that_differ": 108,
+      "luck_adjusted": {
+       "bb_per_100": -1.7280188673179313,
+       "hands": 1200,
+       "se": 5.604610995308602,
+       "z": -0.3083209287432058
+      },
+      "replayed_6": {
+       "bb_per_100": -5.641433173299445,
+       "hands": 1200,
+       "se": 4.209991367513121,
+       "z": -1.3400106272977679
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 102.07768990516439,
+       "hands": 1200,
+       "se": 55.1408696106319,
+       "z": 1.8512165409426629
+      },
+      "hands": 1200,
+      "hands_that_differ": 186,
+      "luck_adjusted": {
+       "bb_per_100": 62.70918103314528,
+       "hands": 1200,
+       "se": 45.85172793344825,
+       "z": 1.3676514247001743
+      },
+      "replayed_6": {
+       "bb_per_100": 60.250360581197704,
+       "hands": 1200,
+       "se": 23.818137089809195,
+       "z": 2.529600041935117
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -6.938422494943376,
+       "hands": 1200,
+       "se": 9.180540476040584,
+       "z": -0.7557749473520979
+      },
+      "hands": 1200,
+      "hands_that_differ": 93,
+      "luck_adjusted": {
+       "bb_per_100": -5.021373883832267,
+       "hands": 1200,
+       "se": 7.641208389684418,
+       "z": -0.6571439525993151
+      },
+      "replayed_6": {
+       "bb_per_100": 0.11962646510457571,
+       "hands": 1200,
+       "se": 4.661405570357149,
+       "z": 0.02566317461525025
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 1.3873059159523626,
+     "hands": 8400,
+     "se": 5.302909474243039,
+     "z": 0.26161221923374295
+    }
+   },
+   "verdict": "screened out"
+  },
+  "N": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": -1.9548430564931611,
+     "se": 1.4784170970279298,
+     "within_2_se_of_0": true,
+     "z": -1.3222540921793946
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2806516,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 560526,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in"
+     }
+    ],
+    "plain": {
+     "bb_per_100": -1.9751113617017018,
+     "se": 2.1620976587974017,
+     "within_2_se_of_0": true,
+     "z": -0.9135162575405104
+    }
+   },
+   "discoveries": [
+    "tables"
+   ],
+   "flags": [
+    "stations: 95% lower bound -4.65 under -2 bb/100",
+    "nits: 95% lower bound -4.28 under -2 bb/100",
+    "fish247: 95% lower bound -10.55 under -2 bb/100"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 316.48882302556063,
+      "n": 512,
+      "report": {
+       "bb_per_100": 316.4888230255609,
+       "se": 25.619321169284152
+      },
+      "rows_match": true,
+      "sd": 579.6990633023005,
+      "se": 25.619321169284145,
+      "z": 12.353521037279068
+     },
+     "all_in_equity": {
+      "bb_per_100": 331.6466806223215,
+      "n": 512,
+      "report": {
+       "bb_per_100": 331.6466806223216,
+       "se": 33.08290559503137
+      },
+      "rows_match": true,
+      "sd": 748.5807004032338,
+      "se": 33.08290559503137,
+      "z": 10.024714415414909
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 38.62116355821299,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 79.541881108
+    },
+    "de": {
+     "bb_per_100": 13.433467922316845,
+     "correlation": 0.5944876875123547,
+     "n": 512,
+     "sd": 715.2071565343979,
+     "se": 31.60798939616383,
+     "z": 0.42500229147594015
+    },
+    "de_a6": {
+     "bb_per_100": -11.809345804065728,
+     "correlation": 0.534948352490213,
+     "n": 512,
+     "sd": 560.8617187271345,
+     "se": 24.78682028874368,
+     "z": -0.4764364959481572
+    },
+    "p": 0.6645824978537735
+   },
+   "setting": {
+    "arm": "N",
+    "file": "strategy-64000000.bps",
+    "post": null,
+    "read": "never-all-in"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 11,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 3794,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 31,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3173,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 61,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3204,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 26,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3386,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 9,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2746,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 9,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 3884,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 29,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 2972,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -10.549623075919131,
+     "lags": 6.37882426625967,
+     "maniacs": 41.94449953583177,
+     "mixed": 4.364466997406016,
+     "nits": -4.276132178528802,
+     "stations": -4.651347443664397,
+     "tags": 4.757309809744498
+    },
+    "no_worse": true,
+    "p": 1.6490555032611098e-08,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -1.9781994437370947,
+       "hands": 1200,
+       "se": 12.885811489801055,
+       "z": -0.1535176457689772
+      },
+      "hands": 1200,
+      "hands_that_differ": 11,
+      "luck_adjusted": {
+       "bb_per_100": -1.9781994437370947,
+       "hands": 1200,
+       "se": 12.885811489801055,
+       "z": -0.1535176457689772
+      },
+      "replayed_6": {
+       "bb_per_100": 2.973964324950561,
+       "hands": 1200,
+       "se": 6.899789490239639,
+       "z": 0.43102247237506247
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 18.404529694135785,
+       "hands": 1200,
+       "se": 38.44294659395589,
+       "z": 0.4787491939296193
+      },
+      "hands": 1200,
+      "hands_that_differ": 31,
+      "luck_adjusted": {
+       "bb_per_100": 11.003672238197517,
+       "hands": 1200,
+       "se": 32.25307111406264,
+       "z": 0.3411666504340981
+      },
+      "replayed_6": {
+       "bb_per_100": 26.577499735416104,
+       "hands": 1200,
+       "se": 10.305446667936957,
+       "z": 2.5789760106280424
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 31.492584342459168,
+       "hands": 1200,
+       "se": 50.112735625456565,
+       "z": 0.6284347471635808
+      },
+      "hands": 1200,
+      "hands_that_differ": 61,
+      "luck_adjusted": {
+       "bb_per_100": 115.20081605452759,
+       "hands": 1200,
+       "se": 42.571926409540644,
+       "z": 2.706027792735974
+      },
+      "replayed_6": {
+       "bb_per_100": 89.50436643972226,
+       "hands": 1200,
+       "se": 24.26523821627066,
+       "z": 3.6885838763250454
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": 53.05245417770779,
+       "hands": 1200,
+       "se": 28.102759667599905,
+       "z": 1.8878022943374049
+      },
+      "hands": 1200,
+      "hands_that_differ": 26,
+      "luck_adjusted": {
+       "bb_per_100": 57.050861962976775,
+       "hands": 1200,
+       "se": 24.72448491188173,
+       "z": 2.3074641257970194
+      },
+      "replayed_6": {
+       "bb_per_100": 32.83047258176972,
+       "hands": 1200,
+       "se": 14.523472236920258,
+       "z": 2.260511263849912
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 10.985241164915642,
+       "hands": 1200,
+       "se": 8.13793383870459,
+       "z": 1.3498808644362597
+      },
+      "hands": 1200,
+      "hands_that_differ": 9,
+      "luck_adjusted": {
+       "bb_per_100": 7.389025887137865,
+       "hands": 1200,
+       "se": 4.636165815334387,
+       "z": 1.5937794680893926
+      },
+      "replayed_6": {
+       "bb_per_100": 3.1741318385754065,
+       "hands": 1200,
+       "se": 3.8011551107674535,
+       "z": 0.8350440184837785
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 46.11239183860559,
+       "hands": 1200,
+       "se": 42.00478531778569,
+       "z": 1.0977890135550974
+      },
+      "hands": 1200,
+      "hands_that_differ": 9,
+      "luck_adjusted": {
+       "bb_per_100": 38.26516961638337,
+       "hands": 1200,
+       "se": 33.76131012476974,
+       "z": 1.133402983325261
+      },
+      "replayed_6": {
+       "bb_per_100": 6.107759068790767,
+       "hands": 1200,
+       "se": 5.489340057375084,
+       "z": 1.1126581711010632
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -3.2010364744026085,
+       "hands": 1200,
+       "se": 21.592942938699405,
+       "z": -0.148244566916612
+      },
+      "hands": 1200,
+      "hands_that_differ": 29,
+      "luck_adjusted": {
+       "bb_per_100": 7.3014079700418355,
+       "hands": 1200,
+       "se": 10.931575994677996,
+       "z": 0.6679190606730908
+      },
+      "replayed_6": {
+       "bb_per_100": 21.831818443380996,
+       "hands": 1200,
+       "se": 8.711483996753316,
+       "z": 2.506096372502951
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 26.14285891894369,
+     "hands": 8400,
+     "se": 4.7318876436024615,
+     "z": 5.524826641707984
+    }
+   },
+   "verdict": "screened out"
+  },
+  "NL": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": -1.9548430564931611,
+     "se": 1.4784170970279298,
+     "within_2_se_of_0": true,
+     "z": -1.3222540921793946
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2806516,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 560526,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in+last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": -1.9751113617017018,
+     "se": 2.1620976587974017,
+     "within_2_se_of_0": true,
+     "z": -0.9135162575405104
+    }
+   },
+   "discoveries": [
+    "tables"
+   ],
+   "flags": [
+    "stations: 95% lower bound -4.65 under -2 bb/100",
+    "nits: 95% lower bound -4.28 under -2 bb/100",
+    "fish247: 95% lower bound -10.55 under -2 bb/100"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 325.23376913606586,
+      "n": 512,
+      "report": {
+       "bb_per_100": 325.2337691360662,
+       "se": 25.655152283565773
+      },
+      "rows_match": true,
+      "sd": 580.5098288666529,
+      "se": 25.65515228356578,
+      "z": 12.677132668762393
+     },
+     "all_in_equity": {
+      "bb_per_100": 335.0804371327382,
+      "n": 512,
+      "report": {
+       "bb_per_100": 335.0804371327383,
+       "se": 32.25212613180904
+      },
+      "rows_match": true,
+      "sd": 729.7823070555532,
+      "se": 32.25212613180906,
+      "z": 10.389406135996133
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 39.260758845546626,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 78.246067838
+    },
+    "de": {
+     "bb_per_100": 16.867224432733515,
+     "correlation": 0.5515772263096662,
+     "n": 512,
+     "sd": 744.5626316027885,
+     "se": 32.905330364027066,
+     "z": 0.512598543948162
+    },
+    "de_a6": {
+     "bb_per_100": -3.064399693560506,
+     "correlation": 0.5141837720771831,
+     "n": 512,
+     "sd": 573.6417775407103,
+     "se": 25.35162442943383,
+     "z": -0.12087587137030423
+    },
+    "p": 0.6958839140296456
+   },
+   "setting": {
+    "arm": "NL",
+    "file": "strategy-64000000.bps",
+    "post": null,
+    "read": "never-all-in+last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 11,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 3794,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 32,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3175,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 64,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3212,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 26,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3386,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 9,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2746,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 9,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 3884,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 29,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 2972,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -10.549623075919131,
+     "lags": 6.806944132969324,
+     "maniacs": 29.058265977510345,
+     "mixed": 4.364466997406016,
+     "nits": -4.276132178528802,
+     "stations": -4.651347443664397,
+     "tags": 4.757309809744498
+    },
+    "no_worse": true,
+    "p": 1.2032140883633247e-07,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -1.9781994437370947,
+       "hands": 1200,
+       "se": 12.885811489801055,
+       "z": -0.1535176457689772
+      },
+      "hands": 1200,
+      "hands_that_differ": 11,
+      "luck_adjusted": {
+       "bb_per_100": -1.9781994437370947,
+       "hands": 1200,
+       "se": 12.885811489801055,
+       "z": -0.1535176457689772
+      },
+      "replayed_6": {
+       "bb_per_100": 2.973964324950561,
+       "hands": 1200,
+       "se": 6.899789490239639,
+       "z": 0.43102247237506247
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 23.963526643887874,
+       "hands": 1200,
+       "se": 38.82955499907706,
+       "z": 0.6171465690105762
+      },
+      "hands": 1200,
+      "hands_that_differ": 32,
+      "luck_adjusted": {
+       "bb_per_100": 11.549240228028285,
+       "hands": 1200,
+       "se": 32.25674978257962,
+       "z": 0.3580410396544508
+      },
+      "replayed_6": {
+       "bb_per_100": 27.01256727452641,
+       "hands": 1200,
+       "se": 10.308991398753616,
+       "z": 2.6202919596763175
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 22.8234176757925,
+       "hands": 1200,
+       "se": 53.466364848460906,
+       "z": 0.4268743113634272
+      },
+      "hands": 1200,
+      "hands_that_differ": 64,
+      "luck_adjusted": {
+       "bb_per_100": 103.57513570151715,
+       "hands": 1200,
+       "se": 44.2784328735638,
+       "z": 2.3391779920774054
+      },
+      "replayed_6": {
+       "bb_per_100": 76.66830005867635,
+       "hands": 1200,
+       "se": 24.290833714880616,
+       "z": 3.156264661748073
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": 53.05245417770779,
+       "hands": 1200,
+       "se": 28.102759667599905,
+       "z": 1.8878022943374049
+      },
+      "hands": 1200,
+      "hands_that_differ": 26,
+      "luck_adjusted": {
+       "bb_per_100": 57.050861962976775,
+       "hands": 1200,
+       "se": 24.72448491188173,
+       "z": 2.3074641257970194
+      },
+      "replayed_6": {
+       "bb_per_100": 32.83047258176972,
+       "hands": 1200,
+       "se": 14.523472236920258,
+       "z": 2.260511263849912
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 10.985241164915642,
+       "hands": 1200,
+       "se": 8.13793383870459,
+       "z": 1.3498808644362597
+      },
+      "hands": 1200,
+      "hands_that_differ": 9,
+      "luck_adjusted": {
+       "bb_per_100": 7.389025887137865,
+       "hands": 1200,
+       "se": 4.636165815334387,
+       "z": 1.5937794680893926
+      },
+      "replayed_6": {
+       "bb_per_100": 3.1741318385754065,
+       "hands": 1200,
+       "se": 3.8011551107674535,
+       "z": 0.8350440184837785
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 46.11239183860559,
+       "hands": 1200,
+       "se": 42.00478531778569,
+       "z": 1.0977890135550974
+      },
+      "hands": 1200,
+      "hands_that_differ": 9,
+      "luck_adjusted": {
+       "bb_per_100": 38.26516961638337,
+       "hands": 1200,
+       "se": 33.76131012476974,
+       "z": 1.133402983325261
+      },
+      "replayed_6": {
+       "bb_per_100": 6.107759068790767,
+       "hands": 1200,
+       "se": 5.489340057375084,
+       "z": 1.1126581711010632
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -3.2010364744026085,
+       "hands": 1200,
+       "se": 21.592942938699405,
+       "z": -0.148244566916612
+      },
+      "hands": 1200,
+      "hands_that_differ": 29,
+      "luck_adjusted": {
+       "bb_per_100": 7.3014079700418355,
+       "hands": 1200,
+       "se": 10.931575994677996,
+       "z": 0.6679190606730908
+      },
+      "replayed_6": {
+       "bb_per_100": 21.831818443380996,
+       "hands": 1200,
+       "se": 8.711483996753316,
+       "z": 2.506096372502951
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 24.371287655810033,
+     "hands": 8400,
+     "se": 4.718690381005479,
+     "z": 5.1648414470917015
+    }
+   },
+   "verdict": "screened out"
+  },
+  "NLP": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.300602510818234,
+     "se": 1.4247227920340073,
+     "within_2_se_of_0": true,
+     "z": 1.6147720270086898
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2554155,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 569783,
+      "file": "purified-strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in+last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 1.435442455515516,
+     "se": 1.914365064613152,
+     "within_2_se_of_0": true,
+     "z": 0.7498269175767607
+    }
+   },
+   "discoveries": [
+    "tables"
+   ],
+   "flags": [
+    "nits: 95% lower bound -14.31 under -2 bb/100",
+    "lags: 95% lower bound -27.49 under -2 bb/100",
+    "fish247: 95% lower bound -39.63 under -2 bb/100"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 367.00414143854977,
+      "n": 512,
+      "report": {
+       "bb_per_100": 367.00414143855005,
+       "se": 25.85492233482725
+      },
+      "rows_match": true,
+      "sd": 585.0301091202522,
+      "se": 25.85492233482726,
+      "z": 14.194749328029717
+     },
+     "all_in_equity": {
+      "bb_per_100": 366.31195653583273,
+      "n": 512,
+      "report": {
+       "bb_per_100": 366.311956535833,
+       "se": 30.818604929858125
+      },
+      "rows_match": true,
+      "sd": 697.3454250435791,
+      "se": 30.81860492985813,
+      "z": 11.886065490944304
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 108.19080577374854,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 28.394279699
+    },
+    "de": {
+     "bb_per_100": 48.09874383582801,
+     "correlation": 0.47091178716265747,
+     "n": 512,
+     "sd": 794.5746392768821,
+     "se": 35.115569724471136,
+     "z": 1.3697269961224419
+    },
+    "de_a6": {
+     "bb_per_100": 38.70597260892341,
+     "correlation": 0.35659207442836083,
+     "n": 512,
+     "sd": 662.7170487643082,
+     "se": 29.288232449323637,
+     "z": 1.3215537221611084
+    },
+    "p": 0.9146139308470089
+   },
+   "setting": {
+    "arm": "NLP",
+    "file": "purified-strategy-64000000.bps",
+    "post": "purify",
+    "read": "never-all-in+last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 159,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 4138,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 138,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3391,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 160,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3367,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 141,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3580,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 115,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2971,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 193,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 4205,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 120,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 3164,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -39.62776906225836,
+     "lags": -27.486185118407633,
+     "maniacs": 14.389005677436018,
+     "mixed": 0.9019854162822227,
+     "nits": -14.310705178866227,
+     "stations": 16.760634143482434,
+     "tags": 1.5306361292149262
+    },
+    "no_worse": true,
+    "p": 0.0001600537069366137,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -7.9796363917504705,
+       "hands": 1200,
+       "se": 23.559960152797174,
+       "z": -0.33869481696908055
+      },
+      "hands": 1200,
+      "hands_that_differ": 159,
+      "luck_adjusted": {
+       "bb_per_100": -11.928530716642806,
+       "hands": 1200,
+       "se": 17.888295745257157,
+       "z": -0.6668343863783388
+      },
+      "replayed_6": {
+       "bb_per_100": -23.683119461571618,
+       "hands": 1200,
+       "se": 8.135025306472828,
+       "z": -2.911253323665456
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 45.43441796941373,
+       "hands": 1200,
+       "se": 50.10293661183833,
+       "z": 0.9068214568221232
+      },
+      "hands": 1200,
+      "hands_that_differ": 138,
+      "luck_adjusted": {
+       "bb_per_100": 25.97487813967847,
+       "hands": 1200,
+       "se": 40.76937691758192,
+       "z": 0.6371173685628911
+      },
+      "replayed_6": {
+       "bb_per_100": 6.8301732513903906,
+       "hands": 1200,
+       "se": 17.50834610703981,
+       "z": 0.3901095631553739
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 68.77865449248235,
+       "hands": 1200,
+       "se": 68.51884720178535,
+       "z": 1.003791763891355
+      },
+      "hands": 1200,
+      "hands_that_differ": 160,
+      "luck_adjusted": {
+       "bb_per_100": 98.98483477246035,
+       "hands": 1200,
+       "se": 56.434941497860294,
+       "z": 1.7539636286539486
+      },
+      "replayed_6": {
+       "bb_per_100": 78.08559658352185,
+       "hands": 1200,
+       "se": 32.49826066637032,
+       "z": 2.402762331964614
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": 32.63332515195656,
+       "hands": 1200,
+       "se": 47.96608357038806,
+       "z": 0.6803416648363345
+      },
+      "hands": 1200,
+      "hands_that_differ": 141,
+      "luck_adjusted": {
+       "bb_per_100": 51.95848132518045,
+       "hands": 1200,
+       "se": 34.324947616141735,
+       "z": 1.5137235431860157
+      },
+      "replayed_6": {
+       "bb_per_100": 35.37707844329617,
+       "hands": 1200,
+       "se": 17.589333177047934,
+       "z": 2.011280250774896
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 9.951732774088505,
+       "hands": 1200,
+       "se": 9.81612015296682,
+       "z": 1.0138152975929802
+      },
+      "hands": 1200,
+      "hands_that_differ": 115,
+      "luck_adjusted": {
+       "bb_per_100": 6.355517496310727,
+       "hands": 1200,
+       "se": 7.182403999023799,
+       "z": 0.8848732955114389
+      },
+      "replayed_6": {
+       "bb_per_100": -2.144356721503714,
+       "hands": 1200,
+       "se": 6.207320641511487,
+       "z": -0.3454560905333805
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 144.0892388983706,
+       "hands": 1200,
+       "se": 68.79827905069016,
+       "z": 2.0943727210415615
+      },
+      "hands": 1200,
+      "hands_that_differ": 193,
+      "luck_adjusted": {
+       "bb_per_100": 96.87350780412929,
+       "hands": 1200,
+       "se": 56.47370769596405,
+       "z": 1.7153736093557825
+      },
+      "replayed_6": {
+       "bb_per_100": 64.83989971968084,
+       "hands": 1200,
+       "se": 24.53023753887674,
+       "z": 2.6432642414048924
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -8.049627609828976,
+       "hands": 1200,
+       "se": 28.338848310081595,
+       "z": -0.2840492147652065
+      },
+      "hands": 1200,
+      "hands_that_differ": 120,
+      "luck_adjusted": {
+       "bb_per_100": 4.36986544572658,
+       "hands": 1200,
+       "se": 12.12686419388419,
+       "z": 0.360345871435617
+      },
+      "replayed_6": {
+       "bb_per_100": 20.762245516680856,
+       "hands": 1200,
+       "se": 9.812045605849965,
+       "z": 2.1159956191298535
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 25.723931047356395,
+     "hands": 8400,
+     "se": 7.148594964647382,
+     "z": 3.598459721745513
+    }
+   },
+   "verdict": "screened out"
+  },
+  "NP": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.300602510818234,
+     "se": 1.4247227920340073,
+     "within_2_se_of_0": true,
+     "z": 1.6147720270086898
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2554155,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 569783,
+      "file": "purified-strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 1.435442455515516,
+     "se": 1.914365064613152,
+     "within_2_se_of_0": true,
+     "z": 0.7498269175767607
+    }
+   },
+   "discoveries": [
+    "tables"
+   ],
+   "flags": [
+    "nits: 95% lower bound -14.31 under -2 bb/100",
+    "lags: 95% lower bound -27.49 under -2 bb/100",
+    "fish247: 95% lower bound -39.63 under -2 bb/100"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 367.00414143854977,
+      "n": 512,
+      "report": {
+       "bb_per_100": 367.00414143855005,
+       "se": 25.85492233482725
+      },
+      "rows_match": true,
+      "sd": 585.0301091202522,
+      "se": 25.85492233482726,
+      "z": 14.194749328029717
+     },
+     "all_in_equity": {
+      "bb_per_100": 366.31195653583273,
+      "n": 512,
+      "report": {
+       "bb_per_100": 366.311956535833,
+       "se": 30.818604929858125
+      },
+      "rows_match": true,
+      "sd": 697.3454250435791,
+      "se": 30.81860492985813,
+      "z": 11.886065490944304
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 102.81660514194479,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 29.878442259
+    },
+    "de": {
+     "bb_per_100": 48.09874383582801,
+     "correlation": 0.47091178716265747,
+     "n": 512,
+     "sd": 794.5746392768821,
+     "se": 35.115569724471136,
+     "z": 1.3697269961224419
+    },
+    "de_a6": {
+     "bb_per_100": 38.70597260892341,
+     "correlation": 0.35659207442836083,
+     "n": 512,
+     "sd": 662.7170487643082,
+     "se": 29.288232449323637,
+     "z": 1.3215537221611084
+    },
+    "p": 0.9146139308470089
+   },
+   "setting": {
+    "arm": "NP",
+    "file": "purified-strategy-64000000.bps",
+    "post": "purify",
+    "read": "never-all-in"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 159,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 4138,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 138,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3391,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 160,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3367,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 141,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3580,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 115,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2971,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 193,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 4205,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 120,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 3164,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -39.62776906225836,
+     "lags": -27.486185118407633,
+     "maniacs": 14.033418493258175,
+     "mixed": 0.9019854162822227,
+     "nits": -14.310705178866227,
+     "stations": 16.760634143482434,
+     "tags": 1.5306361292149262
+    },
+    "no_worse": true,
+    "p": 0.00016448455961981523,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -7.9796363917504705,
+       "hands": 1200,
+       "se": 23.559960152797174,
+       "z": -0.33869481696908055
+      },
+      "hands": 1200,
+      "hands_that_differ": 159,
+      "luck_adjusted": {
+       "bb_per_100": -11.928530716642806,
+       "hands": 1200,
+       "se": 17.888295745257157,
+       "z": -0.6668343863783388
+      },
+      "replayed_6": {
+       "bb_per_100": -23.683119461571618,
+       "hands": 1200,
+       "se": 8.135025306472828,
+       "z": -2.911253323665456
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 45.43441796941373,
+       "hands": 1200,
+       "se": 50.10293661183833,
+       "z": 0.9068214568221232
+      },
+      "hands": 1200,
+      "hands_that_differ": 138,
+      "luck_adjusted": {
+       "bb_per_100": 25.97487813967847,
+       "hands": 1200,
+       "se": 40.76937691758192,
+       "z": 0.6371173685628911
+      },
+      "replayed_6": {
+       "bb_per_100": 6.8301732513903906,
+       "hands": 1200,
+       "se": 17.50834610703981,
+       "z": 0.3901095631553739
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 68.77865449248235,
+       "hands": 1200,
+       "se": 68.51884720178535,
+       "z": 1.003791763891355
+      },
+      "hands": 1200,
+      "hands_that_differ": 160,
+      "luck_adjusted": {
+       "bb_per_100": 98.98483477246035,
+       "hands": 1200,
+       "se": 56.434941497860294,
+       "z": 1.7539636286539486
+      },
+      "replayed_6": {
+       "bb_per_100": 77.76355310254087,
+       "hands": 1200,
+       "se": 32.515374800654435,
+       "z": 2.391593317908663
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": 32.63332515195656,
+       "hands": 1200,
+       "se": 47.96608357038806,
+       "z": 0.6803416648363345
+      },
+      "hands": 1200,
+      "hands_that_differ": 141,
+      "luck_adjusted": {
+       "bb_per_100": 51.95848132518045,
+       "hands": 1200,
+       "se": 34.324947616141735,
+       "z": 1.5137235431860157
+      },
+      "replayed_6": {
+       "bb_per_100": 35.37707844329617,
+       "hands": 1200,
+       "se": 17.589333177047934,
+       "z": 2.011280250774896
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 9.951732774088505,
+       "hands": 1200,
+       "se": 9.81612015296682,
+       "z": 1.0138152975929802
+      },
+      "hands": 1200,
+      "hands_that_differ": 115,
+      "luck_adjusted": {
+       "bb_per_100": 6.355517496310727,
+       "hands": 1200,
+       "se": 7.182403999023799,
+       "z": 0.8848732955114389
+      },
+      "replayed_6": {
+       "bb_per_100": -2.144356721503714,
+       "hands": 1200,
+       "se": 6.207320641511487,
+       "z": -0.3454560905333805
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 144.0892388983706,
+       "hands": 1200,
+       "se": 68.79827905069016,
+       "z": 2.0943727210415615
+      },
+      "hands": 1200,
+      "hands_that_differ": 193,
+      "luck_adjusted": {
+       "bb_per_100": 96.87350780412929,
+       "hands": 1200,
+       "se": 56.47370769596405,
+       "z": 1.7153736093557825
+      },
+      "replayed_6": {
+       "bb_per_100": 64.83989971968084,
+       "hands": 1200,
+       "se": 24.53023753887674,
+       "z": 2.6432642414048924
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -8.049627609828976,
+       "hands": 1200,
+       "se": 28.338848310081595,
+       "z": -0.2840492147652065
+      },
+      "hands": 1200,
+      "hands_that_differ": 120,
+      "luck_adjusted": {
+       "bb_per_100": 4.36986544572658,
+       "hands": 1200,
+       "se": 12.12686419388419,
+       "z": 0.360345871435617
+      },
+      "replayed_6": {
+       "bb_per_100": 20.762245516680856,
+       "hands": 1200,
+       "se": 9.812045605849965,
+       "z": 2.1159956191298535
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 25.677924835787685,
+     "hands": 8400,
+     "se": 7.14993601450445,
+     "z": 3.591350297918348
+    }
+   },
+   "verdict": "screened out"
+  },
+  "P": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.300602510818234,
+     "se": 1.4247227920340073,
+     "within_2_se_of_0": true,
+     "z": 1.6147720270086898
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2554155,
+      "file": "strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 569783,
+      "file": "purified-strategy-64000000.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     }
+    ],
+    "plain": {
+     "bb_per_100": 1.435442455515516,
+     "se": 1.914365064613152,
+     "within_2_se_of_0": true,
+     "z": 0.7498269175767607
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -26.62 under -2 bb/100",
+    "nits: 95% lower bound -13.89 under -2 bb/100",
+    "tags: 95% lower bound -9.02 under -2 bb/100",
+    "lags: 95% lower bound -44.33 under -2 bb/100",
+    "maniacs: 95% lower bound -26.06 under -2 bb/100",
+    "fish247: 95% lower bound -52.73 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 330.39370713346966,
+      "n": 512,
+      "report": {
+       "bb_per_100": 330.3937071334699,
+       "se": 25.764280295247836
+      },
+      "rows_match": true,
+      "sd": 582.9791138931423,
+      "se": 25.764280295247843,
+      "z": 12.82371187346576
+     },
+     "all_in_equity": {
+      "bb_per_100": 330.4358242375188,
+      "n": 512,
+      "report": {
+       "bb_per_100": 330.43582423751866,
+       "se": 34.7810775332083
+      },
+      "rows_match": true,
+      "sd": 787.0059449826134,
+      "se": 34.781077533208304,
+      "z": 9.500448165299796
+     },
+     "deals": 512,
+     "hands": 3072,
+     "hands_per_second": 111.23750599062402,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 27.616584646
+    },
+    "de": {
+     "bb_per_100": 12.222611537514071,
+     "correlation": 0.7199044134902387,
+     "n": 512,
+     "sd": 606.9992440246155,
+     "se": 26.825830101557095,
+     "z": 0.4556284555311716
+    },
+    "de_a6": {
+     "bb_per_100": 2.0955383038432656,
+     "correlation": 0.6707628130671417,
+     "n": 512,
+     "sd": 473.2336343983784,
+     "se": 20.91416949804055,
+     "z": 0.10019706037285375
+    },
+    "p": 0.6756714113660521
+   },
+   "setting": {
+    "arm": "P",
+    "file": "purified-strategy-64000000.bps",
+    "post": "purify",
+    "read": null
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 151,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 2}",
+      "strategy_decisions": 4142,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 109,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with Q2s': 1, 'all in 100bb deep preflop with T8o': 1}",
+      "strategy_decisions": 3369,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 104,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 6, 'all in 100bb deep preflop with ATs': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with K3s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A3s': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with 85s': 1}",
+      "strategy_decisions": 3448,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 117,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AJo': 2, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with AKo': 1}",
+      "strategy_decisions": 3564,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 108,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QTs': 1}",
+      "strategy_decisions": 2963,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 186,
+      "hands": 1200,
+      "problems": "{'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with 22': 1, 'all in 100bb deep preflop with AJo': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with A8s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 55': 1, 'all in 100bb deep preflop with Q4o': 1}",
+      "strategy_decisions": 4197,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 93,
+      "hands": 1200,
+      "problems": "none",
+      "strategy_decisions": 3141,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -52.727778386122864,
+     "lags": -44.334135009637876,
+     "maniacs": -26.057125732265646,
+     "mixed": -26.61917809488607,
+     "nits": -13.893016253625161,
+     "stations": 13.566811885171681,
+     "tags": -9.016728452795437
+    },
+    "no_worse": false,
+    "p": 0.40342177739011664,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -29.498745643105305,
+       "hands": 1200,
+       "se": 27.617829856692236,
+       "z": -1.0681051261512242
+      },
+      "hands": 1200,
+      "hands_that_differ": 151,
+      "luck_adjusted": {
+       "bb_per_100": -31.41489842088308,
+       "hands": 1200,
+       "se": 22.281878015246303,
+       "z": -1.4098855760446916
+      },
+      "replayed_6": {
+       "bb_per_100": -32.20300471861679,
+       "hands": 1200,
+       "se": 10.471823299748,
+       "z": -3.075205128737394
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 13.586981790418198,
+       "hands": 1200,
+       "se": 28.920238706714038,
+       "z": 0.4698087705363194
+      },
+      "hands": 1200,
+      "hands_that_differ": 109,
+      "luck_adjusted": {
+       "bb_per_100": 3.53170177478055,
+       "hands": 1200,
+       "se": 20.727507040561417,
+       "z": 0.1703871945559784
+      },
+      "replayed_6": {
+       "bb_per_100": -20.913707703806907,
+       "hands": 1200,
+       "se": 11.949197605015803,
+       "z": -1.750218583298694
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 41.65266606531795,
+       "hands": 1200,
+       "se": 47.23991761355538,
+       "z": 0.8817260522352356
+      },
+      "hands": 1200,
+      "hands_that_differ": 104,
+      "luck_adjusted": {
+       "bb_per_100": 12.22229304179906,
+       "hands": 1200,
+       "se": 31.777647497128935,
+       "z": 0.3846191900424135
+      },
+      "replayed_6": {
+       "bb_per_100": 9.318395437329094,
+       "hands": 1200,
+       "se": 18.048735290609564,
+       "z": 0.5162907698124028
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -10.54361733018028,
+       "hands": 1200,
+       "se": 34.35322829700092,
+       "z": -0.30691780228121246
+      },
+      "hands": 1200,
+      "hands_that_differ": 117,
+      "luck_adjusted": {
+       "bb_per_100": -2.6276381158291864,
+       "hands": 1200,
+       "se": 25.055318276722364,
+       "z": -0.1048734678525474
+      },
+      "replayed_6": {
+       "bb_per_100": -1.8990929706111086,
+       "hands": 1200,
+       "se": 12.612288328711715,
+       "z": -0.15057481411107987
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": -1.7280188673179313,
+       "hands": 1200,
+       "se": 5.604610995308602,
+       "z": -0.3083209287432058
+      },
+      "hands": 1200,
+      "hands_that_differ": 108,
+      "luck_adjusted": {
+       "bb_per_100": -1.7280188673179313,
+       "hands": 1200,
+       "se": 5.604610995308602,
+       "z": -0.3083209287432058
+      },
+      "replayed_6": {
+       "bb_per_100": -5.641433173299445,
+       "hands": 1200,
+       "se": 4.209991367513121,
+       "z": -1.3400106272977679
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 102.07768990516439,
+       "hands": 1200,
+       "se": 55.1408696106319,
+       "z": 1.8512165409426629
+      },
+      "hands": 1200,
+      "hands_that_differ": 186,
+      "luck_adjusted": {
+       "bb_per_100": 62.70918103314528,
+       "hands": 1200,
+       "se": 45.85172793344825,
+       "z": 1.3676514247001743
+      },
+      "replayed_6": {
+       "bb_per_100": 60.250360581197704,
+       "hands": 1200,
+       "se": 23.818137089809195,
+       "z": 2.529600041935117
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -6.938422494943376,
+       "hands": 1200,
+       "se": 9.180540476040584,
+       "z": -0.7557749473520979
+      },
+      "hands": 1200,
+      "hands_that_differ": 93,
+      "luck_adjusted": {
+       "bb_per_100": -5.021373883832267,
+       "hands": 1200,
+       "se": 7.641208389684418,
+       "z": -0.6571439525993151
+      },
+      "replayed_6": {
+       "bb_per_100": 0.11962646510457571,
+       "hands": 1200,
+       "se": 4.661405570357149,
+       "z": 0.02566317461525025
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 1.290163416756733,
+     "hands": 8400,
+     "se": 5.2767406756365975,
+     "z": 0.24450006093981205
+    }
+   },
+   "verdict": "screened out"
+  }
+ },
+ "base": {
+  "bytes": 320796990,
+  "file": "strategy-64000000.bps",
+  "lbr6": {
+   "a6": {
+    "bb_per_100": 328.2981688296264,
+    "n": 512,
+    "report": {
+     "bb_per_100": 328.29816882962626,
+     "se": 25.782440614042166
+    },
+    "rows_match": true,
+    "sd": 583.3900349993171,
+    "se": 25.782440614042148,
+    "z": 12.7334015326238
+   },
+   "all_in_equity": {
+    "bb_per_100": 318.2132127000047,
+    "n": 512,
+    "report": {
+     "bb_per_100": 318.21321270000476,
+     "se": 36.73759354025723
+    },
+    "rows_match": true,
+    "sd": 831.276848537312,
+    "se": 36.737593540257244,
+    "z": 8.661787069730222
+   },
+   "deals": 512,
+   "hands": 3072,
+   "hands_per_second": 38.42382402110826,
+   "illegal": {
+    "lbr6": 0,
+    "opponents": 0
+   },
+   "seconds": 79.950397397
+  },
+  "sha256": "a4a0982193636a9799472085b98d1ea801a362a981018c8eb594f908218893b3"
+ },
+ "benjamini_hochberg": {
+  "L:lbr6": {
+   "bar": 0.08571428571428573,
+   "discovery": false,
+   "p": 0.853211703317846,
+   "rank": 12
+  },
+  "L:tables": {
+   "bar": 0.05,
+   "discovery": false,
+   "p": 0.6355876326021614,
+   "rank": 7
+  },
+  "LP:lbr6": {
+   "bar": 0.0642857142857143,
+   "discovery": false,
+   "p": 0.6756714113660521,
+   "rank": 9
+  },
+  "LP:tables": {
+   "bar": 0.03571428571428571,
+   "discovery": false,
+   "p": 0.3968102112267906,
+   "rank": 5
+  },
+  "N:lbr6": {
+   "bar": 0.05714285714285715,
+   "discovery": false,
+   "p": 0.6645824978537735,
+   "rank": 8
+  },
+  "N:tables": {
+   "bar": 0.0071428571428571435,
+   "discovery": true,
+   "p": 1.6490555032611098e-08,
+   "rank": 1
+  },
+  "NL:lbr6": {
+   "bar": 0.07857142857142858,
+   "discovery": false,
+   "p": 0.6958839140296456,
+   "rank": 11
+  },
+  "NL:tables": {
+   "bar": 0.014285714285714287,
+   "discovery": true,
+   "p": 1.2032140883633247e-07,
+   "rank": 2
+  },
+  "NLP:lbr6": {
+   "bar": 0.09285714285714286,
+   "discovery": false,
+   "p": 0.9146139308470089,
+   "rank": 13
+  },
+  "NLP:tables": {
+   "bar": 0.021428571428571432,
+   "discovery": true,
+   "p": 0.0001600537069366137,
+   "rank": 3
+  },
+  "NP:lbr6": {
+   "bar": 0.1,
+   "discovery": false,
+   "p": 0.9146139308470089,
+   "rank": 14
+  },
+  "NP:tables": {
+   "bar": 0.028571428571428574,
+   "discovery": true,
+   "p": 0.00016448455961981523,
+   "rank": 4
+  },
+  "P:lbr6": {
+   "bar": 0.07142857142857142,
+   "discovery": false,
+   "p": 0.6756714113660521,
+   "rank": 10
+  },
+  "P:tables": {
+   "bar": 0.042857142857142864,
+   "discovery": false,
+   "p": 0.40342177739011664,
+   "rank": 6
+  }
+ },
+ "bindings": {
+  "bytes": 2919600,
+  "cargo_version": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "sha256": "b3f390829e9e3d4c4f519f1ffeb7458b0fa74ad1bd917d8eccaa3e12a50efd74"
+ },
+ "complete": true,
+ "config": {
+  "arena": {
+   "deals": 20000,
+   "seed": 1301221,
+   "threads": 4
+  },
+  "latency": {
+   "bots": [
+    "tag",
+    "tag-loose",
+    "mixed",
+    "mixed-loose",
+    "random"
+   ],
+   "deadline_ms": 10000,
+   "deals": 200,
+   "seed": 1301231
+  },
+  "lbr6": {
+   "deals": 512,
+   "seed": 1301211,
+   "settings": "wide-t",
+   "threads": 4
+  },
+  "tables": {
+   "first_seed": 1301201,
+   "hands": 1200,
+   "jobs": 4,
+   "names": [
+    "mixed",
+    "stations",
+    "nits",
+    "tags",
+    "lags",
+    "maniacs",
+    "fish247"
+   ]
+  }
+ },
+ "decides": "A screen, never a promotion (ROADMAP 4.1, the gates table's row \"S1a, play-time fixes\"): survivors go into S1b's combination, which S1b's gate and leave-one-out judge. Mark 3 is never promoted with them, and the development tables never choose them.",
+ "fix_effects": {
+  "L": {
+   "N": {
+    "bb_per_100": -1.7715712631336569,
+    "hands": 8400,
+    "se": 1.3931981736808852,
+    "z": -1.2715859786501835
+   },
+   "NP": {
+    "bb_per_100": 0.04600621156871157,
+    "hands": 8400,
+    "se": 0.04600621156871157,
+    "z": 1.0
+   },
+   "P": {
+    "bb_per_100": 0.0971424991956294,
+    "hands": 8400,
+    "se": 0.37281750984703543,
+    "z": 0.26056313512604684
+   },
+   "alone": {
+    "bb_per_100": -0.5500475935093329,
+    "hands": 8400,
+    "se": 1.5865720753976877,
+    "z": -0.3466893197218656
+   }
+  },
+  "N": {
+   "L": {
+    "bb_per_100": 24.921335249319366,
+    "hands": 8400,
+    "se": 4.71339725970555,
+    "z": 5.287340293246622
+   },
+   "LP": {
+    "bb_per_100": 24.336625131404038,
+    "hands": 8400,
+    "se": 5.0101491276406325,
+    "z": 4.857465219376531
+   },
+   "P": {
+    "bb_per_100": 24.387761419030955,
+    "hands": 8400,
+    "se": 5.0315751493854055,
+    "z": 4.846943689593876
+   },
+   "alone": {
+    "bb_per_100": 26.14285891894369,
+    "hands": 8400,
+    "se": 4.7318876436024615,
+    "z": 5.524826641707984
+   }
+  },
+  "P": {
+   "L": {
+    "bb_per_100": 1.9373535094616954,
+    "hands": 8400,
+    "se": 5.423545998867598,
+    "z": 0.3572115936448594
+   },
+   "N": {
+    "bb_per_100": -0.4649340831560002,
+    "hands": 8400,
+    "se": 5.564450315803821,
+    "z": -0.0835543596885971
+   },
+   "NL": {
+    "bb_per_100": 1.352643391546368,
+    "hands": 8400,
+    "se": 5.755799875239949,
+    "z": 0.23500528525411576
+   },
+   "alone": {
+    "bb_per_100": 1.290163416756733,
+    "hands": 8400,
+    "se": 5.2767406756365975,
+    "z": 0.24450006093981205
+   }
+  }
+ },
+ "format": "s1a-screen-summary/1",
+ "latency": {
+  "L": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3404.376927,
+   "max_ms": 2.927664,
+   "median_ms": 0.026831999999999998,
+   "n": 2210,
+   "p95_ms": 0.038612,
+   "p99_ms": 0.07052900000000001
+  },
+  "LP": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3302.9342389999997,
+   "max_ms": 0.234175,
+   "median_ms": 0.029373,
+   "n": 2210,
+   "p95_ms": 0.037133,
+   "p99_ms": 0.059037
+  },
+  "N": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3245.5573919999997,
+   "max_ms": 0.26518400000000003,
+   "median_ms": 0.027127,
+   "n": 2210,
+   "p95_ms": 0.037935,
+   "p99_ms": 0.063625
+  },
+  "NL": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3304.849909,
+   "max_ms": 0.602101,
+   "median_ms": 0.027059999999999997,
+   "n": 2210,
+   "p95_ms": 0.036684,
+   "p99_ms": 0.06571500000000001
+  },
+  "NLP": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3351.279683,
+   "max_ms": 0.29746500000000003,
+   "median_ms": 0.033618999999999996,
+   "n": 2210,
+   "p95_ms": 0.051405,
+   "p99_ms": 0.079338
+  },
+  "NP": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3210.706129,
+   "max_ms": 0.24457800000000002,
+   "median_ms": 0.027763000000000003,
+   "n": 2210,
+   "p95_ms": 0.037105,
+   "p99_ms": 0.058262
+  },
+  "P": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3425.333714,
+   "max_ms": 0.348304,
+   "median_ms": 0.02711,
+   "n": 2210,
+   "p95_ms": 0.037457,
+   "p99_ms": 0.066744
+  },
+  "base": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 3213.525604,
+   "max_ms": 0.351092,
+   "median_ms": 0.027514,
+   "n": 2210,
+   "p95_ms": 0.03956,
+   "p99_ms": 0.070077
+  }
+ },
+ "lbr6_binary": {
+  "bytes": 1787056,
+  "sha256": "6305c3faa1c21a7859d8c988aebe82d1440495509fedc40d60bba22ab52a9055"
+ },
+ "memory": {
+  "bindings": {
+   "least_available_gb": 16.020393984,
+   "peak_in_use_gb": 0.84826112
+  },
+  "bindings-check": {
+   "least_available_gb": 16.027705344,
+   "peak_in_use_gb": 0.84094976
+  },
+  "build-lbr6": {
+   "least_available_gb": 16.008179712,
+   "peak_in_use_gb": 0.860475392
+  },
+  "cargo-version": {
+   "least_available_gb": 16.025608192,
+   "peak_in_use_gb": 0.843046912
+  },
+  "tables-L-fish247": {
+   "least_available_gb": 14.947790848,
+   "peak_in_use_gb": 1.920864256
+  },
+  "tables-L-lags": {
+   "least_available_gb": 15.048282112,
+   "peak_in_use_gb": 1.820372992
+  },
+  "tables-L-maniacs": {
+   "least_available_gb": 14.998388736,
+   "peak_in_use_gb": 1.870266368
+  },
+  "tables-L-mixed": {
+   "least_available_gb": 14.893596672,
+   "peak_in_use_gb": 1.975058432
+  },
+  "tables-L-nits": {
+   "least_available_gb": 15.05624064,
+   "peak_in_use_gb": 1.812414464
+  },
+  "tables-L-stations": {
+   "least_available_gb": 14.782349312,
+   "peak_in_use_gb": 2.086305792
+  },
+  "tables-L-tags": {
+   "least_available_gb": 15.081472,
+   "peak_in_use_gb": 1.787183104
+  },
+  "tables-LP-fish247": {
+   "least_available_gb": 15.068135424,
+   "peak_in_use_gb": 1.80051968
+  },
+  "tables-LP-lags": {
+   "least_available_gb": 15.040454656,
+   "peak_in_use_gb": 1.828200448
+  },
+  "tables-LP-maniacs": {
+   "least_available_gb": 15.040077824,
+   "peak_in_use_gb": 1.82857728
+  },
+  "tables-LP-mixed": {
+   "least_available_gb": 15.064199168,
+   "peak_in_use_gb": 1.804455936
+  },
+  "tables-LP-nits": {
+   "least_available_gb": 15.067766784,
+   "peak_in_use_gb": 1.80088832
+  },
+  "tables-LP-stations": {
+   "least_available_gb": 15.037022208,
+   "peak_in_use_gb": 1.831632896
+  },
+  "tables-LP-tags": {
+   "least_available_gb": 15.065444352,
+   "peak_in_use_gb": 1.803210752
+  },
+  "tables-N-fish247": {
+   "least_available_gb": 15.080341504,
+   "peak_in_use_gb": 1.7883136
+  },
+  "tables-N-lags": {
+   "least_available_gb": 15.042224128,
+   "peak_in_use_gb": 1.826430976
+  },
+  "tables-N-maniacs": {
+   "least_available_gb": 15.073857536,
+   "peak_in_use_gb": 1.794797568
+  },
+  "tables-N-mixed": {
+   "least_available_gb": 15.0870016,
+   "peak_in_use_gb": 1.781653504
+  },
+  "tables-N-nits": {
+   "least_available_gb": 15.066017792,
+   "peak_in_use_gb": 1.802637312
+  },
+  "tables-N-stations": {
+   "least_available_gb": 15.08462592,
+   "peak_in_use_gb": 1.784029184
+  },
+  "tables-N-tags": {
+   "least_available_gb": 15.051554816,
+   "peak_in_use_gb": 1.817100288
+  },
+  "tables-NL-fish247": {
+   "least_available_gb": 15.078772736,
+   "peak_in_use_gb": 1.789882368
+  },
+  "tables-NL-lags": {
+   "least_available_gb": 15.054589952,
+   "peak_in_use_gb": 1.814065152
+  },
+  "tables-NL-maniacs": {
+   "least_available_gb": 15.0310912,
+   "peak_in_use_gb": 1.837563904
+  },
+  "tables-NL-mixed": {
+   "least_available_gb": 15.068946432,
+   "peak_in_use_gb": 1.799708672
+  },
+  "tables-NL-nits": {
+   "least_available_gb": 15.070138368,
+   "peak_in_use_gb": 1.798516736
+  },
+  "tables-NL-stations": {
+   "least_available_gb": 15.082684416,
+   "peak_in_use_gb": 1.785970688
+  },
+  "tables-NL-tags": {
+   "least_available_gb": 15.072620544,
+   "peak_in_use_gb": 1.79603456
+  },
+  "tables-NLP-fish247": {
+   "least_available_gb": 15.008477184,
+   "peak_in_use_gb": 1.86017792
+  },
+  "tables-NLP-lags": {
+   "least_available_gb": 15.050784768,
+   "peak_in_use_gb": 1.817870336
+  },
+  "tables-NLP-maniacs": {
+   "least_available_gb": 15.030919168,
+   "peak_in_use_gb": 1.837735936
+  },
+  "tables-NLP-mixed": {
+   "least_available_gb": 15.065944064,
+   "peak_in_use_gb": 1.80271104
+  },
+  "tables-NLP-nits": {
+   "least_available_gb": 15.068704768,
+   "peak_in_use_gb": 1.799950336
+  },
+  "tables-NLP-stations": {
+   "least_available_gb": 15.049109504,
+   "peak_in_use_gb": 1.8195456
+  },
+  "tables-NLP-tags": {
+   "least_available_gb": 14.991777792,
+   "peak_in_use_gb": 1.876877312
+  },
+  "tables-NP-fish247": {
+   "least_available_gb": 15.059460096,
+   "peak_in_use_gb": 1.809195008
+  },
+  "tables-NP-lags": {
+   "least_available_gb": 15.048876032,
+   "peak_in_use_gb": 1.819779072
+  },
+  "tables-NP-maniacs": {
+   "least_available_gb": 15.063740416,
+   "peak_in_use_gb": 1.804914688
+  },
+  "tables-NP-mixed": {
+   "least_available_gb": 14.98505216,
+   "peak_in_use_gb": 1.883602944
+  },
+  "tables-NP-nits": {
+   "least_available_gb": 15.0797312,
+   "peak_in_use_gb": 1.788923904
+  },
+  "tables-NP-stations": {
+   "least_available_gb": 15.060611072,
+   "peak_in_use_gb": 1.808044032
+  },
+  "tables-NP-tags": {
+   "least_available_gb": 15.060230144,
+   "peak_in_use_gb": 1.80842496
+  },
+  "tables-P-fish247": {
+   "least_available_gb": 15.083229184,
+   "peak_in_use_gb": 1.78542592
+  },
+  "tables-P-lags": {
+   "least_available_gb": 15.075561472,
+   "peak_in_use_gb": 1.793093632
+  },
+  "tables-P-maniacs": {
+   "least_available_gb": 15.078875136,
+   "peak_in_use_gb": 1.789779968
+  },
+  "tables-P-mixed": {
+   "least_available_gb": 14.782083072,
+   "peak_in_use_gb": 2.086572032
+  },
+  "tables-P-nits": {
+   "least_available_gb": 15.074226176,
+   "peak_in_use_gb": 1.794428928
+  },
+  "tables-P-stations": {
+   "least_available_gb": 15.077408768,
+   "peak_in_use_gb": 1.791246336
+  },
+  "tables-P-tags": {
+   "least_available_gb": 14.944899072,
+   "peak_in_use_gb": 1.923756032
+  }
+ },
+ "peaks_gb": {
+  "arena-L": 1.014325248,
+  "arena-LP": 1.040371712,
+  "arena-N": 1.014398976,
+  "arena-NL": 1.014222848,
+  "arena-NLP": 1.040490496,
+  "arena-NP": 1.0402816,
+  "arena-P": 1.040613376,
+  "latency-L": 0.477016064,
+  "latency-LP": 0.487665664,
+  "latency-N": 0.477831168,
+  "latency-NL": 0.477843456,
+  "latency-NLP": 0.49035264,
+  "latency-NP": 0.490328064,
+  "latency-P": 0.487600128,
+  "latency-base": 0.47693824,
+  "latency-set": 0.470294528,
+  "lbr6-L": 0.5254144,
+  "lbr6-LP": 0.553734144,
+  "lbr6-N": 0.52883456,
+  "lbr6-NL": 0.529145856,
+  "lbr6-NLP": 0.555876352,
+  "lbr6-NP": 0.555937792,
+  "lbr6-P": 0.553766912,
+  "lbr6-base": 0.525324288,
+  "post": 0.789123072
+ },
+ "post": {
+  "by_street": [
+   {
+    "changed": 1871851,
+    "mean_moved": 0.25712561210306834,
+    "street": "preflop",
+    "visited": 2791849
+   },
+   {
+    "changed": 1017689,
+    "mean_moved": 0.25114446142253016,
+    "street": "flop",
+    "visited": 1437377
+   },
+   {
+    "changed": 1886384,
+    "mean_moved": 0.23661026878513874,
+    "street": "turn",
+    "visited": 2743053
+   },
+   {
+    "changed": 3197935,
+    "mean_moved": 0.20360992105626866,
+    "street": "river",
+    "visited": 4829132
+   }
+  ],
+  "bytes": 320797015,
+  "changed": 7973859,
+  "how": "purify",
+  "mean_moved": 0.22973005926686677,
+  "sha256": "a07b59519d0540d067e71a72b7483fa13ee9274c2700dca187ed5a61936f9d3d",
+  "visited": 11801411
+ },
+ "recommendation": {
+  "arm": null,
+  "passing": [],
+  "text": "No arm survives: Mark 3's play-time settings stay off, and S1b's combination has none of these fixes."
+ },
+ "rules": {
+  "exploiter": {
+   "te": 20.0,
+   "z": 1.96
+  },
+  "no_loss": {
+   "z": 1.96
+  },
+  "no_worse": {
+   "margin": 2.0,
+   "z": 2.5
+  },
+  "q": 0.1
+ },
+ "survivors": [],
+ "timing_seconds": {
+  "arena": 110.72257633699883,
+  "bindings": 0.3069275309999284,
+  "build": 0.12543116500000906,
+  "latency": 31.105576025997834,
+  "lbr6": 456.1979735189989,
+  "post": 5.381397592999747,
+  "tables": 713.1614156819987
+ }
+}
