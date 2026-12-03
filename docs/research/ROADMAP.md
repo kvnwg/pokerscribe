@@ -513,6 +513,14 @@ read each run on a fixed number of deals; their early stops are over runs.
 | N3 | Clears the rung | equilibrium, robustness | beats a tabular blueprint of the same game at equal core-hours by 2.5 SE; exploiter condition; repeat; the architecture comparison before either is committed to | 1,307,001 on | 5 bb/100 |
 | Final validation | The success criteria | all six | section 5.9 | 1,310,001 on | |
 
+**S1b's rows, amended 3 Dec 2026** for Kevin's conditions on purification (Option A, N plus P
+into S1b's combination): `runs/s1b/AMENDMENT.md`. In short: D becomes {LBR6, LBR6-wide-H,
+LBR6-wide-T} (ABR6 if it has passed its check), six conditions under the one 20% rate (Te ≥ 3.75
+SE(Δe)); leave-one-out runs before the gate, on two seed sets, with P on its own beside it; every
+table reported separately, with C against R0 at every table; a table whose 95% lower bound is
+under -2 bb/100 opens a written investigation; P's permanent place follows a rule fixed before
+any data (KEEP, DROP or REFER to Kevin). The rows above are unchanged; nothing is loosened.
+
 \* Moved 2 Dec 2026, the earlier blocks were the battery's (#126): S0.1, S0.2, S0.3 and S0.5 had
 1,300,001, 1,300,101, 1,300,201 and 1,300,301. Every seed block the table names is registered in
 `seeds.json`.
@@ -974,7 +982,8 @@ for (b); $0 to $20 in cloud, central $8 (counted against the $100).
 
 **Gate.** Whatever wins is judged by the S1b rows of section 3: against B0 in the arena and at the
 held-out tables (the addendum's gate), on the equilibrium board, and by the exploiter condition,
-then leave-one-out on the training side (2.9). If (b) wins, the searcher takes the seat in each
+then leave-one-out on the training side (2.9). Amended 3 Dec 2026 for Kevin's conditions on P
+(`runs/s1b/AMENDMENT.md`): leave-one-out first, then the gate on the combination it leaves. If (b) wins, the searcher takes the seat in each
 condition (after the build list, 4.2), and those conditions keep 5 bb/100.
 
 **Full-run cost by winner** (section 3.1 has the sizes):

@@ -272,6 +272,30 @@
       "use": "E1, the lab bank (docs/research/EVALUATION.md, section 8; experiments.md, 'S0: E1 and E2, the lab bank, pre-registered'): training seeds 1,300,901 to 1,300,905 for members B1 to B5, 1,300,906 for R (the arena's and tables' reference in place of I, whose file is gone; amendment of 3 Dec 2026), 1,300,907 to 1,300,910 held for more members, 1,300,911 the LBR6-wide-T re-read of every run on fresh deals, the rest spare. The bank's other readings reuse s1a-layout-free-check's evaluation seeds (1,301,903 and 1,301,905 to 1,301,916) on purpose, to pair with I, A and D.",
       "registered_in": "docs/research/experiments.md",
       "date": "2026-12-03"
+    },
+    {
+      "name": "s1b-leave-one-out",
+      "milestone": "S1b",
+      "seeds": [1302401, 1302500],
+      "use": "S1b's leave-one-out on the training side (ROADMAP 2.9, amended for Kevin's conditions of 3 Dec 2026: docs/research/runs/s1b/AMENDMENT.md, sections 3 and 7): C against C-P, C against C-N, P on its own; the seven training tables, LBR6-wide-T, the arena. Run 1 from 1,302,401, run 2 (the repeat) from 1,302,451; each pre-registration lists its seeds inside these.",
+      "registered_in": "docs/research/runs/s1b/AMENDMENT.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b-p-lab-check",
+      "milestone": "S1b",
+      "seeds": [1302601, 1302650],
+      "use": "P against every available exploiter at lab scale, before S1b's design is fixed (docs/research/runs/s1b/p_lab/README.md): BR6 1,302,601 and its valuation 1,302,602; LBR6 fcpa6 1,302,611; LBR6-wide-T 1,302,612; tables, P on its own 1,302,621 to 1,302,627 and the leave-one-out 1,302,631 to 1,302,637; arena 1,302,641.",
+      "registered_in": "docs/research/runs/s1b/p_lab/README.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b-regression",
+      "milestone": "S1b",
+      "seeds": [1302701, 1302800],
+      "use": "S1b's per-opponent regression readings (docs/research/runs/s1b/AMENDMENT.md, sections 5 and 7): C against R0 at every training, held-out and fresh development table, and the development side of P's leave-one-out. Run 1 from 1,302,701, run 2 from 1,302,751.",
+      "registered_in": "docs/research/runs/s1b/AMENDMENT.md",
+      "date": "2026-12-03"
     }
   ]
 }

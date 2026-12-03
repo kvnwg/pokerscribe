@@ -6960,6 +6960,58 @@ file's decisions as built, 0.1% to 5.1% with N and L (0 in the arena). Decision 
 0.08 ms, worst 2.9 ms, no fallbacks. Projection of the paid run: 2.8 h and $4.22 central, 5.2 h
 and $7.82 pessimistic; proposed cap $9.50 (`runs/phase8b/s1a/screen/README.md`, "Cost").
 
+## S1b: Kevin's conditions on P folded into the gate (3 Dec 2026)
+
+For Manager Fred, after the S1a repair screen and Kevin's Option A (N plus P into S1b's
+combination, L out; "Prioritize strategic robustness over marginal gains against our existing
+practice opponents") with seven conditions. Written before any S1b data; nothing loosened, the
+screen's results stand as read. Full text `runs/s1b/AMENDMENT.md`; readiness `runs/s1b/READINESS.md`.
+
+- **Condition 1 (P by ablation)**: leave-one-out of P (C against C-P) on the seven training
+  tables, LBR6-wide-T and the arena decides; P on its own (B purified against B) beside it;
+  the development side (fcpa6, wide-H, the held-out and fresh development tables) read at the
+  gate, reporting only.
+- **Condition 2 (each opponent type)**: every table reported separately beside the pooled
+  figure; every arena field and exploiter its own line; C against R0 at every table (new).
+- **Condition 3 (all exploiters)**: D = {LBR6 fcpa6, LBR6-wide-H, LBR6-wide-T}, ABR6 if it has
+  passed its check; six conditions under the one 20% rate, so Te ≥ 3.75 SE(Δe). BR6 on P at
+  lab scale now, on Mark 3 proposed, on S1b's file only if Kevin asks.
+- **Condition 4 (fresh seeds)**: every leave-one-out, P on its own, C against R0 and the
+  development readings run twice on disjoint seeds.
+- **Condition 5**: the 2.5 SE rule, the no-worse bar and the exploiter rule unchanged.
+- **Condition 6**: a table whose 95% lower bound is under -2 bb/100 opens a written
+  investigation (pool the repeat: ruled out, confirmed or unresolved; a confirmed regression
+  goes to Kevin before promotion). Its false-alarm rate is stated: 83% a table at the screen's
+  SE of 2, 25% at the leave-one-out's 0.77.
+- **Condition 7, P's rule**, two stages. Before the gate: DROP if LBR6-wide-T's gain from P is
+  under 2.5 SE in either run, or the arena fails the no-worse bar; REFER to Kevin if the tables
+  fail the no-worse bar, any table credibly loses more than 2, or the robustness gain is less
+  than the table cost (1:1, robustness first); else KEEP for now. At the gate: REFER if any
+  other exploiter or development table is credibly worse with P, or an investigation confirms
+  a regression; else P is kept permanently once C passes its gate.
+- **Order**: leave-one-out before the gate, so the gate judges one combination once.
+- **Seeds**: `s1b-leave-one-out` 1,302,401 to 1,302,500, `s1b-regression` 1,302,701 to
+  1,302,800. **Cost added**: about $9 to $25 (estimate), with S1b's cap. For Kevin: the
+  amendment, Te and the anchor (R0 recommended), BR6's option, C against R0's size, a
+  correctness run of LBR6-wide-H against always-fold and always-call bots.
+
+## S1b: P against every available exploiter at lab scale, pre-registered (3 Dec 2026)
+
+A free check of Kevin's conditions 1 to 3 on P before S1b's design is fixed, $0, this container.
+Plan, flags and limits: `runs/s1b/p_lab/README.md` (committed before any reading).
+
+- **File**: `six-lean`, 100bb, k10, the cloud trainer's settings scaled by 1/16, dense with the
+  full average, no pruning, seed 1, 64M on 4 threads. Agents B, N (`never-all-in`), P
+  (purified), NP.
+- **Readings** (`s1b-p-lab-check`, 1,302,601 to 1,302,650): BR6 on B and P (256M, valued on 1M
+  hands; 1,302,601, 1,302,602); LBR6 fcpa6 on all four, 100,000 deals, paired (1,302,611);
+  LBR6-wide-T on all four, 12,000 deals, paired (1,302,612); tables, P against B and NP against
+  N, 60,000 hands a table (1,302,621 on, 1,302,631 on); arena, P among five B and NP among five
+  N, 400,000 deals (1,302,641).
+- **Flags, never verdicts**: F1 BR6(P) - BR6(B) ≥ 2.5 SE; F2 P raises fcpa6's winnings at z ≤
+  -2.5 (alone or given N); F3 the same for LBR6-wide-T; F4 arena no-worse fails; F5 per-table
+  triggers listed; F6 integrity. The amendment's rule (first stage) is read as a rehearsal only.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
