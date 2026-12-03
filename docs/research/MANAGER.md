@@ -91,10 +91,12 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
     strength per dollar, under EVALUATION.md. No permanent decision before MAC_LIMPS.md runs.
   - Priorities: strength, strength per dollar, statistical reliability, resistance to
     exploitation, computational efficiency, simplicity.
-  - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated by the Camera - 1
-    worker; `CAMERA.md` becomes a pointer.
+  - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated in #155 (merged);
+    `CAMERA.md` is a pointer. Next: simulator blur and S3 (#156, Camera - 1); the first iPhone
+    run waits on Kevin's Mac and phone.
   - Pruning: the question is whether to prune at all (none, plain or IW, judged on measured
-    savings); the Phase 8b worker owns it.
+    savings); the Phase 8b worker owns it. Readings in #154 (merged): at -3M and a 1,024M-length
+    run, about 2% saved; IW at a higher line is the live option; AUDIT.md to follow.
   - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
     (S0 - 2).
 - **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday
