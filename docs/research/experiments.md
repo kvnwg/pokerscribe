@@ -6144,6 +6144,26 @@ threads. The effect on strength is unknown, and the floor stays off until judged
 **The Slumbot count** needs Phase 6's 512M heads-up file (not in this container) and a replay of
 `phase7_slumbot`'s 42,000 hands, which carry Slumbot's cards. The note is in the write-up.
 
+## S1a: the k200 speed bench of the dense layout (2 Dec 2026)
+
+Kevin approved this bench with a $1 cap (Kevin's decisions after the S1a free check, item 1).
+Plan: `runs/phase8b/s1a/full_average/BENCH.md`. Result: `BENCH_RESULT.md` in the same folder,
+raw files in `bench_result/`.
+
+- Mark 3's spec with `"dense": {}`, on a c4a-highcpu-64 Spot machine, 64M iterations. No
+  preemption, exit 0, about $0.42.
+- **Speed:** on the training alone, from 1M to 64M, dense is 1.92 times the index (481,000
+  against 249,900 iterations a second). The gain falls from segment to segment: 2.35, then
+  2.02, then 1.72. The speed after 64M wasn't measured.
+- **Memory:** peak 29.1 GB at the 64M export, resident 9.2 GB in training. That is far inside
+  the 37.5 and 54.5 GB bounds, which stay the planning figures.
+- **Checkpoints:** 35.3 GB, 41 to 45 s each. That is over the 30-second Spot warning, a plan
+  item for S1b.
+- **Sanity:** the change between stages matches Mark 3 (0.1392 and 0.1239, against 0.1399 and
+  0.1232). Pruning hadn't started by 64M.
+- Reported, not judged. No decision follows on its own: it feeds the choice of layout for
+  S1b's training.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
