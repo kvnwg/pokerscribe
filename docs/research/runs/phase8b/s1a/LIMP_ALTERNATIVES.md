@@ -8,7 +8,38 @@ this container's 4 cores; no paid or cloud run. Pre-registered in `docs/research
 `s1a-limp-alternatives` (1,301,701 to 1,301,780). Scripts and results:
 `limp_alternatives/`. The Mac brief: `MAC_LIMPS.md`.
 
-RESULTS_SUMMARY
+**In short** (3 Dec 2026):
+
+- **At lab scale and equal compute, no EV is lost to limps.** G(L), what full limp support gains
+  in the hands where a bot limped, net of the same deals without the limp, is -3.91 ± 1.14 bb/100
+  at the training tables (z -3.4), -1.31 ± 1.18 on fresh seeds, -2.61 ± 0.82 over both: full
+  limps do worse there than reading a limp as the open, not better (section 3.1, 3.5).
+- **The decision rules**: (1) not material; over the line, yes: the 95% upper bound of G(L) at
+  a table reaches +6.78 (fish247), and +10.48 (stations) on fresh seeds, so that goes to Kevin.
+  (2) Recovery doesn't apply: **nothing cheap recovers EV, because none is measurably lost.**
+  (3) The totals against S are equal within noise (L -8.86, M -8.61, F -8.78, each ± 1.47), so
+  memory ranks them: F 2.16x, M 2.49x, L 7.32x; F carries E2's flag and E3's collapse. (4) The
+  repeat (an extra here) keeps the sign at a third of the size.
+- **The caveat Manager Fred asked for, and it holds for all three trees**: at equal compute the
+  bigger trees are thinner everywhere. L, M and F all lose outside the limped hands too (class B
+  -4.94, -3.75, -5.73) and visited 7 to 15% of their information sets against S's 16%. G nets
+  out the same deals without the limp, but not the thinness of the limp subtrees, so a negative
+  G partly measures undertraining. It is not proof that limps are worthless at full compute.
+- **M (merged limp lines) is L at a third of the memory**: the same G and total (paired
+  differences +0.01 ± 1.17 and +0.25 ± 1.54), every limp on the tree, 88 GB of full average on
+  the 128 GB machine. **F (`first_in`)** is level at the tables but loses 153 bb/100 in the arena
+  (a second limp read as a raise, from the big blind).
+- **Robustness** (LBR6-wide-T): no limp tree is more exploitable than S; F's bound crosses the
+  +20 flag by 0.8. **Arena**: L and M do better than S (+16.7 and +20.5, z 1.7 and 2.1), the
+  opposite sign to the tables.
+- **Coverage**: a quarter of all hands have a limp before us; 70% of those have one limper (what
+  `first_in` keeps); seat restrictions keep 4.5 to 33%; part (c) could act, preflop only, in at
+  most 49%. **Arm P was not run**: its leaf build would take about 43 hours here.
+- **Extras**: the limp trees without their own limps (alternative (i)) change little pooled
+  (+0.4 to +1.1) and G stays negative; S without its over-limps gains nothing clear
+  (+0.26 ± 0.34).
+- **Recommendation** (section 6): keep limps off the tree for now; run the Mac brief (about
+  2 hours of the Mac, $0); if limps go on the tree later, M rather than L.
 
 ## 1. The alternatives: memory, cost, limits, work
 
@@ -188,8 +219,9 @@ blind 16% and over-limps 6%. In about 500 hands both L and M over-limp behind th
 S folds (reading the limp as the 2.5bb open), and lose 3 to 4 bb on each against callers who
 don't fold. In the 1,550 hands where both check the big blind, L does 1.3 bb a hand worse
 than S afterwards and M 0.6 better: there the difference is the postflop play in the limped
-pot. Where S over-limps and the limp trees fold, S loses 10 to 12 bb a hand: S's own
-over-limps are its weak spot.
+pot. Where S over-limps and the limp trees fold, S loses 10 to 12 bb a hand; but those are the
+hands the limp trees chose to fold, and removing S's over-limps as a whole gains nothing clear
+(extra (e), section 3.7).
 
 ### 3.2 Which limps each cheap tree keeps (coverage, from E1's tags)
 
@@ -343,7 +375,40 @@ The switch's effect on the total, by table (paired against the same tree with it
   without its own limps is level with S; its largest bounds are fish247's (L +9.52, M +8.21,
   F +4.97), so the over-the-line flag stands there.
 
-NOLIMP_E
+### 3.7 S without its over-limps (extra (e))
+
+`first_moves.py` at stations (section 3.1) showed S losing 10 to 12 bb a hand, raw, in the hands
+where it over-limps and L or M fold. Extra (e) asked whether removing those over-limps pays,
+with no new tree: S with `--no-own-limp` against S itself, original and twin, E1's seeds and
+deals. S's 1,070 over-limps become fold or raise in proportion to S's own strategy there (the
+switch renormalizes without the call); nothing else changes, and at the twin tables, where no
+bot limps, no hand differs.
+
+| Table | Hands that differ | S without over-limps, against S |
+| --- | ---: | ---: |
+| mixed | 157 | -1.03 ± 0.58 |
+| stations | 383 | +0.27 ± 2.06 |
+| nits | 40 | -0.09 ± 0.09 |
+| tags | 33 | +0.08 ± 0.13 |
+| lags | 67 | -0.15 ± 0.32 |
+| maniacs | 85 | +0.44 ± 0.48 |
+| fish247 | 339 | +2.27 ± 0.89 |
+| **Pooled** | | **+0.26 ± 0.34** (z +0.75) |
+
+- **No clear gain.** +0.26 ± 0.34 pooled; the largest table bound is +4.31 (fish247, +2.27 ±
+  0.89), and mixed leans the other way (-1.03 ± 0.58). As a change to the agent's play it would
+  need the normal bar of CLAUDE.md (2.5 SE in paired simulation, a repeat on fresh seeds, the
+  exploiter condition, the held-out tables for judging only); this result is nowhere near it,
+  so it is not a candidate on this evidence.
+- **Why the raw figure misled** (`first_moves.py --no-own-limp`, raw, E1's deals at stations,
+  fish247 and mixed): where S over-limped, the switched S raises small in 55 to 60% of those
+  hands and folds in the rest. At stations the folds gain about 6 bb a hand and the raises lose about 3,
+  so the two cancel; at fish247 both gain about 2.6; at mixed the folds lose 8 bb a hand (there
+  S's over-limps win). The 10 to 12 bb a hand of section 3.1 were the hands that L and M chose
+  to fold, a selection by their own reading, not S's over-limps as a whole.
+- **Not run**: a fold-only switch (over-limp becomes fold, never raise). The raw split suggests
+  it could gain at stations and fish247 and lose at mixed; unmeasured.
+
 
 
 ## 4. Literature: what published systems did with limps
@@ -406,8 +471,8 @@ opponent group, or is unknown (an unknown cost counts as over the line).
 | **(iii) `first_in`** instead of full limps | 3.4x less memory (76 against 258 GB) | At the tables none: G(F) - G(L) = +2.15 ± 1.16. In the arena -153.0 ± 9.6 against S (its reading of a second limp, from the big blind); LBR6's flag (De's upper bound +20.8); G(F)'s upper bound +7.23 at fish247 | E1, E3, E2 | **Yes**: the arena's collapse and the flag |
 | **(vi) limps from some seats only** | memory 1.00 to 1.17x | Not measured (not trained); keeps 4.5 to 33% of class-A hands on the tree at these tables | coverage only | **Yes** (unknown) |
 | **(ii) fewer buckets in limped pots** | to 1.10 to 1.66x | Not measured (not built) | none | **Yes** (unknown) |
-| **(i) never limp ourselves** (a play-time switch, on any tree) | nothing in memory | TRADE_I | extra (d) | TRADE_I_K |
-| **S never over-limps** (the same switch on today's tree) | nothing | TRADE_E | extra (e) | TRADE_E_K |
+| **(i) never limp ourselves** (a play-time switch, on any tree) | nothing in memory | Pooled, a gain within noise: +0.84 ± 0.71 (L), +0.40 ± 0.72 (M), +1.12 ± 0.65 (F), paired against the same tree with its limps. By table, a cost of 2.3 to 5.4 at nits and tags (F at tags -5.39 ± 1.11) and a gain of 5 to 8 at fish247. Reading the bots' limps stays a loss (G -2.6 to -4.0) | extra (d), paired by hand | **Yes**, if adopted: the cost is over 2 at nits and tags |
+| **S never over-limps** (the same switch on today's tree) | nothing | No clear gain: +0.26 ± 0.34 pooled; mixed -1.03 ± 0.58 (the cost's bound 2.2), fish247 +2.27 ± 0.89 | extra (e), paired | Not proposed. If it were: **yes**, the bound at mixed is over 2 |
 | **(iv) part (c)**, preflop search of pots of two, on today's tree | no new tree | Not measured: arm P was not run (its leaf build, about 43 hours here). It can act in at most 49% of class-A hands, preflop only | coverage only | **Yes** (unknown) |
 | **The lab itself**: k10, 45M to 64M iterations, one training seed | the full-scale runs ($16 to $72 for L alone) | Unknown: the limp subtrees are undertrained at this scale (L visited 7% of its information sets), so the lab's sign may not hold at full compute | the Mac measures Mark 3 against S, not a full-limp Mark 3 | **Yes** (unknown) |
 | L's compute 10% over S's | | Favours L; the conclusion doesn't change | `train.jsonl` | no |
@@ -420,7 +485,42 @@ F -11.53 ± 2.91. No tree gains at fish247 within the noise, and none can be sho
 
 ## 6. Recommendation, ranked
 
-RANKED
+Recommendations, not findings: the measured part is sections 3.1 to 3.7, and every choice
+below with a cost over 2 bb/100 or an unknown one is Kevin's (section 5).
+
+1. **Keep option A, limps off the tree, and don't pay for B or D on this evidence.** At lab scale
+   and equal compute no EV is lost to limps: G(L) is -3.91 ± 1.14, -1.31 ± 1.18 on fresh seeds,
+   -2.61 ± 0.82 over both; L's total is 3.5 to 8.9 bb/100 under S. So no cheap alternative
+   "recovers" anything here: there is nothing measurable to recover. The flags that go to Kevin
+   with this: the bounds over +2 at fish247, mixed and stations, the arena's opposite sign
+   (+16.7 ± 9.7 for L), and the unknown cost at full compute, where the limp subtrees get far
+   more training than here.
+2. **Run the Mac brief** (`MAC_LIMPS.md`, about 2 hours, $0). It is the one full-scale reading
+   available for free: whether Mark 3's training already improves the limped pots relative to the
+   rest (section 7). A clearly negative G(Mark 3 over S) is the evidence that would justify
+   paying for a limp tree at full scale.
+3. **If limps go on the tree, M (merged limp lines) rather than L.** M matches L everywhere it
+   was measured (G(M) - G(L) +0.01 ± 1.17 and totals +0.25 ± 1.54, paired; arena +20.5 against
+   +16.7; LBR6 De -11.5 against -18.4) at a third of the memory: 88 GB of full average on the
+   128 GB machine, $3.8 to $17 against $16 to $72. Before a paid M run: its own pre-registered
+   gate at full scale, safeguard 2's free check, and a review of imperfect recall after the flop
+   (`Limp::Merged` is a prototype, off by default, tested on its tree's shape but never trained
+   past this lab).
+4. **Not `first_in` (F) as built.** At the tables it is level with L and M, but in the arena it
+   loses 153 bb/100 to S from the big blind (a second limp read as a raise) and it carries E2's
+   flag. It would need a better reading of the limps it leaves off the tree (for example an extra
+   limper read as folded with its chip in the pot), which isn't built or measured.
+5. **Not the play-time switches as defaults.** Never limping ourselves (extra (d)) is neutral
+   pooled and costs 2.3 to 5.4 bb/100 at the tight tables; S without its over-limps (extra (e))
+   gains nothing clear. Both are table-dependent: candidates for an opponent-dependent choice
+   later, not a fixed rule.
+6. **Not the seat restrictions (vi).** Almost free in memory, but they keep 4.5 to 33% of the
+   class-A hands at these tables, where the bots limp most from UTG and HJ.
+7. **Part (c) is unmeasured for limps.** It can act, preflop only, in at most half of the class-A
+   hands, and its leaf build for S takes about 43 hours on these 4 cores. Its measurement belongs
+   with its own work (Phase 8b), where the leaf tables are built anyway.
+8. **Fewer buckets in limped pots (ii)**: not built and its cost unknown; worth building only if a
+   full-scale limp tree shows a gain and memory then becomes the limit.
 
 ## 7. The Mac: Mark 3 against S at full scale
 
@@ -463,12 +563,14 @@ the useful ones.
   difference), `arena.py` (E3), `mac_limps.py` (the Mac's run, its dry run here).
 - `limp_alternatives/results/`: every figure above, as run. `e1/`, `e1r/` (the repeat), `e1i/`
   (extra (d)), `e1s/` (extra (e)): each run's summary (the run's JSON without its per-hand
-  records, which are 2 to 12 MB a run and stay out of the repository) and its printed output;
-  `G_*.json` (`analyze.py`), `gdiff_*.json` (`g_diff.py`), `coverage_*.json`, `first_moves_*.json`,
-  `e2/` (LBR6's reports and deal rows) and `e2.json`, `e3/arena.json`, `train.jsonl` (the four
-  trainings), `steps.jsonl` (every step's start), `p_leaf.out` (arm P's stopped leaf build), and
-  `drivers/` (the shell and Python drivers that ran it all, this container's scratch path written
-  as `$SP`).
+  records, 3.3 to 4.3 MB a run, which stay out of the repository) and its printed output;
+  `G_*.json` (`analyze.py`; `G_L_repeat.json` the repeat, `G_Li`, `G_Mi`, `G_Fi` extra (d),
+  `G_Si` extra (e)), `gdiff_*.json` (`g_diff.py`), `coverage_*.json`, `first_moves/`
+  (`first_moves.py`: L and M at stations; S without its over-limps at stations, fish247 and
+  mixed), `e2/` (LBR6's reports and deal rows) and `e2.json`, `e3/arena.json`, `train.jsonl`
+  (the four trainings), `steps.jsonl` (every step's start), `p_leaf.out` (arm P's stopped leaf
+  build), and `drivers/` (the shell and Python drivers that ran it all, this container's scratch
+  path written as `$SP`).
 - `limp_alternatives/dryrun/`: the Mac dry run's records.
 - The prototypes `abstract_game::Limp::Limited` and `Limp::Merged` (off by default) and
   `examples/limp_merge_sizes.rs`: section 1's sizes.

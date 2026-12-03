@@ -6322,13 +6322,26 @@ after three limps). Arm P not run.
 7.1%; limpers UTG 41.7%, HJ 28.5%, CO 18.6%, BTN 11.2%. Part (c) can act in at most 49.4% of
 class-A hands (preflop only); `first_in` keeps 70.2%; BTN and SB with one limper 4.5%.
 
-EXTRAS_D_E
+**Extra (d)**, the limp trees with `--no-own-limp` (E1's deals; own limps 0): G(L) -3.43 ±
+1.14, G(M) -3.98 ± 1.13, G(F) -2.57 ± 1.12; totals -8.02, -8.21, -7.67. Paired against the same
+tree with its limps, the total moves +0.84 ± 0.71, +0.40 ± 0.72, +1.12 ± 0.65: +5 to +8 at
+fish247, -2.3 to -5.4 at nits and tags. **Extra (e)**, S with `--no-own-limp` against S (its
+1,070 over-limps become fold or raise in proportion): +0.26 ± 0.34 pooled, fish247 +2.27 ± 0.89,
+mixed -1.03 ± 0.58: no clear gain, so not a candidate (it would need the normal bar). Raw, the
+switched S raises small in 55 to 60% of those hands and folds in the rest; at stations the folds
+gain and the raises lose. **Extra (b)**: `first_moves.py` at stations: L and M over-limp behind
+a limper in about 500 hands where S folds and lose 3 to 4 bb on each; the 10 to 12 bb a hand S
+loses where it over-limps and they fold is their selection, as (e) shows. **Extra (c)**: the Mac
+dry run, all seven tables: about 2 hours of the Mac (1.5 to 3), `MAC_LIMPS.md`.
 
 **Reading.** At lab scale and equal compute no limp tree gains on S: none recovers EV because
 none is measurably lost, and the bigger trees are thinner everywhere (class B), so G partly
 measures undertraining; not proof that limps are worthless at full compute. The over-the-line
 bounds and the unknown full-scale cost go to Kevin (the write-up's section 5).
-RANKING_LINE
+
+**Recommendation (the write-up's section 6):** keep limps off the tree for now; run the Mac
+brief; if limps go on the tree later, M rather than L (the same results at a third of the
+memory), not F as built.
 
 ## Research notes (paraphrased, with sources)
 
