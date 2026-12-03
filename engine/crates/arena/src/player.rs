@@ -121,6 +121,13 @@ impl<'a> View<'a> {
         }
     }
 
+    /// The whole state behind the view, hidden cards included: only for the arena's own
+    /// machinery (the latency guard hands a copy to the agent's thread, which sees it only
+    /// through a new [`View`]).
+    pub(crate) fn state(&self) -> &'a State {
+        self.state
+    }
+
     // ----- this seat -----
 
     pub fn seat(&self) -> usize {

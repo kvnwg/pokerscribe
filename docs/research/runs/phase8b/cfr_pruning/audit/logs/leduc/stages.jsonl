@@ -1,0 +1,46 @@
+{"stage":"check ","at":"2026-12-03T05:33:32Z"}
+{"stage":"check  done","at":"2026-12-03T05:35:13Z"}
+{"stage":"frozen ","at":"2026-12-03T06:27:15Z"}
+{"stage":"frozen  done","at":"2026-12-03T06:40:12Z"}
+{"stage":"tail A 1 1000","at":"2026-12-03T06:40:12Z"}
+{"stage":"frozen rerun, one job at a time (mode 3 is a process-wide flag)","at":"2026-12-03T06:41:34Z"}
+{"stage":"frozen rerun done","at":"2026-12-03T07:07:14Z"}
+{"stage":"tail A 1 1000 done","at":"2026-12-03T08:03:28Z"}
+{"stage":"tail B 1 1000","at":"2026-12-03T08:03:28Z"}
+{"stage":"tail A 1 1000","at":"2026-12-03T08:22:31Z"}
+{"stage":"tail A 1 1000 done","at":"2026-12-03T08:22:44Z"}
+{"stage":"tail B 1 1000","at":"2026-12-03T08:22:44Z"}
+{"stage":"tail B 1 1000 done","at":"2026-12-03T09:19:35Z"}
+{"stage":"tail C 1 1000","at":"2026-12-03T09:19:35Z"}
+{"stage":"tail C 1 1000 done","at":"2026-12-03T09:58:25Z"}
+{"stage":"tail D 1 200","at":"2026-12-03T09:58:25Z"}
+{"stage":"tail D 1 200 done","at":"2026-12-03T10:06:52Z"}
+{"stage":"tail E 1 200","at":"2026-12-03T10:06:52Z"}
+{"stage":"tail E 1 200 done","at":"2026-12-03T10:15:24Z"}
+{"stage":"tail F 1 200","at":"2026-12-03T10:15:24Z"}
+{"stage":"tail D 1 200","at":"2026-12-03T10:21:01Z"}
+{"stage":"tail D 1 200 done","at":"2026-12-03T10:21:15Z"}
+{"stage":"tail E 1 200","at":"2026-12-03T10:21:15Z"}
+{"stage":"tail E 1 200 done","at":"2026-12-03T10:21:29Z"}
+{"stage":"tail F 1 200","at":"2026-12-03T10:21:29Z"}
+{"stage":"tail F 1 200 done","at":"2026-12-03T10:25:00Z"}
+{"stage":"tail C3 1 200","at":"2026-12-03T10:25:00Z"}
+{"stage":"tail C3 1 200 done","at":"2026-12-03T10:33:19Z"}
+{"stage":"tail B 1001 1500","at":"2026-12-03T10:33:19Z"}
+{"stage":"tail B 1001 1500 done","at":"2026-12-03T10:52:57Z"}
+{"stage":"tail C 1001 1500","at":"2026-12-03T10:52:57Z"}
+{"stage":"tail C 1001 1500 done","at":"2026-12-03T11:11:43Z"}
+{"stage":"quiet A 1 10","at":"2026-12-03T11:11:43Z"}
+{"stage":"quiet B 1 10","at":"2026-12-03T11:13:28Z"}
+{"stage":"quiet C 1 10","at":"2026-12-03T11:15:11Z"}
+{"stage":"chainZ done","at":"2026-12-03T11:16:51Z"}
+{"stage":"tail E 201 1000","at":"2026-12-03T11:17:01Z"}
+{"stage":"tail E 201 1000 done","at":"2026-12-03T11:48:17Z"}
+{"stage":"tail C3 201 1000","at":"2026-12-03T11:48:17Z"}
+{"stage":"tail C3 201 1000 done","at":"2026-12-03T12:19:26Z"}
+{"stage":"tail F 201 1000","at":"2026-12-03T12:19:26Z"}
+{"stage":"tail F 201 1000 done","at":"2026-12-03T12:51:46Z"}
+{"stage":"tail D 201 1000","at":"2026-12-03T12:51:46Z"}
+{"stage":"tail D 201 1000","at":"2026-12-03T13:15:28Z"}
+{"stage":"tail D 201 1000 done","at":"2026-12-03T13:24:51Z"}
+{"stage":"chainS2 done","at":"2026-12-03T13:24:51Z"}

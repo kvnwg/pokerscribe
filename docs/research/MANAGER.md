@@ -75,6 +75,30 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   late-run turn freeze is a tail risk at 1,024M and beyond. Kevin decides before the paid run
   whether to train with importance-weighted pruning; a $0 lab A/B (a threshold that fires, BR6
   on both) comes first.
-- **Waiting on Kevin:** #117, #119, #94 (A2). GTO Wizard Benchmark parked. Remind him Thursday
+- **Kevin's decisions, 3 Dec:**
+  - #94 (sequential gates) adopted, prospectively, compatible with EVALUATION.md: deal-level
+    looks for fixed files (case A), run-level looks for training methods (case B), not stacked
+    uncorrected. Applied in rule 1, `CLAUDE.md` and ROADMAP 2.1, with the optional non-binding
+    futility stop (z < 0 at looks 2 and 3; Kevin, 3 Dec). Merged 3 Dec (#94).
+  - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
+    every major version. Merged 3 Dec (#119).
+  - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
+  - Limps: full limp support stays off for the next major training run (#153 merged). Not a
+    finding that limps have no value (#153 confounds benefit with a bigger tree's
+    undertraining). Limps - 2 (session_01UoYu8qRX5Qi8RUvzKfYLGV, `claude/limps-approx`, $0)
+    researches cheap approximate limp handling; every comparison reports overall, limped and
+    unlimped hands, weak opponents, exploiters, training-seed variance, memory, CPU-hours and
+    strength per dollar, under EVALUATION.md. No permanent decision before MAC_LIMPS.md runs.
+  - Priorities: strength, strength per dollar, statistical reliability, resistance to
+    exploitation, computational efficiency, simplicity.
+  - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated in #155 (merged);
+    `CAMERA.md` is a pointer. Next: simulator blur and S3 (#156, Camera - 1); the first iPhone
+    run waits on Kevin's Mac and phone.
+  - Pruning: **none in S1b** (Kevin, 3 Dec; T29, ROADMAP section 13 item 30). The audit (#158,
+    `runs/phase8b/cfr_pruning/AUDIT.md`): about 2% saved at -3M on a stop-rule-length run; the
+    larger savings at higher lines lost on BR6 in the one lab screen.
+  - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
+    (S0 - 2).
+- **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday
   3 Dec evening to resubmit the cloud quota request.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.

@@ -6225,6 +6225,130 @@ The $0 lab A/B for it (a threshold that fires in the lab, plain against importan
 the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
 runs.
 
+## S1a: plain against importance-weighted pruning on the lab, declared (3 Dec 2026)
+
+Manager Fred, 3 Dec 2026: evidence for Kevin's choice before S1a's paid run. $0, this container.
+Written before either run started; the full declaration is
+`runs/phase8b/s1a/pruning_ab/declared.md` (with the specs and `run.sh`). Reported, not judged.
+
+- **The runs:** the free check's k10 index spec (S1a's settings scaled by 1/16, seed 1, 4
+  threads, 64M iterations) with the threshold at **-300,000 big blinds** instead of -3M, so that
+  pruning fires: P plain, W importance-weighted. Floor unchanged (-3.1M).
+- **Why -300,000:** at 64M the free check's runs I and A play actions down to -0.63M on the flop
+  and -1.47M on the turn, with run-to-run noise reaching -299,000 and -785,000. -300,000 sits
+  inside the turn's noise and at the flop's edge, as -10,000 sits in Leduc's.
+- **Read:** how much pruning fired (traversals, actions, the share below the threshold by
+  street); what it froze (pairs below the threshold that the run's average plays at 1% or more);
+  BR6 on both 64M files with the free check's settings and seeds (1,301,907 and 1,301,908),
+  next to I (+3.89 ± 1.19) and A (+5.51 ± 1.19); training time.
+- **The trade-off** is T29 in `ROADMAP.md`, section 7 (to Kevin, cost unknown at scale).
+
+## cfr pruning audit: the Leduc experiments, declared (3 Dec 2026)
+
+Manager Fred's audit brief, items 4 to 6: settle importance-weighted pruning (IW) before any paid
+run. $0, this container. Written before any of them ran; the full declaration, with the
+criteria, is `runs/phase8b/cfr_pruning/audit/declared.md`.
+
+- **Frozen-policy estimator test:** five frozen Leduc states (seeds 53, 110 and 1; one with a
+  line at -2,000 for nested cases; one with a set edited into regret matching's uniform fallback;
+  one with integer regrets and a floor), p 0.95 and 0.90, both players, 2M independent
+  traversals per mode (none, plain, IW with the probe's "mode 3" averages), against exact
+  expectations from a full-width walk. Read per category (pruned, nested, descendant, sibling,
+  fallback, the other player's sums under pruned actions): the expected update relative to
+  none's, z-scores, variance. A for the traverser's regrets is read as confirmed only on the
+  criteria stated there.
+- **Leduc tails:** none, plain and IW at p 0.95, seeds 1 to 1,000 paired, the test's settings,
+  failure above 2.5e-2; freeze episodes of in-support pairs; the main conclusion ("IW fails less
+  often than plain, with a lower p99") confirmed on fresh seeds 1,001 to 1,500 by a stated test.
+- **Screen:** plain with a floor at 1.033 times the line, IW with that floor, IW at p 0.90, and
+  IW with mode 3, on seeds 1 to 200 first, with a stated drop rule; survivors to 1,000 seeds. Not
+  run, with reasons: a scaled threshold, VR-MCCFR baselines, a fix for the uniform fallback.
+
+## cfr pruning audit: is pruning worth keeping? The savings, declared (3 Dec 2026)
+
+Kevin's refocus (relayed by Manager Fred): compare **none**, **plain** and **importance-weighted
+(IW)** pruning on compute saved at matched quality, with his provisional bands (under 5%:
+strongly favour none; 5 to 15%: needs real evidence; 15 to 30%: worth serious consideration; over
+30%: prioritise validating the corrected pruning). $0, this container; every figure is screening.
+Written before any run below; the full declaration is
+`runs/phase8b/cfr_pruning/audit/savings_declared.md`.
+
+- **The Leduc experiments above now run only if pruning survives this step** (the production
+  estimate at 5% or more).
+- **Already recorded:** Mark 3's stage log (plain at -3M, k200, to 4,096M) has nodes touched and
+  pruning's counters at every stage: nodes and pruned actions per iteration by interval, and an
+  upper bound on the saving from the fall in nodes per iteration after its peak.
+- **Lab branches:** the A/B's P and W at 64M, and the free check's second run (effectively
+  unpruned), loaded and run on 4 threads with pruning switched: on and off at P and W (ABBA, 2M
+  iterations a part); a ladder at the unpruned state (none; plain at -3M, -1M, -300,000,
+  -100,000, -30,000, -10,000; IW at -300,000 and -30,000; 1M a part, each twice). Read: iterations
+  a second, CPU-hours per million iterations, nodes per iteration, pruning rate, pruned actions,
+  memory, and by street in separate counted parts. Mapped to production through nodes saved per
+  pruned action at Mark 3's pruning rate, with Mark 3's bound as the ceiling.
+- **The threshold** (step 3): plain at -3M only; IW's candidate -30,000 on the lab (a decade above
+  the A/B's line) gets a lab training run only if plain's production estimate is under 15% and IW
+  at -30,000 saves at least 5 points more than at -300,000.
+- **Option B** (a branch of Mark 3's own late checkpoint on the 64-core machine) is costed, not
+  launched.
+
+## S1a: plain against importance-weighted pruning on the lab, the readings (3 Dec 2026)
+
+As declared above (`runs/phase8b/s1a/pruning_ab/declared.md`); readings in `RESULT.md` beside
+it. Reported, not judged; one run an arm, so a screen in `EVALUATION.md`'s terms.
+
+- **Pruning fired** in 95.0% of traversals after the warm-up in both: 19.8 (P) and 20.2 (W)
+  actions pruned an iteration. Below -300,000 at 64M: preflop 0.03%, flop 0.22%, turn 0.39% (P)
+  and 0.43% (W) of prunable pairs. W has 117 flop and 170 turn pairs at the floor, P none (IW
+  keeps a pair below the line falling at its unpruned rate). No uniform fallback, nothing at the
+  32-bit cap in either. Read from the checkpoints: `train` logs no pruning counters (a
+  deviation from reading 1, found before any reading).
+- **Played pairs below the line** (average 1% or more, set weight 1,000 or more): P 0, 26, 326
+  and W 0, 25, 379 (preflop, flop, turn), at sets 8,000 to 100,000 times lighter than average.
+- **BR6:** P +4.74 ± 1.18, W +4.04 ± 1.18 bb/100; **W minus P -0.69 ± 1.67** (z -0.41), next to
+  the free check's I minus A, -1.61 ± 1.68 (two runs of one spec).
+- **Time:** P 3,350 s, W 3,373 s (IW 0.7% slower for the same nodes); about 15% less than the
+  free check's I and A (3,952 and 3,961 s), which pruned almost nothing at -3M, with about 10%
+  fewer nodes an iteration. One run each, on different days: indicative only.
+
+## cfr pruning audit: is pruning worth keeping? The readings (3 Dec 2026)
+
+As declared above (`savings_declared.md`, `declared.md`, `iw30k/README.md`); the report is
+`runs/phase8b/cfr_pruning/AUDIT.md`. $0, this container; every figure is screening in
+`EVALUATION.md`'s terms. **Recommended: no pruning in S1b, by route A** (Kevin decides; `ROADMAP.md`
+T29 and section 13, item 30).
+
+- **Savings at lab states** (branches, each arm twice, reversed): at -300,000, P64 15.8% of CPU
+  and 20.1% of nodes, W64 16.1% and 20.5%. The A64 ladder, nodes: -3M 1.7%, -1M 8.7%, -300,000
+  20.9%, -100,000 36.7%, -30,000 60.1%, -10,000 70.6%; CPU about 0.8 times as much. IW saves as
+  much as plain at the same line. No memory saved.
+- **The production estimate** (A64's nodes per pruned action at -1M times Mark 3's pruned actions
+  by interval; Mark 3's fall below its peak as the ceiling): over the calibration from 128M to
+  4,096M, as declared, 6.7% of nodes (ceiling 14.6%), so step 4 ran. To Mark 3's 1,024M stage,
+  the stop rule's file, 1.9% (ceiling 0), about 1.5% of CPU; S1b is expected to stop at about as
+  many visits a set. **Under 5% for S1b**: about $1 of its $56 central.
+- **IW at -30,000** (one lab run, triggered as declared): 22.1% less training time than W to 64M;
+  BR6 +6.97 ± 1.27 at 64M and +8.53 ± 1.22 at 83M (matched compute), **4.48 ± 1.70 above W
+  (z 2.64)**. A screen pointing to a loss.
+- **Frozen-policy test:** IW's traverser regrets have the unpruned expectation (exact R 1 in every
+  category; sampled within 2.57 SE); plain's are 1 - p times it under pruned actions. Variance
+  below the line: IW 1 / (1 - p) times none's, plain 1 - p times. Strategy sums under pruned
+  actions: 63 to 79% of the unpruned amount in plain and IW (the committed mode 2), 100% in mode 3.
+  The uniform fallback is biased under both. Class A confirmed, with one reading changed after
+  the data (the walker's chi2/df pooled per state, 0.99 to 1.11). Deviation: the parallel jobs
+  shared the process-wide mode 3 switch; rerun one at a time.
+- **Tails, seeds 1 to 1,000** (4M, failure above 2.5e-2): none 0, plain 28, IW 0; p99 1.30e-2,
+  2.94e-2, 1.47e-2; IW minus none +4.94e-4 ± 0.45e-4 (4.6%). **Fresh seeds 1,001 to 1,500
+  confirm the declared conclusion:** plain 7 of 500, IW 0 (one-sided Fisher p 0.008), p99 2.54e-2
+  against 1.54e-2. Quiet timing (seeds 1 to 10, one run at a time): plain -2.4% ± 3.2% and IW
+  -5.6% ± 2.2% of CPU against none.
+- **Screen** (drop rule as declared): all four passed stage 1 (seeds 1 to 200) and ran to seed
+  1,000. Failures and exploitability at 4M above none: plain with a floor at 1.033 times the line
+  (D) 1, 9.1% (plain without it: 28, 36%); IW with that floor (E) 0, 3.7%, freeze episodes p90
+  30,000 iterations against none's 290,000, but 71% fewer pruned actions than IW; IW at p 0.90
+  (F) 0, 3.1%; IW with mode 3 (C3, C's regrets exactly) 0, 4.0%; IW 4.6%. Against IW, paired:
+  D +7.5 SE, E -2.2, F -3.3, C3 -3.7. Post-hoc and unconfirmed on fresh seeds; they do not change
+  the recommendation.
+
 ## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
 Manager Fred's task after Kevin's independent statistical review: our gates count the
@@ -6371,6 +6495,360 @@ tables were in the free check's container and are not in this one.
 - Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
   training. Cost: about 1.5 container-hours more.
 
+## Capture benchmark: direct against mss (3 Dec 2026)
+
+`tools/capture_diag.py --channels direct,screen:mss --hands 6 --seed 1 --stability 1`, Linux,
+rapidocr, 12 layouts, 840 pictures per channel. Both channels: 99.30% of 25644 fields correct,
+2 incorrect, 177 missing; 778/840 complete states (92.62%). mss against the picture as drawn:
+25644 fields the same. Capture 22.4 ms median, 30.5 ms p95, 0 stale grabs; end to end 874 ms
+median (mss) against 821 ms (direct), OCR the bulk. Failures start in the reader, never capture:
+hero cards before learning 150, reader not isolated 25, layout 4. The stability figure (1417
+fields differ, mostly bets) compares a read with the hand memory against one without, so it is
+not yet a frame-stability measure. Camera arm blocked. `runs/capture_bench/2026-12-03_direct_mss/`.
+
+## Camera work consolidated: one plan, one scorer (3 Dec 2026)
+
+Kevin approved merging the two camera branches (the capture benchmark, R1 to R16, and Stage 1 of
+`CAMERA.md`). The audit came first (`runs/capture_bench/CONSOLIDATION.md`); the plan is now
+`CAPTURE_REQUIREMENTS.md` alone. Code: the simulated camera became capture channels
+(`camera:PROFILE`, normalized; `camera:PROFILE:raw`, unmodified); `tools/fieldscore.py` is the
+one scorer for screen, simulated and real images; a picture nobody read (refused by the gate,
+or no usable photo) is scored as an empty read, so every figure is over all submitted pictures;
+`camera_bench synth` sends simulated photos through the same import as iPhone photos;
+`camera_eval.py` and `camera_record.py` removed as duplicates. Nothing in `app/recognition`,
+`app/vision`, the engine or the screen capture changed.
+
+Checks, in this container: the screen-path self-test (`--layouts wireframe,green --hands 12
+--seed 1`) gives `main`'s counts exactly; the camera self-tests through the channel give the
+pre-consolidation commit's (uvc-clean and phone-nominal, 13/13 instructions on each layout,
+fields in `runs/capture_bench/2026-12-03_synthetic_stage1/`); the full Python suite 1,695
+passed, 0 skipped, 1 failed: `test_solver_keeps_to_its_time_budget` (an 80 ms budget, 1
+iteration) with the load average at 9 to 14 on 4 cores from the runs beside it; the solver is
+untouched. The direct-against-mss rerun (`runs/capture_bench/2026-12-03_direct_mss_consolidated/`): mss
+against the picture as drawn, 0 worse, 0 better, 25644 the same, so the finding holds. Its
+absolute figures moved from the original's by 9 missing fields (186 against 177, 776 complete
+states against 778; 2 incorrect in both), alike on both channels, with no reading code changed:
+the original's own commit, run in this container, gives the rerun's reads exactly, so the 9
+fields come from the machine the original ran on (that folder's README). No saved-read fixtures are in the
+repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
+
+## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
+
+The S0-min row's "miniature training smoke test before the first paid run": the first half of
+S1b's free check (ROADMAP section 8). $0, this container. Files: `runs/s0/smoke/` (README,
+`PREREG.md`, `REHEARSAL.md`, `rehearsal/`); the harness `tools/smoke_test.py`, tested in
+`app/tests/test_smoke_test.py` on a stand-in trainer.
+
+- **Built:** one command trains a lab-bucket blueprint on a given tree for minutes, through
+  the paid run's trainer contract, and reports:
+  - convergence (the stop rule's readings);
+  - peak memory against `blueprint size`'s model;
+  - checkpoint recovery: stopped by SIGTERM and resumed, bit for bit on one thread, with a
+    negative control on two threads;
+  - the full run's cost, projected from a bench against Mark 3's algorithm on the same tables.
+  The limp rule, the layout and the pruning are inputs, not built in.
+- **Pre-registration:** a stub until Kevin decides limps and pruning. Seeds `s1b-free-check`,
+  1,302,301 to 1,302,400, registered in `seeds.json`.
+- **The comparison against the current best** (the free check's second half) is a TODO with
+  its inputs listed. Not run: it depends on the limp choice.
+- **Rehearsal** on today's tree (the menu's limps, dense, Pluribus's pruning, k10 tables, 16M
+  iterations on 4 threads). A rehearsal of the harness only, not the free check. Exit 0, no
+  flags:
+  - the change at 2M, 4M, 8M and 16M: 0.1559, 0.1331, 0.1127, 0.0978;
+  - memory 0.91 of the model in training and 0.92 at the peak;
+  - recovery exact (stopped at 551,572), and the control differs;
+  - the bench: dense 1.44 times the index at k10;
+  - projected cost: 0.72 hours, about $1.09 on the 128 GB Spot machine.
+- **Found:** everyone's limps with the dense layout need 15.32 GB of arrays even at k10, more
+  than this container. The harness refuses the run before training. For limps B or D the free
+  check needs k5 tables (8.90 GB), the index layout, or a bigger machine (`PREREG.md`,
+  "Memory").
+
+## S1a: limps without the whole tree, pre-registered (2 Dec 2026)
+
+For Manager Fred, on Kevin's decision of 2 Dec 2026 (limps: option A deferred until $0 lab
+experiments measure the EV lost to limps). $0, this container's 4 cores; a measurement, so no
+agent is promoted, nothing is tuned and no default changes. Written before any evaluation run;
+only the lab files' training had started. Write-up `runs/phase8b/s1a/LIMP_ALTERNATIVES.md`,
+scripts and results `runs/phase8b/s1a/limp_alternatives/`. Opponents: the seven training tables
+(`TUNING_TABLES`), the arena's bots and LBR6-wide-T only; never the held-out tables, never
+LBR6-wide-H.
+
+**Agents.** Four lab blueprints of the same game (six-lean, 6 players, 100bb), the same k10
+tables (built here: river `dcea9e9f1c2c1500`, turn `b472b71710cced64`, flop `2e5a07f7749f10bd`)
+and the free check's training settings (seed 1, 4 threads, linear 437,500 to 17.5M, pruning
+from 8.75M at -3M with 0.95, floor -3.1M), differing only in the spec's `limp`:
+
+| Agent | `limp` | What it is | Slots at k200 (`blueprint size`) |
+| --- | --- | --- | --- |
+| S | `small_blind` (the default) | Mark 3's tree: a limp by any other seat is read as the 2.5bb open | 2.94 billion (1.00x) |
+| L | `everyone` | full support (options B and D) | 21.52 billion (7.32x) |
+| F | `first_in` | alternative (iii): one limper, no limp behind (a second limp read as the raise) | 6.36 billion (2.16x) |
+| M | `merged` | alternatives (ii) and (v): every limp, the limp lines' postflop shared by flop start (imperfect recall) | 7.33 billion (2.49x) |
+
+**Matched compute.** S trains 64M iterations in one session; its CPU seconds C_S (user plus
+system of the trainer, all threads) are the budget. L, F and M train to 8M and 16M in two
+sessions, then one session to N = 16M + (C_S - C_16M) / r, r the CPU seconds an iteration of
+their 8M to 16M session, rounded down to a whole million. Tolerance: each total within 5% of
+C_S; one more session if under, reported as is if over. Iterations and CPU seconds are reported
+for each.
+
+**E1, the tables (the main figure).** `limp_tables.py` (compare.py's paired duplicate
+comparison, replayed 6 times, 100bb, 4 jobs; nothing in `tools/` changes): L, F and M each
+against S at each training table, 20,004 hands a table; seeds 1,301,701 plus the table's place
+in `TUNING_TABLES` (the same deals for the three). If the first run takes over 12 minutes, every
+E1 run keeps its first 10,002 hands (the same deals), decided on that time alone. Each hand is
+tagged before the agents can differ: class A when a bot limped (called the big blind before any
+raise, not from a blind) before the agent's first action, class B otherwise.
+- **Twin tables**: the same runs with the same seeds at tables whose bots are the same except
+  that every such limp becomes a fold (`--twin fold`); the hands whose limp was replaced are
+  tagged, so class A is the same set of deals at both.
+- **Figures**, per table and pooled (the mean of the seven): the total, class A's and class B's
+  contributions in bb/100 over all hands, with deck-clustered SEs; the agents' own limps.
+- **G(Y)** = Y's class-A contribution at the original tables minus at the twin tables (a
+  difference in differences, paired deal by deal): what Y gains over S because the limp is
+  there, net of what Y gains in the same deals without it. **G(L) is the EV S loses to its limp
+  handling**; the raw class-A contribution is reported beside it.
+
+**Decision rules.**
+1. Material: G(L) pooled over 2 SE. Over the line (safeguard 1, to Kevin): the 95% upper bound
+   of G(L) over 2 bb/100 at any training table.
+2. If G(L) is material, recovery R(Y) = G(Y) / G(L) for F and M; Y recovers most when R(Y) is
+   at least 0.5. Otherwise the alternatives are told apart by memory and robustness only, and
+   the write-up says G(L) is not detectable at this scale, with its bound.
+3. Ranking of the alternatives: by the plain total of Y against S pooled at the original tables
+   (equal compute), then memory; any Y with the robustness flag below is listed as such.
+4. If G(L) is material, its repeat on fresh seeds (1,301,711 to 1,301,717, L against S, original
+   and twin) must give the same sign with G(L) over 1 SE; otherwise the result is reported as
+   not repeated.
+
+**E2, LBR6-wide-T** (the exploiter condition's training tool): against S, L, F and M, 4,000
+deals each, seed 1,301,721 (the same deals). Reported: LBR6's win (all-in equity and A6) and
+Δe = (win against Y) - (win against S) with its SE, paired by deal from `--deal-rows`. Flag:
+Δe's 95% upper bound over +20 bb/100 (Kevin's example; Te is not adopted, so a flag, not a
+verdict). BR6 is not run: it compares strategies of one tree, and these trees differ
+(ROADMAP 2.2). The new storage rule doesn't apply: no storage, averaging, compression or
+serialization changes.
+
+**E3, the arena** (secondary): each agent against the arena's `mixed`, `mixed-loose`, `call`,
+`tag` and `tag-loose`, duplicate, all-in equity, 20,000 deals, seed 1,301,731; differences
+against S with an unpaired SE (conservative). AIVAT is not used anywhere: L, F and M have limps
+in their menus, outside its approval, so the plain figures decide.
+
+**The Mac (MAC_LIMPS.md)**: Mark 3 against a lab S that the Mac trains with this spec, at the
+training tables, original and twin, 6,000 hands a table, seeds 1,301,761 to 1,301,767. G(Mark 3
+over S) near 0 (within 2 SE) means Mark 3 handles limps no better than S does, so G(L) is the
+estimate at its scale; at or above G(L), Mark 3 already gets what full support gets at lab
+scale. Its dry run here plays a lab file in Mark 3's place, under an 8 GiB cap.
+
+**Reported however it comes out**, with the sizes of every alternative, their cost and
+complexity, and the trade-offs of safeguard 1.
+
+**Addendum, 2 Dec 2026, before any evaluation run** (on Manager Fred's note: Kevin asked how
+much preflop search recovers). **Arm P**: S with part (c)'s preflop search for pots of two
+(`pfsearch:`, commit a3d8089 of `claude/s1a-preflop-search`, built in a separate checkout; that
+branch is not changed), against S at the training tables, original and twin, E1's seeds and
+hands; G(P) and R(P) by rules 1 and 2. Its preflop leaf tables for S: `search leaf --start
+flop`, 16M deals, seed 1,301,741; if the build takes more than 2 hours on the 4 cores, arm P is
+not run and only its coverage is reported. *Amended the same day, still before any evaluation
+run*: `pfsearch:` is an arena agent only (the bindings' `Strategy`, which the training tables'
+simulator asks, doesn't offer it), so arm P runs in the arena instead: S and P on E3's deals
+(seed 1,301,731), the difference with an unpaired SE; at the training tables only its coverage
+is reported. Coverage, from E1's tags for every agent: the share
+of class-A hands with a decision before the flop in a pot of two (where part (c) can act), the
+players in at the agent's first decision, and each limp's seat and the limps before it (what
+(iii) and (vi) would keep on the tree). The Mac's brief is plain Terminal commands for Kevin
+(no Claude Code there); its measurement is unchanged.
+
+**Extras, 3 Dec 2026, decided after E1's results for L and M (both G negative) and before
+they ran**; not pre-registered, reported as such: (a) L's repeat on the fresh seeds 1,301,711
+to 1,301,717, original and twin (rule 4 asks for it only when G(L) is material; run because
+the sign is the finding); (b) `first_moves.py`, each agent's first move in class-A hands at
+the stations table on E1's deals (seed 1,301,702) without replays, to describe where the
+difference comes from (a description, not a measurement); (c) the Mac dry run plays all seven
+tables at 2,004 hands (instead of one), alone on the machine, to project each table's time.
+(d) Added after F's E1 result (L, F and M limp themselves 8,251, 10,431 and 8,012 times in
+the 140,028 hands, S over-limps 1,070, and all three lose in class B too): alternative (i) as a
+play-time switch, `limp_tables.py --no-own-limp` (the other agent never calls the big blind
+before a raise from outside the blinds; its chances there renormalized without the call), for
+L, M and F against S, original and twin, on E1's seeds and hands; G and the totals as in E1.
+It asks whether reading the bots' limps on the tree helps once our own limps are gone.
+(e) Added after `first_moves.py` at stations showed S's own over-limps (calling a limp it
+reads as the 2.5bb open) losing 10 to 12 bb a hand against folding: the same switch on S itself
+(S with `--no-own-limp` against S, the file under a second path so the two load apart),
+original and twin, E1's seeds and hands. A reading fix independent of the tree; a lab
+measurement, not a promotion.
+
+**Arm P not run (3 Dec 2026, 01:54 UTC).** Its preflop leaf build for S (`search leaf --start
+flop`, 16M deals, seed 1,301,741, 4 threads) ran at about 700 iterations a second: 458,752 of
+its 112M target in 627 s, so 42 to 45 hours on these cores against the 2-hour limit. It was
+stopped then rather than at 2 hours, the outcome being certain, and only arm P's coverage is
+reported, as the addendum provides.
+
+## S1a: limps without the whole tree, results (3 Dec 2026)
+
+The pre-registered study above, run as written but for arm P (not run). Write-up
+`runs/phase8b/s1a/LIMP_ALTERNATIVES.md`; every figure and the drivers in
+`runs/phase8b/s1a/limp_alternatives/results/`. $0, this container; training tables, the arena's
+bots and LBR6-wide-T only.
+
+**Matched compute.** S 64M iterations, 14,106 CPU s; L 47M, 15,517 (1.100, over the 5%
+tolerance, reported as is; it favours L); F 47M, 13,782 (0.977); M 45M, 14,653 (1.039).
+
+**E1** (each against S, the seven training tables pooled, 20,004 hands a table, replayed 6
+times, bb/100): G(L) -3.91 ± 1.14 (z -3.43), G(M) -3.91 ± 1.15, G(F) -1.76 ± 1.10; totals
+L -8.86 ± 1.46, M -8.61 ± 1.47, F -8.78 ± 1.46; class B L -4.94, M -3.75, F -5.73. Paired:
+G(M) - G(L) +0.01 ± 1.17, G(F) - G(L) +2.15 ± 1.16. Largest table bound of G(L): +6.78
+(fish247).
+
+**Decision rules.** 1: G(L) not material (negative); over the line (bound over +2 at fish247
+and mixed). 2: recovery doesn't apply; M has L's G at a third of the memory. 3: totals equal
+within noise, so by memory F, M, L; F carries E2's flag and E3's collapse. 4: not required; run
+as extra (a).
+
+**Repeat (extra (a))**, seeds 1,301,711 to 1,301,717: G(L) -1.31 ± 1.18 (same sign, |G| over
+1 SE: repeated by rule 4's letter, a third of the size), total -3.53 ± 1.50 (E1 -8.86: the
+difference, -5.32 ± 2.10, is at stations and maniacs, where E1's SEs look too small). Both seed
+sets: G(L) -2.61 ± 0.82, total -6.20 ± 1.05. Largest table bound +10.48 (stations).
+
+**E2** (LBR6-wide-T, 4,000 deals, all-in equity): wins S +341.1 ± 12.7, L +322.7, F +337.5,
+M +329.6; De L -18.4 ± 12.2, F -3.6 ± 12.4 (upper bound +20.8: flag), M -11.5 ± 13.2.
+
+**E3** (arena, 20,000 deals): S +183.8 ± 6.6, L +200.5 (+16.7 ± 9.7), M +204.3 (+20.5 ± 9.7),
+F +30.8 (-153.0 ± 9.6: its big blind, a second limp read as a raise, shoves 7-2 offsuit 35%
+after three limps). Arm P not run.
+
+**Coverage** (E1's tags): class A 24.9% of hands; one limper 70.2%, two 22.6%, three or more
+7.1%; limpers UTG 41.7%, HJ 28.5%, CO 18.6%, BTN 11.2%. Part (c) can act in at most 49.4% of
+class-A hands (preflop only); `first_in` keeps 70.2%; BTN and SB with one limper 4.5%.
+
+**Extra (d)**, the limp trees with `--no-own-limp` (E1's deals; own limps 0): G(L) -3.43 ±
+1.14, G(M) -3.98 ± 1.13, G(F) -2.57 ± 1.12; totals -8.02, -8.21, -7.67. Paired against the same
+tree with its limps, the total moves +0.84 ± 0.71, +0.40 ± 0.72, +1.12 ± 0.65: +5 to +8 at
+fish247, -2.3 to -5.4 at nits and tags. **Extra (e)**, S with `--no-own-limp` against S (its
+1,070 over-limps become fold or raise in proportion): +0.26 ± 0.34 pooled, fish247 +2.27 ± 0.89,
+mixed -1.03 ± 0.58: no clear gain, so not a candidate (it would need the normal bar). Raw, the
+switched S raises small in 55 to 60% of those hands and folds in the rest; at stations the folds
+gain and the raises lose. **Extra (b)**: `first_moves.py` at stations: L and M over-limp behind
+a limper in about 500 hands where S folds and lose 3 to 4 bb on each; the 10 to 12 bb a hand S
+loses where it over-limps and they fold is their selection, as (e) shows. **Extra (c)**: the Mac
+dry run, all seven tables: about 2 hours of the Mac (1.5 to 3), `MAC_LIMPS.md`.
+
+**Reading.** At lab scale and equal compute no limp tree gains on S: none recovers EV because
+none is measurably lost, and the bigger trees are thinner everywhere (class B), so G partly
+measures undertraining; not proof that limps are worthless at full compute. One training per
+tree (training seed 1, 4 threads): a case-B comparison in `EVALUATION.md`'s terms on one run an
+arm, with only evaluation noise in the SEs. The training tables' and the arena's training noise
+on these trees is unmeasured, so every gap between trees (G, the totals, M against L, the
+arena's opposite sign) can hold training noise of unknown size; LBR6-wide-T's is about 13
+bb/100 a run at this scale, more than E2's differences. Every fresh seed here is an evaluation
+seed: the repeat read the same two files on new deals, so L's 2.5 SE move between seed sets is
+evaluation noise beyond the stated SEs, not training noise. The over-the-line
+bounds and the unknown full-scale cost go to Kevin (the write-up's section 5).
+
+**Recommendation (the write-up's section 6):** keep limps off the tree for now; run the Mac
+brief; if limps go on the tree later, M rather than L (the same results at a third of the
+memory), not F as built.
+
+## Sequential gates (A2): the proposal (1 Dec 2026)
+
+Kevin approved work on A2 of `IDEAS.md` (group-sequential gates) on 1 Dec 2026, on one
+condition: any sacrifice is reported to the manager first, so that he can decide. **A proposal,
+not adopted**: no gate, rule or `CLAUDE.md` text was changed, and if adopted it applies only to
+gates pre-registered after that day. Local runs, $0. Write-up, the exact proposed wording and
+the scripts: `runs/sequential/README.md`.
+
+**The design.** A condition that today reads z once at a fixed N reads it at up to four looks,
+after 25%, 50%, 75% and 100% of a largest N 1.02 times today's (whole chunks), and passes at the
+first look where z reaches the bar: 5.35, 3.70, 2.96, 2.53 at equal looks, from Lan-DeMets
+O'Brien-Fleming spending of today's one-sided 0.621%. An option: stop and fail at look 2 or 3 if
+z < 0 (non-binding). The SE at a look comes from the deals so far, one sample per deal as today.
+Sequential: "beats by 2.5 SE", the no-worse bar (as (x + 2.0) / SE), LBR winning less (paired),
+each repeat on its own. Read once as today: no-loss conditions, BR6.
+
+**Runs.**
+
+- `design.py` (exact, normal theory): bars for 2 to 5 looks, the largest N that keeps today's
+  chance of passing (four looks: 1.011 sized for 50%, 1.013 with the futility stop), expected
+  deals, the overstatement of an edge read at a stop (1,000,000 simulated runs a row).
+- `bootstrap.py` (seed 20261201, about 4 minutes): each simulated gate draws its deals from an
+  identical-agent lab match (`six-identical-4m`, 200,000 six-max deals; `hu-identical-16m`,
+  500,000 heads-up deals; AIVAT and main), with the SE estimated at each look; today's N of
+  4,000, 10,000 and 40,000 deals; 1,360,000 gates with no edge, 480,000 with one.
+- `phase7_replay.py`: Phase 7's 30 chunks read look by look (an illustration; Phase 7 stands).
+
+**Results.**
+
+- False passes with no edge: 0.609% ± 0.007% (today's rule on the same deals 0.607%; theory
+  0.621%), at excess kurtosis up to 60 and first looks of 1,020 deals.
+- Passes at the sized edge: 49.9% to 51.5% across the 12 rows (today's rule 49.5% to 51.2%); at
+  twice it 99.3% to 99.5% (the same).
+- Deals as a share of today's N, with the futility stop: 0.74 with no edge, 0.94 at the sized
+  edge, 0.67 at twice, 0.51 at three times (exact; the bootstrap agrees to 0.01).
+- Phase 7: the gate would have stopped after 24,000 of 30,000 deals (z 3.79, bar 2.96), the
+  repeat after 16,000 (z 5.05, bar 3.70): 40,000 deals in place of 60,000, about 3.2 of 9.7
+  machine hours.
+
+**Sacrifices, for Kevin** (README, section 4): the largest N 2% above today's (plus chunk
+rounding); the last bar 2.53, not 2.50; an edge read at an early stop overstates the true edge
+(at the sized edge 1.40 times on average among passes, against 1.32 today), so a bias-adjusted
+edge is reported beside it; the futility option costs 0.1 point of chance at the sized edge and
+its stop is final; no-loss conditions and BR6 don't shrink; side figures get fewer deals; the
+jobs need a stop rule (1 to 2 days, $0).
+
+**Tests**: `app/tests/test_sequential.py` (gsDesign's and Jennison and Turnbull's published
+bars and constants, a brute-force simulation, non-binding futility, the median-unbiased edge).
+
+## Sequential gates (A2): adopted, and case A beside case B (3 Dec 2026)
+
+Kevin adopted A2 on 3 Dec 2026 (relayed by Manager Fred), with the eight sacrifices of
+`runs/sequential/README.md`, section 4. **Prospective only**: it applies to gates on fixed files
+(case A) pre-registered on or after 3 Dec 2026. No gate pre-registered before that day, running
+or read, and no completed experiment is reinterpreted: Phase 7's gate and every other past
+result stand as read. $0.
+
+**Applied** (section 5's wording, with the changes listed there):
+
+- Rule 1 in `README.md` gains the group-sequential paragraph, and `CLAUDE.md` a ground rule after
+  the no-worse bar's.
+- ROADMAP 2.1 ("one look" becomes up to four looks for case A), 2.11 (looks over runs, not
+  deals), section 3's note on its case-A rows, and A2's lines in sections 4.5, 10 and 13;
+  `IDEAS.md`'s A2 status; `EVALUATION.md` sections 6 and 9.
+- Changes from the proposed text: the date; "on or after" 3 Dec 2026; the exploiter condition
+  named among the conditions read once (rule 1's text changed on 2 Dec, and that condition is a
+  1.96 tolerance bound, not a 2.5 SE test); the prospective clause in full; the case-A and case-B
+  rule below.
+- The futility stop, Kevin's decision (3 Dec 2026), prospective like the rest: a
+  pre-registration may add a stop and fail at looks 2 and 3 if z < 0. It is non-binding, so the
+  bars stay 5.35, 3.70, 2.96 and 2.53 and the false pass stays 0.62%. Its cost: about 0.1 point
+  of chance of passing at the sized edge (exactly 50.42% to 50.36% at the largest N of 1.02), and
+  a gate with no edge plays 0.74 of the fixed N in expectation instead of 1.02. Case A only.
+  `tools/sequential.py` gains `futility_bars`, `decide` (one look's verdict) and `--futility`.
+
+**Case A beside case B** (Kevin's condition; `runs/sequential/README.md`, section 7). A2's looks
+are over evaluation deals in gates comparing fixed files; `EVALUATION.md`'s are over training
+runs. In a case-B comparison each run is read on a fixed number of deals, with no early stop over
+deals, and early stopping happens only across runs, at `EVALUATION.md`'s calibrated levels. Using
+both at once needs the combined error rate calibrated by simulation first.
+
+**The check** (`runs/sequential/compat.py`, output `compat.md`, about 20 s):
+
+- The case-B levels, recomputed with `calibrate.py`'s own functions: 0.0107 a look (recorded
+  0.0105 and 0.0107) and 0.0154 with the guard (recorded 0.0153). Under `calibrate.py`'s model,
+  every run on a fixed number of deals, they depend only on α, the looks and the bank's size, and
+  the rule keeps that model. Nothing in `runs/s0/evaluation/` uses `tools/sequential.py`.
+- Stacked uncorrected, on the blueprint arena (σ_E 0.29 a run, margin 1 bb/100, σ_T 0.21 and
+  1.0, ρ 0 and 0.5, 200,000 draws a row): the PASS rule's false PASS is 2.48 to 2.51% with every
+  run on the fixed deals and 2.55 to 2.76% with A2's looks inside the candidate runs, on the same
+  draws; the full procedure's, 1.29 to 2.49% against 1.45 to 2.75%. At σ_T 0.21 the stacked
+  reading used 1.016 of the fixed deals: no saving either.
+
+**Tests**: `app/tests/test_sequential.py` 19 passed (six new for the futility stop: its bars,
+`decide` against the exact chances on 100,000 walks, the stated cost, the stage-wise chance
+uniform with futility stops, the look table); the full suite as `python.yml` runs it (its
+packages, PyTorch CPU and the Rust programs built, Python 3.13), on this branch with the futility
+stop and main merged up to #153: 1,681 passed, none skipped, none failed, in 18 minutes.
+
 ## S0: E1, the lab bank, results (3 Dec 2026)
 
 Run as pre-registered above (with its amendment). $0, this container's 4 cores, 03:14 to 13:41
@@ -6463,24 +6941,30 @@ I, A and D enter with their stored readings.
   only and go with it. A re-read of the bank on fresh deals or a new metric would need them, or
   a new bank: four-thread training doesn't repeat bit for bit, about 1.8 container-hours a
   member. Where to keep them is Kevin's call.
+- The bank trains with pruning at -3M (the cloud trainer's settings when it started); Kevin
+  chose no pruning for S1b the same day (ROADMAP section 13 item 30). At 64M on the lab, -3M
+  prunes about 1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`), so by `EVALUATION.md`
+  section 8's rule a no-pruning configuration is a different one: this bank serves comparisons
+  that keep pruning, and informs a no-pruning plan only as a stated assumption. A no-pruning
+  bank is the same cost, about 10 container-hours at $0 (Kevin's call).
 
 ## S0: E2, the training sd against the budget, results (3 Dec 2026)
 
 Run as pre-registered (above, in the E1 and E2 entry), in the same driver after E1: 13:41 to
 15:17 UTC, $0. R and B1 to B5's 16M and 32M files read on LBR6-wide-T (1,301,909, 3,000 deals)
 and LBR6 fcpa6 (1,301,905, 20,000 deals); the 64M readings are E1's, on the same deals. BR6 not
-read (E1's rule). One deviation from the text: it says K = 5 (B1 to B5), but `run.sh` and
-`analyze.py`, both written before the bank ran (PR #151), read R too, so K = 6 at each budget. Records
-as E1's (`analysis.txt`, section "E2"; `posthoc.txt`, section 3). Proposed for Kevin; no gate
-changes.
+read (E1's rule). R is read too, as the amendment says, so K = 6 at each budget. No
+deviations. Records as E1's (`analysis.txt`, section "E2"; `posthoc.txt`, section 3). Proposed
+for Kevin; no gate changes.
 
 **Pre-registered** (σ_T by the method of moments, 95% interval by test inversion; R and B1 to
-B5, so the 64M figures are E1's "new runs only" ones):
+B5. At 64M wide-T is E1's "new runs only" figure; fcpa6 is read on its first 20,000 deals, as
+at the other budgets, where E1 used 40,000):
 
 | Metric | 16M | 32M | 64M | Evaluation sd a run |
 | --- | --- | --- | --- | --- |
 | LBR6-wide-T A6, 3,000 deals | 0 (0 to 5.5) | 0 (0 to 14.5) | 4.4 (0 to 19.5) | 7.6, 7.4, 7.4 |
-| LBR6 fcpa6 A6, 20,000 deals | 0 (0 to 2.6) | 0 (0 to F32) | 0 (0 to F64) | 1.85, 1.83, 1.77 |
+| LBR6 fcpa6 A6, 20,000 deals | 0 (0 to 2.6) | 0 (0 to 3.6) | 0 (0 to 3.2) | 1.85, 1.83, 1.77 |
 
 - **The slope can't be estimated.** The rule leaves out budgets with σ_T 0: one point is left
   on wide-T, none on fcpa6. At every budget the six runs spread no more than their evaluation
@@ -6509,16 +6993,18 @@ training sd in each change, estimated as σ_T is (0 for wide-T's 64M minus 16M).
   two-sided 5% level for six; it is post hoc all the same. 32M sits between: +8.8 ± 3.8 from
   16M, +5.8 ± 3.4 to 64M.
 - fcpa6 shows no trend: +2.1 ± 1.0 from 16M to 32M, then -1.2 ± 0.9.
-- This fits what `runs/s0/lbr6.md` found on an earlier lab spec: LBR6-wide-T read a 1M and a
-  16M file the same (353.5 and 339.7, SE of the difference 41.6) while BR6 fell from 262 to 59,
-  because it wins mostly through the files' answers to sizes off their menu, which training on
-  the menu doesn't fix. Here, with SEs ten times smaller, training to 64M makes those answers
-  more exploitable, not less. Why is not measured (one guess: the average strategy sharpens on
-  the tree, and its translated answers off it get more predictable).
+- It is Phase 5's finding in six-max: there LBR rose as each heads-up run converged (all ten
+  runs; "LBR rises as the strategy converges"), as Johanson et al. (2011) found for abstract
+  strategies in limit hold'em: the abstract game's equilibrium is more exploitable in the real
+  game than the strategies on the way to it. `runs/s0/lbr6.md` saw no change between a 1M and a
+  16M file on an earlier lab spec (353.5 and 339.7, SE of the difference 41.6, while BR6 fell
+  from 262 to 59); with SEs ten times smaller, E2 sees the rise. fcpa6, which plays the file's
+  own strategy before the flop and only pot and all in after it, doesn't show it here.
 - **What it means for the framework** (proposed):
-  - LBR6-wide-T is not a measure of training progress at lab scale. A comparison of files or
-    configurations at different budgets can't be read on it as "better trained"; the bank's
-    rule that a different budget invalidates it (`EVALUATION.md` section 8) holds a fortiori.
+  - LBR6-wide-T is not a measure of training progress: a lower reading at a smaller budget
+    can mean "less converged", as Phase 5 said of LBR. Files or configurations at different
+    budgets can't be compared on it; the bank's rule that a different budget invalidates it
+    (`EVALUATION.md` section 8) holds a fortiori.
   - It stays what 7.2 proposed: a safety metric on how far sizes off the menu exploit a file,
     compared at equal budgets.
   - A short-budget screen on wide-T would favour less trained files; with the existing rule

@@ -1,0 +1,315 @@
+{
+ "tables": {
+  "fish247": {
+   "hands": 6000,
+   "as_built": [
+    -19.87,
+    5.15
+   ],
+   "no_all_in_reads": [
+    -19.28,
+    5.24
+   ],
+   "gained": [
+    0.6,
+    0.98
+   ],
+   "hands_changed": 39,
+   "reading_share": 0.03,
+   "reading_share_95": [
+    -0.061,
+    0.153
+   ],
+   "strategy_share": 0.97,
+   "set": "training"
+  },
+  "heldout": {
+   "hands": 6000,
+   "as_built": [
+    -30.31,
+    7.54
+   ],
+   "no_all_in_reads": [
+    -12.6,
+    5.45
+   ],
+   "gained": [
+    17.71,
+    5.07
+   ],
+   "hands_changed": 174,
+   "reading_share": 0.584,
+   "reading_share_95": [
+    0.348,
+    0.885
+   ],
+   "strategy_share": 0.416,
+   "set": "held-out"
+  },
+  "lags": {
+   "hands": 6000,
+   "as_built": [
+    -41.02,
+    8.19
+   ],
+   "no_all_in_reads": [
+    -4.47,
+    5.41
+   ],
+   "gained": [
+    36.55,
+    6.14
+   ],
+   "hands_changed": 227,
+   "reading_share": 0.891,
+   "reading_share_95": [
+    0.688,
+    1.198
+   ],
+   "strategy_share": 0.109,
+   "set": "training"
+  },
+  "maniacs": {
+   "hands": 6000,
+   "as_built": [
+    -116.06,
+    13.25
+   ],
+   "no_all_in_reads": [
+    -34.89,
+    9.11
+   ],
+   "gained": [
+    81.17,
+    11.17
+   ],
+   "hands_changed": 381,
+   "reading_share": 0.699,
+   "reading_share_95": [
+    0.57,
+    0.834
+   ],
+   "strategy_share": 0.301,
+   "set": "training"
+  },
+  "mixed": {
+   "hands": 6000,
+   "as_built": [
+    -30.91,
+    7.55
+   ],
+   "no_all_in_reads": [
+    -6.32,
+    6.55
+   ],
+   "gained": [
+    24.59,
+    4.92
+   ],
+   "hands_changed": 193,
+   "reading_share": 0.795,
+   "reading_share_95": [
+    0.506,
+    1.32
+   ],
+   "strategy_share": 0.205,
+   "set": "training"
+  },
+  "nits": {
+   "hands": 6000,
+   "as_built": [
+    1.85,
+    3.62
+   ],
+   "no_all_in_reads": [
+    9.17,
+    3.07
+   ],
+   "gained": [
+    7.32,
+    1.93
+   ],
+   "hands_changed": 93,
+   "reading_share": null,
+   "note": "no loss to split: the blueprint is not behind B0 here",
+   "set": "training"
+  },
+  "regulars": {
+   "hands": 6000,
+   "as_built": [
+    -49.02,
+    7.36
+   ],
+   "no_all_in_reads": [
+    -17.3,
+    5.56
+   ],
+   "gained": [
+    31.72,
+    5.56
+   ],
+   "hands_changed": 176,
+   "reading_share": 0.647,
+   "reading_share_95": [
+    0.481,
+    0.84
+   ],
+   "strategy_share": 0.353,
+   "set": "held-out"
+  },
+  "stations": {
+   "hands": 6000,
+   "as_built": [
+    -82.95,
+    11.73
+   ],
+   "no_all_in_reads": [
+    -83.51,
+    11.95
+   ],
+   "gained": [
+    -0.56,
+    1.66
+   ],
+   "hands_changed": 56,
+   "reading_share": -0.007,
+   "reading_share_95": [
+    -0.047,
+    0.032
+   ],
+   "strategy_share": 1.007,
+   "set": "training"
+  },
+  "switchers": {
+   "hands": 6000,
+   "as_built": [
+    -72.45,
+    10.81
+   ],
+   "no_all_in_reads": [
+    -43.75,
+    8.83
+   ],
+   "gained": [
+    28.7,
+    6.87
+   ],
+   "hands_changed": 223,
+   "reading_share": 0.396,
+   "reading_share_95": [
+    0.247,
+    0.556
+   ],
+   "strategy_share": 0.604,
+   "set": "held-out"
+  },
+  "tags": {
+   "hands": 6000,
+   "as_built": [
+    -18.85,
+    5.28
+   ],
+   "no_all_in_reads": [
+    3.19,
+    3.91
+   ],
+   "gained": [
+    22.04,
+    3.52
+   ],
+   "hands_changed": 170,
+   "reading_share": 1.169,
+   "reading_share_95": [
+    0.828,
+    2.088
+   ],
+   "strategy_share": -0.169,
+   "set": "training"
+  },
+  "wildcards": {
+   "hands": 6000,
+   "as_built": [
+    -45.03,
+    7.23
+   ],
+   "no_all_in_reads": [
+    -20.7,
+    5.99
+   ],
+   "gained": [
+    24.33,
+    4.75
+   ],
+   "hands_changed": 180,
+   "reading_share": 0.54,
+   "reading_share_95": [
+    0.371,
+    0.733
+   ],
+   "strategy_share": 0.46,
+   "set": "held-out"
+  }
+ },
+ "pooled": {
+  "training": {
+   "hands": 42000,
+   "as_built": [
+    -43.97,
+    4.36
+   ],
+   "no_all_in_reads": [
+    -19.44,
+    3.32
+   ],
+   "gained": [
+    24.53,
+    2.8
+   ],
+   "hands_changed": 1159,
+   "reading_share": 0.558,
+   "reading_share_95": [
+    0.462,
+    0.661
+   ],
+   "strategy_share": 0.442,
+   "tables": [
+    "mixed",
+    "stations",
+    "nits",
+    "tags",
+    "lags",
+    "maniacs",
+    "fish247"
+   ]
+  },
+  "held-out": {
+   "hands": 24000,
+   "as_built": [
+    -49.2,
+    5.59
+   ],
+   "no_all_in_reads": [
+    -23.59,
+    4.0
+   ],
+   "gained": [
+    25.61,
+    3.95
+   ],
+   "hands_changed": 753,
+   "reading_share": 0.521,
+   "reading_share_95": [
+    0.405,
+    0.632
+   ],
+   "strategy_share": 0.479,
+   "tables": [
+    "heldout",
+    "regulars",
+    "switchers",
+    "wildcards"
+   ]
+  }
+ },
+ "decision": "training tables: the strategy's share of the loss is 0.44 (95% 0.34 to 0.54), not clear of half; over half sends L3 to Kevin as a candidate (roadmap item 7, proposed)"
+}

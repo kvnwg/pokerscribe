@@ -205,7 +205,10 @@ The comparisons take out as much luck as they can (Phase 1 of the roadmap): ever
 ```
 app/
   main.py            entry point
-  capture/           screens, screen grabbing (mss), screenshot files, macOS permission check
+  capture/           screens, screen grabbing (mss), screenshot files, macOS permission check;
+                     camera.py and normalize.py: a phone or HDMI/UVC capture device as a
+                     source, flattened to the screen's pixels, with a quality gate
+                     (docs/research/CAPTURE_REQUIREMENTS.md; off unless Settings ask for it)
   vision/            card detection and classification, glyph templates, OCR engines
   recognition/       amount parsing, generic layout analysis, image -> GameState,
                      hand tracker (bets from stack changes while watching)
@@ -225,7 +228,8 @@ app/
                      table, our own Qt windows) for automated checks: a runner that checks
                      every step, dry run, emergency stop, a log. No system pointer or keyboard
                      (docs/research/INTERACT.md)
-  tests/             test suite, the synthetic table renderer and the demo table (several layouts)
+  tests/             test suite, the synthetic table renderer and the demo table (several layouts),
+                     camera_sim.py: the demo table as a capture device or a phone would see it
 engine/              the Rust core (a Cargo workspace): CFR, toy games, the rules engine,
                      the hand evaluator, the river and turn solver (subgame-solve), and
                      crates/py, the Python module pokerscribe_engine.
@@ -235,7 +239,11 @@ tools/               benchmarks, template builders, the simulator, paired compar
                      the weakness report (weakness.py), the self-test (PokerScribe reading our
                      own demo table, checked against the truth), fetch_reads.py (saved reads),
                      the standard battery (battery.py), the seed registry (seeds.py) and the
-                     leaderboard's format (leaderboard.py)
+                     leaderboard's format (leaderboard.py); the capture benchmark
+                     (capture_channels.py, fieldscore.py, capture_diag.py, camera_bench.py:
+                     the same pictures through mss and real or simulated cameras, one scorer;
+                     docs/research/CAPTURE_REQUIREMENTS.md)
+  camera_ocr/        a standalone live camera OCR diagnostic on generic text (no poker client)
   phh/               hand history dataset pipeline (separate from the app, see tools/phh/README.md)
   slumbot/           heads-up benchmark against Slumbot's bot API (see tools/slumbot/README.md)
   gtowizard/         heads-up benchmark against GTO Wizard AI: benchmark only, its hands are never

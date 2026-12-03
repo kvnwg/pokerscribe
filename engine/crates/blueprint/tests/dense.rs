@@ -387,6 +387,7 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
                 warmup: 4_000,
                 threshold: -2.0,
                 probability: 0.95,
+                importance_weighted: false,
             }),
             ..Training::default()
         },
@@ -596,6 +597,7 @@ fn on_built_tables_at_full_size_the_dense_run_is_the_index_run() {
                     warmup: iterations / 4,
                     threshold: -3.0e6,
                     probability: 0.95,
+                    importance_weighted: false,
                 }),
                 ..Training::default()
             },

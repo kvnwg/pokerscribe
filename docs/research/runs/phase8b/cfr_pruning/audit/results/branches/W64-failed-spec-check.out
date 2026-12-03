@@ -1,0 +1,25 @@
+
+running 1 test
+
+thread 'branch' (4406) panicked at crates/blueprint/tests/zz_branch.rs:52:9:
+assertion `left == right` failed
+  left: "{\n  \"players\": 6,\n  \"stack_bb\": 100,\n  \"menu\": \"six-lean\",\n  \"abstraction\": \"/root/abstraction/k10\",\n  \"training\": {\n    \"seed\": 1,\n    \"threads\": 4,\n    \"compact_scale\": 100.0,\n    \"regret_floor\": -3100000.0,\n    \"linear\": [\n      437500,\n      17500000\n    ],\n    \"pruning\": {\n      \"warmup\": 8750000,\n      \"threshold\": -300000.0,\n      \"probability\": 0.95\n    }\n  }\n}"
+ right: "{\n  \"players\": 6,\n  \"stack_bb\": 100,\n  \"menu\": \"six-lean\",\n  \"abstraction\": \"/root/abstraction/k10\",\n  \"training\": {\n    \"seed\": 1,\n    \"threads\": 4,\n    \"compact_scale\": 100.0,\n    \"regret_floor\": -3100000.0,\n    \"linear\": [\n      437500,\n      17500000\n    ],\n    \"pruning\": {\n      \"warmup\": 8750000,\n      \"threshold\": -300000.0,\n      \"probability\": 0.95,\n      \"importance_weighted\": true\n    }\n  }\n}"
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::assert_failed_inner
+   3: core::panicking::assert_failed::<alloc::string::String, alloc::string::String>
+   4: zz_branch::branch
+   5: <zz_branch::branch::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+branch --- FAILED
+
+failures:
+
+failures:
+    branch
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.26s
+
+error: test failed, to rerun pass `-p blueprint --test zz_branch`

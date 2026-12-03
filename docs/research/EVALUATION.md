@@ -58,7 +58,8 @@ exact exploitability of the six-player game, and nothing here presents them as t
    $8 to $10 with their evaluation).
 8. **Next experiments, by information per dollar** (section 11): the lab bank (E1, done), the
    budget check inside it (E2, done), the heads-up bucket re-check (E3), the full-scale
-   transfer check (E4, paid, Kevin). Keyed random streams were a candidate and are dropped (section 5.4).
+   transfer check (E4, paid, Kevin). Keyed random streams were a candidate and are dropped
+   (section 5.4).
 
 ## 0.1 The review's deliverables (its item 12), where each is
 
@@ -435,10 +436,21 @@ For every case-B comparison, written in its pre-registration before any candidat
   is calibrated by simulation so the overall false PASS is α. Under the null the pooled t
   doesn't depend on the variances, so one calibration serves every metric: 0.0107 a look for
   α = 0.025 with a bank of 5 (0.0153 with the guard).
-  - This is the training-run analogue of A2 (#94, pending with Kevin). A2's looks are over
-    deals within a fixed-file gate (case A) and don't conflict with these.
-  - If Kevin adopts A2, a case-A gate inside a case-B comparison uses A2's looks; the case-B
-    looks are separate.
+  - **Beside A2** (group-sequential reading, adopted by Kevin on 3 Dec 2026: rule 1 in
+    `README.md`, `runs/sequential/README.md`). A2's looks are over evaluation deals in a gate
+    comparing fixed files (case A). These looks are over training runs (case B).
+  - They are not stacked uncorrected. In a case-B comparison each run is read on a fixed
+    number of deals, set in the pre-registration, with no early stop over deals; early stopping
+    happens only across runs, at the levels calibrated here.
+  - The levels assume exactly that: `calibrate.py` gives each run's evaluation error a fixed sd.
+    Recomputed with its own functions after A2's adoption, they stand: 0.0107 a look, 0.0154
+    with the guard (`runs/sequential/compat.md`, part 1).
+  - Read with A2's looks inside the candidate runs, the same procedure no longer holds its
+    level: on the blueprint arena its false PASS rose from 2.5% to 2.55 to 2.76% on the same
+    draws (`compat.md`, part 2). So anyone who later wants both at once calibrates the
+    combined error rate by simulation first, in the pre-registration.
+  - A2's z bars apply only to case-A gates. The case-A gates that a case-B PASS leads to ("No
+    winner's curse", below) are separate gates on fixed files and may use them.
 - **No winner's curse.** A configuration that PASSes is quoted at its full-gate figure on the
   file it produced (case A), never at the screen's estimate.
 - **The repeat** in case B is the training replication itself. The bank's and candidates' runs
@@ -592,6 +604,13 @@ supply the reference arm's mean and the pooled σ_T.
    - Its strategy files (six of 321 MB at 64M, plus the 16M and 32M files) are in E1's
      container only. A re-read on fresh deals or a new metric needs them, or a new bank
      (four-thread training doesn't repeat bit for bit). Where to keep them is Kevin's call.
+   - Its runs train with pruning at -3M, the cloud trainer's settings when it started. Kevin
+     chose no pruning for S1b (3 Dec 2026, ROADMAP section 13 item 30). At 64M on the lab,
+     -3M prunes about 1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`): not identical, so
+     by the rules below a no-pruning configuration is a different one. The bank serves
+     comparisons that keep pruning at -3M. For a no-pruning plan its σ_T is a stated
+     assumption, never data in the test. A no-pruning bank would cost the same, about 10
+     container-hours at $0 (Kevin's call).
 2. **Test whether lab-scale noise predicts full scale**, in two steps:
    - **$0, E2 (done)**: σ_T at 16M, 32M and 64M from the bank's own checkpoints (R and B1 to
      B5, `experiments.md`, "S0: E2"). It was to show whether σ_T falls with the budget roughly
@@ -600,10 +619,10 @@ supply the reference arm's mean and the pooled σ_T.
      one point. The training sd is below what six runs separate from evaluation error at every
      budget, and the lab figure can't be scaled by a measured budget law.
    - E2, post hoc: LBR6-wide-T's level rises with training, +14.6 ± 4.9 bb/100 from 16M to 64M
-     (z +2.99, all six runs), while fcpa6 doesn't move (+0.9 ± 1.2). It wins through the
-     files' answers to sizes off their menu, which training on the menu doesn't fix
-     (`runs/s0/lbr6.md`) and here makes more exploitable. So wide-T is not a measure of
-     training progress.
+     (z +2.99, all six runs), while fcpa6 doesn't move (+0.9 ± 1.2). It is Phase 5's "LBR
+     rises as the strategy converges" (section 3's robust row; Johanson et al. 2011) in
+     six-max. So wide-T is not a measure of training progress: files at different budgets
+     can't be compared on it.
    - There is an argument it transfers: the lab spec has **0.85 iterations per information
      set** (64M over 75.5M), and Mark 3 has **0.74** (1,024M over 1,385M). The depth of
      training per information set is about the same (hypothesis).
@@ -658,7 +677,8 @@ luck. So:
   LBR6-wide-T read in the three-look procedure against the bank with their ν, instead of one
   reference run.
 - **Fixed-file promotions** (S1b's gates, search): unchanged. Case A, 2.5 SE, repeat on fresh
-  seeds.
+  seeds; from 3 Dec 2026 at A2's looks over deals where the pre-registration fixes them (rule 1),
+  never inside a case-B comparison (section 6).
 
 ## 10. Literature, checked
 

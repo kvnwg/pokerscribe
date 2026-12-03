@@ -72,6 +72,18 @@ Working relationship (Kevin, 3 Dec 2026):
   never a claim of strength: in paired simulation against the previous version, x - 2.5 SE >
   -2.0 bb/100 (x its edge), LBR doesn't win more against it (paired), and the result repeats on
   fresh seeds.
+- A gate pre-registered on or after 3 Dec 2026 may read its 2.5 SE conditions group-sequentially
+  (Kevin, 3 Dec 2026; rule 1 in `docs/research/README.md`,
+  `docs/research/runs/sequential/README.md`): up to four looks fixed in advance, largest N 1.02 times the fixed N, Lan-DeMets O'Brien-Fleming
+  bars (5.35, 3.70, 2.96, 2.53 at equal looks) from `tools/sequential.py`, the SE at each look
+  from the deals so far, and if the pre-registration takes it a non-binding futility stop (fail
+  below z 0 at looks 2 and 3; about 0.1 point of power, 0.74 of the fixed N with no edge
+  instead of 1.02). No-loss conditions, the exploiter condition and BR6 are read once. Never
+  for a gate already running or read; no completed experiment is reinterpreted. The looks are
+  over deals in gates on fixed files (case A) only: in a comparison of training configurations
+  (case B, `docs/research/EVALUATION.md`) each run is read on a fixed number of deals and only
+  the looks over runs stop early; using both at once needs the combined error rate calibrated
+  by simulation first.
 - Plain bug fixes (a misread, folding when checking is free) need a regression test, not a simulation.
 - Recorded human or Pluribus actions are observations, never labels of correct play.
 - The `TUNING` dict rule applies only to the frozen rule engine: new options for it go in `TUNING`
@@ -89,6 +101,16 @@ Working relationship (Kevin, 3 Dec 2026):
   for stochastic tests are written down before they run. `ROADMAP.md`, section 13.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
+- Priorities (Kevin, 3 Dec 2026), in order: strategic strength; strength per dollar; statistical
+  reliability; resistance to exploitation; computational efficiency; implementation simplicity.
+- Decision speed is reported, never a gate (Kevin, 3 Dec 2026). No time limit is a promotion
+  requirement in the research phase, and a promising approach isn't dropped or constrained
+  because today's implementation takes more than 10 s. Every major engine version reports its
+  decision speed: p50, p95, p99 and worst case, with fallbacks and deadline violations against
+  the guard time the measurement used (the latency harness, `engine/crates/arena/README.md`,
+  "Latency"). Measured at $0 on a cloud session's container or Kevin's Mac; runs on the
+  reference cloud machine need Kevin's cap first. Deployment time limits come back with the
+  deployment track (`ROADMAP.md`, L5). `docs/research/README.md`, "Decision speed".
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
   changes or certifies an agent:
   1. **Trade-offs are listed.** Each choice that saves money, time or memory at a possible cost
@@ -109,6 +131,26 @@ Working relationship (Kevin, 3 Dec 2026):
      by a fresh session given only the plan and the code, which looks for quality risks. Its
      findings are answered before launch.
   The manager checks all four before approving a launch.
+
+## Project governance (Kevin, 3 Dec 2026)
+
+Standing project instructions, not optional collaboration preferences. They apply to every session
+and implementation task, subject to mandatory platform restrictions. The project owner has final
+decision-making authority over all permitted project work.
+
+1. Explicit project requirements take precedence over subjective engineering preferences.
+2. Do not repeatedly challenge a decision after the project owner has resolved it.
+3. Do not silently substitute alternative deliverables for requested features.
+4. Do not represent partial implementation as fulfillment of the original requirement.
+5. If a mandatory restriction prevents implementation, identify the exact affected requirement
+   concisely.
+6. Clearly distinguish completed, partially completed, blocked, and unimplemented requirements.
+7. Obtain approval before materially changing the scope of an agreed deliverable.
+8. Continue executing all unaffected work without reopening settled discussions.
+
+Requirement sets are tracked with a status for each (completed, in progress, blocked,
+unimplemented); blocked requirements stay in the tracker as written. Capture work:
+`docs/research/CAPTURE_REQUIREMENTS.md`.
 
 ## Setup and tests
 
@@ -198,8 +240,9 @@ experiment design, high for normal coding, medium for write-ups, docs and routin
 ## Reader work
 
 Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin asked
-for camera capture on 3 Dec 2026: `docs/research/CAMERA.md` (one pipeline, no second OCR; the
-GGPoker-specific parts wait for `AUTHORIZATION.md` to be operative). Kevin
+for camera capture on 3 Dec 2026: `docs/research/CAPTURE_REQUIREMENTS.md`, the one camera plan
+(one pipeline, one scorer, no second OCR; the GGPoker-specific parts wait for `AUTHORIZATION.md`
+to be operative). Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
