@@ -1,0 +1,16 @@
+step3b-exit=0
+755 decisions to /tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/calib/set901.json
+== step3b.json: read=never-all-in&iters=400/80/1000&multi=average&miters=6976/4096/4096
+  all                              n  755  mean   1156.1  median    144.7  p95   6298.9  max  10131.5  fallbacks 0
+  street:flop/pot:multiway         n   46  mean    792.7  median    989.9  p95   1436.9  max   1510.6  fallbacks 0
+  street:flop/pot:two-player       n  303  mean    302.2  median    153.1  p95   1348.7  max   1916.9  fallbacks 0
+  street:river/pot:two-player      n  171  mean     33.0  median     16.5  p95    150.3  max    217.5  fallbacks 0
+  street:turn/pot:multiway         n    8  mean     93.1  median     79.3  p95    177.3  max    177.3  fallbacks 0
+  street:turn/pot:two-player       n  227  mean   3252.9  median   2957.4  p95   8220.2  max  10131.5  fallbacks 0
+  counts: decisions 755 searched 709 multiway 54 solves 637 fallback 0 unsolved 0 pruned 42 unmet 4 past_leaf 0 (0.0%) work_capped 0 clock_stopped 0
+-- solving decisions (>50 ms) in step3b.ms.json
+  flop/multiway          decisions   46  solving   33  median   1035.5 ms  mean   1104.9  max   1510.6  all-decisions mean    792.7
+  flop/two-player        decisions  303  solving  210  median    303.2 ms  mean    431.3  max   1916.9  all-decisions mean    302.2
+  river/two-player       decisions  171  solving   35  median     94.6 ms  mean    103.3  max    217.5  all-decisions mean     33.0
+  turn/multiway          decisions    8  solving    6  median    120.5 ms  mean    124.0  max    177.3  all-decisions mean     93.1
+  turn/two-player        decisions  227  solving  188  median   3854.7 ms  mean   3926.5  max  10131.5  all-decisions mean   3252.9

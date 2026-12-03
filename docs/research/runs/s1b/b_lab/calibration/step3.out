@@ -1,0 +1,13 @@
+step3-exit=0
+== step3.json: read=never-all-in&iters=400/80/1000&multi=average&miters=6976/4096/4096
+  all                              n  141  mean   1035.8  median    100.0  p95   4997.1  max   8666.6  fallbacks 0
+  street:flop/pot:multiway         n    9  mean    751.2  median   1055.0  p95   1275.6  max   1275.6  fallbacks 0
+  street:flop/pot:two-player       n   54  mean    236.2  median    122.0  p95   1185.8  max   1556.6  fallbacks 0
+  street:river/pot:two-player      n   36  mean     25.6  median     12.1  p95    135.0  max    164.0  fallbacks 0
+  street:turn/pot:two-player       n   42  mean   2990.8  median   2792.7  p95   8108.9  max   8666.6  fallbacks 0
+  counts: decisions 141 searched 134 multiway 10 solves 120 fallback 0 unsolved 0 pruned 7 unmet 0 past_leaf 0 (0.0%) work_capped 0 clock_stopped 0
+-- solving decisions (>50 ms) in step3.ms.json
+  flop/multiway          decisions    9  solving    6  median   1090.0 ms  mean   1126.7  max   1275.6  all-decisions mean    751.2
+  flop/two-player        decisions   54  solving   37  median    238.9 ms  mean    337.0  max   1556.6  all-decisions mean    236.2
+  river/two-player       decisions   36  solving    5  median     68.2 ms  mean     97.3  max    164.0  all-decisions mean     25.6
+  turn/two-player        decisions   42  solving   34  median   3758.4 ms  mean   3692.3  max   8666.6  all-decisions mean   2990.8
