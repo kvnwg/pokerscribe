@@ -183,8 +183,11 @@ cd ~/pokerscribe && caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mar
 ```
 On any other `STOP:`, send the manager `cd ~/pokerscribe && tail -25 ~/mark3/bank.log`.
 
-**6. LBR6-wide-T (optional).** 1 to 1.5 hours, in the background. Skip it if you need the Mac
-back sooner.
+**6. LBR6-wide-T (optional). Don't run it as written on the 8 GB Mac.** The container's
+estimate was 1 to 1.5 hours; on the Mac (3 Dec 2026) it ran about 9.5 hours without finishing
+and was stopped, with about 70 MB resident: the 5.9 GB file's pages did not stay in memory
+(`mac_mark3/RESULT.md`, section 4). Skip it, or first time 200 deals (add `--wide-deals 200`
+after `lbr6-wide`) and stop it if it isn't done in 30 minutes.
 ```
 cd ~/pokerscribe && nohup caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py lbr6-wide > ~/mark3/wide.log 2>&1 &
 ```
@@ -200,8 +203,12 @@ differ) and `DONE: pack`. Send `~/mark3/results.zip` to the manager (in Finder: 
 `mark3`); it holds everything, so there is nothing else to copy. Keep `~/mark3` and the file
 until the manager says otherwise.
 
+**Measured on the Mac** (3 Dec 2026, `mac_mark3/RESULT.md`): steps 2 to 5 took 2.9 hours (the
+split 1.7, the bank's build 1.1); step 6 did not finish in 9.5 hours (above).
+
 **Steps 3 to 7 in one go, overnight (instead).** After step 2, this one command runs them in
-turn (8 to 10 hours) and stops at the first problem:
+turn (8 to 10 hours was the estimate) and stops at the first problem. On the 8 GB Mac take
+`lbr6-wide` out of it (step 6):
 ```
 cd ~/pokerscribe && nohup caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py split-training split-heldout split-report lbr6 bank-harvest bank-build bank-check lbr6-wide pack > ~/mark3/all.log 2>&1 &
 ```
@@ -234,7 +241,7 @@ lineup).
 | bank-harvest | 689 s for the five lineups (132, 319, 83, 145 and 10 s), each trimmed in 1 to 30 s (99 s in all), the mix 1 s; 6.9 GB harvested, at most 2.24 GB on the disk at a time, 51 MB kept | 0.43; cgroup up to 2.6 (the lineup's file as it is written) | 15 to 20 minutes; at most about 2.5 GB of disk at a time |
 | bank-build | not run at full size (the stand-in's candidates come from made-up play, so its time would say little); the lab's build of the same quotas: 55 solves in 6,081 s on 4 threads, the longest 1,084 s. Alone under the cap: its turn spot `off-tree-t2-101-213-12` 876 s on 4 threads, its three-way river `all-in-read-r3-104-45799-17` 991 s on 1 thread | 1.25 (the turn solve; the river 0.01) | 2 to 4 hours, under 1.5 GiB |
 | bank-check | 4.7 s each | 0.45 | seconds |
-| lbr6-wide (wide-T) | 40 s for 200 deals (8.4 hands a second a thread), so about an hour for 20,000 | 0.46 | 1 to 1.5 hours |
+| lbr6-wide (wide-T) | 40 s for 200 deals (8.4 hands a second a thread), so about an hour for 20,000 | 0.46 | 1 to 1.5 hours was the estimate; measured: stopped after about 9.5 hours unfinished (`mac_mark3/RESULT.md`) |
 | pack | seconds (4.4 MB at the small sizes) | | seconds, tens of MB |
 
 Every step also ran end to end at small sizes first (60 hands a table, 2,000 a lineup, a bank

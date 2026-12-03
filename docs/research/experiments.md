@@ -6762,6 +6762,48 @@ uniform with futility stops, the look table); the full suite as `python.yml` run
 packages, PyTorch CPU and the Rust programs built, Python 3.13), on this branch with the futility
 stop and main merged up to #153: 1,681 passed, none skipped, none failed, in 18 minutes.
 
+## S0: Mark 3 on Kevin's Mac, the results (3 Dec 2026)
+
+For Manager Fred: the brief `runs/s0/MAC_MARK3.md` run by Kevin on his 8 GB M3 MacBook Air, the
+1,024M file memory-mapped, $0. Write-up `runs/s0/mac_mark3/RESULT.md`; records
+`runs/s0/mac_mark3/results/` (per-hand files and the bank's candidate list left out). Each item
+read as the brief and its plans declared. Seeds as registered (`mark3-g4-split`,
+`mark3-bank-harvest`, `mark3-lbr6`).
+
+- **G4's loss split (S0-min item 7)**, 6,000 hands a table, blueprint minus B0 "replayed 6
+  times", counterfactual main's `never-all-in`. Training tables pooled: as built -44.0 ± 4.4,
+  no all-in reads -19.4 ± 3.3, gained +24.5 ± 2.8; **the strategy's share of the loss 0.44 (95%
+  0.34 to 0.54)**. Not over half on the point estimate or the interval's lower end, so roadmap
+  item 7's line (proposed) does not send L3 to Kevin on this reading; the interval doesn't rule
+  out just over half. By table the reading is most of the loss where bots raise odd sizes
+  (lags 0.89, maniacs 0.70, mixed 0.80, tags 1.17) and none of it at fish247 and stations.
+- **Held-out tables (reported, never a choice)**: as built -49.2 ± 5.6, no all-in reads -23.6 ±
+  4.0, gained +25.6 ± 4.0, reading share 0.52 (0.41 to 0.63). G4's 6M stand-in: gained +19.0 ±
+  4.3, share about 0.25. The rule gains as much on Mark 3, which loses less to start with; it no
+  longer costs at stations (-0.6 ± 1.7, 6M -11.8 ± 5.4). Beside G4's gate (seed 8501) `regulars`
+  reads -49.0 ± 7.4 against -24.5 ± 4.2 (z -2.9), not investigated.
+- **LBR6 fcpa6** (20,000 deals): **+42.0 ± 2.9 bb/100** on all-in equity, A6 +42.4 ± 2.5, A6
+  minus all-in equity +0.4 ± 2.0; 774 hands a second a thread (projected 800). The lab files:
+  A6 47.2 ± 3.0 (1M) and 58.5 ± 2.0 (16M); BR6 puts Mark 3 far lower (6.1 against 59 and 262),
+  so fcpa6 again finds about the same on every file. No ranking check read.
+- **Spot bank**: harvest 264 s for the five lineups (2.50 GB, trimmed to 27 MB); build 3,962 s,
+  56 solves, 44 kept, every stratum filled. `bank check` 44 of 44 over tolerance on its own bank
+  (expected by construction: kept only when over, the same file replayed; losses match the
+  index to 0.0005% of the pot) and 44 of 44 on the lab bank (expected from the mechanism: the
+  same reading of off-menu bets; median loss 12.1% of the pot against the lab file's 10.4%).
+  Neither is a measure of strength. Replacing `data/spot_bank/` with Mark 3's bank
+  (`spot_bank.md`, step 2) is left for the manager.
+- **LBR6-wide-T: not done.** It ran about 9.5 hours (brief: 1 to 1.5) at about 394% CPU and 70
+  MB resident with no output, and Kevin stopped it. The Mac had 4.6 to 7.7 GiB of swap in use
+  all evening; the container's estimate (stand-in, 8 GiB cgroup cap, 200 deals) charged none of
+  the file's pages to the step. The brief now says not to run it as written on the 8 GB Mac.
+  Cheapest ways to the figure, none launched: time 200 deals on the Mac first; fewer deals
+  (2,000: SE about 13 on A6); a restarted Mac with nothing else; fewer threads; a cloud
+  session's container (15 GiB) if Kevin moves the file there; a progress line in `lbr6`.
+- **Time**: everything before wide-T took 2.9 hours (brief: about 5 to 8): the split 1.68 hours,
+  the build 1.10. Memory at most 0.44 GiB a process except the build, 1.64 GiB peak footprint
+  (brief: under 1.5; 1.42 resident).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
