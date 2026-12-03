@@ -613,6 +613,7 @@ fn a_work_cap_cuts_a_solve_to_the_iterations_it_pays_for() {
             searched: 1,
             work_capped: 1,
             heaviest_work: 40 * unit,
+            solves: 1,
             ..LimitCounts::default()
         }
     );
@@ -670,6 +671,8 @@ fn under_the_minimum_mark_3_plays_the_round_and_the_range_follows_it() {
         LimitCounts {
             decisions: 2,
             fallback: 2,
+            // The first decision's solve, stopped under its minimum; the second reads that.
+            solves: 1,
             ..LimitCounts::default()
         }
     );

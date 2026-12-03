@@ -551,7 +551,11 @@ cargo build --release -p arena --bin latency
 
 The search agent and the blueprint use the same commands through `search latency record|run|hardest
 --strategy FILE` (agents `search` and `blueprint`; `--threads` sets the search's threads, 16 by
-default; the search settings as for `search match`). The load conditions D, C50, C100, CA,
+default; the search settings as for `search match`). Six-max: table strategy files through
+`blueprint latency` (`blueprint:FILE[?read=R]`), and Mark 4's searcher through `search
+table-latency` (`search6:FILE?OPTIONS` as well, `--clock-ms` its clock guard in `run`), whose
+`run` report adds the searcher's counts (solves, fallbacks by cause) under `seats`
+(`latency::cli::main_with`). The load conditions D, C50, C100, CA,
 M125, M105 and C50+M105 are set by `tools/latency/condition.sh`, which runs a command in a
 cgroup with the condition's cores, memory limit and `stress-ng` load (root and cgroup v2, as on
 the cloud machine; `--dry-run` prints the plan anywhere).
