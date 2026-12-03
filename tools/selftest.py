@@ -2,7 +2,7 @@
 checked against the truth.
 
     python tools/selftest.py [--layouts wireframe,green,...] [--hands 30] [--seed 1] [--drop 0.1]
-                             [--out DIR]
+                             [--out DIR] [--fields]
 
 The table is drawn by app/tests/demo_table.py from the simulator's game (tools/simulate.py:
 same rules, same bots). After every action a picture of the table is drawn and goes through
@@ -51,6 +51,7 @@ from app.state.model import Action, Field, GameState, Player  # noqa: E402
 from app.tests.demo_table import Layout, SeatView, TableView, amount_text, for_players, layouts, render  # noqa: E402
 from app.vision.card_recognizer import CardRecognizer  # noqa: E402
 from app.vision.ocr import FallbackOcr  # noqa: E402
+from tools.fieldscore import Tally, close, match_seats, score_frame  # noqa: E402
 from tools.simulate import (BB, POSITIONS, SB, TABLES, Hand, Seat, act, bot_decide, check_advice,  # noqa: E402
                             showdown, sim_compute, variant)
 
@@ -221,6 +222,8 @@ class Report:
         self.examples: Dict[str, List[dict]] = defaultdict(list)
         self.saved = 0
         self.log = None
+        self.show_bets = True  # whether the layout draws bets (a bet not drawn can't be missed)
+        self.tally = Tally()  # every field: correct, incorrect or missing (tools/fieldscore.py)
         if out:
             os.makedirs(out, exist_ok=True)
             self.log = open(os.path.join(out, "frames.jsonl"), "a")
@@ -241,26 +244,6 @@ class Report:
         ex.append(item)
 
 
-def match_seats(st: GameState, plates) -> Dict[int, int]:
-    """Index in state.players -> screen seat, by where the seat was read."""
-    out = {}
-    for k, p in enumerate(st.players):
-        if p.is_hero:
-            out[k] = 0
-            continue
-        if not p.anchor:
-            continue
-        best = min(range(len(plates)), key=lambda i: (plates[i][0] - p.anchor[0]) ** 2 + (plates[i][1] - p.anchor[1]) ** 2)
-        x, y, w, hgt = plates[best]
-        if abs(plates[best][0] - p.anchor[0]) < w and abs(plates[best][1] - p.anchor[1]) < 1.5 * hgt:
-            out[k] = best
-    return out
-
-
-def close(a: float, b: float) -> bool:
-    return abs(a - b) <= max(0.51, 0.01 * abs(b))
-
-
 def scaled(adv, unit: float):
     """The instruction in the game's chips (the table draws every amount times `unit`)."""
     if unit == 1.0 or adv.amount is None:
@@ -270,9 +253,12 @@ def scaled(adv, unit: float):
     return out
 
 
-def check_frame(rep: Report, img, meta, h: Hand, view: TableView, res, info, adv, hero_turn: bool) -> None:
+def check_frame(rep: Report, img, meta, h: Hand, view: TableView, res, info, adv, hero_turn: bool):
+    """Count the mistakes on this picture; returns its field-by-field score."""
     st: GameState = res.state
     rep.c["frames"] += 1
+    score = score_frame(st, res.layout, meta["plates"], h, view, rep.unit, hero_turn, rep.show_bets, pot_for_odds)
+    rep.tally.add(score)
     u = rep.unit
     plates = meta["plates"]
     seat_of = match_seats(st, plates)
@@ -344,6 +330,7 @@ def check_frame(rep: Report, img, meta, h: Hand, view: TableView, res, info, adv
         rep.log.write(json.dumps({"layout": rep.name, "hand": view.hand_no, "board": len(view.board),
                                   "acting": view.acting, "advice": adv.headline, "track": info.valid,
                                   "state": st.to_json()}, default=str) + "\n")
+    return score
 
 
 def judge_decision(rep: Report, img, h: Hand, adv, ref) -> None:
@@ -396,10 +383,21 @@ def hero_move(h: Hand, adv) -> Tuple[str, float]:
 
 class Run:
     def __init__(self, lay: Layout, seed: int, out: Optional[str], drop: float, players: int = 6,
-                 interact: bool = False):
+                 interact: bool = False, channel=None, on_frame=None, hero_follows_truth: bool = False):
         self.lay = lay
         self.table = Table(seed, players=players)
         self.rep = Report(lay.name, out, lay.unit)
+        self.rep.show_bets = lay.show_bets
+        # how each drawn picture reaches the reader: None reads the picture as drawn. A channel
+        # (tools/capture_channels.py) returns (picture, meta, info) as some capture path saw it.
+        self.channel = channel
+        # called after every picture is read and checked (tools/capture_diag.py)
+        self.on_frame = on_frame
+        # True: the hero plays the true table's instruction, not the one read, so every capture
+        # channel sees the same pictures in the same order (what was read is still judged)
+        self.hero_follows_truth = hero_follows_truth
+        self.read_seconds = 0.0  # the last picture's read, confirmations included
+        self.cpu_seconds = 0.0  # the last picture's capture and read, CPU time
         self.learned = tempfile.mkdtemp(prefix="selftest-learned-")
         self.scribe = Scribe(self.learned)
         self.drop = drop
@@ -443,19 +441,34 @@ class Run:
         if not must and acting != 0 and self.drop and self.rng.random() < self.drop:
             self.rep.c["pictures skipped"] += 1
             return None
-        img, meta = render(view, self.lay)
-        res, info, adv = self.scribe.read(img)
+        drawn, drawn_meta = render(view, self.lay)
+        c = time.process_time()
+        if self.channel is None:
+            img, meta, cap = drawn, drawn_meta, None
+        else:
+            img, meta, cap = self.channel.acquire(drawn, drawn_meta)
         hero_turn = acting == 0
+        t = time.perf_counter()
+        res, info, adv = self.read_picture(self.scribe, img, view, h, hero_turn, phase)
+        self.read_seconds = time.perf_counter() - t
+        self.cpu_seconds = time.process_time() - c  # capture and read, all threads of this process
+        score = check_frame(self.rep, img, meta, h, view, res, info, adv, hero_turn)
+        if self.on_frame is not None:
+            self.on_frame(self, drawn, drawn_meta, img, meta, cap, h, view, res, info, adv, score, hero_turn)
+        return img, adv
+
+    def read_picture(self, scribe, img, view, h: Hand, hero_turn: bool, phase: str):
+        """Read one picture as the app does, answering "Are these cards right?" as you would."""
+        res, info, adv = scribe.read(img)
         if hero_turn and adv.action == "unknown" and adv.headline.startswith("CONFIRM"):
-            n = self.scribe.confirm(res, view.hero_cards, view.board)
+            n = scribe.confirm(res, view.hero_cards, view.board)
             self.rep.c["cards confirmed"] += n
-            res, info, adv = self.scribe.read(img)  # the app reads again after you confirm
+            res, info, adv = scribe.read(img)  # the app reads again after you confirm
         elif not hero_turn and any(not f.known and f.guess for f in res.state.hero_cards + res.state.board) \
                 and phase == "play" and not h.seats[0].folded:
             # off your turn you'd confirm too (the yellow message is up): do it now
-            self.rep.c["cards confirmed"] += self.scribe.confirm(res, view.hero_cards, view.board)
-        check_frame(self.rep, img, meta, h, view, res, info, adv, hero_turn)
-        return img, adv
+            self.rep.c["cards confirmed"] += scribe.confirm(res, view.hero_cards, view.board)
+        return res, info, adv
 
     def betting_round(self, h: Hand, first: int) -> None:
         n = len(h.seats)
@@ -482,6 +495,8 @@ class Run:
                     else:
                         adv = scaled(adv, self.lay.unit)
                         judge_decision(self.rep, img, h, adv, ref)
+                    if self.hero_follows_truth:
+                        adv = ref
                     kind, to = hero_move(h, adv)
                     self.hero_plays(h, img, kind, to)
                 else:
@@ -566,7 +581,7 @@ ORDER = ["seat not found", "extra seat", "stack wrong", "bet wrong", "in hand wr
          "different amount", "interaction failed"]
 
 
-def summary(rep: Report) -> str:
+def summary(rep: Report, fields: bool = False) -> str:
     c = rep.c
     lines = [f"== {rep.name}: {c['frames']} pictures, {c['your turns']} of your turns, "
              f"{c['decisions']} instructions, {c['cards confirmed']} cards confirmed, "
@@ -589,6 +604,13 @@ def summary(rep: Report) -> str:
             lines.append(f"      - {ex['detail']}" + (f"  [{os.path.basename(ex['image'])}]" if ex.get("image") else ""))
     if not kinds:
         lines.append("   no mistakes")
+    t = rep.tally.total()
+    if rep.tally.frames:
+        lines.append(f"   fields: {sum(t.values())} checked, {t['incorrect']} incorrect, {t['missing']} missing; "
+                     f"complete game states {rep.tally.complete}/{rep.tally.frames}")
+    if fields:
+        lines.append("")
+        lines.append(rep.tally.table())
     return "\n".join(lines)
 
 
@@ -602,6 +624,7 @@ def main() -> None:
     ap.add_argument("--players", type=int, default=6, help="players at the table (layouts with fewer seat spots "
                                                           "are skipped)")
     ap.add_argument("--interact", action="store_true", help="make your moves through app/interact's runner")
+    ap.add_argument("--fields", action="store_true", help="print each field's correct / incorrect / missing counts")
     args = ap.parse_args()
     lays = layouts()
     for name in args.layouts.split(","):
@@ -612,7 +635,7 @@ def main() -> None:
             continue
         out = os.path.join(args.out, name) if args.out else None
         rep = Run(lay, args.seed, out, args.drop, args.players, args.interact).go(args.hands)
-        print(summary(rep))
+        print(summary(rep, args.fields))
         print(f"   ({time.time() - t0:.0f} s)")
         sys.stdout.flush()
 
