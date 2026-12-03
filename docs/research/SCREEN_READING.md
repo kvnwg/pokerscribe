@@ -215,6 +215,10 @@ level number beside every name, toward the middle). And eight, an eight-seat tab
 
 ## Next
 
+Camera capture (Kevin, 3 Dec 2026): a phone camera or an HDMI/UVC device feeds the same
+reader through a new capture source. The plan, its stages and acceptance criteria are in
+`CAMERA.md`. Stages 1 and 2 start now on synthetic and saved camera fixtures.
+
 The two missing checks (step 10: "Total pot = Pot + bets" and the Call amount don't block
 advice yet) and the predicted next actor (not used as a check yet), then confirm everything on 247
 from saved reads ("Save last reads"). The reports still waiting for saved reads are listed in

@@ -1,0 +1,59 @@
+
+running 1 test
+seed 53 n 4000000 th -10000: expl 2.5015e-2
+  prunable (I, a) in support (avg >= 1%): 58; below th at some chunk: 7
+    P0 J board - [cr]            a2 min R/t -0.02602 min R/sqrt(t) -10.1 chunks below th 0.141 avg 0.013 cur 0.000 R end -5150
+    P0 J board - [cr]            a2 min R/t -0.01798 min R/sqrt(t) -8.4 chunks below th 0.141 avg 0.024 cur 0.000 R end -6326
+    P1 J board - [r]             a2 min R/t -0.00763 min R/sqrt(t) -7.8 chunks below th 0.167 avg 0.058 cur 0.000 R end -1229
+    P0 J board - []              a1 min R/t -0.00709 min R/sqrt(t) -3.7 chunks below th 0.000 avg 0.084 cur 0.291 R end 730
+    P0 J board - [cr]            a1 min R/t -0.00615 min R/sqrt(t) -7.9 chunks below th 0.436 avg 0.023 cur 0.000 R end -10214
+    P0 J board - [cr]            a1 min R/t -0.00584 min R/sqrt(t) -7.5 chunks below th 0.000 avg 0.050 cur 0.000 R end -2084
+    P0 Q board - [cr]            a2 min R/t -0.00510 min R/sqrt(t) -5.5 chunks below th 0.000 avg 0.205 cur 0.000 R end -4845
+    P0 Q board - [cr]            a2 min R/t -0.00483 min R/sqrt(t) -5.3 chunks below th 0.077 avg 0.162 cur 0.000 R end -10560
+  prunable (I, a) dominated (avg <= 0.1%): 2; least negative R/t at end shown by min R/t:
+    P1 K board - [c]             a0 min R/t -0.01116 min R/sqrt(t) -10.6 chunks below th 0.731 avg 0.0000 R end -12037 R/t end -0.0030
+    P1 K board - [c]             a0 min R/t -0.01266 min R/sqrt(t) -10.3 chunks below th 0.756 avg 0.0000 R end -11857 R/t end -0.0030
+  path P0 J board - [cr] t 200000: R [131.0, -1154.0, -413.0] avg [0.942, 0.041, 0.018]
+  path P0 J board - [cr] t 200000: R [212.0, -600.0, -697.0] avg [0.903, 0.081, 0.016]
+  path P0 J board - [cr] t 400000: R [283.0, -498.0, -2163.0] avg [0.95, 0.037, 0.013]
+  path P0 J board - [cr] t 400000: R [287.0, -74.0, -2849.0] avg [0.934, 0.052, 0.014]
+  path P0 J board - [cr] t 600000: R [360.0, -1640.0, 54.0] avg [0.963, 0.024, 0.013]
+  path P0 J board - [cr] t 600000: R [441.0, -2196.0, -3347.0] avg [0.918, 0.069, 0.013]
+  path P0 J board - [cr] t 800000: R [439.0, -253.0, -4137.0] avg [0.954, 0.032, 0.014]
+  path P0 J board - [cr] t 800000: R [355.0, -1012.0, 409.0] avg [0.928, 0.057, 0.015]
+  path P0 J board - [cr] t 1000000: R [543.0, -2676.0, -2472.0] avg [0.95, 0.035, 0.015]
+  path P0 J board - [cr] t 1000000: R [625.0, -2906.0, -3997.0] avg [0.937, 0.045, 0.018]
+  path P0 J board - [cr] t 1200000: R [476.0, -3514.0, 432.0] avg [0.944, 0.035, 0.021]
+  path P0 J board - [cr] t 1200000: R [669.0, -220.0, -3738.0] avg [0.942, 0.044, 0.014]
+  path P0 J board - [cr] t 1400000: R [649.0, -3225.0, -9743.0] avg [0.952, 0.029, 0.019]
+  path P0 J board - [cr] t 1400000: R [750.0, -1432.0, -4998.0] avg [0.936, 0.048, 0.016]
+  path P0 J board - [cr] t 1600000: R [702.0, -9444.0, -7150.0] avg [0.95, 0.034, 0.016]
+  path P0 J board - [cr] t 1600000: R [807.0, -8297.0, -1934.0] avg [0.941, 0.043, 0.017]
+  path P0 J board - [cr] t 1800000: R [702.0, -10497.0, -1050.0] avg [0.956, 0.03, 0.014]
+  path P0 J board - [cr] t 1800000: R [860.0, -1253.0, -892.0] avg [0.939, 0.042, 0.018]
+  path P0 J board - [cr] t 2000000: R [772.0, -11013.0, -1680.0] avg [0.956, 0.027, 0.017]
+  path P0 J board - [cr] t 2000000: R [941.0, 237.0, -5562.0] avg [0.938, 0.045, 0.016]
+  path P0 J board - [cr] t 2200000: R [833.0, -11121.0, -3374.0] avg [0.957, 0.024, 0.019]
+  path P0 J board - [cr] t 2200000: R [1032.0, -2645.0, -3101.0] avg [0.937, 0.047, 0.016]
+  path P0 J board - [cr] t 2400000: R [889.0, -10709.0, 100.0] avg [0.958, 0.022, 0.02]
+  path P0 J board - [cr] t 2400000: R [1080.0, -326.0, 149.0] avg [0.937, 0.048, 0.015]
+  path P0 J board - [cr] t 2600000: R [976.0, -10924.0, -3050.0] avg [0.958, 0.02, 0.022]
+  path P0 J board - [cr] t 2600000: R [1118.0, -3760.0, -7401.0] avg [0.937, 0.049, 0.014]
+  path P0 J board - [cr] t 2800000: R [1009.0, -10668.0, -7562.0] avg [0.958, 0.018, 0.024]
+  path P0 J board - [cr] t 2800000: R [1153.0, -870.0, -10196.0] avg [0.936, 0.051, 0.013]
+  path P0 J board - [cr] t 3000000: R [1034.0, -10135.0, -7272.0] avg [0.959, 0.017, 0.024]
+  path P0 J board - [cr] t 3000000: R [1138.0, 279.0, -10261.0] avg [0.939, 0.049, 0.012]
+  path P0 J board - [cr] t 3200000: R [1136.0, -8412.0, -2140.0] avg [0.957, 0.016, 0.028]
+  path P0 J board - [cr] t 3200000: R [1266.0, -431.0, -4756.0] avg [0.937, 0.052, 0.011]
+  path P0 J board - [cr] t 3400000: R [1165.0, 264.0, -10472.0] avg [0.955, 0.018, 0.027]
+  path P0 J board - [cr] t 3400000: R [1300.0, -3843.0, -10197.0] avg [0.939, 0.05, 0.011]
+  path P0 J board - [cr] t 3600000: R [1233.0, -961.0, -2834.0] avg [0.952, 0.023, 0.025]
+  path P0 J board - [cr] t 3600000: R [752.0, -5312.0, 1099.0] avg [0.94, 0.047, 0.012]
+  path P0 J board - [cr] t 3800000: R [1252.0, -4611.0, -10200.0] avg [0.952, 0.024, 0.023]
+  path P0 J board - [cr] t 3800000: R [1367.0, -1102.0, -10257.0] avg [0.938, 0.049, 0.013]
+  path P0 J board - [cr] t 4000000: R [1277.0, -10214.0, -6326.0] avg [0.954, 0.023, 0.024]
+  path P0 J board - [cr] t 4000000: R [1387.0, -2084.0, -5150.0] avg [0.938, 0.05, 0.013]
+test paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 9.58s
+
