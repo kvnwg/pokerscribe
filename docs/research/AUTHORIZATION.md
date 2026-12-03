@@ -16,7 +16,7 @@ sent via help@ggpoker.ca.
 | Correspondence | Supplied by the project owner. Independent authenticity verification is **pending**. |
 | Designated testing credentials | **Pending.** None issued yet. |
 | Approved environment access | **Pending.** None granted yet. |
-| Original emails in this file | **Pending.** Kevin to paste them verbatim (see "Original correspondence" below). |
+| Original emails in this file | Recorded verbatim, 3 Dec 2026 (headers and dates not supplied). |
 
 **What this means in practice now.** The authorization applies only inside its scope:
 designated testing accounts in approved environments. None of those exist yet. So, today:
@@ -51,6 +51,10 @@ Within the scope and restrictions below:
 - Routine implementation decisions within the approved scope do not require individual
   approval.
 - Material expansions of scope require additional written authorization.
+- The software must not affect other players (Email 1).
+- Keep the GGPoker contact informed of significant developments, unexpected findings, and any
+  proposed change that would materially expand the original scope (Email 2). Sessions flag
+  these to Kevin; Kevin does the informing.
 
 ## Inside and outside the approved environment
 
@@ -83,23 +87,47 @@ Within the scope and restrictions below:
 
 ## Original correspondence (verbatim)
 
-Kevin pastes both original emails below exactly as received, headers included. The one
-exception: his own email address, which is replaced with `<owner>` (the repository is
-public). Nothing in them is edited or summarised.
+Both emails as Kevin pasted them on 3 Dec 2026, unedited. Kevin gave the titles (in the
+headings). Headers (sender address, date) were not supplied; add them here if available, with
+Kevin's own address replaced by `<owner>` (the repository is public).
 
-### Email 1
-
-```
-(pending: to be pasted verbatim by Kevin)
-```
-
-### Email 2
+### Email 1: Initial Research Authorization
 
 ```
-(pending: to be pasted verbatim by Kevin)
+Hello Kevin,
+Following our review of your proposed PokerScribe research project, we grant permission to conduct controlled technical testing involving the GGPoker interface, subject to the conditions outlined below.
+The authorized testing activities include:
+
+* Capturing live frames of the GGPoker interface using an external phone camera.
+* Extracting poker game-state information using optical character recognition (OCR).
+* Integrating the camera-based OCR system with PokerScribe's poker analysis and decision engine.
+* Evaluating recognition accuracy, processing latency, and decision-engine performance.
+
+This authorization applies exclusively to designated testing accounts and approved testing environments. The software must not provide unauthorized assistance in public real-money games or affect other players.
+Any activities outside this scope require additional written approval.
+Regards,
+Tyler Keung
+Security and Ecology Team
+GGPoker
+```
+
+### Email 2: Extended Authorization and Technical Autonomy
+
+```
+Hi Kevin,
+Thank you for following up and for taking the time to clarify these details.
+Having reviewed the progress so far, along with the roadmap and proposed approach you presented, I'm comfortable giving you a substantial degree of autonomy in carrying out the project.
+Regarding access, let's coordinate the necessary credentials and permissions for the designated testing accounts and approved environments. I'll ensure you have the access needed to execute the roadmap without unnecessary delays or administrative overhead.
+Regarding the external HDMI/UVC capture device, I'm comfortable extending the authorization to include its use as an alternative to a phone camera, provided it serves the objectives of the project and remains subject to the same testing restrictions and approved scope.
+I want you to have the flexibility to make technical decisions, explore approaches, and carry out the planned work independently. You do not need to seek approval for every routine implementation decision. Just keep me informed of significant developments, unexpected findings, or any proposed changes that would materially expand the original scope.
+I appreciate the work you've put into this, and I'm looking forward to seeing what you accomplish as we move into the next phase.
+Best regards,
+Tyler
 ```
 
 ## Change log
 
 - 3 Dec 2026: record created at Kevin's request; verification, credentials, environment access
   and the original emails pending.
+- 3 Dec 2026: both emails recorded verbatim, with the two conditions they state that the
+  summary lacked (not affecting other players; keeping the contact informed).
