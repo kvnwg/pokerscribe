@@ -304,7 +304,46 @@ the twin total -1.41 ± 1.13; L limps itself 8,239 times.
   +6.78 at fish247), so the safeguard-1 flag stands on both seed sets, at different tables.
 
 
-NOLIMP_RESULTS
+### 3.6 Reading the bots' limps without making our own (extra (d))
+
+Alternative (i) as a play-time switch (`limp_tables.py --no-own-limp`): the limp tree never calls
+the big blind before a raise from outside the blinds (its other chances there renormalized), so
+it keeps reading the bots' limps on its tree and makes none itself. L, M and F against S again,
+original and twin, on E1's seeds and deals (S plays exactly as in E1: its own limps are the same
+1,070, table by table). Pooled over the seven tables, bb/100:
+
+| Y against S, no own limps | Own limps | G(Y) | Total | Class B | Against Y with its limps, paired: G | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L | 0 (was 8,251) | -3.43 ± 1.14 | -8.02 ± 1.43 | -4.33 ± 0.99 | +0.49 ± 0.49 | +0.84 ± 0.71 |
+| M | 0 (was 8,012) | -3.98 ± 1.13 | -8.21 ± 1.42 | -3.75 ± 1.00 | -0.07 ± 0.51 | +0.40 ± 0.72 |
+| F | 0 (was 10,431) | -2.57 ± 1.12 | -7.67 ± 1.45 | -4.90 ± 1.04 | -0.81 ± 0.40 | +1.12 ± 0.65 |
+
+The switch's effect on the total, by table (paired against the same tree with its limps):
+
+| Table | L | M | F |
+| --- | ---: | ---: | ---: |
+| mixed | -2.75 ± 1.85 | -1.05 ± 1.72 | +0.07 ± 1.96 |
+| stations | +4.44 ± 3.11 | -0.69 ± 3.38 | +8.00 ± 2.31 |
+| nits | -2.90 ± 0.83 | -2.30 ± 0.70 | -2.66 ± 0.94 |
+| tags | -2.43 ± 1.04 | -2.49 ± 1.01 | -5.39 ± 1.11 |
+| lags | -1.05 ± 1.63 | +1.71 ± 1.67 | +0.11 ± 1.71 |
+| maniacs | +2.87 ± 2.25 | +0.10 ± 2.12 | +2.45 ± 2.26 |
+| fish247 | +7.69 ± 1.52 | +7.51 ± 1.59 | +5.23 ± 1.14 |
+
+- **Reading the bots' limps on the tree doesn't help once our own limps are gone.** G stays
+  negative for all three (-2.6 to -4.0, z -2.3 to -3.5), and the totals stay about 8 bb/100
+  under S. So the trees' deficit is not their own limping: it is their play in the limped pots
+  and elsewhere (class B), at this training.
+- **Never limping ourselves is about neutral pooled** (+0.4 to +1.1, none over 2 SE) and not
+  neutral by table: it gains 5 to 8 bb/100 at fish247 (a table that calls limps and raises
+  alike) and loses 2.3 to 5.4 at nits and tags, tight tables (why is not measured here). Pluribus's finding (no limps outside the small blind)
+  is for its own population, self-play; against these bots a limp can pay.
+- **fish247 without our limps**: G(L) +3.82 ± 2.91, total +2.01 ± 2.94; G(M) +2.32 ± 3.01,
+  total -1.44 ± 3.05; G(F) -0.52 ± 2.80, total -6.30 ± 2.91. The one table where a limp tree
+  without its own limps is level with S; its largest bounds are fish247's (L +9.52, M +8.21,
+  F +4.97), so the over-the-line flag stands there.
+
+NOLIMP_E
 
 
 ## 4. Literature: what published systems did with limps
