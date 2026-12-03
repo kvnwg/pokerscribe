@@ -7801,6 +7801,67 @@ order above (about 1.8). About 11.3 in all. A step that looks set to exceed its 
 half gets the remaining order rewritten here before it runs. Every run is logged in
 `steps.jsonl`; the driver skips a step whose output exists, so it restarts cleanly.
 
+## S1a: cheap approximate limp handling, Stage 2(b) a coarse patch, pre-registered (3 Dec 2026)
+
+The second arm Kevin approved (relayed by Manager Fred: (b) runs whatever (c) shows). Written
+and committed before any of its runs, while (c) trains; (b) starts when (c)'s driver logs
+`c2/done`. $0, this container. Seeds inside `s1a-limps-approx`. Driver: `run_stage2b.sh`.
+
+**Why.** A limp patch beside a k200 main file is cheap only at coarse buckets (k20 at full
+scale: 9.9 GB to train against 88 GB at k200, section 8 of `LIMP_APPROX.md`). The lab's
+stand-in is a 5-bucket patch beside the k10 one. It is also the arm that follows the arena,
+where the k10 router gained +16.6 ± 9.4 over S64 (M180 over S180 +22.5 ± 9.1).
+
+**Files.**
+- The k5 tables: `abstraction-build build --out <dir>/k5 --buckets 5`, every other setting
+  the k10 build's (checked against k10's `build_log.jsonl` before training; checksums
+  recorded).
+- M5: Stage 1's M spec (`merged`, six-lean, 100bb, four threads, training seed 1, linear and
+  pruning as there) on the k5 tables, the lab's trainer binary, sessions to 8M, 16M, 45M,
+  64M, 120M and 180M. 180M is the budget where Stage 1's curve peaked: it was still rising at
+  its last point. 0.286B slots at k5 against 0.467B at k10.
+
+**Runs** (the training tables, 20,004 hands a table, replayed 6 times, original tables only:
+a router is S64 outside class A, so no twin is needed):
+1. M5 against S64 on P2's deals (tables 1,301,311 to 1,301,317). It pairs with the extra's M180
+   against S64 there.
+2. The repeat on fresh deals (1,301,361 to 1,301,367): M5 and M180 against S64.
+3. The arena (seed 1,301,351, 20,000 deals, all-in equity, AIVAT off) with
+   `route:S64;M5;all`, beside Stage 1's `route:S64;M180;all` on the same seed.
+4. The audit of M's tree: M180 against itself with the audit hook (tables 1,301,311, nothing
+   replayed), then `audit.py`. The share of class-A flops off the tree, and how the pot and SPR
+   are read, for the patch's own tree; Stage 1 audited S's tree only.
+
+**The primary reading.** Δb = A(M5 against S64) minus A(M180 against S64), paired deal by deal
+(`analyze.py diff`, class A, the training tables pooled). Both routers are S64 outside class A,
+so Δb is `route:S64;M5;all` minus `route:S64;M180;all`: what coarse buckets cost the patch. The
+bar is the no-worse bar for a change that only saves memory (CLAUDE.md):
+- **NO-WORSE**: Δb - 2.5 SE > -2.0 on P2's deals, and again on the repeat.
+- **WORSE**: Δb's upper 95% bound under -2.0 on P2's deals, and the repeat has the same sign.
+- **CAN'T TELL** otherwise.
+- The bar's LBR condition can't be read: LBR6 never reaches a spot a router changes (Stage 1:
+  De 0 exactly). That is a stated gap, not a pass.
+- One training a file: this is a look-1 screen of a configuration (case B). It may rule out a
+  gross loss; it adopts nothing. A NO-WORSE here would at most justify a full-scale test with
+  its own pre-registration and Kevin's decision.
+
+**Reported beside it, with no rule:** M5's class A, B and T against S64 and by table (P1 at
+k5; the router uses only A); Δb by table; the arena's k5 router minus the k10 router
+(unpaired SE); the audit; the M5 file's size and its training's peak memory and CPU-hours;
+Kevin's list for each comparison (`report.py`).
+
+**Trade-offs (safeguard 1).** The coarse patch is the trade-off itself: it saves 39% of the
+patch's slots at the lab's scale (more at full scale: k20 against k200), at the cost Δb
+measures. Nothing is adopted; any adoption goes to Kevin, and the cost at full scale stays
+unknown (over the line by the rule) until a full-scale test.
+
+**Coverage (safeguard 3).** The training tables, original (limpers from every seat, one to
+five, the bots' own off-menu sizes; nits' limpers are strong); the arena's five bots. LBR6 is
+not run, for the reason above. Never the held-out tables or LBR6-wide-H.
+
+**Order and cost.** The k5 tables (under 0.1 container-hours), M5 (4 to 5.7, by M's rate), the
+runs in the order above (about 1). About 6.5 in all.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
