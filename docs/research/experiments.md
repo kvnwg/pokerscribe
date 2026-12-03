@@ -7225,6 +7225,49 @@ plan goes to Manager Fred first if Stage 2 is over about 10 container-hours.
 - **(e) A cheaper arm P** (preflop search for pots of two): only if `pre` or `one` is material;
   its leaf build at a fraction of #153's deals, its time measured on 1M deals first.
 
+## S1a: cheap approximate limp handling, Stage 1 results (3 Dec 2026)
+
+Run as pre-registered above, $0, this container; the write-up is
+`runs/phase8b/s1a/LIMP_APPROX.md` (Kevin's list for every comparison, the trade-offs, the
+Stage 2 proposal), records in `runs/phase8b/s1a/limps_approx/results/`. Nothing adopted or
+made a default. bb/100, the training tables pooled.
+
+**The rules.**
+1. The curve: **UP**. Δ = g(180M) - g(45M) = +6.17 ± 0.84 (g(45M) -3.57 ± 0.98, g(64M)
+   -1.80 ± 0.95, g(180M) +2.60 ± 0.94).
+2. Material: **P1** = A(M180 against S64) = +2.60 ± 0.94, repeat +3.00 ± 0.91: **material**.
+   P2 = A(M180 against S180) = -0.16 ± 0.84 (tables 1,301,311): not material. `limp-hu`
+   +0.42 ± 0.05, repeat +0.46 ± 0.05: material. `post` +1.89 ± 0.81 but its repeat
+   -0.05 ± 0.80: not material; `pre` +0.26, `one` -0.19, `hupost` -0.04: not material.
+3. Question 5: **undertraining** (+3.05 ± 0.42 a doubling, zero at 99M, 95% 67M to 147M); not
+   "inherently worse". B(M180 against S180) -1.30 ± 0.98 is within 2 SE.
+4. The maximum plausible benefit at lab scale: **+4.44** (P1's upper bound; +4.78 on the
+   repeat), beside B's cross-fitted best first decision, +8.84 ± 0.91 (fish247 +43.84).
+5. Capture: **none**. `post` met the letter on the primary deals only; `limp-hu` is 16% of P1.
+6. Training noise (E, M45 against S64, new minus #153): class A +3.16 ± 1.45, **material**;
+   G +2.86 ± 1.59, B -1.33 ± 1.49, the total +1.84 ± 2.07, LBR6 and the arena within noise.
+   #153's G(M) -3.91 is -1.05 ± 1.10 on the second training.
+7. Robustness: S180 and M180 flagged on the letter (De +4.8 ± 7.8 and -2.3 ± 12.0, upper
+   bounds +20.1 and +21.3). The router and `limp-hu` have De 0 exactly: LBR6 never reached a
+   spot they change, so they are untested, not found robust.
+
+**The extra** (descriptive, on P2's deals): S180 against S64 gains A +3.28 ± 0.71, G
++2.78 ± 0.79, as much as P1 there (+3.70 ± 0.94). A(M180/S64) minus A(S180/S64) is
++0.42 ± 0.92, beside P2's -0.16 ± 0.84. So P1 is S64's undertraining, not the limp structure.
+**The arena** (not read by a rule): the router +16.6 ± 9.4 over S64, S180 -4.6 ± 9.2, M180
+over S180 +22.5 ± 9.1 (unpaired). **The Mac** (MAC_LIMPS): G(Mark 3 over S) +2.91 ± 1.97,
+within noise.
+
+**Stage 2 by the rules**: (b) a coarse k5 patch and (c) second trainings apply; (a), (d) and
+(e) don't. About 17.5 container-hours, so the plan went to Manager Fred first; it is held, and
+each arm gets its own entry here before it runs.
+
+**Deviations** (LIMP_APPROX.md, section 14): three container restarts (M180's CPU from 64M to
+123.1M estimated, marked); the repeats of M180 and `post` run by hand beside B, earlier than
+the written order, without an entry here first; G's memory at 12 bytes a slot, not 8; a
+sampling null added to the audit's TVD; the seed move (amendment above); 16.7 wall hours
+against 13.5 estimated (about 14.1 of work).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
