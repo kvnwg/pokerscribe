@@ -1,0 +1,8 @@
+mixed     none replayed 6:  +0.32 ± 1.58 bb/100 | A (limp before us, 22.9%):  +0.32 ± 1.58 | B:  +0.00 ± 0.00 | 825/20004 differ, 52s
+stations  none replayed 6:  +1.16 ± 2.73 bb/100 | A (limp before us, 56.0%):  +1.16 ± 2.73 | B:  +0.00 ± 0.00 | 1349/20004 differ, 67s
+nits      none replayed 6:  +0.79 ± 0.26 bb/100 | A (limp before us,  6.4%):  +0.79 ± 0.26 | B:  +0.00 ± 0.00 | 321/20004 differ, 13s
+tags      none replayed 6:  +0.34 ± 0.68 bb/100 | A (limp before us,  6.4%):  +0.34 ± 0.68 | B:  +0.00 ± 0.00 | 300/20004 differ, 15s
+lags      none replayed 6:  -0.26 ± 0.97 bb/100 | A (limp before us, 12.2%):  -0.26 ± 0.97 | B:  +0.00 ± 0.00 | 466/20004 differ, 24s
+maniacs   none replayed 6:  -4.77 ± 2.34 bb/100 | A (limp before us, 17.9%):  -4.77 ± 2.34 | B:  +0.00 ± 0.00 | 510/20004 differ, 46s
+fish247   none replayed 6:  +1.06 ± 2.08 bb/100 | A (limp before us, 52.4%):  +1.06 ± 2.08 | B:  +0.00 ± 0.00 | 1603/20004 differ, 60s
+POOLED    none replayed 6:  -0.19 ± 0.66 | A  -0.19 ± 0.66 | B  +0.00 ± 0.00

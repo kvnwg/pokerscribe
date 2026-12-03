@@ -27,7 +27,7 @@ import analyze  # noqa: E402
 TABLES = ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247"]
 COST_LOW = 64 / 2.941  # core-hours a billion slots at k200 (six-lean's 64 core-hours, ROADMAP 13)
 DOLLARS = 0.024  # a core-hour on the 128 GB machine
-SLOTS_K200 = {"S": 2.941, "M": 7.332, "patch": 7.332 - 2.941}
+SLOTS_K200 = {"S": 2.941, "M": 7.332, "patch": 7.332 - 2.941}  # "S": S's tree, more iterations
 
 # Each comparison: its run (OUT_DIR-relative), the arena and LBR6 names (F; None where F
 # doesn't read it), the training CPU of the files beyond the base, the memory and the
@@ -41,16 +41,20 @@ COMPARISONS = [
      "twin": "c/M180_twin.json", "repeat": "rep/M180.json", "arena": "M180", "lbr": "M180", "files": ["M180"],
      "adds": "M"},
     {"name": "M180 against S180 (P2: equal iterations)", "run": "c/M180_S180.json", "twin": "c/M180_S180_twin.json",
-     "arena": None, "lbr": None, "files": ["M180"], "adds": "M"},
+     "arena": None, "lbr": None, "files": ["M180", "S180"], "adds": "M"},
+    {"name": "S180 against S64 (the extra: more training of S's tree; descriptive)", "run": "x/S180_S64.json",
+     "twin": "x/S180_S64_twin.json", "arena": "S180", "lbr": "S180", "files": ["S180"], "adds": "S"},
     {"name": "route:S64;M180;pre against S64", "run": "d/route_pre.json", "arena": None, "lbr": None,
      "files": ["M180"], "adds": "patch"},
-    {"name": "route:S64;M180;post against S64", "run": "d/route_post.json", "arena": None, "lbr": None,
+    {"name": "route:S64;M180;post against S64", "run": "d/route_post.json", "repeat": "rep/route_post.json",
+     "arena": None, "lbr": None,
      "files": ["M180"], "adds": "patch"},
     {"name": "route:S64;M180;one against S64", "run": "d/route_one.json", "arena": None, "lbr": None,
      "files": ["M180"], "adds": "patch"},
     {"name": "route:S64;M180;hupost against S64", "run": "d/route_hupost.json", "arena": None, "lbr": None,
      "files": ["M180"], "adds": "patch"},
-    {"name": "route:S64;M180;all against S64 (= M180's class A)", "run": "c/M180.json", "router": True,
+    {"name": "route:S64;M180;all against S64 (= M180's class A)", "run": "c/M180.json", "repeat": "rep/M180.json",
+     "router": True,
      "arena": "route_all", "lbr": "route_all", "files": ["M180"], "adds": "patch"},
     {"name": "S64?read=limp-hu against S64 (translation)", "run": "d/limp_hu.json", "repeat": "rep/limp_hu.json",
      "arena": "limp_hu", "lbr": "limp_hu", "files": [], "adds": None},
@@ -185,8 +189,9 @@ def main():
             slots = SLOTS_K200[adds]
             mem = f"{slots * 12:.1f} GB full average; {slots * 2:.1f} GB file" + (
                 " (patch; trained as a whole M: 88.0 GB)" if adds == "patch" else "")
-            lo = COST_LOW * SLOTS_K200["M"]
-            per = f"{t[0] / (lo * DOLLARS):+.2f} to {t[0] / (lo * 4.4 * DOLLARS):+.2f} bb/100 a dollar"
+            lo = COST_LOW * SLOTS_K200["M"]  # the patch is trained as a whole M
+            per = (f"{t[0] / (lo * DOLLARS):+.2f} to {t[0] / (lo * 4.4 * DOLLARS):+.2f} bb/100 a dollar"
+                   if adds != "S" else "not applicable: the same tree, more iterations (CPU-hours beside it)")
         hours = ", ".join(
             f"{f} {cpu[f][0]:.1f}" + (f" ({cpu[f][1]:.1f} of it estimated)" if cpu[f][1] else "")
             if f in cpu else f"{f} not trained yet" for f in c["files"]) or "0"

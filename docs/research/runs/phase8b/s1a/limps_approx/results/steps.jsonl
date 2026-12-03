@@ -1,0 +1,52 @@
+{"step":"a/audit","at":"2026-12-03T06:51:32Z"}
+{"step":"a/summary","at":"2026-12-03T06:52:28Z"}
+{"step":"train-M-8000000","at":"2026-12-03T06:52:35Z"}
+{"step":"train-M-16000000","at":"2026-12-03T07:05:19Z"}
+{"step":"train-M-45000000","at":"2026-12-03T07:19:36Z"}
+{"step":"e/M45","at":"2026-12-03T08:18:57Z"}
+{"step":"e/M45_twin","at":"2026-12-03T08:38:08Z"}
+{"step":"lbr6/lbr6_S64","at":"2026-12-03T08:49:12Z"}
+{"step":"lbr6/lbr6_M45","at":"2026-12-03T08:57:55Z"}
+{"step":"e/arena","at":"2026-12-03T09:06:47Z"}
+{"step":"train-M-64000000","at":"2026-12-03T09:07:00Z"}
+{"step":"restart-after-container-restart (M64 session lost about 13 min in; resumes from the 45M checkpoint)","at":"2026-12-03T09:22:44Z"}
+{"step":"train-M-64000000","at":"2026-12-03T09:22:44Z"}
+{"step":"train-M-180000000","at":"2026-12-03T10:01:41Z"}
+{"step":"restart-after-container-restart (M180 session lost; the container went down between 12:07 and 12:32Z; resumes from the 12:02:05Z checkpoint)","at":"2026-12-03T14:06:36Z"}
+{"step":"train-M-180000000","at":"2026-12-03T14:06:37Z"}
+{"step":"c/M45","at":"2026-12-03T15:45:50Z"}
+{"step":"c/M64","at":"2026-12-03T16:02:16Z"}
+{"step":"c/M180","at":"2026-12-03T16:17:23Z"}
+{"step":"c/M45_twin","at":"2026-12-03T16:30:43Z"}
+{"step":"c/M180_twin","at":"2026-12-03T16:39:50Z"}
+{"step":"d/route_pre","at":"2026-12-03T16:47:20Z"}
+{"step":"d/route_post","at":"2026-12-03T16:54:01Z"}
+{"step":"d/route_one","at":"2026-12-03T16:57:27Z"}
+{"step":"d/route_hupost","at":"2026-12-03T17:02:06Z"}
+{"step":"d/limp_hu","at":"2026-12-03T17:03:12Z"}
+{"step":"d/route_all_mixed","at":"2026-12-03T17:04:19Z"}
+{"step":"b/fold","at":"2026-12-03T17:05:22Z"}
+{"step":"rep/M180 (by hand, beside B)","at":"2026-12-03T17:06:12Z"}
+{"step":"b/limp","at":"2026-12-03T17:11:06Z"}
+{"step":"rep/M180_twin (by hand, beside B)","at":"2026-12-03T17:31:09Z"}
+{"step":"b/iso1","at":"2026-12-03T17:40:47Z"}
+{"step":"rep/route_post (by hand, beside B)","at":"2026-12-03T17:46:42Z"}
+{"step":"b/iso2","at":"2026-12-03T18:06:48Z"}
+{"step":"train-S-180000000","at":"2026-12-03T18:26:43Z"}
+{"step":"c/M180_S180","at":"2026-12-03T20:27:26Z"}
+{"step":"restart-after-container-restart (the third; the container went down between 20:29 and 20:42Z during c/M180_S180; S180's training had finished and is logged)","at":"2026-12-03T20:42:25Z"}
+{"step":"c/M180_S180","at":"2026-12-03T20:42:25Z"}
+{"step":"stopped by hand: seed clash with main's s1a-repair-screen-free-check (1,301,201 to 1,301,240); the remaining runs move to a free block","at":"2026-12-03T20:43:11Z"}
+{"step":"restart-after-seed-move (remaining steps on 1,301,3xx: M180_S180 1,301,311, LBR6 1,301,341, arena 1,301,351, limp_hu repeat 1,301,321)","at":"2026-12-03T20:47:03Z"}
+{"step":"c/M180_S180","at":"2026-12-03T20:47:03Z"}
+{"step":"c/M180_S180_twin","at":"2026-12-03T21:00:53Z"}
+{"step":"lbr6/lbr6_S64","at":"2026-12-03T21:08:22Z"}
+{"step":"lbr6/lbr6_S180","at":"2026-12-03T21:16:08Z"}
+{"step":"lbr6/lbr6_M180","at":"2026-12-03T21:23:22Z"}
+{"step":"lbr6/lbr6_route_all","at":"2026-12-03T21:30:52Z"}
+{"step":"lbr6/lbr6_limp_hu","at":"2026-12-03T21:38:36Z"}
+{"step":"f/arena","at":"2026-12-03T21:45:52Z"}
+{"step":"rep/limp_hu","at":"2026-12-03T21:46:25Z"}
+{"step":"done","at":"2026-12-03T21:47:44Z"}
+{"step":"x/S180_S64","at":"2026-12-03T21:47:51Z"}
+{"step":"x/S180_S64_twin","at":"2026-12-03T21:55:09Z"}
