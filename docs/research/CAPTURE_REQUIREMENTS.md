@@ -36,13 +36,13 @@ program or decision engine. Not counted toward R1 to R16.
 
 | # | Requirement | Status | Notes |
 | --- | --- | --- | --- |
-| C1 | Process camera frames continuously | completed, on-device run pending | Camera thread into a newest-frame slot; tested with a simulated camera |
-| C2 | OCR in real time | completed, on-device run pending | OCR thread always takes the newest frame |
+| C1 | Process camera frames continuously | completed | Camera thread into a newest-frame slot. On device (iPhone, 3 Dec 2026): 29.9 fps, 3597 frames, 0 read failures |
+| C2 | OCR in real time | completed | OCR thread always takes the newest frame. On device: OCR median 141 ms, p95 173 ms, 7.0 results/s |
 | C3 | Show recognized text, confidence, latency | completed | Diagnostic window |
 | C4 | Frames in memory only; no recording, screenshots or temporary files | completed | Test checks no file appears in the temp folder |
 | C5 | Nothing sent to external services | completed | Local text readers only |
 | C6 | No poker client or decision engine | completed | Imports only `app/vision/ocr.py` |
-| A1 | Recognition updates continuously as the display changes | completed (simulated), on-device run pending | |
+| A1 | Recognition updates continuously as the display changes | completed | On device: display change to its ID read median 344 ms, p95 1679 ms (n 37) |
 | A2 | No prerecorded video or file imports | completed | |
 | A3 | Closing releases the camera and drops frames | completed | Tested on the simulated camera |
-| A4 | Accuracy and latency against known values | completed (simulated), on-device run pending | Pattern IDs tie frames to the truth |
+| A4 | Accuracy and latency against known values | completed | Pattern IDs tie frames to the truth. On device: 646 frames scored, 66.6% correct, 13.6% incorrect, 19.8% missing (`runs/camera_ocr/2026-12-03_iphone.md`) |
