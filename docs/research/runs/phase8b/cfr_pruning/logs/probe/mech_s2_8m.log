@@ -1,0 +1,49 @@
+
+running 1 test
+seed 2 n 8000000 th -10000 secs 24.7: expl solver 2.9225e-2 probe-v0 2.9225e-2 | v1 (IW unpruned only) 4.1210e-2 v2 (unpruned only) 3.9580e-2 v3 (post-warmup only) 2.9317e-2 v4 (IW under) 4.0246e-2 | current 1.1153e0 | value -0.086624
+  player 0 as averaged: 462 sets, post-warmup adds 40809932, of which 'under' 103984; sets with over half their unpruned visits under a would-be-pruned action: 0
+  player 1 as averaged: 467 sets, post-warmup adds 62732437, of which 'under' 297721; sets with over half their unpruned visits under a would-be-pruned action: 0
+  traverser (I, a) pairs ever pruned after warm-up: 13
+  BR for player 0: value -0.03615 profile -0.08662 gain 5.0477e-2 (gap sum 5.0477e-2); top sets:
+    P0 J board - [cr]            gap 2.733e-2 share 54% best a1 avg [0.948, 0.028, 0.024] regret[best] -10406 pruned-share[best] 0.473 regrets [2098.0, -10406.0, -4169.0]
+    P0 J board - [cr]            gap 4.647e-3 share 9% best a1 avg [0.949, 0.035, 0.016] regret[best] -3655 pruned-share[best] 0.190 regrets [1834.0, -3655.0, 66.0]
+    P0 K board - []              gap 3.424e-3 share 7% best a0 avg [0.24, 0.76] regret[best] 1880 pruned-share[best] 0.000 regrets [1880.0, 3991.0]
+    P0 J board - []              gap 2.427e-3 share 5% best a0 avg [0.926, 0.074] regret[best] 2896 pruned-share[best] 0.000 regrets [2896.0, -7518.0]
+    P0 Q board - []              gap 1.983e-3 share 4% best a0 avg [0.227, 0.773] regret[best] 38 pruned-share[best] 0.000 regrets [38.0, 3828.0]
+    P0 K board - []              gap 1.269e-3 share 3% best a0 avg [0.251, 0.749] regret[best] 2536 pruned-share[best] 0.000 regrets [2536.0, 3476.0]
+    P0 J board J [crc/]          gap 6.331e-4 share 1% best a0 avg [0.059, 0.941] regret[best] -3498 pruned-share[best] 0.000 regrets [-3498.0, 38.0]
+    P0 K board - [cr]            gap 6.031e-4 share 1% best a1 avg [0.0, 0.213, 0.787] regret[best] -10039 pruned-share[best] 0.193 regrets [-1976998.0, -10039.0, 3280.0]
+    P0 K board - [cr]            gap 5.238e-4 share 1% best a1 avg [0.0, 0.29, 0.71] regret[best] 3373 pruned-share[best] 0.166 regrets [-1960836.0, 3373.0, 389.0]
+    P0 J board - []              gap 4.478e-4 share 1% best a0 avg [0.918, 0.082] regret[best] 2694 pruned-share[best] 0.000 regrets [2694.0, -1259.0]
+    P0 Q board - []              gap 3.642e-4 share 1% best a0 avg [0.233, 0.767] regret[best] 2536 pruned-share[best] 0.000 regrets [2536.0, 2697.0]
+    P0 K board K [crc/]          gap 2.640e-4 share 1% best a1 avg [0.85, 0.15] regret[best] -10610 pruned-share[best] 0.000 regrets [48.0, -10610.0]
+  BR for player 1: value 0.09460 profile 0.08662 gain 7.9723e-3 (gap sum 7.9723e-3); top sets:
+    P1 K board - [r]             gap 6.043e-4 share 8% best a1 avg [0.0, 0.405, 0.595] regret[best] 2076 pruned-share[best] 0.000 regrets [-1556806.0, 2076.0, 2936.0]
+    P1 Q board - [r]             gap 4.693e-4 share 6% best a2 avg [0.0, 0.616, 0.384] regret[best] 859 pruned-share[best] 0.000 regrets [-70917.0, 3797.0, 859.0]
+    P1 J board - [c]             gap 3.252e-4 share 4% best a1 avg [0.704, 0.296] regret[best] 1225 pruned-share[best] 0.000 regrets [1435.0, 1225.0]
+    P1 J board Q [cc/r]          gap 2.252e-4 share 3% best a2 avg [0.96, 0.0, 0.04] regret[best] -200 pruned-share[best] 0.000 regrets [160.0, -17511.0, -200.0]
+    P1 K board Q [rrc/r]         gap 2.006e-4 share 3% best a0 avg [0.383, 0.532, 0.085] regret[best] 1034 pruned-share[best] 0.000 regrets [1034.0, 325.0, -24576.0]
+    P1 K board Q [crc/r]         gap 1.829e-4 share 2% best a0 avg [0.473, 0.527, 0.0] regret[best] 338 pruned-share[best] 0.000 regrets [338.0, -959.0, -28873.0]
+    P1 K board Q [crc/r]         gap 1.805e-4 share 2% best a1 avg [0.71, 0.29, 0.0] regret[best] 262 pruned-share[best] 0.000 regrets [267.0, 262.0, -18630.0]
+    P1 Q board K [crrc/r]        gap 1.534e-4 share 2% best a1 avg [0.765, 0.235, 0.0] regret[best] 310 pruned-share[best] 0.000 regrets [160.0, 310.0, -21131.0]
+    P1 Q board K [rrc/c]         gap 1.456e-4 share 2% best a0 avg [0.544, 0.456] regret[best] 419 pruned-share[best] 0.000 regrets [419.0, -4659.0]
+    P1 J board - [r]             gap 1.276e-4 share 2% best a0 avg [0.8, 0.149, 0.051] regret[best] 3855 pruned-share[best] 0.000 regrets [3855.0, -722.0, 1380.0]
+    P1 Q board J [crc/c]         gap 1.207e-4 share 2% best a1 avg [0.509, 0.491] regret[best] 187 pruned-share[best] 0.000 regrets [-1507.0, 187.0]
+    P1 K board Q [rrc/c]         gap 1.085e-4 share 1% best a1 avg [0.478, 0.522] regret[best] 107 pruned-share[best] 0.000 regrets [-2032.0, 107.0]
+  swap to v4 one set at a time: sum of drops 1.6573e-3; from sets mostly under pruned actions -0.0000e0; top:
+    P1 K board Q [crc/r]         drop 4.766e-4 under 0.22 post-adds 207252 early-weight 0.002 mean-t 3701268 v0 [0.473, 0.527, 0.0] v4 [0.467, 0.533, 0.0]
+    P1 Q board J [crc/c]         drop 3.081e-4 under 0.15 post-adds 193464 early-weight 0.002 mean-t 3897315 v0 [0.609, 0.391] v4 [0.62, 0.38]
+    P1 Q board J [crc/c]         drop 1.862e-4 under 0.15 post-adds 192568 early-weight 0.002 mean-t 3889267 v0 [0.687, 0.313] v4 [0.697, 0.303]
+    P1 K board Q [crc/r]         drop 1.439e-4 under 0.22 post-adds 209504 early-weight 0.002 mean-t 3742787 v0 [0.448, 0.552, 0.0] v4 [0.446, 0.554, 0.0]
+    P1 K board J [crc/r]         drop 1.261e-4 under 0.10 post-adds 238441 early-weight 0.002 mean-t 3992239 v0 [0.179, 0.821, 0.0] v4 [0.174, 0.826, 0.0]
+    P0 J board Q [cc/]           drop 1.195e-4 under 0.38 post-adds 153931 early-weight 0.003 mean-t 3624773 v0 [0.841, 0.159] v4 [0.855, 0.145]
+    P1 K board J [crc/r]         drop 7.783e-5 under 0.09 post-adds 239971 early-weight 0.002 mean-t 4042985 v0 [0.41, 0.59, 0.0] v4 [0.407, 0.593, 0.0]
+    P1 J board K [crc/r]         drop 4.727e-5 under 0.13 post-adds 68615 early-weight 0.001 mean-t 4019890 v0 [0.962, 0.0, 0.038] v4 [0.967, 0.0, 0.033]
+    P1 Q board J [crc/crr]       drop 4.307e-5 under 0.29 post-adds 85455 early-weight 0.001 mean-t 4254622 v0 [0.978, 0.022] v4 [0.984, 0.016]
+    P1 Q board J [crc/crr]       drop 3.697e-5 under 0.30 post-adds 100455 early-weight 0.001 mean-t 4233699 v0 [0.984, 0.016] v4 [0.988, 0.012]
+    P0 Q board K [rrc/]          drop 2.932e-5 under 0.00 post-adds 202706 early-weight 0.001 mean-t 4215500 v0 [0.883, 0.117] v4 [0.882, 0.118]
+    P0 K board Q [rrc/rr]        drop 1.571e-5 under 0.01 post-adds 127433 early-weight 0.001 mean-t 3949950 v0 [0.677, 0.323] v4 [0.679, 0.321]
+test mech ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 27.51s
+

@@ -1,0 +1,28 @@
+[package]
+name = "bank"
+version = "0.1.0"
+edition = "2021"
+description = "S0.3's spot bank: decisions where an agent is known to go wrong, each with a reference solve, the EV loss of any agent's play there and a tolerance, run as regression tests."
+publish = false
+
+[dependencies]
+abstract_game = { path = "../abstract_game" }
+arena = { path = "../arena" }
+# Table strategy files (`blueprint:<file>`), and the reading of a lab file for the harvest.
+blueprint = { path = "../blueprint" }
+eval = { path = "../eval" }
+lbr = { path = "../lbr" }
+# The arena's bots as strategies, and agents by name (`lbr6::opponent`).
+lbr6 = { path = "../lbr6" }
+nlhe = { path = "../nlhe", features = ["eval"] }
+rayon = "1"
+# The references: two-player spots by `subgame` through the search's street trees, multiway
+# rivers by the search's multiway solver.
+search = { path = "../search" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+subgame = { path = "../subgame" }
+
+[[bin]]
+name = "bank"
+path = "src/bin/bank.rs"

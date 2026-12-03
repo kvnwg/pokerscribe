@@ -1,0 +1,253 @@
+{
+  "format": "pokerscribe-seeds/1",
+  "about": "The seed registry of the roadmap of 2 Dec 2026 (ROADMAP.md, section 2.4, proposed). Every seed of the roadmap is in the block; each milestone has its own part of it; each use is an allocation, listed here before it is run, and checked by tools/seeds.py (python tools/seeds.py check FIRST LAST --use NAME). Seeds before this roadmap (8201 to 9504 and the rest) are not in the block and stay with their runs. Training seed 1, as before.",
+  "source": "docs/research/ROADMAP.md, section 2.4",
+  "block": [1300001, 1399999],
+  "training_seed": 1,
+  "milestones": {
+    "S0": [1300001, 1301000],
+    "S1a": [1301001, 1302000],
+    "S1b": [1302001, 1303000],
+    "search": [1303001, 1304000],
+    "N0": [1304001, 1305000],
+    "N1": [1305001, 1306000],
+    "N2": [1306001, 1307000],
+    "N3": [1307001, 1307999],
+    "later": [1310001, 1399999]
+  },
+  "unassigned": [[1308000, 1310000]],
+  "allocations": [
+    {
+      "name": "battery-b0-arena",
+      "milestone": "S0",
+      "seeds": [1300001, 1300064],
+      "use": "The standard battery (tools/battery.py): the agent against B0 in the arena, one seed a process (tools/b0_arena.py --seed FIRST --processes P uses FIRST to FIRST + P - 1).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-b0-arena-repeat",
+      "milestone": "S0",
+      "seeds": [1300101, 1300164],
+      "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-heldout",
+      "milestone": "S0",
+      "seeds": [1300201, 1300201],
+      "use": "The standard battery: the agent minus B0 in the app's seat at the held-out tables, replayed 6 times (tools/compare.py --seed; one seed deals every hand of every table).",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-heldout-repeat",
+      "milestone": "S0",
+      "seeds": [1300251, 1300251],
+      "use": "The standard battery's repeat on fresh seeds, as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-lbr6",
+      "milestone": "S0",
+      "seeds": [1300301, 1300301],
+      "use": "The standard battery's LBR6 slot (tools/battery.py): lbr6 --seed, one seed deals every hand of the match, whatever the setting (fcpa6 by default, or wide-t). Never wide-H, which uses its gate's own allocation.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "battery-lbr6-repeat",
+      "milestone": "S0",
+      "seeds": [1300351, 1300351],
+      "use": "The standard battery's repeat on fresh seeds (tools/battery.py --repeat), the LBR6 slot, as above.",
+      "registered_in": "tools/battery.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-1-aivat",
+      "milestone": "S0",
+      "seeds": [1300401, 1300500],
+      "use": "S0.1 AIVAT (S0-later): identical agents, then agreement with the plain figure. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,401 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-2-exploiters",
+      "milestone": "S0",
+      "seeds": [1300501, 1300600],
+      "use": "S0.2 Exploiters (LBR6, LBR6-wide: S0-min; ABR6: S0-later): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,501 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-3-ev-loss",
+      "milestone": "S0",
+      "seeds": [1300601, 1300700],
+      "use": "S0.3 EV-loss tool (S0-min): correctness. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,601 on\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s0-5-leak-legality",
+      "milestone": "S0",
+      "seeds": [1300701, 1300800],
+      "use": "S0.5 Leak and legality test (S0-min): zero dependence on hidden cards, legal actions. Reserved by the gates table of ROADMAP.md (section 3, \"1,300,701\"), approved by Kevin on 2 Dec 2026, moved there on 2 Dec 2026 from a block the battery already held (#126): the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1a-memory-layout",
+      "milestone": "S1a",
+      "seeds": [1301001, 1301100],
+      "use": "S1a, memory layout: the no-worse bar against Mark 3. Reserved by the gates table of ROADMAP.md (section 3, \"1,301,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1a-play-time-fixes",
+      "milestone": "S1a",
+      "seeds": [1301101, 1301200],
+      "use": "S1a, play-time fixes (off-menu reading, the off-tree rule, purification): the screen on Mark 3. Reserved by the gates table of ROADMAP.md (section 3, \"1,301,101 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b0-comparisons",
+      "milestone": "S1a",
+      "seeds": [1301501, 1301600],
+      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-strength",
+      "milestone": "S1b",
+      "seeds": [1302001, 1302100],
+      "use": "S1b (the winner): strength against the incumbent and B0. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-equilibrium",
+      "milestone": "S1b",
+      "seeds": [1302101, 1302200],
+      "use": "S1b (the winner): equilibrium strength among five Mark 3. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,101 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-robustness",
+      "milestone": "S1b",
+      "seeds": [1302201, 1302300],
+      "use": "S1b (the winner): robustness, the exploiter condition. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,201 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-s1b-reported",
+      "milestone": "S1b",
+      "seeds": [1302501, 1302600],
+      "use": "S1b (the winner), reported: fresh development tables and the other boards. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-search-strength",
+      "milestone": "search",
+      "seeds": [1303001, 1303100],
+      "use": "Search on the S1b blueprint: strength against the S1b blueprint. Reserved by the gates table of ROADMAP.md (section 3, \"1,303,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-search-robustness",
+      "milestone": "search",
+      "seeds": [1303201, 1303300],
+      "use": "Search on the S1b blueprint: robustness, the exploiter condition. Reserved by the gates table of ROADMAP.md (section 3, \"1,303,201 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-search-reported",
+      "milestone": "search",
+      "seeds": [1303501, 1303600],
+      "use": "Search on the S1b blueprint, reported: development tables, PIR-1, the keep-or-revert check, rake K1. Reserved by the gates table of ROADMAP.md (section 3, \"1,303,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-n0",
+      "milestone": "N0",
+      "seeds": [1304001, 1304100],
+      "use": "N0, the neural ladder's first rung (Kuhn and Leduc, 2 and 3 players): correctness, the exploitability targets of section 5.1, median of 3 seeds. Reserved by the gates table of ROADMAP.md (section 3, \"1,304,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-n1-n1b-n2",
+      "milestone": "N1",
+      "seeds": [1305001, 1305100],
+      "use": "N1, N1b and N2: correctness, and at N1 the architecture comparison (a screen); sections 5.2 to 5.4. Reserved by the gates table of ROADMAP.md (section 3, \"1,305,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-n3",
+      "milestone": "N3",
+      "seeds": [1307001, 1307100],
+      "use": "N3: clears the rung (beats a tabular blueprint of the same game at equal core-hours; the exploiter condition). Reserved by the gates table of ROADMAP.md (section 3, \"1,307,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "roadmap-final-validation",
+      "milestone": "later",
+      "seeds": [1310001, 1310100],
+      "use": "Final validation: the success criteria, section 5.9. Reserved by the gates table of ROADMAP.md (section 3, \"1,310,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "registered_in": "docs/research/ROADMAP.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-g4-split",
+      "milestone": "S0",
+      "seeds": [1300801, 1300801],
+      "use": "S0-min item 7 on Mark 3's file: G4's diagnosis (runs/phase8/g4_diagnosis/diag.py) as built and in the counterfactual, one seed for every table of the training and held-out sets (the same decks at every table).",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-bank-harvest",
+      "milestone": "S0",
+      "seeds": [1300811, 1300815],
+      "use": "The spot bank's harvest on Mark 3's file (bank harvest --seed): one seed a lineup, the five lineups of runs/s0/spot_bank.md in their order.",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-lbr6",
+      "milestone": "S0",
+      "seeds": [1300821, 1300822],
+      "use": "LBR6 against Mark 3's file (lbr6 --seed): fcpa6 the first, LBR6-wide-T the second.",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-free-check",
+      "milestone": "S1a",
+      "seeds": [1301901, 1301999],
+      "use": "The memory layout's free check on k10 lab files (docs/research/runs/phase8b/s1a/NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s0-eval-bank",
+      "milestone": "S0",
+      "seeds": [1300901, 1300920],
+      "use": "E1, the lab bank (docs/research/EVALUATION.md, section 8; experiments.md, 'S0: E1 and E2, the lab bank, pre-registered'): training seeds 1,300,901 to 1,300,905 for members B1 to B5, 1,300,906 for R (the arena's and tables' reference in place of I, whose file is gone; amendment of 3 Dec 2026), 1,300,907 to 1,300,910 held for more members, 1,300,911 the LBR6-wide-T re-read of every run on fresh deals, the rest spare. The bank's other readings reuse s1a-layout-free-check's evaluation seeds (1,301,903 and 1,301,905 to 1,301,916) on purpose, to pair with I, A and D.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    }
+  ]
+}

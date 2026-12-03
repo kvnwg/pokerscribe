@@ -1,6 +1,6 @@
-//! The search agent behind the latency guard (roadmap, "Decision latency"): on a small
-//! blueprint trained here, every guarded decision is legal, in time it plays exactly as
-//! unguarded, and with a guard too short for any solve the blueprint plays every decision,
+//! The search agent behind the latency guard (`docs/research/README.md`, "Decision speed"):
+//! on a small blueprint trained here, every guarded decision is legal, in time it plays
+//! exactly as unguarded, and with a guard too short for any solve the blueprint plays every decision,
 //! counted, before the deadline.
 
 use std::sync::Arc;

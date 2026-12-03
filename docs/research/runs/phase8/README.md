@@ -269,7 +269,7 @@ Before the calibration (B1 to B6, B9) and before the gate (B7, B8). Engine work 
 | B7 | B0 six-max: lineups of one blueprint and five B0, one B0 and five blueprints | `tools/b0_arena.py` | The gate's B0 condition |
 | B8 | A blueprint seat in the simulator, compared with B0 in the same seat on the same seeds | `tools/simulate.py`, `tools/compare.py` | The held-out tables |
 | B9 | BR6, the exploiter (section 4): one seat trained against the strategy file at the other five | `blueprint` | The gate's exploiter condition |
-| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | `six-rich` and beyond; not needed for `six-lean`. Waits (Kevin, 29 Nov 2026) |
+| B10 | The dense layout (regrets only after the flop, snapshot averages) | `cfr`, `blueprint` | Built (Phase 8b's S1a, 2 Dec 2026): `training.dense` in a table spec (`blueprint` README, "Pluribus's memory layout"), proved bit for bit where the algorithm is unchanged; the cloud no-worse run waits for Kevin. `runs/phase8b/s1a/` |
 
 Status, 29 Nov 2026 (the build PR after this plan's): B1, B3, B4, B6 and B9 are built and
 tested, and B2 apart from the memory-mapped file (an arena process loads the file once and every seat
@@ -350,8 +350,6 @@ where the pot has two players.
   turn and 0.4 on the river on 4 threads.
 - Proposed bounds for Phase 8b, to pre-register then: p95 under 15 seconds a decision on 16
   threads, with an anytime stop at the bound.
-  *Superseded: every decision at most 10 s on 16 threads (Kevin, 1 Dec 2026), and the
-  roadmap's latency objective (2 Dec 2026, `docs/research/README.md`, "Decision latency").*
 - Memory: the `six-lean` strategy file (5.9 GB), the leaf tables (9.5 to 22 GB) and the
   subgames, so 30 to 45 GB, as Phase 7's 40.3 GB. Not Kevin's 8 GB Mac. Playing on the Mac
   later needs a smaller file (one action an information set, or the information sets play

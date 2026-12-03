@@ -1,10 +1,15 @@
 # Research folder
 
+**From 2 Dec 2026, `ROADMAP.md` (approved by Kevin) supersedes the six-max part of the roadmap
+below** (row 8, the Phase 8b and Phase 10 paragraphs) and sets the objective: the strongest
+six-max engine per dollar, with Pluribus a strength benchmark, not an architecture to copy.
+
 Everything decided, measured and learned about PokerScribe's strategy lives here, so it doesn't
 depend on any one chat.
 
 | File | What |
 | --- | --- |
+| `ROADMAP.md` | The roadmap from 2 Dec 2026 (approved): the six-max milestones, the gates, the neural ladder, the budget |
 | [Research report](https://claude.ai/artifact/TuZxQAGj4dUivyWhPjsNYS) | Where strength is lost, the eight research directions, the roadmap with gates |
 | `KNOWLEDGE.md` | Principles from the books and papers, in plain words, and where each one is used |
 | `baseline_tuning.json` | The frozen baseline agent B0 (26 Nov 2026). Never edited, only added to |
@@ -15,13 +20,16 @@ depend on any one chat.
 | `SCREEN_READING.md` | How the reader reads a poker table, step by step, with what's done and what isn't |
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
+| `CAMERA.md` | Camera capture (phone or HDMI/UVC) into the existing reader: the four stages, the sandbox safeguards, the acceptance criteria, and which parts wait for the authorization |
+| `AUTHORIZATION.md` | The platform authorization record: GGPoker's scope, restrictions, status (pending verification and access) and the original correspondence |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
 | `IDEAS.md` | Ideas not yet planned for a faster, stronger or cheaper bot, ranked by gain per dollar, with notes for Mark 7 and the variance work (1 Dec 2026; proposals only) |
 
 ## Rules
 
-1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE,
-   LBR wins less against it, and the result repeats on fresh seeds. A change that only saves
+1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE
+   in paired simulation, the result repeats on fresh seeds, and its robustness is not materially
+   worse: the exploiter condition, `ROADMAP.md` section 2.2 (Kevin, 2 Dec 2026). A change that only saves
    memory or time may pass a no-worse bar instead, never a claim of strength (Kevin, 29 Nov
    2026): in paired simulation against the previous version, x - 2.5 SE > -2.0 bb/100 (x its
    edge), LBR doesn't win more against it (paired), and the result repeats on fresh seeds.
@@ -32,6 +40,10 @@ depend on any one chat.
    Live coaching is permitted only where explicitly authorized by the platform, regardless of currency.
    No unauthorized live assistance, auto-play on live sites, or detection evasion. The Slumbot API
    and the GTO Wizard Benchmark count as environments we may use, subject to their terms.
+   Platform authorizations are recorded in `AUTHORIZATION.md`, the only place one counts from.
+   GGPoker's (3 Dec 2026) covers capture, OCR and the decision engine on designated testing
+   accounts in approved environments, and is pending verification and access. It doesn't permit
+   assistance in public real-money games, auto-play or detection evasion.
 
 ## Roadmap (26 Nov 2026)
 
@@ -62,127 +74,72 @@ held-out tables, a six-max LBR winning less, fresh seeds), and every decision at
 passes and Mark 3 is promoted (part 2 failed on 1 Dec 2026, so they are on hold). Plan, costs
 and Kevin's decisions: `runs/phase8b/README.md`.
 
-### Decision latency, a primary objective (Kevin, 2 Dec 2026)
+### Decision speed: reported, never a gate (Kevin, 3 Dec 2026)
 
-**The objective**: the strongest engine we can build within a strict 10 s decision budget, with
-the most strength per dollar. Not the strongest engine regardless of time, nor the fastest.
-**Strength under the deadline, on the reference hardware, is a primary benchmark metric**: an
-agent is judged as it plays with the deadline on, never with it off. This applies to every
-promoted agent, in offline simulation and authorized benchmarks; rule 4 is unchanged.
+Kevin, 3 Dec 2026: "the 10-second limit should not be a promotion requirement during the
+current research phase. Our immediate priority is maximizing strategic strength per dollar.
+Reintroduce deployment-specific latency requirements when the roadmap reaches that stage." This
+matches `ROADMAP.md` (section 1, item 5; section 10, "Phase 8b's 10 s hard limit: replaced for
+research", moved to the deployment track L5), and the rule is written there in section 2.12.
 
-**Requirements**
+**Priorities**, in order: (1) strategic strength; (2) strength per dollar; (3) statistical
+reliability; (4) resistance to exploitation; (5) computational efficiency; (6) implementation
+simplicity.
 
-- **Hard deadline, mandatory for every promoted agent**: a legal action within 10 s of
-  wall-clock time. The clock starts when the fully initialized engine receives a complete,
-  valid game state and stops when it returns its decision. Not a percentile.
-- **Initialization is separate**: loading files and tables, building caches and starting
-  threads are outside the decision clock. Reported separately: initialization time, peak
-  memory and resident memory (after initialization and at the peak of a match).
-- **Percentiles reported, no targets yet**: median, p95, p99 and slowest, by street and pot
-  type (two-player, multiway) and overall, at every gate. Targets are set only after L3 has
-  measured strength against latency, and go to Kevin then.
-- **No architecture ruled out in advance**: three-way search and other possibly stronger
-  designs stay in until measured under the deadline. A rule that would drop one on a proxy
-  (convergence, an estimate) is replaced by a comparison of strength under the deadline.
-- **No external LLM API** on the decision path. The app's optional AI providers (`app/ai/`:
-  card reading help, explanations) stay outside it; the engine, the agents and every benchmark
-  run with them off and no network.
-- **Measured, not assumed**: faster is not presumed weaker, longer search not presumed
-  stronger.
-- **Fallbacks count**: every decision the deadline guard hands to the fallback (the blueprint)
-  is played and counted in the strength figure. Fallback frequency and deadline violations are
-  reported separately as well.
-- **Always a valid action before the deadline**, in every condition, stress included: the
-  engine tries to return its fallback's action before 10 s even when a solve is late or fails.
-- **Where promotion is judged**: condition D (below) is the primary promotion gate. The stress
-  conditions are diagnostic unless Kevin designates one a supported operating condition.
+**The rule**
 
-**What every latency report gives**, for each agent and condition: sample size; median, p95,
-p99 and maximum latency; deadline violations; fallback frequency; peak memory; CPU
-utilization; and, where the condition has a memory limit, memory reclaim, page faults and OOM
-events (a limit alone doesn't show the memory was under pressure).
+- No time limit is a promotion requirement for research agents. The gates are `ROADMAP.md`
+  section 3's. A promising approach is not dropped or constrained because today's
+  implementation takes more than 10 s.
+- Every major engine version (every leaderboard row and every promotion candidate) reports its
+  decision speed: sample size; p50, p95, p99 and worst case, overall and by street and pot type
+  (two-player, multiway); fallbacks by cause and deadline violations, against the guard time the
+  measurement used; the machine and threads; initialization time and memory apart. The guard
+  time is a setting of the measurement, not a limit the agent must meet. When a guarded match
+  measures strength, its fallbacks are played and counted in the figure, and reported.
+- Measured at $0, on a cloud session's container or Kevin's Mac, with the machine named. Runs on
+  the reference cloud machine (16 threads of the c4a-highcpu-64) need Kevin's cap first.
+- Search budgets are `ROADMAP.md` section 4.5's (the 30 s benchmark on 28 cores, the proposed 5 s
+  gate budget as a fixed iteration count, question 35) and the strength-against-compute curve
+  of section 1, item 5. This section adds none.
+- Deployment time limits come back with L5 (`ROADMAP.md` 5.10), as that track's requirements.
 
-**Reference hardware** (Kevin, 2 Dec 2026): 16 threads of the c4a-highcpu-64 (64 Arm cores,
-128 GB), the primary reference for every figure. The Mac (8 GB, 8 cores, 4 fast) is reported
-separately once an agent fits there; Mark 4 as planned does not (`runs/phase8b/README.md`, 2.5).
+**The latency harness** (built 2 Dec 2026 at $0; `engine/crates/arena/README.md`, "Latency"):
 
-**Load conditions, approved** (Kevin, 2 Dec 2026, with C50+M105 added; L1 makes them
-settings). Built on Linux cgroup v2 and `stress-ng` on the cloud machine, all with fixed
-settings so a run repeats; W is the agent's peak resident memory measured in condition D.
+- `arena::latency::Guarded`: any agent behind a guard time, with a fallback (the blueprint, for
+  a search agent) that answers if the agent is late, stuck, panics or answers illegally; every
+  decision records where its action came from.
+- `DecisionSet`: decisions saved to a file (deal seed and actions before them), so agents and
+  conditions are timed on the same states: a `sample` set, an `unseen` set, and the `hard` set
+  of the slowest decisions of a timing run.
+- `run_set` and `summarize`: the clock runs from a complete state handed to the initialized
+  agent to the action back; the report above, plus CPU utilization, page faults, resident and
+  peak memory, and a cgroup's memory events.
+- The `latency` binary, `search latency record|run|hardest`, and `tools/latency/condition.sh`,
+  which runs a command under one of the load conditions Kevin approved on 2 Dec 2026: D
+  (dedicated cores), C50 and C100 (half and full CPU load on the same cores), CA (a second agent
+  at once), M125 and M105 (memory limits of 1.25 and 1.05 times the agent's peak), C50+M105.
+  They are optional diagnostics, not gates. The script needs root and cgroup v2 (the cloud
+  machine); `--dry-run` prints the plan anywhere.
+- Not yet: solves that watch the guard's stop flag, so a late solve gives its threads back.
 
-| Code | Condition | How it is set |
-| --- | --- | --- |
-| D | Dedicated: the agent's 16 threads pinned to 16 cores of their own, the rest of the machine idle | `cpuset` of 16 cores; nothing else on them |
-| C50 | Concurrent load, half: 8 busy threads competing on the agent's 16 cores | `stress-ng --cpu 8 --cpu-method matrixprod` pinned to the same cpuset |
-| C100 | Concurrent load, full: 16 busy threads on the same cores (each core shared two ways) | as C50 with `--cpu 16` |
-| CA | A second agent deciding on the same 16 cores at the same time (realistic contention: memory bandwidth and caches as well as CPU) | two engine processes, one cpuset, decisions started together |
-| M125 | Memory pressure, light: the agent's cgroup limited to 1.25 W (page cache included, so memory-mapped files can be evicted) | `memory.max` = 1.25 W |
-| M105 | Memory pressure, tight: 1.05 W | `memory.max` = 1.05 W |
-| C50+M105 | CPU contention and memory pressure together | C50's load and M105's limit at once |
-
-Every agent and condition replays the same decision sets, fixed and seeded so they are
-identical across agents and conditions: a representative sample from self-play; a hard set
-(the heaviest decisions by work from the pilot and each judged step, deep multiway turns,
-off-tree bets, re-solves); and an unseen set, states drawn from deals and opponents no agent
-was tuned or calibrated on (held-out tables and seeds never used before). For Mark 4 (W about 29 GB) M105 is about 30.5 GB; the
-machine's 128 GB leaves room for every level. Strength matches run in D; the other conditions
-report latency, fallbacks and violations on the replayed set, which costs far less than a
-match. A condition whose violations or fallbacks are high gets a strength check, planned and
-capped for Kevin.
-
-**Strength against latency (L3)**: each search agent at enforced budgets of **100 ms, 500 ms,
-1 s, 3 s, 5 s and 10 s**, and a longer reference (for example 30 s, or no limit) where it
-helps explain the curve. At each budget, in condition D, fallbacks included: paired matches
-against the blueprint and against the neighbouring budgets, LBR, fallback frequency, deadline
-violations and thread-seconds a hand. Reported: the curve with SEs, where it flattens or
-turns, the bb/100 bought per thread-second and per dollar, and the cheapest budget that is no
-worse than the best by rule 1's no-worse bar. Each architecture (for six-max: two-player search
-only and full multiway search) is measured, not just the one a proxy prefers.
-
-**Architectures compared, not chosen by convergence** (Kevin, 2 Dec 2026, for Phase 8b and
-after): two-player search only (V1) and three-way search are compared on the same hardware and
-decision-time budgets, in matched evaluation conditions, by strength in play with confidence
-intervals, fallback frequency, and strength per dollar and per thread-second. Solver
-convergence (strategy change, NashConv) stays a diagnostic, never a substitute for strength.
-The architecture that is strongest within the 10 s limit is kept; if each is better in
-different game states (by street, pot type or number of players), a hybrid that uses each
-where it is stronger is evaluated rather than forcing one choice. The experiment's plan and
-estimated cost go to Kevin before it runs.
-
-**What changes from the plans before this** (Phase 8b's 10 s limit, 1 Dec 2026, was the only
-latency rule, and only for Mark 4):
-
-| | Before | Now |
-| --- | --- | --- |
-| Scope | Mark 4 only | every promoted agent, including Phase 7's heads-up search (turn p95 13.5 s, slowest 21.3 s on 4 threads: over the deadline as it stands) |
-| Clock | from the decision being asked, warm | from a complete state to an initialized engine; initialization and memory reported apart |
-| Conditions | dedicated machine only | D (the promotion gate); C50, C100, CA, M125, M105, C50+M105 (diagnostic) |
-| Percentiles | p95 and slowest reported | p50, p95, p99, slowest reported; targets after L3 |
-| Budgets | P2 picks multiway budgets by convergence; if none converges, two-player search only (V1) | convergence a diagnostic; V1, three-way search or a hybrid chosen by strength under the deadline |
-| Strength | at one budget | at six budgets and a reference, per thread-second and per dollar |
-
-**Workstream L** (each step at $0 unless marked; no compute is launched without Kevin's
-approval of its cap; the quality safeguards in `CLAUDE.md` apply):
-
-| Step | Work | Done when |
-| --- | --- | --- |
-| L0 | Decisions | Done 2 Dec 2026: the c4a-highcpu-64 at 16 threads; no percentile targets until L3; clock and initialization as above; the load levels approved |
-| L1 | Harness (`arena::latency`, the `latency` tool, `search latency`, `tools/latency/condition.sh`): the decision clock; an enforced budget as a setting; a deadline guard that always returns the fallback's action even if a solve fails or is late; decision sets saved to a file and replayed; the report above; initialization time, peak and resident memory; the load conditions as scripts | **Built 2 Dec 2026 at $0** (`arena/README.md`, "Latency"): tests on test bots and on the search agent with a small blueprint; the conditions' script checked in dry runs only (needs root and cgroup v2). Not yet: solves that watch the guard's stop flag, so a late solve gives its threads back |
-| L2 | Re-measure what exists: B0, the heads-up blueprint, Phase 7's search with the deadline added, in every condition | At $0 where it fits locally (a 4-vCPU stand-in, reported as such); the reference machine runs go to Kevin with a cap |
-| L3 | Strength against latency, as above, heads-up (Phase 7's search) first, then six-max (Mark 4's variants) | A $0 small version first (safeguard 2); each paid run planned and capped for Kevin |
-| L4 | Every gate from here (Phase 7's remaining conditions, 8b, 9, 10) runs its agent with the deadline and the budget L3 supports, and reports the latency table, initialization and memory | Written into each plan before its paid run |
-
-Nothing already approved is re-costed or launched because of this section; plans that change
-come back to Kevin with their costs. Runs launched before 2 Dec 2026 (Phase 7's Slumbot match,
-Phase 9's harvest) keep the rules they were launched under; their reports say they ran without
-the deadline.
+**What the 2 Dec 2026 version of this section had, and is gone** (PR #119's first version):
+decision latency as a primary objective; a hard 10 s deadline for every promoted agent, with
+condition D as the promotion gate; V1 against three-way search chosen by strength under that
+deadline; a workstream that re-measured every agent in every condition on the reference machine
+and ran every gate with the deadline; "no external LLM API on the decision path", which was not
+a rule anywhere else, so it is dropped (the app's optional AI providers in `app/ai/` are
+unchanged; the Rust engine and its benchmarks don't call them). The harness was called L1 there; `ROADMAP.md` uses L1 for
+search with learned parts, so here it is just the latency harness.
 
 ### Shelved
 
 Not part of the plan unless a later result calls for it.
 
 - HandHQ priors and the `tools/phh` dataset work (old Phase 3).
-- Deep CFR and ReBeL (old Phase 5). (Value networks for re-solving are back in, below.)
+- Deep CFR and ReBeL (old Phase 5). (Value networks for re-solving are back in, below. From
+  2 Dec 2026, Deep CFR and ESCHER return at low priority on the neural ladder's small rungs and
+  ReBeL-style expert iteration is its step L2: `ROADMAP.md` section 5.)
 - Tuning B0.
 - Reader work, except bugs already reported.
 - Python in speed-critical loops.
@@ -197,6 +154,9 @@ session to make the decisions it recommended in `STATE_OF_THE_ART.md`; they are 
 - **AIVAT in the Rust arena**, and gate SEs may come from it once it is shown unbiased (mean about 0
   on identical agents, and agreeing with the plain figure on a large run). The plain figure is always
   reported beside it. Rules 1 to 4 are unchanged.
+  **Done, 2 Dec 2026:** the variance validation passed and Kevin approved AIVAT as a deciding
+  figure for blueprint agents in the validated configurations, the estimator frozen, savings
+  measured, other agents validated separately (`ROADMAP.md`, S0.1, "AIVAT approved").
 - **Self-improvement (Libratus)**: off-menu bet sizes that LBR, B0 and Slumbot use may decide which
   sizes are added to the blueprint's menu. Only the sizes are used (rule 3); GTO Wizard hands are
   never used.

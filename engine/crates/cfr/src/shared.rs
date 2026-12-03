@@ -407,6 +407,7 @@ impl SharedTable {
     }
 
     /// Every information set in key order.
+    #[cfg(test)]
     pub fn sorted(&self) -> Vec<Entry> {
         let mut all = Vec::with_capacity(self.len());
         self.for_each(|e| all.push(e));

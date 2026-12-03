@@ -292,20 +292,26 @@ const fn bit(seat: usize) -> u8 {
     1 << seat
 }
 
+/// Every card of the first `n` seats and the board is a card, and none is dealt twice.
+fn check_deal(n: usize, deal: &Deal) -> Result<(), DealError> {
+    let mut seen = 0u64;
+    for &c in deal.hole[..n].iter().flatten().chain(deal.board.iter()) {
+        if c >= 52 {
+            return Err(DealError::BadCard(c));
+        }
+        if seen & (1 << c) != 0 {
+            return Err(DealError::Duplicate(c));
+        }
+        seen |= 1 << c;
+    }
+    Ok(())
+}
+
 impl State {
     /// Posts the antes and blinds and starts the preflop betting.
     pub fn new(config: &Config, deal: Deal) -> Result<State, DealError> {
         let n = config.num_players();
-        let mut seen = 0u64;
-        for &c in deal.hole[..n].iter().flatten().chain(deal.board.iter()) {
-            if c >= 52 {
-                return Err(DealError::BadCard(c));
-            }
-            if seen & (1 << c) != 0 {
-                return Err(DealError::Duplicate(c));
-            }
-            seen |= 1 << c;
-        }
+        check_deal(n, &deal)?;
         let mut s = State {
             n: n as u8,
             button: config.button,
@@ -354,6 +360,17 @@ impl State {
         if !s.begin_round(Street::Preflop) {
             s.finish_round();
         }
+        Ok(s)
+    }
+
+    /// The same hand with other cards: every chip, action and street as in `self`, the
+    /// cards of `deal` (checked as [`State::new`] checks them). The betting never reads the
+    /// cards, so this is the state the same actions reach from the start with `deal`. A
+    /// search deals the hands it samples into a real line this way (Phase 8b's rollouts).
+    pub fn with_deal(&self, deal: Deal) -> Result<State, DealError> {
+        check_deal(self.n as usize, &deal)?;
+        let mut s = self.clone();
+        s.deal = deal;
         Ok(s)
     }
 

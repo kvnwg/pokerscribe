@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs a command under one of the approved latency load conditions (Kevin, 2 Dec 2026;
-# docs/research/README.md, "Decision latency"). For the reference machine (a
+# Runs a command under one of the latency load conditions Kevin approved (2 Dec 2026), now
+# optional diagnostics (docs/research/README.md, "Decision speed"). For the reference machine (a
 # c4a-highcpu-64, Linux with cgroup v2, run as root); --dry-run prints the plan anywhere.
 #
 #   tools/latency/condition.sh CONDITION --cores 0-15 --w-bytes BYTES [--dry-run] -- COMMAND...

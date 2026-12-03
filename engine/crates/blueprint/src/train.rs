@@ -290,13 +290,32 @@ impl<S: RunSpec> Trainer<S> {
                 return Err(mismatch());
             }
         }
+        let dense = spec.training().dense;
+        if let Some(d) = dense {
+            d.check().map_err(bad)?;
+        }
         fs::write(&spec_path, spec_json(&spec))?;
         let game = spec.build(buckets.clone())?;
-        let mut solver = match Mccfr::resume(game, Self::checkpoint_path(dir)) {
+        let layout = match dense {
+            Some(_) => Some(game.dense_layout().ok_or_else(|| {
+                bad("the dense layout (`training.dense`) is for table runs only".into())
+            })?),
+            None => None,
+        };
+        let path = Self::checkpoint_path(dir);
+        let resumed = match &layout {
+            Some(layout) => Mccfr::resume_dense(game, layout.clone(), &path),
+            None => Mccfr::resume(game, &path),
+        };
+        let mut solver = match resumed {
             Ok(solver) => solver,
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
                 let game = spec.build(buckets.clone())?;
-                Mccfr::new(game, spec.training().mccfr_config())
+                let cfg = spec.training().mccfr_config();
+                match layout {
+                    Some(layout) => Mccfr::dense(game, cfg, layout),
+                    None => Mccfr::new(game, cfg),
+                }
             }
             Err(e) => return Err(e),
         };
@@ -383,12 +402,13 @@ impl<S: RunSpec> Trainer<S> {
         Ok(session)
     }
 
-    /// The average strategy as a strategy file, with each information set's visit weight.
-    pub fn export(&self) -> Export {
-        self.spec.export(
+    /// The average strategy as a strategy file, with each information set's visit weight
+    /// (the same with Pluribus's memory layout, which keeps the same numbers).
+    pub fn export(&self) -> io::Result<Export> {
+        Ok(self.spec.export(
             &self.solver,
             self.buckets.info().clone(),
             self.train_seconds(),
-        )
+        ))
     }
 }

@@ -31,6 +31,9 @@
 //!  "deals": 16000000, "seed": 7, "lanes": 16, "part_nodes": 256}
 //! ```
 //!
+//! The strategy file may be a heads-up blueprint's or a table blueprint's ([`run_file`]):
+//! a table's leaves are its turn starts with two seats in ([`crate::table_leaf`]).
+//!
 //! `tables` (the bucket tables; by default the folder the strategy file names), `lanes`
 //! (7, Modicum's, the default; or 16, both players choosing: `crate::leaf`), `part_nodes`
 //! (default 256) and `out` (the table file's name in the job's folder) can be left out.
@@ -43,14 +46,15 @@ use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use abstract_game::Bucketer;
+use blueprint::{Blueprint, TableBlueprint};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::leaf::{
-    self, build_part_with, cell_deals, fnv, write_header, BuildConfig, Header, Start, BIAS,
-    FNV_START, PRIOR_DEALS,
+    self, build_part_with, cell_deals, fnv, write_header, BuildConfig, Header, LeafGame, Start,
+    BIAS, FNV_START, PRIOR_DEALS,
 };
+use crate::table_leaf::TableLeaves;
 
 /// The checkpoint's name in the job's folder (it matches `tools/cloud`'s `*.ckpt`).
 pub const CHECKPOINT: &str = "leaf.ckpt";
@@ -136,16 +140,13 @@ impl JobConfig {
         Ok(())
     }
 
-    /// The rake in `bp`'s chips.
-    pub fn rake_chips<B: Bucketer>(
-        &self,
-        bp: &blueprint::play::Blueprint<B>,
-    ) -> Result<nlhe::Rake, String> {
+    /// The rake in `game`'s chips.
+    pub fn rake_chips<G: LeafGame + ?Sized>(&self, game: &G) -> Result<nlhe::Rake, String> {
         if self.rake.is_none() {
             return Ok(nlhe::Rake::NONE);
         }
         self.rake
-            .at(bp.game().config().big_blind)
+            .at(game.big_blind())
             .map_err(|e| format!("rake: {e}"))
     }
 }
@@ -327,11 +328,41 @@ fn part_is_good(dir: &Path, k: usize, fp: &str, first: usize, nodes: usize, valu
     format!("{sum:016x}") == h.checksum
 }
 
-/// Runs the job in `dir` for `bp` (loaded from `config.strategy`). `resume` is the trainer
-/// contract's `--resume`: the checkpoint must then be there and be this build's. `stop` is
-/// asked between blocks of deals. `say` gets one JSON line per event and progress report.
-pub fn run<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
+/// [`run`] on the blueprint `config.strategy` holds (with the bucket tables
+/// `config.tables`): a heads-up blueprint's leaves, or a table blueprint's pots of two
+/// ([`TableLeaves`]; an event line then says how many leaves have tables).
+pub fn run_file(
+    config: &JobConfig,
+    dir: &Path,
+    resume: bool,
+    stop: &dyn Fn() -> bool,
+    say: &mut dyn FnMut(serde_json::Value),
+) -> Result<JobEnd, String> {
+    let path = &config.strategy;
+    let fail = |e: io::Error| format!("{}: {e}", path.display());
+    if TableBlueprint::spec_of(path).map_err(fail)?.is_some() {
+        let bp = TableBlueprint::load(path, config.tables.as_deref()).map_err(fail)?;
+        let leaves = TableLeaves::new(&bp, config.start);
+        say(json!({
+            "event": "table leaves",
+            "players": bp.game().players(),
+            "leaves": leaves.leaves().len(),
+            "multiway": leaves.multiway(),
+            "subtree_nodes": leaves.subtree_nodes(),
+        }));
+        run(&leaves, config, dir, resume, stop, say)
+    } else {
+        let bp = Blueprint::load(path, config.tables.as_deref()).map_err(fail)?;
+        run(&bp, config, dir, resume, stop, say)
+    }
+}
+
+/// Runs the job in `dir` for `bp` (loaded from `config.strategy`: a heads-up blueprint, or a
+/// table blueprint's [`TableLeaves`]). `resume` is the trainer contract's `--resume`: the
+/// checkpoint must then be there and be this build's. `stop` is asked between blocks of
+/// deals. `say` gets one JSON line per event and progress report.
+pub fn run<G: LeafGame + ?Sized>(
+    bp: &G,
     config: &JobConfig,
     dir: &Path,
     resume: bool,
@@ -344,8 +375,8 @@ pub fn run<B: Bucketer + Sync>(
 /// [`run`], with the record of the parts done in `dir/<state>` rather than `leaf.ckpt`: the
 /// plan job ([`crate::plan_job`]) keeps one checkpoint of its own, so the leaf job's record
 /// must not look like one to `tools/cloud`.
-pub fn run_with_state<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
+pub fn run_with_state<G: LeafGame + ?Sized>(
+    bp: &G,
     config: &JobConfig,
     dir: &Path,
     state: &str,
@@ -355,20 +386,20 @@ pub fn run_with_state<B: Bucketer + Sync>(
 ) -> Result<JobEnd, String> {
     config.check()?;
     let rake = config.rake_chips(bp)?;
-    let payoffs = leaf::payoff_tree(bp, &rake).map_err(|e| format!("rake: {e}"))?;
+    let payoffs = bp.payoffs(&rake).map_err(|e| format!("rake: {e}"))?;
     let blocks = if rake.is_none() { 1 } else { 2 };
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let started = Instant::now();
     let strategy_hash = leaf::file_hash(&config.strategy)
         .map_err(|e| format!("{}: {e}", config.strategy.display()))?;
-    let nodes = config.start.nodes(bp);
+    let nodes = bp.leaf_nodes(config.start);
     if nodes.is_empty() {
         return Err(format!(
             "the blueprint has no {} starts",
             config.start.name()
         ));
     }
-    let nb = config.start.cells(bp);
+    let nb = bp.leaf_cells(config.start);
     let cells = nb * nb;
     let fp = fingerprint(&strategy_hash, config, &nodes, nb);
     let parts = nodes.len().div_ceil(config.part_nodes);
@@ -474,7 +505,7 @@ pub fn run_with_state<B: Bucketer + Sync>(
         let (a, b) = range(k);
         let base = done.iter().filter(|&&d| d).count() as u64 * config.deals;
         let mut last = Instant::now();
-        let part = build_part_with(bp, payoffs.as_ref(), &nodes[a..b], &block, stop, |deals| {
+        let part = build_part_with(bp, &payoffs, &nodes[a..b], &block, stop, |deals| {
             if last.elapsed().as_secs_f64() >= 60.0 {
                 last = Instant::now();
                 say(json!({"iterations": base + deals, "target_iterations": target, "part": k}));

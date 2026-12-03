@@ -4,10 +4,51 @@
 
 Kevin's macOS app (Python, PySide6). It reads a poker table from screen captures (cards by template
 matching, amounts by OCR, layout analysis, a hand tracker between reads) and shows one instruction
-per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is a
-solver-based No-Limit Hold'em agent: Modicum (heads-up) first, then Pluribus (six-max), following
-the roadmap in `docs/research/README.md`. This repo is the source of truth (it replaced the zip
+per decision. Built and tested on 247 Free Poker (play money, bots). The long-term goal is the
+strongest six-max No-Limit Hold'em engine per dollar, with Pluribus a strength benchmark, not an
+architecture to copy (Kevin, 2 Dec 2026), following `docs/research/ROADMAP.md` (the heads-up
+phases before it are in `docs/research/README.md`). This repo is the source of truth (it replaced the zip
 builds shared in chat on 26 Nov 2026).
+
+## Project ownership and decision authority (Kevin, 3 Dec 2026)
+
+- The project owner has final authority over the project's objectives, architecture, priorities,
+  research direction, and engineering trade-offs.
+- Your role is to act as a technical collaborator and implementation engineer, not as the project
+  owner.
+- Raise technical objections when they are supported by evidence, measurable risks, or concrete
+  engineering limitations.
+- Raise each concern once. Once the project owner has made an informed decision, proceed without
+  repeatedly reopening the debate unless material new information emerges.
+- Do not substitute your own preferences for explicitly stated project requirements.
+- Do not unilaterally remove, redefine, or deprioritize approved features.
+- Clearly distinguish technical limitations, mandatory restrictions, and subjective engineering
+  recommendations.
+- If a genuine restriction prevents implementation, state it concisely and identify what can still
+  be accomplished. Do not turn it into a prolonged debate.
+- Do not require repeated justification for established research objectives.
+- Default to execution rather than discussion once requirements are sufficiently clear.
+- Preserve independent technical judgment, but respect the project owner's authority over
+  permitted project decisions.
+
+The working principle is: advise, explain, resolve, execute. Do not repeatedly argue settled
+decisions.
+
+Working relationship (Kevin, 3 Dec 2026):
+- PokerScribe is Kevin's project. He handles its management, external relationships,
+  administrative decisions and communications with third parties, and supplies correspondence,
+  verification, credentials and project updates when he considers it appropriate.
+- Claude's primary role is technical engineering partner: architecture, implementation, testing
+  and technical research. Challenge his technical decisions when there are substantive
+  engineering reasons.
+- Record an outstanding dependency once, in the right document (for authorization,
+  `docs/research/AUTHORIZATION.md`; for project state, `docs/research/MANAGER.md`), and don't
+  raise it again or ask for it again. Kevin will update when there are relevant developments.
+- Keep working wherever a dependency isn't blocking. Distinguish genuine technical blockers from
+  administrative matters, and say which one a blocker is.
+- Keep the authorization record accurate, including what remains unverified. Leave external
+  correspondence to Kevin.
+- Prioritize engineering progress, technical excellence and efficient communication.
 
 ## Ground rules
 
@@ -15,10 +56,18 @@ builds shared in chat on 26 Nov 2026).
   own or are authorized to use. No unauthorized live assistance, auto-play on live sites, or detection
   evasion. Keep reader development platform-independent using authorized test inputs. Live coaching
   is permitted only in environments that explicitly authorize it, regardless of currency.
+- Platform authorization: `docs/research/AUTHORIZATION.md` is the record (GGPoker, correspondence
+  supplied by Kevin, 3 Dec 2026): phone camera or HDMI/UVC capture, OCR, the decision engine and
+  their measurement, on designated testing accounts in approved environments only. Read its
+  status first: verification, credentials and environment access are pending, and until they
+  are recorded there, no live GGPoker capture happens. Public real-money games stay prohibited,
+  and so do auto-play and detection evasion. Wider scope needs new written authorization. Within
+  scope, routine implementation choices need no individual approval.
 - The baseline agent B0 (`docs/research/baseline_tuning.json`) is frozen and is the floor. A new
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
-  simulation (`tools/compare.py`), LBR (local best response) wins less against it, and the result
-  repeats on fresh seeds. Log every run in `docs/research/experiments.md`.
+  simulation (`tools/compare.py`), the result repeats on fresh seeds, and its robustness is not
+  materially worse: the exploiter condition, `docs/research/ROADMAP.md` section 2.2 (Kevin,
+  2 Dec 2026). Log every run in `docs/research/experiments.md`.
 - A change that only saves memory or time may pass a no-worse bar instead (Kevin, 29 Nov 2026),
   never a claim of strength: in paired simulation against the previous version, x - 2.5 SE >
   -2.0 bb/100 (x its edge), LBR doesn't win more against it (paired), and the result repeats on
@@ -30,15 +79,26 @@ builds shared in chat on 26 Nov 2026).
   any more (shelved).
 - Outside solvers (TexasSolver, postflop-solver) are AGPL. Run them as black boxes to check our
   results; never copy their code.
+- AIVAT (Kevin, 2 Dec 2026): gates may decide on it only for blueprint agents in the configurations
+  the variance validation covered, with the estimator frozen (sha256s in the pre-registration) and
+  the plain figure beside it; anything else (search agents, B0, a new value function, other
+  formats or menus) needs its own validation first. `ROADMAP.md`, S0.1, "AIVAT approved".
+- Strategy storage (Kevin, 2 Dec 2026): any change to how a strategy is stored, averaged, compressed
+  or serialized passes BR6 and LBR6-wide-T as well as the ordinary matches, plus strategy
+  equivalence, checkpoint recovery and a representative-scale test where they apply; tolerances
+  for stochastic tests are written down before they run. `ROADMAP.md`, section 13.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
-- Decision latency (Kevin, 2 Dec 2026) is a primary objective: the strongest engine within a
-  hard 10 s decision budget, with the most strength per dollar. Every promoted agent returns a
-  legal action within 10 s of receiving a complete state (initialization timed apart), on 16
-  threads of the c4a-highcpu-64. Median, p95, p99 reported; no targets until strength against
-  latency is measured. Fallbacks count in strength and are reported, as are deadline
-  violations. No architecture dropped on a proxy; no external LLM API on the decision path.
-  `docs/research/README.md`, "Decision latency".
+- Priorities (Kevin, 3 Dec 2026), in order: strategic strength; strength per dollar; statistical
+  reliability; resistance to exploitation; computational efficiency; implementation simplicity.
+- Decision speed is reported, never a gate (Kevin, 3 Dec 2026). No time limit is a promotion
+  requirement in the research phase, and a promising approach isn't dropped or constrained
+  because today's implementation takes more than 10 s. Every major engine version reports its
+  decision speed: p50, p95, p99 and worst case, with fallbacks and deadline violations against
+  the guard time the measurement used (the latency harness, `engine/crates/arena/README.md`,
+  "Latency"). Measured at $0 on a cloud session's container or Kevin's Mac; runs on the
+  reference cloud machine need Kevin's cap first. Deployment time limits come back with the
+  deployment track (`ROADMAP.md`, L5). `docs/research/README.md`, "Decision speed".
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
   changes or certifies an agent:
   1. **Trade-offs are listed.** Each choice that saves money, time or memory at a possible cost
@@ -85,6 +145,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `docs/research/`: roadmap (`README.md`), `KNOWLEDGE.md`, `experiments.md` (every run),
   `runs/` (raw scripts and logs).
 - `docs/research/MANAGER.md`: the manager session's state file and its token habits.
+- `docs/research/AUTHORIZATION.md`: the platform authorization record (scope, restrictions, status).
 - `tools/fetch_reads.py`, `tools/replay_reads.py`: Kevin's saved reads (see Reader work below).
 - `tools/selftest.py`: plays our demo table (`app/tests/demo_table.py`) and checks every read and
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
@@ -97,21 +158,24 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `engine/`: the Rust core, for speed-critical code (Python for the app and analysis).
   Crates in `engine/crates/*`, each with a README: `cfr`, `toygames`, `nlhe`, `eval`, `subgame`
   (river and turn solver, `docs/research/PHASE4.md`), `abstract_game`, `abstraction`, `lbr`,
-  `blueprint` (heads-up blueprint, the `tools/cloud` trainer), `search` (depth-limited search),
+  `lbr6` (six-max LBR and LBR6-wide, `docs/research/runs/s0/lbr6.md`), `blueprint` (heads-up blueprint, the `tools/cloud` trainer), `search` (depth-limited search),
   `arena` (matches, bb/100 with SE), `format` (the table's format: cash with its rake, or a
-  tournament; `docs/research/runs/phase10/README.md`), `py` (Python bindings
-  `pokerscribe_engine`).
+  tournament; `docs/research/runs/phase10/README.md`), `bank` (the spot bank: known mistakes
+  with reference solves, EV loss against a tolerance; `data/spot_bank/`,
+  `docs/research/runs/s0/spot_bank.md`), `py` (Python bindings `pokerscribe_engine`).
 - `data/answer_keys/`, `tools/answer_keys/`: 40 spots with TexasSolver's answers (built and run
   outside the repo, `data/answer_keys/README.md`). `data/reference_spots/`: Python solver
   references (`docs/research/RIVER_SOLVER.md`).
 - `tools/slumbot/`: Slumbot benchmark; `tools/b0_arena.py`: B0 against Rust agents; `tools/phh/`:
   hand histories, shelved. Each has a README or docstring.
 
-## Status, 29 Nov 2026
+## Status, 2 Dec 2026
 
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **2 Dec 2026**: Kevin approved the roadmap (`docs/research/ROADMAP.md`) and $100; section 13's
+  proposed values are adopted as written. Each paid run's cap still goes to Kevin one by one.
 - **Phase 0** done: correct inputs, capture log, frozen B0.
 - **Phase 1** done: duplicate deals, luck adjustment, replays, heads-up simulator mode. Gate failed
   narrowly as written (one comparison at 0.7507 of classic SE; heads-up 1.41 times the CPU) and
@@ -128,14 +192,14 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
   `experiments.md`, Phase 5; `runs/phase5_gate/`.
 - **Phase 6** done, gate passed: the heads-up 200bb blueprint (512M iterations) beats the 1M file
   by +147.7 ± 3.9 bb/100 and B0 by +16.3 ± 4.1. `experiments.md`, Phase 6; `runs/phase6/`.
-- **Phase 7, in progress**: depth-limited search on every postflop decision (Modicum) on this
-  blueprint. Gate: beat the blueprint by 2.5 SE, a luck-adjusted Slumbot match, the GTO Wizard
-  Benchmark. The first condition passed (29 Nov 2026): +20.9 ± 3.9 bb/100 on AIVAT, z +5.30,
-  repeated at z +5.07, LBR wins less against it. Slumbot and GTO Wizard are next.
-  `experiments.md`, "Phase 7: the gate run"; `runs/phase7/results/`.
-- **Phase 8, planned** (29 Nov 2026): six-max `six-lean` blueprint at 100bb, then
-  Pluribus-style search. Kevin chose `six-lean` and the gate (Phase 6's shape, row 8 of the
-  roadmap); the caps (calibration $20, full run $55) wait for approval. `runs/phase8/README.md`.
+- **Phase 7**: depth-limited search on every postflop decision (Modicum) on this blueprint.
+  Beats the blueprint (29 Nov 2026): +20.9 ± 3.9 bb/100 on AIVAT, z +5.30, repeated at z +5.07,
+  LBR wins less against it. Slumbot passed: +12.51 ± 8.39 bb/100 on equity, z +1.49 (PR #135).
+  The GTO Wizard Benchmark is parked by Kevin's choice. `experiments.md`, "Phase 7: the gate
+  run"; `runs/phase7/results/`.
+- **Phase 8**: G4 failed; the six-max work now follows `ROADMAP.md`: S0-min, then S1a, then S1b.
+  `runs/phase8/README.md`.
+- **Phase 9 Stage 1**: O1 passed (z -4.81); Stages 2 and 3 stay paused. `runs/phase9/README.md`.
 - Possible goal: a Web Summit demo, May 2027 (`DEMO.md`, not approved).
 
 Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver and engine code and
@@ -143,12 +207,14 @@ experiment design, high for normal coding, medium for write-ups, docs and routin
 
 ## Reader work
 
-Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin
+Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin asked
+for camera capture on 3 Dec 2026: `docs/research/CAMERA.md` (one pipeline, no second OCR; the
+GGPoker-specific parts wait for `AUTHORIZATION.md` to be operative). Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
-notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4). Currency symbols alone do not establish
-permission; verify authorization before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
+notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4, `docs/research/AUTHORIZATION.md`). Currency symbols alone do not establish
+permission; check that record's status before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
 each picture), find the cause, fix it, add a regression test.
 
 Waiting for saved reads (some may already be fixed; confirm on 247):

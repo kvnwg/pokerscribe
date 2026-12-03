@@ -1,5 +1,6 @@
 //! The leaf table job, the plan job and Phase 9's data job through the `search` binary, on a
-//! blueprint trained with built bucket tables: the `tools/cloud` trainer contract (`search
+//! blueprint trained with built bucket tables (and the leaf table job on a table blueprint's
+//! file, Phase 8b): the `tools/cloud` trainer contract (`search
 //! --config ... --checkpoint-dir ... [--resume]`), `search leaf`, `search valuedata` and the
 //! agent with a value network. Ignored: set `BLUEPRINT_TABLES` to built tables (the
 //! nightly workflow, `rust-slow.yml`, sets it to k10), or it does nothing and passes.
@@ -13,8 +14,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 
-use blueprint::{Blueprint, Buckets, Run, Spec, Training};
-use search::leaf::{build, BuildConfig, LeafTables};
+use blueprint::{Blueprint, Buckets, Run, Spec, TableBlueprint, TableRun, TableSpec, Training};
+use search::leaf::{build, BuildConfig, LeafGame, LeafTables, Start, BOTH_LANES};
+use search::table_leaf::TableLeaves;
 
 /// A small blueprint (10 big blinds, the minimal menu) trained with `tables`, saved in `dir`.
 /// The file names a folder for its tables that is gone afterwards (a link to `tables`), as a
@@ -37,7 +39,7 @@ fn small_blueprint(tables: &Path, dir: &Path) -> PathBuf {
     let mut run = Run::open_with(spec, &dir.join("run"), buckets).unwrap();
     run.train(200_000, None).unwrap();
     let path = dir.join("strategy.bps");
-    run.export().file.save(&path).unwrap();
+    run.export().unwrap().file.save(&path).unwrap();
     std::fs::remove_file(&named).unwrap();
     assert!(
         Blueprint::load(&path, None).is_err(),
@@ -429,6 +431,133 @@ fn the_leaf_job_keeps_the_cloud_trainer_contract() {
 /// The plan job (`search::plan_job`) through the binary: a config with a gate is a plan;
 /// SIGTERM in the middle of the gate match exits 75 at once (the chunk being played is
 /// given up), and `--resume` goes on and ends with every step's results and exit 0.
+/// A small table blueprint (three players at 10 big blinds, the minimal menu) trained with
+/// `tables`, saved in `dir`, naming a folder for its tables that is gone afterwards.
+fn small_table_blueprint(tables: &Path, dir: &Path) -> PathBuf {
+    let named = dir.join("table-tables-on-another-machine");
+    std::os::unix::fs::symlink(tables, &named).unwrap();
+    let buckets = Arc::new(Buckets::load(&named).unwrap());
+    let spec = TableSpec {
+        players: 3,
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: named.clone(),
+        training: Training {
+            threads: 2,
+            ..Training::default()
+        },
+        ante: 0,
+        rake: Default::default(),
+        limp: None,
+    };
+    let mut run = TableRun::open_with(spec, &dir.join("table-run"), buckets).unwrap();
+    run.train(60_000, None).unwrap();
+    let path = dir.join("table.bps");
+    run.export().unwrap().file.save(&path).unwrap();
+    std::fs::remove_file(&named).unwrap();
+    path
+}
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_table_strategy_file_s_leaf_tables_build_through_the_job_and_search_leaf() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-table-leaf-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let strategy = small_table_blueprint(&tables, &dir);
+    let deals = 40_000u64;
+    let config = dir.join("leaf.json");
+    std::fs::write(
+        &config,
+        serde_json::json!({"strategy": strategy, "tables": tables, "deals": deals, "seed": 5,
+                           "lanes": 16, "part_nodes": 3, "out": "table.leaf"})
+        .to_string(),
+    )
+    .unwrap();
+    let ckdir = dir.join("ck");
+    let out = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("--config")
+        .arg(&config)
+        .arg("--checkpoint-dir")
+        .arg(&ckdir)
+        .args(["--threads", "2"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8(out.stdout).unwrap();
+    let lines: Vec<serde_json::Value> =
+        text.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    // The table's leaves are said first (a line without iterations, which the trainer
+    // contract's progress reading skips), then the job runs as for a heads-up file.
+    assert_eq!(lines[0]["event"], "table leaves");
+    assert_eq!(lines[0]["players"], 3);
+    assert!(lines[0].get("iterations").is_none());
+    let leaves = lines[0]["leaves"].as_u64().unwrap();
+    assert!(leaves > 3, "{leaves}");
+    assert_eq!(lines[1]["event"], "started");
+    assert_eq!(lines[1]["turn_starts"].as_u64(), Some(leaves));
+    assert_eq!(lines.last().unwrap()["event"], "done");
+
+    // The tables are a build in one piece's, bit for bit.
+    let bp = TableBlueprint::load(&strategy, Some(&tables)).unwrap();
+    let game = TableLeaves::new(&bp, Start::Turn);
+    assert_eq!(game.leaves().len() as u64, leaves);
+    let one = build(
+        &game,
+        &strategy,
+        &BuildConfig {
+            deals,
+            seed: 5,
+            lanes: BOTH_LANES,
+            ..Default::default()
+        },
+        |_| {},
+    )
+    .unwrap();
+    let job_tables = LeafTables::load(&ckdir.join("table.leaf")).unwrap();
+    assert!(job_tables.file_values() == one.file_values());
+    assert_eq!(job_tables.header.nodes, game.leaf_nodes(Start::Turn));
+    assert_eq!(job_tables.header.buckets, 10);
+    assert_eq!(job_tables.header.strategy_hash, one.header.strategy_hash);
+
+    // `search leaf` builds the same next to the strategy file.
+    let local = Command::new(env!("CARGO_BIN_EXE_search"))
+        .arg("leaf")
+        .arg("--strategy")
+        .arg(&strategy)
+        .arg("--tables")
+        .arg(&tables)
+        .args([
+            "--deals",
+            &deals.to_string(),
+            "--seed",
+            "5",
+            "--lanes",
+            "16",
+            "--threads",
+            "2",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        local.status.success(),
+        "{}",
+        String::from_utf8_lossy(&local.stderr)
+    );
+    let leaf = search::leaf_path(&strategy);
+    assert!(LeafTables::load(&leaf).unwrap().file_values() == one.file_values());
+    std::fs::remove_dir_all(&dir).ok();
+}
+
 #[test]
 #[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
 fn the_plan_job_keeps_the_cloud_trainer_contract() {

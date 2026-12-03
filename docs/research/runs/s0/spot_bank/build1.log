@@ -1,0 +1,39 @@
+    7.8 s  all-in-read-r2-101-408-16  subgame   7.8 s  teacher 0.000%  drift 0.041%  tolerance 0.50%  recorded loss 8.43%  KEPT
+   53.1 s  all-in-read-r2-102-172-17  multi  45.2 s  teacher 0.024%  drift 0.520%  tolerance 0.50%  recorded loss 24.41%  KEPT
+   53.5 s  all-in-read-r2-103-8558-11  subgame   0.4 s  teacher 0.002%  drift 0.043%  tolerance 0.50%  recorded loss 12.45%  KEPT
+   60.1 s  all-in-read-r2-104-545-16  subgame   6.6 s  teacher 0.001%  drift 0.382%  tolerance 0.50%  recorded loss 35.82%  KEPT
+   60.8 s  all-in-read-r2-105-4022-13  subgame   0.7 s  teacher 0.001%  drift 0.044%  tolerance 0.50%  recorded loss 19.05%  KEPT
+   63.5 s  all-in-read-r2-101-963-16  subgame   2.7 s  teacher 0.000%  drift 0.027%  tolerance 0.50%  recorded loss 5.26%  KEPT
+  173.7 s  all-in-read-r2-102-523-17  multi 110.2 s  teacher 0.246%  drift 1.488%  tolerance 0.50%  recorded loss 17.43%  KEPT
+  174.8 s  all-in-read-r2-103-12568-11  subgame   1.1 s  teacher 0.000%  drift 0.024%  tolerance 0.50%  recorded loss 9.79%  KEPT
+  191.5 s  off-tree-r2-101-213-15  subgame  16.6 s  teacher 0.001%  drift 0.041%  tolerance 0.50%  recorded loss 0.82%  KEPT
+  191.6 s  off-tree-r2-102-454-14  subgame   0.1 s  teacher 0.002%  drift 0.038%  tolerance 0.50%  recorded loss 5.46%  KEPT
+  191.6 s  off-tree-r2-103-700-12  subgame   0.0 s  teacher 0.008%  drift 0.000%  tolerance 0.50%  recorded loss 0.00%
+  215.7 s  off-tree-r2-104-26-19  subgame  24.1 s  teacher 0.001%  drift 0.103%  tolerance 0.50%  recorded loss 5.36%  KEPT
+  215.8 s  off-tree-r2-105-1424-16  subgame   0.0 s  teacher 0.006%  drift 0.000%  tolerance 0.50%  recorded loss 18.97%  KEPT
+  215.8 s  off-tree-r2-101-251-16  subgame   0.0 s  teacher 0.003%  drift 0.040%  tolerance 0.50%  recorded loss 3.31%  KEPT
+  216.8 s  off-tree-r2-102-755-18  multi   1.1 s  teacher 0.001%  drift 0.000%  tolerance 0.50%  recorded loss 4.84%  KEPT
+  216.8 s  off-tree-r2-103-822-15  subgame   0.0 s  teacher 0.006%  drift 0.000%  tolerance 0.50%  recorded loss 0.00%
+  256.8 s  off-tree-r2-104-67-21  subgame  40.0 s  teacher 0.000%  drift 0.321%  tolerance 0.50%  recorded loss 3.41%  KEPT
+  257.0 s  off-tree-r2-105-6413-13  subgame   0.2 s  teacher 0.005%  drift 0.004%  tolerance 0.50%  recorded loss 11.85%  KEPT
+  257.6 s  limp-read-r2-101-141-14  subgame   0.6 s  teacher 0.008%  drift 0.016%  tolerance 0.50%  recorded loss 3.48%  KEPT
+  424.4 s  limp-read-r2-102-28-13  subgame 166.8 s  teacher 0.001%  drift 0.221%  tolerance 0.50%  recorded loss 1.53%  KEPT
+  424.4 s  limp-read-r2-103-1858-14  subgame   0.0 s  teacher 0.007%  drift 0.000%  tolerance 0.50%  recorded loss 33.90%  KEPT
+  464.1 s  limp-read-r2-104-144-12  subgame  39.7 s  teacher 0.001%  drift 0.258%  tolerance 0.50%  recorded loss 21.42%  KEPT
+  493.2 s  all-in-read-t2-101-150-11  subgame  29.1 s  teacher 0.005%  drift 0.110%  tolerance 0.50%  recorded loss 3.37%  KEPT
+  527.7 s  all-in-read-t2-102-2710-14  subgame  34.6 s  teacher 0.002%  drift 0.086%  tolerance 0.50%  recorded loss 12.57%  KEPT
+  579.1 s  all-in-read-t2-103-5008-10  subgame  51.4 s  teacher 0.006%  drift 0.090%  tolerance 0.50%  recorded loss 28.34%  KEPT
+  817.8 s  all-in-read-t2-104-496-12  subgame 238.6 s  teacher 0.011%  drift 0.021%  tolerance 0.50%  recorded loss 6.52%  KEPT
+  833.6 s  all-in-read-t2-105-1424-13  subgame  15.8 s  teacher 0.016%  drift 0.006%  tolerance 0.50%  recorded loss 43.54%  KEPT
+  842.2 s  all-in-read-t2-101-280-11  subgame   8.6 s  teacher 0.020%  drift 0.011%  tolerance 0.50%  recorded loss 51.07%  KEPT
+ 1995.1 s  off-tree-t2-101-213-12  subgame 1152.9 s  teacher 0.011%  drift 0.433%  tolerance 0.50%  recorded loss 0.83%  marginal
+ 2246.8 s  off-tree-t2-102-1387-14  subgame 251.7 s  teacher 0.007%  drift 0.097%  tolerance 0.50%  recorded loss 11.04%  KEPT
+ 2246.8 s  off-tree-t2-103-25-16  subgame   0.1 s  teacher 0.059%  drift 0.000%  tolerance 0.50%  recorded loss 0.00%
+ 2500.0 s  off-tree-t2-104-26-16  subgame 253.1 s  teacher 0.011%  drift 0.046%  tolerance 0.50%  recorded loss 0.75%  KEPT
+ 2500.0 s  off-tree-t2-105-539-12  subgame   0.0 s  teacher 0.033%  drift 0.000%  tolerance 0.50%  recorded loss 4.84%  KEPT
+ 2572.1 s  off-tree-t2-101-236-15  subgame  72.1 s  teacher 0.009%  drift 0.041%  tolerance 0.50%  recorded loss 1.21%  KEPT
+ 2593.3 s  off-tree-t2-102-1451-16  subgame  21.2 s  teacher 0.006%  drift 0.145%  tolerance 0.50%  recorded loss 29.14%  KEPT
+ 2593.3 s  off-tree-t2-103-166-13  subgame   0.1 s  teacher 0.045%  drift 0.000%  tolerance 0.50%  recorded loss 0.01%
+ 2969.6 s  off-tree-t2-104-67-18  subgame 376.2 s  teacher 0.010%  drift 0.163%  tolerance 0.50%  recorded loss 0.54%  marginal
+ 2969.6 s  off-tree-t2-105-5020-15  subgame   0.0 s  teacher 0.039%  drift 0.000%  tolerance 0.50%  recorded loss 1.18%  KEPT
+ 3018.2 s  limp-read-t2-101-141-12  subgame  48.6 s  teacher 0.012%  drift 1.585%  tolerance 0.50%  recorded loss 0.47%

@@ -1,0 +1,203 @@
+run 1: ES, 4 threads: 4000000 iterations, exploitability 1.06e-2, value -0.086820
+run 1: ES linear, 4 threads: 4000000 iterations, exploitability 1.19e-2, value -0.086647
+run 1: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.50e-2, value -0.087464
+run 1: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.71s
+run 2: ES, 4 threads: 4000000 iterations, exploitability 1.17e-2, value -0.086826
+run 2: ES linear, 4 threads: 4000000 iterations, exploitability 1.04e-2, value -0.087244
+run 2: ES linear pruning, 4 threads: 4000000 iterations, exploitability 2.02e-2, value -0.086952
+run 2: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.16s
+run 3: ES, 4 threads: 4000000 iterations, exploitability 1.02e-2, value -0.086860
+run 3: ES linear, 4 threads: 4000000 iterations, exploitability 1.19e-2, value -0.087271
+run 3: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.19e-2, value -0.087063
+run 3: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.22s
+run 4: ES, 4 threads: 4000000 iterations, exploitability 1.19e-2, value -0.087091
+run 4: ES linear, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.087298
+run 4: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.13e-2, value -0.087157
+run 4: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.14s
+run 5: ES, 4 threads: 4000000 iterations, exploitability 9.82e-3, value -0.087055
+run 5: ES linear, 4 threads: 4000000 iterations, exploitability 1.08e-2, value -0.086922
+run 5: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.29e-2, value -0.086883
+run 5: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.50s
+run 6: ES, 4 threads: 4000000 iterations, exploitability 9.93e-3, value -0.087072
+run 6: ES linear, 4 threads: 4000000 iterations, exploitability 1.05e-2, value -0.086663
+run 6: ES linear pruning, 4 threads: 4000000 iterations, exploitability 2.83e-2, value -0.087097
+run 6: thread 'four_threads_converge_on_leduc' (1471) panicked at crates/cfr/tests/parallel.rs:26:5:
+run 6: ES linear pruning, 4 threads: exploitability 0.02833709406323942
+run 6: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.67s
+run 7: ES, 4 threads: 4000000 iterations, exploitability 1.10e-2, value -0.086918
+run 7: ES linear, 4 threads: 4000000 iterations, exploitability 1.16e-2, value -0.086999
+run 7: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.56e-2, value -0.086947
+run 7: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.92s
+run 8: ES, 4 threads: 4000000 iterations, exploitability 1.12e-2, value -0.086920
+run 8: ES linear, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.086847
+run 8: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.27e-2, value -0.086882
+run 8: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.73s
+run 9: ES, 4 threads: 4000000 iterations, exploitability 1.05e-2, value -0.086671
+run 9: ES linear, 4 threads: 4000000 iterations, exploitability 1.04e-2, value -0.086721
+run 9: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.47e-2, value -0.086848
+run 9: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.39s
+run 10: ES, 4 threads: 4000000 iterations, exploitability 1.10e-2, value -0.086956
+run 10: ES linear, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.086834
+run 10: ES linear pruning, 4 threads: 4000000 iterations, exploitability 2.06e-2, value -0.086895
+run 10: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.12s
+run 11: ES, 4 threads: 4000000 iterations, exploitability 1.06e-2, value -0.086737
+run 11: ES linear, 4 threads: 4000000 iterations, exploitability 1.03e-2, value -0.086834
+run 11: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.26e-2, value -0.086791
+run 11: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.84s
+run 12: ES, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.086806
+run 12: ES linear, 4 threads: 4000000 iterations, exploitability 1.10e-2, value -0.086693
+run 12: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.26e-2, value -0.087077
+run 12: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.09s
+run 13: ES, 4 threads: 4000000 iterations, exploitability 1.05e-2, value -0.086989
+run 13: ES linear, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.086819
+run 13: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.51e-2, value -0.087173
+run 13: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.48s
+run 14: ES, 4 threads: 4000000 iterations, exploitability 1.11e-2, value -0.086859
+run 14: ES linear, 4 threads: 4000000 iterations, exploitability 9.71e-3, value -0.086837
+run 14: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.12e-2, value -0.086921
+run 14: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.95s
+run 15: ES, 4 threads: 4000000 iterations, exploitability 1.11e-2, value -0.086924
+run 15: ES linear, 4 threads: 4000000 iterations, exploitability 1.14e-2, value -0.086851
+run 15: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.18e-2, value -0.087096
+run 15: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.68s
+run 16: ES, 4 threads: 4000000 iterations, exploitability 9.58e-3, value -0.086910
+run 16: ES linear, 4 threads: 4000000 iterations, exploitability 1.06e-2, value -0.086710
+run 16: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.51e-2, value -0.087116
+run 16: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.87s
+run 17: ES, 4 threads: 4000000 iterations, exploitability 1.20e-2, value -0.087123
+run 17: ES linear, 4 threads: 4000000 iterations, exploitability 9.98e-3, value -0.087137
+run 17: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.71e-2, value -0.086765
+run 17: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.04s
+run 18: ES, 4 threads: 4000000 iterations, exploitability 1.02e-2, value -0.087069
+run 18: ES linear, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.087064
+run 18: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.42e-2, value -0.087372
+run 18: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.07s
+run 19: ES, 4 threads: 4000000 iterations, exploitability 1.11e-2, value -0.086784
+run 19: ES linear, 4 threads: 4000000 iterations, exploitability 1.26e-2, value -0.087007
+run 19: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.38e-2, value -0.087030
+run 19: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.33s
+run 20: ES, 4 threads: 4000000 iterations, exploitability 1.23e-2, value -0.086859
+run 20: ES linear, 4 threads: 4000000 iterations, exploitability 1.08e-2, value -0.087121
+run 20: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.18e-2, value -0.087250
+run 20: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.28s
+run 21: ES, 4 threads: 4000000 iterations, exploitability 1.27e-2, value -0.087061
+run 21: ES linear, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.087087
+run 21: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.24e-2, value -0.087136
+run 21: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.18s
+run 22: ES, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.087271
+run 22: ES linear, 4 threads: 4000000 iterations, exploitability 9.21e-3, value -0.087249
+run 22: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.47e-2, value -0.087241
+run 22: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.98s
+run 23: ES, 4 threads: 4000000 iterations, exploitability 1.11e-2, value -0.086861
+run 23: ES linear, 4 threads: 4000000 iterations, exploitability 1.06e-2, value -0.086960
+run 23: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.08e-2, value -0.087228
+run 23: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.14s
+run 24: ES, 4 threads: 4000000 iterations, exploitability 1.05e-2, value -0.086737
+run 24: ES linear, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.087271
+run 24: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.17e-2, value -0.087326
+run 24: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.28s
+run 25: ES, 4 threads: 4000000 iterations, exploitability 1.16e-2, value -0.086949
+run 25: ES linear, 4 threads: 4000000 iterations, exploitability 1.04e-2, value -0.087375
+run 25: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.63e-2, value -0.086801
+run 25: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.21s
+run 26: ES, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.086644
+run 26: ES linear, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.086811
+run 26: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.30e-2, value -0.086868
+run 26: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.30s
+run 27: ES, 4 threads: 4000000 iterations, exploitability 1.10e-2, value -0.087013
+run 27: ES linear, 4 threads: 4000000 iterations, exploitability 1.06e-2, value -0.086977
+run 27: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.43e-2, value -0.086931
+run 27: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.25s
+run 28: ES, 4 threads: 4000000 iterations, exploitability 1.14e-2, value -0.086677
+run 28: ES linear, 4 threads: 4000000 iterations, exploitability 1.03e-2, value -0.087322
+run 28: ES linear pruning, 4 threads: 4000000 iterations, exploitability 9.95e-3, value -0.086588
+run 28: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.06s
+run 29: ES, 4 threads: 4000000 iterations, exploitability 1.10e-2, value -0.086473
+run 29: ES linear, 4 threads: 4000000 iterations, exploitability 1.20e-2, value -0.086991
+run 29: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.22e-2, value -0.087013
+run 29: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.96s
+run 30: ES, 4 threads: 4000000 iterations, exploitability 9.41e-3, value -0.086929
+run 30: ES linear, 4 threads: 4000000 iterations, exploitability 1.01e-2, value -0.086957
+run 30: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.42e-2, value -0.087179
+run 30: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.89s
+run 31: ES, 4 threads: 4000000 iterations, exploitability 1.13e-2, value -0.087244
+run 31: ES linear, 4 threads: 4000000 iterations, exploitability 9.93e-3, value -0.086936
+run 31: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.73e-2, value -0.086591
+run 31: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.46s
+run 32: ES, 4 threads: 4000000 iterations, exploitability 8.94e-3, value -0.086972
+run 32: ES linear, 4 threads: 4000000 iterations, exploitability 9.94e-3, value -0.086930
+run 32: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.31e-2, value -0.086915
+run 32: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.46s
+run 33: ES, 4 threads: 4000000 iterations, exploitability 1.08e-2, value -0.086813
+run 33: ES linear, 4 threads: 4000000 iterations, exploitability 1.31e-2, value -0.087165
+run 33: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.53e-2, value -0.087252
+run 33: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.97s
+run 34: ES, 4 threads: 4000000 iterations, exploitability 1.16e-2, value -0.086531
+run 34: ES linear, 4 threads: 4000000 iterations, exploitability 1.18e-2, value -0.087111
+run 34: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.05e-2, value -0.086752
+run 34: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.11s
+run 35: ES, 4 threads: 4000000 iterations, exploitability 1.03e-2, value -0.086727
+run 35: ES linear, 4 threads: 4000000 iterations, exploitability 1.15e-2, value -0.087082
+run 35: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.51e-2, value -0.087301
+run 35: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.34s
+run 36: ES, 4 threads: 4000000 iterations, exploitability 9.96e-3, value -0.087029
+run 36: ES linear, 4 threads: 4000000 iterations, exploitability 1.03e-2, value -0.086863
+run 36: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.33e-2, value -0.087188
+run 36: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.95s
+run 37: ES, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.086750
+run 37: ES linear, 4 threads: 4000000 iterations, exploitability 9.31e-3, value -0.087069
+run 37: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.33e-2, value -0.086917
+run 37: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.44s
+run 38: ES, 4 threads: 4000000 iterations, exploitability 9.97e-3, value -0.086996
+run 38: ES linear, 4 threads: 4000000 iterations, exploitability 9.19e-3, value -0.087017
+run 38: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.75e-2, value -0.087067
+run 38: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.53s
+run 39: ES, 4 threads: 4000000 iterations, exploitability 1.02e-2, value -0.087163
+run 39: ES linear, 4 threads: 4000000 iterations, exploitability 9.72e-3, value -0.086847
+run 39: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.43e-2, value -0.087006
+run 39: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.22s
+run 40: ES, 4 threads: 4000000 iterations, exploitability 9.84e-3, value -0.087122
+run 40: ES linear, 4 threads: 4000000 iterations, exploitability 1.04e-2, value -0.087130
+run 40: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.13e-2, value -0.086746
+run 40: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.98s
+run 41: ES, 4 threads: 4000000 iterations, exploitability 9.71e-3, value -0.086962
+run 41: ES linear, 4 threads: 4000000 iterations, exploitability 1.04e-2, value -0.087057
+run 41: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.04e-2, value -0.086762
+run 41: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.87s
+run 42: ES, 4 threads: 4000000 iterations, exploitability 9.36e-3, value -0.086832
+run 42: ES linear, 4 threads: 4000000 iterations, exploitability 1.14e-2, value -0.086915
+run 42: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.90e-2, value -0.086948
+run 42: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.41s
+run 43: ES, 4 threads: 4000000 iterations, exploitability 1.15e-2, value -0.087237
+run 43: ES linear, 4 threads: 4000000 iterations, exploitability 9.94e-3, value -0.087081
+run 43: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.63e-2, value -0.087367
+run 43: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.05s
+run 44: ES, 4 threads: 4000000 iterations, exploitability 9.82e-3, value -0.087107
+run 44: ES linear, 4 threads: 4000000 iterations, exploitability 1.08e-2, value -0.086999
+run 44: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.80e-2, value -0.087045
+run 44: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.14s
+run 45: ES, 4 threads: 4000000 iterations, exploitability 1.03e-2, value -0.087039
+run 45: ES linear, 4 threads: 4000000 iterations, exploitability 1.09e-2, value -0.087273
+run 45: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.69e-2, value -0.086865
+run 45: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.81s
+run 46: ES, 4 threads: 4000000 iterations, exploitability 1.23e-2, value -0.087182
+run 46: ES linear, 4 threads: 4000000 iterations, exploitability 1.07e-2, value -0.087215
+run 46: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.38e-2, value -0.087499
+run 46: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 14.31s
+run 47: ES, 4 threads: 4000000 iterations, exploitability 1.06e-2, value -0.087099
+run 47: ES linear, 4 threads: 4000000 iterations, exploitability 1.25e-2, value -0.087062
+run 47: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.60e-2, value -0.086990
+run 47: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.24s
+run 48: ES, 4 threads: 4000000 iterations, exploitability 9.33e-3, value -0.087163
+run 48: ES linear, 4 threads: 4000000 iterations, exploitability 9.90e-3, value -0.086847
+run 48: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.24e-2, value -0.087455
+run 48: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.12s
+run 49: ES, 4 threads: 4000000 iterations, exploitability 1.16e-2, value -0.086905
+run 49: ES linear, 4 threads: 4000000 iterations, exploitability 1.03e-2, value -0.086951
+run 49: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.16e-2, value -0.086931
+run 49: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 13.01s
+run 50: ES, 4 threads: 4000000 iterations, exploitability 9.94e-3, value -0.086652
+run 50: ES linear, 4 threads: 4000000 iterations, exploitability 9.87e-3, value -0.087126
+run 50: ES linear pruning, 4 threads: 4000000 iterations, exploitability 1.23e-2, value -0.086996
+run 50: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 12.90s
+done

@@ -1,5 +1,6 @@
-//! Decision latency: the harness behind the roadmap's latency objective
-//! (`docs/research/README.md`, "Decision latency", Kevin, 2 Dec 2026).
+//! Decision latency: the harness that measures decision speed, which is reported for every
+//! major engine version and never a gate (Kevin, 3 Dec 2026; `docs/research/README.md`,
+//! "Decision speed"; `docs/research/ROADMAP.md` 2.12).
 //!
 //! - [`DecisionSet`]: decisions saved to a file (the deal's seed and the actions before
 //!   them), so every agent and every load condition is timed on exactly the same states.

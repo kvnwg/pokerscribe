@@ -29,7 +29,7 @@ use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 
 use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
-use cfr::{Game, Mccfr};
+use cfr::{DenseGroup, DenseLayout, Game, Mccfr};
 use memmap2::Advice;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -200,6 +200,11 @@ pub trait FileGame: Game {
     fn game_info(&self) -> GameInfo;
     /// Where each decision point's block starts.
     fn layout(&self) -> Layout;
+    /// Pluribus's memory layout for training ([`crate::dense`]): a group per decision point,
+    /// a member per bucket, strategy sums kept everywhere. `None` where a game has none.
+    fn dense_layout(&self) -> Option<DenseLayout> {
+        None
+    }
 }
 
 impl<B: Bucketer> FileGame for AbstractGame<B> {
@@ -217,6 +222,19 @@ impl<B: Bucketer> FileGame for TableGame<B> {
     }
     fn layout(&self) -> Layout {
         Layout::of_table(self)
+    }
+    fn dense_layout(&self) -> Option<DenseLayout> {
+        let tree = self.tree();
+        let buckets = self.buckets();
+        Some(DenseLayout::new((0..tree.len() as u32).map(|id| {
+            let node = tree.node(id);
+            DenseGroup {
+                sets: buckets[node.street.index()],
+                actions: node.num_actions(),
+                player: node.player as usize,
+                average: true,
+            }
+        })))
     }
 }
 
@@ -249,6 +267,13 @@ pub struct Header {
     /// before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub post: Option<crate::post::PostProcess>,
+    /// Files of the dense layout's first version only (the snapshot mean, dropped on 2 Dec
+    /// 2026, [`crate::spec::DenseSettings`]): after the flop such a file held the average of
+    /// the snapshots of the current strategy taken at these iterations, or the current
+    /// strategy at `iterations` when the list is empty. Read so those files load; never
+    /// written, so every file holds the average everywhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshots: Option<Vec<u64>>,
 }
 
 /// Where each decision point's block starts.
@@ -451,7 +476,9 @@ pub struct Export {
 
 impl StrategyFile {
     /// The average strategy of a trained solver. Information sets that have regrets but
-    /// no strategy sums get their current strategy (regret matching) instead.
+    /// no strategy sums get their current strategy (regret matching) instead (sets reached
+    /// only while their own player was traversing). With Pluribus's memory layout
+    /// ([`crate::dense`]) the solver keeps the same numbers, so the file is the same.
     ///
     /// The solver is read one information set at a time (`Mccfr::for_each_set_in`, its parts
     /// on every core), so this needs the file and the weights on top of the solver's own
@@ -513,12 +540,12 @@ impl StrategyFile {
                              dense layout needs buckets numbered from 0",
                             layout.street(node)
                         );
-                        assert_eq!(sums.len(), layout.actions(node));
+                        assert!(sums.is_empty() || sums.len() == layout.actions(node));
                         let weight: f64 = sums.iter().sum();
                         weights[(first[node as usize] + bucket) as usize]
                             .store(weight.to_bits(), Ordering::Relaxed);
                         out.clear();
-                        out.resize(sums.len(), 0u16);
+                        out.resize(regrets.len(), 0u16);
                         if weight > 0.0 {
                             quantize(sums, &mut out);
                         } else {
@@ -554,6 +581,7 @@ impl StrategyFile {
             iterations: cfr::Solver::iterations(solver),
             train_seconds,
             post: None,
+            snapshots: None,
         };
         Export {
             file: StrategyFile { header, probs },

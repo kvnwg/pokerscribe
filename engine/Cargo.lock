@@ -71,6 +71,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "bank"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "arena",
+ "blueprint",
+ "eval",
+ "lbr",
+ "lbr6",
+ "nlhe",
+ "rayon",
+ "search",
+ "serde",
+ "serde_json",
+ "subgame",
+]
+
+[[package]]
 name = "blueprint"
 version = "0.1.0"
 dependencies = [
@@ -345,6 +363,22 @@ dependencies = [
  "eval",
  "nlhe",
  "rayon",
+]
+
+[[package]]
+name = "lbr6"
+version = "0.1.0"
+dependencies = [
+ "abstract_game",
+ "abstraction",
+ "arena",
+ "blueprint",
+ "eval",
+ "format",
+ "lbr",
+ "nlhe",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -641,6 +675,7 @@ dependencies = [
  "eval",
  "format",
  "lbr",
+ "lbr6",
  "memmap2",
  "nlhe",
  "rayon",

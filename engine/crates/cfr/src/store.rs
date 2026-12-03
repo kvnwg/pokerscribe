@@ -42,6 +42,20 @@ fn segment_len(k: usize) -> usize {
     1usize << (k as u32 + BASE_BITS)
 }
 
+/// The first slot at or after `at` from which `n` slots lie inside one segment: where a
+/// block of `n` slots laid out after `at` starts (the groups of [`crate::DenseLayout`]).
+pub(crate) fn fit(at: usize, n: usize) -> usize {
+    let mut at = at;
+    loop {
+        let (k, i) = locate(at);
+        assert!(k + 1 < SEGMENTS, "more slots than the arrays can hold");
+        if i + n <= segment_len(k) {
+            return at;
+        }
+        at = segment_start(k + 1);
+    }
+}
+
 /// A cell that is all zero bits when new, so a segment can come straight
 /// from the allocator's zeroed pages.
 pub(crate) trait Cell: Sized + Send + Sync {
@@ -200,7 +214,8 @@ impl<T: Cell> Segments<T> {
     }
 
     /// The opposite of [`Segments::dump`]: allocates what `used` cells need
-    /// and fills them from `read`, which must fill each buffer it is given.
+    /// and fills them from `read`, which must fill each buffer it is given. The cells must
+    /// be new (all zero), as a solver being loaded has them.
     pub fn load(
         &mut self,
         used: usize,
@@ -221,6 +236,12 @@ impl<T: Cell> Segments<T> {
             for part in cells[..len].chunks_mut(RAW_CHUNK) {
                 let bytes = &mut buffer[..part.len() * T::BYTES];
                 read(bytes)?;
+                // The cells are new, so zeros are there already. Not writing them leaves the
+                // pages of slots no information set has used untouched, taking no memory
+                // (the dense layout's sets never reached).
+                if bytes.iter().all(|&b| b == 0) {
+                    continue;
+                }
                 for (cell, raw) in part.iter_mut().zip(bytes.chunks_exact(T::BYTES)) {
                     cell.set(raw);
                 }
@@ -472,20 +493,76 @@ impl Regrets {
         }
     }
 
+    /// [`Regrets::update`] with each explored action's update multiplied by `weights[i]`
+    /// (importance-weighted pruning). A weight of 1 gives the bits `update` gives.
+    #[inline]
+    pub fn update_weighted(
+        &self,
+        offset: usize,
+        values: &[f64],
+        value: f64,
+        explored: &[bool],
+        weights: &[f64],
+    ) {
+        match self {
+            Regrets::F64 { cells, floor } => {
+                let cells = cells.slice(offset, values.len());
+                for (((cell, &u), &seen), &k) in cells.iter().zip(values).zip(explored).zip(weights)
+                {
+                    if !seen {
+                        continue;
+                    }
+                    let mut r = f64::from_bits(cell.load(Ordering::Relaxed)) + (u - value) * k;
+                    if let Some(floor) = *floor {
+                        if r < floor {
+                            r = floor;
+                        }
+                    }
+                    cell.store(r.to_bits(), Ordering::Relaxed);
+                }
+            }
+            Regrets::I32 {
+                cells,
+                scale,
+                floor,
+            } => {
+                let cells = cells.slice(offset, values.len());
+                for (((cell, &u), &seen), &k) in cells.iter().zip(values).zip(explored).zip(weights)
+                {
+                    if !seen {
+                        continue;
+                    }
+                    let step = ((u - value) * k * scale).round() as i64;
+                    let r = (cell.load(Ordering::Relaxed) as i64).saturating_add(step);
+                    cell.store(
+                        r.clamp(*floor as i64, i32::MAX as i64) as i32,
+                        Ordering::Relaxed,
+                    );
+                }
+            }
+        }
+    }
+
     /// Multiplies every regret below `used` by `factor`. Needs the solver to
-    /// itself: no traversal may be running.
+    /// itself: no traversal may be running. A zero stays zero and is not written, so the
+    /// pages of slots never used stay untouched (the dense layout); `factor` is in 0 to 1,
+    /// so a written zero would have been the same bits.
     pub fn scale_all(&mut self, used: usize, factor: f64) {
         match self {
             Regrets::F64 { cells, .. } => cells.for_each_mut(used, |segment| {
                 for c in segment {
                     let x = c.get_mut();
-                    *x = (f64::from_bits(*x) * factor).to_bits();
+                    if *x != 0 {
+                        *x = (f64::from_bits(*x) * factor).to_bits();
+                    }
                 }
             }),
             Regrets::I32 { cells, .. } => cells.for_each_mut(used, |segment| {
                 for c in segment {
                     let x = c.get_mut();
-                    *x = (*x as f64 * factor).round() as i32;
+                    if *x != 0 {
+                        *x = (*x as f64 * factor).round() as i32;
+                    }
                 }
             }),
         }
@@ -564,11 +641,14 @@ impl Sums {
         f64::from_bits(self.0.slice(slot, 1)[0].load(Ordering::Relaxed))
     }
 
+    /// As [`Regrets::scale_all`]: zeros are left unwritten.
     pub fn scale_all(&mut self, used: usize, factor: f64) {
         self.0.for_each_mut(used, |segment| {
             for c in segment {
                 let x = c.get_mut();
-                *x = (f64::from_bits(*x) * factor).to_bits();
+                if *x != 0 {
+                    *x = (f64::from_bits(*x) * factor).to_bits();
+                }
             }
         });
     }

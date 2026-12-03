@@ -1,0 +1,34 @@
+{
+ "spec": {
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-lean",
+  "abstraction": "/opt/pscloud/bundle/files/k200",
+  "training": {
+   "seed": 1,
+   "threads": 64,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "linear": [
+    7000000,
+    280000000
+   ],
+   "pruning": {
+    "warmup": 140000000,
+    "threshold": -3000000.0,
+    "probability": 0.95
+   },
+   "dense": {
+    "first_snapshot": 64000000,
+    "snapshot_every": 64000000
+   }
+  }
+ },
+ "until": 1024000000,
+ "every_minutes": 45,
+ "strategies": {
+  "first": 16000000,
+  "factor": 2
+ },
+ "huge_pages": true
+}

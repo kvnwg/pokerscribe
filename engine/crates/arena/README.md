@@ -504,11 +504,12 @@ checks; `docs/research/runs/variance/README.md`).
 
 ## Latency
 
-The harness for the roadmap's latency objective (`docs/research/README.md`, "Decision
-latency", Kevin, 2 Dec 2026): every promoted agent returns a legal action within 10 s of being
-handed a complete state, judged on 16 threads of the c4a-highcpu-64 under condition D, with
-the stress conditions as diagnostics. Built and checked at $0 (2 Dec 2026); nothing in it has
-run on the reference machine yet.
+The harness that measures decision speed (`docs/research/README.md`, "Decision speed";
+`docs/research/ROADMAP.md` 2.12). Decision speed is reported for every major engine version,
+never a gate (Kevin, 3 Dec 2026): p50, p95, p99 and worst case, with fallbacks and deadline
+violations against the guard time the measurement used. The guard time is a setting, not a
+limit the agent must meet; deployment limits come with the roadmap's L5. Built and checked at
+$0 (2 Dec 2026); nothing in it has run on the reference machine yet (that needs Kevin's cap).
 
 - `latency::Guarded` puts any `Player` behind a deadline. The agent decides on a thread of its
   own; if it hasn't answered by the guard time (the deadline less a margin, 500 ms by

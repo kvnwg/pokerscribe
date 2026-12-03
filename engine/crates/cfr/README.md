@@ -19,12 +19,18 @@ Pluribus). The crate has no dependencies. The test games live next to it in `../
   - `.pruning(warmup, threshold, probability)`: Pluribus-style negative-regret pruning (external
     sampling only). After `warmup` iterations, a traversal is pruned with probability
     `probability`, and it skips the traverser's actions whose regret is below `threshold`,
-    except actions that end the game and nodes the game marks exempt.
+    except actions that end the game and nodes the game marks exempt. Plain pruning is biased:
+    see "Pruning" below.
+  - `.importance_weighted()` after `.pruning(..)`: unpruned traversals weight the regret updates
+    that pruned ones skip by 1 / (1 - probability), so pruning is unbiased. Off by default.
   - `.regret_floor(x)`: regrets never go below `x` (Pluribus used -310 million).
   - `.threads(n)`: external sampling on `n` threads that share the tables without locks, as
     Pluribus ran it. One thread (the default) is deterministic. See "Threads" below.
   - `.compact(scale)`: regrets as 32-bit integers with a floor in place of 64-bit floats. See
     "Integer regrets" below.
+- Batched Monte Carlo CFR (`BatchedMccfr`, `src/batched.rs`, Phase 8b), configured with
+  `BatchConfig`: external sampling with linear weighting, the same run bit for bit on any
+  number of threads. See "Batched MCCFR" below.
 - Checkpoints (`src/checkpoint.rs`, `src/signal.rs`): `Mccfr::save`, `Mccfr::resume`, and
   `Mccfr::train`, which runs with a save every N minutes, at the end, and on SIGTERM. See
   "Checkpoints" below.
@@ -189,10 +195,75 @@ on exploitability and 5e-2 on the value; one thread is at about 1.05e-2 after th
 |---|---:|---:|
 | ES-MCCFR | 1.30e-2 | -0.087267 |
 | ES, linear to 400,000 | 1.10e-2 | -0.087053 |
-| ES, linear, pruning | 1.11e-2 | -0.086784 |
+| ES, linear, importance-weighted pruning | 1.00e-2 | -0.087012 |
 | ES, integer regrets | 1.11e-2 | -0.087093 |
 
-These are single runs and change a little every time, because the threads' timing does.
+These are single runs and change a little every time, because the threads' timing does. With
+plain pruning the same run ended above the bound about once in 50; with importance weighting the
+largest of 200 runs was 1.55e-2 ("Pruning" below).
+
+## Batched MCCFR
+
+`BatchedMccfr` (Phase 8b's multiway search, `search::multi`) is external sampling whose run
+depends only on the game, the seed and the batch size, never on the threads or their timing:
+
+- Iterations run in batches of `BatchConfig::batch` (64 by default). Every iteration of a batch
+  reads the regrets as they were when the batch started and lists its own changes; at the
+  batch's end the lists are added in iteration order, and information sets met for the first
+  time join the table in that order. Iteration `t` draws from its own generator, made from the
+  seed and `t`. A batch's iterations are handed out in chunks to `BatchConfig::threads`
+  threads, kept for the whole run; each thread then applies the changes of the information
+  sets it owns, in iteration order, so every sum gets the same additions in the same order as
+  on one thread (`tests/batched.rs` checks runs against S3a's to the bit on 1, 2, 3 and 8).
+- One iteration is one traversal per player, as in `Mccfr`; the average strategy is "simple"
+  (at the other players' decisions). A game of one player (the multiway search's spots where
+  every other seat is all in) has no other traverser, so its player accumulates its own
+  average at its own decisions, weighted by its own reach (before 2 Dec 2026 it stayed
+  uniform; `tests/batched.rs` works a case out by hand). Weights: iteration `t` adds with `min(t, until)`
+  (`linear_until`: Linear CFR to `until`, then flat, as Pluribus stopped discounting; `None`
+  flat throughout; the default is linear throughout). No pruning.
+- `current(key)` and `average(key)` read one information set (uniform where never met).
+- `run_batches_while(iterations, go_on)` asks `go_on` before each batch, with the game, the
+  iterations and the nodes touched so far; `false` ends the run there. The threads wait
+  between batches, so a stopped run is the same to the bit as a run of the iterations it
+  reached (`search::multi`'s work cap and clock guard, Phase 8b's 10 s limit).
+
+The price is a lag: an iteration doesn't see the rest of its batch. It is at its worst where
+every information set is met at every iteration (`cargo run --release -p cfr --example batched`,
+seeds 1 to 5, linear to 10^5):
+
+| 2-player Kuhn, 2M iterations, exploitability | Seeds 1 to 5 | Median |
+|---|---|---:|
+| Batches of 1 | 5.9e-4, 8.8e-4, 5.6e-4, 5.4e-4, 7.4e-4 | 5.9e-4 |
+| Batches of 64 | 1.6e-3, 1.3e-3, 1.2e-3, 1.5e-3, 1.7e-3 | 1.5e-3 |
+| Plain external sampling (`Mccfr`) | 3.0e-4, 5.1e-4, 6.5e-4, 5.1e-4, 7.8e-4 | 5.1e-4 |
+
+| 3-player Kuhn, 16M iterations, NashConv | Seeds 11 to 15 | Median |
+|---|---|---:|
+| Batches of 1 | 1.9e-3, 1.2e-3, 2.7e-4, 1.0e-3, 9.2e-4 | 1.0e-3 |
+| Batches of 8 | 1.2e-3, 5.5e-4, 6.0e-4, 1.3e-3, 2.8e-3 | 1.2e-3 |
+| Batches of 64 | 1.4e-3, 2.6e-3, 1.2e-3, 7.2e-4, 1.3e-3 | 1.3e-3 |
+| Plain external sampling | 6.8e-4, 5.2e-4, 1.2e-3, 2.4e-3, 6.1e-4 | 6.8e-4 |
+
+- On 2-player Kuhn batches of 64 cost about 2.5 times the exploitability at the same
+  iterations; batches of one match plain external sampling (`tests/batched.rs` holds them to
+  plain's own bar, under 1e-3 after 2M). On Leduc (936 information sets), 4 threads in
+  batches of 64 are at 1.69e-2 after 2M iterations, plain at 1.44e-2.
+- On 3-player Kuhn every variant sits at external sampling's noise floor, about 3e-4 to 3e-3
+  from seed to seed at 16M iterations, with or without batches. Linear weighting throughout
+  (the default) gave 3.3e-4, 7.9e-4 and 2.8e-3 at 64M (seeds 1 to 3). Under 1e-3 is not
+  reached on every seed by any of them.
+- In a search subgame an information set is a (decision, hand) pair, met far more rarely
+  than every iteration, so a batch's lag is a small fraction of its visits. Phase 8b's Q1
+  check (two-player river spots against `subgame`) measures it where it matters.
+- **Speed** (S3e, this 4-core session): on Leduc, 405,000 iterations/s on 1 thread and
+  1,279,000 on 4 in batches of 1,024 (768,000 in batches of 64), against S3a's 293,000 and
+  513,000 (244,000). On a three-way river (R1 menu, 200 hands a player, pot 900 at 100bb,
+  `docs/research/runs/phase8b/river_rate.md`), 1,048,576 iterations in batches of 1,024 take
+  8.5 to 9.5 s on 1 thread, 5.4 s on 2 and 2.8 to 3.1 s on 4 (2.7 s in batches of 4,096),
+  about 3.1 times one thread. What is left: a thread's walk is about a fifth slower than
+  alone (it reads the sums the other threads just wrote), and the threads meet four times a
+  batch. Phase 8b's bench (S7) measures 16 threads.
 
 ## Integer regrets
 
@@ -229,12 +300,129 @@ Memory in use for each information set (`Mccfr::memory()`):
 - Integer regrets save 15% in total here, because the strategy sums are now the bigger half.
   That is the next thing to shrink.
 
+## The dense layout (Pluribus's, Phase 8b)
+
+`Mccfr::dense(game, cfg, layout)` finds each information set by arithmetic on its key instead
+of through the index, and keeps strategy sums only where the game asks for them
+(`src/dense.rs`; ROADMAP 4.1 item 4). A game whose information sets come in groups of one shape
+numbers its keys `member * groups + group`, and a `DenseLayout` lists the groups in order
+(`DenseGroup`: how many sets, their actions, the player, whether to keep the average). Both
+abstract games number their keys this way: a decision point is a group, a bucket of its street
+a member. `blueprint` builds a table game's layout with the average kept everywhere, so a
+table run on it is the index run (`blueprint::dense`; its first version kept the average
+preflop only, as Pluribus did, and averaged snapshots after the flop: dropped on 2 Dec 2026,
+it failed BR6). It is an efficiency change, never a strength claim.
+
+- **Memory:** 4 bytes a regret slot with integer regrets (8 with floats), 8 a strategy sum
+  slot where sums are kept, and a 24-byte record a group. No index. The arrays are the
+  store's segments, all of them allocated zeroed when the solver is made: pages never written
+  take no memory, so the sets play never reaches cost address space only. A group never
+  straddles two segments (`store::fit`); the slots skipped are zeros. `Mccfr::memory()`
+  reports the layout's totals; `reserve` doesn't apply.
+- **The same run where the algorithm is the same:** on one thread every regret, every kept
+  strategy sum, every generator draw and every counter is the index run's, bit for bit
+  (`tests/dense.rs`: Leduc under four settings, floats and integers, linear weighting,
+  pruning and a floor, with the average kept everywhere and on the first round only). A set
+  that keeps no sums has none, and its average is its current strategy (`average_policy`;
+  `for_each_set_in` passes it empty sums).
+- **What the read-outs list:** the layout can't tell a set whose numbers are all zero from one
+  never reached, so `for_each_set_in` visits the sets with a number that isn't zero. The index
+  lists every set reached; the difference is sets whose numbers are all still zero.
+- **Checkpoints** are version 2: the layout's fingerprint, then the whole regret and sum arrays
+  front to back, then the checksum (version 1, the index's, is unchanged). Loading skips
+  blocks that are all zeros, so a resume leaves the pages of unreached sets unwritten too. A
+  dense checkpoint is refused by `Mccfr::resume`, an index one by `Mccfr::resume_dense`, and
+  one of another layout by both. A dense run resumes bit for bit, to the checkpoint's last
+  byte (`tests/dense.rs`).
+- **No hidden writes:** `tests/dense_memory.rs` adds 16 million sets that play never reaches
+  (384 MB of integer regrets and sums if written, 512 MB with floats) and reads the process's
+  resident memory after training, a save, a resume and linear weighting's discounts: at most
+  160 MB more (measured: 0.2 to 17 MB with integers, 64 MB with floats, which is the C
+  library raising its allocation threshold after a large free). Each of four mutations that
+  writes the unreached arrays (training, discounting, saving or loading all of it) adds 262
+  to 787 MB and fails it.
+- **Threads** share the arrays as they share the index's: Leduc on 4 threads converges as the
+  index run does (`tests/dense.rs`).
+
+## Pruning
+
+`.pruning(warmup, threshold, probability)` is Pluribus's negative-regret pruning: after
+`warmup` iterations, a traversal is pruned with probability `probability`, and it skips the
+traverser's actions whose regret is below `threshold` (except actions that end the game, and
+nodes the game marks exempt). Strategy sums are added in every traversal, pruned or not.
+
+**Plain pruning is biased, and in Leduc it freezes actions the equilibrium plays** (Phase 8b;
+`docs/research/runs/phase8b/cfr_pruning/RESULT.md`).
+- An action below the threshold has its regret updated only in the unpruned traversals, a
+  twentieth of them at 0.95. Once there, its regret recovers twenty times slower than it would
+  without pruning, and the average plays it too little while the opponent adapts to its absence.
+- In Leduc, -10,000 lies inside the regret noise of actions the equilibrium plays. Without
+  pruning, such regrets go down to about -20,800 by 4 million iterations and come back on their
+  own. The noise grows like the square root of the iteration count, so more iterations make it
+  worse, not better.
+- Where plain pruning ends far above the rest, most of the best response's gain sits in one
+  information set: a jack that checked and faces a raise in round 1 (65% of player 0's gain on
+  seed 53). The average folds 95% there, the best response calls, and the call's regret is at
+  -10,214, skipped in 44% of the set's visits after the warm-up.
+- Stale averages are not the cause: averaging the same regret paths four other ways fixed no
+  such seed.
+- Leduc has nothing safe to prune: its clearly dominated prunable actions (a king checking
+  behind) lose about as fast as the in-support ones wander (about -50,000 at 4 million
+  iterations), so no threshold, fixed or scaled with t or sqrt(t), separates them at these
+  lengths.
+
+**`.importance_weighted()` removes the bias.** In an unpruned traversal after the warm-up, the
+regret update of each action a pruned traversal would have skipped is multiplied by
+1 / (1 - probability), and so is every regret update of the traverser below it. One draw decides
+the whole traversal, so the factor applies once however many such actions lie on the path. The
+expected update of every regret is then the unpruned one. Strategy sums are added as before.
+It costs no extra traversal work. Off (the default), a run is the plain one bit for bit
+(`tests/golden.rs`, `tests/pruning.rs`). Checkpoints record it (pruning 2); an older build
+refuses such a checkpoint.
+
+Leduc under the four-thread test's settings (linear to 400,000 in steps of 20,000; pruning from
+100,000 at -10,000 with probability 0.95; 4 million iterations), one thread, seeds 1 to 200, each
+seed under all three (`cargo run --release -p cfr --example pruning`):
+
+| Pruning | Mean | sd | Max | Over 2.5e-2 | Over 1.8e-2 | Fewest pruned actions |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 1.073e-2 | 0.81e-3 | 1.326e-2 | 0 | 0 | 0 |
+| Plain | 1.454e-2 | 3.91e-3 | 3.961e-2 | 6 | 23 | 522,183 |
+| Importance-weighted | 1.113e-2 | 1.10e-3 | 1.503e-2 | 0 | 0 | 314,777 |
+
+- Paired by seed (standard errors): plain minus importance-weighted +3.41e-3 ± 0.28e-3;
+  importance-weighted minus none +0.40e-3 ± 0.10e-3, the price of the extra variance on the
+  actions below the line; plain minus none +3.81e-3 ± 0.28e-3.
+- The six seeds where plain pruning ends above 2.5e-2 (53, 103, 110, 127, 144 and 179, at
+  2.50e-2 to 3.96e-2) end at 1.13e-2 to 1.24e-2 with importance weighting.
+- On 4 threads (the test's own run, seed 1, so only the threads' timing differs), 200 runs with
+  importance weighting: mean 1.141e-2, sd 1.27e-3, max 1.550e-2, none above 1.8e-2, at least
+  433,070 actions pruned in each. Plain pruning in the same run, earlier: 50 runs, max 2.83e-2,
+  one above the bound.
+- Every value is within 0.0021 of Leduc's -0.085606. A run takes the same time on one core
+  with no pruning, plain or importance-weighted (8 to 9 s): pruning saves nothing in Leduc.
+
+What the tests hold:
+- `tests/parallel.rs`: the four-thread run, importance-weighted, under 2.5e-2, with the value,
+  the pruned share and pruned actions > 0.
+- `tests/pruning.rs`, one thread:
+  - plain pruning on seed 1 (1.44e-2): a regression check on one seed, not proof that -10,000
+    is safe;
+  - importance weighting on seeds 53 and 110, where plain pruning ends at 2.50e-2 and 3.96e-2;
+  - the weight counted once a traversal, on a one-player ladder with one pruned action under
+    another (the squared weight fails it);
+  - the option off by default, and the plain run bit for bit wherever it boosts nothing.
+- `tests/kuhn2.rs`: plain pruning converges on Kuhn (8 million iterations) and skips work.
+
+No test here shows that a fixed threshold is safe. The blueprint trainer (`blueprint`) builds
+this solver with plain pruning; importance weighting for a table run is Kevin's decision.
+
 ## Next steps for Phase 6
 
 - Run `--example scale` on the rented machine: the thread table above stops at 4 cores.
-- Smaller strategy sums. Pluribus kept the average strategy only for the first betting round
-  and took snapshots of the current strategy for the others. That, or 32-bit sums, would bring
-  a slot from 12 bytes to 8 or less.
+- Smaller strategy sums: 32-bit sums would bring a slot from 12 bytes to 8, for the index and
+  the dense layout (which keeps every sum since 2 Dec 2026: sums preflop only, with snapshots
+  after the flop, failed BR6).
 - If the blueprint outgrows what the disk can take in 25 seconds, write the checkpoint from
   several threads into several files, or save only what changed.
 - NUMA: on a two-socket machine the arrays should be spread over both sockets' memory.
@@ -335,7 +523,9 @@ Full-width CFR on 3-player Kuhn: 1.2e-4 after 10,000 iterations, DCFR 1.3e-8.
 - Pruning saves little on these games: they have few clearly bad actions with subtrees behind
   them, Leduc's second round is exempt, and an aggressive threshold (-1 or -1000 on Kuhn) slows
   convergence per iteration. It is there for big trees, where Pluribus reported large speedups.
-  Choose the threshold relative to the regret scale of the game.
+  Choose the threshold relative to the regret scale of the game, below the regret noise of
+  every action the equilibrium plays: plain pruning freezes such actions otherwise, and the
+  noise grows with the run ("Pruning" above).
 - Exploitability here is exact. Evaluation walks the full tree, so it is limited to games of
   roughly Leduc's size; bigger games will need sampled or abstracted best responses.
 
@@ -344,13 +534,16 @@ Full-width CFR on 3-player Kuhn: 1.2e-4 after 10,000 iterations, DCFR 1.3e-8.
 From `engine/`:
 
 ```
-cargo test --release            # everything, about 50 s
-cargo test                      # debug build: skips the 10 long Monte Carlo tests of this crate
+cargo test --release            # everything, about 80 s
+cargo test                      # debug build: skips the 15 long Monte Carlo tests of this crate
 cargo run --release -p cfr --example bench              # the Results tables, about 3 minutes
 cargo run --release -p cfr --example bench -- leduc es  # one game, one solver
 cargo run --release -p cfr --example scale              # threads, memory, checkpoint: 5 minutes
 cargo run --release -p cfr --example scale -- wide      # one part: kuhn3, leduc, leduc3, wide,
                                                         # memory or checkpoint
+cargo run --release -p cfr --example batched -- kuhn2 2000000 1,64    # batched MCCFR's tables,
+cargo run --release -p cfr --example batched -- kuhn3 16000000 1,8,64 # about 2 and 6 minutes
+cargo run --release -p cfr --example pruning    # the Pruning tables, about 40 minutes
 ```
 
 To regenerate the OpenSpiel reference (about 2 minutes, mostly the Python CFR):

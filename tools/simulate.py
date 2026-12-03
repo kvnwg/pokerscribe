@@ -135,6 +135,37 @@ TABLES.update({
 })
 HELD_OUT_TABLES = tuple(t for t in TABLES if t not in TUNING_TABLES)
 
+# The opponent sets and what each may be used for (the roadmap of 2 Dec 2026, section 2.6,
+# Kevin's three sets with the rules proposed there). Which set a table is in decides what a
+# result on it may be used for; the battery (tools/battery.py) reads its tables from here.
+#
+# - Training: TUNING_TABLES, B0, our own agents and their checkpoints, the arena's simple bots
+#   (ARENA_BOTS) and retired development opponents. For tuning,
+#   choosing settings, screens and free checks.
+# - Development: HELD_OUT_TABLES (never tuned on; they judge promotions) plus the new opponents
+#   of each cycle. For promotion gates and reports only: never tuning, never choosing settings
+#   or bet sizes. A result on them that led to a change of strategy spends them: they retire to
+#   training and a fresh set takes their place.
+# - Sealed final: built by a fresh session that never tunes anything. Only its spec's sha256
+#   is in the repository; the spec is kept off it until final validation. Every use is logged
+#   in docs/research/SEALED_LOG.md; any use before final validation is a breach (the set
+#   retires to development and a new one is built).
+# - Out of distribution: bet sizes no menu has, other depths, other table mixes. Reported every
+#   cycle, never tuned on.
+#
+# Rotation: at least half of each cycle's development tables are new, and a table that has
+# judged three promotion decisions retires to training. The four held-out tables stay through
+# S1b, for continuity with G4, then begin to retire (the roadmap's question 30). Retiring a
+# table moves it between the sets below; it never changes what a table is (TABLES, HELD_OUT).
+OPPONENT_SETS = {
+    "training": {"tables": TUNING_TABLES, "use": "tuning, choosing settings, screens, free checks"},
+    "development": {"tables": HELD_OUT_TABLES, "use": "promotion gates and reports only; never tuning"},
+    "sealed": {"tables": (), "use": "final validation only, every use logged in SEALED_LOG.md"},
+    "ood": {"tables": (), "use": "reported every cycle, never tuned on"},
+}
+# The arena's simple bots (engine/crates/arena/src/bots.rs, BUILTIN), all in the training set
+ARENA_BOTS = ("fold", "call", "raise", "minraise", "jam", "random", "tag", "tag-loose", "mixed", "mixed-loose")
+
 
 @dataclass
 class Seat:
@@ -837,7 +868,11 @@ def act(h: Hand, i: int, kind: str, to: float) -> None:
         add = min(to_call, s.stack)
         s.stack -= add
         s.put_in += add
-        s.bet += add
+        # A full call matches the bet exactly. bet + (current - bet) can land a hair under
+        # current in floating point (2.8e-14 under, after a raise to 22.48 is called to
+        # 179.88), and the betting round then asked the player again for that dust: a phantom
+        # decision after the round had closed, which the engine (whole chips) can't replay.
+        s.bet = h.current if add >= to_call else s.bet + add
         s.all_in = s.stack <= 1e-9
         s.last = Action("call", s.bet)
         h.log.append((i, "call", add, len(h.board)))

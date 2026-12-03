@@ -122,6 +122,43 @@ pub struct PruneSettings {
     pub probability: f64,
 }
 
+/// Pluribus's memory layout (ROADMAP 4.1 item 4; `cfr::DenseLayout`, [`crate::dense`]):
+/// regrets and strategy sums laid out by the betting tree with no index, the average
+/// strategy kept everywhere as the index keeps it (Kevin, 2 Dec 2026), so the run is the
+/// index's: on one thread every regret, strategy sum and draw is the same, bit for bit, and
+/// so is the strategy file. `"dense": {}` in a table spec. Table runs only.
+///
+/// The first version averaged snapshots of the current strategy after the flop instead
+/// (`first_snapshot`, `snapshot_every`); that average failed BR6 at lab scale and was dropped
+/// (`docs/research/runs/phase8b/s1a/NO_WORSE.md`). Its two fields are still read, so the
+/// specs and files of those runs load, but a run that asks for them is refused
+/// ([`DenseSettings::check`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DenseSettings {
+    /// The dropped snapshot mean's first snapshot: read, never trained.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_snapshot: Option<u64>,
+    /// The dropped snapshot mean's interval: read, never trained.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshot_every: Option<u64>,
+}
+
+impl DenseSettings {
+    /// An error for settings no run may train with: the dropped snapshot mean's.
+    pub fn check(&self) -> Result<(), String> {
+        if self.first_snapshot.is_some() || self.snapshot_every.is_some() {
+            return Err(
+                "dense: the snapshot mean (`first_snapshot`, `snapshot_every`) was \
+                        dropped on 2 Dec 2026 (it failed BR6); the dense layout keeps the full \
+                        average: write `\"dense\": {}`"
+                    .into(),
+            );
+        }
+        Ok(())
+    }
+}
+
 /// How the blueprint is trained: external-sampling MCCFR from the cfr crate.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Training {
@@ -137,6 +174,10 @@ pub struct Training {
     /// strategy sums are multiplied by k / (k + 1).
     pub linear: Option<[u64; 2]>,
     pub pruning: Option<PruneSettings>,
+    /// Pluribus's memory layout, or `None` for the index (the default). Left out of the
+    /// JSON when off, so specs and the files that record them are as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dense: Option<DenseSettings>,
 }
 
 impl Default for Training {
@@ -150,6 +191,7 @@ impl Default for Training {
             regret_floor: Some(-3.1e6),
             linear: None,
             pruning: None,
+            dense: None,
         }
     }
 }
@@ -253,6 +295,53 @@ pub struct TableSpec {
     /// The house's rake (Phase 10), left out of the JSON when there is none.
     #[serde(default, skip_serializing_if = "is_no_rake")]
     pub rake: format::Rake,
+    /// Who may limp before the flop, in place of the menu's own rule (ROADMAP 4.1 item 1:
+    /// limps in the tree, off by default). Left out of the JSON when not set, so every spec
+    /// and file written before reads and writes the same and plays the menu's rule.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limp: Option<LimpRule>,
+}
+
+/// Who may limp (call the big blind before anyone has raised) in a table game:
+/// `abstract_game::Limp` as a spec writes it (`"nobody"`, `"small_blind"`, `"everyone"`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LimpRule {
+    Nobody,
+    SmallBlind,
+    Everyone,
+}
+
+impl From<LimpRule> for Limp {
+    fn from(rule: LimpRule) -> Limp {
+        match rule {
+            LimpRule::Nobody => Limp::Nobody,
+            LimpRule::SmallBlind => Limp::SmallBlind,
+            LimpRule::Everyone => Limp::Everyone,
+        }
+    }
+}
+
+impl LimpRule {
+    /// A rule by its spec name, or the command line's (`small-blind` too).
+    pub fn parse(text: &str) -> Result<LimpRule, String> {
+        match text {
+            "nobody" => Ok(LimpRule::Nobody),
+            "small_blind" | "small-blind" => Ok(LimpRule::SmallBlind),
+            "everyone" => Ok(LimpRule::Everyone),
+            _ => Err(format!(
+                "unknown limp rule {text:?}: nobody, small_blind or everyone"
+            )),
+        }
+    }
+}
+
+/// `menus` with who may limp set by `limp` when given; the menu's own rule otherwise.
+pub fn with_limp(mut menus: TableMenus, limp: Option<LimpRule>) -> TableMenus {
+    if let Some(rule) = limp {
+        menus.limp = rule.into();
+    }
+    menus
 }
 
 impl TableSpec {
@@ -269,7 +358,7 @@ impl TableSpec {
         if !(2..=6).contains(&self.players) {
             return Err(format!("{} players: a table has 2 to 6", self.players));
         }
-        table_menus(&self.menu)
+        Ok(with_limp(table_menus(&self.menu)?, self.limp))
     }
 
     /// Reads a table spec from JSON text.
@@ -339,6 +428,7 @@ mod tests {
             training: Training::default(),
             ante: 0,
             rake: format::Rake::NONE,
+            limp: None,
         };
         let text = spec.to_json();
         assert_eq!(TableSpec::from_json(&text).unwrap(), spec);
@@ -431,6 +521,7 @@ mod tests {
             training: Training::default(),
             ante: 0,
             rake: format::Rake::NONE,
+            limp: None,
         };
         assert_eq!(table.rules().unwrap(), TableRules::default());
         let text = table.to_json();
@@ -448,5 +539,77 @@ mod tests {
                 rake: nlhe::Rake::new(500, Some(300), true)
             }
         );
+    }
+
+    /// ROADMAP 4.1 item 1: who may limp is a setting, off by default. Without it a spec's JSON
+    /// has no `limp`, so every spec and file written before reads and writes the same and
+    /// builds the menu's own game; naming the menu's own rule builds that same game; `everyone`
+    /// lets every seat limp.
+    #[test]
+    fn the_limp_rule_is_off_by_default_and_only_then_out_of_the_json() {
+        let plain = TableSpec {
+            players: 6,
+            stack_bb: 100,
+            menu: "six-lean".into(),
+            abstraction: "/tmp/k200".into(),
+            training: Training::default(),
+            ante: 0,
+            rake: format::Rake::NONE,
+            limp: None,
+        };
+        let text = plain.to_json();
+        assert!(!text.contains("limp"), "{text}");
+        let old = r#"{"players": 6, "stack_bb": 100, "menu": "six-lean",
+            "abstraction": "/tmp/k200", "training": {"seed": 1, "threads": 4,
+            "compact_scale": 100.0, "regret_floor": -3100000.0, "linear": null,
+            "pruning": null}}"#;
+        assert_eq!(TableSpec::from_json(old).unwrap(), plain);
+        let own = TableMenus::by_name("six-lean").unwrap();
+        assert_eq!(own.limp, Limp::SmallBlind);
+        assert_eq!(plain.menus().unwrap(), own);
+        // The menu's own rule, named: the same menus, so the same game.
+        let named = TableSpec {
+            limp: Some(LimpRule::SmallBlind),
+            ..plain.clone()
+        };
+        assert_eq!(named.menus().unwrap(), own);
+        // Everyone: in the JSON, the game and the header's words; nothing else changes.
+        let limps = TableSpec {
+            limp: Some(LimpRule::Everyone),
+            ..plain.clone()
+        };
+        let text = limps.to_json();
+        assert!(text.contains("\"limp\": \"everyone\""), "{text}");
+        assert_eq!(TableSpec::from_json(&text).unwrap(), limps);
+        let menus = limps.menus().unwrap();
+        assert_eq!(menus.limp, Limp::Everyone);
+        assert_eq!(TableMenus { limp: Limp::SmallBlind, ..menus.clone() }, own);
+        assert!(describe_table_menus(&menus).ends_with("limp: everyone"));
+        let nobody = TableSpec {
+            limp: Some(LimpRule::Nobody),
+            ..plain.clone()
+        };
+        assert_eq!(nobody.menus().unwrap().limp, Limp::Nobody);
+        assert!(nobody.to_json().contains("\"limp\": \"nobody\""));
+        // A heads-up menu at a table takes the rule too.
+        let small = TableSpec {
+            menu: "small".into(),
+            limp: Some(LimpRule::Everyone),
+            ..plain.clone()
+        };
+        assert_eq!(small.menus().unwrap().limp, Limp::Everyone);
+        // Names: the spec's, the command line's, and the errors.
+        for (text, rule) in [
+            ("nobody", LimpRule::Nobody),
+            ("small_blind", LimpRule::SmallBlind),
+            ("small-blind", LimpRule::SmallBlind),
+            ("everyone", LimpRule::Everyone),
+        ] {
+            assert_eq!(LimpRule::parse(text).unwrap(), rule);
+        }
+        assert!(LimpRule::parse("all").unwrap_err().contains("everyone"));
+        let bad = text.replace("\"everyone\"", "\"all\"");
+        assert!(TableSpec::from_json(&bad).is_err());
+        assert_eq!(with_limp(own.clone(), None), own);
     }
 }

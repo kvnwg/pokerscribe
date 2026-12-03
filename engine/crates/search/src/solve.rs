@@ -6,7 +6,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use abstract_game::{Bucketer, Menus, Size};
+use abstract_game::{Bucketer, Menus, Offers, Size};
 use lbr::PublicState;
 use nlhe::{Action, Card, Rake, State, Street};
 
@@ -71,9 +71,24 @@ pub struct Settings {
     /// How the turn and river solves store their regrets and strategy sums
     /// (`subgame::Precision`): f64 by default; f32 is a switch, off until judged (A3(a)).
     pub precision: subgame::Precision,
+    /// A floor on the opponent's range at every search root (ROADMAP 4.1 item 3,
+    /// [`crate::floor`]): this share of its range at the street's start mixed back in, by
+    /// mass, after the street's actions. After the flop the opponent's range is pruned first
+    /// and the solve then takes it whole, the floored combos included (no [`Settings::prune`]
+    /// for it). `None` (the default): no floor, every range and solve as before, bit for bit.
+    /// A strategy change, off until judged.
+    pub range_floor: Option<f64>,
 }
 
 impl Settings {
+    /// A range floor, when set, is a share strictly between 0 and 1.
+    pub fn check_range_floor(&self) -> Result<(), String> {
+        match self.range_floor {
+            None => Ok(()),
+            Some(f) => crate::floor::check(f),
+        }
+    }
+
     /// With a rake, only what has raked values: the turn leaf tables or the checked-down
     /// leaves at the end of the flop, and the blueprint before it. The preflop search
     /// ([`Settings::preflop`]) and value networks at the leaves ([`Settings::leaf_source`])
@@ -215,7 +230,7 @@ impl LeafChoice {
         }
     }
 
-    /// How many continuations each flop player (0 the big blind) picks from.
+    /// How many continuations each flop player (0 out of position: heads-up the big blind) picks from.
     pub fn choices(self, searcher: usize) -> [usize; 2] {
         match self {
             LeafChoice::Opponent => {
@@ -305,6 +320,7 @@ impl Default for Settings {
             rake: Rake::NONE,
             method: subgame::Method::DCFR,
             precision: subgame::Precision::F64,
+            range_floor: None,
         }
     }
 }
@@ -334,7 +350,8 @@ pub struct StreetSolve {
     pub street: Street,
     pub tree: StreetTree,
     pub extras: Vec<Extra>,
-    /// Each player's combos in the solve (lbr indices, sorted): 0 the big blind. Before
+    /// Each player's combos in the solve (lbr indices, sorted): 0 out of position (heads-up
+    /// the big blind). Before
     /// the flop, starting-hand classes instead (all 169, in chart order).
     pub combos: [Vec<usize>; 2],
     /// By street-tree node: `[combo][action]` at decision nodes, empty elsewhere.
@@ -390,14 +407,26 @@ pub struct Inputs<'a> {
     pub start: &'a State,
     /// The board cards face up on this street.
     pub board: &'a [Card],
-    /// Each player's weights over the 1,326 combos (0 the big blind).
+    /// Each player's weights over the 1,326 combos (0 out of position: heads-up the big
+    /// blind; at a table the first of [`crate::street::pot_seats`]).
     pub weights: [&'a [f64]; 2],
     pub extras: Vec<Extra>,
     /// Fixed strategies: the street's actions to a decision node, and `[combo][action]`.
     pub frozen: Vec<(Vec<Action>, Vec<f32>)>,
-    /// The player searching (0 the big blind): with [`LeafChoice::Opponent`], the other
+    /// The player searching (0 out of position): with [`LeafChoice::Opponent`], the other
     /// one picks at the flop's leaves.
     pub searcher: usize,
+}
+
+/// The prune for player `p`'s range in a solve: [`Settings::prune`], except the opponent's
+/// (not `inputs.searcher`) with a range floor set, which is taken whole: it comes floored,
+/// its model's part pruned already ([`crate::floor`]).
+fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
+    if settings.range_floor.is_some() && p != inputs.searcher {
+        0.0
+    } else {
+        settings.prune
+    }
 }
 
 /// The combos of a range worth solving: not blocked by the board and at least
@@ -420,6 +449,51 @@ pub fn live_combos(weights: &[f64], board: u64, prune: f64) -> (Vec<usize>, Vec<
     (combos, w)
 }
 
+/// What a flop solve asks of the blueprint whose leaf tables value its leaves: a hand's
+/// bucket on the flop (the tables' cells) and the abstract turn start a real state at the end
+/// of the flop is read as (the tables' nodes). The heads-up [`blueprint::Blueprint`] is one,
+/// and so is a table blueprint (Phase 8b, two-player pots at a table).
+pub trait LeafBlueprint: Sync {
+    /// The blueprint's bucket for `hole` on `board`.
+    fn leaf_bucket(&self, hole: [Card; 2], board: &[Card]) -> u64;
+    /// The abstract decision point `public` is read as, or `None` when the abstract game
+    /// can't follow the hand.
+    fn leaf_node(&self, public: &PublicState<'_>) -> Option<u32>;
+    /// Every abstract decision point `public` can be read as, with the probability of each
+    /// reading over the mapping's draws of the off-menu raises before it (the preflop
+    /// search's leaves, [`solve_preflop`]). By default the one reading [`Self::leaf_node`]
+    /// gives, at probability 1.
+    fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        self.leaf_node(public)
+            .map(|n| vec![(n, 1.0)])
+            .unwrap_or_default()
+    }
+}
+
+impl<B: Bucketer + Sync> LeafBlueprint for blueprint::Blueprint<B> {
+    fn leaf_bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        self.game().bucketer().bucket(hole, board)
+    }
+    fn leaf_node(&self, public: &PublicState<'_>) -> Option<u32> {
+        self.decision_point(public)
+    }
+    fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        self.decision_points_mapped(public)
+    }
+}
+
+impl<B: Bucketer + Sync> LeafBlueprint for blueprint::TableBlueprint<B> {
+    fn leaf_bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        self.game().bucketer().bucket(hole, board)
+    }
+    fn leaf_node(&self, public: &PublicState<'_>) -> Option<u32> {
+        self.decision_point(public)
+    }
+    fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
+        self.decision_points_mapped(public)
+    }
+}
+
 /// Why a street could not be solved.
 #[derive(Clone, Debug)]
 pub struct SolveError(pub String);
@@ -427,11 +501,13 @@ pub struct SolveError(pub String);
 /// Cached flop equity, keyed by the caller.
 pub type EquityCache<'a> = &'a dyn Fn(&[Card], [&[usize]; 2]) -> Arc<Equity>;
 
-/// Solves the street `inputs.start` is at the start of.
-pub fn solve_street<B: Bucketer + Sync>(
-    bp: &blueprint::Blueprint<B>,
+/// Solves the street `inputs.start` is at the start of: a pot of two, heads-up or at a table
+/// ([`crate::street::pot_seats`]), with `menus` at every decision (a heads-up [`Menus`] or a
+/// table blueprint's `TableMenus`).
+pub fn solve_street<P: LeafBlueprint + ?Sized>(
+    bp: &P,
     leaf: Option<&LeafTables>,
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
     equity: Option<EquityCache<'_>>,
@@ -453,11 +529,11 @@ pub struct Extras<'a> {
 }
 
 /// [`solve_street`] with [`Extras`].
-pub fn solve_street_with<B: Bucketer + Sync>(
-    bp: &blueprint::Blueprint<B>,
+pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
+    bp: &P,
     leaf: Option<&LeafTables>,
     extras: &Extras<'_>,
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
     equity: Option<EquityCache<'_>>,
@@ -469,8 +545,8 @@ pub fn solve_street_with<B: Bucketer + Sync>(
     }
     let t0 = Instant::now();
     let mask = card_mask(inputs.board);
-    let (c0, w0) = live_combos(inputs.weights[0], mask, settings.prune);
-    let (c1, w1) = live_combos(inputs.weights[1], mask, settings.prune);
+    let (c0, w0) = live_combos(inputs.weights[0], mask, prune_of(settings, inputs, 0));
+    let (c1, w1) = live_combos(inputs.weights[1], mask, prune_of(settings, inputs, 1));
     if c0.is_empty() || c1.is_empty() {
         return Err(SolveError("a range is empty".into()));
     }
@@ -730,8 +806,8 @@ pub fn leaf_table_ip(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn solve_flop<B: Bucketer + Sync>(
-    bp: &blueprint::Blueprint<B>,
+fn solve_flop<P: LeafBlueprint + ?Sized>(
+    bp: &P,
     leaf: Option<&LeafTables>,
     extras: &Extras<'_>,
     settings: &Settings,
@@ -747,14 +823,13 @@ fn solve_flop<B: Bucketer + Sync>(
         Some(f) => f(flop, [&out.combos[0], &out.combos[1]]),
         None => Arc::new(flop_equity(flop, [&out.combos[0], &out.combos[1]])),
     };
-    let bucketer = bp.game().bucketer();
     // Local flop buckets per player.
     let mut global: [Vec<u64>; 2] = [Vec::new(), Vec::new()];
     let mut buckets: [Vec<u32>; 2] = [Vec::new(), Vec::new()];
     for p in 0..2 {
         let mut seen: Vec<u64> = Vec::new();
         for &c in &out.combos[p] {
-            let g = bucketer.bucket(combo_cards(c), flop);
+            let g = bp.leaf_bucket(combo_cards(c), flop);
             let local = match seen.iter().position(|&x| x == g) {
                 Some(i) => i,
                 None => {
@@ -814,7 +889,7 @@ fn solve_flop<B: Bucketer + Sync>(
         }
         let table = leaf.and_then(|lt| {
             let public = PublicState::new(&node.state);
-            let d = bp.decision_point(&public)?;
+            let d = bp.leaf_node(&public)?;
             let q = leaf_table(lt, d, &global, choices)?;
             if raked {
                 ip_tables[id] = leaf_table_ip(lt, d, &global, choices)?;
@@ -880,7 +955,7 @@ fn solve_flop<B: Bucketer + Sync>(
 /// ([`StreetSolve::root_values`], in the order of [`StreetSolve::combos`]): the data job's
 /// labels.
 pub fn solve_street_values(
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
 ) -> Result<StreetSolve, SolveError> {
@@ -890,7 +965,7 @@ pub fn solve_street_values(
 /// [`solve_street_values`], and with `best_response` the best-response values of the
 /// combos left out of the solve ([`StreetSolve::best_response`]).
 pub fn solve_street_values_with(
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
     best_response: bool,
@@ -909,7 +984,7 @@ pub fn solve_street_values_with(
 }
 
 fn solve_late_street(
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
     extras: &Extras<'_>,
@@ -917,8 +992,8 @@ fn solve_late_street(
     let t0 = Instant::now();
     let street = inputs.start.street();
     let mask = card_mask(inputs.board);
-    let (c0, w0) = live_combos(inputs.weights[0], mask, settings.prune);
-    let (c1, w1) = live_combos(inputs.weights[1], mask, settings.prune);
+    let (c0, w0) = live_combos(inputs.weights[0], mask, prune_of(settings, inputs, 0));
+    let (c1, w1) = live_combos(inputs.weights[1], mask, prune_of(settings, inputs, 1));
     if c0.is_empty() || c1.is_empty() {
         return Err(SolveError("a range is empty".into()));
     }
@@ -964,15 +1039,19 @@ fn solve_late_street(
 /// raise), over the 169 starting hands, with the flop starts valued from `leaf` (preflop
 /// leaf tables, [`crate::leaf::Start::Flop`]) or checked down where there is none. A real
 /// flop start is valued as the mix of the tables of every abstract flop start the
-/// blueprint can read its line as ([`blueprint::Blueprint::decision_points_mapped`]),
-/// weighted by the probability of each reading, over the readings that reach a flop start
-/// (a raise read as all in ends the abstract hand before the flop).
+/// blueprint can read its line as ([`LeafBlueprint::leaf_nodes_mapped`]: the heads-up
+/// [`blueprint::Blueprint::decision_points_mapped`] or the table's
+/// [`blueprint::TableBlueprint::decision_points_mapped`]), weighted by the probability of
+/// each reading, over the readings that reach a flop start (a raise read as all in ends the
+/// abstract hand before the flop). `menus` are the blueprint's (a heads-up [`Menus`] or a
+/// table blueprint's `TableMenus`). At a table (Phase 8b) `inputs.start` is a pot of two
+/// ([`crate::street::pot_seats`]) and the folded seats' chips are the problem's dead chips.
 /// `inputs.weights` are per combo; a class's weight is its combos' mean (they are equal
 /// before the flop). Every class gets a strategy, so the list of each player is all 169.
-pub fn solve_preflop<B: Bucketer + Sync>(
-    bp: &blueprint::Blueprint<B>,
+pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
+    bp: &P,
     leaf: Option<&LeafTables>,
-    menus: &Menus,
+    menus: &dyn Offers,
     settings: &Settings,
     inputs: &Inputs<'_>,
 ) -> Result<StreetSolve, SolveError> {
@@ -1023,7 +1102,7 @@ pub fn solve_preflop<B: Bucketer + Sync>(
             let table = leaf.and_then(|lt| {
                 let public = PublicState::new(&node.state);
                 let readings: Vec<(u32, f64)> = bp
-                    .decision_points_mapped(&public)
+                    .leaf_nodes_mapped(&public)
                     .into_iter()
                     .filter(|&(d, w)| w > 0.0 && lt.node(d).is_some())
                     .collect();
@@ -1058,13 +1137,17 @@ pub fn solve_preflop<B: Bucketer + Sync>(
         })
         .collect();
     let seats = tree.seats;
+    let committed = [
+        inputs.start.committed()[seats[0]] as f64,
+        inputs.start.committed()[seats[1]] as f64,
+    ];
+    // The folded seats' chips (none heads-up, so 0 there and nothing changes).
+    let dead = inputs.start.pot() as f64 - committed[0] - committed[1];
     let problem = pf::Problem {
         tree: &tree,
         weights,
-        committed: [
-            inputs.start.committed()[seats[0]] as f64,
-            inputs.start.committed()[seats[1]] as f64,
-        ],
+        committed,
+        dead,
         leaves,
         choices,
         frozen,

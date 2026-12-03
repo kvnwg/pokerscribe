@@ -24,10 +24,14 @@
 //!   `crate::solve::solve_preflop`). A leaf without a table is checked down (the all-in
 //!   equity).
 //!
-//! The players are numbered as on the other streets: 0 the big blind, 1 the small blind.
-//! The root may be mid-street, so the two have put in different amounts there; values are
-//! chips won from the root on, the root's pot counted as nobody's. The same discounts,
-//! update order and stops as the flop solver.
+//! The players are numbered as on the other streets: 0 the big blind, 1 the small blind
+//! (at a six-max table, Phase 8b, the two seats of a pot of two: 0 out of position after the
+//! flop, 1 in position, `crate::street::pot_seats`). The root may be mid-street, so the two
+//! have put in different amounts there; values are chips won from the root on, the root's
+//! pot counted as nobody's. At a table the pot also holds the folded seats' chips
+//! ([`Problem::dead`]): whoever wins the pot wins them, so they are part of the pot at every
+//! end, the root's included (0 heads-up, where nothing changes). The same discounts, update
+//! order and stops as the flop solver.
 
 use std::sync::OnceLock;
 
@@ -133,6 +137,9 @@ pub struct Problem<'a> {
     pub weights: [Vec<f64>; 2],
     /// The chips each player (0 the big blind) has put in the hand at the root.
     pub committed: [f64; 2],
+    /// The folded seats' chips in the pot at the root (at a table; 0 heads-up): won by
+    /// whoever wins the pot, put in by neither player.
+    pub dead: f64,
     /// How each `End` node is valued (by node id).
     pub leaves: Vec<Leaf<'a>>,
     /// How many continuation strategies each player picks among at the leaves: 1 (it plays
@@ -143,9 +150,9 @@ pub struct Problem<'a> {
 }
 
 impl Problem<'_> {
-    /// The pot at the root.
+    /// The pot at the root, the dead chips included.
     pub fn pot(&self) -> f64 {
-        self.committed[0] + self.committed[1]
+        self.committed[0] + self.committed[1] + self.dead
     }
 }
 
@@ -395,13 +402,13 @@ impl<'a> Solver<'a> {
     }
 
     /// What `player` adds from the root and the pot at a showdown or leaf (the larger total
-    /// matched down to the smaller one, the rest handed back).
+    /// matched down to the smaller one, the rest handed back; the dead chips in it).
     fn stakes(&self, id: usize, player: usize) -> (f64, f64) {
         let p = self.p;
         let put = self.p.tree.nodes[id].put;
         let totals = [p.committed[0] + put[0], p.committed[1] + put[1]];
         let matched = totals[0].min(totals[1]);
-        (matched - p.committed[player], 2.0 * matched)
+        (matched - p.committed[player], 2.0 * matched + p.dead)
     }
 
     /// Values of every terminal node for `player`, and each pick's value at the leaves
@@ -895,6 +902,7 @@ mod tests {
             tree: &tree,
             weights: uniform(),
             committed: committed(&s, &tree),
+            dead: 0.0,
             leaves: vec![Leaf::None; tree.nodes.len()],
             choices: [1, 1],
             frozen: vec![None; tree.nodes.len()],
@@ -972,6 +980,7 @@ mod tests {
             tree,
             weights: uniform(),
             committed: committed(s, tree),
+            dead: 0.0,
             leaves,
             choices,
             frozen: vec![None; tree.nodes.len()],
@@ -1116,5 +1125,118 @@ mod tests {
         let [bb, sb] = solver.values();
         // The big blind gives up nothing more; the small blind takes the 700 in the pot.
         assert!(bb.abs() < 1e-9 && (sb - 700.0).abs() < 1e-9, "{bb} {sb}");
+    }
+
+    /// A four-seat table, the button in seat 2, stacks `stacks`: the first to act (seat 1)
+    /// opens to 300, the button and the small blind fold, the big blind (seat 0) is to act in
+    /// a pot of two with the small blind's 50 chips dead.
+    fn table_root(stacks: &[u32]) -> State {
+        let config = Config::new(stacks, 50, 100, 0, 2).unwrap();
+        let deal = Deal::new(&[[0, 1], [2, 3], [9, 10], [11, 12]], [4, 5, 6, 7, 8]).unwrap();
+        let mut s = State::new(&config, deal).unwrap();
+        for a in [Action::RaiseTo(300), Action::Fold, Action::Fold] {
+            s.apply(a).unwrap();
+        }
+        s
+    }
+
+    /// A menu offering one action, chosen by the seat to act and the state.
+    struct Script(fn(&State) -> Action);
+
+    impl abstract_game::Offers for Script {
+        fn offer(&self, state: &State, out: &mut Vec<Action>) {
+            out.push((self.0)(state));
+        }
+    }
+
+    /// Both players' values per deal (uniform ranges) on the line the script forces.
+    fn forced_values(s: &State, script: Script, dead: f64) -> [f64; 2] {
+        let tree = StreetTree::build(s, &script, &[]);
+        let leaves = tree
+            .nodes
+            .iter()
+            .map(|n| match n.kind {
+                Kind::End => Leaf::Equity,
+                _ => Leaf::None,
+            })
+            .collect();
+        let p = Problem {
+            tree: &tree,
+            weights: uniform(),
+            committed: committed(s, &tree),
+            dead,
+            leaves,
+            choices: [1, 1],
+            frozen: vec![None; tree.nodes.len()],
+        };
+        let mut solver = Solver::new(&p);
+        solver.iterate();
+        solver.values()
+    }
+
+    #[test]
+    fn a_tables_dead_chips_are_part_of_the_pot_at_every_end() {
+        let s = table_root(&[2_000; 4]);
+        let tree = StreetTree::build(&s, &Menus::standard(), &[]);
+        // The pot of two: the big blind (seat 0) out of position, the opener (seat 1) in.
+        assert_eq!(tree.seats, [0, 1]);
+        assert_eq!(committed(&s, &tree), [100.0, 300.0]);
+        let dead = s.pot() as f64 - 400.0;
+        assert_eq!(dead, 50.0);
+        let near = |x: f64, y: f64| (x - y).abs() < 1e-9;
+        // The big blind folds: the opener takes the whole pot, 450 with the dead 50.
+        let [bb, opener] = forced_values(&s, Script(|_| Action::Fold), dead);
+        assert!(near(bb, 0.0) && near(opener, 450.0), "{bb} {opener}");
+        // The big blind calls and the flop is checked down: the pot is 650, each wins half
+        // of it on average (the equity of every hand against every other), the big blind
+        // having put in 200 more.
+        let [call_bb, call_opener] = forced_values(&s, Script(|_| Action::Call), dead);
+        assert!(
+            near(call_bb, -200.0 + 325.0) && near(call_opener, 325.0),
+            "{call_bb} {call_opener}"
+        );
+        // The big blind, 1,000 deep, raises all in and the opener calls: 1,000 each, the
+        // dead chips with them, so 2,050 at the showdown.
+        let short = table_root(&[1_000, 2_000, 2_000, 2_000]);
+        let jam = |st: &State| match st.current_player() {
+            Some(0) => Action::RaiseTo(st.legal_actions().raise.unwrap().max_to),
+            _ => Action::Call,
+        };
+        let [bb, opener] = forced_values(&short, Script(jam), dead);
+        assert!(
+            near(bb, -900.0 + 1_025.0) && near(opener, -700.0 + 1_025.0),
+            "{bb} {opener}"
+        );
+        // Without them (the solver before tables) the checked-down pot is 600: each player
+        // gets 25 less, and the two share out 400.
+        let [bb0, opener0] = forced_values(&s, Script(|_| Action::Call), 0.0);
+        assert!(
+            near(call_bb - bb0, 25.0) && near(call_opener - opener0, 25.0),
+            "{bb0} {opener0}"
+        );
+    }
+
+    #[test]
+    fn a_solved_table_pot_shares_out_the_whole_pot() {
+        // The menu's tree from the same root: whatever the strategies, the two players'
+        // values add up to the pot with its dead chips, and so the exploitability is a share
+        // of that pot (never below 0).
+        let s = table_root(&[2_000; 4]);
+        let tree = StreetTree::build(&s, &Menus::standard(), &[]);
+        assert!(tree.decisions() > 3);
+        let tables = vec![equity_share()];
+        let mut p = after_a_raise(&tree, &s, [1, 1], &tables);
+        p.dead = 50.0;
+        assert_eq!(p.pot(), 450.0);
+        let mut solver = Solver::new(&p);
+        for i in 0..40 {
+            solver.iterate();
+            if i % 13 == 0 {
+                let [a, b] = solver.values();
+                assert!((a + b - 450.0).abs() < 1e-9, "{a} + {b}");
+            }
+        }
+        let e = solver.exploitability();
+        assert!((-1e-12..1.0).contains(&e), "{e}");
     }
 }

@@ -15,6 +15,17 @@ cloud steps are on hold while Phase 8's worker finds out whether the loss is the
 seat or real. The $0 builds go on; nothing specific to the 1,024M file is built until then.
 **Mark 4** is Mark 3 with this plan's search: the agent the gate below judges.
 
+**Replaced by `ROADMAP.md` section 4.5** (Kevin, 2 Dec 2026; section 10 there): six-max search
+now runs on the S1b blueprint, at the 30 s benchmark on 28 cores and the proposed 5 s gate
+budget (a fixed iteration count, question 35), with V1 (two-player search only) as the
+fallback if the bench shows multiway solves no better than the blueprint on the bank's EV loss
+or leave-one-out removes multiway search. Section 4.5 is the source of truth for the agent, its
+budgets and its gate. This plan's hard 10 s limit (2.3 and section 7, item 9) is replaced for
+research and moves to the deployment track, L5 (`ROADMAP.md` 5.10). Decision speed is reported,
+never a gate (Kevin, 3 Dec 2026; `ROADMAP.md` 2.12). The text below is the plan as approved on
+1 Dec 2026, kept as the record; its solver, measurements and cost model are still what 4.5
+builds on.
+
 **Rule 4.** Everything here runs offline, in our arena and simulator, against our own agents
 and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evasion.
 
@@ -56,9 +67,8 @@ and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evas
   at 31 thread-seconds (13 to 107); the first cloud step measures it. **The limit's cost,
   plainly**: measured on three-way rivers, multiway search meets its convergence rule within
   10 s only if the solver scales near-linearly on 16 threads (as built it doesn't; a $0 fix
-  comes first) and ranges are near 200 hands, not 400. Otherwise convergence alone no longer
-  decides (Kevin, 2 Dec 2026): V1 (two-player search only) and three-way search are compared
-  by strength under the deadline, a hybrid considered, the plan and cost to Kevin first (2.3).
+  comes first) and ranges are near 200 hands, not 400. Otherwise the registered rule makes
+  Mark 4 two-player search only (V1), whose edge is smaller (section 6, items 1 and 3).
 - **The gate** (section 3), in the shape of rules 1 to 3: Mark 4 among five Mark 3 in six-max
   duplicate beats them by 2.5 SE (sized for an edge of 5 bb/100 at 80% power, 20,000 to 60,000
   deals); Mark 4 minus Mark 3 in the app's seat on the four held-out tables, z ≥ 2.5; LBR6,
@@ -346,17 +356,6 @@ Disk: 100 GB (the file, the leaf parts and the table file, results).
 
 ### 2.3 Decision time
 
-**Update, 2 Dec 2026** (Kevin; `docs/research/README.md`, "Decision latency"): the 10 s limit
-stays, now timed from a complete state to an initialized engine, with initialization, peak and
-resident memory reported apart. P3, P4 and the judged steps also report p50, p95 and p99 (no
-targets yet), fallbacks and violations, and the latency conditions once Kevin approves their
-levels (approved 2 Dec 2026); condition D is the gate, the others diagnostic. **P2's last rule
-changes** (approved): convergence is a diagnostic and no longer makes Mark 4 V1 by itself. V1
-and three-way search are compared on the same hardware and budgets, in matched conditions, by
-strength with confidence intervals, fallback frequency, and strength per dollar and per
-thread-second; the stronger within 10 s is kept, and a hybrid (each where it is stronger) is
-evaluated if neither wins everywhere. That experiment's plan and cost go to Kevin first.
-
 **The limit** (registered; Kevin, 1 Dec 2026, section 7, item 9): **every decision Mark 4
 makes takes at most 10 s** of wall-clock time on 16 threads with the decision to itself, from
 the moment it is asked to the action it returns: the range updates, the solve or an off-tree
@@ -400,6 +399,16 @@ Pluribus took 1 to 33 s a search on 28 cores.
   turn searched to the end of the hand doesn't fit the limit on any rung; the levers (V1, a
   leaf at the river's card as for five and six players, river sets shared across cards) are
   in that file, their costs unknown.
+- **Multiway turns stopped at the river's card, measured** (lever (2), 2 Dec 2026,
+  `runs/phase8b/turn_limited.md`; the exact walk of a depth-limited game): the same turn, its
+  leaves valued by four continuations and rollouts through a small stand-in table blueprint.
+  NashConv **in the depth-limited game** (not in the game played to the end, so the cost of
+  the leaves isn't in it) is 12.2% of the pot at 1M iterations on T1 (300 decision points, 91
+  leaves) and 5.4% on T3 (42, 10), then falls about 0.65 and 0.67 a doubling. An iteration is
+  3.7 (T1) and 4.7 (T3) times slower for the rollouts (6,547 and 10,017 a second on one
+  thread). On 30 s of 28 threads (Kevin's research benchmark of 2 Dec), 4.2% on T1 and 1.7%
+  on T3 (played to the end, 33% and 9.8%); on 8 s of 16 threads, 16% and 5.1%. Its effect on
+  strength in the full game is unmeasured; four-way turns aren't measured.
 - **Multiway flops**: not measured (the flop's rollouts through Mark 3); a flop subgame stops
   at the turn's card, so its size is near a turn's round, but every leaf is a rollout. S10's
   dry run measures them.
@@ -459,7 +468,7 @@ threads the central figure is about 7,400 deals an hour.
 The 10 s limit (2.3) leaves this table as it was. It bounds a decision's work at about 100 to
 130 thread-seconds (8 s on 16 threads), which only the slowest decisions reach, while the costs
 above come from typical ones; the high case's 120 thread-seconds a multiway hand is one or two
-such decisions. If Mark 4 ends up V1 (by the comparison in 2.3), multiway hands cost what Mark 3's do and the
+such decisions. If P2 sends Mark 4 to V1, multiway hands cost what Mark 3's do and the
 cost a deal falls (central about 13 thread-seconds, from 31).
 
 Two more figures the costs use, by the same reasoning: on the held-out tables the loose bots
@@ -512,7 +521,7 @@ In C1, on Mark 3, before any judged match:
 | --- | --- | --- |
 | P1 | Census: Mark 3 among five of itself, 20,000 deals (seed 12002) | Reported: the share of hands reaching each street with 2, 3, 4, 5 and 6 players; f and m (2.4) |
 | P3a | **The cap** (calibration, before P2): the searched decisions of the bench's first 100 hands (seed 12001), each solve run without the cap (two-player: Phase 7's stop rules; multiway: 4,096 x 2^6 iterations), 16 threads, one at a time, timed with its work | For each solver (two-player flop, turn, river; multiway), seconds per unit of work at the 99th percentile over solves of 1 s or more, times 1.1; W = 8 s over it. Written to `phase8b.json` |
-| P2 | **The budgets** (study): 300 multiway roots (100 flop, 100 turn, 100 river) from Mark 3's self-play (seed 12011), each solved at 4,096 x 2^k iterations, k = 0 to 8, **with the cap W on** (so the larger budgets stop at W on the bigger roots), on 16 threads | Each street's budget is the smallest at which (a) the median change of the average strategy to the next doubling is at most 0.08 (the blueprint stop rule's measure and threshold) on that street's roots, and (b) on the river roots, the median exact NashConv is at most 2% of the pot, each measured on the solves as Mark 4 would play them (a solve the cap stopped counts at the iterations it reached). (a) and (b) are reported as diagnostics. **If they aren't met at any budget on some street, Mark 4 does not become V1 by that alone** (Kevin, 2 Dec 2026): V1, three-way search and possibly a hybrid are compared by strength under the deadline (2.3), with that comparison's plan and cost to Kevin before it runs; the gate agent chosen is written to `phase8b.json` before the pilot |
+| P2 | **The budgets** (study): 300 multiway roots (100 flop, 100 turn, 100 river) from Mark 3's self-play (seed 12011), each solved at 4,096 x 2^k iterations, k = 0 to 8, **with the cap W on** (so the larger budgets stop at W on the bigger roots), on 16 threads | Each street's budget is the smallest at which (a) the median change of the average strategy to the next doubling is at most 0.08 (the blueprint stop rule's measure and threshold) on that street's roots, and (b) on the river roots, the median exact NashConv is at most 2% of the pot, each measured on the solves as Mark 4 would play them (a solve the cap stopped counts at the iterations it reached). **If (a) or (b) isn't met at any budget on some street, the gate agent is V1** (two-player search only, Mark 3 in multiway pots), written to `phase8b.json` before the pilot |
 | P3 | **The limit**: the bench, 400 hands with Mark 4 in a seat drawn per hand among five Mark 3, 16 threads, one decision at a time (seed 12001), the cap and the clock guard on | **Every decision at most 9.5 s** by the clock, and the clock guard never the first to stop a solve. Otherwise W is scaled down by the worst ratio and the bench run once more; a second miss stops the job. Reported: p50, p95 and slowest by street and pot type, the cap's and the fallback's counts |
 | P4 | **The pilot**: Mark 4 among five Mark 3, 2,000 deals (seed 12003), never pooled | No illegal action; no unexplained AIVAT decision; the real hand in its range and solve at every searched decision; **its 100 heaviest decisions played again on 16 threads one at a time, every one at most 10 s**. Gives the sd a deal, so N, and the thread-seconds a deal |
 
@@ -668,9 +677,8 @@ written. Estimates below are low / **central** / high, from 2.4's figures.
    three-way river fitting in 8 s on 16 threads is a hope, not a measurement. So multiway
    search passes P2 only if S3e makes the solver scale on 16 threads, Mark 3's real river
    ranges are nearer 200 hands than 400, and the turn and the flop (not measured yet) converge
-   in time. Otherwise, since 2 Dec 2026,
-   V1 and three-way search are compared by strength under the deadline (2.3), not settled by
-   convergence (what V1 costs: item 3). Ways to
+   in time. Otherwise the registered
+   rule makes the gate agent V1, two-player search only (what that costs: item 3). Ways to
    more room, each Kevin's call and none in the plan: 32 threads instead of 16; narrower
    river menus (R2 and R3 reach 2% in a half to a third of R1's iterations); warm starts from
    Mark 3 (Speed - 1's work). S3e and S10 measure all of this at $0 before any cloud step; if
@@ -723,9 +731,7 @@ this file's first version (PR #84's first commit).
    C1's measurements before they launch and never raised without Kevin.
 6. **Preflop search**: yes, built (S11) but off in Mark 4, and checked later on its own.
 7. **The fallback**: yes. If multiway search fails its checks or its time limit, Mark 4 is
-   two-player search only (V1), judged by the same gate. *Revised 2 Dec 2026: convergence
-   alone no longer sends Mark 4 to V1; V1, three-way search or a hybrid is chosen by strength
-   under the deadline (2.3).*
+   two-player search only (V1), judged by the same gate.
 8. **The Mac**: no Mac version now. It is planned with Mark 5 (Phase 9's value networks), which
    replace the leaf tables.
 9. **The time limit per decision** (corrected by Kevin the same day; it replaces the first
@@ -738,10 +744,7 @@ this file's first version (PR #84's first commit).
    3.2). The cost, plainly: multiway search passes its iteration-budget rule only if the
    solver scales near-linearly on 16 threads and real ranges are small enough (measured on
    three-way rivers, 2.3); otherwise Mark 4 is V1, with a smaller edge and a lower chance to
-   pass G1 (section 6, items 1 and 3). The caps and the 5 bb/100 sizing don't change. *Extended
-   2 Dec 2026 (`docs/research/README.md`, "Decision latency"): the clock starts when the
-   initialized engine has a complete state; initialization, memory and p50, p95, p99 are
-   reported; condition D is the gate, the stress conditions diagnostic.*
+   pass G1 (section 6, items 1 and 3). The caps and the 5 bb/100 sizing don't change.
 
 ## 8. Kevin's quality safeguards (added 2 Dec 2026)
 
@@ -757,7 +760,7 @@ to G3; no gate measures one row alone.
 | Trade-off | Saves | Estimated cost | Measured by | Status |
 | --- | --- | --- | --- | --- |
 | The 10 s limit, 16 threads (2.3) | time | unknown; at worst it makes Mark 4 V1 (next row) | P2, P3; every step counts the cap's stops and the fallbacks | Kevin decided (7, item 9) |
-| V1 (two-player search only) instead of three-way search | time | Mark 4 guessed at +3 to +10 bb/100, V1 at +2 to +4: about 1 to 6 bb/100 (6, item 3) | the comparison by strength under the deadline (2.3), plan and cost to Kevin | Kevin decided 2 Dec 2026: chosen by strength, not by P2 alone |
+| V1 (two-player search only) if P2 fails | time | Mark 4 guessed at +3 to +10 bb/100, V1 at +2 to +4: about 1 to 6 bb/100 (6, item 3) | V1 reported beside G1 in C2, unpaired (about ±10) | Kevin decided (item 7) |
 | Mark 3 plays a decision whose solve stops under its minimum (2.3, item 4) | time | unknown: the share of such decisions times search's gain there | counted in every step | part of item 9 |
 | No preflop search (1.1) | time | unknown; heads-up, Phase 7's preflop search lost in its LBR check (-60.8 ± 39.9), so off is the safer side | S11, later, on its own | Kevin decided (item 6) |
 | Search menus from the ladder, at most 2,000 decision points, so bigger subgames get fewer sizes (1.4) | time, memory | unknown | no gate alone | to Kevin |
