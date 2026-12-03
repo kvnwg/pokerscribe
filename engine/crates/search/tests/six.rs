@@ -751,6 +751,26 @@ fn with_no_limit_every_searched_decision_is_counted_and_none_is_cut() {
     assert_eq!(agent.take_counts(), LimitCounts::default(), "taken");
 }
 
+/// A solve is counted where it runs, whatever asked for it: a range query that runs the
+/// round's solve (as LBR6 asks before the searcher acts) counts the solve and no decision,
+/// and the decision after it reuses that solve.
+#[test]
+fn a_solve_a_range_query_runs_is_counted_once() {
+    let bp = blueprint();
+    let agent = Search6::new(Arc::clone(&bp), Some(tables(&bp)), settings());
+    let s = flop_of_two(5);
+    let public = PublicState::new(&s);
+    let hands = [s.hole_cards(0), s.hole_cards(1)];
+    let mut p = [0.0; 2];
+    agent.action_prob_for_range(&public, Action::Check, &hands, &mut p);
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.solves), (0, 1), "{c:?}");
+    probs_of(&agent, &s, s.hole_cards(0));
+    assert!(agent.plan(&public).is_some());
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.searched, c.solves), (1, 1, 0), "{c:?}");
+}
+
 #[test]
 fn a_work_cap_cuts_a_turn_solve_too() {
     let bp = blueprint();

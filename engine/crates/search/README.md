@@ -919,9 +919,11 @@ S4b adds the multiway solver in pots of three or more, a setting (`Multiway::Sea
   gives the decisions, those searched, those played from a solve the cap or the clock cut,
   the fallbacks, the hands pruned from a solve, the failed solves, the heaviest
   decision's work, and the solves run (`solves`, re-solves and solves a bound stopped
-  included). A round is solved once for the searcher in its seat, whatever its hand, and the
-  solve reused at each of its decisions in the round, so LBR6's hundreds of questions a deal
-  cost a few solves. `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
+  included, each counted where it runs, whatever asked for it: a decision, a range query
+  such as LBR6's, a plan). A round is solved once for the searcher in its seat, whatever its
+  hand, and the solve reused at each of its decisions in the round. LBR6's questions still
+  run solves of their own: on the lab R0 with candidate (b)'s settings, at `wide-t`, about 21
+  a deal (six hands) against 38 decisions (3 Dec 2026). `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
   come from C1's calibration (P3a). The multiway solves have their own caps and minimum
   (`MultiSix`, below) under the same clock.
 - **Multiway search** (S4b; the plan's 1.2, 1.4, 1.6 and 1.7; `Multiway::Search(MultiSix)`).
