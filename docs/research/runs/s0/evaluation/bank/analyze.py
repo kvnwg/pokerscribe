@@ -225,7 +225,9 @@ def section_br6():
 def arena_value(path):
     """The candidate's result (agent 1, one seat among five R): the main figure (all-in equity,
     one sample a deal) as the plain one, and AIVAT beside it."""
-    r = [a for a in json.load(open(path))["report"]["results"] if a["index"] == 1]
+    d = json.load(open(path))
+    d = d.get("report", d)  # --out writes the report itself; stdout wraps it in "report"
+    r = [a for a in d["results"] if a["index"] == 1]
     assert len(r) == 1 and r[0]["seats"] == 1, path
     r = r[0]
     return dict(x=r["bb_per_100"], se=r["se"], aivat=r["aivat"]["bb_per_100"], aivat_se=r["aivat"]["se"])
