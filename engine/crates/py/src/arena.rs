@@ -321,14 +321,19 @@ fn to_action(answer: &Bound<'_, PyAny>) -> PyResult<Action> {
 }
 
 /// The agent a run_match argument names: a Rust agent by name, or a Python object. A
-/// strategy file is played at a table with no rake and an ante of `ante` chips.
-fn agent(spec: &Bound<'_, PyAny>, failure: &Failure, ante: Chips) -> PyResult<(Agent, bool)> {
+/// strategy file is played at a table with a rake of `rake` and an ante of `ante` chips.
+fn agent(
+    spec: &Bound<'_, PyAny>,
+    failure: &Failure,
+    ante: Chips,
+    rake: &nlhe::Rake,
+) -> PyResult<(Agent, bool)> {
     if let Ok(name) = spec.cast::<PyString>() {
         let name = name.to_cow()?;
-        if let Some(made) = blueprint_agent(&name, ante)
+        if let Some(made) = blueprint_agent(&name, ante, rake)
             .or_else(|| search_agent(&name, ante))
             .or_else(|| pfsearch_agent(&name, ante))
-            .or_else(|| route_agent(&name, ante))
+            .or_else(|| route_agent(&name, ante, rake))
             .or_else(|| search6_agent(&name, ante))
         {
             return made
@@ -454,12 +459,18 @@ pub fn agents() -> Vec<&'static str> {
 /// the Rust strategy agents (blueprint, search, the lbr chumps) report their chances, so
 /// their choices are corrected, a Python agent's are not. aivat_facing: how AIVAT values a
 /// bet still to be answered ("minimum-defense", "called" or "taken-back"); aivat_boards:
-/// the boards it draws before the flop.
+/// the boards it draws before the flop. rake: the house's rake, as the arena command's
+/// --rake writes it ("5,3,nfnd" is K1: 5% of each pot, at most 3 big blinds, no flop no
+/// drop; None or "none" for none, the default). Every result is then net of it, each result
+/// gives the rake its seats paid (rake_paid_bb_per_100) and the report the house's take
+/// ("rake"). The agents play as they were built: a strategy file trained without a rake plays
+/// at any table, one trained with a rake only at that rake (the searchers refuse one), and a
+/// Python agent sees the pot as it stands (the rake is taken when the hand ends).
 #[pyfunction]
 #[pyo3(signature = (agents, deals, seed=1, *, players=2, lineup=None, stack=10_000, small_blind=50,
                     big_blind=100, ante=0, duplicate=true, all_in_equity=true, max_runouts=Some(10_000),
                     shared_randomness=false, threads=None, aivat=true, aivat_facing=None,
-                    aivat_boards=None))]
+                    aivat_boards=None, rake=None))]
 #[allow(clippy::too_many_arguments)]
 pub fn run_match(
     py: Python<'_>,
@@ -480,7 +491,18 @@ pub fn run_match(
     aivat: bool,
     aivat_facing: Option<String>,
     aivat_boards: Option<u32>,
+    rake: Option<String>,
 ) -> PyResult<MatchReport> {
+    let rake = match rake.as_deref() {
+        None => format::Rake::NONE,
+        Some(text) => {
+            format::Rake::parse(text).map_err(|e| PyValueError::new_err(format!("rake: {e}")))?
+        }
+    };
+    // The rake in chips at this table, checked: what a strategy file's own rake must equal.
+    let table_rake = rake
+        .at(big_blind)
+        .map_err(|e| PyValueError::new_err(format!("rake: {e}")))?;
     let mut aivat_settings = Aivat::default();
     if let Some(name) = aivat_facing {
         aivat_settings.facing = Facing::parse(&name).ok_or_else(|| {
@@ -497,7 +519,7 @@ pub fn run_match(
     let mut list = Vec::with_capacity(agents.len());
     let mut python = false;
     for spec in &agents {
-        let (agent, is_python) = agent(spec, &failure, ante)?;
+        let (agent, is_python) = agent(spec, &failure, ante, &table_rake)?;
         list.push(agent);
         python |= is_python;
     }
@@ -523,6 +545,7 @@ pub fn run_match(
     config.shared_randomness = shared_randomness;
     config.threads = threads.unwrap_or(if python { 1 } else { 0 });
     config.aivat = aivat.then_some(aivat_settings);
+    config.rake = rake;
     let report = py.detach(|| arena_match(&config, &list));
     if let Some(error) = failure.lock().unwrap().take() {
         return Err(error);

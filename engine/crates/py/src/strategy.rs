@@ -30,15 +30,15 @@ const CHUMPS: [&str; 5] = [
 
 /// The strategy a name asks for, as [`Strategy::new`] describes it, the ante it was
 /// trained with (0 for the chumps), and the table blueprint itself when it is one (for
-/// [`Strategy::reading`]). A strategy file trained with a rake is refused: Python plays
-/// without one for now (Phase 10).
+/// [`Strategy::reading`]). A strategy file trained with a rake is refused: a strategy asked
+/// from Python plays without one (Phase 10; `run_match` takes a table's rake).
 fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
     if let Some(rest) = name.strip_prefix("route:") {
         let route = blueprint::open_route(rest, blueprint::Load::Read)?;
         let base = rest.split(';').next().unwrap_or("");
         let (base, _) = blueprint::ReadRules::split(base)?;
         let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
-        let ante = trained_ante(name, Path::new(base))?;
+        let ante = trained_ante(name, Path::new(base), None)?;
         return Ok((Arc::new(route) as Shared, ante, None));
     }
     if let Some(rest) = name.strip_prefix("blueprint:") {
@@ -47,7 +47,7 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
         let table = blueprint::TableBlueprint::spec_of(path)
             .map_err(|e| format!("{name}: {e}"))?
             .is_some();
-        let ante = trained_ante(name, path)?;
+        let ante = trained_ante(name, path, None)?;
         if !table && read != blueprint::ReadRules::default() {
             return Err(format!("{name}: read= is for table strategy files"));
         }

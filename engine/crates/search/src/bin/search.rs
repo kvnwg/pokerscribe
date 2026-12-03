@@ -23,6 +23,8 @@
 //! search o1      --work DIR --net F.psvnet --out DIR       (the offline check O1)
 //! search table-match --strategies A,B[,...] ...   (blueprint table-match's options)
 //! search lbr6    --against SPEC[,...] ...         (lbr6's options)
+//! search table-latency record|run|hardest ...     (blueprint latency's options, and
+//!                [--threads T] [--clock-ms N])
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
 //!
@@ -31,7 +33,16 @@
 //! Mark 4's six-max searcher, `search6:FILE[?OPTIONS]` (`search::seat6`: `tables=`, `leaf=`,
 //! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`). In `table-match` it plays beside
 //! table strategy files and its counts are in the line's `other_seats`; in `lbr6` it is an
-//! opponent (`--against`) or LBR6's own play before the flop (`--play`).
+//! opponent (`--against`) or LBR6's own play before the flop (`--play`). After `lbr6`, each
+//! `search6:` opponent's counts (`search::seat6::report`: its decisions, solves and
+//! fallbacks by cause) are added to the `--out` report as `search6`, or printed to stderr
+//! without one.
+//!
+//! `table-latency` is `blueprint latency` (`blueprint::latency`, the arena's README,
+//! "Latency") where an agent may also be a `search6:` name (`search::seat6::latency_seat`):
+//! `--threads T` (1 by default) are its solves' threads and the size of rayon's pool,
+//! `--clock-ms N` turns its clock guard on at N ms in `run`, and `run`'s report has its counts
+//! under `seats`.
 //!
 //! `serve` answers one decision a line on stdin, for a program outside the arena (the Slumbot
 //! client, `tools/slumbot`): the requests and answers are in `search::serve`. The search
@@ -347,6 +358,45 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
+/// `search lbr6`: LBR6 with `search6:` opponents, whose counts are added to the report
+/// after the run (the module notes).
+fn lbr6_with_counts(args: &[String]) -> ExitCode {
+    type Kept = Vec<(String, Arc<search::six::Search6>)>;
+    let kept: std::cell::RefCell<Kept> = std::cell::RefCell::new(Vec::new());
+    let hook = |spec: &str, tables: Option<&std::path::Path>, load: blueprint::Load| {
+        search::seat6::lbr6_searcher(spec, tables, load).map(|r| {
+            r.map(|(name, agent)| {
+                kept.borrow_mut().push((name.clone(), Arc::clone(&agent)));
+                lbr6::Opponent {
+                    name,
+                    strategy: agent,
+                }
+            })
+        })
+    };
+    let code = lbr6::cli::main_with(args.iter().cloned(), &hook);
+    let kept = kept.borrow();
+    if kept.is_empty() {
+        return code;
+    }
+    let counts: serde_json::Map<String, serde_json::Value> = kept
+        .iter()
+        .map(|(name, agent)| (name.clone(), search::seat6::report(agent)))
+        .collect();
+    let out = args.windows(2).find(|w| w[0] == "--out").map(|w| &w[1]);
+    let added = out.and_then(|path| {
+        let mut report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
+        report["search6"] = serde_json::Value::Object(counts.clone());
+        let text = serde_json::to_string_pretty(&report).ok()? + "\n";
+        std::fs::write(path, text).ok()
+    });
+    if added.is_none() {
+        eprintln!("search6: {}", serde_json::Value::Object(counts));
+    }
+    code
+}
+
 fn main() -> ExitCode {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     // The tools/cloud trainer has no command word: its first argument is an option.
@@ -366,8 +416,24 @@ fn main() -> ExitCode {
                 }
             };
         }
-        Some("lbr6") => {
-            return lbr6::cli::main_with(raw[1..].iter().cloned(), &search::seat6::lbr6_opponent)
+        Some("lbr6") => return lbr6_with_counts(&raw[1..]),
+        Some("table-latency") => {
+            let threads = raw[1..]
+                .windows(2)
+                .find(|w| w[0] == "--threads")
+                .and_then(|w| w[1].parse::<usize>().ok())
+                .unwrap_or(1);
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build_global()
+                .ok();
+            return match blueprint::latency::command(&raw[1..], &search::seat6::latency_seat) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("search table-latency: {e}");
+                    ExitCode::FAILURE
+                }
+            };
         }
         _ => {}
     }

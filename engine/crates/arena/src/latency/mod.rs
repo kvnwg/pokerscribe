@@ -14,7 +14,8 @@
 //!   deadline on, fallbacks included.
 //! - [`run_set`] times a guarded agent on a decision set: the clock starts when the
 //!   initialized agent is handed a complete state and stops when the action is back.
-//!   [`summarize`] reports, overall and by set, street and pot type: sample size; median,
+//!   [`summarize`] reports, overall and by set, street, pot type, and street and pot type
+//!   together: sample size; median,
 //!   p95, p99 and maximum; deadline violations; fallbacks by cause; CPU utilization; page
 //!   faults; resident and peak memory; and, under a cgroup, its memory events (reclaim, OOM).
 //!   Initialization (loading files and tables) is timed apart by the caller.

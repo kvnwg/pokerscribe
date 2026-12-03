@@ -521,6 +521,7 @@ dependencies = [
  "arena",
  "blueprint",
  "eval",
+ "format",
  "lbr",
  "nlhe",
  "pyo3",
