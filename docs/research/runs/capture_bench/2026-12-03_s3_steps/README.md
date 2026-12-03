@@ -77,6 +77,9 @@ is 0.02 point too wide. To decide it on precision alone (power 0.8 if the true d
 the SE would have to be about 0.04 point: about 160 sessions at this run's spread, roughly 27
 hours of this container. Whether to apply the rule as written for dataset A, run that
 confirmation, or accept geometry on this evidence is the manager's and Kevin's call.
+Deferred (3 Dec 2026): Kevin suspended camera and OCR development the same day to focus on the
+engine, so there is no confirmation run, and the geometry decision waits until the track is
+reactivated.
 
 **The gate does its job on spoilt frames and nothing else.** At the frozen thresholds it refuses
 none of the phone profiles' 2,650 pictures and 99% of `bad`'s. On `bad` it trades 10.7 points of
