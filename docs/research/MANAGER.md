@@ -75,6 +75,21 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   late-run turn freeze is a tail risk at 1,024M and beyond. Kevin decides before the paid run
   whether to train with importance-weighted pruning; a $0 lab A/B (a threshold that fires, BR6
   on both) comes first.
-- **Waiting on Kevin:** #117, #119, #94 (A2). GTO Wizard Benchmark parked. Remind him Thursday
+- **Kevin's decisions, 3 Dec:**
+  - #94 (sequential gates) adopted, prospectively, compatible with EVALUATION.md: deal-level
+    looks for fixed files (case A), run-level looks for training methods (case B), not stacked
+    uncorrected.
+  - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
+    every major version.
+  - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
+  - Priorities: strength, strength per dollar, statistical reliability, resistance to
+    exploitation, computational efficiency, simplicity.
+  - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated by the Camera - 1
+    worker; `CAMERA.md` becomes a pointer.
+  - Pruning: the question is whether to prune at all (none, plain or IW, judged on measured
+    savings); the Phase 8b worker owns it.
+  - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
+    (S0 - 2).
+- **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday
   3 Dec evening to resubmit the cloud quota request.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.

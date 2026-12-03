@@ -1,0 +1,13 @@
+THE DRY RUN, on runs/a4's Mark 3 stand-in (made-up probabilities), S at 4M iterations, 2,004 hands a table: these figures mean nothing; only the times in steps.jsonl are a guide.
+
+Mark 3 over S: G = class A at the original tables minus at the twin tables (bb/100 over all hands)
+table     share A               G           total          A orig          B orig      twin total          A twin
+mixed       22.3%   +7.08 ± 16.13 -393.02 ± 27.96  -61.51 ± 13.80 -331.51 ± 25.11 -400.10 ± 27.11  -68.59 ± 10.59
+stations    52.7%  -65.97 ± 40.65 -793.42 ± 46.29 -334.80 ± 37.97 -458.61 ± 32.76 -727.45 ± 36.14 -268.84 ± 23.98
+nits         6.1%   +6.38 ±  4.95 -159.81 ± 18.03   -0.65 ±  3.16 -159.16 ± 17.75 -166.20 ± 18.55   -7.04 ±  4.61
+tags         5.5%   +5.11 ±  3.81 -213.74 ± 21.79   -3.12 ±  2.85 -210.62 ± 21.56 -218.84 ± 21.68   -8.23 ±  3.31
+lags        10.6%   +6.61 ±  7.45 -357.31 ± 26.94  -17.87 ±  6.55 -339.44 ± 26.50 -363.93 ± 27.18  -24.48 ±  8.38
+maniacs     15.4%   +9.16 ± 14.58 -672.40 ± 35.74  -64.26 ± 13.99 -608.14 ± 34.96 -681.57 ± 35.42  -73.43 ± 14.04
+fish247     51.9%  +33.43 ± 24.92 -314.06 ± 30.13 -101.34 ± 22.15 -212.72 ± 21.25 -347.49 ± 26.53 -134.77 ± 17.88
+POOLED              +0.26 ±  7.61 -414.82 ± 11.64  -83.37 ±  6.97 -331.46 ±  9.96 -415.08 ± 10.65  -83.62 ±  5.16
+G pooled +0.26 ± 7.61 (z +0.03); material (over 2 SE): False; the largest 95% upper bound at a table +82.28 (over the line if over +2): True

@@ -1,0 +1,7 @@
+{
+ "system": "Linux",
+ "release": "6.18.44-fc-v1157",
+ "machine": "x86_64",
+ "cpus": 4,
+ "python": "3.13.18"
+}

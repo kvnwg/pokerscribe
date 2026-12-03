@@ -1,0 +1,218 @@
+{
+ "meta": {
+  "label": "rehearsal on today's tree (limps off, dense, plain pruning)",
+  "spec": {
+   "players": 6,
+   "stack_bb": 100,
+   "menu": "six-lean",
+   "abstraction": "/tmp/claude-0/-home-user-pokerscribe/83c713df-1587-5d01-8ff0-0841dc4f5090/scratchpad/abstraction/k10",
+   "training": {
+    "seed": 1,
+    "threads": 4,
+    "compact_scale": 100.0,
+    "regret_floor": -3100000.0,
+    "linear": [
+     437500,
+     17500000
+    ],
+    "pruning": {
+     "warmup": 8750000,
+     "threshold": -3000000.0,
+     "probability": 0.95
+    },
+    "dense": {}
+   }
+  },
+  "reference_spec": {
+   "players": 6,
+   "stack_bb": 100,
+   "menu": "six-lean",
+   "abstraction": "/tmp/claude-0/-home-user-pokerscribe/83c713df-1587-5d01-8ff0-0841dc4f5090/scratchpad/abstraction/k10",
+   "training": {
+    "seed": 1,
+    "threads": 4,
+    "compact_scale": 100.0,
+    "regret_floor": -3100000.0,
+    "linear": [
+     437500,
+     17500000
+    ],
+    "pruning": {
+     "warmup": 8750000,
+     "threshold": -3000000.0,
+     "probability": 0.95
+    }
+   }
+  },
+  "tables": "/tmp/claude-0/-home-user-pokerscribe/83c713df-1587-5d01-8ff0-0841dc4f5090/scratchpad/abstraction/k10",
+  "buckets": 10,
+  "until": 16000000,
+  "first": 1000000,
+  "recovery_until": 2000000,
+  "commit": "ca3752d",
+  "binary_sha256": "b4feb442e94f2bb05ec6c0a83444be3add2742a2fa519aee5bcf38cb11c3877b",
+  "machine": "4 cores, x86_64, 16.9 GB",
+  "mark3": {
+   "stop_iterations": 1024000000,
+   "train_seconds": 3724.679035466,
+   "change": 0.06408421172979606,
+   "threads": 64,
+   "source": "docs/research/runs/phase8/results/calibration/stages.jsonl"
+  },
+  "started": "2026-12-03 02:30 UTC",
+  "finished": "2026-12-03 02:55 UTC"
+ },
+ "convergence": {
+  "rule": 0.08,
+  "stages": [
+   {
+    "iterations": 1000000,
+    "change": null,
+    "factor": null,
+    "export_seconds": 0.811231577,
+    "peak_resident_gb": 2.892337152
+   },
+   {
+    "iterations": 2000000,
+    "change": 0.15585183374200398,
+    "factor": null,
+    "export_seconds": 5.606987044,
+    "peak_resident_gb": 3.2551936
+   },
+   {
+    "iterations": 4000000,
+    "change": 0.1330734648274364,
+    "factor": 0.8538459999625366,
+    "export_seconds": 0.92453495,
+    "peak_resident_gb": 3.283218432
+   },
+   {
+    "iterations": 8000000,
+    "change": 0.11270643975756067,
+    "factor": 0.8469490134920079,
+    "export_seconds": 0.829134854,
+    "peak_resident_gb": 3.315724288
+   },
+   {
+    "iterations": 16000000,
+    "change": 0.09779036772680864,
+    "factor": 0.8676555477855789,
+    "export_seconds": 0.888129784,
+    "peak_resident_gb": 3.351138304
+   }
+  ],
+  "met_at": null,
+  "flags": [],
+  "lab_extrapolation": {
+   "doublings": 2,
+   "iterations": 64000000,
+   "basis": "the last factor held, at lab scale"
+  }
+ },
+ "training": {
+  "exit": 0,
+  "iterations": 16000000,
+  "train_seconds": 593.0153233359999,
+  "speed_it_s": 26980.75306046429,
+  "sessions": 5,
+  "longest_save_seconds": 28.18842356,
+  "threads": 4
+ },
+ "memory": {
+  "base_gb": 0.61341696,
+  "training_gb": 2.450501632,
+  "training_model_gb": 2.7034169599999998,
+  "training_share_of_model": 0.9064460526281526,
+  "training_passes": true,
+  "peak_gb": 3.351138304,
+  "peak_model_gb": 3.627181952,
+  "peak_share_of_model": 0.923895836588018,
+  "peak_passes": true,
+  "slack": 1.1,
+  "lab_model": {
+   "arrays_gb": 2.09,
+   "export_extra_gb": 0.923764992,
+   "checkpoint_gb": 1.92
+  },
+  "max_sampled_gb": 3.351724032,
+  "k200_model": {
+   "arrays_gb": 35.46,
+   "export_extra_gb": 16.957680672,
+   "checkpoint_gb": 35.29
+  }
+ },
+ "recovery": {
+  "stopped_at": 551572,
+  "resumed_at": 551572,
+  "same": {
+   "checkpoint": true,
+   "strategy-500000.bps": true,
+   "strategy-1000000.bps": true,
+   "strategy-2000000.bps": true,
+   "changes": true
+  },
+  "passes": true,
+  "problems": [],
+  "control": {
+   "ran": true,
+   "differs": true,
+   "passes": true,
+   "problems": []
+  }
+ },
+ "bench": {
+  "reference_it_s": 23639.680143492085,
+  "candidate_it_s": 34065.93530073855,
+  "ratio": 1.441048909882005,
+  "runs": {
+   "reference": [
+    25317.46712020094,
+    21961.893166783226
+   ],
+   "candidate": [
+    34803.14868313137,
+    33328.72191834574
+   ]
+  }
+ },
+ "projection": {
+  "mark3_speed_it_s": 274923.01759415516,
+  "speed_ratio": 1.441048909882005,
+  "projected_speed_it_s": 396177.51480552857,
+  "size_ratio": 1.0,
+  "k200_need_gb": 53.031097632000005,
+  "machine": "c4a-highcpu-64 (128 GB)",
+  "usd_per_hour": 1.5133,
+  "threads": 64,
+  "cases": {
+   "low": {
+    "iterations": 1024000000,
+    "hours": 0.7179722064339504,
+    "core_hours": 45.95022121177283,
+    "usd": 1.0865073399964973
+   },
+   "central": {
+    "iterations": 1024000000.0,
+    "hours": 0.7179722064339504,
+    "core_hours": 45.95022121177283,
+    "usd": 1.0865073399964973
+   }
+  },
+  "not_counted": "boot, the build and the tables (about 0.3 h in Phase 8), the export and change measure at each doubling, checkpoint saves (12 bytes a slot in the dense layout), the doubling curve's matches and the gate"
+ },
+ "flags": [],
+ "comparison": {
+  "status": "TODO: not run (it depends on Kevin's limp choice and the pruning mode)",
+  "what": "the free check's second half (ROADMAP section 8, S1b's row): the trained lab blueprint against the current best at lab scale",
+  "inputs": [
+   "this smoke test's lab blueprint (strategy.bps of the training run)",
+   "the current best at lab scale: a lab six-lean with S1a's fixes at the same core-hours, and B0",
+   "the seven tuning tables (TUNING_TABLES; never the held-out ones), paired",
+   "LBR6-wide-T (never LBR6-wide-H)",
+   "an arena among five B0, and an arena among five of the lab baseline",
+   "off-tree shares and limp shares",
+   "limps and the wider menu each left out at lab scale (leave-one-out, ROADMAP 2.9)",
+   "seeds: the allocation s1b-free-check (docs/research/seeds.json)"
+  ]
+ }
+}

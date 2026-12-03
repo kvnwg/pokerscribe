@@ -361,6 +361,7 @@ fn main() {
         "netdata" => netdata(&opts),
         "netvalues" => netvalues(&opts),
         "o1" => o1(&opts),
+        "latency" => latency(&rest, &opts),
         _ => {
             eprintln!(
                 "search leaf|match|lbr|compare|bench|ranges|serve (see the source for options)"
@@ -870,6 +871,59 @@ fn bench(opts: &HashMap<String, String>) {
     println!("{text}");
     if let Some(path) = opts.get("out") {
         std::fs::write(path, text).expect("the report saves");
+    }
+}
+
+/// `search latency record|run|hardest --strategy FILE ...`: the arena's latency commands
+/// (`arena::latency::cli`) with two more agents, `search` (with `settings`, `--threads`) and
+/// `blueprint`, loaded once on first use, so the loading time is the run's initialization.
+/// `record` takes the blueprint's stack unless `--stack` (big blinds) is given.
+fn latency(rest: &[String], opts: &HashMap<String, String>) {
+    let Some(cmd) = rest.first() else {
+        eprintln!("search latency record|run|hardest --strategy FILE ...");
+        std::process::exit(2);
+    };
+    let threads: usize = get(opts, "threads", 16);
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .build_global()
+        .ok();
+    let strategy = PathBuf::from(need(opts, "strategy"));
+    let bp: std::cell::RefCell<Option<Arc<Blueprint<Arc<blueprint::Buckets>>>>> =
+        std::cell::RefCell::new(None);
+    let blueprint = || {
+        bp.borrow_mut()
+            .get_or_insert_with(|| Arc::new(load_blueprint(opts, &strategy)))
+            .clone()
+    };
+    let mut opts = opts.clone();
+    opts.insert("threads".into(), threads.to_string());
+    if cmd == "record" && !opts.contains_key("stack") {
+        opts.insert("stack".into(), (stack_of(&blueprint()) / 100).to_string());
+    }
+    let resolve = |name: &str| -> Result<(arena::Agent, f64), String> {
+        let t0 = Instant::now();
+        let agent = match name {
+            "blueprint" => search::play::strategy_agent("blueprint", blueprint()),
+            "search" => {
+                let s = Settings {
+                    turn_threads: threads,
+                    ..settings(&opts)
+                };
+                search::play::strategy_agent(
+                    "search",
+                    Arc::new(search_on(&opts, blueprint(), &strategy, s)),
+                )
+            }
+            _ => arena::bots::builtin(name)
+                .or_else(|| arena::latency::testbots::by_name(name))
+                .ok_or_else(|| format!("unknown agent {name:?}"))?,
+        };
+        Ok((agent, t0.elapsed().as_secs_f64() * 1000.0))
+    };
+    if let Err(e) = arena::latency::cli::main(cmd, &opts, &resolve) {
+        eprintln!("search latency: {e}");
+        std::process::exit(1);
     }
 }
 

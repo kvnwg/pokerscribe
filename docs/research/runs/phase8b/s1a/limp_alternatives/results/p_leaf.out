@@ -1,0 +1,9 @@
+{"event":"table leaves","leaves":1701,"multiway":3162,"players":6,"subtree_nodes":411076}
+{"buckets":169,"deals":16000000,"event":"started","fingerprint":"54b708bcb0da72d7","iterations":0,"part_nodes":256,"parts":7,"parts_done":0,"parts_listed_but_missing":[],"seed":1301741,"start":"flop","target_iterations":112000000,"threads":4,"turn_starts":1701}
+{"iterations":65536,"part":0,"target_iterations":112000000}
+{"iterations":131072,"part":0,"target_iterations":112000000}
+{"iterations":196608,"part":0,"target_iterations":112000000}
+{"iterations":262144,"part":0,"target_iterations":112000000}
+{"iterations":327680,"part":0,"target_iterations":112000000}
+{"iterations":393216,"part":0,"target_iterations":112000000}
+{"iterations":458752,"part":0,"target_iterations":112000000}

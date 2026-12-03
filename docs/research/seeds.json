@@ -122,6 +122,14 @@
       "date": "2026-12-02"
     },
     {
+      "name": "s1a-limp-alternatives",
+      "milestone": "S1a",
+      "seeds": [1301701, 1301780],
+      "use": "The limp alternatives' measurement (runs/phase8b/s1a/LIMP_ALTERNATIVES.md), $0, pre-registered in experiments.md (\"S1a: limps without the whole tree, pre-registered\"). Lab: the tables (compare.py, one seed a table: 1,301,701 plus the table's place in TUNING_TABLES; the original and twin tables share them by design), 1,301,701 to 1,301,707; their repeat 1,301,711 to 1,301,717; LBR6-wide-T 1,301,721 (repeat 1,301,722); the arena 1,301,731 (repeat 1,301,732); the preflop search arm's leaf build (search leaf --start flop) 1,301,741. Mac (MAC_LIMPS.md): the tables 1,301,761 to 1,301,767, also used by its dry run here. Training seed 1, as every lab file.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-02"
+    },
+    {
       "name": "roadmap-s1b-strength",
       "milestone": "S1b",
       "seeds": [1302001, 1302100],
@@ -144,6 +152,14 @@
       "use": "S1b (the winner): robustness, the exploiter condition. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,201 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s1b-free-check",
+      "milestone": "S1b",
+      "seeds": [1302301, 1302400],
+      "use": "S1b's free check, its second half (ROADMAP section 8): the smoke test's lab blueprint against the current best at lab scale (the seven tuning tables, LBR6-wide-T, an arena among five B0 and among five of the lab baseline, off-tree and limp shares, limps and the wider menu each left out). Not run yet: it waits for Kevin's limp choice and the pruning mode. The smoke test's own training uses the training seed (1), not these.",
+      "registered_in": "docs/research/runs/s0/smoke/PREREG.md",
+      "date": "2026-12-03"
     },
     {
       "name": "roadmap-s1b-reported",
@@ -240,6 +256,14 @@
       "use": "The memory layout's free check on k10 lab files (docs/research/runs/phase8b/s1a/NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
       "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s0-eval-bank",
+      "milestone": "S0",
+      "seeds": [1300901, 1300920],
+      "use": "E1, the lab bank (docs/research/EVALUATION.md, section 8; experiments.md, 'S0: E1 and E2, the lab bank, pre-registered'): training seeds 1,300,901 to 1,300,905 for members B1 to B5, 1,300,906 for R (the arena's and tables' reference in place of I, whose file is gone; amendment of 3 Dec 2026), 1,300,907 to 1,300,910 held for more members, 1,300,911 the LBR6-wide-T re-read of every run on fresh deals, the rest spare. The bank's other readings reuse s1a-layout-free-check's evaluation seeds (1,301,903 and 1,301,905 to 1,301,916) on purpose, to pair with I, A and D.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
     }
   ]
 }

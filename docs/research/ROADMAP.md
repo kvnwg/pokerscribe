@@ -123,7 +123,8 @@ Kevin's decisions of 2 Dec 2026 (relayed by Fred) are the frame. In short:
 5. **Compute for research**: the 10 s per decision limit no longer constrains strategy research.
    Standard benchmark: 30 s on 28 cores (Pluribus's search machine), not an absolute limit.
    Strength against compute at 1, 5, 10, 30, 60 and 120 s where practical. Deployment limits
-   come later, as their own track.
+   come later, as their own track. Decision speed is reported for every major engine version,
+   never a gate (Kevin, 3 Dec 2026; 2.12).
 6. **Iterative framework, permanent** (section 2.8).
 7. **Existing work**: Phase 9 Stage 1 and the Slumbot match finish; heads-up benchmarking goes on
    where it validates shared parts; heads-up-only features pause (section 10).
@@ -174,7 +175,9 @@ Kevin's clarifications that bind every section:
   2026, section S0.1, "AIVAT approved"); the plain duplicate figure everywhere else. The plain
   figure is always reported beside AIVAT. Large effects (the 38 to 40 bb/100 loss to B0) are
   judged on the plain figure (Kevin).
-- **Repeat**: every judged condition again on fresh seeds, read alone by the same rule.
+- **Repeat**: every judged condition again on fresh seeds, read alone by the same rule. In a
+  comparison of training configurations (case B, 2.11, proposed) the repeat is the training
+  replication itself, plus a re-read of every run on fresh deals.
 - **No second tries**: a result that misses is not run again with more hands or other seeds; a
   new test is a new pre-registration in `experiments.md`.
 - **Sequential looks**: only if Kevin adopts A2 (PR 94); until then, one look at the end.
@@ -297,7 +300,7 @@ least two members of the old so rows stay comparable. S0-min starts with one CSV
 | Exploitative strength | Play against imperfect opponents | B0 head to head (one seat among five B0); the development tables; the training tables, reported | Reported, except at S1b (below) |
 | Robustness | The diverse exploiters | LBR6, LBR6-wide-H, ABR6 once built; BR6 reported | **Gated**: the exploiter condition (2.2) |
 | Generalization | Unseen opponents | The out-of-distribution sets; the sealed set at final validation only | Reported |
-| Efficiency | Strength per unit of compute and per dollar | Training core-hours and dollars, decision compute (seconds and cores), memory | Reported |
+| Efficiency | Strength per unit of compute and per dollar | Training core-hours and dollars, decision compute (seconds and cores), decision speed (2.12: p50, p95, p99, worst case, fallbacks, deadline violations), memory | Reported, never gated |
 | Consistency | Where the strength comes from | Every result split by position, stack depth, table mix and players in the pot | Reported |
 
 - A win on one board never hides a loss on a gated one (Kevin).
@@ -388,12 +391,75 @@ Before each experiment (proposed numbers):
   proposed bar; at the full 30 s for every gate match (about $225 a match, 4.5) it would fall
   below it.
 
+### 2.11 Training noise: two questions, the bank and three outcomes (proposed 3 Dec 2026, for Kevin)
+
+`EVALUATION.md` has the measurements, the method, its calibration and the costs. In short:
+
+- **Two questions.** (A) *Is this file better?* is agent promotion: every gate in section 3
+  answers it as written, and training noise doesn't enter. (B) *Is this training configuration
+  better?* (an algorithm, abstraction, menu, averaging, budget, or a layout not proved identical)
+  needs several trainings per arm: one run per arm confounds the configuration with the run's
+  luck.
+- **Measured** (lab scale, three trainings of one algorithm): LBR6-wide-T's training sd is about
+  13 bb/100 a run (95% interval 2.5 to 94) against 7.5 of evaluation error at 3,000 deals. BR6,
+  LBR6 fcpa6 and the blueprint arena show no training noise so far (one to three runs each).
+  Read one run against one, LBR6-wide-T's z ≥ 2.5 passes a no-better configuration about 10% of
+  the time.
+- **The bank.** n trainings of the reference configuration on distinct seeds, every metric read
+  on one fixed set of deals. Candidate runs are read against it with a pooled two-sample t on
+  run scores (degrees of freedom m + n - 2), with a guard when the candidate's runs are noisier
+  than the bank's. Lab scale only: about 1.5 container-hours a run, $0. At S1b's scale a bank
+  would cost about $300 central, so case-B questions are answered at lab scale with a stated
+  transfer factor (2.10), and paid runs are judged as files.
+- **Three outcomes**, with margins and non-inferiority margins fixed in the pre-registration:
+  PASS, FAIL (a gain worth paying for is ruled out, or a safety metric is credibly worse than
+  its margin) or INCONCLUSIVE. Looks at 1, 3 and 5 candidate runs, the per-look level calibrated
+  for an overall one-sided 2.5%. Run counts per metric come from the bank's measured training sd
+  (`EVALUATION.md`, section 7).
+- **Paired seeds** are not used: same-seed runs don't stay paired when the algorithm changes
+  (Leduc, `EVALUATION.md`, section 5.4).
+- **Applies to**: S1b.0's selection (4.2), leave-one-out of training-time components (2.9),
+  Kevin's storage rule for changes not proved identical (section 13, item 3), and every
+  projection of a lab gain to a paid run (2.10). Fixed-file promotions keep section 3's rules.
+
+### 2.12 Decision speed: reported, never a gate (Kevin, 3 Dec 2026)
+
+Kevin: "the 10-second limit should not be a promotion requirement during the current research
+phase. Our immediate priority is maximizing strategic strength per dollar. Reintroduce
+deployment-specific latency requirements when the roadmap reaches that stage."
+
+- **Priorities**, in order (Kevin, 3 Dec 2026): (1) strategic strength; (2) strength per dollar;
+  (3) statistical reliability; (4) resistance to exploitation; (5) computational efficiency;
+  (6) implementation simplicity.
+- **No time limit is a promotion requirement** for research agents. A promising approach is not
+  dropped or constrained because today's implementation takes more than 10 s. Search budgets
+  stay as item 5 of section 1 and section 4.5 set them (the 30 s benchmark, the proposed 5 s gate
+  budget as a fixed iteration count, question 35); this section adds none.
+- **Reported for every major engine version** (every leaderboard row and every promotion
+  candidate): sample size; p50, p95, p99 and worst-case decision time, overall and by street and
+  pot type; fallbacks by cause and deadline violations, against the guard time the measurement
+  used; the machine and threads; initialization time and memory apart. The guard time is a
+  setting of the measurement, not a limit the agent must meet. In `leaderboard.csv`,
+  `decision_seconds` holds the p95 and the row's `source` links the full report.
+- **Where**: at $0, on a cloud session's container or Kevin's Mac, the machine named in the
+  report. Runs on the reference cloud machine (c4a-highcpu-64) need Kevin's cap first.
+- **The tools**: the latency harness, built at $0 on 2 Dec 2026 (`arena::latency`: `Guarded` and
+  its fallback, `DecisionSet`, `run_set`, `summarize`; the `latency` and `search latency`
+  commands; `tools/latency/condition.sh` for the load conditions Kevin approved on 2 Dec, now
+  optional diagnostics). `engine/crates/arena/README.md`, "Latency";
+  `docs/research/README.md`, "Decision speed".
+- **Deployment**: time limits for the app come back with L5 (5.10), as that track's own
+  requirements.
+
 ## 3. The gates table (proposed, for Kevin's approval)
 
 One row per judged condition. "Repeat" means the same rule on fresh seeds. Sizes come from the
 sds assumed here; the pilot may raise or lower them before the pre-registration. Conditions whose
 full run costs a few dollars are sized for 2 bb/100 (blueprint arenas for 1); only search
 conditions keep 5 bb/100 (section 15, finding 5). Section 4 and 5 give each milestone's details.
+Every row judges fixed files (case A, 2.11), except S1b.0's comparisons and the leave-one-out of
+training-time components, which compare training configurations and follow 2.11 (proposed 3 Dec
+2026): trainings replicated against the lab bank, three outcomes.
 
 | Milestone | Condition | Board (2.7) | Rule | Size, seeds | MDE (80%) |
 | --- | --- | --- | --- | --- | --- |
@@ -829,7 +895,7 @@ menu" (section 11, item 26).
 | **(a) Repaired lean** (R1) | R0 is measured directly on the real file ($0). Limps and the memory layout: a lab-scale `six-lean` tree (9 to 20 buckets, so it fits this container) trained with and without limps at matched core-hours, then arena, the training tables and LBR6-wide-T | $0 | R0's play-time fixes: well (measured on Mark 3 itself). Limps: moderate (the lab tree has the same actions but coarse buckets) |
 | **(b) Repaired lean plus search** | The multiway solver exists (Phase 8b); the agent around it and its seats are builds (the build list below). The census at $0 (Mark 3 against itself at blueprint speed: the share of hands reaching the flop, the share multiway, multiway decisions a hand by street) fixes (b)'s cost before ranking (4.5). EV loss of the searcher's decisions against the blueprint's on the spot bank ($0 here); a small arena match here at a low budget (1,000 to 2,000 deals at 1 s: only effects over about 20 bb/100 show); optionally a small cloud bench (8b's C1 shape, cut down) | $0, or $5 to $10 with the bench | The bank's EV loss: moderate (it covers the spots, not their frequency; weighted by how often each stratum occurs). The small arena: direct but low power. Possibly the cheapest big gain, but its evaluation is the costliest: every hand of every gate match runs the solver (4.3) |
 | **(c) Repaired plus more bet sizes** | Three options, cheapest first: (i) the menu error on the spot bank (S0-min, item 5): what the extra sizes are worth at those spots if training reached them; (ii) short runs at equal compute on lab-bucket `six-lean`-sized trees with and without the extra sizes (here, or $2 to $5 on the cloud if the tree outgrows 15 GB); (iii) smaller games (3 players, 50bb) | $0 to $5 | (i) an upper bound, not what training delivers. (ii) at a small equal budget the bigger tree is further from converged, so the result leans against it; the stop rule's readings are reported for both. (iii) the weakest: sizes that matter change with stacks and player count |
-| **(d) Repaired plus better card abstraction** | (i) the card-bucket error on the spot bank (S0.3's measure, pulled forward from S0-later): spots solved with the k200 buckets against exact hands in the current round, multiway spots apart (trade-off T1); (ii) short runs at lab scale with multiway-aware buckets | $0 to $5 | (i) moderate, as (c)(i). (ii) weak: a lab bucket change is not k200 to finer at full scale. Phase 5 found more buckets didn't show in LBR heads-up at 20bb (established), which lowers (d)'s prior |
+| **(d) Repaired plus better card abstraction** | (i) the card-bucket error on the spot bank (S0.3's measure, pulled forward from S0-later): spots solved with the k200 buckets against exact hands in the current round, multiway spots apart (trade-off T1); (ii) short runs at lab scale with multiway-aware buckets | $0 to $5 | (i) moderate, as (c)(i). (ii) weak: a lab bucket change is not k200 to finer at full scale. Phase 5 found more buckets didn't show in LBR heads-up at 20bb (one training per arm, so can't tell as a configuration claim: `EVALUATION.md`, section 4), which lowers (d)'s prior |
 
 **Equal compute** (the review): training candidates are compared at equal core-hours or dollars,
 never at equal iterations, since a richer tree costs more per iteration.
@@ -901,8 +967,9 @@ multiplies the tree by 1.9; one more two-player postflop size adds 2% to 9%). Th
 fixes that survived S1a's screens are on. The menu is fixed in S1b's pre-registration after
 S0-min and S1a report, never during the run.
 
-**Research behind it.** Phase 5 here: more sizes, not more buckets, lowered LBR (established, at
-20bb). Pluribus used 1 to 14 sizes, the most preflop (its 665M action sequences against
+**Research behind it.** Phase 5 here: more sizes lowered LBR (established, at 20bb: three
+independent pairs of runs agree); more buckets didn't show (one training per arm: can't tell,
+`EVALUATION.md`, section 4). Pluribus used 1 to 14 sizes, the most preflop (its 665M action sequences against
 `six-lean`'s 14.7M). Libratus's self-improvement added sizes where opponents found holes (Brown
 and Sandholm, Science 2018).
 
@@ -1333,6 +1400,11 @@ Hypothesis: that multiway search gains at six-max on our blueprint, and at a 5 s
   on the no-worse bar against the research agent at the deployment budget, and on the
   leaderboard's cost columns. Rule 4: the app plays offline, or only where a platform explicitly
   authorizes it. Cost $0 to $20.
+- **Deployment time limits live here** (Kevin, 3 Dec 2026; 2.12): Phase 8b's 10 s hard limit and
+  any other per-decision deadline come back as L5's requirements when the roadmap reaches this
+  stage, with their budget, machine and conditions set by Kevin then. The latency harness (the
+  guard and its fallback, the decision sets, the load conditions) is the tool for it. Until
+  then, decision speed is reported (2.12), never a gate.
 
 ### 5.11 The later steps' fields at a glance
 
@@ -1427,7 +1499,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T26 | Spending on a series stops where the next doubling's expected gain per dollar falls below the bar (2.10) | money | the gains below the bar, by design (for example T3's 1 to 2 bb/100 of more training) | each scaling curve, recorded | listed (Kevin's rule) |
 | T27 | The first paid run chosen by cheap comparisons (lab runs, the bank's EV loss, small matches) rather than by full-scale tests of each candidate (4.2) | three or four full runs, about $100 to $300 | unknown: a candidate whose gain shows only at full scale can lose the comparison (a bigger tree is further from converged at a small equal budget) | each comparison's transfer note; the winner's full gate; the losers rerun against the new baseline before scaling (4.5) | to Kevin |
 | T28 | Sensitivity to stack depth and rake measured, not trained (Mark 3 and R0 at 50bb, 200bb and under K1, report only) | money, time | unknown away from 100bb and without rake; none at the table we train for | the consistency board and the K1 reports | listed (Kevin: training on them later) |
-| T29 | Pruning in S1a's paid run: plain (as built) or importance-weighted (cfr's option, 3 Dec 2026) | neither saves time or memory over the other | unknown at scale. Plain: a bias that freezes actions the equilibrium plays where the threshold lies inside their regret noise (Leduc: 6 of 200 seeds above the bound; S1a: projected as a tail risk late in long runs, on the turn). Importance-weighted: more variance on the actions below the line (Leduc: +0.40e-3 ± 0.10e-3 exploitability at 4M against 1.07e-2 unpruned), untested at scale | the lab A/B at a threshold that fires (`runs/phase8b/s1a/pruning_ab/`); then the paid run's own checks | to Kevin (unknown) |
+| T29 | Pruning in S1a's paid run: plain (as built) or importance-weighted (cfr's option, 3 Dec 2026) | neither saves time or memory over the other | unknown at scale. Plain: a bias that freezes actions the equilibrium plays where the threshold lies inside their regret noise (Leduc: 6 of 200 seeds above the bound; S1a: projected as a tail risk late in long runs, on the turn). Importance-weighted: more variance on the actions below the line (Leduc: +0.40e-3 ± 0.10e-3 exploitability at 4M against 1.07e-2 unpruned), untested at scale | the lab A/B at a threshold that fires (`runs/phase8b/s1a/pruning_ab/RESULT.md`, 3 Dec 2026, one run an arm, a screen): at -300,000 both pruned 95% of traversals and about 20 actions an iteration; BR6 W minus P -0.69 ± 1.67 bb/100 (I minus A, one spec twice: -1.61 ± 1.68); IW 0.7% slower; both about 15% faster than the free check's runs, which pruned almost nothing. Whether pruning is worth keeping at all: the pruning audit (`runs/phase8b/cfr_pruning/AUDIT.md`); then the paid run's own checks | to Kevin (unknown) |
 
 ## 8. Free checks before each paid run (safeguard 2)
 
@@ -1746,6 +1818,16 @@ paid run beyond the benchmark below.
    recovery, and a test at representative scale. Every stochastic test of this kind has its
    numerical tolerance written down before it runs.
 
+### Decided by Kevin, 3 Dec 2026
+
+4. **Decision speed is reported, never a gate** (2.12). No 10 s limit as a promotion requirement
+   in the research phase; promising approaches aren't constrained by today's speed; every major
+   engine version reports p50, p95, p99, worst case, fallbacks and deadline violations, measured
+   at $0 (a cloud container or Kevin's Mac), reference-machine runs capped by Kevin first; the
+   priority order in 2.12; deployment limits with L5.
+
+### Waiting on Kevin
+
 1. **The gates table** (section 3), with every proposed threshold, size, seed block and MDE, and
    section 3.1's sizes and costs.
 2. **The exploiter condition** (section 2.2): Te from the pilot's numbers (not +20 automatically), and the
@@ -1789,6 +1871,11 @@ paid run beyond the benchmark below.
     condition's anchor and its family-wise rate, fresh development tables at S1b, gate sizes of 2
     and 1 bb/100, the search budget's form and cost model, ABR6's spending, and the counted total
     of about $120 central.
+29. **Training noise** (2.11, `EVALUATION.md`, proposed 3 Dec 2026): the two questions, the lab
+    bank, the pooled t with its guard, the three outcomes with their margins (δ and ν per metric,
+    section 6 of that file), the looks and their calibrated level, the tier counts once the bank
+    has measured the training sd, and whether the full-scale transfer check (about $8 to $10)
+    is wanted.
 
 ## 14. Sources
 
