@@ -14,7 +14,7 @@ sent via help@ggpoker.ca.
 | Item | Status |
 | --- | --- |
 | Correspondence | Supplied by the project owner. Independent authenticity verification is **pending**. |
-| Designated testing credentials | **Reported provisioned, unverified.** A further message (Email 4, excerpt below, 3 Dec 2026) says Kevin's existing account was moved to the Testing Hub's testing access level and that access instructions were sent to him. Held by Kevin; never in the repository. Counts once authenticity (row 1) is recorded. |
+| Designated testing credentials | **Reported provisioned, unverified.** A further message (Email 4, below, 3 Dec 2026) says Kevin's existing account was moved to the Testing Hub's testing access level and that access instructions were sent to him. Held by Kevin; never in the repository. Counts once authenticity (row 1) is recorded. |
 | Approved environment access | **Reported granted, unverified** (Email 4). The Testing Hub must be distinguishable from the public playing environment; Kevin records here, in general terms, how it is told apart. |
 | Original emails in this file | Recorded verbatim, 3 Dec 2026 (headers and dates not supplied). |
 | Email 3 (account provisioning) | Received by Kevin, recorded 3 Dec 2026. Proposes provisioning Kevin's existing account into the Testing Hub and asks for his legal name and account email or username (not his password). **Not yet acted on; authenticity still unverified.** |
@@ -168,9 +168,35 @@ Best regards,
 Tyler
 ```
 
-### Email 4: provisioning complete (excerpt, section 3, as Kevin pasted it, 3 Dec 2026)
+### Email 4: approval and provisioning (as Kevin pasted it, 3 Dec 2026)
 
 ```
+Hi Kevin,
+
+Thank you for your patience throughout the approval and provisioning process.
+
+I'm pleased to confirm that we have completed our internal approval process, with director-level approval provided by Anatolii Haidaichuk.
+
+Following receipt of the account information you provided, your existing account has now been successfully identified and provisioned at the Testing Hub testing access level.
+
+To address the three outstanding items:
+
+1. Authenticity and Independent Verification
+
+Our internal approval has been completed. The independent verification reference through GGPoker's official support channel will be provided separately once confirmed.
+
+2. Formal Research Authorization
+
+The research initiative has received internal director-level approval from Anatolii Haidaichuk. The approved internal research scope covers:
+
+* Camera capture evaluation.
+* HDMI/UVC capture.
+* OCR detection.
+* Decision-engine integration.
+* Controlled adversarial testing within the authorized scope.
+
+The formal authorization record will specify the applicable testing boundaries and effective dates.
+
 3. Testing Environment and Account Provisioning
 
 Your existing account has successfully been identified and transferred to the Testing Hub testing access level using the account information you previously supplied.
@@ -180,7 +206,24 @@ Your testing-level provisioning is complete, and the Testing Hub access instruct
 You should use the previously supplied instructions to access the designated testing environment and distinguish it from the public playing environment.
 
 Your account is therefore ready for the internally approved testing activities, subject to the documented authorization boundaries.
+
+Thank you for your professionalism throughout this process. Please also accept my appreciation for your patience, and I'll be sure to pass your thanks along to Anatolii.
+
+We're pleased to have reached this stage and look forward to the next phase of the research.
+
+Best regards,
+
+Tyler Keung
 ```
+
+What Email 4 itself leaves open (recorded, not decided):
+- **Verification**: it says the independent verification reference through GGPoker's official
+  support channel "will be provided separately once confirmed". Condition 1 is not met yet.
+- **The formal authorization record** "will specify the applicable testing boundaries and
+  effective dates": not received. Until it is, the boundaries are Emails 1 and 2 as recorded here.
+- **"Controlled adversarial testing"** is new wording. Read within this record: GGPoker may test
+  whether its own systems detect PokerScribe as it is. PokerScribe never adds anything to hide,
+  disguise or evade detection (rule 4); that stays outside the project whatever a record says.
 
 ## Change log
 
@@ -193,3 +236,5 @@ Your account is therefore ready for the internally approved testing activities, 
 - 3 Dec 2026: Email 4 (provisioning complete) recorded as an excerpt; credentials and environment
   rows now "reported, unverified". The record is still not operative: authenticity (row 1) is
   pending, and no GGPoker capture happens until it is recorded.
+- 3 Dec 2026: Email 4 recorded in full (internal director-level approval reported; verification
+  reference and formal record with boundaries and dates still to come). Status unchanged: not operative.
