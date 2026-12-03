@@ -2,3 +2,26 @@
 {"step":"train-R-32000000","at":"2026-12-03T03:26:43Z"}
 {"step":"train-R-64000000","at":"2026-12-03T03:39:18Z"}
 {"step":"paused (driver stopped, trainer saved on SIGTERM) to move live results out of the repository","at":"2026-12-03T03:40:45Z"}
+{"step":"train-R-64000000","at":"2026-12-03T03:40:47Z"}
+{"step":"lbr6-widet-R-1301909","at":"2026-12-03T04:04:54Z"}
+{"step":"lbr6-widet-R-1300911","at":"2026-12-03T04:11:14Z"}
+{"step":"lbr6-fcpa6-R-1301905","at":"2026-12-03T04:17:36Z"}
+{"step":"lbr6-fcpa6-R-1301906","at":"2026-12-03T04:18:16Z"}
+{"step":"br6-R","at":"2026-12-03T04:18:57Z"}
+{"step":"train-B1-16000000","at":"2026-12-03T04:49:16Z"}
+{"step":"train-B1-32000000","at":"2026-12-03T05:00:32Z"}
+{"step":"train-B1-64000000","at":"2026-12-03T05:13:18Z"}
+{"step":"lbr6-widet-B1-1301909","at":"2026-12-03T05:39:05Z"}
+{"step":"lbr6-widet-B1-1300911","at":"2026-12-03T05:45:29Z"}
+{"step":"lbr6-fcpa6-B1-1301905","at":"2026-12-03T05:51:52Z"}
+{"step":"lbr6-fcpa6-B1-1301906","at":"2026-12-03T05:52:33Z"}
+{"step":"arena-B1","at":"2026-12-03T05:53:15Z"}
+{"step":"tables-B1-mixed","at":"2026-12-03T05:56:06Z"}
+{"step":"tables-B1-stations","at":"2026-12-03T05:56:45Z"}
+{"step":"tables-B1-nits","at":"2026-12-03T05:58:11Z"}
+{"step":"tables-B1-tags","at":"2026-12-03T05:58:31Z"}
+{"step":"tables-B1-lags","at":"2026-12-03T05:58:58Z"}
+{"step":"tables-B1-maniacs","at":"2026-12-03T05:59:40Z"}
+{"step":"tables-B1-fish247","at":"2026-12-03T06:00:54Z"}
+{"step":"br6-B1","at":"2026-12-03T06:01:41Z"}
+{"step":"train-B2-16000000","at":"2026-12-03T06:32:26Z"}

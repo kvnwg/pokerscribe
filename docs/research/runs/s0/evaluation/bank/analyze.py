@@ -30,6 +30,7 @@ Choices fixed here, before the results:
 
 import csv
 import glob
+import gzip
 import json
 import math
 import os
@@ -53,11 +54,16 @@ OUT = []
 
 
 def have(path):
-    return os.path.exists(path)
+    return os.path.exists(path) or os.path.exists(path + ".gz")
+
+
+def opn(path):
+    """The file, or its gzip copy (sync.sh compresses result files over 100 kB)."""
+    return open(path) if os.path.exists(path) else gzip.open(path + ".gz", "rt")
 
 
 def deal_rows(path, column):
-    with open(path) as f:
+    with opn(path) as f:
         return [float(r[column]) / int(r["hands"]) for r in csv.DictReader(f)]
 
 
@@ -196,7 +202,7 @@ def section_fcpa6():
 
 
 def br6_value(path):
-    v = json.load(open(path))["value"]
+    v = json.load(opn(path))["value"]
     return v["bb_per_100"], v["std_err"]
 
 
@@ -225,7 +231,7 @@ def section_br6():
 def arena_value(path):
     """The candidate's result (agent 1, one seat among five R): the main figure (all-in equity,
     one sample a deal) as the plain one, and AIVAT beside it."""
-    d = json.load(open(path))
+    d = json.load(opn(path))
     d = d.get("report", d)  # --out writes the report itself; stdout wraps it in "report"
     r = [a for a in d["results"] if a["index"] == 1]
     assert len(r) == 1 and r[0]["seats"] == 1, path
@@ -255,7 +261,7 @@ TABLES = ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247"]
 
 
 def table_value(path):
-    for line in open(path):
+    for line in opn(path):
         if line.startswith("ALL"):
             m = REPLAYED.search(line)
             if m:
