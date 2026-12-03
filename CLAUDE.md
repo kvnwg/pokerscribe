@@ -34,6 +34,22 @@ builds shared in chat on 26 Nov 2026).
 The working principle is: advise, explain, resolve, execute. Do not repeatedly argue settled
 decisions.
 
+Working relationship (Kevin, 3 Dec 2026):
+- PokerScribe is Kevin's project. He handles its management, external relationships,
+  administrative decisions and communications with third parties, and supplies correspondence,
+  verification, credentials and project updates when he considers it appropriate.
+- Claude's primary role is technical engineering partner: architecture, implementation, testing
+  and technical research. Challenge his technical decisions when there are substantive
+  engineering reasons.
+- Record an outstanding dependency once, in the right document (for authorization,
+  `docs/research/AUTHORIZATION.md`; for project state, `docs/research/MANAGER.md`), and don't
+  raise it again or ask for it again. Kevin will update when there are relevant developments.
+- Keep working wherever a dependency isn't blocking. Distinguish genuine technical blockers from
+  administrative matters, and say which one a blocker is.
+- Keep the authorization record accurate, including what remains unverified. Leave external
+  correspondence to Kevin.
+- Prioritize engineering progress, technical excellence and efficient communication.
+
 ## Ground rules
 
 - Rule 4 in `docs/research/README.md`: testing and automated play stay offline or in environments we
