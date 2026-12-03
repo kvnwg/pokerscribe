@@ -13,11 +13,41 @@ sent via help@ggpoker.ca.
 
 | Item | Status |
 | --- | --- |
-| Correspondence | Supplied by the project owner. Independent authenticity verification is **pending**. |
+| Correspondence | Supplied by the project owner. Kevin reports (3 Dec 2026) that he opened a support request himself through GGPoker's official channel and that GGPoker Support confirmed the ticket, the personnel, the director-level approval, the account provisioning, the scope and the dates. **This session has not seen that confirmation and cannot verify it; it is recorded as Kevin's report.** |
 | Designated testing credentials | **Reported provisioned, unverified.** A further message (Email 4, below, 3 Dec 2026) says Kevin's existing account was moved to the Testing Hub's testing access level and that access instructions were sent to him. Held by Kevin; never in the repository. Counts once authenticity (row 1) is recorded. |
 | Approved environment access | **Reported granted, unverified** (Email 4). The Testing Hub must be distinguishable from the public playing environment; Kevin records here, in general terms, how it is told apart. |
 | Original emails in this file | Recorded verbatim, 3 Dec 2026 (headers and dates not supplied). |
 | Email 3 (account provisioning) | Received by Kevin, recorded 3 Dec 2026. Proposes provisioning Kevin's existing account into the Testing Hub and asks for his legal name and account email or username (not his password). **Not yet acted on; authenticity still unverified.** |
+
+### Dependency reassessment (3 Dec 2026, after the reported support confirmation)
+
+Kevin asked which dependencies are now satisfied and which genuinely remain. Split by who can
+attest to each:
+
+**Reported satisfied by Kevin (this session cannot independently verify any of these; all are
+Kevin's account of what GGPoker Support told him):**
+- The support ticket is genuine and tied to his account.
+- Tyler Keung and Anatolii Haidaichuk are the named GGPoker / NSUS personnel, with director-level
+  approval.
+- His existing account is provisioned at the Testing Hub testing access level.
+- The scope (camera, HDMI/UVC, OCR, decision-engine integration, controlled adversarial testing)
+  and the dates (3 Dec 2026 to 3 Jun 2027).
+
+**Genuinely still outstanding, by the documents' own terms:**
+- **Independent sight of the confirmation.** Everything above reached this repo as text Kevin
+  pasted. No session has seen an email header, a signed-in support view, or anything from a
+  GGPoker-controlled surface directly. The one check this session can actually perform is the
+  email authentication of the ggpoker.ca messages (SPF, DKIM, DMARC), which has not been done.
+- **System-owner execution approval.** RA-2026-001 section 9 says, of itself, that its
+  "execution as a formal authorization for testing on GGPoker systems requires approval by a
+  representative with documented authority over the relevant systems", and section 3 that
+  "platform-specific execution remains subject to confirmation by the relevant system owner".
+  By the record's own wording this is not yet an executable authorization to capture on GGPoker.
+- **Legal entity.** RA-2026-001 section 8 lists the approving organization as
+  "NSUS Group / GGPoker (legal entity to be confirmed)".
+
+**What does not depend on any of the above (proceeds now):** all of the offline and synthetic
+engineering, which needs no GGPoker access (see "Which activities the manager can support").
 
 **What this means in practice now.** The authorization applies only inside its scope:
 designated testing accounts in approved environments. None of those exist yet. So, today:
@@ -383,6 +413,18 @@ What RA-2026-001 itself leaves open (recorded, not decided):
   the Testing Hub, while GGPoker measures detection. Rule 4 is unchanged: no hiding, disguising
   or evading detection, no auto-play.
 
+### Support-channel confirmation (reported by Kevin, 3 Dec 2026)
+
+Kevin states he inquired through GGPoker's official support channel, in an account he signed in
+to himself, and received a reply confirming the support ticket (`<ticket>`, held by Kevin),
+the personnel identities, the director-level approval, the testing-account provisioning, the
+authorized research scope and the effective dates (3 Dec 2026 to 3 Jun 2027).
+
+The confirmation text is not reproduced here: Kevin asked to keep his personal account details
+out of the public repository, and the reply is tied to his account. It is recorded as his report.
+This session did not see it and did not verify it. For what independently checking it would still
+take, see the Dependency reassessment above.
+
 ## Change log
 
 - 3 Dec 2026: record created at Kevin's request; verification, credentials, environment access
@@ -398,3 +440,8 @@ What RA-2026-001 itself leaves open (recorded, not decided):
   reference and formal record with boundaries and dates still to come). Status unchanged: not operative.
 - 3 Dec 2026: RA-2026-001 recorded (name and ticket number redacted), with what it leaves open.
   Status unchanged: not operative until verification and the system-owner confirmation are recorded.
+- 3 Dec 2026: RA-2026-001 and the reported GGPoker Support confirmation recorded; dependency
+  reassessment added. Status: not operative. No live GGPoker capture. The offline and synthetic
+  work continues; the operative flip, which alone would enable live capture, stays closed pending
+  a verification this session can actually see and the system-owner execution approval the record
+  names.
