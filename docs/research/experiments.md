@@ -7419,6 +7419,31 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
   the lab's, not read. Proposed reading for (d), before any data: under 1 bb/100 weighted, (d)
   ranks on its prior.
 
+## S1b.0: candidate (b) on the lab R0, pre-registered (draft, 3 Dec 2026)
+
+S1b - 1 for Manager Fred. ROADMAP 4.2's yardstick for (b) is the searcher on the lab R0 against
+the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
+
+- **The lab R0** was built by the S4/S5 worker at $0: `p_lab/spec.json` trained to 64M (3,623 s),
+  purified, played with `read=never-all-in`, with leaf tables from the purified file. Every
+  sha256 is in the pre-registration.
+- **Arms.** R is that file. S is `search6:` on it, with fixed iteration counts and never the
+  clock.
+- **Conditions.**
+  - T: the seven training tables, pooled.
+  - E: LBR6-wide-T, De paired by deal.
+  - Reported only: the arena, decision speed and the searcher's counts.
+- **Seeds**: `s1b0-b-lab-search`, 1,301,501 to 1,301,520, split from the S1b.0 reservation.
+- **Reading.** p_T and p_E join S1b.0's Benjamini-Hochberg family at q = 0.10. The guards are
+  the S1a screen's: no loss shown at the tables, and De + 1.96 SE < Te.
+- **Sizes**: a rule fixed now. Within 12, 6 and 3 container-hours for T, E and the arena, from a
+  timing pilot never pooled into the result.
+- **Open before any judged hand**: the budgets (the worker's timing), the sizes, and the
+  binaries' full sha256s.
+- **Kevin's**: the selection rule (family, transfer factor, cost) and Te. Until he fixes them,
+  the figures are reported and rank nothing.
+- Nothing has run.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
