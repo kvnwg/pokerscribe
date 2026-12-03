@@ -124,7 +124,8 @@ slows wall time, not CPU seconds.
   seed 1,301,721, paired by deal. BR6 is not used: it compares strategies of one tree.
 - **E3, the arena**: each agent against `mixed`, `mixed-loose`, `call`, `tag` and `tag-loose`
   (three of them limp), 20,000 deals, seed 1,301,731; arm P (S with part (c)'s preflop search)
-  on the same deals.
+  on the same deals was pre-registered, but its leaf build couldn't finish in the 2 hours allowed
+  (section 3.4).
 - AIVAT is not used: three of the four menus have limps, outside its approval; every figure is
   the plain one (luck-adjusted replays at the tables, all-in equity in the arena and LBR6).
 
@@ -247,7 +248,7 @@ unpaired SE (conservative, as pre-registered):
 | L | +200.5 ± 7.2 | +16.7 ± 9.7 | +1.72 | +184, +183, +171, +168, +248, +249 |
 | M | +204.3 ± 7.1 | +20.5 ± 9.7 | +2.12 | +195, +177, +225, +174, +215, +240 |
 | F | +30.8 ± 7.0 | **-153.0 ± 9.6** | -15.97 | +164, +76, **-260**, +81, +42, +82 |
-P_ROW
+| P (S with part (c)) | not run | | | its preflop leaf build ran at about 700 iterations a second here, 42 to 45 hours to its 112M against the pre-registered 2 hours; stopped after 627 s |
 
 Against these bots L and M do somewhat better than S (z 1.7 and 2.1), the opposite sign to E1's
 tables: the arena's `call` bot limps every hand and calls every bet, a different population from
@@ -332,7 +333,7 @@ opponent group, or is unknown (an unknown cost counts as over the line).
 | **(ii) fewer buckets in limped pots** | to 1.10 to 1.66x | Not measured (not built) | none | **Yes** (unknown) |
 | **(i) never limp ourselves** (a play-time switch, on any tree) | nothing in memory | TRADE_I | extra (d) | TRADE_I_K |
 | **S never over-limps** (the same switch on today's tree) | nothing | TRADE_E | extra (e) | TRADE_E_K |
-| **(iv) part (c)**, preflop search of pots of two, on today's tree | no new tree | TRADE_P | arm P, in the arena | TRADE_P_K |
+| **(iv) part (c)**, preflop search of pots of two, on today's tree | no new tree | Not measured: arm P was not run (its leaf build, about 43 hours here). It can act in at most 49% of class-A hands, preflop only | coverage only | **Yes** (unknown) |
 | **The lab itself**: k10, 45M to 64M iterations, one training seed | the full-scale runs ($16 to $72 for L alone) | Unknown: the limp subtrees are undertrained at this scale (L visited 7% of its information sets), so the lab's sign may not hold at full compute | the Mac measures Mark 3 against S, not a full-limp Mark 3 | **Yes** (unknown) |
 | L's compute 10% over S's | | Favours L; the conclusion doesn't change | `train.jsonl` | no |
 | E2 at 4,000 deals | hours of LBR6 | SEs 12 to 13: rules out only a De over about +25 | E2 | no (the flag is reported) |
