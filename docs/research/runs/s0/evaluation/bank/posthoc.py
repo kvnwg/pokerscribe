@@ -17,12 +17,18 @@ lab bank, results"). Usage, from this directory, after analyze.py:
      large |z| says R (or the mean of the B's) sits away from the configuration's mean.
 2. LBR6-wide-T on both deal sets (1,301,909 and 1,300,911; 6,000 deals) for R and B1 to B5: the
    mean of the two readings, Sigma_E from the rows of each (the two deal sets independent).
+3. E2's readings against the budget. Every run is read at 16M, 32M and 64M on the same deals, so
+   the change from one budget to another is paired. For each metric and budget: the mean of the
+   six runs, with two standard errors: the spread of the six (training and evaluation together)
+   and evaluation alone (Sigma_E from the rows of all eighteen readings). The same for the change
+   64M minus 16M and 64M minus 32M, run by run.
 """
 
 import gzip
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +88,47 @@ def offset(name, y, sig):
     return dict(metric=f"common offset, {name}", offset=round(m, 3), se=round(math.sqrt(var), 3), z=round(z, 3))
 
 
+BUDGETS = ((16, "16M-"), (32, "32M-"), (64, ""))
+
+
+def budget_trend(metric, kind, seed):
+    """Means by budget and the paired changes between budgets, over R and B1 to B5."""
+    paths = [os.path.join(A.RES, f"lbr6-{kind}-{k}-{tag}{seed}.csv") for _, tag in BUDGETS for k in NEW]
+    y, sig, _ = A.from_rows(paths, "a6")  # bb/100, as in the .out files
+    for i, p in enumerate(paths):
+        with open(p[: -len(".csv")] + ".out") as f:
+            v = float(re.search(r"A6 ([+-][0-9.]+) ±", f.read()).group(1))
+        assert abs(v - y[i]) < 0.051, (p, v, y[i])
+    k = len(NEW)
+    res = []
+
+    def contrast(name, w):
+        """w: weights over the 18 readings, one row per run (the run's own value of the contrast)."""
+        per_run = [sum(wr[i] * y[i] for i in range(len(y))) for wr in w]
+        m = V.mean(per_run)
+        sd = math.sqrt(sum((v - m) ** 2 for v in per_run) / (k - 1))
+        wm = [sum(wr[i] for wr in w) / k for i in range(len(y))]
+        ev = math.sqrt(sum(wm[i] * wm[j] * sig[i][j] for i in range(len(y)) for j in range(len(y))))
+        runs = ", ".join(f"{v:+.1f}" for v in per_run)
+        print(f"{metric}, {name}: {m:+.2f}, se {sd / math.sqrt(k):.2f} (spread of the six) or {ev:.2f} "
+              f"(evaluation alone); by run (R, B1 to B5) {runs}")
+        res.append(dict(metric=f"E2 {name}, {metric}", mean=round(m, 3), se_runs=round(sd / math.sqrt(k), 3),
+                        se_evaluation=round(ev, 3), runs=[round(v, 3) for v in per_run]))
+
+    def unit(b, r):
+        w = [0.0] * len(y)
+        w[b * k + r] = 1.0
+        return w
+
+    for b, (it, _) in enumerate(BUDGETS):
+        contrast(f"mean at {it}M", [unit(b, r) for r in range(k)])
+    for (b1, it1), (b0, it0) in (((2, 64), (0, 16)), ((2, 64), (1, 32)), ((1, 32), (0, 16))):
+        contrast(f"{it1}M minus {it0}M", [[a - c for a, c in zip(unit(b1, r), unit(b0, r))] for r in range(k)])
+    corr = [sig[i][i + k] / math.sqrt(sig[i][i] * sig[i + k][i + k]) for i in range(k)]
+    print(f"{metric}: correlation of a run's evaluation errors at 16M and 32M (same deals), mean {V.mean(corr):+.2f}")
+    return res
+
+
 def main():
     out = []
     print("# E1, post hoc analyses (posthoc.py)\n")
@@ -114,6 +161,13 @@ def main():
     sig = [[(s1[i][j] + s2[i][j]) / 4 for j in range(len(NEW))] for i in range(len(NEW))]
     out.append(V.estimate("LBR6-wide-T A6, mean of 1,301,909 and 1,300,911 (R, B1 to B5)", y, sig, A.GRID_WIDE,
                           "Both deal sets' rows; the two sets independent."))
+    print()
+
+    print("## 3. E2: the readings against the budget, paired on the same deals (R and B1 to B5)\n")
+    for metric, kind, seed in (("LBR6-wide-T A6, 3,000 deals", "widet", 1301909),
+                               ("LBR6 fcpa6 A6, 20,000 deals", "fcpa6", 1301905)):
+        out.extend(budget_trend(metric, kind, seed))
+        print()
     json.dump(out, open(os.path.join(HERE, "posthoc.json") if "BANK_RES" not in os.environ
                         else os.path.join(os.path.dirname(A.JSON_OUT), "posthoc.json"), "w"), indent=1)
 
