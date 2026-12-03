@@ -30,18 +30,23 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Now (3 Dec 2026, 20:15 UTC)
+## Now (3 Dec 2026, 20:35 UTC)
 
 - **Priority (Kevin, 3 Dec):** the strategy engine. Camera, OCR and image-recognition work is
   suspended and preserved (ROADMAP.md top, CAPTURE_REQUIREMENTS.md banner, CLAUDE.md "Reader
   work"). Draft PRs #156 and #164 hold the last camera work, unmerged; both camera workers
   archived.
-- **Running:** the S1a repair screen (#163 merged; cap $9.50 approved by Kevin 3 Dec), launched
-  from Kevin's Mac in Terminal (no Claude Code there; give plain commands). Results come back as
-  `~/s1a-screen`; the repair-screen worker (session_01UoYu8qN2EdEWSJmho21SHu) writes them up.
-  Free check: N (never_all_in) +26.1 ± 4.7, L nothing, P moves tables both ways.
-  Kevin's 200-deal LBR6-wide-T on Mark 3 on his Mac: +315.9 ± 48.6 bb/100 (sleep stall
-  explained: lid closed).
+- **S1a repair screen done** (3 Dec, 19:34 UTC; $1.17 of $9.50; 76/76 steps, 0 restarts; machine
+  deleted, bucket kept). N +21.79 tables, LBR6 -13.4; L screened out; P tables -0.41, LBR6 -11.0
+  (safeguard 1 flags); NP +21.15, LBR6 -23.8. Mark 3 sha matches. Write-up: the repair-screen
+  worker (session_01UoYu8qN2EdEWSJmho21SHu).
+- **Kevin's decision (3 Dec): Option A, N plus P into S1b**, robustness over marginal gains on
+  practice opponents. Conditions: P ablated on its own; every opponent type reported
+  separately; all available exploiters; fresh-seed repeats; the 2.5 SE bar kept; any
+  opponent-specific regression over 2 bb/100 investigated; P not promoted permanently unless
+  its robustness gain justifies its cost. "Proceed with S1b."
+- **S1b worker** (session_01UoYu8os2waDcRhif69JwNX, xhigh): readiness map, the conditions as a
+  gate amendment, the unblocked $0 steps; paid steps come back as plans.
 - **Limps - 2** (session_01UoYu8qRX5Qi8RUvzKfYLGV, $0): P1 material (repeat z 3.30), about +3
   bb/100 in limped pots, stations the biggest share. Full Stage 1 plus a Stage 2 plan ($0,
   12 to 15 container-hours) due about 01:00 to 02:00 UTC 4 Dec; Stage 2 waits for approval.
