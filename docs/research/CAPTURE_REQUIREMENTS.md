@@ -45,4 +45,4 @@ program or decision engine. Not counted toward R1 to R16.
 | A1 | Recognition updates continuously as the display changes | completed | On device: display change to its ID read median 329 ms, p95 1863 ms (n 37) |
 | A2 | No prerecorded video or file imports | completed | |
 | A3 | Closing releases the camera and drops frames | completed | Tested on the simulated camera |
-| A4 | Accuracy and latency against known values | completed | Pattern IDs tie frames to the truth. On device, mounted: 619 frames scored, 63.6% correct, 12.4% incorrect, 24.1% missing; a smaller framed window not yet measured (`runs/camera_ocr/2026-12-03_iphone.md`) |
+| A4 | Accuracy and latency against known values | completed | Pattern IDs tie frames to the truth. On device, mounted: 619 frames scored, 63.6% correct, 12.4% incorrect, 24.1% missing; framing a smaller window: 481 frames, 72.1% correct, 14.8% incorrect, 13.2% missing, focus not controllable (`runs/camera_ocr/2026-12-03_iphone.md`) |
