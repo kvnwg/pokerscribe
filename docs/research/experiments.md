@@ -7281,7 +7281,7 @@ arena 1, and the tables 5 as an illustration.
 - Disk: about 2.7 GB a member in the scratch directory.
 - The strategy files stay in this container; where to keep them is #162's item 1.
 
-**Amendment, 21:20 UTC** (during N0's training, before any reading; nothing that runs changes):
+**Amendment, 21:07 UTC** (during N0's training, before any reading; nothing that runs changes):
 #162's three items are now settled as manager decisions, 3 Dec 2026, under Kevin's guidance
 (Kevin can overturn any of them). Their effect here:
 - **LBR6-wide-T.** Plans pre-registered from now on read it on 6,000 deals a run at the
