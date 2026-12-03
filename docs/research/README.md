@@ -20,6 +20,7 @@ depend on any one chat.
 | `SCREEN_READING.md` | How the reader reads a poker table, step by step, with what's done and what isn't |
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
+| `CAMERA.md` | Camera capture (phone or HDMI/UVC) into the existing reader: the four stages, the sandbox safeguards, the acceptance criteria, and which parts wait for the authorization |
 | `AUTHORIZATION.md` | The platform authorization record: GGPoker's scope, restrictions, status (pending verification and access) and the original correspondence |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
 | `IDEAS.md` | Ideas not yet planned for a faster, stronger or cheaper bot, ranked by gain per dollar, with notes for Mark 7 and the variance work (1 Dec 2026; proposals only) |
