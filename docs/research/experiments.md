@@ -7281,6 +7281,18 @@ arena 1, and the tables 5 as an illustration.
 - Disk: about 2.7 GB a member in the scratch directory.
 - The strategy files stay in this container; where to keep them is #162's item 1.
 
+**Amendment, 21:20 UTC** (during N0's training, before any reading; nothing that runs changes):
+#162's three items are now settled as manager decisions, 3 Dec 2026, under Kevin's guidance
+(Kevin can overturn any of them). Their effect here:
+- **LBR6-wide-T.** Plans pre-registered from now on read it on 6,000 deals a run at the
+  20 bb/100 margin.
+  - This bank was pre-registered earlier, so its verdict stays as above: E1's rule at 3,000
+    deals, with the 6,000-deal figure beside it.
+  - S1b.0's plans use the 6,000-deal count.
+- **Strategy files.** E1's are not kept, and this bank follows the same rule: its specs, driver
+  and checksums retrain the configuration at $0.
+- **Pruning.** This bank is the no-pruning one the decision refers to.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
