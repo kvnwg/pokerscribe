@@ -7187,6 +7187,21 @@ S180, F, the repeats. Training about 7.4 container-hours; evaluation about 6. If
 looks set to exceed its estimate by half, the remaining steps are reordered by information per
 hour and the change is written here before it runs.
 
+**Extra (written 3 Dec 2026 at 21:15Z, after P2 and before these runs; descriptive, no decision
+rule).**
+
+P2 came out near zero: A(M180 against S180) = -0.16 ± 0.84, on tables 1,301,311 to 1,301,317.
+P1, on C's tables, is +2.60 ± 0.94 and +3.00 ± 0.91 on the repeat. The gap points to P1 being
+S's training, not the limp tree. This extra measures that directly, on P2's deals, so the
+three figures pair hand by hand:
+- S180 against S64, original and twin: what 116M more iterations of S's own tree gain in class
+  A, and its G. That G is the lab's counterpart of the Mac's G(Mark 3 over S).
+- M180 against S64, original: P1 on P2's deals.
+
+Then A(M180/S64) = A(M180/S180) + A(S180/S64) on the same deals, and the write-up reports both
+parts. Seeds 1,301,311 to 1,301,317 (`s1a-limps-approx`), 20,004 hands a table, replayed 6
+times. About 40 minutes, $0. These runs change no rule and no Stage 2 condition.
+
 ### Stage 2: pre-registered separately, before it runs
 
 Chosen by Stage 1's rules; each arm gets its own entry here before any of its runs, and the
