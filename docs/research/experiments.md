@@ -7100,22 +7100,32 @@ I, A and D enter with their stored readings.
 - **LBR6-wide-T on both deal sets** (6,000 deals, R and B1 to B5): σ_T 0.7 (0 to 11.5),
   evaluation sd a run 5.07. At 6,000 deals and the pre-registered point estimate (7.0), 5 runs
   an arm (α 0.025), against 6 at 3,000.
+  - Manager decision, 3 Dec 2026, under Kevin's guidance, after these results (Kevin can overturn
+    it):
+    - plans pre-registered from now on read LBR6-wide-T on 6,000 deals a run, at the 20 bb/100
+      margin (not 33);
+    - it is post hoc to E1, and E1's verdict above ("no, narrowly") stands as written.
 - **Deals or runs** (`EVALUATION.md` 7.3 with this bank's costs and σ_T 7.0): the cheapest
   variance per container-hour reads about 8,800 deals a run (3,400 at σ_T's upper end).
 
 **Kept and not kept.**
 - The bank's readings are all in `results/`; future candidates read on the same deals and
   settings can be tested against them.
-- The six 64M strategy files (321 MB each) and the 16M and 32M files are in this container
-  only and go with it. A re-read of the bank on fresh deals or a new metric would need them, or
-  a new bank: four-thread training doesn't repeat bit for bit, about 1.8 container-hours a
-  member. Where to keep them is Kevin's call.
-- The bank trains with pruning at -3M (the cloud trainer's settings when it started); Kevin
-  chose no pruning for S1b the same day (ROADMAP section 13 item 30). At 64M on the lab, -3M
-  prunes about 1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`), so by `EVALUATION.md`
-  section 8's rule a no-pruning configuration is a different one: this bank serves comparisons
-  that keep pruning, and informs a no-pruning plan only as a stated assumption. A no-pruning
-  bank is the same cost, about 10 container-hours at $0 (Kevin's call).
+- The six 64M strategy files (321 MB each) and the 16M and 32M files are in this container only and
+  go with it. A re-read of the bank on fresh deals or a new metric would need them, or a new bank:
+  four-thread training doesn't repeat bit for bit, about 1.8 container-hours a member. Manager
+  decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn it): they are not kept. The
+  configuration can be retrained at $0, as a new bank, not these files, from:
+  - `runs/s0/evaluation/bank/specs/`;
+  - the binaries' sha256 and k10's build log, in `results/`;
+  - `run.sh`.
+- The bank trains with pruning at -3M (the cloud trainer's settings when it started); Kevin chose no
+  pruning for S1b the same day (ROADMAP section 13 item 30). At 64M on the lab, -3M prunes about
+  1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`), so by `EVALUATION.md` section 8's rule a
+  no-pruning configuration is a different one: this bank serves comparisons that keep pruning, and
+  informs a no-pruning plan only as a stated assumption. A no-pruning bank is the same cost, about
+  10 container-hours at $0. Manager decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn
+  it): it is being built separately, as E1b (PR #169).
 
 ## S0: E2, the training sd against the budget, results (3 Dec 2026)
 

@@ -7,6 +7,14 @@ the lab bank's results (E1, section 3.1; `experiments.md`, "S0: E1, the lab bank
 gate, a rule or `CLAUDE.md` until he decides. Records: `runs/s0/evaluation/` (the declaration
 written before the runs, the scripts, their outputs).
 
+**Settled by the manager** (Manager decisions, 3 Dec 2026, under Kevin's guidance; Kevin can
+overturn any of them; none loosens a rule). These are the three questions E1 left open:
+- **LBR6-wide-T:** plans pre-registered from now on read it on 6,000 deals a run and keep the
+  20 bb/100 margin (section 7.2). This is post hoc to E1, whose verdict stands as written.
+- **The bank's strategy files:** not kept. The configuration can be retrained at $0 (section 8).
+- **Pruning:** a no-pruning bank is being built separately (E1b, running). This bank serves
+  comparisons that keep pruning (section 8).
+
 LBR6-wide-T, LBR6 and BR6 are exploiters inside or near our abstractions. None of them is the
 exact exploitability of the six-player game, and nothing here presents them as that.
 
@@ -42,12 +50,13 @@ exact exploitability of the six-player game, and nothing here presents them as t
 5. **Three outcomes** (section 6): PASS, FAIL or INCONCLUSIVE, with margins fixed before the
    data, non-inferiority for safety metrics, and pre-planned looks at 1, 3 and 5 candidate runs
    whose per-look level is calibrated (overall false PASS 2.5%).
-6. **Tiers and counts per metric** (section 7, from the bank). The review's 1, then 3, then 5
-   runs fit BR6, LBR6 fcpa6 and the arena at their margins. For LBR6-wide-T at a 20 bb/100
-   margin, 80% power needs 6 runs an arm at the bank's point estimate (16 at its upper end),
-   and the three looks PASS a true +20 64% of the time. By the rule fixed before the bank ran,
-   LBR6-wide-T stays a safety metric at lab scale; read on 6,000 deals instead of 3,000, it
-   would need 5 (section 7.1).
+6. **Tiers and counts per metric** (section 7, from the bank). The review's 1, then 3, then 5 runs
+   fit BR6, LBR6 fcpa6 and the arena at their margins. For LBR6-wide-T at a 20 bb/100 margin, 80%
+   power needs 6 runs an arm at the bank's point estimate (16 at its upper end), and the three looks
+   PASS a true +20 64% of the time. By the rule fixed before the bank ran, LBR6-wide-T stays a
+   safety metric at lab scale; read on 6,000 deals instead of 3,000, it would need 5 (section 7.1).
+   Manager decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn it): plans
+   pre-registered from now on read it on 6,000 deals at the 20 bb/100 margin (section 7.2).
 7. **The bank** (section 8). At lab scale it is $0: about 1.5 container-hours a run. At S1b's
    scale it is about $56 a run for training alone, so five would cost about $300 central:
    beyond the $100. The lab bank is built (E1: six new runs, with I, A and D's stored
@@ -86,7 +95,7 @@ abstraction and menu, reproducible evaluation, its own evaluation SE):
 | Mark 3 (k200, 1,024M, Kevin's Mac) | One run of its spec | A single reference; E4 would add two |
 | Phase 7's two 20bb trainings | Both training seed 1 (4 threads), each with its own leaf tables; two only | A heads-up pair, not a bank |
 | Phase 5 and 6 heads-up runs | One training a configuration | None as a bank; Phase 5's three pairs give heads-up σ_T about 1 (section 3) |
-| **R, B1 to B5** (E1: lab k10, 64M, training seeds 1,300,901 to 1,300,906) | Meets the list at lab scale. Their strategy files are in E1's container only (section 8) | The lab bank: every E1 reading kept with its per-deal rows |
+| **R, B1 to B5** (E1: lab k10, 64M, training seeds 1,300,901 to 1,300,906) | Meets the list at lab scale. Their strategy files are not kept (manager decision, section 8); the specs retrain the configuration | The lab bank: every E1 reading kept with its per-deal rows |
 
 So no stored set met the list, which is why E1 trained one.
 
@@ -517,12 +526,17 @@ So (proposed for Kevin):
   estimates: a clear effect or a clear null stops after 1 to 3 runs on average. At the upper
   ends of their intervals, five runs leave 15% to 47% of true effects at the margin
   INCONCLUSIVE; the bank can't yet rule that out.
-- **On LBR6-wide-T at a 20 bb/100 margin**, 80% power needs 6 runs an arm at 3,000 deals. By
-  the rule fixed before E1 ran (at most 5), it **stays a safety metric (non-inferiority) at lab
-  scale**, not a primary one. Reading 6,000 deals a run instead (both of the bank's deal sets,
-  0.11 h more a run) brings it to 5. Whether to do that, or take a 33 margin, is Kevin's call.
-  E2 adds that its level rises with training (section 8), so it compares files at equal
-  budgets only.
+- **On LBR6-wide-T at a 20 bb/100 margin**, 80% power needs 6 runs an arm at 3,000 deals. By the
+  rule fixed before E1 ran (at most 5), it **stays a safety metric (non-inferiority) at lab scale**,
+  not a primary one. Reading 6,000 deals a run instead (both of the bank's deal sets, 0.11 h more a
+  run) brings it to 5. E2 adds that its level rises with training (section 8), so it compares
+  files at equal budgets only. **Manager decision, 3 Dec 2026, under Kevin's guidance** (Kevin can
+  overturn it):
+  - plans pre-registered from now on read LBR6-wide-T on 6,000 deals a run;
+  - they keep the 20 bb/100 margin, the stricter of the two options, so the margin does not
+    move to 33;
+  - the decision is post hoc to E1, and E1's verdict at 3,000 deals ("no, narrowly") stands
+    as written.
 - **The tier counts** are set per metric from 7.1, the largest of the metrics a comparison
   judges, at the point estimates; the upper ends say how wrong they can be with this bank.
 
@@ -601,16 +615,22 @@ supply the reference arm's mean and the pooled σ_T.
    stored readings, K = 9 (section 3.1).
    - Its readings are kept with their per-deal rows (`runs/s0/evaluation/bank/results/`); a
      candidate read on the same deals and settings is tested against them.
-   - Its strategy files (six of 321 MB at 64M, plus the 16M and 32M files) are in E1's
-     container only. A re-read on fresh deals or a new metric needs them, or a new bank
-     (four-thread training doesn't repeat bit for bit). Where to keep them is Kevin's call.
-   - Its runs train with pruning at -3M, the cloud trainer's settings when it started. Kevin
-     chose no pruning for S1b (3 Dec 2026, ROADMAP section 13 item 30). At 64M on the lab,
-     -3M prunes about 1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`): not identical, so
-     by the rules below a no-pruning configuration is a different one. The bank serves
-     comparisons that keep pruning at -3M. For a no-pruning plan its σ_T is a stated
-     assumption, never data in the test. A no-pruning bank would cost the same, about 10
-     container-hours at $0 (Kevin's call).
+   - Its strategy files (six of 321 MB at 64M, plus the 16M and 32M files) are in E1's container
+     only. A re-read on fresh deals or a new metric needs them, or a new bank (four-thread training
+     doesn't repeat bit for bit). **Manager decision, 3 Dec 2026, under Kevin's guidance** (Kevin
+     can overturn it): they are not kept. A new bank of the same configuration costs $0, about 10
+     container-hours, and would hold new runs of the configuration, not these files. Its inputs:
+     - the specs, `runs/s0/evaluation/bank/specs/` (R and B1 to B5);
+     - the binaries' sha256 and k10's build log, in its `results/`;
+     - the driver, `run.sh`.
+   - Its runs train with pruning at -3M, the cloud trainer's settings when it started. Kevin chose
+     no pruning for S1b (3 Dec 2026, ROADMAP section 13 item 30). At 64M on the lab, -3M prunes
+     about 1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`): not identical, so by the rules below
+     a no-pruning configuration is a different one. The bank serves comparisons that keep pruning at
+     -3M. For a no-pruning plan its σ_T is a stated assumption, never data in the test. **Manager
+     decision, 3 Dec 2026, under Kevin's guidance** (Kevin can overturn it): the no-pruning bank is
+     being built separately, as E1b (`experiments.md`, "S0: E1b, the no-pruning lab bank", PR #169),
+     and this bank stays the one for comparisons that keep pruning.
 2. **Test whether lab-scale noise predicts full scale**, in two steps:
    - **$0, E2 (done)**: σ_T at 16M, 32M and 64M from the bank's own checkpoints (R and B1 to
      B5, `experiments.md`, "S0: E2"). It was to show whether σ_T falls with the budget roughly
