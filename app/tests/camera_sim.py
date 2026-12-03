@@ -32,6 +32,7 @@ import json
 import math
 import os
 import random
+import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -179,9 +180,12 @@ class CameraRig:
     """One profile, one seed: the pose, optics, exposure and lamp are fixed for the run (a rig
     on a stand); noise, flicker, jitter and motion change per frame."""
 
-    def __init__(self, prof: CameraProfile, seed: int, table_size: Tuple[int, int]):
+    def __init__(self, prof: CameraProfile, seed: int, table_size: Tuple[int, int],
+                 table_id: Optional[str] = None):
         self.profile = prof
         self.seed = int(seed)
+        self.table_id = table_id
+        self.rig_id = f"{prof.name}/{seed}"
         p = prof.params
         self.desktop_size, self.table_rect = desktop_layout(table_size, float(p["monitor_aspect"]),
                                                            float(p["margin"]))
@@ -318,11 +322,14 @@ class CameraRig:
         if self.profile.kind == "uvc":
             s = float(self.profile.params["uvc_scale"])
             dw, dh = self.desktop_size
-            return Calibration(corners=outer_corners((int(round(dw * s)), int(round(dh * s)))),
-                               size=self.desktop_size)
+            size = (int(round(dw * s)), int(round(dh * s)))
+            return Calibration(corners=outer_corners(size), size=self.desktop_size, frame_size=size,
+                               desktop_size=self.desktop_size, rig_id=self.rig_id, table_id=self.table_id,
+                               created_at=time.time())
         chart, _ = calibration_chart(self.desktop_size)
         shot = self.shoot_desktop(chart, frame=-1, base_only=True)
-        return Calibration.from_chart(shot.frame, self.desktop_size, tone=tone)
+        return Calibration.from_chart(shot.frame, self.desktop_size, tone=tone, rig_id=self.rig_id,
+                                      table_id=self.table_id)
 
     def shoot_desktop(self, desk: np.ndarray, frame: int = 0, base_only: bool = False) -> Shot:
         p = self.profile.params
@@ -428,6 +435,29 @@ def _np_seed(name: str, seed: int, frame: int) -> int:
     import zlib
 
     return zlib.crc32(f"{name}/{seed}/noise/{frame}".encode()) & 0xFFFFFFFF
+
+
+# ---------------------------------------------------------------- several tables
+def calibrate_tables(specs, profile_name: str = "phone-nominal", tone: bool = True):
+    """Calibrate several simulated tables independently, each its own rig (its own pose, optics
+    and lamp), into one CalibrationStore (docs/research/CAPTURE_REQUIREMENTS.md, Stage C).
+
+        store, rigs = calibrate_tables([("table-A", 11, (1280, 900)), ("table-B", 22, (1280, 900))])
+
+    `specs` is a list of (table_id, seed, table_size). Each table gets a Calibration keyed by its
+    id; a calibration for one table does not fit another, because each rig sees the screen at a
+    different pose (prove it with store.check_moved, or Calibration.validate on a wrong-sized
+    frame). Returns the store and the rigs by id."""
+    from app.capture.calibration_store import CalibrationStore
+
+    prof = profile(profile_name)
+    store = CalibrationStore()
+    rigs: Dict[str, "CameraRig"] = {}
+    for table_id, seed, size in specs:
+        rig = CameraRig(prof, seed, tuple(size), table_id=table_id)
+        store.add(rig.calibrate(tone=tone), table_id)
+        rigs[table_id] = rig
+    return store, rigs
 
 
 # ---------------------------------------------------------------- the camera path
