@@ -56,7 +56,11 @@ for bit (cfr's `golden.rs` fingerprints), so BR6 here reads as it read I and A.
 2. **What it froze:** on P's and W's 64M checkpoints, by street, the prunable pairs below the
    threshold, and of them those the run's own average plays at 1% or more (set weight 1,000 or
    more), with the average weight they hold. The scratch reader of the investigation
-   (`runs/phase8b/cfr_pruning/probe/probe_regrets.rs`, `regrets`), unchanged.
+   (`runs/phase8b/cfr_pruning/probe/probe_regrets.rs`, `regrets`), unchanged, and beside it one
+   more function in a copy of that file (`frozen`, kept in this folder): `regrets` applies no
+   set-weight filter and doesn't sum the weight, so `frozen` adds those two. (Corrected on 3 Dec
+   2026 at about 02:35 UTC, during P's training, before any reading: the first version said
+   `regrets` alone did both.)
 3. **BR6** on P's and W's 64M files with the free check's settings: `blueprint respond`, 256M
    iterations, 4 threads, seed 1,301,907, 1M valuation hands, valuation seed 1,301,908. Beside
    them, the free check's I (+3.89 ± 1.19 bb/100) and A (+5.51 ± 1.19), not rerun.
