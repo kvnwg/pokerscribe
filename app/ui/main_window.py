@@ -309,7 +309,7 @@ class MainWindow(QMainWindow):
         for s in screens:
             self.screen_combo.addItem(s.label, s)
         camera = self._camera_backend()
-        if camera:  # Settings, capture_backend "camera" or "file" (docs/research/CAMERA.md)
+        if camera:  # Settings, capture_backend "camera" or "file" (docs/research/CAPTURE_REQUIREMENTS.md)
             self.screen_combo.addItem(CAMERA_ITEM, CAMERA_ITEM)
         if not screens and not camera:
             self.screen_combo.addItem("No screen available")

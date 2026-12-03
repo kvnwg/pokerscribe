@@ -1,4 +1,4 @@
-"""Camera frames to flat screen pictures: geometry and photometry only (docs/research/CAMERA.md).
+"""Camera frames to flat screen pictures: geometry and photometry only (docs/research/CAPTURE_REQUIREMENTS.md).
 
 A phone or an HDMI/UVC capture device sees the screen, not the table: the frame has the screen
 somewhere in it, maybe tilted, maybe darker or bluer than the screen really is. The

@@ -1,5 +1,5 @@
 """Camera capture: a phone or an HDMI/UVC capture device as a third `CaptureSource`
-(docs/research/CAMERA.md, Stage 1).
+(docs/research/CAPTURE_REQUIREMENTS.md).
 
     CameraSource(UvcBackend(0), FrameNormalizer(calibration))      # a live device
     CameraSource(FileBackend("recording/"), FrameNormalizer(...))   # saved camera images

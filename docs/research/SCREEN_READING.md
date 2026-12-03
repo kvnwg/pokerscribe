@@ -213,18 +213,21 @@ level number beside every name, toward the middle). And eight, an eight-seat tab
     python tools/selftest.py --hands 20 --seed 3 --drop 0.1 --out "<folder for examples>"
     python tools/selftest.py --players 8 --layouts eight,ninemax,avatars,stock,portrait --hands 20 --seed 30 --drop 0.15
 
-`--camera PROFILE` sends every picture through the camera path first (`docs/research/CAMERA.md`,
-Stage 1): the table shown full screen to a simulated capture device or phone
-(`app/tests/camera_sim.py`), flattened back by `app/capture/normalize.py`, then the same reader.
-Frames the quality gate rejects are counted by reason. Runs: `docs/research/runs/camera/`.
+`--camera PROFILE` sends every picture through a simulated camera first (the `camera:PROFILE`
+capture channel, `tools/capture_channels.py`): the table shown full screen to a simulated
+capture device or phone (`app/tests/camera_sim.py`), flattened back by
+`app/capture/normalize.py`, then the same reader. Pictures the quality gate refuses are counted
+by reason and scored as empty reads. `PROFILE:raw` gives the reader the camera's frame
+unmodified. Runs: `docs/research/runs/capture_bench/`.
 
     python tools/selftest.py --layouts wireframe,green --hands 12 --seed 1 --camera phone-nominal
 
 ## Next
 
 Camera capture (Kevin, 3 Dec 2026): a phone camera or an HDMI/UVC device feeds the same
-reader through a new capture source. The plan, its stages and acceptance criteria are in
-`CAMERA.md`. Stages 1 and 2 start now on synthetic and saved camera fixtures.
+reader through a new capture source. The one plan, with its stages, statistics and acceptance
+criteria, is `CAPTURE_REQUIREMENTS.md`. Next there: the first iPhone photos of the demo table,
+then the paired synthetic run.
 
 The two missing checks (step 10: "Total pot = Pot + bets" and the Call amount don't block
 advice yet) and the predicted next actor (not used as a check yet), then confirm everything on 247

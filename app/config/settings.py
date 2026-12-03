@@ -61,7 +61,7 @@ class Settings:
     region: Optional[list] = None  # [x, y, w, h] as fractions of the captured screen
     hide_window_on_capture: bool = False
     full_resolution: bool = True
-    # Where pictures come from (docs/research/CAMERA.md): "screen" (mss, the default), "camera" (an
+    # Where pictures come from (docs/research/CAPTURE_REQUIREMENTS.md): "screen" (mss, the default), "camera" (an
     # HDMI/UVC capture device or a phone that presents as a camera) or "file" (saved camera
     # images or a video). With "camera" or "file" the source picker gains a Camera entry.
     capture_backend: str = "screen"

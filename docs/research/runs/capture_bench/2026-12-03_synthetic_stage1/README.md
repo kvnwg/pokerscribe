@@ -1,6 +1,9 @@
-# Camera capture runs
+# Simulated cameras, Stage 1 (3 Dec 2026)
 
-The plan is `docs/research/CAMERA.md` (Kevin, 3 Dec 2026). Everything here is our own demo
+Built as Stage 1 of the plan then in `docs/research/CAMERA.md` (Kevin, 3 Dec 2026); the plan is
+now `docs/research/CAPTURE_REQUIREMENTS.md` (the consolidation, `../CONSOLIDATION.md`). Since the
+consolidation the simulated camera is the `camera:PROFILE` capture channel
+(`tools/capture_channels.py`) and `--camera` goes through it. Everything here is our own demo
 table (`app/tests/demo_table.py`) seen through simulated cameras (`app/tests/camera_sim.py`), at
 $0 in a cloud container. No poker client is captured, and nothing here touches GGPoker.
 
@@ -14,7 +17,7 @@ What was built:
 | `FrameNormalizer` | `app/capture/normalize.py` | Geometry and photometry only. The screen's four corners come from the calibration chart (a white band round the edge and eleven grey patches, shown full screen once), found to a fraction of a pixel: the edge is where the light across it crosses halfway, a line is fitted along each side, and the corners are where the lines meet. Each frame is warped to the screen's own pixel size (a plain resize for HDMI/UVC). The grey patches give a per-channel tone table, which undoes the camera's tone curve, exposure and colour cast. |
 | `FrameQuality` and `QualityGate` | `app/capture/normalize.py` | Per frame: sharpness (variance of the Laplacian), blur width, glare share, exposure, the corner fit's residual and the frame's age. A frame the gate rejects raises `CameraFrameUnusable`: the reader never sees it, and the app shows "Camera frame unusable: blurred" (or glare, too dark, too bright, corners, too old) and keeps the last state. |
 | Synthetic fixtures | `app/tests/camera_sim.py`, `app/tests/data/camera_profiles.json` | A seeded camera model applied to `demo_table.render` pictures: the table full screen, the screen's sub-pixel stripes (moire), a tilted pinhole camera with residual lens distortion, the bezel and the room, a jittering stand, defocus, motion blur, a lamp's reflection, vignetting, exposure and flicker, colour cast, shot and read noise, the camera's tone curve and JPEG. HDMI/UVC: scaling, 4:2:2 or 4:2:0 chroma and MJPEG. Five profiles, parameters committed: `uvc-clean`, `uvc-mjpeg`, `phone-nominal`, `phone-hard` and `bad` (for the gate). Every fixture comes with its screen picture and the same truth. |
-| `--camera PROFILE` | `tools/selftest.py` | The self-test's pictures through the whole camera path: `camera_sim`, `CameraSource`, the normalizer and the gate, then the same reader. Rejected frames are counted by reason. |
+| `--camera PROFILE` | `tools/selftest.py` | The self-test's pictures through the whole camera path: `camera_sim`, `CameraSource`, the normalizer and the gate, then the same reader. Rejected frames are counted by reason (since the consolidation: through the `camera:PROFILE` channel, a refused picture scored as an empty read). |
 | The setting | `Settings.capture_backend` | `screen` (the default, mss), `camera` (a device, `camera_device`) or `file` (`camera_file`). Anything else falls back to `screen`. The calibration is kept beside the settings (`camera_calibration.json`). |
 | The source picker | `app/ui/main_window.py` | A "Camera" entry beside the screens, only when the setting is `camera` or `file`. Capture, Set table box and watch mode then read the camera. |
 | Tests | `app/tests/test_camera.py` | See below. |
@@ -72,9 +75,12 @@ What was built:
 ### The self-test through the camera, two layouts
 
 `python tools/selftest.py --layouts wireframe,green --hands 12 --seed 1 [--camera PROFILE]`,
-12 hands a layout, 153 pictures each. The raw outputs are in `stage1/`.
+12 hands a layout, 153 pictures each. The raw outputs are in `stage1/` (as first run, before the
+consolidation) and `consolidated/` (the same commands through the capture channel, with the
+field counts).
 
 RESULTS_TABLE
 
-These are Stage 1's runs: they show the path runs end to end and where it stands. Stage 2
-measures it, paired, over at least 2,000 pictures and against pre-registered thresholds.
+These are Stage 1's runs: they show the path runs end to end and where it stands. They are not
+a measurement: two layouts, one rig seed each, no clustering. The paired measurement is stage S2
+of `CAPTURE_REQUIREMENTS.md` (a power pilot first, then pre-registered thresholds).

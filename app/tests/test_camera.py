@@ -1,7 +1,7 @@
-"""The camera path, Stage 1 of docs/research/CAMERA.md: CameraSource and its backends, the
+"""The camera path (docs/research/CAPTURE_REQUIREMENTS.md): CameraSource and its backends, the
 FrameNormalizer (corners, warp, tone table), the quality metrics and gate, the synthetic camera
-fixtures (app/tests/camera_sim.py), the setting and the source picker's Camera entry, and the
-direction of imports between capture, recognition and strategy."""
+fixtures (app/tests/camera_sim.py), the benchmark's camera channels, the setting and the source
+picker's Camera entry, and the direction of imports between capture, recognition and strategy."""
 from __future__ import annotations
 
 import ast
@@ -74,7 +74,7 @@ def _modules(*dirs):
 
 
 def test_recognition_and_strategy_never_import_the_camera():
-    """Recognition gets pictures, never cameras; strategy gets a GameState (CAMERA.md, section 2)."""
+    """Recognition gets pictures, never cameras; strategy gets a GameState (CAPTURE_REQUIREMENTS.md, section 3; R8)."""
     bad = []
     for path, package in _modules("app/recognition", "app/vision", "app/poker", "app/state", "app/solver"):
         for mod in _imports(path, package):
