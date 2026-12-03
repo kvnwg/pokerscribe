@@ -79,7 +79,28 @@ What was built:
 consolidation) and `consolidated/` (the same commands through the capture channel, with the
 field counts).
 
-RESULTS_TABLE
+Through the capture channel (`consolidated/`), with the screen path on the same seeds
+(`consolidated/selftest_screen.txt`; identical to `main`, `consolidated/selftest_screen_main.txt`):
+
+| Path, layout | Same instruction | Refused | Blur median (px) | Fields incorrect / missing (of 4,699) | Complete states | The reader's mistakes |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| screen, wireframe | 13/13 | | | 2 / 24 | 145/153 | bet wrong 2 (derived bets where none is) |
+| screen, green | 13/13 | | | 4 / 22 | 141/153 | bet wrong 4 (the same kind) |
+| uvc-clean, wireframe | 13/13 | 0/153 | 0.69 | 2 / 24 | 145/153 | exactly the screen path's |
+| uvc-clean, green | 13/13 | 0/153 | 0.71 | 35 / 64 | 112/153 | seat not found 1; bet wrong 35 (a lone "7" bet read as 0) |
+| phone-nominal, wireframe | 13/13 | 0/153 | 1.08 | 24 / 47 | 129/153 | seat not found 3, stack wrong 3, bet wrong 5, in hand wrong 11, position wrong 5 |
+| phone-nominal, green | 13/13 | 0/153 | 1.09 | 47 / 73 | 109/153 | bet wrong 35, in hand wrong 2, pot wrong 10 |
+
+Every instruction matched the true table's on both cameras; the fields did not. On wireframe
+under `phone-nominal`, the card backs merge with the acting seat's green ring under the blur
+("in hand wrong"); on green, small bets are lost or read as 0 on both cameras. These are reader
+misses on camera pictures, for stage S2 to measure and, if they hold, for a fix in the shared
+pipeline under the no-regression rule.
+
+`stage1/` holds the first outputs. Its `phone-nominal, green` run lacks the two "in hand wrong"
+above: it was made from an earlier state of the Stage 1 code. The commit before the
+consolidation (060b000) and this branch both give the two, run twice, so the consolidation
+changed nothing in the camera path.
 
 These are Stage 1's runs: they show the path runs end to end and where it stands. They are not
 a measurement: two layouts, one rig seed each, no clustering. The paired measurement is stage S2

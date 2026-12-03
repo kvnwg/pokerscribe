@@ -6382,6 +6382,27 @@ hero cards before learning 150, reader not isolated 25, layout 4. The stability 
 fields differ, mostly bets) compares a read with the hand memory against one without, so it is
 not yet a frame-stability measure. Camera arm blocked. `runs/capture_bench/2026-12-03_direct_mss/`.
 
+## Camera work consolidated: one plan, one scorer (3 Dec 2026)
+
+Kevin approved merging the two camera branches (the capture benchmark, R1 to R16, and Stage 1 of
+`CAMERA.md`). The audit came first (`runs/capture_bench/CONSOLIDATION.md`); the plan is now
+`CAPTURE_REQUIREMENTS.md` alone. Code: the simulated camera became capture channels
+(`camera:PROFILE`, normalized; `camera:PROFILE:raw`, unmodified); `tools/fieldscore.py` is the
+one scorer for screen, simulated and real images; a picture nobody read (refused by the gate,
+or no usable photo) is scored as an empty read, so every figure is over all submitted pictures;
+`camera_bench synth` sends simulated photos through the same import as iPhone photos;
+`camera_eval.py` and `camera_record.py` removed as duplicates. Nothing in `app/recognition`,
+`app/vision`, the engine or the screen capture changed.
+
+Checks, in this container: the screen-path self-test (`--layouts wireframe,green --hands 12
+--seed 1`) gives `main`'s counts exactly; the camera self-tests through the channel give the
+pre-consolidation commit's (uvc-clean and phone-nominal, 13/13 instructions on each layout,
+fields in `runs/capture_bench/2026-12-03_synthetic_stage1/`); the full Python suite 1,695
+passed, 0 skipped, 1 failed: `test_solver_keeps_to_its_time_budget` (an 80 ms budget, 1
+iteration) with the load average at 9 to 14 on 4 cores from the runs beside it; the solver is
+untouched. The direct-against-mss rerun: MSS_RERUN. No saved-read fixtures are in the
+repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
