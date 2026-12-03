@@ -18,6 +18,10 @@ fn is_no_rake(rake: &format::Rake) -> bool {
     *rake == format::Rake::NONE
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 /// The menus this crate knows by name: `abstract_game`'s five ready-made ones and `rich`.
 pub const MENU_NAMES: [&str; 6] = ["push_fold", "minimal", "small", "standard", "wide", "rich"];
 
@@ -120,6 +124,12 @@ pub struct PruneSettings {
     pub warmup: u64,
     pub threshold: f64,
     pub probability: f64,
+    /// `cfr`'s importance-weighted pruning: unpruned traversals weight the regret updates that
+    /// pruned ones skip by 1 / (1 - probability), so pruning is unbiased (the cfr README,
+    /// "Pruning"). It changes the strategy wherever pruning fires, so it is off unless a spec
+    /// asks for it, and a spec without it is the one before it, byte for byte.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub importance_weighted: bool,
 }
 
 /// Pluribus's memory layout (ROADMAP 4.1 item 4; `cfr::DenseLayout`, [`crate::dense`]):
@@ -211,6 +221,9 @@ impl Training {
         }
         if let Some(p) = self.pruning {
             cfg = cfg.pruning(p.warmup, p.threshold, p.probability);
+            if p.importance_weighted {
+                cfg = cfg.importance_weighted();
+            }
         }
         cfg
     }
@@ -400,6 +413,7 @@ mod tests {
                     warmup: 10,
                     threshold: -1e4,
                     probability: 0.95,
+                    importance_weighted: false,
                 }),
                 ..Training::default()
             },
@@ -416,6 +430,31 @@ mod tests {
         let cfg = Training::default().mccfr_config();
         assert_eq!(cfg.threads, 4);
         assert_eq!(cfg.regret_floor, Some(-3.1e6));
+    }
+
+    #[test]
+    fn importance_weighting_is_written_only_when_asked_for() {
+        let text = r#"{"warmup": 10, "threshold": -10000.0, "probability": 0.95}"#;
+        let plain: PruneSettings = serde_json::from_str(text).unwrap();
+        assert!(!plain.importance_weighted);
+        assert!(!serde_json::to_string(&plain).unwrap().contains("importance"));
+        let training = Training {
+            pruning: Some(plain),
+            ..Training::default()
+        };
+        assert!(!training.mccfr_config().pruning.unwrap().importance_weighted);
+        let weighted = PruneSettings {
+            importance_weighted: true,
+            ..plain
+        };
+        let text = serde_json::to_string(&weighted).unwrap();
+        assert!(text.contains(r#""importance_weighted":true"#), "{text}");
+        assert_eq!(serde_json::from_str::<PruneSettings>(&text).unwrap(), weighted);
+        let training = Training {
+            pruning: Some(weighted),
+            ..Training::default()
+        };
+        assert!(training.mccfr_config().pruning.unwrap().importance_weighted);
     }
 
     #[test]

@@ -6225,6 +6225,24 @@ The $0 lab A/B for it (a threshold that fires in the lab, plain against importan
 the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
 runs.
 
+## S1a: plain against importance-weighted pruning on the lab, declared (3 Dec 2026)
+
+Manager Fred, 3 Dec 2026: evidence for Kevin's choice before S1a's paid run. $0, this container.
+Written before either run started; the full declaration is
+`runs/phase8b/s1a/pruning_ab/declared.md` (with the specs and `run.sh`). Reported, not judged.
+
+- **The runs:** the free check's k10 index spec (S1a's settings scaled by 1/16, seed 1, 4
+  threads, 64M iterations) with the threshold at **-300,000 big blinds** instead of -3M, so that
+  pruning fires: P plain, W importance-weighted. Floor unchanged (-3.1M).
+- **Why -300,000:** at 64M the free check's runs I and A play actions down to -0.63M on the flop
+  and -1.47M on the turn, with run-to-run noise reaching -299,000 and -785,000. -300,000 sits
+  inside the turn's noise and at the flop's edge, as -10,000 sits in Leduc's.
+- **Read:** how much pruning fired (traversals, actions, the share below the threshold by
+  street); what it froze (pairs below the threshold that the run's average plays at 1% or more);
+  BR6 on both 64M files with the free check's settings and seeds (1,301,907 and 1,301,908),
+  next to I (+3.89 ± 1.19) and A (+5.51 ± 1.19); training time.
+- **The trade-off** is T29 in `ROADMAP.md`, section 7 (to Kevin, cost unknown at scale).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
