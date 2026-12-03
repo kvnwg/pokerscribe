@@ -6471,9 +6471,12 @@ result stand as read. $0.
   named among the conditions read once (rule 1's text changed on 2 Dec, and that condition is a
   1.96 tolerance bound, not a 2.5 SE test); the prospective clause in full; the case-A and case-B
   rule below.
-- The futility stop (stop and fail at looks 2 and 3 if z < 0, section 1) is not included: Kevin
-  has not chosen on it yet (3 Dec 2026). Adding it is one sentence in rule 1 and one clause in
-  `CLAUDE.md`.
+- The futility stop, Kevin's decision (3 Dec 2026), prospective like the rest: a
+  pre-registration may add a stop and fail at looks 2 and 3 if z < 0. It is non-binding, so the
+  bars stay 5.35, 3.70, 2.96 and 2.53 and the false pass stays 0.62%. Its cost: about 0.1 point
+  of chance of passing at the sized edge (exactly 50.42% to 50.36% at the largest N of 1.02), and
+  a gate with no edge plays 0.74 of the fixed N in expectation instead of 1.02. Case A only.
+  `tools/sequential.py` gains `futility_bars`, `decide` (one look's verdict) and `--futility`.
 
 **Case A beside case B** (Kevin's condition; `runs/sequential/README.md`, section 7). A2's looks
 are over evaluation deals in gates comparing fixed files; `EVALUATION.md`'s are over training
@@ -6493,7 +6496,9 @@ both at once needs the combined error rate calibrated by simulation first.
   draws; the full procedure's, 1.29 to 2.49% against 1.45 to 2.75%. At σ_T 0.21 the stacked
   reading used 1.016 of the fixed deals: no saving either.
 
-**Tests**: `app/tests/test_sequential.py` 13 passed; the full suite as `python.yml` runs it (its
+**Tests**: `app/tests/test_sequential.py` 19 passed (six new for the futility stop: its bars,
+`decide` against the exact chances on 100,000 walks, the stated cost, the stage-wise chance
+uniform with futility stops, the look table); the full suite as `python.yml` runs it (its
 packages, PyTorch CPU and the Rust programs built, Python 3.13): 1,653 passed, none skipped, none
 failed, in 18 minutes.
 

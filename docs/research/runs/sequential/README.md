@@ -1,7 +1,8 @@
 # Group-sequential gates: the proposal (idea A2)
 
 **Status: adopted by Kevin on 3 Dec 2026** (relayed by Manager Fred), with its eight sacrifices
-(section 4), for gates on fixed files (case A) pre-registered on or after 3 Dec 2026. The rule
+(section 4), for gates on fixed files (case A) pre-registered on or after 3 Dec 2026, with the
+futility stop as an option for each pre-registration (Kevin's choice, 3 Dec 2026). The rule
 is rule 1 in `docs/research/README.md` and a ground rule in `CLAUDE.md` (section 5 lists how
 the applied text differs from the proposal). Prospective only: no gate pre-registered before
 3 Dec 2026, running or read, and no completed experiment is reinterpreted. Comparisons of
@@ -15,8 +16,9 @@ worker session for Manager Fred, 1 Dec 2026, adopted 3 Dec 2026. $0 spent.
 - **The design.** A condition that today reads z once, at a fixed N, is read at up to four looks
   instead: after 25%, 50%, 75% and 100% of a largest N that is 1.02 times today's N. It passes at
   the first look where z reaches that look's bar: **5.35, 3.70, 2.96, 2.53** (Lan-DeMets
-  O'Brien-Fleming spending of the same one-sided 0.62% that "z ≥ 2.5 once" allows). As an option,
-  a run stops and fails at look 2 or 3 if z is below 0.
+  O'Brien-Fleming spending of the same one-sided 0.62% that "z ≥ 2.5 once" allows). As an option
+  its pre-registration may take (Kevin chose to allow it on 3 Dec 2026), a run stops and fails at
+  look 2 or 3 if z is below 0.
 - **False passes: unchanged.** Exactly 0.621% in theory, as today. On our own deals (heavy tails,
   excess kurtosis 11 to 60, the SE estimated at each look from the deals so far, first looks as
   small as 1,020 deals), 1,360,000 simulated gates with no edge passed 0.609% ± 0.007% of the time,
@@ -33,7 +35,8 @@ worker session for Manager Fred, 1 Dec 2026, adopted 3 Dec 2026. $0 spent.
   2.50; an edge read at an early stop overstates the true edge more than today's does; the
   futility option can fail a gate whose edge is real (0.1 point of chance at the sized edge);
   no-loss conditions and BR6 don't shrink; the jobs need a stop rule.
-- **The wording** for rule 1 and for `CLAUDE.md`: section 5, applied on 3 Dec 2026.
+- **The wording** for rule 1 and for `CLAUDE.md`: section 5, applied on 3 Dec 2026, the
+  futility option included.
 - **Case A only** (section 7): in a comparison of training configurations each run is read on
   a fixed number of deals; EVALUATION.md's looks over runs keep their calibrated levels.
 
@@ -69,7 +72,8 @@ factor keeps today's chance of passing at the edge the gate is sized for: four l
 covers them all. Rounding up to whole chunks adds at most one chunk, so chunks of 1,000 deals or
 less are best: Phase 7's 30,600 would be 31,000 with them, 32,000 with its 2,000-deal chunks.
 
-**Futility (an option for Kevin).** Stop and fail at look 2 or 3 if z < 0. It is non-binding: the
+**Futility (an option for each pre-registration; Kevin chose to allow it on 3 Dec 2026).** Stop
+and fail at look 2 or 3 if z < 0. It is non-binding: the
 bars are computed as if it were never used, so using it, or ignoring it in a given run, can never
 raise the chance of a false pass. With it, a gate with no edge plays 0.74 of today's N, not 1.02.
 At the same largest N it costs 0.1 point of chance at the sized edge (49.9% against 50.0% at
@@ -219,7 +223,11 @@ below, and no others:
 - The prospective clause says it in full: gates pre-registered before 3 Dec 2026 and every
   completed experiment stand as read, and none is re-read with looks.
 - Case A only, with case B's rule (section 7), added at Kevin's request.
-- The futility option (in brackets below) is left out unless Kevin chooses it.
+- The futility option (in brackets below) is included (Kevin, 3 Dec 2026) as an option each
+  pre-registration takes or not, with its cost stated: about 0.1 point of chance of passing at
+  the sized edge (0.07 at the largest N of 1.02, `app/tests/test_sequential.py`), and a gate
+  with no edge plays about 0.74 of the fixed N in expectation instead of 1.02. Rule 1 says that
+  it is non-binding; `CLAUDE.md` gives it as one clause.
 
 The proposal as it stood:
 
@@ -265,7 +273,8 @@ Proposed (the text above unchanged, then one paragraph added; DATE is the day Ke
 >   are read once. Never for a gate already running or read.
 
 **In each pre-registration** that uses it, a table like this one (Phase 7's numbers as the
-example; `python tools/sequential.py --deals 30000 --chunk 1000` gives the rest):
+example; `python tools/sequential.py --deals 30000 --chunk 1000 --futility` gives the rest,
+and without `--futility` its futility entries are null):
 
 | Condition | Fixed N (sizing rule) | Largest N | Looks after (deals) | Bars | Futility | Measure, and its check at a look |
 | --- | ---: | ---: | --- | --- | --- | --- |
@@ -275,8 +284,8 @@ example; `python tools/sequential.py --deals 30000 --chunk 1000` gives the rest)
 
 | File | What |
 | --- | --- |
-| `tools/sequential.py` | Spending functions, the bars, a design's chances and expected deals (exact), the inflation factor, the median-unbiased edge, a gate's look table (`--deals`, `--chunk`). numpy only |
-| `app/tests/test_sequential.py` | Published bars and constants as anchors, a brute-force simulation, non-binding futility, the stage-wise chance uniform at the true edge |
+| `tools/sequential.py` | Spending functions, the bars, a design's chances and expected deals (exact), the inflation factor, the median-unbiased edge, the futility bars (`futility_bars`), one look's verdict (`decide`: pass, fail or continue), a gate's look table (`--deals`, `--chunk`, `--futility`). numpy only |
+| `app/tests/test_sequential.py` | Published bars and constants as anchors, a brute-force simulation, non-binding futility, the stage-wise chance uniform at the true edge (with and without futility stops), `decide` against the exact chances, the futility stop's stated cost |
 | `design.py`, `design.md` | The exact tables: bars for 2 to 5 looks, largest N, expected deals, futility, the proposed design, the overstatement at a stop |
 | `bootstrap.py`, `bootstrap.md` | The design on our own deals, the SE estimated at each look (about 4 minutes) |
 | `phase7_replay.py`, `phase7_replay.md` | Phase 7's chunks read look by look |
@@ -307,7 +316,8 @@ its pre-registration, with no early stop over deals; early stopping happens only
 at EVALUATION.md's calibrated levels. A2's z bars apply only to case-A gates, including the
 case-A gates that a case-B PASS leads to (EVALUATION.md, "No winner's curse"), which are gates
 on fixed files of their own. Anyone who later wants both at once calibrates the combined error
-rate by simulation first, in that comparison's pre-registration.
+rate by simulation first, in that comparison's pre-registration. The futility stop is part of
+A2, so it too is for case-A gates only: a case-B run is never stopped for futility over deals.
 
 **The check** (`compat.py`, output `compat.md`, about 20 s, numpy only):
 

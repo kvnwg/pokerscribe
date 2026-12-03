@@ -12,9 +12,10 @@ whole run's chance of a false pass is alpha(1), today's "z >= 2.5 once" (0.62%),
 the looks fall. O'Brien-Fleming-type spending spends almost nothing early, so the last bar
 stays close to 2.5.
 
-A futility bar (stop and fail when z is below it at a look) may be added. It is
-non-binding: the pass bars are computed as if it were never used, so using it or not never
-raises the false-pass chance.
+A futility bar (stop and fail when z is below it at a look) may be added: rule 1's is z < 0
+at looks 2 and 3 (Kevin, 3 Dec 2026), a pre-registration's option. It is non-binding: the
+pass bars are computed as if it were never used, so using it or not never raises the
+false-pass chance. `decide` reads one look by these rules, for the jobs that stop a run.
 
 The chances are exact (to about 1e-9), by numerical integration over the path of the
 score S_k = z_k sqrt(t_k), which has independent normal steps (Armitage, McPherson and Rowe
@@ -31,6 +32,11 @@ import numpy as np
 
 # One-sided false-pass chance of today's rule, z >= 2.5 read once.
 ALPHA = 0.5 * math.erfc(2.5 / math.sqrt(2))
+
+# Rule 1's futility stop (Kevin, 3 Dec 2026): stop and fail if z is below 0 at looks 2 and 3
+# (1-based), never at the first look or the last.
+FUTILITY_Z = 0.0
+FUTILITY_LOOKS = (2, 3)
 
 _erfc = np.vectorize(math.erfc, otypes=[float])
 
@@ -284,16 +290,58 @@ def inflation(
     return (lo + hi) / 2
 
 
-def plan(fixed_n: int, chunk: int, looks: int = 4, growth: float = 1.02) -> dict:
+def futility_bars(k: int, z: float = FUTILITY_Z) -> np.ndarray:
+    """The futility bar at each of k looks: z at looks 2 and 3, -inf (none) elsewhere. The
+    last look never has one: it reads as a fixed test does."""
+    f = np.full(k, -np.inf)
+    for look in FUTILITY_LOOKS:
+        if look < k:
+            f[look - 1] = z
+    return f
+
+
+def decide(
+    z: float,
+    look: int,
+    bars: np.ndarray,
+    futility: np.ndarray | None = None,
+    check_passes: bool = True,
+) -> str:
+    """What a gate does at `look` (0-based) with `z` read there: "pass" if z reaches the
+    look's bar, "fail" if it is under the look's futility bar, "continue" otherwise. At the
+    last look there is no "continue": z under the bar fails, as a fixed test does. Before the
+    last look a look where the measure's own check fails (`check_passes` False) can't stop
+    the run either way (rule 1); at the last look the caller reads the measure its rule picks
+    and passes that z."""
+    k = len(bars)
+    if not 0 <= look < k:
+        raise ValueError(f"look {look} is not one of the {k} looks")
+    if look == k - 1:
+        return "pass" if z >= bars[look] else "fail"
+    if not check_passes:
+        return "continue"
+    if z >= bars[look]:
+        return "pass"
+    if futility is not None and np.isfinite(futility[look]) and z < futility[look]:
+        return "fail"
+    return "continue"
+
+
+def plan(
+    fixed_n: int, chunk: int, looks: int = 4, growth: float = 1.02, futility: bool = False
+) -> dict:
     """A gate's look table: the largest N (growth times the fixed N, whole chunks), the chunk
-    after which each look falls (as equal as whole chunks allow) and the bar there."""
+    after which each look falls (as equal as whole chunks allow), the bar there, and with
+    `futility` the futility bar at each look (None where there is none)."""
     chunks = math.ceil(growth * fixed_n / chunk)
     after = sorted(set(max(1, round(chunks * k / looks)) for k in range(1, looks + 1)))
     t = np.array(after) / chunks
     bars = spending_bars(t)
+    fut = futility_bars(len(after)) if futility else np.full(len(after), -np.inf)
     return {"fixed_n": fixed_n, "chunk": chunk, "largest_n": chunks * chunk, "chunks": chunks,
             "look_after_chunk": after, "look_deals": [a * chunk for a in after],
-            "fractions": [float(x) for x in t], "bars": [float(b) for b in bars]}
+            "fractions": [float(x) for x in t], "bars": [float(b) for b in bars],
+            "futility": [float(f) if np.isfinite(f) else None for f in fut]}
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -304,8 +352,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--deals", type=int, required=True, help="the fixed N today's sizing rule gives")
     p.add_argument("--chunk", type=int, required=True, help="deals a chunk (a look is a whole chunk)")
     p.add_argument("--looks", type=int, default=4)
+    p.add_argument("--futility", action="store_true",
+                   help="rule 1's futility stop: fail if z < 0 at looks 2 and 3")
     a = p.parse_args(argv)
-    print(json.dumps(plan(a.deals, a.chunk, a.looks), indent=1))
+    print(json.dumps(plan(a.deals, a.chunk, a.looks, futility=a.futility), indent=1))
 
 
 if __name__ == "__main__":

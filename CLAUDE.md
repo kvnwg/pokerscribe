@@ -76,7 +76,9 @@ Working relationship (Kevin, 3 Dec 2026):
   (Kevin, 3 Dec 2026; rule 1 in `docs/research/README.md`,
   `docs/research/runs/sequential/README.md`): up to four looks fixed in advance, largest N 1.02 times the fixed N, Lan-DeMets O'Brien-Fleming
   bars (5.35, 3.70, 2.96, 2.53 at equal looks) from `tools/sequential.py`, the SE at each look
-  from the deals so far. No-loss conditions, the exploiter condition and BR6 are read once. Never
+  from the deals so far, and if the pre-registration takes it a non-binding futility stop (fail
+  below z 0 at looks 2 and 3; about 0.1 point of power, 0.74 of the fixed N with no edge
+  instead of 1.02). No-loss conditions, the exploiter condition and BR6 are read once. Never
   for a gate already running or read; no completed experiment is reinterpreted. The looks are
   over deals in gates on fixed files (case A) only: in a comparison of training configurations
   (case B, `docs/research/EVALUATION.md`) each run is read on a fixed number of deals and only

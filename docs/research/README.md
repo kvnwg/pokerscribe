@@ -43,7 +43,12 @@ depend on any one chat.
    far, with its SE from those deals alone. The condition passes at the first look where z reaches that look's bar,
    given by Lan-DeMets O'Brien-Fleming spending of the one-sided 0.62% that z ≥ 2.5 allows (5.35,
    3.70, 2.96 and 2.53 at four equal looks; `tools/sequential.py` for other looks), and its run
-   stops there. A look where the measure's own check fails can't stop the run. The repeat is read
+   stops there. The pre-registration may also take the futility stop (Kevin, 3 Dec 2026): the
+   run stops and fails at the second or third look if z is below 0. It is non-binding (the bars
+   are the same with it or without it, so it never raises the chance of a false pass); it costs
+   about 0.1 point of chance of passing at the edge the gate is sized for, and a gate with no
+   edge then plays about 0.74 of the fixed N in expectation instead of 1.02. A look where the
+   measure's own check fails can't stop the run. The repeat is read
    the same way on its own seeds. Conditions that pass by not losing or within a tolerance (the
    exploiter condition, `ROADMAP.md` section 2.2), and BR6, are read once at the N their rule
    gives. An edge read at an early stop is reported with its bias-adjusted (median-unbiased)

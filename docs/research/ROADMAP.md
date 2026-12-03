@@ -186,7 +186,9 @@ Kevin's clarifications that bind every section:
   largest N is 1.02 times the N of the sizing rule above, in whole chunks, and the bars come
   from `tools/sequential.py` (5.35, 3.70, 2.96, 2.53 at equal looks); its pre-registration
   carries the look table, and an early stop reports the bias-adjusted edge beside the edge
-  read. The exploiter condition (2.2), conditions that pass by not losing, and BR6 are read
+  read. It may take the futility stop (Kevin, 3 Dec 2026): fail if z < 0 at looks 2 and 3,
+  non-binding, about 0.1 point of chance at the sized edge, and 0.74 of the fixed N in
+  expectation with no edge instead of 1.02. The exploiter condition (2.2), conditions that pass by not losing, and BR6 are read
   once. Gates pre-registered before 3 Dec 2026 and every completed result stand as read. In
   case B (2.11) each run is read on a fixed number of deals and only the looks over runs stop
   early (`EVALUATION.md`, section 6); the two are never combined unless a simulation calibrates
@@ -452,7 +454,8 @@ From 3 Dec 2026 (A2, adopted; 2.1 and rule 1), a case-A row judged at z ≥ 2.5,
 no-worse bar, may be read at sequential looks if its pre-registration fixes them. Its "Size"
 column is then the fixed N of the sizing rule; the largest N is 1.02 times it in whole chunks,
 and the expected deals fall below the fixed N once the true edge reaches the one the row is
-sized for (0.96 of it there, 0.51 at three times it; `runs/sequential/README.md`, section 2).
+sized for (0.96 of it there, 0.51 at three times it; with the futility stop 0.94 there and
+0.74 with no edge; `runs/sequential/README.md`, section 2).
 Exploiter conditions, no-loss conditions and BR6 keep one reading at their size. The case-B rows
 read each run on a fixed number of deals; their early stops are over runs.
 
