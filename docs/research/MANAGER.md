@@ -94,6 +94,10 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated in #155 (merged);
     `CAMERA.md` is a pointer. Next: simulator blur and S3 (#156, Camera - 1); the first iPhone
     run waits on Kevin's Mac and phone.
+  - S1a repair screen approved (Kevin, 3 Dec): never_all_in, last_node and purification on
+    Mark 3, each alone and together, a screen only; run on the cloud. Worker S1a - repair screen
+    (session_01UoYu8qN2EdEWSJmho21SHu) writes the plan, the free check and the cost; the cap
+    goes to Kevin before launch.
   - Pruning: **none in S1b** (Kevin, 3 Dec; T29, ROADMAP section 13 item 30). The audit (#158,
     `runs/phase8b/cfr_pruning/AUDIT.md`): about 2% saved at -3M on a stop-rule-length run; the
     larger savings at higher lines lost on BR6 in the one lab screen.
