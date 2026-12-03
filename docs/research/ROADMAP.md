@@ -426,11 +426,16 @@ Before each experiment (proposed numbers):
   better?* (an algorithm, abstraction, menu, averaging, budget, or a layout not proved identical)
   needs several trainings per arm: one run per arm confounds the configuration with the run's
   luck.
-- **Measured** (lab scale, three trainings of one algorithm): LBR6-wide-T's training sd is about
-  13 bb/100 a run (95% interval 2.5 to 94) against 7.5 of evaluation error at 3,000 deals. BR6,
-  LBR6 fcpa6 and the blueprint arena show no training noise so far (one to three runs each).
-  Read one run against one, LBR6-wide-T's z ≥ 2.5 passes a no-better configuration about 10% of
-  the time.
+- **Measured** (the lab bank, E1: nine trainings of one configuration on LBR6-wide-T and BR6,
+  eight on LBR6 fcpa6, five contrasts on the arena and the tables): LBR6-wide-T's training sd is
+  7.0 bb/100 a run (95% interval 0 to 18) against 7.4 of evaluation error at 3,000 deals; BR6 0
+  (0 to 1.65), LBR6 fcpa6 1.0 (0 to 3.0), the arena 0 (0 to 0.69), the mean of the seven
+  training tables 0 (0 to 5.0). Read one run against one, LBR6-wide-T's z ≥ 2.5 passes a
+  no-better configuration about 3% of the time (17% at the interval's upper end). Three
+  trainings alone had suggested 13 (2.5 to 94). E2, the same runs' 16M and 32M files: the
+  training sd reads 0 at both on the two LBR6 metrics, so no budget law; LBR6-wide-T's level
+  rises with training (+14.6 ± 4.9 bb/100 from 16M to 64M, post hoc), so it compares files at
+  equal budgets only and is no measure of training progress.
 - **The bank.** n trainings of the reference configuration on distinct seeds, every metric read
   on one fixed set of deals. Candidate runs are read against it with a pooled two-sample t on
   run scores (degrees of freedom m + n - 2), with a guard when the candidate's runs are noisier
@@ -1915,9 +1920,14 @@ paid run beyond the benchmark below.
     of about $120 central.
 29. **Training noise** (2.11, `EVALUATION.md`, proposed 3 Dec 2026): the two questions, the lab
     bank, the pooled t with its guard, the three outcomes with their margins (δ and ν per metric,
-    section 6 of that file), the looks and their calibrated level, the tier counts once the bank
-    has measured the training sd, and whether the full-scale transfer check (about $8 to $10)
-    is wanted.
+    section 6 of that file), the looks and their calibrated level, the tier counts from the bank's
+    measured training sd (`EVALUATION.md` 7.1), and whether the full-scale transfer check (about $8
+    to $10) is wanted. Manager decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn
+    each):
+    - LBR6-wide-T is read on 6,000 deals a run at the 20 bb/100 margin in plans pre-registered
+      from now on (post hoc to E1, whose verdict at 3,000 deals stands);
+    - the bank's strategy files are not kept: the specs retrain the configuration at $0;
+    - a no-pruning bank is being built (E1b; the E1 bank trains with pruning at -3M; item 30).
 30. **Pruning in S1b** (T29; `runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026): none,
     plain or importance-weighted. Recommended: **none, by route A** (one paid run, the arm
     chosen on the free evidence). At -3M pruning saves about 2% of a run to its stop rule
