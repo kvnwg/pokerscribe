@@ -9,6 +9,7 @@
 //! bank check --agent SPEC [--bank DIR] [--tables DIR] [--load map]
 //! bank menu --candidates FILE[,FILE...] --per t2=40,r2=40,r3=40 [--seed S] [--threads T] \
 //!           [--shard K/N] --out RESULTS.jsonl [--solved SPOTS.jsonl]
+//! bank menu --candidates FILE[,FILE...] --per ... [--seed S] --list SAMPLE.jsonl
 //! bank menu --summary RESULTS.jsonl[,...]
 //! bank buckets --solved SPOTS.jsonl[,...] --tables DIR [--out RESULTS.jsonl] [--json GROUPS.json]
 //! ```
@@ -25,8 +26,9 @@
 //! `menu` solves the on-tree candidates a harvest sampled (`--sample`) and writes each
 //! one's menu error (`bank::menu`), appending to its output and skipping spots already in
 //! it; with `--shard K/N` only shard K of N of the sample, merged by a run without `--shard`
-//! on the shards' outputs put in one file (`bank::sample`); with `--summary` it prints the
-//! menu error by group and by the sizes it credits.
+//! on the shards' outputs put in one file (`bank::sample`); with `--list` it writes the
+//! sample's spots in order (stratum, place, id, the hands of each range) and solves nothing;
+//! with `--summary` it prints the menu error by group and by the sizes it credits.
 //! `buckets` reads the spots `menu` solved (its `--solved` file) and prints the card-bucket
 //! error by group (`bank::bucket`), with the blueprint's tables (`--tables`), and the check
 //! that the recorded play agrees inside every bucket.
@@ -370,6 +372,34 @@ fn run_menu(a: &HashMap<String, String>) {
     let shard = a
         .get("shard")
         .map(|s| Shard::parse(s).unwrap_or_else(|e| fail(&e)));
+    if let Some(path) = a.get("list") {
+        // The sample's spots in order, as a run with no failure would take them, each with
+        // its place in its stratum and the hands of each range, written to `path`: nothing
+        // solved.
+        if shard.is_some() {
+            fail("--list takes the whole sample: shard K of N is its places i % N == K");
+        }
+        let mut text = String::new();
+        let mut places: BTreeMap<String, usize> = BTreeMap::new();
+        let counts = walk(&candidates, &per, seed, None, &HashSet::new(), |spot| {
+            let key = bank::sample::stratum(spot);
+            let place = places.entry(key.clone()).or_default();
+            let line = serde_json::json!({
+                "stratum": key,
+                "place": *place,
+                "id": spot.id,
+                "hands": spot.ranges.iter().map(|r| r.weights.len()).collect::<Vec<_>>(),
+            });
+            *place += 1;
+            text += &format!("{line}\n");
+            true
+        });
+        std::fs::write(path, text).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for (stratum, c) in &counts {
+            eprintln!("{stratum}: {} of {}", c.have, c.want);
+        }
+        return;
+    }
     let settings = settings(a);
     let out_path = get(a, "out");
     let done: HashSet<String> = std::fs::read_to_string(out_path)

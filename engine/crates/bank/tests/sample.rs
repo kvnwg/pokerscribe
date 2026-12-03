@@ -390,6 +390,53 @@ fn the_command_merges_shards_to_the_unsharded_run() {
     assert_eq!(whole.len(), 5);
     assert!(!whole.contains_key(&failing_id));
 
+    // The list: the first five places, the failing spot among them, nothing solved.
+    let list = p("list.jsonl");
+    bank(&[
+        "menu",
+        "--candidates",
+        c,
+        "--per",
+        "r2=5",
+        "--seed",
+        &seed,
+        "--list",
+        &list,
+    ]);
+    let listed: Vec<serde_json::Value> = std::fs::read_to_string(&list)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(listed.len(), 5);
+    for (k, x) in listed.iter().enumerate() {
+        assert_eq!(
+            (x["stratum"].as_str(), x["place"].as_u64()),
+            (Some("r2"), Some(k as u64))
+        );
+        if x["id"] != failing_id.as_str() {
+            assert_eq!(x["hands"], serde_json::json!([30, 30]));
+        }
+        let id = x["id"].as_str().unwrap();
+        assert!(id == failing_id || whole.contains_key(id), "{id}");
+    }
+    assert!(listed.iter().any(|x| x["id"] == failing_id.as_str()));
+    let refused = Command::new(env!("CARGO_BIN_EXE_bank"))
+        .args([
+            "menu",
+            "--candidates",
+            c,
+            "--per",
+            "r2=5",
+            "--shard",
+            "0/2",
+            "--list",
+            &list,
+        ])
+        .output()
+        .unwrap();
+    assert!(!refused.status.success(), "--list with --shard is refused");
+
     // Three shards, then their outputs in one file and the run without a shard on it.
     let mut out = String::new();
     let mut sol = String::new();

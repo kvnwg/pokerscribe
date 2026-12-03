@@ -91,7 +91,9 @@ a spot whose solve fails. The merge: the shards' `--out` files in one file (and 
 files in another), then the same command without `--shard` on them. It counts what the shards
 solved and solves only what takes a failed spot's place, so the result is the unsharded run's,
 to the bit but for the solves' seconds (`tests/sample.rs`). Strata are independent, so a stratum
-can also run on its own (`--per t2=100`).
+can also run on its own (`--per t2=100`). `--list FILE` writes the sample's spots in order (each
+with its stratum, place and the hands of each range) and solves nothing: with `N` equal to a
+stratum's `per`, shard `K` is the spot at place `K`, so a driver can start the largest first.
 
 ## The card-bucket error (candidate (d)(i))
 
@@ -164,7 +166,8 @@ bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mi
   are the unsharded sample, the merge solving nothing when no spot failed; through the `bank`
   command on solved river spots with one that fails, three shards merged give the unsharded
   run's results and solved spots to the bit (the seconds apart), the merge solving one spot in
-  the failed one's place.
+  the failed one's place; `--list` writes the sample's first places, the failing spot among
+  them, and is refused with `--shard`.
 - `tests/bucket.rs`: the card-bucket error on a river spot: each hand in a bucket of its own
   costs nothing, one bucket and seven buckets cost what the values say (worked out by hand),
   only the menu's actions count, and the check on the recorded play finds coarser tables than
