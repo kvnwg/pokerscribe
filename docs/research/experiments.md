@@ -7123,6 +7123,90 @@ training sd in each change, estimated as σ_T is (0 for wide-T's 64M minus 16M).
 
 **Next**: the follow-up PR with E1 and E2's data and write-up (Fred, 3 Dec 2026).
 
+## S0: E1b, the no-pruning lab bank, pre-registered (3 Dec 2026)
+
+Written and committed before any of its runs. $0, this container's 4 cores.
+
+**Why.** Kevin decided that S1b trains with no pruning (ROADMAP section 13 item 30). E1's bank
+trains with pruning at -3M, which prunes about 1.7% of nodes at 64M on the lab
+(`runs/phase8b/cfr_pruning/AUDIT.md`). By `EVALUATION.md` section 8, a no-pruning
+configuration is therefore a different one, and E1's bank can't serve S1b.0's case-B
+comparisons. Fred asked for this bank on 3 Dec 2026. #162's three items for Kevin are not
+decided here. Kevin's Mark 3 zip or a STOP output comes first if it arrives: the bank pauses
+between steps and resumes.
+
+**The runs.**
+- **Six trainings, N0 to N5**, of E1's spec (`runs/s0/evaluation/bank/specs/R.json`):
+  - `six-lean`, 100bb, k10, 64M iterations, 4 threads;
+  - compact regrets at scale 100, regret floor -3.1M, linear weighting [437,500, 17,500,000];
+  - dense layout with the full average.
+- Only two things change: `"pruning": null`, and the training seeds 1,300,921 (N0) to
+  1,300,926 (N5) (allocation `s0-eval-bank-np`). Specs: `runs/s0/evaluation/bank_np/specs/`.
+- Each run is trained to 16M, then 32M, then 64M, as in E1. The 16M and 32M files are kept but
+  not read.
+- N0 is the arena's and the tables' reference, as R was in E1.
+- **The k10 tables** are E1's own files (built here at 03:13; sha256s in `bank_np/results/`).
+- **The binaries**: main at 0107730, built here (sha256s in `bank_np/results/`).
+- **Main's trainer matches E1's bit for bit** (`bank_np/results/trainer_check.txt`). Setup:
+  - one thread, seed 1,300,939, 1M iterations of E1's spec;
+  - once with pruning off, and once with E1's pruning with its warmup lowered to 200,000 so
+    that it fires (it did: 4,832,972 nodes visited against 4,879,465).
+- Result: the checkpoints, which hold the regrets and the average, are byte for byte the same.
+  The strategy files differ only in the header's `train_seconds` and the closing checksum that
+  covers it.
+- **The training settings were checked with the S1b worker.** I asked before writing this
+  whether S1b.0's lab R0 differs in any setting; any answer is recorded here before the first
+  training starts.
+
+**The readings**: E1's, on E1's deals. Driver: `bank_np/run.sh`, which is E1's driver with
+these names and binaries.
+
+| Reading | Settings | Seeds |
+| --- | --- | --- |
+| BR6 | 256M iterations, 4 threads, 1M valuation hands | 1,301,907; 1,301,908 |
+| LBR6-wide-T | 3,000 deals a seed, per-deal rows kept | 1,301,909; 1,300,911 |
+| LBR6 fcpa6 | 20,000 deals a seed, per-deal rows kept | 1,301,905; 1,301,906 |
+| Arena | each of N1 to N5 at one seat among five N0, 400,000 deals, shared randomness; plain, with AIVAT beside it | 1,301,903 |
+| Training tables | `compare.py` of each of N1 to N5 against N0, 6,000 hands, on each of the seven tuning tables | 1,301,910 to 1,301,916 |
+
+**The analysis**, fixed now (`bank_np/analyze.py`). It was dry-run on E1's own results
+renamed N0 to N5; there the secondary comparison reads 0 exactly.
+
+E1's method, with K = 6 per metric: σ_T with its 95% interval and the evaluation sd a run.
+- **LBR6-wide-T**: A6 on each deal set and on both (6,000 deals); all-in equity beside it; the
+  two sets' correlation.
+- **LBR6 fcpa6**: 40,000 deals.
+- **BR6**: errors taken as independent, with the other extreme (no evaluation error) beside it.
+- **The arena**: the five contrasts, plain, with AIVAT beside it.
+- **The training tables**: the covariance comes from the per-hand rows. That was E1's post hoc
+  method; it is fixed here before the data. Reported per table and for the mean of the seven,
+  with N0's common offset on each table.
+
+Then `calibrate.py`'s tables 3 and 4 at E1's margins: wide-T 20 and 33, BR6 4.2, fcpa6 5, the
+arena 1, and the tables 5 as an illustration.
+
+**Secondary, deciding nothing: pruning against none at equal iterations**, six runs an arm.
+- The arms: E1's R and B1 to B5 against N0 to N5, read on the same deals.
+- The statistic: Δ = mean(none) - mean(pruning), with its SE, z, and a 95% interval from t on
+  10 degrees of freedom.
+- The metrics: wide-T on each deal set and on both, fcpa6 and BR6. These are estimates, not
+  tests.
+- Beside them, each bank's training speed and container-hours to 64M.
+
+**What it decides** (proposed for Kevin's framework, `EVALUATION.md`):
+- **This is the bank for S1b.0's lab case-B comparisons without pruning.** Candidates trained
+  without pruning are read against N0 to N5 on these deals and settings. E1's bank serves
+  comparisons that keep pruning at -3M.
+- **The run counts per metric** for this bank.
+- **LBR6-wide-T as a primary metric**, by E1's rule at 3,000 deals: primary if 80% power at a
+  20 bb/100 margin needs at most 5 runs an arm at the point estimate. The 6,000-deal figure is
+  reported beside it; that choice stays with Kevin (#162).
+- Nothing is promoted or rejected.
+
+**Cost**: about 1.8 container-hours a member, about 11 in all, $0.
+- Disk: about 2.7 GB a member in the scratch directory.
+- The strategy files stay in this container; where to keep them is #162's item 1.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
