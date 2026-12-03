@@ -107,6 +107,7 @@ class DiagWindow:
         self.w.show()
 
     def update(self, session: Session) -> None:
+        from PySide6.QtCore import Qt
         from PySide6.QtGui import QColor, QPixmap
         from PySide6.QtWidgets import QTableWidgetItem
 
@@ -114,7 +115,8 @@ class DiagWindow:
         if fr is not None:
             small = fr.image[::2, ::2] if fr.image.shape[1] > 1400 else fr.image
             self.pic.setPixmap(QPixmap.fromImage(to_qimage(small)).scaled(self.pic.width(), self.pic.height(),
-                                                                          aspectMode=1))
+                                                                          aspectMode=Qt.AspectRatioMode.KeepAspectRatio,
+                                                                          mode=Qt.TransformationMode.SmoothTransformation))
         s = session.snapshot()
         last = s["last"]
         if last is not None:

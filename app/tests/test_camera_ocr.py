@@ -99,3 +99,32 @@ def test_live_session_on_a_simulated_camera_reads_and_releases():
     assert snap["frames_read"] > len(snap["ocr_ms"])  # frames kept coming while the OCR worked
     assert "display change to its ID read: median" in s.summary()
     assert set(os.listdir(tempfile.gettempdir())) - before == set()  # no files made
+
+
+def test_diagnostic_window_draws_picture_table_and_numbers():
+    """The window's update ran into an error on PySide6's pixmap scaling and showed nothing (the
+    first run on the Mac, 3 Dec 2026): draw it once with a frame and a scored result."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from tools.camera_ocr.app import DiagWindow
+    from tools.camera_ocr.core import Result
+    from tools.camera_ocr.matcher import score
+
+    app = QApplication.instance() or QApplication([])
+    p = make_pattern(random.Random(2), 9, 4)
+    img = render(p, 900, 600)
+    cam = SimulatedCamera(lambda: img)
+    s = Session(cam, ocr=None)
+    s.description = "test"
+    s.mark_shown(p)
+    s.slot.put(img)
+    fr = score([(t.text, 0.9) for t in p.tokens], {p.pid: p})
+    s._record(Result(1, 0.0, 0.0, 0.01, [(t.text, 0.9) for t in p.tokens], fr))
+    w = DiagWindow("test")
+    w.update(s)
+    app.processEvents()
+    assert w.pic.pixmap() is not None and not w.pic.pixmap().isNull()
+    assert w.table.rowCount() == len(p.tokens)
+    assert "OCR time" in w.stats.text() and "camera" in w.stats.text()
+    w.w.close()

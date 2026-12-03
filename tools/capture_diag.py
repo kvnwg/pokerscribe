@@ -336,12 +336,15 @@ class DiagWindow:
         self.w.show()
 
     def update(self, s: ChannelStats, run, img, rows, cap, _cpu) -> None:
+        from PySide6.QtCore import Qt
         from PySide6.QtGui import QColor, QImage, QPixmap
         from PySide6.QtWidgets import QTableWidgetItem
 
         rgb = np.ascontiguousarray(img[:, :, ::-1])
         q = QImage(rgb.data, rgb.shape[1], rgb.shape[0], 3 * rgb.shape[1], QImage.Format.Format_RGB888)
-        self.pic.setPixmap(QPixmap.fromImage(q).scaled(self.pic.width(), self.pic.height(), aspectMode=1))
+        self.pic.setPixmap(QPixmap.fromImage(q).scaled(self.pic.width(), self.pic.height(),
+                                                     aspectMode=Qt.AspectRatioMode.KeepAspectRatio,
+                                                     mode=Qt.TransformationMode.SmoothTransformation))
         shown = [r for r in rows if r[0].outcome != CORRECT] + [r for r in rows if r[0].outcome == CORRECT]
         self.table.setRowCount(len(shown))
         colour = {CORRECT: QColor(220, 245, 220), MISSING: QColor(255, 240, 200)}

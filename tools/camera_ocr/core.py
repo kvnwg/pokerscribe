@@ -128,7 +128,7 @@ def probe_cameras(max_index: int = 6) -> List[Tuple[int, str]]:
         cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_SILENT)
     except Exception:
         pass
-    for i in range(max_index):
+    for i in range(len(names) if names else max_index):  # macOS's list: only the cameras that exist
         cap = cv2.VideoCapture(i, backend)
         try:
             if not cap.isOpened():
