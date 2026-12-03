@@ -268,8 +268,11 @@ R0, roughly doubles that line. It goes to Kevin with S1b's cap.
 
 1. **This amendment**, including the step order (section 3), D = {fcpa6, wide-H, wide-T} with
    six conditions under the 20% rate, and P's rule (section 6) in place of 2.9's reading for P.
-2. **Te and the anchor**: Te from the pilot's numbers (`runs/s1b/pilot/`, this session, from
-   the Mac's fcpa6 run and the screen's wide-T rows); anchor R0 recommended.
+2. **Te and the anchor**: the pilot (`runs/s1b/pilot/README.md`) proposes fcpa6 Te = 10,
+   wide-T and wide-H Te = 20, anchor R0, and names a risk: LBR6-wide-T rises as a file trains
+   (E2), so if S1b trains past Mark 3's 1,024M the condition can fail it for training depth
+   alone. Proposed: the condition also read on S1b's stage file nearest 1,024M, reported only
+   (about $0.25 to $1 an exploiter).
 3. **BR6 on P**: options 1 and 2 (proposed) or also 3 ($20 to $45).
 4. **C against R0's size** (section 8's first row).
 5. **LBR6-wide-H's correctness run** against always-fold and always-call (section 4).

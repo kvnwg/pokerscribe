@@ -7012,6 +7012,27 @@ Plan, flags and limits: `runs/s1b/p_lab/README.md` (committed before any reading
   -2.5 (alone or given N); F3 the same for LBR6-wide-T; F4 arena no-worse fails; F5 per-table
   triggers listed; F6 integrity. The amendment's rule (first stage) is read as a rehearsal only.
 
+## S1b: the exploiter pilot, from readings already taken (3 Dec 2026)
+
+Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0, no new run:
+`runs/s1b/pilot/` (`pilot.py` reads E1's deal rows and Mark 3's fcpa6 reading; `pilot.txt`).
+
+- **Per-deal sd on Mark 3**: fcpa6 410 (lab 370 to 391); wide-T 783 from the screen's SE (lab
+  754 to 822). Two lab trainings on one deal set correlate 0.31 to 0.37 (fcpa6) and 0.52 to
+  0.62 (wide-T).
+- **Six conditions** under one 20% false-fail rate: Te ≥ 3.753 SE(Δe). Cost of one exploiter's
+  four readings at the cloud machine's measured wide-T speed (about 30 hands a second a thread):
+  wide-T or wide-H $0.23 at Te = 20, $0.92 at Te = 10; fcpa6 under 2 core-hours at any Te from 5.
+- **At the gate's own size the condition fails most true rises over about a third of Te**
+  (half the time at 0.33 Te, run and repeat both). Te = 20 fails an L-sized rise (+14.6) in 98%
+  of run-and-repeat pairs; the screen's "Te = 20 is loose" held at its SE of 1.4, a quarter of
+  the gate's.
+- **Risk**: E2 saw LBR6-wide-T rise with training (+14.6 ± 4.9 from 16M to 64M on the lab), so
+  if S1b trains past Mark 3's 1,024M the condition can fail it for training depth alone (one
+  doubling at the lab's rate passes 42% at Te = 20).
+- **Proposed, for Kevin**: fcpa6 Te = 10, wide-T and wide-H Te = 20, anchor R0, and the
+  condition also read on S1b's stage file nearest 1,024M, reported only.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
