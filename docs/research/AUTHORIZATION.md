@@ -546,16 +546,19 @@ take, see the Dependency reassessment above.
 - 3 Dec 2026: finite verification list (V1-V3, P1-P4) and the minimum-evidence note added at
   Kevin's request: one authenticated confirmation from the system owner, stating both the
   execution approval and the closed/no-real-money nature of the hub, closes V2 and V3.
-- 3 Dec 2026: a reply attributed to Tyler Keung (pasted by Kevin, addressing V2 and V3) recorded.
-  V2 (system-owner execution approval) addressed in substance: he states he is acting as system
-  owner, execution approved under system-owner authority, director-level approval by Anatolii
-  Haidaichuk; closes once authenticated (SPF/DKIM/DMARC on the actual message) or seen in the
-  signed-in hub. V3 **not satisfied**: the same email defers the deciding fact, saying the
-  participant arrangements "including... whether real-money activity is disabled, will be
-  documented as part of the environment confirmation", and that these details "should be clearly
-  documented before Kevin begins platform-specific testing" - while also containing a standalone
-  "no third party's real money is at stake" line that contradicts the deferral. Account reported
-  "set to testing" with "no additional differences on the HUD itself" (a flag on the normal
-  interface) and "offshore testers" of unstated real-money status. V3 closes on the promised
-  environment confirmation stated as settled fact (hub closed, real-money disabled for all seats
-  read). Status: **not operative**.
+- 3 Dec 2026: a reply attributed to Tyler Keung (addressing V2 and V3) recorded. V2 (system-owner
+  execution approval) addressed in substance: he states he is acting as system owner, execution
+  approved under system-owner authority, director-level approval by Anatolii Haidaichuk; closes
+  once authenticated (SPF/DKIM/DMARC on the actual message) or seen in the signed-in hub. V3 **not
+  satisfied**: the email defers the deciding fact, saying the participant arrangements "including...
+  whether real-money activity is disabled, will be documented as part of the environment
+  confirmation", and that these details "should be clearly documented before Kevin begins
+  platform-specific testing". By its own wording the participant/real-money arrangement is not yet
+  settled. **This specific dependency - participant arrangements (hub closed; real-money disabled
+  for every seat PokerScribe would read) - is Kevin's to resolve; it is not re-raised unless it
+  directly blocks a requested task.** V3 closes on that environment confirmation stated as settled
+  fact. Status: **not operative**.
+  - Correction, same day: an earlier version of this entry additionally quoted a sentence
+    affirming no third-party real money and characterized the email as self-contradictory. That is
+    removed. The open item rests only on the deferral wording above, which Kevin agrees is
+    unresolved.
