@@ -8,7 +8,7 @@
 //! bank solve --spot FILE
 //! bank check --agent SPEC [--bank DIR] [--tables DIR] [--load map]
 //! bank menu --candidates FILE[,FILE...] --per t2=40,r2=40,r3=40 [--seed S] [--threads T] \
-//!           --out RESULTS.jsonl [--solved SPOTS.jsonl]
+//!           [--shard K/N] --out RESULTS.jsonl [--solved SPOTS.jsonl]
 //! bank menu --summary RESULTS.jsonl[,...]
 //! bank buckets --solved SPOTS.jsonl[,...] --tables DIR [--out RESULTS.jsonl] [--json GROUPS.json]
 //! ```
@@ -24,12 +24,14 @@
 //! A loss within twice the reference's value drift of the tolerance is marked marginal.
 //! `menu` solves the on-tree candidates a harvest sampled (`--sample`) and writes each
 //! one's menu error (`bank::menu`), appending to its output and skipping spots already in
-//! it; with `--summary` it prints the menu error by group and by the sizes it credits.
+//! it; with `--shard K/N` only shard K of N of the sample, merged by a run without `--shard`
+//! on the shards' outputs put in one file (`bank::sample`); with `--summary` it prints the
+//! menu error by group and by the sizes it credits.
 //! `buckets` reads the spots `menu` solved (its `--solved` file) and prints the card-bucket
 //! error by group (`bank::bucket`), with the blueprint's tables (`--tables`), and the check
 //! that the recorded play agrees inside every bucket.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -40,6 +42,7 @@ use bank::bucket::{bucket_error, BucketError};
 use bank::harvest::{harvest, Harvest};
 use bank::menu::{menu_error, summarize, MenuError};
 use bank::reference::value_drift;
+use bank::sample::{walk, Shard};
 use bank::{agent_loss, recorded_loss, reference_loss, Class, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
@@ -350,13 +353,9 @@ fn run_check(a: &HashMap<String, String>) {
 }
 
 /// A stratum's name for the menu error: street letter and players (`t2`, `r2`, `r3`).
-fn menu_stratum(spot: &Spot) -> String {
-    format!("{}{}", street_letter(spot.street()), spot.players())
-}
-
 fn run_menu(a: &HashMap<String, String>) {
     let candidates = read_candidates(get(a, "candidates"));
-    let mut per: HashMap<String, usize> = HashMap::new();
+    let mut per: BTreeMap<String, usize> = BTreeMap::new();
     for item in get(a, "per").split(',') {
         let (k, v) = item
             .split_once('=')
@@ -368,9 +367,12 @@ fn run_menu(a: &HashMap<String, String>) {
         );
     }
     let seed = num(a, "seed", 1u64);
+    let shard = a
+        .get("shard")
+        .map(|s| Shard::parse(s).unwrap_or_else(|e| fail(&e)));
     let settings = settings(a);
     let out_path = get(a, "out");
-    let done: std::collections::HashSet<String> = std::fs::read_to_string(out_path)
+    let done: HashSet<String> = std::fs::read_to_string(out_path)
         .unwrap_or_default()
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -380,19 +382,6 @@ fn run_menu(a: &HashMap<String, String>) {
                 .id
         })
         .collect();
-    // The on-tree candidates of each stratum, in an order drawn from the seed.
-    let mut pool: Vec<&Spot> = candidates
-        .iter()
-        .filter(|s| s.class == Class::OnTree && s.menu.is_some())
-        .collect();
-    let key = |s: &Spot| {
-        let mut h = seed ^ 0x9E37_79B9_7F4A_7C15;
-        for b in s.id.bytes() {
-            h = (h ^ b as u64).wrapping_mul(0x100_0000_01B3);
-        }
-        h
-    };
-    pool.sort_by_key(|s| key(s));
     let open = |p: &str| {
         std::fs::OpenOptions::new()
             .create(true)
@@ -402,21 +391,8 @@ fn run_menu(a: &HashMap<String, String>) {
     };
     let mut out = open(out_path);
     let mut solved_out = a.get("solved").map(|p| open(p));
-    let mut taken: HashMap<String, usize> = HashMap::new();
     let t0 = Instant::now();
-    for spot in pool {
-        let stratum = menu_stratum(spot);
-        let Some(&want) = per.get(&stratum) else {
-            continue;
-        };
-        let have = taken.entry(stratum.clone()).or_default();
-        if *have >= want {
-            continue;
-        }
-        if done.contains(&spot.id) {
-            *have += 1;
-            continue;
-        }
+    let counts = walk(&candidates, &per, seed, shard, &done, |spot| {
         let mut spot = spot.clone();
         let result = bank::solve(&spot, &settings).and_then(|r| {
             spot.reference = Some(r);
@@ -424,7 +400,6 @@ fn run_menu(a: &HashMap<String, String>) {
         });
         match result {
             Ok(m) => {
-                *have += 1;
                 eprintln!(
                     "{:>7.1} s  {}  {:>5.1} s  drift {:.3}%  menu error {:.3}% of the pot ({:.3} bb), the reference off the menu {:.1}%",
                     t0.elapsed().as_secs_f64(),
@@ -443,19 +418,23 @@ fn run_menu(a: &HashMap<String, String>) {
                     writeln!(f, "{line}").expect("written");
                     f.flush().expect("flushed");
                 }
+                true
             }
-            Err(e) => eprintln!(
-                "{:>7.1} s  {}  failed: {e}",
-                t0.elapsed().as_secs_f64(),
-                spot.id
-            ),
+            Err(e) => {
+                eprintln!(
+                    "{:>7.1} s  {}  failed: {e}",
+                    t0.elapsed().as_secs_f64(),
+                    spot.id
+                );
+                false
+            }
         }
-    }
-    for (stratum, want) in &per {
-        eprintln!(
-            "{stratum}: {} of {want}",
-            taken.get(stratum).copied().unwrap_or(0)
-        );
+    });
+    let whose = shard.map_or(String::new(), |s| {
+        format!(" (shard {}/{}'s share)", s.index, s.count)
+    });
+    for (stratum, c) in &counts {
+        eprintln!("{stratum}: {} of {}{whose}", c.have, c.want);
     }
 }
 
