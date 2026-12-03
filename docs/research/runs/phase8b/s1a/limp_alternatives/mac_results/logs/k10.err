@@ -1,0 +1,27 @@
+river: building, 10 buckets, 8 threads
+river: 123156254 hands in 10 buckets, 15.6 s (features 6.7, seeding 0.2, 50 iterations 6.1, all hands 1.9, rest 0.2), peak memory 0 MB, 123158234 bytes, checksum dcea9e9f1c2c1500, cost 0.15805, full comparisons 100.0%
+  wrote ~/abstraction/k10/river.abs
+turn: building, 10 buckets, 8 threads
+turn: 13960050 hands in 10 buckets, 11.4 s (features 5.8, seeding 0.3, 13 iterations 3.0, all hands 2.1, rest 0.1), peak memory 0 MB, 13961780 bytes, checksum b472b71710cced64, cost 0.25178, full comparisons 13.2%
+  wrote ~/abstraction/k10/turn.abs
+flop: building, 10 buckets, 8 threads
+flop: 1286792 hands in 10 buckets, 3.3 s (features 0.6, seeding 0.1, 17 iterations 2.5, all hands 0.2, rest 0.0), peak memory 0 MB, 1287792 bytes, checksum 2e5a07f7749f10bd, cost 0.14206, full comparisons 12.0%
+  wrote ~/abstraction/k10/flop.abs
+       30.46 real       176.58 user        11.41 sys
+          2261975040  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1676164  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 542  voluntary context switches
+              796292  involuntary context switches
+       1771930705541  instructions retired
+        605764613278  cycles elapsed
+          3393948480  peak memory footprint
