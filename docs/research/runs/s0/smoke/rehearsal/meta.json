@@ -1,0 +1,63 @@
+{
+ "label": "rehearsal on today's tree (limps off, dense, plain pruning)",
+ "spec": {
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-lean",
+  "abstraction": "/tmp/claude-0/-home-user-pokerscribe/83c713df-1587-5d01-8ff0-0841dc4f5090/scratchpad/abstraction/k10",
+  "training": {
+   "seed": 1,
+   "threads": 4,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "linear": [
+    437500,
+    17500000
+   ],
+   "pruning": {
+    "warmup": 8750000,
+    "threshold": -3000000.0,
+    "probability": 0.95
+   },
+   "dense": {}
+  }
+ },
+ "reference_spec": {
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-lean",
+  "abstraction": "/tmp/claude-0/-home-user-pokerscribe/83c713df-1587-5d01-8ff0-0841dc4f5090/scratchpad/abstraction/k10",
+  "training": {
+   "seed": 1,
+   "threads": 4,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "linear": [
+    437500,
+    17500000
+   ],
+   "pruning": {
+    "warmup": 8750000,
+    "threshold": -3000000.0,
+    "probability": 0.95
+   }
+  }
+ },
+ "tables": "/tmp/claude-0/-home-user-pokerscribe/83c713df-1587-5d01-8ff0-0841dc4f5090/scratchpad/abstraction/k10",
+ "buckets": 10,
+ "until": 16000000,
+ "first": 1000000,
+ "recovery_until": 2000000,
+ "commit": "ca3752d",
+ "binary_sha256": "b4feb442e94f2bb05ec6c0a83444be3add2742a2fa519aee5bcf38cb11c3877b",
+ "machine": "4 cores, x86_64, 16.9 GB",
+ "mark3": {
+  "stop_iterations": 1024000000,
+  "train_seconds": 3724.679035466,
+  "change": 0.06408421172979606,
+  "threads": 64,
+  "source": "docs/research/runs/phase8/results/calibration/stages.jsonl"
+ },
+ "started": "2026-12-03 02:30 UTC",
+ "finished": "2026-12-03 02:55 UTC"
+}
