@@ -103,6 +103,8 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
     larger savings at higher lines lost on BR6 in the one lab screen.
   - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
     (S0 - 2).
-- **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday
-  3 Dec evening to resubmit the cloud quota request.
+- **Waiting on Kevin:** GTO Wizard Benchmark parked. Cloud quota: asked 3 Dec for C4A 128
+  (us-central1) and 144 all regions; declined (new billing history, wait 48 h). Remind him once,
+  Saturday 5 Dec evening, to resubmit at C4A 96 / 104 all regions. Until then, one 64-core
+  machine at a time.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.
