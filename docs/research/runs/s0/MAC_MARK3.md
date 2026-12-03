@@ -49,9 +49,12 @@ measured", at the end. Seeds are registered (`docs/research/seeds.json`): `mark3
 
 - Paste each command as it is, one at a time, and wait for what its step says before going on.
   Every command starts with `cd ~/pokerscribe && `, so it works from any folder.
-- Close other apps first (a browser holds gigabytes of memory). Keep the Mac on power with the
-  lid open, on a hard surface (it has no fan, and heat slows it). `caffeinate -i` in the
-  commands keeps it awake while they run.
+- Close other apps first (a browser holds gigabytes of memory). Keep the Mac plugged in, with
+  the lid open, on a hard surface (it has no fan, and heat slows it), **for the whole run,
+  overnight included**. `caffeinate -i` in the commands stops idle sleep only: it does not stop
+  the Mac sleeping when the lid is closed, and on battery it can still sleep. On 3 Dec the Mac
+  slept on battery with the lid closed during step 6, which then had nothing to show after 9.5
+  hours (`mac_mark3/RESULT.md`, section 4).
 - Short steps run in the window, and you watch them end. The long ones run in the background
   (`nohup ... &`): Terminal prints a line like `[1] 12345` and gives the prompt back at once.
   Leave that Terminal window open, and check on the step with the `tail -3` command it gives,
@@ -183,7 +186,8 @@ cd ~/pokerscribe && caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mar
 ```
 On any other `STOP:`, send the manager `cd ~/pokerscribe && tail -25 ~/mark3/bank.log`.
 
-**6. LBR6-wide-T (optional).** 1 to 1.5 hours, in the background. Skip it if you need the Mac
+**6. LBR6-wide-T (optional).** 1 to 1.5 hours, in the background (the container's estimate;
+not yet measured on the Mac). Plugged in, lid open, until it ends. Skip it if you need the Mac
 back sooner.
 ```
 cd ~/pokerscribe && nohup caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py lbr6-wide > ~/mark3/wide.log 2>&1 &
@@ -200,8 +204,12 @@ differ) and `DONE: pack`. Send `~/mark3/results.zip` to the manager (in Finder: 
 `mark3`); it holds everything, so there is nothing else to copy. Keep `~/mark3` and the file
 until the manager says otherwise.
 
+**Measured on the Mac** (3 Dec 2026, `mac_mark3/RESULT.md`): steps 2 to 5 took 2.9 hours (the
+split 1.7, the bank's build 1.1); step 6 has no figure yet (the Mac slept).
+
 **Steps 3 to 7 in one go, overnight (instead).** After step 2, this one command runs them in
-turn (8 to 10 hours) and stops at the first problem:
+turn (8 to 10 hours) and stops at the first problem. Leave the Mac plugged in with the lid open
+until it ends:
 ```
 cd ~/pokerscribe && nohup caffeinate -i .venv/bin/python docs/research/runs/s0/mac_mark3/mark3.py split-training split-heldout split-report lbr6 bank-harvest bank-build bank-check lbr6-wide pack > ~/mark3/all.log 2>&1 &
 ```
