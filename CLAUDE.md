@@ -257,6 +257,13 @@ experiment design, high for normal coding, medium for write-ups, docs and routin
 
 ## Reader work
 
+**Suspended (Kevin, 3 Dec 2026).** Camera, OCR and image-recognition development is paused; the
+primary focus is the strategy engine (`docs/research/ROADMAP.md`). The existing OCR/recognition
+code is preserved as a legacy reference and stays decoupled from the engine; inactive camera/OCR
+milestones are archived in place in `docs/research/CAPTURE_REQUIREMENTS.md`, with all code, test
+results, findings and operating safeguards kept. Do not start new camera/OCR work unless Kevin
+reactivates the track. Critical reader regressions can still be fixed if Kevin asks.
+
 Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin asked
 for camera capture on 3 Dec 2026: `docs/research/CAPTURE_REQUIREMENTS.md`, the one camera plan
 (one pipeline, one scorer, no second OCR; the GGPoker-specific parts wait for `AUTHORIZATION.md`

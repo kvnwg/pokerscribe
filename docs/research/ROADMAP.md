@@ -9,6 +9,19 @@ and `MANAGER.md` are not edited here: Fred updates them after approval (section 
 would change). Section 15 answers the independent review (safeguard 4, PR #120), finding by
 finding.
 
+**Priority (Kevin, 3 Dec 2026).** PokerScribe's primary development focus is the poker strategy
+engine: six-max strength, MCCFR training, blueprint optimization, depth-limited search,
+exploitability reduction, decision latency, memory efficiency, opponent benchmarking and
+game-state validation, toward and beyond Pluribus-level under our benchmark methodology (this
+roadmap). Camera, OCR and image-recognition development is **suspended**; the existing
+OCR/recognition code is preserved as a legacy reference and kept decoupled from the engine (the
+capture track and its paused milestones live in `CAPTURE_REQUIREMENTS.md`, which retains all code,
+test results, findings and operating safeguards; nothing is deleted). The engine is independently
+functional and testable on structured game-state fixtures and controlled simulations, with no
+dependency on the capture/recognition layer (confirmed 3 Dec 2026: `app/poker`, `app/solver` and
+`engine/` import nothing from vision/OCR/capture/recognition; enforced by the import-direction
+test, `app/tests/test_camera.py`).
+
 Labels used throughout:
 
 - **Established**: a published result or a measurement in this repository, with its source.

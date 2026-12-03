@@ -1,5 +1,12 @@
 # Capture requirements (R1 to R16) and the camera plan
 
+> **SUSPENDED (Kevin, 3 Dec 2026).** Camera, OCR and image-recognition development is paused while
+> the project focuses on the strategy engine (`ROADMAP.md`). This plan, the code, the committed
+> test results, the research findings and every operating safeguard (rule 4, the permanent
+> restrictions, the sandbox safeguards in section 11, and `AUTHORIZATION.md`) are preserved as a
+> legacy reference. Nothing here is deleted, and the recognizer stays decoupled from the engine.
+> Inactive milestones are archived in place. Resume only if Kevin reactivates the track.
+
 This is the one authoritative plan for camera capture: a phone camera or an HDMI/UVC device
 feeding the reader PokerScribe already has. Two camera branches were consolidated into it on
 3 Dec 2026 (Kevin approved; the audit is `runs/capture_bench/CONSOLIDATION.md`). `CAMERA.md` is
