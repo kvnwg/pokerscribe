@@ -6970,11 +6970,34 @@ limp handling that captures most of the benefit without expanding the blueprint 
 container's 4 cores and 15 GB; no paid or cloud run; nothing promoted, tuned or made a default.
 Every new option is off by default. Written and committed before any evaluation run; only the
 reference S's training (the limp alternatives' own spec, seed and iterations) had started.
-Write-up and records: `runs/phase8b/s1a/limps_approx/`. Seeds: `s1a-limps-approx` (1,301,201
-to 1,301,300). Opponents: the seven training tables (`TUNING_TABLES`), the arena's bots and
+Write-up and records: `runs/phase8b/s1a/limps_approx/`. Seeds: `s1a-limps-approx`, 1,301,301 to
+1,301,400 since the amendment below (the block first registered overlapped another). Opponents: the seven training tables (`TUNING_TABLES`), the arena's bots and
 LBR6-wide-T only; never the held-out tables, never LBR6-wide-H. Kevin's Mac run
 (`MAC_LIMPS.md`) is out of scope and is folded in when it arrives; no permanent recommendation
 is made before it.
+
+**Amendment: the seeds (3 Dec 2026, before the runs it moves; for Manager Fred).** The block
+first registered here, 1,301,201 to 1,301,300, overlapped `s1a-repair-screen-free-check`
+(1,301,201 to 1,301,240), registered on main the same day. So every run not yet done moves to
+1,301,301 to 1,301,400 (`seeds.json`):
+- M180 against S180, original and twin: tables 1,301,311 to 1,301,317. These are other deals
+  than C's; P2 is read on its own and never paired with C's runs.
+- The repeat of `S64?read=limp-hu`: 1,301,321 to 1,301,327.
+- F: LBR6-wide-T 1,301,341, the arena 1,301,351.
+- Stage 2's training seeds: 1,301,301 and 1,301,302.
+
+**The runs already done keep their seeds**: A, B, C and D on the tables 1,301,211 to 1,301,217,
+and the repeats of M180 (original and twin) and of `route:S64;M180;post` on 1,301,221 to
+1,301,227. **They share no deals with the free check:**
+- Its tables are 1,301,201 to 1,301,207, on the same dealing (`tools/compare.py`, hand seed =
+  table seed x 100,003 + hand). With under 20,004 hands a table, the two sets of hand seeds are
+  disjoint.
+- Its LBR6 (1,301,211) and arena (1,301,221) run in the Rust `lbr6` and `blueprint
+  table-match`, which use other generators.
+
+No result is reinterpreted. M180 against S180 had started on C's tables when the clash was
+found. It was stopped after a minute, after a container restart had already cut its first
+attempt short, and its partial output was deleted.
 
 **What #153 already measured, which shapes this design.** A router that plays S where no bot
 limped and a limp-aware file Y where one did plays, in every hand with a limp before its first
@@ -7057,7 +7080,7 @@ training tables, 20,004 hands a table, seeds 1,301,211 to 1,301,217, replayed 6 
 M45, M64 and M180 against S64 at the original tables (each M's class-A contribution is
 the router `route:S64;M;all`'s total, by the identity above), M45 and M180 against S64 at the
 twin tables too (#153's G and class B), and M180 against S180, original and twin (equal
-iterations). The curve g(t) = class A of M_t against S64 for t = 45M, 64M, 180M; the increment
+iterations; on seeds 1,301,311 to 1,301,317 by the amendment, read on its own). The curve g(t) = class A of M_t against S64 for t = 45M, 64M, 180M; the increment
 Δ = g(180M) - g(45M) paired hand by hand (the same deals, independent replays).
 
 **D. Where the value is (questions 2 and 3).** `route:S64;M180;SCOPE` for the scopes `pre`,
@@ -7074,10 +7097,10 @@ of each of #153's arms (training seed 1 on 4 threads behaves as an independent s
 evaluation noise: the one reading of the training tables' training noise on G and class B this
 project has.
 
-**F. Robustness and the arena.** LBR6-wide-T (seed 1,301,241, 4,000 deals, per-deal rows) on
+**F. Robustness and the arena.** LBR6-wide-T (seed 1,301,341 by the amendment, 4,000 deals, per-deal rows) on
 S64, S180, M180, `route:S64;M180;all` and `S64?read=limp-hu`: the win, A6 and De (against the
 agent minus against its base, paired by deal); with LBR6's own limp count, since LBR6 rarely
-limps and so tests a limp patch only a little. The arena (seed 1,301,251, 20,000 deals, all-in
+limps and so tests a limp patch only a little. The arena (seed 1,301,351 by the amendment, 20,000 deals, all-in
 equity, AIVAT off: limp menus are outside its approval): each agent against `mixed`,
 `mixed-loose`, `call`, `tag` and `tag-loose`, differences against the base with an unpaired SE.
 BR6 doesn't apply (routers and the translation are not strategies of one tree; across trees it
@@ -7090,7 +7113,8 @@ six-lean's postflop (#153's count). Projected training cost as #153 did (core-ho
 low end S's rate, high end 4.4 times).
 
 **Repeat.** On fresh deals (seeds 1,301,221 to 1,301,227): M180 against S64 (original and twin),
-every agent of D that is material by rule 2, and `S64?read=limp-hu`.
+every agent of D that is material by rule 2, and `S64?read=limp-hu` (on seeds 1,301,321 to
+1,301,327 by the amendment).
 
 **Statistics.** Every figure is a case-A reading of fixed files (`EVALUATION.md`): pooled over
 the seven tables as the mean of the tables, deck-clustered SEs, the plain figure (AIVAT not
@@ -7179,7 +7203,7 @@ plan goes to Manager Fred first if Stage 2 is over about 10 container-hours.
 - **(b) A coarse patch** (if P1 is material): the merged tree at 5 buckets trained to the
   budget where the curve peaked, routed against the k10 patch, for the cost of coarse buckets
   in limped pots (the lab's stand-in for a k20 patch beside k200).
-- **(c) Second trainings** (training seeds 1,301,201 for S and 1,301,202 for M) at the
+- **(c) Second trainings** (training seeds 1,301,301 for S and 1,301,302 for M, by the amendment) at the
   decisive budget: look 2 for whichever reading Stage 1 makes.
 - **(d) More translations** (if `post` is material and `limp-hu` captures little): isolated
   heads-up pots read as the tree's single-raised pot of the isolator against a blind.

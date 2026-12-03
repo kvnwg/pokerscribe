@@ -89,21 +89,23 @@ for how in fold limp iso1 iso2; do
   tables $OUT/b/$how.json "blueprint:$S64" "blueprint:$S64" --seed 1301211 --force $how
 done
 
-# S to 180M, then M180 against S180 (equal iterations)
+# S to 180M, then M180 against S180 (equal iterations). The seeds of every step from here on moved
+# from the first block (1,301,2xx) to 1,301,3xx on 3 Dec 2026, before they ran: the first block
+# overlapped s1a-repair-screen-free-check (experiments.md, the pre-registration's amendment).
 train S 180000000
 S180=$LAB/S/strategy-180000000.bps
-tables $OUT/c/M180_S180.json "blueprint:$M180" "blueprint:$S180" --seed 1301211
-tables $OUT/c/M180_S180_twin.json "blueprint:$M180" "blueprint:$S180" --seed 1301211 --twin fold
+tables $OUT/c/M180_S180.json "blueprint:$M180" "blueprint:$S180" --seed 1301311
+tables $OUT/c/M180_S180_twin.json "blueprint:$M180" "blueprint:$S180" --seed 1301311 --twin fold
 
 # F: LBR6-wide-T and the arena
-lbr $OUT/f/lbr6_S64.json "blueprint:$S64" 1301241
-lbr $OUT/f/lbr6_S180.json "blueprint:$S180" 1301241
-lbr $OUT/f/lbr6_M180.json "blueprint:$M180" 1301241
-lbr $OUT/f/lbr6_route_all.json "route:$S64;$M180;all" 1301241
-lbr $OUT/f/lbr6_limp_hu.json "blueprint:$S64?read=limp-hu" 1301241
+lbr $OUT/f/lbr6_S64.json "blueprint:$S64" 1301341
+lbr $OUT/f/lbr6_S180.json "blueprint:$S180" 1301341
+lbr $OUT/f/lbr6_M180.json "blueprint:$M180" 1301341
+lbr $OUT/f/lbr6_route_all.json "route:$S64;$M180;all" 1301341
+lbr $OUT/f/lbr6_limp_hu.json "blueprint:$S64?read=limp-hu" 1301341
 if [ ! -f $OUT/f/arena.json ]; then
   log f/arena
-  $PY $OLD/arena.py --deals 20000 --seed 1301251 --out $OUT/f/arena.json S64=blueprint:$S64 S180=blueprint:$S180 \
+  $PY $OLD/arena.py --deals 20000 --seed 1301351 --out $OUT/f/arena.json S64=blueprint:$S64 S180=blueprint:$S180 \
       M180=blueprint:$M180 "route_all=route:$S64;$M180;all" "limp_hu=blueprint:$S64?read=limp-hu" \
       > $OUT/f/arena.out 2>&1
 fi
@@ -111,5 +113,5 @@ fi
 # The fixed repeats, fresh deals
 tables $OUT/rep/M180.json "blueprint:$M180" "blueprint:$S64" --seed 1301221
 tables $OUT/rep/M180_twin.json "blueprint:$M180" "blueprint:$S64" --seed 1301221 --twin fold
-tables $OUT/rep/limp_hu.json "blueprint:$S64?read=limp-hu" "blueprint:$S64" --seed 1301221
+tables $OUT/rep/limp_hu.json "blueprint:$S64?read=limp-hu" "blueprint:$S64" --seed 1301321
 log done
