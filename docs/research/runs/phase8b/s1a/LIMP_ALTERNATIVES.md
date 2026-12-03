@@ -316,3 +316,28 @@ IJCAI 2013; Gilpin, Sandholm and Sorensen, AAMAS 2008; Schnizlein, Bowling and S
 2009; Lisy and Bowling (arXiv 1612.07547); Modicum (arXiv 1805.08195); DeepStack (arXiv
 1701.01724); ReBeL (arXiv 2007.13544); Supremus (arXiv 2007.10442); Slumbot (AAAI 2013 workshop);
 Student of Games (arXiv 2112.03178); Gibson (arXiv 1305.0034); Waugh et al., AAMAS 2009.
+
+## 5. Trade-offs (quality safeguard 1)
+
+Each choice below saves money, memory or time at a possible cost to play. Costs are in bb/100,
+with how they were measured. "To Kevin" where the cost could be over 2 bb/100 against some
+opponent group, or is unknown (an unknown cost counts as over the line).
+
+| Choice | Saves | Cost to play, bb/100 | Measured by | To Kevin |
+| --- | --- | --- | --- | --- |
+| **Keep limps off the tree** (option A: a limp read as the 2.5bb open) | the 7.3x tree: 258 GB of full average, the 512 GB machine, $16 to $72 | At lab scale a gain, not a cost: G(L) -3.91 ± 1.14 pooled. But the 95% upper bound of the cost reaches +6.78 at fish247 and +4.16 at mixed, and the arena points the other way (L +16.7 ± 9.7 over S). At full scale: unknown | E1's G(L) by table; E3; the Mac's G(Mark 3 over S) | **Yes**: the bound is over 2 at two tables, the arena's sign is the opposite, and the full-scale cost is unknown |
+| **(ii)/(v) merged limp lines** instead of full limps | 2.9x less memory (88 against 258 GB); the 128 GB machine | None detected: G(M) - G(L) = +0.01 ± 1.17 paired (so a cost over about 2.3 is excluded at 95%, at lab scale); totals -8.61 and -8.86; arena +20.5 and +16.7 over S; LBR6 De -11.5 and -18.4. At full scale unknown | E1 paired (`g_diff.py`), E2, E3 | **Yes** if adopted: the bound reaches 2.3 and full scale is unknown |
+| **(iii) `first_in`** instead of full limps | 3.4x less memory (76 against 258 GB) | At the tables none: G(F) - G(L) = +2.15 ± 1.16. In the arena -153.0 ± 9.6 against S (its reading of a second limp, from the big blind); LBR6's flag (De's upper bound +20.8); G(F)'s upper bound +7.23 at fish247 | E1, E3, E2 | **Yes**: the arena's collapse and the flag |
+| **(vi) limps from some seats only** | memory 1.00 to 1.17x | Not measured (not trained); keeps 4.5 to 33% of class-A hands on the tree at these tables | coverage only | **Yes** (unknown) |
+| **(ii) fewer buckets in limped pots** | to 1.10 to 1.66x | Not measured (not built) | none | **Yes** (unknown) |
+| **(i) never limp ourselves** (a play-time switch, on any tree) | nothing in memory | TRADE_I | extra (d) | TRADE_I_K |
+| **S never over-limps** (the same switch on today's tree) | nothing | TRADE_E | extra (e) | TRADE_E_K |
+| **(iv) part (c)**, preflop search of pots of two, on today's tree | no new tree | TRADE_P | arm P, in the arena | TRADE_P_K |
+| **The lab itself**: k10, 45M to 64M iterations, one training seed | the full-scale runs ($16 to $72 for L alone) | Unknown: the limp subtrees are undertrained at this scale (L visited 7% of its information sets), so the lab's sign may not hold at full compute | the Mac measures Mark 3 against S, not a full-limp Mark 3 | **Yes** (unknown) |
+| L's compute 10% over S's | | Favours L; the conclusion doesn't change | `train.jsonl` | no |
+| E2 at 4,000 deals | hours of LBR6 | SEs 12 to 13: rules out only a De over about +25 | E2 | no (the flag is reported) |
+
+**fish247, as Manager Fred asked** (the table where the over-the-line flag fires): class A is
+51.7% of hands; G(L) +1.15 ± 2.88 (upper bound +6.78), G(M) -1.44 ± 2.75 (+3.95), G(F)
++2.21 ± 2.56 (+7.23); the totals against S there are L -5.68 ± 2.97, M -8.95 ± 3.17,
+F -11.53 ± 2.91. No tree gains at fish247 within the noise, and none can be shown not to.
