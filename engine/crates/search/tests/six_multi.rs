@@ -1,0 +1,553 @@
+//! Phase 8b, S4b: Mark 4's agent `search6` with the multiway solver in pots of three or more
+//! ([`Multiway::Search`]). A multiway round is solved as `search::multi` solves it, bit for
+//! bit, from the plan's ranges on the widest rung that fits, the same on any number of
+//! threads; an off-tree bet is added and the round solved again on the same rung with the
+//! searcher's decision frozen; the next round's ranges follow the round's last solve (the
+//! searcher's own by what it played); a hand the solve never met is Mark 3's to play; a bound
+//! that leaves a solve short of its minimum hands the round to Mark 3, whose reading the
+//! ranges then follow; past the flop's second raise Mark 3 plays; the final iteration (V2)
+//! and the turn's depth switch (T5) do what they say;
+//! and seated in the arena (beside calling stations, so that multiway pots are common) it
+//! plays only legal actions and repeats a match exactly on any number of threads.
+
+use std::sync::Arc;
+
+use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
+use arena::{run_match, MatchConfig};
+use blueprint::{StrategyFile, TableBlueprint};
+use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
+use lbr::{ActionProbs, PublicState, Strategy};
+use nlhe::{Action, Config, Deal as Cards, State};
+use search::cards::{combo_cards, combo_index, NUM_COMBOS};
+use search::multi::{choose, DepthRule, MultiSolve, MultiSpot, Rollout, StrategyRollout};
+use search::play::strategy_agent;
+use search::six::{
+    Limit, Mark3Hands, Mark3Rollouts, MultiPlan, MultiPlay, MultiSix, Multiway, Search6,
+    SixSettings, Unplayed,
+};
+use search::solve::{LeafChoice, Settings};
+use search::table::{ranges_at, ActionModel, End, Subgame, TableRanges};
+
+/// The 169 starting hands, then the category of the best hand (9 buckets a street).
+#[derive(Clone, Copy, Debug, Default)]
+struct Category;
+
+impl Bucketer for Category {
+    fn num_buckets(&self, street: Street) -> u64 {
+        if street == Street::Preflop {
+            169
+        } else {
+            9
+        }
+    }
+    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        if board.is_empty() {
+            return preflop_class(hole) as u64;
+        }
+        let cards: Vec<eval::Card> = hole
+            .iter()
+            .chain(board)
+            .map(|&c| eval::Card::from_index(c).unwrap())
+            .collect();
+        eval::eval(&cards).category() as u64
+    }
+}
+
+fn menus() -> TableMenus {
+    use Size::*;
+    TableMenus::from_menus(&Menus {
+        streets: [
+            vec![vec![Times(3.0), AllIn], vec![AllIn]],
+            vec![vec![Pot(0.75), AllIn], vec![AllIn]],
+            vec![vec![Pot(1.0), AllIn], vec![AllIn]],
+            vec![vec![AllIn]],
+        ],
+        limp: true,
+    })
+}
+
+const PLAYERS: usize = 4;
+const STACK_BB: u32 = 20;
+const STACK: u32 = STACK_BB * 100;
+
+/// Mark 3 here: a table blueprint of four at 20 big blinds, trained briefly on one thread.
+fn blueprint() -> Arc<TableBlueprint<Category>> {
+    let game = || TableGame::new(PLAYERS, STACK_BB, &menus(), Category, 1 << 22).unwrap();
+    let iterations = if cfg!(debug_assertions) { 300 } else { 3_000 };
+    let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, 5));
+    solver.run(iterations);
+    let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
+    Arc::new(TableBlueprint::new(game(), file).unwrap())
+}
+
+/// The plan's multiway search at `iterations` a solve.
+fn multi(iterations: u64) -> MultiSix {
+    MultiSix {
+        iterations: [iterations; 3],
+        ..MultiSix::plan()
+    }
+}
+
+/// The gate agent's two-player settings at small iteration counts, `m` in pots of three or
+/// more.
+fn settings(m: MultiSix) -> SixSettings {
+    SixSettings {
+        two: Settings {
+            flop_iterations: 60,
+            turn_iterations: 40,
+            river_iterations: 200,
+            flop_parallel: false,
+            leaf_choice: LeafChoice::Both,
+            ..Settings::default()
+        },
+        multiway: Multiway::Search(m),
+        limit: Limit::default(),
+    }
+}
+
+/// Iterations a solve in these tests.
+fn iterations() -> u64 {
+    if cfg!(debug_assertions) {
+        256
+    } else {
+        2_048
+    }
+}
+
+fn agent(bp: &Arc<TableBlueprint<Category>>, m: MultiSix) -> Search6<Category> {
+    Search6::new(Arc::clone(bp), None, settings(m))
+}
+
+/// Four at the table, 20 big blinds each, the button in seat 2 (the small blind 3, the big
+/// blind 0; seat 1 acts first before the flop), dealt from `seed`.
+fn hand(seed: u64) -> State {
+    let config = Config::new(&[STACK; PLAYERS], 50, 100, 0, 2).unwrap();
+    State::new(&config, Cards::from_seed(seed, PLAYERS, 2)).unwrap()
+}
+
+/// A flop of three: seat 1 limps, the button folds, the small blind completes and the big
+/// blind checks. Seat 3 (the small blind) acts first on the flop, then 0, then 1.
+fn flop_of_three(seed: u64) -> State {
+    let mut s = hand(seed);
+    for a in [Action::Call, Action::Fold, Action::Call, Action::Check] {
+        s.apply(a).unwrap();
+    }
+    assert_eq!(s.street(), Street::Flop);
+    assert_eq!(s.current_player(), Some(3));
+    s
+}
+
+fn probs_of<S: Strategy + ?Sized>(s: &S, state: &State, hole: [Card; 2]) -> Vec<(Action, f64)> {
+    let mut out = ActionProbs::new();
+    s.action_probs(&PublicState::new(state), hole, &mut out);
+    out.as_slice().to_vec()
+}
+
+fn mark_3<'a>(bp: &'a TableBlueprint<Category>) -> impl Fn(Street, usize) -> &'a dyn ActionModel {
+    move |_: Street, _: usize| -> &'a dyn ActionModel { bp }
+}
+
+fn rollout(bp: &Arc<TableBlueprint<Category>>) -> Arc<dyn Rollout> {
+    Arc::new(StrategyRollout::new(Arc::new(Mark3Rollouts(Arc::clone(
+        bp,
+    )))))
+}
+
+/// Every seat's weights, as a multiway spot takes them.
+fn refs(r: &TableRanges) -> Vec<Option<&[f64]>> {
+    (0..r.players()).map(|s| Some(r.seat(s))).collect()
+}
+
+/// `plan`'s strategy at its node for every combo.
+fn rows(plan: &MultiPlan<Category>, own: bool) -> Vec<Vec<f64>> {
+    let m = plan.round.solve.tree().num_actions(plan.node);
+    (0..NUM_COMBOS)
+        .map(|c| {
+            let mut row = vec![0.0; m];
+            plan.round.row(plan.node, c, own, &mut row);
+            row
+        })
+        .collect()
+}
+
+#[test]
+fn a_multiway_round_is_solved_as_the_multiway_solver_solves_it() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let s = flop_of_three(11);
+    let public = PublicState::new(&s);
+    assert_eq!(
+        agent.searched(&public),
+        Some(Subgame::Multiway(End::CardOrSecondRaise))
+    );
+    // The flop's ranges: Mark 3's reading of every action before it.
+    let flop_ranges = ranges_at(&public, Street::Flop, mark_3(&bp)).ranges;
+    assert_eq!(*agent.round_ranges(&public, Street::Flop, 3), flop_ranges);
+    let plan = agent.multi_plan(&public).unwrap();
+    assert!(agent.plan(&public).is_none(), "no pot of two");
+    assert_eq!((plan.node, plan.seat), (0, 3));
+    let round = &plan.round;
+    let depth = DepthRule::for_round(Street::Flop, 3);
+    assert_eq!(round.depth, depth);
+    assert_eq!(round.rung.name, "F1");
+    assert!(round.extras.is_empty());
+    assert_eq!(round.settings.iterations, iterations());
+    assert_eq!(round.solve.iterations(), iterations());
+    assert!(round.solve.tree().leaves() > 0, "the flop's leaves");
+
+    // The solver run directly on the same spot: the same strategy, bit for bit.
+    let choice = choose(&s, &[], depth);
+    assert_eq!(choice.rung.name, "F1");
+    let spot = MultiSpot {
+        start: &s,
+        board: s.board(),
+        ranges: refs(&flop_ranges),
+        extras: &[],
+        depth,
+        rollout: Some(rollout(&bp)),
+        frozen: &[],
+    };
+    let mut want = MultiSolve::new(
+        &spot,
+        &choice.rung.menus,
+        Mark3Hands(Arc::clone(&bp)),
+        &round.settings,
+    )
+    .unwrap();
+    want.run(round.settings.iterations);
+    let m = round.solve.tree().num_actions(0);
+    let (mut a, mut b) = (vec![0.0; m], vec![0.0; m]);
+    for c in 0..NUM_COMBOS {
+        want.average(0, c, &mut a);
+        round.solve.average(0, c, &mut b);
+        assert_eq!(a, b, "combo {c}");
+    }
+    assert_eq!(want.work(), round.solve.work());
+
+    // The same solve on two threads; another agent finds the same seed.
+    let two = Search6::new(
+        Arc::clone(&bp),
+        None,
+        settings(MultiSix {
+            threads: 2,
+            ..multi(iterations())
+        }),
+    );
+    let other = two.multi_plan(&public).unwrap();
+    assert_eq!(other.round.settings.seed, round.settings.seed);
+    assert_eq!(rows(&other, true), rows(&plan, true));
+
+    // The agent plays the average for its hand.
+    let hole = s.hole_cards(3);
+    let c = combo_index(hole[0], hole[1]);
+    let mut row = vec![0.0; m];
+    round.row(0, c, true, &mut row);
+    let total: f64 = row.iter().sum();
+    let mine = probs_of(&agent, &s, hole);
+    for (action, p) in round.solve.tree().actions(0).zip(&row) {
+        let got = mine.iter().find(|x| x.0 == action).map_or(0.0, |x| x.1);
+        assert!(
+            (got - p / total).abs() < 1e-12,
+            "{action:?}: {got} against {p}"
+        );
+    }
+    let counts = agent.take_counts();
+    assert_eq!(
+        (counts.decisions, counts.searched, counts.multiway),
+        (1, 1, 1)
+    );
+}
+
+#[test]
+fn an_off_tree_bet_is_added_and_the_round_solved_again_on_the_same_rung() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let mut s = flop_of_three(23);
+    let first = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    // The small blind checks; the big blind bets three quarters of the pot, between F1's
+    // half and whole pot; seat 1 calls.
+    s.apply(Action::Check).unwrap();
+    let bet = Action::RaiseTo(s.max_bet() + s.pot() * 3 / 4);
+    assert_eq!(first.round.solve.tree().walk(&[Action::Check, bet]), Err(1));
+    s.apply(bet).unwrap();
+    s.apply(Action::Call).unwrap();
+    assert_eq!(s.current_player(), Some(3));
+    let again = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    assert_eq!(again.round.rung.name, first.round.rung.name);
+    assert_eq!(again.round.extras.len(), 1);
+    assert_eq!(again.round.extras[0].path, vec![Action::Check]);
+    assert_eq!(again.round.extras[0].action, bet);
+    assert_eq!(
+        again
+            .round
+            .solve
+            .tree()
+            .walk(&[Action::Check, bet, Action::Call]),
+        Ok(again.node)
+    );
+    // The small blind's check is frozen to the strategy it played it with.
+    assert!(again.round.solve.game().frozen(0).is_some());
+    let m = first.round.solve.tree().num_actions(0);
+    let (mut was, mut now) = (vec![0.0; m], vec![0.0; m]);
+    for c in 0..NUM_COMBOS {
+        first.round.row(0, c, true, &mut was);
+        again.round.solve.strategy(0, c, &mut now);
+        assert_eq!(was, now, "combo {c}");
+    }
+    assert_ne!(again.round.settings.seed, first.round.settings.seed);
+}
+
+#[test]
+fn the_next_rounds_ranges_follow_the_rounds_last_solve() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let mut s = flop_of_three(31);
+    let flop_ranges = agent.round_ranges(&PublicState::new(&s), Street::Flop, 3);
+    let plan = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    // Everyone checks the flop: the turn, three still in.
+    let line = [Action::Check; 3];
+    for a in line {
+        s.apply(a).unwrap();
+    }
+    assert_eq!(s.street(), Street::Turn);
+    let turn = PublicState::new(&s);
+    let got = agent.round_ranges(&turn, Street::Turn, 3);
+    // Every seat's flop range times the flop solve's strategy at each of its checks (the
+    // average: what the searcher played too), the turn card removed.
+    let after = plan
+        .round
+        .solve
+        .ranges_after(&refs(&flop_ranges), &line)
+        .unwrap();
+    let mut expect = (*flop_ranges).clone();
+    for (seat, w) in after.iter().enumerate() {
+        expect.seat_mut(seat).copy_from_slice(w.as_ref().unwrap());
+    }
+    let mut walked = (*flop_ranges).clone();
+    assert_eq!(plan.round.ranges_after(&mut walked, 3, &line), 3);
+    assert_eq!(walked, expect, "the agent's walk is the solver's");
+    expect.remove_cards(&s.board()[..4]);
+    assert_eq!(*got, expect, "the turn's ranges");
+    for seat in [3, 0, 1] {
+        assert_ne!(got.seat(seat), flop_ranges.seat(seat), "seat {seat} moved");
+    }
+    assert!(got.weight(3, s.hole_cards(3)) > 0.0, "its own hand stays");
+    // A turn of three is searched to the end of the hand.
+    let plan = agent.multi_plan(&turn).unwrap();
+    assert_eq!(plan.round.depth, DepthRule::END);
+    assert_eq!(plan.round.solve.tree().leaves(), 0);
+}
+
+#[test]
+fn under_the_minimum_mark_3_plays_the_round_and_the_ranges_follow_it() {
+    let bp = blueprint();
+    let capped = MultiSix {
+        work: [Some(1); 3],
+        ..multi(iterations())
+    };
+    let agent = agent(&bp, capped);
+    let mut s = flop_of_three(37);
+    let hole = s.hole_cards(3);
+    assert_eq!(probs_of(&agent, &s, hole), probs_of(&*bp, &s, hole));
+    assert!(agent.multi_plan(&PublicState::new(&s)).is_none());
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.fallback, c.searched), (1, 1, 0));
+    for _ in 0..3 {
+        s.apply(Action::Check).unwrap();
+    }
+    // The turn's ranges are Mark 3's reading of the flop, the searcher's own check included.
+    let turn = PublicState::new(&s);
+    let by_mark_3 = ranges_at(&turn, Street::Turn, mark_3(&bp)).ranges;
+    assert_eq!(*agent.round_ranges(&turn, Street::Turn, 3), by_mark_3);
+
+    // With no minimum the capped solve is played, and counted as capped.
+    let agent = Search6::new(
+        Arc::clone(&bp),
+        None,
+        settings(MultiSix {
+            min_iterations: 0,
+            ..capped
+        }),
+    );
+    let s = flop_of_three(37);
+    let plan = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    assert_eq!(plan.round.solve.iterations(), 64, "one batch");
+    probs_of(&agent, &s, hole);
+    let c = agent.take_counts();
+    assert_eq!((c.searched, c.work_capped, c.fallback), (1, 1, 0));
+}
+
+#[test]
+fn a_hand_the_solve_never_met_is_played_by_mark_3() {
+    // One batch of 64 iterations deals the first actor 192 hands at most: most of its range
+    // never reaches the root's information sets.
+    let bp = blueprint();
+    let agent = agent(&bp, multi(64));
+    let s = flop_of_three(59);
+    let plan = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    let range = plan
+        .round
+        .solve
+        .game()
+        .ranges()
+        .iter()
+        .find(|r| r.seat == 3)
+        .unwrap();
+    let (mut met, mut unmet) = (0, 0);
+    for &c in &range.combos {
+        let hole = combo_cards(c as usize);
+        let mine = probs_of(&agent, &s, hole);
+        let mut probs = ActionProbs::new();
+        match plan.probs(&PublicState::new(&s), hole, &mut probs) {
+            Ok(()) => {
+                assert_eq!(mine, probs.as_slice());
+                met += 1;
+            }
+            Err(why) => {
+                assert_eq!(why, Unplayed::Unmet);
+                assert_eq!(mine, probs_of(&*bp, &s, hole), "Mark 3 plays it");
+                unmet += 1;
+            }
+        }
+    }
+    let c = agent.take_counts();
+    assert!(met > 0 && unmet > 0, "{met} met, {unmet} not");
+    assert_eq!((c.searched, c.unmet, c.pruned), (met, unmet, 0));
+}
+
+#[test]
+fn past_the_flops_second_raise_mark_3_plays() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let mut s = flop_of_three(41);
+    s.apply(Action::Check).unwrap();
+    let bet = s.max_bet() + s.pot() / 2;
+    s.apply(Action::RaiseTo(bet)).unwrap();
+    s.apply(Action::RaiseTo(3 * bet)).unwrap();
+    assert_eq!(s.current_player(), Some(3));
+    let hole = s.hole_cards(3);
+    assert_eq!(probs_of(&agent, &s, hole), probs_of(&*bp, &s, hole));
+    assert!(agent.multi_plan(&PublicState::new(&s)).is_none());
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.past_leaf, c.searched), (1, 1, 0));
+}
+
+#[test]
+fn v2_plays_and_freezes_the_final_iteration() {
+    let bp = blueprint();
+    let agent = agent(
+        &bp,
+        MultiSix {
+            play: MultiPlay::Final,
+            ..multi(iterations())
+        },
+    );
+    let mut s = flop_of_three(43);
+    let plan = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    let m = plan.round.solve.tree().num_actions(0);
+    let mut current = vec![0.0; m];
+    let played = rows(&plan, true);
+    for (c, row) in played.iter().enumerate() {
+        plan.round.solve.current(0, c, &mut current);
+        assert_eq!(*row, current, "combo {c}");
+    }
+    assert_ne!(played, rows(&plan, false), "not the average");
+    // Its check is frozen to the final iteration when the round is solved again.
+    s.apply(Action::Check).unwrap();
+    s.apply(Action::RaiseTo(s.max_bet() + s.pot() * 3 / 4))
+        .unwrap();
+    s.apply(Action::Call).unwrap();
+    let again = agent.multi_plan(&PublicState::new(&s)).unwrap();
+    let mut now = vec![0.0; m];
+    for (c, row) in played.iter().enumerate() {
+        again.round.solve.strategy(0, c, &mut now);
+        assert_eq!(*row, now, "combo {c}");
+    }
+}
+
+#[test]
+fn the_turns_depth_switch_ends_a_turn_of_three_at_the_rivers_card() {
+    let bp = blueprint();
+    let mut s = flop_of_three(47);
+    for _ in 0..3 {
+        s.apply(Action::Check).unwrap();
+    }
+    let turn = PublicState::new(&s);
+    let leafy = agent(
+        &bp,
+        MultiSix {
+            turn_leaf: true,
+            ..multi(iterations())
+        },
+    );
+    assert_eq!(leafy.searched(&turn), Some(Subgame::Multiway(End::Card)));
+    let plan = leafy.multi_plan(&turn).unwrap();
+    assert_eq!(
+        plan.round.depth,
+        DepthRule {
+            next_card: true,
+            raises: None
+        }
+    );
+    assert!(plan.round.solve.tree().leaves() > 0);
+    let plain = agent(&bp, multi(iterations()));
+    assert_eq!(plain.searched(&turn), Some(Subgame::Multiway(End::Hand)));
+}
+
+#[test]
+fn mark_3_plays_the_multiway_rounds_unless_asked() {
+    let bp = blueprint();
+    let off = Search6::new(Arc::clone(&bp), None, SixSettings::gate());
+    assert_eq!(off.settings.multiway, Multiway::Blueprint);
+    let s = flop_of_three(53);
+    let public = PublicState::new(&s);
+    assert_eq!(off.searched(&public), None);
+    assert!(off.multi_plan(&public).is_none());
+    let hole = s.hole_cards(3);
+    assert_eq!(probs_of(&off, &s, hole), probs_of(&*bp, &s, hole));
+}
+
+#[test]
+fn seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly() {
+    let bp = blueprint();
+    let m = multi(if cfg!(debug_assertions) { 256 } else { 2_048 });
+    let made = std::sync::Mutex::new(Vec::new());
+    let make = || {
+        let agent = Arc::new(agent(&bp, m));
+        made.lock().unwrap().push(Arc::clone(&agent));
+        vec![
+            strategy_agent("search6", agent),
+            strategy_agent("mark3", Arc::clone(&bp)),
+            arena::bots::builtin("call").unwrap(),
+        ]
+    };
+    // Two calling stations, so that pots of three and four are common.
+    let mut config = MatchConfig::new(
+        &[0, 1, 2, 2],
+        if cfg!(debug_assertions) { 2 } else { 16 },
+        7,
+    );
+    config.stack = STACK;
+    config.threads = 1;
+    let a = run_match(&config, &make()).unwrap();
+    config.threads = 3;
+    let b = run_match(&config, &make()).unwrap();
+    for (x, y) in a.results.iter().zip(&b.results) {
+        assert_eq!(x.illegal_actions, 0);
+        assert_eq!(x.hands, y.hands);
+        assert_eq!(
+            x.bb_per_100.to_bits(),
+            y.bb_per_100.to_bits(),
+            "{}",
+            x.agent
+        );
+    }
+    let agents = made.into_inner().unwrap();
+    let (one, three) = (agents[0].take_counts(), agents[1].take_counts());
+    assert_eq!(one, three, "the same decisions, the same way");
+    println!("{one:?}");
+    assert!(one.multiway > 0, "multiway decisions searched");
+    let by_mark_3 = one.fallback + one.unsolved + one.pruned + one.unmet + one.past_leaf;
+    assert!(one.searched + by_mark_3 <= one.decisions);
+    assert_eq!(one.fallback + one.work_capped + one.clock_stopped, 0);
+}

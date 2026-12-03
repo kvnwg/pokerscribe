@@ -74,7 +74,7 @@ impl RoundRoot {
 
     /// The root of the round of `street` from the real state at its start (`state` after
     /// `start` actions).
-    fn from_state(state: &State, street: Street, start: usize) -> RoundRoot {
+    pub(crate) fn from_state(state: &State, street: Street, start: usize) -> RoundRoot {
         let n = state.num_players();
         let first = match street {
             Street::Preflop => state.big_blind_seat() + 1,
