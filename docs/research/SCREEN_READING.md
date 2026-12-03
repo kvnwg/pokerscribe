@@ -213,6 +213,13 @@ level number beside every name, toward the middle). And eight, an eight-seat tab
     python tools/selftest.py --hands 20 --seed 3 --drop 0.1 --out "<folder for examples>"
     python tools/selftest.py --players 8 --layouts eight,ninemax,avatars,stock,portrait --hands 20 --seed 30 --drop 0.15
 
+`--camera PROFILE` sends every picture through the camera path first (`docs/research/CAMERA.md`,
+Stage 1): the table shown full screen to a simulated capture device or phone
+(`app/tests/camera_sim.py`), flattened back by `app/capture/normalize.py`, then the same reader.
+Frames the quality gate rejects are counted by reason. Runs: `docs/research/runs/camera/`.
+
+    python tools/selftest.py --layouts wireframe,green --hands 12 --seed 1 --camera phone-nominal
+
 ## Next
 
 Camera capture (Kevin, 3 Dec 2026): a phone camera or an HDMI/UVC device feeds the same
