@@ -128,7 +128,103 @@ slows wall time, not CPU seconds.
 - AIVAT is not used: three of the four menus have limps, outside its approval; every figure is
   the plain one (luck-adjusted replays at the tables, all-in equity in the arena and LBR6).
 
-LAB_RESULTS
+## 3. What the lab measured
+
+### 3.1 E1: the EV lost to limps, at the training tables
+
+Each Y against S, pooled over the seven training tables (the mean of the tables), bb/100 over all
+hands, luck-adjusted replays (6), deck-clustered SEs, 20,004 hands a table:
+
+| Y against S | Memory, k200 | G(Y) | z | Total | Class A, original | Class B, original | Twin total | Own limps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| L, full limps | 7.32x | -3.91 ± 1.14 | -3.43 | -8.86 ± 1.46 | -3.92 ± 1.03 | -4.94 ± 1.03 | -4.06 ± 1.10 | 8,251 |
+| M, merged | 2.49x | -3.91 ± 1.15 | -3.40 | -8.61 ± 1.47 | -4.85 ± 1.05 | -3.75 ± 1.03 | -4.24 ± 1.11 | 8,012 |
+| F, `first_in` | 2.16x | -1.76 ± 1.10 | -1.59 | -8.78 ± 1.46 | -3.05 ± 1.01 | -5.73 ± 1.04 | -5.62 ± 1.13 | 10,431 |
+
+Own limps: the hands (of 140,028) where Y called the big blind before any raise from outside the
+blinds, open or behind a limper; S does it 1,070 times (reading a limp as the open, it sometimes
+calls it). G by table:
+
+| Table | Class A | G(L) | G(M) | G(F) |
+| --- | ---: | ---: | ---: | ---: |
+| mixed | 22.8% | -0.35 ± 2.30 | -0.69 ± 2.33 | -3.21 ± 2.42 |
+| stations | 56.4% | -19.05 ± 5.95 | -15.40 ± 6.18 | -4.38 ± 5.97 |
+| nits | 6.7% | +0.10 ± 0.31 | +0.61 ± 0.30 | -0.64 ± 0.30 |
+| tags | 5.8% | -1.46 ± 0.70 | -0.79 ± 0.50 | -1.20 ± 0.68 |
+| lags | 11.7% | -4.23 ± 1.64 | -4.28 ± 1.77 | -2.73 ± 1.41 |
+| maniacs | 18.9% | -3.55 ± 3.37 | -5.37 ± 3.19 | -2.37 ± 3.04 |
+| fish247 | 51.7% | +1.15 ± 2.88 | -1.44 ± 2.75 | +2.21 ± 2.56 |
+| Largest 95% upper bound | | +6.78 (fish247) | +3.95 (fish247) | +7.31 (stations) |
+
+**The decision rules, as pre-registered:**
+
+1. **Material: no.** G(L) is -3.91 ± 1.14, 3.4 SEs below zero: at lab scale and equal compute,
+   full limp support loses in the hands with a limp, against reading the limp as the open.
+   **Over the line: yes.** G(L)'s 95% upper bound is +6.78 at fish247 (and +4.16 at mixed), so
+   at those tables the noise leaves room for S losing more than 2 bb/100 to limps. That goes to
+   Kevin (section 5).
+2. **Recovery: does not apply**, G(L) not being material; the alternatives are told apart by
+   memory and robustness. In the ratio's terms M gets exactly what L gets (the same G) at a
+   third of the memory, and F's G is the least negative.
+3. **Ranking by the plain total**: L -8.86, M -8.61, F -8.78, each ± 1.47: the same within
+   noise, all about 9 bb/100 under S at equal compute. Then memory: F (2.16x), M (2.49x), L (7.32x).
+4. **Repeat**: not required; run as an extra (section 3.5).
+
+**What this does and doesn't show.** The negative G partly measures undertraining. At equal
+compute the three bigger trees are thinner everywhere: they lose in class B as well (-3.8 to
+-5.7), they visited 7 to 15% of their information sets against S's 16%, and they still limp
+themselves 8,000 to 10,400 times (Pluribus's blueprint dropped limping outside the small blind
+only after long self-play). G nets out what Y gains or loses in the same deals without the limp,
+but not the thinness of the limp subtrees themselves, which only the bots' limps reach. So: at
+lab scale and equal compute, putting limps on the tree doesn't pay, in any of the three shapes;
+that is not proof that it wouldn't at full compute, where the limp subtrees get many more
+visits. The Mac brief (section 7) measures the other side at full scale: Mark 3 against S.
+
+**Where the difference comes from** (`first_moves.py`, stations, E1's deals, raw results
+without replays, so a description only): in class A, S folds 70% of hands, checks the big
+blind 16% and over-limps 6%. In about 500 hands both L and M over-limp behind the limper where
+S folds (reading the limp as the 2.5bb open), and lose 3 to 4 bb on each against callers who
+don't fold. In the 1,550 hands where both check the big blind, L does 1.3 bb a hand worse
+than S afterwards and M 0.6 better: there the difference is the postflop play in the limped
+pot. Where S over-limps and the limp trees fold, S loses 10 to 12 bb a hand: S's own
+over-limps are its weak spot.
+
+### 3.2 Which limps each cheap tree keeps (coverage, from E1's tags)
+
+| Table | Class A | 1 limper | 2 | 3+ | A preflop decision with two players left | Our first decision two-handed | Two-handed at the flop | `first_in` keeps | BTN, SB, one | + CO | + HJ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| mixed | 22.8% | 87.7% | 11.5% | 0.7% | 71.8% | 6.9% | 52.4% | 87.7% | 5.7% | 18.3% | 43.3% |
+| stations | 56.4% | 53.7% | 32.0% | 14.3% | 25.6% | 2.6% | 24.4% | 53.7% | 2.7% | 9.6% | 24.1% |
+| nits | 6.7% | 96.7% | 3.3% | 0.0% | 90.3% | 18.6% | 61.6% | 96.7% | 12.8% | 29.3% | 55.5% |
+| tags | 5.8% | 96.1% | 3.6% | 0.3% | 90.6% | 14.5% | 51.8% | 96.1% | 10.3% | 27.6% | 53.6% |
+| lags | 11.7% | 93.3% | 6.3% | 0.3% | 82.2% | 7.0% | 35.1% | 93.3% | 4.4% | 17.8% | 44.3% |
+| maniacs | 18.9% | 84.4% | 14.4% | 1.2% | 77.5% | 1.0% | 25.1% | 84.4% | 1.5% | 7.2% | 28.5% |
+| fish247 | 51.7% | 63.8% | 28.7% | 7.5% | 37.9% | 6.0% | 35.0% | 63.8% | 5.3% | 14.7% | 32.5% |
+| All hands | 24.9% | 70.2% | 22.6% | 7.1% | 49.4% | 5.3% | 34.4% | 70.2% | 4.5% | 13.9% | 33.2% |
+
+Shares after "Class A" are of class-A hands. The limpers' seats over all tables: UTG 41.7%, HJ
+28.5%, CO 18.6%, BTN 11.2% (the small blind's complete is not a limp here). Two limpers at most
+(`limited:all:2`) keeps 92.9% of class-A hands, three 99.2%.
+
+- **(iii) `first_in`** reads every limp right in 70% of class-A hands (one limper); in the rest
+  the second limp is off its tree.
+- **(vi) Seat restrictions** keep little at these tables: the bots limp most from UTG and HJ.
+  BTN and SB with one limper keeps 4.5%, adding CO 13.9%, adding HJ 33.2%.
+- **Part (c)** can act at most in the 49.4% of class-A hands where some decision before the flop
+  had two players left (a bot's or ours; ours is a subset), and at least in the 5.3% where our
+  first decision is already two-handed (in the big blind against a lone limper, mostly). In none
+  of them does it change the play after the flop.
+- **(v) A heads-up blueprint after the flop** would fit the 34.4% of class-A hands that reach the
+  flop two-handed (at 200bb, without the dead blinds).
+
+E2_RESULTS
+
+E3_RESULTS
+
+REPEAT_RESULTS
+
+NOLIMP_RESULTS
+
 
 ## 4. Literature: what published systems did with limps
 
