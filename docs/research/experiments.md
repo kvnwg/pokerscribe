@@ -6371,6 +6371,38 @@ tables were in the free check's container and are not in this one.
 - Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
   training. Cost: about 1.5 container-hours more.
 
+## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
+
+The S0-min row's "miniature training smoke test before the first paid run": the first half of
+S1b's free check (ROADMAP section 8). $0, this container. Files: `runs/s0/smoke/` (README,
+`PREREG.md`, `REHEARSAL.md`, `rehearsal/`); the harness `tools/smoke_test.py`, tested in
+`app/tests/test_smoke_test.py` on a stand-in trainer.
+
+- **Built:** one command trains a lab-bucket blueprint on a given tree for minutes, through
+  the paid run's trainer contract, and reports:
+  - convergence (the stop rule's readings);
+  - peak memory against `blueprint size`'s model;
+  - checkpoint recovery: stopped by SIGTERM and resumed, bit for bit on one thread, with a
+    negative control on two threads;
+  - the full run's cost, projected from a bench against Mark 3's algorithm on the same tables.
+  The limp rule, the layout and the pruning are inputs, not built in.
+- **Pre-registration:** a stub until Kevin decides limps and pruning. Seeds `s1b-free-check`,
+  1,302,301 to 1,302,400, registered in `seeds.json`.
+- **The comparison against the current best** (the free check's second half) is a TODO with
+  its inputs listed. Not run: it depends on the limp choice.
+- **Rehearsal** on today's tree (the menu's limps, dense, Pluribus's pruning, k10 tables, 16M
+  iterations on 4 threads). A rehearsal of the harness only, not the free check. Exit 0, no
+  flags:
+  - the change at 2M, 4M, 8M and 16M: 0.1559, 0.1331, 0.1127, 0.0978;
+  - memory 0.91 of the model in training and 0.92 at the peak;
+  - recovery exact (stopped at 551,572), and the control differs;
+  - the bench: dense 1.44 times the index at k10;
+  - projected cost: 0.72 hours, about $1.09 on the 128 GB Spot machine.
+- **Found:** everyone's limps with the dense layout need 15.32 GB of arrays even at k10, more
+  than this container. The harness refuses the run before training. For limps B or D the free
+  check needs k5 tables (8.90 GB), the index layout, or a bigger machine (`PREREG.md`,
+  "Memory").
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

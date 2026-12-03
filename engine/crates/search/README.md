@@ -949,6 +949,11 @@ method.
 
 ## Tests
 
+- `tests/latency.rs` (`docs/research/README.md`, "Decision speed"): the search agent on a small blueprint
+  behind `arena::latency::Guarded`: in time it plays exactly as unguarded and every decision
+  is its own; with a guard of a microsecond the blueprint answers (counted as fallbacks), every
+  decision well inside the deadline. `search latency record|run|hardest` runs the arena's
+  latency commands with `search` and `blueprint` as agents (`arena/README.md`, "Latency").
 - `src/street.rs`: a raise within the tolerance reads as the menu size, an off-menu one is added
   as an extra action; the river conversion solves; the turn's tree deals every river card (48).
 - `src/flop.rs`: exploitability falls to the target (one thread and many give the same answer);

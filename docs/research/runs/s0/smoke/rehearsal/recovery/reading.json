@@ -1,0 +1,19 @@
+{
+ "stopped_at": 551572,
+ "resumed_at": 551572,
+ "same": {
+  "checkpoint": true,
+  "strategy-500000.bps": true,
+  "strategy-1000000.bps": true,
+  "strategy-2000000.bps": true,
+  "changes": true
+ },
+ "passes": true,
+ "problems": [],
+ "control": {
+  "ran": true,
+  "differs": true,
+  "passes": true,
+  "problems": []
+ }
+}

@@ -89,6 +89,16 @@ Working relationship (Kevin, 3 Dec 2026):
   for stochastic tests are written down before they run. `ROADMAP.md`, section 13.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
+- Priorities (Kevin, 3 Dec 2026), in order: strategic strength; strength per dollar; statistical
+  reliability; resistance to exploitation; computational efficiency; implementation simplicity.
+- Decision speed is reported, never a gate (Kevin, 3 Dec 2026). No time limit is a promotion
+  requirement in the research phase, and a promising approach isn't dropped or constrained
+  because today's implementation takes more than 10 s. Every major engine version reports its
+  decision speed: p50, p95, p99 and worst case, with fallbacks and deadline violations against
+  the guard time the measurement used (the latency harness, `engine/crates/arena/README.md`,
+  "Latency"). Measured at $0 on a cloud session's container or Kevin's Mac; runs on the
+  reference cloud machine need Kevin's cap first. Deployment time limits come back with the
+  deployment track (`ROADMAP.md`, L5). `docs/research/README.md`, "Decision speed".
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
   changes or certifies an agent:
   1. **Trade-offs are listed.** Each choice that saves money, time or memory at a possible cost
