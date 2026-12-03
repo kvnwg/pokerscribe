@@ -1,18 +1,66 @@
 diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
-index 91c147e..6c2fe20 100644
+index 91c147e..4b4210c 100644
 --- a/engine/crates/cfr/src/mccfr.rs
 +++ b/engine/crates/cfr/src/mccfr.rs
-@@ -370,6 +370,9 @@ impl Pause {
+@@ -216,6 +216,9 @@ pub(crate) struct Worker {
+     pub rng: Rng,
+     scratch: Scratch,
+     pub stats: MccfrStats,
++    /// Probe only: player nodes touched and actions pruned, by street (PROBE_STREET_OF).
++    pub probe_nodes: [u64; 4],
++    pub probe_pruned: [u64; 4],
+ }
+ 
+ impl Worker {
+@@ -224,6 +227,8 @@ impl Worker {
+             rng,
+             scratch: Scratch::default(),
+             stats: MccfrStats::default(),
++            probe_nodes: [0; 4],
++            probe_pruned: [0; 4],
+         }
+     }
+ }
+@@ -370,6 +375,14 @@ impl Pause {
  /// Iterations between two looks at the clock.
  const CLOCK_EVERY: u64 = 64;
  
 +/// Probe only: "mode 3", the strategy sums added under a boosted action weighted by the boost.
 +pub static PROBE_MODE3: AtomicBool = AtomicBool::new(false);
++/// Probe only: count player nodes and pruned actions by street, with PROBE_STREET_OF.
++pub static PROBE_COUNT_STREETS: AtomicBool = AtomicBool::new(false);
++/// Probe only: an information set's street (0 to 3) from its key.
++pub static PROBE_STREET_OF: std::sync::OnceLock<Box<dyn Fn(InfoKey) -> usize + Send + Sync>> =
++    std::sync::OnceLock::new();
 +
  /// How one external sampling traversal treats the actions below the pruning threshold.
  #[derive(Clone, Copy)]
  struct Walk {
-@@ -533,7 +536,11 @@ impl<G: Game> Core<G> {
+@@ -489,6 +502,13 @@ impl<G: Game> Core<G> {
+                 let (off, sum) = self.lookup(s, n, q);
+                 f.probs.resize(n, 0.0);
+                 self.regret.matching(off, &mut f.probs);
++                let street = if PROBE_COUNT_STREETS.load(Ordering::Relaxed) {
++                    let st = PROBE_STREET_OF.get().map_or(0, |g| g(self.game.info_key(s)).min(3));
++                    w.probe_nodes[st] += 1;
++                    Some(st)
++                } else {
++                    None
++                };
+                 let v = if q == player {
+                     let threshold = self.cfg.pruning.map_or(f64::NEG_INFINITY, |p| p.threshold);
+                     let exempt = (walk.prune || walk.boost != 1.0) && self.game.prune_exempt(s);
+@@ -514,6 +534,9 @@ impl<G: Game> Core<G> {
+                         if may_prune && below {
+                             f.explored[i] = false;
+                             w.stats.pruned_actions += 1;
++                            if let Some(st) = street {
++                                w.probe_pruned[st] += 1;
++                            }
+                             continue;
+                         }
+                         let bi = boosted || (may_boost && below);
+@@ -533,7 +556,11 @@ impl<G: Game> Core<G> {
                      v
                  } else {
                      if let Some(sum) = sum {
@@ -25,12 +73,34 @@ index 91c147e..6c2fe20 100644
                      }
                      let i = w.rng.sample(&f.probs);
                      let c = child(&self.game, s, f.actions[i]);
-@@ -996,6 +1003,61 @@ impl<G: Game + Sync> Mccfr<G> {
+@@ -996,6 +1023,83 @@ impl<G: Game + Sync> Mccfr<G> {
      }
  }
  
 +/// Probe only: hooks for the audit's frozen-policy test and tail runs.
 +impl<G: Game> Mccfr<G> {
++    /// Probe only: player nodes and pruned actions by street, summed over the threads.
++    #[doc(hidden)]
++    pub fn probe_street_counts(&self) -> ([u64; 4], [u64; 4]) {
++        let (mut n, mut p) = ([0u64; 4], [0u64; 4]);
++        for w in &self.workers {
++            for i in 0..4 {
++                n[i] += w.probe_nodes[i];
++                p[i] += w.probe_pruned[i];
++            }
++        }
++        (n, p)
++    }
++    /// Probe only: changes the pruning settings from now on (a branch of a saved run).
++    #[doc(hidden)]
++    pub fn probe_set_pruning(&mut self, pruning: Option<Pruning>) {
++        let cfg = MccfrConfig {
++            pruning,
++            ..self.core.cfg
++        };
++        Self::check(&cfg);
++        self.core.cfg = cfg;
++    }
 +    #[doc(hidden)]
 +    pub fn probe_used(&self) -> (usize, usize) {
 +        (self.core.places.used_slots(), self.core.places.used_sum_slots())

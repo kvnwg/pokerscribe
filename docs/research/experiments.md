@@ -6264,6 +6264,33 @@ criteria, is `runs/phase8b/cfr_pruning/audit/declared.md`.
   IW with mode 3, on seeds 1 to 200 first, with a stated drop rule; survivors to 1,000 seeds. Not
   run, with reasons: a scaled threshold, VR-MCCFR baselines, a fix for the uniform fallback.
 
+## cfr pruning audit: is pruning worth keeping? The savings, declared (3 Dec 2026)
+
+Kevin's refocus (relayed by Manager Fred): compare **none**, **plain** and **importance-weighted
+(IW)** pruning on compute saved at matched quality, with his provisional bands (under 5%:
+strongly favour none; 5 to 15%: needs real evidence; 15 to 30%: worth serious consideration; over
+30%: prioritise validating the corrected pruning). $0, this container; every figure is screening.
+Written before any run below; the full declaration is
+`runs/phase8b/cfr_pruning/audit/savings_declared.md`.
+
+- **The Leduc experiments above now run only if pruning survives this step** (the production
+  estimate at 5% or more).
+- **Already recorded:** Mark 3's stage log (plain at -3M, k200, to 4,096M) has nodes touched and
+  pruning's counters at every stage: nodes and pruned actions per iteration by interval, and an
+  upper bound on the saving from the fall in nodes per iteration after its peak.
+- **Lab branches:** the A/B's P and W at 64M, and the free check's second run (effectively
+  unpruned), loaded and run on 4 threads with pruning switched: on and off at P and W (ABBA, 2M
+  iterations a part); a ladder at the unpruned state (none; plain at -3M, -1M, -300,000,
+  -100,000, -30,000, -10,000; IW at -300,000 and -30,000; 1M a part, each twice). Read: iterations
+  a second, CPU-hours per million iterations, nodes per iteration, pruning rate, pruned actions,
+  memory, and by street in separate counted parts. Mapped to production through nodes saved per
+  pruned action at Mark 3's pruning rate, with Mark 3's bound as the ceiling.
+- **The threshold** (step 3): plain at -3M only; IW's candidate -30,000 on the lab (a decade above
+  the A/B's line) gets a lab training run only if plain's production estimate is under 15% and IW
+  at -30,000 saves at least 5 points more than at -300,000.
+- **Option B** (a branch of Mark 3's own late checkpoint on the 64-core machine) is costed, not
+  launched.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
