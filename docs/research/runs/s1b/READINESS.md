@@ -57,8 +57,8 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
    assign.
 5. **Builds**, each a session: rake K1 in the bindings; fresh development tables; S4 and S5
    (`search6` and its seat); the bucket-error tool for (d).
-6. **Mark 3's menu error** (300 spots, about 110 core-hours) for (c): needs Mark 3 (the Mac, or
-   the file in a container).
+6. **Mark 3's menu error** (300 spots, about 110 core-hours) for (c): needs Mark 3. A brief for
+   Kevin's Mac, $0, every command checked under zsh on a stand-in: `menu_mark3/MAC.md` (3 Dec).
 
 ## Pending inputs from other sessions
 

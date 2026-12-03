@@ -7055,6 +7055,21 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
   purified sha256 matched; `tools.cloud launch --dry-run` with placeholder names: price and cap
   lines as planned. The lab P check's BR6 (B and B+P) lands about 05:00 UTC, 4 Dec.
 
+## S1b: Mark 3's menu error, a brief for Kevin's Mac (3 Dec 2026)
+
+- **Brief**: `runs/s1b/menu_mark3/MAC.md`, $0, not run yet. S0's method and reading
+  (`runs/s0/menu_error.md`, "On Mark 3", fixed before any Mark 3 data) on Mark 3 itself for
+  candidate (c): a harvest of the training set's five lineups (200,000 hands each, one in 20
+  on-tree turn and river decisions), the bots' sizes before the turn, LBR6-wide-T's by size
+  (2,000 deals, after a 200-deal timing run), `bank menu` on t2=100, r2=100, r3=100 (three-way
+  rivers are rare: about 60 expected, so about 260 spots). Seeds `s1b-menu-error-mark3`,
+  1,302,681 to 1,302,688 used of 1,302,700.
+- **Why the Mac**: `bank menu` can't split one kind's sample across processes, so a 64-core
+  machine can't be used; the 100 turns alone are about 69 core-hours at the stand-in's times.
+  Expected on the Mac: half a day to a day, up to two.
+- **Checked here**: every command under zsh on a stand-in home (the lab's 16M file, k10
+  tables), small sizes; one fix (`tail -n 2` with two files).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
