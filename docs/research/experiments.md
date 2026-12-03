@@ -7446,7 +7446,10 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
   stand-in's times the cap stops it with most of it done and the Mac finishes the rest at $0.
 - **Free check, $0, this container**: the tests above; `tools.cloud launch --dry-run` with
   placeholder names (bundle 9 MB, price $1.5133 an hour, cap $4.80 buys about 3.2 h); the job on
-  the real engine against the lab's 16M file: DRY_RUN_LINE
+  the real engine against the lab's 16M file: exit 0 in 33 minutes on 2 cores at cut-down sizes, with a SIGTERM and `--resume` midway; the
+  merge took the five spots from the shards and added none; the weighting and (d)'s line printed as fixed (the
+  stand-in's figures are never read; `menu_mark3/README.md`, "Dry run"). A one-spot stratum's
+  SE reads n/a, not 0, fixed after the run with a test.
 
 ## Research notes (paraphrased, with sources)
 

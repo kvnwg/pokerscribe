@@ -326,9 +326,14 @@ def test_weigh_is_s0s_weighting():
     assert w["by_stratum"]["t2"]["per100"] == pytest.approx(3.38)
     assert w["by_stratum"]["r3"]["per100"] == pytest.approx(0.116)
     assert w["bb100"] == pytest.approx(3.38 * 0.02 + 1.654 * 0.02 + 0.116 * 0.5)
-    # t2's SE: sd 0.01414 over two spots, 0.01 a decision; r2's spread 0; r3 one spot.
-    assert w["se_bb100"] == pytest.approx(3.38 * 0.01)
+    # r3 has one spot: no spread to read, so its SE and the sum's are undefined, not 0.
+    assert w["by_stratum"]["r3"]["se_bb100"] is None and w["se_bb100"] is None
     assert w["complete"]
+    assert "± n/a bb/100" in J.d_reading(w, True)
+    # A second r3 spot alike: t2's SE (sd 0.01414 over two spots, 0.01 a decision), r2's and
+    # r3's spread 0.
+    w2 = J.weigh(kept, 1_000_000, 20, rows + rows[-1:])
+    assert w2["se_bb100"] == pytest.approx(3.38 * 0.01)
     # A stratum the agent meets with no solved spot leaves the figure incomplete.
     assert not J.weigh(kept, 1_000_000, 20, rows[:2])["complete"]
     # One it never meets doesn't.

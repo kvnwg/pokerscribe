@@ -110,7 +110,31 @@ measurement on the Mac (`MAC.md`) is its fallback, not its other half.
 
 ## Dry run
 
-DRY_RUN_PENDING
+3 Dec 2026, at $0, in this container (4 cores, shared with the lab P check's runs, so slow).
+The job ran on the real engine with a stand-in config: the lab's 16M `six-lean` file with its
+k10 tables in place of Mark 3, and every size cut down (1,500 hands a lineup, one in 20 kept,
+4 and 6 LBR6-wide-T deals, `per` t2=1, r3=2, r2=4 on 2 cores). The seeds were the plan's.
+
+- **End to end**: exit 0, every step, 33 minutes of wall time. The steps were the build of
+  `lbr6`, the five harvests, the tally, both LBR6-wide-T runs, the list, three shards, the
+  merge, `--summary`, `bank buckets` and the weighting.
+- **Stop and restart**: a SIGTERM during the shards gave exit 75, and `--resume` went on from
+  the finished steps. The turn shard running at the stop was solved again from the start, as
+  the plan's preemption risk says.
+- **The sample**: 16 two-player turns and 5 two-player rivers among the candidates, and no
+  three-way river. So `r3=2` took none, and the list holds 1 turn and 4 rivers.
+- **The turn**: one spot in its own shard on 2 threads, 1,521 s of wall time (0.85 core-hours),
+  1.34 GB at its peak. The four rivers took two shards, 124 s at most.
+- **The merge**: the five spots from the shards, none added (no failures), in 1 s. That this
+  equals the unsharded run is shown by the tests, not by this run.
+- **Figures** (a stand-in, never read):
+  - menu error 0.29 bb/100 weighted;
+  - bucket error 0.084 bb/100. The bucket check passed: 30 buckets, none played unlike.
+  - (d)'s line printed itself: "0.084 ± n/a bb/100, under 1: (d) ranks on its prior; (d)(ii)
+    is not built". The SE is n/a because the turn stratum has one spot. A one-spot stratum's
+    SE now reads n/a, not 0, a fix made after this run with a test.
+- **Projection**: unchanged. On a 4-core machine shared with other runs, one turn at 0.85
+  core-hours sits inside the stand-in's range (S0, "The runs": 69 core-hours for 100 turns).
 
 ## Files
 

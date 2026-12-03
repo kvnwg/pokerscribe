@@ -263,9 +263,10 @@ def weigh(kept: Dict[str, int], hands: int, sample: int, rows: Sequence[dict]) -
     weighed it: the sum over strata of the agent's decisions of that kind a 100 hands (``sample``
     times the kept candidates, over ``hands``, times 100) times the mean ``gap_bb`` of the
     stratum's solved spots. Its SE from each stratum's spread of ``gap_bb``, the counts taken as
-    exact. ``complete`` is false while a stratum the agent meets has no solved spot."""
+    exact; None where a stratum has one spot (no spread to read), and then for the sum too.
+    ``complete`` is false while a stratum the agent meets has no solved spot."""
     by: Dict[str, dict] = {}
-    total = var = 0.0
+    total, var = 0.0, 0.0
     complete = True
     for k in sorted(set(kept) | {_stratum_of(r) for r in rows}, key=_strata_order):
         per100 = sample * kept.get(k, 0) / hands * 100
@@ -277,12 +278,18 @@ def weigh(kept: Dict[str, int], hands: int, sample: int, rows: Sequence[dict]) -
             continue
         mean = sum(g) / len(g)
         se = (sum((x - mean) ** 2 for x in g) / (len(g) - 1) / len(g)) ** 0.5 if len(g) > 1 \
-            else 0.0
+            else None
         by[k] = {"per100": per100, "spots": len(g), "mean_gap_bb": mean, "se_gap_bb": se,
-                 "bb100": per100 * mean, "se_bb100": per100 * se}
+                 "bb100": per100 * mean, "se_bb100": None if se is None else per100 * se}
         total += per100 * mean
-        var += (per100 * se) ** 2
-    return {"by_stratum": by, "bb100": total, "se_bb100": var ** 0.5, "complete": complete}
+        var = None if var is None or se is None else var + (per100 * se) ** 2
+    return {"by_stratum": by, "bb100": total, "se_bb100": None if var is None else var ** 0.5,
+            "complete": complete}
+
+
+def _pm(se: Optional[float], digits: int) -> str:
+    """The ± part of a figure: n/a where the SE can't be read (a stratum of one spot)."""
+    return "n/a" if se is None else f"{se:.{digits}f}"
 
 
 def d_reading(buckets: Optional[dict], check_passed: Optional[bool]) -> str:
@@ -293,11 +300,11 @@ def d_reading(buckets: Optional[dict], check_passed: Optional[bool]) -> str:
         return "not read: the bucket check failed (the tables are not the agent's)"
     if buckets is None or check_passed is None or not buckets["complete"]:
         return "pending"
-    x, se = buckets["bb100"], buckets["se_bb100"]
+    x, se = buckets["bb100"], _pm(buckets["se_bb100"], 3)
     if x < D_LINE_BB100:
-        return (f"{x:.3f} ± {se:.3f} bb/100, under {D_LINE_BB100:g}: (d) ranks on its prior; "
+        return (f"{x:.3f} ± {se} bb/100, under {D_LINE_BB100:g}: (d) ranks on its prior; "
                 "(d)(ii) is not built")
-    return (f"{x:.3f} ± {se:.3f} bb/100, {D_LINE_BB100:g} or more: (d)(ii) goes to Kevin as a "
+    return (f"{x:.3f} ± {se} bb/100, {D_LINE_BB100:g} or more: (d)(ii) goes to Kevin as a "
             "build")
 
 
@@ -867,7 +874,7 @@ class Job(Runner):
             mean = v.get("mean_gap_bb" if field == "gap_bb" else "bb100")
             if mean is None:
                 return "pending" if r is None else "none"
-            return f"{mean:.4f} ± {v['se_' + field]:.4f}"
+            return f"{mean:.4f} ± {_pm(v['se_' + field], 4)}"
 
         kept = ", ".join(f"{k} {n}" for k, n in sorted(w["kept"].items(),
                                                        key=lambda x: _strata_order(x[0])))
@@ -886,8 +893,8 @@ class Job(Runner):
         def tot(r: Optional[dict]) -> str:
             if r is None:
                 return "pending"
-            return f"{r['bb100']:.4f} ± {r['se_bb100']:.4f}" + ("" if r["complete"] else
-                                                                 " (incomplete)")
+            return f"{r['bb100']:.4f} ± {_pm(r['se_bb100'], 4)}" + ("" if r["complete"] else
+                                                                      " (incomplete)")
         lines += [f"| together | | | {tot(menu)} | | {tot(buckets)} |", "",
                   f"(d)'s reading (fixed before any data): {w['d_reading']}."]
         return lines
