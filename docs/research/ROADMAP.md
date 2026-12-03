@@ -123,7 +123,8 @@ Kevin's decisions of 2 Dec 2026 (relayed by Fred) are the frame. In short:
 5. **Compute for research**: the 10 s per decision limit no longer constrains strategy research.
    Standard benchmark: 30 s on 28 cores (Pluribus's search machine), not an absolute limit.
    Strength against compute at 1, 5, 10, 30, 60 and 120 s where practical. Deployment limits
-   come later, as their own track.
+   come later, as their own track. Decision speed is reported for every major engine version,
+   never a gate (Kevin, 3 Dec 2026; 2.12).
 6. **Iterative framework, permanent** (section 2.8).
 7. **Existing work**: Phase 9 Stage 1 and the Slumbot match finish; heads-up benchmarking goes on
    where it validates shared parts; heads-up-only features pause (section 10).
@@ -299,7 +300,7 @@ least two members of the old so rows stay comparable. S0-min starts with one CSV
 | Exploitative strength | Play against imperfect opponents | B0 head to head (one seat among five B0); the development tables; the training tables, reported | Reported, except at S1b (below) |
 | Robustness | The diverse exploiters | LBR6, LBR6-wide-H, ABR6 once built; BR6 reported | **Gated**: the exploiter condition (2.2) |
 | Generalization | Unseen opponents | The out-of-distribution sets; the sealed set at final validation only | Reported |
-| Efficiency | Strength per unit of compute and per dollar | Training core-hours and dollars, decision compute (seconds and cores), memory | Reported |
+| Efficiency | Strength per unit of compute and per dollar | Training core-hours and dollars, decision compute (seconds and cores), decision speed (2.12: p50, p95, p99, worst case, fallbacks, deadline violations), memory | Reported, never gated |
 | Consistency | Where the strength comes from | Every result split by position, stack depth, table mix and players in the pot | Reported |
 
 - A win on one board never hides a loss on a gated one (Kevin).
@@ -420,6 +421,35 @@ Before each experiment (proposed numbers):
 - **Applies to**: S1b.0's selection (4.2), leave-one-out of training-time components (2.9),
   Kevin's storage rule for changes not proved identical (section 13, item 3), and every
   projection of a lab gain to a paid run (2.10). Fixed-file promotions keep section 3's rules.
+
+### 2.12 Decision speed: reported, never a gate (Kevin, 3 Dec 2026)
+
+Kevin: "the 10-second limit should not be a promotion requirement during the current research
+phase. Our immediate priority is maximizing strategic strength per dollar. Reintroduce
+deployment-specific latency requirements when the roadmap reaches that stage."
+
+- **Priorities**, in order (Kevin, 3 Dec 2026): (1) strategic strength; (2) strength per dollar;
+  (3) statistical reliability; (4) resistance to exploitation; (5) computational efficiency;
+  (6) implementation simplicity.
+- **No time limit is a promotion requirement** for research agents. A promising approach is not
+  dropped or constrained because today's implementation takes more than 10 s. Search budgets
+  stay as item 5 of section 1 and section 4.5 set them (the 30 s benchmark, the proposed 5 s gate
+  budget as a fixed iteration count, question 35); this section adds none.
+- **Reported for every major engine version** (every leaderboard row and every promotion
+  candidate): sample size; p50, p95, p99 and worst-case decision time, overall and by street and
+  pot type; fallbacks by cause and deadline violations, against the guard time the measurement
+  used; the machine and threads; initialization time and memory apart. The guard time is a
+  setting of the measurement, not a limit the agent must meet. In `leaderboard.csv`,
+  `decision_seconds` holds the p95 and the row's `source` links the full report.
+- **Where**: at $0, on a cloud session's container or Kevin's Mac, the machine named in the
+  report. Runs on the reference cloud machine (c4a-highcpu-64) need Kevin's cap first.
+- **The tools**: the latency harness, built at $0 on 2 Dec 2026 (`arena::latency`: `Guarded` and
+  its fallback, `DecisionSet`, `run_set`, `summarize`; the `latency` and `search latency`
+  commands; `tools/latency/condition.sh` for the load conditions Kevin approved on 2 Dec, now
+  optional diagnostics). `engine/crates/arena/README.md`, "Latency";
+  `docs/research/README.md`, "Decision speed".
+- **Deployment**: time limits for the app come back with L5 (5.10), as that track's own
+  requirements.
 
 ## 3. The gates table (proposed, for Kevin's approval)
 
@@ -1370,6 +1400,11 @@ Hypothesis: that multiway search gains at six-max on our blueprint, and at a 5 s
   on the no-worse bar against the research agent at the deployment budget, and on the
   leaderboard's cost columns. Rule 4: the app plays offline, or only where a platform explicitly
   authorizes it. Cost $0 to $20.
+- **Deployment time limits live here** (Kevin, 3 Dec 2026; 2.12): Phase 8b's 10 s hard limit and
+  any other per-decision deadline come back as L5's requirements when the roadmap reaches this
+  stage, with their budget, machine and conditions set by Kevin then. The latency harness (the
+  guard and its fallback, the decision sets, the load conditions) is the tool for it. Until
+  then, decision speed is reported (2.12), never a gate.
 
 ### 5.11 The later steps' fields at a glance
 
@@ -1781,6 +1816,16 @@ paid run beyond the benchmark below.
    where they apply: strategy equivalence (bit for bit, or within a stated tolerance), checkpoint
    recovery, and a test at representative scale. Every stochastic test of this kind has its
    numerical tolerance written down before it runs.
+
+### Decided by Kevin, 3 Dec 2026
+
+4. **Decision speed is reported, never a gate** (2.12). No 10 s limit as a promotion requirement
+   in the research phase; promising approaches aren't constrained by today's speed; every major
+   engine version reports p50, p95, p99, worst case, fallbacks and deadline violations, measured
+   at $0 (a cloud container or Kevin's Mac), reference-machine runs capped by Kevin first; the
+   priority order in 2.12; deployment limits with L5.
+
+### Waiting on Kevin
 
 1. **The gates table** (section 3), with every proposed threshold, size, seed block and MDE, and
    section 3.1's sizes and costs.
