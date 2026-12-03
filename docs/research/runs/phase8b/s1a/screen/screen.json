@@ -1,0 +1,105 @@
+{
+ "format": "s1a-screen/1",
+ "about": "The S1a repair screen on Mark 3 (docs/research/runs/phase8b/s1a/screen/README.md; experiments.md, 'S1a: the repair screen on Mark 3, pre-registered'). Read by tools/s1a_screen/job.py; never changed after the pre-registration (the job refuses another config on the same run).",
+ "base": {
+  "file": "strategy-1024000000.bps",
+  "bytes": 5881958696,
+  "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+ },
+ "tables_dir": null,
+ "fixes": {
+  "N": {
+   "read": "never-all-in"
+  },
+  "L": {
+   "read": "last-node"
+  },
+  "P": {
+   "post": "purify"
+  }
+ },
+ "arms": [
+  "N",
+  "L",
+  "P",
+  "NL",
+  "NP",
+  "LP",
+  "NLP"
+ ],
+ "seed_range": [
+  1301101,
+  1301200
+ ],
+ "tables": {
+  "names": [
+   "mixed",
+   "stations",
+   "nits",
+   "tags",
+   "lags",
+   "maniacs",
+   "fish247"
+  ],
+  "hands": 40000,
+  "first_seed": 1301101,
+  "jobs": 64
+ },
+ "lbr6": {
+  "settings": "wide-t",
+  "deals": 50000,
+  "seed": 1301111,
+  "threads": null
+ },
+ "arena": {
+  "deals": 1000000,
+  "seed": 1301121,
+  "threads": null
+ },
+ "latency": {
+  "bots": [
+   "tag",
+   "tag-loose",
+   "mixed",
+   "mixed-loose",
+   "random"
+  ],
+  "deals": 2000,
+  "seed": 1301131,
+  "deadline_ms": 10000
+ },
+ "rules": {
+  "q": 0.1,
+  "no_worse": {
+   "margin": 2.0,
+   "z": 2.5
+  },
+  "no_loss": {
+   "z": 1.96
+  },
+  "exploiter": {
+   "te": 20.0,
+   "z": 1.96
+  }
+ },
+ "memory": {
+  "meminfo": "/proc/meminfo",
+  "need_gb": 40.0
+ },
+ "scripts": {
+  "compare": "tools/compare.py"
+ },
+ "bindings": {
+  "source": "/opt/pscloud/src/engine",
+  "cargo": "/opt/pscloud/rust/cargo/bin/cargo",
+  "env": {
+   "CARGO_HOME": "/opt/pscloud/rust/cargo",
+   "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+  },
+  "target_dir": null,
+  "package": "py",
+  "features": "python",
+  "library": "libpokerscribe_engine.so",
+  "module": "pokerscribe_engine.abi3.so"
+ }
+}
