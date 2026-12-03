@@ -17,14 +17,14 @@ Blocked means: live camera acquisition into PokerScribe is outside what the assi
 | R6 | Reject unreliable frames rather than guess | partially completed | Screen channel: stale grabs rejected, never read. Camera frames blocked |
 | R7 | Handle camera disconnections gracefully | blocked | Live camera acquisition |
 | R8 | Capture layer independent of recognition | completed | Channels return pictures only; scoring and reading are separate (`tools/capture_channels.py`, `tools/fieldscore.py`); `app/capture` imports nothing from recognition |
-| R9 | Benchmark: full-state accuracy, field accuracy, end-to-end latency, frame stability, CPU and memory | in progress | `tools/capture_diag.py` for the direct and mss channels. Camera arm blocked |
+| R9 | Benchmark: full-state accuracy, field accuracy, end-to-end latency, frame stability, CPU and memory | in progress | `tools/capture_diag.py` for the direct and mss channels; run of 3 Dec 2026 (`runs/capture_bench/2026-12-03_direct_mss/`): field and full-state accuracy, latency, CPU, memory measured; frame stability not yet clean (the extra read lacks the hand memory). Camera arm blocked |
 | R10 | Inspect the repo: reuse, changes, dependencies | completed | No new dependencies. Reused: `tools/selftest.py` simulator and reader, `app/capture` |
 | R11 | Architecture, plan and risks before code | completed | Given in the session before coding |
 | R12 | Proof of concept with a diagnostic interface | in progress | `tools/capture_diag.py --gui`: channels and screens, picture, OCR values, expected, confidence, incorrect and missing, latency, cumulative accuracy. Camera device list and camera feed blocked |
-| R13 | Same cases through mss and the camera | partially completed | Same pictures through direct and mss (hero plays the truth). Camera arm blocked |
+| R13 | Same cases through mss and the camera | partially completed | Same pictures through direct and mss (hero plays the truth): identical on all 25644 fields. Camera arm blocked |
 | R14 | Don't modify the OCR engine before a camera baseline | completed | The OCR engine is untouched |
 | R15 | Find where failures start | in progress | Capture, layout, character recognition, parsing, card recognition; other fields "not isolated" |
-| R16 | Benchmark report with recommendations from measured failures | in progress | For direct and mss. Camera arm blocked |
+| R16 | Benchmark report with recommendations from measured failures | in progress | For direct and mss: `runs/capture_bench/2026-12-03_direct_mss/README.md`. Camera arm blocked |
 
 Separate deliverable, not counted toward R1 to R16: a recorded-video benchmark (empirical optical
 samples of the local simulator replayed offline), proposed 3 Dec 2026, not started.

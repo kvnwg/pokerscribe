@@ -6144,6 +6144,17 @@ threads. The effect on strength is unknown, and the floor stays off until judged
 **The Slumbot count** needs Phase 6's 512M heads-up file (not in this container) and a replay of
 `phase7_slumbot`'s 42,000 hands, which carry Slumbot's cards. The note is in the write-up.
 
+## Capture benchmark: direct against mss (3 Dec 2026)
+
+`tools/capture_diag.py --channels direct,screen:mss --hands 6 --seed 1 --stability 1`, Linux,
+rapidocr, 12 layouts, 840 pictures per channel. Both channels: 99.30% of 25644 fields correct,
+2 incorrect, 177 missing; 778/840 complete states (92.62%). mss against the picture as drawn:
+25644 fields the same. Capture 22.4 ms median, 30.5 ms p95, 0 stale grabs; end to end 874 ms
+median (mss) against 821 ms (direct), OCR the bulk. Failures start in the reader, never capture:
+hero cards before learning 150, reader not isolated 25, layout 4. The stability figure (1417
+fields differ, mostly bets) compares a read with the hand memory against one without, so it is
+not yet a frame-stability measure. Camera arm blocked. `runs/capture_bench/2026-12-03_direct_mss/`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
