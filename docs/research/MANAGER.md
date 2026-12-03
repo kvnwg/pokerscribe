@@ -78,7 +78,8 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - **Kevin's decisions, 3 Dec:**
   - #94 (sequential gates) adopted, prospectively, compatible with EVALUATION.md: deal-level
     looks for fixed files (case A), run-level looks for training methods (case B), not stacked
-    uncorrected.
+    uncorrected. With the optional non-binding futility stop (z < 0 at looks 2 and 3; Kevin,
+    3 Dec).
   - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
     every major version. Merged 3 Dec (#119).
   - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
