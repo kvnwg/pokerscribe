@@ -6408,6 +6408,43 @@ tables were in the free check's container and are not in this one.
 - Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
   training. Cost: about 1.5 container-hours more.
 
+## Capture benchmark: direct against mss (3 Dec 2026)
+
+`tools/capture_diag.py --channels direct,screen:mss --hands 6 --seed 1 --stability 1`, Linux,
+rapidocr, 12 layouts, 840 pictures per channel. Both channels: 99.30% of 25644 fields correct,
+2 incorrect, 177 missing; 778/840 complete states (92.62%). mss against the picture as drawn:
+25644 fields the same. Capture 22.4 ms median, 30.5 ms p95, 0 stale grabs; end to end 874 ms
+median (mss) against 821 ms (direct), OCR the bulk. Failures start in the reader, never capture:
+hero cards before learning 150, reader not isolated 25, layout 4. The stability figure (1417
+fields differ, mostly bets) compares a read with the hand memory against one without, so it is
+not yet a frame-stability measure. Camera arm blocked. `runs/capture_bench/2026-12-03_direct_mss/`.
+
+## Camera work consolidated: one plan, one scorer (3 Dec 2026)
+
+Kevin approved merging the two camera branches (the capture benchmark, R1 to R16, and Stage 1 of
+`CAMERA.md`). The audit came first (`runs/capture_bench/CONSOLIDATION.md`); the plan is now
+`CAPTURE_REQUIREMENTS.md` alone. Code: the simulated camera became capture channels
+(`camera:PROFILE`, normalized; `camera:PROFILE:raw`, unmodified); `tools/fieldscore.py` is the
+one scorer for screen, simulated and real images; a picture nobody read (refused by the gate,
+or no usable photo) is scored as an empty read, so every figure is over all submitted pictures;
+`camera_bench synth` sends simulated photos through the same import as iPhone photos;
+`camera_eval.py` and `camera_record.py` removed as duplicates. Nothing in `app/recognition`,
+`app/vision`, the engine or the screen capture changed.
+
+Checks, in this container: the screen-path self-test (`--layouts wireframe,green --hands 12
+--seed 1`) gives `main`'s counts exactly; the camera self-tests through the channel give the
+pre-consolidation commit's (uvc-clean and phone-nominal, 13/13 instructions on each layout,
+fields in `runs/capture_bench/2026-12-03_synthetic_stage1/`); the full Python suite 1,695
+passed, 0 skipped, 1 failed: `test_solver_keeps_to_its_time_budget` (an 80 ms budget, 1
+iteration) with the load average at 9 to 14 on 4 cores from the runs beside it; the solver is
+untouched. The direct-against-mss rerun (`runs/capture_bench/2026-12-03_direct_mss_consolidated/`): mss
+against the picture as drawn, 0 worse, 0 better, 25644 the same, so the finding holds. Its
+absolute figures moved from the original's by 9 missing fields (186 against 177, 776 complete
+states against 778; 2 incorrect in both), alike on both channels, with no reading code changed:
+the original's own commit, run in this container, gives the rerun's reads exactly, so the 9
+fields come from the machine the original ran on (that folder's README). No saved-read fixtures are in the
+repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
+
 ## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
 
 The S0-min row's "miniature training smoke test before the first paid run": the first half of

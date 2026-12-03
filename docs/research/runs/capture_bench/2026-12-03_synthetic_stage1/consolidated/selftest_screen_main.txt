@@ -1,0 +1,18 @@
+== wireframe: 153 pictures, 13 of your turns, 13 instructions, 16 cards confirmed, 0 pictures skipped
+   same instruction as from the true table: 13/13 (100%)
+   a move shown instead of WAIT on someone else's turn: 0/35
+   stacks unknown: 0, to call unknown: 0, acting seat not read: 0/117
+   bet wrong: 2
+      - Quinn: read 29.0 (derived), true 0
+      - Jasper: read 29.0 (derived), true 0
+   (368 s)
+== green: 153 pictures, 13 of your turns, 13 instructions, 11 cards confirmed, 0 pictures skipped
+   same instruction as from the true table: 13/13 (100%)
+   a move shown instead of WAIT on someone else's turn: 0/35
+   stacks unknown: 0, to call unknown: 0, acting seat not read: 0/117
+   bet wrong: 4
+      - Quinn: read 1.0 (derived), true 0
+      - Quinn: read 1.0 (derived), true 0
+      - Quinn: read 29.0 (derived), true 0
+   (264 s)
+done

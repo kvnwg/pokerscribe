@@ -132,6 +132,26 @@ Working relationship (Kevin, 3 Dec 2026):
      findings are answered before launch.
   The manager checks all four before approving a launch.
 
+## Project governance (Kevin, 3 Dec 2026)
+
+Standing project instructions, not optional collaboration preferences. They apply to every session
+and implementation task, subject to mandatory platform restrictions. The project owner has final
+decision-making authority over all permitted project work.
+
+1. Explicit project requirements take precedence over subjective engineering preferences.
+2. Do not repeatedly challenge a decision after the project owner has resolved it.
+3. Do not silently substitute alternative deliverables for requested features.
+4. Do not represent partial implementation as fulfillment of the original requirement.
+5. If a mandatory restriction prevents implementation, identify the exact affected requirement
+   concisely.
+6. Clearly distinguish completed, partially completed, blocked, and unimplemented requirements.
+7. Obtain approval before materially changing the scope of an agreed deliverable.
+8. Continue executing all unaffected work without reopening settled discussions.
+
+Requirement sets are tracked with a status for each (completed, in progress, blocked,
+unimplemented); blocked requirements stay in the tracker as written. Capture work:
+`docs/research/CAPTURE_REQUIREMENTS.md`.
+
 ## Setup and tests
 
 ```
@@ -220,8 +240,9 @@ experiment design, high for normal coding, medium for write-ups, docs and routin
 ## Reader work
 
 Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin asked
-for camera capture on 3 Dec 2026: `docs/research/CAMERA.md` (one pipeline, no second OCR; the
-GGPoker-specific parts wait for `AUTHORIZATION.md` to be operative). Kevin
+for camera capture on 3 Dec 2026: `docs/research/CAPTURE_REQUIREMENTS.md`, the one camera plan
+(one pipeline, one scorer, no second OCR; the GGPoker-specific parts wait for `AUTHORIZATION.md`
+to be operative). Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
