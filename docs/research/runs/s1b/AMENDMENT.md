@@ -240,8 +240,9 @@ The gate keeps its blocks (1,302,001 on).
 **Cost** (estimates, central rates of the screen's projection, `runs/phase8b/s1a/screen/
 free_check/README.md`: 1.3 to 3 ms a base hand and 0.46 s a hand that differs, 13% of hands
 differing for P; LBR6-wide-T 7.9 hands a second a thread; $0.024 a core-hour). The screen ran
-about 3.6 times faster than its central projection, and S1b's file is 10 to 15 times Mark 3's,
-so these are wide:
+about 3.6 times faster than its central projection (LBR6-wide-T about 30 hands a second a thread
+on the cloud machine, its write-up), and S1b's file is 10 to 15 times Mark 3's, so these are
+wide:
 
 | Part, run and repeat | Core-hours | Dollars |
 | --- | ---: | ---: |
