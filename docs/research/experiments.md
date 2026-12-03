@@ -6793,13 +6793,15 @@ read as the brief and its plans declared. Seeds as registered (`mark3-g4-split`,
   same reading of off-menu bets; median loss 12.1% of the pot against the lab file's 10.4%).
   Neither is a measure of strength. Replacing `data/spot_bank/` with Mark 3's bank
   (`spot_bank.md`, step 2) is left for the manager.
-- **LBR6-wide-T: not done.** It ran about 9.5 hours (brief: 1 to 1.5) at about 394% CPU and 70
-  MB resident with no output, and Kevin stopped it. The Mac had 4.6 to 7.7 GiB of swap in use
-  all evening; the container's estimate (stand-in, 8 GiB cgroup cap, 200 deals) charged none of
-  the file's pages to the step. The brief now says not to run it as written on the 8 GB Mac.
-  Cheapest ways to the figure, none launched: time 200 deals on the Mac first; fewer deals
-  (2,000: SE about 13 on A6); a restarted Mac with nothing else; fewer threads; a cloud
-  session's container (15 GiB) if Kevin moves the file there; a progress line in `lbr6`.
+- **LBR6-wide-T: not done.** Stopped by Kevin after about 9.5 hours of wall time with no
+  output. The cause was the Mac sleeping: Kevin's power log shows it on battery, lid closed,
+  cycling Sleep and DarkWake until the lid was opened at 08:57 (`caffeinate -i` doesn't stop
+  lid-close sleep). When it first slept is not known yet, so wide-T's speed on the Mac is
+  unknown; the brief's 1 to 1.5 hours is neither confirmed nor contradicted. The brief now says
+  plugged in with the lid open for the whole run. Ways to the figure, none launched: re-run
+  plugged in with the lid open; time 200 deals first; fewer deals (2,000: SE about 13 on A6);
+  fewer threads if memory turns out short; a cloud session's container (15 GiB) if Kevin moves
+  the file there; a progress line in `lbr6`.
 - **Time**: everything before wide-T took 2.9 hours (brief: about 5 to 8): the split 1.68 hours,
   the build 1.10. Memory at most 0.44 GiB a process except the build, 1.64 GiB peak footprint
   (brief: under 1.5; 1.42 resident).

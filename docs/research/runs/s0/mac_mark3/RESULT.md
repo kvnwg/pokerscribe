@@ -19,7 +19,7 @@ file's own by `check`. Seeds as registered: `mark3-g4-split` 1,300,801, `mark3-b
 | LBR6 fcpa6 | Done | **+42.0 ± 2.9 bb/100** on all-in equity, A6 +42.4 ± 2.5 |
 | Spot bank: harvest, build | Done | 44 spots, the run-3 quotas, 1.1 hours |
 | Spot bank: check | Done | 44 of 44 over tolerance on its own bank (expected by construction) and on the lab bank (expected from the mechanism; it does not separate Mark 3 from the lab file) |
-| LBR6-wide-T | **Not done** | Stopped by Kevin after about 9.5 hours without a result (brief: 1 to 1.5 hours) |
+| LBR6-wide-T | **Not done** | Stopped by Kevin after about 9.5 hours of wall time without a result: the Mac slept on battery with the lid closed, so its running time is unknown |
 | `data/spot_bank/` replaced by Mark 3's bank | Not done | `spot_bank.md` step 2 says Mark 3's bank replaces it; left for the manager (it changes CI's test data) |
 
 ## 1. G4's loss split (S0-min item 7)
@@ -186,54 +186,47 @@ bank's tests run on that folder), so it is left for the manager.
 
 The last step, `lbr6 --settings wide-t --deals 20000 --seed 1300822 --threads 4 --load map`,
 started at 23:26:53 (`all.log`). It prints nothing until its end (`logs/lbr6-wide-t.*` are
-empty), and it had not ended after about 9.5 hours, when Kevin stopped it at the manager's
-suggestion. Kevin's observation while it ran (relayed by the manager, not in the records): about
-394% CPU and about 70 MB resident. The brief's estimate was 1 to 1.5 hours.
+empty). About 9.5 hours later it had not ended, and Kevin stopped it at the manager's
+suggestion. The brief's estimate was 1 to 1.5 hours.
 
-**Against the container's estimate.** The dry run ran wide-T on A4's stand-in for 200 deals in
-40.1 s on 4 cores (8.4 hands a second a thread), under a cgroup cap of 8 GiB, and scaled that to
-about an hour for 20,000 deals; `lbr6.md` projected about 10 a thread on Mark 3 and judged that
-"a reading fits Kevin's 8 GB Mac". Two things that estimate did not capture:
+**The cause: the Mac was asleep.** Kevin's power log (`pmset`, read by the manager, not in the
+records) shows the Mac on battery (24% to 26%) cycling between Sleep and DarkWake through the
+morning, until the lid was opened at 08:57 (UTC-5). `caffeinate -i` stops idle sleep, not sleep
+with the lid closed. When the Mac first slept after the step started is not known yet (asked of
+Kevin), so **the step's real running time is unknown**: the 9.5 hours are wall time, mostly
+asleep, and say nothing about wide-T's speed on the Mac. The figures Kevin saw while it ran,
+about 394% CPU and 70 MB resident, were read after the lid was opened; 70 MB is the process's
+own memory, and macOS need not count the mapped file's pages there, so neither is evidence of
+paging. (The earlier steps, which ended by 23:27, ran at or above the speeds expected of an awake Mac.)
 
-- **The Mac's free memory.** All evening macOS reported 4.6 to 7.7 GiB of swap in use and 19% to
-  40% of memory free (`steps.jsonl`), so well under the 5.9 GB file's size was free for its
-  pages. The dry run charged none of the stand-in file's pages to its wide-T step (cgroup peak
-  0.47 GiB, mapped-file pages 0.0), so it measured nothing about how much of the file wide-T
-  needs in memory; and `lbr6.md` notes that macOS doesn't keep a mapped file's pages the way
-  Linux does.
-- **The work per deal.** The stand-in's made-up probabilities don't play like Mark 3, and 200
-  deals is a short sample of wide-T's local decisions (219 ms each with five opponents on the
-  lab file).
+The container's estimate (200 deals of A4's stand-in in 40.1 s on 4 cores under an 8 GiB cap,
+8.4 hands a second a thread, so about an hour for 20,000 deals; `lbr6.md` projected about 10 a
+thread on Mark 3) is therefore neither confirmed nor contradicted. Two limits of it stand: the
+stand-in's made-up probabilities don't play like Mark 3, and the dry run charged none of the
+file's pages to its wide-T step (cgroup peak 0.47 GiB, mapped-file pages 0.0), so it says
+nothing about how wide-T fares with less memory free than the file's size (the Mac had 4.6 to
+7.7 GiB of swap in use and 19% to 40% free all evening, `steps.jsonl`).
 
-70 MB resident for a process reading a 5.9 GB map says the file's pages were not staying in
-memory, which supports paging. The near 400% CPU says the four threads were mostly running
-rather than waiting on the disk, so paging alone may not be the whole story. With no output
-before the end, how far it got and its speed on the Mac are not known. What is known: the
-brief's 1 to 1.5 hours is wrong for this Mac in the state it was in, and the step should not be
-run again as written (the brief is corrected, below).
+**The ways to get the figure** (none launched; all $0 except where a download is needed, and
+moving the file anywhere is Kevin's call):
 
-**The cheapest ways to get the figure** (none launched; all $0 except where a download is
-needed, and moving the file anywhere is Kevin's call):
-
-1. **Measure the speed on the Mac first**: the same command with `--deals 200` (each deal's
-   seed is derived from the seed and the deal's number, so 200 deals are the first 200 of the
-   full run). A few minutes if the Mac is near the container's speed; if it is not done in 30
-   minutes, stop it and the Mac is not the place for wide-T. The result sizes any longer run.
-2. **Fewer deals**: 2,000 deals (12,000 hands) would give an SE of about 13 bb/100 on A6 and 20
+1. **Run it again plugged in with the lid open** until it ends (the brief now says so for the
+   whole run). The cheapest, and it measures the Mac's real speed.
+2. **Time 200 deals first** if a short check is wanted before committing the night: the same
+   step with `--wide-deals 200` (each deal's seed is derived from the seed and the deal's
+   number, so 200 deals are the first 200 of the full run). Minutes if the Mac is near the
+   container's speed; the result sizes the full run.
+3. **Fewer deals**: 2,000 deals (12,000 hands) would give an SE of about 13 bb/100 on A6 and 20
    on all-in equity at the lab's sd (`lbr6.md`; twice that at twice the sd). A descriptive
    reading, not a gate-sized one (a gate needs 133,000 hands a side or more, `lbr6.md` Sizes).
-3. **More free memory**: restart the Mac and run nothing else, so less swap competes with the
-   file's pages. Untested whether it is enough.
-4. **Fewer threads** (`--threads 2` or `1`): fewer deals in flight touch fewer of the file's
-   pages at once. Untested; if the run is CPU-bound it takes proportionally longer.
+4. **Fewer threads** (`--threads 2` or `1`), only if the timed run shows the Mac short of
+   memory: fewer deals in flight touch fewer of the file's pages at once. Untested.
 5. **A cloud session's container** (this one has 15 GiB of memory and 4 cores, so the file stays
-   in the page cache, and the dry run's hour applies): needs the 5.9 GB file in the container
+   in the page cache and the dry run's hour applies): needs the 5.9 GB file in the container
    (from the bucket, a few dollars of egress at most by ROADMAP item 7's line, or another route)
    and the k200 tables built here (under half an hour). Kevin's call.
 6. **A progress line in `lbr6`** (a code change, $0): a stopped run would then say how far it got.
    Proposed, not made.
-
-`--load read` is not an option on the Mac: it reads the 5.9 GB file into 8 GB of memory.
 
 ## 5. Time and memory per step
 
@@ -250,7 +243,7 @@ command's largest process. The brief's column is its "On the Mac, expected".
 | bank-harvest | 15 to 20 minutes, at most about 2.5 GB of disk at a time | 4.8 minutes (play 264 s, trims 23 s); at most 1.83 GB at a time | 0.38 to 0.43 |
 | bank-build | 2 to 4 hours, under 1.5 GiB | **1.10 hours** (56 solves) | **1.64** (1.42 resident) |
 | bank-check | seconds | 7.4 s each | 0.41, 0.44 |
-| lbr6-wide (wide-T) | 1 to 1.5 hours | **stopped after about 9.5 hours, no result** | about 70 MB resident (Kevin) |
+| lbr6-wide (wide-T) | 1 to 1.5 hours | **no result**: stopped after about 9.5 hours of wall time, mostly with the Mac asleep | |
 | pack | seconds | run by hand after the stop (not in `steps.jsonl`) | |
 
 Everything up to wide-T took 2.9 hours of wall time (20:33 to 23:27, after `check` and
