@@ -36,7 +36,7 @@ program or decision engine. Not counted toward R1 to R16.
 
 | # | Requirement | Status | Notes |
 | --- | --- | --- | --- |
-| C1 | Process camera frames continuously | completed | Camera thread into a newest-frame slot. On device (iPhone, 3 Dec 2026): 29.9 fps, 3597 frames, 0 read failures |
+| C1 | Process camera frames continuously | completed | Camera thread into a newest-frame slot. On device (iPhone, handheld, 3 Dec 2026): 29.9 fps, 3597 frames, 0 read failures |
 | C2 | OCR in real time | completed | OCR thread always takes the newest frame. On device: OCR median 141 ms, p95 173 ms, 7.0 results/s |
 | C3 | Show recognized text, confidence, latency | completed | Diagnostic window |
 | C4 | Frames in memory only; no recording, screenshots or temporary files | completed | Test checks no file appears in the temp folder |
