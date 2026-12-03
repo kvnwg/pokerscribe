@@ -82,6 +82,12 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
     every major version. Merged 3 Dec (#119).
   - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
+  - Limps: full limp support stays off for the next major training run (#153 merged). Not a
+    finding that limps have no value (#153 confounds benefit with a bigger tree's
+    undertraining). Limps - 2 (session_01UoYu8qRX5Qi8RUvzKfYLGV, `claude/limps-approx`, $0)
+    researches cheap approximate limp handling; every comparison reports overall, limped and
+    unlimped hands, weak opponents, exploiters, training-seed variance, memory, CPU-hours and
+    strength per dollar, under EVALUATION.md. No permanent decision before MAC_LIMPS.md runs.
   - Priorities: strength, strength per dollar, statistical reliability, resistance to
     exploitation, computational efficiency, simplicity.
   - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated by the Camera - 1
