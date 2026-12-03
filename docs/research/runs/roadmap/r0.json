@@ -1,0 +1,41 @@
+{
+ "format": "r0/1",
+ "about": "R0, the repaired lean baseline (ROADMAP 4.1): Mark 3 with the play-time fixes that survived the S1a repair screen. Frozen 3 Dec 2026 and never changed. Every later improvement (search, more bet sizes, better card abstraction) is measured against it, and S1b's exploiter condition reads it as the anchor if Kevin chooses R0 (question 32).",
+ "frozen": "2026-12-03",
+ "decision": "Kevin, 3 Dec 2026, Option A (relayed by Manager Fred): N and P go into S1b's combination; L is screened out. runs/phase8b/s1a/screen/README.md, 'Result'.",
+ "definition": "Mark 3 + N + P",
+ "base": {
+  "name": "Mark 3",
+  "file": "strategy-1024000000.bps",
+  "bytes": 5881958696,
+  "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445",
+  "game": "six-max, 100 big blinds, menu six-lean",
+  "buckets": "k200 (Phase 6's tables)",
+  "iterations": 1024000000,
+  "source": "screen-plan.json of the S1a repair screen; the same sha256 as runs/phase8/LAUNCH_CHECKS.md"
+ },
+ "file": {
+  "what": "P: Mark 3 purified, blueprint post-process --strategy strategy-1024000000.bps --how purify",
+  "sha256": "a78da7122c6facc0ebec2ffe7f93e418c0b4383a64947c189c3cfb4e6296b3f3",
+  "made_by": "the S1a repair screen (tools/s1a_screen/job.py), on the cloud machine, 3 Dec 2026",
+  "info_sets_changed": 94107380,
+  "info_sets": 144732879,
+  "mean_moved": 0.197,
+  "source": "screen-post.json, as Kevin pasted it (relayed by Manager Fred, 3 Dec 2026)"
+ },
+ "read_rules": {
+  "N": "never-all-in"
+ },
+ "not_included": {
+  "L": "read=last-node: screened out (tables -1.25 ± 0.31, LBR6-wide-T +14.6 ± 1.4 against it)"
+ },
+ "agent": "blueprint:<the purified file>?read=never-all-in",
+ "agent_note": "The form compare.py, lbr6, table-match and the latency harness take; add &map=1 (compare.py) or the tools' map option to memory-map the file. Any other read rule, post-process or file is not R0.",
+ "screen_figures": {
+  "about": "The screen's figures for NP (Mark 3 + N + P) against Mark 3, bb/100; for reference only, never re-read as a gate.",
+  "tables_pooled": [21.15, 1.04],
+  "lbr6_wide_t_difference_equity": [-23.8, 3.9],
+  "lbr6_wide_t_difference_a6": [-27.3, 3.2],
+  "arena_plain": [2.49, 0.25]
+ }
+}

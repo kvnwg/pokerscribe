@@ -18,7 +18,20 @@
 //!   gate's, 400/300/1000; the exploitability targets stay the gate's);
 //! - `work=F/T/R`: the limit's work caps by street ([`Limit::work`]), each a number or
 //!   `none` (default none);
-//! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32).
+//! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32);
+//! - `multi=off|average|final`: the pots of three or more ([`Multiway`]): Mark 3 plays them
+//!   (`off`, the default: V1), or the multiway solver searches them ([`MultiSix::plan`]),
+//!   playing its average (`average`, the plan's) or its final iteration (`final`, V2).
+//!
+//! With `multi=average` or `multi=final`, the multiway search's own options:
+//!
+//! - `miters=F/T/R`: the iterations of a flop, a turn and a river solve (default
+//!   [`MultiSix::plan`]'s placeholders, 262,144 each, until C1 sets the budgets);
+//! - `mwork=F/T/R`: their work caps, each a number or `none` (default none);
+//! - `mmin=N`: the fewest iterations a capped solve must reach to be played (default 4,096);
+//! - `mturn=end|river`: where a turn with three or four players ends (`end`, the plan's;
+//!   `river`: at the river's card, trade-off T5);
+//! - `mthreads=N`: threads a solve (default 1; the same answer on any number).
 //!
 //! Every other setting is [`SixSettings::gate`]'s. The limit's clock guard isn't offered: a
 //! match must repeat.
@@ -32,7 +45,7 @@ use blueprint::{Load, ReadRules, TableSpec};
 use serde_json::json;
 
 use crate::play::strategy_agent;
-use crate::six::{Search6, SixSettings};
+use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings};
 
 /// The prefix of the names.
 pub const PREFIX: &str = "search6:";
@@ -68,6 +81,8 @@ impl Named {
             settings: SixSettings::gate(),
         };
         let mut seen: Vec<&str> = Vec::new();
+        // The multiway search's own options, read once `multi=` is known.
+        let mut multi: Vec<(&str, &str)> = Vec::new();
         for option in options.into_iter().flat_map(|o| o.split('&')) {
             let (key, value) = option
                 .split_once('=')
@@ -109,10 +124,55 @@ impl Named {
                     named.settings.limit.min_iterations =
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
                 }
+                "multi" => {
+                    named.settings.multiway = match value {
+                        "off" => Multiway::Blueprint,
+                        "average" => Multiway::Search(MultiSix::plan()),
+                        "final" => Multiway::Search(MultiSix {
+                            play: MultiPlay::Final,
+                            ..MultiSix::plan()
+                        }),
+                        _ => return Err(format!("multi={value}: off, average or final")),
+                    }
+                }
+                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" => multi.push((key, value)),
                 _ => {
                     return Err(format!(
-                        "{key}=: the options are tables, leaf, read, map, iters, work and min"
+                        "{key}=: the options are tables, leaf, read, map, iters, work, min, \
+                         multi, miters, mwork, mmin, mturn and mthreads"
                     ))
+                }
+            }
+        }
+        for (key, value) in multi {
+            let Multiway::Search(m) = &mut named.settings.multiway else {
+                return Err(format!("{key}= needs multi=average or multi=final"));
+            };
+            match key {
+                "miters" => {
+                    m.iterations = streets(key, value, |s| number::<u64>(s).filter(|&n| n > 0))?
+                }
+                "mwork" => {
+                    m.work = streets(key, value, |s| match s {
+                        "none" => Some(None),
+                        s => number::<u64>(s).filter(|&w| w > 0).map(Some),
+                    })?
+                }
+                "mmin" => {
+                    m.min_iterations =
+                        number(value).ok_or_else(|| format!("mmin={value}: a number"))?
+                }
+                "mturn" => {
+                    m.turn_leaf = match value {
+                        "end" => false,
+                        "river" => true,
+                        _ => return Err(format!("mturn={value}: end or river")),
+                    }
+                }
+                _ => {
+                    m.threads = number(value)
+                        .filter(|&t| t > 0)
+                        .ok_or_else(|| format!("mthreads={value}: a positive number"))?
                 }
             }
         }
@@ -134,8 +194,8 @@ impl Named {
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
-    /// the play (`read`, `iters`, `work`, `min`) when they aren't the defaults, in that order;
-    /// no directories.
+    /// the play (`read`, `iters`, `work`, `min`, `multi`, `miters`, `mwork`, `mmin`, `mturn`)
+    /// when they aren't the defaults, in that order; no directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -163,15 +223,30 @@ impl Named {
         }
         let limit = &self.settings.limit;
         if limit.work != gate.limit.work {
-            let w: Vec<String> = limit
-                .work
-                .iter()
-                .map(|w| w.map_or_else(|| "none".into(), |w| w.to_string()))
-                .collect();
-            options.push(format!("work={}", w.join("/")));
+            options.push(format!("work={}", works(&limit.work)));
         }
         if limit.min_iterations != gate.limit.min_iterations {
             options.push(format!("min={}", limit.min_iterations));
+        }
+        if let Multiway::Search(m) = &self.settings.multiway {
+            let plan = MultiSix::plan();
+            options.push(match m.play {
+                MultiPlay::Average => "multi=average".into(),
+                MultiPlay::Final => "multi=final".into(),
+            });
+            if m.iterations != plan.iterations {
+                let [f, t, r] = m.iterations;
+                options.push(format!("miters={f}/{t}/{r}"));
+            }
+            if m.work != plan.work {
+                options.push(format!("mwork={}", works(&m.work)));
+            }
+            if m.min_iterations != plan.min_iterations {
+                options.push(format!("mmin={}", m.min_iterations));
+            }
+            if m.turn_leaf {
+                options.push("mturn=river".into());
+            }
         }
         if options.is_empty() {
             format!("{PREFIX}{file}")
@@ -179,6 +254,15 @@ impl Named {
             format!("{PREFIX}{file}?{}", options.join("&"))
         }
     }
+}
+
+/// Work caps by street, `F/T/R`, `none` for no cap.
+fn works(work: &[Option<u64>; 3]) -> String {
+    let w: Vec<String> = work
+        .iter()
+        .map(|w| w.map_or_else(|| "none".into(), |w| w.to_string()))
+        .collect();
+    w.join("/")
 }
 
 /// A number, `_` allowed between its digits.
@@ -198,17 +282,21 @@ fn streets<T>(key: &str, value: &str, one: impl Fn(&str) -> Option<T>) -> Result
 }
 
 /// What the agent did, for a report: its decisions as the limit counts them
-/// ([`Search6::take_counts`], which this takes) and Mark 3's decisions and off-tree share.
-pub fn report<B: Bucketer + Send + Sync>(agent: &Search6<B>) -> serde_json::Value {
+/// ([`Search6::take_counts`], which this takes) and Mark 3's decisions and off-tree share
+/// (the rollouts' draws not counted).
+pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_json::Value {
     let c = agent.take_counts();
     json!({
         "decisions": c.decisions,
         "searched": c.searched,
+        "multiway": c.multiway,
         "work_capped": c.work_capped,
         "clock_stopped": c.clock_stopped,
         "fallback": c.fallback,
         "unsolved": c.unsolved,
         "pruned": c.pruned,
+        "unmet": c.unmet,
+        "past_leaf": c.past_leaf,
         "heaviest_work": c.heaviest_work,
         "blueprint_decisions": agent.bp.decisions(),
         "blueprint_off_tree_share": agent.bp.off_tree_share(),
