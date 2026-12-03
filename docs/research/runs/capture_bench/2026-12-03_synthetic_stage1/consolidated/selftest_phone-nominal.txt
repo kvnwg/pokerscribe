@@ -1,0 +1,48 @@
+== wireframe: 153 pictures, 13 of your turns, 13 instructions, 21 cards confirmed, 0 pictures skipped
+   same instruction as from the true table: 13/13 (100%)
+   a move shown instead of WAIT on someone else's turn: 0/35
+   stacks unknown: 0, to call unknown: 0, acting seat not read: 0/117
+   seat not found: 3
+      - seats [3] (Jasper)
+      - seats [3] (Jasper)
+      - seats [3] (Jasper)
+   stack wrong: 3
+      - You: read 228.0 (auto), true 197
+      - You: read 151.0 (auto), true 189
+      - You: read 151.0 (auto), true 189
+   bet wrong: 5
+      - You: read 2.0 (auto), true 0
+      - Quinn: read 29.0 (derived), true 0
+      - Jasper: read 29.0 (derived), true 0
+   in hand wrong: 11
+      - Toby: read in hand=False, folded=False
+      - Rhea: read in hand=False, folded=False
+      - Rhea: read in hand=False, folded=False
+   position wrong: 5
+      - You: read BB, true CO
+      - Rhea: read HJ, true UTG
+      - Toby: read CO, true HJ
+   pictures refused by the capture: 0/153
+   camera quality: blur median 1.08 px (max 1.21), glare share max 0.000, exposure median 0.17
+   fields: 4699 checked, 24 incorrect, 47 missing; complete game states 129/153
+   (451 s)
+== green: 153 pictures, 13 of your turns, 13 instructions, 29 cards confirmed, 0 pictures skipped
+   same instruction as from the true table: 13/13 (100%)
+   a move shown instead of WAIT on someone else's turn: 0/35
+   stacks unknown: 0, to call unknown: 0, acting seat not read: 0/117
+   bet wrong: 35
+      - You: read 0.0 (derived), true 2
+      - You: read 0.0 (auto), true 1
+      - Marlow: read 0.0 (derived), true 2
+   in hand wrong: 2
+      - Jasper: read in hand=False, folded=False
+      - Jasper: read in hand=False, folded=False
+   pot wrong: 10
+      - read 1 (pot 0.0, includes bets False), true 3
+      - read 8 (pot 0.0, includes bets False), true 10
+      - read 8 (pot 0.0, includes bets False), true 10
+   pictures refused by the capture: 0/153
+   camera quality: blur median 1.09 px (max 1.26), glare share max 0.000, exposure median 0.16
+   fields: 4699 checked, 47 incorrect, 73 missing; complete game states 109/153
+   (341 s)
+done
