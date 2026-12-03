@@ -240,8 +240,9 @@ tools/               benchmarks, template builders, the simulator, paired compar
                      own demo table, checked against the truth), fetch_reads.py (saved reads),
                      the standard battery (battery.py), the seed registry (seeds.py) and the
                      leaderboard's format (leaderboard.py); the capture benchmark
-                     (capture_channels.py, fieldscore.py, capture_diag.py, camera_bench.py:
-                     the same pictures through mss and real or simulated cameras, one scorer;
+                     (capture_channels.py, fieldscore.py, capture_diag.py, camera_bench.py,
+                     capture_stats.py: the same pictures through mss and real or simulated
+                     cameras, one scorer, paired statistics by deal;
                      docs/research/CAPTURE_REQUIREMENTS.md)
   camera_ocr/        a standalone live camera OCR diagnostic on generic text (no poker client)
   phh/               hand history dataset pipeline (separate from the app, see tools/phh/README.md)

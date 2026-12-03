@@ -16,7 +16,14 @@ pictures alone are given beside them.
 Per picture, the reader reads the picture as drawn (the reader's baseline, no capture) and the
 picture as the channel delivered it. Both are scored with tools/fieldscore.py on the same truth,
 so the two reads are paired field by field. The hero plays the true table's instruction, so every
-channel sees the same pictures in the same order (`--seed` decides them).
+channel sees the same pictures in the same order (`--seed` decides them). The read as drawn is
+made once and shared by every channel (it is the same read: same picture, same order, and the
+reader is deterministic on one machine); a picture that doesn't match the one shared, checked by
+its digest, is read again, and the report counts those.
+
+DIR/frames_CHANNEL.jsonl has one line per picture: the layout, the hand (the deal), the picture's
+number in its layout, the fields scored, the refusals, the frame's quality and camera parameters,
+and every field not correct. tools/capture_stats.py pairs these across channels and runs.
 
 Where a channel's wrong or missing field starts:
     capture                 right when read as drawn, wrong as captured: the image changed
@@ -41,6 +48,7 @@ Nothing here changes the reader; it only feeds it pictures and compares what it 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -123,6 +131,8 @@ class ChannelStats:
     not_fresh: int = 0
     scales: Counter = field(default_factory=Counter)
     stability_reads: int = 0
+    drawn_shared: int = 0  # reads as drawn taken from the first channel's
+    drawn_reread: int = 0  # pictures that weren't the one shared, read again here
     stability_flips: Counter = field(default_factory=Counter)
     stability_fields: int = 0
     cpu: float = 0.0
@@ -133,12 +143,14 @@ class ChannelStats:
 
 
 class Diag:
-    def __init__(self, args, stats: ChannelStats, channel, gui=None):
+    def __init__(self, args, stats: ChannelStats, channel, gui=None, drawn_cache: Optional[Dict] = None):
         self.args = args
         self.s = stats
         self.ch = channel
         self.gui = gui
         self.drawn_scribe = None  # made per run (each layout learns its own deck)
+        self.drawn_cache = drawn_cache if drawn_cache is not None else {}  # (layout, picture) -> (digest, score)
+        self.picture = 0
         self.log = None
         if args.out:
             os.makedirs(args.out, exist_ok=True)
@@ -147,6 +159,30 @@ class Diag:
     def start(self, run: Run) -> None:
         self.drawn_scribe = Scribe(run.learned + "-drawn")
         self.drawn_scribe.rec.ocr = run.scribe.rec.ocr
+        self.picture = 0
+        self.shared = False  # this run's reads as drawn come from the cache (decided at its first picture)
+
+    def read_as_drawn(self, run, drawn, drawn_meta, view, h, hero_turn):
+        """The picture read as drawn, shared between channels: the first channel reads it, the
+        others take its score when their picture is the same (by digest)."""
+        key = (run.lay.name, self.picture)
+        digest = hashlib.sha1(drawn.tobytes()).hexdigest()
+        hit = self.drawn_cache.get(key)
+        same = hit is not None and hit[0] == digest
+        if self.picture == 0:
+            self.shared = same
+        if self.shared:
+            if same:
+                self.s.drawn_shared += 1
+                return hit[1]
+            self.s.drawn_reread += 1  # not the picture shared: read here, by a scribe that missed the earlier ones
+        phase = "play" if view.phase_play else "between"
+        d_res, _i, _a = run.read_picture(self.drawn_scribe, drawn, view, h, hero_turn, phase)
+        d_score = score_frame(d_res.state, d_res.layout, drawn_meta["plates"], h, view, run.lay.unit, hero_turn,
+                              run.lay.show_bets, pot_for_odds)
+        if hit is None:
+            self.drawn_cache[key] = (digest, d_score)
+        return d_score
 
     def origin(self, run, key, name, drawn_score, drawn_img, drawn_meta, h, read=None) -> str:
         d = drawn_score.get(key)
@@ -173,12 +209,11 @@ class Diag:
         # the same picture, read as drawn
         same = self.ch.name == "direct"
         if same:
-            d_res, d_score = res, score
+            d_score = score
         else:
-            phase = "play" if view.phase_play else "between"
-            d_res, _i, _a = run.read_picture(self.drawn_scribe, drawn, view, h, hero_turn, phase)
-            d_score = score_frame(d_res.state, d_res.layout, drawn_meta["plates"], h, view, run.lay.unit, hero_turn,
-                                  run.lay.show_bets, pot_for_odds)
+            d_score = self.read_as_drawn(run, drawn, drawn_meta, view, h, hero_turn)
+        picture = self.picture
+        self.picture += 1
         s.channel.add(score)
         if refused:
             s.refused["pictures"] += 1
@@ -247,7 +282,8 @@ class Diag:
         s.cpu_frame.append(run.cpu_seconds)
         if self.log:
             self.log.write(json.dumps({
-                "layout": run.lay.name, "hand": view.hand_no, "frame": cap.frame if cap else None,
+                "layout": run.lay.name, "hand": view.hand_no, "picture": picture, "fields": len(score.fields),
+                "frame": cap.frame if cap else None,
                 "fresh": cap.fresh if cap else True, "stale_grabs": cap.stale if cap else 0,
                 "acquire_s": round(cap.seconds, 5) if cap else 0.0, "read_s": round(run.read_seconds, 4),
                 "complete": score.complete, "complete_as_drawn": d_score.complete,
@@ -298,6 +334,9 @@ def report(all_stats: List[ChannelStats], args, setup: Dict[str, str]) -> str:
             p = s.paired
             out.append(f"Paired, field by field against the read as drawn: {p['worse']} worse, {p['better']} better, "
                        f"{p['same']} the same.")
+            if s.drawn_shared or s.drawn_reread:
+                out.append(f"Reads as drawn shared with an earlier channel: {s.drawn_shared}; pictures that differed "
+                           f"from the one shared and were read again: {s.drawn_reread}.")
             out.append("")
         if s.origins:
             out.append("Where the wrong and missing fields start:")
@@ -442,12 +481,13 @@ def main() -> None:
              "text reader": ocr.name, "layouts": ", ".join(names), "hands per layout": str(args.hands),
              "seed": str(args.seed), "players": str(args.players),
              "hero": "plays the true table's instruction (same pictures on every channel)"}
+    drawn_cache: Dict = {}  # the read as drawn, shared by every channel
     for ch_name in args.channels.split(","):
         ch = make_channel(ch_name, seed=args.seed if args.camera_seed is None else args.camera_seed)
         stats = ChannelStats(ch_name, ch.describe())
         if args.gui and gui is None:
             gui = DiagWindow(args.channels.split(","), 40 + 1700)
-        diag = Diag(args, stats, ch, gui)
+        diag = Diag(args, stats, ch, gui, drawn_cache)
         c0, w0 = time.process_time(), time.perf_counter()
         for name in names:
             lay = for_players(lays[name], args.players)

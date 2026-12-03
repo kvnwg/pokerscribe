@@ -20,6 +20,11 @@ new class here and nothing else changes.
              the same simulated camera frame, unmodified, cut to the table's bounding box (what a
              camera pointed at the table gives with only a region chosen): configuration A. No
              straightening, no tone table, no gate.
+    camera:PROFILE:geom, camera:PROFILE:tone
+             configuration B's steps one at a time, for Stage S3 (CAPTURE_REQUIREMENTS.md): the
+             geometry alone (the warp, no tone table), then the geometry and the tone table; the
+             gate is open in both (it measures the frame and refuses nothing). With the full
+             configuration B and :raw, four arms that see the very same camera frames.
 
 Planned, not written yet: recorded video (frames of a recording of the simulator, matched to the
 truth by a frame code).
@@ -219,30 +224,40 @@ class CameraChannel(Channel):
     that cut-out. The rig (pose, optics, lamp) is fixed by `seed`; noise, jitter and motion change
     per picture. A new rig is set up whenever the drawn picture's size changes (a new layout)."""
 
-    def __init__(self, profile: str, seed: int = 1, raw: bool = False, gate=None):
+    STEPS = ("raw", "geom", "tone", "full")
+    WHAT = {"raw": "unmodified frame cut to the table (configuration A)",
+            "geom": "geometry only: chart corners and warp; no tone table, the gate open (S3)",
+            "tone": "geometry and the tone table; the gate open (S3)",
+            "full": "normalized: chart corners, warp, tone table, quality gate (configuration B)"}
+
+    def __init__(self, profile: str, seed: int = 1, raw: bool = False, gate=None, steps: Optional[str] = None):
         from app.tests.camera_sim import load_profiles
 
         profs = load_profiles()
         if profile not in profs:
             raise ValueError(f"no camera profile {profile!r}: {', '.join(profs)}")
+        steps = steps or ("raw" if raw else "full")
+        if steps not in self.STEPS:
+            raise ValueError(f"camera steps {steps!r}: one of {', '.join(self.STEPS)}")
         self.prof = profs[profile]
         self.seed = int(seed)
-        self.raw = raw
+        self.steps = steps
+        self.raw = steps == "raw"
         self.gate = gate
-        self.name = f"camera:{profile}" + (":raw" if raw else "")
+        self.name = f"camera:{profile}" + ("" if steps == "full" else f":{steps}")
         self.path = None
         self.size = None
 
     def describe(self) -> str:
-        what = "unmodified frame cut to the table (configuration A)" if self.raw else \
-            "normalized: chart corners, warp, tone table, quality gate (configuration B)"
-        return f"{self.name} (camera_sim profile {self.prof.name}, rig seed {self.seed}; {what})"
+        return f"{self.name} (camera_sim profile {self.prof.name}, rig seed {self.seed}; {self.WHAT[self.steps]})"
 
     def _path(self, size):
+        from app.capture.normalize import OPEN_GATE
         from app.tests.camera_sim import CameraPath
 
         if self.path is None or self.size != size:
-            self.path = CameraPath(self.prof, self.seed, size, gate=self.gate)
+            gate = OPEN_GATE if self.steps in ("geom", "tone") else self.gate
+            self.path = CameraPath(self.prof, self.seed, size, gate=gate, normalize_exposure=self.steps != "geom")
             self.size = size
         return self.path
 
@@ -339,13 +354,13 @@ def make_channel(name: str, seed: int = 1, **kw) -> Channel:
         return DirectChannel()
     if name.startswith("camera:"):
         parts = name.split(":")
-        if len(parts) not in (2, 3) or (len(parts) == 3 and parts[2] != "raw"):
-            raise ValueError(f"camera channel {name!r}: camera:PROFILE or camera:PROFILE:raw")
-        return CameraChannel(parts[1], seed=seed, raw=len(parts) == 3, **kw)
+        if len(parts) not in (2, 3) or (len(parts) == 3 and parts[2] not in ("raw", "geom", "tone")):
+            raise ValueError(f"camera channel {name!r}: camera:PROFILE or camera:PROFILE:raw, :geom or :tone")
+        return CameraChannel(parts[1], seed=seed, steps=parts[2] if len(parts) == 3 else "full", **kw)
     if name == "screen" or name.startswith("screen:"):
         backend = name.split(":", 1)[1] if ":" in name else "mss"
         if backend != "mss":
             raise ValueError(f"no screen capture backend called {backend!r} yet (only mss)")
         return ScreenChannel(backend=backend, **kw)
     raise ValueError(f"unknown capture channel {name!r} (direct, screen, screen:mss, camera:PROFILE, "
-                     f"camera:PROFILE:raw)")
+                     f"camera:PROFILE:raw, :geom, :tone)")

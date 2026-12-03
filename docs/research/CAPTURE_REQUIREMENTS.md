@@ -197,8 +197,13 @@ pot, button (the button seat's `position`, its own row), positions, acting seat,
 - **Pairing at the deal level.** Every deal is read through the screen path and the camera path;
   the statistic is the per-deal difference (camera minus screen) in each rate, weighted by the
   deal's field count.
-- **Estimator.** A two-stage cluster bootstrap (sessions, then deals within them), 10,000
-  resamples, percentile intervals; one-sided 95% bounds for the criteria. When the camera's
+- **Estimator** (`tools/capture_stats.py`). The cluster bootstrap over sessions: sessions
+  resampled with replacement, each with all its deals, 10,000 resamples, the spread scaled by
+  sqrt(S / (S - 1)), percentile bounds; one-sided 95% bounds for the criteria; at least 10
+  sessions. (Amended 3 Dec 2026: resampling the deals again inside each session, the two-stage
+  bootstrap first written here, counts the deals' spread twice and widened the interval by 1.2
+  to 1.4 times in the tool's tests; the deals' spread already enters through the session totals.
+  The tests check the bounds' coverage on data with a known zero difference.) When the camera's
   extra confident errors are zero, the bound is the rule of three on the effective sample
   (fields divided by the design effect measured in the pilot).
 - **Power analysis first.** A pilot on development seeds estimates the variance components
