@@ -80,7 +80,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
     looks for fixed files (case A), run-level looks for training methods (case B), not stacked
     uncorrected.
   - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
-    every major version.
+    every major version. Merged 3 Dec (#119).
   - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
   - Priorities: strength, strength per dollar, statistical reliability, resistance to
     exploitation, computational efficiency, simplicity.
