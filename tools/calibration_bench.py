@@ -294,9 +294,12 @@ def report_text(results: Dict[str, ProfileResult], profiles, seeds, layout_names
     out += ["## Pre-registration", "",
             "Thresholds were fixed before this run, on the development seeds "
             f"({dev_seeds}), and are not tuned on the measurement seeds above:", "",
-            "- Camera-moved tolerance (Stage B): 6.0 px. On the development seeds a steady rig re-fits "
-            "its own screen corners to well under 1 px; a pose change of about a degree moves a corner by "
-            "tens of px. 6.0 px sits well above the fit's own noise and well below a real move.",
+            "- Camera-moved tolerance (Stage B): 6.0 px. Measured on the development seeds (phone-nominal, "
+            "9 seeds): a steady rig re-fits its own screen corners to 0.0 px, and a changed pose moves a "
+            "corner by at least 27.7 px (median 53 px; phone-hard at least 63 px). 6.0 px sits well above "
+            "the fit's own noise and well below any real move. (The check needs the screen to sit inside the "
+            "frame, so it is for a phone camera; a UVC device whose whole frame is the screen can't move "
+            "within it.)",
             "- Quality gate thresholds: the QualityGate defaults (set on Stage 1's synthetic fixtures); "
             "unchanged here.",
             "- Stage D acceptance: every key field "

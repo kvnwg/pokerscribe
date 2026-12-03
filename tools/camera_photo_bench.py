@@ -234,10 +234,16 @@ def generate_examples(out_dir: str, profiles=("uvc-clean", "phone-nominal"), lay
 
     os.makedirs(out_dir, exist_ok=True)
     fixtures = collect_fixtures(list(layout_names), hands, seed, players=6)
-    # a spread of fixtures: prefer ones on the hero's turn, then any play phase
-    chosen = [fx for fx in fixtures if fx["hero_turn"]][:limit]
-    chosen += [fx for fx in fixtures if fx["phase"] == "play" and fx not in chosen][:max(0, limit - len(chosen))]
-    chosen = chosen[:limit] or fixtures[:limit]
+    # a spread of fixtures: prefer ones on the hero's turn, then any play phase (chosen by index,
+    # never by comparing fixture dicts, which hold numpy arrays)
+    order = [fx for fx in fixtures if fx["hero_turn"]] + [fx for fx in fixtures if fx["phase"] == "play"] + fixtures
+    chosen, seen = [], set()
+    for fx in order:
+        if fx["index"] not in seen:
+            seen.add(fx["index"])
+            chosen.append(fx)
+        if len(chosen) >= limit:
+            break
     n = 0
     rigs: Dict[tuple, CameraRig] = {}
     for prof_name in profiles:
