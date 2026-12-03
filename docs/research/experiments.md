@@ -6013,6 +6013,14 @@ players in at the agent's first decision, and each limp's seat and the limps bef
 (iii) and (vi) would keep on the tree). The Mac's brief is plain Terminal commands for Kevin
 (no Claude Code there); its measurement is unchanged.
 
+**Extras, 3 Dec 2026, decided after E1's results for L and M (both G negative) and before
+they ran**; not pre-registered, reported as such: (a) L's repeat on the fresh seeds 1,301,711
+to 1,301,717, original and twin (rule 4 asks for it only when G(L) is material; run because
+the sign is the finding); (b) `first_moves.py`, each agent's first move in class-A hands at
+the stations table on E1's deals (seed 1,301,702) without replays, to describe where the
+difference comes from (a description, not a measurement); (c) the Mac dry run plays all seven
+tables at 2,004 hands (instead of one), alone on the machine, to project each table's time.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
