@@ -94,9 +94,9 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated in #155 (merged);
     `CAMERA.md` is a pointer. Next: simulator blur and S3 (#156, Camera - 1); the first iPhone
     run waits on Kevin's Mac and phone.
-  - Pruning: the question is whether to prune at all (none, plain or IW, judged on measured
-    savings); the Phase 8b worker owns it. Readings in #154 (merged): at -3M and a 1,024M-length
-    run, about 2% saved; IW at a higher line is the live option; AUDIT.md to follow.
+  - Pruning: **none in S1b** (Kevin, 3 Dec; T29, ROADMAP section 13 item 30). The audit (#158,
+    `runs/phase8b/cfr_pruning/AUDIT.md`): about 2% saved at -3M on a stop-rule-length run; the
+    larger savings at higher lines lost on BR6 in the one lab screen.
   - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
     (S0 - 2).
 - **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday
