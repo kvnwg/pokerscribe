@@ -1,0 +1,11 @@
+{
+ "system": "Darwin",
+ "release": "27.0.0",
+ "machine": "arm64",
+ "cpus": 8,
+ "python": "3.14.10",
+ "macos": "27.0.1",
+ "memory_bytes": "8589934592",
+ "cpu": "Apple M3",
+ "model": "Mac15,12"
+}
