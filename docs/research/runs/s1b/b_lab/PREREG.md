@@ -126,6 +126,7 @@ dry run), it stops and goes to the manager before any judged hand.
 ## Outside this file
 
 - **(b)'s cost** (4.2, 4.5): the census of Mark 3 against itself at blueprint speed (the share
-  of hands reaching the flop, the share multiway, multiway decisions a hand by street). It needs
-  Mark 3, so it runs on Kevin's Mac or a small cloud job, and it isn't planned yet.
+  of hands reaching the flop, the share multiway, multiway decisions a hand by street).
+  `search census` is built, and Mark 3's census is a brief for Kevin's Mac, minutes at $0
+  (`CENSUS_MAC.md`). On the lab R0: f 0.166, m 0.118 (`census/lab_r0.json`).
 - **The selection rule** and Te: Kevin's.

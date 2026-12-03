@@ -7443,6 +7443,13 @@ the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
 - **Kevin's**: the selection rule (family, transfer factor, cost) and Te. Until he fixes them,
   the figures are reported and rank nothing.
 - Nothing has run.
+- **The census** for (b)'s cost (4.5): `search census` is built (`engine/crates/search/README.md`,
+  "The census"). It plays one file in every seat and counts f, m and the decisions a hand by
+  round and players in. On the lab R0 at $0 (200,000 deals, seed 1,301,522, 4.1 s):
+  - f 0.166, m 0.118;
+  - multiway decisions a hand: flop 0.160, turn 0.053, river 0.021.
+  These are under 4.5's low case (f 0.20, m 0.2). Mark 3's census is a brief for Kevin's Mac
+  (`b_lab/CENSUS_MAC.md`, seed 1,301,521, checked under zsh on the stand-in).
 
 ## Research notes (paraphrased, with sources)
 

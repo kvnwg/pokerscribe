@@ -153,6 +153,42 @@ fn need(opts: &HashMap<String, String>, k: &str) -> String {
         .unwrap_or_else(|| panic!("--{k} is needed"))
 }
 
+/// The census of a table strategy file (ROADMAP 4.2 and 4.5, (b)'s cost; `search::census`):
+/// `--strategy FILE[?read=RULES]` in every seat, `--deals` (20,000), `--seed` (1), `--threads`
+/// (0: every core), `--tables DIR`, `--map on|off` (off), `--out FILE` (the line, also
+/// printed).
+fn census(opts: &HashMap<String, String>) {
+    let run = search::census::CensusRun {
+        strategy: need(opts, "strategy"),
+        tables: opts.get("tables").map(PathBuf::from),
+        deals: get(opts, "deals", 20_000),
+        seed: get(opts, "seed", 1),
+        threads: get(opts, "threads", 0),
+        load: match opts.get("map").map(String::as_str) {
+            None | Some("off") => search::Load::Read,
+            Some("on") => search::Load::Map,
+            Some(other) => {
+                eprintln!("search census: --map on or off, not {other:?}");
+                std::process::exit(2);
+            }
+        },
+    };
+    let line = match search::census::run(&run) {
+        Ok(line) => line,
+        Err(e) => {
+            eprintln!("search census: {e}");
+            std::process::exit(1);
+        }
+    };
+    println!("{line}");
+    if let Some(out) = opts.get("out") {
+        if let Err(e) = std::fs::write(out, format!("{line}\n")) {
+            eprintln!("search census: {out}: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
 /// `--tables`, when given.
 fn tables(opts: &HashMap<String, String>) -> Option<PathBuf> {
     opts.get("tables").map(PathBuf::from)
@@ -390,9 +426,10 @@ fn main() -> ExitCode {
         "netvalues" => netvalues(&opts),
         "o1" => o1(&opts),
         "latency" => latency(&rest, &opts),
+        "census" => census(&opts),
         _ => {
             eprintln!(
-                "search leaf|match|lbr|compare|bench|ranges|serve|table-match|lbr6 (see the source for options)"
+                "search leaf|match|lbr|compare|bench|ranges|serve|table-match|lbr6|census (see the source for options)"
             );
             std::process::exit(2);
         }
