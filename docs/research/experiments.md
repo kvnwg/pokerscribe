@@ -6225,6 +6225,43 @@ The $0 lab A/B for it (a threshold that fires in the lab, plain against importan
 the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
 runs.
 
+## S1a: plain against importance-weighted pruning on the lab, declared (3 Dec 2026)
+
+Manager Fred, 3 Dec 2026: evidence for Kevin's choice before S1a's paid run. $0, this container.
+Written before either run started; the full declaration is
+`runs/phase8b/s1a/pruning_ab/declared.md` (with the specs and `run.sh`). Reported, not judged.
+
+- **The runs:** the free check's k10 index spec (S1a's settings scaled by 1/16, seed 1, 4
+  threads, 64M iterations) with the threshold at **-300,000 big blinds** instead of -3M, so that
+  pruning fires: P plain, W importance-weighted. Floor unchanged (-3.1M).
+- **Why -300,000:** at 64M the free check's runs I and A play actions down to -0.63M on the flop
+  and -1.47M on the turn, with run-to-run noise reaching -299,000 and -785,000. -300,000 sits
+  inside the turn's noise and at the flop's edge, as -10,000 sits in Leduc's.
+- **Read:** how much pruning fired (traversals, actions, the share below the threshold by
+  street); what it froze (pairs below the threshold that the run's average plays at 1% or more);
+  BR6 on both 64M files with the free check's settings and seeds (1,301,907 and 1,301,908),
+  next to I (+3.89 ± 1.19) and A (+5.51 ± 1.19); training time.
+- **The trade-off** is T29 in `ROADMAP.md`, section 7 (to Kevin, cost unknown at scale).
+
+## S1a: plain against importance-weighted pruning on the lab, the readings (3 Dec 2026)
+
+As declared above (`runs/phase8b/s1a/pruning_ab/declared.md`); readings in `RESULT.md` beside
+it. Reported, not judged; one run an arm, so a screen in `EVALUATION.md`'s terms.
+
+- **Pruning fired** in 95.0% of traversals after the warm-up in both: 19.8 (P) and 20.2 (W)
+  actions pruned an iteration. Below -300,000 at 64M: preflop 0.03%, flop 0.22%, turn 0.39% (P)
+  and 0.43% (W) of prunable pairs. W has 117 flop and 170 turn pairs at the floor, P none (IW
+  keeps a pair below the line falling at its unpruned rate). No uniform fallback, nothing at the
+  32-bit cap in either. Read from the checkpoints: `train` logs no pruning counters (a
+  deviation from reading 1, found before any reading).
+- **Played pairs below the line** (average 1% or more, set weight 1,000 or more): P 0, 26, 326
+  and W 0, 25, 379 (preflop, flop, turn), at sets 8,000 to 100,000 times lighter than average.
+- **BR6:** P +4.74 ± 1.18, W +4.04 ± 1.18 bb/100; **W minus P -0.69 ± 1.67** (z -0.41), next to
+  the free check's I minus A, -1.61 ± 1.68 (two runs of one spec).
+- **Time:** P 3,350 s, W 3,373 s (IW 0.7% slower for the same nodes); about 15% less than the
+  free check's I and A (3,952 and 3,961 s), which pruned almost nothing at -3M, with about 10%
+  fewer nodes an iteration. One run each, on different days: indicative only.
+
 ## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
 Manager Fred's task after Kevin's independent statistical review: our gates count the
