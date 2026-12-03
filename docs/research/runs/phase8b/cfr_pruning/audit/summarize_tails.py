@@ -2,14 +2,19 @@
 
     python3 summarize_tails.py LOGDIR FIRST LAST ARM [ARM ...]
 
-Reads LOGDIR/tails_<ARM>.jsonl (one line per seed, from `audit tail`) and prints Markdown
-tables for seeds FIRST to LAST: exploitability at 1M, 2M and 4M, failures above 2.5e-2 with an
-exact (Clopper-Pearson) 95% interval, time, freeze episodes of in-support pairs, and paired
-differences between the arms. Standard library only.
+Reads LOGDIR/tails_<ARM>.jsonl, or tails_<ARM>.jsonl.gz as committed in logs/leduc/ (one line
+per seed, from `audit tail`), and prints Markdown tables for seeds FIRST to LAST: exploitability
+at 1M, 2M and 4M, failures above 2.5e-2 with an exact (Clopper-Pearson) 95% interval, time,
+freeze episodes of in-support pairs, and paired differences between the arms. Also
+`summarize_tails.py confirm LOGDIR FIRST LAST PLAIN IW` (the fresh-seed test) and
+`summarize_tails.py screen LOGDIR FIRST LAST REF ARM [ARM ...]` (the screen's drop rule).
+Standard library only.
 """
 
+import gzip
 import json
 import math
+import os
 import sys
 
 BOUND = 2.5e-2
@@ -18,7 +23,10 @@ CHECKS = {"1M": 1, "2M": 2, "4M": 4}  # indexes into "expl" (0.5M, 1M, 2M, 3M, 4
 
 def load(path, first, last):
     runs = {}
-    with open(path) as f:
+    opener = open
+    if not os.path.exists(path) and os.path.exists(path + ".gz"):
+        path, opener = path + ".gz", gzip.open
+    with opener(path, "rt") as f:
         for line in f:
             d = json.loads(line)
             if first <= d["seed"] <= last:

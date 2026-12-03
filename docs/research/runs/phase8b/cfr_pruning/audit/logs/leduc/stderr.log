@@ -1,0 +1,84 @@
+arm A: 1000 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm A: 0 seeds to run, 1000 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm B: 1000 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm B: 760 seeds to run, 240 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm B: 500 seeds to run, 1000 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm C: 1000 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm C: 500 seeds to run, 1000 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm C3: 200 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm D: 200 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm D: 0 seeds to run, 200 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm E: 200 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm E: 0 seeds to run, 200 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm E: 800 seeds to run, 200 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm F: 200 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm F: 77 seeds to run, 123 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm A: 10 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm B: 10 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm C: 10 seeds to run, 0 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+done S53 (seed 53, 2M, -10,000) p 0.9 player 1
+done S53 (seed 53, 2M, -10,000) p 0.95 player 1
+done S53 (seed 53, 2M, -10,000) p 0.9 player 0
+done S53 (seed 53, 2M, -10,000) p 0.95 player 0
+done S110 (seed 110, 3M, -10,000) p 0.95 player 1
+done S110 (seed 110, 3M, -10,000) p 0.95 player 0
+done S110 (seed 110, 3M, -10,000) p 0.9 player 0
+done S110 (seed 110, 3M, -10,000) p 0.9 player 1
+done S1dense (seed 1, 1M, -2,000) p 0.95 player 0
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+done S1dense (seed 1, 1M, -2,000) p 0.9 player 1
+done S1dense (seed 1, 1M, -2,000) p 0.95 player 1
+done S1dense (seed 1, 1M, -2,000) p 0.9 player 0
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.95 player 1
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.95 player 0
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.9 player 1
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.9 player 0
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.95 player 1
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.9 player 1
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.95 player 0
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.9 player 0
+done S53 (seed 53, 2M, -10,000) p 0.95 player 0
+done S53 (seed 53, 2M, -10,000) p 0.95 player 1
+done S53 (seed 53, 2M, -10,000) p 0.9 player 0
+done S53 (seed 53, 2M, -10,000) p 0.9 player 1
+done S110 (seed 110, 3M, -10,000) p 0.95 player 0
+done S110 (seed 110, 3M, -10,000) p 0.95 player 1
+done S110 (seed 110, 3M, -10,000) p 0.9 player 0
+done S110 (seed 110, 3M, -10,000) p 0.9 player 1
+done S1dense (seed 1, 1M, -2,000) p 0.95 player 0
+done S1dense (seed 1, 1M, -2,000) p 0.95 player 1
+done S1dense (seed 1, 1M, -2,000) p 0.9 player 0
+done S1dense (seed 1, 1M, -2,000) p 0.9 player 1
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.95 player 0
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.95 player 1
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.9 player 0
+S1dense+fallback (seed 1, 1M, -2,000, one set edited): fallback set 0x7c4 (2 actions, visited with probability 0.1667)
+done S1dense+fallback (seed 1, 1M, -2,000, one set edited) p 0.9 player 1
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.95 player 0
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.95 player 1
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.9 player 0
+done S53i32floor (seed 53, 2M, -10,000, integers at 1,000, floor -10,330) p 0.9 player 1

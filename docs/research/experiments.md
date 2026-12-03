@@ -6290,6 +6290,7 @@ Written before any run below; the full declaration is
   at -30,000 saves at least 5 points more than at -300,000.
 - **Option B** (a branch of Mark 3's own late checkpoint on the 64-core machine) is costed, not
   launched.
+
 ## S1a: plain against importance-weighted pruning on the lab, the readings (3 Dec 2026)
 
 As declared above (`runs/phase8b/s1a/pruning_ab/declared.md`); readings in `RESULT.md` beside
@@ -6308,6 +6309,43 @@ it. Reported, not judged; one run an arm, so a screen in `EVALUATION.md`'s terms
 - **Time:** P 3,350 s, W 3,373 s (IW 0.7% slower for the same nodes); about 15% less than the
   free check's I and A (3,952 and 3,961 s), which pruned almost nothing at -3M, with about 10%
   fewer nodes an iteration. One run each, on different days: indicative only.
+
+## cfr pruning audit: is pruning worth keeping? The readings (3 Dec 2026)
+
+As declared above (`savings_declared.md`, `declared.md`, `iw30k/README.md`); the report is
+`runs/phase8b/cfr_pruning/AUDIT.md`. $0, this container; every figure is screening in
+`EVALUATION.md`'s terms. **Recommended: no pruning in S1b, by route A** (Kevin decides; `ROADMAP.md`
+T29 and section 13, item 30).
+
+- **Savings at lab states** (branches, each arm twice, reversed): at -300,000, P64 15.8% of CPU
+  and 20.1% of nodes, W64 16.1% and 20.5%. The A64 ladder, nodes: -3M 1.7%, -1M 8.7%, -300,000
+  20.9%, -100,000 36.7%, -30,000 60.1%, -10,000 70.6%; CPU about 0.8 times as much. IW saves as
+  much as plain at the same line. No memory saved.
+- **The production estimate** (A64's nodes per pruned action at -1M times Mark 3's pruned actions
+  by interval; Mark 3's fall below its peak as the ceiling): over the calibration from 128M to
+  4,096M, as declared, 6.7% of nodes (ceiling 14.6%), so step 4 ran. To Mark 3's 1,024M stage,
+  the stop rule's file, 1.9% (ceiling 0), about 1.5% of CPU; S1b is expected to stop at about as
+  many visits a set. **Under 5% for S1b**: about $1 of its $56 central.
+- **IW at -30,000** (one lab run, triggered as declared): 22.1% less training time than W to 64M;
+  BR6 +6.97 ± 1.27 at 64M and +8.53 ± 1.22 at 83M (matched compute), **4.48 ± 1.70 above W
+  (z 2.64)**. A screen pointing to a loss.
+- **Frozen-policy test:** IW's traverser regrets have the unpruned expectation (exact R 1 in every
+  category; sampled within 2.57 SE); plain's are 1 - p times it under pruned actions. Variance
+  below the line: IW 1 / (1 - p) times none's, plain 1 - p times. Strategy sums under pruned
+  actions: 63 to 79% of the unpruned amount in plain and IW (the committed mode 2), 100% in mode 3.
+  The uniform fallback is biased under both. Class A confirmed, with one reading changed after
+  the data (the walker's chi2/df pooled per state, 0.99 to 1.11). Deviation: the parallel jobs
+  shared the process-wide mode 3 switch; rerun one at a time.
+- **Tails, seeds 1 to 1,000** (4M, failure above 2.5e-2): none 0, plain 28, IW 0; p99 1.30e-2,
+  2.94e-2, 1.47e-2; IW minus none +4.94e-4 ± 0.45e-4 (4.6%). **Fresh seeds 1,001 to 1,500
+  confirm the declared conclusion:** plain 7 of 500, IW 0 (one-sided Fisher p 0.008), p99 2.54e-2
+  against 1.54e-2. Quiet timing (seeds 1 to 10, one run at a time): plain -2.4% ± 3.2% and IW
+  -5.6% ± 2.2% of CPU against none.
+- **Screen, seeds 1 to 200** (drop rule as declared): plain with a floor at 1.033 times the line
+  1 failure (+2.4 SE over IW), IW with that floor 0 (freeze episodes p90 30,000 iterations against
+  none's 290,000), IW at p 0.90 0, IW with mode 3 0 (C's regrets exactly; its exploitability C's
+  within noise). All four continue; stage 2 (seeds 201 to 1,000) is running and goes into
+  `AUDIT.md`, 4.3, when done.
 
 ## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
