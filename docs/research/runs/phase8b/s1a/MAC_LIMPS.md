@@ -14,13 +14,20 @@ without the whole tree, pre-registered").
   tables where MAC_MARK3.md put them (`~/phase8/six-lean-1/`, `~/abstraction/k200`); about
   2 GB of free disk (18 GB are free). No download, no cloud.
 - **What it does**: builds the lab's k10 tables (a minute), trains the lab reference S on them
-  (MAC_TRAIN_TIME, 1.1 GB; S_REPRODUCIBLE), then plays S against Mark 3 at the seven training
+  (MAC_TRAIN_TIME, 0.9 GB of disk, 1.7 GB of memory at its peak), then plays S against Mark 3 at the seven training
   tables, original and twin (every bot's limp a fold), 6,000 hands a table: 14 runs,
   MAC_TABLES_TIME. **In all about MAC_TOTAL_TIME**, one background command that can stop and run
   again.
 - **What comes back**: `~/limps/results.zip` (a few MB), which Kevin sends to the manager.
 - **Seeds** (`docs/research/seeds.json`, `s1a-limp-alternatives`): the tables 1,301,761 to
   1,301,767; training seed 1.
+- **Why the Mac trains S rather than receiving it**: S's file (0.32 GB) is too large for the
+  repository, and training on 4 threads is not reproducible bit for bit (two runs here to 1M
+  iterations differ in 24.7M of their 321M bytes; on 1 thread the file is the same but for the
+  time in its header, but that would take 3 to 4 hours on the Mac). So the Mac's S is a fresh
+  sample of the same training (same spec, seed and iterations), not the lab's file. That keeps
+  the measurement sound: the same S plays at the original and twin tables, so G stays paired;
+  only the comparison with the lab's figures carries the difference between two samples of S.
 
 Every step ran here first, end to end, with a lab file in Mark 3's place under an 8 GiB memory
 cap: "What the container measured", at the end.
