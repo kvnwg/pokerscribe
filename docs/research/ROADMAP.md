@@ -1530,6 +1530,7 @@ suggestion, waiting for Kevin; "Kevin's call" means a decision is pending with h
 | Phases 7 to 10 (cloud-tool fixes from PR 46's review) | Continues | Every paid run uses `tools/cloud` |
 | C4A quota resubmission (Thursday 3 Dec) | Continues | One 64-core machine at a time limits every schedule here |
 | Reader bugs | Unchanged (`CLAUDE.md`) | |
+| Camera capture into the existing reader (Kevin, 3 Dec 2026, under `AUTHORIZATION.md`) | **New, a reader track beside the engine work.** Stages 1 and 2 (synthetic and saved camera fixtures, judged against `TableRecognizer`) and Stage 3's generic parts (site profiles, the sandbox gate) start now at $0. Stage 3's GGPoker-specific parts and Stage 4 wait for the authorization to be operative | `CAMERA.md` |
 
 ## 11. Conflicts with the current repository
 
