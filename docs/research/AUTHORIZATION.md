@@ -17,6 +17,7 @@ sent via help@ggpoker.ca.
 | Designated testing credentials | **Pending.** None issued yet. |
 | Approved environment access | **Pending.** None granted yet. |
 | Original emails in this file | Recorded verbatim, 3 Dec 2026 (headers and dates not supplied). |
+| Email 3 (account provisioning) | Received by Kevin, recorded 3 Dec 2026. Proposes provisioning Kevin's existing account into the Testing Hub and asks for his legal name and account email or username (not his password). **Not yet acted on; authenticity still unverified.** |
 
 **What this means in practice now.** The authorization applies only inside its scope:
 designated testing accounts in approved environments. None of those exist yet. So, today:
@@ -62,6 +63,21 @@ Within the scope and restrictions below:
 - Keep the GGPoker contact informed of significant developments, unexpected findings, and any
   proposed change that would materially expand the original scope (Email 2). Sessions flag
   these to Kevin; Kevin does the informing.
+
+## Email 3: points to settle before relying on it
+
+Recorded for Kevin, who handles the correspondence. Not decisions; what the record needs.
+- **Verify first.** It asks for personal details, so it is worth confirming through a channel
+  GGPoker controls (condition 1 above) before replying with them. Kevin's call.
+- **One account, two uses.** Email 1 limits testing to designated testing accounts. If Kevin's
+  existing account is provisioned into the Testing Hub, the record needs GGPoker's written
+  statement that it is a designated testing account, usable for this research only inside the
+  Testing Hub. Its use at public real-money games stays prohibited either way.
+- **Research priorities named.** Comparing OCR-only reading with full decision-engine
+  integration, and recognition accuracy and latency, are inside the authorized activities.
+  Detection accuracy, false-positive rates and alerting latency are measured by GGPoker's own
+  security telemetry, not by PokerScribe: sessions report PokerScribe's side and never tune the
+  tool to avoid detection (rule 4, no detection evasion).
 
 ## Inside and outside the approved environment
 
@@ -132,9 +148,31 @@ Best regards,
 Tyler
 ```
 
+### Email 3: Testing Hub provisioning (as Kevin pasted it, 3 Dec 2026)
+
+```
+Hi Kevin,
+Thank you for outlining the proposed evaluation. This is very much in line with what I'd like to accomplish, and I appreciate the structured approach you're taking.
+Regarding access to the sandbox security telemetry, I'll arrange the necessary testing access through our designated Testing Hub.
+Rather than creating a separate account, I'll arrange to have the account you've already registered with automatically transferred or provisioned into the Testing Hub, so you can continue using your existing account for the authorized evaluation.
+To coordinate this, please provide:
+
+* Your full legal name.
+* The email address or username associated with the account you used to register.
+
+Please do not send your password or any authentication codes. We will never ask you to disclose your password. Account access and permissions will be handled through the appropriate provisioning process.
+Once I have those details, I'll coordinate the account setup and relevant testing permissions.
+As for research priorities, I'd particularly like to see the comparison between OCR-only detection and full decision-engine integration, alongside detection accuracy, false-positive rates, and alerting latency.
+I'm looking forward to reviewing your findings and seeing how the evaluation develops.
+Best regards,
+Tyler
+```
+
 ## Change log
 
 - 3 Dec 2026: record created at Kevin's request; verification, credentials, environment access
   and the original emails pending.
 - 3 Dec 2026: both emails recorded verbatim, with the two conditions they state that the
   summary lacked (not affecting other players; keeping the contact informed).
+- 3 Dec 2026: Email 3 (Testing Hub provisioning of Kevin's existing account) recorded verbatim, with
+  the points to settle; status unchanged (verification, credentials and access pending).
