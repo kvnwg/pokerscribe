@@ -205,10 +205,12 @@ of each class solved by the three-way solver: 100 seconds. Any other spot: `bank
 - **Opponents**: only the training set's bots. Spots from the development set would make the
   bank a tuning target; they stay out (ROADMAP 2.6).
 
-## On Mark 3 (written, not run)
+## On Mark 3 (run 3 Dec 2026)
 
-Mark 3's 1,024M file is not in this container; the pilot that needs it waits for Kevin (download
-or cloud). With it:
+Run on Kevin's Mac on 3 Dec 2026 (`runs/s0/mac_mark3/RESULT.md`, section 3): 44 spots, every
+stratum filled, 3,962 s for the build; Mark 3 is over its tolerance at 44 of 44 on its own bank
+and on the lab bank. Step 2's replacement is done: `data/spot_bank/` holds Mark 3's 44 spots,
+and the lab bank described above is at commit b69963b. The steps as written:
 
 1. `bank harvest --agent MARK3/strategy.bps --tables K200 --load map --hands 200000 --seed S
    --bots LINEUP --out L.jsonl` for the five lineups above (seeds from S0's block of the seed
