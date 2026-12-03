@@ -1,0 +1,237 @@
+diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
+index 4d44627..6a2b7cd 100644
+--- a/engine/crates/cfr/src/mccfr.rs
++++ b/engine/crates/cfr/src/mccfr.rs
+@@ -37,6 +37,136 @@ use crate::store::{RegretStorage, Regrets, Sums};
+ use crate::table::InfoTable;
+ use crate::Solver;
+ 
++
++/// Scratch instrumentation (never committed): per information set counts of average
++/// updates, on one thread.
++pub mod probe {
++    use std::cell::{Cell, RefCell};
++    use std::collections::HashMap;
++
++    #[derive(Default, Clone, Debug)]
++    pub struct SetStats {
++        pub player: usize,
++        /// add_plain calls, all, after warm-up, in pruned traversals after warm-up, and in
++        /// unpruned traversals on a path with a would-be-pruned traverser action above.
++        pub adds: u64,
++        pub adds_post: u64,
++        pub adds_in_pruned: u64,
++        pub adds_under: u64,
++        /// The final linear weight of the adds: all, t <= warm-up; and sum of w * t.
++        pub w: f64,
++        pub w_early: f64,
++        pub wt: f64,
++        /// Alternative sums, each weighted by w(t):
++        /// v1: importance-weighted unpruned traversals only (pre-warm-up x1, post x 1/(1-p));
++        /// v2: unpruned traversals only, no reweighting;
++        /// v3: all adds after warm-up only;
++        /// v4: all adds, with "under" adds x 1/(1-p).
++        pub v0: Vec<f64>,
++        pub v1: Vec<f64>,
++        pub v2: Vec<f64>,
++        pub v3: Vec<f64>,
++        pub v4: Vec<f64>,
++        /// Traverser side: per action, times skipped (pruned), times explored after warm-up.
++        pub skipped: Vec<u64>,
++        pub explored_post: Vec<u64>,
++    }
++
++    /// Importance weighting of pruning, read by every thread: 0 off; 1 the regret
++    /// increment of an action that would be pruned, in an unpruned traversal, times
++    /// 1 / (1 - probability); 2 that and every regret update in its subtree; 3 that and the
++    /// strategy sums in its subtree.
++    pub static IW: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
++
++    thread_local! {
++        pub static ON: Cell<bool> = const { Cell::new(false) };
++        pub static T: Cell<u64> = const { Cell::new(0) };
++        pub static PRUNED: Cell<bool> = const { Cell::new(false) };
++        pub static WARMUP: Cell<u64> = const { Cell::new(u64::MAX) };
++        pub static P: Cell<f64> = const { Cell::new(0.0) };
++        pub static LIN: Cell<(u64, u64)> = const { Cell::new((0, 0)) };
++        pub static STATS: RefCell<HashMap<u64, SetStats>> = RefCell::new(HashMap::new());
++    }
++
++    pub fn weight(t: u64) -> f64 {
++        let (i, u) = LIN.get();
++        if i == 0 || t > u {
++            1.0
++        } else {
++            (t.div_ceil(i)) as f64 / (u / i + 1) as f64
++        }
++    }
++
++    fn entry<'a>(m: &'a mut HashMap<u64, SetStats>, key: u64, n: usize, player: usize) -> &'a mut SetStats {
++        m.entry(key).or_insert_with(|| SetStats {
++            player,
++            v0: vec![0.0; n],
++            v1: vec![0.0; n],
++            v2: vec![0.0; n],
++            v3: vec![0.0; n],
++            v4: vec![0.0; n],
++            skipped: vec![0; n],
++            explored_post: vec![0; n],
++            ..Default::default()
++        })
++    }
++
++    pub fn add(key: u64, player: usize, probs: &[f64], under: bool) {
++        if !ON.get() {
++            return;
++        }
++        let t = T.get();
++        let post = t > WARMUP.get();
++        let pruned = PRUNED.get();
++        let w = weight(t);
++        let keep = 1.0 - P.get();
++        STATS.with_borrow_mut(|m| {
++            let e = entry(m, key, probs.len(), player);
++            e.adds += 1;
++            e.w += w;
++            e.wt += w * t as f64;
++            if post {
++                e.adds_post += 1;
++                if pruned {
++                    e.adds_in_pruned += 1;
++                }
++                if under {
++                    e.adds_under += 1;
++                }
++            } else {
++                e.w_early += w;
++            }
++            let w1 = if !post { w } else if pruned { 0.0 } else { w / keep };
++            let w2 = if pruned { 0.0 } else { w };
++            let w3 = if post { w } else { 0.0 };
++            let w4 = if post && under { w / keep } else { w };
++            for (i, &p) in probs.iter().enumerate() {
++                e.v0[i] += w * p;
++                e.v1[i] += w1 * p;
++                e.v2[i] += w2 * p;
++                e.v3[i] += w3 * p;
++                e.v4[i] += w4 * p;
++            }
++        });
++    }
++
++    pub fn traverser(key: u64, player: usize, n: usize, skipped: &[bool]) {
++        if !ON.get() || T.get() <= WARMUP.get() {
++            return;
++        }
++        STATS.with_borrow_mut(|m| {
++            let e = entry(m, key, n, player);
++            for (i, &k) in skipped.iter().enumerate() {
++                if k {
++                    e.skipped[i] += 1;
++                } else {
++                    e.explored_post[i] += 1;
++                }
++            }
++        });
++    }
++}
++
+ /// How a traversal samples.
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub enum Sampling {
+@@ -399,7 +529,9 @@ impl<G: Game> Core<G> {
+                     if prune {
+                         w.stats.pruned_traversals += 1;
+                     }
+-                    self.external(w, &root, p, prune, 0);
++                    probe::T.set(t);
++                    probe::PRUNED.set(prune);
++                    self.external(w, &root, p, prune, 0, false, 1.0);
+                 }
+                 Sampling::Outcome { .. } => {
+                     self.outcome(w, &root, p, 1.0, 1.0, 1.0, 0);
+@@ -416,6 +548,8 @@ impl<G: Game> Core<G> {
+         player: usize,
+         prune: bool,
+         depth: usize,
++        under: bool,
++        k: f64,
+     ) -> f64 {
+         w.stats.nodes_touched += 1;
+         match self.game.node(s) {
+@@ -425,7 +559,7 @@ impl<G: Game> Core<G> {
+                 let a = self.game.sample_chance(s, &mut w.rng, &mut f.chance);
+                 w.scratch.put(depth, f);
+                 let c = child(&self.game, s, a);
+-                self.external(w, &c, player, prune, depth + 1)
++                self.external(w, &c, player, prune, depth + 1, under, k)
+             }
+             Node::Player(q) => {
+                 let mut f = w.scratch.take(depth);
+@@ -437,34 +571,59 @@ impl<G: Game> Core<G> {
+                 let v = if q == player {
+                     let threshold = self.cfg.pruning.map_or(f64::NEG_INFINITY, |p| p.threshold);
+                     let may_prune = prune && !self.game.prune_exempt(s);
++                    let would = self.cfg.pruning.is_some_and(|p| probe::T.get() > p.warmup)
++                        && !self.game.prune_exempt(s);
+                     f.values.clear();
+                     f.values.resize(n, 0.0);
+                     f.explored.clear();
+                     f.explored.resize(n, true);
++                    let mode = probe::IW.load(std::sync::atomic::Ordering::Relaxed);
++                    let boost = self.cfg.pruning.map_or(1.0, |p| 1.0 / (1.0 - p.probability));
+                     let mut v = 0.0;
+                     for i in 0..n {
+                         let c = child(&self.game, s, f.actions[i]);
+-                        if may_prune
+-                            && self.regret.get(off + i) < threshold
+-                            && self.game.node(&c) != Node::Terminal
+-                        {
++                        let below = self.regret.get(off + i) < threshold
++                            && self.game.node(&c) != Node::Terminal;
++                        if may_prune && below {
+                             f.explored[i] = false;
+                             w.stats.pruned_actions += 1;
+                             continue;
+                         }
+-                        let u = self.external(w, &c, player, prune, depth + 1);
++                        let ki = if mode >= 2 && would && below { k * boost } else { k };
++                        let u = self.external(w, &c, player, prune, depth + 1, under || (would && below), ki);
+                         f.values[i] = u;
+                         v += f.probs[i] * u;
+                     }
++                    if mode >= 1 {
++                        for i in 0..n {
++                            if !f.explored[i] {
++                                continue;
++                            }
++                            let c = child(&self.game, s, f.actions[i]);
++                            let below = self.regret.get(off + i) < threshold
++                                && self.game.node(&c) != Node::Terminal;
++                            let ki = if would && below { k * boost } else if mode >= 2 { k } else { 1.0 };
++                            f.values[i] = v + ki * (f.values[i] - v);
++                        }
++                    }
++                    if probe::ON.get() {
++                        let skipped: Vec<bool> = f.explored.iter().map(|&e| !e).collect();
++                        probe::traverser(self.game.info_key(s), q, n, &skipped);
++                    }
+                     self.regret.update(off, &f.values, v, &f.explored);
+                     v
+                 } else {
+                     if let Some(sum) = sum {
+-                        self.sums.add_plain(sum, &f.probs);
++                        if k != 1.0 && probe::IW.load(std::sync::atomic::Ordering::Relaxed) >= 3 {
++                            self.sums.add(sum, &f.probs, k);
++                        } else {
++                            self.sums.add_plain(sum, &f.probs);
++                        }
+                     }
++                    probe::add(self.game.info_key(s), q, &f.probs, under);
+                     let i = w.rng.sample(&f.probs);
+                     let c = child(&self.game, s, f.actions[i]);
+-                    self.external(w, &c, player, prune, depth + 1)
++                    self.external(w, &c, player, prune, depth + 1, under, k)
+                 };
+                 w.scratch.put(depth, f);
+                 v
