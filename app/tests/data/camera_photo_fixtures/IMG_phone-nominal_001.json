@@ -1,0 +1,149 @@
+{
+  "schema": "pokerscribe-camera-label/1",
+  "image": "IMG_phone-nominal_001.jpg",
+  "source": "demo_table/wireframe/phone-nominal",
+  "table_size": [
+    1280,
+    900
+  ],
+  "unit": 1.0,
+  "show_bets": true,
+  "phase": "play",
+  "hero_turn": false,
+  "hand": 1,
+  "normalize": {
+    "corners": [
+      [
+        113.6,
+        82.8
+      ],
+      [
+        1737.4,
+        91.2
+      ],
+      [
+        1781.0,
+        991.6
+      ],
+      [
+        95.5,
+        1044.7
+      ]
+    ],
+    "screen_size": [
+      1665,
+      937
+    ]
+  },
+  "table_rect": [
+    192,
+    18,
+    1280,
+    900
+  ],
+  "seats": [
+    {
+      "name": "You",
+      "stack": 198.0,
+      "bet": 2.0,
+      "folded": false,
+      "position": "BB",
+      "is_hero": true,
+      "all_in": false,
+      "plate": [
+        640.0,
+        756.0,
+        167.0,
+        63.0
+      ],
+      "cards": [
+        "4d",
+        "2d"
+      ]
+    },
+    {
+      "name": "Marlow",
+      "stack": 200.0,
+      "bet": 0.0,
+      "folded": false,
+      "position": "UTG",
+      "is_hero": false,
+      "all_in": false,
+      "plate": [
+        166.4,
+        576.0,
+        167.0,
+        63.0
+      ],
+      "cards": null
+    },
+    {
+      "name": "Quinn",
+      "stack": 200.0,
+      "bet": 0.0,
+      "folded": false,
+      "position": "HJ",
+      "is_hero": false,
+      "all_in": false,
+      "plate": [
+        166.4,
+        270.0,
+        167.0,
+        63.0
+      ],
+      "cards": null
+    },
+    {
+      "name": "Jasper",
+      "stack": 200.0,
+      "bet": 0.0,
+      "folded": false,
+      "position": "CO",
+      "is_hero": false,
+      "all_in": false,
+      "plate": [
+        640.0,
+        153.0,
+        167.0,
+        63.0
+      ],
+      "cards": null
+    },
+    {
+      "name": "Rhea",
+      "stack": 200.0,
+      "bet": 0.0,
+      "folded": false,
+      "position": "BTN",
+      "is_hero": false,
+      "all_in": false,
+      "plate": [
+        1113.6,
+        270.0,
+        167.0,
+        63.0
+      ],
+      "cards": null
+    },
+    {
+      "name": "Toby",
+      "stack": 199.0,
+      "bet": 1.0,
+      "folded": false,
+      "position": "SB",
+      "is_hero": false,
+      "all_in": false,
+      "plate": [
+        1113.6,
+        576.0,
+        167.0,
+        63.0
+      ],
+      "cards": null
+    }
+  ],
+  "board": [],
+  "pot": 3.0,
+  "acting_seat": 1,
+  "to_call": null
+}

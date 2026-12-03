@@ -1,0 +1,6 @@
+{
+  "format": "pokerscribe-camera-seeds/1",
+  "about": "Rig seeds for camera_sim (docs/research/CAPTURE_REQUIREMENTS.md, section 7). A camera_sim seed fixes one rig's pose, optics and lamp. Development seeds are used to choose thresholds (the camera-moved tolerance of Stage B, the quality gate); measurement seeds are read once for the Stage E calibration report and are never tuned on. These are camera_sim rig seeds only, separate from the poker engine's seed block in docs/research/seeds.json.",
+  "development": [1, 2, 3, 5, 6, 7, 11, 22, 99],
+  "measurement": [101, 102, 103, 104]
+}
