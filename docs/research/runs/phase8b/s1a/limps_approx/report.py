@@ -69,14 +69,20 @@ def fmt(x, nd=2):
 
 
 def cpu_hours(lab):
-    """CPU hours to each file, summed over its sessions (train.jsonl)."""
+    """CPU hours to each file, summed over its sessions (train.jsonl), plus the estimated CPU of
+    sessions a container restart cut short (results/unlogged_training.json): {file: (hours, the
+    estimated part)}."""
     rows = [json.loads(line) for line in open(os.path.join(lab, "train.jsonl"))]
+    unlogged = load(os.path.join(HERE, "results", "unlogged_training.json"))
     out = {}
     for run in ("S", "M"):
-        total = 0.0
+        total = est = 0.0
+        extra = sorted(unlogged.get(run, []), key=lambda u: u["to"])
         for r in sorted((r for r in rows if r.get("run") == run and r.get("exit") == 0), key=lambda r: r["until"]):
+            while extra and extra[0]["to"] <= r["until"]:
+                est += extra.pop(0)["cpu_seconds_estimate"]
             total += r["cpu_seconds"]
-            out[f"{run}{r['until'] // 1_000_000}"] = total / 3600
+            out[f"{run}{r['until'] // 1_000_000}"] = ((total + est) / 3600, est / 3600)
     return out
 
 
@@ -181,7 +187,9 @@ def main():
                 " (patch; trained as a whole M: 88.0 GB)" if adds == "patch" else "")
             lo = COST_LOW * SLOTS_K200["M"]
             per = f"{t[0] / (lo * DOLLARS):+.2f} to {t[0] / (lo * 4.4 * DOLLARS):+.2f} bb/100 a dollar"
-        hours = ", ".join(f"{f} {cpu.get(f, float('nan')):.1f}" for f in c["files"]) or "0"
+        hours = ", ".join(
+            f"{f} {cpu[f][0]:.1f}" + (f" ({cpu[f][1]:.1f} of it estimated)" if cpu[f][1] else "")
+            if f in cpu else f"{f} not trained yet" for f in c["files"]) or "0"
         scope = c["name"].split(";")[2].split()[0] if c["name"].startswith("route:") else None
         cover = coverage(run, scope) if scope else ("100% of hands" if not c.get("router") else "")
         if c.get("adds") is None:
