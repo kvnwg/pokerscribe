@@ -55,6 +55,7 @@ pub mod probs;
 pub mod respond;
 pub mod seat;
 pub mod spec;
+pub mod table_match;
 pub mod table_play;
 pub mod train;
 

@@ -41,7 +41,11 @@ identical results. --players 2 plays heads-up (tools/simulate.py): the app again
 of each table at a time.
 
 A variant can also be a Rust strategy in the app's seat (Phase 8, B8): `blueprint:<file>`
-(a strategy file, `?tables=<dir>` as in the arena) or one of LBR's chumps (`lbr-call`, ...):
+(a strategy file, `?tables=<dir>` as in the arena), Mark 4's six-max searcher on a table
+file, `search6:<file>[?options]` (Phase 8b; its leaf tables `<file>.leaf` must be there; the
+options as engine/crates/search's `seat6` reads them: `tables=`, `leaf=`, `read=`, `map=`,
+`iters=F/T/R`, `work=F/T/R`, `min=`; seconds a decision after the flop in a pot of two), or one
+of LBR's chumps (`lbr-call`, ...):
 
     python tools/compare.py blueprint:six.bps 20000 --tables heldout,regulars,switchers,wildcards --jobs 8
 
@@ -319,7 +323,7 @@ def adjust_ok(a) -> bool:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("other", help="JSON overrides of advice.TUNING to compare against the base, or a Rust "
-                                  "strategy in the app's seat (blueprint:<file>, lbr-call, ...)")
+                                  "strategy in the app's seat (blueprint:<file>, search6:<file>, lbr-call, ...)")
     ap.add_argument("hands", nargs="?", type=int, default=1000)
     ap.add_argument("--base", default="{}", help="JSON overrides for the base variant (or a Rust strategy)")
     ap.add_argument("--tables", default="mixed,stations,maniacs,fish247")

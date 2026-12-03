@@ -21,8 +21,17 @@
 //! search netvalues --net FILE --states A.pbs[,B.pbs...] --prune P --out DIR --name NAME [--chunk K]
 //!                  [--best-response on|off]   (F's labels; on: label 2 where the range is 0)
 //! search o1      --work DIR --net F.psvnet --out DIR       (the offline check O1)
+//! search table-match --strategies A,B[,...] ...   (blueprint table-match's options)
+//! search lbr6    --against SPEC[,...] ...         (lbr6's options)
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
+//!
+//! `table-match` and `lbr6` are `blueprint table-match` and the `lbr6` binary, with the same
+//! flags, report and line (`blueprint::table_match`, `lbr6::cli`), where an agent may also be
+//! Mark 4's six-max searcher, `search6:FILE[?OPTIONS]` (`search::seat6`: `tables=`, `leaf=`,
+//! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`). In `table-match` it plays beside
+//! table strategy files and its counts are in the line's `other_seats`; in `lbr6` it is an
+//! opponent (`--against`) or LBR6's own play before the flop (`--play`).
 //!
 //! `serve` answers one decision a line on stdin, for a program outside the arena (the Slumbot
 //! client, `tools/slumbot`): the requests and answers are in `search::serve`. The search
@@ -101,6 +110,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -337,11 +347,29 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-fn main() {
+fn main() -> ExitCode {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     // The tools/cloud trainer has no command word: its first argument is an option.
     if raw.first().is_some_and(|s| s.starts_with("--")) {
         std::process::exit(cloud_job(&raw));
+    }
+    // The six-max commands are the blueprint's and LBR6's, with `search6:` names as well
+    // (`search::seat6`).
+    match raw.first().map(String::as_str) {
+        Some("table-match") => {
+            return match blueprint::table_match::command(&raw[1..], &search::seat6::table_seat)
+            {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("search table-match: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some("lbr6") => {
+            return lbr6::cli::main_with(raw[1..].iter().cloned(), &search::seat6::lbr6_opponent)
+        }
+        _ => {}
     }
     let (cmd, opts, rest) = args();
     match cmd.as_str() {
@@ -364,11 +392,12 @@ fn main() {
         "latency" => latency(&rest, &opts),
         _ => {
             eprintln!(
-                "search leaf|match|lbr|compare|bench|ranges|serve (see the source for options)"
+                "search leaf|match|lbr|compare|bench|ranges|serve|table-match|lbr6 (see the source for options)"
             );
             std::process::exit(2);
         }
     }
+    ExitCode::SUCCESS
 }
 
 /// `search netfile`: an untrained network (random weights) for timing.

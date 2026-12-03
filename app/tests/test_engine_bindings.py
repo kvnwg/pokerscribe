@@ -601,6 +601,35 @@ def test_the_table_preflop_search_is_named_by_its_table_file(tmp_path):
     assert not any(a.startswith("pfsearch") for a in pe.agents())
 
 
+def test_the_six_max_searcher_is_named_by_its_table_file(tmp_path):
+    # "search6:<file>[?options]" is Mark 4's six-max searcher on a table strategy file
+    # (Phase 8b, engine/crates/search, seat6 and six; the Rust tests check its play, and
+    # `search table-match` seats it on built tables). In run_match and Strategy alike: a file
+    # that can't be loaded is an error naming it, with any of its options in any order; a
+    # heads-up file, an unknown or repeated option and an unknown read rule are refused.
+    missing = tmp_path / "missing.bps"
+    for suffix in ("", f"?tables={tmp_path}", "?iters=40/30/100&read=never-all-in&map=1",
+                   f"?leaf={tmp_path}/x.leaf&work=none/none/9&min=16"):
+        name = f"search6:{missing}{suffix}"
+        with pytest.raises(ValueError, match=re.escape(name)):
+            pe.run_match(["tag", name], 10)
+        with pytest.raises(ValueError, match=r"missing\.bps"):
+            pe.Strategy(name)
+    for bad, says in (("?read=sometimes", "never-all-in"), ("?clock=8", "the options are"),
+                      ("?iters=40/30", "flop/turn/river"), ("?map=1&map=0", "twice")):
+        with pytest.raises(ValueError, match=says):
+            pe.run_match(["tag", f"search6:{missing}{bad}"], 10)
+        with pytest.raises(ValueError, match=says):
+            pe.Strategy(f"search6:{missing}{bad}")
+    heads_up = tmp_path / "heads_up.bps"
+    _strategy_header(heads_up)
+    with pytest.raises(ValueError, match="search6: is for table strategy files"):
+        pe.run_match(["tag", f"search6:{heads_up}"], 10)
+    with pytest.raises(ValueError, match="search6: is for table strategy files"):
+        pe.Strategy(f"search6:{heads_up}")
+    assert not any(a.startswith("search6") for a in pe.agents())
+
+
 def test_a_match_from_python_adds_up_and_repeats():
     report = pe.run_match(["call", "tag"], 3000, seed=7)
     d = report.to_dict()

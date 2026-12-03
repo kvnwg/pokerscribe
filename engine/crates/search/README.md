@@ -915,6 +915,37 @@ S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway sol
   decision's work. `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
   come from C1's calibration (P3a). The multiway solver's limit comes with S4b.
 
+### Mark 4 by name (Phase 8b, S5, `seat6.rs`)
+
+`search6:FILE[?OPTIONS]` names the searcher on the table strategy file FILE, wherever an agent
+is named: `search table-match` (beside table strategy files), `search lbr6` (`--against`,
+`--play`), the Python bindings (`run_match`, `Strategy`) and so `tools/compare.py` and
+`tools/simulate.py`. The options come in any order, each at most once, joined by `&` (never a
+comma, which separates the agents of a list):
+
+| Option | What it sets | Default |
+| --- | --- | --- |
+| `tables=DIR` | the file's bucket tables | the command's `--tables`, else the folder the file names |
+| `leaf=FILE` | the leaf tables of its two-player turn starts (16 lanes: both choose) | `FILE.leaf` (must be there) |
+| `read=RULES` | Mark 3's read rules (`blueprint::ReadRules`); R0 is `read=never-all-in` | none |
+| `map=1` or `0` | map the strategy file and the leaf tables, or read them | the command's `--map`, else read |
+| `iters=F/T/R` | the iteration caps of a flop, a turn and a river solve | the gate's, 400/300/1000 |
+| `work=F/T/R` | the limit's work caps by street, each a number or `none` | none |
+| `min=N` | the limit's minimum iterations | 32 |
+
+Every other setting is `SixSettings::gate`'s; the clock guard isn't offered (a match must
+repeat). Reports name it `search6:` and the file's name, with the options that change the play
+(`read`, `iters`, `work`, `min`) in that order, no directories. In `search table-match` it is
+seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
+choices), one agent for every place its name has, and the line's `other_seats` gives its counts
+(`take_counts`) with Mark 3's decisions and off-tree share. `blueprint table-match` and `lbr6`
+are the same commands without it (`blueprint::table_match`, `lbr6::cli`).
+
+On the k10 six-max lab file of the S1a screen (4 cores here): its leaf tables at 20,000 deals a
+leaf took 5.5 minutes (295 MB); R0's searcher at one seat and R0 at five, at the gate's
+iterations, played 60 hands (10 deals, one block of the arena, so on one thread) in 45 s, 23
+of its 88 decisions searched, none cut, every decision corrected by AIVAT (2.1 GB at the peak).
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -1171,6 +1202,16 @@ method.
   between 4 and 19 big blinds that it reads differently), Mark 3's play before the flop, every
   seat's range at the flop and the flop's solve are those of the blueprint with the rules, and
   a range differs from the plain reading's.
+- `tests/seat6.rs` (Phase 8b, S5): a bare `search6:` name is the gate agent; every option
+  sets what it names and nothing else, in any order, and the name for reports (no
+  directories, the play's options in a fixed order) reads back as the same settings; bad
+  names are refused (no file, an option twice, an unknown one, the clock, `iters` and `work`
+  not three positive numbers, a bad read rule or `map`); the hooks answer only `search6:`
+  names and refuse one that can't be loaded. With built tables (`BLUEPRINT_TABLES`): on a
+  small table file with leaf tables from `search leaf`, `search table-match` seats R0's
+  searcher beside the file (every action legal, the same results and counts on 1 and 3
+  threads, its counts under its name, some decisions searched) and refuses an unknown option
+  and missing leaf tables; `search lbr6` plays LBR6 against it.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -1349,6 +1390,8 @@ method.
   census.
 - `src/range_check.rs`: the range check on a table blueprint (`search table-ranges`) and its
   timing solves.
+- `src/seat6.rs`: Mark 4 by name (`search6:FILE?OPTIONS`), its seat in `search table-match`
+  and its opponent in `search lbr6`.
 - `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
   in pots of two, the ranges through the rounds.
 - `src/play.rs`: a `Strategy` seated in the arena.
