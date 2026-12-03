@@ -1,6 +1,7 @@
 //! Phase 8b, S5: Mark 4's agent by name, `search6:FILE[?OPTIONS]` (`search::seat6`). The
-//! options in any order, each changing what it says and nothing else, the refusals, the name
-//! for reports, and the hooks' answers for other names. Ignored (built tables, as
+//! options in any order, each changing what it says and nothing else (the multiway search's,
+//! S4b, only with it on), the refusals, the name for reports, and the hooks' answers for
+//! other names. Ignored (built tables, as
 //! `tests/cloud_job.rs`): on a small table file with its leaf tables built by `search leaf`,
 //! `search table-match` seats it beside the file (every action legal, the same match on 1 and
 //! 3 threads, its counts in the line) and `search lbr6` plays LBR6 against it.
@@ -16,7 +17,7 @@ use std::sync::Arc;
 use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
 use search::seat6::{lbr6_opponent, table_seat, Named, PREFIX};
-use search::six::SixSettings;
+use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
 
 fn parse(rest: &str) -> Named {
     Named::parse(rest).unwrap_or_else(|e| panic!("{rest}: {e}"))
@@ -98,6 +99,76 @@ fn every_option_sets_what_it_names_in_any_order() {
         "search6:r0.bps?read=never-all-in"
     );
     assert_eq!(parse("f.bps?map=off").load, Some(Load::Read));
+}
+
+#[test]
+fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
+    assert_eq!(parse("f.bps").settings.multiway, Multiway::Blueprint);
+    assert_eq!(
+        parse("f.bps?multi=off").settings.multiway,
+        Multiway::Blueprint
+    );
+    assert_eq!(
+        parse("f.bps?multi=average").settings.multiway,
+        Multiway::Search(MultiSix::plan())
+    );
+    assert_eq!(
+        parse("f.bps?multi=average").label(),
+        "search6:f.bps?multi=average"
+    );
+    let n = parse(
+        "/m/r0.bps?mthreads=4&mturn=river&mmin=8&mwork=5_000/none/7&miters=1000/2000/3000\
+         &read=never-all-in&multi=final",
+    );
+    let Multiway::Search(m) = n.settings.multiway else {
+        panic!("{n:?}");
+    };
+    assert_eq!(
+        m,
+        MultiSix {
+            iterations: [1_000, 2_000, 3_000],
+            play: MultiPlay::Final,
+            turn_leaf: true,
+            work: [Some(5_000), None, Some(7)],
+            min_iterations: 8,
+            threads: 4,
+            ..MultiSix::plan()
+        }
+    );
+    // The name for reports: the play's options after the two-player ones, the threads left
+    // out (the same answer on any number); read back as the same search.
+    let label = n.label();
+    assert_eq!(
+        label,
+        "search6:r0.bps?read=never-all-in&multi=final&miters=1000/2000/3000\
+         &mwork=5000/none/7&mmin=8&mturn=river"
+    );
+    let again = parse(label.strip_prefix(PREFIX).unwrap());
+    assert_eq!(
+        again.settings.multiway,
+        Multiway::Search(MultiSix { threads: 1, ..m })
+    );
+    assert!(parse("f.bps?multi=average&mturn=end")
+        .label()
+        .ends_with("multi=average"));
+
+    // The search's options need it on.
+    for bad in ["miters=1/2/3", "multi=off&mturn=river", "mthreads=2"] {
+        assert!(
+            refused(&format!("f.bps?{bad}")).contains("needs multi=average or multi=final"),
+            "{bad}"
+        );
+    }
+    assert!(refused("f.bps?multi=on").contains("off, average or final"));
+    let on = |o: &str| refused(&format!("f.bps?multi=average&{o}"));
+    assert!(on("mturn=flop").contains("end or river"));
+    assert!(on("mthreads=0").contains("a positive number"));
+    assert!(on("mmin=x").contains("a number"));
+    for bad in ["1/2", "1/0/3", "1/x/3"] {
+        assert!(on(&format!("miters={bad}")).contains("flop/turn/river"));
+    }
+    assert!(on("mwork=0/none/none").contains("flop/turn/river"));
+    assert!(on("miters=1/2/3&miters=1/2/3").contains("twice"));
 }
 
 #[test]

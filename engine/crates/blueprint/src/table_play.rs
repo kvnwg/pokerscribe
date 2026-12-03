@@ -696,13 +696,35 @@ fn passive_only(legal: &LegalActions, action: Action, out: &mut [f64]) {
     out.fill(if action == passive(legal) { 1.0 } else { 0.0 });
 }
 
-impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        self.decisions.fetch_add(1, Ordering::Relaxed);
+impl<B: Bucketer + Sync> TableBlueprint<B> {
+    /// [`Strategy::action_probs`] without counting the decision in
+    /// [`TableBlueprint::decisions`] or [`TableBlueprint::off_tree_share`]: for the rollouts of
+    /// a search (`search::multi`), whose many draws would swamp the counts of the decisions
+    /// played, and which would all share the counters across threads.
+    pub fn action_probs_uncounted(
+        &self,
+        public: &PublicState<'_>,
+        hole: [Card; 2],
+        out: &mut ActionProbs,
+    ) {
+        self.probs_of(public, hole, out, false)
+    }
+
+    /// [`Strategy::action_probs`], counted when `count`.
+    fn probs_of(
+        &self,
+        public: &PublicState<'_>,
+        hole: [Card; 2],
+        out: &mut ActionProbs,
+        count: bool,
+    ) {
         let place = self.place(public);
         let legal = place.real.legal_actions();
-        if place.node.is_none() {
-            self.off_tree.fetch_add(1, Ordering::Relaxed);
+        if count {
+            self.decisions.fetch_add(1, Ordering::Relaxed);
+            if place.node.is_none() {
+                self.off_tree.fetch_add(1, Ordering::Relaxed);
+            }
         }
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             out.push(passive(&legal), 1.0);
@@ -731,6 +753,12 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         if out.is_empty() {
             out.push(passive(&legal), 1.0);
         }
+    }
+}
+
+impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.probs_of(public, hole, out, true)
     }
 
     fn action_prob_for_range(
