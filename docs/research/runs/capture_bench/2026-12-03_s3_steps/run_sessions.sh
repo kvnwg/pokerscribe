@@ -31,4 +31,5 @@ xargs -P "$PAR" -L 1 bash -c '
   rm -rf "$d"
   cd "'"$ROOT"'" && python tools/capture_diag.py --channels "'"$CHANNELS"'" --layouts "$lays" \
     --hands "'"$HANDS"'" --seed "$s" --camera-seed "$s" --stability 0 --ocr rapidocr --out "$d" \
-    > "'"$OUT"'/session_$s.log" 2>&1 || echo "session $s failed" >&2' < "$OUT/sessions.txt"
+    > "'"$OUT"'/session_$s.log" 2>&1 || echo "session $s failed" >&2
+  rm -rf "$d/examples"  # the report'"'"'s example pictures: not used here, 260 MB a session' < "$OUT/sessions.txt"

@@ -113,6 +113,76 @@ cause, from one frame: the chart's dark patches come back crushed together (the 
 and the lamp's veil), so the table stretches the dark end steeply and amplifies the noise in the
 dark seat plates. The rule above was written before; it stands.
 
-## Part 2: the measured run
+## Part 2: the measured run (written 3 Dec 2026, after the pilot, before the measured run)
 
-Written after the pilot, before the measured run.
+**The pilot** (`pilot/`: 12 sessions, 36 deals, 384 pictures, 11,897 truth fields;
+`pilot/stats.md`). Development seeds; it decides nothing. Paired differences, first arm minus
+second, in points (SE):
+
+| Comparison | correct | incorrect | missing |
+| --- | ---: | ---: | ---: |
+| `phone-nominal`, G against A | +0.29 (0.50) | +0.30 (0.27) | -0.57 (0.33) |
+| `phone-nominal`, T against G | -4.35 (1.82) | +0.21 (0.25) | +4.14 (1.97) |
+| `phone-nominal`, B against T | 0 (no picture refused) | 0 | 0 |
+| `phone-hard`, G against A | +4.20 (0.59) | -0.44 (0.24) | -3.77 (0.64) |
+| `phone-hard`, T against G | -31.12 (4.69) | +0.88 (0.35) | +30.27 (4.70) |
+| `phone-hard`, B against T | -0.04 (0.04; 1 picture refused) | 0 | +0.04 |
+| `bad`, B against T | -11.96 (1.59; 372 of 384 refused) | -0.83 (0.24) | +12.79 (1.73) |
+
+The spread is almost all between deals; between sessions it is near zero.
+
+**Sizing.** The rule's targets (SE at most 0.04 point for the incorrect rate and 0.2 for the
+correct rate on every no-harm comparison) are out of reach: with the pilot's components, the
+incorrect rate's SE for G against A on `phone-nominal` is 0.20 point at 36 sessions and 0.15 at
+60; reaching 0.04 would take about 800 sessions (a deal costs about 3 minutes of this container
+for all ten channels). The comparisons that fall short, and their power (the chance the no-harm
+bound passes, if the true difference is 0 / if it is the pilot's), at 36 and at 60 sessions of 3
+deals:
+
+| No-harm comparison | SE at 36 / 60 | power at 36 | power at 60 |
+| --- | ---: | ---: | ---: |
+| `phone-nominal` G against A, incorrect at most +0.1 | 0.20 / 0.15 | 0.13 / 0.00 | 0.16 / 0.00 |
+| `phone-nominal` G against A, correct at least -0.5 | 0.35 / 0.27 | 0.41 / 0.72 | 0.57 / 0.89 |
+| `phone-hard` G against A, incorrect at most +0.1 | 0.15 / 0.12 | 0.16 / 0.97 | 0.21 / 1.00 |
+| `phone-hard` G against A, correct at least -0.5 | 0.40 / 0.31 | 0.35 / 1.00 | 0.49 / 1.00 |
+| T against G, both profiles, both measures | 0.22 to 2.33 | 0.08 to 0.12 / 0.00 | 0.09 to 0.15 / 0.00 |
+| B against T, phone profiles | 0 to 0.03 | 1.00 | 1.00 |
+
+What the run can decide is the same at 36 and at 60 sessions: the tone table's harm, the gate's
+benefit on `bad` and its exact zero on the phone profiles, and geometry's benefit on
+`phone-hard`, are all far beyond their bars at either size; geometry's no-harm bound on
+`phone-nominal`'s confident errors is underpowered at both. So: **36 sessions** (about 5 hours),
+not 60 (about 9).
+
+**The measured run.** Seeds 1,308,101 to 1,308,136 (`capture-s3-measure`), the layouts rotating
+as in the pilot, 1 hand per layout, 3 layouts per session:
+
+```bash
+docs/research/runs/capture_bench/2026-12-03_s3_steps/run_sessions.sh 1308101 36 1 3 <out> 3
+python tools/capture_stats.py --runs <out>/session_* --level 0.95 --level 0.9875 --level 0.9833 \
+  --pair camera:phone-nominal:geom,camera:phone-nominal:raw --pair camera:phone-nominal:tone,camera:phone-nominal:geom \
+  --pair camera:phone-nominal,camera:phone-nominal:tone --pair camera:phone-hard:geom,camera:phone-hard:raw \
+  --pair camera:phone-hard:tone,camera:phone-hard:geom --pair camera:phone-hard,camera:phone-hard:tone \
+  --pair camera:bad,camera:bad:tone --gate camera:phone-nominal,camera:phone-nominal:tone \
+  --gate camera:phone-hard,camera:phone-hard:tone --gate camera:bad,camera:bad:tone
+```
+
+The verdict rule, estimator (10,000 resamples, seed 1) and arms are part 1's, unchanged. Each
+step's verdict is reported with the bounds that decided it, and where a no-harm bound decides
+against a step, whether the bound shows harm (the point estimate above the tolerance) or only a
+lack of precision (the point estimate within it). The run's example pictures are deleted as each
+session ends (`run_sessions.sh`); the per-picture records are committed gzipped.
+
+Files for the measured run (sha256; `capture_stats.py` now also reads gzipped records,
+`run_sessions.sh` deletes the example pictures):
+
+| File | sha256 |
+| --- | --- |
+| `tools/capture_stats.py` | `ace5f58a3b496de80c04a5d215188aa5529d59ba85e77dce9622f72fe65b264d` |
+| `tools/capture_diag.py` | `1c34d08a6e5e3b484fbab49dc0c6f59ba9cbd549c9ec8afa48677bdd63a452bf` |
+| `tools/fieldscore.py` | `a083c64e099ce42941de4742bf0b49eda31ec853682b24724c1edb09259562f5` |
+| `tools/capture_channels.py` | `599a3f293059f4a7141e4fba150c9d7cabc6939b611896699392a9a5e9bf13aa` |
+| `app/capture/normalize.py` | `3343deaafd0489765ebf17c5558c4a3ce0e708098ce95217f606f5f7ae2dfeb8` |
+| `app/tests/camera_sim.py` | `16fdb4f88fe39ef46f340a3a4b6fce484018bcc166f2bbba9f70cb39c76306c4` |
+| `app/tests/data/camera_profiles.json` | `af79d66d803c433b33bd299dd0ee451588c318f069791709ee3c6d9b16a3c64c` |
+| `runs/capture_bench/2026-12-03_s3_steps/run_sessions.sh` | `754c2545d3ec20f4c514ddf3e4b3f830f9c00c49e3b6500d3ebf2b0fa979aab9` |

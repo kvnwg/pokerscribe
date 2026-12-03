@@ -119,3 +119,22 @@ def test_cli_writes_the_report_and_json(tmp_path, capsys):
     assert "## camera:p against camera:p:tone" in text and "## Gate:" in text and "8x20" in text
     data = json.loads(out.read_text())
     assert data["pairs"]["camera:p against camera:p:tone"]["sessions"] == 2
+
+
+def test_gzipped_records_read_the_same(tmp_path):
+    import gzip
+    import shutil
+
+    for s in ("s1", "s2"):
+        _write(tmp_path / s, "a", [("green", h, 30, h % 3, 1, False) for h in range(5)])
+        _write(tmp_path / s, "b", [("green", h, 30, 0, 1, False) for h in range(5)])
+    plain = cs.summarize([cs.PairedRun(str(tmp_path / s), "a", "b") for s in ("s1", "s2")], 200, 1, [0.95], [])
+    for s in ("s1", "s2"):
+        for ch in ("a", "b"):
+            src = cs.frames_path(str(tmp_path / s), ch)
+            with open(src, "rb") as fi, gzip.open(src + ".gz", "wb") as fo:
+                shutil.copyfileobj(fi, fo)
+            (tmp_path / s / f"frames_{ch}.jsonl").unlink()
+    gz = cs.summarize([cs.PairedRun(str(tmp_path / s), "a", "b") for s in ("s1", "s2")], 200, 1, [0.95], [])
+    assert gz == plain
+

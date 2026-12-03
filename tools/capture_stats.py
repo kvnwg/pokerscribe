@@ -42,6 +42,7 @@ Only numpy and the standard library; reads capture_diag's frames_*.jsonl and not
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import os
@@ -61,10 +62,16 @@ def frames_path(run: str, channel: str) -> str:
 
 
 def load_channel(run: str, channel: str) -> List[dict]:
+    """A channel's per-picture records: frames_CHANNEL.jsonl, or the same gzipped (.jsonl.gz, as
+    committed under runs/)."""
     path = frames_path(run, channel)
-    if not os.path.exists(path):
+    if os.path.exists(path):
+        fh = open(path)
+    elif os.path.exists(path + ".gz"):
+        fh = gzip.open(path + ".gz", "rt")
+    else:
         raise FileNotFoundError(f"{path}: no such channel in this run")
-    with open(path) as fh:
+    with fh:
         rows = [json.loads(line) for line in fh if line.strip()]
     for r in rows:
         if "base" not in r or "picture" not in r:

@@ -1,0 +1,12 @@
+1308001 wireframe,tags,portrait
+1308002 green,wide,levels
+1308003 compact,avatars,eight
+1308004 ninemax,stock,lvtext
+1308005 tags,portrait,wireframe
+1308006 wide,levels,green
+1308007 avatars,eight,compact
+1308008 stock,lvtext,ninemax
+1308009 portrait,wireframe,tags
+1308010 levels,green,wide
+1308011 eight,compact,avatars
+1308012 lvtext,ninemax,stock
