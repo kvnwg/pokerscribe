@@ -78,7 +78,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - **Kevin's decisions, 3 Dec:**
   - #94 (sequential gates) adopted, prospectively, compatible with EVALUATION.md: deal-level
     looks for fixed files (case A), run-level looks for training methods (case B), not stacked
-    uncorrected.
+    uncorrected. Applied in rule 1, `CLAUDE.md` and ROADMAP 2.1, with the optional futility stop (also 3 Dec).
   - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
     every major version.
   - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
