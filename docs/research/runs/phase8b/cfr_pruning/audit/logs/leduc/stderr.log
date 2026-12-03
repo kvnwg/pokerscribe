@@ -14,9 +14,15 @@ arm C: 500 seeds to run, 1000 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm C3: 200 seeds to run, 0 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm C3: 800 seeds to run, 200 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm D: 200 seeds to run, 0 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm D: 0 seeds to run, 200 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm D: 800 seeds to run, 200 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm D: 226 seeds to run, 774 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm E: 200 seeds to run, 0 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
@@ -27,6 +33,8 @@ reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm F: 200 seeds to run, 0 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm F: 77 seeds to run, 123 already done
+reference: CFR+ 20,000 iterations, exploitability 4.127e-6
+arm F: 800 seeds to run, 200 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6
 arm A: 10 seeds to run, 0 already done
 reference: CFR+ 20,000 iterations, exploitability 4.127e-6

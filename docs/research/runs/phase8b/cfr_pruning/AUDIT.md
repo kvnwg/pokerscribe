@@ -38,10 +38,12 @@ What was run, and how each reading would be read, was written down first: `audit
   bias in the average strategy (63 to 79% of the add at sets reached through pruned actions),
   which the probe's mode 3 removes. On 1,000 paired seeds: plain 28 runs above the test's bound,
   IW 0, none 0, confirmed on fresh seeds 1,001 to 1,500 (plain 7 of 500, IW 0, one-sided Fisher p
-  0.008); IW costs 4.6% more exploitability than none at 4M. The screen of alternatives (200
-  seeds): a floor at Pluribus's 1.033 times the line cuts the freezes (with IW, episodes ten
-  times shorter than none's), and p 0.90 and mode 3 change nothing measurable; all four pass the
-  drop rule.
+  0.008); IW costs 4.6% more exploitability than none at 4M. The screen of alternatives (all
+  four passed stage 1's drop rule; 1,000 seeds): every variant stays above none. A floor at
+  Pluribus's 1.033 times the line cuts plain's failures from 28 to 1 but leaves it 9.1% above
+  none; with IW it makes the freezes ten times shorter than none's (3.7% above none) but prunes
+  71% fewer actions. p 0.90 (3.1%) and the probe's mode 3 (4.0%) each close a measurable part
+  of IW's gap; unconfirmed on fresh seeds.
 - **Routes (step 6).** A, one run: $0 extra, recommended. B1, option B (a branch of Mark 3's late
   checkpoint, about $2.20, cap $3): measures savings at scale but would not change the -3M
   decision. C, two full runs: about +$74 central, and one run an arm cannot resolve a difference
@@ -421,9 +423,9 @@ thread (line -10,000, warm-up 100,000, linear weighting to 400,000, 4M iteration
 
 ### 4.3 The screen of the alternatives (secondary checks)
 
-As declared (`declared.md`, section 3), on the tails' settings and seeds 1 to 200, paired with A,
-B and C. Drop rule: 3 failures or more, or a mean at 4M more than 3 standard errors above C's
-(paired). A, B and C are their own seeds 1 to 200 from 4.2.
+As declared (`declared.md`, section 3), on the tails' settings, paired by seed with A, B and C.
+**Stage 1**, seeds 1 to 200, with the drop rule: 3 failures or more, or a mean at 4M more than 3
+standard errors above C's (paired). A, B and C are their own seeds 1 to 200 from 4.2.
 
 | Arm | Settings | Above 2.5e-2 (of 200) | Mean at 4M | p99 | Minus C, paired | Freeze episodes: p90 length, still below at 4M | Drop rule |
 | --- | --- | ---: | ---: | ---: | --- | --- | --- |
@@ -435,24 +437,52 @@ B and C. Drop rule: 3 failures or more, or a mean at 4M more than 3 standard err
 | F | IW, p 0.90 | 0 | 1.107e-2 | 1.36e-2 | -0.65e-4 ± 1.04e-4 (-0.6 SE) | 300,000, 6.5% | continues |
 | C3 | IW, sums boosted too (mode 3) | 0 | 1.111e-2 | 1.39e-2 | -0.26e-4 ± 0.42e-4 (-0.6 SE) | 300,000, 6.3% | continues |
 
-- **The floor** (D, E: regrets held at 1.033 times the line, Pluribus's ratio) shortens the
-  freezes: a pair below the line can sit at most 330 below it, so it comes back within a few
-  traversals that update it. Under plain (D) that removes most of B's failures (1 against 6) at
-  a cost over IW (+2.4 SE); under IW (E) episodes become ten times shorter than none's, and its
-  mean is 2.8% above none's (A minus E -2.95e-4 ± 0.82e-4; C's is 3.7% on these seeds). It costs
-  nothing, and the production spec has it (-3.1M against -3M); the lab runs at higher lines did
-  not scale it (W30: line -30,000, floor -3.1M).
-- **p 0.90** (F) changes nothing measurable against p 0.95 under IW (half the variance boost,
-  twice the unpruned traversals; Leduc's tree is too small for the saving to show).
+All four passed, so **stage 2** ran them to seed 1,000, read as A to C (`logs/leduc/`, all seven
+arms on seeds 1 to 1,000):
+
+| Arm | Settings | Above 2.5e-2 (of 1,000) | Mean at 4M | Above none | p99 | Minus C, paired | Freeze episodes: p90 length, still below at 4M | Pruned actions a run |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| A | none | 0 | 1.075e-2 | | 1.30e-2 | -4.94e-4 ± 0.45e-4 | 290,000, 6.9% | 0 |
+| B | plain, p 0.95 | 28 | 1.462e-2 | 36.0% | 2.94e-2 | +3.38e-3 ± 0.13e-3 | 460,000, 10.0% | 879,000 |
+| C | IW, p 0.95 | 0 | 1.124e-2 | 4.6% | 1.47e-2 | | 290,000, 6.6% | 721,000 |
+| D | plain, floor -10,330 | 1 | 1.172e-2 | 9.1% | 1.73e-2 | +4.80e-4 ± 0.64e-4 (+7.5 SE) | 340,000, 6.7% | 731,000 |
+| E | IW, floor -10,330 | 0 | 1.115e-2 | 3.7% | 1.34e-2 | -0.95e-4 ± 0.44e-4 (-2.2 SE) | **30,000, 0.8%** | 212,000 |
+| F | IW, p 0.90 | 0 | 1.108e-2 | 3.1% | 1.41e-2 | -1.60e-4 ± 0.48e-4 (-3.3 SE) | 290,000, 6.8% | 706,000 |
+| C3 | IW, sums boosted too (mode 3) | 0 | 1.117e-2 | 4.0% | 1.45e-2 | -0.68e-4 ± 0.19e-4 (-3.7 SE) | 290,000, 6.6% | 721,000 |
+
+Every variant stays above none (A minus D, E, F, C3: -9.74e-4 ± 0.59e-4, -3.99e-4 ± 0.38e-4,
+-3.34e-4 ± 0.42e-4, -4.26e-4 ± 0.44e-4). The variants against each other were not declared as
+tests: read as 21 pairs among seven arms, F's and C3's differences from C (z above 3.3) survive a
+Bonferroni correction (two-sided 0.05 / 21, z 3.04), and so does D's (+7.5); E's (2.2) does not.
+Screening, in `EVALUATION.md`'s terms.
+
+- **The floor** (D, E: regrets held at 1.033 times the line, Pluribus's ratio): a pair below the
+  line sits at most 330 below it. Under plain (D) it removes nearly all of B's failures (1 of
+  1,000 against 28, one-sided Fisher p 5e-8; p99 1.73e-2 against 2.94e-2) and brings its freeze
+  episodes near none's (p90 340,000 against 290,000), but the mean stays 9.1% above none's, twice
+  IW's (D minus C +7.5 SE; at this size it would fail stage 1's mean criterion), and D prunes as
+  much as C. Under IW (E), episodes are ten times shorter than none's (p90 30,000; 0.8% still
+  below at 4M), the mean is 3.7% above none's, and **E prunes 71% fewer actions than C** (212,000
+  against 721,000 a run): with IW's boosted steps, a pair held 330 below the line crosses back
+  within a few updates. So part of E's gain is less pruning. The production spec has this floor
+  (-3.1M against -3M), and section 2's -3M savings were measured with it; the lab ladder's higher
+  lines kept the floor at -3.1M (W30: line -30,000), so a floor scaled to the line would cut
+  those savings, by an amount not measured.
+- **p 0.90** (F): stage 1 saw nothing; at 1,000 seeds it closes about a third of IW's gap to none
+  (3.1% against 4.6%, -3.3 SE against C). Half the boost (10 rather than 20) halves the variance
+  below the line, for 5% fewer pruned traversals (7.02M against 7.41M a run) and so 5% less
+  saving: at -3M in production, 1.9% of nodes rather than 2%.
 - **Mode 3** (C3: IW with the strategy sums boosted too, which removes the average's bias of 4.1)
   runs C's regrets exactly (the same pruned actions and freezes, to the last count); only the
-  average differs, and its exploitability at 4M is C's within the noise. Leduc's tails cannot see
-  the bias mode 3 removes, so they say nothing for or against it.
-
-**Stage 2** (the survivors to 1,000 seeds, as declared): all four survived, so D, E, F and C3 run
-seeds 201 to 1,000 (about 2.5 hours here, $0). Running as this report goes up; added when done.
-It cannot change the recommendation: these are checks of how pruning would be run if Kevin keeps
-it.
+  average differs. Stage 1 saw nothing; at 1,000 seeds it lowers C's exploitability at 4M by
+  0.6% (-3.7 SE), about 14% of IW's gap to none. So the bias of 4.1 is real in Leduc's tails but
+  small there. Mode 3 is in the probe only, not in the committed code.
+- **What it changes.** Not the recommendation (section 8): every variant stays 3 to 4% above none
+  in Leduc, and at -3M none saves more than 2% in production. If pruning is kept, IW with the
+  floor (the production spec's) stays the choice; p 0.90 and mode 3 each closed a measurable part
+  of IW's gap here, alone, untested together, at scale or on fresh seeds: candidates, not changes
+  now (strategy-changing settings wait for gate approval, Kevin's rule of 2 Dec), and fresh
+  seeds 1,001 to 1,500 would come first if either is proposed.
 
 ## 5. What this evidence can and cannot show
 
@@ -594,8 +624,10 @@ needs; the bands matter more for the larger runs of the $1,000 envelope.
 plain, with the floor at Pluribus's 1.033 times the line, as the production spec already has. It
 saves the same (2.1), its traverser regrets are unbiased (4.1), and in Leduc it never failed in
 1,500 seeds where plain failed 35 times, at 4.6% more exploitability than none at 4M (4.2); with
-the tight floor its freezes were ten times shorter than none's (4.3). Only with section 7's
-override and monitoring built first.
+the tight floor its freezes were ten times shorter than none's and its cost 3.7% (4.3). Only with
+section 7's override and monitoring built first. p 0.90 and the probe's mode 3 each closed part of
+IW's gap in Leduc (4.3); they are candidates for a gate, unconfirmed on fresh seeds, not changes
+now.
 
 **PIR-1.** PIR-1.0's spec (`ROADMAP.md`, section 6) trains its blueprint with Pluribus's pruning.
 S1b without pruning is one more difference between the two (beside the full-average layout),
@@ -604,7 +636,8 @@ to be listed as a deviation wherever PIR-1 is run on S1b's blueprint.
 **Higher lines: not now.** If a later run is long enough that -3M saves over 15% (more than
 about four times its stop rule), the narrow experiment would be replicated lab runs as
 `EVALUATION.md` prescribes (looks at 3 and 5 training seeds): none against IW at a lab line of
--30,000 to -100,000 with the floor scaled to the line (4.3; W30's was 100 times its line), at
+-30,000 to -100,000 with the floor scaled to the line (4.3; W30's was 100 times its line; in
+Leduc the scaled floor pruned 71% fewer actions, so the saving must be measured with it), at
 matched compute, BR6 and LBR6-wide-T, $0, about 1.5 container-hours a run here; then option B
 ($2.20, cap $3) for the saving at scale. Not before.
 
@@ -874,4 +907,8 @@ the frozen call between -10,135 and -11,121 from 1.8M to 3.0M, at most 11% below
 back to +264 at 3.4M and under the line again by 4M; seed 40's between -10,114 and -10,540 from
 3.4M to 3.8M. So depth was not the problem: the twentyfold slower movement was. A floor bounds the
 time spent sinking, not the rate of climbing back, so it should help plain pruning little. Arm D
-of the screen (plain with the floor at 1.033 C) tests that directly (section 4.3).
+of the screen (plain with the floor at 1.033 C) tests that directly (section 4.3). **The
+prediction was wrong:** on 1,000 seeds the floor cut plain's failures from 28 to 1, its p99 from
+2.94e-2 to 1.73e-2 and its mean from 36% above none to 9.1%. A climb of at most 330 is short
+enough even at a twentieth of the rate, so depth mattered after all. D still costs twice IW's
+4.6%.

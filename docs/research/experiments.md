@@ -6341,11 +6341,13 @@ T29 and section 13, item 30).
   confirm the declared conclusion:** plain 7 of 500, IW 0 (one-sided Fisher p 0.008), p99 2.54e-2
   against 1.54e-2. Quiet timing (seeds 1 to 10, one run at a time): plain -2.4% ± 3.2% and IW
   -5.6% ± 2.2% of CPU against none.
-- **Screen, seeds 1 to 200** (drop rule as declared): plain with a floor at 1.033 times the line
-  1 failure (+2.4 SE over IW), IW with that floor 0 (freeze episodes p90 30,000 iterations against
-  none's 290,000), IW at p 0.90 0, IW with mode 3 0 (C's regrets exactly; its exploitability C's
-  within noise). All four continue; stage 2 (seeds 201 to 1,000) is running and goes into
-  `AUDIT.md`, 4.3, when done.
+- **Screen** (drop rule as declared): all four passed stage 1 (seeds 1 to 200) and ran to seed
+  1,000. Failures and exploitability at 4M above none: plain with a floor at 1.033 times the line
+  (D) 1, 9.1% (plain without it: 28, 36%); IW with that floor (E) 0, 3.7%, freeze episodes p90
+  30,000 iterations against none's 290,000, but 71% fewer pruned actions than IW; IW at p 0.90
+  (F) 0, 3.1%; IW with mode 3 (C3, C's regrets exactly) 0, 4.0%; IW 4.6%. Against IW, paired:
+  D +7.5 SE, E -2.2, F -3.3, C3 -3.7. Post-hoc and unconfirmed on fresh seeds; they do not change
+  the recommendation.
 
 ## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
