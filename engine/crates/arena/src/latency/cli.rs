@@ -169,7 +169,10 @@ fn cmd_run(
     if let Some(p) = o.get("ms-out") {
         let ms: Vec<_> = measured
             .iter()
-            .map(|m| json!({"id": m.id, "ms": m.ms, "source": m.source, "cpu_s": m.cpu_s}))
+            .map(|m| {
+                json!({"id": m.id, "ms": m.ms, "source": m.source, "cpu_s": m.cpu_s,
+                       "street": m.street, "players_in": m.players_in})
+            })
             .collect();
         std::fs::write(p, serde_json::to_string(&ms).unwrap()).map_err(|e| e.to_string())?;
     }

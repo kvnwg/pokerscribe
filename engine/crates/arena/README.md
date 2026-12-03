@@ -526,12 +526,14 @@ $0 (2 Dec 2026); nothing in it has run on the reference machine yet (that needs 
   slowest decisions of a timing run as the `hard` set.
 - `latency::run_set` and `summarize`: the clock covers only the decision, from the complete
   state handed over to the action back; loading the agent is timed apart as initialization.
-  The report gives, overall and by set, street and pot type (two-player or multiway): sample
+  The report gives, overall and by set, street, pot type (two-player or multiway) and street
+  and pot type together (`street:flop/pot:multiway`, a search agent's budgets being set so): sample
   size, median, p95, p99 and maximum (nearest rank), deadline violations, fallbacks by cause,
   CPU utilization (process CPU time over wall time times `--threads`), page faults; resident
   memory after initialization and at the end, peak resident memory; and under a cgroup its
   memory events (`oom`, `oom_kill`, `max`, `high`) and reclaim counters (`pgscan`, `pgsteal`,
-  `pgmajfault`, `workingset_refault*`) between the start and the end, v2 or v1.
+  `pgmajfault`, `workingset_refault*`) between the start and the end, v2 or v1. `--ms-out`
+  saves every decision's time, source, CPU seconds, street and players in the hand.
 
 ```bash
 cargo build --release -p arena --bin latency
