@@ -243,8 +243,9 @@ def run_trainer(binary: str, config: str, directory: str, out: str, *, resume: b
     done = False
     with open(out, "a") as log:
         while not done:
+            wait = poll if signal_at is None or signalled else max(0.0, min(poll, signal_at - time.time()))
             try:
-                item = lines.get(timeout=poll)
+                item = lines.get(timeout=wait)
             except queue.Empty:
                 item = ""
             rss, _ = proc_memory(p.pid)

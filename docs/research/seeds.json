@@ -146,6 +146,14 @@
       "date": "2026-12-02"
     },
     {
+      "name": "s1b-free-check",
+      "milestone": "S1b",
+      "seeds": [1302301, 1302400],
+      "use": "S1b's free check, its second half (ROADMAP section 8): the smoke test's lab blueprint against the current best at lab scale (the seven tuning tables, LBR6-wide-T, an arena among five B0 and among five of the lab baseline, off-tree and limp shares, limps and the wider menu each left out). Not run yet: it waits for Kevin's limp choice and the pruning mode. The smoke test's own training uses the training seed (1), not these.",
+      "registered_in": "docs/research/runs/s0/smoke/PREREG.md",
+      "date": "2026-12-03"
+    },
+    {
       "name": "roadmap-s1b-reported",
       "milestone": "S1b",
       "seeds": [1302501, 1302600],
