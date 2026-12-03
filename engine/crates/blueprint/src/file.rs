@@ -29,11 +29,13 @@ use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 
 use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
-use cfr::{Game, Mccfr};
+use cfr::{DenseGroup, DenseLayout, Game, Mccfr};
+use memmap2::Advice;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
+use crate::probs::{map_file, open_uncached, Load, Probs};
 use crate::spec::{describe_menu, describe_table_menus, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
@@ -198,6 +200,11 @@ pub trait FileGame: Game {
     fn game_info(&self) -> GameInfo;
     /// Where each decision point's block starts.
     fn layout(&self) -> Layout;
+    /// Pluribus's memory layout for training ([`crate::dense`]): a group per decision point,
+    /// a member per bucket, strategy sums kept everywhere. `None` where a game has none.
+    fn dense_layout(&self) -> Option<DenseLayout> {
+        None
+    }
 }
 
 impl<B: Bucketer> FileGame for AbstractGame<B> {
@@ -215,6 +222,19 @@ impl<B: Bucketer> FileGame for TableGame<B> {
     }
     fn layout(&self) -> Layout {
         Layout::of_table(self)
+    }
+    fn dense_layout(&self) -> Option<DenseLayout> {
+        let tree = self.tree();
+        let buckets = self.buckets();
+        Some(DenseLayout::new((0..tree.len() as u32).map(|id| {
+            let node = tree.node(id);
+            DenseGroup {
+                sets: buckets[node.street.index()],
+                actions: node.num_actions(),
+                player: node.player as usize,
+                average: true,
+            }
+        })))
     }
 }
 
@@ -247,6 +267,13 @@ pub struct Header {
     /// before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub post: Option<crate::post::PostProcess>,
+    /// Files of the dense layout's first version only (the snapshot mean, dropped on 2 Dec
+    /// 2026, [`crate::spec::DenseSettings`]): after the flop such a file held the average of
+    /// the snapshots of the current strategy taken at these iterations, or the current
+    /// strategy at `iterations` when the list is empty. Read so those files load; never
+    /// written, so every file holds the average everywhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshots: Option<Vec<u64>>,
 }
 
 /// Where each decision point's block starts.
@@ -449,7 +476,9 @@ pub struct Export {
 
 impl StrategyFile {
     /// The average strategy of a trained solver. Information sets that have regrets but
-    /// no strategy sums get their current strategy (regret matching) instead.
+    /// no strategy sums get their current strategy (regret matching) instead (sets reached
+    /// only while their own player was traversing). With Pluribus's memory layout
+    /// ([`crate::dense`]) the solver keeps the same numbers, so the file is the same.
     ///
     /// The solver is read one information set at a time (`Mccfr::for_each_set_in`, its parts
     /// on every core), so this needs the file and the weights on top of the solver's own
@@ -511,12 +540,12 @@ impl StrategyFile {
                              dense layout needs buckets numbered from 0",
                             layout.street(node)
                         );
-                        assert_eq!(sums.len(), layout.actions(node));
+                        assert!(sums.is_empty() || sums.len() == layout.actions(node));
                         let weight: f64 = sums.iter().sum();
                         weights[(first[node as usize] + bucket) as usize]
                             .store(weight.to_bits(), Ordering::Relaxed);
                         out.clear();
-                        out.resize(sums.len(), 0u16);
+                        out.resize(regrets.len(), 0u16);
                         if weight > 0.0 {
                             quantize(sums, &mut out);
                         } else {
@@ -552,6 +581,7 @@ impl StrategyFile {
             iterations: cfr::Solver::iterations(solver),
             train_seconds,
             post: None,
+            snapshots: None,
         };
         Export {
             file: StrategyFile { header, probs },
@@ -632,73 +662,37 @@ impl StrategyFile {
     /// and no copy of the file. A file is refused for the same reasons, in the same order,
     /// as by [`StrategyFile::from_bytes`].
     pub fn load(path: &Path) -> io::Result<StrategyFile> {
-        let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
-        let mut f = fs::File::open(path)?;
-        let len = f.metadata()?.len();
-        let mut start = [0u8; 16];
-        if len < 24 || f.read_exact(&mut start).is_err() || &start[..8] != MAGIC {
-            return Err(bad("not a blueprint strategy file".into()));
-        }
-        let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
-        if version != FORMAT_VERSION {
-            return Err(bad(format!(
-                "strategy file format {version}, this code reads {FORMAT_VERSION}"
-            )));
-        }
-        let body = len - 8;
-        let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as u64;
-        let mut hash = Xxh64::new(0);
-        hash.update(&start);
-        let mut input = BufReader::with_capacity(1 << 20, f);
-        let mut buf = vec![0u8; 2 * CHUNK];
-        // Reads `n` bytes of the body, hashing them and handing each piece to `take`.
-        let mut read = |n: u64, take: &mut dyn FnMut(&[u8])| -> io::Result<()> {
-            let mut left = n;
-            while left > 0 {
-                let k = left.min(buf.len() as u64) as usize;
-                input.read_exact(&mut buf[..k])?;
-                hash.update(&buf[..k]);
-                take(&buf[..k]);
-                left -= k as u64;
-            }
-            Ok(())
-        };
-        let (mut header, mut probs) = (Vec::new(), Vec::new());
-        let fits = 16 + h <= body;
-        if fits {
-            let data = body - 16 - h;
-            read(h, &mut |b| header.extend_from_slice(b))?;
-            if data.is_multiple_of(2) {
-                probs.reserve_exact((data / 2) as usize);
-                // Pieces are an even number of bytes (the buffer's size) until the last.
-                read(data, &mut |b| {
-                    probs.extend(b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])))
-                })?;
-            } else {
-                read(data, &mut |_| {})?;
-            }
-        } else {
-            read(body - 16, &mut |_| {})?;
-        }
-        let mut tail = [0u8; 8];
-        input.read_exact(&mut tail)?;
-        let read_data = body.saturating_sub(16 + h);
-        if hash.finish() != u64::from_le_bytes(tail) {
-            return Err(bad(
-                "the strategy file's checksum doesn't match: it is damaged".into(),
-            ));
-        }
-        if !fits {
-            return Err(bad("the header runs past the end of the file".into()));
-        }
-        let header: Header = serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))?;
-        if read_data != 2 * header.slots {
-            return Err(bad(format!(
-                "{read_data} bytes of probabilities, the header says {} slots",
-                header.slots
-            )));
-        }
+        let f = fs::File::open(path)?;
+        let (header, probs, _) = read_checked(&f, true)?;
         Ok(StrategyFile { header, probs })
+    }
+
+    /// Opens a file to play, read into memory ([`Load::Read`], as [`StrategyFile::load`])
+    /// or memory-mapped ([`Load::Map`]). A mapped file is checked as a loaded one is, for
+    /// the same reasons in the same order (its bytes are read once for the checksum, without
+    /// keeping them), and then its probabilities are read from the mapping as decisions
+    /// need them: the same numbers, bit for bit.
+    pub fn open(path: &Path, load: Load) -> io::Result<OpenFile> {
+        match load {
+            Load::Read => Ok(StrategyFile::load(path)?.into()),
+            Load::Map => {
+                let checked = open_uncached(path)?;
+                let (header, _, start) = read_checked(&checked, false)?;
+                let file = fs::File::open(path)?;
+                same_file(&checked, &file)?;
+                // A decision reads one block: reading ahead would only bring in pages no
+                // decision asked for.
+                let map = map_file(&file, Advice::Random)?;
+                if map.len() as u64 != start + 2 * header.slots + 8 {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "the strategy file changed while it was checked",
+                    ));
+                }
+                let probs = Probs::mapped(map, start as usize, header.slots as usize);
+                Ok(OpenFile { header, probs })
+            }
+        }
     }
 
     pub fn from_bytes(bytes: &[u8]) -> io::Result<StrategyFile> {
@@ -743,22 +737,7 @@ impl StrategyFile {
 
     /// Checks the strategy is for `game`: same seats, chips, betting tree and buckets.
     pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
-        let want = game.game_info();
-        if self.header.game != want {
-            return Err(format!(
-                "the strategy is for another game: file {:?}, game {:?}",
-                self.header.game, want
-            ));
-        }
-        let layout = game.layout();
-        if layout.slots != self.probs.len() as u64 {
-            return Err(format!(
-                "{} probabilities for a game with {} slots",
-                self.probs.len(),
-                layout.slots
-            ));
-        }
-        Ok(layout)
+        check_layout(&self.header, self.probs.len() as u64, game)
     }
 
     /// How much the strategy moved from `before`, the same game's earlier strategy: the
@@ -812,6 +791,143 @@ impl StrategyFile {
             0.0
         }
     }
+}
+
+/// A strategy file opened to play ([`StrategyFile::open`]): its header, and its
+/// probabilities in memory or mapped from the file.
+#[derive(Debug)]
+pub struct OpenFile {
+    pub header: Header,
+    pub probs: Probs,
+}
+
+impl From<StrategyFile> for OpenFile {
+    fn from(file: StrategyFile) -> OpenFile {
+        OpenFile {
+            header: file.header,
+            probs: file.probs.into(),
+        }
+    }
+}
+
+impl OpenFile {
+    /// Checks the strategy is for `game`, as [`StrategyFile::check_game`].
+    pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
+        check_layout(&self.header, self.probs.len() as u64, game)
+    }
+}
+
+/// Checks a strategy of `slots` probabilities with `header` is for `game`.
+fn check_layout<G: FileGame>(header: &Header, slots: u64, game: &G) -> Result<Layout, String> {
+    let want = game.game_info();
+    if header.game != want {
+        return Err(format!(
+            "the strategy is for another game: file {:?}, game {:?}",
+            header.game, want
+        ));
+    }
+    let layout = game.layout();
+    if layout.slots != slots {
+        return Err(format!(
+            "{} probabilities for a game with {} slots",
+            slots, layout.slots
+        ));
+    }
+    Ok(layout)
+}
+
+/// Fails unless `a` and `b` are the same file (Unix: the same device and inode), so a file
+/// checked through one and mapped through the other is one file.
+fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let (x, y) = (a.metadata()?, b.metadata()?);
+        if (x.dev(), x.ino(), x.len()) != (y.dev(), y.ino(), y.len()) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "the strategy file changed while it was checked",
+            ));
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = (a, b);
+    Ok(())
+}
+
+/// Reads a strategy file through `f` and checks it whole: magic, version, length, checksum,
+/// header, then the number of probabilities against the header, refusing a file for the
+/// same reasons in the same order as [`StrategyFile::from_bytes`]. It streams, keeping the
+/// probabilities (decoded as they are read) only when `keep`. Returns the header, the
+/// probabilities (empty unless kept) and the byte where they start in the file.
+fn read_checked(f: &fs::File, keep: bool) -> io::Result<(Header, Vec<u16>, u64)> {
+    let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
+    let len = f.metadata()?.len();
+    let mut start = [0u8; 16];
+    let mut first = f;
+    if len < 24 || first.read_exact(&mut start).is_err() || &start[..8] != MAGIC {
+        return Err(bad("not a blueprint strategy file".into()));
+    }
+    let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
+    if version != FORMAT_VERSION {
+        return Err(bad(format!(
+            "strategy file format {version}, this code reads {FORMAT_VERSION}"
+        )));
+    }
+    let body = len - 8;
+    let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as u64;
+    let mut hash = Xxh64::new(0);
+    hash.update(&start);
+    let mut input = BufReader::with_capacity(1 << 20, f);
+    let mut buf = vec![0u8; 2 * CHUNK];
+    // Reads `n` bytes of the body, hashing them and handing each piece to `take`.
+    let mut read = |n: u64, take: &mut dyn FnMut(&[u8])| -> io::Result<()> {
+        let mut left = n;
+        while left > 0 {
+            let k = left.min(buf.len() as u64) as usize;
+            input.read_exact(&mut buf[..k])?;
+            hash.update(&buf[..k]);
+            take(&buf[..k]);
+            left -= k as u64;
+        }
+        Ok(())
+    };
+    let (mut header, mut probs) = (Vec::new(), Vec::new());
+    let fits = 16 + h <= body;
+    if fits {
+        let data = body - 16 - h;
+        read(h, &mut |b| header.extend_from_slice(b))?;
+        if keep && data.is_multiple_of(2) {
+            probs.reserve_exact((data / 2) as usize);
+            // Pieces are an even number of bytes (the buffer's size) until the last.
+            read(data, &mut |b| {
+                probs.extend(b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])))
+            })?;
+        } else {
+            read(data, &mut |_| {})?;
+        }
+    } else {
+        read(body - 16, &mut |_| {})?;
+    }
+    let mut tail = [0u8; 8];
+    input.read_exact(&mut tail)?;
+    let read_data = body.saturating_sub(16 + h);
+    if hash.finish() != u64::from_le_bytes(tail) {
+        return Err(bad(
+            "the strategy file's checksum doesn't match: it is damaged".into(),
+        ));
+    }
+    if !fits {
+        return Err(bad("the header runs past the end of the file".into()));
+    }
+    let header: Header = serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))?;
+    if read_data != 2 * header.slots {
+        return Err(bad(format!(
+            "{read_data} bytes of probabilities, the header says {} slots",
+            header.slots
+        )));
+    }
+    Ok((header, probs, 16 + h))
 }
 
 #[cfg(test)]

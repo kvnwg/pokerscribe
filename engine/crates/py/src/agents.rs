@@ -10,7 +10,8 @@
 //! [`rust_agent`] is the list Python chooses from. To let Python play a new agent, add one
 //! line to it. The blueprint is named by its strategy file: `blueprint:<file>`
 //! ([`blueprint_agent`]), and so is the search agent on top of it: `search:<file>`
-//! ([`search_agent`]).
+//! ([`search_agent`]); a table file with the preflop search of pots of two is
+//! `pfsearch:<file>` ([`pfsearch_agent`]).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -58,6 +59,9 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
     if let Some(made) = search_agent(name, 0) {
         return made.ok();
     }
+    if let Some(made) = pfsearch_agent(name, 0) {
+        return made.ok();
+    }
     Some(match name {
         "lbr-fold" => answering_strategy_agent(name, AlwaysFold),
         "lbr-call" => answering_strategy_agent(name, AlwaysCall),
@@ -77,8 +81,10 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
 /// (engine/crates/blueprint), with the bucket tables it was trained with (the directory
 /// the file records), played through [`answering_strategy_agent`]. `blueprint:<file>?tables=<dir>`
 /// loads the tables from `dir` instead, for a file trained on another machine; they must
-/// still be the same tables (the file's checksums are checked). `None` for any other
-/// name; an error when the file or its tables can't be loaded. Play it at the stacks and
+/// still be the same tables (the file's checksums are checked). `?map=1` (after the tables:
+/// `&map=1`) memory-maps the strategy file instead of reading it, and `&read=<rules>` (before
+/// `map`) plays a table file with `blueprint::ReadRules` ([`split_options`]). `None` for any
+/// other name; an error when the file or its tables can't be loaded. Play it at the stacks and
 /// blinds it was trained for (`blueprint info <file>` shows them).
 ///
 /// A table strategy file (Phase 8, a header with a table spec) plays as a
@@ -88,7 +94,10 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
 /// another ante, is refused ([`trained_ante`]).
 pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("blueprint:")?;
-    let (path, tables) = split_tables(rest);
+    let (path, tables, load, read) = match split_options(rest) {
+        Ok(x) => x,
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
     let path = Path::new(path);
     let table = match blueprint::TableBlueprint::spec_of(path) {
         Ok(spec) => spec.is_some(),
@@ -97,12 +106,15 @@ pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>>
     if let Err(e) = trained_ante(name, path).and_then(|trained| check_ante(name, trained, ante)) {
         return Some(Err(e));
     }
+    if !table && read != blueprint::ReadRules::default() {
+        return Some(Err(format!("{name}: read= is for table strategy files")));
+    }
     Some(if table {
-        blueprint::TableBlueprint::load(path, tables)
-            .map(|b| answering_strategy_agent(name, b))
+        blueprint::TableBlueprint::open(path, tables, load)
+            .map(|b| answering_strategy_agent(name, b.with_read_rules(read)))
             .map_err(|e| format!("{name}: {e}"))
     } else {
-        blueprint::Blueprint::load(path, tables)
+        blueprint::Blueprint::open(path, tables, load)
             .map(|b| answering_strategy_agent(name, b))
             .map_err(|e| format!("{name}: {e}"))
     })
@@ -112,20 +124,63 @@ pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>>
 /// on the blueprint in that strategy file, with the leaf tables `<file>.leaf` when they are
 /// there (`search leaf --strategy <file>` builds them; without them the flop's leaves are
 /// checked down), and the search crate's default settings. `search:<file>?tables=<dir>`
-/// loads the bucket tables from `dir`, as for the blueprint. `None` for any other name; an
+/// loads the bucket tables from `dir`, as for the blueprint, and `?map=1` (or `&map=1`)
+/// memory-maps the strategy file and the leaf tables. `None` for any other name; an
 /// error when the file, its bucket tables or its leaf tables can't be loaded. Like the
 /// blueprint, play it at the stacks and blinds it was trained for, without a rake and at
 /// the ante it was trained with (`ante`, the table's, is checked as for the blueprint).
 pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("search:")?;
-    let (path, tables) = split_tables(rest);
+    let (path, tables, load) = match split_options(rest) {
+        Ok((_, _, _, read)) if read != blueprint::ReadRules::default() => {
+            return Some(Err(format!("{name}: read= is for blueprint agents")))
+        }
+        Ok((path, tables, load, _)) => (path, tables, load),
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
     if let Err(e) =
         trained_ante(name, Path::new(path)).and_then(|trained| check_ante(name, trained, ante))
     {
         return Some(Err(e));
     }
     Some(
-        search::SearchAgent::load_with(Path::new(path), tables, search::Settings::default())
+        search::SearchAgent::open(Path::new(path), tables, search::Settings::default(), load)
+            .map(|s| strategy_agent(name, s))
+            .map_err(|e| format!("{name}: {e}")),
+    )
+}
+
+/// The agent a name `pfsearch:<file>` asks for: a table strategy file (Phase 8) played as
+/// its blueprint, with the preflop search of pots of two on (ROADMAP 4.1 item 2c,
+/// `search::table_preflop`, its default settings: Pluribus's rule of one big blind). It
+/// needs the file's preflop leaf tables, `<file>.pfleaf` (`search leaf --start flop
+/// --strategy <file>`). The options are the blueprint's: `?tables=<dir>`, `&read=<rules>`
+/// (the blueprint's reading, `blueprint::ReadRules`) and `&map=1` ([`split_options`]). A
+/// heads-up file is refused: its preflop search is the search agent's preflop option. It
+/// is played through [`strategy_agent`], as the search agent is. `None` for any other name;
+/// an error when the file, its tables or its preflop leaf tables can't be loaded.
+pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("pfsearch:")?;
+    let (path, tables, load, read) = match split_options(rest) {
+        Ok(x) => x,
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    };
+    let path = Path::new(path);
+    match blueprint::TableBlueprint::spec_of(path) {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            return Some(Err(format!(
+                "{name}: pfsearch: is for table strategy files"
+            )))
+        }
+        Err(e) => return Some(Err(format!("{name}: {e}"))),
+    }
+    if let Err(e) = trained_ante(name, path).and_then(|trained| check_ante(name, trained, ante)) {
+        return Some(Err(e));
+    }
+    let settings = search::table_preflop::TablePreflopSettings::default();
+    Some(
+        search::table_preflop::TablePreflop::open(path, tables, read, Some(settings), load)
             .map(|s| strategy_agent(name, s))
             .map_err(|e| format!("{name}: {e}")),
     )
@@ -167,6 +222,30 @@ pub(crate) fn split_tables(rest: &str) -> (&str, Option<&Path>) {
         Some((path, tables)) => (path, Some(Path::new(tables))),
         None => (rest, None),
     }
+}
+
+/// `<file>[?tables=<dir>][?read=<rules>][?map=1]` (each option after the first with `&`
+/// instead of `?`, in this order: `<file>?tables=<dir>&read=never-all-in&map=1`) as the file,
+/// the tables' directory, how the files are opened and the blueprint's read rules: `map=1`
+/// (or `map=on`) memory-maps the strategy file and the leaf tables rather than reading them
+/// into memory (`blueprint::Load`; the same play, bit for bit, in a fraction of the memory),
+/// `map=0` (or `map=off`, the default) reads them; another `map=` value is an error. `read=`
+/// is `blueprint::ReadRules` (ROADMAP 4.1 item 2), the default without it.
+pub(crate) fn split_options(
+    rest: &str,
+) -> Result<(&str, Option<&Path>, blueprint::Load, blueprint::ReadRules), String> {
+    let (rest, load) = match rest.rsplit_once(['?', '&']) {
+        Some((head, last)) => match last.strip_prefix("map=") {
+            Some("1" | "on") => (head, blueprint::Load::Map),
+            Some("0" | "off") => (head, blueprint::Load::Read),
+            Some(other) => return Err(format!("map={other}: map=1 or map=0")),
+            None => (rest, blueprint::Load::Read),
+        },
+        None => (rest, blueprint::Load::Read),
+    };
+    let (rest, read) = blueprint::ReadRules::split(rest)?;
+    let (path, tables) = split_tables(rest);
+    Ok((path, tables, load, read))
 }
 
 /// An agent that plays a [`Strategy`]: at each decision it asks the strategy for its action

@@ -1,0 +1,129 @@
+arena A            x  -0.50 ± 0.40 (sd 255), x - 2.5 SE  -1.51, AIVAT  -0.22 ± 0.28, deals 400000
+arena C-repeat     x  -0.16 ± 0.41 (sd 259), x - 2.5 SE  -1.18, AIVAT  +0.15 ± 0.28, deals 400000
+arena C            x  +0.44 ± 0.41 (sd 259), x - 2.5 SE  -0.59, AIVAT  +0.42 ± 0.28, deals 400000
+arena var-all      x  -0.01 ± 0.59 (sd 263), x - 2.5 SE  -1.48, AIVAT  -0.82 ± 0.39, deals 200000
+arena var-cur      x  +1.17 ± 0.62 (sd 275), x - 2.5 SE  -0.37, AIVAT  +0.86 ± 0.44, deals 200000
+arena var-f18e2    x  +0.41 ± 0.58 (sd 260), x - 2.5 SE  -1.04, AIVAT  -0.03 ± 0.40, deals 200000
+arena var-f32e2    x  +0.71 ± 0.58 (sd 261), x - 2.5 SE  -0.75, AIVAT  +0.34 ± 0.40, deals 200000
+arena var-f32e8    x  +0.71 ± 0.59 (sd 264), x - 2.5 SE  -0.76, AIVAT  +0.44 ± 0.40, deals 200000
+arena var-f4e4     x  +0.24 ± 0.59 (sd 263), x - 2.5 SE  -1.23, AIVAT  -0.52 ± 0.40, deals 200000
+arena var-f8e8     x  -0.08 ± 0.59 (sd 264), x - 2.5 SE  -1.55, AIVAT  -0.39 ± 0.40, deals 200000
+lbr6 A minus I, seed 1301905          A6  -0.52 ± 2.46 (z -0.21); all-in equity  +0.19 ± 3.10
+lbr6 A minus C, seed 1301905          A6  -4.52 ± 2.60 (z -1.74); all-in equity  -1.07 ± 3.16
+lbr6 A minus I, seed 1301906          A6  +1.67 ± 2.46 (z +0.68); all-in equity  +2.46 ± 3.05
+lbr6 A minus C, seed 1301906          A6  -4.36 ± 2.52 (z -1.73); all-in equity  -3.80 ± 3.12
+lbr6 C minus I, seed 1301905          A6  +3.99 ± 2.53 (z +1.58); all-in equity  +1.25 ± 3.22
+lbr6 C minus A, seed 1301905          A6  +4.52 ± 2.60 (z +1.74); all-in equity  +1.07 ± 3.16
+lbr6 C minus I, seed 1301906          A6  +6.03 ± 2.57 (z +2.35); all-in equity  +6.26 ± 3.14
+lbr6 C minus A, seed 1301906          A6  +4.36 ± 2.52 (z +1.73); all-in equity  +3.80 ± 3.12
+lbr6 I minus A, seed 1301905          A6  +0.52 ± 2.46 (z +0.21); all-in equity  -0.19 ± 3.10
+lbr6 I minus C, seed 1301905          A6  -3.99 ± 2.53 (z -1.58); all-in equity  -1.25 ± 3.22
+lbr6 I minus A, seed 1301906          A6  -1.67 ± 2.46 (z -0.68); all-in equity  -2.46 ± 3.05
+lbr6 I minus C, seed 1301906          A6  -6.03 ± 2.57 (z -2.35); all-in equity  -6.26 ± 3.14
+lbr6 var-all minus I, seed 1301905    A6  -0.30 ± 2.49 (z -0.12); all-in equity  -4.00 ± 3.18
+lbr6 var-all minus A, seed 1301905    A6  +0.22 ± 2.54 (z +0.09); all-in equity  -4.19 ± 3.11
+lbr6 var-all minus C, seed 1301905    A6  -4.29 ± 1.60 (z -2.68); all-in equity  -5.26 ± 1.88
+lbr6 var-all minus I, seed 1301906    A6  +1.04 ± 2.57 (z +0.41); all-in equity  +1.09 ± 3.16
+lbr6 var-all minus A, seed 1301906    A6  -0.63 ± 2.50 (z -0.25); all-in equity  -1.38 ± 3.13
+lbr6 var-all minus C, seed 1301906    A6  -4.99 ± 1.52 (z -3.28); all-in equity  -5.18 ± 1.76
+lbr6 var-cur minus I, seed 1301905    A6 +33.62 ± 2.66 (z +12.62); all-in equity +34.28 ± 3.27
+lbr6 var-cur minus A, seed 1301905    A6 +34.14 ± 2.69 (z +12.70); all-in equity +34.10 ± 3.20
+lbr6 var-cur minus C, seed 1301905    A6 +29.63 ± 2.13 (z +13.90); all-in equity +33.03 ± 2.45
+lbr6 var-f18e2 minus I, seed 1301905  A6  +3.93 ± 2.51 (z +1.56); all-in equity  +0.26 ± 3.19
+lbr6 var-f18e2 minus A, seed 1301905  A6  +4.46 ± 2.57 (z +1.73); all-in equity  +0.08 ± 3.14
+lbr6 var-f18e2 minus C, seed 1301905  A6  -0.06 ± 1.24 (z -0.05); all-in equity  -0.99 ± 1.46
+lbr6 var-f32e2 minus I, seed 1301905  A6  +6.03 ± 2.51 (z +2.40); all-in equity  +2.87 ± 3.18
+lbr6 var-f32e2 minus A, seed 1301905  A6  +6.55 ± 2.57 (z +2.55); all-in equity  +2.68 ± 3.15
+lbr6 var-f32e2 minus C, seed 1301905  A6  +2.03 ± 1.50 (z +1.36); all-in equity  +1.61 ± 1.75
+lbr6 var-f32e8 minus I, seed 1301905  A6  +9.09 ± 2.55 (z +3.56); all-in equity  +8.92 ± 3.23
+lbr6 var-f32e8 minus A, seed 1301905  A6  +9.62 ± 2.61 (z +3.68); all-in equity  +8.74 ± 3.17
+lbr6 var-f32e8 minus C, seed 1301905  A6  +5.10 ± 1.68 (z +3.03); all-in equity  +7.67 ± 1.88
+lbr6 var-f4e4 minus I, seed 1301905   A6  +1.10 ± 2.53 (z +0.44); all-in equity  -1.77 ± 3.20
+lbr6 var-f4e4 minus A, seed 1301905   A6  +1.63 ± 2.56 (z +0.64); all-in equity  -1.95 ± 3.09
+lbr6 var-f4e4 minus C, seed 1301905   A6  -2.89 ± 1.45 (z -1.99); all-in equity  -3.02 ± 1.72
+lbr6 var-f4e4 minus I, seed 1301906   A6  +2.29 ± 2.57 (z +0.89); all-in equity  +2.56 ± 3.15
+lbr6 var-f4e4 minus A, seed 1301906   A6  +0.61 ± 2.53 (z +0.24); all-in equity  +0.10 ± 3.16
+lbr6 var-f4e4 minus C, seed 1301906   A6  -3.75 ± 1.36 (z -2.76); all-in equity  -3.70 ± 1.58
+lbr6 var-f4e4u minus I, seed 1301905  A6  +1.14 ± 2.53 (z +0.45); all-in equity  -1.88 ± 3.20
+lbr6 var-f4e4u minus A, seed 1301905  A6  +1.66 ± 2.56 (z +0.65); all-in equity  -2.07 ± 3.10
+lbr6 var-f4e4u minus C, seed 1301905  A6  -2.86 ± 1.45 (z -1.97); all-in equity  -3.14 ± 1.72
+lbr6 var-f4e4u minus I, seed 1301906  A6  +2.24 ± 2.57 (z +0.87); all-in equity  +2.55 ± 3.15
+lbr6 var-f4e4u minus A, seed 1301906  A6  +0.57 ± 2.54 (z +0.23); all-in equity  +0.09 ± 3.16
+lbr6 var-f4e4u minus C, seed 1301906  A6  -3.79 ± 1.36 (z -2.78); all-in equity  -3.71 ± 1.59
+lbr6 var-f8e8 minus I, seed 1301905   A6  +4.67 ± 2.57 (z +1.81); all-in equity  +2.52 ± 3.22
+lbr6 var-f8e8 minus A, seed 1301905   A6  +5.19 ± 2.62 (z +1.98); all-in equity  +2.33 ± 3.13
+lbr6 var-f8e8 minus C, seed 1301905   A6  +0.67 ± 1.66 (z +0.41); all-in equity  +1.26 ± 1.95
+lbr6 var-f8e8 minus I, seed 1301906   A6  +5.33 ± 2.63 (z +2.03); all-in equity  +5.02 ± 3.19
+lbr6 var-f8e8 minus A, seed 1301906   A6  +3.66 ± 2.55 (z +1.43); all-in equity  +2.55 ± 3.16
+lbr6 var-f8e8 minus C, seed 1301906   A6  -0.70 ± 1.59 (z -0.44); all-in equity  -1.24 ± 1.83
+lbr6 wide-T C minus I, seed 1301909   A6 +25.27 ± 9.89 (z +2.56); all-in equity +32.48 ± 13.16
+lbr6 wide-T I minus C, seed 1301909   A6 -25.27 ± 9.89 (z -2.56); all-in equity -32.48 ± 13.16
+lbr6 wide-T f4e4 minus I, seed 1301909 A6 +22.91 ± 9.96 (z +2.30); all-in equity +29.65 ± 13.14
+lbr6 wide-T f4e4 minus C, seed 1301909 A6  -2.35 ± 3.20 (z -0.74); all-in equity  -2.83 ± 3.71
+lbr6 var-f18e2 minus var-f32e2, seed 1301905 A6  -2.09 ± 1.32 (z -1.58); all-in equity  -2.60 ± 1.56
+lbr6 var-all minus var-f18e2, seed 1301905 A6  -4.23 ± 1.39 (z -3.04); all-in equity  -4.27 ± 1.65
+lbr6 var-f32e8 minus var-f32e2, seed 1301905 A6  +3.06 ± 1.56 (z +1.96); all-in equity  +6.06 ± 1.78
+lbr6 var-f4e4 minus var-f8e8, seed 1301905 A6  -3.56 ± 1.48 (z -2.40); all-in equity  -4.28 ± 1.74
+lbr6 var-f4e4 minus var-all, seed 1301905 A6  +1.40 ± 1.31 (z +1.07); all-in equity  +2.24 ± 1.52
+lbr6 pooled A minus C              A6  -4.44 ± 1.81 (z -2.45, sd 362)
+lbr6 pooled A minus I              A6  +0.57 ± 1.74 (z +0.33, sd 347)
+lbr6 pooled C minus A              A6  +4.44 ± 1.81 (z +2.45, sd 362)
+lbr6 pooled C minus I              A6  +5.01 ± 1.80 (z +2.78, sd 361)
+lbr6 pooled I minus A              A6  -0.57 ± 1.74 (z -0.33, sd 347)
+lbr6 pooled I minus C              A6  -5.01 ± 1.80 (z -2.78, sd 361)
+lbr6 pooled var-all minus A        A6  -0.20 ± 1.78 (z -0.11, sd 356)
+lbr6 pooled var-all minus C        A6  -4.64 ± 1.10 (z -4.20, sd 221)
+lbr6 pooled var-all minus I        A6  +0.37 ± 1.79 (z +0.21, sd 358)
+lbr6 pooled var-f4e4 minus A       A6  +1.12 ± 1.80 (z +0.62, sd 360)
+lbr6 pooled var-f4e4 minus C       A6  -3.32 ± 0.99 (z -3.34, sd 199)
+lbr6 pooled var-f4e4 minus I       A6  +1.70 ± 1.80 (z +0.94, sd 361)
+lbr6 pooled var-f4e4u minus A      A6  +1.12 ± 1.80 (z +0.62, sd 360)
+lbr6 pooled var-f4e4u minus C      A6  -3.32 ± 0.99 (z -3.34, sd 199)
+lbr6 pooled var-f4e4u minus I      A6  +1.69 ± 1.80 (z +0.94, sd 361)
+lbr6 pooled var-f8e8 minus A       A6  +4.42 ± 1.83 (z +2.42, sd 366)
+lbr6 pooled var-f8e8 minus C       A6  -0.01 ± 1.15 (z -0.01, sd 230)
+lbr6 pooled var-f8e8 minus I       A6  +5.00 ± 1.84 (z +2.72, sd 368)
+lbr6 fcpa6-A-1301905              A6  +35.20 ± 2.23; all-in equity  +35.93 ± 2.70
+lbr6 fcpa6-A-1301906              A6  +41.28 ± 2.26; all-in equity  +40.05 ± 2.66
+lbr6 fcpa6-C-1301905              A6  +39.72 ± 2.32; all-in equity  +37.00 ± 2.76
+lbr6 fcpa6-C-1301906              A6  +45.64 ± 2.28; all-in equity  +43.85 ± 2.71
+lbr6 fcpa6-I-1301905              A6  +35.73 ± 2.23; all-in equity  +35.75 ± 2.71
+lbr6 fcpa6-I-1301906              A6  +39.61 ± 2.27; all-in equity  +37.59 ± 2.68
+lbr6 fcpa6-var-all-1301905        A6  +35.43 ± 2.29; all-in equity  +31.74 ± 2.73
+lbr6 fcpa6-var-all-1301906        A6  +40.65 ± 2.28; all-in equity  +38.68 ± 2.74
+lbr6 fcpa6-var-cur-1301905        A6  +69.34 ± 2.32; all-in equity  +70.03 ± 2.63
+lbr6 fcpa6-var-f18e2-1301905      A6  +39.66 ± 2.29; all-in equity  +36.01 ± 2.73
+lbr6 fcpa6-var-f32e2-1301905      A6  +41.75 ± 2.27; all-in equity  +38.61 ± 2.70
+lbr6 fcpa6-var-f32e8-1301905      A6  +44.82 ± 2.32; all-in equity  +44.67 ± 2.73
+lbr6 fcpa6-var-f4e4-1301905       A6  +36.83 ± 2.32; all-in equity  +33.98 ± 2.75
+lbr6 fcpa6-var-f4e4-1301906       A6  +41.89 ± 2.31; all-in equity  +40.15 ± 2.75
+lbr6 fcpa6-var-f4e4u-1301905      A6  +36.86 ± 2.32; all-in equity  +33.86 ± 2.75
+lbr6 fcpa6-var-f4e4u-1301906      A6  +41.85 ± 2.31; all-in equity  +40.15 ± 2.75
+lbr6 fcpa6-var-f8e8-1301905       A6  +40.39 ± 2.35; all-in equity  +38.26 ± 2.73
+lbr6 fcpa6-var-f8e8-1301906       A6  +44.94 ± 2.30; all-in equity  +42.61 ± 2.72
+lbr6 widet-C-1301909              A6 +337.35 ± 11.44; all-in equity +341.89 ± 14.55
+lbr6 widet-I-1301909              A6 +312.08 ± 11.00; all-in equity +309.41 ± 14.31
+lbr6 widet-f4e4-1301909           A6 +335.00 ± 11.49; all-in equity +339.06 ± 14.52
+tables C fish247   replayed 6   +1.12 ± 5.38 (739 of 6000 differ)
+tables C lags      replayed 6   +3.88 ± 4.59 (557 of 6000 differ)
+tables C maniacs   replayed 6   -1.85 ± 8.52 (589 of 6000 differ)
+tables C mixed     replayed 6   +6.95 ± 6.05 (552 of 6000 differ)
+tables C nits      replayed 6   +2.87 ± 2.36 (514 of 6000 differ)
+tables C stations  replayed 6   +0.27 ± 10.32 (838 of 6000 differ)
+tables C tags      replayed 6   +1.85 ± 3.18 (551 of 6000 differ)
+tables C pooled  +2.15 ± 2.40 (z +0.90), x - 2.5 SE  -3.83, sd a hand 491
+tables f4e4 fish247   replayed 6   -0.26 ± 5.50 (732 of 6000 differ)
+tables f4e4 lags      replayed 6   +2.71 ± 4.62 (544 of 6000 differ)
+tables f4e4 maniacs   replayed 6   -0.93 ± 8.49 (593 of 6000 differ)
+tables f4e4 mixed     replayed 6   +9.89 ± 5.92 (553 of 6000 differ)
+tables f4e4 nits      replayed 6   +3.94 ± 2.38 (512 of 6000 differ)
+tables f4e4 stations  replayed 6   -4.04 ± 10.71 (810 of 6000 differ)
+tables f4e4 tags      replayed 6   +1.41 ± 3.18 (541 of 6000 differ)
+tables f4e4 pooled  +1.82 ± 2.43 (z +0.75), x - 2.5 SE  -4.25, sd a hand 498
+br6 A: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 12103380.939179096, "peak_resident_bytes": 2280464384, "prepare_seconds": 5.402832356, "response": "files/br6-A.bps", "response_bytes": 320796927, "seat": null, "seed": 1301907, "strategy": "/t
+br6 C: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 11112477.045648407, "peak_resident_bytes": 2254106624, "prepare_seconds": 4.681891035, "response": "files/br6-C.bps", "response_bytes": 320796987, "seat": null, "seed": 1301907, "strategy": "/t
+br6 I: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 10364245.903920086, "peak_resident_bytes": 2275995648, "prepare_seconds": 4.492881206, "response": "files/br6-I.bps", "response_bytes": 320796927, "seat": null, "seed": 1301907, "strategy": "/t
+br6 all: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 12306956.291794373, "peak_resident_bytes": 2279632896, "prepare_seconds": 3.875223957, "response": "files/br6-all.bps", "response_bytes": 320796987, "seat": null, "seed": 1301907, "strategy": "
+br6 cur: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 15988084.138969133, "peak_resident_bytes": 1997824000, "prepare_seconds": 4.375867663, "response": "files/br6-cur.bps", "response_bytes": 320796986, "seat": null, "seed": 1301907, "strategy": "
+br6 f4e4: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 9435170.567782918, "peak_resident_bytes": 2280337408, "prepare_seconds": 4.26760863, "response": "files/br6-f4e4.bps", "response_bytes": 320796987, "seat": null, "seed": 1301907, "strategy": "/
+br6 f4e4u: {"command": "respond", "info_sets": 75470624, "iterations": 256000000, "linear": null, "nodes_per_second": 10431107.71159415, "peak_resident_bytes": 2284007424, "prepare_seconds": 4.146738378, "response": "files/br6-f4e4u.bps", "response_bytes": 320796987, "seat": null, "seed": 1301907, "strategy": 

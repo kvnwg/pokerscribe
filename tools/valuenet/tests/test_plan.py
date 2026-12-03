@@ -1,7 +1,9 @@
 """docs/research/runs/phase9/phase9.json against the plan it registers (README.md in the same
 folder): section 10's seeds row by row, section 1's sizes, and the counts, targets, bounds and
 rules of sections 2, 5, 6 and 7, read from the README's own text. If either file changes alone,
-this fails."""
+this fails. Section 12 (the quality safeguards for Stages 2 and 3, not in phase9.json until
+Stage 1 is read): its seeds are new, and its free versions and O5 meet only the tuning tables and
+the arena's own bots."""
 from __future__ import annotations
 
 import json
@@ -250,3 +252,60 @@ def test_sections_6_and_7_caps_and_rules_are_the_plans(plan, readme):
         r["count"] for r in d["random"] if r.get("solve", True))
     deals = sum(h["deals"] for h in d["harvest"] if h["set"] == "train")
     assert f"harvest {n(deals)} deals" in text6 and f"{n(solves)} solves" in text6
+
+
+def test_section_12_seeds_are_new_and_its_opponents_are_tuning_ones(readme):
+    """Section 12's seeds are none of section 10's, O5's and O6's are one an opponent, and rule
+    2's free versions and O5 name only tuning tables (never the held-out ones, which only the
+    held-out option names) and bots the arena has."""
+    from tools import simulate
+
+    s12 = section(readme, 12)
+    rows = table(s12[s12.index("**Seeds**"):])
+    ours = {}
+    for cells in rows:
+        assert len(cells) == 2, cells
+        ours[cells[1]] = seeds_in(cells[0])
+    registered = {s for cells in table(section(readme, 10)) for s in seeds_in(cells[0])}
+    every = [s for seeds in ours.values() for s in seeds]
+    assert len(every) == len(set(every)), "a seed used twice in section 12"
+    assert not set(every) & registered, sorted(set(every) & registered)
+
+    # O5 and O6: twelve opponents, opponent k on base + k.
+    o5 = s12[s12.index("- **O5 (Stage 2), after O2.**"):]
+    o5 = o5[:o5.index("\n- **")]
+    names = re.findall(r"`([a-z0-9-]+)`", o5)
+    with open(os.path.join(REPO, "engine", "crates", "arena", "src", "bots.rs"), encoding="utf-8") as f:
+        builtin = re.findall(r'"([a-z-]+)"', re.search(r"pub const BUILTIN: \[&str; \d+\] = \[(.*?)\];",
+                                                       f.read(), re.S).group(1))
+    bots = [x for x in names if x in builtin]
+    assert "six one-style tuning tables" in flat(o5)               # `mixed` here is the arena's bot
+    assert bots == ["random", "minraise", "raise", "mixed", "tag"]
+    assert "4 times larger" in flat(o5)                            # the twelfth
+    assert "500 deals an opponent, opponent k on seed 9580 + k in that order (9581 to 9592)" in flat(o5)
+    assert ours["Stage 2: O5, opponent k on 9580 + k"] == chunk_seeds(9580, 6 + 5 + 1)
+    assert "opponent k on seed 9780 + k (9781 to 9792)" in flat(s12)
+    assert ours["Stage 3: O6, opponent k on 9780 + k"] == chunk_seeds(9780, 6 + 5 + 1)
+
+    # Rule 2's tables are tuning ones, and its bots are seeded one a bot.
+    rule2 = s12[s12.index("### Rule 2"):s12.index("### Rule 3")]
+    named = [x for x in re.findall(r"`([a-z0-9-]+)`", rule2) if x in simulate.TABLES]
+    assert named and set(named) <= set(simulate.TUNING_TABLES), named
+    step4 = rule2[rule2.index("4. **Bets off the menu**"):rule2.index("5. **O5's rehearsal**")]
+    free_bots = [x for x in re.findall(r"`([a-z0-9-]+)`", step4) if x in builtin]
+    assert free_bots == ["random", "minraise", "raise", "mixed", "tag"]
+    assert "bot k on seed 9561 + k (9562 to 9566" in flat(rule2)
+    assert ours["Stage 2's free version: the tuning tables; the arena's bots"] == [9561] + chunk_seeds(9561, 5)
+
+    # The held-out tables appear only in the held-out option.
+    option = s12[s12.index("- **Optional, for Kevin: a held-out reading.**"):]
+    option = option[:option.index("\n\n")]
+    rest = s12.replace(option, "")
+    held = [x for x in re.findall(r"`([a-z0-9-]+)`", rest) if x in simulate.HELD_OUT_TABLES]
+    assert not held, held
+    assert {"heldout", "regulars", "switchers", "wildcards"} == set(simulate.HELD_OUT_TABLES)
+    assert all(f"`{x}`" in option for x in simulate.HELD_OUT_TABLES)
+
+    # Section 6's estimates include O5 and O6.
+    text6 = flat(section(readme, 6))
+    assert "O5 (2 h, section 12)" in text6 and "O6 (2 h, section 12)" in text6

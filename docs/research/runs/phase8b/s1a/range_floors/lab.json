@@ -1,0 +1,2742 @@
+{
+  "bots": [
+    {
+      "bot": "random",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 1572,
+              "mean_weight_below": 0.4792976984166537,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1572,
+              "mean_weight_below": 0.48429132865560126,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1572,
+              "mean_weight_below": 0.49427858913349637,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1572,
+              "mean_weight_below": 0.4777695567970597,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 648,
+              "mean_weight_below": 0.4797407090313632,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 648,
+              "mean_weight_below": 0.48681818665636367,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 648,
+              "mean_weight_below": 0.5018421291313399,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 648,
+              "mean_weight_below": 0.4779968433683101,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 1017,
+              "mean_weight_below": 0.4753354222521599,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1017,
+              "mean_weight_below": 0.48167037882892183,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1017,
+              "mean_weight_below": 0.49479282685153386,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1017,
+              "mean_weight_below": 0.4741257185987417,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 871,
+              "mean_weight_below": 0.10400389453291371,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 871,
+              "mean_weight_below": 0.10664223894784547,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 871,
+              "mean_weight_below": 0.11191892777770912,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 871,
+              "mean_weight_below": 0.1032300634647404,
+              "out_of_solve": 0.6268656716417911,
+              "zero": 0.33983926521239954
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 378,
+              "mean_weight_below": 0.035807990928634396,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 378,
+              "mean_weight_below": 0.03886468488044398,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 378,
+              "mean_weight_below": 0.04638337892963847,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 378,
+              "mean_weight_below": 0.03544778150100175,
+              "out_of_solve": 0.7671957671957672,
+              "zero": 0.4021164021164021
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 574,
+              "mean_weight_below": 0.056952864971704695,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 574,
+              "mean_weight_below": 0.06085782283944223,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 574,
+              "mean_weight_below": 0.0696850339549625,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 574,
+              "mean_weight_below": 0.05651319317973087,
+              "out_of_solve": 0.6898954703832753,
+              "zero": 0.3693379790940767
+            }
+          }
+        }
+      },
+      "seconds": 65.6131565,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 63,
+              "ms": 45.455059,
+              "opponent_combos": 1081,
+              "searcher_combos": 466
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 46.248013,
+              "opponent_combos": 1081,
+              "searcher_combos": 466
+            },
+            "0.05": {
+              "iterations": 56,
+              "ms": 41.798004999999996,
+              "opponent_combos": 1081,
+              "searcher_combos": 466
+            },
+            "hand": 8,
+            "none": {
+              "iterations": 70,
+              "ms": 22.727686000000002,
+              "opponent_combos": 270,
+              "searcher_combos": 466
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 173,
+              "ms": 196.319951,
+              "opponent_combos": 1081,
+              "searcher_combos": 319
+            },
+            "0.02": {
+              "iterations": 154,
+              "ms": 131.125466,
+              "opponent_combos": 1081,
+              "searcher_combos": 319
+            },
+            "0.05": {
+              "iterations": 173,
+              "ms": 146.722618,
+              "opponent_combos": 1081,
+              "searcher_combos": 319
+            },
+            "hand": 9,
+            "none": {
+              "iterations": 173,
+              "ms": 74.96875299999999,
+              "opponent_combos": 152,
+              "searcher_combos": 319
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 56,
+              "ms": 26.49114,
+              "opponent_combos": 1081,
+              "searcher_combos": 193
+            },
+            "0.02": {
+              "iterations": 56,
+              "ms": 26.056561,
+              "opponent_combos": 1081,
+              "searcher_combos": 193
+            },
+            "0.05": {
+              "iterations": 56,
+              "ms": 26.174145,
+              "opponent_combos": 1081,
+              "searcher_combos": 193
+            },
+            "hand": 12,
+            "none": {
+              "iterations": 56,
+              "ms": 7.7917309999999995,
+              "opponent_combos": 200,
+              "searcher_combos": 193
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 97,
+              "ms": 93.39149099999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 422
+            },
+            "0.02": {
+              "iterations": 97,
+              "ms": 93.85016999999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 422
+            },
+            "0.05": {
+              "iterations": 97,
+              "ms": 93.12542499999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 422
+            },
+            "hand": 15,
+            "none": {
+              "iterations": 97,
+              "ms": 42.314959,
+              "opponent_combos": 285,
+              "searcher_combos": 422
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 122,
+              "ms": 8470.851095,
+              "opponent_combos": 1128,
+              "searcher_combos": 802
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 8121.925565,
+              "opponent_combos": 1128,
+              "searcher_combos": 802
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 8402.684503999999,
+              "opponent_combos": 1128,
+              "searcher_combos": 802
+            },
+            "hand": 0,
+            "none": {
+              "iterations": 122,
+              "ms": 6422.117966,
+              "opponent_combos": 698,
+              "searcher_combos": 802
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 63,
+              "ms": 3498.608633,
+              "opponent_combos": 1128,
+              "searcher_combos": 648
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 4201.895775999999,
+              "opponent_combos": 1128,
+              "searcher_combos": 648
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 4007.923346,
+              "opponent_combos": 1128,
+              "searcher_combos": 648
+            },
+            "hand": 8,
+            "none": {
+              "iterations": 63,
+              "ms": 1984.6903650000002,
+              "opponent_combos": 318,
+              "searcher_combos": 648
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 87,
+              "ms": 4712.450346,
+              "opponent_combos": 1128,
+              "searcher_combos": 352
+            },
+            "0.02": {
+              "iterations": 87,
+              "ms": 4756.956093999999,
+              "opponent_combos": 1128,
+              "searcher_combos": 352
+            },
+            "0.05": {
+              "iterations": 87,
+              "ms": 4690.480253000001,
+              "opponent_combos": 1128,
+              "searcher_combos": 352
+            },
+            "hand": 9,
+            "none": {
+              "iterations": 87,
+              "ms": 1780.3831730000002,
+              "opponent_combos": 235,
+              "searcher_combos": 352
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 28,
+              "ms": 436.869795,
+              "opponent_combos": 1128,
+              "searcher_combos": 238
+            },
+            "0.02": {
+              "iterations": 28,
+              "ms": 439.783726,
+              "opponent_combos": 1128,
+              "searcher_combos": 238
+            },
+            "0.05": {
+              "iterations": 28,
+              "ms": 417.675273,
+              "opponent_combos": 1128,
+              "searcher_combos": 238
+            },
+            "hand": 12,
+            "none": {
+              "iterations": 28,
+              "ms": 141.722606,
+              "opponent_combos": 203,
+              "searcher_combos": 238
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bot": "minraise",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 971,
+              "mean_weight_below": 0.4676622933618408,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 971,
+              "mean_weight_below": 0.4743524400359006,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 971,
+              "mean_weight_below": 0.48773273338402007,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 971,
+              "mean_weight_below": 0.4657100641368248,
+              "out_of_solve": 0.0010298661174047373,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 426,
+              "mean_weight_below": 0.4363452929594464,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 426,
+              "mean_weight_below": 0.4418423727801488,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 426,
+              "mean_weight_below": 0.4590039606138066,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 426,
+              "mean_weight_below": 0.43544619020945213,
+              "out_of_solve": 0.002347417840375587,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 631,
+              "mean_weight_below": 0.4522200442032359,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 631,
+              "mean_weight_below": 0.45807820285872985,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 631,
+              "mean_weight_below": 0.47255992831227506,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 631,
+              "mean_weight_below": 0.45129725750091837,
+              "out_of_solve": 0.001584786053882726,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 897,
+              "mean_weight_below": 0.08106887318422763,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 897,
+              "mean_weight_below": 0.08338694312014723,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 897,
+              "mean_weight_below": 0.08802308299198632,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 897,
+              "mean_weight_below": 0.08039470918526022,
+              "out_of_solve": 0.7023411371237458,
+              "zero": 0.43701226309921964
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 423,
+              "mean_weight_below": 0.04242894051210247,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 423,
+              "mean_weight_below": 0.04448664520646901,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 423,
+              "mean_weight_below": 0.05067381045829277,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 423,
+              "mean_weight_below": 0.042246110909174,
+              "out_of_solve": 0.7990543735224587,
+              "zero": 0.47044917257683216
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 624,
+              "mean_weight_below": 0.06011563956710687,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 624,
+              "mean_weight_below": 0.0630444784542171,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 624,
+              "mean_weight_below": 0.07085148854393727,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 624,
+              "mean_weight_below": 0.05991044992706559,
+              "out_of_solve": 0.75,
+              "zero": 0.46474358974358976
+            }
+          }
+        }
+      },
+      "seconds": 46.153317049,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 78,
+              "ms": 38.934225000000005,
+              "opponent_combos": 1081,
+              "searcher_combos": 69
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 32.201984,
+              "opponent_combos": 1081,
+              "searcher_combos": 69
+            },
+            "0.05": {
+              "iterations": 63,
+              "ms": 36.470671,
+              "opponent_combos": 1081,
+              "searcher_combos": 69
+            },
+            "hand": 14,
+            "none": {
+              "iterations": 78,
+              "ms": 13.718216,
+              "opponent_combos": 326,
+              "searcher_combos": 69
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 112.44785999999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 404
+            },
+            "0.02": {
+              "iterations": 109,
+              "ms": 111.84069600000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 404
+            },
+            "0.05": {
+              "iterations": 109,
+              "ms": 107.515522,
+              "opponent_combos": 1081,
+              "searcher_combos": 404
+            },
+            "hand": 15,
+            "none": {
+              "iterations": 109,
+              "ms": 61.159504000000005,
+              "opponent_combos": 292,
+              "searcher_combos": 404
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 122,
+              "ms": 99.33231400000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 125
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 92.364662,
+              "opponent_combos": 1081,
+              "searcher_combos": 125
+            },
+            "0.05": {
+              "iterations": 137,
+              "ms": 100.188399,
+              "opponent_combos": 1081,
+              "searcher_combos": 125
+            },
+            "hand": 18,
+            "none": {
+              "iterations": 137,
+              "ms": 33.593301,
+              "opponent_combos": 279,
+              "searcher_combos": 125
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 87,
+              "ms": 67.629753,
+              "opponent_combos": 1081,
+              "searcher_combos": 146
+            },
+            "0.02": {
+              "iterations": 87,
+              "ms": 65.99313699999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 146
+            },
+            "0.05": {
+              "iterations": 78,
+              "ms": 60.459188,
+              "opponent_combos": 1081,
+              "searcher_combos": 146
+            },
+            "hand": 21,
+            "none": {
+              "iterations": 78,
+              "ms": 15.695495000000001,
+              "opponent_combos": 192,
+              "searcher_combos": 146
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 40,
+              "ms": 1158.423703,
+              "opponent_combos": 1128,
+              "searcher_combos": 127
+            },
+            "0.02": {
+              "iterations": 40,
+              "ms": 1153.908476,
+              "opponent_combos": 1128,
+              "searcher_combos": 127
+            },
+            "0.05": {
+              "iterations": 45,
+              "ms": 1377.052435,
+              "opponent_combos": 1128,
+              "searcher_combos": 127
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 45,
+              "ms": 323.877749,
+              "opponent_combos": 151,
+              "searcher_combos": 127
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 50,
+              "ms": 1527.354817,
+              "opponent_combos": 1128,
+              "searcher_combos": 193
+            },
+            "0.02": {
+              "iterations": 50,
+              "ms": 1477.0566330000001,
+              "opponent_combos": 1128,
+              "searcher_combos": 193
+            },
+            "0.05": {
+              "iterations": 50,
+              "ms": 1451.6806609999999,
+              "opponent_combos": 1128,
+              "searcher_combos": 193
+            },
+            "hand": 12,
+            "none": {
+              "iterations": 50,
+              "ms": 458.888281,
+              "opponent_combos": 202,
+              "searcher_combos": 193
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 97,
+              "ms": 5573.103618,
+              "opponent_combos": 1128,
+              "searcher_combos": 505
+            },
+            "0.02": {
+              "iterations": 97,
+              "ms": 5803.834545,
+              "opponent_combos": 1128,
+              "searcher_combos": 505
+            },
+            "0.05": {
+              "iterations": 97,
+              "ms": 6094.35203,
+              "opponent_combos": 1128,
+              "searcher_combos": 505
+            },
+            "hand": 14,
+            "none": {
+              "iterations": 97,
+              "ms": 4287.480422,
+              "opponent_combos": 736,
+              "searcher_combos": 505
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 78,
+              "ms": 3961.240867,
+              "opponent_combos": 1128,
+              "searcher_combos": 464
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 3465.661909,
+              "opponent_combos": 1128,
+              "searcher_combos": 464
+            },
+            "0.05": {
+              "iterations": 63,
+              "ms": 3349.471871,
+              "opponent_combos": 1128,
+              "searcher_combos": 464
+            },
+            "hand": 15,
+            "none": {
+              "iterations": 78,
+              "ms": 2015.5932239999997,
+              "opponent_combos": 338,
+              "searcher_combos": 464
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bot": "raise",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 861,
+              "mean_weight_below": 0.4556145545131958,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 861,
+              "mean_weight_below": 0.4625197824565733,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 861,
+              "mean_weight_below": 0.4763302383433289,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 861,
+              "mean_weight_below": 0.4536690771498681,
+              "out_of_solve": 0.0011614401858304297,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 137,
+              "mean_weight_below": 0.4149927222856303,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 137,
+              "mean_weight_below": 0.4216167306168398,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 137,
+              "mean_weight_below": 0.44150980866492084,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 137,
+              "mean_weight_below": 0.4144678941845513,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 381,
+              "mean_weight_below": 0.44697846451406353,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 381,
+              "mean_weight_below": 0.45319496538685705,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 381,
+              "mean_weight_below": 0.47094059403860605,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 381,
+              "mean_weight_below": 0.446104872259943,
+              "out_of_solve": 0.0026246719160104987,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 793,
+              "mean_weight_below": 0.07829205414904962,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 793,
+              "mean_weight_below": 0.08063708371510457,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 793,
+              "mean_weight_below": 0.08532714284721443,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 793,
+              "mean_weight_below": 0.07762592690261591,
+              "out_of_solve": 0.7011349306431274,
+              "zero": 0.3921815889029004
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 128,
+              "mean_weight_below": 0.0699952016418107,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 128,
+              "mean_weight_below": 0.07389602391943656,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 128,
+              "mean_weight_below": 0.08064707536026622,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 128,
+              "mean_weight_below": 0.06953122155869176,
+              "out_of_solve": 0.671875,
+              "zero": 0.453125
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 366,
+              "mean_weight_below": 0.058552707454210505,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 366,
+              "mean_weight_below": 0.0614662029254836,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 366,
+              "mean_weight_below": 0.06805817911767119,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 366,
+              "mean_weight_below": 0.05829371922809654,
+              "out_of_solve": 0.7349726775956285,
+              "zero": 0.4207650273224044
+            }
+          }
+        }
+      },
+      "seconds": 12.045947302,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 28,
+              "ms": 5.911378999999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 82
+            },
+            "0.02": {
+              "iterations": 28,
+              "ms": 5.882134,
+              "opponent_combos": 1081,
+              "searcher_combos": 82
+            },
+            "0.05": {
+              "iterations": 28,
+              "ms": 6.045786,
+              "opponent_combos": 1081,
+              "searcher_combos": 82
+            },
+            "hand": 12,
+            "none": {
+              "iterations": 28,
+              "ms": 2.314704,
+              "opponent_combos": 358,
+              "searcher_combos": 82
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 36,
+              "ms": 7.974915000000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 125
+            },
+            "0.02": {
+              "iterations": 36,
+              "ms": 7.930391,
+              "opponent_combos": 1081,
+              "searcher_combos": 125
+            },
+            "0.05": {
+              "iterations": 36,
+              "ms": 7.93921,
+              "opponent_combos": 1081,
+              "searcher_combos": 125
+            },
+            "hand": 18,
+            "none": {
+              "iterations": 36,
+              "ms": 2.0903050000000003,
+              "opponent_combos": 197,
+              "searcher_combos": 125
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 28,
+              "ms": 6.148906,
+              "opponent_combos": 1081,
+              "searcher_combos": 140
+            },
+            "0.02": {
+              "iterations": 28,
+              "ms": 6.320076,
+              "opponent_combos": 1081,
+              "searcher_combos": 140
+            },
+            "0.05": {
+              "iterations": 28,
+              "ms": 6.381874,
+              "opponent_combos": 1081,
+              "searcher_combos": 140
+            },
+            "hand": 53,
+            "none": {
+              "iterations": 28,
+              "ms": 1.879338,
+              "opponent_combos": 246,
+              "searcher_combos": 140
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 12,
+              "ms": 1.157176,
+              "opponent_combos": 1081,
+              "searcher_combos": 73
+            },
+            "0.02": {
+              "iterations": 12,
+              "ms": 1.161049,
+              "opponent_combos": 1081,
+              "searcher_combos": 73
+            },
+            "0.05": {
+              "iterations": 12,
+              "ms": 1.1031680000000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 73
+            },
+            "hand": 58,
+            "none": {
+              "iterations": 12,
+              "ms": 0.39416100000000004,
+              "opponent_combos": 284,
+              "searcher_combos": 73
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 45,
+              "ms": 1357.4976709999999,
+              "opponent_combos": 1128,
+              "searcher_combos": 85
+            },
+            "0.02": {
+              "iterations": 45,
+              "ms": 1328.443407,
+              "opponent_combos": 1128,
+              "searcher_combos": 85
+            },
+            "0.05": {
+              "iterations": 45,
+              "ms": 1384.10764,
+              "opponent_combos": 1128,
+              "searcher_combos": 85
+            },
+            "hand": 12,
+            "none": {
+              "iterations": 45,
+              "ms": 491.153052,
+              "opponent_combos": 371,
+              "searcher_combos": 85
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 45,
+              "ms": 1458.367935,
+              "opponent_combos": 1128,
+              "searcher_combos": 151
+            },
+            "0.02": {
+              "iterations": 45,
+              "ms": 1455.956593,
+              "opponent_combos": 1128,
+              "searcher_combos": 151
+            },
+            "0.05": {
+              "iterations": 45,
+              "ms": 1390.490084,
+              "opponent_combos": 1128,
+              "searcher_combos": 151
+            },
+            "hand": 18,
+            "none": {
+              "iterations": 40,
+              "ms": 438.175728,
+              "opponent_combos": 214,
+              "searcher_combos": 151
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 20,
+              "ms": 226.19674,
+              "opponent_combos": 1128,
+              "searcher_combos": 84
+            },
+            "0.02": {
+              "iterations": 20,
+              "ms": 220.788646,
+              "opponent_combos": 1128,
+              "searcher_combos": 84
+            },
+            "0.05": {
+              "iterations": 20,
+              "ms": 218.134634,
+              "opponent_combos": 1128,
+              "searcher_combos": 84
+            },
+            "hand": 21,
+            "none": {
+              "iterations": 20,
+              "ms": 61.994723,
+              "opponent_combos": 236,
+              "searcher_combos": 84
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 24,
+              "ms": 271.735483,
+              "opponent_combos": 1128,
+              "searcher_combos": 198
+            },
+            "0.02": {
+              "iterations": 24,
+              "ms": 282.33571,
+              "opponent_combos": 1128,
+              "searcher_combos": 198
+            },
+            "0.05": {
+              "iterations": 24,
+              "ms": 276.650958,
+              "opponent_combos": 1128,
+              "searcher_combos": 198
+            },
+            "hand": 28,
+            "none": {
+              "iterations": 24,
+              "ms": 111.947129,
+              "opponent_combos": 319,
+              "searcher_combos": 198
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bot": "call",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 2347,
+              "mean_weight_below": 0.4684066709870196,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 2347,
+              "mean_weight_below": 0.47263771017945977,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 2347,
+              "mean_weight_below": 0.4810997885643458,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 2347,
+              "mean_weight_below": 0.4671062148634101,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 2029,
+              "mean_weight_below": 0.47818701755294674,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 2029,
+              "mean_weight_below": 0.4853125419800759,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 2029,
+              "mean_weight_below": 0.4994377796892975,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 2029,
+              "mean_weight_below": 0.4769802689255841,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 2161,
+              "mean_weight_below": 0.4878978371623555,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 2161,
+              "mean_weight_below": 0.4936437255899975,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 2161,
+              "mean_weight_below": 0.5046579580421515,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 2161,
+              "mean_weight_below": 0.4870556333700601,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 1901,
+              "mean_weight_below": 0.10404161758662196,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1901,
+              "mean_weight_below": 0.10692657140542501,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1901,
+              "mean_weight_below": 0.11269647904303139,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1901,
+              "mean_weight_below": 0.10321277492724092,
+              "out_of_solve": 0.6054708048395582,
+              "zero": 0.3156233561283535
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 1872,
+              "mean_weight_below": 0.04704363786109511,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1872,
+              "mean_weight_below": 0.05001226306806446,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1872,
+              "mean_weight_below": 0.05642134764634926,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1872,
+              "mean_weight_below": 0.046694607724271024,
+              "out_of_solve": 0.7761752136752137,
+              "zero": 0.4465811965811966
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 1893,
+              "mean_weight_below": 0.06570970731461134,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1893,
+              "mean_weight_below": 0.06965883496051202,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1893,
+              "mean_weight_below": 0.07784318741830419,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1893,
+              "mean_weight_below": 0.0652047619955799,
+              "out_of_solve": 0.6957210776545166,
+              "zero": 0.40200739566825144
+            }
+          }
+        }
+      },
+      "seconds": 88.661757139,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 140.769007,
+              "opponent_combos": 1081,
+              "searcher_combos": 677
+            },
+            "0.02": {
+              "iterations": 109,
+              "ms": 130.590183,
+              "opponent_combos": 1081,
+              "searcher_combos": 677
+            },
+            "0.05": {
+              "iterations": 109,
+              "ms": 135.610456,
+              "opponent_combos": 1081,
+              "searcher_combos": 677
+            },
+            "hand": 0,
+            "none": {
+              "iterations": 109,
+              "ms": 84.95273,
+              "opponent_combos": 497,
+              "searcher_combos": 677
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 137,
+              "ms": 124.977279,
+              "opponent_combos": 1081,
+              "searcher_combos": 276
+            },
+            "0.02": {
+              "iterations": 137,
+              "ms": 123.70703900000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 276
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 110.472251,
+              "opponent_combos": 1081,
+              "searcher_combos": 276
+            },
+            "hand": 1,
+            "none": {
+              "iterations": 137,
+              "ms": 43.767949,
+              "opponent_combos": 216,
+              "searcher_combos": 276
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 114.374364,
+              "opponent_combos": 1081,
+              "searcher_combos": 460
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 144.554936,
+              "opponent_combos": 1081,
+              "searcher_combos": 460
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 156.336806,
+              "opponent_combos": 1081,
+              "searcher_combos": 460
+            },
+            "hand": 2,
+            "none": {
+              "iterations": 109,
+              "ms": 58.563718,
+              "opponent_combos": 377,
+              "searcher_combos": 460
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 78,
+              "ms": 63.609733,
+              "opponent_combos": 1081,
+              "searcher_combos": 147
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 55.137631,
+              "opponent_combos": 1081,
+              "searcher_combos": 147
+            },
+            "0.05": {
+              "iterations": 78,
+              "ms": 54.990061,
+              "opponent_combos": 1081,
+              "searcher_combos": 147
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 87,
+              "ms": 17.579794999999997,
+              "opponent_combos": 148,
+              "searcher_combos": 147
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 122,
+              "ms": 8517.367587,
+              "opponent_combos": 1128,
+              "searcher_combos": 802
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 8652.538008000001,
+              "opponent_combos": 1128,
+              "searcher_combos": 802
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 8495.083334,
+              "opponent_combos": 1128,
+              "searcher_combos": 802
+            },
+            "hand": 0,
+            "none": {
+              "iterations": 122,
+              "ms": 6536.655053,
+              "opponent_combos": 698,
+              "searcher_combos": 802
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 63,
+              "ms": 3392.116178,
+              "opponent_combos": 1128,
+              "searcher_combos": 354
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 3401.419897,
+              "opponent_combos": 1128,
+              "searcher_combos": 354
+            },
+            "0.05": {
+              "iterations": 63,
+              "ms": 3279.8284670000003,
+              "opponent_combos": 1128,
+              "searcher_combos": 354
+            },
+            "hand": 1,
+            "none": {
+              "iterations": 63,
+              "ms": 1235.5120200000001,
+              "opponent_combos": 226,
+              "searcher_combos": 354
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 7285.068125000001,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.02": {
+              "iterations": 109,
+              "ms": 7225.488432,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 7869.347584,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "hand": 2,
+            "none": {
+              "iterations": 122,
+              "ms": 5780.418936,
+              "opponent_combos": 710,
+              "searcher_combos": 681
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 3098.939042,
+              "opponent_combos": 1128,
+              "searcher_combos": 161
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 3301.696923,
+              "opponent_combos": 1128,
+              "searcher_combos": 161
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 3233.106017,
+              "opponent_combos": 1128,
+              "searcher_combos": 161
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 70,
+              "ms": 819.598433,
+              "opponent_combos": 192,
+              "searcher_combos": 161
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bot": "tag",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 1611,
+              "mean_weight_below": 0.49755251042454635,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1611,
+              "mean_weight_below": 0.5028218999199902,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1611,
+              "mean_weight_below": 0.5133606789108778,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1611,
+              "mean_weight_below": 0.49592145281444366,
+              "out_of_solve": 0.0012414649286157666,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 734,
+              "mean_weight_below": 0.47904921004564877,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 734,
+              "mean_weight_below": 0.4870029533698093,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 734,
+              "mean_weight_below": 0.5035749065629169,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 734,
+              "mean_weight_below": 0.4771888459525755,
+              "out_of_solve": 0.0013623978201634877,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 1116,
+              "mean_weight_below": 0.48900225027792626,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1116,
+              "mean_weight_below": 0.4957927119077847,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1116,
+              "mean_weight_below": 0.5095306460629049,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1116,
+              "mean_weight_below": 0.48763250529332414,
+              "out_of_solve": 0.0017921146953405018,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 147,
+              "mean_weight_below": 0.43158731740932466,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 147,
+              "mean_weight_below": 0.4368417616826845,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 147,
+              "mean_weight_below": 0.44735065022940546,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 147,
+              "mean_weight_below": 0.4300123586422543,
+              "out_of_solve": 0.04081632653061224,
+              "zero": 0.013605442176870748
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 47,
+              "mean_weight_below": 0.3800699679032839,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 47,
+              "mean_weight_below": 0.38807526406246245,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 47,
+              "mean_weight_below": 0.40575561257568643,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 47,
+              "mean_weight_below": 0.37880321576316184,
+              "out_of_solve": 0.06382978723404255,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 91,
+              "mean_weight_below": 0.3476894672327511,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 91,
+              "mean_weight_below": 0.3547038692409,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 91,
+              "mean_weight_below": 0.37036289388929255,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 91,
+              "mean_weight_below": 0.3463817451884424,
+              "out_of_solve": 0.03296703296703297,
+              "zero": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 69.424586975,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 122,
+              "ms": 121.24442400000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 115.796478,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 118.21569,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 122,
+              "ms": 69.12970899999999,
+              "opponent_combos": 455,
+              "searcher_combos": 457
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 63,
+              "ms": 46.413985,
+              "opponent_combos": 1081,
+              "searcher_combos": 490
+            },
+            "0.02": {
+              "iterations": 56,
+              "ms": 42.328964,
+              "opponent_combos": 1081,
+              "searcher_combos": 490
+            },
+            "0.05": {
+              "iterations": 56,
+              "ms": 41.373972,
+              "opponent_combos": 1081,
+              "searcher_combos": 490
+            },
+            "hand": 8,
+            "none": {
+              "iterations": 63,
+              "ms": 21.722012,
+              "opponent_combos": 270,
+              "searcher_combos": 490
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 97.365972,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 107.593792,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 106.11188100000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "hand": 21,
+            "none": {
+              "iterations": 122,
+              "ms": 48.250002,
+              "opponent_combos": 303,
+              "searcher_combos": 353
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 50,
+              "ms": 17.822903,
+              "opponent_combos": 1081,
+              "searcher_combos": 250
+            },
+            "0.02": {
+              "iterations": 45,
+              "ms": 17.110921,
+              "opponent_combos": 1081,
+              "searcher_combos": 250
+            },
+            "0.05": {
+              "iterations": 45,
+              "ms": 16.821518,
+              "opponent_combos": 1081,
+              "searcher_combos": 250
+            },
+            "hand": 31,
+            "none": {
+              "iterations": 45,
+              "ms": 7.173007,
+              "opponent_combos": 323,
+              "searcher_combos": 250
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 7544.8188150000005,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.02": {
+              "iterations": 109,
+              "ms": 7391.216411,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 8122.805700000001,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "hand": 2,
+            "none": {
+              "iterations": 122,
+              "ms": 5858.743421,
+              "opponent_combos": 710,
+              "searcher_combos": 681
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 4040.2093299999997,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 4056.265671,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 3909.2550539999997,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 70,
+              "ms": 2342.7877700000004,
+              "opponent_combos": 532,
+              "searcher_combos": 476
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 3891.019906,
+              "opponent_combos": 1128,
+              "searcher_combos": 648
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 4042.060222,
+              "opponent_combos": 1128,
+              "searcher_combos": 648
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 3771.86284,
+              "opponent_combos": 1128,
+              "searcher_combos": 648
+            },
+            "hand": 8,
+            "none": {
+              "iterations": 70,
+              "ms": 2179.366245,
+              "opponent_combos": 318,
+              "searcher_combos": 648
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 63,
+              "ms": 2958.9440919999997,
+              "opponent_combos": 1128,
+              "searcher_combos": 325
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 2905.207654,
+              "opponent_combos": 1128,
+              "searcher_combos": 325
+            },
+            "0.05": {
+              "iterations": 63,
+              "ms": 3027.90402,
+              "opponent_combos": 1128,
+              "searcher_combos": 325
+            },
+            "hand": 9,
+            "none": {
+              "iterations": 63,
+              "ms": 922.927906,
+              "opponent_combos": 178,
+              "searcher_combos": 325
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bot": "mixed",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 1764,
+              "mean_weight_below": 0.4801616334383241,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1764,
+              "mean_weight_below": 0.48491636393496834,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1764,
+              "mean_weight_below": 0.4944258249282549,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1764,
+              "mean_weight_below": 0.47868931720079405,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 769,
+              "mean_weight_below": 0.47374934096341925,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 769,
+              "mean_weight_below": 0.4812378360125513,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 769,
+              "mean_weight_below": 0.49658628708129454,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 769,
+              "mean_weight_below": 0.4722035262338368,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 1181,
+              "mean_weight_below": 0.48752470648437085,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1181,
+              "mean_weight_below": 0.4937782344327615,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1181,
+              "mean_weight_below": 0.5063731725024974,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1181,
+              "mean_weight_below": 0.4863145292717614,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 651,
+              "mean_weight_below": 0.16107448461306076,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 651,
+              "mean_weight_below": 0.16428263641725308,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 651,
+              "mean_weight_below": 0.17069894002563768,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 651,
+              "mean_weight_below": 0.1601407608822152,
+              "out_of_solve": 0.5145929339477726,
+              "zero": 0.2642089093701997
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 281,
+              "mean_weight_below": 0.07640835050259669,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 281,
+              "mean_weight_below": 0.08015182049048113,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 281,
+              "mean_weight_below": 0.08854149961364151,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 281,
+              "mean_weight_below": 0.07608963093858026,
+              "out_of_solve": 0.6903914590747331,
+              "zero": 0.40213523131672596
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 437,
+              "mean_weight_below": 0.09676216836543083,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 437,
+              "mean_weight_below": 0.10182306988202147,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 437,
+              "mean_weight_below": 0.11226678254682913,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 437,
+              "mean_weight_below": 0.09608547845266308,
+              "out_of_solve": 0.5812356979405034,
+              "zero": 0.3318077803203661
+            }
+          }
+        }
+      },
+      "seconds": 66.413022216,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 122,
+              "ms": 122.64953000000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 184.998188,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 119.341726,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 122,
+              "ms": 71.332172,
+              "opponent_combos": 455,
+              "searcher_combos": 457
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 154,
+              "ms": 128.692643,
+              "opponent_combos": 1081,
+              "searcher_combos": 243
+            },
+            "0.02": {
+              "iterations": 154,
+              "ms": 129.56104299999998,
+              "opponent_combos": 1081,
+              "searcher_combos": 243
+            },
+            "0.05": {
+              "iterations": 137,
+              "ms": 117.54099099999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 243
+            },
+            "hand": 19,
+            "none": {
+              "iterations": 154,
+              "ms": 33.642922999999996,
+              "opponent_combos": 121,
+              "searcher_combos": 243
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 137,
+              "ms": 126.01311600000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 360
+            },
+            "0.02": {
+              "iterations": 154,
+              "ms": 137.51560099999998,
+              "opponent_combos": 1081,
+              "searcher_combos": 360
+            },
+            "0.05": {
+              "iterations": 137,
+              "ms": 127.570333,
+              "opponent_combos": 1081,
+              "searcher_combos": 360
+            },
+            "hand": 20,
+            "none": {
+              "iterations": 137,
+              "ms": 45.428726000000005,
+              "opponent_combos": 187,
+              "searcher_combos": 360
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 104.564722,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 118.66911300000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 112.72596999999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "hand": 21,
+            "none": {
+              "iterations": 122,
+              "ms": 50.016788,
+              "opponent_combos": 303,
+              "searcher_combos": 353
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 7030.621018,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.02": {
+              "iterations": 109,
+              "ms": 6997.333386,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 7806.807442,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "hand": 2,
+            "none": {
+              "iterations": 122,
+              "ms": 6032.258038,
+              "opponent_combos": 710,
+              "searcher_combos": 681
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 3755.0263689999997,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 3620.6688329999997,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 3895.743557,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 70,
+              "ms": 2258.5044270000003,
+              "opponent_combos": 532,
+              "searcher_combos": 476
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 63,
+              "ms": 2844.738392,
+              "opponent_combos": 1128,
+              "searcher_combos": 325
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 2927.069689,
+              "opponent_combos": 1128,
+              "searcher_combos": 325
+            },
+            "0.05": {
+              "iterations": 63,
+              "ms": 2862.9244740000004,
+              "opponent_combos": 1128,
+              "searcher_combos": 325
+            },
+            "hand": 9,
+            "none": {
+              "iterations": 63,
+              "ms": 974.0505059999999,
+              "opponent_combos": 178,
+              "searcher_combos": 325
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 3103.190289,
+              "opponent_combos": 1128,
+              "searcher_combos": 282
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 2721.350664,
+              "opponent_combos": 1128,
+              "searcher_combos": 282
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 3147.500993,
+              "opponent_combos": 1128,
+              "searcher_combos": 282
+            },
+            "hand": 11,
+            "none": {
+              "iterations": 63,
+              "ms": 2670.2288850000004,
+              "opponent_combos": 995,
+              "searcher_combos": 282
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bot": "blueprint",
+      "hands": 2000,
+      "prune": 0.001,
+      "seats": {
+        "blueprint_seats": {
+          "flop": {
+            "0.005": {
+              "looks": 1585,
+              "mean_weight_below": 0.4986707232251162,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1585,
+              "mean_weight_below": 0.50397669620093,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1585,
+              "mean_weight_below": 0.5145886421525591,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1585,
+              "mean_weight_below": 0.4970307554898099,
+              "out_of_solve": 0.0012618296529968455,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 734,
+              "mean_weight_below": 0.4797082910340841,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 734,
+              "mean_weight_below": 0.4878738405935375,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 734,
+              "mean_weight_below": 0.5044534725489472,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 734,
+              "mean_weight_below": 0.4778628956814383,
+              "out_of_solve": 0.0013623978201634877,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 1114,
+              "mean_weight_below": 0.4926833150058915,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 1114,
+              "mean_weight_below": 0.49947920222012476,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 1114,
+              "mean_weight_below": 0.5133760019505884,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 1114,
+              "mean_weight_below": 0.49130923343226285,
+              "out_of_solve": 0.0017953321364452424,
+              "zero": 0.0
+            }
+          }
+        },
+        "bot_seat": {
+          "flop": {
+            "0.005": {
+              "looks": 302,
+              "mean_weight_below": 0.5009413543382899,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 302,
+              "mean_weight_below": 0.5063428922058635,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 302,
+              "mean_weight_below": 0.5171459679410108,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 302,
+              "mean_weight_below": 0.49926975893588177,
+              "out_of_solve": 0.0033112582781456954,
+              "zero": 0.0
+            }
+          },
+          "river": {
+            "0.005": {
+              "looks": 130,
+              "mean_weight_below": 0.49837084708717055,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 130,
+              "mean_weight_below": 0.5066131047139875,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 130,
+              "mean_weight_below": 0.5228990997067834,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 130,
+              "mean_weight_below": 0.4965997227237841,
+              "out_of_solve": 0.007692307692307693,
+              "zero": 0.0
+            }
+          },
+          "turn": {
+            "0.005": {
+              "looks": 204,
+              "mean_weight_below": 0.49105702089862574,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.02": {
+              "looks": 204,
+              "mean_weight_below": 0.49823175864186925,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "0.05": {
+              "looks": 204,
+              "mean_weight_below": 0.5123429078069283,
+              "out_of_solve": 0.0,
+              "zero": 0.0
+            },
+            "none": {
+              "looks": 204,
+              "mean_weight_below": 0.4897248769324831,
+              "out_of_solve": 0.004901960784313725,
+              "zero": 0.0
+            }
+          }
+        }
+      },
+      "seconds": 73.880501731,
+      "seed": 1,
+      "timings": {
+        "river": [
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 110.815668,
+              "opponent_combos": 1081,
+              "searcher_combos": 460
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 117.741071,
+              "opponent_combos": 1081,
+              "searcher_combos": 460
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 123.316807,
+              "opponent_combos": 1081,
+              "searcher_combos": 460
+            },
+            "hand": 2,
+            "none": {
+              "iterations": 109,
+              "ms": 57.389509999999994,
+              "opponent_combos": 377,
+              "searcher_combos": 460
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 122,
+              "ms": 120.72100400000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 120.210584,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 123.494192,
+              "opponent_combos": 1081,
+              "searcher_combos": 457
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 122,
+              "ms": 69.197234,
+              "opponent_combos": 455,
+              "searcher_combos": 457
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 173,
+              "ms": 149.074615,
+              "opponent_combos": 1081,
+              "searcher_combos": 319
+            },
+            "0.02": {
+              "iterations": 154,
+              "ms": 135.655249,
+              "opponent_combos": 1081,
+              "searcher_combos": 319
+            },
+            "0.05": {
+              "iterations": 173,
+              "ms": 159.978448,
+              "opponent_combos": 1081,
+              "searcher_combos": 319
+            },
+            "hand": 9,
+            "none": {
+              "iterations": 173,
+              "ms": 48.994301,
+              "opponent_combos": 152,
+              "searcher_combos": 319
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 115.001613,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "0.02": {
+              "iterations": 122,
+              "ms": 108.11330099999999,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 111.46029300000001,
+              "opponent_combos": 1081,
+              "searcher_combos": 353
+            },
+            "hand": 21,
+            "none": {
+              "iterations": 122,
+              "ms": 56.403977,
+              "opponent_combos": 303,
+              "searcher_combos": 353
+            }
+          }
+        ],
+        "turn": [
+          {
+            "0.005": {
+              "iterations": 109,
+              "ms": 7158.99049,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.02": {
+              "iterations": 109,
+              "ms": 7286.553151,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "0.05": {
+              "iterations": 122,
+              "ms": 8033.019017999999,
+              "opponent_combos": 1128,
+              "searcher_combos": 681
+            },
+            "hand": 2,
+            "none": {
+              "iterations": 122,
+              "ms": 5943.232947,
+              "opponent_combos": 710,
+              "searcher_combos": 681
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 3927.975766,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "0.02": {
+              "iterations": 70,
+              "ms": 3951.064836,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 3884.62507,
+              "opponent_combos": 1128,
+              "searcher_combos": 476
+            },
+            "hand": 3,
+            "none": {
+              "iterations": 70,
+              "ms": 2484.642301,
+              "opponent_combos": 532,
+              "searcher_combos": 476
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 87,
+              "ms": 5018.939949,
+              "opponent_combos": 1128,
+              "searcher_combos": 352
+            },
+            "0.02": {
+              "iterations": 87,
+              "ms": 4681.591364,
+              "opponent_combos": 1128,
+              "searcher_combos": 352
+            },
+            "0.05": {
+              "iterations": 87,
+              "ms": 4882.515136,
+              "opponent_combos": 1128,
+              "searcher_combos": 352
+            },
+            "hand": 9,
+            "none": {
+              "iterations": 87,
+              "ms": 1924.222071,
+              "opponent_combos": 235,
+              "searcher_combos": 352
+            }
+          },
+          {
+            "0.005": {
+              "iterations": 70,
+              "ms": 3127.624307,
+              "opponent_combos": 1128,
+              "searcher_combos": 282
+            },
+            "0.02": {
+              "iterations": 63,
+              "ms": 2848.941988,
+              "opponent_combos": 1128,
+              "searcher_combos": 282
+            },
+            "0.05": {
+              "iterations": 70,
+              "ms": 2947.391364,
+              "opponent_combos": 1128,
+              "searcher_combos": 282
+            },
+            "hand": 11,
+            "none": {
+              "iterations": 63,
+              "ms": 2428.879257,
+              "opponent_combos": 995,
+              "searcher_combos": 282
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "strategy": "/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1a_nw/index/strategy-64000000.bps"
+}

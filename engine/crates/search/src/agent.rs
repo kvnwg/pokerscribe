@@ -12,6 +12,15 @@
 //! the hand it holds always stays in its range (with the blueprint's numbers it would drop
 //! out whenever the search plays something the blueprint never would).
 //!
+//! **Range floor** (off by default, [`Settings::range_floor`]). An opponent off the
+//! blueprint's model can reach a street with its real hand at weight 0. With a floor `f`,
+//! the opponent's range at each street's start is mixed with `f` of its range at the start
+//! of the street before (every combo at weight 1 before the flop), by mass
+//! ([`crate::floor`]); the same at the preflop search's root, against the preflop's start.
+//! After the flop the opponent's range is pruned first ([`Settings::prune`]) and the solve
+//! takes it whole, so the floored combos are in it. The searcher's own range is never
+//! floored.
+//!
 //! **Solving and re-solving.** At a decision on a street, the street is solved from its
 //! start with the ranges there. Later on the same street the same solve is used while the
 //! opponent's actions are in its tree (a raise within [`crate::street::tolerance`] of a
@@ -49,8 +58,8 @@ use std::collections::{HashMap, VecDeque};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use abstract_game::{pot_fraction, preflop_class, Bucketer, Menus};
-use blueprint::{Blueprint, Buckets};
+use abstract_game::{pot_fraction, preflop_class, Bucketer, Menus, Offers};
+use blueprint::{Blueprint, Buckets, Load};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Move, State, Street};
 
@@ -64,24 +73,24 @@ use crate::solve::{solve_preflop, solve_street_with, Extras, Inputs, LeafSource,
 use crate::street::{find_action, legalize, legalize_with, player_of, Extra, Kind, StreetTree};
 
 /// A map that forgets its oldest entries past a size.
-struct Bounded<V> {
+pub(crate) struct Bounded<V> {
     map: HashMap<String, V>,
     order: VecDeque<String>,
     cap: usize,
 }
 
 impl<V: Clone> Bounded<V> {
-    fn new(cap: usize) -> Self {
+    pub(crate) fn new(cap: usize) -> Self {
         Bounded {
             map: HashMap::new(),
             order: VecDeque::new(),
             cap,
         }
     }
-    fn get(&self, k: &str) -> Option<V> {
+    pub(crate) fn get(&self, k: &str) -> Option<V> {
         self.map.get(k).cloned()
     }
-    fn insert(&mut self, k: String, v: V) {
+    pub(crate) fn insert(&mut self, k: String, v: V) {
         if self.map.insert(k.clone(), v).is_none() {
             self.order.push_back(k);
             while self.order.len() > self.cap {
@@ -166,8 +175,21 @@ impl SearchAgent<Arc<Buckets>> {
         tables: Option<&Path>,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        let bp = Arc::new(Blueprint::load(strategy, tables)?);
-        SearchAgent::with_leaf_tables(bp, strategy, settings)
+        SearchAgent::open(strategy, tables, settings, Load::Read)
+    }
+
+    /// [`SearchAgent::load_with`], with the strategy file and the leaf tables read into
+    /// memory or memory-mapped ([`Load`], IDEAS.md A4): the same play, bit for bit. Mapped,
+    /// the 200bb agent's 22 GB of leaf tables need not fit in memory: a decision reads the
+    /// pages it needs and the system can drop them again.
+    pub fn open(
+        strategy: &Path,
+        tables: Option<&Path>,
+        settings: Settings,
+        load: Load,
+    ) -> std::io::Result<SearchAgent> {
+        let bp = Arc::new(Blueprint::open(strategy, tables, load)?);
+        SearchAgent::load_tables_for(bp, strategy, None, settings, load)
     }
 
     /// The agent on a loaded blueprint, with the leaf tables next to its strategy file
@@ -179,7 +201,17 @@ impl SearchAgent<Arc<Buckets>> {
         strategy: &Path,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        SearchAgent::load_tables_for(bp, strategy, None, settings)
+        SearchAgent::load_tables_for(bp, strategy, None, settings, Load::Read)
+    }
+
+    /// [`SearchAgent::with_leaf_tables`], the tables read or mapped as `load` says.
+    pub fn with_leaf_tables_as(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        settings: Settings,
+        load: Load,
+    ) -> std::io::Result<SearchAgent> {
+        SearchAgent::load_tables_for(bp, strategy, None, settings, load)
     }
 
     /// The same with the turn leaf tables in `leaf` (which must be there) instead of
@@ -191,7 +223,18 @@ impl SearchAgent<Arc<Buckets>> {
         leaf: &Path,
         settings: Settings,
     ) -> std::io::Result<SearchAgent> {
-        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings)
+        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings, Load::Read)
+    }
+
+    /// [`SearchAgent::with_leaf_file`], the tables read or mapped as `load` says.
+    pub fn with_leaf_file_as(
+        bp: Arc<Blueprint<Arc<Buckets>>>,
+        strategy: &Path,
+        leaf: &Path,
+        settings: Settings,
+        load: Load,
+    ) -> std::io::Result<SearchAgent> {
+        SearchAgent::load_tables_for(bp, strategy, Some(leaf), settings, load)
     }
 
     fn load_tables_for(
@@ -199,6 +242,7 @@ impl SearchAgent<Arc<Buckets>> {
         strategy: &Path,
         leaf: Option<&Path>,
         settings: Settings,
+        load: Load,
     ) -> std::io::Result<SearchAgent> {
         settings
             .check_rake()
@@ -207,8 +251,8 @@ impl SearchAgent<Arc<Buckets>> {
         let by_net = settings.leaf_source != LeafSource::Tables;
         let leaf = match leaf {
             _ if by_net => None,
-            None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings)?,
-            Some(path) => match load_tables(path, strategy, Start::Turn, &settings)? {
+            None => load_tables(&leaf_path(strategy), strategy, Start::Turn, &settings, load)?,
+            Some(path) => match load_tables(path, strategy, Start::Turn, &settings, load)? {
                 Some(tables) => Some(tables),
                 None => {
                     return Err(std::io::Error::new(
@@ -220,7 +264,7 @@ impl SearchAgent<Arc<Buckets>> {
         };
         let preflop_leaf = if settings.preflop.is_some() {
             let path = preflop_leaf_path(strategy);
-            let tables = load_tables(&path, strategy, Start::Flop, &settings)?;
+            let tables = load_tables(&path, strategy, Start::Flop, &settings, load)?;
             need_preflop_tables(&settings, tables.is_some(), &path)?;
             tables
         } else {
@@ -250,13 +294,15 @@ pub fn need_preflop_tables(settings: &Settings, loaded: bool, path: &Path) -> st
 }
 
 /// The leaf tables at `path` for `strategy`, when the file is there, held as
-/// `settings.leaf_values` says. The header is read first: tables for another file, of
-/// another street or with too few lanes are refused before gigabytes load.
-fn load_tables(
+/// `settings.leaf_values` says, read or mapped as `load` says. The header is read first:
+/// tables for another file, of another street or with too few lanes are refused before
+/// gigabytes load.
+pub(crate) fn load_tables(
     path: &Path,
     strategy: &Path,
     start: Start,
     settings: &Settings,
+    load: Load,
 ) -> std::io::Result<Option<Arc<LeafTables>>> {
     if !path.exists() {
         return Ok(None);
@@ -281,9 +327,10 @@ fn load_tables(
     if header.strategy_hash != hash {
         return Err(bad("built from another strategy file".into()));
     }
-    Ok(Some(Arc::new(LeafTables::load_as(
+    Ok(Some(Arc::new(LeafTables::open_as(
         path,
         settings.leaf_values,
+        load,
     )?)))
 }
 
@@ -294,6 +341,9 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
         settings: Settings,
     ) -> SearchAgent<B> {
         if let Err(e) = settings.check_rake() {
+            panic!("{e}");
+        }
+        if let Err(e) = settings.check_range_floor() {
             panic!("{e}");
         }
         if let Some(tables) = &leaf {
@@ -444,6 +494,9 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                 w[c] *= x;
             }
         }
+        if let Some(f) = self.settings.range_floor {
+            crate::floor::apply(&mut r[1 - me], &crate::floor::uniform(), 0, f);
+        }
         let r = Arc::new(r);
         self.caches.lock().unwrap().ranges.insert(k, Arc::clone(&r));
         r
@@ -546,17 +599,20 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
             Street::Flop => self.searched_preflop_ranges(public, me),
             _ => None,
         };
-        let mut r = match searched {
-            Some(r) => r,
+        // The ranges at the start of the street whose actions are applied here: the floor's
+        // `w0` (the preflop's every combo at weight 1, or the last street's ranges).
+        let (mut r, start) = match searched {
+            Some(r) => (r, None),
             None => {
-                let mut r = (*self.street_ranges(public, prev, me)).clone();
+                let start = self.street_ranges(public, prev, me);
+                let mut r = (*start).clone();
                 let history = public.history();
                 let cfg = config(public);
                 let (from, to) = (street_start(history, prev), street_start(history, street));
                 for i in from..to {
                     self.update(&cfg, public, i, me, &mut r);
                 }
-                r
+                (r, Some(start))
             }
         };
         let mask = card_mask(board_at(public.board(), street));
@@ -565,6 +621,15 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
                 if blocked(c, mask) {
                     *x = 0.0;
                 }
+            }
+        }
+        if let Some(f) = self.settings.range_floor {
+            // Pruned first, as the solve would; the solve then takes it whole.
+            let opp = 1 - me;
+            crate::floor::prune(&mut r[opp], mask, self.settings.prune);
+            match &start {
+                Some(s) => crate::floor::apply(&mut r[opp], &s[opp], mask, f),
+                None => crate::floor::apply(&mut r[opp], &crate::floor::uniform(), mask, f),
             }
         }
         r
@@ -809,67 +874,77 @@ impl<B: Bucketer + Sync + Send> SearchAgent<B> {
     fn extras_for(
         &self,
         start: &nlhe::State,
-        mut extras: Vec<Extra>,
+        extras: Vec<Extra>,
         actions: &[Action],
     ) -> Option<Vec<Extra>> {
-        for _ in 0..=actions.len() {
-            let tree = StreetTree::build(start, &self.menus, &extras);
-            match tree.walk(actions) {
-                Ok(_) => return Some(extras),
-                Err(j) => {
-                    let at = tree.walk(&actions[..j]).ok()?;
-                    let node = &tree.nodes[at];
-                    if !matches!(node.kind, Kind::Decision { .. }) {
-                        return None;
-                    }
-                    extras.push(Extra {
-                        path: node.path.clone(),
-                        action: legalize(&node.state, actions[j]),
-                    });
-                }
-            }
-        }
-        None
+        extras_for(start, &self.menus, extras, actions)
     }
+}
 
-    /// The searcher's action probabilities with `hole` at `plan`, as real actions legal
-    /// at `public`; `false` when the hand is not in the solve.
-    fn plan_probs(
-        &self,
-        plan: &Plan,
-        public: &PublicState<'_>,
-        hole: [Card; 2],
-        out: &mut ActionProbs,
-    ) -> bool {
-        let c = combo_index(hole[0], hole[1]);
-        let Some(pos) = plan.solve.position(plan.player, c) else {
-            return false;
-        };
-        let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
-            return false;
-        };
-        let legal = public.legal_actions();
-        let row = plan.solve.row(plan.node, pos);
-        let mut merged: Vec<(Action, f64)> = Vec::with_capacity(actions.len());
-        for (&a, &p) in actions.iter().zip(row) {
-            if p <= 0.0 {
-                continue;
-            }
-            let a = legalize_with(&legal, a);
-            match merged.iter_mut().find(|(b, _)| *b == a) {
-                Some(slot) => slot.1 += p as f64,
-                None => merged.push((a, p as f64)),
-            }
+/// The searcher's action probabilities with `hole` at `plan`, as real actions legal
+/// at `public`; `false` when the hand is not in the solve.
+pub(crate) fn plan_probs(
+    plan: &Plan,
+    public: &PublicState<'_>,
+    hole: [Card; 2],
+    out: &mut ActionProbs,
+) -> bool {
+    let c = combo_index(hole[0], hole[1]);
+    let Some(pos) = plan.solve.position(plan.player, c) else {
+        return false;
+    };
+    let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
+        return false;
+    };
+    let legal = public.legal_actions();
+    let row = plan.solve.row(plan.node, pos);
+    let mut merged: Vec<(Action, f64)> = Vec::with_capacity(actions.len());
+    for (&a, &p) in actions.iter().zip(row) {
+        if p <= 0.0 {
+            continue;
         }
-        let total: f64 = merged.iter().map(|x| x.1).sum();
-        if total <= 0.0 {
-            return false;
+        let a = legalize_with(&legal, a);
+        match merged.iter_mut().find(|(b, _)| *b == a) {
+            Some(slot) => slot.1 += p as f64,
+            None => merged.push((a, p as f64)),
         }
-        for (a, p) in merged {
-            out.push(a, p / total);
-        }
-        true
     }
+    let total: f64 = merged.iter().map(|x| x.1).sum();
+    if total <= 0.0 {
+        return false;
+    }
+    for (a, p) in merged {
+        out.push(a, p / total);
+    }
+    true
+}
+
+/// `extras` plus every action of `actions` (a street so far, from `start`) the tree built
+/// with `menus` doesn't have; `None` when the tree can't reach one of them.
+pub(crate) fn extras_for(
+    start: &nlhe::State,
+    menus: &dyn Offers,
+    mut extras: Vec<Extra>,
+    actions: &[Action],
+) -> Option<Vec<Extra>> {
+    for _ in 0..=actions.len() {
+        let tree = StreetTree::build(start, menus, &extras);
+        match tree.walk(actions) {
+            Ok(_) => return Some(extras),
+            Err(j) => {
+                let at = tree.walk(&actions[..j]).ok()?;
+                let node = &tree.nodes[at];
+                if !matches!(node.kind, Kind::Decision { .. }) {
+                    return None;
+                }
+                extras.push(Extra {
+                    path: node.path.clone(),
+                    action: legalize(&node.state, actions[j]),
+                });
+            }
+        }
+    }
+    None
 }
 
 /// Whether a raise to `to` at `state` is off `menu` (the menu's actions there): its size as
@@ -907,7 +982,7 @@ pub fn preflop_leaf_path(strategy: &Path) -> std::path::PathBuf {
 impl<B: Bucketer + Sync + Send> Strategy for SearchAgent<B> {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
         if let Some(plan) = self.plan(public) {
-            if self.plan_probs(&plan, public, hole, out) {
+            if plan_probs(&plan, public, hole, out) {
                 return;
             }
             out.clear();
@@ -929,7 +1004,7 @@ impl<B: Bucketer + Sync + Send> Strategy for SearchAgent<B> {
         let mut missing = Vec::new();
         for (i, (hand, slot)) in hands.iter().zip(out.iter_mut()).enumerate() {
             probs.clear();
-            if self.plan_probs(&plan, public, *hand, &mut probs) {
+            if plan_probs(&plan, public, *hand, &mut probs) {
                 *slot = probs.prob(action);
             } else {
                 missing.push(i);

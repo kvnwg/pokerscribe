@@ -116,7 +116,7 @@ fn a_run_trains_resumes_saves_and_plays() {
     assert!(Run::open_with(other, &run_dir, buckets.clone()).is_err());
 
     // Saved, loaded with its tables, played against LBR.
-    let export = run.export();
+    let export = run.export().unwrap();
     assert!(export.file.header.tables.is_some());
     let path = run_dir.join("strategy.bps");
     export.file.save(&path).unwrap();
@@ -517,6 +517,7 @@ fn a_table_run_resumes_to_the_same_strategy() {
         },
         ante: 0,
         rake: Default::default(),
+        limp: None,
     };
     let (half, all) = (6_000, 12_000);
     let mut run = TableRun::open_with(spec.clone(), &base.join("a"), buckets.clone()).unwrap();
@@ -528,11 +529,11 @@ fn a_table_run_resumes_to_the_same_strategy() {
     let second = run.train(all, None).unwrap();
     assert_eq!((second.from, second.to), (half, all));
     assert_eq!(run.sessions().len(), 2);
-    let resumed = run.export().file;
+    let resumed = run.export().unwrap().file;
 
     let mut once = TableRun::open_with(spec.clone(), &base.join("b"), buckets.clone()).unwrap();
     once.train(all, None).unwrap();
-    let straight = once.export().file;
+    let straight = once.export().unwrap().file;
     assert_eq!(resumed.probs, straight.probs, "a resume changes nothing");
     assert_eq!(resumed.header.table.as_ref(), Some(&spec));
     assert!(resumed.header.spec.is_none());
@@ -594,6 +595,7 @@ fn the_cloud_trainer_trains_a_table() {
         },
         ante: 0,
         rake: Default::default(),
+        limp: None,
     };
     let until = 400_000u64;
     let config = dir.join("config.json");
@@ -668,8 +670,9 @@ fn the_cloud_trainer_trains_a_table() {
 /// `blueprint table-match` on the files of a small table run: the later stage among two of
 /// the earlier, and a file against itself. Every action legal, every decision corrected by
 /// AIVAT (none unknown or unexplained), the same seed the same match on 1 and 3 threads, a
-/// file named twice loaded once, and what it refuses (a lineup of the wrong size, an agent
-/// not given, a heads-up file).
+/// file named twice loaded once, the same file with read rules a second agent, and what it
+/// refuses (a lineup of the wrong size, an agent not given, a heads-up file, an unknown read
+/// rule).
 #[test]
 #[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
 fn table_match_plays_strategy_files_in_the_arena() {
@@ -693,6 +696,7 @@ fn table_match_plays_strategy_files_in_the_arena() {
         },
         ante: 0,
         rake: Default::default(),
+        limp: None,
     };
     let config = dir.join("config.json");
     std::fs::write(
@@ -771,7 +775,29 @@ fn table_match_plays_strategy_files_in_the_arena() {
     let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
     assert_eq!(line["report"]["agents"].as_array().unwrap().len(), 2);
 
+    // Read rules (`FILE?read=never-all-in`, `blueprint::ReadRules`): the same file with and
+    // without them is two agents, named apart, both explained by AIVAT; the line lists the
+    // names as given.
+    let ruled = format!("{}?read=never-all-in", late.display());
+    let pair = format!("{ruled},{}", late.display());
+    let (ok, text, err) = play(&["--strategies", &pair, "--deals", "100", "--seed", "43"]);
+    assert!(ok, "{err}");
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+    assert_eq!(line["strategies"][0].as_str().unwrap(), ruled);
+    let results = line["report"]["results"].as_array().unwrap();
+    let agent = |k: usize| results[k]["agent"].as_str().unwrap().to_string();
+    assert!(agent(0).ends_with("strategy-200000.bps?read=never-all-in"), "{}", agent(0));
+    assert!(agent(1).ends_with("strategy-200000.bps"), "{}", agent(1));
+    for r in results {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+        assert_eq!(r["aivat"]["unknown_decisions"], 0, "{r}");
+        assert_eq!(r["aivat"]["unexplained_decisions"], 0, "{r}");
+    }
+
     // What it refuses.
+    let bad = format!("{}?read=sometimes,{}", late.display(), late.display());
+    let (ok, _, err) = play(&["--strategies", &bad, "--deals", "10"]);
+    assert!(!ok && err.contains("never-all-in"), "{err}");
     let (ok, _, err) = play(&["--strategies", &files, "--lineup", "1,0", "--deals", "10"]);
     assert!(!ok && err.contains("--lineup: 2 places"), "{err}");
     let (ok, _, err) = play(&["--strategies", &files, "--lineup", "2,0,0", "--deals", "10"]);

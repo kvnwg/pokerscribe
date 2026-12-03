@@ -1,0 +1,12 @@
+{"step": "bank-harvest-L1", "exit": 0, "seconds": 132.3, "oom_kills": 0, "cgroup_peak_gib": 1.954, "private_all_processes_gib": 0.433, "harvest_bytes": 1580524981, "kept_bytes": 13279420}
+{"step": "bank-trim-L1", "exit": 0, "seconds": 22.8, "oom_kills": 0, "cgroup_peak_gib": 0.034, "private_all_processes_gib": 0.021}
+{"step": "bank-harvest-L2", "exit": 0, "seconds": 318.4, "oom_kills": 0, "cgroup_peak_gib": 2.58, "private_all_processes_gib": 0.433, "harvest_bytes": 2231052183, "kept_bytes": 14615676}
+{"step": "bank-trim-L2", "exit": 0, "seconds": 29.6, "oom_kills": 0, "cgroup_peak_gib": 0.037, "private_all_processes_gib": 0.023}
+{"step": "bank-harvest-L3", "exit": 0, "seconds": 83.3, "oom_kills": 0, "cgroup_peak_gib": 1.705, "private_all_processes_gib": 0.433, "harvest_bytes": 1321797918, "kept_bytes": 8316213}
+{"step": "bank-trim-L3", "exit": 0, "seconds": 19.9, "oom_kills": 0, "cgroup_peak_gib": 0.024, "private_all_processes_gib": 0.016}
+{"step": "bank-harvest-L4", "exit": 0, "seconds": 145.1, "oom_kills": 0, "cgroup_peak_gib": 2.114, "private_all_processes_gib": 0.433, "harvest_bytes": 1747779897, "kept_bytes": 10812836}
+{"step": "bank-trim-L4", "exit": 0, "seconds": 25.5, "oom_kills": 0, "cgroup_peak_gib": 0.029, "private_all_processes_gib": 0.018}
+{"step": "bank-harvest-L5", "exit": 0, "seconds": 10.3, "oom_kills": 0, "cgroup_peak_gib": 0.488, "private_all_processes_gib": 0.433, "harvest_bytes": 54546756, "kept_bytes": 4301785}
+{"step": "bank-trim-L5", "exit": 0, "seconds": 0.8, "oom_kills": 0, "cgroup_peak_gib": 0.015, "private_all_processes_gib": 0.01}
+{"step": "bank-mix", "exit": 0, "seconds": 0.7, "oom_kills": 0, "cgroup_peak_gib": 0.105, "private_all_processes_gib": 0.055}
+{"step": "bank folder, sampled every 5 s", "peak_bytes": 2244331603}

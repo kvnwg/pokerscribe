@@ -1,10 +1,15 @@
 # Research folder
 
+**From 2 Dec 2026, `ROADMAP.md` (approved by Kevin) supersedes the six-max part of the roadmap
+below** (row 8, the Phase 8b and Phase 10 paragraphs) and sets the objective: the strongest
+six-max engine per dollar, with Pluribus a strength benchmark, not an architecture to copy.
+
 Everything decided, measured and learned about PokerScribe's strategy lives here, so it doesn't
 depend on any one chat.
 
 | File | What |
 | --- | --- |
+| `ROADMAP.md` | The roadmap from 2 Dec 2026 (approved): the six-max milestones, the gates, the neural ladder, the budget |
 | [Research report](https://claude.ai/artifact/TuZxQAGj4dUivyWhPjsNYS) | Where strength is lost, the eight research directions, the roadmap with gates |
 | `KNOWLEDGE.md` | Principles from the books and papers, in plain words, and where each one is used |
 | `baseline_tuning.json` | The frozen baseline agent B0 (26 Nov 2026). Never edited, only added to |
@@ -15,13 +20,16 @@ depend on any one chat.
 | `SCREEN_READING.md` | How the reader reads a poker table, step by step, with what's done and what isn't |
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
+| `CAMERA.md` | Camera capture (phone or HDMI/UVC) into the existing reader: the four stages, the sandbox safeguards, the acceptance criteria, and which parts wait for the authorization |
+| `AUTHORIZATION.md` | The platform authorization record: GGPoker's scope, restrictions, status (pending verification and access) and the original correspondence |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
 | `IDEAS.md` | Ideas not yet planned for a faster, stronger or cheaper bot, ranked by gain per dollar, with notes for Mark 7 and the variance work (1 Dec 2026; proposals only) |
 
 ## Rules
 
-1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE,
-   LBR wins less against it, and the result repeats on fresh seeds. A change that only saves
+1. B0 is the floor. A new agent version replaces the previous one only if it beats it by 2.5 SE
+   in paired simulation, the result repeats on fresh seeds, and its robustness is not materially
+   worse: the exploiter condition, `ROADMAP.md` section 2.2 (Kevin, 2 Dec 2026). A change that only saves
    memory or time may pass a no-worse bar instead, never a claim of strength (Kevin, 29 Nov
    2026): in paired simulation against the previous version, x - 2.5 SE > -2.0 bb/100 (x its
    edge), LBR doesn't win more against it (paired), and the result repeats on fresh seeds.
@@ -32,6 +40,10 @@ depend on any one chat.
    Live coaching is permitted only where explicitly authorized by the platform, regardless of currency.
    No unauthorized live assistance, auto-play on live sites, or detection evasion. The Slumbot API
    and the GTO Wizard Benchmark count as environments we may use, subject to their terms.
+   Platform authorizations are recorded in `AUTHORIZATION.md`, the only place one counts from.
+   GGPoker's (3 Dec 2026) covers capture, OCR and the decision engine on designated testing
+   accounts in approved environments, and is pending verification and access. It doesn't permit
+   assistance in public real-money games, auto-play or detection evasion.
 
 ## Roadmap (26 Nov 2026)
 
@@ -55,12 +67,21 @@ features for the trained agents, each with its own gates in the shape above: opp
 safe exploitation (tested only on our own bots, rule 4), any stack depth, rake as a table
 setting, cash or tournament. Plan and Kevin's decisions: `runs/phase10/README.md`.
 
+**Phase 8b, approved 1 Dec 2026**: Pluribus-style search on the six-max blueprint (Mark 3),
+the result Mark 4, with a gate in rule 1's shape (2.5 SE over Mark 3 in the arena and on the
+held-out tables, a six-max LBR winning less, fresh seeds), and every decision at most 10 s on
+16 threads. Builds at $0 now; the cloud steps ($100 in caps) after Phase 8's gate part 2
+passes and Mark 3 is promoted (part 2 failed on 1 Dec 2026, so they are on hold). Plan, costs
+and Kevin's decisions: `runs/phase8b/README.md`.
+
 ### Shelved
 
 Not part of the plan unless a later result calls for it.
 
 - HandHQ priors and the `tools/phh` dataset work (old Phase 3).
-- Deep CFR and ReBeL (old Phase 5). (Value networks for re-solving are back in, below.)
+- Deep CFR and ReBeL (old Phase 5). (Value networks for re-solving are back in, below. From
+  2 Dec 2026, Deep CFR and ESCHER return at low priority on the neural ladder's small rungs and
+  ReBeL-style expert iteration is its step L2: `ROADMAP.md` section 5.)
 - Tuning B0.
 - Reader work, except bugs already reported.
 - Python in speed-critical loops.
@@ -75,6 +96,9 @@ session to make the decisions it recommended in `STATE_OF_THE_ART.md`; they are 
 - **AIVAT in the Rust arena**, and gate SEs may come from it once it is shown unbiased (mean about 0
   on identical agents, and agreeing with the plain figure on a large run). The plain figure is always
   reported beside it. Rules 1 to 4 are unchanged.
+  **Done, 2 Dec 2026:** the variance validation passed and Kevin approved AIVAT as a deciding
+  figure for blueprint agents in the validated configurations, the estimator frozen, savings
+  measured, other agents validated separately (`ROADMAP.md`, S0.1, "AIVAT approved").
 - **Self-improvement (Libratus)**: off-menu bet sizes that LBR, B0 and Slumbot use may decide which
   sizes are added to the blueprint's menu. Only the sizes are used (rule 3); GTO Wizard hands are
   never used.

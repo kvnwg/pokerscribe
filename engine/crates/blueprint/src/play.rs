@@ -36,7 +36,8 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, LegalActions, State};
 
 use crate::buckets::Buckets;
-use crate::file::{decode, Layout, StrategyFile};
+use crate::file::{decode, Layout, OpenFile, StrategyFile};
+use crate::probs::{Load, Probs};
 
 /// How a real raise smaller than every raise on the menu is read.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -70,7 +71,8 @@ impl SmallBets {
 pub struct Blueprint<B> {
     game: AbstractGame<B>,
     layout: Layout,
-    probs: Vec<u16>,
+    /// The strategy file's numbers, in memory or mapped from the file ([`Load`]).
+    probs: Probs,
     /// The abstract game's first state as a real `nlhe` hand, for replaying abstract lines.
     root: State,
     /// Feeds the hash that draws the mapping of off-menu raises.
@@ -92,8 +94,9 @@ struct Branch {
     answer_due: bool,
 }
 
-/// The most readings [`Blueprint::decision_points_mapped`] follows (the likeliest).
-const MAX_READINGS: usize = 64;
+/// The most readings [`Blueprint::decision_points_mapped`] follows (the likeliest), and
+/// [`crate::TableBlueprint::decision_points_mapped`].
+pub(crate) const MAX_READINGS: usize = 64;
 
 /// Where a public state falls in the abstract game.
 struct Place {
@@ -135,6 +138,12 @@ const MAX_ACTIONS: usize = 66;
 impl<B: Bucketer> Blueprint<B> {
     /// A blueprint from a game and a strategy file made for it.
     pub fn new(game: AbstractGame<B>, file: StrategyFile) -> Result<Blueprint<B>, String> {
+        Blueprint::from_open(game, file.into())
+    }
+
+    /// A blueprint from a game and a strategy file opened for it ([`StrategyFile::open`]),
+    /// in memory or mapped.
+    pub fn from_open(game: AbstractGame<B>, file: OpenFile) -> Result<Blueprint<B>, String> {
         let layout = file.check_game(&game)?;
         let c = game.config();
         let rules = Config::new(&[c.stack, c.stack], c.small_blind, c.big_blind, c.ante, 0)
@@ -185,7 +194,7 @@ impl<B: Bucketer> Blueprint<B> {
         let n = self.layout.actions(node);
         let start = self.layout.start(node, bucket);
         let mut out = vec![0.0; n];
-        decode(&self.probs[start..start + n], &mut out);
+        self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
     }
 
@@ -195,7 +204,7 @@ impl<B: Bucketer> Blueprint<B> {
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
         let n = self.layout.actions(node);
         let start = self.layout.start(node, bucket);
-        decode(&self.probs[start..start + n], out);
+        self.probs.with(start, n, |stored| decode(stored, out));
         if out.iter().all(|&p| p == 0.0) {
             out.fill(1.0 / n as f64);
         }
@@ -263,13 +272,14 @@ impl<B: Bucketer> Blueprint<B> {
             let start = self
                 .layout
                 .start(at, self.game.bucketer().bucket(*hand, board));
-            let stored = &self.probs[start..start + n];
-            let sum: u32 = stored.iter().map(|&q| q as u32).sum();
-            *slot = if sum == 0 {
-                uniform
-            } else {
-                stored[index] as f64 / sum as f64
-            };
+            *slot = self.probs.with(start, n, |stored| {
+                let sum: u32 = stored.iter().map(|&q| q as u32).sum();
+                if sum == 0 {
+                    uniform
+                } else {
+                    stored[index] as f64 / sum as f64
+                }
+            });
         }
     }
 
@@ -456,18 +466,19 @@ impl<B: Bucketer> Blueprint<B> {
             let start = self
                 .layout
                 .start(at, self.game.bucketer().bucket(*hand, board));
-            let stored = &self.probs[start..start + n];
-            let sum: u32 = stored.iter().map(|&q| q as u32).sum();
-            *slot = readings
-                .iter()
-                .map(|&(index, prob)| {
-                    prob * if sum == 0 {
-                        uniform
-                    } else {
-                        stored[index] as f64 / sum as f64
-                    }
-                })
-                .sum();
+            *slot = self.probs.with(start, n, |stored| {
+                let sum: u32 = stored.iter().map(|&q| q as u32).sum();
+                readings
+                    .iter()
+                    .map(|&(index, prob)| {
+                        prob * if sum == 0 {
+                            uniform
+                        } else {
+                            stored[index] as f64 / sum as f64
+                        }
+                    })
+                    .sum()
+            });
         }
     }
 
@@ -689,7 +700,17 @@ impl Blueprint<Arc<Buckets>> {
     /// Loads a strategy file and the bucket tables it was trained with. `tables` overrides
     /// the directory recorded in the file. The tables' checksums must match the file's.
     pub fn load(path: &Path, tables: Option<&Path>) -> io::Result<Blueprint<Arc<Buckets>>> {
-        let file = StrategyFile::load(path)?;
+        Blueprint::open(path, tables, Load::Read)
+    }
+
+    /// [`Blueprint::load`], with the strategy file read into memory or memory-mapped
+    /// ([`Load`]): the same play either way.
+    pub fn open(
+        path: &Path,
+        tables: Option<&Path>,
+        load: Load,
+    ) -> io::Result<Blueprint<Arc<Buckets>>> {
+        let file = StrategyFile::open(path, load)?;
         let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
         let spec = file
             .header
@@ -708,7 +729,7 @@ impl Blueprint<Arc<Buckets>> {
         }
         let config: GameConfig = spec.game_config().map_err(bad)?;
         let game = AbstractGame::new(config, buckets).map_err(|e| bad(e.to_string()))?;
-        Blueprint::new(game, file).map_err(bad)
+        Blueprint::from_open(game, file).map_err(bad)
     }
 }
 
@@ -728,7 +749,8 @@ impl<B: Bucketer + Sync> Strategy for Blueprint<B> {
         let bucket = self.game.bucketer().bucket(hole, public.board());
         let start = self.layout.start(at, bucket);
         let mut probs = [0f64; MAX_ACTIONS];
-        decode(&self.probs[start..start + n], &mut probs[..n]);
+        self.probs
+            .with(start, n, |stored| decode(stored, &mut probs[..n]));
         // Merge actions that became the same real action.
         for i in 0..n {
             if probs[i] == 0.0 {
@@ -784,15 +806,17 @@ impl<B: Bucketer + Sync> Strategy for Blueprint<B> {
             let start = self
                 .layout
                 .start(at, self.game.bucketer().bucket(*hand, board));
-            let stored = &self.probs[start..start + n];
-            let (mut hit, mut sum) = (0u32, 0u32);
-            for i in 0..n {
-                let q = stored[i] as u32;
-                sum += q;
-                if mask[i] {
-                    hit += q;
+            let (hit, sum) = self.probs.with(start, n, |stored| {
+                let (mut hit, mut sum) = (0u32, 0u32);
+                for i in 0..n {
+                    let q = stored[i] as u32;
+                    sum += q;
+                    if mask[i] {
+                        hit += q;
+                    }
                 }
-            }
+                (hit, sum)
+            });
             *slot = if sum == 0 {
                 uniform
             } else {

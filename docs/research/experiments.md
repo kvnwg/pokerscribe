@@ -4131,7 +4131,8 @@ first only if `leftovers` still lists the machine): `runs/phase8/RELAUNCH_GATE2.
 **Open item** (not chased now): in the replay with the 6M file, 13 of the 11,646 decisions
 were ones the engine couldn't replay ("the engine has seat 0 to act on the flop, the
 simulator seat 3 on the preflop"). Counted on the table's line as before, not a crash; the
-cause is not known yet.
+cause is not known yet. (Found and fixed on 2 Dec 2026: floating-point dust in the
+simulator's calls, "S0-min 1" below.)
 
 ### The gate, part 2 (G4): the result (1 Dec 2026)
 
@@ -5058,6 +5059,91 @@ Not proposed as planned. Options for Kevin, through Manager Fred:
 
 The A1 bench pair for `target-cpu=neoverse-v2` (a few minutes) fits in any cloud job.
 
+### The no-worse step in the checks job (1 Dec 2026)
+
+Built here at $0, nothing run on the cloud. `tools/slumbot/job.py` has a general `no_worse` step:
+PR #60's Part B design (the f16 check) for any options, one check a name (`no_worse.NAME`),
+its files named after it (`bench-NAME.json`, `match-NAME-01.json`, `check-NAME.json`, ...).
+H is the gate agent with the check's options. H's bench must show what the options ask for
+(`bench.expect`): `search` ignores an option it doesn't know, so a build without them can't
+pass. H's bench times are put beside the gate agent's bench when the layout check played it.
+`slumbot_gate.py` reads each check again from the raw files. Tests: `tools/slumbot/tests/`
+(a check that passes, one that loses, one that LBR beats more, one on a build that ignores
+`--precision`, names that would clash with another step's files).
+
+A3's check is pre-registered in `runs/a3_solver/no_worse_slot.json`:
+- H is the gate agent with `--method dcfr+ --precision f32`. H's bench is the layout
+  check's (200 hands, seed 7581, 4 threads) and must say `method.family` `dcfr+` and
+  `precision` `f32`.
+- The pilot is 2,000 deals on seed 6901. Then N = (3.34 x sd / 2.0)^2 deals, 4,000 to 30,000
+  in steps of 2,000: chunk k on 6910 + k, the repeat's on 6950 + k.
+- LBR `fcpa14` and `b56_14`: 10 runs of 1,000 hands on the gate run's seeds, paired with
+  its LBR against the gate agent.
+- One chunk against the blueprint (seed 6991), for memory.
+- The bar is Kevin's no-worse bar. No plan, config or code in the repo uses a 69xx seed.
+
+**A regression fixed on the way** (merged on its own as #107). The layout check compares a bench with the gate run's
+and leaves out the fields the gate run's bench lacks (PR #60's three). #102 added `method`
+to the bench, and #103 adds `precision`. Neither was left out, so the next checks run's
+layout check would have stopped the job ("this build doesn't play as the gate run did").
+Both are left out now when the gate run's bench lacks them, and are compared when it has
+them. The fake engine reports them, so the tests fail without the fix (6 of them).
+
+**Not run.** At 200bb, Part B's size runs this check to the 30,000-deal cap, with
+little chance to pass (above, "The no-worse check on the cloud"). Whether to run it is
+Kevin's call.
+
+### (c) Warm starts
+
+**What was built.** `cfr::solve_warm` starts a solve from a strategy σ (`WarmStart`) instead
+of from nothing. `WarmStart::mapped` carries a solve's strategy over to another game on the
+same board, node by node (the same actions) and combo by combo; nodes below an action the
+earlier solve didn't have start from nothing. That is the search's case: it solves a round
+again when an opponent bets a size its tree doesn't have. Three ways to set the regrets, from
+σ's instantaneous regrets `r` against itself:
+
+- **strategy** (the default): regret matching plays σ (`λ T ρ σ` on σ's actions, `ρ` the
+  combo's `sum |r|`; `T r` on the others), the average and the count start from nothing;
+- **Brown and Sandholm (2016)**: `T r`, the average already holding `T` iterations of σ and
+  the count starting at `T` (`--regrets values --average --count`);
+- **transfer**: the earlier solve's own regrets, times a scale ("from the earlier solve's
+  regrets, scaled down", IDEAS.md).
+
+`T` is how many iterations σ counts for: 4, 8 or 16, or `prev` (the earlier solve's own
+count). Every solve below reached the same target as the cold one, and a warm start passes
+the answer-key gate on all 40 spots (`tests/answer_keys.rs`).
+
+**Measured.** Iterations and time (the solve and the carrying over), summed over the spots,
+against a cold solve of the same spot (the best `T` of each way; all in `runs/a3_solver/`):
+
+| Case | Spots | strategy | Brown and Sandholm | transfer |
+| --- | --- | --- | --- | --- |
+| IP's first sizes changed, the answer keys to 0.2% | rivers | 0.84 it, **0.90** time (`T` 4) | 1.43, 1.43 (`T` 8) | 1.05, 1.12 (scale 0.1) |
+| | turns | 1.09, 1.18 (`T` 4) | 1.38, 1.47 | 1.05, 1.13 |
+| An IP bet of 0.4 pot added, the answer keys to 0.2% | rivers | 0.80, **0.88** (`T` 16) | 1.48, 1.48 | 0.86, 0.89 (scale 1) |
+| | turns | 0.99, 1.05 (`T` 16) | 1.47, 1.55 | 1.02, 1.09 (scale 0.1) |
+| The same on the search's turn spots, to 2% | turns | 0.85, **0.93** (`T` 16) | | 0.90, 1.03 (scale 1) |
+
+- **Brown and Sandholm's form is slower everywhere**, 1.4 to 6.6 times the iterations,
+  probably because the average starts as `T` iterations of a strategy for another game,
+  which the `t^2` weights of Discounted CFR take long to outweigh.
+- **The other forms save at most 12% of the time** (rivers), and nothing on the answer-key
+  turns. The search's turn spots save 7% at `T` 16 and lose 4% at `T` 4, one solve each:
+  inside the noise of a single round.
+- **The search would use it on a share of its solves.** It solves a round again only after
+  an opponent's action off its menu: never in Phase 7's bench against the blueprint
+  (`runs/phase7/results/bench.json`), and on 24% of the turn solves and 16% of the river
+  solves in the LBR runs against the gate agent of 29 Nov (`runs/phase7_slumbot/results/
+  checks/lbr-gate-*.json`). So even a 10% saving on those is roughly 2% of all the turn
+  and river solving.
+- **A warm start from the blueprint was not built.** The blueprint's strategy is on its
+  buckets and its own menu, so it would have to be carried to every combo and size first,
+  and the closer start, the solve before on the same spot, already gives little.
+
+So the warm start is not wired into the search. The code stays as a switch, off unless a
+`WarmStart` is given, for tighter targets where it may pay; or the pull request can be closed
+if Kevin prefers less code. Nothing here changes play.
+
 ## Variance: fewer hands for the same SE (1 Dec 2026)
 
 Brief from Manager Fred, approved by Kevin at $0 on 1 Dec 2026: make paired comparisons need
@@ -5187,6 +5273,1103 @@ ends with its slowest deals, so a 250-deal chunk of S should take about 3 to 6 m
 threads, not 1.7. Section 6 of `runs/phase9/README.md` has the new estimates: Stage 1+'s V
 harvest 2.5 to 4 h (planned 2 h, about 8 times that without the fix), Stage 3's river harvest
 about 0.1 to 0.2 h per 1,000 deals.
+
+## A4: memory-mapped strategy files and leaf tables (1 Dec 2026)
+
+Kevin approved `IDEAS.md` A4 on 1 Dec 2026, on one condition: any sacrifice (play that changes,
+speed, accuracy) is reported to Manager Fred before it is applied. The goal: Mark 2 (heads-up
+search on the 512M blueprint with its leaf tables) and Mark 3 (the six-max 1,024M blueprint)
+on Kevin's 8 GB MacBook Air. $0: nothing launched, nothing downloaded. The details, the tables
+and every output are in `runs/a4/README.md`; the code is PR #92.
+
+**What was built.** The strategy file and the leaf tables can be memory-mapped instead of read
+into memory (`blueprint::Load`; `--map on` on `lbr`, `table-match` and `search`, `?map=1` in
+the Python bindings). Mapped, the numbers stay in the file and the system reads the pages a
+decision needs. Opening checks exactly what loading checks (the XXH64 included, so the file is
+read once at open), and mapped leaf tables are read where they lie, lane by lane, raked tables
+with their rake's shares. Read stays the default everywhere: the cloud runs and both file
+formats are unchanged.
+
+**Measured** on stand-ins of the real files' size and layout (the real files are in the bucket):
+the six-max file's game with made-up numbers (5.88 GB), a 200bb heads-up blueprint trained here
+for 16M iterations (0.50 GB) with 16-lane tables widened from 7-lane tables of 100,000 deals
+(22.2 GB). A cgroup memory cap stood in for the Mac's 8 GB (a stand-in only: macOS compresses
+and swaps, and shares its memory with the system and the apps), with 4 and 2 GiB caps too.
+
+- **The same play, bit for bit**, read and mapped, on main's binaries and this branch's: the
+  six-max stand-in's 29,706 decisions (one fingerprint in all 10 runs, every cap, cold and
+  warm), a 400-deal `table-match`, the heads-up blueprint's 15,658 decisions, LBR (the same
+  +286.22 ± 277.56 bb/100 to the last digit), the Python bindings (4,121 decisions, 0 differ),
+  the search agent through `search serve` (55 decisions at 7 lanes; 28 at 16 lanes, cold
+  against warm), the f16 bench at 16 lanes against main's (every field but time and memory).
+  The Rust tests check the same on small games, raked tables included.
+- **Mark 3** (six-max), private memory 0.43 GiB mapped against 5.9 GiB read; read is killed by
+  a 4 GiB cap, mapped plays under 2 GiB. Decisions p50 0.001 ms either way; cold, p95 0.03 to
+  0.06 ms against 0.002 to 0.007 warm, the slowest a few ms read or mapped. Open 6.4 to 7.6 s
+  mapped (the checksum), 10 to 16 s read.
+- **Mark 2** (heads-up search, Phase 7's gate agent, 20 hands): read, the 22.2 GB allocation
+  for the tables fails at once; mapped, 0.8 to 1.0 GiB of private memory and 0.23 GiB of
+  mapped pages, under the 8 GiB cap and the 4 GiB one alike. Flop p50 about 1.1 s, turn about
+  10 s, river about 0.2 s, cold and warm alike; open about 1.5 s.
+- **Speed**: no cost shows above this machine's noise (the paired 7-lane runs: flop +3.8%
+  mapped, but the river, which reads no table, +3.5% too and the turn -2.2%). PR #60 measured
+  the lane-by-lane read at about 0.1% of a flop decision.
+
+**For the decision (nothing applied).** Opening a mapped file still reads it whole once for the
+checksum (6 to 8 s for the six-max file here); checking lazily or not at all would make
+opening instant but play a damaged file instead of refusing it, so it is Kevin's call. Cold
+decisions wait for the disk, which doesn't show next to the solves. `runs/a4/MAC.md` is the
+brief that confirms all this on Kevin's Mac with the real files (about 28 GB of downloads,
+a few dollars of egress, asked first).
+
+## Phase 8b: six-max search, the plan (approved 1 Dec 2026)
+
+Pre-registered in `runs/phase8b/README.md`, before anything is built or run; nothing spent.
+Written by a worker session for Manager Fred. B0, the rules and every gate already set are
+unchanged. Kevin approved the plan, the gate and the caps on 1 Dec 2026 (its section 7).
+
+**The agent.** Mark 4 is Mark 3 (Phase 8's `six-lean` 100bb file, 1,024M or a longer one if
+#96's check passes, a parameter of every build; promoted only if Phase 8's G4 passes, and G4
+failed on 1 Dec 2026, so the cloud steps are on hold) with Pluribus's search after the flop: from the start of each round; in pots of two,
+Phase 7's search as it is (new leaf tables for the 8,510 two-player turn starts, 21.8 GB); in
+pots of three or more, a new Linear MCCFR solver over exact hands in the current round, leaves
+on the multiway flop at the turn's card or right after the second raise with four
+continuations a player valued by rollouts, turn and river to the end with search menus from a
+ladder of at most 2,000 decision points; off-tree actions added and the round solved again;
+unsafe. Preflop it plays Mark 3 (Pluribus's preflop rule built later, off). Hooks for Phase 10
+(opponent models, payoffs, stacks, hand context, antes, NashConv), each a no-op by default.
+
+**Measured here, for sizing**: subgame sizes by players and menu (`runs/phase8b/subgame_sizes.txt`):
+a three-way flop to the second raise has 39 decision points with the search list, a six-way
+one 750; three-way turns to the end 1,278 per river card with the second list, four-way 1,112
+with the fourth, five-way none under 2,000.
+
+**The gate**: G1, Mark 4 among five Mark 3 in six-max duplicate, z ≥ 2.5 on the plain figure (an
+AIVAT fix may take over only by passing Phase 8's checks first), N for 80% power at 5 bb/100
+from a 2,000-deal pilot, 20,000 to 60,000 deals, seeds 12100 + k; G2, Mark 4 minus Mark 3 in
+the app's seat on the four held-out tables, z ≥ 2.5; G3, LBR6 (new, a six-max local best
+response) winning less against Mark 4 than against Mark 3 (the paired estimate below 0, rule
+1's words); each repeated on fresh seeds. Before
+them: solver checks here (Q1 to Q6), and on the cloud a census, the iteration budgets by a
+registered rule under the 10 s cap (else the fallback, two-player search only), the bench of
+the limit and the pilot.
+
+**The limit** (Kevin, 1 Dec 2026, replacing 15 s at p95): every decision at most 10 s of
+wall-clock time on 16 threads, one at a time, a hard limit on the maximum. Every solve is
+anytime and stops at a work cap calibrated in C1 to end it by 8 s (counted in work, so matches
+still repeat exactly), with a clock guard at 8.5 s; a solve stopped before its minimum leaves
+the decision to Mark 3, counted. Mark 4 is judged with the limit on, and each judged step
+replays its 100 heaviest decisions on 16 threads: every one at most 10 s. No cap changes; the
+sizing stays.
+
+**Measured for the limit** (2 Dec 2026, here, S3's solver on 4 vCPU at 2.1 GHz; the plan's
+2.3 and `runs/phase8b/river_rate.md`): on a three-way river at 100bb (R1, 300 decision points),
+97,000 iterations a second on one thread; exact NashConv reaches 2% of the pot at about 6M
+iterations with 200-hand ranges (two seeds) and 9.5M with 400. The batched solver as built
+scales poorly (4 threads 2.0 times one at batches of 1,024, 1.2 times at 64; one thread applies
+every batch). **The limit's cost**: multiway search meets P2's river rule in 10 s only if the
+solver scales near-linearly on 16 threads (S3e, a $0 fix, comes first) and real ranges are
+near 200 hands; turns and flops aren't measured yet. Otherwise Mark 4 is V1, two-player search
+only, about +2 to +4 bb/100, with a 12% to 57% chance to pass G1 as sized for 5. S3e (PR
+#112) then measured 78% efficiency on 4 threads (3.1 times one); 16 threads are unmeasured
+until S7's cloud bench, so the 200-hand river fitting in 8 s on 16 threads is a hope, not a
+measurement.
+
+**Turns measured** (2 Dec 2026, `runs/phase8b/turn_rate.md`; the exact walk extended to the
+turn and checked against the game deal by deal and a brute force): a three-way turn at 100bb
+played to the end of the hand, river by exact hands, 200 hands a player. NashConv on T1 (1,776
+decision points) is 207% of the pot at 1M iterations, 36% at 16.8M, 13.6% at 67M, falling by
+0.61 a doubling (a second seed the same; 400 hands about 1.45 times as high); on T3 (258),
+151%, 17%, 6.3%. One thread runs 24,175 iterations a second on T1 and 47,516 on T3, 4 threads
+92% and 91% efficient (rivers 77% and 79%). Extrapolated: 5% needs about 275M iterations on T1
+and 91M on T3, 2% about 1.0B and 318M; on 16 threads in 8 s that is 89 and 15 times too much.
+In 8 s 16 threads reach about 117% (T1) and 40% (T3), against 1.27% on an R1 river and 0.33%
+on R3 (each spot's 4-thread efficiency assumed at 16). **A multiway turn searched to the end of
+the hand doesn't fit the 10 s limit on any rung**; the levers (V1; a leaf at the river's card
+on three- and four-way turns; river sets shared across cards) are listed, their costs
+unknown, for Kevin.
+
+**Turns stopped at the river's card** (lever (2), 2 Dec 2026, `runs/phase8b/turn_limited.md`;
+the exact walk of a depth-limited game, `exact_limited`, checked against a brute force and the
+game's playouts): the same three-way turn, the subgame stopped at the river's card, each leaf
+valued by four continuations (S3c) and rollouts through a stand-in table blueprint (three
+players, 10 buckets, 20M iterations; Mark 3 isn't trained). NashConv in the depth-limited game
+(the rollouts' expectation; **not NashConv in the game played to the end**): T1 (300 decision
+points, 91 leaves) 12.2% of the pot at 1M iterations, 4.8% at 4.2M, 2.0% at 16.8M; T3 (42, 10)
+5.4%, 2.5%, 1.6%, 1.1% at 16.8M. On a quiet machine one thread runs 6,547 iterations a second
+on T1 and 10,017 on T3 (3.7 and 4.7 times slower than played to the end, for the rollouts), 4
+threads 92% and 89% efficient. 5% takes 164 s (T1) and 33 s (T3) on 4 threads, 2% about 690 s
+and 166 s. With each spot's 4-thread efficiency assumed: on 30 s of 28 threads (Kevin's
+research benchmark of 2 Dec), 4.2% (T1) and 1.7% (T3), against 33% and 9.8% played to the end;
+on 8 s of 16 threads, 16% and 5.1%. What the leaves cost in the full game is unmeasured;
+four-way turns (T1 2,240 decision points, T3 184) aren't measured, the walk taking three
+holders and the stand-in three seats. Lever (3) left unmeasured, as asked.
+
+**Kevin's quality safeguards** (his rule of 1 Dec 2026, added as the plan's section 8 on 2 Dec):
+the trade-offs with their estimated costs, the ones he hasn't decided going to him before C1
+(the ladder's menus, the multiway flop's depth and rollouts, later rounds by buckets, the
+smaller ones, and P2's weak rule for turns and flops: on a three-way river its rule (a) is met
+at 262,144 iterations, where NashConv is still 23% of the pot), all of unknown cost; a free small version here before C1, on the dry run's
+files: the seven tuning tables, G1's and G3's shapes, the off-tree shares, stopping if Mark 4
+loses clearly; each condition's opponents and off-menu bets (only G2 and G3 meet bets off the
+menu, and nothing measures an opponent searching for the best off-menu sizes); an independent
+review of the plan before C1.
+
+**Cost**: C1 build and bench about $7 (cap $15), C2 the gate about $30 (cap $45), C3 the repeat
+about $24 (cap $40); $61 central, $22 to $197, $100 in caps, C2 and C3 confirmed from C1's
+speeds. Mark 4 needs about 29 GB to search a hand, so it doesn't run on Kevin's 8 GB Mac.
+
+**Kevin's decisions (1 Dec 2026)**: start the $0 builds now, the cloud steps only after Phase
+8's gate part 2 passes and Mark 3 is promoted; the gate as written (G1, G2, G3, each repeated on
+fresh seeds); G3 in rule 1's exact words, "LBR6 wins less", not "doesn't win more"; sized for
+5 bb/100 at 80% power; caps C1 $15, C2 $45, C3 $40 ($100), C2 and C3 confirmed from C1 before
+launch and never raised without him; preflop search built but off, checked later on its own;
+the fallback, two-player search only, judged by the same gate; no Mac version now, planned with
+Mark 5 (Phase 9's value networks replacing the leaf tables); every decision at most 10 s on 16
+threads, a hard limit (corrected the same day from 15 s at p95).
+
+## Phase 9: the quality safeguards for Stages 2 and 3, proposed (2 Dec 2026)
+
+Manager Fred asked for `CLAUDE.md`'s four quality safeguards (Kevin, 1 Dec 2026) to be applied
+to Stages 2 and 3 at $0. Written as section 12 of `runs/phase9/README.md`; nothing was run or
+spent, and every change to a stage is for Kevin (section 7 lists them). Stage 1 is running and
+is not touched: its plan file, `phase9.json`, is unchanged (`gate.py 1` checks its sha256), and
+section 12's seeds go into it with Stage 2's job.
+
+- **Rule 1, the trade-offs**, with each one's estimated cost and how it is measured. V differs
+  from S in one thing, the flop's leaf values, built from several cheaper choices (40,000
+  examples, the harvest from S, labels to 0.5% of the pot, F's labels from T, F's size). None
+  can be measured alone at a sensible price, so each is "unknown alone", over the line by the
+  rule, and the gate measures their sum against S (G1), LBR (G2) and now other play (O5).
+  Lighter tests are listed too: G2's reading (a V that LBR beats by 34 bb/100 more than S passes
+  2.5% of the time) and Stage 3's LBR reading (a C_R 85 more passes half the time), both chosen
+  before the rule; O5's own size; and no held-out reading for promotion. S's own choices (the
+  blueprint's abstraction, the solves' caps, the `075` river, the prune) are listed as
+  inherited, the same on both sides of every Phase 9 match.
+- **Rule 2, the free small versions.** Stage 2's plays V at 200 big blinds on Kevin's Mac with
+  Stage 1's F, and S beside it, memory-mapped (A4), if S's 22.2 GB table file is on the Mac
+  (A4's Mac brief downloads it, about $3.40, asked first); without it, V alone: O2's bench; V against it512M on Phase 7's gate chunk 1, paired deal by deal with S's
+  result there; V against it512M in the app's seat at the six one-style tuning tables heads-up;
+  the arena's off-menu bots and LBR `b56_14` (paired with Phase 7's runs against S); and O5's
+  rehearsal at 20 big blinds. About 13 hours of the Mac (22 with S). It stops the launch on a
+  clear loss or anything systematic. Stage 3's: R_small from 100,000 random river solves in a
+  session, then V_R against V on the Mac.
+- **Rule 3, coverage.** O1, O2, G1 and Stage 3's match meet only the agent's own menu. New: O5,
+  V minus S paired against twelve other opponents (the six tuning styles heads-up, the arena's
+  `random`, `minraise`, `raise`, `mixed` and `tag`, and it512M with its preflop raises 4 times
+  larger), 500 deals each, after O2 and before the pilot, with stops; and G2 moved before the
+  pilot, stopping only on section 8's existing condition (LBR wins more against V at z >= +2.5).
+  The same for Stage 3 (O6, and its LBR before its pilot). About $3 a stage: section 6's
+  estimates are now about $112 for Stages 1 to 3 (central), up from $106. A held-out reading
+  after G3 (about $1) is an option for Kevin.
+- **Rule 4**: each stage's launch brief goes to a fresh session given only the plan and the
+  code, and its findings are answered before the launch.
+- **A test**: `test_plan.py` checks that section 12's seeds are none of section 10's, that O5's
+  and O6's are one an opponent, and that rule 2 and O5 name only tuning tables (the held-out
+  ones only in the held-out option) and bots the arena has.
+
+## S0-min 1: the hidden-information and legality test, and Phase 8's 13 decisions (2 Dec 2026)
+
+Item 1 of S0-min in the roadmap of 2 Dec 2026 (`ROADMAP.md`, section 4.0, S0.5). $0, this
+container. No agent changes.
+
+**The test.** Every agent path plays each hand twice: as dealt, and with every opponent's hole
+cards replaced by other cards (none of theirs, none of the agent's, none on the board). The
+agent's decisions must be the same bit for bit: its action, its probabilities and its answers
+to AIVAT. Again with the board cards still to come replaced (from the flop, the turn and the
+river on): the decisions made before those cards are dealt must be the same. Every action, and
+every action given a chance above 0, must be legal. The opponents are card-blind (they draw
+from their seat's random number only, with sizes mostly off every menu), so the betting changes
+only if the agent's play does.
+
+| Path | Agents | Where |
+| --- | --- | --- |
+| The arena's seats: `arena::bots`, the gate's `blueprint::seat` (`blueprint table-match`), `search::play` (`search head-to-head`) | The ten builtin bots (2 and 6 players); a heads-up 20bb blueprint; six-max and three-handed 100bb table blueprints; the search agent; the paired match's rescaled opponent | `engine/crates/search/tests/hidden_info.rs` |
+| A strategy asked at the real state, every card in it (as `pokerscribe_engine.Strategy` asks) | The same blueprints and search agent; LBR's chumps | the same file, and `app/tests/test_hidden_info.py` |
+| Heads-up LBR (`lbr::play_match`, handed the real state) | fcpa from the flop; the 56 sizes from the turn | `hidden_info.rs` |
+| `search serve` (the Slumbot client) | The search agent: the board sent as dealt, all five real cards, five with other cards to come, and an `equity` request with other hole cards before each hand | `hidden_info.rs` |
+| The simulator's app seat (`tools/simulate.py`, `tools/compare.py`, G4's held-out tables) | B0; `lbr-call-or-raise` and `lbr-random` through `Strategy` | `test_hidden_info.py` |
+| B0 in the arena (`tools/b0_arena.py`, G4's B0 matches) and the py crate's Rust seats in `run_match` | B0 at 2 and 6 players; the builtin bots and LBR's chumps | `test_hidden_info.py`: what each seat is shown (no other seat's cards before a showdown, no board card not yet dealt) and no illegal action |
+
+The blueprints are lab files trained in the test in seconds, bucketed by hand category, so no
+bucket tables are needed. Two self-checks show the comparison catches a leak: a player fed the
+opponents' cards by a back door (Rust), and an app that reads them from the simulator's hand
+(Python). Time: about 90 s (Rust, release) and 25 s (Python).
+
+**Result: no leak and no illegal action on any path.** Not covered: the py crate's own seat
+with a real strategy file (`blueprint:<file>` in `run_match`). A file blueprint needs 52-card
+bucket tables, which no test has; its seat is the same code as `blueprint::seat`, checked
+above, and the strategies it seats are checked at the real state. LBR6 and ABR6 join the test
+when they are built (S0-min item 3, S0-later).
+
+**Phase 8's 13 decisions the engine couldn't replay: a simulator bug, fixed.** The message G4
+recorded ("the engine has seat 0 to act on the flop, the simulator seat 3 on the preflop") is
+floating-point dust. In `simulate.act` a call set the caller's bet to `bet + (current - bet)`,
+which can land a hair under `current`: 22.4799430268625 + (179.87646234935076 -
+22.4799430268625) is 2.8e-14 under 179.87646234935076. The betting round then asked that
+player again, before the flop, to call 2.8e-14 chips, after the round had closed. The engine,
+in whole chips, was already on the flop, so it couldn't follow; every later decision of a Rust
+strategy in that hand fell back to check, or fold facing a bet, and when the dust decision was
+the strategy's own, the fallback's check became a fold of everything it had put in. A bot, or
+B0, could also fold to the dust.
+
+- **Fix** (`tools/simulate.py`): a full call sets the bet to exactly the bet called. Regression
+  tests in `app/tests/test_agent_seat.py`: the call above, and a scripted hand (the app raises
+  to 22.48, the small blind re-raises to 179.88, the app calls) that before the fix ended in
+  that fold, and now plays the flop, the turn and the river through the strategy. Both fail on
+  the old code.
+- **How often**: with a card-blind app on the four held-out tables (seed 777), 2 dust decisions
+  in 6,000 hands (both bots'; the app's later decisions in those hands were the 3 the engine
+  couldn't replay); with B0 in the seat at all eleven tables, 1 in 13,200 hands. After the fix,
+  none, and the same 6,000 hands give no decision the engine can't follow.
+- **Nothing else changes**: B0 in the app seat at the four held-out tables, 600 hands each on
+  seed 8501, gives the same result for every hand, byte for byte, before and after the fix (no
+  dust in those hands).
+- **G4 stands.** The gate's tables had 1 to 9 decisions a table the engine couldn't replay, of
+  33,255 to 40,364. Even if each had cost a whole stack in a first play, a table's figure would
+  move by under 4.5 bb/100 (9 x 100 big blinds over 20,004 hands), against -24.41 to -72.90
+  bb/100 a table and -37.91 ± 2.35 pooled. The verdict is unchanged.
+
+## S0.2: LBR6 and LBR6-wide, built and measured on lab files (2 Dec 2026)
+
+ROADMAP S0-min item 3 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0: nothing
+launched or downloaded; this container's 4 cores. Write-up `runs/s0/lbr6.md`, reports
+`runs/s0/lbr6/`, code `engine/crates/lbr6`. No agent, gate or rule changed.
+
+**Built.** LBR6, Lisy and Bowling's local best response at a table of 2 to 6 (Phase 8b's design,
+3.2): `fcpa6` plays a given strategy before the flop and weighs fold, call, pot and all in after
+it; LBR6-wide as settings, `wide-t` (ROADMAP 2.6's training grid, local on every street) and
+`wide-h` (the held-out grid, never run: its test only checks the grid). Opponents answering a
+bet fold or call in turn as their strategies do over their ranges, every pattern a branch;
+side pots and rake as the rules engine forms them. **The approximation**: in pots of three or
+more the opponents' answers and showdown hands are taken as independent (shared cards
+ignored); heads-up it is `lbr` exactly. It affects only LBR6's choices, so what LBR6 wins stays a
+lower bound on a best response's winnings. Against players who call everything its values
+come out 1 to 4.5% above what it gets with 3 to 6 players. A6 (all-hands averaging) is a second
+figure in every report, exact and unbiased. LBR6 reads any `lbr::Strategy` (table blueprints
+real or lab, search agents) and any arena agent through its agent interface (`AgentStrategy`).
+Reports: duplicate deals with seat rotation, all-in equity, bb/100 with SE; the same result on
+any number of threads.
+
+**Tests** (21, all passing): values equal brute force to 1e-9 in spots where the local choice is
+the true best response (2 to 5 players, side pots, ties, turns checked down); heads-up equal to
+`lbr` to 1e-9 (deep, and short with a rake); hidden cards and future boards change nothing, bit
+for bit (and LBR6 joins S0-min 1's shared test, `search/tests/hidden_info.rs`); 1 and 4 threads
+identical; always fold exactly +125/+100/+75 bb/100 (6/3/2 players);
+always call heads-up exactly what LBR6's values promise; checking down exactly 0; an overfolder
+exactly +500; a 60% overfolder 60.3 ± 2.8 against 61.2 promised; arena bots (`tag` through `act`,
+`mixed` through `chances_at`) legal with A6 agreeing.
+
+**Lab files** (`six-lean` tree, 100bb, lab buckets; 1M, 4M, 16M iterations, trained here in 44 to
+1,004 s). fcpa6 against five copies of the 16M file, LBR6 playing it before the flop, seeds 2 to
+4, 8,000 deals each: all-in equity +55.3 ± 4.8, +64.3 ± 4.8, +61.5 ± 4.6 bb/100 (sd a deal 412 to
+431); A6 +53.8 ± 3.6, +62.2 ± 3.5, +59.5 ± 3.5 (sd 315 to 322); A6 minus all-in equity -1.5,
+-2.2, -2.0 (± 3.5). Against the 1M file +47.1, +49.9, +49.0 (± 6.4, sd 572 to 582), A6 +45.3,
++49.0, +47.4 (± 5.1). A6's SE is 0.72 to 0.80 of all-in equity's (fcpa6), 0.66 with wide-T: 36 to
+57% fewer hands. wide-T against the 16M file, 100 deals: +321 ± 89 (sd 889), A6 +308 ± 59 (sd 585).
+Illegal and unexplained actions 0 everywhere. The 16M lab file reads as more exploitable than
+the 1M one; with 9 buckets after the flop that need not mean LBR6 mis-ranks (BR6 measures inside
+the abstraction): the ranking check belongs to Mark 3's real 16M and 1,024M files.
+
+**Speed** (one thread): fcpa6 1,082 to 1,236 hands a second (four threads, 1,120 to 1,200 each),
+12% slower with the measured cost of real bucket tables; wide-T 12.4 to 12.9, most of it in
+preflop decisions with five opponents (219 ms each). Memory 0.5 GB plus the file.
+
+**Projection for Mark 3's 1,024M file** (not run): fcpa6 about 800 hands a second a thread (250 to
+1,100), wide-T about 10 (6 to 12.4). At Kevin's example Te = 20 bb/100 (SE(Δe) 5.6, unpaired), one
+exploiter condition in full (both sides and the repeat) needs 0.04 to 0.6 core-hours with fcpa6,
+and 12 to 25 core-hours with wide-T and A6 at the lab's sd (28 to 57 on all-in equity alone): $0
+here or on Kevin's Mac, or on the 64-core machine under $1.20 with A6 and under $2 without,
+its boot included. At Te = 10 and twice the
+lab's wide-T sd, up to 415 core-hours (about $10) with A6. The sd against Mark 3 is the main
+unknown.
+
+**Next, stated and not run**: the exploiter-tolerance pilot of ROADMAP 2.2 (fcpa6 and wide-T on
+Mark 3 memory-mapped, A/A on pilot seeds: sd paired and unpaired, SE(Δe) at two or three sizes,
+speed, a proposed Te to Kevin; the file's download asked first); S0.2's ranking of Mark 3's 16M
+and 1,024M files against BR6's 115.7 and 6.1; B0 through `AgentStrategy` after a cache (30 to 90
+s a question as it stands); the six-max searcher once built.
+
+## S0-min 2: the seed registry, the standard battery and the opponent sets (2 Dec 2026)
+
+The roadmap of 2 Dec 2026 (ROADMAP.md, PR #118), S0-min item 2. Measurement tools only: no agent's
+strategy changes, nothing was run on the cloud ($0).
+
+- **Seed registry** (`docs/research/seeds.json`, `tools/seeds.py`): section 2.4's block (1,300,001
+  to 1,399,999), each milestone's part (S0, S1a, S1b, search, N0 to N3, later; 1,308,000 to
+  1,310,000 unassigned) and training seed 1. Every use is an allocation written before the run;
+  `python tools/seeds.py check FIRST LAST --use NAME` checks a pre-registration's seeds, and a test
+  keeps `python tools/seeds.py scan` empty (no number of the block written as a seed in the
+  repository outside every allocation). Allocated so far, all in S0: the battery's arena seeds
+  (1,300,001 to 1,300,064, one a process), their repeat (1,300,101 to 1,300,164), the held-out
+  tables' seed (1,300,201) and its repeat (1,300,251), and LBR6's slot, reserved (1,300,301 to
+  1,300,400). Seeds before the roadmap stay with their runs.
+- **The standard battery** (`python tools/battery.py AGENT --version NAME`): B0 in the arena
+  (`tools/b0_arena.py`, six-max the agent at one place among five B0 as G4; heads-up against B0;
+  10,000 deals by default), the four held-out tables replayed 6 times (`tools/compare.py`, the
+  agent minus B0 in the app's seat, 20,004 hands a table by default, pooled with each deck of each
+  table one unit, as G4) and an LBR6 slot left as a stub until S0-min item 3 builds it.
+  `--repeat` plays both again on the repeat seeds. It writes every output and `battery.json` to
+  `--out`, and the agent's row to `docs/research/leaderboard.csv` (status "reported"; it refuses to
+  write a row whose source is outside the repository). The held-out slot runs only for agents
+  `tools/compare.py` can seat (`blueprint:<file>`, LBR's chumps, B0's variants) at 100 big blinds
+  and says why otherwise; search agents (`search:<file>`) get the arena slot only, for now.
+- **Leaderboard format** (`tools/leaderboard.py`): section 2.7's boards as column groups (version;
+  equilibrium; B0 head to head; held-out tables; robustness; generalization; efficiency;
+  consistency; source). A row needs a version, a status (baseline, promoted, rejected, reported,
+  pending), each figure with its SE and the opponents it was measured against, and a source that is
+  a file of the repository (with a section whose words appear in it). The file itself and its
+  rows come with S0-min item 6.
+- **Opponent sets** (section 2.6, `OPPONENT_SETS` and `ARENA_BOTS` in `tools/simulate.py`, beside
+  the tables): training (the tuning tables, B0, our agents, the arena's bots, retired development
+  opponents), development (the held-out tables, unchanged, plus each cycle's new opponents: gates
+  and reports only), sealed (spec hash only, every use logged in SEALED_LOG.md) and out of
+  distribution (reported, never tuned on), with the rotation rule. A test keeps every table in
+  exactly one set and the held-out tables as G4 judged them.
+- Tests: `app/tests/test_battery.py` (9, about 10 s), including the battery end to end on a tiny run
+  (the B0 arena and the four held-out tables with LBR's call bot, and an arena bot the comparison
+  can't seat).
+
+## S0-min 6: the leaderboard (2 Dec 2026)
+
+`docs/research/leaderboard.csv`, one row per agent version, a column group per board (section 2.7;
+format and checks in `tools/leaderboard.py`). The first rows are the recorded results, each with its
+source section in this file: B0 (the baseline, no figures of its own), Mark 1 (the heads-up 512M
+blueprint: B0 +16.3 ± 4.1), Mark 2 (search on it: +20.88 ± 3.94 AIVAT against Mark 1, pending the
+Slumbot match and the GTO Wizard Benchmark), Mark 3 (the `six-lean` 1,024M file, rejected at G4:
+B0 arena +2.54 ± 3.20, held-out tables -37.91 ± 2.35, BR6 6.09 ± 0.49) and a blank row for the
+Slumbot match until its write-up lands. Repeats, AIVAT beside plain figures and what each cost
+covers are in each row's notes. Cost is the training run's (Mark 1's and Mark 3's calibration
+runs trained past the file chosen); measurement runs are noted, not counted. New versions get their
+row from `tools/battery.py`. Test: `app/tests/test_leaderboard.py` (the file parses, every row
+cites a source in the repository, the recorded figures are there).
+
+## S0-min 2b: LBR6 in the standard battery, and Rust CI's limit (2 Dec 2026)
+
+Written by worker session S0 - 1 for Manager Fred, on his decisions of 2 Dec 2026. $0: no cloud,
+no launch; the only runs are the tests'. No agent, gate or rule changed.
+
+- **LBR6 slot** (`tools/battery.py`): the program `lbr6` (S0.2, `engine/crates/lbr6`) against the
+  agent at every other seat, duplicate deals with the seats rotated; the all-in equity figure in
+  the leaderboard's robustness columns (`exploiter...`), A6 in the notes. Setting fcpa6 by default
+  (LBR6 plays the agent's own strategy before the flop); `--lbr6 wide-t` (LBR6-wide-T, the
+  training grid's exploiter, reported). 20,000 deals by default (120,000 hands six-max, the
+  fcpa6 sizes of `runs/s0/lbr6.md` for Te = 20 bb/100; a wide-T reading at that size is
+  several core-hours, so `--lbr6-deals` sets it). It reads table blueprints, LBR's chumps and
+  the arena's bots; for B0 (Python, too slow a question) and search agents (not readable from
+  lbr6's command line yet) it says why it is empty. It runs first, so an agent LBR6 can't read
+  stops the battery before the long slots. `--repeat` now repeats every slot.
+- **LBR6-wide-H is never in the routine.** `--lbr6 wide-h` is refused before anything runs unless
+  `--gate NAME` names a gate registered beforehand in the seed registry (an allocation named
+  `gate-...`), whose seeds it then uses (its second seed for the repeat). No gate is registered
+  yet, so the battery can't run wide-H today. A test checks the refusal (no flag, an unregistered
+  gate, a non-gate allocation) and that a registered gate (in a copy of the registry) would pass.
+- **Seeds**: `battery-lbr6` narrowed from the reserved 1,300,301 to 1,300,400 to its one seed
+  (1,300,301), and `battery-lbr6-repeat` (1,300,351) added. 1,300,302 to 1,300,350 and 1,300,352
+  to 1,300,400 stay free in S0's part.
+- **Rust CI**: `rust.yml`'s limit raised from 20 to 35 minutes (python.yml's). Main's runs take
+  15 to 20 minutes (the run for #129: 6 minutes building with the cache restored, 9 testing),
+  so 20 cut off runs whose tests had all passed. The cargo registry and `engine/target` are
+  already cached (restored from main's cache on every run); the 6 minutes are the workspace's
+  own crates, rebuilt whenever their source changes, so more caching would save little. No test
+  skipped or split.
+- **Python CI** builds `lbr6` with the other programs, for `test_battery.py`.
+- **One stray run, logged here**: while checking the `lbr6` program by hand, S0 - 1 ran
+  `--settings wide-h` once, 1 deal against the always-call chump (`call`), no agent and no
+  blueprint involved; the report was deleted unread beyond its summary line. Nothing was tuned
+  or compared on it. Every other run was fcpa6 or wide-T on the tests' tiny sizes.
+- Tests: `app/tests/test_battery.py` (11, about 17 s here), the end-to-end run now with LBR6
+  (fcpa6 against always call; wide-T against the arena's `tag` heads-up, with `--repeat`).
+
+## S0.2: BR6 on the lab files, against LBR6's ranking (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores. Write-up `runs/s0/lbr6.md` ("Results on the
+lab files"), reports `runs/s0/lbr6/br6_lab.jsonl` and `wide_lab_*`. Code: `six_max_lab respond`
+(`blueprint`'s lab example), BR6 against a lab file as `blueprint respond` is against a real
+one. No agent, gate or rule changed.
+
+**BR6** (one seat drawn each hand against five copies, valued on 1M hands) at 16M, 64M, 256M and
+512M iterations: the 1M lab file 166.0, 226.3, 255.8, **262.0 ± 4.6** bb/100; the 16M file 14.7,
+38.1, 57.2, **59.2 ± 2.4**. LBR6 fcpa6 read them +47.2 ± 3.0 and +58.5 ± 2.0 (A6, seeds 2 to 4),
+the other way round. BR6's response plays the file's buckets and menu, so it is a legal way to
+play the real game and its value is a real-game lower bound too: fcpa6 finds under a fifth of
+what the 1M file gives away on its own menu, and the same as BR6 on the 16M file. LBR6-wide-T
+(600 deals, seed 5, A6) reads both the same, 353.5 ± 32.3 and 339.7 ± 25.9, mostly through the
+files' shared off-tree answers. For Mark 3's ranking check, proposed: fcpa6's winnings by street
+and players beside the ranking, and BR6 read as the measure on the menu, LBR6-wide off it.
+
+## S1a: Pluribus's memory layout for table blueprints, built and proved on lab files (2 Dec 2026)
+
+ROADMAP 4.1 item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0: this
+container's 4 cores; nothing launched or downloaded. An efficiency change, judged on the no-worse
+bar, never a strength claim; no agent, gate or rule changed. Write-up, scripts and logs
+`runs/phase8b/s1a/`; code `engine/crates/cfr` (`src/dense.rs`) and `engine/crates/blueprint`
+(`src/dense.rs`, `training.dense`).
+
+**Built.** cfr's dense layout: information sets found by arithmetic on their keys instead of
+through the index, strategy sums only where asked, arrays allocated zeroed for the whole tree
+(pages never written take no memory), checkpoint version 2. blueprint's `training.dense` for
+table runs: a group per decision point, the average kept preflop only, after the flop snapshots
+of the current strategy (`snapshot-<iterations>.bps`) and every export their mean, in the
+existing file format with the snapshots listed in its header. Trainer, cloud trainer, `export`,
+`bench` and `size` take it. A snapshot lost with a machine is left out of the mean and named.
+
+**Proved, exactly** (`cfr/tests/dense.rs`, `cfr/tests/dense_memory.rs`,
+`blueprint/tests/dense.rs`): on one thread every regret, kept strategy sum, generator draw and
+counter is the index run's (Leduc under four settings; a three-seat table with floats and with
+the cloud's settings, pruning firing; the trainer on k10); the strategy file is the index run's
+byte for byte preflop and after the flop the mean of the snapshots, each snapshot the solver at
+its iteration (taking it changes nothing), the mean equal to an independent computation, and
+`TableBlueprint` plays exactly the file at every information set; checkpoints and resumes bit
+for bit, including a stop between a snapshot's save and its file; 16M unreached sets cost
+nothing through training, saves, resumes and discounts. Index files unchanged byte for byte.
+Nine mutations, all caught.
+
+**Lab** (`six-lean`, six players, 100bb, k10: 75.5M information sets, 160.4M slots; 16M
+iterations on 4 threads, two sessions each). Dense trains 46% to 50% faster (36,100 to 36,600
+iterations a second against 24,800 to 24,900 in the bench; 29,200 to 32,900 against 19,600 to
+21,700 in training). Its memory is the model: 1.32 GB resident less the 0.41 GB baseline is
+0.91 GB against 0.92 modelled; huge pages make the arrays resident within about a million
+iterations, and without them only reached pages are (0.31 of 0.75 GB after 3M). At this scale
+the index had met 11% of the sets and held about 0.4 GB less; on `six-lean` with k200 the
+index peaked at 32.6 GB in training (the calibration) against the dense model's 12.04 GB
+(corrected the same day, "S1a: the no-worse run's free check" below: that peak
+included an export, which dense has too; in training at 1,024M the index held 10.57 GB
+against about 14 GB for dense).
+Checkpoint 0.75 GB against 0.40 (the whole arrays: 11.88 GB at k200, about 30 s at 400 MB/s).
+An export still holds the file and the weights on top (about 17 GB at k200), and each snapshot
+is a strategy file (5.9 GB at k200). The real cloud supervisor, run locally: SIGTERM after
+three snapshots, a new machine with an empty disk got them back, resumed at the exact
+iteration and finished with all eight averaged, `export` from the checkpoint the same strategy.
+
+**Next, not run**: the cloud no-worse run (cap $10) waits for Kevin; streamed snapshot writes
+if R1's exports need the memory.
+
+## S0.3: the spot bank, built on a lab stand-in (2 Dec 2026)
+
+ROADMAP S0-min item 4 (PR #118's `docs/research/ROADMAP.md`), for Manager Fred. $0, this
+container's 4 cores; no agent, gate or rule changed. Write-up `runs/s0/spot_bank.md`, commands
+and logs `runs/s0/spot_bank/`; code `engine/crates/bank`; the bank `data/spot_bank/`.
+
+**Built.** A spot is a turn or river decision where an agent goes wrong, with the hand up to it,
+the exact range of every seat still in, the class of G4's mistake (`all-in-read`, `off-tree`,
+`limp-read`), the agent's play for every hand and a reference: every action's value for every
+hand of the seat to act, with raises of 0.33 to 2 pots and all in added at the decision
+(`subgame` for two players from the start of the street, `search::multi` for three on the
+river). Tolerance = max(0.5% of the pot, 2 x NashConv over the pot). Each solve runs in stages
+and reports its value drift, the mean largest move of a hand's action values between the last
+two stages: NashConv doesn't bound the value of an action the range never plays, and a mistake
+is mostly such an action (a planted mistake was measured 30% off its exact loss at a NashConv
+of a few hundredths of a percent). A spot is kept when the recorded loss is over the tolerance
+by more than twice the drift. `bank check --agent SPEC` scores any agent on the whole bank.
+
+**Checks of the tool** on TexasSolver's 30 river answer keys: its answers lose under the
+reference's NashConv plus 0.2% of the pot (the closest 0.026% under); 20 planted mistakes are
+measured within 10% of their exact loss (the largest miss 0.73%) and within twice the drift.
+
+**The bank**: the lab's 16M file (a stand-in for Mark 3) played five lineups of the training
+set's bots, 200,000 hands each (seeds 101 to 105); 588 candidates, 55 solved, 44 kept: 20
+`all-in-read`, 20 `off-tree`, 4 `limp-read`; 20 two-player rivers, 12 two-player turns, 12
+three-way rivers. Recorded losses 0.75% to 56.3% of the pot (median 10.4%, 6.3 bb). Three
+builds, deterministic: the first two were stopped in `limp-read` on the turn and on three-way
+rivers, which are left out (limped pots with full ranges, small against the stacks: one turn
+solve ran 90 minutes without ending, a three-way one ended with a drift of 5.8% of the pot).
+Tests run in Rust CI in about 25 seconds; the slow re-solves (nightly) 100 seconds. Found on the
+way: the batched MCCFR bug fixed in PR #133.
+
+**Next, not run**: the same harvest and build with Mark 3's file (about 2 hours here), then
+`bank check` on Mark 3 and on S1a's repaired R0.
+
+## Phase 7: the Slumbot match, the result (2 Dec 2026)
+
+The gate's second condition (plan: "Phase 7: the Slumbot match and the bundled checks, the plan
+(29 Nov 2026)"). Run on c4a-highmem-8 Spot, 42,000 hands (2,000 pilot, seed 9100; 40,000 match,
+seed 9101), ended 2 Dec 2026 12:24 UTC, about $18.91 against the $35 cap, 0 restarts.
+`slumbot_gate.py` reread every decision from the downloaded files (the checks run's 82 files
+unchanged from `results/checks/`) and found no differences (exit 0). No `"token"` field in any
+hand log.
+
+- Pilot: SE by measure raw 46.79, equity 43.40, baseline 46.34, baseline plus equity 45.36;
+  chosen **equity**.
+- Match, 40,000 of 40,000 hands, 0 aborted, 0 cut off, 0 outages; showdown checks 32,397 ok,
+  0 mismatches:
+
+| Measure | bb/100 | SE | z |
+| --- | ---: | ---: | ---: |
+| raw | +9.43 | 9.15 | +1.03 |
+| equity (decides) | +12.51 | 8.39 | +1.49 |
+| baseline | +3.24 | 9.18 | +0.35 |
+| baseline plus equity | +6.32 | 8.92 | +0.71 |
+
+**Passes** Kevin's bar (not behind Slumbot, z above -2.5). Not shown ahead (z under 2.5); the
+match could detect +20.97 bb/100. Agent: the gate agent without preflop search
+(`--leaf-choice both --play average --flop-iterations 400 --turn-iterations 300
+--river-iterations 1000 --prune 0.001`). Files: `runs/phase7_slumbot/results/slumbot/`
+(the hand logs as `hands.tar.xz`). Phase 7's last condition, the GTO Wizard Benchmark, waits
+for Kevin (key and cap).
+
+## Phase 9 Stage 1: the result (2 Dec 2026)
+
+Run `p9-data`, c4a-highcpu-64 Spot, finished 2 Dec 2026 11:37 UTC, about $21.41 final against
+the $30 cap, 0 restarts. `gate.py 1` reread the downloaded results: exit 0, no differences.
+
+- T (turn network): validation losses S 0.0364525, M 0.0350108, L 0.0334578; **kept L**.
+  Test error 0.0417765 +/- 0.0013 over 2,000 rows; label noise 0.000143502 (max 0.00114337)
+  over 100 examples.
+- F (flop-end network): validation losses S 0.000554595, M 0.000363711; **kept M**.
+- Learning curve (L): 18.2% lower validation loss on all 36,027 rows than on the first 17,940.
+- **O1 passes**: 1,000 states, F 0.112489, lane 0 0.118872, best lane 0.105386; F minus lane 0
+  -0.00638271 +/- 0.0013, z -4.81 (bar z <= -2.5).
+
+Stage 2 is paused under the 2 Dec roadmap (PR 118) until Kevin approves. Files:
+`runs/phase9/results/stage1/` (the network weights stay in the bucket).
+
+## S1a: the no-worse run's free check: the snapshot mean fails BR6 (2 Dec 2026)
+
+For Manager Fred, $0, this container's 4 cores; nothing launched or paid, and no cloud run
+proposed. Write-up `runs/phase8b/s1a/NO_WORSE.md`; declarations, scripts, logs and results
+`runs/phase8b/s1a/free_check/`. Seeds `s1a-layout-free-check` (and, kept for a later
+candidate, `s1a-layout-gate` and its repeat) in `seeds.json`.
+
+**The check.** `six-lean`, 100bb, k10, the cloud trainer's settings scaled by 1/16, three runs
+to 64M on 4 threads: the new layout with a snapshot every 2M (any schedule read from it by a
+scratch mean, byte for byte the trainer's on all 32), the index I, and a second index run A
+(the control for two trainings of one spec). Readings declared before any 64M result, later
+ones each declared before its reading. The first plan's candidate C (snapshots from 320M every
+64M on the cloud; 20M every 4M here):
+
+- Arena, C at one seat among five I, 400,000 deals: +0.44 ± 0.41 bb/100, repeat -0.16 ± 0.41;
+  A -0.50 ± 0.40. Passes.
+- LBR6 fcpa6, A6, against C minus against I, paired by deal, 20,000 deals: +3.99 ± 2.53,
+  repeat +6.03 ± 2.57, pooled +5.01 ± 1.80 (z +2.78); A minus I +0.57 ± 1.74. Each reading
+  under the declared z +2.5, but systematic: the declared stop rule stopped the plan.
+- Seven training tables, 6,000 hands a table: pooled +2.15 ± 2.40, nothing seen.
+- For LBR6 the schedule mattered: 1 snapshot (the current strategy) +33.6, 5 from 32M +9.1,
+  12 from 20M +4.0, 32 from 2M -0.3; starting early helped (z -3.04), more late ones did not.
+  16 from 4M, chosen by a rule declared before its confirmation, read +0.61 ± 2.53 against A on
+  fresh deals, and the plan was revised to it.
+- **BR6** (reported; 256M iterations, 1M valuation hands): I +3.89 ± 1.19, A +5.51 ± 1.19, C
+  +43.27 ± 1.98, 16 from 4M +38.48 ± 1.87; 32 from 2M (the trainer's own file, I's equal to LBR6 fcpa6 and
+  the arena) +18.91 ± 1.55; the current strategy alone +494.17 ± 2.86. LBR6-wide-T minus I: C +25.3 ± 9.9 (z +2.56, it wins more), 16 from 4M +22.9 ± 10.0 (z +2.30)
+(corrected 2 Dec 2026: two index runs differ as much, A minus I +28.4 ± 10.8, z +2.62; "S1a: the
+dense layout with the full average" below). The mean of
+  snapshots is far more exploitable on the menu than the full average, whatever the schedule.
+- Not the export's zeros: a snapshot stores zeros at a set with no positive regret, counted by
+  the mean as absent instead of uniform (3.08M sets are zero in some snapshots and not
+  others); counted as uniform, BR6 read +37.20 ± 1.88.
+
+**Proposed instead** (Kevin's call, through the manager): the full average kept everywhere in
+the new layout, the index's file byte for byte on one thread, so play cannot change; at k200
+about 37.5 GB in training against the index's 10.57 (+27 GB), a peak near 55 GB, checkpoints
+of 35.3 GB; its speed with sums everywhere to be measured on the lab first ($0). It doesn't fit
+R1's tree; for R1 the index stays. Also corrected: the layout as built holds about 3.5 GB more
+than the index in training at Mark 3's scale, not less (PR #132 had compared it with a peak
+that included an export).
+
+**Lesson for the gates (coverage).** The arena among blueprint copies and the rule-bot tables
+cannot see exploitability on the menu (even the current strategy alone held its own there, at
++494 bb/100 to BR6), and
+LBR6 fcpa6 saw a few bb/100 of the 33 BR6 found, LBR6-wide-T about 25 (z +2.56; corrected
+2 Dec 2026: within the spread of two index runs). A change to a strategy's form (an average, a
+compression, a rounding) needs BR6 in its gate, LBR6-wide-T beside it, read against two
+reference runs.
+
+## S1a: limps in the tree, built (2 Dec 2026)
+
+ROADMAP 4.1 item 1, for Manager Fred. $0, this container. Write-up
+`runs/phase8b/s1a/LIMPS.md`; code `engine/crates/blueprint` (`TableSpec::limp`, `LimpRule`,
+`size --limp`), tests `tests/limps.rs` and `src/spec.rs`.
+
+**Built.** `limp` in a table spec (`nobody`, `small_blind`, `everyone`), off by default and then
+left out of the JSON, so every spec and file written before is unchanged. With `everyone` every
+seat may limp and limp behind; the tree, the dense layout, the trainer, the file and play
+follow the menus, so nothing else changed.
+
+**Proved, exact.** Off: the same JSON and the same menus (so the same game); every existing test
+passes unchanged. On: every hand without such a limp is the menu's own tree, node for node and
+ending for ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and
+preflop sum of the index's run, bit for bit; play reads a limp as the limp and plays the stored
+strategy at every decision; the trainer on k10 records the rule in the file, and a run
+directory refuses the other rule.
+
+**Measured** (`blueprint size`, six-lean, six players, 100bb): 7.27 times the information sets
+(10.07 billion at k200), 7.32 times the slots, 1.31 times the betting nodes an iteration under
+uniform play. In training at k200: 88.1 GB in the dense layout as built, 258.3 GB with the full
+average everywhere; strategy file 43.1 GB.
+
+**Trade-offs (to Kevin, the write-up's table):** gain only where opponents limp, 0 to about +12
+bb/100 at a table of limpers (an upper bound from G4's 6M file at `switchers`), none in the arena;
+about -0.3 to -0.7 bb/100 at equal core-hours from the slower iterations; the memory depends on
+the layout, and the 88 GB route uses the snapshot mean that failed BR6 at lab scale.
+
+**Not run:** the lab comparison with and without limps (S1b.0 (a)): it changes the strategy, so
+it waits for Kevin's gate approval.
+
+## Variance validation, cloud part: passed, and AIVAT approved (2 Dec 2026)
+
+The pre-registered cloud part of the variance validation (`runs/variance/README.md`, section 3,
+C1 to C4 and repeats, seeds 9601 to 9690) on the Phase 8 files, one c4a-highcpu-64 Spot machine,
+launched from Kevin's Mac. **Passed every rule, every repeat.** Pooled bias -0.041 ± 0.039 bb/100
+over 36M deals; batch z mean square 1.001; AIVAT needs 0.41 to 0.45 of the deals of the plain
+figure. Cost $0.61 of the $3 cap. Per check, AIVAT's deals at equal SE: 0.410 (C1), 0.448 (C2),
+0.422 (C3), 0.432 (C4), the repeats within 0.001. Shared randomness on top: 0.766 of the deals on
+AIVAT, 0.794 on the plain figure. 80 matches in 1,292 s, 470 s of it loading files; peak memory
+12.7 GB. Results: `runs/variance/cloud/` (`variance-result.md`, one JSON per match).
+
+**Decision (Kevin, 2 Dec 2026):** AIVAT approved as a measurement improvement. Promotion gates
+may decide on it for blueprint agents in the validated configurations; the plain figure is
+reported beside it; the estimator is frozen (commit b3ac14b, sha256s in the pre-registration);
+the validation results are kept; search agents, B0, a new value function and other formats or
+menus need their own validation first; real wall-clock and cloud-cost savings are measured on
+each run (`runs/variance/SAVINGS.md`). No new spend. `ROADMAP.md`, S0.1, "AIVAT approved".
+
+## S0.3: the menu error, a minimal targeted analysis on a lab stand-in (2 Dec 2026)
+
+ROADMAP S0-min item 5 (`docs/research/ROADMAP.md`, S0.3; section 9, (c)(i)), for Manager Fred.
+$0, this container's 4 cores; no agent, gate or rule changed, nothing tuned. Only the training
+set's opponents (the arena's five bots, LBR6-wide-T): choosing sizes is tuning, so no
+development, sealed or out-of-distribution opponent was used. Write-up `runs/s0/menu_error.md`,
+results and logs `runs/s0/menu_error/`; code `bank::menu` and the harvest's sampling and tally
+(`engine/crates/bank`), `lbr6`'s tally by size. The lab's 16M file stands in for Mark 3 (its
+menu, `six-lean`, at 100 big blinds).
+
+**Turn and river**: the menu error at a decision is what a hand would gain with the reference's
+rich sizes there over the menu's best, weighted by the range (heads-up a lower bound on the
+equilibrium value of the sizes, an upper bound on what training would deliver); error bar twice
+the reference's value drift. One in 20 of the blueprint's on-tree decisions sampled over five
+lineups of 200,000 hands; 54 solved. Two-player: turns first to bet 0.025 ± 0.014% of the pot,
+facing a bet 0.056 ± 0.056%, rivers 0.023 ± 0.014% and 0.032 ± 0.024% (42 spots, none over 0.5%
+of the pot, the largest 0.34%); three-way rivers unsettled (12 of 12: drift 0.3% to 10.2% of the
+pot). Weighted by how often each kind comes up, about 0.04 bb/100. The gap closes with small
+first bets (a third of the pot on the turn, a quarter on the river).
+
+**Before the turn**: 74.5% of 2,032,692 bot actions were off the menu (limps a quarter of them,
+min-raises, odd opens, flop bets near the pot); LBR6-wide-T +305.5 ± 20.1 bb/100 against the
+16M file (2,000 deals), its sizes off fcpa's adding 71.3, three quarters of it before the flop
+(re-raises of 1.1 and 2 pots, min re-raises, opens to 5 and 2 big blinds). That is the
+translation's exposure (S1a) as much as the menu's.
+
+**Cost**: the 54 solves took about 14 core-hours (turns 3 to 12,567 seconds, the long tail in
+limped pots); Mark 3's 300 spots would take about 110 core-hours at these times. Next, not run:
+the same on Mark 3 (`menu_error.md`, "On Mark 3"), with a sharper three-way reference.
+
+## Kevin's decisions after the S1a free check (2 Dec 2026)
+
+1. The dense layout with the full running average everywhere: adopted on conditions
+   (equivalence on representative configurations, BR6 and LBR6-wide-T, memory headroom,
+   checkpoint recovery); the k200 speed benchmark approved at a $1 cap; the $10 no-worse run
+   skipped only if equivalence holds. The snapshot mean is dropped.
+2. Limps: off; A, B or D not chosen until a $0 study of cheaper alternatives (limp reading
+   apart from limping, smaller limped-pot abstractions, single-limper trees, subgame solving,
+   reuse, selective expansion, published systems) and the EV lost on Mark 3 are in. Memory
+   measured before any paid proposal.
+3. New rule: storage, averaging, compression and serialization changes pass BR6 and
+   LBR6-wide-T, with equivalence, checkpoint recovery and representative scale where they
+   apply; tolerances pre-registered.
+
+No paid run beyond the benchmark. `ROADMAP.md`, section 13, "Decided by Kevin, 2 Dec 2026".
+
+## S1a: off-menu raises and off the tree, parts (a) and (b) built (2 Dec 2026)
+
+ROADMAP 4.1 items 2a and 2b, for Manager Fred. $0, this container. Write-up
+`runs/phase8b/s1a/OFF_MENU.md`; code `engine/crates/blueprint/src/table_play.rs` (`ReadRules`),
+tests `tests/read_rules.rs`.
+
+**Built.** `blueprint::ReadRules`, play-time settings of a table blueprint, off by default.
+`never_all_in`: a raise that isn't all in is never read as the menu's all-in where the node has
+another raise; the mapping chooses among the other raises. It is G4's diagnostic patch
+(`runs/phase8/g4_diagnosis/no_all_in_reads.patch`) as a setting. By name `FILE?read=never-all-in`
+in `table-match`, `lbr6`, the Python bindings and the battery. `last_node`: off the tree the
+seat to act plays the stored strategy of the last decision point where it acted on the tree,
+for its bucket on that point's street, each action carried over by kind, instead of checking
+or calling (G4: 2,353 of 2,353 bets called off the tree); a seat that never acted there still
+checks or calls. Both by name, joined by `+`.
+
+**Proved, exact.** Off: the old path, every existing test unchanged. On, over 400 random hands on
+a trained three-seat table: until the readings first differ, play is the same bit for bit; the
+first difference is always a non-all-in raise read as the all-in by default at a node with
+another raise; with the rule no such raise is read as the all-in, a real all-in still is, and
+the range reading is play's number. `last_node`, over 400 hands: on the tree (1,472
+decisions) play is the default's bit for bit; off it (439) the point is the seat's last on the
+tree, found apart from the code, and play is its strategy carried over by kind.
+
+**Trade-offs (to Kevin, the write-up's table):** nothing in memory or time; on play, G4's
+counterfactual on the 6M file (the same rule): +19.0 ± 4.3 bb/100 pooled on the held-out tables
+(reported only), +16.5 ± 7.0 at `mixed`, -11.8 ± 5.4 at `stations`; about 0 in the arena. Judged
+as ROADMAP 4.1 says (Mark 3, the training tables and LBR6-wide-T), once Kevin approves the gate.
+`last_node`: free; its effect unknown, on the 3% to 26% of decisions off the tree (0.5% to 5.6%
+with `never_all_in`).
+
+**Next:** part (c), preflop search in pots of two (Manager Fred's scope). Three- and four-way
+preflop search deferred: days of work, and Phase 7's preflop search was inconclusive (LBR
+-60.8 ± 39.9).
+
+## S1a: preflop search at a table, pots of two, part (c) built (2 Dec 2026)
+
+ROADMAP 4.1 item 2c, for Manager Fred (scope of 2 Dec: pots of two players only). $0, this
+container. Write-up `runs/phase8b/s1a/OFF_MENU.md`, "Part (c)"; code
+`engine/crates/search/src/table_preflop.rs`, tests `tests/table_preflop.rs`.
+
+**Built.** `search::table_preflop::TablePreflop`, a table blueprint that searches the rest of
+the preflop with Phase 7's heads-up preflop solver once the pot is down to two players after
+another seat's action more than one big blind from every size of the menu (Pluribus's rule; a
+limp where the menu has none counts). The root is the later of where the pot became one of two
+and just after that action; the folded seats' chips are dead money in the solve
+(`preflop::Problem::dead`, new); the ranges are the blueprint's readings of the actions before
+it; flop starts are valued from the table file's preflop leaf tables over every reading of the
+line (`TableBlueprint::decision_points_mapped`, new). Re-solving as Phase 7's agent. Off by
+default; by name `pfsearch:<file>` in the Python bindings.
+
+**Proved, exact.** Heads-up search unchanged (its tests, and a digest of 177 decisions the same
+before and after). On a trained table of four, 300 hands with raises of any size and limps (1,718
+decisions): off, the blueprint bit for bit; on, it searches exactly where the rule, worked out
+apart from the code, says (36 decisions) and is the blueprint bit for bit everywhere else. The
+root's pot holds the dead chips and its ranges are the blueprint's; an answer off the solve's tree
+is solved again with the earlier decision fixed; a call right only with the dead chips in the pot
+is made. Mutations of the root, the trigger, the dead chips and the ranges' order are caught; one
+guard in `decision_points_mapped` is not (no case in the sample).
+
+**Trade-offs (to Kevin, the write-up's table):** a solve took 4 to 31 ms on `six-lean` at 100 big
+blinds (flop starts checked down here); the preflop leaf tables of a six-lean file at 100 big
+blinds, 1,701 flop starts of two, about 1.36 GB in f32 (0.68 in f16), plus their build. Effect on
+play unknown; Phase 7's heads-up preflop search was inconclusive (LBR -60.8 ± 39.9). Judged on Mark
+3 as ROADMAP 4.1 says, once Kevin approves the gate.
+
+**Deferred:** three- and four-way preflop search (about 3 to 5 days: a multiway preflop solve,
+leaf values at multiway flop starts, a range reading for each seat); its effect unknown, for
+Kevin's list.
+
+## S0: Mark 3's measurements on Kevin's Mac, the brief and its dry run (2 Dec 2026)
+
+For Manager Fred: S0-min item 7 (G4's loss split and counterfactual on Mark 3's own file), the
+spot bank's Mark 3 run (harvest, build, `bank check`) and LBR6 fcpa6 and wide-T against Mark 3,
+written as a brief Kevin runs by hand in Terminal on his 8 GB M3 (`runs/s0/MAC_MARK3.md`: one
+command at a time, the long ones under `nohup caffeinate -i` with a log and a `tail -3` to check,
+what normal output, `DONE:`, `STOP:` and `WARNING:` look like) with one script for every step (`runs/s0/mac_mark3/mark3.py`) and the split's report (`split.py`: per
+table and pooled, as built, in the counterfactual, the gain and the reading's share of the loss
+with a 95% deck-bootstrap interval; the decision line reads the training tables only). $0: no
+cloud, nothing launched; the file is memory-mapped. Seeds registered first (`mark3-g4-split`,
+`mark3-bank-harvest`, `mark3-lbr6`). G4's reading binding refreshed for main
+(`g4_diagnosis/reading_binding_after_s1a.patch`); the counterfactual is main's read rule
+`never-all-in` (#139, the same rule as G4's patch: on the stand-in a small split gives the same
+hands, as built and in the counterfactual, as the patches did before #139).
+
+**Dry run here** on A4's stand-in (same game, header and size, made-up probabilities) under an 8
+GiB cgroup cap, 4 cores: every step end to end at small sizes, then at full size where the
+stand-in's time means something. A table run of the split (6,000 hands, 4 workers) took 470 to
+496 seconds (2.9 hours for the 22), 0.50 GiB of private memory over every process; LBR6 fcpa6
+430 hands a second a thread (20,000 deals in 75 seconds), wide-T 8.4 (20,000 deals about an
+hour), both 0.46 GiB; the harvest 11 minutes for the five lineups. The stand-in's figures (it
+loses about 450 bb/100 to B0) mean nothing. Projected on the Mac: 7 to 9 hours in all, each
+step under 12 hours; the bank's build is the one whose time on Mark 3 is unknown (the lab's took
+1.7 hours), flagged at 12 hours; its heaviest solve, the lab bank's slowest turn spot, took 876
+seconds on 4 threads at 1.25 GiB here. Disk: the harvest trims each lineup's file at once to
+the candidates the build uses and deletes it (the same `cand.jsonl` byte for byte as mixing the
+five full files, 6.9 GB on the stand-in), so at most one lineup's file is on the disk; 6 GB free
+is enough, 8 comfortable (Kevin has about 12). Records: `runs/s0/mac_mark3/dryrun/`.
+
+## S1a: the dense layout with the full average, Kevin's four conditions (2 Dec 2026)
+
+Kevin's decision of 2 Dec, item 1 (`ROADMAP.md`, section 13, "Decided by Kevin, 2 Dec 2026"),
+for Manager Fred. $0, this container's 4 cores. Write-up
+`runs/phase8b/s1a/full_average/RESULT.md`; pre-registration `declared.md` (committed before
+the run); code `blueprint` (`training.dense` is now `{}`, the full average everywhere; the
+snapshot mean is refused) and `tests/dense.rs`.
+
+**All four conditions pass, so the $10 no-worse run is skipped** (Kevin: skipped if (a) holds).
+
+- **(a) Equivalence, exact.** Every regret and strategy sum bit for bit with the index's run on
+  one thread. Covered: 2, 3 and 6 players; the cloud trainer's settings and floats; limps off
+  and on; the test bucketer's counts and k200's; and `six-lean` at full size on built k10
+  tables (100 big blinds without limps, 50 with them: at 100 with limps the arrays are 15.3 GB,
+  more than this container). The strategy file and weights are byte for byte the same.
+- **(d) Checkpoint recovery, exact.** Two stops and resumes are the run in one session; the
+  trainer itself on built tables too.
+- **(b) D**, the free check's index spec with `"dense": {}`, 64M iterations on 4 threads.
+  - BR6 +4.54 ± 1.20 bb/100, against I's +3.89 and A's +5.51. D minus I +0.64 and D minus A
+    -0.97, inside the ±4.2 bar.
+  - LBR6-wide-T: D minus I +22.8 ± 9.9 paired, z +2.30, inside the 2.5 SE bar.
+  - A post-hoc control: A, the second index run, read on the same deals, minus I is +28.4 ±
+    10.8 (z +2.62), and D minus A is -5.6. LBR6-wide-T moves between two training runs about
+    as much as with the deals, so a single reference run makes a tight bar.
+  - The free check's wide-T reading of the snapshot mean (C minus I, z +2.56) was within that
+    spread (C minus A -3.1 ± 11.1). The snapshot mean's drop rests on BR6 (+43.3 against +3.9
+    to +5.5), which stands.
+  - Proposed for Kevin's new rule: an LBR6-wide-T bar against two reference runs, not one.
+- **(c) Memory.** 2.44 GB resident at the end, under the declared 2.85 GB (the model's 2.09 GB
+  of arrays plus I's 0.50 GB base, plus 10%). The peak with the export was 3.09 GB (I: 1.10
+  and 1.72 GB).
+  - Projected to k200: about 37.5 GB in training and 54.5 GB at an export, a margin of about
+    73.5 GB on the 128 GB machine.
+  - That is more than the index: Mark 3 was resident at 11.65 GB with a 32.6 GB peak.
+  - With everyone's limps the k200 arrays would be 259 GB.
+- **Reported:** 1.56 to 1.61 times the index's iterations a second (25,240 against 16,200 and
+  15,706); checkpoints of 1.92 GB against 0.56 GB.
+
+**Prepared, not launched:** the k200 speed bench, at Kevin's $1 cap
+(`runs/phase8b/s1a/full_average/BENCH.md`, with the brief for Kevin's Mac). It trains Mark 3's
+spec with `"dense": {}` to 64M on Mark 3's machine, to read speed, memory and the 35 GB
+checkpoint's save against Mark 3's calibration, segment by segment. About $0.71.
+
+## Range floors: built, and the lab count (2 Dec 2026)
+
+ROADMAP 4.1 item 3 (IDEAS B1), Manager Fred's #29. $0, this container. Write-up:
+`runs/phase8b/s1a/range_floors/RESULT.md`. Code: `engine/crates/search/src/floor.rs`.
+
+**Built, off by default.** A floor `f` mixes `f` of an opponent's range at the street's start
+back in, by mass. Nothing is changed bit for bit when it is off. Only opponents are floored.
+After the flop the opponent's range is pruned first, then floored, and the solve takes it whole.
+The floor is in three places:
+- the heads-up agent: `--range-floor F`, at every street and at the preflop search's root;
+- the table preflop search, at its root;
+- the six-max primitive for S4: `table::RangeFloor`, `replay_with`, `ranges_at_with`.
+
+Nothing was played with a floor on (Kevin's rule of 2 Dec 2026).
+
+**The lab count** (`search table-ranges`). The file was the free check's k10 index file I. There
+were 2,000 hands per bot: one seat a bot, five the blueprint, every range replayed with the
+blueprint as the model.
+- Off-model bots: the real hand was at weight 0 in 26% to 47% of looks and out of the solve in
+  51% to 80%. The figures by bot: random, minraise, raise, call and mixed, across the flop, the
+  turn and the river.
+- `tag`: 0% to 1.4% at 0 and 3% to 6% out of the solve.
+- The blueprint as the control: 0% at 0 and 0.3% to 0.8% out of the solve.
+- With any floor (0.5%, 2% or 5%): 0 at weight 0, and 0 out of the solve.
+
+**The floor's cost is solve time.** On pots of two, the opponent's combos go from a median of 277
+to 1,128 on the turn. Solves take 1.75 times as long over all spots on the turn (2.7 times at the
+median spot) and 2.3 times on the river. The longest floored turn was 8.5 s against 6.4 s, on 4
+threads. The effect on strength is unknown, and the floor stays off until judged.
+
+**The Slumbot count** needs Phase 6's 512M heads-up file (not in this container) and a replay of
+`phase7_slumbot`'s 42,000 hands, which carry Slumbot's cards. The note is in the write-up.
+
+## S1a: the k200 speed bench of the dense layout (2 Dec 2026)
+
+Kevin approved this bench with a $1 cap (Kevin's decisions after the S1a free check, item 1).
+Plan: `runs/phase8b/s1a/full_average/BENCH.md`. Result: `BENCH_RESULT.md` in the same folder,
+raw files in `bench_result/`.
+
+- Mark 3's spec with `"dense": {}`, on a c4a-highcpu-64 Spot machine, 64M iterations. No
+  preemption, exit 0, about $0.42.
+- **Speed:** on the training alone, from 1M to 64M, dense is 1.92 times the index (481,000
+  against 249,900 iterations a second). The gain falls from segment to segment: 2.35, then
+  2.02, then 1.72. The speed after 64M wasn't measured.
+- **Memory:** peak 29.1 GB at the 64M export, resident 9.2 GB in training. That is far inside
+  the 37.5 and 54.5 GB bounds, which stay the planning figures.
+- **Checkpoints:** 35.3 GB, 41 to 45 s each. That is over the 30-second Spot warning, a plan
+  item for S1b.
+- **Sanity:** the change between stages matches Mark 3 (0.1392 and 0.1239, against 0.1399 and
+  0.1232). Pruning hadn't started by 64M.
+- Reported, not judged. No decision follows on its own: it feeds the choice of layout for
+  S1b's training.
+
+## cfr: plain pruning freezes in-support actions; importance-weighted pruning (3 Dec 2026)
+
+Manager Fred's #36 and the cfr PR he approved. $0, this container. Write-up:
+`runs/phase8b/cfr_pruning/RESULT.md`. Code: `engine/crates/cfr/src/mccfr.rs` (`Pruning`),
+`tests/pruning.rs`, `tests/parallel.rs`, `examples/pruning.rs`; README "Pruning".
+
+**The question.** The four-thread Leduc pruning check (`tests/parallel.rs`: -10,000, warm-up
+100,000, probability 0.95, linear to 400,000, 4M iterations, bound 2.5e-2) failed now and then
+(1 run in 50 above the bound). The guess was stale averages under pruned actions.
+
+**Stale averages: refuted.** One thread, deterministic, with an instrumented copy of the solver
+(bad seeds 53, 40 and 2; good seed 41). Averaging the same regret paths four other ways fixed no
+bad seed (seed 53: 2.50e-2 became 2.51e-2 to 2.89e-2).
+
+**The cause: frozen regrets of actions the equilibrium plays.** -10,000 lies inside their regret
+noise (without pruning they reach -20,800 by 4M and recover; the noise grows like sqrt(t)). Once
+below the line, an action's regret moves only in the 5% of unpruned traversals. On the bad seeds
+54% to 65% of player 0's best-response gain sits in one set (a jack facing a check-raise in
+round 1). The average folds 95% there; the best response calls or re-raises, actions skipped in
+44% to 48% of the set's visits after the warm-up (regrets at the end -3,100 to -10,400). More iterations make it worse, and Leduc's clearly dominated actions lose no
+faster than the in-support ones wander, so no threshold separates them.
+
+**The remedy: importance-weighted pruning** (`.importance_weighted()`, off by default, bit for
+bit unchanged when off). Unpruned traversals weight the regret updates that pruned ones skip by
+1 / (1 - p), once per traversal, so the expected regret update is the unpruned one. Averages are
+unchanged (also weighting them added nothing measurable). No extra traversal work.
+
+**The figures** (the committed code, `cargo run --release -p cfr --example pruning`). Leduc,
+the test's settings, one thread, seeds 1 to 200, each seed under all three:
+
+| Pruning | Mean | sd | Max | Over 2.5e-2 | Over 1.8e-2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 1.073e-2 | 0.81e-3 | 1.326e-2 | 0 | 0 |
+| Plain | 1.454e-2 | 3.91e-3 | 3.961e-2 | 6 | 23 |
+| Importance-weighted | 1.113e-2 | 1.10e-3 | 1.503e-2 | 0 | 0 |
+
+- Paired by seed: plain minus importance-weighted +3.41e-3 ± 0.28e-3; importance-weighted minus
+  none +0.40e-3 ± 0.10e-3 (the extra variance's price).
+- Plain's six seeds over the bound (53, 103, 110, 127, 144, 179) end at 1.13e-2 to 1.24e-2.
+- 4 threads, the test's run, 200 times with the option: mean 1.141e-2, max 1.550e-2, none above
+  1.8e-2. Plain, 50 times: max 2.83e-2, one above the bound.
+- The same time a run on one core for all three (8 to 9 s).
+
+**The tests**, as approved: the four-thread check uses the option with every assertion kept
+(2.5e-2, the value, the 0.95 share, pruned actions > 0); one-thread checks of the option on seeds
+53 and 110; plain pruning keeps a one-thread Leduc check on seed 1 (1.44e-2: one seed, not proof
+that -10,000 is safe), its Kuhn convergence test, and its determinism, dense and checkpoint tests;
+a test that the weight counts each traversal once (the probe, and this PR's first draft, squared
+it on a pruned action under another: a bias this test catches).
+
+**The trainer** builds the same solver with plain pruning. Lab check on the free check's two 64M
+k10 runs: at -3M pruning catches almost nothing (943 of 9.5M pairs, none preflop, 250 of 7.3e9 of
+the average weight). Projected with noise growing like sqrt(t), the turn's in-support extremes
+reach the line late in S1a's 1,024M on k10 (about -3.1M), about -0.7M on k200: a tail risk late in
+long runs, absent at lab scale. Phase 6's blueprint (plain pruning, 512M) is not re-judged.
+
+**Next:** whether S1a's paid run uses importance-weighted pruning is Kevin's decision before it.
+The $0 lab A/B for it (a threshold that fires in the lab, plain against importance-weighted on
+the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
+runs.
+
+## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
+
+Manager Fred's task after Kevin's independent statistical review: our gates count the
+evaluation's noise but not the training's. $0, this container. Write-up: `EVALUATION.md`
+(proposed for Kevin; ROADMAP 2.11). Records: `runs/s0/evaluation/` (`declared.md`, written and
+committed before the runs at 11949b3; `variance.py`, `calibrate.py` and their outputs;
+`crn_leduc.log`; `audit.md`; `literature.md`). Code: `engine/crates/cfr/examples/crn.rs` (a
+measurement, not part of the solver).
+
+**Checked.** The ± of `runs/phase8b/s1a/full_average/RESULT.md` is the paired SE over the
+3,000 deals, recomputed from the per-deal rows: A minus I +28.37 ± 10.81, D minus I +22.75 ±
+9.89, D minus A -5.61 ± 11.14. I, A and D are three trainings of one algorithm (4 threads; D is
+the index's algorithm bit for bit on one thread), so these differences are training noise.
+
+**D2, training noise per metric** (post hoc, method declared before the script ran): a run's
+score is the algorithm's mean plus a training effect (sd σ_T) plus evaluation error. σ_T by the
+method of moments, 95% interval by test inversion.
+
+| Metric | Runs | σ_T (95%) | Evaluation sd a run |
+| --- | ---: | --- | ---: |
+| LBR6-wide-T A6, 3,000 deals | 3 | 13.0 (2.5 to 94) | 7.5 |
+| LBR6-wide-T all-in equity | 3 | 10.6 (0 to 93) | 9.8 |
+| BR6 | 3 | 0 (0 to 5.0); 0.81 if all of the spread is training | 1.19 |
+| LBR6 fcpa6, 40,000 deals | 2 | 0 (0 to 14) | 1.23 |
+| Arena, A among five I, 400,000 deals | 2 | 0.21 (0 to 4.0) | 0.29 |
+
+Heads-up 20bb LBR `b56_14`, from Phase 5's three independent pairs of runs: about 1.0 (0 to
+5.7).
+
+**D1, matched seeds (Leduc)** (`crn.rs`, seeds 201 to 300, 1M iterations, one thread, 1,000
+runs): the correlation of exploitability with `base` on the same seed is, with sequential
+streams, +0.02 (`rmplus`) and +0.04 (`linear`); with streams keyed on the history, +0.17 (95%
+-0.03 to 0.35) and -0.02 (-0.21 to 0.18). `base` on another seed: +0.10 and +0.05. Under the
+declared rule (keyed r ≤ 0.2 on both), matched seeds are dropped and runs of different
+configurations are treated as independent. Keyed streams don't change accuracy (`base` 2.202e-2
+keyed, 2.172e-2 sequential, Welch z 1.24). Against the declaration's guess, the control
+`linavg` (same draws, only the averaging weights differ) correlates only +0.20 and +0.27: the
+spread of the average's exploitability depends on the weighting more than on the sampled path.
+
+**Calibration** (`calibrate.py`, 200,000 simulated comparisons a cell):
+- One run against one, read on the evaluation SE alone (today), passes a no-better
+  configuration 10.5% of the time at z ≥ 2.5 on LBR6-wide-T (σ_T 13), 2.0% to 2.6% on BR6,
+  LBR6 fcpa6 and the arena at their point estimates, and 14% to 27% at their high values.
+- A pooled two-sample t of candidate runs against a bank of reference runs holds 2.43% to 2.59%
+  at a nominal 2.5%, and 0.59% to 0.67% at 0.62%, in every case.
+- Candidate runs noisier than the bank (twice the σ_T) push the pooled t to 4.7%; a guard
+  (Welch when the candidate's sd exceeds 1.5 times the bank's) holds the three-look procedure
+  at 5.3% there, at no cost when the variances are equal.
+- Looks at 1, 3 and 5 candidate runs with a per-look level of 0.0107 keep the overall false
+  PASS at 2.5%.
+- Runs per arm for 80% power at one-sided 2.5%: LBR6-wide-T at a 20 bb/100 margin, 4 (σ_T
+  2.5), 10 (13), 39 (30); BR6 at 4.2, 4; LBR6 fcpa6 at 5, 3; the arena at 1, 4.
+
+**Audit** (a helper session, cited lines checked here): every blueprint was trained once per
+arm on training seed 1; "fresh seeds" meant evaluation seeds (Phase 5's "12 seeds" are arena
+deal seeds). No adopted decision rests only on a case-B reading that could be training noise.
+Can't tell: Phase 5's bucket half, OCHS, linear weighting, 200 over 50 buckets in play (leans
+robust), and others (`EVALUATION.md`, section 4). Every case-A promotion and failure stands.
+
+**Literature**: the review's "Gibson et al. 2012 (NIPS), five runs" holds in substance (five
+runs, 95% bars), but that paper's authors are Gibson, Burch, Lanctot and Szafron; the
+five-author list with Bowling is the AAAI 2012 paper, which also uses five runs.
+
+**Next**: E1 and E2 below; then the counts of `EVALUATION.md` section 7 from the measured σ_T.
+
+## S0: E1 and E2, the lab bank, pre-registered (3 Dec 2026)
+
+Written and committed before any bank run starts. $0, this container's 4 cores. The reason and
+the method: `EVALUATION.md`, sections 3, 5, 7 and 8. Kevin's Mark 3 zip comes first if it
+arrives: the bank pauses between steps and resumes.
+
+**E1, the runs.**
+- **Members B1 to B5**: D's spec (`runs/phase8b/s1a/full_average/dense.json`: `six-lean`,
+  100bb, k10, the cloud trainer's settings scaled by 1/16, dense layout, full average, 4
+  threads), with the training seed set to 1,300,901 to 1,300,905. Nothing else changes.
+- Each member is trained by `blueprint train` to 16M, then resumed to 32M, then to 64M, keeping
+  `strategy-16000000.bps` and `strategy-32000000.bps` for E2. The binaries' sha256 and the
+  commit are recorded.
+- With I, A and D (the same algorithm, training seed 1) the bank has K = 8.
+
+**E1, the readings**, for every run (I, A and D only where missing). Seeds are the free
+check's, so every run is read on the same deals:
+
+| Reading | Settings | Seeds |
+| --- | --- | --- |
+| BR6 | 256M iterations on 4 threads, 1M valuation hands | 1,301,907; 1,301,908 |
+| LBR6-wide-T | 3,000 deals, per-deal rows kept | 1,301,909; and the re-read of all 8 runs on fresh deals, 1,300,911 |
+| LBR6 fcpa6 | 20,000 deals a seed, per-deal rows kept | 1,301,905; 1,301,906 |
+| Arena | the run at one seat among five I, 400,000 deals, shared randomness; plain and AIVAT, AIVAT reported beside | 1,301,903 |
+| Training tables | `compare.py` against I on each of the seven tuning tables, as the free check's `tables-C-*` | 1,301,910 to 1,301,916 |
+
+**E1, the analysis**, fixed now:
+- `variance.py`'s method (D2) for each metric, K = 8: the scores listed one by one, σ_T with
+  its 95% interval, and the evaluation sd a run.
+- Arena and tables: each run's contrast with I.
+- Sensitivity: B1 to B5 alone (one layout, distinct seeds).
+- LBR6-wide-T's two deal sets: the correlation of the 8 runs' scores. Training effects of σ_T
+  13 against 7.5 of evaluation error would give about 0.75; none would give about 0.
+- Then `calibrate.py`'s tables 3 and 4 again with each metric's measured σ_T (point and upper
+  95%).
+
+**E1, what it decides** (proposed for Kevin's framework, 2.11):
+- The run counts of `EVALUATION.md` section 7 per metric.
+- Whether LBR6-wide-T can be a primary metric of a lab case-B comparison: yes if 80% power at a
+  20 bb/100 margin needs at most 5 runs an arm at the measured point estimate. Otherwise it is
+  a safety metric (non-inferiority) at lab scale.
+- Nothing is promoted or rejected by E1.
+
+**E2, σ_T against the budget**: B1 to B5's 16M and 32M files, read on LBR6-wide-T (1,301,909,
+3,000 deals) and LBR6 fcpa6 (1,301,905, 20,000 deals). BR6 on the 16M files only if E1's BR6
+shows σ_T above 1. Read: σ_T at 16M, 32M and 64M (K = 5 at each), and the slope of log σ_T
+against log iterations. A slope near -0.5 means the noise falls like the visits a node gets,
+the first evidence on transfer to Mark 3's 0.74 iterations per information set (the lab's is
+0.85).
+
+**Cost**: training 5 x 0.7 h; readings about 1 h a member, plus 1.2 h for the fresh re-read
+and about 2 h for E2. About 10 to 13 container-hours.
+
+**Amendment, before any bank run (3 Dec 2026).** The strategy files of I, A and D and the k10
+tables were in the free check's container and are not in this one.
+- The k10 tables are rebuilt here: `abstraction-build build --out /root/abstraction/k10
+  --buckets 10` (seed 1, default settings). The same seed gives the same tables across runs and
+  thread counts (the crate's tests); byte equality with the free check's tables can't be
+  checked, since their files are gone. Their checksums are recorded with the results.
+- The trainer's code for this spec is unchanged since D's run (#145) except #148, which is bit
+  for bit unchanged with its option off (the default; `dense.json` doesn't set it).
+- **I, A and D enter with their stored readings only**: LBR6-wide-T on 1,301,909 and BR6 (all
+  three), LBR6 fcpa6 on 1,301,905 and 1,301,906 (I and A). D's fcpa6 and the fresh re-read of
+  I, A and D can't be taken.
+- **A sixth training, R**, training seed 1,300,906 (held in the allocation for more members),
+  the same spec, trained and kept like B1 to B5. It replaces I as the fixed reference of the
+  arena (each of B1 to B5 at one seat among five R, 400,000 deals, seed 1,301,903) and the
+  training tables (`compare.py` of each B against R, seeds 1,301,910 to 1,301,916). R's own
+  training effect is common to every contrast, so it cancels from their spread. R is read as
+  a member on every other metric.
+- **K per metric**: LBR6-wide-T on 1,301,909 and BR6, 9 (I, A, D, B1 to B5, R); LBR6 fcpa6, 8 (I,
+  A, B1 to B5, R); the fresh LBR6-wide-T re-read (1,300,911), 6 (B1 to B5, R); arena and
+  tables, 5 contrasts with R. The two wide-T deal sets are correlated over those 6 runs.
+- **Sensitivity**: B1 to B5 and R alone (one build of the tables, one set of binaries) beside
+  the pooled K, on every metric. If the new runs' mean on wide-T (1,301,909) or BR6 differs from
+  I, A and D's mean by more than 2.5 times the SE of that difference (computed with the
+  measured σ_T and evaluation errors), the stored runs are reported but not pooled.
+- **E2** reads R's 16M and 32M files too (K = 6 at each budget).
+- Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
+  training. Cost: about 1.5 container-hours more.
 
 ## Sequential gates (A2): the proposal (1 Dec 2026)
 

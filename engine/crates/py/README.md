@@ -43,7 +43,7 @@ maturin by itself. To check the build:
 .venv/bin/python -m pytest app/tests/test_engine_bindings.py
 ```
 
-62 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
+64 tests pass. If the module isn't built, the file is skipped (1 skipped) and nothing fails.
 
 After changing the Rust code, build again. The same `pip install` works; this is quicker
 when you do it often:
@@ -182,7 +182,7 @@ bit, on any number of threads (`app/tests/test_engine_bindings.py`).
 | `all_in_equity`, `max_runouts` | Score the equity of hands all in before the river, over at most `max_runouts` boards (`None`: every board). | True, 10000 |
 | `shared_randomness` | A seat gets the same random numbers in every replay of a deal. | False |
 | `threads` | Worker threads. `None`: one when a Python agent plays (Python agents take turns holding the GIL anyway), every core otherwise. | None |
-| `aivat` | Also score the same hands with AIVAT (the arena's README, "AIVAT"): each result gets an `aivat` entry with `bb_per_100`, `se`, `minus_main` and `minus_main_se` (AIVAT minus the main figure, deal by deal), `se_ratio` and the decisions corrected. The Rust strategy agents (`blueprint:`, `search:`, the `lbr-` chumps) and `mixed` report their chances, so their own choices are corrected too; a Python agent's are not. All of them but `search:` also say what they would play at situations the hand didn't reach, which AIVAT uses to value the other player's actions. | True |
+| `aivat` | Also score the same hands with AIVAT (the arena's README, "AIVAT"): each result gets an `aivat` entry with `bb_per_100`, `se`, `minus_main` and `minus_main_se` (AIVAT minus the main figure, deal by deal), `se_ratio` and the decisions corrected. The Rust strategy agents (`blueprint:`, `search:`, `pfsearch:`, the `lbr-` chumps) and `mixed` report their chances, so their own choices are corrected too; a Python agent's are not. All of them but `search:` and `pfsearch:` also say what they would play at situations the hand didn't reach, which AIVAT uses to value the other player's actions. | True |
 | `aivat_facing`, `aivat_boards` | How AIVAT values a bet still to be answered (`"minimum-defense"`, `"called"`, `"taken-back"`) and the boards it draws before the flop. | `"minimum-defense"`, 2000 |
 
 The meaning of each is in the arena's README, which also explains the report's fields. A
@@ -238,8 +238,9 @@ same thing:
 | --- | --- |
 | `fold`, `call`, `raise`, `minraise`, `jam`, `random`, `tag`, `tag-loose`, `mixed`, `mixed-loose` | The arena's test bots (`engine/crates/arena/README.md`, "Test bots"), arena `Player`s |
 | `lbr-fold`, `lbr-call`, `lbr-jam`, `lbr-call-or-raise`, `lbr-random` | LBR's chumps (`engine/crates/lbr/src/chumps.rs`): always fold, always check or call, always all in, call or raise half and half, and fold, call or raise with equal chances. They are `Strategy`s, played through the adapter below |
-| `blueprint:<file>` | The blueprint in that strategy file (`engine/crates/blueprint`), with the bucket tables it was trained with (the directory the file records). `blueprint:<file>?tables=<dir>` reads the tables from `dir` instead, for a file trained on another machine (they must be the same tables: the file's checksums are checked). A `Strategy`, played through the adapter below. Seat it at the stacks and blinds it was trained for: `blueprint info <file>` shows them. A file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake (the bindings play without one for now, Phase 10) or with an ante other than `run_match`'s `ante`. `agents()` doesn't list it, since the name holds a path |
-| `search:<file>` | Depth-limited search on that blueprint (`engine/crates/search`): the blueprint before the flop, a solve of every street after it, with the leaf tables `<file>.leaf` next to it if they are there (`search leaf` builds them; without them the flop's leaves are checked down). Slow: seconds a decision after the flop. A `Strategy`, like the blueprint; a file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake or another ante, as for the blueprint |
+| `blueprint:<file>` | The blueprint in that strategy file (`engine/crates/blueprint`), with the bucket tables it was trained with (the directory the file records). `blueprint:<file>?tables=<dir>` reads the tables from `dir` instead, for a file trained on another machine (they must be the same tables: the file's checksums are checked). A `Strategy`, played through the adapter below. Seat it at the stacks and blinds it was trained for: `blueprint info <file>` shows them. A file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake (the bindings play without one for now, Phase 10) or with an ante other than `run_match`'s `ante`. `agents()` doesn't list it, since the name holds a path. `?map=1` (after the tables, `&map=1`) memory-maps the file instead of reading it: below. `&read=never-all-in` (`?read=` without tables; before `map`; `last-node`, or both joined by `+`) plays a table file with those play-time rules (`blueprint::ReadRules`, ROADMAP 4.1 items 2a and 2b); a heads-up file refuses them, and so does `search:` |
+| `search:<file>` | Depth-limited search on that blueprint (`engine/crates/search`): the blueprint before the flop, a solve of every street after it, with the leaf tables `<file>.leaf` next to it if they are there (`search leaf` builds them; without them the flop's leaves are checked down). Slow: seconds a decision after the flop. A `Strategy`, like the blueprint; a file that can't be loaded is a `ValueError` naming it, and so is one trained with a rake or another ante, as for the blueprint. `?tables=<dir>` and `?map=1` as for the blueprint (`map=1` maps the leaf tables too) |
+| `pfsearch:<file>` | A table strategy file (Phase 8) played as its blueprint, with the preflop search of pots of two on (`search::table_preflop`, ROADMAP 4.1 item 2c, off in every other agent): before the flop, once the pot is down to two players after another seat's action more than one big blind from every size of the blueprint's menu (a limp where the menu has none included), it solves the rest of the preflop as the heads-up search does, the folded seats' chips dead in the pot; everywhere else it plays the blueprint. It needs the preflop leaf tables `<file>.pfleaf` (`search leaf --start flop --strategy <file>`); without them, or for a heads-up file, it is a `ValueError` naming the file. `?tables=<dir>`, `&read=<rules>` and `&map=1` as for the blueprint |
 
 **The hook for new agents** is `rust_agent` in `src/agents.rs`. A Rust agent becomes
 playable from Python, B0 included, with one line there:
@@ -260,6 +261,20 @@ The blueprint went in this way, as `blueprint_agent`, with a name that carries t
 - The adapter is checked by playing the three chumps that do what an arena bot does:
   `lbr-call`, `lbr-fold` and `lbr-jam` give exactly the reports of `call`, `fold` and
   `jam`, to the last bit.
+
+### Memory-mapped files (`?map=1`)
+
+`blueprint:<file>?map=1`, `search:<file>?map=1` and `Strategy("blueprint:<file>?map=1")`
+(with bucket tables, `<file>?tables=<dir>&map=1`) memory-map the strategy file, and for search
+the leaf tables, instead of reading them into memory (`blueprint::Load`, `docs/research/IDEAS.md`
+A4). The play is the same, bit for bit (`engine/crates/blueprint/tests/mapped.rs`,
+`engine/crates/search/tests/mapped.rs`); only the pages a decision touches are read from the
+file, and the system can drop them again under memory pressure. That is for running the six-max
+blueprint (a 5.9 GB file) and heads-up search (22 GB of leaf tables) on an 8 GB Mac
+(`docs/research/experiments.md`, "A4", measured under a memory cap as a stand-in). The
+file is still checked whole once when it opens (its checksum), so opening takes as long as
+reading it; the first decisions that touch new pages wait for the disk. `map=0` (the default)
+reads the files as before.
 
 ### A strategy's chances, outside the arena
 
@@ -407,7 +422,7 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 
 ## Tests
 
-`app/tests/test_engine_bindings.py` (62 tests, a few seconds):
+`app/tests/test_engine_bindings.py` (64 tests, a few seconds):
 
 - `eval7` is exactly 7463 minus the treys rank on 20,000 random seven-card hands, and
   `eval6` and `eval5` on 3,000 each. It orders 3,000 pairs of hands as
@@ -427,6 +442,9 @@ different seeds, pooled (each deal is an independent unit, so their SEs combine)
 - `Strategy`: the chumps' chances at hand-made spots, legal and adding up to 1, the same
   whatever the other seats hold; a finished hand, an unknown name, a missing or damaged
   blueprint file refused.
+- `?map=1`: read or mapped, a missing strategy file is refused naming it (`blueprint:`,
+  `search:` and `Strategy`, with and without `?tables=`) and a damaged one with the same
+  message; `map=` other than 0, 1, on or off is refused.
 
 `app/tests/test_b0_arena.py` (15 tests, about a minute and a half, most of it B0 against always-call):
 

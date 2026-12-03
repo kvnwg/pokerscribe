@@ -57,17 +57,17 @@ A run is a spec (JSON) and a directory:
 | Command | What it does |
 | --- | --- |
 | `train --spec F --dir D --until N [--every-minutes M] [--threads T]` | Trains the run in `D` to `N` iterations in all, resuming its checkpoint if there is one (the spec must be the same, apart from the threads), saving every `M` minutes and on SIGTERM, then writes `strategy-N.bps`, `latest.txt` and a line in `stages.jsonl`. A table spec (with `players`) trains a table game |
-| `lbr --strategy F[,F...] [--label L[,L...]] [--settings LIST] [--hands N] [--seed S] [--deals DIR] [--small-bets smallest\|check-or-call]` | LBR against strategy files, one after the other, on every core. `LIST` is short names (`fc14`, `fc34`, `fcpa14`, `fcpa34`, `b56_14`, `b56_34`) or `paper`. Several files in one call share LBR's exact preflop win probabilities, which take minutes the first time (3.5 minutes on 4 cores here) |
+| `lbr --strategy F[,F...] [--label L[,L...]] [--settings LIST] [--hands N] [--seed S] [--deals DIR] [--small-bets smallest\|check-or-call] [--map on\|off]` | LBR against strategy files, one after the other, on every core. `LIST` is short names (`fc14`, `fc34`, `fcpa14`, `fcpa34`, `b56_14`, `b56_34`) or `paper`. Several files in one call share LBR's exact preflop win probabilities, which take minutes the first time (3.5 minutes on 4 cores here). `--map on` memory-maps the files (below) |
 | `reference --stack BB ...` | The same for always call, random action and random kind of action |
 | `compare --a DEALS --b DEALS` | The difference between two matches on the same deals, with its paired standard error |
 | `gate --plan F` | A whole gate plan in one process (`src/gate.rs`): stages, LBR after each, a stop rule, a final measurement. Started again, it carries on where it stopped |
-| `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play. `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
-| `size --stack BB --menu NAME --buckets B [--players N]` | Information sets and regret slots of a game, without building it. With `--players`, a table game: also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the dense layout Pluribus used, the checkpoint and the strategy file) |
+| `bench --spec F [--seconds S] [--warmup S] [--threads 1,2,4] [--players N] [--max-decisions D] [--huge-pages on\|off]` | Training speed and memory. With `--players` (2 to 6), or a table spec, it trains the table game of `abstract_game` (`TableGame`, the spec's menu a table menu such as `six-lean` or a heads-up one), and adds the tree's bytes and the expected betting nodes an iteration under uniform play; with Pluribus's memory layout if the spec's `training.dense` asks for it (below). `huge_pages` in the result: the bytes marked for huge pages and the bytes the kernel backs with them while the solver is alive (`--huge-pages off` to measure without) |
+| `size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]` | Information sets and regret slots of a game, without building it. With `--players`, a table game (`--limp` as a spec's `limp`, and then in the line): also the slots by players still in, the street starts, the betting nodes an iteration under uniform play, and the memory a run would need (`memory_gb`: regrets and sums, the index fresh and after a resume, now the same, the checkpoint and the strategy file, and with Pluribus's memory layout (below) the training memory and the checkpoint, `dense` and `dense_checkpoint_file`) |
 | `info F` | A strategy file's header |
-| `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names) |
+| `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout (below) needs nothing more: its checkpoint holds every sum |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
-| `table-match --strategies F,F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows") |
+| `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
@@ -85,7 +85,7 @@ use lbr::{play_match, LbrConfig, MatchConfig};
 let spec = Spec::from_json(&std::fs::read_to_string("spec.json")?)?;
 let mut run = Run::open(spec, "runs/standard-k50".as_ref())?;
 run.train(64_000_000, Some(10.0))?;
-run.export().file.save("strategy.bps".as_ref())?;
+run.export()?.file.save("strategy.bps".as_ref())?;
 
 let blueprint = Blueprint::load("strategy.bps".as_ref(), None)?; // with the tables it names
 let table = MatchConfig { stack: 2_000, ..MatchConfig::acpc(100_000, 1) };
@@ -113,10 +113,56 @@ seconds, speed, memory, saves). It trains with `cfr`'s `Mccfr` as configured by 
 | `regret_floor` | Regrets never go below this many big blinds (Pluribus: -310 million chips, which is -3.1 million big blinds at 100 chips a big blind) | -3.1 million |
 | `linear` | `[interval, until]`: linear weighting every `interval` iterations up to `until` | none |
 | `pruning` | `{warmup, threshold, probability}`: Pluribus's negative-regret pruning, the threshold in big blinds (Pluribus: -300 million chips, -3 million big blinds). The river is never pruned (`abstract_game`) | none |
+| `dense` | `{}`: Pluribus's memory layout for a table run (below), the same run as the index's. Left out of the JSON when off, so specs and files are as before. The first version's `first_snapshot` and `snapshot_every` are refused (dropped on 2 Dec 2026) | none (the index) |
 
 A stop asked for with SIGTERM saves and returns (`Session::stopped`). The strategy file is
 written from the run at any point (`Run::export`), so a stage of a long run can be measured
 while it goes on.
+
+### Pluribus's memory layout (`training.dense`, Phase 8b's S1a)
+
+`src/dense.rs`, on cfr's dense layout (`cfr::DenseLayout`, cfr's README); ROADMAP 4.1 item 4,
+and the full average everywhere as Kevin decided on 2 Dec 2026 (ROADMAP section 13). An
+efficiency change, judged on section 13's conditions, never a strength claim. Table runs only
+(a heads-up spec with `dense` is refused). A spec turns it on with `"dense": {}`.
+
+- **Regrets and strategy sums** are laid out by the betting tree, a group per decision point
+  and a member per bucket of its street, so there is no index: 4 bytes a slot for the regret
+  with integer regrets and 8 for the strategy sum, on every street. The arrays cover the whole
+  tree, but pages training never writes take no memory (by page: 4 KiB, or 2 MiB under huge
+  pages, where a long run soon writes them all).
+- **The run is the index's.** On one thread every regret, every strategy sum, every draw and
+  every counter is the index run's, bit for bit, so the strategy file and its weights are the
+  index run's byte for byte, and the change between stages is measured as for the index. With
+  more threads a run isn't repeatable to the bit, with either layout (the threads' order).
+- **Checkpoints** hold the whole arrays (cfr's version 2), 12 bytes a slot whatever was
+  reached. A dense checkpoint is refused by a run with the index and the other way round.
+- **The memory** (`size`'s `dense`): 12 bytes a slot and 24 a decision point, 2.09 GB for
+  `six-lean` at 100 big blinds with six players and k10, 35.46 GB with k200. Everyone's limps
+  (`limp: everyone`) make that tree 7.3 times larger: 15.32 GB with k10. An export holds the
+  file and the weights (2 bytes a slot, 8 an information set) on top of training, as with the
+  index.
+- **The first version** kept the average preflop only, as Pluribus did, and averaged
+  snapshots of the current strategy after the flop (`first_snapshot`, `snapshot_every`).
+  S1a's free check on k10 lab files (`docs/research/runs/phase8b/s1a/NO_WORSE.md`) found it
+  far more exploitable: BR6 won +38 to +43 bb/100 against means of 12 to 16 snapshots,
+  against +3.9 and +5.5 for two index runs' files. Its LBR6-wide-T reading, +25 ± 10 against
+  one index run, turned out to be within the spread of two index runs
+  (`runs/phase8b/s1a/full_average/RESULT.md`). It was dropped on 2 Dec 2026. Its settings are
+  refused with a message saying so; its files (a header with `snapshots`) still load and
+  play.
+
+`tests/dense.rs` checks it (below). Measured on `six-lean` at six players with k10 against
+two index runs of the same spec, 64M iterations on 4 threads
+(`docs/research/runs/phase8b/s1a/full_average/RESULT.md`, 2 Dec 2026):
+- BR6 and LBR6-wide-T within their pre-registered tolerances.
+- 1.56 to 1.61 times as many iterations a second.
+- 2.44 GB resident at the end of training and 3.09 GB at the export's peak; the index's were
+  1.10 GB and 1.72 GB. The model: 2.09 GB of arrays plus a 0.50 GB base.
+- Checkpoints of 1.92 GB, against 0.56 GB.
+
+At k200 that projects to about 37.5 GB in training and 54.5 GB at an export's peak, against
+Mark 3's index at 11.65 GB and 32.6 GB.
 
 ### On a rented machine (`tools/cloud`)
 
@@ -187,7 +233,10 @@ actions` probabilities each, in decision point order, with no keys:
 | 8 | XXH64 of every byte before it |
 
 - It holds the average strategy. Information sets reached only while their own player was
-  traversing have no strategy sums; they get the current strategy (regret matching).
+  traversing have no strategy sums; they get the current strategy (regret matching). Files of
+  the dense layout's first version (above) hold the mean of snapshots after the flop, and
+  their header's `snapshots` lists them; they still load, and nothing writes the field now
+  (left out of other files, which are as before).
 - Two bytes a probability: 5.5 MB for standard-k200 at 20 big blinds, 0.50 GB for the Phase 6
   game (251.7M slots).
 - Loading checks the magic, version, length and checksum, that the file fits the game, and
@@ -214,6 +263,30 @@ way. The gate (`gate --plan`) plays LBR at each spec's rake (`gate::lbr_table`, 
 `lbr.jsonl` and `final.jsonl` when there is one), and refuses a spec with an ante before any
 training, as LBR plays without antes. The Python bindings refuse a raked file, and an anted
 one at a table with another ante.
+
+### Read or memory-mapped (IDEAS.md A4)
+
+A strategy file is played from memory (`Load::Read`, the default everywhere, as before) or
+memory-mapped (`Load::Map`): `Blueprint::open`, `TableBlueprint::open`, `StrategyFile::open`
+(`src/probs.rs`). Mapped, the probabilities stay in the file and the system reads the pages a
+decision needs, keeps them while there is room and drops them when memory is short, so the
+six-max 1,024M file (5.9 GB) plays on a machine with less memory to spare than that. The play
+is the same to the last bit: `Probs::with` gives the same `u16`s from the mapping as from
+memory (in place where the file's numbers are aligned, else copied a decision point at a
+time; the header's length decides).
+
+- Opening a mapped file checks exactly what loading checks, in the same order and with the
+  same messages (magic, version, header, length, checksum, game, tables): it reads the file
+  once to check the XXH64 and maps it after. The read goes around the page cache on macOS
+  (`F_NOCACHE`), so the check doesn't fill memory with the file.
+- The mapping is of the file that was checked (same device, inode and length). A file
+  replaced on disk afterwards (a new export renamed over it) leaves the mapping on the old
+  one; a file changed in place while mapped is not supported (no command does that).
+- `--map on` on `lbr` and `table-match`; `blueprint:<file>?map=1` in the Python bindings and
+  `--map on` in `search` (their READMEs). Read is the default, so the cloud runs are
+  unchanged.
+- `resident_split()` gives the memory split into private memory (`anon`) and mapped file
+  pages (`file`), from `/proc/self/status` (Linux; `None` elsewhere).
 
 ## Playing in the real game
 
@@ -297,7 +370,14 @@ the gate: `docs/research/runs/phase8/README.md`.
 - **Spec**: a `TableSpec` is a spec with `players` (`src/spec.rs`). Its menu is a table menu
   by name (`six-lean` and the others in `abstract_game::TABLE_MENU_NAMES`) or a heads-up menu
   used at every pot size. A run's `spec.json` says which kind of run it is: a heads-up spec
-  never opens a table run, and the other way round.
+  never opens a table run, and the other way round. `limp` (`nobody`, `small_blind` or
+  `everyone`; ROADMAP 4.1 item 1, off by default) sets who may limp in place of the menu's
+  own rule (in `six-lean` the small blind only). Left out, it is left out of the JSON, so
+  every spec and file written before reads, writes and builds the same game. With
+  `everyone` every seat may limp first in and limp behind, and the big blind may check
+  after limps; the hands without such a limp are the menu's own tree, node for node, and the
+  tree grows 7 to 8 times at six players (`size --players 6 --limp everyone`). A run
+  directory refuses a spec with another rule, as any other change to the spec.
 
   ```json
   {"players": 6, "stack_bb": 100, "menu": "six-lean", "abstraction": "/root/abstraction/k200",
@@ -321,8 +401,31 @@ the gate: `docs/research/runs/phase8/README.md`.
   kind (`engine/crates/py`). Real seats map to the abstract game's by their place after the
   button, so any button works. Bets off the menu are read by the pseudo-harmonic mapping as in
   "Playing in the real game" (the smallest-raise reading of small bets only). A limp where the
-  tree has no call (the first to act may only fold or open) is read as the smallest open.
+  tree has no call (the first to act may only fold or open) is read as the smallest open;
+  with `limp: everyone` the tree has one, and a limp is read as the limp.
   Where the abstract game can't follow it checks or calls, counted by `off_tree_share`.
+  **Read rules** (`ReadRules`, `with_read_rules`; ROADMAP 4.1 item 2, play-time settings,
+  each off by default): `never_all_in` (2a, G4's counterfactual) never reads a raise that
+  isn't all in as the menu's all-in where the node has another raise: the mapping chooses
+  among the other raises instead. A real all-in is still the menu's all-in, and a node whose
+  only raise is all in (every multiway raise in `six-lean`) still reads any raise as it.
+  `last_node` (2b): where the abstract game can't follow, the seat to act plays the stored
+  strategy of the last decision point of the tree where it acted (the one where its own
+  action left the tree included), for its bucket on that point's street, each action carried
+  over by kind (a fold stays a fold, or a check with nothing to call; a raise the same share
+  of the real pot; all in stays all in), instead of checking or calling; a seat that never
+  acted on the tree still checks or calls (`fallback_point` names the point). By name:
+  `FILE?read=never-all-in`, `last-node` or both joined by `+`, in `table-match`, `lbr6` and
+  the Python bindings.
+  For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
+  real action for a list of hands: exact for an action the node plays (as
+  `action_prob_for_range`), and for any other the node's reading of it in play averaged over
+  the mapping's draw (a raise between two menu raises, a limp read as the smallest open, the
+  menu's all-in). Play and this reading share one function (`read`), so they can't drift.
+  `decision_points_mapped` gives every decision point a public state can be read as, with
+  its probability over the mapping's draws (each raise between two menu raises followed both
+  ways, by the same read rules), as the heads-up `decision_points_mapped` does: the table
+  preflop search values its flop starts with it (`engine/crates/search`, ROADMAP 4.1 item 2c).
   It keeps the file's probabilities as they were loaded (no copy), so a process holding a
   six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
   blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
@@ -425,17 +528,59 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   75 on SIGTERM, `--resume`, 0 and a strategy at the end); a small gate plan trains in stages,
   logs everything, stops by its rule, and reads its results back when started again; `table-match`
   plays a small table run's stage files against each other (no illegal action, every decision
-  corrected by AIVAT, the same match on 1 and 3 threads, a file against itself, and what it
-  refuses). Without `BLUEPRINT_TABLES` these pass without checking anything. The nightly "Rust slow tests"
+  corrected by AIVAT, the same match on 1 and 3 threads, a file against itself, a file with
+  read rules as a second agent, and what it refuses). Without `BLUEPRINT_TABLES` these pass without checking anything. The nightly "Rust slow tests"
   workflow builds k10 and k50 first (cached until `abstraction`'s code changes) and sets
   `BLUEPRINT_TABLES` and `BLUEPRINT_OTHER_TABLES`, so it checks them.
+- `tests/mapped.rs`: a mapped file plays exactly as the loaded one (every information set
+  of a heads-up file, 500 hands of answers and the three range readings, and a six-player
+  file), with the numbers aligned and not; a damaged file is refused with the same message
+  as by loading, whatever the damage, and a file of another game is refused; a file
+  replaced while mapped keeps the old numbers.
+- `tests/dense.rs`: Pluribus's memory layout with the full average. On one thread, with the
+  cloud trainer's settings (integer regrets, the floor, linear weighting, pruning that fires)
+  and with floats, on tables of 2, 3 and 6 seats, limps off and on, with the test bucketer's
+  counts and with k200's bucket count: the dense run has the index run's counters, draws,
+  regrets and strategy sums bit for bit and no other sets, and its file and weights are the
+  index run's byte for byte. A dense run stopped and resumed twice ends with the checkpoint
+  and the file of the run in one session, byte for byte, and the index layout refuses its
+  checkpoint. The first version's settings are refused and its files still load. With
+  `BLUEPRINT_TABLES`, the trainer itself: two sessions are one, the index run of the same spec
+  is the same run, `export` from the checkpoint is the trainer's file, the cloud trainer's
+  stages, the first version's settings refused by `train` and `export`, and a heads-up spec
+  refused; and at full size, `six-lean` with six seats (100 big blinds without limps, 50 with
+  everyone's), the index run bit for bit.
 - `tests/table_file.rs`: a table file holds the table game's average strategy, says how many
   seats, is refused by other tables and by the heads-up game, and measures change; heads-up
   headers are unchanged (no `players`, no `table`), and old ones still read.
 - `tests/table_play.rs`: on the menu a table blueprint plays exactly the stored strategy,
   whatever seat the button is in; off the menu every answer is legal and the same through
   both interfaces, at deeper stacks too; a limp where the tree has none is the smallest open;
-  raises between two sizes follow the mapping (within 4 standard errors over 2,000 seeds).
+  raises between two sizes follow the mapping (within 4 standard errors over 2,000 seeds);
+  the range reading (`mapped_action_prob_for_range`) is play's own number for every action
+  play chooses, on and off the tree, the mapping's average of the two sizes for a raise
+  between them, the smallest open for a limp, and check or call off the tree; every reading
+  of a line (`decision_points_mapped`, decisions of 240 hands with raises of any size) is a
+  decision point of the street with the seat to act, and over 300 translation seeds each
+  is the one drawn as often as its probability says (within 5 standard errors), with the
+  default rules and with `never_all_in`.
+- `tests/limps.rs`: limps in the tree (`limp: everyone`): every seat may limp and limp behind,
+  and every hand without such a limp is the menu's own tree, node for node and ending for
+  ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and
+  strategy sum of the index's run, bit for bit; play reads a real limp as the limp and plays
+  the stored strategy at every decision, limps included. The ignored test trains a run on
+  built tables: the file records the rule and plays it, and a run directory refuses the
+  other rule. `src/spec.rs` tests that a spec without the rule is as before.
+- `tests/read_rules.rs`: the read rules' names, and `never_all_in` on a trained three-seat
+  table over 400 random hands with raises of any size: until the first raise it reads
+  differently, the reading, the node and play are the default's bit for bit; that first
+  difference is always a raise that isn't all in, read as the menu's all-in by default at a
+  node with another raise; with the rule no such raise is ever read as the all-in, a real
+  all-in still is, and the range reading is play's own number. `last_node` on the same
+  table: on the tree play is the default's bit for bit; off it the point played is the
+  seat's last on the tree (found by walking the reading's line through the tree), and play
+  is that point's strategy for the bucket on its street, carried over by kind (the fold and
+  raise shares checked), every action legal; the range readings are play's numbers.
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
@@ -472,7 +617,9 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/buckets.rs` | The adapter: `abstraction`'s tables as `abstract_game`'s `Bucketer`, with what identifies them |
 | `src/spec.rs` | A run's game and training settings (heads-up and table), and the menus by name |
 | `src/train.rs` | `Trainer` (`Run`, `TableRun`): training with threads and checkpoints, the session log, export |
+| `src/dense.rs` | Pluribus's memory layout for table runs (what it is; the layout is `TableGame::dense_layout` on cfr's `DenseLayout`) |
 | `src/file.rs` | The strategy file, for heads-up and table games |
+| `src/probs.rs` | The probabilities read into memory or memory-mapped (`Load`, `Probs`), and memory split into private and mapped |
 | `src/play.rs` | `Blueprint`: the strategy in the real game, as `lbr`'s `Strategy` |
 | `src/table_play.rs` | `TableBlueprint`: a table strategy in the real game, as `lbr`'s `Strategy` |
 | `src/respond.rs` | BR6: the response game and its measure |
@@ -481,4 +628,6 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |
-| `examples/six_max_lab.rs` | Small table blueprints (the real betting tree, 169 classes then 9 hand categories a street) trained in minutes, for local checks of the arena's estimators (`docs/research/runs/variance/`) |
+| `examples/play_bench.rs` | A strategy file's decisions timed one by one, read or mapped, with a fingerprint of every answer (A4) |
+| `examples/six_max_lab.rs` | Small table blueprints (the real betting tree, 169 classes then 9 hand categories a street) trained in minutes, for local checks of the arena's estimators (`docs/research/runs/variance/`); `respond` trains BR6 against one, measured at each stage (`docs/research/runs/s0/lbr6.md`) |
+| `examples/standin_strategy.rs` | A stand-in strategy file: a spec's real game and layout with made-up numbers, for memory and speed only (A4) |

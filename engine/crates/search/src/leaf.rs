@@ -38,6 +38,13 @@
 //! the same way, flop, turn and river; everything else (lanes, bias, prior, parts, file) is
 //! as for turn starts, and a turn build is what it was before flop starts existed.
 //!
+//! The build takes any [`LeafGame`]: the heads-up blueprint, or a table blueprint's pots of
+//! two (Phase 8b, [`crate::table_leaf`]), whose leaves are the turn starts with two seats in
+//! and whose values are the share of the player out of position (in the big blind's place
+//! above; the player in position takes the small blind's). The heads-up build is what it was,
+//! raked or not; a table's pots of two are built without a rake only (the six-max game has
+//! none yet: [`LeafGame::payoffs`] refuses one).
+//!
 //! A build can be split into parts, each a run of the turn starts ([`build_part`]): a part
 //! walks every deal for its nodes only, so its memory is the part's, and the parts put
 //! together are the whole build's tables bit for bit (`crate::leaf_job` runs them as a
@@ -66,7 +73,8 @@ use std::path::Path;
 
 use abstract_game::tree::BettingTree;
 use abstract_game::{preflop_class, Bucketer, Next, PREFLOP_CLASSES};
-use blueprint::RakeInfo;
+use blueprint::{Load, RakeInfo};
+use memmap2::{Advice, Mmap};
 use nlhe::{Action, Card, Config, Rake, State, Street};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -89,7 +97,7 @@ pub const BIAS: f64 = 5.0;
 pub const PRIOR_DEALS: f64 = 3.0;
 
 const MAGIC: &[u8; 8] = b"PSLEAF1\n";
-const MAX_EDGES: usize = 16;
+pub(crate) const MAX_EDGES: usize = 16;
 
 /// The lane of a table with `lanes` lanes in which the small blind plays choice `sb` and
 /// the big blind choice `bb` (0 the blueprint, 1, 2, 3 biased), or `None` when the table
@@ -323,6 +331,16 @@ pub fn round_f16(x: f32) -> f32 {
 enum Store {
     F32(Vec<f32>),
     F16(Vec<u16>),
+    /// Memory-mapped from the file ([`LeafTables::map_as`]): the file's own values, lane
+    /// by lane (`[node][lane][bb][sb]`, little-endian `f32`; with a rake, each node's rake
+    /// shares after its shares), from byte `start`; rounded to 16-bit floats as they are
+    /// read when `half`. The rake's shares are read from here too, not from a store of
+    /// their own.
+    Mapped {
+        map: Mmap,
+        start: usize,
+        half: bool,
+    },
 }
 
 /// The leaf tables of one blueprint.
@@ -340,38 +358,75 @@ pub struct LeafTables {
     rake: Option<Store>,
 }
 
-/// One node's table, `[bb][sb][lane]`.
+/// One node's table: in memory `[bb][sb][lane]`, mapped as the file holds it
+/// (`[lane][bb][sb]`). Either way a read gives the same value, bit for bit.
 #[derive(Clone, Copy)]
 pub struct NodeTable<'a> {
-    f32s: &'a [f32],
-    f16s: &'a [u16],
+    values: Values<'a>,
     buckets: usize,
     lanes: usize,
 }
 
+/// A node's values as they are held.
+#[derive(Clone, Copy)]
+enum Values<'a> {
+    /// In memory, a cell's lanes side by side.
+    F32(&'a [f32]),
+    F16(&'a [u16]),
+    /// The file's bytes, lane by lane, little-endian `f32`; rounded to 16-bit floats as
+    /// they are read when `half` (as [`LeafValues::F16`] rounds them when it loads).
+    File {
+        bytes: &'a [u8],
+        half: bool,
+    },
+}
+
 impl NodeTable<'_> {
+    /// The value of `cell` (`bb * buckets + sb`) in `lane`.
+    #[inline]
+    fn value(&self, cell: usize, lane: usize) -> f32 {
+        match self.values {
+            Values::F32(v) => v[cell * self.lanes + lane],
+            Values::F16(v) => f16_value(v[cell * self.lanes + lane]),
+            Values::File { bytes, half } => {
+                // Lane by lane, a cell past the end would read the next lane: refused.
+                assert!(cell < self.buckets * self.buckets, "cell {cell}");
+                let i = 4 * (lane * self.buckets * self.buckets + cell);
+                let x = f32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
+                if half {
+                    f16_value(f16_bits(x))
+                } else {
+                    x
+                }
+            }
+        }
+    }
+
     /// The big blind's pot share in `lane` for big blind flop bucket `bb` against small
     /// blind flop bucket `sb`.
     #[inline]
     pub fn get(&self, bb: usize, sb: usize, lane: usize) -> f32 {
         assert!(lane < self.lanes, "lane {lane} of {}", self.lanes);
-        let i = (bb * self.buckets + sb) * self.lanes + lane;
-        if self.f16s.is_empty() {
-            self.f32s[i]
-        } else {
-            f16_value(self.f16s[i])
-        }
+        self.value(bb * self.buckets + sb, lane)
     }
 
     /// Every lane of a cell, into `out` (as long as the table's lanes).
     #[inline]
     pub fn cell(&self, bb: usize, sb: usize, out: &mut [f32]) {
         let i = (bb * self.buckets + sb) * self.lanes;
-        if self.f16s.is_empty() {
-            out.copy_from_slice(&self.f32s[i..i + self.lanes]);
-        } else {
-            for (o, &h) in out.iter_mut().zip(&self.f16s[i..i + self.lanes]) {
-                *o = f16_value(h);
+        match self.values {
+            Values::F32(v) => out.copy_from_slice(&v[i..i + self.lanes]),
+            Values::F16(v) => {
+                for (o, &h) in out.iter_mut().zip(&v[i..i + self.lanes]) {
+                    *o = f16_value(h);
+                }
+            }
+            Values::File { .. } => {
+                assert_eq!(out.len(), self.lanes, "a value for every lane");
+                let cell = bb * self.buckets + sb;
+                for (lane, o) in out.iter_mut().enumerate() {
+                    *o = self.value(cell, lane);
+                }
             }
         }
     }
@@ -412,14 +467,7 @@ impl Lane<'_> {
     pub fn at(&self, cell: usize) -> f32 {
         match self {
             Lane::Slice(s) => s[cell],
-            Lane::Node(t, lane) => {
-                let i = cell * t.lanes + lane;
-                if t.f16s.is_empty() {
-                    t.f32s[i]
-                } else {
-                    f16_value(t.f16s[i])
-                }
-            }
+            Lane::Node(t, lane) => t.value(cell, *lane),
         }
     }
 }
@@ -456,27 +504,48 @@ fn bad_lanes(lanes: usize) -> Option<io::Error> {
 impl LeafTables {
     /// The table of abstract node `node`; `None` when the node has no table.
     pub fn node(&self, node: u32) -> Option<NodeTable<'_>> {
-        self.node_in(&self.store, node)
+        self.node_in(0, node)
     }
 
     /// The expected rake's share of the pot at abstract node `node`, laid out as
     /// [`LeafTables::node`]; `None` when the node has no table or the tables are unraked.
     /// The small blind's share is 1 less the big blind's and this.
     pub fn node_rake(&self, node: u32) -> Option<NodeTable<'_>> {
-        self.node_in(self.rake.as_ref()?, node)
+        if !self.header.is_raked() {
+            return None;
+        }
+        self.node_in(1, node)
     }
 
-    fn node_in<'s>(&'s self, store: &'s Store, node: u32) -> Option<NodeTable<'s>> {
+    /// Block 0 of a node, its shares, or block 1, its rake's shares.
+    fn node_in(&self, block: usize, node: u32) -> Option<NodeTable<'_>> {
         let &i = self.index.get(&node)?;
         let (b, lanes) = (self.header.buckets, self.header.lanes);
         let size = b * b * lanes;
-        let (f32s, f16s): (&[f32], &[u16]) = match store {
-            Store::F32(v) => (&v[i * size..(i + 1) * size], &[]),
-            Store::F16(v) => (&[], &v[i * size..(i + 1) * size]),
+        // In memory the rake's shares have a store of their own; mapped, both blocks are
+        // in the file.
+        let store = match (block, &self.rake) {
+            (1, Some(rake)) => rake,
+            _ => &self.store,
+        };
+        let values = match store {
+            Store::Mapped { map, start, half } => {
+                // With a rake, each node's rake shares follow its shares in the file.
+                let blocks = if self.header.is_raked() { 2 } else { 1 };
+                let from = start + 4 * (i * blocks + block) * size;
+                // The node's table is about to be read whole (a flop solve reads most of
+                // its cells): ask for all of it at once rather than a page at a time.
+                let _ = map.advise_range(Advice::WillNeed, from, 4 * size);
+                Values::File {
+                    bytes: &map[from..from + 4 * size],
+                    half: *half,
+                }
+            }
+            Store::F32(v) => Values::F32(&v[i * size..(i + 1) * size]),
+            Store::F16(v) => Values::F16(&v[i * size..(i + 1) * size]),
         };
         Some(NodeTable {
-            f32s,
-            f16s,
+            values,
             buckets: b,
             lanes,
         })
@@ -494,19 +563,38 @@ impl LeafTables {
         )
     }
 
-    /// How the values are held.
+    /// How the values are read: as the file holds them, or rounded to 16-bit floats.
     pub fn precision(&self) -> LeafValues {
         match self.store {
             Store::F32(_) => LeafValues::F32,
             Store::F16(_) => LeafValues::F16,
+            Store::Mapped { half, .. } => {
+                if half {
+                    LeafValues::F16
+                } else {
+                    LeafValues::F32
+                }
+            }
         }
     }
 
-    /// The memory the values take, in bytes.
+    /// Whether the values are memory-mapped from the file ([`LeafTables::map_as`]) rather
+    /// than held in memory.
+    pub fn is_mapped(&self) -> bool {
+        matches!(self.store, Store::Mapped { .. })
+    }
+
+    /// The bytes the values take: in memory, or for mapped tables the file's values (which
+    /// are resident only as far as they have been read and kept).
     pub fn value_bytes(&self) -> usize {
         let bytes = |store: &Store| match store {
             Store::F32(v) => v.len() * 4,
             Store::F16(v) => v.len() * 2,
+            Store::Mapped { .. } => {
+                let h = &self.header;
+                let blocks = if h.is_raked() { 2 } else { 1 };
+                blocks * h.nodes.len() * h.lanes * h.buckets * h.buckets * 4
+            }
         };
         bytes(&self.store) + self.rake.as_ref().map_or(0, bytes)
     }
@@ -555,6 +643,63 @@ impl LeafTables {
         LeafTables::load_as(path, LeafValues::F32)
     }
 
+    /// The tables of a file, read into memory ([`Load::Read`], as [`LeafTables::load_as`])
+    /// or memory-mapped ([`Load::Map`], as [`LeafTables::map_as`]): the same values either
+    /// way.
+    pub fn open_as(path: &Path, values: LeafValues, load: Load) -> io::Result<LeafTables> {
+        match load {
+            Load::Read => LeafTables::load_as(path, values),
+            Load::Map => LeafTables::map_as(path, values),
+        }
+    }
+
+    /// The tables of a file, memory-mapped rather than read: the file's values are read
+    /// where they lie (lane by lane, the file's order), as a flop solve asks for them, and
+    /// rounded to 16-bit floats as they are read when `values` is [`LeafValues::F16`]. Every
+    /// value is the one [`LeafTables::load_as`] gives, bit for bit, and a file is refused for
+    /// the same reasons (a header that isn't one, lanes other than 7 or 16, a file shorter or
+    /// longer than its header says). Only the pages a decision touches are read, and the
+    /// system can drop them again: the 22 GB of the 200bb tables need not fit in memory.
+    pub fn map_as(path: &Path, values: LeafValues) -> io::Result<LeafTables> {
+        let file = std::fs::File::open(path)?;
+        let (header, header_len) = read_header_and_len(&mut io::BufReader::new(&file))?;
+        if let Some(e) = bad_lanes(header.lanes) {
+            return Err(e);
+        }
+        // The values follow the magic, the header's length and the header.
+        let start = 16 + header_len as usize;
+        let (b, lanes) = (header.buckets, header.lanes);
+        let blocks = if header.is_raked() { 2 } else { 1 };
+        let bytes = 4 * blocks * header.nodes.len() * lanes * b * b;
+        let len = file.metadata()?.len() as usize;
+        if len < start + bytes {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "failed to fill whole buffer",
+            ));
+        }
+        if len > start + bytes {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "the file is longer than its header says",
+            ));
+        }
+        let map = blueprint::probs::map_file(&file, Advice::Normal)?;
+        if map.len() != len {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "the leaf table file changed while it was opened",
+            ));
+        }
+        let store = Store::Mapped {
+            map,
+            start,
+            half: values == LeafValues::F16,
+        };
+        // Mapped, the rake's shares (with a rake) are read from the file too.
+        Ok(LeafTables::from_stores(header, store, None))
+    }
+
     /// The tables of a file, held as `values`.
     pub fn load_as(path: &Path, values: LeafValues) -> io::Result<LeafTables> {
         let mut f = io::BufReader::new(std::fs::File::open(path)?);
@@ -594,11 +739,13 @@ impl LeafTables {
     }
 
     fn from_stores(header: Header, store: Store, rake: Option<Store>) -> LeafTables {
-        assert_eq!(
-            header.is_raked(),
-            rake.is_some(),
-            "raked tables hold the rake's shares"
-        );
+        if !matches!(store, Store::Mapped { .. }) {
+            assert_eq!(
+                header.is_raked(),
+                rake.is_some(),
+                "raked tables hold the rake's shares"
+            );
+        }
         let index = header
             .nodes
             .iter()
@@ -625,10 +772,17 @@ fn push_side_by_side(store: &mut Store, lane_major: &[f32], lanes: usize, cells:
         Store::F16(v) => v.extend(
             (0..cells).flat_map(|cell| (0..lanes).map(move |lane| f16_bits(at(cell, lane)))),
         ),
+        Store::Mapped { .. } => unreachable!("values are pushed into tables in memory"),
     }
 }
 
 fn read_header_from(f: &mut impl Read) -> io::Result<Header> {
+    Ok(read_header_and_len(f)?.0)
+}
+
+/// The header of a table file and its length in bytes (the values start 16 bytes after it:
+/// the magic and the length come first).
+fn read_header_and_len(f: &mut impl Read) -> io::Result<(Header, u64)> {
     let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidData, m.to_string());
     let mut magic = [0u8; 8];
     f.read_exact(&mut magic)?;
@@ -643,7 +797,7 @@ fn read_header_from(f: &mut impl Read) -> io::Result<Header> {
     }
     let mut header = vec![0u8; len as usize];
     f.read_exact(&mut header)?;
-    Ok(serde_json::from_slice(&header)?)
+    Ok((serde_json::from_slice(&header)?, len))
 }
 
 /// The start of a table file: the magic and the header (the values follow it).
@@ -679,9 +833,11 @@ pub fn fnv(mut h: u64, bytes: &[u8]) -> u64 {
 pub const FNV_START: u64 = 0xcbf2_9ce4_8422_2325;
 
 /// FNV-1a over a file's bytes, as hex: ties a table file to its strategy file. Read in
-/// slices, so hashing a 0.5 GB strategy file doesn't hold it all in memory.
+/// slices, so hashing a 0.5 GB strategy file doesn't hold it all in memory, and where the
+/// system allows without filling the file cache with it (`blueprint::probs::open_uncached`:
+/// macOS; elsewhere a plain read).
 pub fn file_hash(path: &Path) -> io::Result<String> {
-    let mut f = std::fs::File::open(path)?;
+    let mut f = blueprint::probs::open_uncached(path)?;
     let mut buf = vec![0u8; 1 << 20];
     let mut h = FNV_START;
     loop {
@@ -754,12 +910,14 @@ pub fn flop_starts_in(tree: &abstract_game::tree::BettingTree) -> Vec<u32> {
 
 /// One random deal and its buckets: `[flop, turn, river][small blind, big blind]`, and the
 /// showdown result as an abstract `Payoff` row (0 small blind wins, 1 tie, 2 big blind).
+/// For a table's pot of two ([`LeafGame`]) the small blind's slot is the player in position
+/// and the big blind's the player out of position.
 #[derive(Clone, Copy, Debug)]
-struct Deal {
-    buckets: [[u64; 2]; 3],
+pub struct Deal {
+    pub buckets: [[u64; 2]; 3],
     /// The two hands' starting-hand classes: small blind, big blind.
-    classes: [u8; 2],
-    result: usize,
+    pub classes: [u8; 2],
+    pub result: usize,
 }
 
 impl Deal {
@@ -778,7 +936,7 @@ impl Deal {
     }
 }
 
-fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
+pub(crate) fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
     let mut cards: [Card; 52] = std::array::from_fn(|i| i as Card);
     let mut h = mix(seed ^ mix(index.wrapping_add(0x9E37_79B9_7F4A_7C15)));
     for i in 0..9 {
@@ -817,7 +975,7 @@ fn deal<B: Bucketer>(bucketer: &B, seed: u64, index: u64) -> Deal {
 }
 
 /// The kind an action is biased as: 0 fold, 1 check or call, 2 bet or raise.
-fn kind(a: Action) -> usize {
+pub(crate) fn kind(a: Action) -> usize {
     match a {
         Action::Fold => 0,
         Action::Check | Action::Call => 1,
@@ -827,7 +985,7 @@ fn kind(a: Action) -> usize {
 
 /// The bias a lane of a table with `lanes` lanes puts on `player` (0 small blind, 1 big
 /// blind): the kind favoured, or `None` for the blueprint.
-fn lane_bias(lanes: usize, lane: usize, player: usize) -> Option<usize> {
+pub(crate) fn lane_bias(lanes: usize, lane: usize, player: usize) -> Option<usize> {
     lane_choices(lanes, lane)[player].checked_sub(1)
 }
 
@@ -840,6 +998,116 @@ pub fn biased(probs: &[f64], kinds: &[usize], favoured: usize, out: &mut [f64]) 
     }
     if total > 0.0 {
         out.iter_mut().for_each(|o| *o /= total);
+    }
+}
+
+/// A game whose leaf tables [`build_part`] builds: the heads-up blueprint, or a table
+/// blueprint's pots of two (Phase 8b, `crate::table_leaf::TableLeaves`). A table's values
+/// are player 0's shares of the pot: heads-up the big blind's, at a table the player out of
+/// position's (the first of `crate::street::pot_seats`). In a [`Deal`] player 0 is the big
+/// blind's slot and player 1 (heads-up the small blind, at a table the player in position)
+/// the small blind's, and a lane's choices are `[player 1, player 0]` ([`lane_choices`]).
+pub trait LeafGame: Sync {
+    type Bucketer: Bucketer + Sync;
+    /// What a build at a rake reads its payoffs from, made once a build ([`LeafGame::payoffs`]).
+    type Payoffs: Sync;
+    /// The bucketer the deals are bucketed with.
+    fn deal_bucketer(&self) -> &Self::Bucketer;
+    /// The tables' nodes at `start`, in id order.
+    fn leaf_nodes(&self, start: Start) -> Vec<u32>;
+    /// The cells on each side of a table at `start`.
+    fn leaf_cells(&self, start: Start) -> usize;
+    /// Player 0's chips in, and the pot, at decision point `node`.
+    fn committed_and_pot(&self, node: u32) -> (f64, f64);
+    /// The game's big blind, in its chips (a rake in big blinds is read at it).
+    fn big_blind(&self) -> nlhe::Chips;
+    /// The payoffs of a build at `rake` (in the game's chips), or why the game has none.
+    fn payoffs(&self, rake: &Rake) -> io::Result<Self::Payoffs>;
+    /// Player 0's net chips over the hand, in each of the first `lanes` lanes of `out`, from
+    /// decision point `node`, with the deal's buckets and result, paid from `payoffs`; with
+    /// `RAKED`, the rake the hand pays in each lane of `rake` too.
+    fn walk<const RAKED: bool>(
+        &self,
+        payoffs: &Self::Payoffs,
+        node: u32,
+        d: &Deal,
+        lanes: usize,
+        out: &mut [f64; MAX_LANES],
+        rake: &mut [f64; MAX_LANES],
+    );
+}
+
+impl<B: Bucketer + Sync> LeafGame for blueprint::play::Blueprint<B> {
+    type Bucketer = B;
+    /// The blueprint's tree raked as the table is, `None` when its own tree is at that rake.
+    type Payoffs = Option<BettingTree>;
+    fn deal_bucketer(&self) -> &B {
+        self.game().bucketer()
+    }
+    fn leaf_nodes(&self, start: Start) -> Vec<u32> {
+        start.nodes(self)
+    }
+    fn leaf_cells(&self, start: Start) -> usize {
+        start.cells(self)
+    }
+    fn committed_and_pot(&self, node: u32) -> (f64, f64) {
+        committed_and_pot(self, node)
+    }
+    fn big_blind(&self) -> nlhe::Chips {
+        self.game().config().big_blind
+    }
+    fn payoffs(&self, rake: &Rake) -> io::Result<Option<BettingTree>> {
+        payoff_tree(self, rake)
+    }
+    fn walk<const RAKED: bool>(
+        &self,
+        payoffs: &Option<BettingTree>,
+        node: u32,
+        d: &Deal,
+        lanes: usize,
+        out: &mut [f64; MAX_LANES],
+        rake: &mut [f64; MAX_LANES],
+    ) {
+        Walker {
+            bp: self,
+            lanes,
+            payoffs: payoffs.as_ref().unwrap_or_else(|| self.game().tree()),
+        }
+        .walk::<RAKED>(node, d, out, rake)
+    }
+}
+
+impl<G: LeafGame + Send> LeafGame for std::sync::Arc<G> {
+    type Bucketer = G::Bucketer;
+    type Payoffs = G::Payoffs;
+    fn deal_bucketer(&self) -> &G::Bucketer {
+        (**self).deal_bucketer()
+    }
+    fn leaf_nodes(&self, start: Start) -> Vec<u32> {
+        (**self).leaf_nodes(start)
+    }
+    fn leaf_cells(&self, start: Start) -> usize {
+        (**self).leaf_cells(start)
+    }
+    fn committed_and_pot(&self, node: u32) -> (f64, f64) {
+        (**self).committed_and_pot(node)
+    }
+    fn big_blind(&self) -> nlhe::Chips {
+        (**self).big_blind()
+    }
+    fn payoffs(&self, rake: &Rake) -> io::Result<G::Payoffs> {
+        (**self).payoffs(rake)
+    }
+    fn walk<const RAKED: bool>(
+        &self,
+        payoffs: &G::Payoffs,
+        node: u32,
+        d: &Deal,
+        lanes: usize,
+        out: &mut [f64; MAX_LANES],
+        rake: &mut [f64; MAX_LANES],
+    ) {
+        (**self).walk::<RAKED>(payoffs, node, d, lanes, out, rake)
     }
 }
 
@@ -1035,25 +1303,28 @@ impl Part {
 /// is in one range only and adds its deals in the stream's order.
 const SLICES: usize = 64;
 
-/// Builds the tables of `nodes` (turn starts of `bp` in table order, or flop starts with
-/// `config.start` [`Start::Flop`]) over the deals of `config`. `stop` is asked between blocks of deals; when it says yes the part is given up
-/// (`None`). `progress` gets the deals done after each block.
-pub fn build_part<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
+/// Builds the tables of `nodes` (turn starts of `game` in table order, or flop starts with
+/// `config.start` [`Start::Flop`]) over the deals of `config`. `stop` is asked between blocks
+/// of deals; when it says yes the part is given up (`None`). `progress` gets the deals done
+/// after each block.
+pub fn build_part<G: LeafGame + ?Sized>(
+    game: &G,
     nodes: &[u32],
     config: &BuildConfig,
     stop: &dyn Fn() -> bool,
     progress: impl FnMut(u64),
 ) -> Option<Part> {
-    let tree = payoff_tree(bp, &config.rake).expect("the rake builds the blueprint's tree");
-    build_part_with(bp, tree.as_ref(), nodes, config, stop, progress)
+    let payoffs = game
+        .payoffs(&config.rake)
+        .expect("the game has payoffs at the rake");
+    build_part_with(game, &payoffs, nodes, config, stop, progress)
 }
 
-/// [`build_part`] with the payoff tree [`payoff_tree`] gives for `config.rake` (built once
+/// [`build_part`] with the payoffs [`LeafGame::payoffs`] gives for `config.rake` (made once
 /// for every part of a job).
-pub fn build_part_with<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
-    payoffs: Option<&BettingTree>,
+pub fn build_part_with<G: LeafGame + ?Sized>(
+    game: &G,
+    payoffs: &G::Payoffs,
     nodes: &[u32],
     config: &BuildConfig,
     stop: &dyn Fn() -> bool,
@@ -1062,33 +1333,28 @@ pub fn build_part_with<B: Bucketer + Sync>(
     if let Err(e) = config.check_rake() {
         panic!("{e}");
     }
-    let walker = Walker {
-        bp,
-        lanes: config.lanes,
-        payoffs: payoffs.unwrap_or_else(|| bp.game().tree()),
-    };
     if config.rake.is_none() {
-        build_walked::<B, false>(&walker, nodes, config, stop, progress)
+        build_walked::<G, false>(game, payoffs, nodes, config, stop, progress)
     } else {
-        build_walked::<B, true>(&walker, nodes, config, stop, progress)
+        build_walked::<G, true>(game, payoffs, nodes, config, stop, progress)
     }
 }
 
-fn build_walked<B: Bucketer + Sync, const RAKED: bool>(
-    walker: &Walker<'_, B>,
+fn build_walked<G: LeafGame + ?Sized, const RAKED: bool>(
+    game: &G,
+    payoffs: &G::Payoffs,
     nodes: &[u32],
     config: &BuildConfig,
     stop: &dyn Fn() -> bool,
     mut progress: impl FnMut(u64),
 ) -> Option<Part> {
-    let bp = walker.bp;
     let start = std::time::Instant::now();
-    let bucketer = bp.game().bucketer();
-    let nb = config.start.cells(bp);
+    let bucketer = game.deal_bucketer();
+    let nb = game.leaf_cells(config.start);
     let cells = nb * nb;
     let lanes = config.lanes;
     lane_choices(lanes, 0); // a known layout
-    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| committed_and_pot(bp, n)).collect();
+    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| game.committed_and_pot(n)).collect();
     // sums[node][cell][lane]: a cell's lanes side by side, so a range of cells is one slice;
     // with a rake, the rake's shares after the shares (`[node][block][cell][lane]`).
     let blocks = if RAKED { 2 } else { 1 };
@@ -1143,7 +1409,14 @@ fn build_walked<B: Bucketer + Sync, const RAKED: bool>(
             let mut v = [0f64; MAX_LANES];
             let mut paid = [0f64; MAX_LANES];
             for &(cell, k) in &order[firsts[r]..firsts[r + 1]] {
-                walker.walk::<RAKED>(nodes[i], &deals[k as usize], &mut v, &mut paid);
+                game.walk::<RAKED>(
+                    payoffs,
+                    nodes[i],
+                    &deals[k as usize],
+                    lanes,
+                    &mut v,
+                    &mut paid,
+                );
                 let at = (cell as usize - bounds[r]) * lanes;
                 for (lane, x) in v[..lanes].iter().enumerate() {
                     piece[at + lane] += (x + c) / p;
@@ -1190,10 +1463,10 @@ pub fn cell_deals(count: &[u64]) -> [u64; 3] {
     [sorted[0], sorted[n / 2], sorted[n - 1]]
 }
 
-/// Builds the tables of `bp` (made from `strategy`, hashed into the header) in one part,
+/// Builds the tables of `game` (made from `strategy`, hashed into the header) in one part,
 /// held in memory. `crate::leaf_job` builds the same tables in parts.
-pub fn build<B: Bucketer + Sync>(
-    bp: &blueprint::play::Blueprint<B>,
+pub fn build<G: LeafGame + ?Sized>(
+    game: &G,
     strategy: &Path,
     config: &BuildConfig,
     progress: impl FnMut(u64),
@@ -1201,13 +1474,13 @@ pub fn build<B: Bucketer + Sync>(
     config
         .check_rake()
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
-    let nodes = config.start.nodes(bp);
-    let tree = payoff_tree(bp, &config.rake)?;
-    let part = build_part_with(bp, tree.as_ref(), &nodes, config, &|| false, progress)
+    let nodes = game.leaf_nodes(config.start);
+    let payoffs = game.payoffs(&config.rake)?;
+    let part = build_part_with(game, &payoffs, &nodes, config, &|| false, progress)
         .expect("never stopped");
     let header = Header {
         nodes: nodes.clone(),
-        buckets: config.start.cells(bp),
+        buckets: game.leaf_cells(config.start),
         start: config.start,
         lanes: config.lanes,
         deals: config.deals,
@@ -1255,8 +1528,11 @@ impl LeafTables {
         LeafTables::from_stores(header, store, rake)
     }
 
-    /// The same tables held as `values` (rounded when that is f16).
+    /// The same tables held in memory as `values` (rounded when that is f16).
     pub fn to_precision(&self, values: LeafValues) -> LeafTables {
+        if self.is_mapped() {
+            return LeafTables::new_as(self.header.clone(), self.file_values(), values);
+        }
         let convert = |store: &Store| match (store, values) {
             (Store::F32(v), LeafValues::F32) => Store::F32(v.clone()),
             (Store::F16(v), LeafValues::F16) => Store::F16(v.clone()),
@@ -1266,6 +1542,7 @@ impl LeafTables {
             (Store::F16(v), LeafValues::F32) => {
                 Store::F32(v.iter().map(|&h| f16_value(h)).collect())
             }
+            (Store::Mapped { .. }, _) => unreachable!("mapped tables are copied above"),
         };
         LeafTables::from_stores(
             self.header.clone(),
@@ -1278,23 +1555,20 @@ impl LeafTables {
 /// The sequential build the parallel one must match bit for bit: every node walks every
 /// deal in the stream's order (the build as it was before parts). For tests.
 #[doc(hidden)]
-pub fn build_reference<B: Bucketer>(
-    bp: &blueprint::play::Blueprint<B>,
+pub fn build_reference<G: LeafGame + ?Sized>(
+    game: &G,
     nodes: &[u32],
     config: &BuildConfig,
 ) -> Vec<f32> {
-    let bucketer = bp.game().bucketer();
-    let nb = config.start.cells(bp);
+    let bucketer = game.deal_bucketer();
+    let nb = game.leaf_cells(config.start);
     let cells = nb * nb;
     let lanes = config.lanes;
     let raked = !config.rake.is_none();
-    let tree = payoff_tree(bp, &config.rake).expect("the rake builds the blueprint's tree");
-    let walker = Walker {
-        bp,
-        lanes,
-        payoffs: tree.as_ref().unwrap_or_else(|| bp.game().tree()),
-    };
-    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| committed_and_pot(bp, n)).collect();
+    let payoffs = game
+        .payoffs(&config.rake)
+        .expect("the game has payoffs at the rake");
+    let at: Vec<(f64, f64)> = nodes.iter().map(|&n| game.committed_and_pot(n)).collect();
     let mut count = vec![0u64; cells];
     // `[node][block][lane][cell]`: the shares, then with a rake the rake's shares.
     let blocks = if raked { 2 } else { 1 };
@@ -1308,9 +1582,9 @@ pub fn build_reference<B: Bucketer>(
             let mut v = [0f64; MAX_LANES];
             let mut paid = [0f64; MAX_LANES];
             if raked {
-                walker.walk::<true>(node, &d, &mut v, &mut paid);
+                game.walk::<true>(&payoffs, node, &d, lanes, &mut v, &mut paid);
             } else {
-                walker.walk::<false>(node, &d, &mut v, &mut paid);
+                game.walk::<false>(&payoffs, node, &d, lanes, &mut v, &mut paid);
             }
             for (lane, x) in v[..lanes].iter().enumerate() {
                 sums[k][lane * cells + cell] += (x + c) / p;

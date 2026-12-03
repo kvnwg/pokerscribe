@@ -26,7 +26,8 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::{Buckets, TablesInfo};
-use crate::file::{Export, FileGame, StrategyFile};
+use crate::file::{Export, FileGame, Header, OpenFile, StrategyFile};
+use crate::probs::Load;
 use crate::spec::{Spec, TableSpec, Training};
 
 /// The game a blueprint trains on.
@@ -203,7 +204,30 @@ pub fn load_table_file(
     tables: Option<&Path>,
 ) -> io::Result<(TableSpec, TableBlueprintGame, StrategyFile)> {
     let file = StrategyFile::load(path)?;
-    let spec = file.header.table.clone().ok_or_else(|| {
+    let (spec, game) = table_game_for(path, &file.header, tables)?;
+    file.check_game(&game).map_err(bad)?;
+    Ok((spec, game, file))
+}
+
+/// [`load_table_file`], with the file read into memory or memory-mapped ([`Load`]).
+pub fn open_table_file(
+    path: &Path,
+    tables: Option<&Path>,
+    load: Load,
+) -> io::Result<(TableSpec, TableBlueprintGame, OpenFile)> {
+    let file = StrategyFile::open(path, load)?;
+    let (spec, game) = table_game_for(path, &file.header, tables)?;
+    file.check_game(&game).map_err(bad)?;
+    Ok((spec, game, file))
+}
+
+/// The table game a strategy file's header records, with its bucket tables checked.
+fn table_game_for(
+    path: &Path,
+    header: &Header,
+    tables: Option<&Path>,
+) -> io::Result<(TableSpec, TableBlueprintGame)> {
+    let spec = header.table.clone().ok_or_else(|| {
         bad(format!(
             "{} is not a table strategy file: its header has no table spec",
             path.display()
@@ -211,7 +235,7 @@ pub fn load_table_file(
     })?;
     let dir = tables.unwrap_or(&spec.abstraction);
     let buckets = Arc::new(Buckets::load(dir)?);
-    if let Some(info) = &file.header.tables {
+    if let Some(info) = &header.tables {
         if info != buckets.info() {
             return Err(bad(format!(
                 "the tables in {} are not the ones the strategy was trained with",
@@ -220,8 +244,7 @@ pub fn load_table_file(
         }
     }
     let game = build_table_game(&spec, buckets)?;
-    file.check_game(&game).map_err(bad)?;
-    Ok((spec, game, file))
+    Ok((spec, game))
 }
 
 fn spec_json<S: Serialize>(spec: &S) -> String {
@@ -267,13 +290,32 @@ impl<S: RunSpec> Trainer<S> {
                 return Err(mismatch());
             }
         }
+        let dense = spec.training().dense;
+        if let Some(d) = dense {
+            d.check().map_err(bad)?;
+        }
         fs::write(&spec_path, spec_json(&spec))?;
         let game = spec.build(buckets.clone())?;
-        let mut solver = match Mccfr::resume(game, Self::checkpoint_path(dir)) {
+        let layout = match dense {
+            Some(_) => Some(game.dense_layout().ok_or_else(|| {
+                bad("the dense layout (`training.dense`) is for table runs only".into())
+            })?),
+            None => None,
+        };
+        let path = Self::checkpoint_path(dir);
+        let resumed = match &layout {
+            Some(layout) => Mccfr::resume_dense(game, layout.clone(), &path),
+            None => Mccfr::resume(game, &path),
+        };
+        let mut solver = match resumed {
             Ok(solver) => solver,
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
                 let game = spec.build(buckets.clone())?;
-                Mccfr::new(game, spec.training().mccfr_config())
+                let cfg = spec.training().mccfr_config();
+                match layout {
+                    Some(layout) => Mccfr::dense(game, cfg, layout),
+                    None => Mccfr::new(game, cfg),
+                }
             }
             Err(e) => return Err(e),
         };
@@ -360,12 +402,13 @@ impl<S: RunSpec> Trainer<S> {
         Ok(session)
     }
 
-    /// The average strategy as a strategy file, with each information set's visit weight.
-    pub fn export(&self) -> Export {
-        self.spec.export(
+    /// The average strategy as a strategy file, with each information set's visit weight
+    /// (the same with Pluribus's memory layout, which keeps the same numbers).
+    pub fn export(&self) -> io::Result<Export> {
+        Ok(self.spec.export(
             &self.solver,
             self.buckets.info().clone(),
             self.train_seconds(),
-        )
+        ))
     }
 }

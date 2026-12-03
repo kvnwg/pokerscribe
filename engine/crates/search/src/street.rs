@@ -1,10 +1,16 @@
 //! One street's betting, built over real `nlhe` states: the blueprint's bet menu at every
-//! decision (`abstract_game::Menus::actions`, so every action is legal in the real game and
-//! sized exactly as the blueprint sizes it), plus the real actions that are not on the menu,
-//! each at the decision where it was taken. Turned into a `subgame::Tree` for the river and
-//! the turn (with every river card); the flop solver uses it as it is.
+//! decision (`abstract_game::Menus::actions`, or a table blueprint's `TableMenus::actions`,
+//! so every action is legal in the real game and sized exactly as the blueprint sizes it),
+//! plus the real actions that are not on the menu, each at the decision where it was taken.
+//! Turned into a `subgame::Tree` for the river and the turn (with every river card); the
+//! flop solver uses it as it is.
+//!
+//! The two players are a heads-up hand's two seats, or at a table (Phase 8b) the two seats
+//! still in the pot, the others folded: their chips are in the pot, which the winner takes,
+//! so the subgame's payoffs (the pot plus the other's chips put in on the street) are the
+//! real ones with no correction ([`pot_seats`]).
 
-use abstract_game::Menus;
+use abstract_game::Offers;
 use nlhe::{Action, Card, State, Street};
 
 /// A real action that is not on the menu, at the decision reached by `path` (the street's
@@ -50,7 +56,7 @@ pub struct Node {
 #[derive(Clone, Debug)]
 pub struct StreetTree {
     pub street: Street,
-    /// The seat out of position (the big blind) and in position.
+    /// The seat out of position and the seat in position ([`pot_seats`]).
     pub seats: [usize; 2],
     pub nodes: Vec<Node>,
 }
@@ -65,9 +71,31 @@ pub fn tolerance(state: &State) -> u32 {
     ((0.01 * (state.pot() + to_call) as f64).round() as u32).max(2)
 }
 
-/// The subgame player of a seat: 0 for the big blind (first to act after the flop).
+/// The two seats of a pot of two at `state`, player 0 (out of position) first. Heads-up
+/// they are the big blind and the button, as in Phase 7 (before the flop too). At a table
+/// (Phase 8b) they are the two seats not folded, in the order they act after the flop: the
+/// first after the button is out of position, whoever they are. Panics when the pot is not
+/// of two.
+pub fn pot_seats(state: &State) -> [usize; 2] {
+    let n = state.num_players();
+    if n == 2 {
+        let bb = state.big_blind_seat();
+        return [bb, 1 - bb];
+    }
+    let mut seats = (1..=n)
+        .map(|k| (state.button() + k) % n)
+        .filter(|&s| !state.is_folded(s));
+    let (Some(oop), Some(ip), None) = (seats.next(), seats.next(), seats.next()) else {
+        let in_hand = (0..n).filter(|&s| !state.is_folded(s)).count();
+        panic!("a pot of two players, not {in_hand}");
+    };
+    [oop, ip]
+}
+
+/// The subgame player of a seat in a pot of two: 0 out of position (heads-up the big blind),
+/// 1 in position ([`pot_seats`]).
 pub fn player_of(state: &State, seat: usize) -> usize {
-    if seat == state.big_blind_seat() {
+    if seat == pot_seats(state)[0] {
         0
     } else {
         1
@@ -121,11 +149,10 @@ pub fn find_action(state: &State, actions: &[Action], action: Action) -> Option<
 
 impl StreetTree {
     /// The street that `start` is at the beginning of, with `menus` at every decision and
-    /// `extras` where they were taken.
-    pub fn build(start: &State, menus: &Menus, extras: &[Extra]) -> StreetTree {
+    /// `extras` where they were taken. `start` is a pot of two ([`pot_seats`]).
+    pub fn build(start: &State, menus: &dyn Offers, extras: &[Extra]) -> StreetTree {
         let street = start.street();
-        let bb = start.big_blind_seat();
-        let seats = [bb, 1 - bb];
+        let seats = pot_seats(start);
         let mut tree = StreetTree {
             street,
             seats,
@@ -144,7 +171,7 @@ impl StreetTree {
         &mut self,
         state: State,
         path: Vec<Action>,
-        menus: &Menus,
+        menus: &dyn Offers,
         extras: &[Extra],
         base: [f64; 2],
         scratch: &mut Vec<Action>,
@@ -155,18 +182,16 @@ impl StreetTree {
             state.committed()[self.seats[1]] as f64 - base[1],
         ];
         let kind = if state.is_terminal() {
-            let folded = (0..2).find(|&s| state.is_folded(s));
-            match folded {
-                Some(seat) => Kind::Fold {
-                    folder: player_of(&state, seat),
-                },
+            match self.seats.iter().position(|&s| state.is_folded(s)) {
+                Some(folder) => Kind::Fold { folder },
                 None => Kind::Showdown,
             }
         } else if state.street() != self.street {
             Kind::End
         } else {
+            let seat = state.current_player().expect("someone acts");
             Kind::Decision {
-                player: player_of(&state, state.current_player().expect("someone acts")),
+                player: self.player(seat),
                 actions: Vec::new(),
                 children: Vec::new(),
             }
@@ -183,7 +208,7 @@ impl StreetTree {
             return id;
         }
         scratch.clear();
-        menus.actions(&state, scratch);
+        menus.offer(&state, scratch);
         let mut actions = scratch.clone();
         for e in extras.iter().filter(|e| e.path == path) {
             let a = legalize(&state, e.action);
@@ -235,6 +260,14 @@ impl StreetTree {
         Ok(at)
     }
 
+    /// The player (0 out of position, 1 in position) of one of the pot's two seats.
+    pub fn player(&self, seat: usize) -> usize {
+        match self.seats.iter().position(|&s| s == seat) {
+            Some(p) => p,
+            None => panic!("seat {seat} is not in the pot ({:?})", self.seats),
+        }
+    }
+
     pub fn decisions(&self) -> usize {
         self.nodes
             .iter()
@@ -245,7 +278,7 @@ impl StreetTree {
 
 /// Fold, check, call, then raises from small to large: the order of `Menus::actions` and of
 /// the subgame crate.
-fn order_key(a: &Action) -> (u8, u32) {
+pub(crate) fn order_key(a: &Action) -> (u8, u32) {
     match a {
         Action::Fold => (0, 0),
         Action::Check => (1, 0),
@@ -465,6 +498,7 @@ fn emit(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use abstract_game::Menus;
     use crate::cards::eval_card;
     use nlhe::{parse_card, Config, Deal};
 

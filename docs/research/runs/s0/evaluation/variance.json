@@ -1,0 +1,143 @@
+[
+ {
+  "metric": "LBR6-wide-T (A6), 3,000 deals, seed 1,301,909",
+  "runs": 3,
+  "scores": [
+   312.083,
+   340.451,
+   334.837
+  ],
+  "Q": 451.349,
+  "evaluation_part_of_Q": 112.962,
+  "sigma_T": 13.007,
+  "sigma_T_95": [
+   2.5,
+   94.0
+  ],
+  "evaluation_sd_per_run": 7.515,
+  "note": "Evaluation covariance from the 3000 per-deal rows (paired by deal)."
+ },
+ {
+  "metric": "LBR6-wide-T (all-in equity), 3,000 deals, seed 1,301,909",
+  "runs": 3,
+  "scores": [
+   309.413,
+   331.413,
+   336.619
+  ],
+  "Q": 417.107,
+  "evaluation_part_of_Q": 191.411,
+  "sigma_T": 10.623,
+  "sigma_T_95": [
+   0.0,
+   93.0
+  ],
+  "evaluation_sd_per_run": 9.783,
+  "note": "Evaluation covariance from the 3000 per-deal rows (paired by deal)."
+ },
+ {
+  "metric": "LBR6-wide-T (actual), 3,000 deals, seed 1,301,909",
+  "runs": 3,
+  "scores": [
+   325.159,
+   338.697,
+   346.678
+  ],
+  "Q": 236.68,
+  "evaluation_part_of_Q": 265.697,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   68.0
+  ],
+  "evaluation_sd_per_run": 11.526,
+  "note": "Evaluation covariance from the 3000 per-deal rows (paired by deal)."
+ },
+ {
+  "metric": "BR6 (256M iterations, 1M valuation hands)",
+  "runs": 3,
+  "scores": [
+   3.895,
+   5.51,
+   4.538
+  ],
+  "Q": 1.322,
+  "evaluation_part_of_Q": 2.847,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   4.95
+  ],
+  "evaluation_sd_per_run": 1.193,
+  "note": "Evaluation errors taken as independent (the valuation hands share a seed, so this overstates them and understates sigma_T); the best response's own training noise is not in its standard error and lands in sigma_T: an upper bound on training noise, given the evaluation part."
+ },
+ {
+  "metric": "BR6, evaluation error taken as zero",
+  "runs": 3,
+  "scores": [
+   3.895,
+   5.51,
+   4.538
+  ],
+  "Q": 1.322,
+  "evaluation_part_of_Q": 0.0,
+  "sigma_T": 0.813,
+  "sigma_T_95": [
+   0.45,
+   5.0
+  ],
+  "evaluation_sd_per_run": 0.0,
+  "note": "The other extreme: all of the spread counted as training noise."
+ },
+ {
+  "metric": "LBR6 fcpa6, 2 x 20,000 deals (seeds 1,301,905 and 1,301,906), paired",
+  "runs": 2,
+  "scores": [
+   0.287,
+   -0.287
+  ],
+  "Q": 0.165,
+  "evaluation_part_of_Q": 1.509,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   14.0
+  ],
+  "evaluation_sd_per_run": 1.228,
+  "note": "Two runs only (I +35.73, A +35.20 on seed 1,301,905): one degree of freedom."
+ },
+ {
+  "metric": "Arena, A at one seat among five I, 400,000 deals (plain)",
+  "runs": 2,
+  "scores": [
+   -0.251,
+   0.251
+  ],
+  "Q": 0.126,
+  "evaluation_part_of_Q": 0.081,
+  "sigma_T": 0.211,
+  "sigma_T_95": [
+   0.0,
+   4.0
+  ],
+  "evaluation_sd_per_run": 0.285,
+  "note": "One pair: x = T_A - T_I + E, so the same algebra as two runs."
+ },
+ {
+  "metric": "Arena, A at one seat among five I, 400,000 deals (AIVAT)",
+  "runs": 2,
+  "scores": [
+   -0.108,
+   0.108
+  ],
+  "Q": 0.023,
+  "evaluation_part_of_Q": 0.038,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   4.0
+  ],
+  "evaluation_sd_per_run": 0.195,
+  "note": "One pair: x = T_A - T_I + E, so the same algebra as two runs."
+ }
+]

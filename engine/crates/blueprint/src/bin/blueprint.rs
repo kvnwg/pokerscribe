@@ -3,11 +3,11 @@
 //! ```text
 //! blueprint train --spec FILE --dir RUN --until N [--every-minutes M] [--threads T]
 //! blueprint lbr --strategy FILE[,FILE...] [--tables DIR] [--hands N] [--seed S] [--settings LIST]
-//!               [--small-bets smallest|check-or-call]
+//!               [--small-bets smallest|check-or-call] [--map on|off]
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
 //! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
 //!                 [--huge-pages on|off]
-//! blueprint size --stack BB --menu NAME --buckets B [--players N]
+//! blueprint size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]
 //! blueprint compare --a DEALS --b DEALS
 //! blueprint gate --plan FILE
 //! blueprint info FILE
@@ -15,9 +15,10 @@
 //! blueprint respond --strategy FILE --out FILE (--seconds S | --iterations N) [--seat K]
 //!                   [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]
 //! blueprint respond-value --strategy FILE --response FILE [--hands N] [--seed S] [--seat K]
-//! blueprint table-match --strategies FILE,FILE[,...] [--lineup I,J,...] [--deals N] [--seed S]
+//! blueprint table-match --strategies FILE[?read=RULES],FILE[,...] [--lineup I,J,...]
+//!                       [--deals N] [--seed S]
 //!                       [--threads T] [--tables DIR] [--aivat on|off]
-//!                       [--shared-randomness on|off] [--out FILE] [--rows FILE]
+//!                       [--shared-randomness on|off] [--out FILE] [--rows FILE] [--map on|off]
 //! blueprint post-process --strategy FILE --out FILE --how purify|threshold:T [--tables DIR]
 //! blueprint --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
@@ -42,7 +43,10 @@
 //! ([`abstract_game::TableGame`]): the menu is then a table menu (`six-lean` and the others
 //! in [`abstract_game::TABLE_MENU_NAMES`]) or a heads-up menu used at every pot size. `size`
 //! adds the memory a run would need; `bench` trains the table game as it would the
-//! heads-up one (`--huge-pages off` to measure without huge pages).
+//! heads-up one (`--huge-pages off` to measure without huge pages), with Pluribus's memory
+//! layout if the spec's `training.dense` asks for it. Who may limp is the menu's rule, or
+//! the spec's `limp` (`nobody`, `small_blind` or `everyone`; ROADMAP 4.1 item 1), which
+//! `size` takes as `--limp`.
 //!
 //! Table games train for real as heads-up ones do: `train`, the cloud trainer and `export`
 //! take a table spec ([`blueprint::TableSpec`], a spec with `players`) wherever they take a
@@ -62,7 +66,12 @@
 //!
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
-//! tables (`--tables`, or the directory the spec names).
+//! tables (`--tables`, or the directory the spec names), with either memory layout
+//! (`training.dense` in a table spec, `blueprint::dense`).
+//!
+//! `lbr` and `table-match` take `--map on` to memory-map the strategy files instead of
+//! reading them into memory (`blueprint::Load`, IDEAS.md A4): the same play, bit for bit,
+//! in a fraction of the memory. Off by default.
 //!
 //! Every command prints one JSON object per result on standard output.
 
@@ -79,8 +88,8 @@ use abstract_game::{
     TableRules,
 };
 use blueprint::{
-    build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, Blueprint, Buckets, Deals,
-    FileGame, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
+    build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, with_limp, Blueprint,
+    Buckets, Deals, FileGame, LimpRule, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
 };
 use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
@@ -224,7 +233,7 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
     let open_seconds = opened.elapsed().as_secs_f64();
     let session = run.train(until, every).map_err(|e| e.to_string())?;
     let exported = Instant::now();
-    let export = run.export();
+    let export = run.export().map_err(|e| e.to_string())?;
     let layout = run.solver.game().layout();
     let name = format!("strategy-{}.bps", session.to);
     let path = dir.join(&name);
@@ -239,7 +248,7 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
         _ => None,
     };
     fs::write(&latest, &name).map_err(|e| e.to_string())?;
-    let line = json!({
+    let mut line = json!({
         "command": "train",
         "dir": dir,
         "session": session,
@@ -254,7 +263,22 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
         "change": change,
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    dense_fields(&run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)
+}
+
+/// With Pluribus's memory layout (`training.dense`): the layout's size. Lines of runs with
+/// the index are as before.
+fn dense_fields<S: RunSpec>(run: &Trainer<S>, line: &mut serde_json::Value) {
+    let Some(layout) = run.solver.dense_layout() else {
+        return;
+    };
+    line["dense"] = json!({
+        "groups": layout.groups(),
+        "info_sets": layout.info_sets(),
+        "slots": layout.slots(),
+        "sum_slots": layout.sum_slots(),
+    });
 }
 
 fn measure(
@@ -340,9 +364,10 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         Some(name) => SmallBets::parse(name)
             .ok_or_else(|| format!("--small-bets: smallest or check-or-call, not {name:?}"))?,
     };
+    let load = load_option(a)?;
     for (path, label) in paths.iter().zip(labels) {
         let path = PathBuf::from(path);
-        let blueprint = Blueprint::load(&path, tables.as_deref())
+        let blueprint = Blueprint::open(&path, tables.as_deref(), load)
             .map_err(|e| e.to_string())?
             .with_small_bets(small_bets);
         // LBR's table has no rake.
@@ -356,7 +381,14 @@ fn lbr_command(a: &Args) -> Result<(), String> {
         blueprint::check_ante(blueprint.game().config().ante, 0, any_ante(a)?)
             .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
         let stack_bb = blueprint.game().config().stack / blueprint.game().config().big_blind;
-        let header = StrategyFile::load(&path).map_err(|e| e.to_string())?.header;
+        // Mapped, the header alone (the blueprint has checked the file); read, the whole file
+        // as before, so a read run's figures (its peak memory) are what they were.
+        let header = if load.is_map() {
+            StrategyFile::read_header(&path)
+        } else {
+            StrategyFile::load(&path).map(|f| f.header)
+        }
+        .map_err(|e| e.to_string())?;
         measure(
             &blueprint,
             label,
@@ -433,8 +465,8 @@ fn bench(a: &Args) -> Result<(), String> {
     let text = fs::read_to_string(a.need("spec")?).map_err(|e| format!("--spec: {e}"))?;
     let value: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| format!("--spec: {e}"))?;
-    // A table spec benches its table (unless --players says otherwise).
-    let (spec, seats) = if is_table_spec(&value) {
+    // A table spec benches its table (unless --players says otherwise), with its limp rule.
+    let (spec, seats, limp) = if is_table_spec(&value) {
         let t: TableSpec = read_spec(value, "--spec")?;
         let spec = Spec {
             stack_bb: t.stack_bb,
@@ -444,15 +476,18 @@ fn bench(a: &Args) -> Result<(), String> {
             ante: t.ante,
             rake: t.rake,
         };
-        (spec, Some(t.players))
+        (spec, Some(t.players), t.limp)
     } else {
-        (read_spec::<Spec>(value, "--spec")?, None)
+        (read_spec::<Spec>(value, "--spec")?, None, None)
     };
     let seconds: f64 = a.num("seconds", 30.0)?;
     let warmup: f64 = a.num("warmup", 10.0)?;
     let players = players(a)?.or(seats);
     let max_decisions: usize = a.num("max-decisions", 50_000_000)?;
     cfr::huge_pages::set_enabled(huge_pages(a)?);
+    if let Some(d) = spec.training.dense {
+        d.check()?;
+    }
     let buckets = Arc::new(Buckets::load(&spec.abstraction).map_err(|e| e.to_string())?);
     let threads: Vec<usize> = a
         .get("threads")
@@ -466,6 +501,9 @@ fn bench(a: &Args) -> Result<(), String> {
         // The huge pages and the resident memory are measured while the solver is alive.
         let (timing, memory, table, (huge, resident)) = match players {
             None => {
+                if spec.training.dense.is_some() {
+                    return Err("the dense layout (`training.dense`) is for table runs only".into());
+                }
                 let game = build_game(&spec, buckets.clone()).map_err(|e| e.to_string())?;
                 let mut solver = Mccfr::new(game, cfg);
                 (
@@ -476,7 +514,7 @@ fn bench(a: &Args) -> Result<(), String> {
                 )
             }
             Some(n) => {
-                let menus = table_menus(&spec.menu)?;
+                let menus = with_limp(table_menus(&spec.menu)?, limp);
                 let rules = TableRules {
                     ante: spec.ante,
                     rake: blueprint::rake_chips(&spec.rake)?,
@@ -502,7 +540,14 @@ fn bench(a: &Args) -> Result<(), String> {
                     "chance_nodes_per_iteration": (n * (n + 3)) as f64,
                     "betting_nodes_per_iteration_uniform": uniform,
                 });
-                let mut solver = Mccfr::new(game, cfg);
+                // Pluribus's memory layout if the spec asks for it (`training.dense`).
+                let mut solver = match game
+                    .dense_layout()
+                    .filter(|_| spec.training.dense.is_some())
+                {
+                    Some(layout) => Mccfr::dense(game, cfg, layout),
+                    None => Mccfr::new(game, cfg),
+                };
                 let timing = time(&mut solver, seconds, warmup);
                 let alive = (huge_pages_report(), blueprint::resident_bytes());
                 (timing, solver.memory(), table, alive)
@@ -588,8 +633,11 @@ fn size(a: &Args) -> Result<(), String> {
 /// (`compact_scale` set), and a key index of 16-byte cells that doubles when it is three
 /// quarters full (so 21 to 43 bytes an information set on a fresh run; a resumed run sizes
 /// it at 2 to 4 cells an information set, 32 to 64 bytes). "dense" is the layout Pluribus
-/// used, not built: regrets only (4 bytes a slot) in arrays laid out by the tree, so no
-/// index, with strategy sums (8 bytes) kept preflop only.
+/// used (`training.dense`, `blueprint::dense`): regrets (4 bytes a slot) and strategy sums
+/// (8) in arrays laid out by the tree, so no index, and a 24-byte record a decision point;
+/// its checkpoint holds the whole arrays (not the records). The dense arrays cover the whole
+/// tree, so the figure is an upper bound: pages of information sets play never reaches are
+/// never written and take no memory.
 fn table_size(
     a: &Args,
     players: usize,
@@ -597,7 +645,8 @@ fn table_size(
     name: &str,
     buckets: [u64; 4],
 ) -> Result<(), String> {
-    let menus = table_menus(name)?;
+    let limp = a.get("limp").map(LimpRule::parse).transpose()?;
+    let menus = with_limp(table_menus(name)?, limp);
     menus.validate().map_err(|e| format!("{name}: {e:?}"))?;
     let root = table_root(players, stack).map_err(|e| e.to_string())?;
     let start = Instant::now();
@@ -609,9 +658,9 @@ fn table_size(
     let t = &size.tree;
     let info_sets = size.info_sets(buckets) as f64;
     let slots = size.slots(buckets) as f64;
-    let preflop_slots = (t.actions[0] * buckets[0] as u128) as f64;
+    let decisions = t.decisions.iter().sum::<u128>() as f64;
     let gb = |bytes: f64| (bytes / 1e7).round() / 100.0;
-    let line = json!({
+    let mut line = json!({
         "command": "size",
         "players": players,
         "stack_bb": stack,
@@ -632,12 +681,18 @@ fn table_size(
             "index_fresh": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
             // A resume sizes the index as the fresh run had it (cfr's `for_restore`).
             "index_resumed": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
-            "dense": gb(4.0 * slots + 8.0 * preflop_slots),
+            "dense": gb(12.0 * slots + 24.0 * decisions),
             "checkpoint_file": gb(19.0 * info_sets + 12.0 * slots),
+            // The arrays only: a checkpoint records the layout by its fingerprint.
+            "dense_checkpoint_file": gb(12.0 * slots),
             "strategy_file": gb(2.0 * slots),
         },
         "seconds": seconds,
     });
+    // Only when asked, so the line is as before for the menu's own rule.
+    if let Some(rule) = limp {
+        line["limp"] = json!(rule);
+    }
     append(a.get("out"), &line)
 }
 
@@ -839,7 +894,7 @@ fn stage<S: RunSpec>(
 ) -> Result<serde_json::Value, String> {
     let at = run.solver.iterations();
     let started = Instant::now();
-    let export = run.export();
+    let export = run.export().map_err(|e| e.to_string())?;
     let name = stage_name(at);
     let bytes = export
         .file
@@ -862,7 +917,7 @@ fn stage<S: RunSpec>(
         }
         None => None,
     };
-    let line = json!({
+    let mut line = json!({
         "event": "stage",
         "iterations": at,
         "target_iterations": until,
@@ -881,6 +936,7 @@ fn stage<S: RunSpec>(
         "resident_bytes": blueprint::resident_bytes(),
         "peak_resident_bytes": peak_resident_bytes(),
     });
+    dense_fields(run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)?;
     Ok(line)
 }
@@ -997,7 +1053,8 @@ fn cloud_with<S: RunSpec>(
     }
     let path = dir.join("strategy.bps");
     let bytes = if stages.is_empty() {
-        run.export().file.save(&path).map_err(|e| e.to_string())?
+        let export = run.export().map_err(|e| e.to_string())?;
+        export.file.save(&path).map_err(|e| e.to_string())?
     } else {
         // The last stage is the end: its file is strategy.bps too (a hard link, so no
         // second copy on the disk).
@@ -1057,8 +1114,20 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     let buckets =
         Arc::new(Buckets::load(&tables).map_err(|e| format!("{}: {e}", tables.display()))?);
     let game = spec.build(buckets.clone()).map_err(|e| e.to_string())?;
-    let solver =
-        Mccfr::resume(game, &checkpoint).map_err(|e| format!("{}: {e}", checkpoint.display()))?;
+    let dense = spec.training().dense;
+    if let Some(d) = dense {
+        d.check()?;
+    }
+    let solver = match dense {
+        Some(_) => {
+            let layout = game
+                .dense_layout()
+                .ok_or("the dense layout (`training.dense`) is for table runs only")?;
+            Mccfr::resume_dense(game, layout, &checkpoint)
+        }
+        None => Mccfr::resume(game, &checkpoint),
+    }
+    .map_err(|e| format!("{}: {e}", checkpoint.display()))?;
     let train_seconds: f64 = a.num("train-seconds", 0.0)?;
     let resumed = started.elapsed().as_secs_f64();
     let timer = Instant::now();
@@ -1284,6 +1353,16 @@ fn respond_value(a: &Args) -> Result<(), String> {
     append(a.get("log"), &line)
 }
 
+/// `--map on|off`: whether strategy files are memory-mapped rather than read into memory
+/// (`blueprint::Load`; off by default). The same play either way.
+fn load_option(a: &Args) -> Result<blueprint::Load, String> {
+    Ok(if on_off(a, "map", false)? {
+        blueprint::Load::Map
+    } else {
+        blueprint::Load::Read
+    })
+}
+
 /// An option that is `on` or `off` (`default` when it isn't given).
 fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
     match a.get(name) {
@@ -1300,15 +1379,21 @@ fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
 /// `blueprint::seat`. `--strategies` lists the agents, files of one table game; the same file
 /// twice plays it against itself (it is loaded once, and every seat shares a file). `--lineup`
 /// is the agent at each place, by default the second at one place and the first at the others,
-/// so the second's result is the one to read. One JSON line: the arena's report, the time
-/// the files took to load, and the peak memory.
+/// so the second's result is the one to read. A file written `FILE?read=RULES` plays with
+/// those read rules (`blueprint::ReadRules`, ROADMAP 4.1 item 2; loaded apart from the same file
+/// without them). One JSON line: the arena's report, the time the files took to load, and the
+/// peak memory.
 fn table_match(a: &Args) -> Result<(), String> {
     let list = a.need("strategies")?;
-    let paths: Vec<PathBuf> = list
-        .split(',')
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
-        .collect();
+    let names: Vec<&str> = list.split(',').filter(|s| !s.is_empty()).collect();
+    let mut paths: Vec<PathBuf> = Vec::new();
+    let mut rules: Vec<blueprint::ReadRules> = Vec::new();
+    for name in &names {
+        let (path, r) =
+            blueprint::ReadRules::split(name).map_err(|e| format!("--strategies: {e}"))?;
+        paths.push(PathBuf::from(path));
+        rules.push(r);
+    }
     if paths.len() < 2 {
         return Err(
             "--strategies: two files or more (the same file twice plays it against itself)".into(),
@@ -1317,16 +1402,18 @@ fn table_match(a: &Args) -> Result<(), String> {
     let tables = a.get("tables").map(PathBuf::from);
     let deals: u64 = a.num("deals", 10_000)?;
     let seed: u64 = a.num("seed", 1)?;
+    let load = load_option(a)?;
     let started = Instant::now();
     type Loaded = (
         PathBuf,
+        blueprint::ReadRules,
         Arc<blueprint::TableBlueprint<Arc<Buckets>>>,
         TableSpec,
     );
     let mut loaded: Vec<Loaded> = Vec::new();
     let mut agents = Vec::new();
-    for (i, path) in paths.iter().enumerate() {
-        let k = match loaded.iter().position(|(p, _, _)| p == path) {
+    for (i, (path, rule)) in paths.iter().zip(&rules).enumerate() {
+        let k = match loaded.iter().position(|(p, r, _, _)| p == path && r == rule) {
             Some(k) => k,
             None => {
                 let spec = blueprint::TableBlueprint::spec_of(path)
@@ -1342,23 +1429,27 @@ fn table_match(a: &Args) -> Result<(), String> {
                 // Nor an ante.
                 blueprint::check_ante(spec.ante, 0, any_ante(a)?)
                     .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
-                let bp = blueprint::TableBlueprint::load(path, tables.as_deref())
-                    .map_err(|e| format!("{}: {e}", path.display()))?;
-                loaded.push((path.clone(), Arc::new(bp), spec));
+                let bp = blueprint::TableBlueprint::open(path, tables.as_deref(), load)
+                    .map_err(|e| format!("{}: {e}", path.display()))?
+                    .with_read_rules(*rule);
+                loaded.push((path.clone(), *rule, Arc::new(bp), spec));
                 loaded.len() - 1
             }
         };
-        let file = path.file_name().map_or_else(
+        let mut file = path.file_name().map_or_else(
             || path.display().to_string(),
             |n| n.to_string_lossy().into(),
         );
+        if *rule != blueprint::ReadRules::default() {
+            file = format!("{file}?read={}", rule.name());
+        }
         agents.push(blueprint::seat::answering_agent(
             &format!("{i}:{file}"),
-            Arc::clone(&loaded[k].1),
+            Arc::clone(&loaded[k].2),
         ));
     }
-    let first = loaded[0].2.clone();
-    for (path, _, spec) in &loaded[1..] {
+    let first = loaded[0].3.clone();
+    for (path, _, _, spec) in &loaded[1..] {
         if (spec.players, spec.stack_bb) != (first.players, first.stack_bb) {
             return Err(format!(
                 "{}: {} players at {} bb, the first file {} at {} bb",
@@ -1410,7 +1501,7 @@ fn table_match(a: &Args) -> Result<(), String> {
                 arena::run_match_rows(&config, &agents, lineup[0]).map_err(|e| e.to_string())?;
             let header = json!({
                 "agent": lineup[0],
-                "agents": paths,
+                "agents": names,
                 "config": config,
             });
             arena::save_rows(Path::new(rows_path), header, &rows)
@@ -1423,9 +1514,9 @@ fn table_match(a: &Args) -> Result<(), String> {
             .save(Path::new(out))
             .map_err(|e| format!("{out}: {e}"))?;
     }
-    let line = json!({
+    let mut line = json!({
         "command": "table-match",
-        "strategies": paths,
+        "strategies": names,
         "lineup": lineup,
         "deals": deals,
         "seed": seed,
@@ -1434,6 +1525,11 @@ fn table_match(a: &Args) -> Result<(), String> {
         "peak_resident_bytes": peak_resident_bytes(),
         "report": report,
     });
+    if load.is_map() {
+        // Mapped files: say so, with the memory now split into private and mapped pages.
+        line["load"] = json!(load.name());
+        line["resident_now"] = json!(blueprint::resident_split());
+    }
     append(a.get("log"), &line)
 }
 
@@ -1548,6 +1644,15 @@ mod tests {
             "--stack", "20", "--menu", "standard", "--out", out_s,
         ]))
         .unwrap();
+        // Limps by every seat: a larger tree, the rule in the line; a bad rule is refused.
+        let limps = |rule: &str| {
+            args(&[
+                "--players", "6", "--stack", "100", "--menu", "six-test", "--limp", rule, "--out",
+                out_s,
+            ])
+        };
+        size(&limps("everyone")).unwrap();
+        assert!(size(&limps("all")).unwrap_err().contains("everyone"));
         let lines: Vec<serde_json::Value> = fs::read_to_string(&out)
             .unwrap()
             .lines()
@@ -1575,6 +1680,10 @@ mod tests {
         let share = six["multiway_share"].as_f64().unwrap();
         assert!(share > 0.5 && share < 0.8, "{share}");
         assert!(six["betting_nodes_per_iteration_uniform"].as_f64().unwrap() > 6.0);
+        assert!(six.get("limp").is_none());
+        let everyone = &lines[2];
+        assert_eq!(everyone["limp"], "everyone");
+        assert!(everyone["info_sets"].as_f64().unwrap() > 2.0 * info);
         let hu = &lines[1];
         assert!(hu.get("players").is_none());
         let want = GameConfig::new(20, menu("standard").unwrap())

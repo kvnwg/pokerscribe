@@ -33,6 +33,24 @@ jobs:
         # They don't get the same text reader: pip installs RapidOCR 1.4 on 3.12 and older,
         # and RapidOCR 1.2 on 3.13 and newer. Both are tested.
         python: ["3.12", "3.13"]
+    # The Ubuntu packages the tests need. Xvfb is the virtual display (test_capture.py starts
+    # it with xvfb-run). The lib* packages are what PySide6 (Qt) and the screen grabber load.
+    # tesseract-ocr is the third text reader. The fonts are the ones app/tests/synthetic.py
+    # draws test tables with, and the self-test's demo table (app/tests/demo_table.py): Inter on
+    # the avatars and portrait layouts, FreeSans on stock, Carlito on levels. Without them those
+    # layouts are drawn in DejaVu and the tests read a different picture.
+    env:
+      APT_PACKAGES: >-
+        xvfb
+        libegl1 libgl1 libdbus-1-3 libfontconfig1 libglib2.0-0t64
+        libx11-6 libx11-xcb1 libxrandr2 libxfixes3 libxkbcommon0 libxkbcommon-x11-0
+        libxcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0
+        libxcb-render0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-sync1
+        libxcb-util1 libxcb-xfixes0 libxcb-xkb1
+        tesseract-ocr
+        fonts-dejavu-core fonts-liberation fonts-texgyre fonts-adf-gillius
+        fonts-tlwg-loma-otf fonts-lmodern fonts-noto-cjk
+        fonts-inter fonts-freefont-ttf fonts-crosextra-carlito
     steps:
       - uses: actions/checkout@v7
 
@@ -46,26 +64,76 @@ jobs:
             tools/phh/requirements.txt
             tools/valuenet/requirements.txt
 
-      # Xvfb is the virtual display (test_capture.py starts it with xvfb-run). The lib*
-      # packages are what PySide6 (Qt) and the screen grabber load. tesseract-ocr is the third
-      # text reader. The fonts are the ones app/tests/synthetic.py draws test tables with, and
-      # the self-test's demo table (app/tests/demo_table.py): Inter on the avatars and portrait
-      # layouts, FreeSans on stock, Carlito on levels. Without them those layouts are drawn in
-      # DejaVu and the tests read a different picture.
-      - name: Install the display, text reader and fonts
+      # The packages come from the runner's Ubuntu mirror. Since 1 Dec 2026 some mirrors send
+      # them at 60 to 400 kB/s, and their 95 MB (61 MB of it fonts-noto-cjk) took 4 to 26
+      # minutes instead of seconds. So their .deb files are cached: main saves them, every run
+      # restores them, and the mirror sends only what the cache lacks. The package lists are
+      # still updated first, so the same versions are installed as without the cache, and the
+      # cache key is the exact list of files apt would fetch: a new version makes a new cache.
+      - name: Update the package lists and list the files to install
+        id: apt
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            xvfb \
-            libegl1 libgl1 libdbus-1-3 libfontconfig1 libglib2.0-0t64 \
-            libx11-6 libx11-xcb1 libxrandr2 libxfixes3 libxkbcommon0 libxkbcommon-x11-0 \
-            libxcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
-            libxcb-render0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-sync1 \
-            libxcb-util1 libxcb-xfixes0 libxcb-xkb1 \
-            tesseract-ocr \
-            fonts-dejavu-core fonts-liberation fonts-texgyre fonts-adf-gillius \
-            fonts-tlwg-loma-otf fonts-lmodern fonts-noto-cjk \
-            fonts-inter fonts-freefont-ttf fonts-crosextra-carlito
+          read -ra packages <<< "$APT_PACKAGES"
+          # Name, size and checksum of each file, as the package lists give them (not the
+          # mirror's address, which differs between runners).
+          empty="$(mktemp -d)"
+          mkdir "$empty/partial"
+          sudo apt-get install -y --no-install-recommends --print-uris -qq \
+            -o Dir::Cache::Archives="$empty" "${packages[@]}" \
+            | awk '{print $2, $3, $4}' | sort > "$RUNNER_TEMP/apt-files.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/apt-files.txt") files to install"
+          echo "key=$(sha256sum < "$RUNNER_TEMP/apt-files.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the cached packages
+        id: apt-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/apt-debs
+          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-ubuntu-24.04-${{ steps.apt.outputs.key }}
+          restore-keys: |
+            apt-debs-${{ runner.os }}-${{ runner.arch }}-ubuntu-24.04-
+
+      - name: Install the display, text reader and fonts
+        run: |
+          # apt takes a file already in its archive folder on its size alone, so each cached
+          # file is checked against the package lists' checksum first. apt downloads any file
+          # that is missing or differs.
+          read -ra packages <<< "$APT_PACKAGES"
+          mkdir -p ~/apt-debs
+          while read -r file _ sum; do
+            [ -f ~/apt-debs/"$file" ] || continue
+            case "${sum%%:*}" in
+              MD5Sum) tool=md5sum ;;
+              SHA1) tool=sha1sum ;;
+              SHA256) tool=sha256sum ;;
+              SHA512) tool=sha512sum ;;
+              *) continue ;;
+            esac
+            if [ "$($tool < ~/apt-debs/"$file" | cut -d' ' -f1)" = "${sum#*:}" ]; then
+              sudo cp ~/apt-debs/"$file" /var/cache/apt/archives/
+            else
+              echo "Not used, its checksum differs: $file"
+            fi
+          done < "$RUNNER_TEMP/apt-files.txt"
+          # What the cache lacks is downloaded first, and the cache keeps exactly the files this
+          # install uses (older versions are dropped), taken before the install itself: some apt
+          # settings delete the downloaded files once they are installed.
+          sudo apt-get install -y --no-install-recommends --download-only "${packages[@]}"
+          rm -f ~/apt-debs/*.deb
+          cut -d' ' -f1 "$RUNNER_TEMP/apt-files.txt" | while read -r file; do
+            cp /var/cache/apt/archives/"$file" ~/apt-debs/ \
+              || echo "::warning::$file is not in apt's archive folder, so it won't be cached."
+          done
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+
+      # Only main saves the cache, as in rust.yml: every pull request reads what main saved.
+      - name: Save the packages for the next runs
+        if: github.ref == 'refs/heads/main' && steps.apt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/apt-debs
+          key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
       # Crimson Text is not in Ubuntu's packages. It comes from the Google Fonts repository at
       # a fixed commit, and the download is checked before it is installed.
@@ -98,16 +166,17 @@ jobs:
           python -m pip install -r tools/valuenet/requirements.txt --index-url https://download.pytorch.org/whl/cpu
           python -m pip freeze
 
-      # Three test files need the Rust engine built and are skipped without it:
+      # Four test files need the Rust engine built and are skipped without it:
       # test_engine_bindings.py imports the Python module pokerscribe_engine,
-      # test_solver_rust_backend.py runs the solver program subgame-solve, and
-      # tools/valuenet's tests run the value network program valuenet. The first two are the
-      # builds setup_mac.sh does when Rust is installed (Rust is already on the runner).
+      # test_solver_rust_backend.py runs the solver program subgame-solve,
+      # tools/valuenet's tests run the value network program valuenet, and test_battery.py runs
+      # the standard battery, whose LBR6 slot is the program lbr6. The first two are the builds
+      # setup_mac.sh does when Rust is installed (Rust is already on the runner).
       - name: Build the Rust engine for the Python tests
         run: |
           rustc --version
           python -m pip install ./engine/crates/py
-          cargo build --release --locked --bin subgame-solve --bin valuenet --manifest-path engine/Cargo.toml
+          cargo build --release --locked --bin subgame-solve --bin valuenet --bin lbr6 --manifest-path engine/Cargo.toml
 
       - name: python -m pytest
         run: python -m pytest -rfEs --durations=15 --junitxml="$RUNNER_TEMP/pytest.xml"

@@ -1,0 +1,15 @@
+group                                  spots      gap % pot   2 drift         gap bb   >0.5%  off menu unsettled
+all                                       54   0.042 ± 0.012     2.131   0.007 ± 0.002       0     22.7%        16
+turn, 2 players, first to bet             10   0.025 ± 0.014     0.296   0.009 ± 0.006       0     38.0%         1
+turn, 2 players, facing a bet              2   0.056 ± 0.056     0.556   0.012 ± 0.012       0      5.9%         1
+river, 2 players, first to bet            25   0.023 ± 0.014     0.623   0.002 ± 0.001       0     19.6%         2
+river, 2 players, facing a bet             5   0.032 ± 0.024     0.179   0.003 ± 0.002       0      8.4%         0
+river, 3 players, first to bet            10   0.111 ± 0.045     6.968   0.021 ± 0.008       0     29.9%        10
+river, 3 players, facing a bet             2   0.022 ± 0.022    12.411   0.004 ± 0.004       0      2.4%         2
+all: the gap by the size that closes it: bet 0.33 51%, bet 0.25 12%, bet 0.50 8%, bet 1.00 8%, raise 0.33 6%, bet 1.50 5%, raise 1.00 2%, raise 2.00 2%, bet 0.75 2%, raise 1.50 1%, bet 0.66 1%, bet 2.00 1%, raise 0.75 0%, raise 0.50 0%
+turn, 2 players, first to bet: the gap by the size that closes it: bet 0.33 96%, bet 0.66 3%, bet 0.75 0%, bet 2.00 0%
+turn, 2 players, facing a bet: the gap by the size that closes it: raise 0.33 100%, raise 0.50 0%
+river, 2 players, first to bet: the gap by the size that closes it: bet 0.25 84%, bet 0.33 7%, bet 0.66 4%, bet 2.00 3%, bet 0.75 1%
+river, 2 players, facing a bet: the gap by the size that closes it: raise 2.00 56%, raise 1.00 29%, raise 1.50 14%, raise 0.50 0%
+river, 3 players, first to bet: the gap by the size that closes it: bet 0.33 56%, bet 0.50 16%, bet 1.00 15%, bet 1.50 9%, bet 0.75 3%, bet 2.00 1%
+river, 3 players, facing a bet: the gap by the size that closes it: raise 1.00 62%, raise 1.50 36%, raise 0.75 2%, raise 2.00 1%, raise 0.50 0%

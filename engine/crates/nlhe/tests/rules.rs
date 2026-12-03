@@ -2,8 +2,8 @@
 
 use nlhe::ranker::{category, rank5};
 use nlhe::{
-    parse_card, Action, ActionError, BruteForceRanker, Card, Config, Deal, HandRanker, RaiseRange,
-    Rng, State, Street, MAX_PLAYERS,
+    parse_card, Action, ActionError, BruteForceRanker, Card, Config, Deal, DealError, HandRanker,
+    RaiseRange, Rng, State, Street, MAX_PLAYERS,
 };
 
 fn cards(s: &str) -> Vec<Card> {
@@ -493,4 +493,35 @@ fn random_hands_keep_every_chip() {
         assert_eq!(s.payouts(&BruteForceRanker).unwrap().iter().sum::<i64>(), 0);
         assert_eq!(s.history().len(), steps);
     }
+}
+
+#[test]
+fn another_deal_in_the_same_betting_is_the_betting_replayed_with_it() {
+    let mut rng = Rng::new(77);
+    for hand in 0..2_000u64 {
+        let n = 2 + rng.below(5) as usize;
+        let stacks: Vec<u32> = (0..n).map(|_| 50 + rng.below(3_000) as u32).collect();
+        let config = Config::new(&stacks, 5, 10, rng.below(3) as u32, hand as usize % n).unwrap();
+        let mut s = State::from_seed(&config, hand);
+        let stop = rng.below(30);
+        for _ in 0..stop {
+            if s.current_player().is_none() {
+                break;
+            }
+            let a = random_action(&s, &mut rng);
+            s.apply(a).unwrap();
+        }
+        let other = Deal::from_seed(hand + 1_000_000, n, config.button());
+        let mut replayed = State::new(&config, other).unwrap();
+        for m in s.history() {
+            replayed.apply(m.action).unwrap();
+        }
+        assert_eq!(s.with_deal(other).unwrap(), replayed);
+    }
+    // The cards are checked as a new hand's are.
+    let config = Config::new(&[100, 100, 100], 5, 10, 0, 0).unwrap();
+    let s = State::from_seed(&config, 1);
+    let mut twice = deal(&["AsKs", "AdKd", "QcJc"], "2c3c4c5c6c");
+    twice.hole[2][0] = twice.hole[0][0];
+    assert_eq!(s.with_deal(twice), Err(DealError::Duplicate(51)));
 }

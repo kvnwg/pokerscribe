@@ -1,0 +1,27 @@
+diff --git a/engine/crates/blueprint/src/table_play.rs b/engine/crates/blueprint/src/table_play.rs
+index 236c7a1..97331b1 100644
+--- a/engine/crates/blueprint/src/table_play.rs
++++ b/engine/crates/blueprint/src/table_play.rs
+@@ -272,11 +272,20 @@ impl<B: Bucketer> TableBlueprint<B> {
+                 if real_all_in && abs_all_in == Some(last.1) {
+                     Read::Edge(last.0)
+                 } else {
++                    // DIAGNOSTIC ONLY (not committed): with PS_NO_ALL_IN_READS set, a raise that
++                    // isn't all in is never read as the menu's all-in when the menu has another size.
++                    let mut k_len = raises.len();
++                    if std::env::var_os("PS_NO_ALL_IN_READS").is_some()
++                        && abs_all_in == Some(last.1)
++                        && raises.len() > 1
++                    {
++                        k_len -= 1;
++                    }
+                     let mut sizes = [0f64; MAX_ACTIONS];
+-                    for (k, &(_, y)) in raises.iter().enumerate() {
++                    for (k, &(_, y)) in raises[..k_len].iter().enumerate() {
+                         sizes[k] = pot_fraction(abs, y);
+                     }
+-                    let m = map_size(&sizes[..raises.len()], pot_fraction(real, to));
++                    let m = map_size(&sizes[..k_len], pot_fraction(real, to));
+                     if m.lower == m.upper {
+                         Read::Edge(raises[m.lower].0)
+                     } else {

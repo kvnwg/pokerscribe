@@ -45,10 +45,18 @@ fn four_threads_converge_on_leduc() {
     // and with pruning each thread draws its own pruned traversals.
     let linear = es.linear(20_000, 400_000);
     leduc("ES linear, 4 threads", linear, 4_000_000, 2.5e-2);
-    let pruned = linear.pruning(100_000, -10_000.0, 0.95);
+    // Importance-weighted: plain pruning at -10,000 freezes actions the
+    // equilibrium plays in about 3% of seeds and can end above this bound
+    // (README, "Pruning"; tests/pruning.rs). Over 200 runs of this test with
+    // the option, the largest exploitability was 1.55e-2.
+    let pruned = linear
+        .pruning(100_000, -10_000.0, 0.95)
+        .importance_weighted();
     let solver = leduc("ES linear pruning, 4 threads", pruned, 4_000_000, 2.5e-2);
-    let share = solver.stats().pruned_traversals as f64 / (2.0 * 3_900_000.0);
+    let stats = solver.stats();
+    let share = stats.pruned_traversals as f64 / (2.0 * 3_900_000.0);
     assert!((share - 0.95).abs() < 0.01, "pruned share {share}");
+    assert!(stats.pruned_actions > 0, "nothing pruned");
 }
 
 #[test]

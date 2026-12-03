@@ -13,6 +13,8 @@ cfr = { path = "../cfr" }
 eval = { path = "../eval" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
+# Leaf tables memory-mapped to play (src/leaf.rs, LeafTables::map_as).
+memmap2 = "0.9"
 nlhe = { path = "../nlhe", features = ["eval"] }
 rayon = "1"
 serde = { version = "1", features = ["derive"] }
@@ -23,3 +25,7 @@ valuenet = { path = "../valuenet" }
 [[bin]]
 name = "search"
 path = "src/bin/search.rs"
+
+[dev-dependencies]
+# The hidden-information test's LBR6 path (tests/hidden_info.rs).
+lbr6 = { path = "../lbr6" }

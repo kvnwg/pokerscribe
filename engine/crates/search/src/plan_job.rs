@@ -135,6 +135,9 @@ pub struct AgentPlan {
     /// `f32` for the turn and river solves' f32 storage (`subgame::Precision`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub precision: Option<String>,
+    /// A floor on the opponent's range (`Settings::range_floor`), when one is set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range_floor: Option<f64>,
 }
 
 impl AgentPlan {
@@ -159,6 +162,13 @@ impl AgentPlan {
                 Some(p) => subgame::Precision::named(p)
                     .ok_or_else(|| format!("precision {p:?}: f64 or f32"))?,
                 None => d.precision,
+            },
+            range_floor: match self.range_floor {
+                Some(f) => {
+                    crate::floor::check(f).map_err(|e| format!("range_floor: {e}"))?;
+                    Some(f)
+                }
+                None => None,
             },
             ..d
         })
@@ -1101,6 +1111,23 @@ mod tests {
                 "repeat": {"seed": 7700}}"#,
         )
         .unwrap()
+    }
+
+    /// An agent's range floor: absent, none (and the plan writes nothing for it, so the
+    /// registered plans read and write as they did); set, the share; outside 0 to 1, refused.
+    #[test]
+    fn an_agents_range_floor_reads_and_is_checked() {
+        let p = plan();
+        assert_eq!(p.agent.range_floor, None);
+        assert_eq!(p.agent.settings().unwrap().range_floor, None);
+        assert!(!serde_json::to_string(&p.agent)
+            .unwrap()
+            .contains("range_floor"));
+        let read = |text: &str| serde_json::from_str::<AgentPlan>(text).unwrap().settings();
+        let floored = read(r#"{"leaf_choice": "both", "play": "average", "range_floor": 0.02}"#);
+        assert_eq!(floored.unwrap().range_floor, Some(0.02));
+        let bad = read(r#"{"leaf_choice": "both", "play": "average", "range_floor": 1.5}"#);
+        assert!(bad.unwrap_err().starts_with("range_floor: "));
     }
 
     /// The plan pre-registered for the run (`docs/research/runs/phase7/phase7.json`) reads
