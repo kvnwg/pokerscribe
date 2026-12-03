@@ -263,7 +263,7 @@ as the highest coverage at which criterion 1 holds, then frozen.
 | S0, audit | Both branches compared, one plan | `CONSOLIDATION.md`; one scorer, one plan | Done |
 | S1, generator | `camera_sim`, five profiles, `synth`, channels | Unit tests pass; every fixture seeded and its parameters recorded; the smaller degradation set complete | Done (depth of field added 3 Dec 2026) |
 | S2, paired benchmarks | Dataset A: power pilot (development seeds), pre-registration, the paired run on measurement seeds, configurations A and B | Criteria 1 to 4 on synthetic; criterion 6 measured | Not started |
-| S3, normalization and quality apart | Geometry alone, then the tone table, then the gate, each measured against the one before | Each step earns its place: it lowers confident errors or raises correct fields, paired; a step that doesn't is switched off | Not started |
+| S3, normalization and quality apart | Geometry alone, then the tone table, then the gate, each measured against the one before | Each step earns its place: it lowers confident errors or raises correct fields, paired; a step that doesn't is switched off | Done, 3 Dec 2026 (`runs/capture_bench/2026-12-03_s3_steps/`): the gate earns its place; the tone table doesn't (harm: -5.1 points correct on `phone-nominal`, -23.6 on `phone-hard`); geometry doesn't by the rule, on one underpowered no-harm bound (+3.1 points correct on `phone-hard`). Off for dataset A; decision on geometry with the manager |
 | S4, the synthetic-to-real gap | Dataset B against synthetic at the matched profile, field by field | The gap is measured and explained; extra degradations added only where it points | Waiting for the iPhone run |
 | S5, adaptation, only if needed | Configuration C inside the shared pipeline | A and B fail on real photos, the gap points to a reader change, and the change passes the no-regression rule | Not needed yet |
 | S6, held-out validation | Dataset C, once, pre-registered, with the real-photo tolerance set beforehand | Criteria 1 to 3 and 7 | Not started |
@@ -349,7 +349,10 @@ fixtures; the operator-specific values wait for R-c.
 2. Spatially varying blur in `camera_sim` (S1 complete): done, 3 Dec 2026.
 3. The power pilot on development seeds, then S2's pre-registration (seeds in `seeds.json`,
    thresholds frozen) and the paired synthetic run.
-4. S3: normalization steps and the gate measured apart.
+4. S3: normalization steps and the gate measured apart: done, 3 Dec 2026
+   (`runs/capture_bench/2026-12-03_s3_steps/README.md`). Follow-ups: the manager's call on
+   geometry (apply the rule, a ~160-session confirmation, or accept it); a slope-limited tone
+   table, pre-registered and measured against geometry alone.
 5. S4: the synthetic-to-real gap from step 1's photos.
 6. The latency brief on Kevin's M3 (criterion 6).
 7. S7's generic part: the site-profile mechanism and the sandbox gate.
