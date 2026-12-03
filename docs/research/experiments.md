@@ -6026,6 +6026,11 @@ play-time switch, `limp_tables.py --no-own-limp` (the other agent never calls th
 before a raise from outside the blinds; its chances there renormalized without the call), for
 L, M and F against S, original and twin, on E1's seeds and hands; G and the totals as in E1.
 It asks whether reading the bots' limps on the tree helps once our own limps are gone.
+(e) Added after `first_moves.py` at stations showed S's own over-limps (calling a limp it
+reads as the 2.5bb open) losing 10 to 12 bb a hand against folding: the same switch on S itself
+(S with `--no-own-limp` against S, the file under a second path so the two load apart),
+original and twin, E1's seeds and hands. A reading fix independent of the tree; a lab
+measurement, not a promotion.
 
 ## Research notes (paraphrased, with sources)
 
