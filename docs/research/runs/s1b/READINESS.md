@@ -17,9 +17,9 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 | A lab R0 (a `six-lean` tree on lab buckets, trained the way S1b trains, with N and P) | **unblocked** | Dense layout with the full average (Kevin's four conditions passed, `full_average/RESULT.md`), **no pruning** (Kevin, 3 Dec), limps per the limp route (pending). About 1.5 container-hours a run at 64M, k10 |
 | A lab reference bank in S1b's configuration (case B, `EVALUATION.md`) | **unblocked**, but the owner is S0 - 2 (#162) | E1's bank trains **with** pruning at -3M; S1b trains without, so for S1b.0 its training sd is an assumption (#162, item 2). A no-pruning bank: $0, about 10 container-hours |
 | Candidate (a), repaired lean retrained with limps | **in progress** (Limps - 2, $0) | Full limps are off for the next major run (Kevin, 3 Dec). (a) becomes "the approximate limp route", whatever Limps - 2 recommends. Stage 1 due about 01:00 to 02:00 UTC 4 Dec; Stage 2 waits for approval. Treated here as a pending input |
-| Candidate (b), repaired lean plus search | **builds merged; the yardstick pre-registered as a draft** (3 Dec) | Merged: S2's leaf tables (#91), S3c (#100), S3d (#105), S3f (#122), S4 `search6` (#168), S5 its seat (#170), S4b multiway rounds (#171). The lab R0 and its leaf tables are built (the S4/S5 worker, $0). The yardstick: `b_lab/PREREG.md`, which waits for the worker's budgets and timing. The census fixes (b)'s cost: `search census` built, Mark 3's a brief for Kevin's Mac (`b_lab/CENSUS_MAC.md`, minutes, $0) |
-| Candidate (c), more bet sizes | **partly done; next step unblocked where Mark 3 is available** | (i) The menu error on a lab stand-in: done (#138; turns and rivers about 0.04 bb/100; the exposure is before the turn, off-menu opens and re-raises). On Mark 3's 300 spots: not run (about 110 core-hours, $0 on the Mac or here with the file). (ii) Lab runs at equal compute with the extra sizes: not run; the sizes are chosen on the training set only |
-| Candidate (d), better card abstraction | **(i) built, runs with (c)'s Mac brief; (ii) not built** | (i) The card-bucket error at the decision: `bank buckets` (3 Dec), read from the menu error's solved spots with no solve of its own, so it runs on Mark 3 in seconds after `menu_mark3/MAC.md`'s menu step; checked on the lab file's dry-run spots (28 buckets, the recorded play alike inside every one). (ii) Lab runs with multiway-aware buckets: not built; proposed only if (i) comes out over 1 bb/100 |
+| Candidate (b), repaired lean plus search | **builds merged; the yardstick pre-registered** (3 Dec; the table and arena sizes wait for the pilot) | Merged: S2's leaf tables (#91), S3c (#100), S3d (#105), S3f (#122), S4 `search6` (#168), S5 its seat (#170), S4b multiway rounds (#171). The lab R0 and its leaf tables are built (the S4/S5 worker, $0). The yardstick: `b_lab/PREREG.md`, its budgets fixed from the worker's calibration. The census fixes (b)'s cost: `search census` built, Mark 3's a brief for Kevin's Mac (`b_lab/CENSUS_MAC.md`, minutes, $0) |
+| Candidate (c), more bet sizes | **partly done; next step unblocked where Mark 3 is available** | (i) The menu error on a lab stand-in: done (#138; turns and rivers about 0.04 bb/100; the exposure is before the turn, off-menu opens and re-raises). On Mark 3's spots: one cloud job planned (`menu_mark3/README.md`: `bank menu --shard`, about 2.4 h, cap $4.80, Kevin's small-run rule; after BR6 on Mark 3), `menu_mark3/MAC.md` the fallback. (ii) Lab runs at equal compute with the extra sizes: not run; the sizes are chosen on the training set only |
+| Candidate (d), better card abstraction | **(i) built, runs in (c)'s job; (ii) not built** | (i) The card-bucket error at the decision: `bank buckets` (3 Dec), read from the menu error's solved spots with no solve of its own, so it runs on Mark 3 in seconds after (c)'s menu step (`menu_mark3/README.md`; its reading, under 1 bb/100 weighted or not, is written into the job before any data); checked on the lab file's dry-run spots (28 buckets, the recorded play alike inside every one). (ii) Lab runs with multiway-aware buckets: not built; proposed only if (i) comes out over 1 bb/100 |
 | The selection rule's per-candidate pre-registration (statistic, transfer factor 0.5, cost model, BH at q = 0.10) | **blocked, Kevin decision** for the rule itself (section 13, item 23); each candidate's text is unblocked once its lab arm exists | |
 
 ## S1b: the first paid run (ROADMAP 4.3, the gates table's S1b rows)
@@ -36,7 +36,7 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 | Gate: leave-one-out of N and P (2.9) | **done (tools)**; amended for Kevin's conditions (`AMENDMENT.md`) | `compare.py`, `lbr6`, `table-match` |
 | AIVAT deciding | not available for S1b's agents | Read rules, a purified file and a new menu are outside the validated configurations: the plain figure decides (T21) unless a validation is run first |
 | Reported: fresh development tables (F1's bots, new parameters) | **unblocked** build, not started | |
-| Reported: rake K1 in the bindings' `run_match` and `tools/b0_arena.py` | **unblocked** build, not started | About 1 day (4.2's build list) |
+| Reported: rake K1 in the bindings' `run_match` and `tools/b0_arena.py` | **built** (3 Dec) | `run_match(..., rake="5,3,nfnd")` and `b0_arena.py --rake 5,3,nfnd`: the arena's raked match, results net of the rake, pooled parts at one rake. The agents play as built (unraked files at any table; the searchers search unraked), the reading of T28 (measured, not trained) |
 | Sealed final set (2.6) | not built | A fresh session Kevin or Fred starts; `SEALED_LOG.md` doesn't exist yet |
 | Safeguard 4, independent review of S1b's plan (over $10) | after the plan exists | |
 | Budget | Kevin decision | S1b's central estimate ($67 for (a), $89 for (c)) and the counted items pass the $100 (ROADMAP section 12) |
@@ -55,11 +55,14 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 3. **`r0.json`** from the screen's records: done (3 Dec).
 4. **A no-pruning lab bank** for S1b.0's case-B comparisons: S0 - 2's bank. Pre-registered and
    running (E1b, #169).
-5. **Builds**, each a session: rake K1 in the bindings; fresh development tables; S5 (`search6`'s
-   seat). S4 (`search6`, two-player search with R0's read rules) is on main (#168); the
-   bucket-error tool for (d) is built (3 Dec).
-6. **Mark 3's menu error** (300 spots, about 110 core-hours) for (c): needs Mark 3. A brief for
-   Kevin's Mac, $0, every command checked under zsh on a stand-in: `menu_mark3/MAC.md` (3 Dec).
+5. **Builds**, each a session: rake K1 in the bindings; fresh development tables. S4
+   (`search6`, two-player search with R0's read rules) is on main (#168), S5 (`search6` by name
+   in table-match, lbr6 and the bindings) too (#170); the bucket-error tool for (d) is built
+   (3 Dec).
+6. **Mark 3's menu error** (about 260 spots, about 110 core-hours) for (c), with (d)(i): one
+   cloud job in shards, planned for the manager (`menu_mark3/README.md`, `LAUNCH.md`; about
+   2.4 h, $3.6, cap $4.80), after BR6 on Mark 3 (the vCPU quota). `menu_mark3/MAC.md` is the
+   fallback, and finishes a run the cap stopped (3 Dec).
 
 ## Pending inputs from other sessions
 

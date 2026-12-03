@@ -9,6 +9,7 @@
     python tools/b0_arena.py blueprint:six.bps --players 6         # a six-max blueprint among five B0
     python tools/b0_arena.py blueprint:six.bps --players 6 --b0-seats 1   # B0 among five blueprints
     python tools/b0_arena.py tag --players 6 --deals 4000 --processes 4 --seed 8201 --out m.json
+    python tools/b0_arena.py blueprint:six.bps --players 6 --rake 5,3,nfnd   # under rake K1
 
 The arena plays the match: each deal twice with the seats swapped (duplicate), hands that
 end all in before the river scored by their equity, bb/100 with a standard error, all
@@ -29,12 +30,18 @@ the opponent the others. Duplicate play rotates the lineup through every seat, s
 is played once a seat. One B0Player plays all of B0's places: what it advises depends only on
 what it sees. The figure to read is the side with one place: with B0 at five, the opponent's
 (Phase 8's judged lineup, docs/research/runs/phase8/README.md, "B0 six-max"); with B0 at one,
-B0's (reported). Both sides' results add up to zero in chips.
+B0's (reported). Both sides' results add up to zero in chips (without a rake).
 
 `--processes P` splits the deals over P processes (B0 plays on one core each), with seeds
 `--seed` + 0, 1, ..., P - 1, and pools them deal by deal (`pool_reports`): one result a
 side with its SE, the standard deviation a deal, and the deals a 2.5 SE result needs at an
 edge of 10 bb/100 (`--edge`). The parts are kept next to `--out`.
+
+`--rake 5,3,nfnd` plays under rake K1 (Phase 10: 5% of each pot, at most 3 big blinds, no
+flop no drop; ROADMAP section 2.7, every promotion candidate reported once under it). Every
+result is then net of the rake, both sides add up to minus the house's take, and the report
+gives what each side paid; pooled parts must share the rake. B0 plays as it always has: the
+rake is taken from the pot when the hand ends.
 
 Needs the Rust module: `python -m pip install ./engine/crates/py`.
 """
@@ -300,11 +307,16 @@ def gate_deals(needed: int) -> int:
 def pool_reports(reports: list, edge: float = EDGE) -> dict:
     """Reports of the same lineup on different seeds (MatchReport.to_dict(), with "b0" as main
     writes it) as one: each agent's result pooled deal by deal, AIVAT's too, with the sd a
-    deal and the deals a `Z` SE result needs at `edge`; B0's counts added up."""
+    deal and the deals a `Z` SE result needs at `edge`; B0's counts added up. At a raked table
+    (all parts at the same rake) the rake each agent paid and the house's take are pooled by
+    hands."""
     first = reports[0]
     lineups = {tuple(r["config"]["lineup"]) for r in reports}
     if len(lineups) != 1 or len({r["players"] for r in reports}) != 1:
         raise ValueError(f"the parts are not one lineup: {sorted(lineups)}")
+    rakes = {json.dumps(r["config"].get("rake"), sort_keys=True) for r in reports}
+    if len(rakes) != 1:
+        raise ValueError(f"the parts are not at one rake: {sorted(rakes)}")
     results = []
     for index in range(len(first["agents"])):
         per = [next(x for x in r["results"] if x["index"] == index) | {"deals": r["deals"]} for r in reports]
@@ -317,6 +329,9 @@ def pool_reports(reports: list, edge: float = EDGE) -> dict:
         out["sd_per_deal"] = out["se"] * math.sqrt(deals)
         out["deals_needed"] = deals_needed(out["sd_per_deal"], edge) if out["sd_per_deal"] else 0
         out["gate_deals"] = gate_deals(out["deals_needed"])
+        if all(p.get("rake_paid_bb_per_100") is not None for p in per):
+            out["rake_paid_bb_per_100"] = sum(p["hands"] * p["rake_paid_bb_per_100"]
+                                              for p in per) / out["hands"]
         if all(p.get("aivat") for p in per):
             a = [p["aivat"] | {"deals": p["deals"]} for p in per]
             aivat = _pooled(a, "bb_per_100", "se")
@@ -337,12 +352,21 @@ def pool_reports(reports: list, edge: float = EDGE) -> dict:
     for r in reports:
         for s in r.get("b0", []):
             b0[s["name"]].append(s)
+    rake = {}
+    if all(r.get("rake") for r in reports):
+        hands = sum(r["hands"] for r in reports)
+        rake = {"rake": {"structure": first["rake"]["structure"],
+                         "bb_per_100_hands": sum(r["hands"] * r["rake"]["bb_per_100_hands"]
+                                                 for r in reports) / hands,
+                         "raked_hands": sum(r["rake"]["raked_hands"] for r in reports),
+                         "flop_share": sum(r["hands"] * r["rake"]["flop_share"]
+                                           for r in reports) / hands}}
     return {"format": "b0-arena-pooled/1", "agents": first["agents"], "players": first["players"],
             "lineup": first["config"]["lineup"], "config": {k: v for k, v in first["config"].items()
                                                             if k not in ("deals", "seed")},
             "parts": [{"seed": r["config"]["seed"], "deals": r["deals"]} for r in reports],
             "deals": sum(r["deals"] for r in reports), "hands": sum(r["hands"] for r in reports),
-            "edge": edge, "z": Z, "results": results,
+            "edge": edge, "z": Z, **rake, "results": results,
             "timing": {"seconds": seconds, "hands_per_second": sum(r["hands"] for r in reports) / seconds},
             "b0": [merge_stats(v) for v in b0.values()]}
 
@@ -402,6 +426,11 @@ def format_pooled(d: dict) -> str:
              f"processes, seeds {seeds[0]} to {seeds[-1]}: {d['deals']} deals, {d['hands']} hands",
              f"{'agent':<14} {'seats':>5} {'bb/100':>10} {'SE':>8} {'z':>7} {'plain SE':>10} {'sd a deal':>10} "
              f"{'deals for ' + format(d['z'], 'g') + ' SE at ' + format(d['edge'], 'g'):>22} {'illegal':>8}"]
+    if d.get("rake"):
+        k = d["rake"]
+        lines.insert(1, f"rake {k['structure']}: {k['bb_per_100_hands']:.2f} bb per 100 hands, "
+                        f"{k['raked_hands']} hands raked, {100 * k['flop_share']:.1f}% of hands saw a flop; "
+                        f"every result is net of it")
     for r in d["results"]:
         z = f"{r['z']:+.1f}" if r["z"] is not None else "-"
         lines.append(f"{r['agent']:<14} {r['seats']:>5} {r['bb_per_100']:>+10.2f} {r['se']:>8.2f} {z:>7} "
@@ -465,6 +494,9 @@ def main(argv=None):
     ap.add_argument("--b0-seats", type=int, default=None, help="at a table, B0's places (default all but one)")
     ap.add_argument("--plain", action="store_true", help="each deal once, seats alternating (no duplicate)")
     ap.add_argument("--no-equity", action="store_true", help="score real chips when all in before the river")
+    ap.add_argument("--rake", default=None,
+                    help="the house's rake, as the arena's --rake: 5,3,nfnd is K1 (5%%, at most 3 big blinds, "
+                         "no flop no drop); default none. Every result is then net of it")
     ap.add_argument("--processes", type=int, default=1,
                     help="split the deals over this many processes, seeds --seed + 0, 1, ..., and pool them")
     ap.add_argument("--edge", type=float, default=EDGE,
@@ -486,6 +518,7 @@ def main(argv=None):
         same += ["--b0-seats", str(a.b0_seats)] if a.b0_seats is not None else []
         same += ["--variant", a.variant] if a.variant else []
         same += ["--plain"] * a.plain + ["--no-equity"] * a.no_equity
+        same += ["--rake", a.rake] if a.rake else []
         parts = a.out + ".parts" if a.out else tempfile.mkdtemp(prefix="b0_arena.")
         d = pool_reports(run_processes(same, a.deals, a.seed, a.processes, parts), a.edge)
         print(format_pooled(d))
@@ -496,7 +529,7 @@ def main(argv=None):
         return
     other = opponent(a.opponent, json.loads(a.variant) if a.variant else None)
     report, b0 = run(other, a.deals, a.seed, a.stack_bb, a.log, players=a.players, b0_seats=a.b0_seats,
-                     duplicate=not a.plain, all_in_equity=not a.no_equity)
+                     duplicate=not a.plain, all_in_equity=not a.no_equity, rake=a.rake)
     print(report.summary())
     d = report.to_dict()
     players = [b0] + ([other] if isinstance(other, B0Player) else [])

@@ -496,8 +496,9 @@ def _strategy_header(path, **game):
 
 
 def test_strategy_files_trained_with_a_rake_or_another_ante_are_refused(tmp_path):
-    # Phase 10: the bindings play without a rake for now, so a strategy trained with one is
-    # refused, as is one trained with an ante at a table with another ante.
+    # Phase 10: a strategy trained with a rake plays only at a table with that rake (a
+    # blueprint; the searchers and Strategy play without one), and one trained with an ante
+    # only at a table with that ante.
     raked = tmp_path / "raked.bps"
     _strategy_header(raked, rake={"basis_points": 500, "cap": 300, "no_flop_no_drop": True})
     for kind in ("blueprint", "search"):
@@ -505,6 +506,16 @@ def test_strategy_files_trained_with_a_rake_or_another_ante_are_refused(tmp_path
             pe.run_match(["tag", f"{kind}:{raked}"], 10)
     with pytest.raises(ValueError, match="blueprint:.*trained with a rake"):
         pe.Strategy(f"blueprint:{raked}")
+    # K1 at a big blind of 100 chips is the file's rake: the check passes and what fails is
+    # loading the rest of this file. At another rake it is refused; the searcher always.
+    with pytest.raises(ValueError, match="blueprint:") as refused:
+        pe.run_match(["tag", f"blueprint:{raked}"], 10, rake="5,3,nfnd")
+    assert "trained with" not in str(refused.value)
+    with pytest.raises(ValueError, match="blueprint:.*trained with a rake.*the table's is 500 basis "
+                                         "points, cap Some\\(400\\)"):
+        pe.run_match(["tag", f"blueprint:{raked}"], 10, rake="5,4,nfnd")
+    with pytest.raises(ValueError, match="search:.*trained with a rake.*plays without one"):
+        pe.run_match(["tag", f"search:{raked}"], 10, rake="5,3,nfnd")
     anted = tmp_path / "anted.bps"
     _strategy_header(anted, ante=25)
     for kind in ("blueprint", "search"):
@@ -654,6 +665,46 @@ def test_a_match_from_python_adds_up_and_repeats():
     assert pe.run_match(["call", "tag"], 50, lineup=[0, 1, 1]).to_dict()["config"]["lineup"] == [0, 1, 1]
     with pytest.raises(ValueError, match="at least 1 deal"):
         pe.run_match(["call", "tag"], 0)
+
+
+def test_a_match_from_python_takes_a_rake():
+    # The arena command's --rake (Phase 10): K1 is 5% of each pot, at most 3 big blinds, no
+    # flop no drop. Every result is net of it: per seat held, what the agents win and what
+    # the house takes add up to nothing, after all-in equity and in real chips, and what the
+    # seats paid is the house's take. No rake is the match as before, to the bit.
+    plain = pe.run_match(["call", "tag"], 1500, seed=7)
+    assert _same_match(plain, pe.run_match(["call", "tag"], 1500, seed=7, rake="none"))
+    assert "rake" not in plain.to_dict() and "rake" not in plain.to_dict()["config"]
+    assert all("rake_paid_bb_per_100" not in r for r in plain.to_dict()["results"])
+    for players in (2, 6):
+        report = pe.run_match(["call", "tag"], 400, seed=7, players=players, rake="5,3,nfnd")
+        d = report.to_dict()
+        assert d["config"]["rake"] == {"percent": 5.0, "cap_bb": 3.0, "no_flop_no_drop": True}
+        house = d["rake"]
+        assert house["structure"] == "5,3,nfnd"
+        assert house["bb_per_100_hands"] > 0 and house["raked_hands"] > 0
+        assert 0 < house["flop_share"] <= 1
+        per_seat = lambda key: sum(r[key] * r["seats"] for r in d["results"]) / players
+        for key in ("actual_bb_per_100", "bb_per_100"):
+            assert per_seat(key) == pytest.approx(-house["bb_per_100_hands"] / players, abs=1e-6)
+        assert per_seat("rake_paid_bb_per_100") == pytest.approx(house["bb_per_100_hands"] / players,
+                                                                 abs=1e-6)
+        assert "rake 5,3,nfnd" in report.summary()
+        assert _same_match(report, pe.run_match(["call", "tag"], 400, seed=7, players=players,
+                                                rake="5,3,nfnd", threads=1))
+    # A Python agent plays at a raked table as at any other; the rake comes out of the pot.
+    class Caller:
+        name = "caller"
+
+        def act(self, view):
+            return "call" if view.legal_actions().call is not None else "check"
+
+    raked = pe.run_match([Caller(), "tag"], 200, seed=3, rake="5,3,nfnd").to_dict()
+    assert raked["rake"]["raked_hands"] > 0 and raked["results"][0]["illegal_actions"] == 0
+    assert raked["results"][0]["rake_paid_bb_per_100"] > 0
+    for bad in ("5", "5,3,maybe", "101,3", "-1,3", "5,-2"):
+        with pytest.raises(ValueError, match="rake: "):
+            pe.run_match(["call", "tag"], 10, rake=bad)
 
 
 def test_a_match_from_python_is_also_scored_with_aivat():
