@@ -7727,6 +7727,80 @@ the written order, without an entry here first; G's memory at 12 bytes a slot, n
 sampling null added to the audit's TVD; the seed move (amendment above); 16.7 wall hours
 against 13.5 estimated (about 14.1 of work).
 
+## S1a: cheap approximate limp handling, Stage 2(c) second trainings, pre-registered (3 Dec 2026)
+
+Kevin approved Stage 2 on 3 Dec 2026 ("whatever u recommend", relayed by Manager Fred): (c)
+first, then (b) unconditionally. This entry is (c), written and committed before any of its
+runs, trainings included. $0, this container's 4 cores; nothing promoted, tuned or made a
+default. Seeds inside `s1a-limps-approx` (1,301,301 to 1,301,400). Records:
+`runs/phase8b/s1a/limps_approx/` (`run_stage2c.sh`), the write-up `LIMP_APPROX.md`.
+
+**Why.** Stage 1 read P1 (the limp patch at 180M over S64) as material, but P2 (M180 against
+S180, equal iterations) at -0.16 ± 0.84, and S's own tree gained as much in class A from the
+same 116M iterations (the extra). E's class-A training noise (+3.16 ± 1.45 between two
+trainings) is the size of these effects, and every Stage 1 figure is one training a file.
+(c) is the second training of each arm: look 2 of the case-B question "does the limp tree,
+at equal iterations, play limped pots better than S's tree?" (`EVALUATION.md`, sections 5 and
+6).
+
+**Files.** The Stage 1 specs (six-lean, 100bb, the k10 tables, four threads, linear and
+pruning as there), the lab's own trainer binary (`blueprint-bin`, sha256 in
+`results/binaries.sha256`), with new training seeds:
+- S' (`small_blind`), training seed 1,301,301: sessions to 64M, 120M and 180M (S'64, S'180);
+- M' (`merged`), training seed 1,301,302: sessions to 8M, 16M, 45M, 64M, 120M and 180M (M's
+  own session points plus 120M, so a restart loses less; only M'180 is read).
+
+**Runs.** The seven training tables, 20,004 hands a table, replayed 6 times, all on P2's deals
+(tables 1,301,311 to 1,301,317), so each pairs hand by hand with Stage 1's runs there:
+1. S'180 and M'180 against S64 (Stage 1's file), original: the run scores of the primary
+   reading, beside Stage 1's S180 and M180 against S64 on the same deals.
+2. M'180 against S'180, original and twin: P2' (and its B and G).
+3. S'180 against S'64, original and twin: the extra's counterpart (X').
+4. M'180 against S'64, original: P1'.
+
+Then LBR6-wide-T (seed 1,301,341, 4,000 deals, per-deal rows) on S'64, S'180 and M'180, the
+same deals as Stage 1's, and the arena (seed 1,301,351, 20,000 deals, all-in equity, AIVAT
+off) with S'64, S'180, M'180 and `route:S'64;M'180;all`.
+
+**The primary reading (a case-B screen).** The score of each 180M file is its class A against
+S64 at the training tables (pooled, the mean of the tables) on 1,301,311: S180, S'180 (arm S)
+and M180, M'180 (arm M). Δ = the mean of arm M minus the mean of arm S. Pooled two-sample t
+on the four run scores (`EVALUATION.md`, 5.3; m = n = 2, 2 degrees of freedom), δ = 2 bb/100
+(its margin for the training tables):
+- **PASS** (the limp tree's class-A value at equal iterations is shown): Δ's one-sided 97.5%
+  lower bound above 0. Then all four files are read again against S64 on fresh deals (tables
+  1,301,371 to 1,301,377), and it must PASS again.
+- **FAIL** (a value worth 2 bb/100 is ruled out): Δ's one-sided 95% upper bound under 2.
+- **INCONCLUSIVE** otherwise. With two runs an arm that is the likely outcome unless the arms
+  differ by much more than the training noise; it is written as such, with Δ and its bounds.
+
+**Reported beside it, with no rule:**
+- P2' with rule 2's first half (T ≥ 2 SE), its B (rule 3's last bullet) and G.
+- X' (S'180 against S'64) with its G, and P1'.
+- Training noise, paired by deal: P2' minus P2 and X' minus X (Stage 1's files on the same
+  deals), and the four run scores' spread within each arm, with the σ_T each implies (one or
+  two degrees of freedom: a reading, not an estimate). The run sd against E's.
+- LBR6-wide-T: De of M'180 against S'180 and of S'180 against S'64, paired by deal; rule 7's
+  flag (upper 95% bound over +20). Each file's De against S64 pairs with Stage 1's runs.
+- The arena: each file's result, and M minus S at 180M over the two trainings (the pooled t on
+  the four results, descriptive). The arena's +22.5 ± 9.1 (M180 over S180, Stage 1) is what (b)
+  follows; here it gets its second training.
+- Kevin's list for each comparison (`report.py`), the CPU-hours of each session.
+
+**Trade-offs (safeguard 1).** None adopted: (c) measures, and changes no agent. Its one
+measurement risk is the screen's size (two runs an arm), stated with its result.
+
+**Coverage (safeguard 3).** The training tables, original and twin (limpers from every seat,
+one to five, the bots' own off-menu isolation and limp-raise sizes; nits' limpers are strong);
+the arena's five bots (`call` limps every hand); LBR6-wide-T on the full files (off-menu opens
+of 2, 3.5 and 5bb). Never the held-out tables or LBR6-wide-H. Not covered: strong limpers
+beyond nits, a limp-trapping exploiter, full scale.
+
+**Order and cost.** S' (about 3.8 container-hours), M' (about 5.7), then the runs in the
+order above (about 1.8). About 11.3 in all. A step that looks set to exceed its estimate by
+half gets the remaining order rewritten here before it runs. Every run is logged in
+`steps.jsonl`; the driver skips a step whose output exists, so it restarts cleanly.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
