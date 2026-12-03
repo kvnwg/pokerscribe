@@ -6225,7 +6225,7 @@ The $0 lab A/B for it (a threshold that fires in the lab, plain against importan
 the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
 runs.
 
-## S0: training noise measured, the method chosen and calibrated (3 Dec 2026)
+## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
 Manager Fred's task after Kevin's independent statistical review: our gates count the
 evaluation's noise but not the training's. $0, this container. Write-up: `EVALUATION.md`

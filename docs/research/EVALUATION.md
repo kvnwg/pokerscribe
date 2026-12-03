@@ -53,6 +53,34 @@ exact exploitability of the six-player game, and nothing here presents them as t
    check inside it (E2), the heads-up bucket re-check (E3), the full-scale transfer check (E4,
    paid, Kevin). Keyed random streams were a candidate and are dropped (section 5.4).
 
+## 0.1 The review's deliverables (its item 12), where each is
+
+| # | Deliverable | Where | In one line |
+| --- | --- | --- | --- |
+| 1 | The methodology audit | Sections 2 and 4; `runs/s0/evaluation/audit.md` | Every gate reads fixed files (case A); case B needs replication, and past case-B readings mostly had one training an arm |
+| 2 | Analysis of the stored blueprints and results | Sections 1 and 3 | The error bars are paired evaluation SEs over the deals; A minus I and D minus I are training noise |
+| 3 | Training variance from available evidence | Section 3; `variance.py` | LBR6-wide-T about 13 bb/100 a run (2.5 to 94); BR6, LBR6 fcpa6 and the arena near 0; heads-up 20bb about 1 |
+| 4 | How many existing blueprints qualify as references | Below | None as a full reference; I, A and D as stored readings only |
+| 5 | Power and cost analysis | Section 7; `calibrate.py` | Counts per metric; wide-T at δ 20 needs about 10 runs an arm at σ_T 13 |
+| 6 | The cheapest defensible protocol | Sections 6, 7.2, 7.4 and 9 | Case A unchanged; case B in three looks (1, 3, 5 runs) against a lab bank, PASS, FAIL or INCONCLUSIVE |
+| 7 | Past conclusions worth re-evaluating | Section 4; E3 in section 11 | Phase 5's bucket half and 200 over 50 buckets in play; nothing adopted rests on a case-B reading alone |
+| 8 | Framework, records and roadmap updates, as proposals | Section 13; ROADMAP 2.11; `experiments.md` | All marked proposed for Kevin; no gate changes |
+| 9 | Next experiments by information per dollar | Section 11 | E1 lab bank ($0), E2 budget ($0), E3 heads-up buckets ($0), E4 full-scale transfer (paid, Kevin's call) |
+
+**Which stored blueprints qualify as references** (the review's item 3 list: distinct seed,
+identical configuration, matched budget, commit and configuration recorded, compatible
+abstraction and menu, reproducible evaluation, its own evaluation SE):
+
+| Blueprints | Fails | Use |
+| --- | --- | --- |
+| I, A, D (lab k10, 64M) | Training seed 1 for all three (they differ by the four threads' scheduling, not by seed); their files were in a container that is gone, so they can't be read on new deals or metrics | Their stored readings (wide-T on 1,301,909, BR6, I and A's fcpa6) join the bank, after the pooling check of E1's amendment. E1 also shows whether scheduling alone spreads runs as much as distinct seeds do |
+| C and the `var-*` files | Another algorithm (snapshot means) | None |
+| Mark 3 (k200, 1,024M, Kevin's Mac) | One run of its spec | A single reference; E4 would add two |
+| Phase 7's two 20bb trainings | Both training seed 1 (4 threads), each with its own leaf tables; two only | A heads-up pair, not a bank |
+| Phase 5 and 6 heads-up runs | One training a configuration | None as a bank; Phase 5's three pairs give heads-up σ_T about 1 (section 3) |
+
+So no stored set meets the list, which is why E1 trains one.
+
 ## 1. The facts, checked
 
 Fred's figures, from `runs/phase8b/s1a/full_average/RESULT.md`, checked against the per-deal
@@ -215,8 +243,18 @@ score of run k of arm a = μ_a + T_ak + E_ak + D, where:
 - **D** is the part shared by every file read on the same deals. It cancels in every contrast,
   so all runs of a comparison are read on the same deals.
 
-The difference of arm means has variance (σ_T² + σ_E²)(1/m + 1/n) for m candidate and n
-reference runs. More deals shrink σ_E but never σ_T. On LBR6-wide-T at 3,000 deals training is
+The review's four components, kept apart:
+
+| Component | In the model | How it is estimated |
+| --- | --- | --- |
+| Within-run evaluation variance | Var(E_ak) | Per-deal rows (or the reported SE) of each run |
+| Between-run training variance | σ_T² | The spread of run scores net of the evaluation part (method of moments, section 3; never counted twice) |
+| Covariance from paired evaluation | D, and the covariance of E across runs on the same deals | Per-deal rows; it cancels in a contrast read on shared deals |
+| Covariance from matched training seeds | Would be a correlation of T across arms | Measured on Leduc: none worth using (section 5.4), so it is taken as 0 |
+
+With the same evaluation size for every run, the review's Var(arm mean) = σ_T²/n + Σ Var(E)/n²
+is σ_T²/n + σ_E²/n, and the difference of arm means has variance (σ_T² + σ_E²)(1/m + 1/n) for m
+candidate and n reference runs. More deals shrink σ_E but never σ_T. On LBR6-wide-T at 3,000 deals training is
 three quarters of a run's variance, so the next unit of effort buys more as a run than as
 deals (section 7.3).
 
@@ -421,6 +459,17 @@ not deals. If σ_T turns out near its low end (2.5), N* is about 12,000. The ban
 
 ### 7.4 Cheaper tiers
 
+The review's provisional stages, as proposed here (counts from 7.1 and 7.2 once the bank has
+measured σ_T):
+
+| Review's stage | Here |
+| --- | --- |
+| 0: a bank of about 5 references | E1: six new lab runs plus I, A and D's stored readings (section 8) |
+| 1: one seed, cheap evaluation, no promotion on it | Look 1: one candidate run on the bank's deals. It may FAIL (early rejection), and PASS only past the calibrated level, which a single run rarely reaches; nothing is promoted on a screen |
+| 2: three seeds | Look 3 |
+| 3: five or more seeds, fresh evaluation data, independent exploiters | Look 5 (more where 7.1 asks it: LBR6-wide-T at δ 20 needs about 10), then the re-read on fresh deals and the held-out tables (section 8, "Reusing the bank") |
+| 4: promote only on the revised criteria | A case-B PASS selects a configuration. The file it produces is then promoted, or not, by the case-A gates (section 6, "No winner's curse") |
+
 - **Shared-checkpoint branching** (two variants continued from one checkpoint, or read from
   one run's snapshots): never counted as independent runs.
   - The free check's `var-*` schedules, all from one dense run, pair 1.5 to 2 times tighter
@@ -494,6 +543,17 @@ only if all of them match its reference arm):
 
 A bank's σ_T may inform a *related* configuration's plan as a stated assumption, never as data
 in its test.
+
+**Reusing the bank without tuning on it** (the review's item 3). The bank's evaluation deals are
+read again and again, by every candidate. Choosing among many candidates on them can fit their
+luck. So:
+
+- the bank's fixed deals screen; they never confirm. A candidate chosen on them is re-read, with
+  the bank, on fresh deals (a new seed from the allocation) and must PASS again there;
+- the final stage adds opponents the screen didn't use: the held-out tables (never tuned on,
+  `CLAUDE.md`) and BR6 where the menus match;
+- each pre-registration counts the comparisons already made on the bank's deals, and the
+  multiplicity correction (section 6) covers them.
 
 ## 9. Applying it to the decisions in front of us
 
@@ -589,33 +649,41 @@ stayed paired, and on Leduc they don't; section 5.4, `declared.md` D1).
 
 ## 12. The reporting template
 
-Every result that judges a change, case A or B, reports these, in this order (the list will
-follow Kevin's item 11 once the review's text is in the repository):
+Every important algorithm comparison (case B) reports the review's item 11 list, in this order;
+a case-A result reports the same with one run an arm and no training part. Items 1 to 13 are
+the review's; 14 to 18 are ours.
 
-1. **The question**: case A (this file) or case B (this configuration), and the decision it
-   feeds.
-2. **Pre-registration**: the commit and date, written before the data. Any deviation is listed,
-   with its reason.
-3. **Arms**: each arm's spec hash, training settings, budget, threads, training seeds, the
-   number of trainings, and the bank used (its tags).
-4. **Evaluation**: each metric's settings, deals or hands, seeds, and the evaluators' versions.
-   For AIVAT, its estimator's sha256 and the plain figure beside it.
-5. **Per metric**:
-   - the estimate (candidate minus reference) with its SE split into training and evaluation
-     parts;
-   - degrees of freedom;
-   - the one-sided bound used;
-   - z or t;
-   - the margin (δ or ν).
-6. **Outcome**: PASS, FAIL or INCONCLUSIVE, by the pre-registered rule, at which look, with
-   the false PASS and false FAIL rates the rule was calibrated for.
-7. **Checks**: the candidate's run sd against the bank's (the guard); the repeat on fresh
-   deals; multiplicity (how many metrics, candidates, looks; the correction used).
-8. **Power**: the MDE at the run counts used (what the test would have seen 80% of the time).
-9. **Cost**: container-hours and dollars, training and evaluation apart.
-10. **What it does not show**: transfer to full scale, opponents not met, sizes not tested.
-    Exploiter figures (LBR6, LBR6-wide-T, BR6) are never called the game's exploitability.
-11. **Files**: where the raw rows are, and the command that reproduces each figure.
+1. **Independent reference runs**: their number, and the bank used (its tags).
+2. **Independent candidate runs**: their number, and at which look the comparison stopped.
+3. **Training seeds** of every run, both arms.
+4. **Each blueprint's score** on each metric, run by run, with its evaluation SE.
+5. **Mean and median** of each arm, per metric.
+6. **Within-run evaluation uncertainty**: the evaluation sd a run, from the per-deal rows (or
+   the reported SEs where no rows are kept), and how the runs' shared deals were accounted for.
+7. **Between-run training variance**: σ_T, pooled over the bank and the candidate's runs, with
+   its 95% interval, and the candidate's run sd against the bank's (the guard).
+8. **Combined uncertainty**: the SE of the difference of arm means, with its degrees of
+   freedom, split into its training and evaluation parts.
+9. **Effect size**: candidate minus reference, in bb/100, and as a share of the margin.
+10. **CI**: the one-sided bounds the rule uses (at the look's calibrated level), and the
+    two-sided 95% interval beside them.
+11. **Practical significance**: the margin δ (or ν for a safety metric), fixed before the data,
+    and where the interval sits against it.
+12. **Compute cost**: container-hours and dollars, training and evaluation apart.
+13. **PASS, FAIL or INCONCLUSIVE**, by the pre-registered rule, with the false PASS and false
+    FAIL rates the rule was calibrated for.
+14. **Pre-registration**: the commit and date, written before the data; any deviation, with
+    its reason.
+15. **Arms and evaluation**: each arm's spec hash, training settings, budget and threads; each
+    metric's settings, deals, seeds and evaluator versions. For AIVAT, its estimator's sha256
+    and the plain figure beside it.
+16. **Checks**: the re-read on fresh deals; multiplicity (how many metrics, candidates and
+    looks, and the correction used); the power the run counts had (the effect they would have
+    seen 80% of the time).
+17. **What it does not show**: transfer to full scale, opponents not met, sizes not tested.
+    LBR6-wide-T stays an approximate exploitation measure: never the exact six-player
+    exploitability, nor a full measure of robustness. The same holds for LBR6 and BR6.
+18. **Files**: where the raw rows are, and the command that reproduces each figure.
 
 ## 13. Changes proposed elsewhere
 
