@@ -7,9 +7,10 @@ is over its tolerance: a tolerance on EV loss, never exact actions (ROADMAP S0.3
 in `data/spot_bank/`, one JSON file a spot. `docs/research/runs/s0/spot_bank.md` has how it
 was built, what it holds and every measurement below.
 
-Status, 2 Dec 2026: built on a lab stand-in for Mark 3 (the lab's 16M file, `lbr6`'s lab
-files), against the training set's bots. The harvest from Mark 3's real file and the check of
-Mark 3 on the bank are written steps, not run (`spot_bank.md`, "On Mark 3").
+Status, 3 Dec 2026: built on a lab stand-in for Mark 3 (the lab's 16M file, `lbr6`'s lab
+files), against the training set's bots; `data/spot_bank/` now holds Mark 3's own bank, harvested
+and built the same way on Kevin's Mac (`spot_bank.md`, "On Mark 3";
+`runs/s0/mac_mark3/RESULT.md`, section 3).
 
 ## What a spot is
 
