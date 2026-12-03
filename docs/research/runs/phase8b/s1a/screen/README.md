@@ -3,11 +3,77 @@
 Pre-registered 3 Dec 2026, before any launch (`experiments.md`, "S1a: the repair screen on Mark
 3, pre-registered", holds the same rules). Kevin decided on 3 Dec 2026 (relayed by Manager
 Fred) to run the S1a repair screen on Mark 3 on the cloud: ROADMAP 4.1 items 2a, 2b and 6, the
-gates table's row "S1a, play-time fixes". **Nothing is launched.** The paid run starts only
-after Kevin approves its cap (Manager Fred takes it to him) and Manager Fred sends the launch
-message. The job is `tools/s1a_screen/job.py` (its docstring has every step), the config
-`screen.json`, the settings example `cloud-s1a-screen.env.example`, Kevin's Terminal brief
-`LAUNCH.md`, the free check `free_check/`.
+gates table's row "S1a, play-time fixes". Kevin approved its $9.50 cap and it ran once, on 3
+Dec 2026: the result is the next section; everything after it is the plan as pre-registered.
+The job is `tools/s1a_screen/job.py` (its docstring has every step), the config `screen.json`,
+the settings example `cloud-s1a-screen.env.example`, Kevin's Terminal brief `LAUNCH.md`, the
+free check `free_check/`.
+
+## Result (3 Dec 2026)
+
+Run once, as pre-registered, from Kevin's Mac with the $9.50 cap: launched about 18:35 UTC, the
+job done 19:33 UTC; 76 of 76 steps, no crash, restart, preemption or warning; about $1.17.
+Mark 3's sha256 in `screen-plan.json` is the registered `0b20bc0b...17445`; the purified file's
+is `a78da712...6b3f3`. Source: `screen-summary.md` as Kevin pasted it to Manager Fred (the
+bucket's name removed). The 92 result files and their `sha256.txt` (92 lines) are on Kevin's
+Mac in `~/s1a-screen/`, not yet in `results/`.
+
+**The screen's rule recommends NP (`never_all_in` with purification) for S1b's combination.
+It is not adopted: whether P goes into S1b is pending Kevin's decision on P**, because P's
+pooled tables are not shown no worse (rule 3's flag, safeguard 1). Nothing is promoted.
+
+LBR6-wide-T against Mark 3: +344.1 ± 3.5 bb/100 on all-in equity (A6 +345.4 ± 2.7), 50,000
+deals. Purification changed 94,107,380 of 144,732,879 information sets, mean moved 0.197.
+
+| Arm | Tables, arm - Mark 3 | LBR6 De (equity) | Arena | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| N | +21.79 ± 0.74 | -13.4 ± 3.4 | +0.22 ± 0.29 | survives |
+| L | -1.25 ± 0.31 | +14.6 ± 1.4 | | screened out |
+| P | -0.41 ± 0.76 | -11.0 ± 2.4 | +2.49 ± 0.25 | survives; flag: tables not shown no worse |
+| NL | +20.37 ± 0.78 | -8.9 ± 3.4 | | survives |
+| NP | +21.15 ± 1.04 | -23.8 ± 3.9 (A6 -27.3 ± 3.2) | +2.49 ± 0.25 | survives |
+| LP | -0.42 | -11.0 | | survives; flag as P |
+| NLP | as NP | as NP | as NP | survives |
+
+Blank cells weren't in the summary as relayed. The arena can't see N or L, so L and NL play it
+exactly as N does, and LP and NLP as P (as in the free check).
+
+| Arm, per table | mixed | stations | nits | tags | lags | maniacs | fish247 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| N | +21.62 | +0.35 | +8.34 | +15.36 | +30.94 | +74.89 | +1.02 |
+| NP | +17.56 ± 2.57 | +8.28 ± 3.50 | +2.37 ± 1.22 | +11.32 ± 1.62 | +31.94 ± 2.68 | +78.06 ± 4.42 | -1.49 ± 1.59 |
+
+What it says:
+
+- **N carries the gain**: tables +21.8 ± 0.7 (Kevin's Mac on Mark 3: +24.5 ± 2.8; the free
+  check's lab file: +26.1 ± 4.7), most of it at maniacs, lags, mixed and tags, and it makes Mark
+  3 harder to exploit (De -13.4 ± 3.4).
+- **L regresses**: tables -1.25 ± 0.31, and LBR6-wide-T wins 14.6 ± 1.4 bb/100 more against
+  it. It has no discovery and fails the no-loss guard (-1.25 + 1.96 x 0.31 = -0.64, under 0).
+  Beside N it costs too (NL +20.37 against N's +21.79; De -8.9 against -13.4); beside P it
+  changes almost nothing (LP as P, NLP identical to NP), as in the free check.
+- **Te**: L passes the provisional exploiter guard (14.6 + 1.96 x 1.4 = 17.3, under 20) although
+  it is clearly more exploitable. It decided nothing here (L had no discovery), but Te = 20 is
+  loose against an effect of this size: for Kevin when he fixes Te (ROADMAP 2.2).
+- **P trades table results for robustness**. It is harder to exploit (De -11.0 ± 2.4 alone; NP
+  -23.8 ± 3.9 against N's -13.4) and wins in the arena against five Mark 3 (+2.49 ± 0.25). Its
+  tables are flat to negative: -0.41 ± 0.76 alone, -0.64 ± 0.80 beside N, with 95% lower bounds
+  under -2 bb/100 at mixed, nits, tags, lags and fish247. Pooled, x - 2.5 SE = -2.31: not shown
+  no worse, a possible cost over 2 bb/100 against the training tables, so safeguard 1 sends it to
+  Kevin before S1b adopts it. NP at fish247: -1.49 ± 1.59 (lower bound -4.61; N alone +1.02).
+- **Off the tree** in the arena: 0 for every file (as designed).
+- **Decision speed** (one thread; reported, never a gate): p50 0.009 ms, p99 0.013 ms, worst
+  0.509 ms (NLP), 0 fallbacks, 0 deadline violations.
+- **Memory**: the engine's peak 6.4 GB; the machine's 5.5 GB in use at the Python steps' peak.
+
+**Cost against the projection**: about an hour from launch to finish and $1.17, against the
+free check's central 2.8 h and $4.22. The tables took 894 s (projected about 3,400) and the
+eight LBR6 readings 1,188 s (projected about 4,600): 2.4M hands in 1,188 s is about 32 hands a
+second a thread against Mark 3 on c4a's cores, four times the stand-in's 7.9 in a cloud
+session's container. For the next projection on this machine, use about 30.
+
+Open: Kevin's decision on P; the result files into `results/` (`LAUNCH.md`, step 6, "Where the
+results go" below).
 
 ## What it decides
 

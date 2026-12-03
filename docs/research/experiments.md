@@ -6960,6 +6960,49 @@ file's decisions as built, 0.1% to 5.1% with N and L (0 in the arena). Decision 
 0.08 ms, worst 2.9 ms, no fallbacks. Projection of the paid run: 2.8 h and $4.22 central, 5.2 h
 and $7.82 pessimistic; proposed cap $9.50 (`runs/phase8b/s1a/screen/README.md`, "Cost").
 
+## S1a: the repair screen on Mark 3, the result (3 Dec 2026)
+
+As pre-registered above, run once from Kevin's Mac with Kevin's $9.50 cap (c4a-highcpu-64 Spot):
+launched about 18:35 UTC, the job done 19:33 UTC, 76 of 76 steps, no crash, restart, preemption
+or warning, about $1.17; afterwards only the bucket is left (about $2.63 a month). Mark 3's
+sha256 checked (`0b20bc0b...17445`); the purified file `a78da712...6b3f3`. Source: the job's
+`screen-summary.md` as Kevin pasted it to Manager Fred; the 92 result files and their sha256s are
+on Kevin's Mac (`~/s1a-screen/`), not yet in the repo. Write-up:
+`runs/phase8b/s1a/screen/README.md`, "Result".
+
+**The screen's rule recommends NP (never_all_in with purification) for S1b's combination; not
+adopted, pending Kevin's decision on P** (P's pooled tables not shown no worse: rule 3's flag,
+safeguard 1). Nothing is promoted. LBR6-wide-T against Mark 3 +344.1 ± 3.5 bb/100 (A6 +345.4 ±
+2.7); purification changed 94.1M of 144.7M information sets, mean moved 0.197.
+
+| Arm | Tables, arm - Mark 3 | LBR6 De (equity) | Arena | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| N | +21.79 ± 0.74 | -13.4 ± 3.4 | +0.22 ± 0.29 | survives |
+| L | -1.25 ± 0.31 | +14.6 ± 1.4 | as N | screened out |
+| P | -0.41 ± 0.76 | -11.0 ± 2.4 | +2.49 ± 0.25 | survives, flag |
+| NL | +20.37 ± 0.78 | -8.9 ± 3.4 | as N | survives |
+| NP | +21.15 ± 1.04 | -23.8 ± 3.9 | +2.49 ± 0.25 | survives |
+| LP | -0.42 | -11.0 | as P | survives, flag |
+| NLP | as NP | as NP | as NP | survives |
+
+"As N", "as P": not in the relayed summary; the arena can't see L, so those arms play it exactly
+as N or P does (as in the free check).
+
+- N carries the table gain (+21.8 ± 0.7; Kevin's Mac +24.5 ± 2.8) and makes Mark 3 harder to
+  exploit. NP per table: mixed +17.6, stations +8.3, nits +2.4, tags +11.3, lags +31.9, maniacs
+  +78.1, fish247 -1.5 ± 1.6 (lower bound -4.6).
+- L regresses on both: tables -1.25 ± 0.31, LBR6-wide-T +14.6 ± 1.4 more against it; no
+  discovery, and it fails the no-loss guard. It passes the provisional exploiter guard (17.3,
+  under Te = 20) all the same: Te = 20 is loose against an effect this size, for Kevin when he
+  fixes Te.
+- P trades table results for robustness: De -11.0 ± 2.4 (NP -23.8 against N's -13.4), arena
+  +2.49 ± 0.25, tables -0.41 ± 0.76 alone and -0.64 ± 0.80 beside N, with lower bounds under -2
+  at five of the seven tables.
+- Off the tree in the arena 0; decision speed p50 0.009 ms, p99 0.013 ms, worst 0.509 ms, 0
+  fallbacks; memory 6.4 GB at most.
+- Against the projection (central 2.8 h, $4.22): tables 894 s, LBR6 1,188 s (about 32 hands a
+  second a thread, four times the stand-in's rate in the container).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
