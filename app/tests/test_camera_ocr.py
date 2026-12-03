@@ -1,0 +1,101 @@
+"""The live camera OCR diagnostic (tools/camera_ocr) without a camera: the frame slot, the scoring,
+and the whole session on a simulated camera with the real text reader."""
+import os
+import random
+import tempfile
+import threading
+import time
+
+import cv2
+import numpy as np
+import pytest
+
+from tools.camera_ocr.core import LatestFrame, Session, SimulatedCamera
+from tools.camera_ocr.matcher import CORRECT, INCORRECT, MISSING, edits, score
+from tools.camera_ocr.pattern import Pattern, Token, make_pattern, render
+
+
+def test_slot_keeps_only_the_newest_frame_and_counts_skipped():
+    slot = LatestFrame()
+    for v in range(5):
+        slot.put(np.full((2, 2, 3), v, np.uint8))
+    fr = slot.take(0.1)
+    assert fr.seq == 5 and int(fr.image[0, 0, 0]) == 4
+    assert slot.skipped == 4
+    assert slot.take(0.05) is None  # nothing new: no frame is read twice
+    slot.clear()
+    assert slot.peek() is None
+
+
+def test_slot_wakes_a_waiting_reader():
+    slot = LatestFrame()
+    got = []
+    t = threading.Thread(target=lambda: got.append(slot.take(2.0)))
+    t.start()
+    time.sleep(0.05)
+    slot.put(np.zeros((2, 2, 3), np.uint8))
+    t.join(3.0)
+    assert got and got[0] is not None
+
+
+def test_patterns_are_reproducible_and_fit():
+    a = make_pattern(random.Random(3), 42, 10)
+    b = make_pattern(random.Random(3), 42, 10)
+    assert a == b and a.tokens[0].text == "#0042" and len(a.tokens) == 11
+    assert len({t.text for t in a.tokens}) == 11
+    img = render(a, 1280, 800)
+    assert img.shape == (800, 1280, 3) and img.std() > 5
+    with pytest.raises(ValueError):
+        render(make_pattern(random.Random(1), 1, 60), 300, 200)
+
+
+def test_scoring_correct_misread_missing_extra_and_unidentified():
+    p = Pattern(7, [Token("#0007", "id", 56), Token("1,234", "number", 24), Token("abcDef", "text", 16),
+                    Token("$950", "number", 36)])
+    res = score([("#0007 1,234", 0.9), ("abcDel", 0.6), ("zzz", 0.5)], {7: p})
+    by = {t.text: t for t in res.tokens}
+    assert res.pid == 7
+    assert by["1,234"].outcome == CORRECT and by["1,234"].confidence == 0.9
+    assert by["abcDef"].outcome == INCORRECT and by["abcDef"].read == "abcDel"
+    assert by["$950"].outcome == MISSING
+    assert res.extra == ["zzz"]
+    # without the ID the frame isn't scored against any pattern
+    assert score([("1,234 abcDef", 0.9)], {7: p}).pid is None
+    # an ID of a pattern that wasn't shown doesn't count
+    assert score([("#0008", 0.9)], {7: p}).pid is None
+    assert edits("kitten", "sitting") == 3
+
+
+def test_live_session_on_a_simulated_camera_reads_and_releases():
+    from app.vision.ocr import FallbackOcr
+
+    ocr = FallbackOcr("auto")
+    if ocr.name == "none":
+        pytest.fail("no text reader installed (install what python.yml installs)")
+    shown = {"img": None}
+    # a camera-like view: slightly smaller and blurred, as a camera would see a screen
+    view = lambda img: cv2.GaussianBlur(cv2.resize(img, None, fx=0.9, fy=0.9, interpolation=cv2.INTER_AREA),  # noqa: E731
+                                        (3, 3), 0)
+    cam = SimulatedCamera(lambda: shown["img"], view=view, fps=30)
+    before = set(os.listdir(tempfile.gettempdir()))
+    s = Session(cam, ocr)
+    s.start()
+    rng = random.Random(5)
+    try:
+        for k in range(3):
+            p = make_pattern(rng, 100 + k, 6)
+            shown["img"] = render(p, 1100, 700)
+            s.mark_shown(p)
+            deadline = time.time() + 30
+            while time.time() < deadline and len(s.id_latency_ms) <= k:
+                time.sleep(0.05)
+    finally:
+        s.stop()
+    snap = s.snapshot()
+    assert not cam.is_open and s.slot.peek() is None and snap["last"] is None  # released, frames dropped
+    assert len(snap["id_latency_ms"]) == 3  # every change was picked up, live
+    t = snap["totals"].all()
+    assert t[CORRECT] / sum(t.values()) > 0.8  # x / X and the like are real misreads; this checks the pipeline
+    assert snap["frames_read"] > len(snap["ocr_ms"])  # frames kept coming while the OCR worked
+    assert "display change to its ID read: median" in s.summary()
+    assert set(os.listdir(tempfile.gettempdir())) - before == set()  # no files made
