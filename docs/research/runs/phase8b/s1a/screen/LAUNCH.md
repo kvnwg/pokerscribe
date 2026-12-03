@@ -3,7 +3,7 @@
 A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`. Kevin pastes
 everything below the line as one message, **only once Kevin has approved the cap and Manager
 Fred has sent the launch message**. It launches and watches one run on a rented 64-core machine
-(about @HOURS@ hours), then writes its report. Every command starts with `cd ~/pokerscribe && `,
+(about 2.8 hours), then writes its report. Every command starts with `cd ~/pokerscribe && `,
 so each one works on its own in a new Terminal window.
 
 The plan is `README.md` in this folder (the pre-registration; `experiments.md` has the same
@@ -26,8 +26,8 @@ any poker site. Read only what a step below needs from
 | Settings | `~/.config/pokerscribe/cloud-s1a-screen.env` |
 | Example | `docs/research/runs/phase8b/s1a/screen/cloud-s1a-screen.env.example` |
 | Run (machine `ps-<run>`) | `six-lean-1-s1a-screen` |
-| Cap (`BUDGET_USD`) | @CAP@ (Kevin's approval, @DATE@) |
-| Central estimate | about @HOURS@ hours, about $@DOLLARS@ at $1.51 an hour |
+| Cap (`BUDGET_USD`) | $9.50, proposed (Kevin approves it before the launch) |
+| Central estimate | about 2.8 hours, about $4.22 at $1.51 an hour |
 | Files reused from `six-lean-1` | `strategy-1024000000.bps` |
 | The job's steps | 76 |
 
@@ -81,14 +81,14 @@ out in full: zsh doesn't split `P="--settings ..."; cmd $P` into two words.
   EOF
   ```
   It prints `filled 3` (nothing if the file was there already).
-- Tell Kevin before launching: "The S1a screen: about @HOURS@ hours, about $@DOLLARS@ at $1.51
-  an hour, capped at $@CAP@."
+- Tell Kevin before launching: "The S1a screen: about 2.8 hours, about $4.22 at $1.51
+  an hour, capped at $9.50."
 - Ask Kevin for today's Spot price of c4a-highcpu-64 in us-central1 and put it in
   `SPOT_PRICE_PER_HOUR` (the file has $1.445888 from Google's pricing pages on 27 Nov 2026;
   keep it if he has none).
 - Then, without printing values:
   ```
-  cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1a-screen.env && grep -cE '^(PROJECT|BUCKET|SERVICE_ACCOUNT)=.+' $F && grep -x 'BUDGET_USD=@CAP@' $F
+  cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1a-screen.env && grep -cE '^(PROJECT|BUCKET|SERVICE_ACCOUNT)=.+' $F && grep -x 'BUDGET_USD=9.50' $F
   cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1a-screen.env && K='^(PROJECT|BUCKET|SERVICE_ACCOUNT|SPOT_PRICE_PER_HOUR)=' && diff <(grep -vE "$K" $F) <(grep -vE "$K" docs/research/runs/phase8b/s1a/screen/cloud-s1a-screen.env.example) && echo same
   cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1a-screen.env && C=~/.config/pokerscribe/cloud-phase8-calibration.env && for k in PROJECT BUCKET SERVICE_ACCOUNT; do [ "$(grep "^$k=" $F)" = "$(grep "^$k=" $C)" ] && echo "$k same"; done
   ```
@@ -120,11 +120,14 @@ out in full: zsh doesn't split `P="--settings ..."; cmd $P` into two words.
   plus the CPUs of every live C4A machine you wrote down. Less, or a FIX line on it: stop and
   tell Kevin the screen waits.
 - `cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1a-screen.env launch --dry-run`
-  must show c4a-highcpu-64, SPOT, a 100 GB Hyperdisk Balanced at 4,000 IOPS and 1,000 MiB/s, a
-  build-mode bundle with `config/screen.json`, the pinned wheels file (one wheel, treys) and the
-  trainer files (the Python files of `app` and `tools`, and the k200 tables), the reuse of
-  `six-lean-1:strategy-1024000000.bps`, "price $1.5133/h" (a little different with today's Spot
-  price), and "cap $@CAP@ buys about @CAPHOURS@ h". Otherwise stop and ask Kevin.
+  must show: "bundle ... (build mode, 148 MB): config/screen.json, engine-src.tar.gz,
+  python-requirements.txt, run.json, supervisor.py, 201 trainer file(s) under files/" (the
+  Python files of `app` and `tools`, and `files/k200/` with `river.abs`, `turn.abs`, `flop.abs`;
+  the size and count a little different if main has moved); a machine `c4a-highcpu-64`, `SPOT`,
+  with `boot-disk-size=100GB`, `hyperdisk-balanced`, `provisioned-iops=4000` and
+  `provisioned-throughput=1000` in its gcloud line; "price $1.5133/h (machine $1.4459, IP
+  $0.0025, disk $0.0649)" (a little different with today's Spot price); and "cap $9.50 buys
+  about 6.3 h". Otherwise stop and ask Kevin.
 
 **3. Launch.**
 ```
@@ -144,13 +147,14 @@ cd ~/pokerscribe && tail -5 ~/s1a-screen/recover.log
 ```
 Write down the time each phase starts. Healthy:
 - machine RUNNING; trainer running, crashes 0;
-- the first @BOOT@ minutes or so: boot, the Rust build of `blueprint`, the k200 tables, the
+- the first 20 minutes or so: boot, the Rust build of `blueprint`, the k200 tables, the
   pinned wheel (treys), then `reusing` Mark 3 (5.9 GB) in the logs;
 - then the progress counts the job's 76 steps, in this order: `bindings` and `build-lbr6`
-  (`cargo build`, a few minutes), `post` (the purified file, @POST@), `arena-*` (7, about
-  @ARENA@ each), `tables-*` (49, about @TABLE@ each), `lbr6-*` (8, `base` first, about @LBR6@
-  each), `latency-set` and `latency-*` (9, under a minute each), then `"event":"done"`;
-- memory on `watch`'s line under about @MEM@ GB;
+  (`cargo build`, a few minutes), `post` (the purified file, about a minute), `arena-*` (7, about
+  1 to 3 minutes each), `tables-*` (49, about 1 to 2 minutes each, the arms with P the longest),
+  `lbr6-*` (8, `base` first, about 10 to 20 minutes each), `latency-set` and `latency-*` (9,
+  under a minute each), then `"event":"done"`;
+- memory on `watch`'s line under about 40 GB;
 - artifacts growing (`screen-*.json`, `screen-*.csv`, `screen-summary.md`, the bindings and
   `screen-bin-lbr6`), no failed uploads;
 - cost rising about $1.51 an hour;
@@ -162,7 +166,7 @@ Write down the time each phase starts. Healthy:
 - `recover` exits before the run is done (restarts used up, a stop not by a preemption, setup
   stuck), or the cap stops the run;
 - no new step line for 60 minutes once the job has started (the longest step, an LBR6 reading,
-  takes about @LBR6@);
+  takes about 10 to 20 minutes);
 - a crash, a repeated failed upload, an error, "refused" or a WARNING appears (the job refuses,
   exit 2, if Mark 3 isn't the file expected, if the machine's memory is under 40 GB, or if the
   config isn't the pre-registered one; it exits 1 if a step fails);

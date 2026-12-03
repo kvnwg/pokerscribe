@@ -6901,6 +6901,21 @@ hands a table, `runs/s0/mac_mark3/results/split/split.txt`).
 **Tolerances.** Te = 20 bb/100 (provisional); the no-worse margin 2.0 bb/100 at 2.5 SE; the
 no-loss bar at 1.96 SE; LBR6's deal rows must reproduce its report's figure to 1e-6 relative.
 
+**Safeguard 2's free check** (3 Dec 2026, $0, a 4-core cloud session's container;
+`runs/phase8b/s1a/screen/free_check/README.md`, seeds 1,301,201 to 1,301,240): the job end to
+end at small sizes on a 64M-iteration `six-lean` lab blueprint (k10) and on a stand-in of Mark
+3's size and layout (k200, made-up probabilities, for time and memory). Both exit 0 with all 76
+steps (22.0 and 21.8 minutes). On the lab file (1,200 hands a table, 512 LBR6 deals, 20,000
+arena deals): tables N +26.1 ± 4.7, NL +24.4 ± 4.7, NP +25.7 ± 7.2, NLP +25.7 ± 7.2 (BH
+discoveries), L -0.6 ± 1.6, P +1.3 ± 5.3, LP +1.4 ± 5.3; no arm survives at these sizes (SE(De)
+18 to 35, the arena's SE 2.2). Systematic, for Kevin: P moves single tables both ways
+(stations +60.3 ± 23.8, fish247 -32.2 ± 10.5, lags -20.9 ± 12.0). LBR6 pairs at correlation
+0.47 to 0.88, so SE(De) at 50,000 deals is about 1.8 to 3.6 (the exploiter condition needs at
+most 5.6). Off the tree at the seven training tables: 2.5% (stations) to 45.7% (maniacs) of the lab
+file's decisions as built, 0.1% to 5.1% with N and L (0 in the arena). Decision speed: p99 at most
+0.08 ms, worst 2.9 ms, no fallbacks. Projection of the paid run: 2.8 h and $4.22 central, 5.2 h
+and $7.82 pessimistic; proposed cap $9.50 (`runs/phase8b/s1a/screen/README.md`, "Cost").
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -91,7 +91,7 @@ was running, from its start, on the same seeds.
 | Condition | SE an arm (expected) | What it detects |
 | --- | --- | --- |
 | Tables, pooled | about 1.1 bb/100 (N on the Mac: 2.8 at 42,000 hands; P changes every mixed decision, so its SE may be larger) | at 80% power, a gain of about 3.6 bb/100 when only one p value is a discovery (z 2.45 at 0.10 / 14), about 2.3 when all are (z 1.28); the roadmap's row says about 4. A true loss of 4 is screened out 96% of the time, of 2 about 46% (and flagged, rule 3) |
-| LBR6-wide-T, De | unpaired, at the lab's sd a deal (889, `runs/s0/lbr6.md`): 5.6 bb/100. Paired by deal: less, by the correlation the free check reads | the exploiter condition needs SE(De) <= 5.6 for Te = 20 (Te >= 3.6 SE, ROADMAP 2.2). At twice the lab's sd and no pairing gain, SE 11.4, and an arm as robust as Mark 3 would fail it about 58% of the time: the free check reads the pairing on the lab file, and the result is reported with its SE |
+| LBR6-wide-T, De | unpaired, at the lab's sd a deal (889, `runs/s0/lbr6.md`): 5.6 bb/100. Paired by deal: less, by the correlation the free check reads | the exploiter condition needs SE(De) <= 5.6 for Te = 20 (Te >= 3.6 SE, ROADMAP 2.2). At twice the lab's sd and no pairing gain, SE 11.4, and an arm as robust as Mark 3 would fail it about 58% of the time: the free check reads the pairing on the lab file, and the result is reported with its SE. **The free check**: correlation 0.47 to 0.88 on the lab file, SE(De) at 50,000 deals 1.8 to 3.6 (1.1 to 3.2 on the stand-in's sd), under 5.6 for every arm |
 | Arena | about 0.32 bb/100 (G4: a blueprint at one seat, sd 320 a deal) | an arm with no effect passes the no-worse bar with chance about 1 |
 
 ## Safeguard 1: the trade-offs
@@ -110,7 +110,7 @@ was running, from its start, on the same seeds.
 
 | Condition | Opponents | Bets off the menu | Tests |
 | --- | --- | --- | --- |
-| T, the tables | the seven training tables of rule bots (`tools/simulate.py`'s `TUNING_TABLES`), including `fish247` (247 Poker's bots as observed), `maniacs`, `lags` | many: G4's diagnosis found 12.6% to 25.8% of the 6M file's decisions off the tree at the held-out tables, most after a raise read as all in; the free check measures the share at these seven tables on the lab file | N and L (they trigger here), P |
+| T, the tables | the seven training tables of rule bots (`tools/simulate.py`'s `TUNING_TABLES`), including `fish247` (247 Poker's bots as observed), `maniacs`, `lags` | many: G4's diagnosis found 12.6% to 25.8% of the 6M file's decisions off the tree at the held-out tables, most after a raise read as all in; the free check measured the lab file at these seven tables: 2.5% (stations) to 45.7% (maniacs) as built, 0.1% to 5.1% with N and L | N and L (they trigger here), P |
 | E, LBR6-wide-T | a local best response at each seat, with the wide-T menu of sizes (limps, opens and raises off Mark 3's menu) | yes, by design: the sizes G4 showed matter | N and L against exploitation through off-menu sizes; P's exploitability |
 | A, the arena | five copies of Mark 3 | none: every bet is a menu size, so N and L change nothing there (the free check's arena figures for N and L equal Mark 3's) | P (and that N and L do no harm when nothing is off the menu) |
 | Decision speed | the five bots above, on every street | some (the bots' sizes) | every agent's time per decision |
@@ -157,7 +157,30 @@ The estimate and the proposed cap are below. **Cost** says whether the plan exce
 
 ## Cost
 
-Filled in from the free check's timing (`free_check/README.md`, "Projection").
+From the free check's timing (`free_check/README.md`, "Projection of the paid run", step by
+step):
+
+| Case | Machine hours | Dollars |
+| --- | ---: | ---: |
+| Central (the stand-in's rates at Mark 3's size) | 2.8 | $4.22 |
+| Pessimistic (twice the replayed hands, LBR6 at 5 hands a second a thread, slower boot and arena) | 5.2 | $7.82 |
+| Pessimistic and one Spot preemption | 5.8 | $8.79 |
+| The lab file's rates throughout | 1.7 | $2.56 |
+
+- **Machine**: c4a-highcpu-64 Spot in us-central1, $1.5133 an hour all in: the machine
+  $1.4459, its IP $0.0025, the disk (100 GB Hyperdisk Balanced, 4,000 IOPS, 1,000 MiB/s)
+  $0.0649. Google's prices of 27 Nov 2026; `LAUNCH.md` asks Kevin for today's Spot price.
+- **Storage**: the results, about 0.35 GB (49 table files of about 6.5 MB, 8 LBR6 files of
+  about 1 MB, the decision set, the bindings and `lbr6`), stay in the bucket: under $0.01 a
+  month. The purified file is never uploaded; Mark 3 is in the bucket already.
+- **Transfer**: the bundle up (148 MB) is free; the machine and the bucket share the region,
+  $0; the results down to the Mac, about 0.35 GB of internet egress, about $0.04.
+- **Proposed cap: $9.50** (`BUDGET_USD=9.50`; the dry run says it buys about 6.3 h, and the
+  supervisor stops the trainer 15 minutes before the cap, so about 6.0 h of machine time). It
+  covers the pessimistic case with one preemption. If the cap stops the run, the summary holds
+  what was measured, and nothing is resumed or raised without Kevin.
+- **Under $10**: the cap, the storage and the transfer come to at most about $9.55. Safeguard
+  4's review isn't required by its $10 line; the manager decides whether to ask for one anyway.
 
 ## Monitoring and stop criteria
 
