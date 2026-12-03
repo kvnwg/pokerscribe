@@ -36,7 +36,7 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 | Gate: leave-one-out of N and P (2.9) | **done (tools)**; amended for Kevin's conditions (`AMENDMENT.md`) | `compare.py`, `lbr6`, `table-match` |
 | AIVAT deciding | not available for S1b's agents | Read rules, a purified file and a new menu are outside the validated configurations: the plain figure decides (T21) unless a validation is run first |
 | Reported: fresh development tables (F1's bots, new parameters) | **unblocked** build, not started | |
-| Reported: rake K1 in the bindings' `run_match` and `tools/b0_arena.py` | **unblocked** build, not started | About 1 day (4.2's build list) |
+| Reported: rake K1 in the bindings' `run_match` and `tools/b0_arena.py` | **built** (3 Dec) | `run_match(..., rake="5,3,nfnd")` and `b0_arena.py --rake 5,3,nfnd`: the arena's raked match, results net of the rake, pooled parts at one rake. The agents play as built (unraked files at any table; the searchers search unraked), the reading of T28 (measured, not trained) |
 | Sealed final set (2.6) | not built | A fresh session Kevin or Fred starts; `SEALED_LOG.md` doesn't exist yet |
 | Safeguard 4, independent review of S1b's plan (over $10) | after the plan exists | |
 | Budget | Kevin decision | S1b's central estimate ($67 for (a), $89 for (c)) and the counted items pass the $100 (ROADMAP section 12) |
