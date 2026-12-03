@@ -1,0 +1,122 @@
+diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
+index 91c147e..6c2fe20 100644
+--- a/engine/crates/cfr/src/mccfr.rs
++++ b/engine/crates/cfr/src/mccfr.rs
+@@ -370,6 +370,9 @@ impl Pause {
+ /// Iterations between two looks at the clock.
+ const CLOCK_EVERY: u64 = 64;
+ 
++/// Probe only: "mode 3", the strategy sums added under a boosted action weighted by the boost.
++pub static PROBE_MODE3: AtomicBool = AtomicBool::new(false);
++
+ /// How one external sampling traversal treats the actions below the pruning threshold.
+ #[derive(Clone, Copy)]
+ struct Walk {
+@@ -533,7 +536,11 @@ impl<G: Game> Core<G> {
+                     v
+                 } else {
+                     if let Some(sum) = sum {
+-                        self.sums.add_plain(sum, &f.probs);
++                        if boosted && PROBE_MODE3.load(Ordering::Relaxed) {
++                            self.sums.add(sum, &f.probs, walk.boost);
++                        } else {
++                            self.sums.add_plain(sum, &f.probs);
++                        }
+                     }
+                     let i = w.rng.sample(&f.probs);
+                     let c = child(&self.game, s, f.actions[i]);
+@@ -996,6 +1003,61 @@ impl<G: Game + Sync> Mccfr<G> {
+     }
+ }
+ 
++/// Probe only: hooks for the audit's frozen-policy test and tail runs.
++impl<G: Game> Mccfr<G> {
++    #[doc(hidden)]
++    pub fn probe_used(&self) -> (usize, usize) {
++        (self.core.places.used_slots(), self.core.places.used_sum_slots())
++    }
++    #[doc(hidden)]
++    pub fn probe_save(&self, regrets: &mut Vec<f64>, sums: &mut Vec<f64>) {
++        let (r, s) = self.probe_used();
++        regrets.clear();
++        regrets.extend((0..r).map(|i| self.core.regret.get(i)));
++        sums.clear();
++        sums.extend((0..s).map(|i| self.core.sums.get(i)));
++    }
++    #[doc(hidden)]
++    pub fn probe_load(&self, regrets: &[f64], sums: &[f64]) {
++        for (i, &x) in regrets.iter().enumerate() {
++            self.core.regret.set(i, x);
++        }
++        for (i, &x) in sums.iter().enumerate() {
++            self.core.sums.set(i, x);
++        }
++    }
++    #[doc(hidden)]
++    pub fn probe_set_regret(&self, slot: usize, x: f64) {
++        self.core.regret.set(slot, x);
++    }
++    #[doc(hidden)]
++    pub fn probe_set_sum(&self, slot: usize, x: f64) {
++        self.core.sums.set(slot, x);
++    }
++    #[doc(hidden)]
++    pub fn probe_regret(&self, slot: usize) -> f64 {
++        self.core.regret.get(slot)
++    }
++    /// The slots of the set at `s` (added to the index if new).
++    #[doc(hidden)]
++    pub fn probe_slots(&self, s: &G::State, num_actions: usize, player: usize) -> (usize, Option<usize>) {
++        self.core.lookup(s, num_actions, player)
++    }
++    #[doc(hidden)]
++    pub fn probe_matching(&self, offset: usize, out: &mut [f64]) {
++        self.core.regret.matching(offset, out);
++    }
++    /// One external sampling traversal for `player` from the current tables with the given
++    /// coin, on worker 0 with generator `rng`.
++    #[doc(hidden)]
++    pub fn probe_traverse(&mut self, player: usize, prune: bool, boost: f64, rng: Rng) {
++        self.workers[0].rng = rng;
++        let root = self.core.game.root();
++        self.core
++            .external(&mut self.workers[0], &root, player, Walk { prune, boost }, false, 0);
++    }
++}
++
+ impl<G: Game + Sync> Solver for Mccfr<G> {
+     /// One iteration on the calling thread, whatever `threads` is.
+     fn iterate(&mut self) {
+diff --git a/engine/crates/cfr/src/store.rs b/engine/crates/cfr/src/store.rs
+index 774472e..497cfe6 100644
+--- a/engine/crates/cfr/src/store.rs
++++ b/engine/crates/cfr/src/store.rs
+@@ -421,6 +421,16 @@ impl Regrets {
+         }
+     }
+ 
++    /// Probe only: writes one slot (a value `get` gave back gives the same bits).
++    pub fn set(&self, slot: usize, x: f64) {
++        match self {
++            Regrets::F64 { cells, .. } => cells.slice(slot, 1)[0].store(x.to_bits(), Ordering::Relaxed),
++            Regrets::I32 { cells, scale, .. } => {
++                cells.slice(slot, 1)[0].store((x * scale).round() as i32, Ordering::Relaxed)
++            }
++        }
++    }
++
+     /// Adds `delta` (in the game's units) to one slot, keeping the floor.
+     #[inline]
+     pub fn add(&self, slot: usize, delta: f64) {
+@@ -641,6 +651,11 @@ impl Sums {
+         f64::from_bits(self.0.slice(slot, 1)[0].load(Ordering::Relaxed))
+     }
+ 
++    /// Probe only: writes one slot.
++    pub fn set(&self, slot: usize, x: f64) {
++        self.0.slice(slot, 1)[0].store(x.to_bits(), Ordering::Relaxed);
++    }
++
+     /// As [`Regrets::scale_all`]: zeros are left unwritten.
+     pub fn scale_all(&mut self, used: usize, factor: f64) {
+         self.0.for_each_mut(used, |segment| {

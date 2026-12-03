@@ -6243,6 +6243,27 @@ Written before either run started; the full declaration is
   next to I (+3.89 ± 1.19) and A (+5.51 ± 1.19); training time.
 - **The trade-off** is T29 in `ROADMAP.md`, section 7 (to Kevin, cost unknown at scale).
 
+## cfr pruning audit: the Leduc experiments, declared (3 Dec 2026)
+
+Manager Fred's audit brief, items 4 to 6: settle importance-weighted pruning (IW) before any paid
+run. $0, this container. Written before any of them ran; the full declaration, with the
+criteria, is `runs/phase8b/cfr_pruning/audit/declared.md`.
+
+- **Frozen-policy estimator test:** five frozen Leduc states (seeds 53, 110 and 1; one with a
+  line at -2,000 for nested cases; one with a set edited into regret matching's uniform fallback;
+  one with integer regrets and a floor), p 0.95 and 0.90, both players, 2M independent
+  traversals per mode (none, plain, IW with the probe's "mode 3" averages), against exact
+  expectations from a full-width walk. Read per category (pruned, nested, descendant, sibling,
+  fallback, the other player's sums under pruned actions): the expected update relative to
+  none's, z-scores, variance. A for the traverser's regrets is read as confirmed only on the
+  criteria stated there.
+- **Leduc tails:** none, plain and IW at p 0.95, seeds 1 to 1,000 paired, the test's settings,
+  failure above 2.5e-2; freeze episodes of in-support pairs; the main conclusion ("IW fails less
+  often than plain, with a lower p99") confirmed on fresh seeds 1,001 to 1,500 by a stated test.
+- **Screen:** plain with a floor at 1.033 times the line, IW with that floor, IW at p 0.90, and
+  IW with mode 3, on seeds 1 to 200 first, with a stated drop rule; survivors to 1,000 seeds. Not
+  run, with reasons: a scaled threshold, VR-MCCFR baselines, a fix for the uniform fallback.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
