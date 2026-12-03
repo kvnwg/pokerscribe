@@ -59,7 +59,7 @@ for bit (cfr's `golden.rs` fingerprints), so BR6 here reads as it read I and A.
    (`runs/phase8b/cfr_pruning/probe/probe_regrets.rs`, `regrets`), unchanged, and beside it one
    more function in a copy of that file (`frozen`, kept in this folder): `regrets` applies no
    set-weight filter and doesn't sum the weight, so `frozen` adds those two. (Corrected on 3 Dec
-   2026 at about 02:35 UTC, during P's training, before any reading: the first version said
+   2026 at 02:31 UTC, during P's training, before any reading: the first version said
    `regrets` alone did both.)
 3. **BR6** on P's and W's 64M files with the free check's settings: `blueprint respond`, 256M
    iterations, 4 threads, seed 1,301,907, 1M valuation hands, valuation seed 1,301,908. Beside
