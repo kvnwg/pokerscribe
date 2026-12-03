@@ -16,11 +16,30 @@ job done 19:33 UTC; 76 of 76 steps, no crash, restart, preemption or warning; ab
 Mark 3's sha256 in `screen-plan.json` is the registered `0b20bc0b...17445`; the purified file's
 is `a78da712...6b3f3`. Source: `screen-summary.md` as Kevin pasted it to Manager Fred (the
 bucket's name removed). The 92 result files and their `sha256.txt` (92 lines) are on Kevin's
-Mac in `~/s1a-screen/`, not yet in `results/`.
+Mac in `~/s1a-screen/`, not yet in `results/`. To commit there when Kevin sends them (Manager
+Fred, 3 Dec 2026): `screen-summary.md`, `screen-summary.json`, `screen-plan.json`,
+`screen-post.json`, `screen-job.json`, `screen-arena-*.json`, `screen-lbr6-*.json` (not the
+CSVs), `screen-latency-*.json` except `screen-latency-set.json`, `screen-memory.json`,
+`screen-peaks.json`, and `sha256.txt` (the sha256s of all 92). The rest, about 0.3 GB (mostly
+the 49 `screen-tables-*.json` of about 6.5 MB each, too large for git), stay in the bucket,
+which keeps all 92.
 
 **The screen's rule recommends NP (`never_all_in` with purification) for S1b's combination.
-It is not adopted: whether P goes into S1b is pending Kevin's decision on P**, because P's
-pooled tables are not shown no worse (rule 3's flag, safeguard 1). Nothing is promoted.
+P's pooled tables are not shown no worse (rule 3's flag, safeguard 1), so P went to Kevin.
+Kevin's decision, 3 Dec 2026 (Option A, relayed by Manager Fred): N and P go into S1b's
+combination; L is screened out.** His words: "Prioritize strategic robustness over marginal
+gains against our existing practice opponents." His conditions, verbatim:
+
+- Evaluate P independently through ablation.
+- Measure performance against each opponent type separately, not just the aggregate.
+- Test against all available exploiters.
+- Repeat results on fresh seeds.
+- Preserve the existing 2.5 SE promotion requirement.
+- Investigate any opponent-specific regression exceeding 2 bb/100.
+- Do not permanently promote P unless its robustness improvements justify the performance trade-off.
+
+Nothing is promoted: S1b's gate and leave-one-out judge the combination, under these
+conditions.
 
 LBR6-wide-T against Mark 3: +344.1 ± 3.5 bb/100 on all-in equity (A6 +345.4 ± 2.7), 50,000
 deals. Purification changed 94,107,380 of 144,732,879 information sets, mean moved 0.197.
@@ -72,8 +91,7 @@ eight LBR6 readings 1,188 s (projected about 4,600): 2.4M hands in 1,188 s is ab
 second a thread against Mark 3 on c4a's cores, four times the stand-in's 7.9 in a cloud
 session's container. For the next projection on this machine, use about 30.
 
-Open: Kevin's decision on P; the result files into `results/` (`LAUNCH.md`, step 6, "Where the
-results go" below).
+Open: the result files listed above into `results/` when Kevin sends them.
 
 ## What it decides
 
@@ -261,3 +279,7 @@ On the machine, the job's folder; in the bucket, the run's artifacts (`screen-*`
 downloads them to `~/s1a-screen/` (`LAUNCH.md`, step 6); they are committed to
 `docs/research/runs/phase8b/s1a/screen/results/` (the per-hand table files and the LBR6 deal
 rows compressed, as G4's `g4-tables.tar.xz`), and the result goes into `experiments.md`.
+
+Changed after the run (Manager Fred, 3 Dec 2026): only the files listed under "Result" go into
+`results/`; the per-hand table files, the LBR6 deal rows and the decision set stay in the
+bucket, with every file's sha256 in `sha256.txt`.

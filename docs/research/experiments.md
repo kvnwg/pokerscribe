@@ -6967,13 +6967,28 @@ launched about 18:35 UTC, the job done 19:33 UTC, 76 of 76 steps, no crash, rest
 or warning, about $1.17; afterwards only the bucket is left (about $2.63 a month). Mark 3's
 sha256 checked (`0b20bc0b...17445`); the purified file `a78da712...6b3f3`. Source: the job's
 `screen-summary.md` as Kevin pasted it to Manager Fred; the 92 result files and their sha256s are
-on Kevin's Mac (`~/s1a-screen/`), not yet in the repo. Write-up:
+on Kevin's Mac (`~/s1a-screen/`); the summary files go into the repo when he sends them, the
+rest stay in the bucket (the README's list). Write-up:
 `runs/phase8b/s1a/screen/README.md`, "Result".
 
-**The screen's rule recommends NP (never_all_in with purification) for S1b's combination; not
-adopted, pending Kevin's decision on P** (P's pooled tables not shown no worse: rule 3's flag,
-safeguard 1). Nothing is promoted. LBR6-wide-T against Mark 3 +344.1 ± 3.5 bb/100 (A6 +345.4 ±
-2.7); purification changed 94.1M of 144.7M information sets, mean moved 0.197.
+**The screen's rule recommends NP (never_all_in with purification) for S1b's combination.**
+P's pooled tables were not shown no worse (rule 3's flag, safeguard 1), so P went to Kevin.
+**Kevin's decision, 3 Dec 2026 (Option A): N and P go into S1b's combination; L is screened
+out.** His words: "Prioritize strategic robustness over marginal gains against our existing
+practice opponents." His conditions, verbatim:
+
+- Evaluate P independently through ablation.
+- Measure performance against each opponent type separately, not just the aggregate.
+- Test against all available exploiters.
+- Repeat results on fresh seeds.
+- Preserve the existing 2.5 SE promotion requirement.
+- Investigate any opponent-specific regression exceeding 2 bb/100.
+- Do not permanently promote P unless its robustness improvements justify the performance trade-off.
+
+Nothing is promoted: S1b's gate and leave-one-out judge the combination.
+
+LBR6-wide-T against Mark 3 +344.1 ± 3.5 bb/100 (A6 +345.4 ± 2.7); purification changed 94.1M of
+144.7M information sets, mean moved 0.197.
 
 | Arm | Tables, arm - Mark 3 | LBR6 De (equity) | Arena | Verdict |
 | --- | ---: | ---: | ---: | --- |
