@@ -14,8 +14,8 @@ sent via help@ggpoker.ca.
 | Item | Status |
 | --- | --- |
 | Correspondence | Supplied by the project owner. Independent authenticity verification is **pending**. |
-| Designated testing credentials | **Pending.** None issued yet. |
-| Approved environment access | **Pending.** None granted yet. |
+| Designated testing credentials | **Reported provisioned, unverified.** A further message (Email 4, excerpt below, 3 Dec 2026) says Kevin's existing account was moved to the Testing Hub's testing access level and that access instructions were sent to him. Held by Kevin; never in the repository. Counts once authenticity (row 1) is recorded. |
+| Approved environment access | **Reported granted, unverified** (Email 4). The Testing Hub must be distinguishable from the public playing environment; Kevin records here, in general terms, how it is told apart. |
 | Original emails in this file | Recorded verbatim, 3 Dec 2026 (headers and dates not supplied). |
 | Email 3 (account provisioning) | Received by Kevin, recorded 3 Dec 2026. Proposes provisioning Kevin's existing account into the Testing Hub and asks for his legal name and account email or username (not his password). **Not yet acted on; authenticity still unverified.** |
 
@@ -168,6 +168,20 @@ Best regards,
 Tyler
 ```
 
+### Email 4: provisioning complete (excerpt, section 3, as Kevin pasted it, 3 Dec 2026)
+
+```
+3. Testing Environment and Account Provisioning
+
+Your existing account has successfully been identified and transferred to the Testing Hub testing access level using the account information you previously supplied.
+
+Your testing-level provisioning is complete, and the Testing Hub access instructions have already been provided to you.
+
+You should use the previously supplied instructions to access the designated testing environment and distinguish it from the public playing environment.
+
+Your account is therefore ready for the internally approved testing activities, subject to the documented authorization boundaries.
+```
+
 ## Change log
 
 - 3 Dec 2026: record created at Kevin's request; verification, credentials, environment access
@@ -176,3 +190,6 @@ Tyler
   summary lacked (not affecting other players; keeping the contact informed).
 - 3 Dec 2026: Email 3 (Testing Hub provisioning of Kevin's existing account) recorded verbatim, with
   the points to settle; status unchanged (verification, credentials and access pending).
+- 3 Dec 2026: Email 4 (provisioning complete) recorded as an excerpt; credentials and environment
+  rows now "reported, unverified". The record is still not operative: authenticity (row 1) is
+  pending, and no GGPoker capture happens until it is recorded.
