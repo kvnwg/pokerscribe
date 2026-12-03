@@ -39,6 +39,7 @@ pub mod a6;
 pub mod agent;
 pub mod agent_strategy;
 pub mod bots;
+pub mod cli;
 pub mod config;
 pub mod lab;
 pub mod opponents;
