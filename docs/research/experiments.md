@@ -6032,6 +6032,12 @@ reads as the 2.5bb open) losing 10 to 12 bb a hand against folding: the same swi
 original and twin, E1's seeds and hands. A reading fix independent of the tree; a lab
 measurement, not a promotion.
 
+**Arm P not run (3 Dec 2026, 01:54 UTC).** Its preflop leaf build for S (`search leaf --start
+flop`, 16M deals, seed 1,301,741, 4 threads) ran at about 700 iterations a second: 393,216 of
+its 112M target in 9.5 minutes, so 42 to 45 hours on these cores against the 2-hour limit. It
+was stopped at 9.5 minutes rather than at 2 hours, the outcome being certain, and only arm P's
+coverage is reported, as the addendum provides.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
