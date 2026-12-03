@@ -14,7 +14,7 @@ Steps, in order:
   check     Mark 3's size, the k200 tables, the disk, the programs and the bindings
   k10       the lab's k10 bucket tables (abstraction-build, about a minute), in --k10
   train     the lab blueprint S (six-lean, k10, the pre-registered spec), 64M iterations on 4
-            threads (an hour or so; 1.1 GB): the reference Mark 3 is compared with
+            threads (45 to 80 minutes; 0.9 GB): the reference Mark 3 is compared with
   tables    limp_tables.py at each training table (simulate.py's TUNING_TABLES), S against
             Mark 3, 6,000 hands, original and twin (every bot's limp a fold): 14 runs
   report    analyze.py: G(Mark 3 over S), per table and pooled (report.txt)

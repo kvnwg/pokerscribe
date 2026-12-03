@@ -11,13 +11,13 @@ without the whole tree, pre-registered").
 
 - **Why the Mac**: Mark 3 lives there; nothing else can play it at full scale for $0.
 - **What it needs**: the PR that adds this brief merged into main; Mark 3's file and its k200
-  tables where MAC_MARK3.md put them (`~/phase8/six-lean-1/`, `~/abstraction/k200`); about
-  2 GB of free disk (18 GB are free). No download, no cloud.
+  tables where the A4 brief put them (`runs/a4/MAC.md`: `~/phase8/six-lean-1/`,
+  `~/abstraction/k200`); about 2 GB of free disk (18 GB are free). No download, no cloud.
 - **What it does**: builds the lab's k10 tables (a minute), trains the lab reference S on them
-  (MAC_TRAIN_TIME, 0.9 GB of disk, 1.7 GB of memory at its peak), then plays S against Mark 3 at the seven training
-  tables, original and twin (every bot's limp a fold), 6,000 hands a table: 14 runs,
-  MAC_TABLES_TIME. **In all about MAC_TOTAL_TIME**, one background command that can stop and run
-  again.
+  (45 to 80 minutes, 0.9 GB of disk, under 2 GB of memory), then plays S against Mark 3 at the
+  seven training tables, original and twin (every bot's limp a fold), 6,000 hands a table: 14
+  runs, 20 to 65 minutes. **In all about 2 hours of the Mac (1.5 to 3)**: step 1 in the window
+  (10 to 15 minutes), then one background command (1 to 2.5 hours) that can stop and run again.
 - **What comes back**: `~/limps/results.zip` (a few MB), which Kevin sends to the manager.
 - **Seeds** (`docs/research/seeds.json`, `s1a-limp-alternatives`): the tables 1,301,761 to
   1,301,767; training seed 1.
@@ -29,7 +29,7 @@ without the whole tree, pre-registered").
   the measurement sound: the same S plays at the original and twin tables, so G stays paired;
   only the comparison with the lab's figures carries the difference between two samples of S.
 
-Every step ran here first, end to end, with a lab file in Mark 3's place under an 8 GiB memory
+Every step ran here first, end to end, on a full-size Mark 3 stand-in under an 8 GiB memory
 cap: "What the container measured", at the end.
 
 ---
@@ -53,7 +53,7 @@ with `DONE: check`; if it prints a `STOP:` line, send that line to the manager a
 engine/target/release/abstraction-build build --out ~/abstraction/k200 --buckets 200`, under
 half an hour.)
 
-**2. Start the run** (MAC_TOTAL_TIME, in the background).
+**2. Start the run** (1 to 2.5 hours, in the background).
 ```
 cd ~/pokerscribe && nohup caffeinate -i .venv/bin/python docs/research/runs/phase8b/s1a/limp_alternatives/mac_limps.py k10 train tables report pack > ~/limps/run.log 2>&1 &
 ```
@@ -78,4 +78,26 @@ shows it is there).
 
 ## What the container measured
 
-MAC_DRY_RUN
+Every step of step 2 ran here end to end, alone on this container's 4 Xeon cores at 2.1 GHz,
+under a cgroup cap of 8 GiB standing in for the Mac (`limp_alternatives/mac_limps.py ... --cap-gb
+8`), on a Mark 3 stand-in: `examples/standin_strategy` on Phase 8's spec, Mark 3's game, layout and
+size (5,881,958,724 bytes) with made-up probabilities, and k200 tables built here. The stand-in
+plays as no trained file would, so its G means nothing; its times and memory are the guide. To
+keep the dry run short, S trained to 4M iterations and each table played 2,004 hands; the full
+run's times below scale those (and S's 64M from the lab's own run). Records:
+`limp_alternatives/dryrun/` (`steps.jsonl`, `machine.json`, `report.txt`).
+
+| Step | Here | Memory here (private; cgroup peak with file pages) | The full run, here | On the Mac, expected |
+| --- | --- | --- | --- | --- |
+| check | seconds | | seconds | seconds |
+| k10 | 58 s, the checksums the lab's | 2.64 GiB; 2.88 | 1 minute | 1 to 2 minutes |
+| train | 177 s to 4M iterations | 1.38 GiB; 1.96 (the lab's S at 64M: 1.72 GB resident) | 62 minutes (the lab's S: 3,734 s to 64M, alone) | 45 to 80 minutes |
+| tables | 14 runs of 2,004 hands: 1,220 s in all; the first 298 s (the 5.9 GB file read in, cold), the rest 34 to 117 s | 0.88 GiB; 6.55 at the first run (the file's pages), 0.94 after | 25 to 50 minutes (scaled to 6,000 hands; the stand-in plays differently from S in 67 to 75% of hands, each replayed 6 times, where two trained files differ in 15 to 21%, so the high end) | 20 to 65 minutes |
+| report, pack | under a second; `results.zip` 0.4 MB | 0.02 GiB | seconds | seconds |
+
+No Mac speed has been measured for this project yet. "On the Mac" assumes 0.7 to 1.3 times this
+container's time: an M3's cores are faster than these Xeon threads, but the Air has no fan, and
+macOS needs part of the 8 GB, so Mark 3's pages may be read from the disk more than once.
+`steps.jsonl` on the Mac records each step's seconds, peak memory and swap, which will calibrate
+the next brief.
+
