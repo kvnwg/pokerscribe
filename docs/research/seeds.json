@@ -133,7 +133,7 @@
       "name": "s1b0-b-lab-search",
       "milestone": "S1a",
       "seeds": [1301501, 1301520],
-      "use": "S1b.0's yardstick for candidate (b), the searcher on the lab R0 against the lab R0 (docs/research/runs/s1b/b_lab/PREREG.md): the seven training tables 1,301,501 to 1,301,507 (compare.py, table i of TUNING_TABLES on 1,301,501 + i, each on its own decks), LBR6-wide-T 1,301,511 (R and S on the same deals, paired), the arena 1,301,512, the decision-speed set 1,301,513, the timing pilot 1,301,516 to 1,301,519 (never pooled); 1,301,514, 1,301,515 and 1,301,520 held for the pilot's reruns. Read once, no repeat (a screen).",
+      "use": "S1b.0's yardstick for candidate (b), the searcher on the lab R0 against the lab R0 (docs/research/runs/s1b/b_lab/PREREG.md): the seven training tables 1,301,501 to 1,301,507 (compare.py, table i of TUNING_TABLES on 1,301,501 + i, each on its own decks), LBR6-wide-T 1,301,511 (R and S on the same deals, paired), the arena 1,301,512, the decision-speed set 1,301,513 (search table-latency), the timing pilot (never pooled) 1,301,516 the tables, 1,301,517 the arena, 1,301,518 LBR6; 1,301,514, 1,301,515, 1,301,519 and 1,301,520 held for the pilot's reruns. Read once, no repeat (a screen).",
       "registered_in": "docs/research/runs/s1b/b_lab/PREREG.md",
       "date": "2026-12-03"
     },
