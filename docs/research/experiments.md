@@ -6285,6 +6285,51 @@ its 112M target in 627 s, so 42 to 45 hours on these cores against the 2-hour li
 stopped then rather than at 2 hours, the outcome being certain, and only arm P's coverage is
 reported, as the addendum provides.
 
+## S1a: limps without the whole tree, results (3 Dec 2026)
+
+The pre-registered study above, run as written but for arm P (not run). Write-up
+`runs/phase8b/s1a/LIMP_ALTERNATIVES.md`; every figure and the drivers in
+`runs/phase8b/s1a/limp_alternatives/results/`. $0, this container; training tables, the arena's
+bots and LBR6-wide-T only.
+
+**Matched compute.** S 64M iterations, 14,106 CPU s; L 47M, 15,517 (1.100, over the 5%
+tolerance, reported as is; it favours L); F 47M, 13,782 (0.977); M 45M, 14,653 (1.039).
+
+**E1** (each against S, the seven training tables pooled, 20,004 hands a table, replayed 6
+times, bb/100): G(L) -3.91 ± 1.14 (z -3.43), G(M) -3.91 ± 1.15, G(F) -1.76 ± 1.10; totals
+L -8.86 ± 1.46, M -8.61 ± 1.47, F -8.78 ± 1.46; class B L -4.94, M -3.75, F -5.73. Paired:
+G(M) - G(L) +0.01 ± 1.17, G(F) - G(L) +2.15 ± 1.16. Largest table bound of G(L): +6.78
+(fish247).
+
+**Decision rules.** 1: G(L) not material (negative); over the line (bound over +2 at fish247
+and mixed). 2: recovery doesn't apply; M has L's G at a third of the memory. 3: totals equal
+within noise, so by memory F, M, L; F carries E2's flag and E3's collapse. 4: not required; run
+as extra (a).
+
+**Repeat (extra (a))**, seeds 1,301,711 to 1,301,717: G(L) -1.31 ± 1.18 (same sign, |G| over
+1 SE: repeated by rule 4's letter, a third of the size), total -3.53 ± 1.50 (E1 -8.86: the
+difference, -5.32 ± 2.10, is at stations and maniacs, where E1's SEs look too small). Both seed
+sets: G(L) -2.61 ± 0.82, total -6.20 ± 1.05. Largest table bound +10.48 (stations).
+
+**E2** (LBR6-wide-T, 4,000 deals, all-in equity): wins S +341.1 ± 12.7, L +322.7, F +337.5,
+M +329.6; De L -18.4 ± 12.2, F -3.6 ± 12.4 (upper bound +20.8: flag), M -11.5 ± 13.2.
+
+**E3** (arena, 20,000 deals): S +183.8 ± 6.6, L +200.5 (+16.7 ± 9.7), M +204.3 (+20.5 ± 9.7),
+F +30.8 (-153.0 ± 9.6: its big blind, a second limp read as a raise, shoves 7-2 offsuit 35%
+after three limps). Arm P not run.
+
+**Coverage** (E1's tags): class A 24.9% of hands; one limper 70.2%, two 22.6%, three or more
+7.1%; limpers UTG 41.7%, HJ 28.5%, CO 18.6%, BTN 11.2%. Part (c) can act in at most 49.4% of
+class-A hands (preflop only); `first_in` keeps 70.2%; BTN and SB with one limper 4.5%.
+
+EXTRAS_D_E
+
+**Reading.** At lab scale and equal compute no limp tree gains on S: none recovers EV because
+none is measurably lost, and the bigger trees are thinner everywhere (class B), so G partly
+measures undertraining; not proof that limps are worthless at full compute. The over-the-line
+bounds and the unknown full-scale cost go to Kevin (the write-up's section 5).
+RANKING_LINE
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
