@@ -1,4 +1,4 @@
-//! A record, not compiled (it ran as engine/crates/blueprint/tests/ against the A/B checkpoints): the investigation's probe_regrets.rs unchanged, and `frozen` added at the end (declared.md, reading 2).
+//! A record, not compiled (it ran as engine/crates/blueprint/tests/ against the A/B checkpoints): the investigation's probe_regrets.rs unchanged, `frozen` added (declared.md, reading 2), and `counters` (reading 1: the pruning counters each checkpoint keeps, since `train` logs none).
 use std::path::PathBuf;
 
 use abstract_game::table_game::TableNext;
@@ -311,6 +311,61 @@ fn frozen() {
         println!(
             "street {st}: prunable pairs {:.0} | below the threshold {:.0} ({:.3}%) | of them played at 1% or more {:.0} | average weight: below and played {:.4e}, below {:.4e}, all prunable pairs {:.4e}",
             cs[0], cs[1], 100.0 * cs[1] / cs[0], cs[2], cs[3], cs[4], cs[5]
+        );
+    }
+}
+
+#[test]
+#[ignore]
+fn counters() {
+    let dir = PathBuf::from(std::env::var("DIR").expect("DIR"));
+    let spec = TableSpec::from_json(&std::fs::read_to_string(dir.join("spec.json")).unwrap()).unwrap();
+    let p = spec.training.pruning.expect("a pruned run");
+    let scale = spec.training.compact_scale.unwrap_or(1.0);
+    let cap = i32::MAX as f64 / scale;
+    let run = TableRun::open(spec, &dir).unwrap();
+    let st = run.solver.stats();
+    println!(
+        "iterations {} pruned traversals {} pruned actions {} nodes touched {} (actions per pruned traversal {:.2})",
+        run.solver.iterations(),
+        st.pruned_traversals,
+        st.pruned_actions,
+        st.nodes_touched,
+        st.pruned_actions as f64 / st.pruned_traversals.max(1) as f64
+    );
+    let game = run.solver.game();
+    let tree = game.tree();
+    let nodes = tree.len() as u64;
+    // [street]: sets, sets with a prunable action below, of them no positive regret; max regret; at cap
+    let mut c = [[0f64; 5]; 4];
+    run.solver.for_each_set(|key, r, _| {
+        let node = (key % nodes) as u32;
+        let s = tree.node(node).street.index();
+        let cs = &mut c[s];
+        cs[0] += 1.0;
+        // The river is never pruned.
+        let below = s < 3
+            && r
+            .iter()
+            .enumerate()
+            .any(|(a, &x)| x < p.threshold && matches!(tree.next(node, a), TableNext::Node(_)));
+        if below {
+            cs[1] += 1.0;
+            if r.iter().all(|&x| x <= 0.0) {
+                cs[2] += 1.0;
+            }
+        }
+        for &x in r {
+            cs[3] = cs[3].max(x);
+            if x >= cap - 1.0 {
+                cs[4] += 1.0;
+            }
+        }
+    });
+    for (s, cs) in c.iter().enumerate() {
+        println!(
+            "street {s}: sets {:.0} | with a prunable action below the line {:.0} | of them no positive regret {:.0} | largest regret {:.0} | at the i32 cap {:.0}",
+            cs[0], cs[1], cs[2], cs[3], cs[4]
         );
     }
 }

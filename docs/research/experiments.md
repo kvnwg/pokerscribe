@@ -6243,6 +6243,25 @@ Written before either run started; the full declaration is
   next to I (+3.89 ± 1.19) and A (+5.51 ± 1.19); training time.
 - **The trade-off** is T29 in `ROADMAP.md`, section 7 (to Kevin, cost unknown at scale).
 
+## S1a: plain against importance-weighted pruning on the lab, the readings (3 Dec 2026)
+
+As declared above (`runs/phase8b/s1a/pruning_ab/declared.md`); readings in `RESULT.md` beside
+it. Reported, not judged; one run an arm, so a screen in `EVALUATION.md`'s terms.
+
+- **Pruning fired** in 95.0% of traversals after the warm-up in both: 19.8 (P) and 20.2 (W)
+  actions pruned an iteration. Below -300,000 at 64M: preflop 0.03%, flop 0.22%, turn 0.39% (P)
+  and 0.43% (W) of prunable pairs. W has 117 flop and 170 turn pairs at the floor, P none (IW
+  keeps a pair below the line falling at its unpruned rate). No uniform fallback, nothing at the
+  32-bit cap in either. Read from the checkpoints: `train` logs no pruning counters (a
+  deviation from reading 1, found before any reading).
+- **Played pairs below the line** (average 1% or more, set weight 1,000 or more): P 0, 26, 326
+  and W 0, 25, 379 (preflop, flop, turn), at sets 8,000 to 100,000 times lighter than average.
+- **BR6:** P +4.74 ± 1.18, W +4.04 ± 1.18 bb/100; **W minus P -0.69 ± 1.67** (z -0.41), next to
+  the free check's I minus A, -1.61 ± 1.68 (two runs of one spec).
+- **Time:** P 3,350 s, W 3,373 s (IW 0.7% slower for the same nodes); about 15% less than the
+  free check's I and A (3,952 and 3,961 s), which pruned almost nothing at -3M, with about 10%
+  fewer nodes an iteration. One run each, on different days: indicative only.
+
 ## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
 
 Manager Fred's task after Kevin's independent statistical review: our gates count the
