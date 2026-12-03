@@ -53,21 +53,26 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
    the write-up lands), giving SE(Δe) at two or three sizes and a proposed Te with its
    false-fail rate, for Kevin. This session.
 3. **`r0.json`** from the screen's records: done (3 Dec).
-4. **A no-pruning lab bank** for S1b.0's case-B comparisons: S0 - 2's bank, so for Fred to
-   assign.
-5. **Builds**, each a session: rake K1 in the bindings; fresh development tables; S4 and S5
-   (`search6` and its seat). (The bucket-error tool for (d): built, 3 Dec.)
+4. **A no-pruning lab bank** for S1b.0's case-B comparisons: S0 - 2's bank. Pre-registered and
+   running (E1b, #169).
+5. **Builds**, each a session: rake K1 in the bindings; fresh development tables; S5 (`search6`'s
+   seat). S4 (`search6`, two-player search with R0's read rules) is on main (#168); the
+   bucket-error tool for (d) is built (3 Dec).
 6. **Mark 3's menu error** (300 spots, about 110 core-hours) for (c): needs Mark 3. A brief for
    Kevin's Mac, $0, every command checked under zsh on a stand-in: `menu_mark3/MAC.md` (3 Dec).
 
 ## Pending inputs from other sessions
 
 - Limps - 2: the limp route (Stage 1 tonight).
-- The repair-screen write-up: the results, the purified file's sha256, LBR6's deal rows.
-- #162 (S0 - 2): Kevin's three E1 items.
+- The repair screen's LBR6 deal rows: they stay in the bucket (its write-up, #166, "Changed
+  after the run"), so the pilot keeps its estimates from the SEs until they come with Kevin's
+  files (`pilot/README.md`, "When the screen's files land"). The write-up's results and the
+  purified file's sha256 are in (`r0.json`).
+- #162 (S0 - 2, merged): Kevin's three E1 items.
 
 ## Seed registry clash, found while mapping
 
 `claude/limps-approx` (Limps - 2, unmerged) registers `s1a-limps-approx` as 1,301,201 to
 1,301,300; `main` already holds `s1a-repair-screen-free-check` as 1,301,201 to 1,301,240 (#163).
-`tools/seeds.py check` should refuse it at merge.
+`tools/seeds.py check` should refuse it at merge. Resolved: the limps' allocation on main is
+`s1a-limp-alternatives`, 1,301,701 to 1,301,780.

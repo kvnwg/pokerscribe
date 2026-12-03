@@ -298,6 +298,14 @@
       "date": "2026-12-03"
     },
     {"name": "s1b-br6-mark3", "milestone": "S1b", "seeds": [1302651, 1302680], "use": "BR6 on R0's purification (docs/research/runs/s1b/br6_mark3/README.md): Mark 3 and Mark 3 purified, the same BR6 on each. Run: training 1,302,651, valuation 1,302,652 + seat; repeat: training 1,302,661, valuation 1,302,662 + seat.", "registered_in": "docs/research/runs/s1b/br6_mark3/README.md", "date": "2026-12-03"},
-    {"name": "s1b-menu-error-mark3", "milestone": "S1b", "seeds": [1302681, 1302700], "use": "Mark 3's menu error for candidate (c), on Kevin's Mac (docs/research/runs/s1b/menu_mark3/MAC.md): bank harvest L1 to L5 1,302,681 to 1,302,685, bank menu's sample 1,302,686, LBR6-wide-T 2,000 deals 1,302,687, its 200-deal timing run 1,302,688.", "registered_in": "docs/research/runs/s1b/menu_mark3/MAC.md", "date": "2026-12-03"}
+    {"name": "s1b-menu-error-mark3", "milestone": "S1b", "seeds": [1302681, 1302700], "use": "Mark 3's menu error for candidate (c), on Kevin's Mac (docs/research/runs/s1b/menu_mark3/MAC.md): bank harvest L1 to L5 1,302,681 to 1,302,685, bank menu's sample 1,302,686, LBR6-wide-T 2,000 deals 1,302,687, its 200-deal timing run 1,302,688.", "registered_in": "docs/research/runs/s1b/menu_mark3/MAC.md", "date": "2026-12-03"},
+    {
+      "name": "s0-eval-bank-np",
+      "milestone": "S0",
+      "seeds": [1300921, 1300940],
+      "use": "E1b, the no-pruning lab bank (experiments.md, 'S0: E1b, the no-pruning lab bank, pre-registered'; Kevin's no pruning in S1b, ROADMAP section 13 item 30): training seeds 1,300,921 for N0 (the arena's and tables' reference) and 1,300,922 to 1,300,926 for N1 to N5, 1,300,927 to 1,300,938 held for more members, 1,300,939 the one-thread bit-for-bit check of the trainer against E1's, 1,300,940 spare. The readings reuse E1's evaluation seeds (s1a-layout-free-check's 1,301,903 and 1,301,905 to 1,301,916; s0-eval-bank's 1,300,911) on purpose, so both banks are read on the same deals.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    }
   ]
 }
