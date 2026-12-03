@@ -30,7 +30,37 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Now (2 Dec 2026, evening)
+## Now (3 Dec 2026, 20:35 UTC)
+
+- **Priority (Kevin, 3 Dec):** the strategy engine. Camera, OCR and image-recognition work is
+  suspended and preserved (ROADMAP.md top, CAPTURE_REQUIREMENTS.md banner, CLAUDE.md "Reader
+  work"). Draft PRs #156 and #164 hold the last camera work, unmerged; both camera workers
+  archived.
+- **S1a repair screen done** (3 Dec, 19:34 UTC; $1.17 of $9.50; 76/76 steps, 0 restarts; machine
+  deleted, bucket kept). N +21.79 tables, LBR6 -13.4; L screened out; P tables -0.41, LBR6 -11.0
+  (safeguard 1 flags); NP +21.15, LBR6 -23.8. Mark 3 sha matches. Write-up: the repair-screen
+  worker (session_01UoYu8qN2EdEWSJmho21SHu).
+- **Kevin's decision (3 Dec): Option A, N plus P into S1b**, robustness over marginal gains on
+  practice opponents. Conditions: P ablated on its own; every opponent type reported
+  separately; all available exploiters; fresh-seed repeats; the 2.5 SE bar kept; any
+  opponent-specific regression over 2 bb/100 investigated; P not promoted permanently unless
+  its robustness gain justifies its cost. "Proceed with S1b."
+- **Small paid runs (Kevin, 3 Dec, approved wording in CLAUDE.md):** $5 or less and within
+  3 h are pre-authorized within the $100; short plan; dry run only for new or changed
+  pipelines; report result and cost after; no subdividing.
+- **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
+  $1.17. Total $2.20; left $97.80.
+- **S1b worker** (session_01UoYu8os2waDcRhif69JwNX, xhigh): readiness map, the conditions as a
+  gate amendment, the unblocked $0 steps; paid steps come back as plans.
+- **Limps - 2** (session_01UoYu8qRX5Qi8RUvzKfYLGV, $0): P1 material (repeat z 3.30), about +3
+  bb/100 in limped pots, stations the biggest share. Full Stage 1 plus a Stage 2 plan ($0,
+  12 to 15 container-hours) due about 01:00 to 02:00 UTC 4 Dec; Stage 2 waits for approval.
+- **Waiting on Kevin:** #162 (S0 E1/E2 lab bank, three items). Cloud quota resubmit on 5 Dec
+  (trigger set).
+- **Authorization:** AUTHORIZATION.md stays not operative; the manager's position is recorded
+  there as stable. Kevin asked not to reopen it; raise only if a requested task depends on it.
+
+## Earlier (2 Dec 2026, evening)
 
 - **Plan:** `ROADMAP.md`, approved by Kevin 2 Dec with $100; each paid run's cap still goes to
   him. Order: S0-min, S1a (repair Mark 3, $0), S1b.0 (cheap comparisons), S1b (first paid run).
@@ -94,11 +124,17 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated in #155 (merged);
     `CAMERA.md` is a pointer. Next: simulator blur and S3 (#156, Camera - 1); the first iPhone
     run waits on Kevin's Mac and phone.
+  - S1a repair screen approved (Kevin, 3 Dec): never_all_in, last_node and purification on
+    Mark 3, each alone and together, a screen only; run on the cloud. Worker S1a - repair screen
+    (session_01UoYu8qN2EdEWSJmho21SHu) writes the plan, the free check and the cost; the cap
+    goes to Kevin before launch.
   - Pruning: **none in S1b** (Kevin, 3 Dec; T29, ROADMAP section 13 item 30). The audit (#158,
     `runs/phase8b/cfr_pruning/AUDIT.md`): about 2% saved at -3M on a stop-rule-length run; the
     larger savings at higher lines lost on BR6 in the one lab screen.
   - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
     (S0 - 2).
-- **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday
-  3 Dec evening to resubmit the cloud quota request.
+- **Waiting on Kevin:** GTO Wizard Benchmark parked. Cloud quota: asked 3 Dec for C4A 128
+  (us-central1) and 144 all regions; declined (new billing history, wait 48 h). Remind him once,
+  Saturday 5 Dec evening, to resubmit at C4A 96 / 104 all regions. Until then, one 64-core
+  machine at a time.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.
