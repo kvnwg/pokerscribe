@@ -174,7 +174,9 @@ Kevin's clarifications that bind every section:
   2026, section S0.1, "AIVAT approved"); the plain duplicate figure everywhere else. The plain
   figure is always reported beside AIVAT. Large effects (the 38 to 40 bb/100 loss to B0) are
   judged on the plain figure (Kevin).
-- **Repeat**: every judged condition again on fresh seeds, read alone by the same rule.
+- **Repeat**: every judged condition again on fresh seeds, read alone by the same rule. In a
+  comparison of training configurations (case B, 2.11, proposed) the repeat is the training
+  replication itself, plus a re-read of every run on fresh deals.
 - **No second tries**: a result that misses is not run again with more hands or other seeds; a
   new test is a new pre-registration in `experiments.md`.
 - **Sequential looks**: only if Kevin adopts A2 (PR 94); until then, one look at the end.
@@ -388,12 +390,46 @@ Before each experiment (proposed numbers):
   proposed bar; at the full 30 s for every gate match (about $225 a match, 4.5) it would fall
   below it.
 
+### 2.11 Training noise: two questions, the bank and three outcomes (proposed 3 Dec 2026, for Kevin)
+
+`EVALUATION.md` has the measurements, the method, its calibration and the costs. In short:
+
+- **Two questions.** (A) *Is this file better?* is agent promotion: every gate in section 3
+  answers it as written, and training noise doesn't enter. (B) *Is this training configuration
+  better?* (an algorithm, abstraction, menu, averaging, budget, or a layout not proved identical)
+  needs several trainings per arm: one run per arm confounds the configuration with the run's
+  luck.
+- **Measured** (lab scale, three trainings of one algorithm): LBR6-wide-T's training sd is about
+  13 bb/100 a run (95% interval 2.5 to 94) against 7.5 of evaluation error at 3,000 deals. BR6,
+  LBR6 fcpa6 and the blueprint arena show no training noise so far (one to three runs each).
+  Read one run against one, LBR6-wide-T's z ≥ 2.5 passes a no-better configuration about 10% of
+  the time.
+- **The bank.** n trainings of the reference configuration on distinct seeds, every metric read
+  on one fixed set of deals. Candidate runs are read against it with a pooled two-sample t on
+  run scores (degrees of freedom m + n - 2), with a guard when the candidate's runs are noisier
+  than the bank's. Lab scale only: about 1.5 container-hours a run, $0. At S1b's scale a bank
+  would cost about $300 central, so case-B questions are answered at lab scale with a stated
+  transfer factor (2.10), and paid runs are judged as files.
+- **Three outcomes**, with margins and non-inferiority margins fixed in the pre-registration:
+  PASS, FAIL (a gain worth paying for is ruled out, or a safety metric is credibly worse than
+  its margin) or INCONCLUSIVE. Looks at 1, 3 and 5 candidate runs, the per-look level calibrated
+  for an overall one-sided 2.5%. Run counts per metric come from the bank's measured training sd
+  (`EVALUATION.md`, section 7).
+- **Paired seeds** are not used: same-seed runs don't stay paired when the algorithm changes
+  (Leduc, `EVALUATION.md`, section 5.4).
+- **Applies to**: S1b.0's selection (4.2), leave-one-out of training-time components (2.9),
+  Kevin's storage rule for changes not proved identical (section 13, item 3), and every
+  projection of a lab gain to a paid run (2.10). Fixed-file promotions keep section 3's rules.
+
 ## 3. The gates table (proposed, for Kevin's approval)
 
 One row per judged condition. "Repeat" means the same rule on fresh seeds. Sizes come from the
 sds assumed here; the pilot may raise or lower them before the pre-registration. Conditions whose
 full run costs a few dollars are sized for 2 bb/100 (blueprint arenas for 1); only search
 conditions keep 5 bb/100 (section 15, finding 5). Section 4 and 5 give each milestone's details.
+Every row judges fixed files (case A, 2.11), except S1b.0's comparisons and the leave-one-out of
+training-time components, which compare training configurations and follow 2.11 (proposed 3 Dec
+2026): trainings replicated against the lab bank, three outcomes.
 
 | Milestone | Condition | Board (2.7) | Rule | Size, seeds | MDE (80%) |
 | --- | --- | --- | --- | --- | --- |
@@ -829,7 +865,7 @@ menu" (section 11, item 26).
 | **(a) Repaired lean** (R1) | R0 is measured directly on the real file ($0). Limps and the memory layout: a lab-scale `six-lean` tree (9 to 20 buckets, so it fits this container) trained with and without limps at matched core-hours, then arena, the training tables and LBR6-wide-T | $0 | R0's play-time fixes: well (measured on Mark 3 itself). Limps: moderate (the lab tree has the same actions but coarse buckets) |
 | **(b) Repaired lean plus search** | The multiway solver exists (Phase 8b); the agent around it and its seats are builds (the build list below). The census at $0 (Mark 3 against itself at blueprint speed: the share of hands reaching the flop, the share multiway, multiway decisions a hand by street) fixes (b)'s cost before ranking (4.5). EV loss of the searcher's decisions against the blueprint's on the spot bank ($0 here); a small arena match here at a low budget (1,000 to 2,000 deals at 1 s: only effects over about 20 bb/100 show); optionally a small cloud bench (8b's C1 shape, cut down) | $0, or $5 to $10 with the bench | The bank's EV loss: moderate (it covers the spots, not their frequency; weighted by how often each stratum occurs). The small arena: direct but low power. Possibly the cheapest big gain, but its evaluation is the costliest: every hand of every gate match runs the solver (4.3) |
 | **(c) Repaired plus more bet sizes** | Three options, cheapest first: (i) the menu error on the spot bank (S0-min, item 5): what the extra sizes are worth at those spots if training reached them; (ii) short runs at equal compute on lab-bucket `six-lean`-sized trees with and without the extra sizes (here, or $2 to $5 on the cloud if the tree outgrows 15 GB); (iii) smaller games (3 players, 50bb) | $0 to $5 | (i) an upper bound, not what training delivers. (ii) at a small equal budget the bigger tree is further from converged, so the result leans against it; the stop rule's readings are reported for both. (iii) the weakest: sizes that matter change with stacks and player count |
-| **(d) Repaired plus better card abstraction** | (i) the card-bucket error on the spot bank (S0.3's measure, pulled forward from S0-later): spots solved with the k200 buckets against exact hands in the current round, multiway spots apart (trade-off T1); (ii) short runs at lab scale with multiway-aware buckets | $0 to $5 | (i) moderate, as (c)(i). (ii) weak: a lab bucket change is not k200 to finer at full scale. Phase 5 found more buckets didn't show in LBR heads-up at 20bb (established), which lowers (d)'s prior |
+| **(d) Repaired plus better card abstraction** | (i) the card-bucket error on the spot bank (S0.3's measure, pulled forward from S0-later): spots solved with the k200 buckets against exact hands in the current round, multiway spots apart (trade-off T1); (ii) short runs at lab scale with multiway-aware buckets | $0 to $5 | (i) moderate, as (c)(i). (ii) weak: a lab bucket change is not k200 to finer at full scale. Phase 5 found more buckets didn't show in LBR heads-up at 20bb (one training per arm, so can't tell as a configuration claim: `EVALUATION.md`, section 4), which lowers (d)'s prior |
 
 **Equal compute** (the review): training candidates are compared at equal core-hours or dollars,
 never at equal iterations, since a richer tree costs more per iteration.
@@ -901,8 +937,9 @@ multiplies the tree by 1.9; one more two-player postflop size adds 2% to 9%). Th
 fixes that survived S1a's screens are on. The menu is fixed in S1b's pre-registration after
 S0-min and S1a report, never during the run.
 
-**Research behind it.** Phase 5 here: more sizes, not more buckets, lowered LBR (established, at
-20bb). Pluribus used 1 to 14 sizes, the most preflop (its 665M action sequences against
+**Research behind it.** Phase 5 here: more sizes lowered LBR (established, at 20bb: three
+independent pairs of runs agree); more buckets didn't show (one training per arm: can't tell,
+`EVALUATION.md`, section 4). Pluribus used 1 to 14 sizes, the most preflop (its 665M action sequences against
 `six-lean`'s 14.7M). Libratus's self-improvement added sizes where opponents found holes (Brown
 and Sandholm, Science 2018).
 
@@ -1788,6 +1825,11 @@ paid run beyond the benchmark below.
     condition's anchor and its family-wise rate, fresh development tables at S1b, gate sizes of 2
     and 1 bb/100, the search budget's form and cost model, ABR6's spending, and the counted total
     of about $120 central.
+29. **Training noise** (2.11, `EVALUATION.md`, proposed 3 Dec 2026): the two questions, the lab
+    bank, the pooled t with its guard, the three outcomes with their margins (δ and ν per metric,
+    section 6 of that file), the looks and their calibrated level, the tier counts once the bank
+    has measured the training sd, and whether the full-scale transfer check (about $8 to $10)
+    is wanted.
 
 ## 14. Sources
 
