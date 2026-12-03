@@ -1,0 +1,1 @@
+LBR6 fcpa6 against blueprint:/tmp/claude-0/-home-user-pokerscribe/77f79a2d-dda4-5e8e-8a51-ad8c27e8edb3/scratchpad/bank/runs/R/strategy-64000000.bps (6 players, 20000 deals, 120000 hands): +32.7 ± 2.7 bb/100 (all-in equity), +36.4 ± 3.2 bb/100 actual; A6 +34.0 ± 2.2 bb/100 (A6 minus all-in equity +1.3 ± 1.8 bb/100, SE ratio 0.83); 3228.0 hands/s on 4 threads (806.99 a thread)
