@@ -235,6 +235,20 @@ permanent restrictions below):**
 **Completion point:** V2 and V3 both confirmed (V1 already done). At that point the record flips
 to operative for the Testing Hub only.
 
+**Minimum evidence (Kevin asked for the simplest path, 3 Dec 2026).** V2 and V3 are both facts
+the system owner can attest, so a *single* confirmation satisfies both. The minimum is one reply
+from the representative with authority over GGPoker's systems, sent from a GGPoker address (so
+this session can run the same SPF/DKIM/DMARC check), stating in one message:
+1. that they hold documented authority over the systems covered by RA-2026-001 and approve its
+   execution on those systems (V2); and
+2. that the provisioned Testing Hub is non-public and involves no real-money third-party
+   opponents, e.g. play money, bots or staffed test seats (V3).
+No further documentation is required. Equivalent evidence is accepted where it establishes the
+same two facts: for example, the same two statements shown inside the signed-in Testing Hub
+portal or account page (Kevin's record; the hub's own play-money / closed-table labelling
+corroborates V3). The domain (V1) is not re-verified. One authenticating reply is sufficient and
+is not supplemented with redundant confirmations of facts already established.
+
 **Permanent operating restrictions (hold regardless of any verification; these are the project's
 and the manager's own, not GGPoker conditions, and satisfying V1-V3 does not change them):**
 
