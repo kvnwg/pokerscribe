@@ -155,3 +155,43 @@ def test_countdown_reads_and_counts_nothing_until_measuring_begins():
     finally:
         s.stop()
     assert calls and s.measuring
+
+
+def test_contrast_filter_feeds_the_reader_a_stretched_frame():
+    """The contrast filter (Kevin, 3 Dec 2026): faint text on a washed-out filmed screen is
+    stretched before reading; "off" passes the frame through; an unknown mode is refused at once."""
+    from tools.camera_ocr.core import enhance
+
+    p = make_pattern(random.Random(4), 11, 4)
+    sharp = render(p, 600, 400)
+    ink = cv2.cvtColor(sharp, cv2.COLOR_BGR2GRAY) < 128
+    faint = (sharp.astype(np.float32) * 0.15 + 150).astype(np.uint8)  # grey text on grey
+
+    def text_contrast(img):  # lightness gap between the text and the background
+        g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        return abs(float(g[ink].mean()) - float(g[~ink].mean()))
+
+    out = enhance(faint, "clahe")
+    assert out.shape == faint.shape and out.dtype == np.uint8
+    assert text_contrast(out) > 1.2 * text_contrast(faint)
+    assert enhance(faint, "off") is faint
+    with pytest.raises(ValueError):
+        Session(SimulatedCamera(lambda: faint), ocr=None, contrast="sharpen")
+
+    seen = []
+
+    class Ocr:
+        def read(self, img):
+            seen.append(text_contrast(img))
+            return []
+
+    s = Session(SimulatedCamera(lambda: faint, fps=60), Ocr())
+    s.start()
+    try:
+        deadline = time.time() + 5
+        while time.time() < deadline and not seen:
+            time.sleep(0.02)
+    finally:
+        s.stop()
+    assert seen and seen[0] > 1.2 * text_contrast(faint)  # the reader got the filtered frame
+    assert "contrast filter: clahe" in s.summary()

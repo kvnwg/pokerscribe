@@ -17,6 +17,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Tuple
 
+import cv2
 import numpy as np
 
 from .matcher import CORRECT, FrameResult, Totals, score
@@ -246,6 +247,22 @@ class Shown:
     first_full: Optional[float] = None  # first result with every token right
 
 
+CONTRAST_MODES = ("clahe", "off")
+
+
+def enhance(img: np.ndarray, mode: str = "clahe") -> np.ndarray:
+    """The picture the reader gets. "clahe": local contrast stretch on the lightness only (CLAHE),
+    so faint or washed-out text on a filmed screen stands out; colours keep their hue. It can't undo
+    a camera that is out of focus. "off": the frame as the camera sent it."""
+    if mode == "off":
+        return img
+    if mode != "clahe":
+        raise ValueError(f"unknown contrast mode {mode!r} (one of {', '.join(CONTRAST_MODES)})")
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
+    lab[:, :, 0] = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(lab[:, :, 0])
+    return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+
+
 def pct(values: List[float], q: float) -> float:
     if not values:
         return float("nan")
@@ -253,7 +270,9 @@ def pct(values: List[float], q: float) -> float:
 
 
 class Session:
-    def __init__(self, camera, ocr, keep_patterns: int = 3, measure: bool = True):
+    def __init__(self, camera, ocr, keep_patterns: int = 3, measure: bool = True, contrast: str = "clahe"):
+        enhance(np.zeros((8, 8, 3), np.uint8), contrast)  # an unknown mode fails here, not in the thread
+        self.contrast = contrast
         self.camera = camera
         self.ocr = ocr  # anything with .read(BGR) -> boxes with .text and .confidence
         self.slot = LatestFrame()
@@ -329,8 +348,8 @@ class Session:
             if fr is None or not self._measuring.is_set():
                 continue
             started = time.perf_counter()
-            img = fr.image
-            blank = float(img.std()) < 3.0  # a uniform frame: covered lens, black or white screen
+            blank = float(fr.image.std()) < 3.0  # a uniform frame: covered lens, black or white screen
+            img = None if blank else enhance(fr.image, self.contrast)  # counted in the OCR time
             boxes = [] if blank else [(b.text, float(b.confidence)) for b in self.ocr.read(img)]
             finished = time.perf_counter()
             with self._lock:
@@ -398,7 +417,7 @@ class Session:
             return (f"median {statistics.median(v):.0f}, p95 {pct(v, 95):.0f}, p99 {pct(v, 99):.0f} ms "
                     f"(n {len(v)})")
 
-        lines = [f"{self.description}",
+        lines = [f"{self.description}; contrast filter: {self.contrast}",
                  f"camera {s['camera_fps']:.1f} fps, OCR {s['ocr_fps']:.1f} results/s; frames read "
                  f"{s['frames_read']}, skipped as stale {s['frames_skipped']}, camera read failures "
                  f"{s['camera_failures']}, blank frames {s['blank']}",

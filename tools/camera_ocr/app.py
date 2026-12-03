@@ -27,8 +27,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 import numpy as np  # noqa: E402
 
-from tools.camera_ocr.core import (CAMERA_HELP, CameraSource, Session, SimulatedCamera, camera_access,  # noqa: E402
-                                   camera_names, pct, probe_cameras)
+from tools.camera_ocr.core import (CAMERA_HELP, CONTRAST_MODES, CameraSource, Session, SimulatedCamera,  # noqa: E402
+                                   camera_access, camera_names, enhance, pct, probe_cameras)
 from tools.camera_ocr.matcher import CORRECT, MISSING  # noqa: E402
 from tools.camera_ocr.pattern import font, make_pattern, render  # noqa: E402
 
@@ -125,6 +125,7 @@ class DiagWindow:
         fr = session.slot.peek()
         if fr is not None:
             small = fr.image[::2, ::2] if fr.image.shape[1] > 1400 else fr.image
+            small = enhance(small, session.contrast)  # the picture as the reader gets it
             self.pic.setPixmap(QPixmap.fromImage(to_qimage(small)).scaled(self.pic.width(), self.pic.height(),
                                                                           aspectMode=Qt.AspectRatioMode.KeepAspectRatio,
                                                                           mode=Qt.TransformationMode.SmoothTransformation))
@@ -183,6 +184,9 @@ def main(argv=None) -> int:
                     help="stop after this many seconds of measuring (0: run until closed)")
     ap.add_argument("--countdown", type=int, default=10,
                     help="seconds before measuring starts, to aim the camera (0: start at once)")
+    ap.add_argument("--contrast", choices=CONTRAST_MODES, default="clahe",
+                    help="filter on each frame before reading: clahe (local contrast, default) or off "
+                         "(as the camera sends it; the runs before 3 Dec 2026's windowed run)")
     args = ap.parse_args(argv)
 
     if args.list:
@@ -209,13 +213,13 @@ def main(argv=None) -> int:
     camera = (SimulatedCamera(lambda: display.image) if args.simulate
               else CameraSource(args.camera, args.width, args.height))
     ocr = FallbackOcr(args.ocr)
-    session = Session(camera, ocr, measure=args.countdown <= 0)
+    session = Session(camera, ocr, measure=args.countdown <= 0, contrast=args.contrast)
     try:
         session.start()
     except RuntimeError as exc:
         print(exc, file=sys.stderr)
         return 2
-    diag = DiagWindow(f"{session.description}. Text reader: {ocr.name}. Frames stay in memory; nothing is "
+    diag = DiagWindow(f"{session.description}. Text reader: {ocr.name}. Contrast filter: {args.contrast}. Frames stay in memory; nothing is "
                       f"saved or sent.")
     rng = random.Random(args.seed)
     counter = {"n": 0}
