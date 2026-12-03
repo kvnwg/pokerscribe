@@ -169,7 +169,8 @@ calls it). G by table:
    third of the memory, and F's G is the least negative.
 3. **Ranking by the plain total**: L -8.86, M -8.61, F -8.78, each ± 1.47: the same within
    noise, all about 9 bb/100 under S at equal compute. Then memory: F (2.16x), M (2.49x), L (7.32x).
-4. **Repeat**: not required; run as an extra (section 3.5).
+4. **Repeat**: not required; run as an extra (section 3.5): the same sign, at a third of the
+   size (-1.31 ± 1.18 on fresh seeds; both seed sets together -2.61 ± 0.82).
 
 **What this does and doesn't show.** The negative G partly measures undertraining. At equal
 compute the three bigger trees are thinner everywhere: they lose in class B as well (-3.8 to
@@ -266,7 +267,42 @@ with three or more limpers are thin in every lab file. A restricted tree needs a
 for the limps it leaves off (for example an extra limper read as folded, its chip left in the
 pot), and no such reading is built.
 
-REPEAT_RESULTS
+### 3.5 L's repeat on fresh seeds (extra (a))
+
+L against S again, original and twin, on the fresh seeds 1,301,711 to 1,301,717 (new deals at
+every table), 20,004 hands a table, the same files:
+
+| Table | Class A | G(L), E1 | G(L), repeat | Total, E1 | Total, repeat |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| mixed | 22.6% | -0.35 ± 2.30 | -1.32 ± 2.35 | -1.31 ± 3.62 | -5.83 ± 3.55 |
+| stations | 56.9% | -19.05 ± 5.95 | -2.39 ± 6.56 | -25.88 ± 6.42 | -10.72 ± 7.01 |
+| nits | 6.0% | +0.10 ± 0.31 | +0.22 ± 0.38 | +2.28 ± 1.41 | +2.53 ± 1.56 |
+| tags | 6.2% | -1.46 ± 0.70 | +0.32 ± 0.45 | -2.15 ± 1.79 | -0.47 ± 1.61 |
+| lags | 11.3% | -4.23 ± 1.64 | +0.31 ± 1.41 | -7.00 ± 3.20 | -0.37 ± 2.98 |
+| maniacs | 18.8% | -3.55 ± 3.37 | -3.36 ± 3.12 | -22.25 ± 5.08 | -3.95 ± 5.00 |
+| fish247 | 51.0% | +1.15 ± 2.88 | -2.93 ± 2.68 | -5.68 ± 2.97 | -5.93 ± 3.15 |
+| **Pooled** | | **-3.91 ± 1.14** | **-1.31 ± 1.18** | **-8.86 ± 1.46** | **-3.53 ± 1.50** |
+| Largest 95% upper bound | | +6.78 (fish247) | +10.48 (stations) | | |
+
+(Class A's share is the repeat's.) Class A in the repeat: -1.40 ± 1.08; class B: -2.13 ± 1.04;
+the twin total -1.41 ± 1.13; L limps itself 8,239 times.
+
+- **Rule 4, as written: repeated, narrowly.** The same sign, and |G| = 1.31 over its SE of
+  1.18 (z -1.11). Rule 4 asked for the repeat only if G(L) were material, which it isn't, so
+  this is reported, not used.
+- **The size did not repeat.** G(L) is a third of E1's; the difference, -2.60 ± 1.64 (z -1.6),
+  is within noise. The total did worse: -8.86 against -3.53, a difference of -5.32 ± 2.10
+  (z -2.5) for the same two files on new deals, nearly all of it at stations (-25.9 against
+  -10.7) and maniacs (-22.3 against -4.0, in class B). Those two tables have the largest pots
+  and the heaviest tails; the deck-clustered SEs there seem to understate how much a 20,004-hand
+  sample moves, so E1's per-table figures at stations and maniacs should be read with about
+  twice their stated SE.
+- **Both seed sets together** (independent deals, the mean of the two): G(L) -2.61 ± 0.82
+  (z -3.2); the total -6.20 ± 1.05; class B -3.54 ± 0.73. The sign stands: at lab scale and
+  equal compute L does worse than S, in the limped hands and outside them.
+- **Over the line again**: the repeat's largest table bound is +10.48 at stations (E1's:
+  +6.78 at fish247), so the safeguard-1 flag stands on both seed sets, at different tables.
+
 
 NOLIMP_RESULTS
 
@@ -326,7 +362,7 @@ opponent group, or is unknown (an unknown cost counts as over the line).
 
 | Choice | Saves | Cost to play, bb/100 | Measured by | To Kevin |
 | --- | --- | --- | --- | --- |
-| **Keep limps off the tree** (option A: a limp read as the 2.5bb open) | the 7.3x tree: 258 GB of full average, the 512 GB machine, $16 to $72 | At lab scale a gain, not a cost: G(L) -3.91 ± 1.14 pooled. But the 95% upper bound of the cost reaches +6.78 at fish247 and +4.16 at mixed, and the arena points the other way (L +16.7 ± 9.7 over S). At full scale: unknown | E1's G(L) by table; E3; the Mac's G(Mark 3 over S) | **Yes**: the bound is over 2 at two tables, the arena's sign is the opposite, and the full-scale cost is unknown |
+| **Keep limps off the tree** (option A: a limp read as the 2.5bb open) | the 7.3x tree: 258 GB of full average, the 512 GB machine, $16 to $72 | At lab scale a gain, not a cost: G(L) -3.91 ± 1.14 pooled, -1.31 ± 1.18 on fresh seeds, -2.61 ± 0.82 over both. But the 95% upper bound of the cost reaches +6.78 at fish247 and +4.16 at mixed (E1), +10.48 at stations (the repeat), and the arena points the other way (L +16.7 ± 9.7 over S). At full scale: unknown | E1's G(L) by table and its repeat; E3; the Mac's G(Mark 3 over S) | **Yes**: the bound is over 2 at several tables on both seed sets, the arena's sign is the opposite, and the full-scale cost is unknown |
 | **(ii)/(v) merged limp lines** instead of full limps | 2.9x less memory (88 against 258 GB); the 128 GB machine | None detected: G(M) - G(L) = +0.01 ± 1.17 paired (so a cost over about 2.3 is excluded at 95%, at lab scale); totals -8.61 and -8.86; arena +20.5 and +16.7 over S; LBR6 De -11.5 and -18.4. At full scale unknown | E1 paired (`g_diff.py`), E2, E3 | **Yes** if adopted: the bound reaches 2.3 and full scale is unknown |
 | **(iii) `first_in`** instead of full limps | 3.4x less memory (76 against 258 GB) | At the tables none: G(F) - G(L) = +2.15 ± 1.16. In the arena -153.0 ± 9.6 against S (its reading of a second limp, from the big blind); LBR6's flag (De's upper bound +20.8); G(F)'s upper bound +7.23 at fish247 | E1, E3, E2 | **Yes**: the arena's collapse and the flag |
 | **(vi) limps from some seats only** | memory 1.00 to 1.17x | Not measured (not trained); keeps 4.5 to 33% of class-A hands on the tree at these tables | coverage only | **Yes** (unknown) |
