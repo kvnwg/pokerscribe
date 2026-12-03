@@ -152,12 +152,29 @@ def cmd_curve(a):
     out = {"iterations": ts, "g": points, "delta": delta, "delta_ci": [lo, hi], "verdict": verdict,
            "slope_per_doubling": slope, "level_at_mean_log": level, "mean_log2": xm}
     if slope[0] > 0:
-        # the fit crosses zero at log2(t/t0) = xm - level / slope (point estimate only; the
-        # interval is reported by the write-up from the slope's)
+        # the fit crosses zero at log2(t/t0) = xm - level / slope
         out["zero_at_iterations"] = ts[0] * 2 ** (xm - level[0] / slope[0])
+        # its 95% interval by test inversion (Fieller): the u = log2(t/t0) - xm where the fitted
+        # value level + slope * u is within 1.96 of its own SE of zero. The fit at u is a linear
+        # combination of the same per-hand values, so its variance is Va + 2uC + u²Vb, with C
+        # from the variance of level + slope (the pooling is linear, so this holds pooled).
+        both = combine(runs, [1.0 / len(xs) + (x - xm) / sxx for x in xs], keep)["pooled"]
+        va, vb = level[1] ** 2, slope[1] ** 2
+        c = (both[1] ** 2 - va - vb) / 2
+        z2 = 1.96 ** 2
+        qa, qb, qc = slope[0] ** 2 - z2 * vb, 2 * (level[0] * slope[0] - z2 * c), level[0] ** 2 - z2 * va
+        disc = qb * qb - 4 * qa * qc
+        if qa > 0 and disc >= 0:
+            r = sorted([(-qb - math.sqrt(disc)) / (2 * qa), (-qb + math.sqrt(disc)) / (2 * qa)])
+            out["zero_interval_iterations"] = [ts[0] * 2 ** (xm + u) for u in r]
+        else:
+            out["zero_interval_iterations"] = "unbounded (the slope is not significant at 95%)"
     for t, p in zip(ts, points):
         print(f"  g({t / 1e6:g}M) = {fmt(p)}")
     print(f"  Δ = {fmt(delta)} (95% [{lo:+.2f}, {hi:+.2f}]) -> {verdict}; slope a doubling {fmt(slope)}")
+    if "zero_at_iterations" in out:
+        print(f"  the fit crosses zero at {out['zero_at_iterations'] / 1e6:.0f}M iterations, "
+              f"95%: {out['zero_interval_iterations']}")
     return out
 
 
