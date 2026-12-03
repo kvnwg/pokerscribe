@@ -1,0 +1,156 @@
+# E1 and E2, the lab bank: analysis (analyze.py)
+
+Steps done: train-R-16000000, train-R-32000000, train-R-64000000, paused (driver stopped, trainer saved on SIGTERM) to move live results out of the repository, train-R-64000000, lbr6-widet-R-1301909, lbr6-widet-R-1300911, lbr6-fcpa6-R-1301905, lbr6-fcpa6-R-1301906, br6-R, train-B1-16000000, train-B1-32000000, train-B1-64000000, lbr6-widet-B1-1301909, lbr6-widet-B1-1300911, lbr6-fcpa6-B1-1301905, lbr6-fcpa6-B1-1301906, arena-B1, tables-B1-mixed, tables-B1-stations, tables-B1-nits, tables-B1-tags, tables-B1-lags, tables-B1-maniacs, tables-B1-fish247, br6-B1, train-B2-16000000, train-B2-32000000, train-B2-64000000, lbr6-widet-B2-1301909, lbr6-widet-B2-1300911, lbr6-fcpa6-B2-1301905, lbr6-fcpa6-B2-1301906, arena-B2, tables-B2-mixed, tables-B2-stations, tables-B2-nits, tables-B2-tags, tables-B2-lags, tables-B2-maniacs, tables-B2-fish247, br6-B2, train-B3-16000000, train-B3-32000000, train-B3-64000000, lbr6-widet-B3-1301909, lbr6-widet-B3-1300911, lbr6-fcpa6-B3-1301905, lbr6-fcpa6-B3-1301906, arena-B3, tables-B3-mixed, tables-B3-stations, tables-B3-nits, tables-B3-tags, tables-B3-lags, tables-B3-maniacs, tables-B3-fish247, br6-B3, train-B4-16000000, train-B4-32000000, train-B4-64000000, lbr6-widet-B4-1301909, lbr6-widet-B4-1300911, lbr6-fcpa6-B4-1301905, lbr6-fcpa6-B4-1301906, arena-B4, tables-B4-mixed, tables-B4-stations, tables-B4-nits, tables-B4-tags, tables-B4-lags, tables-B4-maniacs, tables-B4-fish247, br6-B4, train-B5-16000000, train-B5-32000000, train-B5-64000000, lbr6-widet-B5-1301909, lbr6-widet-B5-1300911, lbr6-fcpa6-B5-1301905, lbr6-fcpa6-B5-1301906, arena-B5, tables-B5-mixed, tables-B5-stations, tables-B5-nits, tables-B5-tags, tables-B5-lags, tables-B5-maniacs, tables-B5-fish247, br6-B5, e1-done, lbr6-widet-R-16M-1301909, lbr6-fcpa6-R-16M-1301905, lbr6-widet-R-32M-1301909, lbr6-fcpa6-R-32M-1301905, lbr6-widet-B1-16M-1301909, lbr6-fcpa6-B1-16M-1301905, lbr6-widet-B1-32M-1301909, lbr6-fcpa6-B1-32M-1301905, lbr6-widet-B2-16M-1301909, lbr6-fcpa6-B2-16M-1301905, lbr6-widet-B2-32M-1301909, lbr6-fcpa6-B2-32M-1301905, lbr6-widet-B3-16M-1301909, lbr6-fcpa6-B3-16M-1301905, lbr6-widet-B3-32M-1301909, lbr6-fcpa6-B3-32M-1301905, lbr6-widet-B4-16M-1301909, lbr6-fcpa6-B4-16M-1301905, lbr6-widet-B4-32M-1301909, lbr6-fcpa6-B4-32M-1301905, lbr6-widet-B5-16M-1301909, lbr6-fcpa6-B5-16M-1301905, lbr6-widet-B5-32M-1301909, lbr6-fcpa6-B5-32M-1301905, e2-done
+
+## LBR6-wide-T
+
+LBR6-wide-T A6, 3,000 deals, seed 1,301,909 (I, A, D, R, B1, B2, B3, B4, B5): runs 9, scores +312.08, +340.45, +334.84, +333.10, +325.47, +338.81, +314.48, +327.87, +321.36; sigma_T 6.98 (95%: 0.0 to 18.0); evaluation sd a run 7.42. Evaluation covariance from the per-deal rows.
+LBR6-wide-T A6, seed 1,301,909, new runs only (R, B1, B2, B3, B4, B5): runs 6, scores +333.10, +325.47, +338.81, +314.48, +327.87, +321.36; sigma_T 4.38 (95%: 0.0 to 19.5); evaluation sd a run 7.38. One build of the tables.
+LBR6-wide-T all-in equity, 3,000 deals, seed 1,301,909 (I, A, D, R, B1, B2, B3, B4, B5): runs 9, scores +309.41, +331.41, +336.62, +328.82, +328.46, +338.04, +312.87, +333.44, +325.00; sigma_T 2.44 (95%: 0.0 to 16.5); evaluation sd a run 9.66. Evaluation covariance from the per-deal rows.
+LBR6-wide-T all-in equity, seed 1,301,909, new runs only (R, B1, B2, B3, B4, B5): runs 6, scores +328.82, +328.46, +338.04, +312.87, +333.44, +325.00; sigma_T 0.00 (95%: 0.0 to 19.0); evaluation sd a run 9.61. One build of the tables.
+LBR6-wide-T A6, 3,000 deals, seed 1,300,911 (R, B1, B2, B3, B4, B5): runs 6, scores +351.40, +333.04, +327.94, +346.20, +342.41, +335.78; sigma_T 5.34 (95%: 0.0 to 20.5); evaluation sd a run 6.95. Evaluation covariance from the per-deal rows.
+LBR6-wide-T all-in equity, 3,000 deals, seed 1,300,911 (R, B1, B2, B3, B4, B5): runs 6, scores +364.68, +343.58, +329.44, +359.79, +348.31, +336.12; sigma_T 9.98 (95%: 0.0 to 32.0); evaluation sd a run 9.14. Evaluation covariance from the per-deal rows.
+
+The two deal sets, A6, over R, B1, B2, B3, B4, B5: correlation -0.304 (1,301,909: +333.1, +325.5, +338.8, +314.5, +327.9, +321.4; 1,300,911: +351.4, +333.0, +327.9, +346.2, +342.4, +335.8)
+
+## LBR6 fcpa6, A6, 40,000 deals (seeds 1,301,905 and 1,301,906)
+
+Mean correlation of the new runs' evaluation errors 0.375; I and A's, from the paired SE, 0.403.
+LBR6 fcpa6, new runs only (R, B1, B2, B3, B4, B5): runs 6, scores +35.90, +37.51, +35.52, +35.98, +39.72, +39.56; sigma_T 1.42 (95%: 0.0 to 4.4); evaluation sd a run 1.25. Rows kept.
+LBR6 fcpa6 (I, A, R, B1, B2, B3, B4, B5): runs 8, scores +37.67, +38.24, +35.90, +37.51, +35.52, +35.98, +39.72, +39.56; sigma_T 1.04 (95%: 0.0 to 3.0); evaluation sd a run 1.25. I and A without rows: their covariances as described in the docstring.
+
+## BR6 (256M iterations, 1M valuation hands)
+
+BR6 (I, A, D, R, B1, B2, B3, B4, B5): runs 9, scores +3.89, +5.51, +4.54, +3.90, +6.18, +4.56, +4.59, +4.48, +2.34; sigma_T 0.00 (95%: 0.0 to 1.6500000000000001); evaluation sd a run 1.19. Evaluation errors independent.
+BR6 (I, A, D, R, B1, B2, B3, B4, B5), no evaluation error: runs 9, scores +3.89, +5.51, +4.54, +3.90, +6.18, +4.56, +4.59, +4.48, +2.34; sigma_T 1.07 (95%: 0.75 to 2.0); evaluation sd a run 0.00. All of the spread counted as training.
+BR6 (R, B1, B2, B3, B4, B5): runs 6, scores +3.90, +6.18, +4.56, +4.59, +4.48, +2.34; sigma_T 0.36 (95%: 0.0 to 2.8000000000000003); evaluation sd a run 1.19. Evaluation errors independent.
+BR6 (R, B1, B2, B3, B4, B5), no evaluation error: runs 6, scores +3.90, +6.18, +4.56, +4.59, +4.48, +2.34; sigma_T 1.24 (95%: 0.8 to 3.0); evaluation sd a run 0.00. All of the spread counted as training.
+
+## Arena, each B at one seat among five R, 400,000 deals (seed 1,301,903)
+
+B1: plain +0.381 ± 0.408, AIVAT -0.103 ± 0.277 bb/100
+B2: plain -0.385 ± 0.406, AIVAT -0.131 ± 0.276 bb/100
+B3: plain +0.079 ± 0.401, AIVAT +0.609 ± 0.273 bb/100
+B4: plain +0.110 ± 0.407, AIVAT +0.198 ± 0.276 bb/100
+B5: plain -0.112 ± 0.405, AIVAT +0.189 ± 0.276 bb/100
+Arena plain (B1, B2, B3, B4, B5): runs 5, scores +0.38, -0.39, +0.08, +0.11, -0.11; sigma_T 0.00 (95%: 0.0 to 0.6900000000000001); evaluation sd a run 0.41. Contrasts with R; evaluation errors independent.
+Arena plain (B1, B2, B3, B4, B5), no evaluation error: runs 5, scores +0.38, -0.39, +0.08, +0.11, -0.11; sigma_T 0.28 (95%: 0.18 to 0.81); evaluation sd a run 0.00. All of the spread counted as training.
+Arena AIVAT (B1, B2, B3, B4, B5): runs 5, scores -0.10, -0.13, +0.61, +0.20, +0.19; sigma_T 0.12 (95%: 0.0 to 0.81); evaluation sd a run 0.28. Contrasts with R; evaluation errors independent.
+Arena AIVAT (B1, B2, B3, B4, B5), no evaluation error: runs 5, scores -0.10, -0.13, +0.61, +0.20, +0.19; sigma_T 0.30 (95%: 0.18 to 0.86); evaluation sd a run 0.00. All of the spread counted as training.
+
+## Training tables, compare.py of each B against R, 6,000 hands, the replayed-6-times figure
+
+Table mixed (B1, B2, B3, B4, B5): runs 5, scores +2.60, +2.00, -5.60, -1.50, +0.40; sigma_T 0.00 (95%: 0.0 to 7.75); evaluation sd a run 5.42. Contrasts with R; evaluation errors independent.
+Table stations (B1, B2, B3, B4, B5): runs 5, scores -11.40, -19.10, +5.60, +6.20, -2.00; sigma_T 1.52 (95%: 0.0 to 30.5); evaluation sd a run 10.88. Contrasts with R; evaluation errors independent.
+Table nits (B1, B2, B3, B4, B5): runs 5, scores -2.30, -0.00, -1.40, -6.80, +0.70; sigma_T 1.37 (95%: 0.0 to 8.0); evaluation sd a run 2.61. Contrasts with R; evaluation errors independent.
+Table tags (B1, B2, B3, B4, B5): runs 5, scores -2.60, -5.00, -5.40, -3.80, -2.80; sigma_T 0.00 (95%: 0.0 to 1.5); evaluation sd a run 3.25. Contrasts with R; evaluation errors independent.
+Table lags (B1, B2, B3, B4, B5): runs 5, scores +3.40, -3.80, +3.80, -1.60, -0.30; sigma_T 0.00 (95%: 0.0 to 7.75); evaluation sd a run 5.10. Contrasts with R; evaluation errors independent.
+Table maniacs (B1, B2, B3, B4, B5): runs 5, scores -1.50, -9.80, -1.00, +3.40, +0.40; sigma_T 0.00 (95%: 0.0 to 11.25); evaluation sd a run 8.30. Contrasts with R; evaluation errors independent.
+Table fish247 (B1, B2, B3, B4, B5): runs 5, scores +3.20, +11.40, +7.50, +10.50, +12.60; sigma_T 0.00 (95%: 0.0 to 9.75); evaluation sd a run 4.94. Contrasts with R; evaluation errors independent.
+Mean of the seven tables (B1, B2, B3, B4, B5): runs 5, scores -1.23, -3.47, +0.50, +0.91, +1.29; sigma_T 0.00 (95%: 0.0 to 5.0); evaluation sd a run 2.41. Tables independent of each other.
+
+## Pooling checks
+
+Pooling check, LBR6-wide-T A6 (1,301,909): new runs' mean minus I, A and D's -2.28 ± 6.10, z -0.37: pooled.
+Pooling check, BR6: new runs' mean minus I, A and D's -0.30 ± 0.88, z -0.35: pooled.
+
+## E2, training sd against the budget (R and B1 to B5)
+
+E2 LBR6-wide-T A6, 3,000 deals, 16M (R, B1, B2, B3, B4, B5): runs 6, scores +312.23, +319.56, +310.47, +308.38, +312.53, +310.48; sigma_T 0.00 (95%: 0.0 to 5.5); evaluation sd a run 7.58. 
+E2 LBR6 fcpa6 A6, 20,000 deals, 16M (R, B1, B2, B3, B4, B5): runs 6, scores +36.24, +32.68, +35.19, +34.58, +35.73, +33.82; sigma_T 0.00 (95%: 0.0 to 2.6); evaluation sd a run 1.85. 
+E2 LBR6-wide-T A6, 3,000 deals, 32M (R, B1, B2, B3, B4, B5): runs 6, scores +324.23, +317.20, +332.43, +316.52, +322.06, +313.90; sigma_T 0.00 (95%: 0.0 to 14.5); evaluation sd a run 7.44. 
+E2 LBR6 fcpa6 A6, 20,000 deals, 32M (R, B1, B2, B3, B4, B5): runs 6, scores +35.88, +34.52, +38.16, +36.08, +37.33, +39.01; sigma_T 0.00 (95%: 0.0 to 3.6); evaluation sd a run 1.83. 
+E2 LBR6-wide-T A6, 3,000 deals, 64M (R, B1, B2, B3, B4, B5): runs 6, scores +333.10, +325.47, +338.81, +314.48, +327.87, +321.36; sigma_T 4.38 (95%: 0.0 to 19.5); evaluation sd a run 7.38. 
+E2 LBR6 fcpa6 A6, 20,000 deals, 64M (R, B1, B2, B3, B4, B5): runs 6, scores +34.01, +36.61, +33.68, +35.46, +36.85, +37.10; sigma_T 0.00 (95%: 0.0 to 3.2); evaluation sd a run 1.77. 
+
+# calibrate.py's tables 3 and 4 with the measured values (sigma_T: 0, point, upper 95%)
+
+## 3. Runs per arm for 80% power (pooled t; m = n)
+
+| Metric | sigma_T | per-run sd (sqrt(sigma_T^2 + sigma_E^2)) | effect | alpha 0.05 | alpha 0.025 | alpha 0.0062 |
+|---|---:|---:|---:|---:|---:|---:|
+| LBR6-wide-T A6, 3,000 deals | 0 | 7.42 | 20 | 3 | 4 | 5 |
+| LBR6-wide-T A6, 3,000 deals | 0 | 7.42 | 33 | 2 | 3 | 4 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 10.19 | 20 | 5 | 6 | 8 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 10.19 | 33 | 3 | 3 | 5 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 19.47 | 20 | 13 | 16 | 23 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 19.47 | 33 | 6 | 7 | 10 |
+| BR6 | 0 | 1.19 | 4.2 | 3 | 3 | 4 |
+| BR6 | 0 | 1.19 | 2 | 6 | 7 | 10 |
+| BR6 | 0 | 1.19 | 4.2 | 3 | 3 | 4 |
+| BR6 | 0 | 1.19 | 2 | 6 | 7 | 10 |
+| BR6 | 1.65 | 2.03 | 4.2 | 4 | 5 | 7 |
+| BR6 | 1.65 | 2.03 | 2 | 14 | 18 | 25 |
+| LBR6 fcpa6, 40,000 deals | 0 | 1.25 | 5 | 3 | 3 | 4 |
+| LBR6 fcpa6, 40,000 deals | 0 | 1.25 | 3.5 | 3 | 4 | 5 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 1.63 | 5 | 3 | 4 | 5 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 1.63 | 3.5 | 4 | 5 | 7 |
+| LBR6 fcpa6, 40,000 deals | 3 | 3.25 | 5 | 7 | 8 | 12 |
+| LBR6 fcpa6, 40,000 deals | 3 | 3.25 | 3.5 | 12 | 15 | 21 |
+| Arena among five, 400,000 deals | 0 | 0.41 | 1 | 4 | 4 | 6 |
+| Arena among five, 400,000 deals | 0 | 0.41 | 2 | 2 | 3 | 3 |
+| Arena among five, 400,000 deals | 0 | 0.41 | 1 | 4 | 4 | 6 |
+| Arena among five, 400,000 deals | 0 | 0.41 | 2 | 2 | 3 | 3 |
+| Arena among five, 400,000 deals | 0.69 | 0.80 | 1 | 9 | 12 | 16 |
+| Arena among five, 400,000 deals | 0.69 | 0.80 | 2 | 3 | 4 | 6 |
+
+## 4. Three outcomes, looks at 1, 3 and 5 candidate runs, a bank of 5
+
+PASS: the pooled t over its 0.9893 quantile at each look (one-sided; the level
+0.0107 a look is calibrated so that the overall false PASS is 0.025). FAIL: the upper
+one-sided bound under the margin, 95% at looks 1 and 3, 80% at look 5. Else the next look;
+INCONCLUSIVE after the last. sigma_T at its point estimate, and at the high value.
+
+| Metric | sigma_T | margin | true difference | PASS | FAIL | INCONCLUSIVE | mean runs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 20 | -10 | 0.002 | 0.998 | 0.000 | 1.62 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 20 | +0 | 0.021 | 0.970 | 0.009 | 2.49 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 20 | +10 | 0.191 | 0.694 | 0.115 | 3.53 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 20 | +20 | 0.636 | 0.179 | 0.185 | 3.56 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 20 | +30 | 0.942 | 0.012 | 0.046 | 2.71 |
+| LBR6-wide-T A6, 3,000 deals | 6.976 | 20 | +40 | 0.997 | 0.001 | 0.002 | 1.97 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 20 | -10 | 0.007 | 0.940 | 0.053 | 3.08 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 20 | +0 | 0.024 | 0.784 | 0.192 | 3.74 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 20 | +10 | 0.084 | 0.501 | 0.414 | 4.22 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 20 | +20 | 0.224 | 0.218 | 0.557 | 4.35 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 20 | +30 | 0.448 | 0.066 | 0.486 | 4.12 |
+| LBR6-wide-T A6, 3,000 deals | 18 | 20 | +40 | 0.698 | 0.014 | 0.288 | 3.66 |
+| BR6 | 0 | 4.2 | -2.1 | 0.000 | 1.000 | 0.000 | 1.03 |
+| BR6 | 0 | 4.2 | +0 | 0.012 | 0.988 | 0.000 | 1.32 |
+| BR6 | 0 | 4.2 | +2.1 | 0.345 | 0.654 | 0.001 | 2.32 |
+| BR6 | 0 | 4.2 | +4.2 | 0.952 | 0.046 | 0.001 | 2.14 |
+| BR6 | 0 | 4.2 | +6.3 | 1.000 | 0.000 | 0.000 | 1.39 |
+| BR6 | 0 | 4.2 | +8.4 | 1.000 | 0.000 | 0.000 | 1.07 |
+| BR6 | 1.65 | 4.2 | -2.1 | 0.001 | 0.999 | 0.000 | 1.53 |
+| BR6 | 1.65 | 4.2 | +0 | 0.021 | 0.973 | 0.006 | 2.38 |
+| BR6 | 1.65 | 4.2 | +2.1 | 0.203 | 0.703 | 0.094 | 3.46 |
+| BR6 | 1.65 | 4.2 | +4.2 | 0.679 | 0.168 | 0.152 | 3.45 |
+| BR6 | 1.65 | 4.2 | +6.3 | 0.959 | 0.011 | 0.030 | 2.58 |
+| BR6 | 1.65 | 4.2 | +8.4 | 0.998 | 0.000 | 0.001 | 1.86 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 5 | -2.5 | 0.000 | 1.000 | 0.000 | 1.08 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 5 | +0 | 0.015 | 0.985 | 0.000 | 1.54 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 5 | +2.5 | 0.312 | 0.683 | 0.005 | 2.64 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 5 | +5 | 0.919 | 0.071 | 0.009 | 2.47 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 5 | +7.5 | 0.999 | 0.001 | 0.000 | 1.63 |
+| LBR6 fcpa6, 40,000 deals | 1.041 | 5 | +10 | 1.000 | 0.000 | 0.000 | 1.18 |
+| LBR6 fcpa6, 40,000 deals | 3 | 5 | -2.5 | 0.003 | 0.994 | 0.003 | 2.15 |
+| LBR6 fcpa6, 40,000 deals | 3 | 5 | +0 | 0.023 | 0.929 | 0.048 | 3.06 |
+| LBR6 fcpa6, 40,000 deals | 3 | 5 | +2.5 | 0.136 | 0.630 | 0.234 | 3.88 |
+| LBR6 fcpa6, 40,000 deals | 3 | 5 | +5 | 0.443 | 0.206 | 0.351 | 3.97 |
+| LBR6 fcpa6, 40,000 deals | 3 | 5 | +7.5 | 0.791 | 0.028 | 0.180 | 3.36 |
+| LBR6 fcpa6, 40,000 deals | 3 | 5 | +10 | 0.961 | 0.003 | 0.036 | 2.60 |
+| Arena among five, 400,000 deals | 0 | 1 | -0.5 | 0.001 | 0.999 | 0.000 | 1.27 |
+| Arena among five, 400,000 deals | 0 | 1 | +0 | 0.017 | 0.982 | 0.001 | 1.96 |
+| Arena among five, 400,000 deals | 0 | 1 | +0.5 | 0.252 | 0.713 | 0.035 | 3.12 |
+| Arena among five, 400,000 deals | 0 | 1 | +1 | 0.814 | 0.127 | 0.059 | 3.03 |
+| Arena among five, 400,000 deals | 0 | 1 | +1.5 | 0.992 | 0.004 | 0.004 | 2.10 |
+| Arena among five, 400,000 deals | 0 | 1 | +2 | 1.000 | 0.000 | 0.000 | 1.50 |
+| Arena among five, 400,000 deals | 0.69 | 1 | -0.5 | 0.005 | 0.977 | 0.018 | 2.64 |
+| Arena among five, 400,000 deals | 0.69 | 1 | +0 | 0.024 | 0.864 | 0.112 | 3.46 |
+| Arena among five, 400,000 deals | 0.69 | 1 | +0.5 | 0.104 | 0.561 | 0.334 | 4.08 |
+| Arena among five, 400,000 deals | 0.69 | 1 | +1 | 0.311 | 0.218 | 0.471 | 4.20 |
+| Arena among five, 400,000 deals | 0.69 | 1 | +1.5 | 0.614 | 0.045 | 0.340 | 3.81 |
+| Arena among five, 400,000 deals | 0.69 | 1 | +2 | 0.855 | 0.007 | 0.138 | 3.19 |
+
+
+E2's BR6 on the 16M files: no (E1's BR6 sigma_T 0.00; the rule: above 1).

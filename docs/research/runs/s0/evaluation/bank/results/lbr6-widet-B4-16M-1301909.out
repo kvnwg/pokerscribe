@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/tmp/claude-0/-home-user-pokerscribe/77f79a2d-dda4-5e8e-8a51-ad8c27e8edb3/scratchpad/bank/runs/B4/strategy-16000000.bps (6 players, 3000 deals, 18000 hands): +315.8 ± 14.3 bb/100 (all-in equity), +321.2 ± 17.8 bb/100 actual; A6 +312.5 ± 10.6 bb/100 (A6 minus all-in equity -3.3 ± 8.7 bb/100, SE ratio 0.74); 45.2 hands/s on 4 threads (11.29 a thread)
