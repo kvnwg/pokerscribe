@@ -264,6 +264,14 @@
       "use": "E1, the lab bank (docs/research/EVALUATION.md, section 8; experiments.md, 'S0: E1 and E2, the lab bank, pre-registered'): training seeds 1,300,901 to 1,300,905 for members B1 to B5, 1,300,906 for R (the arena's and tables' reference in place of I, whose file is gone; amendment of 3 Dec 2026), 1,300,907 to 1,300,910 held for more members, 1,300,911 the LBR6-wide-T re-read of every run on fresh deals, the rest spare. The bank's other readings reuse s1a-layout-free-check's evaluation seeds (1,301,903 and 1,301,905 to 1,301,916) on purpose, to pair with I, A and D.",
       "registered_in": "docs/research/experiments.md",
       "date": "2026-12-03"
+    },
+    {
+      "name": "s1a-limps-approx",
+      "milestone": "S1a",
+      "seeds": [1301201, 1301300],
+      "use": "Cheap approximate limp handling (docs/research/runs/phase8b/s1a/limps_approx/), $0, pre-registered in experiments.md ('S1a: cheap approximate limp handling, pre-registered'). Lab: the training tables (one seed a table, 1,301,211 plus the table's place in TUNING_TABLES) 1,301,211 to 1,301,217, their repeat on fresh deals 1,301,221 to 1,301,227; LBR6-wide-T 1,301,241 (repeat 1,301,242); the arena 1,301,251 (repeat 1,301,252); training seeds 1,301,201 and 1,301,202 held for Stage 2's second trainings; 1,301,261 to 1,301,300 held for Stage 2. The reproduction of the limp alternatives' figures re-reads that study's own deals on purpose (1,301,701 to 1,301,707, 1,301,721, 1,301,731), which stay its allocation. Training seed 1 for the Stage 1 lab files.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
     }
   ]
 }
