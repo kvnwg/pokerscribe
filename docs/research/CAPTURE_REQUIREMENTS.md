@@ -102,6 +102,27 @@ Both are open now on the inputs below; the restrictions after them apply to both
   (how a profile is built, loaded and gated). Only the population of a profile from GGPoker's own
   pictures and the GGPoker-specific values (R-b templates, R-c account/environment identity) wait
   on R-a. The operative flip that unlocks R-a is tracked in `AUTHORIZATION.md`.
+- **Operator-provided offline research dataset (a distinct deliverable, 3 Dec 2026).** A static,
+  officially released labeled image dataset is assessed separately from live-environment
+  authorization and does **not** require the operative record or any live-environment verification
+  (it never interacts with an environment). It may be used for offline recognition evaluation when
+  all of the following hold:
+  1. **Verifiable official release.** Published or distributed by the operator (GGPoker / NSUS)
+     through a channel this session can independently locate and attribute: an official operator
+     domain, or a recognized dataset/academic host that names the operator as the publisher. Not a
+     private handoff of files asserted to be official (that is the unverifiable-provenance problem,
+     and collapses back to R-a).
+  2. **A readable license / terms** that permit the use made of it: offline research evaluation;
+     model training only if the license permits it and only if OCR-training scope is separately
+     opened (R14, section 2).
+  3. **No unresolved third-party personal data.** It is the operator's to release, and other
+     players' personal / account data is covered by that license.
+  4. **Static and self-contained.** Images and labels only; no live component.
+  Such a dataset is not R-a: R-a is this project capturing the client; an operator's own release is
+  not our capture. Restrictions that still apply: no live capture, gameplay or strategic advice
+  using it; external-validity reporting (its accuracy is for that dataset's domain only); license
+  compliance; and the data, and any operator-identifying or personal content, are not committed to
+  this public repo (large data stays outside the repo).
 - **Environment identity can't be established from pixels.** A hero name read from the table
   that matches a designated test account is necessary, not sufficient: the same name, a copy of
   the client or a recording all look the same to a camera. The software can't verify where it
