@@ -1526,6 +1526,18 @@ fn table_match(a: &Args) -> Result<(), String> {
         "peak_resident_bytes": peak_resident_bytes(),
         "report": report,
     });
+    // Each file and rule set opened (one entry however many seats play it): the decisions it
+    // answered and the share of them off the abstract tree (safeguard 2's free checks report
+    // it). AIVAT's questions to the agents count too, so read it as a share.
+    line["off_tree"] = json!(loaded
+        .iter()
+        .map(|(path, rule, bp, _)| json!({
+            "file": path.file_name().map(|n| n.to_string_lossy().to_string()),
+            "read": (*rule != blueprint::ReadRules::default()).then(|| rule.name()),
+            "decisions": bp.decisions(),
+            "off_tree_share": bp.off_tree_share(),
+        }))
+        .collect::<Vec<_>>());
     if load.is_map() {
         // Mapped files: say so, with the memory now split into private and mapped pages.
         line["load"] = json!(load.name());

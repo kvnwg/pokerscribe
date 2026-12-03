@@ -794,6 +794,18 @@ fn table_match_plays_strategy_files_in_the_arena() {
         assert_eq!(r["aivat"]["unknown_decisions"], 0, "{r}");
         assert_eq!(r["aivat"]["unexplained_decisions"], 0, "{r}");
     }
+    // One off-tree entry for each file and rule set, in the order given: the decisions each
+    // answered and the share of them off the tree.
+    let off = line["off_tree"].as_array().unwrap();
+    assert_eq!(off.len(), 2, "{off:?}");
+    assert_eq!(off[0]["file"], "strategy-200000.bps");
+    assert_eq!(off[0]["read"], "never-all-in");
+    assert!(off[1]["read"].is_null(), "{off:?}");
+    for o in off {
+        assert!(o["decisions"].as_u64().unwrap() > 0, "{o}");
+        let share = o["off_tree_share"].as_f64().unwrap();
+        assert!((0.0..=1.0).contains(&share), "{o}");
+    }
 
     // What it refuses.
     let bad = format!("{}?read=sometimes,{}", late.display(), late.display());
