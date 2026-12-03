@@ -17,7 +17,7 @@ this container's 4 cores; no paid or cloud run. Pre-registered in `docs/research
 - **The decision rules**: (1) not material; over the line, yes: the 95% upper bound of G(L) at
   a table reaches +6.78 (fish247), and +10.48 (stations) on fresh seeds, so that goes to Kevin.
   (2) Recovery doesn't apply: **nothing cheap recovers EV, because none is measurably lost.**
-  (3) The totals against S are equal within noise (L -8.86, M -8.61, F -8.78, each ± 1.47), so
+  (3) The totals against S are equal within noise (L -8.86, M -8.61, F -8.78, each about ± 1.5), so
   memory ranks them: F 2.16x, M 2.49x, L 7.32x; F carries E2's flag and E3's collapse. (4) The
   repeat (an extra here) keeps the sign at a third of the size.
 - **The caveat Manager Fred asked for, and it holds for all three trees**: at equal compute the
@@ -29,7 +29,7 @@ this container's 4 cores; no paid or cloud run. Pre-registered in `docs/research
   differences +0.01 ± 1.17 and +0.25 ± 1.54), every limp on the tree, 88 GB of full average on
   the 128 GB machine. **F (`first_in`)** is level at the tables but loses 153 bb/100 in the arena
   (a second limp read as a raise, from the big blind).
-- **Robustness** (LBR6-wide-T): no limp tree is more exploitable than S; F's bound crosses the
+- **Robustness** (LBR6-wide-T): no limp tree measures more exploitable than S; F's bound crosses the
   +20 flag by 0.8. **Arena**: L and M do better than S (+16.7 and +20.5, z 1.7 and 2.1), the
   opposite sign to the tables.
 - **Coverage**: a quarter of all hands have a limp before us; 70% of those have one limper (what
@@ -477,11 +477,16 @@ opponent group, or is unknown (an unknown cost counts as over the line).
 | **The lab itself**: k10, 45M to 64M iterations, one training seed | the full-scale runs ($16 to $72 for L alone) | Unknown: the limp subtrees are undertrained at this scale (L visited 7% of its information sets), so the lab's sign may not hold at full compute | the Mac measures Mark 3 against S, not a full-limp Mark 3 | **Yes** (unknown) |
 | L's compute 10% over S's | | Favours L; the conclusion doesn't change | `train.jsonl` | no |
 | E2 at 4,000 deals | hours of LBR6 | SEs 12 to 13: rules out only a De over about +25 | E2 | no (the flag is reported) |
+| E1 at 20,004 hands a table, one seed set | hours of the 4 cores | Not a cost to play: a measurement risk. L's total moved 2.5 SE between the two seed sets, at stations and maniacs, so the stated SEs there look too small | the repeat (section 3.5) | no (reported; the pooled reading uses both seed sets) |
 
 **fish247, as Manager Fred asked** (the table where the over-the-line flag fires): class A is
 51.7% of hands; G(L) +1.15 ± 2.88 (upper bound +6.78), G(M) -1.44 ± 2.75 (+3.95), G(F)
 +2.21 ± 2.56 (+7.23); the totals against S there are L -5.68 ± 2.97, M -8.95 ± 3.17,
-F -11.53 ± 2.91. No tree gains at fish247 within the noise, and none can be shown not to.
+F -11.53 ± 2.91. No tree gains at fish247 within the noise, and none can be shown not to. On
+the fresh seeds G(L) there is -2.93 ± 2.68. Without their own limps (extra (d)), the limp trees
+do best there: G(L) +3.82 ± 2.91 and total +2.01 ± 2.94, G(M) +2.32 ± 3.01 (total -1.44),
+G(F) -0.52 ± 2.80 (total -6.30); the bounds rise to +9.52, +8.21 and +4.97. So fish247 is
+where reading limps on the tree is most likely to pay, if anywhere, and the lab can't settle it.
 
 ## 6. Recommendation, ranked
 
