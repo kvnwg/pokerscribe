@@ -1,0 +1,111 @@
+== split-training
+[20:33:54] split-r-mixed: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 mixed 1300801 6000 4 ~/mark3/split/r-mixed
+    exit 0, 182.3 s, peak footprint 0.44 GiB (its largest process), swap up to 6.14 GiB (5.81 GiB at its start), free memory down to 34%
+[20:36:56] split-n-mixed: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 mixed 1300801 6000 4 ~/mark3/split/n-mixed
+    exit 0, 209.5 s, peak footprint 0.44 GiB (its largest process), swap up to 6.30 GiB (6.14 GiB at its start), free memory down to 29%
+[20:40:26] split-r-stations: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 stations 1300801 6000 4 ~/mark3/split/r-stations
+    exit 0, 336.5 s, peak footprint 0.44 GiB (its largest process), swap up to 6.52 GiB (6.20 GiB at its start), free memory down to 33%
+[20:46:02] split-n-stations: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 stations 1300801 6000 4 ~/mark3/split/n-stations
+    exit 0, 316.1 s, peak footprint 0.44 GiB (its largest process), swap up to 6.46 GiB (6.46 GiB at its start), free memory down to 31%
+[20:51:18] split-r-nits: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 nits 1300801 6000 4 ~/mark3/split/r-nits
+    exit 0, 121.0 s, peak footprint 0.44 GiB (its largest process), swap up to 6.43 GiB (6.20 GiB at its start), free memory down to 29%
+[20:53:19] split-n-nits: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 nits 1300801 6000 4 ~/mark3/split/n-nits
+    exit 0, 128.1 s, peak footprint 0.39 GiB (its largest process), swap up to 6.55 GiB (6.41 GiB at its start), free memory down to 35%
+[20:55:27] split-r-tags: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 tags 1300801 6000 4 ~/mark3/split/r-tags
+    exit 0, 156.5 s, peak footprint 0.39 GiB (its largest process), swap up to 6.73 GiB (6.40 GiB at its start), free memory down to 32%
+[20:58:04] split-n-tags: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 tags 1300801 6000 4 ~/mark3/split/n-tags
+    exit 0, 140.3 s, peak footprint 0.42 GiB (its largest process), swap up to 5.44 GiB (5.44 GiB at its start), free memory down to 34%
+[21:00:24] split-r-lags: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 lags 1300801 6000 4 ~/mark3/split/r-lags
+    exit 0, 206.6 s, peak footprint 0.39 GiB (its largest process), swap up to 4.99 GiB (4.99 GiB at its start), free memory down to 34%
+[21:03:51] split-n-lags: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 lags 1300801 6000 4 ~/mark3/split/n-lags
+    exit 0, 187.2 s, peak footprint 0.42 GiB (its largest process), swap up to 4.89 GiB (4.77 GiB at its start), free memory down to 32%
+[21:06:58] split-r-maniacs: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 maniacs 1300801 6000 4 ~/mark3/split/r-maniacs
+    exit 0, 244.5 s, peak footprint 0.39 GiB (its largest process), swap up to 5.17 GiB (4.84 GiB at its start), free memory down to 31%
+[21:11:03] split-n-maniacs: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 maniacs 1300801 6000 4 ~/mark3/split/n-maniacs
+    exit 0, 284.0 s, peak footprint 0.39 GiB (its largest process), swap up to 5.37 GiB (5.17 GiB at its start), free memory down to 30%
+[21:15:47] split-r-fish247: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 fish247 1300801 6000 4 ~/mark3/split/r-fish247
+    exit 0, 414.1 s, peak footprint 0.44 GiB (its largest process), swap up to 5.29 GiB (5.29 GiB at its start), free memory down to 31%
+[21:22:41] split-n-fish247: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 fish247 1300801 6000 4 ~/mark3/split/n-fish247
+    exit 0, 439.8 s, peak footprint 0.42 GiB (its largest process), swap up to 6.09 GiB (5.15 GiB at its start), free memory down to 26%
+== split-heldout
+[21:30:00] split-r-heldout: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 heldout 1300801 6000 4 ~/mark3/split/r-heldout
+    exit 0, 348.3 s, peak footprint 0.44 GiB (its largest process), swap up to 5.55 GiB (5.55 GiB at its start), free memory down to 31%
+[21:35:49] split-n-heldout: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 heldout 1300801 6000 4 ~/mark3/split/n-heldout
+    exit 0, 343.0 s, peak footprint 0.44 GiB (its largest process), swap up to 4.91 GiB (4.72 GiB at its start), free memory down to 31%
+[21:41:32] split-r-regulars: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 regulars 1300801 6000 4 ~/mark3/split/r-regulars
+    exit 0, 259.6 s, peak footprint 0.38 GiB (its largest process), swap up to 6.19 GiB (4.90 GiB at its start), free memory down to 29%
+[21:45:51] split-n-regulars: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 regulars 1300801 6000 4 ~/mark3/split/n-regulars
+    exit 0, 313.0 s, peak footprint 0.36 GiB (its largest process), swap up to 6.99 GiB (6.08 GiB at its start), free memory down to 28%
+[21:51:04] split-r-switchers: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 switchers 1300801 6000 4 ~/mark3/split/r-switchers
+    exit 0, 410.2 s, peak footprint 0.39 GiB (its largest process), swap up to 7.00 GiB (6.87 GiB at its start), free memory down to 28%
+[21:57:55] split-n-switchers: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 switchers 1300801 6000 4 ~/mark3/split/n-switchers
+    exit 0, 353.1 s, peak footprint 0.44 GiB (its largest process), swap up to 7.64 GiB (6.90 GiB at its start), free memory down to 19%
+[22:03:48] split-r-wildcards: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&map=1 wildcards 1300801 6000 4 ~/mark3/split/r-wildcards
+    exit 0, 325.9 s, peak footprint 0.39 GiB (its largest process), swap up to 7.74 GiB (7.28 GiB at its start), free memory down to 28%
+[22:09:14] split-n-wildcards: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/diag.py blueprint:~/phase8/six-lean-1/strategy-1024000000.bps?tables=~/abstraction/k200&read=never-all-in&map=1 wildcards 1300801 6000 4 ~/mark3/split/n-wildcards
+    exit 0, 338.2 s, peak footprint 0.39 GiB (its largest process), swap up to 7.44 GiB (7.44 GiB at its start), free memory down to 27%
+== split-report
+[22:14:52] split-analyze: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/phase8/g4_diagnosis/analyze.py ~/mark3/split/r-fish247 ~/mark3/split/n-fish247 ~/mark3/split/r-heldout ~/mark3/split/n-heldout ~/mark3/split/r-lags ~/mark3/split/n-lags ~/mark3/split/r-maniacs ~/mark3/split/n-maniacs ~/mark3/split/r-mixed ~/mark3/split/n-mixed ~/mark3/split/r-nits ~/mark3/split/n-nits ~/mark3/split/r-regulars ~/mark3/split/n-regulars ~/mark3/split/r-stations ~/mark3/split/n-stations ~/mark3/split/r-switchers ~/mark3/split/n-switchers ~/mark3/split/r-tags ~/mark3/split/n-tags ~/mark3/split/r-wildcards ~/mark3/split/n-wildcards
+    exit 0, 5.6 s, peak footprint 0.07 GiB (its largest process), swap up to 6.04 GiB (6.04 GiB at its start), free memory down to 36%
+[22:14:58] split-split: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/mac_mark3/split.py ~/mark3/split --out ~/mark3/split/split.json
+    exit 0, 3.7 s, peak footprint 0.02 GiB (its largest process), swap up to 6.03 GiB (6.03 GiB at its start), free memory down to 37%
+table      set        hands         as built  no all-in reads          gained      reading share (95%)
+fish247    training    6000    -19.9 ± 5.2      -19.3 ± 5.2      +0.6 ± 1.0       0.03 (-0.06 to 0.15)
+heldout    held-out    6000    -30.3 ± 7.5      -12.6 ± 5.5     +17.7 ± 5.1        0.58 (0.35 to 0.89)
+lags       training    6000    -41.0 ± 8.2       -4.5 ± 5.4     +36.5 ± 6.1        0.89 (0.69 to 1.20)
+maniacs    training    6000   -116.1 ± 13.2     -34.9 ± 9.1     +81.2 ± 11.2       0.70 (0.57 to 0.83)
+mixed      training    6000    -30.9 ± 7.5       -6.3 ± 6.5     +24.6 ± 4.9        0.80 (0.51 to 1.32)
+nits       training    6000      1.9 ± 3.6        9.2 ± 3.1      +7.3 ± 1.9                           
+regulars   held-out    6000    -49.0 ± 7.4      -17.3 ± 5.6     +31.7 ± 5.6        0.65 (0.48 to 0.84)
+stations   training    6000    -83.0 ± 11.7     -83.5 ± 11.9     -0.6 ± 1.7      -0.01 (-0.05 to 0.03)
+switchers  held-out    6000    -72.5 ± 10.8     -43.8 ± 8.8     +28.7 ± 6.9        0.40 (0.25 to 0.56)
+tags       training    6000    -18.9 ± 5.3        3.2 ± 3.9     +22.0 ± 3.5        1.17 (0.83 to 2.09)
+wildcards  held-out    6000    -45.0 ± 7.2      -20.7 ± 6.0     +24.3 ± 4.8        0.54 (0.37 to 0.73)
+pooled     training   42000    -44.0 ± 4.4      -19.4 ± 3.3     +24.5 ± 2.8        0.56 (0.46 to 0.66)
+pooled     held-out   24000    -49.2 ± 5.6      -23.6 ± 4.0     +25.6 ± 4.0        0.52 (0.41 to 0.63)
+training tables: the strategy's share of the loss is 0.44 (95% 0.34 to 0.54), not clear of half; over half sends L3 to Kevin as a candidate (roadmap item 7, proposed)
+
+== lbr6
+[22:15:01] lbr6-fcpa6: ~/pokerscribe/engine/target/release/lbr6 --against blueprint:~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --settings fcpa6 --deals 20000 --seed 1300821 --threads 4 --out ~/mark3/lbr6/fcpa6.json
+    exit 0, 46.9 s, peak footprint 0.44 GiB (its largest process), swap up to 6.03 GiB (6.00 GiB at its start), free memory down to 33%
+lbr6 fcpa6: LBR6 fcpa6 against blueprint:~/phase8/six-lean-1/strategy-1024000000.bps (6 players, 20000 deals, 120000 hands): +42.0 ± 2.9 bb/100 (all-in equity), +44.2 ± 3.2 bb/100 actual; A6 +42.4 ± 2.5 bb/100 (A6 minus all-in equity +0.4 ± 2.0 bb/100, SE ratio 0.85); 3097.1 hands/s on 4 threads (774.29 a thread)
+== bank-harvest
+[22:15:48] bank-harvest-L1: ~/pokerscribe/engine/target/release/bank harvest --agent ~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --hands 200000 --seed 1300811 --bots tag,mixed,tag,mixed,random --out ~/mark3/bank/L1.jsonl
+    exit 0, 31.6 s, peak footprint 0.39 GiB (its largest process), swap up to 6.03 GiB (6.03 GiB at its start), free memory down to 35%
+[22:16:20] bank-trim-L1: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/spot_bank/mix.py ~/mark3/bank/L1.keep.jsonl 16 ~/mark3/bank/L1.jsonl
+    exit 0, 3.1 s, peak footprint 0.02 GiB (its largest process), swap up to 5.87 GiB (5.87 GiB at its start), free memory down to 35%
+harvest L1: 0.31 GB harvested, 6.5 MB kept, the rest deleted
+[22:16:23] bank-harvest-L2: ~/pokerscribe/engine/target/release/bank harvest --agent ~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --hands 200000 --seed 1300812 --bots mixed,mixed,mixed,mixed,mixed --out ~/mark3/bank/L2.jsonl
+    exit 0, 182.4 s, peak footprint 0.40 GiB (its largest process), swap up to 6.45 GiB (5.87 GiB at its start), free memory down to 25%
+[22:19:25] bank-trim-L2: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/spot_bank/mix.py ~/mark3/bank/L2.keep.jsonl 16 ~/mark3/bank/L2.jsonl
+    exit 0, 16.4 s, peak footprint 0.02 GiB (its largest process), swap up to 6.28 GiB (6.28 GiB at its start), free memory down to 34%
+harvest L2: 1.83 GB harvested, 10.0 MB kept, the rest deleted
+[22:19:43] bank-harvest-L3: ~/pokerscribe/engine/target/release/bank harvest --agent ~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --hands 200000 --seed 1300813 --bots tag,mixed,raise,tag,mixed --out ~/mark3/bank/L3.jsonl
+    exit 0, 14.8 s, peak footprint 0.38 GiB (its largest process), swap up to 6.02 GiB (6.02 GiB at its start), free memory down to 34%
+[22:19:57] bank-trim-L3: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/spot_bank/mix.py ~/mark3/bank/L3.keep.jsonl 16 ~/mark3/bank/L3.jsonl
+    exit 0, 1.2 s, peak footprint 0.02 GiB (its largest process), swap up to 6.14 GiB (6.14 GiB at its start), free memory down to 29%
+harvest L3: 0.11 GB harvested, 4.5 MB kept, the rest deleted
+[22:19:59] bank-harvest-L4: ~/pokerscribe/engine/target/release/bank harvest --agent ~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --hands 200000 --seed 1300814 --bots tag,mixed,minraise,tag,mixed --out ~/mark3/bank/L4.jsonl
+    exit 0, 25.6 s, peak footprint 0.42 GiB (its largest process), swap up to 6.10 GiB (6.10 GiB at its start), free memory down to 30%
+[22:20:24] bank-trim-L4: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/spot_bank/mix.py ~/mark3/bank/L4.keep.jsonl 16 ~/mark3/bank/L4.jsonl
+    exit 0, 2.3 s, peak footprint 0.02 GiB (its largest process), swap up to 6.00 GiB (6.00 GiB at its start), free memory down to 32%
+harvest L4: 0.24 GB harvested, 4.8 MB kept, the rest deleted
+[22:20:27] bank-harvest-L5: ~/pokerscribe/engine/target/release/bank harvest --agent ~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --hands 200000 --seed 1300815 --bots tag,tag,tag,tag,tag --out ~/mark3/bank/L5.jsonl
+    exit 0, 9.3 s, peak footprint 0.43 GiB (its largest process), swap up to 5.99 GiB (5.99 GiB at its start), free memory down to 33%
+[22:20:36] bank-trim-L5: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/spot_bank/mix.py ~/mark3/bank/L5.keep.jsonl 16 ~/mark3/bank/L5.jsonl
+    exit 0, 0.1 s, peak footprint 0.01 GiB (its largest process), swap up to 6.03 GiB (6.03 GiB at its start), free memory down to 30%
+harvest L5: 0.01 GB harvested, 1.5 MB kept, the rest deleted
+[22:20:36] bank-mix: ~/pokerscribe/.venv/bin/python ~/pokerscribe/docs/research/runs/s0/spot_bank/mix.py ~/mark3/bank/cand.jsonl 16 ~/mark3/bank/L1.keep.jsonl ~/mark3/bank/L2.keep.jsonl ~/mark3/bank/L3.keep.jsonl ~/mark3/bank/L4.keep.jsonl ~/mark3/bank/L5.keep.jsonl
+    exit 0, 0.3 s, peak footprint 0.04 GiB (its largest process), swap up to 6.03 GiB (6.03 GiB at its start), free memory down to 30%
+== bank-build
+[22:20:36] bank-build: ~/pokerscribe/engine/target/release/bank build --candidates ~/mark3/bank/cand.jsonl --quotas all-in-read:r2=8,off-tree:r2=8,limp-read:r2=4,all-in-read:t2=6,off-tree:t2=6,all-in-read:r3=6,off-tree:r3=6 --tries 40 --threads 4 --out ~/mark3/bank/spots
+    exit 0, 3961.9 s, peak footprint 1.64 GiB (its largest process), swap up to 6.87 GiB (6.03 GiB at its start), free memory down to 25%
+== bank-check
+[23:26:38] bank-check-own: ~/pokerscribe/engine/target/release/bank check --agent blueprint:~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --bank ~/mark3/bank/spots
+    exit 1, 7.4 s, peak footprint 0.41 GiB (its largest process), swap up to 4.60 GiB (4.60 GiB at its start), free memory down to 34%
+bank check own: blueprint:~/phase8/six-lean-1/strategy-1024000000.bps: 44 of 44 spots over their tolerance
+[23:26:46] bank-check-lab: ~/pokerscribe/engine/target/release/bank check --agent blueprint:~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --bank ~/pokerscribe/data/spot_bank
+    exit 1, 7.4 s, peak footprint 0.44 GiB (its largest process), swap up to 4.59 GiB (4.59 GiB at its start), free memory down to 34%
+bank check lab: blueprint:~/phase8/six-lean-1/strategy-1024000000.bps: 44 of 44 spots over their tolerance
+== lbr6-wide
+[23:26:53] lbr6-wide-t: ~/pokerscribe/engine/target/release/lbr6 --against blueprint:~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --load map --settings wide-t --deals 20000 --seed 1300822 --threads 4 --out ~/mark3/lbr6/wide-t.json

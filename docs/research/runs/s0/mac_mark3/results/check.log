@@ -1,0 +1,15 @@
+== check
+strategy file: 5,881,958,696 bytes
+tables: river.abs 123,332,276 bytes
+tables: turn.abs 14,289,343 bytes
+tables: flop.abs 1,449,675 bytes
+free disk where --work is: 14.3 GB
+machine: system Darwin, release 27.0.0, machine arm64, cpus 8, python 3.14.10, macos 27.0.1, memory_bytes 8589934592, cpu Apple M3, model Mac15,12
+[19:45:26] check-play: ~/pokerscribe/engine/target/release/examples/play_bench --strategy ~/phase8/six-lean-1/strategy-1024000000.bps --tables ~/abstraction/k200 --map on --hands 200 --seed 1
+    exit 0, 7.7 s, peak footprint 0.36 GiB (its largest process), swap up to 6.40 GiB (6.40 GiB at its start), free memory down to 40%
+check: done
+== bindings
+[19:45:34] bindings-reading: ~/pokerscribe/.venv/bin/python -m pip install --quiet --target ~/mark3/py-reading ./engine/crates/py
+    exit 0, 34.9 s, peak footprint 0.04 GiB (its largest process), swap up to 6.74 GiB (6.42 GiB at its start), free memory down to 31%
+bindings reading: built in ~/mark3/py-reading
+DONE: check bindings
