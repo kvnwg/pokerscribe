@@ -182,12 +182,24 @@ class MatchReport:
 
 class Strategy:
     """A Rust strategy asked for its chances: "blueprint:<file>" (heads-up or table, with
-    "?tables=<dir>", "&read=never-all-in+last-node" for a table file's read rules, and "?map=1" or
-    "&map=1" to memory-map the file: the same play) or one of LBR's chumps ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random")."""
+    "?tables=<dir>", "&read=never-all-in+last-node+limp-hu" for a table file's read rules, and
+    "?map=1" or "&map=1" to memory-map the file: the same play), a limp patch beside a table
+    blueprint, "route:<base>;<patch>[;<scope>]" (each part "<file>[?tables=<dir>][&read=...]",
+    the scope one of all, pre, post, one, hupost; `all` when left out), or one of LBR's chumps
+    ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random")."""
     def __init__(self, name: str) -> None: ...
     @property
     def name(self) -> str: ...
     def probabilities(self, state: State) -> List[Tuple[Answer, float]]: ...
+    def reading(
+        self, state: State
+    ) -> Tuple[Optional[int], List[Tuple[int, Union[str, Tuple[str, int]]]]]:
+        """A table blueprint's reading of the hand so far: the abstract node it plays at (None
+        when it falls back off the tree) and the abstract line, (abstract seat, action) for each
+        real action it followed, the button the abstract seat 0, an action "fold", "check",
+        "call" or ("raise", to) in the abstract game's chips (100 a big blind). ValueError for a
+        strategy that isn't a table blueprint."""
+        ...
 
 def agents() -> List[str]: ...
 def run_match(

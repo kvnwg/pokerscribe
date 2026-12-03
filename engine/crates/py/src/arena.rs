@@ -16,7 +16,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString, PyTuple};
 
 use crate::agents::{
-    blueprint_agent, pfsearch_agent, rust_agent, search_agent, visible_state, RUST_AGENTS,
+    blueprint_agent, pfsearch_agent, route_agent, rust_agent, search_agent, visible_state,
+    RUST_AGENTS,
 };
 use crate::game::{history_dicts, parse_action, street_name, value_error, LegalActions};
 
@@ -326,6 +327,7 @@ fn agent(spec: &Bound<'_, PyAny>, failure: &Failure, ante: Chips) -> PyResult<(A
         if let Some(made) = blueprint_agent(&name, ante)
             .or_else(|| search_agent(&name, ante))
             .or_else(|| pfsearch_agent(&name, ante))
+            .or_else(|| route_agent(&name, ante))
         {
             return made
                 .map(|agent| (agent, false))

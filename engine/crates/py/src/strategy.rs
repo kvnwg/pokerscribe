@@ -17,6 +17,7 @@ use crate::agents::{check_ante, split_options, trained_ante};
 use crate::game::State;
 
 type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
+type Table = Arc<blueprint::TableBlueprint<Arc<blueprint::Buckets>>>;
 
 /// The names [`Strategy`] knows besides `blueprint:<file>`: LBR's chumps.
 const CHUMPS: [&str; 5] = [
@@ -27,10 +28,19 @@ const CHUMPS: [&str; 5] = [
     "lbr-random",
 ];
 
-/// The strategy a name asks for, as [`Strategy::new`] describes it, and the ante it was
-/// trained with (0 for the chumps). A strategy file trained with a rake is refused: Python
-/// plays without one for now (Phase 10).
-fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
+/// The strategy a name asks for, as [`Strategy::new`] describes it, the ante it was
+/// trained with (0 for the chumps), and the table blueprint itself when it is one (for
+/// [`Strategy::reading`]). A strategy file trained with a rake is refused: Python plays
+/// without one for now (Phase 10).
+fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
+    if let Some(rest) = name.strip_prefix("route:") {
+        let route = blueprint::open_route(rest, blueprint::Load::Read)?;
+        let base = rest.split(';').next().unwrap_or("");
+        let (base, _) = blueprint::ReadRules::split(base)?;
+        let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
+        let ante = trained_ante(name, Path::new(base))?;
+        return Ok((Arc::new(route) as Shared, ante, None));
+    }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
         let path = Path::new(path);
@@ -41,16 +51,17 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
         if !table && read != blueprint::ReadRules::default() {
             return Err(format!("{name}: read= is for table strategy files"));
         }
-        let strategy = if table {
-            blueprint::TableBlueprint::open(path, tables, load)
-                .map(|b| Arc::new(b.with_read_rules(read)) as Shared)
-                .map_err(|e| format!("{name}: {e}"))
-        } else {
-            blueprint::Blueprint::open(path, tables, load)
-                .map(|b| Arc::new(b) as Shared)
-                .map_err(|e| format!("{name}: {e}"))
-        };
-        return strategy.map(|s| (s, ante));
+        if table {
+            let b: Table = Arc::new(
+                blueprint::TableBlueprint::open(path, tables, load)
+                    .map_err(|e| format!("{name}: {e}"))?
+                    .with_read_rules(read),
+            );
+            return Ok((b.clone() as Shared, ante, Some(b)));
+        }
+        return blueprint::Blueprint::open(path, tables, load)
+            .map(|b| (Arc::new(b) as Shared, ante, None))
+            .map_err(|e| format!("{name}: {e}"));
     }
     let chump: Shared = match name {
         "lbr-fold" => Arc::new(AlwaysFold),
@@ -67,7 +78,7 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
             ))
         }
     };
-    Ok((chump, 0))
+    Ok((chump, 0, None))
 }
 
 /// A Rust strategy, asked from Python for the chances of each action.
@@ -76,7 +87,10 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
 /// "?tables=<dir>" for the bucket tables as in run_match, "&read=<rules>" for a table file's
 /// read rules (ROADMAP 4.1 item 2: never-all-in, last-node), and "?map=1" or "&map=1" to
 /// memory-map the file rather than read it: the same play), or one of LBR's chumps
-/// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random").
+/// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random"), or a limp patch
+/// beside a table blueprint, "route:<base>;<patch>[;<scope>]" (`blueprint::open_route`: the
+/// patch answers in pots where a seat other than the small blind limped, within the scope
+/// all, pre, post, one or hupost; each file with its own "?tables=" and "&read=").
 /// probabilities(state) gives its chances for the player to act. It sees what that player
 /// sees: the public state and the player's own cards, never the other cards in `state`.
 /// Play a blueprint at the stacks, blinds and table size it was trained for: a strategy file
@@ -88,14 +102,21 @@ pub struct Strategy {
     inner: Shared,
     /// The ante it was trained with, in chips.
     ante: nlhe::Chips,
+    /// The table blueprint, when it is one.
+    table: Option<Table>,
 }
 
 #[pymethods]
 impl Strategy {
     #[new]
     fn new(py: Python<'_>, name: String) -> PyResult<Strategy> {
-        let (inner, ante) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
-        Ok(Strategy { name, inner, ante })
+        let (inner, ante, table) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
+        Ok(Strategy {
+            name,
+            inner,
+            ante,
+            table,
+        })
     }
 
     /// The name it was made with.
@@ -133,6 +154,38 @@ impl Strategy {
                 Ok((action, p))
             })
             .collect()
+    }
+
+    /// How a table blueprint reads `state` (diagnostics): the abstract decision point, or None
+    /// where the abstract game can't follow the hand, and the abstract line as (abstract
+    /// seat, action) for each real action it followed, the button the abstract seat 0, an
+    /// action "fold", "check", "call" or ("raise", to) in the abstract game's chips (100 a big
+    /// blind). ValueError for a strategy that isn't a table blueprint.
+    fn reading<'py>(
+        &self,
+        py: Python<'py>,
+        state: &State,
+    ) -> PyResult<(Option<u32>, Vec<(usize, Bound<'py, PyAny>)>)> {
+        let Some(table) = &self.table else {
+            return Err(PyValueError::new_err(format!(
+                "{}: reading() is for table blueprints",
+                self.name
+            )));
+        };
+        let (node, line) = table.reading(&PublicState::new(state.engine()));
+        let line = line
+            .into_iter()
+            .map(|(seat, action)| {
+                let action = match action {
+                    Action::Fold => "fold".into_bound_py_any(py)?,
+                    Action::Check => "check".into_bound_py_any(py)?,
+                    Action::Call => "call".into_bound_py_any(py)?,
+                    Action::RaiseTo(to) => ("raise", to).into_bound_py_any(py)?,
+                };
+                Ok((seat, action))
+            })
+            .collect::<PyResult<Vec<_>>>()?;
+        Ok((node, line))
     }
 
     fn __repr__(&self) -> String {
