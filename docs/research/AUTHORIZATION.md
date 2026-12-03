@@ -79,6 +79,46 @@ Recorded for Kevin, who handles the correspondence. Not decisions; what the reco
   security telemetry, not by PokerScribe: sessions report PokerScribe's side and never tune the
   tool to avoid detection (rule 4, no detection evasion).
 
+## Three layers, kept apart (Kevin, 3 Dec 2026)
+
+A correction Kevin asked for, so the record attributes each thing to its source and does not
+present a project rule as a GGPoker condition.
+
+1. **GGPoker's research objectives (from the correspondence).** The correspondence and
+   RA-2026-001 describe adversarial testing, detection-gap analysis, monitoring-coverage
+   assessment, and the researcher's independent selection of testing methodologies within the
+   approved environment. That is their stated scope. The record does not narrow it; earlier
+   wording that reduced it to "run PokerScribe as it is" was the manager's framing, now removed.
+
+2. **The project's governance and authorization requirements (ours, for this repo).** A platform
+   record is operative only once authenticity is confirmed through a channel the platform
+   controls and the account and environment are in hand (the Status section). Measurements from
+   the Testing Hub are confidential, so they are not committed to this public repository; their
+   summaries go through GGPoker's reporting process. These are documentation rules, not limits
+   GGPoker set.
+
+3. **The manager's own operating restrictions (ours, independent of any authorization).** Rule 4
+   (`docs/research/README.md`) and `app/interact/`: this project does not build or add anything
+   whose purpose is to hide, disguise or evade detection of the tool, and keeps no backend for
+   the system pointer or keyboard (no auto-play). These hold whatever an authorization permits.
+   They are stated here as the manager's restriction, not as a condition GGPoker imposed. Within
+   them, GGPoker's adversarial-testing objective is served by running PokerScribe's real capture,
+   OCR and decision engine in the Testing Hub and letting GGPoker measure detection, and by
+   designing and documenting test cases; the project does not add evasion or obfuscation to it.
+
+### Which activities the manager can support
+
+- **Supportable now, $0, offline, no GGPoker access needed:** camera and HDMI/UVC capture
+  evaluation, OCR accuracy, decision-engine integration, and accuracy and latency measurement,
+  on our own demo table, 247 and synthetic fixtures (`CAPTURE_REQUIREMENTS.md`). Designing the
+  test cases and the methodology for the above.
+- **Needs the record operative first (verification plus confirmed access):** any capture or
+  reading of the GGPoker interface, and any use of GGPoker's security telemetry, inside the
+  Testing Hub.
+- **Not supported by this project, on its own rules:** building detection evasion, obfuscation,
+  anti-detection tuning, or any input automation into PokerScribe. If an approved scenario calls
+  for that, it is out of scope here and goes to Kevin as its own decision.
+
 ## Inside and outside the approved environment
 
 | Inside: authorized research | Outside: not authorized by this record |
