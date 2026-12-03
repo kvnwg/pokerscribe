@@ -7154,9 +7154,15 @@ between steps and resumes.
 - Result: the checkpoints, which hold the regrets and the average, are byte for byte the same.
   The strategy files differ only in the header's `train_seconds` and the closing checksum that
   covers it.
-- **The training settings were checked with the S1b worker.** I asked before writing this
-  whether S1b.0's lab R0 differs in any setting; any answer is recorded here before the first
-  training starts.
+- **The training settings match the S1b worker's lab file.** I asked the S1b worker before
+  writing this whether S1b.0's lab R0 differs in any setting. Added at 21:05 UTC, just after
+  N0's training started (no setting changed):
+  - no answer had come;
+  - their branch `claude/s1b-readiness-amendment` (c8833ac) holds S1b's lab file,
+    `runs/s1b/p_lab/spec.json`;
+  - with keys sorted, it differs from `N0.json` only in the seed (1) and in having no
+    `pruning` key, which the trainer reads as `"pruning": null` (no pruning);
+  - their binaries' sha256 (`p_lab/results/binaries_sha256.txt`) are this bank's.
 
 **The readings**: E1's, on E1's deals. Driver: `bank_np/run.sh`, which is E1's driver with
 these names and binaries.
