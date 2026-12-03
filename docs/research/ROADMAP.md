@@ -1907,11 +1907,14 @@ paid run beyond the benchmark below.
     of about $120 central.
 29. **Training noise** (2.11, `EVALUATION.md`, proposed 3 Dec 2026): the two questions, the lab
     bank, the pooled t with its guard, the three outcomes with their margins (δ and ν per metric,
-    section 6 of that file), the looks and their calibrated level, the tier counts from the
-    bank's measured training sd (`EVALUATION.md` 7.1; LBR6-wide-T stays a safety metric at lab
-    scale unless read on 6,000 deals or at a 33 margin), where to keep the bank's strategy
-    files, whether a no-pruning bank is wanted (the bank trains with pruning at -3M; item 30),
-    and whether the full-scale transfer check (about $8 to $10) is wanted.
+    section 6 of that file), the looks and their calibrated level, the tier counts from the bank's
+    measured training sd (`EVALUATION.md` 7.1), and whether the full-scale transfer check (about $8
+    to $10) is wanted. Manager decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn
+    each):
+    - LBR6-wide-T is read on 6,000 deals a run at the 20 bb/100 margin in plans pre-registered
+      from now on (post hoc to E1, whose verdict at 3,000 deals stands);
+    - the bank's strategy files are not kept: the specs retrain the configuration at $0;
+    - a no-pruning bank is being built (E1b; the E1 bank trains with pruning at -3M; item 30).
 30. **Pruning in S1b** (T29; `runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026): none,
     plain or importance-weighted. Recommended: **none, by route A** (one paid run, the arm
     chosen on the free evidence). At -3M pruning saves about 2% of a run to its stop rule
