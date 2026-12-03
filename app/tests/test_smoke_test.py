@@ -234,7 +234,7 @@ def test_end_to_end_on_the_stand_in(st, fake, tmp_path, capsys):
     assert rep["comparison"]["status"].startswith("TODO")
     assert any("s1b-free-check" in i for i in rep["comparison"]["inputs"])
     md = (out / "report.md").read_text()
-    assert "## 5. Against the current best: TODO" in md and "**Exact**" in md and "—" not in md
+    assert "## 5. Against the current best: TODO" in md and "**Exact**" in md and "\u2014" not in md
     # `report` makes the same report again from the raw files alone.
     capsys.readouterr()
     assert st.main(["report", "--out", str(out)]) == 0
