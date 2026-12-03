@@ -20,7 +20,8 @@ each table it reports:
   of the 169 hand classes, times the class's combos; card removal ignored) against the
   limper's real cards: mean preflop percentile both ways, share in the top 15% both ways, and
   the total variation distance between the mean believed distribution and the real classes'
-  distribution; by the limper's position.
+  distribution, beside the TVD sampling alone gives (as many classes drawn from the believed
+  distribution itself, 200 draws: mean and 95th percentile); by the limper's position.
 - **S64's class-A result by how the hand ended** (preflop, flop, turn, river, showdown): its
   share of class-A hands and its mean result in bb per hand, from the tags.
 """
@@ -29,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -243,7 +245,16 @@ def audit_table(rows_by_hand, tags, beliefs):
         m = sum(real[pos].values())
         b = {c: believed[pos][c] / m for c in PREFLOP_RANKING}
         e = {c: real[pos][c] / m for c in PREFLOP_RANKING}
-        ranges[pos] = {"hands": m, "tvd": 0.5 * sum(abs(b[c] - e[c]) for c in PREFLOP_RANKING),
+        tvd = 0.5 * sum(abs(b[c] - e[c]) for c in PREFLOP_RANKING)
+        # the TVD sampling alone gives: m classes drawn from the believed range itself, 200 times
+        rng = random.Random(f"tvd/{pos}/{m}")
+        classes, weights = list(b), [b[c] for c in b]
+        null = []
+        for _ in range(200):
+            drawn = Counter(rng.choices(classes, weights, k=m))
+            null.append(0.5 * sum(abs(b[c] - drawn[c] / m) for c in PREFLOP_RANKING))
+        null.sort()
+        ranges[pos] = {"hands": m, "tvd": tvd, "tvd_null_mean": statistics.fmean(null), "tvd_null_p95": null[189],
                        "mean_pct_believed": statistics.fmean(pct[pos]["believed"]),
                        "mean_pct_real": statistics.fmean(pct[pos]["real"]),
                        "top15_believed": statistics.fmean(pct[pos]["top15_believed"]),
