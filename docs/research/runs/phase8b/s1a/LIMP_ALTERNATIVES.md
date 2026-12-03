@@ -217,9 +217,53 @@ Shares after "Class A" are of class-A hands. The limpers' seats over all tables:
 - **(v) A heads-up blueprint after the flop** would fit the 34.4% of class-A hands that reach the
   flop two-handed (at 200bb, without the dead blinds).
 
-E2_RESULTS
+### 3.3 E2: LBR6-wide-T (robustness)
 
-E3_RESULTS
+LBR6-wide-T against each agent on the same 4,000 deals (24,000 hands, seed 1,301,721); De is the
+win against Y minus the win against S, paired by deal (`e2.py` on `--deal-rows`), bb/100:
+
+| Agent | LBR6-wide-T wins (all-in equity) | A6 | De | De, A6 | De's 95% upper bound | LBR6's limps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S | +341.1 ± 12.7 | +347.3 ± 9.8 | | | | 50 |
+| L | +322.7 ± 12.3 | +325.0 ± 9.4 | -18.4 ± 12.2 | -22.3 ± 9.5 | +5.5 | 85 |
+| F | +337.5 ± 12.6 | +330.0 ± 9.9 | -3.6 ± 12.4 | -17.3 ± 9.9 | **+20.8: flag** | 102 |
+| M | +329.6 ± 12.9 | +333.7 ± 9.7 | -11.5 ± 13.2 | -13.6 ± 10.0 | +14.4 | 122 |
+
+None of the limp trees is more exploitable than S by this measure; all three point the other
+way (L by 1.5 SEs, 2.3 on A6). F's upper bound crosses the pre-registered +20 by 0.8, so F
+carries the flag (a flag, not a verdict: Te is not adopted). LBR6 itself limped only 50 to 122
+times in 24,000 hands: its wins come from opens and raises, so this says little about limps
+specifically. At k10 and 45M to 64M iterations every lab file is very exploitable (+323 to +341).
+
+### 3.4 E3: the arena, and arm P (part (c)'s preflop search)
+
+Each agent in seat 0 against `mixed`, `mixed-loose`, `call`, `tag` and `tag-loose`, 20,000
+duplicate deals (120,000 hands), seed 1,301,731, all-in equity; differences against S with an
+unpaired SE (conservative, as pre-registered):
+
+| Agent | Wins, bb/100 | Against S | z | By seat (BTN, SB, BB, UTG, HJ, CO) |
+| --- | ---: | ---: | ---: | --- |
+| S | +183.8 ± 6.6 | | | +172, +127, +234, +157, +192, +221 |
+| L | +200.5 ± 7.2 | +16.7 ± 9.7 | +1.72 | +184, +183, +171, +168, +248, +249 |
+| M | +204.3 ± 7.1 | +20.5 ± 9.7 | +2.12 | +195, +177, +225, +174, +215, +240 |
+| F | +30.8 ± 7.0 | **-153.0 ± 9.6** | -15.97 | +164, +76, **-260**, +81, +42, +82 |
+P_ROW
+
+Against these bots L and M do somewhat better than S (z 1.7 and 2.1), the opposite sign to E1's
+tables: the arena's `call` bot limps every hand and calls every bet, a different population from
+the training tables'. E1 is the pre-registered main figure; E3 says the sign depends on the
+opponents.
+
+**F's collapse in the arena is a reading failure of (iii) as built.** On F's tree a second limp
+is off the tree and read as the raise above the first, so a pot with several limpers lands F on
+lines its training rarely visits. In the big blind with 7-2 offsuit after three limps and the
+small blind's complete, F goes all in 35% of the time (8-3 offsuit 41%), where S checks 100%
+and 90%. Against a bot that limps every hand and calls every all-in, that costs about
+150 bb/100, almost all of it from the big blind. M (+225 in the big blind) and S play those
+spots better, but not well: M shoves 9-5 suited 85% there and S shoves 8-3 offsuit 10%. Lines
+with three or more limpers are thin in every lab file. A restricted tree needs a better reading
+for the limps it leaves off (for example an extra limper read as folded, its chip left in the
+pot), and no such reading is built.
 
 REPEAT_RESULTS
 
