@@ -19,7 +19,10 @@ Pluribus). The crate has no dependencies. The test games live next to it in `../
   - `.pruning(warmup, threshold, probability)`: Pluribus-style negative-regret pruning (external
     sampling only). After `warmup` iterations, a traversal is pruned with probability
     `probability`, and it skips the traverser's actions whose regret is below `threshold`,
-    except actions that end the game and nodes the game marks exempt.
+    except actions that end the game and nodes the game marks exempt. Plain pruning is biased:
+    see "Pruning" below.
+  - `.importance_weighted()` after `.pruning(..)`: unpruned traversals weight the regret updates
+    that pruned ones skip by 1 / (1 - probability), so pruning is unbiased. Off by default.
   - `.regret_floor(x)`: regrets never go below `x` (Pluribus used -310 million).
   - `.threads(n)`: external sampling on `n` threads that share the tables without locks, as
     Pluribus ran it. One thread (the default) is deterministic. See "Threads" below.
@@ -192,10 +195,12 @@ on exploitability and 5e-2 on the value; one thread is at about 1.05e-2 after th
 |---|---:|---:|
 | ES-MCCFR | 1.30e-2 | -0.087267 |
 | ES, linear to 400,000 | 1.10e-2 | -0.087053 |
-| ES, linear, pruning | 1.11e-2 | -0.086784 |
+| ES, linear, importance-weighted pruning | 1.00e-2 | -0.087012 |
 | ES, integer regrets | 1.11e-2 | -0.087093 |
 
-These are single runs and change a little every time, because the threads' timing does.
+These are single runs and change a little every time, because the threads' timing does. With
+plain pruning the same run ended above the bound about once in 50; with importance weighting the
+largest of 200 runs was 1.55e-2 ("Pruning" below).
 
 ## Batched MCCFR
 
@@ -339,6 +344,79 @@ it failed BR6). It is an efficiency change, never a strength claim.
 - **Threads** share the arrays as they share the index's: Leduc on 4 threads converges as the
   index run does (`tests/dense.rs`).
 
+## Pruning
+
+`.pruning(warmup, threshold, probability)` is Pluribus's negative-regret pruning: after
+`warmup` iterations, a traversal is pruned with probability `probability`, and it skips the
+traverser's actions whose regret is below `threshold` (except actions that end the game, and
+nodes the game marks exempt). Strategy sums are added in every traversal, pruned or not.
+
+**Plain pruning is biased, and in Leduc it freezes actions the equilibrium plays** (Phase 8b;
+`docs/research/runs/phase8b/cfr_pruning/RESULT.md`).
+- An action below the threshold has its regret updated only in the unpruned traversals, a
+  twentieth of them at 0.95. Once there, its regret recovers twenty times slower than it would
+  without pruning, and the average plays it too little while the opponent adapts to its absence.
+- In Leduc, -10,000 lies inside the regret noise of actions the equilibrium plays. Without
+  pruning, such regrets go down to about -20,800 by 4 million iterations and come back on their
+  own. The noise grows like the square root of the iteration count, so more iterations make it
+  worse, not better.
+- Where plain pruning ends far above the rest, most of the best response's gain sits in one
+  information set: a jack that checked and faces a raise in round 1 (65% of player 0's gain on
+  seed 53). The average folds 95% there, the best response calls, and the call's regret is at
+  -10,214, skipped in 44% of the set's visits after the warm-up.
+- Stale averages are not the cause: averaging the same regret paths four other ways fixed no
+  such seed.
+- Leduc has nothing safe to prune: its clearly dominated prunable actions (a king checking
+  behind) lose about as fast as the in-support ones wander (about -50,000 at 4 million
+  iterations), so no threshold, fixed or scaled with t or sqrt(t), separates them at these
+  lengths.
+
+**`.importance_weighted()` removes the bias.** In an unpruned traversal after the warm-up, the
+regret update of each action a pruned traversal would have skipped is multiplied by
+1 / (1 - probability), and so is every regret update of the traverser below it. One draw decides
+the whole traversal, so the factor applies once however many such actions lie on the path. The
+expected update of every regret is then the unpruned one. Strategy sums are added as before.
+It costs no extra traversal work. Off (the default), a run is the plain one bit for bit
+(`tests/golden.rs`, `tests/pruning.rs`). Checkpoints record it (pruning 2); an older build
+refuses such a checkpoint.
+
+Leduc under the four-thread test's settings (linear to 400,000 in steps of 20,000; pruning from
+100,000 at -10,000 with probability 0.95; 4 million iterations), one thread, seeds 1 to 200, each
+seed under all three (`cargo run --release -p cfr --example pruning`):
+
+| Pruning | Mean | sd | Max | Over 2.5e-2 | Over 1.8e-2 | Fewest pruned actions |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 1.073e-2 | 0.81e-3 | 1.326e-2 | 0 | 0 | 0 |
+| Plain | 1.454e-2 | 3.91e-3 | 3.961e-2 | 6 | 23 | 522,183 |
+| Importance-weighted | 1.113e-2 | 1.10e-3 | 1.503e-2 | 0 | 0 | 314,777 |
+
+- Paired by seed (standard errors): plain minus importance-weighted +3.41e-3 ± 0.28e-3;
+  importance-weighted minus none +0.40e-3 ± 0.10e-3, the price of the extra variance on the
+  actions below the line; plain minus none +3.81e-3 ± 0.28e-3.
+- The six seeds where plain pruning ends above 2.5e-2 (53, 103, 110, 127, 144 and 179, at
+  2.50e-2 to 3.96e-2) end at 1.13e-2 to 1.24e-2 with importance weighting.
+- On 4 threads (the test's own run, seed 1, so only the threads' timing differs), 200 runs with
+  importance weighting: mean 1.141e-2, sd 1.27e-3, max 1.550e-2, none above 1.8e-2, at least
+  433,070 actions pruned in each. Plain pruning in the same run, earlier: 50 runs, max 2.83e-2,
+  one above the bound.
+- Every value is within 0.0021 of Leduc's -0.085606. A run takes the same time on one core
+  with no pruning, plain or importance-weighted (8 to 9 s): pruning saves nothing in Leduc.
+
+What the tests hold:
+- `tests/parallel.rs`: the four-thread run, importance-weighted, under 2.5e-2, with the value,
+  the pruned share and pruned actions > 0.
+- `tests/pruning.rs`, one thread:
+  - plain pruning on seed 1 (1.44e-2): a regression check on one seed, not proof that -10,000
+    is safe;
+  - importance weighting on seeds 53 and 110, where plain pruning ends at 2.50e-2 and 3.96e-2;
+  - the weight counted once a traversal, on a one-player ladder with one pruned action under
+    another (the squared weight fails it);
+  - the option off by default, and the plain run bit for bit wherever it boosts nothing.
+- `tests/kuhn2.rs`: plain pruning converges on Kuhn (8 million iterations) and skips work.
+
+No test here shows that a fixed threshold is safe. The blueprint trainer (`blueprint`) builds
+this solver with plain pruning; importance weighting for a table run is Kevin's decision.
+
 ## Next steps for Phase 6
 
 - Run `--example scale` on the rented machine: the thread table above stops at 4 cores.
@@ -445,7 +523,9 @@ Full-width CFR on 3-player Kuhn: 1.2e-4 after 10,000 iterations, DCFR 1.3e-8.
 - Pruning saves little on these games: they have few clearly bad actions with subtrees behind
   them, Leduc's second round is exempt, and an aggressive threshold (-1 or -1000 on Kuhn) slows
   convergence per iteration. It is there for big trees, where Pluribus reported large speedups.
-  Choose the threshold relative to the regret scale of the game.
+  Choose the threshold relative to the regret scale of the game, below the regret noise of
+  every action the equilibrium plays: plain pruning freezes such actions otherwise, and the
+  noise grows with the run ("Pruning" above).
 - Exploitability here is exact. Evaluation walks the full tree, so it is limited to games of
   roughly Leduc's size; bigger games will need sampled or abstracted best responses.
 
@@ -455,7 +535,7 @@ From `engine/`:
 
 ```
 cargo test --release            # everything, about 80 s
-cargo test                      # debug build: skips the 13 long Monte Carlo tests of this crate
+cargo test                      # debug build: skips the 15 long Monte Carlo tests of this crate
 cargo run --release -p cfr --example bench              # the Results tables, about 3 minutes
 cargo run --release -p cfr --example bench -- leduc es  # one game, one solver
 cargo run --release -p cfr --example scale              # threads, memory, checkpoint: 5 minutes
@@ -463,6 +543,7 @@ cargo run --release -p cfr --example scale -- wide      # one part: kuhn3, leduc
                                                         # memory or checkpoint
 cargo run --release -p cfr --example batched -- kuhn2 2000000 1,64    # batched MCCFR's tables,
 cargo run --release -p cfr --example batched -- kuhn3 16000000 1,8,64 # about 2 and 6 minutes
+cargo run --release -p cfr --example pruning    # the Pruning tables, about 40 minutes
 ```
 
 To regenerate the OpenSpiel reference (about 2 minutes, mostly the Python CFR):

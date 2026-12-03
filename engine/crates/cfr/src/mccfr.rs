@@ -73,13 +73,31 @@ pub struct LinearWeighting {
 /// `threshold` are skipped, unless they end the game or the game says the
 /// node is exempt ([`Game::prune_exempt`]). Pluribus used a warm-up of 200
 /// minutes, probability 0.95 and a threshold of -300 million on its integer
-/// regrets. Pick the threshold relative to the game's regret scale: too close
-/// to zero and actions that are only briefly bad get frozen out.
+/// regrets.
+///
+/// Plain pruning is biased: an action below the threshold has its regret
+/// updated only in the unpruned traversals, so it recovers at `1 - probability`
+/// of its natural rate (a twentieth at 0.95). Where the threshold lies inside
+/// the regret noise of actions the equilibrium plays, such an action can cross
+/// it by chance and stay frozen out while the opponent adapts to its absence.
+/// In Leduc at -10,000 this happens in about 3% of seeds (one thread, 4 million
+/// iterations: 6 seeds of 200 end above 2.5e-2, up to 3.96e-2, where none
+/// goes above 1.33e-2 without pruning), and more iterations make it worse,
+/// since the noise grows like the square root of the iteration count past a
+/// fixed threshold. See the README, "Pruning".
+///
+/// `importance_weighted` removes the bias: in an unpruned traversal after the
+/// warm-up, the regret update of each action a pruned traversal would have
+/// skipped, and every regret update of the traverser below it, is multiplied
+/// by `1 / (1 - probability)`. The expected update of every regret is then the
+/// unpruned one. Strategy sums are added as before. Off, a run is exactly the
+/// plain one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pruning {
     pub warmup: u64,
     pub threshold: f64,
     pub probability: f64,
+    pub importance_weighted: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -129,12 +147,24 @@ impl MccfrConfig {
         self
     }
 
+    /// Plain pruning ([`Pruning`]).
     pub fn pruning(mut self, warmup: u64, threshold: f64, probability: f64) -> Self {
         self.pruning = Some(Pruning {
             warmup,
             threshold,
             probability,
+            importance_weighted: false,
         });
+        self
+    }
+
+    /// Importance-weighted pruning ([`Pruning`]): call after [`MccfrConfig::pruning`].
+    pub fn importance_weighted(mut self) -> Self {
+        let p = self
+            .pruning
+            .as_mut()
+            .expect("importance weighting is an option of pruning: set pruning first");
+        p.importance_weighted = true;
         self
     }
 
@@ -340,6 +370,18 @@ impl Pause {
 /// Iterations between two looks at the clock.
 const CLOCK_EVERY: u64 = 64;
 
+/// How one external sampling traversal treats the actions below the pruning threshold.
+#[derive(Clone, Copy)]
+struct Walk {
+    /// A pruned traversal: skip them.
+    prune: bool,
+    /// An importance-weighted unpruned traversal after the warm-up: multiply their regret
+    /// updates, and the traverser's below them, by this (1 otherwise). Once, however many
+    /// such actions lie on the path: one draw decides the whole traversal, so whatever lies
+    /// under one of them is reached in the unpruned traversals only.
+    boost: f64,
+}
+
 impl<G: Game> Core<G> {
     fn new(game: G, cfg: MccfrConfig, places: Places) -> Self {
         let core = Core {
@@ -392,14 +434,24 @@ impl<G: Game> Core<G> {
         for p in 0..self.game.num_players() {
             match self.cfg.sampling {
                 Sampling::External => {
-                    let prune = match self.cfg.pruning {
-                        Some(c) if t > c.warmup => w.rng.next_f64() < c.probability,
-                        _ => false,
+                    let (prune, boost) = match self.cfg.pruning {
+                        Some(c) if t > c.warmup => {
+                            let prune = w.rng.next_f64() < c.probability;
+                            // An unpruned traversal stands in for the pruned ones on the
+                            // actions they skip.
+                            let boost = if c.importance_weighted && !prune {
+                                1.0 / (1.0 - c.probability)
+                            } else {
+                                1.0
+                            };
+                            (prune, boost)
+                        }
+                        _ => (false, 1.0),
                     };
                     if prune {
                         w.stats.pruned_traversals += 1;
                     }
-                    self.external(w, &root, p, prune, 0);
+                    self.external(w, &root, p, Walk { prune, boost }, false, 0);
                 }
                 Sampling::Outcome { .. } => {
                     self.outcome(w, &root, p, 1.0, 1.0, 1.0, 0);
@@ -408,13 +460,16 @@ impl<G: Game> Core<G> {
         }
     }
 
-    /// External sampling traversal for `player`; returns the sampled value.
+    /// External sampling traversal for `player`; returns the sampled value. `boosted`: this
+    /// node lies under an action that importance-weighted pruning boosted, so the
+    /// traverser's regret updates here are multiplied by `walk.boost`.
     fn external(
         &self,
         w: &mut Worker,
         s: &G::State,
         player: usize,
-        prune: bool,
+        walk: Walk,
+        boosted: bool,
         depth: usize,
     ) -> f64 {
         w.stats.nodes_touched += 1;
@@ -425,7 +480,7 @@ impl<G: Game> Core<G> {
                 let a = self.game.sample_chance(s, &mut w.rng, &mut f.chance);
                 w.scratch.put(depth, f);
                 let c = child(&self.game, s, a);
-                self.external(w, &c, player, prune, depth + 1)
+                self.external(w, &c, player, walk, boosted, depth + 1)
             }
             Node::Player(q) => {
                 let mut f = w.scratch.take(depth);
@@ -436,27 +491,45 @@ impl<G: Game> Core<G> {
                 self.regret.matching(off, &mut f.probs);
                 let v = if q == player {
                     let threshold = self.cfg.pruning.map_or(f64::NEG_INFINITY, |p| p.threshold);
-                    let may_prune = prune && !self.game.prune_exempt(s);
+                    let exempt = (walk.prune || walk.boost != 1.0) && self.game.prune_exempt(s);
+                    // A pruned traversal skips the actions below the threshold; an
+                    // importance-weighted unpruned one boosts them instead.
+                    let may_prune = walk.prune && !exempt;
+                    let may_boost = walk.boost != 1.0 && !exempt;
+                    let weighted = boosted || may_boost;
                     f.values.clear();
                     f.values.resize(n, 0.0);
                     f.explored.clear();
                     f.explored.resize(n, true);
+                    if weighted {
+                        f.weights.clear();
+                        f.weights.resize(n, if boosted { walk.boost } else { 1.0 });
+                    }
                     let mut v = 0.0;
                     for i in 0..n {
                         let c = child(&self.game, s, f.actions[i]);
-                        if may_prune
+                        let below = (may_prune || may_boost)
                             && self.regret.get(off + i) < threshold
-                            && self.game.node(&c) != Node::Terminal
-                        {
+                            && self.game.node(&c) != Node::Terminal;
+                        if may_prune && below {
                             f.explored[i] = false;
                             w.stats.pruned_actions += 1;
                             continue;
                         }
-                        let u = self.external(w, &c, player, prune, depth + 1);
+                        let bi = boosted || (may_boost && below);
+                        if weighted && bi {
+                            f.weights[i] = walk.boost;
+                        }
+                        let u = self.external(w, &c, player, walk, bi, depth + 1);
                         f.values[i] = u;
                         v += f.probs[i] * u;
                     }
-                    self.regret.update(off, &f.values, v, &f.explored);
+                    if weighted {
+                        self.regret
+                            .update_weighted(off, &f.values, v, &f.explored, &f.weights);
+                    } else {
+                        self.regret.update(off, &f.values, v, &f.explored);
+                    }
                     v
                 } else {
                     if let Some(sum) = sum {
@@ -464,7 +537,7 @@ impl<G: Game> Core<G> {
                     }
                     let i = w.rng.sample(&f.probs);
                     let c = child(&self.game, s, f.actions[i]);
-                    self.external(w, &c, player, prune, depth + 1)
+                    self.external(w, &c, player, walk, boosted, depth + 1)
                 };
                 w.scratch.put(depth, f);
                 v

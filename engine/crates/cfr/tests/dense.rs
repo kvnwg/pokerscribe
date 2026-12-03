@@ -29,6 +29,14 @@ fn configs() -> Vec<(&'static str, MccfrConfig)> {
                 .linear(100, 4_000)
                 .pruning(1_500, -20.0, 0.95),
         ),
+        (
+            "es-integers-linear-prune-weighted",
+            es.compact(1_000.0)
+                .regret_floor(-300.0)
+                .linear(100, 4_000)
+                .pruning(1_500, -20.0, 0.95)
+                .importance_weighted(),
+        ),
     ]
 }
 
