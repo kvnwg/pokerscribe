@@ -20,7 +20,7 @@ file's own by `check`. Seeds as registered: `mark3-g4-split` 1,300,801, `mark3-b
 | Spot bank: harvest, build | Done | 44 spots, the run-3 quotas, 1.1 hours |
 | Spot bank: check | Done | 44 of 44 over tolerance on its own bank (expected by construction) and on the lab bank (expected from the mechanism; it does not separate Mark 3 from the lab file) |
 | LBR6-wide-T | **Not done** | Stopped by Kevin after about 9.5 hours of wall time without a result: the Mac slept on battery with the lid closed, so its running time is unknown |
-| `data/spot_bank/` replaced by Mark 3's bank | Not done | `spot_bank.md` step 2 says Mark 3's bank replaces it; left for the manager (it changes CI's test data) |
+| `data/spot_bank/` replaced by Mark 3's bank | Done | `spot_bank.md` step 2, after this write-up; the bank's tests pass on it unchanged |
 
 ## 1. G4's loss split (S0-min item 7)
 
@@ -177,10 +177,10 @@ as much there as the lab file did (median 12.1% against 10.4%; lower on 22 of th
 check measures Mark 3's strength: the bank exists to show which of these mistakes a repaired
 agent (S1a's R0) fixes, on the same spots.
 
-**Declared next step, not done here.** `spot_bank.md` step 2: Mark 3's bank "replaces
-`data/spot_bank/` (its README apart) and `cargo test --release -p bank` runs on it". The 44
-spots and the index are in `results/bank/spots/` ready for that; it changes CI's test data (the
-bank's tests run on that folder), so it is left for the manager.
+**Declared next step, done.** `spot_bank.md` step 2: Mark 3's bank "replaces
+`data/spot_bank/` (its README apart) and `cargo test --release -p bank` runs on it". Done in the
+change after this write-up: `data/spot_bank/` holds these 44 spots and their index, and the
+bank's tests pass on them with no test changed.
 
 ## 4. LBR6-wide-T: not run to completion
 

@@ -6878,8 +6878,8 @@ read as the brief and its plans declared. Seeds as registered (`mark3-g4-split`,
   (expected by construction: kept only when over, the same file replayed; losses match the
   index to 0.0005% of the pot) and 44 of 44 on the lab bank (expected from the mechanism: the
   same reading of off-menu bets; median loss 12.1% of the pot against the lab file's 10.4%).
-  Neither is a measure of strength. Replacing `data/spot_bank/` with Mark 3's bank
-  (`spot_bank.md`, step 2) is left for the manager.
+  Neither is a measure of strength. `data/spot_bank/` now holds Mark 3's bank
+  (`spot_bank.md`, step 2, done after the write-up; the bank's tests pass on it unchanged).
 - **LBR6-wide-T: not done.** Stopped by Kevin after about 9.5 hours of wall time with no
   output. The cause was the Mac sleeping: Kevin's power log shows it on battery, lid closed,
   cycling Sleep and DarkWake until the lid was opened at 08:57 (`caffeinate -i` doesn't stop

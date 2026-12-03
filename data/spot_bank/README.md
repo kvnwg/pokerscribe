@@ -2,8 +2,10 @@
 
 Decisions where our agents are known to go wrong, each with a reference solve and an EV-loss
 tolerance (ROADMAP S0.3, S0-min item 4). The code is `engine/crates/bank` (its README has the
-design and the commands); how this bank was built, what it holds and what it misses are in
-`docs/research/runs/s0/spot_bank.md`. The tests in `engine/crates/bank/tests/bank.rs` read every
+design and the commands); how the bank's method was built, what it holds and what it misses are
+in `docs/research/runs/s0/spot_bank.md`. Since 3 Dec 2026 the spots are Mark 3's, harvested and
+built on Kevin's Mac (`docs/research/runs/s0/mac_mark3/RESULT.md`, section 3); the lab
+stand-in's bank they replaced is at commit b69963b. The tests in `engine/crates/bank/tests/bank.rs` read every
 file here.
 
 ## Files
@@ -25,7 +27,7 @@ file here.
   its strategy took each of its actions with that hand, scaled to a top of 1. The strategies are
   known exactly (the agent's file and the arena's bots), so the ranges are exact.
 - `class`: `all-in-read`, `off-tree` or `limp-read` (G4's mistakes), with a `note`.
-- `source`: the agent (here the lab stand-in for Mark 3), the bots in the other seats, the
+- `source`: the agent (here Mark 3, the six-max 1,024M file), the bots in the other seats, the
   harvest's seed and hand.
 - `recorded`: the agent's play at the decision for each hand of the hero's range.
 - `reference`: the solver, its menu, iterations and seconds, the pot in big blinds, NashConv
