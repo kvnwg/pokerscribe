@@ -6371,6 +6371,101 @@ tables were in the free check's container and are not in this one.
 - Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
   training. Cost: about 1.5 container-hours more.
 
+## S0: E1, the lab bank, results (3 Dec 2026)
+
+Run as pre-registered above (with its amendment). $0, this container's 4 cores, 03:14 to 13:41
+UTC for E1. Records: `runs/s0/evaluation/bank/` (`run.sh`; `analyze.py`, the pre-registered
+analysis, and its output `analysis.txt` and `analysis.json`; `posthoc.py` and `posthoc.txt`,
+added after; `results/`, every reading with its per-deal rows, the binaries' sha256 and the
+k10 tables' build log). Everything here is proposed for Kevin; no gate changes.
+
+**How it ran.**
+- R, then B1 to B5: each trained to 16M, 32M and 64M, then read on every metric. Times a run:
+  training 0.83 to 0.88 h, BR6 0.52 h, LBR6-wide-T 0.11 h a deal set, LBR6 fcpa6 0.02 h, the
+  arena 0.05 h, the seven tables 0.09 h.
+- Deviations:
+  - `analyze.py`'s arena reader read the wrong layout (the file `--out` writes is the report
+    itself). A dry run on R and B1's files caught it before the analysis ran; fixed in two
+    commits (1d1e38a, e5f2ce7), the method unchanged.
+  - Results were written outside the repository while the bank ran and copied in at each
+    member's end (`sync.sh`; files over 100 kB gzipped). R's training was stopped once, at
+    33,348,202 iterations, to do this, and resumed from its saved checkpoint.
+  - `compare.py` could not replay 6 of R's 613,434 decisions on the tables (a raise after an
+    all-in for less than a full raise); their hands are scored as the script scores them.
+
+**Results** (`analysis.txt`). σ_T by the method of moments, 95% interval by test inversion;
+I, A and D enter with their stored readings.
+
+| Metric | Runs | Scores (I, A, D; R, B1 to B5) | σ_T (95%) | Evaluation sd a run | Before (I, A, D) |
+| --- | ---: | --- | --- | ---: | --- |
+| LBR6-wide-T A6, 3,000 deals, 1,301,909 | 9 | +312.1, +340.5, +334.8; +333.1, +325.5, +338.8, +314.5, +327.9, +321.4 | **7.0** (0 to 18.0) | 7.42 | 13.0 (2.5 to 94) |
+| the same, R and B1 to B5 only | 6 | | 4.4 (0 to 19.5) | 7.38 | |
+| LBR6-wide-T all-in equity, 1,301,909 | 9 | | 2.4 (0 to 16.5) | 9.66 | 10.6 (0 to 93) |
+| LBR6-wide-T A6, fresh deals 1,300,911 | 6 | +351.4, +333.0, +327.9, +346.2, +342.4, +335.8 | 5.3 (0 to 20.5) | 6.95 | |
+| LBR6 fcpa6 A6, 40,000 deals | 8 | +37.7, +38.2; +35.9, +37.5, +35.5, +36.0, +39.7, +39.6 | **1.0** (0 to 3.0) | 1.25 | 0 (0 to 14) |
+| BR6 (256M iterations, 1M hands) | 9 | +3.89, +5.51, +4.54; +3.90, +6.18, +4.56, +4.59, +4.48, +2.34 | **0** (0 to 1.65); 1.07 (0.75 to 2.0) with all of the spread counted as training | 1.19 | 0 (0 to 5.0) |
+| Arena, each B at one seat among five R, plain | 5 contrasts | +0.38, -0.39, +0.08, +0.11, -0.11 | **0** (0 to 0.69) | 0.41 | 0.21 (0 to 4.0) |
+| the same, AIVAT | 5 | -0.10, -0.13, +0.61, +0.20, +0.19 | 0.12 (0 to 0.81) | 0.28 | |
+| Training tables, mean of the seven (`compare.py` against R, "replayed 6 times") | 5 | -1.2, -3.5, +0.5, +0.9, +1.3 | **0** (0 to 5.0) | 2.41 | not measured |
+
+- **Pooling**: the new runs' mean minus I, A and D's is -2.28 ± 6.10 on LBR6-wide-T (z -0.37)
+  and -0.30 ± 0.88 on BR6 (z -0.35). Pooled, as the amendment's rule says. Whether four-thread
+  scheduling on one seed spreads runs as much as distinct seeds do can't be told: on wide-T,
+  I, A and D alone gave σ_T 13.0 (2.5 to 94), the new runs 4.4 (0 to 19.5).
+- **The two wide-T deal sets** over R and B1 to B5 correlate -0.30. A training sd of 7 against
+  7.4 of evaluation error would give about +0.47, none about 0; with six runs the sample can't
+  separate them.
+- **Per table** (pre-registered, errors taken as independent): σ_T 0 on five tables, 1.5 on
+  stations (0 to 30.5), 1.4 on nits (0 to 8.0).
+- **Runs per arm for 80% power** (pooled t, m = n, one-sided α 0.025; `calibrate.py`'s table 3
+  with the measured values; at σ_T's point and upper 95% end):
+  - LBR6-wide-T, 3,000 deals: 6 and 16 at a 20 bb/100 margin, 3 and 7 at 33;
+  - BR6: 3 and 5 at 4.2;
+  - LBR6 fcpa6: 4 and 8 at 5;
+  - the arena: 4 and 12 at 1.
+- **The three looks** (table 4, a bank of 5) on LBR6-wide-T at σ_T 7.0 and a 20 bb/100 margin:
+  - true difference 0: PASS 2.1%, FAIL 97.0%;
+  - true +20: PASS 63.6%, FAIL 17.9%, INCONCLUSIVE 18.5%, 3.6 runs on average.
+
+**What it decides**, under the pre-registered rules:
+- **LBR6-wide-T as a primary metric of a lab case-B comparison: no, narrowly.** The rule asked
+  for at most 5 runs an arm for 80% power at a 20 bb/100 margin, at the point estimate. The
+  count is 6 at the procedure's α of 0.025 (5 at 0.05). Proposed: it stays a safety metric
+  (non-inferiority) at lab scale, as `EVALUATION.md` 7.2 proposed.
+- **E2's BR6 on the 16M files: no** (BR6's σ_T is 0; the rule was above 1).
+- The counts of `EVALUATION.md` section 7 are replaced by these (proposed).
+- Nothing is promoted or rejected.
+
+**Post hoc** (`posthoc.txt`, not pre-registered):
+- **The tables keep per-hand rows after all.** `analyze.py`'s docstring said they don't;
+  `compare.py --save` keeps every hand's luck-adjusted difference averaged over the 6 replays.
+  The five contrasts are read on the same hands, and their errors correlate +0.39 to +0.49, so
+  taking them as independent biased σ_T down. With the rows' covariance:
+  - mean of the seven tables: σ_T 0.76 (0 to 5.25), evaluation sd a run 1.81;
+  - per table, 0 except stations, 7.4 (0 to 30.5), and nits, 2.2 (0 to 8.0).
+- **R's common offset** (the mean of the five contrasts; with no training noise it is 0 up to
+  the shared evaluation error): fish247 +9.04 ± 3.60 (z +2.51), tags -3.92 ± 2.39 (z -1.64),
+  the others |z| ≤ 1.04, the mean of the seven -0.41 ± 1.79.
+  - Fish247's is one of seven, under the 2.69 that seven two-sided tests at 5% need.
+  - The five B's agree with each other there (σ_T 0, 0 to 10.0).
+  - So it suggests, without establishing, that one reference run can sit about 9 bb/100 off
+    the configuration's mean on one table, as the review warned.
+- **LBR6-wide-T on both deal sets** (6,000 deals, R and B1 to B5): σ_T 0.7 (0 to 11.5),
+  evaluation sd a run 5.07. At 6,000 deals and the pre-registered point estimate (7.0), 5 runs
+  an arm (α 0.025), against 6 at 3,000.
+- **Deals or runs** (`EVALUATION.md` 7.3 with this bank's costs and σ_T 7.0): the cheapest
+  variance per container-hour reads about 8,800 deals a run (3,400 at σ_T's upper end).
+
+**Kept and not kept.**
+- The bank's readings are all in `results/`; future candidates read on the same deals and
+  settings can be tested against them.
+- The six 64M strategy files (321 MB each) and the 16M and 32M files are in this container
+  only and go with it. A re-read of the bank on fresh deals or a new metric would need them, or
+  a new bank: four-thread training doesn't repeat bit for bit, about 1.8 container-hours a
+  member. Where to keep them is Kevin's call.
+
+**Next**: E2's readings (below, when done).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

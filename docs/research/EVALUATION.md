@@ -1,8 +1,9 @@
 # How we judge changes: evaluation noise and training noise
 
 Written 3 Dec 2026 for Manager Fred's task after Kevin's independent statistical review. $0:
-every figure below comes from stored runs or runs on this container. **Everything here is
-proposed for Kevin** (ROADMAP section 2.11 and section 3's notes point here); nothing changes a
+every figure below comes from stored runs or runs on this container. Updated the same day with
+the lab bank's results (E1, section 3.1; `experiments.md`, "S0: E1, the lab bank, results").
+**Everything here is proposed for Kevin** (ROADMAP section 2.11 and section 3's notes point here); nothing changes a
 gate, a rule or `CLAUDE.md` until he decides. Records: `runs/s0/evaluation/` (the declaration
 written before the runs, the scripts, their outputs).
 
@@ -12,15 +13,17 @@ exact exploitability of the six-player game, and nothing here presents them as t
 ## 0. Summary
 
 1. **The review is right that our gates count only evaluation noise, and right that it matters
-   for some decisions.** On LBR6-wide-T, three trainings of one algorithm (I, A, D at lab
-   scale) spread by about **13 bb/100 a run** (95% interval 2.5 to 94), against an evaluation
-   error of 7.5 a run at 3,000 deals. Reading one candidate run against one reference run
-   there, the rule "z ≥ 2.5" passes a configuration that is no better **10.5%** of the time,
-   not 0.62%; at z ≥ 1.96 it is 16%, not 2.5% (section 5.1).
-2. **It is metric-specific.** BR6's three runs sit within 1.6 bb/100 (training sd 0 to 0.8,
-   95% upper end 5.0); LBR6 fcpa6's one pair differs by +0.57 ± 1.74; the arena's one pair
-   by -0.50 ± 0.40. Heads-up 20bb LBR (`b56_14`) points to a training sd near 1 (section 3).
-   A blanket rule "replicate every training" would spend money where no noise has been seen.
+   for some decisions.** On LBR6-wide-T, the lab bank's nine trainings of one configuration
+   spread by **7.0 bb/100 a run** (95% interval 0 to 18; I, A and D alone had suggested 13,
+   2.5 to 94), against an evaluation error of 7.4 a run at 3,000 deals. Reading one candidate
+   run against one reference run there, the rule "z ≥ 2.5" passes a configuration that is no
+   better about **3.4%** of the time, not 0.62% (17% at the interval's upper end); at z ≥ 1.96
+   it is 7.7%, not 2.5% (section 5.1).
+2. **It is metric-specific.** On the bank (section 3.1), BR6's nine runs give a training sd of
+   0 (0 to 1.65), LBR6 fcpa6's eight 1.0 (0 to 3.0), the arena's five contrasts 0 (0 to 0.69),
+   and the mean of the seven training tables 0 (0 to 5.0; 0.76 with the tables' own
+   covariance). Heads-up 20bb LBR (`b56_14`) points to a training sd near 1 (section 3). A
+   blanket rule "replicate every training" would spend money where no noise has been seen.
 3. **Two questions, two protocols** (section 2). (A) *Is this file better?* Our fixed-file
    gates answer it, and training noise doesn't enter: every past promotion and failure stands.
    (B) *Is this training configuration better?* That needs several trainings per arm. Past
@@ -39,16 +42,18 @@ exact exploitability of the six-player game, and nothing here presents them as t
 5. **Three outcomes** (section 6): PASS, FAIL or INCONCLUSIVE, with margins fixed before the
    data, non-inferiority for safety metrics, and pre-planned looks at 1, 3 and 5 candidate runs
    whose per-look level is calibrated (overall false PASS 2.5%).
-6. **Tiers and counts per metric** (section 7). The review's 1, then 3, then 5 runs fit BR6,
-   LBR6 fcpa6 and the arena at their margins. For LBR6-wide-T at a 20 bb/100 margin, 5 runs
-   give 34% power at the point estimate; 80% needs about 10 per arm. The bank's own
-   measurement decides which is true, since the interval on the training sd spans a factor of
-   40.
+6. **Tiers and counts per metric** (section 7, from the bank). The review's 1, then 3, then 5
+   runs fit BR6, LBR6 fcpa6 and the arena at their margins. For LBR6-wide-T at a 20 bb/100
+   margin, 80% power needs 6 runs an arm at the bank's point estimate (16 at its upper end),
+   and the three looks PASS a true +20 64% of the time. By the rule fixed before the bank ran,
+   LBR6-wide-T stays a safety metric at lab scale; read on 6,000 deals instead of 3,000, it
+   would need 5 (section 7.1).
 7. **The bank** (section 8). At lab scale it is $0: about 1.5 container-hours a run. At S1b's
    scale it is about $56 a run for training alone, so five would cost about $300 central:
-   beyond the $100. Recommended: the lab bank now (pre-registered as E1), a $0 check of how
-   the training sd changes with the budget, and, only if Kevin wants a full-scale case-B
-   reading, two replicate runs of Mark 3's spec (about $8 to $10 with their evaluation).
+   beyond the $100. The lab bank is built (E1: six new runs, with I, A and D's stored
+   readings, K = 9; $0). Next: the $0 check of how the training sd changes with the budget
+   (E2), and, only if Kevin wants a full-scale case-B reading, two replicate runs of Mark 3's
+   spec (about $8 to $10 with their evaluation).
 8. **Next experiments, by information per dollar** (section 11): the lab bank (E1), the budget
    check inside it (E2), the heads-up bucket re-check (E3), the full-scale transfer check (E4,
    paid, Kevin). Keyed random streams were a candidate and are dropped (section 5.4).
@@ -59,13 +64,13 @@ exact exploitability of the six-player game, and nothing here presents them as t
 | --- | --- | --- | --- |
 | 1 | The methodology audit | Sections 2 and 4; `runs/s0/evaluation/audit.md` | Every gate reads fixed files (case A); case B needs replication, and past case-B readings mostly had one training an arm |
 | 2 | Analysis of the stored blueprints and results | Sections 1 and 3 | The error bars are paired evaluation SEs over the deals; A minus I and D minus I are training noise |
-| 3 | Training variance from available evidence | Section 3; `variance.py` | LBR6-wide-T about 13 bb/100 a run (2.5 to 94); BR6, LBR6 fcpa6 and the arena near 0; heads-up 20bb about 1 |
-| 4 | How many existing blueprints qualify as references | Below | None as a full reference; I, A and D as stored readings only |
-| 5 | Power and cost analysis | Section 7; `calibrate.py` | Counts per metric; wide-T at δ 20 needs about 10 runs an arm at σ_T 13 |
+| 3 | Training variance from available evidence | Sections 3 and 3.1; `variance.py`, `bank/analyze.py` | The lab bank: LBR6-wide-T 7.0 bb/100 a run (0 to 18); BR6, LBR6 fcpa6, the arena and the tables near 0; heads-up 20bb about 1 |
+| 4 | How many existing blueprints qualify as references | Below | Before E1, none (I, A and D as stored readings only); now the lab bank, R and B1 to B5 |
+| 5 | Power and cost analysis | Section 7; `calibrate.py` | Counts per metric from the bank; wide-T at δ 20 needs 6 runs an arm at 3,000 deals, 5 at 6,000 |
 | 6 | The cheapest defensible protocol | Sections 6, 7.2, 7.4 and 9 | Case A unchanged; case B in three looks (1, 3, 5 runs) against a lab bank, PASS, FAIL or INCONCLUSIVE |
 | 7 | Past conclusions worth re-evaluating | Section 4; E3 in section 11 | Phase 5's bucket half and 200 over 50 buckets in play; nothing adopted rests on a case-B reading alone |
 | 8 | Framework, records and roadmap updates, as proposals | Section 13; ROADMAP 2.11; `experiments.md` | All marked proposed for Kevin; no gate changes |
-| 9 | Next experiments by information per dollar | Section 11 | E1 lab bank ($0), E2 budget ($0), E3 heads-up buckets ($0), E4 full-scale transfer (paid, Kevin's call) |
+| 9 | Next experiments by information per dollar | Section 11 | E1 lab bank (done, $0), E2 budget ($0), E3 heads-up buckets ($0), E4 full-scale transfer (paid, Kevin's call) |
 
 **Which stored blueprints qualify as references** (the review's item 3 list: distinct seed,
 identical configuration, matched budget, commit and configuration recorded, compatible
@@ -78,8 +83,9 @@ abstraction and menu, reproducible evaluation, its own evaluation SE):
 | Mark 3 (k200, 1,024M, Kevin's Mac) | One run of its spec | A single reference; E4 would add two |
 | Phase 7's two 20bb trainings | Both training seed 1 (4 threads), each with its own leaf tables; two only | A heads-up pair, not a bank |
 | Phase 5 and 6 heads-up runs | One training a configuration | None as a bank; Phase 5's three pairs give heads-up σ_T about 1 (section 3) |
+| **R, B1 to B5** (E1: lab k10, 64M, training seeds 1,300,901 to 1,300,906) | Meets the list at lab scale. Their strategy files are in E1's container only (section 8) | The lab bank: every E1 reading kept with its per-deal rows |
 
-So no stored set meets the list, which is why E1 trains one.
+So no stored set met the list, which is why E1 trained one.
 
 ## 1. The facts, checked
 
@@ -181,8 +187,40 @@ Notes:
   1.1². Their spread gives σ_T about 1.0, an upper estimate, since a real menu-by-bucket
   interaction would add to the spread. `b56_14` is an off-menu exploiter too, so the large
   six-max figure is not a property of off-menu exploiters as such.
-- **Not yet measured at all**: the training and held-out tables, the B0 arena, the spot bank,
-  any metric at full scale.
+- **Not yet measured at all** (before E1): the training and held-out tables, the B0 arena,
+  the spot bank, any metric at full scale.
+
+### 3.1 The lab bank (E1)
+
+Six new trainings of D's spec (R and B1 to B5, training seeds 1,300,901 to 1,300,906), each read
+on every metric on the free check's deals, with I, A and D's stored readings (`experiments.md`,
+"S0: E1, the lab bank, results"; `runs/s0/evaluation/bank/`). Pre-registered analysis,
+`bank/analysis.txt`:
+
+| Metric (lab: `six-lean`, k10, 64M, 4 threads) | Runs | σ_T (95%) | Evaluation sd a run |
+| --- | ---: | --- | ---: |
+| LBR6-wide-T, A6, 3,000 deals (1,301,909) | 9 | **7.0** (0 to 18.0) | 7.42 |
+| the same, the six new runs only | 6 | 4.4 (0 to 19.5) | 7.38 |
+| LBR6-wide-T, A6, fresh deals (1,300,911) | 6 | 5.3 (0 to 20.5) | 6.95 |
+| LBR6-wide-T, all-in equity (1,301,909) | 9 | 2.4 (0 to 16.5) | 9.66 |
+| LBR6 fcpa6, A6, 40,000 deals | 8 | **1.0** (0 to 3.0) | 1.25 |
+| BR6 (256M iterations, 1M hands) | 9 | **0** (0 to 1.65); 1.07 (0.75 to 2.0) with all of the spread counted as training | 1.19 |
+| Arena, each B at one seat among five R, 400,000 deals | 5 contrasts | **0** (0 to 0.69); AIVAT 0.12 (0 to 0.81) | 0.41; AIVAT 0.28 |
+| Training tables, mean of the seven (`compare.py` against R) | 5 contrasts | **0** (0 to 5.0) | 2.41 |
+
+- The six new runs agree with I, A and D in mean (z -0.37 on wide-T, -0.35 on BR6), so they
+  are pooled.
+- **LBR6-wide-T's noise is smaller than I, A and D suggested** (7.0 against 13) and its
+  interval now includes 0. Its two deal sets correlate -0.30 over the six new runs (about
+  +0.47 expected at σ_T 7, about 0 with none; six runs can't tell). Post hoc, the mean of both
+  deal sets (6,000 deals) gives 0.7 (0 to 11.5). The working value for planning is the
+  pre-registered 7.0, with 18 as the stress case.
+- **The tables** (post hoc, `bank/posthoc.txt`): read on the same hands, the five contrasts'
+  errors correlate about +0.4, which the pre-registered analysis ignored. With that
+  covariance, the mean of the seven tables gives 0.76 (0 to 5.25), evaluation sd 1.81 a run.
+  R's own offset on fish247, the mean of the five contrasts, is +9.0 ± 3.6 (z 2.51): one of
+  seven tables, under the multiplicity bar, but the size the review warned a single reference
+  could be off by.
 
 ## 4. The audit: which past decisions were case B, on how many runs
 
@@ -232,6 +270,22 @@ reference run, read with the evaluation SE alone.
 | LBR6 fcpa6 | 1 | 6.3% | 2.6% |
 | Arena among five | 0.21 (point) | 5.6% | 2.1% |
 | Arena among five | 1 (high) | 29.3% | 24.3% |
+
+With the bank's values (E1; computed as the table's model does: normal scores, the naive SE
+√2 times a run's evaluation sd):
+
+| Metric | σ_T used | False PASS at z ≥ 1.96 | at z ≥ 2.5 |
+| --- | ---: | ---: | ---: |
+| LBR6-wide-T, 3,000 deals | 7.0 (point) | 7.7% | 3.4% |
+| LBR6-wide-T | 18 (upper 95%) | 22.8% | 17.0% |
+| BR6 | 0 (point) | 2.5% | 0.62% |
+| BR6 | 1.65 (upper) | 12.6% | 7.2% |
+| LBR6 fcpa6 | 1.0 (point) | 6.6% | 2.7% |
+| LBR6 fcpa6 | 3.0 (upper) | 22.6% | 16.8% |
+| Arena among five | 0 (point) | 2.5% | 0.62% |
+| Arena among five | 0.69 (upper) | 15.8% | 10.1% |
+| Tables, mean of seven (rows' covariance) | 0.76 (point) | 3.5% | 1.1% |
+| Tables, mean of seven | 5.25 (upper) | 26.2% | 20.8% |
 
 ### 5.2 The model
 
@@ -341,12 +395,14 @@ information set could be noisier.
 The pooled t takes the bank's degrees of freedom. With n bank runs and m candidate runs it has
 m + n - 2. A 95% interval on σ_T² from K runs spans a factor of:
 
-- about 1,000 at K = 3 (where we are);
+- about 1,000 at K = 3 (where we were before E1);
 - 13 at K = 5;
 - 5.7 at K = 8;
 - 3.5 at K = 12.
 
-So the bank's first five runs (K = 8 with I, A and D) are where the information is.
+So the bank's first five runs (K = 8 with I, A and D) are where the information is. E1 has
+K = 9 on LBR6-wide-T and BR6, 8 on LBR6 fcpa6, 6 on the fresh wide-T deals and 5 contrasts on
+the arena and the tables.
 
 ## 6. Decisions: PASS, FAIL, INCONCLUSIVE
 
@@ -401,61 +457,73 @@ For every case-B comparison, written in its pre-registration before any candidat
 
 ### 7.1 Runs needed for 80% power (pooled t, m = n; `calibrate.py`, table 3)
 
+With the lab bank's σ_T (E1; `bank/analysis.txt`): its point estimate, then the upper end of
+its 95% interval. The earlier counts, from I, A and D alone, put LBR6-wide-T at 10 runs an arm
+(σ_T 13); they are replaced.
+
 | Metric | σ_T | δ | one-sided α 0.05 | 0.025 | 0.0062 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| LBR6-wide-T, 3,000 deals | 2.5 (low end) | 20 | 3 | 4 | 6 |
-| LBR6-wide-T | 13 (point) | 20 | 8 | 10 | 15 |
-| LBR6-wide-T | 13 | 33 (10% of +330) | 4 | 5 | 7 |
-| LBR6-wide-T | 30 (high) | 20 | 31 | 39 | 56 |
-| BR6 | 0.81 | 4.2 | 3 | 4 | 5 |
-| BR6 | 2.5 | 4.2 | 7 | 8 | 12 |
-| LBR6 fcpa6, 40,000 deals | 1 | 5 | 3 | 3 | 5 |
-| Arena, 400,000 deals | 0.21 | 1 | 3 | 4 | 5 |
-| Arena | 1 (high) | 1 | 15 | 19 | 26 |
+| LBR6-wide-T, 3,000 deals | 7.0 (point) | 20 | 5 | **6** | 8 |
+| LBR6-wide-T, 3,000 deals | 7.0 | 33 (10% of +330) | 3 | 3 | 5 |
+| LBR6-wide-T, 3,000 deals | 18 (upper) | 20 | 13 | 16 | 23 |
+| LBR6-wide-T, 6,000 deals (post hoc) | 7.0 | 20 | 4 | **5** | 6 |
+| LBR6-wide-T, 6,000 deals | 18 | 20 | 12 | 15 | 22 |
+| BR6 | 0 (point) | 4.2 | 3 | 3 | 4 |
+| BR6 | 1.65 (upper) | 4.2 | 4 | 5 | 7 |
+| LBR6 fcpa6, 40,000 deals | 1.0 (point) | 5 | 3 | 4 | 5 |
+| LBR6 fcpa6 | 3.0 (upper) | 5 | 7 | 8 | 12 |
+| Arena, 400,000 deals | 0 (point) | 1 | 4 | 4 | 6 |
+| Arena | 0.69 (upper) | 1 | 9 | 12 | 16 |
+| Tables, mean of seven (post hoc, rows' covariance) | 0.76 (point) | 5 (illustrative) | 3 | 4 | 6 |
+| Tables, mean of seven | 5.25 (upper) | 5 | 16 | 21 | 30 |
+
+The tables have no margin fixed yet; 5 bb/100 is an illustration (at 3, 8 runs an arm at the
+point estimate).
 
 ### 7.2 The three-look procedure (looks at 1, 3, 5 candidate runs; a bank of 5; α 0.025)
 
-`calibrate.py`, table 4, at each metric's point estimate:
+`calibrate.py`, table 4, with the bank's σ_T (point; the upper end in brackets for the true
+effect at the margin):
 
 | Metric | True Δ | PASS | FAIL | INCONCLUSIVE | Mean candidate runs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| LBR6-wide-T (σ_T 13, δ 20) | 0 | 2.3% | 88.6% | 9.1% | 3.3 |
-| | +20 | 34.4% | 21.3% | 44.3% | 4.2 |
-| | +40 | 89.2% | 0.5% | 10.3% | 3.0 |
-| BR6 (0.81, δ 4.2) | 0 | 1.5% | 98.5% | 0% | 1.6 |
-| | +4.2 | 90.2% | 8.3% | 1.6% | 2.6 |
-| LBR6 fcpa6 (1, δ 5) | 0 | 1.4% | 98.6% | 0% | 1.5 |
-| | +5 | 92.6% | 6.6% | 0.7% | 2.4 |
-| Arena (0.21, δ 1) | 0 | 1.6% | 98.4% | 0% | 1.7 |
-| | +1 | 88.2% | 9.3% | 2.5% | 2.7 |
+| LBR6-wide-T (σ_T 7.0, δ 20) | 0 | 2.1% | 97.0% | 0.9% | 2.5 |
+| | +20 | 63.6% (22.4% at σ_T 18) | 17.9% | 18.5% (55.7%) | 3.6 |
+| | +40 | 99.7% | 0.1% | 0.2% | 2.0 |
+| BR6 (0, δ 4.2) | 0 | 1.2% | 98.8% | 0% | 1.3 |
+| | +4.2 | 95.2% (67.9% at 1.65) | 4.6% | 0.1% (15.2%) | 2.1 |
+| LBR6 fcpa6 (1.0, δ 5) | 0 | 1.5% | 98.5% | 0% | 1.5 |
+| | +5 | 91.9% (44.3% at 3.0) | 7.1% | 0.9% (35.1%) | 2.5 |
+| Arena (0, δ 1) | 0 | 1.7% | 98.2% | 0.1% | 2.0 |
+| | +1 | 81.4% (31.1% at 0.69) | 12.7% | 5.9% (47.1%) | 3.0 |
 
-So:
+So (proposed for Kevin):
 
-- **On BR6, LBR6 fcpa6 and the arena**, the review's 1, then 3, then 5 is about right. A clear
-  effect or a clear null stops after 1 or 2 runs on average.
-- **On LBR6-wide-T at a 20 bb/100 margin**, five runs leave almost half the true effects
-  INCONCLUSIVE at the point estimate, and far more if σ_T is near its high end.
-  - Either the margin is larger (33, or a relative margin), or the run counts go to about
-    10, or LBR6-wide-T is a safety metric (non-inferiority) at lab scale rather than the
-    primary one.
-  - Proposed: the third, until the bank measures σ_T. Then the counts come from table 7.1
-    with the measured value.
-- **The tier counts are provisional until the bank has run** (E1). They are set per metric
-  from 7.1 with the bank's σ_T, the largest of the metrics a comparison judges.
+- **On BR6, LBR6 fcpa6 and the arena**, the review's 1, then 3, then 5 is right at the point
+  estimates: a clear effect or a clear null stops after 1 to 3 runs on average. At the upper
+  ends of their intervals, five runs leave 15% to 47% of true effects at the margin
+  INCONCLUSIVE; the bank can't yet rule that out.
+- **On LBR6-wide-T at a 20 bb/100 margin**, 80% power needs 6 runs an arm at 3,000 deals. By
+  the rule fixed before E1 ran (at most 5), it **stays a safety metric (non-inferiority) at lab
+  scale**, not a primary one. Reading 6,000 deals a run instead (both of the bank's deal sets,
+  0.11 h more a run) brings it to 5. Whether to do that, or take a 33 margin, is Kevin's call.
+- **The tier counts** are set per metric from 7.1, the largest of the metrics a comparison
+  judges, at the point estimates; the upper ends say how wrong they can be with this bank.
 
 ### 7.3 Deals or runs
 
 For a run, the variance is σ_T² + s²/N and the cost c_train + c_eval N. The cheapest variance
 per hour takes N* = sqrt(c_train s² / (c_eval σ_T²)) evaluation deals. On LBR6-wide-T at lab
-scale:
+scale, with the bank's measured costs:
 
-- c_train = 0.70 h (64M, dense layout, 4 threads);
-- c_eval = 0.15 to 0.25 h per 3,000 deals;
-- s² = 7.5² x 3,000;
-- σ_T = 13.
+- c_train = 0.85 h (64M, dense layout, 4 threads, with the stops at 16M and 32M);
+- c_eval = 0.11 h per 3,000 deals;
+- s² = 7.42² x 3,000;
+- σ_T = 7.0.
 
-That gives N* of about 2,000 to 2,700 deals. 3,000 is near the optimum: beyond it, add runs,
-not deals. If σ_T turns out near its low end (2.5), N* is about 12,000. The bank measures it.
+That gives N* of about **8,800 deals** (3,400 at σ_T 18; more as σ_T falls). 3,000 is below
+the optimum: up to about 9,000, add deals before runs. (Before E1, with σ_T 13 and the free
+check's costs, this read 2,000 to 2,700.)
 
 ### 7.4 Cheaper tiers
 
@@ -467,7 +535,7 @@ measured σ_T):
 | 0: a bank of about 5 references | E1: six new lab runs plus I, A and D's stored readings (section 8) |
 | 1: one seed, cheap evaluation, no promotion on it | Look 1: one candidate run on the bank's deals. It may FAIL (early rejection), and PASS only past the calibrated level, which a single run rarely reaches; nothing is promoted on a screen |
 | 2: three seeds | Look 3 |
-| 3: five or more seeds, fresh evaluation data, independent exploiters | Look 5 (more where 7.1 asks it: LBR6-wide-T at δ 20 needs about 10), then the re-read on fresh deals and the held-out tables (section 8, "Reusing the bank") |
+| 3: five or more seeds, fresh evaluation data, independent exploiters | Look 5 (more where 7.1 asks it: LBR6-wide-T at δ 20 needs 6 at 3,000 deals, 5 at 6,000), then the re-read on fresh deals and the held-out tables (section 8, "Reusing the bank") |
 | 4: promote only on the revised criteria | A case-B PASS selects a configuration. The file it produces is then promoted, or not, by the case-A gates (section 6, "No winner's curse") |
 
 - **Shared-checkpoint branching** (two variants continued from one checkpoint, or read from
@@ -503,14 +571,20 @@ supply the reference arm's mean and the pooled σ_T.
 
 | Scale | One member | Five members | Basis |
 | --- | --- | --- | --- |
-| **Lab** (`six-lean`, k10, 100bb, 64M, the cloud trainer's settings scaled by 1/16, dense, 4 threads) | 1.4 to 2.0 container-hours, $0 | 7 to 10 container-hours, $0 | Training 0.70 h (D: 25,240 iterations a second, 2,538 s); BR6 0.4 to 0.9 h (1,429 s on D, 2,790 to 3,270 s on I and A); LBR6-wide-T 3,000 deals 436 to 889 s; LBR6 fcpa6 2 x 20,000 deals about 100 s; the arena 400,000 deals about 3 min; seven tables about 5 min (`free_check/steps.jsonl`). Peak memory 3.1 GB |
+| **Lab** (`six-lean`, k10, 100bb, 64M, the cloud trainer's settings scaled by 1/16, dense, 4 threads) | 1.4 to 2.0 container-hours, $0 (E1 measured 1.75: training 0.85, BR6 0.52, two wide-T deal sets 0.22, the rest 0.16) | 7 to 10 container-hours, $0 (E1: six members in 10.4 h) | Training 0.70 h (D: 25,240 iterations a second, 2,538 s); BR6 0.4 to 0.9 h (1,429 s on D, 2,790 to 3,270 s on I and A); LBR6-wide-T 3,000 deals 436 to 889 s; LBR6 fcpa6 2 x 20,000 deals about 100 s; the arena 400,000 deals about 3 min; seven tables about 5 min (`free_check/steps.jsonl`). Peak memory 3.1 GB |
 | **Mark 3's spec** (`six-lean`, k200, 1,024M) | about $4: training about 64 core-hours ($1.50 plus a $0.60 boot), evaluation about $2 | about $20 | ROADMAP 2.5's measured bases; BR6 618 s a seat on 64 cores |
 | **S1b's scale** (the repaired tree, 10 to 15 times `six-lean`'s information sets) | $22 to $145 for training, central $56 (ROADMAP 4.3), plus about $5 of evaluation | about $300 central ($135 to $750) | Over the $100 |
 
 **Recommendation.**
 
 1. **Build the lab bank now** (E1, $0, pre-registered in `experiments.md`): five new runs plus
-   I, A and D, so K = 8.
+   I, A and D, so K = 8. **Done** (3 Dec 2026): six new runs (R and B1 to B5) with I, A and D's
+   stored readings, K = 9 (section 3.1).
+   - Its readings are kept with their per-deal rows (`runs/s0/evaluation/bank/results/`); a
+     candidate read on the same deals and settings is tested against them.
+   - Its strategy files (six of 321 MB at 64M, plus the 16M and 32M files) are in E1's
+     container only. A re-read on fresh deals or a new metric needs them, or a new bank
+     (four-thread training doesn't repeat bit for bit). Where to keep them is Kevin's call.
 2. **Test whether lab-scale noise predicts full scale**, in two steps:
    - **$0, E2**: σ_T at 16M, 32M and 64M from the bank's own checkpoints. If σ_T falls with the
      budget roughly as 1/sqrt(iterations per information set), the lab figure is a
@@ -639,7 +713,7 @@ a scale where every run costs hours, has no precedent in the poker literature we
 
 | Rank | Experiment | Cost | What it buys |
 | --- | --- | --- | --- |
-| 1 | **E1, the lab bank**: five more trainings of the lab reference (new seeds), every metric including the training tables, on the free check's evaluation deals; amended before any run: a sixth, R, replaces I (whose file is gone) as the arena's and tables' reference (`experiments.md`) | $0, 7 to 10 container-hours | σ_T per metric with 7 df (now 2 or 1, or none for the tables); every case-B count in section 7 comes from it |
+| 1 | **E1, the lab bank** (**done**, section 3.1): five more trainings of the lab reference (new seeds), every metric including the training tables, on the free check's evaluation deals; amended before any run: a sixth, R, replaces I (whose file is gone) as the arena's and tables' reference (`experiments.md`) | $0, 7 to 10 container-hours (took 10.4) | σ_T per metric with 8 df on wide-T and BR6 (before: 2 or 1, or none for the tables); every case-B count in section 7 comes from it |
 | 2 | **E2, σ_T against the budget**: the bank's 16M and 32M checkpoints read on the same metrics | $0, about 3 more container-hours of evaluation | Whether σ_T falls with training depth, the first evidence on transfer to full scale |
 | 3 | **E3, the heads-up bucket re-check**: two more trainings each of 100bb standard-k50 and standard-k200, head to head | $0, about 5 container-hours | Whether "200 buckets beat 50 in play" holds as a configuration claim (it decided Phase 6's buckets); heads-up arena σ_T |
 | 4 | **E4, the transfer check at Mark 3's scale**: two replicate trainings of Mark 3's spec | about $8 to $10 (paid, Kevin) | Full-scale σ_T against the lab's |
