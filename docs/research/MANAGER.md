@@ -50,6 +50,11 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   pipelines; report result and cost after; no subdividing.
 - **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
   $1.17. Total $2.20; left $97.80.
+- **Kevin approved S1b's amendment (3 Dec, #167):** P's keep/drop/refer rule, per-table reports,
+  investigations over -2, repeats, 2.5 SE unchanged; anchor R0; Te fcpa6 10, wide-T and wide-H
+  20, plus the equal-budget reading; about $9 to $25 added to S1b. ABR6 joins D if checked.
+- **Manager decisions on #162 (3 Dec):** lab bank files not kept (regenerable at $0); no-pruning
+  bank E1b running (#169); wide-T 6,000 deals a run at the 20 margin for new plans.
 - **S1b worker** (session_01UoYu8os2waDcRhif69JwNX, xhigh): readiness map, the conditions as a
   gate amendment, the unblocked $0 steps; paid steps come back as plans.
 - **Limps - 2** (session_01UoYu8qRX5Qi8RUvzKfYLGV, $0): P1 material (repeat z 3.30), about +3
