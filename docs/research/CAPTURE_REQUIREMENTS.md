@@ -202,6 +202,20 @@ suit`), board (`board rank`, `board suit`, `board count`), ranks and suits apart
 pot, button (the button seat's `position`, its own row), positions, acting seat, whose turn
 (`hero to act`), and the amount to call.
 
+**External validity (the domain gap), 3 Dec 2026.** Every accuracy figure in this plan is valid
+only for the domains it is measured on: our own demo table, 247 Free Poker, and the synthetic
+`camera_sim` set. These do not reproduce the full visual complexity of commercial poker clients
+(rendering variants, themes, anti-aliasing, animations, overlays, motion), so a benchmark here is
+**not** evidence of recognition accuracy on any commercial client, GGPoker included. Reports state
+this limit explicitly and never present success on our own data as commercial-client accuracy.
+Measuring commercial-client accuracy requires authorized commercial-client data (gated: R-a and
+the `AUTHORIZATION.md` record); until such data is authorized and available, commercial-client
+external validity is **unmeasured** and is reported as a known limitation, not extrapolated from
+the synthetic-to-real gap on our own tables. This is a dataset/external-validity question (what the
+numbers generalize to) and is assessed separately from operational deployment, whose restrictions
+are the permanent list and R-a to R-d in section 2; the two are different risks and are not
+conflated.
+
 ## 7. Statistics
 
 - **The unit is the deal.** Pictures in a hand share cards, stacks and the reader's hand
