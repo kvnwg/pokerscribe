@@ -16,6 +16,7 @@
 //! `docs/research/runs/s0/spot_bank.md`.
 
 pub mod bank;
+pub mod bucket;
 pub mod evloss;
 pub mod harvest;
 pub mod menu;

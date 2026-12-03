@@ -531,6 +531,14 @@ read each run on a fixed number of deals; their early stops are over runs.
 | N3 | Clears the rung | equilibrium, robustness | beats a tabular blueprint of the same game at equal core-hours by 2.5 SE; exploiter condition; repeat; the architecture comparison before either is committed to | 1,307,001 on | 5 bb/100 |
 | Final validation | The success criteria | all six | section 5.9 | 1,310,001 on | |
 
+**S1b's rows, amended 3 Dec 2026** for Kevin's conditions on purification (Option A, N plus P
+into S1b's combination): `runs/s1b/AMENDMENT.md`. In short: D becomes {LBR6, LBR6-wide-H,
+LBR6-wide-T} (ABR6 if it has passed its check), six conditions under the one 20% rate (Te ≥ 3.75
+SE(Δe)); leave-one-out runs before the gate, on two seed sets, with P on its own beside it; every
+table reported separately, with C against R0 at every table; a table whose 95% lower bound is
+under -2 bb/100 opens a written investigation; P's permanent place follows a rule fixed before
+any data (KEEP, DROP or REFER to Kevin). The rows above are unchanged; nothing is loosened.
+
 \* Moved 2 Dec 2026, the earlier blocks were the battery's (#126): S0.1, S0.2, S0.3 and S0.5 had
 1,300,001, 1,300,101, 1,300,201 and 1,300,301. Every seed block the table names is registered in
 `seeds.json`.
@@ -992,7 +1000,8 @@ for (b); $0 to $20 in cloud, central $8 (counted against the $100).
 
 **Gate.** Whatever wins is judged by the S1b rows of section 3: against B0 in the arena and at the
 held-out tables (the addendum's gate), on the equilibrium board, and by the exploiter condition,
-then leave-one-out on the training side (2.9). If (b) wins, the searcher takes the seat in each
+then leave-one-out on the training side (2.9). Amended 3 Dec 2026 for Kevin's conditions on P
+(`runs/s1b/AMENDMENT.md`): leave-one-out first, then the gate on the combination it leaves. If (b) wins, the searcher takes the seat in each
 condition (after the build list, 4.2), and those conditions keep 5 bb/100.
 
 **Full-run cost by winner** (section 3.1 has the sizes):
@@ -1774,6 +1783,9 @@ Questions for Kevin (not edits):
 32. **The exploiter condition's anchor at S1b**: R0 (proposed) or a fixed ceiling on what
     LBR6-wide-H may win (Mark 3 as the anchor would pass almost anything); and one family-wise
     false-fail rate of 20% across all exploiter conditions and repeats (proposed). Agree?
+    **Decided (Kevin, 3 Dec 2026): anchor R0; Te 10 for fcpa6, 20 for wide-T and wide-H; plus
+    the equal-budget reading on S1b's stage file nearest 1,024M, reported only** (section 13,
+    decided item 5; the 20% rate with the amendment, `runs/s1b/AMENDMENT.md`).
 33. **Fresh development tables at S1b**: reported beside the four held-out tables (proposed), or
     gated by the same rule?
 34. **Gate sizes**: blueprint conditions sized for 2 bb/100 and the blueprint arena for 1 (a few
@@ -1872,6 +1884,15 @@ paid run beyond the benchmark below.
    engine version reports p50, p95, p99, worst case, fallbacks and deadline violations, measured
    at $0 (a cloud container or Kevin's Mac), reference-machine runs capped by Kevin first; the
    priority order in 2.12; deployment limits with L5.
+5. **S1b's gate amendment and question 32** (`runs/s1b/AMENDMENT.md`, PR #167; put to him by
+   the manager, his reply "yes"): the amendment as written (P's keep, drop or refer rule, the
+   per-table reporting, the investigation rule, the repeats on disjoint seeds, the 2.5 SE bar
+   unchanged, leave-one-out before the gate); question 32: anchor R0, Te 10 for LBR6 fcpa6, Te 20
+   for LBR6-wide-T and LBR6-wide-H, plus the equal-budget reading on S1b's stage file nearest
+   1,024M, reported only; and the added cost, put to him as about $9 to $25 (about $11 to $26
+   once BR6 on Mark 3's second seed and boot were counted). Each paid run's cap still comes
+   through the manager. BR6 on Mark 3 (the amendment's option 2, cap $4.80) was approved under
+   his small-run rule the same day.
 
 ### Waiting on Kevin
 
@@ -1910,14 +1931,15 @@ paid run beyond the benchmark below.
     eight-week time box for N3.
 23. **The cheap comparisons and their selection rule** (4.2), with trade-off T27.
 24. **The first paid run's gate if search wins** (question 29).
-25. **Te**, from the exploiter pilot's numbers when it has run (2.2).
+25. **Te**, from the exploiter pilot's numbers when it has run (2.2). Decided for S1b (3 Dec
+    2026, decided item 5): 10 for fcpa6, 20 for wide-T and wide-H.
 26. **Rotation of the development tables and the sealed set's log** (2.6, question 30), and the
     sensitivity tests (question 31).
 27. **The sample sizes and costs** of section 3.1, condition by condition.
 28. **The answers to the independent review** (section 15) and questions 32 to 37: the exploiter
     condition's anchor and its family-wise rate, fresh development tables at S1b, gate sizes of 2
     and 1 bb/100, the search budget's form and cost model, ABR6's spending, and the counted total
-    of about $120 central.
+    of about $120 central. Question 32 decided (3 Dec 2026, decided item 5).
 29. **Training noise** (2.11, `EVALUATION.md`, proposed 3 Dec 2026): the two questions, the lab
     bank, the pooled t with its guard, the three outcomes with their margins (δ and ν per metric,
     section 6 of that file), the looks and their calibrated level, the tier counts from the bank's

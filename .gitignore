@@ -28,6 +28,8 @@ docs/research/runs/*/*.json
 !docs/research/runs/phase7_slumbot/pr60_slots.json
 !docs/research/runs/phase7/layout_check.json
 !docs/research/runs/phase7_gtowizard/gtowizard.json
+# R0's frozen record (ROADMAP 4.1), the baseline itself
+!docs/research/runs/roadmap/r0.json
 !docs/research/runs/variance/local.json
 !docs/research/runs/variance/cloud.json
 !docs/research/runs/a3_solver/no_worse_slot.json
@@ -49,3 +51,5 @@ TexasSolver*/
 # (the default place is ~/.config/pokerscribe/cloud.env; see tools/cloud/README.md)
 tools/cloud/settings.env
 tools/cloud/*.local.env
+# The lab P check writes each reading as .tmp, then renames it when whole
+docs/research/runs/s1b/p_lab/results/*.tmp

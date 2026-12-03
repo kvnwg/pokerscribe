@@ -7293,6 +7293,132 @@ arena 1, and the tables 5 as an illustration.
   and checksums retrain the configuration at $0.
 - **Pruning.** This bank is the no-pruning one the decision refers to.
 
+## S1b: Kevin's conditions on P folded into the gate (3 Dec 2026)
+
+For Manager Fred, after the S1a repair screen and Kevin's Option A (N plus P into S1b's
+combination, L out; "Prioritize strategic robustness over marginal gains against our existing
+practice opponents") with seven conditions. Written before any S1b data; nothing loosened, the
+screen's results stand as read. Full text `runs/s1b/AMENDMENT.md`; readiness `runs/s1b/READINESS.md`.
+
+- **Condition 1 (P by ablation)**: leave-one-out of P (C against C-P) on the seven training
+  tables, LBR6-wide-T and the arena decides; P on its own (B purified against B) beside it;
+  the development side (fcpa6, wide-H, the held-out and fresh development tables) read at the
+  gate, reporting only.
+- **Condition 2 (each opponent type)**: every table reported separately beside the pooled
+  figure; every arena field and exploiter its own line; C against R0 at every table (new).
+- **Condition 3 (all exploiters)**: D = {LBR6 fcpa6, LBR6-wide-H, LBR6-wide-T}, ABR6 if it has
+  passed its check; six conditions under the one 20% rate, so Te ≥ 3.75 SE(Δe). BR6 on P at
+  lab scale now, on Mark 3 proposed, on S1b's file only if Kevin asks.
+- **Condition 4 (fresh seeds)**: every leave-one-out, P on its own, C against R0 and the
+  development readings run twice on disjoint seeds.
+- **Condition 5**: the 2.5 SE rule, the no-worse bar and the exploiter rule unchanged.
+- **Condition 6**: a table whose 95% lower bound is under -2 bb/100 opens a written
+  investigation (pool the repeat: ruled out, confirmed or unresolved; a confirmed regression
+  goes to Kevin before promotion). Its false-alarm rate is stated: 83% a table at the screen's
+  SE of 2, 25% at the leave-one-out's 0.77.
+- **Condition 7, P's rule**, two stages. Before the gate: DROP if LBR6-wide-T's gain from P is
+  under 2.5 SE in either run, or the arena fails the no-worse bar; REFER to Kevin if the tables
+  fail the no-worse bar, any table credibly loses more than 2, or the robustness gain is less
+  than the table cost (1:1, robustness first); else KEEP for now. At the gate: REFER if any
+  other exploiter or development table is credibly worse with P, or an investigation confirms
+  a regression; else P is kept permanently once C passes its gate.
+- **Order**: leave-one-out before the gate, so the gate judges one combination once.
+- **Seeds**: `s1b-leave-one-out` 1,302,401 to 1,302,500, `s1b-regression` 1,302,701 to
+  1,302,800. **Cost added**: about $9 to $25 (estimate), with S1b's cap. For Kevin: the
+  amendment, Te and the anchor (R0 recommended), BR6's option, C against R0's size, a
+  correctness run of LBR6-wide-H against always-fold and always-call bots.
+- **Kevin approved, 3 Dec 2026** (put to him by the manager; his reply "yes"): the amendment as
+  written; question 32, anchor R0, Te 10 for fcpa6 and 20 for wide-T and wide-H, plus the
+  equal-budget reading on S1b's stage file nearest 1,024M, reported only; and the added cost,
+  put to him as about $9 to $25, corrected to about $11 to $26 (BR6 on Mark 3's second seed and
+  boot counted, `runs/s1b/AMENDMENT.md` section 7). Each paid run's cap still comes through the
+  manager. BR6 on Mark 3 (option 2, cap $4.80) approved under his small-run rule the same day.
+  ROADMAP section 13, decided item 5.
+
+## S1b: P against every available exploiter at lab scale, pre-registered (3 Dec 2026)
+
+A free check of Kevin's conditions 1 to 3 on P before S1b's design is fixed, $0, this container.
+Plan, flags and limits: `runs/s1b/p_lab/README.md` (committed before any reading).
+
+- **File**: `six-lean`, 100bb, k10, the cloud trainer's settings scaled by 1/16, dense with the
+  full average, no pruning, seed 1, 64M on 4 threads. Agents B, N (`never-all-in`), P
+  (purified), NP.
+- **Readings** (`s1b-p-lab-check`, 1,302,601 to 1,302,650): BR6 on B and P (256M, valued on 1M
+  hands; 1,302,601, 1,302,602); LBR6 fcpa6 on all four, 100,000 deals, paired (1,302,611);
+  LBR6-wide-T on all four, 12,000 deals, paired (1,302,612); tables, P against B and NP against
+  N, 60,000 hands a table (1,302,621 on, 1,302,631 on); arena, P among five B and NP among five
+  N, 400,000 deals (1,302,641).
+- **Flags, never verdicts**: F1 BR6(P) - BR6(B) ≥ 2.5 SE; F2 P raises fcpa6's winnings at z ≤
+  -2.5 (alone or given N); F3 the same for LBR6-wide-T; F4 arena no-worse fails; F5 per-table
+  triggers listed; F6 integrity. The amendment's rule (first stage) is read as a rehearsal only.
+
+## S1b: the exploiter pilot, from readings already taken (3 Dec 2026)
+
+Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0, no new run:
+`runs/s1b/pilot/` (`pilot.py` reads E1's deal rows and Mark 3's fcpa6 reading; `pilot.txt`).
+
+- **Per-deal sd on Mark 3**: fcpa6 410 (lab 370 to 391); wide-T 783 from the screen's SE (lab
+  754 to 822). Two lab trainings on one deal set correlate 0.31 to 0.37 (fcpa6) and 0.52 to
+  0.62 (wide-T).
+- **Six conditions** under one 20% false-fail rate: Te ≥ 3.753 SE(Δe). Cost of one exploiter's
+  four readings at the cloud machine's measured wide-T speed (about 30 hands a second a thread):
+  wide-T or wide-H $0.23 at Te = 20, $0.92 at Te = 10; fcpa6 under 2 core-hours at any Te from 5.
+- **At the gate's own size the condition fails most true rises over about a third of Te**
+  (half the time at 0.33 Te, run and repeat both). Te = 20 fails an L-sized rise (+14.6) in 98%
+  of run-and-repeat pairs; the screen's "Te = 20 is loose" held at its SE of 1.4, a quarter of
+  the gate's.
+- **Risk**: E2 saw LBR6-wide-T rise with training (+14.6 ± 4.9 from 16M to 64M on the lab), so
+  if S1b trains past Mark 3's 1,024M the condition can fail it for training depth alone (one
+  doubling at the lab's rate passes 42% at Te = 20).
+- **Proposed, for Kevin**: fcpa6 Te = 10, wide-T and wide-H Te = 20, anchor R0, and the
+  condition also read on S1b's stage file nearest 1,024M, reported only.
+
+## S1b: BR6 on R0's purification, planned (3 Dec 2026)
+
+- **Plan**: `runs/s1b/br6_mark3/README.md`; brief for Kevin's Mac: `LAUNCH.md` there; job:
+  `tools/s1b_br6/job.py`. Option 2 of the amendment's "BR6 on P", under Kevin's small-run rule
+  (3 Dec 2026). Not launched.
+- **What**: the same BR6 trained and valued against Mark 3 and against Mark 3 purified (to BR6,
+  R0 without P and R0), all six seats, half of part 1's training a seat (6,972M iterations a file
+  a run), 1,000,000 valuation hands, a run and a repeat on fresh seeds (`s1b-br6-mark3`,
+  1,302,651 to 1,302,680). The purified file's sha256 must be R0's or the job refuses.
+- **Reading, fixed before the run**: purified minus Mark 3, the six seats' mean, pooled over the
+  complete runs; SE the valuations', or half the run-repeat gap if larger. Flags: x ≥ 2.5 SE
+  (BR6 rises with P) and x - 1.96 SE > 0 (credibly more exploitable: the amendment's K5 rule, at
+  R0's scale). Reported, decides nothing alone.
+- **Cost**: central about 2.45 h and $3.71 at $1.5133 an hour (boot and build about 0.33 h, 24
+  BR6 steps about 2.1 h at part 1's speed); slower machine about 2.85 h. Cap $4.80 (3.2 h). The
+  amendment's first estimate, $2 to $3, counted one seed and no boot: corrected there, and its
+  added cost is now about $11 to $26.
+- **Free check, $0, this container**: 18 tests on stand-ins; the job on the real engine against
+  the lab's 16M file (200,000 iterations a seat, 2,000 hands): exit 0, 25 steps, 4 min 52 s, the
+  purified sha256 matched; `tools.cloud launch --dry-run` with placeholder names: price and cap
+  lines as planned. The lab P check's BR6 (B and B+P) lands about 05:00 UTC, 4 Dec.
+- **Approved** (manager, 3 Dec 2026) under Kevin's small-run rule: cap $4.80, launched from
+  main on Kevin's Mac with `runs/s1b/br6_mark3/LAUNCH.md` once #167 merges.
+
+## S1b: Mark 3's menu error, a brief for Kevin's Mac (3 Dec 2026)
+
+- **Brief**: `runs/s1b/menu_mark3/MAC.md`, $0, not run yet. S0's method and reading
+  (`runs/s0/menu_error.md`, "On Mark 3", fixed before any Mark 3 data) on Mark 3 itself for
+  candidate (c): a harvest of the training set's five lineups (200,000 hands each, one in 20
+  on-tree turn and river decisions), the bots' sizes before the turn, LBR6-wide-T's by size
+  (2,000 deals, after a 200-deal timing run), `bank menu` on t2=100, r2=100, r3=100 (three-way
+  rivers are rare: about 60 expected, so about 260 spots). Seeds `s1b-menu-error-mark3`,
+  1,302,681 to 1,302,688 used of 1,302,700.
+- **Why the Mac**: `bank menu` can't split one kind's sample across processes, so a 64-core
+  machine can't be used; the 100 turns alone are about 69 core-hours at the stand-in's times.
+  Expected on the Mac: half a day to a day, up to two.
+- **Checked here**: every command under zsh on a stand-in home (the lab's 16M file, k10
+  tables), small sizes; one fix (`tail -n 2` with two files).
+- **(d)(i) with it**: `bank buckets` (new, `engine/crates/bank/README.md`), the card-bucket error
+  at the decision from the same solved spots, in seconds: hands of a bucket held to one action
+  of the menu, against each hand free. Three tests (by-hand values, the menu's actions only,
+  the recorded-play check). On the dry-run spots with the lab file's k10 tables the recorded
+  play agreed inside all 28 buckets checked (the lookup is the blueprint's); figures there are
+  the lab's, not read. Proposed reading for (d), before any data: under 1 bb/100 weighted, (d)
+  ranks on its prior.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
