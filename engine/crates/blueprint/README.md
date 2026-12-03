@@ -455,6 +455,13 @@ the gate: `docs/research/runs/phase8/README.md`.
   however many places it has and named `I:LABEL` in the report, and the line then lists their
   own reports under `other_seats` (the files keep `off_tree`). With no such name the line is
   what it was.
+- **Decision speed** (`src/latency.rs`, `blueprint latency record|run|hardest`): the arena's
+  latency harness (its README, "Latency") with table strategy files as agents,
+  `blueprint:FILE[?read=R]` (each file and rule set opened once, its opening timed apart as
+  initialization; `--tables`, `--map on|off`). It too is a library module
+  (`latency::command`) with a hook, so that `search table-latency` times Mark 4's searcher by
+  its `search6:` name; a hook's agents are opened once a name and their counts added to
+  `run`'s report under `seats`.
 - **Huge pages** (`cfr`'s README, "Huge pages"): the regret, strategy-sum and index arrays are
   marked for transparent huge pages where the kernel offers them (Linux, `madvise` or
   `always`). On the six-lean bench game at 100bb (a 1.07 GB table, the process 1.77 GB, 4
@@ -638,6 +645,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/respond.rs` | BR6: the response game and its measure |
 | `src/post.rs` | Thresholding and purification for play (`post-process`) |
 | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
+| `src/latency.rs` | `latency` as a library: table strategy files in the arena's latency harness, and the `LatencyHook` other crates seat their agents through (`search table-latency`) |
 | `src/table_match.rs` | `table-match` as a library: its flags, the match, the line, and the `SeatHook` other crates seat their agents through (`search table-match`) |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |

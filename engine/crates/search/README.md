@@ -917,8 +917,11 @@ S4b adds the multiway solver in pots of three or more, a setting (`Multiway::Sea
 
   One solve a decision at most: a round's solves and fallbacks are cached. `take_counts`
   gives the decisions, those searched, those played from a solve the cap or the clock cut,
-  the fallbacks, the hands pruned from a solve, the failed solves, and the heaviest
-  decision's work. `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
+  the fallbacks, the hands pruned from a solve, the failed solves, the heaviest
+  decision's work, and the solves run (`solves`, re-solves and solves a bound stopped
+  included). A round is solved once for the searcher in its seat, whatever its hand, and the
+  solve reused at each of its decisions in the round, so LBR6's hundreds of questions a deal
+  cost a few solves. `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
   come from C1's calibration (P3a). The multiway solves have their own caps and minimum
   (`MultiSix`, below) under the same clock.
 - **Multiway search** (S4b; the plan's 1.2, 1.4, 1.6 and 1.7; `Multiway::Search(MultiSix)`).
@@ -955,7 +958,7 @@ S4b adds the multiway solver in pots of three or more, a setting (`Multiway::Sea
 
 `search6:FILE[?OPTIONS]` names the searcher on the table strategy file FILE, wherever an agent
 is named: `search table-match` (beside table strategy files), `search lbr6` (`--against`,
-`--play`), the Python bindings (`run_match`, `Strategy`) and so `tools/compare.py` and
+`--play`), `search table-latency` (the latency harness), the Python bindings (`run_match`, `Strategy`) and so `tools/compare.py` and
 `tools/simulate.py`. The options come in any order, each at most once, joined by `&` (never a
 comma, which separates the agents of a list):
 
@@ -981,8 +984,30 @@ The `m` options need `multi=average` or `multi=final`. Every other setting is
 `min`, `multi`, `miters`, `mwork`, `mmin`, `mturn`) in that order, no directories. In `search table-match` it is
 seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
 choices), one agent for every place its name has, and the line's `other_seats` gives its counts
-(`take_counts`) with Mark 3's decisions and off-tree share. `blueprint table-match` and `lbr6`
-are the same commands without it (`blueprint::table_match`, `lbr6::cli`).
+(`take_counts`) with Mark 3's decisions and off-tree share. After `search lbr6`, each
+`search6:` opponent's counts are added to the `--out` report under `search6` (printed to
+stderr without one). `blueprint table-match` and `lbr6` are the same commands without it
+(`blueprint::table_match`, `lbr6::cli`).
+
+`search table-latency record|run|hardest` is `blueprint latency` (`blueprint::latency`; the
+arena's README, "Latency") where an agent may also be a `search6:` name
+(`seat6::latency_seat`), timing Mark 4 one decision at a time on a recorded set of six-max
+decisions:
+
+- `--threads T` (1 by default): its solves' threads (a pot of two's turn solves and the
+  multiway solves; a name's own `mthreads=` is refused) and the size of rayon's pool, which a
+  pot of two's flop solves use;
+- `--clock-ms N`: its clock guard at N ms in `run` (off by default; refused in `record`,
+  whose set must repeat);
+- `run`'s report gives its counts under `seats` (by its name for reports, with the threads
+  and the clock), beside the harness's times by street and pot type and its fallbacks by
+  cause.
+
+```bash
+search table-latency record --agents 'blueprint:F?read=never-all-in,...' --deals 100 --seed 1 --out set.json
+search table-latency run --agent 'search6:F?read=never-all-in&multi=average' \
+    --fallback 'blueprint:F?read=never-all-in' --sets set.json --threads 1 --out report.json --ms-out ms.json
+```
 
 On the k10 six-max lab file of the S1a screen (4 cores here): its leaf tables at 20,000 deals a
 leaf took 5.5 minutes (295 MB); R0's searcher at one seat and R0 at five, at the gate's
@@ -1276,7 +1301,11 @@ method.
   counted; past the flop's second raise Mark 3 plays; V2 plays and freezes the final
   iteration; T5's switch ends a turn of three at the river's card; the gate's setting leaves
   multiway pots to Mark 3; seated in the arena beside Mark 3 and two calling stations it plays
-  only legal actions and the same match and counts on 1 and 3 threads.
+  only legal actions and the same match and counts on 1 and 3 threads. The round is solved
+  once for the searcher whatever its hand and however often it is asked (`solves`); in the
+  latency harness (`blueprint::latency::command` with a hook) its seat is opened once, the
+  same seed records the same set, it decides every point itself and `run`'s report has its
+  counts under `seats` (a run without it has none).
 - `tests/census.rs` (ROADMAP 4.2, (b)'s cost):
   - the decisions by round and players at the round's start, on three hands set by hand
     (adding, the JSON form);
@@ -1292,7 +1321,12 @@ method.
   small table file with leaf tables from `search leaf`, `search table-match` seats R0's
   searcher beside the file (every action legal, the same results and counts on 1 and 3
   threads, its counts under its name, some decisions searched) and refuses an unknown option
-  and missing leaf tables; `search lbr6` plays LBR6 against it.
+  and missing leaf tables; `search lbr6` plays LBR6 against it and adds its counts (fewer
+  solves than decisions) to the report; `search table-latency` records a set with it and
+  the file, times it with two threads and the clock guard on (its counts, threads and clock
+  under `seats`), and refuses the clock in a recording and a name's own threads. Without
+  files, the latency hook answers only `search6:` names and refuses its bad options before
+  reading any file.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -1473,7 +1507,7 @@ method.
 - `src/range_check.rs`: the range check on a table blueprint (`search table-ranges`) and its
   timing solves.
 - `src/seat6.rs`: Mark 4 by name (`search6:FILE?OPTIONS`), its seat in `search table-match`
-  and its opponent in `search lbr6`.
+  and `search table-latency` and its opponent in `search lbr6`.
 - `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
   in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
   through the rounds.

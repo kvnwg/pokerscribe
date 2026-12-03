@@ -551,3 +551,140 @@ fn seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly() {
     assert!(one.searched + by_mark_3 <= one.decisions);
     assert_eq!(one.fallback + one.work_capped + one.clock_stopped, 0);
 }
+
+/// A multiway round is solved once for the searcher, whatever hand it holds and at whichever
+/// of its decisions in the round it is asked (LBR6 asks hundreds of questions a deal): the
+/// `solves` count says how many solves ran.
+#[test]
+fn a_round_is_solved_once_for_every_hand_and_decision_in_it() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let s = flop_of_three(11);
+    let mut hands = 0;
+    for c in (0..NUM_COMBOS).step_by(97) {
+        let hole = combo_cards(c);
+        if s.board().iter().any(|b| hole.contains(b)) {
+            continue;
+        }
+        probs_of(&agent, &s, hole);
+        hands += 1;
+    }
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.solves), (hands, 1), "{c:?}");
+    // Seat 3 checks: seat 0 solves the round for itself (a solve is the searcher's, its own
+    // decisions frozen to what it played), once however often it is asked.
+    let mut t = s.clone();
+    t.apply(Action::Check).unwrap();
+    let hole = (0..NUM_COMBOS)
+        .map(combo_cards)
+        .find(|h| h.iter().all(|c| !t.board().contains(c)))
+        .unwrap();
+    probs_of(&agent, &t, hole);
+    probs_of(&agent, &t, hole);
+    assert_eq!(agent.take_counts().solves, 1, "seat 0's solve, once");
+}
+
+/// In the latency harness (`blueprint::latency::command`, as `search table-latency` runs it),
+/// a seat from the hook is opened once, records the same set from the same seed, decides
+/// every point itself in time, and `run`'s report has its counts under `seats`: its solves
+/// and the multiway decisions it searched. A run without such a seat has no `seats`.
+#[test]
+fn in_the_latency_harness_it_is_timed_and_its_counts_reported() {
+    use blueprint::latency::{command, Latency, LatencySeat};
+
+    let bp = blueprint();
+    let opened = std::sync::Mutex::new(0);
+    let hook = |name: &str, _: &Latency<'_>| -> Option<Result<LatencySeat, String>> {
+        if name != "s6" {
+            return None;
+        }
+        *opened.lock().unwrap() += 1;
+        let a = Arc::new(agent(
+            &bp,
+            multi(if cfg!(debug_assertions) { 256 } else { 2_048 }),
+        ));
+        let counted = Arc::clone(&a);
+        Some(Ok(LatencySeat {
+            agent: strategy_agent("s6", a),
+            label: "search6:test".into(),
+            report: Box::new(move || search::seat6::report(&counted)),
+        }))
+    };
+    let dir = std::env::temp_dir().join(format!("search-latency6-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = |f: &str| dir.join(f).display().to_string();
+    let run = |args: &[&str]| {
+        let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+        command(&args, &hook)
+    };
+    let deals = if cfg!(debug_assertions) { "2" } else { "6" };
+    for out in ["set.json", "again.json"] {
+        run(&[
+            "record",
+            "--agents",
+            "s6,call,call,s6",
+            "--deals",
+            deals,
+            "--seed",
+            "3",
+            "--stack",
+            "20",
+            "--out",
+            &path(out),
+        ])
+        .unwrap();
+    }
+    assert_eq!(
+        *opened.lock().unwrap(),
+        2,
+        "once a command, for both its seats"
+    );
+    let set = std::fs::read_to_string(path("set.json")).unwrap();
+    assert_eq!(set, std::fs::read_to_string(path("again.json")).unwrap());
+    let n = serde_json::from_str::<serde_json::Value>(&set).unwrap()["points"]
+        .as_array()
+        .unwrap()
+        .len() as u64;
+    assert!(n > 10, "{n} decisions");
+
+    run(&[
+        "run",
+        "--agent",
+        "s6",
+        "--fallback",
+        "call",
+        "--sets",
+        &path("set.json"),
+        "--out",
+        &path("report.json"),
+    ])
+    .unwrap();
+    let r: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path("report.json")).unwrap()).unwrap();
+    let all = &r["groups"]["all"];
+    assert_eq!(all["n"].as_u64(), Some(n), "{all}");
+    assert_eq!(all["fallbacks"].as_u64(), Some(0), "{all}");
+    let c = &r["seats"]["search6:test"];
+    assert_eq!(c["decisions"].as_u64(), Some(n), "{c}");
+    assert!(c["multiway"].as_u64().unwrap() > 0, "{c}");
+    let solves = c["solves"].as_u64().unwrap();
+    assert!(solves > 0 && solves <= n, "{c}");
+
+    run(&[
+        "run",
+        "--agent",
+        "call",
+        "--fallback",
+        "call",
+        "--sets",
+        &path("set.json"),
+        "--out",
+        &path("bots.json"),
+    ])
+    .unwrap();
+    let r: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path("bots.json")).unwrap()).unwrap();
+    assert!(r.get("seats").is_none(), "no seat of the hook's");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
