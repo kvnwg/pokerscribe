@@ -7033,6 +7033,28 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
 - **Proposed, for Kevin**: fcpa6 Te = 10, wide-T and wide-H Te = 20, anchor R0, and the
   condition also read on S1b's stage file nearest 1,024M, reported only.
 
+## S1b: BR6 on R0's purification, planned (3 Dec 2026)
+
+- **Plan**: `runs/s1b/br6_mark3/README.md`; brief for Kevin's Mac: `LAUNCH.md` there; job:
+  `tools/s1b_br6/job.py`. Option 2 of the amendment's "BR6 on P", under Kevin's small-run rule
+  (3 Dec 2026). Not launched.
+- **What**: the same BR6 trained and valued against Mark 3 and against Mark 3 purified (to BR6,
+  R0 without P and R0), all six seats, half of part 1's training a seat (6,972M iterations a file
+  a run), 1,000,000 valuation hands, a run and a repeat on fresh seeds (`s1b-br6-mark3`,
+  1,302,651 to 1,302,680). The purified file's sha256 must be R0's or the job refuses.
+- **Reading, fixed before the run**: purified minus Mark 3, the six seats' mean, pooled over the
+  complete runs; SE the valuations', or half the run-repeat gap if larger. Flags: x ≥ 2.5 SE
+  (BR6 rises with P) and x - 1.96 SE > 0 (credibly more exploitable: the amendment's K5 rule, at
+  R0's scale). Reported, decides nothing alone.
+- **Cost**: central about 2.45 h and $3.71 at $1.5133 an hour (boot and build about 0.33 h, 24
+  BR6 steps about 2.1 h at part 1's speed); slower machine about 2.85 h. Cap $4.80 (3.2 h). The
+  amendment's first estimate, $2 to $3, counted one seed and no boot: corrected there, and its
+  added cost is now about $11 to $26.
+- **Free check, $0, this container**: 18 tests on stand-ins; the job on the real engine against
+  the lab's 16M file (200,000 iterations a seat, 2,000 hands): exit 0, 25 steps, 4 min 52 s, the
+  purified sha256 matched; `tools.cloud launch --dry-run` with placeholder names: price and cap
+  lines as planned. The lab P check's BR6 (B and B+P) lands about 05:00 UTC, 4 Dec.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

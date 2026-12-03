@@ -104,9 +104,10 @@ one whose cost scales with the file):
 
 1. Lab scale, $0: running now in this session (`p_lab/`).
 2. Mark 3 and its purified copy (to BR6 these are Mark 3 + N and R0, since N is a read rule):
-   about 25 GB, an hour
-   or two of the 64-core machine, about $2 to $3, or Kevin's Mac if it has the memory (it
-   doesn't: 8 GB).
+   about 25 GB, so the 64-core machine, not Kevin's Mac (8 GB). Planned in `br6_mark3/` under
+   Kevin's small-run rule: half of part 1's training a seat, a run and a repeat on fresh seeds,
+   about 2.45 hours with the boot and build, about $3.71, capped at $4.80 (the first estimate
+   here, $2 to $3, counted one seed and no boot).
 3. B and B+P at S1b: B is 59 to 88 GB (ROADMAP 4.3), so BR6 needs the 512 GB machine for
    hours: about $20 to $45 for the two (estimate, BR6's 618 s a seat on Mark 3 scaled by the
    information sets).
@@ -249,8 +250,8 @@ wide:
 | Leave-one-out (P, N, P on its own): tables, wide-T, arena | about 350 | $3 to $9 |
 | C against R0, 18 tables at 100,000 hands | about 460 | $3 to $11 |
 | Development side of P, at the gate | about 90 | $1 to $2 |
-| BR6 on P, option 2 (Mark 3) | | $2 to $3 |
-| **Added by the amendment** | | **about $9 to $25** |
+| BR6 on P, option 2 (Mark 3; `br6_mark3/`, cap $4.80) | | about $3.71 |
+| **Added by the amendment** | | **about $11 to $26** |
 
 ROADMAP 4.3 counted $5 to $15 (central $8) for the doubling curve, leave-one-out, fresh
 development tables and the K1 report. This amendment's work, mostly the repeats and C against
@@ -277,7 +278,7 @@ R0, roughly doubles that line. It goes to Kevin with S1b's cap.
 3. **BR6 on P**: options 1 and 2 (proposed) or also 3 ($20 to $45).
 4. **C against R0's size** (section 8's first row).
 5. **LBR6-wide-H's correctness run** against always-fold and always-call (section 4).
-6. **The added cost**, about $9 to $25, with S1b's cap.
+6. **The added cost**, about $11 to $26, with S1b's cap.
 
 ## Where this changes the roadmap
 

@@ -296,6 +296,7 @@
       "use": "S1b's per-opponent regression readings (docs/research/runs/s1b/AMENDMENT.md, sections 5 and 7): C against R0 at every training, held-out and fresh development table, and the development side of P's leave-one-out. Run 1 from 1,302,701, run 2 from 1,302,751.",
       "registered_in": "docs/research/runs/s1b/AMENDMENT.md",
       "date": "2026-12-03"
-    }
+    },
+    {"name": "s1b-br6-mark3", "milestone": "S1b", "seeds": [1302651, 1302680], "use": "BR6 on R0's purification (docs/research/runs/s1b/br6_mark3/README.md): Mark 3 and Mark 3 purified, the same BR6 on each. Run: training 1,302,651, valuation 1,302,652 + seat; repeat: training 1,302,661, valuation 1,302,662 + seat.", "registered_in": "docs/research/runs/s1b/br6_mark3/README.md", "date": "2026-12-03"}
   ]
 }
