@@ -6437,7 +6437,11 @@ pre-consolidation commit's (uvc-clean and phone-nominal, 13/13 instructions on e
 fields in `runs/capture_bench/2026-12-03_synthetic_stage1/`); the full Python suite 1,695
 passed, 0 skipped, 1 failed: `test_solver_keeps_to_its_time_budget` (an 80 ms budget, 1
 iteration) with the load average at 9 to 14 on 4 cores from the runs beside it; the solver is
-untouched. The direct-against-mss rerun: MSS_RERUN. No saved-read fixtures are in the
+untouched. The direct-against-mss rerun (`runs/capture_bench/2026-12-03_direct_mss_consolidated/`): mss
+against the picture as drawn, 0 worse, 0 better, 25644 the same, so the finding holds. Its
+absolute figures moved from the original's by 9 missing fields (186 against 177, 776 complete
+states against 778; 2 incorrect in both), alike on both channels, with no reading code changed:
+run-to-run variation, examined in that folder's README. No saved-read fixtures are in the
 repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
 
 ## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
