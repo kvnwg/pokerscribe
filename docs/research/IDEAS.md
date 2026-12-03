@@ -75,6 +75,10 @@ memory claim (Kevin's no-worse bar of 29 Nov 2026).
 
 ### A2. Group-sequential gates (**Kevin**)
 
+**Adopted by Kevin on 3 Dec 2026** for case-A gates pre-registered from that day (rule 1 in
+`README.md`; the design as built is `runs/sequential/README.md`, which differs from the sketch
+below: its optional futility stop, which Kevin also chose on 3 Dec, is at z < 0, not 0.5).
+
 - **What.** A gate today sizes N from a pilot and reads z once, at the end. A group-sequential
   design reads it at 25%, 50%, 75% and 100% of N and stops as soon as z crosses a boundary set
   in advance so that the overall chance of a false pass stays what "z ≥ 2.5 once" gives

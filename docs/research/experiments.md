@@ -6493,6 +6493,43 @@ tables were in the free check's container and are not in this one.
 - Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
   training. Cost: about 1.5 container-hours more.
 
+## Capture benchmark: direct against mss (3 Dec 2026)
+
+`tools/capture_diag.py --channels direct,screen:mss --hands 6 --seed 1 --stability 1`, Linux,
+rapidocr, 12 layouts, 840 pictures per channel. Both channels: 99.30% of 25644 fields correct,
+2 incorrect, 177 missing; 778/840 complete states (92.62%). mss against the picture as drawn:
+25644 fields the same. Capture 22.4 ms median, 30.5 ms p95, 0 stale grabs; end to end 874 ms
+median (mss) against 821 ms (direct), OCR the bulk. Failures start in the reader, never capture:
+hero cards before learning 150, reader not isolated 25, layout 4. The stability figure (1417
+fields differ, mostly bets) compares a read with the hand memory against one without, so it is
+not yet a frame-stability measure. Camera arm blocked. `runs/capture_bench/2026-12-03_direct_mss/`.
+
+## Camera work consolidated: one plan, one scorer (3 Dec 2026)
+
+Kevin approved merging the two camera branches (the capture benchmark, R1 to R16, and Stage 1 of
+`CAMERA.md`). The audit came first (`runs/capture_bench/CONSOLIDATION.md`); the plan is now
+`CAPTURE_REQUIREMENTS.md` alone. Code: the simulated camera became capture channels
+(`camera:PROFILE`, normalized; `camera:PROFILE:raw`, unmodified); `tools/fieldscore.py` is the
+one scorer for screen, simulated and real images; a picture nobody read (refused by the gate,
+or no usable photo) is scored as an empty read, so every figure is over all submitted pictures;
+`camera_bench synth` sends simulated photos through the same import as iPhone photos;
+`camera_eval.py` and `camera_record.py` removed as duplicates. Nothing in `app/recognition`,
+`app/vision`, the engine or the screen capture changed.
+
+Checks, in this container: the screen-path self-test (`--layouts wireframe,green --hands 12
+--seed 1`) gives `main`'s counts exactly; the camera self-tests through the channel give the
+pre-consolidation commit's (uvc-clean and phone-nominal, 13/13 instructions on each layout,
+fields in `runs/capture_bench/2026-12-03_synthetic_stage1/`); the full Python suite 1,695
+passed, 0 skipped, 1 failed: `test_solver_keeps_to_its_time_budget` (an 80 ms budget, 1
+iteration) with the load average at 9 to 14 on 4 cores from the runs beside it; the solver is
+untouched. The direct-against-mss rerun (`runs/capture_bench/2026-12-03_direct_mss_consolidated/`): mss
+against the picture as drawn, 0 worse, 0 better, 25644 the same, so the finding holds. Its
+absolute figures moved from the original's by 9 missing fields (186 against 177, 776 complete
+states against 778; 2 incorrect in both), alike on both channels, with no reading code changed:
+the original's own commit, run in this container, gives the rerun's reads exactly, so the 9
+fields come from the machine the original ran on (that folder's README). No saved-read fixtures are in the
+repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
+
 ## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
 
 The S0-min row's "miniature training smoke test before the first paid run": the first half of
@@ -6710,6 +6747,105 @@ bounds and the unknown full-scale cost go to Kevin (the write-up's section 5).
 **Recommendation (the write-up's section 6):** keep limps off the tree for now; run the Mac
 brief; if limps go on the tree later, M rather than L (the same results at a third of the
 memory), not F as built.
+
+## Sequential gates (A2): the proposal (1 Dec 2026)
+
+Kevin approved work on A2 of `IDEAS.md` (group-sequential gates) on 1 Dec 2026, on one
+condition: any sacrifice is reported to the manager first, so that he can decide. **A proposal,
+not adopted**: no gate, rule or `CLAUDE.md` text was changed, and if adopted it applies only to
+gates pre-registered after that day. Local runs, $0. Write-up, the exact proposed wording and
+the scripts: `runs/sequential/README.md`.
+
+**The design.** A condition that today reads z once at a fixed N reads it at up to four looks,
+after 25%, 50%, 75% and 100% of a largest N 1.02 times today's (whole chunks), and passes at the
+first look where z reaches the bar: 5.35, 3.70, 2.96, 2.53 at equal looks, from Lan-DeMets
+O'Brien-Fleming spending of today's one-sided 0.621%. An option: stop and fail at look 2 or 3 if
+z < 0 (non-binding). The SE at a look comes from the deals so far, one sample per deal as today.
+Sequential: "beats by 2.5 SE", the no-worse bar (as (x + 2.0) / SE), LBR winning less (paired),
+each repeat on its own. Read once as today: no-loss conditions, BR6.
+
+**Runs.**
+
+- `design.py` (exact, normal theory): bars for 2 to 5 looks, the largest N that keeps today's
+  chance of passing (four looks: 1.011 sized for 50%, 1.013 with the futility stop), expected
+  deals, the overstatement of an edge read at a stop (1,000,000 simulated runs a row).
+- `bootstrap.py` (seed 20261201, about 4 minutes): each simulated gate draws its deals from an
+  identical-agent lab match (`six-identical-4m`, 200,000 six-max deals; `hu-identical-16m`,
+  500,000 heads-up deals; AIVAT and main), with the SE estimated at each look; today's N of
+  4,000, 10,000 and 40,000 deals; 1,360,000 gates with no edge, 480,000 with one.
+- `phase7_replay.py`: Phase 7's 30 chunks read look by look (an illustration; Phase 7 stands).
+
+**Results.**
+
+- False passes with no edge: 0.609% ± 0.007% (today's rule on the same deals 0.607%; theory
+  0.621%), at excess kurtosis up to 60 and first looks of 1,020 deals.
+- Passes at the sized edge: 49.9% to 51.5% across the 12 rows (today's rule 49.5% to 51.2%); at
+  twice it 99.3% to 99.5% (the same).
+- Deals as a share of today's N, with the futility stop: 0.74 with no edge, 0.94 at the sized
+  edge, 0.67 at twice, 0.51 at three times (exact; the bootstrap agrees to 0.01).
+- Phase 7: the gate would have stopped after 24,000 of 30,000 deals (z 3.79, bar 2.96), the
+  repeat after 16,000 (z 5.05, bar 3.70): 40,000 deals in place of 60,000, about 3.2 of 9.7
+  machine hours.
+
+**Sacrifices, for Kevin** (README, section 4): the largest N 2% above today's (plus chunk
+rounding); the last bar 2.53, not 2.50; an edge read at an early stop overstates the true edge
+(at the sized edge 1.40 times on average among passes, against 1.32 today), so a bias-adjusted
+edge is reported beside it; the futility option costs 0.1 point of chance at the sized edge and
+its stop is final; no-loss conditions and BR6 don't shrink; side figures get fewer deals; the
+jobs need a stop rule (1 to 2 days, $0).
+
+**Tests**: `app/tests/test_sequential.py` (gsDesign's and Jennison and Turnbull's published
+bars and constants, a brute-force simulation, non-binding futility, the median-unbiased edge).
+
+## Sequential gates (A2): adopted, and case A beside case B (3 Dec 2026)
+
+Kevin adopted A2 on 3 Dec 2026 (relayed by Manager Fred), with the eight sacrifices of
+`runs/sequential/README.md`, section 4. **Prospective only**: it applies to gates on fixed files
+(case A) pre-registered on or after 3 Dec 2026. No gate pre-registered before that day, running
+or read, and no completed experiment is reinterpreted: Phase 7's gate and every other past
+result stand as read. $0.
+
+**Applied** (section 5's wording, with the changes listed there):
+
+- Rule 1 in `README.md` gains the group-sequential paragraph, and `CLAUDE.md` a ground rule after
+  the no-worse bar's.
+- ROADMAP 2.1 ("one look" becomes up to four looks for case A), 2.11 (looks over runs, not
+  deals), section 3's note on its case-A rows, and A2's lines in sections 4.5, 10 and 13;
+  `IDEAS.md`'s A2 status; `EVALUATION.md` sections 6 and 9.
+- Changes from the proposed text: the date; "on or after" 3 Dec 2026; the exploiter condition
+  named among the conditions read once (rule 1's text changed on 2 Dec, and that condition is a
+  1.96 tolerance bound, not a 2.5 SE test); the prospective clause in full; the case-A and case-B
+  rule below.
+- The futility stop, Kevin's decision (3 Dec 2026), prospective like the rest: a
+  pre-registration may add a stop and fail at looks 2 and 3 if z < 0. It is non-binding, so the
+  bars stay 5.35, 3.70, 2.96 and 2.53 and the false pass stays 0.62%. Its cost: about 0.1 point
+  of chance of passing at the sized edge (exactly 50.42% to 50.36% at the largest N of 1.02), and
+  a gate with no edge plays 0.74 of the fixed N in expectation instead of 1.02. Case A only.
+  `tools/sequential.py` gains `futility_bars`, `decide` (one look's verdict) and `--futility`.
+
+**Case A beside case B** (Kevin's condition; `runs/sequential/README.md`, section 7). A2's looks
+are over evaluation deals in gates comparing fixed files; `EVALUATION.md`'s are over training
+runs. In a case-B comparison each run is read on a fixed number of deals, with no early stop over
+deals, and early stopping happens only across runs, at `EVALUATION.md`'s calibrated levels. Using
+both at once needs the combined error rate calibrated by simulation first.
+
+**The check** (`runs/sequential/compat.py`, output `compat.md`, about 20 s):
+
+- The case-B levels, recomputed with `calibrate.py`'s own functions: 0.0107 a look (recorded
+  0.0105 and 0.0107) and 0.0154 with the guard (recorded 0.0153). Under `calibrate.py`'s model,
+  every run on a fixed number of deals, they depend only on α, the looks and the bank's size, and
+  the rule keeps that model. Nothing in `runs/s0/evaluation/` uses `tools/sequential.py`.
+- Stacked uncorrected, on the blueprint arena (σ_E 0.29 a run, margin 1 bb/100, σ_T 0.21 and
+  1.0, ρ 0 and 0.5, 200,000 draws a row): the PASS rule's false PASS is 2.48 to 2.51% with every
+  run on the fixed deals and 2.55 to 2.76% with A2's looks inside the candidate runs, on the same
+  draws; the full procedure's, 1.29 to 2.49% against 1.45 to 2.75%. At σ_T 0.21 the stacked
+  reading used 1.016 of the fixed deals: no saving either.
+
+**Tests**: `app/tests/test_sequential.py` 19 passed (six new for the futility stop: its bars,
+`decide` against the exact chances on 100,000 walks, the stated cost, the stage-wise chance
+uniform with futility stops, the look table); the full suite as `python.yml` runs it (its
+packages, PyTorch CPU and the Rust programs built, Python 3.13), on this branch with the futility
+stop and main merged up to #153: 1,681 passed, none skipped, none failed, in 18 minutes.
 
 ## Research notes (paraphrased, with sources)
 

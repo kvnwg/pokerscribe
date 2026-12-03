@@ -35,8 +35,11 @@ Kevin updates the status table when each happens. Until then, sessions may build
 authorized activities offline, as set out below.
 
 Kevin calls the approved testing environment the **GGPoker Testing Hub** (3 Dec 2026). The
-engineering plan that works within this record is `CAMERA.md`; its restricted parts are listed
-there (R-a to R-d).
+engineering plan that works within this record is `CAPTURE_REQUIREMENTS.md` (the one camera
+plan since 3 Dec 2026; `CAMERA.md` points there); its restricted parts are listed in its
+section 2 (R-a to R-d). Environment identity can't be established from pixels: a live session
+with an operator profile also needs Kevin's written per-session attestation, kept in the local
+sandbox profile (its section 11), never in the repository.
 
 ## Authorized activities
 

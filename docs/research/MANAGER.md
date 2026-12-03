@@ -78,16 +78,25 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - **Kevin's decisions, 3 Dec:**
   - #94 (sequential gates) adopted, prospectively, compatible with EVALUATION.md: deal-level
     looks for fixed files (case A), run-level looks for training methods (case B), not stacked
-    uncorrected.
+    uncorrected. Applied in rule 1, `CLAUDE.md` and ROADMAP 2.1, with the optional non-binding
+    futility stop (z < 0 at looks 2 and 3; Kevin, 3 Dec). Merged 3 Dec (#94).
   - #119: the latency tools kept, the 10 s gate removed for research; speed is reported for
-    every major version.
+    every major version. Merged 3 Dec (#119).
   - #117 closed: rule 4 stays, and AUTHORIZATION.md is built on it.
+  - Limps: full limp support stays off for the next major training run (#153 merged). Not a
+    finding that limps have no value (#153 confounds benefit with a bigger tree's
+    undertraining). Limps - 2 (session_01UoYu8qRX5Qi8RUvzKfYLGV, `claude/limps-approx`, $0)
+    researches cheap approximate limp handling; every comparison reports overall, limped and
+    unlimped hands, weak opponents, exploiters, training-seed variance, memory, CPU-hours and
+    strength per dollar, under EVALUATION.md. No permanent decision before MAC_LIMPS.md runs.
   - Priorities: strength, strength per dollar, statistical reliability, resistance to
     exploitation, computational efficiency, simplicity.
-  - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated by the Camera - 1
-    worker; `CAMERA.md` becomes a pointer.
+  - Camera: one plan, `CAPTURE_REQUIREMENTS.md` (R1 to R16), consolidated in #155 (merged);
+    `CAMERA.md` is a pointer. Next: simulator blur and S3 (#156, Camera - 1); the first iPhone
+    run waits on Kevin's Mac and phone.
   - Pruning: the question is whether to prune at all (none, plain or IW, judged on measured
-    savings); the Phase 8b worker owns it.
+    savings); the Phase 8b worker owns it. Readings in #154 (merged): at -3M and a 1,024M-length
+    run, about 2% saved; IW at a higher line is the live option; AUDIT.md to follow.
   - Statistics: EVALUATION.md is proposed (#151), and the lab reference bank E1 is running
     (S0 - 2).
 - **Waiting on Kevin:** GTO Wizard Benchmark parked. Remind him Thursday

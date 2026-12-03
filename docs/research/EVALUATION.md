@@ -377,10 +377,21 @@ For every case-B comparison, written in its pre-registration before any candidat
   is calibrated by simulation so the overall false PASS is α. Under the null the pooled t
   doesn't depend on the variances, so one calibration serves every metric: 0.0107 a look for
   α = 0.025 with a bank of 5 (0.0153 with the guard).
-  - This is the training-run analogue of A2 (#94, pending with Kevin). A2's looks are over
-    deals within a fixed-file gate (case A) and don't conflict with these.
-  - If Kevin adopts A2, a case-A gate inside a case-B comparison uses A2's looks; the case-B
-    looks are separate.
+  - **Beside A2** (group-sequential reading, adopted by Kevin on 3 Dec 2026: rule 1 in
+    `README.md`, `runs/sequential/README.md`). A2's looks are over evaluation deals in a gate
+    comparing fixed files (case A). These looks are over training runs (case B).
+  - They are not stacked uncorrected. In a case-B comparison each run is read on a fixed
+    number of deals, set in the pre-registration, with no early stop over deals; early stopping
+    happens only across runs, at the levels calibrated here.
+  - The levels assume exactly that: `calibrate.py` gives each run's evaluation error a fixed sd.
+    Recomputed with its own functions after A2's adoption, they stand: 0.0107 a look, 0.0154
+    with the guard (`runs/sequential/compat.md`, part 1).
+  - Read with A2's looks inside the candidate runs, the same procedure no longer holds its
+    level: on the blueprint arena its false PASS rose from 2.5% to 2.55 to 2.76% on the same
+    draws (`compat.md`, part 2). So anyone who later wants both at once calibrates the
+    combined error rate by simulation first, in the pre-registration.
+  - A2's z bars apply only to case-A gates. The case-A gates that a case-B PASS leads to ("No
+    winner's curse", below) are separate gates on fixed files and may use them.
 - **No winner's curse.** A configuration that PASSes is quoted at its full-gate figure on the
   file it produced (case A), never at the screen's estimate.
 - **The repeat** in case B is the training replication itself. The bank's and candidates' runs
@@ -567,7 +578,8 @@ luck. So:
   LBR6-wide-T read in the three-look procedure against the bank with their ν, instead of one
   reference run.
 - **Fixed-file promotions** (S1b's gates, search): unchanged. Case A, 2.5 SE, repeat on fresh
-  seeds.
+  seeds; from 3 Dec 2026 at A2's looks over deals where the pre-registration fixes them (rule 1),
+  never inside a case-B comparison (section 6).
 
 ## 10. Literature, checked
 
