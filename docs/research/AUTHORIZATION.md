@@ -217,6 +217,44 @@ Permanent operating restrictions (hold regardless of any verification or authori
 Proceeds now, needs no authorization: all offline and synthetic engineering (see "Which
 activities the manager can support").
 
+## The finite verification list (Kevin asked, 3 Dec 2026)
+
+The complete and closed set of what makes the record operative. No item outside this list is
+required; no new item is added unless it addresses a genuinely new, named issue. Each is a
+property of GGPoker's systems or environment, not a judgment about the project owner.
+
+**Verification requirements (satisfy these and the live-capture blocker lifts, within the
+permanent restrictions below):**
+
+| # | What must be verified | Why it is outstanding | Evidence that satisfies it | Can this session verify it independently? | Does satisfying it remove the blocker? |
+| --- | --- | --- | --- | --- | --- |
+| V1 | ggpoker.ca is the genuine GGPoker (NSUS) domain, and the correspondence genuinely came from it. | — | **SATISFIED 3 Dec 2026.** SPF/DKIM/DMARC pass on help@ggpoker.ca; iGaming Ontario regulator lists NSUS Limited operating ggpoker.ca. | Yes (did so). | Partly: it was a precondition, now met. V2 and V3 remain. |
+| V2 | System-owner execution approval, as RA-2026-001 §9/§3 require of themselves: a representative with documented authority over GGPoker's systems has approved execution of this testing on those systems. | The authorization document conditions its own executability on this; a support-ticket reply is not that approval. | Confirmation visible through a GGPoker-controlled surface Kevin signs into (the approved scope shown inside his account / Testing Hub portal), or a further email from the system owner that passes authentication and references the execution approval. Kevin records what and when. | Partly: this session can check email authentication of any further message; it cannot sign into Kevin's account. | Necessary, not alone sufficient. V2 + V3 together lift the blocker. |
+| V3 | The Testing Hub is non-public and no real-money third-party opponents are in the hands PokerScribe would read (play money, bots, or operator-staffed test seats on a closed environment). | Provisioning moved Kevin's existing real account to "Tester" rather than describing a separate closed environment, so whether reads occur against real-money public-pool opponents is unanswered. This is the item that decides whether permanent restriction P3 applies. | GGPoker's description of the hub's nature (closed test tables; opponents are bots / staff / the tester; no real-money third-party wagering), corroborated by the hub's own screens, plus Kevin's per-session attestation of which environment a capture came from. | No: this session cannot see the hub. Kevin records it; the hub's own labels corroborate. | Yes, for the closed-sandbox path. If it cannot be confirmed closed, P3 holds and live reads do not proceed. |
+
+**Completion point:** V2 and V3 both confirmed (V1 already done). At that point the record flips
+to operative for the Testing Hub only.
+
+**Permanent operating restrictions (hold regardless of any verification; these are the project's
+and the manager's own, not GGPoker conditions, and satisfying V1-V3 does not change them):**
+
+| # | Restriction | Source |
+| --- | --- | --- |
+| P1 | No input automation or auto-play. PokerScribe reads and advises only; `app/interact/` keeps no pointer or keyboard backend. | Rule 4; manager restriction. |
+| P2 | Nothing built into the tool to hide, disguise or evade detection, and no anti-detection tuning. It runs as it is; GGPoker measures detection. | Rule 4; manager restriction. |
+| P3 | No running the engine against hands where real-money third-party opponents' money is at stake. Sandbox only. This holds even with full authorization; it is the manager's own line, owned as such. | Manager restriction (and rule 4's no-public-real-money). |
+| P4 | Testing Hub measurements are not committed to this public repository; summaries go through the designated reporting process. | Project governance. |
+
+**What unlocks when V2 + V3 are satisfied (and the hub is confirmed closed per V3):** inside the
+Testing Hub only, live capture (camera / HDMI / UVC) of its test tables, OCR on those captures,
+running and measuring the decision engine on them, and letting GGPoker measure detection. Routine
+implementation choices within that scope need no further approval.
+
+**What stays restricted regardless:** everything under P1-P4. In particular, if V3 resolves as
+"real-money third-party opponents are in the pot," that is outside what the manager will support,
+authorization notwithstanding; it is a separate decision for Kevin and not engineering this
+session carries out.
+
 ## Original correspondence (verbatim)
 
 Both emails as Kevin pasted them on 3 Dec 2026, unedited. Kevin gave the titles (in the
