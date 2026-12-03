@@ -1,0 +1,28 @@
+base (blueprint:$SP/lab/S/strategy-64000000.bps): class A 11286 hands, mean -0.34 bb a hand
+    fold              70.4%   mean   -0.20 bb
+    check             15.7%   mean   +0.55 bb
+    call               5.8%   mean   -2.97 bb
+    raise to < 5       4.9%   mean   +0.58 bb
+    raise to 12+       2.7%   mean   -4.49 bb
+    raise to 5 to 8    0.3%   mean   -3.52 bb
+    raise to 8 to 12   0.2%   mean   -5.49 bb
+other (blueprint:$SP/lab/M/strategy-45000000.bps): class A 11286 hands, mean -0.53 bb a hand
+    fold              66.2%   mean   -0.18 bb
+    check             14.1%   mean   +1.02 bb
+    call               8.1%   mean   -2.96 bb
+    raise to < 5       7.2%   mean   -0.61 bb
+    raise to 12+       3.7%   mean   -5.92 bb
+    raise to 8 to 12   0.7%   mean   -6.56 bb
+base's first move -> other's (class A), the most common: hands, other minus base in bb a hand, and in bb/100 over all hands (raw, no replays: noisy)
+    fold             -> fold               7245    +0.00    +0.00
+    check            -> check              1538    +0.56    +4.33
+    fold             -> call                488    -3.84    -9.37
+    call             -> call                302    +1.23    +1.85
+    raise to < 5     -> raise to < 5        294    -2.66    -3.91
+    check            -> raise to < 5        178    +1.00    +0.89
+    raise to 12+     -> raise to 12+        150    +0.00    +0.00
+    call             -> raise to < 5        147    +0.55    +0.40
+    call             -> fold                140   +10.25    +7.17
+    fold             -> raise to < 5        124    -4.27    -2.65
+    raise to < 5     -> raise to 12+        105    +4.29    +2.25
+    raise to < 5     -> call                 81    -7.73    -3.13

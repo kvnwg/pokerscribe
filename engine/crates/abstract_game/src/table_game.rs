@@ -16,7 +16,9 @@ use nlhe::{Action as Play, Card, Chips, HandRanker, Rake, State, Street, MAX_PLA
 
 use crate::bucket::Bucketer;
 use crate::ranker::EvalRanker;
-use crate::table::{count_table, table_root_with_ante, Offers, TableMenus, TableSize};
+use crate::table::{
+    count_table, start_key, table_root_with_ante, Line, Offers, StartKey, TableMenus, TableSize,
+};
 
 /// Flag in an edge's target: the action ends the hand.
 const END: u32 = 1 << 31;
@@ -95,18 +97,25 @@ impl TableTree {
     pub fn build_raked(root: &State, menus: &impl Offers, rake: &Rake) -> TableTree {
         let mut tree = TableTree::default();
         let mut known = HashMap::new();
+        let mut merged = HashMap::new();
         if !root.is_terminal() {
-            tree.grow(root, menus, rake, &mut known);
+            tree.grow(root, menus, rake, &mut known, Line::default(), &mut merged);
         }
         tree
     }
 
+    /// Builds the tree below `state`. With [`crate::Limp::Merged`], `merged` holds the first
+    /// decision point of each limp line's flop start built so far, and a limp line reaching
+    /// the same start again leads there (the tree is then a graph, numbered depth first
+    /// along the first line to reach each node).
     fn grow(
         &mut self,
         state: &State,
         menus: &impl Offers,
         rake: &Rake,
         known: &mut HashMap<Ending, u32>,
+        line: Line,
+        merged: &mut HashMap<StartKey, u32>,
     ) -> u32 {
         let Some(player) = state.current_player() else {
             let n = state.num_players();
@@ -144,11 +153,25 @@ impl TableTree {
                 .iter()
                 .map(|&action| TableEdge { action, target: 0 }),
         );
+        let merge = menus.merges_limp_lines();
         for (i, &action) in actions.iter().enumerate() {
             let mut next = state.clone();
             next.apply(action)
                 .expect("the menus only offer legal actions");
-            self.edges[first + i].target = self.grow(&next, menus, rake, known);
+            let next_line = line.after(state, action);
+            self.edges[first + i].target = if merge && Line::merges_at(next_line, state, &next) {
+                let key = start_key(&next);
+                match merged.get(&key) {
+                    Some(&shared) => shared,
+                    None => {
+                        let fresh = self.grow(&next, menus, rake, known, next_line, merged);
+                        merged.insert(key, fresh);
+                        fresh
+                    }
+                }
+            } else {
+                self.grow(&next, menus, rake, known, next_line, merged)
+            };
         }
         id
     }

@@ -1,0 +1,99 @@
+{
+ "args": {
+  "other": "blueprint:$SP/lab/S/strategy-64000000-b.bps",
+  "base": "blueprint:$SP/lab/S/strategy-64000000.bps",
+  "tables": "lags",
+  "hands": 20004,
+  "seed": 1301701,
+  "twin": "fold",
+  "jobs": 4,
+  "out": "$SP/lab/eval/e1s/Si-fold-lags.json",
+  "no_own_limp": true
+ },
+ "tables": {
+  "lags": {
+   "seed": 1301705,
+   "hands": 20004,
+   "replayed": 0,
+   "seconds": 12.50678014755249,
+   "replayed6": [
+    0.0,
+    0.0
+   ],
+   "raw": [
+    0.0,
+    0.0
+   ],
+   "classes": {
+    "A": {
+     "hands": 2343,
+     "share": 0.11712657468506299,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "B": {
+     "hands": 17661,
+     "share": 0.8828734253149371,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A1": {
+     "hands": 2187,
+     "share": 0.10932813437312537,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A2": {
+     "hands": 148,
+     "share": 0.007398520295940812,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    },
+    "A3+": {
+     "hands": 8,
+     "share": 0.0003999200159968006,
+     "contribution": 0.0,
+     "se": 0.0,
+     "per_class_hand": 0.0
+    }
+   },
+   "own_limps": {
+    "base": 0,
+    "other": 0
+   },
+   "hand_over": 0
+  }
+ },
+ "pooled": {
+  "replayed6": [
+   0.0,
+   0.0
+  ],
+  "classes": {
+   "A": [
+    0.0,
+    0.0
+   ],
+   "B": [
+    0.0,
+    0.0
+   ],
+   "A1": [
+    0.0,
+    0.0
+   ],
+   "A2": [
+    0.0,
+    0.0
+   ],
+   "A3+": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
