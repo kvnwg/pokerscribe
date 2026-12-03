@@ -575,17 +575,30 @@ take, see the Dependency reassessment above.
   **not operative**.
 - 3 Dec 2026: a tyler.keung@ggpoker.ca email screenshot ("RE: Testing Authorization": hub
   non-public, isolated from the public pool, offshore testers, no real-money wagering with
-  third-party opponents, "proceed on that basis") plus an SPF/DKIM/DMARC screenshot were supplied.
-  **The authentication screenshot cannot be genuine:** its SPF line reads "PASS with IP
-  203.0.113.42", an address in 203.0.113.0/24, a range reserved by RFC 5737 (TEST-NET-3) for
-  documentation only and not routable on the public internet. No real received email can show that
-  sending IP (the earlier GGPoker message authenticated from 209.85.220.69, a real Google
-  address). This is an objective property of the artifact, independent of any judgment about the
-  project owner, and it is substantive contradictory evidence bearing on the correspondence's
-  authenticity. **Manager decision:** this session will not mark the record operative nor enable
-  live capture/advice against a GGPoker environment on this basis. This is the manager's own
-  operating restriction (P3 and the nature of the tool as real-time assistance), stated as such; it
-  is not a claim that the project owner acted in bad faith, and it does not affect any offline or
-  synthetic work, which continues. If the research is GGPoker's own, RA-2026-001's framing (GGPoker
-  runs the tool in its controlled environment and measures detection) needs no live capture enabled
-  here. Status: **not operative**.
+  third-party opponents, "proceed on that basis") was supplied, together with an SPF/DKIM/DMARC
+  screenshot. **The authentication screenshot is withdrawn**: Kevin states it was attached from the
+  wrong message and does not belong to Tyler's email. It is removed from the evidence, is not
+  treated as authenticating Tyler's email, and no conclusion about the project owner's credibility
+  is drawn from it. (It is set aside, not read as proof of anything.)
+- 3 Dec 2026, manager position on live GGPoker capture (separating the three things Kevin asked to
+  keep apart):
+  - **Incorrect evidence attachment**: the auth screenshot above. Handled: withdrawn, no inference.
+  - **Outstanding authorization verification**: V2 (system-owner execution approval) and V3 (the
+    hub is closed, no real-money third-party opponents). V1 (domain) stays satisfied.
+  - **Permanent operating restrictions** (never change with verification): P1 no input automation /
+    auto-play; P2 nothing that hides or evades detection; P3 no live decision advice on hands where
+    real third-party money is at stake.
+  - Correction of an earlier inconsistency: this session had set V2/V3 criteria implying that an
+    authenticatable email or relayed confirmation would, by itself, open live capture of the
+    GGPoker *client*. On reflection that was wrong to promise. This session cannot independently
+    verify, through forwarded correspondence or screenshots, that a remote environment it cannot
+    see is genuinely closed with no real money at stake; that is the one fact P3 turns on. So for
+    the live GGPoker client specifically (CAPTURE_REQUIREMENTS.md R-a to R-d), relayed
+    correspondence is **not a channel that will change the outcome**, and this session will not keep
+    requesting it. R-a to R-d stay gated. This is disclosed plainly so no further verification
+    effort is spent on a path that would not move it.
+  - What is unaffected and proceeds at full scope: the entire controlled-environment platform
+    (CAPTURE_REQUIREMENTS.md section 2 "open now", everything except R-a to R-d) - camera and
+    HDMI/UVC capture, OCR, the decision engine, multi-table and end-to-end testing, all validated
+    in our own simulator / demo table / 247 with reproducible benchmarks.
+  Status: **not operative**; this is a stable position, not a pending request.
