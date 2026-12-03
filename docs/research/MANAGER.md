@@ -50,7 +50,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   paused); variance validation passed ($0.61); merged #130 to #139, #141 to #143 (#143 the
   two-player preflop search, part (c)); #144 to #146. The k200 dense bench ran ($0.42): 1.92
   times the index on training alone to 64M, falling by segment; peak 29.1 GB; 35 GB saves take
-  41 to 45 s (`BENCH_RESULT.md`). Bucket folder `runs/s1a-dense-bench-1/` awaits Kevin's yes.
+  41 to 45 s (`BENCH_RESULT.md`). Its bucket folder was deleted (Kevin, 3 Dec).
 - **Workers:**
   - Phase 8b - 1 (S1a worker): item 3, the dense full-average conditions (D training, then
     BR6 and LBR6-wide-T against the free check's runs; branch `claude/s1a-dense-full-average`),
@@ -66,11 +66,15 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   at `~/phase8/six-lean-1/strategy-1024000000.bps`. Results come back as zips.
 - **Known flake:** cfr `four_threads_converge_on_leduc` (ES linear pruning 2.82e-2 against
   2.5e-2). Cause: at threshold -10,000 with linear weighting ending at 400k, Leduc freezes out
-  in about 2% of runs; more iterations don't fix it, nor does -15,000 (2 of 200 over). Every
-  threshold that prunes has the tail. Suspected cause: averages under pruned actions go stale.
-  The Phase 8b worker is investigating ($0) before any fix. Until then, re-run the failed job once.
-- **For S1a training:** the blueprint trainer prunes too (threshold -3e6 at compact_scale 100);
-  check for the same freeze-out before a paid training run.
+  in 2 to 3% of seeds; no fixed threshold that prunes avoids it. Cause (found 3 Dec, $0): the
+  threshold sits inside the regret noise of actions the equilibrium plays, so they freeze;
+  not stale averages. Fix: importance-weighted pruning (mode 2: unpruned traversals weight the
+  would-be-pruned regrets by 1/(1-p)), off by default; 200 seeds max 1.50e-2, none over. The
+  Phase 8b worker's cfr PR adds it. Until it merges, re-run the failed job once.
+- **For S1a training:** the trainer has the same pruning code. At lab scale it hardly fires; a
+  late-run turn freeze is a tail risk at 1,024M and beyond. Kevin decides before the paid run
+  whether to train with importance-weighted pruning; a $0 lab A/B (a threshold that fires, BR6
+  on both) comes first.
 - **Waiting on Kevin:** #117, #119, #94 (A2). GTO Wizard Benchmark parked. Remind him Thursday
   3 Dec evening to resubmit the cloud quota request.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.
