@@ -342,3 +342,60 @@ opponent group, or is unknown (an unknown cost counts as over the line).
 51.7% of hands; G(L) +1.15 ± 2.88 (upper bound +6.78), G(M) -1.44 ± 2.75 (+3.95), G(F)
 +2.21 ± 2.56 (+7.23); the totals against S there are L -5.68 ± 2.97, M -8.95 ± 3.17,
 F -11.53 ± 2.91. No tree gains at fish247 within the noise, and none can be shown not to.
+
+## 6. Recommendation, ranked
+
+RANKED
+
+## 7. The Mac: Mark 3 against S at full scale
+
+`MAC_LIMPS.md`: plain Terminal commands for Kevin, about 2 hours of the Mac (1.5 to 3; 10 to
+15 minutes in the window, the rest one background command that can stop and run again), no
+cloud, under 2 GB of new disk. It builds the k10 tables, trains a fresh S (the same spec, seed
+and iterations; 4 threads, so not the lab's bytes), and plays it against Mark 3 at the seven
+training tables, original and twin, 6,000 hands a table, seeds 1,301,761 to 1,301,767. Every
+step ran here first on a full-size Mark 3 stand-in under an 8 GiB cap (the brief's last
+section; `limp_alternatives/dryrun/`).
+
+What it measures: G(Mark 3 over S), how much more Mark 3 gains over the lab S in hands where a
+bot limped before it than in the same deals with the limp folded. Mark 3 has today's tree, so
+it reads every limp as the open, as S does. Nothing at $0 can train a full-limp tree at full
+scale, so the Mac can't measure G(L) there; it answers the question next to it: does Mark 3's
+far longer training (1,024M iterations at k200, against 64M at k10) make the misread cost less
+than it does at lab scale?
+
+- **G(Mark 3 over S) near 0** (within 2 SE): Mark 3 handles limps no better than S, relative to
+  the rest of its play. The misread's cost at full scale is then S's, and the lab's G(L) is the
+  only estimate of what full support would add; it says nothing is lost at lab scale, with the
+  bounds of section 5.
+- **G(Mark 3 over S) clearly positive**: full-scale training already improves the limped pots on
+  today's tree, beyond what it improves elsewhere; reading limps as opens costs less at full
+  scale, and paying for full support is worth even less than the lab says.
+- **G(Mark 3 over S) clearly negative**: Mark 3's gain over S is smaller in limped pots than in the
+  same deals without the limp: its extra training doesn't reach those spots, the misread costs
+  relatively more at full scale, and the case for testing a limp tree at full scale (M first,
+  the cheapest that keeps every limp) is stronger.
+
+As pre-registered, the original reading was "at or above G(L), Mark 3 already gets what full
+support gets"; with G(L) negative, that reading holds trivially and the three cases above are
+the useful ones.
+
+## 8. Files
+
+- `limp_alternatives/`: the scripts. `limp_tables.py` (E1: the tagged, paired comparison, the
+  twin tables, `--no-own-limp`), `analyze.py` (G and the decision rules), `g_diff.py`
+  (G(Y) - G(X) paired by hand), `coverage.py`, `first_moves.py`, `e2.py` (LBR6's paired
+  difference), `arena.py` (E3), `mac_limps.py` (the Mac's run, its dry run here).
+- `limp_alternatives/results/`: every figure above, as run. `e1/`, `e1r/` (the repeat), `e1i/`
+  (extra (d)), `e1s/` (extra (e)): each run's summary (the run's JSON without its per-hand
+  records, which are 2 to 12 MB a run and stay out of the repository) and its printed output;
+  `G_*.json` (`analyze.py`), `gdiff_*.json` (`g_diff.py`), `coverage_*.json`, `first_moves_*.json`,
+  `e2/` (LBR6's reports and deal rows) and `e2.json`, `e3/arena.json`, `train.jsonl` (the four
+  trainings), `steps.jsonl` (every step's start), `p_leaf.out` (arm P's stopped leaf build), and
+  `drivers/` (the shell and Python drivers that ran it all, this container's scratch path written
+  as `$SP`).
+- `limp_alternatives/dryrun/`: the Mac dry run's records.
+- The prototypes `abstract_game::Limp::Limited` and `Limp::Merged` (off by default) and
+  `examples/limp_merge_sizes.rs`: section 1's sizes.
+- `docs/research/experiments.md`: the pre-registration, its addendum, the extras, and the
+  results entry.
