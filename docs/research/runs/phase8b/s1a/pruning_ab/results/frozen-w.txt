@@ -1,0 +1,4 @@
+iterations 64000000 threshold -300000 importance_weighted true set weight >= 1000
+street 0: prunable pairs 3741501 | below the threshold 1219 (0.033%) | of them played at 1% or more 0 | average weight: below and played 0.0000e0, below 3.0167e4, all prunable pairs 3.0400e9
+street 1: prunable pairs 2048752 | below the threshold 4625 (0.226%) | of them played at 1% or more 25 | average weight: below and played 1.8063e4, below 7.3057e4, all prunable pairs 1.3786e9
+street 2: prunable pairs 3749837 | below the threshold 16034 (0.428%) | of them played at 1% or more 379 | average weight: below and played 1.7724e5, below 2.8010e5, all prunable pairs 2.2476e9

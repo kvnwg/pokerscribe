@@ -7,7 +7,7 @@
 //! stack and the button is seat 0, as in the arena: seat 1 is the small blind, seat 2 the big
 //! blind, then UTG, HJ and CO at six players.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use nlhe::{Action, Chips, Config, ConfigError, State, Street, MAX_PLAYERS};
 
@@ -24,6 +24,80 @@ pub enum Limp {
     SmallBlind,
     /// Anyone may limp, and limp behind a limper.
     Everyone,
+    /// Only the seats in `seats` (a bit per seat, button 0) may limp, and only while fewer
+    /// than `most` players have limped in the hand (the small blind's complete counts as a
+    /// limp). A prototype of the restricted limp trees, for their size and lab training
+    /// (`docs/research/runs/phase8b/s1a/LIMP_ALTERNATIVES.md`): `most: 1` lets only the first
+    /// player in limp (nobody limps behind), `seats` with the button's and the small blind's
+    /// bits only lets those two.
+    Limited { seats: u8, most: u8 },
+    /// Anyone may limp, as [`Limp::Everyone`], and after the flop every preflop line with a
+    /// limp the small-blind rule doesn't allow shares one postflop tree per state the flop
+    /// starts in (who is in and what each seat has put in): those lines' order before the
+    /// flop is forgotten (imperfect recall); lines without such a limp keep their own trees,
+    /// as in [`Limp::SmallBlind`]'s game. A prototype (LIMP_ALTERNATIVES.md): the tree is a
+    /// graph whose limp lines meet at the flop, built by [`crate::TableTree`] and counted by
+    /// [`count_table`] the same way.
+    Merged,
+}
+
+impl Limp {
+    /// Whether `seat`, to act before the flop with nobody having raised, may limp.
+    pub fn allows(&self, state: &State, seat: usize) -> bool {
+        match *self {
+            Limp::Nobody => false,
+            Limp::SmallBlind => seat == state.small_blind_seat(),
+            Limp::Everyone => true,
+            Limp::Limited { seats, most } => {
+                seats >> seat & 1 == 1 && limpers(state) < most as usize
+            }
+            Limp::Merged => true,
+        }
+    }
+}
+
+/// Where a preflop line stands for [`Limp::Merged`]: whether it has a limp the small-blind
+/// rule doesn't allow, and whether anyone has raised.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Line {
+    pub limp: bool,
+    pub raised: bool,
+}
+
+impl Line {
+    /// The line after `action` at `state`.
+    pub fn after(self, state: &State, action: Action) -> Line {
+        if state.street() != Street::Preflop {
+            return self;
+        }
+        let seat = state.current_player();
+        Line {
+            limp: self.limp
+                || (!self.raised
+                    && action == Action::Call
+                    && seat.is_some_and(|s| s != state.small_blind_seat())),
+            raised: self.raised || matches!(action, Action::RaiseTo(_)),
+        }
+    }
+
+    /// Whether going from `state` to `next` (by `next_line`'s action) starts the flop of a
+    /// limp line that [`Limp::Merged`] shares.
+    pub fn merges_at(next_line: Line, state: &State, next: &State) -> bool {
+        next_line.limp
+            && state.street() == Street::Preflop
+            && next.street() == Street::Flop
+            && next.current_player().is_some()
+    }
+}
+
+/// Players who have limped so far in an unopened pot before the flop (called the big blind,
+/// the small blind's complete included; the big blind itself is not counted).
+pub fn limpers(state: &State) -> usize {
+    let big_blind = state.big_blind_seat();
+    let max_bet = state.max_bet();
+    (0..state.num_players())
+        .filter(|&i| i != big_blind && !state.is_folded(i) && state.bets()[i] == max_bet)
+        .count()
 }
 
 /// The bet sizes of a table game. Lists are `[street][raises]` as in [`Menus::streets`]:
@@ -248,11 +322,7 @@ impl TableMenus {
         };
         // Before the flop with no raise yet, a call is a limp.
         let unopened = street == Street::Preflop && raises == 0;
-        let may_limp = match self.limp {
-            Limp::Nobody => false,
-            Limp::SmallBlind => seat == state.small_blind_seat(),
-            Limp::Everyone => true,
-        };
+        let may_limp = unopened && self.limp.allows(state, seat);
         offer(state, sizes, !unopened || may_limp, out);
     }
 }
@@ -261,6 +331,11 @@ impl TableMenus {
 /// [`TableMenus`].
 pub trait Offers {
     fn offer(&self, state: &State, out: &mut Vec<Action>);
+
+    /// Whether limp lines share their postflop trees ([`Limp::Merged`]).
+    fn merges_limp_lines(&self) -> bool {
+        false
+    }
 }
 
 impl Offers for Menus {
@@ -272,6 +347,10 @@ impl Offers for Menus {
 impl Offers for TableMenus {
     fn offer(&self, state: &State, out: &mut Vec<Action>) {
         self.actions(state, out)
+    }
+
+    fn merges_limp_lines(&self) -> bool {
+        self.limp == Limp::Merged
     }
 }
 
@@ -350,9 +429,9 @@ impl TableSize {
 
 /// What a street's betting depends on at its start: the street, who folded, and what each
 /// seat has put in (the stacks follow, since every seat starts with the same stack).
-type StartKey = (u8, u8, [Chips; MAX_PLAYERS]);
+pub(crate) type StartKey = (u8, u8, [Chips; MAX_PLAYERS]);
 
-fn start_key(state: &State) -> StartKey {
+pub(crate) fn start_key(state: &State) -> StartKey {
     let mut committed = [0; MAX_PLAYERS];
     let n = state.num_players();
     committed[..n].copy_from_slice(&state.committed()[..n]);
@@ -372,8 +451,10 @@ pub fn count_table(root: &State, menus: &impl Offers) -> TableSize {
         menus,
         memo: HashMap::new(),
         actions: Vec::new(),
+        merge: menus.merges_limp_lines(),
+        merged: HashSet::new(),
     };
-    let size = counter.walk(root);
+    let size = counter.walk(root, Line::default());
     let mut out = size;
     out.starts = [[0; MAX_PLAYERS + 1]; 4];
     out.starts[0][in_hand(root)] = 1;
@@ -388,10 +469,13 @@ struct Counter<'a, M: Offers> {
     menus: &'a M,
     memo: HashMap<StartKey, TableSize>,
     actions: Vec<Vec<Action>>,
+    /// [`Limp::Merged`]: the flop starts of limp lines already counted.
+    merge: bool,
+    merged: HashSet<StartKey>,
 }
 
 impl<M: Offers> Counter<'_, M> {
-    fn walk(&mut self, state: &State) -> TableSize {
+    fn walk(&mut self, state: &State, line: Line) -> TableSize {
         if state.is_terminal() {
             let folded = in_hand(state) == 1;
             return TableSize {
@@ -419,18 +503,27 @@ impl<M: Offers> Counter<'_, M> {
             let mut next = state.clone();
             next.apply(action)
                 .expect("the menus only offer legal actions");
+            let next_line = line.after(state, action);
             let below = if !next.is_terminal() && next.street().index() != street {
                 let key = start_key(&next);
-                match self.memo.get(&key) {
-                    Some(known) => *known,
-                    None => {
-                        let fresh = self.walk(&next);
-                        self.memo.insert(key, fresh);
-                        fresh
+                if self.merge
+                    && Line::merges_at(next_line, state, &next)
+                    && !self.merged.insert(key)
+                {
+                    // A limp line's flop start already counted: the tree is shared.
+                    TableSize::default()
+                } else {
+                    match self.memo.get(&key) {
+                        Some(known) => *known,
+                        None => {
+                            let fresh = self.walk(&next, next_line);
+                            self.memo.insert(key, fresh);
+                            fresh
+                        }
                     }
                 }
             } else {
-                self.walk(&next)
+                self.walk(&next, next_line)
             };
             size.add(&below);
             longest = longest.max(below.tree.longest);
