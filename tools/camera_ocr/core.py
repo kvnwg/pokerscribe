@@ -253,7 +253,7 @@ def pct(values: List[float], q: float) -> float:
 
 
 class Session:
-    def __init__(self, camera, ocr, keep_patterns: int = 3):
+    def __init__(self, camera, ocr, keep_patterns: int = 3, measure: bool = True):
         self.camera = camera
         self.ocr = ocr  # anything with .read(BGR) -> boxes with .text and .confidence
         self.slot = LatestFrame()
@@ -270,6 +270,10 @@ class Session:
         self.frames_read = 0
         self._lock = threading.Lock()
         self._stop = threading.Event()
+        # off during a countdown: the camera runs (the preview, for aiming) but nothing is read or counted
+        self._measuring = threading.Event()
+        if measure:
+            self._measuring.set()
         self._threads: List[threading.Thread] = []
         self.error: Optional[str] = None
         self.started_at = 0.0
@@ -283,6 +287,18 @@ class Session:
             while len(self.order) > self.keep:
                 old = self.order.pop(0)
                 self.shown.pop(old, None)
+
+    def begin_measuring(self) -> None:
+        """End the countdown: reading and counting start now; frames seen before are not counted."""
+        with self._lock:
+            self.frames_read = 0
+            self.slot.skipped = 0
+            self.started_at = time.perf_counter()
+        self._measuring.set()
+
+    @property
+    def measuring(self) -> bool:
+        return self._measuring.is_set()
 
     def start(self) -> None:
         self.description = self.camera.open()
@@ -310,7 +326,7 @@ class Session:
     def _ocr_loop(self) -> None:
         while not self._stop.is_set():
             fr = self.slot.take(0.2)
-            if fr is None:
+            if fr is None or not self._measuring.is_set():
                 continue
             started = time.perf_counter()
             img = fr.image

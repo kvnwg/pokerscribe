@@ -32,11 +32,14 @@ Same `.venv` as the app (`./setup_mac.sh`). For names in the camera list, option
    .venv/bin/python -m tools.camera_ocr.app --camera 1 --display-screen 1 --fullscreen --ocr apple_vision
    ```
 
-   One monitor: leave out `--display-screen` and `--fullscreen`, put the test display where the
-   phone sees it and the diagnostic window beside it.
+   One monitor: leave out `--display-screen` and `--fullscreen`. The test display is then a normal
+   window: resize it to the size of the table window you'd use (each new pattern is drawn to fit),
+   frame the phone on it alone, and keep the diagnostic window out of the phone's view.
 
 Options: `--interval 3` (seconds per pattern), `--tokens 10`, `--seed 1` (same patterns each run),
-`--width 1920 --height 1080` (camera mode asked for), `--duration 120` (stop by itself),
+`--width 1920 --height 1080` (camera mode asked for), `--duration 120` (stop after that many
+seconds of measuring), `--countdown 10` (seconds shown on the test display before measuring starts,
+to aim the camera; the preview runs, nothing is read or counted; 0 starts at once),
 `--ocr auto|apple_vision|rapidocr|tesseract`. `--simulate` reads the test display's own picture
 with no camera: it checks the program, not the optics.
 

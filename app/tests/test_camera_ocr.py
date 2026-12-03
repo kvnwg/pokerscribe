@@ -128,3 +128,30 @@ def test_diagnostic_window_draws_picture_table_and_numbers():
     assert w.table.rowCount() == len(p.tokens)
     assert "OCR time" in w.stats.text() and "camera" in w.stats.text()
     w.w.close()
+
+
+def test_countdown_reads_and_counts_nothing_until_measuring_begins():
+    """The countdown before a run (Kevin, 3 Dec 2026): the camera runs for aiming, but no frame is
+    read or counted until it ends."""
+    calls = []
+
+    class Ocr:
+        def read(self, img):
+            calls.append(1)
+            return []
+
+    img = render(make_pattern(random.Random(3), 7, 4), 600, 400)
+    s = Session(SimulatedCamera(lambda: img, fps=60), Ocr(), measure=False)
+    s.start()
+    try:
+        time.sleep(0.5)
+        assert s.slot.peek() is not None  # frames arrive (the preview)
+        assert calls == [] and s.snapshot()["last"] is None and not s.measuring
+        s.begin_measuring()
+        assert s.frames_read <= 1  # counting starts from here
+        deadline = time.time() + 5
+        while time.time() < deadline and not calls:
+            time.sleep(0.02)
+    finally:
+        s.stop()
+    assert calls and s.measuring

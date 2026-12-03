@@ -4,7 +4,7 @@ scored against the known values as it arrives.
 
     python -m tools.camera_ocr.app --list
     python -m tools.camera_ocr.app --camera 1 [--display-screen 1] [--fullscreen] [--interval 3]
-                                   [--tokens 10] [--seed 1] [--ocr auto] [--duration 0]
+                                   [--tokens 10] [--seed 1] [--ocr auto] [--duration 0] [--countdown 10]
 
 Two windows: the test display (put it on the monitor the camera faces) and the diagnostic window
 (the camera picture, what was read with its confidence, each token right / misread / missing, the
@@ -30,7 +30,7 @@ import numpy as np  # noqa: E402
 from tools.camera_ocr.core import (CAMERA_HELP, CameraSource, Session, SimulatedCamera, camera_access,  # noqa: E402
                                    camera_names, pct, probe_cameras)
 from tools.camera_ocr.matcher import CORRECT, MISSING  # noqa: E402
-from tools.camera_ocr.pattern import make_pattern, render  # noqa: E402
+from tools.camera_ocr.pattern import font, make_pattern, render  # noqa: E402
 
 
 def to_qimage(bgr: np.ndarray):
@@ -67,6 +67,17 @@ class TestDisplay:
     def pixel_size(self):
         r = self.label.devicePixelRatioF()
         return int(self.label.width() * r), int(self.label.height() * r)
+
+    def show_text(self, text: str) -> None:
+        """Plain text on the test display (the countdown): no pattern ID, so never scored."""
+        from PIL import Image, ImageDraw
+
+        w, h = self.pixel_size()
+        img = Image.new("RGB", (w, h), (255, 255, 255))
+        d = ImageDraw.Draw(img)
+        f = font(max(24, min(w, h) // 12))
+        d.multiline_text((w // 2, h // 2), text, font=f, fill=(15, 15, 15), anchor="mm", align="center")
+        self.show(np.ascontiguousarray(np.asarray(img)[:, :, ::-1]))
 
     def show(self, img: np.ndarray) -> None:
         from PySide6.QtGui import QPixmap
@@ -168,7 +179,10 @@ def main(argv=None) -> int:
     ap.add_argument("--tokens", type=int, default=10)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--ocr", default="auto", help="auto, apple_vision (macOS), rapidocr, tesseract")
-    ap.add_argument("--duration", type=float, default=0.0, help="stop after this many seconds (0: run until closed)")
+    ap.add_argument("--duration", type=float, default=0.0,
+                    help="stop after this many seconds of measuring (0: run until closed)")
+    ap.add_argument("--countdown", type=int, default=10,
+                    help="seconds before measuring starts, to aim the camera (0: start at once)")
     args = ap.parse_args(argv)
 
     if args.list:
@@ -195,7 +209,7 @@ def main(argv=None) -> int:
     camera = (SimulatedCamera(lambda: display.image) if args.simulate
               else CameraSource(args.camera, args.width, args.height))
     ocr = FallbackOcr(args.ocr)
-    session = Session(camera, ocr)
+    session = Session(camera, ocr, measure=args.countdown <= 0)
     try:
         session.start()
     except RuntimeError as exc:
@@ -231,15 +245,42 @@ def main(argv=None) -> int:
 
     app.aboutToQuit.connect(stop)
     signal.signal(signal.SIGINT, lambda *_: stop())
-    QTimer.singleShot(300, next_pattern)
     change = QTimer()
     change.timeout.connect(next_pattern)
-    change.start(int(args.interval * 1000))
+
+    def begin():
+        session.begin_measuring()
+        diag.head.setText(head)
+        next_pattern()
+        change.start(int(args.interval * 1000))
+        if args.duration > 0:
+            QTimer.singleShot(int(args.duration * 1000), stop)
+
+    remaining = {"s": max(0, args.countdown)}
+    countdown = QTimer()
+
+    def count():
+        if stopped["done"]:
+            return
+        if remaining["s"] <= 0:
+            countdown.stop()
+            begin()
+            return
+        msg = f"Starting in {remaining['s']}"
+        display.show_text(f"{msg}\nAim the camera at this window")
+        diag.head.setText(f"{msg} s: aim the camera at the test display. Nothing is measured yet. {head}")
+        remaining["s"] -= 1
+
+    head = diag.head.text()
+    if remaining["s"] > 0:
+        count()
+        countdown.timeout.connect(count)
+        countdown.start(1000)
+    else:
+        QTimer.singleShot(300, begin)
     tick = QTimer()
     tick.timeout.connect(lambda: diag.update(session))
     tick.start(100)
-    if args.duration > 0:
-        QTimer.singleShot(int(args.duration * 1000), stop)
     app.setQuitOnLastWindowClosed(True)
     app.exec()
     stop()
