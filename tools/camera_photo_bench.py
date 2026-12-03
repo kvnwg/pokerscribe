@@ -187,7 +187,11 @@ def report(folder, results, buckets, ocr_name) -> str:
     out = ["# Free-form saved-photo recognition benchmark (R13, Deliverable 2)", "",
            f"- made on: {platform.platform()}, Python {platform.python_version()}",
            f"- labels: {folder}", f"- text reader (both configurations): {ocr_name}",
-           "- our own inputs only (demo table / camera_sim); no real-money client (R-a is gated).", "",
+           "- our own inputs only (demo table / 247 / camera_sim); no real-money client (R-a is gated).",
+           "- External validity: these numbers do NOT establish recognition accuracy on any commercial "
+           "client (domain gap: rendering, themes, anti-aliasing, animations). Never present our-own-data "
+           "success as commercial-client accuracy. A held-out verdict is a separate capture session, not a "
+           "fresh seed. (CAPTURE_REQUIREMENTS.md section 6, External validity.)", "",
            "## Every submitted label, before vs after normalisation", "",
            "before: the photo cut to the table, not straightened. after: flattened by the labeled "
            "screen corners. A gate-refused image is an empty read.", "",

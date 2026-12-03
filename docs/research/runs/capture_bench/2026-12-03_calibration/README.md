@@ -47,4 +47,5 @@ Camera-path steps on the normalised (on) path, and the reader. Container proxy.
 - Absolute latency is a container figure, not Kevin's M3 (criterion 6 is measured there).
 - The corner error is against the simulator's own geometry; a real rig adds lens and mount error the model only approximates.
 - One scorer, one reader, one camera pipeline throughout; nothing here is tuned to raise a number.
+- External validity (the domain gap). These numbers are on our own inputs only: the demo table, 247 Free Poker and camera_sim. They do NOT establish recognition accuracy on any commercial poker client, which differs in rendering, themes, anti-aliasing and animations; success on our own data must never be presented as commercial-client accuracy. Datasets stay our-own-tables / 247 / synthetic (CAPTURE_REQUIREMENTS.md section 6, "External validity (the domain gap)"; R-a and R-b are gated). A held-out verdict means a separate capture session (dataset C), not a fresh seed of the same tables.
 
