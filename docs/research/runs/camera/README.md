@@ -1,0 +1,80 @@
+# Camera capture runs
+
+The plan is `docs/research/CAMERA.md` (Kevin, 3 Dec 2026). Everything here is our own demo
+table (`app/tests/demo_table.py`) seen through simulated cameras (`app/tests/camera_sim.py`), at
+$0 in a cloud container. No poker client is captured, and nothing here touches GGPoker.
+
+## Stage 1: the camera path, built (3 Dec 2026)
+
+What was built:
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| `CameraSource` | `app/capture/camera.py` | A third `CaptureSource`, beside `ScreenSource` (mss, unchanged, still the default) and `ImageSource`. Backends: `UvcBackend` (`cv2.VideoCapture`: an HDMI/UVC capture device, or a phone that presents as a camera), `FileBackend` (a folder of saved camera images in name order, or a video file), and `ArrayBackend` (frames handed over in memory, for the self-test and the harness). A missing device or file raises `CameraUnavailable`, a `CaptureError`. |
+| `FrameNormalizer` | `app/capture/normalize.py` | Geometry and photometry only. The screen's four corners come from the calibration chart (a white band round the edge and eleven grey patches, shown full screen once), found to a fraction of a pixel: the edge is where the light across it crosses halfway, a line is fitted along each side, and the corners are where the lines meet. Each frame is warped to the screen's own pixel size (a plain resize for HDMI/UVC). The grey patches give a per-channel tone table, which undoes the camera's tone curve, exposure and colour cast. |
+| `FrameQuality` and `QualityGate` | `app/capture/normalize.py` | Per frame: sharpness (variance of the Laplacian), blur width, glare share, exposure, the corner fit's residual and the frame's age. A frame the gate rejects raises `CameraFrameUnusable`: the reader never sees it, and the app shows "Camera frame unusable: blurred" (or glare, too dark, too bright, corners, too old) and keeps the last state. |
+| Synthetic fixtures | `app/tests/camera_sim.py`, `app/tests/data/camera_profiles.json` | A seeded camera model applied to `demo_table.render` pictures: the table full screen, the screen's sub-pixel stripes (moire), a tilted pinhole camera with residual lens distortion, the bezel and the room, a jittering stand, defocus, motion blur, a lamp's reflection, vignetting, exposure and flicker, colour cast, shot and read noise, the camera's tone curve and JPEG. HDMI/UVC: scaling, 4:2:2 or 4:2:0 chroma and MJPEG. Five profiles, parameters committed: `uvc-clean`, `uvc-mjpeg`, `phone-nominal`, `phone-hard` and `bad` (for the gate). Every fixture comes with its screen picture and the same truth. |
+| `--camera PROFILE` | `tools/selftest.py` | The self-test's pictures through the whole camera path: `camera_sim`, `CameraSource`, the normalizer and the gate, then the same reader. Rejected frames are counted by reason. |
+| The setting | `Settings.capture_backend` | `screen` (the default, mss), `camera` (a device, `camera_device`) or `file` (`camera_file`). Anything else falls back to `screen`. The calibration is kept beside the settings (`camera_calibration.json`). |
+| The source picker | `app/ui/main_window.py` | A "Camera" entry beside the screens, only when the setting is `camera` or `file`. Capture, Set table box and watch mode then read the camera. |
+| Tests | `app/tests/test_camera.py` | See below. |
+
+### Two choices made on the way, with their reasons
+
+- **The blur measure.** The plan names the variance of the Laplacian. It is reported, but it
+  depends on how much is on the table (a busy table scores four times an empty one at the same
+  sharpness), so the gate uses a blur width instead: for each edge, the distance over which the
+  light rises from 10% to 90% of the edge's own step, measured across it; edges grouped by
+  direction, the slowest group's median kept, as the equivalent Gaussian sigma in screen
+  pixels. A plain blur of sigma 2 or 4 reads within 0.6 px of 2 or 4, whatever the table shows,
+  and a smear in one direction (motion blur) counts in full. The first two versions, both from
+  the Laplacian's energy at two scales, read a 30 px smear as 1.4 px: the edges across the smear
+  stay sharp and dominate the energy.
+- **Where the corners come from.** The demo tables, like most clients, have a dark background
+  at the screen's edge, so the screen's edge is barely visible against a black bezel in a
+  camera frame. The corners are therefore found once, on the calibration chart, and kept: the
+  plan's "four corners set once and remembered", found by the app instead of clicked. A phone
+  on a stand moves little; the stand's jitter is in the model (0.2 px on `phone-nominal`, 0.6
+  px on `phone-hard`).
+
+### Checks
+
+- Unit tests (`app/tests/test_camera.py`, 31 tests, all pass):
+  - corners on eight drawn quads (half with noise): within 0.5 px, residual under 0.5 px; no
+    quad in a frame without one;
+  - the warp's round trip: the chart found by the corner finder, then a checkerboard on the
+    same tilted screen (15 degrees of yaw, 10 of pitch) flattened back: every inner corner
+    within 1 px of where the screen drew it;
+  - the tone table brings the chart's grey patches back within 8 levels;
+  - each quality metric on pictures made to pass and to fail (blur, smear, glare, too dark, too
+    bright, corners that don't fit, a frame too old), and the gate naming each fault;
+  - `FileBackend`: a folder in name order (1, 2, 10), the end of a recording, looping, a video
+    file in order, missing or broken files failing with `CameraUnavailable`;
+  - `UvcBackend` with no device at the index: `CameraUnavailable`, "No camera found at index
+    57", no crash; with a stand-in device: frames, the requested size and format, released on
+    close;
+  - `CameraSource`: the flat picture, a region of it, a rejected frame raising
+    `CameraFrameUnusable`;
+  - the fixtures: every profile loads, the same seed and frame give the same picture bit for
+    bit, another seed another pose, the calibration finds the corners within 1 px (2 px on
+    `phone-hard`, whose lens distortion bends the edges), `uvc-clean` within 1 grey level of the
+    screen picture on average, every `bad` frame refused;
+  - one hand of the self-test through the camera path;
+  - the setting (default, kept, rubbish falling back to `screen`) and the picker's Camera entry
+    (absent by default; with `file`, it captures a flat camera frame);
+  - the import directions: nothing in `app/recognition`, `app/vision`, `app/poker`,
+    `app/state` or `app/solver` imports `app.capture.camera` or `app.capture.normalize`, and
+    nothing in `app/capture` imports recognition, strategy, the UI or `app/interact`.
+- The screen path: `tools/selftest.py --layouts wireframe,green --hands 12 --seed 1` gives the
+  same output on this branch and on main (below). Nothing in `app/recognition` or `app/vision`
+  changed.
+
+### The self-test through the camera, two layouts
+
+`python tools/selftest.py --layouts wireframe,green --hands 12 --seed 1 [--camera PROFILE]`,
+12 hands a layout, 153 pictures each. The raw outputs are in `stage1/`.
+
+RESULTS_TABLE
+
+These are Stage 1's runs: they show the path runs end to end and where it stands. Stage 2
+measures it, paired, over at least 2,000 pictures and against pre-registered thresholds.

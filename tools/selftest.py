@@ -24,6 +24,14 @@ every kind of mistake are saved to --out with the picture, so they can be replay
 --interact plays your moves through app/interact (a plan per move, carried out by its runner on
 the simulator's buttons, tools/interact_backends.py) instead of making them directly. The game
 is the same either way; any move the runner fails to make is counted ("interaction failed").
+
+--camera PROFILE reads every picture through the camera path instead (docs/research/CAMERA.md):
+the picture is shown full screen to a simulated camera (app/tests/camera_sim.py: uvc-clean,
+uvc-mjpeg, phone-nominal, phone-hard, bad), calibrated once with the chart, and each frame goes
+through CameraSource, the FrameNormalizer and the quality gate before the same reader. Frames
+the gate rejects are counted by reason and never read (the tracker keeps the last state); on
+your turn that is "camera frame rejected on your turn". Everything else is counted as without
+it. --camera-seed sets the rig (pose, optics, lamp); by default it is --seed.
 """
 from __future__ import annotations
 
@@ -218,6 +226,7 @@ class Report:
         self.out = out
         self.unit = unit  # amounts on screen are the game's times this
         self.c: Counter = Counter()
+        self.quality: list = []  # FrameQuality of each camera frame (--camera)
         self.examples: Dict[str, List[dict]] = defaultdict(list)
         self.saved = 0
         self.log = None
@@ -396,8 +405,11 @@ def hero_move(h: Hand, adv) -> Tuple[str, float]:
 
 class Run:
     def __init__(self, lay: Layout, seed: int, out: Optional[str], drop: float, players: int = 6,
-                 interact: bool = False):
+                 interact: bool = False, camera: Optional[str] = None, camera_seed: Optional[int] = None):
         self.lay = lay
+        self.camera = camera
+        self.camera_seed = seed if camera_seed is None else camera_seed
+        self.cam = None  # the camera path, built on the first picture (it needs the table's size)
         self.table = Table(seed, players=players)
         self.rep = Report(lay.name, out, lay.unit)
         self.learned = tempfile.mkdtemp(prefix="selftest-learned-")
@@ -444,8 +456,14 @@ class Run:
             self.rep.c["pictures skipped"] += 1
             return None
         img, meta = render(view, self.lay)
-        res, info, adv = self.scribe.read(img)
         hero_turn = acting == 0
+        if self.camera:
+            img = self.through_camera(img)
+            if img is None:
+                if hero_turn:
+                    self.rep.bad("camera frame rejected on your turn", None, ", ".join(self.cam.source.last.reasons))
+                return None, None
+        res, info, adv = self.scribe.read(img)
         if hero_turn and adv.action == "unknown" and adv.headline.startswith("CONFIRM"):
             n = self.scribe.confirm(res, view.hero_cards, view.board)
             self.rep.c["cards confirmed"] += n
@@ -456,6 +474,24 @@ class Run:
             self.rep.c["cards confirmed"] += self.scribe.confirm(res, view.hero_cards, view.board)
         check_frame(self.rep, img, meta, h, view, res, info, adv, hero_turn)
         return img, adv
+
+    def through_camera(self, img):
+        """The picture as the camera path gives it to the reader, or None if the gate rejected
+        the frame."""
+        from app.tests.camera_sim import CameraPath, profile
+
+        if self.cam is None:
+            h, w = img.shape[:2]
+            self.cam = CameraPath(profile(self.camera), self.camera_seed, (w, h))
+        got, nf, _shot = self.cam.read(img)
+        q = nf.quality
+        self.rep.c["camera frames"] += 1
+        self.rep.quality.append(q)
+        if got is None:
+            self.rep.c["camera frames rejected"] += 1
+            for r in nf.reasons:
+                self.rep.c[f"camera rejected: {r}"] += 1
+        return got
 
     def betting_round(self, h: Hand, first: int) -> None:
         n = len(h.seats)
@@ -476,7 +512,9 @@ class Run:
                 if i == 0:
                     img, adv = got
                     ref = reference_advice(h, self.lay.action_tags)
-                    if adv.action in ("wait", "unknown"):
+                    if adv is None:  # the camera frame was rejected: no instruction shown
+                        adv = ref
+                    elif adv.action in ("wait", "unknown"):
                         self.rep.bad("no instruction on your turn", img, f"{adv.headline}: {adv.reason}")
                         adv = ref
                     else:
@@ -562,8 +600,8 @@ class Run:
 ORDER = ["seat not found", "extra seat", "stack wrong", "bet wrong", "in hand wrong", "position wrong",
          "hero card wrong", "board card wrong", "board count wrong", "pot wrong", "acting seat wrong",
          "acting seat when nobody acts", "your turn missed",
-         "to call wrong", "their turn read as yours", "no instruction on your turn", "different instruction",
-         "different amount", "interaction failed"]
+         "to call wrong", "their turn read as yours", "no instruction on your turn",
+         "camera frame rejected on your turn", "different instruction", "different amount", "interaction failed"]
 
 
 def summary(rep: Report) -> str:
@@ -579,6 +617,19 @@ def summary(rep: Report) -> str:
                      f"{c['their turns']}")
     lines.append(f"   stacks unknown: {c['stack unknown']}, to call unknown: {c['to call unknown']}, "
                  f"acting seat not read: {c['acting seat not read']}/{c['turns shown']}")
+    if c["camera frames"]:
+        reasons = ", ".join(f"{k[len('camera rejected: '):]} {c[k]}" for k in sorted(c)
+                            if k.startswith("camera rejected: ") and c[k])
+        lines.append(f"   camera frames rejected by the quality gate: {c['camera frames rejected']}/{c['camera frames']}"
+                     + (f" ({reasons})" if reasons else ""))
+        if rep.quality:
+            import numpy as np
+
+            blur = np.array([q.blur for q in rep.quality])
+            glare = np.array([q.glare for q in rep.quality])
+            lines.append(f"   camera quality: blur median {np.median(blur):.2f} px (max {blur.max():.2f}), "
+                         f"glare share max {glare.max():.3f}, exposure median "
+                         f"{np.median([q.exposure for q in rep.quality]):.2f}")
     if c["moves through app/interact"]:
         lines.append(f"   moves made through app/interact: {c['moves through app/interact'] - c['interaction failed']}/"
                      f"{c['moves through app/interact']}")
@@ -602,7 +653,15 @@ def main() -> None:
     ap.add_argument("--players", type=int, default=6, help="players at the table (layouts with fewer seat spots "
                                                           "are skipped)")
     ap.add_argument("--interact", action="store_true", help="make your moves through app/interact's runner")
+    ap.add_argument("--camera", default=None, help="read through the camera path with this camera_sim profile "
+                                                   "(uvc-clean, uvc-mjpeg, phone-nominal, phone-hard, bad)")
+    ap.add_argument("--camera-seed", type=int, default=None, help="the camera rig's seed (default: --seed)")
     args = ap.parse_args()
+    if args.camera:
+        from app.tests.camera_sim import load_profiles
+
+        if args.camera not in load_profiles():
+            ap.error(f"no camera profile {args.camera!r}: {', '.join(load_profiles())}")
     lays = layouts()
     for name in args.layouts.split(","):
         t0 = time.time()
@@ -611,7 +670,8 @@ def main() -> None:
             print(f"== {name}: skipped, it has seats for {len(lays[name].slots)} players")
             continue
         out = os.path.join(args.out, name) if args.out else None
-        rep = Run(lay, args.seed, out, args.drop, args.players, args.interact).go(args.hands)
+        rep = Run(lay, args.seed, out, args.drop, args.players, args.interact, args.camera,
+                  args.camera_seed).go(args.hands)
         print(summary(rep))
         print(f"   ({time.time() - t0:.0f} s)")
         sys.stdout.flush()

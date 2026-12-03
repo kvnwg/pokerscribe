@@ -4,6 +4,7 @@ Simple view (default): one big instruction that updates while it watches the tab
 Details view: capture controls on the left, extracted information on the right."""
 from __future__ import annotations
 
+import json
 import logging
 import sys
 import time
@@ -70,6 +71,8 @@ from .simple_view import SimpleView
 from .text_panel import TextPanel
 from .workers import run_task, wait_for_all
 
+CAMERA_ITEM = "Camera"  # the source picker's camera entry (Settings, capture_backend)
+
 log = logging.getLogger(__name__)
 
 
@@ -106,7 +109,7 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: Optional[Settings] = None, parent: Optional[QWidget] = None):
         super().__init__(parent)
         self.settings = settings or Settings.load()
-        self.source = None  # ScreenSource | ImageSource
+        self.source = None  # ScreenSource | ImageSource | CameraSource
         self.last_capture: Optional[np.ndarray] = None
         self.result: Optional[RecognitionResult] = None
         self.state = GameState()
@@ -305,14 +308,64 @@ class MainWindow(QMainWindow):
         screens = list_screens()
         for s in screens:
             self.screen_combo.addItem(s.label, s)
-        if not screens:
+        camera = self._camera_backend()
+        if camera:  # Settings, capture_backend "camera" or "file" (docs/research/CAMERA.md)
+            self.screen_combo.addItem(CAMERA_ITEM, CAMERA_ITEM)
+        if not screens and not camera:
             self.screen_combo.addItem("No screen available")
             self.screen_combo.setEnabled(False)
             self.capture_screen_btn.setEnabled(False)
             return
         self.screen_combo.setEnabled(True)
         self.capture_screen_btn.setEnabled(True)
-        self.screen_combo.setCurrentIndex(max(0, min(len(screens) - 1, self.settings.screen_index - 1)))
+        if camera:
+            self.screen_combo.setCurrentIndex(self.screen_combo.count() - 1)
+        else:
+            self.screen_combo.setCurrentIndex(max(0, min(len(screens) - 1, self.settings.screen_index - 1)))
+
+    # ------------------------------------------------------------- camera
+    def _camera_backend(self) -> Optional[str]:
+        """"camera" or "file" when Settings ask for the camera path; None for the screen (mss)."""
+        backend = self.settings.capture_backend
+        return backend if backend in ("camera", "file") else None
+
+    def _camera_source(self):
+        """A CameraSource as Settings describe it, with the saved calibration if there is one."""
+        from app.capture.camera import open_camera_source
+        from app.config.settings import camera_calibration_path
+
+        calibration = None
+        try:
+            calibration = json.loads(camera_calibration_path().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        return open_camera_source(self.settings.capture_backend, self.settings.camera_device,
+                                  self.settings.camera_file, calibration if isinstance(calibration, dict) else None)
+
+    def capture_camera(self) -> None:
+        """The source picker's Camera entry: a frame from the camera, flattened to the screen's
+        pixels, to draw the table box on."""
+        try:
+            source = self._camera_source()
+        except (CaptureError, ValueError) as exc:
+            self.set_status(str(exc), "error")
+            return
+
+        def done(img):
+            self._idle()
+            self.source = source
+            self.region_selector.set_image(bgr_to_qimage(img))
+            if self.settings.region:
+                self.region_selector.set_region_fraction(self.settings.region, emit=False)
+            h, w = img.shape[:2]
+            self.set_status(f"Captured a camera frame at {w} x {h} px. Select or adjust the table region.", "ok")
+
+        def failed(msg):
+            self._idle()
+            self.set_status(msg, "error")
+
+        self._busy("Reading the camera...")
+        run_task(source.full_image, on_done=done, on_error=failed)
 
     def _check_permission(self) -> bool:
         if self._permission_checked or sys.platform != "darwin":
@@ -327,6 +380,9 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------- capture
     def capture_screen(self) -> None:
         screen = self.screen_combo.currentData()
+        if screen == CAMERA_ITEM:
+            self.capture_camera()
+            return
         if screen is None:
             self.set_status("No screen to capture.", "warn")
             return
@@ -528,6 +584,9 @@ class MainWindow(QMainWindow):
 
     def setup_table_box(self) -> None:
         """Grab the screen (with this window hidden) and let the user draw the table box."""
+        if self._camera_backend():
+            self._setup_camera_box()
+            return
         if not self._check_permission():
             return
         screens = list_screens()
@@ -556,6 +615,36 @@ class MainWindow(QMainWindow):
             run_task(source.full_image, on_done=done, on_error=failed)
 
         QTimer.singleShot(300, start)
+
+    def _setup_camera_box(self) -> None:
+        """The table box on a camera frame (Settings, capture_backend "camera" or "file")."""
+        if self._watch_timer.isActive():
+            self.toggle_watch(False)
+        try:
+            source = self._camera_source()
+        except (CaptureError, ValueError) as exc:
+            self.simple.show_warning(str(exc))
+            return
+
+        def done(img):
+            self._idle()
+            dlg = RegionDialog(img, self.settings.region, [], 0, None, self)
+            if not dlg.exec():
+                return
+            self.source = source
+            self.region_selector.set_image(bgr_to_qimage(dlg.image))
+            self.region_selector.set_region_fraction(dlg.region_fraction())
+            self._save_settings()
+            self.simple.show_warning("")
+            self.simple.show_intro(has_box=True)
+            self.toggle_watch(True)
+
+        def failed(msg):
+            self._idle()
+            self.simple.show_warning(msg)
+
+        self._busy("Reading the camera...")
+        run_task(source.full_image, on_done=done, on_error=failed)
 
     def _open_region_dialog(self, screens, current: int, source: ScreenSource, img: np.ndarray) -> None:
         sources = {screens[current].index: source}
@@ -626,6 +715,17 @@ class MainWindow(QMainWindow):
         if not self.settings.region:
             self.simple.show_warning("First press 1. Set table box and draw a box around the poker table.")
             return False
+        if self._camera_backend():
+            try:
+                source = self._camera_source()
+                img = source.full_image()
+            except (CaptureError, ValueError) as exc:
+                self.simple.show_warning(str(exc))
+                return False
+            self.source = source
+            self.region_selector.set_image(bgr_to_qimage(img))
+            self.region_selector.set_region_fraction(self.settings.region, emit=False)
+            return self.region_selector.region() is not None
         if not self._check_permission():
             return False
         screens = list_screens()
