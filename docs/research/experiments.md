@@ -6849,6 +6849,58 @@ uniform with futility stops, the look table); the full suite as `python.yml` run
 packages, PyTorch CPU and the Rust programs built, Python 3.13), on this branch with the futility
 stop and main merged up to #153: 1,681 passed, none skipped, none failed, in 18 minutes.
 
+## S1a: the repair screen on Mark 3, pre-registered (3 Dec 2026)
+
+For Manager Fred, on Kevin's decision of 3 Dec 2026: the S1a repair screen on Mark 3 on the
+cloud (ROADMAP 4.1 items 2a, 2b and 6; the gates table's row "S1a, play-time fixes"). Written
+before anything ran on the cloud; nothing is launched until Kevin approves the cap. The plan,
+trade-offs, coverage, cost and monitoring: `runs/phase8b/s1a/screen/README.md`; the job
+`tools/s1a_screen/job.py`; the config `runs/phase8b/s1a/screen/screen.json` (the job refuses
+any other on the run); the launch brief `runs/phase8b/s1a/screen/LAUNCH.md`. **A screen, never
+a promotion**: what passes goes into S1b's combination, judged there by S1b's gate and
+leave-one-out. Case A of `EVALUATION.md` (fixed files: Mark 3 and its purified copy, written on
+the machine from Mark 3 and checked by sha256); one look at the end, so no sequential rule.
+
+**Agents.** Mark 3 as built (`strategy-1024000000.bps`, 5,881,958,696 bytes, sha256
+`0b20bc0b...17445`) against seven arms, every combination of three play-time fixes (Kevin:
+"individually and together"): N `never_all_in` (`read=never-all-in`), L `last_node`
+(`read=last-node`), P purification (`blueprint post-process --how purify`); N, L, P, NL, NP, LP,
+NLP. Known before: N +24.5 ± 2.8 bb/100 pooled on the training tables on Kevin's Mac (6,000
+hands a table, `runs/s0/mac_mark3/results/split/split.txt`).
+
+**Measures, sizes and seeds** (`s1a-repair-screen` in `seeds.json`, 1,301,101 to 1,301,200):
+
+| Condition | Measure | Size | Seed |
+| --- | --- | --- | --- |
+| T | `tools/compare.py`, the arm in the app's seat against Mark 3, each of the seven training tables on its own decks, pooled on "replayed 6 times" with each deck of each table one unit | 40,000 hands a table | 1,301,101 + the table's place in `TUNING_TABLES` |
+| E | LBR6-wide-T against Mark 3 and each arm on one seed; De = arm - Mark 3, paired by deal, all-in equity (A6 reported) | 50,000 deals a reading | 1,301,111 |
+| A | the arena, the arm at one seat among five Mark 3, plain figure (AIVAT reported) | 1,000,000 deals | 1,301,121 |
+| Speed (reported) | `blueprint latency`, one decision set (Mark 3 and five arena bots, every street), each agent on one thread, deadline 10,000 ms | 2,000 deals | 1,301,131 |
+
+**Decision rules.**
+1. Fourteen one-sided p values (p_T = 1 - Φ(x_T / SE), p_E = Φ(De / SE)), read together by
+   Benjamini-Hochberg at q = 0.10.
+2. An arm survives with at least one discovery and every guard: tables x_T + 1.96 SE >= 0 (no
+   loss shown); the exploiter condition De + 1.96 SE < Te, Te = +20 bb/100 provisional (Kevin's
+   example, ROADMAP 2.2; not adopted until the pilot); arena x_A - 2.5 SE > -2.0 bb/100.
+3. The tables' no-worse bar (x_T - 2.5 SE > -2.0) is a flag for Kevin, not a guard: at about
+   1.1 SE an arm with no table effect would fail it three times in four, and a fix that only
+   makes Mark 3 harder to exploit would be lost.
+4. A fix passes when its own arm survives. Recommended for S1b's combination: the arm of every
+   passing fix together if it survives, else the survivor of those fixes with the highest
+   pooled table figure (fewer fixes on a tie); none if no fix passes alone (a combination that
+   survives without its parts goes to Kevin).
+5. Flags for Kevin, whatever the verdict: a table whose 95% lower bound is under -2 bb/100, the
+   rule 3 flag, LBR6's deal rows not matching its report, illegal actions.
+6. Reported, never judged: each fix's effect in each context on the tables (hand by hand), the
+   per-table figures, A6, AIVAT, the arena's off-tree shares, decision speed (p50, p95, p99,
+   worst, fallbacks, violations).
+7. Nothing is measured again: no more hands, deals or seeds after a miss. The screen's figure is
+   never quoted as the gain.
+
+**Tolerances.** Te = 20 bb/100 (provisional); the no-worse margin 2.0 bb/100 at 2.5 SE; the
+no-loss bar at 1.96 SE; LBR6's deal rows must reproduce its report's figure to 1e-6 relative.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

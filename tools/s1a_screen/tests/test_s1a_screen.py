@@ -93,7 +93,7 @@ def test_the_config_holds_the_pre_registered_screen():
     assert c["latency"] == {"bots": ["tag", "tag-loose", "mixed", "mixed-loose", "random"],
                             "deals": 2_000, "seed": 1_301_131, "deadline_ms": 10_000}
     assert c["rules"] == {"q": 0.10, "no_worse": {"margin": 2.0, "z": 2.5},
-                          "exploiter": {"te": 20.0, "z": 1.96}}
+                          "no_loss": {"z": 1.96}, "exploiter": {"te": 20.0, "z": 1.96}}
     assert c["scripts"] == {"compare": "tools/compare.py"}
     with open(os.path.join(PHASE8, "gate2.json")) as f:
         assert c["bindings"] == json.load(f)["bindings"]
@@ -161,6 +161,7 @@ def good() -> dict:
     (lambda c: c["arena"].update(seed=1_301_300), "outside the registered range"),
     (lambda c: c["lbr6"].update(settings="wide-h"), "wide-H"),
     (lambda c: c["rules"].update(q=0.0), "q is in"),
+    (lambda c: c["rules"]["no_loss"].update(z=0.0), "no_loss's z must be positive"),
     (lambda c: c["base"].pop("sha256"), "sha256"),
 ])
 def test_a_config_off_the_pre_registration_is_refused(change, words):
@@ -200,6 +201,10 @@ def test_one_sided_p_values_and_the_guards():
     assert job.exploiter_ok({"bb_per_100": 10.0, "se": 5.0}, 20.0, 1.96)
     assert not job.exploiter_ok({"bb_per_100": 10.3, "se": 5.0}, 20.0, 1.96)
     assert job.no_worse(None, 2.0, 2.5) is None
+    # The table guard: no loss shown at one-sided 2.5%.
+    assert job.no_loss({"bb_per_100": -1.9, "se": 1.0}, 1.96)
+    assert not job.no_loss({"bb_per_100": -2.0, "se": 1.0}, 1.96)
+    assert job.no_loss(None, 1.96) is None
 
 
 def rows(values, hands=6):
@@ -372,17 +377,20 @@ def expected_calls() -> list:
 
 
 FIGURES = {
-    # Tables: N and NL gain, the rest nothing; LBR6 wins 60 more against every arm with P.
+    # Tables: N and NL gain, the rest nothing; LBR6 wins 60 more against every arm with P and
+    # 30 less against L and NL (L only makes Mark 3 harder to exploit).
     "FAKE_SCREEN_TABLES": {name("N"): 5.0, name("NL"): 6.0, name("NP"): 5.0, name("NLP"): 4.0},
-    "FAKE_SCREEN_LBR6": {name(a): 160.0 for a in ARMS if "P" in a},
+    "FAKE_SCREEN_LBR6": {**{name(a): 160.0 for a in ARMS if "P" in a},
+                         name("L"): 70.0, name("NL"): 70.0},
 }
 
 
 def test_the_job_measures_every_arm_in_order_and_reads_the_screen(tmp_path):
     """Every arm on every table, LBR6-wide-T against Mark 3 and each arm, the arena, then
-    decision speed; BH finds N, NL, NP and NLP on the tables; the arms with P fail the
-    exploiter condition (De +60 against Te 20); NL survives with the highest table figure and
-    is recommended; each fix's contrasts are reported."""
+    decision speed; BH finds N, NL, NP and NLP on the tables and L and NL on LBR6; the arms
+    with P fail the exploiter condition (De +60 against Te 20); N and L pass alone (L on LBR6
+    only, with no table effect), so NL, which survives too, is recommended; each fix's
+    contrasts are reported."""
     c, folder, env, engine = setup(tmp_path)
     env = dict(env, **{k: json.dumps(v) for k, v in FIGURES.items()})
     rc, out, err = run_job(c, folder, env, engine)
@@ -393,8 +401,10 @@ def test_the_job_measures_every_arm_in_order_and_reads_the_screen(tmp_path):
     discovered = {k.split(":")[0] for k, v in s["benjamini_hochberg"].items()
                   if v["discovery"] and k.endswith(":tables")}
     assert discovered == {"N", "NL", "NP", "NLP"}
+    assert {k.split(":")[0] for k, v in s["benjamini_hochberg"].items()
+            if v["discovery"] and k.endswith(":lbr6")} == {"L", "NL"}
     verdicts = {a: s["arms"][a]["verdict"] for a in ARMS}
-    assert verdicts == {"N": "survives", "NL": "survives", "L": "screened out",
+    assert verdicts == {"N": "survives", "NL": "survives", "L": "survives",
                         "P": "screened out", "NP": "screened out", "LP": "screened out",
                         "NLP": "screened out"}
     for a in ("P", "NP", "LP", "NLP"):
@@ -402,7 +412,9 @@ def test_the_job_measures_every_arm_in_order_and_reads_the_screen(tmp_path):
         assert abs(s["arms"][a]["lbr6"]["de"]["bb_per_100"] - 60.0) < 10.0
         assert s["arms"][a]["lbr6"]["de"]["correlation"] > 0.9
     assert abs(s["arms"]["N"]["lbr6"]["de"]["bb_per_100"]) < 10.0
-    assert s["recommendation"]["arm"] == "NL" and s["survivors"] == ["N", "NL"]
+    assert s["arms"]["L"]["guards"]["tables_no_loss"] is True
+    assert s["recommendation"]["arm"] == "NL" and s["survivors"] == ["N", "L", "NL"]
+    assert s["recommendation"]["passing"] == ["N", "L"]
     assert set(s["fix_effects"]) == {"N", "L", "P"}
     assert set(s["fix_effects"]["N"]) == {"alone", "L", "P", "LP"}
     assert abs(s["fix_effects"]["N"]["alone"]["bb_per_100"] - 5.0) < 2.0
@@ -421,7 +433,8 @@ def test_the_job_measures_every_arm_in_order_and_reads_the_screen(tmp_path):
                 a[0].endswith("?map=1")
             assert a[1] == "60" and a[a.index("--jobs") + 1] == "2"
     md = open(os.path.join(folder, job.SUMMARY_MD)).read()
-    assert "NL goes into S1b's combination" in md and "| NLP |" in md
+    assert "NL goes into S1b's combination (every fix that survives alone" in md
+    assert "| NLP |" in md
     assert "—" not in md
     # Every result is in D; the purified file too, but it is never an artifact (screen-*).
     for n in ([job.arena_name(a) for a in ARMS] + [job.lbr6_rows("base"), job.LATENCY_SET,
@@ -459,8 +472,38 @@ def test_a_losing_arena_or_table_screens_an_arm_out_and_a_bad_table_is_flagged(t
         {name("N"): -8.0})), engine2)
     assert rc == 0, err
     s = summary(folder2)
-    assert s["arms"]["N"]["guards"]["tables_no_worse"] is False
+    assert s["arms"]["N"]["guards"]["tables_no_loss"] is False
+    assert s["arms"]["N"]["tables"]["no_worse"] is False
+    assert s["arms"]["N"]["verdict"] == "screened out"
     assert any("95% lower bound" in f for f in s["arms"]["N"]["flags"])
+    assert any("not shown no worse" in f for f in s["arms"]["N"]["flags"])
+
+
+def test_when_the_passing_fixes_together_fail_the_best_survivor_of_them_is_recommended(
+        tmp_path):
+    """N passes on the tables, L on LBR6; NL loses in the arena, so the survivor of N and L
+    with the higher table figure (N) is recommended, and NL's verdict is said."""
+    c, folder, env, engine = setup(tmp_path)
+    figures = {"FAKE_SCREEN_TABLES": {name("N"): 5.0},
+               "FAKE_SCREEN_LBR6": {name("L"): 70.0},
+               "FAKE_SCREEN_ARENA": {name("NL"): [-3.0, 0.5]}}
+    rc, _out, err = run_job(c, folder, dict(env, **{k: json.dumps(v) for k, v in
+                                                     figures.items()}), engine)
+    assert rc == 0, err
+    s = summary(folder)
+    assert s["arms"]["NL"]["verdict"] == "screened out"
+    assert s["recommendation"]["passing"] == ["N", "L"]
+    assert s["recommendation"]["arm"] == "N"
+    assert "NL (every fix that survives alone) is screened out" in s["recommendation"]["text"]
+
+
+def test_a_combination_surviving_without_its_parts_goes_to_kevin():
+    tables = {"bb_per_100": 3.0, "se": 1.0}
+    arms = {a: {"tables": {"pooled": tables}, "verdict": "screened out"} for a in ARMS}
+    arms["NL"]["verdict"] = "survives"
+    rec = job.recommend(arms, ["NL"], ARMS, ["N", "L", "P"], True)
+    assert rec["arm"] is None and "survive together only: for Kevin" in rec["text"]
+    assert job.recommend(arms, [], ARMS, ["N", "L", "P"], False)["text"] == "Not decided yet."
 
 
 def test_a_new_machine_writes_the_purified_file_again_and_checks_it(tmp_path):

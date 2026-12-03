@@ -29,10 +29,14 @@ whatever subset survives its own combination is measured too. For each arm:
    configurations).
 
 The 14 p values are read together by Benjamini-Hochberg at q (0.10). An arm survives when one
-of its two p values is a discovery and it passes every guard: no worse on the tables (x - 2.5
-SE > -2.0 bb/100), the exploiter condition (De + 1.96 SE < Te, Te provisional) and no worse in
-the arena. The arm recommended for S1b's combination is the survivor with the highest table
-figure (fewer fixes on a tie); S1b's gate and leave-one-out judge it, never this screen. Each
+of its two p values is a discovery and it passes every guard: no loss shown on the tables (x +
+1.96 SE >= 0), the exploiter condition (De + 1.96 SE < Te, Te provisional) and no worse in the
+arena (x - 2.5 SE > -2.0 bb/100). The tables' no-worse bar is a flag for Kevin, not a guard: at
+40,000 hands a table an arm with no table effect would fail it about three times in four, so a
+fix that only makes Mark 3 harder to exploit would be lost (README.md, "Rules"). A fix passes
+when its own arm survives; the arm of every passing fix together is recommended for S1b's
+combination if it survives too, else the survivor of those fixes with the highest table figure
+(fewer fixes on a tie); S1b's gate and leave-one-out judge it, never this screen. Each
 fix's effect in each context (N alone, N given L, ...) is reported, never judged. Decision
 speed (p50, p95, p99, worst) is measured for Mark 3 and each arm on one decision set, reported
 and never judged (ROADMAP 2.12).
@@ -223,6 +227,9 @@ def derive_plan(cfg: dict) -> dict:
     r = cfg["rules"]
     if not 0.0 < float(r["q"]) < 1.0:
         raise Refused(f"q is in (0, 1), not {r['q']}")
+    for key in ("no_worse", "no_loss", "exploiter"):
+        if float(r[key]["z"]) <= 0.0:
+            raise Refused(f"the rule {key}'s z must be positive, not {r[key]['z']}")
     if cfg["lbr6"]["settings"] != "wide-t":
         raise Refused("LBR6-wide-T is the screen's exploiter (wide-H is never run before a "
                       "gate, ROADMAP 2.6)")
@@ -284,6 +291,14 @@ def no_worse(fig: Optional[dict], margin: float, z: float) -> Optional[bool]:
     if fig is None:
         return None
     return fig["bb_per_100"] - z * fig["se"] > -margin
+
+
+def no_loss(fig: Optional[dict], z: float) -> Optional[bool]:
+    """No evidence of a loss: x + z SE >= 0 (the screen's table guard; a loss shown at one-sided
+    2.5% screens the arm out)."""
+    if fig is None:
+        return None
+    return fig["bb_per_100"] + z * fig["se"] >= 0.0
 
 
 def exploiter_ok(de: Optional[dict], te: float, z: float) -> Optional[bool]:
@@ -892,6 +907,7 @@ class Job(g4.Job):
         cfg, plan = self.cfg, self.plan
         r = cfg["rules"]
         margin, nz = float(r["no_worse"]["margin"]), float(r["no_worse"]["z"])
+        lz = float(r["no_loss"]["z"])
         te, ez = float(r["exploiter"]["te"]), float(r["exploiter"]["z"])
         tables = cfg["tables"]["names"]
         arms = [a["arm"] for a in plan["arms"]]
@@ -920,7 +936,7 @@ class Job(g4.Job):
             out_arms[arm] = {
                 "setting": self.arm(arm),
                 "tables": {"pooled": pooled, "p": ps[f"{arm}:tables"], "per_table": per_table,
-                           "lower_95": low,
+                           "lower_95": low, "no_worse": no_worse(pooled, margin, nz),
                            "counts": {t: res["counts"] for t, res in zip(tables, results)
                                       if res}},
                 "lbr6": {"against_arm": lbr and lbr["reading"],
@@ -928,7 +944,7 @@ class Job(g4.Job):
                 "arena": {"plain": arena_fig, "aivat": arena and arena["reading"].get("aivat"),
                           "off_tree": arena and arena.get("off_tree"),
                           "illegal_actions": arena and arena["reading"]["illegal_actions"]},
-                "guards": {"tables_no_worse": no_worse(pooled, margin, nz),
+                "guards": {"tables_no_loss": no_loss(pooled, lz),
                            "exploiter": exploiter_ok(de, te, ez),
                            "arena_no_worse": no_worse(arena_fig, margin, nz)},
             }
@@ -939,7 +955,7 @@ class Job(g4.Job):
             a["verdict"] = arm_verdict(a, bool(bh))
             a["flags"] = arm_flags(a, margin)
         survivors = [arm for arm in arms if out_arms[arm]["verdict"] == "survives"]
-        rec = recommend(out_arms, survivors, arms, complete and bool(bh))
+        rec = recommend(out_arms, survivors, arms, list(cfg["fixes"]), complete and bool(bh))
         fixes = {}
         for letter in cfg["fixes"]:
             ctx = {}
@@ -1005,6 +1021,10 @@ def arm_flags(a: dict, margin: float) -> List[str]:
     under -margin, rows that don't match their report, illegal actions."""
     out = [f"{t}: 95% lower bound {x:+.2f} under -{margin:g} bb/100"
            for t, x in a["tables"]["lower_95"].items() if x < -margin]
+    if a["tables"]["no_worse"] is False:
+        out.append(f"tables pooled not shown no worse (x - 2.5 SE at or under -{margin:g} "
+                   f"bb/100): a possible cost over {margin:g} bb/100, for Kevin before S1b "
+                   f"adopts it (safeguard 1)")
     lbr = a["lbr6"]["against_arm"]
     if lbr:
         if not all(lbr[k]["rows_match"] for k in ("all_in_equity", "a6")):
@@ -1017,21 +1037,38 @@ def arm_flags(a: dict, margin: float) -> List[str]:
 
 
 def recommend(arms: Dict[str, dict], survivors: List[str], order: List[str],
-              read: bool) -> dict:
-    """The survivor with the highest pooled table figure (fewer fixes on a tie) goes into S1b's
-    combination; none if no arm survives."""
+              letters: List[str], read: bool) -> dict:
+    """At the level of the fixes (ROADMAP 4.1: survivors go into S1b's combination, where
+    leave-one-out judges each): a fix passes when its own arm survives; the arm of every passing
+    fix together is recommended if it survives too (the fixes don't spoil each other), else the
+    survivor made only of passing fixes with the highest pooled table figure (fewer fixes on a
+    tie). None when no fix passes alone; a combination surviving without its parts goes to
+    Kevin."""
     if not read:
-        return {"arm": None, "text": "Not decided yet."}
-    if not survivors:
-        return {"arm": None, "text": "No arm survives: Mark 3's play-time settings stay off, "
-                                     "and S1b's combination has none of these fixes."}
-    best = max(survivors, key=lambda a: (arms[a]["tables"]["pooled"]["bb_per_100"],
-                                         -len(a), -order.index(a)))
-    t = arms[best]["tables"]["pooled"]
-    return {"arm": best, "survivors": survivors,
-            "text": f"{best} goes into S1b's combination (the survivor with the highest table "
-                    f"figure, {t['bb_per_100']:+.2f} ± {t['se']:.2f} bb/100 against Mark 3; a "
-                    f"screen's figure, never quoted as the gain: S1b's gate measures it)."}
+        return {"arm": None, "passing": [], "text": "Not decided yet."}
+    passing = [x for x in letters if x in survivors]
+    if not passing:
+        if survivors:
+            return {"arm": None, "passing": [], "survivors": survivors,
+                    "text": f"No fix survives alone; {', '.join(survivors)} survive together "
+                            f"only: for Kevin (the screen recommends none)."}
+        return {"arm": None, "passing": [],
+                "text": "No arm survives: Mark 3's play-time settings stay off, and S1b's "
+                        "combination has none of these fixes."}
+    union = "".join(passing)
+    t_of = lambda a: arms[a]["tables"]["pooled"]
+    if union in survivors:
+        best, how = union, "every fix that survives alone, together"
+    else:
+        inside = [a for a in survivors if set(a) <= set(passing)]
+        best = max(inside, key=lambda a: (t_of(a)["bb_per_100"], -len(a), -order.index(a)))
+        how = (f"{union} (every fix that survives alone) is {arms[union]['verdict']}, so the "
+               f"survivor of those fixes with the highest table figure")
+    t = t_of(best)
+    return {"arm": best, "passing": passing, "survivors": survivors,
+            "text": f"{best} goes into S1b's combination ({how}; tables "
+                    f"{t['bb_per_100']:+.2f} ± {t['se']:.2f} bb/100 against Mark 3, a screen's "
+                    f"figure, never quoted as the gain: S1b's gate and leave-one-out judge it)."}
 
 
 # --- the summary's text ---------------------------------------------------------------------------
@@ -1072,14 +1109,15 @@ def summary_markdown(s: dict) -> str:
     lines += ["", f"## The arms (BH at q = {r['q']}, Te = {r['exploiter']['te']} provisional)",
               "",
               "| Arm | Tables, arm - Mark 3 | p | LBR6 De (equity) | p | De A6 | Arena (plain) "
-              "| Tables no worse | Exploiter | Arena no worse | Discoveries | Verdict |",
-              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- | --- |"]
+              "| Tables no loss | Tables no worse | Exploiter | Arena no worse | Discoveries | Verdict |",
+              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- |"]
     for arm, a in s["arms"].items():
         g = a["guards"]
         lines.append(
             f"| {arm} | {_f(a['tables']['pooled'])} | {_p(a['tables']['p'])} | "
             f"{_f(a['lbr6']['de'], 1)} | {_p(a['lbr6']['p'])} | {_f(a['lbr6']['de_a6'], 1)} | "
-            f"{_f(a['arena']['plain'])} | {_yn(g['tables_no_worse'])} | {_yn(g['exploiter'])} | "
+            f"{_f(a['arena']['plain'])} | {_yn(g['tables_no_loss'])} | "
+            f"{_yn(a['tables']['no_worse'])} (flag) | {_yn(g['exploiter'])} | "
             f"{_yn(g['arena_no_worse'])} | {', '.join(a['discoveries']) or 'none'} | "
             f"{a['verdict']} |")
     lines += ["", "## Each table (arm - Mark 3, replayed 6 times, bb/100)", "",
