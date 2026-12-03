@@ -81,9 +81,27 @@ Both are open now on the inputs below; the restrictions after them apply to both
   - **R-c.** The values in the sandbox's local profile (the designated test-account names, the
     environment's identity).
   - **R-d.** End-to-end evaluation inside the approved environment (Stage S7's second half).
-- **Always out of scope:** public real-money games; acting in any poker client (clicks or keys;
-  `app/interact/` keeps no system pointer or keyboard backend); anything that hides the tool or
-  evades detection; new OCR engines, models or services, or a camera-only fork of recognition.
+- **Always out of scope (permanent operating restrictions, never conditional):** public
+  real-money games and any live decision advice on hands where real third-party money is at stake;
+  acting in any poker client (clicks or keys; `app/interact/` keeps no system pointer or keyboard
+  backend); anything that hides the tool or evades detection; new OCR engines, models or services,
+  or a camera-only fork of recognition.
+- **Two kinds of limit, kept apart (3 Dec 2026).** R-a to R-d are *conditional* deliverables, not
+  inherent prohibitions: they are ordinary engineering (capturing an interface, learning its
+  templates, storing profile values, end-to-end eval) whose single dependency is access to the
+  GGPoker client, which is gated on `AUTHORIZATION.md` being operative. They are recorded as
+  required project deliverables with that dependency named, not as forbidden activities. The
+  permanent list above is different: it holds regardless of any verification. Each activity is
+  judged by its own inputs and outputs, so restrictions on one do not extend to unrelated ones:
+  calibration, perspective normalization, OCR and offline benchmarking **on our own tables / 247 /
+  synthetic** carry none of the R-a to R-d or permanent restrictions.
+- **What proceeds now toward R-b and R-c (site-neutral scaffolding).** The generic, GGPoker-free
+  parts are open and built on our own fixtures: the site-profile *mechanism* (section 11), the
+  calibration and template-learning *tooling* validated against our own demo table as a stand-in
+  interface, the operator-profile *schema and loader*, and operator-integration *documentation*
+  (how a profile is built, loaded and gated). Only the population of a profile from GGPoker's own
+  pictures and the GGPoker-specific values (R-b templates, R-c account/environment identity) wait
+  on R-a. The operative flip that unlocks R-a is tracked in `AUTHORIZATION.md`.
 - **Environment identity can't be established from pixels.** A hero name read from the table
   that matches a designated test account is necessary, not sufficient: the same name, a copy of
   the client or a recording all look the same to a camera. The software can't verify where it
