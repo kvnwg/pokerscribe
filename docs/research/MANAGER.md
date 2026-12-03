@@ -30,7 +30,27 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Now (2 Dec 2026, evening)
+## Now (3 Dec 2026, 20:15 UTC)
+
+- **Priority (Kevin, 3 Dec):** the strategy engine. Camera, OCR and image-recognition work is
+  suspended and preserved (ROADMAP.md top, CAPTURE_REQUIREMENTS.md banner, CLAUDE.md "Reader
+  work"). Draft PRs #156 and #164 hold the last camera work, unmerged; both camera workers
+  archived.
+- **Running:** the S1a repair screen (#163 merged; cap $9.50 approved by Kevin 3 Dec), launched
+  from Kevin's Mac in Terminal (no Claude Code there; give plain commands). Results come back as
+  `~/s1a-screen`; the repair-screen worker (session_01UoYu8qN2EdEWSJmho21SHu) writes them up.
+  Free check: N (never_all_in) +26.1 ± 4.7, L nothing, P moves tables both ways.
+  Kevin's 200-deal LBR6-wide-T on Mark 3 on his Mac: +315.9 ± 48.6 bb/100 (sleep stall
+  explained: lid closed).
+- **Limps - 2** (session_01UoYu8qRX5Qi8RUvzKfYLGV, $0): P1 material (repeat z 3.30), about +3
+  bb/100 in limped pots, stations the biggest share. Full Stage 1 plus a Stage 2 plan ($0,
+  12 to 15 container-hours) due about 01:00 to 02:00 UTC 4 Dec; Stage 2 waits for approval.
+- **Waiting on Kevin:** #162 (S0 E1/E2 lab bank, three items). Cloud quota resubmit on 5 Dec
+  (trigger set).
+- **Authorization:** AUTHORIZATION.md stays not operative; the manager's position is recorded
+  there as stable. Kevin asked not to reopen it; raise only if a requested task depends on it.
+
+## Earlier (2 Dec 2026, evening)
 
 - **Plan:** `ROADMAP.md`, approved by Kevin 2 Dec with $100; each paid run's cap still goes to
   him. Order: S0-min, S1a (repair Mark 3, $0), S1b.0 (cheap comparisons), S1b (first paid run).
