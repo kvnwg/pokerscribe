@@ -8,9 +8,15 @@ Each DIR is one capture_diag run (`--out DIR`): one session, a camera rig and it
 compares two channels of every run on the very same pictures. The unit is the deal (a hand of a
 layout): its pictures share cards, stacks and the reader's hand memory, so fields are summed per
 deal. For each pair and each outcome (correct, incorrect, missing), the statistic is the paired
-difference in the rate over all submitted fields (a refused picture counts, as an empty read):
+difference in the rate per truth field over all submitted pictures (a refused picture counts, as
+an empty read):
 
-    d = sum over deals of (count through TREATMENT - count through CONTROL) / sum of fields
+    d = sum over deals of (count through TREATMENT - count through CONTROL) / sum of truth fields
+
+The truth fields of a picture are those an empty read is scored on (tools/fieldscore.py
+truth_keys): the same on every channel. Correct and missing count those fields; incorrect counts
+every confident error, false positives included (a seat, card or acting seat read where there
+is none), so a rate can't improve by reading things that aren't there.
 
 Its uncertainty comes from the cluster bootstrap over sessions: sessions resampled with
 replacement, each bringing all its deals (the deals' spread enters through the session totals).
@@ -61,15 +67,17 @@ def load_channel(run: str, channel: str) -> List[dict]:
     with open(path) as fh:
         rows = [json.loads(line) for line in fh if line.strip()]
     for r in rows:
-        if "fields" not in r or "picture" not in r:
-            raise ValueError(f"{path}: written by a capture_diag without per-picture field counts")
+        if "base" not in r or "picture" not in r:
+            raise ValueError(f"{path}: written by a capture_diag without per-picture truth fields")
     return rows
 
 
 def picture_counts(row: dict) -> Dict[str, int]:
+    """Per truth field: `fields` is the picture's truth fields, `correct` those read right,
+    `missing` those not read, `incorrect` every confident error (false positives included)."""
     inc = sum(1 for p in row["problems"] if p["outcome"] == "incorrect")
     mis = sum(1 for p in row["problems"] if p["outcome"] == "missing")
-    return {"fields": int(row["fields"]), "incorrect": inc, "missing": mis, "correct": int(row["fields"]) - inc - mis,
+    return {"fields": int(row["base"]), "incorrect": inc, "missing": mis, "correct": int(row["correct_base"]),
             "refused": 1 if row.get("refused") else 0, "pictures": 1}
 
 
@@ -87,10 +95,10 @@ class PairedRun:
 
     def __init__(self, run: str, treatment: str, control: str):
         t, c = load_channel(run, treatment), load_channel(run, control)
-        kt = [(r["layout"], r["hand"], r["picture"], r["fields"]) for r in t]
-        kc = [(r["layout"], r["hand"], r["picture"], r["fields"]) for r in c]
+        kt = [(r["layout"], r["hand"], r["picture"], r["base"]) for r in t]
+        kc = [(r["layout"], r["hand"], r["picture"], r["base"]) for r in c]
         if kt != kc:
-            raise ValueError(f"{run}: {treatment} and {control} didn't see the same pictures with the same fields")
+            raise ValueError(f"{run}: {treatment} and {control} didn't see the same pictures with the same truth")
         dt, dc = deal_table(t), deal_table(c)
         self.run = run
         self.deals = sorted(dt)

@@ -86,6 +86,33 @@ as above, the same hands per layout) such that every no-harm comparison's planne
 allocation). If that isn't reachable within 60 sessions, part 2 says which comparisons fall
 short and what power they have.
 
+### Amendment, 3 Dec 2026, before any pilot result was analysed
+
+The first pilot launch was stopped after 2 of its 12 sessions. Checking those two showed that the
+number of fields scored on a picture differs between arms: some fields exist only because
+something was read (a false positive: an extra seat or an acting seat where none is; or a bet read
+on `compact`, the one layout that doesn't draw bets). Rates over those counts would have different
+denominators in the two arms of a pair, and `capture_stats` refused to pair them. The rates are
+now per **truth field**: the fields an empty read is scored on (`tools/fieldscore.py`
+`truth_keys`), the same on every channel. Correct and missing count those fields; incorrect counts
+every confident error, false positives included. `capture_diag` writes each picture's truth fields
+(`base`) and how many were correct (`correct_base`).
+
+Nothing else changes: arms, profiles, seeds, rotation, verdict rule, estimator and sizing rule
+are as above. The stopped launch's outputs are not used. New sha256:
+
+| File | sha256 |
+| --- | --- |
+| `tools/capture_diag.py` | `1c34d08a6e5e3b484fbab49dc0c6f59ba9cbd549c9ec8afa48677bdd63a452bf` |
+| `tools/capture_stats.py` | `760190405738e50a605841b46d663ef75f27683d8b52b05b09084f6c7a1a8ca3` |
+| `tools/fieldscore.py` | `a083c64e099ce42941de4742bf0b49eda31ec853682b24724c1edb09259562f5` |
+
+Seen in passing in those two sessions' summaries, and recorded so it can't be said to have shaped
+the rule after the fact: on `phone-hard` the tone table lowered the correct share sharply. The
+cause, from one frame: the chart's dark patches come back crushed together (the room's black level
+and the lamp's veil), so the table stretches the dark end steeply and amplifies the noise in the
+dark seat plates. The rule above was written before; it stands.
+
 ## Part 2: the measured run
 
 Written after the pilot, before the measured run.

@@ -20,7 +20,8 @@ def _write(run, channel, pictures):
             n[lay] = k + 1
             probs = [{"field": "bet", "index": str(i), "outcome": "incorrect"} for i in range(inc)]
             probs += [{"field": "pot", "index": str(i), "outcome": "missing"} for i in range(mis)]
-            fh.write(json.dumps({"layout": lay, "hand": hand, "picture": k, "fields": fields, "problems": probs,
+            fh.write(json.dumps({"layout": lay, "hand": hand, "picture": k, "fields": fields, "base": fields,
+                                 "correct_base": fields - inc - mis, "problems": probs,
                                  "refused": ["blurred"] if ref else []}) + "\n")
 
 

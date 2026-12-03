@@ -132,6 +132,27 @@ def test_an_unread_picture_is_missing_never_wrong():
     assert by[("to call", 0)].outcome == MISSING and by[("hero to act", 0)].outcome == MISSING
 
 
+def test_truth_fields_are_the_same_whatever_is_read():
+    """The fields the truth alone fixes (the base of every rate in tools/capture_stats.py) don't
+    depend on the read: an extra seat read, or a bet read on a layout that doesn't draw bets,
+    adds a field to the score but not to the base."""
+    from tools.fieldscore import truth_keys
+
+    h = _hand([1000, 950, 800], [0, 20, 40], current=40.0)
+    view = SimpleNamespace(phase_play=True, hero_cards=["Ah", "Kd"], board=["2c", "7h", "Ts"], acting=2)
+    st = _state([_player("You", (100, 400), 1000, hero=True), _player("P1", (100, 100), 950, bet=20),
+                 _player("P2", (400, 100), 800, bet=40), _player("Ghost", (700, 700), 10)],
+                board=["2c", "7h", "Ts"], hero_cards=["Ah", "Kd"], pot=60.0)
+    for show_bets in (True, False):
+        base = truth_keys(h, view, PLATES, 1.0, False, show_bets, lambda s: None)
+        assert base == truth_keys(h, view, PLATES, 1.0, False, show_bets, lambda s: s.pot.value)
+        keys = {f.key for f in _score(st, h, view, show_bets=show_bets).fields}
+        assert ("seat", ("extra", 3)) in keys - base  # a false positive: scored, not in the base
+        if not show_bets:
+            assert ("bet", 1) in keys - base  # a bet read where none is drawn
+        assert base <= keys
+
+
 def test_the_button_is_reported_without_changing_the_field_counts():
     """R13 names the button: it is the position field of the seat that has it, shown as its own
     row and not counted twice."""

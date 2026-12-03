@@ -221,6 +221,14 @@ def unread_frame(h, view, plates, unit: float, hero_turn: bool, show_bets: bool,
     return score
 
 
+def truth_keys(h, view, plates, unit: float, hero_turn: bool, show_bets: bool, pot_for_odds) -> set:
+    """The fields the truth alone fixes: those an empty read is scored on. Every other field of a
+    score exists only because something was read (a false positive: an extra seat or card, an
+    acting seat where none is; or a bet read on a layout that doesn't draw bets). Rates per truth
+    field have the same base on every channel, so channels pair picture by picture."""
+    return {f.key for f in unread_frame(h, view, plates, unit, hero_turn, show_bets, pot_for_odds).fields}
+
+
 class Tally:
     """Field outcomes summed over many pictures."""
 

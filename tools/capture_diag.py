@@ -22,7 +22,8 @@ reader is deterministic on one machine); a picture that doesn't match the one sh
 its digest, is read again, and the report counts those.
 
 DIR/frames_CHANNEL.jsonl has one line per picture: the layout, the hand (the deal), the picture's
-number in its layout, the fields scored, the refusals, the frame's quality and camera parameters,
+number in its layout, the fields scored, the fields the truth alone fixes (`base`, the same on
+every channel; tools/fieldscore.py truth_keys) and how many of them were correct, the refusals, the frame's quality and camera parameters,
 and every field not correct. tools/capture_stats.py pairs these across channels and runs.
 
 Where a channel's wrong or missing field starts:
@@ -69,7 +70,7 @@ from app.recognition.amounts import find_amounts  # noqa: E402
 from app.tests.demo_table import for_players, layouts  # noqa: E402
 from app.vision.ocr import FallbackOcr  # noqa: E402
 from tools.capture_channels import make_channel  # noqa: E402
-from tools.fieldscore import CORRECT, FIELDS, MISSING, Tally, close, merge, score_frame  # noqa: E402
+from tools.fieldscore import CORRECT, FIELDS, MISSING, Tally, close, merge, score_frame, truth_keys  # noqa: E402
 from tools.selftest import Run, Scribe  # noqa: E402
 
 CAPTURE, LAYOUT, CHARS, PARSING, CARDS, LEARNING, READER = (
@@ -281,8 +282,10 @@ class Diag:
                         s.stability_flips[f.name] += 1
         s.cpu_frame.append(run.cpu_seconds)
         if self.log:
+            base = truth_keys(h, view, drawn_meta["plates"], run.lay.unit, hero_turn, run.lay.show_bets, pot_for_odds)
             self.log.write(json.dumps({
                 "layout": run.lay.name, "hand": view.hand_no, "picture": picture, "fields": len(score.fields),
+                "base": len(base), "correct_base": sum(1 for f in score.fields if f.outcome == CORRECT and f.key in base),
                 "frame": cap.frame if cap else None,
                 "fresh": cap.fresh if cap else True, "stale_grabs": cap.stale if cap else 0,
                 "acquire_s": round(cap.seconds, 5) if cap else 0.0, "read_s": round(run.read_seconds, 4),

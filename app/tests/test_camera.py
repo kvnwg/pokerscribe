@@ -578,6 +578,11 @@ def test_capture_diag_shares_the_read_as_drawn_and_pairs_with_capture_stats(tmp_
     assert drawn[0] == drawn[1]
     rows = [json.loads(x) for x in (tmp_path / "frames_camera_bad_tone.jsonl").read_text().splitlines()]
     assert len(rows) == n and [r["picture"] for r in rows] == list(range(n)) and all(r["fields"] > 0 for r in rows)
+    gated = [json.loads(x) for x in (tmp_path / "frames_camera_bad.jsonl").read_text().splitlines()]
+    assert [r["base"] for r in rows] == [r["base"] for r in gated]  # the truth fields: the same on every channel
+    for r in rows + gated:
+        on_base = sum(1 for p in r["problems"] if p["outcome"] == "missing")
+        assert r["correct_base"] + on_base <= r["base"]
     stats = subprocess.run([sys.executable, "tools/capture_stats.py", "--runs", str(tmp_path), "--pair",
                             "camera:bad,camera:bad:tone", "--gate", "camera:bad,camera:bad:tone", "--resamples", "200"],
                            cwd=ROOT, capture_output=True, text=True, timeout=300)
