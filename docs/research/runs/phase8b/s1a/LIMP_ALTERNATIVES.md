@@ -111,8 +111,9 @@ slows wall time, not CPU seconds.
 
 - **E1, the training tables**: `limp_alternatives/limp_tables.py`, tools/compare.py's paired
   duplicate comparison (replayed 6 times, 100bb), each of L, F and M against S at the seven
-  training tables, HANDS hands a table, seeds 1,301,701 to 1,301,707. Every hand is tagged before
-  the two agents can differ: **class A** when a bot limped before the agent's first action.
+  training tables, 20,004 hands a table (the first run took 114 s, well under the 12 minutes
+  that would have halved it), seeds 1,301,701 to 1,301,707. Every hand is tagged before the two
+  agents can differ: **class A** when a bot limped before the agent's first action.
   The **twin tables** are the same bots and the same deals with every such limp turned into a fold;
   class A is the same set of deals at both (checked hand by hand). **G(Y)** = Y's class-A gain over
   S at the original tables minus its gain on the same deals at the twin tables: what Y gains
