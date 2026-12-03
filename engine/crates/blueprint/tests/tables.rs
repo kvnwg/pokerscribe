@@ -807,3 +807,170 @@ fn table_match_plays_strategy_files_in_the_arena() {
     assert!(!ok && err.contains("two files or more"), "{err}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// `blueprint latency`: the latency harness (`arena::latency::cli`) with table strategy files
+/// as agents. A decision set recorded with a file and the arena's bots, then timed for the
+/// file with and without read rules (`FILE?read=...`, `blueprint::ReadRules`): every decision
+/// of the set is timed, the file answers every one itself (no fallback, no deadline
+/// violation at a 10 s deadline), the same seed records the same set, and the report has the
+/// percentiles ROADMAP 2.12 asks for. Unknown agents and bad options are refused.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn latency_times_table_files_with_and_without_read_rules() {
+    use std::process::Command;
+
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let dir = std::env::temp_dir().join(format!("blueprint-latency-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let spec = TableSpec {
+        players: 3,
+        stack_bb: 100,
+        menu: "minimal".into(),
+        abstraction: PathBuf::from(&tables),
+        training: Training {
+            threads: 2,
+            ..Training::default()
+        },
+        ante: 0,
+        rake: Default::default(),
+        limp: None,
+    };
+    let config = dir.join("config.json");
+    std::fs::write(
+        &config,
+        serde_json::json!({"spec": spec, "until": 100_000, "every_minutes": 10.0}).to_string(),
+    )
+    .unwrap();
+    let ckdir = dir.join("ck");
+    let trained = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+        .arg("--config")
+        .arg(&config)
+        .arg("--checkpoint-dir")
+        .arg(&ckdir)
+        .output()
+        .unwrap();
+    assert!(
+        trained.status.success(),
+        "{}",
+        String::from_utf8_lossy(&trained.stderr)
+    );
+    let file = ckdir.join("strategy.bps");
+    let latency = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+            .arg("latency")
+            .args(args)
+            .output()
+            .unwrap();
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&out.stderr).into_owned(),
+        )
+    };
+    let me = format!("blueprint:{}", file.display());
+    let agents = format!("{me},random,tag");
+    let record = |out: &Path| {
+        let (ok, err) = latency(&[
+            "record",
+            "--agents",
+            &agents,
+            "--deals",
+            "40",
+            "--seed",
+            "5",
+            "--streets",
+            "preflop,flop,turn,river",
+            "--out",
+            &out.display().to_string(),
+        ]);
+        assert!(ok, "{err}");
+        std::fs::read_to_string(out).unwrap()
+    };
+    let set = dir.join("set.json");
+    let first = record(&set);
+    assert_eq!(
+        first,
+        record(&dir.join("again.json")),
+        "the same seed, the same set"
+    );
+    let points: serde_json::Value = serde_json::from_str(&first).unwrap();
+    let n = points["points"].as_array().unwrap().len();
+    assert!(n > 100, "{n} decisions");
+    for (name, map) in [
+        (me.clone(), "on"),
+        (format!("{me}?read=never-all-in+last-node"), "on"),
+        (format!("{me}?read=last-node"), "off"),
+    ] {
+        let report = dir.join("report.json");
+        let (ok, err) = latency(&[
+            "run",
+            "--agent",
+            &name,
+            "--fallback",
+            "call",
+            "--sets",
+            &set.display().to_string(),
+            "--deadline-ms",
+            "10000",
+            "--map",
+            map,
+            "--out",
+            &report.display().to_string(),
+        ]);
+        assert!(ok, "{name}: {err}");
+        let r: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
+        let all = &r["groups"]["all"];
+        assert_eq!(all["n"].as_u64().unwrap() as usize, n, "{name}: {all}");
+        assert_eq!(all["fallbacks"], 0, "{name}: {all}");
+        assert_eq!(all["deadline_violations"], 0, "{name}: {all}");
+        for k in ["median_ms", "p95_ms", "p99_ms", "max_ms"] {
+            assert!(all[k].as_f64().unwrap() >= 0.0, "{name}: {k} {all}");
+        }
+        assert_eq!(r["run"]["agent"], name.as_str());
+        assert_eq!(r["run"]["guard_ms"].as_f64().unwrap(), 9_500.0);
+    }
+    let (ok, err) = latency(&[
+        "run",
+        "--agent",
+        "nobody",
+        "--fallback",
+        "call",
+        "--sets",
+        &set.display().to_string(),
+        "--out",
+        &dir.join("x.json").display().to_string(),
+    ]);
+    assert!(!ok && err.contains("unknown agent"), "{err}");
+    let bad = format!("{me}?read=sometimes");
+    let (ok, err) = latency(&[
+        "run",
+        "--agent",
+        &bad,
+        "--fallback",
+        "call",
+        "--sets",
+        &set.display().to_string(),
+        "--out",
+        &dir.join("x.json").display().to_string(),
+    ]);
+    assert!(!ok && err.contains("never-all-in"), "{err}");
+    let (ok, err) = latency(&[
+        "run",
+        "--agent",
+        &me,
+        "--fallback",
+        "call",
+        "--sets",
+        &set.display().to_string(),
+        "--map",
+        "maybe",
+        "--out",
+        &dir.join("x.json").display().to_string(),
+    ]);
+    assert!(!ok && err.contains("--map"), "{err}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
