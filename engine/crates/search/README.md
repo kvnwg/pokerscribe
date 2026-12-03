@@ -109,8 +109,9 @@ cargo run --release -p search --example leaf_f16
 Every command takes the settings as options (`--flop-target`, `--flop-iterations`,
 `--turn-target`, `--turn-iterations`, `--river-target`, `--river-iterations`, `--prune`,
 `--turn-river-menu allin|075|standard`, `--leaf-choice opponent|both`, `--play
-average|final`, `--leaf-values f32|f16`, `--preflop on|off` with `--preflop-trigger`,
-`--preflop-target` and `--preflop-iterations`); without them it uses `Settings::default()`. Every
+average|final`, `--leaf-values f32|f16`, `--range-floor F|off`, `--preflop on|off` with
+`--preflop-trigger`, `--preflop-target` and `--preflop-iterations`); without them it uses
+`Settings::default()`. Every
 command that loads a strategy file takes `--tables DIR`, the bucket tables it was trained with,
 for a file trained on another machine (by default the folder the file names; the checksums are
 checked either way).
@@ -159,6 +160,42 @@ blueprint plays a hand that is left out).
 The range check (`search ranges`) plays hands against the blueprint and, at every decision of
 the search agent after the flop, checks that each player's real hand has weight and is in the
 solve.
+
+**Range floors** (`floor.rs`, ROADMAP 4.1 item 3, `docs/research/IDEAS.md` B1; off by
+default, `--range-floor F`, `Settings::range_floor`). An opponent off the blueprint's model
+(B0, Slumbot, LBR, the simulator's bots) can reach a street with its real hand at weight 0,
+and the search then answers a range that can't hold it. A floor `f` mixes `f` of the
+opponent's range at the start of the street just played back in, by mass, over the combos the
+board doesn't block: `w <- (1 - f) w + f (|w| / |w0|) w0`, with `w0` every combo at weight 1
+before the flop and the (floored) range at the last street's start after it. The total mass is
+unchanged and every unblocked combo keeps at least `f` times its share there, so no real hand
+reaches 0. The heads-up agent floors at the flop, the turn and the river (the flop after a
+searched preflop included) and at the preflop search's root; the table preflop search
+(`table_preflop.rs`, `TablePreflopSettings::range_floor`) at its root. Only opponents' ranges
+are floored. **The prune**: after the flop the opponent's range is pruned first (combos under
+`--prune` of its largest weight go to 0, the solve's own rule), then floored, and the solve
+takes it whole, so every combo off the board is in it (Manager Fred, 2 Dec 2026: the floor
+means what it says). A 0.5% floor would otherwise fall under the 0.1% line wherever the range
+is concentrated. The searcher's own range is pruned as before; the preflop solve has no prune.
+The cost is solve time, more combos on the opponent's side: on a k10 six-max lab file's pots of
+two, 1.75 times the turn's solve time over all spots and 2.3 times the river's
+(`docs/research/runs/phase8b/s1a/range_floors/RESULT.md`). A strategy change: off until judged (Kevin's rule of 2 Dec 2026,
+strategy-changing settings wait for gate approval). Tests: `tests/agent.rs` (the flop bit for
+bit against the unfloored ranges, the turn's bound, and an off-model opponent on a
+thresholded blueprint whose real hand reaches 0 without a floor and never with one, and is in
+every solve with it), `tests/preflop.rs`, `tests/table_preflop.rs`, `src/floor.rs`.
+
+At a table the same floor is a primitive for the six-max agent (S4, paused): a
+`table::RangeFloor` (a share, the prune, the seats floored: a searcher's opponents) given to
+`table::replay_with` or `table::ranges_at_with` floors those seats at each street's start,
+pruned first, against their (floored) ranges at the last street's start; without one they are
+`replay` and `ranges_at`, bit for bit (`tests/table.rs`). `search table-ranges`
+(`range_check.rs`) is the range check on a table blueprint: hands with one seat played by an
+arena bot (or the blueprint, as a control) and the others by the blueprint, every seat's range
+replayed with the blueprint as the model, and at each street's start how often a seat's real
+hand is at weight 0 or out of the solve, with no floor and with each floor; `--spots K` also
+times two-player turn and river solves with each. The lab count on a k10 six-max file is in
+`docs/research/experiments.md` ("Range floors: the lab count").
 
 ### A street's tree (`street.rs`)
 
@@ -626,6 +663,35 @@ build S1), not yet an agent:
   the flop) and m (of those, three or more), also counting only hands where the seat acts
   after the flop. Census counts add, and read back from JSON.
 
+### Preflop search at a table, pots of two (`table_preflop.rs`; ROADMAP 4.1 item 2c; off by default)
+
+`TablePreflop` is a table blueprint (Mark 3) that searches the rest of the preflop once the pot
+is down to two players after another seat's action off the menu, and plays the blueprint
+everywhere else, bit for bit (and off, `settings` `None`, everywhere). Three- and four-way
+preflop search (Pluribus's rule allows up to four players) is deferred
+(`docs/research/runs/phase8b/s1a/OFF_MENU.md`).
+
+- **When** (Pluribus's rule, `off_menu_by`): an action before the flop of another seat more
+  than one big blind (`TablePreflopSettings::trigger_bb`) from the size of every action of the
+  blueprint's menu at that real state; a raise's size is the amount it raises to, a check or
+  call's the bet it matches, so a limp where the menu has no limp is one when the smallest
+  open is more than a big blind above it. Folds never.
+- **The root**: the later of where the pot became one of two and just after the first such
+  action. The two seats are `pot_seats` (0 out of position after the flop); the folded seats'
+  chips are the preflop problem's dead chips (`preflop::Problem::dead`: part of the pot at
+  every end and at the root, 0 heads-up, where nothing changes). The ranges there are the
+  blueprint's readings of every action before it (`mapped_action_prob_for_range`, an off-menu
+  raise averaged over the mapping's draw; an action nothing explains keeps the range).
+- **The solve**: `solve_preflop` on the table state with the table's menus, its flop starts
+  valued from the table file's preflop leaf tables (`search leaf --start flop` on the table
+  file builds them, `TableLeaves` with `Start::Flop`) as a mix over the readings
+  `TableBlueprint::decision_points_mapped` gives (each off-menu raise followed both ways with
+  the mapping's probabilities, as the heads-up `decision_points_mapped`). Re-solving and the
+  searcher's earlier decisions fixed as in the heads-up agent. After the flop the blueprint
+  plays, reading the real line as always.
+- **By name**: `pfsearch:<file>` in the Python bindings (`TablePreflop::open`, which needs
+  `<file>.pfleaf`).
+
 ### The multiway solver (`multi/`, Phase 8b)
 
 Phase 8b's plan (`docs/research/runs/phase8b/`, section 1.4) solves a pot of three or more
@@ -868,7 +934,9 @@ method.
 ### Not done
 
 - Ranges against opponents that are not the blueprint: a hand the blueprint would never play
-  that way gets weight 0 (the search then plays it as the blueprint). Not measured.
+  that way gets weight 0 (the search then plays it as the blueprint). Measured on a k10
+  six-max lab file (`search table-ranges`, `docs/research/experiments.md`), not against
+  Slumbot. A range floor is built (above, off) and not judged.
 - A safe re-solving gadget, to compare with the unsafe form under LBR.
 - Leaf values by rollout during the search (as Modicum did): a 200 big blind game's tables are
   large.
@@ -917,6 +985,20 @@ method.
   (none by equity), and the tables change its strategy. In `tests/cloud_job.rs` (ignored, needs built bucket tables): a
   table strategy file's tables through the cloud job and `search leaf`, the same bit for bit
   as a build in one piece.
+- `tests/table_preflop.rs` (ROADMAP 4.1 item 2c): on a trained table of four at 20 big blinds
+  with its preflop leaf tables, off the agent is the blueprint bit for bit at every decision
+  of 300 hands with raises of any size and limps, and on it is still the blueprint wherever
+  it doesn't search; it searches exactly where the rule (worked out apart from the code) says,
+  from the root it says (lines by hand: an odd open, one within a big blind, a limp, three in
+  the pot, a 3-bet off the menu, the searcher's own odd open, after the flop); a searched
+  answer is legal, its range reading is play's number; the root is the real pot with the dead
+  chips, its ranges the blueprint's readings; an answer off the solve's tree is solved again
+  with the searcher's raise fixed, one on it reuses the solve; and a call that is right only
+  with the dead chips in the pot is made (32o and 42o call 200 into 650). In `src/preflop.rs`:
+  the dead chips are paid at a fold, a checked-down flop and an all-in with chips handed back,
+  and the two players' values add up to the pot with them. Heads-up the preflop search is the
+  same bit for bit (`tests/preflop.rs` unchanged; and checked once by a digest of 177
+  decisions, 135 searched, before and after the change).
 - `tests/table_pot.rs` (Phase 8b, S2): the pot's two seats at a table (out of position first,
   the small blind between the blinds, heads-up the big blind) and a pot of three refused; a
   six-max pot with both blinds' chips dead solves on the flop (leaves by equity), the turn and
@@ -996,7 +1078,23 @@ method.
   the model (on the menu the blueprint's own number) and keeps what nothing explains;
   replayed ranges are the updates in order with the board removed, the blueprint's own play
   explains every action and keeps every real hand, and a model per seat changes only that
-  seat; the census on three hands set by hand, f, m, adding and JSON.
+  seat; the census on three hands set by hand, f, m, adding and JSON. A range floor on
+  replayed ranges (200 hands, one seat read by a model that rules its real hand out): without
+  one `ranges_at_with` is `ranges_at` bit for bit; with one the floored seats' flop ranges are
+  the unfloored ones pruned and floored, bit for bit, the searcher's untouched, every combo off
+  the board above 0 on every street with the floor's share kept, and the ruled-out real hand
+  back; bad floors refused. The range check (`range_check.rs`) repeats on its seed, has no real
+  hand at 0 or out of the solve with a floor, on the same looks, and a pot of two solved under
+  a floor takes every combo off the board for the opponent and the same combos for the
+  searcher.
+- Range floors, heads-up (`tests/agent.rs`, `tests/preflop.rs`, `tests/table_preflop.rs`,
+  `src/floor.rs`): the floor keeps the mass and lifts every live combo; pruned first, a range
+  solves whole as it solved pruned; at the flop the opponent's range is off's pruned and
+  floored, bit for bit, and the agent's own is off's; the turn keeps the floor's share; on a
+  thresholded blueprint an off-model opponent's real hand reaches 0 without a floor, never with
+  one, and is in every solve; the preflop root and the flop after it are floored as worked out
+  by hand; the table preflop search floors only the other seat at its root (off, the same
+  ranges object), plays the solve of the floored ranges, and refuses bad floors.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -1147,6 +1245,8 @@ method.
 - `src/agent.rs`: `SearchAgent` (ranges, the per-street solves, re-solving, the `Strategy`).
 - `src/street.rs`: a street's tree over real states; conversion to `subgame`.
 - `src/solve.rs`: `Settings`, the solve of one street.
+- `src/floor.rs`: range floors (ROADMAP 4.1 item 3, off by default): the floor and the prune
+  before it.
 - `src/flop.rs`: the depth-limited flop solver.
 - `src/preflop.rs`: the depth-limited preflop solver over the 169 starting hands.
 - `src/paired.rs`: the preflop search's paired match and its opponent (`Rescaled`).
@@ -1159,6 +1259,8 @@ method.
 - `src/leaf_job.rs`: the build in parts, resumable, and as a `tools/cloud` job.
 - `src/table_leaf.rs`: a table blueprint's pots of two as a game the leaf tables are built for
   (Phase 8b).
+- `src/table_preflop.rs`: a table blueprint with the preflop search of pots of two (ROADMAP 4.1
+  item 2c), off by default.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
@@ -1167,7 +1269,10 @@ method.
 - `src/equity.rs`: exact flop all-in equity.
 - `src/real.rs`, `src/cards.rs`: real states from public information; card and combo numbering.
 - `src/table.rs`: the six-max real state for search (Phase 8b): round roots, the subgame by
-  round and players, every seat's range and its updates, the census.
+  round and players, every seat's range and its updates (with a range floor or without), the
+  census.
+- `src/range_check.rs`: the range check on a table blueprint (`search table-ranges`) and its
+  timing solves.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.

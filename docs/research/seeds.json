@@ -216,6 +216,38 @@
       "use": "Final validation: the success criteria, section 5.9. Reserved by the gates table of ROADMAP.md (section 3, \"1,310,001 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-g4-split",
+      "milestone": "S0",
+      "seeds": [1300801, 1300801],
+      "use": "S0-min item 7 on Mark 3's file: G4's diagnosis (runs/phase8/g4_diagnosis/diag.py) as built and in the counterfactual, one seed for every table of the training and held-out sets (the same decks at every table).",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-bank-harvest",
+      "milestone": "S0",
+      "seeds": [1300811, 1300815],
+      "use": "The spot bank's harvest on Mark 3's file (bank harvest --seed): one seed a lineup, the five lineups of runs/s0/spot_bank.md in their order.",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "mark3-lbr6",
+      "milestone": "S0",
+      "seeds": [1300821, 1300822],
+      "use": "LBR6 against Mark 3's file (lbr6 --seed): fcpa6 the first, LBR6-wide-T the second.",
+      "registered_in": "docs/research/runs/s0/mac_mark3/mark3.py",
+      "date": "2026-12-02"
+    },
+    {
+      "name": "s1a-layout-free-check",
+      "milestone": "S1a",
+      "seeds": [1301901, 1301999],
+      "use": "The memory layout's free check on k10 lab files (docs/research/runs/phase8b/s1a/NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
+      "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
+      "date": "2026-12-02"
     }
   ]
 }

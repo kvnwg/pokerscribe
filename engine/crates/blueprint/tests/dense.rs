@@ -1,43 +1,79 @@
-//! Pluribus's memory layout for table runs (`blueprint::dense`, `cfr::DenseLayout`): an
-//! efficiency change, so every test here is exact.
+//! Pluribus's memory layout for table runs (`blueprint::dense`, `cfr::DenseLayout`) with the
+//! full average everywhere (Kevin, 2 Dec 2026): an efficiency change, so every test here is
+//! exact (ROADMAP section 13, condition (a): every regret and strategy sum bit for bit; (d):
+//! stopped and resumed bit for bit).
 //!
-//! - Where the algorithm is unchanged the run is unchanged: on one thread every regret,
-//!   every preflop strategy sum, every counter and every draw is the index's, bit for bit.
-//! - Where it necessarily differs (no average after the flop), the strategy file differs
-//!   there only: preflop it is the index's byte for byte; after the flop it holds the current
-//!   strategy (the index run's own regrets, matched), and an export averages the snapshots.
-//! - Snapshots are the solver at their iteration, and taking them changes nothing.
-//! - The averaged file is the plain mean of the snapshots, computed here independently, and
-//!   play (`TableBlueprint`) reads exactly the file's strategy.
-//! - A run that stops and resumes, even between the save at a snapshot and its file, ends
-//!   with the same checkpoint, snapshots and strategy, byte for byte.
+//! - On one thread the dense run is the index's: the same counters and draws, every regret
+//!   and every strategy sum bit for bit, and the strategy file byte for byte with the same
+//!   weights. On tables of 2, 3 and 6 players, with the cloud trainer's settings scaled down
+//!   (integer regrets, the floor, linear weighting, pruning that fires) and plain floats,
+//!   limps off and on, with the test bucketer's counts and with k200's bucket count after the
+//!   flop.
+//! - A dense run stopped and resumed twice is the run in one session: the same numbers, the
+//!   same checkpoint and the same file, byte for byte.
+//! - The first version's snapshot settings are read but refused for training, and its files
+//!   (with a header's `snapshots`) still load.
 //!
-//! The games are the test bucketer's (`common::Category`); the ignored test at the end runs
-//! the trainer itself (`TableRun`) on built tables (`BLUEPRINT_TABLES`, as `tests/tables.rs`).
+//! The ignored tests run the trainer itself (`TableRun`) on built tables (`BLUEPRINT_TABLES`,
+//! as `tests/tables.rs`): the same in two sessions as in one, the same as the index run of
+//! the same spec, `export` from the checkpoint, the cloud trainer's stages; and the index's
+//! run on `six-lean` with 6 players at full size, at 100 big blinds without limps and at 50
+//! with them (at 100 with them the dense arrays are 15.3 GB, more than a 15 GB container).
 
 mod common;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use abstract_game::TableGame;
+use abstract_game::{preflop_class, Bucketer, Card, Street, TableGame, TableMenus};
 use blueprint::{
-    decode, quantize, snapshot_name, snapshots_in, DenseSettings, Export, FileGame, Snapshots,
-    StrategyFile, TableBlueprint,
+    with_limp, DenseSettings, Export, FileGame, LimpRule, StrategyFile, TableBlueprint,
 };
-use cfr::{Checkpoints, Mccfr, MccfrConfig, Sampling, Solver};
-use common::{table, Category};
-
-type Table = TableGame<Category>;
+use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
+use common::{table_menus, Category};
 
 /// The bits of each information set's regrets and strategy sums, by key.
 type Numbers = HashMap<u64, (Vec<u64>, Vec<u64>)>;
 
-const PLAYERS: usize = 3;
 const STACK: u32 = 10;
 
-fn game() -> Table {
-    table(PLAYERS, STACK)
+/// A bucketer with `self.0` buckets on each street after the flop (a hash of the cards, the
+/// same for any order of them) and the 169 starting hands before it: k200's bucket count.
+#[derive(Clone, Copy, Debug)]
+struct Hashed(u64);
+
+impl Bucketer for Hashed {
+    fn num_buckets(&self, street: Street) -> u64 {
+        if street == Street::Preflop {
+            169
+        } else {
+            self.0
+        }
+    }
+
+    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        if board.is_empty() {
+            return preflop_class(hole) as u64;
+        }
+        let mut hole = hole;
+        hole.sort_unstable();
+        let mut board = board.to_vec();
+        board.sort_unstable();
+        let mut x: u64 = 0xcbf2_9ce4_8422_2325;
+        for &c in hole.iter().chain(&[u8::MAX]).chain(&board) {
+            x ^= c as u64;
+            x = x.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        (x ^ (x >> 29)) % self.0
+    }
+}
+
+fn menus(limps: bool) -> TableMenus {
+    with_limp(table_menus(), limps.then_some(LimpRule::Everyone))
+}
+
+fn game<B: Bucketer>(players: usize, limps: bool, bucketer: B) -> TableGame<B> {
+    TableGame::new(players, STACK, &menus(limps), bucketer, 1 << 22).unwrap()
 }
 
 /// A scratch directory, removed at the end.
@@ -63,27 +99,28 @@ impl Drop for Scratch {
 }
 
 /// The cloud trainer's settings scaled down (integer regrets with Pluribus's floor, linear
-/// weighting, pruning that fires), and plain floats.
-fn configs() -> Vec<(&'static str, MccfrConfig)> {
-    let es = MccfrConfig::new(Sampling::External, 11);
-    vec![
-        ("floats", es),
-        (
-            "integers-linear-pruning",
-            es.compact(100.0)
-                .regret_floor(-3.1e6)
-                .linear(250, 4_000)
-                .pruning(1_500, -2.0, 0.95),
-        ),
-    ]
+/// weighting, pruning that fires).
+fn cloud(seed: u64) -> MccfrConfig {
+    MccfrConfig::new(Sampling::External, seed)
+        .compact(100.0)
+        .regret_floor(-3.1e6)
+        .linear(250, 4_000)
+        .pruning(1_500, -2.0, 0.95)
 }
 
-fn dense(cfg: MccfrConfig) -> Mccfr<Table> {
-    let layout = game().dense_layout().expect("a table game has one");
-    Mccfr::dense(game(), cfg, layout)
+fn floats(seed: u64) -> MccfrConfig {
+    MccfrConfig::new(Sampling::External, seed)
 }
 
-fn numbers(solver: &Mccfr<Table>) -> Numbers {
+fn iterations() -> u64 {
+    if cfg!(debug_assertions) {
+        2_000
+    } else {
+        6_000
+    }
+}
+
+fn numbers<G: cfr::Game + Sync>(solver: &Mccfr<G>) -> Numbers {
     let mut out = HashMap::new();
     for part in 0..solver.set_parts() {
         solver.for_each_set_in(part, |key, regrets, sums| {
@@ -94,463 +131,235 @@ fn numbers(solver: &Mccfr<Table>) -> Numbers {
     out
 }
 
-fn export(solver: &Mccfr<Table>) -> Export {
+fn export<B: Bucketer + Sync>(solver: &Mccfr<TableGame<B>>) -> Export {
     StrategyFile::from_table_solver(solver, None, None, 0.0)
 }
 
-/// The street of the information set with `key`.
-fn street(key: u64) -> usize {
-    let layout = game().layout();
-    layout.street((key % layout.len() as u64) as u32)
+fn dense<B: Bucketer + Sync>(game: TableGame<B>, cfg: MccfrConfig) -> Mccfr<TableGame<B>> {
+    let layout = game.dense_layout().expect("a table game has one");
+    Mccfr::dense(game, cfg, layout)
 }
 
-#[test]
-fn where_the_algorithm_is_the_same_the_run_is_the_same() {
-    for (name, cfg) in configs() {
-        let mut indexed = Mccfr::new(game(), cfg);
-        indexed.run(6_000);
-        let mut dense = dense(cfg);
-        dense.run(6_000);
-        assert_eq!(indexed.iterations(), dense.iterations(), "{name}");
-        // The same traversals: the same draws, nodes and pruning.
-        assert_eq!(indexed.stats(), dense.stats(), "{name}");
-        if cfg.pruning.is_some() {
-            assert!(dense.stats().pruned_traversals > 0, "{name}: pruning fired");
-        }
-        let (a, b) = (numbers(&indexed), numbers(&dense));
-        let (mut preflop, mut later, mut missing) = (0, 0, 0);
-        for (key, (regrets, sums)) in &a {
-            let first = street(*key) == 0;
-            match b.get(key) {
-                Some((r, s)) => {
-                    assert_eq!(r, regrets, "{name}: regrets of {key}");
-                    if first {
-                        assert_eq!(s, sums, "{name}: preflop sums of {key}");
-                        preflop += 1;
-                    } else {
-                        assert!(s.is_empty(), "{name}: {key} keeps no sums after the flop");
-                        later += 1;
-                    }
-                }
-                None => {
-                    // The dense layout can't tell a set whose numbers are all zero from one
-                    // never reached.
-                    missing += 1;
-                    let zero = |x: &[u64]| x.iter().all(|&v| f64::from_bits(v) == 0.0);
-                    assert!(zero(regrets) && (!first || zero(sums)), "{name}: {key}");
-                }
-            }
-        }
-        assert_eq!(b.len() + missing, a.len(), "{name}: no other sets");
-        assert!(preflop > 100 && later > 1_000, "{name}: {preflop} {later}");
-        // The memory: the layout's arrays, no index, sums preflop only.
-        let (m, layout) = (dense.memory(), game().dense_layout().unwrap());
-        assert_eq!(m.slots as u64, layout.slots());
-        assert_eq!(m.strategy_bytes as u64, 8 * layout.sum_slots());
-        assert_eq!(m.index_bytes, 24 * layout.groups());
-        let file = game().layout();
-        assert_eq!(layout.groups(), file.len());
-        let slots = |first: bool| -> u64 {
-            (0..file.len() as u32)
-                .filter(|&n| (file.street(n) == 0) == first)
-                .map(|n| file.buckets_at(n) * file.actions(n) as u64)
-                .sum()
-        };
-        assert_eq!(layout.slots(), slots(true) + slots(false));
-        assert_eq!(layout.sum_slots(), slots(true), "{name}: sums preflop only");
-    }
+/// What [`same_run`] counted.
+#[derive(Debug, Default)]
+struct Counted {
+    sets: usize,
+    /// Sets after the flop with a strategy sum that isn't zero: the average the first version
+    /// of the layout didn't keep.
+    later_sums: usize,
+    /// Sets the index met with every number zero, which the dense layout can't tell from sets
+    /// never reached.
+    zero: usize,
 }
 
-#[test]
-fn the_file_differs_only_after_the_flop_where_it_holds_the_current_strategy() {
-    for (name, cfg) in configs() {
-        let mut indexed = Mccfr::new(game(), cfg);
-        indexed.run(6_000);
-        let mut dense = dense(cfg);
-        dense.run(6_000);
-        let (ei, ed) = (export(&indexed), export(&dense));
-        let regrets = numbers(&indexed);
-        let layout = game().layout();
-        let nodes = layout.len() as u64;
-        let first = layout.first_info_sets();
-        let (mut same_preflop, mut differ_later, mut out) = (0, 0, Vec::new());
-        for node in 0..nodes as u32 {
-            let a = layout.actions(node);
-            for bucket in 0..layout.buckets_at(node) {
-                let at = layout.start(node, bucket);
-                let (x, y) = (&ei.file.probs[at..at + a], &ed.file.probs[at..at + a]);
-                // Its key, and its place among all sets (for its weight).
-                let set = node as u64 + bucket * nodes;
-                let weight = (first[node as usize] + bucket) as usize;
-                if layout.street(node) == 0 {
-                    assert_eq!(x, y, "{name}: preflop {node} {bucket}");
-                    assert_eq!(
-                        ei.weights[weight].to_bits(),
-                        ed.weights[weight].to_bits(),
-                        "{name}"
-                    );
-                    same_preflop += 1;
-                    continue;
-                }
-                // After the flop: regret matching on the index run's own regrets.
-                out.clear();
-                out.resize(a, 0u16);
-                if let Some((r, _)) = regrets.get(&set) {
-                    let positive: Vec<f64> =
-                        r.iter().map(|&b| f64::from_bits(b).max(0.0)).collect();
-                    quantize(&positive, &mut out);
-                }
-                assert_eq!(y, &out[..], "{name}: current strategy at {node} {bucket}");
-                assert_eq!(ed.weights[weight], 0.0, "{name}: no sums, no weight");
-                differ_later += (x != y) as u64;
-            }
-        }
-        assert!(
-            same_preflop > 0 && differ_later > 100,
-            "{name}: {differ_later}"
-        );
-        // The same file otherwise: format, game, sizes, iterations.
-        assert_eq!(ei.file.probs.len(), ed.file.probs.len());
-        assert_eq!(
-            ei.file.header.snapshots, None,
-            "{name}: index files are as before"
-        );
-        assert_eq!(ed.file.header.snapshots, Some(vec![]), "{name}");
-        let (mut hi, mut hd) = (ei.file.header.clone(), ed.file.header.clone());
-        (hi.visited, hd.visited, hd.snapshots) = (0, 0, None);
-        assert_eq!(hi, hd, "{name}");
-    }
-}
-
-/// The plain mean of the snapshots after the flop, over the snapshots that reached each
-/// set, from the files themselves; the current strategy where none did; preflop `current`.
-fn mean_of(current: &StrategyFile, files: &[StrategyFile]) -> Vec<u16> {
-    let layout = game().layout();
-    let mut out = current.probs.clone();
-    let mut weights = Vec::new();
-    for node in 0..layout.len() as u32 {
-        if layout.street(node) == 0 {
-            continue;
-        }
-        let a = layout.actions(node);
-        for bucket in 0..layout.buckets_at(node) {
-            let at = layout.start(node, bucket);
-            weights.clear();
-            weights.resize(a, 0.0);
-            let mut reached = 0;
-            for f in files {
-                let p = &f.probs[at..at + a];
-                if p.iter().any(|&q| q > 0) {
-                    reached += 1;
-                    for (w, &q) in weights.iter_mut().zip(p) {
-                        *w += q as f64 / f64::from(u16::MAX);
-                    }
-                }
-            }
-            if reached > 0 {
-                for w in &mut weights {
-                    *w /= reached as f64;
-                }
-                quantize(&weights, &mut out[at..at + a]);
-            }
-        }
-    }
-    out
-}
-
-/// [`mean_of`] as the export computes it: each set's stored integers summed over the
-/// snapshots, then rounded once.
-fn exact_mean_of(current: &StrategyFile, files: &[StrategyFile]) -> Vec<u16> {
-    let layout = game().layout();
-    let mut out = current.probs.clone();
-    for node in (0..layout.len() as u32).filter(|&n| layout.street(n) > 0) {
-        let a = layout.actions(node);
-        for bucket in 0..layout.buckets_at(node) {
-            let at = layout.start(node, bucket);
-            let sums: Vec<f64> = (0..a)
-                .map(|i| files.iter().map(|f| f.probs[at + i] as u64).sum::<u64>() as f64)
-                .collect();
-            if sums.iter().any(|&s| s > 0.0) {
-                quantize(&sums, &mut out[at..at + a]);
-            }
-        }
-    }
-    out
-}
-
-#[test]
-fn snapshots_are_the_solver_at_their_iteration_and_the_export_is_their_mean() {
-    let (_, cfg) = configs().pop().unwrap();
-    let dir = Scratch::new("snapshots");
-    let settings = DenseSettings {
-        first_snapshot: 1_000,
-        snapshot_every: 1_500,
-    };
-    let snaps = Snapshots::new(settings, dir.path());
-    let mut solver = dense(cfg);
-    let report = snaps.train(&mut solver, 6_000, None, export).unwrap();
-    assert_eq!(report.stop, cfr::Stop::Finished);
-    let points = vec![1_000, 2_500, 4_000, 5_500];
-    assert_eq!(snapshots_in(dir.path()).unwrap(), points);
-    assert_eq!(settings.upto(6_000), points);
-
-    // Each snapshot is the solver at its iteration, and stopping there changed nothing.
-    let mut plain = dense(cfg);
-    let mut files = Vec::new();
-    for &t in &points {
-        plain.run(t - plain.iterations());
-        let f = StrategyFile::load(&dir.path().join(snapshot_name(t))).unwrap();
-        assert_eq!(f.header.iterations, t);
-        assert_eq!(f.header.snapshots, Some(vec![]));
-        assert_eq!(f.probs, export(&plain).file.probs, "snapshot at {t}");
-        files.push(f);
-    }
-    plain.run(6_000 - plain.iterations());
-    assert_eq!(numbers(&plain), numbers(&solver));
-    assert_eq!(plain.stats(), solver.stats());
-
-    // The export: the mean of the snapshots after the flop, the average preflop.
-    let current = export(&solver);
-    let averaged = snaps.average(solver.game(), export(&solver)).unwrap();
-    let want = mean_of(&current.file, &files);
-    // The mean here is in floats: a rounding apart at most, a unit of 65,535 a set.
-    let layout = game().layout();
-    let (mut exact, mut off_by_one, mut sets_moved) = (0, 0, 0);
-    for node in 0..layout.len() as u32 {
-        let a = layout.actions(node);
-        for bucket in 0..layout.buckets_at(node) {
-            let at = layout.start(node, bucket);
-            let (x, y) = (&averaged.file.probs[at..at + a], &want[at..at + a]);
-            if layout.street(node) == 0 {
-                assert_eq!(x, &current.file.probs[at..at + a], "preflop is the average");
-            }
-            let gap = x.iter().zip(y).map(|(&p, &q)| p.abs_diff(q)).max().unwrap();
-            assert!(gap <= 1, "{node} {bucket}: {x:?} against {y:?}");
-            if gap == 0 {
-                exact += 1;
-            } else {
-                off_by_one += 1;
-            }
-            sets_moved += (x != &current.file.probs[at..at + a]) as u64;
-        }
-    }
-    assert!(
-        exact > 50 * off_by_one,
-        "{exact} exact, {off_by_one} a unit apart"
+/// `dense` ran as `indexed` did, bit for bit: the same iterations, counters and draws, every
+/// regret and every strategy sum, no other sets, and the same strategy file byte for byte
+/// with the same weights. The dense run holds the layout's arrays, sums for every slot.
+fn same_run<B: Bucketer + Sync>(
+    name: &str,
+    indexed: &Mccfr<TableGame<B>>,
+    dense: &Mccfr<TableGame<B>>,
+) -> Counted {
+    assert_eq!(indexed.iterations(), dense.iterations(), "{name}");
+    assert_eq!(
+        indexed.stats(),
+        dense.stats(),
+        "{name}: the same traversals"
     );
-    assert!(sets_moved > 100);
-    let visited = (0..layout.len() as u32)
-        .flat_map(|n| (0..layout.buckets_at(n)).map(move |b| (n, b)))
-        .filter(|&(n, b)| {
-            let at = layout.start(n, b);
-            averaged.file.probs[at..at + layout.actions(n)]
-                .iter()
-                .any(|&q| q > 0)
-        })
-        .count() as u64;
-    assert_eq!(averaged.file.header.visited, visited);
-    assert_eq!(averaged.file.header.snapshots, Some(points.clone()));
-    assert!(averaged.from_regrets < current.from_regrets);
+    let file = indexed.game().layout();
+    let nodes = file.len() as u64;
+    let (a, b) = (numbers(indexed), numbers(dense));
+    let zero = |x: &[u64]| x.iter().all(|&v| f64::from_bits(v) == 0.0);
+    let mut counted = Counted {
+        sets: a.len(),
+        ..Counted::default()
+    };
+    for (key, (regrets, sums)) in &a {
+        match b.get(key) {
+            Some((r, s)) => {
+                assert_eq!(r, regrets, "{name}: regrets of {key}");
+                assert_eq!(s, sums, "{name}: strategy sums of {key}");
+                if file.street((key % nodes) as u32) > 0 && !zero(sums) {
+                    counted.later_sums += 1;
+                }
+            }
+            None => {
+                counted.zero += 1;
+                assert!(zero(regrets) && zero(sums), "{name}: {key}");
+            }
+        }
+    }
+    assert_eq!(b.len() + counted.zero, a.len(), "{name}: no other sets");
+    let (x, y) = (export(indexed), export(dense));
+    assert_eq!(x.file.to_bytes(), y.file.to_bytes(), "{name}: the file");
+    let bits = |w: &[f64]| w.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+    assert_eq!(bits(&x.weights), bits(&y.weights), "{name}: the weights");
+    assert_eq!(x.from_regrets, y.from_regrets, "{name}");
+    assert_eq!(x.file.header.snapshots, None, "{name}");
+    // The memory: the layout's arrays, no index, a sum for every slot.
+    let layout = dense.dense_layout().expect("dense");
+    let m = dense.memory();
+    assert_eq!(
+        layout.sum_slots(),
+        layout.slots(),
+        "{name}: sums everywhere"
+    );
+    assert_eq!(m.slots as u64, layout.slots(), "{name}");
+    assert_eq!(m.strategy_bytes as u64, 8 * layout.sum_slots(), "{name}");
+    assert_eq!(m.index_bytes, 24 * layout.groups(), "{name}");
+    assert_eq!(layout.groups(), file.len(), "{name}");
+    counted
+}
 
-    // Exactly: the snapshot's integers summed and rounded once, set by set.
-    assert_eq!(averaged.file.probs, exact_mean_of(&current.file, &files));
+fn compare<B: Bucketer + Sync + Copy>(
+    name: &str,
+    players: usize,
+    limps: bool,
+    bucketer: B,
+    cfg: MccfrConfig,
+) -> Counted {
+    let mut indexed = Mccfr::new(game(players, limps, bucketer), cfg);
+    indexed.run(iterations());
+    let mut dense = dense(game(players, limps, bucketer), cfg);
+    dense.run(iterations());
+    if cfg.pruning.is_some() {
+        assert!(dense.stats().pruned_traversals > 0, "{name}: pruning fired");
+    }
+    let counted = same_run(name, &indexed, &dense);
+    assert!(counted.later_sums > 100, "{name}: {counted:?}");
+    counted
+}
 
-    // Play reads the file's strategy, set by set.
-    let saved = dir.path().join("strategy.bps");
-    averaged.file.save(&saved).unwrap();
-    let loaded = StrategyFile::load(&saved).unwrap();
-    assert_eq!(loaded.probs, averaged.file.probs);
-    assert_eq!(loaded.header, averaged.file.header);
-    let play = TableBlueprint::new(game(), loaded).unwrap();
-    let mut probs = Vec::new();
-    for node in 0..layout.len() as u32 {
-        let a = layout.actions(node);
-        for bucket in 0..layout.buckets_at(node) {
-            let at = layout.start(node, bucket);
-            probs.resize(a, 0.0);
-            decode(&averaged.file.probs[at..at + a], &mut probs);
-            let got = play.strategy(node, bucket);
-            assert_eq!(
-                got.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-                probs.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-                "{node} {bucket}"
+#[test]
+fn on_one_thread_the_dense_run_is_the_index_run_bit_for_bit() {
+    for players in [2, 3, 6] {
+        for limps in [false, true] {
+            let name = format!("{players} players, limps {limps}, cloud settings");
+            compare(&name, players, limps, Category, cloud(11));
+        }
+    }
+    compare("3 players, plain floats", 3, false, Category, floats(11));
+    compare(
+        "3 players, limps, plain floats",
+        3,
+        true,
+        Category,
+        floats(12),
+    );
+    // The limps are in the tree: more decision points with them, but heads-up, where the only
+    // seat to limp first in is the small blind, whom the menu already lets limp.
+    for players in [2, 3, 6] {
+        let (off, on) = (
+            game(players, false, Category).layout().len(),
+            game(players, true, Category).layout().len(),
+        );
+        if players == 2 {
+            assert_eq!(on, off);
+        } else {
+            assert!(on > off, "{players} players: {on} against {off}");
+        }
+    }
+}
+
+#[test]
+fn with_k200s_bucket_count_the_dense_run_is_the_index_run_bit_for_bit() {
+    for players in [2, 6] {
+        for limps in [false, true] {
+            let name = format!("{players} players, limps {limps}, 200 buckets");
+            let counted = compare(&name, players, limps, Hashed(200), cloud(21));
+            let layout = game(players, limps, Hashed(200)).dense_layout().unwrap();
+            // Most of the layout is never reached in a short run: the dense arrays hold it
+            // all, unwritten.
+            assert!(
+                (counted.sets as u64) < layout.info_sets(),
+                "{name}: {counted:?}"
             );
         }
     }
 }
 
 #[test]
-fn the_snapshot_due_now_is_the_solver_itself() {
-    let (_, cfg) = configs().pop().unwrap();
-    let dir = Scratch::new("due-now");
-    let settings = DenseSettings {
-        first_snapshot: 1_000,
-        snapshot_every: 1_000,
-    };
-    let snaps = Snapshots::new(settings, dir.path());
-    let mut solver = dense(cfg);
-    snaps.train(&mut solver, 3_000, None, export).unwrap();
-    let with_file = snaps.average(solver.game(), export(&solver)).unwrap();
-    // All three snapshots, the one at 3,000 included.
-    let files: Vec<StrategyFile> = [1_000, 2_000, 3_000]
-        .iter()
-        .map(|&t| StrategyFile::load(&dir.path().join(snapshot_name(t))).unwrap())
-        .collect();
-    let current = export(&solver).file;
-    assert_eq!(with_file.file.probs, exact_mean_of(&current, &files));
-    assert_ne!(
-        with_file.file.probs,
-        exact_mean_of(&current, &files[..2]),
-        "the snapshot at 3,000 counts"
-    );
-    assert_eq!(
-        with_file.file.header.snapshots,
-        Some(vec![1_000, 2_000, 3_000])
-    );
-    // A stop between the save at 3,000 and its snapshot file: the export is the same.
-    let last = dir.path().join(snapshot_name(3_000));
-    std::fs::remove_file(&last).unwrap();
-    let without = snaps.average(solver.game(), export(&solver)).unwrap();
-    assert_eq!(with_file.file.probs, without.file.probs);
-    assert_eq!(with_file.file.header, without.file.header);
-    // Before the first snapshot: the current strategy after the flop, no snapshots.
-    let mut early = dense(cfg);
-    early.run(999);
-    let before = snaps.average(early.game(), export(&early)).unwrap();
-    assert_eq!(before.file.probs, export(&early).file.probs);
-    assert_eq!(before.file.header.snapshots, Some(vec![]));
-    // And catching up writes the missing file, the solver's export.
-    assert!(snaps.catch_up(&solver, export).unwrap());
-    assert!(!snaps.catch_up(&solver, export).unwrap(), "only once");
-    assert_eq!(
-        StrategyFile::load(&last).unwrap().probs,
-        export(&solver).file.probs
-    );
-}
+fn a_dense_run_stopped_and_resumed_is_the_run_in_one_session() {
+    let dir = Scratch::new("resume");
+    for (name, players, cfg) in [("3 players", 3, cloud(13)), ("6 players", 6, cloud(14))] {
+        let make = || game(players, true, Category);
+        let layout = make().dense_layout().unwrap();
+        let n = iterations();
+        let mut whole = dense(make(), cfg);
+        whole.run(n);
 
-#[test]
-fn a_dense_run_resumes_bit_for_bit_even_between_a_save_and_its_snapshot() {
-    let (_, cfg) = configs().pop().unwrap();
-    let settings = DenseSettings {
-        first_snapshot: 1_000,
-        snapshot_every: 1_500,
-    };
-    let (a, b) = (Scratch::new("resume-a"), Scratch::new("resume-b"));
-    let ckpt = |d: &Scratch| d.path().join("checkpoint.ckpt");
-    let layout = game().dense_layout().unwrap();
-
-    // In one go.
-    let snaps = Snapshots::new(settings, a.path());
-    let mut whole = dense(cfg);
-    snaps
-        .train(&mut whole, 6_000, Some(&Checkpoints::new(ckpt(&a))), export)
-        .unwrap();
-    let whole_export = snaps.average(whole.game(), export(&whole)).unwrap();
-
-    // In three sessions: to 2,000 (between snapshots), to 4,000 (a snapshot, whose file is
-    // then lost, as if the machine went between the save and the file), to 6,000.
-    let snaps = Snapshots::new(settings, b.path());
-    let saves = Checkpoints::new(ckpt(&b));
-    let mut first = dense(cfg);
-    snaps
-        .train(&mut first, 2_000, Some(&saves), export)
-        .unwrap();
-    drop(first);
-    let mut second = Mccfr::resume_dense(game(), layout.clone(), ckpt(&b)).unwrap();
-    assert_eq!(second.iterations(), 2_000);
-    snaps
-        .train(&mut second, 4_000, Some(&saves), export)
-        .unwrap();
-    drop(second);
-    std::fs::remove_file(b.path().join(snapshot_name(4_000))).unwrap();
-    let mut third = Mccfr::resume_dense(game(), layout.clone(), ckpt(&b)).unwrap();
-    snaps
-        .train(&mut third, 6_000, Some(&saves), export)
-        .unwrap();
-    let pieces_export = snaps.average(third.game(), export(&third)).unwrap();
-
-    // The same checkpoint, byte for byte; the same snapshot files; the same strategy.
-    assert_eq!(
-        std::fs::read(ckpt(&a)).unwrap(),
-        std::fs::read(ckpt(&b)).unwrap()
-    );
-    assert_eq!(
-        snapshots_in(a.path()).unwrap(),
-        snapshots_in(b.path()).unwrap()
-    );
-    for t in snapshots_in(a.path()).unwrap() {
-        let name = snapshot_name(t);
-        assert_eq!(
-            std::fs::read(a.path().join(&name)).unwrap(),
-            std::fs::read(b.path().join(&name)).unwrap(),
-            "{name}"
+        let path = dir.path().join(format!("{players}.ckpt"));
+        let mut first = dense(make(), cfg);
+        first.run(n / 3);
+        first.save(&path).unwrap();
+        let at_save = numbers(&first);
+        drop(first);
+        let mut second = Mccfr::resume_dense(make(), layout.clone(), &path).unwrap();
+        assert_eq!(second.config(), &cfg, "{name}");
+        assert_eq!(numbers(&second), at_save, "{name}: loading changes nothing");
+        // Across the pruning warmup and linear weighting's steps.
+        second.run(n / 3 + 1);
+        second.save(&path).unwrap();
+        drop(second);
+        let mut third = Mccfr::resume_dense(make(), layout.clone(), &path).unwrap();
+        third.run(n - third.iterations());
+        assert_eq!(third.iterations(), n);
+        assert_eq!(third.stats(), whole.stats(), "{name}");
+        assert_eq!(numbers(&third), numbers(&whole), "{name}");
+        let (a, b) = (
+            dir.path().join(format!("{players}-a.ckpt")),
+            dir.path().join(format!("{players}-b.ckpt")),
         );
+        third.save(&a).unwrap();
+        whole.save(&b).unwrap();
+        assert_eq!(
+            std::fs::read(&a).unwrap(),
+            std::fs::read(&b).unwrap(),
+            "{name}: the checkpoint"
+        );
+        assert_eq!(
+            export(&third).file.to_bytes(),
+            export(&whole).file.to_bytes(),
+            "{name}: the file"
+        );
+        // And the index's layout refuses the dense checkpoint.
+        assert!(Mccfr::resume(make(), &a).is_err(), "{name}");
     }
-    assert_eq!(whole_export.file.to_bytes(), pieces_export.file.to_bytes());
-    assert_eq!(whole_export.from_regrets, pieces_export.from_regrets);
 }
 
 #[test]
-fn snapshots_of_another_game_or_damaged_are_refused_and_missing_ones_left_out() {
-    let (_, cfg) = configs().pop().unwrap();
-    let settings = DenseSettings {
-        first_snapshot: 500,
-        snapshot_every: 500,
-    };
-    let dir = Scratch::new("refused");
-    let snaps = Snapshots::new(settings, dir.path());
-    let mut solver = dense(cfg);
-    snaps.train(&mut solver, 1_200, None, export).unwrap();
-    let average = |s: &Mccfr<Table>| snaps.average(s.game(), export(s));
-    assert!(average(&solver).is_ok());
-
-    // A snapshot missing (lost with a machine): left out, and named.
-    let p = dir.path().join(snapshot_name(500));
-    let kept = std::fs::read(&p).unwrap();
-    assert!(snaps.missing(1_200).is_empty());
-    std::fs::remove_file(&p).unwrap();
-    assert_eq!(snaps.missing(1_200), vec![500]);
-    let without = average(&solver).unwrap();
-    assert_eq!(without.file.header.snapshots, Some(vec![1_000]));
-    let only = StrategyFile::load(&dir.path().join(snapshot_name(1_000))).unwrap();
-    assert_eq!(
-        without.file.probs,
-        mean_of(&export(&solver).file, std::slice::from_ref(&only)),
-        "the mean of the one left: that snapshot wherever it reached"
-    );
-    // Damaged.
-    let mut bytes = kept.clone();
-    let at = bytes.len() - 20;
-    bytes[at] ^= 1;
-    std::fs::write(&p, &bytes).unwrap();
-    let err = average(&solver).err().expect("refused");
-    assert!(err.to_string().contains("checksum"), "{err}");
-    // Not a snapshot: a file of a run with the index.
-    let mut indexed = Mccfr::new(game(), cfg);
-    indexed.run(500);
-    export(&indexed).file.save(&p).unwrap();
-    let err = average(&solver).err().expect("refused");
-    assert!(err.to_string().contains("not a snapshot"), "{err}");
-    // Of another game.
-    let other_game = table(PLAYERS, STACK + 2);
-    let layout = other_game.dense_layout().unwrap();
-    let mut other = Mccfr::dense(other_game, cfg, layout);
-    other.run(500);
-    StrategyFile::from_table_solver(&other, None, None, 0.0)
-        .file
-        .save(&p)
-        .unwrap();
-    let err = average(&solver).err().expect("refused");
-    assert!(err.to_string().contains("another game"), "{err}");
-    std::fs::write(&p, &kept).unwrap();
-    assert!(average(&solver).is_ok());
+fn the_first_versions_snapshot_settings_are_refused_and_its_files_still_load() {
+    // Today's setting: `"dense": {}`.
+    let today: DenseSettings = serde_json::from_str("{}").unwrap();
+    assert_eq!(today, DenseSettings::default());
+    assert!(today.check().is_ok());
+    assert_eq!(serde_json::to_string(&today).unwrap(), "{}");
+    // The first version's, from its specs and files: read, refused for training.
+    let old: DenseSettings =
+        serde_json::from_str(r#"{"first_snapshot": 3000, "snapshot_every": 2500}"#).unwrap();
+    assert_eq!(old.first_snapshot, Some(3_000));
+    let err = old.check().unwrap_err();
+    assert!(err.contains("dropped"), "{err}");
+    assert!(serde_json::from_str::<DenseSettings>(r#"{"every": 1}"#).is_err());
+    // A file of the first version (its header lists the snapshots it averaged) loads.
+    let dir = Scratch::new("old-file");
+    let mut solver = dense(game(3, false, Category), cloud(5));
+    solver.run(500);
+    let mut file = export(&solver).file;
+    file.header.snapshots = Some(vec![200, 400]);
+    let path = dir.path().join("old.bps");
+    file.save(&path).unwrap();
+    let loaded = StrategyFile::load(&path).unwrap();
+    assert_eq!(loaded.header.snapshots, Some(vec![200, 400]));
+    assert_eq!(loaded.probs, file.probs);
+    TableBlueprint::new(game(3, false, Category), loaded).unwrap();
 }
 
 /// The trainer itself on built tables (`BLUEPRINT_TABLES`, as `tests/tables.rs`): a dense
-/// table run in two sessions is the run in one (checkpoint, snapshots and strategy); the
-/// index run of the same spec has the same regrets and the same file preflop; `export`
-/// from the checkpoint gives the trainer's strategy; the cloud trainer writes its stages
-/// with the snapshots; a heads-up spec is refused.
+/// table run in two sessions is the run in one (checkpoint and strategy); the index run of
+/// the same spec has the same regrets, sums and file; `export` from the checkpoint gives the
+/// trainer's strategy; the cloud trainer writes its stages; the first version's snapshot
+/// settings and a heads-up spec are refused.
 #[test]
 #[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
 fn the_trainer_runs_the_dense_layout_on_built_tables() {
@@ -566,10 +375,6 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
     let tables = PathBuf::from(tables);
     let buckets = Arc::new(Buckets::load(&tables).unwrap());
     let base = Scratch::new("trainer");
-    let settings = DenseSettings {
-        first_snapshot: 3_000,
-        snapshot_every: 2_500,
-    };
     let index_spec = TableSpec {
         players: 3,
         stack_bb: 10,
@@ -587,32 +392,35 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
         },
         ante: 0,
         rake: Default::default(),
-        limp: None,
+        limp: Some(LimpRule::Everyone),
     };
     let mut spec = index_spec.clone();
-    spec.training.dense = Some(settings);
+    spec.training.dense = Some(DenseSettings::default());
     let (half, all) = (6_000, 12_000);
     let dir = |name: &str| base.path().join(name);
 
     // Two sessions, the second resumed from the checkpoint.
     let mut run = TableRun::open_with(spec.clone(), &dir("a"), buckets.clone()).unwrap();
     assert!(run.solver.dense_layout().is_some());
-    assert_eq!(run.snapshots().unwrap().settings, settings);
     run.train(half, None).unwrap();
     drop(run);
     let mut run = TableRun::open_with(spec.clone(), &dir("a"), buckets.clone()).unwrap();
     assert_eq!(run.solver.iterations(), half);
     run.train(all, None).unwrap();
     let resumed = run.export().unwrap();
-    let points = settings.upto(all);
-    assert_eq!(points, vec![3_000, 5_500, 8_000, 10_500]);
-    assert_eq!(snapshots_in(&dir("a")).unwrap(), points);
-    assert_eq!(resumed.file.header.snapshots, Some(points.clone()));
+    assert_eq!(resumed.file.header.snapshots, None);
     assert_eq!(resumed.file.header.table.as_ref(), Some(&spec));
     let m = run.solver.memory();
     let layout = run.solver.dense_layout().unwrap();
     assert_eq!(m.index_bytes, 24 * layout.groups());
+    assert_eq!(layout.sum_slots(), layout.slots());
     assert_eq!(m.strategy_bytes as u64, 8 * layout.sum_slots());
+    // No snapshot files.
+    assert!(std::fs::read_dir(dir("a")).unwrap().all(|e| !e
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .starts_with("snapshot")));
 
     // One session.
     let mut once = TableRun::open_with(spec.clone(), &dir("b"), buckets.clone()).unwrap();
@@ -632,51 +440,23 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
         std::fs::read(TableRun::checkpoint_path(&dir("a"))).unwrap(),
         std::fs::read(TableRun::checkpoint_path(&dir("b"))).unwrap()
     );
-    for &t in &points {
-        let load = |d: &str| StrategyFile::load(&dir(d).join(snapshot_name(t))).unwrap();
-        let (x, y) = (load("a"), load("b"));
-        assert_eq!(x.probs, y.probs, "snapshot {t}");
-        assert_eq!(zeroed(&x), zeroed(&y), "snapshot {t}");
-    }
 
-    // The index run of the same spec: the same regrets, the same preflop sums and file.
+    // The index run of the same spec: every regret and sum, and the file but for the spec
+    // its header records.
     let mut indexed = TableRun::open_with(index_spec.clone(), &dir("c"), buckets.clone()).unwrap();
     indexed.train(all, None).unwrap();
-    assert_eq!(indexed.solver.stats(), once.solver.stats());
     assert!(once.solver.stats().pruned_traversals > 0);
-    let file_layout = once.solver.game().layout();
-    let nodes = file_layout.len() as u64;
-    let collect = |s: &Mccfr<blueprint::TableBlueprintGame>| {
-        let mut out = HashMap::new();
-        for part in 0..s.set_parts() {
-            s.for_each_set_in(part, |key, r, sums| {
-                let bits = |x: &[f64]| x.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
-                out.insert(key, (bits(r), bits(sums)));
-            });
-        }
-        out
-    };
-    let (a, b) = (collect(&indexed.solver), collect(&once.solver));
-    for (key, (r, s)) in &b {
-        let (ir, is) = &a[key];
-        assert_eq!(r, ir, "regrets of {key}");
-        if file_layout.street((key % nodes) as u32) == 0 {
-            assert_eq!(s, is, "preflop sums of {key}");
-        }
-    }
-    let index_file = indexed.export().unwrap().file;
-    assert_eq!(index_file.header.snapshots, None);
-    for node in (0..nodes as u32).filter(|&n| file_layout.street(n) == 0) {
-        let (from, to) = (
-            file_layout.start(node, 0),
-            file_layout.start(node, 0)
-                + (file_layout.buckets_at(node) as usize) * file_layout.actions(node),
-        );
-        assert_eq!(index_file.probs[from..to], straight.file.probs[from..to]);
-    }
+    let counted = same_run("trainer", &indexed.solver, &once.solver);
+    assert!(counted.later_sums > 100, "{counted:?}");
+    let index_file = indexed.export().unwrap();
+    assert_eq!(index_file.file.probs, straight.file.probs);
+    let bits = |w: &[f64]| w.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+    assert_eq!(bits(&index_file.weights), bits(&straight.weights));
+    let mut header = zeroed(&index_file.file);
+    header.table = Some(spec.clone());
+    assert_eq!(header, zeroed(&straight.file));
 
-    // `export` from the checkpoint: the trainer's strategy, snapshots read from the
-    // checkpoint's directory.
+    // `export` from the checkpoint: the trainer's strategy.
     let out = dir("exported.bps");
     let status = Command::new(env!("CARGO_BIN_EXE_blueprint"))
         .arg("export")
@@ -691,15 +471,12 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
     assert!(status.success());
     let exported = StrategyFile::load(&out).unwrap();
     assert_eq!(exported.probs, resumed.file.probs);
-    assert_eq!(exported.header.snapshots, Some(points.clone()));
+    assert_eq!(exported.header.snapshots, None);
 
-    // The cloud trainer: stages carry their snapshots, the change is measured preflop.
+    // The cloud trainer: its stages with the layout's size, and the change over the whole
+    // file as for the index.
     let mut cloud_spec = spec.clone();
     cloud_spec.training.threads = 2;
-    cloud_spec.training.dense = Some(DenseSettings {
-        first_snapshot: 20_000,
-        snapshot_every: 20_000,
-    });
     let until = 160_000u64;
     let config = dir("config.json");
     std::fs::write(
@@ -730,21 +507,39 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
     let stages: Vec<&serde_json::Value> = lines.iter().filter(|v| v["event"] == "stage").collect();
     assert_eq!(stages.len(), 3);
     for s in &stages {
-        assert_eq!(s["change_scope"], "preflop");
+        assert!(s.get("change_scope").is_none(), "{s}");
+        assert_eq!(s["dense"]["sum_slots"], s["dense"]["slots"], "{s}");
         let at = s["iterations"].as_u64().unwrap();
-        let want = cloud_spec.training.dense.unwrap().upto(at);
-        assert_eq!(s["dense"]["snapshots"], serde_json::json!(want));
         let f = StrategyFile::load(&ckdir.join(format!("strategy-{at}.bps"))).unwrap();
-        assert_eq!(f.header.snapshots, Some(want));
+        assert_eq!(f.header.snapshots, None);
     }
     assert!(stages[1]["change"].as_f64().unwrap() > 0.0);
-    assert_eq!(
-        snapshots_in(&ckdir).unwrap(),
-        cloud_spec.training.dense.unwrap().upto(until)
-    );
     let file = StrategyFile::load(&ckdir.join("strategy.bps")).unwrap();
     assert_eq!(file.header.iterations, until);
-    assert_eq!(file.header.snapshots.as_ref().map(|s| s.len()), Some(8));
+
+    // The first version's settings: refused, by the trainer and by `export`.
+    let mut old = spec.clone();
+    old.training.dense = Some(DenseSettings {
+        first_snapshot: Some(3_000),
+        snapshot_every: Some(2_500),
+    });
+    let err = TableRun::open_with(old.clone(), &dir("e"), buckets.clone())
+        .err()
+        .expect("refused");
+    assert!(err.to_string().contains("dropped"), "{err}");
+    std::fs::write(dir("old.json"), serde_json::to_string(&old).unwrap()).unwrap();
+    let refused = Command::new(env!("CARGO_BIN_EXE_blueprint"))
+        .arg("export")
+        .arg("--spec")
+        .arg(dir("old.json"))
+        .arg("--checkpoint")
+        .arg(TableRun::checkpoint_path(&dir("a")))
+        .arg("--out")
+        .arg(dir("never.bps"))
+        .output()
+        .unwrap();
+    assert!(!refused.status.success());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("dropped"));
 
     // Heads-up: refused.
     let heads_up = Spec {
@@ -759,4 +554,73 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
         .err()
         .expect("refused");
     assert!(err.to_string().contains("table runs only"), "{err}");
+}
+
+/// At full size on built tables: `six-lean` with 6 players, the cloud trainer's settings with
+/// their weighting and pruning brought forward into a short run, one thread, at 100 big blinds
+/// without limps and at `DENSE_FULL_LIMP_STACK` (50 by default) with everyone's limps: at 100
+/// with them the dense arrays are 15.3 GB (`blueprint size`), more than the 15 GB container
+/// this ran in; at 50, 5.2 GB. The dense run is the index's, every regret and sum, and the
+/// file byte for byte (`DENSE_FULL_ITERATIONS`, 200,000 by default).
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn on_built_tables_at_full_size_the_dense_run_is_the_index_run() {
+    use std::sync::Arc;
+
+    use blueprint::{build_table_game, Buckets, PruneSettings, TableSpec, Training};
+
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let iterations: u64 = std::env::var("DENSE_FULL_ITERATIONS")
+        .ok()
+        .map(|s| s.parse().unwrap())
+        .unwrap_or(200_000);
+    let limp_stack: u32 = std::env::var("DENSE_FULL_LIMP_STACK")
+        .ok()
+        .map(|s| s.parse().unwrap())
+        .unwrap_or(50);
+    let buckets = Arc::new(Buckets::load(Path::new(&tables)).unwrap());
+    for (stack_bb, limp) in [(100, None), (limp_stack, Some(LimpRule::Everyone))] {
+        let spec = TableSpec {
+            players: 6,
+            stack_bb,
+            menu: "six-lean".into(),
+            abstraction: PathBuf::from(&tables),
+            training: Training {
+                seed: 1,
+                threads: 1,
+                linear: Some([iterations / 40, iterations / 2]),
+                pruning: Some(PruneSettings {
+                    warmup: iterations / 4,
+                    threshold: -3.0e6,
+                    probability: 0.95,
+                }),
+                ..Training::default()
+            },
+            ante: 0,
+            rake: Default::default(),
+            limp,
+        };
+        let name = format!("six-lean {stack_bb}bb, limp {limp:?}, {iterations} iterations");
+        let cfg = spec.training.mccfr_config();
+        let game = || build_table_game(&spec, buckets.clone()).unwrap();
+        let started = std::time::Instant::now();
+        let mut indexed = Mccfr::new(game(), cfg);
+        indexed.run(iterations);
+        let index_seconds = started.elapsed().as_secs_f64();
+        let started = std::time::Instant::now();
+        let mut dense = dense(game(), cfg);
+        dense.run(iterations);
+        let dense_seconds = started.elapsed().as_secs_f64();
+        assert!(dense.stats().pruned_traversals > 0, "{name}: pruning fired");
+        let counted = same_run(&name, &indexed, &dense);
+        eprintln!(
+            "{name}: {} sets met, {} with sums after the flop, {} zero; {index_seconds:.1} s \
+             with the index, {dense_seconds:.1} s dense",
+            counted.sets, counted.later_sums, counted.zero
+        );
+        assert!(counted.later_sums > 10_000, "{name}: {counted:?}");
+    }
 }

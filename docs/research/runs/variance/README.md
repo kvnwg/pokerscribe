@@ -275,7 +275,7 @@ heads-up; the 0.3 bound is the cloud part's, on 36M deals. On fresh seeds the ex
 held: AIVAT's SE 0.64 to 0.69 of main's six-max and 0.63 to 0.67 heads-up, and shared
 randomness 0.69 of the hands six-max (L3 against L2) and 0.82 heads-up (H3 against H2).
 
-### The cloud part (not run: waits for approval and a cap)
+### The cloud part (run 2 Dec 2026: passed)
 
 On the Phase 8 files (`six-lean-1`: 64M, 256M, 1,024M, checked by the sha256 of
 `runs/phase8/results/gate1/gate-summary.md`), with `blueprint table-match` built from this PR
@@ -308,6 +308,27 @@ If both parts pass, gate SEs may come from AIVAT for six-max blueprint files of 
 shared randomness off or on (the plain figure always beside it), as the 28 Nov 2026 decision
 allows. Any other kind of agent (the six-max search agent of Phase 8b, B0) needs its own
 identical and agreement checks before a gate reads AIVAT on it.
+
+## 4. Approved (Kevin, 2 Dec 2026)
+
+Both parts passed; the cloud part on the Phase 8 files: bias -0.041 ± 0.039 bb/100 over 36M
+deals, batch z mean square 1.001, AIVAT needing 0.41 to 0.45 of the deals; $0.61 of the $3 cap
+(`cloud/variance-result.md`, the job's own report, with every match's JSON beside it). 80 matches in
+1,292 s (470 s of it loading files), peak memory 12.7 GB. Kevin approved AIVAT as a deciding figure for
+promotion gates within the validated configurations, as a measurement improvement. The terms
+are in `ROADMAP.md`, S0.1, "AIVAT approved"; in short:
+
+- the estimator is frozen as validated, at commit b3ac14bc9a654c7413b4191000f3ee1b3ae70358:
+  - `engine/crates/arena/src/aivat.rs` sha256
+    `aad5ab6d868c57a6b0a15883cd65263ee759a40e2d4d5b358b9d3a1bea4c8d63`
+  - `engine/crates/arena/src/luck.rs` sha256
+    `3f2d9f6393ea1d33660bed587a1befef9a822c58e1b94745551f6519d33cf715`
+- every AIVAT-decided pre-registration writes both hashes before any hand;
+- the plain figure is reported beside it;
+- these validation files stay unchanged;
+- search agents, B0, a new value function and other formats or menus are validated separately
+  first;
+- the savings are measured on every run that uses it (`SAVINGS.md`).
 
 ## Files
 

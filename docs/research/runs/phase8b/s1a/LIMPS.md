@@ -6,6 +6,27 @@ tests, and no strategy compared: a setting that changes the strategy waits for K
 approval (ROADMAP 4.1, "Sub-steps"), so the lab comparison with and without limps (S1b.0's
 candidate (a), cheap version) is not run here.
 
+## The choice for Kevin, in plain words
+
+Today only the small blind may limp in the blueprint's tree; any other limp is read as the
+smallest open. Allowing every seat to limp makes the tree 7.3 times bigger (10.07 billion
+information sets at k200 instead of 1.385 billion), so it needs a retrain (R1) and a decision on
+memory. The options, costs from ROADMAP 2.5 (Spot: the 128 GB machine about $1.50 an hour, the
+512 GB one $2.25):
+
+| Option | Memory in training (k200) | Money | What it buys or risks |
+| --- | --- | --- | --- |
+| **A. Leave limps out** (today) | As Mark 3 | $0 | Limped pots stay read as opens (27% to 71% of the 6M file's hands at the tables had one). The loss there is unknown, at most about 12 bb/100 at a table of limpers; none in the arena |
+| **B. Limps in, Mark 3's own layout** (the index) | Unknown until a calibration; about 77 GB if play meets the same share of sets as Mark 3 (an estimate) | R1's training $16 to $72, central $34, plus its calibration $4 to $10 (ROADMAP 4.3) | The same training algorithm as Mark 3. Fits the 128 GB machine if the estimate holds; the 43 GB strategy file written beside it may need the 512 GB one |
+| **C. Limps in, the new layout as built** (snapshot mean after the flop) | 88 GB | As B, a little less from the faster iterations | Not recommended: the snapshot mean was 15 to 39 bb/100 more exploitable than the full average in the S1a free check (BR6, lab scale, `NO_WORSE.md`) |
+| **D. Limps in, the new layout with the full average everywhere** | 258 GB: the 512 GB machine | As B at $0.035 a core-hour instead of $0.024, so about 1.5 times; plus a small build and its $0 proof | Play as B's, bit for bit; only speed and memory differ |
+
+Proposed: **A for now**, then the $0 lab comparison with and without limps (S1b.0 (a)'s cheap
+version, about an hour a run here) once Kevin approves the gate, to see whether limps gain
+anything; if they do, **B**, with the calibration measuring the memory first; D only if B's
+calibration doesn't fit 128 GB. C is ruled out unless a better average than the snapshot mean is
+found.
+
 ## What was built
 
 - **`limp` in a table spec** (`engine/crates/blueprint/src/spec.rs`): `"nobody"`,

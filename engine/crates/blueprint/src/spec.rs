@@ -124,51 +124,37 @@ pub struct PruneSettings {
 }
 
 /// Pluribus's memory layout (ROADMAP 4.1 item 4; `cfr::DenseLayout`, [`crate::dense`]):
-/// regrets laid out by the betting tree with no index, the average strategy kept preflop
-/// only, and after the flop the average of snapshots of the current strategy, taken at
-/// iterations `first_snapshot`, `first_snapshot + snapshot_every`, ... Table runs only.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// regrets and strategy sums laid out by the betting tree with no index, the average
+/// strategy kept everywhere as the index keeps it (Kevin, 2 Dec 2026), so the run is the
+/// index's: on one thread every regret, strategy sum and draw is the same, bit for bit, and
+/// so is the strategy file. `"dense": {}` in a table spec. Table runs only.
+///
+/// The first version averaged snapshots of the current strategy after the flop instead
+/// (`first_snapshot`, `snapshot_every`); that average failed BR6 at lab scale and was dropped
+/// (`docs/research/runs/phase8b/s1a/NO_WORSE.md`). Its two fields are still read, so the
+/// specs and files of those runs load, but a run that asks for them is refused
+/// ([`DenseSettings::check`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DenseSettings {
-    pub first_snapshot: u64,
-    pub snapshot_every: u64,
+    /// The dropped snapshot mean's first snapshot: read, never trained.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_snapshot: Option<u64>,
+    /// The dropped snapshot mean's interval: read, never trained.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshot_every: Option<u64>,
 }
 
 impl DenseSettings {
-    /// Whether a snapshot is taken at iteration `t`.
-    pub fn is_snapshot(&self, t: u64) -> bool {
-        t >= self.first_snapshot && (t - self.first_snapshot).is_multiple_of(self.snapshot_every)
-    }
-
-    /// The first snapshot after iteration `t`.
-    pub fn next_after(&self, t: u64) -> u64 {
-        if t < self.first_snapshot {
-            self.first_snapshot
-        } else {
-            let k = (t - self.first_snapshot) / self.snapshot_every + 1;
-            self.first_snapshot
-                .saturating_add(k.saturating_mul(self.snapshot_every))
-        }
-    }
-
-    /// The snapshots taken up to iteration `t` (included), in order.
-    pub fn upto(&self, t: u64) -> Vec<u64> {
-        let mut out = Vec::new();
-        let mut at = self.first_snapshot;
-        while at <= t {
-            out.push(at);
-            at = at.saturating_add(self.snapshot_every);
-            if at == u64::MAX {
-                break;
-            }
-        }
-        out
-    }
-
-    /// An error for settings that make no sense.
+    /// An error for settings no run may train with: the dropped snapshot mean's.
     pub fn check(&self) -> Result<(), String> {
-        if self.first_snapshot == 0 || self.snapshot_every == 0 {
-            return Err("dense: first_snapshot and snapshot_every must be more than 0".into());
+        if self.first_snapshot.is_some() || self.snapshot_every.is_some() {
+            return Err(
+                "dense: the snapshot mean (`first_snapshot`, `snapshot_every`) was \
+                        dropped on 2 Dec 2026 (it failed BR6); the dense layout keeps the full \
+                        average: write `\"dense\": {}`"
+                    .into(),
+            );
         }
         Ok(())
     }

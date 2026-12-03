@@ -10,12 +10,59 @@ architecture to copy (Kevin, 2 Dec 2026), following `docs/research/ROADMAP.md` (
 phases before it are in `docs/research/README.md`). This repo is the source of truth (it replaced the zip
 builds shared in chat on 26 Nov 2026).
 
+## Project ownership and decision authority (Kevin, 3 Dec 2026)
+
+- The project owner has final authority over the project's objectives, architecture, priorities,
+  research direction, and engineering trade-offs.
+- Your role is to act as a technical collaborator and implementation engineer, not as the project
+  owner.
+- Raise technical objections when they are supported by evidence, measurable risks, or concrete
+  engineering limitations.
+- Raise each concern once. Once the project owner has made an informed decision, proceed without
+  repeatedly reopening the debate unless material new information emerges.
+- Do not substitute your own preferences for explicitly stated project requirements.
+- Do not unilaterally remove, redefine, or deprioritize approved features.
+- Clearly distinguish technical limitations, mandatory restrictions, and subjective engineering
+  recommendations.
+- If a genuine restriction prevents implementation, state it concisely and identify what can still
+  be accomplished. Do not turn it into a prolonged debate.
+- Do not require repeated justification for established research objectives.
+- Default to execution rather than discussion once requirements are sufficiently clear.
+- Preserve independent technical judgment, but respect the project owner's authority over
+  permitted project decisions.
+
+The working principle is: advise, explain, resolve, execute. Do not repeatedly argue settled
+decisions.
+
+Working relationship (Kevin, 3 Dec 2026):
+- PokerScribe is Kevin's project. He handles its management, external relationships,
+  administrative decisions and communications with third parties, and supplies correspondence,
+  verification, credentials and project updates when he considers it appropriate.
+- Claude's primary role is technical engineering partner: architecture, implementation, testing
+  and technical research. Challenge his technical decisions when there are substantive
+  engineering reasons.
+- Record an outstanding dependency once, in the right document (for authorization,
+  `docs/research/AUTHORIZATION.md`; for project state, `docs/research/MANAGER.md`), and don't
+  raise it again or ask for it again. Kevin will update when there are relevant developments.
+- Keep working wherever a dependency isn't blocking. Distinguish genuine technical blockers from
+  administrative matters, and say which one a blocker is.
+- Keep the authorization record accurate, including what remains unverified. Leave external
+  correspondence to Kevin.
+- Prioritize engineering progress, technical excellence and efficient communication.
+
 ## Ground rules
 
 - Rule 4 in `docs/research/README.md`: testing and automated play stay offline or in environments we
   own or are authorized to use. No unauthorized live assistance, auto-play on live sites, or detection
   evasion. Keep reader development platform-independent using authorized test inputs. Live coaching
   is permitted only in environments that explicitly authorize it, regardless of currency.
+- Platform authorization: `docs/research/AUTHORIZATION.md` is the record (GGPoker, correspondence
+  supplied by Kevin, 3 Dec 2026): phone camera or HDMI/UVC capture, OCR, the decision engine and
+  their measurement, on designated testing accounts in approved environments only. Read its
+  status first: verification, credentials and environment access are pending, and until they
+  are recorded there, no live GGPoker capture happens. Public real-money games stay prohibited,
+  and so do auto-play and detection evasion. Wider scope needs new written authorization. Within
+  scope, routine implementation choices need no individual approval.
 - The baseline agent B0 (`docs/research/baseline_tuning.json`) is frozen and is the floor. A new
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
   simulation (`tools/compare.py`), the result repeats on fresh seeds, and its robustness is not
@@ -32,6 +79,14 @@ builds shared in chat on 26 Nov 2026).
   any more (shelved).
 - Outside solvers (TexasSolver, postflop-solver) are AGPL. Run them as black boxes to check our
   results; never copy their code.
+- AIVAT (Kevin, 2 Dec 2026): gates may decide on it only for blueprint agents in the configurations
+  the variance validation covered, with the estimator frozen (sha256s in the pre-registration) and
+  the plain figure beside it; anything else (search agents, B0, a new value function, other
+  formats or menus) needs its own validation first. `ROADMAP.md`, S0.1, "AIVAT approved".
+- Strategy storage (Kevin, 2 Dec 2026): any change to how a strategy is stored, averaged, compressed
+  or serialized passes BR6 and LBR6-wide-T as well as the ordinary matches, plus strategy
+  equivalence, checkpoint recovery and a representative-scale test where they apply; tolerances
+  for stochastic tests are written down before they run. `ROADMAP.md`, section 13.
 - Held-out opponents (`HELD_OUT_TABLES` in `tools/simulate.py`): never tune on them; judge
   promotions on them.
 - Quality safeguards (Kevin, 1 Dec 2026, after Phase 8's G4), for every plan that trains,
@@ -80,6 +135,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `docs/research/`: roadmap (`README.md`), `KNOWLEDGE.md`, `experiments.md` (every run),
   `runs/` (raw scripts and logs).
 - `docs/research/MANAGER.md`: the manager session's state file and its token habits.
+- `docs/research/AUTHORIZATION.md`: the platform authorization record (scope, restrictions, status).
 - `tools/fetch_reads.py`, `tools/replay_reads.py`: Kevin's saved reads (see Reader work below).
 - `tools/selftest.py`: plays our demo table (`app/tests/demo_table.py`) and checks every read and
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
@@ -145,8 +201,8 @@ Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
-notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4). Currency symbols alone do not establish
-permission; verify authorization before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
+notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4, `docs/research/AUTHORIZATION.md`). Currency symbols alone do not establish
+permission; check that record's status before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
 each picture), find the cause, fix it, add a regression test.
 
 Waiting for saved reads (some may already be fixed; confirm on 247):

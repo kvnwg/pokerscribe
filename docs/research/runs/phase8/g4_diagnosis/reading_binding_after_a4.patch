@@ -1,0 +1,116 @@
+diff --git a/engine/crates/py/src/strategy.rs b/engine/crates/py/src/strategy.rs
+index dc18c8f..bf06dbd 100644
+--- a/engine/crates/py/src/strategy.rs
++++ b/engine/crates/py/src/strategy.rs
+@@ -17,6 +17,7 @@ use crate::agents::{check_ante, split_options, trained_ante};
+ use crate::game::State;
+ 
+ type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
++type Table = Arc<blueprint::TableBlueprint<Arc<blueprint::Buckets>>>;
+ 
+ /// The names [`Strategy`] knows besides `blueprint:<file>`: LBR's chumps.
+ const CHUMPS: [&str; 5] = [
+@@ -27,10 +28,10 @@ const CHUMPS: [&str; 5] = [
+     "lbr-random",
+ ];
+ 
+-/// The strategy a name asks for, as [`Strategy::new`] describes it, and the ante it was
+-/// trained with (0 for the chumps). A strategy file trained with a rake is refused: Python
+-/// plays without one for now (Phase 10).
+-fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
++/// The strategy a name asks for, as [`Strategy::new`] describes it, the ante it was trained
++/// with (0 for the chumps), and the table blueprint itself when it is one (for
++/// [`Strategy::reading`]). A strategy file trained with a rake is refused.
++fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
+     if let Some(rest) = name.strip_prefix("blueprint:") {
+         let (path, tables, load) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
+         let path = Path::new(path);
+@@ -40,14 +41,17 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
+         let ante = trained_ante(name, path)?;
+         let strategy = if table {
+             blueprint::TableBlueprint::open(path, tables, load)
+-                .map(|b| Arc::new(b) as Shared)
++                .map(|b| {
++                    let b: Table = Arc::new(b);
++                    (b.clone() as Shared, Some(b))
++                })
+                 .map_err(|e| format!("{name}: {e}"))
+         } else {
+             blueprint::Blueprint::open(path, tables, load)
+-                .map(|b| Arc::new(b) as Shared)
++                .map(|b| (Arc::new(b) as Shared, None))
+                 .map_err(|e| format!("{name}: {e}"))
+         };
+-        return strategy.map(|s| (s, ante));
++        return strategy.map(|(s, t)| (s, ante, t));
+     }
+     let chump: Shared = match name {
+         "lbr-fold" => Arc::new(AlwaysFold),
+@@ -64,7 +68,7 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips), String> {
+             ))
+         }
+     };
+-    Ok((chump, 0))
++    Ok((chump, 0, None))
+ }
+ 
+ /// A Rust strategy, asked from Python for the chances of each action.
+@@ -84,14 +88,20 @@ pub struct Strategy {
+     inner: Shared,
+     /// The ante it was trained with, in chips.
+     ante: nlhe::Chips,
++    table: Option<Table>,
+ }
+ 
+ #[pymethods]
+ impl Strategy {
+     #[new]
+     fn new(py: Python<'_>, name: String) -> PyResult<Strategy> {
+-        let (inner, ante) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
+-        Ok(Strategy { name, inner, ante })
++        let (inner, ante, table) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
++        Ok(Strategy {
++            name,
++            inner,
++            ante,
++            table,
++        })
+     }
+ 
+     /// The name it was made with.
+@@ -131,6 +141,35 @@ impl Strategy {
+             .collect()
+     }
+ 
++    /// How a table blueprint reads `state` (for diagnostics): (node, line), node the
++    /// decision point of its abstract game or None where that game can't follow the hand
++    /// (the blueprint then checks or calls), line the abstract action taken for each real
++    /// one, as (seat counted from the button, action), shorter than the real history once
++    /// the abstract game stopped following. None for any other strategy.
++    fn reading<'py>(
++        &self,
++        py: Python<'py>,
++        state: &State,
++    ) -> PyResult<Option<(Option<u32>, Vec<(usize, Bound<'py, PyAny>)>)>> {
++        let Some(table) = &self.table else {
++            return Ok(None);
++        };
++        let (node, line) = table.reading(&PublicState::new(state.engine()));
++        let line = line
++            .into_iter()
++            .map(|(seat, action)| {
++                let action = match action {
++                    Action::Fold => "fold".into_bound_py_any(py)?,
++                    Action::Check => "check".into_bound_py_any(py)?,
++                    Action::Call => "call".into_bound_py_any(py)?,
++                    Action::RaiseTo(to) => ("raise", to).into_bound_py_any(py)?,
++                };
++                Ok((seat, action))
++            })
++            .collect::<PyResult<Vec<_>>>()?;
++        Ok(Some((node, line)))
++    }
++
+     fn __repr__(&self) -> String {
+         format!("Strategy({:?})", self.name)
+     }
