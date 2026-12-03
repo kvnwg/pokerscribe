@@ -6,6 +6,20 @@ decision of 3 Dec 2026 on the S1a repair screen into S1b's gate design (ROADMAP 
 condition of Kevin's adds work, the work is added here; the screen's results stand as read.
 Points that need Kevin are collected in section 9, each raised once.
 
+**Status: Kevin approved, 3 Dec 2026** (put to him by the manager; his reply "yes"):
+
+1. this amendment as written: P's keep, drop or refer rule, the per-table reporting, the
+   investigation rule, the repeats on disjoint seeds, the 2.5 SE bar unchanged, leave-one-out
+   before the gate;
+2. question 32: anchor R0; Te 10 for LBR6 fcpa6; Te 20 for LBR6-wide-T and LBR6-wide-H; plus
+   the equal-budget reading on S1b's stage file nearest 1,024M, reported only;
+3. the added cost, put to him as about $9 to $25; corrected to about $11 to $26 (section 7)
+   once BR6 on Mark 3's second seed and its boot were counted. Each paid run's cap still comes
+   through the manager.
+
+BR6 on Mark 3 (section 4, option 2; `br6_mark3/`, cap $4.80) was approved under Kevin's
+small-run rule the same day. ROADMAP section 13, "Decided by Kevin, 3 Dec 2026", item 5.
+
 ## 0. Kevin's decision
 
 Option A: N (`never_all_in`) plus P (purification) go into S1b's combination; L stays out.
@@ -93,9 +107,10 @@ every exploiter condition and its repeat): with k conditions each may fail an eq
 candidate with chance 1 - 0.8^(1/k). Four conditions (LBR6, wide-H, each repeated) gave Te ≥
 3.57 SE(Δe); **six (wide-T added) give Te ≥ 3.75 SE(Δe)**; eight (ABR6 added) 3.88. Kevin fixes
 Te in bb/100 from the pilot; the sizes then follow (SE(Δe) at most Te / 3.75). The rule
-Δe + 1.96 SE(Δe) < Te is unchanged for each exploiter.
+Δe + 1.96 SE(Δe) < Te is unchanged for each exploiter. **Kevin, 3 Dec 2026: Te 10 for fcpa6,
+20 for wide-T and wide-H**, so SE(Δe) at most 2.67 and 5.33.
 
-**The anchor** (question 32, Kevin's): recommended R0. It shares the candidate's play-time
+**The anchor** (question 32, Kevin's): recommended R0; **Kevin chose R0 (3 Dec 2026)**. It shares the candidate's play-time
 fixes, so Δe measures what the new blueprint changes; Mark 3 is the weak anchor 2.2 warns of
 (LBR6-wide-T +344 against it, P and N cutting that by 11 and 13).
 
@@ -113,6 +128,7 @@ one whose cost scales with the file):
    information sets).
 
 Proposed: 1 now and 2 in S1b's job (or with the next paid run on Mark 3); 3 only if Kevin asks.
+Option 2 was approved on 3 Dec 2026 under the small-run rule, as its own run.
 
 **LBR6-wide-H's correctness run** (proposed, Fred's or Kevin's call): wide-H has only its grid
 test, so its first real reading would be the gate's. A run against the always-fold and
@@ -261,12 +277,17 @@ R0, roughly doubles that line. It goes to Kevin with S1b's cap.
 
 | Choice | Saves | Possible cost to play | How measured | Status |
 | --- | --- | --- | --- | --- |
-| C against R0 at 100,000 hands a table, not about 1.8M (SE_t 0.5) | about $50 to $190 for the run and repeat | none to play; a real regression of 2 is still flagged 97.5% of the time, but noise flags about 80% of tables, and many investigations stay unresolved | each table's SE and the investigations' outcomes | **to Kevin** (a smaller test) |
-| BR6 on P at lab scale and on Mark 3, not on S1b's file | $20 to $45 | unknown: P may change BR6 on S1b's file differently | options 1 and 2 against each other | **to Kevin** (unknown cost) |
+| C against R0 at 100,000 hands a table, not about 1.8M (SE_t 0.5) | about $50 to $190 for the run and repeat | none to play; a real regression of 2 is still flagged 97.5% of the time, but noise flags about 80% of tables, and many investigations stay unresolved | each table's SE and the investigations' outcomes | in the amendment as written, approved 3 Dec (see section 9) |
+| BR6 on P at lab scale and on Mark 3, not on S1b's file | $20 to $45 | unknown: P may change BR6 on S1b's file differently | options 1 and 2 against each other | options 1 and 2 approved 3 Dec; 3 not asked |
 | Leave-one-out before the gate | a possible second gate (about $13 to $27) | none: the gate judges the final candidate on its own seeds | | listed |
 | The development side of P read only at the gate | none | P's development readings can't change S1b's candidate, only refer | | listed (ROADMAP 2.6) |
 
 ## 9. For Kevin (each once)
+
+Answered 3 Dec 2026 (the status at the top): 1, 2 and 6 by name; 3 with option 2's approval
+under the small-run rule (option 1 is the lab check at $0; option 3 was not asked). 4 and 5 are
+part of the amendment as written, which Kevin approved; the manager's note of his reply doesn't
+name them separately.
 
 1. **This amendment**, including the step order (section 3), D = {fcpa6, wide-H, wide-T} with
    six conditions under the 20% rate, and P's rule (section 6) in place of 2.9's reading for P.

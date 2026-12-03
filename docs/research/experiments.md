@@ -7327,6 +7327,13 @@ screen's results stand as read. Full text `runs/s1b/AMENDMENT.md`; readiness `ru
   1,302,800. **Cost added**: about $9 to $25 (estimate), with S1b's cap. For Kevin: the
   amendment, Te and the anchor (R0 recommended), BR6's option, C against R0's size, a
   correctness run of LBR6-wide-H against always-fold and always-call bots.
+- **Kevin approved, 3 Dec 2026** (put to him by the manager; his reply "yes"): the amendment as
+  written; question 32, anchor R0, Te 10 for fcpa6 and 20 for wide-T and wide-H, plus the
+  equal-budget reading on S1b's stage file nearest 1,024M, reported only; and the added cost,
+  put to him as about $9 to $25, corrected to about $11 to $26 (BR6 on Mark 3's second seed and
+  boot counted, `runs/s1b/AMENDMENT.md` section 7). Each paid run's cap still comes through the
+  manager. BR6 on Mark 3 (option 2, cap $4.80) approved under his small-run rule the same day.
+  ROADMAP section 13, decided item 5.
 
 ## S1b: P against every available exploiter at lab scale, pre-registered (3 Dec 2026)
 
@@ -7387,6 +7394,8 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
   the lab's 16M file (200,000 iterations a seat, 2,000 hands): exit 0, 25 steps, 4 min 52 s, the
   purified sha256 matched; `tools.cloud launch --dry-run` with placeholder names: price and cap
   lines as planned. The lab P check's BR6 (B and B+P) lands about 05:00 UTC, 4 Dec.
+- **Approved** (manager, 3 Dec 2026) under Kevin's small-run rule: cap $4.80, launched from
+  main on Kevin's Mac with `runs/s1b/br6_mark3/LAUNCH.md` once #167 merges.
 
 ## S1b: Mark 3's menu error, a brief for Kevin's Mac (3 Dec 2026)
 

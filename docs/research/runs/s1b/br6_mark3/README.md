@@ -1,9 +1,10 @@
-# BR6 on R0's purification: Mark 3 and Mark 3 purified (plan)
+# BR6 on R0's purification: Mark 3 and Mark 3 purified (plan, approved)
 
 3 Dec 2026. Option 2 of the amendment's "BR6 on P" (`../AMENDMENT.md`, section 4), as a paid run
 under Kevin's small-run rule (3 Dec 2026: a run capped at $5 or less and expected within 3 hours
 is pre-authorized within the $100, with a short plan; a dry run when the pipeline is new; every
 scientific standard and safeguard 2 still hold). Launch brief for Kevin's Mac: `LAUNCH.md`.
+Approved by the manager under that rule on 3 Dec 2026, cap $4.80.
 
 ## Objective
 
