@@ -36,13 +36,13 @@ program or decision engine. Not counted toward R1 to R16.
 
 | # | Requirement | Status | Notes |
 | --- | --- | --- | --- |
-| C1 | Process camera frames continuously | completed | Camera thread into a newest-frame slot. On device (iPhone, handheld, 3 Dec 2026): 29.9 fps, 3597 frames, 0 read failures |
-| C2 | OCR in real time | completed | OCR thread always takes the newest frame. On device: OCR median 141 ms, p95 173 ms, 7.0 results/s |
+| C1 | Process camera frames continuously | completed | Camera thread into a newest-frame slot. On device (iPhone, mounted, fullscreen on the whole monitor, 3 Dec 2026): 29.9 fps, 3605 frames, 0 read failures |
+| C2 | OCR in real time | completed | OCR thread always takes the newest frame. On device: OCR median 157 ms, p95 180 ms, 6.3 results/s |
 | C3 | Show recognized text, confidence, latency | completed | Diagnostic window |
 | C4 | Frames in memory only; no recording, screenshots or temporary files | completed | Test checks no file appears in the temp folder |
 | C5 | Nothing sent to external services | completed | Local text readers only |
 | C6 | No poker client or decision engine | completed | Imports only `app/vision/ocr.py` |
-| A1 | Recognition updates continuously as the display changes | completed | On device: display change to its ID read median 344 ms, p95 1679 ms (n 37) |
+| A1 | Recognition updates continuously as the display changes | completed | On device: display change to its ID read median 329 ms, p95 1863 ms (n 37) |
 | A2 | No prerecorded video or file imports | completed | |
 | A3 | Closing releases the camera and drops frames | completed | Tested on the simulated camera |
-| A4 | Accuracy and latency against known values | completed | Pattern IDs tie frames to the truth. On device: 646 frames scored, 66.6% correct, 13.6% incorrect, 19.8% missing (`runs/camera_ocr/2026-12-03_iphone.md`) |
+| A4 | Accuracy and latency against known values | completed | Pattern IDs tie frames to the truth. On device, mounted: 619 frames scored, 63.6% correct, 12.4% incorrect, 24.1% missing; a smaller framed window not yet measured (`runs/camera_ocr/2026-12-03_iphone.md`) |
