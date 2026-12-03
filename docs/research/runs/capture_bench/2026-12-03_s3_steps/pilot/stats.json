@@ -1,0 +1,676 @@
+{
+ "runs": [
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308001/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308002/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308003/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308004/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308005/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308006/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308007/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308008/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308009/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308010/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308011/",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/pilot/session_1308012/"
+ ],
+ "pairs": {
+  "camera:phone-nominal:geom against camera:phone-nominal:raw": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.9528452551063293,
+     "control": 0.9499033369757082,
+     "difference": 0.0029419181306211684,
+     "se": 0.005033511933449638,
+     "lower": {
+      "0.95": -0.0040278225493090595,
+      "0.9875": -0.005532788615110023
+     },
+     "upper": {
+      "0.95": 0.012218771766087738,
+      "0.9875": 0.0163772775551412
+     },
+     "components": {
+      "within": 0.0013555575493798746,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.006136316189022791,
+      "36x3": 0.0035428038035649665,
+      "60x3": 0.002744244026017482
+     }
+    },
+    "incorrect": {
+     "treatment": 0.013448768597125326,
+     "control": 0.010422795662772127,
+     "difference": 0.003025972934353199,
+     "se": 0.002711841575936494,
+     "lower": {
+      "0.95": -0.001763620723111429,
+      "0.9875": -0.003945862057331021
+     },
+     "upper": {
+      "0.95": 0.007013193611334549,
+      "0.9875": 0.00832204380079694
+     },
+     "components": {
+      "within": 0.000423871544598887,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.00343135681213588,
+      "36x3": 0.001981094779172306,
+      "60x3": 0.0015345494173985604
+     }
+    },
+    "missing": {
+     "treatment": 0.03454652433386568,
+     "control": 0.040262250987643945,
+     "difference": -0.005715726653778265,
+     "se": 0.0032849616981756465,
+     "lower": {
+      "0.95": -0.01157332606141793,
+      "0.9875": -0.01404790435378271
+     },
+     "upper": {
+      "0.95": -0.000887766436236292,
+      "0.9875": 0.0006157562810759883
+     },
+     "components": {
+      "within": 0.0005769475840790746,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.004003288870413213,
+      "36x3": 0.002311299906976901,
+      "60x3": 0.0017903252095624578
+     }
+    }
+   }
+  },
+  "camera:phone-nominal:tone against camera:phone-nominal:geom": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.9093889215768681,
+     "control": 0.9528452551063293,
+     "difference": -0.04345633352946121,
+     "se": 0.01822434879698611,
+     "lower": {
+      "0.95": -0.07513312664264989,
+      "0.9875": -0.08838654624837815
+     },
+     "upper": {
+      "0.95": -0.015807286408536785,
+      "0.9875": -0.01010694959133494
+     },
+     "components": {
+      "within": 0.018369104561151626,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.022588778286495134,
+      "36x3": 0.01304163722437274,
+      "60x3": 0.010102008755454868
+     }
+    },
+    "incorrect": {
+     "treatment": 0.015550138690426157,
+     "control": 0.013448768597125326,
+     "difference": 0.0021013700933008306,
+     "se": 0.002513493039244959,
+     "lower": {
+      "0.95": -0.0017472495604752376,
+      "0.9875": -0.0029444626850393505
+     },
+     "upper": {
+      "0.95": 0.006457520950030141,
+      "0.9875": 0.0082444326424422
+     },
+     "components": {
+      "within": 0.0005025881097088317,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0037364128285355897,
+      "36x3": 0.0021572189523585937,
+      "60x3": 0.0016709746153215689
+     }
+    },
+    "missing": {
+     "treatment": 0.07598554257375809,
+     "control": 0.03454652433386568,
+     "difference": 0.041439018239892406,
+     "se": 0.019689033288768892,
+     "lower": {
+      "0.95": 0.01188731009506273,
+      "0.9875": 0.005626729786976893
+     },
+     "upper": {
+      "0.95": 0.07615710117562415,
+      "0.9875": 0.08974132622026701
+     },
+     "components": {
+      "within": 0.014526927936471536,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.02008795101579796,
+      "36x3": 0.011597783926438968,
+      "60x3": 0.008983604800002038
+     }
+    }
+   }
+  },
+  "camera:phone-nominal against camera:phone-nominal:tone": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.9093889215768681,
+     "control": 0.9093889215768681,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0,
+      "36x3": 0.0,
+      "60x3": 0.0
+     }
+    },
+    "incorrect": {
+     "treatment": 0.015550138690426157,
+     "control": 0.015550138690426157,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0,
+      "36x3": 0.0,
+      "60x3": 0.0
+     }
+    },
+    "missing": {
+     "treatment": 0.07598554257375809,
+     "control": 0.07598554257375809,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0,
+      "36x3": 0.0,
+      "60x3": 0.0
+     }
+    }
+   }
+  },
+  "camera:phone-hard:geom against camera:phone-hard:raw": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.7446415062620829,
+     "control": 0.7026141043960662,
+     "difference": 0.04202740186601672,
+     "se": 0.005866186411842044,
+     "lower": {
+      "0.95": 0.03199168087318269,
+      "0.9875": 0.02856313622033706
+     },
+     "upper": {
+      "0.95": 0.05141238617221552,
+      "0.9875": 0.054322381019469894
+     },
+     "components": {
+      "within": 0.001736005830489258,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0069442338800084465,
+      "36x3": 0.004009255299938596,
+      "60x3": 0.003105555801471201
+     }
+    },
+    "incorrect": {
+     "treatment": 0.023703454652433387,
+     "control": 0.028074304446499117,
+     "difference": -0.004370849794065729,
+     "se": 0.002346118423705582,
+     "lower": {
+      "0.95": -0.008310303338019935,
+      "0.9875": -0.009778241750700972
+     },
+     "upper": {
+      "0.95": -0.0006220679515530878,
+      "0.9875": 0.0007674940110718579
+     },
+     "components": {
+      "within": 0.00012955487047621527,
+      "between": 4.198712622837244e-05,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.002664145939661488,
+      "36x3": 0.0015381453754240088,
+      "60x3": 0.001191442284612628
+     }
+    },
+    "missing": {
+     "treatment": 0.2320753131041439,
+     "control": 0.26981591997982685,
+     "difference": -0.03774060687568295,
+     "se": 0.006419976471428557,
+     "lower": {
+      "0.95": -0.04780700339012027,
+      "0.9875": -0.051206344971277476
+     },
+     "upper": {
+      "0.95": -0.026590967583165048,
+      "0.9875": -0.02235131554834516
+     },
+     "components": {
+      "within": 0.0018462070817521867,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.007161251988910309,
+      "36x3": 0.00413455076353211,
+      "60x3": 0.003202609250241804
+     }
+    }
+   }
+  },
+  "camera:phone-hard:tone against camera:phone-hard:geom": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.43347062284609567,
+     "control": 0.7446415062620829,
+     "difference": -0.31117088341598725,
+     "se": 0.04685765820646107,
+     "lower": {
+      "0.95": -0.3899787680029903,
+      "0.9875": -0.4152282296821827
+     },
+     "upper": {
+      "0.95": -0.2335823009796004,
+      "0.9875": -0.20826105007819934
+     },
+     "components": {
+      "within": 0.042703537444657026,
+      "between": 0.0053683945517282936,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.040417515832949454,
+      "36x3": 0.023335063646129327,
+      "60x3": 0.0180752625768298
+     }
+    },
+    "incorrect": {
+     "treatment": 0.03252920904429688,
+     "control": 0.023703454652433387,
+     "difference": 0.008825754391863495,
+     "se": 0.0035296762631385754,
+     "lower": {
+      "0.95": 0.002655498000110985,
+      "0.9875": 8.018475537567762e-06
+     },
+     "upper": {
+      "0.95": 0.014206513856950608,
+      "0.9875": 0.015839913674566452
+     },
+     "components": {
+      "within": 0.0008566429483563716,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.004878077229231171,
+      "36x3": 0.0028163592014244,
+      "60x3": 0.0021815424568109444
+     }
+    },
+    "missing": {
+     "treatment": 0.5347566613431958,
+     "control": 0.2320753131041439,
+     "difference": 0.3026813482390519,
+     "se": 0.046950749136780386,
+     "lower": {
+      "0.95": 0.22365526818394565,
+      "0.9875": 0.19620920084240978
+     },
+     "upper": {
+      "0.95": 0.3771101491974803,
+      "0.9875": 0.40472478531184486
+     },
+     "components": {
+      "within": 0.0454140899988972,
+      "between": 0.005697458366837084,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.04166882164407568,
+      "36x3": 0.0240575053930216,
+      "60x3": 0.018634863547693555
+     }
+    }
+   }
+  },
+  "camera:phone-hard against camera:phone-hard:tone": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 1,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.4330503488274355,
+     "control": 0.43347062284609567,
+     "difference": -0.00042027401866018277,
+     "se": 0.0004369057944406559,
+     "lower": {
+      "0.95": -0.0012829192380827733,
+      "0.9875": -0.00167839067720082
+     },
+     "upper": {
+      "0.95": 1.8687877504491466e-05,
+      "0.9875": 1.8687877504491466e-05
+     },
+     "components": {
+      "within": 6.358689027387574e-06,
+      "between": 1.2017392389407327e-06,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.000526094276094276,
+      "36x3": 0.0003037406719221516,
+      "60x3": 0.00023527651278406876
+     }
+    },
+    "incorrect": {
+     "treatment": 0.03252920904429688,
+     "control": 0.03252920904429688,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0,
+      "36x3": 0.0,
+      "60x3": 0.0
+     }
+    },
+    "missing": {
+     "treatment": 0.535176935361856,
+     "control": 0.5347566613431958,
+     "difference": 0.00042027401866018277,
+     "se": 0.00044100887247334683,
+     "lower": {
+      "0.95": -1.8687877504491466e-05,
+      "0.9875": -1.8687877504491466e-05
+     },
+     "upper": {
+      "0.95": 0.0012862313478044316,
+      "0.9875": 0.001707432850142109
+     },
+     "components": {
+      "within": 6.358689027387574e-06,
+      "between": 1.2017392389407327e-06,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.000526094276094276,
+      "36x3": 0.0003037406719221516,
+      "60x3": 0.00023527651278406876
+     }
+    }
+   }
+  },
+  "camera:bad against camera:bad:tone": {
+   "sessions": 12,
+   "estimator": "sessions",
+   "deals": 36,
+   "fields": 11897,
+   "pictures": 384,
+   "refused_treatment": 372,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.1523073043624443,
+     "control": 0.2719172900731277,
+     "difference": -0.1196099857106834,
+     "se": 0.015887112471140413,
+     "lower": {
+      "0.95": -0.14579508485423537,
+      "0.9875": -0.15600528630742289
+     },
+     "upper": {
+      "0.95": -0.09396823825308837,
+      "0.9875": -0.08524202228645772
+     },
+     "components": {
+      "within": 0.0007813129914089573,
+      "between": 0.00357006881832108,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.01786641747834016,
+      "36x3": 0.010315180940573926,
+      "60x3": 0.007990104799191796
+     }
+    },
+    "incorrect": {
+     "treatment": 0.0,
+     "control": 0.008321425569471295,
+     "difference": -0.008321425569471295,
+     "se": 0.0023752497299172927,
+     "lower": {
+      "0.95": -0.012249797448570982,
+      "0.9875": -0.013757033466491108
+     },
+     "upper": {
+      "0.95": -0.004455007106592883,
+      "0.9875": -0.0032365869167225716
+     },
+     "components": {
+      "within": 4.6533497695443116e-05,
+      "between": 4.773048250056345e-05,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.0022956779753674165,
+      "36x3": 0.001325410297051073,
+      "60x3": 0.0010266584014741263
+     }
+    },
+    "missing": {
+     "treatment": 0.8476926956375557,
+     "control": 0.719845339161133,
+     "difference": 0.12784735647642265,
+     "se": 0.017283615443726013,
+     "lower": {
+      "0.95": 0.09899583976384489,
+      "0.9875": 0.08746419792727958
+     },
+     "upper": {
+      "0.95": 0.15575216854813995,
+      "0.9875": 0.16576937690758534
+     },
+     "components": {
+      "within": 0.0008284594848760003,
+      "between": 0.004127809539775741,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 330.47222222222223
+     },
+     "planned_se": {
+      "12x3": 0.01915716293670393,
+      "36x3": 0.011060393178415538,
+      "60x3": 0.0085673437165019
+     }
+    }
+   }
+  }
+ },
+ "gates": {
+  "camera:phone-nominal against camera:phone-nominal:tone": {
+   "refused": {
+    "pictures": 0,
+    "fields": 0,
+    "incorrect": 0.0,
+    "missing": 0.0,
+    "correct": 0.0
+   },
+   "accepted": {
+    "pictures": 384,
+    "fields": 11897,
+    "incorrect": 0.015550138690426157,
+    "missing": 0.07598554257375809,
+    "correct": 0.9093889215768681
+   }
+  },
+  "camera:phone-hard against camera:phone-hard:tone": {
+   "refused": {
+    "pictures": 1,
+    "fields": 37,
+    "incorrect": 0.0,
+    "missing": 0.7027027027027027,
+    "correct": 0.2972972972972973
+   },
+   "accepted": {
+    "pictures": 383,
+    "fields": 11860,
+    "incorrect": 0.03263069139966273,
+    "missing": 0.5342327150084317,
+    "correct": 0.4338954468802698
+   }
+  },
+  "camera:bad against camera:bad:tone": {
+   "refused": {
+    "pictures": 372,
+    "fields": 11596,
+    "incorrect": 0.008537426698861676,
+    "missing": 0.7163677130044843,
+    "correct": 0.27518109692997583
+   },
+   "accepted": {
+    "pictures": 12,
+    "fields": 301,
+    "incorrect": 0.0,
+    "missing": 0.8538205980066446,
+    "correct": 0.1461794019933555
+   }
+  }
+ },
+ "levels": [
+  0.95,
+  0.9875
+ ],
+ "resamples": 10000,
+ "seed": 1
+}

@@ -1,0 +1,659 @@
+{
+ "runs": [
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308101",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308102",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308103",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308104",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308105",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308106",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308107",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308108",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308109",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308110",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308111",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308112",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308113",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308114",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308115",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308116",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308117",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308118",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308119",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308120",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308121",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308122",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308123",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308124",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308125",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308126",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308127",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308128",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308129",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308130",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308131",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308132",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308133",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308134",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308135",
+  "docs/research/runs/capture_bench/2026-12-03_s3_steps/measure/session_1308136"
+ ],
+ "pairs": {
+  "camera:phone-nominal:geom against camera:phone-nominal:raw": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.9452414354889804,
+     "control": 0.943250214961307,
+     "difference": 0.0019912205276734207,
+     "se": 0.0034820566008624525,
+     "lower": {
+      "0.95": -0.0033030514268705706,
+      "0.9875": -0.00500288350610739,
+      "0.9833": -0.004728949470139221
+     },
+     "upper": {
+      "0.95": 0.00802892980116872,
+      "0.9875": 0.010494991123602474,
+      "0.9833": 0.009947049427521764
+     },
+     "components": {
+      "within": 0.0011719554595888122,
+      "between": 0.0001337122495207545,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.012739285875910757,
+     "control": 0.01287505091188849,
+     "difference": -0.00013576503597773418,
+     "se": 0.0008481169585730317,
+     "lower": {
+      "0.95": -0.0015427897808466733,
+      "0.9875": -0.0020914829862888175,
+      "0.9833": -0.0020049431062266533
+     },
+     "upper": {
+      "0.95": 0.0012322622096491665,
+      "0.9875": 0.0016759388809544833,
+      "0.9833": 0.0016029658797792105
+     },
+     "components": {
+      "within": 0.0001354402128320033,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.042517083767027196,
+     "control": 0.04428202923473775,
+     "difference": -0.0017649454677105547,
+     "se": 0.0033230648381305967,
+     "lower": {
+      "0.95": -0.0076456491523121005,
+      "0.9875": -0.010033217236075866,
+      "0.9833": -0.00953823769450855
+     },
+     "upper": {
+      "0.95": 0.0033109156913913224,
+      "0.9875": 0.00465877910268426,
+      "0.9833": 0.004385706410989147
+     },
+     "components": {
+      "within": 0.0011577230858728705,
+      "between": 3.671626748684697e-05,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  },
+  "camera:phone-nominal:tone against camera:phone-nominal:geom": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.8944426845273113,
+     "control": 0.9452414354889804,
+     "difference": -0.05079875096166908,
+     "se": 0.010349165684066648,
+     "lower": {
+      "0.95": -0.06731932607030655,
+      "0.9875": -0.07403664085075054,
+      "0.9833": -0.07258799329001192
+     },
+     "upper": {
+      "0.95": -0.0336168651552648,
+      "0.9875": -0.027239295374012415,
+      "0.9833": -0.028616525961695977
+     },
+     "components": {
+      "within": 0.016089347617729746,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.017875729737068382,
+     "control": 0.012739285875910757,
+     "difference": 0.005136443861157625,
+     "se": 0.0015216796639264043,
+     "lower": {
+      "0.95": 0.0026284581063490656,
+      "0.9875": 0.0016930924608992328,
+      "0.9833": 0.0019528292996801033
+     },
+     "upper": {
+      "0.95": 0.00762556054047299,
+      "0.9875": 0.008553449082411735,
+      "0.9833": 0.00838274523985558
+     },
+     "components": {
+      "within": 0.00032973778293688934,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.08845092093949405,
+     "control": 0.042517083767027196,
+     "difference": 0.04593383717246686,
+     "se": 0.009529994428683729,
+     "lower": {
+      "0.95": 0.03015137545445285,
+      "0.9875": 0.024959165127232803,
+      "0.9833": 0.026065142242162005
+     },
+     "upper": {
+      "0.95": 0.061535096703226974,
+      "0.9875": 0.06690594705642584,
+      "0.9833": 0.06589325856934466
+     },
+     "components": {
+      "within": 0.013203068486424668,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  },
+  "camera:phone-nominal against camera:phone-nominal:tone": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.8944426845273113,
+     "control": 0.8944426845273113,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.017875729737068382,
+     "control": 0.017875729737068382,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.08845092093949405,
+     "control": 0.08845092093949405,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  },
+  "camera:phone-hard:geom against camera:phone-hard:raw": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.7352355523374213,
+     "control": 0.704371634158483,
+     "difference": 0.0308639181789383,
+     "se": 0.004952855245252435,
+     "lower": {
+      "0.95": 0.022703968761958744,
+      "0.9875": 0.01978936093346178,
+      "0.9833": 0.020479654290442177
+     },
+     "upper": {
+      "0.95": 0.039028136391680714,
+      "0.9875": 0.0420278675238024,
+      "0.9833": 0.04152331817175719
+     },
+     "components": {
+      "within": 0.0020487895336571645,
+      "between": 0.0004114843570247308,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.029936190433090464,
+     "control": 0.033171923790559804,
+     "difference": -0.00323573335746934,
+     "se": 0.0018701270151175657,
+     "lower": {
+      "0.95": -0.0062247387511094815,
+      "0.9875": -0.0072874662113862785,
+      "0.9833": -0.007075764336773776
+     },
+     "upper": {
+      "0.95": -7.262971506711512e-05,
+      "0.9875": 0.0010643793389674824,
+      "0.9833": 0.0008552272139382779
+     },
+     "components": {
+      "within": 0.0001635770022662791,
+      "between": 4.0554636538212146e-05,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.2351676698194325,
+     "control": 0.2627053446169163,
+     "difference": -0.027537674797483813,
+     "se": 0.00549249095679104,
+     "lower": {
+      "0.95": -0.036448100291149414,
+      "0.9875": -0.039727373461503505,
+      "0.9833": -0.03900171991783656
+     },
+     "upper": {
+      "0.95": -0.018395154905883254,
+      "0.9875": -0.015115165208704501,
+      "0.9833": -0.01572051912276774
+     },
+     "components": {
+      "within": 0.0019301065938585227,
+      "between": 0.0005690059553195673,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  },
+  "camera:phone-hard:tone against camera:phone-hard:geom": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.4989138797121781,
+     "control": 0.7352355523374213,
+     "difference": -0.23632167262524323,
+     "se": 0.02163778847794985,
+     "lower": {
+      "0.95": -0.27190447589495953,
+      "0.9875": -0.28622776137358485,
+      "0.9833": -0.2830578983924003
+     },
+     "upper": {
+      "0.95": -0.20099788510226546,
+      "0.9875": -0.1876760218774644,
+      "0.9833": -0.18995610808548505
+     },
+     "components": {
+      "within": 0.0431338749526171,
+      "between": 0.0018178388431274919,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.029234737747205503,
+     "control": 0.029936190433090464,
+     "difference": -0.0007014526858849617,
+     "se": 0.00269299693211443,
+     "lower": {
+      "0.95": -0.005180477914704031,
+      "0.9875": -0.006842679360613587,
+      "0.9833": -0.006546987854680422
+     },
+     "upper": {
+      "0.95": 0.003664558541594663,
+      "0.9875": 0.00519378138733047,
+      "0.9833": 0.004889267989202231
+     },
+     "components": {
+      "within": 0.00038142662245644997,
+      "between": 4.645919836088834e-05,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.4725075802145088,
+     "control": 0.2351676698194325,
+     "difference": 0.2373399103950763,
+     "se": 0.0224543806226235,
+     "lower": {
+      "0.95": 0.20048168757220616,
+      "0.9875": 0.18761290337012823,
+      "0.9833": 0.19007425209009488
+     },
+     "upper": {
+      "0.95": 0.2745174833365417,
+      "0.9875": 0.2878272378881988,
+      "0.9833": 0.28567232165621786
+     },
+     "components": {
+      "within": 0.044497202892995906,
+      "between": 0.0027253580358610023,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  },
+  "camera:phone-hard against camera:phone-hard:tone": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 0,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.4989138797121781,
+     "control": 0.4989138797121781,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.029234737747205503,
+     "control": 0.029234737747205503,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.4725075802145088,
+     "control": 0.4725075802145088,
+     "difference": 0.0,
+     "se": 0.0,
+     "lower": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "upper": {
+      "0.95": 0.0,
+      "0.9875": 0.0,
+      "0.9833": 0.0
+     },
+     "components": {
+      "within": 0.0,
+      "between": 0.0,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  },
+  "camera:bad against camera:bad:tone": {
+   "sessions": 36,
+   "estimator": "sessions",
+   "deals": 108,
+   "fields": 44194,
+   "pictures": 1325,
+   "refused_treatment": 1311,
+   "refused_control": 0,
+   "outcomes": {
+    "correct": {
+     "treatment": 0.14094673485088474,
+     "control": 0.2478164456713581,
+     "difference": -0.10686971082047336,
+     "se": 0.0046201121360636265,
+     "lower": {
+      "0.95": -0.1145868637937627,
+      "0.9875": -0.11747917940951648,
+      "0.9833": -0.11680731679726186
+     },
+     "upper": {
+      "0.95": -0.09923051918464468,
+      "0.9875": -0.09676008909333338,
+      "0.9833": -0.09730313017398125
+     },
+     "components": {
+      "within": 0.000530458847501873,
+      "between": 0.000714897990055311,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "incorrect": {
+     "treatment": 0.0,
+     "control": 0.009571435036430284,
+     "difference": -0.009571435036430284,
+     "se": 0.0013050817553884586,
+     "lower": {
+      "0.95": -0.011650775708278686,
+      "0.9875": -0.012350570981412571,
+      "0.9833": -0.012180712129898094
+     },
+     "upper": {
+      "0.95": -0.0073561740170260525,
+      "0.9875": -0.00654908123137294,
+      "0.9833": -0.0066852809975459565
+     },
+     "components": {
+      "within": 2.219388163262555e-05,
+      "between": 3.068067047208235e-05,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    },
+    "missing": {
+     "treatment": 0.8590532651491153,
+     "control": 0.7426121192922116,
+     "difference": 0.11644114585690368,
+     "se": 0.005003657500158797,
+     "lower": {
+      "0.95": 0.10816781593411699,
+      "0.9875": 0.10494583064362717,
+      "0.9833": 0.10555995193691751
+     },
+     "upper": {
+      "0.95": 0.12445477124181932,
+      "0.9875": 0.12751243043409247,
+      "0.9833": 0.12689880857139874
+     },
+     "components": {
+      "within": 0.00061344711955529,
+      "between": 0.0008650345475479737,
+      "deals_per_session": 3.0,
+      "fields_per_deal": 409.2037037037037
+     },
+     "planned_se": {}
+    }
+   }
+  }
+ },
+ "gates": {
+  "camera:phone-nominal against camera:phone-nominal:tone": {
+   "refused": {
+    "pictures": 0,
+    "fields": 0,
+    "incorrect": 0.0,
+    "missing": 0.0,
+    "correct": 0.0
+   },
+   "accepted": {
+    "pictures": 1325,
+    "fields": 44194,
+    "incorrect": 0.017875729737068382,
+    "missing": 0.08845092093949405,
+    "correct": 0.8944426845273113
+   }
+  },
+  "camera:phone-hard against camera:phone-hard:tone": {
+   "refused": {
+    "pictures": 0,
+    "fields": 0,
+    "incorrect": 0.0,
+    "missing": 0.0,
+    "correct": 0.0
+   },
+   "accepted": {
+    "pictures": 1325,
+    "fields": 44194,
+    "incorrect": 0.029234737747205503,
+    "missing": 0.4725075802145088,
+    "correct": 0.4989138797121781
+   }
+  },
+  "camera:bad against camera:bad:tone": {
+   "refused": {
+    "pictures": 1311,
+    "fields": 43958,
+    "incorrect": 0.009622821784430594,
+    "missing": 0.742094726784658,
+    "correct": 0.24828245143091132
+   },
+   "accepted": {
+    "pictures": 14,
+    "fields": 236,
+    "incorrect": 0.0,
+    "missing": 0.8389830508474576,
+    "correct": 0.16101694915254236
+   }
+  }
+ },
+ "levels": [
+  0.95,
+  0.9875,
+  0.9833
+ ],
+ "resamples": 10000,
+ "seed": 1
+}

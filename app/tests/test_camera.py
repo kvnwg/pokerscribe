@@ -527,3 +527,66 @@ def test_capture_diag_counts_refused_pictures(tmp_path):
     assert "| 0 (0.00%) |" in through  # nothing incorrect: nothing was read
     lines = [json.loads(x) for x in (tmp_path / "frames_camera_bad.jsonl").read_text().splitlines()]
     assert len(lines) == n and all(x["refused"] for x in lines)
+
+
+def test_s3_arms_see_the_same_frames_and_differ_only_by_their_step():
+    """camera:PROFILE:raw, :geom, :tone and the full path shoot the very same frames (the same rig,
+    seed and frame numbers); :tone is :geom with the tone table applied, and the full path is
+    :tone with the gate shut on the frames it refuses (CAPTURE_REQUIREMENTS.md, Stage S3)."""
+    from app.capture.normalize import OPEN_GATE, apply_tone_table
+    from tools.capture_channels import make_channel
+
+    img = _table()
+    meta = {"plates": [(100.0, 100.0, 80.0, 30.0)]}
+    arms = {k: make_channel(f"camera:phone-nominal{'' if k == 'full' else ':' + k}", seed=3)
+            for k in ("raw", "geom", "tone", "full")}
+    assert arms["geom"].name == "camera:phone-nominal:geom" and arms["full"].name == "camera:phone-nominal"
+    for _ in range(3):
+        got = {k: ch.acquire(img, meta) for k, ch in arms.items()}
+        params = [got[k][2].params for k in arms]
+        assert all(p == params[0] for p in params[1:])  # the same shot: jitter, motion, flicker, blur
+        g, t, f = got["geom"][0], got["tone"][0], got["full"][0]
+        assert np.array_equal(t, apply_tone_table(g, arms["tone"].path.calibration.tone))
+        assert f is not None and np.array_equal(f, t)
+        assert got["geom"][2].refused == [] and got["tone"][2].refused == []
+    assert arms["geom"].path.source.normalizer.gate is OPEN_GATE
+    bad = {k: make_channel(f"camera:bad{'' if k == 'full' else ':' + k}", seed=3) for k in ("tone", "full")}
+    for _ in range(3):
+        t_img, _m, t_cap = bad["tone"].acquire(img, meta)
+        f_img, _m, f_cap = bad["full"].acquire(img, meta)
+        assert t_img is not None and t_cap.refused == []  # the open gate reads even a spoilt frame
+        same = {k: v for k, v in f_cap.quality.items() if k != "age"}  # age: a time, not the frame
+        assert f_img is None and f_cap.refused and same == {k: v for k, v in t_cap.quality.items() if k != "age"}
+
+
+def test_capture_diag_shares_the_read_as_drawn_and_pairs_with_capture_stats(tmp_path):
+    """Two channels in one run: the second takes every read as drawn from the first (the same
+    pictures), the per-picture records carry the fields and the picture number, and
+    tools/capture_stats.py pairs the two channels on them."""
+    import subprocess
+    import sys
+
+    out = subprocess.run([sys.executable, "tools/capture_diag.py", "--channels", "camera:bad,camera:bad:tone",
+                          "--layouts", "wireframe", "--hands", "1", "--seed", "2", "--out", str(tmp_path)], cwd=ROOT,
+                         capture_output=True, text=True, timeout=1200)
+    assert out.returncode == 0, out.stderr[-2000:]
+    text = (tmp_path / "report.md").read_text()
+    first, second = text.split("## Channel: camera:bad:tone")
+    n = int(second.split("Reads as drawn shared with an earlier channel: ")[1].split(";")[0])
+    assert n > 5 and "read again: 0." in second
+    drawn = [part.split("Field (as drawn)")[1].split("Paired, field by field")[0] for part in (first, second)]
+    assert drawn[0] == drawn[1]
+    rows = [json.loads(x) for x in (tmp_path / "frames_camera_bad_tone.jsonl").read_text().splitlines()]
+    assert len(rows) == n and [r["picture"] for r in rows] == list(range(n)) and all(r["fields"] > 0 for r in rows)
+    gated = [json.loads(x) for x in (tmp_path / "frames_camera_bad.jsonl").read_text().splitlines()]
+    assert [r["base"] for r in rows] == [r["base"] for r in gated]  # the truth fields: the same on every channel
+    for r in rows + gated:
+        on_base = sum(1 for p in r["problems"] if p["outcome"] == "missing")
+        assert r["correct_base"] + on_base <= r["base"]
+    stats = subprocess.run([sys.executable, "tools/capture_stats.py", "--runs", str(tmp_path), "--pair",
+                            "camera:bad,camera:bad:tone", "--gate", "camera:bad,camera:bad:tone", "--resamples", "200"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert stats.returncode == 0, stats.stderr[-2000:]
+    assert f"| refused | {n} |" in stats.stdout and "fewer than 10 sessions" in stats.stdout
+    inc = [line for line in stats.stdout.splitlines() if line.startswith("| incorrect |")][0]
+    assert inc.split("|")[2].strip() == "0.000"  # the gated channel read nothing, so nothing incorrect

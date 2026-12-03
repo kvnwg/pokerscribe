@@ -6532,6 +6532,32 @@ the original's own commit, run in this container, gives the rerun's reads exactl
 fields come from the machine the original ran on (that folder's README). No saved-read fixtures are in the
 repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
 
+## Camera S3: normalization steps and the gate measured apart (3 Dec 2026)
+
+`CAPTURE_REQUIREMENTS.md`, S3, on synthetic dataset A, $0. First the simulator's blur was made to
+vary across the picture (a thin-lens depth of field from the rig's own tilt; profiles without it
+give the same pictures as before; `app/tests/test_camera_dof.py`). Then four arms on identical
+pictures: A raw, G geometry only, T geometry and tone table, B the full path with the quality
+gate; profiles `phone-nominal` and `phone-hard` (all arms) and `bad` (T and B). Pre-registered in
+two parts (`runs/capture_bench/2026-12-03_s3_steps/PREREG.md`); a 12-session pilot on development
+seeds sized it; the measured run, 36 sessions on seeds 1,308,101 to 1,308,136 (a new `capture`
+milestone in `seeds.json`), 108 deals, 1,325 pictures and 44,194 truth fields per channel.
+Statistics: `tools/capture_stats.py`, paired by picture, a cluster bootstrap over sessions (a
+two-stage bootstrap was tried and dropped before the pilot: it overstates the SE by 1.2 to 1.4
+times, its test shows why). Rates are per truth field (the fields an empty read is scored on), so
+every arm has the same denominator; that amendment was made before the pilot's results were read.
+
+Results, first arm minus second, in points (SE): `phone-nominal` G-A correct +0.20 (0.35),
+incorrect -0.01 (0.08); `phone-hard` G-A +3.09 (0.50), -0.32 (0.19); `phone-nominal` T-G -5.08
+(1.03), +0.51 (0.15); `phone-hard` T-G -23.63 (2.16), -0.07 (0.27); B-T exactly 0 on both phone
+profiles (nothing refused); `bad` B-T -10.69 (0.46), -0.96 (0.13), 1,311 of 1,325 refused.
+Verdicts by the rule: the gate earns its place; the tone table doesn't (harm, mostly unreadable
+dark seat plates: the chart's crushed dark patches make the table stretch the dark end); geometry
+doesn't, on lack of precision alone (`phone-nominal`'s incorrect-rate upper 95% bound +0.12
+against +0.10, estimate -0.01), with a clear benefit on `phone-hard`. Off for dataset A; the
+geometry decision goes to the manager. The container restarted once mid-run (resumed, each
+session whole on one machine). `runs/capture_bench/2026-12-03_s3_steps/README.md`.
+
 ## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
 
 The S0-min row's "miniature training smoke test before the first paid run": the first half of

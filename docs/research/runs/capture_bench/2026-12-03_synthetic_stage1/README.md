@@ -105,3 +105,7 @@ changed nothing in the camera path.
 These are Stage 1's runs: they show the path runs end to end and where it stands. They are not
 a measurement: two layouts, one rig seed each, no clustering. The paired measurement is stage S2
 of `CAPTURE_REQUIREMENTS.md` (a power pilot first, then pre-registered thresholds).
+
+Profiles file for these results: sha256 `5050de53a39c15f3095d2ccbb487a8e2eb4568c2fa7f6bfd2d0876afceeafa1a`
+(before the depth of field was added on 3 Dec 2026; that change gives the phone profiles' frames a
+different blur, so rerunning with today's file doesn't reproduce these pictures bit for bit).

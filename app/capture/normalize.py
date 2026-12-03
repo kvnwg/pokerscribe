@@ -524,6 +524,13 @@ class QualityGate:
         return asdict(self)
 
 
+INF = float("inf")
+# A gate that measures every frame and refuses none: Stage S3 reads the normalization steps with
+# the gate open, to measure the gate apart (docs/research/CAPTURE_REQUIREMENTS.md).
+OPEN_GATE = QualityGate(max_blur=INF, max_glare=INF, min_exposure=-INF, max_exposure=INF, max_residual=INF,
+                        max_age=INF)
+
+
 @dataclass
 class NormalizedFrame:
     image: np.ndarray  # the flat screen picture, BGR uint8, at the screen's size
