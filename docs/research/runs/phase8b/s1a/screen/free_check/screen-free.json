@@ -1,0 +1,102 @@
+{
+ "format": "s1a-screen/1",
+ "about": "Safeguard 2's free check, part A (README.md in this folder): every step of the screen end to end on a trained lab blueprint (six-lean, k10, 64M iterations, free_check/index.json's spec of runs/phase8b/s1a) at small sizes, against the seven training tables, LBR6-wide-T and the arena. 4 cores, 15 GB.",
+ "base": {
+  "file": "strategy-64000000.bps",
+  "bytes": 320796990,
+  "sha256": "a4a0982193636a9799472085b98d1ea801a362a981018c8eb594f908218893b3"
+ },
+ "tables_dir": null,
+ "fixes": {
+  "N": {
+   "read": "never-all-in"
+  },
+  "L": {
+   "read": "last-node"
+  },
+  "P": {
+   "post": "purify"
+  }
+ },
+ "arms": [
+  "N",
+  "L",
+  "P",
+  "NL",
+  "NP",
+  "LP",
+  "NLP"
+ ],
+ "seed_range": [
+  1301201,
+  1301240
+ ],
+ "tables": {
+  "names": [
+   "mixed",
+   "stations",
+   "nits",
+   "tags",
+   "lags",
+   "maniacs",
+   "fish247"
+  ],
+  "hands": 1200,
+  "first_seed": 1301201,
+  "jobs": 4
+ },
+ "lbr6": {
+  "settings": "wide-t",
+  "deals": 512,
+  "seed": 1301211,
+  "threads": 4
+ },
+ "arena": {
+  "deals": 20000,
+  "seed": 1301221,
+  "threads": 4
+ },
+ "latency": {
+  "bots": [
+   "tag",
+   "tag-loose",
+   "mixed",
+   "mixed-loose",
+   "random"
+  ],
+  "deals": 200,
+  "seed": 1301231,
+  "deadline_ms": 10000
+ },
+ "rules": {
+  "q": 0.1,
+  "no_worse": {
+   "margin": 2.0,
+   "z": 2.5
+  },
+  "no_loss": {
+   "z": 1.96
+  },
+  "exploiter": {
+   "te": 20.0,
+   "z": 1.96
+  }
+ },
+ "memory": {
+  "meminfo": "/proc/meminfo",
+  "need_gb": 4.0
+ },
+ "scripts": {
+  "compare": "tools/compare.py"
+ },
+ "bindings": {
+  "source": "/home/user/pokerscribe/engine",
+  "cargo": "/root/.cargo/bin/cargo",
+  "env": {},
+  "target_dir": null,
+  "package": "py",
+  "features": "python",
+  "library": "libpokerscribe_engine.so",
+  "module": "pokerscribe_engine.abi3.so"
+ }
+}

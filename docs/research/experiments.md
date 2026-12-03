@@ -6893,6 +6893,73 @@ read as the brief and its plans declared. Seeds as registered (`mark3-g4-split`,
   the build 1.10. Memory at most 0.44 GiB a process except the build, 1.64 GiB peak footprint
   (brief: under 1.5; 1.42 resident).
 
+## S1a: the repair screen on Mark 3, pre-registered (3 Dec 2026)
+
+For Manager Fred, on Kevin's decision of 3 Dec 2026: the S1a repair screen on Mark 3 on the
+cloud (ROADMAP 4.1 items 2a, 2b and 6; the gates table's row "S1a, play-time fixes"). Written
+before anything ran on the cloud; nothing is launched until Kevin approves the cap. The plan,
+trade-offs, coverage, cost and monitoring: `runs/phase8b/s1a/screen/README.md`; the job
+`tools/s1a_screen/job.py`; the config `runs/phase8b/s1a/screen/screen.json` (the job refuses
+any other on the run); the launch brief `runs/phase8b/s1a/screen/LAUNCH.md`. **A screen, never
+a promotion**: what passes goes into S1b's combination, judged there by S1b's gate and
+leave-one-out. Case A of `EVALUATION.md` (fixed files: Mark 3 and its purified copy, written on
+the machine from Mark 3 and checked by sha256); one look at the end, so no sequential rule.
+
+**Agents.** Mark 3 as built (`strategy-1024000000.bps`, 5,881,958,696 bytes, sha256
+`0b20bc0b...17445`) against seven arms, every combination of three play-time fixes (Kevin:
+"individually and together"): N `never_all_in` (`read=never-all-in`), L `last_node`
+(`read=last-node`), P purification (`blueprint post-process --how purify`); N, L, P, NL, NP, LP,
+NLP. Known before: N +24.5 ± 2.8 bb/100 pooled on the training tables on Kevin's Mac (6,000
+hands a table, `runs/s0/mac_mark3/results/split/split.txt`).
+
+**Measures, sizes and seeds** (`s1a-repair-screen` in `seeds.json`, 1,301,101 to 1,301,200):
+
+| Condition | Measure | Size | Seed |
+| --- | --- | --- | --- |
+| T | `tools/compare.py`, the arm in the app's seat against Mark 3, each of the seven training tables on its own decks, pooled on "replayed 6 times" with each deck of each table one unit | 40,000 hands a table | 1,301,101 + the table's place in `TUNING_TABLES` |
+| E | LBR6-wide-T against Mark 3 and each arm on one seed; De = arm - Mark 3, paired by deal, all-in equity (A6 reported) | 50,000 deals a reading | 1,301,111 |
+| A | the arena, the arm at one seat among five Mark 3, plain figure (AIVAT reported) | 1,000,000 deals | 1,301,121 |
+| Speed (reported) | `blueprint latency`, one decision set (Mark 3 and five arena bots, every street), each agent on one thread, deadline 10,000 ms | 2,000 deals | 1,301,131 |
+
+**Decision rules.**
+1. Fourteen one-sided p values (p_T = 1 - Φ(x_T / SE), p_E = Φ(De / SE)), read together by
+   Benjamini-Hochberg at q = 0.10.
+2. An arm survives with at least one discovery and every guard: tables x_T + 1.96 SE >= 0 (no
+   loss shown); the exploiter condition De + 1.96 SE < Te, Te = +20 bb/100 provisional (Kevin's
+   example, ROADMAP 2.2; not adopted until the pilot); arena x_A - 2.5 SE > -2.0 bb/100.
+3. The tables' no-worse bar (x_T - 2.5 SE > -2.0) is a flag for Kevin, not a guard: at about
+   1.1 SE an arm with no table effect would fail it three times in four, and a fix that only
+   makes Mark 3 harder to exploit would be lost.
+4. A fix passes when its own arm survives. Recommended for S1b's combination: the arm of every
+   passing fix together if it survives, else the survivor of those fixes with the highest
+   pooled table figure (fewer fixes on a tie); none if no fix passes alone (a combination that
+   survives without its parts goes to Kevin).
+5. Flags for Kevin, whatever the verdict: a table whose 95% lower bound is under -2 bb/100, the
+   rule 3 flag, LBR6's deal rows not matching its report, illegal actions.
+6. Reported, never judged: each fix's effect in each context on the tables (hand by hand), the
+   per-table figures, A6, AIVAT, the arena's off-tree shares, decision speed (p50, p95, p99,
+   worst, fallbacks, violations).
+7. Nothing is measured again: no more hands, deals or seeds after a miss. The screen's figure is
+   never quoted as the gain.
+
+**Tolerances.** Te = 20 bb/100 (provisional); the no-worse margin 2.0 bb/100 at 2.5 SE; the
+no-loss bar at 1.96 SE; LBR6's deal rows must reproduce its report's figure to 1e-6 relative.
+
+**Safeguard 2's free check** (3 Dec 2026, $0, a 4-core cloud session's container;
+`runs/phase8b/s1a/screen/free_check/README.md`, seeds 1,301,201 to 1,301,240): the job end to
+end at small sizes on a 64M-iteration `six-lean` lab blueprint (k10) and on a stand-in of Mark
+3's size and layout (k200, made-up probabilities, for time and memory). Both exit 0 with all 76
+steps (22.0 and 21.8 minutes). On the lab file (1,200 hands a table, 512 LBR6 deals, 20,000
+arena deals): tables N +26.1 ± 4.7, NL +24.4 ± 4.7, NP +25.7 ± 7.2, NLP +25.7 ± 7.2 (BH
+discoveries), L -0.6 ± 1.6, P +1.3 ± 5.3, LP +1.4 ± 5.3; no arm survives at these sizes (SE(De)
+18 to 35, the arena's SE 2.2). Systematic, for Kevin: P moves single tables both ways
+(stations +60.3 ± 23.8, fish247 -32.2 ± 10.5, lags -20.9 ± 12.0). LBR6 pairs at correlation
+0.47 to 0.88, so SE(De) at 50,000 deals is about 1.8 to 3.6 (the exploiter condition needs at
+most 5.6). Off the tree at the seven training tables: 2.5% (stations) to 45.7% (maniacs) of the lab
+file's decisions as built, 0.1% to 5.1% with N and L (0 in the arena). Decision speed: p99 at most
+0.08 ms, worst 2.9 ms, no fallbacks. Projection of the paid run: 2.8 h and $4.22 central, 5.2 h
+and $7.82 pessimistic; proposed cap $9.50 (`runs/phase8b/s1a/screen/README.md`, "Cost").
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
