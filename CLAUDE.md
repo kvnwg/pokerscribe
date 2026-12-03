@@ -197,7 +197,9 @@ experiment design, high for normal coding, medium for write-ups, docs and routin
 
 ## Reader work
 
-Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin
+Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin asked
+for camera capture on 3 Dec 2026: `docs/research/CAMERA.md` (one pipeline, no second OCR; the
+GGPoker-specific parts wait for `AUTHORIZATION.md` to be operative). Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his

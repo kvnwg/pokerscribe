@@ -34,6 +34,10 @@ The record becomes operative once both are true:
 Kevin updates the status table when each happens. Until then, sessions may build and test the
 authorized activities offline, as set out below.
 
+Kevin calls the approved testing environment the **GGPoker Testing Hub** (3 Dec 2026). The
+engineering plan that works within this record is `CAMERA.md`; its restricted parts are listed
+there (R-a to R-d).
+
 ## Authorized activities
 
 Within the scope and restrictions below:
