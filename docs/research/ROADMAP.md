@@ -1528,7 +1528,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T26 | Spending on a series stops where the next doubling's expected gain per dollar falls below the bar (2.10) | money | the gains below the bar, by design (for example T3's 1 to 2 bb/100 of more training) | each scaling curve, recorded | listed (Kevin's rule) |
 | T27 | The first paid run chosen by cheap comparisons (lab runs, the bank's EV loss, small matches) rather than by full-scale tests of each candidate (4.2) | three or four full runs, about $100 to $300 | unknown: a candidate whose gain shows only at full scale can lose the comparison (a bigger tree is further from converged at a small equal budget) | each comparison's transfer note; the winner's full gate; the losers rerun against the new baseline before scaling (4.5) | to Kevin |
 | T28 | Sensitivity to stack depth and rake measured, not trained (Mark 3 and R0 at 50bb, 200bb and under K1, report only) | money, time | unknown away from 100bb and without rake; none at the table we train for | the consistency board and the K1 reports | listed (Kevin: training on them later) |
-| T29 | Pruning in S1a's paid run: plain (as built) or importance-weighted (cfr's option, 3 Dec 2026) | neither saves time or memory over the other | unknown at scale. Plain: a bias that freezes actions the equilibrium plays where the threshold lies inside their regret noise (Leduc: 6 of 200 seeds above the bound; S1a: projected as a tail risk late in long runs, on the turn). Importance-weighted: more variance on the actions below the line (Leduc: +0.40e-3 ± 0.10e-3 exploitability at 4M against 1.07e-2 unpruned), untested at scale | the lab A/B at a threshold that fires (`runs/phase8b/s1a/pruning_ab/RESULT.md`, 3 Dec 2026, one run an arm, a screen): at -300,000 both pruned 95% of traversals and about 20 actions an iteration; BR6 W minus P -0.69 ± 1.67 bb/100 (I minus A, one spec twice: -1.61 ± 1.68); IW 0.7% slower; both about 15% faster than the free check's runs, which pruned almost nothing. Whether pruning is worth keeping at all: the pruning audit (`runs/phase8b/cfr_pruning/AUDIT.md`); then the paid run's own checks | to Kevin (unknown) |
+| T29 | Pruning in S1b's training run: none, plain (as Pluribus and Mark 3) or importance-weighted (cfr's option, 3 Dec 2026) | at Pluribus's -3M in a run to its stop rule, about 2% of nodes (1.5% of CPU, about $1 of S1b's $56 central); higher lines much more (20 to 60% of nodes at a lab state, -300,000 to -30,000); no memory | plain: a bias that freezes actions the equilibrium plays (Leduc, 1,000 seeds: 28 above the test's bound, none and IW 0); both: the average strategy under pruned actions gets 63 to 79% of its unpruned add; IW: more variance (Leduc: +4.6% exploitability at 4M), and at a line ten times the A/B's one lab run lost on BR6 at matched compute (+4.5 ± 1.7 bb/100, z 2.6) | the pruning audit (`runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026, screening): savings from paired lab branches and Mark 3's counters; Leduc's frozen-policy test and tails; one lab run at -30,000. If a run prunes: section 7 of that report (a $0 override to switch pruning off at resume, the monitoring and the intervention criteria) | **Kevin, 3 Dec 2026: none** (route A) |
 
 ## 8. Free checks before each paid run (safeguard 2)
 
@@ -1905,6 +1905,13 @@ paid run beyond the benchmark below.
     section 6 of that file), the looks and their calibrated level, the tier counts once the bank
     has measured the training sd, and whether the full-scale transfer check (about $8 to $10)
     is wanted.
+30. **Pruning in S1b** (T29; `runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026): none,
+    plain or importance-weighted. Recommended: **none, by route A** (one paid run, the arm
+    chosen on the free evidence). At -3M pruning saves about 2% of a run to its stop rule
+    (about $1); the large savings need a higher line, where the one lab screen of
+    importance-weighted pruning lost on BR6 at matched compute. If pruning is kept: IW at -3M,
+    after the $0 resume override and the monitoring of that report's section 7.
+    **Decided (Kevin, 3 Dec 2026): no pruning in S1b.**
 
 ## 14. Sources
 

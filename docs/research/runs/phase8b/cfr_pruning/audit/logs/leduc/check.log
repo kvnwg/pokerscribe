@@ -1,0 +1,6 @@
+check A seed 53: single 1.111979e-2, chunked 1.111979e-2, same bits true
+check A seed 110: single 1.003068e-2, chunked 1.003068e-2, same bits true
+check B seed 53: single 2.501488e-2, chunked 2.501488e-2, same bits true
+check B seed 110: single 3.961238e-2, chunked 3.961238e-2, same bits true
+check C seed 53: single 1.166342e-2, chunked 1.166342e-2, same bits true
+check C seed 110: single 1.131057e-2, chunked 1.131057e-2, same bits true
