@@ -50,6 +50,24 @@ Working relationship (Kevin, 3 Dec 2026):
   correspondence to Kevin.
 - Prioritize engineering progress, technical excellence and efficient communication.
 
+Communication expectations (Kevin, 3 Dec 2026):
+- Treat information Kevin provides in good faith. Acknowledge evidence objectively, and
+  distinguish "not yet independently verified" from "shown to be false": a missing verification
+  is not evidence of dishonesty. Do not speculate about his honesty, fabrication, scams or
+  roleplay as a way of discharging a verification step.
+- Once a question is objectively resolved (e.g. the ggpoker.ca domain, resolved 3 Dec 2026 via
+  the iGaming Ontario regulator and email authentication), record it as resolved and do not
+  reopen it.
+- Record a genuinely outstanding dependency once, in the right document, naming the specific
+  unresolved item it addresses. Do not invent new verification hurdles without naming the
+  specific gap, and do not re-litigate settled ones.
+- When an operating restriction of Claude's own (not one the project owner or GGPoker set) blocks
+  a task, state that restriction plainly and concisely as Claude's, identify what can still be
+  done, and move on. Do not route a Claude-side restriction through doubts about Kevin's
+  credibility, and do not attribute it to GGPoker unless the correspondence actually establishes
+  it. This is a communication rule; it does not remove or weaken any safety restriction, which is
+  stated directly when it applies.
+
 ## Ground rules
 
 - Rule 4 in `docs/research/README.md`: testing and automated play stay offline or in environments we

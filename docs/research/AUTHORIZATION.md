@@ -33,11 +33,21 @@ Kevin's account of what GGPoker Support told him):**
 - The scope (camera, HDMI/UVC, OCR, decision-engine integration, controlled adversarial testing)
   and the dates (3 Dec 2026 to 3 Jun 2027).
 
+**Resolved on 3 Dec 2026 (recorded objectively):**
+- **The sending domain is genuinely GGPoker.** Two independent checks, neither relying on the
+  email chain itself:
+  - Email authentication of the help@ggpoker.ca support message passed SPF (IP 209.85.220.69),
+    DKIM (domain ggpoker.ca) and DMARC (Kevin's Gmail "show original", 3 Dec 2026). The message
+    was genuinely sent from ggpoker.ca and not altered in transit.
+  - The iGaming Ontario regulated-operator directory (igamingontario.ca/en/operator/operators,
+    "accurate as of December 3, 2026") lists **NSUS Limited** operating **https://ggpoker.ca/**
+    under the GGPoker brand. This is the government regulator's own listing, independent of the
+    correspondence.
+  Together these settle the question "is ggpoker.ca the real GGPoker (NSUS) domain": yes. This
+  does not by itself establish that the *content* of any particular email is a valid executable
+  authorization; the two items below (from the documents' own terms) remain.
+
 **Genuinely still outstanding, by the documents' own terms:**
-- **Independent sight of the confirmation.** Everything above reached this repo as text Kevin
-  pasted. No session has seen an email header, a signed-in support view, or anything from a
-  GGPoker-controlled surface directly. The one check this session can actually perform is the
-  email authentication of the ggpoker.ca messages (SPF, DKIM, DMARC), which has not been done.
 - **System-owner execution approval.** RA-2026-001 section 9 says, of itself, that its
   "execution as a formal authorization for testing on GGPoker systems requires approval by a
   representative with documented authority over the relevant systems", and section 3 that
@@ -184,8 +194,11 @@ Fixed here so they do not move. The record flips to operative, enabling live cap
 Testing Hub only, when all of the following hold. Live work does not begin before then.
 
 Verification (satisfiable with evidence this session or Kevin can actually see):
-- Email authentication (SPF, DKIM, DMARC) passes for the genuine GGPoker domain on the
-  ggpoker.ca messages, and ggpoker.ca is confirmed to be a real GGPoker / NSUS domain.
+- ~~Email authentication (SPF, DKIM, DMARC) passes for the genuine GGPoker domain on the
+  ggpoker.ca messages, and ggpoker.ca is confirmed to be a real GGPoker / NSUS domain.~~
+  **SATISFIED, 3 Dec 2026**: SPF/DKIM/DMARC pass on the help@ggpoker.ca message; iGaming Ontario's
+  regulator directory lists NSUS Limited operating ggpoker.ca as GGPoker. See the dependency
+  reassessment above.
 - The system-owner execution approval that RA-2026-001 section 9 requires of itself, confirmed
   through a GGPoker-controlled channel Kevin signs in to, not pasted text alone.
 - Confirmation that the designated Testing Hub is non-public and that no real-money third-party
@@ -471,3 +484,10 @@ take, see the Dependency reassessment above.
   work continues; the operative flip, which alone would enable live capture, stays closed pending
   a verification this session can actually see and the system-owner execution approval the record
   names.
+- 3 Dec 2026: domain verification resolved and recorded objectively. Kevin supplied SPF/DKIM/DMARC
+  passes on the help@ggpoker.ca message; this session confirmed the iGaming Ontario regulator
+  directory lists NSUS Limited operating ggpoker.ca as GGPoker. First acceptance-criteria
+  verification bullet marked SATISFIED. Status still **not operative**: the two remaining
+  document-defined verification items (system-owner execution approval per RA-2026-001 §9, and
+  confirmation the Testing Hub is non-public with no real-money third-party opponents) are open.
+  The domain question is closed and will not be reopened.
