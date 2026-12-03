@@ -7069,6 +7069,13 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
   Expected on the Mac: half a day to a day, up to two.
 - **Checked here**: every command under zsh on a stand-in home (the lab's 16M file, k10
   tables), small sizes; one fix (`tail -n 2` with two files).
+- **(d)(i) with it**: `bank buckets` (new, `engine/crates/bank/README.md`), the card-bucket error
+  at the decision from the same solved spots, in seconds: hands of a bucket held to one action
+  of the menu, against each hand free. Three tests (by-hand values, the menu's actions only,
+  the recorded-play check). On the dry-run spots with the lab file's k10 tables the recorded
+  play agreed inside all 28 buckets checked (the lookup is the blueprint's); figures there are
+  the lab's, not read. Proposed reading for (d), before any data: under 1 bb/100 weighted, (d)
+  ranks on its prior.
 
 ## Research notes (paraphrased, with sources)
 

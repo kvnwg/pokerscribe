@@ -19,7 +19,7 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 | Candidate (a), repaired lean retrained with limps | **in progress** (Limps - 2, $0) | Full limps are off for the next major run (Kevin, 3 Dec). (a) becomes "the approximate limp route", whatever Limps - 2 recommends. Stage 1 due about 01:00 to 02:00 UTC 4 Dec; Stage 2 waits for approval. Treated here as a pending input |
 | Candidate (b), repaired lean plus search | **blocked, technical** (builds) | Merged: S2's leaf tables (#91), S3c (#100), S3d (#105), S3f (#122). Not merged: S4 `search6` (two-player V1 and S4c's limit on unmerged branches from 2 Dec, no PR), S5 (its seat in the bindings, `table-match`, `compare.py`). About 5 to 10 session days. Then the census ($0) fixes (b)'s cost |
 | Candidate (c), more bet sizes | **partly done; next step unblocked where Mark 3 is available** | (i) The menu error on a lab stand-in: done (#138; turns and rivers about 0.04 bb/100; the exposure is before the turn, off-menu opens and re-raises). On Mark 3's 300 spots: not run (about 110 core-hours, $0 on the Mac or here with the file). (ii) Lab runs at equal compute with the extra sizes: not run; the sizes are chosen on the training set only |
-| Candidate (d), better card abstraction | **blocked, technical** (a build) | (i) The card-bucket error on the bank: the `bank` crate has no bucket-error tool yet (S0.3's abstraction errors are S0-later, pulled forward for (d)). (ii) Lab runs with multiway-aware buckets: not built |
+| Candidate (d), better card abstraction | **(i) built, runs with (c)'s Mac brief; (ii) not built** | (i) The card-bucket error at the decision: `bank buckets` (3 Dec), read from the menu error's solved spots with no solve of its own, so it runs on Mark 3 in seconds after `menu_mark3/MAC.md`'s menu step; checked on the lab file's dry-run spots (28 buckets, the recorded play alike inside every one). (ii) Lab runs with multiway-aware buckets: not built; proposed only if (i) comes out over 1 bb/100 |
 | The selection rule's per-candidate pre-registration (statistic, transfer factor 0.5, cost model, BH at q = 0.10) | **blocked, Kevin decision** for the rule itself (section 13, item 23); each candidate's text is unblocked once its lab arm exists | |
 
 ## S1b: the first paid run (ROADMAP 4.3, the gates table's S1b rows)
@@ -56,7 +56,7 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 4. **A no-pruning lab bank** for S1b.0's case-B comparisons: S0 - 2's bank, so for Fred to
    assign.
 5. **Builds**, each a session: rake K1 in the bindings; fresh development tables; S4 and S5
-   (`search6` and its seat); the bucket-error tool for (d).
+   (`search6` and its seat). (The bucket-error tool for (d): built, 3 Dec.)
 6. **Mark 3's menu error** (300 spots, about 110 core-hours) for (c): needs Mark 3. A brief for
    Kevin's Mac, $0, every command checked under zsh on a stand-in: `menu_mark3/MAC.md` (3 Dec).
 

@@ -26,6 +26,7 @@ was checked. $0: nothing rented.
 | Tally | the bots' actions before the turn against Mark 3's menu (`menu_error/tally.py`) | | seconds |
 | LBR6-wide-T | 200 deals to time it, then 2,000 deals, with `stats.by_size` (`menu_error/lbr6_sizes.py`): where its sizes off fcpa's gain. The figure itself is the screen's (+344.1 ± 3.5, 50,000 deals); this run is for the sizes | 1,302,688 (200), 1,302,687 (2,000) | minutes |
 | Menu error | `bank menu --per t2=100` (4 threads) and, beside it, `--per r2=100` then `r2=100,r3=100` (2 threads), sample seed 1,302,686, then `--summary` over both | 1,302,686 | about half a day to a day, up to two if Mark 3's spots solve slower than the stand-in's |
+| Bucket error, for (d)(i) | `bank buckets` on the same solved spots with the k200 tables (`engine/crates/bank/README.md`, "The card-bucket error"): what tying the hands of a bucket to one action of the menu costs at the decision, and the check that the recorded play agrees inside every bucket | | seconds |
 
 Three-way rivers are rare (the stand-in's harvest found 58), so `r3=100` will likely solve all
 there are, about 60: the 300 become about 260. On the stand-in all 12 three-way references were
@@ -38,6 +39,10 @@ it credits place S1b's wider menu; a size credited with a large share of a frequ
 is a candidate; sizes the bots use off the menu that LBR6-wide-T profits from at the same street
 are candidates before the turn. Sizes of the out-of-distribution list (0.15, 0.9 and 2.5 pots;
 opens of 2.75 and 7 times) are never chosen from these figures.
+
+**For (d)** (proposed to the manager, 3 Dec, before any data): weighted as the menu error, a
+bucket error under 1 bb/100 leaves (d) ranked on its prior, and (ii) (lab runs with
+multiway-aware buckets) isn't built; over 1 bb/100, (ii) goes to Fred and Kevin as a build.
 
 **Coverage**: the training set only (ROADMAP 2.6: the arena's `random`, `minraise`, `raise`,
 `mixed`, `tag`, and LBR6-wide-T). Choosing sizes is tuning, so no development, held-out, sealed or
@@ -123,10 +128,13 @@ cd ~/pokerscribe && tail -n 2 ~/mark3-menu/menu-t.err ~/mark3-menu/menu-r.err &&
 - Stop and send the manager the `tail` above if a process ends without its `DONE` line, or if
   one of the two `.err` files gets no new line for 8 hours.
 
-**5. The zip.** Seconds.
+**5. The summaries and the zip.** Seconds.
 ```
 cd ~/pokerscribe && M=$HOME/mark3-menu && engine/target/release/bank menu --summary $M/menu-t.jsonl,$M/menu-r.jsonl > $M/summary.txt 2>&1; head -12 $M/summary.txt
+cd ~/pokerscribe && M=$HOME/mark3-menu && engine/target/release/bank buckets --solved $M/solved-t.jsonl,$M/solved-r.jsonl --tables $HOME/abstraction/k200 --out $M/buckets.jsonl > $M/buckets.txt 2>&1; tail -3 $M/buckets.txt
 cd ~/pokerscribe && git rev-parse --short HEAD > ~/mark3-menu/commit.txt && (cd ~/mark3-menu && zip -q -r ../mark3-menu-results.zip . -x 'L?.jsonl') && ls -l ~/mark3-menu-results.zip
 ```
-Send `~/mark3-menu-results.zip` to the manager (in Finder: Go, Home). It holds everything but
+The `buckets` line ends with `the check: ... 0 of them played unlike`; any other number (and a
+line saying the tables are not the blueprint's) means the wrong tables: send the manager
+`buckets.txt` with the zip. Send `~/mark3-menu-results.zip` to the manager (in Finder: Go, Home). It holds everything but
 the harvest's candidate files, which stay in `~/mark3-menu` until the manager says otherwise.
