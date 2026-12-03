@@ -30,6 +30,15 @@ def app_data_dir() -> Path:
     return path
 
 
+CAPTURE_BACKENDS = ("screen", "camera", "file")
+
+
+def camera_calibration_path() -> Path:
+    """The camera calibration (app/capture/normalize.Calibration.to_json), kept beside the
+    settings: the screen's corners in the camera's frame, its size and the tone table."""
+    return app_data_dir() / "camera_calibration.json"
+
+
 @dataclass
 class Settings:
     # AI provider ("none" means: build the text, never call an API)
@@ -52,6 +61,12 @@ class Settings:
     region: Optional[list] = None  # [x, y, w, h] as fractions of the captured screen
     hide_window_on_capture: bool = False
     full_resolution: bool = True
+    # Where pictures come from (docs/research/CAPTURE_REQUIREMENTS.md): "screen" (mss, the default), "camera" (an
+    # HDMI/UVC capture device or a phone that presents as a camera) or "file" (saved camera
+    # images or a video). With "camera" or "file" the source picker gains a Camera entry.
+    capture_backend: str = "screen"
+    camera_device: int = 0  # the camera's index, as OpenCV numbers them
+    camera_file: str = ""  # "file": a folder of saved camera images, or a video file
 
     # Simple view and watch mode
     simple_mode: bool = True
@@ -97,6 +112,9 @@ class Settings:
         settings.watch_interval_ms = int(min(5000, max(300, settings.watch_interval_ms)))
         if settings.region is not None and not _valid_region(settings.region):
             settings.region = None
+        if settings.capture_backend not in CAPTURE_BACKENDS:
+            settings.capture_backend = "screen"
+        settings.camera_device = int(min(63, max(0, settings.camera_device)))
         return settings
 
     def save(self, path: Optional[Path] = None) -> None:
