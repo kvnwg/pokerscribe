@@ -225,6 +225,124 @@ What Email 4 itself leaves open (recorded, not decided):
   whether its own systems detect PokerScribe as it is. PokerScribe never adds anything to hide,
   disguise or evade detection (rule 4); that stays outside the project whatever a record says.
 
+### RA-2026-001: Research Authorization & Testing Scope (as Kevin pasted it, 3 Dec 2026)
+
+Recorded with two redactions for this public repository: the researcher's full name is written
+`<researcher>` (Kevin), and the support ticket number is written `<ticket>` (Kevin holds it).
+
+```
+RESEARCH AUTHORIZATION & TESTING SCOPE
+Document Reference: RA-2026-001
+Issue Date: December 3, 2026
+Document Status: FINAL APPROVAL RECORD
+1. Project Participants
+Project Coordinator: Tyler Keung
+Researcher: <researcher>
+Approving Director: Anatolii Haidaichuk
+Project: PokerScribe Sandbox Security Evaluation and Detection Research
+2. Purpose and Objectives
+This document establishes the research scope, responsibilities, testing boundaries and reporting requirements for the proposed security evaluation within the designated Testing Hub environment.
+The research objectives are to assess detection accuracy, security monitoring, processing reliability, false-positive rates and alerting performance.
+3. Authorized Research Scope
+The following activities are included in the internally approved research scope. Platform-specific execution remains subject to confirmation by the relevant system owner.
+3.1 Camera Capture Evaluation
+* Camera capture functionality.
+* Capture reliability and processing consistency.
+* Detection performance under approved test conditions.
+3.2 HDMI/UVC Capture Evaluation
+* HDMI/UVC capture compatibility.
+* Capture stability within the designated testing environment.
+* Processing reliability.
+3.3 OCR Evaluation
+* Optical Character Recognition accuracy.
+* OCR-only detection performance.
+* Comparison between OCR-only detection and integrated decision-engine processing.
+3.4 Decision-Engine Integration
+* Integration and processing evaluation.
+* Detection accuracy measurements.
+* False-positive rate assessment.
+* Alerting latency measurements.
+3.5 Controlled Adversarial Testing
+* Evaluation of explicitly approved detection scenarios.
+* Assessment of monitoring coverage.
+* Controlled testing restricted to authorized resources and documented test cases.
+4. Testing Environment and Access
+The designated Testing Hub is the intended environment for approved evaluation activities.
+The researcher, <researcher>, has been identified using the account information supplied during the provisioning process.
+Account Provisioning Status: Internally confirmed at testing access level.
+Access Instructions: Previously provided to the researcher.
+Production infrastructure and the public playing environment are excluded unless separately authorized in writing by the relevant system owner.
+5. Security Telemetry and Reporting
+Subject to confirmed access permissions, the evaluation may cover:
+* Sandbox security events.
+* Detection and alert records.
+* OCR processing results.
+* Decision-engine outputs.
+* False-positive measurements.
+* Alerting and processing latency.
+Telemetry must be accessed through an approved channel.
+Research findings must be submitted through the designated reporting process.
+6. Testing Restrictions
+The following restrictions apply:
+1. No unauthorized production-system testing.
+2. No access to other users' accounts or private information.
+3. No disruption of public services.
+4. No activity outside the documented research scope.
+5. All findings must be handled confidentially.
+6. Any material expansion of the research scope requires additional written approval.
+7. Testing must remain within the boundaries of the applicable system-owner authorization.
+7. Authorization Period
+Effective Start Date: December 3, 2026
+Effective Expiry Date: June 3, 2027
+Authorization Duration: Six months.
+Reporting Requirements: Research findings, detection accuracy measurements, false-positive rates and alerting latency results must be submitted through the designated reporting channel.
+Any extension beyond the expiry date requires renewed written approval.
+8. Independent Verification
+Approving Organization: NSUS Group / GGPoker (legal entity to be confirmed).
+Official Support Ticket: <ticket>
+Internal Authorization Reference: RA-2026-001
+Approving Director: Anatolii Haidaichuk
+Project Coordinator: Tyler Keung
+9. Formal Approval and Signatures
+This document records the research scope and internal approval arrangements. Its execution as a formal authorization for testing on GGPoker systems requires approval by a representative with documented authority over the relevant systems.
+Project Coordinator
+Name: Tyler Keung
+Title: Game Security Manager [the source has a dash here] subject to verification
+Signature: Tyler Keung
+Date: December 3rd, 2026
+Researcher Acknowledgment
+Name: <researcher>
+Signature: <researcher>
+Date: December 3rd, 2026
+Authorized System Owner Representative
+Name: Anatolii Haidaichuk
+Title: Director of Game Security and Fraud
+Organization: NSUS Group
+Signature: Anatolii Haidaichuk
+Date: December 3rd, 2026
+DOCUMENT REFERENCE: RA-2026-001
+FINAL DOCUMENTATION STATUS: Once signatures are completed, approval is effective immediately.
+End of Document
+```
+
+What RA-2026-001 itself leaves open (recorded, not decided):
+- **Its own conditions.** It says platform-specific execution "remains subject to confirmation
+  by the relevant system owner"; the legal entity is "to be confirmed"; the coordinator's title
+  is "subject to verification"; and its execution as a formal authorization "requires approval
+  by a representative with documented authority over the relevant systems". The signatures are
+  typed names.
+- **Verification (condition 1).** It gives a support ticket reference. Confirming that ticket
+  through GGPoker's official support site, in an account Kevin signs in to himself, is the
+  check condition 1 asks for. Kevin records how and when.
+- **Boundaries it adds**: the Testing Hub only; production and the public playing environment
+  excluded unless separately authorized in writing; no access to other users' accounts or
+  information; findings confidential (so measurements from the Testing Hub are not committed to
+  this public repository; their summaries go through the designated reporting process);
+  effective 3 Dec 2026 to 3 Jun 2027.
+- **Its purpose is GGPoker's detection research.** PokerScribe's part is to run as it is, inside
+  the Testing Hub, while GGPoker measures detection. Rule 4 is unchanged: no hiding, disguising
+  or evading detection, no auto-play.
+
 ## Change log
 
 - 3 Dec 2026: record created at Kevin's request; verification, credentials, environment access
@@ -238,3 +356,5 @@ What Email 4 itself leaves open (recorded, not decided):
   pending, and no GGPoker capture happens until it is recorded.
 - 3 Dec 2026: Email 4 recorded in full (internal director-level approval reported; verification
   reference and formal record with boundaries and dates still to come). Status unchanged: not operative.
+- 3 Dec 2026: RA-2026-001 recorded (name and ticket number redacted), with what it leaves open.
+  Status unchanged: not operative until verification and the system-owner confirmation are recorded.
