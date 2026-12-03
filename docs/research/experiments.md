@@ -6441,7 +6441,8 @@ untouched. The direct-against-mss rerun (`runs/capture_bench/2026-12-03_direct_m
 against the picture as drawn, 0 worse, 0 better, 25644 the same, so the finding holds. Its
 absolute figures moved from the original's by 9 missing fields (186 against 177, 776 complete
 states against 778; 2 incorrect in both), alike on both channels, with no reading code changed:
-run-to-run variation, examined in that folder's README. No saved-read fixtures are in the
+the original's own commit, run in this container, gives the rerun's reads exactly, so the 9
+fields come from the machine the original ran on (that folder's README). No saved-read fixtures are in the
 repository, so `tools/replay_reads.py` had nothing to replay; nothing it reads changed.
 
 ## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)

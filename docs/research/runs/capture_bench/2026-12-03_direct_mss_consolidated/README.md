@@ -46,4 +46,28 @@ run's commit (40909b2). Each run uses a fresh folder for learned cards. Within e
 channels agree on every field, so whatever moves is fixed for a process and varies between
 processes.
 
-Cause: see "Run-to-run variation" below (filled in once the check finishes).
+## Run-to-run variation: the machine, not the code
+
+Checked on the first five layouts (wireframe to tags, 350 pictures, direct channel, the same
+flags), where the original's first differences are:
+
+| run in this container | pictures differing from this rerun | from the original file |
+| --- | ---: | ---: |
+| this branch, `PYTHONHASHSEED=0` | 0 | 5 |
+| this branch, `PYTHONHASHSEED=0` again | 0 | 5 |
+| this branch, `PYTHONHASHSEED=1` | 0 | 5 |
+| the original run's own commit (40909b2) | 0 | 5 |
+
+- On one machine the reader is deterministic: the same output with different hash seeds and on
+  repeated runs.
+- The original's own code, run here, gives this rerun's reads, not the committed original's.
+  So the consolidation changed no read; the 9 fields come from the container the original ran
+  in. This one: Intel Xeon @ 2.10GHz, 4 cores, rapidocr_onnxruntime 1.2.3, onnxruntime 1.29.0.
+  The original did not record its CPU or package versions, so the exact cause (most likely the
+  OCR model's floating-point results on a different CPU) can't be confirmed.
+- The size: 9 of 25644 fields (0.04 pp), all between correct and missing, none incorrect, the
+  same on both channels.
+
+For the benchmark (R9, `CAPTURE_REQUIREMENTS.md`): a figure compared across runs needs the
+machine and package versions recorded with it, and differences of this size between machines are
+not a regression. Paired comparisons inside one run, as here, are unaffected.
