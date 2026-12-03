@@ -151,9 +151,61 @@ def test_make_show_and_score_on_simulated_camera_images(tmp_path):
                 "action indicators", "**overall**"):
         assert f"| {cat} |" in text
     assert "false positive" in text and "against mss, field by field" in text
+    # every submitted fixture is counted: a camera source without an image of one reads nothing
+    assert f"## Every submitted fixture ({n}: shown and grabbed through mss)" in text
+    for s in (CAM_STRAIGHT, CAM_CROP):
+        assert f"| {s} | 5/{n} |" in text
+    for s in (DRAWN, MSS):
+        assert f"| {s} | {n}/{n} |" in text
+    assert "## Camera image quality (5 images with fitting markers)" in text
+    assert "| button (its seat's position, in positions) |" in text
     # mss gave the drawn pixels, so it read exactly as drawn
     rows = lambda name: [r for r in text.split(f"## {name}\n")[1].split("\n## ")[0].splitlines()  # noqa: E731
                          if r.startswith("|")]
     assert rows(DRAWN) == rows(MSS)
     lines = open(os.path.join(rep, "fields.jsonl")).read().splitlines()
     assert len(lines) == 5 * 4
+
+
+def test_synthetic_photos_go_through_the_same_import(tmp_path):
+    """camera_bench synth: simulated camera photos of each fixture, framed by its markers, saved
+    with their parameters; the importer finds every fixture in them as it does in iPhone photos,
+    and the straightened table comes back close to the drawn one."""
+    import json
+    import pickle
+
+    from app.tests.demo_table import SeatView, TableView, layouts, render
+    from tools.camera_bench import synth
+
+    d = tmp_path / "bench"
+    (d / "fixtures").mkdir(parents=True)
+    seats = [SeatView(n, 200.0, 0.0) for n in ["You", "Marlow", "Quinn", "Jasper", "Rhea", "Toby"]]
+    drawn = []
+    for i in range(3):
+        view = TableView(seats, ["As", "Kd"], ["2c", "7h", "Ts"][:i + 1], 30.0, 1, 3, [], 12)
+        img = render(view, layouts()["wireframe"])[0]
+        cv2.imwrite(str(d / "fixtures" / f"{i:04d}.png"), img)
+        drawn.append(img)
+    with open(d / "fixtures.pkl", "wb") as fh:
+        pickle.dump({"version": 1, "fixtures": [{"index": i} for i in range(3)], "setup": {}}, fh)
+    done = synth(str(d), ["uvc-mjpeg", "phone-nominal"], seed=4)
+    assert done == {"uvc-mjpeg": 3, "phone-nominal": 3}
+    for prof in done:
+        folder = d / "synthetic" / prof
+        rows = [json.loads(x) for x in (folder / "params.jsonl").read_text().splitlines()]
+        assert [r["fixture"] for r in rows] == [0, 1, 2] and all(r["seed"] == 4 and r["profiles_sha256"] for r in rows)
+        shots, notes = import_camera([str(folder)])
+        assert sorted(shots) == [0, 1, 2], notes
+        for i, shot in shots.items():
+            fr = frame_for(drawn[i].shape[1], drawn[i].shape[0])
+            G = homography(shot.places, fr)
+            assert G is not None
+            flat = straighten(shot.image, G, fr)
+            assert flat.shape == drawn[i].shape
+            assert float(np.abs(flat.astype(np.float32) - drawn[i].astype(np.float32)).mean()) < 30
+    # the same seed gives the same photos, bit for bit
+    again = synth(str(d), ["phone-nominal"], seed=4, out=str(tmp_path / "again"))
+    assert again == {"phone-nominal": 3}
+    a = cv2.imread(str(d / "synthetic" / "phone-nominal" / "IMG_0001.png"))
+    b = cv2.imread(str(tmp_path / "again" / "phone-nominal" / "IMG_0001.png"))
+    assert np.array_equal(a, b)

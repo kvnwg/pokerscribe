@@ -5,6 +5,7 @@ before analysis. Capture is the only thing that changes.
     python tools/camera_bench.py make  DIR [--layouts wireframe,green] [--hands 2] [--seed 1] [--players 6]
     python tools/camera_bench.py show  DIR [--interval 3] [--countdown 10]
     python tools/camera_bench.py score DIR CAMERA_FILE_OR_FOLDER ... [--ocr auto] [--out REPORT_DIR]
+    python tools/camera_bench.py synth DIR [--profiles phone-nominal,...] [--seed 1] [--out FOLDER]
 
 make   plays the self-test's simulator table (tools/selftest.py, the hero playing the true table's
        instruction, so `--seed` fixes every picture) and saves each picture as drawn
@@ -22,6 +23,11 @@ score  imports the saved camera images (photos: JPEG, PNG, TIFF; videos: MOV, MP
        markers (a video: the middle frame of the longest run of frames showing that fixture alone),
        and reads every fixture present in every source through the same TableRecognizer, text
        reader, thresholds and layout profiles, then scores them all with tools/fieldscore.py.
+synth  the synthetic dataset: each fixture, framed by its markers as `show` draws it, photographed
+       by a simulated camera (app/tests/camera_sim.py, a profile from
+       app/tests/data/camera_profiles.json), saved as DIR/synthetic/PROFILE/IMG_NNNN.png with every
+       image's seed and drawn parameters in params.jsonl. `score` then reads these folders exactly
+       as it reads iPhone photos: one import, one reader, one scorer for simulated and real images.
 
 The sources read, each with its own hand memory and card learning, fixture by fixture in the same
 order (only fixtures every source has, so the sequences are identical):
@@ -32,6 +38,15 @@ order (only fixtures every source has, so the sequences are identical):
                            markers (a perspective warp): geometry matches, optics don't
     camera (cropped)       the camera image cut to the table's bounding box, not straightened:
                            what a camera pointed at the window gives with only a region chosen
+
+Every fixture shown and grabbed through mss is submitted. drawn and mss read every submitted
+fixture; a camera source reads the fixtures it has a usable image of, in the same order, and each
+fixture it has none of (no photo, markers not found or not fitting, the table outside the photo)
+is scored as an empty read (tools/fieldscore.py unread_frame): the "every submitted fixture"
+figures, so a camera can't pass by losing images. The per-source sections below them are over
+the fixtures every source has (paired). Each camera image's quality (app/capture/normalize.py:
+blur width, glare share, exposure, the markers' fit) is measured on the straightened image, with
+what the quality gate would decide, reported beside the accuracy; nothing is dropped for it.
 
 Each field is correct, incorrect, missing or a false positive (something read where the table
 shows nothing: an extra seat or card, a bet where none is, an acting seat or "your turn" when
@@ -64,10 +79,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
-from tools.fieldscore import CORRECT, FIELDS, INCORRECT, MISSING  # noqa: E402
-
-FALSE_POSITIVE = "false positive"
-OUTCOMES4 = (CORRECT, INCORRECT, MISSING, FALSE_POSITIVE)
+from tools.fieldscore import (CORRECT, FALSE_POSITIVE, FIELDS, INCORRECT, MISSING, OUTCOMES4,  # noqa: E402,F401
+                              is_button, outcome4)
 DRAWN, MSS, CAM_STRAIGHT, CAM_CROP = "drawn", "mss", "camera (straightened)", "camera (cropped)"
 SOURCES = (DRAWN, MSS, CAM_STRAIGHT, CAM_CROP)
 CATEGORIES = [
@@ -80,6 +93,7 @@ CATEGORIES = [
     ("pot", ["pot"]),
     ("to call", ["to call"]),
     ("positions", ["position"]),
+    ("button (its seat's position, in positions)", ["button"]),
     ("action indicators", ["acting seat", "hero to act", "in hand"]),
     ("seats (names)", ["seat"]),
 ]
@@ -246,9 +260,22 @@ def homography(places: Dict[str, np.ndarray], fr: Frame) -> Optional[np.ndarray]
 
 
 def straighten(photo: np.ndarray, G: np.ndarray, fr: Frame) -> np.ndarray:
-    """The table, mapped onto the drawn picture's pixels."""
-    S = np.array([[1, 0, -fr.border], [0, 1, -fr.border], [0, 0, 1]], np.float64)
-    return cv2.warpPerspective(photo, S @ G, (fr.w, fr.h), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255))
+    """The table, mapped onto the drawn picture's pixels: the app's own warp
+    (app/capture/normalize.py warp_to_screen, anti-aliased when it shrinks), given the table's
+    outer corners in the photo."""
+    from app.capture.normalize import outer_corners, warp_to_screen
+
+    corners = cv2.perspectiveTransform((outer_corners((fr.w, fr.h)) + fr.border)[None].astype(np.float64),
+                                       np.linalg.inv(G))[0]
+    return warp_to_screen(photo, corners, (fr.w, fr.h))
+
+
+def fit_error(places: Dict[str, np.ndarray], fr: Frame, G: np.ndarray) -> float:
+    """The markers' corners against where the homography puts them, worst corner, in shown-picture
+    pixels (the corner residual of the quality measures)."""
+    src = np.concatenate([places[p] for p in ("tl", "tr", "br", "bl")])
+    dst = np.concatenate([fr.marker_corners(p) for p in ("tl", "tr", "br", "bl")])
+    return float(np.linalg.norm(cv2.perspectiveTransform(src[None].astype(np.float64), G)[0] - dst, axis=1).max())
 
 
 def crop(photo: np.ndarray, G: np.ndarray, fr: Frame, plates) -> Tuple[Optional[np.ndarray], list]:
@@ -425,20 +452,13 @@ def import_camera(paths: List[str]) -> Tuple[Dict[int, CameraShot], Counter]:
 
 
 # ----------------------------------------------------------------- score
-def outcome4(f) -> str:
-    """fieldscore's outcome, with a false positive (read where the table shows nothing) apart."""
-    if f.outcome == INCORRECT and (f.truth is None or (f.name == "bet" and f.truth == 0)
-                                   or (f.name == "hero to act" and f.truth is False)):
-        return FALSE_POSITIVE
-    return f.outcome
-
-
 class Tally4:
     def __init__(self) -> None:
         self.counts: Dict[str, Counter] = defaultdict(Counter)
         self.frames = 0
         self.complete = 0
         self.guesses = 0  # missing cards whose guess waits for "Are these cards right?"
+        self.button: Counter = Counter()  # the true button seat's position field (already in positions)
 
     def add(self, score) -> None:
         self.frames += 1
@@ -446,8 +466,12 @@ class Tally4:
         for f in score.fields:
             self.counts[f.name][outcome4(f)] += 1
             self.guesses += isinstance(f.read, str) and f.read.startswith("guess")
+            if is_button(f):
+                self.button[outcome4(f)] += 1
 
     def group(self, names: List[str]) -> Counter:
+        if names == ["button"]:
+            return Counter(self.button)
         c = Counter()
         for n in names:
             c.update(self.counts.get(n, Counter()))
@@ -472,7 +496,8 @@ HEAD = ("| Category | checked | accuracy | incorrect | missing | false positive 
 
 @dataclass
 class SourceResult:
-    tally: Tally4 = field(default_factory=Tally4)
+    tally: Tally4 = field(default_factory=Tally4)  # the fixtures every source has (paired)
+    every: Tally4 = field(default_factory=Tally4)  # every submitted fixture, an unread one as an empty read
     scores: Dict[int, object] = field(default_factory=dict)
     read_s: List[float] = field(default_factory=list)
 
@@ -481,7 +506,8 @@ def read_sources(fixtures: List[dict], images: Dict[str, Dict[int, Tuple[np.ndar
                  progress=None) -> Dict[str, SourceResult]:
     """Every source read the same way: per layout a fresh reader (its own hand memory and card
     learning), the fixtures in the order they were played, "Are these cards right?" answered as
-    the self-test does."""
+    the self-test does. A source without an image of a fixture skips it, as the app's reader never
+    sees a refused frame. Only the scores are kept here; `score` tallies them."""
     from app.poker.calculator import pot_for_odds
     from tools.fieldscore import score_frame
     from tools.selftest import Run, Scribe
@@ -498,6 +524,8 @@ def read_sources(fixtures: List[dict], images: Dict[str, Dict[int, Tuple[np.ndar
                 scribe = Scribe(learned)
                 scribe.rec.ocr = ocr
                 for fx in fxs:
+                    if fx["index"] not in imgs:
+                        continue
                     img, plates = imgs[fx["index"]]
                     t = time.perf_counter()
                     res, _info, _adv = Run.read_picture(shim, scribe, img, fx["view"], fx["h"], fx["hero_turn"],
@@ -505,7 +533,6 @@ def read_sources(fixtures: List[dict], images: Dict[str, Dict[int, Tuple[np.ndar
                     out[name].read_s.append(time.perf_counter() - t)
                     sc = score_frame(res.state, res.layout, plates, fx["h"], fx["view"], fx["unit"], fx["hero_turn"],
                                      fx["show_bets"], pot_for_odds)
-                    out[name].tally.add(sc)
                     out[name].scores[fx["index"]] = sc
                     if progress:
                         progress(name, lay, fx["index"])
@@ -516,8 +543,11 @@ def read_sources(fixtures: List[dict], images: Dict[str, Dict[int, Tuple[np.ndar
 
 def score(d: str, camera_paths: List[str], ocr_name: str = "auto", out: Optional[str] = None,
           ocr=None) -> str:
+    from app.capture.normalize import QualityGate, measure
+    from app.poker.calculator import pot_for_odds
     from app.vision.ocr import FallbackOcr
     from tools.capture_channels import scale_meta
+    from tools.fieldscore import unread_frame
 
     data = load(d)
     fixtures = data["fixtures"]
@@ -527,6 +557,8 @@ def score(d: str, camera_paths: List[str], ocr_name: str = "auto", out: Optional
     images: Dict[str, Dict[int, Tuple[np.ndarray, list]]] = {s: {} for s in SOURCES}
     scales = []
     lost = Counter()
+    gate = QualityGate()
+    quality: Dict[int, dict] = {}  # fixture -> the straightened camera image's quality and the gate's verdict
     for fx in fixtures:
         i = fx["index"]
         drawn = drawn_image(d, i)
@@ -547,29 +579,48 @@ def score(d: str, camera_paths: List[str], ocr_name: str = "auto", out: Optional
         if G is None:
             lost["markers didn't fit (rejected)"] += 1
             continue
-        images[CAM_STRAIGHT][i] = (straighten(shot.image, G, fr), plates)
+        flat = straighten(shot.image, G, fr)
+        q = measure(flat, flat, fit_error(shot.places, fr, G), None)
+        quality[i] = {"quality": q.to_json(), "gate": gate.check(q)}
+        images[CAM_STRAIGHT][i] = (flat, plates)
         cimg, cplates = crop(shot.image, G, fr, plates)
         if cimg is None:
             lost["table not in the camera image"] += 1
             continue
         images[CAM_CROP][i] = (cimg, cplates)
         scales.append(cimg.shape[1] / drawn.shape[1])
-    paired = [fx for fx in fixtures if all(fx["index"] in images[s] for s in SOURCES)]
+    submitted = [fx for fx in fixtures if fx["index"] in images[MSS]]  # shown, and grabbed through mss
+    paired = [fx for fx in submitted if all(fx["index"] in images[s] for s in SOURCES)]
     for s in SOURCES:
-        images[s] = {fx["index"]: images[s][fx["index"]] for fx in paired}
+        images[s] = {fx["index"]: images[s][fx["index"]] for fx in submitted if fx["index"] in images[s]}
     unknown = sorted(set(shots) - {fx["index"] for fx in fixtures})
     if not paired:
         raise ValueError("no fixture has a drawn picture, an mss reference and a camera image: "
                          f"{dict(lost)}; camera import {dict(notes)}")
     n_done = [0]
 
+    n_reads = sum(len(images[s]) for s in SOURCES)
+
     def progress(name, lay, i):
         n_done[0] += 1
         if n_done[0] % 20 == 0:
-            print(f"{n_done[0]}/{len(paired) * len(SOURCES)} reads ({lay}, {name})", file=sys.stderr)
+            print(f"{n_done[0]}/{n_reads} reads ({lay}, {name})", file=sys.stderr)
 
-    results = read_sources(paired, images, ocr, progress)
-    text = report(data, results, paired, fixtures, notes, lost, unknown, scales, ocr.name, camera_paths)
+    results = read_sources(submitted, images, ocr, progress)
+    paired_ids = {fx["index"] for fx in paired}
+    for s in SOURCES:
+        r = results[s]
+        for fx in submitted:
+            i = fx["index"]
+            sc = r.scores.get(i)
+            if sc is None:  # no usable camera image: nothing was read
+                sc = unread_frame(fx["h"], fx["view"], fx["meta"]["plates"], fx["unit"], fx["hero_turn"],
+                                  fx["show_bets"], pot_for_odds)
+            r.every.add(sc)
+            if i in paired_ids:
+                r.tally.add(sc)
+    text = report(data, results, paired, fixtures, notes, lost, unknown, scales, ocr.name, camera_paths,
+                  submitted, quality)
     if out:
         os.makedirs(out, exist_ok=True)
         with open(os.path.join(out, "report.md"), "w") as fh:
@@ -581,7 +632,7 @@ def score(d: str, camera_paths: List[str], ocr_name: str = "auto", out: Optional
                     sc = results[s].scores[i]
                     fh.write(json.dumps({
                         "fixture": i, "layout": fx["layout"], "source": s, "complete": sc.complete,
-                        "camera_file": shots[i].source,
+                        "camera_file": shots[i].source, "quality": quality.get(i),
                         "problems": [{"field": f.name, "index": str(f.key[1]), "outcome": outcome4(f), "read": f.read,
                                       "truth": f.truth} for f in sc.fields if f.outcome != CORRECT]},
                         default=str) + "\n")
@@ -595,7 +646,8 @@ def _pct(values: List[float]) -> str:
     return " / ".join(f"{np.percentile(a, q):.0f}" for q in (50, 95))
 
 
-def report(data, results, paired, fixtures, notes, lost, unknown, scales, ocr_name, camera_paths) -> str:
+def report(data, results, paired, fixtures, notes, lost, unknown, scales, ocr_name, camera_paths,
+           submitted=None, quality=None) -> str:
     out = ["# Camera image benchmark (R13)", ""]
     out += [f"- {k}: {v}" for k, v in data["setup"].items()]
     out += [f"- scored on: {platform.platform()}, Python {platform.python_version()}",
@@ -611,6 +663,22 @@ def report(data, results, paired, fixtures, notes, lost, unknown, scales, ocr_na
         out.append(f"- camera pixels per drawn pixel (table width): median {np.median(scales):.2f}, "
                    f"min {min(scales):.2f}, max {max(scales):.2f}")
     out.append("")
+    if submitted is not None:
+        out += [f"## Every submitted fixture ({len(submitted)}: shown and grabbed through mss)", "",
+                "A fixture a source has no usable image of is an empty read (missing, except where the table "
+                "shows nothing), so losing images can't raise a camera's figure.", "",
+                "| Source | images read | accuracy | incorrect | missing | false positive | complete states |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        for s in SOURCES:
+            t = results[s].every
+            c = t.total()
+            n = max(1, sum(c.values()))
+            out.append(f"| {s} | {len(results[s].scores)}/{len(submitted)} | {100 * c[CORRECT] / n:.2f}% | "
+                       f"{c[INCORRECT]} | {c[MISSING]} | {c[FALSE_POSITIVE]} | {t.complete}/{t.frames} |")
+        out.append("")
+    if quality:
+        out += quality_section(results, paired, quality)
+    out += ["## Paired: the fixtures every source has", ""]
     for s in SOURCES:
         t = results[s].tally
         out += [f"## {s}", "", HEAD]
@@ -661,6 +729,78 @@ def report(data, results, paired, fixtures, notes, lost, unknown, scales, ocr_na
     return "\n".join(out)
 
 
+def quality_section(results, paired, quality) -> List[str]:
+    """The camera images' quality (on the straightened image) and the quality gate's verdict,
+    beside the straightened source's accuracy on the images the gate would accept and refuse."""
+    qs = [quality[i]["quality"] for i in sorted(quality)]
+    out = [f"## Camera image quality ({len(qs)} images with fitting markers)", "",
+           "Measured on the straightened image (app/capture/normalize.py); the residual is the markers' worst "
+           "corner against the fit, in shown-picture pixels. Nothing is dropped for it.", "",
+           "| Measure | median | p95 | max |", "| --- | ---: | ---: | ---: |"]
+    for k in ("blur", "glare", "exposure", "residual", "sharpness"):
+        v = np.array([q[k] for q in qs], dtype=float)
+        out.append(f"| {k} | {np.median(v):.3f} | {np.percentile(v, 95):.3f} | {v.max():.3f} |")
+    reasons = Counter(r for i in quality for r in quality[i]["gate"])
+    refused = [i for i in quality if quality[i]["gate"]]
+    out += ["", f"The quality gate (default thresholds) would refuse {len(refused)} of {len(qs)}"
+            + (" (" + ", ".join(f"{k} {n}" for k, n in reasons.most_common()) + ")" if reasons else "") + "."]
+    ids = {fx["index"] for fx in paired}
+    for label, keep in (("would accept", lambda i: not quality[i]["gate"]), ("would refuse", lambda i: bool(quality[i]["gate"]))):
+        t = Tally4()
+        for i in sorted(ids):
+            if i in quality and keep(i):
+                t.add(results[CAM_STRAIGHT].scores[i])
+        c = t.total()
+        n = sum(c.values())
+        if n:
+            out.append(f"Straightened, the {t.frames} paired images the gate {label}: {100 * c[CORRECT] / n:.2f}% "
+                       f"correct, {c[INCORRECT]} incorrect, {c[MISSING]} missing.")
+    out.append("")
+    return out
+
+
+# ------------------------------------------------------------------ synth
+def synth(d: str, profiles: List[str], seed: int, out: Optional[str] = None) -> Dict[str, int]:
+    """Simulated camera photos of every fixture, framed by its markers as `show` draws it."""
+    from app.tests.camera_sim import CameraRig, load_profiles, profiles_sha256
+
+    data = load(d)
+    profs = load_profiles()
+    sha = profiles_sha256()
+    base = out or os.path.join(d, "synthetic")
+    done = {}
+
+    def plain(o):
+        if isinstance(o, (np.floating, np.integer)):
+            return o.item()
+        if isinstance(o, (tuple, np.ndarray)):
+            return list(o)
+        return str(o)
+
+    for name in profiles:
+        if name not in profs:
+            raise ValueError(f"no camera profile {name!r}: {', '.join(profs)}")
+        pdir = os.path.join(base, name)
+        os.makedirs(pdir, exist_ok=True)
+        rigs: Dict[Tuple[int, int], CameraRig] = {}
+        with open(os.path.join(pdir, "params.jsonl"), "w") as log:
+            for fx in data["fixtures"]:
+                i = fx["index"]
+                comp, _fr = composite(drawn_image(d, i), i)
+                size = (comp.shape[1], comp.shape[0])
+                if size not in rigs:
+                    rigs[size] = CameraRig(profs[name], seed, size)
+                rig = rigs[size]
+                shot = rig.shoot(comp, frame=i)
+                fn = f"IMG_{i:04d}.png"
+                cv2.imwrite(os.path.join(pdir, fn), shot.frame)
+                log.write(json.dumps({"file": fn, "fixture": i, "profile": name, "seed": seed, "frame": i,
+                                      "profiles_sha256": sha, "rig": rig.run, "shot": shot.params}, default=plain)
+                          + "\n")
+        done[name] = len(data["fixtures"])
+    return done
+
+
 # ------------------------------------------------------------------ main
 def main() -> None:
     from app.tests.demo_table import layouts
@@ -682,12 +822,19 @@ def main() -> None:
     c.add_argument("camera", nargs="+", help="camera photos or videos, or folders of them")
     c.add_argument("--ocr", default="auto", help="text reader: auto, rapidocr, apple_vision, tesseract")
     c.add_argument("--out", default=None, help="folder for report.md and fields.jsonl")
+    y = sub.add_parser("synth", help="simulated camera photos of every fixture (the synthetic dataset)")
+    y.add_argument("dir")
+    y.add_argument("--profiles", default="phone-nominal", help="camera_sim profiles, comma separated")
+    y.add_argument("--seed", type=int, default=1, help="the rig's seed (pose, optics, lamp)")
+    y.add_argument("--out", default=None, help="folder (default DIR/synthetic); one subfolder per profile")
     args = ap.parse_args()
     if args.cmd == "make":
         n = make(args.dir, args.layouts.split(","), args.hands, args.seed, args.players)
         print(f"{n} fixtures in {args.dir}")
     elif args.cmd == "show":
         print(show(args.dir, args.interval, args.countdown))
+    elif args.cmd == "synth":
+        print(synth(args.dir, args.profiles.split(","), args.seed, args.out))
     else:
         print(score(args.dir, args.camera, args.ocr, args.out))
 

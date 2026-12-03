@@ -109,3 +109,41 @@ def test_scale_meta_and_direct_channel():
     img = np.full((60, 300, 3), 7, np.uint8)
     out, m, info = DirectChannel().acquire(img, meta)
     assert out is not img and (out == img).all() and m is meta and info.fresh
+
+
+def test_an_unread_picture_is_missing_never_wrong():
+    """A picture the capture refused (or never got) scores as an empty read: what the table shows
+    is missing, what it doesn't show is right, nothing is incorrect, so refusing pictures can't
+    raise a capture's accuracy."""
+    from tools.fieldscore import FALSE_POSITIVE, outcome4, unread_frame
+
+    h = _hand([1000, 950, 800], [0, 20, 40], current=40.0)
+    view = SimpleNamespace(phase_play=True, hero_cards=["Ah", "Kd"], board=["2c", "7h", "Ts"], acting=2)
+    sc = unread_frame(h, view, PLATES, 1.0, False, True, lambda s: None)
+    by = {f.key: f for f in sc.fields}
+    assert {f.outcome for f in sc.fields} == {CORRECT, MISSING}
+    assert by[("board count", 0)].outcome == MISSING and by[("board count", 0)].read is None
+    assert by[("bet", 0)].outcome == CORRECT  # nothing bet, nothing read
+    assert by[("bet", 1)].outcome == MISSING and by[("stack", 2)].outcome == MISSING
+    assert by[("acting seat", 0)].outcome == MISSING and by[("hero to act", 0)].outcome == CORRECT
+    assert not sc.complete and all(outcome4(f) != FALSE_POSITIVE for f in sc.fields)
+    # on the hero's turn the amount to call and the turn itself are missing too
+    by = {f.key: f for f in unread_frame(h, view, PLATES, 1.0, True, True, lambda s: None).fields}
+    assert by[("to call", 0)].outcome == MISSING and by[("hero to act", 0)].outcome == MISSING
+
+
+def test_the_button_is_reported_without_changing_the_field_counts():
+    """R13 names the button: it is the position field of the seat that has it, shown as its own
+    row and not counted twice."""
+    h = _hand([1000, 950, 800], [0, 20, 40])
+    view = SimpleNamespace(phase_play=True, hero_cards=["Ah", "Kd"], board=[], acting=None)
+    st = _state([_player("You", (100, 400), 1000, hero=True, position="SB"),  # the button is seat 0: wrong
+                 _player("P1", (100, 100), 950, bet=20, position="SB"),
+                 _player("P2", (400, 100), 800, bet=40, position="BB")], hero_cards=["Ah", "Kd"], pot=100.0)
+    t = Tally()
+    t.add(_score(st, h, view))
+    assert t.button == {INCORRECT: 1}
+    assert sum(t.counts["position"].values()) == 3 and t.total()[INCORRECT] >= 1
+    table = t.table()
+    assert "| button (the button seat's position, counted above) | 1 |" in table
+    assert table.index("**all fields**") < table.index("button (the button seat")

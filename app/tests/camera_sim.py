@@ -1,5 +1,5 @@
 """Synthetic camera fixtures: a demo-table picture as a capture device or a phone would see it
-(docs/research/CAMERA.md, Stage 1).
+(docs/research/CAPTURE_REQUIREMENTS.md, the synthetic dataset).
 
     rig = CameraRig(profile("phone-nominal"), seed=7, table_size=(1280, 900))
     cal = rig.calibrate()                    # the chart shown full screen once, as in the app
@@ -274,6 +274,37 @@ class CameraRig:
         pts = cv2.perspectiveTransform(world.reshape(-1, 1, 2), self._frame_h(jitter)).reshape(-1, 2)
         return self._distort(pts)
 
+    def desktop_to_frame(self, pts: np.ndarray, jitter: Tuple[float, float] = (0.0, 0.0)) -> np.ndarray:
+        """Desktop pixel coordinates (OpenCV pixel centres) -> where they appear in the frame, lens
+        distortion included. `jitter` is the shot's own (Shot.params["jitter"])."""
+        pts = np.asarray(pts, np.float64).reshape(-1, 2)
+        if self.profile.kind == "uvc":
+            s = float(self.profile.params["uvc_scale"])
+            return (pts + 0.5) * s - 0.5
+        world = pts + self.bezel_px
+        out = cv2.perspectiveTransform(world.reshape(-1, 1, 2), self._frame_h(jitter)).reshape(-1, 2)
+        return self._distort(out)
+
+    def table_box_in_frame(self, shot: "Shot", boxes=()) -> Tuple[Tuple[int, int, int, int], list]:
+        """The table's bounding box in the shot's frame (x0, y0, x1, y1), clipped to the frame, and
+        each (cx, cy, w, h) box of the table picture (seat plates) as the bounding box of its
+        corners in that cut-out's pixels. What a camera pointed at the table gives with only a
+        region chosen: configuration A, no straightening."""
+        jitter = tuple(shot.params.get("jitter", (0.0, 0.0))) if shot.params else (0.0, 0.0)
+        x, y, w, h = self.table_rect
+        c = self.desktop_to_frame(outer_corners((w, h)) + [x, y], jitter)
+        fh, fw = shot.frame.shape[:2]
+        x0, y0 = int(max(0, math.floor(c[:, 0].min()))), int(max(0, math.floor(c[:, 1].min())))
+        x1, y1 = int(min(fw, math.ceil(c[:, 0].max()) + 1)), int(min(fh, math.ceil(c[:, 1].max()) + 1))
+        out = []
+        for cx, cy, bw, bh in boxes:
+            q = np.array([[cx - bw / 2, cy - bh / 2], [cx + bw / 2, cy - bh / 2], [cx + bw / 2, cy + bh / 2],
+                          [cx - bw / 2, cy + bh / 2]]) + [x, y]
+            q = self.desktop_to_frame(q, jitter) - [x0, y0]
+            out.append(((q[:, 0].min() + q[:, 0].max()) / 2, (q[:, 1].min() + q[:, 1].max()) / 2,
+                        q[:, 0].max() - q[:, 0].min(), q[:, 1].max() - q[:, 1].min()))
+        return (x0, y0, x1, y1), out
+
     # ----------------------------------------------------------- shooting
     def shoot(self, table_img: np.ndarray, frame: int = 0) -> Shot:
         """The camera's frame of the table picture `table_img` shown full screen."""
@@ -375,8 +406,9 @@ class CameraRig:
         if q:
             out = jpeg(out, int(q))
         return Shot(out, self.desktop_corners(jitter),
-                    {"jitter": jitter, "motion": motion, "defocus": run["defocus"], "flicker": flick,
-                     "glare": run["glare_strength"] if run["glare"] else 0.0, "mode": over})
+                    {"jitter": jitter, "motion": motion, "motion_angle": angle, "defocus": run["defocus"],
+                     "flicker": flick, "glare": run["glare_strength"] if run["glare"] else 0.0,
+                     "glare_radius": run["glare_radius"] if run["glare"] else 0.0, "mode": over})
 
     def _shoot_uvc(self, desk: np.ndarray) -> Shot:
         p = self.profile.params

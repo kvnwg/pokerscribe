@@ -2,11 +2,16 @@
 same picture, read as drawn. Every field is scored correct / incorrect / missing against the truth,
 and every field the channel gets wrong is put down to where it starts.
 
-    python tools/capture_diag.py [--channels direct,screen:mss] [--layouts wireframe,green,...]
-                                 [--hands 10] [--seed 1] [--players 6] [--ocr auto]
-                                 [--stability 0] [--gui] [--out DIR]
+    python tools/capture_diag.py [--channels direct,screen:mss,camera:phone-nominal,...]
+                                 [--layouts wireframe,green,...] [--hands 10] [--seed 1] [--players 6]
+                                 [--ocr auto] [--camera-seed N] [--stability 0] [--gui] [--out DIR]
 
 The screen channel needs a display: on Linux run it under `xvfb-run -a -s "-screen 0 2560x1600x24"`.
+Camera channels (camera:PROFILE, camera:PROFILE:raw; tools/capture_channels.py) need none: a
+simulated camera from app/tests/camera_sim.py, its rig set by --camera-seed (default --seed). A
+picture a camera channel refuses (the quality gate) is never read; it is scored as an empty read,
+so the channel's figures are over every picture submitted, and the figures over the accepted
+pictures alone are given beside them.
 
 Per picture, the reader reads the picture as drawn (the reader's baseline, no capture) and the
 picture as the channel delivered it. Both are scored with tools/fieldscore.py on the same truth,
@@ -99,7 +104,11 @@ def plate_values(ocr, img, plate, margin: float = 0.15) -> List[float]:
 class ChannelStats:
     name: str
     description: str = ""
-    channel: Tally = field(default_factory=Tally)  # read through the channel
+    channel: Tally = field(default_factory=Tally)  # read through the channel (refused pictures as empty reads)
+    accepted: Tally = field(default_factory=Tally)  # the same, the pictures the channel accepted only
+    refused: Counter = field(default_factory=Counter)  # pictures refused, and by reason
+    quality: List[Dict[str, float]] = field(default_factory=list)  # each camera frame's quality
+    camera_steps: Dict[str, List[float]] = field(default_factory=lambda: defaultdict(list))
     drawn: Tally = field(default_factory=Tally)  # the same pictures read as drawn
     origins: Dict[str, Counter] = field(default_factory=lambda: defaultdict(Counter))  # field -> origin -> n
     paired: Counter = field(default_factory=Counter)  # worse / better / same, field by field
@@ -160,6 +169,7 @@ class Diag:
     def __call__(self, run, drawn, drawn_meta, img, meta, cap, h, view, res, info, adv, score, hero_turn):
         s = self.s
         c0 = time.process_time()
+        refused = res is None  # the channel refused the picture: nothing was read (score: an empty read)
         # the same picture, read as drawn
         same = self.ch.name == "direct"
         if same:
@@ -170,6 +180,17 @@ class Diag:
             d_score = score_frame(d_res.state, d_res.layout, drawn_meta["plates"], h, view, run.lay.unit, hero_turn,
                                   run.lay.show_bets, pot_for_odds)
         s.channel.add(score)
+        if refused:
+            s.refused["pictures"] += 1
+            for r in (cap.refused if cap is not None else []):
+                s.refused[r] += 1
+        else:
+            s.accepted.add(score)
+        if cap is not None and cap.quality:
+            s.quality.append(cap.quality)
+        if cap is not None:
+            for k, v in cap.steps.items():
+                s.camera_steps[k].append(v)
         s.drawn.add(d_score)
         dk = d_score.by_key()
         rows = []
@@ -184,7 +205,7 @@ class Diag:
                 org = self.origin(run, f.key, f.name, dk, drawn, drawn_meta, h, f.read)
                 s.origins[f.name][org] += 1
                 ex = s.examples[f"{f.name} | {org}"]
-                if len(ex) < 3 and self.args.out:
+                if len(ex) < 3 and self.args.out and img is not None:
                     path = os.path.join(self.args.out, "examples", s.name.replace(":", "_"),
                                         f"{f.name.replace(' ', '_')}_{org.split()[0]}_{len(ex)}.png")
                     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -201,15 +222,18 @@ class Diag:
             s.stale += cap.stale
             s.not_fresh += not cap.fresh
             s.scales[f"{cap.scale[0]:.3f} x {cap.scale[1]:.3f}"] += 1
-        s.read.append(run.read_seconds)
-        s.end_to_end.append((cap.seconds if cap is not None else 0.0) + run.read_seconds)
-        for k, v in res.timings.items():
-            s.stage[k].append(v)
+        if not refused:  # a refused picture has no read and no instruction: no read or end-to-end time
+            s.read.append(run.read_seconds)
+            s.end_to_end.append((cap.seconds if cap is not None else 0.0) + run.read_seconds)
+            for k, v in res.timings.items():
+                s.stage[k].append(v)
         # stability: the same picture again, read without the hand memory
-        if self.args.stability and self.ch.name != "direct":
+        if self.args.stability and self.ch.name != "direct" and not refused:
             first = {f.key: f.read for f in score.fields}
             for _ in range(self.args.stability):
                 img2, meta2, _cap2 = self.ch.acquire(drawn, drawn_meta)
+                if img2 is None:
+                    continue
                 r2 = run.scribe.rec.recognize(img2)
                 sc2 = score_frame(r2.state, r2.layout, meta2["plates"], h, view, run.lay.unit, hero_turn,
                                   run.lay.show_bets, pot_for_odds)
@@ -227,11 +251,14 @@ class Diag:
                 "fresh": cap.fresh if cap else True, "stale_grabs": cap.stale if cap else 0,
                 "acquire_s": round(cap.seconds, 5) if cap else 0.0, "read_s": round(run.read_seconds, 4),
                 "complete": score.complete, "complete_as_drawn": d_score.complete,
+                "refused": cap.refused if cap is not None else [],
+                "quality": cap.quality if cap is not None else None,
+                "camera": cap.params if cap is not None else None,
                 "problems": [{"field": f.name, "index": str(f.key[1]), "outcome": f.outcome, "read": f.read,
                               "truth": f.truth, "confidence": f.confidence, "origin": o}
                              for f, _d, o in rows if f.outcome != CORRECT]}, default=str) + "\n")
         if self.gui is not None:
-            self.gui.update(self.s, run, img, rows, cap, time.process_time() - c0)
+            self.gui.update(self.s, run, drawn if img is None else img, rows, cap, time.process_time() - c0)
 
 
 # ------------------------------------------------------------------ report
@@ -243,6 +270,26 @@ def report(all_stats: List[ChannelStats], args, setup: Dict[str, str]) -> str:
         out += [f"## Channel: {s.description or s.name}", ""]
         out.append(s.channel.table("Field (through the channel)"))
         out.append("")
+        if s.refused["pictures"]:
+            reasons = ", ".join(f"{k} {n}" for k, n in s.refused.most_common() if k != "pictures")
+            a = s.accepted.total()
+            na = max(1, sum(a.values()))
+            out.append(f"Pictures refused by the channel: {s.refused['pictures']}/{s.channel.frames}"
+                       + (f" ({reasons})" if reasons else "") + ". Above, each is an empty read (every field "
+                       f"missing, except where the table shows nothing). Over the {s.accepted.frames} accepted "
+                       f"pictures alone: {100 * a[CORRECT] / na:.2f}% correct, {a['incorrect']} incorrect, "
+                       f"{a[MISSING]} missing; complete game states {s.accepted.complete}/{s.accepted.frames}.")
+            out.append("")
+        if s.quality:
+            out.append("Camera frame quality (app/capture/normalize.py), median / p95 / max:")
+            out.append("")
+            out.append("| Measure | median / p95 / max |")
+            out.append("| --- | --- |")
+            for k in ("blur", "glare", "exposure", "residual", "sharpness"):
+                v = np.array([q[k] for q in s.quality if k in q], dtype=float)
+                if v.size:
+                    out.append(f"| {k} | {np.median(v):.3f} / {np.percentile(v, 95):.3f} / {v.max():.3f} |")
+            out.append("")
         if s.name != "direct":
             out.append("Same pictures read as drawn (the reader's baseline):")
             out.append("")
@@ -268,19 +315,25 @@ def report(all_stats: List[ChannelStats], args, setup: Dict[str, str]) -> str:
         out.append("")
         out.append("| Step | median / p95 / p99 | n |")
         out.append("| --- | --- | ---: |")
-        if s.name != "direct":
+        if s.name.startswith("camera:"):
+            out.append(f"| acquire (simulated camera, then the camera path) | {percentiles(s.acquire)} | "
+                       f"{len(s.acquire)} |")
+        elif s.name != "direct":
             out.append(f"| acquire (show, grab until fresh) | {percentiles(s.acquire)} | {len(s.acquire)} |")
             out.append(f"| shown to fresh grab | {percentiles(s.latency)} | {len(s.latency)} |")
             out.append(f"| one grab call | {percentiles(s.grab)} | {len(s.grab)} |")
+        for k, v in sorted(s.camera_steps.items()):
+            out.append(f"| camera path: {k} | {percentiles(v)} | {len(v)} |")
         for k, v in sorted(s.stage.items()):
             out.append(f"| reader: {k} | {percentiles(v)} | {len(v)} |")
         out.append(f"| read (whole, confirmations included) | {percentiles(s.read)} | {len(s.read)} |")
         out.append(f"| end to end (acquire + read) | {percentiles(s.end_to_end)} | {len(s.end_to_end)} |")
         out.append("")
         if s.name != "direct":
-            out.append(f"Freshness: {s.grabs} grabs, {s.stale} stale grabs rejected, {s.not_fresh} pictures with no "
-                       f"fresh grab in time. Pixel scale (captured per drawn): "
-                       + ", ".join(f"{k} ({n})" for k, n in s.scales.items()) + ".")
+            if not s.name.startswith("camera:"):
+                out.append(f"Freshness: {s.grabs} grabs, {s.stale} stale grabs rejected, {s.not_fresh} pictures with "
+                           f"no fresh grab in time. Pixel scale (captured per drawn): "
+                           + ", ".join(f"{k} ({n})" for k, n in s.scales.items()) + ".")
             if s.stability_reads:
                 flips = sum(s.stability_flips.values())
                 out.append(f"Stability: {s.stability_reads} extra reads, {flips} of {s.stability_fields} fields "
@@ -375,6 +428,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--players", type=int, default=6)
     ap.add_argument("--ocr", default="auto", help="text reader: auto, rapidocr, apple_vision, tesseract")
+    ap.add_argument("--camera-seed", type=int, default=None, help="camera channels' rig seed (default: --seed)")
     ap.add_argument("--stability", type=int, default=0)
     ap.add_argument("--gui", action="store_true")
     ap.add_argument("--out", default=None)
@@ -389,7 +443,7 @@ def main() -> None:
              "seed": str(args.seed), "players": str(args.players),
              "hero": "plays the true table's instruction (same pictures on every channel)"}
     for ch_name in args.channels.split(","):
-        ch = make_channel(ch_name)
+        ch = make_channel(ch_name, seed=args.seed if args.camera_seed is None else args.camera_seed)
         stats = ChannelStats(ch_name, ch.describe())
         if args.gui and gui is None:
             gui = DiagWindow(args.channels.split(","), 40 + 1700)

@@ -393,12 +393,33 @@ def test_bad_frames_are_refused():
 
 def test_selftest_runs_through_the_camera():
     """tools/selftest.py --camera: one hand on the HDMI/UVC profile, every picture through the
-    camera path, nothing rejected."""
+    camera channel (tools/capture_channels.py), nothing refused, every field scored."""
+    from tools.capture_channels import make_channel
     from tools.selftest import Run
 
-    rep = Run(layouts()["wireframe"], seed=3, out=None, drop=0.0, camera="uvc-clean").go(1)
-    assert rep.c["camera frames"] == rep.c["frames"] > 5
-    assert rep.c["camera frames rejected"] == 0 and len(rep.quality) == rep.c["camera frames"]
+    rep = Run(layouts()["wireframe"], seed=3, out=None, drop=0.0, channel=make_channel("camera:uvc-clean", seed=3)).go(1)
+    assert rep.c["frames"] > 5 and len(rep.quality) == rep.c["frames"]
+    assert rep.c["pictures refused by the capture"] == 0
+    assert rep.tally.frames == rep.c["frames"]
+
+
+def test_selftest_scores_refused_pictures_as_empty_reads():
+    """A capture that refuses pictures can't look better for it: each refused picture stays in the
+    field counts as an empty read (missing, never correct where the table shows something), and a
+    refused hero turn is its own mistake."""
+    from tools.capture_channels import make_channel
+    from tools.fieldscore import CORRECT, INCORRECT, MISSING
+    from tools.selftest import Run
+
+    rep = Run(layouts()["wireframe"], seed=3, out=None, drop=0.0, channel=make_channel("camera:bad", seed=3)).go(1)
+    n = rep.c["frames"]
+    assert n > 5 and rep.c["pictures refused by the capture"] == n  # every bad frame refused
+    assert rep.tally.frames == n and rep.tally.complete == 0
+    t = rep.tally.total()
+    assert t[INCORRECT] == 0 and t[MISSING] > t[CORRECT] > 0
+    assert sum(rep.c[k] for k in rep.c if k.startswith("refused: ")) >= n
+    assert rep.c["your turns"] >= 1 and rep.c["decisions"] == 0
+    assert rep.c["picture refused on your turn"] == rep.c["your turns"]
 
 
 # ----------------------------------------------------------------- the setting and the picker
@@ -442,3 +463,67 @@ def test_source_picker_camera_entry(qapp, tmp_home, tmp_path):
     assert isinstance(w.source, CameraSource)
     assert w.region_selector.image_size() == path.rig.desktop_size
     w.close()
+
+
+# ----------------------------------------------------------------- the capture benchmark's camera channels
+def test_camera_channel_normalized_and_raw():
+    """tools/capture_channels.py: camera:PROFILE hands the reader the flat picture at the drawn
+    size (meta unchanged) with its quality and step times; camera:PROFILE:raw hands it the
+    camera's own pixels cut to the table, the seat plates mapped into them."""
+    from app.tests.demo_table import SeatView, TableView
+    from tools.capture_channels import CameraChannel, make_channel
+
+    seats = [SeatView(n, 200.0, 0.0) for n in ["You", "Marlow", "Quinn", "Jasper", "Rhea", "Toby"]]
+    view = TableView(seats, ["As", "Kd"], ["2c", "7h", "Ts"], 30.0, 1, 3, [], 12)
+    drawn, meta = render(view, layouts()["wireframe"])
+    ch = make_channel("camera:phone-nominal", seed=5)
+    assert isinstance(ch, CameraChannel) and not ch.raw and "configuration B" in ch.describe()
+    img, m, info = ch.acquire(drawn, meta)
+    assert img.shape == drawn.shape and m is meta and not info.refused
+    assert {"blur", "glare", "exposure", "residual"} <= set(info.quality) and {"warp", "tone"} <= set(info.steps)
+    assert float(np.abs(img.astype(np.float32) - drawn.astype(np.float32)).mean()) < 25
+    raw = make_channel("camera:phone-nominal:raw", seed=5)
+    img2, m2, info2 = raw.acquire(drawn, meta)
+    assert info2.quality is None and not info2.refused and m2 is not meta
+    assert len(m2["plates"]) == len(meta["plates"]) and img2.shape != drawn.shape  # the camera's own pixels
+    s = img2.shape[1] / drawn.shape[1]
+    assert 0.7 < s < 1.4 and 0.7 < img2.shape[0] / drawn.shape[0] < 1.4
+    for (cx, cy, w, h), (rx, ry, rw, rh) in zip(meta["plates"], m2["plates"]):
+        assert abs(rx - cx * s) < 0.08 * img2.shape[1] and abs(ry - cy * s) < 0.08 * img2.shape[0]
+        assert 0.6 < rw / (w * s) < 1.6
+    # the plates land on the plates: the picture under the first mapped plate matches the drawn one
+    x, y, w, h = meta["plates"][0]
+    a = cv2.resize(drawn[int(y - h / 2):int(y + h / 2), int(x - w / 2):int(x + w / 2)], (40, 16))
+    rx, ry, rw, rh = m2["plates"][0]
+    b = cv2.resize(img2[int(ry - rh / 2):int(ry + rh / 2), int(rx - rw / 2):int(rx + rw / 2)], (40, 16))
+    assert np.corrcoef(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY).ravel(),
+                       cv2.cvtColor(b, cv2.COLOR_BGR2GRAY).ravel())[0, 1] > 0.6
+    bad = make_channel("camera:bad", seed=5)
+    img3, _m3, info3 = bad.acquire(drawn, meta)
+    assert img3 is None and info3.refused and set(info3.refused) <= {"blurred", "glare", "too dark", "too bright",
+                                                                      "screen corners don't fit", "frame too old"}
+    for wrong in ("camera:nope", "camera:uvc-clean:flat", "camera:"):
+        with pytest.raises(ValueError):
+            make_channel(wrong)
+
+
+def test_capture_diag_counts_refused_pictures(tmp_path):
+    """tools/capture_diag.py on a camera channel whose every frame the gate refuses: each picture
+    is an empty read in the channel's figures, the refusals are reported by reason, and the read
+    as drawn is unaffected."""
+    import subprocess
+    import sys
+
+    out = subprocess.run([sys.executable, "tools/capture_diag.py", "--channels", "camera:bad", "--layouts",
+                          "wireframe", "--hands", "1", "--seed", "2", "--out", str(tmp_path)], cwd=ROOT,
+                         capture_output=True, text=True, timeout=900)
+    assert out.returncode == 0, out.stderr[-2000:]
+    text = (tmp_path / "report.md").read_text()
+    assert "## Channel: camera:bad" in text and "Pictures refused by the channel:" in text
+    n = int(text.split("Pictures refused by the channel: ")[1].split("/")[0])
+    assert n > 5 and f"{n}/{n}" in text
+    assert "Camera frame quality" in text and "| camera path: warp |" in text
+    through = text.split("Field (through the channel)")[1].split("**all fields**")[1].splitlines()[0]
+    assert "| 0 (0.00%) |" in through  # nothing incorrect: nothing was read
+    lines = [json.loads(x) for x in (tmp_path / "frames_camera_bad.jsonl").read_text().splitlines()]
+    assert len(lines) == n and all(x["refused"] for x in lines)

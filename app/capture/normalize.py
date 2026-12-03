@@ -493,8 +493,9 @@ def measure(raw_flat: np.ndarray, flat: np.ndarray, residual: float, timestamp: 
 @dataclass
 class QualityGate:
     """The thresholds a frame must meet to be read. The defaults were set on Stage 1's
-    synthetic fixtures (docs/research/runs/camera/README.md); Stage 2 freezes them in its
-    pre-registration before measuring."""
+    synthetic fixtures (docs/research/runs/capture_bench/2026-12-03_synthetic_stage1/); the paired
+    benchmark freezes them in its pre-registration before measuring
+    (docs/research/CAPTURE_REQUIREMENTS.md)."""
     max_blur: float = 3.0
     max_glare: float = 0.02
     min_exposure: float = 0.03

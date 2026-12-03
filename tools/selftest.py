@@ -2,7 +2,7 @@
 checked against the truth.
 
     python tools/selftest.py [--layouts wireframe,green,...] [--hands 30] [--seed 1] [--drop 0.1]
-                             [--out DIR] [--fields]
+                             [--out DIR] [--fields] [--camera PROFILE[:raw]] [--camera-seed N]
 
 The table is drawn by app/tests/demo_table.py from the simulator's game (tools/simulate.py:
 same rules, same bots). After every action a picture of the table is drawn and goes through
@@ -17,6 +17,16 @@ instruction against the one PokerScribe gives when it is handed the true table (
 so any difference comes from reading), plus the never-wrong rules from tools/simulate.py
 (no fold when checking is free, no WAIT on your turn, raises above the current bet ...).
 Off your turn: whether it shows a move instead of WAIT.
+
+--camera PROFILE reads every picture through a simulated camera instead
+(tools/capture_channels.py CameraChannel; docs/research/CAPTURE_REQUIREMENTS.md): the picture is
+shown full screen to a camera_sim profile (uvc-clean, uvc-mjpeg, phone-nominal, phone-hard, bad),
+calibrated once with the chart, and each frame goes through CameraSource, the FrameNormalizer and
+the quality gate before the same reader. A frame the gate refuses is never read: it is counted by
+reason, scored as an empty read in the field counts (accuracy stays over every picture), and on
+your turn it is "picture refused on your turn" (the hero then plays the true table's move).
+PROFILE:raw gives the reader the camera's frame unmodified, cut to the table's box, with no gate.
+--camera-seed sets the rig (pose, optics, lamp); by default it is --seed.
 
 --drop skips that share of the pictures between your turns (missed captures). Examples of
 every kind of mistake are saved to --out with the picture, so they can be replayed.
@@ -51,7 +61,7 @@ from app.state.model import Action, Field, GameState, Player  # noqa: E402
 from app.tests.demo_table import Layout, SeatView, TableView, amount_text, for_players, layouts, render  # noqa: E402
 from app.vision.card_recognizer import CardRecognizer  # noqa: E402
 from app.vision.ocr import FallbackOcr  # noqa: E402
-from tools.fieldscore import Tally, close, match_seats, score_frame  # noqa: E402
+from tools.fieldscore import Tally, close, match_seats, score_frame, unread_frame  # noqa: E402
 from tools.simulate import (BB, POSITIONS, SB, TABLES, Hand, Seat, act, bot_decide, check_advice,  # noqa: E402
                             showdown, sim_compute, variant)
 
@@ -224,6 +234,7 @@ class Report:
         self.log = None
         self.show_bets = True  # whether the layout draws bets (a bet not drawn can't be missed)
         self.tally = Tally()  # every field: correct, incorrect or missing (tools/fieldscore.py)
+        self.quality: list = []  # each camera frame's quality (CaptureInfo.quality), camera channels
         if out:
             os.makedirs(out, exist_ok=True)
             self.log = open(os.path.join(out, "frames.jsonl"), "a")
@@ -330,6 +341,21 @@ def check_frame(rep: Report, img, meta, h: Hand, view: TableView, res, info, adv
         rep.log.write(json.dumps({"layout": rep.name, "hand": view.hand_no, "board": len(view.board),
                                   "acting": view.acting, "advice": adv.headline, "track": info.valid,
                                   "state": st.to_json()}, default=str) + "\n")
+    return score
+
+
+def refused_frame(rep: Report, meta, h: Hand, view: TableView, hero_turn: bool, cap):
+    """A picture the capture refused: counted by reason and scored as an empty read (nothing was
+    read, so each field is missing except where the table shows nothing)."""
+    rep.c["frames"] += 1
+    rep.c["pictures refused by the capture"] += 1
+    for r in (cap.refused if cap is not None else []):
+        rep.c[f"refused: {r}"] += 1
+    if hero_turn:
+        rep.c["your turns"] += 1
+        rep.bad("picture refused on your turn", None, ", ".join(cap.refused) if cap is not None else "")
+    score = unread_frame(h, view, meta["plates"], rep.unit, hero_turn, rep.show_bets, pot_for_odds)
+    rep.tally.add(score)
     return score
 
 
@@ -448,6 +474,15 @@ class Run:
         else:
             img, meta, cap = self.channel.acquire(drawn, drawn_meta)
         hero_turn = acting == 0
+        if cap is not None and cap.quality:
+            self.rep.quality.append(cap.quality)
+        if img is None:  # the capture refused the picture (a camera frame the quality gate turned down)
+            self.read_seconds = 0.0
+            self.cpu_seconds = time.process_time() - c
+            score = refused_frame(self.rep, meta, h, view, hero_turn, cap)
+            if self.on_frame is not None:
+                self.on_frame(self, drawn, drawn_meta, None, meta, cap, h, view, None, None, None, score, hero_turn)
+            return None, None
         t = time.perf_counter()
         res, info, adv = self.read_picture(self.scribe, img, view, h, hero_turn, phase)
         self.read_seconds = time.perf_counter() - t
@@ -489,7 +524,9 @@ class Run:
                 if i == 0:
                     img, adv = got
                     ref = reference_advice(h, self.lay.action_tags)
-                    if adv.action in ("wait", "unknown"):
+                    if adv is None:  # the capture refused the picture: no instruction was shown
+                        adv = ref
+                    elif adv.action in ("wait", "unknown"):
                         self.rep.bad("no instruction on your turn", img, f"{adv.headline}: {adv.reason}")
                         adv = ref
                     else:
@@ -577,8 +614,8 @@ class Run:
 ORDER = ["seat not found", "extra seat", "stack wrong", "bet wrong", "in hand wrong", "position wrong",
          "hero card wrong", "board card wrong", "board count wrong", "pot wrong", "acting seat wrong",
          "acting seat when nobody acts", "your turn missed",
-         "to call wrong", "their turn read as yours", "no instruction on your turn", "different instruction",
-         "different amount", "interaction failed"]
+         "to call wrong", "their turn read as yours", "no instruction on your turn",
+         "picture refused on your turn", "different instruction", "different amount", "interaction failed"]
 
 
 def summary(rep: Report, fields: bool = False) -> str:
@@ -604,6 +641,18 @@ def summary(rep: Report, fields: bool = False) -> str:
             lines.append(f"      - {ex['detail']}" + (f"  [{os.path.basename(ex['image'])}]" if ex.get("image") else ""))
     if not kinds:
         lines.append("   no mistakes")
+    if c["pictures refused by the capture"] or rep.quality:
+        reasons = ", ".join(f"{k[len('refused: '):]} {c[k]}" for k in sorted(c) if k.startswith("refused: ") and c[k])
+        lines.append(f"   pictures refused by the capture: {c['pictures refused by the capture']}/{c['frames']}"
+                     + (f" ({reasons})" if reasons else ""))
+    if rep.quality:
+        import numpy as np
+
+        blur = np.array([q["blur"] for q in rep.quality])
+        glare = np.array([q["glare"] for q in rep.quality])
+        lines.append(f"   camera quality: blur median {np.median(blur):.2f} px (max {blur.max():.2f}), "
+                     f"glare share max {glare.max():.3f}, exposure median "
+                     f"{np.median([q['exposure'] for q in rep.quality]):.2f}")
     t = rep.tally.total()
     if rep.tally.frames:
         lines.append(f"   fields: {sum(t.values())} checked, {t['incorrect']} incorrect, {t['missing']} missing; "
@@ -625,7 +674,18 @@ def main() -> None:
                                                           "are skipped)")
     ap.add_argument("--interact", action="store_true", help="make your moves through app/interact's runner")
     ap.add_argument("--fields", action="store_true", help="print each field's correct / incorrect / missing counts")
+    ap.add_argument("--camera", default=None, help="read through a simulated camera: a camera_sim profile (uvc-clean, "
+                                                   "uvc-mjpeg, phone-nominal, phone-hard, bad), :raw for the "
+                                                   "unmodified frame")
+    ap.add_argument("--camera-seed", type=int, default=None, help="the camera rig's seed (default: --seed)")
     args = ap.parse_args()
+    if args.camera:
+        from tools.capture_channels import make_channel
+
+        try:
+            make_channel(f"camera:{args.camera}")
+        except ValueError as exc:
+            ap.error(str(exc))
     lays = layouts()
     for name in args.layouts.split(","):
         t0 = time.time()
@@ -634,7 +694,13 @@ def main() -> None:
             print(f"== {name}: skipped, it has seats for {len(lays[name].slots)} players")
             continue
         out = os.path.join(args.out, name) if args.out else None
-        rep = Run(lay, args.seed, out, args.drop, args.players, args.interact).go(args.hands)
+        channel = None
+        if args.camera:
+            from tools.capture_channels import make_channel
+
+            channel = make_channel(f"camera:{args.camera}", seed=args.seed if args.camera_seed is None
+                                   else args.camera_seed)
+        rep = Run(lay, args.seed, out, args.drop, args.players, args.interact, channel=channel).go(args.hands)
         print(summary(rep, args.fields))
         print(f"   ({time.time() - t0:.0f} s)")
         sys.stdout.flush()

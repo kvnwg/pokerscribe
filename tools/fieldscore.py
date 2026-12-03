@@ -17,6 +17,10 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 CORRECT, INCORRECT, MISSING = "correct", "incorrect", "missing"
 OUTCOMES = (CORRECT, INCORRECT, MISSING)
+# reports split an incorrect field in two: a misread (a value read that isn't the truth) and a
+# false positive (something read where the table shows nothing); see outcome4
+FALSE_POSITIVE = "false positive"
+OUTCOMES4 = (CORRECT, INCORRECT, MISSING, FALSE_POSITIVE)
 
 # the order fields are reported in
 FIELDS = ["seat", "stack", "bet", "in hand", "position", "hero rank", "hero suit", "board rank", "board suit",
@@ -186,6 +190,37 @@ def score_frame(st, layout, plates, h, view, unit: float, hero_turn: bool, show_
     return score
 
 
+def outcome4(f: FieldResult) -> str:
+    """The field's outcome, with a false positive (read where the table shows nothing: an extra
+    seat or card, a bet where none is, an acting seat or "your turn" when there is none) apart
+    from a misread."""
+    if f.outcome == INCORRECT and (f.truth is None or (f.name == "bet" and f.truth == 0)
+                                   or (f.name == "hero to act" and f.truth is False)):
+        return FALSE_POSITIVE
+    return f.outcome
+
+
+def is_button(f: FieldResult) -> bool:
+    """The position field of the seat that truly has the button: the button's own score, with no
+    field of its own (so the field counts don't change)."""
+    return f.name == "position" and f.truth == "BTN"
+
+
+def unread_frame(h, view, plates, unit: float, hero_turn: bool, show_bets: bool, pot_for_odds) -> FrameScore:
+    """The score of a picture the reader never saw (the capture refused it, or no usable camera
+    image exists): an empty read. Each field is missing, except where the table shows nothing,
+    which an empty read gets right. Nothing is incorrect: nothing was read. Accuracy is then over
+    every picture submitted, so a capture path can't pass by refusing pictures."""
+    from app.state.model import GameState
+
+    score = score_frame(GameState(), None, plates, h, view, unit, hero_turn, show_bets, pot_for_odds)
+    for f in score.fields:
+        if f.outcome == INCORRECT:  # the board count: 0 read where cards are out
+            f.outcome = MISSING
+            f.read = None
+    return score
+
+
 class Tally:
     """Field outcomes summed over many pictures."""
 
@@ -194,12 +229,15 @@ class Tally:
         self.confidence: Dict[Tuple[str, str], List[float]] = defaultdict(list)
         self.frames = 0
         self.complete = 0
+        self.button: Counter = Counter()  # the true button seat's position field (already in "position")
 
     def add(self, score: FrameScore) -> None:
         self.frames += 1
         self.complete += score.complete
         for f in score.fields:
             self.counts[f.name][f.outcome] += 1
+            if is_button(f):
+                self.button[f.outcome] += 1
             if f.confidence is not None:
                 self.confidence[(f.name, f.outcome)].append(f.confidence)
 
@@ -230,6 +268,8 @@ class Tally:
         for name in self.names():
             lines.append(row(name, self.counts[name], conf(name, CORRECT), conf(name, INCORRECT)))
         lines.append(row("**all fields**", self.total(), "", ""))
+        if self.button:
+            lines.append(row("button (the button seat's position, counted above)", self.button, "", ""))
         if self.frames:
             lines.append(f"\nComplete game states (every field correct): {self.complete}/{self.frames} "
                          f"({100 * self.complete / self.frames:.2f}%)")
@@ -241,6 +281,7 @@ def merge(tallies: Iterable[Tally]) -> Tally:
     for t in tallies:
         out.frames += t.frames
         out.complete += t.complete
+        out.button.update(t.button)
         for name, c in t.counts.items():
             out.counts[name].update(c)
         for k, v in t.confidence.items():

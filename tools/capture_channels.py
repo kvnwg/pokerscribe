@@ -8,9 +8,21 @@ new class here and nothing else changes.
     direct   the picture as drawn: the reader's own baseline, nothing captured
     screen   the picture shown in a window on this screen and grabbed back through a ScreenGrabber
              (app/capture: mss today; any backend with the same interface later)
+    camera:PROFILE
+             a simulated camera (app/tests/camera_sim.py, profiles in
+             app/tests/data/camera_profiles.json) through the app's whole camera path:
+             CameraSource, FrameNormalizer (the screen's corners from the calibration chart, the
+             warp, the tone table) and the quality gate. Configuration B, normalized. A frame the
+             gate refuses comes back as None with the reasons in CaptureInfo.refused: the reader
+             never sees it, and the benchmark scores it as an empty read (tools/fieldscore.py
+             unread_frame), so accuracy stays over every picture submitted.
+    camera:PROFILE:raw
+             the same simulated camera frame, unmodified, cut to the table's bounding box (what a
+             camera pointed at the table gives with only a region chosen): configuration A. No
+             straightening, no tone table, no gate.
 
-Planned, not written yet: synthetic optical degradation (software transforms of the drawn picture)
-and recorded video (frames of a recording of the simulator, matched to the truth by a frame code).
+Planned, not written yet: recorded video (frames of a recording of the simulator, matched to the
+truth by a frame code).
 
 Freshness on the screen channel: a strip of black and white cells under the picture carries the
 frame number. A grab whose strip doesn't show the number just drawn is stale and grabbed again; it
@@ -39,6 +51,13 @@ class CaptureInfo:
     scale: Tuple[float, float] = (1.0, 1.0)  # captured pixels per drawn pixel
     frame: Optional[int] = None
     grab_seconds: List[float] = field(default_factory=list)  # each grab call alone
+    # camera channels: the gate's reasons for refusing the frame (empty: the frame was read), the
+    # frame's quality (app/capture/normalize.FrameQuality as a dict), the camera path's own steps
+    # in seconds (capture, warp, tone, quality) and what the simulated camera drew for this frame
+    refused: List[str] = field(default_factory=list)
+    quality: Optional[Dict[str, float]] = None
+    steps: Dict[str, float] = field(default_factory=dict)
+    params: Optional[Dict[str, Any]] = None
 
 
 def scale_meta(meta: Dict[str, Any], sx: float, sy: float) -> Dict[str, Any]:
@@ -191,6 +210,73 @@ class ScreenChannel(Channel):
         self.app.processEvents()
 
 
+class CameraChannel(Channel):
+    """A simulated camera (app/tests/camera_sim.py) in front of the drawn picture.
+
+    raw=False: the app's camera path (CameraSource, FrameNormalizer, the quality gate), the table
+    box cut from the flat frame; the picture has the drawn picture's size, so `meta` is unchanged.
+    raw=True: the camera's frame as it is, cut to the table's bounding box; `meta` is mapped into
+    that cut-out. The rig (pose, optics, lamp) is fixed by `seed`; noise, jitter and motion change
+    per picture. A new rig is set up whenever the drawn picture's size changes (a new layout)."""
+
+    def __init__(self, profile: str, seed: int = 1, raw: bool = False, gate=None):
+        from app.tests.camera_sim import load_profiles
+
+        profs = load_profiles()
+        if profile not in profs:
+            raise ValueError(f"no camera profile {profile!r}: {', '.join(profs)}")
+        self.prof = profs[profile]
+        self.seed = int(seed)
+        self.raw = raw
+        self.gate = gate
+        self.name = f"camera:{profile}" + (":raw" if raw else "")
+        self.path = None
+        self.size = None
+
+    def describe(self) -> str:
+        what = "unmodified frame cut to the table (configuration A)" if self.raw else \
+            "normalized: chart corners, warp, tone table, quality gate (configuration B)"
+        return f"{self.name} (camera_sim profile {self.prof.name}, rig seed {self.seed}; {what})"
+
+    def _path(self, size):
+        from app.tests.camera_sim import CameraPath
+
+        if self.path is None or self.size != size:
+            self.path = CameraPath(self.prof, self.seed, size, gate=self.gate)
+            self.size = size
+        return self.path
+
+    def acquire(self, drawn, meta):
+        t = time.perf_counter()
+        h, w = drawn.shape[:2]
+        path = self._path((w, h))
+        info = CaptureInfo(self.name, 0.0, latency=None)
+        if self.raw:
+            shot = path.rig.shoot(drawn, path.frames)
+            path.frames += 1
+            (x0, y0, x1, y1), plates = path.rig.table_box_in_frame(shot, meta.get("plates", []))
+            img = np.ascontiguousarray(shot.frame[y0:y1, x0:x1])
+            out = dict(meta)
+            out["plates"] = plates
+            info.params = dict(shot.params)
+            info.scale = (img.shape[1] / float(w), img.shape[0] / float(h))
+        else:
+            got, nf, shot = path.read(drawn)
+            info.params = dict(shot.params)
+            info.quality = nf.quality.to_json()
+            info.steps = dict(nf.timings)
+            if got is None:
+                info.refused = list(nf.reasons) or ["refused"]
+                img = None
+            else:
+                img = got
+            out = meta  # CameraPath.read cuts the table box from the flat frame: the drawn size
+        info.seconds = time.perf_counter() - t
+        info.grab_seconds = [info.seconds]
+        info.latency = info.seconds
+        return img, out, info
+
+
 class _ShowWindow:
     """A frameless window that shows a BGR picture at one picture pixel per screen pixel."""
 
@@ -247,12 +333,19 @@ class _ShowWindow:
         self.view.close()
 
 
-def make_channel(name: str, **kw) -> Channel:
+def make_channel(name: str, seed: int = 1, **kw) -> Channel:
+    """`seed` sets a camera channel's rig (pose, optics, lamp); other channels ignore it."""
     if name == "direct":
         return DirectChannel()
+    if name.startswith("camera:"):
+        parts = name.split(":")
+        if len(parts) not in (2, 3) or (len(parts) == 3 and parts[2] != "raw"):
+            raise ValueError(f"camera channel {name!r}: camera:PROFILE or camera:PROFILE:raw")
+        return CameraChannel(parts[1], seed=seed, raw=len(parts) == 3, **kw)
     if name == "screen" or name.startswith("screen:"):
         backend = name.split(":", 1)[1] if ":" in name else "mss"
         if backend != "mss":
             raise ValueError(f"no screen capture backend called {backend!r} yet (only mss)")
         return ScreenChannel(backend=backend, **kw)
-    raise ValueError(f"unknown capture channel {name!r} (direct, screen, screen:mss)")
+    raise ValueError(f"unknown capture channel {name!r} (direct, screen, screen:mss, camera:PROFILE, "
+                     f"camera:PROFILE:raw)")
