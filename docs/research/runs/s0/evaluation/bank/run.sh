@@ -13,7 +13,9 @@ PY=$SP/venv/bin/python
 REPO=/home/user/pokerscribe
 RUNS=$SP/bank/runs
 W=$(dirname "$(realpath "$0")")
-OUT=$W/results
+# Results go to $BANK_OUT while the bank runs (outside the repository, so the pull request is not
+# pushed at every step) and are copied into results/ at milestones.
+OUT=${BANK_OUT:-$W/results}
 mkdir -p "$OUT" "$RUNS" "$SP/bank/files"
 log() { echo "{\"step\":\"$1\",\"at\":\"$(date -u +%FT%TZ)\"}" >> "$OUT/steps.jsonl"; }
 

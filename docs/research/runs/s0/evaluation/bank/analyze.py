@@ -30,6 +30,7 @@ Choices fixed here, before the results:
 
 import csv
 import glob
+import gzip
 import json
 import math
 import os
@@ -40,7 +41,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import variance as V  # noqa: E402
 
-RES = os.path.join(HERE, "results")
+# BANK_RES and BANK_JSON point the script at results outside the repository while the bank runs.
+RES = os.environ.get("BANK_RES", os.path.join(HERE, "results"))
+JSON_OUT = os.environ.get("BANK_JSON", os.path.join(HERE, "analysis.json"))
 S1A = os.path.join(HERE, "..", "..", "..", "phase8b", "s1a")
 FA = os.path.join(S1A, "full_average", "results")
 FC = os.path.join(S1A, "free_check")
@@ -51,11 +54,16 @@ OUT = []
 
 
 def have(path):
-    return os.path.exists(path)
+    return os.path.exists(path) or os.path.exists(path + ".gz")
+
+
+def opn(path):
+    """The file, or its gzip copy (sync.sh compresses result files over 100 kB)."""
+    return open(path) if os.path.exists(path) else gzip.open(path + ".gz", "rt")
 
 
 def deal_rows(path, column):
-    with open(path) as f:
+    with opn(path) as f:
         return [float(r[column]) / int(r["hands"]) for r in csv.DictReader(f)]
 
 
@@ -194,7 +202,7 @@ def section_fcpa6():
 
 
 def br6_value(path):
-    v = json.load(open(path))["value"]
+    v = json.load(opn(path))["value"]
     return v["bb_per_100"], v["std_err"]
 
 
@@ -220,10 +228,24 @@ def section_br6():
     return res
 
 
+def arena_value(path):
+    """The candidate's result (agent 1, one seat among five R): the main figure (all-in equity,
+    one sample a deal) as the plain one, and AIVAT beside it."""
+    d = json.load(opn(path))
+    d = d.get("report", d)  # --out writes the report itself; stdout wraps it in "report"
+    r = [a for a in d["results"] if a["index"] == 1]
+    assert len(r) == 1 and r[0]["seats"] == 1, path
+    r = r[0]
+    return dict(x=r["bb_per_100"], se=r["se"], aivat=r["aivat"]["bb_per_100"], aivat_se=r["aivat"]["se"])
+
+
 def section_arena():
     print("## Arena, each B at one seat among five R, 400,000 deals (seed 1,301,903)\n")
-    xs = {k: json.load(open(os.path.join(RES, f"arena-{k}.json"))) for k in BS if have(os.path.join(RES, f"arena-{k}.json"))}
+    xs = {k: arena_value(os.path.join(RES, f"arena-{k}.json")) for k in BS if have(os.path.join(RES, f"arena-{k}.json"))}
     ks = list(xs)
+    for k in ks:
+        a = xs[k]
+        print(f"{k}: plain {a['x']:+.3f} ± {a['se']:.3f}, AIVAT {a['aivat']:+.3f} ± {a['aivat_se']:.3f} bb/100")
     for key, sekey, label in (("x", "se", "plain"), ("aivat", "aivat_se", "AIVAT")):
         y = [xs[k][key] for k in ks]
         se = [xs[k][sekey] for k in ks]
@@ -239,7 +261,7 @@ TABLES = ["mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247"]
 
 
 def table_value(path):
-    for line in open(path):
+    for line in opn(path):
         if line.startswith("ALL"):
             m = REPLAYED.search(line)
             if m:
@@ -360,7 +382,7 @@ def main():
     if br.get("all") and br["all"][3]:
         s = br["all"][3]["sigma_T"]
         print(f"\nE2's BR6 on the 16M files: {'yes' if s > 1 else 'no'} (E1's BR6 sigma_T {s:.2f}; the rule: above 1).")
-    json.dump(OUT, open(os.path.join(HERE, "analysis.json"), "w"), indent=1)
+    json.dump(OUT, open(JSON_OUT, "w"), indent=1)
 
 
 if __name__ == "__main__":
