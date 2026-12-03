@@ -248,6 +248,14 @@
       "use": "The memory layout's free check on k10 lab files (docs/research/runs/phase8b/s1a/NO_WORSE.md, 'The free check'): 1,301,901 and 1,301,902 the arena and its repeat, 1,301,903 the second index run in the arena, 1,301,904 the snapshot schedules, 1,301,905 and 1,301,906 LBR6 fcpa6, 1,301,907 and 1,301,908 BR6's training and value, 1,301,909 LBR6-wide-T, 1,301,910 to 1,301,916 the seven training tables (the post-hoc schedules of free_check/declared2.md on the same seeds, paired); 1,301,997 to 1,301,999 the tools' smoke tests and the first reading of PR #132's 16M lab pair, used before this allocation was written.",
       "registered_in": "docs/research/runs/phase8b/s1a/NO_WORSE.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s0-eval-bank",
+      "milestone": "S0",
+      "seeds": [1300901, 1300920],
+      "use": "E1, the lab bank (docs/research/EVALUATION.md, section 8; experiments.md, 'S0: E1 and E2, the lab bank, pre-registered'): training seeds 1,300,901 to 1,300,905 for members B1 to B5, 1,300,906 for R (the arena's and tables' reference in place of I, whose file is gone; amendment of 3 Dec 2026), 1,300,907 to 1,300,910 held for more members, 1,300,911 the LBR6-wide-T re-read of every run on fresh deals, the rest spare. The bank's other readings reuse s1a-layout-free-check's evaluation seeds (1,301,903 and 1,301,905 to 1,301,916) on purpose, to pair with I, A and D.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
     }
   ]
 }

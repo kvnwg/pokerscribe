@@ -22,6 +22,13 @@ fn configs() -> Vec<(&'static str, MccfrConfig)> {
                 .regret_floor(-300.0),
         ),
         (
+            "es-linear-prune-weighted",
+            es.linear(100, 4_000)
+                .pruning(1_500, -20.0, 0.95)
+                .importance_weighted()
+                .regret_floor(-300.0),
+        ),
+        (
             "os-linear",
             MccfrConfig::new(Sampling::OUTCOME, 21).linear(250, 5_000),
         ),

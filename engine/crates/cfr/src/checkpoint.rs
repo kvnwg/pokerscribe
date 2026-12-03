@@ -23,7 +23,8 @@
 //! sampling 0 external, 1 outcome              u8, then epsilon f64
 //! seed                                        u64
 //! linear weighting                            u8 (0 or 1), interval u64, until u64
-//! pruning                                     u8 (0 or 1), warm-up u64, threshold f64, probability f64
+//! pruning                                     u8 (0 none, 1 plain, 2 importance-weighted),
+//!                                             warm-up u64, threshold f64, probability f64
 //! regret floor                                u8 (0 or 1), f64
 //! regret storage 0 f64, 1 i32                 u8, then scale f64
 //! threads                                     u32
@@ -283,8 +284,13 @@ impl<G: Game> Mccfr<G> {
             warmup: 0,
             threshold: 0.0,
             probability: 0.0,
+            importance_weighted: false,
         });
-        out.flag(cfg.pruning.is_some())?;
+        out.u8(match cfg.pruning {
+            None => 0,
+            Some(p) if p.importance_weighted => 2,
+            Some(_) => 1,
+        })?;
         out.u64(pruning.warmup)?;
         out.f64(pruning.threshold)?;
         out.f64(pruning.probability)?;
@@ -422,15 +428,18 @@ impl<G: Game> Mccfr<G> {
             return Err(bad("a linear weighting interval of 0"));
         }
         let linear = has.then_some(LinearWeighting { interval, until });
-        let (has, warmup, threshold, probability) =
-            (inp.flag()?, inp.u64()?, inp.f64()?, inp.f64()?);
-        if has && !(sampling == Sampling::External && (0.0..=1.0).contains(&probability)) {
+        let (tag, warmup, threshold, probability) = (inp.u8()?, inp.u64()?, inp.f64()?, inp.f64()?);
+        let has = tag != 0;
+        if tag > 2
+            || (has && !(sampling == Sampling::External && (0.0..=1.0).contains(&probability)))
+        {
             return Err(bad("pruning settings that make no sense"));
         }
         let pruning = has.then_some(Pruning {
             warmup,
             threshold,
             probability,
+            importance_weighted: tag == 2,
         });
         let (has, floor) = (inp.flag()?, inp.f64()?);
         let regret_floor = has.then_some(floor);

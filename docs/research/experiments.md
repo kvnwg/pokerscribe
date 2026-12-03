@@ -6164,6 +6164,213 @@ raw files in `bench_result/`.
 - Reported, not judged. No decision follows on its own: it feeds the choice of layout for
   S1b's training.
 
+## cfr: plain pruning freezes in-support actions; importance-weighted pruning (3 Dec 2026)
+
+Manager Fred's #36 and the cfr PR he approved. $0, this container. Write-up:
+`runs/phase8b/cfr_pruning/RESULT.md`. Code: `engine/crates/cfr/src/mccfr.rs` (`Pruning`),
+`tests/pruning.rs`, `tests/parallel.rs`, `examples/pruning.rs`; README "Pruning".
+
+**The question.** The four-thread Leduc pruning check (`tests/parallel.rs`: -10,000, warm-up
+100,000, probability 0.95, linear to 400,000, 4M iterations, bound 2.5e-2) failed now and then
+(1 run in 50 above the bound). The guess was stale averages under pruned actions.
+
+**Stale averages: refuted.** One thread, deterministic, with an instrumented copy of the solver
+(bad seeds 53, 40 and 2; good seed 41). Averaging the same regret paths four other ways fixed no
+bad seed (seed 53: 2.50e-2 became 2.51e-2 to 2.89e-2).
+
+**The cause: frozen regrets of actions the equilibrium plays.** -10,000 lies inside their regret
+noise (without pruning they reach -20,800 by 4M and recover; the noise grows like sqrt(t)). Once
+below the line, an action's regret moves only in the 5% of unpruned traversals. On the bad seeds
+54% to 65% of player 0's best-response gain sits in one set (a jack facing a check-raise in
+round 1). The average folds 95% there; the best response calls or re-raises, actions skipped in
+44% to 48% of the set's visits after the warm-up (regrets at the end -3,100 to -10,400). More iterations make it worse, and Leduc's clearly dominated actions lose no
+faster than the in-support ones wander, so no threshold separates them.
+
+**The remedy: importance-weighted pruning** (`.importance_weighted()`, off by default, bit for
+bit unchanged when off). Unpruned traversals weight the regret updates that pruned ones skip by
+1 / (1 - p), once per traversal, so the expected regret update is the unpruned one. Averages are
+unchanged (also weighting them added nothing measurable). No extra traversal work.
+
+**The figures** (the committed code, `cargo run --release -p cfr --example pruning`). Leduc,
+the test's settings, one thread, seeds 1 to 200, each seed under all three:
+
+| Pruning | Mean | sd | Max | Over 2.5e-2 | Over 1.8e-2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 1.073e-2 | 0.81e-3 | 1.326e-2 | 0 | 0 |
+| Plain | 1.454e-2 | 3.91e-3 | 3.961e-2 | 6 | 23 |
+| Importance-weighted | 1.113e-2 | 1.10e-3 | 1.503e-2 | 0 | 0 |
+
+- Paired by seed: plain minus importance-weighted +3.41e-3 ± 0.28e-3; importance-weighted minus
+  none +0.40e-3 ± 0.10e-3 (the extra variance's price).
+- Plain's six seeds over the bound (53, 103, 110, 127, 144, 179) end at 1.13e-2 to 1.24e-2.
+- 4 threads, the test's run, 200 times with the option: mean 1.141e-2, max 1.550e-2, none above
+  1.8e-2. Plain, 50 times: max 2.83e-2, one above the bound.
+- The same time a run on one core for all three (8 to 9 s).
+
+**The tests**, as approved: the four-thread check uses the option with every assertion kept
+(2.5e-2, the value, the 0.95 share, pruned actions > 0); one-thread checks of the option on seeds
+53 and 110; plain pruning keeps a one-thread Leduc check on seed 1 (1.44e-2: one seed, not proof
+that -10,000 is safe), its Kuhn convergence test, and its determinism, dense and checkpoint tests;
+a test that the weight counts each traversal once (the probe, and this PR's first draft, squared
+it on a pruned action under another: a bias this test catches).
+
+**The trainer** builds the same solver with plain pruning. Lab check on the free check's two 64M
+k10 runs: at -3M pruning catches almost nothing (943 of 9.5M pairs, none preflop, 250 of 7.3e9 of
+the average weight). Projected with noise growing like sqrt(t), the turn's in-support extremes
+reach the line late in S1a's 1,024M on k10 (about -3.1M), about -0.7M on k200: a tail risk late in
+long runs, absent at lab scale. Phase 6's blueprint (plain pruning, 512M) is not re-judged.
+
+**Next:** whether S1a's paid run uses importance-weighted pruning is Kevin's decision before it.
+The $0 lab A/B for it (a threshold that fires in the lab, plain against importance-weighted on
+the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
+runs.
+
+## S0: training noise measured, a method proposed and calibrated (3 Dec 2026)
+
+Manager Fred's task after Kevin's independent statistical review: our gates count the
+evaluation's noise but not the training's. $0, this container. Write-up: `EVALUATION.md`
+(proposed for Kevin; ROADMAP 2.11). Records: `runs/s0/evaluation/` (`declared.md`, written and
+committed before the runs at 11949b3; `variance.py`, `calibrate.py` and their outputs;
+`crn_leduc.log`; `audit.md`; `literature.md`). Code: `engine/crates/cfr/examples/crn.rs` (a
+measurement, not part of the solver).
+
+**Checked.** The ± of `runs/phase8b/s1a/full_average/RESULT.md` is the paired SE over the
+3,000 deals, recomputed from the per-deal rows: A minus I +28.37 ± 10.81, D minus I +22.75 ±
+9.89, D minus A -5.61 ± 11.14. I, A and D are three trainings of one algorithm (4 threads; D is
+the index's algorithm bit for bit on one thread), so these differences are training noise.
+
+**D2, training noise per metric** (post hoc, method declared before the script ran): a run's
+score is the algorithm's mean plus a training effect (sd σ_T) plus evaluation error. σ_T by the
+method of moments, 95% interval by test inversion.
+
+| Metric | Runs | σ_T (95%) | Evaluation sd a run |
+| --- | ---: | --- | ---: |
+| LBR6-wide-T A6, 3,000 deals | 3 | 13.0 (2.5 to 94) | 7.5 |
+| LBR6-wide-T all-in equity | 3 | 10.6 (0 to 93) | 9.8 |
+| BR6 | 3 | 0 (0 to 5.0); 0.81 if all of the spread is training | 1.19 |
+| LBR6 fcpa6, 40,000 deals | 2 | 0 (0 to 14) | 1.23 |
+| Arena, A among five I, 400,000 deals | 2 | 0.21 (0 to 4.0) | 0.29 |
+
+Heads-up 20bb LBR `b56_14`, from Phase 5's three independent pairs of runs: about 1.0 (0 to
+5.7).
+
+**D1, matched seeds (Leduc)** (`crn.rs`, seeds 201 to 300, 1M iterations, one thread, 1,000
+runs): the correlation of exploitability with `base` on the same seed is, with sequential
+streams, +0.02 (`rmplus`) and +0.04 (`linear`); with streams keyed on the history, +0.17 (95%
+-0.03 to 0.35) and -0.02 (-0.21 to 0.18). `base` on another seed: +0.10 and +0.05. Under the
+declared rule (keyed r ≤ 0.2 on both), matched seeds are dropped and runs of different
+configurations are treated as independent. Keyed streams don't change accuracy (`base` 2.202e-2
+keyed, 2.172e-2 sequential, Welch z 1.24). Against the declaration's guess, the control
+`linavg` (same draws, only the averaging weights differ) correlates only +0.20 and +0.27: the
+spread of the average's exploitability depends on the weighting more than on the sampled path.
+
+**Calibration** (`calibrate.py`, 200,000 simulated comparisons a cell):
+- One run against one, read on the evaluation SE alone (today), passes a no-better
+  configuration 10.5% of the time at z ≥ 2.5 on LBR6-wide-T (σ_T 13), 2.0% to 2.6% on BR6,
+  LBR6 fcpa6 and the arena at their point estimates, and 14% to 27% at their high values.
+- A pooled two-sample t of candidate runs against a bank of reference runs holds 2.43% to 2.59%
+  at a nominal 2.5%, and 0.59% to 0.67% at 0.62%, in every case.
+- Candidate runs noisier than the bank (twice the σ_T) push the pooled t to 4.7%; a guard
+  (Welch when the candidate's sd exceeds 1.5 times the bank's) holds the three-look procedure
+  at 5.3% there, at no cost when the variances are equal.
+- Looks at 1, 3 and 5 candidate runs with a per-look level of 0.0107 keep the overall false
+  PASS at 2.5%.
+- Runs per arm for 80% power at one-sided 2.5%: LBR6-wide-T at a 20 bb/100 margin, 4 (σ_T
+  2.5), 10 (13), 39 (30); BR6 at 4.2, 4; LBR6 fcpa6 at 5, 3; the arena at 1, 4.
+
+**Audit** (a helper session, cited lines checked here): every blueprint was trained once per
+arm on training seed 1; "fresh seeds" meant evaluation seeds (Phase 5's "12 seeds" are arena
+deal seeds). No adopted decision rests only on a case-B reading that could be training noise.
+Can't tell: Phase 5's bucket half, OCHS, linear weighting, 200 over 50 buckets in play (leans
+robust), and others (`EVALUATION.md`, section 4). Every case-A promotion and failure stands.
+
+**Literature**: the review's "Gibson et al. 2012 (NIPS), five runs" holds in substance (five
+runs, 95% bars), but that paper's authors are Gibson, Burch, Lanctot and Szafron; the
+five-author list with Bowling is the AAAI 2012 paper, which also uses five runs.
+
+**Next**: E1 and E2 below; then the counts of `EVALUATION.md` section 7 from the measured σ_T.
+
+## S0: E1 and E2, the lab bank, pre-registered (3 Dec 2026)
+
+Written and committed before any bank run starts. $0, this container's 4 cores. The reason and
+the method: `EVALUATION.md`, sections 3, 5, 7 and 8. Kevin's Mark 3 zip comes first if it
+arrives: the bank pauses between steps and resumes.
+
+**E1, the runs.**
+- **Members B1 to B5**: D's spec (`runs/phase8b/s1a/full_average/dense.json`: `six-lean`,
+  100bb, k10, the cloud trainer's settings scaled by 1/16, dense layout, full average, 4
+  threads), with the training seed set to 1,300,901 to 1,300,905. Nothing else changes.
+- Each member is trained by `blueprint train` to 16M, then resumed to 32M, then to 64M, keeping
+  `strategy-16000000.bps` and `strategy-32000000.bps` for E2. The binaries' sha256 and the
+  commit are recorded.
+- With I, A and D (the same algorithm, training seed 1) the bank has K = 8.
+
+**E1, the readings**, for every run (I, A and D only where missing). Seeds are the free
+check's, so every run is read on the same deals:
+
+| Reading | Settings | Seeds |
+| --- | --- | --- |
+| BR6 | 256M iterations on 4 threads, 1M valuation hands | 1,301,907; 1,301,908 |
+| LBR6-wide-T | 3,000 deals, per-deal rows kept | 1,301,909; and the re-read of all 8 runs on fresh deals, 1,300,911 |
+| LBR6 fcpa6 | 20,000 deals a seed, per-deal rows kept | 1,301,905; 1,301,906 |
+| Arena | the run at one seat among five I, 400,000 deals, shared randomness; plain and AIVAT, AIVAT reported beside | 1,301,903 |
+| Training tables | `compare.py` against I on each of the seven tuning tables, as the free check's `tables-C-*` | 1,301,910 to 1,301,916 |
+
+**E1, the analysis**, fixed now:
+- `variance.py`'s method (D2) for each metric, K = 8: the scores listed one by one, σ_T with
+  its 95% interval, and the evaluation sd a run.
+- Arena and tables: each run's contrast with I.
+- Sensitivity: B1 to B5 alone (one layout, distinct seeds).
+- LBR6-wide-T's two deal sets: the correlation of the 8 runs' scores. Training effects of σ_T
+  13 against 7.5 of evaluation error would give about 0.75; none would give about 0.
+- Then `calibrate.py`'s tables 3 and 4 again with each metric's measured σ_T (point and upper
+  95%).
+
+**E1, what it decides** (proposed for Kevin's framework, 2.11):
+- The run counts of `EVALUATION.md` section 7 per metric.
+- Whether LBR6-wide-T can be a primary metric of a lab case-B comparison: yes if 80% power at a
+  20 bb/100 margin needs at most 5 runs an arm at the measured point estimate. Otherwise it is
+  a safety metric (non-inferiority) at lab scale.
+- Nothing is promoted or rejected by E1.
+
+**E2, σ_T against the budget**: B1 to B5's 16M and 32M files, read on LBR6-wide-T (1,301,909,
+3,000 deals) and LBR6 fcpa6 (1,301,905, 20,000 deals). BR6 on the 16M files only if E1's BR6
+shows σ_T above 1. Read: σ_T at 16M, 32M and 64M (K = 5 at each), and the slope of log σ_T
+against log iterations. A slope near -0.5 means the noise falls like the visits a node gets,
+the first evidence on transfer to Mark 3's 0.74 iterations per information set (the lab's is
+0.85).
+
+**Cost**: training 5 x 0.7 h; readings about 1 h a member, plus 1.2 h for the fresh re-read
+and about 2 h for E2. About 10 to 13 container-hours.
+
+**Amendment, before any bank run (3 Dec 2026).** The strategy files of I, A and D and the k10
+tables were in the free check's container and are not in this one.
+- The k10 tables are rebuilt here: `abstraction-build build --out /root/abstraction/k10
+  --buckets 10` (seed 1, default settings). The same seed gives the same tables across runs and
+  thread counts (the crate's tests); byte equality with the free check's tables can't be
+  checked, since their files are gone. Their checksums are recorded with the results.
+- The trainer's code for this spec is unchanged since D's run (#145) except #148, which is bit
+  for bit unchanged with its option off (the default; `dense.json` doesn't set it).
+- **I, A and D enter with their stored readings only**: LBR6-wide-T on 1,301,909 and BR6 (all
+  three), LBR6 fcpa6 on 1,301,905 and 1,301,906 (I and A). D's fcpa6 and the fresh re-read of
+  I, A and D can't be taken.
+- **A sixth training, R**, training seed 1,300,906 (held in the allocation for more members),
+  the same spec, trained and kept like B1 to B5. It replaces I as the fixed reference of the
+  arena (each of B1 to B5 at one seat among five R, 400,000 deals, seed 1,301,903) and the
+  training tables (`compare.py` of each B against R, seeds 1,301,910 to 1,301,916). R's own
+  training effect is common to every contrast, so it cancels from their spread. R is read as
+  a member on every other metric.
+- **K per metric**: LBR6-wide-T on 1,301,909 and BR6, 9 (I, A, D, B1 to B5, R); LBR6 fcpa6, 8 (I,
+  A, B1 to B5, R); the fresh LBR6-wide-T re-read (1,300,911), 6 (B1 to B5, R); arena and
+  tables, 5 contrasts with R. The two wide-T deal sets are correlated over those 6 runs.
+- **Sensitivity**: B1 to B5 and R alone (one build of the tables, one set of binaries) beside
+  the pooled K, on every metric. If the new runs' mean on wide-T (1,301,909) or BR6 differs from
+  I, A and D's mean by more than 2.5 times the SE of that difference (computed with the
+  measured σ_T and evaluation errors), the stored runs are reported but not pooled.
+- **E2** reads R's 16M and 32M files too (K = 6 at each budget).
+- Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
+  training. Cost: about 1.5 container-hours more.
+
 ## S0-min: the training smoke test, built and rehearsed (3 Dec 2026)
 
 The S0-min row's "miniature training smoke test before the first paid run": the first half of

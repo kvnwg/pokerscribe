@@ -45,7 +45,7 @@ Its seeds are the allocation `s1b-free-check` in `docs/research/seeds.json`, 1,3
 | --- | --- | --- |
 | `--limp` | BLANK: `menu` (A, as today), or `everyone` (B and D) | Kevin, after the limp study |
 | `--layout` | BLANK: `dense` (D, settled for today's tree by #145), or `index` (B) | follows the limp choice |
-| `--pruning` | BLANK: Pluribus's `{"warmup": 8750000, "threshold": -3000000.0, "probability": 0.95}` at lab scale, or the importance-weighted mode's object | Kevin |
+| `--pruning` | BLANK: Pluribus's `{"warmup": 8750000, "threshold": -3000000.0, "probability": 0.95}` at lab scale, or the importance-weighted mode's object (#148 added the mode to `cfr`; the `blueprint` spec doesn't carry it yet, so that wiring comes first if Kevin chooses it) | Kevin |
 | `--tables` | k10 if the tree fits this machine, else fewer buckets (see "Memory" below) | this pre-registration |
 | `--until`, `--first` | 16,000,000 iterations, stages from 1,000,000 at each doubling | this pre-registration |
 | `--threads` | 4 (this container) | this pre-registration |
