@@ -149,6 +149,15 @@ Communication expectations (Kevin, 3 Dec 2026):
      by a fresh session given only the plan and the code, which looks for quality risks. Its
      findings are answered before launch.
   The manager checks all four before approving a launch.
+- Small paid runs (Kevin, 3 Dec 2026, his approved wording): runs costing $5 or less and expected
+  to finish within 3 hours are pre-authorized within the existing $100 budget. They need only a
+  short plan giving the objective, methodology and cost cap; no separate approval, full brief or
+  independent review. Dry runs are mandatory for new or materially modified execution pipelines,
+  not for previously validated ones. Existing scientific standards, validation requirements and
+  promotion criteria stay (safeguard 2's free check still applies where it applied). Enforce the
+  cap, clean up resources automatically, track cumulative spend (`docs/research/MANAGER.md`,
+  "Spend"), and report results and actual cost afterwards. Never subdivide a larger experiment
+  to qualify. Never raise BUDGET_USD.
 
 ## Project governance (Kevin, 3 Dec 2026)
 

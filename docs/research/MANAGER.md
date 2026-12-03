@@ -45,6 +45,11 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   separately; all available exploiters; fresh-seed repeats; the 2.5 SE bar kept; any
   opponent-specific regression over 2 bb/100 investigated; P not promoted permanently unless
   its robustness gain justifies its cost. "Proceed with S1b."
+- **Small paid runs (Kevin, 3 Dec, approved wording in CLAUDE.md):** $5 or less and within
+  3 h are pre-authorized within the $100; short plan; dry run only for new or changed
+  pipelines; report result and cost after; no subdividing.
+- **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
+  $1.17. Total $2.20; left $97.80.
 - **S1b worker** (session_01UoYu8os2waDcRhif69JwNX, xhigh): readiness map, the conditions as a
   gate amendment, the unblocked $0 steps; paid steps come back as plans.
 - **Limps - 2** (session_01UoYu8qRX5Qi8RUvzKfYLGV, $0): P1 material (repeat z 3.30), about +3
