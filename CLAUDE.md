@@ -40,6 +40,13 @@ decisions.
   own or are authorized to use. No unauthorized live assistance, auto-play on live sites, or detection
   evasion. Keep reader development platform-independent using authorized test inputs. Live coaching
   is permitted only in environments that explicitly authorize it, regardless of currency.
+- Platform authorization: `docs/research/AUTHORIZATION.md` is the record (GGPoker, correspondence
+  supplied by Kevin, 3 Dec 2026): phone camera or HDMI/UVC capture, OCR, the decision engine and
+  their measurement, on designated testing accounts in approved environments only. Read its
+  status first: verification, credentials and environment access are pending, and until they
+  are recorded there, no live GGPoker capture happens. Public real-money games stay prohibited,
+  and so do auto-play and detection evasion. Wider scope needs new written authorization. Within
+  scope, routine implementation choices need no individual approval.
 - The baseline agent B0 (`docs/research/baseline_tuning.json`) is frozen and is the floor. A new
   agent version replaces the previous one only if it beats it by 2.5 standard errors in paired
   simulation (`tools/compare.py`), the result repeats on fresh seeds, and its robustness is not
@@ -112,6 +119,7 @@ Rust engine as it does. README.md, "Checks", has the rest.
 - `docs/research/`: roadmap (`README.md`), `KNOWLEDGE.md`, `experiments.md` (every run),
   `runs/` (raw scripts and logs).
 - `docs/research/MANAGER.md`: the manager session's state file and its token habits.
+- `docs/research/AUTHORIZATION.md`: the platform authorization record (scope, restrictions, status).
 - `tools/fetch_reads.py`, `tools/replay_reads.py`: Kevin's saved reads (see Reader work below).
 - `tools/selftest.py`: plays our demo table (`app/tests/demo_table.py`) and checks every read and
   instruction against the truth. Run it after any reader change. Log: `runs/selftest.md`.
@@ -177,8 +185,8 @@ Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin
 presses "Save last reads" when an instruction is wrong. Folders go to
 `~/Documents/PokerScribe reads/<time>`, and to his private reads repository once Settings, Send
 reads is set up: attach it with add_repo, then `python tools/fetch_reads.py` lists them with his
-notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4). Currency symbols alone do not establish
-permission; verify authorization before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
+notes and `--replay` replays the newest. Work on reads from authorized environments (rule 4, `docs/research/AUTHORIZATION.md`). Currency symbols alone do not establish
+permission; check that record's status before using live table data. For each folder: run `tools/replay_reads.py "<folder>"` (then vs now for
 each picture), find the cause, fix it, add a regression test.
 
 Waiting for saved reads (some may already be fixed; confirm on 247):

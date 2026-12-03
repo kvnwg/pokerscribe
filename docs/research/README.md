@@ -20,6 +20,7 @@ depend on any one chat.
 | `SCREEN_READING.md` | How the reader reads a poker table, step by step, with what's done and what isn't |
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
+| `AUTHORIZATION.md` | The platform authorization record: GGPoker's scope, restrictions, status (pending verification and access) and the original correspondence |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
 | `IDEAS.md` | Ideas not yet planned for a faster, stronger or cheaper bot, ranked by gain per dollar, with notes for Mark 7 and the variance work (1 Dec 2026; proposals only) |
 
@@ -38,6 +39,10 @@ depend on any one chat.
    Live coaching is permitted only where explicitly authorized by the platform, regardless of currency.
    No unauthorized live assistance, auto-play on live sites, or detection evasion. The Slumbot API
    and the GTO Wizard Benchmark count as environments we may use, subject to their terms.
+   Platform authorizations are recorded in `AUTHORIZATION.md`, the only place one counts from.
+   GGPoker's (3 Dec 2026) covers capture, OCR and the decision engine on designated testing
+   accounts in approved environments, and is pending verification and access. It doesn't permit
+   assistance in public real-money games, auto-play or detection evasion.
 
 ## Roadmap (26 Nov 2026)
 
