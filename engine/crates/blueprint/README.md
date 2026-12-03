@@ -112,7 +112,7 @@ seconds, speed, memory, saves). It trains with `cfr`'s `Mccfr` as configured by 
 | `compact_scale` | Regrets as 32-bit integers, `round(regret * scale)`. Regrets are in big blinds, so 100 is one unit a chip at blinds 50/100 | 100 |
 | `regret_floor` | Regrets never go below this many big blinds (Pluribus: -310 million chips, which is -3.1 million big blinds at 100 chips a big blind) | -3.1 million |
 | `linear` | `[interval, until]`: linear weighting every `interval` iterations up to `until` | none |
-| `pruning` | `{warmup, threshold, probability}`: Pluribus's negative-regret pruning, the threshold in big blinds (Pluribus: -300 million chips, -3 million big blinds). The river is never pruned (`abstract_game`) | none |
+| `pruning` | `{warmup, threshold, probability}`: Pluribus's negative-regret pruning, the threshold in big blinds (Pluribus: -300 million chips, -3 million big blinds). The river is never pruned (`abstract_game`). `"importance_weighted": true` adds cfr's importance weighting (the cfr README, "Pruning"): it changes the strategy wherever pruning fires, so it is off unless asked for | none |
 | `dense` | `{}`: Pluribus's memory layout for a table run (below), the same run as the index's. Left out of the JSON when off, so specs and files are as before. The first version's `first_snapshot` and `snapshot_every` are refused (dropped on 2 Dec 2026) | none (the index) |
 
 A stop asked for with SIGTERM saves and returns (`Session::stopped`). The strategy file is

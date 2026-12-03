@@ -33,6 +33,32 @@ depend on any one chat.
    memory or time may pass a no-worse bar instead, never a claim of strength (Kevin, 29 Nov
    2026): in paired simulation against the previous version, x - 2.5 SE > -2.0 bb/100 (x its
    edge), LBR doesn't win more against it (paired), and the result repeats on fresh seeds.
+
+   Group-sequential reading (Kevin, 3 Dec 2026; `runs/sequential/README.md`): a gate
+   pre-registered on or after 3 Dec 2026 may read any condition that passes at 2.5 SE (z ≥ 2.5;
+   z ≤ -2.5 when LBR must win less; (x + 2.0) / SE ≥ 2.5 for the no-worse bar) at up to four
+   looks instead of once. The pre-registration fixes the looks (at whole chunks, the first after
+   at least 1,000 deals) and the largest N: 1.02 times the N its sizing rule gives, rounded up to
+   whole chunks. At each look z is read on the pre-registered measure over the deals played so
+   far, with its SE from those deals alone. The condition passes at the first look where z reaches that look's bar,
+   given by Lan-DeMets O'Brien-Fleming spending of the one-sided 0.62% that z ≥ 2.5 allows (5.35,
+   3.70, 2.96 and 2.53 at four equal looks; `tools/sequential.py` for other looks), and its run
+   stops there. The pre-registration may also take the futility stop (Kevin, 3 Dec 2026): the
+   run stops and fails at the second or third look if z is below 0. It is non-binding (the bars
+   are the same with it or without it, so it never raises the chance of a false pass); it costs
+   about 0.1 point of chance of passing at the edge the gate is sized for, and a gate with no
+   edge then plays about 0.74 of the fixed N in expectation instead of 1.02. A look where the
+   measure's own check fails can't stop the run. The repeat is read
+   the same way on its own seeds. Conditions that pass by not losing or within a tolerance (the
+   exploiter condition, `ROADMAP.md` section 2.2), and BR6, are read once at the N their rule
+   gives. An edge read at an early stop is reported with its bias-adjusted (median-unbiased)
+   value beside it. It never applies to a gate already running or read: gates pre-registered
+   before 3 Dec 2026 and every completed experiment stand as read, and none is re-read with
+   looks. The looks are over evaluation deals in a gate on fixed files (case A, `ROADMAP.md`
+   section 2.11). In a comparison of training configurations (case B, `EVALUATION.md`) each run
+   is read on a fixed number of deals with no early stop over deals, and early stopping happens
+   only across runs, at `EVALUATION.md`'s calibrated levels; using both at once needs their
+   combined error rate calibrated by simulation first.
 2. Bug fixes for things that are plainly wrong (a misread, folding when checking is free) don't need
    a simulation, but get a regression test.
 3. Recorded human or Pluribus actions are observations, never labels of correct play.
@@ -73,6 +99,64 @@ held-out tables, a six-max LBR winning less, fresh seeds), and every decision at
 16 threads. Builds at $0 now; the cloud steps ($100 in caps) after Phase 8's gate part 2
 passes and Mark 3 is promoted (part 2 failed on 1 Dec 2026, so they are on hold). Plan, costs
 and Kevin's decisions: `runs/phase8b/README.md`.
+
+### Decision speed: reported, never a gate (Kevin, 3 Dec 2026)
+
+Kevin, 3 Dec 2026: "the 10-second limit should not be a promotion requirement during the
+current research phase. Our immediate priority is maximizing strategic strength per dollar.
+Reintroduce deployment-specific latency requirements when the roadmap reaches that stage." This
+matches `ROADMAP.md` (section 1, item 5; section 10, "Phase 8b's 10 s hard limit: replaced for
+research", moved to the deployment track L5), and the rule is written there in section 2.12.
+
+**Priorities**, in order: (1) strategic strength; (2) strength per dollar; (3) statistical
+reliability; (4) resistance to exploitation; (5) computational efficiency; (6) implementation
+simplicity.
+
+**The rule**
+
+- No time limit is a promotion requirement for research agents. The gates are `ROADMAP.md`
+  section 3's. A promising approach is not dropped or constrained because today's
+  implementation takes more than 10 s.
+- Every major engine version (every leaderboard row and every promotion candidate) reports its
+  decision speed: sample size; p50, p95, p99 and worst case, overall and by street and pot type
+  (two-player, multiway); fallbacks by cause and deadline violations, against the guard time the
+  measurement used; the machine and threads; initialization time and memory apart. The guard
+  time is a setting of the measurement, not a limit the agent must meet. When a guarded match
+  measures strength, its fallbacks are played and counted in the figure, and reported.
+- Measured at $0, on a cloud session's container or Kevin's Mac, with the machine named. Runs on
+  the reference cloud machine (16 threads of the c4a-highcpu-64) need Kevin's cap first.
+- Search budgets are `ROADMAP.md` section 4.5's (the 30 s benchmark on 28 cores, the proposed 5 s
+  gate budget as a fixed iteration count, question 35) and the strength-against-compute curve
+  of section 1, item 5. This section adds none.
+- Deployment time limits come back with L5 (`ROADMAP.md` 5.10), as that track's requirements.
+
+**The latency harness** (built 2 Dec 2026 at $0; `engine/crates/arena/README.md`, "Latency"):
+
+- `arena::latency::Guarded`: any agent behind a guard time, with a fallback (the blueprint, for
+  a search agent) that answers if the agent is late, stuck, panics or answers illegally; every
+  decision records where its action came from.
+- `DecisionSet`: decisions saved to a file (deal seed and actions before them), so agents and
+  conditions are timed on the same states: a `sample` set, an `unseen` set, and the `hard` set
+  of the slowest decisions of a timing run.
+- `run_set` and `summarize`: the clock runs from a complete state handed to the initialized
+  agent to the action back; the report above, plus CPU utilization, page faults, resident and
+  peak memory, and a cgroup's memory events.
+- The `latency` binary, `search latency record|run|hardest`, and `tools/latency/condition.sh`,
+  which runs a command under one of the load conditions Kevin approved on 2 Dec 2026: D
+  (dedicated cores), C50 and C100 (half and full CPU load on the same cores), CA (a second agent
+  at once), M125 and M105 (memory limits of 1.25 and 1.05 times the agent's peak), C50+M105.
+  They are optional diagnostics, not gates. The script needs root and cgroup v2 (the cloud
+  machine); `--dry-run` prints the plan anywhere.
+- Not yet: solves that watch the guard's stop flag, so a late solve gives its threads back.
+
+**What the 2 Dec 2026 version of this section had, and is gone** (PR #119's first version):
+decision latency as a primary objective; a hard 10 s deadline for every promoted agent, with
+condition D as the promotion gate; V1 against three-way search chosen by strength under that
+deadline; a workstream that re-measured every agent in every condition on the reference machine
+and ran every gate with the deadline; "no external LLM API on the decision path", which was not
+a rule anywhere else, so it is dropped (the app's optional AI providers in `app/ai/` are
+unchanged; the Rust engine and its benchmarks don't call them). The harness was called L1 there; `ROADMAP.md` uses L1 for
+search with learned parts, so here it is just the latency harness.
 
 ### Shelved
 

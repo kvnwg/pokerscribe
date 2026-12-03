@@ -122,6 +122,14 @@
       "date": "2026-12-02"
     },
     {
+      "name": "s1a-limp-alternatives",
+      "milestone": "S1a",
+      "seeds": [1301701, 1301780],
+      "use": "The limp alternatives' measurement (runs/phase8b/s1a/LIMP_ALTERNATIVES.md), $0, pre-registered in experiments.md (\"S1a: limps without the whole tree, pre-registered\"). Lab: the tables (compare.py, one seed a table: 1,301,701 plus the table's place in TUNING_TABLES; the original and twin tables share them by design), 1,301,701 to 1,301,707; their repeat 1,301,711 to 1,301,717; LBR6-wide-T 1,301,721 (repeat 1,301,722); the arena 1,301,731 (repeat 1,301,732); the preflop search arm's leaf build (search leaf --start flop) 1,301,741. Mac (MAC_LIMPS.md): the tables 1,301,761 to 1,301,767, also used by its dry run here. Training seed 1, as every lab file.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-02"
+    },
+    {
       "name": "roadmap-s1b-strength",
       "milestone": "S1b",
       "seeds": [1302001, 1302100],
@@ -144,6 +152,14 @@
       "use": "S1b (the winner): robustness, the exploiter condition. Reserved by the gates table of ROADMAP.md (section 3, \"1,302,201 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s1b-free-check",
+      "milestone": "S1b",
+      "seeds": [1302301, 1302400],
+      "use": "S1b's free check, its second half (ROADMAP section 8): the smoke test's lab blueprint against the current best at lab scale (the seven tuning tables, LBR6-wide-T, an arena among five B0 and among five of the lab baseline, off-tree and limp shares, limps and the wider menu each left out). Not run yet: it waits for Kevin's limp choice and the pruning mode. The smoke test's own training uses the training seed (1), not these.",
+      "registered_in": "docs/research/runs/s0/smoke/PREREG.md",
+      "date": "2026-12-03"
     },
     {
       "name": "roadmap-s1b-reported",

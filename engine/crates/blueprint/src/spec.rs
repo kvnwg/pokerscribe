@@ -18,6 +18,10 @@ fn is_no_rake(rake: &format::Rake) -> bool {
     *rake == format::Rake::NONE
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 /// The menus this crate knows by name: `abstract_game`'s five ready-made ones and `rich`.
 pub const MENU_NAMES: [&str; 6] = ["push_fold", "minimal", "small", "standard", "wide", "rich"];
 
@@ -84,9 +88,10 @@ pub fn describe_table_menus(menus: &TableMenus) -> String {
         })
         .collect();
     let limp = match menus.limp {
-        Limp::Nobody => "nobody",
-        Limp::SmallBlind => "small blind",
-        Limp::Everyone => "everyone",
+        Limp::Nobody => "nobody".to_string(),
+        Limp::SmallBlind => "small blind".to_string(),
+        Limp::Everyone => "everyone".to_string(),
+        Limp::Limited { .. } | Limp::Merged => LimpRule::from(menus.limp).to_string(),
     };
     format!(
         "two players: {}. three or more: {}. opens: {}. limp: {limp}",
@@ -120,6 +125,12 @@ pub struct PruneSettings {
     pub warmup: u64,
     pub threshold: f64,
     pub probability: f64,
+    /// `cfr`'s importance-weighted pruning: unpruned traversals weight the regret updates that
+    /// pruned ones skip by 1 / (1 - probability), so pruning is unbiased (the cfr README,
+    /// "Pruning"). It changes the strategy wherever pruning fires, so it is off unless a spec
+    /// asks for it, and a spec without it is the one before it, byte for byte.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub importance_weighted: bool,
 }
 
 /// Pluribus's memory layout (ROADMAP 4.1 item 4; `cfr::DenseLayout`, [`crate::dense`]):
@@ -211,6 +222,9 @@ impl Training {
         }
         if let Some(p) = self.pruning {
             cfg = cfg.pruning(p.warmup, p.threshold, p.probability);
+            if p.importance_weighted {
+                cfg = cfg.importance_weighted();
+            }
         }
         cfg
     }
@@ -303,14 +317,26 @@ pub struct TableSpec {
 }
 
 /// Who may limp (call the big blind before anyone has raised) in a table game:
-/// `abstract_game::Limp` as a spec writes it (`"nobody"`, `"small_blind"`, `"everyone"`).
+/// `abstract_game::Limp` as a spec writes it (`"nobody"`, `"small_blind"`, `"everyone"`, and
+/// the restricted prototypes `"first_in"` and `"limited:SEATS:MOST"`, below).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[serde(try_from = "String", into = "String")]
 pub enum LimpRule {
     Nobody,
     SmallBlind,
     Everyone,
+    /// [`Limp::Limited`]: the seats (a bit per seat, button 0) that may limp, and how many
+    /// limpers a hand may have. A prototype (`docs/research/runs/phase8b/s1a/LIMP_ALTERNATIVES.md`).
+    Limited { seats: u8, most: u8 },
+    /// [`Limp::Merged`]: anyone may limp, and limp lines share one postflop tree per flop
+    /// start. A prototype, as `Limited`.
+    Merged,
 }
+
+/// Seat names of a six-seat table, button first, as `limited:` rules write them.
+const SEAT_NAMES: [&str; 6] = ["btn", "sb", "bb", "utg", "hj", "co"];
+/// Every seat of a six-seat table.
+const ALL_SEATS: u8 = 0b11_1111;
 
 impl From<LimpRule> for Limp {
     fn from(rule: LimpRule) -> Limp {
@@ -318,21 +344,102 @@ impl From<LimpRule> for Limp {
             LimpRule::Nobody => Limp::Nobody,
             LimpRule::SmallBlind => Limp::SmallBlind,
             LimpRule::Everyone => Limp::Everyone,
+            LimpRule::Limited { seats, most } => Limp::Limited { seats, most },
+            LimpRule::Merged => Limp::Merged,
+        }
+    }
+}
+
+impl From<Limp> for LimpRule {
+    fn from(limp: Limp) -> LimpRule {
+        match limp {
+            Limp::Nobody => LimpRule::Nobody,
+            Limp::SmallBlind => LimpRule::SmallBlind,
+            Limp::Everyone => LimpRule::Everyone,
+            Limp::Limited { seats, most } => LimpRule::Limited { seats, most },
+            Limp::Merged => LimpRule::Merged,
         }
     }
 }
 
 impl LimpRule {
-    /// A rule by its spec name, or the command line's (`small-blind` too).
+    /// A rule by its spec name, or the command line's (`small-blind` too). `first_in` lets
+    /// any seat limp but only the first player in (nobody limps behind a limper);
+    /// `limited:SEATS:MOST` lets the seats named (`btn`, `sb`, `bb`, `utg`, `hj`, `co`
+    /// joined by `+`, or `all`) limp while fewer than MOST players have limped.
     pub fn parse(text: &str) -> Result<LimpRule, String> {
+        let unknown = || {
+            format!(
+                "unknown limp rule {text:?}: nobody, small_blind, everyone, merged, first_in \
+                 or limited:SEATS:MOST (SEATS btn, sb, bb, utg, hj, co joined by + or all)"
+            )
+        };
         match text {
             "nobody" => Ok(LimpRule::Nobody),
             "small_blind" | "small-blind" => Ok(LimpRule::SmallBlind),
             "everyone" => Ok(LimpRule::Everyone),
-            _ => Err(format!(
-                "unknown limp rule {text:?}: nobody, small_blind or everyone"
-            )),
+            "merged" => Ok(LimpRule::Merged),
+            "first_in" | "first-in" => Ok(LimpRule::Limited {
+                seats: ALL_SEATS,
+                most: 1,
+            }),
+            _ => {
+                let rest = text.strip_prefix("limited:").ok_or_else(unknown)?;
+                let (names, most) = rest.split_once(':').ok_or_else(unknown)?;
+                let most: u8 = most.parse().map_err(|_| unknown())?;
+                let mut seats = 0u8;
+                for name in names.split('+') {
+                    seats |= match name {
+                        "all" => ALL_SEATS,
+                        _ => 1 << SEAT_NAMES.iter().position(|&n| n == name).ok_or_else(unknown)?,
+                    };
+                }
+                if seats == 0 || most == 0 {
+                    return Err(unknown());
+                }
+                Ok(LimpRule::Limited { seats, most })
+            }
         }
+    }
+}
+
+impl std::fmt::Display for LimpRule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match *self {
+            LimpRule::Nobody => write!(f, "nobody"),
+            LimpRule::SmallBlind => write!(f, "small_blind"),
+            LimpRule::Everyone => write!(f, "everyone"),
+            LimpRule::Merged => write!(f, "merged"),
+            LimpRule::Limited {
+                seats: ALL_SEATS,
+                most: 1,
+            } => write!(f, "first_in"),
+            LimpRule::Limited { seats, most } => {
+                let names: Vec<&str> = (0..6)
+                    .filter(|&i| seats >> i & 1 == 1)
+                    .map(|i| SEAT_NAMES[i])
+                    .collect();
+                let names = if seats == ALL_SEATS {
+                    "all".to_string()
+                } else {
+                    names.join("+")
+                };
+                write!(f, "limited:{names}:{most}")
+            }
+        }
+    }
+}
+
+impl From<LimpRule> for String {
+    fn from(rule: LimpRule) -> String {
+        rule.to_string()
+    }
+}
+
+impl TryFrom<String> for LimpRule {
+    type Error = String;
+    fn try_from(text: String) -> Result<LimpRule, String> {
+        LimpRule::parse(&text)
     }
 }
 
@@ -400,6 +507,7 @@ mod tests {
                     warmup: 10,
                     threshold: -1e4,
                     probability: 0.95,
+                    importance_weighted: false,
                 }),
                 ..Training::default()
             },
@@ -416,6 +524,31 @@ mod tests {
         let cfg = Training::default().mccfr_config();
         assert_eq!(cfg.threads, 4);
         assert_eq!(cfg.regret_floor, Some(-3.1e6));
+    }
+
+    #[test]
+    fn importance_weighting_is_written_only_when_asked_for() {
+        let text = r#"{"warmup": 10, "threshold": -10000.0, "probability": 0.95}"#;
+        let plain: PruneSettings = serde_json::from_str(text).unwrap();
+        assert!(!plain.importance_weighted);
+        assert!(!serde_json::to_string(&plain).unwrap().contains("importance"));
+        let training = Training {
+            pruning: Some(plain),
+            ..Training::default()
+        };
+        assert!(!training.mccfr_config().pruning.unwrap().importance_weighted);
+        let weighted = PruneSettings {
+            importance_weighted: true,
+            ..plain
+        };
+        let text = serde_json::to_string(&weighted).unwrap();
+        assert!(text.contains(r#""importance_weighted":true"#), "{text}");
+        assert_eq!(serde_json::from_str::<PruneSettings>(&text).unwrap(), weighted);
+        let training = Training {
+            pruning: Some(weighted),
+            ..Training::default()
+        };
+        assert!(training.mccfr_config().pruning.unwrap().importance_weighted);
     }
 
     #[test]
@@ -611,5 +744,67 @@ mod tests {
         let bad = text.replace("\"everyone\"", "\"all\"");
         assert!(TableSpec::from_json(&bad).is_err());
         assert_eq!(with_limp(own.clone(), None), own);
+    }
+
+    /// The restricted limp trees (a prototype, LIMP_ALTERNATIVES.md): named, written and read
+    /// back, and the three older rules written as before.
+    #[test]
+    fn restricted_limp_rules_are_named_and_read_back() {
+        let first_in = LimpRule::Limited {
+            seats: 0b11_1111,
+            most: 1,
+        };
+        let late = LimpRule::Limited {
+            seats: 0b10_0011,
+            most: 1,
+        };
+        let two = LimpRule::Limited {
+            seats: 0b11_1111,
+            most: 2,
+        };
+        for (text, rule, written) in [
+            ("first_in", first_in, "first_in"),
+            ("first-in", first_in, "first_in"),
+            ("limited:all:1", first_in, "first_in"),
+            ("limited:co+btn+sb:1", late, "limited:btn+sb+co:1"),
+            ("limited:all:2", two, "limited:all:2"),
+            ("nobody", LimpRule::Nobody, "nobody"),
+            ("small_blind", LimpRule::SmallBlind, "small_blind"),
+            ("everyone", LimpRule::Everyone, "everyone"),
+            ("merged", LimpRule::Merged, "merged"),
+        ] {
+            assert_eq!(LimpRule::parse(text).unwrap(), rule, "{text}");
+            assert_eq!(rule.to_string(), written);
+            let spec = TableSpec {
+                players: 6,
+                stack_bb: 100,
+                menu: "six-lean".into(),
+                abstraction: "/tmp/k10".into(),
+                training: Training::default(),
+                ante: 0,
+                rake: format::Rake::NONE,
+                limp: Some(rule),
+            };
+            let json = spec.to_json();
+            assert!(json.contains(&format!("\"limp\": \"{written}\"")), "{json}");
+            assert_eq!(TableSpec::from_json(&json).unwrap(), spec);
+            assert_eq!(spec.menus().unwrap().limp, Limp::from(rule));
+        }
+        for bad in ["limited:all", "limited:btn:0", "limited:dealer:1", "limited::1", "first"] {
+            assert!(LimpRule::parse(bad).is_err(), "{bad}");
+        }
+        let menus = TableSpec {
+            players: 6,
+            stack_bb: 100,
+            menu: "six-lean".into(),
+            abstraction: "/tmp/k10".into(),
+            training: Training::default(),
+            ante: 0,
+            rake: format::Rake::NONE,
+            limp: Some(late),
+        }
+        .menus()
+        .unwrap();
+        assert!(describe_table_menus(&menus).ends_with("limp: limited:btn+sb+co:1"));
     }
 }

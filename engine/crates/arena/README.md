@@ -502,6 +502,63 @@ little-endian f64, row by row. `arena --rows`, `blueprint table-match --rows` an
 `six_max_lab` example save them; `tools/variance.py` reads them (every estimator's SE, the
 checks; `docs/research/runs/variance/README.md`).
 
+## Latency
+
+The harness that measures decision speed (`docs/research/README.md`, "Decision speed";
+`docs/research/ROADMAP.md` 2.12). Decision speed is reported for every major engine version,
+never a gate (Kevin, 3 Dec 2026): p50, p95, p99 and worst case, with fallbacks and deadline
+violations against the guard time the measurement used. The guard time is a setting, not a
+limit the agent must meet; deployment limits come with the roadmap's L5. Built and checked at
+$0 (2 Dec 2026); nothing in it has run on the reference machine yet (that needs Kevin's cap).
+
+- `latency::Guarded` puts any `Player` behind a deadline. The agent decides on a thread of its
+  own; if it hasn't answered by the guard time (the deadline less a margin, 500 ms by
+  default), the fallback (the blueprint, for a search agent) answers. A legal action comes
+  back before the deadline even when the agent is late, stuck, panics or answers illegally.
+  Each decision's `Source` says which: `agent`, `timeout`, `busy` (still on an earlier late
+  decision), `invalid` or `failed`. `stop_flag()` is set when the guard fires, for an anytime
+  solve to give its threads back (no agent watches it yet). It is a `Player`, so a match can
+  measure strength with the deadline on, fallbacks included; such a match repeats exactly only
+  when no decision reaches the guard.
+- `latency::DecisionSet`: decisions saved as the deal's seed and the actions before them, so
+  every agent and condition times exactly the same states. `record` plays hands to make one
+  (`sample`; `unseen` from seeds and opponents never used for tuning); `heaviest` takes the
+  slowest decisions of a timing run as the `hard` set.
+- `latency::run_set` and `summarize`: the clock covers only the decision, from the complete
+  state handed over to the action back; loading the agent is timed apart as initialization.
+  The report gives, overall and by set, street and pot type (two-player or multiway): sample
+  size, median, p95, p99 and maximum (nearest rank), deadline violations, fallbacks by cause,
+  CPU utilization (process CPU time over wall time times `--threads`), page faults; resident
+  memory after initialization and at the end, peak resident memory; and under a cgroup its
+  memory events (`oom`, `oom_kill`, `max`, `high`) and reclaim counters (`pgscan`, `pgsteal`,
+  `pgmajfault`, `workingset_refault*`) between the start and the end, v2 or v1.
+
+```bash
+cargo build --release -p arena --bin latency
+```
+
+```bash
+./target/release/latency record --agents tag,tag-loose --deals 500 --seed 1 --set sample --out sample.json
+```
+
+```bash
+./target/release/latency run --agent tag --fallback call --sets sample.json --deadline-ms 10000 --threads 1 --condition D --out report.json --ms-out ms.json
+```
+
+```bash
+./target/release/latency hardest --sets sample.json --ms ms.json --top 100 --out hard.json
+```
+
+The search agent and the blueprint use the same commands through `search latency record|run|hardest
+--strategy FILE` (agents `search` and `blueprint`; `--threads` sets the search's threads, 16 by
+default; the search settings as for `search match`). The load conditions D, C50, C100, CA,
+M125, M105 and C50+M105 are set by `tools/latency/condition.sh`, which runs a command in a
+cgroup with the condition's cores, memory limit and `stress-ng` load (root and cgroup v2, as on
+the cloud machine; `--dry-run` prints the plan anywhere).
+
+Test players for the guard only (`latency::testbots`, also accepted by `latency`):
+`sleep:<ms>`, `spin:<ms>`, `hang`, `panic`, `illegal`.
+
 ## Test bots
 
 In `src/bots.rs`. None is meant to play well.
@@ -528,6 +585,14 @@ cargo test -p arena              # 50 tests, about 70 seconds (most of it the AI
 cargo test --release -p arena    # the same in 5 seconds
 cargo clippy -p arena --all-targets
 ```
+
+`tests/latency.rs` (12 tests): actions and decision sets survive a file and rebuild every
+state; the same seeds record the same set; a bad point is refused; a fast agent decides itself
+and plays exactly as unguarded; a late agent is replaced by the fallback before the deadline,
+the next decision falls back at once (`busy`), and a new hand waits off the clock; a stuck
+agent never holds up the caller; a panicking agent falls back for good; an illegal answer
+falls back; nearest-rank percentiles; the report's fallback and violation counts; the hard set
+is the slowest. The search agent behind the guard: `search/tests/latency.rs`.
 
 `tests/matches.rs`:
 

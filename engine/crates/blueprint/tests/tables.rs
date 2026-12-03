@@ -261,6 +261,7 @@ fn the_cloud_trainer_writes_strategies_at_stages() {
                 warmup: 1_000_000,
                 threshold: -1_000.0,
                 probability: 0.95,
+                importance_weighted: false,
             }),
             ..Training::default()
         },
