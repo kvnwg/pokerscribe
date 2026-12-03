@@ -579,7 +579,7 @@ a scale where every run costs hours, has no precedent in the poker literature we
 
 | Rank | Experiment | Cost | What it buys |
 | --- | --- | --- | --- |
-| 1 | **E1, the lab bank**: five more trainings of the lab reference (new seeds), every metric including the training tables, on the free check's evaluation deals | $0, 7 to 10 container-hours | σ_T per metric with 7 df (now 2 or 1, or none for the tables); every case-B count in section 7 comes from it |
+| 1 | **E1, the lab bank**: five more trainings of the lab reference (new seeds), every metric including the training tables, on the free check's evaluation deals; amended before any run: a sixth, R, replaces I (whose file is gone) as the arena's and tables' reference (`experiments.md`) | $0, 7 to 10 container-hours | σ_T per metric with 7 df (now 2 or 1, or none for the tables); every case-B count in section 7 comes from it |
 | 2 | **E2, σ_T against the budget**: the bank's 16M and 32M checkpoints read on the same metrics | $0, about 3 more container-hours of evaluation | Whether σ_T falls with training depth, the first evidence on transfer to full scale |
 | 3 | **E3, the heads-up bucket re-check**: two more trainings each of 100bb standard-k50 and standard-k200, head to head | $0, about 5 container-hours | Whether "200 buckets beat 50 in play" holds as a configuration claim (it decided Phase 6's buckets); heads-up arena σ_T |
 | 4 | **E4, the transfer check at Mark 3's scale**: two replicate trainings of Mark 3's spec | about $8 to $10 (paid, Kevin) | Full-scale σ_T against the lab's |

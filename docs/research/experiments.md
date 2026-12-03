@@ -6343,6 +6343,34 @@ the first evidence on transfer to Mark 3's 0.74 iterations per information set (
 **Cost**: training 5 x 0.7 h; readings about 1 h a member, plus 1.2 h for the fresh re-read
 and about 2 h for E2. About 10 to 13 container-hours.
 
+**Amendment, before any bank run (3 Dec 2026).** The strategy files of I, A and D and the k10
+tables were in the free check's container and are not in this one.
+- The k10 tables are rebuilt here: `abstraction-build build --out /root/abstraction/k10
+  --buckets 10` (seed 1, default settings). The same seed gives the same tables across runs and
+  thread counts (the crate's tests); byte equality with the free check's tables can't be
+  checked, since their files are gone. Their checksums are recorded with the results.
+- The trainer's code for this spec is unchanged since D's run (#145) except #148, which is bit
+  for bit unchanged with its option off (the default; `dense.json` doesn't set it).
+- **I, A and D enter with their stored readings only**: LBR6-wide-T on 1,301,909 and BR6 (all
+  three), LBR6 fcpa6 on 1,301,905 and 1,301,906 (I and A). D's fcpa6 and the fresh re-read of
+  I, A and D can't be taken.
+- **A sixth training, R**, training seed 1,300,906 (held in the allocation for more members),
+  the same spec, trained and kept like B1 to B5. It replaces I as the fixed reference of the
+  arena (each of B1 to B5 at one seat among five R, 400,000 deals, seed 1,301,903) and the
+  training tables (`compare.py` of each B against R, seeds 1,301,910 to 1,301,916). R's own
+  training effect is common to every contrast, so it cancels from their spread. R is read as
+  a member on every other metric.
+- **K per metric**: LBR6-wide-T on 1,301,909 and BR6, 9 (I, A, D, B1 to B5, R); LBR6 fcpa6, 8 (I,
+  A, B1 to B5, R); the fresh LBR6-wide-T re-read (1,300,911), 6 (B1 to B5, R); arena and
+  tables, 5 contrasts with R. The two wide-T deal sets are correlated over those 6 runs.
+- **Sensitivity**: B1 to B5 and R alone (one build of the tables, one set of binaries) beside
+  the pooled K, on every metric. If the new runs' mean on wide-T (1,301,909) or BR6 differs from
+  I, A and D's mean by more than 2.5 times the SE of that difference (computed with the
+  measured σ_T and evaluation errors), the stored runs are reported but not pooled.
+- **E2** reads R's 16M and 32M files too (K = 6 at each budget).
+- Order: R first (the arena and tables need it), then B1 to B5; each run's readings follow its
+  training. Cost: about 1.5 container-hours more.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
