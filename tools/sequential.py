@@ -1,7 +1,10 @@
 """Group-sequential gates: the bar at each look, and what a design costs and finds.
 
-For the proposal in `docs/research/runs/sequential/README.md` (idea A2 of `IDEAS.md`). Not
-adopted: the gate rules are Kevin's. A gate reads z (its edge over its SE) at up to K looks,
+For the group-sequential reading in rule 1 of `docs/research/README.md` (idea A2 of `IDEAS.md`,
+adopted by Kevin on 3 Dec 2026; the design is `docs/research/runs/sequential/README.md`). Case-A
+gates only, on fixed files, with looks over evaluation deals: a comparison of training
+configurations (case B, `docs/research/EVALUATION.md`) reads each run on a fixed number of deals
+and never uses these bars. A gate reads z (its edge over its SE) at up to K looks,
 at fractions t_1 < ... < t_K = 1 of its largest N in deals, and passes at the first look
 where z reaches that look's bar. The bars come from an error-spending function (Lan and
 DeMets 1983): the chance that a gate with no edge has passed by look k is alpha(t_k), so the

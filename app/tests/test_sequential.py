@@ -1,5 +1,5 @@
-"""tools/sequential.py: the group-sequential bars and chances behind the proposal in
-`docs/research/runs/sequential/README.md`.
+"""tools/sequential.py: the group-sequential bars and chances behind rule 1's group-sequential
+reading (adopted by Kevin on 3 Dec 2026; `docs/research/runs/sequential/README.md`).
 
 The anchors are published values, not our own output: the Lan-DeMets O'Brien-Fleming bars for
 four equal looks at one-sided 0.025 (gsDesign's sfLDOF: 4.3326, 2.9631, 2.3590, 2.0141), the

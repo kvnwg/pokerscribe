@@ -72,6 +72,16 @@ Working relationship (Kevin, 3 Dec 2026):
   never a claim of strength: in paired simulation against the previous version, x - 2.5 SE >
   -2.0 bb/100 (x its edge), LBR doesn't win more against it (paired), and the result repeats on
   fresh seeds.
+- A gate pre-registered on or after 3 Dec 2026 may read its 2.5 SE conditions group-sequentially
+  (Kevin, 3 Dec 2026; rule 1 in `docs/research/README.md`,
+  `docs/research/runs/sequential/README.md`): up to four looks fixed in advance, largest N 1.02 times the fixed N, Lan-DeMets O'Brien-Fleming
+  bars (5.35, 3.70, 2.96, 2.53 at equal looks) from `tools/sequential.py`, the SE at each look
+  from the deals so far. No-loss conditions, the exploiter condition and BR6 are read once. Never
+  for a gate already running or read; no completed experiment is reinterpreted. The looks are
+  over deals in gates on fixed files (case A) only: in a comparison of training configurations
+  (case B, `docs/research/EVALUATION.md`) each run is read on a fixed number of deals and only
+  the looks over runs stop early; using both at once needs the combined error rate calibrated
+  by simulation first.
 - Plain bug fixes (a misread, folding when checking is free) need a regression test, not a simulation.
 - Recorded human or Pluribus actions are observations, never labels of correct play.
 - The `TUNING` dict rule applies only to the frozen rule engine: new options for it go in `TUNING`

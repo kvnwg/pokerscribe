@@ -46,6 +46,8 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   - Limps: off; A, B or D not chosen until the limp-alternatives study reports.
   - New rule: storage, averaging, compression, serialization changes pass BR6 and LBR6-wide-T
     (CLAUDE.md).
+- **Kevin's decision, 3 Dec:** A2 adopted (#94): group-sequential looks for case-A gates
+  pre-registered from 3 Dec 2026 (rule 1, `CLAUDE.md`); in case B each run is read on fixed deals.
 - **Done 2 Dec:** Slumbot passed (+12.5 ± 8.4); Phase 9 Stage 1 O1 passed ($21.41; Stages 2, 3
   paused); variance validation passed ($0.61); merged #130 to #139, #141 to #143 (#143 the
   two-player preflop search, part (c)); #144 to #146. The k200 dense bench ran ($0.42): 1.92
@@ -75,6 +77,6 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   late-run turn freeze is a tail risk at 1,024M and beyond. Kevin decides before the paid run
   whether to train with importance-weighted pruning; a $0 lab A/B (a threshold that fires, BR6
   on both) comes first.
-- **Waiting on Kevin:** #117, #119, #94 (A2). GTO Wizard Benchmark parked. Remind him Thursday
+- **Waiting on Kevin:** #117, #119. GTO Wizard Benchmark parked. Remind him Thursday
   3 Dec evening to resubmit the cloud quota request.
 - **Rule 4 stands.** Reader bugs wait for Kevin's saved reads.

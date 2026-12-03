@@ -1,10 +1,14 @@
 # Group-sequential gates: the proposal (idea A2)
 
-**Status: a proposal for Kevin, not adopted.** Kevin approved working on A2 from `IDEAS.md` on 1 Dec
-2026, on one condition: any sacrifice is reported to the manager first so that he can decide.
-Nothing here changes a gate, `CLAUDE.md`, rule 1 or any pre-registration. If adopted, it applies
-only to gates pre-registered after the date it is adopted, never to a gate that is running or has
-been read. Written by the variance worker session for Manager Fred, 1 Dec 2026. $0 spent.
+**Status: adopted by Kevin on 3 Dec 2026** (relayed by Manager Fred), with its eight sacrifices
+(section 4), for gates on fixed files (case A) pre-registered on or after 3 Dec 2026. The rule
+is rule 1 in `docs/research/README.md` and a ground rule in `CLAUDE.md` (section 5 lists how
+the applied text differs from the proposal). Prospective only: no gate pre-registered before
+3 Dec 2026, running or read, and no completed experiment is reinterpreted. Comparisons of
+training configurations (case B, `EVALUATION.md`) read each run on a fixed number of deals
+(section 7). Kevin approved the work on A2 from `IDEAS.md` on 1 Dec 2026, on one condition: any
+sacrifice is reported to the manager first so that he can decide. Written by the variance
+worker session for Manager Fred, 1 Dec 2026, adopted 3 Dec 2026. $0 spent.
 
 ## Summary
 
@@ -29,7 +33,9 @@ been read. Written by the variance worker session for Manager Fred, 1 Dec 2026. 
   2.50; an edge read at an early stop overstates the true edge more than today's does; the
   futility option can fail a gate whose edge is real (0.1 point of chance at the sized edge);
   no-loss conditions and BR6 don't shrink; the jobs need a stop rule.
-- **The wording** for rule 1 and for `CLAUDE.md`: section 5, exact, not applied.
+- **The wording** for rule 1 and for `CLAUDE.md`: section 5, applied on 3 Dec 2026.
+- **Case A only** (section 7): in a comparison of training configurations each run is read on
+  a fixed number of deals; EVALUATION.md's looks over runs keep their calibrated levels.
 
 ## 1. The design
 
@@ -199,7 +205,23 @@ and it shows the edge read at an early stop is the least reliable figure a gate 
 8. **The SE at look 1 rests on a quarter of the deals.** Checked down to 1,020 deals on our
    heaviest tails (above); a look needs at least 1,000 deals.
 
-## 5. The wording, exact (proposed, not applied)
+## 5. The wording, exact (as proposed on 1 Dec 2026)
+
+**Applied on 3 Dec 2026** (Kevin's adoption, relayed by Manager Fred) to rule 1 in
+`docs/research/README.md` and to `CLAUDE.md`'s ground rules, with these changes from the text
+below, and no others:
+
+- DATE is 3 Dec 2026, and "after DATE" reads "on or after 3 Dec 2026" (from the adoption day).
+- Rule 1's own text changed on 2 Dec 2026 (Kevin): "LBR wins less against it" became the
+  exploiter condition (`ROADMAP.md` section 2.2). The paragraph follows the current text, and
+  names the exploiter condition among the conditions read once: it is a tolerance bound at 1.96
+  with a family-wise false-fail rate, not a 2.5 SE test, so the looks never applied to it.
+- The prospective clause says it in full: gates pre-registered before 3 Dec 2026 and every
+  completed experiment stand as read, and none is re-read with looks.
+- Case A only, with case B's rule (section 7), added at Kevin's request.
+- The futility option (in brackets below) is left out unless Kevin chooses it.
+
+The proposal as it stood:
 
 **Rule 1 in `docs/research/README.md`**, today:
 
@@ -258,6 +280,7 @@ example; `python tools/sequential.py --deals 30000 --chunk 1000` gives the rest)
 | `design.py`, `design.md` | The exact tables: bars for 2 to 5 looks, largest N, expected deals, futility, the proposed design, the overstatement at a stop |
 | `bootstrap.py`, `bootstrap.md` | The design on our own deals, the SE estimated at each look (about 4 minutes) |
 | `phase7_replay.py`, `phase7_replay.md` | Phase 7's chunks read look by look |
+| `compat.py`, `compat.md` | Case A beside case B (section 7): the case-B levels recomputed with `calibrate.py`'s functions, and the two stacked uncorrected (about 20 s) |
 
 `bootstrap.py` reads rows files from the variance work (`tools/variance.py`'s format); the two it
 used (125 MB and 104 MB) stay out of the repository, as the variance work's rows do;
@@ -267,3 +290,52 @@ used (125 MB and 104 MB) stay out of the repository, as the variance work's rows
 2.54) and a gate sized for 80% (largest N 1.04). Here the spending-function form is used, so the
 looks can fall on whole chunks at any fractions, and the factor is computed for our 50% sizing
 (1.011, rounded to 1.02 to cover the other cases).
+
+## 7. Case A and case B: A2 beside EVALUATION.md (Kevin's condition, 3 Dec 2026)
+
+Two kinds of looks now exist, and they answer different questions (`EVALUATION.md`, section 2):
+
+- **A2's looks are over evaluation deals**, in a gate that compares fixed files (case A: "is
+  this file better?"). The bars above control the chance that a file with no edge passes.
+- **EVALUATION.md's looks are over training runs** (case B: "is this training configuration
+  better?"): candidate runs at 1, 3 and 5, read against a bank of reference runs with a pooled
+  two-sample t, one level a look calibrated by simulation (`runs/s0/evaluation/calibrate.py`).
+
+**The rule** (rule 1, `CLAUDE.md`, ROADMAP 2.1 and 2.11, EVALUATION.md section 6): they are not
+stacked uncorrected. In a case-B comparison each run is read on a fixed number of deals, set in
+its pre-registration, with no early stop over deals; early stopping happens only across runs,
+at EVALUATION.md's calibrated levels. A2's z bars apply only to case-A gates, including the
+case-A gates that a case-B PASS leads to (EVALUATION.md, "No winner's curse"), which are gates
+on fixed files of their own. Anyone who later wants both at once calibrates the combined error
+rate by simulation first, in that comparison's pre-registration.
+
+**The check** (`compat.py`, output `compat.md`, about 20 s, numpy only):
+
+1. **The case-B levels stay as calibrated.** `calibrate.py`'s model gives each run's score a
+   training effect and an evaluation error of fixed sd: every run on a fixed number of deals.
+   Under the null the pooled t is then pivotal, so its per-look level depends only on α, the
+   looks and the bank's size, none of which A2 touches. Recomputed with `calibrate.py`'s own
+   functions: **0.0107 a look** (recorded 0.0105 and 0.0107, two Monte Carlo estimates) and
+   **0.0154 with the guard** (recorded 0.0153). Nothing in `runs/s0/evaluation/` uses
+   `tools/sequential.py`, and A2's bars appear in no case-B rule.
+2. **Stacked uncorrected, the level breaks.** EVALUATION.md's three-look procedure on the
+   blueprint arena (σ_E 0.29 a run, margin 1 bb/100), with each candidate run's arena edge read
+   at A2's four looks and its score taken where it stops, the bank on the fixed deals, against
+   the same draws with every run on the fixed deals (200,000 draws a row; a run's arena edge
+   carries the reference file's own training effect, and ρ is the share of the per-deal
+   variance common to every run):
+
+   | σ_T | ρ | False PASS, PASS rule alone: fixed deals | stacked | Full procedure: fixed | stacked | Deals a candidate run, stacked |
+   | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+   | 0.21 | 0 | 2.48% | 2.55% | 1.57% | 1.67% | 1.016 |
+   | 0.21 | 0.5 | 2.48% | 2.66% | 1.29% | 1.45% | 1.016 |
+   | 1.0 | 0 | 2.49% | 2.70% | 2.46% | 2.67% | 0.911 |
+   | 1.0 | 0.5 | 2.51% | 2.76% | 2.49% | 2.75% | 0.912 |
+
+   On fixed deals the PASS rule holds the 2.5% it was calibrated for (Monte Carlo sd 0.03
+   points). Stacked, every row is above it: a run that stops early is read where its estimate
+   is high, and a run that doesn't reads 1.02 times the deals the bank's runs read. The excess
+   is small here (up to 0.27 points), but nothing guarantees it stays small on another metric
+   or design, and at the arena's point estimate the stacked reading saves no deals at all
+   (1.016 of the fixed N: a run with no edge over the reference file rarely stops). One
+   illustration on one metric; that is why a combined design needs its own calibration.
