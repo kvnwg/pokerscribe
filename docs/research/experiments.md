@@ -6164,6 +6164,67 @@ raw files in `bench_result/`.
 - Reported, not judged. No decision follows on its own: it feeds the choice of layout for
   S1b's training.
 
+## cfr: plain pruning freezes in-support actions; importance-weighted pruning (3 Dec 2026)
+
+Manager Fred's #36 and the cfr PR he approved. $0, this container. Write-up:
+`runs/phase8b/cfr_pruning/RESULT.md`. Code: `engine/crates/cfr/src/mccfr.rs` (`Pruning`),
+`tests/pruning.rs`, `tests/parallel.rs`, `examples/pruning.rs`; README "Pruning".
+
+**The question.** The four-thread Leduc pruning check (`tests/parallel.rs`: -10,000, warm-up
+100,000, probability 0.95, linear to 400,000, 4M iterations, bound 2.5e-2) failed now and then
+(1 run in 50 above the bound). The guess was stale averages under pruned actions.
+
+**Stale averages: refuted.** One thread, deterministic, with an instrumented copy of the solver
+(bad seeds 53, 40 and 2; good seed 41). Averaging the same regret paths four other ways fixed no
+bad seed (seed 53: 2.50e-2 became 2.51e-2 to 2.89e-2).
+
+**The cause: frozen regrets of actions the equilibrium plays.** -10,000 lies inside their regret
+noise (without pruning they reach -20,800 by 4M and recover; the noise grows like sqrt(t)). Once
+below the line, an action's regret moves only in the 5% of unpruned traversals. On the bad seeds
+54% to 65% of player 0's best-response gain sits in one set (a jack facing a check-raise in
+round 1). The average folds 95% there; the best response calls or re-raises, actions skipped in
+44% to 48% of the set's visits after the warm-up (regrets at the end -3,100 to -10,400). More iterations make it worse, and Leduc's clearly dominated actions lose no
+faster than the in-support ones wander, so no threshold separates them.
+
+**The remedy: importance-weighted pruning** (`.importance_weighted()`, off by default, bit for
+bit unchanged when off). Unpruned traversals weight the regret updates that pruned ones skip by
+1 / (1 - p), once per traversal, so the expected regret update is the unpruned one. Averages are
+unchanged (also weighting them added nothing measurable). No extra traversal work.
+
+**The figures** (the committed code, `cargo run --release -p cfr --example pruning`). Leduc,
+the test's settings, one thread, seeds 1 to 200, each seed under all three:
+
+| Pruning | Mean | sd | Max | Over 2.5e-2 | Over 1.8e-2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 1.073e-2 | 0.81e-3 | 1.326e-2 | 0 | 0 |
+| Plain | 1.454e-2 | 3.91e-3 | 3.961e-2 | 6 | 23 |
+| Importance-weighted | 1.113e-2 | 1.10e-3 | 1.503e-2 | 0 | 0 |
+
+- Paired by seed: plain minus importance-weighted +3.41e-3 ± 0.28e-3; importance-weighted minus
+  none +0.40e-3 ± 0.10e-3 (the extra variance's price).
+- Plain's six seeds over the bound (53, 103, 110, 127, 144, 179) end at 1.13e-2 to 1.24e-2.
+- 4 threads, the test's run, 200 times with the option: mean 1.141e-2, max 1.550e-2, none above
+  1.8e-2. Plain, 50 times: max 2.83e-2, one above the bound.
+- The same time a run on one core for all three (8 to 9 s).
+
+**The tests**, as approved: the four-thread check uses the option with every assertion kept
+(2.5e-2, the value, the 0.95 share, pruned actions > 0); one-thread checks of the option on seeds
+53 and 110; plain pruning keeps a one-thread Leduc check on seed 1 (1.44e-2: one seed, not proof
+that -10,000 is safe), its Kuhn convergence test, and its determinism, dense and checkpoint tests;
+a test that the weight counts each traversal once (the probe, and this PR's first draft, squared
+it on a pruned action under another: a bias this test catches).
+
+**The trainer** builds the same solver with plain pruning. Lab check on the free check's two 64M
+k10 runs: at -3M pruning catches almost nothing (943 of 9.5M pairs, none preflop, 250 of 7.3e9 of
+the average weight). Projected with noise growing like sqrt(t), the turn's in-support extremes
+reach the line late in S1a's 1,024M on k10 (about -3.1M), about -0.7M on k200: a tail risk late in
+long runs, absent at lab scale. Phase 6's blueprint (plain pruning, 512M) is not re-judged.
+
+**Next:** whether S1a's paid run uses importance-weighted pruning is Kevin's decision before it.
+The $0 lab A/B for it (a threshold that fires in the lab, plain against importance-weighted on
+the same seeds, BR6 on both, and how much pruning fired) gets its own entry, written before it
+runs.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

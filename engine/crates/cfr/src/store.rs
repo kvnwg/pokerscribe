@@ -493,6 +493,56 @@ impl Regrets {
         }
     }
 
+    /// [`Regrets::update`] with each explored action's update multiplied by `weights[i]`
+    /// (importance-weighted pruning). A weight of 1 gives the bits `update` gives.
+    #[inline]
+    pub fn update_weighted(
+        &self,
+        offset: usize,
+        values: &[f64],
+        value: f64,
+        explored: &[bool],
+        weights: &[f64],
+    ) {
+        match self {
+            Regrets::F64 { cells, floor } => {
+                let cells = cells.slice(offset, values.len());
+                for (((cell, &u), &seen), &k) in cells.iter().zip(values).zip(explored).zip(weights)
+                {
+                    if !seen {
+                        continue;
+                    }
+                    let mut r = f64::from_bits(cell.load(Ordering::Relaxed)) + (u - value) * k;
+                    if let Some(floor) = *floor {
+                        if r < floor {
+                            r = floor;
+                        }
+                    }
+                    cell.store(r.to_bits(), Ordering::Relaxed);
+                }
+            }
+            Regrets::I32 {
+                cells,
+                scale,
+                floor,
+            } => {
+                let cells = cells.slice(offset, values.len());
+                for (((cell, &u), &seen), &k) in cells.iter().zip(values).zip(explored).zip(weights)
+                {
+                    if !seen {
+                        continue;
+                    }
+                    let step = ((u - value) * k * scale).round() as i64;
+                    let r = (cell.load(Ordering::Relaxed) as i64).saturating_add(step);
+                    cell.store(
+                        r.clamp(*floor as i64, i32::MAX as i64) as i32,
+                        Ordering::Relaxed,
+                    );
+                }
+            }
+        }
+    }
+
     /// Multiplies every regret below `used` by `factor`. Needs the solver to
     /// itself: no traversal may be running. A zero stays zero and is not written, so the
     /// pages of slots never used stay untouched (the dense layout); `factor` is in 0 to 1,

@@ -13,6 +13,8 @@ pub(crate) struct Frame {
     pub probs: Vec<f64>,
     pub values: Vec<f64>,
     pub explored: Vec<bool>,
+    /// Per-action weights of the regret update (importance-weighted pruning).
+    pub weights: Vec<f64>,
 }
 
 #[derive(Default)]
