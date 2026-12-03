@@ -1,0 +1,22 @@
+iterations 64000000 threshold -300000 floor -3100000 warmup 8750000
+street 0: prunable pairs 3720966 | below threshold 1204 (0.0%), of them avg >= 1% 7, avg 0.1-1% 3, at the floor 0 | in support (avg >= 1%) 2784377 | dominated (avg < 0.1%) 163606 | no average yet 707688
+  in-support regrets (bb): n 2784377 min -301253 q1e-5 -271422 q1e-4 -199621 q1e-3 -41542 q1e-2 -4261 median 0
+  in-support regret / sqrt(set's average mass): n 2784377 min -1924862 q1e-5 -1523907 q1e-4 -606806 q1e-3 -98456 q1e-2 -8341 median 0
+street 1: prunable pairs 2050904 | below threshold 4541 (0.2%), of them avg >= 1% 361, avg 0.1-1% 229, at the floor 0 | in support (avg >= 1%) 1716742 | dominated (avg < 0.1%) 121686 | no average yet 141624
+  in-support regrets (bb): n 1716742 min -859018 q1e-5 -511209 q1e-4 -320700 q1e-3 -55019 q1e-2 -4301 median 0
+  in-support regret / sqrt(set's average mass): n 1716742 min -3475953 q1e-5 -1222774 q1e-4 -389172 q1e-3 -11628 q1e-2 -445 median 0
+street 2: prunable pairs 3772044 | below threshold 14726 (0.4%), of them avg >= 1% 1221, avg 0.1-1% 1357, at the floor 0 | in support (avg >= 1%) 2927456 | dominated (avg < 0.1%) 306809 | no average yet 390557
+  in-support regrets (bb): n 2927456 min -563316 q1e-5 -434188 q1e-4 -328718 q1e-3 -163011 q1e-2 -15647 median 0
+  in-support regret / sqrt(set's average mass): n 2927456 min -3201696 q1e-5 -1989814 q1e-4 -709229 q1e-3 -34774 q1e-2 -1275 median 0
+  frozen in support: street 2 key 20802262 a1 regret -316444 avg 0.338 mass 0 regrets [13.0, -316444.0, -317002.0]
+  frozen in support: street 2 key 20802262 a2 regret -317002 avg 0.662 mass 0 regrets [13.0, -316444.0, -317002.0]
+  frozen in support: street 2 key 963673 a2 regret -330103 avg 1.000 mass 0 regrets [25.0, -314049.0, -330103.0]
+  frozen in support: street 2 key 62379908 a3 regret -304070 avg 0.016 mass 26852 regrets [-2156327.0, 1929.0, -9506.0, -304070.0]
+  frozen in support: street 1 key 29860 a1 regret -344522 avg 0.857 mass 1 regrets [5.0, -344522.0, -368039.0]
+  frozen in support: street 2 key 13886837 a2 regret -329699 avg 0.015 mass 738 regrets [170.0, -309040.0, -329699.0]
+  frozen in support: street 2 key 41611795 a2 regret -307635 avg 0.333 mass 0 regrets [18.0, -272047.0, -307635.0]
+  frozen in support: street 2 key 14005920 a2 regret -321323 avg 0.111 mass 4929 regrets [255.0, -229680.0, -321323.0, -335505.0]
+  frozen in support: street 1 key 828320 a2 regret -319410 avg 0.206 mass 2 regrets [12.0, -225326.0, -319410.0]
+  frozen in support: street 2 key 16779 a2 regret -318049 avg 0.044 mass 4 regrets [6.0, -292301.0, -318049.0]
+  frozen in support: street 2 key 41816725 a2 regret -304280 avg 0.029 mass 3698 regrets [2482.0, -262025.0, -304280.0, -336808.0, -370808.0]
+  frozen in support: street 1 key 7168847 a1 regret -311065 avg 0.074 mass 1 regrets [23.0, -311065.0, -357567.0]

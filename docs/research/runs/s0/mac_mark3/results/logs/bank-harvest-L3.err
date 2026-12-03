@@ -1,0 +1,19 @@
+200000 hands in 15 s: 13741 decisions on the turn or river; kept [174, 2443, 380, 0] (all-in-read, off-tree, limp-read, on-tree), no reference [33, 545, 24, 0], empty range 0
+       14.79 real         8.16 user         0.99 sys
+           354549760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               46529  page reclaims
+                2768  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               12788  voluntary context switches
+               10722  involuntary context switches
+        150951194039  instructions retired
+         33711003985  cycles elapsed
+           409406800  peak memory footprint

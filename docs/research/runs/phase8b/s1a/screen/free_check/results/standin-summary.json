@@ -1,0 +1,2978 @@
+{
+ "arms": {
+  "L": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.5041918102941634,
+     "se": 4.753524916648402,
+     "within_2_se_of_0": true,
+     "z": 0.5268073385970194
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2465239,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493000,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": "last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 0.6168950177377391,
+     "se": 6.653698732268296,
+     "within_2_se_of_0": true,
+     "z": 0.09271460018861344
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "lags: 95% lower bound -8.67 under -2 bb/100",
+    "maniacs: 95% lower bound -183.73 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1073.5537980740396,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1073.5537980740394,
+       "se": 132.5572167920899
+      },
+      "rows_match": true,
+      "sd": 838.3654507114452,
+      "se": 132.5572167920899,
+      "z": 8.09879555451033
+     },
+     "all_in_equity": {
+      "bb_per_100": 935.3079468105605,
+      "n": 40,
+      "report": {
+       "bb_per_100": 935.3079468105607,
+       "se": 144.51293972113737
+      },
+      "rows_match": true,
+      "sd": 913.9800817708245,
+      "se": 144.51293972113737,
+      "z": 6.472139786342997
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 12.220687018047887,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 19.638830423
+    },
+    "de": {
+     "bb_per_100": 38.616741741741734,
+     "correlation": 0.9630917630217702,
+     "n": 40,
+     "sd": 252.46585174797747,
+     "se": 39.91835614690056,
+     "z": 0.9673930860186515
+    },
+    "de_a6": {
+     "bb_per_100": -11.706218260964414,
+     "correlation": 0.9945016141482853,
+     "n": 40,
+     "sd": 89.57125179678847,
+     "se": 14.16245842751505,
+     "z": -0.8265668224819913
+    },
+    "p": 0.8333262174597669
+   },
+   "setting": {
+    "arm": "L",
+    "file": "strategy-standin.bps",
+    "post": null,
+    "read": "last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 0,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 356,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 3,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 392,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 4,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 434,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 0,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 438,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 0,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 266,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 0,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 482,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 0,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 322,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": 0.0,
+     "lags": -8.674073968508331,
+     "maniacs": -183.72681210998093,
+     "mixed": 0.0,
+     "nits": 0.0,
+     "stations": 0.0,
+     "tags": 0.0
+    },
+    "no_worse": false,
+    "p": 0.685710930780661,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 120,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 69.77417256622316,
+       "hands": 120,
+       "se": 59.16686435340752,
+       "z": 1.1792778496669605
+      },
+      "hands": 120,
+      "hands_that_differ": 3,
+      "luck_adjusted": {
+       "bb_per_100": 47.58445869957848,
+       "hands": 120,
+       "se": 37.59673813365983,
+       "z": 1.2656539120604398
+      },
+      "replayed_6": {
+       "bb_per_100": 23.06633514873864,
+       "hands": 120,
+       "se": 16.19408628430968,
+       "z": 1.4243678058630223
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 185.23963383069622,
+       "hands": 120,
+       "se": 97.48148946301883,
+       "z": 1.9002544467785327
+      },
+      "hands": 120,
+      "hands_that_differ": 4,
+      "luck_adjusted": {
+       "bb_per_100": 65.8444221735044,
+       "hands": 120,
+       "se": 37.37860651736188,
+       "z": 1.7615536882821063
+      },
+      "replayed_6": {
+       "bb_per_100": -55.57417976847309,
+       "hands": 120,
+       "se": 65.38399609260605,
+       "z": -0.8499660939928034
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 120,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 120,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 120,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "hands": 120,
+      "hands_that_differ": 0,
+      "luck_adjusted": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      },
+      "replayed_6": {
+       "bb_per_100": 0.0,
+       "hands": 120,
+       "se": 0.0,
+       "z": null
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": -4.643977802819207,
+     "hands": 840,
+     "se": 9.600368896117093,
+     "z": -0.4837290996908965
+    }
+   },
+   "verdict": "screened out"
+  },
+  "LP": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 6.227351644726886,
+     "se": 5.0620049838151475,
+     "within_2_se_of_0": true,
+     "z": 1.2302144436123088
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2276863,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493357,
+      "file": "purified-strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": "last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 6.675065781971977,
+     "se": 6.465359221803087,
+     "within_2_se_of_0": true,
+     "z": 1.0324354073725244
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -112.18 under -2 bb/100",
+    "stations: 95% lower bound -68.81 under -2 bb/100",
+    "nits: 95% lower bound -21.80 under -2 bb/100",
+    "tags: 95% lower bound -117.04 under -2 bb/100",
+    "lags: 95% lower bound -137.63 under -2 bb/100",
+    "maniacs: 95% lower bound -179.02 under -2 bb/100",
+    "fish247: 95% lower bound -252.47 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1145.9244075669044,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1145.9244075669044,
+       "se": 131.15606019973137
+      },
+      "rows_match": true,
+      "sd": 829.5037583306192,
+      "se": 131.15606019973137,
+      "z": 8.737106053824965
+     },
+     "all_in_equity": {
+      "bb_per_100": 918.3426328090591,
+      "n": 40,
+      "report": {
+       "bb_per_100": 918.3426328090593,
+       "se": 140.36268251416408
+      },
+      "rows_match": true,
+      "sd": 887.7315504716956,
+      "se": 140.36268251416405,
+      "z": 6.542640938173783
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 17.146496761138643,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 13.997028276
+    },
+    "de": {
+     "bb_per_100": 21.651427740240223,
+     "correlation": 0.6881642632145879,
+     "n": 40,
+     "sd": 721.9128689696188,
+     "se": 114.1444469065344,
+     "z": 0.1896844597089265
+    },
+    "de_a6": {
+     "bb_per_100": 60.66439123190052,
+     "correlation": 0.9115900682666458,
+     "n": 40,
+     "sd": 354.086151306481,
+     "se": 55.985936302574274,
+     "z": 1.0835648242808993
+    },
+    "p": 0.5752218004605913
+   },
+   "setting": {
+    "arm": "LP",
+    "file": "purified-strategy-standin.bps",
+    "post": "purify",
+    "read": "last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 24,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 397,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 26,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 419,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 17,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 446,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 15,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 460,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 12,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 275,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 29,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 526,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 17,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 343,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -252.47445766290684,
+     "lags": -137.62985414800403,
+     "maniacs": -179.0236588069842,
+     "mixed": -112.18257054760167,
+     "nits": -21.798642464064702,
+     "stations": -68.80586694443623,
+     "tags": -117.03940095656
+    },
+    "no_worse": false,
+    "p": 0.6850194086367003,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -101.66665016415976,
+       "hands": 120,
+       "se": 125.72945040681942,
+       "z": -0.8086144482076371
+      },
+      "hands": 120,
+      "hands_that_differ": 24,
+      "luck_adjusted": {
+       "bb_per_100": -90.5377612752709,
+       "hands": 120,
+       "se": 84.37687450892845,
+       "z": -1.073016295071353
+      },
+      "replayed_6": {
+       "bb_per_100": -108.29474839971904,
+       "hands": 120,
+       "se": 73.56107615468765,
+       "z": -1.4721746072881234
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 181.7875132824784,
+       "hands": 120,
+       "se": 86.52606500519528,
+       "z": 2.100956668624227
+      },
+      "hands": 120,
+      "hands_that_differ": 26,
+      "luck_adjusted": {
+       "bb_per_100": 85.26367612988032,
+       "hands": 120,
+       "se": 100.44899422495911,
+       "z": 0.8488255834491412
+      },
+      "replayed_6": {
+       "bb_per_100": -49.64834895441841,
+       "hands": 120,
+       "se": 44.88852305795185,
+       "z": -1.106036589582632
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": -78.86429641586405,
+       "hands": 120,
+       "se": 222.73520853733038,
+       "z": -0.3540719805088489
+      },
+      "hands": 120,
+      "hands_that_differ": 17,
+      "luck_adjusted": {
+       "bb_per_100": 50.612710084766746,
+       "hands": 120,
+       "se": 140.62454780707915,
+       "z": 0.3599137623838024
+      },
+      "replayed_6": {
+       "bb_per_100": -35.327661280312,
+       "hands": 120,
+       "se": 73.31428445238377,
+       "z": -0.4818660039334714
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -203.0119244486924,
+       "hands": 120,
+       "se": 167.18405782953604,
+       "z": -1.214301932159627
+      },
+      "hands": 120,
+      "hands_that_differ": 15,
+      "luck_adjusted": {
+       "bb_per_100": -132.97632188127972,
+       "hands": 120,
+       "se": 153.97543763411645,
+       "z": -0.8636203535090071
+      },
+      "replayed_6": {
+       "bb_per_100": 26.07066007990736,
+       "hands": 120,
+       "se": 70.53736256505563,
+       "z": 0.3696007212612004
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": -4.648234462157572,
+       "hands": 120,
+       "se": 21.523179349793395,
+       "z": -0.2159641188048824
+      },
+      "hands": 120,
+      "hands_that_differ": 12,
+      "luck_adjusted": {
+       "bb_per_100": -4.648234462157572,
+       "hands": 120,
+       "se": 21.523179349793395,
+       "z": -0.2159641188048824
+      },
+      "replayed_6": {
+       "bb_per_100": 9.13599343138915,
+       "hands": 120,
+       "se": 15.782977497680537,
+       "z": 0.5788510712083175
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 134.54431620340074,
+       "hands": 120,
+       "se": 236.70377828288548,
+       "z": 0.5684079788646482
+      },
+      "hands": 120,
+      "hands_that_differ": 29,
+      "luck_adjusted": {
+       "bb_per_100": -9.074708084705575,
+       "hands": 120,
+       "se": 203.508732443518,
+       "z": -0.0445912466543625
+      },
+      "replayed_6": {
+       "bb_per_100": 115.76443419811342,
+       "hands": 120,
+       "se": 94.16852099109677,
+       "z": 1.2293326153976492
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -126.46797648895559,
+       "hands": 120,
+       "se": 89.25857361200399,
+       "z": -1.4168720311249459
+      },
+      "hands": 120,
+      "hands_that_differ": 17,
+      "luck_adjusted": {
+       "bb_per_100": -13.12978204451113,
+       "hands": 120,
+       "se": 48.35422977855076,
+       "z": -0.2715332682299349
+      },
+      "replayed_6": {
+       "bb_per_100": -39.39771810187238,
+       "hands": 120,
+       "se": 39.61310349728961,
+       "z": -0.9945627740216828
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": -11.671055575273124,
+     "hands": 840,
+     "se": 24.224790522090828,
+     "z": -0.48178148597942144
+    }
+   },
+   "verdict": "screened out"
+  },
+  "N": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.5041918102941634,
+     "se": 4.753524916648402,
+     "within_2_se_of_0": true,
+     "z": 0.5268073385970194
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2465239,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493000,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 0.6168950177377391,
+     "se": 6.653698732268296,
+     "within_2_se_of_0": true,
+     "z": 0.09271460018861344
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -193.52 under -2 bb/100",
+    "stations: 95% lower bound -3.39 under -2 bb/100",
+    "nits: 95% lower bound -30.82 under -2 bb/100",
+    "tags: 95% lower bound -113.36 under -2 bb/100",
+    "maniacs: 95% lower bound -88.35 under -2 bb/100",
+    "fish247: 95% lower bound -3.83 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1006.3599473098086,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1006.3599473098087,
+       "se": 135.90248870714026
+      },
+      "rows_match": true,
+      "sd": 859.5228079997502,
+      "se": 135.90248870714026,
+      "z": 7.405014852071173
+     },
+     "all_in_equity": {
+      "bb_per_100": 868.1142600000001,
+      "n": 40,
+      "report": {
+       "bb_per_100": 868.1142600000003,
+       "se": 148.90646554816993
+      },
+      "rows_match": true,
+      "sd": 941.7671789152204,
+      "se": 148.90646554816993,
+      "z": 5.829929928188194
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 11.99256394596546,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 20.012401108
+    },
+    "de": {
+     "bb_per_100": -28.576945068818816,
+     "correlation": 0.9630678682940329,
+     "n": 40,
+     "sd": 255.3416272038993,
+     "se": 40.37305617089666,
+     "z": -0.7078221908159334
+    },
+    "de_a6": {
+     "bb_per_100": -78.90006902519525,
+     "correlation": 0.9440119668116457,
+     "n": 40,
+     "sd": 286.3885104079907,
+     "se": 45.28199942960441,
+     "z": -1.7424157506086637
+    },
+    "p": 0.23952784201315724
+   },
+   "setting": {
+    "arm": "N",
+    "file": "strategy-standin.bps",
+    "post": null,
+    "read": "never-all-in"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 1,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 354,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 12,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 388,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 19,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 428,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 9,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 435,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 6,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 267,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 1,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 486,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 5,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 328,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -3.830794000870712,
+     "lags": 5.61540739217557,
+     "maniacs": -88.35158351469342,
+     "mixed": -193.52486821224178,
+     "nits": -30.815999312004394,
+     "stations": -3.389333333333336,
+     "tags": -113.35730659943249
+    },
+    "no_worse": false,
+    "p": 0.23330676227909986,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": 3.0131407569389412,
+       "hands": 120,
+       "se": 3.013140756938941,
+       "z": 1.0000000000000002
+      },
+      "hands": 120,
+      "hands_that_differ": 1,
+      "luck_adjusted": {
+       "bb_per_100": 3.0131407569389412,
+       "hands": 120,
+       "se": 3.013140756938941,
+       "z": 1.0000000000000002
+      },
+      "replayed_6": {
+       "bb_per_100": 3.9904104175736594,
+       "hands": 120,
+       "se": 3.990410417573659,
+       "z": 1.0000000000000002
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": -49.32723920343349,
+       "hands": 120,
+       "se": 104.16275334847693,
+       "z": -0.4735592869594087
+      },
+      "hands": 120,
+      "hands_that_differ": 12,
+      "luck_adjusted": {
+       "bb_per_100": -38.116027992222286,
+       "hands": 120,
+       "se": 94.32998187989827,
+       "z": -0.4040711895900917
+      },
+      "replayed_6": {
+       "bb_per_100": 87.09686131391253,
+       "hands": 120,
+       "se": 41.572170368233145,
+       "z": 2.0950761180481092
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 383.3325101563331,
+       "hands": 120,
+       "se": 353.17754516347094,
+       "z": 1.0853818862660272
+      },
+      "hands": 120,
+      "hands_that_differ": 19,
+      "luck_adjusted": {
+       "bb_per_100": 384.77578912905784,
+       "hands": 120,
+       "se": 223.1431957785445,
+       "z": 1.7243447096227995
+      },
+      "replayed_6": {
+       "bb_per_100": 45.44941797598581,
+       "hands": 120,
+       "se": 68.26581708708125,
+       "z": 0.6657712441646985
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -147.97254802528101,
+       "hands": 120,
+       "se": 148.93947112890638,
+       "z": -0.9935079459038196
+      },
+      "hands": 120,
+      "hands_that_differ": 9,
+      "luck_adjusted": {
+       "bb_per_100": -55.64871982410284,
+       "hands": 120,
+       "se": 117.35351725287892,
+       "z": -0.4741972897513446
+      },
+      "replayed_6": {
+       "bb_per_100": -3.2632996088873893,
+       "hands": 120,
+       "se": 97.07222887926244,
+       "z": -0.033617231689881684
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 24.752584320287983,
+       "hands": 120,
+       "se": 13.452528018579102,
+       "z": 1.8399950021365894
+      },
+      "hands": 120,
+      "hands_that_differ": 6,
+      "luck_adjusted": {
+       "bb_per_100": 24.752584320287983,
+       "hands": 120,
+       "se": 13.452528018579102,
+       "z": 1.8399950021365894
+      },
+      "replayed_6": {
+       "bb_per_100": -3.5696561698048286,
+       "hands": 120,
+       "se": 13.901195480714064,
+       "z": -0.25678771115457083
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 45.30000000000001,
+       "hands": 120,
+       "se": 45.30000000000002,
+       "z": 0.9999999999999999
+      },
+      "hands": 120,
+      "hands_that_differ": 1,
+      "luck_adjusted": {
+       "bb_per_100": 45.30000000000001,
+       "hands": 120,
+       "se": 45.30000000000002,
+       "z": 0.9999999999999999
+      },
+      "replayed_6": {
+       "bb_per_100": 3.530555555555559,
+       "hands": 120,
+       "se": 3.530555555555559,
+       "z": 1.0
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -3.783353137245117,
+       "hands": 120,
+       "se": 20.753326677492698,
+       "z": -0.1823010448415589
+      },
+      "hands": 120,
+      "hands_that_differ": 5,
+      "luck_adjusted": {
+       "bb_per_100": -3.783353137245117,
+       "hands": 120,
+       "se": 20.753326677492698,
+       "z": -0.1823010448415589
+      },
+      "replayed_6": {
+       "bb_per_100": -37.57687089731144,
+       "hands": 120,
+       "se": 38.66348760312299,
+       "z": -0.9718955331457533
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 13.665345512431983,
+     "hands": 840,
+     "se": 18.771076400259865,
+     "z": 0.7280001008489211
+    }
+   },
+   "verdict": "screened out"
+  },
+  "NL": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 2.5041918102941634,
+     "se": 4.753524916648402,
+     "within_2_se_of_0": true,
+     "z": 0.5268073385970194
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2465239,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493000,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in+last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 0.6168950177377391,
+     "se": 6.653698732268296,
+     "within_2_se_of_0": true,
+     "z": 0.09271460018861344
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -183.94 under -2 bb/100",
+    "stations: 95% lower bound -3.39 under -2 bb/100",
+    "nits: 95% lower bound -30.82 under -2 bb/100",
+    "tags: 95% lower bound -113.36 under -2 bb/100",
+    "maniacs: 95% lower bound -88.35 under -2 bb/100",
+    "fish247: 95% lower bound -3.83 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1008.2703394370832,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1008.2703394370832,
+       "se": 136.28588734940402
+      },
+      "rows_match": true,
+      "sd": 861.9476339224893,
+      "se": 136.28588734940402,
+      "z": 7.398200643123981
+     },
+     "all_in_equity": {
+      "bb_per_100": 866.8642600000001,
+      "n": 40,
+      "report": {
+       "bb_per_100": 866.8642600000003,
+       "se": 148.7457366041226
+      },
+      "rows_match": true,
+      "sd": 940.7506398170138,
+      "se": 148.7457366041226,
+      "z": 5.827825924900991
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 12.770106431293165,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 18.793891914
+    },
+    "de": {
+     "bb_per_100": -29.826945068818816,
+     "correlation": 0.9630290867992407,
+     "n": 40,
+     "sd": 255.32052867916812,
+     "se": 40.36972020122567,
+     "z": -0.7388444834431436
+    },
+    "de_a6": {
+     "bb_per_100": -76.98967689792075,
+     "correlation": 0.9438898769911506,
+     "n": 40,
+     "sd": 287.1820898063386,
+     "se": 45.40747534975269,
+     "z": -1.6955286834360428
+    },
+    "p": 0.2300007183536747
+   },
+   "setting": {
+    "arm": "NL",
+    "file": "strategy-standin.bps",
+    "post": null,
+    "read": "never-all-in+last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 1,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 354,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 13,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 390,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 19,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 428,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 9,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 435,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 6,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 267,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 1,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 486,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 5,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 328,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -3.830794000870712,
+     "lags": 7.247935073909304,
+     "maniacs": -88.35158351469342,
+     "mixed": -183.93712356810835,
+     "nits": -30.815999312004394,
+     "stations": -3.389333333333336,
+     "tags": -113.35730659943249
+    },
+    "no_worse": false,
+    "p": 0.20043425220287414,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": 3.0131407569389412,
+       "hands": 120,
+       "se": 3.013140756938941,
+       "z": 1.0000000000000002
+      },
+      "hands": 120,
+      "hands_that_differ": 1,
+      "luck_adjusted": {
+       "bb_per_100": 3.0131407569389412,
+       "hands": 120,
+       "se": 3.013140756938941,
+       "z": 1.0000000000000002
+      },
+      "replayed_6": {
+       "bb_per_100": 3.9904104175736594,
+       "hands": 120,
+       "se": 3.990410417573659,
+       "z": 1.0000000000000002
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 9.380910497988236,
+       "hands": 120,
+       "se": 58.46341781870752,
+       "z": 0.16045778450856268
+      },
+      "hands": 120,
+      "hands_that_differ": 13,
+      "luck_adjusted": {
+       "bb_per_100": -1.5975921574452423,
+       "hands": 120,
+       "se": 65.45034692731848,
+       "z": -0.024409223670263228
+      },
+      "replayed_6": {
+       "bb_per_100": 96.4265213074902,
+       "hands": 120,
+       "se": 45.4992786906025,
+       "z": 2.1192978016903443
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 383.3325101563331,
+       "hands": 120,
+       "se": 353.17754516347094,
+       "z": 1.0853818862660272
+      },
+      "hands": 120,
+      "hands_that_differ": 19,
+      "luck_adjusted": {
+       "bb_per_100": 384.77578912905784,
+       "hands": 120,
+       "se": 223.1431957785445,
+       "z": 1.7243447096227995
+      },
+      "replayed_6": {
+       "bb_per_100": 45.44941797598581,
+       "hands": 120,
+       "se": 68.26581708708125,
+       "z": 0.6657712441646985
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -147.97254802528101,
+       "hands": 120,
+       "se": 148.93947112890638,
+       "z": -0.9935079459038196
+      },
+      "hands": 120,
+      "hands_that_differ": 9,
+      "luck_adjusted": {
+       "bb_per_100": -55.64871982410284,
+       "hands": 120,
+       "se": 117.35351725287892,
+       "z": -0.4741972897513446
+      },
+      "replayed_6": {
+       "bb_per_100": 2.1255892800015013,
+       "hands": 120,
+       "se": 94.92995553474992,
+       "z": 0.02239113321003728
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 24.752584320287983,
+       "hands": 120,
+       "se": 13.452528018579102,
+       "z": 1.8399950021365894
+      },
+      "hands": 120,
+      "hands_that_differ": 6,
+      "luck_adjusted": {
+       "bb_per_100": 24.752584320287983,
+       "hands": 120,
+       "se": 13.452528018579102,
+       "z": 1.8399950021365894
+      },
+      "replayed_6": {
+       "bb_per_100": -3.5696561698048286,
+       "hands": 120,
+       "se": 13.901195480714064,
+       "z": -0.25678771115457083
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 45.30000000000001,
+       "hands": 120,
+       "se": 45.30000000000002,
+       "z": 0.9999999999999999
+      },
+      "hands": 120,
+      "hands_that_differ": 1,
+      "luck_adjusted": {
+       "bb_per_100": 45.30000000000001,
+       "hands": 120,
+       "se": 45.30000000000002,
+       "z": 0.9999999999999999
+      },
+      "replayed_6": {
+       "bb_per_100": 3.530555555555559,
+       "hands": 120,
+       "se": 3.530555555555559,
+       "z": 1.0
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -3.783353137245117,
+       "hands": 120,
+       "se": 20.753326677492698,
+       "z": -0.1823010448415589
+      },
+      "hands": 120,
+      "hands_that_differ": 5,
+      "luck_adjusted": {
+       "bb_per_100": -3.783353137245117,
+       "hands": 120,
+       "se": 20.753326677492698,
+       "z": -0.1823010448415589
+      },
+      "replayed_6": {
+       "bb_per_100": -37.57687089731144,
+       "hands": 120,
+       "se": 38.66348760312299,
+       "z": -0.9718955331457533
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 15.767995352784354,
+     "hands": 840,
+     "se": 18.769833572723808,
+     "z": 0.8400711328468194
+    }
+   },
+   "verdict": "screened out"
+  },
+  "NLP": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 6.227351644726886,
+     "se": 5.0620049838151475,
+     "within_2_se_of_0": true,
+     "z": 1.2302144436123088
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2276863,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493357,
+      "file": "purified-strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in+last-node"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 6.675065781971977,
+     "se": 6.465359221803087,
+     "within_2_se_of_0": true,
+     "z": 1.0324354073725244
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -205.93 under -2 bb/100",
+    "stations: 95% lower bound -63.35 under -2 bb/100",
+    "nits: 95% lower bound -29.82 under -2 bb/100",
+    "tags: 95% lower bound -182.92 under -2 bb/100",
+    "lags: 95% lower bound -81.75 under -2 bb/100",
+    "maniacs: 95% lower bound -136.41 under -2 bb/100",
+    "fish247: 95% lower bound -240.34 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1082.7226220344676,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1082.7226220344673,
+       "se": 121.43419808361998
+      },
+      "rows_match": true,
+      "sd": 768.0173035605866,
+      "se": 121.43419808361999,
+      "z": 8.916126092329455
+     },
+     "all_in_equity": {
+      "bb_per_100": 940.4323479166667,
+      "n": 40,
+      "report": {
+       "bb_per_100": 940.4323479166666,
+       "se": 122.38756144824167
+      },
+      "rows_match": true,
+      "sd": 774.0469029005188,
+      "se": 122.38756144824167,
+      "z": 7.6840516862032615
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 16.315363878866176,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 14.710061129
+    },
+    "de": {
+     "bb_per_100": 43.74114284784785,
+     "correlation": 0.7885889821393391,
+     "n": 40,
+     "sd": 577.2148062260285,
+     "se": 91.26567434234948,
+     "z": 0.47927266371548516
+    },
+    "de_a6": {
+     "bb_per_100": -2.537394300536404,
+     "correlation": 0.9045877711654265,
+     "n": 40,
+     "sd": 362.99365388186175,
+     "se": 57.39433612267521,
+     "z": -0.044209837972739204
+    },
+    "p": 0.6841276666530702
+   },
+   "setting": {
+    "arm": "NLP",
+    "file": "purified-strategy-standin.bps",
+    "post": "purify",
+    "read": "never-all-in+last-node"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 25,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 392,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 35,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 416,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 35,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 449,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 24,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 459,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 18,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 276,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 30,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 530,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 22,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 351,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -240.34163927596586,
+     "lags": -81.7452995048462,
+     "maniacs": -136.40816388648972,
+     "mixed": -205.9281713020384,
+     "nits": -29.81763416456131,
+     "stations": -63.350024885632706,
+     "tags": -182.9162523479822
+    },
+    "no_worse": false,
+    "p": 0.41774612987223636,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -82.77017607388751,
+       "hands": 120,
+       "se": 135.88977950227113,
+       "z": -0.6090978760658315
+      },
+      "hands": 120,
+      "hands_that_differ": 25,
+      "luck_adjusted": {
+       "bb_per_100": -71.64128718499862,
+       "hands": 120,
+       "se": 91.00581216261715,
+       "z": -0.7872166126816571
+      },
+      "replayed_6": {
+       "bb_per_100": -89.09183798214538,
+       "hands": 120,
+       "se": 77.16826596623496,
+       "z": -1.1545139296136004
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 218.19644688478778,
+       "hands": 120,
+       "se": 79.65445103471272,
+       "z": 2.739287560838247
+      },
+      "hands": 120,
+      "hands_that_differ": 35,
+      "luck_adjusted": {
+       "bb_per_100": 121.6726097321897,
+       "hands": 120,
+       "se": 92.77119577985387,
+       "z": 1.3115343475890826
+      },
+      "replayed_6": {
+       "bb_per_100": 32.91223819194958,
+       "hands": 120,
+       "se": 58.498743722855,
+       "z": 0.5626144443011522
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 147.8123626153427,
+       "hands": 120,
+       "se": 434.171526803374,
+       "z": 0.3404469282074396
+      },
+      "hands": 120,
+      "hands_that_differ": 35,
+      "luck_adjusted": {
+       "bb_per_100": 368.8413536339953,
+       "hands": 120,
+       "se": 250.58417495059058,
+       "z": 1.4719259654234842
+      },
+      "replayed_6": {
+       "bb_per_100": 46.47380315357621,
+       "hands": 120,
+       "se": 93.30712604084998,
+       "z": 0.49807346046892415
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -350.9844724739734,
+       "hands": 120,
+       "se": 228.01312819566317,
+       "z": -1.5393169474557
+      },
+      "hands": 120,
+      "hands_that_differ": 24,
+      "luck_adjusted": {
+       "bb_per_100": -188.62504170538259,
+       "hands": 120,
+       "se": 193.2187133941916,
+       "z": -0.9762255342243309
+      },
+      "replayed_6": {
+       "bb_per_100": -5.015917063220822,
+       "hands": 120,
+       "se": 102.50625216266204,
+       "z": -0.04893279148730669
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 20.10434985813041,
+       "hands": 120,
+       "se": 28.05364826704573,
+       "z": 0.7166394069945882
+      },
+      "hands": 120,
+      "hands_that_differ": 18,
+      "luck_adjusted": {
+       "bb_per_100": 20.10434985813041,
+       "hands": 120,
+       "se": 28.05364826704573,
+       "z": 0.7166394069945882
+      },
+      "replayed_6": {
+       "bb_per_100": 5.566337261584319,
+       "hands": 120,
+       "se": 18.05304664599267,
+       "z": 0.3083322926449043
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 179.84431620340075,
+       "hands": 120,
+       "se": 237.0767754313546,
+       "z": 0.7585910339643308
+      },
+      "hands": 120,
+      "hands_that_differ": 30,
+      "luck_adjusted": {
+       "bb_per_100": 36.22529191529444,
+       "hands": 120,
+       "se": 205.61458838145887,
+       "z": 0.17618055314289668
+      },
+      "replayed_6": {
+       "bb_per_100": 131.6074713120855,
+       "hands": 120,
+       "se": 99.46811030495827,
+       "z": 1.3231122106229976
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -91.61799629286736,
+       "hands": 120,
+       "se": 94.82129671793747,
+       "z": -0.9662175003301328
+      },
+      "hands": 120,
+      "hands_that_differ": 22,
+      "luck_adjusted": {
+       "bb_per_100": 21.720198151577073,
+       "hands": 120,
+       "se": 54.28024413355718,
+       "z": 0.40014923474062253
+      },
+      "replayed_6": {
+       "bb_per_100": -80.14035468259895,
+       "hands": 120,
+       "se": 52.43668248233839,
+       "z": -1.5283261810010893
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 6.044534313032919,
+     "hands": 840,
+     "se": 29.107447697377822,
+     "z": 0.20766280767301518
+    }
+   },
+   "verdict": "screened out"
+  },
+  "NP": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 6.227351644726886,
+     "se": 5.0620049838151475,
+     "within_2_se_of_0": true,
+     "z": 1.2302144436123088
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2276863,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493357,
+      "file": "purified-strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": "never-all-in"
+     }
+    ],
+    "plain": {
+     "bb_per_100": 6.675065781971977,
+     "se": 6.465359221803087,
+     "within_2_se_of_0": true,
+     "z": 1.0324354073725244
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -215.17 under -2 bb/100",
+    "stations: 95% lower bound -63.35 under -2 bb/100",
+    "nits: 95% lower bound -29.82 under -2 bb/100",
+    "tags: 95% lower bound -182.92 under -2 bb/100",
+    "lags: 95% lower bound -87.29 under -2 bb/100",
+    "maniacs: 95% lower bound -136.41 under -2 bb/100",
+    "fish247: 95% lower bound -240.34 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1078.9239006347366,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1078.9239006347366,
+       "se": 120.63042763474326
+      },
+      "rows_match": true,
+      "sd": 762.9338128918139,
+      "se": 120.63042763474327,
+      "z": 8.944044398993668
+     },
+     "all_in_equity": {
+      "bb_per_100": 941.6823479166667,
+      "n": 40,
+      "report": {
+       "bb_per_100": 941.6823479166666,
+       "se": 122.5636186570911
+      },
+      "rows_match": true,
+      "sd": 775.1603864574312,
+      "se": 122.56361865709111,
+      "z": 7.683212671382595
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 15.99977358613733,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 15.000212266
+    },
+    "de": {
+     "bb_per_100": 44.99114284784785,
+     "correlation": 0.7887662344809349,
+     "n": 40,
+     "sd": 577.0607165817246,
+     "se": 91.24131063035722,
+     "z": 0.49310057623041953
+    },
+    "de_a6": {
+     "bb_per_100": -6.3361157002672215,
+     "correlation": 0.9049233506395026,
+     "n": 40,
+     "sd": 362.4597225097543,
+     "se": 57.30991416017129,
+     "z": -0.11055880632727655
+    },
+    "p": 0.6890292381315035
+   },
+   "setting": {
+    "arm": "NP",
+    "file": "purified-strategy-standin.bps",
+    "post": "purify",
+    "read": "never-all-in"
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 25,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 392,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 34,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 414,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 35,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 449,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 24,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 459,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 18,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 276,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 30,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 530,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 22,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 351,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -240.34163927596586,
+     "lags": -87.29004711532384,
+     "maniacs": -136.40816388648972,
+     "mixed": -215.1737070133217,
+     "nits": -29.81763416456131,
+     "stations": -63.350024885632706,
+     "tags": -182.9162523479822
+    },
+    "no_worse": false,
+    "p": 0.4462420417959514,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -82.77017607388751,
+       "hands": 120,
+       "se": 135.88977950227113,
+       "z": -0.6090978760658315
+      },
+      "hands": 120,
+      "hands_that_differ": 25,
+      "luck_adjusted": {
+       "bb_per_100": -71.64128718499862,
+       "hands": 120,
+       "se": 91.00581216261715,
+       "z": -0.7872166126816571
+      },
+      "replayed_6": {
+       "bb_per_100": -89.09183798214538,
+       "hands": 120,
+       "se": 77.16826596623496,
+       "z": -1.1545139296136004
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 159.488297183366,
+       "hands": 120,
+       "se": 122.74843736667968,
+       "z": 1.2993102039004811
+      },
+      "hands": 120,
+      "hands_that_differ": 34,
+      "luck_adjusted": {
+       "bb_per_100": 85.15417389741266,
+       "hands": 120,
+       "se": 100.18310988488446,
+       "z": 0.8499853318115118
+      },
+      "replayed_6": {
+       "bb_per_100": 23.58257819837189,
+       "hands": 120,
+       "se": 56.56766597637537,
+       "z": 0.41689148370061435
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": 147.8123626153427,
+       "hands": 120,
+       "se": 434.171526803374,
+       "z": 0.3404469282074396
+      },
+      "hands": 120,
+      "hands_that_differ": 35,
+      "luck_adjusted": {
+       "bb_per_100": 368.8413536339953,
+       "hands": 120,
+       "se": 250.58417495059058,
+       "z": 1.4719259654234842
+      },
+      "replayed_6": {
+       "bb_per_100": 46.47380315357621,
+       "hands": 120,
+       "se": 93.30712604084998,
+       "z": 0.49807346046892415
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -350.9844724739734,
+       "hands": 120,
+       "se": 228.01312819566317,
+       "z": -1.5393169474557
+      },
+      "hands": 120,
+      "hands_that_differ": 24,
+      "luck_adjusted": {
+       "bb_per_100": -188.62504170538259,
+       "hands": 120,
+       "se": 193.2187133941916,
+       "z": -0.9762255342243309
+      },
+      "replayed_6": {
+       "bb_per_100": -10.404805952109713,
+       "hands": 120,
+       "se": 104.47392911286326,
+       "z": -0.09959236759315708
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": 20.10434985813041,
+       "hands": 120,
+       "se": 28.05364826704573,
+       "z": 0.7166394069945882
+      },
+      "hands": 120,
+      "hands_that_differ": 18,
+      "luck_adjusted": {
+       "bb_per_100": 20.10434985813041,
+       "hands": 120,
+       "se": 28.05364826704573,
+       "z": 0.7166394069945882
+      },
+      "replayed_6": {
+       "bb_per_100": 5.566337261584319,
+       "hands": 120,
+       "se": 18.05304664599267,
+       "z": 0.3083322926449043
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 179.84431620340075,
+       "hands": 120,
+       "se": 237.0767754313546,
+       "z": 0.7585910339643308
+      },
+      "hands": 120,
+      "hands_that_differ": 30,
+      "luck_adjusted": {
+       "bb_per_100": 36.22529191529444,
+       "hands": 120,
+       "se": 205.61458838145887,
+       "z": 0.17618055314289668
+      },
+      "replayed_6": {
+       "bb_per_100": 131.6074713120855,
+       "hands": 120,
+       "se": 99.46811030495827,
+       "z": 1.3231122106229976
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -91.61799629286736,
+       "hands": 120,
+       "se": 94.82129671793747,
+       "z": -0.9662175003301328
+      },
+      "hands": 120,
+      "hands_that_differ": 22,
+      "luck_adjusted": {
+       "bb_per_100": 21.720198151577073,
+       "hands": 120,
+       "se": 54.28024413355718,
+       "z": 0.40014923474062253
+      },
+      "replayed_6": {
+       "bb_per_100": -80.14035468259895,
+       "hands": 120,
+       "se": 52.43668248233839,
+       "z": -1.5283261810010893
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": 3.9418844726805506,
+     "hands": 840,
+     "se": 29.164227133516526,
+     "z": 0.13516162984996102
+    }
+   },
+   "verdict": "screened out"
+  },
+  "P": {
+   "arena": {
+    "aivat": {
+     "bb_per_100": 6.227351644726886,
+     "se": 5.0620049838151475,
+     "within_2_se_of_0": true,
+     "z": 1.2302144436123088
+    },
+    "illegal_actions": 0,
+    "off_tree": [
+     {
+      "decisions": 2276863,
+      "file": "strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     },
+     {
+      "decisions": 493357,
+      "file": "purified-strategy-standin.bps",
+      "off_tree_share": 0.0,
+      "read": null
+     }
+    ],
+    "plain": {
+     "bb_per_100": 6.675065781971977,
+     "se": 6.465359221803087,
+     "within_2_se_of_0": true,
+     "z": 1.0324354073725244
+    }
+   },
+   "discoveries": [],
+   "flags": [
+    "mixed: 95% lower bound -112.18 under -2 bb/100",
+    "stations: 95% lower bound -68.81 under -2 bb/100",
+    "nits: 95% lower bound -21.80 under -2 bb/100",
+    "tags: 95% lower bound -117.04 under -2 bb/100",
+    "lags: 95% lower bound -129.45 under -2 bb/100",
+    "maniacs: 95% lower bound -179.02 under -2 bb/100",
+    "fish247: 95% lower bound -252.47 under -2 bb/100",
+    "tables pooled not shown no worse (x - 2.5 SE at or under -2 bb/100): a possible cost over 2 bb/100, for Kevin before S1b adopts it (safeguard 1)"
+   ],
+   "guards": {
+    "arena_no_worse": false,
+    "exploiter": false,
+    "tables_no_loss": true
+   },
+   "lbr6": {
+    "against_arm": {
+     "a6": {
+      "bb_per_100": 1128.451584904265,
+      "n": 40,
+      "report": {
+       "bb_per_100": 1128.4515849042648,
+       "se": 132.07765594084043
+      },
+      "rows_match": true,
+      "sd": 835.3324415782505,
+      "se": 132.07765594084046,
+      "z": 8.543849274624582
+     },
+     "all_in_equity": {
+      "bb_per_100": 920.8426328090591,
+      "n": 40,
+      "report": {
+       "bb_per_100": 920.8426328090593,
+       "se": 140.5503775057122
+      },
+      "rows_match": true,
+      "sd": 888.918637829092,
+      "se": 140.5503775057122,
+      "z": 6.551690924996872
+     },
+     "deals": 40,
+     "hands": 240,
+     "hands_per_second": 16.775227264497005,
+     "illegal": {
+      "lbr6": 0,
+      "opponents": 0
+     },
+     "seconds": 14.306810645
+    },
+    "de": {
+     "bb_per_100": 24.151427740240223,
+     "correlation": 0.6884929544738707,
+     "n": 40,
+     "sd": 721.9341629148524,
+     "se": 114.14781377489986,
+     "z": 0.21158029174231033
+    },
+    "de_a6": {
+     "bb_per_100": 43.19156856926103,
+     "correlation": 0.915077694430611,
+     "n": 40,
+     "sd": 347.95204512179305,
+     "se": 55.01604895492731,
+     "z": 0.7850721632999553
+    },
+    "p": 0.5837827569250109
+   },
+   "setting": {
+    "arm": "P",
+    "file": "purified-strategy-standin.bps",
+    "post": "purify",
+    "read": null
+   },
+   "tables": {
+    "counts": {
+     "fish247": {
+      "differ": 24,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 76s': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with Q5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 82s': 2, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with Q6s': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with T2s': 1, 'all in 100bb deep preflop with QTs': 1, 'all in 100bb deep preflop with KJo': 2, 'all in 100bb deep preflop with A4s': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with QJo': 1}",
+      "strategy_decisions": 397,
+      "unreplayable": 0
+     },
+     "lags": {
+      "differ": 24,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with KJo': 3, 'all in 100bb deep preflop with J6s': 1, 'all in 100bb deep preflop with J4o': 1, 'all in 100bb deep preflop with A3o': 3, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 76o': 2, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K6o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with J8o': 2, 'all in 100bb deep preflop with Q5o': 1, 'all in 100bb deep preflop with 86o': 1, 'all in 100bb deep preflop with A9o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with K3o': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with 96o': 2, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with A3s': 1}",
+      "strategy_decisions": 413,
+      "unreplayable": 0
+     },
+     "maniacs": {
+      "differ": 17,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 42o': 3, 'all in 100bb deep preflop with K8o': 1, 'all in 100bb deep preflop with Q3s': 1, 'all in 100bb deep preflop with A4o': 2, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with 95o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with Q7o': 2, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 95s': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with K5o': 2, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with K7o': 1, 'all in 100bb deep preflop with 33': 1, 'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with AJo': 1}",
+      "strategy_decisions": 446,
+      "unreplayable": 0
+     },
+     "mixed": {
+      "differ": 15,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 85s': 1, 'all in 100bb deep preflop with 43o': 2, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with 64s': 1, 'all in 100bb deep preflop with 65o': 1, 'all in 100bb deep preflop with 73o': 1, 'all in 100bb deep preflop with Q4o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with 87o': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with T7o': 2, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with 33': 2, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 32s': 1, 'all in 100bb deep preflop with ATo': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with A8o': 2, 'all in 100bb deep preflop with 92o': 1}",
+      "strategy_decisions": 460,
+      "unreplayable": 0
+     },
+     "nits": {
+      "differ": 12,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with K4s': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with K2o': 1, 'all in 100bb deep preflop with A2o': 1, 'all in 100bb deep preflop with 97s': 1, 'all in 100bb deep preflop with 32o': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 92o': 2, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with J5s': 1, 'all in 100bb deep preflop with 43o': 1, 'all in 100bb deep preflop with 54s': 1, 'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 93o': 2, 'all in 100bb deep preflop with K8s': 1, 'all in 100bb deep preflop with Q6o': 1, 'all in 100bb deep preflop with ATo': 2, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with A7o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 75s': 1, 'all in 100bb deep preflop with KTs': 1, 'all in 100bb deep preflop with 96o': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with 73s': 1}",
+      "strategy_decisions": 275,
+      "unreplayable": 0
+     },
+     "stations": {
+      "differ": 29,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 65o': 2, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with 74s': 1, 'all in 100bb deep preflop with A5o': 1, 'all in 100bb deep preflop with 72o': 1, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with 98s': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J2o': 1, 'all in 100bb deep preflop with A2s': 1, 'all in 100bb deep preflop with 54o': 1, 'all in 100bb deep preflop with A4o': 1, 'all in 100bb deep preflop with 86s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with Q9o': 1, 'all in 100bb deep preflop with 63o': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with K9o': 1, 'all in 100bb deep preflop with J7o': 1, 'all in 100bb deep preflop with 83o': 1, 'all in 100bb deep preflop with 83s': 1, 'all in 100bb deep preflop with T3s': 1, 'all in 100bb deep preflop with 63s': 1, 'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with 74o': 1, 'all in 100bb deep preflop with KJs': 1, 'all in 100bb deep preflop with 82o': 1, 'all in 100bb deep preflop with 93o': 1, 'all in 100bb deep preflop with 32o': 1}",
+      "strategy_decisions": 526,
+      "unreplayable": 0
+     },
+     "tags": {
+      "differ": 17,
+      "hands": 120,
+      "problems": "{'all in 100bb deep preflop with 62o': 1, 'all in 100bb deep preflop with J8s': 1, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 97o': 1, 'all in 100bb deep preflop with T2o': 1, 'all in 100bb deep preflop with K3o': 2, 'all in 100bb deep preflop with 98o': 1, 'all in 100bb deep preflop with QJo': 2, 'all in 100bb deep preflop with T8s': 1, 'all in 100bb deep preflop with KQo': 2, 'all in 100bb deep preflop with KTo': 1, 'all in 100bb deep preflop with Q8s': 1, 'all in 100bb deep preflop with T4o': 2, 'all in 100bb deep preflop with Q8o': 1, 'all in 100bb deep preflop with A6o': 1, 'all in 100bb deep preflop with K4o': 1, 'all in 100bb deep preflop with K6s': 1, 'all in 100bb deep preflop with 92s': 1, 'all in 100bb deep preflop with JTo': 1, 'all in 100bb deep preflop with T9o': 1, 'all in 100bb deep preflop with 84o': 1, 'all in 100bb deep preflop with J8o': 1, 'all in 100bb deep preflop with KJo': 1, 'all in 100bb deep preflop with Q7o': 1, 'all in 100bb deep preflop with 42o': 1, 'all in 100bb deep preflop with J3o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 75o': 1, 'all in 100bb deep preflop with 76o': 1, 'all in 100bb deep preflop with 94o': 1, 'all in 100bb deep preflop with A3o': 1, 'all in 100bb deep preflop with ATs': 1}",
+      "strategy_decisions": 343,
+      "unreplayable": 0
+     }
+    },
+    "lower_95": {
+     "fish247": -252.47445766290684,
+     "lags": -129.45474836649856,
+     "maniacs": -179.0236588069842,
+     "mixed": -112.18257054760167,
+     "nits": -21.798642464064702,
+     "stations": -68.80586694443623,
+     "tags": -117.03940095656
+    },
+    "no_worse": false,
+    "p": 0.6816123558309188,
+    "per_table": {
+     "fish247": {
+      "difference": {
+       "bb_per_100": -101.66665016415976,
+       "hands": 120,
+       "se": 125.72945040681942,
+       "z": -0.8086144482076371
+      },
+      "hands": 120,
+      "hands_that_differ": 24,
+      "luck_adjusted": {
+       "bb_per_100": -90.5377612752709,
+       "hands": 120,
+       "se": 84.37687450892845,
+       "z": -1.073016295071353
+      },
+      "replayed_6": {
+       "bb_per_100": -108.29474839971904,
+       "hands": 120,
+       "se": 73.56107615468765,
+       "z": -1.4721746072881234
+      }
+     },
+     "lags": {
+      "difference": {
+       "bb_per_100": 134.40672004818532,
+       "hands": 120,
+       "se": 127.77392651575548,
+       "z": 1.05191038354458
+      },
+      "hands": 120,
+      "hands_that_differ": 24,
+      "luck_adjusted": {
+       "bb_per_100": 60.07259676223199,
+       "hands": 120,
+       "se": 110.64466632292873,
+       "z": 0.5429326036096801
+      },
+      "replayed_6": {
+       "bb_per_100": -47.650652480867386,
+       "hands": 120,
+       "se": 41.73678361511795,
+       "z": -1.1416944084691591
+      }
+     },
+     "maniacs": {
+      "difference": {
+       "bb_per_100": -78.86429641586405,
+       "hands": 120,
+       "se": 222.73520853733038,
+       "z": -0.3540719805088489
+      },
+      "hands": 120,
+      "hands_that_differ": 17,
+      "luck_adjusted": {
+       "bb_per_100": 50.612710084766746,
+       "hands": 120,
+       "se": 140.62454780707915,
+       "z": 0.3599137623838024
+      },
+      "replayed_6": {
+       "bb_per_100": -35.327661280312,
+       "hands": 120,
+       "se": 73.31428445238377,
+       "z": -0.4818660039334714
+      }
+     },
+     "mixed": {
+      "difference": {
+       "bb_per_100": -203.0119244486924,
+       "hands": 120,
+       "se": 167.18405782953604,
+       "z": -1.214301932159627
+      },
+      "hands": 120,
+      "hands_that_differ": 15,
+      "luck_adjusted": {
+       "bb_per_100": -132.97632188127972,
+       "hands": 120,
+       "se": 153.97543763411645,
+       "z": -0.8636203535090071
+      },
+      "replayed_6": {
+       "bb_per_100": 26.07066007990736,
+       "hands": 120,
+       "se": 70.53736256505563,
+       "z": 0.3696007212612004
+      }
+     },
+     "nits": {
+      "difference": {
+       "bb_per_100": -4.648234462157572,
+       "hands": 120,
+       "se": 21.523179349793395,
+       "z": -0.2159641188048824
+      },
+      "hands": 120,
+      "hands_that_differ": 12,
+      "luck_adjusted": {
+       "bb_per_100": -4.648234462157572,
+       "hands": 120,
+       "se": 21.523179349793395,
+       "z": -0.2159641188048824
+      },
+      "replayed_6": {
+       "bb_per_100": 9.13599343138915,
+       "hands": 120,
+       "se": 15.782977497680537,
+       "z": 0.5788510712083175
+      }
+     },
+     "stations": {
+      "difference": {
+       "bb_per_100": 134.54431620340074,
+       "hands": 120,
+       "se": 236.70377828288548,
+       "z": 0.5684079788646482
+      },
+      "hands": 120,
+      "hands_that_differ": 29,
+      "luck_adjusted": {
+       "bb_per_100": -9.074708084705575,
+       "hands": 120,
+       "se": 203.508732443518,
+       "z": -0.0445912466543625
+      },
+      "replayed_6": {
+       "bb_per_100": 115.76443419811342,
+       "hands": 120,
+       "se": 94.16852099109677,
+       "z": 1.2293326153976492
+      }
+     },
+     "tags": {
+      "difference": {
+       "bb_per_100": -126.46797648895559,
+       "hands": 120,
+       "se": 89.25857361200399,
+       "z": -1.4168720311249459
+      },
+      "hands": 120,
+      "hands_that_differ": 17,
+      "luck_adjusted": {
+       "bb_per_100": -13.12978204451113,
+       "hands": 120,
+       "se": 48.35422977855076,
+       "z": -0.2715332682299349
+      },
+      "replayed_6": {
+       "bb_per_100": -39.39771810187238,
+       "hands": 120,
+       "se": 39.61310349728961,
+       "z": -0.9945627740216828
+      }
+     }
+    },
+    "pooled": {
+     "bb_per_100": -11.385670364765838,
+     "hands": 840,
+     "se": 24.111339929499444,
+     "z": -0.4722122618675306
+    }
+   },
+   "verdict": "screened out"
+  }
+ },
+ "base": {
+  "bytes": 5881958724,
+  "file": "strategy-standin.bps",
+  "lbr6": {
+   "a6": {
+    "bb_per_100": 1085.260016335004,
+    "n": 40,
+    "report": {
+     "bb_per_100": 1085.260016335004,
+     "se": 134.63507318928248
+    },
+    "rows_match": true,
+    "sd": 851.5069684432056,
+    "se": 134.6350731892825,
+    "z": 8.060752600544468
+   },
+   "all_in_equity": {
+    "bb_per_100": 896.6912050688188,
+    "n": 40,
+    "report": {
+     "bb_per_100": 896.691205068819,
+     "se": 148.14254817870955
+    },
+    "rows_match": true,
+    "sd": 936.9357412519021,
+    "se": 148.14254817870955,
+    "z": 6.052894432375423
+   },
+   "deals": 40,
+   "hands": 240,
+   "hands_per_second": 12.328116704516216,
+   "illegal": {
+    "lbr6": 0,
+    "opponents": 0
+   },
+   "seconds": 19.467693708
+  },
+  "sha256": "dd905c2aa2eb87b277ef66c5afe16af42f657805952bc9329d8bbf6305c7b9ac"
+ },
+ "benjamini_hochberg": {
+  "L:lbr6": {
+   "bar": 0.1,
+   "discovery": false,
+   "p": 0.8333262174597669,
+   "rank": 14
+  },
+  "L:tables": {
+   "bar": 0.08571428571428573,
+   "discovery": false,
+   "p": 0.685710930780661,
+   "rank": 12
+  },
+  "LP:lbr6": {
+   "bar": 0.05,
+   "discovery": false,
+   "p": 0.5752218004605913,
+   "rank": 7
+  },
+  "LP:tables": {
+   "bar": 0.07857142857142858,
+   "discovery": false,
+   "p": 0.6850194086367003,
+   "rank": 11
+  },
+  "N:lbr6": {
+   "bar": 0.028571428571428574,
+   "discovery": false,
+   "p": 0.23952784201315724,
+   "rank": 4
+  },
+  "N:tables": {
+   "bar": 0.021428571428571432,
+   "discovery": false,
+   "p": 0.23330676227909986,
+   "rank": 3
+  },
+  "NL:lbr6": {
+   "bar": 0.014285714285714287,
+   "discovery": false,
+   "p": 0.2300007183536747,
+   "rank": 2
+  },
+  "NL:tables": {
+   "bar": 0.0071428571428571435,
+   "discovery": false,
+   "p": 0.20043425220287414,
+   "rank": 1
+  },
+  "NLP:lbr6": {
+   "bar": 0.07142857142857142,
+   "discovery": false,
+   "p": 0.6841276666530702,
+   "rank": 10
+  },
+  "NLP:tables": {
+   "bar": 0.03571428571428571,
+   "discovery": false,
+   "p": 0.41774612987223636,
+   "rank": 5
+  },
+  "NP:lbr6": {
+   "bar": 0.09285714285714286,
+   "discovery": false,
+   "p": 0.6890292381315035,
+   "rank": 13
+  },
+  "NP:tables": {
+   "bar": 0.042857142857142864,
+   "discovery": false,
+   "p": 0.4462420417959514,
+   "rank": 6
+  },
+  "P:lbr6": {
+   "bar": 0.05714285714285715,
+   "discovery": false,
+   "p": 0.5837827569250109,
+   "rank": 8
+  },
+  "P:tables": {
+   "bar": 0.0642857142857143,
+   "discovery": false,
+   "p": 0.6816123558309188,
+   "rank": 9
+  }
+ },
+ "bindings": {
+  "bytes": 2919600,
+  "cargo_version": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "sha256": "b3f390829e9e3d4c4f519f1ffeb7458b0fa74ad1bd917d8eccaa3e12a50efd74"
+ },
+ "complete": true,
+ "config": {
+  "arena": {
+   "deals": 20000,
+   "seed": 1301221,
+   "threads": 4
+  },
+  "latency": {
+   "bots": [
+    "tag",
+    "tag-loose",
+    "mixed",
+    "mixed-loose",
+    "random"
+   ],
+   "deadline_ms": 10000,
+   "deals": 200,
+   "seed": 1301231
+  },
+  "lbr6": {
+   "deals": 40,
+   "seed": 1301211,
+   "settings": "wide-t",
+   "threads": 4
+  },
+  "tables": {
+   "first_seed": 1301201,
+   "hands": 120,
+   "jobs": 4,
+   "names": [
+    "mixed",
+    "stations",
+    "nits",
+    "tags",
+    "lags",
+    "maniacs",
+    "fish247"
+   ]
+  }
+ },
+ "decides": "A screen, never a promotion (ROADMAP 4.1, the gates table's row \"S1a, play-time fixes\"): survivors go into S1b's combination, which S1b's gate and leave-one-out judge. Mark 3 is never promoted with them, and the development tables never choose them.",
+ "fix_effects": {
+  "L": {
+   "N": {
+    "bb_per_100": 2.102649840352368,
+    "hands": 840,
+    "se": 1.534363367011836,
+    "z": 1.3703728110032156
+   },
+   "NP": {
+    "bb_per_100": 2.102649840352368,
+    "hands": 840,
+    "se": 1.534363367011836,
+    "z": 1.3703728110032156
+   },
+   "P": {
+    "bb_per_100": -0.2853852105072881,
+    "hands": 840,
+    "se": 2.103797058967021,
+    "z": -0.1356524429440044
+   },
+   "alone": {
+    "bb_per_100": -4.643977802819207,
+    "hands": 840,
+    "se": 9.600368896117093,
+    "z": -0.4837290996908965
+   }
+  },
+  "N": {
+   "L": {
+    "bb_per_100": 20.41197315560356,
+    "hands": 840,
+    "se": 19.451305855042566,
+    "z": 1.0493883191041362
+   },
+   "LP": {
+    "bb_per_100": 17.715589888306045,
+    "hands": 840,
+    "se": 17.8955887603875,
+    "z": 0.9899417183479379
+   },
+   "P": {
+    "bb_per_100": 15.327554837446389,
+    "hands": 840,
+    "se": 17.878421942650217,
+    "z": 0.8573214619620003
+   },
+   "alone": {
+    "bb_per_100": 13.665345512431983,
+    "hands": 840,
+    "se": 18.771076400259865,
+    "z": 0.7280001008489211
+   }
+  },
+  "P": {
+   "L": {
+    "bb_per_100": -7.027077772453919,
+    "hands": 840,
+    "se": 25.950161721976443,
+    "z": -0.27079129015611836
+   },
+   "N": {
+    "bb_per_100": -9.723461039751434,
+    "hands": 840,
+    "se": 24.995944569615034,
+    "z": -0.38900154433736556
+   },
+   "NL": {
+    "bb_per_100": -9.723461039751434,
+    "hands": 840,
+    "se": 24.995944569615034,
+    "z": -0.38900154433736556
+   },
+   "alone": {
+    "bb_per_100": -11.385670364765838,
+    "hands": 840,
+    "se": 24.111339929499444,
+    "z": -0.4722122618675306
+   }
+  }
+ },
+ "format": "s1a-screen-summary/1",
+ "latency": {
+  "L": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 5247.443986,
+   "max_ms": 0.168609,
+   "median_ms": 0.0076690000000000005,
+   "n": 2202,
+   "p95_ms": 0.011766,
+   "p99_ms": 0.01891
+  },
+  "LP": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 4880.8914,
+   "max_ms": 4.4747959999999996,
+   "median_ms": 0.042709000000000004,
+   "n": 2202,
+   "p95_ms": 0.057916,
+   "p99_ms": 0.12385900000000001
+  },
+  "N": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 4678.146778,
+   "max_ms": 4.030149000000001,
+   "median_ms": 0.007817,
+   "n": 2202,
+   "p95_ms": 0.031198000000000004,
+   "p99_ms": 0.03695
+  },
+  "NL": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 4872.843329,
+   "max_ms": 3.304542,
+   "median_ms": 0.008267,
+   "n": 2202,
+   "p95_ms": 0.039213,
+   "p99_ms": 0.053454
+  },
+  "NLP": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 5250.849711,
+   "max_ms": 0.16908499999999999,
+   "median_ms": 0.007934,
+   "n": 2202,
+   "p95_ms": 0.012218000000000001,
+   "p99_ms": 0.020149
+  },
+  "NP": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 5315.491069,
+   "max_ms": 0.650483,
+   "median_ms": 0.008124000000000001,
+   "n": 2202,
+   "p95_ms": 0.01328,
+   "p99_ms": 0.025952000000000003
+  },
+  "P": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 5542.715749,
+   "max_ms": 3.4047270000000003,
+   "median_ms": 0.007652000000000001,
+   "n": 2202,
+   "p95_ms": 0.011037,
+   "p99_ms": 0.016504
+  },
+  "base": {
+   "deadline_violations": 0,
+   "fallbacks": 0,
+   "guard_ms": 9500.0,
+   "init_ms": 5112.417618,
+   "max_ms": 0.16797399999999998,
+   "median_ms": 0.0077800000000000005,
+   "n": 2202,
+   "p95_ms": 0.011744,
+   "p99_ms": 0.019233
+  }
+ },
+ "lbr6_binary": {
+  "bytes": 1787056,
+  "sha256": "6305c3faa1c21a7859d8c988aebe82d1440495509fedc40d60bba22ab52a9055"
+ },
+ "memory": {
+  "bindings": {
+   "least_available_gb": 14.978609152,
+   "peak_in_use_gb": 1.890045952
+  },
+  "bindings-check": {
+   "least_available_gb": 14.97792512,
+   "peak_in_use_gb": 1.890729984
+  },
+  "build-lbr6": {
+   "least_available_gb": 14.962069504,
+   "peak_in_use_gb": 1.9065856
+  },
+  "cargo-version": {
+   "least_available_gb": 14.97862144,
+   "peak_in_use_gb": 1.890033664
+  },
+  "tables-L-fish247": {
+   "least_available_gb": 14.04114944,
+   "peak_in_use_gb": 2.827505664
+  },
+  "tables-L-lags": {
+   "least_available_gb": 13.916553216,
+   "peak_in_use_gb": 2.952101888
+  },
+  "tables-L-maniacs": {
+   "least_available_gb": 13.994033152,
+   "peak_in_use_gb": 2.874621952
+  },
+  "tables-L-mixed": {
+   "least_available_gb": 14.04432384,
+   "peak_in_use_gb": 2.824331264
+  },
+  "tables-L-nits": {
+   "least_available_gb": 13.9584512,
+   "peak_in_use_gb": 2.910203904
+  },
+  "tables-L-stations": {
+   "least_available_gb": 13.927776256,
+   "peak_in_use_gb": 2.940878848
+  },
+  "tables-L-tags": {
+   "least_available_gb": 14.039699456,
+   "peak_in_use_gb": 2.828955648
+  },
+  "tables-LP-fish247": {
+   "least_available_gb": 14.039875584,
+   "peak_in_use_gb": 2.82877952
+  },
+  "tables-LP-lags": {
+   "least_available_gb": 13.982564352,
+   "peak_in_use_gb": 2.886090752
+  },
+  "tables-LP-maniacs": {
+   "least_available_gb": 14.028488704,
+   "peak_in_use_gb": 2.8401664
+  },
+  "tables-LP-mixed": {
+   "least_available_gb": 14.02621952,
+   "peak_in_use_gb": 2.842435584
+  },
+  "tables-LP-nits": {
+   "least_available_gb": 13.997273088,
+   "peak_in_use_gb": 2.871382016
+  },
+  "tables-LP-stations": {
+   "least_available_gb": 13.990703104,
+   "peak_in_use_gb": 2.877952
+  },
+  "tables-LP-tags": {
+   "least_available_gb": 13.794525184,
+   "peak_in_use_gb": 3.07412992
+  },
+  "tables-N-fish247": {
+   "least_available_gb": 14.047576064,
+   "peak_in_use_gb": 2.82107904
+  },
+  "tables-N-lags": {
+   "least_available_gb": 14.043426816,
+   "peak_in_use_gb": 2.825228288
+  },
+  "tables-N-maniacs": {
+   "least_available_gb": 14.039896064,
+   "peak_in_use_gb": 2.82875904
+  },
+  "tables-N-mixed": {
+   "least_available_gb": 14.05659136,
+   "peak_in_use_gb": 2.812063744
+  },
+  "tables-N-nits": {
+   "least_available_gb": 13.932703744,
+   "peak_in_use_gb": 2.93595136
+  },
+  "tables-N-stations": {
+   "least_available_gb": 14.028300288,
+   "peak_in_use_gb": 2.840354816
+  },
+  "tables-N-tags": {
+   "least_available_gb": 14.048247808,
+   "peak_in_use_gb": 2.820407296
+  },
+  "tables-NL-fish247": {
+   "least_available_gb": 14.034579456,
+   "peak_in_use_gb": 2.834075648
+  },
+  "tables-NL-lags": {
+   "least_available_gb": 14.003286016,
+   "peak_in_use_gb": 2.865369088
+  },
+  "tables-NL-maniacs": {
+   "least_available_gb": 14.051360768,
+   "peak_in_use_gb": 2.817294336
+  },
+  "tables-NL-mixed": {
+   "least_available_gb": 14.005604352,
+   "peak_in_use_gb": 2.863050752
+  },
+  "tables-NL-nits": {
+   "least_available_gb": 14.03516928,
+   "peak_in_use_gb": 2.833485824
+  },
+  "tables-NL-stations": {
+   "least_available_gb": 14.028222464,
+   "peak_in_use_gb": 2.84043264
+  },
+  "tables-NL-tags": {
+   "least_available_gb": 13.88552192,
+   "peak_in_use_gb": 2.983133184
+  },
+  "tables-NLP-fish247": {
+   "least_available_gb": 14.015451136,
+   "peak_in_use_gb": 2.853203968
+  },
+  "tables-NLP-lags": {
+   "least_available_gb": 14.020538368,
+   "peak_in_use_gb": 2.848116736
+  },
+  "tables-NLP-maniacs": {
+   "least_available_gb": 13.978492928,
+   "peak_in_use_gb": 2.890162176
+  },
+  "tables-NLP-mixed": {
+   "least_available_gb": 14.04235776,
+   "peak_in_use_gb": 2.826297344
+  },
+  "tables-NLP-nits": {
+   "least_available_gb": 14.030389248,
+   "peak_in_use_gb": 2.838265856
+  },
+  "tables-NLP-stations": {
+   "least_available_gb": 14.021914624,
+   "peak_in_use_gb": 2.84674048
+  },
+  "tables-NLP-tags": {
+   "least_available_gb": 14.028673024,
+   "peak_in_use_gb": 2.83998208
+  },
+  "tables-NP-fish247": {
+   "least_available_gb": 14.03111424,
+   "peak_in_use_gb": 2.837540864
+  },
+  "tables-NP-lags": {
+   "least_available_gb": 14.034006016,
+   "peak_in_use_gb": 2.834649088
+  },
+  "tables-NP-maniacs": {
+   "least_available_gb": 14.037999616,
+   "peak_in_use_gb": 2.830655488
+  },
+  "tables-NP-mixed": {
+   "least_available_gb": 13.797158912,
+   "peak_in_use_gb": 3.071496192
+  },
+  "tables-NP-nits": {
+   "least_available_gb": 14.01083904,
+   "peak_in_use_gb": 2.857816064
+  },
+  "tables-NP-stations": {
+   "least_available_gb": 14.031654912,
+   "peak_in_use_gb": 2.837000192
+  },
+  "tables-NP-tags": {
+   "least_available_gb": 14.03736064,
+   "peak_in_use_gb": 2.831294464
+  },
+  "tables-P-fish247": {
+   "least_available_gb": 13.985107968,
+   "peak_in_use_gb": 2.883547136
+  },
+  "tables-P-lags": {
+   "least_available_gb": 14.042427392,
+   "peak_in_use_gb": 2.826227712
+  },
+  "tables-P-maniacs": {
+   "least_available_gb": 14.033031168,
+   "peak_in_use_gb": 2.835623936
+  },
+  "tables-P-mixed": {
+   "least_available_gb": 13.926346752,
+   "peak_in_use_gb": 2.942308352
+  },
+  "tables-P-nits": {
+   "least_available_gb": 14.050676736,
+   "peak_in_use_gb": 2.817978368
+  },
+  "tables-P-stations": {
+   "least_available_gb": 14.048002048,
+   "peak_in_use_gb": 2.820653056
+  },
+  "tables-P-tags": {
+   "least_available_gb": 14.049619968,
+   "peak_in_use_gb": 2.819035136
+  }
+ },
+ "peaks_gb": {
+  "arena-L": 3.89748736,
+  "arena-LP": 4.369440768,
+  "arena-N": 3.897643008,
+  "arena-NL": 3.897552896,
+  "arena-NLP": 4.369494016,
+  "arena-NP": 4.369502208,
+  "arena-P": 4.369321984,
+  "latency-L": 0.552943616,
+  "latency-LP": 0.714559488,
+  "latency-N": 0.573300736,
+  "latency-NL": 0.573259776,
+  "latency-NLP": 0.74098688,
+  "latency-NP": 0.740978688,
+  "latency-P": 0.714719232,
+  "latency-base": 0.552996864,
+  "latency-set": 0.51216384,
+  "lbr6-L": 0.599789568,
+  "lbr6-LP": 0.75423744,
+  "lbr6-N": 0.601227264,
+  "lbr6-NL": 0.601255936,
+  "lbr6-NLP": 0.7605248,
+  "lbr6-NP": 0.760446976,
+  "lbr6-P": 0.754159616,
+  "lbr6-base": 0.599719936,
+  "post": 6.350569472
+ },
+ "post": {
+  "by_street": [
+   {
+    "changed": 5712225,
+    "mean_moved": 0.0748144316310753,
+    "street": "preflop",
+    "visited": 5742751
+   },
+   {
+    "changed": 101822488,
+    "mean_moved": 0.07764553152310762,
+    "street": "flop",
+    "visited": 102337367
+   },
+   {
+    "changed": 354510534,
+    "mean_moved": 0.07410339258721846,
+    "street": "turn",
+    "visited": 356427702
+   },
+   {
+    "changed": 743063125,
+    "mean_moved": 0.07309759197427655,
+    "street": "river",
+    "visited": 747153838
+   }
+  ],
+  "bytes": 5881958749,
+  "changed": 1205108372,
+  "how": "purify",
+  "mean_moved": 0.07378572032842105,
+  "sha256": "0e4918b43900cfc35b56aebea965f438c98d6bd48255bf3d4fce175b61914aaa",
+  "visited": 1211661658
+ },
+ "recommendation": {
+  "arm": null,
+  "passing": [],
+  "text": "No arm survives: Mark 3's play-time settings stay off, and S1b's combination has none of these fixes."
+ },
+ "rules": {
+  "exploiter": {
+   "te": 20.0,
+   "z": 1.96
+  },
+  "no_loss": {
+   "z": 1.96
+  },
+  "no_worse": {
+   "margin": 2.0,
+   "z": 2.5
+  },
+  "q": 0.1
+ },
+ "survivors": [],
+ "timing_seconds": {
+  "arena": 325.38819258600006,
+  "bindings": 0.27647043999968446,
+  "build": 0.1739383640001506,
+  "latency": 47.13183619400024,
+  "lbr6": 180.61258660500152,
+  "post": 49.7678163810001,
+  "tables": 694.7871429090019
+ }
+}

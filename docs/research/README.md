@@ -20,7 +20,7 @@ depend on any one chat.
 | `SCREEN_READING.md` | How the reader reads a poker table, step by step, with what's done and what isn't |
 | `BENCHMARKS.md` | GTO Wizard Benchmark and Slumbot API (access, terms, format, luck adjustment), checks of the Modicum, Pluribus and DeepStack claims, and cloud prices for blueprint runs |
 | `runs/` | Raw experiment scripts and logs; Phase 1's gate runs are `phase1_gate.sh` with `phase1_gate*/summary.md` |
-| `CAMERA.md` | Camera capture (phone or HDMI/UVC) into the existing reader: the four stages, the sandbox safeguards, the acceptance criteria, and which parts wait for the authorization |
+| `CAPTURE_REQUIREMENTS.md` | The one camera plan: Kevin's capture requirements R1 to R16 with their status, phone or HDMI/UVC capture into the existing reader, the datasets, statistics, acceptance criteria, stages, sandbox safeguards, and which parts wait for the authorization. `CAMERA.md` is a pointer to it |
 | `AUTHORIZATION.md` | The platform authorization record: GGPoker's scope, restrictions, status (pending verification and access) and the original correspondence |
 | `DEMO.md` | Notes for a conference demo at Web Summit Vancouver 2027 (proposal, not approved) |
 | `IDEAS.md` | Ideas not yet planned for a faster, stronger or cheaper bot, ranked by gain per dollar, with notes for Mark 7 and the variance work (1 Dec 2026; proposals only) |
@@ -33,6 +33,32 @@ depend on any one chat.
    memory or time may pass a no-worse bar instead, never a claim of strength (Kevin, 29 Nov
    2026): in paired simulation against the previous version, x - 2.5 SE > -2.0 bb/100 (x its
    edge), LBR doesn't win more against it (paired), and the result repeats on fresh seeds.
+
+   Group-sequential reading (Kevin, 3 Dec 2026; `runs/sequential/README.md`): a gate
+   pre-registered on or after 3 Dec 2026 may read any condition that passes at 2.5 SE (z ≥ 2.5;
+   z ≤ -2.5 when LBR must win less; (x + 2.0) / SE ≥ 2.5 for the no-worse bar) at up to four
+   looks instead of once. The pre-registration fixes the looks (at whole chunks, the first after
+   at least 1,000 deals) and the largest N: 1.02 times the N its sizing rule gives, rounded up to
+   whole chunks. At each look z is read on the pre-registered measure over the deals played so
+   far, with its SE from those deals alone. The condition passes at the first look where z reaches that look's bar,
+   given by Lan-DeMets O'Brien-Fleming spending of the one-sided 0.62% that z ≥ 2.5 allows (5.35,
+   3.70, 2.96 and 2.53 at four equal looks; `tools/sequential.py` for other looks), and its run
+   stops there. The pre-registration may also take the futility stop (Kevin, 3 Dec 2026): the
+   run stops and fails at the second or third look if z is below 0. It is non-binding (the bars
+   are the same with it or without it, so it never raises the chance of a false pass); it costs
+   about 0.1 point of chance of passing at the edge the gate is sized for, and a gate with no
+   edge then plays about 0.74 of the fixed N in expectation instead of 1.02. A look where the
+   measure's own check fails can't stop the run. The repeat is read
+   the same way on its own seeds. Conditions that pass by not losing or within a tolerance (the
+   exploiter condition, `ROADMAP.md` section 2.2), and BR6, are read once at the N their rule
+   gives. An edge read at an early stop is reported with its bias-adjusted (median-unbiased)
+   value beside it. It never applies to a gate already running or read: gates pre-registered
+   before 3 Dec 2026 and every completed experiment stand as read, and none is re-read with
+   looks. The looks are over evaluation deals in a gate on fixed files (case A, `ROADMAP.md`
+   section 2.11). In a comparison of training configurations (case B, `EVALUATION.md`) each run
+   is read on a fixed number of deals with no early stop over deals, and early stopping happens
+   only across runs, at `EVALUATION.md`'s calibrated levels; using both at once needs their
+   combined error rate calibrated by simulation first.
 2. Bug fixes for things that are plainly wrong (a misread, folding when checking is free) don't need
    a simulation, but get a regression test.
 3. Recorded human or Pluribus actions are observations, never labels of correct play.

@@ -1,0 +1,7 @@
+('all-in-read', 'r', 2) [16]
+('all-in-read', 'r', 3) [1]
+('all-in-read', 't', 2) [16]
+('off-tree', 'r', 2) [16]
+('off-tree', 'r', 3) [2]
+('off-tree', 't', 2) [16]
+67 candidates

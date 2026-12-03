@@ -166,7 +166,8 @@ Kevin's clarifications that bind every section:
 - **Paired**: both agents meet the same deals and, where possible, the same random draws
   (duplicate deals with seat rotation; shared randomness), and the figure is the difference deal
   by deal.
-- **Pass**: z = estimate / SE at least 2.5 (one-sided false-pass chance 0.62%).
+- **Pass**: z = estimate / SE at least 2.5 (one-sided false-pass chance 0.62%), read once; or,
+  with sequential looks (below), the bar of the look where it stops.
 - **Smallest detectable effect (MDE)**, reported with every result: the edge a test of that size
   passes with 80% chance, 3.34 x SE (2.5 + 0.84). Also reported: 2.5 x SE, the edge it passes half
   the time.
@@ -180,7 +181,19 @@ Kevin's clarifications that bind every section:
   replication itself, plus a re-read of every run on fresh deals.
 - **No second tries**: a result that misses is not run again with more hands or other seeds; a
   new test is a new pre-registration in `experiments.md`.
-- **Sequential looks**: only if Kevin adopts A2 (PR 94); until then, one look at the end.
+- **Sequential looks** (A2, adopted by Kevin 3 Dec 2026; rule 1, `runs/sequential/README.md`):
+  a case-A gate pre-registered on or after 3 Dec 2026 may read each condition judged at
+  z ≥ 2.5 (the no-worse bar's (x + 2.0) / SE too) at up to four looks fixed in advance. Its
+  largest N is 1.02 times the N of the sizing rule above, in whole chunks, and the bars come
+  from `tools/sequential.py` (5.35, 3.70, 2.96, 2.53 at equal looks); its pre-registration
+  carries the look table, and an early stop reports the bias-adjusted edge beside the edge
+  read. It may take the futility stop (Kevin, 3 Dec 2026): fail if z < 0 at looks 2 and 3,
+  non-binding, about 0.1 point of chance at the sized edge, and 0.74 of the fixed N in
+  expectation with no edge instead of 1.02. The exploiter condition (2.2), conditions that pass by not losing, and BR6 are read
+  once. Gates pre-registered before 3 Dec 2026 and every completed result stand as read. In
+  case B (2.11) each run is read on a fixed number of deals and only the looks over runs stop
+  early (`EVALUATION.md`, section 6); the two are never combined unless a simulation calibrates
+  their joint error rate first.
 - **Several gated conditions**: a candidate must pass every gated condition and every repeat.
   Each MDE is what one condition sees 80% of the time; a candidate whose true edge equals every
   MDE would pass four independent conditions and their repeats only about 17% of the time
@@ -418,6 +431,12 @@ Before each experiment (proposed numbers):
   (`EVALUATION.md`, section 7).
 - **Paired seeds** are not used: same-seed runs don't stay paired when the algorithm changes
   (Leduc, `EVALUATION.md`, section 5.4).
+- **Looks over runs, not deals.** A2's looks (2.1) are over evaluation deals in a case-A gate;
+  case B's are over training runs. In a case-B comparison each run is read on a fixed number of
+  deals, with no early stop over deals, and early stopping happens only across runs at
+  `EVALUATION.md`'s calibrated levels, which assume exactly that. A2's z bars apply to case-A
+  gates only; using both at once needs the combined error rate calibrated by simulation first
+  (`runs/sequential/README.md`, section 7).
 - **Applies to**: S1b.0's selection (4.2), leave-one-out of training-time components (2.9),
   Kevin's storage rule for changes not proved identical (section 13, item 3), and every
   projection of a lab gain to a paid run (2.10). Fixed-file promotions keep section 3's rules.
@@ -460,6 +479,15 @@ conditions keep 5 bb/100 (section 15, finding 5). Section 4 and 5 give each mile
 Every row judges fixed files (case A, 2.11), except S1b.0's comparisons and the leave-one-out of
 training-time components, which compare training configurations and follow 2.11 (proposed 3 Dec
 2026): trainings replicated against the lab bank, three outcomes.
+
+From 3 Dec 2026 (A2, adopted; 2.1 and rule 1), a case-A row judged at z ≥ 2.5, or on the
+no-worse bar, may be read at sequential looks if its pre-registration fixes them. Its "Size"
+column is then the fixed N of the sizing rule; the largest N is 1.02 times it in whole chunks,
+and the expected deals fall below the fixed N once the true edge reaches the one the row is
+sized for (0.96 of it there, 0.51 at three times it; with the futility stop 0.94 there and
+0.74 with no edge; `runs/sequential/README.md`, section 2).
+Exploiter conditions, no-loss conditions and BR6 keep one reading at their size. The case-B rows
+read each run on a fixed number of deals; their early stops are over runs.
 
 | Milestone | Condition | Board (2.7) | Rule | Size, seeds | MDE (80%) |
 | --- | --- | --- | --- | --- | --- |
@@ -1142,8 +1170,9 @@ match, rake K1, search against its blueprint under every exploiter, by players i
 | Leave-one-out (2.9): two-player search, multiway search, range floors, preflop search | $15 to $125, central $40 (about $20 on AIVAT) | 600 to 5,200 | hypothesis: each paired leave-one-out match needs a quarter to a half of the gate's deals, so the four together cost about one gate match; the pilot measures it |
 | **Search on the S1b blueprint in all** | **$55 to $490, central $180 on the plain figure; about $120 if AIVAT passes** | | |
 
-AIVAT, once it passes, about halves the matches; A2's sequential looks (PR 94, Kevin's decision)
-would cut the expected deals by 6% to 50% depending on the true edge.
+AIVAT, once it passes, about halves the matches; A2's sequential looks (adopted by Kevin 3 Dec
+2026, 2.1) cut the expected deals by 4% at the edge a gate is sized for (6% with the futility
+stop) and by about half at three times it.
 
 **Memory.** About 29 GB a hand for `six-lean` (8b), more with S1b's larger file and tables: about
 40 to 70 GB (estimate) with tables, less with rollouts or memory mapping. The 128 GB machine.
@@ -1499,6 +1528,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T26 | Spending on a series stops where the next doubling's expected gain per dollar falls below the bar (2.10) | money | the gains below the bar, by design (for example T3's 1 to 2 bb/100 of more training) | each scaling curve, recorded | listed (Kevin's rule) |
 | T27 | The first paid run chosen by cheap comparisons (lab runs, the bank's EV loss, small matches) rather than by full-scale tests of each candidate (4.2) | three or four full runs, about $100 to $300 | unknown: a candidate whose gain shows only at full scale can lose the comparison (a bigger tree is further from converged at a small equal budget) | each comparison's transfer note; the winner's full gate; the losers rerun against the new baseline before scaling (4.5) | to Kevin |
 | T28 | Sensitivity to stack depth and rake measured, not trained (Mark 3 and R0 at 50bb, 200bb and under K1, report only) | money, time | unknown away from 100bb and without rake; none at the table we train for | the consistency board and the K1 reports | listed (Kevin: training on them later) |
+| T29 | Pruning in S1b's training run: none, plain (as Pluribus and Mark 3) or importance-weighted (cfr's option, 3 Dec 2026) | at Pluribus's -3M in a run to its stop rule, about 2% of nodes (1.5% of CPU, about $1 of S1b's $56 central); higher lines much more (20 to 60% of nodes at a lab state, -300,000 to -30,000); no memory | plain: a bias that freezes actions the equilibrium plays (Leduc, 1,000 seeds: 28 above the test's bound, none and IW 0); both: the average strategy under pruned actions gets 63 to 79% of its unpruned add; IW: more variance (Leduc: +4.6% exploitability at 4M), and at a line ten times the A/B's one lab run lost on BR6 at matched compute (+4.5 ± 1.7 bb/100, z 2.6) | the pruning audit (`runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026, screening): savings from paired lab branches and Mark 3's counters; Leduc's frozen-policy test and tails; one lab run at -30,000. If a run prunes: section 7 of that report (a $0 override to switch pruning off at resume, the monitoring and the intervention criteria) | **Kevin, 3 Dec 2026: none** (route A) |
 
 ## 8. Free checks before each paid run (safeguard 2)
 
@@ -1587,7 +1617,7 @@ suggestion, waiting for Kevin; "Kevin's call" means a decision is pending with h
 | Mark 4 | **Replaced** (Kevin) | Search on the S1b blueprint |
 | Mark 7 (more sizes, longer training, value network retrained) | **Folded in** (Kevin) | More sizes: S1b. Longer training: T3 and S1b's scaling curve (2.10). The retrain: L1 |
 | A1, the release profile (PR 101) | Merged 2 Dec | Done |
-| A2, sequential gates (PR 94) | Kevin's call | Would cut the deals of every gate here (section 4.5); if adopted, section 2.1's "one look" changes |
+| A2, sequential gates (PR 94) | Adopted by Kevin 3 Dec 2026, for case-A gates pre-registered from that day | Cuts the expected deals of case-A gates (section 4.5); section 2.1's "one look" became up to four |
 | A3, faster solves: the no-worse cloud check (not run); warm starts (PR 104, merged 2 Dec, off unless given; saves at most about 12% of a re-solve's time) | The cloud check: Kevin's call. Warm starts: built, not wired into search | Efficiency candidates for search on the S1b blueprint, judged on the no-worse bar inside its bench (proposed) |
 | A4, memory-mapped files | Built | Free checks and Mark 3's measurement on Kevin's Mac; L5 |
 | A5 | Is Phase 8 Check 2 | S1a, item 6 |
@@ -1602,7 +1632,7 @@ suggestion, waiting for Kevin; "Kevin's call" means a decision is pending with h
 | Phases 7 to 10 (cloud-tool fixes from PR 46's review) | Continues | Every paid run uses `tools/cloud` |
 | C4A quota resubmission (Thursday 3 Dec) | Continues | One 64-core machine at a time limits every schedule here |
 | Reader bugs | Unchanged (`CLAUDE.md`) | |
-| Camera capture into the existing reader (Kevin, 3 Dec 2026, under `AUTHORIZATION.md`) | **New, a reader track beside the engine work.** Stages 1 and 2 (synthetic and saved camera fixtures, judged against `TableRecognizer`) and Stage 3's generic parts (site profiles, the sandbox gate) start now at $0. Stage 3's GGPoker-specific parts and Stage 4 wait for the authorization to be operative | `CAMERA.md` |
+| Camera capture into the existing reader (Kevin, 3 Dec 2026, under `AUTHORIZATION.md`) | **New, a reader track beside the engine work**, consolidated 3 Dec 2026 into one plan. Synthetic and saved camera images judged against `TableRecognizer` with one scorer, then the sandbox's generic parts, at $0. The GGPoker-specific parts (R-a to R-d) wait for the authorization to be operative | `CAPTURE_REQUIREMENTS.md` (the one camera plan; `CAMERA.md` points there) |
 
 ## 11. Conflicts with the current repository
 
@@ -1847,7 +1877,7 @@ paid run beyond the benchmark below.
     tests.
 12. **Kevin's Mac** for free checks and Mark 3's measurement ($0, hours of his machine), or the
     cloud for a few dollars.
-13. **A2** (PR 94) and **A3's no-worse cloud check**, already pending.
+13. **A3's no-worse cloud check**, already pending (A2 was adopted on 3 Dec 2026, 2.1).
 14. **Havoc**: whether to ask the authors for a license (question 15).
 15. Questions 7, 8, 11, 12, 16 and 17 of section 11.
 16. **A human test**: strength against people stays unverified unless he names an authorized
@@ -1875,6 +1905,13 @@ paid run beyond the benchmark below.
     section 6 of that file), the looks and their calibrated level, the tier counts once the bank
     has measured the training sd, and whether the full-scale transfer check (about $8 to $10)
     is wanted.
+30. **Pruning in S1b** (T29; `runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026): none,
+    plain or importance-weighted. Recommended: **none, by route A** (one paid run, the arm
+    chosen on the free evidence). At -3M pruning saves about 2% of a run to its stop rule
+    (about $1); the large savings need a higher line, where the one lab screen of
+    importance-weighted pruning lost on BR6 at matched compute. If pruning is kept: IW at -3M,
+    after the $0 resume override and the monitoring of that report's section 7.
+    **Decided (Kevin, 3 Dec 2026): no pruning in S1b.**
 
 ## 14. Sources
 
