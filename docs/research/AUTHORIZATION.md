@@ -562,3 +562,14 @@ take, see the Dependency reassessment above.
     affirming no third-party real money and characterized the email as self-contradictory. That is
     removed. The open item rests only on the deferral wording above, which Kevin agrees is
     unresolved.
+- 3 Dec 2026: a further confirmation attributed to Tyler (hub isolated from the public pool, no
+  third-party real money at stake in the hands read) relayed by Kevin as text. This is the V3
+  content, but not in either evidence form the finite list names: an authenticatable message this
+  session can run SPF/DKIM/DMARC on, or the signed-in Testing Hub / account view whose own
+  play-money / closed-table labelling corroborates it. V2 was likewise recorded as closing "once
+  authenticated... or seen in the signed-in hub". The record therefore does not flip on relayed
+  text; this is the agreed criterion applied as written, not a new requirement. Rationale: the
+  isolation / no-real-money fact is the single hinge for P3, so it needs a form this session can
+  check. What closes it, either way: a screenshot of the signed-in Testing Hub showing its
+  isolated / play-money nature, or the forwarded raw email for authentication. Status:
+  **not operative**.
