@@ -15,6 +15,17 @@ cloud steps are on hold while Phase 8's worker finds out whether the loss is the
 seat or real. The $0 builds go on; nothing specific to the 1,024M file is built until then.
 **Mark 4** is Mark 3 with this plan's search: the agent the gate below judges.
 
+**Replaced by `ROADMAP.md` section 4.5** (Kevin, 2 Dec 2026; section 10 there): six-max search
+now runs on the S1b blueprint, at the 30 s benchmark on 28 cores and the proposed 5 s gate
+budget (a fixed iteration count, question 35), with V1 (two-player search only) as the
+fallback if the bench shows multiway solves no better than the blueprint on the bank's EV loss
+or leave-one-out removes multiway search. Section 4.5 is the source of truth for the agent, its
+budgets and its gate. This plan's hard 10 s limit (2.3 and section 7, item 9) is replaced for
+research and moves to the deployment track, L5 (`ROADMAP.md` 5.10). Decision speed is reported,
+never a gate (Kevin, 3 Dec 2026; `ROADMAP.md` 2.12). The text below is the plan as approved on
+1 Dec 2026, kept as the record; its solver, measurements and cost model are still what 4.5
+builds on.
+
 **Rule 4.** Everything here runs offline, in our arena and simulator, against our own agents
 and bots. Nothing in this plan plays on a site or adds auto-play, clicks or evasion.
 
