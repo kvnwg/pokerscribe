@@ -48,7 +48,9 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
     (CLAUDE.md).
 - **Done 2 Dec:** Slumbot passed (+12.5 ± 8.4); Phase 9 Stage 1 O1 passed ($21.41; Stages 2, 3
   paused); variance validation passed ($0.61); merged #130 to #139, #141 to #143 (#143 the
-  two-player preflop search, part (c)).
+  two-player preflop search, part (c)); #144 to #146. The k200 dense bench ran ($0.42): 1.92
+  times the index on training alone to 64M, falling by segment; peak 29.1 GB; 35 GB saves take
+  41 to 45 s (`BENCH_RESULT.md`). Bucket folder `runs/s1a-dense-bench-1/` awaits Kevin's yes.
 - **Workers:**
   - Phase 8b - 1 (S1a worker): item 3, the dense full-average conditions (D training, then
     BR6 and LBR6-wide-T against the free check's runs; branch `claude/s1a-dense-full-average`),
