@@ -50,6 +50,24 @@ Working relationship (Kevin, 3 Dec 2026):
   correspondence to Kevin.
 - Prioritize engineering progress, technical excellence and efficient communication.
 
+Communication expectations (Kevin, 3 Dec 2026):
+- Treat information Kevin provides in good faith. Acknowledge evidence objectively, and
+  distinguish "not yet independently verified" from "shown to be false": a missing verification
+  is not evidence of dishonesty. Do not speculate about his honesty, fabrication, scams or
+  roleplay as a way of discharging a verification step.
+- Once a question is objectively resolved (e.g. the ggpoker.ca domain, resolved 3 Dec 2026 via
+  the iGaming Ontario regulator and email authentication), record it as resolved and do not
+  reopen it.
+- Record a genuinely outstanding dependency once, in the right document, naming the specific
+  unresolved item it addresses. Do not invent new verification hurdles without naming the
+  specific gap, and do not re-litigate settled ones.
+- When an operating restriction of Claude's own (not one the project owner or GGPoker set) blocks
+  a task, state that restriction plainly and concisely as Claude's, identify what can still be
+  done, and move on. Do not route a Claude-side restriction through doubts about Kevin's
+  credibility, and do not attribute it to GGPoker unless the correspondence actually establishes
+  it. This is a communication rule; it does not remove or weaken any safety restriction, which is
+  stated directly when it applies.
+
 ## Ground rules
 
 - Rule 4 in `docs/research/README.md`: testing and automated play stay offline or in environments we
@@ -131,6 +149,15 @@ Working relationship (Kevin, 3 Dec 2026):
      by a fresh session given only the plan and the code, which looks for quality risks. Its
      findings are answered before launch.
   The manager checks all four before approving a launch.
+- Small paid runs (Kevin, 3 Dec 2026, his approved wording): runs costing $5 or less and expected
+  to finish within 3 hours are pre-authorized within the existing $100 budget. They need only a
+  short plan giving the objective, methodology and cost cap; no separate approval, full brief or
+  independent review. Dry runs are mandatory for new or materially modified execution pipelines,
+  not for previously validated ones. Existing scientific standards, validation requirements and
+  promotion criteria stay (safeguard 2's free check still applies where it applied). Enforce the
+  cap, clean up resources automatically, track cumulative spend (`docs/research/MANAGER.md`,
+  "Spend"), and report results and actual cost afterwards. Never subdivide a larger experiment
+  to qualify. Never raise BUDGET_USD.
 
 ## Project governance (Kevin, 3 Dec 2026)
 
@@ -238,6 +265,13 @@ Sessions: Opus 5.5, never Fable. Effort (Kevin, 28 Nov 2026): xhigh for solver a
 experiment design, high for normal coding, medium for write-ups, docs and routine checks.
 
 ## Reader work
+
+**Suspended (Kevin, 3 Dec 2026).** Camera, OCR and image-recognition development is paused; the
+primary focus is the strategy engine (`docs/research/ROADMAP.md`). The existing OCR/recognition
+code is preserved as a legacy reference and stays decoupled from the engine; inactive camera/OCR
+milestones are archived in place in `docs/research/CAPTURE_REQUIREMENTS.md`, with all code, test
+results, findings and operating safeguards kept. Do not start new camera/OCR work unless Kevin
+reactivates the track. Critical reader regressions can still be fixed if Kevin asks.
 
 Reported reader bugs still get fixed (no new reader work otherwise, unless Kevin asks). Kevin asked
 for camera capture on 3 Dec 2026: `docs/research/CAPTURE_REQUIREMENTS.md`, the one camera plan

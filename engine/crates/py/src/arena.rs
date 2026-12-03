@@ -16,7 +16,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString, PyTuple};
 
 use crate::agents::{
-    blueprint_agent, pfsearch_agent, route_agent, rust_agent, search_agent, visible_state,
+    blueprint_agent, pfsearch_agent, route_agent, rust_agent, search6_agent, search_agent,
+    visible_state,
     RUST_AGENTS,
 };
 use crate::game::{history_dicts, parse_action, street_name, value_error, LegalActions};
@@ -328,6 +329,7 @@ fn agent(spec: &Bound<'_, PyAny>, failure: &Failure, ante: Chips) -> PyResult<(A
             .or_else(|| search_agent(&name, ante))
             .or_else(|| pfsearch_agent(&name, ante))
             .or_else(|| route_agent(&name, ante))
+            .or_else(|| search6_agent(&name, ante))
         {
             return made
                 .map(|agent| (agent, false))
@@ -336,7 +338,7 @@ fn agent(spec: &Bound<'_, PyAny>, failure: &Failure, ante: Chips) -> PyResult<(A
         return match rust_agent(&name) {
             Some(agent) => Ok((agent, false)),
             None => Err(PyValueError::new_err(format!(
-                "no Rust agent is called {name:?}: the names are {}, blueprint:<strategy file>, search:<strategy file> and pfsearch:<table strategy file>",
+                "no Rust agent is called {name:?}: the names are {}, blueprint:<strategy file>, search:<strategy file>, pfsearch:<table strategy file> and search6:<table strategy file>",
                 RUST_AGENTS.join(", ")
             ))),
         };

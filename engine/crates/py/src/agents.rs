@@ -11,7 +11,8 @@
 //! line to it. The blueprint is named by its strategy file: `blueprint:<file>`
 //! ([`blueprint_agent`]), and so is the search agent on top of it: `search:<file>`
 //! ([`search_agent`]); a table file with the preflop search of pots of two is
-//! `pfsearch:<file>` ([`pfsearch_agent`]).
+//! `pfsearch:<file>` ([`pfsearch_agent`]), and Mark 4's six-max searcher on a table file is
+//! `search6:<file>[?options]` ([`search6_agent`]).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -63,6 +64,9 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
         return made.ok();
     }
     if let Some(made) = route_agent(name, 0) {
+        return made.ok();
+    }
+    if let Some(made) = search6_agent(name, 0) {
         return made.ok();
     }
     Some(match name {
@@ -209,6 +213,42 @@ pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> 
             .map(|s| strategy_agent(name, s))
             .map_err(|e| format!("{name}: {e}")),
     )
+}
+
+/// The agent a name `search6:<file>[?options]` asks for: Mark 4's six-max searcher
+/// (`search::six::Search6`, Phase 8b) on that table strategy file, Mark 3 before the flop and
+/// in pots of three or more, Phase 7's search in pots of two. It needs the leaf tables of the
+/// file's two-player turn starts (`<file>.leaf`, `search leaf --strategy <file> --lanes 16`,
+/// or `leaf=<file>`). The options are `search::seat6`'s, in any order: `tables=<dir>`,
+/// `leaf=<file>`, `read=<rules>` (R0 is `read=never-all-in`), `map=1`, `iters=F/T/R`,
+/// `work=F/T/R`, `min=N`. A heads-up file is refused. Played through [`strategy_agent`], as
+/// the search agent is. `None` for any other name; an error when the name can't be read or
+/// the file, its tables or its leaf tables can't be loaded.
+pub fn search6_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(search::seat6::PREFIX)?;
+    Some(search6(name, rest).and_then(|(agent, trained)| {
+        check_ante(name, trained, ante)?;
+        Ok(strategy_agent(name, agent))
+    }))
+}
+
+/// The searcher a `search6:` name asks for (`rest`, the name after its prefix) and the ante
+/// its file was trained with; errors name `name`.
+pub(crate) fn search6(
+    name: &str,
+    rest: &str,
+) -> Result<(search::six::Search6, Chips), String> {
+    let named = search::seat6::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+    match blueprint::TableBlueprint::spec_of(&named.strategy) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Err(format!("{name}: search6: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
+    }
+    let trained = trained_ante(name, &named.strategy)?;
+    let agent = named
+        .open(None, blueprint::Load::Read)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((agent, trained))
 }
 
 /// The ante a strategy file was trained with, read from its header alone, or an error naming

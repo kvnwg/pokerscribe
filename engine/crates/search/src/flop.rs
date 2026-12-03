@@ -1223,6 +1223,8 @@ pub struct Solution {
     pub elapsed_ms: f64,
     /// The leaves' reaches at one iteration, when asked for ([`solve_with`]).
     pub harvest: Option<Harvest>,
+    /// The deadline stopped the solve before its target and its cap ([`solve_until`]).
+    pub clock_stopped: bool,
 }
 
 /// Solves to `target` (share of the pot, checked at iterations 8, 12, 16, ... as the
@@ -1254,11 +1256,34 @@ pub fn solve_with(
     play: Play,
     harvest: Option<u64>,
 ) -> Solution {
+    solve_until(
+        problem,
+        target,
+        max_iterations,
+        parallel,
+        play,
+        harvest,
+        None,
+    )
+}
+
+/// [`solve_with`] with a clock guard: no iteration starts that, by the mean so far, wouldn't
+/// leave room for one more and the last check before `deadline` (as `subgame`'s time
+/// budget). Without a deadline the solve is [`solve_with`]'s.
+pub fn solve_until(
+    problem: &Problem<'_>,
+    target: f64,
+    max_iterations: u32,
+    parallel: bool,
+    play: Play,
+    harvest: Option<u64>,
+    deadline: Option<std::time::Instant>,
+) -> Solution {
     let start = std::time::Instant::now();
     let mut s = Solver::new(problem);
     s.parallel = parallel;
     s.harvest_seed = harvest;
-    run(s, target, max_iterations, play, start)
+    run(s, target, max_iterations, play, start, deadline)
 }
 
 /// The iterations of [`solve_as`] on a solver made for it.
@@ -1268,11 +1293,16 @@ fn run(
     max_iterations: u32,
     play: Play,
     start: std::time::Instant,
+    deadline: Option<std::time::Instant>,
 ) -> Solution {
     let mut next = 8;
     let mut last;
+    let mut iterating = std::time::Duration::ZERO;
+    let mut clock_stopped = false;
     loop {
+        let t0 = std::time::Instant::now();
         s.iterate();
+        iterating += t0.elapsed();
         last = None;
         if s.iterations >= max_iterations {
             break;
@@ -1282,6 +1312,13 @@ fn run(
             let e = s.exploitability();
             last = Some(e);
             if e <= target {
+                break;
+            }
+        }
+        // Another iteration, then the last check (about one more), must still fit.
+        if let Some(d) = deadline {
+            if std::time::Instant::now() + 3 * iterating / s.iterations > d {
+                clock_stopped = true;
                 break;
             }
         }
@@ -1307,6 +1344,7 @@ fn run(
         exploitability,
         elapsed_ms: start.elapsed().as_secs_f64() * 1000.0,
         harvest: s.harvested.take(),
+        clock_stopped,
     }
 }
 
@@ -1579,7 +1617,7 @@ mod tests {
     ) -> Solution {
         let mut s = Solver::new(p).by_pair();
         s.parallel = parallel;
-        run(s, target, max, play, std::time::Instant::now())
+        run(s, target, max, play, std::time::Instant::now(), None)
     }
 
     #[test]

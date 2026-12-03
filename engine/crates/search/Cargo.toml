@@ -13,6 +13,9 @@ cfr = { path = "../cfr" }
 eval = { path = "../eval" }
 format = { path = "../format" }
 lbr = { path = "../lbr" }
+# LBR6 against search6 (`search lbr6`, src/seat6.rs) and the hidden-information test's LBR6
+# path (tests/hidden_info.rs).
+lbr6 = { path = "../lbr6" }
 # Leaf tables memory-mapped to play (src/leaf.rs, LeafTables::map_as).
 memmap2 = "0.9"
 nlhe = { path = "../nlhe", features = ["eval"] }
@@ -25,7 +28,3 @@ valuenet = { path = "../valuenet" }
 [[bin]]
 name = "search"
 path = "src/bin/search.rs"
-
-[dev-dependencies]
-# The hidden-information test's LBR6 path (tests/hidden_info.rs).
-lbr6 = { path = "../lbr6" }

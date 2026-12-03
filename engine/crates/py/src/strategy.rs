@@ -13,7 +13,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::IntoPyObjectExt;
 
-use crate::agents::{check_ante, split_options, trained_ante};
+use crate::agents::{check_ante, search6, split_options, trained_ante};
 use crate::game::State;
 
 type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
@@ -63,6 +63,9 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
             .map(|b| (Arc::new(b) as Shared, ante, None))
             .map_err(|e| format!("{name}: {e}"));
     }
+    if let Some(rest) = name.strip_prefix(search::seat6::PREFIX) {
+        return search6(name, rest).map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None));
+    }
     let chump: Shared = match name {
         "lbr-fold" => Arc::new(AlwaysFold),
         "lbr-call" => Arc::new(AlwaysCall),
@@ -73,7 +76,7 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
         "lbr-random" => Arc::new(UniformRandom::Kinds),
         _ => {
             return Err(format!(
-                "unknown strategy {name:?}: use blueprint:<file> or one of {}",
+                "unknown strategy {name:?}: use blueprint:<file>, route:<base>;<patch>, search6:<file> or one of {}",
                 CHUMPS.join(", ")
             ))
         }
@@ -87,10 +90,14 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
 /// "?tables=<dir>" for the bucket tables as in run_match, "&read=<rules>" for a table file's
 /// read rules (ROADMAP 4.1 item 2: never-all-in, last-node), and "?map=1" or "&map=1" to
 /// memory-map the file rather than read it: the same play), or one of LBR's chumps
-/// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random"), or a limp patch
+/// ("lbr-fold", "lbr-call", "lbr-jam", "lbr-call-or-raise", "lbr-random"), a limp patch
 /// beside a table blueprint, "route:<base>;<patch>[;<scope>]" (`blueprint::open_route`: the
 /// patch answers in pots where a seat other than the small blind limped, within the scope
-/// all, pre, post, one or hupost; each file with its own "?tables=" and "&read=").
+/// all, pre, post, one or hupost; each file with its own "?tables=" and "&read="), or
+/// "search6:<file>[?options]", Mark 4's six-max searcher on a table strategy file (Phase 8b;
+/// its leaf tables "<file>.leaf" must be there; the options as in run_match: tables=, leaf=,
+/// read=, map=, iters=F/T/R, work=F/T/R, min=, in any order). A search6 strategy solves a
+/// pot of two's streets as it asks them: seconds a decision after the flop.
 /// probabilities(state) gives its chances for the player to act. It sees what that player
 /// sees: the public state and the player's own cards, never the other cards in `state`.
 /// Play a blueprint at the stacks, blinds and table size it was trained for: a strategy file

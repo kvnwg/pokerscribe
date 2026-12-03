@@ -6960,6 +6960,339 @@ file's decisions as built, 0.1% to 5.1% with N and L (0 in the arena). Decision 
 0.08 ms, worst 2.9 ms, no fallbacks. Projection of the paid run: 2.8 h and $4.22 central, 5.2 h
 and $7.82 pessimistic; proposed cap $9.50 (`runs/phase8b/s1a/screen/README.md`, "Cost").
 
+## S1a: the repair screen on Mark 3, the result (3 Dec 2026)
+
+As pre-registered above, run once from Kevin's Mac with Kevin's $9.50 cap (c4a-highcpu-64 Spot):
+launched about 18:35 UTC, the job done 19:33 UTC, 76 of 76 steps, no crash, restart, preemption
+or warning, about $1.17; afterwards only the bucket is left (about $2.63 a month). Mark 3's
+sha256 checked (`0b20bc0b...17445`); the purified file `a78da712...6b3f3`. Source: the job's
+`screen-summary.md` as Kevin pasted it to Manager Fred; the 92 result files and their sha256s are
+on Kevin's Mac (`~/s1a-screen/`); the summary files go into the repo when he sends them, the
+rest stay in the bucket (the README's list). Write-up:
+`runs/phase8b/s1a/screen/README.md`, "Result".
+
+**The screen's rule recommends NP (never_all_in with purification) for S1b's combination.**
+P's pooled tables were not shown no worse (rule 3's flag, safeguard 1), so P went to Kevin.
+**Kevin's decision, 3 Dec 2026 (Option A): N and P go into S1b's combination; L is screened
+out.** His words: "Prioritize strategic robustness over marginal gains against our existing
+practice opponents." His conditions, verbatim:
+
+- Evaluate P independently through ablation.
+- Measure performance against each opponent type separately, not just the aggregate.
+- Test against all available exploiters.
+- Repeat results on fresh seeds.
+- Preserve the existing 2.5 SE promotion requirement.
+- Investigate any opponent-specific regression exceeding 2 bb/100.
+- Do not permanently promote P unless its robustness improvements justify the performance trade-off.
+
+Nothing is promoted: S1b's gate and leave-one-out judge the combination.
+
+LBR6-wide-T against Mark 3 +344.1 ± 3.5 bb/100 (A6 +345.4 ± 2.7); purification changed 94.1M of
+144.7M information sets, mean moved 0.197.
+
+| Arm | Tables, arm - Mark 3 | LBR6 De (equity) | Arena | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| N | +21.79 ± 0.74 | -13.4 ± 3.4 | +0.22 ± 0.29 | survives |
+| L | -1.25 ± 0.31 | +14.6 ± 1.4 | as N | screened out |
+| P | -0.41 ± 0.76 | -11.0 ± 2.4 | +2.49 ± 0.25 | survives, flag |
+| NL | +20.37 ± 0.78 | -8.9 ± 3.4 | as N | survives |
+| NP | +21.15 ± 1.04 | -23.8 ± 3.9 | +2.49 ± 0.25 | survives |
+| LP | -0.42 | -11.0 | as P | survives, flag |
+| NLP | as NP | as NP | as NP | survives |
+
+"As N", "as P": not in the relayed summary; the arena can't see L, so those arms play it exactly
+as N or P does (as in the free check).
+
+- N carries the table gain (+21.8 ± 0.7; Kevin's Mac +24.5 ± 2.8) and makes Mark 3 harder to
+  exploit. NP per table: mixed +17.6, stations +8.3, nits +2.4, tags +11.3, lags +31.9, maniacs
+  +78.1, fish247 -1.5 ± 1.6 (lower bound -4.6).
+- L regresses on both: tables -1.25 ± 0.31, LBR6-wide-T +14.6 ± 1.4 more against it; no
+  discovery, and it fails the no-loss guard. It passes the provisional exploiter guard (17.3,
+  under Te = 20) all the same: Te = 20 is loose against an effect this size, for Kevin when he
+  fixes Te.
+- P trades table results for robustness: De -11.0 ± 2.4 (NP -23.8 against N's -13.4), arena
+  +2.49 ± 0.25, tables -0.41 ± 0.76 alone and -0.64 ± 0.80 beside N, with lower bounds under -2
+  at five of the seven tables.
+- Off the tree in the arena 0; decision speed p50 0.009 ms, p99 0.013 ms, worst 0.509 ms, 0
+  fallbacks; memory 6.4 GB at most.
+- Against the projection (central 2.8 h, $4.22): tables 894 s, LBR6 1,188 s (about 32 hands a
+  second a thread, four times the stand-in's rate in the container).
+
+## S0: E1, the lab bank, results (3 Dec 2026)
+
+Run as pre-registered above (with its amendment). $0, this container's 4 cores, 03:14 to 13:41
+UTC for E1. Records: `runs/s0/evaluation/bank/` (`run.sh`; `analyze.py`, the pre-registered
+analysis, and its output `analysis.txt` and `analysis.json`; `posthoc.py` and `posthoc.txt`,
+added after; `results/`, every reading with its per-deal rows, the binaries' sha256 and the
+k10 tables' build log). Everything here is proposed for Kevin; no gate changes.
+
+**How it ran.**
+- R, then B1 to B5: each trained to 16M, 32M and 64M, then read on every metric. Times a run:
+  training 0.83 to 0.88 h, BR6 0.52 h, LBR6-wide-T 0.11 h a deal set, LBR6 fcpa6 0.02 h, the
+  arena 0.05 h, the seven tables 0.09 h.
+- Deviations:
+  - `analyze.py`'s arena reader read the wrong layout (the file `--out` writes is the report
+    itself). A dry run on R and B1's files caught it before the analysis ran; fixed in two
+    commits (1d1e38a, e5f2ce7), the method unchanged.
+  - Results were written outside the repository while the bank ran and copied in at each
+    member's end (`sync.sh`; files over 100 kB gzipped). R's training was stopped once, at
+    33,348,202 iterations, to do this, and resumed from its saved checkpoint.
+  - `compare.py` could not replay 6 of R's 613,434 decisions on the tables (a raise after an
+    all-in for less than a full raise); their hands are scored as the script scores them.
+
+**Results** (`analysis.txt`). σ_T by the method of moments, 95% interval by test inversion;
+I, A and D enter with their stored readings.
+
+| Metric | Runs | Scores (I, A, D; R, B1 to B5) | σ_T (95%) | Evaluation sd a run | Before (I, A, D) |
+| --- | ---: | --- | --- | ---: | --- |
+| LBR6-wide-T A6, 3,000 deals, 1,301,909 | 9 | +312.1, +340.5, +334.8; +333.1, +325.5, +338.8, +314.5, +327.9, +321.4 | **7.0** (0 to 18.0) | 7.42 | 13.0 (2.5 to 94) |
+| the same, R and B1 to B5 only | 6 | | 4.4 (0 to 19.5) | 7.38 | |
+| LBR6-wide-T all-in equity, 1,301,909 | 9 | | 2.4 (0 to 16.5) | 9.66 | 10.6 (0 to 93) |
+| LBR6-wide-T A6, fresh deals 1,300,911 | 6 | +351.4, +333.0, +327.9, +346.2, +342.4, +335.8 | 5.3 (0 to 20.5) | 6.95 | |
+| LBR6 fcpa6 A6, 40,000 deals | 8 | +37.7, +38.2; +35.9, +37.5, +35.5, +36.0, +39.7, +39.6 | **1.0** (0 to 3.0) | 1.25 | 0 (0 to 14) |
+| BR6 (256M iterations, 1M hands) | 9 | +3.89, +5.51, +4.54; +3.90, +6.18, +4.56, +4.59, +4.48, +2.34 | **0** (0 to 1.65); 1.07 (0.75 to 2.0) with all of the spread counted as training | 1.19 | 0 (0 to 5.0) |
+| Arena, each B at one seat among five R, plain | 5 contrasts | +0.38, -0.39, +0.08, +0.11, -0.11 | **0** (0 to 0.69) | 0.41 | 0.21 (0 to 4.0) |
+| the same, AIVAT | 5 | -0.10, -0.13, +0.61, +0.20, +0.19 | 0.12 (0 to 0.81) | 0.28 | |
+| Training tables, mean of the seven (`compare.py` against R, "replayed 6 times") | 5 | -1.2, -3.5, +0.5, +0.9, +1.3 | **0** (0 to 5.0) | 2.41 | not measured |
+
+- **Pooling**: the new runs' mean minus I, A and D's is -2.28 ± 6.10 on LBR6-wide-T (z -0.37)
+  and -0.30 ± 0.88 on BR6 (z -0.35). Pooled, as the amendment's rule says. Whether four-thread
+  scheduling on one seed spreads runs as much as distinct seeds do can't be told: on wide-T,
+  I, A and D alone gave σ_T 13.0 (2.5 to 94), the new runs 4.4 (0 to 19.5).
+- **The two wide-T deal sets** over R and B1 to B5 correlate -0.30. A training sd of 7 against
+  7.4 of evaluation error would give about +0.47, none about 0; with six runs the sample can't
+  separate them.
+- **Per table** (pre-registered, errors taken as independent): σ_T 0 on five tables, 1.5 on
+  stations (0 to 30.5), 1.4 on nits (0 to 8.0).
+- **Runs per arm for 80% power** (pooled t, m = n, one-sided α 0.025; `calibrate.py`'s table 3
+  with the measured values; at σ_T's point and upper 95% end):
+  - LBR6-wide-T, 3,000 deals: 6 and 16 at a 20 bb/100 margin, 3 and 7 at 33;
+  - BR6: 3 and 5 at 4.2;
+  - LBR6 fcpa6: 4 and 8 at 5;
+  - the arena: 4 and 12 at 1.
+- **The three looks** (table 4, a bank of 5) on LBR6-wide-T at σ_T 7.0 and a 20 bb/100 margin:
+  - true difference 0: PASS 2.1%, FAIL 97.0%;
+  - true +20: PASS 63.6%, FAIL 17.9%, INCONCLUSIVE 18.5%, 3.6 runs on average.
+
+**What it decides**, under the pre-registered rules:
+- **LBR6-wide-T as a primary metric of a lab case-B comparison: no, narrowly.** The rule asked
+  for at most 5 runs an arm for 80% power at a 20 bb/100 margin, at the point estimate. The
+  count is 6 at the procedure's α of 0.025 (5 at 0.05). Proposed: it stays a safety metric
+  (non-inferiority) at lab scale, as `EVALUATION.md` 7.2 proposed.
+- **E2's BR6 on the 16M files: no** (BR6's σ_T is 0; the rule was above 1).
+- The counts of `EVALUATION.md` section 7 are replaced by these (proposed).
+- Nothing is promoted or rejected.
+
+**Post hoc** (`posthoc.txt`, not pre-registered):
+- **The tables keep per-hand rows after all.** `analyze.py`'s docstring said they don't;
+  `compare.py --save` keeps every hand's luck-adjusted difference averaged over the 6 replays.
+  The five contrasts are read on the same hands, and their errors correlate +0.39 to +0.49, so
+  taking them as independent biased σ_T down. With the rows' covariance:
+  - mean of the seven tables: σ_T 0.76 (0 to 5.25), evaluation sd a run 1.81;
+  - per table, 0 except stations, 7.4 (0 to 30.5), and nits, 2.2 (0 to 8.0).
+- **R's common offset** (the mean of the five contrasts; with no training noise it is 0 up to
+  the shared evaluation error): fish247 +9.04 ± 3.60 (z +2.51), tags -3.92 ± 2.39 (z -1.64),
+  the others |z| ≤ 1.04, the mean of the seven -0.41 ± 1.79.
+  - Fish247's is one of seven, under the 2.69 that seven two-sided tests at 5% need.
+  - The five B's agree with each other there (σ_T 0, 0 to 10.0).
+  - So it suggests, without establishing, that one reference run can sit about 9 bb/100 off
+    the configuration's mean on one table, as the review warned.
+- **LBR6-wide-T on both deal sets** (6,000 deals, R and B1 to B5): σ_T 0.7 (0 to 11.5),
+  evaluation sd a run 5.07. At 6,000 deals and the pre-registered point estimate (7.0), 5 runs
+  an arm (α 0.025), against 6 at 3,000.
+  - Manager decision, 3 Dec 2026, under Kevin's guidance, after these results (Kevin can overturn
+    it):
+    - plans pre-registered from now on read LBR6-wide-T on 6,000 deals a run, at the 20 bb/100
+      margin (not 33);
+    - it is post hoc to E1, and E1's verdict above ("no, narrowly") stands as written.
+- **Deals or runs** (`EVALUATION.md` 7.3 with this bank's costs and σ_T 7.0): the cheapest
+  variance per container-hour reads about 8,800 deals a run (3,400 at σ_T's upper end).
+
+**Kept and not kept.**
+- The bank's readings are all in `results/`; future candidates read on the same deals and
+  settings can be tested against them.
+- The six 64M strategy files (321 MB each) and the 16M and 32M files are in this container only and
+  go with it. A re-read of the bank on fresh deals or a new metric would need them, or a new bank:
+  four-thread training doesn't repeat bit for bit, about 1.8 container-hours a member. Manager
+  decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn it): they are not kept. The
+  configuration can be retrained at $0, as a new bank, not these files, from:
+  - `runs/s0/evaluation/bank/specs/`;
+  - the binaries' sha256 and k10's build log, in `results/`;
+  - `run.sh`.
+- The bank trains with pruning at -3M (the cloud trainer's settings when it started); Kevin chose no
+  pruning for S1b the same day (ROADMAP section 13 item 30). At 64M on the lab, -3M prunes about
+  1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`), so by `EVALUATION.md` section 8's rule a
+  no-pruning configuration is a different one: this bank serves comparisons that keep pruning, and
+  informs a no-pruning plan only as a stated assumption. A no-pruning bank is the same cost, about
+  10 container-hours at $0. Manager decision, 3 Dec 2026, under Kevin's guidance (Kevin can overturn
+  it): it is being built separately, as E1b (PR #169).
+
+## S0: E2, the training sd against the budget, results (3 Dec 2026)
+
+Run as pre-registered (above, in the E1 and E2 entry), in the same driver after E1: 13:41 to
+15:17 UTC, $0. R and B1 to B5's 16M and 32M files read on LBR6-wide-T (1,301,909, 3,000 deals)
+and LBR6 fcpa6 (1,301,905, 20,000 deals); the 64M readings are E1's, on the same deals. BR6 not
+read (E1's rule). R is read too, as the amendment says, so K = 6 at each budget. No
+deviations. Records as E1's (`analysis.txt`, section "E2"; `posthoc.txt`, section 3). Proposed
+for Kevin; no gate changes.
+
+**Pre-registered** (σ_T by the method of moments, 95% interval by test inversion; R and B1 to
+B5. At 64M wide-T is E1's "new runs only" figure; fcpa6 is read on its first 20,000 deals, as
+at the other budgets, where E1 used 40,000):
+
+| Metric | 16M | 32M | 64M | Evaluation sd a run |
+| --- | --- | --- | --- | --- |
+| LBR6-wide-T A6, 3,000 deals | 0 (0 to 5.5) | 0 (0 to 14.5) | 4.4 (0 to 19.5) | 7.6, 7.4, 7.4 |
+| LBR6 fcpa6 A6, 20,000 deals | 0 (0 to 2.6) | 0 (0 to 3.6) | 0 (0 to 3.2) | 1.85, 1.83, 1.77 |
+
+- **The slope can't be estimated.** The rule leaves out budgets with σ_T 0: one point is left
+  on wide-T, none on fcpa6. At every budget the six runs spread no more than their evaluation
+  error explains (the sd of the six scores on wide-T: 3.9, 6.7 and 8.6; on fcpa6 1.3, 1.6 and
+  1.5).
+- **What it decides**: nothing on transfer. Whether the training sd falls with the budget
+  roughly as 1/sqrt(iterations per information set) is neither supported nor ruled out at six
+  runs; the upper ends of the intervals bound it at each budget. The lab figure can't be scaled
+  to Mark 3 by a measured budget law; E4 (paid, Kevin's call) would have to measure full-scale
+  σ_T directly.
+
+**Post hoc** (`posthoc.txt`, section 3, not pre-registered): the readings' level moves with the
+budget. Every run is read on the same deals at each budget, so the change is paired.
+
+| Metric | Mean of the six at 16M | 32M | 64M | 64M minus 16M (by run: R, B1 to B5) |
+| --- | ---: | ---: | ---: | --- |
+| LBR6-wide-T A6 | 312.3 ± 8.4 | 321.1 ± 8.5 | 326.9 ± 9.0 | **+14.6 ± 4.9**, z +2.99 (+20.9, +5.9, +28.3, +6.1, +15.3, +10.9) |
+| LBR6 fcpa6 A6 | 34.7 ± 1.4 | 36.8 ± 1.5 | 35.6 ± 1.6 | +0.9 ± 1.2, z +0.77 (-2.2, +3.9, -1.5, +0.9, +1.1, +3.3) |
+
+The standard errors count the shared deals (a run's errors at two budgets correlate +0.70 on
+wide-T, +0.44 on fcpa6, so the change is read more precisely than either level) and the runs'
+training sd in each change, estimated as σ_T is (0 for wide-T's 64M minus 16M).
+
+- **LBR6-wide-T wins more against the 64M files than against the 16M ones**, in all six runs:
+  +14.6 ± 4.9 bb/100, z +2.99. Six changes were read (three per metric), and 2.64 is the
+  two-sided 5% level for six; it is post hoc all the same. 32M sits between: +8.8 ± 3.8 from
+  16M, +5.8 ± 3.4 to 64M.
+- fcpa6 shows no trend: +2.1 ± 1.0 from 16M to 32M, then -1.2 ± 0.9.
+- It is Phase 5's finding in six-max: there LBR rose as each heads-up run converged (all ten
+  runs; "LBR rises as the strategy converges"), as Johanson et al. (2011) found for abstract
+  strategies in limit hold'em: the abstract game's equilibrium is more exploitable in the real
+  game than the strategies on the way to it. `runs/s0/lbr6.md` saw no change between a 1M and a
+  16M file on an earlier lab spec (353.5 and 339.7, SE of the difference 41.6, while BR6 fell
+  from 262 to 59); with SEs ten times smaller, E2 sees the rise. fcpa6, which plays the file's
+  own strategy before the flop and only pot and all in after it, doesn't show it here.
+- **What it means for the framework** (proposed):
+  - LBR6-wide-T is not a measure of training progress: a lower reading at a smaller budget
+    can mean "less converged", as Phase 5 said of LBR. Files or configurations at different
+    budgets can't be compared on it; the bank's rule that a different budget invalidates it
+    (`EVALUATION.md` section 8) holds a fortiori.
+  - It stays what 7.2 proposed: a safety metric on how far sizes off the menu exploit a file,
+    compared at equal budgets.
+  - A short-budget screen on wide-T would favour less trained files; with the existing rule
+    (it may FAIL only gross losses, never PASS) that is harmless, and it is now measured.
+
+**Next**: the follow-up PR with E1 and E2's data and write-up (Fred, 3 Dec 2026).
+
+## S0: E1b, the no-pruning lab bank, pre-registered (3 Dec 2026)
+
+Written and committed before any of its runs. $0, this container's 4 cores.
+
+**Why.** Kevin decided that S1b trains with no pruning (ROADMAP section 13 item 30). E1's bank
+trains with pruning at -3M, which prunes about 1.7% of nodes at 64M on the lab
+(`runs/phase8b/cfr_pruning/AUDIT.md`). By `EVALUATION.md` section 8, a no-pruning
+configuration is therefore a different one, and E1's bank can't serve S1b.0's case-B
+comparisons. Fred asked for this bank on 3 Dec 2026. #162's three items for Kevin are not
+decided here. Kevin's Mark 3 zip or a STOP output comes first if it arrives: the bank pauses
+between steps and resumes.
+
+**The runs.**
+- **Six trainings, N0 to N5**, of E1's spec (`runs/s0/evaluation/bank/specs/R.json`):
+  - `six-lean`, 100bb, k10, 64M iterations, 4 threads;
+  - compact regrets at scale 100, regret floor -3.1M, linear weighting [437,500, 17,500,000];
+  - dense layout with the full average.
+- Only two things change: `"pruning": null`, and the training seeds 1,300,921 (N0) to
+  1,300,926 (N5) (allocation `s0-eval-bank-np`). Specs: `runs/s0/evaluation/bank_np/specs/`.
+- Each run is trained to 16M, then 32M, then 64M, as in E1. The 16M and 32M files are kept but
+  not read.
+- N0 is the arena's and the tables' reference, as R was in E1.
+- **The k10 tables** are E1's own files (built here at 03:13; sha256s in `bank_np/results/`).
+- **The binaries**: main at 0107730, built here (sha256s in `bank_np/results/`).
+- **Main's trainer matches E1's bit for bit** (`bank_np/results/trainer_check.txt`). Setup:
+  - one thread, seed 1,300,939, 1M iterations of E1's spec;
+  - once with pruning off, and once with E1's pruning with its warmup lowered to 200,000 so
+    that it fires (it did: 4,832,972 nodes visited against 4,879,465).
+- Result: the checkpoints, which hold the regrets and the average, are byte for byte the same.
+  The strategy files differ only in the header's `train_seconds` and the closing checksum that
+  covers it.
+- **The training settings match the S1b worker's lab file.** I asked the S1b worker before
+  writing this whether S1b.0's lab R0 differs in any setting. Added at 21:05 UTC, just after
+  N0's training started (no setting changed):
+  - no answer had come;
+  - their branch `claude/s1b-readiness-amendment` (c8833ac) holds S1b's lab file,
+    `runs/s1b/p_lab/spec.json`;
+  - with keys sorted, it differs from `N0.json` only in the seed (1) and in having no
+    `pruning` key, which the trainer reads as `"pruning": null` (no pruning);
+  - their binaries' sha256 (`p_lab/results/binaries_sha256.txt`) are this bank's.
+
+**The readings**: E1's, on E1's deals. Driver: `bank_np/run.sh`, which is E1's driver with
+these names and binaries.
+
+| Reading | Settings | Seeds |
+| --- | --- | --- |
+| BR6 | 256M iterations, 4 threads, 1M valuation hands | 1,301,907; 1,301,908 |
+| LBR6-wide-T | 3,000 deals a seed, per-deal rows kept | 1,301,909; 1,300,911 |
+| LBR6 fcpa6 | 20,000 deals a seed, per-deal rows kept | 1,301,905; 1,301,906 |
+| Arena | each of N1 to N5 at one seat among five N0, 400,000 deals, shared randomness; plain, with AIVAT beside it | 1,301,903 |
+| Training tables | `compare.py` of each of N1 to N5 against N0, 6,000 hands, on each of the seven tuning tables | 1,301,910 to 1,301,916 |
+
+**The analysis**, fixed now (`bank_np/analyze.py`). It was dry-run on E1's own results
+renamed N0 to N5; there the secondary comparison reads 0 exactly.
+
+E1's method, with K = 6 per metric: σ_T with its 95% interval and the evaluation sd a run.
+- **LBR6-wide-T**: A6 on each deal set and on both (6,000 deals); all-in equity beside it; the
+  two sets' correlation.
+- **LBR6 fcpa6**: 40,000 deals.
+- **BR6**: errors taken as independent, with the other extreme (no evaluation error) beside it.
+- **The arena**: the five contrasts, plain, with AIVAT beside it.
+- **The training tables**: the covariance comes from the per-hand rows. That was E1's post hoc
+  method; it is fixed here before the data. Reported per table and for the mean of the seven,
+  with N0's common offset on each table.
+
+Then `calibrate.py`'s tables 3 and 4 at E1's margins: wide-T 20 and 33, BR6 4.2, fcpa6 5, the
+arena 1, and the tables 5 as an illustration.
+
+**Secondary, deciding nothing: pruning against none at equal iterations**, six runs an arm.
+- The arms: E1's R and B1 to B5 against N0 to N5, read on the same deals.
+- The statistic: Δ = mean(none) - mean(pruning), with its SE, z, and a 95% interval from t on
+  10 degrees of freedom.
+- The metrics: wide-T on each deal set and on both, fcpa6 and BR6. These are estimates, not
+  tests.
+- Beside them, each bank's training speed and container-hours to 64M.
+
+**What it decides** (proposed for Kevin's framework, `EVALUATION.md`):
+- **This is the bank for S1b.0's lab case-B comparisons without pruning.** Candidates trained
+  without pruning are read against N0 to N5 on these deals and settings. E1's bank serves
+  comparisons that keep pruning at -3M.
+- **The run counts per metric** for this bank.
+- **LBR6-wide-T as a primary metric**, by E1's rule at 3,000 deals: primary if 80% power at a
+  20 bb/100 margin needs at most 5 runs an arm at the point estimate. The 6,000-deal figure is
+  reported beside it; that choice stays with Kevin (#162).
+- Nothing is promoted or rejected.
+
+**Cost**: about 1.8 container-hours a member, about 11 in all, $0.
+- Disk: about 2.7 GB a member in the scratch directory.
+- The strategy files stay in this container; where to keep them is #162's item 1.
+
+**Amendment, 21:07 UTC** (during N0's training, before any reading; nothing that runs changes):
+#162's three items are now settled as manager decisions, 3 Dec 2026, under Kevin's guidance
+(Kevin can overturn any of them). Their effect here:
+- **LBR6-wide-T.** Plans pre-registered from now on read it on 6,000 deals a run at the
+  20 bb/100 margin.
+  - This bank was pre-registered earlier, so its verdict stays as above: E1's rule at 3,000
+    deals, with the 6,000-deal figure beside it.
+  - S1b.0's plans use the 6,000-deal count.
+- **Strategy files.** E1's are not kept, and this bank follows the same rule: its specs, driver
+  and checksums retrain the configuration at $0.
+- **Pruning.** This bank is the no-pruning one the decision refers to.
+
 ## S1a: cheap approximate limp handling, pre-registered (3 Dec 2026)
 
 For Manager Fred, on Kevin's decision of 3 Dec 2026: full limp support stays off for the next

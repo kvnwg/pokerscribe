@@ -274,6 +274,14 @@
       "date": "2026-12-03"
     },
     {
+      "name": "s0-eval-bank-np",
+      "milestone": "S0",
+      "seeds": [1300921, 1300940],
+      "use": "E1b, the no-pruning lab bank (experiments.md, 'S0: E1b, the no-pruning lab bank, pre-registered'; Kevin's no pruning in S1b, ROADMAP section 13 item 30): training seeds 1,300,921 for N0 (the arena's and tables' reference) and 1,300,922 to 1,300,926 for N1 to N5, 1,300,927 to 1,300,938 held for more members, 1,300,939 the one-thread bit-for-bit check of the trainer against E1's, 1,300,940 spare. The readings reuse E1's evaluation seeds (s1a-layout-free-check's 1,301,903 and 1,301,905 to 1,301,916; s0-eval-bank's 1,300,911) on purpose, so both banks are read on the same deals.",
+      "registered_in": "docs/research/experiments.md",
+      "date": "2026-12-03"
+    },
+    {
       "name": "s1a-limps-approx",
       "milestone": "S1a",
       "seeds": [1301301, 1301400],

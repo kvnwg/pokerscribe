@@ -38,6 +38,8 @@
 //!   plan job run them.
 //! - [`serve`]: one decision at a time for a program outside the arena (`search serve`,
 //!   the Slumbot client).
+//! - [`six`]: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, then every
+//!   round searched from its start by the players in the pot then.
 //! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
 //!   acting order and dead chips, which subgame a round gets, every seat's range and its
 //!   updates, and the census of streets reached.
@@ -66,7 +68,9 @@ pub mod preflop;
 pub mod range_check;
 pub mod real;
 pub mod runs;
+pub mod seat6;
 pub mod serve;
+pub mod six;
 pub mod solve;
 pub mod street;
 pub mod table;

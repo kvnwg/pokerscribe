@@ -448,6 +448,13 @@ the gate: `docs/research/runs/phase8/README.md`.
   file of 6M iterations here (4 cores), against itself over 1,000 deals: one copy, loaded in 8
   to 12 seconds, served both agents (6.35 GB at the peak), 15,100 hands a second, and AIVAT
   corrected all 7,703 of the seat's decisions.
+  The command is a library module (`src/table_match.rs`, `table_match::command` and `run`) so
+  that the search crate's `search table-match` plays the same match with the same flags and
+  line, where an agent may also be Mark 4's six-max searcher (`search6:FILE?OPTIONS`, Phase 8b,
+  S5): another crate seats the names it knows through a `SeatHook`, each such name loaded once
+  however many places it has and named `I:LABEL` in the report, and the line then lists their
+  own reports under `other_seats` (the files keep `off_tree`). With no such name the line is
+  what it was.
 - **Huge pages** (`cfr`'s README, "Huge pages"): the regret, strategy-sum and index arrays are
   marked for transparent huge pages where the kernel offers them (Linux, `madvise` or
   `always`). On the six-lean bench game at 100bb (a 1.07 GB table, the process 1.77 GB, 4
@@ -587,6 +594,12 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   threads, and it beats the rule bot and the random bot. The seat of `src/seat.rs` plays
   exactly as the Python bindings' seat (the same report on the same seed, against a bot and
   against itself).
+- `tests/table_match.rs` (Phase 8b, S5): seats a `SeatHook` makes (in memory) play as the
+  files do: named `I:LABEL`, a name loaded once however many places it has, the same match on
+  1 and 3 threads, every action legal and every decision corrected by AIVAT, their reports
+  once each under `other_seats` and nothing of theirs in `off_tree`; a seat at another stack,
+  a hook's error, a missing file and a single agent are refused; the flags read as before
+  (defaults, every option, the errors).
 - `tests/post.rs`: thresholding drops every action under the threshold and nothing else
   (the most likely always kept), purification plays the most likely action, unreached sets
   stay uniform, the same bytes on 1 and 3 threads, a playable file with `post` in its
@@ -625,6 +638,7 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/respond.rs` | BR6: the response game and its measure |
 | `src/post.rs` | Thresholding and purification for play (`post-process`) |
 | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
+| `src/table_match.rs` | `table-match` as a library: its flags, the match, the line, and the `SeatHook` other crates seat their agents through (`search table-match`) |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |

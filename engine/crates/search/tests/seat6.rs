@@ -1,0 +1,294 @@
+//! Phase 8b, S5: Mark 4's agent by name, `search6:FILE[?OPTIONS]` (`search::seat6`). The
+//! options in any order, each changing what it says and nothing else, the refusals, the name
+//! for reports, and the hooks' answers for other names. Ignored (built tables, as
+//! `tests/cloud_job.rs`): on a small table file with its leaf tables built by `search leaf`,
+//! `search table-match` seats it beside the file (every action legal, the same match on 1 and
+//! 3 threads, its counts in the line) and `search lbr6` plays LBR6 against it.
+//!
+//! ```text
+//! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
+//! ```
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::Arc;
+
+use blueprint::table_match::TableMatch;
+use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
+use search::seat6::{lbr6_opponent, table_seat, Named, PREFIX};
+use search::six::SixSettings;
+
+fn parse(rest: &str) -> Named {
+    Named::parse(rest).unwrap_or_else(|e| panic!("{rest}: {e}"))
+}
+
+fn refused(rest: &str) -> String {
+    match Named::parse(rest) {
+        Ok(n) => panic!("{rest} is read as {n:?}"),
+        Err(e) => e,
+    }
+}
+
+#[test]
+fn a_bare_file_is_the_gate_agent() {
+    let n = parse("/models/mark3.bps");
+    let gate = SixSettings::gate();
+    assert_eq!(n.strategy, PathBuf::from("/models/mark3.bps"));
+    assert_eq!((&n.tables, &n.leaf, n.load), (&None, &None, None));
+    assert_eq!(n.read, ReadRules::default());
+    assert_eq!(n.settings.multiway, gate.multiway);
+    assert_eq!(n.settings.limit, gate.limit);
+    let (a, b) = (&n.settings.two, &gate.two);
+    assert_eq!(
+        (a.flop_iterations, a.turn_iterations, a.river_iterations),
+        (400, 300, 1000)
+    );
+    assert_eq!(
+        (a.flop_target, a.turn_target, a.river_target, a.prune),
+        (b.flop_target, b.turn_target, b.river_target, b.prune)
+    );
+    assert_eq!(a.leaf_choice, b.leaf_choice);
+    assert_eq!(n.label(), "search6:mark3.bps");
+}
+
+#[test]
+fn every_option_sets_what_it_names_in_any_order() {
+    let n = parse(
+        "/m/r0.bps?min=16&iters=40/30/100&leaf=/l/r0.leaf&read=never-all-in&map=1\
+         &work=2_000_000/none/9&tables=/t/k10",
+    );
+    assert_eq!(n.strategy, PathBuf::from("/m/r0.bps"));
+    assert_eq!(n.tables, Some(PathBuf::from("/t/k10")));
+    assert_eq!(n.leaf, Some(PathBuf::from("/l/r0.leaf")));
+    assert_eq!(n.load, Some(Load::Map));
+    assert!(n.read.never_all_in && !n.read.last_node);
+    let two = &n.settings.two;
+    assert_eq!(
+        (
+            two.flop_iterations,
+            two.turn_iterations,
+            two.river_iterations
+        ),
+        (40, 30, 100)
+    );
+    assert_eq!(n.settings.limit.work, [Some(2_000_000), None, Some(9)]);
+    assert_eq!(n.settings.limit.min_iterations, 16);
+    assert!(n.settings.limit.clock.is_none(), "a match must repeat");
+    // The targets and the rest of the gate's settings stay.
+    let gate = SixSettings::gate();
+    assert_eq!(two.flop_target, gate.two.flop_target);
+    assert_eq!(two.leaf_choice, gate.two.leaf_choice);
+    // The name for reports: no directories, the options that change the play in a fixed
+    // order, read back as the same settings.
+    let label = n.label();
+    assert_eq!(
+        label,
+        "search6:r0.bps?read=never-all-in&iters=40/30/100&work=2000000/none/9&min=16"
+    );
+    let again = parse(label.strip_prefix(PREFIX).unwrap());
+    assert_eq!(again.read, n.read);
+    assert_eq!(again.settings.limit, n.settings.limit);
+    assert_eq!(
+        again.settings.two.flop_iterations,
+        n.settings.two.flop_iterations
+    );
+    // R0 alone (Kevin, 3 Dec).
+    assert_eq!(
+        parse("r0.bps?read=never-all-in").label(),
+        "search6:r0.bps?read=never-all-in"
+    );
+    assert_eq!(parse("f.bps?map=off").load, Some(Load::Read));
+}
+
+#[test]
+fn bad_names_are_refused() {
+    assert!(refused("").contains("strategy file"));
+    assert!(refused("?read=never-all-in").contains("strategy file"));
+    assert!(refused("f.bps?read=never-all-in&read=none").contains("twice"));
+    assert!(refused("f.bps?bogus=1").contains("the options are"));
+    assert!(refused("f.bps?read").contains("KEY=VALUE"));
+    assert!(refused("f.bps?read=sometimes").contains("never-all-in"));
+    assert!(refused("f.bps?map=yes").contains("map=1 or map=0"));
+    for bad in ["40/30", "40/30/100/5", "40/0/100", "40/x/100", "-1/30/100"] {
+        assert!(refused(&format!("f.bps?iters={bad}")).contains("flop/turn/river"));
+    }
+    for bad in ["1/2", "0/none/none", "none/none/-3"] {
+        assert!(refused(&format!("f.bps?work={bad}")).contains("flop/turn/river"));
+    }
+    assert!(refused("f.bps?min=x").contains("a number"));
+    // The clock guard isn't offered: a match must repeat.
+    assert!(refused("f.bps?clock=8").contains("the options are"));
+}
+
+#[test]
+fn the_hooks_answer_only_search6_names() {
+    let m = TableMatch::new(vec![]);
+    assert!(table_seat("/m/mark3.bps", &m).is_none());
+    assert!(table_seat("/m/mark3.bps?read=never-all-in", &m).is_none());
+    assert!(lbr6_opponent("blueprint:/m/mark3.bps", None, Load::Read).is_none());
+    assert!(lbr6_opponent("call", None, Load::Read).is_none());
+    // A search6 name is theirs, refused when it can't be read or loaded.
+    let bad = table_seat("search6:/m/mark3.bps?bogus=1", &m).unwrap();
+    assert!(bad.err().unwrap().contains("the options are"));
+    let missing = table_seat("search6:/nonexistent/mark3.bps", &m).unwrap();
+    assert!(missing.is_err());
+    let missing = lbr6_opponent("search6:/nonexistent/mark3.bps", None, Load::Read).unwrap();
+    assert!(missing.err().unwrap().contains("no leaf tables"));
+}
+
+/// A small table blueprint (three at 10 big blinds, the minimal menu) trained with `tables`,
+/// saved in `dir`; the folder its header names is gone afterwards (`tests/cloud_job.rs`), so
+/// every load needs `--tables` or `tables=`.
+fn small_table_blueprint(tables: &Path, dir: &Path) -> PathBuf {
+    let named = dir.join("table-tables-on-another-machine");
+    std::os::unix::fs::symlink(tables, &named).unwrap();
+    let buckets = Arc::new(Buckets::load(&named).unwrap());
+    let spec = TableSpec {
+        players: 3,
+        stack_bb: 10,
+        menu: "minimal".into(),
+        abstraction: named.clone(),
+        training: Training {
+            threads: 2,
+            ..Training::default()
+        },
+        ante: 0,
+        rake: Default::default(),
+        limp: None,
+    };
+    let mut run = TableRun::open_with(spec, &dir.join("table-run"), buckets).unwrap();
+    run.train(60_000, None).unwrap();
+    let path = dir.join("table.bps");
+    run.export().unwrap().file.save(&path).unwrap();
+    std::fs::remove_file(&named).unwrap();
+    path
+}
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn search_table_match_and_lbr6_play_search6_by_name() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-seat6-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let strategy = small_table_blueprint(&tables, &dir);
+    let file = strategy.display().to_string();
+    let search = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_search"))
+            .args(args)
+            .output()
+            .unwrap();
+        let text = String::from_utf8(out.stdout).unwrap();
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        (out.status.success(), text, err)
+    };
+    let t = tables.display().to_string();
+
+    // Its leaf tables (16 lanes: both players choose at the flop's leaves), next to the file.
+    let (ok, _, err) = search(&[
+        "leaf",
+        "--strategy",
+        &file,
+        "--tables",
+        &t,
+        "--deals",
+        "20000",
+        "--lanes",
+        "16",
+        "--threads",
+        "2",
+    ]);
+    assert!(ok, "{err}");
+    assert!(PathBuf::from(format!("{file}.leaf")).exists());
+
+    // table-match: R0's searcher at one place, the file at the others.
+    let name = format!("search6:{file}?read=never-all-in&iters=40/30/100");
+    let strategies = format!("{name},{file}");
+    let line_of = |threads: &str| {
+        let (ok, text, err) = search(&[
+            "table-match",
+            "--strategies",
+            &strategies,
+            "--tables",
+            &t,
+            "--deals",
+            "40",
+            "--seed",
+            "3",
+            "--threads",
+            threads,
+            "--lineup",
+            "0,1,1",
+        ]);
+        assert!(ok, "{err}");
+        serde_json::from_str::<serde_json::Value>(text.trim()).unwrap()
+    };
+    let one = line_of("1");
+    let three = line_of("3");
+    assert_eq!(one["command"], "table-match");
+    assert_eq!(one["report"]["results"], three["report"]["results"]);
+    let results = one["report"]["results"].as_array().unwrap();
+    assert_eq!(
+        results[0]["agent"],
+        "0:search6:table.bps?read=never-all-in&iters=40/30/100"
+    );
+    assert_eq!(results[1]["agent"], "1:table.bps");
+    for r in results {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+    }
+    // The file's off-tree entry, and the searcher's counts under its name as given.
+    assert_eq!(one["off_tree"].as_array().unwrap().len(), 1);
+    let other = &one["other_seats"][0];
+    assert_eq!(other["name"], serde_json::json!(name));
+    let decisions = other["decisions"].as_u64().unwrap();
+    let searched = other["searched"].as_u64().unwrap();
+    assert!(searched > 0 && searched <= decisions, "{other}");
+    assert_eq!(other["work_capped"], 0, "{other}");
+    assert_eq!(one["other_seats"], three["other_seats"]);
+
+    // Refused: an unknown option, missing leaf tables.
+    let bad = format!("search6:{file}?bogus=1,{file}");
+    let (ok, _, err) = search(&["table-match", "--strategies", &bad, "--tables", &t]);
+    assert!(!ok && err.contains("the options are"), "{err}");
+    let bad = format!("search6:{file}?leaf=/nonexistent.leaf,{file}");
+    let (ok, _, err) = search(&["table-match", "--strategies", &bad, "--tables", &t]);
+    assert!(!ok && err.contains("no leaf tables"), "{err}");
+
+    // lbr6: LBR6 against the searcher at every other seat, its counts in the report.
+    let out = dir.join("lbr6.json");
+    let (ok, _, err) = search(&[
+        "lbr6",
+        "--against",
+        &format!("search6:{file}?iters=40/30/100"),
+        "--players",
+        "3",
+        "--stack-bb",
+        "10",
+        "--deals",
+        "4",
+        "--seed",
+        "5",
+        "--tables",
+        &t,
+        "--max-runouts",
+        "200",
+        "--preflop-boards",
+        "20",
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(ok, "{err}");
+    let report: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+    assert!(
+        report
+            .to_string()
+            .contains("search6:table.bps?iters=40/30/100"),
+        "{report}"
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}

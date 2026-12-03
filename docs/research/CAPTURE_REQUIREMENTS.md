@@ -1,5 +1,12 @@
 # Capture requirements (R1 to R16) and the camera plan
 
+> **SUSPENDED (Kevin, 3 Dec 2026).** Camera, OCR and image-recognition development is paused while
+> the project focuses on the strategy engine (`ROADMAP.md`). This plan, the code, the committed
+> test results, the research findings and every operating safeguard (rule 4, the permanent
+> restrictions, the sandbox safeguards in section 11, and `AUTHORIZATION.md`) are preserved as a
+> legacy reference. Nothing here is deleted, and the recognizer stays decoupled from the engine.
+> Inactive milestones are archived in place. Resume only if Kevin reactivates the track.
+
 This is the one authoritative plan for camera capture: a phone camera or an HDMI/UVC device
 feeding the reader PokerScribe already has. Two camera branches were consolidated into it on
 3 Dec 2026 (Kevin approved; the audit is `runs/capture_bench/CONSOLIDATION.md`). `CAMERA.md` is
@@ -81,9 +88,48 @@ Both are open now on the inputs below; the restrictions after them apply to both
   - **R-c.** The values in the sandbox's local profile (the designated test-account names, the
     environment's identity).
   - **R-d.** End-to-end evaluation inside the approved environment (Stage S7's second half).
-- **Always out of scope:** public real-money games; acting in any poker client (clicks or keys;
-  `app/interact/` keeps no system pointer or keyboard backend); anything that hides the tool or
-  evades detection; new OCR engines, models or services, or a camera-only fork of recognition.
+- **Always out of scope (permanent operating restrictions, never conditional):** public
+  real-money games and any live decision advice on hands where real third-party money is at stake;
+  acting in any poker client (clicks or keys; `app/interact/` keeps no system pointer or keyboard
+  backend); anything that hides the tool or evades detection; new OCR engines, models or services,
+  or a camera-only fork of recognition.
+- **Two kinds of limit, kept apart (3 Dec 2026).** R-a to R-d are *conditional* deliverables, not
+  inherent prohibitions: they are ordinary engineering (capturing an interface, learning its
+  templates, storing profile values, end-to-end eval) whose single dependency is access to the
+  GGPoker client, which is gated on `AUTHORIZATION.md` being operative. They are recorded as
+  required project deliverables with that dependency named, not as forbidden activities. The
+  permanent list above is different: it holds regardless of any verification. Each activity is
+  judged by its own inputs and outputs, so restrictions on one do not extend to unrelated ones:
+  calibration, perspective normalization, OCR and offline benchmarking **on our own tables / 247 /
+  synthetic** carry none of the R-a to R-d or permanent restrictions.
+- **What proceeds now toward R-b and R-c (site-neutral scaffolding).** The generic, GGPoker-free
+  parts are open and built on our own fixtures: the site-profile *mechanism* (section 11), the
+  calibration and template-learning *tooling* validated against our own demo table as a stand-in
+  interface, the operator-profile *schema and loader*, and operator-integration *documentation*
+  (how a profile is built, loaded and gated). Only the population of a profile from GGPoker's own
+  pictures and the GGPoker-specific values (R-b templates, R-c account/environment identity) wait
+  on R-a. The operative flip that unlocks R-a is tracked in `AUTHORIZATION.md`.
+- **Operator-provided offline research dataset (a distinct deliverable, 3 Dec 2026).** A static,
+  officially released labeled image dataset is assessed separately from live-environment
+  authorization and does **not** require the operative record or any live-environment verification
+  (it never interacts with an environment). It may be used for offline recognition evaluation when
+  all of the following hold:
+  1. **Verifiable official release.** Published or distributed by the operator (GGPoker / NSUS)
+     through a channel this session can independently locate and attribute: an official operator
+     domain, or a recognized dataset/academic host that names the operator as the publisher. Not a
+     private handoff of files asserted to be official (that is the unverifiable-provenance problem,
+     and collapses back to R-a).
+  2. **A readable license / terms** that permit the use made of it: offline research evaluation;
+     model training only if the license permits it and only if OCR-training scope is separately
+     opened (R14, section 2).
+  3. **No unresolved third-party personal data.** It is the operator's to release, and other
+     players' personal / account data is covered by that license.
+  4. **Static and self-contained.** Images and labels only; no live component.
+  Such a dataset is not R-a: R-a is this project capturing the client; an operator's own release is
+  not our capture. Restrictions that still apply: no live capture, gameplay or strategic advice
+  using it; external-validity reporting (its accuracy is for that dataset's domain only); license
+  compliance; and the data, and any operator-identifying or personal content, are not committed to
+  this public repo (large data stays outside the repo).
 - **Environment identity can't be established from pixels.** A hero name read from the table
   that matches a designated test account is necessary, not sufficient: the same name, a copy of
   the client or a recording all look the same to a camera. The software can't verify where it
@@ -183,6 +229,20 @@ degradation type and severity:
 suit`), board (`board rank`, `board suit`, `board count`), ranks and suits apart, stacks, bets,
 pot, button (the button seat's `position`, its own row), positions, acting seat, whose turn
 (`hero to act`), and the amount to call.
+
+**External validity (the domain gap), 3 Dec 2026.** Every accuracy figure in this plan is valid
+only for the domains it is measured on: our own demo table, 247 Free Poker, and the synthetic
+`camera_sim` set. These do not reproduce the full visual complexity of commercial poker clients
+(rendering variants, themes, anti-aliasing, animations, overlays, motion), so a benchmark here is
+**not** evidence of recognition accuracy on any commercial client, GGPoker included. Reports state
+this limit explicitly and never present success on our own data as commercial-client accuracy.
+Measuring commercial-client accuracy requires authorized commercial-client data (gated: R-a and
+the `AUTHORIZATION.md` record); until such data is authorized and available, commercial-client
+external validity is **unmeasured** and is reported as a known limitation, not extrapolated from
+the synthetic-to-real gap on our own tables. This is a dataset/external-validity question (what the
+numbers generalize to) and is assessed separately from operational deployment, whose restrictions
+are the permanent list and R-a to R-d in section 2; the two are different risks and are not
+conflated.
 
 ## 7. Statistics
 

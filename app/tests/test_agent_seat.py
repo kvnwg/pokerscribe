@@ -378,4 +378,6 @@ def test_a_variant_on_the_command_line(tools):
     assert sim.parse_variant('{"bet_size": 0.5}') == {"bet_size": 0.5}
     assert sim.parse_variant("blueprint:/x/six.bps") == {"agent": "blueprint:/x/six.bps"}
     assert sim.parse_variant("lbr-call") == {"agent": "lbr-call"}
+    r0 = "search6:/x/six.bps?read=never-all-in&iters=40/30/100"
+    assert sim.parse_variant(r0) == {"agent": r0}
     assert sim.agent_name({"bet_size": 0.5}) is None and sim.agent_name(None) is None

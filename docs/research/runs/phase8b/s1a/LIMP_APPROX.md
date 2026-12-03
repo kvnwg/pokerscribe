@@ -381,10 +381,12 @@ now and +20.5 then, repeats.
 Against `EVALUATION.md`'s bank: S64 is a fifth training of the bank's own configuration (I, A,
 D and #153's S share its spec). A pair gives σ_T from 2σ_T² + SE² = d² (one degree of freedom):
 on LBR6-wide-T's A6, about 0 for S (d +6.5, SE 9.1) and about 8 for M (d +15.3, SE 10.2),
-against the bank's 13.0 (2.5 to 94, three runs, section 3); consistent with it. The training
-tables have no bank reading (`EVALUATION.md`: "not measured"); this pair is their first: a
-class-A difference of 3.2 bb/100 between two trainings of one spec, and G 2.9. E1's lab bank
-was pre-registered but had no results in the repository when this was written.
+against the bank's 13.0 (2.5 to 94, three runs, section 3); consistent with it. E1's lab bank
+(`experiments.md`, "S0: E1, the lab bank, results", which reached main while this ran; nine
+runs at 64M) puts σ_T on wide-T's A6 at 7.0 (0 to 18.0), also consistent, and on the training
+tables' total at 0 (0 to 5.0; per table 0 on five, 1.5 at stations, 1.4 at nits). It doesn't
+read class A or G. Those have only this pair: a class-A difference of 3.2 bb/100 between two
+trainings of one spec, and G 2.9.
 
 What it changes: #153's main reading, G(M) = -3.91 at z -3.4 ("limps cost EV at equal
 compute"), is -1.05 at z -0.95 on a second training. #153's other arms (L, F) were not
