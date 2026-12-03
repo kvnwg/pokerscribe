@@ -884,10 +884,13 @@ S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway sol
 - **Re-solving**, as Phase 7's agent: one solve a round, reused while every action is in its
   tree; an off-tree action is added where it was made and the round solved again from its
   start, the searcher's earlier decisions frozen to the strategy it played them with.
-- **Loading** (`Search6::load`): Mark 3's strategy file, its bucket tables, and the leaf tables
+- **Loading** (`Search6::open`): Mark 3's strategy file, its bucket tables, and the leaf tables
   of its two-player turn starts (`<file>.leaf` or a file named, built by `search leaf` from the
   same file). Without the leaf tables it refuses to load, as it does a preflop search setting
-  (S11's, off in Mark 4).
+  (S11's, off in Mark 4). It takes Mark 3's read rules (`blueprint::ReadRules`, ROADMAP 4.1
+  item 2): R0 for S1b.0 is the purified Mark 3 with `never-all-in` (Kevin, 3 Dec), and the
+  rules then hold in Mark 3's play before the flop and in multiway pots, in every range read
+  through it, and so in the ranges a pot of two is solved with.
 - Every solve is cached by the public state (every seat's stack, the blinds, the ante, the
   button, the board and the betting) and the searcher's seat, so a match repeats exactly.
   Seated in the arena with `play::strategy_agent`, it reports the probabilities each action
@@ -1164,7 +1167,10 @@ method.
   nothing; under the minimum Mark 3 plays the decision and the rest of the round, and the
   turn's ranges read the big blind's flop actions by Mark 3; a clock with no time left falls
   back and an hour's changes nothing; with no limit every decision is counted and none is
-  cut. Ignoring the cap, or the minimum, fails them.
+  cut. Ignoring the cap, or the minimum, fails them. With R0's `never-all-in` (an open
+  between 4 and 19 big blinds that it reads differently), Mark 3's play before the flop, every
+  seat's range at the flop and the flop's solve are those of the blueprint with the rules, and
+  a range differs from the plain reading's.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`

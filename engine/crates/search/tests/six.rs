@@ -71,12 +71,16 @@ fn table_game() -> TableGame<Category> {
 }
 
 /// Mark 3 here: a table blueprint of four at 20 big blinds, trained briefly on one thread.
-fn blueprint() -> Arc<TableBlueprint<Category>> {
+fn trained() -> TableBlueprint<Category> {
     let iterations = if cfg!(debug_assertions) { 300 } else { 3_000 };
     let mut solver = Mccfr::new(table_game(), MccfrConfig::new(Sampling::External, 5));
     solver.run(iterations);
     let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
-    Arc::new(TableBlueprint::new(table_game(), file).unwrap())
+    TableBlueprint::new(table_game(), file).unwrap()
+}
+
+fn blueprint() -> Arc<TableBlueprint<Category>> {
+    Arc::new(trained())
 }
 
 /// Leaf tables of `bp`'s two-player turn starts, built in memory (both players choosing).
@@ -325,6 +329,66 @@ fn a_pot_of_two_is_solved_as_s2_solves_it_with_the_plans_ranges() {
             "{a:?}: {got} against {p}"
         );
     }
+}
+
+#[test]
+fn r0s_read_rules_reach_mark_3s_play_every_range_and_the_solve() {
+    // R0 (ROADMAP 4.1): Mark 3 with `never-all-in`. The searcher reads every action through
+    // its blueprint, so the rule set on the blueprint reaches Mark 3's play before the flop,
+    // the ranges every round starts from, and so the solves.
+    let plain = blueprint();
+    let rules = ReadRules {
+        never_all_in: true,
+        ..ReadRules::default()
+    };
+    let r0 = Arc::new(trained().with_read_rules(rules));
+    let leaf = tables(&r0);
+    let settings = settings();
+    let agent = Search6::new(Arc::clone(&r0), Some(Arc::clone(&leaf)), settings.clone());
+    // Seat 1 opens between the menu's open (3 big blinds) and all in (20), to the first size
+    // the default reading takes as the all-in (the mapping's draw is a hash of the public
+    // state), which the rule reads as the open.
+    let mut s = (4..20)
+        .map(|bb| {
+            let mut s = hand(17);
+            s.apply(Action::RaiseTo(bb * 100)).unwrap();
+            s
+        })
+        .find(|s| {
+            let public = PublicState::new(s);
+            plain.reading(&public).1 != r0.reading(&public).1
+        })
+        .expect("an open the rule reads otherwise");
+    let mut differs = 0;
+    for a in [Action::Fold, Action::Fold, Action::Call] {
+        let seat = s.current_player().unwrap();
+        // The seat's own hand, a pair of deuces and a pair of aces.
+        for hole in [s.hole_cards(seat), [0, 1], [48, 49]] {
+            let mine = probs_of(&agent, &s, hole);
+            assert_eq!(mine, probs_of(&*r0, &s, hole), "R0 plays before the flop");
+            differs += (mine != probs_of(&*plain, &s, hole)) as usize;
+        }
+        s.apply(a).unwrap();
+    }
+    assert!(differs > 0, "the rule changes the play after the open");
+    assert_eq!(pot_seats(&s), [0, 1]);
+    let flop = s.clone();
+    let public = PublicState::new(&flop);
+    let by_r0 = |_: Street, _: usize| -> &dyn ActionModel { &*r0 };
+    let by_plain = |_: Street, _: usize| -> &dyn ActionModel { &*plain };
+    let want = ranges_at(&public, Street::Flop, by_r0).ranges;
+    assert_eq!(*agent.round_ranges(&public, Street::Flop, 0), want);
+    assert_ne!(
+        want.seat(1),
+        ranges_at(&public, Street::Flop, by_plain).ranges.seat(1),
+        "the opener's range is read through the rule"
+    );
+    let direct = direct_solve(&r0, &leaf, &settings.two, &flop, &want);
+    let plan = agent.plan(&public).unwrap();
+    assert_eq!(
+        plan.solve.strategy, direct.strategy,
+        "the flop solve, bit for bit"
+    );
 }
 
 #[test]
