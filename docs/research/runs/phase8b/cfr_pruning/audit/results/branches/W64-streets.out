@@ -1,0 +1,8 @@
+
+running 1 test
+test branch has been running for over 60 seconds
+{"arm":"iw:-300000","base":"branch_bases/w","below_line_by_street":[1219,4625,16034,0],"cpu_hours_per_million":0.059955555555555554,"cpu_seconds":215.84,"from":64000000,"info_sets_after":11861344,"info_sets_before":11832709,"iterations":1000000.0,"iterations_per_second":15415.810313676226,"label":"W64-streets","load_seconds":3.1621205,"nodes_per_iteration":653.222442,"nodes_per_second":10069953.258508371,"part":0,"player_nodes_per_iteration_by_street":[69.844936,45.748882,87.816416,179.280524],"prunable_pairs_by_street":[3741501,2048752,3749837,0],"pruned_actions_per_iteration":30.978009,"pruned_actions_per_iteration_by_street":[3.496781,10.8075,16.673728,0.0],"pruned_traversal_share":0.9500323333333334,"seconds":64.868468128,"streets_counted":true,"table_bytes":602778428,"threads":4}
+{"arm":"none","base":"branch_bases/w","below_line_by_street":[0,0,0,0],"cpu_hours_per_million":0.06858055555555555,"cpu_seconds":246.89,"from":64000000,"info_sets_after":11861921,"info_sets_before":11832709,"iterations":1000000.0,"iterations_per_second":12533.793724938563,"label":"W64-streets","load_seconds":3.132114193,"nodes_per_iteration":821.511172,"nodes_per_second":10296651.572580526,"part":1,"player_nodes_per_iteration_by_street":[82.649597,57.23252,120.370439,219.934915],"prunable_pairs_by_street":[3741501,2048752,3749837,0],"pruned_actions_per_iteration":0.0,"pruned_actions_per_iteration_by_street":[0.0,0.0,0.0,0.0],"pruned_traversal_share":0.0,"seconds":79.784303296,"streets_counted":true,"table_bytes":602797160,"threads":4}
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 155.56s
+

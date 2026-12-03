@@ -1,0 +1,5 @@
+iterations 64000000 pruned traversals 314926991 pruned actions 1904739075 nodes touched 29842985854 (actions per pruned traversal 6.05)
+street 0: sets 2721851 | with a prunable action below the line 11896 | of them no positive regret 0 | largest regret 14869 | at the i32 cap 0
+street 1: sets 1389506 | with a prunable action below the line 13641 | of them no positive regret 0 | largest regret 68059 | at the i32 cap 0
+street 2: sets 2660322 | with a prunable action below the line 49839 | of them no positive regret 0 | largest regret 73940 | at the i32 cap 0
+street 3: sets 4707292 | with a prunable action below the line 0 | of them no positive regret 0 | largest regret 70709 | at the i32 cap 0
