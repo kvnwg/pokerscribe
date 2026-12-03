@@ -1,0 +1,73 @@
+# S1b readiness map (3 Dec 2026, 21:00 UTC)
+
+Worker session S1b - 1 (session_01UoYu8os2waDcRhif69JwNX) for Manager Fred, after the S1a repair
+screen on Mark 3 and Kevin's Option A (N plus P into S1b's combination, with seven conditions).
+Sources: `ROADMAP.md` 4.1 to 4.3, sections 3, 8 and 9; the state of `main` at 0107730 and of
+the open branches. Docs only; $0.
+
+Status words: **done**, **in progress** (another session), **unblocked** (can start now at
+$0), **blocked** (with the kind of blocker: technical, a Kevin decision, or administrative).
+
+## S1b.0: the cheap comparisons that choose the first paid run (ROADMAP 4.2)
+
+| Need | Status | Detail |
+| --- | --- | --- |
+| R0 named and frozen (`runs/roadmap/r0.json`) | **unblocked** once the screen's records land | R0 = Mark 3 + N (`never-all-in`) + P (purified file), Kevin's Option A. Needs the purified file's sha256 from the screen's `screen-post.json` (in the screen write-up PR, in progress) |
+| R0's figure against B0 on the seven training tables (4.1 item 5; the start of S1b.0's projection) | **blocked, technical** (Mark 3 is not in this container) | Not measured for N plus P. Rough, different seeds: Mark 3 minus B0 -44.0 ± 4.4 (Mac), NP minus Mark 3 +21.15 ± 1.04 (screen), so about -23. One `compare.py` run per table with Mark 3 mapped: Kevin's Mac ($0) or a few dollars of cloud |
+| A lab R0 (a `six-lean` tree on lab buckets, trained the way S1b trains, with N and P) | **unblocked** | Dense layout with the full average (Kevin's four conditions passed, `full_average/RESULT.md`), **no pruning** (Kevin, 3 Dec), limps per the limp route (pending). About 1.5 container-hours a run at 64M, k10 |
+| A lab reference bank in S1b's configuration (case B, `EVALUATION.md`) | **unblocked**, but the owner is S0 - 2 (#162) | E1's bank trains **with** pruning at -3M; S1b trains without, so for S1b.0 its training sd is an assumption (#162, item 2). A no-pruning bank: $0, about 10 container-hours |
+| Candidate (a), repaired lean retrained with limps | **in progress** (Limps - 2, $0) | Full limps are off for the next major run (Kevin, 3 Dec). (a) becomes "the approximate limp route", whatever Limps - 2 recommends. Stage 1 due about 01:00 to 02:00 UTC 4 Dec; Stage 2 waits for approval. Treated here as a pending input |
+| Candidate (b), repaired lean plus search | **blocked, technical** (builds) | Merged: S2's leaf tables (#91), S3c (#100), S3d (#105), S3f (#122). Not merged: S4 `search6` (two-player V1 and S4c's limit on unmerged branches from 2 Dec, no PR), S5 (its seat in the bindings, `table-match`, `compare.py`). About 5 to 10 session days. Then the census ($0) fixes (b)'s cost |
+| Candidate (c), more bet sizes | **partly done; next step unblocked where Mark 3 is available** | (i) The menu error on a lab stand-in: done (#138; turns and rivers about 0.04 bb/100; the exposure is before the turn, off-menu opens and re-raises). On Mark 3's 300 spots: not run (about 110 core-hours, $0 on the Mac or here with the file). (ii) Lab runs at equal compute with the extra sizes: not run; the sizes are chosen on the training set only |
+| Candidate (d), better card abstraction | **blocked, technical** (a build) | (i) The card-bucket error on the bank: the `bank` crate has no bucket-error tool yet (S0.3's abstraction errors are S0-later, pulled forward for (d)). (ii) Lab runs with multiway-aware buckets: not built |
+| The selection rule's per-candidate pre-registration (statistic, transfer factor 0.5, cost model, BH at q = 0.10) | **blocked, Kevin decision** for the rule itself (section 13, item 23); each candidate's text is unblocked once its lab arm exists | |
+
+## S1b: the first paid run (ROADMAP 4.3, the gates table's S1b rows)
+
+| Need | Status | Detail |
+| --- | --- | --- |
+| The winner of S1b.0 | blocked on S1b.0 (above) | |
+| Free check, part 1: the training smoke test (section 8) | **done (built)**; its blanks wait | `tools/smoke_test.py`, `runs/s0/smoke/`. Blanks: pruning **none** (decided 3 Dec); layout **dense, full average** (conditions passed); limps **pending** (Limps - 2, then Kevin); the menu **pending** (the winner) |
+| Free check, part 2: the lab blueprint against the current best | **blocked, technical** (not built; it needs the limp route and the winner) | Seeds `s1b-free-check` registered |
+| Calibration, the full run's cap | Kevin decision (after the free check) | Proposed calibration cap $10 (ROADMAP 4.3) |
+| Gate: B0 arena and the held-out tables | **done (tools)** | `tools/b0_arena.py`, `tools/compare.py`. Speed with a 59 to 88 GB mapped file in 16 processes not measured |
+| Gate: equilibrium board among five Mark 3 | **done (tools)** | `blueprint table-match` |
+| Gate: exploiter condition | **partly blocked** | Exploiters that exist and work today: **LBR6 fcpa6** (run on Mark 3 on the Mac: +42.0 ± 2.9 bb/100 at 20,000 deals, 774 hands a second a thread); **LBR6-wide-T** (on Mark 3 in the screen: +344.1 ± 3.5 at 50,000 deals); **BR6** (blueprints only, inside their own game; Mark 3 6.1 bb/100 in Phase 8; 25 GB). **LBR6-wide-H**: built, never run by design (only its grid test). **ABR6**: not built (S0-later; trade-off T22). **Te** needs the pilot (2.2): not run on Mark 3; most of its numbers can be read from the Mac's fcpa6 run and the screen's wide-T deal rows (pending the write-up). Te and the anchor (question 32) are Kevin's |
+| Gate: leave-one-out of N and P (2.9) | **done (tools)**; amended for Kevin's conditions (`AMENDMENT.md`) | `compare.py`, `lbr6`, `table-match` |
+| AIVAT deciding | not available for S1b's agents | Read rules, a purified file and a new menu are outside the validated configurations: the plain figure decides (T21) unless a validation is run first |
+| Reported: fresh development tables (F1's bots, new parameters) | **unblocked** build, not started | |
+| Reported: rake K1 in the bindings' `run_match` and `tools/b0_arena.py` | **unblocked** build, not started | About 1 day (4.2's build list) |
+| Sealed final set (2.6) | not built | A fresh session Kevin or Fred starts; `SEALED_LOG.md` doesn't exist yet |
+| Safeguard 4, independent review of S1b's plan (over $10) | after the plan exists | |
+| Budget | Kevin decision | S1b's central estimate ($67 for (a), $89 for (c)) and the counted items pass the $100 (ROADMAP section 12) |
+
+## Unblocked now at $0, in the order proposed
+
+1. **P against every available exploiter at lab scale** (Kevin's conditions 1 to 3 before S1b's
+   design is fixed): a lab `six-lean` file trained the S1b way, purified, read by BR6, LBR6
+   fcpa6 and LBR6-wide-T, with N and NP, plus the seven training tables and the arena. BR6 and
+   fcpa6 have never read P; purification raising BR6 is IDEAS.md A5's concern. This session,
+   pre-registered first.
+2. **The exploiter pilot's numbers from data already taken**: fcpa6's per-deal sd on Mark 3 (the
+   Mac's rows), wide-T's paired and unpaired sds on Mark 3 and its arms (the screen's rows, when
+   the write-up lands), giving SE(Δe) at two or three sizes and a proposed Te with its
+   false-fail rate, for Kevin. This session.
+3. **`r0.json`** from the screen's records. This session, when they land.
+4. **A no-pruning lab bank** for S1b.0's case-B comparisons: S0 - 2's bank, so for Fred to
+   assign.
+5. **Builds**, each a session: rake K1 in the bindings; fresh development tables; S4 and S5
+   (`search6` and its seat); the bucket-error tool for (d).
+6. **Mark 3's menu error** (300 spots, about 110 core-hours) for (c): needs Mark 3 (the Mac, or
+   the file in a container).
+
+## Pending inputs from other sessions
+
+- Limps - 2: the limp route (Stage 1 tonight).
+- The repair-screen write-up: the results, the purified file's sha256, LBR6's deal rows.
+- #162 (S0 - 2): Kevin's three E1 items.
+
+## Seed registry clash, found while mapping
+
+`claude/limps-approx` (Limps - 2, unmerged) registers `s1a-limps-approx` as 1,301,201 to
+1,301,300; `main` already holds `s1a-repair-screen-free-check` as 1,301,201 to 1,301,240 (#163).
+`tools/seeds.py check` should refuse it at merge.
