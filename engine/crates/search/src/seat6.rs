@@ -34,12 +34,15 @@
 //! - `mthreads=N`: threads a solve (default 1; the same answer on any number).
 //!
 //! Every other setting is [`SixSettings::gate`]'s. The limit's clock guard isn't offered: a
-//! match must repeat.
+//! match must repeat. The latency harness ([`latency_seat`], `search table-latency run`)
+//! sets it for a run with `--clock-ms`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use abstract_game::Bucketer;
+use blueprint::latency::{Latency, LatencySeat};
 use blueprint::table_match::{match_spec, OtherSeat, TableMatch};
 use blueprint::{Load, ReadRules, TableSpec};
 use serde_json::json;
@@ -298,6 +301,7 @@ pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_
         "unmet": c.unmet,
         "past_leaf": c.past_leaf,
         "heaviest_work": c.heaviest_work,
+        "solves": c.solves,
         "blueprint_decisions": agent.bp.decisions(),
         "blueprint_off_tree_share": agent.bp.off_tree_share(),
     })
@@ -341,12 +345,86 @@ pub fn lbr6_opponent(
     tables: Option<&Path>,
     load: Load,
 ) -> Option<Result<lbr6::Opponent, String>> {
+    lbr6_searcher(spec, tables, load).map(|r| {
+        r.map(|(name, agent)| lbr6::Opponent {
+            name,
+            strategy: agent,
+        })
+    })
+}
+
+/// [`lbr6_opponent`]'s name and agent, kept by the caller to read its counts ([`report`])
+/// after the run.
+pub fn lbr6_searcher(
+    spec: &str,
+    tables: Option<&Path>,
+    load: Load,
+) -> Option<Result<(String, Arc<Search6>), String>> {
     let rest = spec.strip_prefix(PREFIX)?;
     Some((|| {
         let named = Named::parse(rest)?;
-        Ok(lbr6::Opponent {
-            name: named.label(),
-            strategy: Arc::new(named.open(tables, load)?),
+        Ok((named.label(), Arc::new(named.open(tables, load)?)))
+    })())
+}
+
+/// `search table-latency`'s agents for `search6:` names ([`blueprint::latency::LatencyHook`]):
+/// the name's agent (the command's `--tables` and `--map` for a name that gives none), its
+/// file checked as the harness's table is (no rake, no ante), seated by [`strategy_agent`];
+/// in `run`'s report its counts ([`report`]) under its label, with the threads and the clock.
+///
+/// The command's `--threads` (1 by default, as the harness counts them) are its solves'
+/// threads, a pot of two's turn solves and the multiway solves (a name's `mthreads=` is
+/// refused here); the caller sizes rayon's pool, which a pot of two's flop solves use, to
+/// match. `--clock-ms N` turns the limit's clock guard on at N ms in `run` (off by default,
+/// as in a match; refused in `record`, whose set must repeat).
+pub fn latency_seat(name: &str, l: &Latency<'_>) -> Option<Result<LatencySeat, String>> {
+    let rest = name.strip_prefix(PREFIX)?;
+    Some((|| {
+        let mut named = Named::parse(rest)?;
+        let threads: usize = match l.opts.get("threads") {
+            None => 1,
+            Some(v) => v
+                .parse()
+                .ok()
+                .filter(|&t| t > 0)
+                .ok_or_else(|| format!("--threads: a positive number, not {v:?}"))?,
+        };
+        let clock_ms: Option<f64> = match l.opts.get("clock-ms") {
+            None => None,
+            Some(_) if l.command == "record" => {
+                return Err("--clock-ms is for run: a recorded set must repeat".into())
+            }
+            Some(v) => Some(
+                v.parse()
+                    .ok()
+                    .filter(|&ms: &f64| ms > 0.0)
+                    .ok_or_else(|| format!("--clock-ms: a positive number, not {v:?}"))?,
+            ),
+        };
+        let s = &mut named.settings;
+        s.two.turn_threads = threads;
+        if let Multiway::Search(m) = &mut s.multiway {
+            if m.threads != MultiSix::plan().threads {
+                return Err(format!(
+                    "{name}: mthreads= is the command's --threads in table-latency"
+                ));
+            }
+            m.threads = threads;
+        }
+        s.limit.clock = clock_ms.map(|ms| Duration::from_secs_f64(ms / 1000.0));
+        match_spec(&named.strategy, false, false)?;
+        let label = named.label();
+        let agent = Arc::new(named.open(l.tables, l.load)?);
+        let counted = Arc::clone(&agent);
+        Ok(LatencySeat {
+            agent: strategy_agent(&label, agent),
+            label,
+            report: Box::new(move || {
+                let mut r = report(&counted);
+                r["threads"] = json!(threads);
+                r["clock_ms"] = json!(clock_ms);
+                r
+            }),
         })
     })())
 }

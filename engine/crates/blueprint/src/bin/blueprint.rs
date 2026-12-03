@@ -1377,75 +1377,9 @@ fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
 /// `latency record|run|hardest`: the latency harness (`arena::latency::cli`; the arena's
 /// README, "Latency") with table strategy files as agents, for the decision speed every major
 /// engine version reports (ROADMAP 2.12: reported, never a gate). An agent named
-/// `blueprint:FILE[?read=RULES]` is the file seated as the arena seats it
-/// (`blueprint::seat::answering_agent`), with its play-time read rules
-/// (`blueprint::ReadRules`); `--tables DIR` gives its bucket tables (default: the file's own)
-/// and `--map off` reads it into memory instead of mapping it (mapped by default, as Mark 3
-/// is played). Each file and rule set is opened once, however many seats name it, and its
-/// opening is timed as the agent's initialization, off the decision clock. Every other name
-/// is one of the arena's bots or the harness's test bots. The harness plays without a rake
-/// or an ante, so a file trained with either is refused.
+/// `blueprint:FILE[?read=RULES]` is that file, as `blueprint::latency` opens it.
 fn latency(args: &[String]) -> Result<(), String> {
-    type Opened = Arc<blueprint::TableBlueprint<Arc<Buckets>>>;
-    let Some(cmd) = args.first() else {
-        return Err(
-            "latency record|run|hardest --option value ... (the arena's README, \
-                    \"Latency\")"
-                .into(),
-        );
-    };
-    let opts = arena::latency::cli::parse(&args[1..])?;
-    let tables = opts.get("tables").map(PathBuf::from);
-    let load = match opts.get("map").map(String::as_str) {
-        None | Some("on") => blueprint::Load::Map,
-        Some("off") => blueprint::Load::Read,
-        Some(other) => return Err(format!("--map: on or off, not {other:?}")),
-    };
-    let opened: std::cell::RefCell<Vec<(PathBuf, blueprint::ReadRules, Opened)>> =
-        std::cell::RefCell::new(Vec::new());
-    let resolve = |name: &str| -> Result<(arena::Agent, f64), String> {
-        let Some(rest) = name.strip_prefix("blueprint:") else {
-            return arena::bots::builtin(name)
-                .or_else(|| arena::latency::testbots::by_name(name))
-                .map(|a| (a, 0.0))
-                .ok_or_else(|| format!("unknown agent {name:?}"));
-        };
-        let t0 = Instant::now();
-        let (path, rules) =
-            blueprint::ReadRules::split(rest).map_err(|e| format!("{name}: {e}"))?;
-        let path = PathBuf::from(path);
-        let known = opened
-            .borrow()
-            .iter()
-            .find(|(p, r, _)| *p == path && *r == rules)
-            .map(|(_, _, b)| Arc::clone(b));
-        let bp = match known {
-            Some(b) => b,
-            None => {
-                let spec = blueprint::TableBlueprint::spec_of(&path)
-                    .map_err(|e| format!("{}: {e}", path.display()))?
-                    .ok_or_else(|| format!("{}: not a table strategy file", path.display()))?;
-                blueprint::check_rake(
-                    &blueprint::rake_chips(&spec.rake)?,
-                    &nlhe::Rake::NONE,
-                    false,
-                )
-                .map_err(|e| format!("{}: {e}", path.display()))?;
-                blueprint::check_ante(spec.ante, 0, false)
-                    .map_err(|e| format!("{}: {e}", path.display()))?;
-                let b: Opened = Arc::new(
-                    blueprint::TableBlueprint::open(&path, tables.as_deref(), load)
-                        .map_err(|e| format!("{}: {e}", path.display()))?
-                        .with_read_rules(rules),
-                );
-                opened.borrow_mut().push((path, rules, Arc::clone(&b)));
-                b
-            }
-        };
-        let agent = blueprint::seat::answering_agent(name, bp);
-        Ok((agent, t0.elapsed().as_secs_f64() * 1000.0))
-    };
-    arena::latency::cli::main(cmd, &opts, &resolve)
+    blueprint::latency::command(args, &blueprint::latency::files_only)
 }
 
 fn main() -> ExitCode {

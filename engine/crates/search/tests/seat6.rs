@@ -4,19 +4,22 @@
 //! other names. Ignored (built tables, as
 //! `tests/cloud_job.rs`): on a small table file with its leaf tables built by `search leaf`,
 //! `search table-match` seats it beside the file (every action legal, the same match on 1 and
-//! 3 threads, its counts in the line) and `search lbr6` plays LBR6 against it.
+//! 3 threads, its counts in the line), `search lbr6` plays LBR6 against it (its counts added
+//! to the report) and `search table-latency` records a set with it and times it.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
 //! ```
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
+use blueprint::latency::Latency;
 use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
-use search::seat6::{lbr6_opponent, table_seat, Named, PREFIX};
+use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
 use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
 
 fn parse(rest: &str) -> Named {
@@ -205,6 +208,50 @@ fn the_hooks_answer_only_search6_names() {
     assert!(missing.is_err());
     let missing = lbr6_opponent("search6:/nonexistent/mark3.bps", None, Load::Read).unwrap();
     assert!(missing.err().unwrap().contains("no leaf tables"));
+    // The latency harness's: its own options refused before any file is read.
+    let opts = |pairs: &[(&str, &str)]| -> HashMap<String, String> {
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    };
+    let refused = |name: &str, command: &str, o: &HashMap<String, String>| -> String {
+        let l = Latency {
+            command,
+            tables: None,
+            load: Load::Read,
+            opts: o,
+        };
+        match latency_seat(name, &l) {
+            Some(Err(e)) => e,
+            Some(Ok(s)) => panic!("{name} is seated as {}", s.label),
+            None => panic!("{name} isn't the hook's"),
+        }
+    };
+    let none = opts(&[]);
+    let l = Latency {
+        command: "run",
+        tables: None,
+        load: Load::Read,
+        opts: &none,
+    };
+    assert!(latency_seat("blueprint:/m/mark3.bps", &l).is_none());
+    assert!(latency_seat("call", &l).is_none());
+    let clock = opts(&[("clock-ms", "5000")]);
+    assert!(refused("search6:/m/f.bps", "record", &clock).contains("--clock-ms is for run"));
+    assert!(
+        refused("search6:/m/f.bps", "run", &opts(&[("clock-ms", "0")]))
+            .contains("--clock-ms: a positive number")
+    );
+    assert!(
+        refused("search6:/m/f.bps", "run", &opts(&[("threads", "0")]))
+            .contains("--threads: a positive number")
+    );
+    assert!(
+        refused("search6:/m/f.bps?multi=average&mthreads=2", "run", &none)
+            .contains("mthreads= is the command's --threads")
+    );
+    assert!(refused("search6:/nonexistent/f.bps", "run", &clock).contains("/nonexistent/f.bps"));
 }
 
 /// A small table blueprint (three at 10 big blinds, the minimal menu) trained with `tables`,
@@ -360,6 +407,93 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
             .to_string()
             .contains("search6:table.bps?iters=40/30/100"),
         "{report}"
+    );
+    // The searcher's counts, added after the run: its solves, far fewer than LBR6's questions.
+    let counts = &report["search6"]["search6:table.bps?iters=40/30/100"];
+    let solves = counts["solves"].as_u64().unwrap();
+    assert!(
+        solves > 0 && solves < counts["decisions"].as_u64().unwrap(),
+        "{counts}"
+    );
+
+    // table-latency: a set recorded with the searcher (searching its multiway pots too) and
+    // the file, then the searcher timed on it with two threads and its clock guard on.
+    let named = format!("search6:{file}?iters=40/30/100&multi=average&miters=1024/1024/1024");
+    let me = format!("blueprint:{file}");
+    let agents = format!("{named},{me},{me}");
+    let set = dir.join("set.json").display().to_string();
+    let record = [
+        "table-latency",
+        "record",
+        "--agents",
+        &agents,
+        "--deals",
+        "6",
+        "--seed",
+        "4",
+        "--stack",
+        "10",
+        "--tables",
+        &t,
+        "--out",
+        &set,
+    ];
+    let (ok, _, err) = search(&record);
+    assert!(ok, "{err}");
+    let report = dir.join("latency.json").display().to_string();
+    let (ok, _, err) = search(&[
+        "table-latency",
+        "run",
+        "--agent",
+        &named,
+        "--fallback",
+        &me,
+        "--sets",
+        &set,
+        "--tables",
+        &t,
+        "--threads",
+        "2",
+        "--clock-ms",
+        "5000",
+        "--out",
+        &report,
+    ]);
+    assert!(ok, "{err}");
+    let r: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
+    let n = r["groups"]["all"]["n"].as_u64().unwrap();
+    assert!(n > 0, "{r}");
+    let seat = &r["seats"]["search6:table.bps?iters=40/30/100&multi=average&miters=1024/1024/1024"];
+    assert_eq!(seat["decisions"].as_u64(), Some(n), "{r}");
+    assert!(seat["solves"].as_u64().unwrap() > 0, "{seat}");
+    assert_eq!(
+        (seat["threads"].as_u64(), seat["clock_ms"].as_f64()),
+        (Some(2), Some(5000.0))
+    );
+    // Refused: the clock in a recording, a name's own threads.
+    let mut clocked = record.to_vec();
+    clocked.extend(["--clock-ms", "5000"]);
+    let (ok, _, err) = search(&clocked);
+    assert!(!ok && err.contains("--clock-ms is for run"), "{err}");
+    let threaded = format!("{named}&mthreads=2");
+    let (ok, _, err) = search(&[
+        "table-latency",
+        "run",
+        "--agent",
+        &threaded,
+        "--fallback",
+        &me,
+        "--sets",
+        &set,
+        "--tables",
+        &t,
+        "--out",
+        &report,
+    ]);
+    assert!(
+        !ok && err.contains("mthreads= is the command's --threads"),
+        "{err}"
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }

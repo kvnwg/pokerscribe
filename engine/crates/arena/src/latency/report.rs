@@ -133,7 +133,8 @@ pub struct RunInfo {
 }
 
 /// The report: the run's facts, the machine, memory, the cgroup's memory events between
-/// `cgroup_before` and now, and the latency groups (all, by set, street and pot type).
+/// `cgroup_before` and now, and the latency groups (all, by set, street, pot type, and street
+/// and pot type together).
 pub fn summarize(
     info: &RunInfo,
     measured: &[Measured],
@@ -157,6 +158,11 @@ pub fn summarize(
             "two-player"
         };
         keyed.entry(format!("pot:{pot}")).or_default().push(m);
+        // The two together: a search agent's budgets are set by street and pot type.
+        keyed
+            .entry(format!("street:{}/pot:{pot}", m.street))
+            .or_default()
+            .push(m);
     }
     for (k, v) in keyed {
         groups.insert(k, group(&v, d, threads));

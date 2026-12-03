@@ -246,6 +246,11 @@ pub struct LimitCounts {
     /// The most work one decision did: the work of the solves it ran (Phase 7's cost model,
     /// [`StreetSolve::work`]).
     pub heaviest_work: u64,
+    /// Solves run, of pots of two and multiway, re-solves and the ones a bound stopped under
+    /// their minimum included; a solve is run once a round (and once more for each off-tree
+    /// action) and its strategy reused for every decision and hand in the round, so LBR6's
+    /// many questions a deal cost a few solves.
+    pub solves: u64,
 }
 
 /// The agent's settings.
@@ -515,6 +520,7 @@ fn seed_of(key: &str) -> u64 {
 #[derive(Default)]
 struct Tally {
     work: AtomicU64,
+    solves: AtomicU64,
 }
 
 /// Mark 4: Mark 3 before the flop, a search of every round after it (see the module notes).
@@ -869,6 +875,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 bound: self.settings.limit.bound(street, deadline),
                                 ..Extras::default()
                             };
+                            tally.solves.fetch_add(1, Relaxed);
                             let solved = match solve_street_with(
                                 &*self.bp,
                                 self.leaf.as_deref(),
@@ -1037,6 +1044,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                             ) else {
                                 return Decide::Unsolved;
                             };
+                            tally.solves.fetch_add(1, Relaxed);
                             let run = solve.run_bounded(budget, &m.bound(street, deadline));
                             tally.work.fetch_add(run.work, Relaxed);
                             if !run.playable() {
@@ -1205,6 +1213,7 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
             let mut c = self.counts.lock().unwrap();
             c.decisions += 1;
             c.heaviest_work = c.heaviest_work.max(tally.work.load(Relaxed));
+            c.solves += tally.solves.load(Relaxed);
             match (&decide, searched) {
                 (_, Some(Ok((capped, stopped)))) => {
                     c.searched += 1;
