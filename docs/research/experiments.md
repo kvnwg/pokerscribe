@@ -6336,7 +6336,14 @@ dry run, all seven tables: about 2 hours of the Mac (1.5 to 3), `MAC_LIMPS.md`.
 
 **Reading.** At lab scale and equal compute no limp tree gains on S: none recovers EV because
 none is measurably lost, and the bigger trees are thinner everywhere (class B), so G partly
-measures undertraining; not proof that limps are worthless at full compute. The over-the-line
+measures undertraining; not proof that limps are worthless at full compute. One training per
+tree (training seed 1, 4 threads): a case-B comparison in `EVALUATION.md`'s terms on one run an
+arm, with only evaluation noise in the SEs. The training tables' and the arena's training noise
+on these trees is unmeasured, so every gap between trees (G, the totals, M against L, the
+arena's opposite sign) can hold training noise of unknown size; LBR6-wide-T's is about 13
+bb/100 a run at this scale, more than E2's differences. Every fresh seed here is an evaluation
+seed: the repeat read the same two files on new deals, so L's 2.5 SE move between seed sets is
+evaluation noise beyond the stated SEs, not training noise. The over-the-line
 bounds and the unknown full-scale cost go to Kevin (the write-up's section 5).
 
 **Recommendation (the write-up's section 6):** keep limps off the tree for now; run the Mac

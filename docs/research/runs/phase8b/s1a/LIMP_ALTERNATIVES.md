@@ -25,6 +25,15 @@ this container's 4 cores; no paid or cloud run. Pre-registered in `docs/research
   -4.94, -3.75, -5.73) and visited 7 to 15% of their information sets against S's 16%. G nets
   out the same deals without the limp, but not the thinness of the limp subtrees, so a negative
   G partly measures undertraining. It is not proof that limps are worthless at full compute.
+- **One training per tree** (training seed 1, 4 threads, each): in `EVALUATION.md`'s terms this
+  compares training configurations (case B) on one run an arm, and every SE here is evaluation
+  noise only. The training-seed noise of the training tables and the arena on these trees is
+  not measured anywhere, so every gap between trees (G, the totals, M against L, the arena's
+  opposite sign) can contain training noise of unknown size. On LBR6-wide-T it is measured at
+  this lab scale: about 13 bb/100 a run (95% 2.5 to 94), so E2's differences and F's flag are
+  within it. The repeat used fresh evaluation seeds (new deals) on the same four files, not new
+  trainings: L's 2.5 SE move between the two seed sets is therefore evaluation noise beyond the
+  stated SEs, not training noise, which would shift both seed sets alike.
 - **M (merged limp lines) is L at a third of the memory**: the same G and total (paired
   differences +0.01 ± 1.17 and +0.25 ± 1.54), every limp on the tree, 88 GB of full average on
   the 128 GB machine. **F (`first_in`)** is level at the tables but loses 153 bb/100 in the arena
@@ -157,6 +166,12 @@ slows wall time, not CPU seconds.
   (three of them limp), 20,000 deals, seed 1,301,731; arm P (S with part (c)'s preflop search)
   on the same deals was pre-registered, but its leaf build couldn't finish in the 2 hours allowed
   (section 3.4).
+- **One training per tree.** S, L, F and M were each trained once, on training seed 1 and 4
+  threads (not reproducible bit for bit on 4 threads, `MAC_LIMPS.md`). The comparison is of
+  training configurations (case B in `EVALUATION.md`, 3 Dec 2026) on one run an arm: every SE
+  in section 3 counts the deals, not the trainings, so the gaps between trees can hold training
+  noise of unknown size (unmeasured for the training tables and the arena; about 13 bb/100 a
+  run on LBR6-wide-T, section 3.3). Every fresh seed in this study is an evaluation seed.
 - AIVAT is not used: three of the four menus have limps, outside its approval; every figure is
   the plain one (luck-adjusted replays at the tables, all-in equity in the arena and LBR6).
 
@@ -268,6 +283,11 @@ way (L by 1.5 SEs, 2.3 on A6). F's upper bound crosses the pre-registered +20 by
 carries the flag (a flag, not a verdict: Te is not adopted). LBR6 itself limped only 50 to 122
 times in 24,000 hands: its wins come from opens and raises, so this says little about limps
 specifically. At k10 and 45M to 64M iterations every lab file is very exploitable (+323 to +341).
+**Training noise swamps these differences**: `EVALUATION.md` (section 3) measures LBR6-wide-T's
+training sd at this lab scale (`six-lean`, k10, 64M, 4 threads) at about 13 bb/100 a run on A6
+and 10.6 on all-in equity, so a difference of two single runs carries about 15 to 18 from
+training alone, more than any De here; F's flag and the three trees' lower figures are
+plausibly training noise.
 
 ### 3.4 E3: the arena, and arm P (part (c)'s preflop search)
 
@@ -301,8 +321,8 @@ pot), and no such reading is built.
 
 ### 3.5 L's repeat on fresh seeds (extra (a))
 
-L against S again, original and twin, on the fresh seeds 1,301,711 to 1,301,717 (new deals at
-every table), 20,004 hands a table, the same files:
+L against S again, original and twin, on the fresh evaluation seeds 1,301,711 to 1,301,717
+(new deals at every table), 20,004 hands a table, the same two files (no new training):
 
 | Table | Class A | G(L), E1 | G(L), repeat | Total, E1 | Total, repeat |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -330,8 +350,9 @@ the twin total -1.41 ± 1.13; L limps itself 8,239 times.
   sample moves, so E1's per-table figures at stations and maniacs should be read with about
   twice their stated SE.
 - **Both seed sets together** (independent deals, the mean of the two): G(L) -2.61 ± 0.82
-  (z -3.2); the total -6.20 ± 1.05; class B -3.54 ± 0.73. The sign stands: at lab scale and
-  equal compute L does worse than S, in the limped hands and outside them.
+  (z -3.2); the total -6.20 ± 1.05; class B -3.54 ± 0.73. The sign stands for these two files:
+  at lab scale and equal compute this L does worse than this S, in the limped hands and outside
+  them. Whether another training of each would agree is training noise, not measured (section 2).
 - **Over the line again**: the repeat's largest table bound is +10.48 at stations (E1's:
   +6.78 at fish247), so the safeguard-1 flag stands on both seed sets, at different tables.
 
@@ -474,7 +495,7 @@ opponent group, or is unknown (an unknown cost counts as over the line).
 | **(i) never limp ourselves** (a play-time switch, on any tree) | nothing in memory | Pooled, a gain within noise: +0.84 ± 0.71 (L), +0.40 ± 0.72 (M), +1.12 ± 0.65 (F), paired against the same tree with its limps. By table, a cost of 2.3 to 5.4 at nits and tags (F at tags -5.39 ± 1.11) and a gain of 5 to 8 at fish247. Reading the bots' limps stays a loss (G -2.6 to -4.0) | extra (d), paired by hand | **Yes**, if adopted: the cost is over 2 at nits and tags |
 | **S never over-limps** (the same switch on today's tree) | nothing | No clear gain: +0.26 ± 0.34 pooled; mixed -1.03 ± 0.58 (the cost's bound 2.2), fish247 +2.27 ± 0.89 | extra (e), paired | Not proposed. If it were: **yes**, the bound at mixed is over 2 |
 | **(iv) part (c)**, preflop search of pots of two, on today's tree | no new tree | Not measured: arm P was not run (its leaf build, about 43 hours here). It can act in at most 49% of class-A hands, preflop only | coverage only | **Yes** (unknown) |
-| **The lab itself**: k10, 45M to 64M iterations, one training seed | the full-scale runs ($16 to $72 for L alone) | Unknown: the limp subtrees are undertrained at this scale (L visited 7% of its information sets), so the lab's sign may not hold at full compute | the Mac measures Mark 3 against S, not a full-limp Mark 3 | **Yes** (unknown) |
+| **The lab itself**: k10, 45M to 64M iterations, one training per tree | the full-scale runs ($16 to $72 for L alone), and three or more trainings per arm | Unknown: the limp subtrees are undertrained at this scale (L visited 7% of its information sets), so the lab's sign may not hold at full compute; and with one training per arm (case B, `EVALUATION.md`) the gaps between trees hold training noise of unknown size at the tables and the arena (about 13 a run on LBR6-wide-T) | the Mac measures Mark 3 against S, not a full-limp Mark 3; training noise not measured | **Yes** (unknown) |
 | L's compute 10% over S's | | Favours L; the conclusion doesn't change | `train.jsonl` | no |
 | E2 at 4,000 deals | hours of LBR6 | SEs 12 to 13: rules out only a De over about +25 | E2 | no (the flag is reported) |
 | E1 at 20,004 hands a table, one seed set | hours of the 4 cores | Not a cost to play: a measurement risk. L's total moved 2.5 SE between the two seed sets, at stations and maniacs, so the stated SEs there look too small | the repeat (section 3.5) | no (reported; the pooled reading uses both seed sets) |
@@ -505,7 +526,7 @@ below with a cost over 2 bb/100 or an unknown one is Kevin's (section 5).
    rest (section 7). A clearly negative G(Mark 3 over S) is the evidence that would justify
    paying for a limp tree at full scale.
 3. **If limps go on the tree, M (merged limp lines) rather than L.** M matches L everywhere it
-   was measured (G(M) - G(L) +0.01 ± 1.17 and totals +0.25 ± 1.54, paired; arena +20.5 against
+   was measured, one training each (G(M) - G(L) +0.01 ± 1.17 and totals +0.25 ± 1.54, paired; arena +20.5 against
    +16.7; LBR6 De -11.5 against -18.4) at a third of the memory: 88 GB of full average on the
    128 GB machine, $3.8 to $17 against $16 to $72. Before a paid M run: its own pre-registered
    gate at full scale, safeguard 2's free check, and a review of imperfect recall after the flop
