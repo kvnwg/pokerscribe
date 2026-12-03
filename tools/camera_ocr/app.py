@@ -27,7 +27,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 import numpy as np  # noqa: E402
 
-from tools.camera_ocr.core import CameraSource, Session, SimulatedCamera, pct, probe_cameras  # noqa: E402
+from tools.camera_ocr.core import (CAMERA_HELP, CameraSource, Session, SimulatedCamera, camera_access,  # noqa: E402
+                                   camera_names, pct, probe_cameras)
 from tools.camera_ocr.matcher import CORRECT, MISSING  # noqa: E402
 from tools.camera_ocr.pattern import make_pattern, render  # noqa: E402
 
@@ -169,8 +170,17 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.list:
+        names = camera_names()
+        if names:
+            print("Cameras macOS lists (index order is usually OpenCV's):")
+            print("\n".join(f"  {i}: {n}" for i, n in enumerate(names)))
+        access = camera_access()
+        if access is False:
+            print(CAMERA_HELP)
+            return 2
         cams = probe_cameras()
-        print("\n".join(d for _i, d in cams) if cams else "no camera could be opened")
+        print("Cameras that open:" if cams else "no camera could be opened")
+        print("\n".join(f"  {d}" for _i, d in cams))
         return 0
 
     from PySide6.QtCore import QTimer

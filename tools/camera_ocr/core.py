@@ -83,6 +83,39 @@ def camera_names() -> List[str]:
         return []
 
 
+CAMERA_HELP = ("macOS hasn't allowed camera access for the app this runs in. Open System Settings, Privacy & "
+               "Security, Camera, turn on Terminal (or the app you started this from), quit it and open it again.")
+
+
+def camera_access(wait: float = 120.0) -> Optional[bool]:
+    """macOS: True if the app this runs in may use the camera. If it has never been asked, ask now
+    (macOS shows its prompt) and wait for the answer. False if refused; None off macOS or without
+    PyObjC's AVFoundation (then OpenCV asks, without waiting)."""
+    if sys.platform != "darwin":
+        return None
+    try:
+        import AVFoundation  # type: ignore
+    except Exception:
+        return None
+    media = AVFoundation.AVMediaTypeVideo
+    status = AVFoundation.AVCaptureDevice.authorizationStatusForMediaType_(media)
+    if status == 3:  # authorized
+        return True
+    if status in (1, 2):  # restricted, denied
+        return False
+    done = threading.Event()
+    answer = {"ok": False}
+
+    def handler(granted):
+        answer["ok"] = bool(granted)
+        done.set()
+
+    print("Asking macOS for camera access: answer its prompt (Allow).", file=sys.stderr)
+    AVFoundation.AVCaptureDevice.requestAccessForMediaType_completionHandler_(media, handler)
+    done.wait(wait)
+    return answer["ok"]
+
+
 def probe_cameras(max_index: int = 6) -> List[Tuple[int, str]]:
     """(index, description) for each camera OpenCV can open. Opening a camera asks for the Camera
     permission the first time (macOS: Privacy & Security, Camera, for the app you launch from)."""
@@ -120,6 +153,8 @@ class CameraSource:
     def open(self) -> str:
         import cv2
 
+        if camera_access() is False:
+            raise RuntimeError(CAMERA_HELP)
         backend = cv2.CAP_AVFOUNDATION if sys.platform == "darwin" else cv2.CAP_ANY
         self.cap = cv2.VideoCapture(self.index, backend)
         if not self.cap.isOpened():
