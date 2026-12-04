@@ -8038,6 +8038,30 @@ S1b - 1 for Manager Fred. Kevin's decision after BR6 on R0's purification (purif
   added: reported, never retuned.
 - **Cost**: $0 so far; the tally stays $5.52.
 
+## S1b: N with near-all-in for agents built from now, (b) amended (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The manager's decision at 02:35 UTC on the salvage review's misread fix
+(PR #192, `runs/phase8b/s1a/SALVAGE.md`), recorded as `runs/s1b/AMENDMENT_NEAR_ALL_IN.md`
+(Amendment 3) before any judged hand.
+- **The fix**: `near-all-in` reads a raise above the menu's other raises that leaves the raiser
+  at most a quarter of the pot behind once called as the menu's all-in. N alone reads it as the
+  largest other raise. It fires on 9 of 13,603 raises at the training tables, never in BR6 or
+  the arena, and on LBR6-wide-T's two-pot bet when it commits.
+- **Who reads with it**: C and every agent built from now read with `never-all-in+near-all-in`.
+  The frozen anchors R0 and R0-P keep N alone. N's leave-one-out leaves both rules out together.
+  Te is unchanged. L and P are discarded.
+- **(b)** (`runs/s1b/b_lab/PREREG_N.md`, Amendment 3): both arms read with
+  `never-all-in+near-all-in`.
+  - Binaries, bindings and tools come from one commit of main after #192.
+  - An equivalence check against the first pilot (92c2147, N alone, seeds 1,301,541 to 543) runs
+    first.
+  - The timing pilot is then rerun on held seeds 1,301,544 (tables), 1,301,545 (arena) and
+    1,301,539 (LBR6). N_T and N_A come from it.
+- **Raised once**: C reads with the fix and the anchor doesn't, so Δe includes the fix's effect
+  where an exploiter commits a raiser off the menu (wide-T's two-pot bet). Suggested: report Δe
+  against R0-P read with `near-all-in` beside the gated figure.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

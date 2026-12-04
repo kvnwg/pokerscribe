@@ -11,6 +11,10 @@ more exploitable). C is the new blueprint + N, the anchor is R0-P (Mark 3 + N), 
 leave-one-out and K5 to K7 aren't run. See `AMENDMENT_P_OFF.md`. The text below is kept as
 approved.
 
+**Amended 4 Dec 2026, 02:35 UTC: N with near-all-in** (the manager, on the salvage review's
+misread fix). C and every agent built from now read with `never-all-in+near-all-in`, and C-N
+leaves both rules out. R0 and R0-P keep N alone. See `AMENDMENT_NEAR_ALL_IN.md`.
+
 **Status: Kevin approved, 3 Dec 2026** (put to him by the manager; his reply "yes"):
 
 1. this amendment as written: P's keep, drop or refer rule, the per-table reporting, the

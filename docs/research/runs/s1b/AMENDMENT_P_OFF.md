@@ -4,6 +4,10 @@ S1b - 1 for Manager Fred. This records Kevin's decision on P (purification), rel
 manager at 01:50 UTC on 4 Dec 2026 and recorded in `../../MANAGER.md`. It amends `AMENDMENT.md`
 and the plans that build on R0. Nothing paid has been spent that matters only if P stays.
 
+**Amended 4 Dec 2026, 02:35 UTC** (`AMENDMENT_NEAR_ALL_IN.md`): C and every agent built from now
+read with `never-all-in+near-all-in`, and N's leave-one-out leaves both rules out. R0 and R0-P
+keep N alone. L and P are discarded (`../phase8b/s1a/SALVAGE.md`).
+
 ## Why
 
 BR6 on R0's purification (`br6_mark3/results/README.md`, 4 Dec): a best response inside Mark 3's

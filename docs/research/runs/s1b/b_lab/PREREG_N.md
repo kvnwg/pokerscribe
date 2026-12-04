@@ -8,9 +8,11 @@ applies: "For (b), the searcher on the lab R0 against the lab R0 at a lab budget
 training tables and LBR6-wide-T. It is a screen, never a promotion (2.3), and costs $0 in the
 S4/S5 worker's container, where the files are.
 
-**Status.** Everything below is fixed now except N_T and N_A, which a commit adds before any
-judged hand (from a new timing pilot, by the rule under "Sizes"). The new leaf tables' sha256
-was added on 4 Dec 2026, before the pilot ran. Te and the selection rule itself (the family, the
+**Status.** Everything below is fixed now except three items, which a commit adds before any
+judged hand: the main commit the binaries are built from and their sha256s, and N_T and N_A
+(from the timing pilot, by the rule under "Sizes"). The new leaf tables' sha256 was added on
+4 Dec 2026, before any pilot ran. **Amended before any judged hand** (Amendment 3, at the end):
+both arms read with `never-all-in+near-all-in`. Te and the selection rule itself (the family, the
 transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2). Until he fixes them,
 (b)'s figures are reported and rank nothing.
 
@@ -18,10 +20,10 @@ transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2). Until h
 
 | | `PREREG.md` (closed) | Here |
 | --- | --- | --- |
-| The lab R0 | the 64M file purified (`bafa2857...`), read with N | **the 64M file itself** (`f9d4ea25...`), read with N |
+| The lab R0 | the 64M file purified (`bafa2857...`), read with N | **the 64M file itself** (`f9d4ea25...`), read with N and `near-all-in` (Amendment 3) |
 | Leaf tables | built from the purified file (`lab_r0.bps.leaf`) | **built from the 64M file** (`lab_n.bps.leaf`, the same command) |
 | Seeds | `s1b0-b-lab-search`, 1,301,501 to 1,301,520 | **`s1b0-b-lab-n-search`, 1,301,526 to 1,301,545**, in the same layout |
-| Binaries and tools | f3421cc, then Amendment 1's 92c2147 | **92c2147 for every run** (Amendment 1's, tested there) |
+| Binaries and tools | f3421cc, then Amendment 1's 92c2147 | **one commit of main at or after #192's merge for every run** (Amendment 3; 92c2147's binary built the leaf tables and played the first pilot) |
 | How runs execute | whole runs, then shards (Amendment 1) | **shards from the start** |
 | The searcher's counts, the conditions, the reading, the size rule, N_E, the guards, the safeguards | as written there | **unchanged** |
 
@@ -34,18 +36,18 @@ this file (trade-off (f) below).
 | | |
 | --- | --- |
 | Spec | `../p_lab/spec.json`, sha256 `3c1c7ddbae81f549a9707dc1be5caba3fecf91fcda8b36f5d5298b3ce7dfb5b7`: `six-lean`, 100bb, k10, no pruning, dense layout with the full average, 4 threads, training seed 1 |
-| **The lab R0 without P**: the worker's 64M file (stages at 16M, 32M and 64M; 3,623 s), played with `read=never-all-in` | `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b` |
+| **The lab R0 without P**: the worker's 64M file (stages at 16M, 32M and 64M; 3,623 s), played with `read=never-all-in+near-all-in` (Amendment 3) | `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b` |
 | Leaf tables, `lab_n.bps.leaf` (`search leaf --strategy lab_n.bps --tables k10 --deals 20000 --lanes 16 --threads 4`, the 92c2147 binary; the worker, 4 Dec 2026, before the pilot: 294,751,206 bytes, 45,999 leaves, 180 parts, seed 7, peak 861 MB) | `3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d` |
-| `search` binary | built from 92c2147 (PR #186) in the worker's container: `7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89`. It played as f3421cc's on the purified file (`PREREG.md`, Amendment 1, test 3) |
-| Bindings (`pokerscribe_engine`, for `compare.py`) | built from f3421cc: `pokerscribe_engine.abi3.so` `0a1deb89e5ad4cfcf4ea72de1272caec213ce6f06a057ee051f14d706124c9cd` |
-| Tools | `compare.py` and `tools/shards.py` from 92c2147. That `compare.py` predates #180, so each table shard runs as one `--jobs 1` process, at most four at a time |
+| `search` binary | built from main at or after #192's merge, in the worker's container (Amendment 3): the commit and sha256 are written here before any judged hand. Until Amendment 3 it was 92c2147's (`7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89`), which built the leaf tables and played the first pilot |
+| Bindings (`pokerscribe_engine`, for `compare.py`) | built from the same commit (Amendment 3), sha256 written here before any judged hand. Until Amendment 3: f3421cc's `0a1deb89e5ad4cfcf4ea72de1272caec213ce6f06a057ee051f14d706124c9cd`, which can't read `near-all-in` |
+| Tools | `compare.py` and `tools/shards.py` from the same commit. That `compare.py` has #180's spawn fix, so a table shard may use `--jobs`; the hands are the same at any `--jobs` |
 
 ## Arms
 
 LAB_N is the 64M file above. Both arms play it on the same machine and binaries.
-- **R**, the lab R0 without P: `blueprint:LAB_N?read=never-all-in&map=1`.
+- **R**, the lab R0 without P: `blueprint:LAB_N?read=never-all-in+near-all-in&map=1`.
 - **S**, the searcher on it:
-  `search6:LAB_N?read=never-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1`.
+  `search6:LAB_N?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1`.
   The counts and their reasons are `PREREG.md`'s ("Arms" and "The budgets' calibration"):
   - pots of two at the gate's settings, not cut;
   - multiway pots from the multiway search's average, at about 1 s a solve on the purified file.
@@ -62,9 +64,9 @@ from the reservation `roadmap-s1b0-comparisons`), in `PREREG.md`'s layout plus 2
 | E | LBR6-wide-T against R and against S on one seed. De = (against S) - (against R), paired by deal, all-in equity (A6 reported) | N_E = 12,000 deals | 1,301,536 |
 | A, reported | the arena: S at one seat among five R (`search table-match`), plain figure (AIVAT reported) | N_A deals | 1,301,537 |
 | Speed, reported | `search table-latency` on S, record then run, one thread, guard 60 s, clock guard off: p50, p95, p99, worst, fallbacks and deadline violations against that guard | 300 deals | 1,301,538 |
-| Timing pilot, never pooled | S and R at each table (120 hands, `compare.py`), the arena (50 deals) and LBR6-wide-T against S (20 deals) | as written | 1,301,541 the tables, 1,301,542 the arena, 1,301,543 LBR6 |
+| Timing pilot, never pooled | S and R at each table (120 hands, `compare.py`), the arena (50 deals) and LBR6-wide-T against S (20 deals) | as written | Amendment 3: 1,301,544 the tables, 1,301,545 the arena, 1,301,539 LBR6. The first pilot (N alone, 92c2147) used 1,301,541, 542 and 543 |
 
-Seeds 1,301,539, 1,301,540, 1,301,544 and 1,301,545 are held for reruns of the pilot only.
+Seed 1,301,540 is held for a rerun of the pilot only.
 Seeds 1,301,533 to 1,301,535 are left unused, as 1,301,508 to 1,301,510 were.
 
 ## Reading (fixed)
@@ -119,6 +121,9 @@ They run in shards from the start, by `PREREG.md`'s Amendment 1:
 The pilot is the free check (2), with the same coverage (3): the training tables, LBR6-wide-T and
 the arena, and no development or held-out opponent. There is no review (4), since it costs $0.
 
+`near-all-in` (Amendment 3) is a misread fix, not a trade-off: it changes the reading only of
+raises that commit the raiser, and both arms read the same way.
+
 ## What `PREREG.md`'s runs left
 
 - On the purified file and f3421cc's binary, the speed run and E against R finished. On 92c2147's
@@ -127,3 +132,29 @@ the arena, and no development or held-out opponent. There is no review (4), sinc
   never read as (b)'s yardstick.
 - E against R's figure (all-in equity +321.1 ± 6.4 bb/100) and the speed figures were seen. Both
   measure the purified file, which nothing here plays.
+
+## Amendment 3 (4 Dec 2026, about 02:45 UTC, before any judged hand): near-all-in
+
+The manager adopted the salvage review's misread fix (PR #192, `../AMENDMENT_NEAR_ALL_IN.md`).
+Agents built from now read with `never-all-in+near-all-in`, the lab R0 included. Frozen anchors
+keep N alone. (b)'s screen should measure the searcher as C will use it, and LBR6-wide-T's two-pot
+bet can commit the raiser, so E can differ. Both arms change. The text above is updated in place
+(the arms, the files, the pilot's seeds, the status). What changed from the commits before it:
+
+- **The arms**: `read=never-all-in` becomes `read=never-all-in+near-all-in` on R and S. The
+  searcher's counts, the leaf tables (`search leaf` takes no read rule) and every condition's
+  seed and size are as before.
+- **Binaries and tools**: 92c2147's binary and f3421cc's bindings can't read `near-all-in`.
+  `search`, the bindings, `compare.py` and `tools/shards.py` all come from one commit of main at
+  or after #192's merge. The commit and both sha256s are written under "Files" before any judged
+  hand.
+- **Equivalence check, before the pilot**: the new binary with N alone must reproduce the first
+  pilot's figures (92c2147, N alone) exactly:
+  - the arena, 50 deals on 1,301,542, report figures equal to every digit;
+  - LBR6-wide-T against S, 20 deals on 1,301,543, the same;
+  - `compare.py` at tags, 120 hands on 1,301,541, the same line.
+  If any differs, it stops for the manager.
+- **The pilot**: run again with `near-all-in` on both arms on held seeds, 1,301,544 (tables),
+  1,301,545 (arena) and 1,301,539 (LBR6). N_T and N_A come from it by the rule under "Sizes", and
+  so does the stop rule. The first pilot is recorded beside it, never pooled.
+- **Nothing was read**: no condition of this file has run.
