@@ -464,6 +464,39 @@ def test_the_two_six_max_lineups_against_a_rust_agent(tools):
         assert [s["position"] for s in mine["by_seat"]] == ["BTN", "SB", "BB", "UTG", "HJ", "CO"]
 
 
+
+def test_a_raked_match_and_its_parts_pooled(tools, tmp_path, capsys):
+    """--rake (K1: 5%, at most 3 big blinds, no flop no drop) reaches the match; with
+    --processes the parts are pooled, the rake each agent paid and the house's take weighted
+    by hands. Parts at different rakes are not pooled."""
+    b0, _, _ = tools
+    b0.main(["tag", "--deals", "4", "--seed", "40", "--rake", "5,3,nfnd"])
+    assert "rake 5,3,nfnd" in capsys.readouterr().out
+    out = tmp_path / "raked.json"
+    b0.main(["tag", "--deals", "20", "--seed", "40", "--rake", "5,3,nfnd", "--processes", "2",
+             "--out", str(out)])
+    assert "rake 5,3,nfnd" in capsys.readouterr().out
+    pooled = json.loads(out.read_text())
+    parts = [b0.run("tag", 10, seed=seed, rake="5,3,nfnd")[0].to_dict() for seed in (40, 41)]
+    hands = sum(p["hands"] for p in parts)
+    assert pooled["config"]["rake"] == {"percent": 5.0, "cap_bb": 3.0, "no_flop_no_drop": True}
+    assert pooled["rake"]["structure"] == "5,3,nfnd"
+    assert pooled["rake"]["raked_hands"] == sum(p["rake"]["raked_hands"] for p in parts) > 0
+    assert pooled["rake"]["bb_per_100_hands"] == pytest.approx(
+        sum(p["hands"] * p["rake"]["bb_per_100_hands"] for p in parts) / hands)
+    for index in (0, 1):
+        a, b = (next(x for x in p["results"] if x["index"] == index) for p in parts)
+        r = pooled["results"][index]
+        assert r["bb_per_100"] == pytest.approx((a["bb_per_100"] + b["bb_per_100"]) / 2)
+        assert r["rake_paid_bb_per_100"] == pytest.approx(
+            (a["hands"] * a["rake_paid_bb_per_100"] + b["hands"] * b["rake_paid_bb_per_100"])
+            / (a["hands"] + b["hands"]))
+    plain = b0.run("tag", 10, seed=40)[0].to_dict()
+    assert "rake" not in b0.pool_reports([plain]) and "rake_paid_bb_per_100" not in \
+        b0.pool_reports([plain])["results"][0]
+    with pytest.raises(ValueError, match="not at one rake"):
+        b0.pool_reports([parts[0], plain])
+
 def test_the_sizes_of_a_match(tools):
     b0, _, _ = tools
     assert b0.split(10, 3) == [4, 3, 3] and b0.split(2, 5) == [1, 1] and b0.split(7, 1) == [7]

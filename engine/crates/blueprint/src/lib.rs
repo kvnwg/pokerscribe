@@ -48,11 +48,13 @@ pub mod buckets;
 pub mod dense;
 pub mod file;
 pub mod gate;
+pub mod latency;
 pub mod matches;
 pub mod play;
 pub mod post;
 pub mod probs;
 pub mod respond;
+pub mod route;
 pub mod seat;
 pub mod spec;
 pub mod table_match;
@@ -73,6 +75,7 @@ pub use spec::{
     describe_menu, describe_table_menus, menu, rake_chips, table_menus, with_limp, DenseSettings,
     LimpRule, PruneSettings, Spec, TableSpec, Training, MENU_NAMES,
 };
+pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
 pub use table_play::{ReadRules, TableBlueprint};
 pub use train::{
     anon_huge_bytes, build_game, build_table_game, load_table_file, open_table_file,

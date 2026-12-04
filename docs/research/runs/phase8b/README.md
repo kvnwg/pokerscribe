@@ -336,6 +336,19 @@ turns H7 to `rollout` there.
 - **Leaf tables**: 21.8 GB in f32 at 16 lanes (8,510 starts); Phase 7's build at 200bb planned
   1.76 h on 64 threads for 8,669 starts, so 1 to 2.5 h here (the table game's walks are
   shallower at 100bb but carry six seats).
+
+  **Correction (3 Dec 2026, the S4/S5 worker; the figures above are kept as written).**
+  - The 8,510 starts are `blueprint size`'s *distinct* two-player turn-start states: the
+    street, who folded, and the chips in.
+  - The leaf build (`search::table_leaf`, S2) makes one table per *node of the table tree*. A
+    start state reached by different betting lines is a different node, with its own strategy
+    below it.
+  - Mark 3's tree has 45,999 two-player turn-start nodes, counted by the lab R0's build (`search leaf` on PR #167's `p_lab` file, whose tree is Mark 3's: the same 75,470,624 information sets at k10).
+  - At k200 in f32: 45,999 x 200 x 200 x 16 x 4 bytes = **117.8 GB** at 16 lanes. That is
+    51.5 GB at 7 lanes, or 58.9 GB in f16.
+  - The build walks 5.4 times the starts planned.
+  - The choices (per-node tables, fewer lanes, f16, one table per start state, or rollouts)
+    go to Kevin, with a $0 measurement on the lab R0 (`leaf_starts/`, its own PR).
 - **The rest is measured by Phase 7 and Phase 8** (section 0).
 
 ### 2.2 Memory on the c4a-highcpu-64 (128 GB)
@@ -353,6 +366,14 @@ turns H7 to `rollout` there.
 | The leaf build, in parts | 2.65 GB at the peak (Phase 7) |
 
 Disk: 100 GB (the file, the leaf parts and the table file, results).
+
+**Correction (3 Dec 2026; the table is kept as written).**
+- The leaf tables' row rests on the miscount in 2.1: per tree node, they are 117.8 GB at 16
+  lanes in f32.
+- With the strategy file and up to about 21 GB of a match's solves, that is about 145 GB. It
+  doesn't fit this machine's 128 GB.
+- At 7 lanes (51.5 GB, about 78 GB in all) or in f16 (58.9 GB, about 86 GB) it fits.
+- The disk needs about 240 GB for the parts and the table file.
 
 ### 2.3 Decision time
 
@@ -621,7 +642,7 @@ Q6 before any cloud step.
 | S1 | Six-max real state for search: per-seat ranges and their updates (1.5), positions, dead chips, the round's root, the census counters | `search` (`search::table`) |
 | S2 | Two-player pots: Phase 7's flop, turn and river on a two-player state of the table (1.3); the leaf build on a table file (`search leaf` for `TableBlueprint`, the two-player turn starts, parts, the cloud job) | `search`, `blueprint` |
 | S3 | **The multiway solver** (1.4): the subgame as a `cfr::Game`, hand draws from ranges, the depth rule, the ladder, continuation choices and rollouts through Mark 3, batched deterministic Linear MCCFR, frozen own actions, re-solving, NashConv on river spots | `search::multi`, `cfr` |
-| S4 | The agent `search6`: Mark 3 before the flop, S2 or S3 after by 1.2, the `lbr::Strategy` and arena seat reporting its chances for AIVAT; V1 and V2 as settings; the 10 s limit (2.3): every solve anytime, the work count and cap, the clock guard, the fallback to Mark 3, one solve a decision, the counts. The strategy file a parameter | `search`, `subgame`, `cfr`, `arena` |
+| S4 | The agent `search6`: Mark 3 before the flop, S2 or S3 after by 1.2, the `lbr::Strategy` and arena seat reporting its chances for AIVAT; V1 and V2 as settings; the 10 s limit (2.3): every solve anytime, the work count and cap, the clock guard, the fallback to Mark 3, one solve a decision, the counts. The strategy file a parameter (built 3 Dec, `search::six`: S4a and S4c in pots of two; S4b's multiway search is `Multiway::Search`, off by default until C1 sets its budgets, named `search6:F?multi=average`, V2 `multi=final`, T5's turn depth a switch; the multiway records for S7's timing report not yet) | `search`, `subgame`, `cfr`, `arena` |
 | S5 | `search6:<file>?tables=<dir>&leaf=<file>` in `pokerscribe_engine` and `blueprint table-match`; `tools/compare.py` already takes `--base blueprint:F` (built 3 Dec, `search::seat6`: the table match is `search table-match`, as `blueprint` can't depend on `search`, and `search lbr6` reads it; options `read=`, `iters=`, `work=`, `min=` too) | `py`, `blueprint`, `search`, `lbr6` |
 | S6 | LBR6 (3.2) | `lbr` or `search` |
 | S7 | The cap's calibration (P3a), the bench (P3), the budgets' study (P2) and the replay of a step's heaviest decisions as commands | `search` |
@@ -650,6 +671,15 @@ written. Estimates below are low / **central** / high, from 2.4's figures.
 | **C3, the repeat** | G1, G2, G3 on fresh seeds and their replays (no pilot, nothing reported) | 4.9 / **15.8** / 54.9 | $7.50 / **$24** / $83 | **$40** |
 | **In all** | | 14.5 / **40.3** / 129.8 | $22 / **$61** / $197 | **$100** |
 | Bucket | The leaf tables kept (21.8 GB; the parts deleted once the table file checks) | | about $0.45 a month | |
+
+**Correction (3 Dec 2026; the estimates and caps above are kept as written, and no cap
+changes).** C1's leaf-table hours and the bucket line rest on the miscount in 2.1:
+- 45,999 tables, 117.8 GB at 16 lanes in f32, about $2.40 a month in the bucket;
+- 5.4 times the walks planned.
+At the plan's cost a walk, the build would take 5.4 to 13.5 h on its own. The lab R0's build
+(0.77 thread-microseconds a node and deal at k10, 177 s on 4 threads) suggests it may be less,
+but that isn't measured at k200. Until a table choice is made (2.1's correction), C1's hours
+and cost aren't known.
 
 - **C2's and C3's caps are confirmed, or lowered, from C1's measured thread-seconds a deal and
   N, before they launch**, as Phase 8's gate costs were redone from its calibration. If C1 says

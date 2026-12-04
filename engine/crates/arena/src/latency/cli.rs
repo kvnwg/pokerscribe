@@ -56,9 +56,21 @@ pub type Resolve<'a> = dyn Fn(&str) -> Result<(Agent, f64), String> + 'a;
 
 /// Runs one command (`record`, `run` or `hardest`).
 pub fn main(cmd: &str, opts: &HashMap<String, String>, resolve: &Resolve) -> Result<(), String> {
+    main_with(cmd, opts, resolve, &|| serde_json::Value::Null)
+}
+
+/// [`main`], with what the agents did added to `run`'s report as its `seats`, read after
+/// the run (their counts: an agent that counts its decisions, such as a search agent's
+/// solves and fallbacks; `null` leaves it out).
+pub fn main_with(
+    cmd: &str,
+    opts: &HashMap<String, String>,
+    resolve: &Resolve,
+    seats: &dyn Fn() -> serde_json::Value,
+) -> Result<(), String> {
     match cmd {
         "record" => cmd_record(opts, resolve),
-        "run" => cmd_run(opts, resolve),
+        "run" => cmd_run(opts, resolve, seats),
         "hardest" => cmd_hardest(opts),
         _ => Err(format!("latency record|run|hardest, not {cmd:?}")),
     }
@@ -101,7 +113,11 @@ fn cmd_record(o: &HashMap<String, String>, resolve: &Resolve) -> Result<(), Stri
     Ok(())
 }
 
-fn cmd_run(o: &HashMap<String, String>, resolve: &Resolve) -> Result<(), String> {
+fn cmd_run(
+    o: &HashMap<String, String>,
+    resolve: &Resolve,
+    seats: &dyn Fn() -> serde_json::Value,
+) -> Result<(), String> {
     let deadline_ms: f64 = get(o, "deadline-ms", 10_000.0)?;
     let margin_ms: f64 = get(o, "margin-ms", 500.0)?;
     if margin_ms <= 0.0 || margin_ms >= deadline_ms {
@@ -143,13 +159,20 @@ fn cmd_run(o: &HashMap<String, String>, resolve: &Resolve) -> Result<(), String>
         sets: sets.clone(),
     };
     let measured = run_set(&mut g, &points)?;
-    let report = summarize(&info, &measured, before.as_ref());
+    let mut report = summarize(&info, &measured, before.as_ref());
+    let seats = seats();
+    if !seats.is_null() {
+        report["seats"] = seats;
+    }
     let text = serde_json::to_string_pretty(&report).unwrap();
     std::fs::write(need(o, "out")?, &text).map_err(|e| e.to_string())?;
     if let Some(p) = o.get("ms-out") {
         let ms: Vec<_> = measured
             .iter()
-            .map(|m| json!({"id": m.id, "ms": m.ms, "source": m.source, "cpu_s": m.cpu_s}))
+            .map(|m| {
+                json!({"id": m.id, "ms": m.ms, "source": m.source, "cpu_s": m.cpu_s,
+                       "street": m.street, "players_in": m.players_in})
+            })
             .collect();
         std::fs::write(p, serde_json::to_string(&ms).unwrap()).map_err(|e| e.to_string())?;
     }

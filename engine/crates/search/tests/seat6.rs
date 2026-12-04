@@ -1,22 +1,29 @@
 //! Phase 8b, S5: Mark 4's agent by name, `search6:FILE[?OPTIONS]` (`search::seat6`). The
-//! options in any order, each changing what it says and nothing else, the refusals, the name
-//! for reports, and the hooks' answers for other names. Ignored (built tables, as
+//! options in any order, each changing what it says and nothing else (the multiway search's,
+//! S4b, only with it on; the leaf tables' choice and values off unless named), the refusals,
+//! the name for reports, and the hooks' answers for other names. Ignored (built tables, as
 //! `tests/cloud_job.rs`): on a small table file with its leaf tables built by `search leaf`,
 //! `search table-match` seats it beside the file (every action legal, the same match on 1 and
-//! 3 threads, its counts in the line) and `search lbr6` plays LBR6 against it.
+//! 3 threads, its counts in the line; again with the opponent alone choosing on the tables
+//! held in f16), `search lbr6` plays LBR6 against it (its counts added
+//! to the report) and `search table-latency` records a set with it and times it.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
 //! ```
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
+use blueprint::latency::Latency;
 use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
-use search::seat6::{lbr6_opponent, table_seat, Named, PREFIX};
-use search::six::SixSettings;
+use search::leaf::LeafValues;
+use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
+use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
+use search::solve::LeafChoice;
 
 fn parse(rest: &str) -> Named {
     Named::parse(rest).unwrap_or_else(|e| panic!("{rest}: {e}"))
@@ -101,6 +108,168 @@ fn every_option_sets_what_it_names_in_any_order() {
 }
 
 #[test]
+fn the_leaf_options_are_off_unless_named_and_change_only_what_they_name() {
+    let choice_and_values = |n: &Named| (n.settings.two.leaf_choice, n.settings.two.leaf_values);
+    // Off by default: the gate's, both players choosing, the values as the file holds them.
+    let gate = SixSettings::gate();
+    assert_eq!(
+        (gate.two.leaf_choice, gate.two.leaf_values),
+        (LeafChoice::Both, LeafValues::F32)
+    );
+    assert_eq!(
+        choice_and_values(&parse("f.bps")),
+        (LeafChoice::Both, LeafValues::F32)
+    );
+    // Named at the defaults, they change nothing and the name for reports leaves them out.
+    let same = parse("f.bps?leaf-values=f32&leaf-choice=both");
+    assert_eq!(
+        choice_and_values(&same),
+        (LeafChoice::Both, LeafValues::F32)
+    );
+    assert_eq!(same.label(), "search6:f.bps");
+    // f16 values (option C) and the opponent alone choosing (option B), each alone.
+    let c = parse("r0.bps?leaf-values=f16&read=never-all-in");
+    assert_eq!(choice_and_values(&c), (LeafChoice::Both, LeafValues::F16));
+    assert_eq!(
+        c.label(),
+        "search6:r0.bps?read=never-all-in&leaf-values=f16"
+    );
+    let b = parse("r0.bps?read=never-all-in&leaf-choice=opponent");
+    assert_eq!(
+        choice_and_values(&b),
+        (LeafChoice::Opponent, LeafValues::F32)
+    );
+    assert_eq!(
+        b.label(),
+        "search6:r0.bps?read=never-all-in&leaf-choice=opponent"
+    );
+    // Both, among the other options: the rest of the settings stay as named, and the name for
+    // reports puts them after `min` and reads back as the same settings.
+    let n = parse(
+        "/m/r0.bps?leaf-values=f16&multi=average&min=16&leaf-choice=opponent\
+         &iters=40/30/100&leaf=/l/r0.leaf",
+    );
+    assert_eq!(
+        choice_and_values(&n),
+        (LeafChoice::Opponent, LeafValues::F16)
+    );
+    assert_eq!(n.leaf, Some(PathBuf::from("/l/r0.leaf")));
+    assert_eq!(n.settings.limit.min_iterations, 16);
+    assert_eq!(n.settings.multiway, Multiway::Search(MultiSix::plan()));
+    let two = &n.settings.two;
+    assert_eq!(
+        (
+            two.flop_iterations,
+            two.turn_iterations,
+            two.river_iterations
+        ),
+        (40, 30, 100)
+    );
+    assert_eq!(
+        (
+            two.flop_target,
+            two.turn_target,
+            two.river_target,
+            two.prune
+        ),
+        (
+            gate.two.flop_target,
+            gate.two.turn_target,
+            gate.two.river_target,
+            gate.two.prune
+        )
+    );
+    let label = n.label();
+    assert_eq!(
+        label,
+        "search6:r0.bps?iters=40/30/100&min=16&leaf-choice=opponent&leaf-values=f16\
+         &multi=average"
+    );
+    let again = parse(label.strip_prefix(PREFIX).unwrap());
+    assert_eq!(choice_and_values(&again), choice_and_values(&n));
+    assert_eq!(again.settings.limit, n.settings.limit);
+    assert_eq!(again.settings.multiway, n.settings.multiway);
+
+    // Refused: an unknown choice or precision, an option given twice.
+    assert!(refused("f.bps?leaf-choice=me").contains("both or opponent"));
+    assert!(refused("f.bps?leaf-choice=").contains("both or opponent"));
+    assert!(refused("f.bps?leaf-values=f8").contains("f32 or f16"));
+    assert!(refused("f.bps?leaf-values=f16&leaf-values=f32").contains("twice"));
+    assert!(refused("f.bps?leaf-choice=both&leaf-choice=opponent").contains("twice"));
+    assert!(refused("f.bps?leafvalues=f16").contains("leaf-choice, leaf-values"));
+}
+
+#[test]
+fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
+    assert_eq!(parse("f.bps").settings.multiway, Multiway::Blueprint);
+    assert_eq!(
+        parse("f.bps?multi=off").settings.multiway,
+        Multiway::Blueprint
+    );
+    assert_eq!(
+        parse("f.bps?multi=average").settings.multiway,
+        Multiway::Search(MultiSix::plan())
+    );
+    assert_eq!(
+        parse("f.bps?multi=average").label(),
+        "search6:f.bps?multi=average"
+    );
+    let n = parse(
+        "/m/r0.bps?mthreads=4&mturn=river&mmin=8&mwork=5_000/none/7&miters=1000/2000/3000\
+         &read=never-all-in&multi=final",
+    );
+    let Multiway::Search(m) = n.settings.multiway else {
+        panic!("{n:?}");
+    };
+    assert_eq!(
+        m,
+        MultiSix {
+            iterations: [1_000, 2_000, 3_000],
+            play: MultiPlay::Final,
+            turn_leaf: true,
+            work: [Some(5_000), None, Some(7)],
+            min_iterations: 8,
+            threads: 4,
+            ..MultiSix::plan()
+        }
+    );
+    // The name for reports: the play's options after the two-player ones, the threads left
+    // out (the same answer on any number); read back as the same search.
+    let label = n.label();
+    assert_eq!(
+        label,
+        "search6:r0.bps?read=never-all-in&multi=final&miters=1000/2000/3000\
+         &mwork=5000/none/7&mmin=8&mturn=river"
+    );
+    let again = parse(label.strip_prefix(PREFIX).unwrap());
+    assert_eq!(
+        again.settings.multiway,
+        Multiway::Search(MultiSix { threads: 1, ..m })
+    );
+    assert!(parse("f.bps?multi=average&mturn=end")
+        .label()
+        .ends_with("multi=average"));
+
+    // The search's options need it on.
+    for bad in ["miters=1/2/3", "multi=off&mturn=river", "mthreads=2"] {
+        assert!(
+            refused(&format!("f.bps?{bad}")).contains("needs multi=average or multi=final"),
+            "{bad}"
+        );
+    }
+    assert!(refused("f.bps?multi=on").contains("off, average or final"));
+    let on = |o: &str| refused(&format!("f.bps?multi=average&{o}"));
+    assert!(on("mturn=flop").contains("end or river"));
+    assert!(on("mthreads=0").contains("a positive number"));
+    assert!(on("mmin=x").contains("a number"));
+    for bad in ["1/2", "1/0/3", "1/x/3"] {
+        assert!(on(&format!("miters={bad}")).contains("flop/turn/river"));
+    }
+    assert!(on("mwork=0/none/none").contains("flop/turn/river"));
+    assert!(on("miters=1/2/3&miters=1/2/3").contains("twice"));
+}
+
+#[test]
 fn bad_names_are_refused() {
     assert!(refused("").contains("strategy file"));
     assert!(refused("?read=never-all-in").contains("strategy file"));
@@ -134,6 +303,50 @@ fn the_hooks_answer_only_search6_names() {
     assert!(missing.is_err());
     let missing = lbr6_opponent("search6:/nonexistent/mark3.bps", None, Load::Read).unwrap();
     assert!(missing.err().unwrap().contains("no leaf tables"));
+    // The latency harness's: its own options refused before any file is read.
+    let opts = |pairs: &[(&str, &str)]| -> HashMap<String, String> {
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    };
+    let refused = |name: &str, command: &str, o: &HashMap<String, String>| -> String {
+        let l = Latency {
+            command,
+            tables: None,
+            load: Load::Read,
+            opts: o,
+        };
+        match latency_seat(name, &l) {
+            Some(Err(e)) => e,
+            Some(Ok(s)) => panic!("{name} is seated as {}", s.label),
+            None => panic!("{name} isn't the hook's"),
+        }
+    };
+    let none = opts(&[]);
+    let l = Latency {
+        command: "run",
+        tables: None,
+        load: Load::Read,
+        opts: &none,
+    };
+    assert!(latency_seat("blueprint:/m/mark3.bps", &l).is_none());
+    assert!(latency_seat("call", &l).is_none());
+    let clock = opts(&[("clock-ms", "5000")]);
+    assert!(refused("search6:/m/f.bps", "record", &clock).contains("--clock-ms is for run"));
+    assert!(
+        refused("search6:/m/f.bps", "run", &opts(&[("clock-ms", "0")]))
+            .contains("--clock-ms: a positive number")
+    );
+    assert!(
+        refused("search6:/m/f.bps", "run", &opts(&[("threads", "0")]))
+            .contains("--threads: a positive number")
+    );
+    assert!(
+        refused("search6:/m/f.bps?multi=average&mthreads=2", "run", &none)
+            .contains("mthreads= is the command's --threads")
+    );
+    assert!(refused("search6:/nonexistent/f.bps", "run", &clock).contains("/nonexistent/f.bps"));
 }
 
 /// A small table blueprint (three at 10 big blinds, the minimal menu) trained with `tables`,
@@ -250,6 +463,41 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
     assert_eq!(other["work_capped"], 0, "{other}");
     assert_eq!(one["other_seats"], three["other_seats"]);
 
+    // The leaf options: the opponent alone choosing (7 of the 16 lanes) on the tables held in
+    // f16. Every action legal, its name with them in the line, its pots of two searched.
+    let leafed = format!(
+        "search6:{file}?read=never-all-in&iters=40/30/100&leaf-choice=opponent&leaf-values=f16"
+    );
+    let (ok, text, err) = search(&[
+        "table-match",
+        "--strategies",
+        &format!("{leafed},{file}"),
+        "--tables",
+        &t,
+        "--deals",
+        "40",
+        "--seed",
+        "3",
+        "--threads",
+        "3",
+        "--lineup",
+        "0,1,1",
+    ]);
+    assert!(ok, "{err}");
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+    let results = line["report"]["results"].as_array().unwrap();
+    assert_eq!(
+        results[0]["agent"],
+        "0:search6:table.bps?read=never-all-in&iters=40/30/100&leaf-choice=opponent\
+         &leaf-values=f16"
+    );
+    for r in results {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+    }
+    let other = &line["other_seats"][0];
+    assert_eq!(other["name"], serde_json::json!(leafed));
+    assert!(other["searched"].as_u64().unwrap() > 0, "{other}");
+
     // Refused: an unknown option, missing leaf tables.
     let bad = format!("search6:{file}?bogus=1,{file}");
     let (ok, _, err) = search(&["table-match", "--strategies", &bad, "--tables", &t]);
@@ -289,6 +537,93 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
             .to_string()
             .contains("search6:table.bps?iters=40/30/100"),
         "{report}"
+    );
+    // The searcher's counts, added after the run: its solves, far fewer than LBR6's questions.
+    let counts = &report["search6"]["search6:table.bps?iters=40/30/100"];
+    let solves = counts["solves"].as_u64().unwrap();
+    assert!(
+        solves > 0 && solves < counts["decisions"].as_u64().unwrap(),
+        "{counts}"
+    );
+
+    // table-latency: a set recorded with the searcher (searching its multiway pots too) and
+    // the file, then the searcher timed on it with two threads and its clock guard on.
+    let named = format!("search6:{file}?iters=40/30/100&multi=average&miters=1024/1024/1024");
+    let me = format!("blueprint:{file}");
+    let agents = format!("{named},{me},{me}");
+    let set = dir.join("set.json").display().to_string();
+    let record = [
+        "table-latency",
+        "record",
+        "--agents",
+        &agents,
+        "--deals",
+        "6",
+        "--seed",
+        "4",
+        "--stack",
+        "10",
+        "--tables",
+        &t,
+        "--out",
+        &set,
+    ];
+    let (ok, _, err) = search(&record);
+    assert!(ok, "{err}");
+    let report = dir.join("latency.json").display().to_string();
+    let (ok, _, err) = search(&[
+        "table-latency",
+        "run",
+        "--agent",
+        &named,
+        "--fallback",
+        &me,
+        "--sets",
+        &set,
+        "--tables",
+        &t,
+        "--threads",
+        "2",
+        "--clock-ms",
+        "5000",
+        "--out",
+        &report,
+    ]);
+    assert!(ok, "{err}");
+    let r: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
+    let n = r["groups"]["all"]["n"].as_u64().unwrap();
+    assert!(n > 0, "{r}");
+    let seat = &r["seats"]["search6:table.bps?iters=40/30/100&multi=average&miters=1024/1024/1024"];
+    assert_eq!(seat["decisions"].as_u64(), Some(n), "{r}");
+    assert!(seat["solves"].as_u64().unwrap() > 0, "{seat}");
+    assert_eq!(
+        (seat["threads"].as_u64(), seat["clock_ms"].as_f64()),
+        (Some(2), Some(5000.0))
+    );
+    // Refused: the clock in a recording, a name's own threads.
+    let mut clocked = record.to_vec();
+    clocked.extend(["--clock-ms", "5000"]);
+    let (ok, _, err) = search(&clocked);
+    assert!(!ok && err.contains("--clock-ms is for run"), "{err}");
+    let threaded = format!("{named}&mthreads=2");
+    let (ok, _, err) = search(&[
+        "table-latency",
+        "run",
+        "--agent",
+        &threaded,
+        "--fallback",
+        &me,
+        "--sets",
+        &set,
+        "--tables",
+        &t,
+        "--out",
+        &report,
+    ]);
+    assert!(
+        !ok && err.contains("mthreads= is the command's --threads"),
+        "{err}"
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }

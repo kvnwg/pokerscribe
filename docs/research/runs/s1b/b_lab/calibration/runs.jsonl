@@ -1,0 +1,4 @@
+{"tag":"step1","name":"search6:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in&multi=average&miters=4096/4096/4096","wall_seconds":184}
+{"tag":"step3","name":"search6:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in&iters=400/80/1000&multi=average&miters=6976/4096/4096","wall_seconds":153}
+{"tag":"step3b","name":"search6:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in&iters=400/80/1000&multi=average&miters=6976/4096/4096","wall_seconds":879}
+{"tag":"probe_t20","name":"search6:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in&iters=400/20/1000&multi=average&miters=6976/4096/4096","wall_seconds":66}

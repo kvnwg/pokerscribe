@@ -18,21 +18,45 @@
 //!   gate's, 400/300/1000; the exploitability targets stay the gate's);
 //! - `work=F/T/R`: the limit's work caps by street ([`Limit::work`]), each a number or
 //!   `none` (default none);
-//! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32).
+//! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32);
+//! - `leaf-choice=both|opponent`: who picks a continuation strategy at the flop's leaves of a
+//!   pot of two ([`LeafChoice`]): both players (the gate's, as Pluribus; 16-lane tables) or
+//!   the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold
+//!   those 7 bit for bit);
+//! - `leaf-values=f32|f16`: how the leaf tables hold their values ([`LeafValues`]): as the
+//!   file holds them (the gate's) or rounded to 16-bit floats when read, half the memory;
+//! - `multi=off|average|final`: the pots of three or more ([`Multiway`]): Mark 3 plays them
+//!   (`off`, the default: V1), or the multiway solver searches them ([`MultiSix::plan`]),
+//!   playing its average (`average`, the plan's) or its final iteration (`final`, V2).
+//!
+//! With `multi=average` or `multi=final`, the multiway search's own options:
+//!
+//! - `miters=F/T/R`: the iterations of a flop, a turn and a river solve (default
+//!   [`MultiSix::plan`]'s placeholders, 262,144 each, until C1 sets the budgets);
+//! - `mwork=F/T/R`: their work caps, each a number or `none` (default none);
+//! - `mmin=N`: the fewest iterations a capped solve must reach to be played (default 4,096);
+//! - `mturn=end|river`: where a turn with three or four players ends (`end`, the plan's;
+//!   `river`: at the river's card, trade-off T5);
+//! - `mthreads=N`: threads a solve (default 1; the same answer on any number).
 //!
 //! Every other setting is [`SixSettings::gate`]'s. The limit's clock guard isn't offered: a
-//! match must repeat.
+//! match must repeat. The latency harness ([`latency_seat`], `search table-latency run`)
+//! sets it for a run with `--clock-ms`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use abstract_game::Bucketer;
+use blueprint::latency::{Latency, LatencySeat};
 use blueprint::table_match::{match_spec, OtherSeat, TableMatch};
 use blueprint::{Load, ReadRules, TableSpec};
 use serde_json::json;
 
+use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
-use crate::six::{Search6, SixSettings};
+use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings};
+use crate::solve::LeafChoice;
 
 /// The prefix of the names.
 pub const PREFIX: &str = "search6:";
@@ -68,6 +92,8 @@ impl Named {
             settings: SixSettings::gate(),
         };
         let mut seen: Vec<&str> = Vec::new();
+        // The multiway search's own options, read once `multi=` is known.
+        let mut multi: Vec<(&str, &str)> = Vec::new();
         for option in options.into_iter().flat_map(|o| o.split('&')) {
             let (key, value) = option
                 .split_once('=')
@@ -109,10 +135,64 @@ impl Named {
                     named.settings.limit.min_iterations =
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
                 }
+                "leaf-choice" => {
+                    named.settings.two.leaf_choice = LeafChoice::named(value)
+                        .ok_or_else(|| format!("leaf-choice={value}: both or opponent"))?;
+                }
+                "leaf-values" => {
+                    named.settings.two.leaf_values = LeafValues::named(value)
+                        .ok_or_else(|| format!("leaf-values={value}: f32 or f16"))?;
+                }
+                "multi" => {
+                    named.settings.multiway = match value {
+                        "off" => Multiway::Blueprint,
+                        "average" => Multiway::Search(MultiSix::plan()),
+                        "final" => Multiway::Search(MultiSix {
+                            play: MultiPlay::Final,
+                            ..MultiSix::plan()
+                        }),
+                        _ => return Err(format!("multi={value}: off, average or final")),
+                    }
+                }
+                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" => multi.push((key, value)),
                 _ => {
                     return Err(format!(
-                        "{key}=: the options are tables, leaf, read, map, iters, work and min"
+                        "{key}=: the options are tables, leaf, read, map, iters, work, min, \
+                         leaf-choice, leaf-values, multi, miters, mwork, mmin, mturn and \
+                         mthreads"
                     ))
+                }
+            }
+        }
+        for (key, value) in multi {
+            let Multiway::Search(m) = &mut named.settings.multiway else {
+                return Err(format!("{key}= needs multi=average or multi=final"));
+            };
+            match key {
+                "miters" => {
+                    m.iterations = streets(key, value, |s| number::<u64>(s).filter(|&n| n > 0))?
+                }
+                "mwork" => {
+                    m.work = streets(key, value, |s| match s {
+                        "none" => Some(None),
+                        s => number::<u64>(s).filter(|&w| w > 0).map(Some),
+                    })?
+                }
+                "mmin" => {
+                    m.min_iterations =
+                        number(value).ok_or_else(|| format!("mmin={value}: a number"))?
+                }
+                "mturn" => {
+                    m.turn_leaf = match value {
+                        "end" => false,
+                        "river" => true,
+                        _ => return Err(format!("mturn={value}: end or river")),
+                    }
+                }
+                _ => {
+                    m.threads = number(value)
+                        .filter(|&t| t > 0)
+                        .ok_or_else(|| format!("mthreads={value}: a positive number"))?
                 }
             }
         }
@@ -134,8 +214,9 @@ impl Named {
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
-    /// the play (`read`, `iters`, `work`, `min`) when they aren't the defaults, in that order;
-    /// no directories.
+    /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
+    /// `miters`, `mwork`, `mmin`, `mturn`) when they aren't the defaults, in that order; no
+    /// directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -163,15 +244,36 @@ impl Named {
         }
         let limit = &self.settings.limit;
         if limit.work != gate.limit.work {
-            let w: Vec<String> = limit
-                .work
-                .iter()
-                .map(|w| w.map_or_else(|| "none".into(), |w| w.to_string()))
-                .collect();
-            options.push(format!("work={}", w.join("/")));
+            options.push(format!("work={}", works(&limit.work)));
         }
         if limit.min_iterations != gate.limit.min_iterations {
             options.push(format!("min={}", limit.min_iterations));
+        }
+        if two.leaf_choice != gate.two.leaf_choice {
+            options.push(format!("leaf-choice={}", two.leaf_choice.name()));
+        }
+        if two.leaf_values != gate.two.leaf_values {
+            options.push(format!("leaf-values={}", two.leaf_values.name()));
+        }
+        if let Multiway::Search(m) = &self.settings.multiway {
+            let plan = MultiSix::plan();
+            options.push(match m.play {
+                MultiPlay::Average => "multi=average".into(),
+                MultiPlay::Final => "multi=final".into(),
+            });
+            if m.iterations != plan.iterations {
+                let [f, t, r] = m.iterations;
+                options.push(format!("miters={f}/{t}/{r}"));
+            }
+            if m.work != plan.work {
+                options.push(format!("mwork={}", works(&m.work)));
+            }
+            if m.min_iterations != plan.min_iterations {
+                options.push(format!("mmin={}", m.min_iterations));
+            }
+            if m.turn_leaf {
+                options.push("mturn=river".into());
+            }
         }
         if options.is_empty() {
             format!("{PREFIX}{file}")
@@ -179,6 +281,15 @@ impl Named {
             format!("{PREFIX}{file}?{}", options.join("&"))
         }
     }
+}
+
+/// Work caps by street, `F/T/R`, `none` for no cap.
+fn works(work: &[Option<u64>; 3]) -> String {
+    let w: Vec<String> = work
+        .iter()
+        .map(|w| w.map_or_else(|| "none".into(), |w| w.to_string()))
+        .collect();
+    w.join("/")
 }
 
 /// A number, `_` allowed between its digits.
@@ -198,18 +309,23 @@ fn streets<T>(key: &str, value: &str, one: impl Fn(&str) -> Option<T>) -> Result
 }
 
 /// What the agent did, for a report: its decisions as the limit counts them
-/// ([`Search6::take_counts`], which this takes) and Mark 3's decisions and off-tree share.
-pub fn report<B: Bucketer + Send + Sync>(agent: &Search6<B>) -> serde_json::Value {
+/// ([`Search6::take_counts`], which this takes) and Mark 3's decisions and off-tree share
+/// (the rollouts' draws not counted).
+pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_json::Value {
     let c = agent.take_counts();
     json!({
         "decisions": c.decisions,
         "searched": c.searched,
+        "multiway": c.multiway,
         "work_capped": c.work_capped,
         "clock_stopped": c.clock_stopped,
         "fallback": c.fallback,
         "unsolved": c.unsolved,
         "pruned": c.pruned,
+        "unmet": c.unmet,
+        "past_leaf": c.past_leaf,
         "heaviest_work": c.heaviest_work,
+        "solves": c.solves,
         "blueprint_decisions": agent.bp.decisions(),
         "blueprint_off_tree_share": agent.bp.off_tree_share(),
     })
@@ -253,12 +369,86 @@ pub fn lbr6_opponent(
     tables: Option<&Path>,
     load: Load,
 ) -> Option<Result<lbr6::Opponent, String>> {
+    lbr6_searcher(spec, tables, load).map(|r| {
+        r.map(|(name, agent)| lbr6::Opponent {
+            name,
+            strategy: agent,
+        })
+    })
+}
+
+/// [`lbr6_opponent`]'s name and agent, kept by the caller to read its counts ([`report`])
+/// after the run.
+pub fn lbr6_searcher(
+    spec: &str,
+    tables: Option<&Path>,
+    load: Load,
+) -> Option<Result<(String, Arc<Search6>), String>> {
     let rest = spec.strip_prefix(PREFIX)?;
     Some((|| {
         let named = Named::parse(rest)?;
-        Ok(lbr6::Opponent {
-            name: named.label(),
-            strategy: Arc::new(named.open(tables, load)?),
+        Ok((named.label(), Arc::new(named.open(tables, load)?)))
+    })())
+}
+
+/// `search table-latency`'s agents for `search6:` names ([`blueprint::latency::LatencyHook`]):
+/// the name's agent (the command's `--tables` and `--map` for a name that gives none), its
+/// file checked as the harness's table is (no rake, no ante), seated by [`strategy_agent`];
+/// in `run`'s report its counts ([`report`]) under its label, with the threads and the clock.
+///
+/// The command's `--threads` (1 by default, as the harness counts them) are its solves'
+/// threads, a pot of two's turn solves and the multiway solves (a name's `mthreads=` is
+/// refused here); the caller sizes rayon's pool, which a pot of two's flop solves use, to
+/// match. `--clock-ms N` turns the limit's clock guard on at N ms in `run` (off by default,
+/// as in a match; refused in `record`, whose set must repeat).
+pub fn latency_seat(name: &str, l: &Latency<'_>) -> Option<Result<LatencySeat, String>> {
+    let rest = name.strip_prefix(PREFIX)?;
+    Some((|| {
+        let mut named = Named::parse(rest)?;
+        let threads: usize = match l.opts.get("threads") {
+            None => 1,
+            Some(v) => v
+                .parse()
+                .ok()
+                .filter(|&t| t > 0)
+                .ok_or_else(|| format!("--threads: a positive number, not {v:?}"))?,
+        };
+        let clock_ms: Option<f64> = match l.opts.get("clock-ms") {
+            None => None,
+            Some(_) if l.command == "record" => {
+                return Err("--clock-ms is for run: a recorded set must repeat".into())
+            }
+            Some(v) => Some(
+                v.parse()
+                    .ok()
+                    .filter(|&ms: &f64| ms > 0.0)
+                    .ok_or_else(|| format!("--clock-ms: a positive number, not {v:?}"))?,
+            ),
+        };
+        let s = &mut named.settings;
+        s.two.turn_threads = threads;
+        if let Multiway::Search(m) = &mut s.multiway {
+            if m.threads != MultiSix::plan().threads {
+                return Err(format!(
+                    "{name}: mthreads= is the command's --threads in table-latency"
+                ));
+            }
+            m.threads = threads;
+        }
+        s.limit.clock = clock_ms.map(|ms| Duration::from_secs_f64(ms / 1000.0));
+        match_spec(&named.strategy, false, false)?;
+        let label = named.label();
+        let agent = Arc::new(named.open(l.tables, l.load)?);
+        let counted = Arc::clone(&agent);
+        Ok(LatencySeat {
+            agent: strategy_agent(&label, agent),
+            label,
+            report: Box::new(move || {
+                let mut r = report(&counted);
+                r["threads"] = json!(threads);
+                r["clock_ms"] = json!(clock_ms);
+                r
+            }),
         })
     })())
 }
