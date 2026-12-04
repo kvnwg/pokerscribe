@@ -8414,6 +8414,50 @@ search of pots of two on (`pfsearch:`, PR #205), against R (B), in bb/100:
   was mostly start-up; the sizes were the registered ones either way.
 - **Cost**: $0.
 
+## S1b.0: R0-P against B0 on the Mac, read once (4 Dec 2026)
+
+Kevin's free run of `runs/s1b/mac_r0p/MAC.md` (Kevin's Mac, arm64, 8 cores; commit 6f9f68e;
+Mark 3's file checked by its sha256), relayed by the manager; the figures are in
+`runs/s1b/mac_r0p/RESULT.md`. R0-P (Mark 3 + N) minus B0, `compare.py`, 6,000 hands a table,
+"replayed 6 times", seeds 1,301,546 to 1,301,556, 0 hands not replayable:
+- **Training tables, pooled**: -18.3 ± 2.5 bb/100 over 42,000 hands (3 Dec's loss split:
+  -19.4 ± 3.3, z +0.27).
+- **Held-out tables, pooled** (reported only): -14.9 ± 3.5 over 24,000 (3 Dec: -23.6 ± 4.0,
+  z +1.65).
+- **Per table**: the largest losses at stations (-66.2 ± 10.8) and maniacs (-32.1 ± 7.7); the
+  only wins at nits (+7.8 ± 3.8) and tags (+4.9 ± 4.0).
+- **Reading** (`MAC.md`): it agrees with 3 Dec (no |z| over 3). The figure starts S1b.0's
+  projection against B0: a candidate clears S1b's table bar (about +1.5 bb/100) only with an
+  expected gain over about 19.8 bb/100, so S1b.0's result goes to Kevin under that rule before
+  any money is spent on S1b.
+- **Cost**: $0.
+
+## S1b, (b) with the preflop search: the build and Amendment 1 (4 Dec 2026)
+
+S1b - 1, $0, after the manager's go for option A of `runs/s1b/b_lab/PREREG_PF.md`. S_pf is (b)'s
+searcher with the preflop search of pots of two on.
+- **The build** (#210): `preflop=two` on a `search6:` name.
+  - Preflop decisions go to the table preflop search on the same blueprint.
+  - The searcher's own preflop actions are read by the solve that played them, so the flop
+    search starts from the range S_pf played.
+  - Its counts and each preflop solve's time (`preflop_solve_ms`) are in the reports.
+  - Tests: with the option off, play and reports are S's; with it on, the preflop play is
+    `pfsearch:`'s and the postflop play is S's in hands it didn't touch; the own-range rule on
+    a constructed hand; refused without the pfleaf; an ignored test playing table-match and
+    LBR6-wide-T by name.
+- **What the tests showed**: in the arena (S_pf among five R) and the speed set (recorded by R
+  seats), every preflop action is on the menu, so the preflop search never fires.
+- **Amendment 1** (the manager's, before anything ran):
+  - (b)'s A is taken as S_pf's. In its place, a 1,215-deal equivalence check on (b)'s first
+    three A shards: rows hand for hand and the digest; any difference stops.
+  - The speed set stays; it times the postflop path. The preflop solve times come from E's
+    LBR6 records (count, p50, p95, p99, worst), reported, not a gate.
+  - Compute falls from about 176 to about 166 core-hours.
+  - Seeds: `s1b0-b-lab-n-pfsearch`, 1,301,558 to 1,301,565.
+- **Next**: after t1, alone in the container: the pfleaf, the equivalence, the pilot, then E, T
+  and speed; A's check once (b)'s results are merged.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
