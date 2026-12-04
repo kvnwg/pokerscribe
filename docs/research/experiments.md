@@ -8007,7 +8007,7 @@ before the data, `RESULTS.md`).
 ## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
-reading `read.py`. C's pilot has run (below); nothing judged has.
+reading `read.py`. C's and B's pilots have run on the purified file (below); nothing judged has.
 
 - **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
   machine. Two options load the same file differently: C rounds the values to f16 when read
@@ -8038,6 +8038,20 @@ reading `read.py`. C's pilot has run (below); nothing judged has.
   R0 becomes the unpurified 64M lab file with N. Both pilots are repeated on it before any judged
   hand, with sd_V and the sizes recomputed. C's and B's pilots here, on the purified file, stay
   pilots.
+- **B's pilot** (4 Dec, $0, on the purified file, `pilot_B/`): a pilot only, never pooled and
+  not used for the sizes.
+  - 0 hands of 840 differ. P: +0.0 ± 0.0 bb/100.
+  - L: one deal of 100 differs (deal 53, by 4.97 bb), so x_L +0.83 ± 0.83 bb/100 (z +1.00).
+  - Problems: three "all in 100bb deep preflop" flags, all S's (tags AKo, maniacs 55, fish247
+    Q7s), none of V's. No stop under Amendment 1.
+  - Cost: 983 core-s for the tables' 840 hands; 1,355 and 1,325 core-s for the two LBR6 arms'
+    100 deals (B's and S's).
+  - B changes S's play rarely: its option acts only at the flop's leaves of a pot of two.
+- **Amendment 2** (4 Dec, before any judged hand): C and B move to `lab_n.bps` (the unpurified
+  file, sha256 f9d4ea25...) and its leaf tables `lab_n.bps.leaf` (3948899e...). The pilots run
+  again there on fresh seeds (C's tables 1,301,633 + i and LBR6 1,301,640; B's 1,301,683 + i and
+  1,301,690), each sizing its own variant by the rule. The judged seeds are unchanged (none
+  played). They run after S1b's timing pilot on that file, which needs the machine alone.
 
 ## Research notes (paraphrased, with sources)
 

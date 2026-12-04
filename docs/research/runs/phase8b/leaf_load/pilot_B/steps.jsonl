@@ -1,0 +1,20 @@
+{"step":"start B: commit fd287da, search f3f46c11a8f31221, bindings 317be6844486ca8a, lab_r0.bps bafa2857598cf346, leaf d6f783b08f1d4c45","at":"2026-12-04T01:33:18Z"}
+{"step":"L-V: start","at":"2026-12-04T01:33:18Z"}
+{"step":"P-mixed: start","at":"2026-12-04T01:33:18Z"}
+{"step":"L-S: start","at":"2026-12-04T01:33:18Z"}
+{"step":"P-stations: start","at":"2026-12-04T01:33:18Z"}
+{"step":"P-mixed: exit 0, 195 s","at":"2026-12-04T01:36:33Z"}
+{"step":"P-nits: start","at":"2026-12-04T01:36:33Z"}
+{"step":"P-nits: exit 0, 76 s","at":"2026-12-04T01:37:49Z"}
+{"step":"P-tags: start","at":"2026-12-04T01:37:49Z"}
+{"step":"P-stations: exit 0, 492 s","at":"2026-12-04T01:41:30Z"}
+{"step":"P-lags: start","at":"2026-12-04T01:41:30Z"}
+{"step":"P-lags: exit 0, 196 s","at":"2026-12-04T01:44:46Z"}
+{"step":"P-maniacs: start","at":"2026-12-04T01:44:46Z"}
+{"step":"P-tags: exit 0, 419 s","at":"2026-12-04T01:44:48Z"}
+{"step":"P-fish247: start","at":"2026-12-04T01:44:48Z"}
+{"step":"P-maniacs: exit 0, 95 s","at":"2026-12-04T01:46:21Z"}
+{"step":"P-fish247: exit 0, 445 s","at":"2026-12-04T01:52:13Z"}
+{"step":"L-V: exit 0, 1919 s","at":"2026-12-04T02:05:17Z"}
+{"step":"L-S: exit 0, 1945 s","at":"2026-12-04T02:05:43Z"}
+{"step":"all ended: 9 of 9 files","at":"2026-12-04T02:05:43Z"}

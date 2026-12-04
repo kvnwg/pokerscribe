@@ -152,3 +152,38 @@ hands that differ). So its second line's "problems in its hands" are V's flags i
 hands where V and S can differ. In every other hand, V's flags are S's. `read.py` reports both lines a table. The flag stops a run when it
 shows on V's line; the manager then compares it with S's play in that hand. Any other kind of
 problem stops it on either line.
+
+## Amendment 2 (4 Dec 2026, after Kevin took purification off S1b's default; before any judged hand)
+
+Kevin took P off S1b's default (#190, `../../s1b/AMENDMENT_P_OFF.md`). The lab R0 is now the
+unpurified 64M lab file with N, and S1b.0 (b) is pre-registered again on it. The manager (01:50
+UTC): C's judged runs move to that file once S1b names it, with sd_V checked on it again; B's
+pilot is repeated on it before any judged B hand. S1b named the file at 01:52 UTC.
+
+**The files** (in place of "The agents"' files; everything else there stands):
+- `lab_n.bps`: the unpurified 64M lab file, sha256 `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b`,
+  read with `read=never-all-in` as before.
+- `lab_n.bps.leaf`: its leaf tables, built for S1b by `search leaf --lanes 16 --deals 20000`
+  with the 92c2147 binary (sha256 `7c2042ac...f89`), sha256
+  `3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d`.
+- S becomes
+  ```
+  search6:lab_n.bps?read=never-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1
+  ```
+  C and B are S with `&leaf-values=f16` and `&leaf-choice=opponent`, as before. The binary and
+  bindings stay #183's (fd287da, now on main), both arms of every comparison on the same ones.
+
+**Pilots again, on lab_n** (never pooled, at most four processes, nice 10; the same shape as
+"pilot"): C's tables 1,301,633 + i and LBR6 1,301,640; B's tables 1,301,683 + i and LBR6
+1,301,690. Each variant's sizes come from its own pilot here by the fixed rule in "Sizes", and
+go to the manager with the hours before any judged hand. The stop rule reads as Amendment 1
+says.
+
+**Judged seeds**: unchanged, as "Conditions" lists them. None of them has been played.
+
+**The pilots on the purified file** (`pilot_C/` and `pilot_B/`) stay as they were run: pilots, reported,
+never pooled, and not used for the sizes.
+
+**Order**: after S1b's timing pilot on lab_n (which needs the machine alone), and not while S1b's
+speed run for lab_n runs (it needs the machine alone too). Beside S1b's other judged runs they
+only make those slower (work-based limits, no clock).
