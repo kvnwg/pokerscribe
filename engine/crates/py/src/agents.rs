@@ -202,31 +202,34 @@ pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
 /// an error when the file, its tables or its preflop leaf tables can't be loaded.
 pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix(search::table_preflop::PREFIX)?;
-    let (path, tables, load, read) = match split_options(rest) {
-        Ok(x) => x,
-        Err(e) => return Some(Err(format!("{name}: {e}"))),
-    };
+    Some(pfsearch(name, rest, Some(ante)).map(|(agent, _)| strategy_agent(name, agent)))
+}
+
+/// The table blueprint with the preflop search on that a `pfsearch:` name asks for (`rest`,
+/// the name after its prefix; the options as [`split_options`] reads them) and the ante its
+/// file was trained with, refused before it is opened when `ante` is given and isn't that;
+/// errors name `name`. Its default settings (`TablePreflopSettings::default`), as in
+/// `search lbr6`.
+pub(crate) fn pfsearch(
+    name: &str,
+    rest: &str,
+    ante: Option<Chips>,
+) -> Result<(search::table_preflop::TablePreflop, Chips), String> {
+    let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
     let path = Path::new(path);
     match blueprint::TableBlueprint::spec_of(path) {
         Ok(Some(_)) => {}
-        Ok(None) => {
-            return Some(Err(format!(
-                "{name}: pfsearch: is for table strategy files"
-            )))
-        }
-        Err(e) => return Some(Err(format!("{name}: {e}"))),
+        Ok(None) => return Err(format!("{name}: pfsearch: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
     }
-    if let Err(e) =
-        trained_ante(name, path, None).and_then(|trained| check_ante(name, trained, ante))
-    {
-        return Some(Err(e));
+    let trained = trained_ante(name, path, None)?;
+    if let Some(ante) = ante {
+        check_ante(name, trained, ante)?;
     }
     let settings = search::table_preflop::TablePreflopSettings::default();
-    Some(
-        search::table_preflop::TablePreflop::open(path, tables, read, Some(settings), load)
-            .map(|s| strategy_agent(name, s))
-            .map_err(|e| format!("{name}: {e}")),
-    )
+    let agent = search::table_preflop::TablePreflop::open(path, tables, read, Some(settings), load)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((agent, trained))
 }
 
 /// The agent a name `search6:<file>[?options]` asks for: Mark 4's six-max searcher
