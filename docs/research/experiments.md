@@ -8041,7 +8041,7 @@ before the data, `RESULTS.md`).
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
 reading `read.py`. C's and B's pilots have run on the purified file and again on Amendment 3's
-build (below); nothing judged has.
+build. B stopped by the rule; **C passed its judged runs** (below).
 
 - **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
   machine. Two options load the same file differently: C rounds the values to f16 when read
@@ -8129,6 +8129,43 @@ build (below); nothing judged has.
   - B: stopped by the rule, with no spend and no amendment. B keeps counting as over 2 bb/100
     (P's power at the cap would have been 11%). It is revisited only if it becomes the leading
     design, as a costed plan for Kevin.
+- **C's judged runs** (4 Dec, $0, in the container below S1b's judged runs, `judged_C/` and
+  `judged_C_R/`): **C passes the no-worse bar in P, L and R.** Reading the leaf values in f16
+  doesn't make the lab searcher measurably worse.
+  - Build 4add526 (search c5a85f73..., bindings cf5f9304...), `lab_n.bps` (f9d4ea25...) and its
+    leaf tables (3948899e...), both arms read `never-all-in+near-all-in`. N_V 600 hands a table,
+    N_L 1,000 deals. Seeds: P 1,301,611 + i, R 1,301,621 + i, L 1,301,632.
+  - **P passes**: +1.20 ± 0.67 bb/100 ("replayed 6 times", 4,200 hands), x - 2.5 SE -0.47. 30
+    hands of 4,200 differ, 3 to 6 a table; no table's figure is outside 2 SE of 0.
+  - **R passes**: +0.13 ± 0.14 bb/100 (4,200 hands), x - 2.5 SE -0.22. 12 hands differ, none at
+    mixed or stations.
+  - **L passes**: x_L -0.95 ± 6.52 bb/100, z -0.15 (LBR6 against C minus against S, paired by
+    deal over 1,000 deals; the bar is z under +2.5). Its MDE is 21.8 bb/100, against about 45
+    planned at the pilot's sd. LBR6 wins +146.6 ± 25.1 bb/100 against C and +147.6 ± 25.3
+    against S (all-in equity); on the actual results the difference is +2.19 ± 6.91, and with A6
+    -3.79 ± 6.03.
+  - No stop: no illegal action (L: 0 by LBR6 and 0 by its opponents, both arms), no decision the
+    engine couldn't replay (0 of 11,294 asked in P, 0 of 11,056 in R). Every "all in 100bb deep
+    preflop" flag was S's (21 in P, 27 in R), none on C's line where the two part, so none stops
+    a run under Amendment 1.
+  - Cost: P 13,158 core-s, R 9,624, L 63,800 (C's arm 32,679, 32.7 a deal; S's 31,121, 31.1 a
+    deal). About 24.1 core-hours in all, against about 33 planned. C's arm ran beside S's for
+    its first 2 hours, so the two arms' seconds don't measure f16's cost.
+  - **Three interruptions; every judged figure comes from pieces that ran unbroken from their
+    start.** No partial rows were kept or read, and every restart played the same hands and deals.
+    - 10:50 UTC: the container was reclaimed (no tracked task was running). L's two arms and P at
+      fish247 were cut. The runner restarted them at 11:39. It now holds a lock and clears the
+      old machine's process ids (#201).
+    - 15:48 UTC: the container's memory limit (15 GB) killed C's L arm, by the worker's mistake.
+      Three Python 3.11 diagnostic table runs for S1b's cloud refusal, about 2.4 GB each, ran
+      beside both L arms. The runner stopped C as its rule says (`STOP.oom-1548`). The manager
+      (16:00 UTC): clear the stop and run L again from its start; P and R stand. The worker now
+      checks the memory headroom before running anything beside a judged run.
+    - 18:05 UTC: the arms moved to one after the other. The searcher caches every solve by its
+      public state for the whole run (`search/src/six.rs`'s `Caches`, never cleared), so an L
+      arm grows by about 1.3 GB a 100 CPU-minutes. Both arms together reached 9.4 GB and would
+      have passed 15 GB at about 20:30. S's arm, 2 hours in, was stopped; C's ran on alone, then
+      S's ran from its start. Peaks alone: 9.1 GB (C), 9.6 GB (S); `judged_C/memory.log`.
 
 ## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
 
