@@ -52,15 +52,19 @@ The first prints nothing after the pull, the second both files, the third `0`. O
 ask Kevin (the job's PR isn't on main yet, or the engine has changed since 4add526, or `engine/`
 or `app/` holds files git doesn't track).
 
-**2. The files.** They come from the worker's container, encrypted (AES-256), as the assets of
-the release `s1b-b-lab-n-files` on the repo. The key is in the manager's launch message, never
-in the repo. Copy the key (64 hexadecimal characters) to the clipboard, then:
+**2. The files.** They come from the worker's container, encrypted (AES-256) and split into 11
+parts under 100 MB, on the temporary branch `s1b-b-lab-n-files` of the repo (deleted once the
+run is merged). The key is in the manager's launch message. It never goes to the repo, to a file
+or to the shell's history: the second command reads it from the clipboard into a variable of
+that one command, clears the clipboard, and unsets the variable when it ends. Copy the key (64
+hexadecimal characters) to the clipboard just before the second command, then:
 ```
-cd ~/pokerscribe && mkdir -p ~/pokerscribe-s1b-b/lab_n ~/pokerscribe-s1b-b/k10 ~/pokerscribe-s1b-b/enc && (umask 077 && pbpaste > ~/pokerscribe-s1b-b/key) && grep -cE '^[0-9a-f]{64}$' ~/pokerscribe-s1b-b/key
-cd ~/pokerscribe && U=https://github.com/kvnwg/pokerscribe/releases/download/s1b-b-lab-n-files && for n in lab_n.bps lab_n.bps.leaf flop.abs turn.abs river.abs; do curl -fsSL --retry 3 -o ~/pokerscribe-s1b-b/enc/$n.enc "$U/$n.enc" || echo "FAILED $n"; done; ls ~/pokerscribe-s1b-b/enc | wc -l
-cd ~/pokerscribe && K=~/pokerscribe-s1b-b && for n in lab_n.bps lab_n.bps.leaf flop.abs turn.abs river.abs; do case $n in lab_n*) d=lab_n ;; *) d=k10 ;; esac; openssl enc -d -aes-256-cbc -md sha256 -pass file:$K/key -in $K/enc/$n.enc -out $K/$d/$n 2>/dev/null || echo "FAILED $n"; done; echo decrypted
+cd ~/pokerscribe && mkdir -p ~/pokerscribe-s1b-b/lab_n ~/pokerscribe-s1b-b/k10 ~/pokerscribe-s1b-b/enc && git fetch -q origin s1b-b-lab-n-files && git archive FETCH_HEAD files | tar -x -C ~/pokerscribe-s1b-b/enc && ls ~/pokerscribe-s1b-b/enc/files | wc -l
+cd ~/pokerscribe && export S1B_KEY="$(pbpaste)" && pbcopy < /dev/null && printf '%s\n' "$S1B_KEY" | grep -cE '^[0-9a-f]{64}$' && { K=~/pokerscribe-s1b-b && for n in lab_n.bps lab_n.bps.leaf flop.abs turn.abs river.abs; do case $n in lab_n*) d=lab_n ;; *) d=k10 ;; esac; cat $K/enc/files/$n.enc.* | openssl enc -d -aes-256-cbc -md sha256 -pass env:S1B_KEY -out $K/$d/$n 2>/dev/null || echo "FAILED $n"; done; echo decrypted; }; unset S1B_KEY
 ```
-The first prints `1`, the second `5` (about 750 MB; no FAILED line), the third `decrypted` alone.
+The first prints `11` (about 750 MB to fetch). The second prints `1`, then `decrypted`, and no
+FAILED line. If it prints `0`, the clipboard didn't hold the key: copy it again and rerun the
+second command.
 Then:
 ```
 cd ~/pokerscribe && (cd ~/pokerscribe-s1b-b && shasum -a 256 -c ~/pokerscribe/docs/research/runs/s1b/b_lab/cloud/files.sha256)
@@ -68,8 +72,7 @@ cd ~/pokerscribe && ls -A ~/pokerscribe-s1b-b/lab_n ~/pokerscribe-s1b-b/k10
 ```
 The first prints five lines ending in `OK`. The second lists `lab_n.bps` and `lab_n.bps.leaf`,
 then `flop.abs`, `river.abs` and `turn.abs`, and nothing else: the bundle takes every file in
-those folders (the key and the encrypted copies stay outside them). Otherwise stop and ask
-Kevin.
+those folders (the encrypted parts stay outside them). Otherwise stop and ask Kevin.
 
 **3. Settings.** Every `tools.cloud` command below writes the `--settings` flag out in full: zsh
 doesn't split `P="--settings ..."; cmd $P` into two words.
@@ -230,7 +233,7 @@ container at $0.
 - the launch and end times, and `git rev-parse --short HEAD`.
 
 Check the file for any project, bucket or account name. Delete the decrypted files' copies
-that aren't needed any more: `cd ~/pokerscribe && rm -rf ~/pokerscribe-s1b-b/enc ~/pokerscribe-s1b-b/key`
+that aren't needed any more: `cd ~/pokerscribe && rm -rf ~/pokerscribe-s1b-b/enc`
 (keep `lab_n/` and `k10/` until the manager says the run is merged). Then zip the results:
 `cd ~ && zip -q -r s1b-b-results.zip s1b-b` (a few MB). Tell Kevin the report and the zip are
 ready for the manager session: the worker merges the shards with its own. Say that the run

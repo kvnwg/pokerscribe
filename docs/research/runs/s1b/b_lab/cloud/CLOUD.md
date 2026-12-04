@@ -4,7 +4,8 @@
 lab_n (`../PREREG_N.md`) off the worker's container at 05:07 UTC, with Kevin's approval of about
 $5. Launch brief for Kevin's Mac: `LAUNCH.md`. **Not launched.** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
-through a release, checked by sha256 on the Mac and deleted once the run is merged.
+through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
+branch, not a release: Kevin, about 13:35 UTC; see "The files").
 
 ## Objective
 
@@ -111,16 +112,21 @@ running. The shards the cap doesn't reach finish in the container at $0. It isn'
 shard runs once, here or there. At the central estimate (about 2.9 h) the run ends just inside
 the cap, and in the slower cases the container finishes the rest.
 
-### The files (decided: a release, deleted after the merge)
+### The files (decided: a temporary branch, deleted after the merge)
 
-lab_n.bps, its leaf tables and the k10 tables exist only in the worker's container. The repo is
-public, so a release on it can't be private. The five files are therefore its assets
-**encrypted** (AES-256-CBC by `openssl enc`, salted). The key is 64 hexadecimal characters,
-random, passed to Kevin through the manager and never written to the repo or GitHub. LAUNCH.md,
-step 2, downloads the assets, decrypts them and checks every file's sha256 (`files.sha256`)
-before anything is bundled. The job checks them again on the machine. **The release is deleted
-once the run's artifacts are merged in the container** (the worker does it, and says so in its
-report).
+lab_n.bps, its leaf tables and the k10 tables exist only in the worker's container. The manager
+first chose a release; the repo is public, so nothing on it can be private, and this session's
+token can't create releases (HTTP 403). Kevin chose the branch instead (about 13:35 UTC, through
+the manager). The five files are **encrypted** (AES-256-CBC by `openssl enc`, salted), split
+into 11 parts under GitHub's 100 MB limit, and pushed to a branch of their own,
+`s1b-b-lab-n-files` (one commit with no parent, so it shares nothing with `main`). The key is 64
+hexadecimal characters, random, passed to Kevin through the manager and never written to the
+repo, GitHub or a file: on the Mac it goes from the clipboard into an environment variable for
+one command, which unsets it. LAUNCH.md, step 2, fetches the branch, joins the parts, decrypts
+them and checks every file's sha256 (`files.sha256`) before anything is bundled. The job checks
+them again on the machine. **The branch is deleted once the run's artifacts are merged in the
+container** (the worker does it, and says so in its report). Until then a plain `git clone` of
+the repo also fetches it (about 750 MB).
 
 ### Risks
 
