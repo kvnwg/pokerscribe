@@ -138,3 +138,17 @@ shards hold every deal once and recomputes the report's figures from their rows 
 | `tests/arena.rs` (10) | Always fold: exactly +125 (6 players), +100 (3), +75 (2), wide-T too. Always call heads-up: A6 pays what LBR6's values promised to 0.01 bb/100; 3 to 6 players: within 6% plus 3 SE (the approximation). Checking down against always call: exactly 0, never folding a free check. An overfolder: exactly +500; a 60% overfolder: what the values promised within 3 SE. Threads 1 against 4: identical deal by deal. A6 against all-in equity: no bias. Arena agents through their interface: always fold +125 exactly; `tag` and `mixed` legal, A6 agrees. LBR6-wide-H only described |
 | `src/showdown.rs` (2) | Multiway showdown sums against a direct comparison |
 | `search/tests/seat6.rs` (with built tables) | `search lbr6` plays LBR6 against `search6:` on a small table file, its name in the report |
+
+## To do
+
+- **Add `stats.by_size`'s sums in a fixed order.** Each local decision adds its `value` and
+  `over_fcpa` to its bet size's sums under one lock (`src/agent.rs`), in the order the threads get
+  the lock. With more than one thread, the same run gives these two float sums a few units in the
+  last place apart from one run to the next (at most 5.7e-15 relative in S1b's dry run,
+  `docs/research/runs/s1b/b_lab/cloud/CLOUD.md`, "Dry run"). Every other figure, the counts and
+  the deal rows are the same bit for bit. The cloud job's digest leaves the two sums out for this
+  reason (`ORDER` in `tools/s1b_b/job.py`; the manager's decision, 4 Dec 2026). The fix: keep each
+  deal's by-size sums with the deal and add them in deal order when the report is made, as the
+  figures are, then test that 1 and 4 threads give the same report bit for bit (as
+  `tests/arena.rs` does for the deal rows). Once it lands, the digest can cover the two sums
+  again.
