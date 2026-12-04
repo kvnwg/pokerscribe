@@ -8304,6 +8304,35 @@ progress, summary; tested in `tools/s1b_r0p/tests`). Written before Kevin runs a
   3 Dec.
 - **Cost**: $0.
 
+## S1b.0: (c) before the turn, Mark 3's two files (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The menu job's two before-the-turn files, relayed from Kevin's Mac:
+`runs/s1b/menu_mark3/results/s1b-menu-wide-sizes.md` and `s1b-menu-tally.md`. Write-up:
+`results/README.md`, "Before the turn: the two files". $0. They finish (c)'s reading, fixed
+before the run (S0's item 4).
+- **Where LBR6-wide-T's sizes gain** (2,000 deals, +320.3 ± 17.5): 126.3 bb/100 over fcpa's
+  options by LBR6's local values. Preflop 88.9 (70%), flop 18.6, turn 12.9, river 6.0. S0's
+  stand-in had 71.3, three quarters of it preflop.
+- **Mark 3 is more exposed than the stand-in** to preflop re-raises of 2 pots (34.5 against
+  12.5) and to min bets on the turn and river (10.1 and 5.1, against 1.7 and 1.3).
+- **The bots' sizes** against Mark 3's menu: 74.8% off the menu, as on the stand-in.
+- **The reading**:
+  - Before the flop, all eight of wide-T's profitable sizes are candidates: re-raises of about
+    2 pots, 1.1 pots and the minimum (75.6 together), opens to 5bb and 2bb (12.5), and three
+    small ones.
+  - On the flop, six are candidates (13.6): the min bet, the min-raise, bets of 1.1 and 0.5
+    pots, a raise of 1.1 pots and a bet of 0.2 pots.
+  - Bets and raises of 2 pots on the flop (5.0) are not: no bot makes them.
+  - None is on the out-of-distribution list.
+- **What the figures are**: local values against Mark 3 as built. They locate the exposure,
+  translation as much as the menu. N lowered wide-T's whole win by 13.4 ± 3.4 of 344 in the
+  screen. The list chooses nothing: a size enters S1b's menu only through (c)'s lab runs.
+- **Next, $0**:
+  - the same table on the lab R0 with N, from (b)'s E against R, once that condition is merged;
+  - two pre-registered lab checks of preflop translation: preflop search on, and the preflop
+    candidates on the tree at 64M.
+  - The turn and river min bets (15.2) are translation after the flop, which (b)'s E measures.
+
 ## S1b step 3: two lab checks of preflop translation, pre-registered; 3(b)'s training (4 Dec 2026)
 
 S1b - 1 for Manager Fred (approved at $0, 4 Dec). Pre-registration: `runs/s1b/preflop/PREREG.md`,
@@ -8329,6 +8358,7 @@ written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly b
 - **Seeds**: `s1b-preflop-lab-checks`, 1,302,801 to 1,302,840. The held-out tables are in
   nothing.
 - **Cost**: $0.
+
 
 ## Research notes (paraphrased, with sources)
 
