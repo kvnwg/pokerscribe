@@ -1,1 +1,3 @@
 blueprint (commit 7d3f2df, cargo build --release -p blueprint) 454839cf173271b7ed8195db7d54744e9581ce178dea440bff387b89ae57842e
+lbr6 for 3(b)'s E (commit e70437b0, cargo build --release -p lbr6 --bin lbr6) a5b12b29bc8fc6860d4119ef59e840ccaa2e2212b739f684979bd04184528ba7
+Python bindings for 3(b)'s T (commit e70437b0, pip install ./engine/crates/py; pokerscribe_engine.abi3.so) 242f8d01038afe0fb4724646a52bc006b3428d8883a5719d9bff2a2606ee6f6a
