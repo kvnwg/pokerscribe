@@ -52,7 +52,14 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80). Total $5.52; left $94.48.
 - **BR6 on Mark 3 (4 Dec, done 01:09 UTC):** purified minus Mark 3 +254.04 +- 1.23 bb/100
   (z +206), BR6 against Mark 3 about +5. K5 fails: P is REFER (not permanent). Taken to Kevin
-  with the recommendation to drop P from S1b's default; S1b worker writing the entry.
+  with the recommendation to drop P from S1b's default; S1b worker writing the entry (#188).
+- **Kevin, 4 Dec (on P and L):** before discarding L and P for good, assess whether their ideas
+  are worth salvaging; verify that N doesn't break real all-ins or the bot's own shoves; cheap
+  experiments and existing data first, only on a compelling evidence-backed case; discard if
+  unlikely to matter against other priorities; no sunk-cost work. Manager's reading: P is off
+  S1b's default (K5 failed), S1b goes on with Mark 3 + N; salvage worker
+  session_01UoYu8odz7rjq5oThji7jDs ($0) reports N's check and a verdict on L and P
+  (`runs/phase8b/s1a/SALVAGE.md`). A salvaged idea re-enters only through the screen and gates.
 - **Kevin approved S1b's amendment (3 Dec, #167):** P's keep/drop/refer rule, per-table reports,
   investigations over -2, repeats, 2.5 SE unchanged; anchor R0; Te fcpa6 10, wide-T and wide-H
   20, plus the equal-budget reading; about $9 to $25 added to S1b. ABR6 joins D if checked.
