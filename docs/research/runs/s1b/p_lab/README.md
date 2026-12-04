@@ -1,5 +1,8 @@
 # P against every available exploiter, at lab scale (pre-registered 3 Dec 2026)
 
+**Ran 3 to 4 Dec 2026: results in `results/README.md`.** By then Kevin had taken P off S1b's
+default (`../AMENDMENT_P_OFF.md`, on the branch of PR #190).
+
 Worker session S1b - 1, for Manager Fred. $0, this container (4 cores, 15 GB). Kevin's
 conditions 1 to 3 on P (`../AMENDMENT.md`) at lab scale, before S1b's design is fixed: BR6 and
 LBR6 fcpa6 have never read purification, and IDEAS.md A5's concern is that a purified strategy
