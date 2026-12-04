@@ -5,9 +5,10 @@ import json, os, resource, subprocess, sys, time
 blueprint, spec, d, until, log = sys.argv[1:6]
 before = resource.getrusage(resource.RUSAGE_CHILDREN)
 t0 = time.time()
-# S1a limps_approx: a checkpoint every 30 minutes, so a container restart loses at most that
-# (the session then resumes from it; its CPU seconds before the restart are not in this log)
-p = subprocess.run([blueprint, "train", "--spec", spec, "--dir", d, "--until", until, "--every-minutes", "30"],
+# S1a limps_approx: a checkpoint every 10 minutes (30 in Stage 1; 10 from Stage 2's sixth
+# container restart on, 4 Dec 2026, as the Mac's runs used), so a container restart loses at most
+# that (the session then resumes from it; its CPU seconds before the restart are not in this log)
+p = subprocess.run([blueprint, "train", "--spec", spec, "--dir", d, "--until", until, "--every-minutes", "10"],
                    capture_output=True, text=True)
 after = resource.getrusage(resource.RUSAGE_CHILDREN)
 cpu = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
