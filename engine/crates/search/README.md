@@ -1533,9 +1533,15 @@ method.
     on 4 threads had an RSS of 8.7 GB near deal 900 (the container's used memory reached
     9.6 GB), close to the ceiling, about 9 GB a process.
   - Where it bites: many processes at once (the cloud's 62 shards of S1b.0 (b), planned at
-    1.3 GB each, reach about 1.7 to 1.9 GB at 120 deals), two long runs side by side in a
-    15 GB container (Phase 8b's leaf-load run C, `docs/research/experiments.md`), and an agent
-    that plays for days. A bigger subgame tree makes each multiway entry bigger.
+    1.3 GB each, read 1.8 GB each after 12 minutes and were stopped; about 3 to 4.5 GB each at
+    their end, `docs/research/runs/s1b/b_lab/cloud/CLOUD.md`, "Memory"), two long runs side by
+    side in a 15 GB container (Phase 8b's leaf-load run C, `docs/research/experiments.md`), and
+    an agent that plays for days. A bigger subgame tree makes each multiway entry bigger.
+  - Not the caches, but on the same bill: `search lbr6` and `table-match` don't size rayon's
+    pool, so each process has one thread a core (64 on the cloud's machine), and glibc's
+    per-thread arenas hold more. On one E against S shard after 12 CPU-minutes: 1.36 GB with
+    `RAYON_NUM_THREADS=1`, 2.07 GB with 64 threads, 1.45 GB with 64 and `MALLOC_ARENA_MAX=2`.
+    A job that runs many one-thread processes should set one of them.
   - The fix: a byte budget for each cache (an entry's size is known when it goes in), or drop
     a hand's multiway rounds when its deal ends. Either must leave play bit for bit unchanged.
     The test: the same run's deal rows with the cache at its default and at a few entries.
