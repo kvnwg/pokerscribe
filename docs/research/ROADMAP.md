@@ -412,10 +412,11 @@ Before each experiment (proposed numbers):
   still promotes the version whose run is already paid, but doesn't buy the next run.
 - **Free changes** ($0 runs) may still be promoted on smaller credible gains (2.5 SE and the
   gated boards; no gain-per-dollar bar).
-- **For scale** (hypothesis): search on the S1b blueprint at about $180 for an expected +5
-  bb/100 (8b guessed +3 to +10, an opinion) is about 0.028 bb/100 per dollar, just above the
-  proposed bar; at the full 30 s for every gate match (about $225 a match, 4.5) it would fall
-  below it.
+- **For scale** (hypothesis): search on the S1b blueprint at about $85 for an expected +5
+  bb/100 (8b guessed +3 to +10, an opinion) is about 0.059 bb/100 per dollar, above the
+  proposed bar (with Mark 3's census, 4 Dec 2026; $180 and 0.028 before it). At the full 30 s
+  for every gate match and its repeat (about $75 a match, 4.5) it would cost about $200, just
+  under the bar.
 
 ### 2.11 Training noise: two questions, the bank and three outcomes (proposed 3 Dec 2026, for Kevin)
 
@@ -583,8 +584,8 @@ table). N = (z x sd / effect)^2, with z = 2.5 (passes half the time at that effe
 | Blueprint arena (equilibrium board, S1a's no-worse reading) | 245,000 hands a second on one machine | seconds | 1,072,000 deals at 1 bb/100: about half a minute (more with a large file mapped) |
 | B0 arena | G4: 10,000 deals in 138 to 343 s on 16 processes, each with its own copy of the file (larger files must be mapped; that speed is not measured) | 10,700 deals: about $1 with the boot | 268,000 deals at 2 bb/100: 1 to 2.6 machine-hours, $2 to $4 |
 | Tables, blueprint seat | 20,004 hands in 61 to 94 s on 64 workers (1.1 to 1.7 core-hours) | 49,300 hands: 2.7 to 4.2 core-hours ($0 here, or about $1) | 1,230,000 hands at 2 bb/100: 68 to 105 core-hours, 1.1 to 1.6 machine-hours, $2 to $3 |
-| Searcher, arena, 5 s budget | 18 to 320, central about 100 core-seconds a deal (estimate, 4.5's cost model) | 10,700 deals: 55 to 950, central 300 core-hours; $1 to $23, central $7 | 42,900 deals at 5 bb/100: 215 to 3,810, central 1,190 core-hours; $5 to $91, central $29 |
-| Searcher, tables | 5 to 90, central about 30 core-seconds a hand (estimate, 4.5) | 49,300 hands: 70 to 1,230, central 410 core-hours; $2 to $30, central $10 | 197,000 hands at 5 bb/100: 270 to 4,930, central 1,640 core-hours; $7 to $118, central $39 |
+| Searcher, arena, 5 s budget | 15 to 79, central about 40 core-seconds a deal (estimate, 4.5's cost model with Mark 3's census) | 10,700 deals: 45 to 235, central 120 core-hours; $1 to $6, central $3 | 42,900 deals at 5 bb/100: 175 to 940, central 480 core-hours; $4 to $23, central $12 |
+| Searcher, tables | 4 to 22, central about 11 core-seconds a hand (estimate, 4.5) | 49,300 hands: 55 to 305, central 155 core-hours; $1 to $7, central $4 | 197,000 hands at 5 bb/100: 225 to 1,225, central 630 core-hours; $5 to $30, central $15 |
 | Exploiters | not measured for six-max | from the pilot | from the pilot |
 
 So blueprint gates are cheap even at 2 bb/100 (about $4 to $7 a run with the boot), and search
@@ -1009,7 +1010,7 @@ condition (after the build list, 4.2), and those conditions keep 5 bb/100.
 | Winner | Training | Gate and repeat | In all |
 | --- | --- | --- | --- |
 | (a) R1, repaired lean retrained | $16 to $72, central $34 (limps make the tree 7 to 8 times larger: 7 to 32 times `six-lean`'s 64 core-hours, the low end the size ratio, the high end Pluribus's rate; on the 512 GB machine unless the export fits 128 GB) | $13 to $27; doubling curve, leave-one-out and reports $5 to $15; calibration $4 to $10 | $38 to $124, central $67 |
-| (b) Search on R0 | none; leaf tables $3 to $8, bench $7 to $15 | at 5 bb/100 (searcher among five R0 58,000 deals, among five B0 42,900, the held-out tables 197,000 hands, each with its repeat): about $37 to $667, central $214, by 4.5's cost model; at 10 bb/100, a quarter of that | about $50 to $690, central $230, at 5 bb/100 (over the $100 unless Kevin approves more; the census narrows it); about $20 to $190, central $70, at 10 bb/100. AIVAT alone doesn't bring it inside: the tables aren't AIVAT figures |
+| (b) Search on R0 | none; leaf tables $3 to $8, bench $7 to $15 | at 5 bb/100 (searcher among five R0 58,000 deals, among five B0 42,900, the held-out tables 197,000 hands, each with its repeat): about $31 to $166, central $85, by 4.5's cost model with Mark 3's census; at 10 bb/100, a quarter of that | about $40 to $190, central $100, at 5 bb/100 (over the $100 with the items before it, unless Kevin approves more); about $20 to $65, central $40, at 10 bb/100. AIVAT alone doesn't bring it inside: the tables aren't AIVAT figures |
 | (c) More bet sizes | the plan below | | $44 to $197, central $89 |
 | (d) Better card abstraction | $15 to $100, central $45 (finer or multiway buckets multiply the postflop information sets; clustering $2 to $5; a rough range, redone from its own calibration) | $13 to $27; curve and reports $5 to $15; calibration $4 to $10 | $37 to $152, central $78 |
 
@@ -1156,17 +1157,32 @@ searcher in each seat once) = 6 x f x ((1 - m) x c2 + m x cm), with f the share 
 searcher's hands that reach the flop, m the share of those that are multiway, c2 and cm the cost
 of a two-player and a multiway postflop hand (c2 from Phase 7: 9 to 19).
 
+**f and m are measured** (Mark 3's census, 4 Dec 2026, on Kevin's Mac at $0;
+`runs/s1b/b_lab/CENSUS_MAC.md`). Mark 3 with `read=never-all-in` in all six seats, 200,000
+deals on seed 1,301,521, gave f 0.187 and m 0.128, with 0.273 multiway postflop decisions a
+hand. They replace the guesses (f 0.20 to
+0.30, m 0.2 to 0.4), which they sit under. That is about 1.9 multiway decisions for each
+multiway postflop hand a seat plays, inside the central row's "one to two". c2 and cm are still
+estimates, and the rows below differ only in them.
+- The census plays Mark 3 with R0's read rule but not its purification (P). Purifying can
+  change how often hands reach the flop.
+- The searcher among five B0 and at the tables meets other players, and f and m there are
+  unmeasured. The tables keep 8b's ratio below.
+
 | At the 5 s budget | f | m | c2 | cm | Core-seconds a deal |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Low (8b's central: multiway decisions stop well under the cap) | 0.20 | 0.2 | 9 | 40 | about 18 |
-| Central (one to two multiway decisions a hand at the full count) | 0.25 | 0.3 | 12 | 200 | about 100 |
-| High (three at the full count) | 0.30 | 0.4 | 19 | 420 | about 320 |
+| Low (8b's central: multiway decisions stop well under the cap) | 0.187 | 0.128 | 9 | 40 | about 15 |
+| Central (one to two multiway decisions a hand at the full count) | 0.187 | 0.128 | 12 | 200 | about 40 |
+| High (three at the full count) | 0.187 | 0.128 | 19 | 420 | about 79 |
 
-At the tables, a hand costs about 1.7 times a sixth of a deal (8b's ratio, looser bots): about 30
-core-seconds (5 to 90). At 30 s on every multiway decision (cm about 1,260 at the central) a deal
-costs about 580 core-seconds, so a gate match of 58,000 deals would cost about 9,300 core-hours,
-about $225, and its repeat as much. A census at $0 (Mark 3 against itself at blueprint speed,
-counting f, m and multiway decisions a hand by street) narrows this before S1b.0 ranks (b).
+With the guessed f and m the three rows were about 18, 100 and 320 core-seconds a deal. Every
+cost below uses the measured f and m.
+
+At the tables, a hand costs about 1.7 times a sixth of a deal (8b's ratio, looser bots): about 11
+core-seconds (4 to 22). At 30 s on every multiway decision (cm about 1,260 at the central) a deal
+costs about 190 core-seconds, so a gate match of 58,000 deals would cost about 3,100 core-hours,
+about $75, and its repeat as much. The census's split by street is on Kevin's Mac, for the
+budgets study.
 Proposed: the gate match at the 5 s budget, PIR at the same budget; the 30 s point measured by EV
 loss on the bank at every budget in Kevin's list, plus one reported match at 30 s of 4,000 deals
 (MDE about 19 bb/100 plain).
@@ -1190,12 +1206,12 @@ match, rake K1, search against its blueprint under every exploiter, by players i
 | --- | --- | --- | --- |
 | Two-player leaf tables for S1b (or none, with rollouts) | $3 to $8 | 125 to 330 | 8b: 21.8 GB for 8,510 starts in 1 to 2.5 h; 1.5 to 3 times the starts |
 | Build and bench (census, budgets, bench, pilot) | $7 to $15 | 290 to 625 | 8b's C1: 2.8 to 7.5 h |
-| Gate at the 5 s budget, 58,000 deals plain (29,000 on AIVAT) | $7 to $125, central $40 | 290 to 5,160, central 1,610 | the cost model above: 18 to 320, central about 100 core-seconds a deal |
-| Development tables (reported, 49,300 hands, sized for 10 bb/100) and the exploiters | $5 to $40, central $15 | 200 to 1,700 | the tables 70 to 1,230, central 410 core-hours (the model above); the exploiters from the pilot (8b guessed about 40 thread-seconds a hand for LBR6 against searchers) |
-| Repeat | $7 to $125, central $40 | 290 to 5,160 | the gate's match again |
-| PIR-1 on the same deals (8,000 deals, reported), the 30 s match (4,000 deals), EV-loss curves on the bank | $10 to $50, central $25 | 400 to 2,100 | at the central: PIR's match about 220 core-hours ($5), the 30 s match about 640 ($15), the curves about $5 |
-| Leave-one-out (2.9): two-player search, multiway search, range floors, preflop search | $15 to $125, central $40 (about $20 on AIVAT) | 600 to 5,200 | hypothesis: each paired leave-one-out match needs a quarter to a half of the gate's deals, so the four together cost about one gate match; the pilot measures it |
-| **Search on the S1b blueprint in all** | **$55 to $490, central $180 on the plain figure; about $120 if AIVAT passes** | | |
+| Gate at the 5 s budget, 58,000 deals plain (29,000 on AIVAT) | $6 to $31, central $16 | 230 to 1,270, central 650 | the cost model above: 15 to 79, central about 40 core-seconds a deal |
+| Development tables (reported, 49,300 hands, sized for 10 bb/100) and the exploiters | $5 to $19, central $9 | 190 to 780 | the tables 55 to 305, central 155 core-hours (the model above); the exploiters from the pilot (8b guessed about 40 thread-seconds a hand for LBR6 against searchers) |
+| Repeat | $6 to $31, central $16 | 230 to 1,270 | the gate's match again |
+| PIR-1 on the same deals (8,000 deals, reported), the 30 s match (4,000 deals), EV-loss curves on the bank | $7 to $20, central $12 | 280 to 820 | at the central: PIR's match about 90 core-hours ($2), the 30 s match about 210 ($5), the curves about $5 |
+| Leave-one-out (2.9): two-player search, multiway search, range floors, preflop search | $12 to $31, central $16 (about $8 on AIVAT) | 490 to 1,280 | hypothesis: each paired leave-one-out match needs a quarter to a half of the gate's deals, so the four together cost about one gate match; the pilot measures it |
+| **Search on the S1b blueprint in all** | **$45 to $155, central $85 on the plain figure; about $60 if AIVAT passes** (before Mark 3's census: $55 to $490, central $180) | | |
 
 AIVAT, once it passes, about halves the matches; A2's sequential looks (adopted by Kevin 3 Dec
 2026, 2.1) cut the expected deals by 4% at the edge a gate is sized for (6% with the futility
@@ -1530,7 +1546,7 @@ Kevin before it is adopted** (marked "to Kevin"). An unknown cost counts as over
 | T1 | Card buckets: k200 from equity against one opponent, used in multiway pots too | memory, training | unknown | S0.3 card-bucket EV loss on the bank, by players in the pot | to Kevin |
 | T2 | A modest widening of the menu in S1b, not `six-rich` or wider | memory, money | unknown (heads-up at 20bb, more sizes lowered LBR by 14 to 18 bb/100, Phase 5) | S0.3 menu EV loss; S1b against Mark 3 | to Kevin |
 | T3 | Blueprint training stopped by the stop rule (change at most 0.08 a doubling) | money | about 1 to 2 bb/100 (estimate: Phase 8's doublings gained +19.9, +8.1 and +3.5; the next quadrupling about +1.4) | Phase 8 Check 1 (approved, not run); S1b's last doubling reported | near the line; to Kevin |
-| T4 | Gate matches at a 5 s budget, not the 30 s benchmark | about $185 a match (central: about $225 at 30 s against $40 at 5 s, 4.5) | unknown | EV loss at 1 to 120 s on the bank; one reported 30 s match | to Kevin |
+| T4 | Gate matches at a 5 s budget, not the 30 s benchmark | about $60 a match (central: about $75 at 30 s against $16 at 5 s, 4.5) | unknown | EV loss at 1 to 120 s on the bank; one reported 30 s match | to Kevin |
 | T5 | Multiway turns depth-limited (a leaf at the river's card) | time | unknown (the cut-down game converges, about 1.7% to 4.2% of the pot at 30 s, 4.5; the cost of the cut itself is not measured) | EV loss against full-depth references on narrow-menu turns (T3) | to Kevin |
 | T6 | Multiway flops end at the turn's card or the second raise, four continuations valued by rollouts (Pluribus's design) | time | unknown | EV loss on the bank's flops (large teacher error) | to Kevin |
 | T7 | Later rounds in search by 200 buckets (Pluribus 500, per flop) | time, memory | unknown | S0.3 card buckets on later-round spots | to Kevin |
@@ -1765,9 +1781,9 @@ Questions for Kevin (not edits):
 
 Questions for Kevin (not edits):
 
-29. **If search (b) wins S1b.0, how large a gate?** Sized for 5 bb/100 it costs about $50 to
-    $690, central $230, with its repeat (4.3; the census narrows it), over the $100; for 10
-    bb/100, about $70 central, but a real +5 would then pass only about one time in five. Proposed: size it for the gain the comparison
+29. **If search (b) wins S1b.0, how large a gate?** Sized for 5 bb/100 it costs about $40 to
+    $190, central $100, with its repeat (4.3; with Mark 3's census, 4 Dec 2026), over the $100
+    with the items before it; for 10 bb/100, about $40 central, but a real +5 would then pass only about one time in five. Proposed: size it for the gain the comparison
     expects (at least 5 bb/100), on AIVAT if AIVAT has passed by then; any overrun of the $100 to
     Kevin first.
 30. **The four held-out tables** (2.6): kept for S1b for continuity with G4, then each retires to
@@ -1815,17 +1831,17 @@ they are expected to run.
 | **S0-min** | $0 | $0 | | Yes | $3 |
 | **S1a**: Mark 3 and R0 measured (on the cloud; $0 on Kevin's Mac but for the file's egress); the memory layout's no-worse run with the training tables | $12 | $5 to $22 | $12 and $10 proposed | Yes | $15 |
 | **S1b.0**: cheap comparisons (a cloud bench, short cloud runs if needed) | $8 | $0 to $20 | $20 proposed | Yes | $23 |
-| **S1b**: the first paid run on the winner, planned at (c)'s figure: calibration, full run, gate and repeat, doubling curve, leave-one-out, the K1 report | $89 | $38 to $197 ((a) $67 central; (d) $78; (b) $20 to $690 by gate size, 4.3) | calibration $10 proposed; full run from the calibration | Yes | $112 |
+| **S1b**: the first paid run on the winner, planned at (c)'s figure: calibration, full run, gate and repeat, doubling curve, leave-one-out, the K1 report | $89 | $38 to $197 ((a) $67 central; (d) $78; (b) $20 to $190 by gate size, 4.3) | calibration $10 proposed; full run from the calibration | Yes | $112 |
 | **S0-later**, paid parts (AIVAT's new value function, ABR6) | $8 | $4 to $20 | $12 proposed | Yes | $120 |
 | **Counted, to the end of S1b and S0-later** | **$120** | **$50 to $270** | | | |
-| Scaling: search on the S1b blueprint, with leave-one-out (if (b) didn't win first) | $180 ($120 if AIVAT passes) | $55 to $490 | with its plan | Envelope | |
+| Scaling: search on the S1b blueprint, with leave-one-out (if (b) didn't win first) | $85 ($60 if AIVAT passes) | $45 to $155 | with its plan | Envelope | |
 | Heads-up benchmarks of shared parts (GTO Wizard; a Slumbot rerun if a shared part changes) | $36 | $13 to $58 | $20 and $35 | Envelope | |
 | L1, search with learned parts | $200 | $100 to $400 | with its plan | Envelope | |
 | L3, opponent adaptation | $80 | $50 to $150 | with its plan | Envelope | |
 | L4, final validation | $100 | $50 to $150 | with its plan | Envelope | |
 | L5, deployment | $10 | $0 to $20 | | Envelope | |
 | Paid neural work, only after N3 and Kevin's approval | $200 | $0 to $300 | with its plan | Envelope | |
-| **New items in all (without L2 and the table's first two rows)** | **about $930** | **about $320 to $1,840** | | | |
+| **New items in all (without L2 and the table's first two rows)** | **about $830** | **about $310 to $1,500** | | | |
 | L2, expert iteration, only if L1 gains | | $200 to $1,000 | | Beyond $1,000 | |
 
 **Against the $100.** At the central estimates the counted items come to about $120 by the end of
@@ -1836,10 +1852,11 @@ central instead of (c)), or the overrun goes to Kevin before launch (question 37
 parts can wait until after S1b if room is short. If search (b) wins the comparisons, it fits only
 at 10 bb/100 (question 29).
 
-**Against about $1,000.** The new items come to about $930 central without L2. Under the
-gain-per-dollar bar (2.10) each later item runs only when its expected gain clears the bar, so
-the envelope is a ceiling, not a plan to spend it all. The largest single item is the search
-gate, whose cost depends mostly on the match budget (T4), on AIVAT passing and on A2.
+**Against about $1,000.** The new items come to about $830 central without L2 ($930 before
+Mark 3's census lowered search's estimate, 4 Dec 2026). Under the gain-per-dollar bar (2.10)
+each later item runs only when its expected gain clears the bar, so the envelope is a ceiling,
+not a plan to spend it all. The search gate's cost depends mostly on the match budget (T4), on
+AIVAT passing and on A2.
 
 ## 13. Decisions waiting on Kevin
 
