@@ -8213,6 +8213,34 @@ any judged hand. The S4/S5 worker ran the steps in its container, $0.
   shards are done.
 - **Cost**: $0.
 
+## S1b.0: R0-P against B0 on the Mac, pre-registered (4 Dec 2026)
+
+S1b - 1 for Manager Fred, at Kevin's request (a free run on his Mac). The brief and the
+pre-registration: `runs/s1b/mac_r0p/MAC.md`; the script: `tools/s1b_r0p/r0p.py` (check, run,
+progress, summary; tested in `tools/s1b_r0p/tests`). Written before Kevin runs anything.
+- **What**: R0-P (Mark 3 + N, `runs/roadmap/r0_minus_p.json`, memory-mapped) against B0 in the
+  app's seat. `compare.py`, duplicate deals, 6,000 hands a table, `--jobs 4`, the figure
+  "replayed 6 times". The seven training tables and the four held-out ones.
+- **Seeds**: `s1b0-r0p-b0-mac`. Table i (training, then held-out, in `tools/simulate.py`'s
+  order) is on 1,301,546 + i, each on its own decks. 1,301,557 is the check's one deck, never
+  read. Split from the reservation `roadmap-s1b0-comparisons`, which keeps 1,301,558 to 1,301,600.
+- **The figures**:
+  - The training tables pooled (`tools/shards.py`'s merge) is R0-P's figure for ROADMAP 4.1
+    item 5, the start of S1b.0's projection against B0 (4.2).
+  - The held-out tables are reported only.
+  - Beside both, 3 Dec's split figure for the same agent: -19.4 ± 3.3 and -23.6 ± 4.0. That
+    run used one seed for every table and G4's `diag.py`. The difference and its z are printed;
+    over 3 SE, the figure goes to the manager as a question before it is used.
+  - Read once, no repeat. Nothing is promoted or tuned on it.
+- **Checked at $0** in a cloud container. The tests passed. The brief's commands ran under zsh
+  with a stand-in home (the lab's 16M file for Mark 3, k10 tables for k200, 120 hands a table):
+  - the check stopped on the stand-in's size, as written;
+  - with the size and sha256 overridden, the check, the background run, progress and the
+    summary all ended normally.
+- **Time**: about 1 to 1.5 hours of the Mac. The same agent's 11 tables took 51 minutes there on
+  3 Dec.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
