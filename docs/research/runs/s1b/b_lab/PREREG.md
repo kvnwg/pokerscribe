@@ -76,6 +76,10 @@ from the reservation `roadmap-s1b0-comparisons`).
 | Speed, reported | the latency harness (`search table-latency`, record then run; `engine/crates/arena/README.md`, "Latency") on S, one thread, guard 60 s, clock guard off: p50, p95, p99, worst, fallbacks and deadline violations against that guard | 300 deals | 1,301,513 |
 | Timing pilot, never pooled | S and R at each table (120 hands, `compare.py`), the arena (50 deals) and LBR6-wide-T against S (20 deals): core-seconds a hand and a deal, solves a deal | as written | 1,301,516 the tables, 1,301,517 the arena, 1,301,518 LBR6 |
 
+T's seeds count from 0 in `TUNING_TABLES`'s order, as the lab P check's do: mixed 1,301,501,
+stations 1,301,502, nits 1,301,503, tags 1,301,504, lags 1,301,505, maniacs 1,301,506, fish247
+1,301,507 (written out 4 Dec 2026, before any judged table hand).
+
 The pilot's tables all use seed 1,301,516 (each table still gets its own decks, since the table
 joins the hand seed in `compare.py`). Seeds 1,301,514, 1,301,515, 1,301,519 and 1,301,520 are
 held for reruns of the pilot only.
