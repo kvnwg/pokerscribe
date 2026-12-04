@@ -1325,8 +1325,10 @@ method.
   threads, its counts under its name, some decisions searched) and refuses an unknown option
   and missing leaf tables; `search lbr6` plays LBR6 against it and adds its counts (fewer
   solves than decisions) to the report; `search table-latency` records a set with it and
-  the file, times it with two threads and the clock guard on (its counts, threads and clock
-  under `seats`), and refuses the clock in a recording and a name's own threads. Without
+  the file and one with three calling bots (54 three-way points whatever the file, which
+  lock-free threads train differently each run), times it on both with two threads and the
+  clock guard on (its counts, threads and clock under `seats`), and refuses the clock in a
+  recording and a name's own threads. Without
   files, the latency hook answers only `search6:` names and refuses its bad options before
   reading any file.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
