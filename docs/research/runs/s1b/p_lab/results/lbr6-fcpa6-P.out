@@ -1,0 +1,1 @@
+LBR6 fcpa6 against blueprint:/tmp/claude-0/s/319342955670/scratchpad/s1b/files/purified-64000000.bps (6 players, 100000 deals, 600000 hands): +67.3 ± 1.0 bb/100 (all-in equity), +67.6 ± 1.0 bb/100 actual; A6 +67.2 ± 0.9 bb/100 (A6 minus all-in equity -0.1 ± 0.6 bb/100, SE ratio 0.93); 1707.3 hands/s on 4 threads (426.82 a thread)

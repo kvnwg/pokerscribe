@@ -7352,6 +7352,30 @@ Plan, flags and limits: `runs/s1b/p_lab/README.md` (committed before any reading
   -2.5 (alone or given N); F3 the same for LBR6-wide-T; F4 arena no-worse fails; F5 per-table
   triggers listed; F6 integrity. The amendment's rule (first stage) is read as a rehearsal only.
 
+## S1b: P against every available exploiter at lab scale, done (4 Dec 2026)
+
+The check pre-registered above ran in full at $0 (`runs/s1b/p_lab/results/README.md`,
+`summary.txt`). It finished after Kevin had taken P off S1b's default on BR6 at R0's scale
+(`runs/s1b/AMENDMENT_P_OFF.md`); it changes nothing there and goes to the salvage worker.
+- **BR6**: P +352.08 ± 2.23 against B +3.84 ± 1.21 bb/100; difference +348.24 ± 2.53. F1
+  raised.
+- **LBR6 fcpa6** (100,000 deals, paired): R(P) -30.29 ± 1.32, R(P | N) -33.68 ± 1.33. F2
+  raised.
+- **LBR6-wide-T** (12,000 deals, paired): R(P) -4.46 ± 5.58, R(P | N) -26.31 ± 6.18 (z -4.26).
+  F3 raised.
+- **Tables** (60,000 hands a table, replayed 6 times): P against B pooled +0.65 ± 0.68, NP
+  against N +1.09 ± 0.74. P loses at nits (-5.67 ± 0.74) and tags (-4.82 ± 0.97), wins at
+  stations (+7.60 ± 3.02) and maniacs (+9.38 ± 2.26). F5 lists five tables in each comparison.
+- **Arena** (400,000 deals): P among five B +3.48 ± 0.41 (AIVAT +3.44 ± 0.30); no-worse holds,
+  F4 not raised. NP among five N plays the same hands: `never-all-in` only maps off-menu raises,
+  and the arena has none.
+- **F6**: the registered integrity conditions are clean. The summary also lists compare.py's
+  labels for deep preflop jams (both arms) and at most 9 unreplayed decisions a table, beyond the
+  registered definition.
+- **The rehearsal of the amendment's first stage** (lab scale, one run, never P's verdict): K1,
+  K3 and K4 fail, K2 holds: DROP.
+- **Cost**: $0.
+
 ## S1b: the exploiter pilot, from readings already taken (3 Dec 2026)
 
 Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0, no new run:

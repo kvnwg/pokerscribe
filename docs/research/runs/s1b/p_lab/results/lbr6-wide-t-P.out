@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/tmp/claude-0/s/319342955670/scratchpad/s1b/files/purified-64000000.bps (6 players, 12000 deals, 72000 hands): +347.4 ± 6.8 bb/100 (all-in equity), +351.5 ± 8.1 bb/100 actual; A6 +345.8 ± 5.3 bb/100 (A6 minus all-in equity -1.6 ± 4.2 bb/100, SE ratio 0.78); 111.7 hands/s on 4 threads (27.91 a thread)
