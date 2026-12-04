@@ -1,14 +1,24 @@
 """Read S1b step 3(a)'s pilot (`pilot_a.sh`) as PREREG.md fixes it: the stops, then the sizes.
 
-    python docs/research/runs/s1b/preflop/pilot_a.py [results/pilot_a]
+    python docs/research/runs/s1b/preflop/pilot_a.py [results/pilot_a [FILES]]
+
+FILES holds compare.py's full saves (`pilot_a.sh`'s `$F`, `pilot-T-A-<table>.json`).
 
 - Stops for the manager before any judged deal: a crash (a step without its result), an
-  illegal action (the tables' "problems" or a hand the engine could not replay), or a table
-  where A loses to R by more than 3 SE at the pilot's 120 hands.
+  illegal action, or a table where A loses to R by more than 3 SE at the pilot's 120 hands.
+  An illegal action is LBR6's or A's in E (the report's counts), or at the tables a hand the
+  engine could not replay or one of compare.py's "problems" (either arm) other than the flags
+  that judge a legal move's strategy (`STRATEGY_FLAGS`: an all-in deep preflop, folding AA
+  before the flop), which are reported beside and never stop. The rest (a wait on its turn, no
+  amount, under the minimum, over the stack, a check facing a bet, a call or a fold with
+  nothing to call, folding the best hand) stop, the legal-but-always-wrong ones as well.
 - N_E: 12,000 deals if LBR6-wide-T against A projects at most 12 container-hours from the
   pilot's time a deal, else the largest multiple of 1,000 within 12.
 - N_T: 60,000 hands a table if the seven tables project at most 12 container-hours from
   the pilot's time a hand at each table, else the largest multiple of 600 within 12.
+  Each time is the wall time of the pilot's whole step, start-up included (loading the files,
+  starting the workers), so the projection is on the high side: the judged run starts up once
+  a shard (E 1,000 deals, T 6,000 hands), the pilot once in 200 deals or 120 hands.
 - Each with its projected MDE, 3.34 SE (2.5 one-sided, power 0.8) from the pilot's sd: for
   E, the SE of De on N_E deals bounded by the unpaired one (twice the variance of A's deal
   figure; pairing by deal only lowers it); for T, the pooled figure's SE on N_T hands a
@@ -19,7 +29,6 @@ Prints a report and writes `sizes.json` beside the pilot's results.
 import json
 import math
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +41,13 @@ HOURS = 12.0
 E_FULL, E_STEP = 12_000, 1_000
 T_FULL, T_STEP = 60_000, 600
 MDE_SE = 3.34
+# compare.py's problem labels (tools/simulate.py, check_advice) that judge a legal move's
+# strategy rather than its legality: reported beside, never a stop.
+STRATEGY_FLAGS = ("all in ", "folded AA before the flop")
+
+
+def illegal(problems):
+    return {k: v for k, v in problems.items() if v and not k.startswith(STRATEGY_FLAGS)}
 
 
 def cluster(deck_sums, hands):
@@ -50,7 +66,7 @@ def size(seconds_full, full, step):
     return int(full * HOURS * 3600 / seconds_full) // step * step
 
 
-def main(folder):
+def main(folder, files):
     stops, report = [], {}
     # E against A.
     e_json, e_rows = os.path.join(folder, "E-A.json"), os.path.join(folder, "E-A.csv")
@@ -87,11 +103,12 @@ def main(folder):
             continue
         tt = json.load(open(p))["tables"][t]
         x, se = cluster(tt["deck_sums"], tt["hands"])
-        out = open(os.path.join(folder, f"T-A-{t}.out")).read()
-        problems = re.findall(r"problems ([^\]]+)\]", out)
-        problems += re.findall(r"problems in its hands (\S+)", out)
-        unreplayed = [int(n) for n in re.findall(r"(\d+) the engine could not replay", out)]
-        bad = [q for q in problems if q.strip() != "none"] + [n for n in unreplayed if n]
+        # compare.py's full save: the problems of each arm and the engine's replays.
+        full = json.load(open(os.path.join(files, f"pilot-T-A-{t}.json")))["tables"][t]
+        probs = {"R": full["problems"], "A": full["other_problems"]}
+        bad = {arm: illegal(q) for arm, q in probs.items() if illegal(q)}
+        if full["agent"]["unreplayable"]:
+            bad["the engine could not replay"] = full["agent"]["unreplayable"]
         if bad:
             stops.append(f"illegal action at {t}: {bad}")
         if x + 3 * se < 0:
@@ -101,7 +118,8 @@ def main(folder):
         # Each table's figure has variance se^2 at the pilot's hands; pooled over equal sizes,
         # the pooled SE at N a table is sqrt(sum se_t^2 * PILOT / N) / 7.
         var_sum += se ** 2
-        report["T"][t] = {"hands": tt["hands"], "bb100": x, "se": se, "seconds": round(wall, 1)}
+        report["T"][t] = {"hands": tt["hands"], "bb100": x, "se": se, "seconds": round(wall, 1),
+                          "problems": probs, "agent": full["agent"]}
     n_t = size(total, T_FULL, T_STEP) if report["T"] else None
     report["T_projected_hours_60000"] = round(total / 3600, 2)
     report["N_T"] = n_t
@@ -122,6 +140,9 @@ def main(folder):
     for t, r in report["T"].items():
         print(f"  {t:9} A against R {r['bb100']:+7.1f} ± {r['se']:5.1f} bb/100 over "
               f"{r['hands']} hands, {r['seconds']} s")
+        flags = {arm: q for arm, q in r["problems"].items() if q}
+        if flags:
+            print(f"            problems (flags beside unless a STOP names them): {flags}")
     if n_t:
         print(f"  the seven tables at 60,000 hands project {report['T_projected_hours_60000']} h: "
               f"N_T = {n_t:,} a table, MDE of the pooled figure {report['MDE_T']:.1f} bb/100")
@@ -132,4 +153,5 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "results", "pilot_a")))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "results", "pilot_a"),
+                  sys.argv[2] if len(sys.argv) > 2 else "/tmp/claude-0/s/319342955670/scratchpad/s1b/files/pre"))

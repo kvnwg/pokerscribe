@@ -7,10 +7,13 @@
 # there. The binaries: results/binaries_sha256.txt.
 set -euo pipefail
 S=/tmp/claude-0/s/319342955670/scratchpad/s1b
-SEARCH=$S/bin-pf/search
+SEARCH=${SEARCH:-$S/bin-pf/search}
 PY=/tmp/claude-0/s/319342955670/scratchpad/venv/bin/python
 W=$(dirname "$(realpath "$0")")
-REPO=$(cd "$W/../../../../.." && pwd)
+# The checkout whose tools/compare.py plays pfsearch: names (PR #205) and the bindings built
+# from it (a folder for PYTHONPATH), when they aren't this checkout's and the venv's.
+REPO=${REPO:-$(cd "$W/../../../../.." && pwd)}
+[ -n "${PE:-}" ] && export PYTHONPATH=$PE
 OUT=$W/results/pilot_a
 F=$S/files/pre
 K10=/root/abstraction/k10
