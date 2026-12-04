@@ -59,3 +59,38 @@ Beside, never judged:
   pre-registration reads only a fail of 1 as possibly t1. Whether the tables' loss shrinks with
   more training could be read at $0 by playing the 32M files at the tables beside the 64M ones;
   that is a suggestion, not part of this reading.
+
+## 3(a), read once (`../read_a.py`, `a/reading_a.json`)
+
+A is B with the preflop search of pots of two on (`pfsearch:`, `TablePreflopSettings::default()`).
+The pilot (`pilot_a/`) did not stop and fixed N_E = 12,000 and N_T = 60,000. `run_a.sh` played
+them from 20:22 to 21:18 UTC (4 Dec) in shards (`a/`): E in 1,975 s of shards (R's E: 2,350 s),
+the tables in 1,357 s. The judged runs took under an hour against the pilot's projection of
+about 10 h: the pilot's 120 hands a table were mostly start-up, and at the tables only the hands
+where A and R part are replayed (about 90 in 6,000).
+
+| A against R, bb/100 | |
+| --- | --- |
+| LBR6-wide-T against A (R: +302.4 ± 6.8) | +208.8 ± 6.6 |
+| De, all-in equity | **-93.6 ± 6.1** (z -15.26) |
+| De, actual and A6 (beside) | -94.3 ± 7.1, -95.9 ± 5.1 |
+| Over fcpa: preflop, flop, turn, river (R) | 28.5 (85.0), 43.8 (36.0), 40.2 (39.4), 21.5 (20.7) |
+| Tables, pooled (420,000 hands) | **+0.4 ± 0.3** |
+| mixed, stations, nits | +1.1 ± 0.9, -0.4 ± 0.4, -2.3 ± 0.7 |
+| tags, lags, maniacs, fish247 | -1.7 ± 0.8, +2.4 ± 0.9, +4.1 ± 1.2, -0.3 ± 0.3 |
+| 1. The preflop leak falls | yes |
+| 2. The tables don't lose (x + 1.96 SE ≥ 0) | yes |
+| 4. (b) with preflop search on, a variant worth registering | yes |
+
+Beside, never judged:
+- A's counts over E's 12,000 deals: 401,335 preflop decisions, 79,152 after an off-menu action,
+  32,404 of those in a pot of two, all searched (15,102 solves, no fallback). Trade-off t6: 59.1%
+  of the off-menu preflop decisions (11.6% of all preflop decisions) are in pots of three or
+  more and are played by the blueprint. The blueprint's off-tree share: 0.37%.
+- Over fcpa falls by 56.5 before the flop and rises by 7.8 on the flop, 0.8 on the turn and 0.8
+  on the river: LBR6 finds part of what it lost before the flop on the later streets.
+- No illegal action in E. At the tables, the engine could not replay 2 decisions in 6 shards
+  (12 in all); R folded the best possible hand 3 times, as in 3(b)'s runs (the same deals); the
+  rest of compare.py's flags are strategy flags, in the `.out` files.
+- Two tables lose by more than 2 SE (nits -2.3 ± 0.7, tags -1.7 ± 0.8) and two win (lags, maniacs);
+  each table is beside, the pooled figure is the condition.
