@@ -8213,6 +8213,37 @@ any judged hand. The S4/S5 worker ran the steps in its container, $0.
   shards are done.
 - **Cost**: $0.
 
+## S1b.0: Mark 3's menu error and card-bucket error, one cloud job (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The job of `runs/s1b/menu_mark3/README.md`, launched from Kevin's Mac
+under his small-run rule. Results: `runs/s1b/menu_mark3/results/`.
+- **The run**:
+  - complete, Mark 3's sha256 as planned (`0b20bc0b...75817445`);
+  - 300 spots, 100 each of two-player turns, three-way rivers and two-player rivers, none failed;
+  - $2.56 under the $4.80 cap, so the total against the $100 is $8.08;
+  - cleaned up, with the bucket kept (132 GB, about $2.65 a month).
+- **Menu error, weighted (candidate (c))**: 0.121 ± 0.027 bb/100 on Mark 3's turn and river
+  decisions on its tree, against S0's stand-in at 0.04. The sizes credited, by the fixed rule:
+  bet 0.33 pot and bet 2 pots, and raises of 0.33, 0.5 and 1 pot. None is from the
+  out-of-distribution list.
+- **Card-bucket error, weighted (candidate (d)(i))**: 0.259 ± 0.064 bb/100. The bucket check
+  passed. Under 1, so (d) ranks on its prior and (d)(ii) is not built, by the reading fixed
+  before the run.
+- **LBR6-wide-T against Mark 3**: +320.3 ± 17.5 bb/100 at 2,000 deals. LBR6 fcpa6 wins 42 and BR6
+  about 5, so the exposure is where opponents' sizes leave Mark 3's tree (translation), not its
+  own sizes or its buckets on the turn and river. On S0's stand-in, three quarters of wide-T's
+  size gain was preflop.
+- **Pending**: (c)'s before-the-turn reading. It needs `s1b-menu-wide-sizes.md` and
+  `s1b-menu-tally.md`, which are among the run's files on Kevin's Mac.
+- **Incident**: `tools.cloud artifacts --download` fetched every `.jsonl` again, starting gcloud
+  once a file, so the download crawled. Kevin used `gcloud storage cp --no-clobber`, and no data
+  was affected. Fixed with a regression test: only `stages.jsonl` is always fetched again.
+- **Next, $0 first** (`results/README.md`):
+  - the two files;
+  - LBR6-wide-T's gain by size from (b)'s E against R, once that condition is merged;
+  - lab checks of preflop translation if preflop carries it;
+  - a turn and river translation error last.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
