@@ -7941,10 +7941,31 @@ not run, for the reason above. Never the held-out tables or LBR6-wide-H.
 **Order and cost.** The k5 tables (under 0.1 container-hours), M5 (4 to 5.7, by M's rate), the
 runs in the order above (about 1). About 6.5 in all.
 
+## S1b.0: Mark 3's census in (b)'s cost model (4 Dec 2026)
+
+S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at $0 (main at
+0a623f81): Mark 3 with `read=never-all-in` in all six seats, k200, 200,000 deals on seed
+1,301,521, 4 threads, 8.2 s.
+- **Result**: f 0.1870, m 0.1281, 0.2727 multiway postflop decisions a hand, about 1.9 for each
+  multiway postflop hand a seat plays. These are under 4.5's low guesses (f 0.20, m 0.2), and
+  above the lab R0's (f 0.166, m 0.118).
+- **Into ROADMAP 4.5's cost model** in place of the guessed f and m. c2 and cm stay estimates.
+  - Core-seconds a deal at the 5 s budget fall from 18, 100 and 320 to about 15, 40 and 79.
+  - Search on the S1b blueprint falls from $55 to $490 (central $180) to $45 to $155 (central
+    $85).
+  - (b)'s gate at 5 bb/100 falls from $230 to about $100 central, leaf tables and bench
+    included.
+  - The new items' envelope falls from about $930 to about $830.
+  Every figure derived from the model is updated (2.10, 3.1's cost table, 4.2's (b) row, 4.5,
+  T4, question 29, the budget table).
+- **Caveats**: the census plays Mark 3 without R0's purification (P), and only Mark 3 against
+  itself. Against B0 and at the tables, f and m are unmeasured. The split by street stays on the
+  Mac.
+
 ## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
-reading `read.py`; nothing has run.
+reading `read.py`. C's pilot has run (below); nothing judged has.
 
 - **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
   machine. Two options load the same file differently: C rounds the values to f16 when read
@@ -7964,6 +7985,15 @@ reading `read.py`; nothing has run.
   check stops and goes to the manager. The pilot's figures go to the manager before any judged
   hand.
 - **Seeds**: `s1b0-leaf-load-lab-checks`, 1,301,601 to 1,301,700.
+- **C's pilot** (4 Dec, $0, `pilot_C/`):
+  - 1 hand of 840 differs. P: -0.91 ± 0.91 bb/100. L: x_L +3.3 ± 17.4 bb/100 (z +0.19).
+  - By the rule: N_V 600 hands a table, N_L 2,200 deals (MDE about 12.4 bb/100). With R, about
+    15 core-hours.
+- **Amendment 1**: the pilot stopped on two "all in 100bb deep preflop" flags at mixed, which
+  were S's own play. The manager accepted the pilot. The flag now stops a run only where V's and
+  S's flags differ.
+- **Held**: C's judged runs wait for Kevin's decision on purification (the lab R0 is the purified
+  file). B's pilot is running.
 
 ## Research notes (paraphrased, with sources)
 

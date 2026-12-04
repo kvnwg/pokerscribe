@@ -16,7 +16,10 @@ use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, Deal as Cards, Rake, State};
 use search::cards::{combo_index, NUM_COMBOS};
-use search::leaf::{build_reference, BuildConfig, Header, LeafGame, LeafTables, Start, BOTH_LANES};
+use search::leaf::{
+    build_reference, BuildConfig, Header, LeafGame, LeafTables, LeafValues, Start, BOTH_LANES,
+    MODICUM_LANES,
+};
 use search::play::strategy_agent;
 use search::six::{table_key, Limit, LimitCounts, Multiway, Search6, SixSettings};
 use search::solve::{solve_street_with, Extras, Inputs, LeafChoice, Settings, StreetSolve};
@@ -85,13 +88,18 @@ fn blueprint() -> Arc<TableBlueprint<Category>> {
 
 /// Leaf tables of `bp`'s two-player turn starts, built in memory (both players choosing).
 fn tables(bp: &TableBlueprint<Category>) -> Arc<LeafTables> {
+    tables_with(bp, BOTH_LANES)
+}
+
+/// [`tables`] with `lanes` lanes.
+fn tables_with(bp: &TableBlueprint<Category>, lanes: usize) -> Arc<LeafTables> {
     let leaves = TableLeaves::new(bp, Start::Turn);
     let nodes = leaves.leaf_nodes(Start::Turn);
     let config = BuildConfig {
         deals: if cfg!(debug_assertions) { 300 } else { 2_000 },
         seed: 5,
         block: 1_000,
-        lanes: BOTH_LANES,
+        lanes,
         start: Start::Turn,
         rake: Rake::NONE,
     };
@@ -100,7 +108,7 @@ fn tables(bp: &TableBlueprint<Category>) -> Arc<LeafTables> {
         nodes: nodes.clone(),
         buckets: leaves.leaf_cells(Start::Turn),
         start: Start::Turn,
-        lanes: BOTH_LANES,
+        lanes,
         deals: config.deals,
         seed: config.seed,
         bias: search::leaf::BIAS,
@@ -329,6 +337,64 @@ fn a_pot_of_two_is_solved_as_s2_solves_it_with_the_plans_ranges() {
             "{a:?}: {got} against {p}"
         );
     }
+}
+
+/// The leaf options a `search6:` name sets (`seat6`): who picks at the flop's leaves and how
+/// the tables hold their values reach a pot of two's solve as they reach S2's, bit for bit, and
+/// each changes it. With the opponent alone choosing, 16-lane tables give the solve 7-lane
+/// tables give.
+#[test]
+fn the_leaf_choice_and_values_reach_the_solve_and_16_lanes_serve_the_opponents_choice() {
+    let bp = blueprint();
+    let sixteen = tables(&bp);
+    // The pot of two of the test above, at the flop.
+    let mut s = hand(17);
+    for a in [
+        Action::RaiseTo(300),
+        Action::Fold,
+        Action::Fold,
+        Action::Call,
+    ] {
+        s.apply(a).unwrap();
+    }
+    assert_eq!(pot_seats(&s), [0, 1]);
+    let public = PublicState::new(&s);
+    let by_mark_3 = |_: Street, _: usize| -> &dyn ActionModel { &*bp };
+    let ranges = ranges_at(&public, Street::Flop, by_mark_3).ranges;
+    let flop_solve = |choice: LeafChoice, values: LeafValues, tables: &LeafTables| {
+        let mut set = settings();
+        set.two.leaf_choice = choice;
+        set.two.leaf_values = values;
+        let held = Arc::new(tables.to_precision(values));
+        assert_eq!(held.precision(), values);
+        let agent = Search6::new(Arc::clone(&bp), Some(Arc::clone(&held)), set.clone());
+        let plan = agent.plan(&public).unwrap();
+        let want = direct_solve(&bp, &held, &set.two, &s, &ranges);
+        assert_eq!(
+            plan.solve.strategy, want.strategy,
+            "{choice:?}, {values:?}: S2's solve, bit for bit"
+        );
+        want.strategy
+    };
+    let gate = flop_solve(LeafChoice::Both, LeafValues::F32, &sixteen);
+    let c = flop_solve(LeafChoice::Both, LeafValues::F16, &sixteen);
+    let b = flop_solve(LeafChoice::Opponent, LeafValues::F32, &sixteen);
+    let bc = flop_solve(LeafChoice::Opponent, LeafValues::F16, &sixteen);
+    assert_ne!(c, gate, "f16 values change the solve");
+    assert_ne!(b, gate, "the opponent alone choosing changes the solve");
+    assert_ne!(bc, b);
+    // 7-lane tables, built on the same deals: the opponent's choice is the same solve.
+    let seven = tables_with(&bp, MODICUM_LANES);
+    assert_eq!(seven.header.lanes, MODICUM_LANES);
+    assert_eq!(
+        flop_solve(LeafChoice::Opponent, LeafValues::F32, &seven),
+        b,
+        "16 lanes hold the 7"
+    );
+    assert_eq!(
+        flop_solve(LeafChoice::Opponent, LeafValues::F16, &seven),
+        bc
+    );
 }
 
 #[test]
