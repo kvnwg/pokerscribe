@@ -189,6 +189,35 @@ the repo also fetches it (about 750 MB).
     in the engine is a later small PR, noted in the lbr6 README's to-do once this run has
     launched (any change under `engine/` before then makes the job refuse the source).
 
+## The first launch (4 Dec 2026): refused at tags, by the machine's Python
+
+- **What happened.**
+  - Kevin launched at about 15:19 UTC: bundle 5bf424f51f1ebf13, 211 trainer files, main at
+    5c762a65, one c4a-highcpu-64 on debian-12-arm64. The five files' sha256s were OK on the
+    Mac.
+  - About 8 minutes into the job, the tags piece ended (exit 0, 189 s, 127 CPU-s) with the
+    digest 6bd9803c..., not the planned 6ddfb92d.... The job refused (exit 2) with no shard
+    kept, as it should, and Kevin stopped the machine. Cost: about $0.21 to $0.25.
+  - The refusal's detail was empty: it quotes the piece's stderr, which is empty when a piece
+    exits 0 and only its digest differs. The values are in `s1b-b-equivalence.json` and the
+    kept `s1b-b-eq-tags.*` files.
+- **The cause is the machine's Python, not Arm.** tools/cloud makes the job's venv from the
+  image's own `python3`, which is 3.11 on debian-12-arm64. The container ran 3.13. Since 3.12,
+  Python's `sum()` of floats is compensated (Neumaier), so a mean of floats can differ in its
+  last bit. The worker's checks, in the container (x86), at $0:
+  - Under Python 3.11 (with the same bindings, compare.py and treys 0.1.8), the tags piece gives
+    6bd9803c..., the machine's digest bit for bit. Under 3.13 it gives the planned one.
+  - The two differ in one value of 2,076: `tables.tags.resampled[119]`, 40.721776776776764
+    under 3.13 and 40.72177677677677 under 3.11. compare.py's two lines are the same. So on
+    Arm the Rust engine played every hand and every replay as it does on x86.
+  - With glibc's FMA paths turned off (`GLIBC_TUNABLES`), the digest stays the planned one.
+    That rules out the one place libm could have mattered here, in `pow`.
+  - All seven tuning tables under 3.11 (the registered pilot's 120 hands each, seed 1,301,544;
+    `py311/`) against the pilot's 3.13 runs: every table's lines are the same, and so is the
+    play. 55 values of 14,542 differ, by at most 2.8e-14 bb: per-hand results and means added
+    in another order (none at nits).
+- **The decision**: (the manager's, to come).
+
 ## Files
 
 - `job.json`: the config (the job refuses another on a running run).

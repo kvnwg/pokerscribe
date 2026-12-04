@@ -450,9 +450,10 @@
     "table": "tags",
     "hands": 120,
     "seed": 1301544,
-    "reference": "pilot_n/near_all_in/table-tags.json and table-tags.out",
-    "container_cpu_seconds": 107.62,
-    "digest": "6ddfb92d56ccae14479f6bdd8c1bf99000d27b95ec58fe58f20cca4cef15d22f"
+    "reference": "py311/table-tags.json and table-tags.out: the registered pilot's command in the container under Python 3.11, the machine's (CLOUD.md, \"The first launch\")",
+    "python": "3.11",
+    "container_cpu_seconds": 115.54,
+    "digest": "6bd9803cef43e3395ca412bd38e3c32255d0a48eb7771c91fa08577c27935ca0"
    },
    {
     "name": "arena",
