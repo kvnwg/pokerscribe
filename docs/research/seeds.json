@@ -314,6 +314,17 @@
       "date": "2026-12-03"
     },
     {
+      "name": "s1b-preflop-lab-checks",
+      "milestone": "S1b",
+      "seeds": [
+        1302801,
+        1302840
+      ],
+      "use": "S1b step 3's two lab checks of preflop translation, 3(a) preflop search and 3(b) the candidate sizes on the tree (docs/research/runs/s1b/preflop/PREREG.md): LBR6-wide-T against every arm 1,302,801; 3(a)'s pilot, wide-T 1,302,802 and tables 1,302,803; B's preflop leaf tables 1,302,804; tables 1,302,811 to 1,302,817, the same for every arm; 1,302,805 to 810 and 1,302,818 to 840 held for reruns.",
+      "registered_in": "docs/research/runs/s1b/preflop/PREREG.md",
+      "date": "2026-12-04"
+    },
+    {
       "name": "s1b-regression",
       "milestone": "S1b",
       "seeds": [1302701, 1302800],

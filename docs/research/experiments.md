@@ -8304,6 +8304,32 @@ progress, summary; tested in `tools/s1b_r0p/tests`). Written before Kevin runs a
   3 Dec.
 - **Cost**: $0.
 
+## S1b step 3: two lab checks of preflop translation, pre-registered; 3(b)'s training (4 Dec 2026)
+
+S1b - 1 for Manager Fred (approved at $0, 4 Dec). Pre-registration: `runs/s1b/preflop/PREREG.md`,
+written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly before the flop
+(88.9 of 126.3 bb/100 over fcpa, `runs/s1b/menu_mark3/results/README.md`).
+- **Build** (`engine/crates/abstract_game`, tested): `Size::MinRaise`, the smallest legal raise,
+  and two menus that add the fixed reading's preflop candidates to six-lean beside its own sizes:
+  `six-lean-reraises` (the min re-raise, re-raises of 1.1 and 2 pots at the 3-bet; 75.6 of the
+  88.9) and `six-lean-opens` (opens to 2 and 5 big blinds; 12.5).
+- **Why two menus**: all the candidates on one menu need 19.7 GB at the lab's 10 buckets, more
+  than the 15 GB container (a technical limit). Each half fits: 243M and 197M information sets,
+  6.8 and 5.5 GB (six-lean 75M).
+- **3(b)**: the lab configuration trained again on each menu, 64M iterations, stages at 16M, 32M
+  and 64M (`runs/s1b/preflop/train.sh`), started first (training reads nothing).
+- **3(a)**: the lab file with the preflop search of pots of two (`pfsearch:`), after a build that
+  lets `search lbr6` play it and a pilot that fixes its sizes.
+- **Baseline**: the P check's lab file B, in this container, read with never-all-in and
+  near-all-in. Every arm is compared with it on LBR6-wide-T (12,000 deals, one seed, paired by
+  deal, with the table by size) and on the seven training tables (60,000 hands a table).
+- **Reading**: the preflop leak falls if De + 2.5 SE < 0 and the preflop rows fall; the tables
+  don't lose if x_T + 1.96 SE ≥ 0. Both for a 3(b) menu: a paid plan for its sizes goes to the
+  manager. Both for 3(a): (b) with preflop search on is worth registering. Read once.
+- **Seeds**: `s1b-preflop-lab-checks`, 1,302,801 to 1,302,840. The held-out tables are in
+  nothing.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

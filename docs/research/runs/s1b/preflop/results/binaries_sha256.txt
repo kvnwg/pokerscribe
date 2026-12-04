@@ -1,0 +1,1 @@
+blueprint (commit 7d3f2df, cargo build --release -p blueprint) 454839cf173271b7ed8195db7d54744e9581ce178dea440bff387b89ae57842e
