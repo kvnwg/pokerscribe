@@ -83,15 +83,28 @@ pub fn size_label(at: &State, action: Action) -> String {
     }
 }
 
-/// The menu error at `spot` (it needs its reference and the menu it was found with).
-pub fn menu_error(spot: &Spot) -> Result<MenuError, String> {
+/// The reference's actions at a spot's decision and which of them are the blueprint's menu
+/// there: what [`menu_error`] and the bucket error ([`crate::bucket`]) read.
+pub struct MenuMask {
+    /// The state at the decision.
+    pub at: State,
+    /// The reference's actions, in its order (the order of each hand's `q` and `play`).
+    pub actions: Vec<Action>,
+    /// Whether each of them is one of the menu's.
+    pub on_menu: Vec<bool>,
+    /// The menu's actions as [`size_label`]s, in the menu's order.
+    pub menu_labels: Vec<String>,
+}
+
+/// The menu at `spot` among its reference's actions (it needs its reference and the menu it
+/// was found with). Every action of the menu must be one of the reference's.
+pub fn menu_mask(spot: &Spot) -> Result<MenuMask, String> {
     let reference = spot.reference.as_ref().ok_or("the spot has no reference")?;
     let menu = spot
         .menu
         .as_ref()
         .ok_or("the spot has no menu (the blueprint was off its tree)")?;
-    let replay = spot.replay()?;
-    let at = &replay.at;
+    let at = spot.replay()?.at;
     let actions: Vec<Action> = reference
         .actions
         .iter()
@@ -101,7 +114,7 @@ pub fn menu_error(spot: &Spot) -> Result<MenuError, String> {
     let mut menu_labels = Vec::new();
     for token in menu {
         let a = parse_action(token)?;
-        let (i, far) = read_action(at, &actions, a)
+        let (i, far) = read_action(&at, &actions, a)
             .ok_or_else(|| format!("{}: the menu's {token} is not at the decision", spot.id))?;
         if far || (!matches!(a, Action::RaiseTo(_)) && actions[i] != a) {
             return Err(format!(
@@ -110,8 +123,26 @@ pub fn menu_error(spot: &Spot) -> Result<MenuError, String> {
             ));
         }
         on_menu[i] = true;
-        menu_labels.push(size_label(at, actions[i]));
+        menu_labels.push(size_label(&at, actions[i]));
     }
+    Ok(MenuMask {
+        at,
+        actions,
+        on_menu,
+        menu_labels,
+    })
+}
+
+/// The menu error at `spot` (it needs its reference and the menu it was found with).
+pub fn menu_error(spot: &Spot) -> Result<MenuError, String> {
+    let MenuMask {
+        at,
+        actions,
+        on_menu,
+        menu_labels,
+    } = menu_mask(spot)?;
+    let reference = spot.reference.as_ref().expect("menu_mask checked it");
+    let at = &at;
     let labels: Vec<String> = actions.iter().map(|&a| size_label(at, a)).collect();
     let mut gap_bb = 0.0;
     let mut credit: BTreeMap<String, f64> = BTreeMap::new();

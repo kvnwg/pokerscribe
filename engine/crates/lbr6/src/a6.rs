@@ -66,6 +66,9 @@ pub struct Lbr6Scorer {
     plain: Option<AllInEquity>,
     a6: Option<A6>,
     lbr_agent: usize,
+    /// The match's first deal (`arena::MatchConfig::first_deal`): `deals[k]` is deal
+    /// `first_deal + k`.
+    first_deal: u64,
     deals: Mutex<Vec<DealScore>>,
 }
 
@@ -89,8 +92,15 @@ impl Lbr6Scorer {
             plain,
             a6,
             lbr_agent,
+            first_deal: 0,
             deals: Mutex::new(vec![DealScore::default(); deals as usize]),
         }
+    }
+
+    /// The scorer of a shard that starts at deal `first` (`arena::MatchConfig::first_deal`).
+    pub fn with_first_deal(mut self, first: u64) -> Lbr6Scorer {
+        self.first_deal = first;
+        self
     }
 
     /// Every deal's figures, in deal order.
@@ -127,7 +137,7 @@ impl Scorer for Lbr6Scorer {
         };
         scores[me] = a6;
         let mut deals = self.deals.lock().expect("not poisoned");
-        let d = &mut deals[hand.deal as usize];
+        let d = &mut deals[(hand.deal - self.first_deal) as usize];
         d.hands += 1;
         d.actual += actual_all[me];
         d.plain += plain;

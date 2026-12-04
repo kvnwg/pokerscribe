@@ -11,7 +11,8 @@
 //! line to it. The blueprint is named by its strategy file: `blueprint:<file>`
 //! ([`blueprint_agent`]), and so is the search agent on top of it: `search:<file>`
 //! ([`search_agent`]); a table file with the preflop search of pots of two is
-//! `pfsearch:<file>` ([`pfsearch_agent`]).
+//! `pfsearch:<file>` ([`pfsearch_agent`]), and Mark 4's six-max searcher on a table file is
+//! `search6:<file>[?options]` ([`search6_agent`]).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -53,13 +54,19 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
     if let Some(agent) = bots::builtin(name) {
         return Some(agent);
     }
-    if let Some(made) = blueprint_agent(name, 0) {
+    if let Some(made) = blueprint_agent(name, 0, &nlhe::Rake::NONE) {
         return made.ok();
     }
     if let Some(made) = search_agent(name, 0) {
         return made.ok();
     }
     if let Some(made) = pfsearch_agent(name, 0) {
+        return made.ok();
+    }
+    if let Some(made) = route_agent(name, 0, &nlhe::Rake::NONE) {
+        return made.ok();
+    }
+    if let Some(made) = search6_agent(name, 0) {
         return made.ok();
     }
     Some(match name {
@@ -90,9 +97,15 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
 /// A table strategy file (Phase 8, a header with a table spec) plays as a
 /// [`blueprint::TableBlueprint`], at a table of as many seats as it was trained for.
 ///
-/// The table has no rake and an ante of `ante` chips: a file trained with a rake, or with
-/// another ante, is refused ([`trained_ante`]).
-pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+/// The table has a rake of `rake` and an ante of `ante` chips: a file trained with a rake plays
+/// only at that rake, and one trained with another ante is refused ([`trained_ante`],
+/// [`check_ante`]). A file trained without a rake plays at any table: the arena takes the
+/// table's rake from the pot when the hand ends.
+pub fn blueprint_agent(
+    name: &str,
+    ante: Chips,
+    rake: &nlhe::Rake,
+) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("blueprint:")?;
     let (path, tables, load, read) = match split_options(rest) {
         Ok(x) => x,
@@ -103,7 +116,9 @@ pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>>
         Ok(spec) => spec.is_some(),
         Err(e) => return Some(Err(format!("{name}: {e}"))),
     };
-    if let Err(e) = trained_ante(name, path).and_then(|trained| check_ante(name, trained, ante)) {
+    if let Err(e) =
+        trained_ante(name, path, Some(rake)).and_then(|trained| check_ante(name, trained, ante))
+    {
         return Some(Err(e));
     }
     if !table && read != blueprint::ReadRules::default() {
@@ -120,6 +135,30 @@ pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>>
     })
 }
 
+/// The agent a name `route:<base>;<patch>[;<scope>]` asks for: a limp patch beside a table
+/// blueprint (`blueprint::open_route`), played through [`answering_strategy_agent`]. Each
+/// file may carry `?tables=<dir>` and `&read=<rules>`; both are read into memory. `None` for
+/// any other name; an error when a file can't be loaded, the two don't play the same table,
+/// or the base was trained at another ante than `ante` or with a rake other than the table's
+/// `rake` (as [`blueprint_agent`]).
+pub fn route_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("route:")?;
+    let base = rest.split(';').next().unwrap_or("");
+    let checked = blueprint::ReadRules::split(base).and_then(|(base, _)| {
+        let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
+        trained_ante(name, Path::new(base), Some(rake))
+            .and_then(|trained| check_ante(name, trained, ante))
+    });
+    if let Err(e) = checked {
+        return Some(Err(e));
+    }
+    Some(
+        blueprint::open_route(rest, blueprint::Load::Read)
+            .map(|r| answering_strategy_agent(name, r))
+            .map_err(|e| format!("{name}: {e}")),
+    )
+}
+
 /// The agent a name `search:<file>` asks for: depth-limited search (engine/crates/search)
 /// on the blueprint in that strategy file, with the leaf tables `<file>.leaf` when they are
 /// there (`search leaf --strategy <file>` builds them; without them the flop's leaves are
@@ -127,8 +166,10 @@ pub fn blueprint_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>>
 /// loads the bucket tables from `dir`, as for the blueprint, and `?map=1` (or `&map=1`)
 /// memory-maps the strategy file and the leaf tables. `None` for any other name; an
 /// error when the file, its bucket tables or its leaf tables can't be loaded. Like the
-/// blueprint, play it at the stacks and blinds it was trained for, without a rake and at
-/// the ante it was trained with (`ante`, the table's, is checked as for the blueprint).
+/// blueprint, play it at the stacks and blinds it was trained for and at the ante it was
+/// trained with (`ante`, the table's, is checked as for the blueprint). It searches without a
+/// rake, as its leaf tables were built: at a raked table it plays the game it was built for
+/// (the arena takes the rake), and a file trained with a rake is refused.
 pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix("search:")?;
     let (path, tables, load) = match split_options(rest) {
@@ -138,8 +179,8 @@ pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         Ok((path, tables, load, _)) => (path, tables, load),
         Err(e) => return Some(Err(format!("{name}: {e}"))),
     };
-    if let Err(e) =
-        trained_ante(name, Path::new(path)).and_then(|trained| check_ante(name, trained, ante))
+    if let Err(e) = trained_ante(name, Path::new(path), None)
+        .and_then(|trained| check_ante(name, trained, ante))
     {
         return Some(Err(e));
     }
@@ -175,7 +216,9 @@ pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> 
         }
         Err(e) => return Some(Err(format!("{name}: {e}"))),
     }
-    if let Err(e) = trained_ante(name, path).and_then(|trained| check_ante(name, trained, ante)) {
+    if let Err(e) =
+        trained_ante(name, path, None).and_then(|trained| check_ante(name, trained, ante))
+    {
         return Some(Err(e));
     }
     let settings = search::table_preflop::TablePreflopSettings::default();
@@ -186,22 +229,79 @@ pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> 
     )
 }
 
+/// The agent a name `search6:<file>[?options]` asks for: Mark 4's six-max searcher
+/// (`search::six::Search6`, Phase 8b) on that table strategy file, Mark 3 before the flop and
+/// in pots of three or more, Phase 7's search in pots of two. It needs the leaf tables of the
+/// file's two-player turn starts (`<file>.leaf`, `search leaf --strategy <file> --lanes 16`,
+/// or `leaf=<file>`). The options are `search::seat6`'s, in any order: `tables=<dir>`,
+/// `leaf=<file>`, `read=<rules>` (R0 is `read=never-all-in`), `map=1`, `iters=F/T/R`,
+/// `work=F/T/R`, `min=N`. A heads-up file is refused. Played through [`strategy_agent`], as
+/// the search agent is. `None` for any other name; an error when the name can't be read or
+/// the file, its tables or its leaf tables can't be loaded.
+pub fn search6_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix(search::seat6::PREFIX)?;
+    Some(search6(name, rest).and_then(|(agent, trained)| {
+        check_ante(name, trained, ante)?;
+        Ok(strategy_agent(name, agent))
+    }))
+}
+
+/// The searcher a `search6:` name asks for (`rest`, the name after its prefix) and the ante
+/// its file was trained with; errors name `name`.
+pub(crate) fn search6(name: &str, rest: &str) -> Result<(search::six::Search6, Chips), String> {
+    let named = search::seat6::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+    match blueprint::TableBlueprint::spec_of(&named.strategy) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Err(format!("{name}: search6: is for table strategy files")),
+        Err(e) => return Err(format!("{name}: {e}")),
+    }
+    let trained = trained_ante(name, &named.strategy, None)?;
+    let agent = named
+        .open(None, blueprint::Load::Read)
+        .map_err(|e| format!("{name}: {e}"))?;
+    Ok((agent, trained))
+}
+
 /// The ante a strategy file was trained with, read from its header alone, or an error naming
-/// `name` when it was trained with a rake: the Python bindings play without one for now
-/// (Phase 10), so a raked strategy would play a game it wasn't trained for.
-pub(crate) fn trained_ante(name: &str, path: &Path) -> Result<Chips, String> {
+/// `name` when it was trained with a rake it can't play here (Phase 10): a blueprint plays a
+/// raked strategy only at a table with the same rake (`table`); the searchers and
+/// [`crate::strategy`]'s strategies (`table` None) play without one, so they refuse it. A
+/// strategy trained without a rake plays at any table.
+pub(crate) fn trained_ante(
+    name: &str,
+    path: &Path,
+    table: Option<&nlhe::Rake>,
+) -> Result<Chips, String> {
     let game = blueprint::StrategyFile::read_header(path)
         .map_err(|e| format!("{name}: {e}"))?
         .game;
     let rake = game.rake();
-    if !rake.is_none() {
-        return Err(format!(
-            "{name}: the strategy was trained with a rake ({} basis points, cap {:?} chips) \
-             and the Python bindings play without one",
-            rake.basis_points, rake.cap
-        ));
+    if rake.is_none() || table == Some(&rake) {
+        return Ok(game.ante);
     }
-    Ok(game.ante)
+    Err(match table {
+        Some(table) => format!(
+            "{name}: the strategy was trained with a rake of {} and the table's is {}",
+            rake_text(&rake),
+            rake_text(table)
+        ),
+        None => format!(
+            "{name}: the strategy was trained with a rake of {} and this agent plays without one \
+             in the Python bindings",
+            rake_text(&rake)
+        ),
+    })
+}
+
+/// A rake in chips as the errors write it.
+fn rake_text(rake: &nlhe::Rake) -> String {
+    if rake.is_none() {
+        return "none".into();
+    }
+    format!(
+        "{} basis points, cap {:?} chips, no flop no drop {}",
+        rake.basis_points, rake.cap, rake.no_flop_no_drop
+    )
 }
 
 /// [`blueprint::check_ante`] for a strategy trained with an ante of `trained` chips at a

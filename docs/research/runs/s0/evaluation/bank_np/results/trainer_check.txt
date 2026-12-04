@@ -1,0 +1,12 @@
+# E1b: main's trainer (0107730) against E1's (bank/bin), one thread, seed 1300939, 1,000,000 iterations, E1's spec
+# nopr: pruning null. pr: E1's pruning (-3M, 0.95) with the warmup lowered to 200,000 so it fires.
+
+## nopr
+checkpoint.ckpt bytes that differ: 0
+strategy-1000000.bps bytes that differ: 18, at offsets 1199 1201 1202 1203 1204 1205 1206 1207 1208 1209 320796941 320796942 320796943 320796944 320796945 320796946 320796947 320796948 (the header's train_seconds and the closing 8-byte checksum)
+visited (old, new): 4879465, 4879465
+
+## pr
+checkpoint.ckpt bytes that differ: 0
+strategy-1000000.bps bytes that differ: 17, at offsets 1254 1256 1257 1258 1259 1261 1262 1263 1264 320796996 320796997 320796998 320796999 320797000 320797001 320797002 320797003 (the header's train_seconds and the closing 8-byte checksum)
+visited (old, new): 4832972, 4832972

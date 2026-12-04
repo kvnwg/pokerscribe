@@ -1,0 +1,118 @@
+{
+ "agent_sha256": "ed4845a113620229f9918d20b054b1413482320c62a5bd943c37fa05a1dca340",
+ "buckets": {
+  "exit_code": 0
+ },
+ "complete": true,
+ "cores": 2,
+ "format": "s1b-menu/1",
+ "harvest": {
+  "L1": "1500 hands in 4 s: 172 decisions on the turn or river; kept [3, 17, 16, 2] (all-in-read, off-tree, limp-read, on-tree), no reference [1, 7, 7, 0], empty range 0",
+  "L2": "1500 hands in 6 s: 376 decisions on the turn or river; kept [5, 6, 133, 4] (all-in-read, off-tree, limp-read, on-tree), no reference [5, 8, 67, 2], empty range 0",
+  "L3": "1500 hands in 3 s: 134 decisions on the turn or river; kept [1, 28, 2, 3] (all-in-read, off-tree, limp-read, on-tree), no reference [2, 5, 0, 0], empty range 0",
+  "L4": "1500 hands in 4 s: 203 decisions on the turn or river; kept [10, 72, 5, 3] (all-in-read, off-tree, limp-read, on-tree), no reference [1, 6, 1, 0], empty range 0",
+  "L5": "1500 hands in 3 s: 186 decisions on the turn or river; kept [1, 1, 0, 9] (all-in-read, off-tree, limp-read, on-tree), no reference [1, 0, 0, 1], empty range 0"
+ },
+ "lbr6": {
+  "wide": "LBR6 wide-t against blueprint:D/strategy-16000000.bps (6 players, 6 deals, 36 hands): -608.5 \u00b1 999.3 bb/100 (all-in equity), +168.5 \u00b1 1215.9 bb/100 actual; A6 +492.1 \u00b1 343.6 bb/100 (A6 minus all-in equity +1100.6 \u00b1 1232.1 bb/100, SE ratio 0.34); 8.9 hands/s on 2 threads (4.47 a thread)",
+  "wide-200": "LBR6 wide-t against blueprint:D/strategy-16000000.bps (6 players, 4 deals, 24 hands): +903.8 \u00b1 609.5 bb/100 (all-in equity), +903.8 \u00b1 609.5 bb/100 actual; A6 +1385.4 \u00b1 1091.0 bb/100 (A6 minus all-in equity +481.6 \u00b1 481.6 bb/100, SE ratio 1.79); 10.1 hands/s on 2 threads (5.05 a thread)"
+ },
+ "merge": {
+  "added": 0,
+  "by_stratum": {
+   "r2": 4,
+   "r3": 0,
+   "t2": 1
+  },
+  "from_parts": 5,
+  "spots": 5,
+  "wall_seconds": 1.0078244959986478
+ },
+ "strata": {
+  "r2": {
+   "core_hours": 0.03529296565638914,
+   "failed_in_parts": 0,
+   "in_results": 4,
+   "listed": 4,
+   "parts_done": 2,
+   "per": 4,
+   "slowest_part_seconds": 124.05179555900031,
+   "solved_in_parts": 4
+  },
+  "r3": {
+   "core_hours": 0.0,
+   "failed_in_parts": 0,
+   "in_results": 0,
+   "listed": 0,
+   "parts_done": 0,
+   "per": 2,
+   "slowest_part_seconds": null,
+   "solved_in_parts": 0
+  },
+  "t2": {
+   "core_hours": 0.8451755264644448,
+   "failed_in_parts": 0,
+   "in_results": 1,
+   "listed": 1,
+   "parts_done": 1,
+   "per": 1,
+   "slowest_part_seconds": 1521.3159476360006,
+   "solved_in_parts": 1
+  }
+ },
+ "weighted": {
+  "buckets": {
+   "bb100": 0.08430814914767264,
+   "by_stratum": {
+    "r2": {
+     "bb100": 0.04356538090190891,
+     "mean_gap_bb": 0.03267403567643168,
+     "per100": 1.3333333333333335,
+     "se_bb100": 0.03672418857657616,
+     "se_gap_bb": 0.027543141432432118,
+     "spots": 4
+    },
+    "t2": {
+     "bb100": 0.04074276824576373,
+     "mean_gap_bb": 0.009549086307600874,
+     "per100": 4.266666666666667,
+     "se_bb100": null,
+     "se_gap_bb": null,
+     "spots": 1
+    }
+   },
+   "complete": true,
+   "se_bb100": null
+  },
+  "d_reading": "0.084 \u00b1 n/a bb/100, under 1: (d) ranks on its prior; (d)(ii) is not built",
+  "hands": 7500,
+  "kept": {
+   "r2": 5,
+   "t2": 16
+  },
+  "menu": {
+   "bb100": 0.2907571095585933,
+   "by_stratum": {
+    "r2": {
+     "bb100": 0.0034361937907000186,
+     "mean_gap_bb": 0.0025771453430250136,
+     "per100": 1.3333333333333335,
+     "se_bb100": 0.002240189471308687,
+     "se_gap_bb": 0.001680142103481515,
+     "spots": 4
+    },
+    "t2": {
+     "bb100": 0.28732091576789326,
+     "mean_gap_bb": 0.06734083963309999,
+     "per100": 4.266666666666667,
+     "se_bb100": null,
+     "se_gap_bb": null,
+     "spots": 1
+    }
+   },
+   "complete": true,
+   "se_bb100": null
+  },
+  "sample": 20
+ }
+}

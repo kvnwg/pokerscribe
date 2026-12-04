@@ -85,6 +85,32 @@ the blueprint's menu (`--tally`): the share off it (further than the reading's t
 every menu size) and how far, by kind and size. `docs/research/runs/s0/menu_error.md` has the
 lab stand-in's results and the steps for Mark 3.
 
+**Shards** (`bank::sample`). `--shard K/N` runs shard K of N of the same sample: in each
+stratum it takes the places `i < per` with `i % N == K` of the seed's order, and doesn't replace
+a spot whose solve fails. The merge: the shards' `--out` files in one file (and their `--solved`
+files in another), then the same command without `--shard` on them. It counts what the shards
+solved and solves only what takes a failed spot's place, so the result is the unsharded run's,
+to the bit but for the solves' seconds (`tests/sample.rs`). Strata are independent, so a stratum
+can also run on its own (`--per t2=100`). `--list FILE` writes the sample's spots in order (each
+with its stratum, place and the hands of each range) and solves nothing: with `N` equal to a
+stratum's `per`, shard `K` is the spot at place `K`, so a driver can start the largest first.
+
+## The card-bucket error (candidate (d)(i))
+
+`bank::bucket` reads the same solved spots for what the blueprint's card abstraction costs at
+the decision: the hero's hands grouped by their bucket on the decision's board (the
+blueprint's own tables), each bucket held to one action of the menu, against each hand free:
+
+    bucket error = sum_h p_h max_menu q_h  -  sum_buckets max_menu (sum_{h in bucket} p_h q_h)
+
+The menu error's reading (against the reference's play everywhere else; heads-up at most the
+equilibrium loss of tying the hands at this decision alone; the error bar twice the value
+drift), over the menu's actions only, so the two don't overlap. One decision of one player: the
+abstraction's whole cost is more. It comes with a check: on its tree the blueprint plays all
+hands of a bucket alike, so the recorded play must agree inside every bucket of the tables
+given, or they aren't the blueprint's (`bank buckets` then exits with 1). On the lab file's
+dry-run spots with its k10 tables: 28 buckets checked, none unlike.
+
 ## The command line
 
 ```bash
@@ -106,6 +132,14 @@ target/release/bank harvest --agent LAB16/strategy-16000000.bps --hands 200000 -
 target/release/bank menu --candidates ontree.jsonl --per t2=40,r2=40,r3=40 --threads 4 \
     --out menu.jsonl
 target/release/bank menu --summary menu.jsonl
+# The same sample in three shards (any number of processes or machines), then merged
+for k in 0 1 2; do target/release/bank menu --candidates ontree.jsonl --per t2=40,r2=40,r3=40 \
+    --shard $k/3 --out m$k.jsonl --solved s$k.jsonl & done; wait
+cat m0.jsonl m1.jsonl m2.jsonl > menu.jsonl && cat s0.jsonl s1.jsonl s2.jsonl > solved.jsonl
+target/release/bank menu --candidates ontree.jsonl --per t2=40,r2=40,r3=40 --out menu.jsonl \
+    --solved solved.jsonl
+# The card-bucket error at the same spots (menu's --solved file), the blueprint's tables
+target/release/bank buckets --solved solved.jsonl --tables K200 --out buckets.jsonl
 ```
 
 `harvest` takes a lab file (with its `lab.json`) or a real blueprint (with `--tables`). Its
@@ -126,6 +160,18 @@ bots must be the training set's (ROADMAP 2.6: `random`, `minraise`, `raise`, `mi
 - `tests/menu.rs`: the menu error on a river spot: a menu size no decision size is near is
   valued as itself, the error and its credit match the values worked out by hand, and a menu
   with every action of the reference costs nothing.
+- `tests/sample.rs`: the sample's shards: with a stand-in solve (failures in every stratum,
+  a stratum short of candidates, 1 to 60 shards) the shards are disjoint, take only spots the
+  sample takes, solve nothing more when started again, and merged by the run without a shard
+  are the unsharded sample, the merge solving nothing when no spot failed; through the `bank`
+  command on solved river spots with one that fails, three shards merged give the unsharded
+  run's results and solved spots to the bit (the seconds apart), the merge solving one spot in
+  the failed one's place; `--list` writes the sample's first places, the failing spot among
+  them, and is refused with `--shard`.
+- `tests/bucket.rs`: the card-bucket error on a river spot: each hand in a bucket of its own
+  costs nothing, one bucket and seven buckets cost what the values say (worked out by hand),
+  only the menu's actions count, and the check on the recorded play finds coarser tables than
+  the play was made with (not finer ones, nor a difference under its tolerance).
 - `tests/bank.rs`: every stored spot replays with consistent ranges and reference, the
   recorded play is over the tolerance plus twice the drift, an agent that calls is scored as
   the recorded play on off-tree spots, and the quickest two-player river spot of each class

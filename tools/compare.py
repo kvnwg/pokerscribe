@@ -41,7 +41,11 @@ identical results. --players 2 plays heads-up (tools/simulate.py): the app again
 of each table at a time.
 
 A variant can also be a Rust strategy in the app's seat (Phase 8, B8): `blueprint:<file>`
-(a strategy file, `?tables=<dir>` as in the arena) or one of LBR's chumps (`lbr-call`, ...):
+(a strategy file, `?tables=<dir>` as in the arena), Mark 4's six-max searcher on a table
+file, `search6:<file>[?options]` (Phase 8b; its leaf tables `<file>.leaf` must be there; the
+options as engine/crates/search's `seat6` reads them: `tables=`, `leaf=`, `read=`, `map=`,
+`iters=F/T/R`, `work=F/T/R`, `min=`; seconds a decision after the flop in a pot of two), or one
+of LBR's chumps (`lbr-call`, ...):
 
     python tools/compare.py blueprint:six.bps 20000 --tables heldout,regulars,switchers,wildcards --jobs 8
 
@@ -53,7 +57,17 @@ table's line counts the strategy's decisions and those the engine could not repl
 simulator reopens the betting after an all-in for less than a full raise; the strategy then
 checks or folds). Play a blueprint at its own depth and table size (100 big blinds, even
 stacks, six-max for Phase 8's). With --jobs the strategy is loaded once, before the workers
-start, and shared with them where processes fork (Linux).
+start, and shared with them where processes fork (Linux). Mark 4's searcher (`search6:`) is
+the exception: its workers start fresh (spawn) and load the strategies themselves, since a
+forked worker would wait forever at its first search (`_worker_context`); give its files
+`map=1` so that the workers share their pages.
+
+A long run can be played in shards: `--first-hand H` with N hands plays hands H to H + N - 1
+of the seed's run at each table (whole decks: H a multiple of the players), each the hand the
+whole run plays there, so the shards' --save files put end to end hold the whole run's hands,
+hand for hand. tools/shards.py tables checks that they hold every hand once and prints every
+figure from them as the whole run's lines print them (not with --profiles, where a hand
+depends on the ones before).
 """
 from __future__ import annotations
 
@@ -238,6 +252,24 @@ def _init_worker(short_raise: bool) -> None:
     sim.SHORT_RAISE = short_raise
 
 
+def _worker_context(agents):
+    """How run_paired's workers start, and whether the strategies are loaded here first: the
+    start method's context (None for the default) and True to load them.
+
+    A strategy file is big, so it is loaded here, once, and where processes fork (Linux) the
+    workers share it. Mark 4's searcher (`search6:`) can't be shared so: its solves run on a
+    Rust thread pool, which a fork doesn't copy, and a forked worker waits forever at its first
+    search. Its workers start fresh (spawn, as on macOS) and load the strategies themselves;
+    with `map=1` the files are mapped and the workers share their pages."""
+    import multiprocessing
+
+    if any(a.startswith("search6:") for a in agents):
+        return multiprocessing.get_context("spawn"), False
+    if agents and "fork" in multiprocessing.get_all_start_methods():
+        return multiprocessing.get_context("fork"), True
+    return None, bool(agents)
+
+
 def _paired_star(args):
     *rest, start, resample, use_hidden, lean, redeal, exact_luck, players = args
     return paired(*rest, start=start, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
@@ -247,29 +279,29 @@ def _paired_star(args):
 def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: float = 100.0,
                stacks: str = "even", profiles: bool = False, method: str = "classic", adjust: bool = True,
                adjust_all: bool = False, jobs: int = 1, resample: int = 1, use_hidden: bool = False,
-               lean: bool = False, redeal: bool = False, exact_luck: bool = False, players: int = 6):
+               lean: bool = False, redeal: bool = False, exact_luck: bool = False, players: int = 6,
+               first: int = 0):
     """paired() split over `jobs` processes by whole decks and merged; the result is the same
-    hand for hand. With profiles the hands depend on the ones before, so it runs in one."""
+    hand for hand. With profiles the hands depend on the ones before, so it runs in one.
+    first: play hands first .. first + n - 1 of the seed's run (a shard, --first-hand; whole
+    decks), each the hand the whole run plays."""
+    assert not (profiles and first), "with profiles the hands depend on the ones before: no shards"
     if jobs <= 1 or profiles or n < 2 * players:
         return paired(base, other, n, table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all,
-                      resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal, exact_luck=exact_luck,
-                      players=players)
+                      start=first, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
+                      exact_luck=exact_luck, players=players)
     from concurrent.futures import ProcessPoolExecutor
-
-    import multiprocessing
 
     chunk = -(-n // jobs)
     chunk += (-chunk) % players  # whole decks
-    starts = list(range(0, n, chunk))
-    args = [(base, other, min(chunk, n - st), table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all, st,
-             resample, use_hidden, lean, redeal, exact_luck, players) for st in starts]
-    context = None
+    starts = list(range(first, first + n, chunk))
+    args = [(base, other, min(chunk, first + n - st), table, seed, depth_bb, stacks, profiles, method, adjust,
+             adjust_all, st, resample, use_hidden, lean, redeal, exact_luck, players) for st in starts]
     agents = [sim.agent_name(v) for v in (base, other) if sim.agent_name(v) is not None]
-    if agents:
+    context, preload = _worker_context(agents)
+    if preload:
         for name in agents:  # a strategy file is big: load it here, once, for the workers to share
             sim.strategy(name)
-        if "fork" in multiprocessing.get_all_start_methods():
-            context = multiprocessing.get_context("fork")
     with ProcessPoolExecutor(max_workers=jobs, initializer=_init_worker, initargs=(sim.SHORT_RAISE,),
                              mp_context=context) as ex:
         parts = list(ex.map(_paired_star, args))
@@ -319,7 +351,7 @@ def adjust_ok(a) -> bool:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("other", help="JSON overrides of advice.TUNING to compare against the base, or a Rust "
-                                  "strategy in the app's seat (blueprint:<file>, lbr-call, ...)")
+                                  "strategy in the app's seat (blueprint:<file>, search6:<file>, lbr-call, ...)")
     ap.add_argument("hands", nargs="?", type=int, default=1000)
     ap.add_argument("--base", default="{}", help="JSON overrides for the base variant (or a Rust strategy)")
     ap.add_argument("--tables", default="mixed,stations,maniacs,fish247")
@@ -337,6 +369,9 @@ def main():
     ap.add_argument("--resample", type=int, default=None,
                     help="play each hand where the variants differ this many times from where they part "
                          "(default 6; 1 with --method classic or --profiles)")
+    ap.add_argument("--first-hand", type=int, default=0,
+                    help="play hands H .. H + hands - 1 of the seed's run at each table (a shard of a longer run, "
+                         "whole decks: a multiple of the players with duplicate); --save keeps the decks' numbers")
     ap.add_argument("--jobs", type=int, default=1,
                     help="processes to split the hands over (same results; not with --profiles)")
     ap.add_argument("--redeal", action="store_true", help=argparse.SUPPRESS)  # the default now
@@ -366,6 +401,10 @@ def main():
     if a.method == "duplicate" and a.hands % a.players:
         a.hands += a.players - a.hands % a.players  # whole decks
         print(f"(rounded up to {a.hands} hands: {'six' if a.players == 6 else 'two'} per deck)")
+    if a.first_hand < 0 or (a.method == "duplicate" and a.first_hand % a.players):
+        ap.error(f"--first-hand: whole decks, a multiple of {a.players}")
+    if a.first_hand and a.profiles:
+        ap.error("--first-hand: not with --profiles (the hands depend on the ones before)")
     base, other = sim.parse_variant(a.base), sim.parse_variant(a.other)
     adjust = not a.no_luck
     total, total_adj, total_units, total_res, total_hid = [], [], [], [], []
@@ -376,7 +415,7 @@ def main():
         sa, sb, diffs, replayed, extra = run_paired(base, other, a.hands, table, a.seed, 500.0 if a.deep else 100.0,
                                                     a.stacks, a.profiles, a.method, adjust, a.adjust_all, a.jobs,
                                                     a.resample, use_hidden, a.lean and use_hidden, a.redeal,
-                                                    a.exact_luck, a.players)
+                                                    a.exact_luck, a.players, a.first_hand)
         units = extra["decks"] if a.method == "duplicate" else None
         wa, ea = summary(sa["hands"], units)
         wb, eb = summary(sb["hands"], units)
@@ -433,6 +472,10 @@ def main():
                                   "base_adjusted": extra["base_adjusted"], "other_adjusted": extra["other_adjusted"],
                                   "hidden": extra["hidden"], "eligible": extra["eligible"],
                                   "hidden_seconds": extra["hidden_seconds"], "hand_over": extra["hand_over"],
+                                  # the lines' counts, for tools/shards.py to add up
+                                  "problems": dict(sa["problems"]), "other_problems": dict(sb["problems"]),
+                                  "agent": {k: sa["agent"].get(k, 0) + sb["agent"].get(k, 0)
+                                            for k in ("decisions", "unreplayable", "hand_over")},
                                   "seconds": time.time() - t_table,
                                   "cpu_seconds": time.process_time() - c_table if a.jobs <= 1 else None}
     if a.save:

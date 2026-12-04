@@ -8,8 +8,10 @@
 //! bank solve --spot FILE
 //! bank check --agent SPEC [--bank DIR] [--tables DIR] [--load map]
 //! bank menu --candidates FILE[,FILE...] --per t2=40,r2=40,r3=40 [--seed S] [--threads T] \
-//!           --out RESULTS.jsonl [--solved SPOTS.jsonl]
+//!           [--shard K/N] --out RESULTS.jsonl [--solved SPOTS.jsonl]
+//! bank menu --candidates FILE[,FILE...] --per ... [--seed S] --list SAMPLE.jsonl
 //! bank menu --summary RESULTS.jsonl[,...]
+//! bank buckets --solved SPOTS.jsonl[,...] --tables DIR [--out RESULTS.jsonl] [--json GROUPS.json]
 //! ```
 //!
 //! `harvest` plays a table blueprint (a lab file with its `lab.json`, or a real one with its
@@ -23,18 +25,26 @@
 //! A loss within twice the reference's value drift of the tolerance is marked marginal.
 //! `menu` solves the on-tree candidates a harvest sampled (`--sample`) and writes each
 //! one's menu error (`bank::menu`), appending to its output and skipping spots already in
-//! it; with `--summary` it prints the menu error by group and by the sizes it credits.
+//! it; with `--shard K/N` only shard K of N of the sample, merged by a run without `--shard`
+//! on the shards' outputs put in one file (`bank::sample`); with `--list` it writes the
+//! sample's spots in order (stratum, place, id, the hands of each range) and solves nothing;
+//! with `--summary` it prints the menu error by group and by the sizes it credits.
+//! `buckets` reads the spots `menu` solved (its `--solved` file) and prints the card-bucket
+//! error by group (`bank::bucket`), with the blueprint's tables (`--tables`), and the check
+//! that the recorded play agrees inside every bucket.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
 use bank::bank::{build, load, parse_quotas, save, street_letter};
+use bank::bucket::{bucket_error, BucketError};
 use bank::harvest::{harvest, Harvest};
 use bank::menu::{menu_error, summarize, MenuError};
 use bank::reference::value_drift;
+use bank::sample::{walk, Shard};
 use bank::{agent_loss, recorded_loss, reference_loss, Class, Settings, Spot};
 use blueprint::{Load, StrategyFile, TableBlueprint};
 use lbr::Strategy;
@@ -91,7 +101,8 @@ fn main() {
         "check" => run_check(&a),
         "menu" if a.contains_key("summary") => run_menu_summary(&a),
         "menu" => run_menu(&a),
-        _ => fail("a command: harvest, build, solve, check or menu"),
+        "buckets" => run_buckets(&a),
+        _ => fail("a command: harvest, build, solve, check, menu or buckets"),
     }
 }
 
@@ -344,13 +355,9 @@ fn run_check(a: &HashMap<String, String>) {
 }
 
 /// A stratum's name for the menu error: street letter and players (`t2`, `r2`, `r3`).
-fn menu_stratum(spot: &Spot) -> String {
-    format!("{}{}", street_letter(spot.street()), spot.players())
-}
-
 fn run_menu(a: &HashMap<String, String>) {
     let candidates = read_candidates(get(a, "candidates"));
-    let mut per: HashMap<String, usize> = HashMap::new();
+    let mut per: BTreeMap<String, usize> = BTreeMap::new();
     for item in get(a, "per").split(',') {
         let (k, v) = item
             .split_once('=')
@@ -362,9 +369,40 @@ fn run_menu(a: &HashMap<String, String>) {
         );
     }
     let seed = num(a, "seed", 1u64);
+    let shard = a
+        .get("shard")
+        .map(|s| Shard::parse(s).unwrap_or_else(|e| fail(&e)));
+    if let Some(path) = a.get("list") {
+        // The sample's spots in order, as a run with no failure would take them, each with
+        // its place in its stratum and the hands of each range, written to `path`: nothing
+        // solved.
+        if shard.is_some() {
+            fail("--list takes the whole sample: shard K of N is its places i % N == K");
+        }
+        let mut text = String::new();
+        let mut places: BTreeMap<String, usize> = BTreeMap::new();
+        let counts = walk(&candidates, &per, seed, None, &HashSet::new(), |spot| {
+            let key = bank::sample::stratum(spot);
+            let place = places.entry(key.clone()).or_default();
+            let line = serde_json::json!({
+                "stratum": key,
+                "place": *place,
+                "id": spot.id,
+                "hands": spot.ranges.iter().map(|r| r.weights.len()).collect::<Vec<_>>(),
+            });
+            *place += 1;
+            text += &format!("{line}\n");
+            true
+        });
+        std::fs::write(path, text).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for (stratum, c) in &counts {
+            eprintln!("{stratum}: {} of {}", c.have, c.want);
+        }
+        return;
+    }
     let settings = settings(a);
     let out_path = get(a, "out");
-    let done: std::collections::HashSet<String> = std::fs::read_to_string(out_path)
+    let done: HashSet<String> = std::fs::read_to_string(out_path)
         .unwrap_or_default()
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -374,19 +412,6 @@ fn run_menu(a: &HashMap<String, String>) {
                 .id
         })
         .collect();
-    // The on-tree candidates of each stratum, in an order drawn from the seed.
-    let mut pool: Vec<&Spot> = candidates
-        .iter()
-        .filter(|s| s.class == Class::OnTree && s.menu.is_some())
-        .collect();
-    let key = |s: &Spot| {
-        let mut h = seed ^ 0x9E37_79B9_7F4A_7C15;
-        for b in s.id.bytes() {
-            h = (h ^ b as u64).wrapping_mul(0x100_0000_01B3);
-        }
-        h
-    };
-    pool.sort_by_key(|s| key(s));
     let open = |p: &str| {
         std::fs::OpenOptions::new()
             .create(true)
@@ -396,21 +421,8 @@ fn run_menu(a: &HashMap<String, String>) {
     };
     let mut out = open(out_path);
     let mut solved_out = a.get("solved").map(|p| open(p));
-    let mut taken: HashMap<String, usize> = HashMap::new();
     let t0 = Instant::now();
-    for spot in pool {
-        let stratum = menu_stratum(spot);
-        let Some(&want) = per.get(&stratum) else {
-            continue;
-        };
-        let have = taken.entry(stratum.clone()).or_default();
-        if *have >= want {
-            continue;
-        }
-        if done.contains(&spot.id) {
-            *have += 1;
-            continue;
-        }
+    let counts = walk(&candidates, &per, seed, shard, &done, |spot| {
         let mut spot = spot.clone();
         let result = bank::solve(&spot, &settings).and_then(|r| {
             spot.reference = Some(r);
@@ -418,7 +430,6 @@ fn run_menu(a: &HashMap<String, String>) {
         });
         match result {
             Ok(m) => {
-                *have += 1;
                 eprintln!(
                     "{:>7.1} s  {}  {:>5.1} s  drift {:.3}%  menu error {:.3}% of the pot ({:.3} bb), the reference off the menu {:.1}%",
                     t0.elapsed().as_secs_f64(),
@@ -437,19 +448,23 @@ fn run_menu(a: &HashMap<String, String>) {
                     writeln!(f, "{line}").expect("written");
                     f.flush().expect("flushed");
                 }
+                true
             }
-            Err(e) => eprintln!(
-                "{:>7.1} s  {}  failed: {e}",
-                t0.elapsed().as_secs_f64(),
-                spot.id
-            ),
+            Err(e) => {
+                eprintln!(
+                    "{:>7.1} s  {}  failed: {e}",
+                    t0.elapsed().as_secs_f64(),
+                    spot.id
+                );
+                false
+            }
         }
-    }
-    for (stratum, want) in &per {
-        eprintln!(
-            "{stratum}: {} of {want}",
-            taken.get(stratum).copied().unwrap_or(0)
-        );
+    });
+    let whose = shard.map_or(String::new(), |s| {
+        format!(" (shard {}/{}'s share)", s.index, s.count)
+    });
+    for (stratum, c) in &counts {
+        eprintln!("{stratum}: {} of {}{whose}", c.have, c.want);
     }
 }
 
@@ -502,5 +517,81 @@ fn run_menu_summary(a: &HashMap<String, String>) {
     if let Some(path) = a.get("json") {
         let text = serde_json::to_string_pretty(&groups).expect("serializes");
         std::fs::write(path, text + "\n").unwrap_or_else(|e| fail(&e.to_string()));
+    }
+}
+
+fn run_buckets(a: &HashMap<String, String>) {
+    use abstract_game::Bucketer;
+    let dir = get(a, "tables");
+    let tables = blueprint::buckets::Buckets::load(Path::new(dir))
+        .unwrap_or_else(|e| fail(&format!("{dir}: {e}")));
+    let mut results: Vec<BucketError> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for path in get(a, "solved").split(',') {
+        let text = std::fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            let spot: Spot =
+                serde_json::from_str(line).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+            if !seen.insert(spot.id.clone()) {
+                eprintln!("{path}: {} again, counted once", spot.id);
+                continue;
+            }
+            match bucket_error(&spot, |hole, board| tables.bucket(hole, board)) {
+                Ok(r) => results.push(r),
+                Err(e) => fail(&format!("{path}: {e}")),
+            }
+        }
+    }
+    if results.is_empty() {
+        fail("no solved spot");
+    }
+    if let Some(path) = a.get("out") {
+        let text: String = results
+            .iter()
+            .map(|r| serde_json::to_string(r).expect("serializes") + "\n")
+            .collect();
+        std::fs::write(path, text).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+    }
+    let as_menu: Vec<MenuError> = results.iter().map(|r| r.as_menu_error()).collect();
+    println!(
+        "{:<38} {:>5} {:>14} {:>9} {:>14} {:>7} {:>9}",
+        "group", "spots", "gap % pot", "2 drift", "gap bb", ">0.5%", "unsettled"
+    );
+    let groups = summarize(&as_menu);
+    for g in &groups {
+        println!(
+            "{:<38} {:>5} {:>7.3} ± {:<5.3} {:>9.3} {:>7.3} ± {:<5.3} {:>7} {:>9}",
+            g.name,
+            g.spots,
+            100.0 * g.mean_gap,
+            100.0 * g.se_gap,
+            100.0 * g.mean_drift_bar,
+            g.mean_gap_bb,
+            g.se_gap_bb,
+            g.over_half_percent,
+            g.unsettled
+        );
+    }
+    let hands: usize = results.iter().map(|r| r.hands).sum();
+    let buckets: usize = results.iter().map(|r| r.buckets).sum();
+    let checked: usize = results.iter().map(|r| r.recorded_buckets).sum();
+    let mismatch: usize = results.iter().map(|r| r.recorded_mismatch).sum();
+    println!(
+        "hands a bucket: {:.2} ({hands} hands in {buckets} buckets over {} spots)",
+        hands as f64 / buckets as f64,
+        results.len()
+    );
+    println!(
+        "the check: {checked} buckets with two hands or more in the recorded play, {mismatch} \
+         of them played unlike (0 when --tables are the blueprint's)"
+    );
+    if let Some(path) = a.get("json") {
+        let text = serde_json::to_string_pretty(&groups).expect("serializes");
+        std::fs::write(path, text + "\n").unwrap_or_else(|e| fail(&e.to_string()));
+    }
+    if mismatch > 0 {
+        fail(&format!(
+            "{mismatch} buckets where the recorded play differs: these tables are not the blueprint's"
+        ));
     }
 }

@@ -1,0 +1,132 @@
+{
+ "run": "docs/research/runs/phase8b/leaf_load/pilot_C",
+ "label": "C",
+ "P": {
+  "hands": 840,
+  "x": -0.9077595332040487,
+  "se": 0.9077595332040486,
+  "x_minus_2_5se": -3.1771583662141705,
+  "passes": false,
+  "sd_a_hand": 0.26309370781209857,
+  "differ": 1,
+  "tables": {
+   "mixed": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 196.356473305
+   },
+   "stations": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 156.038942981
+   },
+   "nits": {
+    "hands": 120,
+    "differ": 1,
+    "replayed6": -6.35431673242834,
+    "se": 6.354316732428341,
+    "raw": -6.35431673242834,
+    "raw_se": 6.354316732428341,
+    "cpu_seconds": 184.315166395
+   },
+   "tags": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 174.231009492
+   },
+   "lags": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 175.449332242
+   },
+   "maniacs": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 43.749461114
+   },
+   "fish247": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 324.376049801
+   }
+  }
+ },
+ "problems": {
+  "tables": {
+   "mixed": {
+    "S": {
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with AKo": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "stations": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "nits": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "tags": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "lags": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "maniacs": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "fish247": {
+    "S": {},
+    "V_where_it_parts": {}
+   }
+  },
+  "stops": []
+ },
+ "L": {
+  "deals": 100,
+  "hands": 600.0,
+  "x": 3.337114614614615,
+  "se": 17.391293713734846,
+  "z": 0.19188420766990524,
+  "passes": true,
+  "mde": 58.08692100387439,
+  "sd_a_deal_bb": 10.434776228240906,
+  "actual": {
+   "x": -2.8399999999999994,
+   "se": 16.246413386457984
+  },
+  "a6": {
+   "x": 16.244585016503127,
+   "se": 18.552988339859112
+  }
+ }
+}

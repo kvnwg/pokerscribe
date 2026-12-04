@@ -21,8 +21,28 @@
 //! search netvalues --net FILE --states A.pbs[,B.pbs...] --prune P --out DIR --name NAME [--chunk K]
 //!                  [--best-response on|off]   (F's labels; on: label 2 where the range is 0)
 //! search o1      --work DIR --net F.psvnet --out DIR       (the offline check O1)
+//! search table-match --strategies A,B[,...] ...   (blueprint table-match's options)
+//! search lbr6    --against SPEC[,...] ...         (lbr6's options)
+//! search table-latency record|run|hardest ...     (blueprint latency's options, and
+//!                [--threads T] [--clock-ms N])
 //! search --config FILE --checkpoint-dir DIR [--resume] [--threads T]
 //! ```
+//!
+//! `table-match` and `lbr6` are `blueprint table-match` and the `lbr6` binary, with the same
+//! flags, report and line (`blueprint::table_match`, `lbr6::cli`), where an agent may also be
+//! Mark 4's six-max searcher, `search6:FILE[?OPTIONS]` (`search::seat6`: `tables=`, `leaf=`,
+//! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`). In `table-match` it plays beside
+//! table strategy files and its counts are in the line's `other_seats`; in `lbr6` it is an
+//! opponent (`--against`) or LBR6's own play before the flop (`--play`). After `lbr6`, each
+//! `search6:` opponent's counts (`search::seat6::report`: its decisions, solves and
+//! fallbacks by cause) are added to the `--out` report as `search6`, or printed to stderr
+//! without one.
+//!
+//! `table-latency` is `blueprint latency` (`blueprint::latency`, the arena's README,
+//! "Latency") where an agent may also be a `search6:` name (`search::seat6::latency_seat`):
+//! `--threads T` (1 by default) are its solves' threads and the size of rayon's pool,
+//! `--clock-ms N` turns its clock guard on at N ms in `run`, and `run`'s report has its counts
+//! under `seats`.
 //!
 //! `serve` answers one decision a line on stdin, for a program outside the arena (the Slumbot
 //! client, `tools/slumbot`): the requests and answers are in `search::serve`. The search
@@ -101,6 +121,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -141,6 +162,42 @@ fn need(opts: &HashMap<String, String>, k: &str) -> String {
     opts.get(k)
         .cloned()
         .unwrap_or_else(|| panic!("--{k} is needed"))
+}
+
+/// The census of a table strategy file (ROADMAP 4.2 and 4.5, (b)'s cost; `search::census`):
+/// `--strategy FILE[?read=RULES]` in every seat, `--deals` (20,000), `--seed` (1), `--threads`
+/// (0: every core), `--tables DIR`, `--map on|off` (off), `--out FILE` (the line, also
+/// printed).
+fn census(opts: &HashMap<String, String>) {
+    let run = search::census::CensusRun {
+        strategy: need(opts, "strategy"),
+        tables: opts.get("tables").map(PathBuf::from),
+        deals: get(opts, "deals", 20_000),
+        seed: get(opts, "seed", 1),
+        threads: get(opts, "threads", 0),
+        load: match opts.get("map").map(String::as_str) {
+            None | Some("off") => search::Load::Read,
+            Some("on") => search::Load::Map,
+            Some(other) => {
+                eprintln!("search census: --map on or off, not {other:?}");
+                std::process::exit(2);
+            }
+        },
+    };
+    let line = match search::census::run(&run) {
+        Ok(line) => line,
+        Err(e) => {
+            eprintln!("search census: {e}");
+            std::process::exit(1);
+        }
+    };
+    println!("{line}");
+    if let Some(out) = opts.get("out") {
+        if let Err(e) = std::fs::write(out, format!("{line}\n")) {
+            eprintln!("search census: {out}: {e}");
+            std::process::exit(1);
+        }
+    }
 }
 
 /// `--tables`, when given.
@@ -337,11 +394,84 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-fn main() {
+/// `search lbr6`: LBR6 with `search6:` opponents, whose counts are added to the report
+/// after the run (the module notes).
+fn lbr6_with_counts(args: &[String]) -> ExitCode {
+    type Kept = Vec<(String, Arc<search::six::Search6>)>;
+    let kept: std::cell::RefCell<Kept> = std::cell::RefCell::new(Vec::new());
+    let hook = |spec: &str, tables: Option<&std::path::Path>, load: blueprint::Load| {
+        search::seat6::lbr6_searcher(spec, tables, load).map(|r| {
+            r.map(|(name, agent)| {
+                kept.borrow_mut().push((name.clone(), Arc::clone(&agent)));
+                lbr6::Opponent {
+                    name,
+                    strategy: agent,
+                }
+            })
+        })
+    };
+    let code = lbr6::cli::main_with(args.iter().cloned(), &hook);
+    let kept = kept.borrow();
+    if kept.is_empty() {
+        return code;
+    }
+    let counts: serde_json::Map<String, serde_json::Value> = kept
+        .iter()
+        .map(|(name, agent)| (name.clone(), search::seat6::report(agent)))
+        .collect();
+    let out = args.windows(2).find(|w| w[0] == "--out").map(|w| &w[1]);
+    let added = out.and_then(|path| {
+        let mut report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
+        report["search6"] = serde_json::Value::Object(counts.clone());
+        let text = serde_json::to_string_pretty(&report).ok()? + "\n";
+        std::fs::write(path, text).ok()
+    });
+    if added.is_none() {
+        eprintln!("search6: {}", serde_json::Value::Object(counts));
+    }
+    code
+}
+
+fn main() -> ExitCode {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     // The tools/cloud trainer has no command word: its first argument is an option.
     if raw.first().is_some_and(|s| s.starts_with("--")) {
         std::process::exit(cloud_job(&raw));
+    }
+    // The six-max commands are the blueprint's and LBR6's, with `search6:` names as well
+    // (`search::seat6`).
+    match raw.first().map(String::as_str) {
+        Some("table-match") => {
+            return match blueprint::table_match::command(&raw[1..], &search::seat6::table_seat)
+            {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("search table-match: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some("lbr6") => return lbr6_with_counts(&raw[1..]),
+        Some("table-latency") => {
+            let threads = raw[1..]
+                .windows(2)
+                .find(|w| w[0] == "--threads")
+                .and_then(|w| w[1].parse::<usize>().ok())
+                .unwrap_or(1);
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build_global()
+                .ok();
+            return match blueprint::latency::command(&raw[1..], &search::seat6::latency_seat) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("search table-latency: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        _ => {}
     }
     let (cmd, opts, rest) = args();
     match cmd.as_str() {
@@ -362,13 +492,15 @@ fn main() {
         "netvalues" => netvalues(&opts),
         "o1" => o1(&opts),
         "latency" => latency(&rest, &opts),
+        "census" => census(&opts),
         _ => {
             eprintln!(
-                "search leaf|match|lbr|compare|bench|ranges|serve (see the source for options)"
+                "search leaf|match|lbr|compare|bench|ranges|serve|table-match|lbr6|census (see the source for options)"
             );
             std::process::exit(2);
         }
     }
+    ExitCode::SUCCESS
 }
 
 /// `search netfile`: an untrained network (random weights) for timing.

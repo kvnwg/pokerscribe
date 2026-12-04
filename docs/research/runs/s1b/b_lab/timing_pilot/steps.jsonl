@@ -1,0 +1,18 @@
+{"step":"table mixed","at":"2026-12-03T23:40:01Z"}
+{"step":"table stations","at":"2026-12-03T23:40:01Z"}
+{"step":"table nits","at":"2026-12-03T23:40:01Z"}
+{"step":"table tags","at":"2026-12-03T23:40:01Z"}
+{"step":"table lags","at":"2026-12-03T23:40:02Z"}
+{"step":"table maniacs","at":"2026-12-03T23:40:02Z"}
+{"step":"table fish247","at":"2026-12-03T23:40:02Z"}
+{"step":"arena","at":"2026-12-03T23:40:02Z"}
+{"step":"lbr6","at":"2026-12-03T23:40:02Z"}
+{"note":"tables and arena failed at once (old checkout; table-match names), moved to failed1/; rerun with ONLY=tables arena"}
+{"step":"table mixed","at":"2026-12-03T23:42:49Z"}
+{"step":"table stations","at":"2026-12-03T23:46:14Z"}
+{"note":"pilot.sh tables hung (compare.py --jobs 4 forks after loading search6; a forked worker waits forever in its first search), killed at 23:47; moved to failed2/; pilot2.sh runs each table with --jobs 1, four at a time, and the arena"}
+{"step":"tables (jobs 1, four at a time): mixed stations nits tags lags maniacs fish247","at":"2026-12-03T23:53:47Z"}
+{"step":"container restarted at about 23:55; pilot2.sh stopped in its first four tables (no output); rerun","at":"2026-12-03T23:58:23Z"}
+{"step":"tables (jobs 1, four at a time): mixed stations nits tags lags maniacs fish247","at":"2026-12-03T23:58:26Z"}
+{"step":"arena","at":"2026-12-04T00:11:06Z"}
+{"step":"done","at":"2026-12-04T00:12:46Z"}

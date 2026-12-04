@@ -200,6 +200,15 @@ fn the_report_counts_fallbacks_and_violations() {
     assert_eq!(all["fallbacks_by_cause"]["timeout"], n);
     assert_eq!(all["deadline_violations"], 0);
     assert!(r["groups"]["set:sample"].is_object());
+    // By street and pot type together, every decision once.
+    let crossed: u64 = r["groups"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .filter(|(k, _)| k.starts_with("street:") && k.contains("/pot:"))
+        .map(|(_, g)| g["n"].as_u64().unwrap())
+        .sum();
+    assert_eq!(crossed as usize, n);
     assert!(r["memory"]["peak_rss_bytes"].as_u64().unwrap() > 0);
     // A deadline under the guard counts every decision as a violation.
     let info = RunInfo {
