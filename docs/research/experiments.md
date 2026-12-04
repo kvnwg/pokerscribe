@@ -7971,6 +7971,31 @@ S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at
   itself. Against B0 and at the tables, f and m are unmeasured. The split by street stays on the
   Mac.
 
+## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
+
+S1b - 1 for Manager Fred. Kevin's decision after BR6 on R0's purification (purified minus Mark 3
++254.04 ± 1.23 bb/100, z +206, K5 failed), relayed by the manager at 01:50 UTC. Recorded as
+`runs/s1b/AMENDMENT_P_OFF.md` (Amendment 2 to S1b).
+- **P is off S1b's default.** C is the new blueprint + N. A separate $0 worker assesses whether
+  anything in L or P is worth salvaging and verifies N; anything salvaged comes back as a new
+  item through the usual screen and gates.
+- **The anchor is R0-P**, Mark 3 + N (`runs/roadmap/r0_minus_p.json`, Mark 3's file read with
+  `never-all-in`). `r0.json` is unchanged. Te is unchanged (10 for fcpa6, 20 for wide-T and
+  wide-H).
+- **P's leave-one-out and K5 to K7 are not run.** N's leave-one-out stays.
+- **The lab R0 is the unpurified 64M lab file with N** (`f9d4ea25...`).
+- **(b)'s yardstick on the purified file is closed** (`runs/s1b/b_lab/PREREG.md`). What ran is
+  recorded there and never pooled: the speed run, E against R (all-in equity +321.1 ± 6.4,
+  seen) and E against S's first shard (finished, unread).
+- **(b) is pre-registered again** on the unpurified file in `runs/s1b/b_lab/PREREG_N.md`: new
+  leaf tables (`lab_n.bps.leaf`), new seeds (`s1b0-b-lab-n-search`, 1,301,526 to 1,301,545,
+  split from `roadmap-s1b0-comparisons`), 92c2147's binary and tools for every run, shards from
+  the start, the same searcher counts, reading, guards and size rule, N_E 12,000. The leaf
+  tables' sha256 and N_T and N_A (from a new timing pilot on seeds 1,301,541 to 1,301,543) are
+  added by a commit before any judged hand. Trade-off (f), the counts' time on this file, is
+  added: reported, never retuned.
+- **Cost**: $0 so far; the tally stays $5.52.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

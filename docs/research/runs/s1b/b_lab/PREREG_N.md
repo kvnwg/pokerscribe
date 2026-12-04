@@ -1,0 +1,129 @@
+# Candidate (b) on the lab R0 without P: S1b.0's yardstick, pre-registered again
+
+4 Dec 2026, S1b - 1 for Manager Fred. Kevin took P off S1b's default on 4 Dec 2026
+(`../AMENDMENT_P_OFF.md`), so the lab R0 is now the unpurified 64M lab file read with N. This
+file pre-registers candidate (b)'s screen on that file. It replaces `PREREG.md`, which used the
+purified file and is closed: nothing from it is pooled here. ROADMAP 4.2's selection rule
+applies: "For (b), the searcher on the lab R0 against the lab R0 at a lab budget", on the seven
+training tables and LBR6-wide-T. It is a screen, never a promotion (2.3), and costs $0 in the
+S4/S5 worker's container, where the files are.
+
+**Status.** Everything below is fixed now except two items, which a commit adds before any
+judged hand: the new leaf tables' sha256 (the worker builds them), and N_T and N_A (from a new
+timing pilot, by the rule under "Sizes"). Te and the selection rule itself (the family, the
+transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2). Until he fixes them,
+(b)'s figures are reported and rank nothing.
+
+## What changes from `PREREG.md`, and what doesn't
+
+| | `PREREG.md` (closed) | Here |
+| --- | --- | --- |
+| The lab R0 | the 64M file purified (`bafa2857...`), read with N | **the 64M file itself** (`f9d4ea25...`), read with N |
+| Leaf tables | built from the purified file (`lab_r0.bps.leaf`) | **built from the 64M file** (`lab_n.bps.leaf`, the same command) |
+| Seeds | `s1b0-b-lab-search`, 1,301,501 to 1,301,520 | **`s1b0-b-lab-n-search`, 1,301,526 to 1,301,545**, in the same layout |
+| Binaries and tools | f3421cc, then Amendment 1's 92c2147 | **92c2147 for every run** (Amendment 1's, tested there) |
+| How runs execute | whole runs, then shards (Amendment 1) | **shards from the start** |
+| The searcher's counts, the conditions, the reading, the size rule, N_E, the guards, the safeguards | as written there | **unchanged** |
+
+The searcher's counts were calibrated on the purified file. They are strategy settings, kept as
+they are, so the screen still measures the same searcher. The new pilot measures their time on
+this file (trade-off (f) below).
+
+## Files
+
+| | |
+| --- | --- |
+| Spec | `../p_lab/spec.json`, sha256 `3c1c7ddbae81f549a9707dc1be5caba3fecf91fcda8b36f5d5298b3ce7dfb5b7`: `six-lean`, 100bb, k10, no pruning, dense layout with the full average, 4 threads, training seed 1 |
+| **The lab R0 without P**: the worker's 64M file (stages at 16M, 32M and 64M; 3,623 s), played with `read=never-all-in` | `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b` |
+| Leaf tables, `lab_n.bps.leaf` (`search leaf --lanes 16 --deals 20000` from the 64M file) | its sha256 is written here before any judged hand |
+| `search` binary | built from 92c2147 (PR #186) in the worker's container: `7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89`. It played as f3421cc's on the purified file (`PREREG.md`, Amendment 1, test 3) |
+| Bindings (`pokerscribe_engine`, for `compare.py`) | built from f3421cc: `pokerscribe_engine.abi3.so` `0a1deb89e5ad4cfcf4ea72de1272caec213ce6f06a057ee051f14d706124c9cd` |
+| Tools | `compare.py` and `tools/shards.py` from 92c2147. That `compare.py` predates #180, so each table shard runs as one `--jobs 1` process, at most four at a time |
+
+## Arms
+
+LAB_N is the 64M file above. Both arms play it on the same machine and binaries.
+- **R**, the lab R0 without P: `blueprint:LAB_N?read=never-all-in&map=1`.
+- **S**, the searcher on it:
+  `search6:LAB_N?read=never-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1`.
+  The counts and their reasons are `PREREG.md`'s ("Arms" and "The budgets' calibration"):
+  - pots of two at the gate's settings, not cut;
+  - multiway pots from the multiway search's average, at about 1 s a solve on the purified file.
+  Every budget is a count, never the clock.
+
+## Conditions and seeds
+
+Seeds come from `s1b0-b-lab-n-search`, 1,301,526 to 1,301,545 (`docs/research/seeds.json`, split
+from the reservation `roadmap-s1b0-comparisons`), in `PREREG.md`'s layout plus 25.
+
+| Condition | Measure | Size | Seed |
+| --- | --- | --- | --- |
+| T | `tools/compare.py S --base R`, as in `PREREG.md`: the seven training tables on their own decks, pooled, the "replayed 6 times" figure with each deck of each table one unit | N_T hands a table | 1,301,526 + the table's place in `TUNING_TABLES`, from 0: mixed 1,301,526, stations 527, nits 528, tags 529, lags 530, maniacs 531, fish247 532 |
+| E | LBR6-wide-T against R and against S on one seed. De = (against S) - (against R), paired by deal, all-in equity (A6 reported) | N_E = 12,000 deals | 1,301,536 |
+| A, reported | the arena: S at one seat among five R (`search table-match`), plain figure (AIVAT reported) | N_A deals | 1,301,537 |
+| Speed, reported | `search table-latency` on S, record then run, one thread, guard 60 s, clock guard off: p50, p95, p99, worst, fallbacks and deadline violations against that guard | 300 deals | 1,301,538 |
+| Timing pilot, never pooled | S and R at each table (120 hands, `compare.py`), the arena (50 deals) and LBR6-wide-T against S (20 deals) | as written | 1,301,541 the tables, 1,301,542 the arena, 1,301,543 LBR6 |
+
+Seeds 1,301,539, 1,301,540, 1,301,544 and 1,301,545 are held for reruns of the pilot only.
+Seeds 1,301,533 to 1,301,535 are left unused, as 1,301,508 to 1,301,510 were.
+
+## Reading (fixed)
+
+`PREREG.md`'s "Reading" applies word for word, items 1 to 7. In short:
+- p_T = 1 - Φ(x_T / SE_T) and p_E = Φ(De / SE_E) join S1b.0's Benjamini-Hochberg family at
+  q = 0.10, once Kevin has fixed the rule.
+- **Guards**: x_T + 1.96 SE_T ≥ 0, and De + 1.96 SE_E < Te (20 bb/100 provisional).
+- The lab gain is x_T.
+- The bank's EV loss is beside it if built. The arena, AIVAT, A6, speed and the searcher's
+  counts are reported, never judged.
+- Nothing is measured again.
+
+## Sizes
+
+- **N_E = 12,000 deals**, as before.
+- **N_T and N_A by `PREREG.md`'s rule**, from this file's pilot:
+  - N_T: the same at every table, a multiple of 600, the largest whose projected run (S and
+    R, all seven tables, perfectly packed on 4 cores) takes at most 12 container-hours, and at
+    most 60,000;
+  - N_A: a multiple of 50, the largest within 3 container-hours, and at most 20,000;
+  - each condition's MDE (3.34 SE) and 2.5 SE, projected from the pilot's sd.
+- **The pilot stops for the manager** before any judged hand if it shows a systematic problem:
+  - an illegal action;
+  - a fallback share over 1%;
+  - a table where S loses by more than 3 SE at the pilot's size;
+  - LBR6's solves a deal outside 10 to 40.
+- **Before the pilot**: the leaf tables are built and their sha256 recorded, and the pilot
+  reports the `past_leaf` share beside the rest.
+
+## How the judged runs execute
+
+They run in shards from the start, by `PREREG.md`'s Amendment 1:
+- **Tools**: `--first-deal` for `search lbr6` and `search table-match`, `--first-hand` for
+  `compare.py`. Each shard is on its condition's own seed, and `tools/shards.py` puts them back
+  together. The shards' sizes are an execution choice (about 20 to 30 minutes a shard, set from
+  the pilot's times), and the merge checks that every deal or hand is played once.
+- **Restarts**: a killed shard is rerun from its own first deal or hand, and its partial file is
+  deleted unread.
+- **Reading**: no condition is read until all its shards are done.
+- **Order**: the speed run alone on the machine, then E against R, E against S, A, then T.
+
+## Safeguards (CLAUDE.md, 1 Dec 2026)
+
+`PREREG.md`'s apply. Trade-offs (a) to (e) are unchanged, with one added:
+- **(f) The counts' time on this file.** The counts were set by time on the purified file. An
+  unpurified blueprint's ranges are mixed, so a solve can take more or less time here. The counts
+  stay, because they define the searcher and changing them would change its strategy. The pilot
+  and the speed run report the time. A count that looks too low or too high on this file is
+  reported, not retuned. Cost: unknown, and it leans neither way.
+
+The pilot is the free check (2), with the same coverage (3): the training tables, LBR6-wide-T and
+the arena, and no development or held-out opponent. There is no review (4), since it costs $0.
+
+## What `PREREG.md`'s runs left
+
+- On the purified file and f3421cc's binary, the speed run and E against R finished. On 92c2147's
+  binary, E against S's first shard (es-00, deals 0 to 599) finished unread.
+- They are recorded there as a closed pre-registration's runs. They are never pooled here and
+  never read as (b)'s yardstick.
+- E against R's figure (all-in equity +321.1 ± 6.4 bb/100) and the speed figures were seen. Both
+  measure the purified file, which nothing here plays.

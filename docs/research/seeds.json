@@ -124,8 +124,8 @@
     {
       "name": "roadmap-s1b0-comparisons",
       "milestone": "S1a",
-      "seeds": [1301526, 1301600],
-      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census.",
+      "seeds": [1301546, 1301600],
+      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census. Split on 4 Dec 2026: 1,301,526 to 1,301,545 went to s1b0-b-lab-n-search.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
     },
@@ -133,9 +133,17 @@
       "name": "s1b0-b-lab-search",
       "milestone": "S1a",
       "seeds": [1301501, 1301520],
-      "use": "S1b.0's yardstick for candidate (b), the searcher on the lab R0 against the lab R0 (docs/research/runs/s1b/b_lab/PREREG.md): the seven training tables 1,301,501 to 1,301,507 (compare.py, table i of TUNING_TABLES on 1,301,501 + i, each on its own decks), LBR6-wide-T 1,301,511 (R and S on the same deals, paired), the arena 1,301,512, the decision-speed set 1,301,513 (search table-latency), the timing pilot (never pooled) 1,301,516 the tables, 1,301,517 the arena, 1,301,518 LBR6; 1,301,514, 1,301,515, 1,301,519 and 1,301,520 held for the pilot's reruns. Read once, no repeat (a screen).",
+      "use": "S1b.0's yardstick for candidate (b), the searcher on the lab R0 against the lab R0 (docs/research/runs/s1b/b_lab/PREREG.md): the seven training tables 1,301,501 to 1,301,507 (compare.py, table i of TUNING_TABLES on 1,301,501 + i, each on its own decks), LBR6-wide-T 1,301,511 (R and S on the same deals, paired), the arena 1,301,512, the decision-speed set 1,301,513 (search table-latency), the timing pilot (never pooled) 1,301,516 the tables, 1,301,517 the arena, 1,301,518 LBR6; 1,301,514, 1,301,515, 1,301,519 and 1,301,520 held for the pilot's reruns. Read once, no repeat (a screen). Closed on 4 Dec 2026 when P left S1b's default: 1,301,511 (E against R, and E against S's first 600 deals, unread) and 1,301,513 (speed) were played, 1,301,516 to 1,301,518 by the pilot; none is reused.",
       "registered_in": "docs/research/runs/s1b/b_lab/PREREG.md",
       "date": "2026-12-03"
+    },
+    {
+      "name": "s1b0-b-lab-n-search",
+      "milestone": "S1a",
+      "seeds": [1301526, 1301545],
+      "use": "S1b.0's yardstick for candidate (b) on the lab R0 without P (the unpurified 64M lab file with N; docs/research/runs/s1b/b_lab/PREREG_N.md), after Kevin took P off S1b's default on 4 Dec 2026. s1b0-b-lab-search's layout plus 25: the seven training tables 1,301,526 to 1,301,532 (table i of TUNING_TABLES on 1,301,526 + i), LBR6-wide-T 1,301,536 (R and S on the same deals, paired), the arena 1,301,537, the decision-speed set 1,301,538, the timing pilot (never pooled) 1,301,541 the tables, 1,301,542 the arena, 1,301,543 LBR6; 1,301,539, 1,301,540, 1,301,544 and 1,301,545 held for the pilot's reruns; 1,301,533 to 1,301,535 unused. Read once, no repeat (a screen).",
+      "registered_in": "docs/research/runs/s1b/b_lab/PREREG_N.md",
+      "date": "2026-12-04"
     },
     {
       "name": "s1b0-b-census",

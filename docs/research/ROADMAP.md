@@ -1807,6 +1807,8 @@ Questions for Kevin (not edits):
 32. **The exploiter condition's anchor at S1b**: R0 (proposed) or a fixed ceiling on what
     LBR6-wide-H may win (Mark 3 as the anchor would pass almost anything); and one family-wise
     false-fail rate of 20% across all exploiter conditions and repeats (proposed). Agree?
+    (4 Dec 2026: with P off S1b's default, the anchor is R0-P, Mark 3 + N, and Te is unchanged:
+    `runs/s1b/AMENDMENT_P_OFF.md`.)
     **Decided (Kevin, 3 Dec 2026): anchor R0; Te 10 for fcpa6, 20 for wide-T and wide-H; plus
     the equal-budget reading on S1b's stage file nearest 1,024M, reported only** (section 13,
     decided item 5; the 20% rate with the amendment, `runs/s1b/AMENDMENT.md`).

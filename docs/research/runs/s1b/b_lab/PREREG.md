@@ -4,12 +4,28 @@
 the lab R0 against the lab R0 at a lab budget", on the seven training tables and LBR6-wide-T. A
 screen, never a promotion (2.3). $0, in the S4/S5 worker's container, where the files are.
 
-**Status.** Everything is fixed: the files, the binaries, the searcher's budgets and N_E (the
-S4/S5 worker's go, 3 Dec 2026, 23:33 UTC), then N_T and N_A from the timing pilot by the rule
-under "Sizes" (4 Dec 2026), before any judged hand. Amendment 1 (4 Dec 2026, under "Sizes")
-splits the long runs into shards that play the same hands. Te and the selection rule
+**Closed, 4 Dec 2026 (Kevin's decision on P).** P is off S1b's default (`../AMENDMENT_P_OFF.md`),
+so the lab R0 is now the unpurified 64M file with N. This file's runs on the purified file stop,
+and (b) is pre-registered again on the new file in `PREREG_N.md`. What ran is recorded below and
+stays as it is:
+- the speed run and E against R, on f3421cc's binary;
+- E against S's first shard (es-00, deals 0 to 599, 92c2147's binary), finished and never read;
+- nothing of A or T.
+No condition here was read. The two finished runs' figures were reported, as below, and they
+describe the purified file only:
+- **Speed** (300 deals on 1,301,513, alone on the machine): 835 decisions. Median 182.8 ms, mean
+  1,403.9 ms, p95 7,585 ms, p99 16,984 ms, worst 23,774 ms. No fallback, and no deadline
+  violation against the 60 s guard. Multiway decisions (88) had a median of 852 ms. Peak memory
+  was 3.58 GB.
+- **E against R** (12,000 deals on 1,301,511): all-in equity +321.1 ± 6.4 bb/100, actual
+  +327.2 ± 7.2, A6 +324.6 ± 5.3. 72,000 hands, with no illegal action. The files, in the worker's
+  container: `e_r.csv` (sha256 beginning 0795186b9a45f449) and `e_r.json` (8e84190f4c9fd271).
+
+**Status before closing.** Everything was fixed: the files, the binaries, the searcher's budgets
+and N_E (the S4/S5 worker's go, 3 Dec 2026, 23:33 UTC), then N_T and N_A from the timing pilot by
+the rule under "Sizes" (4 Dec 2026), before any judged hand. Amendment 1 (4 Dec 2026, under
+"Sizes") split the long runs into shards that play the same hands. Te and the selection rule
 itself (the family, the transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2).
-Until he fixes them, (b)'s figures are reported and rank nothing.
 
 ## Files (fixed)
 
