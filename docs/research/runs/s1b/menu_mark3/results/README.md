@@ -3,8 +3,9 @@
 S1b - 1 for Manager Fred. The one cloud job of `../README.md` ran from Kevin's Mac (`../LAUNCH.md`)
 and finished complete. It promotes and changes nothing: it places S1b's wider menu (candidate
 (c)) and reads whether (d)(ii) is worth building. `summary.md` is the job's
-`s1b-menu-summary.md` as the manager relayed it (`&gt;` restored to `>`). The rest below is from
-the manager's relay of Kevin's Mac.
+`s1b-menu-summary.md` as the manager relayed it (`&gt;` restored to `>`). `s1b-menu-wide-sizes.md`
+and `s1b-menu-tally.md` are the job's two before-the-turn files from `~/s1b-menu/results`, as the
+manager relayed them (4 Dec, 13:24 UTC). The rest below is from the manager's relay of Kevin's Mac.
 
 ## The run
 
@@ -72,6 +73,73 @@ one in 20, so its count is scaled by 20.
 | off its tree, facing a bet | 10,412 | 8% | 1.04 | no |
 | facing a raise read as the menu's all-in | 3,108 | 2.5% | 0.31 | no |
 
+## Before the turn: the two files
+
+**Where LBR6-wide-T's sizes gain** (`s1b-menu-wide-sizes.md`, the 2,000 deals of +320.3 ± 17.5):
+what each of its bets added over the best of fcpa's options at the same decision, by LBR6's local
+values, summed by street. One run, so there is no SE by size.
+
+| Street | Bets that gained | Over fcpa, bb/100 | Share | S0's stand-in (16M) |
+| --- | ---: | ---: | ---: | ---: |
+| preflop | 9,358 | 88.9 | 70% | 53.8 (75%) |
+| flop | 1,794 | 18.6 | 15% | 12.5 |
+| turn | 673 | 12.9 | 10% | 3.5 |
+| river | 264 | 6.0 | 5% | 1.6 |
+| **all** | 12,089 | **126.3** | | 71.3 |
+
+The file's rows are rounded, so they sum to 126.4 (the stand-in's to 71.4). Against the
+stand-in, Mark 3 is more exposed in three places:
+- re-raises of 2 pots before the flop: 34.5 bb/100 against 12.5;
+- min bets on the turn: 10.1 against 1.7;
+- min bets on the river: 5.1 against 1.3.
+
+**The bots' actions before the turn against Mark 3's menu** (`s1b-menu-tally.md`): 2,080,160
+actions, 74.8% off the menu, 4.7% untracked. The pattern is S0's: every class's share of the
+actions is within a point of the stand-in's, and its share off the menu within two.
+
+**The pairing, by the rule** (S0's item 4: a size the bots use off the menu that wide-T profits
+from on the same street is a candidate before the turn). Wide-T's raises before the flop are
+pot fractions: to the bet faced plus the fraction times the pot after calling. The tally bins
+re-raises by multiples of the bet faced. The multiples below are for a 3-bet against an open of
+2.5 to 3bb with only the blinds in. Larger pots and 4-bets give other multiples, so that pairing
+is approximate. On the flop both use the same unit, the raise over the call as a share of the
+pot after calling.
+
+| Street | Wide-T's size | In the tally's unit | Over fcpa, bb/100 | The bots' class: share of actions, off the menu | Candidate |
+| --- | --- | --- | ---: | --- | --- |
+| preflop | re-raise of 2 pots | about 6x | 34.5 | re-raise 4x or more: 1.1%, 94% | yes |
+| preflop | re-raise of 1.1 pots | about 3.75 to 3.9x | 25.2 | re-raise 3 to 3.75x: 4.4%, 86% (and 4x or more) | yes |
+| preflop | min re-raise | about 1.6 to 1.7x (to 4bb over an open to 2.5bb, 5bb over 3bb) | 15.9 | re-raise under 2x: 3.3%, 98% | yes |
+| preflop | open to 5bb | 5bb | 8.7 | open to 4.5bb or more: 2.3%, 100% | yes |
+| preflop | open to 2bb | 2bb | 3.8 | open to 2bb or less: 8.0%, 100% | yes |
+| preflop | open of 2 pots | 6bb | 0.6 | open to 4.5bb or more | yes, small |
+| preflop | open of 1.1 pots | 3.75bb | 0.1 | open to 3.5 to 4bb: 6.9%, 92% | yes, small |
+| preflop | re-raise of half a pot | about 2.3x | 0.1 (one decision) | re-raise 2 to 2.75x | yes, small |
+| flop | min bet (1bb) | under 0.25 in nearly every pot | 4.9 | bet under 0.25: 4.5%, 94% | yes |
+| flop | min-raise | about 0.2 to 0.33 | 3.9 | raise under 0.25 and 0.25 to 0.4: 2.4%, 73% and 82% | yes |
+| flop | bet of 1.1 pots | 1.1 | 3.0 | bet 0.9 to 1.25: 6.5%, 88% | yes |
+| flop | half-pot bet | 0.5 | 1.4 | bet 0.45 to 0.6: 4.8%, 53% (on the multiway menu, off it heads-up) | yes |
+| flop | raise of 1.1 pots | 1.1 | 0.3 | raise 0.9 to 1.25: 3.5%, 88% | yes |
+| flop | bet of 0.2 pots | 0.2 | 0.1 | bet under 0.25 | yes, small |
+| flop | bet of 2 pots | 2 | 4.6 | none: no bot bets over 1.25 pots on the flop | no |
+| flop | raise of 2 pots | 2 | 0.4 | none | no |
+
+The turn and the river (18.9 bb/100) are outside this rule, since the tally stops at the flop.
+Most of it is min bets: 10.1 on the turn and 5.1 on the river, 2.5 and 3.1 bb a decision. At
+Mark 3's own turn and river decisions the menu error is 0.12. So these 18.9 are its answers to a
+tiny bet it reads onto its menu: translation after the flop, which is (b)'s channel.
+
+**What the figures are, and aren't.**
+- They are LBR6's local values. They take Mark 3's answers as they are, so they say where Mark 3
+  is exposed to sizes off its menu: translation as much as the menu (S0's caveat). A re-raise of
+  1.1 pots gains 2.53 bb a decision over a pot-sized one, which a tenth of a pot can hardly be
+  worth by itself. The gain is in how Mark 3 reads and answers the size.
+- The run was on Mark 3 as built, with no read rule. S1b's read rule N lowered wide-T's whole win
+  against Mark 3 by 13.4 ± 3.4 of 344.1 in the screen (`../../../phase8b/s1a/screen/README.md`).
+  So at most about a tenth of these figures is the all-in reading N removes.
+- A size on this list enters S1b's menu only through (c)'s lab runs (`ROADMAP.md` section 9,
+  (c)(ii)). The list places the candidates; it chooses nothing.
+
 ## The readings, fixed before the run
 
 - **(d)**: 0.259 ± 0.064 bb/100 is under 1, so **(d) ranks on its prior and (d)(ii) is not
@@ -85,9 +153,18 @@ one in 20, so its count is scaled by 20.
 
   By the rule they are candidates. All of them together are worth about 0.12 bb/100 on the
   turn and river.
-- **(c), before the turn: pending**. The rule also reads the bots' sizes off the menu
-  (`s1b-menu-tally.md`) and LBR6-wide-T's gain by street and size (`s1b-menu-wide-sizes.md`).
-  Both files are among the 712 on Kevin's Mac. The relayed summary doesn't include them.
+- **(c), before the turn: done** (the next section). By the rule, the candidates are the sizes
+  below that the bots use off the menu and that LBR6-wide-T profits from on the same street:
+  - before the flop, all eight of wide-T's profitable sizes: re-raises of about 2 pots, 1.1 pots
+    and the minimum (75.6 bb/100 together), opens to 5bb and 2bb (12.5), and three small ones
+    (0.8);
+  - on the flop, six: the min bet, the min-raise, a bet of 1.1 pots, a half-pot bet heads-up, a
+    raise of 1.1 pots and a bet of 0.2 pots (13.6 together).
+  - Not candidates: flop bets and raises of 2 pots (5.0). The bots never bet or raise over 1.25
+    pots on the flop.
+  - None of them is on the out-of-distribution list. Two of the bots' classes hold a size on it
+    (0.15 pots among bets under a quarter pot, 0.9 pots among bets near the pot). The candidates
+    are wide-T's own sizes (the min bet, 1.1 pots), never those.
 
 ## What it means for S1b.0's ranking (my reading, not a fixed rule)
 
@@ -112,8 +189,10 @@ The manager's reading (preflop, the flop, or off-tree translation) fits all of t
 candidates:
 - **(c), more bet sizes**: its channel through Mark 3's own turn and river bets is worth about
   0.12 bb/100, a low ceiling. Its other channel is that a wider menu puts more opponent sizes on
-  the tree, so fewer are translated. Nothing has measured that channel yet. Whether the sizes
-  LBR6 wins with are ones a wider menu would add is what `s1b-menu-wide-sizes.md` shows.
+  the tree, so fewer are translated. Nothing has measured that channel yet. The two files place
+  it (above): before the turn, the bots' off-menu sizes that wide-T profits from carry 102.5 of
+  its 126.3 bb/100 over fcpa, 88.9 of them before the flop. Whether putting them on the tree
+  removes that exposure is a lab question (next steps).
 - **(d), better card abstraction**: on its prior, by the fixed rule. Nothing here argues for
   raising it.
 - **(b), search**: it adds an opponent's real off-menu bet to its subgame and solves the street
@@ -127,24 +206,30 @@ candidates:
 
 ## What to test next, $0 first
 
-1. **The run's own before-the-turn files** (minutes, $0). Kevin sends `s1b-menu-wide-sizes.md`
-   and `s1b-menu-tally.md` from `~/s1b-menu/results`, and they go into this folder.
-   - They finish (c)'s fixed reading.
-   - They give Mark 3's version of S0's table: where by street and size the 320 comes from.
-2. **The same table on the lab R0 at six times the deals, free.** (b)'s condition E against R is
-   LBR6-wide-T against the lab R0 at 12,000 deals. The lab R0 has Mark 3's menu and Amendment 3's
-   read rules.
-   - The report always carries `stats.by_size`.
-   - Once that condition is merged, `../../s0/menu_error/lbr6_sizes.py` on its reports gives the
-     table.
-   - It is reported only. It reads nothing of (b): its figure De needs E against S too, days
-     away.
-3. **If preflop carries most of it, as on the stand-in**: two lab checks of preflop translation,
-   each pre-registered, at $0 in the worker's container after (b)'s runs.
-   - The lab R0 with preflop search on, against LBR6-wide-T.
-   - The lab R0 retrained with the preflop sizes the tables credit (outside the
-     out-of-distribution list), about 1.5 container-hours at 64M. This is (c)(ii) on preflop
-     alone.
+1. **The run's own before-the-turn files: done** (4 Dec). Preflop carries 88.9 of the 126.3
+   bb/100, 70% (the stand-in's 75%), so step 3 applies.
+2. **The same table on the lab R0, with S1b's read rules, free.** (b)'s condition E against R is
+   LBR6-wide-T against the lab R0 at 12,000 deals, with N and near-all-in.
+   - Its report carries `stats.by_size`. Once that condition is merged,
+     `../../s0/menu_error/lbr6_sizes.py` on it gives the table.
+   - It is reported only. It reads nothing of (b): De needs E against S too, days away.
+   - It shows whether the preflop share holds with N on and at lab scale. It is also the
+     baseline for step 3's checks, which play the same deals.
+3. **Two lab checks of preflop translation**, each pre-registered, at $0. Both are read like the
+   screen: LBR6-wide-T on step 2's deals, paired, with the table by size, and the seven training
+   tables against the lab R0.
+   - **(a) Preflop search on.** The lab R0 played by `search6` with search before the flop
+     (`Settings::preflop`, built, off by default): after an opponent's off-menu raise it solves
+     the rest of the preflop with the real size. It needs preflop leaf tables built from the
+     lab file. A 200-deal pilot first, to time it. If the preflop rows fall, (b) with preflop
+     search on is a variant worth registering.
+   - **(b) The preflop candidates on the tree**, (c)(ii) before the flop alone. The lab R0
+     trained again at 64M iterations, about 1.5 container-hours, on six-lean plus the
+     candidates above: the min re-raise (about 1.6x the bet faced), re-raises of 1.1 and 2
+     pots (about 3.75 to 3.9x and 6x), and opens to 2bb and 5bb.
+     Training on that menu needs a new menu name in `abstract_game` (a small build with tests,
+     $0). If the preflop rows fall and the tables don't lose, the sizes are worth (c)'s budget.
+   - Flop candidates (13.6) wait for these results. Turn and river min bets (15.2) are (b)'s E.
 4. **A turn and river translation error, measured like (c)'s and (d)'s**: the EV loss of Mark 3's
    recorded play on a sample of its off-tree, limp-read and all-in-read decisions, weighted by
    how often they occur (1.04, 2.41 and 0.31 a 100 hands).
@@ -152,5 +237,5 @@ candidates:
    - The bank solves and scores such spots (`bank build`), but keeps only the mistakes, so it
      needs a small option to score a random sample ($0 to build here, with tests).
    - Rivers first, on the Mac at $0.
-   - Last in this list: if the stand-in's pattern holds, most of the leak is before the turn,
-     where no reference solver reaches.
+   - Last in this list. Most of the leak is before the turn, where no reference solver reaches.
+     Wide-T's turn and river min bets (15.2 bb/100) are this kind of spot.

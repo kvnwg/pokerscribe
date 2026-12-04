@@ -7,8 +7,8 @@ paid run under Kevin's small-run rule (3 Dec 2026: a run capped at $5 or less an
 every scientific standard and safeguard 2 still hold). Launch brief for Kevin's Mac: `LAUNCH.md`.
 The same measurement by hand on the Mac, the fallback: `MAC.md`. **Ran on 4 Dec 2026, complete,
 $2.56: `results/README.md`** (menu error 0.121 ± 0.027 bb/100, bucket error 0.259 ± 0.064, so (d)
-ranks on its prior and (d)(ii) isn't built; (c)'s before-the-turn reading waits for two of the
-run's files).
+ranks on its prior and (d)(ii) isn't built; before the turn, wide-T's off-menu sizes gain 126.3
+bb/100 over fcpa, 88.9 of it before the flop, and the rule's candidates are listed there).
 
 ## Objective
 
@@ -145,5 +145,6 @@ k10 tables in place of Mark 3, and every size cut down (1,500 hands a lineup, on
 - `LAUNCH.md`: the brief for a Claude Code session on Kevin's Mac.
 - `MAC.md`: the same measurement by hand on the Mac, and finishing a run the cap stopped.
 - `tools/s1b_menu/job.py`, `tools/s1b_menu/tests/`: the job, its tests and its stand-in engine.
-- `results/`: the job's summary (`summary.md`) and the report with the readings
-  (`README.md`). The 712 `s1b-menu-*` artifacts and their sha256s stay on Kevin's Mac.
+- `results/`: the job's summary (`summary.md`), its two before-the-turn files
+  (`s1b-menu-wide-sizes.md`, `s1b-menu-tally.md`) and the report with the readings
+  (`README.md`). The other 709 `s1b-menu-*` artifacts and their sha256s stay on Kevin's Mac.
