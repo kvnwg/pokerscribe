@@ -113,6 +113,10 @@ running. The shards the cap doesn't reach finish in the container at $0. It isn'
 shard runs once, here or there. At the central estimate (about 2.9 h) the run ends just inside
 the cap, and in the slower cases the container finishes the rest.
 
+For the second launch (the manager, 4 Dec, 16:00 UTC) the rule is the same, and the
+experiment's total, the refused first launch (about $0.25) included, stays at or under $5: the
+second machine's cap is `min(4.75, 3 h x price)`, $4.53 at the planned price.
+
 ### The files (decided: a temporary branch, deleted after the merge)
 
 lab_n.bps, its leaf tables and the k10 tables exist only in the worker's container. The manager
@@ -217,7 +221,18 @@ the repo also fetches it (about 750 MB).
     `py311/`) against the pilot's 3.13 runs: every table's lines are the same, and so is the
     play. 55 values of 14,542 differ, by at most 2.8e-14 bb: per-hand results and means added
     in another order (none at nits).
-- **The decision**: (the manager's, to come).
+- **The decision** (the manager, 16:00 UTC): option (a) of three (the others: a Debian 13 image
+  with Python 3.13, or no relaunch and every shard in the container).
+  - tags' reference is the registered pilot's command in the container under Python 3.11, the
+    machine's (`py311/table-tags.json` and `.out`; `job.json` names the Python). The check still
+    asks for every digit. A test checks that the reference files give the planned digest.
+  - **T's shards run on the machine's Python 3.11.** Against 3.13, a per-hand result or a mean
+    can differ in its last bit: on the seven tuning tables, 55 values of 14,542, at most
+    2.8e-14 bb, and the play is the same. No reading can change by that.
+  - The run is renamed `s1b-b-lab-n-2`: the refused run refuses every later start by design.
+    Its bucket folder stays as it is. Its machine and disk are deleted before the relaunch
+    (LAUNCH.md, step 0); the disk costs about $0.065 an hour while it exists.
+  - The cap: see "The cap".
 
 ## Files
 

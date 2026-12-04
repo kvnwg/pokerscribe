@@ -13,9 +13,10 @@ every step). Where they differ from this brief, the brief wins (it never raises 
 **This is the second launch.** The first (`s1b-b-lab-n`, about 15:19 UTC on 4 Dec) refused at
 the equivalence: the machine's Python (3.11) adds floats in another order than the container's
 (3.13), so one mean differed in its last bit (CLOUD.md, "The first launch"). The tags piece's
-reference is now the container's run under 3.11. What changes for Kevin: step 0 closes the
-first machine, the run is `s1b-b-lab-n-2`, the files from the first launch are reused if they
-are still there (step 2), and the cap is what the first machine left (step 3).
+reference is now the container's run under 3.11. What changes for Kevin: step 0 deletes the
+first machine and its disk (its bucket folder stays untouched), the run is `s1b-b-lab-n-2`, the
+decrypted files from the first launch are reused (step 2 is only their check), and the cap keeps
+the experiment's total at or under $5 (step 3).
 
 ---
 
@@ -32,7 +33,7 @@ any poker site.
 | Settings | `~/.config/pokerscribe/cloud-s1b-b.env` |
 | Example | `docs/research/runs/s1b/b_lab/cloud/cloud-s1b-b.env.example` |
 | Run (machine `ps-<run>`) | `s1b-b-lab-n-2` (the first, `s1b-b-lab-n`, is closed in step 0) |
-| Cap (`BUDGET_USD`) | $5 or 3 hours at today's price, whichever is less, less the first machine's cost (step 3 works it out); Kevin's small-run rule |
+| Cap (`BUDGET_USD`) | $4.75 or 3 hours at today's price, whichever is less (step 3 works it out): the first launch's about $0.25 and this one stay at or under $5, Kevin's small-run rule |
 | Central estimate | about 2.9 hours, about $4.4 at $1.51 an hour (2.0 to 4.1 hours) |
 | Files | `~/pokerscribe-s1b-b/lab_n/` (lab_n.bps, lab_n.bps.leaf: 616 MB) and `~/pokerscribe-s1b-b/k10/` (three tables, 138 MB) |
 | The job's progress | one step a shard: 0 to 252 |
@@ -48,18 +49,19 @@ any poker site.
 - Don't commit or push. Rule 4 holds: no automated play on live sites, nothing on a platform
   that hasn't allowed it.
 
-**0. The first machine** (`s1b-b-lab-n`). The settings file still names it. Its final cost,
-its files (kept for the record), then its machine and disk deleted (the bucket stays):
+**0. The first machine** (`s1b-b-lab-n`). `stop` powered it off but kept its disk, which costs
+about $0.065 an hour while it exists. The settings file still names that run. Its final cost,
+then its machine and disk deleted (`cleanup` keeps the bucket: its folder stays as it is), then
+the settings renamed to the new run:
 ```
 cd ~/pokerscribe && grep '^RUN_NAME=' ~/.config/pokerscribe/cloud-s1b-b.env && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-b.env watch
-cd ~/pokerscribe && mkdir -p ~/s1b-b/first && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-b.env) && gcloud storage cp --no-clobber "gs://$B/runs/s1b-b-lab-n/artifacts/s1b-b-*" ~/s1b-b/first/ && ls ~/s1b-b/first | wc -l
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-b.env cleanup --yes
 cd ~/pokerscribe && sed -i '' 's/^RUN_NAME=s1b-b-lab-n$/RUN_NAME=s1b-b-lab-n-2/' ~/.config/pokerscribe/cloud-s1b-b.env && grep '^RUN_NAME=' ~/.config/pokerscribe/cloud-s1b-b.env
 ```
-The first prints `RUN_NAME=s1b-b-lab-n`, then the run's state and its cost line: write the
-cost down (about $0.25), for step 3. The second prints the number of files (a few). The fourth
-prints `RUN_NAME=s1b-b-lab-n-2`. If the first prints another run name, or `recover` is still
-running in a Terminal window: stop and ask Kevin.
+The first prints `RUN_NAME=s1b-b-lab-n`, then the run's state and its cost line: write the cost
+down for the report (about $0.25; over $0.25: stop and ask Kevin, the cap below assumes it).
+The third prints `RUN_NAME=s1b-b-lab-n-2`. If the first prints another run name, or `recover`
+is still running in a Terminal window: stop and ask Kevin.
 
 **1. Pull.** Nothing is built on the Mac: the machine builds `search` and the bindings from this
 checkout's `engine/`, which must be 4add526's (the job refuses another).
@@ -124,21 +126,22 @@ doesn't split `P="--settings ..."; cmd $P` into two words.
 - Ask Kevin for today's Spot price of c4a-highcpu-64 in us-central1 and put it in
   `SPOT_PRICE_PER_HOUR` (the file has $1.445888 from Google's pricing pages on 27 Nov 2026).
   The manager asked for the price at launch: if Kevin has none, stop and ask him.
-- The cap: $5 or 3 hours of the machine at that price, whichever is less, less what the first
-  machine cost (step 0). This reads the launcher's own hourly price (machine, IP and disk) from
-  its dry run and writes `BUDGET_USD`. Put the first machine's cost from step 0 in `FIRST`:
+- The cap: $5 or 3 hours of the machine at that price, whichever is less, as for the first
+  launch. And the experiment's total, the refused first launch (about $0.25) included, stays at
+  or under $5 (the manager, 4 Dec): so this machine's cap is $4.75 or 3 hours, whichever is
+  less. This reads the launcher's own hourly price (machine, IP and disk) from its dry run and
+  writes `BUDGET_USD`:
   ```
-  cd ~/pokerscribe && FIRST=0.25 && F=~/.config/pokerscribe/cloud-s1b-b.env && P=$(python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-b.env launch --dry-run 2>&1 | sed -n 's/^price \$\([0-9.]*\)\/h.*/\1/p') && python3 - "$F" "$P" "$FIRST" <<'EOF'
+  cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1b-b.env && P=$(python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-b.env launch --dry-run 2>&1 | sed -n 's/^price \$\([0-9.]*\)\/h.*/\1/p') && python3 - "$F" "$P" <<'EOF'
   import math, sys
-  f, p, first = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
-  cap = math.floor((min(5.00, math.floor(3 * p * 100) / 100) - first) * 100) / 100
+  f, p = sys.argv[1], float(sys.argv[2])
+  cap = min(4.75, math.floor(3 * p * 100) / 100)
   out = [f"BUDGET_USD={cap:.2f}\n" if line.startswith("BUDGET_USD=") else line for line in open(f)]
   open(f, "w").writelines(out)
   print(f"price ${p}/h, cap ${cap:.2f}, {cap / p:.2f} h")
   EOF
   ```
-  At $1.445888 and a first machine of $0.25 it prints `price $1.5133/h, cap $4.28, 2.83 h`.
-  Write the line down.
+  At $1.445888 it prints `price $1.5133/h, cap $4.53, 2.99 h`. Write the line down.
 - Then, without printing values:
   ```
   cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1b-b.env && grep -cE '^(PROJECT|BUCKET|SERVICE_ACCOUNT)=.+' $F && grep '^BUDGET_USD=' $F
@@ -171,17 +174,17 @@ doesn't split `P="--settings ..."; cmd $P` into two words.
     count and the size a little different if main has moved);
   - a machine `c4a-highcpu-64`, `SPOT`, with `boot-disk-size=100GB`, `hyperdisk-balanced`,
     `provisioned-iops=4000` and `provisioned-throughput=1000` in its gcloud line;
-  - "price $1.5133/h (machine $1.4459, IP $0.0025, disk $0.0649); cap $4.28 buys about 2.8 h"
+  - "price $1.5133/h (machine $1.4459, IP $0.0025, disk $0.0649); cap $4.53 buys about 3.0 h"
     (other figures with today's Spot price, the cap the one step 3 wrote);
-  - "GCE stops it after 2hXXm of running (the budget)": under 3 hours (2h49m at $4.28).
+  - "GCE stops it after 2h5Xm of running (the budget)": at most 3 hours.
 
   Otherwise stop and ask Kevin. (The worker ran this dry run in its container with placeholder
   names on 4 Dec and got these lines, with the cap at $4.80 then.)
 - Tell Kevin before launching: "(b)'s judged runs, second launch: about 2.9 hours, about $4.4,
-  capped at $<the cap> (the first machine's cost already taken off). The first 30 to 45 minutes
-  end with the equivalence check: if the machine's results differ from the container's, it
-  stops there at about $0.5. The cap may stop the run shortly before its end; the rest then
-  runs in the worker's container at $0."
+  capped at $<the cap> and 3 hours (with the first launch's about $0.25, at most $5). The
+  first 30 to 45 minutes end with the equivalence check: if the machine's results differ from
+  the container's, it stops there at about $0.5. If the cap stops the run, the rest runs in the
+  worker's container at $0."
 
 **5. Launch.**
 ```
