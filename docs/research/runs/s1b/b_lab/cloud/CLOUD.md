@@ -2,7 +2,8 @@
 
 4 Dec 2026, the S4/S5 worker for Manager Fred. The manager moved the judged runs of S1b.0 (b) on
 lab_n (`../PREREG_N.md`) off the worker's container at 05:07 UTC, with Kevin's approval of about
-$5. Launch brief for Kevin's Mac: `LAUNCH.md`. **Not launched.** Decided (the manager, 05:10
+$5. Launch brief for Kevin's Mac: `LAUNCH.md`. **The first launch refused at the equivalence,
+by the machine's Python (see "The first launch"); LAUNCH.md is the second's.** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
 through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
 branch, not a release: Kevin, about 13:35 UTC; see "The files").
@@ -39,7 +40,7 @@ thread counts they had in the container:
 
 | Piece | Command | Reference (the container) |
 | --- | --- | --- |
-| tags | `compare.py S 120 --base R --tables tags --seed 1301544 --jobs 1` | the registered pilot, `pilot_n/near_all_in/table-tags.json` and its two lines |
+| tags | `compare.py S 120 --base R --tables tags --seed 1301544 --jobs 1` | the registered pilot's command in the container under Python 3.11, the machine's: `py311/table-tags.json` and its two lines (it was the pilot's own 3.13 run until the first launch) |
 | arena | `table-match` RT against S, 50 deals, seed 1,301,545, 4 threads | `pilot_n/near_all_in/arena.json` |
 | lbr6 | LBR6-wide-T against S, 20 deals, seed 1,301,539, 4 threads | `pilot_n/near_all_in/lbr6.json` |
 | er-00 | the judged shard er-00 (E against R, deals 0 to 5,999), 4 threads | the container's `er-00.json` and its deal rows |
@@ -111,6 +112,10 @@ and writes `BUDGET_USD = min(5.00, 3 h x price)`: $4.53 at the planned price, 2h
 running. The shards the cap doesn't reach finish in the container at $0. It isn't a split: each
 shard runs once, here or there. At the central estimate (about 2.9 h) the run ends just inside
 the cap, and in the slower cases the container finishes the rest.
+
+For the second launch (the manager, 4 Dec, 16:00 UTC) the rule is the same, and the
+experiment's total, the refused first launch (about $0.25) included, stays at or under $5: the
+second machine's cap is `min(4.75, 3 h x price)`, $4.53 at the planned price.
 
 ### The files (decided: a temporary branch, deleted after the merge)
 
@@ -188,6 +193,46 @@ the repo also fetches it (about 750 MB).
     at 6e-15 relative, and every figure and deal row matches. Adding those sums in a fixed order
     in the engine is a later small PR, noted in the lbr6 README's to-do once this run has
     launched (any change under `engine/` before then makes the job refuse the source).
+
+## The first launch (4 Dec 2026): refused at tags, by the machine's Python
+
+- **What happened.**
+  - Kevin launched at about 15:19 UTC: bundle 5bf424f51f1ebf13, 211 trainer files, main at
+    5c762a65, one c4a-highcpu-64 on debian-12-arm64. The five files' sha256s were OK on the
+    Mac.
+  - About 8 minutes into the job, the tags piece ended (exit 0, 189 s, 127 CPU-s) with the
+    digest 6bd9803c..., not the planned 6ddfb92d.... The job refused (exit 2) with no shard
+    kept, as it should, and Kevin stopped the machine. Cost: about $0.21 to $0.25.
+  - The refusal's detail was empty: it quotes the piece's stderr, which is empty when a piece
+    exits 0 and only its digest differs. The values are in `s1b-b-equivalence.json` and the
+    kept `s1b-b-eq-tags.*` files.
+- **The cause is the machine's Python, not Arm.** tools/cloud makes the job's venv from the
+  image's own `python3`, which is 3.11 on debian-12-arm64. The container ran 3.13. Since 3.12,
+  Python's `sum()` of floats is compensated (Neumaier), so a mean of floats can differ in its
+  last bit. The worker's checks, in the container (x86), at $0:
+  - Under Python 3.11 (with the same bindings, compare.py and treys 0.1.8), the tags piece gives
+    6bd9803c..., the machine's digest bit for bit. Under 3.13 it gives the planned one.
+  - The two differ in one value of 2,076: `tables.tags.resampled[119]`, 40.721776776776764
+    under 3.13 and 40.72177677677677 under 3.11. compare.py's two lines are the same. So on
+    Arm the Rust engine played every hand and every replay as it does on x86.
+  - With glibc's FMA paths turned off (`GLIBC_TUNABLES`), the digest stays the planned one.
+    That rules out the one place libm could have mattered here, in `pow`.
+  - All seven tuning tables under 3.11 (the registered pilot's 120 hands each, seed 1,301,544;
+    `py311/`) against the pilot's 3.13 runs: every table's lines are the same, and so is the
+    play. 55 values of 14,542 differ, by at most 2.8e-14 bb: per-hand results and means added
+    in another order (none at nits).
+- **The decision** (the manager, 16:00 UTC): option (a) of three (the others: a Debian 13 image
+  with Python 3.13, or no relaunch and every shard in the container).
+  - tags' reference is the registered pilot's command in the container under Python 3.11, the
+    machine's (`py311/table-tags.json` and `.out`; `job.json` names the Python). The check still
+    asks for every digit. A test checks that the reference files give the planned digest.
+  - **T's shards run on the machine's Python 3.11.** Against 3.13, a per-hand result or a mean
+    can differ in its last bit: on the seven tuning tables, 55 values of 14,542, at most
+    2.8e-14 bb, and the play is the same. No reading can change by that.
+  - The run is renamed `s1b-b-lab-n-2`: the refused run refuses every later start by design.
+    Its bucket folder stays as it is. Its machine and disk are deleted before the relaunch
+    (LAUNCH.md, step 0); the disk costs about $0.065 an hour while it exists.
+  - The cap: see "The cap".
 
 ## Files
 

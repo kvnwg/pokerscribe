@@ -82,6 +82,20 @@ def test_the_config_is_the_plan():
     assert all(lo <= s <= hi for s in seeds)
 
 
+def test_the_tags_reference_is_the_machines_python():
+    """tags' planned digest is the digest of its reference files in the repo: the registered
+    pilot's command run in the container under Python 3.11, the machine's (CLOUD.md, "The first
+    launch"). Under 3.13 one mean differs in its last bit, so the digest is another."""
+    tags = next(p for p in load_config()["equivalence"]["pieces"] if p["name"] == "tags")
+    assert tags["python"] == "3.11"
+    ref = os.path.join(os.path.dirname(CONFIG), "py311", "table-tags")
+    got = J.piece_digest({"json": ref + ".json", "out": ref + ".out"}, "tags")
+    assert got == {"digest": tags["digest"], "values": {"json": 2076, "out": 2}}
+    old = os.path.join(os.path.dirname(CONFIG), "..", "pilot_n", "near_all_in", "table-tags")
+    assert J.piece_digest({"json": old + ".json", "out": old + ".out"}, "tags")["digest"] != \
+        tags["digest"]
+
+
 @pytest.mark.parametrize("change", [
     lambda c: c.update(format="s1b-b-cloud/0"),
     lambda c: c["agents"].update(R="blueprint:lab_n.bps?read=never-all-in&map=1"),
