@@ -1,0 +1,1 @@
+LBR6 fcpa6 against blueprint:/tmp/claude-0/s/319342955670/scratchpad/s1b/files/purified-64000000.bps?read=never-all-in (6 players, 100000 deals, 600000 hands): +67.0 ± 1.0 bb/100 (all-in equity), +67.2 ± 1.0 bb/100 actual; A6 +67.0 ± 0.9 bb/100 (A6 minus all-in equity +0.1 ± 0.6 bb/100, SE ratio 0.93); 2222.4 hands/s on 4 threads (555.60 a thread)

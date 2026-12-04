@@ -1,0 +1,135 @@
+{
+ "run": "/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/leaf_load/pilot_B",
+ "label": "B",
+ "P": {
+  "hands": 840,
+  "x": 0.0,
+  "se": 0.0,
+  "x_minus_2_5se": 0.0,
+  "passes": true,
+  "sd_a_hand": 0.0,
+  "differ": 0,
+  "tables": {
+   "mixed": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 85.05675321
+   },
+   "stations": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 217.000172692
+   },
+   "nits": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 36.638647032
+   },
+   "tags": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 195.233827045
+   },
+   "lags": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 100.282237978
+   },
+   "maniacs": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 48.361071673000005
+   },
+   "fish247": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 300.13690309199995
+   }
+  }
+ },
+ "problems": {
+  "tables": {
+   "mixed": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "stations": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "nits": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "tags": {
+    "S": {
+     "all in 100bb deep preflop with AKo": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "lags": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "maniacs": {
+    "S": {
+     "all in 100bb deep preflop with 55": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "fish247": {
+    "S": {
+     "all in 100bb deep preflop with Q7s": 1
+    },
+    "V_where_it_parts": {}
+   }
+  },
+  "stops": []
+ },
+ "L": {
+  "deals": 100,
+  "hands": 600.0,
+  "x": 0.8283333333333333,
+  "se": 0.8283333333333335,
+  "z": 0.9999999999999998,
+  "passes": true,
+  "mde": 2.7666333333333335,
+  "sd_a_deal_bb": 0.497,
+  "actual": {
+   "x": 0.8283333333333333,
+   "se": 0.8283333333333335
+  },
+  "a6": {
+   "x": 0.8283333333333333,
+   "se": 0.8283333333333335
+  }
+ }
+}

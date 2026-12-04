@@ -1,0 +1,264 @@
+{
+ "flags": {
+  "F1": true,
+  "F2": true,
+  "F3": true,
+  "F5": [
+   "P:mixed",
+   "P:nits",
+   "P:tags",
+   "P:lags",
+   "P:fish247",
+   "NP-N:mixed",
+   "NP-N:nits",
+   "NP-N:tags",
+   "NP-N:lags",
+   "NP-N:fish247"
+  ],
+  "F4": [],
+  "F6": true
+ },
+ "integrity": [
+  "tables-P-mixed: compare.py reports problems",
+  "tables-P-mixed: 4 decisions not replayed",
+  "tables-P-stations: compare.py reports problems",
+  "tables-P-nits: compare.py reports problems",
+  "tables-P-tags: compare.py reports problems",
+  "tables-P-tags: 4 decisions not replayed",
+  "tables-P-lags: compare.py reports problems",
+  "tables-P-lags: 5 decisions not replayed",
+  "tables-P-maniacs: compare.py reports problems",
+  "tables-P-maniacs: 9 decisions not replayed",
+  "tables-P-fish247: compare.py reports problems",
+  "tables-NP-N-mixed: compare.py reports problems",
+  "tables-NP-N-stations: compare.py reports problems",
+  "tables-NP-N-nits: compare.py reports problems",
+  "tables-NP-N-tags: compare.py reports problems",
+  "tables-NP-N-lags: compare.py reports problems",
+  "tables-NP-N-lags: 1 decisions not replayed",
+  "tables-NP-N-maniacs: compare.py reports problems",
+  "tables-NP-N-maniacs: 4 decisions not replayed",
+  "tables-NP-N-fish247: compare.py reports problems"
+ ],
+ "post": {
+  "base": "0eb60d91109910686077af9f04a46960add4e2c775818d59bf78597f562f63d8",
+  "purified": "8ae9451dcb65ad7e1364459f446490fc9dbc5a2f4e54088227c23199cdcaaa76"
+ },
+ "br6": {
+  "B": {
+   "bb_per_100": 3.84079,
+   "by_seat": [
+    [
+     32.71190155900935,
+     3.2554206630476243,
+     166516
+    ],
+    [
+     -23.71285441739362,
+     3.3465233254458715,
+     166682
+    ],
+    [
+     -41.32043274994003,
+     3.580953808454089,
+     166840
+    ],
+    [
+     12.910870255915308,
+     2.0824651794732985,
+     166813
+    ],
+    [
+     20.896312340997444,
+     2.426542511892794,
+     166664
+    ],
+    [
+     21.646262426044384,
+     2.7435419483583683,
+     166485
+    ]
+   ],
+   "hands": 1000000,
+   "std_err": 1.206444608747857
+  },
+  "P": {
+   "bb_per_100": 352.07862700000004,
+   "by_seat": [
+    [
+     447.6230962786387,
+     5.477614913376927,
+     166122
+    ],
+    [
+     348.91658192259405,
+     6.471988917182774,
+     167170
+    ],
+    [
+     360.4045519135184,
+     6.213070562028436,
+     166787
+    ],
+    [
+     292.03632555356074,
+     4.499439867227124,
+     167100
+    ],
+    [
+     309.3507282718242,
+     4.8412222295592136,
+     166696
+    ],
+    [
+     354.62817155756204,
+     4.931379548213532,
+     166125
+    ]
+   ],
+   "hands": 1000000,
+   "std_err": 2.2276676020950115
+  },
+  "diff": 348.237837,
+  "se": 2.5333794700755963
+ },
+ "lbr6": {
+  "fcpa6": {
+   "R(P)": {
+    "equity": [
+     -30.285204791224725,
+     1.320542790729271
+    ],
+    "a6": [
+     -29.957283156713597,
+     1.0965054834736472
+    ]
+   },
+   "R(P | N)": {
+    "equity": [
+     -33.67558462355706,
+     1.3348522189333718
+    ],
+    "a6": [
+     -33.5206580801714,
+     1.112580580680863
+    ]
+   }
+  },
+  "wide-t": {
+   "R(P)": {
+    "equity": [
+     -4.459071614514515,
+     5.581315754830894
+    ],
+    "a6": [
+     0.08928401493366332,
+     4.357336343677461
+    ]
+   },
+   "R(P | N)": {
+    "equity": [
+     -26.313352484705536,
+     6.181036725170738
+    ],
+    "a6": [
+     -24.630937833944376,
+     5.20107096770239
+    ]
+   }
+  }
+ },
+ "tables": {
+  "P": {
+   "per_table": {
+    "mixed": [
+     -0.8051208883333333,
+     1.652297499170357
+    ],
+    "stations": [
+     7.596317461666666,
+     3.0204530298822174
+    ],
+    "nits": [
+     -5.669041911666667,
+     0.7440340263316608
+    ],
+    "tags": [
+     -4.818933956666666,
+     0.9727362772307939
+    ],
+    "lags": [
+     -1.806479136666667,
+     1.4461778849318225
+    ],
+    "maniacs": [
+     9.381413344999999,
+     2.2590177948430377
+    ],
+    "fish247": [
+     0.6976984499999999,
+     1.530556629957486
+    ]
+   },
+   "pooled": [
+    0.6536933376190477,
+    0.683754759249014
+   ],
+   "complete": true
+  },
+  "NP-N": {
+   "per_table": {
+    "mixed": [
+     -2.3496467,
+     1.800623300918524
+    ],
+    "stations": [
+     12.140823098333334,
+     3.2995928269220816
+    ],
+    "nits": [
+     -6.3777646416666665,
+     0.790691534070152
+    ],
+    "tags": [
+     -5.848238275000001,
+     1.092306608847003
+    ],
+    "lags": [
+     -1.5358905016666666,
+     1.6003507267794188
+    ],
+    "maniacs": [
+     13.67194736,
+     2.4285687893689927
+    ],
+    "fish247": [
+     -2.0605276483333332,
+     1.4570753582292701
+    ]
+   },
+   "pooled": [
+    1.091528955952381,
+    0.7363595838062993
+   ],
+   "complete": true
+  }
+ },
+ "arena": {
+  "P": [
+   3.477629142034407,
+   0.4108096455267597
+  ],
+  "NP-N": [
+   3.477629142034407,
+   0.4108096455267597
+  ]
+ },
+ "rehearsal": {
+  "K1": false,
+  "K2": true,
+  "K3": false,
+  "K4": false,
+  "verdict": "DROP"
+ }
+}
