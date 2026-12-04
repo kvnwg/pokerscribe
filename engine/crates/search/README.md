@@ -973,6 +973,8 @@ comma, which separates the agents of a list):
 | `iters=F/T/R` | the iteration caps of a flop, a turn and a river solve | the gate's, 400/300/1000 |
 | `work=F/T/R` | the limit's work caps by street, each a number or `none` | none |
 | `min=N` | the limit's minimum iterations | 32 |
+| `leaf-choice=both` or `opponent` | who picks a continuation at the flop's leaves of a pot of two: both players (as Pluribus; 16-lane tables) or the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold those 7 bit for bit) | `both`, the gate's |
+| `leaf-values=f32` or `f16` | how the leaf tables hold their values: as the file holds them, or rounded to 16-bit floats when read (half the memory) | `f32`, the gate's |
 | `multi=off`, `average` or `final` | pots of three or more: Mark 3 (V1), or the multiway search playing its average (the plan's) or its final iteration (V2) | `off` |
 | `miters=F/T/R` | the multiway solves' iterations by street | 262,144 each (a placeholder until C1) |
 | `mwork=F/T/R` | their work caps, each a number or `none` | none |
@@ -983,7 +985,8 @@ comma, which separates the agents of a list):
 The `m` options need `multi=average` or `multi=final`. Every other setting is
 `SixSettings::gate`'s; the clock guard isn't offered (a match must repeat). Reports name it
 `search6:` and the file's name, with the options that change the play (`read`, `iters`, `work`,
-`min`, `multi`, `miters`, `mwork`, `mmin`, `mturn`) in that order, no directories. In `search table-match` it is
+`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`) in that order,
+no directories. In `search table-match` it is
 seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
 choices), one agent for every place its name has, and the line's `other_seats` gives its counts
 (`take_counts`) with Mark 3's decisions and off-tree share. After `search lbr6`, each

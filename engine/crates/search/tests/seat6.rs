@@ -1,10 +1,11 @@
 //! Phase 8b, S5: Mark 4's agent by name, `search6:FILE[?OPTIONS]` (`search::seat6`). The
 //! options in any order, each changing what it says and nothing else (the multiway search's,
-//! S4b, only with it on), the refusals, the name for reports, and the hooks' answers for
-//! other names. Ignored (built tables, as
+//! S4b, only with it on; the leaf tables' choice and values off unless named), the refusals,
+//! the name for reports, and the hooks' answers for other names. Ignored (built tables, as
 //! `tests/cloud_job.rs`): on a small table file with its leaf tables built by `search leaf`,
 //! `search table-match` seats it beside the file (every action legal, the same match on 1 and
-//! 3 threads, its counts in the line), `search lbr6` plays LBR6 against it (its counts added
+//! 3 threads, its counts in the line; again with the opponent alone choosing on the tables
+//! held in f16), `search lbr6` plays LBR6 against it (its counts added
 //! to the report) and `search table-latency` records a set with it and times it.
 //!
 //! ```text
@@ -19,8 +20,10 @@ use std::sync::Arc;
 use blueprint::latency::Latency;
 use blueprint::table_match::TableMatch;
 use blueprint::{Buckets, Load, ReadRules, TableRun, TableSpec, Training};
+use search::leaf::LeafValues;
 use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
 use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
+use search::solve::LeafChoice;
 
 fn parse(rest: &str) -> Named {
     Named::parse(rest).unwrap_or_else(|e| panic!("{rest}: {e}"))
@@ -102,6 +105,98 @@ fn every_option_sets_what_it_names_in_any_order() {
         "search6:r0.bps?read=never-all-in"
     );
     assert_eq!(parse("f.bps?map=off").load, Some(Load::Read));
+}
+
+#[test]
+fn the_leaf_options_are_off_unless_named_and_change_only_what_they_name() {
+    let choice_and_values = |n: &Named| (n.settings.two.leaf_choice, n.settings.two.leaf_values);
+    // Off by default: the gate's, both players choosing, the values as the file holds them.
+    let gate = SixSettings::gate();
+    assert_eq!(
+        (gate.two.leaf_choice, gate.two.leaf_values),
+        (LeafChoice::Both, LeafValues::F32)
+    );
+    assert_eq!(
+        choice_and_values(&parse("f.bps")),
+        (LeafChoice::Both, LeafValues::F32)
+    );
+    // Named at the defaults, they change nothing and the name for reports leaves them out.
+    let same = parse("f.bps?leaf-values=f32&leaf-choice=both");
+    assert_eq!(
+        choice_and_values(&same),
+        (LeafChoice::Both, LeafValues::F32)
+    );
+    assert_eq!(same.label(), "search6:f.bps");
+    // f16 values (option C) and the opponent alone choosing (option B), each alone.
+    let c = parse("r0.bps?leaf-values=f16&read=never-all-in");
+    assert_eq!(choice_and_values(&c), (LeafChoice::Both, LeafValues::F16));
+    assert_eq!(
+        c.label(),
+        "search6:r0.bps?read=never-all-in&leaf-values=f16"
+    );
+    let b = parse("r0.bps?read=never-all-in&leaf-choice=opponent");
+    assert_eq!(
+        choice_and_values(&b),
+        (LeafChoice::Opponent, LeafValues::F32)
+    );
+    assert_eq!(
+        b.label(),
+        "search6:r0.bps?read=never-all-in&leaf-choice=opponent"
+    );
+    // Both, among the other options: the rest of the settings stay as named, and the name for
+    // reports puts them after `min` and reads back as the same settings.
+    let n = parse(
+        "/m/r0.bps?leaf-values=f16&multi=average&min=16&leaf-choice=opponent\
+         &iters=40/30/100&leaf=/l/r0.leaf",
+    );
+    assert_eq!(
+        choice_and_values(&n),
+        (LeafChoice::Opponent, LeafValues::F16)
+    );
+    assert_eq!(n.leaf, Some(PathBuf::from("/l/r0.leaf")));
+    assert_eq!(n.settings.limit.min_iterations, 16);
+    assert_eq!(n.settings.multiway, Multiway::Search(MultiSix::plan()));
+    let two = &n.settings.two;
+    assert_eq!(
+        (
+            two.flop_iterations,
+            two.turn_iterations,
+            two.river_iterations
+        ),
+        (40, 30, 100)
+    );
+    assert_eq!(
+        (
+            two.flop_target,
+            two.turn_target,
+            two.river_target,
+            two.prune
+        ),
+        (
+            gate.two.flop_target,
+            gate.two.turn_target,
+            gate.two.river_target,
+            gate.two.prune
+        )
+    );
+    let label = n.label();
+    assert_eq!(
+        label,
+        "search6:r0.bps?iters=40/30/100&min=16&leaf-choice=opponent&leaf-values=f16\
+         &multi=average"
+    );
+    let again = parse(label.strip_prefix(PREFIX).unwrap());
+    assert_eq!(choice_and_values(&again), choice_and_values(&n));
+    assert_eq!(again.settings.limit, n.settings.limit);
+    assert_eq!(again.settings.multiway, n.settings.multiway);
+
+    // Refused: an unknown choice or precision, an option given twice.
+    assert!(refused("f.bps?leaf-choice=me").contains("both or opponent"));
+    assert!(refused("f.bps?leaf-choice=").contains("both or opponent"));
+    assert!(refused("f.bps?leaf-values=f8").contains("f32 or f16"));
+    assert!(refused("f.bps?leaf-values=f16&leaf-values=f32").contains("twice"));
+    assert!(refused("f.bps?leaf-choice=both&leaf-choice=opponent").contains("twice"));
+    assert!(refused("f.bps?leafvalues=f16").contains("leaf-choice, leaf-values"));
 }
 
 #[test]
@@ -367,6 +462,41 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
     assert!(searched > 0 && searched <= decisions, "{other}");
     assert_eq!(other["work_capped"], 0, "{other}");
     assert_eq!(one["other_seats"], three["other_seats"]);
+
+    // The leaf options: the opponent alone choosing (7 of the 16 lanes) on the tables held in
+    // f16. Every action legal, its name with them in the line, its pots of two searched.
+    let leafed = format!(
+        "search6:{file}?read=never-all-in&iters=40/30/100&leaf-choice=opponent&leaf-values=f16"
+    );
+    let (ok, text, err) = search(&[
+        "table-match",
+        "--strategies",
+        &format!("{leafed},{file}"),
+        "--tables",
+        &t,
+        "--deals",
+        "40",
+        "--seed",
+        "3",
+        "--threads",
+        "3",
+        "--lineup",
+        "0,1,1",
+    ]);
+    assert!(ok, "{err}");
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+    let results = line["report"]["results"].as_array().unwrap();
+    assert_eq!(
+        results[0]["agent"],
+        "0:search6:table.bps?read=never-all-in&iters=40/30/100&leaf-choice=opponent\
+         &leaf-values=f16"
+    );
+    for r in results {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+    }
+    let other = &line["other_seats"][0];
+    assert_eq!(other["name"], serde_json::json!(leafed));
+    assert!(other["searched"].as_u64().unwrap() > 0, "{other}");
 
     // Refused: an unknown option, missing leaf tables.
     let bad = format!("search6:{file}?bogus=1,{file}");

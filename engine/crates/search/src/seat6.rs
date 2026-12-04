@@ -19,6 +19,12 @@
 //! - `work=F/T/R`: the limit's work caps by street ([`Limit::work`]), each a number or
 //!   `none` (default none);
 //! - `min=N`: the limit's minimum iterations ([`Limit::min_iterations`], default 32);
+//! - `leaf-choice=both|opponent`: who picks a continuation strategy at the flop's leaves of a
+//!   pot of two ([`LeafChoice`]): both players (the gate's, as Pluribus; 16-lane tables) or
+//!   the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold
+//!   those 7 bit for bit);
+//! - `leaf-values=f32|f16`: how the leaf tables hold their values ([`LeafValues`]): as the
+//!   file holds them (the gate's) or rounded to 16-bit floats when read, half the memory;
 //! - `multi=off|average|final`: the pots of three or more ([`Multiway`]): Mark 3 plays them
 //!   (`off`, the default: V1), or the multiway solver searches them ([`MultiSix::plan`]),
 //!   playing its average (`average`, the plan's) or its final iteration (`final`, V2).
@@ -47,8 +53,10 @@ use blueprint::table_match::{match_spec, OtherSeat, TableMatch};
 use blueprint::{Load, ReadRules, TableSpec};
 use serde_json::json;
 
+use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
 use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings};
+use crate::solve::LeafChoice;
 
 /// The prefix of the names.
 pub const PREFIX: &str = "search6:";
@@ -127,6 +135,14 @@ impl Named {
                     named.settings.limit.min_iterations =
                         number(value).ok_or_else(|| format!("min={value}: a number"))?;
                 }
+                "leaf-choice" => {
+                    named.settings.two.leaf_choice = LeafChoice::named(value)
+                        .ok_or_else(|| format!("leaf-choice={value}: both or opponent"))?;
+                }
+                "leaf-values" => {
+                    named.settings.two.leaf_values = LeafValues::named(value)
+                        .ok_or_else(|| format!("leaf-values={value}: f32 or f16"))?;
+                }
                 "multi" => {
                     named.settings.multiway = match value {
                         "off" => Multiway::Blueprint,
@@ -142,7 +158,8 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, read, map, iters, work, min, \
-                         multi, miters, mwork, mmin, mturn and mthreads"
+                         leaf-choice, leaf-values, multi, miters, mwork, mmin, mturn and \
+                         mthreads"
                     ))
                 }
             }
@@ -197,8 +214,9 @@ impl Named {
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
-    /// the play (`read`, `iters`, `work`, `min`, `multi`, `miters`, `mwork`, `mmin`, `mturn`)
-    /// when they aren't the defaults, in that order; no directories.
+    /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
+    /// `miters`, `mwork`, `mmin`, `mturn`) when they aren't the defaults, in that order; no
+    /// directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -230,6 +248,12 @@ impl Named {
         }
         if limit.min_iterations != gate.limit.min_iterations {
             options.push(format!("min={}", limit.min_iterations));
+        }
+        if two.leaf_choice != gate.two.leaf_choice {
+            options.push(format!("leaf-choice={}", two.leaf_choice.name()));
+        }
+        if two.leaf_values != gate.two.leaf_values {
+            options.push(format!("leaf-values={}", two.leaf_values.name()));
         }
         if let Multiway::Search(m) = &self.settings.multiway {
             let plan = MultiSix::plan();

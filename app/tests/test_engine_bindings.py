@@ -617,11 +617,13 @@ def test_the_six_max_searcher_is_named_by_its_table_file(tmp_path):
     # (Phase 8b, engine/crates/search, seat6 and six; the Rust tests check its play, and
     # `search table-match` seats it on built tables). In run_match and Strategy alike: a file
     # that can't be loaded is an error naming it, with any of its options in any order (the
-    # multiway search's among them, S4b); a heads-up file, an unknown or repeated option, an
-    # unknown read rule and a multiway option without the multiway search are refused.
+    # multiway search's and the leaf tables' among them); a heads-up file, an unknown or
+    # repeated option, an unknown read rule or leaf option, and a multiway option without the
+    # multiway search are refused.
     missing = tmp_path / "missing.bps"
     for suffix in ("", f"?tables={tmp_path}", "?iters=40/30/100&read=never-all-in&map=1",
                    f"?leaf={tmp_path}/x.leaf&work=none/none/9&min=16",
+                   "?leaf-choice=opponent&read=never-all-in&leaf-values=f16",
                    "?mturn=river&miters=4096/4096/8192&multi=average&mthreads=2"):
         name = f"search6:{missing}{suffix}"
         with pytest.raises(ValueError, match=re.escape(name)):
@@ -630,7 +632,8 @@ def test_the_six_max_searcher_is_named_by_its_table_file(tmp_path):
             pe.Strategy(name)
     for bad, says in (("?read=sometimes", "never-all-in"), ("?clock=8", "the options are"),
                       ("?iters=40/30", "flop/turn/river"), ("?map=1&map=0", "twice"),
-                      ("?miters=1/2/3", "needs multi=average or multi=final")):
+                      ("?miters=1/2/3", "needs multi=average or multi=final"),
+                      ("?leaf-values=f8", "f32 or f16"), ("?leaf-choice=me", "both or opponent")):
         with pytest.raises(ValueError, match=says):
             pe.run_match(["tag", f"search6:{missing}{bad}"], 10)
         with pytest.raises(ValueError, match=says):
