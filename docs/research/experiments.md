@@ -7397,6 +7397,28 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
 - **Approved** (manager, 3 Dec 2026) under Kevin's small-run rule: cap $4.80, launched from
   main on Kevin's Mac with `runs/s1b/br6_mark3/LAUNCH.md` once #167 merges.
 
+## S1b: BR6 on R0's purification, done: P credibly more exploitable (4 Dec 2026)
+
+Run on Kevin's Mac by `runs/s1b/br6_mark3/LAUNCH.md` and finished at 01:09 UTC. The results are
+in `runs/s1b/br6_mark3/results/README.md`; the 30 artifacts stay on the Mac. The purified file's
+sha256 is R0's (a78da712...6b3f3).
+- **Result**: BR6 against Mark 3 was +4.67 ± 0.48 (run) and +5.29 ± 0.48 (repeat). Against Mark 3
+  purified it was +259.94 ± 0.89 and +258.10 ± 0.89. **Purified minus Mark 3, pooled: +254.04
+  ± 1.23 bb/100, z +206**, with run against repeat at z +1.72.
+- **Flags**: BR6 rises with P, yes. Credibly more exploitable (K5 at R0's scale), yes.
+- **Reading**: K5 fails, so P is REFER under `runs/s1b/AMENDMENT.md` section 6: not permanent,
+  and Kevin decides. The manager recommends dropping P from S1b's default, keeping N, with P a
+  measured option only. Until Kevin answers, nothing paid that matters only if P stays is
+  spent. Candidate (b)'s judged runs, which are on the purified lab file, are held.
+- **The lab P check's finished exploiter steps** (raw; it is read at its end) agree at lab scale:
+  BR6 +3.8 ± 1.2 against B and +352.1 ± 2.2 against P, and LBR6 fcpa6 up about 30 bb/100 with P.
+- **What dropping P would change** is in the results file:
+  - the anchor becomes Mark 3 + N, and must match the candidate on P;
+  - Te stays;
+  - P's leave-one-out and K5 to K7 aren't run;
+  - the lab R0 becomes the unpurified lab file with N, and (b) is pre-registered again.
+- **Cost**: about $3.32 (cap $4.80). The manager's tally is $5.52 of the $100 since 2 Dec.
+
 ## S1b: Mark 3's menu error, a brief for Kevin's Mac (3 Dec 2026)
 
 - **Brief**: `runs/s1b/menu_mark3/MAC.md`, $0, not run yet. S0's method and reading
