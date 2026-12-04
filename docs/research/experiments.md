@@ -7293,6 +7293,15 @@ arena 1, and the tables 5 as an illustration.
   and checksums retrain the configuration at $0.
 - **Pruning.** This bank is the no-pruning one the decision refers to.
 
+**Paused, 4 Dec 2026, 04:35 UTC** (Kevin's decision, relayed by the manager: it waits for his usage
+reset on 8 Dec). Nothing has been read or analysed:
+- N0 to N3 are trained and fully read, with their results committed.
+- N4 is trained, with one LBR6-wide-T reading done.
+- N5 has not started.
+
+A container restart at about 00:58 UTC cost one training stage, which was rerun from its checkpoint.
+`runs/s0/evaluation/bank_np/STATUS.md` has the state, the interruptions and how to resume.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
