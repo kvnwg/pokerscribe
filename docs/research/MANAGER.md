@@ -58,6 +58,11 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   river only. LBR6-wide-T against Mark 3 +320.3 +- 17.5 bb/100 (2,000 deals). Write-up: the S1b
   worker. Tool bug found: `artifacts --download` re-fetches every .jsonl (not only stages.jsonl)
   and starts gcloud once a file; `gcloud storage cp --no-clobber` on the prefix took seconds.
+- **Kevin, 4 Dec (about 05:15 UTC):** (b)'s judged runs move to a rented c4a-highcpu-64, about
+  $5, starting now rather than after Tuesday. The S4/S5 worker (session_01UoYu8sR7a3M5MM3D3nFdXg)
+  writes CLOUD.md and LAUNCH.md, with a dry run and a one-shard equivalence check; over $5 or
+  3 h comes back to Kevin. Also approved: a free Mac run of R0-P (Mark 3 + N) against B0 on the
+  tables, brief by the S1b worker (runs/s1b/mac_r0p/MAC.md).
 - **Usage mode (Kevin, 4 Dec, "sure"):** workers report once when done and otherwise stay quiet;
   manager check-ins every 12 h; the no-pruning bank worker paused until Tuesday's reset.
 - **BR6 on Mark 3 (4 Dec, done 01:09 UTC):** purified minus Mark 3 +254.04 +- 1.23 bb/100
