@@ -989,12 +989,29 @@ comma, which separates the agents of a list):
 | `mmin=N` | the fewest iterations a capped multiway solve must reach | 4,096 |
 | `mturn=end` or `river` | where a turn of three or four ends (`river`: trade-off T5) | `end` |
 | `mthreads=N` | threads a multiway solve (the same answer on any number) | 1 |
+| `preflop=off` or `two` | before the flop: Mark 3, or the table's preflop search of pots of two (`Search6::with_preflop`, `TablePreflopSettings::default()`, as `pfsearch:` plays; S1b's S_pf). Needs `FILE.pfleaf` (`search leaf --start flop`) | `off` |
 
 The `m` options need `multi=average` or `multi=final`. Every other setting is
 `SixSettings::gate`'s; the clock guard isn't offered (a match must repeat). Reports name it
 `search6:` and the file's name, with the options that change the play (`read`, `iters`, `work`,
-`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`) in that order,
-no directories. In `search table-match` it is
+`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`, `preflop`) in
+that order, no directories.
+
+With `preflop=two` (`runs/s1b/b_lab/PREREG_PF.md`) every decision before the flop is the table
+preflop search's (`table_preflop.rs`, above), bit for bit: Mark 3 except in a pot of two after
+another seat's action off the menu by more than a big blind. From the flop on it is the
+searcher, except that its own preflop actions are read by what it played (a decision the
+search played by the solve's strategy, Mark 3's for a hand the solve left out), so its flop
+search starts from the range it has; everyone else's are read by Mark 3, as without the option.
+At a seat whose preflop decisions the search never played it is the searcher without the
+option, bit for bit (`tests/six_preflop.rs`). Seated among copies of its own file (the arena's
+R at the other seats) it never searches before the flop: every action there is on the menu. Its
+counts are added to the searcher's, flat, so `tools/shards.py` adds them: `preflop_decisions`,
+`preflop_off_menu`, `preflop_two`, `preflop_searched`, `preflop_fallback`, `preflop_solves`
+(`PreflopCounts`); without the option the report has none of them. `search lbr6` also keeps the
+preflop search's solve records and adds their times to its report, `preflop_solve_ms` (a list in
+ms, clock times; `tools/shards.py` joins the shards' lists): S_pf's speed before the flop, which
+`table-latency`'s sets, recorded by blueprints on the menu, never reach. In `search table-match` it is
 seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
 choices), one agent for every place its name has, and the line's `other_seats` gives its counts
 (`take_counts`) with Mark 3's decisions and off-tree share. After `search lbr6`, each

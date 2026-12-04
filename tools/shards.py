@@ -190,8 +190,9 @@ COUNT_SETTINGS = ("threads", "clock_ms", "label")
 
 def sum_counts(dicts):
     """The searcher's counts (search::seat6::report) of several runs as one: counts added,
-    the heaviest work the largest, Mark 3's off-tree share weighted by its decisions, the
-    settings (COUNT_SETTINGS) as they are (the same in every run)."""
+    the heaviest work the largest, Mark 3's off-tree share weighted by its decisions, lists
+    (`search lbr6`'s preflop_solve_ms, a time a solve) joined in the runs' order, the settings
+    (COUNT_SETTINGS) as they are (the same in every run)."""
     out = {}
     decisions = sum(d.get("blueprint_decisions", 0) or 0 for d in dicts)
     for d in dicts:
@@ -205,6 +206,8 @@ def sum_counts(dicts):
                 continue
             elif isinstance(v, (int, float)) and not isinstance(v, bool):
                 out[k] = out.get(k, 0) + v
+            elif isinstance(v, list):
+                out[k] = out.get(k, []) + v
             else:
                 out.setdefault(k, v)
     if any("blueprint_off_tree_share" in d for d in dicts):

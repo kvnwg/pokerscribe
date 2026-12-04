@@ -31,7 +31,8 @@
 //! `table-match` and `lbr6` are `blueprint table-match` and the `lbr6` binary, with the same
 //! flags, report and line (`blueprint::table_match`, `lbr6::cli`), where an agent may also be
 //! Mark 4's six-max searcher, `search6:FILE[?OPTIONS]` (`search::seat6`: `tables=`, `leaf=`,
-//! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`). In `table-match` it plays beside
+//! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`, and the others there, `preflop=two` the
+//! table's preflop search before the flop). In `table-match` it plays beside
 //! table strategy files and its counts are in the line's `other_seats`; in `lbr6` it is an
 //! opponent (`--against`) or LBR6's own play before the flop (`--play`). After `lbr6`, each
 //! `search6:` opponent's counts (`search::seat6::report`: its decisions, solves and
@@ -409,7 +410,14 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {
             return Some(r.map(|(name, agent)| {
                 let counted = Arc::clone(&agent);
-                let report: Report = Box::new(move || search::seat6::report(&counted));
+                let report: Report = Box::new(move || {
+                    let mut r = search::seat6::report(&counted);
+                    // With the preflop search on, its solves' times (clock times).
+                    if let Some(ms) = search::seat6::take_preflop_solve_ms(&counted) {
+                        r["preflop_solve_ms"] = serde_json::json!(ms);
+                    }
+                    r
+                });
                 kept.borrow_mut().push(("search6", name.clone(), report));
                 lbr6::Opponent {
                     name,

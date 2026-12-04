@@ -228,26 +228,41 @@ impl TablePreflop<Arc<Buckets>> {
     ) -> std::io::Result<TablePreflop> {
         let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
         let leaf = match &settings {
-            Some(s) => {
-                let path = preflop_leaf_path(strategy);
-                let loaded = load_tables(&path, strategy, Start::Flop, &s.solve_settings(), load)?;
-                if loaded.is_none() {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::NotFound,
-                        format!(
-                            "{}: the preflop search is on and needs these preflop leaf tables \
-                             (`search leaf --start flop`)",
-                            path.display()
-                        ),
-                    ));
-                }
-                loaded
-            }
+            Some(s) => Some(preflop_leaf(strategy, s, load)?),
             None => None,
         };
         TablePreflop::new(bp, leaf, settings)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
     }
+}
+
+/// The preflop leaf tables of a table strategy file, `<file>.pfleaf`, held as `settings`
+/// say, read or mapped as `load` says: an error when they aren't there (the search needs
+/// them) or weren't built from this file. [`TablePreflop::open`]'s, and `search6:`'s with
+/// `preflop=two` (`crate::six::Search6::open_preflop`).
+pub fn preflop_leaf(
+    strategy: &Path,
+    settings: &TablePreflopSettings,
+    load: Load,
+) -> std::io::Result<Arc<LeafTables>> {
+    let path = preflop_leaf_path(strategy);
+    load_tables(
+        &path,
+        strategy,
+        Start::Flop,
+        &settings.solve_settings(),
+        load,
+    )?
+    .ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            format!(
+                "{}: the preflop search is on and needs these preflop leaf tables \
+                 (`search leaf --start flop`)",
+                path.display()
+            ),
+        )
+    })
 }
 
 impl<B: Bucketer + Sync> TablePreflop<B> {

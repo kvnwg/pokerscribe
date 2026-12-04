@@ -27,7 +27,11 @@
 //!   file holds them (the gate's) or rounded to 16-bit floats when read, half the memory;
 //! - `multi=off|average|final`: the pots of three or more ([`Multiway`]): Mark 3 plays them
 //!   (`off`, the default: V1), or the multiway solver searches them ([`MultiSix::plan`]),
-//!   playing its average (`average`, the plan's) or its final iteration (`final`, V2).
+//!   playing its average (`average`, the plan's) or its final iteration (`final`, V2);
+//! - `preflop=off|two`: before the flop Mark 3 plays (`off`, the default), or the table's
+//!   preflop search of pots of two does (`two`: [`Search6::with_preflop`] with
+//!   [`TablePreflopSettings::default`], as `pfsearch:` plays it; S1b's S_pf). Its preflop
+//!   leaf tables, `FILE.pfleaf` (`search leaf --start flop`), must be there.
 //!
 //! With `multi=average` or `multi=final`, the multiway search's own options:
 //!
@@ -57,6 +61,7 @@ use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
 use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings};
 use crate::solve::LeafChoice;
+use crate::table_preflop::TablePreflopSettings;
 
 /// The prefix of the names.
 pub const PREFIX: &str = "search6:";
@@ -71,6 +76,8 @@ pub struct Named {
     /// `None`: the command's.
     pub load: Option<Load>,
     pub settings: SixSettings,
+    /// The table's preflop search (`preflop=two`); `None`: Mark 3 before the flop.
+    pub preflop: Option<TablePreflopSettings>,
 }
 
 impl Named {
@@ -90,6 +97,7 @@ impl Named {
             read: ReadRules::default(),
             load: None,
             settings: SixSettings::gate(),
+            preflop: None,
         };
         let mut seen: Vec<&str> = Vec::new();
         // The multiway search's own options, read once `multi=` is known.
@@ -154,12 +162,19 @@ impl Named {
                         _ => return Err(format!("multi={value}: off, average or final")),
                     }
                 }
+                "preflop" => {
+                    named.preflop = match value {
+                        "off" => None,
+                        "two" => Some(TablePreflopSettings::default()),
+                        _ => return Err(format!("preflop={value}: off or two")),
+                    }
+                }
                 "miters" | "mwork" | "mmin" | "mturn" | "mthreads" => multi.push((key, value)),
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, read, map, iters, work, min, \
-                         leaf-choice, leaf-values, multi, miters, mwork, mmin, mturn and \
-                         mthreads"
+                         leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn \
+                         and mthreads"
                     ))
                 }
             }
@@ -202,21 +217,26 @@ impl Named {
     /// The agent: the name's files with its settings. `tables` and `load` are the command's,
     /// for a name that gives none of its own.
     pub fn open(&self, tables: Option<&Path>, load: Load) -> Result<Search6, String> {
-        Search6::open(
+        let load = self.load.unwrap_or(load);
+        let agent = Search6::open(
             &self.strategy,
             self.tables.as_deref().or(tables),
             self.leaf.as_deref(),
             self.read,
             self.settings.clone(),
-            self.load.unwrap_or(load),
-        )
+            load,
+        );
+        match &self.preflop {
+            None => agent,
+            Some(s) => agent.and_then(|a| a.open_preflop(&self.strategy, s.clone(), load)),
+        }
         .map_err(|e| format!("{}: {e}", self.strategy.display()))
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
     /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
-    /// `miters`, `mwork`, `mmin`, `mturn`) when they aren't the defaults, in that order; no
-    /// directories.
+    /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`) when they aren't the defaults, in that
+    /// order; no directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -275,6 +295,9 @@ impl Named {
                 options.push("mturn=river".into());
             }
         }
+        if self.preflop.is_some() {
+            options.push("preflop=two".into());
+        }
         if options.is_empty() {
             format!("{PREFIX}{file}")
         } else {
@@ -310,10 +333,13 @@ fn streets<T>(key: &str, value: &str, one: impl Fn(&str) -> Option<T>) -> Result
 
 /// What the agent did, for a report: its decisions as the limit counts them
 /// ([`Search6::take_counts`], which this takes) and Mark 3's decisions and off-tree share
-/// (the rollouts' draws not counted).
+/// (the rollouts' draws not counted). With the preflop search on, its counts too
+/// ([`crate::table_preflop::PreflopCounts`], which this takes), as `preflop_` and their
+/// names (`preflop_decisions` its `preflop`), flat so that `tools/shards.py` adds them;
+/// without it, no more keys.
 pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_json::Value {
     let c = agent.take_counts();
-    json!({
+    let mut r = json!({
         "decisions": c.decisions,
         "searched": c.searched,
         "multiway": c.multiway,
@@ -328,7 +354,21 @@ pub fn report<B: Bucketer + Send + Sync + 'static>(agent: &Search6<B>) -> serde_
         "solves": c.solves,
         "blueprint_decisions": agent.bp.decisions(),
         "blueprint_off_tree_share": agent.bp.off_tree_share(),
-    })
+    });
+    if let Some(pre) = &agent.preflop {
+        let p = pre.take_counts();
+        for (k, v) in [
+            ("preflop_decisions", p.preflop),
+            ("preflop_off_menu", p.off_menu),
+            ("preflop_two", p.two),
+            ("preflop_searched", p.searched),
+            ("preflop_fallback", p.fallback),
+            ("preflop_solves", p.solves),
+        ] {
+            r[k] = json!(v);
+        }
+    }
+    r
 }
 
 /// `search table-match`'s seats for `search6:` names ([`blueprint::table_match::SeatHook`]):
@@ -378,7 +418,8 @@ pub fn lbr6_opponent(
 }
 
 /// [`lbr6_opponent`]'s name and agent, kept by the caller to read its counts ([`report`])
-/// after the run.
+/// after the run. With the preflop search on, it keeps a record of each of its solves, for
+/// their times ([`take_preflop_solve_ms`]).
 pub fn lbr6_searcher(
     spec: &str,
     tables: Option<&Path>,
@@ -387,8 +428,24 @@ pub fn lbr6_searcher(
     let rest = spec.strip_prefix(PREFIX)?;
     Some((|| {
         let named = Named::parse(rest)?;
-        Ok((named.label(), Arc::new(named.open(tables, load)?)))
+        let mut agent = named.open(tables, load)?;
+        if let Some(pre) = &mut agent.preflop {
+            pre.keep_records = true;
+        }
+        Ok((named.label(), Arc::new(agent)))
     })())
+}
+
+/// The preflop search's solve times in ms, in the order they ran, since they were last taken
+/// (its records, which this takes; empty unless it keeps them, as [`lbr6_searcher`]'s does);
+/// `None` with the search off. `search lbr6` adds them to its report as `preflop_solve_ms`:
+/// S_pf's speed before the flop (p50, p95, p99, worst and count, `PREREG_PF.md`), clock
+/// times, so never compared between runs.
+pub fn take_preflop_solve_ms<B: Bucketer + Send + Sync + 'static>(
+    agent: &Search6<B>,
+) -> Option<Vec<f64>> {
+    let pre = agent.preflop.as_ref()?;
+    Some(pre.take_records().iter().map(|r| r.ms).collect())
 }
 
 /// `search table-latency`'s agents for `search6:` names ([`blueprint::latency::LatencyHook`]):
