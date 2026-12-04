@@ -8,9 +8,9 @@ applies: "For (b), the searcher on the lab R0 against the lab R0 at a lab budget
 training tables and LBR6-wide-T. It is a screen, never a promotion (2.3), and costs $0 in the
 S4/S5 worker's container, where the files are.
 
-**Status.** Everything below is fixed now except two items, which a commit adds before any
-judged hand: the new leaf tables' sha256 (the worker builds them), and N_T and N_A (from a new
-timing pilot, by the rule under "Sizes"). Te and the selection rule itself (the family, the
+**Status.** Everything below is fixed now except N_T and N_A, which a commit adds before any
+judged hand (from a new timing pilot, by the rule under "Sizes"). The new leaf tables' sha256
+was added on 4 Dec 2026, before the pilot ran. Te and the selection rule itself (the family, the
 transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2). Until he fixes them,
 (b)'s figures are reported and rank nothing.
 
@@ -35,7 +35,7 @@ this file (trade-off (f) below).
 | --- | --- |
 | Spec | `../p_lab/spec.json`, sha256 `3c1c7ddbae81f549a9707dc1be5caba3fecf91fcda8b36f5d5298b3ce7dfb5b7`: `six-lean`, 100bb, k10, no pruning, dense layout with the full average, 4 threads, training seed 1 |
 | **The lab R0 without P**: the worker's 64M file (stages at 16M, 32M and 64M; 3,623 s), played with `read=never-all-in` | `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b` |
-| Leaf tables, `lab_n.bps.leaf` (`search leaf --lanes 16 --deals 20000` from the 64M file) | its sha256 is written here before any judged hand |
+| Leaf tables, `lab_n.bps.leaf` (`search leaf --strategy lab_n.bps --tables k10 --deals 20000 --lanes 16 --threads 4`, the 92c2147 binary; the worker, 4 Dec 2026, before the pilot: 294,751,206 bytes, 45,999 leaves, 180 parts, seed 7, peak 861 MB) | `3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d` |
 | `search` binary | built from 92c2147 (PR #186) in the worker's container: `7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89`. It played as f3421cc's on the purified file (`PREREG.md`, Amendment 1, test 3) |
 | Bindings (`pokerscribe_engine`, for `compare.py`) | built from f3421cc: `pokerscribe_engine.abi3.so` `0a1deb89e5ad4cfcf4ea72de1272caec213ce6f06a057ee051f14d706124c9cd` |
 | Tools | `compare.py` and `tools/shards.py` from 92c2147. That `compare.py` predates #180, so each table shard runs as one `--jobs 1` process, at most four at a time |
@@ -92,8 +92,8 @@ Seeds 1,301,533 to 1,301,535 are left unused, as 1,301,508 to 1,301,510 were.
   - a fallback share over 1%;
   - a table where S loses by more than 3 SE at the pilot's size;
   - LBR6's solves a deal outside 10 to 40.
-- **Before the pilot**: the leaf tables are built and their sha256 recorded, and the pilot
-  reports the `past_leaf` share beside the rest.
+- **Before the pilot**: the leaf tables are built and their sha256 recorded (done, under
+  "Files"), and the pilot reports the `past_leaf` share beside the rest.
 
 ## How the judged runs execute
 
