@@ -6,7 +6,8 @@
 //! `search table-match` seats it beside the file (every action legal, the same match on 1 and
 //! 3 threads, its counts in the line; again with the opponent alone choosing on the tables
 //! held in f16), `search lbr6` plays LBR6 against it (its counts added
-//! to the report) and `search table-latency` records a set with it and times it.
+//! to the report) and `search table-latency` records a set with it (and one by calling bots,
+//! never empty) and times it.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -547,7 +548,12 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
     );
 
     // table-latency: a set recorded with the searcher (searching its multiway pots too) and
-    // the file, then the searcher timed on it with two threads and its clock guard on.
+    // the file, and one recorded by three calling bots, then the searcher timed on both with
+    // two threads and its clock guard on. The file is trained by lock-free threads, so it
+    // differs from run to run, and so does the first set: its six deals at 10 big blinds can
+    // all end before the flop, leaving no point (flop, turn and river are recorded). The bots
+    // check every street of every deal: 6 deals x 3 streets x 3 seats, three-way, whatever
+    // the file.
     let named = format!("search6:{file}?iters=40/30/100&multi=average&miters=1024/1024/1024");
     let me = format!("blueprint:{file}");
     let agents = format!("{named},{me},{me}");
@@ -570,6 +576,31 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
     ];
     let (ok, _, err) = search(&record);
     assert!(ok, "{err}");
+    let calls = dir.join("calls.json").display().to_string();
+    let (ok, _, err) = search(&[
+        "table-latency",
+        "record",
+        "--agents",
+        "call,call,call",
+        "--deals",
+        "6",
+        "--seed",
+        "4",
+        "--stack",
+        "10",
+        "--tables",
+        &t,
+        "--out",
+        &calls,
+    ]);
+    assert!(ok, "{err}");
+    let points = |path: &str| {
+        let v: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        v["points"].as_array().unwrap().len() as u64
+    };
+    assert_eq!(points(&calls), 54);
+    let sets = format!("{set},{calls}");
     let report = dir.join("latency.json").display().to_string();
     let (ok, _, err) = search(&[
         "table-latency",
@@ -579,7 +610,7 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
         "--fallback",
         &me,
         "--sets",
-        &set,
+        &sets,
         "--tables",
         &t,
         "--threads",
@@ -594,6 +625,7 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
         serde_json::from_str(&std::fs::read_to_string(&report).unwrap()).unwrap();
     let n = r["groups"]["all"]["n"].as_u64().unwrap();
     assert!(n > 0, "{r}");
+    assert_eq!(n, points(&set) + points(&calls), "{r}");
     let seat = &r["seats"]["search6:table.bps?iters=40/30/100&multi=average&miters=1024/1024/1024"];
     assert_eq!(seat["decisions"].as_u64(), Some(n), "{r}");
     assert!(seat["solves"].as_u64().unwrap() > 0, "{seat}");
