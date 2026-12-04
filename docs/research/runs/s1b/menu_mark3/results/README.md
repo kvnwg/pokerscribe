@@ -109,7 +109,7 @@ pot after calling.
 | --- | --- | --- | ---: | --- | --- |
 | preflop | re-raise of 2 pots | about 6x | 34.5 | re-raise 4x or more: 1.1%, 94% | yes |
 | preflop | re-raise of 1.1 pots | about 3.75 to 3.9x | 25.2 | re-raise 3 to 3.75x: 4.4%, 86% (and 4x or more) | yes |
-| preflop | min re-raise | 2x | 15.9 | re-raise 2 to 2.75x: 2.4%, 90% | yes |
+| preflop | min re-raise | about 1.6 to 1.7x (to 4bb over an open to 2.5bb, 5bb over 3bb) | 15.9 | re-raise under 2x: 3.3%, 98% | yes |
 | preflop | open to 5bb | 5bb | 8.7 | open to 4.5bb or more: 2.3%, 100% | yes |
 | preflop | open to 2bb | 2bb | 3.8 | open to 2bb or less: 8.0%, 100% | yes |
 | preflop | open of 2 pots | 6bb | 0.6 | open to 4.5bb or more | yes, small |
@@ -225,7 +225,8 @@ candidates:
      search on is a variant worth registering.
    - **(b) The preflop candidates on the tree**, (c)(ii) before the flop alone. The lab R0
      trained again at 64M iterations, about 1.5 container-hours, on six-lean plus the
-     candidates above: re-raises of about 2x, 4x and 6x the bet faced, and opens to 2bb and 5bb.
+     candidates above: the min re-raise (about 1.6x the bet faced), re-raises of 1.1 and 2
+     pots (about 3.75 to 3.9x and 6x), and opens to 2bb and 5bb.
      Training on that menu needs a new menu name in `abstract_game` (a small build with tests,
      $0). If the preflop rows fall and the tables don't lose, the sizes are worth (c)'s budget.
    - Flop candidates (13.6) wait for these results. Turn and river min bets (15.2) are (b)'s E.
