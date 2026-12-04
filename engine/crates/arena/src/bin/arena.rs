@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use arena::{bots, run_match, run_match_rows, save_rows, Aivat, Facing, MatchConfig, Stacks};
 
 const USAGE: &str = "\
-arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N]
+arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N] [--first-deal K]
       [--plain] [--no-equity] [--max-runouts N | --exact-equity] [--shared-randomness]
       [--stack-bb N] [--stacks KIND] [--blinds SB/BB] [--ante N] [--rake PCT,CAP[,nfnd]]
       [--threads N] [--out FILE] [--no-aivat | --aivat-facing NAME --aivat-boards N]
@@ -21,6 +21,9 @@ arena --agents A,B[,C...] [--players N | --lineup I,J,...] [--deals N] [--seed N
   --deals N          Deals (default 10000). With duplicate play each is played once per
                      rotation of the lineup.
   --seed N           The match seed (default 1). The same seed gives the same result.
+  --first-deal K     Play deals K to K+N-1 of the seed's match (default 0): a shard of a
+                     longer match, each deal the hand that match plays. The rows carry the
+                     deal's number.
   --plain            No duplicate play: each deal once, the lineup rotating by one seat a deal.
   --no-equity        Score the real chips when players are all in before the river.
   --max-runouts N    Average the all-in equity over at most N boards (default 10000: exact
@@ -98,6 +101,7 @@ fn main() -> ExitCode {
             }
             "--deals" => config.deals = number!(),
             "--seed" => config.seed = number!(),
+            "--first-deal" => config.first_deal = number!(),
             "--plain" => config.duplicate = false,
             "--no-equity" => config.all_in_equity = false,
             "--max-runouts" => config.max_runouts = Some(number!()),

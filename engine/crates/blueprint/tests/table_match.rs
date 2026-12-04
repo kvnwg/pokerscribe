@@ -4,7 +4,8 @@
 //! it has, the same match on 1 and 3 threads, every action legal and explained by AIVAT),
 //! their reports under the line's `other_seats`, the files' `off_tree` left to files; a seat
 //! at another table size or stack, a hook's error and a missing file are refused; and the
-//! command's flags read as `blueprint table-match` read them. The files' own match is
+//! command's flags read as `blueprint table-match` read them. A match in shards
+//! (`--first-deal`) gives the whole match's rows end to end. The files' own match is
 //! `tests/tables.rs` (built tables).
 
 mod common;
@@ -130,6 +131,61 @@ fn other_seats_play_beside_each_other_as_files_do() {
     assert!(run(&files, &files_only).unwrap_err().contains("early"));
 }
 
+/// `--first-deal`: a shard plays the deals the whole match plays there, so the shards' rows
+/// put end to end are the whole match's, byte for byte after each file's header, on any
+/// number of threads. A shard's line and its rows' header say where it starts; the whole
+/// match's read as before.
+#[test]
+fn shards_put_end_to_end_are_the_whole_match() {
+    let bp = Arc::new(table_play(&table_trained(3, 10, 3_000)));
+    let other = Arc::new(table_play(&table_trained(3, 10, 300)));
+    let hook = |name: &str, _: &TableMatch| -> Option<Result<OtherSeat, String>> {
+        match name {
+            "a" => Some(Ok(seat(&bp, "a", spec(3, 10)))),
+            "b" => Some(Ok(seat(&other, "b", spec(3, 10)))),
+            _ => None,
+        }
+    };
+    let dir = std::env::temp_dir().join(format!("table-match-shards-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let play = |first: u64, deals: u64, threads: usize| {
+        let mut m = TableMatch::new(vec!["a".into(), "b".into()]);
+        m.lineup = Some(vec![0, 1, 1]);
+        m.deals = deals;
+        m.seed = 9;
+        m.first_deal = first;
+        m.threads = threads;
+        let path = dir.join(format!("{first}-{deals}.rows"));
+        m.rows = Some(path.clone());
+        let line = run(&m, &hook).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        let newline = bytes.iter().position(|&b| b == b'\n').unwrap();
+        let header: serde_json::Value = serde_json::from_slice(&bytes[..newline]).unwrap();
+        (line, header, bytes[newline + 1..].to_vec())
+    };
+    let (whole, header, body) = play(0, 40, 1);
+    assert!(whole.get("first_deal").is_none());
+    assert!(header["config"].get("first_deal").is_none());
+    let mut joined = Vec::new();
+    let mut hands = 0;
+    for (first, deals, threads) in [(0, 13, 1), (13, 20, 3), (33, 7, 2)] {
+        let (line, header, part) = play(first, deals, threads);
+        if first > 0 {
+            assert_eq!(line["first_deal"], first);
+            assert_eq!(header["config"]["first_deal"], first);
+        }
+        assert_eq!(header["config"]["deals"], deals);
+        for r in line["report"]["results"].as_array().unwrap() {
+            assert_eq!(r["illegal_actions"], 0, "{r}");
+        }
+        hands += line["report"]["hands"].as_u64().unwrap();
+        joined.extend(part);
+    }
+    assert_eq!(joined, body);
+    assert_eq!(hands, whole["report"]["hands"].as_u64().unwrap());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 fn flags(pairs: &[(&str, &str)]) -> HashMap<String, String> {
     pairs
         .iter()
@@ -141,7 +197,10 @@ fn flags(pairs: &[(&str, &str)]) -> HashMap<String, String> {
 fn the_flags_read_as_blueprint_table_match_read_them() {
     let m = from_flags(&flags(&[("strategies", "a.bps,b.bps?read=never-all-in,")])).unwrap();
     assert_eq!(m.strategies, ["a.bps", "b.bps?read=never-all-in"]);
-    assert_eq!((m.deals, m.seed, m.threads), (10_000, 1, 0));
+    assert_eq!(
+        (m.deals, m.seed, m.threads, m.first_deal),
+        (10_000, 1, 0, 0)
+    );
     assert_eq!(m.load, Load::Read);
     assert!(m.aivat && !m.shared_randomness && !m.any_rake && !m.any_ante);
     assert_eq!(
@@ -154,6 +213,7 @@ fn the_flags_read_as_blueprint_table_match_read_them() {
         ("tables", "/t"),
         ("deals", "20_000"),
         ("seed", "7"),
+        ("first-deal", "640"),
         ("map", "on"),
         ("lineup", "1,0,0"),
         ("threads", "3"),
@@ -167,7 +227,10 @@ fn the_flags_read_as_blueprint_table_match_read_them() {
     ]))
     .unwrap();
     assert_eq!(m.tables, Some(PathBuf::from("/t")));
-    assert_eq!((m.deals, m.seed, m.threads), (20_000, 7, 3));
+    assert_eq!(
+        (m.deals, m.seed, m.threads, m.first_deal),
+        (20_000, 7, 3, 640)
+    );
     assert_eq!(m.load, Load::Map);
     assert_eq!(m.lineup, Some(vec![1, 0, 0]));
     assert!(!m.aivat && m.shared_randomness && m.any_rake && m.any_ante);
@@ -178,6 +241,7 @@ fn the_flags_read_as_blueprint_table_match_read_them() {
     assert_eq!(refused(&[]), "--strategies is required");
     let s = ("strategies", "a,b");
     assert!(refused(&[s, ("deals", "many")]).contains("--deals"));
+    assert!(refused(&[s, ("first-deal", "-1")]).contains("--first-deal"));
     assert!(refused(&[s, ("map", "yes")]).contains("--map: on or off"));
     assert!(refused(&[s, ("lineup", "1,x")]).contains("--lineup"));
     assert!(refused(&[s, ("any-rake", "2")]).contains("--any-rake: 0 or 1"));
