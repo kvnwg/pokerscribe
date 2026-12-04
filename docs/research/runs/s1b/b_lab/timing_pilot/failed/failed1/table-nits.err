@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/user/pokerscribe/tools/compare.py", line 457, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/pokerscribe/tools/compare.py", line 369, in main
+    base, other = sim.parse_variant(a.base), sim.parse_variant(a.other)
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/user/pokerscribe/tools/simulate.py", line 540, in parse_variant
+    return json.loads(text)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
