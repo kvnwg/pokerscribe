@@ -7397,6 +7397,28 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
 - **Approved** (manager, 3 Dec 2026) under Kevin's small-run rule: cap $4.80, launched from
   main on Kevin's Mac with `runs/s1b/br6_mark3/LAUNCH.md` once #167 merges.
 
+## S1b: BR6 on R0's purification, done: P credibly more exploitable (4 Dec 2026)
+
+Run on Kevin's Mac by `runs/s1b/br6_mark3/LAUNCH.md` and finished at 01:09 UTC. The results are
+in `runs/s1b/br6_mark3/results/README.md`; the 30 artifacts stay on the Mac. The purified file's
+sha256 is R0's (a78da712...6b3f3).
+- **Result**: BR6 against Mark 3 was +4.67 ± 0.48 (run) and +5.29 ± 0.48 (repeat). Against Mark 3
+  purified it was +259.94 ± 0.89 and +258.10 ± 0.89. **Purified minus Mark 3, pooled: +254.04
+  ± 1.23 bb/100, z +206**, with run against repeat at z +1.72.
+- **Flags**: BR6 rises with P, yes. Credibly more exploitable (K5 at R0's scale), yes.
+- **Reading**: K5 fails, so P is REFER under `runs/s1b/AMENDMENT.md` section 6: not permanent,
+  and Kevin decides. The manager recommends dropping P from S1b's default, keeping N, with P a
+  measured option only. Until Kevin answers, nothing paid that matters only if P stays is
+  spent. Candidate (b)'s judged runs, which are on the purified lab file, are held.
+- **The lab P check's finished exploiter steps** (raw; it is read at its end) agree at lab scale:
+  BR6 +3.8 ± 1.2 against B and +352.1 ± 2.2 against P, and LBR6 fcpa6 up about 30 bb/100 with P.
+- **What dropping P would change** is in the results file:
+  - the anchor becomes Mark 3 + N, and must match the candidate on P;
+  - Te stays;
+  - P's leave-one-out and K5 to K7 aren't run;
+  - the lab R0 becomes the unpurified lab file with N, and (b) is pre-registered again.
+- **Cost**: about $3.32 (cap $4.80). The manager's tally is $5.52 of the $100 since 2 Dec.
+
 ## S1b: Mark 3's menu error, a brief for Kevin's Mac (3 Dec 2026)
 
 - **Brief**: `runs/s1b/menu_mark3/MAC.md`, $0, not run yet. S0's method and reading
@@ -7962,6 +7984,26 @@ S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at
   itself. Against B0 and at the tables, f and m are unmeasured. The split by street stays on the
   Mac.
 
+## Phase 8b: leaf tables by start state, how much they differ (4 Dec 2026)
+
+$0, on the lab R0 for S1b.0 (`runs/phase8b/leaf_starts/`: `PLAN.md` with its read rule pushed
+before the data, `RESULTS.md`).
+
+- **Why**: Phase 8b's 21.8 GB for the two-player leaf tables counts distinct start states
+  (8,510), but the build on main makes one table per node of the table tree. That is 45,999
+  nodes on Mark 3's tree, 117.8 GB at k200. Option D would share one table among the nodes
+  that reach the same start state.
+- **What was measured**: for each node, M = the mean over cells and lanes of |its table minus
+  its group's reach-weighted mean table|, in shares of the pot (`search` example
+  `leaf_spread`).
+- **Result**: 3,217 groups; every group's nodes share one subtree.
+  - Reach-weighted over all nodes: mean M 0.0124, 90th percentile 0.0553.
+  - Over nodes in groups of two or more: mean 0.0223, 90th percentile 0.0941.
+  - Equal weights: mean 0.0876.
+- **Read rule outcome: "Differ"** (mean over 0.01 or 90th percentile over 0.02). D is not
+  recommended.
+- The play cost of the difference is unmeasured (safeguard 1: over 2 bb/100).
+
 ## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
@@ -7992,8 +8034,10 @@ reading `read.py`. C's pilot has run (below); nothing judged has.
 - **Amendment 1**: the pilot stopped on two "all in 100bb deep preflop" flags at mixed, which
   were S's own play. The manager accepted the pilot. The flag now stops a run only where V's and
   S's flags differ.
-- **Held**: C's judged runs wait for Kevin's decision on purification (the lab R0 is the purified
-  file). B's pilot is running.
+- **Moved to the unpurified file**: Kevin took purification off S1b's default (#190). The lab
+  R0 becomes the unpurified 64M lab file with N. Both pilots are repeated on it before any judged
+  hand, with sd_V and the sizes recomputed. C's and B's pilots here, on the purified file, stay
+  pilots.
 
 ## Research notes (paraphrased, with sources)
 

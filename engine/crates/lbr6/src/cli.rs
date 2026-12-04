@@ -32,7 +32,7 @@ fn opponent_or(
 
 pub const USAGE: &str = "\
 lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--deals N]
-     [--seed N] [--threads N] [--stack-bb N] [--a6 on|off] [--max-runouts N]
+     [--first-deal K] [--seed N] [--threads N] [--stack-bb N] [--a6 on|off] [--max-runouts N]
      [--preflop-boards N] [--flop-boards N] [--rake PCT,CAP[,nfnd]] [--load read|map]
      [--tables DIR] [--block N] [--out FILE] [--deal-rows FILE]
 
@@ -55,6 +55,9 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
                      Default: the first opponent's.
   --players N        Table size, 2 to 6 (default 6).
   --deals N          Deals (default 1000), each played once from every seat.
+  --first-deal K     Play deals K to K+N-1 of the seed's match (default 0): a shard of a
+                     longer run, each deal the hand the whole run plays. The deal rows
+                     carry the deal's number.
   --seed N           Match seed (default 1).
   --threads N        Worker threads (default: every core).
   --stack-bb N       Starting stacks in big blinds (default 100; blinds 50/100).
@@ -83,6 +86,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let mut play: Option<String> = None;
     let mut players = 6usize;
     let mut deals = 1000u64;
+    let mut first_deal = 0u64;
     let mut seed = 1u64;
     let mut threads = 0usize;
     let mut stack_bb = 100u32;
@@ -120,6 +124,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
             "--play" => play = Some(value),
             "--players" => players = number!(usize),
             "--deals" => deals = number!(u64),
+            "--first-deal" => first_deal = number!(u64),
             "--seed" => seed = number!(u64),
             "--threads" => threads = number!(usize),
             "--stack-bb" => stack_bb = number!(u32),
@@ -194,7 +199,9 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
         opponents.iter().map(|o| o.strategy.clone()).collect(),
         play_strategy,
     );
-    let mut arena_config = MatchConfig::new(&vec![0; players], deals, seed).with_block(block);
+    let mut arena_config = MatchConfig::new(&vec![0; players], deals, seed)
+        .with_block(block)
+        .with_first_deal(first_deal);
     arena_config.stack = stack_bb * arena_config.big_blind;
     arena_config.threads = threads;
     arena_config.max_runouts = max_runouts;
@@ -225,8 +232,13 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
         let mut text = String::from("deal,hands,actual,all_in_equity,a6,averaged\n");
         for (k, d) in per_deal.iter().enumerate() {
             text += &format!(
-                "{k},{},{},{},{},{}\n",
-                d.hands, d.actual, d.plain, d.a6, d.averaged
+                "{},{},{},{},{},{}\n",
+                first_deal + k as u64,
+                d.hands,
+                d.actual,
+                d.plain,
+                d.a6,
+                d.averaged
             );
         }
         if let Err(e) = std::fs::write(&path, text) {
