@@ -7476,10 +7476,20 @@ the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
     (6976/33984/4096).
   - The binaries are from d2afa1b and f3421cc (PR #177).
   - N_E is 12,000 deals (4.8 s and 20.7 solves a deal in the worker's timing run).
-- **Open before any judged hand**: N_T and N_A, from the timing pilot by the rule.
+- **Sizes from the timing pilot** (4 Dec 2026, the S4/S5 worker, $0, never pooled; committed
+  before any judged hand):
+  - N_T is 10,800 hands a table (11.7 container-hours at 15.56 core-seconds for a hand at all
+    seven tables). The projected SE is 1.13 bb/100, MDE 3.78.
+  - N_A is 12,950 deals (3.0 container-hours). The projected SE is 1.04, MDE 3.47.
+  - N_E stays 12,000 although LBR6 against S runs slower than first timed (5.0 to 6.5
+    container-hours). The projected SE_E is 6.5 to 9.5, MDE 22 to 32.
+  - Nothing systematic: no illegal action or fallback, the lowest table z -0.43, 22.75 solves a
+    deal.
+  - `compare.py --jobs N` hangs with `search6` (fork, then rayon), so the tables run one process
+    each until the worker's fix merges. The hands are the same either way.
 - **Kevin's**: the selection rule (family, transfer factor, cost) and Te. Until he fixes them,
   the figures are reported and rank nothing.
-- Nothing has run.
+- Nothing judged has run.
 - **The census** for (b)'s cost (4.5): `search census` is built (`engine/crates/search/README.md`,
   "The census"). It plays one file in every seat and counts f, m and the decisions a hand by
   round and players in. On the lab R0 at $0 (200,000 deals, seed 1,301,522, 4.1 s):
@@ -7930,6 +7940,27 @@ not run, for the reason above. Never the held-out tables or LBR6-wide-H.
 
 **Order and cost.** The k5 tables (under 0.1 container-hours), M5 (4 to 5.7, by M's rate), the
 runs in the order above (about 1). About 6.5 in all.
+
+## S1b.0: Mark 3's census in (b)'s cost model (4 Dec 2026)
+
+S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at $0 (main at
+0a623f81): Mark 3 with `read=never-all-in` in all six seats, k200, 200,000 deals on seed
+1,301,521, 4 threads, 8.2 s.
+- **Result**: f 0.1870, m 0.1281, 0.2727 multiway postflop decisions a hand, about 1.9 for each
+  multiway postflop hand a seat plays. These are under 4.5's low guesses (f 0.20, m 0.2), and
+  above the lab R0's (f 0.166, m 0.118).
+- **Into ROADMAP 4.5's cost model** in place of the guessed f and m. c2 and cm stay estimates.
+  - Core-seconds a deal at the 5 s budget fall from 18, 100 and 320 to about 15, 40 and 79.
+  - Search on the S1b blueprint falls from $55 to $490 (central $180) to $45 to $155 (central
+    $85).
+  - (b)'s gate at 5 bb/100 falls from $230 to about $100 central, leaf tables and bench
+    included.
+  - The new items' envelope falls from about $930 to about $830.
+  Every figure derived from the model is updated (2.10, 3.1's cost table, 4.2's (b) row, 4.5,
+  T4, question 29, the budget table).
+- **Caveats**: the census plays Mark 3 without R0's purification (P), and only Mark 3 against
+  itself. Against B0 and at the tables, f and m are unmeasured. The split by street stays on the
+  Mac.
 
 ## Phase 8b: leaf tables by start state, how much they differ (4 Dec 2026)
 

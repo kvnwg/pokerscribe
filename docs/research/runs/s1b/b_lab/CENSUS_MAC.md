@@ -7,6 +7,20 @@ players in. The cost model's f (in at the flop), m (of those, three or more) and
 decisions a hand are guesses today (4.5: low 0.20, 0.2; central 0.25, 0.3; high 0.30, 0.4).
 This replaces them with Mark 3's own figures. $0: nothing rented. Minutes on the Mac.
 
+## Result (4 Dec 2026)
+
+Run on Kevin's Mac at about 00:25 UTC by this brief exactly (main at 0a623f81, 4 threads), it
+printed `N DONE` in 8.2 s:
+
+| | Mark 3 (N) | The lab R0 (stand-in) |
+| --- | ---: | ---: |
+| f, the share of seat-hands in at the flop | 0.1870 | 0.1655 |
+| m, the share of those with three or more players | 0.1281 | 0.1181 |
+| Multiway postflop decisions a hand | 0.2727 | 0.2339 |
+
+Both sit under 4.5's low case (f 0.20, m 0.2). ROADMAP 4.5's cost model now uses Mark 3's f and
+m. The split by street is in `~/mark3-census/n.json` on the Mac, not in the repository.
+
 ## What runs
 
 `search census` (`engine/crates/search/README.md`, "The census"): one table file in every seat,
