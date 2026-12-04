@@ -49,7 +49,17 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   3 h are pre-authorized within the $100; short plan; dry run only for new or changed
   pipelines; report result and cost after; no subdividing.
 - **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
-  $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80). Total $5.52; left $94.48.
+  $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80), menu and bucket job on Mark 3 $2.56 (4 Dec).
+  Total $8.08; left $91.92. Bucket storage about $2.65/month, outside these figures.
+- **Menu and bucket job on Mark 3 (4 Dec, done, $2.56):** 300 spots (t2, r3, r2 100 each),
+  complete, Mark 3 sha matches, 712 artifacts on Kevin's Mac (`~/s1b-menu/results`, sha256.txt),
+  machine deleted, only the bucket left. Menu error 0.121 +- 0.027 bb/100; bucket error
+  0.259 +- 0.064 bb/100, under the fixed bar of 1, so (d)(ii) is not built. Both measure turn and
+  river only. LBR6-wide-T against Mark 3 +320.3 +- 17.5 bb/100 (2,000 deals). Write-up: the S1b
+  worker. Tool bug found: `artifacts --download` re-fetches every .jsonl (not only stages.jsonl)
+  and starts gcloud once a file; `gcloud storage cp --no-clobber` on the prefix took seconds.
+- **Usage mode (Kevin, 4 Dec, "sure"):** workers report once when done and otherwise stay quiet;
+  manager check-ins every 12 h; the no-pruning bank worker paused until Tuesday's reset.
 - **BR6 on Mark 3 (4 Dec, done 01:09 UTC):** purified minus Mark 3 +254.04 +- 1.23 bb/100
   (z +206), BR6 against Mark 3 about +5. K5 fails: P is REFER (not permanent). Taken to Kevin
   with the recommendation to drop P from S1b's default; S1b worker writing the entry (#188).
