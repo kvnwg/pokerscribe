@@ -252,8 +252,9 @@ it.
    So E against S on the new binary pairs deal for deal with E against R on f3421cc's.
 
 **What the judged runs use from here:**
-- **The `search` binary** built from 92c2147 in the worker's container, sha256 beginning
-  `7c2042ac9896822b` (the full hash goes in the run's logs). Its play is f3421cc's (test 3).
+- **The `search` binary** built from 92c2147 in the worker's container, sha256
+  `7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89` (rebuilt from a clean
+  checkout to the same file, and logged at the driver's start). Its play is f3421cc's (test 3).
 - **`compare.py` and `tools/shards.py`** from 92c2147, and the bindings fixed above (0a1deb89...).
   92c2147's `compare.py` predates #180's spawn fix, so each table shard runs as one `--jobs 1`
   process, at most four at a time.
