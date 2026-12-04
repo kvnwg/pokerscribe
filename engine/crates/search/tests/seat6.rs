@@ -9,7 +9,11 @@
 //! to the report) and `search table-latency` records a set with it (and one by calling bots,
 //! never empty) and times it. `search lbr6` also plays the table preflop search by name,
 //! `pfsearch:FILE` (refused without its preflop leaf tables; the same deals on 1 and 3
-//! threads; its counts added to the report).
+//! threads; its counts added to the report). And with `preflop=two` (S1b's S_pf): refused
+//! without its preflop leaf tables; seated in `search table-match` beside the file it plays
+//! legally and repeats on any number of threads, and never searches before the flop there
+//! (the file's actions are all on the menu); `search lbr6` with LBR6-wide-T's bets off the
+//! menu makes it search, the same deals on 1 and 3 threads, its preflop counts in the report.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -27,6 +31,7 @@ use search::leaf::LeafValues;
 use search::seat6::{latency_seat, lbr6_opponent, table_seat, Named, PREFIX};
 use search::six::{MultiPlay, MultiSix, Multiway, SixSettings};
 use search::solve::LeafChoice;
+use search::table_preflop::TablePreflopSettings;
 
 fn parse(rest: &str) -> Named {
     Named::parse(rest).unwrap_or_else(|e| panic!("{rest}: {e}"))
@@ -270,6 +275,35 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
     }
     assert!(on("mwork=0/none/none").contains("flop/turn/river"));
     assert!(on("miters=1/2/3&miters=1/2/3").contains("twice"));
+}
+
+#[test]
+fn the_preflop_search_is_off_unless_named() {
+    assert_eq!(parse("f.bps").preflop, None);
+    assert_eq!(parse("f.bps?preflop=off").preflop, None);
+    assert_eq!(parse("f.bps?preflop=off").label(), "search6:f.bps");
+    let n = parse("f.bps?preflop=two");
+    assert_eq!(n.preflop, Some(TablePreflopSettings::default()));
+    assert_eq!(n.label(), "search6:f.bps?preflop=two");
+    // It changes nothing else, and comes last in the label.
+    let with = parse("/m/r0.bps?preflop=two&multi=average&read=never-all-in&iters=40/30/100");
+    let without = parse("/m/r0.bps?multi=average&read=never-all-in&iters=40/30/100");
+    assert_eq!(with.settings.multiway, without.settings.multiway);
+    assert_eq!(with.read, without.read);
+    assert_eq!(
+        format!("{:?}", with.settings.two),
+        format!("{:?}", without.settings.two)
+    );
+    assert_eq!(
+        with.label(),
+        "search6:r0.bps?read=never-all-in&iters=40/30/100&multi=average&preflop=two"
+    );
+    assert!(refused("f.bps?preflop=three").contains("preflop=three: off or two"));
+    assert!(refused("f.bps?preflop=two&preflop=off").contains("twice"));
+    assert!(refused("f.bps?bogus=1").contains("multi, preflop, miters"));
+    // Opened, the turn's leaf tables are looked for first.
+    let missing = lbr6_opponent("search6:/nonexistent/m.bps?preflop=two", None, Load::Read);
+    assert!(missing.unwrap().err().unwrap().contains("no leaf tables"));
 }
 
 #[test]
@@ -778,6 +812,187 @@ fn search_lbr6_plays_the_table_preflop_search_by_name() {
     // threads reach one at once).
     let c3 = &three["pfsearch"][named.as_str()];
     for k in ["preflop", "off_menu", "two", "searched", "fallback"] {
+        assert_eq!(c[k], c3[k], "{k}: {c} against {c3}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn search_table_match_and_lbr6_play_search6_with_the_preflop_search_by_name() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-six-pf-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let strategy = small_table_blueprint(&tables, &dir);
+    let file = strategy.display().to_string();
+    let t = tables.display().to_string();
+    let search = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_search"))
+            .args(args)
+            .output()
+            .unwrap();
+        let text = String::from_utf8(out.stdout).unwrap();
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        (out.status.success(), text, err)
+    };
+    // Its turn leaf tables (16 lanes), next to the file.
+    let (ok, _, err) = search(&[
+        "leaf",
+        "--strategy",
+        &file,
+        "--tables",
+        &t,
+        "--deals",
+        "4000",
+        "--lanes",
+        "16",
+        "--threads",
+        "2",
+    ]);
+    assert!(ok, "{err}");
+    let name = format!("search6:{file}?read=never-all-in&iters=40/30/100&preflop=two");
+    let label = "search6:table.bps?read=never-all-in&iters=40/30/100&preflop=two";
+    let strategies = format!("{name},{file}");
+    let table_match = |threads: &str| {
+        search(&[
+            "table-match",
+            "--strategies",
+            &strategies,
+            "--tables",
+            &t,
+            "--deals",
+            "40",
+            "--seed",
+            "3",
+            "--threads",
+            threads,
+            "--lineup",
+            "0,1,1",
+        ])
+    };
+
+    // Without its preflop leaf tables it is refused, naming them.
+    let (ok, _, err) = table_match("1");
+    assert!(!ok && err.contains("preflop leaf tables"), "{err}");
+    let (ok, _, err) = search(&[
+        "leaf",
+        "--strategy",
+        &file,
+        "--tables",
+        &t,
+        "--start",
+        "flop",
+        "--deals",
+        "4000",
+        "--threads",
+        "2",
+    ]);
+    assert!(ok, "{err}");
+
+    // table-match beside the file: legal, the same on 1 and 3 threads, its name in the line.
+    // The file plays its menu, so no action before the flop is off it and the preflop
+    // search never searches: every preflop decision counted, none of a pot of two after an
+    // action off the menu.
+    let line = |threads: &str| {
+        let (ok, text, err) = table_match(threads);
+        assert!(ok, "{err}");
+        serde_json::from_str::<serde_json::Value>(text.trim()).unwrap()
+    };
+    let (one, three) = (line("1"), line("3"));
+    assert_eq!(one["report"]["results"], three["report"]["results"]);
+    let results = one["report"]["results"].as_array().unwrap();
+    assert_eq!(results[0]["agent"], format!("0:{label}"));
+    for r in results {
+        assert_eq!(r["illegal_actions"], 0, "{r}");
+    }
+    let other = &one["other_seats"][0];
+    assert_eq!(other["name"], serde_json::json!(name));
+    let n = |c: &serde_json::Value, k: &str| c[k].as_u64().unwrap_or_else(|| panic!("{k}: {c}"));
+    assert!(n(other, "preflop_decisions") > 0, "{other}");
+    assert!(
+        n(other, "decisions") > n(other, "preflop_decisions"),
+        "{other}"
+    );
+    assert!(n(other, "searched") > 0, "{other}");
+    for k in [
+        "preflop_off_menu",
+        "preflop_two",
+        "preflop_searched",
+        "preflop_solves",
+    ] {
+        assert_eq!(n(other, k), 0, "{k}: {other}");
+    }
+    assert_eq!(one["other_seats"], three["other_seats"]);
+
+    // LBR6-wide-T against it at both other seats: its bets off the menu make it search before
+    // the flop; the same deals on 1 thread and on 3, its counts under its label.
+    let lbr6 = |threads: &str, tag: &str| {
+        let (out, rows) = (
+            dir.join(format!("{tag}.json")),
+            dir.join(format!("{tag}.csv")),
+        );
+        let (ok, _, err) = search(&[
+            "lbr6",
+            "--against",
+            &name,
+            "--settings",
+            "wide-t",
+            "--players",
+            "3",
+            "--stack-bb",
+            "10",
+            "--deals",
+            "20",
+            "--seed",
+            "5",
+            "--tables",
+            &t,
+            "--threads",
+            threads,
+            "--max-runouts",
+            "200",
+            "--preflop-boards",
+            "20",
+            "--out",
+            out.to_str().unwrap(),
+            "--deal-rows",
+            rows.to_str().unwrap(),
+        ]);
+        assert!(ok, "{err}");
+        let report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        (report, std::fs::read_to_string(&rows).unwrap())
+    };
+    let (r1, rows1) = lbr6("1", "one");
+    let (r3, rows3) = lbr6("3", "three");
+    assert_eq!(rows1, rows3);
+    let c = &r1["search6"][label];
+    println!("{c}");
+    assert!(n(c, "preflop_decisions") >= n(c, "preflop_off_menu"), "{c}");
+    assert!(n(c, "preflop_off_menu") >= n(c, "preflop_two"), "{c}");
+    assert_eq!(
+        n(c, "preflop_searched") + n(c, "preflop_fallback"),
+        n(c, "preflop_two"),
+        "{c}"
+    );
+    assert!(
+        n(c, "preflop_searched") > 0 && n(c, "preflop_solves") > 0,
+        "{c}"
+    );
+    let c3 = &r3["search6"][label];
+    for k in [
+        "decisions",
+        "preflop_decisions",
+        "preflop_off_menu",
+        "preflop_two",
+        "preflop_searched",
+        "preflop_fallback",
+    ] {
         assert_eq!(c[k], c3[k], "{k}: {c} against {c3}");
     }
     std::fs::remove_dir_all(&dir).unwrap();

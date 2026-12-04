@@ -31,7 +31,8 @@
 //! `table-match` and `lbr6` are `blueprint table-match` and the `lbr6` binary, with the same
 //! flags, report and line (`blueprint::table_match`, `lbr6::cli`), where an agent may also be
 //! Mark 4's six-max searcher, `search6:FILE[?OPTIONS]` (`search::seat6`: `tables=`, `leaf=`,
-//! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`). In `table-match` it plays beside
+//! `read=`, `map=`, `iters=F/T/R`, `work=F/T/R`, `min=`, and the others there, `preflop=two` the
+//! table's preflop search before the flop). In `table-match` it plays beside
 //! table strategy files and its counts are in the line's `other_seats`; in `lbr6` it is an
 //! opponent (`--against`) or LBR6's own play before the flop (`--play`). After `lbr6`, each
 //! `search6:` opponent's counts (`search::seat6::report`: its decisions, solves and

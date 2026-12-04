@@ -238,9 +238,11 @@ pub(crate) fn pfsearch(
 /// file's two-player turn starts (`<file>.leaf`, `search leaf --strategy <file> --lanes 16`,
 /// or `leaf=<file>`). The options are `search::seat6`'s, in any order: `tables=<dir>`,
 /// `leaf=<file>`, `read=<rules>` (R0 is `read=never-all-in`), `map=1`, `iters=F/T/R`,
-/// `work=F/T/R`, `min=N`. A heads-up file is refused. Played through [`strategy_agent`], as
-/// the search agent is. `None` for any other name; an error when the name can't be read or
-/// the file, its tables or its leaf tables can't be loaded.
+/// `work=F/T/R`, `min=N` and the others there (`preflop=two`: the table's preflop search of pots
+/// of two before the flop, its leaf tables `<file>.pfleaf`). A heads-up file is refused.
+/// Played through [`strategy_agent`], as the search agent is. `None` for any other name; an
+/// error when the name can't be read or the file, its tables or its leaf tables can't be
+/// loaded.
 pub fn search6_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     let rest = name.strip_prefix(search::seat6::PREFIX)?;
     Some(search6(name, rest).and_then(|(agent, trained)| {

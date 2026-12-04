@@ -100,7 +100,8 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
 /// all, pre, post, one or hupost; each file with its own "?tables=" and "&read="), or
 /// "search6:<file>[?options]", Mark 4's six-max searcher on a table strategy file (Phase 8b;
 /// its leaf tables "<file>.leaf" must be there; the options as in run_match: tables=, leaf=,
-/// read=, map=, iters=F/T/R, work=F/T/R, min=, in any order). A search6 strategy solves a
+/// read=, map=, iters=F/T/R, work=F/T/R, min=, preflop=two and the others of search::seat6, in
+/// any order; preflop=two needs "<file>.pfleaf"). A search6 strategy solves a
 /// pot of two's streets as it asks them: seconds a decision after the flop. Or
 /// "pfsearch:<file>[?tables=<dir>][&read=<rules>][&map=1]", a table strategy file with the
 /// preflop search of pots of two on (search::table_preflop, its default settings; its
