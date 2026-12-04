@@ -31,6 +31,10 @@ pub struct TableMatch {
     pub tables: Option<PathBuf>,
     pub deals: u64,
     pub seed: u64,
+    /// `--first-deal`: play deals `first_deal` to `first_deal + deals - 1` of the seed's match,
+    /// a shard of a longer run (`arena::MatchConfig::first_deal`; `--rows` carries each
+    /// hand's deal number).
+    pub first_deal: u64,
     /// `--map`: read the strategy files or map them.
     pub load: Load,
     /// `--lineup`: the agent at each place (default: the second at one place, the first at
@@ -58,6 +62,7 @@ impl TableMatch {
             tables: None,
             deals: 10_000,
             seed: 1,
+            first_deal: 0,
             load: Load::Read,
             lineup: None,
             threads: 0,
@@ -103,7 +108,8 @@ pub fn files_only(_: &str, _: &TableMatch) -> Option<Result<OtherSeat, String>> 
 /// second's result is the one to read. A file written `FILE?read=RULES` plays with those read
 /// rules (`ReadRules`, ROADMAP 4.1 item 2; loaded apart from the same file without them).
 /// `--aivat off` leaves AIVAT out; `--map on` maps the files; `--tables DIR`, `--threads`,
-/// `--shared-randomness on`, `--rows FILE`, `--out FILE`, `--any-rake 1`, `--any-ante 1`.
+/// `--shared-randomness on`, `--rows FILE`, `--out FILE`, `--any-rake 1`, `--any-ante 1`,
+/// `--first-deal K` (a shard: deals K to K + `--deals` - 1 of the seed's match).
 pub fn command(flags: &[String], other: SeatHook<'_>) -> Result<(), String> {
     let opts = parse_flags(flags)?;
     let m = from_flags(&opts)?;
@@ -171,6 +177,7 @@ pub fn from_flags(opts: &HashMap<String, String>) -> Result<TableMatch, String> 
     m.tables = get("tables").map(PathBuf::from);
     m.deals = num(get("deals"), "deals", 10_000)?;
     m.seed = num(get("seed"), "seed", 1)?;
+    m.first_deal = num(get("first-deal"), "first-deal", 0)?;
     m.load = if on_off("map", false)? {
         Load::Map
     } else {
@@ -349,7 +356,8 @@ pub fn run(m: &TableMatch, other: SeatHook<'_>) -> Result<serde_json::Value, Str
             agents.len()
         ));
     }
-    let mut config = arena::MatchConfig::new(&lineup, m.deals, m.seed);
+    let mut config =
+        arena::MatchConfig::new(&lineup, m.deals, m.seed).with_first_deal(m.first_deal);
     config.stack = first
         .stack_bb
         .checked_mul(config.big_blind)
@@ -392,6 +400,10 @@ pub fn run(m: &TableMatch, other: SeatHook<'_>) -> Result<serde_json::Value, Str
         "peak_resident_bytes": peak_resident_bytes(),
         "report": report,
     });
+    // A shard says where it starts; a whole match's line is as before.
+    if m.first_deal > 0 {
+        line["first_deal"] = json!(m.first_deal);
+    }
     // Each file and rule set opened (one entry however many seats play it): the decisions it
     // answered and the share of them off the abstract tree (safeguard 2's free checks report
     // it). AIVAT's questions to the agents count too, so read it as a share.

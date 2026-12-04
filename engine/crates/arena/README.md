@@ -61,6 +61,7 @@ at about 2,900,000 hands a second here).
 | `--lineup I,J,...` | The agent (0 for the first) at each place of the table, for any other mix. | |
 | `--deals N` | Deals. With duplicate play each is played once per rotation of the lineup. | 10000 |
 | `--seed N` | The match seed. | 1 |
+| `--first-deal K` | Play deals K to K + `--deals` - 1 of the seed's match: a shard of a longer match (see Rows). | 0 |
 | `--plain` | No duplicate play: each deal once, the lineup moving one seat a deal. | duplicate |
 | `--no-equity` | Score the real chips when players are all in before the river. | equity |
 | `--max-runouts N` | Average the all-in equity over at most N boards. | 10000 |
@@ -501,6 +502,13 @@ them: one line of JSON (the caller's header plus `fields` and `rows`), then the 
 little-endian f64, row by row. `arena --rows`, `blueprint table-match --rows` and the
 `six_max_lab` example save them; `tools/variance.py` reads them (every estimator's SE, the
 checks; `docs/research/runs/variance/README.md`).
+
+A long match can be played in shards (`MatchConfig::first_deal`, `--first-deal K` in `arena`,
+`blueprint table-match` and `search table-match`): deals K to K + N - 1 of the same seed, each
+the hand the whole match plays there. The shards' rows put end to end are the whole match's,
+row for row (`tests/shards.rs`), and a rows header's config says where its shard starts.
+`tools/shards.py arena` checks that the shards hold every deal once and recomputes the report's
+figures from their rows (the same block-by-block sums, so they agree to the last bits).
 
 ## Latency
 

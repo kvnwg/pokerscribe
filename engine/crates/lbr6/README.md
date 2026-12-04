@@ -121,6 +121,13 @@ all in), in chips: where LBR6-wide's extra sizes find what fcpa doesn't (ROADMAP
 error, `bank::menu`).
 `--deal-rows` saves every deal's figures as CSV.
 
+A long run can be played in shards: `--first-deal K --deals N` plays deals K to K + N - 1 of the
+seed's run, each the deal the whole run plays there, and its deal rows carry the deals' own
+numbers, so the shards' rows put end to end are the whole run's (`tests/arena.rs`). The report
+says where a shard starts (`first_deal`, left out at 0). `tools/shards.py lbr6` checks the
+shards hold every deal once and recomputes the report's figures from their rows (with
+`--minus`, another arm's on the same deals, deal by deal).
+
 ## Tests
 
 | Test | What it checks |

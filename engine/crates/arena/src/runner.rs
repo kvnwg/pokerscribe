@@ -32,6 +32,11 @@
 //! are merged in order, so the result is the same to the last bit on 1 thread or 64. A thread
 //! plays one block at a time, so a match keeps at most `deals / block` threads busy.
 //!
+//! A match can be played in shards ([`MatchConfig::first_deal`]): deals `first_deal` to
+//! `first_deal + deals - 1` of the same seed. Every hand is the one the whole match plays,
+//! so the shards' rows ([`run_match_rows`]) put end to end are the whole match's, row for
+//! row; the shards' sums differ from the whole match's only in the last bits.
+//!
 //! # Rake and stacks (Phase 10)
 //!
 //! With [`MatchConfig::rake`] the house takes its chips from every hand as nlhe's raked
@@ -56,8 +61,7 @@ use crate::luck::{ActualChips, AllInEquity, HandRecord, Scorer};
 use crate::mix;
 use crate::player::{Agent, Player};
 use crate::report::{
-    position_name, AgentResult, AivatResult, MatchReport, RakeReport, SeatResult, Timing,
-    FORMAT,
+    position_name, AgentResult, AivatResult, MatchReport, RakeReport, SeatResult, Timing, FORMAT,
 };
 
 /// The default of [`MatchConfig::max_runouts`]. On the test bots it gives the same
@@ -73,6 +77,10 @@ fn default_block() -> u64 {
 
 fn is_default_block(block: &u64) -> bool {
     *block == DEFAULT_BLOCK
+}
+
+fn is_zero(x: &u64) -> bool {
+    *x == 0
 }
 
 /// Each seat's starting stack (Phase 10, D1). The button is seat 0, so a seat is a
@@ -152,6 +160,11 @@ pub struct MatchConfig {
     /// How many deals. With duplicate play each is played several times.
     pub deals: u64,
     pub seed: u64,
+    /// The first deal played (module docs, Seeds): a shard of a longer match plays deals
+    /// `first_deal` to `first_deal + deals - 1`, each the hand that match plays. 0 unless
+    /// set, and then left out of the JSON.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub first_deal: u64,
     /// Replay every deal with the lineup rotated through every seat.
     pub duplicate: bool,
     /// Score the equity when players are all in before the river.
@@ -203,6 +216,7 @@ impl MatchConfig {
             ante: 0,
             deals,
             seed,
+            first_deal: 0,
             duplicate: true,
             all_in_equity: true,
             max_runouts: Some(DEFAULT_MAX_RUNOUTS),
@@ -218,6 +232,12 @@ impl MatchConfig {
     /// The same match played `block` deals at a time on a thread ([`MatchConfig::block`]).
     pub fn with_block(mut self, block: u64) -> MatchConfig {
         self.block = block;
+        self
+    }
+
+    /// Deals `first` to `first + deals - 1` of the same match ([`MatchConfig::first_deal`]).
+    pub fn with_first_deal(mut self, first: u64) -> MatchConfig {
+        self.first_deal = first;
         self
     }
 
@@ -328,9 +348,8 @@ impl MatchConfig {
             return Err(ArenaError::Config("AIVAT needs at least 1 board".into()));
         }
         self.rake_chips()?;
-        let config = |stacks: &[Chips]| {
-            Config::new(stacks, self.small_blind, self.big_blind, self.ante, 0)
-        };
+        let config =
+            |stacks: &[Chips]| Config::new(stacks, self.small_blind, self.big_blind, self.ante, 0);
         match &self.stacks {
             Stacks::Equal => {}
             Stacks::Seats(stacks) => {
@@ -343,8 +362,7 @@ impl MatchConfig {
                 config(stacks)?;
             }
             Stacks::Drawn(choices) => {
-                let (Some(&low), Some(&high)) = (choices.iter().min(), choices.iter().max())
-                else {
+                let (Some(&low), Some(&high)) = (choices.iter().min(), choices.iter().max()) else {
                     return Err(ArenaError::Config("no stacks to draw from".into()));
                 };
                 config(&vec![low; n])?;
@@ -652,6 +670,11 @@ fn run(
     let raked = !rake.is_none();
     let n = config.players();
     let replays = config.replays();
+    // The deals played: first_deal to end - 1 (module docs, Seeds).
+    let end = config
+        .first_deal
+        .checked_add(config.deals)
+        .ok_or_else(|| ArenaError::Config("first_deal + deals is too large".into()))?;
     let mut places = vec![0usize; agents.len()];
     for &a in &config.lineup {
         places[a] += 1;
@@ -668,7 +691,7 @@ fn run(
         let mut seat_count = vec![[0u32; MAX_PLAYERS]; agents.len()];
         let mut aivat_score = vec![0.0; agents.len()];
         let mut rake_paid = vec![0.0; agents.len()];
-        for d in first..(first + config.block).min(config.deals) {
+        for d in first..(first + config.block).min(end) {
             let deal_seed = mix(config.seed, d);
             let deal = Deal::from_seed(deal_seed, n, 0);
             // The seats' stacks: the same table every deal unless they differ.
@@ -829,7 +852,9 @@ fn run(
     };
 
     let start = Instant::now();
-    let firsts: Vec<u64> = (0..config.deals).step_by(config.block as usize).collect();
+    let firsts: Vec<u64> = (config.first_deal..end)
+        .step_by(config.block as usize)
+        .collect();
     let (blocks, threads): (Vec<(Totals, Vec<HandRow>)>, usize) = if config.threads == 1 {
         let mut seats = Table::new(&config.lineup, agents);
         (firsts.iter().map(|&f| block(&mut seats, f)).collect(), 1)
