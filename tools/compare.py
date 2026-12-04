@@ -58,6 +58,13 @@ simulator reopens the betting after an all-in for less than a full raise; the st
 checks or folds). Play a blueprint at its own depth and table size (100 big blinds, even
 stacks, six-max for Phase 8's). With --jobs the strategy is loaded once, before the workers
 start, and shared with them where processes fork (Linux).
+
+A long run can be played in shards: `--first-hand H` with N hands plays hands H to H + N - 1
+of the seed's run at each table (whole decks: H a multiple of the players), each the hand the
+whole run plays there, so the shards' --save files put end to end hold the whole run's hands,
+hand for hand. tools/shards.py tables checks that they hold every hand once and prints every
+figure from them as the whole run's lines print them (not with --profiles, where a hand
+depends on the ones before).
 """
 from __future__ import annotations
 
@@ -251,21 +258,25 @@ def _paired_star(args):
 def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: float = 100.0,
                stacks: str = "even", profiles: bool = False, method: str = "classic", adjust: bool = True,
                adjust_all: bool = False, jobs: int = 1, resample: int = 1, use_hidden: bool = False,
-               lean: bool = False, redeal: bool = False, exact_luck: bool = False, players: int = 6):
+               lean: bool = False, redeal: bool = False, exact_luck: bool = False, players: int = 6,
+               first: int = 0):
     """paired() split over `jobs` processes by whole decks and merged; the result is the same
-    hand for hand. With profiles the hands depend on the ones before, so it runs in one."""
+    hand for hand. With profiles the hands depend on the ones before, so it runs in one.
+    first: play hands first .. first + n - 1 of the seed's run (a shard, --first-hand; whole
+    decks), each the hand the whole run plays."""
+    assert not (profiles and first), "with profiles the hands depend on the ones before: no shards"
     if jobs <= 1 or profiles or n < 2 * players:
         return paired(base, other, n, table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all,
-                      resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal, exact_luck=exact_luck,
-                      players=players)
+                      start=first, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
+                      exact_luck=exact_luck, players=players)
     from concurrent.futures import ProcessPoolExecutor
 
     import multiprocessing
 
     chunk = -(-n // jobs)
     chunk += (-chunk) % players  # whole decks
-    starts = list(range(0, n, chunk))
-    args = [(base, other, min(chunk, n - st), table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all, st,
+    starts = list(range(first, first + n, chunk))
+    args = [(base, other, min(chunk, first + n - st), table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all, st,
              resample, use_hidden, lean, redeal, exact_luck, players) for st in starts]
     context = None
     agents = [sim.agent_name(v) for v in (base, other) if sim.agent_name(v) is not None]
@@ -341,6 +352,9 @@ def main():
     ap.add_argument("--resample", type=int, default=None,
                     help="play each hand where the variants differ this many times from where they part "
                          "(default 6; 1 with --method classic or --profiles)")
+    ap.add_argument("--first-hand", type=int, default=0,
+                    help="play hands H .. H + hands - 1 of the seed's run at each table (a shard of a longer run, "
+                         "whole decks: a multiple of the players with duplicate); --save keeps the decks' numbers")
     ap.add_argument("--jobs", type=int, default=1,
                     help="processes to split the hands over (same results; not with --profiles)")
     ap.add_argument("--redeal", action="store_true", help=argparse.SUPPRESS)  # the default now
@@ -370,6 +384,10 @@ def main():
     if a.method == "duplicate" and a.hands % a.players:
         a.hands += a.players - a.hands % a.players  # whole decks
         print(f"(rounded up to {a.hands} hands: {'six' if a.players == 6 else 'two'} per deck)")
+    if a.first_hand < 0 or (a.method == "duplicate" and a.first_hand % a.players):
+        ap.error(f"--first-hand: whole decks, a multiple of {a.players}")
+    if a.first_hand and a.profiles:
+        ap.error("--first-hand: not with --profiles (the hands depend on the ones before)")
     base, other = sim.parse_variant(a.base), sim.parse_variant(a.other)
     adjust = not a.no_luck
     total, total_adj, total_units, total_res, total_hid = [], [], [], [], []
@@ -380,7 +398,7 @@ def main():
         sa, sb, diffs, replayed, extra = run_paired(base, other, a.hands, table, a.seed, 500.0 if a.deep else 100.0,
                                                     a.stacks, a.profiles, a.method, adjust, a.adjust_all, a.jobs,
                                                     a.resample, use_hidden, a.lean and use_hidden, a.redeal,
-                                                    a.exact_luck, a.players)
+                                                    a.exact_luck, a.players, a.first_hand)
         units = extra["decks"] if a.method == "duplicate" else None
         wa, ea = summary(sa["hands"], units)
         wb, eb = summary(sb["hands"], units)
@@ -437,6 +455,10 @@ def main():
                                   "base_adjusted": extra["base_adjusted"], "other_adjusted": extra["other_adjusted"],
                                   "hidden": extra["hidden"], "eligible": extra["eligible"],
                                   "hidden_seconds": extra["hidden_seconds"], "hand_over": extra["hand_over"],
+                                  # the lines' counts, for tools/shards.py to add up
+                                  "problems": dict(sa["problems"]), "other_problems": dict(sb["problems"]),
+                                  "agent": {k: sa["agent"].get(k, 0) + sb["agent"].get(k, 0)
+                                            for k in ("decisions", "unreplayable", "hand_over")},
                                   "seconds": time.time() - t_table,
                                   "cpu_seconds": time.process_time() - c_table if a.jobs <= 1 else None}
     if a.save:

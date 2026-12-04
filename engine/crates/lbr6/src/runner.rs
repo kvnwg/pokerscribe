@@ -88,6 +88,9 @@ pub struct Lbr6Report {
     pub plays: Option<String>,
     pub players: usize,
     pub deals: u64,
+    /// The first deal played (a shard of a longer run, `--first-deal`): left out when 0.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub first_deal: u64,
     /// Hands LBR6 played: deals times replays.
     pub hands: u64,
     pub replays_per_deal: usize,
@@ -129,8 +132,14 @@ impl Lbr6Report {
             Some(se) => format!("{:+.1} ± {:.1} bb/100", f.bb_per_100, se),
             None => format!("{:+.1} bb/100", f.bb_per_100),
         };
+        let shard = if self.first_deal > 0 {
+            format!(" from deal {}", self.first_deal)
+        } else {
+            String::new()
+        };
         let mut s = format!(
-            "LBR6 {} against {} ({} players, {} deals, {} hands): {} (all-in equity), {} actual",
+            "LBR6 {} against {} ({} players, {} deals{shard}, {} hands): {} (all-in equity), {} \
+             actual",
             self.settings.name,
             self.against.join(","),
             self.players,
@@ -153,6 +162,10 @@ impl Lbr6Report {
         );
         s
     }
+}
+
+fn is_zero(x: &u64) -> bool {
+    *x == 0
 }
 
 /// Plays LBR6 (`setup`) against `opponents` (by place clockwise from LBR6; one stands for
@@ -197,7 +210,7 @@ pub fn run(
         opponents: setup.opponents.clone(),
         max_runouts: config.max_runouts,
     });
-    let scorer = Lbr6Scorer::new(plain, a6, 0, config.deals);
+    let scorer = Lbr6Scorer::new(plain, a6, 0, config.deals).with_first_deal(config.first_deal);
     let started = Instant::now();
     let report = run_match_scored(&config, &agents, &scorer)?;
     let seconds = started.elapsed().as_secs_f64();
@@ -255,6 +268,7 @@ pub fn run(
         plays: plays.map(str::to_string),
         players: n,
         deals: config.deals,
+        first_deal: config.first_deal,
         hands,
         replays_per_deal: report.replays_per_deal,
         stack_bb: config.stack as f64 / bb,
