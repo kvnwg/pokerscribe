@@ -22,3 +22,37 @@ own peaks because they are sampled).
 
 Each took 1.44 to 1.46 times B's time for the same 64M iterations, on trees 3.2 and 2.6 times
 B's (trade-off t1).
+
+## 3(b), read once (`../read_b.py`, `reading_b.json`)
+
+`run_b.sh` from 16:22 to 20:19 UTC (4 Dec): E against R, Q_re and Q_op in 39, 32 and 34
+minutes; the fourteen table runs in 2 h 12 min. LBR6-wide-T, 12,000 deals on seed 1,302,801,
+all-in equity; De = (against X) - (against R), paired by deal. The tables: X against R, 60,000
+hands at each of the seven training tables, "replayed 6 times", pooled with each deck one unit.
+
+| | R (B) | Q_re (`six-lean-reraises`) | Q_op (`six-lean-opens`) |
+| --- | --- | --- | --- |
+| LBR6-wide-T against it | +302.4 ± 6.8 | +206.7 ± 7.2 | +233.1 ± 6.3 |
+| De, all-in equity | | **-95.8 ± 7.2** (z -13.37) | **-69.3 ± 6.8** (z -10.21) |
+| De, actual and A6 (beside) | | -101.4 ± 8.5, -90.4 ± 5.8 | -65.4 ± 8.4, -59.4 ± 5.6 |
+| Over fcpa: preflop, flop, turn, river | 85.0, 36.0, 39.4, 20.7 | 62.2, 34.2, 33.4, 17.1 | 76.4, 28.3, 25.3, 16.0 |
+| Tables, pooled (420,000 hands) | | **-6.8 ± 0.9** | **-7.3 ± 0.8** |
+| mixed, stations, nits | | -5.2 ± 1.9, -23.3 ± 3.9, -6.7 ± 1.0 | -10.1 ± 2.0, -9.9 ± 3.6, -3.0 ± 0.8 |
+| tags, lags, maniacs, fish247 | | -4.3 ± 1.2, -2.8 ± 1.8, -2.5 ± 2.8, -2.8 ± 1.9 | -6.8 ± 1.2, -3.9 ± 1.8, -14.5 ± 2.8, -2.8 ± 1.7 |
+| 1. The preflop leak falls | | yes | yes |
+| 2. The tables don't lose (x + 1.96 SE ≥ 0) | | **no** (-5.1) | **no** (-5.7) |
+| 3. Worth (c)'s budget | | no | no |
+
+All figures in bb/100. Neither menu passes, so no paid plan follows, and the joint menu does not
+come back (it was to come back only if a half passed).
+
+Beside, never judged:
+- No illegal action in E (LBR6's or the arms'). At the tables, the engine could not replay 1 to
+  9 of about 160,000 decisions at lags, maniacs and tags (the simulator reopens the betting after
+  an all-in for less than a full raise), as in earlier runs; none elsewhere. compare.py's
+  strategy flags (all-ins 100 big blinds deep before the flop) are in the `.out` files.
+- Over fcpa falls on every street, not only before the flop.
+- Trade-off t1 (equal iterations on trees 3.2 and 2.6 times B's) is not tested here: the
+  pre-registration reads only a fail of 1 as possibly t1. Whether the tables' loss shrinks with
+  more training could be read at $0 by playing the 32M files at the tables beside the 64M ones;
+  that is a suggestion, not part of this reading.

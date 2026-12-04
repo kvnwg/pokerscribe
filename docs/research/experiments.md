@@ -8362,6 +8362,23 @@ written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly b
 - **Cost**: $0.
 
 
+## S1b step 3(b): read once, neither preflop menu passes (4 Dec 2026)
+
+S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`, "Reading
+(fixed)"); the figures and the run's times are in `runs/s1b/preflop/results/README.md`, "3(b),
+read once". Against R (the lab file B), in bb/100:
+- **Q_re** (`six-lean-reraises`): LBR6-wide-T's win falls by 95.8 ± 7.2 (z -13.37), and the
+  preflop over fcpa from 85.0 to 62.2: the leak falls. At the tables it loses 6.8 ± 0.9
+  pooled over 420,000 hands, at all seven (stations -23.3 ± 3.9): the guard fails.
+- **Q_op** (`six-lean-opens`): De -69.3 ± 6.8 (z -10.21), preflop over fcpa 76.4: the leak
+  falls. Tables -7.3 ± 0.8 pooled, all seven negative (maniacs -14.5 ± 2.8): the guard fails.
+- **Verdict**: neither menu is worth (c)'s budget, so no paid plan; the joint menu does not
+  come back. Beside: no illegal action in E; over fcpa falls on every street. Trade-off t1
+  (equal iterations on trees 3.2 and 2.6 times B's) is untested; the 32M files at the tables
+  would show at $0 whether the loss shrinks with training.
+- 3(a)'s pilot started at 20:20 UTC, alone.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
