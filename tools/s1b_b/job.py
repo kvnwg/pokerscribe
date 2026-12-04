@@ -28,7 +28,10 @@ The steps, each with its result in D (ARTIFACT_PATTERNS ``s1b-b-*``):
      count: PR #57's tests).
    - A shard's files stay in the scratch folder until the check has passed.
      ``s1b-b-equivalence.json`` holds each piece's digest against the config's. The digest covers
-     every value but clock fields (the regex of #196's eqcheck.py) and the output paths.
+     every value but clock fields (the regex of #196's eqcheck.py), the output paths, and LBR6's
+     two float sums under ``stats.by_size`` (``value``, ``over_fcpa``: its threads add to them in
+     the order they finish, so they change in the last bit from one run to the next on the same
+     machine; their ``count`` is compared).
    - Any difference stops the run with no shard kept (exit 2, and every later start refuses at
      once). After the check passes, each shard's files go to D as ``s1b-b-<shard>.<ext>``, with
      ``s1b-b-<shard>.done.json`` written last: the command, exit, seconds, CPU, peak memory and
@@ -77,6 +80,12 @@ SHA = re.compile(r"^[0-9a-f]{64}$")
 CLOCK = re.compile(r"(second|timing|resident|wall|cpu|_ms$|_ms_|^ms|per_s|elapsed)", re.I)
 # Output paths a command records (compare.py's --save): never compared either.
 PATHS = ("args.save",)
+# LBR6's diagnostic sums of the value of each bet size (lbr6/src/agent.rs, `SizeGain`): f64s
+# its threads add to under one lock in the order they get it, so with more than one thread they
+# differ in the last bit between two runs of the same binary on the same machine (the dry run:
+# er-00 twice in the container, 56 of them by at most 6e-15 relative, every other value and the
+# deal rows equal). Never compared; their counts are.
+ORDER = re.compile(r"^stats\.by_size\..+\.(value|over_fcpa)$")
 CONDITIONS = ("er", "es", "a", "t")
 SKIP_DIRS = ("target", ".git", "__pycache__", ".venv", ".pytest_cache")
 # What every comparison imports as pokerscribe_engine: the job checks it is the module built here.
@@ -155,7 +164,7 @@ def flat(v, path: str = ""):
 
 
 def compared(path: str) -> bool:
-    if path in PATHS:
+    if path in PATHS or ORDER.match(path):
         return False
     return not any(CLOCK.search(p) for p in re.split(r"[.\[\]]", path) if p)
 
@@ -171,8 +180,8 @@ def report_lines(text: str, table: str) -> List[str]:
 
 
 def piece_digest(files: Dict[str, str], table: Optional[str] = None) -> Dict[str, object]:
-    """The digest of a piece's results: each JSON file's values but clock fields and output
-    paths (sorted), each CSV or rows file whole, and compare.py's two lines for ``table``.
+    """The digest of a piece's results: each JSON file's values but clock fields, output paths
+    and LBR6's sums by bet size (sorted), each CSV or rows file whole, and compare.py's two lines for ``table``.
     ``files`` maps a role (``json``, ``csv``, ``rows``, ``out``) to a path."""
     h = hashlib.sha256()
     counts = {}

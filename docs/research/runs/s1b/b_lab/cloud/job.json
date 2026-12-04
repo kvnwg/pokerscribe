@@ -473,7 +473,7 @@
     "threads": 4,
     "reference": "pilot_n/near_all_in/lbr6.json",
     "container_cpu_seconds": 915.764,
-    "digest": "918b89f8c6ccf7897b181cbe4f929ab6b587f91863fdfcac8474aff9a0a8395a"
+    "digest": "a31348333f1f9c70ecb1a06217e5590069d0a2de596fb24ffe3fe6291f168e10"
    },
    {
     "name": "er-00",
@@ -486,7 +486,7 @@
     "rows": true,
     "reference": "the container's judged shard er-00 (json and deal rows)",
     "container_cpu_seconds": 2548.373,
-    "digest": "5028f27b11bba95f615f55f7df39a045239b672aad53ba2ced1f3bd3dc841a78"
+    "digest": "809af1d23243e832b0b73afe82f931f0233deb16ca68637c3a138120f53185d5"
    }
   ]
  },

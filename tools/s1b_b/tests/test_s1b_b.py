@@ -104,23 +104,36 @@ def test_a_malformed_config_is_refused(change):
 # --- the digest and the walk ---
 
 def test_the_digest_skips_clock_fields_and_the_output_path_and_nothing_else(tmp_path):
+    size = {"count": 7, "value": 1773981.3142875098, "over_fcpa": 0.25}
     a = {"args": {"save": "/x/a.json", "seed": 1}, "timing": {"seconds": 3.0, "threads": 4},
-         "bb100": 1.5, "stats": {"local_ms_by_opponents": [1, 2]}, "hands_per_second": 9}
+         "bb100": 1.5, "hands_per_second": 9,
+         "stats": {"local_ms_by_opponents": [1, 2], "chosen_value": 2.5,
+                   "by_size": {"flop bet pot 0.5": dict(size)}}}
     b = copy.deepcopy(a)
     b["args"]["save"] = "/y/b.json"
     b["timing"]["seconds"] = 99.0
     b["stats"]["local_ms_by_opponents"] = [5, 6]
     b["hands_per_second"] = 1
-    for name, v in (("a", a), ("b", b)):
-        with open(tmp_path / f"{name}.json", "w") as f:
+    # LBR6's sums by bet size, added in the order its threads finish: the last bit differs.
+    b["stats"]["by_size"]["flop bet pot 0.5"].update(value=1773981.3142875084, over_fcpa=0.75)
+
+    def digest(v):
+        with open(tmp_path / "x.json", "w") as f:
             json.dump(v, f)
-    da = J.piece_digest({"json": str(tmp_path / "a.json")})
-    db = J.piece_digest({"json": str(tmp_path / "b.json")})
-    assert da == db and da["values"] == {"json": 2}       # args.seed and bb100
-    b["bb100"] = 1.6
-    with open(tmp_path / "b.json", "w") as f:
-        json.dump(b, f)
-    assert J.piece_digest({"json": str(tmp_path / "b.json")})["digest"] != da["digest"]
+        return J.piece_digest({"json": str(tmp_path / "x.json")})
+
+    da = digest(a)
+    # args.seed, bb100, stats.chosen_value and the size's count.
+    assert digest(b) == da and da["values"] == {"json": 4}
+    for change in (lambda v: v.update(bb100=1.6),
+                   lambda v: v["stats"].update(chosen_value=2.6),
+                   lambda v: v["stats"]["by_size"]["flop bet pot 0.5"].update(count=8),
+                   lambda v: v["stats"]["by_size"].update({"flop bet min": dict(size)}),
+                   lambda v: v.update(value=0.5),
+                   lambda v: v["stats"].update(value=0.5)):
+        c = copy.deepcopy(b)
+        change(c)
+        assert digest(c)["digest"] != da["digest"]
 
 
 def test_the_tree_digest_walks_as_the_bundle_does(tmp_path):

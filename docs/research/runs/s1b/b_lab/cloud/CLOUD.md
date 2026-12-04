@@ -44,7 +44,10 @@ thread counts they had in the container:
 | er-00 | the judged shard er-00 (E against R, deals 0 to 5,999), 4 threads | the container's `er-00.json` and its deal rows |
 
 Each piece's digest covers every value of its files. The exceptions are clock and memory fields
-(the regex of #196's `eqcheck.py`) and the comparison's output path. The digests are in
+(the regex of #196's `eqcheck.py`), the comparison's output path, and LBR6's two float sums by
+bet size (`stats.by_size`'s `value` and `over_fcpa`, a diagnostic: its threads add to them in
+the order they finish, so they change in the last bit from one run to the next on the same
+machine; see "Dry run"). Their counts are compared, and so are the deal rows. The digests are in
 `job.json`, so the judged shard's values aren't in the repo before its condition is merged.
 Any difference stops the run: exit 2, no shard kept, every later start refuses at once. The
 pieces' files are kept as artifacts (`s1b-b-eq-*`), so a difference can be read value by value
@@ -139,8 +142,9 @@ report).
    thread counts.
 2. **Free checks.**
    - 19 tests of the job on stand-in commands (`tools/s1b_b/tests/`). They cover the config as
-     planned, refusals, the digest (it skips clock fields and nothing else), and the source
-     walk equal to tools/cloud's bundle. They also cover a run end to end with the commands'
+     planned, refusals, the digest (it skips clock fields, the output path and LBR6's sums by
+     size, and nothing else), and the source walk equal to tools/cloud's bundle. They also
+     cover a run end to end with the commands'
      arguments, a difference stopping the run with no shard kept, a shard failing once and
      twice, SIGTERM and the restart, a source refused, and a new machine building nothing again.
    - The job on the real engine in the container (x86) at $0 (see "Dry run"), and
@@ -162,7 +166,17 @@ report).
   them. Then it ran the four pieces:
   - tags: the same digest as the registered pilot's (184 s, 118 CPU-s);
   - arena: the same digest as the registered pilot's (400 s, 286 CPU-s);
-  - lbr6 and er-00: still running when this PR opened. Their results go in the PR's thread.
+  - lbr6: the same digest as the registered pilot's (1,131 s, 959 CPU-s);
+  - er-00: **differed, and the job stopped (exit 2) as it should.** The deal rows were equal
+    byte for byte, and so were 235 of the JSON's 291 compared values, every figure among them.
+    The other 56 were the sums of `stats.by_size` (`value`, `over_fcpa`), at most 5.7e-15
+    apart (relative). LBR6 adds those under one lock in the order its threads get it
+    (`lbr6/src/agent.rs`), so with 4 threads they change in the last bit between two runs of
+    the same binary on the same machine, as here. The job now leaves those two sums out of the
+    digest and compares their counts (`ORDER` in `job.py`, and its test). With that rule all
+    four pieces match their references to every digit (tags and arena unchanged; lbr6 173
+    values, er-00 185 values and the deal rows). `job.json` has the two new digests. lbr6's
+    pilot run had matched by chance: 20 deals give few sums.
 
 ## Files
 
