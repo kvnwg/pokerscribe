@@ -338,6 +338,14 @@
       "use": "The lab no-worse checks of loading the leaf tables in f16 (C) or with the opponent alone choosing (B), against (b)'s lab searcher S (docs/research/runs/phase8b/leaf_load/PLAN.md). C: pilot tables 1,301,601 + i, tables 1,301,611 + i, their repeat 1,301,621 + i (i the table's place in TUNING_TABLES), LBR6 pilot 1,301,631, LBR6 1,301,632. B: the same at 1,301,651 + i, 1,301,661 + i, 1,301,671 + i, 1,301,681 and 1,301,682. Amendment 2 (4 Dec 2026, the lab R0 now unpurified, lab_n.bps): the pilots again on it, C's tables 1,301,633 + i and LBR6 1,301,640, B's tables 1,301,683 + i and LBR6 1,301,690; the judged seeds unchanged (none played). The rest held.",
       "registered_in": "docs/research/runs/phase8b/leaf_load/PLAN.md",
       "date": "2026-12-04"
+    },
+    {
+      "name": "s1a-salvage-raise-sizes",
+      "milestone": "S1a",
+      "seeds": [1301801, 1301820],
+      "use": "The salvage review's count of the training tables' raise sizes against six-lean (docs/research/runs/phase8b/s1a/SALVAGE.md, N; runs/phase8b/s1a/salvage/raise_sizes.py), $0, a count, not a comparison: the seven training tables 1,301,801 to 1,301,807 (table i of TUNING_TABLES on 1,301,801 + i, tools/simulate.py's dealing; the bots in seats 1 to 5, a tag bot standing in for the agent in seat 0); the rest held for a rerun.",
+      "registered_in": "docs/research/runs/phase8b/s1a/SALVAGE.md",
+      "date": "2026-12-04"
     }
   ]
 }

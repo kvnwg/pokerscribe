@@ -76,7 +76,7 @@ pub use spec::{
     LimpRule, PruneSettings, Spec, TableSpec, Training, MENU_NAMES,
 };
 pub use route::{open_route, FileRoute, LimpRoute, RouteScope};
-pub use table_play::{ReadRules, TableBlueprint};
+pub use table_play::{commits, ReadRules, TableBlueprint, NEAR_ALL_IN_BEHIND};
 pub use train::{
     anon_huge_bytes, build_game, build_table_game, load_table_file, open_table_file,
     peak_resident_bytes, resident_bytes, BlueprintGame, Run, RunSpec, Session, TableBlueprintGame,

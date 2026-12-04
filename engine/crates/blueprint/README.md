@@ -414,9 +414,15 @@ the gate: `docs/research/runs/phase8/README.md`.
   action left the tree included), for its bucket on that point's street, each action carried
   over by kind (a fold stays a fold, or a check with nothing to call; a raise the same share
   of the real pot; all in stays all in), instead of checking or calling; a seat that never
-  acted on the tree still checks or calls (`fallback_point` names the point). By name:
-  `FILE?read=never-all-in`, `last-node` or both joined by `+`, in `table-match`, `lbr6` and
-  the Python bindings.
+  acted on the tree still checks or calls (`fallback_point` names the point). `limp_hu`
+  reads a heads-up pot after one limp the tree has no room for as the tree's limped pot
+  after the flop. `near_all_in` (the salvage review, `docs/research/runs/phase8b/s1a/
+  SALVAGE.md`): a raise above every other raise of the menu that leaves the raiser at most a
+  quarter of the pot behind once called (`commits`, `NEAR_ALL_IN_BEHIND`) is read as the
+  menu's all-in, as a real all-in is; without it `never_all_in` reads such a raise (an open
+  to 95 of 100 big blinds) as the menu's largest other raise. By name:
+  `FILE?read=never-all-in`, `last-node`, `limp-hu`, `near-all-in`, joined by `+`, in
+  `table-match`, `lbr6` and the Python bindings.
   For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
   real action for a list of hands: exact for an action the node plays (as
   `action_prob_for_range`), and for any other the node's reading of it in play averaged over
@@ -594,7 +600,13 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   table: on the tree play is the default's bit for bit; off it the point played is the
   seat's last on the tree (found by walking the reading's line through the tree), and play
   is that point's strategy for the bucket on its street, carried over by kind (the fold and
-  raise shares checked), every action legal; the range readings are play's numbers.
+  raise shares checked), every action legal; the range readings are play's numbers. A real
+  all-in of any size (under the smallest raise, under a full raise, above the others' stacks,
+  after the flop) is the menu's all-in under every rule; `never_all_in` and `near_all_in`
+  leave the blueprint's own play bit for bit (300 self-play hands, its shoves included); a
+  raise to 90 to 99% of the stack is the open with `never_all_in` and the all-in with
+  `near_all_in`, which changes the reading only at raises that commit the raiser (400 random
+  hands).
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
