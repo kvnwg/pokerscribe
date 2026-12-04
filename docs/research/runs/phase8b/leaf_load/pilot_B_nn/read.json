@@ -1,0 +1,141 @@
+{
+ "run": "/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/leaf_load/pilot_B_nn",
+ "label": "B",
+ "P": {
+  "hands": 840,
+  "x": -2.26700836502718,
+  "se": 7.117836067803737,
+  "x_minus_2_5se": -20.061598534536525,
+  "passes": false,
+  "sd_a_hand": 2.0629448815231908,
+  "differ": 23,
+  "tables": {
+   "mixed": {
+    "hands": 120,
+    "differ": 6,
+    "replayed6": -54.66957162313655,
+    "se": 40.32971422592835,
+    "raw": 43.90697003423231,
+    "raw_se": 50.085243467099296,
+    "cpu_seconds": 270.85158323300004
+   },
+   "stations": {
+    "hands": 120,
+    "differ": 4,
+    "replayed6": 24.857967018886377,
+    "se": 24.929308247386153,
+    "raw": 60.925,
+    "raw_se": 73.98247824308335,
+    "cpu_seconds": 481.285511077
+   },
+   "nits": {
+    "hands": 120,
+    "differ": 0,
+    "replayed6": 0.0,
+    "se": 0.0,
+    "raw": 0.0,
+    "raw_se": 0.0,
+    "cpu_seconds": 451.214708672
+   },
+   "tags": {
+    "hands": 120,
+    "differ": 4,
+    "replayed6": -1.0610580823096487,
+    "se": 2.6899317684222077,
+    "raw": 5.933333333333332,
+    "raw_se": 4.498186769191149,
+    "cpu_seconds": 761.899295999
+   },
+   "lags": {
+    "hands": 120,
+    "differ": 3,
+    "replayed6": -2.7338749829903515,
+    "se": 1.821090504152613,
+    "raw": 57.30776607023389,
+    "raw_se": 61.02742821406416,
+    "cpu_seconds": 261.879628209
+   },
+   "maniacs": {
+    "hands": 120,
+    "differ": 1,
+    "replayed6": 7.118883435347567,
+    "se": 7.118883435347567,
+    "raw": 10.252294783053664,
+    "raw_se": 10.252294783053665,
+    "cpu_seconds": 78.629095822
+   },
+   "fish247": {
+    "hands": 120,
+    "differ": 5,
+    "replayed6": 10.618595679012342,
+    "se": 9.39872511520151,
+    "raw": -2.220446049250313e-15,
+    "raw_se": 2.220446049250313e-15,
+    "cpu_seconds": 1355.477161196
+   }
+  }
+ },
+ "problems": {
+  "tables": {
+   "mixed": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "stations": {
+    "S": {
+     "all in 100bb deep preflop with 52o": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "nits": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "tags": {
+    "S": {
+     "all in 100bb deep preflop with AKo": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "lags": {
+    "S": {},
+    "V_where_it_parts": {}
+   },
+   "maniacs": {
+    "S": {
+     "all in 100bb deep preflop with A8o": 1,
+     "all in 100bb deep preflop with A4s": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "fish247": {
+    "S": {
+     "all in 100bb deep preflop with 95o": 1,
+     "all in 100bb deep preflop with T8s": 1,
+     "all in 100bb deep preflop with AQo": 1,
+     "all in 100bb deep preflop with 95s": 1
+    },
+    "V_where_it_parts": {}
+   }
+  },
+  "stops": []
+ },
+ "L": {
+  "deals": 100,
+  "hands": 600.0,
+  "x": -7.542499999999998,
+  "se": 39.592705774955704,
+  "z": -0.1905022617769911,
+  "passes": true,
+  "mde": 132.23963728835204,
+  "sd_a_deal_bb": 23.755623464973425,
+  "actual": {
+   "x": 0.8533333333333358,
+   "se": 41.423295933758254
+  },
+  "a6": {
+   "x": -8.546122466344617,
+   "se": 35.55836481768041
+  }
+ }
+}

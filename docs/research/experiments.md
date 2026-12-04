@@ -8040,7 +8040,8 @@ before the data, `RESULTS.md`).
 ## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
-reading `read.py`. C's and B's pilots have run on the purified file (below); nothing judged has.
+reading `read.py`. C's and B's pilots have run on the purified file and again on Amendment 3's
+build (below); nothing judged has.
 
 - **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
   machine. Two options load the same file differently: C rounds the values to f16 when read
@@ -8097,6 +8098,32 @@ reading `read.py`. C's and B's pilots have run on the purified file (below); not
     AJo, JTs; maniacs K8s; fish247 AKo), none of V's. No stop under Amendment 1.
   - Cost: 1,918 core-s for the tables' 840 hands; 3,779 and 3,775 core-s for the two LBR6 arms'
     100 deals (V's and S's), part of it beside builds and S1b's runs.
+- **Amendment 3's pilots** (4 Dec, $0, `pilot_C_nn/` and `pilot_B_nn/`): the pilots that size
+  the judged runs.
+  - Build 4add526 (search c5a85f73..., bindings cf5f9304...), `lab_n.bps` and its leaf
+    tables, both arms read `never-all-in+near-all-in`. Seeds: C's tables 1,301,641 + i and
+    LBR6 1,301,648; B's 1,301,691 + i and 1,301,698.
+  - Neither stopped: no illegal action, and no decision the engine couldn't replay (0 of
+    2,274 asked for C, 0 of 2,336 for B). Every "all in 100bb deep preflop" flag was S's (C 4,
+    B 8), none on V's line, so none stops a run under Amendment 1.
+  - C: 6 hands of 840 differ. P: +0.80 ± 0.82 bb/100 (x - 2.5 SE -1.26). L: -71.3 ± 42.7
+    bb/100 (z -1.67).
+  - B: 23 hands of 840 differ (on the purified file, none did). Most were at mixed (6 hands,
+    -54.7 ± 40.3), fish247 (5, +10.6 ± 9.4) and stations (4, +24.9 ± 24.9). P: -2.27 ± 7.12
+    bb/100. L: -7.5 ± 39.6 bb/100 (z -0.19).
+  - Cost, beside S1b's runs: the tables' 840 hands took 3,232 core-s (C) and 3,661 (B). LBR6
+    took 43.2 and 43.3 core-s a deal on C's two arms (V's and S's), and 40.6 and 43.4 on B's.
+  - **Sizes by the rule.**
+    - C: N_V 600 hands a table, the floor (the formula gives 240). P's chance to pass if C
+      changes nothing is 99.8% at the pilot's sd.
+    - C's N_L is 1,000 deals, also the floor: the 3-hour fit is 400 deals. L therefore takes
+      about 6.0 container-hours (24.0 core-hours), twice the aim, and its MDE is 45 bb/100.
+    - C's P, L and R together: about 33 core-hours, 8.3 container-hours on 4 cores alone.
+    - B: N_V 17,040 hands a table, over the 2,400 cap. **By the rule, B's check stops before
+      any judged hand and goes to the manager.** At the cap, P's chance to pass if B changes
+      nothing would be 11% (it would need x over +1.98 bb/100). At full size it takes about
+      312 core-hours (P and R 144 each, L 23).
+  - Nothing judged has run. The figures and sizes went to the manager.
 
 ## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
 
