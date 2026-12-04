@@ -8040,7 +8040,8 @@ before the data, `RESULTS.md`).
 ## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
-reading `read.py`. C's and B's pilots have run on the purified file (below); nothing judged has.
+reading `read.py`. C's and B's pilots have run on the purified file and again on Amendment 3's
+build (below); nothing judged has.
 
 - **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
   machine. Two options load the same file differently: C rounds the values to f16 when read
@@ -8097,6 +8098,37 @@ reading `read.py`. C's and B's pilots have run on the purified file (below); not
     AJo, JTs; maniacs K8s; fish247 AKo), none of V's. No stop under Amendment 1.
   - Cost: 1,918 core-s for the tables' 840 hands; 3,779 and 3,775 core-s for the two LBR6 arms'
     100 deals (V's and S's), part of it beside builds and S1b's runs.
+- **Amendment 3's pilots** (4 Dec, $0, `pilot_C_nn/` and `pilot_B_nn/`): the pilots that size
+  the judged runs.
+  - Build 4add526 (search c5a85f73..., bindings cf5f9304...), `lab_n.bps` and its leaf
+    tables, both arms read `never-all-in+near-all-in`. Seeds: C's tables 1,301,641 + i and
+    LBR6 1,301,648; B's 1,301,691 + i and 1,301,698.
+  - Neither stopped: no illegal action, and no decision the engine couldn't replay (0 of
+    2,274 asked for C, 0 of 2,336 for B). Every "all in 100bb deep preflop" flag was S's (C 4,
+    B 8), none on V's line, so none stops a run under Amendment 1.
+  - C: 6 hands of 840 differ. P: +0.80 ± 0.82 bb/100 (x - 2.5 SE -1.26). L: -71.3 ± 42.7
+    bb/100 (z -1.67).
+  - B: 23 hands of 840 differ (on the purified file, none did). Most were at mixed (6 hands,
+    -54.7 ± 40.3), fish247 (5, +10.6 ± 9.4) and stations (4, +24.9 ± 24.9). P: -2.27 ± 7.12
+    bb/100. L: -7.5 ± 39.6 bb/100 (z -0.19).
+  - Cost, beside S1b's runs: the tables' 840 hands took 3,232 core-s (C) and 3,661 (B). LBR6
+    took 43.2 and 43.3 core-s a deal on C's two arms (V's and S's), and 40.6 and 43.4 on B's.
+  - **Sizes by the rule.**
+    - C: N_V 600 hands a table, the floor (the formula gives 240). P's chance to pass if C
+      changes nothing is 99.8% at the pilot's sd.
+    - C's N_L is 1,000 deals, also the floor: the 3-hour fit is 400 deals. L therefore takes
+      about 6.0 container-hours (24.0 core-hours), twice the aim, and its MDE is 45 bb/100.
+    - C's P, L and R together: about 33 core-hours, 8.3 container-hours on 4 cores alone.
+    - B: N_V 17,040 hands a table, over the 2,400 cap. **By the rule, B's check stops before
+      any judged hand and goes to the manager.** At the cap, P's chance to pass if B changes
+      nothing would be 11% (it would need x over +1.98 bb/100). At full size it takes about
+      312 core-hours (P and R 144 each, L 23).
+  - Nothing judged has run. The figures and sizes went to the manager.
+- **The manager's decisions** (08:34 UTC, `PLAN.md`, "The go and the sizes"):
+  - C: go at the rule's sizes (N_V 600, N_L 1,000), $0, below S1b's judged runs.
+  - B: stopped by the rule, with no spend and no amendment. B keeps counting as over 2 bb/100
+    (P's power at the cap would have been 11%). It is revisited only if it becomes the leading
+    design, as a costed plan for Kevin.
 
 ## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
 
@@ -8211,6 +8243,65 @@ any judged hand. The S4/S5 worker ran the steps in its container, $0.
 - **Next**: the judged runs, in shards: the speed run alone on the machine, then E against R, E
   against S, A, then T. About 53 container-hours in all. Nothing is read until each condition's
   shards are done.
+- **Cost**: $0.
+
+## S1b.0: Mark 3's menu error and card-bucket error, one cloud job (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The job of `runs/s1b/menu_mark3/README.md`, launched from Kevin's Mac
+under his small-run rule. Results: `runs/s1b/menu_mark3/results/`.
+- **The run**:
+  - complete, Mark 3's sha256 as planned (`0b20bc0b...75817445`);
+  - 300 spots, 100 each of two-player turns, three-way rivers and two-player rivers, none failed;
+  - $2.56 under the $4.80 cap, so the total against the $100 is $8.08;
+  - cleaned up, with the bucket kept (132 GB, about $2.65 a month).
+- **Menu error, weighted (candidate (c))**: 0.121 ± 0.027 bb/100 on Mark 3's turn and river
+  decisions on its tree, against S0's stand-in at 0.04. The sizes credited, by the fixed rule:
+  bet 0.33 pot and bet 2 pots, and raises of 0.33, 0.5 and 1 pot. None is from the
+  out-of-distribution list.
+- **Card-bucket error, weighted (candidate (d)(i))**: 0.259 ± 0.064 bb/100. The bucket check
+  passed. Under 1, so (d) ranks on its prior and (d)(ii) is not built, by the reading fixed
+  before the run.
+- **LBR6-wide-T against Mark 3**: +320.3 ± 17.5 bb/100 at 2,000 deals. LBR6 fcpa6 wins 42 and BR6
+  about 5, so the exposure is where opponents' sizes leave Mark 3's tree (translation), not its
+  own sizes or its buckets on the turn and river. On S0's stand-in, three quarters of wide-T's
+  size gain was preflop.
+- **Pending**: (c)'s before-the-turn reading. It needs `s1b-menu-wide-sizes.md` and
+  `s1b-menu-tally.md`, which are among the run's files on Kevin's Mac.
+- **Incident**: `tools.cloud artifacts --download` fetched every `.jsonl` again, starting gcloud
+  once a file, so the download crawled. Kevin used `gcloud storage cp --no-clobber`, and no data
+  was affected. Fixed with a regression test: only `stages.jsonl` is always fetched again.
+- **Next, $0 first** (`results/README.md`):
+  - the two files;
+  - LBR6-wide-T's gain by size from (b)'s E against R, once that condition is merged;
+  - lab checks of preflop translation if preflop carries it;
+  - a turn and river translation error last.
+
+## S1b.0: R0-P against B0 on the Mac, pre-registered (4 Dec 2026)
+
+S1b - 1 for Manager Fred, at Kevin's request (a free run on his Mac). The brief and the
+pre-registration: `runs/s1b/mac_r0p/MAC.md`; the script: `tools/s1b_r0p/r0p.py` (check, run,
+progress, summary; tested in `tools/s1b_r0p/tests`). Written before Kevin runs anything.
+- **What**: R0-P (Mark 3 + N, `runs/roadmap/r0_minus_p.json`, memory-mapped) against B0 in the
+  app's seat. `compare.py`, duplicate deals, 6,000 hands a table, `--jobs 4`, the figure
+  "replayed 6 times". The seven training tables and the four held-out ones.
+- **Seeds**: `s1b0-r0p-b0-mac`. Table i (training, then held-out, in `tools/simulate.py`'s
+  order) is on 1,301,546 + i, each on its own decks. 1,301,557 is the check's one deck, never
+  read. Split from the reservation `roadmap-s1b0-comparisons`, which keeps 1,301,558 to 1,301,600.
+- **The figures**:
+  - The training tables pooled (`tools/shards.py`'s merge) is R0-P's figure for ROADMAP 4.1
+    item 5, the start of S1b.0's projection against B0 (4.2).
+  - The held-out tables are reported only.
+  - Beside both, 3 Dec's split figure for the same agent: -19.4 ± 3.3 and -23.6 ± 4.0. That
+    run used one seed for every table and G4's `diag.py`. The difference and its z are printed;
+    over 3 SE, the figure goes to the manager as a question before it is used.
+  - Read once, no repeat. Nothing is promoted or tuned on it.
+- **Checked at $0** in a cloud container. The tests passed. The brief's commands ran under zsh
+  with a stand-in home (the lab's 16M file for Mark 3, k10 tables for k200, 120 hands a table):
+  - the check stopped on the stand-in's size, as written;
+  - with the size and sha256 overridden, the check, the background run, progress and the
+    summary all ended normally.
+- **Time**: about 1 to 1.5 hours of the Mac. The same agent's 11 tables took 51 minutes there on
+  3 Dec.
 - **Cost**: $0.
 
 ## Research notes (paraphrased, with sources)
