@@ -7941,6 +7941,27 @@ not run, for the reason above. Never the held-out tables or LBR6-wide-H.
 **Order and cost.** The k5 tables (under 0.1 container-hours), M5 (4 to 5.7, by M's rate), the
 runs in the order above (about 1). About 6.5 in all.
 
+## S1b.0: Mark 3's census in (b)'s cost model (4 Dec 2026)
+
+S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at $0 (main at
+0a623f81): Mark 3 with `read=never-all-in` in all six seats, k200, 200,000 deals on seed
+1,301,521, 4 threads, 8.2 s.
+- **Result**: f 0.1870, m 0.1281, 0.2727 multiway postflop decisions a hand, about 1.9 for each
+  multiway postflop hand a seat plays. These are under 4.5's low guesses (f 0.20, m 0.2), and
+  above the lab R0's (f 0.166, m 0.118).
+- **Into ROADMAP 4.5's cost model** in place of the guessed f and m. c2 and cm stay estimates.
+  - Core-seconds a deal at the 5 s budget fall from 18, 100 and 320 to about 15, 40 and 79.
+  - Search on the S1b blueprint falls from $55 to $490 (central $180) to $45 to $155 (central
+    $85).
+  - (b)'s gate at 5 bb/100 falls from $230 to about $100 central, leaf tables and bench
+    included.
+  - The new items' envelope falls from about $930 to about $830.
+  Every figure derived from the model is updated (2.10, 3.1's cost table, 4.2's (b) row, 4.5,
+  T4, question 29, the budget table).
+- **Caveats**: the census plays Mark 3 without R0's purification (P), and only Mark 3 against
+  itself. Against B0 and at the tables, f and m are unmeasured. The split by street stays on the
+  Mac.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
