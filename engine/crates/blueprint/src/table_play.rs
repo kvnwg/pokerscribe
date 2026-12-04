@@ -33,7 +33,9 @@
 //! last decision point where it acted on the tree instead of checking or calling; with
 //! `limp_hu`, a pot that reached the flop with two players after one limp the tree has no room
 //! for is read after the flop as the tree's own limped pot (the small blind's complete and the
-//! big blind's check), seats by their order after the flop.
+//! big blind's check), seats by their order after the flop; with `near_all_in`, a raise above
+//! the menu's other raises that leaves the raiser at most a quarter of the pot behind once
+//! called is read as the menu's all-in, as a real all-in is.
 
 use std::io;
 use std::path::Path;
@@ -85,12 +87,27 @@ pub struct ReadRules {
     /// smallest open). Only for a tree where that seat can't limp (where it can, the limp is
     /// read as itself and the rule changes nothing). Play and the range readings follow it.
     pub limp_hu: bool,
+    /// A raise that isn't all in but commits the raiser is read as the menu's all-in, as a
+    /// real all-in is (the salvage review, `docs/research/runs/phase8b/s1a/SALVAGE.md`, N's
+    /// near-all-in edge): where the menu has the all-in and another raise, a raise above every
+    /// other raise of the menu (as shares of the pot) that leaves the raiser at most
+    /// [`NEAR_ALL_IN_BEHIND`] of the pot behind once one player calls it. Without it,
+    /// `never_all_in` reads such a raise as the menu's largest other raise (a raise to 99 of
+    /// 100 big blinds before the flop as the 2.5 times open), so the hand goes on as if the
+    /// raiser had most of the stack behind. Any other raise is read as without it.
+    pub near_all_in: bool,
 }
 
+/// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
+/// most this share of the pot once one player calls it. With a quarter, calling the rest
+/// later needs at most a sixth of the pot's equity, and every bet `six-lean` makes after the
+/// flop (a third of the pot or more) would be all in.
+pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
+
 impl ReadRules {
-    /// Rules as a name writes them: `none`, or `never-all-in`, `last-node` and `limp-hu` joined by `+`
-    /// (not a comma, which separates the files of a list such as `table-match
-    /// --strategies`).
+    /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu` and
+    /// `near-all-in` joined by `+` (not a comma, which separates the files of a list such as
+    /// `table-match --strategies`).
     pub fn parse(text: &str) -> Result<ReadRules, String> {
         let mut rules = ReadRules::default();
         if text == "none" {
@@ -101,9 +118,11 @@ impl ReadRules {
                 "never-all-in" => rules.never_all_in = true,
                 "last-node" => rules.last_node = true,
                 "limp-hu" => rules.limp_hu = true,
+                "near-all-in" => rules.near_all_in = true,
                 _ => {
                     return Err(format!(
-                        "read={text}: none, or a list of never-all-in, last-node and limp-hu"
+                        "read={text}: none, or a list of never-all-in, last-node, limp-hu \
+                         and near-all-in"
                     ))
                 }
             }
@@ -122,6 +141,9 @@ impl ReadRules {
         }
         if self.limp_hu {
             words.push("limp-hu");
+        }
+        if self.near_all_in {
+            words.push("near-all-in");
         }
         if words.is_empty() {
             "none".into()
@@ -554,7 +576,13 @@ impl<B: Bucketer> TableBlueprint<B> {
                 let real_all_in = real.legal_actions().raise.map(|r| r.max_to) == Some(to);
                 let abs_all_in = abs.legal_actions().raise.map(|r| r.max_to);
                 let last = raises[raises.len() - 1];
-                if real_all_in && abs_all_in == Some(last.1) {
+                // The near-all-in rule: a raise above the menu's other raises that commits
+                // the raiser counts as all in.
+                let near_all_in = self.rules.near_all_in
+                    && raises.len() > 1
+                    && pot_fraction(real, to) > pot_fraction(abs, raises[raises.len() - 2].1)
+                    && commits(real, to);
+                if (real_all_in || near_all_in) && abs_all_in == Some(last.1) {
                     Read::Edge(last.0)
                 } else {
                     // Item 2a: the menu's all-in is no reading of a raise that isn't all in
@@ -824,6 +852,19 @@ impl TableBlueprint<Arc<Buckets>> {
     pub fn spec_of(path: &Path) -> io::Result<Option<TableSpec>> {
         Ok(StrategyFile::read_header(path)?.table)
     }
+}
+
+/// Whether a raise to `to` by the seat to act at `real` commits it ([`ReadRules::near_all_in`]):
+/// the chips it keeps behind are at most [`NEAR_ALL_IN_BEHIND`] of the pot once one player
+/// calls the raise (the pot with the raise, plus what the bet it raises takes to call it).
+pub fn commits(real: &State, to: u32) -> bool {
+    let Some(seat) = real.current_player() else {
+        return false;
+    };
+    let put = to.saturating_sub(real.bets()[seat]);
+    let behind = real.stacks()[seat].saturating_sub(put);
+    let called = real.pot() + put + to.saturating_sub(real.max_bet());
+    behind as f64 <= NEAR_ALL_IN_BEHIND * called as f64
 }
 
 fn passive_only(legal: &LegalActions, action: Action, out: &mut [f64]) {

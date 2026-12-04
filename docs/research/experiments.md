@@ -8111,6 +8111,43 @@ S1b - 1 for Manager Fred. Kevin's decision after BR6 on R0's purification (purif
   added: reported, never retuned.
 - **Cost**: $0 so far; the tally stays $5.52.
 
+## S1a: the salvage review of N, L and P (4 Dec 2026)
+
+Kevin's instruction of 4 Dec 2026 to Manager Fred: before L and P are discarded, look for ideas
+worth keeping, and verify N. $0 throughout: regression tests, existing data on main, and a count
+of the training tables' raise sizes (seeds 1,301,801 to 1,301,807, allocation
+`s1a-salvage-raise-sizes`, about 10 seconds in a container). Write-up:
+`runs/phase8b/s1a/SALVAGE.md`.
+- **N verified.** A real all-in of any size is read as the menu's all-in by every rule (six
+  cases, including all-ins under the smallest raise and under a full raise), and N never changes
+  the bot's own play (300 self-play hands, bit for bit, its 234 shoves included). Five tests in
+  `engine/crates/blueprint/tests/read_rules.rs`, mutation-checked.
+- **Defect at the edge, fixed as an opt-in rule.** With N, a raise above the menu's largest other
+  raise that commits the raiser (an open to 95 of 100 big blinds) is read as that raise (the 2.5bb
+  open); the default read it as all in at least 98% of the time. New rule `near-all-in`
+  (`read=never-all-in+near-all-in`): such a raise, leaving at most a quarter of the pot behind
+  once called, is read as the all-in. N itself is unchanged, so R0, R0-P and every figure of the
+  screen and the free check stand. At the training tables it changes 9 of 13,603 bot raises (all
+  after the flop); BR6 and the arena never see it. Adoption is for the manager and Kevin.
+- **Where N fires** (the count; approximate near the boundary): on 70.1% of the bots' raises,
+  each 1.0 to 2.0 times the menu's largest other raise: every 3 to 4bb open, 96% of 3-bets, every
+  4-bet, multiway bets of 0.5 to 0.9 pot. The default would read 11.2% of all raises as all in.
+  Exact frequencies from the free check: raises read as all in fall from 2.6% to 20.2% to 0.2% to
+  4.5% by table, decisions off the tree from 2.5% to 45.7% to 0.1% to 5.1%. N's remaining misreads
+  are raises at all-in-only levels: 284 of 389 commit the raiser (calls of the last chips follow),
+  the rest come from the limp shift.
+- **L: discard.** Screen: tables -1.25 ± 0.31, LBR6-wide-T +14.6 ± 1.4; free check: it costs most
+  where it fires (maniacs with N: +76.67 against +89.50). The sound idea (earlier decision points
+  as beliefs, the decision solved) is search6's and pfsearch's. A range-equity fallback was
+  assessed at 0 to +1 bb/100 at the tables and not proposed.
+- **P: discard**, thresholding and noise-targeted variants included; no lab experiment. BR6
+  +254.04 ± 1.23 at R0's scale; tables -0.41 ± 0.76; purification moved 65% of Mark 3's
+  information sets by a mean of 0.197, not a noise tail. The lab P check (PR #191) agrees: BR6
+  +348.24 ± 2.53, LBR6 fcpa6 wins 30.29 ± 1.32 more against P, tables +0.65 ± 0.68 (worse at
+  nits and tags, better at stations and maniacs), its K1 to K4 rehearsal DROP. Thresholding: about 0 expected at the
+  tables and a likely K5 fail on BR6 (GSW 2012's finer abstraction grew more exploitable at every
+  threshold). A5's Check 2 stays as written; worth launching only if Kevin wants the record.
+
 ## S1b: N with near-all-in for agents built from now, (b) amended (4 Dec 2026)
 
 S1b - 1 for Manager Fred. The manager's decision at 02:35 UTC on the salvage review's misread fix
