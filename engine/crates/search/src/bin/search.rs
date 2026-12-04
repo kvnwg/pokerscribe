@@ -36,7 +36,11 @@
 //! opponent (`--against`) or LBR6's own play before the flop (`--play`). After `lbr6`, each
 //! `search6:` opponent's counts (`search::seat6::report`: its decisions, solves and
 //! fallbacks by cause) are added to the `--out` report as `search6`, or printed to stderr
-//! without one.
+//! without one. `lbr6` also takes `pfsearch:FILE[?OPTIONS]`, a table strategy file with
+//! the preflop search of pots of two on (`search::table_preflop`, its default settings), the
+//! options as the Python bindings read them (`tables=`, `read=`, `map=`), the command's
+//! `--tables` and `--load` for those not given; its counts (`search::table_preflop::report`: its preflop decisions, those after an action off
+//! the menu, in a pot of two, searched, and its solves) are added as `pfsearch`.
 //!
 //! `table-latency` is `blueprint latency` (`blueprint::latency`, the arena's README,
 //! "Latency") where an agent may also be a `search6:` name (`search::seat6::latency_seat`):
@@ -394,15 +398,30 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:` opponents, whose counts are added to the report
-/// after the run (the module notes).
+/// `search lbr6`: LBR6 with `search6:` and `pfsearch:` opponents, whose counts are added to
+/// the report after the run, each kind under its own key (the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
-    type Kept = Vec<(String, Arc<search::six::Search6>)>;
-    let kept: std::cell::RefCell<Kept> = std::cell::RefCell::new(Vec::new());
+    type Report = Box<dyn Fn() -> serde_json::Value>;
+    // The searchers by kind ("search6", "pfsearch"), each with its name and its report.
+    let kept: std::cell::RefCell<Vec<(&str, String, Report)>> =
+        std::cell::RefCell::new(Vec::new());
     let hook = |spec: &str, tables: Option<&std::path::Path>, load: blueprint::Load| {
-        search::seat6::lbr6_searcher(spec, tables, load).map(|r| {
+        if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {
+            return Some(r.map(|(name, agent)| {
+                let counted = Arc::clone(&agent);
+                let report: Report = Box::new(move || search::seat6::report(&counted));
+                kept.borrow_mut().push(("search6", name.clone(), report));
+                lbr6::Opponent {
+                    name,
+                    strategy: agent,
+                }
+            }));
+        }
+        search::table_preflop::lbr6_searcher(spec, tables, load).map(|r| {
             r.map(|(name, agent)| {
-                kept.borrow_mut().push((name.clone(), Arc::clone(&agent)));
+                let counted = Arc::clone(&agent);
+                let report: Report = Box::new(move || search::table_preflop::report(&counted));
+                kept.borrow_mut().push(("pfsearch", name.clone(), report));
                 lbr6::Opponent {
                     name,
                     strategy: agent,
@@ -415,20 +434,27 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
     if kept.is_empty() {
         return code;
     }
-    let counts: serde_json::Map<String, serde_json::Value> = kept
-        .iter()
-        .map(|(name, agent)| (name.clone(), search::seat6::report(agent)))
-        .collect();
+    let mut counts: serde_json::Map<String, serde_json::Value> = serde_json::Map::new();
+    for (kind, name, report) in kept.iter() {
+        let by_name = counts
+            .entry(kind.to_string())
+            .or_insert_with(|| serde_json::json!({}));
+        by_name[name.as_str()] = report();
+    }
     let out = args.windows(2).find(|w| w[0] == "--out").map(|w| &w[1]);
     let added = out.and_then(|path| {
         let mut report: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
-        report["search6"] = serde_json::Value::Object(counts.clone());
+        for (kind, by_name) in &counts {
+            report[kind.as_str()] = by_name.clone();
+        }
         let text = serde_json::to_string_pretty(&report).ok()? + "\n";
         std::fs::write(path, text).ok()
     });
     if added.is_none() {
-        eprintln!("search6: {}", serde_json::Value::Object(counts));
+        for (kind, by_name) in &counts {
+            eprintln!("{kind}: {by_name}");
+        }
     }
     code
 }

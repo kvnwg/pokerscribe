@@ -113,6 +113,44 @@ impl TablePreflopSettings {
     }
 }
 
+/// What the agent did over the decisions asked of it ([`Strategy::action_probs`]) since the
+/// counts were last taken ([`TablePreflop::take_counts`]). Everything but `preflop` and
+/// `solves` is counted with the search on only.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PreflopCounts {
+    /// Decisions before the flop.
+    pub preflop: u64,
+    /// Of those, after an action of another seat off the menu by more than the trigger.
+    pub off_menu: u64,
+    /// Of those, in a pot of two: the decisions the rule searches. The rest (`off_menu`
+    /// minus `two`) are in pots of three or more, which the blueprint plays (three- and
+    /// four-way preflop search is deferred).
+    pub two: u64,
+    /// Of `two`, played from a solve.
+    pub searched: u64,
+    /// Of `two`, played by the blueprint: the solve failed, the real line left its tree or
+    /// the hand was pruned from the searcher's range.
+    pub fallback: u64,
+    /// Solves run, whatever asked for them: a decision, a range question (LBR6's, a table's
+    /// reading of the actions) or a look at a plan.
+    pub solves: u64,
+}
+
+/// What [`TablePreflop`] reads in a decision's preflop history: where another seat first
+/// acted off the menu and where the pot became one of two (each a number of actions).
+#[derive(Clone, Copy, Debug)]
+struct Scan {
+    trigger: Option<usize>,
+    two: Option<usize>,
+}
+
+impl Scan {
+    /// The search's root: the later of the pot of two and just after the trigger.
+    fn root(self) -> Option<usize> {
+        Some(self.two?.max(self.trigger? + 1))
+    }
+}
+
 /// Whether `action`, by the seat to act at `state`, is more than `chips` from the size of
 /// every action of `menu` (the menu's actions there): sizes are what the seat's bet becomes,
 /// the amount raised to for a raise and the bet matched for a check or call (so a limp is
@@ -169,6 +207,7 @@ pub struct TablePreflop<B = Arc<Buckets>> {
     menus: TableMenus,
     caches: Mutex<Caches>,
     records: Mutex<Vec<SolveRecord>>,
+    counts: Mutex<PreflopCounts>,
     /// Keep a record of every solve (for timing reports).
     pub keep_records: bool,
 }
@@ -244,6 +283,7 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
                 solves: Bounded::new(PREFLOP_CACHE_ENTRIES),
             }),
             records: Mutex::new(Vec::new()),
+            counts: Mutex::new(PreflopCounts::default()),
             keep_records: false,
         })
     }
@@ -257,6 +297,11 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
         std::mem::take(&mut self.records.lock().unwrap())
     }
 
+    /// The counts since they were last taken, which starts them again ([`PreflopCounts`]).
+    pub fn take_counts(&self) -> PreflopCounts {
+        std::mem::take(&mut self.counts.lock().unwrap())
+    }
+
     /// Forget every cached range and solve.
     pub fn clear(&self) {
         let mut c = self.caches.lock().unwrap();
@@ -268,14 +313,20 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
     /// history before its root, or `None` when it doesn't search there (off, after the flop,
     /// a pot of more than two, or no action of another seat off the menu before the flop).
     pub fn root(&self, public: &PublicState<'_>) -> Option<usize> {
+        self.scan(public)?.root()
+    }
+
+    /// The preflop history of the decision at `public` as the rule reads it, or `None` when
+    /// it doesn't search there whatever the history (off, or after the flop).
+    fn scan(&self, public: &PublicState<'_>) -> Option<Scan> {
         if !self.searches() || public.street() != Street::Preflop {
             return None;
         }
         let me = public.current_player()?;
-        self.root_in(&config(public), public.history(), me)
+        self.scan_in(&config(public), public.history(), me)
     }
 
-    fn root_in(&self, cfg: &Config, history: &[Move], me: usize) -> Option<usize> {
+    fn scan_in(&self, cfg: &Config, history: &[Move], me: usize) -> Option<Scan> {
         let chips = self.settings.as_ref()?.trigger_bb * cfg.big_blind() as f64;
         let mut state = rebuild(cfg, &[], &[]);
         let in_hand = |s: &State| (0..s.num_players()).filter(|&k| !s.is_folded(k)).count();
@@ -300,7 +351,7 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
                 two = Some(i + 1);
             }
         }
-        Some(two?.max(trigger? + 1))
+        Some(Scan { trigger, two })
     }
 
     /// The two seats' weights over the 1,326 combos at the root (after `start` actions of
@@ -374,7 +425,11 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
     /// The solve and node for the decision at `public` (the seat to act searching), or
     /// `None` where the blueprint plays.
     pub fn plan(&self, public: &PublicState<'_>) -> Option<Plan> {
-        let start = self.root(public)?;
+        self.plan_from(public, self.root(public)?)
+    }
+
+    /// [`Self::plan`] with the search's root, `start`, already found.
+    fn plan_from(&self, public: &PublicState<'_>, start: usize) -> Option<Plan> {
         let me = public.current_player()?;
         let history = public.history();
         let cfg = config(public);
@@ -412,6 +467,7 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
                                 frozen: frozen.clone(),
                                 searcher: player,
                             };
+                            self.counts.lock().unwrap().solves += 1;
                             let solved = solve_preflop(
                                 &*self.bp,
                                 self.leaf.as_deref(),
@@ -468,13 +524,40 @@ impl<B: Bucketer + Sync> TablePreflop<B> {
 
 impl<B: Bucketer + Sync + Send> Strategy for TablePreflop<B> {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        if let Some(plan) = self.plan(public) {
-            if plan_probs(&plan, public, hole, out) {
-                return;
-            }
-            out.clear();
+        let scan = self.scan(public);
+        let searched = match scan.and_then(Scan::root) {
+            Some(start) => match self.plan_from(public, start) {
+                Some(plan) if plan_probs(&plan, public, hole, out) => true,
+                Some(_) => {
+                    out.clear();
+                    false
+                }
+                None => false,
+            },
+            None => false,
+        };
+        if !searched {
+            self.bp.action_probs(public, hole, out);
         }
-        self.bp.action_probs(public, hole, out)
+        if public.street() == Street::Preflop {
+            let mut c = self.counts.lock().unwrap();
+            c.preflop += 1;
+            if let Some(Scan {
+                trigger: Some(_),
+                two,
+            }) = scan
+            {
+                c.off_menu += 1;
+                if two.is_some() {
+                    c.two += 1;
+                    if searched {
+                        c.searched += 1;
+                    } else {
+                        c.fallback += 1;
+                    }
+                }
+            }
+        }
     }
 
     fn action_prob_for_range(
@@ -506,4 +589,87 @@ impl<B: Bucketer + Sync + Send> Strategy for TablePreflop<B> {
             }
         }
     }
+}
+
+/// The name of a table strategy file played with the preflop search on, its default
+/// settings: `pfsearch:FILE` in the Python bindings and in `search lbr6`.
+pub const PREFIX: &str = "pfsearch:";
+
+/// A `pfsearch:` name after its prefix, as the Python bindings read it:
+/// `FILE[?tables=DIR][&read=RULES][&map=1]`, the options in this order, the first after `?`
+/// and the others after `&` (`FILE?tables=DIR&read=never-all-in&map=1`). The file, the
+/// tables' directory, how it is loaded (`map=1` or `map=on` memory-maps it, `map=0` or
+/// `map=off` reads it) and its reading (`blueprint::ReadRules`, the default without
+/// `read=`); `None` for an option not given.
+pub fn split_name(rest: &str) -> Result<(&Path, Option<&Path>, Option<Load>, ReadRules), String> {
+    let (rest, load) = match rest.rsplit_once(['?', '&']) {
+        Some((head, last)) => match last.strip_prefix("map=") {
+            Some("1" | "on") => (head, Some(Load::Map)),
+            Some("0" | "off") => (head, Some(Load::Read)),
+            Some(other) => return Err(format!("map={other}: map=1 or map=0")),
+            None => (rest, None),
+        },
+        None => (rest, None),
+    };
+    let (rest, read) = ReadRules::split(rest)?;
+    let (path, tables) = match rest.rsplit_once("?tables=") {
+        Some((path, tables)) => (path, Some(Path::new(tables))),
+        None => (rest, None),
+    };
+    if path.contains('?') {
+        return Err(format!(
+            "{path}: the options are tables=, read= and map=, in this order"
+        ));
+    }
+    Ok((Path::new(path), tables, load, read))
+}
+
+/// `search lbr6`'s opponents for `pfsearch:` names ([`lbr6::cli::OpponentHook`]): the file
+/// with the preflop search on ([`TablePreflopSettings::default`]), the name's options as the
+/// bindings read them ([`split_name`]), the command's `--tables` and `--load` for those it
+/// doesn't give (as for `lbr6`'s own `blueprint:` names). The name for reports is the name
+/// as given. Its preflop leaf tables, `FILE.pfleaf`, must be there (`search leaf --start
+/// flop`). `None` for any other name; an error for a name it can't read, a file without a
+/// table spec, or a file or tables that can't be loaded. The agent is returned to be kept,
+/// to read its counts after the run ([`report`]).
+pub fn lbr6_searcher(
+    spec: &str,
+    tables: Option<&Path>,
+    load: Load,
+) -> Option<Result<(String, Arc<TablePreflop>), String>> {
+    let rest = spec.strip_prefix(PREFIX)?;
+    Some((|| {
+        let (path, own_tables, own_load, read) =
+            split_name(rest).map_err(|e| format!("{spec}: {e}"))?;
+        match TableBlueprint::spec_of(path) {
+            Ok(Some(_)) => {}
+            Ok(None) => return Err(format!("{spec}: pfsearch: is for table strategy files")),
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        }
+        let agent = TablePreflop::open(
+            path,
+            own_tables.or(tables),
+            read,
+            Some(TablePreflopSettings::default()),
+            own_load.unwrap_or(load),
+        )
+        .map_err(|e| format!("{spec}: {e}"))?;
+        Ok((spec.to_string(), Arc::new(agent)))
+    })())
+}
+
+/// What the agent did, for a report: its counts ([`TablePreflop::take_counts`], which this
+/// takes) and the blueprint's decisions and off-tree share.
+pub fn report<B: Bucketer + Sync>(agent: &TablePreflop<B>) -> serde_json::Value {
+    let c = agent.take_counts();
+    serde_json::json!({
+        "preflop": c.preflop,
+        "off_menu": c.off_menu,
+        "two": c.two,
+        "searched": c.searched,
+        "fallback": c.fallback,
+        "solves": c.solves,
+        "blueprint_decisions": agent.bp.decisions(),
+        "blueprint_off_tree_share": agent.bp.off_tree_share(),
+    })
 }
