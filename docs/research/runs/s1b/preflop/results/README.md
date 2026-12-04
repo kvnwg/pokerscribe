@@ -50,7 +50,10 @@ Beside, never judged:
 - No illegal action in E (LBR6's or the arms'). At the tables, the engine could not replay 1 to
   9 of about 160,000 decisions at lags, maniacs and tags (the simulator reopens the betting after
   an all-in for less than a full raise), as in earlier runs; none elsewhere. compare.py's
-  strategy flags (all-ins 100 big blinds deep before the flop) are in the `.out` files.
+  flags, the same in both menus' runs for R (it plays the same deals): R folded the best
+  possible hand 3 times and AA before the flop 7 times in its 420,000 hands; Q_re folded AA 3
+  times and Q_op 6. The all-ins 100 big blinds deep before the flop (about 2,600 for R, 2,600
+  for Q_re, 3,100 for Q_op) are strategy flags; all are in the `.out` files.
 - Over fcpa falls on every street, not only before the flop.
 - Trade-off t1 (equal iterations on trees 3.2 and 2.6 times B's) is not tested here: the
   pre-registration reads only a fail of 1 as possibly t1. Whether the tables' loss shrinks with
