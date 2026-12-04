@@ -7451,6 +7451,43 @@ Worker session S1b - 1. ROADMAP 2.2's pilot for D = {fcpa6, wide-H, wide-T}, $0,
   stand-in's figures are never read; `menu_mark3/README.md`, "Dry run"). A one-spot stratum's
   SE reads n/a, not 0, fixed after the run with a test.
 
+## S1b.0: candidate (b) on the lab R0, pre-registered (3 Dec 2026)
+
+S1b - 1 for Manager Fred. ROADMAP 4.2's yardstick for (b) is the searcher on the lab R0 against
+the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
+
+- **The lab R0** was built by the S4/S5 worker at $0: `p_lab/spec.json` trained to 64M (3,623 s),
+  purified, played with `read=never-all-in`, with leaf tables from the purified file. Every
+  sha256 is in the pre-registration.
+- **Arms.** R is that file. S is `search6:` on it, with fixed iteration counts and never the
+  clock.
+- **Conditions.**
+  - T: the seven training tables, pooled.
+  - E: LBR6-wide-T, De paired by deal.
+  - Reported only: the arena, decision speed and the searcher's counts.
+- **Seeds**: `s1b0-b-lab-search`, 1,301,501 to 1,301,520, split from the S1b.0 reservation.
+- **Reading.** p_T and p_E join S1b.0's Benjamini-Hochberg family at q = 0.10. The guards are
+  the S1a screen's: no loss shown at the tables, and De + 1.96 SE < Te.
+- **Sizes**: a rule fixed now. Within 12, 6 and 3 container-hours for T, E and the arena, from a
+  timing pilot never pooled into the result.
+- **Fixed from the S4/S5 worker's go** (23:33 UTC):
+  - S is `search6` with the gate's pot-of-two settings, not cut (the turn's 3.9 s median comes
+    from solves stopping on the 2% target), and multiway counts of about 1 s a solve
+    (6976/33984/4096).
+  - The binaries are from d2afa1b and f3421cc (PR #177).
+  - N_E is 12,000 deals (4.8 s and 20.7 solves a deal in the worker's timing run).
+- **Open before any judged hand**: N_T and N_A, from the timing pilot by the rule.
+- **Kevin's**: the selection rule (family, transfer factor, cost) and Te. Until he fixes them,
+  the figures are reported and rank nothing.
+- Nothing has run.
+- **The census** for (b)'s cost (4.5): `search census` is built (`engine/crates/search/README.md`,
+  "The census"). It plays one file in every seat and counts f, m and the decisions a hand by
+  round and players in. On the lab R0 at $0 (200,000 deals, seed 1,301,522, 4.1 s):
+  - f 0.166, m 0.118;
+  - multiway decisions a hand: flop 0.160, turn 0.053, river 0.021.
+  These are under 4.5's low case (f 0.20, m 0.2). Mark 3's census is a brief for Kevin's Mac
+  (`b_lab/CENSUS_MAC.md`, seed 1,301,521, checked under zsh on the stand-in).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

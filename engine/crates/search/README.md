@@ -1016,6 +1016,25 @@ leaf took 5.5 minutes (295 MB); R0's searcher at one seat and R0 at five, at the
 iterations, played 60 hands (10 deals, one block of the arena, so on one thread) in 45 s, 23
 of its 88 decisions searched, none cut, every decision corrected by AIVAT (2.1 GB at the peak).
 
+### The census (`census.rs`; ROADMAP 4.2 and 4.5, (b)'s cost)
+
+`search census --strategy FILE[?read=RULES] --deals 20000 --seed 1 --threads 0 --tables DIR
+--map on|off --out FILE` plays one table strategy file in every seat at blueprint speed. It
+counts every finished hand:
+- `Census` (above): the shares of hands whose flop, turn and river were dealt and played, by
+  players in, and f and m of the cost model;
+- `Decisions`: the decisions by round and by the players in at the round's start, which is how
+  a searcher solves a round.
+
+The counts come from `CensusScorer`, which records each hand and scores it as all-in equity, so
+the match is the arena's own (`tests/census.rs` checks the report is unchanged). The line gives
+each count a hand and a seat-hand, the postflop and multiway decisions a hand, the speed, the
+peak memory and the file's off-tree share.
+
+On the lab R0 (k10, 2 threads, `docs/research/runs/s1b/b_lab/census/lab_r0.json`), 200,000
+deals ran in 4.1 s at 0.79 GB: f 0.166, m 0.118, 0.234 multiway decisions a hand after the
+flop. Mark 3's census is a brief for Kevin's Mac (`docs/research/runs/s1b/b_lab/CENSUS_MAC.md`).
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -1289,6 +1308,11 @@ method.
   latency harness (`blueprint::latency::command` with a hook) its seat is opened once, the
   same seed records the same set, it decides every point itself and `run`'s report has its
   counts under `seats` (a run without it has none).
+- `tests/census.rs` (ROADMAP 4.2, (b)'s cost):
+  - the decisions by round and players at the round's start, on three hands set by hand
+    (adding, the JSON form);
+  - the census scorer leaves a six-bot match's report as the arena's, its counts agree with
+    the census's rounds dealt and played, and one thread counts the same as three.
 - `tests/seat6.rs` (Phase 8b, S5): a bare `search6:` name is the gate agent; every option
   sets what it names and nothing else, in any order, and the name for reports (no
   directories, the play's options in a fixed order) reads back as the same settings; the
@@ -1474,6 +1498,7 @@ method.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
+- `src/census.rs`: `search census`, the counts of a file among copies of itself (ROADMAP 4.5).
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
   the plan job.
 - `src/equity.rs`: exact flop all-in equity.
