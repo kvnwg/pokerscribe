@@ -10,7 +10,7 @@ count of the training tables' raise sizes in a container (about 10 seconds).
 | --- | --- | --- |
 | N | **Verified**, with one defect at the edge (raises that commit the raiser), fixed as an opt-in rule `near-all-in`. N itself, R0, R0-P and the screen's figures are unchanged | Five new regression tests, mutation-checked; the count below |
 | L | **Discard.** Its sound part (earlier decision points give beliefs, not a strategy to replay) is already search6's and pfsearch's job | Screen: tables -1.25 ± 0.31, LBR6-wide-T +14.6 ± 1.4; free check: L costs most where it fires (maniacs, with N: 76.67 against 89.50); with N the tree is left at 0.1% to 5.1% of decisions, mostly to call the last few chips of a committed pot |
-| P | **Discard**, thresholding and noise-targeted variants included. No lab experiment proposed | BR6 +254.04 ± 1.23 at R0's scale, about 200 SEs past K5's line; tables -0.41 ± 0.76; purification moved 65% of information sets by a mean of 0.197 (genuine mixing, not noise); thresholding would still raise BR6 credibly while its table gain is about zero |
+| P | **Discard**, thresholding and noise-targeted variants included. No lab experiment proposed | BR6 +254.04 ± 1.23 at R0's scale and +348.24 ± 2.53 at lab scale; at lab scale LBR6 also wins more against P (fcpa6 +30.29 ± 1.32), and the tables net to about zero (+0.65 ± 0.68) by losing to tight tables and winning against loose ones; purification moved 65% of information sets by a mean of 0.197 (genuine mixing, not noise); thresholding would still raise BR6 credibly while its table gain is about zero |
 
 ## N: what was verified
 
@@ -200,10 +200,17 @@ partly sampling noise from rarely reached sets.
   LBR6-wide-T De -11.0 ± 2.4 (it wins less against P), arena +2.49 ± 0.25 against five copies of
   Mark 3 only.
 - BR6 at R0's scale (`runs/s1b/br6_mark3/`): Mark 3 about +5, purified about +259, difference
-  +254.04 ± 1.23 (z +206). Lab check (`runs/s1b/p_lab/`): BR6 +3.8 against +352.1; LBR6 fcpa6
-  37.0 against 67.3 (N 33.3, NP 67.0); wide-T 342.9 against 347.4 (N 310.3, NP 336.6).
-- Free check on the lab file: P swings by table (stations +60.25 ± 23.82, fish247 -32.20 ±
-  10.47, lags -20.91 ± 11.95), pooled +1.29 ± 5.28.
+  +254.04 ± 1.23 (z +206).
+- The lab P check (`runs/s1b/p_lab/results/README.md`, PR #191, the 64M lab file, $0): BR6
+  +348.24 ± 2.53 (B +3.84, P +352.08). LBR6 fcpa6 wins more against P: R(P) -30.29 ± 1.32, and
+  with N -33.68 ± 1.33. LBR6-wide-T: R(P) -4.46 ± 5.58, with N -26.31 ± 6.18. Tables (60,000
+  hands a table): P against B +0.65 ± 0.68, NP against N +1.09 ± 0.74, made of losses at the
+  tight tables (nits -5.67 ± 0.74, tags -4.82 ± 0.97) and wins at the loose ones (stations
+  +7.60 ± 3.02, maniacs +9.38 ± 2.26). Arena +3.48 ± 0.41. The rehearsal of the amendment's
+  first stage reads DROP (K1, K3 and K4 fail).
+- So the screen's one robustness gain for P (LBR6-wide-T De -11.0 ± 2.4 on Mark 3) doesn't hold
+  at lab scale, and P's table figure is a shift of style (worse against tight play, better
+  against loose), not removed noise.
 - Not noise: purification changed 94,107,380 of 144,732,879 of Mark 3's information sets, mean
   moved 0.197; on the lab file 7,973,859 of 11,801,411, mean 0.230, about the same on every
   street (`runs/s1b/p_lab/results/post.out`). Mixing that large and that uniform is the strategy
@@ -217,8 +224,9 @@ with thresholding (463.6 mbb/h untouched; 326.1, 318.5, 335.0 at thresholds 0.05
 277.8; 437.2 purified). Their head-to-head gains (Table 3) came against other agents, and they
 expected the benefit to shrink as abstractions improve. Libratus post-processed its blueprint
 (-8 ± 15 to +18 ± 21 mbb/g against Baby Tartanian8, cited in `IDEAS.md` A5). Our figures match
-the paper's pattern: the local, full-game-like exploiter (LBR6) wins less against P; the
-in-abstraction exploiter (BR6) wins far more.
+the paper's finer abstraction, not its coarse one: the in-abstraction exploiter (BR6) wins far
+more against P, and at lab scale so does the local, full-game-like one (LBR6). Only the Mark 3
+screen's LBR6-wide-T reading went the other way.
 
 **Variants considered.**
 

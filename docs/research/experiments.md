@@ -8044,7 +8044,9 @@ of the training tables' raise sizes (seeds 1,301,801 to 1,301,807, allocation
   assessed at 0 to +1 bb/100 at the tables and not proposed.
 - **P: discard**, thresholding and noise-targeted variants included; no lab experiment. BR6
   +254.04 ± 1.23 at R0's scale; tables -0.41 ± 0.76; purification moved 65% of Mark 3's
-  information sets by a mean of 0.197, not a noise tail. Thresholding: about 0 expected at the
+  information sets by a mean of 0.197, not a noise tail. The lab P check (PR #191) agrees: BR6
+  +348.24 ± 2.53, LBR6 fcpa6 wins 30.29 ± 1.32 more against P, tables +0.65 ± 0.68 (worse at
+  nits and tags, better at stations and maniacs), its K1 to K4 rehearsal DROP. Thresholding: about 0 expected at the
   tables and a likely K5 fail on BR6 (GSW 2012's finer abstraction grew more exploitable at every
   threshold). A5's Check 2 stays as written; worth launching only if Kevin wants the record.
 
