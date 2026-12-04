@@ -12,7 +12,7 @@ $0), **blocked** (with the kind of blocker: technical, a Kevin decision, or admi
 
 | Need | Status | Detail |
 | --- | --- | --- |
-| R0 named and frozen (`runs/roadmap/r0.json`) | **done** (3 Dec) | R0 = Mark 3 + N (`never-all-in`) + P (purified file, sha256 a78da712...6b3f3 from the screen's `screen-post.json`), Kevin's Option A |
+| R0 named and frozen (`runs/roadmap/r0.json`) | **done** (3 Dec) | R0 = Mark 3 + N (`never-all-in`) + P (purified file, sha256 a78da712...6b3f3 from the screen's `screen-post.json`), Kevin's Option A. **P's place is with Kevin** (4 Dec): BR6 finds Mark 3 purified credibly more exploitable, +254.0 ± 1.2 bb/100 (`br6_mark3/results/`), so K5 refers it. The manager recommends dropping P and keeping N |
 | R0's figure against B0 on the seven training tables (4.1 item 5; the start of S1b.0's projection) | **blocked, technical** (Mark 3 is not in this container) | Not measured for N plus P. Rough, different seeds: Mark 3 minus B0 -44.0 ± 4.4 (Mac), NP minus Mark 3 +21.15 ± 1.04 (screen), so about -23. One `compare.py` run per table with Mark 3 mapped: Kevin's Mac ($0) or a few dollars of cloud |
 | A lab R0 (a `six-lean` tree on lab buckets, trained the way S1b trains, with N and P) | **unblocked** | Dense layout with the full average (Kevin's four conditions passed, `full_average/RESULT.md`), **no pruning** (Kevin, 3 Dec), limps per the limp route (pending). About 1.5 container-hours a run at 64M, k10 |
 | A lab reference bank in S1b's configuration (case B, `EVALUATION.md`) | **unblocked**, but the owner is S0 - 2 (#162) | E1's bank trains **with** pruning at -3M; S1b trains without, so for S1b.0 its training sd is an assumption (#162, item 2). A no-pruning bank: $0, about 10 container-hours |
