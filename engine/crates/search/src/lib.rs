@@ -52,6 +52,7 @@
 
 pub mod agent;
 pub mod cards;
+pub mod census;
 pub mod equity;
 pub mod floor;
 pub mod flop;

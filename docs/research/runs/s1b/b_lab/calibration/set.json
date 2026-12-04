@@ -1,0 +1,4243 @@
+{
+  "description": "record --agents blueprint:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in,blueprint:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in,blueprint:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in,blueprint:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in,blueprint:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in,blueprint:/tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/s1b_lab/lab_r0.bps?read=never-all-in --deals 60 --seed 900 --stack 100 --streets flop,turn,river",
+  "points": [
+    {
+      "id": "sample-0",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 900,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 9818350559661669024
+    },
+    {
+      "id": "sample-1",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 900,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 10019740504038591961
+    },
+    {
+      "id": "sample-2",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 900,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 9818350559661669024
+    },
+    {
+      "id": "sample-3",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 900,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 10019740504038591961
+    },
+    {
+      "id": "sample-4",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 900,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 9818350559661669024
+    },
+    {
+      "id": "sample-5",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 900,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 10019740504038591961
+    },
+    {
+      "id": "sample-6",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 902,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 1510742275224002526
+    },
+    {
+      "id": "sample-7",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 902,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 8143324971405339888
+    },
+    {
+      "id": "sample-8",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 902,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413"
+      ],
+      "seat": 2,
+      "view_seed": 1510742275224002526
+    },
+    {
+      "id": "sample-9",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 902,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 1510742275224002526
+    },
+    {
+      "id": "sample-10",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 902,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 8143324971405339888
+    },
+    {
+      "id": "sample-11",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 902,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c",
+        "x",
+        "r688"
+      ],
+      "seat": 2,
+      "view_seed": 1510742275224002526
+    },
+    {
+      "id": "sample-12",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 903,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 10752417085799000754
+    },
+    {
+      "id": "sample-13",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 903,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 4544801288425134106
+    },
+    {
+      "id": "sample-14",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 903,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r413"
+      ],
+      "seat": 2,
+      "view_seed": 10752417085799000754
+    },
+    {
+      "id": "sample-15",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 6295883097764856155
+    },
+    {
+      "id": "sample-16",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r2325"
+      ],
+      "seat": 4,
+      "view_seed": 5495934364289386048
+    },
+    {
+      "id": "sample-17",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r2325",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 6295883097764856155
+    },
+    {
+      "id": "sample-18",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r2325",
+        "c",
+        "r3100"
+      ],
+      "seat": 4,
+      "view_seed": 5495934364289386048
+    },
+    {
+      "id": "sample-19",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r2325",
+        "c",
+        "r3100",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 6295883097764856155
+    },
+    {
+      "id": "sample-20",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r2325",
+        "c",
+        "r3100",
+        "c",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 5495934364289386048
+    },
+    {
+      "id": "sample-21",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 904,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r2325",
+        "c",
+        "r3100",
+        "c",
+        "x",
+        "r3825"
+      ],
+      "seat": 2,
+      "view_seed": 6295883097764856155
+    },
+    {
+      "id": "sample-22",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 907,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c"
+      ],
+      "seat": 1,
+      "view_seed": 17216800031636937613
+    },
+    {
+      "id": "sample-23",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 907,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198"
+      ],
+      "seat": 2,
+      "view_seed": 5365096050182700763
+    },
+    {
+      "id": "sample-24",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 907,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c"
+      ],
+      "seat": 1,
+      "view_seed": 17216800031636937613
+    },
+    {
+      "id": "sample-25",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 907,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 5365096050182700763
+    },
+    {
+      "id": "sample-26",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 907,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 17216800031636937613
+    },
+    {
+      "id": "sample-27",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 907,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 5365096050182700763
+    },
+    {
+      "id": "sample-28",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 908,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "f"
+      ],
+      "seat": 1,
+      "view_seed": 2626996407780037984
+    },
+    {
+      "id": "sample-29",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 908,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "f",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 1665302175894501480
+    },
+    {
+      "id": "sample-30",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 908,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "f",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 2626996407780037984
+    },
+    {
+      "id": "sample-31",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 908,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "f",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 1665302175894501480
+    },
+    {
+      "id": "sample-32",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 908,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "f",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 2626996407780037984
+    },
+    {
+      "id": "sample-33",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 908,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "f",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 1665302175894501480
+    },
+    {
+      "id": "sample-34",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 913,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "r1688",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 13272594171997210131
+    },
+    {
+      "id": "sample-35",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 913,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "r1688",
+        "c",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 3448608775222718023
+    },
+    {
+      "id": "sample-36",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 913,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "r1688",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 13272594171997210131
+    },
+    {
+      "id": "sample-37",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 913,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "r1688",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 3448608775222718023
+    },
+    {
+      "id": "sample-38",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 913,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "r1688",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 13272594171997210131
+    },
+    {
+      "id": "sample-39",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 913,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "r1688",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x",
+        "r5139"
+      ],
+      "seat": 4,
+      "view_seed": 3448608775222718023
+    },
+    {
+      "id": "sample-40",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 915,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 10934615012209796313
+    },
+    {
+      "id": "sample-41",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 915,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 9389007387716906846
+    },
+    {
+      "id": "sample-42",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 915,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182"
+      ],
+      "seat": 2,
+      "view_seed": 10934615012209796313
+    },
+    {
+      "id": "sample-43",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 917,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "r750",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 10706192299637570939
+    },
+    {
+      "id": "sample-44",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 917,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "r750",
+        "c",
+        "r512"
+      ],
+      "seat": 0,
+      "view_seed": 17159955220029645968
+    },
+    {
+      "id": "sample-45",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c"
+      ],
+      "seat": 1,
+      "view_seed": 11492446988473052687
+    },
+    {
+      "id": "sample-46",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 15836677817297242015
+    },
+    {
+      "id": "sample-47",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 7874943799711151247
+    },
+    {
+      "id": "sample-48",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375"
+      ],
+      "seat": 1,
+      "view_seed": 11492446988473052687
+    },
+    {
+      "id": "sample-49",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f"
+      ],
+      "seat": 2,
+      "view_seed": 15836677817297242015
+    },
+    {
+      "id": "sample-50",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 15836677817297242015
+    },
+    {
+      "id": "sample-51",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 7874943799711151247
+    },
+    {
+      "id": "sample-52",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f",
+        "c",
+        "x",
+        "r750"
+      ],
+      "seat": 2,
+      "view_seed": 15836677817297242015
+    },
+    {
+      "id": "sample-53",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f",
+        "c",
+        "x",
+        "r750",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 15836677817297242015
+    },
+    {
+      "id": "sample-54",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f",
+        "c",
+        "x",
+        "r750",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 7874943799711151247
+    },
+    {
+      "id": "sample-55",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 918,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "c",
+        "x",
+        "x",
+        "r375",
+        "f",
+        "c",
+        "x",
+        "r750",
+        "c",
+        "x",
+        "r3000"
+      ],
+      "seat": 2,
+      "view_seed": 15836677817297242015
+    },
+    {
+      "id": "sample-56",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 919,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "c",
+        "f"
+      ],
+      "seat": 1,
+      "view_seed": 14540928290761387053
+    },
+    {
+      "id": "sample-57",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 919,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "c",
+        "f",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 5354391018197007036
+    },
+    {
+      "id": "sample-58",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 919,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "c",
+        "f",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 14540928290761387053
+    },
+    {
+      "id": "sample-59",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 919,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "c",
+        "f",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 5354391018197007036
+    },
+    {
+      "id": "sample-60",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 919,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "c",
+        "f",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 14540928290761387053
+    },
+    {
+      "id": "sample-61",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 919,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "c",
+        "f",
+        "x",
+        "x",
+        "x",
+        "x",
+        "r900"
+      ],
+      "seat": 0,
+      "view_seed": 5354391018197007036
+    },
+    {
+      "id": "sample-62",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 923,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c"
+      ],
+      "seat": 1,
+      "view_seed": 13515666456757456091
+    },
+    {
+      "id": "sample-63",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 923,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198"
+      ],
+      "seat": 2,
+      "view_seed": 3915345777949042609
+    },
+    {
+      "id": "sample-64",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 923,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c"
+      ],
+      "seat": 1,
+      "view_seed": 13515666456757456091
+    },
+    {
+      "id": "sample-65",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 923,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 3915345777949042609
+    },
+    {
+      "id": "sample-66",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 923,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 13515666456757456091
+    },
+    {
+      "id": "sample-67",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 923,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "r300",
+        "c",
+        "r198",
+        "c",
+        "x",
+        "x",
+        "r996"
+      ],
+      "seat": 2,
+      "view_seed": 3915345777949042609
+    },
+    {
+      "id": "sample-68",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 14906508485310765972
+    },
+    {
+      "id": "sample-69",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 15813734862754229725
+    },
+    {
+      "id": "sample-70",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182"
+      ],
+      "seat": 2,
+      "view_seed": 14906508485310765972
+    },
+    {
+      "id": "sample-71",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 14906508485310765972
+    },
+    {
+      "id": "sample-72",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182",
+        "c",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 15813734862754229725
+    },
+    {
+      "id": "sample-73",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182",
+        "c",
+        "x",
+        "r914"
+      ],
+      "seat": 2,
+      "view_seed": 14906508485310765972
+    },
+    {
+      "id": "sample-74",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182",
+        "c",
+        "x",
+        "r914",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 14906508485310765972
+    },
+    {
+      "id": "sample-75",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182",
+        "c",
+        "x",
+        "r914",
+        "c",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 15813734862754229725
+    },
+    {
+      "id": "sample-76",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 924,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r182",
+        "c",
+        "x",
+        "r914",
+        "c",
+        "x",
+        "r1371"
+      ],
+      "seat": 2,
+      "view_seed": 14906508485310765972
+    },
+    {
+      "id": "sample-77",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 925,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 1828275490917450219
+    },
+    {
+      "id": "sample-78",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 925,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 15624594417839454026
+    },
+    {
+      "id": "sample-79",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 925,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 1828275490917450219
+    },
+    {
+      "id": "sample-80",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 925,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 15624594417839454026
+    },
+    {
+      "id": "sample-81",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 925,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 1828275490917450219
+    },
+    {
+      "id": "sample-82",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 925,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x",
+        "r550"
+      ],
+      "seat": 0,
+      "view_seed": 15624594417839454026
+    },
+    {
+      "id": "sample-83",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 928,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 12042779426911472154
+    },
+    {
+      "id": "sample-84",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 928,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 16873689690332905607
+    },
+    {
+      "id": "sample-85",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 928,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r413"
+      ],
+      "seat": 2,
+      "view_seed": 12042779426911472154
+    },
+    {
+      "id": "sample-86",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 3484885100839048982
+    },
+    {
+      "id": "sample-87",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 13334528816043661978
+    },
+    {
+      "id": "sample-88",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 3484885100839048982
+    },
+    {
+      "id": "sample-89",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 13334528816043661978
+    },
+    {
+      "id": "sample-90",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "r275"
+      ],
+      "seat": 2,
+      "view_seed": 3484885100839048982
+    },
+    {
+      "id": "sample-91",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "r275",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 3484885100839048982
+    },
+    {
+      "id": "sample-92",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 929,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "r275",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 13334528816043661978
+    },
+    {
+      "id": "sample-93",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 930,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "r750",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 6241483276434726887
+    },
+    {
+      "id": "sample-94",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 930,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r1163"
+      ],
+      "seat": 5,
+      "view_seed": 162433043734121150
+    },
+    {
+      "id": "sample-95",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 930,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r1163",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 6241483276434726887
+    },
+    {
+      "id": "sample-96",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 930,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r1163",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 162433043734121150
+    },
+    {
+      "id": "sample-97",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 930,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r1163",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 6241483276434726887
+    },
+    {
+      "id": "sample-98",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 930,
+      "actions": [
+        "f",
+        "f",
+        "r250",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r1163",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 162433043734121150
+    },
+    {
+      "id": "sample-99",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 932,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 12787701337228105105
+    },
+    {
+      "id": "sample-100",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 932,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "r750",
+        "c",
+        "r1163"
+      ],
+      "seat": 4,
+      "view_seed": 11614969384561824776
+    },
+    {
+      "id": "sample-101",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 936,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 1,
+      "view_seed": 777891378738660137
+    },
+    {
+      "id": "sample-102",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 936,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r100"
+      ],
+      "seat": 2,
+      "view_seed": 16142555547167850578
+    },
+    {
+      "id": "sample-103",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 938,
+      "actions": [
+        "r250",
+        "f",
+        "c",
+        "f",
+        "f",
+        "f"
+      ],
+      "seat": 3,
+      "view_seed": 14074937755471353502
+    },
+    {
+      "id": "sample-104",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 938,
+      "actions": [
+        "r250",
+        "f",
+        "c",
+        "f",
+        "f",
+        "f",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 13100496382705212770
+    },
+    {
+      "id": "sample-105",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 938,
+      "actions": [
+        "r250",
+        "f",
+        "c",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 14074937755471353502
+    },
+    {
+      "id": "sample-106",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 938,
+      "actions": [
+        "r250",
+        "f",
+        "c",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 13100496382705212770
+    },
+    {
+      "id": "sample-107",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 938,
+      "actions": [
+        "r250",
+        "f",
+        "c",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x",
+        "x",
+        "r325"
+      ],
+      "seat": 3,
+      "view_seed": 14074937755471353502
+    },
+    {
+      "id": "sample-108",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 945,
+      "actions": [
+        "f",
+        "r250",
+        "r750",
+        "f",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 4,
+      "view_seed": 3523484805564851230
+    },
+    {
+      "id": "sample-109",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 945,
+      "actions": [
+        "f",
+        "r250",
+        "r750",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 5,
+      "view_seed": 7625957493989369833
+    },
+    {
+      "id": "sample-110",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 945,
+      "actions": [
+        "f",
+        "r250",
+        "r750",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "r1238"
+      ],
+      "seat": 4,
+      "view_seed": 3523484805564851230
+    },
+    {
+      "id": "sample-111",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 5431245979240953649
+    },
+    {
+      "id": "sample-112",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 16519269605557630359
+    },
+    {
+      "id": "sample-113",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 9727827109502830782
+    },
+    {
+      "id": "sample-114",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400"
+      ],
+      "seat": 2,
+      "view_seed": 5431245979240953649
+    },
+    {
+      "id": "sample-115",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c"
+      ],
+      "seat": 3,
+      "view_seed": 16519269605557630359
+    },
+    {
+      "id": "sample-116",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c",
+        "f"
+      ],
+      "seat": 2,
+      "view_seed": 5431245979240953649
+    },
+    {
+      "id": "sample-117",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c",
+        "f",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 9727827109502830782
+    },
+    {
+      "id": "sample-118",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c",
+        "f",
+        "x",
+        "r800"
+      ],
+      "seat": 2,
+      "view_seed": 5431245979240953649
+    },
+    {
+      "id": "sample-119",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c",
+        "f",
+        "x",
+        "r800",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 5431245979240953649
+    },
+    {
+      "id": "sample-120",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c",
+        "f",
+        "x",
+        "r800",
+        "c",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 9727827109502830782
+    },
+    {
+      "id": "sample-121",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 947,
+      "actions": [
+        "r250",
+        "f",
+        "f",
+        "c",
+        "f",
+        "c",
+        "x",
+        "x",
+        "r400",
+        "c",
+        "f",
+        "x",
+        "r800",
+        "c",
+        "x",
+        "r1600"
+      ],
+      "seat": 2,
+      "view_seed": 5431245979240953649
+    },
+    {
+      "id": "sample-122",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 17951953690484769247
+    },
+    {
+      "id": "sample-123",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 8777289435873346730
+    },
+    {
+      "id": "sample-124",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413"
+      ],
+      "seat": 2,
+      "view_seed": 17951953690484769247
+    },
+    {
+      "id": "sample-125",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 17951953690484769247
+    },
+    {
+      "id": "sample-126",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 8777289435873346730
+    },
+    {
+      "id": "sample-127",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 17951953690484769247
+    },
+    {
+      "id": "sample-128",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 948,
+      "actions": [
+        "f",
+        "f",
+        "f",
+        "r250",
+        "f",
+        "c",
+        "x",
+        "r413",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 0,
+      "view_seed": 8777289435873346730
+    },
+    {
+      "id": "sample-129",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 953,
+      "actions": [
+        "r250",
+        "c",
+        "f",
+        "f",
+        "f",
+        "f"
+      ],
+      "seat": 3,
+      "view_seed": 6699918869253738297
+    },
+    {
+      "id": "sample-130",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 953,
+      "actions": [
+        "r250",
+        "c",
+        "f",
+        "f",
+        "f",
+        "f",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 4176857993876592679
+    },
+    {
+      "id": "sample-131",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 953,
+      "actions": [
+        "r250",
+        "c",
+        "f",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 6699918869253738297
+    },
+    {
+      "id": "sample-132",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 953,
+      "actions": [
+        "r250",
+        "c",
+        "f",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 4176857993876592679
+    },
+    {
+      "id": "sample-133",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 953,
+      "actions": [
+        "r250",
+        "c",
+        "f",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 3,
+      "view_seed": 6699918869253738297
+    },
+    {
+      "id": "sample-134",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 953,
+      "actions": [
+        "r250",
+        "c",
+        "f",
+        "f",
+        "f",
+        "f",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 4176857993876592679
+    },
+    {
+      "id": "sample-135",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 957,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "c"
+      ],
+      "seat": 2,
+      "view_seed": 8956349695247359203
+    },
+    {
+      "id": "sample-136",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 957,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 18061329384579014990
+    },
+    {
+      "id": "sample-137",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 957,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 8956349695247359203
+    },
+    {
+      "id": "sample-138",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 957,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 18061329384579014990
+    },
+    {
+      "id": "sample-139",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 957,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 2,
+      "view_seed": 8956349695247359203
+    },
+    {
+      "id": "sample-140",
+      "set": "sample",
+      "stacks": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "small_blind": 50,
+      "big_blind": 100,
+      "ante": 0,
+      "button": 0,
+      "deal_seed": 957,
+      "actions": [
+        "f",
+        "r250",
+        "f",
+        "f",
+        "f",
+        "c",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x"
+      ],
+      "seat": 4,
+      "view_seed": 18061329384579014990
+    }
+  ]
+}

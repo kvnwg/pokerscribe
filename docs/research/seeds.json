@@ -124,10 +124,26 @@
     {
       "name": "roadmap-s1b0-comparisons",
       "milestone": "S1a",
-      "seeds": [1301501, 1301600],
-      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then.",
+      "seeds": [1301526, 1301600],
+      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
+    },
+    {
+      "name": "s1b0-b-lab-search",
+      "milestone": "S1a",
+      "seeds": [1301501, 1301520],
+      "use": "S1b.0's yardstick for candidate (b), the searcher on the lab R0 against the lab R0 (docs/research/runs/s1b/b_lab/PREREG.md): the seven training tables 1,301,501 to 1,301,507 (compare.py, table i of TUNING_TABLES on 1,301,501 + i, each on its own decks), LBR6-wide-T 1,301,511 (R and S on the same deals, paired), the arena 1,301,512, the decision-speed set 1,301,513 (search table-latency), the timing pilot (never pooled) 1,301,516 the tables, 1,301,517 the arena, 1,301,518 LBR6; 1,301,514, 1,301,515, 1,301,519 and 1,301,520 held for the pilot's reruns. Read once, no repeat (a screen).",
+      "registered_in": "docs/research/runs/s1b/b_lab/PREREG.md",
+      "date": "2026-12-03"
+    },
+    {
+      "name": "s1b0-b-census",
+      "milestone": "S1a",
+      "seeds": [1301521, 1301525],
+      "use": "The census for candidate (b)'s cost (ROADMAP 4.2 and 4.5; search census, docs/research/runs/s1b/b_lab/CENSUS_MAC.md): 1,301,521 Mark 3 in every seat on Kevin's Mac, as built and with read=never-all-in on the same deals; 1,301,522 the lab R0 stand-in in a cloud session's container; the rest held for a rerun.",
+      "registered_in": "docs/research/runs/s1b/b_lab/CENSUS_MAC.md",
+      "date": "2026-12-03"
     },
     {
       "name": "s1a-limp-alternatives",
@@ -298,7 +314,7 @@
       "date": "2026-12-03"
     },
     {"name": "s1b-br6-mark3", "milestone": "S1b", "seeds": [1302651, 1302680], "use": "BR6 on R0's purification (docs/research/runs/s1b/br6_mark3/README.md): Mark 3 and Mark 3 purified, the same BR6 on each. Run: training 1,302,651, valuation 1,302,652 + seat; repeat: training 1,302,661, valuation 1,302,662 + seat.", "registered_in": "docs/research/runs/s1b/br6_mark3/README.md", "date": "2026-12-03"},
-    {"name": "s1b-menu-error-mark3", "milestone": "S1b", "seeds": [1302681, 1302700], "use": "Mark 3's menu error for candidate (c), on Kevin's Mac (docs/research/runs/s1b/menu_mark3/MAC.md): bank harvest L1 to L5 1,302,681 to 1,302,685, bank menu's sample 1,302,686, LBR6-wide-T 2,000 deals 1,302,687, its 200-deal timing run 1,302,688.", "registered_in": "docs/research/runs/s1b/menu_mark3/MAC.md", "date": "2026-12-03"},
+    {"name": "s1b-menu-error-mark3", "milestone": "S1b", "seeds": [1302681, 1302700], "use": "Mark 3's menu error for candidate (c), on Kevin's Mac (docs/research/runs/s1b/menu_mark3/MAC.md) or as one tools/cloud job (README.md there, tools/s1b_menu/job.py; the same seeds, sample and result): bank harvest L1 to L5 1,302,681 to 1,302,685, bank menu's sample 1,302,686, LBR6-wide-T 2,000 deals 1,302,687, its 200-deal timing run 1,302,688.", "registered_in": "docs/research/runs/s1b/menu_mark3/MAC.md", "date": "2026-12-03"},
     {
       "name": "s0-eval-bank-np",
       "milestone": "S0",

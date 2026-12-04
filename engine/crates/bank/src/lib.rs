@@ -21,6 +21,7 @@ pub mod evloss;
 pub mod harvest;
 pub mod menu;
 pub mod reference;
+pub mod sample;
 pub mod spot;
 
 pub use evloss::{agent_loss, recorded_loss, reference_loss, Loss};

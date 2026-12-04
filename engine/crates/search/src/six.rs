@@ -247,9 +247,9 @@ pub struct LimitCounts {
     /// [`StreetSolve::work`]).
     pub heaviest_work: u64,
     /// Solves run, of pots of two and multiway, re-solves and the ones a bound stopped under
-    /// their minimum included; a solve is run once a round (and once more for each off-tree
-    /// action) and its strategy reused for every decision and hand in the round, so LBR6's
-    /// many questions a deal cost a few solves.
+    /// their minimum included, whatever asked for them (a decision, a range query, a plan);
+    /// a solve is run once a round (and once more for each off-tree action) and its strategy
+    /// reused for every decision and hand in the round.
     pub solves: u64,
 }
 
@@ -520,7 +520,6 @@ fn seed_of(key: &str) -> u64 {
 #[derive(Default)]
 struct Tally {
     work: AtomicU64,
-    solves: AtomicU64,
 }
 
 /// Mark 4: Mark 3 before the flop, a search of every round after it (see the module notes).
@@ -627,6 +626,12 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
     /// What the limit did since the last call.
     pub fn take_counts(&self) -> LimitCounts {
         std::mem::take(&mut self.counts.lock().unwrap())
+    }
+
+    /// Counts a solve where it runs, whatever asked for it: a decision, a range query (LBR6's
+    /// questions, a table's reading of the actions) or a look at a plan.
+    fn count_solve(&self) {
+        self.counts.lock().unwrap().solves += 1;
     }
 
     /// Forget every cached range, solve and fallback.
@@ -875,7 +880,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                                 bound: self.settings.limit.bound(street, deadline),
                                 ..Extras::default()
                             };
-                            tally.solves.fetch_add(1, Relaxed);
+                            self.count_solve();
                             let solved = match solve_street_with(
                                 &*self.bp,
                                 self.leaf.as_deref(),
@@ -1044,7 +1049,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
                             ) else {
                                 return Decide::Unsolved;
                             };
-                            tally.solves.fetch_add(1, Relaxed);
+                            self.count_solve();
                             let run = solve.run_bounded(budget, &m.bound(street, deadline));
                             tally.work.fetch_add(run.work, Relaxed);
                             if !run.playable() {
@@ -1213,7 +1218,6 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
             let mut c = self.counts.lock().unwrap();
             c.decisions += 1;
             c.heaviest_work = c.heaviest_work.max(tally.work.load(Relaxed));
-            c.solves += tally.solves.load(Relaxed);
             match (&decide, searched) {
                 (_, Some(Ok((capped, stopped)))) => {
                     c.searched += 1;
