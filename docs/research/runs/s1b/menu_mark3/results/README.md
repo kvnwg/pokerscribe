@@ -217,7 +217,10 @@ candidates:
      baseline for step 3's checks, which play the same deals.
 3. **Two lab checks of preflop translation**, each pre-registered, at $0. Both are read like the
    screen: LBR6-wide-T on step 2's deals, paired, with the table by size, and the seven training
-   tables against the lab R0.
+   tables against the lab R0. Pre-registered on 4 Dec as `../../preflop/PREREG.md`, with three
+   changes it explains: (b) is two menus (all the candidates on one need 19.7 GB, over the
+   container's 15), the baseline is the P check's lab file (the same spec), and (a) plays
+   `pfsearch:` (`search6` has no preflop search).
    - **(a) Preflop search on.** The lab R0 played by `search6` with search before the flop
      (`Settings::preflop`, built, off by default): after an opponent's off-menu raise it solves
      the rest of the preflop with the real size. It needs preflop leaf tables built from the

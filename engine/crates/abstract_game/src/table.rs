@@ -117,7 +117,14 @@ pub struct TableMenus {
 }
 
 /// The named table menus ([`TableMenus::by_name`]).
-pub const TABLE_MENU_NAMES: [&str; 4] = ["six-test", "six-lean", "six-rich", "six-wide"];
+pub const TABLE_MENU_NAMES: [&str; 6] = [
+    "six-test",
+    "six-lean",
+    "six-rich",
+    "six-wide",
+    "six-lean-reraises",
+    "six-lean-opens",
+];
 
 /// A list of levels, each a list of sizes.
 fn lists(levels: &[&[Size]]) -> Vec<Vec<Size>> {
@@ -141,6 +148,14 @@ impl TableMenus {
     ///   quarters or all in; otherwise as `six-lean`. 8.6 billion.
     /// - `six-wide`: three opens, two 3-bets, the heads-up menu after the flop in every
     ///   pot, two sizes multiway: about Pluribus's scale. 21 billion.
+    /// - `six-lean-reraises` and `six-lean-opens`: `six-lean` with S1b step 3(b)'s preflop
+    ///   candidates (`docs/research/runs/s1b/menu_mark3/results/README.md`, "Before the
+    ///   turn"), each beside `six-lean`'s own sizes, after the flop as `six-lean`. The first
+    ///   adds the min re-raise and re-raises of 1.1 and 2 pots at the 3-bet; the second adds
+    ///   opens to 2 and 5 big blinds at every seat. Together, and with the re-raises at the
+    ///   4-bet as well, they would need 19.7 GB at 10 buckets, too much for a 15 GB lab
+    ///   container, so the lab trains them apart (243 and 197 million information sets at 10
+    ///   buckets, against `six-lean`'s 75).
     pub fn by_name(name: &str) -> Option<TableMenus> {
         use Size::*;
         let after_hu_flop = lists(&[
@@ -204,6 +219,30 @@ impl TableMenus {
                     &[Pot(0.75), AllIn],
                     &[AllIn],
                 ]);
+                TableMenus {
+                    heads_up: [pre.clone(), after_hu_flop, after_hu.clone(), after_hu],
+                    multiway: [pre, mw_flop, mw_later.clone(), mw_later],
+                    opens,
+                    limp: Limp::SmallBlind,
+                }
+            }
+            "six-lean-reraises" | "six-lean-opens" => {
+                let (open, small_blind, three_bet): (&[Size], &[Size], &[Size]) =
+                    if name == "six-lean-reraises" {
+                        (
+                            &[Times(2.5), AllIn],
+                            &[Times(3.0), AllIn],
+                            &[MinRaise, Times(3.0), Pot(1.1), Pot(2.0), AllIn],
+                        )
+                    } else {
+                        (
+                            &[Times(2.0), Times(2.5), Times(5.0), AllIn],
+                            &[Times(2.0), Times(3.0), Times(5.0), AllIn],
+                            &[Times(3.0), AllIn],
+                        )
+                    };
+                let pre = lists(&[open, three_bet, &[Times(2.25), AllIn], &[AllIn]]);
+                opens[1] = Some(small_blind.to_vec());
                 TableMenus {
                     heads_up: [pre.clone(), after_hu_flop, after_hu.clone(), after_hu],
                     multiway: [pre, mw_flop, mw_later.clone(), mw_later],
@@ -839,10 +878,120 @@ mod tests {
         let rich = size("six-rich");
         assert_eq!(rich.info_sets(b), 8_549_610_936);
         assert_eq!(rich.slots(b), 17_980_324_681);
+        // S1b step 3(b)'s menus, at the lab's 10 buckets (six-lean: 75,470,624).
+        let k10 = [169, 10, 10, 10];
+        let reraises = size("six-lean-reraises");
+        assert_eq!(
+            reraises.tree.decisions,
+            [153_340, 1_652_788, 6_143_458, 13_944_870]
+        );
+        assert_eq!(reraises.info_sets(k10), 243_325_620);
+        assert_eq!(reraises.slots(k10), 522_059_673);
+        let opens = size("six-lean-opens");
+        assert_eq!(
+            opens.tree.decisions,
+            [116_380, 1_388_620, 5_035_296, 11_265_388]
+        );
+        assert_eq!(opens.info_sets(k10), 196_561_260);
+        assert_eq!(opens.slots(k10), 419_573_633);
+        assert_eq!(lean.info_sets(k10), 75_470_624);
         assert!(TableMenus::by_name("six-nothing").is_none());
         for name in TABLE_MENU_NAMES {
             assert!(TableMenus::by_name(name).is_some(), "{name}");
         }
+    }
+
+    /// S1b step 3(b)'s two menus: `six-lean` with preflop candidates beside its own sizes.
+    #[test]
+    fn the_step_3b_menus_add_preflop_sizes_to_six_lean() {
+        use Action::{Call, Fold, RaiseTo};
+        let lean = TableMenus::by_name("six-lean").unwrap();
+        let subset = |small: &[Size], big: &[Size]| small.iter().all(|s| big.contains(s));
+        for name in ["six-lean-reraises", "six-lean-opens"] {
+            let menus = TableMenus::by_name(name).unwrap();
+            assert_eq!(menus.validate(), Ok(()));
+            // After the flop, and before it from the 4-bet on, the same as six-lean.
+            for street in 1..4 {
+                assert_eq!(menus.heads_up[street], lean.heads_up[street], "{name}");
+                assert_eq!(menus.multiway[street], lean.multiway[street], "{name}");
+            }
+            assert_eq!(menus.heads_up[0][2..], lean.heads_up[0][2..], "{name}");
+            assert_eq!(menus.multiway[0], menus.heads_up[0], "{name}");
+            assert_eq!(menus.limp, lean.limp, "{name}");
+            // Every six-lean size is still offered.
+            for level in 0..2 {
+                assert!(subset(&lean.heads_up[0][level], &menus.heads_up[0][level]));
+            }
+            for (own, new) in lean.opens.iter().zip(&menus.opens) {
+                assert_eq!(own.is_some(), new.is_some(), "{name}");
+                if let (Some(own), Some(new)) = (own, new) {
+                    assert!(subset(own, new), "{name}");
+                }
+            }
+        }
+        let reraises = TableMenus::by_name("six-lean-reraises").unwrap();
+        let opens = TableMenus::by_name("six-lean-opens").unwrap();
+        let actions = |menus: &TableMenus, state: &State| {
+            let mut out = Vec::new();
+            menus.actions(state, &mut out);
+            out
+        };
+        let root = table_root(6, 100).unwrap();
+        // The first to act: six-lean's open, or opens to 2, 2.5 and 5 big blinds.
+        assert_eq!(
+            actions(&reraises, &root),
+            [Fold, RaiseTo(250), RaiseTo(10_000)]
+        );
+        assert_eq!(
+            actions(&opens, &root),
+            [
+                Fold,
+                RaiseTo(200),
+                RaiseTo(250),
+                RaiseTo(500),
+                RaiseTo(10_000)
+            ]
+        );
+        // Facing that open to 2.5, in a pot of 4 big blinds (6.5 after calling): the min
+        // re-raise to 4, 3 times, 1.1 pots (2.5 + 7.15) and 2 pots (2.5 + 13), or all in.
+        let mut facing = root.clone();
+        facing.apply(RaiseTo(250)).unwrap();
+        assert_eq!(
+            actions(&reraises, &facing),
+            [
+                Fold,
+                Call,
+                RaiseTo(400),
+                RaiseTo(750),
+                RaiseTo(965),
+                RaiseTo(1_550),
+                RaiseTo(10_000)
+            ]
+        );
+        assert_eq!(
+            actions(&opens, &facing),
+            [Fold, Call, RaiseTo(750), RaiseTo(10_000)]
+        );
+        // Folded round to the small blind: complete, or open to 3 (and 2 and 5) big blinds.
+        let mut small_blind = root.clone();
+        while small_blind.current_player() != Some(small_blind.small_blind_seat()) {
+            small_blind.apply(Fold).unwrap();
+        }
+        assert_eq!(
+            actions(&reraises, &small_blind),
+            [Fold, Call, RaiseTo(300), RaiseTo(10_000)]
+        );
+        assert_eq!(
+            actions(&opens, &small_blind),
+            [
+                Fold,
+                Call,
+                RaiseTo(200),
+                RaiseTo(300),
+                RaiseTo(500),
+                RaiseTo(10_000)
+            ]
+        );
     }
 
     #[test]
