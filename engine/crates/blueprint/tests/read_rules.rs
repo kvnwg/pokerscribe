@@ -32,7 +32,8 @@ fn rules_are_named_and_split_from_a_file_name() {
         ReadRules::default(),
         ReadRules {
             never_all_in: false,
-            last_node: false
+            last_node: false,
+            limp_hu: false
         }
     );
     let on = ReadRules {
@@ -46,6 +47,7 @@ fn rules_are_named_and_split_from_a_file_name() {
     let both = ReadRules {
         never_all_in: true,
         last_node: true,
+        ..ReadRules::default()
     };
     assert_eq!(ReadRules::parse("never-all-in").unwrap(), on);
     assert_eq!(ReadRules::parse("last-node").unwrap(), last);
@@ -57,7 +59,7 @@ fn rules_are_named_and_split_from_a_file_name() {
     assert_eq!(both.name(), "never-all-in+last-node");
     assert_eq!(ReadRules::default().name(), "none");
     let e = ReadRules::parse("all-in").unwrap_err();
-    assert!(e.contains("never-all-in") && e.contains("last-node"), "{e}");
+    assert!(e.contains("never-all-in") && e.contains("last-node") && e.contains("limp-hu"), "{e}");
     assert!(ReadRules::parse("").is_err());
     assert!(ReadRules::parse("never-all-in+").is_err());
     assert!(ReadRules::parse("never-all-in,last-node").is_err());

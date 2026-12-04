@@ -7488,6 +7488,449 @@ the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
   These are under 4.5's low case (f 0.20, m 0.2). Mark 3's census is a brief for Kevin's Mac
   (`b_lab/CENSUS_MAC.md`, seed 1,301,521, checked under zsh on the stand-in).
 
+## S1a: cheap approximate limp handling, pre-registered (3 Dec 2026)
+
+For Manager Fred, on Kevin's decision of 3 Dec 2026: full limp support stays off for the next
+major training run; the evidence of the limp alternatives (#153) does not show that limp
+awareness has no value, because it confounds the strategic benefit of limps with the training
+disadvantage of a bigger tree at equal compute. The goal is a third option: cheap approximate
+limp handling that captures most of the benefit without expanding the blueprint much. $0, this
+container's 4 cores and 15 GB; no paid or cloud run; nothing promoted, tuned or made a default.
+Every new option is off by default. Written and committed before any evaluation run; only the
+reference S's training (the limp alternatives' own spec, seed and iterations) had started.
+Write-up and records: `runs/phase8b/s1a/limps_approx/`. Seeds: `s1a-limps-approx`, 1,301,301 to
+1,301,400 since the amendment below (the block first registered overlapped another). Opponents: the seven training tables (`TUNING_TABLES`), the arena's bots and
+LBR6-wide-T only; never the held-out tables, never LBR6-wide-H. Kevin's Mac run
+(`MAC_LIMPS.md`) is out of scope and is folded in when it arrives; no permanent recommendation
+is made before it.
+
+**Amendment: the seeds (3 Dec 2026, before the runs it moves; for Manager Fred).** The block
+first registered here, 1,301,201 to 1,301,300, overlapped `s1a-repair-screen-free-check`
+(1,301,201 to 1,301,240), registered on main the same day. So every run not yet done moves to
+1,301,301 to 1,301,400 (`seeds.json`):
+- M180 against S180, original and twin: tables 1,301,311 to 1,301,317. These are other deals
+  than C's; P2 is read on its own and never paired with C's runs.
+- The repeat of `S64?read=limp-hu`: 1,301,321 to 1,301,327.
+- F: LBR6-wide-T 1,301,341, the arena 1,301,351.
+- Stage 2's training seeds: 1,301,301 and 1,301,302.
+
+**The runs already done keep their seeds**: A, B, C and D on the tables 1,301,211 to 1,301,217,
+and the repeats of M180 (original and twin) and of `route:S64;M180;post` on 1,301,221 to
+1,301,227. **They share no deals with the free check:**
+- Its tables are 1,301,201 to 1,301,207, on the same dealing (`tools/compare.py`, hand seed =
+  table seed x 100,003 + hand). With under 20,004 hands a table, the two sets of hand seeds are
+  disjoint.
+- Its LBR6 (1,301,211) and arena (1,301,221) run in the Rust `lbr6` and `blueprint
+  table-match`, which use other generators.
+
+No result is reinterpreted. M180 against S180 had started on C's tables when the clash was
+found. It was stopped after a minute, after a container restart had already cut its first
+attempt short, and its partial output was deleted.
+
+**What #153 already measured, which shapes this design.** A router that plays S where no bot
+limped and a limp-aware file Y where one did plays, in every hand with a limp before its first
+decision, exactly Y's strategy (the hand is the same up to that decision, and every later
+decision is Y's, with the same keyed draws). So the router's total against S is Y's class-A
+contribution at the original tables, and its class B is exactly zero. #153 measured that for M
+at equal compute: -4.85 ± 1.05 bb/100 (L -3.92, F -3.05). Routing alone therefore removes
+nothing that G hadn't already netted out; the thinness of the limp subtrees themselves is the
+open question, and only more training of the limp tree (or a different training of it) can
+test it. The router stays useful three ways: as the cheap architecture (the main file
+unchanged, a separate limp file used only in limped pots, trained and stored apart), as a
+cleaner measurement (no twin needed: class B is zero by construction), and to split the limp
+file's value by situation (routing scopes).
+
+### Stage 1 (this entry): about 13.5 container-hours
+
+**Lab files** (six-lean, 6 players, 100bb, the k10 tables of #153, rebuilt here with the same
+checksums: river `dcea9e9f1c2c1500`, turn `b472b71710cced64`, flop `2e5a07f7749f10bd`; the free
+check's index spec `runs/phase8b/s1a/free_check/index.json`: training seed 1, 4 threads, linear
+437,500 to 17.5M, pruning from 8.75M at -3M with 0.95, floor -3.1M), differing only in `limp`
+and the iterations:
+
+| File | `limp` | Iterations | What it is |
+| --- | --- | ---: | --- |
+| S64 | `small_blind` | 64M | Mark 3's tree, the reference (#153's S, a new training of the same spec) |
+| S180 | `small_blind` | 180M | S64's trajectory continued: the equal-iterations reference for M180 |
+| M45 | `merged` | 45M | #153's equal-compute M, a new training of the same spec |
+| M64 | `merged` | 64M | M45's trajectory: equal iterations with S64 |
+| M180 | `merged` | 180M | the same trajectory: about 4 times S64's compute |
+
+Sessions: S to 64M, then 180M; M to 8M, 16M, 45M, 64M, 180M (#153's M stopped at 45M after 8M
+and 16M). CPU seconds (user plus system, all threads) are logged a session, as #153 did.
+
+**Built for it** (each off by default, tested; nothing changes for existing names or files):
+- `route:BASE;PATCH;SCOPE`, a strategy name in the Python bindings, the arena and LBR6: two
+  table strategy files of one game; at each decision it asks PATCH if the public history has a
+  limp (a call of the big blind before any raise, by a seat other than the small blind) and the
+  scope admits the decision, otherwise BASE. Scopes: `all`; `pre` (preflop decisions only);
+  `post` (flop, turn and river only); `one` (only when exactly one player limped); `hupost`
+  (postflop decisions of a pot that reached the flop with two players and no raise before it).
+  Range queries route the same way, by public information only.
+- `read=limp-hu`, a read rule for table files (the translation candidate, zero memory): a pot
+  that reached the flop with two players after one limp by a seat other than the small blind,
+  nobody raising and the small blind folded, is read after the flop as the tree's own small
+  blind complete and big blind check: the real big blind (first to act after the flop) plays
+  the abstract small blind's seat, the limper the abstract big blind's. Before the flop the hand
+  is read as today (the limp as the 2.5bb open). Play and the range reading follow the same rule.
+- `Strategy.reading(state)` in the bindings: the abstract line a table file reads a state as
+  (diagnostics, for the audit).
+- `limps_approx/approx_tables.py`: #153's `limp_tables.py` with `route:` names, more tags (our
+  cards, the limpers' cards and seats, the pot at the flop) and the forced first actions of
+  measurement B below; `audit.py`; `analyze.py`.
+
+**A. The distortion audit (question 1).** S64 alone at the seven training tables, 20,004 hands a
+table, seeds 1,301,211 to 1,301,217 (the same deals as C and D). At each of S64's decisions in a
+class-A hand (a bot limped before its first action), and at the flop of every class-A hand S64
+sees: the real pot and effective stack, the abstract ones from `reading`, SPR both ways, players
+in; how each real preflop action was read (a limp as the open, a limp behind as a cold call, an
+isolation raise as a 3-bet, the big blind's check as its call, and the rest); the first limper's
+range as S64 believes it at the flop (S64's own probabilities along the abstract line for that
+seat, 169 classes, combos, card removal ignored) against the limper's real cards (mean preflop
+percentile, share in the top 15%, total variation distance by table and limper seat); S64's
+class-A result by the street the hand ended on. Descriptive: no decision rule.
+
+**B. The first decision facing a limp, best-response style (question 6).** Four forced variants
+of S64, each against S64 on A's deals (original tables, replayed 6 times): at S64's first
+decision after a bot's limp (no raise yet) it plays one fixed action, then S64 as usual:
+`fold` (a check in the big blind), `limp` (call; a check in the big blind, the complete in the
+small blind), `iso1` (a raise to the largest bet plus the pot after calling, clamped to the legal
+range) and `iso2` (plus twice that pot). Cells: our position (big blind, small blind, other) by
+limpers (1, 2 or more) by our hand's preflop percentile decile (60 cells). Cross-fitted by deck
+parity: on each half, each cell takes the action (S64's own or one of the four) with the best
+mean on the other half; the value is the mean over both halves of the chosen action's gain on
+the half it wasn't chosen on (bb/100, deck-clustered SE). It is a lower bound on what the best
+first decision gains (a best response over 60 cells, S64 after it), tuned on the training
+tables by design, so it is a measurement, never an agent. Descriptive: no decision rule.
+
+**C. Undertraining or inherently worse (question 5).** Each file against its base, the
+training tables, 20,004 hands a table, seeds 1,301,211 to 1,301,217, replayed 6 times:
+M45, M64 and M180 against S64 at the original tables (each M's class-A contribution is
+the router `route:S64;M;all`'s total, by the identity above), M45 and M180 against S64 at the
+twin tables too (#153's G and class B), and M180 against S180, original and twin (equal
+iterations; on seeds 1,301,311 to 1,301,317 by the amendment, read on its own). The curve g(t) = class A of M_t against S64 for t = 45M, 64M, 180M; the increment
+Δ = g(180M) - g(45M) paired hand by hand (the same deals, independent replays).
+
+**D. Where the value is (questions 2 and 3).** `route:S64;M180;SCOPE` for the scopes `pre`,
+`post`, `one` and `hupost` against S64 (the same deals; the twin tables are not needed, the
+router being S64 wherever no bot limped), and `S64?read=limp-hu` against S64. One check: the
+router with scope `all` against S64 on one table (mixed) gives the same per-hand values as M180
+against S64 in class A, and nothing in class B.
+
+**E. The reproduction of #153 (training noise).** M45 against S64 on #153's own deals (seeds
+1,301,701 to 1,301,707), original and twin; LBR6-wide-T on S64 and M45 (#153's seed 1,301,721,
+4,000 deals); the arena (#153's 1,301,731, 20,000 deals). The new files are a second training
+of each of #153's arms (training seed 1 on 4 threads behaves as an independent seed,
+`EVALUATION.md` section 1), so each difference from #153's figure is training noise plus
+evaluation noise: the one reading of the training tables' training noise on G and class B this
+project has.
+
+**F. Robustness and the arena.** LBR6-wide-T (seed 1,301,341 by the amendment, 4,000 deals, per-deal rows) on
+S64, S180, M180, `route:S64;M180;all` and `S64?read=limp-hu`: the win, A6 and De (against the
+agent minus against its base, paired by deal); with LBR6's own limp count, since LBR6 rarely
+limps and so tests a limp patch only a little. The arena (seed 1,301,351 by the amendment, 20,000 deals, all-in
+equity, AIVAT off: limp menus are outside its approval): each agent against `mixed`,
+`mixed-loose`, `call`, `tag` and `tag-loose`, differences against the base with an unpaired SE.
+BR6 doesn't apply (routers and the translation are not strategies of one tree; across trees it
+compares nothing).
+
+**G. Sizes (questions 2 and 4)**, counted by `blueprint size` (no training): M, L and F at 10,
+20, 50 and 200 buckets; the patch-only file (M's slots minus S's at the same buckets); the
+patch at 20 and 50 buckets beside Mark 3's file; the full average at 8 bytes a slot; reuse of
+six-lean's postflop (#153's count). Projected training cost as #153 did (core-hours by slots,
+low end S's rate, high end 4.4 times).
+
+**Repeat.** On fresh deals (seeds 1,301,221 to 1,301,227): M180 against S64 (original and twin),
+every agent of D that is material by rule 2, and `S64?read=limp-hu` (on seeds 1,301,321 to
+1,301,327 by the amendment).
+
+**Statistics.** Every figure is a case-A reading of fixed files (`EVALUATION.md`): pooled over
+the seven tables as the mean of the tables, deck-clustered SEs, the plain figure (AIVAT not
+used: limp menus are outside its approval). Each file is one training, so a conclusion about a
+method (case B) is a look-1 screen: it may reject a gross loss but never passes a method; the
+only training-noise reading is E's. Per #153, the SEs at stations and maniacs are read at twice
+their stated size for the over-the-line flags.
+
+**Decision rules** (bb/100, the training tables pooled; T the total against the base, A and B
+the class contributions; for a router T = A and B = 0):
+
+1. **The curve.** UP if Δ ≥ 2 SE(Δ); DOWN if Δ ≤ -2 SE(Δ); FLAT if neither and Δ's 95% interval
+   lies inside ±2 bb/100; otherwise UNCLEAR.
+2. **Material.** An agent is material if T ≥ 2 SE and its repeat has the same sign with T ≥ 1 SE.
+   The primary contrast is P1 = A(M180 against S64), the patch trained 4 times longer than the
+   main file; P2 = A(M180 against S180), equal iterations, is secondary.
+3. **The reading of question 5.**
+   - **Undertraining**: the curve is UP. Reported with the doubling slope (g against log2 of
+     t / 45M) and the budget where the fit crosses zero, with its interval.
+   - **Inherently worse at this abstraction**: P1's 95% upper bound under 0, and the curve FLAT
+     or DOWN: the self-play limp tree plays limped pots worse than S64's reading even when its
+     trunk doesn't matter and it has 4 times the compute. Then Stage 2(a) (the limp floor)
+     applies.
+   - Otherwise **can't tell at these budgets**, with the bounds.
+   - B(M180 against S180) near zero (within 2 SE) says the trunk is no thinner at equal
+     iterations, so the class-A figure there is limp handling alone.
+4. **The maximum plausible benefit (question 6)** at lab scale is reported as the largest
+   upper 95% bound among P1, P2 and the curve's points, beside B's best-response figure for the
+   first decision; it is a bound on what this tree and training deliver, not on all limp
+   handling (a best response to the bots in limped pots is not computable).
+5. **Which approximation captures most (question 3).** Only if P1 is material: a scope or
+   `limp-hu` captures most if its T is at least half of P1 and its lower 95% bound is above 0.
+   Otherwise each one's T and bound are reported, and none is called a capture.
+6. **Training noise (E).** For G, the total, class A and class B of M45 against S64: the new
+   figure minus #153's, its SE as for independent figures (conservative: the deals are shared);
+   "material training noise" if a difference exceeds 2 SE. LBR6-wide-T and the arena the same
+   way against #153's E2 and E3.
+7. **Robustness flag.** De's 95% upper bound over +20 bb/100 (#153's flag; Te is not adopted).
+
+**Reported for every comparison**: overall strength (T), hands with a limp (A), hands without
+(B), each training table and the arena's bots (weak simulated opponents), LBR6-wide-T (De, A6,
+LBR6's limps), training noise (E), memory (k10 measured; k200 and the patch layouts counted),
+CPU-hours (training, measured), strength per dollar (the lab T against the projected full-scale
+training cost of the limp file), and the coverage of each scope (share of all hands and of
+class A it acts in).
+
+**Trade-offs (quality safeguard 1)**: each choice that saves money, time or memory at a
+possible cost to play, with its estimated cost and how this stage measures it. The table is
+filled with the results; nothing here is adopted.
+
+| Choice | Saves | Cost to play, bb/100 | Measured by | To Kevin |
+| --- | --- | --- | --- | --- |
+| A limp patch with routing (main file unchanged) instead of limps in the main tree | the main run's memory and compute: the patch trains alone (M at k200: 88 GB of full average; at k20: 9.9 GB) | class B none (exactly the main file); class A: P1 and the curve | C, D | yes if adopted (unknown at full scale) |
+| Routing scopes (only some limped situations) | nothing now; a smaller patch tree later | P1 minus the scope's T | D | yes if adopted |
+| `limp-hu` (translation, zero memory) | every byte of a patch | its T against S64; capture of `hupost` | D | yes if adopted |
+| A coarse patch (k20 at full scale) | 78 GB of training memory against a k200 patch | unknown: Stage 2(b) | Stage 2(b) | yes (unknown) |
+| The lab: k10, 45M to 180M, one training a file | full-scale runs and replication | unknown transfer; training noise read once (E) | E; the Mac's G | yes (unknown) |
+| 20,004 hands a table, two seed sets | container-hours | a measurement risk: stations' and maniacs' SEs read doubled | the repeat | no |
+
+**Coverage (quality safeguard 3).** The training tables: limpers from every seat (#153: UTG
+41.7%, HJ 28.5%, CO 18.6%, BTN 11.2%), one to five limpers, the bots' own isolation and
+limp-raise sizes (off the menu, so the translation of real raises is tested), class A about a
+quarter of all hands. The arena: `call` limps every hand and calls every bet. LBR6-wide-T: off
+the menu opens of 2, 3.5 and 5bb and its own limps (rare). None of them is a population of
+strong limpers (limp-traps): that gap is stated, not closed.
+
+**Order and cost** (one job at a time on the 4 cores): S64 (1 h; started), the audit (A,
+0.3 h), M to 45M, the reproduction (E), M to 64M and 180M, C, D and B, S to 180M, M180 against
+S180, F, the repeats. Training about 7.4 container-hours; evaluation about 6. If any step
+looks set to exceed its estimate by half, the remaining steps are reordered by information per
+hour and the change is written here before it runs.
+
+**Extra (written 3 Dec 2026 at 21:15Z, after P2 and before these runs; descriptive, no decision
+rule).**
+
+P2 came out near zero: A(M180 against S180) = -0.16 ± 0.84, on tables 1,301,311 to 1,301,317.
+P1, on C's tables, is +2.60 ± 0.94 and +3.00 ± 0.91 on the repeat. The gap points to P1 being
+S's training, not the limp tree. This extra measures that directly, on P2's deals, so the
+three figures pair hand by hand:
+- S180 against S64, original and twin: what 116M more iterations of S's own tree gain in class
+  A, and its G. That G is the lab's counterpart of the Mac's G(Mark 3 over S).
+- M180 against S64, original: P1 on P2's deals.
+
+Then A(M180/S64) = A(M180/S180) + A(S180/S64) on the same deals, and the write-up reports both
+parts. Seeds 1,301,311 to 1,301,317 (`s1a-limps-approx`), 20,004 hands a table, replayed 6
+times. About 40 minutes, $0. These runs change no rule and no Stage 2 condition.
+
+### Stage 2: pre-registered separately, before it runs
+
+Chosen by Stage 1's rules; each arm gets its own entry here before any of its runs, and the
+plan goes to Manager Fred first if Stage 2 is over about 10 container-hours.
+
+- **(a) A limp floor in training** (if rule 3 reads "inherently worse", or P1 is not material):
+  the merged tree trained with every seat's first-in limp played at no less than ε (0.05) of
+  the time in self-play (a behaviourally constrained, trembling-hand perturbation of the limp
+  action only; the free part is what is stored and played). In self-play the nodes facing a
+  limp are reached only as often as the blueprint limps, which falls towards zero, and the
+  ranges they learn against are its own; the floor gives them reach and a wide limping range,
+  closer to the limpers we meet. A change to the trainer, off by default, bit for bit unchanged
+  with ε = 0; judged as a patch, `route:S64;Mε;all` against `route:S64;M180;all`, paired.
+- **(b) A coarse patch** (if P1 is material): the merged tree at 5 buckets trained to the
+  budget where the curve peaked, routed against the k10 patch, for the cost of coarse buckets
+  in limped pots (the lab's stand-in for a k20 patch beside k200).
+- **(c) Second trainings** (training seeds 1,301,301 for S and 1,301,302 for M, by the amendment) at the
+  decisive budget: look 2 for whichever reading Stage 1 makes.
+- **(d) More translations** (if `post` is material and `limp-hu` captures little): isolated
+  heads-up pots read as the tree's single-raised pot of the isolator against a blind.
+- **(e) A cheaper arm P** (preflop search for pots of two): only if `pre` or `one` is material;
+  its leaf build at a fraction of #153's deals, its time measured on 1M deals first.
+
+## S1a: cheap approximate limp handling, Stage 1 results (3 Dec 2026)
+
+Run as pre-registered above, $0, this container; the write-up is
+`runs/phase8b/s1a/LIMP_APPROX.md` (Kevin's list for every comparison, the trade-offs, the
+Stage 2 proposal), records in `runs/phase8b/s1a/limps_approx/results/`. Nothing adopted or
+made a default. bb/100, the training tables pooled.
+
+**The rules.**
+1. The curve: **UP**. Δ = g(180M) - g(45M) = +6.17 ± 0.84 (g(45M) -3.57 ± 0.98, g(64M)
+   -1.80 ± 0.95, g(180M) +2.60 ± 0.94).
+2. Material: **P1** = A(M180 against S64) = +2.60 ± 0.94, repeat +3.00 ± 0.91: **material**.
+   P2 = A(M180 against S180) = -0.16 ± 0.84 (tables 1,301,311): not material. `limp-hu`
+   +0.42 ± 0.05, repeat +0.46 ± 0.05: material. `post` +1.89 ± 0.81 but its repeat
+   -0.05 ± 0.80: not material; `pre` +0.26, `one` -0.19, `hupost` -0.04: not material.
+3. Question 5: **undertraining** (+3.05 ± 0.42 a doubling, zero at 99M, 95% 67M to 147M); not
+   "inherently worse". B(M180 against S180) -1.30 ± 0.98 is within 2 SE.
+4. The maximum plausible benefit at lab scale: **+4.44** (P1's upper bound; +4.78 on the
+   repeat), beside B's cross-fitted best first decision, +8.84 ± 0.91 (fish247 +43.84).
+5. Capture: **none**. `post` met the letter on the primary deals only; `limp-hu` is 16% of P1.
+6. Training noise (E, M45 against S64, new minus #153): class A +3.16 ± 1.45, **material**;
+   G +2.86 ± 1.59, B -1.33 ± 1.49, the total +1.84 ± 2.07, LBR6 and the arena within noise.
+   #153's G(M) -3.91 is -1.05 ± 1.10 on the second training.
+7. Robustness: S180 and M180 flagged on the letter (De +4.8 ± 7.8 and -2.3 ± 12.0, upper
+   bounds +20.1 and +21.3). The router and `limp-hu` have De 0 exactly: LBR6 never reached a
+   spot they change, so they are untested, not found robust.
+
+**The extra** (descriptive, on P2's deals): S180 against S64 gains A +3.28 ± 0.71, G
++2.78 ± 0.79, as much as P1 there (+3.70 ± 0.94). A(M180/S64) minus A(S180/S64) is
++0.42 ± 0.92, beside P2's -0.16 ± 0.84. So P1 is S64's undertraining, not the limp structure.
+**The arena** (not read by a rule): the router +16.6 ± 9.4 over S64, S180 -4.6 ± 9.2, M180
+over S180 +22.5 ± 9.1 (unpaired). **The Mac** (MAC_LIMPS): G(Mark 3 over S) +2.91 ± 1.97,
+within noise.
+
+**Stage 2 by the rules**: (b) a coarse k5 patch and (c) second trainings apply; (a), (d) and
+(e) don't. About 17.5 container-hours, so the plan went to Manager Fred first; it is held, and
+each arm gets its own entry here before it runs.
+
+**Deviations** (LIMP_APPROX.md, section 14): three container restarts (M180's CPU from 64M to
+123.1M estimated, marked); the repeats of M180 and `post` run by hand beside B, earlier than
+the written order, without an entry here first; G's memory at 12 bytes a slot, not 8; a
+sampling null added to the audit's TVD; the seed move (amendment above); 16.7 wall hours
+against 13.5 estimated (about 14.1 of work).
+
+## S1a: cheap approximate limp handling, Stage 2(c) second trainings, pre-registered (3 Dec 2026)
+
+Kevin approved Stage 2 on 3 Dec 2026 ("whatever u recommend", relayed by Manager Fred): (c)
+first, then (b) unconditionally. This entry is (c), written and committed before any of its
+runs, trainings included. $0, this container's 4 cores; nothing promoted, tuned or made a
+default. Seeds inside `s1a-limps-approx` (1,301,301 to 1,301,400). Records:
+`runs/phase8b/s1a/limps_approx/` (`run_stage2c.sh`), the write-up `LIMP_APPROX.md`.
+
+**Why.** Stage 1 read P1 (the limp patch at 180M over S64) as material, but P2 (M180 against
+S180, equal iterations) at -0.16 ± 0.84, and S's own tree gained as much in class A from the
+same 116M iterations (the extra). E's class-A training noise (+3.16 ± 1.45 between two
+trainings) is the size of these effects, and every Stage 1 figure is one training a file.
+(c) is the second training of each arm: look 2 of the case-B question "does the limp tree,
+at equal iterations, play limped pots better than S's tree?" (`EVALUATION.md`, sections 5 and
+6).
+
+**Files.** The Stage 1 specs (six-lean, 100bb, the k10 tables, four threads, linear and
+pruning as there), the lab's own trainer binary (`blueprint-bin`, sha256 in
+`results/binaries.sha256`), with new training seeds:
+- S' (`small_blind`), training seed 1,301,301: sessions to 64M, 120M and 180M (S'64, S'180);
+- M' (`merged`), training seed 1,301,302: sessions to 8M, 16M, 45M, 64M, 120M and 180M (M's
+  own session points plus 120M, so a restart loses less; only M'180 is read).
+
+**Runs.** The seven training tables, 20,004 hands a table, replayed 6 times, all on P2's deals
+(tables 1,301,311 to 1,301,317), so each pairs hand by hand with Stage 1's runs there:
+1. S'180 and M'180 against S64 (Stage 1's file), original: the run scores of the primary
+   reading, beside Stage 1's S180 and M180 against S64 on the same deals.
+2. M'180 against S'180, original and twin: P2' (and its B and G).
+3. S'180 against S'64, original and twin: the extra's counterpart (X').
+4. M'180 against S'64, original: P1'.
+
+Then LBR6-wide-T (seed 1,301,341, 4,000 deals, per-deal rows) on S'64, S'180 and M'180, the
+same deals as Stage 1's, and the arena (seed 1,301,351, 20,000 deals, all-in equity, AIVAT
+off) with S'64, S'180, M'180 and `route:S'64;M'180;all`.
+
+**The primary reading (a case-B screen).** The score of each 180M file is its class A against
+S64 at the training tables (pooled, the mean of the tables) on 1,301,311: S180, S'180 (arm S)
+and M180, M'180 (arm M). Δ = the mean of arm M minus the mean of arm S. Pooled two-sample t
+on the four run scores (`EVALUATION.md`, 5.3; m = n = 2, 2 degrees of freedom), δ = 2 bb/100
+(its margin for the training tables):
+- **PASS** (the limp tree's class-A value at equal iterations is shown): Δ's one-sided 97.5%
+  lower bound above 0. Then all four files are read again against S64 on fresh deals (tables
+  1,301,371 to 1,301,377), and it must PASS again.
+- **FAIL** (a value worth 2 bb/100 is ruled out): Δ's one-sided 95% upper bound under 2.
+- **INCONCLUSIVE** otherwise. With two runs an arm that is the likely outcome unless the arms
+  differ by much more than the training noise; it is written as such, with Δ and its bounds.
+
+**Reported beside it, with no rule:**
+- P2' with rule 2's first half (T ≥ 2 SE), its B (rule 3's last bullet) and G.
+- X' (S'180 against S'64) with its G, and P1'.
+- Training noise, paired by deal: P2' minus P2 and X' minus X (Stage 1's files on the same
+  deals), and the four run scores' spread within each arm, with the σ_T each implies (one or
+  two degrees of freedom: a reading, not an estimate). The run sd against E's.
+- LBR6-wide-T: De of M'180 against S'180 and of S'180 against S'64, paired by deal; rule 7's
+  flag (upper 95% bound over +20). Each file's De against S64 pairs with Stage 1's runs.
+- The arena: each file's result, and M minus S at 180M over the two trainings (the pooled t on
+  the four results, descriptive). The arena's +22.5 ± 9.1 (M180 over S180, Stage 1) is what (b)
+  follows; here it gets its second training.
+- Kevin's list for each comparison (`report.py`), the CPU-hours of each session.
+
+**Trade-offs (safeguard 1).** None adopted: (c) measures, and changes no agent. Its one
+measurement risk is the screen's size (two runs an arm), stated with its result.
+
+**Coverage (safeguard 3).** The training tables, original and twin (limpers from every seat,
+one to five, the bots' own off-menu isolation and limp-raise sizes; nits' limpers are strong);
+the arena's five bots (`call` limps every hand); LBR6-wide-T on the full files (off-menu opens
+of 2, 3.5 and 5bb). Never the held-out tables or LBR6-wide-H. Not covered: strong limpers
+beyond nits, a limp-trapping exploiter, full scale.
+
+**Order and cost.** S' (about 3.8 container-hours), M' (about 5.7), then the runs in the
+order above (about 1.8). About 11.3 in all. A step that looks set to exceed its estimate by
+half gets the remaining order rewritten here before it runs. Every run is logged in
+`steps.jsonl`; the driver skips a step whose output exists, so it restarts cleanly.
+
+## S1a: cheap approximate limp handling, Stage 2(b) a coarse patch, pre-registered (3 Dec 2026)
+
+The second arm Kevin approved (relayed by Manager Fred: (b) runs whatever (c) shows). Written
+and committed before any of its runs, while (c) trains; (b) starts when (c)'s driver logs
+`c2/done`. $0, this container. Seeds inside `s1a-limps-approx`. Driver: `run_stage2b.sh`.
+
+**Why.** A limp patch beside a k200 main file is cheap only at coarse buckets (k20 at full
+scale: 9.9 GB to train against 88 GB at k200, section 8 of `LIMP_APPROX.md`). The lab's
+stand-in is a 5-bucket patch beside the k10 one. It is also the arm that follows the arena,
+where the k10 router gained +16.6 ± 9.4 over S64 (M180 over S180 +22.5 ± 9.1).
+
+**Files.**
+- The k5 tables: `abstraction-build build --out <dir>/k5 --buckets 5`, every other setting
+  the k10 build's (checked against k10's `build_log.jsonl` before training; checksums
+  recorded).
+- M5: Stage 1's M spec (`merged`, six-lean, 100bb, four threads, training seed 1, linear and
+  pruning as there) on the k5 tables, the lab's trainer binary, sessions to 8M, 16M, 45M,
+  64M, 120M and 180M. 180M is the budget where Stage 1's curve peaked: it was still rising at
+  its last point. 0.286B slots at k5 against 0.467B at k10.
+
+**Runs** (the training tables, 20,004 hands a table, replayed 6 times, original tables only:
+a router is S64 outside class A, so no twin is needed):
+1. M5 against S64 on P2's deals (tables 1,301,311 to 1,301,317). It pairs with the extra's M180
+   against S64 there.
+2. The repeat on fresh deals (1,301,361 to 1,301,367): M5 and M180 against S64.
+3. The arena (seed 1,301,351, 20,000 deals, all-in equity, AIVAT off) with
+   `route:S64;M5;all`, beside Stage 1's `route:S64;M180;all` on the same seed.
+4. The audit of M's tree: M180 against itself with the audit hook (tables 1,301,311, nothing
+   replayed), then `audit.py`. The share of class-A flops off the tree, and how the pot and SPR
+   are read, for the patch's own tree; Stage 1 audited S's tree only.
+
+**The primary reading.** Δb = A(M5 against S64) minus A(M180 against S64), paired deal by deal
+(`analyze.py diff`, class A, the training tables pooled). Both routers are S64 outside class A,
+so Δb is `route:S64;M5;all` minus `route:S64;M180;all`: what coarse buckets cost the patch. The
+bar is the no-worse bar for a change that only saves memory (CLAUDE.md):
+- **NO-WORSE**: Δb - 2.5 SE > -2.0 on P2's deals, and again on the repeat.
+- **WORSE**: Δb's upper 95% bound under -2.0 on P2's deals, and the repeat has the same sign.
+- **CAN'T TELL** otherwise.
+- The bar's LBR condition can't be read: LBR6 never reaches a spot a router changes (Stage 1:
+  De 0 exactly). That is a stated gap, not a pass.
+- One training a file: this is a look-1 screen of a configuration (case B). It may rule out a
+  gross loss; it adopts nothing. A NO-WORSE here would at most justify a full-scale test with
+  its own pre-registration and Kevin's decision.
+
+**Reported beside it, with no rule:** M5's class A, B and T against S64 and by table (P1 at
+k5; the router uses only A); Δb by table; the arena's k5 router minus the k10 router
+(unpaired SE); the audit; the M5 file's size and its training's peak memory and CPU-hours;
+Kevin's list for each comparison (`report.py`).
+
+**Trade-offs (safeguard 1).** The coarse patch is the trade-off itself: it saves 39% of the
+patch's slots at the lab's scale (more at full scale: k20 against k200), at the cost Δb
+measures. Nothing is adopted; any adoption goes to Kevin, and the cost at full scale stays
+unknown (over the line by the rule) until a full-scale test.
+
+**Coverage (safeguard 3).** The training tables, original (limpers from every seat, one to
+five, the bots' own off-menu sizes; nits' limpers are strong); the arena's five bots. LBR6 is
+not run, for the reason above. Never the held-out tables or LBR6-wide-H.
+
+**Order and cost.** The k5 tables (under 0.1 container-hours), M5 (4 to 5.7, by M's rate), the
+runs in the order above (about 1). About 6.5 in all.
+
 ## Phase 8b: leaf tables by start state, how much they differ (4 Dec 2026)
 
 $0, on the lab R0 for S1b.0 (`runs/phase8b/leaf_starts/`: `PLAN.md` with its read rule pushed

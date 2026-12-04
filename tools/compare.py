@@ -57,7 +57,10 @@ table's line counts the strategy's decisions and those the engine could not repl
 simulator reopens the betting after an all-in for less than a full raise; the strategy then
 checks or folds). Play a blueprint at its own depth and table size (100 big blinds, even
 stacks, six-max for Phase 8's). With --jobs the strategy is loaded once, before the workers
-start, and shared with them where processes fork (Linux).
+start, and shared with them where processes fork (Linux). Mark 4's searcher (`search6:`) is
+the exception: its workers start fresh (spawn) and load the strategies themselves, since a
+forked worker would wait forever at its first search (`_worker_context`); give its files
+`map=1` so that the workers share their pages.
 """
 from __future__ import annotations
 
@@ -242,6 +245,24 @@ def _init_worker(short_raise: bool) -> None:
     sim.SHORT_RAISE = short_raise
 
 
+def _worker_context(agents):
+    """How run_paired's workers start, and whether the strategies are loaded here first: the
+    start method's context (None for the default) and True to load them.
+
+    A strategy file is big, so it is loaded here, once, and where processes fork (Linux) the
+    workers share it. Mark 4's searcher (`search6:`) can't be shared so: its solves run on a
+    Rust thread pool, which a fork doesn't copy, and a forked worker waits forever at its first
+    search. Its workers start fresh (spawn, as on macOS) and load the strategies themselves;
+    with `map=1` the files are mapped and the workers share their pages."""
+    import multiprocessing
+
+    if any(a.startswith("search6:") for a in agents):
+        return multiprocessing.get_context("spawn"), False
+    if agents and "fork" in multiprocessing.get_all_start_methods():
+        return multiprocessing.get_context("fork"), True
+    return None, bool(agents)
+
+
 def _paired_star(args):
     *rest, start, resample, use_hidden, lean, redeal, exact_luck, players = args
     return paired(*rest, start=start, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
@@ -260,20 +281,16 @@ def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb:
                       players=players)
     from concurrent.futures import ProcessPoolExecutor
 
-    import multiprocessing
-
     chunk = -(-n // jobs)
     chunk += (-chunk) % players  # whole decks
     starts = list(range(0, n, chunk))
     args = [(base, other, min(chunk, n - st), table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all, st,
              resample, use_hidden, lean, redeal, exact_luck, players) for st in starts]
-    context = None
     agents = [sim.agent_name(v) for v in (base, other) if sim.agent_name(v) is not None]
-    if agents:
+    context, preload = _worker_context(agents)
+    if preload:
         for name in agents:  # a strategy file is big: load it here, once, for the workers to share
             sim.strategy(name)
-        if "fork" in multiprocessing.get_all_start_methods():
-            context = multiprocessing.get_context("fork")
     with ProcessPoolExecutor(max_workers=jobs, initializer=_init_worker, initargs=(sim.SHORT_RAISE,),
                              mp_context=context) as ex:
         parts = list(ex.map(_paired_star, args))
