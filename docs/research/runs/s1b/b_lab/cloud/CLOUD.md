@@ -236,13 +236,15 @@ the repo also fetches it (about 750 MB).
 
 ## The second launch (4 Dec 2026)
 
-- Kevin started `launch` at about 16:55 UTC, from a detached checkout of 06f1a3e (#204's
-  merge): #203 changed `engine/` on main after it, so main fails LAUNCH.md's step 1 (now
-  written for 06f1a3e).
-- The dry run: bundle 2d01a7e16926bf7f, 211 trainer files, cap $4.53, "GCE stops it after
-  2h59m36s".
+- Both attempts ran from a detached checkout of 06f1a3e (#204's merge). #203 changed
+  `engine/` on main after it, so main fails LAUNCH.md's step 1, which is now written for
+  06f1a3e.
 - The first machine's final cost was $0.24. Its machine and disk were deleted before the
   launch; its bucket folder stays as it is.
+- **The attempt at about 16:55 UTC never finished**: its upload stopped at 17:02 UTC after the
+  k10 files (the Mac likely slept). No machine was made, $0.
+- **Kevin launched again at about 21:45 UTC, under `caffeinate`**: bundle f0415fc7432aaab9, 211
+  trainer files, the machine made in us-central1-a, cap $4.53, "GCE stops it after 2h59m36s".
 
 ## Files
 
