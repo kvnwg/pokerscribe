@@ -1,0 +1,145 @@
+{
+ "E": {
+  "pilot": {
+   "deals": 200,
+   "seconds": 47.8,
+   "bb100": 172.2259528403403,
+   "se": 49.461380306262896,
+   "counts": {
+    "pfsearch:/tmp/claude-0/s/319342955670/scratchpad/s1b/runs/lab/strategy-64000000.bps?read=never-all-in+near-all-in": {
+     "blueprint_decisions": 7488,
+     "blueprint_off_tree_share": 0.003872863247863248,
+     "fallback": 0,
+     "off_menu": 1247,
+     "preflop": 6694,
+     "searched": 516,
+     "solves": 681,
+     "two": 516
+    }
+   }
+  },
+  "projected_hours_12000": 0.8,
+  "N_E": 12000,
+  "MDE_De_bound": 30.161439940577925
+ },
+ "T": {
+  "mixed": {
+   "hands": 120,
+   "bb100": 0.0,
+   "se": 0.0,
+   "seconds": 9.2,
+   "problems": {
+    "R": {
+     "all in 100bb deep preflop with KQo": 1
+    },
+    "A": {}
+   },
+   "agent": {
+    "decisions": 326,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  },
+  "stations": {
+   "hands": 120,
+   "bb100": 0.0,
+   "se": 0.0,
+   "seconds": 8.5,
+   "problems": {
+    "R": {
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with JTs": 1
+    },
+    "A": {}
+   },
+   "agent": {
+    "decisions": 364,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  },
+  "nits": {
+   "hands": 120,
+   "bb100": -13.314836666666666,
+   "se": 9.410791349434128,
+   "seconds": 9.1,
+   "problems": {
+    "R": {},
+    "A": {}
+   },
+   "agent": {
+    "decisions": 282,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  },
+  "tags": {
+   "hands": 120,
+   "bb100": 2.5902775,
+   "se": 2.5902775,
+   "seconds": 9.3,
+   "problems": {
+    "R": {},
+    "A": {}
+   },
+   "agent": {
+    "decisions": 314,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  },
+  "lags": {
+   "hands": 120,
+   "bb100": -39.64237666666667,
+   "se": 33.681022224358614,
+   "seconds": 10.9,
+   "problems": {
+    "R": {},
+    "A": {}
+   },
+   "agent": {
+    "decisions": 337,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  },
+  "maniacs": {
+   "hands": 120,
+   "bb100": 14.208423333333334,
+   "se": 14.208423333333338,
+   "seconds": 9.5,
+   "problems": {
+    "R": {
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with AKo": 1
+    },
+    "A": {}
+   },
+   "agent": {
+    "decisions": 300,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  },
+  "fish247": {
+   "hands": 120,
+   "bb100": -15.8541,
+   "se": 15.8541,
+   "seconds": 9.0,
+   "problems": {
+    "R": {},
+    "A": {}
+   },
+   "agent": {
+    "decisions": 370,
+    "unreplayable": 0,
+    "hand_over": 0
+   }
+  }
+ },
+ "T_projected_hours_60000": 9.1,
+ "N_T": 60000,
+ "MDE_T": 0.8753759059851087,
+ "stops": []
+}

@@ -8376,7 +8376,11 @@ read once". Against R (the lab file B), in bb/100:
   come back. Beside: no illegal action in E; over fcpa falls on every street. Trade-off t1
   (equal iterations on trees 3.2 and 2.6 times B's) is untested; the 32M files at the tables
   would show at $0 whether the loss shrinks with training.
-- 3(a)'s pilot started at 20:20 UTC, alone.
+- **3(a)'s pilot** (20:20 to 20:22 UTC, alone; `runs/s1b/preflop/results/pilot_a/`): no stop
+  (no illegal action, no crash, no table losing by 3 SE; the strategy flags were R's, beside).
+  12,000 deals project 0.8 h and the seven tables at 60,000 hands 9.1 h, so N_E = 12,000 and
+  N_T = 60,000, as registered. In 200 deals A searched 516 of its 6,694 preflop decisions (all
+  the pots of two after an off-menu action, no fallback). The judged runs started at 20:22.
 - **Cost**: $0.
 
 ## Research notes (paraphrased, with sources)
