@@ -1,1 +1,7 @@
 blueprint (commit 7d3f2df, cargo build --release -p blueprint) 454839cf173271b7ed8195db7d54744e9581ce178dea440bff387b89ae57842e
+lbr6 for 3(b)'s E (commit e70437b0, cargo build --release -p lbr6 --bin lbr6) a5b12b29bc8fc6860d4119ef59e840ccaa2e2212b739f684979bd04184528ba7
+Python bindings for 3(b)'s T (commit e70437b0, pip install ./engine/crates/py; pokerscribe_engine.abi3.so) 242f8d01038afe0fb4724646a52bc006b3428d8883a5719d9bff2a2606ee6f6a
+search for 3(a)'s E and B's preflop leaf tables (commit 8733af0e, PR #205; cargo build --release -p search --bin search) a1393369465b7379870e2171619992708704ab2a831db88e5698c98887aba5c5
+B's preflop leaf tables, strategy-64000000.bps.pfleaf (search leaf --strategy B --tables k10 --start flop --deals 20000 --threads 4 --seed 1302804; 16:38:54 to 16:43:41 UTC, 1,360,316,650 bytes) f0790ff203f86cd213013114de1ef1ea498c40b26ef98683e687dd15616a7603
+Python bindings for 3(a)'s T (commit f9aaca47, PR #205, where Strategy opens pfsearch: names; pip install --target ./engine/crates/py, on PYTHONPATH; pokerscribe_engine.abi3.so) 550ce16b73af7447847c7933c7b84c8254478e6ea9c97beb5595273c17e834ee
+3(a)'s T runs tools/compare.py from a checkout of commit f9aaca47 (PR #205: parse_variant takes pfsearch:, whose workers spawn)
