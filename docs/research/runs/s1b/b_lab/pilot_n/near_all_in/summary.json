@@ -1,0 +1,281 @@
+{
+ "tables": {
+  "fish247": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 412.998,
+   "cpu_s": 419.199,
+   "cpu_s_saved": 419.009486373,
+   "core_s_a_hand": 3.493325,
+   "replayed_hands": 23,
+   "replayed6_bb100": 69.62439415834145,
+   "replayed6_se_bb100": 48.90797537641267,
+   "z": 1.4235795618708003,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 5.357600271113688,
+   "sd_plain_bb_a_hand": 5.632547585096937,
+   "raw_bb100": 116.43927299000974,
+   "raw_se_bb100": 66.99466100119324,
+   "problems": [
+    "{'all in 100bb deep preflop with 85o': 1}"
+   ],
+   "asked": 421,
+   "unreplayable": 0
+  },
+  "lags": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 161.811,
+   "cpu_s": 159.255,
+   "cpu_s_saved": 159.132737442,
+   "core_s_a_hand": 1.3271249999999999,
+   "replayed_hands": 10,
+   "replayed6_bb100": -10.926252583441723,
+   "replayed6_se_bb100": 20.331507139891606,
+   "z": -0.5374049502706947,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 2.227205017719195,
+   "sd_plain_bb_a_hand": 4.420984222818191,
+   "raw_bb100": 76.0091726507158,
+   "raw_se_bb100": 145.73254536059596,
+   "problems": [
+    "{'all in 100bb deep preflop with A5s': 1}"
+   ],
+   "asked": 351,
+   "unreplayable": 0
+  },
+  "maniacs": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 129.639,
+   "cpu_s": 128.409,
+   "cpu_s_saved": 128.258295387,
+   "core_s_a_hand": 1.0700749999999999,
+   "replayed_hands": 9,
+   "replayed6_bb100": 1.8362993307350532,
+   "replayed6_se_bb100": 22.86897948711481,
+   "z": 0.08029651396424091,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 2.505171186443141,
+   "sd_plain_bb_a_hand": 2.8461861077084945,
+   "raw_bb100": 41.933650074107994,
+   "raw_se_bb100": 170.61584667052557,
+   "problems": [
+    "{'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with 52o': 1, 'all in 100bb deep preflop with 92o': 1, 'all in 100bb deep preflop with A8o': 1}"
+   ],
+   "asked": 325,
+   "unreplayable": 0
+  },
+  "mixed": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 311.215,
+   "cpu_s": 306.134,
+   "cpu_s_saved": 306.00750746200004,
+   "core_s_a_hand": 2.5511166666666667,
+   "replayed_hands": 14,
+   "replayed6_bb100": -16.038561222846056,
+   "replayed6_se_bb100": 27.379392450082413,
+   "z": -0.5857895222506218,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 2.999262171139355,
+   "sd_plain_bb_a_hand": 3.812207641230597,
+   "raw_bb100": 3.0867744771052212,
+   "raw_se_bb100": 11.950024412165641,
+   "problems": [
+    "{'all in 100bb deep preflop with 85o': 1, 'all in 100bb deep preflop with AKo': 1, 'all in 100bb deep preflop with A5s': 1}"
+   ],
+   "asked": 376,
+   "unreplayable": 0
+  },
+  "nits": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 386.238,
+   "cpu_s": 381.447,
+   "cpu_s_saved": 381.30452561,
+   "core_s_a_hand": 3.178725,
+   "replayed_hands": 13,
+   "replayed6_bb100": 8.461111111111112,
+   "replayed6_se_bb100": 4.421723446702237,
+   "z": 1.9135324072385143,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 0.4843755349616615,
+   "sd_plain_bb_a_hand": 0.510742293756654,
+   "raw_bb100": 12.083333333333336,
+   "raw_se_bb100": 7.062663339724781,
+   "problems": [
+    "none"
+   ],
+   "asked": 367,
+   "unreplayable": 0
+  },
+  "stations": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 406.418,
+   "cpu_s": 401.02599999999995,
+   "cpu_s_saved": 400.874827114,
+   "core_s_a_hand": 3.341883333333333,
+   "replayed_hands": 23,
+   "replayed6_bb100": -86.09535174500418,
+   "replayed6_se_bb100": 116.84858918666316,
+   "z": -0.7368112216354505,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 12.80012162203793,
+   "sd_plain_bb_a_hand": 12.322774487234962,
+   "raw_bb100": -39.85830755867952,
+   "raw_se_bb100": 150.20144752015014,
+   "problems": [
+    "{'all in 100bb deep preflop with 85o': 1}"
+   ],
+   "asked": 410,
+   "unreplayable": 0
+  },
+  "tags": {
+   "hands": 120,
+   "decks": 20,
+   "exit": 0,
+   "wall_s": 110.487,
+   "cpu_s": 107.62,
+   "cpu_s_saved": 107.474706239,
+   "core_s_a_hand": 0.8968333333333334,
+   "replayed_hands": 11,
+   "replayed6_bb100": 2.3359058289628454,
+   "replayed6_se_bb100": 8.758114307563842,
+   "z": 0.26671332971133616,
+   "loses_by_over_3se": false,
+   "sd_eff_bb_a_hand": 0.959403353492291,
+   "sd_plain_bb_a_hand": 4.96299423421625,
+   "raw_bb100": 97.05663951356944,
+   "raw_se_bb100": 131.73614127802168,
+   "problems": [
+    "none"
+   ],
+   "asked": 324,
+   "unreplayable": 0
+  }
+ },
+ "arena": {
+  "deals": 50,
+  "hands_s": 300,
+  "exit": 0,
+  "wall_s": 182.865,
+  "cpu_s": 266.055,
+  "core_s_a_deal": 5.3211,
+  "wall_s_a_deal": 3.6573,
+  "threads": 4,
+  "illegal_actions": 0,
+  "main": {
+   "bb100": -16.381481481481487,
+   "se": 27.71424103666971,
+   "sd_a_deal_bb100": 195.96927772467643
+  },
+  "actual": {
+   "bb100": -19.233333333333338,
+   "se": 29.75013633993797,
+   "sd_a_deal_bb100": 210.36523147194475
+  },
+  "aivat": {
+   "bb100": -30.179844041030815,
+   "se": 23.010536411415618,
+   "sd_a_deal_bb100": 162.70906335251948
+  },
+  "other_seats": [
+   {
+    "blueprint_decisions": 317,
+    "blueprint_off_tree_share": 0.0,
+    "clock_stopped": 0,
+    "decisions": 411,
+    "fallback": 0,
+    "heaviest_work": 2928039528,
+    "multiway": 6,
+    "name": "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+    "past_leaf": 0,
+    "pruned": 0,
+    "searched": 94,
+    "solves": 79,
+    "unmet": 0,
+    "unsolved": 0,
+    "work_capped": 0
+   }
+  ],
+  "illegal_actions_all": {
+   "0:lab_n.bps?read=never-all-in+near-all-in": 0,
+   "1:search6:lab_n.bps?read=never-all-in+near-all-in&multi=average&miters=6976/33984/4096": 0
+  },
+  "searcher": {
+   "decisions": 411,
+   "searched": 94,
+   "solves": 79,
+   "multiway": 6,
+   "past_leaf": 0,
+   "fallback": 0,
+   "work_capped": 0,
+   "clock_stopped": 0,
+   "unsolved": 0,
+   "unmet": 0,
+   "solves_a_deal": 1.58
+  }
+ },
+ "pooled": {
+  "tables": 7,
+  "hands": 840,
+  "sd_eff_within_bb_a_hand": 5.528290449950897,
+  "sd_plain_within_bb_a_hand": 5.983875198983909,
+  "all_line_bb100": -4.400350731734499,
+  "all_line_se_bb100": 19.001548126818875,
+  "sd_eff_all_line_bb_a_hand": 5.50717185333165,
+  "core_s_a_hand_mean": 2.2655833333333333,
+  "cpu_s_total": 1903.09
+ },
+ "lbr6": {
+  "deals": 20,
+  "hands": 120,
+  "threads": 4,
+  "exit": 0,
+  "wall_s": 844.665,
+  "cpu_s": 915.764,
+  "core_s_a_deal": 45.7882,
+  "seconds": 841.538718885,
+  "illegal_lbr6": 0,
+  "illegal_opponents": 0,
+  "all_in_equity": {
+   "bb_per_100": -98.03676864364368,
+   "se": 132.457587497098
+  },
+  "actual": {
+   "bb_per_100": -21.55833333333337,
+   "se": 136.43725411049036
+  },
+  "a6": {
+   "bb_per_100": -33.133811180695844,
+   "se": 136.77461247646636
+  },
+  "searcher": {
+   "blueprint_decisions": 695,
+   "blueprint_off_tree_share": 0.0,
+   "clock_stopped": 0,
+   "decisions": 808,
+   "fallback": 0,
+   "heaviest_work": 2655860334,
+   "multiway": 18,
+   "past_leaf": 8,
+   "pruned": 0,
+   "searched": 113,
+   "solves": 530,
+   "unmet": 0,
+   "unsolved": 0,
+   "work_capped": 0
+  },
+  "solves_a_deal": 26.5,
+  "past_leaf": 8,
+  "fallback": 0
+ }
+}
