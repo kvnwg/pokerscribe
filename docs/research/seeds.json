@@ -338,6 +338,14 @@
       "use": "Cheap approximate limp handling (docs/research/runs/phase8b/s1a/limps_approx/), $0, pre-registered in experiments.md ('S1a: cheap approximate limp handling, pre-registered'). Moved here on 3 Dec 2026 from 1,301,201 to 1,301,300, which overlapped s1a-repair-screen-free-check (1,301,201 to 1,301,240), for every run not yet done: M180 against S180 at the training tables (one seed a table, the seed plus the table's place in TUNING_TABLES) 1,301,311 to 1,301,317, original and twin; the repeat of S64?read=limp-hu 1,301,321 to 1,301,327; LBR6-wide-T 1,301,341 (repeat 1,301,342); the arena 1,301,351 (repeat 1,301,352); training seeds 1,301,301 and 1,301,302 held for Stage 2's second trainings; 1,301,361 to 1,301,400 held for Stage 2. Runs done before the move stay on their seeds, inside the free check's span: the training tables 1,301,211 to 1,301,217 (A, B, C, D) and their repeat 1,301,221 to 1,301,227 (tools/compare.py's dealing). They share no deals with the free check: its tables are 1,301,201 to 1,301,207 on the same dealing (hand seed = table seed x 100,003 + hand, under 20,004 hands, so disjoint), and its LBR6 (1,301,211) and arena (1,301,221) are the Rust lbr6 and blueprint table-match, other generators. The reproduction of the limp alternatives' figures re-reads that study's own deals on purpose (1,301,701 to 1,301,707, 1,301,721, 1,301,731), which stay its allocation. Training seed 1 for the Stage 1 lab files.",
       "registered_in": "docs/research/experiments.md",
       "date": "2026-12-03"
+    },
+    {
+      "name": "s1b0-leaf-load-lab-checks",
+      "milestone": "S1a",
+      "seeds": [1301601, 1301700],
+      "use": "The lab no-worse checks of loading the leaf tables in f16 (C) or with the opponent alone choosing (B), against (b)'s lab searcher S (docs/research/runs/phase8b/leaf_load/PLAN.md). C: pilot tables 1,301,601 + i, tables 1,301,611 + i, their repeat 1,301,621 + i (i the table's place in TUNING_TABLES), LBR6 pilot 1,301,631, LBR6 1,301,632. B: the same at 1,301,651 + i, 1,301,661 + i, 1,301,671 + i, 1,301,681 and 1,301,682. Amendment 2 (4 Dec 2026, the lab R0 now unpurified, lab_n.bps): the pilots again on it, C's tables 1,301,633 + i and LBR6 1,301,640, B's tables 1,301,683 + i and LBR6 1,301,690; the judged seeds unchanged (none played). The rest held.",
+      "registered_in": "docs/research/runs/phase8b/leaf_load/PLAN.md",
+      "date": "2026-12-04"
     }
   ]
 }
