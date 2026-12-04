@@ -8397,6 +8397,23 @@ hand: `runs/s1b/preflop/T1.md`. A diagnostic, not a gate.
   least 2 SE above 0, grows if at least 2 SE below, else no clear change. B16 and B32 beside.
 - **Cost**: $0, about 4 h 30 min.
 
+## S1b step 3(a): read once, the preflop search passes both conditions (4 Dec 2026)
+
+S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`); the figures are
+in `runs/s1b/preflop/results/README.md`, "3(a), read once". A is the lab file B with the preflop
+search of pots of two on (`pfsearch:`, PR #205), against R (B), in bb/100:
+- **The preflop leak falls**: LBR6-wide-T's win falls by 93.6 ± 6.1 (z -15.26), and the
+  preflop over fcpa from 85.0 to 28.5. The flop's rises from 36.0 to 43.8 (beside).
+- **The tables don't lose**: +0.4 ± 0.3 pooled over 420,000 hands (nits -2.3 ± 0.7 and tags
+  -1.7 ± 0.8, lags +2.4 ± 0.9 and maniacs +4.1 ± 1.2, beside).
+- **Verdict**: (b) with preflop search on is a variant worth registering (reading 4); that goes
+  to the manager. Unlike the two menus (3(b)), the search cuts the leak without a cost at the
+  tables. Trade-off t6: 59% of the off-menu preflop decisions are in pots of three or more and
+  stay with the blueprint.
+- The pilot's projection (about 10 h) overstated the judged runs (under 1 h), as its timing
+  was mostly start-up; the sizes were the registered ones either way.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
