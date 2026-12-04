@@ -59,6 +59,7 @@ A size is one of:
 | `Size::Pot(x)` | The raise adds `x` times the pot as it would stand after calling. `Pot(1.0)` is a pot-sized bet or raise. |
 | `Size::Times(x)` | Raise to `x` times the bet faced. Before any raise preflop that bet is the big blind, so `Times(2.5)` opens to 2.5 big blinds. Skipped when there is no bet to multiply (a first bet after the flop). |
 | `Size::AllIn` | The whole stack. |
+| `Size::MinRaise` | The smallest legal raise: the bet faced plus the last raise's increment (at least a big blind). A min re-raise before the flop, a one-big-blind bet after it. |
 
 `Menus::actions(&state, &mut out)` turns the menu into real `nlhe` actions at any real state:
 fold (when there is a bet to call), check or call, then the raises from small to large. Each
@@ -393,8 +394,9 @@ blueprint needs, built beside the heads-up game, which is unchanged.
 - **`TableMenus`**: lists of sizes per street and raise as in `Menus`, one set for pots of two
   players (`heads_up`) and one for three or more (`multiway`), with opening sizes by seat
   (`opens`, button 0) and who may limp (`Limp::Nobody`, `SmallBlind` or `Everyone`).
-  `TableMenus::by_name` gives `six-test`, `six-lean`, `six-rich` and `six-wide` (each described
-  in `src/table.rs`); `TableMenus::from_menus` uses a heads-up menu in every pot.
+  `TableMenus::by_name` gives `six-test`, `six-lean`, `six-rich` and `six-wide`, and S1b step
+  3(b)'s `six-lean-reraises` and `six-lean-opens` (each described in `src/table.rs`);
+  `TableMenus::from_menus` uses a heads-up menu in every pot.
 - **`count_table(&table_root(players, stack_bb), &menus)`** counts the tree without building it,
   by street and by players still in, with the distinct situations at which each street's
   betting starts. Street starts with the same chips in front of each seat and the same
@@ -420,6 +422,8 @@ At 100 big blinds, six players, 169 buckets preflop and 200 after:
 | `six-lean` | 6.93M | 1.385B | 2.94B | 66% | 144 |
 | `six-rich` | 42.8M | 8.55B | 17.98B | 67% | 204 |
 | `six-wide` | 103.6M | 20.7B | 44.27B | 66% | 238 |
+| `six-lean-reraises` | 21.9M | 4.37B | 9.39B | 63% | 178 |
+| `six-lean-opens` | 17.8M | 3.56B | 7.59B | 65% | 203 |
 
 What moves the size (from `examples/table_sizes.rs`): letting everyone limp multiplies the tree
 by 7 to 8; a second preflop open size by 1.9 to 2.4; one more heads-up size after the flop adds
