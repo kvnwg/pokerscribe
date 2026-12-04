@@ -1,0 +1,10 @@
+limp_hu.json
+  mixed     T   +0.56 ±  0.18 | A   +0.56 ±  0.18 | B   +0.00 ±  0.00
+  stations  T   +0.22 ±  0.17 | A   +0.22 ±  0.17 | B   +0.00 ±  0.00
+  nits      T   +0.83 ±  0.11 | A   +0.83 ±  0.11 | B   +0.00 ±  0.00
+  tags      T   +0.44 ±  0.08 | A   +0.44 ±  0.08 | B   +0.00 ±  0.00
+  lags      T   +0.38 ±  0.10 | A   +0.38 ±  0.10 | B   +0.00 ±  0.00
+  maniacs   T   -0.01 ±  0.13 | A   -0.01 ±  0.13 | B   +0.00 ±  0.00
+  fish247   T   +0.78 ±  0.16 | A   +0.78 ±  0.16 | B   +0.00 ±  0.00
+  pooled    T   +0.46 ±  0.05 | A   +0.46 ±  0.05 | B   +0.00 ±  0.00
+  coverage: all 24.5% of hands (100% of A), pre 24.5% of hands (100% of A), post 5.6% of hands (23% of A), one 17.2% of hands (70% of A), hupost 1.2% of hands (5% of A)
