@@ -8124,6 +8124,11 @@ build (below); nothing judged has.
       nothing would be 11% (it would need x over +1.98 bb/100). At full size it takes about
       312 core-hours (P and R 144 each, L 23).
   - Nothing judged has run. The figures and sizes went to the manager.
+- **The manager's decisions** (08:34 UTC, `PLAN.md`, "The go and the sizes"):
+  - C: go at the rule's sizes (N_V 600, N_L 1,000), $0, below S1b's judged runs.
+  - B: stopped by the rule, with no spend and no amendment. B keeps counting as over 2 bb/100
+    (P's power at the cap would have been 11%). It is revisited only if it becomes the leading
+    design, as a costed plan for Kevin.
 
 ## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
 
