@@ -30,7 +30,10 @@
 //! [`ReadRules`] change this at play time (ROADMAP 4.1 item 2), each off by default: with
 //! `never_all_in` a raise that isn't all in is never read as the menu's all-in where the menu
 //! has another raise; with `last_node`, off the tree a seat plays the stored strategy of the
-//! last decision point where it acted on the tree instead of checking or calling.
+//! last decision point where it acted on the tree instead of checking or calling; with
+//! `limp_hu`, a pot that reached the flop with two players after one limp the tree has no room
+//! for is read after the flop as the tree's own limped pot (the small blind's complete and the
+//! big blind's check), seats by their order after the flop.
 
 use std::io;
 use std::path::Path;
@@ -38,10 +41,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use abstract_game::{
-    map_size, pot_fraction, table_root_with_ante, Bucketer, Mapping, TableGame, TableNext,
+    map_size, pot_fraction, table_root_with_ante, Bucketer, Limp, Mapping, TableGame, TableNext,
 };
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Config, LegalActions, State};
+use nlhe::{Action, Card, Config, LegalActions, State, Street};
 
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
@@ -71,10 +74,21 @@ pub struct ReadRules {
     /// the legal range), the all-in stays all in. A seat that never acted on the tree still
     /// checks or calls.
     pub last_node: bool,
+    /// A limp-specific mapping onto existing nodes (`docs/research/runs/phase8b/s1a/
+    /// limps_approx/`): a hand that reached the flop with two players after exactly one limp
+    /// by a seat other than the small blind, nobody raising and the small blind folded, is
+    /// read after the flop as the tree's own limped pot, the small blind's complete and the big
+    /// blind's check, everyone else folded. The real big blind (first to act after the flop)
+    /// takes the abstract small blind's seat and the limper the abstract big blind's; the real
+    /// pot (the folded small blind's chips in it) differs from the abstract one only by that
+    /// dead half blind. Before the flop the hand is read as without the rule (the limp as the
+    /// smallest open). Only for a tree where that seat can't limp (where it can, the limp is
+    /// read as itself and the rule changes nothing). Play and the range readings follow it.
+    pub limp_hu: bool,
 }
 
 impl ReadRules {
-    /// Rules as a name writes them: `none`, or `never-all-in` and `last-node` joined by `+`
+    /// Rules as a name writes them: `none`, or `never-all-in`, `last-node` and `limp-hu` joined by `+`
     /// (not a comma, which separates the files of a list such as `table-match
     /// --strategies`).
     pub fn parse(text: &str) -> Result<ReadRules, String> {
@@ -86,9 +100,10 @@ impl ReadRules {
             match word {
                 "never-all-in" => rules.never_all_in = true,
                 "last-node" => rules.last_node = true,
+                "limp-hu" => rules.limp_hu = true,
                 _ => {
                     return Err(format!(
-                        "read={text}: none, or a list of never-all-in and last-node"
+                        "read={text}: none, or a list of never-all-in, last-node and limp-hu"
                     ))
                 }
             }
@@ -104,6 +119,9 @@ impl ReadRules {
         }
         if self.last_node {
             words.push("last-node");
+        }
+        if self.limp_hu {
+            words.push("limp-hu");
         }
         if words.is_empty() {
             "none".into()
@@ -152,6 +170,16 @@ struct Place {
     /// With [`ReadRules::last_node`], where `node` is `None`: the last decision point where
     /// the seat to act acted on the tree, and the abstract line there.
     fallback: Option<(u32, State)>,
+}
+
+/// Where [`ReadRules::limp_hu`] starts reading a hand: the decision point at the flop of the
+/// tree's own limped pot, the abstract line there, the first move of the real history after
+/// the flop, and each real seat's abstract seat after the flop.
+struct LimpHu {
+    node: u32,
+    abs: State,
+    from: usize,
+    seats: [u8; nlhe::MAX_PLAYERS],
 }
 
 /// How a decision point reads a real action (see `TableBlueprint::read`).
@@ -325,12 +353,30 @@ impl<B: Bucketer> TableBlueprint<B> {
         let n = self.game.players();
         let button = public.button();
         let mut node = (!tree.is_empty() && public.num_players() == n).then_some(0u32);
+        let hu = self.limp_hu_start(public);
+        let (from, seats) = match &hu {
+            Some(h) => {
+                abs = h.abs.clone();
+                node = Some(h.node);
+                (h.from, Some(h.seats))
+            }
+            None => (0, None),
+        };
+        let seat_of = |real: usize| match seats {
+            Some(map) => map[real] as usize,
+            None => (real + n - button) % n,
+        };
         // With `last_node`: each abstract seat's last decision point on the tree, and the
         // length of the abstract line there.
         let mut last = [None::<(u32, usize)>; nlhe::MAX_PLAYERS];
         for (i, m) in public.history().iter().enumerate() {
+            if i < from {
+                real.apply(m.action)
+                    .expect("the public history is legal in its own table");
+                continue;
+            }
             if let Some(at) = node {
-                let seat = (m.seat as usize + n - button) % n;
+                let seat = seat_of(m.seat as usize);
                 node = if tree.node(at).player as usize != seat {
                     None
                 } else {
@@ -343,7 +389,7 @@ impl<B: Bucketer> TableBlueprint<B> {
             real.apply(m.action)
                 .expect("the public history is legal in its own table");
         }
-        let to_act = public.current_player().map(|p| (p + n - button) % n);
+        let to_act = public.current_player().map(seat_of);
         if let Some(at) = node {
             if tree.node(at).street != public.street()
                 || to_act != Some(tree.node(at).player as usize)
@@ -373,7 +419,78 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
     }
 
-    /// The decision point whose strategy answers at `place`, the abstract line there and
+    /// With [`ReadRules::limp_hu`], where the reading of a heads-up limped pot starts after
+    /// the flop: `None` without the rule, before the flop, for any other hand, or where the
+    /// tree has no such limped pot (no small blind's complete) or has room for the limp.
+    fn limp_hu_start(&self, public: &PublicState<'_>) -> Option<LimpHu> {
+        let n = self.game.players();
+        if !self.rules.limp_hu
+            || n < 3
+            || public.num_players() != n
+            || public.street() == Street::Preflop
+            || !matches!(self.game.menus().limp, Limp::SmallBlind)
+        {
+            return None;
+        }
+        let (sb, bb) = (public.small_blind_seat(), public.big_blind_seat());
+        let history = public.history();
+        let mut limper = None;
+        let mut from = history.len();
+        for (i, m) in history.iter().enumerate() {
+            if m.street != Street::Preflop {
+                from = i;
+                break;
+            }
+            let seat = m.seat as usize;
+            match m.action {
+                Action::RaiseTo(_) => return None,
+                Action::Call if seat != sb && seat != bb && limper.is_none() => {
+                    limper = Some(seat)
+                }
+                Action::Call => return None,
+                Action::Check if seat == bb => {}
+                Action::Check => return None,
+                Action::Fold => {}
+            }
+        }
+        let limper = limper?;
+        if !public.is_folded(sb) || (0..n).filter(|&s| !public.is_folded(s)).count() != 2 {
+            return None;
+        }
+        // The tree's own limped pot: everyone folds to the small blind, who completes, and
+        // the big blind checks (abstract seats: the button 0, the small blind 1, the big
+        // blind 2).
+        let tree = self.game.tree();
+        let (small, big) = (1usize, 2usize);
+        let mut abs = self.root.clone();
+        let mut at = 0u32;
+        while tree.node(at).street == Street::Preflop {
+            let p = tree.node(at).player as usize;
+            let want = if p == small {
+                Action::Call
+            } else if p == big {
+                Action::Check
+            } else {
+                Action::Fold
+            };
+            let index = tree.actions(at).position(|a| a == want)?;
+            at = self.follow(at, &mut abs, index)?;
+        }
+        if tree.node(at).player as usize != small {
+            return None;
+        }
+        let mut seats = [u8::MAX; nlhe::MAX_PLAYERS];
+        seats[bb] = small as u8;
+        seats[limper] = big as u8;
+        Some(LimpHu {
+            node: at,
+            abs,
+            from,
+            seats,
+        })
+    }
+
+    /// The decision point whose strategy answers at `place`, the abstract line and
     /// how many board cards its buckets see: the decision point reached, or off the tree the
     /// [`ReadRules::last_node`] fallback; `None` where the blueprint checks or calls.
     fn answering<'p>(
@@ -519,9 +636,26 @@ impl<B: Bucketer> TableBlueprint<B> {
         }
         let button = public.button();
         let mut real = State::from_seed(&Self::config_of(public), 0);
-        let mut branches: Vec<(u32, State, f64)> = vec![(0, self.root.clone(), 1.0)];
-        for m in public.history() {
-            let seat = (m.seat as usize + n - button) % n;
+        let hu = self.limp_hu_start(public);
+        let (from, seats) = match &hu {
+            Some(h) => (h.from, Some(h.seats)),
+            None => (0, None),
+        };
+        let seat_of = |real: usize| match seats {
+            Some(map) => map[real] as usize,
+            None => (real + n - button) % n,
+        };
+        let mut branches: Vec<(u32, State, f64)> = match hu {
+            Some(h) => vec![(h.node, h.abs, 1.0)],
+            None => vec![(0, self.root.clone(), 1.0)],
+        };
+        for (i, m) in public.history().iter().enumerate() {
+            if i < from {
+                real.apply(m.action)
+                    .expect("the public history is legal in its own table");
+                continue;
+            }
+            let seat = seat_of(m.seat as usize);
             let mut next = Vec::with_capacity(branches.len() * 2);
             for (at, abs, p) in branches {
                 if tree.node(at).player as usize != seat {
@@ -553,7 +687,7 @@ impl<B: Bucketer> TableBlueprint<B> {
             real.apply(m.action)
                 .expect("the public history is legal in its own table");
         }
-        let to_act = public.current_player().map(|p| (p + n - button) % n);
+        let to_act = public.current_player().map(seat_of);
         let mut out: Vec<(u32, f64)> = Vec::new();
         for (at, _, p) in branches {
             let node = tree.node(at);

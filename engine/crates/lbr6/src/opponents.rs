@@ -54,6 +54,8 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
                     .with_read_rules(rules),
             )
         }
+    } else if let Some(rest) = spec.strip_prefix("route:") {
+        Arc::new(blueprint::open_route(rest, load)?)
     } else if let Some(name) = spec.strip_prefix("agent:") {
         let agent = arena::bots::builtin(name).ok_or_else(|| format!("no arena agent {name:?}"))?;
         Arc::new(crate::AgentStrategy::new(agent))
