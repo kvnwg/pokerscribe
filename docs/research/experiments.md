@@ -8037,6 +8037,55 @@ before the data, `RESULTS.md`).
   recommended.
 - The play cost of the difference is unmeasured (safeguard 1: over 2 bb/100).
 
+## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
+
+The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
+reading `read.py`. C's and B's pilots have run on the purified file (below); nothing judged has.
+
+- **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
+  machine. Two options load the same file differently: C rounds the values to f16 when read
+  (58.9 GB), and B lets only the searcher's opponent choose at the flop's leaves (7 lanes,
+  51.5 GB). Each changes play, so each counts as over 2 bb/100 until it passes a no-worse check.
+- **The agents**: S is S1b.0 (b)'s lab searcher on the lab R0. C and B are S with
+  `leaf-values=f16` and `leaf-choice=opponent`, the search6 options of #183, off by
+  default.
+- **Conditions**, C first, then B:
+  - P: `tools/compare.py V --base S` on the seven training tables, pooled ("replayed 6 times");
+  - L: LBR6-wide-T against V and against S, paired by deal;
+  - R: P again on fresh seeds after a pass.
+- **The bar** is Kevin's no-worse bar: x - 2.5 SE > -2.0 bb/100 in P and in R, and LBR6 not
+  winning more against V at z +2.5.
+- **Sizes**: a rule fixed now, its figures from each variant's pilot. N_V makes P's chance to
+  pass 80% if V changes nothing, at least 600 and at most 2,400 hands a table. Over the cap the
+  check stops and goes to the manager. The pilot's figures go to the manager before any judged
+  hand.
+- **Seeds**: `s1b0-leaf-load-lab-checks`, 1,301,601 to 1,301,700.
+- **C's pilot** (4 Dec, $0, `pilot_C/`):
+  - 1 hand of 840 differs. P: -0.91 ± 0.91 bb/100. L: x_L +3.3 ± 17.4 bb/100 (z +0.19).
+  - By the rule: N_V 600 hands a table, N_L 2,200 deals (MDE about 12.4 bb/100). With R, about
+    15 core-hours.
+- **Amendment 1**: the pilot stopped on two "all in 100bb deep preflop" flags at mixed, which
+  were S's own play. The manager accepted the pilot. The flag now stops a run only where V's and
+  S's flags differ.
+- **Moved to the unpurified file**: Kevin took purification off S1b's default (#190). The lab
+  R0 becomes the unpurified 64M lab file with N. Both pilots are repeated on it before any judged
+  hand, with sd_V and the sizes recomputed. C's and B's pilots here, on the purified file, stay
+  pilots.
+- **B's pilot** (4 Dec, $0, on the purified file, `pilot_B/`): a pilot only, never pooled and
+  not used for the sizes.
+  - 0 hands of 840 differ. P: +0.0 ± 0.0 bb/100.
+  - L: one deal of 100 differs (deal 53, by 4.97 bb), so x_L +0.83 ± 0.83 bb/100 (z +1.00).
+  - Problems: three "all in 100bb deep preflop" flags, all S's (tags AKo, maniacs 55, fish247
+    Q7s), none of V's. No stop under Amendment 1.
+  - Cost: 983 core-s for the tables' 840 hands; 1,355 and 1,325 core-s for the two LBR6 arms'
+    100 deals (B's and S's).
+  - B changes S's play rarely: its option acts only at the flop's leaves of a pot of two.
+- **Amendment 2** (4 Dec, before any judged hand): C and B move to `lab_n.bps` (the unpurified
+  file, sha256 f9d4ea25...) and its leaf tables `lab_n.bps.leaf` (3948899e...). The pilots run
+  again there on fresh seeds (C's tables 1,301,633 + i and LBR6 1,301,640; B's 1,301,683 + i and
+  1,301,690), each sizing its own variant by the rule. The judged seeds are unchanged (none
+  played). They run after S1b's timing pilot on that file, which needs the machine alone.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
