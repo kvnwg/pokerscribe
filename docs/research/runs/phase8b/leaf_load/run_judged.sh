@@ -20,9 +20,11 @@
 # STOP in the output folder holds the reason, and a later start refuses while it is there.
 #
 # Restart-safe: a piece whose file exists never runs again, and one killed before its end
-# reruns from its start (it plays the same hands). Paths as laid out in the worker's
-# scratchpad (as run_pilot.sh). The seeds and sizes can be overridden only for a test of the
-# script on other seeds (JUDGED_TEST=1).
+# reruns from its start (it plays the same hands). A second start refuses while a run (or a
+# piece of it) still holds the lock; a start after the machine restarted clears the old run's
+# process ids, which the new machine may have given to other processes. Paths as laid out in
+# the worker's scratchpad (as run_pilot.sh). The seeds and sizes can be overridden only for a
+# test of the script on other seeds (JUDGED_TEST=1).
 set -uo pipefail
 V=${1:?C}
 [ "$V" = C ] || { echo "only C has the manager's go" >&2; exit 2; }
@@ -43,6 +45,9 @@ fi
 ROUT=${OUT}_R
 RUN=$OUT/running
 mkdir -p "$OUT" "$ROUT" "$RUN"
+exec 9> "$OUT/lock"
+flock -n 9 || { echo "a run of $V is already going" >&2; exit 1; }
+rm -f "$RUN"/*.pid
 BF=lab_n.bps
 S="search6:$BF?read=$READ&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=$BF.leaf&map=1"
 VN="$S&leaf-values=f16"
