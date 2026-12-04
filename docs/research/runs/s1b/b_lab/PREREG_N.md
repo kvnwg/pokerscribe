@@ -8,10 +8,11 @@ applies: "For (b), the searcher on the lab R0 against the lab R0 at a lab budget
 training tables and LBR6-wide-T. It is a screen, never a promotion (2.3), and costs $0 in the
 S4/S5 worker's container, where the files are.
 
-**Status.** Everything below is fixed now except three items, which a commit adds before any
-judged hand: the main commit the binaries are built from and their sha256s, and N_T and N_A
-(from the timing pilot, by the rule under "Sizes"). The new leaf tables' sha256 was added on
-4 Dec 2026, before any pilot ran. **Amended before any judged hand** (Amendment 3, at the end):
+**Status.** Everything below is fixed. The last three items were added on 4 Dec 2026, about
+04:30 UTC, before any judged hand: the main commit the binaries are built from (4add526) and
+their sha256s, and N_T = 10,800 and N_A = 8,100, from the registered pilot by the rule under
+"Sizes" (the last section). The new leaf tables' sha256 was added on 4 Dec 2026, before any
+pilot ran. **Amended before any judged hand** (Amendment 3, at the end):
 both arms read with `never-all-in+near-all-in`. Te and the selection rule itself (the family, the
 transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2). Until he fixes them,
 (b)'s figures are reported and rank nothing.
@@ -38,9 +39,9 @@ this file (trade-off (f) below).
 | Spec | `../p_lab/spec.json`, sha256 `3c1c7ddbae81f549a9707dc1be5caba3fecf91fcda8b36f5d5298b3ce7dfb5b7`: `six-lean`, 100bb, k10, no pruning, dense layout with the full average, 4 threads, training seed 1 |
 | **The lab R0 without P**: the worker's 64M file (stages at 16M, 32M and 64M; 3,623 s), played with `read=never-all-in+near-all-in` (Amendment 3) | `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b` |
 | Leaf tables, `lab_n.bps.leaf` (`search leaf --strategy lab_n.bps --tables k10 --deals 20000 --lanes 16 --threads 4`, the 92c2147 binary; the worker, 4 Dec 2026, before the pilot: 294,751,206 bytes, 45,999 leaves, 180 parts, seed 7, peak 861 MB) | `3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d` |
-| `search` binary | built from main at or after #192's merge, in the worker's container (Amendment 3): the commit and sha256 are written here before any judged hand. Until Amendment 3 it was 92c2147's (`7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89`), which built the leaf tables and played the first pilot |
-| Bindings (`pokerscribe_engine`, for `compare.py`) | built from the same commit (Amendment 3), sha256 written here before any judged hand. Until Amendment 3: f3421cc's `0a1deb89e5ad4cfcf4ea72de1272caec213ce6f06a057ee051f14d706124c9cd`, which can't read `near-all-in` |
-| Tools | `compare.py` and `tools/shards.py` from the same commit. That `compare.py` has #180's spawn fix, so a table shard may use `--jobs`; the hands are the same at any `--jobs` |
+| `search` binary | built from main at #192's merge, `4add526c6c7aaaa2c07b5cc8a19e6a1412e26f1d`, in the worker's container (Amendment 3): `c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e`. Until Amendment 3 it was 92c2147's (`7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89`), which built the leaf tables and played the first pilot |
+| Bindings (`pokerscribe_engine`, for `compare.py`) | built from the same commit, 4add526 (Amendment 3), in their own `PYTHONPATH` folder, import path checked: `pokerscribe_engine.abi3.so` `cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404`. Until Amendment 3: f3421cc's `0a1deb89e5ad4cfcf4ea72de1272caec213ce6f06a057ee051f14d706124c9cd`, which can't read `near-all-in` |
+| Tools | `compare.py` and `tools/shards.py` from the same commit, 4add526 (unchanged on main since, at 3b1508c). That `compare.py` has #180's spawn fix, so a table shard may use `--jobs`; the hands are the same at any `--jobs` |
 
 ## Arms
 
@@ -60,9 +61,9 @@ from the reservation `roadmap-s1b0-comparisons`), in `PREREG.md`'s layout plus 2
 
 | Condition | Measure | Size | Seed |
 | --- | --- | --- | --- |
-| T | `tools/compare.py S --base R`, as in `PREREG.md`: the seven training tables on their own decks, pooled, the "replayed 6 times" figure with each deck of each table one unit | N_T hands a table | 1,301,526 + the table's place in `TUNING_TABLES`, from 0: mixed 1,301,526, stations 527, nits 528, tags 529, lags 530, maniacs 531, fish247 532 |
+| T | `tools/compare.py S --base R`, as in `PREREG.md`: the seven training tables on their own decks, pooled, the "replayed 6 times" figure with each deck of each table one unit | N_T = 10,800 hands a table | 1,301,526 + the table's place in `TUNING_TABLES`, from 0: mixed 1,301,526, stations 527, nits 528, tags 529, lags 530, maniacs 531, fish247 532 |
 | E | LBR6-wide-T against R and against S on one seed. De = (against S) - (against R), paired by deal, all-in equity (A6 reported) | N_E = 12,000 deals | 1,301,536 |
-| A, reported | the arena: S at one seat among five R (`search table-match`), plain figure (AIVAT reported) | N_A deals | 1,301,537 |
+| A, reported | the arena: S at one seat among five R (`search table-match`), plain figure (AIVAT reported) | N_A = 8,100 deals | 1,301,537 |
 | Speed, reported | `search table-latency` on S, record then run, one thread, guard 60 s, clock guard off: p50, p95, p99, worst, fallbacks and deadline violations against that guard | 300 deals | 1,301,538 |
 | Timing pilot, never pooled | S and R at each table (120 hands, `compare.py`), the arena (50 deals) and LBR6-wide-T against S (20 deals) | as written | Amendment 3: 1,301,544 the tables, 1,301,545 the arena, 1,301,539 LBR6. The first pilot (N alone, 92c2147) used 1,301,541, 542 and 543 |
 
@@ -83,6 +84,8 @@ Seeds 1,301,533 to 1,301,535 are left unused, as 1,301,508 to 1,301,510 were.
 ## Sizes
 
 - **N_E = 12,000 deals**, as before.
+- **Fixed from the registered pilot** (the last section, before any judged hand): **N_T = 10,800
+  hands a table** and **N_A = 8,100 deals**.
 - **N_T and N_A by `PREREG.md`'s rule**, from this file's pilot:
   - N_T: the same at every table, a multiple of 600, the largest whose projected run (S and
     R, all seven tables, perfectly packed on 4 cores) takes at most 12 container-hours, and at
@@ -197,3 +200,98 @@ The S4/S5 worker, 4 Dec 2026, 02:05:57 to 02:30:16 UTC, every exit 0. The setup:
   rate, E against S at 12,000 deals would take about 22 container-hours on 4 threads. N_E stays
   12,000: it was fixed before any pilot, and a size isn't changed for speed. The sizes come from
   the registered pilot with `near-all-in`.
+
+## The registered pilot and the sizes (4 Dec 2026, before any judged hand)
+
+### The equivalence check (passed)
+
+The S4/S5 worker, 4 Dec 2026, about 03:46 UTC. 4add526's build, played with N alone, reproduced
+the first pilot (92c2147, N alone) exactly:
+- **`compare.py` at tags**, 120 hands on 1,301,541: the table's line and the Rust strategy's line
+  are identical, character for character. The engine was asked 320 times and replayed every
+  decision.
+- **The arena**, 50 deals on 1,301,542: all 129 values of `arena.json` and all 160 of the
+  report are equal to every digit. Left out as clock fields: `timing.seconds`,
+  `hands_per_second`, `threads`.
+- **LBR6-wide-T against S**, 20 deals on 1,301,543: all 244 values of `lbr6.json` are equal to
+  every digit, and the printed line is identical. Left out as clock fields: `seconds`,
+  `hands_per_second` (and per thread), `local_seconds`, and `local_ms_by_opponents` (the mean
+  decision time an opponent, in ms).
+
+### The registered pilot (near-all-in, 4add526; never pooled)
+
+The S4/S5 worker, 4 Dec 2026, 03:45:38 to 04:14:50 UTC, every exit 0. The setup:
+- 4add526's binary, bindings and tools, and `lab_n.bps` and `lab_n.bps.leaf` as above.
+- Both arms read with `read=never-all-in+near-all-in`.
+- The machine was alone (load 0.53 at the start, no other process over 5% CPU).
+- The tables ran at `--jobs 1`, four at a time. The arena and LBR6 ran at `--threads 4`.
+
+| Table (seed 1,301,544, 120 hands) | core-s a hand (S and R) | hands that differ | S minus R, bb/100 | z |
+| --- | --- | --- | --- | --- |
+| mixed | 2.55 | 14 | -16.0 ± 27.4 | -0.59 |
+| stations | 3.34 | 23 | -86.1 ± 116.8 | -0.74 |
+| nits | 3.18 | 13 | +8.5 ± 4.4 | +1.91 |
+| tags | 0.90 | 11 | +2.3 ± 8.8 | +0.27 |
+| lags | 1.33 | 10 | -10.9 ± 20.3 | -0.54 |
+| maniacs | 1.07 | 9 | +1.8 ± 22.9 | +0.08 |
+| fish247 | 3.49 | 23 | +69.6 ± 48.9 | +1.42 |
+
+- **The tables**:
+  - pooled -4.4 ± 19.0 over 840 hands, "replayed 6 times", each deck one unit;
+  - sd 5.53 bb a hand pooled within tables (5.51 as the ALL line pools them; the first pilot
+    5.51), stations dominating;
+  - 2.27 core-s a hand on average, 1,903 core-s in all (2.13 in the first pilot);
+  - the Rust strategy was asked 324 to 421 times a table and replayed every decision;
+  - `compare.py`'s "all in 100bb deep preflop" label on ten hands, all on R's line, none on S's:
+    fish247 85o; lags A5s; maniacs AKo, 52o, 92o, A8o; mixed 85o, AKo, A5s; stations 85o.
+- **The arena** (seed 1,301,545, 50 deals):
+  - 5.32 core-s a deal, 266 core-s in all (9.16 in the first pilot);
+  - S -16.4 ± 27.7 bb/100 all-in equity, actual -19.2 ± 29.8, AIVAT -30.2 ± 23.0, so the sd a
+    deal is 196 (AIVAT 163);
+  - 411 searcher decisions, 94 searched, 1.58 solves a deal, 6 multiway;
+  - no `past_leaf`, fallback, work-capped, clock-stopped, unsolved or `unmet` decision;
+  - no illegal action.
+- **LBR6-wide-T against S** (seed 1,301,539, 20 deals):
+  - 45.8 core-s a deal, 916 core-s in all (26.9 in the first pilot);
+  - 26.5 solves a deal;
+  - 808 searcher decisions, 113 searched, 18 multiway;
+  - `past_leaf` 8, 0.99% of decisions (1.03% on the purified file in `PREREG.md`'s pilot): multiway
+    flops after the round's second raise, past the round subgame's leaves, played by the
+    blueprint (`search/src/six.rs`, `Decide::PastLeaf`);
+  - no fallback, work-capped, clock-stopped, unsolved or `unmet` decision;
+  - no illegal action by LBR6 or the opponents;
+  - its bb/100 is a by-product, not a reading.
+- **The stop rule doesn't stop it**:
+  - no illegal action and no fallback;
+  - the lowest z at a table is -0.74 (stations), so no table where S loses by more than 3 SE;
+  - 26.5 solves a deal is inside 10 to 40.
+
+  The judged runs go ahead.
+- **Its files** are committed by the worker under `pilot_n/near_all_in/`, and the equivalence
+  check under `pilot_n/equivalence_4add526/`.
+
+### The sizes (fixed)
+
+| | Size | Projected time | Projected SE | MDE (3.34 SE) | 2.5 SE |
+| --- | --- | --- | --- | --- | --- |
+| **T** | **N_T = 10,800 hands a table** (1,800 decks of 6), 75,600 in all | 47.6 core-hours, 11.9 container-hours on 4 cores (11,400 would take 12.6) | 2.01 bb/100 (sd 5.53; 2.00 at 5.51) | 6.72 | 5.03 |
+| **A**, reported | **N_A = 8,100 deals** | 2.99 container-hours (8,150 would take 3.01) | 2.18 bb/100 plain, AIVAT 1.81 | 7.27 | 5.44 |
+| **E** | N_E = 12,000 deals (fixed) | against S, about 38 container-hours at this pilot's rate (22 at the first's); against R, well under an hour | 5.2 to 7.6 bb/100 (below) | 17 to 26 | 13 to 19 |
+
+- **T's SE is about 1.8 times `PREREG.md`'s** (2.01 against 1.13). The sd a hand is 5.53 here,
+  against 3.11 on the purified file. Both pilots on this file agree on it (5.51 and 5.53 within
+  tables).
+- **E's time**: 45.8 core-s a deal here and 26.9 in the first pilot, each on 20 deals (the time
+  a deal is heavy-tailed). On 4 threads, E against S takes about 38 container-hours at this rate,
+  22 at the first's, and about 30 on both pooled. N_E was fixed before any pilot and a size isn't
+  changed for speed, so it stays 12,000.
+- **E's SE**: the pilot has no paired E. Against S alone, the spread of 593 bb/100 a deal gives
+  5.4 at 12,000 deals. Paired with R at the lab P check's correlation of 0.53, SE_E is about 5.2
+  if R's spread matches S's; uncorrelated, it is about 7.6. The guard De + 1.96 SE_E < 20 then
+  holds for De under about 10 with SE_E 5.2, and under about 5 with SE_E 7.6.
+- **All together**, at these rates: about 53 container-hours (E against S, T and A), plus the
+  speed run and E against R. That is about two and a half days of the worker's container, at $0.
+- **Wall time isn't a size**: each run plays to its size whatever it takes.
+- **Only the speed run needs the machine alone**. Every judged figure counts iterations, never the
+  clock. Other $0 work beside the other conditions changes only their wall time and their
+  reported core-seconds.
