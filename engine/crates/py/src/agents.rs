@@ -201,7 +201,7 @@ pub fn search_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
 /// is played through [`strategy_agent`], as the search agent is. `None` for any other name;
 /// an error when the file, its tables or its preflop leaf tables can't be loaded.
 pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
-    let rest = name.strip_prefix("pfsearch:")?;
+    let rest = name.strip_prefix(search::table_preflop::PREFIX)?;
     let (path, tables, load, read) = match split_options(rest) {
         Ok(x) => x,
         Err(e) => return Some(Err(format!("{name}: {e}"))),

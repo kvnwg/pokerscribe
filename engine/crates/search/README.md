@@ -690,7 +690,15 @@ preflop search (Pluribus's rule allows up to four players) is deferred
   searcher's earlier decisions fixed as in the heads-up agent. After the flop the blueprint
   plays, reading the real line as always.
 - **By name**: `pfsearch:<file>` in the Python bindings (`TablePreflop::open`, which needs
-  `<file>.pfleaf`).
+  `<file>.pfleaf`), and the same name in `search lbr6` (`table_preflop::lbr6_searcher`), its options read
+  as the bindings read them (`?tables=DIR&read=RULES&map=1`, `table_preflop::split_name`),
+  the command's `--tables` and `--load` for those not given. The default settings either
+  way.
+- **Counts** (`TablePreflop::take_counts`, `table_preflop::report`): its decisions before
+  the flop, those after another seat's action off the menu, those in a pot of two (the
+  rest are in pots of three or more, which the blueprint plays), those played from a solve
+  or by the blueprint, and the solves run. `search lbr6` adds them to its report as
+  `pfsearch`, under the name as given.
 
 ### The multiway solver (`multi/`, Phase 8b)
 
@@ -1174,7 +1182,12 @@ method.
   answer is legal, its range reading is play's number; the root is the real pot with the dead
   chips, its ranges the blueprint's readings; an answer off the solve's tree is solved again
   with the searcher's raise fixed, one on it reuses the solve; and a call that is right only
-  with the dead chips in the pot is made (32o and 42o call 200 into 650). In `src/preflop.rs`:
+  with the dead chips in the pot is made (32o and 42o call 200 into 650). Its counts follow
+  the rule decision by decision (preflop, after an action off the menu, in a pot of two;
+  searched and fallbacks add up to the pots of two; off, only its preflop decisions), and
+  `search lbr6` reads `pfsearch:` names as the bindings do (S1b step 3(a)'s arm, each
+  option alone; another order, an unknown option, a bad `map=` or read rule refused) and
+  refuses a missing file and a file without a table spec. In `src/preflop.rs`:
   the dead chips are paid at a fold, a checked-down flop and an all-in with chips handed back,
   and the two players' values add up to the pot with them. Heads-up the preflop search is the
   same bit for bit (`tests/preflop.rs` unchanged; and checked once by a digest of 177
@@ -1331,7 +1344,11 @@ method.
   the file and one with three calling bots (54 three-way points whatever the file, which
   lock-free threads train differently each run), times it on both with two threads and the
   clock guard on (its counts, threads and clock under `seats`), and refuses the clock in a
-  recording and a name's own threads. Without
+  recording and a name's own threads. On the same kind of file `search lbr6` plays
+  LBR6-wide-T against `pfsearch:` (the table preflop search): refused without its preflop
+  leaf tables, then the same deal rows on 1 thread with the command's tables and on 3 with
+  the name's (`?tables=...&map=1`), its counts added under `pfsearch` with some pots of
+  two searched. Without
   files, the latency hook answers only `search6:` names and refuses its bad options before
   reading any file.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every

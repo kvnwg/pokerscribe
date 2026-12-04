@@ -89,7 +89,10 @@ LBR6 reads anything that implements `lbr::Strategy`:
   this crate can't depend on the search crate): `--against search6:FILE[?OPTIONS]` and
   `--play search6:...` (the options in `engine/crates/search/README.md`, "Mark 4 by name").
   Each of its decisions in a pot of two is a solve, so a reading of it costs what its
-  decisions cost.
+  decisions cost. `search lbr6` also reads the table blueprint with the preflop search of
+  pots of two on (`search::table_preflop`): `--against pfsearch:FILE[?OPTIONS]`, the
+  options as the Python bindings read them (`tables=`, `read=`, `map=`), its counts added
+  as `pfsearch`.
 - The chumps and the overfolder: `fold`, `call`, `jam`, `min-raise`, `call-or-raise`, `random`,
   `overfold:FOLD[:THRESHOLD]`.
 

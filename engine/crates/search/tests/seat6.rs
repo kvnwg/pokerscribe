@@ -7,7 +7,9 @@
 //! 3 threads, its counts in the line; again with the opponent alone choosing on the tables
 //! held in f16), `search lbr6` plays LBR6 against it (its counts added
 //! to the report) and `search table-latency` records a set with it (and one by calling bots,
-//! never empty) and times it.
+//! never empty) and times it. `search lbr6` also plays the table preflop search by name,
+//! `pfsearch:FILE` (refused without its preflop leaf tables; the same deals on 1 and 3
+//! threads; its counts added to the report).
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -657,5 +659,126 @@ fn search_table_match_and_lbr6_play_search6_by_name() {
         !ok && err.contains("mthreads= is the command's --threads"),
         "{err}"
     );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn search_lbr6_plays_the_table_preflop_search_by_name() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-pfsearch-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let strategy = small_table_blueprint(&tables, &dir);
+    let file = strategy.display().to_string();
+    let t = tables.display().to_string();
+    let search = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_search"))
+            .args(args)
+            .output()
+            .unwrap();
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        (out.status.success(), err)
+    };
+    // Its tables from the command, or from the name as the bindings write it, memory-mapped.
+    let name = format!("pfsearch:{file}?read=never-all-in");
+    let named = format!("pfsearch:{file}?tables={t}&read=never-all-in&map=1");
+    let lbr6 = |threads: &str, tag: &str, name: &str| {
+        let (out, rows) = (
+            dir.join(format!("{tag}.json")),
+            dir.join(format!("{tag}.csv")),
+        );
+        let tables = if name.contains("tables=") {
+            "/nonexistent"
+        } else {
+            t.as_str()
+        };
+        let (ok, err) = search(&[
+            "lbr6",
+            "--against",
+            name,
+            "--settings",
+            "wide-t",
+            "--players",
+            "3",
+            "--stack-bb",
+            "10",
+            "--deals",
+            "20",
+            "--seed",
+            "5",
+            "--tables",
+            tables,
+            "--threads",
+            threads,
+            "--max-runouts",
+            "200",
+            "--preflop-boards",
+            "20",
+            "--out",
+            out.to_str().unwrap(),
+            "--deal-rows",
+            rows.to_str().unwrap(),
+        ]);
+        (ok, err, out, rows)
+    };
+
+    // Without its preflop leaf tables it is refused, naming them.
+    let (ok, err, _, _) = lbr6("1", "none", &name);
+    assert!(!ok && err.contains("preflop leaf tables"), "{err}");
+
+    // Its preflop leaf tables, next to the file.
+    let (ok, err) = search(&[
+        "leaf",
+        "--strategy",
+        &file,
+        "--tables",
+        &t,
+        "--start",
+        "flop",
+        "--deals",
+        "4000",
+        "--threads",
+        "2",
+    ]);
+    assert!(ok, "{err}");
+    assert!(PathBuf::from(format!("{file}.pfleaf")).exists());
+
+    // LBR6-wide-T against it at both other seats, on 1 thread with the command's tables and
+    // on 3 with the name's (the command's a directory that isn't there): the same deals,
+    // figure for figure, and its counts under its name as given.
+    let (ok, err, out1, rows1) = lbr6("1", "one", &name);
+    assert!(ok, "{err}");
+    let (ok, err, out3, rows3) = lbr6("3", "three", &named);
+    assert!(ok, "{err}");
+    assert_eq!(
+        std::fs::read_to_string(&rows1).unwrap(),
+        std::fs::read_to_string(&rows3).unwrap()
+    );
+    let read = |p: &Path| -> serde_json::Value {
+        serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
+    };
+    let (one, three) = (read(&out1), read(&out3));
+    assert!(one.get("search6").is_none(), "{one}");
+    let c = &one["pfsearch"][name.as_str()];
+    println!("{c}");
+    let n = |k: &str| c[k].as_u64().unwrap_or_else(|| panic!("{k}: {c}"));
+    assert!(
+        n("preflop") >= n("off_menu") && n("off_menu") >= n("two"),
+        "{c}"
+    );
+    assert_eq!(n("searched") + n("fallback"), n("two"), "{c}");
+    assert!(n("searched") > 0 && n("solves") > 0, "{c}");
+    assert!(n("blueprint_decisions") > 0, "{c}");
+    // The decisions are the same on any number of threads (solves can be run twice when two
+    // threads reach one at once).
+    let c3 = &three["pfsearch"][named.as_str()];
+    for k in ["preflop", "off_menu", "two", "searched", "fallback"] {
+        assert_eq!(c[k], c3[k], "{k}: {c} against {c3}");
+    }
     std::fs::remove_dir_all(&dir).unwrap();
 }
