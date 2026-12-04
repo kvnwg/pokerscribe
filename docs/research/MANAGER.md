@@ -60,6 +60,13 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   S1b's default (K5 failed), S1b goes on with Mark 3 + N; salvage worker
   session_01UoYu8odz7rjq5oThji7jDs ($0) reports N's check and a verdict on L and P
   (`runs/phase8b/s1a/SALVAGE.md`). A salvaged idea re-enters only through the screen and gates.
+- **Salvage verdict (4 Dec, #192, $0):** N verified (real all-ins still read as all-in; the bot's
+  own play unchanged, 234 shoves bit for bit). One misread found and fixed as an opt-in rule,
+  near-all-in (a committing raise above the menu's largest other raise reads as all-in; 9 of
+  13,603 raises change). Manager's decision: frozen anchors unchanged; agents built from now
+  (C first) use never-all-in+near-all-in, left out together in N's leave-one-out. L discarded
+  (its sound idea is search's). P discarded, thresholding included (real mixing, not noise;
+  noise-targeted needs reach data the file lacks).
 - **Kevin approved S1b's amendment (3 Dec, #167):** P's keep/drop/refer rule, per-table reports,
   investigations over -2, repeats, 2.5 SE unchanged; anchor R0; Te fcpa6 10, wide-T and wide-H
   20, plus the equal-budget reading; about $9 to $25 added to S1b. ABR6 joins D if checked.
