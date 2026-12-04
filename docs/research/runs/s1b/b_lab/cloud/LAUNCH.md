@@ -63,16 +63,18 @@ down for the report (about $0.25; over $0.25: stop and ask Kevin, the cap below 
 The third prints `2` (the run's name and the comment above it), then `RUN_NAME=s1b-b-lab-n-2`. If the first prints another run name, or `recover`
 is still running in a Terminal window: stop and ask Kevin.
 
-**1. Pull.** Nothing is built on the Mac: the machine builds `search` and the bindings from this
-checkout's `engine/`, which must be 4add526's (the job refuses another).
+**1. The checkout.** Nothing is built on the Mac: the machine builds `search` and the bindings
+from this checkout's `engine/`, which must be 4add526's (the job refuses another). **Launch from
+06f1a3e (#204's merge), not main**: main changed `engine/` after it (#203), so on main the third
+command fails. The second launch ran from 06f1a3e (the manager, 4 Dec). Stay on it until step
+8's cleanup, then `git checkout main`.
 ```
-cd ~/pokerscribe && git checkout main && git pull --ff-only && git status --short
+cd ~/pokerscribe && git fetch -q origin && git checkout -q --detach 06f1a3e && git status --short
 cd ~/pokerscribe && ls tools/s1b_b/job.py docs/research/runs/s1b/b_lab/cloud/job.json
 cd ~/pokerscribe && git diff --quiet 4add526 HEAD -- engine app tools/compare.py tools/hidden.py tools/luck.py tools/simulate.py && git status --porcelain --untracked-files=all engine app | wc -l
 ```
-The first prints nothing after the pull, the second both files, the third `0`. Otherwise stop and
-ask Kevin (the job's PR isn't on main yet, or the engine has changed since 4add526, or `engine/`
-or `app/` holds files git doesn't track).
+The first prints nothing, the second both files, the third `0`. Otherwise stop and ask Kevin
+(the engine has changed since 4add526, or `engine/` or `app/` holds files git doesn't track).
 
 **2. The files.** If `~/pokerscribe-s1b-b/lab_n` and `~/pokerscribe-s1b-b/k10` still hold
 the files from the first launch, skip to "Then:" below (the check). Otherwise: they come from
