@@ -2,7 +2,8 @@
 
 4 Dec 2026, the S4/S5 worker for Manager Fred. The manager moved the judged runs of S1b.0 (b) on
 lab_n (`../PREREG_N.md`) off the worker's container at 05:07 UTC, with Kevin's approval of about
-$5. Launch brief for Kevin's Mac: `LAUNCH.md`. **Not launched.** Decided (the manager, 05:10
+$5. Launch brief for Kevin's Mac: `LAUNCH.md`. **The first launch refused at the equivalence,
+by the machine's Python (see "The first launch"); LAUNCH.md is the second's.** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
 through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
 branch, not a release: Kevin, about 13:35 UTC; see "The files").
@@ -39,7 +40,7 @@ thread counts they had in the container:
 
 | Piece | Command | Reference (the container) |
 | --- | --- | --- |
-| tags | `compare.py S 120 --base R --tables tags --seed 1301544 --jobs 1` | the registered pilot, `pilot_n/near_all_in/table-tags.json` and its two lines |
+| tags | `compare.py S 120 --base R --tables tags --seed 1301544 --jobs 1` | the registered pilot's command in the container under Python 3.11, the machine's: `py311/table-tags.json` and its two lines (it was the pilot's own 3.13 run until the first launch) |
 | arena | `table-match` RT against S, 50 deals, seed 1,301,545, 4 threads | `pilot_n/near_all_in/arena.json` |
 | lbr6 | LBR6-wide-T against S, 20 deals, seed 1,301,539, 4 threads | `pilot_n/near_all_in/lbr6.json` |
 | er-00 | the judged shard er-00 (E against R, deals 0 to 5,999), 4 threads | the container's `er-00.json` and its deal rows |
