@@ -1,0 +1,6 @@
+tags line: same
+   tags      base   -83.4 (± 82.7)  other   +10.0 (±114.2)  difference  +93.4 ± 98.1  luck-adjusted  +93.4 ± 98.1 (checked down only  +93.4 ± 98.1) bb/100  [9/120 hands differ, problems {'all in 100bb deep preflop with 55': 1}]
+             the Rust strategy: asked 320 times, 0 the engine could not replay; problems in its hands none
+arena.json: 129 values compared, 0 differ; not compared (clock or memory): ['timing.hands_per_second', 'timing.seconds', 'timing.threads']
+lbr6.json: 244 values compared, 0 differ; not compared (clock or memory): ['hands_per_second', 'hands_per_second_per_thread', 'seconds', 'stats.local_ms_by_opponents[0]', 'stats.local_ms_by_opponents[1]', 'stats.local_ms_by_opponents[2]', 'stats.local_ms_by_opponents[3]', 'stats.local_ms_by_opponents[4]', 'stats.local_ms_by_opponents[5]', 'stats.local_seconds']
+EQUIVALENT
