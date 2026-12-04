@@ -8085,6 +8085,18 @@ reading `read.py`. C's and B's pilots have run on the purified file (below); not
   again there on fresh seeds (C's tables 1,301,633 + i and LBR6 1,301,640; B's 1,301,683 + i and
   1,301,690), each sizing its own variant by the rule. The judged seeds are unchanged (none
   played). They run after S1b's timing pilot on that file, which needs the machine alone.
+- **Amendment 3** (4 Dec, after #192, before any judged hand): both arms read
+  `never-all-in+near-all-in`, as (b)'s lab agents now do, on main at #192's merge (4add526;
+  search c5a85f73..., bindings cf5f9304...). The pilots run again on that build (C's tables
+  1,301,641 + i and LBR6 1,301,648; B's 1,301,691 + i and 1,301,698), after S1b's registered
+  timing pilot. C's pilot on `lab_n.bps` with N alone is kept as a pilot only; B's was not run.
+- **C's pilot on `lab_n.bps` with N alone** (4 Dec, $0, `pilot_C_n/`, Amendment 2's seeds): a
+  pilot only, never pooled and not used for the sizes.
+  - 4 hands of 840 differ. P: +1.17 ± 1.56 bb/100. L: +7.1 ± 21.6 bb/100 (z +0.33).
+  - Problems: eight "all in 100bb deep preflop" flags, all S's (mixed J6o; stations J9s, J5s,
+    AJo, JTs; maniacs K8s; fish247 AKo), none of V's. No stop under Amendment 1.
+  - Cost: 1,918 core-s for the tables' 840 hands; 3,779 and 3,775 core-s for the two LBR6 arms'
+    100 deals (V's and S's), part of it beside builds and S1b's runs.
 
 ## S1a: the salvage review of N, L and P (4 Dec 2026)
 
