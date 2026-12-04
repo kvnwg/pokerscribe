@@ -6,7 +6,8 @@ screen, never a promotion (2.3). $0, in the S4/S5 worker's container, where the 
 
 **Status.** Everything is fixed: the files, the binaries, the searcher's budgets and N_E (the
 S4/S5 worker's go, 3 Dec 2026, 23:33 UTC), then N_T and N_A from the timing pilot by the rule
-under "Sizes" (4 Dec 2026), by this commit, before any judged hand. Te and the selection rule
+under "Sizes" (4 Dec 2026), before any judged hand. Amendment 1 (4 Dec 2026, under "Sizes")
+splits the long runs into shards that play the same hands. Te and the selection rule
 itself (the family, the transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2).
 Until he fixes them, (b)'s figures are reported and rank nothing.
 
@@ -204,7 +205,70 @@ ahead.
 - **Restarts**: each table, each LBR6 arm, the arena and the speed run writes its own file at
   the end. A run killed before then is rerun from the start on its own seed, which plays the same
   hands. A partial output is never read, and no condition is read until all its runs are done.
-- Tools come from f3421cc, as in the pilot.
+- Tools come from f3421cc, as in the pilot, until Amendment 1 below.
+
+### Amendment 1 (4 Dec 2026, about 01:40 UTC): the long runs play in shards
+
+Containers restarted about every 30 to 45 minutes on 3 and 4 Dec, and every restart kills every
+process. E against S (5 to 6.5 hours), A (3 hours) and the tables (fish247 alone about 10.7
+hours one process a table) could then never finish. So they play in shards: the same deals on
+the same seeds, split into pieces that each write their own file. **No hand, size, seed,
+budget or reading changes.** Only how the runs are cut and put back together does.
+
+**When.** This is committed after the speed run and E against R finished (on f3421cc's binary,
+as fixed above) and before E against S, A or T started; the worker's driver held them for it.
+E against R's figure alone (all-in equity +321.1 ± 6.4 bb/100, 12,000 deals) was reported to
+S1b - 1 first. That is one arm, not a reading: De, x_T and A were unread. Nothing here depends on
+it.
+
+**The tooling** (PR #186, the S4/S5 worker, branch `claude/shards` at 92c2147):
+- `search lbr6 --first-deal K` and `search table-match --first-deal K` play deals K to
+  K + N - 1 of the seed's run, each dealt as `arena::mix(seed, d)` exactly as the whole run.
+- `compare.py --first-hand H` plays hands H to H + N - 1 of the seed's run at a table (whole
+  decks, H a multiple of 6). `--save` keeps the decks' absolute numbers.
+- `tools/shards.py` puts the shards back together, and refuses a gap, an overlap, another seed
+  or other settings, naming the files:
+  - `tables`: each table's "replayed 6 times" figure and the pooled one, each deck of each
+    table one unit, as the ALL line pools them;
+  - `lbr6 --rows S --minus R`: De by deal on all-in equity (A6 and actual beside it), as lbr6's
+    own figures compute them;
+  - `arena`: the plain (all-in equity) figure and AIVAT, one sample per deal as the arena's.
+  It also sums the searcher's counts.
+
+**Why the shards are the whole run.** Three tests, all passed, are the conditions for using it:
+1. Shards put end to end equal one run, row for row, for each tool and any number of threads
+   (the PR's tests, in CI).
+2. The merge of an unsharded run gives that run's own printed figures: to 1e-9 relative for
+   lbr6 and the arena, and to the printed decimal for `compare.py` (the PR's tests).
+3. The new binary plays as f3421cc's on this file's own seeds and files (the worker's
+   container, since CI has no lab files):
+   - E against R, 6 deals on 1,301,511: the same deal rows as text. A shard from deal 3 holds
+     rows 3 to 5, and they equal the first 6 rows of the judged E against R file.
+   - E against S, 4 deals: the same rows as text. A shard from deal 2 holds rows 2 and 3.
+   - A, 4 deals on 1,301,512: the same rows bit for bit, with the same results and searcher
+     counts. A shard from deal 2 holds deals 2 and 3.
+   - T, 12 hands at mixed on 1,301,501, with f3421cc's bindings: the same hands in every
+     per-hand list. A shard from hand 6 holds hands 6 to 11.
+   So E against S on the new binary pairs deal for deal with E against R on f3421cc's.
+
+**What the judged runs use from here:**
+- **The `search` binary** built from 92c2147 in the worker's container, sha256
+  `7c2042ac9896822b932c889258cc0451eb7fa32185687ee7bc12d309f8043f89` (rebuilt from a clean
+  checkout to the same file, and logged at the driver's start). Its play is f3421cc's (test 3).
+- **`compare.py` and `tools/shards.py`** from 92c2147, and the bindings fixed above (0a1deb89...).
+  92c2147's `compare.py` predates #180's spawn fix, so each table shard runs as one `--jobs 1`
+  process, at most four at a time.
+- **Shard sizes** (an execution choice, about 20 to 30 minutes a shard):
+  - E against S: 600 deals a shard, 20 shards;
+  - A: 1,295 deals a shard, 10 shards;
+  - T: 300 hands a shard (50 decks), 36 shards a table, 252 in all.
+  A shard killed by a restart is rerun from its own first deal or hand, and its partial file is
+  deleted unread. If a size must change, it may change between shards, since the merge checks
+  that every deal or hand is played once.
+- **The reading** is computed by `tools/shards.py` from the shards' rows, and nothing else
+  changes: T's x_T is the pooled "replayed 6 times" figure, De is `lbr6 --minus` on all-in
+  equity, and A is the arena's plain figure. If #186 changes before it merges, the runs keep
+  92c2147 as built and tested here.
 
 ## Safeguards (CLAUDE.md, 1 Dec 2026)
 

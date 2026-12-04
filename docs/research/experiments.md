@@ -7509,6 +7509,15 @@ the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
     deal.
   - `compare.py --jobs N` hangs with `search6` (fork, then rayon), so the tables run one process
     each until the worker's fix merges. The hands are the same either way.
+- **Amendment 1, shards** (4 Dec 2026, before E against S, A or T started):
+  - Containers restart about every 30 to 45 minutes, so the long runs play in shards of about
+    20 to 30 minutes on the same seeds: `--first-deal` for `search lbr6` and `table-match`,
+    `--first-hand` for `compare.py`, merged by `tools/shards.py` (PR #186).
+  - Tests show the shards are the whole run row for row, the merge reproduces the printed
+    figures, and the new binary plays as f3421cc's on these seeds.
+  - No hand, size, seed or reading changes.
+  - The speed run and E against R had finished on f3421cc. Only E against R's own figure had been
+    seen; De, x_T and A were unread.
 - **Kevin's**: the selection rule (family, transfer factor, cost) and Te. Until he fixes them,
   the figures are reported and rank nothing.
 - Nothing judged has run.
