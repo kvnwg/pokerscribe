@@ -8185,6 +8185,34 @@ S1b - 1 for Manager Fred. The manager's decision at 02:35 UTC on the salvage rev
   reported only, paired by deal; the anchor is unchanged.
 - **Cost**: $0.
 
+## S1b: (b)'s yardstick fixed, the build, the pilot and the sizes (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The last three items of `runs/s1b/b_lab/PREREG_N.md`, written before
+any judged hand. The S4/S5 worker ran the steps in its container, $0.
+- **The build**: main at #192's merge, 4add526. `search` `c5a85f73...`, the bindings
+  `cf5f9304...` (full sha256s in `PREREG_N.md`, "Files"), `compare.py` and `tools/shards.py` from
+  the same commit.
+- **The equivalence check passed**: with N alone, 4add526's build reproduced the first pilot
+  (92c2147, seeds 1,301,541 to 543) to every digit outside clock fields. That covers the tags
+  line of `compare.py`, the arena's 129 + 160 values and LBR6-wide-T's 244.
+- **The registered pilot** (`never-all-in+near-all-in` on both arms; seeds 1,301,544 tables,
+  1,301,545 arena, 1,301,539 LBR6; never pooled):
+  - tables pooled -4.4 ± 19.0 bb/100 over 840 hands, sd 5.53 bb a hand, 2.27 core-s a hand;
+  - the arena 5.32 core-s a deal, S -16.4 ± 27.7 (AIVAT -30.2 ± 23.0);
+  - LBR6-wide-T against S 45.8 core-s a deal, 26.5 solves a deal, `past_leaf` 0.99%.
+  - No illegal action or fallback anywhere. The lowest z at a table is -0.74.
+  - The stop rule doesn't stop it.
+- **The sizes** (`PREREG.md`'s rule):
+  - N_T = 10,800 hands a table: 11.9 container-hours, SE 2.01, MDE 6.72 bb/100. T's SE is about
+    1.8 times the purified file's, since the sd a hand is 5.53 against 3.11.
+  - N_A = 8,100 deals: 2.99 container-hours, SE 2.18 (AIVAT 1.81).
+  - N_E stays 12,000: E against S takes about 38 container-hours at this pilot's rate (22 at the
+    first's), with SE_E about 5.2 to 7.6.
+- **Next**: the judged runs, in shards: the speed run alone on the machine, then E against R, E
+  against S, A, then T. About 53 container-hours in all. Nothing is read until each condition's
+  shards are done.
+- **Cost**: $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
