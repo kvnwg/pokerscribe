@@ -8383,6 +8383,20 @@ read once". Against R (the lab file B), in bb/100:
   the pots of two after an off-menu action, no fallback). The judged runs started at 20:22.
 - **Cost**: $0.
 
+## S1b step 3(b), t1: the 32M files and B's calibration at the tables, pre-registered (4 Dec 2026)
+
+S1b - 1, the manager's go (20:22 and 20:25 UTC) after 3(b)'s reading. Plan, written before any
+hand: `runs/s1b/preflop/T1.md`. A diagnostic, not a gate.
+- **Question**: does the menus' table loss to R (-6.8 and -7.3 bb/100 at 64M) change from 32M
+  to 64M iterations? Trade-off t1 (equal iterations on trees 3.2 and 2.6 times B's) would
+  predict it shrinks.
+- **Runs** (`run_t1.sh`): Q_re's and Q_op's 32M files against R at the seven training tables,
+  60,000 hands each, on 3(b)'s T seeds so each deck pairs with the 64M run's; then B's own 16M
+  and 32M files against B as the calibration. After 3(a)'s judged runs, alone in the container.
+- **Reading** (`read_t1.py`): per menu, the change x64 - x32, paired by deck; it shrinks if at
+  least 2 SE above 0, grows if at least 2 SE below, else no clear change. B16 and B32 beside.
+- **Cost**: $0, about 4 h 30 min.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
