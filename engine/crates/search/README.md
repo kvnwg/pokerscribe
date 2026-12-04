@@ -1513,6 +1513,33 @@ method.
   twice, a missing action played, the frozen probabilities matched by position and not by
   action, and no size check.
 
+## To do
+
+- **Bound `Search6`'s caches by memory, not by entries.** `Search6` (`src/six.rs`, `Caches`)
+  keeps the last 1,024 entries of each kind (`CACHE_ENTRIES`, first in, first out) for as long
+  as it lives; nothing calls `clear()` during a run. Here the caches only saved time: a probe
+  with 8 entries played the same deal rows and results bit for bit and took 14% longer
+  (`docs/research/runs/phase8b/leaf_load/memprobe/`). Measured on the lab file (`lab_n.bps` and
+  its leaf tables, k10, `read=never-all-in+near-all-in`), LBR6-wide-T against S on Phase 8b's
+  leaf-load command (4 Dec 2026):
+  - A process holds 0.52 GB before any entry (the file and the leaf tables, read in).
+  - Two-player solves: about 32 entries a deal, about 0.3 MB each. Full by about deal 30, about
+    0.3 GB.
+  - Ranges: about 4.7 a deal, 64 kB each (six seats, 1,326 combos, f64). Full by about deal 220,
+    64 MB.
+  - Multiway rounds: about 1.2 a deal, about 7 MB each (the round's whole `MultiSolve`, kept for
+    its re-solves). Full only at about deal 880, about 7 GB.
+  - 100 deals on 2 threads: 1.72 GB with 1,024 entries, 0.88 GB with 8. A run of 1,000 deals
+    on 4 threads had an RSS of 8.7 GB near deal 900 (the container's used memory reached
+    9.6 GB), close to the ceiling, about 9 GB a process.
+  - Where it bites: many processes at once (the cloud's 62 shards of S1b.0 (b), planned at
+    1.3 GB each, reach about 1.7 to 1.9 GB at 120 deals), two long runs side by side in a
+    15 GB container (Phase 8b's leaf-load run C, `docs/research/experiments.md`), and an agent
+    that plays for days. A bigger subgame tree makes each multiway entry bigger.
+  - The fix: a byte budget for each cache (an entry's size is known when it goes in), or drop
+    a hand's multiway rounds when its deal ends. Either must leave play bit for bit unchanged.
+    The test: the same run's deal rows with the cache at its default and at a few entries.
+
 ## Layout
 
 - `src/agent.rs`: `SearchAgent` (ranges, the per-street solves, re-solving, the `Strategy`).

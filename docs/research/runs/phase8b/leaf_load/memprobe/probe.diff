@@ -1,0 +1,68 @@
+diff --git a/engine/crates/search/src/agent.rs b/engine/crates/search/src/agent.rs
+index f1ae8b1..4df800f 100644
+--- a/engine/crates/search/src/agent.rs
++++ b/engine/crates/search/src/agent.rs
+@@ -77,6 +77,7 @@ pub(crate) struct Bounded<V> {
+     map: HashMap<String, V>,
+     order: VecDeque<String>,
+     cap: usize,
++    pub(crate) inserts: usize,
+ }
+ 
+ impl<V: Clone> Bounded<V> {
+@@ -85,13 +86,18 @@ impl<V: Clone> Bounded<V> {
+             map: HashMap::new(),
+             order: VecDeque::new(),
+             cap,
++            inserts: 0,
+         }
+     }
++    pub(crate) fn len(&self) -> usize {
++        self.map.len()
++    }
+     pub(crate) fn get(&self, k: &str) -> Option<V> {
+         self.map.get(k).cloned()
+     }
+     pub(crate) fn insert(&mut self, k: String, v: V) {
+         if self.map.insert(k.clone(), v).is_none() {
++            self.inserts += 1;
+             self.order.push_back(k);
+             while self.order.len() > self.cap {
+                 if let Some(old) = self.order.pop_front() {
+diff --git a/engine/crates/search/src/six.rs b/engine/crates/search/src/six.rs
+index 52a8e3d..499f38c 100644
+--- a/engine/crates/search/src/six.rs
++++ b/engine/crates/search/src/six.rs
+@@ -295,11 +295,12 @@ struct Caches<B: Bucketer + Sync + Send> {
+ 
+ impl<B: Bucketer + Sync + Send> Caches<B> {
+     fn new() -> Caches<B> {
++        let cap: usize = std::env::var("S6_CACHE").ok().and_then(|v| v.parse().ok()).unwrap_or(CACHE_ENTRIES);
+         Caches {
+-            ranges: Bounded::new(CACHE_ENTRIES),
+-            solves: Bounded::new(CACHE_ENTRIES),
+-            multi: Bounded::new(CACHE_ENTRIES),
+-            fallbacks: Bounded::new(CACHE_ENTRIES),
++            ranges: Bounded::new(cap),
++            solves: Bounded::new(cap),
++            multi: Bounded::new(cap),
++            fallbacks: Bounded::new(cap),
+             equity: Bounded::new(64),
+         }
+     }
+@@ -632,6 +633,15 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
+     /// questions, a table's reading of the actions) or a look at a plan.
+     fn count_solve(&self) {
+         self.counts.lock().unwrap().solves += 1;
++        static N: AtomicU64 = AtomicU64::new(0);
++        let n = N.fetch_add(1, Relaxed) + 1;
++        if n % 200 == 0 {
++            let c = self.caches.lock().unwrap();
++            let rss = std::fs::read_to_string("/proc/self/status").ok().and_then(|t| t.lines().find(|l| l.starts_with("VmRSS")).map(|l| l.split_whitespace().nth(1).unwrap_or("0").to_string())).unwrap_or_default();
++            eprintln!("MEMPROBE solves {n} rss_kb {rss} ranges {}/{} solves {}/{} multi {}/{} fallbacks {}/{} equity {}/{}",
++                c.ranges.len(), c.ranges.inserts, c.solves.len(), c.solves.inserts, c.multi.len(), c.multi.inserts,
++                c.fallbacks.len(), c.fallbacks.inserts, c.equity.len(), c.equity.inserts);
++        }
+     }
+ 
+     /// Forget every cached range, solve and fallback.

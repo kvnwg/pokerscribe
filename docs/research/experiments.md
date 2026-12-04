@@ -8161,9 +8161,11 @@ build. B stopped by the rule; **C passed its judged runs** (below).
       beside both L arms. The runner stopped C as its rule says (`STOP.oom-1548`). The manager
       (16:00 UTC): clear the stop and run L again from its start; P and R stand. The worker now
       checks the memory headroom before running anything beside a judged run.
-    - 18:05 UTC: the arms moved to one after the other. The searcher caches every solve by its
-      public state for the whole run (`search/src/six.rs`'s `Caches`, never cleared), so an L
-      arm grows by about 1.3 GB a 100 CPU-minutes. Both arms together reached 9.4 GB and would
+    - 18:05 UTC: the arms moved to one after the other. The searcher keeps the last 1,024
+      solves of each kind for the whole run (`search/src/six.rs`'s `Caches`, never cleared), and
+      its multiway cache fills only at about deal 880 (about 7 MB an entry; the search crate's
+      README, "To do", corrected 4 Dec after a probe). So an L arm grew by about 1.3 GB a 100
+      CPU-minutes, to about 9 GB at 1,000 deals. Both arms together reached 9.4 GB and would
       have passed 15 GB at about 20:30. S's arm, 2 hours in, was stopped; C's ran on alone, then
       S's ran from its start. Peaks alone: 9.1 GB (C), 9.6 GB (S); `judged_C/memory.log`.
 
