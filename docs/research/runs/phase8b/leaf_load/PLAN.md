@@ -91,8 +91,9 @@ searcher's counts where a tool gives them.
   any judged hand.** Nothing judged runs without the manager's go.
 
 The pilot stops and goes to the manager if it shows a systematic problem: an illegal action, a
-decision the engine couldn't replay in more than 1% of those asked, `problems` other than none,
-or V losing to S by more than 3 SE at the pilot's size. The same holds in a judged run.
+decision the engine couldn't replay in more than 1% of those asked, `problems` other than none
+(as Amendment 1 reads it), or V losing to S by more than 3 SE at the pilot's size. The same
+holds in a judged run.
 
 ## How it runs
 
@@ -123,3 +124,31 @@ or V losing to S by more than 3 SE at the pilot's size. The same holds in a judg
    LBR6-wide-T. Choosing how to load is choosing a setting, which the development (held-out)
    tables are never used for. No development, held-out or sealed opponent is used.
 4. **Independent review.** Not needed: $0.
+
+## Amendment 1 (4 Dec 2026, the manager's decisions of 01:35 and 01:36 UTC; after C's pilot, before any judged hand)
+
+**What happened.** C's pilot stopped on the rule above: at mixed, the table's `problems` were
+`all in 100bb deep preflop with KQo: 1` and `all in 100bb deep preflop with AKo: 1`.
+- These come from `tools/simulate.py`'s `check_advice`, a rule-engine heuristic: an all-in
+  40 bb or more deep preflop with a hand outside its top 5%.
+- They are S's own play. None of mixed's 120 hands differs between V and S, so V played them
+  the same way, and a preflop all-in is decided before any leaf value is read.
+- The table blueprints' mixed preflop trips this flag routinely. S1a's free check on main shows
+  it on every table, in both arms (`../s1a/free_check/results/tables-C-*.out`): at mixed, 16
+  times in the base arm's 6,000 hands and 17 times in the other arm's 552 hands that differ;
+  from 5 (nits, tags) to 79 (stations) a table in the base arm.
+
+C's pilot's files are in `pilot_C/` (`read.json` is `read.py`'s output), run by
+`run_pilot.sh` (paths as laid out in the worker's scratchpad).
+
+**Decisions.**
+- C's pilot is accepted with this flag, as a deviation from the rule (01:35 UTC).
+- From B's pilot on, in pilots and judged runs, this flag counts as a stop only in hands where
+  V's and S's flags differ (01:36 UTC). Every other kind of `problems` stops a run as before,
+  whichever arm shows it.
+
+**How it is read.** `compare.py` plays V's arm only in the hands where V parts from S (the
+hands that differ). So its second line's "problems in its hands" are V's flags in exactly the
+hands where V and S can differ. In every other hand, V's flags are S's. `read.py` reports both lines a table. The flag stops a run when it
+shows on V's line; the manager then compares it with S's play in that hand. Any other kind of
+problem stops it on either line.

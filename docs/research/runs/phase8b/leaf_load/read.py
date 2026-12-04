@@ -10,14 +10,20 @@ P (or R): the seven tables pooled as compare.py's ALL line pools them, "replayed
 deck of each table one unit (compare.summary). Passes when x - 2.5 SE > -2.0 bb/100.
 L: LBR6's all-in equity against V minus against S, deal by deal. Passes when z < +2.5.
 A condition whose files are missing is reported as missing, never read in part.
+
+problems (PLAN.md, Amendment 1), from P-<table>.out: S's flags over every hand (the table's
+line) and V's in the hands where V parts from S (the next line, "problems in its hands"). The
+"all in ... deep preflop" flag stops a run only on V's line; any other kind, on either line.
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import csv
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
@@ -57,6 +63,35 @@ def read_p(run):
     return {"hands": hands, "x": x, "se": se, "x_minus_2_5se": x - SES * se,
             "passes": x - SES * se > BAR, "sd_a_hand": se / 100 * math.sqrt(hands),
             "differ": sum(v["differ"] for v in tables.values()), "tables": tables}
+
+
+DEEP_ALL_IN = re.compile(r"^all in \d+bb deep preflop with ")
+
+
+def flags(text):
+    return {} if text.strip() == "none" else ast.literal_eval(text.strip())
+
+
+def read_problems(run):
+    """Each table's flags, S's and V's, and the ones that stop a run (Amendment 1)."""
+    tables, stops = {}, []
+    for t in TUNING_TABLES:
+        path = os.path.join(run, f"P-{t}.out")
+        if not os.path.exists(path):
+            continue
+        s = v = None
+        with open(path) as fh:
+            for line in fh:
+                m = re.search(r"hands differ, problems (.*)\]$", line.rstrip("\n"))
+                if m and line.startswith(t):
+                    s = flags(m.group(1))
+                m = re.search(r"problems in its hands (.*)$", line.rstrip("\n"))
+                if m:
+                    v = flags(m.group(1))
+        tables[t] = {"S": s, "V_where_it_parts": v}
+        stops += [f"{t}: S: {k}" for k in (s or {}) if not DEEP_ALL_IN.match(k)]
+        stops += [f"{t}: V: {k}" for k in (v or {})]
+    return {"tables": tables, "stops": stops}
 
 
 def rows(path):
@@ -102,6 +137,7 @@ def main():
     out = {"run": a.run, "label": a.label}
     if any(os.path.exists(os.path.join(a.run, f"P-{t}.json")) for t in TUNING_TABLES):
         out["P"] = read_p(a.run)
+        out["problems"] = read_problems(a.run)
     if any(os.path.exists(os.path.join(a.run, f)) for f in ("L-V.csv", "L-S.csv")):
         out["L"] = read_l(a.run)
     print(json.dumps(out, indent=1))
