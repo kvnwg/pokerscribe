@@ -42,18 +42,18 @@ a regression test, not a simulation).
 The default reading of a blueprint stays unchanged, and so does every figure already taken: the
 screen, the free check, BR6, the lab P check and R0's readings. `near-all-in` was in none of them.
 
-## One point for the manager, raised once
+## The anchor's reading of the fix: a reported figure (the manager, 02:33 UTC)
 
 C reads with `near-all-in`, and the anchor it is judged against doesn't. The exploiter
 condition's Δe = (what e wins against C) - (what e wins against the anchor) therefore includes
 the fix's effect wherever an exploiter commits a raiser off the menu. LBR6-wide-T's two-pot bet
 is the known case. Part of a pass on wide-T could then come from the read fix rather than the
 blueprint. The size is unknown, probably small (4-bet pots on the flop).
-- **What I'd suggest**: a reported figure beside the gated one, Δe against R0-P read with
-  `near-all-in` as well. The anchor is unchanged, and nothing extra is gated. It costs one more
-  LBR6-wide-T run against the anchor, paired by deal.
-- **The decision as recorded above stands** unless the manager or Kevin adds the figure. It
-  isn't reopened here.
+- **Added, reported only** (the manager accepted it at 02:33 UTC, before any judged hand):
+  beside each gated Δe, the gate reports Δe against R0-P read with `never-all-in+near-all-in`.
+  It runs on the same exploiter, seed and deals as the gated figure, paired by deal. The anchor
+  is unchanged and the gated figure decides. The extra figure shows how much of C's Δe the read
+  fix accounts for. It costs one more run of each exploiter against the anchor.
 
 ## What doesn't change
 

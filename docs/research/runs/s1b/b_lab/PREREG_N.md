@@ -158,3 +158,42 @@ bet can commit the raiser, so E can differ. Both arms change. The text above is 
   1,301,545 (arena) and 1,301,539 (LBR6). N_T and N_A come from it by the rule under "Sizes", and
   so does the stop rule. The first pilot is recorded beside it, never pooled.
 - **Nothing was read**: no condition of this file has run.
+
+### The first pilot (N alone, 92c2147; never pooled, the equivalence reference)
+
+The S4/S5 worker, 4 Dec 2026, 02:05:57 to 02:30:16 UTC, every exit 0. The setup:
+- 92c2147's binary and tools, f3421cc's bindings, `lab_n.bps` and `lab_n.bps.leaf` as above.
+- Both arms read with `read=never-all-in`, before Amendment 3.
+- The machine was alone (load 2.21 at the start, no other process over 5%).
+
+| Table (seed 1,301,541, 120 hands) | core-s a hand (S and R) | hands that differ | S minus R, bb/100 | z |
+| --- | --- | --- | --- | --- |
+| mixed | 1.70 | 12 | +21.8 ± 33.7 | +0.65 |
+| stations | 3.23 | 21 | -15.4 ± 78.6 | -0.20 |
+| nits | 1.94 | 10 | -2.0 ± 4.9 | -0.41 |
+| tags | 0.59 | 9 | +96.0 ± 97.4 | +0.99 |
+| lags | 1.61 | 5 | -1.6 ± 4.8 | -0.34 |
+| maniacs | 1.74 | 8 | +38.8 ± 21.8 | +1.78 |
+| fish247 | 4.10 | 21 | +53.3 ± 19.1 | +2.79 |
+
+- **The tables**:
+  - pooled +27.3 ± 18.8 over 840 hands, sd 5.46 bb a hand (5.51 within tables);
+  - 2.13 core-s a hand on average, against 2.22 on the purified file;
+  - compare.py's preflop jam labels on R's side only (four hands);
+  - every decision replayed.
+- **The arena** (seed 1,301,542, 50 deals):
+  - 9.16 core-s a deal, against 3.43 on the purified file;
+  - S -94.2 ± 47.3 bb/100 (all-in equity), AIVAT -68.1 ± 42.8;
+  - 2.16 solves a deal;
+  - no `past_leaf`, fallback, `unmet` or illegal action.
+- **LBR6-wide-T against S** (seed 1,301,543, 20 deals):
+  - 26.9 core-s a deal, against 7.81 on the purified file;
+  - 34.45 solves a deal;
+  - no `past_leaf`, fallback or illegal action.
+- **The stop rule would not have stopped it**: no illegal action, no fallback, no table where S
+  loses by more than 3 SE, and 34.45 solves a deal is inside 10 to 40.
+- **The time on this file** (trade-off (f)): the searcher's counts take about 2.7 times the time
+  a deal in the arena and 3.4 times in LBR6 that they took on the purified file. At this pilot's
+  rate, E against S at 12,000 deals would take about 22 container-hours on 4 threads. N_E stays
+  12,000: it was fixed before any pilot, and a size isn't changed for speed. The sizes come from
+  the registered pilot with `near-all-in`.

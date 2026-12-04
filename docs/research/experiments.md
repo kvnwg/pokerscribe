@@ -8057,9 +8057,10 @@ S1b - 1 for Manager Fred. The manager's decision at 02:35 UTC on the salvage rev
     first.
   - The timing pilot is then rerun on held seeds 1,301,544 (tables), 1,301,545 (arena) and
     1,301,539 (LBR6). N_T and N_A come from it.
-- **Raised once**: C reads with the fix and the anchor doesn't, so Δe includes the fix's effect
-  where an exploiter commits a raiser off the menu (wide-T's two-pot bet). Suggested: report Δe
-  against R0-P read with `near-all-in` beside the gated figure.
+- **Raised once, accepted by the manager**: C reads with the fix and the anchor doesn't, so Δe
+  includes the fix's effect where an exploiter commits a raiser off the menu (wide-T's two-pot
+  bet). The gate reports Δe against R0-P read with `near-all-in` beside the gated figure,
+  reported only, paired by deal; the anchor is unchanged.
 - **Cost**: $0.
 
 ## Research notes (paraphrased, with sources)
