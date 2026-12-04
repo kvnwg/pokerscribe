@@ -8346,7 +8346,9 @@ written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly b
   than the 15 GB container (a technical limit). Each half fits: 243M and 197M information sets,
   6.8 and 5.5 GB (six-lean 75M).
 - **3(b)**: the lab configuration trained again on each menu, 64M iterations, stages at 16M, 32M
-  and 64M (`runs/s1b/preflop/train.sh`), started first (training reads nothing).
+  and 64M (`runs/s1b/preflop/train.sh`), started first (training reads nothing). Done at 16:15
+  UTC: Q_re in 4,197 s (peak 10.5 GB), Q_op in 4,259 s (8.7 GB), 1.44 to 1.46 times B's time.
+  The sha256s were recorded before any reading (`runs/s1b/preflop/results/README.md`).
 - **3(a)**: the lab file with the preflop search of pots of two (`pfsearch:`), after a build that
   lets `search lbr6` play it and a pilot that fixes its sizes.
 - **Baseline**: the P check's lab file B, in this container, read with never-all-in and
