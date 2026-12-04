@@ -201,3 +201,6 @@ def test_the_searchers_counts_add_up(shards):
     assert (s["threads"], s["clock_ms"]) == (2, 5000.0)  # settings, not counts
     with pytest.raises(shards.ShardError, match="threads"):
         shards.sum_counts([a, dict(b, threads=4)])
+    # The preflop search's solve times (search lbr6, preflop=two): joined in order.
+    s = shards.sum_counts([dict(a, preflop_solve_ms=[3.5, 1.0]), dict(b, preflop_solve_ms=[2.0])])
+    assert s["preflop_solve_ms"] == [3.5, 1.0, 2.0]

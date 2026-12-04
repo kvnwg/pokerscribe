@@ -13,7 +13,8 @@
 //! without its preflop leaf tables; seated in `search table-match` beside the file it plays
 //! legally and repeats on any number of threads, and never searches before the flop there
 //! (the file's actions are all on the menu); `search lbr6` with LBR6-wide-T's bets off the
-//! menu makes it search, the same deals on 1 and 3 threads, its preflop counts in the report.
+//! menu makes it search, the same deals on 1 and 3 threads, its preflop counts and its preflop
+//! solves' times in the report.
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -984,6 +985,13 @@ fn search_table_match_and_lbr6_play_search6_with_the_preflop_search_by_name() {
         n(c, "preflop_searched") > 0 && n(c, "preflop_solves") > 0,
         "{c}"
     );
+    // Its solves' times, one a solve that ran to the end (a failed one is counted, not timed).
+    let ms = c["preflop_solve_ms"].as_array().unwrap();
+    assert!(
+        !ms.is_empty() && ms.len() as u64 <= n(c, "preflop_solves"),
+        "{c}"
+    );
+    assert!(ms.iter().all(|x| x.as_f64().unwrap() > 0.0), "{c}");
     let c3 = &r3["search6"][label];
     for k in [
         "decisions",

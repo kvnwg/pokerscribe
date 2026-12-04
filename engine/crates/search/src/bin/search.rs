@@ -410,7 +410,14 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {
             return Some(r.map(|(name, agent)| {
                 let counted = Arc::clone(&agent);
-                let report: Report = Box::new(move || search::seat6::report(&counted));
+                let report: Report = Box::new(move || {
+                    let mut r = search::seat6::report(&counted);
+                    // With the preflop search on, its solves' times (clock times).
+                    if let Some(ms) = search::seat6::take_preflop_solve_ms(&counted) {
+                        r["preflop_solve_ms"] = serde_json::json!(ms);
+                    }
+                    r
+                });
                 kept.borrow_mut().push(("search6", name.clone(), report));
                 lbr6::Opponent {
                     name,

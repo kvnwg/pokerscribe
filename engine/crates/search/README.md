@@ -1008,7 +1008,10 @@ option, bit for bit (`tests/six_preflop.rs`). Seated among copies of its own fil
 R at the other seats) it never searches before the flop: every action there is on the menu. Its
 counts are added to the searcher's, flat, so `tools/shards.py` adds them: `preflop_decisions`,
 `preflop_off_menu`, `preflop_two`, `preflop_searched`, `preflop_fallback`, `preflop_solves`
-(`PreflopCounts`); without the option the report has none of them. In `search table-match` it is
+(`PreflopCounts`); without the option the report has none of them. `search lbr6` also keeps the
+preflop search's solve records and adds their times to its report, `preflop_solve_ms` (a list in
+ms, clock times; `tools/shards.py` joins the shards' lists): S_pf's speed before the flop, which
+`table-latency`'s sets, recorded by blueprints on the menu, never reach. In `search table-match` it is
 seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
 choices), one agent for every place its name has, and the line's `other_seats` gives its counts
 (`take_counts`) with Mark 3's decisions and off-tree share. After `search lbr6`, each

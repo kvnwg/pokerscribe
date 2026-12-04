@@ -418,7 +418,8 @@ pub fn lbr6_opponent(
 }
 
 /// [`lbr6_opponent`]'s name and agent, kept by the caller to read its counts ([`report`])
-/// after the run.
+/// after the run. With the preflop search on, it keeps a record of each of its solves, for
+/// their times ([`take_preflop_solve_ms`]).
 pub fn lbr6_searcher(
     spec: &str,
     tables: Option<&Path>,
@@ -427,8 +428,24 @@ pub fn lbr6_searcher(
     let rest = spec.strip_prefix(PREFIX)?;
     Some((|| {
         let named = Named::parse(rest)?;
-        Ok((named.label(), Arc::new(named.open(tables, load)?)))
+        let mut agent = named.open(tables, load)?;
+        if let Some(pre) = &mut agent.preflop {
+            pre.keep_records = true;
+        }
+        Ok((named.label(), Arc::new(agent)))
     })())
+}
+
+/// The preflop search's solve times in ms, in the order they ran, since they were last taken
+/// (its records, which this takes; empty unless it keeps them, as [`lbr6_searcher`]'s does);
+/// `None` with the search off. `search lbr6` adds them to its report as `preflop_solve_ms`:
+/// S_pf's speed before the flop (p50, p95, p99, worst and count, `PREREG_PF.md`), clock
+/// times, so never compared between runs.
+pub fn take_preflop_solve_ms<B: Bucketer + Send + Sync + 'static>(
+    agent: &Search6<B>,
+) -> Option<Vec<f64>> {
+    let pre = agent.preflop.as_ref()?;
+    Some(pre.take_records().iter().map(|r| r.ms).collect())
 }
 
 /// `search table-latency`'s agents for `search6:` names ([`blueprint::latency::LatencyHook`]):
