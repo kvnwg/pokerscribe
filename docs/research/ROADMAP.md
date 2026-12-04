@@ -1213,6 +1213,14 @@ match, rake K1, search against its blueprint under every exploiter, by players i
 | Leave-one-out (2.9): two-player search, multiway search, range floors, preflop search | $12 to $31, central $16 (about $8 on AIVAT) | 490 to 1,280 | hypothesis: each paired leave-one-out match needs a quarter to a half of the gate's deals, so the four together cost about one gate match; the pilot measures it |
 | **Search on the S1b blueprint in all** | **$45 to $155, central $85 on the plain figure; about $60 if AIVAT passes** (before Mark 3's census: $55 to $490, central $180) | | |
 
+**Correction (3 Dec 2026, the S4/S5 worker; the table is kept as written).** The leaf row's
+"21.8 GB for 8,510 starts" counts distinct start states. The build makes one table per node of
+the table tree: 45,999 on Mark 3's tree, 117.8 GB at 16 lanes in f32, and too large for the
+128 GB machine in play (`runs/phase8b/README.md`, 2.1 and 2.2, their corrections). At the
+row's cost a walk, its core-hours and cost are 5.4 times as large; the lab build suggests a
+walk may cost less at k200, which isn't measured. The choice of tables (per node, fewer lanes,
+f16, one per start state, or rollouts) goes to Kevin first.
+
 AIVAT, once it passes, about halves the matches; A2's sequential looks (adopted by Kevin 3 Dec
 2026, 2.1) cut the expected deals by 4% at the edge a gate is sized for (6% with the futility
 stop) and by about half at three times it.
