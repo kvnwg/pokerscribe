@@ -8086,6 +8086,31 @@ reading `read.py`. C's and B's pilots have run on the purified file (below); not
   1,301,690), each sizing its own variant by the rule. The judged seeds are unchanged (none
   played). They run after S1b's timing pilot on that file, which needs the machine alone.
 
+## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
+
+S1b - 1 for Manager Fred. Kevin's decision after BR6 on R0's purification (purified minus Mark 3
++254.04 ± 1.23 bb/100, z +206, K5 failed), relayed by the manager at 01:50 UTC. Recorded as
+`runs/s1b/AMENDMENT_P_OFF.md` (Amendment 2 to S1b).
+- **P is off S1b's default.** C is the new blueprint + N. A separate $0 worker assesses whether
+  anything in L or P is worth salvaging and verifies N; anything salvaged comes back as a new
+  item through the usual screen and gates.
+- **The anchor is R0-P**, Mark 3 + N (`runs/roadmap/r0_minus_p.json`, Mark 3's file read with
+  `never-all-in`). `r0.json` is unchanged. Te is unchanged (10 for fcpa6, 20 for wide-T and
+  wide-H).
+- **P's leave-one-out and K5 to K7 are not run.** N's leave-one-out stays.
+- **The lab R0 is the unpurified 64M lab file with N** (`f9d4ea25...`).
+- **(b)'s yardstick on the purified file is closed** (`runs/s1b/b_lab/PREREG.md`). What ran is
+  recorded there and never pooled: the speed run, E against R (all-in equity +321.1 ± 6.4,
+  seen) and E against S's first shard (finished, unread).
+- **(b) is pre-registered again** on the unpurified file in `runs/s1b/b_lab/PREREG_N.md`: new
+  leaf tables (`lab_n.bps.leaf`), new seeds (`s1b0-b-lab-n-search`, 1,301,526 to 1,301,545,
+  split from `roadmap-s1b0-comparisons`), 92c2147's binary and tools for every run, shards from
+  the start, the same searcher counts, reading, guards and size rule, N_E 12,000. The leaf
+  tables' sha256 and N_T and N_A (from a new timing pilot on seeds 1,301,541 to 1,301,543) are
+  added by a commit before any judged hand. Trade-off (f), the counts' time on this file, is
+  added: reported, never retuned.
+- **Cost**: $0 so far; the tally stays $5.52.
+
 ## S1a: the salvage review of N, L and P (4 Dec 2026)
 
 Kevin's instruction of 4 Dec 2026 to Manager Fred: before L and P are discarded, look for ideas
@@ -8122,6 +8147,31 @@ of the training tables' raise sizes (seeds 1,301,801 to 1,301,807, allocation
   nits and tags, better at stations and maniacs), its K1 to K4 rehearsal DROP. Thresholding: about 0 expected at the
   tables and a likely K5 fail on BR6 (GSW 2012's finer abstraction grew more exploitable at every
   threshold). A5's Check 2 stays as written; worth launching only if Kevin wants the record.
+
+## S1b: N with near-all-in for agents built from now, (b) amended (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The manager's decision at 02:35 UTC on the salvage review's misread fix
+(PR #192, `runs/phase8b/s1a/SALVAGE.md`), recorded as `runs/s1b/AMENDMENT_NEAR_ALL_IN.md`
+(Amendment 3) before any judged hand.
+- **The fix**: `near-all-in` reads a raise above the menu's other raises that leaves the raiser
+  at most a quarter of the pot behind once called as the menu's all-in. N alone reads it as the
+  largest other raise. It fires on 9 of 13,603 raises at the training tables, never in BR6 or
+  the arena, and on LBR6-wide-T's two-pot bet when it commits.
+- **Who reads with it**: C and every agent built from now read with `never-all-in+near-all-in`.
+  The frozen anchors R0 and R0-P keep N alone. N's leave-one-out leaves both rules out together.
+  Te is unchanged. L and P are discarded.
+- **(b)** (`runs/s1b/b_lab/PREREG_N.md`, Amendment 3): both arms read with
+  `never-all-in+near-all-in`.
+  - Binaries, bindings and tools come from one commit of main after #192.
+  - An equivalence check against the first pilot (92c2147, N alone, seeds 1,301,541 to 543) runs
+    first.
+  - The timing pilot is then rerun on held seeds 1,301,544 (tables), 1,301,545 (arena) and
+    1,301,539 (LBR6). N_T and N_A come from it.
+- **Raised once, accepted by the manager**: C reads with the fix and the anchor doesn't, so Δe
+  includes the fix's effect where an exploiter commits a raiser off the menu (wide-T's two-pot
+  bet). The gate reports Δe against R0-P read with `near-all-in` beside the gated figure,
+  reported only, paired by deal; the anchor is unchanged.
+- **Cost**: $0.
 
 ## Research notes (paraphrased, with sources)
 

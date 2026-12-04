@@ -104,7 +104,7 @@ Nothing here loosens the condition. What can be done within the rules:
   pairs, so with the convergence risk above it could fail S1b for training depth; Te = 30
   would pass an L-sized rise in 22% of pairs. About $0.25 an exploiter.
 - **The equal-budget reading (option 2 above), reported**, so a failure can be read.
-- **Anchor R0** (Mark 3 + N + P): shares the candidate's play-time fixes, so Δe measures what the
+- **Anchor R0** (Mark 3 + N + P; from 4 Dec 2026 R0-P, Mark 3 + N, with Te unchanged: `../AMENDMENT_P_OFF.md`): shares the candidate's play-time fixes, so Δe measures what the
   new blueprint changes. Mark 3 is the weak anchor 2.2 warns of.
 - **False-fail rate**: 20% family-wise (ROADMAP 2.2's proposal), so a candidate exactly as robust
   as R0 passes all six conditions 80% of the time.
