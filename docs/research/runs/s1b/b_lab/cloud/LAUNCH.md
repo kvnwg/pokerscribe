@@ -56,11 +56,11 @@ the settings renamed to the new run:
 ```
 cd ~/pokerscribe && grep '^RUN_NAME=' ~/.config/pokerscribe/cloud-s1b-b.env && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-b.env watch
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-b.env cleanup --yes
-cd ~/pokerscribe && sed -i '' 's/^RUN_NAME=s1b-b-lab-n$/RUN_NAME=s1b-b-lab-n-2/' ~/.config/pokerscribe/cloud-s1b-b.env && grep '^RUN_NAME=' ~/.config/pokerscribe/cloud-s1b-b.env
+cd ~/pokerscribe && sed -i '' -e 's/^RUN_NAME=s1b-b-lab-n$/RUN_NAME=s1b-b-lab-n-2/' -e 's|/runs/s1b-b-lab-n/, so|/runs/s1b-b-lab-n-2/, so|' ~/.config/pokerscribe/cloud-s1b-b.env && grep -c 's1b-b-lab-n-2' ~/.config/pokerscribe/cloud-s1b-b.env && grep '^RUN_NAME=' ~/.config/pokerscribe/cloud-s1b-b.env
 ```
 The first prints `RUN_NAME=s1b-b-lab-n`, then the run's state and its cost line: write the cost
 down for the report (about $0.25; over $0.25: stop and ask Kevin, the cap below assumes it).
-The third prints `RUN_NAME=s1b-b-lab-n-2`. If the first prints another run name, or `recover`
+The third prints `2` (the run's name and the comment above it), then `RUN_NAME=s1b-b-lab-n-2`. If the first prints another run name, or `recover`
 is still running in a Terminal window: stop and ask Kevin.
 
 **1. Pull.** Nothing is built on the Mac: the machine builds `search` and the bindings from this
