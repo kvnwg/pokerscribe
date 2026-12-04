@@ -268,7 +268,7 @@ The S4/S5 worker, 4 Dec 2026, 03:45:38 to 04:14:50 UTC, every exit 0. The setup:
 
   The judged runs go ahead.
 - **Its files** are committed by the worker under `pilot_n/near_all_in/`, and the equivalence
-  check under `pilot_n/equivalence_4add526/`.
+  check under `pilot_n/equivalence_4add526/` (PR #195; `eqcheck.txt` reads "EQUIVALENT").
 
 ### The sizes (fixed)
 
