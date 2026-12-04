@@ -177,6 +177,11 @@ report).
     four pieces match their references to every digit (tags and arena unchanged; lbr6 173
     values, er-00 185 values and the deal rows). `job.json` has the two new digests. lbr6's
     pilot run had matched by chance: 20 deals give few sums.
+  - **The manager accepted this rule** (08:34 UTC): only `stats.by_size`'s `value` and
+    `over_fcpa` are left out, and their counts stay in. The difference is the order of a sum,
+    at 6e-15 relative, and every figure and deal row matches. Adding those sums in a fixed order
+    in the engine is a later small PR, noted in the lbr6 README's to-do once this run has
+    launched (any change under `engine/` before then makes the job refuse the source).
 
 ## Files
 
