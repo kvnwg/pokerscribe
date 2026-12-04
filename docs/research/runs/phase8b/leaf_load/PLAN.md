@@ -187,3 +187,35 @@ never pooled, and not used for the sizes.
 **Order**: after S1b's timing pilot on lab_n (which needs the machine alone), and not while S1b's
 speed run for lab_n runs (it needs the machine alone too). Beside S1b's other judged runs they
 only make those slower (work-based limits, no clock).
+
+## Amendment 3 (4 Dec 2026, after #192; before any judged hand)
+
+The manager adopted #192's misread fix: agents built from now read with
+`never-all-in+near-all-in`, (b)'s lab R0 included (S1b, PREREG_N.md, #190). The manager (02:33
+UTC) chose that C and B follow (b)'s S.
+
+**The build**: main at #192's merge, 4add526 (`search` built with `--locked`, sha256
+`c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e`; its bindings, on
+PYTHONPATH only, `cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404`; its
+tools). The same build S1b's runs use. Both arms of every comparison run on it.
+
+**The agents**: the files stay Amendment 2's (`lab_n.bps`, `lab_n.bps.leaf`). Both arms read
+`never-all-in+near-all-in`:
+```
+search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1
+```
+C and B are S with `&leaf-values=f16` and `&leaf-choice=opponent`, as before.
+
+**Pilots again, on this build** (never pooled, at most four processes, nice 10; the shape of
+"pilot"): C's tables 1,301,641 + i and LBR6 1,301,648; B's tables 1,301,691 + i and LBR6
+1,301,698. Each variant's sizes come from its own pilot here by the fixed rule in "Sizes", and
+go to the manager with the hours before any judged hand. The stop rule reads as Amendment 1
+says.
+
+**Judged seeds**: unchanged, as "Conditions" lists them. None of them has been played.
+
+**Amendment 2's pilots**: C's on `lab_n.bps` with N alone (`pilot_C_n/`) is kept as a pilot
+only (the manager): it ran in full and is reported, never pooled and not used for the sizes.
+B's was not run.
+
+**Order**: after S1b's registered timing pilot on this build, which needs the machine alone.
