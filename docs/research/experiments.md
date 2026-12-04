@@ -7984,6 +7984,26 @@ S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at
   itself. Against B0 and at the tables, f and m are unmeasured. The split by street stays on the
   Mac.
 
+## Phase 8b: leaf tables by start state, how much they differ (4 Dec 2026)
+
+$0, on the lab R0 for S1b.0 (`runs/phase8b/leaf_starts/`: `PLAN.md` with its read rule pushed
+before the data, `RESULTS.md`).
+
+- **Why**: Phase 8b's 21.8 GB for the two-player leaf tables counts distinct start states
+  (8,510), but the build on main makes one table per node of the table tree. That is 45,999
+  nodes on Mark 3's tree, 117.8 GB at k200. Option D would share one table among the nodes
+  that reach the same start state.
+- **What was measured**: for each node, M = the mean over cells and lanes of |its table minus
+  its group's reach-weighted mean table|, in shares of the pot (`search` example
+  `leaf_spread`).
+- **Result**: 3,217 groups; every group's nodes share one subtree.
+  - Reach-weighted over all nodes: mean M 0.0124, 90th percentile 0.0553.
+  - Over nodes in groups of two or more: mean 0.0223, 90th percentile 0.0941.
+  - Equal weights: mean 0.0876.
+- **Read rule outcome: "Differ"** (mean over 0.01 or 90th percentile over 0.02). D is not
+  recommended.
+- The play cost of the difference is unmeasured (safeguard 1: over 2 bb/100).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
