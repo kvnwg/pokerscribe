@@ -26,6 +26,7 @@ and N_E (the S4/S5 worker's go, 3 Dec 2026, 23:33 UTC), then N_T and N_A from th
 the rule under "Sizes" (4 Dec 2026), before any judged hand. Amendment 1 (4 Dec 2026, under
 "Sizes") split the long runs into shards that play the same hands. Te and the selection rule
 itself (the family, the transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2).
+Until he fixes them, (b)'s figures are reported and rank nothing.
 
 ## Files (fixed)
 
