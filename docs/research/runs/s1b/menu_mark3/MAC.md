@@ -1,4 +1,4 @@
-# Mark 3's menu error on Kevin's Mac (candidate (c)): plan and brief
+# Mark 3's menu error on Kevin's Mac (candidate (c)): the fallback
 
 3 Dec 2026, S1b - 1 for Manager Fred. ROADMAP S0-min item 5 on Mark 3 itself, for candidate (c)
 (more bet sizes, `ROADMAP.md` section 9, (c)(i)): about 300 of Mark 3's turn and river decisions,
@@ -7,16 +7,19 @@ turn. The method, the reading and the stand-in's figures are S0's (`../../s0/men
 Mark 3", written before any Mark 3 data); this file adds the seeds, the Mac's commands and what
 was checked. $0: nothing rented.
 
-## Why the Mac, not a small cloud run
+## The cloud job first, the Mac as the fallback
 
-- `bank menu` solves a kind's sample one spot at a time in one process; `--threads` parallelizes
-  only inside a turn or three-way river solve. Two processes can't share one kind's sample
-  (there is no shard option), so 64 cores can't be used: the 100 turns alone are about 69
-  core-hours at the stand-in's times, with one spot of 12,567 s on one thread. That doesn't fit
-  3 hours. A shard option in `bank menu` (an engine change, with tests) would make a 64-core
-  run of about 2 hours and $3 to $4 plausible; not built.
-- The Mac has Mark 3, the k200 tables and the binaries' toolchain (S0's brief ran there), and the
-  memory this needs: the harvest maps the file, each solve takes at most about 1.3 GiB.
+`bank menu` now takes `--shard K/N` (`engine/crates/bank/README.md`, "Shards"), so the same
+measurement runs as one job on the 64-core machine in about 2.4 hours under Kevin's small-run
+rule (`README.md` in this folder, the plan; `LAUNCH.md`, its brief). Its merged shards are this
+file's unsharded run, to the bit but for the solves' seconds. This file stays for two cases:
+- the cloud run doesn't go ahead: the whole measurement by hand on the Mac (the brief below,
+  half a day to a day of 4 cores, up to two);
+- the cap stopped the cloud run before the end: "Finishing a run the cap stopped", at the end,
+  solves only what is left, from the run's own results.
+
+The Mac has Mark 3, the k200 tables and the binaries' toolchain (S0's brief ran there), and the
+memory this needs: the harvest maps the file, each solve takes at most about 1.3 GiB.
 
 ## What runs
 
@@ -132,9 +135,41 @@ cd ~/pokerscribe && tail -n 2 ~/mark3-menu/menu-t.err ~/mark3-menu/menu-r.err &&
 ```
 cd ~/pokerscribe && M=$HOME/mark3-menu && engine/target/release/bank menu --summary $M/menu-t.jsonl,$M/menu-r.jsonl > $M/summary.txt 2>&1; head -12 $M/summary.txt
 cd ~/pokerscribe && M=$HOME/mark3-menu && engine/target/release/bank buckets --solved $M/solved-t.jsonl,$M/solved-r.jsonl --tables $HOME/abstraction/k200 --out $M/buckets.jsonl > $M/buckets.txt 2>&1; tail -3 $M/buckets.txt
+cd ~/pokerscribe && python3 -c "import json, os; from tools.s1b_menu.job import count_kinds; M = os.path.expanduser('~/mark3-menu'); print(json.dumps({f'L{i}': count_kinds(f'{M}/L{i}.jsonl') for i in range(1, 6)}))" > ~/mark3-menu/kinds.json && cat ~/mark3-menu/kinds.json
 cd ~/pokerscribe && git rev-parse --short HEAD > ~/mark3-menu/commit.txt && (cd ~/mark3-menu && zip -q -r ../mark3-menu-results.zip . -x 'L?.jsonl') && ls -l ~/mark3-menu-results.zip
 ```
-The `buckets` line ends with `the check: ... 0 of them played unlike`; any other number (and a
-line saying the tables are not the blueprint's) means the wrong tables: send the manager
+`kinds.json` counts each lineup's kept spots by kind (`t2`, `r2`, `r3`), for the weighting into
+bb/100 (`README.md`, "Reading"). The `buckets` line ends with `the check: ... 0 of them played
+unlike`; any other number (and a line saying the tables are not the blueprint's) means the wrong
+tables: send the manager
 `buckets.txt` with the zip. Send `~/mark3-menu-results.zip` to the manager (in Finder: Go, Home). It holds everything but
 the harvest's candidate files, which stay in `~/mark3-menu` until the manager says otherwise.
+
+## Finishing a run the cap stopped
+
+Only when the cloud run (`LAUNCH.md`) ended without `"event":"done"` and Kevin says to finish it
+here. Its results are in `~/s1b-menu/results` (`LAUNCH.md`, step 6): the harvest, the tally, the
+LBR6 runs and every shard that finished. Nothing is harvested or sampled again: the same
+unsharded command as step 4, given the run's results as its output, counts the spots already
+solved and solves only the places left, in the same order, so the result is the one the run
+would have given. Build first (step 1's first two commands), keep the Mac plugged in with the
+lid open, then:
+
+```
+cd ~/pokerscribe && R=$HOME/s1b-menu/results && M=$HOME/mark3-menu && mkdir -p $M && ls $R/s1b-menu-L?.jsonl | wc -l && ls $R/s1b-menu-part-*[0-9].jsonl 2>/dev/null | wc -l
+cd ~/pokerscribe && R=$HOME/s1b-menu/results && M=$HOME/mark3-menu && if [ -s $R/s1b-menu-menu.jsonl ]; then cp $R/s1b-menu-menu.jsonl $M/menu.jsonl && cp $R/s1b-menu-solved.jsonl $M/solved.jsonl; else cat $R/s1b-menu-part-*[0-9].jsonl > $M/menu.jsonl && cat $R/s1b-menu-part-*-solved.jsonl > $M/solved.jsonl; fi && wc -l $M/menu.jsonl $M/solved.jsonl
+cd ~/pokerscribe && R=$HOME/s1b-menu/results && M=$HOME/mark3-menu && C=$R/s1b-menu-L1.jsonl,$R/s1b-menu-L2.jsonl,$R/s1b-menu-L3.jsonl,$R/s1b-menu-L4.jsonl,$R/s1b-menu-L5.jsonl && nohup caffeinate -i sh -c "engine/target/release/bank menu --candidates $C --per t2=100,r3=100,r2=100 --seed 1302686 --threads 4 --out $M/menu.jsonl --solved $M/solved.jsonl && echo MENU DONE" >> $M/menu.out 2>> $M/menu.err &
+```
+The first prints `5`, then the number of shards that finished (if `0`, skip the second and run
+the third: it solves the whole sample from the run's harvest); the second the lines of both
+files (equal). Check on it with `tail -n 2 ~/mark3-menu/menu.err && wc -l ~/mark3-menu/menu.jsonl`;
+it can be stopped and started again like step 4's (it skips every spot solved). Done:
+`~/mark3-menu/menu.out` ends with `MENU DONE`, the last lines of `menu.err` reading `t2: 100 of
+100`, `r3: N of 100` (all there are) and `r2: 100 of 100`. Then:
+```
+cd ~/pokerscribe && M=$HOME/mark3-menu && engine/target/release/bank menu --summary $M/menu.jsonl > $M/summary.txt 2>&1; head -12 $M/summary.txt
+cd ~/pokerscribe && M=$HOME/mark3-menu && engine/target/release/bank buckets --solved $M/solved.jsonl --tables $HOME/abstraction/k200 --out $M/buckets.jsonl > $M/buckets.txt 2>&1; tail -3 $M/buckets.txt
+cd ~/pokerscribe && git rev-parse --short HEAD > ~/mark3-menu/commit.txt && (cd ~/mark3-menu && zip -q -r ../mark3-menu-results.zip .) && ls -l ~/mark3-menu-results.zip
+```
+Send `~/mark3-menu-results.zip` to the manager with the cloud run's report (`LAUNCH.md`, step 8):
+the weighting reads the kept spots from the run's `s1b-menu-kinds.json`.

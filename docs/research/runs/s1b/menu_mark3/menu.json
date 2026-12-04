@@ -1,0 +1,49 @@
+{
+ "format": "s1b-menu/1",
+ "about": "Mark 3's menu error for candidate (c), and the card-bucket error for (d)(i), as one tools/cloud job (docs/research/runs/s1b/menu_mark3/README.md; MAC.md the same measurement on Kevin's Mac). Read by tools/s1b_menu/job.py; never changed once launched (the job refuses another config on the same run).",
+ "agent": {"file": "strategy-1024000000.bps", "bytes": 5881958696, "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"},
+ "tables_dir": "/opt/pscloud/bundle/files/k200",
+ "training_bots": ["random", "minraise", "raise", "mixed", "tag"],
+ "harvest": {
+  "hands": 200000,
+  "sample": 20,
+  "classes": "on-tree",
+  "lineups": [
+   {"name": "L1", "bots": "tag,mixed,tag,mixed,random", "seed": 1302681},
+   {"name": "L2", "bots": "mixed,mixed,mixed,mixed,mixed", "seed": 1302682},
+   {"name": "L3", "bots": "tag,mixed,raise,tag,mixed", "seed": 1302683},
+   {"name": "L4", "bots": "tag,mixed,minraise,tag,mixed", "seed": 1302684},
+   {"name": "L5", "bots": "tag,tag,tag,tag,tag", "seed": 1302685}
+  ]
+ },
+ "lbr6": {
+  "settings": "wide-t",
+  "threads": null,
+  "runs": [
+   {"name": "wide-200", "deals": 200, "seed": 1302688},
+   {"name": "wide", "deals": 2000, "seed": 1302687}
+  ]
+ },
+ "menu": {
+  "seed": 1302686,
+  "per": {"t2": 100, "r3": 100, "r2": 100},
+  "shards": {"t2": 100, "r3": 100, "r2": 25},
+  "threads": {"t2": 4, "r3": 4, "r2": 1},
+  "cores": null
+ },
+ "scripts": {
+  "tally": "docs/research/runs/s0/menu_error/tally.py",
+  "sizes": "docs/research/runs/s0/menu_error/lbr6_sizes.py"
+ },
+ "build": {
+  "source": "/opt/pscloud/src/engine",
+  "cargo": "/opt/pscloud/rust/cargo/bin/cargo",
+  "env": {
+   "CARGO_HOME": "/opt/pscloud/rust/cargo",
+   "RUSTUP_HOME": "/opt/pscloud/rust/rustup"
+  },
+  "target_dir": null
+ },
+ "seed_range": [1302681, 1302700],
+ "memory": {"meminfo": "/proc/meminfo", "need_gb": 64.0}
+}

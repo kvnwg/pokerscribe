@@ -584,6 +584,28 @@ fn a_round_is_solved_once_for_every_hand_and_decision_in_it() {
     assert_eq!(agent.take_counts().solves, 1, "seat 0's solve, once");
 }
 
+/// A multiway solve is counted where it runs: a range query that runs the round's solve (as
+/// LBR6 asks before the searcher acts) counts the solve and no decision, and the decision
+/// after it reuses that solve.
+#[test]
+fn a_multiway_solve_a_range_query_runs_is_counted_once() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let s = flop_of_three(11);
+    let hands: Vec<[Card; 2]> = (0..NUM_COMBOS)
+        .step_by(97)
+        .map(combo_cards)
+        .filter(|h| s.board().iter().all(|b| !h.contains(b)))
+        .collect();
+    let mut p = vec![0.0; hands.len()];
+    agent.action_prob_for_range(&PublicState::new(&s), Action::Check, &hands, &mut p);
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.solves), (0, 1), "{c:?}");
+    probs_of(&agent, &s, hands[0]);
+    let c = agent.take_counts();
+    assert_eq!((c.decisions, c.multiway, c.solves), (1, 1, 0), "{c:?}");
+}
+
 /// In the latency harness (`blueprint::latency::command`, as `search table-latency` runs it),
 /// a seat from the hook is opened once, records the same set from the same seed, decides
 /// every point itself in time, and `run`'s report has its counts under `seats`: its solves
