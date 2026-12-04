@@ -63,6 +63,9 @@ pub fn rust_agent(name: &str) -> Option<Agent> {
     if let Some(made) = pfsearch_agent(name, 0) {
         return made.ok();
     }
+    if let Some(made) = route_agent(name, 0, &nlhe::Rake::NONE) {
+        return made.ok();
+    }
     if let Some(made) = search6_agent(name, 0) {
         return made.ok();
     }
@@ -130,6 +133,30 @@ pub fn blueprint_agent(
             .map(|b| answering_strategy_agent(name, b))
             .map_err(|e| format!("{name}: {e}"))
     })
+}
+
+/// The agent a name `route:<base>;<patch>[;<scope>]` asks for: a limp patch beside a table
+/// blueprint (`blueprint::open_route`), played through [`answering_strategy_agent`]. Each
+/// file may carry `?tables=<dir>` and `&read=<rules>`; both are read into memory. `None` for
+/// any other name; an error when a file can't be loaded, the two don't play the same table,
+/// or the base was trained at another ante than `ante` or with a rake other than the table's
+/// `rake` (as [`blueprint_agent`]).
+pub fn route_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<Agent, String>> {
+    let rest = name.strip_prefix("route:")?;
+    let base = rest.split(';').next().unwrap_or("");
+    let checked = blueprint::ReadRules::split(base).and_then(|(base, _)| {
+        let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
+        trained_ante(name, Path::new(base), Some(rake))
+            .and_then(|trained| check_ante(name, trained, ante))
+    });
+    if let Err(e) = checked {
+        return Some(Err(e));
+    }
+    Some(
+        blueprint::open_route(rest, blueprint::Load::Read)
+            .map(|r| answering_strategy_agent(name, r))
+            .map_err(|e| format!("{name}: {e}")),
+    )
 }
 
 /// The agent a name `search:<file>` asks for: depth-limited search (engine/crates/search)

@@ -42,7 +42,10 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
                      item 2: never-all-in, last-node, or both joined by +), fold, call, jam,
                      min-raise, call-or-raise, random,
                      overfold:FOLD[:THRESHOLD], agent:NAME (an arena bot read through its
-                     agent interface: tag, tag-loose, mixed, mixed-loose, ...).
+                     agent interface: tag, tag-loose, mixed, mixed-loose, ...),
+                     route:BASE;PATCH[;SCOPE] (two table files: PATCH answers where a seat
+                     other than the small blind limped, within SCOPE: all, pre, post, one,
+                     hupost).
   --settings NAME    fcpa6 (default: --play before the flop, then fold, call, pot or all in),
                      wide-t (LBR6-wide-T: every street, 0.2/0.5/1/1.1/2 pots, min-raises, all
                      in, limps, opens of 2, 3.5 and 5 bb; also \"wide\"), wide-h (LBR6-wide-H,
