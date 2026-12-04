@@ -1,0 +1,67 @@
+# Raise sizes against six-lean, 2000 hands a table, seeds 1301801 to 1301807
+
+## Each table: the bots' raises by how six-lean reads them (shares of the raises)
+
+| table | raises | real all-in | all-in-only level | after an all-in read | no raise on the menu | within the menu | N fires | N fires and commits | default reads N's as all-in (sum of p_ai) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| mixed | 2475 | 1.90% | 1.45% | 0.16% | 0.00% | 34.34% | 62.14% | 0.08% | 9.95% |
+| stations | 883 | 0.79% | 0.45% | 0.11% | 0.00% | 30.01% | 68.63% | 0.34% | 9.42% |
+| nits | 883 | 0.91% | 1.02% | 0.00% | 0.00% | 8.61% | 89.47% | 0.00% | 15.87% |
+| tags | 1385 | 1.01% | 0.79% | 0.00% | 0.00% | 10.83% | 87.36% | 0.00% | 15.20% |
+| lags | 2691 | 2.56% | 2.30% | 0.11% | 0.00% | 22.63% | 72.39% | 0.04% | 11.58% |
+| maniacs | 4707 | 6.33% | 5.65% | 0.55% | 0.00% | 22.41% | 65.05% | 0.06% | 10.16% |
+| fish247 | 579 | 0.17% | 0.17% | 0.00% | 0.00% | 32.99% | 66.67% | 0.00% | 9.95% |
+| all | 13603 | 3.26% | 2.86% | 0.25% | 0.00% | 23.49% | 70.13% | 0.07% | 11.23% |
+
+## Where N fires: by spot (all tables)
+
+| spot | N fires | share of that spot's raises | median raise (pot shares) | menu's largest other | raise / largest (10%, 50%, 90%) | median p_ai | commits | median to (bb) |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| open | 5358 | 100.0% of 5358 | 1.00 | 0.60 | 1.40, 1.67, 1.94 | 0.21 | 0 | 3.5 |
+| SB open | 438 | 100.0% of 438 | 1.27 | 1.00 | 1.05, 1.27, 1.46 | 0.12 | 0 | 3.5 |
+| 3-bet | 1571 | 96.4% of 1629 | 0.83 | 0.77 | 1.02, 1.05, 1.09 | 0.03 | 0 | 10.5 |
+| 4-bet | 746 | 100.0% of 746 | 0.86 | 0.54 | 1.60, 1.62, 1.65 | 0.26 | 0 | 31.6 |
+| 5-bet+ | 0 | 0.0% of 553 | | | | | | |
+| raise after a limp (read as a 3-bet) | 727 | 46.2% of 1573 | 0.82 | 0.77 | 1.02, 1.09, 1.26 | 0.04 | 0 | 3.8 |
+| after a limp, 4-bet level | 227 | 100.0% of 227 | 0.76 | 0.51 | 1.47, 1.54, 1.63 | 0.17 | 0 | 10.5 |
+| after a limp, 5-bet level+ | 0 | 0.0% of 169 | | | | | | |
+| flop HU bet | 0 | 0.0% of 1016 | | | | | | |
+| flop HU raise | 0 | 0.0% of 1 | | | | | | |
+| flop MW bet | 282 | 97.9% of 288 | 0.70 | 0.50 | 1.07, 1.40, 1.70 | 0.15 | 4 | 8.3 |
+| river HU bet | 0 | 0.0% of 572 | | | | | | |
+| river HU raise | 6 | 28.6% of 21 | 0.77 | 0.75 | 1.01, 1.03, 1.04 | 0.03 | 1 | 44.6 |
+| river HU re-raise+ | 0 | 0.0% of 3 | | | | | | |
+| river MW bet | 111 | 62.7% of 177 | 0.79 | 0.66 | 1.03, 1.19, 1.33 | 0.08 | 3 | 3.8 |
+| river MW raise | 0 | 0.0% of 1 | | | | | | |
+| turn HU bet | 0 | 0.0% of 696 | | | | | | |
+| turn HU raise | 1 | 16.7% of 6 | 0.75 | 0.75 | 1.01, 1.01, 1.01 | 0.01 | 0 | 54.4 |
+| turn MW bet | 73 | 56.6% of 129 | 0.78 | 0.66 | 1.05, 1.19, 1.32 | 0.09 | 1 | 8.2 |
+
+## N fires: the raise as a multiple of the menu's largest other raise (all tables)
+
+| raise / largest | N fires | median p_ai | commits |
+|---|---:|---:|---:|
+| 1 to 1.1 | 2153 | 0.03 | 2 |
+| 1.1 to 1.25 | 477 | 0.07 | 2 |
+| 1.25 to 1.5 | 1846 | 0.14 | 4 |
+| 1.5 to 2 | 5064 | 0.24 | 1 |
+
+## Raises at all-in-only levels (read as all in by every rule): what the raiser keeps
+
+Off the tree afterwards when the hand goes on (the abstract all-in is called, the real raiser has
+chips behind): N leaves these, and they are most of its remaining off-tree spots at these tables.
+
+| table | raises | commit the raiser | behind (bb): 50%, 90% | behind / pot once called: 50%, 90% |
+|---|---:|---:|---|---|
+| mixed | 36 | 27 | 10.7, 71.0 | 0.059, 1.096 |
+| stations | 4 | 3 | 18.9, 72.9 | 0.110, 1.136 |
+| nits | 9 | 9 | 7.3, 31.6 | 0.039, 0.215 |
+| tags | 11 | 10 | 8.9, 16.4 | 0.048, 0.098 |
+| lags | 62 | 53 | 12.0, 69.1 | 0.066, 1.084 |
+| maniacs | 266 | 182 | 13.0, 70.5 | 0.073, 1.108 |
+| fish247 | 1 | 0 | 70.4, 70.4 | 1.007, 1.007 |
+| all | 389 | 284 | 12.4, 70.2 | 0.069, 1.106 |
+
+## Raises after a limp read as the open (six-lean's limp shift), all tables
+
+1969 raises; N fires 954, after an all-in read 34, all-in-only level 104, real all-in 31, within the menu 846
