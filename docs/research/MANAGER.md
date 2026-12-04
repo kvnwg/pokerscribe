@@ -63,6 +63,13 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   writes CLOUD.md and LAUNCH.md, with a dry run and a one-shard equivalence check; over $5 or
   3 h comes back to Kevin. Also approved: a free Mac run of R0-P (Mark 3 + N) against B0 on the
   tables, brief by the S1b worker (runs/s1b/mac_r0p/MAC.md).
+- **4 Dec, overnight (manager):** C leaf-load pilot passed, C's judged check goes ($0, N_V 600,
+  N_L 1,000); B's check stops at the rule (N_V 17,040 over the 2,400 cap, 11% power), no spend,
+  B counts as over 2 bb/100 (#200). (b)'s cloud digest leaves out LBR6's by_size value and
+  over_fcpa sums (summation order, 6e-15 relative); fixed-order sum is a later engine fix.
+  (b)'s lab files go to the Mac encrypted on a temporary branch if Kevin agrees (repo is public;
+  releases refused from this session type). Limps Stage 2 paused to Tue 8 Dec: idle containers
+  are reclaimed before M' checkpoints.
 - **Usage mode (Kevin, 4 Dec, "sure"):** workers report once when done and otherwise stay quiet;
   manager check-ins every 12 h; the no-pruning bank worker paused until Tuesday's reset.
 - **BR6 on Mark 3 (4 Dec, done 01:09 UTC):** purified minus Mark 3 +254.04 +- 1.23 bb/100
