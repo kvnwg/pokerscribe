@@ -1,7 +1,9 @@
-# Candidate (b) with the preflop search on: a draft registration
+# Candidate (b) with the preflop search on: the registration
 
-4 Dec 2026, S1b - 1 for Manager Fred. **A draft: nothing in it has run, and nothing runs until
-the manager fixes it** (and Kevin decides anything below marked for him). It follows 3(a)'s
+4 Dec 2026, S1b - 1 for Manager Fred. **Fixed as option A, at $0 in the container (the
+manager, 4 Dec 2026), with Amendment 1 (at the end), made before anything ran.** Option B and
+the unknown-cost trade-offs (p1, p3, p4, p5) go to Kevin only after option A is read, and only
+if it passes. It follows 3(a)'s
 reading (`../preflop/results/README.md`, "3(a), read once"): on the lab file B, the preflop
 search of pots of two cut LBR6-wide-T's win by 93.6 ± 6.1 bb/100 and the seven training tables
 gave +0.4 ± 0.3, so by reading 4 of `../preflop/PREREG.md`, (b) with preflop search on is a
@@ -57,13 +59,13 @@ S's runs are read from (b)'s files, never replayed.
 | --- | --- | --- | --- |
 | T | `compare.py S_pf --base R` at the seven training tables, "replayed 6 times", pooled with each deck of each table one unit | N_T = 10,800 hands a table, as (b) (option B below: 60,000) | (b)'s: 1,301,526 + the table's place |
 | E | LBR6-wide-T against S_pf, deal rows | N_E = 12,000 deals, as (b) | (b)'s: 1,301,536 |
-| A, reported | the arena, S_pf at one seat among five R | N_A = 8,100 deals, as (b) | (b)'s: 1,301,537 |
-| Speed, reported | `search table-latency` on S_pf, as (b)'s speed run, with the preflop solves' times apart | 300 deals | (b)'s: 1,301,538 |
+| A, reported | the arena, S_pf at one seat among five R. **Amendment 1**: the preflop search never fires there, so (b)'s A is taken as S_pf's, and an equivalence check on (b)'s first three A shards takes its place | N_A = 8,100 deals, as (b); the check 1,215 | (b)'s: 1,301,537 |
+| Speed, reported | `search table-latency` on S_pf, as (b)'s speed run (its postflop path). **Amendment 1**: the preflop solves' times from E's records | 300 deals | (b)'s: 1,301,538 |
 | Equivalence, first | the build with the option off reproduces (b)'s registered pilot pieces (tags 120 hands on 1,301,544, LBR6-wide-T 20 deals on 1,301,539) and E against R's first judged shard to every digit, as `PREREG_N.md`'s Amendment 3 did | as written | as written |
 | Pilot, never pooled | S_pf and R at each table (120 hands), the arena (50 deals), LBR6-wide-T against S_pf (20 deals) | as written | a new block (below) |
 
 **New seeds**, from `roadmap-s1b0-comparisons`'s rest (1,301,558 to 1,301,600), split to
-`s1b0-b-lab-n-pfsearch` when this is fixed: 1,301,558 builds lab_n.bps.pfleaf; 1,301,559 the
+`s1b0-b-lab-n-pfsearch` with Amendment 1: 1,301,558 builds lab_n.bps.pfleaf; 1,301,559 the
 pilot's tables, 1,301,560 its arena, 1,301,561 its LBR6; 1,301,562 to 1,301,565 held for reruns.
 
 **Paired with S**, from (b)'s files once (b)'s runs are merged:
@@ -73,7 +75,7 @@ pilot's tables, 1,301,560 its arena, 1,301,561 its LBR6; 1,301,562 to 1,301,565 
   S_pf plays as S the two replays are the same hands with the same keyed randomness, so a
   deck where nothing differs adds exactly 0. Per table and pooled.
 
-## Reading (draft; the manager fixes it)
+## Reading (fixed)
 
 Read once, when every run and (b)'s matching runs are in:
 1. **The preflop leak falls** if Δ_E + 2.5 SE < 0 and S_pf's preflop total over fcpa (by
@@ -93,8 +95,8 @@ Read once, when every run and (b)'s matching runs are in:
    SE_T ≥ 0, De + 1.96 SE_E < Te), reported for the family; they rank nothing until Kevin fixes
    the rule (`PREREG_N.md`, "Reading").
 
-Reported beside, never judged: the arena, AIVAT, A6, speed, both searchers' counts, the
-off-tree shares.
+Reported beside, never judged: the arena ((b)'s, Amendment 1), AIVAT, A6, speed, both
+searchers' counts, the off-tree shares.
 
 **What the per-table watch can see at (b)'s size.** At 10,800 hands a table, scaling 3(a)'s
 per-table SEs (0.3 to 1.2 at 60,000) by √(60,000 / 10,800) = 2.36 gives about 0.7 to 2.8, so item
@@ -131,10 +133,10 @@ the container's 4 cores):
 | Equivalence and pilot | about 3 | as (b)'s |
 | E against S_pf, 12,000 deals | about 110 (82 to 141) | as E against S; the preflop solves add little (3(a): LBR6 against A took 1,975 s, against R 2,350 s) |
 | T, S_pf against R, 75,600 hands | about 48 | as (b)'s T; at the tables the preflop search played under 2% of hands differently in 3(a) |
-| A, 8,100 deals | about 12 | as (b)'s |
+| A, 8,100 deals | about 1.8 (registered as about 12) | Amendment 1: (b)'s A taken, an equivalence check of 1,215 deals in its place |
 | Speed, 300 deals on one thread | about 2 | record then run; a guess, as (b)'s speed run's time isn't in its file |
 | E against R, and S's runs | 0 | (b)'s, read from its files |
-| **All, option A** | **about 176 (148 to 207)** | about 44 container-hours on 4 cores |
+| **All, option A** | **about 166 (138 to 197)** | about 41 container-hours on 4 cores (Amendment 1; registered as about 176, 148 to 207) |
 
 **Where it runs.** Option A fits at $0: about two days of a 4-core container. lab_n and its
 leaf tables are in the S4/S5 worker's container. S_pf adds the pfleaf, 1.4 GB, memory-mapped
@@ -178,15 +180,94 @@ approval, before anything is launched. It replaces option A's T; E, A and the sp
    (`PREREG_N.md`'s rule), and also if the preflop search's fallback share is over 1%.
 3. **Coverage.** The seven training tables (their own sizes, off S_pf's menu), LBR6-wide-T
    (sizes off the menu by design, the conditions that trigger the preflop search) and the
-   arena (S_pf among R, on the menu). Every condition meets play off the menu.
+   arena (S_pf among R, on the menu). T and E meet play off the menu and trigger the preflop
+   search; the arena meets only the menu and never triggers it, so it is an equivalence check
+   now (Amendment 1, which corrects this line: it read "Every condition meets play off the
+   menu").
 4. **Independent review**: needed only for option B (over $10). Option A is $0.
 
 ## Order
 
-1. The manager fixes this file (seeds split in `seeds.json`), and Kevin decides option B and
-   the unknown-cost trade-offs for adoption.
-2. The build PR, merged with its tests green.
-3. (b)'s own runs merged (for the pairing with S).
+1. The manager fixes this file (seeds split in `seeds.json`): done, option A, with
+   Amendment 1. Kevin decides option B and the unknown-cost trade-offs for adoption, after
+   option A is read and only if it passes.
+2. The build PR (#210), merged with its tests green.
+3. (b)'s own runs merged (for the pairing with S). Amendment 1: needed by A's check and by the
+   reading only; step 4's other runs may go before.
 4. The pfleaf, then the equivalence, then the pilot (stops for the manager on its rule), then
-   the judged runs: speed alone, then E, A and T.
+   the judged runs: speed alone, then E and T; A's equivalence check (Amendment 1) once (b)'s
+   A shards are in.
 5. The reading, once, and a report to the manager.
+
+## Amendment 1 (4 Dec 2026, before anything ran): A becomes an equivalence check; the speed figures
+
+The manager's (21:56 and 21:58 UTC), after #210's tests showed that the preflop search never
+fires in the arena. Made before the pfleaf, the pilot or any judged hand: nothing under this
+file has run.
+
+**Why.** The preflop search fires only after another seat's action off the menu by more than 1
+big blind. In the arena S_pf sits among five R, which play only the menu's sizes, so it never
+fires: S_pf plays every preflop decision by the blueprint, as S does, and from the flop it is
+S. #210's tests show it:
+- by name, `search table-match` with S_pf beside its own file reports `preflop_off_menu`,
+  `preflop_two`, `preflop_searched` and `preflop_solves` all 0 (`tests/seat6.rs`, the ignored
+  by-name test);
+- where nothing triggers it, the agent plays as S bit for bit (`tests/six_preflop.rs`). With no
+  plan, the preflop search plays the same blueprint object as S, so even the blueprint's counts
+  match.
+
+A's 8,100 deals would replay (b)'s A at about 12 core-hours.
+
+**A, now.** (b)'s A is taken as S_pf's A (reported beside, never judged, as before). In its
+place, an equivalence check:
+- **What runs**: (b)'s first three A shards as `tools/s1b_b/job.py` builds them, a-00, a-01 and
+  a-02: `search table-match --strategies RT,S_pf --map on --deals 405 --first-deal 0` (then
+  405, then 810) `--seed 1301537 --tables K10 --threads 1 --rows ... --out ...`. That is 1,215
+  deals, with S_pf's name in S's place and nothing else changed. The shard boundaries are
+  (b)'s, so each compares with one of (b)'s files whole.
+- **It passes** if, for each of the three, against (b)'s `s1b-b-a-0k` files:
+  1. every hand's row equals (b)'s byte for byte (the binary rows after the header line), and
+     the header line equals (b)'s once S_pf's name is written as S's;
+  2. the result's `piece_digest` (`job.py`) equals (b)'s once S_pf's name is written as S's and
+     the six `preflop_*` keys are taken out;
+  3. those keys show `preflop_off_menu`, `preflop_two`, `preflop_searched`, `preflop_fallback`
+     and `preflop_solves` all 0. `preflop_decisions` counts its preflop decisions and is
+     reported.
+- **Any difference stops it.** The first hand or value that differs goes to the manager, and
+  nothing after it runs.
+- **When**: it needs (b)'s A files, so it runs once (b)'s results are merged, after the pfleaf
+  (S_pf's name doesn't open without it).
+
+**Speed.** The registered set stays as written: `search table-latency` on S_pf, 300 deals on
+1,301,538, as (b)'s speed run. Its deals are recorded by R seats, so it times S_pf's postflop
+path; the preflop search doesn't fire there either. The preflop solves' times come from E's
+LBR6 records:
+- with the preflop search on, `search lbr6` writes each solve's time in its result
+  (`preflop_solve_ms`, #210), and `tools/shards.py` joins them across E's shards;
+- reported: their count, p50, p95, p99 and worst, beside the table-latency set's figures;
+- E runs one process a core in the container, so the times are from a machine with no more
+  processes than cores.
+
+Speed is reported, never a gate (CLAUDE.md, 3 Dec 2026), so no run is added for it.
+
+**The order** (Order, step 3, narrowed). (b)'s merged results are needed only by A's check and
+by the reading. These don't need them and may run before (b)'s results are merged:
+- the pfleaf;
+- the equivalence with the option off (against `cloud/job.json`'s registered digests, in the
+  repository now);
+- the pilot;
+- the judged E, T and speed runs.
+
+**Compute.** A falls from about 12 to about 1.8 core-hours. Option A in all is about 166 (138 to
+197), about 41 container-hours on 4 cores.
+
+**Coverage** (safeguard 3, corrected above). The arena meets only the menu's sizes, so it was
+never a condition off the menu. T (the tables' own sizes) and E (LBR6-wide-T's sizes off the
+menu) are, and both trigger the preflop search.
+
+**The build** is #210 (`preflop=two` on a `search6:` name). The binary and bindings come from
+its merge commit on main. Their sha256s and the pfleaf's are written here before any judged
+hand, as registered.
+
+**The seeds** are split in `seeds.json` with this amendment: `s1b0-b-lab-n-pfsearch`, 1,301,558
+to 1,301,565, as listed under "New seeds". The judged runs keep (b)'s seeds, as registered.
