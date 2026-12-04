@@ -322,6 +322,14 @@
       "use": "E1b, the no-pruning lab bank (experiments.md, 'S0: E1b, the no-pruning lab bank, pre-registered'; Kevin's no pruning in S1b, ROADMAP section 13 item 30): training seeds 1,300,921 for N0 (the arena's and tables' reference) and 1,300,922 to 1,300,926 for N1 to N5, 1,300,927 to 1,300,938 held for more members, 1,300,939 the one-thread bit-for-bit check of the trainer against E1's, 1,300,940 spare. The readings reuse E1's evaluation seeds (s1a-layout-free-check's 1,301,903 and 1,301,905 to 1,301,916; s0-eval-bank's 1,300,911) on purpose, so both banks are read on the same deals.",
       "registered_in": "docs/research/experiments.md",
       "date": "2026-12-03"
+    },
+    {
+      "name": "s1b0-leaf-load-lab-checks",
+      "milestone": "S1a",
+      "seeds": [1301601, 1301700],
+      "use": "The lab no-worse checks of loading the leaf tables in f16 (C) or with the opponent alone choosing (B), against (b)'s lab searcher S (docs/research/runs/phase8b/leaf_load/PLAN.md). C: pilot tables 1,301,601 + i, tables 1,301,611 + i, their repeat 1,301,621 + i (i the table's place in TUNING_TABLES), LBR6 pilot 1,301,631, LBR6 1,301,632. B: the same at 1,301,651 + i, 1,301,661 + i, 1,301,671 + i, 1,301,681 and 1,301,682. The rest held.",
+      "registered_in": "docs/research/runs/phase8b/leaf_load/PLAN.md",
+      "date": "2026-12-04"
     }
   ]
 }

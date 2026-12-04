@@ -7488,6 +7488,30 @@ the lab R0 at a lab budget: `runs/s1b/b_lab/PREREG.md`. $0, a screen.
   These are under 4.5's low case (f 0.20, m 0.2). Mark 3's census is a brief for Kevin's Mac
   (`b_lab/CENSUS_MAC.md`, seed 1,301,521, checked under zsh on the stand-in).
 
+## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
+
+The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
+reading `read.py`; nothing has run.
+
+- **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
+  machine. Two options load the same file differently: C rounds the values to f16 when read
+  (58.9 GB), and B lets only the searcher's opponent choose at the flop's leaves (7 lanes,
+  51.5 GB). Each changes play, so each counts as over 2 bb/100 until it passes a no-worse check.
+- **The agents**: S is S1b.0 (b)'s lab searcher on the lab R0. C and B are S with
+  `leaf-values=f16` and `leaf-choice=opponent`, the search6 options of #183, off by
+  default.
+- **Conditions**, C first, then B:
+  - P: `tools/compare.py V --base S` on the seven training tables, pooled ("replayed 6 times");
+  - L: LBR6-wide-T against V and against S, paired by deal;
+  - R: P again on fresh seeds after a pass.
+- **The bar** is Kevin's no-worse bar: x - 2.5 SE > -2.0 bb/100 in P and in R, and LBR6 not
+  winning more against V at z +2.5.
+- **Sizes**: a rule fixed now, its figures from each variant's pilot. N_V makes P's chance to
+  pass 80% if V changes nothing, at least 600 and at most 2,400 hands a table. Over the cap the
+  check stops and goes to the manager. The pilot's figures go to the manager before any judged
+  hand.
+- **Seeds**: `s1b0-leaf-load-lab-checks`, 1,301,601 to 1,301,700.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
