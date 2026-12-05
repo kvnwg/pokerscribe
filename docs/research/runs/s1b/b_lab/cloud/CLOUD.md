@@ -3,7 +3,9 @@
 4 Dec 2026, the S4/S5 worker for Manager Fred. The manager moved the judged runs of S1b.0 (b) on
 lab_n (`../PREREG_N.md`) off the worker's container at 05:07 UTC, with Kevin's approval of about
 $5. Launch brief for Kevin's Mac: `LAUNCH.md`. **The first launch refused at the equivalence,
-by the machine's Python (see "The first launch"); LAUNCH.md is the second's.** Decided (the manager, 05:10
+by the machine's Python (see "The first launch"). The second passed it and was stopped for lack
+of memory 12 minutes into the shards (see "Memory"). LAUNCH.md is the third's, on
+c4a-highmem-64, which waits on Kevin's yes to the experiment's total.** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
 through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
 branch, not a release: Kevin, about 13:35 UTC; see "The files").
@@ -144,6 +146,8 @@ the repo also fetches it (about 750 MB).
 - **A difference in the equivalence** stops the run at about $0.5 (boot, builds and 15
   minutes). Then the container goes on with everything, at $0, and the pieces' files are
   compared here value by value.
+- **Memory** (found at the second launch): see "Memory". The plan's 1.3 GB a process was
+  measured on short runs with 4 threads a process.
 
 ## Safeguards
 
@@ -245,6 +249,83 @@ the repo also fetches it (about 750 MB).
   k10 files (the Mac likely slept). No machine was made, $0.
 - **Kevin launched again at about 21:45 UTC, under `caffeinate`**: bundle f0415fc7432aaab9, 211
   trainer files, the machine made in us-central1-a, cap $4.53, "GCE stops it after 2h59m36s".
+- **The equivalence passed**: all four pieces the same to the digit (`"equivalent": true`). Its
+  speed ratios (the summary's `speed`): arena 1.156, er-00 1.410, lbr6 1.068, tags 0.912.
+- **Stopped for memory.** About 12 minutes into the pool (62 E against S shards at once),
+  `watch` read 111.6 of 134.8 GB used. The manager had Kevin `stop` the machine before the
+  kernel killed shards. No shard had finished. Cost about $2.60; the experiment's total about
+  $2.85 (the manager, 23:25 UTC). Why: "Memory", below.
+
+## Memory (4 Dec 2026): why 62 shards don't fit 128 GB
+
+The plan took 1.3 GB a process (`job.json`, "memory"; `TRAINER_MEMORY_GB` 90) from the
+container's runs. Two things it missed, both measured in the container at $0
+(`docs/research/runs/phase8b/leaf_load/memprobe/` for the first, the worker's scratch logs for
+the second):
+
+- **search6's caches grow with a shard's length.** Each keeps its last 1,024 entries for the
+  process's life. Its multiway rounds, about 5 to 7 MB each, are the big ones (the search crate's
+  README, "To do"). An E against S shard plays 30 to 74 multiway pots (es-000 to es-007 in the
+  container), about 4 entries each.
+- **Every process has a rayon pool of 64 threads on this machine**, against 4 in the container:
+  `search lbr6` and `table-match` don't size it, so its two-player flop solves use one thread a
+  core. glibc's per-thread memory arenas then hold more. On es-008's command (one deal thread),
+  after 12 CPU-minutes: 1.36 GB with a pool of 1 thread, 2.07 GB with 64, 1.45 GB with 64 and
+  `MALLOC_ARENA_MAX=2`. The 2.07 GB matches the machine's reading: 111.6 GB over 62 processes
+  is 1.8 GB each.
+
+Each shard's peak on this machine, from those runs (with 64 threads; the first two runs went
+about a third of a shard, the last two-thirds):
+
+| Shards | At 12 to 15 CPU-minutes | Projected peak |
+| --- | --- | --- |
+| E against S (120 deals) | 2.07 GB | about 3.0 to 4.0 GB |
+| A (405 deals) | 2.63 GB | about 3.5 to 4.5 GB |
+| T (540 hands) | 2.41 GB | about 2.6 to 2.8 GB |
+
+62 at once: about 190 to 250 GB (the shares below are of the memory Linux reports, 134.8 GB on
+c4a-highcpu-64). The first wave is 62 E against S shards; later the last 30 of them run with A
+and T, up to about 240 GB. Against 15% headroom:
+
+| Machine (64 vCPUs) | Memory | Peak share | |
+| --- | --- | --- | --- |
+| c4a-highcpu-64 | 128 GB | 140 to 185% | no |
+| c4a-standard-64 | 256 GB | 70 to 93% | only with 50 shards at once (`TRAINER_ARGS=--cores 50`): about 80% at the high end, and about 25% more hours |
+| c4a-highmem-64 | 512 GB | 35 to 46% | yes, 62 at once |
+
+Setting the pool to one thread a shard (`RAYON_NUM_THREADS=1`, or `MALLOC_ARENA_MAX=2`) would
+take about 0.7 GB off each, but it needs a change to `tools/s1b_b/job.py` and a launch commit
+built for it. Not done: the third launch changes settings only.
+
+## The third launch (planned: waits on Kevin's yes to the total)
+
+- **Run `s1b-b-lab-n-3`, c4a-highmem-64, Spot, 62 shards at once**, from the same checkout
+  (06f1a3e, whose `engine/` is 4add526's). Only the settings change: the run's name, the machine,
+  `TRAINER_MEMORY_GB` 256, the prices and the cap (`cloud-s1b-b.env.example`). The equivalence
+  runs again (a new run starts clean), about 15 to 20 minutes.
+- **Price: an estimate until Kevin reads today's.** Google's pages give C4A's prices only in a
+  browser. From c4a-highcpu-64's of 27 Nov ($1.445888 Spot, $2.42432 on demand), with a vCPU at
+  7.5 to 9 times a GB of memory (Google's usual split for its C series), c4a-highmem-64's 384 GB
+  more cost about $0.81 to $0.91 an hour at Spot: **about $2.26 an hour (2.24 to 2.36)**, $2.33
+  with the IP and the disk. c4a-standard-64: about $1.72, $1.78 with them.
+- **The cap: 3 hours at the launch's price**, about $6.98 at the estimate ("price $2.3274/h ...
+  cap $6.98 buys about 3.0 h", the launcher's dry run with placeholder names in the container).
+  The central estimate stays about 2.9 hours, about $6.75. **The experiment's total: about $2.85
+  so far plus at most the cap, about $9.83.** That is over the $5 small-run rule: Kevin decides.
+- **New risk: the cores may be oversubscribed.** 62 processes with 64 rayon threads each share
+  64 cores in their flop solves. The equivalence's pieces ran with 13 cores busy, so its speed
+  ratios don't show it. If the shards run slower, the cap stops the machine and the container
+  finishes the rest at $0, as before.
+- **The cheaper alternative**: c4a-standard-64 with 50 shards at once, cap 3 hours, about $5.35.
+  Total about $8.20, but at 50 shards the run needs about 3.5 hours: the cap stops it with about
+  80% of the shards done, and the container runs the rest (about a day at $0).
+- **Why not `resume` the second run.** The job would skip its passed equivalence and reuse its
+  bindings (both are in the bucket; `tools/s1b_b/job.py`, `bindings` and `work`). But its budget
+  has about $1.93 left: at most about 1.3 hours of the machine, about 1 hour of shards after the
+  boot. An E against S shard takes about 1.2 hours, and the pool starts with them, so few or
+  none would finish. The same 128 GB would also stop it again within the hour. LAUNCH.md never
+  resumes after the cap; a resume after an operator stop isn't written down, and isn't
+  proposed.
 
 ## Files
 
