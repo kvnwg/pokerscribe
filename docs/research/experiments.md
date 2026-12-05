@@ -8497,6 +8497,25 @@ searcher with the preflop search of pots of two on.
   and speed; A's check once (b)'s results are merged.
 - **Cost**: $0.
 
+## S1b step 3(b), t1: read once, the menus' table losses shrink with training (5 Dec 2026)
+
+S1b - 1, $0 in the container, as `runs/s1b/preflop/T1.md` fixed it; the figures are in
+`runs/s1b/preflop/results/README.md`, "t1, read once". The menus' 32M files against R (B at
+64M) at the seven training tables, 60,000 hands a table, paired by deck with the 64M runs, in
+bb/100:
+- **Q_re**: -13.0 ± 0.9 at 32M, -6.8 ± 0.9 at 64M, change **+6.2 ± 0.7** (z +8.66).
+- **Q_op**: -14.0 ± 0.9 at 32M, -7.3 ± 0.8 at 64M, change **+6.7 ± 0.7** (z +10.11).
+- **Reading**: for both, the table loss shrinks with training, which is consistent with
+  trade-off t1 (undertraining on the bigger trees) without proving it. Every table gains.
+- **Beside, the calibration**: B16 -13.0 ± 0.8 and B32 -6.4 ± 0.6 against R. At equal
+  iterations the menus stay about as far behind B. Per information set (the menus' 64M files
+  at 0.26 and 0.33, B32 at 0.42) they lose about what B does at similar training. Whether the
+  menus match B at B's training per information set (about 207M and 167M iterations) is open
+  and goes to the manager.
+- **The container restarted** during Q_op32's maniacs table. It was played again from its first
+  hand on the same seed, and the cut-off try was overwritten unread.
+- **Cost**: $0, 5 h 32 min.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
