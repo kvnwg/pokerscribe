@@ -94,3 +94,48 @@ Beside, never judged:
   rest of compare.py's flags are strategy flags, in the `.out` files.
 - Two tables lose by more than 2 SE (nits -2.3 ± 0.7, tags -1.7 ± 0.8) and two win (lags, maniacs);
   each table is beside, the pooled figure is the condition.
+
+## t1, read once (`../read_t1.py`, `t1/reading_t1.json`)
+
+`../T1.md`'s follow-up on trade-off t1: the menus' 32M files against R (B at 64M) at the seven
+training tables, 60,000 hands a table on 3(b)'s T seeds, so that each deck pairs with the 64M
+runs'; then B's own 16M and 32M files, the calibration. `run_t1.sh` played them from 21:18 UTC
+(4 Dec) to 02:50 UTC (5 Dec), alone in the container.
+
+**The container restarted** between 23:22 and 01:00 UTC, which stopped the run during
+Q_op32's maniacs table. That table was played again from its first hand at 01:01, on the same
+seed with the same command. The cut-off try's output was overwritten unread. Every other table
+ran once (`t1/steps.jsonl` lists the maniacs step twice). The checkout had moved from 32a23ed6,
+where t1 started, to 958a788 (3(a)'s reading committed on it). That commit changed only result
+files and `experiments.md`; the restart checked that nothing else differed.
+
+| bb/100 against R, "replayed 6 times", pooled over 420,000 hands | 32M | 64M | change, paired by deck |
+| --- | ---: | ---: | ---: |
+| Q_re | -13.0 ± 0.9 | -6.8 ± 0.9 | **+6.2 ± 0.7** (z +8.66) |
+| Q_op | -14.0 ± 0.9 | -7.3 ± 0.8 | **+6.7 ± 0.7** (z +10.11) |
+
+**Reading** (fixed in `../T1.md`): for both menus, the table loss shrinks with training. Every
+table's change is positive (Q_re +2.1 to +19.0, Q_op +2.4 to +19.7; stations gains most). This
+is consistent with t1 (undertraining on the bigger trees) without proving it.
+
+**Beside, the calibration** (never read as a condition): B16 against R, -13.0 ± 0.8; B32
+against R, -6.4 ± 0.6. Iterations per information set, from `../T1.md`, for each file:
+
+| File | Iterations per information set | Against R |
+| --- | ---: | ---: |
+| B16 | 0.21 | -13.0 |
+| Q_re at 32M, Q_op at 32M | 0.13, 0.16 | -13.0, -14.0 |
+| Q_re at 64M, Q_op at 64M | 0.26, 0.33 | -6.8, -7.3 |
+| B32 | 0.42 | -6.4 |
+| R (B at 64M) | 0.85 | 0 |
+
+Two plain readings of these figures (no SE across arms, and not part of the reading):
+- **At equal iterations** the menus stay about as far behind B. B gains about as much from 32M
+  to 64M (B32 loses 6.4 to B64) as the menus do (6.2 and 6.7).
+- **At equal iterations per information set** the menus don't look behind B. At 0.13 to 0.16
+  they lose about what B16 loses at 0.21. At 0.26 and 0.33 they lose about what B32 loses at
+  0.42.
+
+Whether the menus would match or beat B at the tables with B's training per information set
+(0.85, about 207M iterations for Q_re and 167M for Q_op, against B's 64M) is open. A $0 or paid run
+for it is a suggestion for the manager, not part of this reading.
