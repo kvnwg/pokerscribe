@@ -52,9 +52,11 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80), menu and bucket job on Mark 3 $2.56 (4 Dec),
   (b)'s cloud tries $0.24 (s1b-b-lab-n, refused at equivalence: VM Python 3.11) and $2.65
   (s1b-b-lab-n-2, equivalence passed, stopped at 111.6 GB of 128 GB: rayon pools and malloc
-  arenas, 190 to 250 GB projected). Total $10.97; left $89.03. Running: s1b-b-lab-n-3 on
-  c4a-highmem-64, cap $6.95 (Kevin approved the experiment's total, at most $9.84, 5 Dec
-  00:30 UTC). Bucket storage about $2.68/month, outside these figures.
+  arenas, 190 to 250 GB projected) and $6.54 (s1b-b-lab-n-3, c4a-highmem-64, cap $6.95
+  reached 5 Dec 03:27 UTC after 60 of 252 shards, about 3x slow from rayon contention; the
+  other 192 run in the S4/S5 worker's container at $0). (b) total $9.43 of the $9.84 Kevin
+  approved. Total $17.51; left $82.49. Nothing running; machine and disk deleted. Bucket
+  storage about $2.69/month, outside these figures.
 - **5 Dec (manager):** Kevin's Mac run of R0-P against B0: -18.3 +- 2.5 training (3 Dec
   -19.4), held-out -14.9 +- 3.5; S1b.0 goes to Kevin as a decision note after S_pf is read.
   3(b) menus Q_re and Q_op fail (tables -6.8, -7.3); t1 and the B16/B32 calibration run at $0.
