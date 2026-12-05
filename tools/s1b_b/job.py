@@ -96,6 +96,7 @@ CONDITIONS = ("er", "es", "a", "t")
 # What a config's ``env`` may set for the commands: neither changes a result, only threads and
 # memory (CLOUD.md, "Memory" and "The fourth launch").
 ENV_KEYS = ("RAYON_NUM_THREADS", "MALLOC_ARENA_MAX")
+ENV_VALUE = re.compile(r"^[1-9][0-9]*$")   # ASCII digits, no sign, no leading zero
 SKIP_DIRS = ("target", ".git", "__pycache__", ".venv", ".pytest_cache")
 # What every comparison imports as pokerscribe_engine: the job checks it is the module built here.
 CHECK = "import json, pokerscribe_engine as pe; print(json.dumps({'file': pe.__file__}))"
@@ -275,7 +276,7 @@ def check_config(cfg: dict) -> None:
     need(cfg["slots"] > 0, "slots")
     env = cfg.get("env", {})
     need(isinstance(env, dict) and set(env) <= set(ENV_KEYS)
-         and all(isinstance(v, str) and v.isdigit() and int(v) > 0 for v in env.values()),
+         and all(isinstance(v, str) and ENV_VALUE.match(v) for v in env.values()),
          f"env sets only {' and '.join(ENV_KEYS)}, as positive whole numbers")
 
 

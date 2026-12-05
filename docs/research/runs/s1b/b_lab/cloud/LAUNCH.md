@@ -17,7 +17,7 @@ cores, so each shard took about 1.7 times its CPU (CLOUD.md, "The third launch")
 the job's config (`job-4.json`, `env`): `RAYON_NUM_THREADS=1` and `MALLOC_ARENA_MAX=2` for every
 command; the worker checked in its container that results stay the same to the bit (CLOUD.md,
 "The fourth launch"). What changes for Kevin: step 0 only puts the third run's settings aside
-(its machine and disk are deleted already); step 1 checks out the launch commit bea7a95 (on
+(its machine and disk are deleted already); step 1 checks out the launch commit 9f7c0be (on
 the branch `claude/s1b-b-launch-4`, 06f1a3e plus the fix); step 3 makes the settings anew from
 main's example (the run `s1b-b-lab-n-4`, c4a-standard-64 with 256 GB, the config `job-4.json`,
 the cap 3 hours at today's price, at most $10); the files (step 2) are the same; the results go
@@ -40,7 +40,7 @@ any poker site.
 | Settings | `~/.config/pokerscribe/cloud-s1b-b.env` |
 | Example | `docs/research/runs/s1b/b_lab/cloud/cloud-s1b-b.env.example` |
 | Run (machine `ps-<run>`) | `s1b-b-lab-n-4` on c4a-standard-64, config `job-4.json` (the third, `s1b-b-lab-n-3`, is closed already) |
-| Launch commit | bea7a95134244fb14c1a09513a14a1dd7b76f09d (branch `claude/s1b-b-launch-4`) |
+| Launch commit | 9f7c0bef5bee9a8331b45f81fe992dc8edef4853 (branch `claude/s1b-b-launch-4`) |
 | Cap (`BUDGET_USD`) | 3 hours at today's price, at most $10.00 (step 3 works it out): $5.33 at the worker's estimate of $1.777 an hour. With the first three launches' $9.43, (b)'s cloud total is at most $14.76, within the $19.43 Kevin approved on 5 Dec |
 | Central estimate | 1.9 hours, about $3.40 (1.6 to 2.2 hours) |
 | Files | `~/pokerscribe-s1b-b/lab_n/` (lab_n.bps, lab_n.bps.leaf: 616 MB) and `~/pokerscribe-s1b-b/k10/` (three tables, 138 MB) |
@@ -67,15 +67,15 @@ Another run name, or `recover` still running in a Terminal window: stop and ask 
 
 **1. The checkout.** Nothing is built on the Mac: the machine builds `search` and the bindings
 from this checkout's `engine/`, which must be 4add526's (the job refuses another). **Launch from
-bea7a95, not main**: it is 06f1a3e (the second and third launches' checkout) plus the fix, on
+9f7c0be, not main**: it is 06f1a3e (the second and third launches' checkout) plus the fix, on
 the branch `claude/s1b-b-launch-4`; main changed `engine/` and two of the comparison's Python
 files after 06f1a3e. Stay on it until step 8's cleanup, then `git checkout main`.
 ```
-cd ~/pokerscribe && git fetch -q origin main claude/s1b-b-launch-4 && git checkout -q --detach bea7a95134244fb14c1a09513a14a1dd7b76f09d && git status --short && git rev-parse --short HEAD
+cd ~/pokerscribe && git fetch -q origin main claude/s1b-b-launch-4 && git checkout -q --detach 9f7c0bef5bee9a8331b45f81fe992dc8edef4853 && git status --short && git rev-parse --short HEAD
 cd ~/pokerscribe && ls tools/s1b_b/job.py docs/research/runs/s1b/b_lab/cloud/job-4.json
 cd ~/pokerscribe && git diff --quiet 4add526 HEAD -- engine app tools/compare.py tools/hidden.py tools/luck.py tools/simulate.py && git diff --quiet origin/main HEAD -- tools/s1b_b docs/research/runs/s1b/b_lab/cloud/job-4.json && git status --porcelain --untracked-files=all engine app | wc -l
 ```
-The first prints `bea7a95`, the second both files, the third `0`. Otherwise stop and ask Kevin
+The first prints `9f7c0be`, the second both files, the third `0`. Otherwise stop and ask Kevin
 (the engine has changed since 4add526, the job or its config differ from main's, or `engine/`
 or `app/` holds files git doesn't track).
 
@@ -188,7 +188,7 @@ doesn't split `P="--settings ..."; cmd $P` into two words.
   - "GCE stops it after 2h5Xm of running (the budget)": at most 3 hours.
 
   Otherwise stop and ask Kevin. (The worker ran this dry run in its container with placeholder
-  names on 5 Dec, from bea7a95, and got these lines at the estimated price.)
+  names on 5 Dec, from 9f7c0be, and got these lines at the estimated price.)
 - Tell Kevin before launching, and launch only on his yes: "(b)'s judged runs, fourth launch,
   on c4a-standard-64: the 188 shards left with the fix, about 1.9 hours, about
   $<1.9 x the price>, capped at $<the cap> and 3 hours. With the first three launches'

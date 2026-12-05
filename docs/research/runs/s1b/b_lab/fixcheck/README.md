@@ -13,6 +13,7 @@ time and peak memory for the machine's size.
   T shards and tags run under Python 3.11, as the machine does. It measures with `wait4` (CPU,
   `ru_maxrss`) and writes `measured.jsonl` before it compares, then `results.jsonl`.
 - `make_job4.py`: writes `../cloud/job-4.json` from `job.json` (see its docstring).
+- `compare_a00.py`: a-00's comparison (below).
 - `results.jsonl`, `measured.jsonl`: one line a run (the command included).
 
 What it compares:
@@ -23,15 +24,17 @@ What it compares:
   whole; compare.py's two lines). `raw_same` compares the raw CSV or rows file byte for byte,
   and `json_differing` lists the report's fields that differ at all (clock fields only).
 - **The four equivalence pieces against `job.json`'s digests** (the container's references).
-- **a-00**: no reference was played (the third launch never reached A). It is compared with the
-  container's own a-00, played without the fix, when that ends.
+- **a-00 against the container's own a-00 without the fix** (the third launch never reached A;
+  the container's driver, `run_rest.sh`, played it from 08:49 to 09:54 UTC on 5 Dec, after the
+  fix check's): `compare_a00.py`, the same digest, the rows byte for byte and the report's
+  differing fields by name. No value of the result is printed.
 
 | Run | Same | CPU | Peak |
 | --- | --- | --- | --- |
 | t-maniacs-00 (3.11) | yes, the cloud's | 253.2 s | 1.562 GB |
 | es-008 | yes, the cloud's; CSV byte for byte, JSON differs in clock fields only | about 3,780 to 3,930 s | about 1.99 GB, two minutes before its end |
 | es-009 | yes, the cloud's; CSV byte for byte, JSON differs in clock fields only | 4,150.5 s | 3.845 GB |
-| a-00 | no reference yet | 3,201.0 s | 2.783 GB |
+| a-00 | yes, the container's without the fix; rows byte for byte, JSON differs in timing fields only | 3,201.0 s | 2.783 GB |
 | tags (3.11) | yes, job.json's | 122.8 s | 1.273 GB |
 | arena | yes | 297.4 s | 1.405 GB |
 | lbr6 | yes | 1,087.4 s | 1.111 GB |

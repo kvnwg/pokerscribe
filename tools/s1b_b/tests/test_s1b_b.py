@@ -137,6 +137,8 @@ def test_the_fourth_launch_is_job_json_with_the_shards_left_and_the_fix():
     lambda c: c.update(env={"RAYON_NUM_THREADS": "0"}),
     lambda c: c.update(env={"MALLOC_ARENA_MAX": 2}),
     lambda c: c.update(env=["RAYON_NUM_THREADS=1"]),
+    lambda c: c.update(env={"RAYON_NUM_THREADS": "\u00b2"}),
+    lambda c: c.update(env={"MALLOC_ARENA_MAX": "02"}),
 ])
 def test_a_malformed_config_is_refused(change):
     cfg = load_config()
@@ -262,8 +264,8 @@ class Setup:
 
     def env(self, **kw):
         env = dict(os.environ, FAKE_LOG=self.log, FAKE_STATE=self.state)
-        env.pop("FAKE_FAIL", None)
-        env.pop("FAKE_WRONG", None)
+        for k in ("FAKE_FAIL", "FAKE_WRONG", "FAKE_ENV_LOG") + J.ENV_KEYS:
+            env.pop(k, None)   # nothing from the shell that runs the tests
         env.update({k: str(v) for k, v in kw.items()})
         env["PYTHONPATH"] = ROOT
         return env
