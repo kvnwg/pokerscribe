@@ -49,8 +49,19 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   3 h are pre-authorized within the $100; short plan; dry run only for new or changed
   pipelines; report result and cost after; no subdividing.
 - **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
-  $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80), menu and bucket job on Mark 3 $2.56 (4 Dec).
-  Total $8.08; left $91.92. Bucket storage about $2.65/month, outside these figures.
+  $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80), menu and bucket job on Mark 3 $2.56 (4 Dec),
+  (b)'s cloud tries $0.24 (s1b-b-lab-n, refused at equivalence: VM Python 3.11) and $2.65
+  (s1b-b-lab-n-2, equivalence passed, stopped at 111.6 GB of 128 GB: rayon pools and malloc
+  arenas, 190 to 250 GB projected). Total $10.97; left $89.03. Running: s1b-b-lab-n-3 on
+  c4a-highmem-64, cap $6.95 (Kevin approved the experiment's total, at most $9.84, 5 Dec
+  00:30 UTC). Bucket storage about $2.68/month, outside these figures.
+- **5 Dec (manager):** Kevin's Mac run of R0-P against B0: -18.3 +- 2.5 training (3 Dec
+  -19.4), held-out -14.9 +- 3.5; S1b.0 goes to Kevin as a decision note after S_pf is read.
+  3(b) menus Q_re and Q_op fail (tables -6.8, -7.3); t1 and the B16/B32 calibration run at $0.
+  3(a) preflop search passes (preflop over fcpa 85.0 to 28.5, tables +0.4 +- 0.3); S_pf
+  registered (#209, amended #212), option A at $0; option B ($16) to Kevin only if A passes.
+  C (f16 leaf values) passed the no-worse bar (#211). The lab_n key went to the S1b worker for
+  S_pf's runs.
 - **Menu and bucket job on Mark 3 (4 Dec, done, $2.56):** 300 spots (t2, r3, r2 100 each),
   complete, Mark 3 sha matches, 712 artifacts on Kevin's Mac (`~/s1b-menu/results`, sha256.txt),
   machine deleted, only the bucket left. Menu error 0.121 +- 0.027 bb/100; bucket error
