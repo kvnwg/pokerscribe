@@ -46,6 +46,12 @@ every later start refuses at once. On SIGTERM (a preemption, a stop, the cap) ev
 killed, the scratch folder removed, and the job exits 75. The next start runs only the shards
 without a done file, each from its start.
 
+The config's optional ``env`` (only ``RAYON_NUM_THREADS`` and ``MALLOC_ARENA_MAX``, as decimal
+strings) is set for every command the job runs (the bindings' build, the pieces and the
+shards) and recorded in each done file and in the equivalence file. The fourth launch sets
+both to keep each one-thread shard to one rayon thread and two glibc arenas (CLOUD.md, "The
+fourth launch"): results don't depend on either (the container's check before that launch).
+
 This module uses only the standard library. The comparison it runs needs treys
 (TRAINER_PYTHON_REQUIREMENTS) and the bindings.
 """
@@ -87,6 +93,9 @@ PATHS = ("args.save",)
 # deal rows equal). Never compared; their counts are.
 ORDER = re.compile(r"^stats\.by_size\..+\.(value|over_fcpa)$")
 CONDITIONS = ("er", "es", "a", "t")
+# What a config's ``env`` may set for the commands: neither changes a result, only threads and
+# memory (CLOUD.md, "Memory" and "The fourth launch").
+ENV_KEYS = ("RAYON_NUM_THREADS", "MALLOC_ARENA_MAX")
 SKIP_DIRS = ("target", ".git", "__pycache__", ".venv", ".pytest_cache")
 # What every comparison imports as pokerscribe_engine: the job checks it is the module built here.
 CHECK = "import json, pokerscribe_engine as pe; print(json.dumps({'file': pe.__file__}))"
@@ -264,6 +273,10 @@ def check_config(cfg: dict) -> None:
          "the equivalence's pieces are tags, arena, lbr6 and er-00")
     need(all(SHA.match(p["digest"]) for p in eq), "an equivalence digest")
     need(cfg["slots"] > 0, "slots")
+    env = cfg.get("env", {})
+    need(isinstance(env, dict) and set(env) <= set(ENV_KEYS)
+         and all(isinstance(v, str) and v.isdigit() and int(v) > 0 for v in env.values()),
+         f"env sets only {' and '.join(ENV_KEYS)}, as positive whole numbers")
 
 
 # --- the job -------------------------------------------------------------------------------------
@@ -339,6 +352,7 @@ class Job:
     def child_env(self) -> Dict[str, str]:
         env = dict(os.environ, PYTHONUNBUFFERED="1")
         env["PYTHONPATH"] = os.pathsep.join(p for p in (self.lib, ROOT) if p)
+        env.update(self.cfg.get("env", {}))
         return env
 
     # --- the pool ---
@@ -651,7 +665,7 @@ class Job:
         same = got is not None and got["digest"] == p["digest"]
         rec["pieces"][p["name"]] = {
             "exit": rc, "seconds": secs, "cpu_seconds": cpu, "peak_bytes": peak,
-            "container_cpu_seconds": p.get("container_cpu_seconds"),
+            "container_cpu_seconds": p.get("container_cpu_seconds"), "env": self.cfg.get("env", {}),
             "digest": got and got["digest"], "planned": p["digest"],
             "values": got and got["values"], "same": same}
         # Kept as artifacts either way, so a difference can be read value by value.
@@ -718,7 +732,8 @@ class Job:
         files[err] = sha256_of(self.path(err))
         write_json(self.dir, f"{PREFIX}{t.name}.done.json",
                    {"shard": t.name, "command": t.cmd, "exit": 0, "attempt": t.attempt,
-                    "seconds": secs, "cpu_seconds": cpu, "peak_bytes": peak, "files": files})
+                    "seconds": secs, "cpu_seconds": cpu, "peak_bytes": peak, "files": files,
+                    "env": self.cfg.get("env", {})})
         self.summarize()
 
     def done_shards(self) -> List[str]:

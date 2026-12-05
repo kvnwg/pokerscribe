@@ -4,8 +4,10 @@
 lab_n (`../PREREG_N.md`) off the worker's container at 05:07 UTC, with Kevin's approval of about
 $5. Launch brief for Kevin's Mac: `LAUNCH.md`. **The first launch refused at the equivalence,
 by the machine's Python (see "The first launch"). The second passed it and was stopped for lack
-of memory 12 minutes into the shards (see "Memory"). LAUNCH.md is the third's, on
-c4a-highmem-64, which waits on Kevin's yes to the experiment's total.** Decided (the manager, 05:10
+of memory 12 minutes into the shards (see "Memory"). The third, on c4a-highmem-64, passed it too
+and was stopped by its cap after 60 of its 252 shards: 62 rayon pools of 64 threads made each
+shard take about 1.7 times its CPU (see "The third launch"). LAUNCH.md is the fourth's: the 192
+shards left, one rayon thread a shard (see "The fourth launch").** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
 through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
 branch, not a release: Kevin, about 13:35 UTC; see "The files").
@@ -297,7 +299,30 @@ Setting the pool to one thread a shard (`RAYON_NUM_THREADS=1`, or `MALLOC_ARENA_
 take about 0.7 GB off each, but it needs a change to `tools/s1b_b/job.py` and a launch commit
 built for it. Not done: the third launch changes settings only.
 
-## The third launch (planned: waits on Kevin's yes to the total)
+## The third launch (5 Dec 2026)
+
+What happened (the manager's relay of Kevin's readings, and the 311 artifacts Kevin downloaded,
+checked against his sha256s in the container):
+
+- **Launched at about 00:35 UTC** from 06f1a3e, c4a-highmem-64 at a Spot price of $2.2508
+  (gcloud-compute.com; its c4a-highcpu-64 figure had matched Google's bill), $2.3182 an hour
+  with the IP and the disk, cap $6.95. Kevin's yes covered the experiment's total, at most
+  $9.84.
+- **The equivalence passed again**, all four pieces (arena 234, er-00 1,808, lbr6 865 and tags
+  129 CPU-seconds).
+- **The cap stopped it at 03:27 UTC after 60 of its 252 shards**: es-008 to es-063, es-067 to
+  es-069 and t-maniacs-00 (stop reason budget, exit 75, no failed shard, no crash). es-064 to
+  es-066 were still running. Cost $6.54; with the first two launches, (b)'s cloud total is
+  $9.43. The machine and its disk are deleted; the bucket folder stays.
+- **Memory was fine**: the E against S shards peaked at 3.06 to 5.54 GB each (median 3.90, es-009
+  the largest), against 512 GB.
+- **Speed wasn't: the oversubscription risk below happened.** Each E against S shard took 6,706
+  to 9,700 CPU-seconds (median about 8,050, 2.24 hours) and 1.73 to 2.63 hours of clock (median
+  2.16), against 3,585 to 5,340 CPU-seconds in the container (es-000 to es-007, four threads).
+  The 62 pools of 64 threads made each shard spend about 1.7 times the container's CPU, so the
+  first wave of 62 E against S shards hadn't finished when the cap came.
+
+The plan, as it was:
 
 - **Run `s1b-b-lab-n-3`, c4a-highmem-64, Spot, 62 shards at once**, from the same checkout
   (06f1a3e, whose `engine/` is 4add526's). Only the settings change: the run's name, the machine,
@@ -327,9 +352,89 @@ built for it. Not done: the third launch changes settings only.
   resumes after the cap; a resume after an operator stop isn't written down, and isn't
   proposed.
 
+## The fourth launch (planned, 5 Dec 2026): the shards left, one rayon thread each
+
+Kevin approved it on 5 Dec (the manager's message of 06:26 UTC): the shards with no done
+file, the contention fix, a cap of at most $10, raising (b)'s approved cloud total to
+about $19.43.
+
+- **The fix**: `RAYON_NUM_THREADS=1` and `MALLOC_ARENA_MAX=2` for every command the job runs
+  (`job-4.json`'s `env`; `tools/s1b_b/job.py` sets it and records it in each done file and in the
+  equivalence file). A one-thread shard (`--threads 1`, compare.py `--jobs 1`) plays its deals
+  on the main thread, so its flop solves used rayon's global pool, one thread a core: 64 on the
+  machine. `RAYON_NUM_THREADS` sizes that pool and nothing else; the equivalence's pieces with
+  `--threads 4` build their own pool of four (`arena/src/runner.rs`) and keep it.
+- **Same results, checked at $0 in the container** (4add526's container build, the fix set, the
+  commands from `job.py` itself; `docs/research/runs/s1b/b_lab/fixcheck/`):
+  - es-008, es-009 (the third launch's largest, 5.54 GB) and t-maniacs-00 against the third
+    launch's own files (run there without the fix): the same to the bit. es-008's and es-009's
+    120 deal rows are byte for byte the same and their reports differ only in clock fields;
+    t-maniacs-00's digest (compare.py's values and its two lines) is the same.
+  - The four equivalence pieces against job.json's digests: all four the same (tags under Python
+    3.11, as the machine runs it).
+- **Memory and time under the fix** (container, one process a shard, peak resident memory and
+  CPU; the container's four other shards ran beside them, so CPU times are a little high):
+
+  | Shard | Peak | CPU | Without the fix (third launch, 64 threads) |
+  | --- | --- | --- | --- |
+  | es-008 | about 1.99 GB (sampled two minutes before its end) | about 3,850 s | 3.66 GB, 7,074 s |
+  | es-009 | 3.85 GB | 4,150 s | 5.54 GB, 7,043 s |
+  | a-00 | 2.78 GB | 3,201 s | not run there |
+  | t-maniacs-00 | 1.56 GB | 253 s | 2.53 GB, 295 s |
+
+  The pieces peaked at 0.59 (er-00) to 1.41 GB (arena).
+- **The machine: c4a-standard-64** (64 vCPUs, the quota's; 256 GB). At the busiest, the
+  start of the pool: 29 E against S shards (about 1.7 to 3.9 GB each with the fix: the third
+  launch's 3.06 to 5.54 GB times 0.54 to 0.69, es-008's and es-009's ratios), 20 A (a-00: 2.78
+  GB) and on the other 13 slots the equivalence's pieces, then T shards (0.6 to 2.5 GB):
+  **about 150 to 190 GB**, of about 270 GB Linux should report (c4a-highcpu-64 reported 134.8
+  GB, too little with a margin; c4a-highmem-64's 512 GB would cost more for nothing).
+  `job-4.json`'s own check is stricter: every one of the 62 slots at es-009's peak, 3.9 GB,
+  plus 8 GB, 250 GB, which the job checks against the machine before it starts.
+  `TRAINER_MEMORY_GB` is 200 (tools/cloud wants 10% of the 256 GB to spare, so at most 230).
+- **The shards**: `job-4.json`'s `run` is job.json's minus the 60 done on the third launch and
+  the 4 the container finished before the launch commit (`done_elsewhere` lists both): 188
+  shards, 29 E against S, 20 A and 139 T. The container keeps playing the same list four at a
+  time until the machine's results come in (the manager: whatever finishes first counts). A
+  shard done in both places is kept once, the one done first, and the other compared with it:
+  they must be the same to the bit.
+- **Time**: **about 1.9 hours of the machine (1.6 to 2.2)**, about $3.40 at the estimated
+  price. The boot, the build and the files take about 20 to 30 minutes, as
+  before. The pool then starts the equivalence's four pieces (13 cores, about 15 to 25
+  minutes), the 29 E against S shards and the 20 A shards together; the T shards take the
+  pieces' cores and later the A shards'. With the fix, an E against S shard should take about
+  0.535 of its CPU on the third launch: es-008 and es-009 took 3,850 and 4,150 CPU-seconds in
+  the container under the fix against 7,074 and 7,043 there, and the machine's cores are about
+  1.06 times the container's (the third launch's lbr6 piece). That is about 1.2 hours, the
+  slowest about 1.45 (9,700 CPU-seconds there). A shards about 0.8 hours (a-00: 3,201
+  CPU-seconds here, the arena piece's ratio 1.14), T shards about 5 minutes each, 139 of them on
+  13 to 33 cores, done within about 1.1 hours. So the pool ends with the last E against S
+  shard, about 1.45 hours in, and the cap (3 hours) leaves about 0.8 to 1.4 hours spare.
+- **Price and cap**: c4a-standard-64's Spot price, estimated from Kevin's c4a-highmem-64 figure
+  for the third launch ($2.2508) and c4a-highcpu-64's ($1.445888), memory at about $0.0021 a GB
+  an hour: **about $1.71 an hour**, $1.777 with the IP and the disk (on demand about $2.87).
+  Kevin reads today's at the launch. The cap: 3 hours at the launch's price, at most $10.00 (the
+  manager's floor rule): **about $5.33** ("price $1.7774/h ... cap $5.33", the launcher's dry run
+  with placeholder names in the container). **(b)'s cloud total: $9.43 plus at most the cap,
+  about $14.76**, within the $19.43 approved.
+- **The launch commit** is 06f1a3e (the second and third launches' checkout, `engine/` 4add526's)
+  plus the fix: bea7a95 on the branch `claude/s1b-b-launch-4`. Main's `engine/` (#203) and two of
+  the comparison's Python files (`tools/compare.py`, `tools/simulate.py`) changed after 06f1a3e,
+  so the job refuses main. The PR that adds the fix to main carries the same `tools/s1b_b/` and
+  `job-4.json`; LAUNCH.md, step 1, checks that they match.
+- **Safeguards**: the plan leads (b) past $10 of cloud spend, so a fresh session reviewed the
+  diff and this plan before the launch (safeguard 4; its findings and the answers: @REVIEW@).
+  Safeguards 1 to 3 are unchanged from "Safeguards" above: the fix changes neither what is
+  played nor how it is judged. The dry run is mandatory (a changed pipeline): the worker ran it
+  in its container from the launch commit with placeholder names (LAUNCH.md, step 4).
+- **What the worker saw early**: while comparing es-008's printed line with the third launch's, the
+  worker read that shard's own result (one shard of 100 of E against S). Nothing is decided on
+  it, and the condition is read only once merged.
+
 ## Files
 
-- `job.json`: the config (the job refuses another on a running run).
+- `job.json`: the config of the second and third launches (the job refuses another on a running
+  run); `job-4.json`: the fourth's (the shards left, the fix).
 - `cloud-s1b-b.env.example`: the tools/cloud settings.
 - `LAUNCH.md`: the brief for a Claude Code session on Kevin's Mac.
 - `tools/s1b_b/job.py`, `tools/s1b_b/tests/`: the job, its tests and its stand-in commands.

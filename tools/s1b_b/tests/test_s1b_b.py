@@ -96,6 +96,32 @@ def test_the_tags_reference_is_the_machines_python():
         tags["digest"]
 
 
+def test_the_fourth_launch_is_job_json_with_the_shards_left_and_the_fix():
+    """job-4.json (CLOUD.md, "The fourth launch") is job.json with only the shards neither the
+    third launch nor the container had finished, the fix in `env` and the measured memory: the
+    same build, agents, files, tables, sources, conditions, equivalence and slots."""
+    base = load_config()
+    with open(os.path.join(os.path.dirname(CONFIG), "job-4.json")) as f:
+        cfg = json.load(f)
+    J.check_config(cfg)
+    changed = {"plan", "run", "env", "memory", "container", "done_elsewhere"}
+    assert "env" not in base and "done_elsewhere" not in base
+    assert {k: v for k, v in cfg.items() if k not in changed} == \
+        {k: v for k, v in base.items() if k not in changed}
+    assert cfg["env"] == {"RAYON_NUM_THREADS": "1", "MALLOC_ARENA_MAX": "2"}
+    on3, here = cfg["done_elsewhere"]["s1b-b-lab-n-3"], cfg["done_elsewhere"]["container"]
+    # The third launch's done files: es-008 to es-063, es-067 to es-069 and t-maniacs-00.
+    assert on3 == sorted({f"es-{k:03d}" for k in [*range(8, 64), 67, 68, 69]} | {"t-maniacs-00"})
+    assert not set(on3) & set(here) and set(here) <= set(base["run"])
+    assert cfg["run"] == [n for n in base["run"] if n not in set(on3) | set(here)]
+    # The job's own memory check (every slot at the largest measured peak, es-009's 3.85 GB)
+    # passes on c4a-standard-64: 256 GiB, of which Linux reports about 98% (c4a-highcpu-64's
+    # 128 GiB read 134.8 GB). 5% is left for the kernel here.
+    m = cfg["memory"]
+    assert m["process_gb"] >= 3.85 and m["spare_gb"] == 8
+    assert cfg["slots"] * m["process_gb"] * J.GB + m["spare_gb"] * J.GB <= 0.95 * 256 * 2 ** 30
+
+
 @pytest.mark.parametrize("change", [
     lambda c: c.update(format="s1b-b-cloud/0"),
     lambda c: c["agents"].update(R="blueprint:lab_n.bps?read=never-all-in&map=1"),
@@ -107,6 +133,10 @@ def test_the_tags_reference_is_the_machines_python():
     lambda c: c["run"].append("es-100"),
     lambda c: c["run"].append(c["run"][0]),
     lambda c: c["equivalence"]["pieces"].pop(),
+    lambda c: c.update(env={"OMP_NUM_THREADS": "1"}),
+    lambda c: c.update(env={"RAYON_NUM_THREADS": "0"}),
+    lambda c: c.update(env={"MALLOC_ARENA_MAX": 2}),
+    lambda c: c.update(env=["RAYON_NUM_THREADS=1"]),
 ])
 def test_a_malformed_config_is_refused(change):
     cfg = load_config()
@@ -335,6 +365,30 @@ def test_a_run_end_to_end(setup):
     n = len(setup.calls())
     r = setup.run()
     assert r.returncode == 0 and len(setup.calls()) == n
+
+
+def test_the_config_env_reaches_every_command(setup):
+    """The fourth launch's env: every command the job runs (the pieces and the shards) gets it,
+    and the done and equivalence files record it. Without one, nothing is set."""
+    envlog = os.path.join(setup.tmp, "env.log")
+    cfg = copy.deepcopy(setup.cfg)
+    cfg["env"] = {"RAYON_NUM_THREADS": "1", "MALLOC_ARENA_MAX": "2"}
+    r = setup.run(cfg=cfg, FAKE_ENV_LOG=envlog, RAYON_NUM_THREADS="7")
+    assert r.returncode == 0, r.stderr
+    with open(envlog) as f:
+        lines = [line.split() for line in f]
+    runs = [line for line in lines if line[0] in ("lbr6", "table-match", "compare")]
+    assert len(runs) == len(cfg["run"]) + 4
+    assert all(line[1:] == ["1", "2"] for line in lines), lines     # the bindings' build too
+    d = os.path.join(setup.tmp, "D")
+    assert J.read_json(d, "s1b-b-es-001.done.json")["env"] == cfg["env"]
+    assert all(p["env"] == cfg["env"] for p in J.read_json(d, J.EQUIVALENCE)["pieces"].values())
+    os.remove(envlog)
+    r = setup.run(folder="D0", FAKE_ENV_LOG=envlog)
+    assert r.returncode == 0, r.stderr
+    with open(envlog) as f:
+        assert {tuple(line.split()[1:]) for line in f} == {("-", "-")}
+    assert J.read_json(os.path.join(setup.tmp, "D0"), "s1b-b-es-001.done.json")["env"] == {}
 
 
 def test_a_difference_stops_the_run_with_no_shard_kept(setup):
