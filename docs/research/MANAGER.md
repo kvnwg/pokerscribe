@@ -56,7 +56,11 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   reached 5 Dec 03:27 UTC after 60 of 252 shards, about 3x slow from rayon contention; the
   other 192 run in the S4/S5 worker's container at $0). (b) total $9.43 of the $9.84 Kevin
   approved. Total $17.51; left $82.49. Nothing running; machine and disk deleted. Bucket
-  storage about $2.69/month, outside these figures.
+  storage about $2.69/month, outside these figures (125 GiB, 5 Dec: six-lean-1 70.6 GB,
+  hu-phase7-512m 22.8, hu-blueprint-1 20.3, p9-data 13.6, the rest about 8; all kept, review
+  if it passes about $10/month or when Phase 9 ends). Quota request (C4A 96, all regions 104)
+  rejected 5 Dec; not blocking, every planned run fits one 64-CPU machine; retry about
+  19 Dec.
 - **5 Dec (manager):** Kevin's Mac run of R0-P against B0: -18.3 +- 2.5 training (3 Dec
   -19.4), held-out -14.9 +- 3.5; S1b.0 goes to Kevin as a decision note after S_pf is read.
   3(b) menus Q_re and Q_op fail (tables -6.8, -7.3); t1 and the B16/B32 calibration run at $0.
