@@ -1,0 +1,16 @@
+MEMPROBE solves 200 rss_kb 747524 ranges 8/43 solves 8/225 multi 4/4 fallbacks 0/0 equity 21/21
+MEMPROBE solves 400 rss_kb 861404 ranges 8/77 solves 8/446 multi 4/4 fallbacks 0/0 equity 36/36
+MEMPROBE solves 600 rss_kb 873424 ranges 8/117 solves 8/670 multi 4/4 fallbacks 0/0 equity 49/49
+MEMPROBE solves 800 rss_kb 873628 ranges 8/162 solves 8/907 multi 6/6 fallbacks 0/0 equity 64/65
+MEMPROBE solves 1000 rss_kb 886604 ranges 8/218 solves 8/1114 multi 8/17 fallbacks 0/0 equity 64/82
+MEMPROBE solves 1200 rss_kb 900720 ranges 8/252 solves 8/1294 multi 8/59 fallbacks 0/0 equity 64/92
+MEMPROBE solves 1400 rss_kb 796520 ranges 8/300 solves 8/1523 multi 8/59 fallbacks 0/0 equity 64/109
+MEMPROBE solves 1600 rss_kb 783036 ranges 8/352 solves 8/1751 multi 8/59 fallbacks 0/0 equity 64/128
+MEMPROBE solves 1800 rss_kb 874248 ranges 8/389 solves 8/1965 multi 8/61 fallbacks 0/0 equity 64/141
+MEMPROBE solves 2000 rss_kb 998396 ranges 8/428 solves 8/2182 multi 8/61 fallbacks 0/0 equity 64/161
+MEMPROBE solves 2200 rss_kb 1011632 ranges 8/471 solves 8/2396 multi 8/64 fallbacks 0/0 equity 64/178
+MEMPROBE solves 2400 rss_kb 877832 ranges 8/509 solves 8/2589 multi 8/87 fallbacks 0/0 equity 64/194
+MEMPROBE solves 2600 rss_kb 878856 ranges 8/542 solves 8/2805 multi 8/89 fallbacks 0/0 equity 64/207
+MEMPROBE solves 2800 rss_kb 878940 ranges 8/576 solves 8/3018 multi 8/91 fallbacks 0/0 equity 64/224
+MEMPROBE solves 3000 rss_kb 878940 ranges 8/608 solves 8/3229 multi 8/93 fallbacks 0/0 equity 64/240
+MEMPROBE solves 3200 rss_kb 884704 ranges 8/641 solves 8/3414 multi 8/120 fallbacks 0/0 equity 64/255

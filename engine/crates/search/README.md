@@ -690,7 +690,15 @@ preflop search (Pluribus's rule allows up to four players) is deferred
   searcher's earlier decisions fixed as in the heads-up agent. After the flop the blueprint
   plays, reading the real line as always.
 - **By name**: `pfsearch:<file>` in the Python bindings (`TablePreflop::open`, which needs
-  `<file>.pfleaf`).
+  `<file>.pfleaf`), and the same name in `search lbr6` (`table_preflop::lbr6_searcher`), its options read
+  as the bindings read them (`?tables=DIR&read=RULES&map=1`, `table_preflop::split_name`),
+  the command's `--tables` and `--load` for those not given. The default settings either
+  way.
+- **Counts** (`TablePreflop::take_counts`, `table_preflop::report`): its decisions before
+  the flop, those after another seat's action off the menu, those in a pot of two (the
+  rest are in pots of three or more, which the blueprint plays), those played from a solve
+  or by the blueprint, and the solves run. `search lbr6` adds them to its report as
+  `pfsearch`, under the name as given.
 
 ### The multiway solver (`multi/`, Phase 8b)
 
@@ -981,12 +989,29 @@ comma, which separates the agents of a list):
 | `mmin=N` | the fewest iterations a capped multiway solve must reach | 4,096 |
 | `mturn=end` or `river` | where a turn of three or four ends (`river`: trade-off T5) | `end` |
 | `mthreads=N` | threads a multiway solve (the same answer on any number) | 1 |
+| `preflop=off` or `two` | before the flop: Mark 3, or the table's preflop search of pots of two (`Search6::with_preflop`, `TablePreflopSettings::default()`, as `pfsearch:` plays; S1b's S_pf). Needs `FILE.pfleaf` (`search leaf --start flop`) | `off` |
 
 The `m` options need `multi=average` or `multi=final`. Every other setting is
 `SixSettings::gate`'s; the clock guard isn't offered (a match must repeat). Reports name it
 `search6:` and the file's name, with the options that change the play (`read`, `iters`, `work`,
-`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`) in that order,
-no directories. In `search table-match` it is
+`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`, `preflop`) in
+that order, no directories.
+
+With `preflop=two` (`runs/s1b/b_lab/PREREG_PF.md`) every decision before the flop is the table
+preflop search's (`table_preflop.rs`, above), bit for bit: Mark 3 except in a pot of two after
+another seat's action off the menu by more than a big blind. From the flop on it is the
+searcher, except that its own preflop actions are read by what it played (a decision the
+search played by the solve's strategy, Mark 3's for a hand the solve left out), so its flop
+search starts from the range it has; everyone else's are read by Mark 3, as without the option.
+At a seat whose preflop decisions the search never played it is the searcher without the
+option, bit for bit (`tests/six_preflop.rs`). Seated among copies of its own file (the arena's
+R at the other seats) it never searches before the flop: every action there is on the menu. Its
+counts are added to the searcher's, flat, so `tools/shards.py` adds them: `preflop_decisions`,
+`preflop_off_menu`, `preflop_two`, `preflop_searched`, `preflop_fallback`, `preflop_solves`
+(`PreflopCounts`); without the option the report has none of them. `search lbr6` also keeps the
+preflop search's solve records and adds their times to its report, `preflop_solve_ms` (a list in
+ms, clock times; `tools/shards.py` joins the shards' lists): S_pf's speed before the flop, which
+`table-latency`'s sets, recorded by blueprints on the menu, never reach. In `search table-match` it is
 seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
 choices), one agent for every place its name has, and the line's `other_seats` gives its counts
 (`take_counts`) with Mark 3's decisions and off-tree share. After `search lbr6`, each
@@ -1174,7 +1199,12 @@ method.
   answer is legal, its range reading is play's number; the root is the real pot with the dead
   chips, its ranges the blueprint's readings; an answer off the solve's tree is solved again
   with the searcher's raise fixed, one on it reuses the solve; and a call that is right only
-  with the dead chips in the pot is made (32o and 42o call 200 into 650). In `src/preflop.rs`:
+  with the dead chips in the pot is made (32o and 42o call 200 into 650). Its counts follow
+  the rule decision by decision (preflop, after an action off the menu, in a pot of two;
+  searched and fallbacks add up to the pots of two; off, only its preflop decisions), and
+  `search lbr6` reads `pfsearch:` names as the bindings do (S1b step 3(a)'s arm, each
+  option alone; another order, an unknown option, a bad `map=` or read rule refused) and
+  refuses a missing file and a file without a table spec. In `src/preflop.rs`:
   the dead chips are paid at a fold, a checked-down flop and an all-in with chips handed back,
   and the two players' values add up to the pot with them. Heads-up the preflop search is the
   same bit for bit (`tests/preflop.rs` unchanged; and checked once by a digest of 177
@@ -1331,7 +1361,11 @@ method.
   the file and one with three calling bots (54 three-way points whatever the file, which
   lock-free threads train differently each run), times it on both with two threads and the
   clock guard on (its counts, threads and clock under `seats`), and refuses the clock in a
-  recording and a name's own threads. Without
+  recording and a name's own threads. On the same kind of file `search lbr6` plays
+  LBR6-wide-T against `pfsearch:` (the table preflop search): refused without its preflop
+  leaf tables, then the same deal rows on 1 thread with the command's tables and on 3 with
+  the name's (`?tables=...&map=1`), its counts added under `pfsearch` with some pots of
+  two searched. Without
   files, the latency hook answers only `search6:` names and refuses its bad options before
   reading any file.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
@@ -1478,6 +1512,39 @@ method.
   list ignored, the ranges multiplied by the first action's probability, a decision frozen
   twice, a missing action played, the frozen probabilities matched by position and not by
   action, and no size check.
+
+## To do
+
+- **Bound `Search6`'s caches by memory, not by entries.** `Search6` (`src/six.rs`, `Caches`)
+  keeps the last 1,024 entries of each kind (`CACHE_ENTRIES`, first in, first out) for as long
+  as it lives; nothing calls `clear()` during a run. Here the caches only saved time: a probe
+  with 8 entries played the same deal rows and results bit for bit and took 14% longer
+  (`docs/research/runs/phase8b/leaf_load/memprobe/`). Measured on the lab file (`lab_n.bps` and
+  its leaf tables, k10, `read=never-all-in+near-all-in`), LBR6-wide-T against S on Phase 8b's
+  leaf-load command (4 Dec 2026):
+  - A process holds 0.52 GB before any entry (the file and the leaf tables, read in).
+  - Two-player solves: about 32 entries a deal, about 0.3 MB each. Full by about deal 30, about
+    0.3 GB.
+  - Ranges: about 4.7 a deal, 64 kB each (six seats, 1,326 combos, f64). Full by about deal 220,
+    64 MB.
+  - Multiway rounds: about 1.2 a deal, about 7 MB each (the round's whole `MultiSolve`, kept for
+    its re-solves). Full only at about deal 880, about 7 GB.
+  - 100 deals on 2 threads: 1.72 GB with 1,024 entries, 0.88 GB with 8. A run of 1,000 deals
+    on 4 threads had an RSS of 8.7 GB near deal 900 (the container's used memory reached
+    9.6 GB), close to the ceiling, about 9 GB a process.
+  - Where it bites: many processes at once (the cloud's 62 shards of S1b.0 (b), planned at
+    1.3 GB each, read 1.8 GB each after 12 minutes and were stopped; about 3 to 4.5 GB each at
+    their end, `docs/research/runs/s1b/b_lab/cloud/CLOUD.md`, "Memory"), two long runs side by
+    side in a 15 GB container (Phase 8b's leaf-load run C, `docs/research/experiments.md`), and
+    an agent that plays for days. A bigger subgame tree makes each multiway entry bigger.
+  - Not the caches, but on the same bill: `search lbr6` and `table-match` don't size rayon's
+    pool, so each process has one thread a core (64 on the cloud's machine), and glibc's
+    per-thread arenas hold more. On one E against S shard after 12 CPU-minutes: 1.36 GB with
+    `RAYON_NUM_THREADS=1`, 2.07 GB with 64 threads, 1.45 GB with 64 and `MALLOC_ARENA_MAX=2`.
+    A job that runs many one-thread processes should set one of them.
+  - The fix: a byte budget for each cache (an entry's size is known when it goes in), or drop
+    a hand's multiway rounds when its deal ends. Either must leave play bit for bit unchanged.
+    The test: the same run's deal rows with the cache at its default and at a few entries.
 
 ## Layout
 

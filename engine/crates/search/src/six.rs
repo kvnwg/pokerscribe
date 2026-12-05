@@ -1,7 +1,12 @@
 //! Mark 4's agent, `search6` (Phase 8b, builds S4 and S4b; `docs/research/runs/phase8b/README.md`,
 //! sections 1.1 to 1.7), on Mark 3 (a [`TableBlueprint`]).
 //!
-//! - **Before the flop** Mark 3 plays, with its mapping of off-menu raises and limps (1.1).
+//! - **Before the flop** Mark 3 plays, with its mapping of off-menu raises and limps (1.1);
+//!   with the preflop search on ([`Search6::with_preflop`], `preflop=two` in a `search6:`
+//!   name; S1b's S_pf, `docs/research/runs/s1b/b_lab/PREREG_PF.md`), a [`TablePreflop`] on
+//!   the same Mark 3 plays every decision before the flop: Mark 3 bit for bit, except in a
+//!   pot of two after another seat's action off the menu, where it searches the rest of the
+//!   preflop ([`crate::table_preflop`]). Off by default.
 //! - **After the flop** every round is searched from its start, by the players in the pot then
 //!   ([`crate::table::subgame`], 1.2). In a pot of two, Phase 7's search as its gate agent ran
 //!   it ([`SixSettings::gate`]) on the table's pot (S2: the two seats by position, the folded
@@ -19,6 +24,10 @@
 //! off-menu action as its mapping reads it, averaged over the mapping's draw). In a pot of two
 //! the opponent's actions are read by Mark 3 too, and the searcher's own by the strategy of
 //! the solve it played them from, so the hand it holds never leaves its range (Phase 7's rule).
+//! With the preflop search on, the searcher's own actions before the flop are read by what it
+//! played ([`TablePreflop`]'s reading: a decision it searched by the solve's strategy, a hand
+//! the solve left out and every other decision by Mark 3), so the flop starts from the range
+//! it has; everyone else's are read by Mark 3 as without it.
 //! In a searched multiway round every seat's actions are read by the searcher's last solve
 //! there (Pluribus's rule, 1.5; [`MultiRound::ranges_after`]): the others' by its average,
 //! the searcher's own by what it played (the average, or V2's final iteration, frozen where
@@ -85,6 +94,7 @@ use crate::real::{board_at, config, rebuild, street_start};
 use crate::solve::{solve_street_with, Bound, Extras, Inputs, LeafChoice, Settings, StreetSolve};
 use crate::street::{find_action, legalize_with, player_of, pot_seats, Extra, Kind};
 use crate::table::{ActionModel, End, RoundRoot, Subgame, TableRanges};
+use crate::table_preflop::{preflop_leaf, TablePreflop, TablePreflopSettings};
 
 /// How the rounds with three or more players at their start are played.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -529,6 +539,10 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     /// (without them its leaves are checked down).
     pub leaf: Option<Arc<LeafTables>>,
     pub settings: SixSettings,
+    /// The preflop search of pots of two, playing every decision before the flop
+    /// ([`Search6::with_preflop`]); `None` (the default): Mark 3 plays them. Its solves are
+    /// recorded by its own `keep_records` and counted by its own counts.
+    pub preflop: Option<TablePreflop<B>>,
     caches: Mutex<Caches<B>>,
     records: Mutex<Vec<SolveRecord>>,
     counts: Mutex<LimitCounts>,
@@ -557,7 +571,9 @@ impl Search6<Arc<Buckets>> {
         settings.two.check_rake().map_err(invalid)?;
         if settings.two.preflop.is_some() {
             return Err(invalid(
-                "Mark 4 plays Mark 3 before the flop: the preflop search is S11's".into(),
+                "the heads-up preflop search (`two.preflop`) isn't the six-max one: turn the \
+                 table's preflop search on with `with_preflop` (`preflop=two` in a name)"
+                    .into(),
             ));
         }
         let path = leaf
@@ -576,6 +592,21 @@ impl Search6<Arc<Buckets>> {
         let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
         Ok(Search6::new(bp, Some(tables_loaded), settings))
     }
+
+    /// [`Search6::with_preflop`] with the preflop leaf tables of `strategy` (this agent's
+    /// file), `<file>.pfleaf`, read or mapped as `load` says. They must be there and built
+    /// from this file (`search leaf --start flop`): without them the preflop search would
+    /// play Mark 3, and a run meant to measure it would measure the agent without it.
+    pub fn open_preflop(
+        self,
+        strategy: &Path,
+        settings: TablePreflopSettings,
+        load: Load,
+    ) -> std::io::Result<Search6> {
+        let leaf = preflop_leaf(strategy, &settings, load)?;
+        self.with_preflop(leaf, settings)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
+    }
 }
 
 impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
@@ -591,7 +622,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         }
         assert!(
             settings.two.preflop.is_none(),
-            "Mark 4 plays Mark 3 before the flop"
+            "the heads-up preflop search isn't the six-max one (`with_preflop`)"
         );
         if let Some(tables) = &leaf {
             if let Err(e) = crate::solve::check_lanes(tables.header.lanes, settings.two.leaf_choice)
@@ -611,6 +642,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             bp,
             leaf,
             settings,
+            preflop: None,
             caches: Mutex::new(Caches::new()),
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
@@ -618,7 +650,34 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         }
     }
 
-    /// The records of the solves run since the last call.
+    /// Turns the preflop search of pots of two on (see the module notes): a [`TablePreflop`]
+    /// on this agent's Mark 3 with `settings`, `leaf` its preflop leaf tables (flop starts,
+    /// a cell a starting hand: `search leaf --start flop` on this agent's file). From the flop
+    /// on the agent plays as without it, from the ranges its preflop play gives. An error
+    /// for tables [`TablePreflop::new`] refuses.
+    pub fn with_preflop(
+        mut self,
+        leaf: Arc<LeafTables>,
+        settings: TablePreflopSettings,
+    ) -> Result<Search6<B>, String> {
+        self.preflop = Some(TablePreflop::new(
+            Arc::clone(&self.bp),
+            Some(leaf),
+            Some(settings),
+        )?);
+        self.clear();
+        Ok(self)
+    }
+
+    /// The preflop search where it plays: on, and before the flop.
+    fn preflop_at(&self, public: &PublicState<'_>) -> Option<&TablePreflop<B>> {
+        self.preflop
+            .as_ref()
+            .filter(|_| public.street() == Street::Preflop)
+    }
+
+    /// The records of the solves run since the last call (the preflop search's are its own,
+    /// [`TablePreflop::take_records`]).
     pub fn take_records(&self) -> Vec<SolveRecord> {
         std::mem::take(&mut self.records.lock().unwrap())
     }
@@ -634,9 +693,12 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         self.counts.lock().unwrap().solves += 1;
     }
 
-    /// Forget every cached range, solve and fallback.
+    /// Forget every cached range, solve and fallback (the preflop search's too).
     pub fn clear(&self) {
         *self.caches.lock().unwrap() = Caches::new();
+        if let Some(pre) = &self.preflop {
+            pre.clear();
+        }
     }
 
     /// How the round being played at `public` is played: `None` before the flop and in the
@@ -700,18 +762,27 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         if let Some(Subgame::Multiway(_)) = searched {
             from += self.multiway_ranges(public, prev, me, (from, to), &mut r, deadline, tally);
         }
-        // In a searched pot of two the searcher's own actions are read by its solves.
+        // In a searched pot of two the searcher's own actions are read by its solves; before
+        // the flop, with the preflop search on, by what it played.
         let own_by_solve = searched == Some(Subgame::TwoPlayer);
         let own = Own {
             agent: self,
             deadline,
             tally,
         };
+        let own_preflop = match &self.preflop {
+            Some(pre) if prev == Street::Preflop => Some(OwnPreflop { pre, bp: &self.bp }),
+            _ => None,
+        };
         let mut state = rebuild(&cfg, &history[..from], public.board());
         for m in &history[from..to] {
             let before = PublicState::new(&state);
-            let model: &dyn ActionModel = if own_by_solve && m.seat as usize == me {
+            let model: &dyn ActionModel = if m.seat as usize != me {
+                &*self.bp
+            } else if own_by_solve {
                 &own
+            } else if let Some(p) = &own_preflop {
+                p
             } else {
                 &*self.bp
             };
@@ -1136,6 +1207,31 @@ impl<B: Bucketer + Sync + Send + 'static> ActionModel for Own<'_, B> {
     }
 }
 
+/// The searcher's own actions before the flop with the preflop search on: a decision the
+/// search played read by [`TablePreflop`]'s reading of a range (the solve's strategy, Mark 3's
+/// for a hand the solve left out), exactly what it played; every other by Mark 3, as without
+/// the search.
+struct OwnPreflop<'a, B> {
+    pre: &'a TablePreflop<B>,
+    bp: &'a TableBlueprint<B>,
+}
+
+impl<B: Bucketer + Sync + Send> ActionModel for OwnPreflop<'_, B> {
+    fn probs(
+        &self,
+        before: &PublicState<'_>,
+        action: Action,
+        hands: &[[Card; 2]],
+        out: &mut [f64],
+    ) {
+        if self.pre.plan(before).is_some() {
+            self.pre.action_prob_for_range(before, action, hands, out)
+        } else {
+            self.bp.probs(before, action, hands, out)
+        }
+    }
+}
+
 /// How the round of `street` at `public` is searched under `multiway`: `None` before the flop
 /// and when Mark 3 plays it.
 fn searched_round(public: &PublicState<'_>, street: Street, multiway: Multiway) -> Option<Subgame> {
@@ -1234,7 +1330,10 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
             }
         }
         if !played {
-            self.bp.action_probs(public, hole, out)
+            match self.preflop_at(public) {
+                Some(pre) => pre.action_probs(public, hole, out),
+                None => self.bp.action_probs(public, hole, out),
+            }
         }
     }
 
@@ -1247,7 +1346,10 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Search6<B> {
     ) {
         let decide = self.decide(public, None, &Tally::default());
         if !matches!(decide, Decide::Search(_) | Decide::Multi(_)) {
-            return self.bp.action_prob_for_range(public, action, hands, out);
+            return match self.preflop_at(public) {
+                Some(pre) => pre.action_prob_for_range(public, action, hands, out),
+                None => self.bp.action_prob_for_range(public, action, hands, out),
+            };
         }
         let mut probs = ActionProbs::new();
         let mut missing = Vec::new();

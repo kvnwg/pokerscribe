@@ -1,0 +1,26 @@
+{"step":"start C: commit 4add526, search c5a85f73d35e070f, bindings cf5f930464e1627a, lab_n.bps f9d4ea259856353b, leaf 3948899e78977ebb, read=never-all-in+near-all-in","at":"2026-12-04T04:15:16Z"}
+{"step":"L-V: start","at":"2026-12-04T04:15:16Z"}
+{"step":"P-mixed: start","at":"2026-12-04T04:15:16Z"}
+{"step":"P-stations: start","at":"2026-12-04T04:15:16Z"}
+{"step":"L-S: start","at":"2026-12-04T04:15:16Z"}
+{"step":"stopped before any piece ended (S1b's go for (b)'s judged runs; the speed run needs the machine alone): L-V, L-S, P-mixed, P-stations deleted unread, rerun later from their starts","at":"2026-12-04T04:19:34Z"}
+{"step":"start C: commit 4add526, search c5a85f73d35e070f, bindings cf5f930464e1627a, lab_n.bps f9d4ea259856353b, leaf 3948899e78977ebb, read=never-all-in+near-all-in","at":"2026-12-04T04:53:01Z"}
+{"step":"L-V: start","at":"2026-12-04T04:53:01Z"}
+{"step":"L-S: start","at":"2026-12-04T04:53:01Z"}
+{"step":"P-stations: start","at":"2026-12-04T04:53:01Z"}
+{"step":"P-mixed: start","at":"2026-12-04T04:53:01Z"}
+{"step":"P-stations: exit 0, 847 s","at":"2026-12-04T05:07:08Z"}
+{"step":"P-nits: start","at":"2026-12-04T05:07:08Z"}
+{"step":"P-mixed: exit 0, 956 s","at":"2026-12-04T05:08:57Z"}
+{"step":"P-tags: start","at":"2026-12-04T05:08:57Z"}
+{"step":"P-tags: exit 0, 1166 s","at":"2026-12-04T05:28:23Z"}
+{"step":"P-lags: start","at":"2026-12-04T05:28:23Z"}
+{"step":"P-nits: exit 0, 1333 s","at":"2026-12-04T05:29:21Z"}
+{"step":"P-maniacs: start","at":"2026-12-04T05:29:21Z"}
+{"step":"P-maniacs: exit 0, 668 s","at":"2026-12-04T05:40:29Z"}
+{"step":"P-fish247: start","at":"2026-12-04T05:40:29Z"}
+{"step":"P-lags: exit 0, 1444 s","at":"2026-12-04T05:52:27Z"}
+{"step":"P-fish247: exit 0, 1507 s","at":"2026-12-04T06:05:36Z"}
+{"step":"L-V: exit 0, 7055 s","at":"2026-12-04T06:50:36Z"}
+{"step":"L-S: exit 0, 7062 s","at":"2026-12-04T06:50:43Z"}
+{"step":"all ended: 9 of 9 files","at":"2026-12-04T06:50:43Z"}

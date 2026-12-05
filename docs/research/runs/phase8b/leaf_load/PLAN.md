@@ -219,3 +219,23 @@ only (the manager): it ran in full and is reported, never pooled and not used fo
 B's was not run.
 
 **Order**: after S1b's registered timing pilot on this build, which needs the machine alone.
+
+## The go and the sizes (4 Dec 2026, the manager's decisions of 08:34 UTC; before any judged hand)
+
+Amendment 3's pilots (`pilot_C_nn/`, `pilot_B_nn/`; `experiments.md`, Phase 8b) gave these
+sizes by the rule in "Sizes".
+
+**C: go**, at the rule's sizes, $0, in the container, below S1b's judged runs:
+- P and R: N_V = 600 hands a table (the floor; the formula gives 240).
+- L: N_L = 1,000 deals (the floor; the 3-hour fit is 400 deals). L takes about 6 container-hours,
+  and its MDE is about 45 bb/100 at the pilot's sd.
+- Seeds as "Conditions" lists them: P 1,301,611 + i, L 1,301,632, R 1,301,621 + i.
+- Run by `run_judged.sh C` (paths as in the worker's scratchpad). P and L run together, and R
+  starts only once P has passed. Every rule of "Reading" and "Sizes" applies, with Amendment 1:
+  a miss stops everything at once, and so does a systematic problem. The outputs go to
+  `judged_C/` (P, L) and `judged_C_R/` (R), with `read.py`'s readings.
+
+**B: stopped, as the rule says.** Its N_V is 17,040 hands a table, over the 2,400 cap. The
+manager: no spend and no amendment. B keeps counting as over 2 bb/100. At the cap, P's chance to
+pass if B changes nothing would have been 11%. B is revisited only if it becomes the leading
+design, and then as a costed plan for Kevin.

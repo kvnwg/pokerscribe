@@ -12,6 +12,8 @@
 //!   from the tables, and it repeats exactly.
 //! - An action off the solve's tree is solved again with the searcher's earlier decision
 //!   fixed.
+//! - Its counts (`take_counts`) follow the rule decision by decision, and `search lbr6`
+//!   reads `pfsearch:` names as the bindings do and refuses what it can't play.
 //! - The folded seats' chips are in the pot the preflop solve plays for: with them a call
 //!   is right with every hand, without them not.
 
@@ -32,7 +34,9 @@ use search::leaf::{
 use search::solve::{solve_preflop, Inputs, LeafBlueprint, Settings};
 use search::street::{pot_seats, Kind};
 use search::table_leaf::TableLeaves;
-use search::table_preflop::{off_menu_by, TablePreflop, TablePreflopSettings};
+use search::table_preflop::{
+    lbr6_searcher, off_menu_by, split_name, PreflopCounts, TablePreflop, TablePreflopSettings,
+};
 use search::PreflopSettings;
 
 use Action::{Call, Check, Fold, RaiseTo};
@@ -195,7 +199,15 @@ fn expected_root(state: &State) -> Option<usize> {
     if state.street() != Street::Preflop {
         return None;
     }
-    let me = state.current_player()?;
+    state.current_player()?;
+    let (trigger, two) = expected_scan(state);
+    Some(two?.max(trigger? + 1))
+}
+
+/// For the seat to act at `state` before the flop: the first action of another seat off the
+/// menu by more than a big blind, and where the pot became one of two (numbers of actions).
+fn expected_scan(state: &State) -> (Option<usize>, Option<usize>) {
+    let me = state.current_player().unwrap();
     let history = state.history();
     let menus = menus();
     let mut real = hand(0, &[]);
@@ -213,7 +225,7 @@ fn expected_root(state: &State) -> Option<usize> {
             two = Some(i + 1);
         }
     }
-    Some(two?.max(trigger? + 1))
+    (trigger, two)
 }
 
 #[test]
@@ -278,11 +290,20 @@ fn off_it_is_the_blueprint_and_on_it_searches_only_where_the_rule_says() {
     let agent = TablePreflop::new(Arc::clone(&bp), Some(tables), Some(on())).unwrap();
     let mut rng = Rng::new(11);
     let (mut decisions, mut searched, mut table_leaves) = (0, 0, 0);
+    // The counts the agent should give: its preflop decisions, those after another seat's
+    // action off the menu, and those in a pot of two.
+    let mut want_counts = PreflopCounts::default();
     for seed in 0..300 {
         let mut state = hand(100 + seed, &[]);
         while let Some(seat) = state.current_player() {
             let public = PublicState::new(&state);
             let hole = state.hole_cards(seat);
+            if state.street() == Street::Preflop {
+                want_counts.preflop += 1;
+                let (trigger, two) = expected_scan(&state);
+                want_counts.off_menu += trigger.is_some() as u64;
+                want_counts.two += (trigger.is_some() && two.is_some()) as u64;
+            }
             let blueprint = probs(&*bp, &state, hole);
             assert!(
                 same(&probs(&off, &state, hole), &blueprint),
@@ -344,6 +365,32 @@ fn off_it_is_the_blueprint_and_on_it_searches_only_where_the_rule_says() {
     assert!(decisions > 1_000, "{decisions}");
     assert!(searched > 20, "{searched} of {decisions}");
     assert!(table_leaves > 0, "flop starts valued from the tables");
+    // Its counts: one a decision asked of it (the plans and range questions above add
+    // none), each pot of two searched or played by the blueprint.
+    let c = agent.take_counts();
+    println!("{c:?}");
+    assert_eq!(
+        (c.preflop, c.off_menu, c.two),
+        (want_counts.preflop, want_counts.off_menu, want_counts.two)
+    );
+    assert!(
+        c.off_menu > c.two,
+        "some pots of three or more after an action off the menu"
+    );
+    assert_eq!(c.searched + c.fallback, c.two);
+    assert!(c.searched as usize > 20 && c.searched <= c.two, "{c:?}");
+    assert!(c.solves > 0, "{c:?}");
+    assert_eq!(agent.take_counts(), PreflopCounts::default(), "taken");
+    // Off, it counts its preflop decisions and nothing else.
+    let c = off.take_counts();
+    assert_eq!(c.preflop, want_counts.preflop);
+    assert_eq!(
+        c,
+        PreflopCounts {
+            preflop: c.preflop,
+            ..PreflopCounts::default()
+        }
+    );
 }
 
 #[test]
@@ -590,4 +637,88 @@ fn a_range_floor_lifts_the_other_seats_range_at_the_root_only() {
             "{bad}"
         );
     }
+}
+
+#[test]
+fn search_lbr6_reads_pfsearch_names_as_the_bindings_do() {
+    use blueprint::{Load, ReadRules};
+    use std::path::Path;
+    // The options in the bindings' order: S1b step 3(a)'s arm, and each alone.
+    let read = ReadRules::parse("never-all-in+near-all-in").unwrap();
+    assert_eq!(
+        split_name("/m/B.bps?tables=/a/k10&read=never-all-in+near-all-in&map=1").unwrap(),
+        (
+            Path::new("/m/B.bps"),
+            Some(Path::new("/a/k10")),
+            Some(Load::Map),
+            read
+        )
+    );
+    assert_eq!(
+        split_name("/m/B.bps").unwrap(),
+        (Path::new("/m/B.bps"), None, None, ReadRules::default())
+    );
+    assert_eq!(split_name("/m/B.bps?map=0").unwrap().2, Some(Load::Read));
+    assert_eq!(
+        split_name("/m/B.bps?read=near-all-in").unwrap().3.name(),
+        "near-all-in"
+    );
+    assert_eq!(
+        split_name("/m/B.bps?tables=/a/k10").unwrap().1,
+        Some(Path::new("/a/k10"))
+    );
+    // Refused: another order, an unknown option, a bad map or read rule.
+    for bad in [
+        "/m/B.bps?read=never-all-in&tables=/a/k10",
+        "/m/B.bps?map=1&read=never-all-in",
+        "/m/B.bps?bogus=1",
+    ] {
+        assert!(
+            split_name(bad).unwrap_err().contains("in this order"),
+            "{bad}"
+        );
+    }
+    assert!(split_name("/m/B.bps?map=yes")
+        .unwrap_err()
+        .contains("map=1 or map=0"));
+    assert!(split_name("/m/B.bps?read=sometimes")
+        .unwrap_err()
+        .contains("never-all-in"));
+}
+
+#[test]
+fn search_lbr6_takes_pfsearch_names_and_refuses_what_it_cant_play() {
+    use blueprint::Load;
+    for other in [
+        "blueprint:/m/table.bps",
+        "search6:/m/table.bps",
+        "call",
+        "/m/table.bps",
+    ] {
+        assert!(lbr6_searcher(other, None, Load::Read).is_none(), "{other}");
+    }
+    let refused = |name: &str| match lbr6_searcher(name, None, Load::Read) {
+        Some(Err(e)) => e,
+        Some(Ok(_)) => panic!("{name} is opened"),
+        None => panic!("{name} isn't the hook's"),
+    };
+    assert!(refused("pfsearch:/m/table.bps?bogus=1").contains("in this order"));
+    let missing = refused("pfsearch:/nonexistent/table.bps?tables=/t&read=never-all-in&map=1");
+    assert!(missing.starts_with("/nonexistent/table.bps:"), "{missing}");
+    // A file without a table spec (as this file's in-memory blueprints are) isn't one.
+    let mut solver = Mccfr::new(table_game(), MccfrConfig::new(Sampling::External, 5));
+    solver.run(10);
+    let dir = std::env::temp_dir().join(format!("pfsearch-names-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("no-spec.bps");
+    StrategyFile::from_table_solver(&solver, None, None, 0.0)
+        .file
+        .save(&path)
+        .unwrap();
+    let name = format!("pfsearch:{}", path.display());
+    assert!(
+        refused(&name).contains("is for table strategy files"),
+        "{name}"
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
 }

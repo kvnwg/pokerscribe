@@ -22,6 +22,9 @@ pub enum Size {
     Times(f64),
     /// The whole stack.
     AllIn,
+    /// The smallest legal raise: the bet faced plus the last raise's increment (at least a
+    /// big blind), so a min-bet after the flop and a min re-raise before it.
+    MinRaise,
 }
 
 impl fmt::Display for Size {
@@ -30,6 +33,7 @@ impl fmt::Display for Size {
             Size::Pot(x) => write!(f, "{x} pot"),
             Size::Times(x) => write!(f, "{x}x"),
             Size::AllIn => write!(f, "all in"),
+            Size::MinRaise => write!(f, "min raise"),
         }
     }
 }
@@ -249,7 +253,7 @@ impl Menus {
                     let ok = match size {
                         Size::Pot(x) => x.is_finite() && x > 0.0,
                         Size::Times(x) => x.is_finite() && x > 1.0,
-                        Size::AllIn => true,
+                        Size::AllIn | Size::MinRaise => true,
                     };
                     if !ok {
                         return Err(MenuError::BadSize {
@@ -325,6 +329,7 @@ pub(crate) fn offer(state: &State, sizes: &[Size], may_call: bool, out: &mut Vec
                 Size::Times(_) if max_bet == 0 => continue,
                 Size::Times(times) => times * max_bet as f64,
                 Size::AllIn => range.max_to as f64,
+                Size::MinRaise => range.min_to as f64,
             };
             let to = target
                 .round()
@@ -546,6 +551,30 @@ mod tests {
         s.apply(RaiseTo(375)).unwrap();
         assert_eq!(pot_fraction(&s, 375 + 1_250), 1.0);
         assert_eq!(raises_this_street(&s), 1);
+    }
+
+    #[test]
+    fn min_raise_is_the_smallest_legal_raise() {
+        let m = Menus {
+            streets: [
+                vec![vec![Size::MinRaise, Size::AllIn]],
+                vec![vec![Size::MinRaise]],
+                vec![],
+                vec![],
+            ],
+            limp: true,
+        };
+        assert_eq!(m.validate(), Ok(()));
+        assert_eq!(Size::MinRaise.to_string(), "min raise");
+        let mut s = hand(10_000);
+        // Facing the big blind: a raise to 2 big blinds.
+        assert_eq!(actions(&m, &s), [Fold, Call, RaiseTo(200), RaiseTo(10_000)]);
+        s.apply(RaiseTo(250)).unwrap();
+        // Facing an open to 2.5: the open plus its 1.5 big blinds again.
+        assert_eq!(actions(&m, &s), [Fold, Call, RaiseTo(400), RaiseTo(10_000)]);
+        s.apply(Call).unwrap();
+        // The first bet after the flop: a big blind.
+        assert_eq!(actions(&m, &s), [Check, RaiseTo(100)]);
     }
 
     #[test]
