@@ -49,6 +49,22 @@ lab_n.bps (`f9d4ea25...`) and lab_n.bps.leaf (`3948899e...`), as `PREREG_N.md`. 
 minutes and 1.4 GB on 4 threads), its sha256 written here before the pilot. The binary, bindings
 and tools: one commit of main with the build, their sha256s written here before any judged hand.
 
+**Recorded before the pilot** (5 Dec 2026, in the container, `pf/run_pf.py`):
+
+| File | sha256 |
+| --- | --- |
+| lab_n.bps, 320,796,945 bytes | `f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b` (checked) |
+| lab_n.bps.leaf, 294,751,206 bytes | `3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d` (checked) |
+| **lab_n.bps.pfleaf**, 1,360,316,591 bytes: `search leaf --strategy lab_n.bps --tables k10 --start flop --deals 20000 --threads 4 --seed 1301558`, 02:51 to 02:53 UTC, 128 s, peak 1.43 GB | `c2a48c2279ffd49c19e0750e26125465098147898850b4969dcdd6bc02911bb6` |
+| `search`, built from main at #210's merge, `41eec61b33ddd98e4f86b6d72620748430b98b62` (`cargo build --release --locked -p search --bin search`) | `f3c483a4f657886bc31a23f84216379de233141b840a0f754af1e650c59eec66` |
+| Bindings (`pokerscribe_engine.abi3.so`, for `compare.py`), the same commit (`PYO3_BUILD_EXTENSION_MODULE=1 cargo build --release --locked -p py --features python`), on `PYTHONPATH` only, import path checked under Python 3.13 and 3.11 | `cce5eba2c64f3c3419ccb763c2ea3ae0fee59039ed838da9141fc3b37ae59509` |
+| The tools (`tools/compare.py`, `tools/s1b_b/job.py`) | the same commit, 41eec61 |
+
+The runs use `pf/run_pf.py`: every command is `tools/s1b_b/job.py`'s own (its builders and its
+pool, from 41eec61), with S_pf's name (S's with `&preflop=two`) in S's place, and the agents
+name the files in the folder they run in, as (b)'s did. `pf/chain_pf.sh` runs the steps in this
+file's order. `pf/pilot_pf.py` is the pilot's stop rule.
+
 ## Conditions and seeds
 
 The judged conditions use (b)'s seeds (`s1b0-b-lab-n-search`), so S_pf meets the same deals
