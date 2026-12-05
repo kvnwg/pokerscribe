@@ -12,6 +12,8 @@ The tests steer it through the environment:
   The counts are kept in FAKE_STATE, a folder.
 - FAKE_SLEEP: seconds each command sleeps.
 - FAKE_WRONG: ``<kind>``, and that kind's results change a value.
+- FAKE_ENV_LOG: a file that gets one line per command, ``<kind> <RAYON_NUM_THREADS>
+  <MALLOC_ARENA_MAX>`` (``-`` for one not set).
 """
 import json
 import os
@@ -37,6 +39,11 @@ def note(kind, seed, first, threads):
     if log:
         with open(log, "a") as f:
             f.write(f"{kind} {seed} {first} {threads}\n")
+    envlog = os.environ.get("FAKE_ENV_LOG")
+    if envlog:
+        with open(envlog, "a") as f:
+            f.write(f"{kind} {os.environ.get('RAYON_NUM_THREADS', '-')} "
+                    f"{os.environ.get('MALLOC_ARENA_MAX', '-')}\n")
     for item in filter(None, os.environ.get("FAKE_FAIL", "").split(",")):
         key, n = item.rsplit("=", 1)
         if key == f"{kind}:{seed}:{first}":
