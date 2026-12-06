@@ -485,7 +485,11 @@ against his sha256s in the container:
   1.18 to 1.47 times the machine's CPU on those T shards and about 1.2 to 1.3 on the E and A
   ones.
 - **(b)'s cloud total: about $13.64** ($9.43 for the first three, $4.21 for the fourth), of the
-  $19.43 approved. The temporary branch `s1b-b-lab-n-files` is deleted (see "The files").
+  $19.43 approved.
+- **The temporary branch `s1b-b-lab-n-files` is still there**: the run is merged, but this
+  session's GitHub access refuses to delete a branch (the push of the deletion is dropped, and
+  the API answers 403). Kevin deletes it (`git push origin --delete s1b-b-lab-n-files`, or the
+  repository's branches page); nothing else needs it.
 
 ## Files
 
