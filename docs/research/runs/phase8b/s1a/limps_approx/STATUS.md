@@ -17,6 +17,18 @@ bound -2.63 and upper 95% bound +3.04. There's no PASS, so there's no re-read on
 The figures are in `results/stage2/c_primary.json`. The rest of (c)'s runs, then (b), go on as
 pre-registered.
 
+**6 Dec 16:25Z, (c)'s table runs are done** (the summaries are in `results/stage2/`, bb/100,
+training tables pooled):
+- P2' (M'180 against S'180): T +0.97 ± 1.25, so rule 2's first half isn't met. A +1.37 ± 0.84;
+  B -0.40 ± 0.92, within 2 SE; G +2.38 ± 0.93 (z 2.56).
+- X' (S'180 against S'64): A +3.60 ± 0.73 and G +3.02 ± 0.80, the extra's +3.28 and +2.78
+  again.
+- P1' (M'180 against S'64): A +5.43 ± 0.91.
+- Training noise, paired by deal: P2' minus P2 is A +1.53 ± 1.11 and T +2.43 ± 1.66. X' minus
+  X is A +0.33 ± 0.97 and B -2.10 ± 0.97.
+
+LBR6 on the three files, then the arena, then (b).
+
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
 watch (step 4 below). The rules are the two pre-registrations in `experiments.md`: "S1a: cheap
