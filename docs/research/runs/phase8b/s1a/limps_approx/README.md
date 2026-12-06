@@ -4,6 +4,7 @@ For Manager Fred, on Kevin's decision of 3 Dec 2026 (full limp support stays off
 major run; find a cheap approximation that captures most of the benefit). $0, this container.
 
 - **The write-up: `../LIMP_APPROX.md`** (Stage 1's results, Kevin's list, the Stage 2 proposal).
+- **Stage 2: `STATUS.md`** (paused 4 Dec 2026: what's done, the files' sha256s, the resume steps).
 - Pre-registration: `docs/research/experiments.md`, "S1a: cheap approximate limp handling,
   pre-registered" (committed before any evaluation run), with the seed amendment and the extra.
 - Seeds: `s1a-limps-approx` in `docs/research/seeds.json`, 1,301,301 to 1,301,400 since the

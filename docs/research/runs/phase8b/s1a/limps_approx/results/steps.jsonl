@@ -52,3 +52,53 @@
 {"step":"x/S180_S64_twin","at":"2026-12-03T21:55:09Z"}
 {"step":"x/M180_S64","at":"2026-12-03T22:00:09Z"}
 {"step":"x/done","at":"2026-12-03T22:13:40Z"}
+{"step":"train-S2-64000000","at":"2026-12-03T23:09:54Z"}
+{"step":"restart-after-container-restart (the fourth; about 23:43Z, S2 to 64M lost 33 min in, no checkpoint yet; S2 starts again from 0, the same seed)","at":"2026-12-03T23:44:36Z"}
+{"step":"train-S2-64000000","at":"2026-12-03T23:44:36Z"}
+{"step":"restart-after-container-restart (the fifth; about 00:20Z, S2 to 64M resumes from the 00:14Z checkpoint)","at":"2026-12-04T00:25:55Z"}
+{"step":"train-S2-64000000","at":"2026-12-04T00:25:55Z"}
+{"step":"restart-after-container-restart (the sixth; between about 00:48 and 01:10Z, before the 00:56Z checkpoint; S2 to 64M resumes again from the 00:14Z checkpoint, about 25 to 30 min lost; checkpoints every 10 minutes from here on, 30 before)","at":"2026-12-04T01:11:29Z"}
+{"step":"train-S2-64000000","at":"2026-12-04T01:11:29Z"}
+{"step":"restart-after-container-restart (the seventh; between about 01:43 and 01:51Z, before the 01:51Z checkpoint; S2 to 64M resumes from the 01:41:38Z checkpoint, under 10 min lost)","at":"2026-12-04T02:11:50Z"}
+{"step":"train-S2-64000000","at":"2026-12-04T02:11:50Z"}
+{"step":"train-S2-120000000","at":"2026-12-04T02:19:16Z"}
+{"step":"train-S2-180000000","at":"2026-12-04T03:27:30Z"}
+{"step":"train-M2-8000000","at":"2026-12-04T04:38:32Z"}
+{"step":"restart-after-container-restart (the eighth; between 04:38 and 04:48Z, about 3 to 13 min after the session went idle; S2 had finished 180M at 04:38; M2 to 8M lost under 10 min, no checkpoint yet, starts again from 0, the same seed)","at":"2026-12-04T06:34:50Z"}
+{"step":"train-M2-8000000","at":"2026-12-04T06:34:50Z"}
+{"step":"restart-after-container-restart (the ninth; between 06:35 and 06:45Z, within 10 min of the session going idle; M2 to 8M lost again before its first checkpoint, starts again from 0)","at":"2026-12-04T08:35:02Z"}
+{"step":"train-M2-8000000","at":"2026-12-04T08:35:02Z"}
+{"step":"paused (Kevin via the manager, 4 Dec 08:35Z: option (a), resume after the usage reset on Tue 8 Dec with the 10-minute watch); drivers stopped, M2 removed (no checkpoint)","at":"2026-12-04T08:35:39Z"}
+{"step":"resumed (Kevin via the manager, 6 Dec 09:53Z: usage up to 95% of the week; all files checked against results/stage2_files.sha256; M2 starts from 0)","at":"2026-12-06T09:54:27Z"}
+{"step":"train-M2-8000000","at":"2026-12-06T09:54:27Z"}
+{"step":"train-M2-16000000","at":"2026-12-06T10:05:30Z"}
+{"step":"train-M2-45000000","at":"2026-12-06T10:18:36Z"}
+{"step":"train-M2-64000000","at":"2026-12-06T11:07:09Z"}
+{"step":"train-M2-120000000","at":"2026-12-06T11:41:12Z"}
+{"step":"train-M2-180000000","at":"2026-12-06T13:23:42Z"}
+{"step":"c2/S2_180_S64","at":"2026-12-06T15:06:52Z"}
+{"step":"c2/M2_180_S64","at":"2026-12-06T15:17:47Z"}
+{"step":"c2/M2_S2","at":"2026-12-06T15:31:40Z"}
+{"step":"c2/M2_S2_twin","at":"2026-12-06T15:45:01Z"}
+{"step":"c2/S2_180_S2_64","at":"2026-12-06T15:52:44Z"}
+{"step":"c2/S2_180_S2_64_twin","at":"2026-12-06T16:00:38Z"}
+{"step":"c2/M2_180_S2_64","at":"2026-12-06T16:06:03Z"}
+{"step":"c2/lbr6_S2_64","at":"2026-12-06T16:20:34Z"}
+{"step":"c2/lbr6_S2_180","at":"2026-12-06T16:28:24Z"}
+{"step":"c2/lbr6_M2_180","at":"2026-12-06T16:35:44Z"}
+{"step":"c2/arena","at":"2026-12-06T16:43:46Z"}
+{"step":"c2/done","at":"2026-12-06T16:44:14Z"}
+{"step":"b2/k5-tables","at":"2026-12-06T16:44:32Z"}
+{"step":"train-M5-8000000","at":"2026-12-06T16:45:11Z"}
+{"step":"train-M5-16000000","at":"2026-12-06T16:56:22Z"}
+{"step":"train-M5-45000000","at":"2026-12-06T17:08:50Z"}
+{"step":"train-M5-64000000","at":"2026-12-06T17:53:19Z"}
+{"step":"train-M5-120000000","at":"2026-12-06T18:22:09Z"}
+{"step":"train-M5-180000000","at":"2026-12-06T19:45:52Z"}
+{"step":"b2/M5_S64","at":"2026-12-06T21:09:49Z"}
+{"step":"b2/M5_S64_rep","at":"2026-12-06T21:24:28Z"}
+{"step":"b2/M180_S64_rep","at":"2026-12-06T21:39:09Z"}
+{"step":"b2/arena","at":"2026-12-06T21:51:39Z"}
+{"step":"b2/audit_M180","at":"2026-12-06T21:51:51Z"}
+{"step":"b2/audit_summary","at":"2026-12-06T21:52:46Z"}
+{"step":"b2/done","at":"2026-12-06T21:52:58Z"}
