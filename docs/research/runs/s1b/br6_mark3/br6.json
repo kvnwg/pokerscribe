@@ -1,0 +1,18 @@
+{
+ "format": "s1b-br6/1",
+ "about": "BR6 on R0's purification (docs/research/runs/s1b/br6_mark3/README.md): Mark 3 and Mark 3 purified, the same BR6 training and valuation against each, run and repeat. Read by tools/s1b_br6/job.py; never changed once launched (the job refuses another config on the same run).",
+ "base": {"file": "strategy-1024000000.bps", "bytes": 5881958696, "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"},
+ "purified": {"file": "purified-strategy-1024000000.bps", "how": "purify", "sha256": "a78da7122c6facc0ebec2ffe7f93e418c0b4383a64947c189c3cfb4e6296b3f3"},
+ "br6": {
+  "iterations": [1380000000, 596000000, 761000000, 1446000000, 1411000000, 1378000000],
+  "hands": 1000000,
+  "threads": null,
+  "runs": [
+   {"name": "run", "train_seed": 1302651, "value_seed": 1302652},
+   {"name": "repeat", "train_seed": 1302661, "value_seed": 1302662}
+  ]
+ },
+ "seed_range": [1302651, 1302680],
+ "memory": {"meminfo": "/proc/meminfo", "need_gb": 26.0},
+ "part1": {"bb_per_100": 6.0851, "se": 0.4932, "iterations": [2759468933, 1191705386, 1522989206, 2892554901, 2822216739, 2755850961], "seconds_a_seat": 600, "source": "docs/research/runs/phase8/results/gate1/gate-g3-1024M-t1-seat*.json"}
+}

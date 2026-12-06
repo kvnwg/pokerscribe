@@ -373,9 +373,42 @@ def test_the_comparison_with_a_strategy_is_the_same_on_two_processes(tools):
     assert one[0]["agent"]["decisions"] == two[0]["agent"]["decisions"] > 0
 
 
+def test_workers_with_the_searcher_start_fresh(tools):
+    # A forked worker waits forever at search6's first search (its Rust thread pool isn't
+    # copied by a fork), so its workers are spawned and load the strategies themselves.
+    _, compare = tools
+    context, preload = compare._worker_context(["search6:/x/six.bps?map=1", "blueprint:/x/six.bps"])
+    assert context.get_start_method() == "spawn" and not preload
+    # The table preflop search too: its flop starts are valued on a Rust thread pool.
+    context, preload = compare._worker_context(["pfsearch:/x/six.bps?map=1", "blueprint:/x/six.bps"])
+    assert context.get_start_method() == "spawn" and not preload
+    context, preload = compare._worker_context(["blueprint:/x/six.bps"])
+    assert context.get_start_method() == "fork" and preload
+    assert compare._worker_context([]) == (None, False)
+
+
+def test_spawned_workers_give_the_same_comparison(tools, monkeypatch):
+    # The searcher's path: workers that start fresh, each loading the strategy itself, give
+    # the comparison hand for hand as one process does.
+    import multiprocessing
+
+    sim, compare = tools
+    monkeypatch.syspath_prepend(TOOLS)  # a spawned worker imports compare by name
+    monkeypatch.setattr(compare, "_worker_context", lambda agents: (multiprocessing.get_context("spawn"), False))
+    agent = {"agent": "lbr-random"}
+    one = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=1)
+    two = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=2)
+    assert one[2] == two[2] and one[3] == two[3] and one[4]["resampled"] == two[4]["resampled"]
+    assert one[0]["agent"]["decisions"] == two[0]["agent"]["decisions"] > 0
+
+
 def test_a_variant_on_the_command_line(tools):
     sim, _ = tools
     assert sim.parse_variant('{"bet_size": 0.5}') == {"bet_size": 0.5}
     assert sim.parse_variant("blueprint:/x/six.bps") == {"agent": "blueprint:/x/six.bps"}
     assert sim.parse_variant("lbr-call") == {"agent": "lbr-call"}
+    r0 = "search6:/x/six.bps?read=never-all-in&iters=40/30/100"
+    assert sim.parse_variant(r0) == {"agent": r0}
+    a = "pfsearch:/x/six.bps?tables=/t/k10&read=never-all-in+near-all-in&map=1"
+    assert sim.parse_variant(a) == {"agent": a}
     assert sim.agent_name({"bet_size": 0.5}) is None and sim.agent_name(None) is None

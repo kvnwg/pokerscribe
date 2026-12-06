@@ -61,6 +61,7 @@ at about 2,900,000 hands a second here).
 | `--lineup I,J,...` | The agent (0 for the first) at each place of the table, for any other mix. | |
 | `--deals N` | Deals. With duplicate play each is played once per rotation of the lineup. | 10000 |
 | `--seed N` | The match seed. | 1 |
+| `--first-deal K` | Play deals K to K + `--deals` - 1 of the seed's match: a shard of a longer match (see Rows). | 0 |
 | `--plain` | No duplicate play: each deal once, the lineup moving one seat a deal. | duplicate |
 | `--no-equity` | Score the real chips when players are all in before the river. | equity |
 | `--max-runouts N` | Average the all-in equity over at most N boards. | 10000 |
@@ -502,6 +503,13 @@ little-endian f64, row by row. `arena --rows`, `blueprint table-match --rows` an
 `six_max_lab` example save them; `tools/variance.py` reads them (every estimator's SE, the
 checks; `docs/research/runs/variance/README.md`).
 
+A long match can be played in shards (`MatchConfig::first_deal`, `--first-deal K` in `arena`,
+`blueprint table-match` and `search table-match`): deals K to K + N - 1 of the same seed, each
+the hand the whole match plays there. The shards' rows put end to end are the whole match's,
+row for row (`tests/shards.rs`), and a rows header's config says where its shard starts.
+`tools/shards.py arena` checks that the shards hold every deal once and recomputes the report's
+figures from their rows (the same block-by-block sums, so they agree to the last bits).
+
 ## Latency
 
 The harness that measures decision speed (`docs/research/README.md`, "Decision speed";
@@ -526,12 +534,14 @@ $0 (2 Dec 2026); nothing in it has run on the reference machine yet (that needs 
   slowest decisions of a timing run as the `hard` set.
 - `latency::run_set` and `summarize`: the clock covers only the decision, from the complete
   state handed over to the action back; loading the agent is timed apart as initialization.
-  The report gives, overall and by set, street and pot type (two-player or multiway): sample
+  The report gives, overall and by set, street, pot type (two-player or multiway) and street
+  and pot type together (`street:flop/pot:multiway`, a search agent's budgets being set so): sample
   size, median, p95, p99 and maximum (nearest rank), deadline violations, fallbacks by cause,
   CPU utilization (process CPU time over wall time times `--threads`), page faults; resident
   memory after initialization and at the end, peak resident memory; and under a cgroup its
   memory events (`oom`, `oom_kill`, `max`, `high`) and reclaim counters (`pgscan`, `pgsteal`,
-  `pgmajfault`, `workingset_refault*`) between the start and the end, v2 or v1.
+  `pgmajfault`, `workingset_refault*`) between the start and the end, v2 or v1. `--ms-out`
+  saves every decision's time, source, CPU seconds, street and players in the hand.
 
 ```bash
 cargo build --release -p arena --bin latency
@@ -551,7 +561,11 @@ cargo build --release -p arena --bin latency
 
 The search agent and the blueprint use the same commands through `search latency record|run|hardest
 --strategy FILE` (agents `search` and `blueprint`; `--threads` sets the search's threads, 16 by
-default; the search settings as for `search match`). The load conditions D, C50, C100, CA,
+default; the search settings as for `search match`). Six-max: table strategy files through
+`blueprint latency` (`blueprint:FILE[?read=R]`), and Mark 4's searcher through `search
+table-latency` (`search6:FILE?OPTIONS` as well, `--clock-ms` its clock guard in `run`), whose
+`run` report adds the searcher's counts (solves, fallbacks by cause) under `seats`
+(`latency::cli::main_with`). The load conditions D, C50, C100, CA,
 M125, M105 and C50+M105 are set by `tools/latency/condition.sh`, which runs a command in a
 cgroup with the condition's cores, memory limit and `stress-ng` load (root and cgroup v2, as on
 the cloud machine; `--dry-run` prints the plan anywhere).

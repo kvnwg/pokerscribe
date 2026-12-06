@@ -1,0 +1,8 @@
+mixed     fold replayed 6:  +2.97 ± 2.22 bb/100 | A (limp before us, 22.4%):  -0.01 ± 0.72 | B:  +2.98 ± 2.11 | 1107/20004 differ, 47s
+stations  fold replayed 6:  +3.93 ± 2.80 bb/100 | A (limp before us, 56.5%):  -0.28 ± 1.73 | B:  +4.20 ± 2.24 | 1731/20004 differ, 63s
+nits      fold replayed 6:  +0.52 ± 0.94 bb/100 | A (limp before us,  6.7%):  +0.35 ± 0.18 | B:  +0.17 ± 0.92 | 902/20004 differ, 16s
+tags      fold replayed 6:  +3.80 ± 1.53 bb/100 | A (limp before us,  6.4%):  +0.18 ± 0.30 | B:  +3.62 ± 1.50 | 1014/20004 differ, 26s
+lags      fold replayed 6:  +4.84 ± 2.14 bb/100 | A (limp before us, 12.0%):  -0.18 ± 0.65 | B:  +5.02 ± 2.03 | 1046/20004 differ, 43s
+maniacs   fold replayed 6:  +7.39 ± 2.87 bb/100 | A (limp before us, 18.5%):  +2.70 ± 1.21 | B:  +4.69 ± 2.60 | 1022/20004 differ, 70s
+fish247   fold replayed 6:  +2.92 ± 1.48 bb/100 | A (limp before us, 49.6%):  +0.72 ± 0.57 | B:  +2.20 ± 1.36 | 1510/20004 differ, 33s
+POOLED    fold replayed 6:  +3.77 ± 0.80 | A  +0.50 ± 0.35 | B  +3.27 ± 0.72

@@ -1374,250 +1374,12 @@ fn on_off(a: &Args, name: &str, default: bool) -> Result<bool, String> {
     }
 }
 
-/// `table-match`: table strategy files against each other in the arena, as Phase 8's gate
-/// plays them: duplicate (every deal once in each rotation of the lineup), all-in equity, and
-/// AIVAT beside the main figure (`--aivat off` leaves it out), each file seated with
-/// `blueprint::seat`. `--strategies` lists the agents, files of one table game; the same file
-/// twice plays it against itself (it is loaded once, and every seat shares a file). `--lineup`
-/// is the agent at each place, by default the second at one place and the first at the others,
-/// so the second's result is the one to read. A file written `FILE?read=RULES` plays with
-/// those read rules (`blueprint::ReadRules`, ROADMAP 4.1 item 2; loaded apart from the same file
-/// without them). One JSON line: the arena's report, the time the files took to load, and the
-/// peak memory.
-fn table_match(a: &Args) -> Result<(), String> {
-    let list = a.need("strategies")?;
-    let names: Vec<&str> = list.split(',').filter(|s| !s.is_empty()).collect();
-    let mut paths: Vec<PathBuf> = Vec::new();
-    let mut rules: Vec<blueprint::ReadRules> = Vec::new();
-    for name in &names {
-        let (path, r) =
-            blueprint::ReadRules::split(name).map_err(|e| format!("--strategies: {e}"))?;
-        paths.push(PathBuf::from(path));
-        rules.push(r);
-    }
-    if paths.len() < 2 {
-        return Err(
-            "--strategies: two files or more (the same file twice plays it against itself)".into(),
-        );
-    }
-    let tables = a.get("tables").map(PathBuf::from);
-    let deals: u64 = a.num("deals", 10_000)?;
-    let seed: u64 = a.num("seed", 1)?;
-    let load = load_option(a)?;
-    let started = Instant::now();
-    type Loaded = (
-        PathBuf,
-        blueprint::ReadRules,
-        Arc<blueprint::TableBlueprint<Arc<Buckets>>>,
-        TableSpec,
-    );
-    let mut loaded: Vec<Loaded> = Vec::new();
-    let mut agents = Vec::new();
-    for (i, (path, rule)) in paths.iter().zip(&rules).enumerate() {
-        let k = match loaded.iter().position(|(p, r, _, _)| p == path && r == rule) {
-            Some(k) => k,
-            None => {
-                let spec = blueprint::TableBlueprint::spec_of(path)
-                    .map_err(|e| format!("{}: {e}", path.display()))?
-                    .ok_or_else(|| format!("{}: not a table strategy file", path.display()))?;
-                // The match has no rake.
-                blueprint::check_rake(
-                    &blueprint::rake_chips(&spec.rake)?,
-                    &nlhe::Rake::NONE,
-                    any_rake(a)?,
-                )
-                .map_err(|e| format!("{}: {e} (--any-rake 1)", path.display()))?;
-                // Nor an ante.
-                blueprint::check_ante(spec.ante, 0, any_ante(a)?)
-                    .map_err(|e| format!("{}: {e} (--any-ante 1)", path.display()))?;
-                let bp = blueprint::TableBlueprint::open(path, tables.as_deref(), load)
-                    .map_err(|e| format!("{}: {e}", path.display()))?
-                    .with_read_rules(*rule);
-                loaded.push((path.clone(), *rule, Arc::new(bp), spec));
-                loaded.len() - 1
-            }
-        };
-        let mut file = path.file_name().map_or_else(
-            || path.display().to_string(),
-            |n| n.to_string_lossy().into(),
-        );
-        if *rule != blueprint::ReadRules::default() {
-            file = format!("{file}?read={}", rule.name());
-        }
-        agents.push(blueprint::seat::answering_agent(
-            &format!("{i}:{file}"),
-            Arc::clone(&loaded[k].2),
-        ));
-    }
-    let first = loaded[0].3.clone();
-    for (path, _, _, spec) in &loaded[1..] {
-        if (spec.players, spec.stack_bb) != (first.players, first.stack_bb) {
-            return Err(format!(
-                "{}: {} players at {} bb, the first file {} at {} bb",
-                path.display(),
-                spec.players,
-                spec.stack_bb,
-                first.players,
-                first.stack_bb
-            ));
-        }
-    }
-    let load_seconds = started.elapsed().as_secs_f64();
-    let lineup: Vec<usize> = match a.get("lineup") {
-        Some(l) => l
-            .split(',')
-            .map(|x| x.parse().map_err(|_| format!("--lineup: {l:?}")))
-            .collect::<Result<_, _>>()?,
-        None => arena::MatchConfig::one_against_the_rest(first.players, 1, 1).lineup,
-    };
-    if lineup.len() != first.players {
-        return Err(format!(
-            "--lineup: {} places, the files are for {} players",
-            lineup.len(),
-            first.players
-        ));
-    }
-    if let Some(&i) = lineup.iter().find(|&&i| i >= agents.len()) {
-        return Err(format!(
-            "--lineup: agent {i}, but {} are given",
-            agents.len()
-        ));
-    }
-    let mut config = arena::MatchConfig::new(&lineup, deals, seed);
-    config.stack = first
-        .stack_bb
-        .checked_mul(config.big_blind)
-        .ok_or("the files' stack is too large")?;
-    config.threads = a.num("threads", 0)?;
-    config.shared_randomness = on_off(a, "shared-randomness", false)?;
-    if on_off(a, "aivat", true)? {
-        config.aivat = Some(arena::Aivat::default());
-    }
-    // --rows: every hand of the agent at the first place of the lineup (the one being
-    // measured), for tools/variance.py. The report is the same either way.
-    let report = match a.get("rows") {
-        None => arena::run_match(&config, &agents).map_err(|e| e.to_string())?,
-        Some(rows_path) => {
-            let (report, rows) =
-                arena::run_match_rows(&config, &agents, lineup[0]).map_err(|e| e.to_string())?;
-            let header = json!({
-                "agent": lineup[0],
-                "agents": names,
-                "config": config,
-            });
-            arena::save_rows(Path::new(rows_path), header, &rows)
-                .map_err(|e| format!("{rows_path}: {e}"))?;
-            report
-        }
-    };
-    if let Some(out) = a.get("out") {
-        report
-            .save(Path::new(out))
-            .map_err(|e| format!("{out}: {e}"))?;
-    }
-    let mut line = json!({
-        "command": "table-match",
-        "strategies": names,
-        "lineup": lineup,
-        "deals": deals,
-        "seed": seed,
-        "load_seconds": load_seconds,
-        "seconds": started.elapsed().as_secs_f64(),
-        "peak_resident_bytes": peak_resident_bytes(),
-        "report": report,
-    });
-    // Each file and rule set opened (one entry however many seats play it): the decisions it
-    // answered and the share of them off the abstract tree (safeguard 2's free checks report
-    // it). AIVAT's questions to the agents count too, so read it as a share.
-    line["off_tree"] = json!(loaded
-        .iter()
-        .map(|(path, rule, bp, _)| json!({
-            "file": path.file_name().map(|n| n.to_string_lossy().to_string()),
-            "read": (*rule != blueprint::ReadRules::default()).then(|| rule.name()),
-            "decisions": bp.decisions(),
-            "off_tree_share": bp.off_tree_share(),
-        }))
-        .collect::<Vec<_>>());
-    if load.is_map() {
-        // Mapped files: say so, with the memory now split into private and mapped pages.
-        line["load"] = json!(load.name());
-        line["resident_now"] = json!(blueprint::resident_split());
-    }
-    append(a.get("log"), &line)
-}
-
 /// `latency record|run|hardest`: the latency harness (`arena::latency::cli`; the arena's
 /// README, "Latency") with table strategy files as agents, for the decision speed every major
 /// engine version reports (ROADMAP 2.12: reported, never a gate). An agent named
-/// `blueprint:FILE[?read=RULES]` is the file seated as the arena seats it
-/// (`blueprint::seat::answering_agent`), with its play-time read rules
-/// (`blueprint::ReadRules`); `--tables DIR` gives its bucket tables (default: the file's own)
-/// and `--map off` reads it into memory instead of mapping it (mapped by default, as Mark 3
-/// is played). Each file and rule set is opened once, however many seats name it, and its
-/// opening is timed as the agent's initialization, off the decision clock. Every other name
-/// is one of the arena's bots or the harness's test bots. The harness plays without a rake
-/// or an ante, so a file trained with either is refused.
+/// `blueprint:FILE[?read=RULES]` is that file, as `blueprint::latency` opens it.
 fn latency(args: &[String]) -> Result<(), String> {
-    type Opened = Arc<blueprint::TableBlueprint<Arc<Buckets>>>;
-    let Some(cmd) = args.first() else {
-        return Err(
-            "latency record|run|hardest --option value ... (the arena's README, \
-                    \"Latency\")"
-                .into(),
-        );
-    };
-    let opts = arena::latency::cli::parse(&args[1..])?;
-    let tables = opts.get("tables").map(PathBuf::from);
-    let load = match opts.get("map").map(String::as_str) {
-        None | Some("on") => blueprint::Load::Map,
-        Some("off") => blueprint::Load::Read,
-        Some(other) => return Err(format!("--map: on or off, not {other:?}")),
-    };
-    let opened: std::cell::RefCell<Vec<(PathBuf, blueprint::ReadRules, Opened)>> =
-        std::cell::RefCell::new(Vec::new());
-    let resolve = |name: &str| -> Result<(arena::Agent, f64), String> {
-        let Some(rest) = name.strip_prefix("blueprint:") else {
-            return arena::bots::builtin(name)
-                .or_else(|| arena::latency::testbots::by_name(name))
-                .map(|a| (a, 0.0))
-                .ok_or_else(|| format!("unknown agent {name:?}"));
-        };
-        let t0 = Instant::now();
-        let (path, rules) =
-            blueprint::ReadRules::split(rest).map_err(|e| format!("{name}: {e}"))?;
-        let path = PathBuf::from(path);
-        let known = opened
-            .borrow()
-            .iter()
-            .find(|(p, r, _)| *p == path && *r == rules)
-            .map(|(_, _, b)| Arc::clone(b));
-        let bp = match known {
-            Some(b) => b,
-            None => {
-                let spec = blueprint::TableBlueprint::spec_of(&path)
-                    .map_err(|e| format!("{}: {e}", path.display()))?
-                    .ok_or_else(|| format!("{}: not a table strategy file", path.display()))?;
-                blueprint::check_rake(
-                    &blueprint::rake_chips(&spec.rake)?,
-                    &nlhe::Rake::NONE,
-                    false,
-                )
-                .map_err(|e| format!("{}: {e}", path.display()))?;
-                blueprint::check_ante(spec.ante, 0, false)
-                    .map_err(|e| format!("{}: {e}", path.display()))?;
-                let b: Opened = Arc::new(
-                    blueprint::TableBlueprint::open(&path, tables.as_deref(), load)
-                        .map_err(|e| format!("{}: {e}", path.display()))?
-                        .with_read_rules(rules),
-                );
-                opened.borrow_mut().push((path, rules, Arc::clone(&b)));
-                b
-            }
-        };
-        let agent = blueprint::seat::answering_agent(name, bp);
-        Ok((agent, t0.elapsed().as_secs_f64() * 1000.0))
-    };
-    arena::latency::cli::main(cmd, &opts, &resolve)
+    blueprint::latency::command(args, &blueprint::latency::files_only)
 }
 
 fn main() -> ExitCode {
@@ -1635,6 +1397,11 @@ fn main() -> ExitCode {
     let result = match args.first().map(|s| s.as_str()) {
         Some("info") if args.len() == 2 => info(Path::new(&args[1])),
         Some("latency") => latency(&args[1..]),
+        // `table-match` is the library's (`blueprint::table_match`, which the search crate's
+        // `search table-match` shares).
+        Some("table-match") => {
+            blueprint::table_match::command(&args[1..], &blueprint::table_match::files_only)
+        }
         Some(cmd) => Args::parse(&args[1..]).and_then(|a| match cmd {
             "train" => train(&a),
             "lbr" => lbr_command(&a),
@@ -1646,7 +1413,6 @@ fn main() -> ExitCode {
             "export" => export(&a),
             "respond" => respond(&a),
             "respond-value" => respond_value(&a),
-            "table-match" => table_match(&a),
             "post-process" => post_process(&a),
             _ => Err(format!("unknown command {cmd:?}")),
         }),

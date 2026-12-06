@@ -791,6 +791,32 @@ def test_artifacts_lists_and_downloads(tmp_path):
     assert not [n for n in os.listdir(dest) if n.endswith(".part")]
 
 
+def test_artifacts_download_skips_other_jsonl_files_already_there(tmp_path):
+    """Only stages.jsonl is fetched again whatever its size. Another .jsonl artifact (a job's
+    results, 712 files on S1b's menu run) is skipped when it is there at the same size, and
+    fetched again when its size differs. Each fetch starts gcloud once, so re-fetching every
+    .jsonl made a second download of a large run crawl (4 Dec 2026)."""
+    ctx, _fake, out = make_ctx(tmp_path)
+    ctx.store.put_bytes("artifacts/stages.jsonl", b'{"iterations": 1}\n')
+    ctx.store.put_bytes("artifacts/s1b-menu-part-t2-001.jsonl", b'{"spot": 1}\n')
+    ctx.store.put_bytes("artifacts/s1b-menu-part-t2-002.jsonl", b'{"spot": 2}\n')
+    ctx.store.put_bytes("artifacts/s1b-menu-summary.json", b"{}")
+    dest = tmp_path / "got"
+    assert control.artifacts(ctx, download=str(dest)) == 0
+    assert "downloaded 4" in out[-1]
+    fetched = []
+    get_file = ctx.store.get_file
+    ctx.store.get_file = lambda name, path: (fetched.append(name), get_file(name, path))[1]
+    assert control.artifacts(ctx, download=str(dest)) == 0
+    assert fetched == ["artifacts/stages.jsonl"]
+    assert "downloaded 1" in out[-1] and "(3 were there already)" in out[-1]
+    ctx.store.put_bytes("artifacts/s1b-menu-part-t2-002.jsonl", b'{"spot": 2, "more": 1}\n')
+    fetched.clear()
+    assert control.artifacts(ctx, download=str(dest)) == 0
+    assert sorted(fetched) == ["artifacts/s1b-menu-part-t2-002.jsonl", "artifacts/stages.jsonl"]
+    assert "more" in (dest / "s1b-menu-part-t2-002.jsonl").read_text()
+
+
 # --- whole simulated runs ------------------------------------------------------------------------
 
 def simulation(tmp_path, iterations=400):

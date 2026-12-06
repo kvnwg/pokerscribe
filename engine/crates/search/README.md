@@ -690,7 +690,15 @@ preflop search (Pluribus's rule allows up to four players) is deferred
   searcher's earlier decisions fixed as in the heads-up agent. After the flop the blueprint
   plays, reading the real line as always.
 - **By name**: `pfsearch:<file>` in the Python bindings (`TablePreflop::open`, which needs
-  `<file>.pfleaf`).
+  `<file>.pfleaf`), and the same name in `search lbr6` (`table_preflop::lbr6_searcher`), its options read
+  as the bindings read them (`?tables=DIR&read=RULES&map=1`, `table_preflop::split_name`),
+  the command's `--tables` and `--load` for those not given. The default settings either
+  way.
+- **Counts** (`TablePreflop::take_counts`, `table_preflop::report`): its decisions before
+  the flop, those after another seat's action off the menu, those in a pot of two (the
+  rest are in pots of three or more, which the blueprint plays), those played from a solve
+  or by the blueprint, and the solves run. `search lbr6` adds them to its report as
+  `pfsearch`, under the name as given.
 
 ### The multiway solver (`multi/`, Phase 8b)
 
@@ -865,8 +873,9 @@ stops comes first, checked between batches while the threads wait
 
 ### Mark 4's agent, `search6` (Phase 8b, `six.rs`)
 
-`Search6` is Mark 4 (the plan's build S4) on Mark 3, a `TableBlueprint`. This first piece,
-S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway solver.
+`Search6` is Mark 4 (the plan's builds S4 and S4b) on Mark 3, a `TableBlueprint`. S4a searches
+pots of two only (the plan's variant V1, the gate's setting until C1 sets the multiway budgets);
+S4b adds the multiway solver in pots of three or more, a setting (`Multiway::Search`).
 
 - **Before the flop** Mark 3 plays, with its mapping of off-menu raises and limps (the plan's
   1.1).
@@ -875,12 +884,17 @@ S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway sol
   it (`SixSettings::gate`: both players choosing at the flop's leaves, the average played, 400,
   300 and 1,000 iterations, prune 0.001, f32), on the table's pot as S2 solves it
   (`solve_street_with` with Mark 3's menus and the leaf tables of its two-player turn starts).
-  In a pot of three or more Mark 3 plays (`Multiway::Blueprint`).
+  In a pot of three or more Mark 3 plays (`Multiway::Blueprint`), or the multiway solver
+  searches it (`Multiway::Search`, below).
 - **Ranges** (1.3 and 1.5, `Search6::round_ranges`): every seat's 1,326 weights at each
   round's start, through `table::TableRanges::update`. Every action is read by Mark 3 (exactly
   on its menu, an off-menu one by its mapping averaged over the draw) before the flop and in
   the rounds Mark 3 plays, and so is the opponent's in a pot of two. The searcher's own actions
   in a pot of two are read by the solve it played them from, so its hand stays in its range.
+  In a searched multiway round every seat's actions are read by the searcher's last solve
+  there (Pluribus's rule, 1.5): the others' by its average, the searcher's own by what it
+  played, as far as the solve's tree goes (past the flop's leaves, and from a decision Mark 3
+  played, Mark 3 reads them).
 - **Re-solving**, as Phase 7's agent: one solve a round, reused while every action is in its
   tree; an off-tree action is added where it was made and the round solved again from its
   start, the searcher's earlier decisions frozen to the strategy it played them with.
@@ -911,9 +925,143 @@ S4a, searches pots of two only: the plan's variant V1. S4b adds the multiway sol
 
   One solve a decision at most: a round's solves and fallbacks are cached. `take_counts`
   gives the decisions, those searched, those played from a solve the cap or the clock cut,
-  the fallbacks, the hands pruned from a solve, the failed solves, and the heaviest
-  decision's work. `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
-  come from C1's calibration (P3a). The multiway solver's limit comes with S4b.
+  the fallbacks, the hands pruned from a solve, the failed solves, the heaviest
+  decision's work, and the solves run (`solves`, re-solves and solves a bound stopped
+  included, each counted where it runs, whatever asked for it: a decision, a range query
+  such as LBR6's, a plan). A round is solved once for the searcher in its seat, whatever its
+  hand, and the solve reused at each of its decisions in the round. LBR6's questions still
+  run solves of their own: on the lab R0 with candidate (b)'s settings, at `wide-t`, about 21
+  a deal (six hands) against 38 decisions (3 Dec 2026). `Limit::default()` bounds nothing (S4a's agent, bit for bit); the caps
+  come from C1's calibration (P3a). The multiway solves have their own caps and minimum
+  (`MultiSix`, below) under the same clock.
+- **Multiway search** (S4b; the plan's 1.2, 1.4, 1.6 and 1.7; `Multiway::Search(MultiSix)`).
+  A round with three or more players at its start is solved from its start by `multi`'s
+  batched Linear MCCFR, with the depth rule of 1.2 (the flop to the turn's card or right after
+  the second raise, its leaves played out by Mark 3's rollouts; a turn of three or four to the
+  end of the hand; a turn of five or six to the river's card; the river to the end), the
+  widest rung of the ladder with at most 2,000 decision points (chosen at the round's first
+  solve on the tree without off-tree actions, and kept by its re-solves), the searcher's exact
+  hand in the round and Mark 3's buckets after it, and hands under 0.1% of a range's largest
+  weight never dealt. Re-solving is Phase 7's (an off-tree action added where it was made, the
+  searcher's decisions frozen to what it played). Each solve runs its street's iterations
+  with a seed made from its public state, so a match repeats on any number of threads; under
+  a work cap or the clock, one that stops under its minimum (4,096) leaves the round to Mark
+  3. Mark 3 also plays a decision past the flop's second raise (beyond the round's leaves),
+  and a hand the solve never dealt to the decision (its information set unmet: few
+  iterations for a wide range). The rollouts don't count as Mark 3's decisions
+  (`TableBlueprint::action_probs_uncounted`). `MultiSix::plan()`:
+
+  | Field | The plan's | Here |
+  | --- | --- | --- |
+  | `iterations` (flop, turn, river) | P2's budgets, set in C1 | 262,144 each (P3a's uncapped budget), a placeholder |
+  | `play` | `Average` (1.7) | `Final` is V2, reported (3.3) |
+  | `turn_leaf` | off: turns of three or four to the end of the hand | on is trade-off T5 (to Kevin): to the river's card |
+  | `work` (flop, turn, river) | P3a's caps, set in C1 | none |
+  | `min_iterations` | 4,096 | 4,096 |
+  | `batch`, `threads`, `prune` | 64, 16 in the bench, 0.001 | 64, 1, 0.001 (the answer is the same on any threads) |
+
+  `take_counts` adds the decisions played from a multiway solve (`multiway`, among those
+  searched), those whose information set the solve never met (`unmet`) and those past the
+  flop's leaves (`past_leaf`). Not built yet: multiway records for the timing report (S7).
+
+### Mark 4 by name (Phase 8b, S5, `seat6.rs`)
+
+`search6:FILE[?OPTIONS]` names the searcher on the table strategy file FILE, wherever an agent
+is named: `search table-match` (beside table strategy files), `search lbr6` (`--against`,
+`--play`), `search table-latency` (the latency harness), the Python bindings (`run_match`, `Strategy`) and so `tools/compare.py` and
+`tools/simulate.py`. The options come in any order, each at most once, joined by `&` (never a
+comma, which separates the agents of a list):
+
+| Option | What it sets | Default |
+| --- | --- | --- |
+| `tables=DIR` | the file's bucket tables | the command's `--tables`, else the folder the file names |
+| `leaf=FILE` | the leaf tables of its two-player turn starts (16 lanes: both choose) | `FILE.leaf` (must be there) |
+| `read=RULES` | Mark 3's read rules (`blueprint::ReadRules`); R0 is `read=never-all-in` | none |
+| `map=1` or `0` | map the strategy file and the leaf tables, or read them | the command's `--map`, else read |
+| `iters=F/T/R` | the iteration caps of a flop, a turn and a river solve | the gate's, 400/300/1000 |
+| `work=F/T/R` | the limit's work caps by street, each a number or `none` | none |
+| `min=N` | the limit's minimum iterations | 32 |
+| `leaf-choice=both` or `opponent` | who picks a continuation at the flop's leaves of a pot of two: both players (as Pluribus; 16-lane tables) or the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold those 7 bit for bit) | `both`, the gate's |
+| `leaf-values=f32` or `f16` | how the leaf tables hold their values: as the file holds them, or rounded to 16-bit floats when read (half the memory) | `f32`, the gate's |
+| `multi=off`, `average` or `final` | pots of three or more: Mark 3 (V1), or the multiway search playing its average (the plan's) or its final iteration (V2) | `off` |
+| `miters=F/T/R` | the multiway solves' iterations by street | 262,144 each (a placeholder until C1) |
+| `mwork=F/T/R` | their work caps, each a number or `none` | none |
+| `mmin=N` | the fewest iterations a capped multiway solve must reach | 4,096 |
+| `mturn=end` or `river` | where a turn of three or four ends (`river`: trade-off T5) | `end` |
+| `mthreads=N` | threads a multiway solve (the same answer on any number) | 1 |
+| `preflop=off` or `two` | before the flop: Mark 3, or the table's preflop search of pots of two (`Search6::with_preflop`, `TablePreflopSettings::default()`, as `pfsearch:` plays; S1b's S_pf). Needs `FILE.pfleaf` (`search leaf --start flop`) | `off` |
+
+The `m` options need `multi=average` or `multi=final`. Every other setting is
+`SixSettings::gate`'s; the clock guard isn't offered (a match must repeat). Reports name it
+`search6:` and the file's name, with the options that change the play (`read`, `iters`, `work`,
+`min`, `leaf-choice`, `leaf-values`, `multi`, `miters`, `mwork`, `mmin`, `mturn`, `preflop`) in
+that order, no directories.
+
+With `preflop=two` (`runs/s1b/b_lab/PREREG_PF.md`) every decision before the flop is the table
+preflop search's (`table_preflop.rs`, above), bit for bit: Mark 3 except in a pot of two after
+another seat's action off the menu by more than a big blind. From the flop on it is the
+searcher, except that its own preflop actions are read by what it played (a decision the
+search played by the solve's strategy, Mark 3's for a hand the solve left out), so its flop
+search starts from the range it has; everyone else's are read by Mark 3, as without the option.
+At a seat whose preflop decisions the search never played it is the searcher without the
+option, bit for bit (`tests/six_preflop.rs`). Seated among copies of its own file (the arena's
+R at the other seats) it never searches before the flop: every action there is on the menu. Its
+counts are added to the searcher's, flat, so `tools/shards.py` adds them: `preflop_decisions`,
+`preflop_off_menu`, `preflop_two`, `preflop_searched`, `preflop_fallback`, `preflop_solves`
+(`PreflopCounts`); without the option the report has none of them. `search lbr6` also keeps the
+preflop search's solve records and adds their times to its report, `preflop_solve_ms` (a list in
+ms, clock times; `tools/shards.py` joins the shards' lists): S_pf's speed before the flop, which
+`table-latency`'s sets, recorded by blueprints on the menu, never reach. In `search table-match` it is
+seated with `play::strategy_agent` (it reports what it drew from, so AIVAT corrects its own
+choices), one agent for every place its name has, and the line's `other_seats` gives its counts
+(`take_counts`) with Mark 3's decisions and off-tree share. After `search lbr6`, each
+`search6:` opponent's counts are added to the `--out` report under `search6` (printed to
+stderr without one). `blueprint table-match` and `lbr6` are the same commands without it
+(`blueprint::table_match`, `lbr6::cli`).
+
+`search table-latency record|run|hardest` is `blueprint latency` (`blueprint::latency`; the
+arena's README, "Latency") where an agent may also be a `search6:` name
+(`seat6::latency_seat`), timing Mark 4 one decision at a time on a recorded set of six-max
+decisions:
+
+- `--threads T` (1 by default): its solves' threads (a pot of two's turn solves and the
+  multiway solves; a name's own `mthreads=` is refused) and the size of rayon's pool, which a
+  pot of two's flop solves use;
+- `--clock-ms N`: its clock guard at N ms in `run` (off by default; refused in `record`,
+  whose set must repeat);
+- `run`'s report gives its counts under `seats` (by its name for reports, with the threads
+  and the clock), beside the harness's times by street and pot type and its fallbacks by
+  cause.
+
+```bash
+search table-latency record --agents 'blueprint:F?read=never-all-in,...' --deals 100 --seed 1 --out set.json
+search table-latency run --agent 'search6:F?read=never-all-in&multi=average' \
+    --fallback 'blueprint:F?read=never-all-in' --sets set.json --threads 1 --out report.json --ms-out ms.json
+```
+
+On the k10 six-max lab file of the S1a screen (4 cores here): its leaf tables at 20,000 deals a
+leaf took 5.5 minutes (295 MB); R0's searcher at one seat and R0 at five, at the gate's
+iterations, played 60 hands (10 deals, one block of the arena, so on one thread) in 45 s, 23
+of its 88 decisions searched, none cut, every decision corrected by AIVAT (2.1 GB at the peak).
+
+### The census (`census.rs`; ROADMAP 4.2 and 4.5, (b)'s cost)
+
+`search census --strategy FILE[?read=RULES] --deals 20000 --seed 1 --threads 0 --tables DIR
+--map on|off --out FILE` plays one table strategy file in every seat at blueprint speed. It
+counts every finished hand:
+- `Census` (above): the shares of hands whose flop, turn and river were dealt and played, by
+  players in, and f and m of the cost model;
+- `Decisions`: the decisions by round and by the players in at the round's start, which is how
+  a searcher solves a round.
+
+The counts come from `CensusScorer`, which records each hand and scores it as all-in equity, so
+the match is the arena's own (`tests/census.rs` checks the report is unchanged). The line gives
+each count a hand and a seat-hand, the postflop and multiway decisions a hand, the speed, the
+peak memory and the file's off-tree share.
+
+On the lab R0 (k10, 2 threads, `docs/research/runs/s1b/b_lab/census/lab_r0.json`), 200,000
+deals ran in 4.1 s at 0.79 GB: f 0.166, m 0.118, 0.234 multiway decisions a hand after the
+flop. Mark 3's census is a brief for Kevin's Mac (`docs/research/runs/s1b/b_lab/CENSUS_MAC.md`).
 
 ## Settings
 
@@ -1051,7 +1199,12 @@ method.
   answer is legal, its range reading is play's number; the root is the real pot with the dead
   chips, its ranges the blueprint's readings; an answer off the solve's tree is solved again
   with the searcher's raise fixed, one on it reuses the solve; and a call that is right only
-  with the dead chips in the pot is made (32o and 42o call 200 into 650). In `src/preflop.rs`:
+  with the dead chips in the pot is made (32o and 42o call 200 into 650). Its counts follow
+  the rule decision by decision (preflop, after an action off the menu, in a pot of two;
+  searched and fallbacks add up to the pots of two; off, only its preflop decisions), and
+  `search lbr6` reads `pfsearch:` names as the bindings do (S1b step 3(a)'s arm, each
+  option alone; another order, an unknown option, a bad `map=` or read rule refused) and
+  refuses a missing file and a file without a table spec. In `src/preflop.rs`:
   the dead chips are paid at a fold, a checked-down flop and an all-in with chips handed back,
   and the two players' values add up to the pot with them. Heads-up the preflop search is the
   same bit for bit (`tests/preflop.rs` unchanged; and checked once by a digest of 177
@@ -1171,6 +1324,50 @@ method.
   between 4 and 19 big blinds that it reads differently), Mark 3's play before the flop, every
   seat's range at the flop and the flop's solve are those of the blueprint with the rules, and
   a range differs from the plain reading's.
+- `tests/six_multi.rs` (Phase 8b, S4b; the table of four at 20 big blinds, a flop of three
+  after a limp, a completion and a check): a multiway flop is solved as `multi` solves it, bit
+  for bit, from Mark 3's ranges on F1 with the depth rule's leaves, on two threads too, and the
+  agent plays the average for its hand; an off-tree bet (three quarters of the pot) is added
+  where it was made and the flop solved again on the same rung with the searcher's check
+  frozen; the turn's ranges are the flop's times the last solve's strategy at every check
+  (the agent's walk is `MultiSolve::ranges_after`'s), and a turn of three is solved to the end;
+  a hand the solve never met is Mark 3's; under the minimum Mark 3 plays the round and the
+  turn's ranges are Mark 3's reading, and with no minimum the capped solve is played and
+  counted; past the flop's second raise Mark 3 plays; V2 plays and freezes the final
+  iteration; T5's switch ends a turn of three at the river's card; the gate's setting leaves
+  multiway pots to Mark 3; seated in the arena beside Mark 3 and two calling stations it plays
+  only legal actions and the same match and counts on 1 and 3 threads. The round is solved
+  once for the searcher whatever its hand and however often it is asked (`solves`); in the
+  latency harness (`blueprint::latency::command` with a hook) its seat is opened once, the
+  same seed records the same set, it decides every point itself and `run`'s report has its
+  counts under `seats` (a run without it has none).
+- `tests/census.rs` (ROADMAP 4.2, (b)'s cost):
+  - the decisions by round and players at the round's start, on three hands set by hand
+    (adding, the JSON form);
+  - the census scorer leaves a six-bot match's report as the arena's, its counts agree with
+    the census's rounds dealt and played, and one thread counts the same as three.
+- `tests/seat6.rs` (Phase 8b, S5): a bare `search6:` name is the gate agent; every option
+  sets what it names and nothing else, in any order, and the name for reports (no
+  directories, the play's options in a fixed order) reads back as the same settings; the
+  multiway search is off unless named, its options need it and read back the same; bad
+  names are refused (no file, an option twice, an unknown one, the clock, `iters` and `work`
+  not three positive numbers, a bad read rule or `map`); the hooks answer only `search6:`
+  names and refuse one that can't be loaded. With built tables (`BLUEPRINT_TABLES`): on a
+  small table file with leaf tables from `search leaf`, `search table-match` seats R0's
+  searcher beside the file (every action legal, the same results and counts on 1 and 3
+  threads, its counts under its name, some decisions searched) and refuses an unknown option
+  and missing leaf tables; `search lbr6` plays LBR6 against it and adds its counts (fewer
+  solves than decisions) to the report; `search table-latency` records a set with it and
+  the file and one with three calling bots (54 three-way points whatever the file, which
+  lock-free threads train differently each run), times it on both with two threads and the
+  clock guard on (its counts, threads and clock under `seats`), and refuses the clock in a
+  recording and a name's own threads. On the same kind of file `search lbr6` plays
+  LBR6-wide-T against `pfsearch:` (the table preflop search): refused without its preflop
+  leaf tables, then the same deal rows on 1 thread with the command's tables and on 3 with
+  the name's (`?tables=...&map=1`), its counts added under `pfsearch` with some pots of
+  two searched. Without
+  files, the latency hook answers only `search6:` names and refuses its bad options before
+  reading any file.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -1316,6 +1513,39 @@ method.
   twice, a missing action played, the frozen probabilities matched by position and not by
   action, and no size check.
 
+## To do
+
+- **Bound `Search6`'s caches by memory, not by entries.** `Search6` (`src/six.rs`, `Caches`)
+  keeps the last 1,024 entries of each kind (`CACHE_ENTRIES`, first in, first out) for as long
+  as it lives; nothing calls `clear()` during a run. Here the caches only saved time: a probe
+  with 8 entries played the same deal rows and results bit for bit and took 14% longer
+  (`docs/research/runs/phase8b/leaf_load/memprobe/`). Measured on the lab file (`lab_n.bps` and
+  its leaf tables, k10, `read=never-all-in+near-all-in`), LBR6-wide-T against S on Phase 8b's
+  leaf-load command (4 Dec 2026):
+  - A process holds 0.52 GB before any entry (the file and the leaf tables, read in).
+  - Two-player solves: about 32 entries a deal, about 0.3 MB each. Full by about deal 30, about
+    0.3 GB.
+  - Ranges: about 4.7 a deal, 64 kB each (six seats, 1,326 combos, f64). Full by about deal 220,
+    64 MB.
+  - Multiway rounds: about 1.2 a deal, about 7 MB each (the round's whole `MultiSolve`, kept for
+    its re-solves). Full only at about deal 880, about 7 GB.
+  - 100 deals on 2 threads: 1.72 GB with 1,024 entries, 0.88 GB with 8. A run of 1,000 deals
+    on 4 threads had an RSS of 8.7 GB near deal 900 (the container's used memory reached
+    9.6 GB), close to the ceiling, about 9 GB a process.
+  - Where it bites: many processes at once (the cloud's 62 shards of S1b.0 (b), planned at
+    1.3 GB each, read 1.8 GB each after 12 minutes and were stopped; about 3 to 4.5 GB each at
+    their end, `docs/research/runs/s1b/b_lab/cloud/CLOUD.md`, "Memory"), two long runs side by
+    side in a 15 GB container (Phase 8b's leaf-load run C, `docs/research/experiments.md`), and
+    an agent that plays for days. A bigger subgame tree makes each multiway entry bigger.
+  - Not the caches, but on the same bill: `search lbr6` and `table-match` don't size rayon's
+    pool, so each process has one thread a core (64 on the cloud's machine), and glibc's
+    per-thread arenas hold more. On one E against S shard after 12 CPU-minutes: 1.36 GB with
+    `RAYON_NUM_THREADS=1`, 2.07 GB with 64 threads, 1.45 GB with 64 and `MALLOC_ARENA_MAX=2`.
+    A job that runs many one-thread processes should set one of them.
+  - The fix: a byte budget for each cache (an entry's size is known when it goes in), or drop
+    a hand's multiway rounds when its deal ends. Either must leave play bit for bit unchanged.
+    The test: the same run's deal rows with the cache at its default and at a few entries.
+
 ## Layout
 
 - `src/agent.rs`: `SearchAgent` (ranges, the per-street solves, re-solving, the `Strategy`).
@@ -1340,6 +1570,7 @@ method.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
+- `src/census.rs`: `search census`, the counts of a file among copies of itself (ROADMAP 4.5).
 - `src/runs.rs`: a match, an LBR run, a paired comparison and the bench, for the commands and
   the plan job.
 - `src/equity.rs`: exact flop all-in equity.
@@ -1349,8 +1580,11 @@ method.
   census.
 - `src/range_check.rs`: the range check on a table blueprint (`search table-ranges`) and its
   timing solves.
+- `src/seat6.rs`: Mark 4 by name (`search6:FILE?OPTIONS`), its seat in `search table-match`
+  and `search table-latency` and its opponent in `search lbr6`.
 - `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
-  in pots of two, the ranges through the rounds.
+  in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
+  through the rounds.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.

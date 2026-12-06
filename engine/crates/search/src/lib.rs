@@ -52,6 +52,7 @@
 
 pub mod agent;
 pub mod cards;
+pub mod census;
 pub mod equity;
 pub mod floor;
 pub mod flop;
@@ -68,6 +69,7 @@ pub mod preflop;
 pub mod range_check;
 pub mod real;
 pub mod runs;
+pub mod seat6;
 pub mod serve;
 pub mod six;
 pub mod solve;

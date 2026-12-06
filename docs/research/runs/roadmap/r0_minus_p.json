@@ -1,0 +1,30 @@
+{
+ "format": "r0/1",
+ "about": "R0-P, R0 without P: Mark 3 read with never-all-in. S1b's baseline and the exploiter condition's anchor from 4 Dec 2026, when Kevin took P off S1b's default (docs/research/runs/s1b/AMENDMENT_P_OFF.md). r0.json stays frozen as the record of R0 (Mark 3 + N + P); this file sits beside it and never replaces it.",
+ "frozen": "2026-12-04",
+ "decision": "Kevin, 4 Dec 2026 (relayed by Manager Fred, recorded in docs/research/MANAGER.md): P is off S1b's default after BR6 found Mark 3 purified credibly more exploitable (+254.04 ± 1.23 bb/100, runs/s1b/br6_mark3/results/README.md); N stays; a separate $0 worker assesses whether anything in L or P can be salvaged, and anything salvaged re-enters as a new item.",
+ "definition": "Mark 3 + N",
+ "base": {
+  "name": "Mark 3",
+  "file": "strategy-1024000000.bps",
+  "bytes": 5881958696,
+  "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445",
+  "game": "six-max, 100 big blinds, menu six-lean",
+  "buckets": "k200 (Phase 6's tables)",
+  "iterations": 1024000000,
+  "source": "r0.json's base; the same sha256 as BR6 on R0's purification (plan.json, 4 Dec 2026)"
+ },
+ "file": {
+  "what": "Mark 3's file itself: no post-process",
+  "sha256": "0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445"
+ },
+ "read_rules": {
+  "N": "never-all-in"
+ },
+ "not_included": {
+  "P": "purification: off S1b's default (Kevin, 4 Dec 2026); BR6 +254.04 ± 1.23 bb/100 against it over Mark 3",
+  "L": "read=last-node: screened out (tables -1.25 ± 0.31, LBR6-wide-T +14.6 ± 1.4 against it)"
+ },
+ "agent": "blueprint:<Mark 3's file>?read=never-all-in",
+ "agent_note": "The form compare.py, lbr6, table-match and the latency harness take; add &map=1 (compare.py) or the tools' map option to memory-map the file. Any other read rule, post-process or file is not R0-P."
+}

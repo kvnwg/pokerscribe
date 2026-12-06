@@ -84,7 +84,15 @@ LBR6 reads anything that implements `lbr::Strategy`:
   question costs up to 1,326 calls of 22 to 70 ms, 30 to 90 s, so a full reading needs a cache
   or B0 in Rust first (not built).
 - **Search agents** through their own `Strategy` implementation, as `search`'s heads-up agent
-  has one; the six-max searcher (Phase 8b) is not built yet.
+  has one. Mark 4's six-max searcher (Phase 8b) is read this way by `search lbr6`, the same
+  command in the search crate (`src/cli.rs`, `cli::main_with` with an `OpponentHook`, since
+  this crate can't depend on the search crate): `--against search6:FILE[?OPTIONS]` and
+  `--play search6:...` (the options in `engine/crates/search/README.md`, "Mark 4 by name").
+  Each of its decisions in a pot of two is a solve, so a reading of it costs what its
+  decisions cost. `search lbr6` also reads the table blueprint with the preflop search of
+  pots of two on (`search::table_preflop`): `--against pfsearch:FILE[?OPTIONS]`, the
+  options as the Python bindings read them (`tables=`, `read=`, `map=`), its counts added
+  as `pfsearch`.
 - The chumps and the overfolder: `fold`, `call`, `jam`, `min-raise`, `call-or-raise`, `random`,
   `overfold:FOLD[:THRESHOLD]`.
 
@@ -116,6 +124,13 @@ all in), in chips: where LBR6-wide's extra sizes find what fcpa doesn't (ROADMAP
 error, `bank::menu`).
 `--deal-rows` saves every deal's figures as CSV.
 
+A long run can be played in shards: `--first-deal K --deals N` plays deals K to K + N - 1 of the
+seed's run, each the deal the whole run plays there, and its deal rows carry the deals' own
+numbers, so the shards' rows put end to end are the whole run's (`tests/arena.rs`). The report
+says where a shard starts (`first_deal`, left out at 0). `tools/shards.py lbr6` checks the
+shards hold every deal once and recomputes the report's figures from their rows (with
+`--minus`, another arm's on the same deals, deal by deal).
+
 ## Tests
 
 | Test | What it checks |
@@ -125,3 +140,18 @@ error, `bank::menu`).
 | `tests/hidden.rs` | Other hidden cards and other future boards change no decision, value or range, bit for bit. LBR6 as an arena agent is also in S0-min 1's shared test, `search/tests/hidden_info.rs` |
 | `tests/arena.rs` (10) | Always fold: exactly +125 (6 players), +100 (3), +75 (2), wide-T too. Always call heads-up: A6 pays what LBR6's values promised to 0.01 bb/100; 3 to 6 players: within 6% plus 3 SE (the approximation). Checking down against always call: exactly 0, never folding a free check. An overfolder: exactly +500; a 60% overfolder: what the values promised within 3 SE. Threads 1 against 4: identical deal by deal. A6 against all-in equity: no bias. Arena agents through their interface: always fold +125 exactly; `tag` and `mixed` legal, A6 agrees. LBR6-wide-H only described |
 | `src/showdown.rs` (2) | Multiway showdown sums against a direct comparison |
+| `search/tests/seat6.rs` (with built tables) | `search lbr6` plays LBR6 against `search6:` on a small table file, its name in the report |
+
+## To do
+
+- **Add `stats.by_size`'s sums in a fixed order.** Each local decision adds its `value` and
+  `over_fcpa` to its bet size's sums under one lock (`src/agent.rs`), in the order the threads get
+  the lock. With more than one thread, the same run gives these two float sums a few units in the
+  last place apart from one run to the next (at most 5.7e-15 relative in S1b's dry run,
+  `docs/research/runs/s1b/b_lab/cloud/CLOUD.md`, "Dry run"). Every other figure, the counts and
+  the deal rows are the same bit for bit. The cloud job's digest leaves the two sums out for this
+  reason (`ORDER` in `tools/s1b_b/job.py`; the manager's decision, 4 Dec 2026). The fix: keep each
+  deal's by-size sums with the deal and add them in deal order when the report is made, as the
+  figures are, then test that 1 and 4 threads give the same report bit for bit (as
+  `tests/arena.rs` does for the deal rows). Once it lands, the digest can cover the two sums
+  again.

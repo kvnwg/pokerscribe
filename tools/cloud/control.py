@@ -1349,8 +1349,8 @@ def artifacts(ctx: Ctx, download: str | None = None, only: str | None = None) ->
     got = 0
     for name, size in found:
         dest = os.path.join(download, name)
-        if os.path.exists(dest) and os.path.getsize(dest) == size and not name.endswith(".jsonl"):
-            continue                # stages.jsonl grows, so it is always fetched again
+        if os.path.exists(dest) and os.path.getsize(dest) == size and name != "stages.jsonl":
+            continue                # only stages.jsonl grows in place, so only it is always fetched
         os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
         ctx.store.get_file(ARTIFACTS + name, dest + ".part")
         os.replace(dest + ".part", dest)

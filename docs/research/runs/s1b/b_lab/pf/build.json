@@ -1,0 +1,4 @@
+{"commit": "41eec61b33ddd98e4f86b6d72620748430b98b62", "note": "main at #210's merge, built in the container on 2026-12-04T22:46:05Z",
+ "search": {"command": "cargo build --release --locked -p search --bin search", "sha256": "f3c483a4f657886bc31a23f84216379de233141b840a0f754af1e650c59eec66", "bytes": 5835832},
+ "bindings": {"command": "PYO3_BUILD_EXTENSION_MODULE=1 cargo build --release --locked -p py --features python", "file": "pokerscribe_engine.abi3.so", "sha256": "cce5eba2c64f3c3419ccb763c2ea3ae0fee59039ed838da9141fc3b37ae59509", "bytes": 3241320},
+ "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"}

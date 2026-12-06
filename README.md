@@ -238,8 +238,9 @@ tools/               benchmarks, template builders, the simulator, paired compar
                      the luck adjustment (luck.py), the opponents' hidden cards (hidden.py),
                      the weakness report (weakness.py), the self-test (PokerScribe reading our
                      own demo table, checked against the truth), fetch_reads.py (saved reads),
-                     the standard battery (battery.py), the seed registry (seeds.py) and the
-                     leaderboard's format (leaderboard.py); the capture benchmark
+                     the standard battery (battery.py), the seed registry (seeds.py), the
+                     leaderboard's format (leaderboard.py) and runs played in shards put back
+                     together (shards.py); the capture benchmark
                      (capture_channels.py, fieldscore.py, capture_diag.py, camera_bench.py:
                      the same pictures through mss and real or simulated cameras, one scorer;
                      docs/research/CAPTURE_REQUIREMENTS.md)

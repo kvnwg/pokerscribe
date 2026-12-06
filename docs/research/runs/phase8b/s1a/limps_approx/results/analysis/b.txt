@@ -1,0 +1,10 @@
+  mixed     cross-fitted best first decision:   +3.13 ±  1.80
+  stations  cross-fitted best first decision:   +2.27 ±  4.94
+  nits      cross-fitted best first decision:   +3.88 ±  0.37
+  tags      cross-fitted best first decision:   +3.72 ±  0.49
+  lags      cross-fitted best first decision:   +3.35 ±  0.90
+  maniacs   cross-fitted best first decision:   +1.69 ±  1.77
+  fish247   cross-fitted best first decision:  +43.84 ±  2.91
+  pooled    cross-fitted best first decision:   +8.84 ±  0.91
+  each alone: fold   -5.81 ±  0.55, limp  -33.19 ±  1.30, iso1   -6.36 ±  1.31, iso2  -11.91 ±  1.59
+  chosen (hands): fold 6794, iso1 5649, iso2 7690, own 7783

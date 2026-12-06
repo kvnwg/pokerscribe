@@ -19,12 +19,12 @@
 
 mod common;
 
-use abstract_game::{table_root_with_ante, Bucketer, TableNext};
-use blueprint::{ReadRules, TableBlueprint};
+use abstract_game::{pot_fraction, pseudo_harmonic, table_root_with_ante, Bucketer, TableNext};
+use blueprint::{commits, ReadRules, TableBlueprint};
 use cfr::Rng;
 use common::{deal, real_table, table_play, table_trained, Category};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, State};
+use nlhe::{Action, Card, Config, Deal, State};
 
 #[test]
 fn rules_are_named_and_split_from_a_file_name() {
@@ -32,8 +32,21 @@ fn rules_are_named_and_split_from_a_file_name() {
         ReadRules::default(),
         ReadRules {
             never_all_in: false,
-            last_node: false
+            last_node: false,
+            limp_hu: false,
+            near_all_in: false
         }
+    );
+    let near = ReadRules {
+        never_all_in: true,
+        near_all_in: true,
+        ..ReadRules::default()
+    };
+    assert_eq!(ReadRules::parse("never-all-in+near-all-in").unwrap(), near);
+    assert_eq!(near.name(), "never-all-in+near-all-in");
+    assert_eq!(
+        ReadRules::split("six.bps?tables=k200&read=never-all-in+near-all-in").unwrap(),
+        ("six.bps?tables=k200", near)
     );
     let on = ReadRules {
         never_all_in: true,
@@ -46,6 +59,7 @@ fn rules_are_named_and_split_from_a_file_name() {
     let both = ReadRules {
         never_all_in: true,
         last_node: true,
+        ..ReadRules::default()
     };
     assert_eq!(ReadRules::parse("never-all-in").unwrap(), on);
     assert_eq!(ReadRules::parse("last-node").unwrap(), last);
@@ -57,7 +71,13 @@ fn rules_are_named_and_split_from_a_file_name() {
     assert_eq!(both.name(), "never-all-in+last-node");
     assert_eq!(ReadRules::default().name(), "none");
     let e = ReadRules::parse("all-in").unwrap_err();
-    assert!(e.contains("never-all-in") && e.contains("last-node"), "{e}");
+    assert!(
+        e.contains("never-all-in")
+            && e.contains("last-node")
+            && e.contains("limp-hu")
+            && e.contains("near-all-in"),
+        "{e}"
+    );
     assert!(ReadRules::parse("").is_err());
     assert!(ReadRules::parse("never-all-in+").is_err());
     assert!(ReadRules::parse("never-all-in,last-node").is_err());
@@ -361,4 +381,316 @@ fn last_node_plays_the_seats_last_decision_point_off_the_tree_and_nothing_else_c
     assert!(on_tree > 1_000 && fallbacks > 100, "{on_tree} {fallbacks}");
     assert!(folds_to_bets > 20, "{folds_to_bets}");
     eprintln!("on the tree {on_tree}, last node {fallbacks}, never acted {never_acted}");
+}
+
+// ---- The salvage review's check of `never_all_in` and the `near_all_in` rule (4 Dec 2026,
+// `docs/research/runs/phase8b/s1a/SALVAGE.md`). ----
+
+/// The default rules, `never_all_in`, and `never_all_in` with `near_all_in`.
+fn three_readings(bp: impl Fn() -> TableBlueprint<Category>) -> [TableBlueprint<Category>; 3] {
+    [
+        bp(),
+        bp().with_read_rules(ReadRules {
+            never_all_in: true,
+            ..ReadRules::default()
+        }),
+        bp().with_read_rules(ReadRules {
+            never_all_in: true,
+            near_all_in: true,
+            ..ReadRules::default()
+        }),
+    ]
+}
+
+/// A real hand at a table with these stacks, the button at seat 0 (so the real seat k is the
+/// abstract seat k), and its hole cards by seat.
+fn table_with(stacks: &[u32], rng: &mut Rng) -> (State, Vec<[Card; 2]>) {
+    let n = stacks.len();
+    let cards = deal(rng, 2 * n + 5);
+    let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+    let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+    let config = Config::new(stacks, 50, 100, 0, 0).unwrap();
+    (State::new(&config, Deal::new(&hole, board).unwrap()).unwrap(), hole)
+}
+
+/// The decision point reached from `at` along the abstract edge `edge`.
+fn child(bp: &TableBlueprint<Category>, at: u32, edge: Action) -> u32 {
+    let tree = bp.game().tree();
+    let i = tree
+        .actions(at)
+        .position(|a| a == edge)
+        .unwrap_or_else(|| panic!("{edge:?} isn't an edge of {at}"));
+    match tree.next(at, i) {
+        TableNext::Node(next) => next,
+        TableNext::End(_) => panic!("{edge:?} ends the hand"),
+    }
+}
+
+/// A node's raises in the tree's order (the last is the all-in on this table's menu).
+fn raises_at(bp: &TableBlueprint<Category>, at: u32) -> Vec<Action> {
+    bp.game()
+        .tree()
+        .actions(at)
+        .filter(|a| matches!(a, Action::RaiseTo(_)))
+        .collect()
+}
+
+#[test]
+fn a_real_all_in_of_any_size_is_still_the_menus_all_in() {
+    // On the three-seat table at 40 big blinds (menu: a 3 times open or all in, then all in;
+    // three quarters of the pot or all in on the flop), a real all-in is the menu's all-in
+    // whatever its size, with every rule: the whole stack, a stack deeper than the tree's, a
+    // shove of 2.5 big blinds (under the menu's open), one under a full raise, and on the
+    // flop 4 big blinds into 6.5 (under the menu's three quarters of the pot). The seat that
+    // faces it is answered from the same decision point, with the same play, by every rule.
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let bps = three_readings(|| table_play(&solver));
+    use Action::*;
+    let cases: [(&[u32], &[Action], Action); 6] = [
+        (&[4_000, 4_000, 4_000], &[], RaiseTo(4_000)),
+        (&[6_000, 4_000, 4_000], &[], RaiseTo(6_000)),
+        (&[250, 4_000, 4_000], &[], RaiseTo(250)),
+        (&[150, 4_000, 4_000], &[], RaiseTo(150)),
+        (&[4_000, 4_000, 700], &[RaiseTo(300), Fold, Call], RaiseTo(400)),
+        (&[4_000, 700, 4_000], &[Call, Call, Check], RaiseTo(600)),
+    ];
+    let mut rng = Rng::new(41);
+    for (stacks, before, shove) in cases {
+        let (mut real, hole) = table_with(stacks, &mut rng);
+        for &a in before {
+            real.apply(a).unwrap();
+        }
+        assert_eq!(
+            real.legal_actions().raise.map(|r| RaiseTo(r.max_to)),
+            Some(shove),
+            "{stacks:?}: the case's shove is all in"
+        );
+        let i = real.history().len();
+        real.apply(shove).unwrap();
+        let public = PublicState::new(&real);
+        let seat = real.current_player().unwrap();
+        let first = bps[0].reading(&public);
+        let play = probs_of(&bps[0], &real, hole[seat]);
+        assert!(first.0.is_some(), "{stacks:?}: off the tree after the shove");
+        for bp in &bps {
+            let (node, line) = bp.reading(&public);
+            let (all_in, raises) = at_step(bp, &line, i);
+            assert!(all_in && raises > 1, "{stacks:?}, {:?}: {line:?}", bp.read_rules());
+            assert_eq!((node, line), first.clone());
+            assert_eq!(probs_of(bp, &real, hole[seat]).as_slice(), play.as_slice());
+        }
+    }
+}
+
+#[test]
+fn never_all_in_leaves_the_blueprints_own_play_alone() {
+    // Every seat plays the blueprint read with `never_all_in` (and with `near_all_in`), so
+    // every raise is the blueprint's own: a menu raise turned into chips, or its all-in. The
+    // rules only read raises, so at every decision the reading and play are the default's,
+    // bit for bit, the blueprint's own shoves included, at the tree's depth and deeper.
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let [default, never, near] = three_readings(|| table_play(&solver));
+    let mut rng = Rng::new(43);
+    let (mut decisions, mut on_tree, mut can_shove, mut shoves) = (0, 0, 0, 0);
+    for hand in 0..300 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+        let stack = [4_000, 6_000][hand % 2];
+        let button = hand % n;
+        let mut real = real_table(stack, button, &hole, board);
+        while let Some(seat) = real.current_player() {
+            let public = PublicState::new(&real);
+            let mine = hole[(seat + n - button) % n];
+            let reading = default.reading(&public);
+            let play = probs_of(&default, &real, mine);
+            for bp in [&never, &near] {
+                assert_eq!(bp.reading(&public), reading, "{:?}", bp.read_rules());
+                assert_eq!(probs_of(bp, &real, mine).as_slice(), play.as_slice());
+            }
+            let all_in = real.legal_actions().raise.map(|r| Action::RaiseTo(r.max_to));
+            if play.as_slice().iter().any(|&(a, p)| Some(a) == all_in && p > 0.0) {
+                can_shove += 1;
+            }
+            let weights: Vec<f64> = play.as_slice().iter().map(|x| x.1).collect();
+            let action = play.as_slice()[rng.sample(&weights)].0;
+            shoves += (Some(action) == all_in) as usize;
+            on_tree += reading.0.is_some() as usize;
+            decisions += 1;
+            real.apply(action).unwrap();
+        }
+    }
+    assert!(
+        decisions > 1_000 && on_tree > 1_000 && can_shove > 300 && shoves > 30,
+        "{decisions} {on_tree} {can_shove} {shoves}"
+    );
+}
+
+#[test]
+fn a_near_all_in_raise_is_the_largest_other_raise_with_never_all_in_and_all_in_with_near_all_in() {
+    // What the near-all-in edge maps to. Before the flop, the button raises to 99, 98.75,
+    // 90, 75 and 50% of its 40 big blinds, and to 4 big blinds. By default each is read as
+    // the 3 times open or the all-in by the pseudo-harmonic mapping (the all-in at least 98%
+    // of the time for the first three, and 20% for 4 big blinds, G4's misread). With
+    // `never_all_in` each is the open, the near all-ins included: the hand goes on as if the
+    // raiser had 37 big blinds behind. With `near_all_in` too, the raises that commit the
+    // raiser (at most a quarter of the pot behind once called: 75% and up here) are the
+    // all-in, and the small blind facing one answers as it answers a real all-in; the others
+    // are the open, as with `never_all_in`.
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let [default, never, near] = three_readings(|| table_play(&solver));
+    use Action::*;
+    let (open, all_in) = (child(&default, 0, RaiseTo(300)), child(&default, 0, RaiseTo(4_000)));
+    let mut rng = Rng::new(47);
+    let (start, hole) = table_with(&[4_000; 3], &mut rng);
+    let x = |to| pot_fraction(&start, to);
+    for (to, committed) in [
+        (3_960, true),
+        (3_950, true),
+        (3_600, true),
+        (3_000, true),
+        (2_000, false),
+        (400, false),
+    ] {
+        assert_eq!(commits(&start, to), committed, "{to}");
+        let mut real = start.clone();
+        real.apply(RaiseTo(to)).unwrap();
+        let public = PublicState::new(&real);
+        let p_open = pseudo_harmonic(x(300), x(4_000), x(to));
+        let got = default.decision_points_mapped(&public);
+        assert_eq!(got.len(), 2, "{to}: {got:?}");
+        assert_eq!((got[0].0, got[1].0), (open, all_in));
+        assert!((got[0].1 - p_open).abs() < 1e-12 && (got[1].1 - (1.0 - p_open)).abs() < 1e-12);
+        if to >= 3_600 {
+            assert!(1.0 - p_open > 0.98, "{to}: {p_open}");
+        }
+        assert_eq!(never.decision_points_mapped(&public), vec![(open, 1.0)], "{to}");
+        let read_as = if committed { all_in } else { open };
+        assert_eq!(near.decision_points_mapped(&public), vec![(read_as, 1.0)], "{to}");
+        assert_eq!(near.decision_point(&public), Some(read_as));
+        // The small blind's answer: the stored strategy of the decision point read, its
+        // all-in edge (where it has one) a real all-in.
+        let bucket = Category.bucket(hole[1], &[]);
+        for (bp, at) in [(&never, open), (&near, read_as)] {
+            let stored = bp.strategy(at, bucket);
+            let edges: Vec<Action> = bp.game().tree().actions(at).collect();
+            let got = probs_of(bp, &real, hole[1]);
+            for (edge, p) in edges.iter().zip(&stored) {
+                let real_action = match edge {
+                    RaiseTo(_) => RaiseTo(4_000),
+                    &a => a,
+                };
+                let played = got.as_slice().iter().find(|x| x.0 == real_action);
+                assert_eq!(played.map(|x| x.1).unwrap_or(0.0), *p, "{to}: {edge:?}");
+            }
+        }
+    }
+
+    // On the flop of a raised pot (6.5 big blinds, 37 behind; menu: three quarters of the pot
+    // or all in), the button's bet of 35 big blinds commits it and is above the menu's bet:
+    // the all-in with `near_all_in`, the three quarters with `never_all_in`. A bet of 20 big
+    // blinds doesn't commit it: the three quarters with both. And a bet that commits the
+    // raiser but is under the menu's bet (4 big blinds of the 7 a short button has left) is
+    // the menu's bet with every rule: the rule only takes the all-in's place where
+    // `never_all_in` would read the largest other raise.
+    let flop = child(
+        &default,
+        child(&default, child(&default, child(&default, 0, RaiseTo(300)), Fold), Call),
+        Check,
+    );
+    let raises = raises_at(&default, flop);
+    let (bet, shove) = (raises[raises.len() - 2], raises[raises.len() - 1]);
+    let (at_bet, at_shove) = (child(&default, flop, bet), child(&default, flop, shove));
+    for (stacks, to, read_as) in [
+        ([4_000, 4_000, 4_000], 3_500, (at_bet, at_shove)),
+        ([4_000, 4_000, 4_000], 2_000, (at_bet, at_bet)),
+        ([1_000, 4_000, 4_000], 400, (at_bet, at_bet)),
+    ] {
+        let (mut real, _) = table_with(&stacks, &mut rng);
+        for a in [RaiseTo(300), Fold, Call, Check] {
+            real.apply(a).unwrap();
+        }
+        assert_eq!(commits(&real, to), to != 2_000, "{stacks:?} {to}");
+        real.apply(RaiseTo(to)).unwrap();
+        let public = PublicState::new(&real);
+        assert_eq!(never.decision_points_mapped(&public), vec![(read_as.0, 1.0)], "{to}");
+        assert_eq!(near.decision_points_mapped(&public), vec![(read_as.1, 1.0)], "{to}");
+    }
+}
+
+#[test]
+fn near_all_in_changes_the_reading_only_where_a_raise_commits_the_raiser() {
+    // Random hands with raises of any size (as the `never_all_in` test above): against
+    // `never_all_in` alone, `near_all_in` changes nothing until the first raise it reads as
+    // the menu's all-in; that raise isn't all in, commits the raiser and is above the menu's
+    // other raises, and `never_all_in` read it as another raise. With the rule, no raise that
+    // doesn't commit its raiser is ever read as the all-in where the menu has another raise,
+    // and play and the range reading agree.
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let [_, never, near] = three_readings(|| table_play(&solver));
+    let mut rng = Rng::new(53);
+    let (mut same, mut changed, mut kept) = (0, 0, 0);
+    for hand in 0..400 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let board: [Card; 5] = cards[2 * n..].try_into().unwrap();
+        let stack = [4_000, 6_000][hand % 2];
+        let button = hand % n;
+        let mut real = real_table(stack, button, &hole, board);
+        // The real state before each move, and whether each raise was all in.
+        let mut before: Vec<State> = Vec::new();
+        while let Some(seat) = real.current_player() {
+            let public = PublicState::new(&real);
+            let (node_a, line_a) = never.reading(&public);
+            let (node_b, line_b) = near.reading(&public);
+            let mine = hole[(seat + n - button) % n];
+            match line_a.iter().zip(&line_b).position(|(x, y)| x != y) {
+                None => {
+                    assert_eq!((node_a, &line_a), (node_b, &line_b));
+                    let (a, b) = (probs_of(&never, &real, mine), probs_of(&near, &real, mine));
+                    assert_eq!(a.as_slice(), b.as_slice());
+                    same += 1;
+                }
+                Some(i) => {
+                    let Action::RaiseTo(to) = real.history()[i].action else {
+                        panic!("the first difference isn't a raise: {:?}", real.history()[i]);
+                    };
+                    let at = &before[i];
+                    assert_ne!(at.legal_actions().raise.map(|r| r.max_to), Some(to));
+                    assert!(commits(at, to), "step {i}: a raise to {to} that doesn't commit");
+                    let (all_in, raises) = at_step(&never, &line_a, i);
+                    assert!(!all_in && raises > 1, "{line_a:?}");
+                    let (all_in, _) = at_step(&near, &line_b, i);
+                    assert!(all_in, "{line_b:?}");
+                    changed += 1;
+                }
+            }
+            // No raise that keeps its raiser uncommitted is read as the all-in where the menu
+            // had another raise.
+            for (i, m) in real.history().iter().enumerate().take(line_b.len()) {
+                if let Action::RaiseTo(to) = m.action {
+                    let (all_in, raises) = at_step(&near, &line_b, i);
+                    let real_all_in = before[i].legal_actions().raise.map(|r| r.max_to) == Some(to);
+                    if all_in && raises > 1 && !real_all_in {
+                        assert!(commits(&before[i], to), "step {i} of {line_b:?}");
+                        kept += 1;
+                    }
+                }
+            }
+            let got = probs_of(&near, &real, mine);
+            for &(a, p) in got.as_slice() {
+                let mut range = [0.0];
+                near.action_prob_for_range(&public, a, &[mine], &mut range);
+                assert!((range[0] - p).abs() < 1e-12, "{a:?}");
+            }
+            let action = random_action(&real, &mut rng);
+            before.push(real.clone());
+            real.apply(action).unwrap();
+        }
+    }
+    assert!(same > 1_000 && changed > 20 && kept > 20, "{same} {changed} {kept}");
 }

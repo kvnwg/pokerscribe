@@ -339,6 +339,66 @@ fn a6_has_no_bias() {
     assert_eq!(hands, report.hands);
 }
 
+/// A match played in shards (`--first-deal`): each shard plays the deals the whole match plays
+/// there, so the shards' deal rows put end to end are the whole match's, bit for bit, and
+/// their hands and decisions add up to its.
+#[test]
+fn shards_put_end_to_end_are_the_whole_match_deal_for_deal() {
+    let mut config = Lbr6Config::wide();
+    config.equity.preflop_boards = 30;
+    config.equity.flop_boards = Some(40);
+    // A setup a run: its counts are the run's own.
+    let shard = |first: u64, deals: u64, threads: usize| {
+        let opponents = vec![
+            opponent("hashed 1", Arc::new(Hashed { salt: 1 })),
+            opponent("hashed 2", Arc::new(Hashed { salt: 2 })),
+        ];
+        let setup = Lbr6Setup::new(
+            config.clone(),
+            opponents.iter().map(|o| Arc::clone(&o.strategy)).collect(),
+            None,
+        );
+        let mut arena = MatchConfig::new(&[0; 3], deals, 5)
+            .with_block(4)
+            .with_first_deal(first);
+        arena.threads = threads;
+        arena.max_runouts = Some(500);
+        let (report, rows, _) =
+            run(&setup, &opponents, None, &Lbr6Match { arena, a6: true }).unwrap();
+        (report, rows)
+    };
+    let (whole, rows) = shard(0, 17, 1);
+    assert_eq!(whole.first_deal, 0);
+    let mut joined = Vec::new();
+    let (mut hands, mut decisions) = (0, [0u64; 4]);
+    for (first, deals, threads) in [(0, 6, 1), (6, 1, 1), (7, 10, 3)] {
+        let (r, part) = shard(first, deals, threads);
+        assert_eq!(
+            (r.first_deal, r.deals, part.len() as u64),
+            (first, deals, deals)
+        );
+        assert_eq!(r.illegal_lbr6, 0);
+        hands += r.hands;
+        for (sum, street) in decisions.iter_mut().zip(r.stats.decisions) {
+            *sum += street;
+        }
+        joined.extend(part);
+    }
+    assert_eq!(joined, rows);
+    assert_eq!((hands, decisions), (whole.hands, whole.stats.decisions));
+    // A shard's report says where it starts; the whole match's reads as before.
+    let json = serde_json::to_value(&whole).unwrap();
+    assert!(json.get("first_deal").is_none());
+    assert!(!whole.summary().contains("from deal"));
+    let (later, _) = shard(7, 10, 1);
+    assert_eq!(serde_json::to_value(&later).unwrap()["first_deal"], 7);
+    assert!(
+        later.summary().contains("10 deals from deal 7"),
+        "{}",
+        later.summary()
+    );
+}
+
 #[test]
 fn any_arena_agent_through_its_agent_interface() {
     use lbr6::AgentStrategy;

@@ -67,7 +67,7 @@ A run is a spec (JSON) and a directory:
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout (below) needs nothing more: its checkpoint holds every sum |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
-| `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
+| `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--first-deal K] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--first-deal K` plays deals K to K + N - 1 of the seed's match, a shard of a longer one (the arena's "Rows"; the line then has `first_deal`). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
@@ -414,9 +414,15 @@ the gate: `docs/research/runs/phase8/README.md`.
   action left the tree included), for its bucket on that point's street, each action carried
   over by kind (a fold stays a fold, or a check with nothing to call; a raise the same share
   of the real pot; all in stays all in), instead of checking or calling; a seat that never
-  acted on the tree still checks or calls (`fallback_point` names the point). By name:
-  `FILE?read=never-all-in`, `last-node` or both joined by `+`, in `table-match`, `lbr6` and
-  the Python bindings.
+  acted on the tree still checks or calls (`fallback_point` names the point). `limp_hu`
+  reads a heads-up pot after one limp the tree has no room for as the tree's limped pot
+  after the flop. `near_all_in` (the salvage review, `docs/research/runs/phase8b/s1a/
+  SALVAGE.md`): a raise above every other raise of the menu that leaves the raiser at most a
+  quarter of the pot behind once called (`commits`, `NEAR_ALL_IN_BEHIND`) is read as the
+  menu's all-in, as a real all-in is; without it `never_all_in` reads such a raise (an open
+  to 95 of 100 big blinds) as the menu's largest other raise. By name:
+  `FILE?read=never-all-in`, `last-node`, `limp-hu`, `near-all-in`, joined by `+`, in
+  `table-match`, `lbr6` and the Python bindings.
   For Phase 8b's range updates, `mapped_action_prob_for_range` gives the probability of any
   real action for a list of hands: exact for an action the node plays (as
   `action_prob_for_range`), and for any other the node's reading of it in play averaged over
@@ -448,6 +454,20 @@ the gate: `docs/research/runs/phase8/README.md`.
   file of 6M iterations here (4 cores), against itself over 1,000 deals: one copy, loaded in 8
   to 12 seconds, served both agents (6.35 GB at the peak), 15,100 hands a second, and AIVAT
   corrected all 7,703 of the seat's decisions.
+  The command is a library module (`src/table_match.rs`, `table_match::command` and `run`) so
+  that the search crate's `search table-match` plays the same match with the same flags and
+  line, where an agent may also be Mark 4's six-max searcher (`search6:FILE?OPTIONS`, Phase 8b,
+  S5): another crate seats the names it knows through a `SeatHook`, each such name loaded once
+  however many places it has and named `I:LABEL` in the report, and the line then lists their
+  own reports under `other_seats` (the files keep `off_tree`). With no such name the line is
+  what it was.
+- **Decision speed** (`src/latency.rs`, `blueprint latency record|run|hardest`): the arena's
+  latency harness (its README, "Latency") with table strategy files as agents,
+  `blueprint:FILE[?read=R]` (each file and rule set opened once, its opening timed apart as
+  initialization; `--tables`, `--map on|off`). It too is a library module
+  (`latency::command`) with a hook, so that `search table-latency` times Mark 4's searcher by
+  its `search6:` name; a hook's agents are opened once a name and their counts added to
+  `run`'s report under `seats`.
 - **Huge pages** (`cfr`'s README, "Huge pages"): the regret, strategy-sum and index arrays are
   marked for transparent huge pages where the kernel offers them (Linux, `madvise` or
   `always`). On the six-lean bench game at 100bb (a 1.07 GB table, the process 1.77 GB, 4
@@ -580,13 +600,25 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   table: on the tree play is the default's bit for bit; off it the point played is the
   seat's last on the tree (found by walking the reading's line through the tree), and play
   is that point's strategy for the bucket on its street, carried over by kind (the fold and
-  raise shares checked), every action legal; the range readings are play's numbers.
+  raise shares checked), every action legal; the range readings are play's numbers. A real
+  all-in of any size (under the smallest raise, under a full raise, above the others' stacks,
+  after the flop) is the menu's all-in under every rule; `never_all_in` and `near_all_in`
+  leave the blueprint's own play bit for bit (300 self-play hands, its shoves included); a
+  raise to 90 to 99% of the stack is the open with `never_all_in` and the all-in with
+  `near_all_in`, which changes the reading only at raises that commit the raiser (400 random
+  hands).
 - `tests/table_arena.rs`: a six-max table blueprint in the arena (one seat against a bot in
   five, duplicate, with AIVAT): no illegal action, every decision corrected by AIVAT and none
   unexplained, AIVAT and the main figure agree, the same seed gives the same match on 1 and 3
   threads, and it beats the rule bot and the random bot. The seat of `src/seat.rs` plays
   exactly as the Python bindings' seat (the same report on the same seed, against a bot and
   against itself).
+- `tests/table_match.rs` (Phase 8b, S5): seats a `SeatHook` makes (in memory) play as the
+  files do: named `I:LABEL`, a name loaded once however many places it has, the same match on
+  1 and 3 threads, every action legal and every decision corrected by AIVAT, their reports
+  once each under `other_seats` and nothing of theirs in `off_tree`; a seat at another stack,
+  a hook's error, a missing file and a single agent are refused; the flags read as before
+  (defaults, every option, the errors).
 - `tests/post.rs`: thresholding drops every action under the threshold and nothing else
   (the most likely always kept), purification plays the most likely action, unreached sets
   stay uniform, the same bytes on 1 and 3 threads, a playable file with `post` in its
@@ -625,6 +657,8 @@ preflop classes, then the 9 hand categories), so they need no built tables:
 | `src/respond.rs` | BR6: the response game and its measure |
 | `src/post.rs` | Thresholding and purification for play (`post-process`) |
 | `src/seat.rs` | A strategy seated in the arena, as the Python bindings seat it (`table-match`) |
+| `src/latency.rs` | `latency` as a library: table strategy files in the arena's latency harness, and the `LatencyHook` other crates seat their agents through (`search table-latency`) |
+| `src/table_match.rs` | `table-match` as a library: its flags, the match, the line, and the `SeatHook` other crates seat their agents through (`search table-match`) |
 | `src/matches.rs` | LBR matches that keep each deal's result, for paired differences |
 | `src/gate.rs` | The gate procedure |
 | `src/bin/blueprint.rs` | The command |
