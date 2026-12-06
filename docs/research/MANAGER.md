@@ -56,7 +56,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   reached 5 Dec 03:27 UTC after 60 of 252 shards, about 3x slow from rayon contention; the
   other 192 run in the S4/S5 worker's container at $0). (b) total $9.43 of the $9.84 Kevin
   approved; 5 Dec 06:40 UTC Kevin approved a fourth run (remaining 192 shards, one rayon thread
-  per shard, cap $10.00), so (b)'s approved total is about $19.43. Total $17.51; left $82.49. Nothing running; machine and disk deleted. Bucket
+  per shard, cap $10.00), so (b)'s approved total is about $19.43. Then about $4.21 (s1b-b-lab-n-4, c4a-standard-64 Spot, cap $5.34: 188 of 188 shards, trainer exit 0, 0 restarts, done 5 Dec 17:47 UTC; results downloaded, machine and disk deleted 6 Dec). (b) cloud total about $13.64 of $19.43. Total about $21.72; left about $78.28. Nothing running. Bucket
   storage about $2.69/month, outside these figures (125 GiB, 5 Dec: six-lean-1 70.6 GB,
   hu-phase7-512m 22.8, hu-blueprint-1 20.3, p9-data 13.6, the rest about 8; all kept, review
   if it passes about $10/month or when Phase 9 ends). Quota request (C4A 96, all regions 104)
