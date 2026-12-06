@@ -7293,6 +7293,17 @@ arena 1, and the tables 5 as an illustration.
   and checksums retrain the configuration at $0.
 - **Pruning.** This bank is the no-pruning one the decision refers to.
 
+**Paused, 4 Dec 2026, 04:35 UTC** (Kevin's decision, relayed by the manager: it waits for his usage
+reset on 8 Dec). Nothing has been read or analysed:
+- N0 to N3 are trained and fully read, with their results committed.
+- N4 is trained, with one LBR6-wide-T reading done.
+- N5 has not started.
+
+A container restart at about 00:58 UTC cost one training stage, which was rerun from its checkpoint.
+`runs/s0/evaluation/bank_np/STATUS.md` has the state, the interruptions and how to resume.
+Resumed on 6 Dec 2026 and finished at 14:56 UTC: the results are in "S0: E1b, the no-pruning
+lab bank, results (6 Dec 2026)", below.
+
 ## S1b: Kevin's conditions on P folded into the gate (3 Dec 2026)
 
 For Manager Fred, after the S1a repair screen and Kevin's Option A (N plus P into S1b's
@@ -8082,7 +8093,8 @@ before the data, `RESULTS.md`).
 ## Phase 8b: the leaf tables in f16 or with the opponent alone choosing, lab no-worse checks pre-registered (4 Dec 2026)
 
 The S4/S5 worker for Manager Fred, $0. The plan is `runs/phase8b/leaf_load/PLAN.md`, with its
-reading `read.py`. C's and B's pilots have run on the purified file (below); nothing judged has.
+reading `read.py`. C's and B's pilots have run on the purified file and again on Amendment 3's
+build. B stopped by the rule; **C passed its judged runs** (below).
 
 - **Why**: at k200, Mark 4's leaf tables in 16 lanes and f32 take 117.8 GB, over the 128 GB
   machine. Two options load the same file differently: C rounds the values to f16 when read
@@ -8139,6 +8151,76 @@ reading `read.py`. C's and B's pilots have run on the purified file (below); not
     AJo, JTs; maniacs K8s; fish247 AKo), none of V's. No stop under Amendment 1.
   - Cost: 1,918 core-s for the tables' 840 hands; 3,779 and 3,775 core-s for the two LBR6 arms'
     100 deals (V's and S's), part of it beside builds and S1b's runs.
+- **Amendment 3's pilots** (4 Dec, $0, `pilot_C_nn/` and `pilot_B_nn/`): the pilots that size
+  the judged runs.
+  - Build 4add526 (search c5a85f73..., bindings cf5f9304...), `lab_n.bps` and its leaf
+    tables, both arms read `never-all-in+near-all-in`. Seeds: C's tables 1,301,641 + i and
+    LBR6 1,301,648; B's 1,301,691 + i and 1,301,698.
+  - Neither stopped: no illegal action, and no decision the engine couldn't replay (0 of
+    2,274 asked for C, 0 of 2,336 for B). Every "all in 100bb deep preflop" flag was S's (C 4,
+    B 8), none on V's line, so none stops a run under Amendment 1.
+  - C: 6 hands of 840 differ. P: +0.80 ± 0.82 bb/100 (x - 2.5 SE -1.26). L: -71.3 ± 42.7
+    bb/100 (z -1.67).
+  - B: 23 hands of 840 differ (on the purified file, none did). Most were at mixed (6 hands,
+    -54.7 ± 40.3), fish247 (5, +10.6 ± 9.4) and stations (4, +24.9 ± 24.9). P: -2.27 ± 7.12
+    bb/100. L: -7.5 ± 39.6 bb/100 (z -0.19).
+  - Cost, beside S1b's runs: the tables' 840 hands took 3,232 core-s (C) and 3,661 (B). LBR6
+    took 43.2 and 43.3 core-s a deal on C's two arms (V's and S's), and 40.6 and 43.4 on B's.
+  - **Sizes by the rule.**
+    - C: N_V 600 hands a table, the floor (the formula gives 240). P's chance to pass if C
+      changes nothing is 99.8% at the pilot's sd.
+    - C's N_L is 1,000 deals, also the floor: the 3-hour fit is 400 deals. L therefore takes
+      about 6.0 container-hours (24.0 core-hours), twice the aim, and its MDE is 45 bb/100.
+    - C's P, L and R together: about 33 core-hours, 8.3 container-hours on 4 cores alone.
+    - B: N_V 17,040 hands a table, over the 2,400 cap. **By the rule, B's check stops before
+      any judged hand and goes to the manager.** At the cap, P's chance to pass if B changes
+      nothing would be 11% (it would need x over +1.98 bb/100). At full size it takes about
+      312 core-hours (P and R 144 each, L 23).
+  - Nothing judged has run. The figures and sizes went to the manager.
+- **The manager's decisions** (08:34 UTC, `PLAN.md`, "The go and the sizes"):
+  - C: go at the rule's sizes (N_V 600, N_L 1,000), $0, below S1b's judged runs.
+  - B: stopped by the rule, with no spend and no amendment. B keeps counting as over 2 bb/100
+    (P's power at the cap would have been 11%). It is revisited only if it becomes the leading
+    design, as a costed plan for Kevin.
+- **C's judged runs** (4 Dec, $0, in the container below S1b's judged runs, `judged_C/` and
+  `judged_C_R/`): **C passes the no-worse bar in P, L and R.** Reading the leaf values in f16
+  doesn't make the lab searcher measurably worse.
+  - Build 4add526 (search c5a85f73..., bindings cf5f9304...), `lab_n.bps` (f9d4ea25...) and its
+    leaf tables (3948899e...), both arms read `never-all-in+near-all-in`. N_V 600 hands a table,
+    N_L 1,000 deals. Seeds: P 1,301,611 + i, R 1,301,621 + i, L 1,301,632.
+  - **P passes**: +1.20 ± 0.67 bb/100 ("replayed 6 times", 4,200 hands), x - 2.5 SE -0.47. 30
+    hands of 4,200 differ, 3 to 6 a table; no table's figure is outside 2 SE of 0.
+  - **R passes**: +0.13 ± 0.14 bb/100 (4,200 hands), x - 2.5 SE -0.22. 12 hands differ, none at
+    mixed or stations.
+  - **L passes**: x_L -0.95 ± 6.52 bb/100, z -0.15 (LBR6 against C minus against S, paired by
+    deal over 1,000 deals; the bar is z under +2.5). Its MDE is 21.8 bb/100, against about 45
+    planned at the pilot's sd. LBR6 wins +146.6 ± 25.1 bb/100 against C and +147.6 ± 25.3
+    against S (all-in equity); on the actual results the difference is +2.19 ± 6.91, and with A6
+    -3.79 ± 6.03.
+  - No stop: no illegal action (L: 0 by LBR6 and 0 by its opponents, both arms), no decision the
+    engine couldn't replay (0 of 11,294 asked in P, 0 of 11,056 in R). Every "all in 100bb deep
+    preflop" flag was S's (21 in P, 27 in R), none on C's line where the two part, so none stops
+    a run under Amendment 1.
+  - Cost: P 13,158 core-s, R 9,624, L 63,800 (C's arm 32,679, 32.7 a deal; S's 31,121, 31.1 a
+    deal). About 24.1 core-hours in all, against about 33 planned. C's arm ran beside S's for
+    its first 2 hours, so the two arms' seconds don't measure f16's cost.
+  - **Three interruptions; every judged figure comes from pieces that ran unbroken from their
+    start.** No partial rows were kept or read, and every restart played the same hands and deals.
+    - 10:50 UTC: the container was reclaimed (no tracked task was running). L's two arms and P at
+      fish247 were cut. The runner restarted them at 11:39. It now holds a lock and clears the
+      old machine's process ids (#201).
+    - 15:48 UTC: the container's memory limit (15 GB) killed C's L arm, by the worker's mistake.
+      Three Python 3.11 diagnostic table runs for S1b's cloud refusal, about 2.4 GB each, ran
+      beside both L arms. The runner stopped C as its rule says (`STOP.oom-1548`). The manager
+      (16:00 UTC): clear the stop and run L again from its start; P and R stand. The worker now
+      checks the memory headroom before running anything beside a judged run.
+    - 18:05 UTC: the arms moved to one after the other. The searcher keeps the last 1,024
+      solves of each kind for the whole run (`search/src/six.rs`'s `Caches`, never cleared), and
+      its multiway cache fills only at about deal 880 (about 7 MB an entry; the search crate's
+      README, "To do", corrected 4 Dec after a probe). So an L arm grew by about 1.3 GB a 100
+      CPU-minutes, to about 9 GB at 1,000 deals. Both arms together reached 9.4 GB and would
+      have passed 15 GB at about 20:30. S's arm, 2 hours in, was stopped; C's ran on alone, then
+      S's ran from its start. Peaks alone: 9.1 GB (C), 9.6 GB (S); `judged_C/memory.log`.
 
 ## S1b: P off the default, and (b) pre-registered again without P (4 Dec 2026)
 
@@ -8313,6 +8395,342 @@ progress, summary; tested in `tools/s1b_r0p/tests`). Written before Kevin runs a
 - **Time**: about 1 to 1.5 hours of the Mac. The same agent's 11 tables took 51 minutes there on
   3 Dec.
 - **Cost**: $0.
+
+## S1b.0: (c) before the turn, Mark 3's two files (4 Dec 2026)
+
+S1b - 1 for Manager Fred. The menu job's two before-the-turn files, relayed from Kevin's Mac:
+`runs/s1b/menu_mark3/results/s1b-menu-wide-sizes.md` and `s1b-menu-tally.md`. Write-up:
+`results/README.md`, "Before the turn: the two files". $0. They finish (c)'s reading, fixed
+before the run (S0's item 4).
+- **Where LBR6-wide-T's sizes gain** (2,000 deals, +320.3 ± 17.5): 126.3 bb/100 over fcpa's
+  options by LBR6's local values. Preflop 88.9 (70%), flop 18.6, turn 12.9, river 6.0. S0's
+  stand-in had 71.3, three quarters of it preflop.
+- **Mark 3 is more exposed than the stand-in** to preflop re-raises of 2 pots (34.5 against
+  12.5) and to min bets on the turn and river (10.1 and 5.1, against 1.7 and 1.3).
+- **The bots' sizes** against Mark 3's menu: 74.8% off the menu, as on the stand-in.
+- **The reading**:
+  - Before the flop, all eight of wide-T's profitable sizes are candidates: re-raises of about
+    2 pots, 1.1 pots and the minimum (75.6 together), opens to 5bb and 2bb (12.5), and three
+    small ones.
+  - On the flop, six are candidates (13.6): the min bet, the min-raise, bets of 1.1 and 0.5
+    pots, a raise of 1.1 pots and a bet of 0.2 pots.
+  - Bets and raises of 2 pots on the flop (5.0) are not: no bot makes them.
+  - None is on the out-of-distribution list.
+- **What the figures are**: local values against Mark 3 as built. They locate the exposure,
+  translation as much as the menu. N lowered wide-T's whole win by 13.4 ± 3.4 of 344 in the
+  screen. The list chooses nothing: a size enters S1b's menu only through (c)'s lab runs.
+- **Next, $0**:
+  - the same table on the lab R0 with N, from (b)'s E against R, once that condition is merged;
+  - two pre-registered lab checks of preflop translation: preflop search on, and the preflop
+    candidates on the tree at 64M.
+  - The turn and river min bets (15.2) are translation after the flop, which (b)'s E measures.
+
+## S1b step 3: two lab checks of preflop translation, pre-registered; 3(b)'s training (4 Dec 2026)
+
+S1b - 1 for Manager Fred (approved at $0, 4 Dec). Pre-registration: `runs/s1b/preflop/PREREG.md`,
+written before any judged deal or hand. Mark 3's leak to LBR6-wide-T is mostly before the flop
+(88.9 of 126.3 bb/100 over fcpa, `runs/s1b/menu_mark3/results/README.md`).
+- **Build** (`engine/crates/abstract_game`, tested): `Size::MinRaise`, the smallest legal raise,
+  and two menus that add the fixed reading's preflop candidates to six-lean beside its own sizes:
+  `six-lean-reraises` (the min re-raise, re-raises of 1.1 and 2 pots at the 3-bet; 75.6 of the
+  88.9) and `six-lean-opens` (opens to 2 and 5 big blinds; 12.5).
+- **Why two menus**: all the candidates on one menu need 19.7 GB at the lab's 10 buckets, more
+  than the 15 GB container (a technical limit). Each half fits: 243M and 197M information sets,
+  6.8 and 5.5 GB (six-lean 75M).
+- **3(b)**: the lab configuration trained again on each menu, 64M iterations, stages at 16M, 32M
+  and 64M (`runs/s1b/preflop/train.sh`), started first (training reads nothing). Done at 16:15
+  UTC: Q_re in 4,197 s (peak 10.5 GB), Q_op in 4,259 s (8.7 GB), 1.44 to 1.46 times B's time.
+  The sha256s were recorded before any reading (`runs/s1b/preflop/results/README.md`).
+- **3(a)**: the lab file with the preflop search of pots of two (`pfsearch:`), after a build that
+  lets `search lbr6` play it and a pilot that fixes its sizes.
+- **Baseline**: the P check's lab file B, in this container, read with never-all-in and
+  near-all-in. Every arm is compared with it on LBR6-wide-T (12,000 deals, one seed, paired by
+  deal, with the table by size) and on the seven training tables (60,000 hands a table).
+- **Reading**: the preflop leak falls if De + 2.5 SE < 0 and the preflop rows fall; the tables
+  don't lose if x_T + 1.96 SE ≥ 0. Both for a 3(b) menu: a paid plan for its sizes goes to the
+  manager. Both for 3(a): (b) with preflop search on is worth registering. Read once.
+- **Seeds**: `s1b-preflop-lab-checks`, 1,302,801 to 1,302,840. The held-out tables are in
+  nothing.
+- **Cost**: $0.
+
+
+## S1b step 3(b): read once, neither preflop menu passes (4 Dec 2026)
+
+S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`, "Reading
+(fixed)"); the figures and the run's times are in `runs/s1b/preflop/results/README.md`, "3(b),
+read once". Against R (the lab file B), in bb/100:
+- **Q_re** (`six-lean-reraises`): LBR6-wide-T's win falls by 95.8 ± 7.2 (z -13.37), and the
+  preflop over fcpa from 85.0 to 62.2: the leak falls. At the tables it loses 6.8 ± 0.9
+  pooled over 420,000 hands, at all seven (stations -23.3 ± 3.9): the guard fails.
+- **Q_op** (`six-lean-opens`): De -69.3 ± 6.8 (z -10.21), preflop over fcpa 76.4: the leak
+  falls. Tables -7.3 ± 0.8 pooled, all seven negative (maniacs -14.5 ± 2.8): the guard fails.
+- **Verdict**: neither menu is worth (c)'s budget, so no paid plan; the joint menu does not
+  come back. Beside: no illegal action in E; over fcpa falls on every street. Trade-off t1
+  (equal iterations on trees 3.2 and 2.6 times B's) is untested; the 32M files at the tables
+  would show at $0 whether the loss shrinks with training.
+- **3(a)'s pilot** (20:20 to 20:22 UTC, alone; `runs/s1b/preflop/results/pilot_a/`): no stop
+  (no illegal action, no crash, no table losing by 3 SE; the strategy flags were R's, beside).
+  12,000 deals project 0.8 h and the seven tables at 60,000 hands 9.1 h, so N_E = 12,000 and
+  N_T = 60,000, as registered. In 200 deals A searched 516 of its 6,694 preflop decisions (all
+  the pots of two after an off-menu action, no fallback). The judged runs started at 20:22.
+- **Cost**: $0.
+
+## S1b step 3(b), t1: the 32M files and B's calibration at the tables, pre-registered (4 Dec 2026)
+
+S1b - 1, the manager's go (20:22 and 20:25 UTC) after 3(b)'s reading. Plan, written before any
+hand: `runs/s1b/preflop/T1.md`. A diagnostic, not a gate.
+- **Question**: does the menus' table loss to R (-6.8 and -7.3 bb/100 at 64M) change from 32M
+  to 64M iterations? Trade-off t1 (equal iterations on trees 3.2 and 2.6 times B's) would
+  predict it shrinks.
+- **Runs** (`run_t1.sh`): Q_re's and Q_op's 32M files against R at the seven training tables,
+  60,000 hands each, on 3(b)'s T seeds so each deck pairs with the 64M run's; then B's own 16M
+  and 32M files against B as the calibration. After 3(a)'s judged runs, alone in the container.
+- **Reading** (`read_t1.py`): per menu, the change x64 - x32, paired by deck; it shrinks if at
+  least 2 SE above 0, grows if at least 2 SE below, else no clear change. B16 and B32 beside.
+- **Cost**: $0, about 4 h 30 min.
+
+## S1b step 3(a): read once, the preflop search passes both conditions (4 Dec 2026)
+
+S1b - 1, $0 in the container, as pre-registered (`runs/s1b/preflop/PREREG.md`); the figures are
+in `runs/s1b/preflop/results/README.md`, "3(a), read once". A is the lab file B with the preflop
+search of pots of two on (`pfsearch:`, PR #205), against R (B), in bb/100:
+- **The preflop leak falls**: LBR6-wide-T's win falls by 93.6 ± 6.1 (z -15.26), and the
+  preflop over fcpa from 85.0 to 28.5. The flop's rises from 36.0 to 43.8 (beside).
+- **The tables don't lose**: +0.4 ± 0.3 pooled over 420,000 hands (nits -2.3 ± 0.7 and tags
+  -1.7 ± 0.8, lags +2.4 ± 0.9 and maniacs +4.1 ± 1.2, beside).
+- **Verdict**: (b) with preflop search on is a variant worth registering (reading 4); that goes
+  to the manager. Unlike the two menus (3(b)), the search cuts the leak without a cost at the
+  tables. Trade-off t6: 59% of the off-menu preflop decisions are in pots of three or more and
+  stay with the blueprint.
+- The pilot's projection (about 10 h) overstated the judged runs (under 1 h), as its timing
+  was mostly start-up; the sizes were the registered ones either way.
+- **Cost**: $0.
+
+## S1b.0: R0-P against B0 on the Mac, read once (4 Dec 2026)
+
+Kevin's free run of `runs/s1b/mac_r0p/MAC.md` (Kevin's Mac, arm64, 8 cores; commit 6f9f68e;
+Mark 3's file checked by its sha256), relayed by the manager; the figures are in
+`runs/s1b/mac_r0p/RESULT.md`. R0-P (Mark 3 + N) minus B0, `compare.py`, 6,000 hands a table,
+"replayed 6 times", seeds 1,301,546 to 1,301,556, 0 hands not replayable:
+- **Training tables, pooled**: -18.3 ± 2.5 bb/100 over 42,000 hands (3 Dec's loss split:
+  -19.4 ± 3.3, z +0.27).
+- **Held-out tables, pooled** (reported only): -14.9 ± 3.5 over 24,000 (3 Dec: -23.6 ± 4.0,
+  z +1.65).
+- **Per table**: the largest losses at stations (-66.2 ± 10.8) and maniacs (-32.1 ± 7.7); the
+  only wins at nits (+7.8 ± 3.8) and tags (+4.9 ± 4.0).
+- **Reading** (`MAC.md`): it agrees with 3 Dec (no |z| over 3). The figure starts S1b.0's
+  projection against B0: a candidate clears S1b's table bar (about +1.5 bb/100) only with an
+  expected gain over about 19.8 bb/100, so S1b.0's result goes to Kevin under that rule before
+  any money is spent on S1b.
+- **Cost**: $0.
+
+## S1b, (b) with the preflop search: the build and Amendment 1 (4 Dec 2026)
+
+S1b - 1, $0, after the manager's go for option A of `runs/s1b/b_lab/PREREG_PF.md`. S_pf is (b)'s
+searcher with the preflop search of pots of two on.
+- **The build** (#210): `preflop=two` on a `search6:` name.
+  - Preflop decisions go to the table preflop search on the same blueprint.
+  - The searcher's own preflop actions are read by the solve that played them, so the flop
+    search starts from the range S_pf played.
+  - Its counts and each preflop solve's time (`preflop_solve_ms`) are in the reports.
+  - Tests: with the option off, play and reports are S's; with it on, the preflop play is
+    `pfsearch:`'s and the postflop play is S's in hands it didn't touch; the own-range rule on
+    a constructed hand; refused without the pfleaf; an ignored test playing table-match and
+    LBR6-wide-T by name.
+- **What the tests showed**: in the arena (S_pf among five R) and the speed set (recorded by R
+  seats), every preflop action is on the menu, so the preflop search never fires.
+- **Amendment 1** (the manager's, before anything ran):
+  - (b)'s A is taken as S_pf's. In its place, a 1,215-deal equivalence check on (b)'s first
+    three A shards: rows hand for hand and the digest; any difference stops.
+  - The speed set stays; it times the postflop path. The preflop solve times come from E's
+    LBR6 records (count, p50, p95, p99, worst), reported, not a gate.
+  - Compute falls from about 176 to about 166 core-hours.
+  - Seeds: `s1b0-b-lab-n-pfsearch`, 1,301,558 to 1,301,565.
+- **Next**: after t1, alone in the container: the pfleaf, the equivalence, the pilot, then E, T
+  and speed; A's check once (b)'s results are merged.
+- **Cost**: $0.
+
+## S1b step 3(b), t1: read once, the menus' table losses shrink with training (5 Dec 2026)
+
+S1b - 1, $0 in the container, as `runs/s1b/preflop/T1.md` fixed it; the figures are in
+`runs/s1b/preflop/results/README.md`, "t1, read once". The menus' 32M files against R (B at
+64M) at the seven training tables, 60,000 hands a table, paired by deck with the 64M runs, in
+bb/100:
+- **Q_re**: -13.0 ± 0.9 at 32M, -6.8 ± 0.9 at 64M, change **+6.2 ± 0.7** (z +8.66).
+- **Q_op**: -14.0 ± 0.9 at 32M, -7.3 ± 0.8 at 64M, change **+6.7 ± 0.7** (z +10.11).
+- **Reading**: for both, the table loss shrinks with training, which is consistent with
+  trade-off t1 (undertraining on the bigger trees) without proving it. Every table gains.
+- **Beside, the calibration**: B16 -13.0 ± 0.8 and B32 -6.4 ± 0.6 against R. At equal
+  iterations the menus stay about as far behind B. Per information set (the menus' 64M files
+  at 0.26 and 0.33, B32 at 0.42) they lose about what B does at similar training. Whether the
+  menus match B at B's training per information set (about 207M and 167M iterations) is open
+  and goes to the manager.
+- **The container restarted** during Q_op32's maniacs table. It was played again from its first
+  hand on the same seed, and the cut-off try was overwritten unread.
+- **Cost**: $0, 5 h 32 min.
+
+## S1b.0, candidate (b) on lab_n: read once, S gains at the tables and is far less exploitable (6 Dec 2026)
+
+The S4/S5 worker for Manager Fred, as `runs/s1b/b_lab/PREREG_N.md` fixed it: the searcher S on the
+lab R0 without P against that blueprint R. Shards played in the container ($0) and on the
+third and fourth cloud runs (`runs/s1b/b_lab/cloud/CLOUD.md`), merged with 4add526's
+`tools/shards.py` once all were done, read once. Figures and files:
+`runs/s1b/b_lab/results_n/README.md`. In bb/100:
+- **T** (seven training tables, 10,800 hands each, pooled, "replayed 6 times"): **x_T = +13.44
+  ± 2.14**, z +6.28. Every table gains: stations +36.0 ± 10.9, mixed +15.8 ± 5.2, maniacs +15.1
+  ± 5.9, lags +12.0 ± 4.1, fish247 +5.1 ± 3.8, tags +5.0 ± 2.6, nits +5.0 ± 2.5.
+- **E** (LBR6-wide-T, 12,000 deals, paired by deal, all-in equity): +295.4 ± 6.7 against R,
+  +125.0 ± 7.5 against S, **De = -170.4 ± 7.1**, z -23.8 (A6: -164.4 ± 6.3).
+- **Guards**: x_T + 1.96 SE_T = +17.6 ≥ 0, and De + 1.96 SE_E = -156.4 < Te (20, provisional).
+  Both hold. p_T = 1.7 × 10^-10, p_E under 10^-100.
+- **Reported**: the arena (S among five R, 8,100 deals) +0.07 ± 3.67, AIVAT +1.55 ± 2.82; speed
+  on one thread p50 319 ms, p95 13.8 s, p99 25.2 s, worst 42.4 s (the two-player turn), no
+  fallback; 29.3 solves a deal against LBR6, `past_leaf` 0.57%, no fallback or illegal action.
+  The bank's EV loss isn't built (the bank can't seat `search6:`).
+- **Reading**: the selection rule and Te are Kevin's, so the figures rank nothing yet; the lab
+  gain for the rule is x_T. This is the screen's figure on one training, never (b)'s gain.
+- **Checks**: 58 shards played both in the container and on the fourth run are the same to the
+  bit; the first done counts. One container restart (es-005), played again from its start,
+  its partial files deleted unread.
+- **Seen early**: es-008's line (5 Dec) and es-000's report (6 Dec, minutes before the merge),
+  one shard of 100 each. Nothing was decided on them.
+- **Cost**: the fourth cloud run about $4.21 (188 shards, 2.37 hours; T took 51 CPU-hours
+  against about 23 projected), so (b)'s cloud total is about $13.64 of the $19.43 approved;
+  the container $0.
+
+## S0: E1b, the no-pruning lab bank, results (6 Dec 2026)
+
+Run as pre-registered above, with its amendment.
+- **Cost and time:** $0, this container's 4 cores, about 9.8 container-hours: 3 Dec 21:00 to
+  4 Dec 04:35 UTC, then 6 Dec 12:46 to 14:56 UTC.
+- **Records** (`runs/s0/evaluation/bank_np/`):
+  - `analyze.py`, unchanged since its pre-registration, and its output `analysis.txt` and
+    `analysis.json`;
+  - `results/`: every reading with its per-deal or per-hand rows, plus the binaries' and k10's
+    sha256;
+  - `STATUS.md`: the interruptions.
+- Everything here is proposed for Kevin; no gate changes.
+
+**How it ran.**
+- N0, then N1 to N5. Each was trained to 16M, 32M and 64M, then read on every metric.
+- Times a run:
+  - training 0.69 to 0.78 h;
+  - BR6 0.43 to 0.51 h;
+  - LBR6-wide-T about 0.12 h a deal set;
+  - LBR6 fcpa6 0.01 h;
+  - the arena 0.04 h;
+  - the seven tables 0.09 h.
+- Interruptions (`STATUS.md`). No reading was used in part: every result is written to a
+  temporary file and renamed only when it completes.
+  - **A container restart, 4 Dec about 00:58 UTC**, stopped N2's 32M-to-64M stage. The stage was
+    rerun from the 32M checkpoint, the path every stage takes.
+  - **The pause, 4 Dec 04:35 to 6 Dec 09:54 UTC**, was Kevin's usage decision. It stopped one
+    LBR6 reading 30 seconds in.
+  - **After resuming, the container was reclaimed while the session was idle**, so nothing ran
+    until 12:46 UTC.
+  - `steps.jsonl` therefore lists `train-N2-64000000` twice and `lbr6-widet-N4-1300911` three
+    times.
+- `compare.py` replayed every decision on the tables: 0 not replayed in every `.out`.
+
+**Results** (`analysis.txt`): σ_T by the method of moments, with its 95% interval by test
+inversion. The E1 column gives E1's R and B1 to B5 (pruning at -3M), read on the same deals,
+except where it is marked as nine or eight runs.
+
+| Metric | Runs | Scores (N0 to N5) | σ_T (95%) | Evaluation sd a run | E1, pruning |
+| --- | ---: | --- | --- | ---: | --- |
+| LBR6-wide-T A6, 3,000 deals, 1,301,909 | 6 | +339.8, +332.5, +321.3, +308.7, +333.7, +328.9 | **8.4** (0 to 26.0) | 7.17 | 4.4 (0 to 19.5) |
+| LBR6-wide-T all-in equity, 1,301,909 | 6 | | 6.5 (0 to 26.0) | 9.33 | 2.4 (0 to 16.5), nine runs |
+| LBR6-wide-T A6, fresh deals 1,300,911 | 6 | +344.9, +341.3, +335.5, +345.8, +346.6, +348.3 | 0 (0 to 9.0) | 7.00 | 5.3 (0 to 20.5) |
+| LBR6-wide-T A6, both deal sets (6,000 deals) | 6 | +342.3, +336.9, +328.4, +327.3, +340.1, +338.6 | **3.8** (0 to 14.0) | 5.01 | 0.7 (0 to 11.5), post hoc in E1 |
+| LBR6 fcpa6 A6, 40,000 deals | 6 | +39.0, +39.1, +38.7, +38.3, +39.2, +37.7 | **0** (0 to 0.7) | 1.24 | 1.0 (0 to 3.0), eight runs |
+| BR6 (256M iterations, 1M hands) | 6 | +5.78, +5.67, +6.09, +5.15, +6.20, +5.51 | **0** (interval empty, below); 0.39 (0.25 to 0.9) with all of the spread counted as training | 1.19 | 0 (0 to 1.65), nine runs |
+| Arena, each N at one seat among five N0, plain | 5 contrasts | -0.22, +0.06, -0.15, -0.08, -0.49 | **0** (0 to 0.43) | 0.41 | 0 (0 to 0.69) |
+| the same, AIVAT | 5 | -0.35, +0.26, +0.10, +0.26, +0.02 | 0 (0 to 0.67) | 0.28 | 0.12 (0 to 0.81) |
+| Training tables, mean of the seven (`compare.py` against N0, "replayed 6 times") | 5 | +0.38, +0.21, +3.69, -1.06, +3.18 | **1.0** (0 to 5.5) | 1.79 | 0.76 (0 to 5.25), E1's post hoc method |
+
+- **BR6's interval is empty.**
+  - The six readings spread less (sd 0.39) than independent errors of 1.19 each would allow,
+    so even σ_T = 0 is rejected at the lower tail.
+  - A likely cause: the runs share the 1M valuation hands (seed 1,301,908), so their errors are
+    correlated and the independent-errors model overstates them.
+  - The bound with all of the spread counted as training, 0.39 (0.25 to 0.9), is the usable
+    figure.
+- **The two wide-T deal sets** over N0 to N5 correlate +0.15 (E1: -0.30). Seed 1,301,909 reads
+  σ_T 8.4, while the fresh deals read 0; with six runs, neither is far from the other's interval.
+- **Per table** (covariance from the per-hand rows):
+  - σ_T is 0 on five tables, 4.3 on mixed (0 to 16.5) and 5.2 on maniacs (0 to 22.5).
+  - N0's common offset (the mean of the five contrasts) is largest on tags, +4.10 ± 2.11
+    (z +1.94), and on stations, +8.99 ± 7.58 (z +1.19). Every other table has |z| ≤ 1.10, and
+    the mean of the seven is +1.28 ± 1.76.
+  - None reaches the 2.69 that seven two-sided tests at 5% need. E1's R had fish247 at z +2.51;
+    N0 has fish247 at +0.03.
+- **Runs per arm for 80% power** (pooled t, m = n, one-sided α 0.025, at σ_T's point estimate
+  and its upper 95% end; `calibrate.py`'s table 3):
+  - LBR6-wide-T, 3,000 deals: 6 and 30 at a 20 bb/100 margin, 4 and 12 at 33;
+  - LBR6-wide-T, 6,000 deals: 3 and 10 at 20, 3 and 5 at 33;
+  - BR6: 3 at 4.2, 7 at 2 (σ_T 0);
+  - LBR6 fcpa6: 3 at 5, at both ends;
+  - the arena: 4 and 7 at 1;
+  - the tables' mean: 4 and 23 at 5.
+- **The three looks** (table 4, a bank of 5), LBR6-wide-T at a 20 bb/100 margin:
+  - 3,000 deals, σ_T 8.4:
+    - true difference 0: PASS 2.2%, FAIL 96.1%;
+    - true +20: PASS 56.9%, FAIL 19.2%, INCONCLUSIVE 23.9%, 3.7 runs on average.
+  - 6,000 deals, σ_T 3.8:
+    - true 0: PASS 1.3%, FAIL 98.7%;
+    - true +20: PASS 92.9%, FAIL 6.4%, INCONCLUSIVE 0.7%, 2.4 runs on average.
+
+**What it decides**, under the pre-registered rules:
+- **This is the bank for S1b.0's lab case-B comparisons without pruning.** Candidates trained
+  without pruning are read against N0 to N5 on these deals and settings (`bank_np/results/`).
+  E1's bank stays the one for comparisons that keep pruning at -3M.
+- **The run counts per metric** are the ones above (proposed).
+- **LBR6-wide-T as a primary metric, by E1's rule at 3,000 deals: no, narrowly**, as in E1. The
+  rule allows at most 5 runs an arm; the count is 6 at α 0.025 (5 at 0.05).
+  - Beside it: at 6,000 deals, 3 runs at the point estimate and 10 at its upper end.
+  - The manager decision of 3 Dec sets 6,000 deals for plans pre-registered from now on,
+    S1b.0's included.
+- Nothing is promoted or rejected.
+
+**Secondary (decides nothing): no pruning minus pruning at -3M**, at 64M, on the same deals.
+- Six runs an arm. The SE combines both banks' evaluation errors and the pooled training sd; the
+  95% interval is from t with 10 degrees of freedom. Positive means no pruning is more
+  exploitable.
+- The estimates:
+
+  | Metric | No pruning minus pruning | z | 95% interval |
+  | --- | --- | ---: | --- |
+  | LBR6-wide-T A6, 6,000 deals | +2.45 ± 3.19 | +0.77 | -4.66 to +9.56 |
+  | LBR6-wide-T, seed 1,301,909 | +0.65 ± 5.46 | | |
+  | LBR6-wide-T, seed 1,300,911 | +4.25 ± 4.54 | | |
+  | LBR6 fcpa6 | +1.29 ± 0.93 | +1.40 | -0.77 to +3.35 |
+  | BR6 | +1.39 ± 0.70 | +1.97 | -0.18 to +2.96 |
+
+- Every point estimate leans slightly towards pruning, and no interval excludes 0.
+- BR6's SE takes the evaluation errors as independent. Both banks were valued on the same
+  hands, so it is probably overstated, and the BR6 difference may be clearer than z +1.97 says.
+  The valuations don't keep per-hand values, so this can't be checked from these files. A
+  paired valuation on common hands would settle it if it matters.
+- Kevin's choice of no pruning for S1b rests on `runs/phase8b/cfr_pruning/AUDIT.md`, not on this.
+- **Speed.** Training to 64M averaged:
+  - no pruning: 24,439 iterations a second, 0.73 h;
+  - pruning: 21,141, 0.85 h.
+
+  This doesn't measure pruning's cost. Pruning skips work, so it should be the faster arm.
+  Within E1b alone, speeds vary by 13% (22,894 to 25,772), so the container's speed varies,
+  and the banks ran on different days.
+
+**Kept and not kept.**
+- **Kept:** the readings, all in `results/`, with the per-deal and per-hand rows.
+- **Not kept:** the strategy files, under the manager decision of 3 Dec. They are in this
+  container's scratch directory only.
+- **Retraining:** a new bank of the configuration retrains at $0 from:
+  - `specs/` and `run.sh`;
+  - the binaries' sha256, from main at 0107730;
+  - E1's k10 build log.
+
+  Four-thread training doesn't repeat bit for bit (E1), so a retrain is a new bank, not these
+  files.
 
 ## Research notes (paraphrased, with sources)
 

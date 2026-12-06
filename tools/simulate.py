@@ -536,7 +536,8 @@ def app_move(h: Hand, me: int, adv) -> Tuple[str, float]:
 # Phase 8 (B8): the blueprint takes the app's seat and is compared with B0 in the same seat on
 # the same seeds (tools/compare.py, docs/research/runs/phase8/README.md, "Held-out tables").
 # The variant {"agent": "blueprint:<file>"} (or Mark 4's searcher "search6:<file>[?options]",
-# Phase 8b, or one of LBR's chumps, "lbr-call", ...) asks
+# Phase 8b, the table preflop search "pfsearch:<file>[?options]", or one of LBR's chumps,
+# "lbr-call", ...) asks
 # pokerscribe_engine.Strategy at the hand replayed in the rules engine, draws its move with
 # keyed randomness, and plays it here as the app's move.
 UNIT = 50  # engine chips a simulator chip: blinds 1/2 are the engine's 50/100
@@ -566,8 +567,9 @@ def agent_name(overrides: Optional[dict]) -> Optional[str]:
 
 def parse_variant(text: str) -> dict:
     """A variant from the command line: JSON overrides of advice.TUNING, or a Rust strategy's
-    name ("blueprint:<file>", "search6:<file>[?options]", "lbr-call", ...) for {"agent": name}."""
-    if text.startswith(("blueprint:", "search6:", "lbr-")):
+    name ("blueprint:<file>", "search6:<file>[?options]", "pfsearch:<file>[?options]",
+    "lbr-call", ...) for {"agent": name}."""
+    if text.startswith(("blueprint:", "search6:", "pfsearch:", "lbr-")):
         return {"agent": text}
     return json.loads(text)
 

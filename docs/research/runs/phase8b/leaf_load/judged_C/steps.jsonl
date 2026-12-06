@@ -1,0 +1,57 @@
+{"step":"start C: commit 4add526, search c5a85f73d35e070f, bindings cf5f930464e1627a, lab_n.bps f9d4ea259856353b, leaf 3948899e78977ebb, read=never-all-in+near-all-in, N_V 600, N_L 1000, seeds P 1301611 + i, R 1301621 + i, L 1301632","at":"2026-12-04T08:46:58Z"}
+{"step":"judged_C L-S: start","at":"2026-12-04T08:46:58Z"}
+{"step":"judged_C L-V: start","at":"2026-12-04T08:46:58Z"}
+{"step":"judged_C P-mixed: start","at":"2026-12-04T08:46:58Z"}
+{"step":"judged_C P-stations: start","at":"2026-12-04T08:46:58Z"}
+{"step":"judged_C P-mixed: exit 0, 1638 s","at":"2026-12-04T09:14:16Z"}
+{"step":"judged_C P-nits: start","at":"2026-12-04T09:14:16Z"}
+{"step":"judged_C P-stations: exit 0, 3048 s","at":"2026-12-04T09:37:46Z"}
+{"step":"judged_C P-tags: start","at":"2026-12-04T09:37:46Z"}
+{"step":"judged_C P-nits: exit 0, 2313 s","at":"2026-12-04T09:52:49Z"}
+{"step":"judged_C P-lags: start","at":"2026-12-04T09:52:49Z"}
+{"step":"judged_C P-lags: exit 0, 1735 s","at":"2026-12-04T10:21:44Z"}
+{"step":"judged_C P-maniacs: start","at":"2026-12-04T10:21:45Z"}
+{"step":"judged_C P-tags: exit 0, 2998 s","at":"2026-12-04T10:27:44Z"}
+{"step":"judged_C P-fish247: start","at":"2026-12-04T10:27:44Z"}
+{"step":"judged_C P-maniacs: exit 0, 454 s","at":"2026-12-04T10:29:19Z"}
+{"step":"start C: commit 4add526, search c5a85f73d35e070f, bindings cf5f930464e1627a, lab_n.bps f9d4ea259856353b, leaf 3948899e78977ebb, read=never-all-in+near-all-in, N_V 600, N_L 1000, seeds P 1301611 + i, R 1301621 + i, L 1301632","at":"2026-12-04T11:39:23Z"}
+{"step":"judged_C L-V: start","at":"2026-12-04T11:39:23Z"}
+{"step":"judged_C L-S: start","at":"2026-12-04T11:39:23Z"}
+{"step":"judged_C P-fish247: start","at":"2026-12-04T11:39:23Z"}
+{"step":"judged_C P-fish247: exit 0, 3608 s","at":"2026-12-04T12:39:31Z"}
+{"step":"P: pass","at":"2026-12-04T12:39:32Z"}
+{"step":"judged_C_R P-mixed: start","at":"2026-12-04T12:39:32Z"}
+{"step":"judged_C_R P-stations: start","at":"2026-12-04T12:39:32Z"}
+{"step":"judged_C_R P-mixed: exit 0, 1351 s","at":"2026-12-04T13:02:03Z"}
+{"step":"judged_C_R P-nits: start","at":"2026-12-04T13:02:03Z"}
+{"step":"judged_C_R P-stations: exit 0, 1887 s","at":"2026-12-04T13:10:59Z"}
+{"step":"judged_C_R P-tags: start","at":"2026-12-04T13:11:00Z"}
+{"step":"judged_C_R P-nits: exit 0, 1867 s","at":"2026-12-04T13:33:10Z"}
+{"step":"judged_C_R P-lags: start","at":"2026-12-04T13:33:10Z"}
+{"step":"judged_C_R P-tags: exit 0, 2082 s","at":"2026-12-04T13:45:42Z"}
+{"step":"judged_C_R P-maniacs: start","at":"2026-12-04T13:45:42Z"}
+{"step":"judged_C_R P-maniacs: exit 0, 611 s","at":"2026-12-04T13:55:53Z"}
+{"step":"judged_C_R P-fish247: start","at":"2026-12-04T13:55:53Z"}
+{"step":"judged_C_R P-lags: exit 0, 1495 s","at":"2026-12-04T13:58:05Z"}
+{"step":"judged_C_R P-fish247: exit 0, 2474 s","at":"2026-12-04T14:37:07Z"}
+{"step":"R: pass","at":"2026-12-04T14:37:08Z"}
+{"step":"judged_C L-V: exit 137, 14958 s","at":"2026-12-04T15:48:41Z"}
+{"step":"STOP: L-V in judged_C failed (exit 137)","at":"2026-12-04T15:48:41Z"}
+{"step":"judged_C L-S: exit 143, 14958 s","at":"2026-12-04T15:48:41Z"}
+{"step":"C: fails or stopped: L-V in judged_C failed (exit 137) ","at":"2026-12-04T15:48:41Z"}
+{"step":"incident: at 15:48:41 the container memory group (15 GB) OOM-killed L-V (search.4add526 pid 431, 5.2 GB anon) while the worker ran three Python 3.11 diagnostic compare.py runs (about 2.4 GB each) beside both L arms; the stop above is that kill, not a fault of C or S. No partial rows were kept or read. The manager (16:00 UTC): clear the stop and run L again from its start on the same deals; P and R stand. STOP kept as STOP.oom-1548","at":"2026-12-04T16:03:43Z"}
+{"step":"start C: commit 4add526, search c5a85f73d35e070f, bindings cf5f930464e1627a, lab_n.bps f9d4ea259856353b, leaf 3948899e78977ebb, read=never-all-in+near-all-in, N_V 600, N_L 1000, seeds P 1301611 + i, R 1301621 + i, L 1301632","at":"2026-12-04T16:03:43Z"}
+{"step":"judged_C L-S: start","at":"2026-12-04T16:03:43Z"}
+{"step":"judged_C L-V: start","at":"2026-12-04T16:03:43Z"}
+{"step":"P: pass","at":"2026-12-04T16:03:43Z"}
+{"step":"R: pass","at":"2026-12-04T16:03:43Z"}
+{"step":"memory: the searcher caches every solve by public state for the whole run (search/src/six.rs), so each L arm grows with its deals (about 1.3 GB a 100 CPU-min; about 11 GB at 1,000 deals); both at once would pass the 15 GB limit about 20:30 UTC. The arms run one after the other instead, same commands and deals: the runner is stopped, L-S (2 h in, no rows kept) is stopped, L-V goes on alone on 4 cores; c_finish_lv.sh finishes its piece when it ends and starts run_judged.sh C again, which then runs L-S alone from its start","at":"2026-12-04T18:05:13Z"}
+{"step":"judged_C L-V: ended alone ( real	213m24.488s user	543m25.639s sys	1m13.614s )","at":"2026-12-04T19:37:23Z"}
+{"step":"judged_C L-V: files kept (deal rows 1000), no illegal action; run_judged.sh C starts again for L-S","at":"2026-12-04T19:37:23Z"}
+{"step":"start C: commit 4add526, search c5a85f73d35e070f, bindings cf5f930464e1627a, lab_n.bps f9d4ea259856353b, leaf 3948899e78977ebb, read=never-all-in+near-all-in, N_V 600, N_L 1000, seeds P 1301611 + i, R 1301621 + i, L 1301632","at":"2026-12-04T19:37:23Z"}
+{"step":"judged_C L-S: start","at":"2026-12-04T19:37:23Z"}
+{"step":"P: pass","at":"2026-12-04T19:37:23Z"}
+{"step":"R: pass","at":"2026-12-04T19:37:24Z"}
+{"step":"judged_C L-S: exit 0, 8445 s","at":"2026-12-04T21:58:08Z"}
+{"step":"L: pass","at":"2026-12-04T21:58:09Z"}
+{"step":"C: passes (P, L and R)","at":"2026-12-04T21:58:09Z"}

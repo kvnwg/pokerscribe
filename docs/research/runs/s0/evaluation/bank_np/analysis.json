@@ -1,0 +1,576 @@
+[
+ {
+  "metric": "LBR6-wide-T A6, 3,000 deals, seed 1,301,909 (N0 to N5)",
+  "runs": 6,
+  "scores": [
+   339.799,
+   332.524,
+   321.308,
+   308.735,
+   333.689,
+   328.942
+  ],
+  "Q": 607.352,
+  "evaluation_part_of_Q": 256.772,
+  "sigma_T": 8.374,
+  "sigma_T_95": [
+   0.0,
+   26.0
+  ],
+  "evaluation_sd_per_run": 7.166,
+  "note": "Sigma_E from the per-deal rows."
+ },
+ {
+  "metric": "LBR6-wide-T A6, 3,000 deals, seed 1,300,911 (N0 to N5)",
+  "runs": 6,
+  "scores": [
+   344.879,
+   341.256,
+   335.486,
+   345.8,
+   346.59,
+   348.255
+  ],
+  "Q": 108.347,
+  "evaluation_part_of_Q": 244.988,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   9.0
+  ],
+  "evaluation_sd_per_run": 7.0,
+  "note": "Sigma_E from the per-deal rows."
+ },
+ {
+  "metric": "LBR6-wide-T A6, 6,000 deals, both deal sets (N0 to N5)",
+  "runs": 6,
+  "scores": [
+   342.339,
+   336.89,
+   328.397,
+   327.268,
+   340.139,
+   338.598
+  ],
+  "Q": 197.983,
+  "evaluation_part_of_Q": 125.44,
+  "sigma_T": 3.809,
+  "sigma_T_95": [
+   0.0,
+   14.0
+  ],
+  "evaluation_sd_per_run": 5.009,
+  "note": "The mean of the two readings; the deal sets independent."
+ },
+ {
+  "metric": "LBR6-wide-T all-in equity, 3,000 deals, seed 1,301,909 (N0 to N5)",
+  "runs": 6,
+  "scores": [
+   340.542,
+   328.496,
+   316.347,
+   309.204,
+   332.713,
+   328.877
+  ],
+  "Q": 646.333,
+  "evaluation_part_of_Q": 435.352,
+  "sigma_T": 6.496,
+  "sigma_T_95": [
+   0.0,
+   26.0
+  ],
+  "evaluation_sd_per_run": 9.331,
+  "note": "Rows."
+ },
+ {
+  "metric": "LBR6-wide-T two deal sets (N0 to N5)",
+  "corr": 0.149
+ },
+ {
+  "metric": "LBR6 fcpa6 A6, 40,000 deals (N0 to N5)",
+  "runs": 6,
+  "scores": [
+   38.989,
+   39.119,
+   38.729,
+   38.312,
+   39.154,
+   37.65
+  ],
+  "Q": 1.708,
+  "evaluation_part_of_Q": 7.64,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   0.7000000000000001
+  ],
+  "evaluation_sd_per_run": 1.236,
+  "note": "Rows kept."
+ },
+ {
+  "metric": "BR6 (N0 to N5)",
+  "runs": 6,
+  "scores": [
+   5.778,
+   5.672,
+   6.094,
+   5.145,
+   6.196,
+   5.505
+  ],
+  "Q": 0.748,
+  "evaluation_part_of_Q": 7.118,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   null,
+   null
+  ],
+  "evaluation_sd_per_run": 1.193,
+  "note": "Evaluation errors independent."
+ },
+ {
+  "metric": "BR6 (N0 to N5), no evaluation error",
+  "runs": 6,
+  "scores": [
+   5.778,
+   5.672,
+   6.094,
+   5.145,
+   6.196,
+   5.505
+  ],
+  "Q": 0.748,
+  "evaluation_part_of_Q": 0.0,
+  "sigma_T": 0.387,
+  "sigma_T_95": [
+   0.25,
+   0.9
+  ],
+  "evaluation_sd_per_run": 0.0,
+  "note": "All of the spread counted as training."
+ },
+ {
+  "metric": "Arena plain (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   -0.22,
+   0.06,
+   -0.152,
+   -0.082,
+   -0.489
+  ],
+  "Q": 0.165,
+  "evaluation_part_of_Q": 0.662,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   0.43
+  ],
+  "evaluation_sd_per_run": 0.407,
+  "note": "Contrasts with N0; evaluation errors independent."
+ },
+ {
+  "metric": "Arena plain (N1 to N5), no evaluation error",
+  "runs": 5,
+  "scores": [
+   -0.22,
+   0.06,
+   -0.152,
+   -0.082,
+   -0.489
+  ],
+  "Q": 0.165,
+  "evaluation_part_of_Q": 0.0,
+  "sigma_T": 0.203,
+  "sigma_T_95": [
+   0.13,
+   0.59
+  ],
+  "evaluation_sd_per_run": 0.0,
+  "note": "All of the spread counted as training."
+ },
+ {
+  "metric": "Arena AIVAT (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   -0.354,
+   0.261,
+   0.097,
+   0.264,
+   0.019
+  ],
+  "Q": 0.257,
+  "evaluation_part_of_Q": 0.307,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   0.67
+  ],
+  "evaluation_sd_per_run": 0.277,
+  "note": "Contrasts with N0; evaluation errors independent."
+ },
+ {
+  "metric": "Arena AIVAT (N1 to N5), no evaluation error",
+  "runs": 5,
+  "scores": [
+   -0.354,
+   0.261,
+   0.097,
+   0.264,
+   0.019
+  ],
+  "Q": 0.257,
+  "evaluation_part_of_Q": 0.0,
+  "sigma_T": 0.253,
+  "sigma_T_95": [
+   0.16,
+   0.72
+  ],
+  "evaluation_sd_per_run": 0.0,
+  "note": "All of the spread counted as training."
+ },
+ {
+  "metric": "Table mixed (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   -4.826,
+   2.922,
+   6.402,
+   -8.546,
+   0.054
+  ],
+  "Q": 142.658,
+  "evaluation_part_of_Q": 70.317,
+  "sigma_T": 4.253,
+  "sigma_T_95": [
+   0.0,
+   16.5
+  ],
+  "evaluation_sd_per_run": 4.193,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table mixed",
+  "offset": -0.799,
+  "se": 4.198,
+  "z": -0.19
+ },
+ {
+  "metric": "Table stations (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   7.425,
+   3.616,
+   19.184,
+   3.769,
+   10.941
+  ],
+  "Q": 166.325,
+  "evaluation_part_of_Q": 255.6,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   16.75
+  ],
+  "evaluation_sd_per_run": 7.994,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table stations",
+  "offset": 8.987,
+  "se": 7.579,
+  "z": 1.186
+ },
+ {
+  "metric": "Table nits (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   1.447,
+   -0.045,
+   0.88,
+   2.55,
+   -1.291
+  ],
+  "Q": 8.531,
+  "evaluation_part_of_Q": 10.785,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   3.75
+  ],
+  "evaluation_sd_per_run": 1.642,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table nits",
+  "offset": 0.708,
+  "se": 1.636,
+  "z": 0.433
+ },
+ {
+  "metric": "Table tags (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   3.136,
+   5.692,
+   4.16,
+   3.621,
+   3.867
+  ],
+  "Q": 3.75,
+  "evaluation_part_of_Q": 23.149,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   1.25
+  ],
+  "evaluation_sd_per_run": 2.406,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table tags",
+  "offset": 4.095,
+  "se": 2.109,
+  "z": 1.941
+ },
+ {
+  "metric": "Table lags (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   6.186,
+   0.348,
+   1.2,
+   6.02,
+   1.912
+  ],
+  "Q": 30.636,
+  "evaluation_part_of_Q": 52.118,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   7.0
+  ],
+  "evaluation_sd_per_run": 3.61,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table lags",
+  "offset": 3.133,
+  "se": 3.646,
+  "z": 0.859
+ },
+ {
+  "metric": "Table maniacs (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   -10.911,
+   -14.425,
+   -3.771,
+   -12.33,
+   5.487
+  ],
+  "Q": 264.995,
+  "evaluation_part_of_Q": 157.741,
+  "sigma_T": 5.178,
+  "sigma_T_95": [
+   0.0,
+   22.5
+  ],
+  "evaluation_sd_per_run": 6.28,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table maniacs",
+  "offset": -7.19,
+  "se": 6.524,
+  "z": -1.102
+ },
+ {
+  "metric": "Table fish247 (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   0.171,
+   3.355,
+   -2.205,
+   -2.482,
+   1.297
+  ],
+  "Q": 23.986,
+  "evaluation_part_of_Q": 58.318,
+  "sigma_T": 0.0,
+  "sigma_T_95": [
+   0.0,
+   5.75
+  ],
+  "evaluation_sd_per_run": 3.818,
+  "note": "Contrasts with N0; Sigma_E from the per-hand rows."
+ },
+ {
+  "metric": "common offset, table fish247",
+  "offset": 0.027,
+  "se": 3.729,
+  "z": 0.007
+ },
+ {
+  "metric": "Mean of the seven tables (N1 to N5)",
+  "runs": 5,
+  "scores": [
+   0.376,
+   0.209,
+   3.693,
+   -1.057,
+   3.181
+  ],
+  "Q": 16.862,
+  "evaluation_part_of_Q": 12.817,
+  "sigma_T": 1.006,
+  "sigma_T_95": [
+   0.0,
+   5.5
+  ],
+  "evaluation_sd_per_run": 1.79,
+  "note": "Tables independent of each other (separate seeds); Sigma_E from the rows."
+ },
+ {
+  "metric": "common offset, mean of the seven tables",
+  "offset": 1.28,
+  "se": 1.761,
+  "z": 0.727
+ },
+ {
+  "metric": "none minus pruning, LBR6-wide-T A6, 3,000 deals, seed 1,301,909",
+  "delta": 0.651,
+  "se": 5.464,
+  "z": 0.119,
+  "ci95": [
+   -11.524,
+   12.826
+  ],
+  "se_evaluation": 3.87,
+  "sigma_T_pruning": 4.379,
+  "sigma_T_none": 8.374
+ },
+ {
+  "metric": "none minus pruning, LBR6-wide-T A6, 3,000 deals, seed 1,300,911",
+  "delta": 4.249,
+  "se": 4.535,
+  "z": 0.937,
+  "ci95": [
+   -5.856,
+   14.354
+  ],
+  "se_evaluation": 3.978,
+  "sigma_T_pruning": 5.336,
+  "sigma_T_none": 0.0
+ },
+ {
+  "metric": "none minus pruning, LBR6-wide-T A6, 6,000 deals",
+  "delta": 2.45,
+  "se": 3.193,
+  "z": 0.767,
+  "ci95": [
+   -4.664,
+   9.564
+  ],
+  "se_evaluation": 2.775,
+  "sigma_T_pruning": 0.679,
+  "sigma_T_none": 3.809
+ },
+ {
+  "metric": "none minus pruning, LBR6 fcpa6 A6, 40,000 deals",
+  "delta": 1.294,
+  "se": 0.925,
+  "z": 1.398,
+  "ci95": [
+   -0.767,
+   3.355
+  ],
+  "se_evaluation": 0.722,
+  "sigma_T_pruning": 1.417,
+  "sigma_T_none": 0.0
+ },
+ {
+  "metric": "none minus pruning, BR6",
+  "delta": 1.389,
+  "se": 0.703,
+  "z": 1.975,
+  "ci95": [
+   -0.178,
+   2.956
+  ],
+  "se_evaluation": 0.687,
+  "sigma_T_pruning": 0.363,
+  "sigma_T_none": 0.0
+ },
+ {
+  "metric": "training speed, pruning (E1)",
+  "runs": [
+   [
+    "R",
+    21602.3,
+    0.827
+   ],
+   [
+    "B1",
+    21640.0,
+    0.825
+   ],
+   [
+    "B2",
+    21713.7,
+    0.822
+   ],
+   [
+    "B3",
+    20387.0,
+    0.877
+   ],
+   [
+    "B4",
+    20754.4,
+    0.862
+   ],
+   [
+    "B5",
+    20748.8,
+    0.861
+   ]
+  ]
+ },
+ {
+  "metric": "training speed, none (E1b)",
+  "runs": [
+   [
+    "N0",
+    23208.4,
+    0.769
+   ],
+   [
+    "N1",
+    22893.6,
+    0.78
+   ],
+   [
+    "N2",
+    24409.2,
+    0.731
+   ],
+   [
+    "N3",
+    25516.5,
+    0.7
+   ],
+   [
+    "N4",
+    25772.1,
+    0.693
+   ],
+   [
+    "N5",
+    24834.3,
+    0.719
+   ]
+  ]
+ }
+]

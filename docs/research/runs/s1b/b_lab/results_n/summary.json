@@ -1,0 +1,411 @@
+{
+ "T": {
+  "hands": 75600,
+  "x_T": 13.44,
+  "SE_T": 2.14,
+  "z": 6.28,
+  "p_T": 1.741897822582592e-10,
+  "guard x_T + 1.96 SE_T": 17.63,
+  "guard_holds": true,
+  "plain_difference": {
+   "bb100": 6.48,
+   "se": 4.13,
+   "z": 1.57
+  },
+  "luck_adjusted": {
+   "bb100": 12.76,
+   "se": 3.53,
+   "z": 3.62
+  },
+  "tables": {
+   "fish247": {
+    "replayed": {
+     "bb100": 5.13,
+     "se": 3.81,
+     "z": 1.35
+    },
+    "replayed_raw": {
+     "bb100": 4.94,
+     "se": 3.98,
+     "z": 1.24
+    },
+    "hands_that_differ": 2122,
+    "rust_decisions": 38725,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 49,
+    "R_other_labels": {},
+    "S_labels": {},
+    "cpu_seconds": 47603
+   },
+   "lags": {
+    "replayed": {
+     "bb100": 12.03,
+     "se": 4.13,
+     "z": 2.91
+    },
+    "replayed_raw": {
+     "bb100": 10.79,
+     "se": 4.19,
+     "z": 2.58
+    },
+    "hands_that_differ": 860,
+    "rust_decisions": 30703,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 48,
+    "R_other_labels": {},
+    "S_labels": {},
+    "cpu_seconds": 19177
+   },
+   "maniacs": {
+    "replayed": {
+     "bb100": 15.12,
+     "se": 5.85,
+     "z": 2.58
+    },
+    "replayed_raw": {
+     "bb100": 12.73,
+     "se": 6.06,
+     "z": 2.1
+    },
+    "hands_that_differ": 624,
+    "rust_decisions": 28905,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 131,
+    "R_other_labels": {
+     "folded AA before the flop": 1
+    },
+    "S_labels": {},
+    "cpu_seconds": 7085
+   },
+   "mixed": {
+    "replayed": {
+     "bb100": 15.84,
+     "se": 5.17,
+     "z": 3.06
+    },
+    "replayed_raw": {
+     "bb100": 14.88,
+     "se": 5.5,
+     "z": 2.7
+    },
+    "hands_that_differ": 1061,
+    "rust_decisions": 32251,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 43,
+    "R_other_labels": {},
+    "S_labels": {},
+    "cpu_seconds": 22521
+   },
+   "nits": {
+    "replayed": {
+     "bb100": 4.95,
+     "se": 2.48,
+     "z": 1.99
+    },
+    "replayed_raw": {
+     "bb100": 4.93,
+     "se": 2.49,
+     "z": 1.98
+    },
+    "hands_that_differ": 830,
+    "rust_decisions": 27473,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 9,
+    "R_other_labels": {},
+    "S_labels": {},
+    "cpu_seconds": 25730
+   },
+   "stations": {
+    "replayed": {
+     "bb100": 35.99,
+     "se": 10.91,
+     "z": 3.3
+    },
+    "replayed_raw": {
+     "bb100": 32.44,
+     "se": 12.62,
+     "z": 2.57
+    },
+    "hands_that_differ": 2143,
+    "rust_decisions": 39244,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 145,
+    "R_other_labels": {},
+    "S_labels": {},
+    "cpu_seconds": 38395
+   },
+   "tags": {
+    "replayed": {
+     "bb100": 5.0,
+     "se": 2.59,
+     "z": 1.93
+    },
+    "replayed_raw": {
+     "bb100": 5.58,
+     "se": 2.48,
+     "z": 2.25
+    },
+    "hands_that_differ": 879,
+    "rust_decisions": 29352,
+    "unreplayable": 0,
+    "R_preflop_jam_labels": 15,
+    "R_other_labels": {},
+    "S_labels": {},
+    "cpu_seconds": 24467
+   }
+  },
+  "cpu_hours": 51.4
+ },
+ "E": {
+  "deals": 12000,
+  "against_R": {
+   "bb100": 295.42,
+   "se": 6.74,
+   "z": 43.81
+  },
+  "against_S": {
+   "bb100": 125.05,
+   "se": 7.53,
+   "z": 16.61
+  },
+  "De": -170.37,
+  "SE_E": 7.15,
+  "z": -23.84,
+  "p_E": 0.0,
+  "guard De + 1.96 SE_E": -156.36,
+  "Te": 20.0,
+  "guard_holds": true,
+  "De_a6": {
+   "bb100": -164.39,
+   "se": 6.27,
+   "z": -26.23
+  },
+  "De_actual": {
+   "bb100": -177.7,
+   "se": 7.93,
+   "z": -22.41
+  },
+  "a6": {
+   "against_R": {
+    "bb100": 288.15,
+    "se": 5.34,
+    "z": 53.97
+   },
+   "against_S": {
+    "bb100": 123.75,
+    "se": 6.51,
+    "z": 19.0
+   },
+   "a6_minus_all_in_equity": {
+    "R": {
+     "bb100": -7.27,
+     "se": 3.83,
+     "z": -1.9
+    },
+    "S": {
+     "bb100": -1.29,
+     "se": 3.4,
+     "z": -0.38
+    }
+   },
+   "a6_hands": {
+    "R": 7098,
+    "S": 5141
+   }
+  },
+  "illegal": {
+   "lbr6": 0,
+   "opponents": 0
+  },
+  "questions": {
+   "against_R": {
+    "total": 151020,
+    "a_deal": 12.59,
+    "by_opponents": [
+     0,
+     85525,
+     20538,
+     15922,
+     14795,
+     14240
+    ]
+   },
+   "against_S": {
+    "total": 147753,
+    "a_deal": 12.31,
+    "by_opponents": [
+     0,
+     82480,
+     20343,
+     15905,
+     14785,
+     14240
+    ]
+   }
+  },
+  "searcher": {
+   "decisions": 488447,
+   "searched": 72451,
+   "searched_share": 0.1483,
+   "multiway": 5078,
+   "past_leaf": 2783,
+   "past_leaf_share": 0.0057,
+   "unmet": 59,
+   "fallback": 0,
+   "work_capped": 0,
+   "clock_stopped": 0,
+   "unsolved": 0,
+   "pruned": 71,
+   "solves": 351742,
+   "solves_a_deal": 29.31
+  },
+  "seconds": {
+   "against_R": 3251,
+   "against_S": 659290
+  }
+ },
+ "A": {
+  "deals": 8100,
+  "hands": 48600,
+  "plain": {
+   "bb100": 0.07,
+   "se": 3.67,
+   "z": 0.02
+  },
+  "actual": {
+   "bb100": -1.18,
+   "se": 4.74,
+   "z": -0.25
+  },
+  "aivat": {
+   "bb100": 1.55,
+   "se": 2.82,
+   "z": 0.55
+  },
+  "plain_play_se": 5.68,
+  "illegal": {
+   "0:lab_n.bps?read=never-all-in+near-all-in": 0,
+   "1:search6:lab_n.bps?read=never-all-in+near-all-in&multi=average&miters=6976/33984/4096": 0
+  },
+  "searcher": {
+   "decisions": 69313,
+   "searched": 18970,
+   "searched_share": 0.2737,
+   "multiway": 1256,
+   "past_leaf": 53,
+   "past_leaf_share": 0.0008,
+   "unmet": 25,
+   "fallback": 0,
+   "work_capped": 0,
+   "clock_stopped": 0,
+   "unsolved": 0,
+   "pruned": 9,
+   "solves": 15771,
+   "solves_a_deal": 1.95
+  }
+ },
+ "speed": {
+  "all": {
+   "n": 800,
+   "p50_ms": 319,
+   "p95_ms": 13812,
+   "p99_ms": 25220,
+   "worst_ms": 42446,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "pot:multiway": {
+   "n": 40,
+   "p50_ms": 1048,
+   "p95_ms": 1376,
+   "p99_ms": 1448,
+   "worst_ms": 1448,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "pot:two-player": {
+   "n": 760,
+   "p50_ms": 294,
+   "p95_ms": 14245,
+   "p99_ms": 26001,
+   "worst_ms": 42446,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:flop": {
+   "n": 394,
+   "p50_ms": 329,
+   "p95_ms": 3003,
+   "p99_ms": 3561,
+   "worst_ms": 4541,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:flop/pot:multiway": {
+   "n": 28,
+   "p50_ms": 1019,
+   "p95_ms": 1190,
+   "p99_ms": 1210,
+   "worst_ms": 1210,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:flop/pot:two-player": {
+   "n": 366,
+   "p50_ms": 319,
+   "p95_ms": 3026,
+   "p99_ms": 3561,
+   "worst_ms": 4541,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:river": {
+   "n": 145,
+   "p50_ms": 13,
+   "p95_ms": 138,
+   "p99_ms": 215,
+   "worst_ms": 251,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:river/pot:two-player": {
+   "n": 145,
+   "p50_ms": 13,
+   "p95_ms": 138,
+   "p99_ms": 215,
+   "worst_ms": 251,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:turn": {
+   "n": 261,
+   "p50_ms": 2852,
+   "p95_ms": 21941,
+   "p99_ms": 39938,
+   "worst_ms": 42446,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:turn/pot:multiway": {
+   "n": 12,
+   "p50_ms": 1104,
+   "p95_ms": 1448,
+   "p99_ms": 1448,
+   "worst_ms": 1448,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "street:turn/pot:two-player": {
+   "n": 249,
+   "p50_ms": 3205,
+   "p95_ms": 21962,
+   "p99_ms": 39938,
+   "worst_ms": 42446,
+   "fallbacks": 0,
+   "deadline_violations": 0
+  },
+  "guard_ms": 59000.0,
+  "init_ms": 5928,
+  "peak_rss_gb": 1.99
+ }
+}

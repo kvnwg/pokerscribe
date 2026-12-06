@@ -1,0 +1,15 @@
+3(a) pilot
+  E against A: 200 deals in 47.8 s, +172.2 ± 49.5 bb/100 (all-in equity); 12,000 deals project 0.8 h: N_E = 12,000, MDE of De at most 30.2 bb/100
+  A's counts: {'pfsearch:/tmp/claude-0/s/319342955670/scratchpad/s1b/runs/lab/strategy-64000000.bps?read=never-all-in+near-all-in': {'blueprint_decisions': 7488, 'blueprint_off_tree_share': 0.003872863247863248, 'fallback': 0, 'off_menu': 1247, 'preflop': 6694, 'searched': 516, 'solves': 681, 'two': 516}}
+  mixed     A against R    +0.0 ±   0.0 bb/100 over 120 hands, 9.2 s
+            problems (flags beside unless a STOP names them): {'R': {'all in 100bb deep preflop with KQo': 1}}
+  stations  A against R    +0.0 ±   0.0 bb/100 over 120 hands, 8.5 s
+            problems (flags beside unless a STOP names them): {'R': {'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with JTs': 1}}
+  nits      A against R   -13.3 ±   9.4 bb/100 over 120 hands, 9.1 s
+  tags      A against R    +2.6 ±   2.6 bb/100 over 120 hands, 9.3 s
+  lags      A against R   -39.6 ±  33.7 bb/100 over 120 hands, 10.9 s
+  maniacs   A against R   +14.2 ±  14.2 bb/100 over 120 hands, 9.5 s
+            problems (flags beside unless a STOP names them): {'R': {'all in 100bb deep preflop with KQo': 1, 'all in 100bb deep preflop with JTs': 1, 'all in 100bb deep preflop with AKo': 1}}
+  fish247   A against R   -15.9 ±  15.9 bb/100 over 120 hands, 9.0 s
+  the seven tables at 60,000 hands project 9.1 h: N_T = 60,000 a table, MDE of the pooled figure 0.9 bb/100
+no stop: the judged runs at N_E and N_T

@@ -1,0 +1,156 @@
+{
+ "run": "docs/research/runs/phase8b/leaf_load/judged_C",
+ "label": "C",
+ "P": {
+  "hands": 4200,
+  "x": 1.200490406246376,
+  "se": 0.6688317067529899,
+  "x_minus_2_5se": -0.47158886063609873,
+  "passes": true,
+  "sd_a_hand": 0.4334524862339692,
+  "differ": 30,
+  "tables": {
+   "mixed": {
+    "hands": 600,
+    "differ": 4,
+    "replayed6": 2.357819071659063,
+    "se": 2.5614191136224544,
+    "raw": 0.21666666666666784,
+    "raw_se": 0.4752015344214477,
+    "cpu_seconds": 1300.073276407
+   },
+   "stations": {
+    "hands": 600,
+    "differ": 4,
+    "replayed6": 1.4791666666666667,
+    "se": 3.0132655118015723,
+    "raw": -1.25,
+    "raw_se": 1.2499999999999998,
+    "cpu_seconds": 2420.31422464
+   },
+   "nits": {
+    "hands": 600,
+    "differ": 4,
+    "replayed6": 1.7228104081265436,
+    "se": 1.722810408126544,
+    "raw": 1.7228104081265436,
+    "raw_se": 1.722810408126544,
+    "cpu_seconds": 1836.247827328
+   },
+   "tags": {
+    "hands": 600,
+    "differ": 6,
+    "replayed6": 0.9509751097263918,
+    "se": 1.1161083259277593,
+    "raw": 1.7002915955033824,
+    "raw_se": 3.244078526055656,
+    "cpu_seconds": 2377.303379041
+   },
+   "lags": {
+    "hands": 600,
+    "differ": 4,
+    "replayed6": 2.2295085102094974,
+    "se": 1.2193586344549106,
+    "raw": 3.1183757799740355,
+    "raw_se": 2.835859082642991,
+    "cpu_seconds": 1375.214638494
+   },
+   "maniacs": {
+    "hands": 600,
+    "differ": 3,
+    "replayed6": -0.4151802559968634,
+    "se": 0.41518025599686315,
+    "raw": -3.8500000000000014,
+    "raw_se": 3.85,
+    "cpu_seconds": 360.497178653
+   },
+   "fish247": {
+    "hands": 600,
+    "differ": 5,
+    "replayed6": 0.07833333333333331,
+    "se": 0.7267280857118531,
+    "raw": -0.04499999999999993,
+    "raw_se": 0.8948187779334495,
+    "cpu_seconds": 3486.937028586
+   }
+  }
+ },
+ "problems": {
+  "tables": {
+   "mixed": {
+    "S": {
+     "all in 100bb deep preflop with T9s": 1,
+     "all in 100bb deep preflop with 65o": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "stations": {
+    "S": {
+     "all in 100bb deep preflop with K5o": 1,
+     "all in 100bb deep preflop with QJs": 2,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with Q3s": 1,
+     "all in 100bb deep preflop with J5o": 1,
+     "all in 100bb deep preflop with Q5s": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "nits": {
+    "S": {
+     "all in 100bb deep preflop with 42o": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "tags": {
+    "S": {
+     "all in 100bb deep preflop with AKo": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "lags": {
+    "S": {
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with AKo": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "maniacs": {
+    "S": {
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with 52o": 1,
+     "all in 100bb deep preflop with AKo": 1,
+     "all in 100bb deep preflop with 63s": 1,
+     "all in 100bb deep preflop with AQo": 1,
+     "all in 100bb deep preflop with 64o": 1,
+     "all in 100bb deep preflop with KQo": 1
+    },
+    "V_where_it_parts": {}
+   },
+   "fish247": {
+    "S": {
+     "all in 100bb deep preflop with A7o": 1
+    },
+    "V_where_it_parts": {}
+   }
+  },
+  "stops": []
+ },
+ "L": {
+  "deals": 1000,
+  "hands": 6000.0,
+  "x": -0.9529481981981983,
+  "se": 6.518149706687552,
+  "z": -0.1461991885857552,
+  "passes": true,
+  "mde": 21.770620020336423,
+  "sd_a_deal_bb": 12.367319521854672,
+  "actual": {
+   "x": 2.1931666666666674,
+   "se": 6.914613465087258
+  },
+  "a6": {
+   "x": -3.7852134256809307,
+   "se": 6.031704941859363
+  }
+ }
+}

@@ -1976,7 +1976,8 @@ paid run beyond the benchmark below.
     - LBR6-wide-T is read on 6,000 deals a run at the 20 bb/100 margin in plans pre-registered
       from now on (post hoc to E1, whose verdict at 3,000 deals stands);
     - the bank's strategy files are not kept: the specs retrain the configuration at $0;
-    - a no-pruning bank is being built (E1b; the E1 bank trains with pruning at -3M; item 30).
+    - a no-pruning bank was built (E1b, results 6 Dec 2026, `experiments.md`; the E1 bank trains
+      with pruning at -3M; item 30).
 30. **Pruning in S1b** (T29; `runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026): none,
     plain or importance-weighted. Recommended: **none, by route A** (one paid run, the arm
     chosen on the free evidence). At -3M pruning saves about 2% of a run to its stop rule

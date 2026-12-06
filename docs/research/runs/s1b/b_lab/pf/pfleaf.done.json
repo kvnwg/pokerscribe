@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/tmp/claude-0/s/319342955670/scratchpad/s1b/pf/bin/search",
+  "leaf",
+  "--strategy",
+  "lab_n.bps",
+  "--tables",
+  "/root/abstraction/k10",
+  "--start",
+  "flop",
+  "--deals",
+  "20000",
+  "--threads",
+  "4",
+  "--seed",
+  "1301558"
+ ],
+ "cpu_seconds": 457.63115899999997,
+ "cwd": "/tmp/claude-0/s/319342955670/scratchpad/s1b/lab_n",
+ "exit": 0,
+ "files": {
+  "pfleaf.err": "b30ef37fa84ff9aeae2384bb90237bd54a462c6aa08ee5abe50e431cec6cdd48",
+  "pfleaf.out": "97deb6cd0f7230c62382491445d563898ea85de1260202461a59aae8c05d90db"
+ },
+ "name": "pfleaf",
+ "peak_bytes": 1429377024,
+ "pfleaf": {
+  "bytes": 1360316591,
+  "sha256": "c2a48c2279ffd49c19e0750e26125465098147898850b4969dcdd6bc02911bb6"
+ },
+ "seconds": 134.03951939099989
+}

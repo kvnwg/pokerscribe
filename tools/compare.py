@@ -57,10 +57,10 @@ table's line counts the strategy's decisions and those the engine could not repl
 simulator reopens the betting after an all-in for less than a full raise; the strategy then
 checks or folds). Play a blueprint at its own depth and table size (100 big blinds, even
 stacks, six-max for Phase 8's). With --jobs the strategy is loaded once, before the workers
-start, and shared with them where processes fork (Linux). Mark 4's searcher (`search6:`) is
-the exception: its workers start fresh (spawn) and load the strategies themselves, since a
-forked worker would wait forever at its first search (`_worker_context`); give its files
-`map=1` so that the workers share their pages.
+start, and shared with them where processes fork (Linux). Mark 4's searcher (`search6:`) and
+the table preflop search (`pfsearch:`) are the exceptions: their workers start fresh (spawn)
+and load the strategies themselves, since a forked worker would wait forever at its first
+search (`_worker_context`); give their files `map=1` so that the workers share their pages.
 
 A long run can be played in shards: `--first-hand H` with N hands plays hands H to H + N - 1
 of the seed's run at each table (whole decks: H a multiple of the players), each the hand the
@@ -252,18 +252,23 @@ def _init_worker(short_raise: bool) -> None:
     sim.SHORT_RAISE = short_raise
 
 
+# The Rust strategies that search with a thread pool of their own (`_worker_context`).
+SEARCHERS = ("search6:", "pfsearch:")
+
+
 def _worker_context(agents):
     """How run_paired's workers start, and whether the strategies are loaded here first: the
     start method's context (None for the default) and True to load them.
 
     A strategy file is big, so it is loaded here, once, and where processes fork (Linux) the
-    workers share it. Mark 4's searcher (`search6:`) can't be shared so: its solves run on a
-    Rust thread pool, which a fork doesn't copy, and a forked worker waits forever at its first
-    search. Its workers start fresh (spawn, as on macOS) and load the strategies themselves;
-    with `map=1` the files are mapped and the workers share their pages."""
+    workers share it. Mark 4's searcher (`search6:`) and the table preflop search
+    (`pfsearch:`) can't be shared so: their solves run on a Rust thread pool, which a fork
+    doesn't copy, and a forked worker waits forever at its first search. Their workers start
+    fresh (spawn, as on macOS) and load the strategies themselves; with `map=1` the files are
+    mapped and the workers share their pages."""
     import multiprocessing
 
-    if any(a.startswith("search6:") for a in agents):
+    if any(a.startswith(SEARCHERS) for a in agents):
         return multiprocessing.get_context("spawn"), False
     if agents and "fork" in multiprocessing.get_all_start_methods():
         return multiprocessing.get_context("fork"), True
