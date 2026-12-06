@@ -82,8 +82,8 @@ or `app/` holds files git doesn't track).
 **2. The files.** If `~/pokerscribe-s1b-b/lab_n` and `~/pokerscribe-s1b-b/k10` still hold
 the files from the earlier launches, skip to "Then:" below (the check). Otherwise: they come from
 the worker's container, encrypted (AES-256) and split into 11
-parts under 100 MB, on the temporary branch `s1b-b-lab-n-files` of the repo (deleted once the
-run is merged). The key is in the manager's launch message. It never goes to the repo, to a file
+parts under 100 MB, on the temporary branch `s1b-b-lab-n-files` of the repo (kept until S1b
+closes). The key is in the manager's launch message. It never goes to the repo, to a file
 or to the shell's history: the second command reads it from the clipboard into a variable of
 that one command, clears the clipboard, and unsets the variable when it ends. Copy the key (64
 hexadecimal characters) to the clipboard just before the second command, then:

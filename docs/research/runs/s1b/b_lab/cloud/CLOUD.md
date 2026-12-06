@@ -10,8 +10,8 @@ shard take about 1.7 times its CPU (see "The third launch"). The fourth, the 188
 with one rayon thread a shard, finished all of them in about 2.4 hours for about $4.21 (see "The
 fourth launch: what happened"), and (b) was merged and read on 6 Dec (`../results_n/`).** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
-through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
-branch, not a release: Kevin, about 13:35 UTC; see "The files").
+through GitHub, checked by sha256 on the Mac (a branch, not a release: Kevin, about 13:35 UTC),
+kept until S1b closes (the manager, 6 Dec; see "The files").
 
 ## Objective
 
@@ -134,9 +134,11 @@ hexadecimal characters, random, passed to Kevin through the manager and never wr
 repo, GitHub or a file: on the Mac it goes from the clipboard into an environment variable for
 one command, which unsets it. LAUNCH.md, step 2, fetches the branch, joins the parts, decrypts
 them and checks every file's sha256 (`files.sha256`) before anything is bundled. The job checks
-them again on the machine. **The branch is deleted once the run's artifacts are merged in the
-container** (the worker does it, and says so in its report). Until then a plain `git clone` of
-the repo also fetches it (about 750 MB).
+them again on the machine. **The branch is kept until S1b closes** (the manager, 6 Dec 2026:
+lab_n can't be rebuilt bit for bit, since a blueprint trained on more than one thread isn't
+repeatable to the bit, and the branch and Kevin's Mac hold its durable copies). The plan was to
+delete it once (b) was merged. Until it goes, a plain `git clone` of the repo also fetches it
+(about 750 MB).
 
 ### Risks
 
@@ -486,10 +488,11 @@ against his sha256s in the container:
   ones.
 - **(b)'s cloud total: about $13.64** ($9.43 for the first three, $4.21 for the fourth), of the
   $19.43 approved.
-- **The temporary branch `s1b-b-lab-n-files` is still there**: the run is merged, but this
-  session's GitHub access refuses to delete a branch (the push of the deletion is dropped, and
-  the API answers 403). Kevin deletes it (`git push origin --delete s1b-b-lab-n-files`, or the
-  repository's branches page) once nothing else is to use it: (b) doesn't.
+- **The temporary branch `s1b-b-lab-n-files` stays until S1b closes**, and so do lab_n's files
+  on Kevin's Mac (the manager, 6 Dec; see "The files"). k10 can go: `abstraction-build build
+  --buckets 10` rebuilds it bit for bit (`../../../a1_build/`). The worker's session can't delete
+  branches anyway (the push of a deletion is dropped and the API answers 403), so Kevin deletes
+  it then (`git push origin --delete s1b-b-lab-n-files`, or the repository's branches page).
 
 ## Files
 
