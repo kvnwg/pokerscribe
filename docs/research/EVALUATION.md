@@ -12,8 +12,9 @@ overturn any of them; none loosens a rule). These are the three questions E1 lef
 - **LBR6-wide-T:** plans pre-registered from now on read it on 6,000 deals a run and keep the
   20 bb/100 margin (section 7.2). This is post hoc to E1, whose verdict stands as written.
 - **The bank's strategy files:** not kept. The configuration can be retrained at $0 (section 8).
-- **Pruning:** a no-pruning bank is being built separately (E1b, running). This bank serves
-  comparisons that keep pruning (section 8).
+- **Pruning:** the no-pruning bank is built: E1b, `experiments.md`, "S0: E1b, the no-pruning
+  lab bank, results (6 Dec 2026)". It serves comparisons without pruning, S1b.0's included. This
+  bank serves comparisons that keep pruning (section 8).
 
 LBR6-wide-T, LBR6 and BR6 are exploiters inside or near our abstractions. None of them is the
 exact exploitability of the six-player game, and nothing here presents them as that.
@@ -503,6 +504,16 @@ its 95% interval. The earlier counts, from I, A and D alone, put LBR6-wide-T at 
 The tables have no margin fixed yet; 5 bb/100 is an illustration (at 3, 8 runs an arm at the
 point estimate).
 
+**Comparisons without pruning** (S1b.0's included) use E1b's bank and its counts, proposed:
+`experiments.md`, "S0: E1b, the no-pruning lab bank, results (6 Dec 2026)". At α 0.025, at
+σ_T's point estimate and its upper end:
+- LBR6-wide-T, 6,000 deals: 3 and 10 runs an arm at 20 bb/100;
+- LBR6-wide-T, 3,000 deals: 6 and 30;
+- BR6: 3 at 4.2;
+- LBR6 fcpa6: 3 at 5;
+- the arena: 4 and 7 at 1;
+- the tables' mean: 4 and 23 at 5.
+
 ### 7.2 The three-look procedure (looks at 1, 3, 5 candidate runs; a bank of 5; α 0.025)
 
 `calibrate.py`, table 4, with the bank's σ_T (point; the upper end in brackets for the true
@@ -628,9 +639,9 @@ supply the reference arm's mean and the pooled σ_T.
      about 1.7% of nodes (`runs/phase8b/cfr_pruning/AUDIT.md`): not identical, so by the rules below
      a no-pruning configuration is a different one. The bank serves comparisons that keep pruning at
      -3M. For a no-pruning plan its σ_T is a stated assumption, never data in the test. **Manager
-     decision, 3 Dec 2026, under Kevin's guidance** (Kevin can overturn it): the no-pruning bank is
-     being built separately, as E1b (`experiments.md`, "S0: E1b, the no-pruning lab bank", PR #169),
-     and this bank stays the one for comparisons that keep pruning.
+     decision, 3 Dec 2026, under Kevin's guidance** (Kevin can overturn it): the no-pruning bank
+     was built separately, as E1b (`experiments.md`, "S0: E1b, the no-pruning lab bank", results
+     6 Dec 2026), and this bank stays the one for comparisons that keep pruning.
 2. **Test whether lab-scale noise predicts full scale**, in two steps:
    - **$0, E2 (done)**: σ_T at 16M, 32M and 64M from the bank's own checkpoints (R and B1 to
      B5, `experiments.md`, "S0: E2"). It was to show whether σ_T falls with the budget roughly

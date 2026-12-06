@@ -1,10 +1,16 @@
-# E1b status: running again (resumed 6 Dec 2026, 09:54 UTC; restarted 12:46 UTC)
+# E1b status: done (6 Dec 2026, 14:56 UTC)
 
-**Resumed 6 Dec 2026, 09:54 UTC** (Kevin allowed usage up to 95% of the week's allowance, relayed by
-the manager):
-- the scratch directory survived the pause;
-- the five trained files' and the binaries' sha256 match the table below;
-- the driver restarted at `lbr6-widet-N4-1300911`, as described under "Resuming".
+The bank finished at 14:56 UTC, and the pre-registered analysis ran unchanged (`analysis.txt`).
+The results are in `docs/research/experiments.md`, "S0: E1b, the no-pruning lab bank, results
+(6 Dec 2026)". This file keeps the record of the interruptions.
+
+- **Resumed 6 Dec 2026, 09:54 UTC.** Kevin allowed usage up to 95% of the week's allowance,
+  relayed by the manager.
+  - The scratch directory survived the pause.
+  - The five trained files' and the binaries' sha256 matched the table below.
+- **Restarted 12:46 UTC.** The container had been reclaimed while the session was idle; see
+  "Interruptions".
+- **N4's remaining readings and all of N5** ran from 12:46 to 14:56 UTC.
 
 The record of the pause follows.
 
@@ -97,7 +103,8 @@ Here `$SP` is the scratch path in `run.sh`. The driver skips every finished step
 4. Retrain N0 to N4 from `specs/`, about 45 minutes each, and compare each `checkpoint.ckpt` with
    the table above.
    - The trainer check reproduced a checkpoint byte for byte on one thread.
-   - Whether 4-thread training does so too is not established.
+   - Four-thread training doesn't repeat bit for bit (E1's results entry in `experiments.md`), so
+     a retrain would most likely be a new run.
    - If a member's checkpoint differs, it is a new run:
      - its readings rerun;
      - for N0, so do every member's arena and tables, which use N0 as the reference.
