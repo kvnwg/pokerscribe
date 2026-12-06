@@ -489,7 +489,7 @@ against his sha256s in the container:
 - **The temporary branch `s1b-b-lab-n-files` is still there**: the run is merged, but this
   session's GitHub access refuses to delete a branch (the push of the deletion is dropped, and
   the API answers 403). Kevin deletes it (`git push origin --delete s1b-b-lab-n-files`, or the
-  repository's branches page); nothing else needs it.
+  repository's branches page) once nothing else is to use it: (b) doesn't.
 
 ## Files
 
