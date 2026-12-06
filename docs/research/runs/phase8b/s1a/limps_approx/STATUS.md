@@ -36,7 +36,14 @@ flags a 95% upper bound over +20):
   flagged on the letter. S'64 is a second training of S64's own spec, so most of that is
   training noise.
 
-The arena is running (from 16:43Z), then (b).
+**6 Dec 16:44Z, the arena** (20,000 deals on 1,301,351, all-in equity, the same deals as Stage
+1's): S'64 +198.0 ± 6.6, S'180 +180.5 ± 6.2, M'180 +196.4 ± 6.6 and `route:S'64;M'180;all`
++201.2 ± 6.5. Stage 1 had S180 +179.7 and M180 +202.3. Over the two trainings, M minus S at 180M
+is +19.2, SE 3.0 (pooled t, 2 df, descriptive: the runs share deals). Stage 1's single pair
+gave +22.5 ± 9.1. `results/stage2/c_arena.json`.
+
+**(c) is done** (`c2/done` at 16:44:14Z). (b) started at once: the k5 tables, then M5 to 180M
+(about 5.7 h), then its runs.
 
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
