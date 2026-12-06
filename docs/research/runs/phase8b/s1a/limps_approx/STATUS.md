@@ -5,6 +5,11 @@ the week). Every file in `results/stage2_files.sha256` checked OK. Both drivers 
 again, and M' is training from 0. The sections below are from the pause and still apply; the
 resume steps are the ones to follow after any stop.
 
+**6 Dec 15:07Z:** M' is trained: 8, 16, 45, 64, 120 and 180M, 73,813 CPU seconds in all, every
+session in `results/train.jsonl`. Its sha256s are added to `results/stage2_files.sha256`. There
+were no restarts, with a watch armed the whole time (it wakes the session on each new step and
+every 30 minutes). (c)'s runs have started (`c2/S2_180_S64` at 15:06Z).
+
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
 watch (step 4 below). The rules are the two pre-registrations in `experiments.md`: "S1a: cheap
