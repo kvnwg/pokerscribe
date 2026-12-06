@@ -1,4 +1,14 @@
-# E1b status: paused (4 Dec 2026, 04:35 UTC)
+# E1b status: running again (resumed 6 Dec 2026, 09:54 UTC)
+
+**Resumed 6 Dec 2026, 09:54 UTC** (Kevin allowed usage up to 95% of the week's allowance, relayed by
+the manager):
+- the scratch directory survived the pause;
+- the five trained files' and the binaries' sha256 match the table below;
+- the driver restarted at `lbr6-widet-N4-1300911`, as described under "Resuming".
+
+The record of the pause follows.
+
+## The pause (4 Dec 2026, 04:35 UTC)
 
 Paused by Kevin's decision of 4 Dec 2026 (relayed by the manager): his weekly Claude usage is at
 72%, so the work waits for the reset on Tuesday 8 Dec. The bank was stopped between steps; nothing
