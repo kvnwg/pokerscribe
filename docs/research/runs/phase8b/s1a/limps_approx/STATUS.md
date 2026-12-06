@@ -27,7 +27,16 @@ training tables pooled):
 - Training noise, paired by deal: P2' minus P2 is A +1.53 ± 1.11 and T +2.43 ± 1.66. X' minus
   X is A +0.33 ± 0.97 and B -2.10 ± 0.97.
 
-LBR6 on the three files, then the arena, then (b).
+**6 Dec 16:44Z, LBR6-wide-T** (4,000 deals on 1,301,341, all-in equity, paired by deal; rule 7
+flags a 95% upper bound over +20):
+- M'180 against S'180: De -9.6 ± 12.2 (upper +14.4), not flagged.
+- S'180 against S'64: De +12.5 ± 7.7 (upper +27.6), flagged. Stage 1's S180 against S64 read
+  +4.8 ± 7.8.
+- Against Stage 1's S64: S'64 +15.6 ± 11.5, S'180 +28.1 ± 11.9, M'180 +18.6 ± 11.9, all three
+  flagged on the letter. S'64 is a second training of S64's own spec, so most of that is
+  training noise.
+
+The arena is running (from 16:43Z), then (b).
 
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
