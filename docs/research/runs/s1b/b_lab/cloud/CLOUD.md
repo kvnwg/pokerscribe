@@ -6,8 +6,9 @@ $5. Launch brief for Kevin's Mac: `LAUNCH.md`. **The first launch refused at the
 by the machine's Python (see "The first launch"). The second passed it and was stopped for lack
 of memory 12 minutes into the shards (see "Memory"). The third, on c4a-highmem-64, passed it too
 and was stopped by its cap after 60 of its 252 shards: 62 rayon pools of 64 threads made each
-shard take about 1.7 times its CPU (see "The third launch"). LAUNCH.md is the fourth's: the 188
-shards left, one rayon thread a shard (see "The fourth launch").** Decided (the manager, 05:10
+shard take about 1.7 times its CPU (see "The third launch"). The fourth, the 188 shards left
+with one rayon thread a shard, finished all of them in about 2.4 hours for about $4.21 (see "The
+fourth launch: what happened"), and (b) was merged and read on 6 Dec (`../results_n/`).** Decided (the manager, 05:10
 UTC): cap (b), $5 and 3 hours, enforced by the tool; the equivalence step first; the files
 through GitHub, checked by sha256 on the Mac and deleted once the run is merged (a
 branch, not a release: Kevin, about 13:35 UTC; see "The files").
@@ -458,6 +459,38 @@ about $19.43.
   launch's, the worker read that shard's own result (one shard of 100 of E against S). Nothing
   is decided on it, and the condition is read only once merged.
 
+## The fourth launch: what happened (5 Dec 2026)
+
+From the manager's relay (6 Dec, 01:47 UTC) and the 813 artifacts Kevin downloaded, checked
+against his sha256s in the container:
+
+- **It finished on its own**: the trainer exited 0 at 17:47 UTC on 5 Dec with 188 of 188 shards
+  done, no failed shard and no restart. About $4.21 against the $5.34 cap, so about 2.37 hours
+  at $1.777 an hour (about 15:25 to 17:47 UTC). The machine is deleted.
+- **The equivalence passed** with the fix, all four pieces (arena 239, er-00 1,816, lbr6 886 and
+  tags 97 CPU-seconds).
+- **The fix worked**: every shard's clock time is its CPU time, within seconds (the third
+  launch's shards took about 1.7 times theirs). The E against S shards took 2,910 to 4,538
+  CPU-seconds (median 3,850), as projected, and the A shards 2,327 to 3,055 (median 2,657).
+- **Longer than projected (2.37 hours against 1.9, inside the cap): T was heavier.** The 139 T
+  shards took 51.3 CPU-hours against about 23 projected, 22 minutes a shard on average against
+  9 to 10. The projection scaled t-maniacs-00's 253 CPU-seconds by the pilot's table costs, and
+  maniacs is the cheapest table: the medians by table were 355 CPU-seconds at maniacs, 967 to
+  1,219 at lags, mixed, tags and nits, 1,873 at stations and 2,377 at fish247.
+- **Memory**: the largest shard peaked at 8.35 GB (stations, 5.57 to 8.35; fish247 3.97 to
+  6.07), against the 0.6 to 2.5 GB planned for T and job-4.json's 3.9 GB a slot. E against S
+  peaked at 1.55 to 3.32 GB, A at 1.91 to 2.83. Nothing failed.
+- **The container's copies agree**: 58 shards it also played (es-071 to es-099, all 20 A and 9 T)
+  are the same to the bit as the machine's (`../results_n/`). Under the fix the container took
+  1.18 to 1.47 times the machine's CPU on those T shards and about 1.2 to 1.3 on the E and A
+  ones.
+- **(b)'s cloud total: about $13.64** ($9.43 for the first three, $4.21 for the fourth), of the
+  $19.43 approved.
+- **The temporary branch `s1b-b-lab-n-files` is still there**: the run is merged, but this
+  session's GitHub access refuses to delete a branch (the push of the deletion is dropped, and
+  the API answers 403). Kevin deletes it (`git push origin --delete s1b-b-lab-n-files`, or the
+  repository's branches page) once nothing else is to use it: (b) doesn't.
+
 ## Files
 
 - `job.json`: the config of the second and third launches (the job refuses another on a running
@@ -465,4 +498,4 @@ about $19.43.
 - `cloud-s1b-b.env.example`: the tools/cloud settings.
 - `LAUNCH.md`: the brief for a Claude Code session on Kevin's Mac.
 - `tools/s1b_b/job.py`, `tools/s1b_b/tests/`: the job, its tests and its stand-in commands.
-- Results, once run: the `s1b-b-*` artifacts, downloaded on the Mac and merged here.
+- Results: merged and read in `../results_n/` (its `sources.json` names each shard's copy).

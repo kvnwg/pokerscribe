@@ -15,7 +15,8 @@ their sha256s, and N_T = 10,800 and N_A = 8,100, from the registered pilot by th
 pilot ran. **Amended before any judged hand** (Amendment 3, at the end):
 both arms read with `never-all-in+near-all-in`. Te and the selection rule itself (the family, the
 transfer factor, the cost model) are Kevin's (section 13, item 23; 2.2). Until he fixes them,
-(b)'s figures are reported and rank nothing.
+(b)'s figures are reported and rank nothing. **Merged and read once on 6 Dec 2026**:
+`results_n/README.md`.
 
 ## What changes from `PREREG.md`, and what doesn't
 
