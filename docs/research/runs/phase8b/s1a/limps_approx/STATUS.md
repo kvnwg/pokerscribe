@@ -1,4 +1,9 @@
-# S1a limps-approx, Stage 2: paused (4 Dec 2026)
+# S1a limps-approx, Stage 2: running again (resumed 6 Dec 2026)
+
+**Now (6 Dec 09:54Z):** resumed on Kevin's word through the manager (usage allowed up to 95% of
+the week). Every file in `results/stage2_files.sha256` checked OK. Both drivers were started
+again, and M' is training from 0. The sections below are from the pause and still apply; the
+resume steps are the ones to follow after any stop.
 
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
