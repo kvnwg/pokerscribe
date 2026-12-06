@@ -10,6 +10,13 @@ session in `results/train.jsonl`. Its sha256s are added to `results/stage2_files
 were no restarts, with a watch armed the whole time (it wakes the session on each new step and
 every 30 minutes). (c)'s runs have started (`c2/S2_180_S64` at 15:06Z).
 
+**6 Dec 15:35Z, (c)'s primary reading: INCONCLUSIVE.** The four 180M files' class A against S64
+(pooled, 1,301,311) were S180 +3.28 ± 0.71 and S'180 +1.89 ± 0.93 (arm S), and M180 +3.70 ± 0.94
+and M'180 +2.96 ± 0.91 (arm M). That gives Δ = +0.75, SE 0.78 (pooled t, 2 df), lower 97.5%
+bound -2.63 and upper 95% bound +3.04. There's no PASS, so there's no re-read on 1,301,371.
+The figures are in `results/stage2/c_primary.json`. The rest of (c)'s runs, then (b), go on as
+pre-registered.
+
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
 watch (step 4 below). The rules are the two pre-registrations in `experiments.md`: "S1a: cheap
