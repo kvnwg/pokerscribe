@@ -45,6 +45,12 @@ gave +22.5 ± 9.1. `results/stage2/c_arena.json`.
 **(c) is done** (`c2/done` at 16:44:14Z). (b) started at once: the k5 tables, then M5 to 180M
 (about 5.7 h), then its runs.
 
+**6 Dec 21:10Z, M5 is trained** (k5 tables built at 16:44Z, settings checked against k10's;
+sha256s for the tables and M5's files added to `results/stage2_files.sha256`). It took 62,644 CPU
+seconds over six sessions (M': 73,813), peaked at 4.8 GB resident (M': 6.0 GB) and wrote a
+0.57 GB file (M180: 0.93 GB). The trainer's own slot count is 65.0M against M's 95.9M. (b)'s
+runs started at 21:09Z (`b2/M5_S64`).
+
 Paused at 08:35Z on 4 Dec by Kevin's decision (option (a), through the manager), to save his
 weekly Claude usage. Resume after the reset on Tue 8 Dec 2026 (13:00 ET), with the 10-minute
 watch (step 4 below). The rules are the two pre-registrations in `experiments.md`: "S1a: cheap
