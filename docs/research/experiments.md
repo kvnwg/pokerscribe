@@ -7996,6 +7996,48 @@ not run, for the reason above. Never the held-out tables or LBR6-wide-H.
 **Order and cost.** The k5 tables (under 0.1 container-hours), M5 (4 to 5.7, by M's rate), the
 runs in the order above (about 1). About 6.5 in all.
 
+## S1a: cheap approximate limp handling, Stage 2 results (6 Dec 2026)
+
+Both arms ran as pre-registered (the two entries above), $0, this container. The write-up is
+`runs/phase8b/s1a/LIMP_APPROX.md`: section 16 for (c), 17 for (b), 18 for the stops and
+deviations. Records: `runs/phase8b/s1a/limps_approx/results/stage2/`. Nothing is promoted,
+tuned or made a default. Units: bb/100, the training tables pooled.
+
+- **(c) second trainings: INCONCLUSIVE.** Each 180M file's class A against S64 on 1,301,311:
+  - arm S: S180 +3.28 ± 0.71 and S'180 +1.89 ± 0.93;
+  - arm M: M180 +3.70 ± 0.94 and M'180 +2.96 ± 0.91;
+  - Δ = +0.75, SE 0.78 (pooled t, 2 df), lower 97.5% bound -2.63, upper 95% bound +3.04;
+  - no re-read, since there was no PASS.
+
+  Beside it:
+  - P2' (M'180 against S'180) reads G +2.38 ± 0.93 (z 2.56) and class A +1.37 ± 0.84, where
+    P2 read G +0.58 and class A -0.16.
+  - X' repeats the extra (class A +3.60 ± 0.73, G +3.02 ± 0.80).
+  - P1' reads class A +5.43 ± 0.91.
+  - Training noise at 180M, paired by deal: class A moved +1.38 ± 0.86 (S) and +0.74 ± 0.85 (M)
+    between two trainings.
+  - LBR6-wide-T: M'180 against S'180 is De -9.6 ± 12.2, no flag. S'180 against S'64 is +12.5 ±
+    7.7, flagged.
+  - The arena: M minus S at 180M over the two trainings is +19.2, SE 3.0 (descriptive). S'64 is
+    +13.6 over S64, two trainings of one spec.
+- **(b) the k5 patch: CAN'T TELL.** Δb is class A of M5 against S64 minus M180's, paired:
+  - -2.41 ± 0.92 on P2's deals (Δb - 2.5 SE = -4.72, upper 95% -0.89);
+  - +0.31 ± 0.88 on the repeat (1,301,361);
+  - so neither NO-WORSE (it needs both above -2) nor WORSE;
+  - the LBR condition can't be read: a stated gap.
+
+  Beside it:
+  - The arena: the k5 router is -7.1 ± 9.3 against the k10 router (unpaired).
+  - M5 cost 17.4 CPU-hours (M': 20.5), peaked at 4.8 GB (6.0 GB) and its file is 0.57 GB (0.93
+    GB).
+  - The audit of M's tree: limps read as limps every time, and the flop pot and SPR at their
+    real size (median ratio 1.00 at every table, against S's 2.2 times and 0.44). Decisions off
+    the tree 0.6% preflop and about 3% postflop. The limper's range is as far from the bots'
+    as in S's tree (TVD 0.69 against 0.12 from sampling; S's 0.65).
+- **Stops:** container restarts 4 to 9, and Kevin's pause from 4 Dec 08:35Z to 6 Dec 09:54Z
+  (`limps_approx/STATUS.md`). Checkpoints every 10 minutes since #185.
+- **Kevin's list** for every comparison of both stages: `results/stage2/kevin_list.md`.
+
 ## S1b.0: Mark 3's census in (b)'s cost model (4 Dec 2026)
 
 S1b - 1 for Manager Fred. Kevin ran `runs/s1b/b_lab/CENSUS_MAC.md` on his Mac at $0 (main at

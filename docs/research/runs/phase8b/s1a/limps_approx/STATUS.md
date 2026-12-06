@@ -1,4 +1,8 @@
-# S1a limps-approx, Stage 2: running again (resumed 6 Dec 2026)
+# S1a limps-approx, Stage 2: done (6 Dec 2026)
+
+**Done at 21:53Z on 6 Dec.** (c) is INCONCLUSIVE and (b) CAN'T TELL. The write-up is
+`../LIMP_APPROX.md`, sections 16 to 18, and the results entry is in `experiments.md`. Nothing is
+running or scheduled. The log below is how it got here.
 
 **Now (6 Dec 09:54Z):** resumed on Kevin's word through the manager (usage allowed up to 95% of
 the week). Every file in `results/stage2_files.sha256` checked OK. Both drivers were started

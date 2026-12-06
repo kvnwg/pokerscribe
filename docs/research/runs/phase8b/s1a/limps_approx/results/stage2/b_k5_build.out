@@ -1,0 +1,9 @@
+river: building, 5 buckets, 4 threads
+river: 123156254 hands in 5 buckets, 24.2 s (features 13.7, seeding 0.1, 38 iterations 7.9, all hands 1.9, rest 0.5), peak memory 2943 MB, 123157552 bytes, checksum d546598f34a51dc4, cost 0.22465, full comparisons 100.0%
+  wrote /root/abstraction/k5.tmp/river.abs
+turn: building, 5 buckets, 4 threads
+turn: 13960050 hands in 5 buckets, 13.1 s (features 10.5, seeding 0.1, 6 iterations 1.2, all hands 1.2, rest 0.2), peak memory 2943 MB, 13960956 bytes, checksum 1f83a6f0f90c6537, cost 0.19384, full comparisons 21.6%
+  wrote /root/abstraction/k5.tmp/turn.abs
+flop: building, 5 buckets, 4 threads
+flop: 1286792 hands in 5 buckets, 1.9 s (features 1.0, seeding 0.1, 7 iterations 0.7, all hands 0.1, rest 0.0), peak memory 2943 MB, 1287428 bytes, checksum 16342ddbd515b5cb, cost 0.14522, full comparisons 22.2%
+  wrote /root/abstraction/k5.tmp/flop.abs

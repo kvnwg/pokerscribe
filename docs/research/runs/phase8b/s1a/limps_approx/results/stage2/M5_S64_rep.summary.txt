@@ -1,0 +1,10 @@
+M5_S64_rep.json
+  mixed     T   +1.29 ±  3.51 | A   +0.07 ±  1.53 | B   +1.22 ±  3.19
+  stations  T  +18.10 ±  5.85 | A  +17.39 ±  5.14 | B   +0.71 ±  2.75
+  nits      T   +5.17 ±  1.58 | A   +1.40 ±  0.69 | B   +3.77 ±  1.46
+  tags      T   +1.52 ±  1.85 | A   +1.68 ±  0.66 | B   -0.16 ±  1.73
+  lags      T   +1.52 ±  3.03 | A   +1.30 ±  1.26 | B   +0.22 ±  2.76
+  maniacs   T   -8.76 ±  4.85 | A   -3.27 ±  2.53 | B   -5.49 ±  4.14
+  fish247   T   +2.55 ±  2.93 | A   +3.40 ±  2.32 | B   -0.85 ±  1.82
+  pooled    T   +3.06 ±  1.38 | A   +3.14 ±  0.94 | B   -0.08 ±  1.02
+  coverage: all 25.0% of hands (100% of A), pre 25.0% of hands (100% of A), post 5.7% of hands (23% of A), one 17.7% of hands (71% of A), hupost 1.3% of hands (5% of A)
