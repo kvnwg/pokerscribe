@@ -1,4 +1,4 @@
-# E1b status: running again (resumed 6 Dec 2026, 09:54 UTC)
+# E1b status: running again (resumed 6 Dec 2026, 09:54 UTC; restarted 12:46 UTC)
 
 **Resumed 6 Dec 2026, 09:54 UTC** (Kevin allowed usage up to 95% of the week's allowance, relayed by
 the manager):
@@ -49,6 +49,13 @@ no-pruning lab bank, pre-registered (3 Dec 2026)".
 - **This pause**, 4 Dec, 04:35 UTC, during `lbr6-widet-N4-1300911`:
   - the driver and that LBR6 run were stopped;
   - no trainer was running.
+- **The container was reclaimed after the resumption**, 6 Dec, soon after 09:54 UTC.
+  - The driver was a detached process, and no harness-tracked task was running, so the session
+    counted as idle.
+  - Nothing ran: the restarted LBR6 reading left only an empty `.out`, which was deleted.
+  - Restarted at 12:46 UTC. A tracked background check now keeps the container alive while the bank
+    runs.
+  - About 2 h 50 min of wall time was lost, at $0.
 
 ## Files at the pause
 
