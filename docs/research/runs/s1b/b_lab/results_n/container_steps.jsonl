@@ -1,0 +1,161 @@
+{"step":"driver start: search sha256 c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e, bindings sha256 cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404 (imported from /tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/py4add526/pokerscribe_engine), lab_n.bps f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b, lab_n.bps.leaf 3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d, tools 4add526c6c7aaaa2c07b5cc8a19e6a1412e26f1d; read=never-all-in+near-all-in; load 1.23 2.68 2.22, other processes over 5% CPU: ","at":"2026-12-04T04:20:57Z","uptime_s":14185.52}
+{"step":"speed: start","at":"2026-12-04T04:20:57Z","uptime_s":14185.53}
+{"step":"speed: done","at":"2026-12-04T04:52:53Z","uptime_s":16102.04}
+{"step":"er-00: start","at":"2026-12-04T04:52:53Z","uptime_s":16102.05}
+{"step":"er-00: done","at":"2026-12-04T05:14:26Z","uptime_s":17394.14}
+{"step":"er-01: start","at":"2026-12-04T05:14:26Z","uptime_s":17394.14}
+{"step":"er-01: done","at":"2026-12-04T05:47:10Z","uptime_s":19358.64}
+{"step":"es-000: start","at":"2026-12-04T05:47:10Z","uptime_s":19358.65}
+{"step":"es-000: done","at":"2026-12-04T06:35:44Z","uptime_s":22272.19}
+{"step":"es-001: start","at":"2026-12-04T06:35:44Z","uptime_s":22272.20}
+{"step":"es-001: done","at":"2026-12-04T07:20:39Z","uptime_s":24967.64}
+{"step":"es-002: start","at":"2026-12-04T07:20:39Z","uptime_s":24967.64}
+{"step":"es-002: done","at":"2026-12-04T07:55:59Z","uptime_s":27088.02}
+{"step":"es-003: start","at":"2026-12-04T07:55:59Z","uptime_s":27088.03}
+{"step":"es-003: done","at":"2026-12-04T08:43:06Z","uptime_s":29914.96}
+{"step":"es-004: start","at":"2026-12-04T08:43:06Z","uptime_s":29914.97}
+{"step":"es-004: done","at":"2026-12-04T10:18:29Z","uptime_s":35637.73}
+{"step":"es-005: start","at":"2026-12-04T10:18:29Z","uptime_s":35637.75}
+{"step":"driver start: search sha256 c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e, bindings sha256 cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404 (imported from /tmp/claude-0/-home-user-pokerscribe/9d3a79d7-5079-5933-974f-3a9fabb7df62/scratchpad/py4add526/pokerscribe_engine), lab_n.bps f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b, lab_n.bps.leaf 3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d, tools 4add526c6c7aaaa2c07b5cc8a19e6a1412e26f1d; read=never-all-in+near-all-in; load 0.69 0.60 0.29, other processes over 5% CPU: ","at":"2026-12-04T11:39:23Z","uptime_s":285.71}
+{"step":"es-005: killed before its end (started 2026-12-04T10:18:29Z); its partial files deleted unread, rerun from its start","at":"2026-12-04T11:39:23Z","uptime_s":285.71}
+{"step":"es-005: start","at":"2026-12-04T11:39:23Z","uptime_s":285.72}
+{"step":"es-005: done","at":"2026-12-04T13:02:13Z","uptime_s":5255.17}
+{"step":"es-006: start","at":"2026-12-04T13:02:13Z","uptime_s":5255.19}
+{"step":"es-006: done","at":"2026-12-04T14:14:40Z","uptime_s":9602.72}
+{"step":"es-007: start","at":"2026-12-04T14:14:41Z","uptime_s":9602.77}
+{"step":"es-007: done","at":"2026-12-04T15:18:05Z","uptime_s":13407.58}
+{"step":"held: the cloud run takes es-008 on (CLOUD.md, the split); held at 2026-12-04T14:15:13Z","at":"2026-12-04T15:18:05Z","uptime_s":13407.59}
+{"step":"rest driver start: 192 shards in rest.list (sha256 8c107e17084541e1), search sha256 c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e, bindings sha256 cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404, lab_n.bps f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b, lab_n.bps.leaf 3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d, tools 4add526c6c7aaaa2c07b5cc8a19e6a1412e26f1d; gate 4500 MB; load 0.13 0.18 0.09","at":"2026-12-05T06:12:41Z","uptime_s":350.20}
+{"step":"es-070: start (rest, available 15505 MB)","at":"2026-12-05T06:12:41Z","uptime_s":350.22}
+{"step":"es-064: start (rest, available 15506 MB)","at":"2026-12-05T06:12:41Z","uptime_s":350.22}
+{"step":"es-066: start (rest, available 15506 MB)","at":"2026-12-05T06:12:41Z","uptime_s":350.22}
+{"step":"es-065: start (rest, available 15506 MB)","at":"2026-12-05T06:12:41Z","uptime_s":350.22}
+{"step":"es-070: done","at":"2026-12-05T08:15:04Z","uptime_s":7693.66}
+{"step":"es-064: done","at":"2026-12-05T08:39:35Z","uptime_s":9164.00}
+{"step":"es-065: done","at":"2026-12-05T08:43:50Z","uptime_s":9419.71}
+{"step":"es-066: done","at":"2026-12-05T08:48:34Z","uptime_s":9703.11}
+{"step":"rest held: the fix's $0 checks for the fourth cloud run need the memory and cores (the manager, 5 Dec 06:26 UTC); the four running shards finish; held at 2026-12-05T06:28:00Z","at":"2026-12-05T08:48:34Z","uptime_s":9703.12}
+{"step":"rest resumed: hold_rest removed (es-009's fix check still runs, one more process); rest.list reordered so a-00 plays first, without the fix, to compare with the fix check's a-00 (same shards, rest.list.cloud-order keeps the old order)","at":"2026-12-05T08:49:46Z","uptime_s":9775.50}
+{"step":"rest driver start: 192 shards in rest.list (sha256 7e228e4a9001706a), search sha256 c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e, bindings sha256 cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404, lab_n.bps f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b, lab_n.bps.leaf 3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d, tools 4add526c6c7aaaa2c07b5cc8a19e6a1412e26f1d; gate 4500 MB; load 1.41 2.60 4.53","at":"2026-12-05T08:49:47Z","uptime_s":9776.21}
+{"step":"es-071: start (rest, available 14278 MB)","at":"2026-12-05T08:49:47Z","uptime_s":9776.23}
+{"step":"es-072: start (rest, available 14278 MB)","at":"2026-12-05T08:49:47Z","uptime_s":9776.24}
+{"step":"a-00: start (rest, available 14278 MB)","at":"2026-12-05T08:49:47Z","uptime_s":9776.24}
+{"step":"es-073: start (rest, available 14275 MB)","at":"2026-12-05T08:49:47Z","uptime_s":9776.26}
+{"step":"run_rest.sh: T shards now run compare.py under Python 3.11 (the cloud machine's); takes effect at the driver's next start, before any T shard","at":"2026-12-05T09:43:07Z","uptime_s":12975.97}
+{"step":"a-00: done","at":"2026-12-05T09:53:46Z","uptime_s":13614.89}
+{"step":"es-074: start (rest, available 10006 MB)","at":"2026-12-05T09:53:46Z","uptime_s":13614.91}
+{"step":"es-073: done","at":"2026-12-05T10:28:24Z","uptime_s":15693.67}
+{"step":"es-075: start (rest, available 8949 MB)","at":"2026-12-05T10:28:24Z","uptime_s":15693.68}
+{"step":"es-072: done","at":"2026-12-05T10:30:32Z","uptime_s":15821.50}
+{"step":"es-076: start (rest, available 10879 MB)","at":"2026-12-05T10:30:32Z","uptime_s":15821.51}
+{"step":"es-071: done","at":"2026-12-05T10:31:13Z","uptime_s":15861.85}
+{"step":"es-077: start (rest, available 12943 MB)","at":"2026-12-05T10:31:13Z","uptime_s":15861.87}
+{"step":"es-074: done","at":"2026-12-05T11:10:20Z","uptime_s":18209.71}
+{"step":"es-078: start (rest, available 9488 MB)","at":"2026-12-05T11:10:20Z","uptime_s":18209.72}
+{"step":"es-077: done","at":"2026-12-05T11:38:09Z","uptime_s":19878.69}
+{"step":"es-079: start (rest, available 9863 MB)","at":"2026-12-05T11:38:09Z","uptime_s":19878.70}
+{"step":"es-076: done","at":"2026-12-05T11:42:29Z","uptime_s":20138.44}
+{"step":"es-080: start (rest, available 12025 MB)","at":"2026-12-05T11:42:29Z","uptime_s":20138.45}
+{"step":"es-075: done","at":"2026-12-05T11:50:40Z","uptime_s":20629.82}
+{"step":"es-081: start (rest, available 12684 MB)","at":"2026-12-05T11:50:40Z","uptime_s":20629.83}
+{"step":"es-078: done","at":"2026-12-05T12:55:41Z","uptime_s":24530.13}
+{"step":"es-082: start (rest, available 10631 MB)","at":"2026-12-05T12:55:41Z","uptime_s":24530.15}
+{"step":"es-081: done","at":"2026-12-05T13:07:45Z","uptime_s":25254.60}
+{"step":"es-083: start (rest, available 11219 MB)","at":"2026-12-05T13:07:45Z","uptime_s":25254.62}
+{"step":"es-079: done","at":"2026-12-05T13:15:29Z","uptime_s":25718.74}
+{"step":"es-084: start (rest, available 11458 MB)","at":"2026-12-05T13:15:29Z","uptime_s":25718.78}
+{"step":"es-080: done","at":"2026-12-05T13:33:53Z","uptime_s":26822.70}
+{"step":"es-085: start (rest, available 11124 MB)","at":"2026-12-05T13:33:53Z","uptime_s":26822.72}
+{"step":"es-082: done","at":"2026-12-05T14:36:19Z","uptime_s":30567.88}
+{"step":"es-086: start (rest, available 10498 MB)","at":"2026-12-05T14:36:19Z","uptime_s":30567.90}
+{"step":"es-083: done","at":"2026-12-05T14:40:13Z","uptime_s":30802.44}
+{"step":"es-087: start (rest, available 11467 MB)","at":"2026-12-05T14:40:13Z","uptime_s":30802.45}
+{"step":"es-084: done","at":"2026-12-05T14:52:35Z","uptime_s":31543.99}
+{"step":"es-088: start (rest, available 11707 MB)","at":"2026-12-05T14:52:35Z","uptime_s":31544.00}
+{"step":"es-085: done","at":"2026-12-05T15:12:18Z","uptime_s":32727.06}
+{"step":"es-089: start (rest, available 11774 MB)","at":"2026-12-05T15:12:18Z","uptime_s":32727.07}
+{"step":"es-086: done","at":"2026-12-05T16:02:39Z","uptime_s":35748.70}
+{"step":"es-090: start (rest, available 10715 MB)","at":"2026-12-05T16:02:39Z","uptime_s":35748.71}
+{"step":"es-087: done","at":"2026-12-05T16:10:50Z","uptime_s":36239.37}
+{"step":"es-091: start (rest, available 10927 MB)","at":"2026-12-05T16:10:50Z","uptime_s":36239.38}
+{"step":"es-088: done","at":"2026-12-05T16:18:09Z","uptime_s":36677.92}
+{"step":"es-092: start (rest, available 12394 MB)","at":"2026-12-05T16:18:09Z","uptime_s":36677.94}
+{"step":"es-089: done","at":"2026-12-05T16:45:28Z","uptime_s":38317.50}
+{"step":"es-093: start (rest, available 11825 MB)","at":"2026-12-05T16:45:28Z","uptime_s":38317.51}
+{"step":"es-090: done","at":"2026-12-05T17:34:41Z","uptime_s":41270.51}
+{"step":"es-094: start (rest, available 10373 MB)","at":"2026-12-05T17:34:41Z","uptime_s":41270.54}
+{"step":"es-092: done","at":"2026-12-05T17:44:54Z","uptime_s":41883.12}
+{"step":"es-095: start (rest, available 11137 MB)","at":"2026-12-05T17:44:54Z","uptime_s":41883.13}
+{"step":"es-091: done","at":"2026-12-05T17:57:56Z","uptime_s":42665.66}
+{"step":"es-096: start (rest, available 11512 MB)","at":"2026-12-05T17:57:56Z","uptime_s":42665.68}
+{"step":"es-093: done","at":"2026-12-05T18:29:51Z","uptime_s":44580.67}
+{"step":"es-097: start (rest, available 9545 MB)","at":"2026-12-05T18:29:51Z","uptime_s":44580.69}
+{"step":"es-094: done","at":"2026-12-05T18:55:30Z","uptime_s":46119.52}
+{"step":"es-098: start (rest, available 9972 MB)","at":"2026-12-05T18:55:30Z","uptime_s":46119.55}
+{"step":"es-096: done","at":"2026-12-05T19:07:50Z","uptime_s":46858.94}
+{"step":"es-099: start (rest, available 11165 MB)","at":"2026-12-05T19:07:50Z","uptime_s":46858.95}
+{"step":"es-095: done","at":"2026-12-05T19:07:51Z","uptime_s":46860.22}
+{"step":"a-01: start (rest, available 12973 MB)","at":"2026-12-05T19:07:51Z","uptime_s":46860.24}
+{"step":"es-097: done","at":"2026-12-05T19:56:36Z","uptime_s":49785.07}
+{"step":"a-02: start (rest, available 9772 MB)","at":"2026-12-05T19:56:36Z","uptime_s":49785.08}
+{"step":"a-01: done","at":"2026-12-05T20:00:43Z","uptime_s":50031.94}
+{"step":"a-03: start (rest, available 10132 MB)","at":"2026-12-05T20:00:43Z","uptime_s":50031.95}
+{"step":"es-098: done","at":"2026-12-05T20:11:38Z","uptime_s":50687.26}
+{"step":"a-04: start (rest, available 10649 MB)","at":"2026-12-05T20:11:38Z","uptime_s":50687.27}
+{"step":"es-099: done","at":"2026-12-05T20:44:33Z","uptime_s":52662.74}
+{"step":"a-05: start (rest, available 10315 MB)","at":"2026-12-05T20:44:33Z","uptime_s":52662.75}
+{"step":"a-02: done","at":"2026-12-05T20:53:40Z","uptime_s":53209.42}
+{"step":"a-06: start (rest, available 10113 MB)","at":"2026-12-05T20:53:40Z","uptime_s":53209.43}
+{"step":"a-03: done","at":"2026-12-05T20:55:09Z","uptime_s":53297.86}
+{"step":"a-07: start (rest, available 11200 MB)","at":"2026-12-05T20:55:09Z","uptime_s":53297.87}
+{"step":"a-04: done","at":"2026-12-05T21:06:11Z","uptime_s":53960.84}
+{"step":"a-08: start (rest, available 11173 MB)","at":"2026-12-05T21:06:12Z","uptime_s":53960.85}
+{"step":"a-05: done","at":"2026-12-05T21:43:00Z","uptime_s":56169.29}
+{"step":"a-09: start (rest, available 9778 MB)","at":"2026-12-05T21:43:00Z","uptime_s":56169.31}
+{"step":"a-06: done","at":"2026-12-05T21:50:44Z","uptime_s":56633.58}
+{"step":"a-10: start (rest, available 10183 MB)","at":"2026-12-05T21:50:44Z","uptime_s":56633.60}
+{"step":"a-07: done","at":"2026-12-05T21:51:39Z","uptime_s":56688.70}
+{"step":"a-11: start (rest, available 11287 MB)","at":"2026-12-05T21:51:39Z","uptime_s":56688.71}
+{"step":"a-08: done","at":"2026-12-05T22:03:33Z","uptime_s":57402.34}
+{"step":"a-12: start (rest, available 11159 MB)","at":"2026-12-05T22:03:33Z","uptime_s":57402.38}
+{"step":"a-09: done","at":"2026-12-05T22:38:27Z","uptime_s":59496.55}
+{"step":"a-13: start (rest, available 10161 MB)","at":"2026-12-05T22:38:27Z","uptime_s":59496.56}
+{"step":"a-11: done","at":"2026-12-05T22:39:45Z","uptime_s":59574.53}
+{"step":"a-14: start (rest, available 10796 MB)","at":"2026-12-05T22:39:45Z","uptime_s":59574.54}
+{"step":"a-10: done","at":"2026-12-05T22:49:14Z","uptime_s":60143.83}
+{"step":"a-15: start (rest, available 10722 MB)","at":"2026-12-05T22:49:15Z","uptime_s":60143.85}
+{"step":"a-12: done","at":"2026-12-05T23:00:32Z","uptime_s":60821.57}
+{"step":"a-16: start (rest, available 11010 MB)","at":"2026-12-05T23:00:32Z","uptime_s":60821.59}
+{"step":"a-13: done","at":"2026-12-05T23:29:15Z","uptime_s":62544.84}
+{"step":"a-14: done","at":"2026-12-05T23:35:44Z","uptime_s":62933.59}
+{"step":"a-15: done","at":"2026-12-05T23:38:08Z","uptime_s":63077.26}
+{"step":"a-16: done","at":"2026-12-05T23:51:06Z","uptime_s":63855.14}
+{"step":"rest held: before T: the driver restarts so that T runs under Python 3.11 (run_rest.sh of 5 Dec)","at":"2026-12-05T23:51:06Z","uptime_s":63855.14}
+{"step":"rest restarted by t_guard.sh: T under Python 3.11 from here","at":"2026-12-05T23:51:17Z","uptime_s":63865.91}
+{"step":"rest driver start: 192 shards in rest.list (sha256 7e228e4a9001706a), search sha256 c5a85f73d35e070ffcf6dbf964c82bf66058f25145c52d918aa37c5b80053b1e, bindings sha256 cf5f930464e1627ada318e09909e963e0dceca6ff866ddfa9dde583478dd7404, lab_n.bps f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b, lab_n.bps.leaf 3948899e78977ebb292829fbaea3ba2761a79a966a20ab7a6142f659a584675d, tools 4add526c6c7aaaa2c07b5cc8a19e6a1412e26f1d; gate 4500 MB; load 0.88 1.28 2.48","at":"2026-12-05T23:51:17Z","uptime_s":63866.61}
+{"step":"a-18: start (rest, available 15356 MB)","at":"2026-12-05T23:51:17Z","uptime_s":63866.65}
+{"step":"a-17: start (rest, available 15356 MB)","at":"2026-12-05T23:51:17Z","uptime_s":63866.65}
+{"step":"a-19: start (rest, available 15356 MB)","at":"2026-12-05T23:51:17Z","uptime_s":63866.65}
+{"step":"t-mixed-00: start (rest, available 15355 MB)","at":"2026-12-05T23:51:17Z","uptime_s":63866.65}
+{"step":"t-mixed-00: done","at":"2026-12-06T00:14:27Z","uptime_s":65256.57}
+{"step":"t-stations-00: start (rest, available 10661 MB)","at":"2026-12-06T00:14:27Z","uptime_s":65256.59}
+{"step":"a-18: done","at":"2026-12-06T00:44:15Z","uptime_s":67044.63}
+{"step":"t-nits-00: start (rest, available 6712 MB)","at":"2026-12-06T00:44:15Z","uptime_s":67044.65}
+{"step":"a-17: done","at":"2026-12-06T00:45:24Z","uptime_s":67113.73}
+{"step":"t-tags-00: start (rest, available 7125 MB)","at":"2026-12-06T00:45:24Z","uptime_s":67113.75}
+{"step":"a-19: done","at":"2026-12-06T00:57:09Z","uptime_s":67817.99}
+{"step":"t-lags-00: start (rest, available 6504 MB)","at":"2026-12-06T00:57:09Z","uptime_s":67818.00}
+{"step":"t-stations-00: done","at":"2026-12-06T00:59:16Z","uptime_s":67945.61}
+{"step":"t-fish247-00: start (rest, available 11956 MB)","at":"2026-12-06T00:59:16Z","uptime_s":67945.63}
+{"step":"t-nits-00: done","at":"2026-12-06T01:07:58Z","uptime_s":68467.28}
+{"step":"t-mixed-01: start (rest, available 11388 MB)","at":"2026-12-06T01:07:58Z","uptime_s":68467.30}
+{"step":"t-lags-00: done","at":"2026-12-06T01:18:56Z","uptime_s":69125.83}
+{"step":"t-stations-01: start (rest, available 10684 MB)","at":"2026-12-06T01:18:56Z","uptime_s":69125.84}
+{"step":"t-tags-00: done","at":"2026-12-06T01:23:13Z","uptime_s":69382.41}
+{"step":"t-nits-01: start (rest, available 10327 MB)","at":"2026-12-06T01:23:13Z","uptime_s":69382.44}
+{"step":"t-mixed-01: done","at":"2026-12-06T01:29:33Z","uptime_s":69762.81}
+{"step":"t-nits-01: done","at":"2026-12-06T01:44:15Z","uptime_s":70644.10}
+{"step":"no restart: s1b-b-lab-n-4 finished all its 188 shards at 17:47 UTC on 5 Dec (the manager); the four running T shards finish as cross-checks, then the driver stays stopped","at":"2026-12-06T01:48:09Z","uptime_s":70878.79}
+{"step":"t-fish247-00: done","at":"2026-12-06T01:49:48Z","uptime_s":70977.52}
+{"step":"t-stations-01: done","at":"2026-12-06T02:04:52Z","uptime_s":71881.62}
+{"step":"rest held: the cloud's s1b-b-lab-n-4 finished all 188 (the manager, 6 Dec 01:47 UTC): no more shards here; the running T shards finish as cross-checks","at":"2026-12-06T02:04:52Z","uptime_s":71881.63}

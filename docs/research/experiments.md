@@ -8516,6 +8516,35 @@ bb/100:
   hand on the same seed, and the cut-off try was overwritten unread.
 - **Cost**: $0, 5 h 32 min.
 
+## S1b.0, candidate (b) on lab_n: read once, S gains at the tables and is far less exploitable (6 Dec 2026)
+
+The S4/S5 worker for Manager Fred, as `runs/s1b/b_lab/PREREG_N.md` fixed it: the searcher S on the
+lab R0 without P against that blueprint R. Shards played in the container ($0) and on the
+third and fourth cloud runs (`runs/s1b/b_lab/cloud/CLOUD.md`), merged with 4add526's
+`tools/shards.py` once all were done, read once. Figures and files:
+`runs/s1b/b_lab/results_n/README.md`. In bb/100:
+- **T** (seven training tables, 10,800 hands each, pooled, "replayed 6 times"): **x_T = +13.44
+  ± 2.14**, z +6.28. Every table gains: stations +36.0 ± 10.9, mixed +15.8 ± 5.2, maniacs +15.1
+  ± 5.9, lags +12.0 ± 4.1, fish247 +5.1 ± 3.8, tags +5.0 ± 2.6, nits +5.0 ± 2.5.
+- **E** (LBR6-wide-T, 12,000 deals, paired by deal, all-in equity): +295.4 ± 6.7 against R,
+  +125.0 ± 7.5 against S, **De = -170.4 ± 7.1**, z -23.8 (A6: -164.4 ± 6.3).
+- **Guards**: x_T + 1.96 SE_T = +17.6 ≥ 0, and De + 1.96 SE_E = -156.4 < Te (20, provisional).
+  Both hold. p_T = 1.7 × 10^-10, p_E under 10^-100.
+- **Reported**: the arena (S among five R, 8,100 deals) +0.07 ± 3.67, AIVAT +1.55 ± 2.82; speed
+  on one thread p50 319 ms, p95 13.8 s, p99 25.2 s, worst 42.4 s (the two-player turn), no
+  fallback; 29.3 solves a deal against LBR6, `past_leaf` 0.57%, no fallback or illegal action.
+  The bank's EV loss isn't built (the bank can't seat `search6:`).
+- **Reading**: the selection rule and Te are Kevin's, so the figures rank nothing yet; the lab
+  gain for the rule is x_T. This is the screen's figure on one training, never (b)'s gain.
+- **Checks**: 58 shards played both in the container and on the fourth run are the same to the
+  bit; the first done counts. One container restart (es-005), played again from its start,
+  its partial files deleted unread.
+- **Seen early**: es-008's line (5 Dec) and es-000's report (6 Dec, minutes before the merge),
+  one shard of 100 each. Nothing was decided on them.
+- **Cost**: the fourth cloud run about $4.21 (188 shards, 2.37 hours; T took 51 CPU-hours
+  against about 23 projected), so (b)'s cloud total is about $13.64 of the $19.43 approved;
+  the container $0.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
