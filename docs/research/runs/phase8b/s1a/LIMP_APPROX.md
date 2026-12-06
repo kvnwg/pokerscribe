@@ -562,7 +562,7 @@ The brief's six questions:
    +8.84 ± 0.91, mostly bigger isolation raises at fish247. That is opponent modelling, outside
    this study's options.
 
-## 12. Stage 2: the proposal (held; nothing has run)
+## 12. Stage 2: the proposal (run: (c) in section 16, (b) in section 17)
 
 Stage 1's rules choose the arms (`experiments.md`, "Stage 2: pre-registered separately"):
 
@@ -783,3 +783,101 @@ per-hand files and the k10 tables are in this container only. If it's reclaimed 
 2 is held:
 - (c) is unaffected: it trains new files on rebuilt k10 tables (checksums in the pre-registration) and pairs with Stage 1 through `results/rows/` and LBR6's per-deal rows;
 - (b) would retrain M180 for its repeat (5.6 h), or pair with the extra's rows only.
+
+## 16. Stage 2(c): the second trainings (6 Dec 2026)
+
+Pre-registration: `experiments.md`, "S1a: cheap approximate limp handling, Stage 2(c) second
+trainings". S' (training seed 1,301,301) and M' (1,301,302) on Stage 1's specs, trainer and
+k10 tables (sha256s in `limps_approx/results/stage2_files.sha256`). Every table run is on P2's
+deals (1,301,311), so each pairs hand by hand with Stage 1's runs there. Units: bb/100, the
+training tables pooled (the mean of the tables), replayed 6 times. The stops and restarts are
+in section 18.
+
+**The primary reading: INCONCLUSIVE.** Each 180M file's class A against S64 on 1,301,311:
+
+| Arm | File | Class A against S64 |
+| --- | --- | --- |
+| S | S180 (Stage 1) | +3.28 ± 0.71 |
+| S | S'180 | +1.89 ± 0.93 |
+| M | M180 (Stage 1) | +3.70 ± 0.94 |
+| M | M'180 | +2.96 ± 0.91 |
+
+Δ = +0.75 with SE 0.78 (pooled two-sample t, 2 degrees of freedom). The one-sided 97.5% lower
+bound is -2.63, not above 0, so it doesn't PASS. The one-sided 95% upper bound is +3.04, not
+under 2, so it doesn't FAIL. As the pre-registration expected, two runs an arm can't settle a
+difference this size. There was no PASS, so no re-read on 1,301,371
+(`limps_approx/results/stage2/c_primary.json`).
+
+**Beside it, with no rule.** T is the total, A and B the classes, G class A at the original
+tables minus at the twin tables, paired:
+
+| Reading | T | A | B | G |
+| --- | --- | --- | --- | --- |
+| P2 (Stage 1: M180 against S180) | -1.46 ± 1.29 | -0.16 ± 0.84 | -1.30 ± 0.98 | +0.58 ± 0.94 |
+| P2' (M'180 against S'180) | +0.97 ± 1.25 | +1.37 ± 0.84 | -0.40 ± 0.92 | +2.38 ± 0.93 |
+| X (Stage 1: S180 against S64) | +6.54 ± 1.00 | +3.28 ± 0.71 | +3.27 ± 0.72 | +2.78 ± 0.79 |
+| X' (S'180 against S'64) | +4.78 ± 1.04 | +3.60 ± 0.73 | +1.17 ± 0.73 | +3.02 ± 0.80 |
+| P1' (M'180 against S'64) | +6.53 ± 1.32 | +5.43 ± 0.91 | +1.09 ± 0.96 | (no twin run) |
+
+- P2' doesn't meet rule 2's first half (T +0.97, under 2 SE). Its B is within 2 SE, so P2' is
+  limp handling alone (rule 3's last bullet). Its G, +2.38 ± 0.93 (z 2.56), is over 2 SE, where
+  P2's was +0.58: the second pair of trainings reads a limped-pot gain at equal iterations that
+  the first pair didn't.
+- X' repeats the extra: S's own tree, trained from 64M to 180M, gains +3.60 in class A
+  (Stage 1: +3.28) and +3.02 in G (+2.78).
+- P1' is the limp patch over its own S'64: +5.43 in class A. P1 (Stage 1, other deals) was
+  +2.60 ± 0.94.
+
+**Training noise, paired by deal** (the same deals, Stage 1's file minus Stage 2's):
+
+| Difference | T | A | B | σ_T reading, class A |
+| --- | --- | --- | --- | --- |
+| P2' minus P2 | +2.43 ± 1.66 | +1.53 ± 1.11 | +0.90 ± 1.24 | |
+| X' minus X | -1.77 ± 1.37 | +0.33 ± 0.97 | -2.10 ± 0.97 | |
+| S180 minus S'180 (against S64) | +3.00 ± 1.24 | +1.38 ± 0.86 | +1.62 ± 0.91 | 0.77 |
+| M180 minus M'180 (against S64) | +0.99 ± 1.30 | +0.74 ± 0.85 | +0.25 ± 0.99 | 0 |
+
+The σ_T reading is sqrt((d² - SE²)/2) from one difference (1 degree of freedom): a reading, not
+an estimate. E's (M45 against M45', Stage 1) was +3.16 ± 1.45, a reading of 2.0. At 180M the
+class-A training noise reads smaller than at 45M. The four run scores' spread is sd 0.98
+(arm S) and 0.52 (arm M), about what the deals alone give, since the pooled t ignores the
+pairing.
+
+**LBR6-wide-T** (4,000 deals on 1,301,341, Stage 1's deals; De is the exploiter's gain over the
+base, paired by deal; rule 7 flags a 95% upper bound over +20):
+
+| File | Base | De (all-in equity) | 95% upper | Flag |
+| --- | --- | --- | --- | --- |
+| M'180 | S'180 | -9.6 ± 12.2 | +14.4 | no |
+| S'180 | S'64 | +12.5 ± 7.7 | +27.6 | yes |
+| S'64 | S64 | +15.6 ± 11.5 | +38.3 | yes |
+| S'180 | S64 | +28.1 ± 11.9 | +51.4 | yes |
+| M'180 | S64 | +18.6 ± 11.9 | +41.9 | yes |
+
+Stage 1 had M180 against S180 at -2.3 and S180 against S64 at +4.8 (both flagged on the
+letter). S'64 is a second training of S64's own spec, and LBR6 already reads +15.6 between
+them, so the comparisons against S64 carry that training noise too. The limp tree is no more
+exploitable than S's at equal iterations, in either training.
+
+**The arena** (20,000 deals on 1,301,351, all-in equity, Stage 1's deals):
+
+| File | Stage 1 | Stage 2(c) |
+| --- | --- | --- |
+| S64 / S'64 | +184.4 ± 6.7 | +198.0 ± 6.6 |
+| S180 / S'180 | +179.7 ± 6.3 | +180.5 ± 6.2 |
+| M180 / M'180 | +202.3 ± 6.6 | +196.4 ± 6.6 |
+| `route:S64;M180;all` / `route:S'64;M'180;all` | +201.0 ± 6.6 | +201.2 ± 6.5 |
+
+M minus S at 180M over the two trainings: +19.2, SE 3.0 (pooled t, 2 degrees of freedom,
+descriptive; the four runs share the deals). In the arena, against `call` and the loose mixes,
+the limp tree's gain repeats. Two trainings of one spec can differ by more than that SE, though: S'64 is +13.6
+over S64.
+
+**CPU** (`limps_approx/results/train.jsonl`, 4 threads): M' took 73,813 CPU seconds over its six
+sessions (20.5 CPU-hours). S' took 16,149 (64M to 120M) and 16,838 (120M to 180M). Its 64M
+sessions were cut by restarts and only the last one's 1,713 are logged; S's own 64M took 19,395.
+
+**What (c) says.** At the training tables the question stays open: one pair of trainings reads no
+limped-pot gain at equal iterations (P2), the other reads one (P2', G z 2.56), and the screen over
+both is inconclusive. Against `call` and the loose mixes (the arena) the limp tree is ahead in
+both trainings. The training noise at 180M reads smaller than E's at 45M.
