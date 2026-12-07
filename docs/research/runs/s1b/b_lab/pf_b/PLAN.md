@@ -95,9 +95,21 @@ memory estimates of the shards running plus its own stay within a budget, and pl
 limit killed again alone. The estimates and the budget are set from the free check's measured
 peaks (below); they change only the order and the overlap of shards, never a result.
 
-| Table | Estimate a shard (GB) | CPU a hand (core-s) |
-| --- | --- | --- |
-| (filled from the free check) | | |
+Set from the free check (7 Dec): each estimate is 1.1 times the table's larger shard peak
+(resident, two shards of 600 hands), rounded up to 0.1 GB; the budget is **13.0 GB** of the
+container's 16.5 GB. Shards start largest estimate first, then longest: simulated on these
+figures for one part's 140 shards, about 25 hours of a 4-core container, against 33 for longest
+first (the heavy shards crowd the end) and 19 with no memory limit.
+
+| Table | Peak a shard, measured (GB) | Estimate a shard (GB) | CPU a hand (core-s) |
+| --- | --- | --- | --- |
+| mixed | 2.17 | 2.4 | 3.51 |
+| stations | 6.82 | 7.6 | 3.79 |
+| nits | 2.19 | 2.5 | 3.89 |
+| tags | 1.99 | 2.2 | 3.50 |
+| lags | 2.10 | 2.4 | 2.70 |
+| maniacs | 1.81 | 2.0 | 0.72 |
+| fish247 | 5.19 | 5.8 | 5.07 |
 
 ## The free check (safeguard 2), before the judged run
 
@@ -112,6 +124,16 @@ loses to S by more than 3 SE. Fallbacks, the preflop search's counts and the off
 are not observable at the tables: compare.py and the bindings save no searcher counts (as for
 option A's pilot); option A's E (the same build, file and agent) had no fallback, no preflop
 fallback and an off-tree share of 0.033%. Never pooled with the judged run.
+
+**Result** (7 Dec, `results/free/free_check.json`; 14 shards in four containers, every file
+checked against its done record): **no stop.** No decision the engine could not replay at any
+table; the largest loss is lags, -13.4 ± 7.6 (z -1.76), short of 3 SE. Δ_t: mixed +3.1 ± 3.5,
+stations +0.2 ± 0.6, nits -4.7 ± 4.3, tags +13.4 ± 8.3, lags -13.4 ± 7.6, maniacs
++15.1 ± 11.0, fish247 -1.8 ± 1.6; pooled +1.7 ± 2.4 over 8,400 hands (a check, never judged).
+The hands where the arms part: 8 to 28 a table of 1,200. CPU 7.7 core-hours in all, 3.3
+core-seconds a hand over the seven tables; peaks above. The canary (`cn-maniacs`, played in
+part 0's container) equals `fc-maniacs-0`'s first 60 hands list by list; its digest is
+`CANARY.json`'s.
 
 ## Files and build
 
@@ -130,11 +152,10 @@ checked on 7 Dec.
 
 ## Compute and cost
 
-From option A's T in this container type (S_pf against R: 3.25 core-seconds a hand over the
-seven tables), with both arms searching here about twice that: about 6.5 core-seconds a hand,
-**about 760 core-hours** (the plan's 510 assumed 4.4 a hand), about 38 hours of five 4-core
-containers if memory allows four shards at once each. The free check replaces this estimate
-with its measurement. **$0**: no cloud machine, no GCP.
+Measured in the free check: 3.3 core-seconds a hand over the seven tables (both arms; the
+draft's 6.5 counted each arm's search in full), so the judged 420,000 hands take **about 385
+core-hours**, about 25 hours of five 4-core containers with the memory budget above (77
+core-hours a part). **$0**: no cloud machine, no GCP.
 
 ## Safeguards
 
@@ -144,3 +165,6 @@ with its measurement. **$0**: no cloud machine, no GCP.
 3. Coverage: the seven training tables play their own sizes, off S_pf's menu, and trigger the
    preflop search; the held-out tables are never played.
 4. Independent review: not needed at $0 (the rule is for plans over $10 of cloud spend).
+
+**Fixed** 7 Dec 2026, 22:55 UTC, after the free check was read and before any judged hand: the
+seeds, the reading, the shards and the estimates above, in the commit that adds this line.
