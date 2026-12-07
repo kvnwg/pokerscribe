@@ -53,7 +53,8 @@ if [ ! -f "$PSB/play/lab_n.bps.pfleaf" ]; then
   (cd "$PSB/play" && "$REPO/engine/target/release/search" leaf --strategy lab_n.bps --tables "$K10" \
      --start flop --deals 20000 --threads 4 --seed 1301558)
 fi
-check "$PSB/play/lab_n.bps.pfleaf" "$(want "p['files']['lab_n.bps.pfleaf']")"
+# Checked on its content: the file stores its build's wall time (plan.json, "pfleaf_content").
+python3 -c "import sys; sys.path.insert(0, '$HERE'); import run_b; print(run_b.check_pfleaf('$PSB/play/lab_n.bps.pfleaf'))"
 
 # 4. The driver's own check (files, bindings, the comparison's Python sources).
 python3 "$HERE/run_b.py" verify --repo "$REPO" --pe "$PSB/pe" --play "$PSB/play" --out "$PSB/out" >/dev/null

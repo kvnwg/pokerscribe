@@ -48,6 +48,7 @@ import hashlib
 import json
 import os
 import signal
+import struct
 import subprocess
 import sys
 import time
@@ -340,6 +341,26 @@ class Pool:
 
 # --- the checks ------------------------------------------------------------------------------
 
+def check_pfleaf(path: str) -> dict:
+    """The pfleaf's content, without its build's wall time (plan.json, "pfleaf_content")."""
+    want = PLAN["pfleaf_content"]
+    with open(path, "rb") as f:
+        magic = f.read(8)
+        n = struct.unpack("<Q", f.read(8))[0]
+        header = json.loads(f.read(n))
+        h = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1 << 24), b""):
+            h.update(chunk)
+    header.pop("seconds", None)
+    got = {"magic": magic.decode(errors="replace"), "values_sha256": h.hexdigest(),
+           "header_no_seconds_sha256": hashlib.sha256(
+               json.dumps(header, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
+    for k in ("values_sha256", "header_no_seconds_sha256"):
+        if got[k] != want[k]:
+            raise SystemExit(f"{path}: {k} {got[k]}, not {want[k]}")
+    return got
+
+
 def verify(a, env) -> dict:
     got = {}
     for name, want in PLAN["files"].items():
@@ -347,6 +368,9 @@ def verify(a, env) -> dict:
             os.path.join(PLAN["k10"], name)
         if not os.path.exists(path):
             raise SystemExit(f"missing {path}")
+        if name == "lab_n.bps.pfleaf":
+            got[name] = check_pfleaf(path)
+            continue
         h = sha256_of(path)
         got[name] = h
         if h != want:
