@@ -514,6 +514,10 @@ point estimate).
 - the arena: 4 and 7 at 1;
 - the tables' mean: 4 and 23 at 5.
 
+**Decided (Kevin, 7 Dec 2026)**: when S1b.0 compares two trainings, 3 runs an arm, read on
+LBR6-wide-T at 6,000 deals (E1b's count at σ_T's point estimate); Te 20 for its LBR6-wide-T
+guard (`runs/s1b/b_lab/pf/NEXT.md`).
+
 ### 7.2 The three-look procedure (looks at 1, 3, 5 candidate runs; a bank of 5; α 0.025)
 
 `calibrate.py`, table 4, with the bank's σ_T (point; the upper end in brackets for the true

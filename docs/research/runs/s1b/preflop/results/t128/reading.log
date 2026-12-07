@@ -1,0 +1,28 @@
+S1b.0 option 2's free check: the menus at 128M at the tables beside 32M and 64M (T128.md)
+files: {'Qre128': '63fa897760d962105a346a6acdb02e1b383b1ad972d769d3e41b97e4185d9b16', 'Qop128': '3ec3fa16eae954095d8b7e4d5af719dea7e6a6324c05b6b14575b7813688b0a1', 'at': '2026-12-07T08:32:55Z'}
+
+  Qre: against R, bb/100 (32M, 64M, 128M; d2 = x128 - x64 paired by deck)
+    mixed       -10.3     -5.2     -1.2 ±  1.8   d2   +4.0 ±  1.5
+    stations    -42.3    -23.3     -8.0 ±  3.6   d2  +15.3 ±  2.9
+    nits         -9.2     -6.7     -4.3 ±  0.9   d2   +2.4 ±  0.7
+    tags         -6.4     -4.3     -1.7 ±  1.1   d2   +2.6 ±  0.9
+    lags         -7.3     -2.8     +0.1 ±  1.7   d2   +2.9 ±  1.4
+    maniacs     -10.6     -2.5     +2.3 ±  2.7   d2   +4.7 ±  2.1
+    fish247      -5.0     -2.8     +1.3 ±  1.8   d2   +4.1 ±  1.4
+    pooled      -13.0     -6.8     -1.7 ±  0.8   d2   +5.1 ±  0.6 (z +8.01); d1 +6.2 ± 0.7
+    1. keeps shrinking; 2. pace s = -1.1 ± 1.1 (z -1.00): no clear change in pace; 3. at 128M: still loses
+    4. projected crossing 160M (d2 ± SE: 156M to 165M); least squares +5.7 a doubling, crossing 153M
+    5. the information-set match 207M; predicted from 32M to 64M 137M (x128 -0.6)
+
+  Qop: against R, bb/100 (32M, 64M, 128M; d2 = x128 - x64 paired by deck)
+    mixed       -13.0    -10.1     -9.0 ±  1.9   d2   +1.1 ±  1.4
+    stations    -29.6     -9.9     -3.6 ±  3.4   d2   +6.4 ±  2.7
+    nits         -5.4     -3.0     -2.3 ±  0.8   d2   +0.6 ±  0.6
+    tags         -9.4     -6.8     -4.7 ±  1.1   d2   +2.1 ±  0.8
+    lags        -10.5     -3.9     -2.9 ±  1.7   d2   +1.0 ±  1.3
+    maniacs     -22.9    -14.5     -6.7 ±  2.6   d2   +7.8 ±  1.9
+    fish247      -7.0     -2.8     +1.3 ±  1.7   d2   +4.1 ±  1.3
+    pooled      -14.0     -7.3     -4.0 ±  0.8   d2   +3.3 ±  0.6 (z +5.56); d1 +6.7 ± 0.7
+    1. keeps shrinking; 2. pace s = -3.3 ± 1.0 (z -3.40): slows; 3. at 128M: still loses
+    4. projected crossing 294M (d2 ± SE: 259M to 353M); least squares +5.0 a doubling, crossing 206M
+    5. the information-set match 167M; predicted from 32M to 64M 136M (x128 -0.6)

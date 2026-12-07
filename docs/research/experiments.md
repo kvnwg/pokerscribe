@@ -8766,6 +8766,32 @@ except where it is marked as nine or eight runs.
 - **Next** (`runs/s1b/b_lab/pf/NEXT.md`, "Pass"): option B and the trade-offs p1, p3, p4, p5 to
   Kevin; S1b.0's decision note gives him the projection against B0 with S_pf's figures.
 
+## S1b.0: Kevin's decisions, and option 2's free check, the menus at 128M: both losses keep shrinking, Q_op's more slowly (7 Dec 2026)
+
+**Kevin's decisions** (7 Dec, on the manager's recommendation, `runs/s1b/S1B0_DECISION.md`):
+- approved as proposed in `runs/s1b/b_lab/pf/NEXT.md`: the selection rule as ROADMAP 4.2 writes
+  it, a transfer factor of 0.5; Te 20 for S1b.0's LBR6-wide-T guard; 3 runs an arm (LBR6-wide-T,
+  6,000 deals) when two trainings are compared (recorded in ROADMAP 4.2 and section 13 item 23,
+  EVALUATION.md 7.1);
+- go: option 2's smaller free check (below);
+- on hold, no change: option 1 (the full S1b run), option B and option 3. Nothing paid.
+
+**The free check**, as `runs/s1b/preflop/T128.md` fixed it before any iteration past 64M:
+Q_re and Q_op continued from their 64M checkpoints to 128M, $0 in the S1b worker's container,
+read at the seven training tables against R as t1 did (60,000 hands a table, paired by deck with
+the 32M and 64M runs). Figures: `runs/s1b/preflop/results/README.md`, "t128, read once". bb/100:
+- **Q_re**: -13.0 (32M), -6.8 (64M), **-1.7 ± 0.8** (128M); change 64M to 128M **+5.1 ± 0.6**
+  (z +8.01), pace no clear change (-1.1 ± 1.1); projected crossing **about 160M** (156M to 165M).
+- **Q_op**: -14.0, -7.3, **-4.0 ± 0.8**; change **+3.3 ± 0.6** (z +5.56), the pace **slows**
+  (-3.3 ± 1.0, z -3.40); projected crossing **about 294M** (259M to 353M).
+- **Reading**: both losses keep shrinking; both still lose at 128M. Q_re would cross before its
+  information-set match (207M), Q_op well after its (167M). The 32M-to-64M pace had predicted
+  about 137M and 136M. Undertraining explains nearly all of Q_re's table loss at these sizes;
+  for Q_op something else may hold part of it. A diagnostic: nothing promoted, tuned or paid for.
+- **The container restarted** during one table (Q_re128's fish247); it was played again from its
+  first hand on the same seed.
+- **Cost**: $0, 4 h 7 min.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

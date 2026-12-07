@@ -4,6 +4,16 @@ S1b - 1 for Manager Fred, written while S_pf's T finishes (Kevin's go-ahead, 7 D
 nothing here is launched. Every paid run below needs Kevin's cap first, and none runs before his
 answer to the S1b.0 decision note. bb/100 throughout, ± one standard error.
 
+## Kevin's decisions (7 Dec 2026, on the manager's recommendation)
+
+- **Approved as proposed below**: the selection rule as ROADMAP 4.2 writes it with a transfer
+  factor of 0.5; Te 20 for S1b.0's LBR6-wide-T guard; 3 runs an arm (LBR6-wide-T, 6,000 deals)
+  when two trainings are compared.
+- **Go**: option 2's smaller free check, both bigger preflop menus trained to 128M at lab scale
+  ($0) and read at the tables as at 32M and 64M (`../../preflop/T128.md`).
+- **On hold, no change**: option 1 (the full S1b run), option B ($16) and option 3 (no gate
+  changes). Nothing paid.
+
 ## Where S1b.0 stands
 
 - R0-P (Mark 3 + N) loses to B0 by 18.3 ± 2.5 on the training tables. S1b's table condition

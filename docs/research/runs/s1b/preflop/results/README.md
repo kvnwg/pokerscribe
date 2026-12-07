@@ -139,3 +139,42 @@ Two plain readings of these figures (no SE across arms, and not part of the read
 Whether the menus would match or beat B at the tables with B's training per information set
 (0.85, about 207M iterations for Q_re and 167M for Q_op, against B's 64M) is open. A $0 or paid run
 for it is a suggestion for the manager, not part of this reading.
+
+## t128, read once (`../read_t128.py`, `t128/reading_t128.json`, 7 Dec 2026)
+
+Option 2's free check, as `../T128.md` fixed it (Kevin's go, 7 Dec). Both trainings continued
+from their 64M checkpoints to 128M in this container (4,384 s and 4,350 s; peaks 9.6 and 6.1
+GiB sampled; sha256 `63fa8977...` and `3ec3fa16...`, `t128/files.json`, written at 08:32 UTC
+before any table run), then played at the seven training tables against R, 60,000 hands a table
+on t1's seeds, paired by deck with the 32M and 64M runs. Read once at 10:13 UTC (`t128/reading.log`).
+bb/100.
+
+| | 32M | 64M | 128M | d2 = x128 - x64 | Pace s = d2 - d1 | Projected crossing (d2 ± SE) | Least squares |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Q_re | -13.0 | -6.8 | **-1.7 ± 0.8** | **+5.1 ± 0.6** (z +8.01) | -1.1 ± 1.1 (z -1.00) | **160M** (156M to 165M) | +5.7 a doubling, 153M |
+| Q_op | -14.0 | -7.3 | **-4.0 ± 0.8** | **+3.3 ± 0.6** (z +5.56) | **-3.3 ± 1.0** (z -3.40) | **294M** (259M to 353M) | +5.0 a doubling, 206M |
+
+1. **Both losses keep shrinking** from 64M to 128M (d2 more than 2 SE above 0).
+2. **The pace**: no clear change for Q_re; **Q_op's shrinking slows** (it gained 6.7 from 32M to
+   64M, 3.3 from 64M to 128M).
+3. **At 128M both still lose** (x128 + 2 SE: Q_re -0.1, Q_op -2.4). Q_re is close to R.
+4. **The crossing**, projected, never measured: Q_re about 160M, before its information-set match
+   (207M); Q_op about 294M, well past its match (167M). The 32M-to-64M pace alone had predicted
+   about 137M and 136M (x128 about -0.6 for both): Q_re fell short of that by about 1 bb/100,
+   Q_op by about 3.
+5. **What it suggests** (not a test): for Q_re, undertraining explains nearly all of the table
+   loss at these sizes. For Q_op, the loss shrinks more slowly than undertraining alone predicted,
+   so something else may hold part of it (the opens menu itself, the abstraction, or R's tuning to
+   these tables).
+
+**By table**, 128M (d2): Q_re mixed -1.2 (+4.0), stations -8.0 (+15.3), nits -4.3 (+2.4), tags
+-1.7 (+2.6), lags +0.1 (+2.9), maniacs +2.3 (+4.7), fish247 +1.3 (+4.1). Q_op mixed -9.0 (+1.1),
+stations -3.6 (+6.4), nits -2.3 (+0.6), tags -4.7 (+2.1), lags -2.9 (+1.0), maniacs -6.7 (+7.8),
+fish247 +1.3 (+4.1). Every table's change is positive for both; Q_op's mixed, nits and lags
+barely move.
+
+**The container restarted** at about 09:11 UTC during Q_re128's fish247 table; it was played
+again from its first hand on the same seed, the cut-off try overwritten unread (`t128/steps.jsonl`).
+The 128M files' sha256s were checked unchanged before the restart.
+
+**Cost**: $0; 4 h 7 min (training 2 h 28 min, tables 1 h 39 min of play).
