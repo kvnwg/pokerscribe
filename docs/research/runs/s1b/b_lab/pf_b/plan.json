@@ -1,20 +1,21 @@
 {
  "about": "Option B of S_pf (PLAN.md): compare.py S_pf --base S at the seven training tables. Read by run_b.py and read_b.py.",
  "bindings_sha256": "cce5eba2c64f3c3419ccb763c2ea3ae0fee59039ed838da9141fc3b37ae59509",
- "budget_gb": 12.5,
+ "budget_gb": 13.0,
  "build_commit": "41eec61b33ddd98e4f86b6d72620748430b98b62",
  "canary": {
   "hands": 60
  },
  "cpu_s_per_hand": {
-  "fish247": 11.4,
-  "lags": 5.0,
-  "maniacs": 1.8,
-  "mixed": 5.5,
-  "nits": 6.5,
-  "stations": 8.7,
-  "tags": 6.5
+  "fish247": 5.07,
+  "lags": 2.7,
+  "maniacs": 0.72,
+  "mixed": 3.51,
+  "nits": 3.89,
+  "stations": 3.79,
+  "tags": 3.5
  },
+ "estimates_from": "The free check (results/free, 7 Dec 2026): memory_gb is 1.1 times the table's larger shard peak, rounded up to 0.1 GB; cpu_s_per_hand is read_b.py --free's CPU a hand; budget_gb leaves about 3.4 GB of the container's 16.5 GB. They set the order and overlap of shards only, never a result.",
  "files": {
   "flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
   "lab_n.bps": "f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b",
@@ -35,17 +36,22 @@
  },
  "k10": "/root/abstraction/k10",
  "memory_gb": {
-  "fish247": 8.5,
-  "lags": 3.2,
-  "maniacs": 3.3,
-  "mixed": 4.0,
-  "nits": 3.0,
-  "stations": 11.0,
-  "tags": 3.0
+  "fish247": 5.8,
+  "lags": 2.4,
+  "maniacs": 2.0,
+  "mixed": 2.4,
+  "nits": 2.5,
+  "stations": 7.6,
+  "tags": 2.2
  },
  "merge": {
   "hands": 60,
   "seed": 1301580
+ },
+ "pfleaf_content": {
+  "about": "lab_n.bps.pfleaf stores its build's wall time (header key \"seconds\"), so a rebuild never matches the whole file's sha256; it is checked on the values (every byte after the 16-byte magic and length and the JSON header) and on the header without \"seconds\" (json.dumps sort_keys, separators , :). Option A's file and part 3's rebuild agree on both (7 Dec 2026).",
+  "header_no_seconds_sha256": "ff71dc0ed0e583d980b6730065633c3a187f6940f282aab69ccc0223397cb77a",
+  "values_sha256": "078d5080f47890c540362ef10dddbfc84ef7a925efe5b36be4e2c56b4b9cff64"
  },
  "search_sha256": "f3c483a4f657886bc31a23f84216379de233141b840a0f754af1e650c59eec66",
  "tools": {
@@ -137,10 +143,5 @@
   "tools/hidden.py": "5776b81db3319f013e90f8a039fa8ab860271c63d044c6c9ebaace4ef6e58277",
   "tools/luck.py": "e40894e458c0a6ca52cb3a53d3d9668dddd75e838275fe88d8a858b1da8448fa",
   "tools/simulate.py": "a8a68d266cc874a5345a36539af29fe840ae1962fe4c15dd8c5782892119042d"
- },
- "pfleaf_content": {
-  "about": "lab_n.bps.pfleaf stores its build's wall time (header key \"seconds\"), so a rebuild never matches the whole file's sha256; it is checked on the values (every byte after the 16-byte magic and length and the JSON header) and on the header without \"seconds\" (json.dumps sort_keys, separators , :). Option A's file and part 3's rebuild agree on both (7 Dec 2026).",
-  "values_sha256": "078d5080f47890c540362ef10dddbfc84ef7a925efe5b36be4e2c56b4b9cff64",
-  "header_no_seconds_sha256": "ff71dc0ed0e583d980b6730065633c3a187f6940f282aab69ccc0223397cb77a"
  }
 }
