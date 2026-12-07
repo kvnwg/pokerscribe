@@ -8792,6 +8792,33 @@ the 32M and 64M runs). Figures: `runs/s1b/preflop/results/README.md`, "t128, rea
   first hand on the same seed.
 - **Cost**: $0, 4 h 7 min.
 
+## S1b.0: Q_re at 256M beats R at 64M but still trails R at matched iterations (7 Dec 2026)
+
+The manager's next $0 step after t128 (under Kevin's standing go for $0 work), pre-registered in
+`runs/s1b/preflop/T256.md` (8049c41) before any training past 128M, and read once with
+`read_t256.py`. Q_re (the re-raises menu) was continued to 256M at lab scale. R (B at 64M) was
+continued to 128M and 256M, so that Q_re could also be read against R with the same iterations.
+Everything was played against R at the seven training tables on t1's seeds, paired by deck
+(bb/100, "replayed 6 times").
+
+- **Against R at 64M**: Q_re -13.0, -6.8, -1.7, **+1.8 ± 0.8** at 32M to 256M. It keeps improving
+  (+3.5 ± 0.6 from 128M) and now beats R, just (q256 - 2 SE = +0.2).
+- **R's own training**: +3.7 ± 0.6 at 128M, +5.5 ± 0.7 at 256M. Its gain halves each doubling.
+- **Counted figure, matched iterations**: G256 = **-3.7 ± 0.8** (z -4.63), a loss. The gap closes
+  from -5.3 ± 0.9 at 128M (change +1.7 ± 0.8, z +2.14). It is negative at every table, most at
+  stations (-11.9).
+- **Projection**: unchanged. R0-P stays at -9.8 at a transfer factor of 0.5 (-1.7 at 1.0) against
+  +1.5, and (c) adds its +0.1 from Mark 3's own tree. Beside it, not counted: against R at 64M
+  (about equal training per information set), the menu would add +0.9 at 0.5 (projection -9.0).
+- **Compute**: Q_re takes about 1.47 times R's time an iteration (16,075 s against 10,559 s to
+  256M). Peak memory was 10.7 GB and 3.5 GB.
+- **Deviation**: the idle container stopped at about 10:24 UTC, 4 minutes into Q_re's first stage
+  (no waiter kept it active). The stage restarted from the unchanged 128M checkpoint at 13:01.
+
+$0; 5 h 30 min of work from the restart. Results, files' sha256s and logs are in
+`runs/s1b/preflop/results/t256/`, with a write-up in `results/README.md`, "t256, read once".
+Nothing was promoted, tuned or paid for.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
