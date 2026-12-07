@@ -22,7 +22,8 @@ Steps:
            first container that played both). Every container plays it first.
   merge    the merge test: maniacs 120 hands from 0 as one run (``mt-whole``) and as two shards
            of 60 (``mt-0``, ``mt-1``); joined, the shards' per-hand lists must equal the whole's.
-  free     the free check (safeguard 2): ``fc-<table>-<k>``, two shards of 600 a table.
+  free     the free check (safeguard 2): ``fc-<table>-<k>``, two shards of 600 a table; --shards
+           names some of them (the free check may be spread over the containers).
   judged   the judged run: ``t-<table>-<kkk>``, 100 shards of 600 a table; --part/--parts takes
            every shard whose number k has k % parts == part, or --shards names them.
 
@@ -111,15 +112,18 @@ def names(step: str, a) -> list:
         return ["cn-maniacs"]
     if step == "merge":
         return ["mt-whole", "mt-0", "mt-1"]
-    if step == "free":
-        return [f"fc-{t}-{k}" for k in range(PLAN["free"]["shards"]) for t in TABLES]
     if a.shards:
+        # free: the free check's shards named (they are seeded, so any container may play any);
+        # judged: the judged shards named
+        prefix = "fc-" if step == "free" else "t-"
         out = [s.strip() for s in a.shards.split(",") if s.strip()]
         for n in out:
-            if not n.startswith("t-"):
-                raise SystemExit(f"--shards takes judged shards only: {n}")
+            if not n.startswith(prefix):
+                raise SystemExit(f"--shards takes {prefix} shards here: {n}")
             shard(n)
         return out
+    if step == "free":
+        return [f"fc-{t}-{k}" for k in range(PLAN["free"]["shards"]) for t in TABLES]
     if a.parts < 1 or not 0 <= a.part < a.parts:
         raise SystemExit("judged needs --part P --parts N (0 <= P < N), or --shards")
     return [f"t-{t}-{k:03d}" for k in range(PLAN["judged"]["shards"]) for t in TABLES

@@ -102,7 +102,9 @@ peaks (below); they change only the order and the overlap of shards, never a res
 ## The free check (safeguard 2), before the judged run
 
 `fc-<table>-<k>`, 1,200 hands a table (two shards of 600), the judged command on the free check's
-seeds, in this container ($0). Reported to the manager before any judged hand: the CPU a hand
+seeds, at $0. Spread over part 0 and the runners ready on 7 Dec (`run_b.py free --shards`; the
+shards are seeded, so where one runs changes nothing), the runners' files sent on their part
+branches. Reported to the manager before any judged hand: the CPU a hand
 and in all, the peak memory a shard, the hands where S_pf and S part, the Rust strategy's
 decisions and those the engine could not replay, both arms' problems, and each table's Δ.
 **Stops** (for the manager) on: a decision the engine could not replay; a table where S_pf
