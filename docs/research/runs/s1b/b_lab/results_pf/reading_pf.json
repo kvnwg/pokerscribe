@@ -1,0 +1,901 @@
+{
+ "dry": false,
+ "E": {
+  "deals": 12000,
+  "S_pf": {
+   "actual": {
+    "bb100": 41.03148611111111,
+    "se": 8.95392040437288
+   },
+   "all_in_equity": {
+    "bb100": 39.91419045865866,
+    "se": 7.55131995140583
+   },
+   "a6": {
+    "bb100": 36.257338345431286,
+    "se": 6.507168018271144
+   }
+  },
+  "S": {
+   "actual": {
+    "bb100": 122.91115277777777,
+    "se": 8.824036285022897
+   },
+   "all_in_equity": {
+    "bb100": 125.04593231993242,
+    "se": 7.528355149241025
+   },
+   "a6": {
+    "bb100": 123.75114576928434,
+    "se": 6.5147647680881065
+   }
+  },
+  "delta": {
+   "actual": {
+    "bb100": -81.87966666666667,
+    "se": 8.027672460567457
+   },
+   "all_in_equity": {
+    "bb100": -85.13174186127378,
+    "se": 6.864674582770901
+   },
+   "a6": {
+    "bb100": -87.49380742385304,
+    "se": 6.099204132506168
+   }
+  },
+  "De_pf": {
+   "actual": {
+    "bb100": -259.5752083333333,
+    "se": 9.280967073550714
+   },
+   "all_in_equity": {
+    "bb100": -255.5031335133425,
+    "se": 8.15005819822021
+   },
+   "a6": {
+    "bb100": -251.88854639860534,
+    "se": 6.955457707782663
+   }
+  },
+  "illegal_lbr6": 0,
+  "illegal_opponents": 0,
+  "seconds": 361442.883306421
+ },
+ "counts": {
+  "S_pf": {
+   "blueprint_decisions": 373993,
+   "clock_stopped": 0,
+   "decisions": 479568,
+   "fallback": 0,
+   "heaviest_work": 3565877238,
+   "multiway": 5402,
+   "past_leaf": 2871,
+   "preflop_decisions": 399638,
+   "preflop_fallback": 0,
+   "preflop_off_menu": 66163,
+   "preflop_searched": 28653,
+   "preflop_solves": 42041,
+   "preflop_two": 28653,
+   "pruned": 70,
+   "searched": 76922,
+   "solves": 305031,
+   "unmet": 67,
+   "unsolved": 0,
+   "work_capped": 0,
+   "blueprint_off_tree_share": 0.000326209314078071
+  },
+  "S": {
+   "blueprint_decisions": 415996,
+   "clock_stopped": 0,
+   "decisions": 488447,
+   "fallback": 0,
+   "heaviest_work": 3632030556,
+   "multiway": 5078,
+   "past_leaf": 2783,
+   "pruned": 71,
+   "searched": 72451,
+   "solves": 351742,
+   "unmet": 59,
+   "unsolved": 0,
+   "work_capped": 0,
+   "blueprint_off_tree_share": 0.0004495235531110876
+  }
+ },
+ "preflop_solve_ms": {
+  "count": 42041,
+  "p50": 9.672289000000001,
+  "p95": 28.447455,
+  "p99": 40.932815999999995,
+  "worst": 931.4210029999999
+ },
+ "over_fcpa": {
+  "S_pf": {
+   "preflop": 25.60840779229662,
+   "flop": 13.792348626442463,
+   "turn": 8.291652363719423,
+   "river": 1.94748891687489
+  },
+  "S": {
+   "preflop": 86.2528992233315,
+   "flop": 13.438490834112704,
+   "turn": 7.877067547601849,
+   "river": 1.9805422570295526
+  },
+  "rise": {
+   "preflop": -60.64449143103488,
+   "flop": 0.3538577923297588,
+   "turn": 0.4145848161175749,
+   "river": -0.03305334015466266
+  },
+  "flagged": [],
+  "preflop_by_size": {
+   "S_pf": {
+    "preflop check-call": {
+     "count": 2262,
+     "bb100": 0.0
+    },
+    "preflop fold": {
+     "count": 13645,
+     "bb100": 0.0
+    },
+    "preflop open all-in": {
+     "count": 520,
+     "bb100": 0.0
+    },
+    "preflop open pot 1.1": {
+     "count": 937,
+     "bb100": 0.04691205517974337
+    },
+    "preflop open pot 2": {
+     "count": 2971,
+     "bb100": 0.7587318539992719
+    },
+    "preflop open to 2bb": {
+     "count": 31612,
+     "bb100": 8.967835115576369
+    },
+    "preflop open to 3.5bb": {
+     "count": 92,
+     "bb100": 0.007016938144122543
+    },
+    "preflop open to 5bb": {
+     "count": 3298,
+     "bb100": 0.7643322248800958
+    },
+    "preflop raise all-in": {
+     "count": 340,
+     "bb100": 0.0
+    },
+    "preflop raise min": {
+     "count": 4322,
+     "bb100": 2.4272968074357104
+    },
+    "preflop raise pot 0.2": {
+     "count": 444,
+     "bb100": 0.37036859015300705
+    },
+    "preflop raise pot 0.5": {
+     "count": 9580,
+     "bb100": 7.671607561755986
+    },
+    "preflop raise pot 1": {
+     "count": 4475,
+     "bb100": 0.0
+    },
+    "preflop raise pot 1.1": {
+     "count": 6888,
+     "bb100": 2.5211528298294197
+    },
+    "preflop raise pot 2": {
+     "count": 3218,
+     "bb100": 2.0731538153428954
+    }
+   },
+   "S": {
+    "preflop check-call": {
+     "count": 222,
+     "bb100": 0.0
+    },
+    "preflop fold": {
+     "count": 4508,
+     "bb100": 0.0
+    },
+    "preflop open all-in": {
+     "count": 500,
+     "bb100": 0.0
+    },
+    "preflop open pot 2": {
+     "count": 3421,
+     "bb100": 0.8396519792214798
+    },
+    "preflop open to 2bb": {
+     "count": 34102,
+     "bb100": 9.206002420165618
+    },
+    "preflop open to 5bb": {
+     "count": 1407,
+     "bb100": 0.310945399928128
+    },
+    "preflop raise all-in": {
+     "count": 285,
+     "bb100": 0.0
+    },
+    "preflop raise min": {
+     "count": 41342,
+     "bb100": 74.41893120465156
+    },
+    "preflop raise pot 0.5": {
+     "count": 2,
+     "bb100": 0.003750518746161961
+    },
+    "preflop raise pot 1": {
+     "count": 11,
+     "bb100": 0.0
+    },
+    "preflop raise pot 1.1": {
+     "count": 76,
+     "bb100": 0.024452079462718254
+    },
+    "preflop raise pot 2": {
+     "count": 1832,
+     "bb100": 1.4491656211558315
+    }
+   }
+  }
+ },
+ "T": {
+  "tables": {
+   "mixed": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 358,
+    "hands_differ": 384,
+    "delta": {
+     "bb100": 0.062116889726859394,
+     "se": 2.326837778531699,
+     "z": 0.026695840294486246
+    },
+    "S_pf": {
+     "bb100": 15.901344671393277,
+     "se": 5.1437178534197825,
+     "z": 3.0914107508484987
+    },
+    "S": {
+     "bb100": 15.83922778166642,
+     "se": 5.172426823098959,
+     "z": 3.0622429902597736
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 29883.218693326,
+     "S": 22520.696744346
+    },
+    "R_same_hands": {
+     "hands_differing": 34,
+     "largest_gap_bb": 2.842170943040401e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   },
+   "stations": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 485,
+    "hands_differ": 534,
+    "delta": {
+     "bb100": -0.542037036130799,
+     "se": 1.0195284796202466,
+     "z": -0.531654629532955
+    },
+    "S_pf": {
+     "bb100": 35.45110464051909,
+     "se": 10.8846320948077,
+     "z": 3.256986945606581
+    },
+    "S": {
+     "bb100": 35.99314167664989,
+     "se": 10.906607420384525,
+     "z": 3.300122603604349
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 47008.46569828501,
+     "S": 38395.423945443996
+    },
+    "R_same_hands": {
+     "hands_differing": 54,
+     "largest_gap_bb": 5.684341886080802e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   },
+   "nits": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 204,
+    "hands_differ": 214,
+    "delta": {
+     "bb100": -2.6580189967360557,
+     "se": 1.5567383009876095,
+     "z": -1.7074282781182832
+    },
+    "S_pf": {
+     "bb100": 2.288548039083278,
+     "se": 2.8238755854785484,
+     "z": 0.8104280694418231
+    },
+    "S": {
+     "bb100": 4.946567035819334,
+     "se": 2.4800713148471396,
+     "z": 1.9945261276183173
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 35043.31190217,
+     "S": 25730.154183566996
+    },
+    "R_same_hands": {
+     "hands_differing": 10,
+     "largest_gap_bb": 1.4210854715202004e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   },
+   "tags": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 267,
+    "hands_differ": 280,
+    "delta": {
+     "bb100": -2.107472174043808,
+     "se": 2.633328250872111,
+     "z": -0.8003074335096093
+    },
+    "S_pf": {
+     "bb100": 2.8919482021715814,
+     "se": 2.7697548929135474,
+     "z": 1.0441170117870961
+    },
+    "S": {
+     "bb100": 4.999420376215389,
+     "se": 2.5859265620790106,
+     "z": 1.9333187761511677
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 35150.415658314,
+     "S": 24467.385196786996
+    },
+    "R_same_hands": {
+     "hands_differing": 22,
+     "largest_gap_bb": 5.684341886080802e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   },
+   "lags": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 382,
+    "hands_differ": 403,
+    "delta": {
+     "bb100": -2.398297851874137,
+     "se": 2.4481765226595984,
+     "z": -0.9796261951195924
+    },
+    "S_pf": {
+     "bb100": 9.62873072968958,
+     "se": 4.640451601322406,
+     "z": 2.074955533841932
+    },
+    "S": {
+     "bb100": 12.027028581563718,
+     "se": 4.126434541326677,
+     "z": 2.9146296787485073
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 27140.953888686003,
+     "S": 19176.986774013003
+    },
+    "R_same_hands": {
+     "hands_differing": 31,
+     "largest_gap_bb": 2.842170943040401e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   },
+   "maniacs": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 345,
+    "hands_differ": 363,
+    "delta": {
+     "bb100": 5.733282671091969,
+     "se": 3.796744304159365,
+     "z": 1.5100523532256596
+    },
+    "S_pf": {
+     "bb100": 20.84899486021465,
+     "se": 6.325013471485752,
+     "z": 3.2962767516947595
+    },
+    "S": {
+     "bb100": 15.115712189122679,
+     "se": 5.851081376145481,
+     "z": 2.583404881488841
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 9703.17693743,
+     "S": 7085.143694881001
+    },
+    "R_same_hands": {
+     "hands_differing": 55,
+     "largest_gap_bb": 5.684341886080802e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   },
+   "fish247": {
+    "hands": 10800,
+    "decks": 1800,
+    "decks_differ": 413,
+    "hands_differ": 457,
+    "delta": {
+     "bb100": 0.3097419269299584,
+     "se": 1.302621243453649,
+     "z": 0.23778356793010483
+    },
+    "S_pf": {
+     "bb100": 5.438669080038295,
+     "se": 3.914194490945999,
+     "z": 1.3894733878499366
+    },
+    "S": {
+     "bb100": 5.128927153108336,
+     "se": 3.8070317930378526,
+     "z": 1.347224670539372
+    },
+    "unreplayable": {
+     "S_pf": 0,
+     "S": 0
+    },
+    "cpu_s": {
+     "S_pf": 61545.66243578801,
+     "S": 47603.413458728
+    },
+    "R_same_hands": {
+     "hands_differing": 38,
+     "largest_gap_bb": 2.842170943040401e-14,
+     "tolerance_bb": 1e-09
+    },
+    "holds": true
+   }
+  },
+  "pooled": {
+   "delta": {
+    "bb100": -0.2286692244337161,
+    "se": 0.8797835028263867,
+    "z": -0.25991533564688907
+   },
+   "S_pf": {
+    "bb100": 13.207048603301391,
+    "se": 2.202983499643104,
+    "z": 5.995073774016469
+   },
+   "S": {
+    "bb100": 13.435717827735107,
+    "se": 2.1409594090611272,
+    "z": 6.275559345437128
+   },
+   "hands": 75600,
+   "holds": true
+  }
+ },
+ "speed": {
+  "cgroup": {
+   "current_bytes": 2469617664,
+   "events": {
+    "failcnt": 0,
+    "oom_kill": 0
+   },
+   "limit_bytes": 14338465792,
+   "path": "/sys/fs/cgroup/memory/process_api/01a2447e-fa5a-702d-9b31-b866c8e648e9/claude-code-bash",
+   "peak_bytes": 2470203392,
+   "stat": {
+    "pgfault": 1348491,
+    "pgmajfault": 2,
+    "total_pgfault": 1348491,
+    "total_pgmajfault": 2,
+    "workingset_refault_anon": 0,
+    "workingset_refault_file": 0
+   },
+   "version": 1
+  },
+  "first_decision": {
+   "id": "sample-0",
+   "ms": 384.96419399999996,
+   "source": "agent"
+  },
+  "groups": {
+   "all": {
+    "cpu_s": 2155.437726000004,
+    "cpu_utilization": 0.9870604119606575,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 51652.706038,
+    "mean_ms": 2729.61728061625,
+    "median_ms": 378.200056,
+    "minor_faults": 1001416,
+    "n": 800,
+    "p95_ms": 15966.294542,
+    "p99_ms": 28888.709924
+   },
+   "pot:multiway": {
+    "cpu_s": 37.620973000000674,
+    "cpu_utilization": 0.9929993346740436,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 1717.5935920000002,
+    "mean_ms": 947.15504045,
+    "median_ms": 1169.510838,
+    "minor_faults": 10,
+    "n": 40,
+    "p95_ms": 1659.150232,
+    "p99_ms": 1717.5935920000002
+   },
+   "pot:two-player": {
+    "cpu_s": 2117.816753000004,
+    "cpu_utilization": 0.9869555548332459,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 51652.706038,
+    "mean_ms": 2823.431082730263,
+    "median_ms": 353.589954,
+    "minor_faults": 1001406,
+    "n": 760,
+    "p95_ms": 16356.257550999999,
+    "p99_ms": 29920.653285
+   },
+   "set:sample": {
+    "cpu_s": 2155.437726000004,
+    "cpu_utilization": 0.9870604119606575,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 51652.706038,
+    "mean_ms": 2729.61728061625,
+    "median_ms": 378.200056,
+    "minor_faults": 1001416,
+    "n": 800,
+    "p95_ms": 15966.294542,
+    "p99_ms": 28888.709924
+   },
+   "street:flop": {
+    "cpu_s": 292.0248020000004,
+    "cpu_utilization": 0.9595241252741434,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 4377.51791,
+    "mean_ms": 772.4450912538072,
+    "median_ms": 406.859361,
+    "minor_faults": 8157,
+    "n": 394,
+    "p95_ms": 3486.816415,
+    "p99_ms": 3951.230892
+   },
+   "street:flop/pot:multiway": {
+    "cpu_s": 25.458827000000426,
+    "cpu_utilization": 0.9930650782652765,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 1659.150232,
+    "mean_ms": 915.5933899285716,
+    "median_ms": 1164.820266,
+    "minor_faults": 10,
+    "n": 28,
+    "p95_ms": 1390.416183,
+    "p99_ms": 1659.150232
+   },
+   "street:flop/pot:two-player": {
+    "cpu_s": 266.565975,
+    "cpu_utilization": 0.9564388878601947,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 4377.51791,
+    "mean_ms": 761.4938552896174,
+    "median_ms": 378.200056,
+    "minor_faults": 8147,
+    "n": 366,
+    "p95_ms": 3524.930538,
+    "p99_ms": 3951.230892
+   },
+   "street:river": {
+    "cpu_s": 6.1460860000003805,
+    "cpu_utilization": 0.9944929249159594,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 306.282876,
+    "mean_ms": 42.62151991034483,
+    "median_ms": 15.08589,
+    "minor_faults": 0,
+    "n": 145,
+    "p95_ms": 157.81759200000002,
+    "p99_ms": 303.32095
+   },
+   "street:river/pot:two-player": {
+    "cpu_s": 6.1460860000003805,
+    "cpu_utilization": 0.9944929249159594,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 306.282876,
+    "mean_ms": 42.62151991034483,
+    "median_ms": 15.08589,
+    "minor_faults": 0,
+    "n": 145,
+    "p95_ms": 157.81759200000002,
+    "p99_ms": 303.32095
+   },
+   "street:turn": {
+    "cpu_s": 1857.2668380000036,
+    "cpu_utilization": 0.9915098483954822,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 51652.706038,
+    "mean_ms": 7176.897847325671,
+    "median_ms": 3336.8865809999998,
+    "minor_faults": 993259,
+    "n": 261,
+    "p95_ms": 24056.968096999997,
+    "p99_ms": 46305.302034
+   },
+   "street:turn/pot:multiway": {
+    "cpu_s": 12.162146000000249,
+    "cpu_utilization": 0.9928617428374338,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 1717.5935920000002,
+    "mean_ms": 1020.7988916666667,
+    "median_ms": 1197.0356339999998,
+    "minor_faults": 0,
+    "n": 12,
+    "p95_ms": 1717.5935920000002,
+    "p99_ms": 1717.5935920000002
+   },
+   "street:turn/pot:two-player": {
+    "cpu_s": 1845.1046920000035,
+    "cpu_utilization": 0.991500949495213,
+    "deadline_violations": 0,
+    "fallback_rate": 0.0,
+    "fallbacks": 0,
+    "fallbacks_by_cause": {},
+    "major_faults": 0,
+    "max_ms": 51652.706038,
+    "mean_ms": 7473.577315068274,
+    "median_ms": 3725.0584350000004,
+    "minor_faults": 993259,
+    "n": 249,
+    "p95_ms": 24211.596772,
+    "p99_ms": 46305.302034
+   }
+  },
+  "machine": {
+   "arch": "x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "cpus_available": 4,
+   "os": "linux"
+  },
+  "memory": {
+   "peak_rss_bytes": 1986228224,
+   "process_major_faults": 2,
+   "process_minor_faults": 1327969,
+   "rss_after_init_bytes": 934662144,
+   "rss_end_bytes": 1986228224
+  },
+  "percentiles": "nearest rank",
+  "run": {
+   "agent": "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+   "condition": "s_pf",
+   "deadline_ms": 60000.0,
+   "fallback": "blueprint:lab_n.bps?read=never-all-in+near-all-in",
+   "guard_ms": 59000.0,
+   "init_ms": 12961.1072,
+   "rss_after_init_bytes": 934662144,
+   "sets": [
+    "/tmp/claude-0/s/319342955670/scratchpad/s1b/pf/results/speed-set.json"
+   ],
+   "threads": 1
+  },
+  "seats": {
+   "search6:lab_n.bps?read=never-all-in+near-all-in&multi=average&miters=6976/33984/4096&preflop=two": {
+    "blueprint_decisions": 28,
+    "blueprint_off_tree_share": 0.0,
+    "clock_ms": null,
+    "clock_stopped": 0,
+    "decisions": 800,
+    "fallback": 0,
+    "heaviest_work": 5896652352,
+    "multiway": 42,
+    "past_leaf": 0,
+    "preflop_decisions": 0,
+    "preflop_fallback": 0,
+    "preflop_off_menu": 0,
+    "preflop_searched": 0,
+    "preflop_solves": 0,
+    "preflop_two": 0,
+    "pruned": 26,
+    "searched": 772,
+    "solves": 642,
+    "threads": 1,
+    "unmet": 2,
+    "unsolved": 0,
+    "work_capped": 0
+   }
+  }
+ },
+ "acheck": {
+  "same": true,
+  "shards": {
+   "a-00": {
+    "counts_first_differing": null,
+    "counts_same": true,
+    "digest": [
+     "cbe49ff44346442ba1baa05c2c519aee307573d41e29bed37ea83ea40a6cb436",
+     "cbe49ff44346442ba1baa05c2c519aee307573d41e29bed37ea83ea40a6cb436"
+    ],
+    "digest_same": true,
+    "first_row_differing": null,
+    "header": true,
+    "preflop": {
+     "[0].preflop_decisions": 2511,
+     "[0].preflop_fallback": 0,
+     "[0].preflop_off_menu": 0,
+     "[0].preflop_searched": 0,
+     "[0].preflop_solves": 0,
+     "[0].preflop_two": 0
+    },
+    "preflop_nonzero": {},
+    "rows": true,
+    "rows_bytes": [
+     252720,
+     252720
+    ],
+    "same": true
+   },
+   "a-01": {
+    "counts_first_differing": null,
+    "counts_same": true,
+    "digest": [
+     "743463562bf8521e10adc06d17d111bd7cab599606360026c300e32dba07898f",
+     "743463562bf8521e10adc06d17d111bd7cab599606360026c300e32dba07898f"
+    ],
+    "digest_same": true,
+    "first_row_differing": null,
+    "header": true,
+    "preflop": {
+     "[0].preflop_decisions": 2505,
+     "[0].preflop_fallback": 0,
+     "[0].preflop_off_menu": 0,
+     "[0].preflop_searched": 0,
+     "[0].preflop_solves": 0,
+     "[0].preflop_two": 0
+    },
+    "preflop_nonzero": {},
+    "rows": true,
+    "rows_bytes": [
+     252720,
+     252720
+    ],
+    "same": true
+   },
+   "a-02": {
+    "counts_first_differing": null,
+    "counts_same": true,
+    "digest": [
+     "4787647d26f820f311f3eac2bf79f766a58562a36b5263c9dcfd2d0961019742",
+     "4787647d26f820f311f3eac2bf79f766a58562a36b5263c9dcfd2d0961019742"
+    ],
+    "digest_same": true,
+    "first_row_differing": null,
+    "header": true,
+    "preflop": {
+     "[0].preflop_decisions": 2521,
+     "[0].preflop_fallback": 0,
+     "[0].preflop_off_menu": 0,
+     "[0].preflop_searched": 0,
+     "[0].preflop_solves": 0,
+     "[0].preflop_two": 0
+    },
+    "preflop_nonzero": {},
+    "rows": true,
+    "rows_bytes": [
+     252720,
+     252720
+    ],
+    "same": true
+   }
+  }
+ },
+ "1_leak_falls": true,
+ "2_tables_dont_lose": true,
+ "3_flagged_streets": [],
+ "4_worth_carrying_forward": true,
+ "5_b_form": {
+  "x_T": {
+   "bb100": 13.207048603301391,
+   "se": 2.202983499643104,
+   "z": 5.995073774016469
+  },
+  "De_pf": {
+   "actual": {
+    "bb100": -259.5752083333333,
+    "se": 9.280967073550714
+   },
+   "all_in_equity": {
+    "bb100": -255.5031335133425,
+    "se": 8.15005819822021
+   },
+   "a6": {
+    "bb100": -251.88854639860534,
+    "se": 6.955457707782663
+   }
+  },
+  "guards": {
+   "x_T": true,
+   "De": true
+  }
+ },
+ "caveat": "The per-table bar (item 2) only detects losses of about 4 to 7 bb/100 at nits, tags and the busier tables (about 2 at fish247 and stations) at 10,800 hands a table, so a pass is not evidence against 3(a)'s nits (-2.3 \u00b1 0.7) and tags (-1.7 \u00b1 0.8) losses."
+}

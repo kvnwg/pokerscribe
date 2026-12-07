@@ -8732,6 +8732,40 @@ except where it is marked as nine or eight runs.
   Four-thread training doesn't repeat bit for bit (E1), so a retrain is a new bank, not these
   files.
 
+## S1b.0, (b) with the preflop search on (S_pf) on lab_n: read once, the preflop leak falls and the tables hold (7 Dec 2026)
+
+`runs/s1b/b_lab/PREREG_PF.md` with Amendment 1, option A, $0, in the S1b worker's container from
+41eec61; read once on 7 Dec at 04:26 UTC beside (b)'s merged files (#218). Full record:
+`runs/s1b/b_lab/results_pf/README.md`. bb/100, ± one SE.
+
+| | Figure | Bar | Holds |
+| --- | --- | --- | --- |
+| 1. Δ_E, LBR6-wide-T against S_pf minus against S, 12,000 deals paired, all-in equity | **-85.13 ± 6.86** (z -12.4) | + 2.5 SE < 0; preflop over fcpa 86.3 to 25.6 | yes |
+| 2. Δ_T, S_pf minus S against R, 75,600 hands, replayed 6 times | **-0.23 ± 0.88** | pooled + 1.96 SE ≥ 0; each table + 2.45 SE ≥ 0 | yes, all seven |
+| 3. Postflop streets over fcpa up by more than 5 | flop +0.35, turn +0.41, river -0.03 | | none |
+| 5. (b)'s form: x_T(S_pf); De_pf | +13.21 ± 2.20; -255.50 ± 8.15 | guards | both hold |
+
+- **Reading: S_pf is the (b) searcher worth carrying forward** (the manager's call). Against S,
+  LBR6's preflop min-raise won 74.4 over fcpa; against S_pf, 2.4.
+- **Per table**, Δ_T: mixed +0.1 ± 2.3, stations -0.5 ± 1.0, nits -2.7 ± 1.6, tags -2.1 ± 2.6,
+  lags -2.4 ± 2.4, maniacs +5.7 ± 3.8, fish247 +0.3 ± 1.3. The per-table bar only detects losses
+  of about 4 to 7 bb/100 at nits, tags and the busier tables (about 2 at fish247 and stations),
+  so this pass is not evidence against 3(a)'s nits (-2.3 ± 0.7) and tags (-1.7 ± 0.8) losses;
+  nits and tags read the same way here. Option B (about $16) would see them; it goes to Kevin.
+- **A** (Amendment 1's equivalence check, a-00 to a-02): S_pf's rows, header, digest and
+  counts equal (b)'s; the preflop search never fires among R. (b)'s A stands for S_pf's.
+- **Speed**, the registered set (800 decisions): p50 378 ms, p95 16.0 s, p99 28.9 s, worst
+  51.7 s, no fallback or deadline violation at the 59 s guard; the preflop search doesn't fire
+  there. Its own solves in E: 42,041, p50 9.7 ms, p95 28.4, p99 40.9, worst 931.
+- **Coverage**: 57% of the off-menu preflop decisions (pots of three or more) stay translated.
+- **Deviations** (none changes what is played or read): the speed run's R name; a container
+  restart during speed; A's check reading the counts from table-match's stdout line; ten memory
+  kills of stations shards (four replayed alone, the same seeded hands); the reading's check on
+  R's per-hand results allowing 10^-9 bb (244 hands differ by at most 5.7 × 10^-14).
+- **Compute**: 174 core-hours, about 23 container-hours for the judged runs. **$0.**
+- **Next** (`runs/s1b/b_lab/pf/NEXT.md`, "Pass"): option B and the trade-offs p1, p3, p4, p5 to
+  Kevin; S1b.0's decision note gives him the projection against B0 with S_pf's figures.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

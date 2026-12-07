@@ -235,7 +235,10 @@ class Runner:
 
     def speed(self) -> None:
         j = self.job(self.SPF, cores=1)
-        R = self.cfg["agents"]["R"]
+        # R as table-latency names it: `blueprint:FILE?read=R` (RL's name). The latency tool
+        # takes no `&map=1` on a blueprint seat (its own --map, on by default, maps every
+        # file), so R's bindings name would be read as a path; the seat plays as R.
+        R = self.cfg["agents"]["RL"]
         sets = self.a.set
         if not sets:
             sets = os.path.join(self.out, "speed-set.json")
@@ -254,7 +257,10 @@ class Runner:
         self.run(j, [t])
 
     def shards(self, cond: str) -> None:
-        j = self.job(self.SPF)
+        # --cores caps the shards at once (default 4, as E and T first ran). A rerun of shards the
+        # kernel's memory limit killed goes at 1: a stations shard peaks near 7.3 GB, a fish247
+        # one near 5.3, and two such beside A's check pass the container's 14.3 GB limit.
+        j = self.job(self.SPF, cores=self.a.cores)
         names = [n for n in self.J.shard_names(self.cfg) if self.J.condition_of(n) == cond]
         tasks = []
         for n in names:
@@ -271,7 +277,7 @@ class Runner:
     def acheck(self) -> None:
         if not self.a.b:
             raise SystemExit("acheck needs --b, the folder with (b)'s s1b-b-a-0k files")
-        j = self.job(self.SPF)
+        j = self.job(self.SPF, cores=self.a.cores)
         names = ["a-00", "a-01", "a-02"]
         tasks = []
         for n in names:
@@ -334,13 +340,28 @@ def a_same(J, mine: str, theirs: str) -> dict:
     d_mine = J.piece_digest({"json": norm})["digest"]
     d_theirs = J.piece_digest({"json": theirs + ".json"})["digest"]
     os.remove(norm)
+    # The searcher's counts (preflop_* among them) are in table-match's stdout line
+    # (`other_seats`), not in --out's JSON: S_pf's, its name written as S's and the preflop_*
+    # keys out, must equal (b)'s seat by seat.
+    def seats(path):
+        return json.loads(open(path).read().strip().splitlines()[-1]).get("other_seats") or []
+    ms, more = unpf(seats(mine + ".out"))
+    taken.update(more)
+    ts = seats(theirs + ".out")
+    counts_same = bool(ms) and ms == ts
+    counts_first = None if counts_same else next(
+        ({"seat": i, "key": k, "mine": a.get(k), "theirs": b.get(k)}
+         for i, (a, b) in enumerate(zip(ms, ts)) for k in sorted(set(a) | set(b))
+         if a.get(k) != b.get(k)), {"seats": [len(ms), len(ts)]})
     zero = ("preflop_off_menu", "preflop_two", "preflop_searched", "preflop_fallback",
             "preflop_solves")
     nonzero = {k: v for k, v in taken.items() if k.rsplit(".", 1)[-1] in zero and v != 0}
     r.update(rows=rows_same, rows_bytes=[len(mb), len(tb)], first_row_differing=first,
              header=head_same, digest=[d_mine, d_theirs], digest_same=d_mine == d_theirs,
+             counts_same=counts_same, counts_first_differing=counts_first,
              preflop=taken, preflop_nonzero=nonzero)
-    r["same"] = rows_same and head_same and d_mine == d_theirs and not nonzero and bool(taken)
+    r["same"] = (rows_same and head_same and d_mine == d_theirs and counts_same
+                 and not nonzero and bool(taken))
     return r
 
 
@@ -355,6 +376,9 @@ def main() -> int:
     p.add_argument("--py311", default="")
     p.add_argument("--b", default="")
     p.add_argument("--set", default="")
+    p.add_argument("--cores", type=int, default=4,
+                   help="shards at once: acheck (1 while T runs beside it), and e or t"
+                        " (default 4; 1 to rerun memory-killed shards)")
     a = p.parse_args()
     run = Runner(a)
     run.log(f"start {a.step}: search {sha256_of(a.engine)}")

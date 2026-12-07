@@ -1,0 +1,21 @@
+S_pf ((b) with the preflop search on), read once (PREREG_PF.md)
+  E, LBR6-wide-T over 12,000 deals, all-in equity: against S_pf +39.9 ± 7.6, against S +125.0 ± 7.5
+  Δ_E (paired by deal) -85.1 ± 6.9; actual -81.9 ± 8.0, A6 -87.5 ± 6.1
+  De_pf (against S_pf minus against R) -255.5 ± 8.2
+  illegal in E: LBR6 0, the opponents 0
+  over fcpa by street, S_pf (S): preflop 25.6 (86.3), flop 13.8 (13.4), turn 8.3 (7.9), river 1.9 (2.0)
+  T, against R, replayed 6 times, bb/100: Δ_T (paired by deck), S_pf, S
+    mixed     Δ +0.1 ± 2.3 (z +0.03)       S_pf +15.9 ± 5.1 (z +3.09)    S +15.8 ± 5.2 (z +3.06)    [358/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    stations  Δ -0.5 ± 1.0 (z -0.53)       S_pf +35.5 ± 10.9 (z +3.26)   S +36.0 ± 10.9 (z +3.30)   [485/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    nits      Δ -2.7 ± 1.6 (z -1.71)       S_pf +2.3 ± 2.8 (z +0.81)     S +4.9 ± 2.5 (z +1.99)     [204/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    tags      Δ -2.1 ± 2.6 (z -0.80)       S_pf +2.9 ± 2.8 (z +1.04)     S +5.0 ± 2.6 (z +1.93)     [267/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    lags      Δ -2.4 ± 2.4 (z -0.98)       S_pf +9.6 ± 4.6 (z +2.07)     S +12.0 ± 4.1 (z +2.91)    [382/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    maniacs   Δ +5.7 ± 3.8 (z +1.51)       S_pf +20.8 ± 6.3 (z +3.30)    S +15.1 ± 5.9 (z +2.58)    [345/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    fish247   Δ +0.3 ± 1.3 (z +0.24)       S_pf +5.4 ± 3.9 (z +1.39)     S +5.1 ± 3.8 (z +1.35)     [413/1800 decks differ; bar Δ + 2.45 SE ≥ 0: holds]
+    pooled    Δ -0.2 ± 0.9 (z -0.26)       S_pf +13.2 ± 2.2 (z +6.00)    S +13.4 ± 2.1 (z +6.28)    over 75,600 hands [bar Δ + 1.96 SE ≥ 0: holds]
+  S_pf's preflop counts in E: decisions 399,638, off_menu 66,163, two 28,653, searched 28,653, fallback 0, solves 42,041
+  preflop solves' times (ms, nearest rank): 42,041 solves, p50 10, p95 28, p99 41, worst 931
+  A's equivalence check: same
+  1. the preflop leak falls: yes; 2. the tables don't lose: yes; 3. postflop streets up by more than 5: none; 4. worth carrying forward: yes
+  5. (b)'s form, beside: x_T(S_pf) +13.2 ± 2.2 (z +6.00), guard x_T + 1.96 SE ≥ 0 holds; De + 1.96 SE < 20 holds
+  Note: The per-table bar (item 2) only detects losses of about 4 to 7 bb/100 at nits, tags and the busier tables (about 2 at fish247 and stations) at 10,800 hands a table, so a pass is not evidence against 3(a)'s nits (-2.3 ± 0.7) and tags (-1.7 ± 0.8) losses.
