@@ -1,10 +1,9 @@
 # S_pf, option B at $0: the shard plan (pre-registered)
 
 7 Dec 2026, for Manager Fred. **Draft: fixed when the free check is reported and before any
-judged hand** (the line "Fixed" at the end records when). Drafted by the option B worker; run by
-S1b - 1 in its own container after the manager's change of plan (7 Dec, 21:02 UTC: the
-decryption key can't be passed between sessions, and this container already holds the
-decrypted files), with the changes for one container below. Option B as `../pf/NEXT.md` ("Pass")
+judged hand** (the line "Fixed" at the end records when). Drafted by the option B worker; owned
+and run by S1b - 1 (part 0, the free check, the merge and the reading), with four shard runners
+the manager started with the key on Kevin's OK (parts 1 to 4; 7 Dec). Option B as `../pf/NEXT.md` ("Pass")
 and `../PREREG_PF.md` ("Option B, for Kevin") write it, run at $0 in cloud containers instead of
 the rented machine (Kevin's approval of more $0 work in parallel, 7 Dec; nothing paid: no cloud
 machine, no GCP). bb/100 throughout, ± one standard error.
@@ -72,14 +71,19 @@ two runs (it replays from where the arms part, so it may).
   killed shard (a container restart, the memory limit) is played again from its start with the
   same command; a partial run is discarded, never joined. A shard played in two containers must
   give the same file's per-hand lists (the merge refuses otherwise).
-- **Where**: one container, S1b - 1's (`run_b.py judged --part 0 --parts 1`: all 700 shards),
-  four at once while memory allows. A shard's result doesn't depend on where or with what it runs.
-- **The canary** is not played: it checked that containers agree, and one container plays every
-  shard here. The merge test stays.
-- **Merging**: `read_b.py` joins each table's 100 shards in hand order (tools/shards.py's
-  contiguity check: every hand once, none missing), checks each shard's file against its done
-  record's sha256 and its arguments (S_pf against S, the seed, the first hand, the registered
-  options), and reads once.
+- **Where**: five containers (S1b - 1's, part 0, and the four runners, parts 1 to 4), part p = the shards whose k has
+  k mod 5 = p (140 shards each, 20 a table). Any container may play any shard (`run_b.py judged
+  --shards ...`) if one falls behind: the result doesn't depend on where it runs.
+- **The canary**: every container first plays `cn-maniacs` (maniacs, 60 hands from hand 0 on the
+  free check's seed) and checks that its per-hand lists equal those in `CANARY.json`
+  (written here from the free check's `fc-maniacs-0`, whose first 60 hands are the same hands).
+  Any difference stops that container before its judged shards.
+- **Merging**: each container commits its shards' files (`<name>.json`, `.out`, `.err`,
+  `.done.json`) to its own branch `claude/s1b-pf-b-part-<p>` as they finish. This container
+  fetches them, checks each file against its done record's sha256, and `read_b.py` joins each
+  table's 100 shards in hand order (tools/shards.py's contiguity check: every hand once, none
+  missing), checks every shard's arguments (S_pf against S, the seed, the first hand, the
+  registered options), and reads once.
 
 ## Memory and pacing
 
@@ -118,16 +122,16 @@ fallback and an off-tree share of 0.033%. Never pooled with the judged run.
 | Bindings | `cce5eba2...`, option A's |
 | The comparison's Python sources (88 files) | `plan.json`, `tools`; identical at 41eec61 and main |
 
-Here the files are option A's own, decrypted and built in this container (`../pf/`, #216);
-`run_b.py verify` checked all of them on 7 Dec and checks them again before every step.
-`setup_b.sh` (for a fresh container) is not used.
+`setup_b.sh` builds and checks all of them in a container; `run_b.py verify` checks them again
+before every step. Part 0's container uses option A's own files (`../pf/`, #216), which verify
+checked on 7 Dec.
 
 ## Compute and cost
 
 From option A's T in this container type (S_pf against R: 3.25 core-seconds a hand over the
 seven tables), with both arms searching here about twice that: about 6.5 core-seconds a hand,
-**about 760 core-hours** (the plan's 510 assumed 4.4 a hand), about 190 hours (8 days) in this one
-4-core container if memory allows four shards at once, longer while it allows fewer. The free check replaces this estimate
+**about 760 core-hours** (the plan's 510 assumed 4.4 a hand), about 38 hours of five 4-core
+containers if memory allows four shards at once each. The free check replaces this estimate
 with its measurement. **$0**: no cloud machine, no GCP.
 
 ## Safeguards
