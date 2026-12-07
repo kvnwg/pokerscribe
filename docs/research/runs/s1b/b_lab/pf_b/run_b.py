@@ -32,9 +32,9 @@ Results go to OUT as ``<name>.json`` (compare.py's --save), ``<name>.out`` (its 
 memory, the files' sha256s). A step skips shards with a done file, so it can be stopped and
 started again (a container restart: start the same command; running shards start over).
 
-The pool runs shards longest first while cores and memory allow: a shard starts only if the
-memory estimates of the running shards plus its own stay within --budget-gb (the estimates per
-table are in PLAN.md, from the free check). Every 10 s it reads each running shard's resident
+The pool runs shards largest memory estimate first (then longest) while cores and memory allow:
+a shard starts only if the memory estimates of the running shards plus its own stay within
+--budget-gb (the estimates per table are in PLAN.md, from the free check). Every 10 s it reads each running shard's resident
 memory (anonymous and file pages, /proc/PID/status) and the container's MemAvailable, and keeps
 the peaks. A shard that fails is played again once from its start, alone (nothing else running)
 if it was killed by a signal (the memory limit's kill); a second failure is recorded
@@ -250,8 +250,10 @@ class Pool:
         return "done"
 
     def run(self, todo: list) -> int:
+        # largest memory estimate first (then longest): the heavy shards spread over the run
+        # instead of crowding its end (simulated on the free check's figures, PLAN.md)
         waiting = sorted((n for n in todo if not os.path.exists(self.done_path(n))),
-                         key=lambda n: -self.cost(n))
+                         key=lambda n: (-self.est(n), -self.cost(n)))
         retry_alone = []
         failed = []
         attempts = {}
