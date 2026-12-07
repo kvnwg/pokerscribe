@@ -30,6 +30,20 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
+## Latest (7 Dec 2026, 03:45 UTC)
+
+- **E1b done** (PR #219, $0): the no-pruning bank for S1b.0's case-B comparisons. Proposed counts
+  (Kevin to confirm with the S1b note): LBR6-wide-T 6,000 deals, 3 runs an arm (10 at sigma's
+  upper end). Worker archived.
+- **Limps Stage 2 done** (PR #220, $0): (c) inconclusive (M minus S +0.75 +/- 0.78), (b) k5 can't
+  tell; nothing changes. Kevin's list: `runs/phase8b/s1a/limps_approx/results/stage2/kevin_list.md`.
+  Worker archived.
+- **S1b worker**: S_pf T at 106/140 (21:37 UTC 6 Dec), stations shards rerun one at a time after
+  memory kills (seeded, results unchanged); decision note about 07:00 to 08:00 UTC 7 Dec. With it:
+  (b)'s selection rule and Te, E1b's counts, limps list.
+- **Usage**: Kevin allows up to 95% of the weekly Claude allowance (6 Dec). 83% at 15:09 UTC 6 Dec;
+  resets Tue 8 Dec 1 pm ET. Helpers stop at 93%.
+
 ## Now (3 Dec 2026, 20:35 UTC)
 
 - **Priority (Kevin, 3 Dec):** the strategy engine. Camera, OCR and image-recognition work is
