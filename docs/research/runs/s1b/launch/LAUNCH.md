@@ -2,7 +2,9 @@
 
 The commands Kevin (or a local Claude Code session on his Mac, in `~/pokerscribe`) would run for
 each launch of `PLAN.md`, **once the manager has sent the launch message with Kevin's cap**.
-Nothing here is to be run before that. Every command starts with `cd ~/pokerscribe && `, so
+Nothing here is to be run before that, nor before PR #228 (the engine part: `first_deal` for
+the B0 arena's shards and `mcache` for the searcher, held while r0_search's configs pin the
+engine) is merged into main. Every command starts with `cd ~/pokerscribe && `, so
 each one works on its own in a new Terminal window. The job's docstring
 (`tools/s1b_launch/job.py`) has every step it takes on the machine.
 
