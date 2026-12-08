@@ -208,13 +208,17 @@ pub fn pfsearch_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> 
 /// The table blueprint with the preflop search on that a `pfsearch:` name asks for (`rest`,
 /// the name after its prefix; the options as [`split_options`] reads them) and the ante its
 /// file was trained with, refused before it is opened when `ante` is given and isn't that;
-/// errors name `name`. Its default settings (`TablePreflopSettings::default`), as in
-/// `search lbr6`.
+/// errors name `name`. Its default settings (`TablePreflopSettings::default`) unless the
+/// name's preflop options (`pf-trigger=`, `pf-target=`, `pf-iters=`, `pf-leaf-choice=`,
+/// `pf-play=`, `pf-floor=`, `pf-leaf=`, after the others: `table_preflop::split_settings`)
+/// say otherwise, as in `search lbr6`.
 pub(crate) fn pfsearch(
     name: &str,
     rest: &str,
     ante: Option<Chips>,
 ) -> Result<(search::table_preflop::TablePreflop, Chips), String> {
+    let (rest, settings) =
+        search::table_preflop::split_settings(rest).map_err(|e| format!("{name}: {e}"))?;
     let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
     let path = Path::new(path);
     match blueprint::TableBlueprint::spec_of(path) {
@@ -226,7 +230,6 @@ pub(crate) fn pfsearch(
     if let Some(ante) = ante {
         check_ante(name, trained, ante)?;
     }
-    let settings = search::table_preflop::TablePreflopSettings::default();
     let agent = search::table_preflop::TablePreflop::open(path, tables, read, Some(settings), load)
         .map_err(|e| format!("{name}: {e}"))?;
     Ok((agent, trained))

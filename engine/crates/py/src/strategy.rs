@@ -104,8 +104,10 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
 /// any order; preflop=two needs "<file>.pfleaf"). A search6 strategy solves a
 /// pot of two's streets as it asks them: seconds a decision after the flop. Or
 /// "pfsearch:<file>[?tables=<dir>][&read=<rules>][&map=1]", a table strategy file with the
-/// preflop search of pots of two on (search::table_preflop, its default settings; its
-/// preflop leaf tables "<file>.pfleaf" must be there), as in run_match.
+/// preflop search of pots of two on (search::table_preflop, its default settings unless
+/// preflop options follow: &pf-trigger=, &pf-target=, &pf-iters=, &pf-leaf-choice=,
+/// &pf-play=, &pf-floor=, &pf-leaf=; its preflop leaf tables "<file>.pfleaf", or pf-leaf's,
+/// must be there), as in run_match.
 /// probabilities(state) gives its chances for the player to act. It sees what that player
 /// sees: the public state and the player's own cards, never the other cards in `state`.
 /// Play a blueprint at the stacks, blinds and table size it was trained for: a strategy file
