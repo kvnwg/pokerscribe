@@ -3,7 +3,7 @@
 8 Dec 2026, a worker for Manager Fred. $0, in cloud containers: nothing paid, nothing rented.
 bb/100 throughout, ± one standard error. **Fixed before anything below has run** (the pilot
 included), and **amended before any run (Amendment 1, at the end: lab_t in place of
-lab_n; Amendment 2, the build check's clock fields)**; the commit that adds this file is pushed before the first command. Amendments, if
+lab_n; Amendment 2, the build check's clock fields; Amendment 3, where the judged shards run)**; the commit that adds this file is pushed before the first command. Amendments, if
 any, go at the end with their time, before the runs they change.
 
 ## Why
@@ -249,3 +249,34 @@ decisions, 53 searched, 195 solves, no fallback, 128 off the menu).
 by value, not by the name that keys them. `run_tr.py`'s check reads it so, and the check is read
 again on the same runs (`results/check.json`, with the first reading beside it as
 `results/check_first.json`). Nothing else changes.
+
+## Amendment 3 (8 Dec 2026, during E, on the manager's instruction): where the judged shards run
+
+Nothing in the measurement changes: the arms, seeds, sizes, shards and reading are as registered,
+and "any container may play any shard" (above) already allows it. On the manager's instruction
+(22:21 UTC, with Kevin's OK for the key), the shards not yet started are split over this
+container and three runners, so the run ends in hours instead of a day.
+
+- **The files.** lab_t.bps and the k10 tables are on the temporary branch
+  `claude/s1b-pf-tradeoffs-files`, encrypted as `s1b-b-lab-n-files` is (AES-256-CBC, the key not
+  on GitHub), checked on their sha256s after decrypting (`FILES` in `run_tr.py`, lab_t's added
+  from Amendment 1). `setup_tr.sh` builds the binary and the bindings (checked against this
+  container's sha256s, `0ddf2a6d...` and `cdcc00e4...`), decrypts the files and runs the files
+  step.
+- **The leaf tables** are rebuilt in each runner on their seeds. A leaf table file keeps its
+  build's wall time in its header, so a rebuild never matches the whole file's sha256: the files
+  step checks the content instead, the values and the header without `seconds` (option B's
+  check; `LEAF_CONTENT` in `run_tr.py`, from this container's tables). The registered lab_n path
+  compared C's rebuilt file whole and would have stopped on every rebuild; it now checks the
+  content against the values option B records.
+- **The parts.** At 22:28 UTC this container had finished 82 of E's 384 shards
+  (`results/split_e.txt`) and was stopped (its two running shards were dropped and are played
+  again from their start). `--skip` leaves those 82 out of E's list and `--part P/4` takes the
+  places P modulo 4 of what is left: 76, 76, 75 and 75 shards; T's 980 split 245 each. The parts
+  are cut before what is done in a container is left out, so every container cuts the same parts
+  (before this change `--part` cut the list after it, which differs between containers; it had
+  not been used). Part 0 is this container, parts 1 to 3 the runners (`part_tr.sh`), which push
+  their finished shards to `claude/s1b-pf-tradeoffs-part<P>`.
+- **Joining.** Before the reading, every runner's shards are copied here, each checked against
+  the sha256s in its `.done.json`; the reader's own checks (every deal and hand once, each on its
+  seed) then apply to the whole.

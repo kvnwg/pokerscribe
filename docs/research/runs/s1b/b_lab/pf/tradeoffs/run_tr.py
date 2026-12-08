@@ -12,7 +12,7 @@ that fails is run once more; a second failure stops the step.
 
 Steps, in PREREG.md's order:
   files   check lab_n.bps and the k10 tables, rebuild C's leaf tables (seed 1,301,558, checked
-          against S_pf's sha256), build P3's, P1l's and P3r's; write files.json.
+          against S_pf's on their content), build P3's, P1l's and P3r's; write files.json.
   check   the build check: main's binary and bindings (--main-engine, --main-pe) and this
           branch's on C, and C' on this branch's: LBR6 20 deals and compare.py at tags 120 hands.
   pilot   every arm's E at 100 deals and T at 600 hands a table, C' against C at the tables;
@@ -20,7 +20,9 @@ Steps, in PREREG.md's order:
   e       E: e-<arm>-<kk>, 48 shards of 1,000 deals an arm (C included).
   t       T: t-<arm>-<table>-<kk>, 20 shards of 6,000 hands a table an arm (C excluded).
 --part P/N plays the shards whose place in the step's list is P modulo N (several containers);
---slots K runs K commands at once (default 1; each uses four cores).
+--skip FILE leaves out the shard names it lists (played elsewhere) before the parts are cut;
+--slots K runs K commands at once (default 1; each uses four cores). The files step checks the
+leaf tables' content (LEAF_CONTENT), so another container's rebuild is the same tables.
 PFT_FILE (environment) names the strategy file in PLAY: lab_n.bps (the registration's), or
 lab_t.bps (Amendment 1, a sibling training of lab_n's spec), whose leaf tables are then built
 on the same seeds but C's on 1,301,595 (lab_n's 1,301,558 is S_pf's own).
@@ -32,6 +34,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -56,6 +59,23 @@ FILES = {
     "flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
     "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
     "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+    # Amendment 1
+    "lab_t.bps": "e6e842e984b091d9b068f6ef92cfd7c1212d061c169f6cbd8a2c284ac1872ce2",
+}
+# The leaf tables' content without their build's wall time (leaf_content): a rebuild in another
+# container must match. lab_n's C as option B records it (option A's file and a rebuild agree);
+# lab_t's as built here on 8 Dec 2026 (results/files.json has their whole-file sha256s).
+LEAF_CONTENT = {
+    "lab_n.bps.pfleaf": ("078d5080f47890c540362ef10dddbfc84ef7a925efe5b36be4e2c56b4b9cff64",
+                         "ff71dc0ed0e583d980b6730065633c3a187f6940f282aab69ccc0223397cb77a"),
+    "lab_t.bps.pfleaf": ("eb9a4f1d9a3f1ebb9fe169b8b84adc4df5e8f5892a5a5f18f3a92adc11b2cc6e",
+                         "1f2270b6ecf55ee3bc7114e77686290d89c3fced26ea7725d3f83afbf78d8683"),
+    "lab_t.bps.pfleaf16": ("a0afe32b5848d6d9c833b96b0cbe3df55eede99ebe8ef9c777b712f00ddf5dbf",
+                           "04c57a931141bfc45e9a2e66bc2ce463bee633df41f29195606e427fcec883f7"),
+    "lab_t.bps.pfleaf20r": ("aff5a2b9b1b80b205fdbe6a0dcb88dd78b35d87a9f993ba1290ef3cf0683b687",
+                            "4cdd13f231ab164c430ed7808d32c249f11229eaf8b36d92878796e63bfe19a6"),
+    "lab_t.bps.pfleaf80k": ("b09c4e565ac58f87f1e37e62df26530b45336d8e8d4fbd1c75ddf3d8c000c0eb",
+                            "3033a1b254024d57f40a63bdc08e3d755fd3bb9e043f11571b0830acd2fe8e61"),
 }
 # The leaf tables this file builds: name -> (deals, lanes, seed).
 BUILDS = {
@@ -100,6 +120,22 @@ def sha256_of(path: str) -> str:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def leaf_content(path: str) -> dict:
+    """A leaf table file's content without its build's wall time (the header's "seconds"), so
+    that a rebuild can be checked: the values (every byte after the 8-byte magic, the 8-byte
+    length and the JSON header) and the header without "seconds" (as option B checks it)."""
+    with open(path, "rb") as f:
+        f.read(8)
+        n = struct.unpack("<Q", f.read(8))[0]
+        header = json.loads(f.read(n))
+        h = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1 << 24), b""):
+            h.update(chunk)
+    header.pop("seconds", None)
+    return {"values_sha256": h.hexdigest(), "header_no_seconds_sha256": hashlib.sha256(
+        json.dumps(header, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
 
 
 def write_json(path: str, value) -> None:
@@ -187,11 +223,17 @@ class Runner:
         return None
 
     def run(self, tasks) -> None:
-        """The tasks not done, ``--slots`` at once, in order; a failed one again at once."""
-        tasks = [t for t in tasks if not self.done(t.name)]
+        """The tasks not done, ``--slots`` at once, in order; a failed one again at once.
+
+        The parts are cut from the step's whole list, without the ``--skip`` names, before what
+        is done here is left out, so every container cuts the same parts."""
+        if self.a.skip:
+            skip = set(open(self.a.skip).read().split())
+            tasks = [t for t in tasks if t.name not in skip]
         if self.a.part:
             p, n = (int(x) for x in self.a.part.split("/"))
             tasks = [t for i, t in enumerate(tasks) if i % n == p]
+        tasks = [t for t in tasks if not self.done(t.name)]
         if not tasks:
             return
         self.log(f"run {tasks[0].name} ... ({len(tasks)})")
@@ -265,9 +307,13 @@ class Runner:
                     os.replace(os.path.join(cwd, f"{BP}.pfleaf"), path)
                     shutil.rmtree(cwd)
             rec[n] = {"bytes": os.path.getsize(path), "sha256": sha256_of(path), "deals": deals,
-                      "lanes": lanes or 7, "seed": seed}
-        if BP == "lab_n.bps" and rec[f"{BP}.pfleaf"]["sha256"] != FILES["lab_n.bps.pfleaf"]:
-            raise SystemExit("STOP: C's rebuilt leaf tables differ from S_pf's")
+                      "lanes": lanes or 7, "seed": seed, "content": leaf_content(path)}
+            # A rebuild never matches a whole-file sha256 (the header keeps the build's wall
+            # time): the content is checked (option B's check).
+            if n in LEAF_CONTENT:
+                want = dict(zip(("values_sha256", "header_no_seconds_sha256"), LEAF_CONTENT[n]))
+                if rec[n]["content"] != want:
+                    raise SystemExit(f"STOP: {n}'s content is {rec[n]['content']}, not {want}")
         write_json(os.path.join(self.out, "files.json"), rec)
         print(json.dumps(rec, indent=1))
 
@@ -407,6 +453,7 @@ def main() -> None:
     ap.add_argument("--main-engine")
     ap.add_argument("--main-pe")
     ap.add_argument("--part")
+    ap.add_argument("--skip")
     ap.add_argument("--slots", type=int, default=1)
     a = ap.parse_args()
     a.engine = os.path.abspath(a.engine)
