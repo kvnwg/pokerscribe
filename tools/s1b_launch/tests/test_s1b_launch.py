@@ -152,7 +152,7 @@ def test_the_gate_is_sized_as_registered(tmp_path, k200, edge):
     lo, hi = reg["roadmap-s1b-reported"]
     assert lo <= c["rake"]["seed"] <= hi and lo <= c["lat"]["seed"] <= hi
     assert c["rake"]["rake"] == "5,3,nfnd" and c["lat"]["fallback"] == "RL"
-    assert cfg["leaf"]["sha256"] == "a" * 64 and cfg["edge"] == edge
+    assert cfg["leaf"]["tables_sha256"] == "a" * 64 and cfg["edge"] == edge
 
 
 def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
@@ -160,7 +160,7 @@ def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
     m, pr = cfg["memory"], cfg["projection"]
     assert m["process_gb"] == {k: round(v * M.MARGIN, 2) for k, v in M.LAB_PEAK_GB.items()}
     assert m["mapped_gb"] == pytest.approx(124.0) and m["spare_gb"] == 52
-    room = 512 - 124 - 32
+    room = 512 - 124 - m["spare_gb"]
     assert pr["concurrency"]["compare"] == int(room // m["process_gb"]["compare"]) < 62
     assert pr["concurrency"]["lbr6"] == 62
     # From the bench: each kind's largest private peak, times the margin.
@@ -169,12 +169,14 @@ def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
     by = {c: {"cpu_seconds_per_unit": 1.0, "private_peak_bytes": 2e9} for c in M.BENCH_KINDS}
     by["bench-wt-r0"]["private_peak_bytes"] = 3e9
     (bench / J.SUMMARY).write_text(json.dumps({"by_condition": by}))
-    (bench / J.LEAF).write_text(json.dumps({"sha256": "c" * 64, "bytes": 9}))
+    (bench / J.LEAF).write_text(json.dumps({"sha256": "d" * 64, "tables_sha256": "c" * 64,
+                                            "bytes": 9, "tables_bytes": 8}))
     cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--bench", str(bench))
     assert cfg["memory"]["process_gb"]["lbr6"] == 3.75
     assert cfg["memory"]["process_gb"]["compare"] == 2.5
     assert cfg["projection"]["rates"]["source"] == "bench"
-    assert cfg["leaf"]["sha256"] == "c" * 64
+    assert cfg["leaf"]["tables_sha256"] == "c" * 64 and cfg["leaf"]["tables_bytes"] == 8
+    assert "sha256" not in cfg["leaf"]
 
 
 def test_paired_exploiters_take_their_deals_from_the_sd(tmp_path, k200):
@@ -206,7 +208,7 @@ def test_the_leave_one_out_with_the_preflop_search(tmp_path, k200):
                    for s in seeds_of(v))
     assert not {s for k, v in c.items() if k.startswith("loo1") for s in seeds_of(v)} & \
         {s for k, v in c.items() if k.startswith("loo2") for s in seeds_of(v)}
-    assert cfg["pfleaf"]["sha256"] == "b" * 64 and "preflop=two" in cfg["agents"]["C"]
+    assert cfg["pfleaf"]["tables_sha256"] == "b" * 64 and "preflop=two" in cfg["agents"]["C"]
 
 
 def test_a_later_launch_needs_the_benchs_leaf_tables(tmp_path, k200):
@@ -238,7 +240,9 @@ def tiny_config(tmp):
     lambda c: c["strategy"].update(sha256="0" * 63),
     lambda c: c["tables"]["files"].pop("turn.abs"),
     lambda c: c["leaf"].update(lanes=8),
-    lambda c: c["leaf"].update(sha256=None),
+    lambda c: c["leaf"].update(tables_sha256=None),
+    lambda c: c["leaf"].update(tables_sha256="a" * 63),
+    lambda c: c["leaf"].update(tables_bytes=0),
     lambda c: c.update(pfleaf=None),
     lambda c: c["agents"].update(C=c["agents"]["C"].replace("leaf=", "lea=")),
     lambda c: c["agents"].update(R="blueprint:other.bps?map=1"),
@@ -412,8 +416,10 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
     assert set(s["by_condition"]) == set(bench["conditions"])
     assert all(v["units"] > 0 and v["cpu_seconds_per_unit"] is not None
                for v in s["by_condition"].values())
-    # The leaf tables: built in parts by the leaf job, their sha256 recorded; no pfleaf for S.
+    # The leaf tables: built in parts by the leaf job, both sha256s recorded; no pfleaf for S.
     leaf = J.read_json(b, J.LEAF)
+    assert (leaf["sha256"], leaf["tables_sha256"], leaf["tables_bytes"]) == \
+        J.leaf_digests(os.path.join(b, "lab_n.bps.leaf"))
     assert leaf["sha256"] == J.sha256_of(os.path.join(b, "lab_n.bps.leaf"))
     assert leaf["job"]["seed"] == M.LEAF["seed"] and leaf["job"]["deals"] == 20
     assert sorted(n for n in os.listdir(b) if n.endswith(".leafpart")) == \
@@ -454,13 +460,14 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
     assert set(rb["exploiter_sd"]) == {"fcpa6", "wide-t"}
     e = rb["exploiter_sd"]["wide-t"]
     assert e["deals"] == 12 and e["sd_paired"] > 0 and e["deals_unpaired"] > 0
-    assert rb["leaf"]["sha256"] == leaf["sha256"]
+    assert rb["leaf"]["tables_sha256"] == leaf["tables_sha256"]
     assert sorted(rb["loo_sd"]) == ["m", "n"]
     assert rb["loo_sd"]["n"]["wide_t"]["deals"] == 12 and rb["loo_sd"]["n"]["tables"]["hands"] == 84
 
     # The gate: a new machine with the bench's parts builds no part, and gets the same tables.
     gate = setup.config("gate", "S", "--bench", b)
-    assert gate["leaf"]["sha256"] == leaf["sha256"]
+    assert (gate["leaf"]["tables_sha256"], gate["leaf"]["tables_bytes"]) == \
+        (leaf["tables_sha256"], leaf["tables_bytes"])
     g = later_launch(setup, b, "G")
     n = len(setup.calls())
     r = setup.run(gate, "G")
@@ -470,6 +477,10 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
                                                          "all"] in calls
     assert done_names(g) == sorted(gate["run"])
     assert len(shard_calls(calls)) == len(gate["run"])
+    # Put together on another path at another time: the same tables, another file sha256.
+    rg = J.read_json(g, J.LEAF)
+    assert rg["tables_sha256"] == leaf["tables_sha256"] and rg["sha256"] != leaf["sha256"]
+    assert rg["tables_bytes"] == leaf["tables_bytes"]
 
     out = os.path.join(setup.tmp, "reading.json")
     assert R.main(["--config", setup.write_config(gate), "--results", g, "--out", out]) == 0
@@ -511,7 +522,7 @@ def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
     assert pf["sha256"] == J.sha256_of(os.path.join(b, "pf", "lab_n.bps.pfleaf"))
     assert pf["job"]["start"] == "flop" and pf["job"]["seed"] == M.PFLEAF["seed"]
     loo = setup.config("loo", "S_pf", "--bench", b)
-    assert loo["pfleaf"]["sha256"] == pf["sha256"]
+    assert loo["pfleaf"]["tables_sha256"] == pf["tables_sha256"]
     r = setup.run(loo, "L")
     assert r.returncode == 0, r.stderr
     assert sorted(R.read_bench(b, bench)["loo_sd"]) == ["m", "n", "p"]
@@ -559,6 +570,32 @@ def test_the_regression_rule():
     assert r["status"] == "unresolved" and r["to_kevin"]
     r = R.regressions([run(-2.0, 2.0), run(0.0, 2.0)])["t"]
     assert r["status"] == "unresolved" and not r["to_kevin"]
+
+
+def leaf_file(path, header, body):
+    raw = json.dumps(header).encode()
+    with open(path, "wb") as f:
+        f.write(b"PSLEAF1\n" + len(raw).to_bytes(8, "little") + raw + body)
+    return J.leaf_digests(path)
+
+
+def test_the_tables_sha256_leaves_out_only_the_build_seconds_and_the_path(tmp_path):
+    h = {"strategy": "/a/lab_n.bps", "strategy_hash": "bea702cef251500f",
+         "cell_deals": [10, 140, 1375], "seconds": 327.09}
+    one = leaf_file(tmp_path / "1", h, b"tables")
+    assert one[0] == J.sha256_of(str(tmp_path / "1")) and one[2] == len(b"tables")
+    # Built again elsewhere: another file (another size too), the same tables.
+    two = leaf_file(tmp_path / "2", dict(h, strategy="/bb/lab_n.bps", seconds=311.432), b"tables")
+    assert two[1:] == one[1:] and two[0] != one[0]
+    assert os.path.getsize(tmp_path / "2") != os.path.getsize(tmp_path / "1")
+    # Anything else in the header, or the tables themselves: another tables sha256.
+    for other in (leaf_file(tmp_path / "3", dict(h, strategy_hash="0" * 16), b"tables"),
+                  leaf_file(tmp_path / "4", dict(h, cell_deals=[10, 140, 1374]), b"tables"),
+                  leaf_file(tmp_path / "5", h, b"tablez")):
+        assert other[1] != one[1]
+    # A file without the header (a stand-in) is digested whole, both ways.
+    (tmp_path / "6").write_bytes(b"not a leaf file")
+    assert J.leaf_digests(str(tmp_path / "6")) == (J.sha256_of(str(tmp_path / "6")),) * 2 + (15,)
 
 
 def test_a_leaf_build_unlike_the_benchs_is_refused(setup):
@@ -633,10 +670,13 @@ def test_sigterm_in_the_leaf_build_keeps_its_parts(setup):
     assert r.returncode == 0, r.stderr
     built = [int(c[2]) for c in setup.calls()[n:] if c[0] == "leafpart"]
     assert sorted(built) == list(range(len(kept), 6))
-    # The same tables as a build in one go.
     one = os.path.join(setup.tmp, "one")
     assert setup.run(bench, "one", FAKE_PARTS=6).returncode == 0
-    assert J.read_json(b, J.LEAF)["sha256"] == J.read_json(one, J.LEAF)["sha256"]
+    # The same tables as a build in one go, by the tables sha256: the file's own differs, since
+    # its header holds the build's seconds and the strategy's path (D/B against D/one).
+    rb, ro = J.read_json(b, J.LEAF), J.read_json(one, J.LEAF)
+    assert (rb["tables_sha256"], rb["tables_bytes"]) == (ro["tables_sha256"], ro["tables_bytes"])
+    assert rb["sha256"] != ro["sha256"]
 
 
 def test_sigterm_in_the_shards_and_the_restart_runs_only_what_is_left(setup):

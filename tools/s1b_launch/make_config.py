@@ -16,9 +16,11 @@ The switches (PLAN.md, "Switches"):
   (unpaired) or from the bench's paired sd (a change for Kevin to approve first).
 
 ``--bench DIR`` is the bench launch's downloaded results (``s1b-launch-*``): its leaf
-tables' sha256s, which every later launch must reproduce, and its measured CPU seconds a deal
-or hand, which size the shards and project the cost. Without it the lab's rates times a
-full-scale factor are used (``--factor``, central 2), and the projection says so.
+tables' sha256s, which every later launch must reproduce (the tables sha256 and bytes, which
+leave out the header's build seconds and strategy path: ``job.leaf_digests``), and its
+measured CPU seconds a deal or hand, which size the shards and project the cost. Without it
+the lab's rates times a full-scale factor are used (``--factor``, central 2), and the
+projection says so.
 
 ``--kept DIR`` is r0_search's judged run's downloaded records (``s1b-r0s-leaf.json``,
 ``s1b-r0s-pfleaf.json``): Mark 3's leaf tables at the same deals and seed, kept in the bucket.
@@ -442,8 +444,10 @@ def main(argv=None) -> int:
     p.add_argument("--paired-sd", default=None, help="with --exploiters paired: fcpa6=SD,wide-t=SD,"
                    "wide-h=SD, the paired difference's sd a deal (from the bench)")
     p.add_argument("--bench", default=None, help="the bench launch's results folder")
-    p.add_argument("--leaf-sha256", default=None, help="the leaf tables' sha256 (else --bench's)")
-    p.add_argument("--leaf-bytes", type=int, default=None)
+    p.add_argument("--leaf-sha256", default=None,
+                   help="the leaf's tables sha256 (job.leaf_digests; else --bench's)")
+    p.add_argument("--leaf-bytes", type=int, default=None,
+                   help="the leaf's tables bytes (the file's after its header; else --bench's)")
     p.add_argument("--pfleaf-sha256", default=None)
     p.add_argument("--pfleaf-bytes", type=int, default=None)
     p.add_argument("--factor", type=float, default=2.0,
@@ -535,14 +539,17 @@ def main(argv=None) -> int:
             p.error(f"--kept: s1b-r0s-{what}.json is not a kept build of {t['deals']} deals on "
                     f"seed {t['seed']}")
         t.update(sha256=kept["sha256"], bytes=rec["bytes"], **{"from": name})
+    # After the bench, tables built (or put together) again must match the bench's by the tables
+    # sha256: a whole file's sha256 changes with the header's build seconds and strategy path.
+    # A kept copy is the same file, checked by its whole sha256 from --kept.
     if a.phase != "bench":
-        rec = read_json(a.bench, J.LEAF) if a.bench else None
-        leaf["sha256"] = a.leaf_sha256 or (rec or {}).get("sha256") or leaf.get("sha256")
-        leaf["bytes"] = a.leaf_bytes or (rec or {}).get("bytes") or leaf.get("bytes")
-        if pf is not None:
-            prec = read_json(a.bench, J.PFLEAF) if a.bench else None
-            pf["sha256"] = a.pfleaf_sha256 or (prec or {}).get("sha256") or pf.get("sha256")
-            pf["bytes"] = a.pfleaf_bytes or (prec or {}).get("bytes") or pf.get("bytes")
+        for t, record, sha, size in ((leaf, J.LEAF, a.leaf_sha256, a.leaf_bytes),
+                                     (pf, J.PFLEAF, a.pfleaf_sha256, a.pfleaf_bytes)):
+            if t is None or t.get("from"):
+                continue
+            rec = (read_json(a.bench, record) if a.bench else None) or {}
+            t["tables_sha256"] = sha or rec.get("tables_sha256")
+            t["tables_bytes"] = size or rec.get("tables_bytes")
     src = os.path.expanduser(a.tables_from or "~/abstraction/k200")
     if not os.path.isdir(src):
         src = a.tables_dir
@@ -590,9 +597,11 @@ def main(argv=None) -> int:
     }
     cfg["run"] = J.shard_names(cfg)
     cfg["projection"] = plan.projection()
-    if a.phase != "bench" and not (leaf.get("sha256") and (pf is None or pf.get("sha256"))):
+    if a.phase != "bench" and not all(t.get("sha256" if t.get("from") else "tables_sha256")
+                                      for t in (leaf, pf) if t is not None):
         p.error("after the bench, the leaf tables' sha256s come from --bench DIR (or "
-                "--leaf-sha256 and --leaf-bytes, --pfleaf-sha256 and --pfleaf-bytes)")
+                "--leaf-sha256 and --leaf-bytes, --pfleaf-sha256 and --pfleaf-bytes: the "
+                "tables sha256s), or from --kept DIR")
     try:
         J.check_config(cfg)
     except J.Refused as e:

@@ -87,7 +87,7 @@ wide-T on C and on R0 (8 × 15 deals each, paired by deal); latency (30 decision
 leave-one-out's pilot, C against each C-x at the training tables (paired by hand) and wide-T on
 each C-x (paired with C's deals). Outputs: the CPU seconds a unit by kind, the private memory
 peaks, the paired sds for [PAIRED] and [LOO], and the leaf tables' sha256 that B and C must
-reproduce. **The bench's figures decide nothing about C**: they size and cost B and C, and feed
+reproduce (the tables sha256: see "The pipeline"). **The bench's figures decide nothing about C**: they size and cost B and C, and feed
 the stops below.
 
 ### B. The leave-one-out (`--phase loo --bench DIR`)
@@ -303,13 +303,21 @@ and the answers go in `REVIEW.md` here, before any launch.
 
 - **`tools/s1b_launch/make_config.py`** writes one launch's config. It holds the commit's engine
   and Python digests, the agents, the conditions with their shards and seeds, the leaf's
-  sha256 (from A, or the kept copy), the memory by kind and the projection. It needs only the
+  sha256 (A's tables sha256, or the kept copy's file sha256), the memory by kind and the
+  projection. It needs only the
   standard library, so it runs on Kevin's Mac.
 - **`tools/s1b_launch/job.py`** is the trainer: it checks the sources, the bindings, the leaf
   tables (built by the search crate's leaf job, taken from A's parts, or linked from r0_search's
   kept copy) and the pfleaf, then runs the pool of shards with memory admission, one retry, a
   fail-fast record and a SIGTERM stop that resumes. The steps are in its docstring.
 - **`tools/s1b_launch/read.py`** is the reading above.
+- **The tables sha256.** A leaf table file's header records the build's wall seconds and the
+  strategy file's path, so the same tables built again, or put together from the same parts in
+  another folder, have another file sha256 (and another size). The dry run showed it: four
+  builds of lab_n's leaf, four file sha256s. So the job records two digests: the file's, and
+  the tables' (the same bytes with those two header fields left out, with the bytes after the
+  header). B and C check a leaf they put together, and a pfleaf they build again, against A's
+  tables sha256 and bytes; a kept copy is the same file, so it is checked by its file sha256.
 - **Reused**: `tools/cloud` (machine, bundle, build mode, REUSE_ARTIFACTS, continuous upload,
   recover) and `tools/s1b_b` (the source digests, the bindings build, the shard helpers). Both
   were validated by (b)'s four cloud runs.
@@ -323,10 +331,10 @@ and the answers go in `REVIEW.md` here, before any launch.
   meet (`r0s-kept-*` names, memory kept back beside the mapped files). Both jobs carry a leaf
   step and a memory gate. Proposed: once #224 is merged, those two parts move into one shared
   module, with both jobs' tests kept, as a $0 change before any launch here.
-- **Tests**: `tools/s1b_launch/tests`, 57, on stand-in tools (`fake_tools.py`). They cover the
-  configs at full scale, malformed configs, every phase end to end with the reading, the leaf
-  refused or reused, failures, SIGTERM in the leaf and in the pool, the memory budget and the
-  kept copy.
+- **Tests**: `tools/s1b_launch/tests`, 62 (counting each parametrized case), on stand-in tools
+  (`fake_tools.py`). They cover the configs at full scale, malformed configs, every phase end to
+  end with the reading, the leaf refused or reused (and its tables sha256), failures, SIGTERM in
+  the leaf and in the pool, the memory budget and the kept copy.
 
 **Dry runs done at $0** (`dry_run/README.md`): every phase on the real engine, with lab_n and k10
 in Mark 3's place at `--tiny` sizes, S_pf (every component). The bench builds both leaf tables

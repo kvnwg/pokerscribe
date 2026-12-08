@@ -78,7 +78,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from tools.s1b_b.job import (Failed, Refused, Stopped, Task, kill_group, read_json, sha256_of,
                              tree_digest, write_json)
@@ -112,6 +112,51 @@ UNIT = {"compare": "hands", "b0arena": "deals", "table-match": "deals", "lbr6": 
 
 
 # --- the config ----------------------------------------------------------------------------------
+
+LEAF_MAGIC = b"PSLEAF1\n"
+# The fields of a leaf table file's header that a rebuild of the same tables changes: the build's
+# wall seconds and the strategy file's path (engine/crates/search/src/leaf.rs, Header).
+LEAF_VOLATILE = ("seconds", "strategy")
+
+
+def leaf_digests(path: str) -> Tuple[str, str, int]:
+    """The file's sha256, its tables' sha256 and the tables' bytes. The tables' sha256 is over
+    the same bytes with the header's build seconds and strategy path left out (the header is
+    JSON after the magic and its length), so that tables built again from the same strategy,
+    deals, seed and lanes, on any machine, have the same tables sha256; the tables' bytes are
+    the file's after the header, since the header's length changes with those two fields too.
+    One pass over the file. A file without the header (the tests' stand-ins) is digested whole
+    for both, and its tables' bytes are the file's."""
+    whole, tables = hashlib.sha256(), hashlib.sha256()
+    body = 0
+    with open(path, "rb") as f:
+        head = f.read(16)
+        whole.update(head)
+        header = None
+        if len(head) == 16 and head[:8] == LEAF_MAGIC:
+            n = int.from_bytes(head[8:], "little")
+            raw = f.read(n) if n <= 1 << 30 else b""
+            whole.update(raw)
+            try:
+                header = json.loads(raw)
+            except ValueError:
+                header = None
+            if isinstance(header, dict):
+                for k in LEAF_VOLATILE:
+                    header.pop(k, None)
+                tables.update(LEAF_MAGIC + json.dumps(header, sort_keys=True,
+                                                      separators=(",", ":")).encode())
+            else:
+                tables.update(head + raw)
+        else:
+            tables.update(head)
+            body = len(head)
+        for block in iter(lambda: f.read(1 << 22), b""):
+            whole.update(block)
+            tables.update(block)
+            body += len(block)
+    return whole.hexdigest(), tables.hexdigest(), body
+
 
 def private_bytes(pid: int) -> Optional[int]:
     """A process's anonymous (private) memory now, from /proc/<pid>/smaps_rollup: what it holds
@@ -191,9 +236,13 @@ def check_config(cfg: dict) -> None:
     for what, t in (("leaf", leaf), ("pfleaf", pf)):
         if t is None:
             continue
-        if cfg["phase"] != "bench" or t.get("from"):
+        if t.get("from"):
             need(SHA.match(t.get("sha256") or "") is not None and (t.get("bytes") or 0) > 0,
-                 f"{what}'s sha256 and size: the bench's, or the kept copy's it is taken from")
+                 f"{what}'s sha256 and size: the kept copy's it is taken from")
+        elif cfg["phase"] != "bench":
+            need(SHA.match(t.get("tables_sha256") or "") is not None
+                 and (t.get("tables_bytes") or 0) > 0,
+                 f"{what}'s tables sha256 and bytes: the bench's")
         if t.get("from"):
             need(re.match(r"^[\w.-]+$", t["from"]) is not None and not t["from"].startswith(PREFIX),
                  f"{what}'s from: a file name in D (REUSE_ARTIFACTS), not one of this job's")
@@ -575,8 +624,11 @@ class Job:
     def leaf_tables(self, what: str) -> None:
         """Builds (or puts together again from its parts) Mark 3's leaf tables ``what``
         (``leaf``: two-player turn starts, in D; ``pfleaf``: flop starts, in D/pf) with the
-        search crate's leaf job, and records the file's sha256. A file the record already
-        holds, unchanged on the disk, is kept as it is."""
+        search crate's leaf job, and records the file's sha256 and its tables' sha256 (the header's
+        build seconds and strategy path left out, ``leaf_digests``): after the bench, the tables
+        sha256 must be the bench's, since a pfleaf built again (or tables put together again on
+        another path) has another header. A file the record already holds, unchanged on the
+        disk, is kept as it is if the record shows it accepted, and refused again if not."""
         t = self.cfg[what]
         name = self.cfg["strategy"]["name"]
         record = LEAF if what == "leaf" else PFLEAF
@@ -587,6 +639,11 @@ class Job:
         if rec is not None and rec.get("sha256") and os.path.isfile(out):
             st = os.stat(out)
             if st.st_size == rec["bytes"] and st.st_mtime_ns == rec["mtime_ns"]:
+                key = "sha256" if t.get("from") else "tables_sha256"
+                if not rec.get("refused") and t.get(key) and rec.get(key) != t[key]:
+                    rec["refused"] = (f"{out}: {key} {rec.get(key)}, not the config's {t[key]}")
+                if rec.get("refused"):
+                    raise Refused(rec["refused"])
                 self.say(event="step", step=what, state="kept", sha256=rec["sha256"])
                 return
         if t.get("from"):
@@ -610,14 +667,16 @@ class Job:
         if not os.path.isfile(out):
             raise Failed(f"{what}: the leaf job wrote no {out}")
         st = os.stat(out)
+        whole, tables, body = leaf_digests(out)
         rec = {"file": os.path.relpath(out, self.dir), "bytes": st.st_size,
-               "sha256": sha256_of(out), "mtime_ns": st.st_mtime_ns, "job": job,
-               "command": cmd, "wall_seconds": time.monotonic() - t0,
+               "sha256": whole, "tables_sha256": tables, "tables_bytes": body,
+               "mtime_ns": st.st_mtime_ns, "job": job, "command": cmd,
+               "wall_seconds": time.monotonic() - t0,
                "cpu_seconds": self.last["cpu"], "peak_bytes": self.last["peak"]}
-        want = (t.get("sha256"), t.get("bytes"))
-        if want[0] and (rec["sha256"], rec["bytes"]) != want:
-            rec["refused"] = (f"{out}: {rec['bytes']} bytes, sha256 {rec['sha256']}, not the "
-                              f"bench's {want[1]} and {want[0]}")
+        want = (t.get("tables_sha256"), t.get("tables_bytes"))
+        if want[0] and (rec["tables_sha256"], rec["tables_bytes"]) != want:
+            rec["refused"] = (f"{out}: tables of {rec['tables_bytes']} bytes, sha256 "
+                              f"{rec['tables_sha256']}, not the bench's {want[1]} and {want[0]}")
             write_json(self.dir, record, rec)
             raise Refused(rec["refused"])
         write_json(self.dir, record, rec)
@@ -639,8 +698,10 @@ class Job:
         self.say(event="step", step=what, state="checking", file=t["from"])
         t0 = time.monotonic()
         st = os.stat(out)
+        whole, tables, body = leaf_digests(out)
         rec = {"file": os.path.relpath(out, self.dir), "from": t["from"], "bytes": st.st_size,
-               "sha256": sha256_of(out), "mtime_ns": st.st_mtime_ns, "job": None,
+               "sha256": whole, "tables_sha256": tables, "tables_bytes": body,
+               "mtime_ns": st.st_mtime_ns, "job": None,
                "command": None, "wall_seconds": time.monotonic() - t0, "cpu_seconds": None,
                "peak_bytes": None}
         if (rec["sha256"], rec["bytes"]) != (t["sha256"], t["bytes"]):

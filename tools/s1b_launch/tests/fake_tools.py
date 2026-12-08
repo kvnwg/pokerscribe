@@ -119,10 +119,17 @@ def leaf_job(argv):
         done.append(k)
         write_json(ckpt, {"fingerprint": fp, "parts": parts, "done": done})
         print(json.dumps({"part": k, "parts": parts}), flush=True)
+    # The engine's layout (engine/crates/search/src/leaf.rs): the magic, the header's length and
+    # the header, whose build seconds and strategy path change from one build to the next, then
+    # the tables.
     out = os.path.join(folder, f"{os.path.basename(job['strategy'])}.{ext}")
-    with open(out, "w") as f:
+    header = json.dumps({"strategy": job["strategy"], "strategy_hash": fp,
+                         "cell_deals": [job["deals"]], "seconds": time.time()}).encode()
+    with open(out, "wb") as f:
+        f.write(b"PSLEAF1\n" + len(header).to_bytes(8, "little") + header)
         for k in range(parts):
-            f.write(open(os.path.join(folder, f"part-{k:05d}.leafpart")).read())
+            with open(os.path.join(folder, f"part-{k:05d}.leafpart"), "rb") as part:
+                f.write(part.read())
     print(json.dumps({"done": out}), flush=True)
 
 

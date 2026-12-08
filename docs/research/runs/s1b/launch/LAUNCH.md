@@ -47,28 +47,36 @@ Otherwise stop and ask Kevin.
 
 ## 2. Make the launch's config
 
-`--searcher` is option B's answer ([B]). `--kept` is r0_search's judged run's downloaded
-records (the folder its LAUNCH.md downloads `s1b-r0s-*` to), only if its judged run kept the
-leaf tables; without it, A builds them. Each command prints the launch's projection (CPU hours,
-machine hours, dollars, and each condition's size): write it down and compare it with the cap.
+**The kept leaf tables.** `K` is the run that holds r0_search's kept tables (`r0s-kept-*`) and
+their records. Take it from r0_search's judged report: `s1b-r0s-judged` under its route A, its
+separate build run under route B (not named yet). If r0_search kept no tables, `K` is empty, A
+builds the leaf, and every `--kept` below is left out. With a `K`, fetch its two small records
+once (a few kilobytes, inside the bucket's region):
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/bench && python3 -m tools.s1b_launch.make_config --phase bench --searcher S --kept ~/s1b-r0s-judged/results --out ~/s1b-launch/bench/bench.json
+cd ~/pokerscribe && K=s1b-r0s-judged && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-phase8-calibration.env) && mkdir -p ~/s1b-launch/kept && gcloud storage cp "gs://$B/runs/$K/artifacts/s1b-r0s-leaf.json" "gs://$B/runs/$K/artifacts/s1b-r0s-pfleaf.json" ~/s1b-launch/kept/ && ls ~/s1b-launch/kept
+```
+It lists the two records. Then the config: `--searcher` is option B's answer ([B]). Each
+command prints the launch's projection (CPU hours, machine hours, dollars, and each condition's
+size): write it down and compare it with the cap. `make_config --kept` refuses records of
+another build (other deals or seed, not done, or no kept copy).
+```
+cd ~/pokerscribe && mkdir -p ~/s1b-launch/bench && python3 -m tools.s1b_launch.make_config --phase bench --searcher S --kept ~/s1b-launch/kept --out ~/s1b-launch/bench/bench.json
 ```
 For B, after A's results are downloaded (step 7) and A's reading has no stop (PLAN.md, "Stops"),
 with Kevin's sizes ([LOO]; the defaults are 10,800 hands a table and 12,000 deals):
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher S --bench ~/s1b-launch/bench/results --kept ~/s1b-r0s-judged/results --loo-hands 10800 --loo-deals 12000 --out ~/s1b-launch/loo/loo.json
+cd ~/pokerscribe && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher S --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --loo-hands 10800 --loo-deals 12000 --out ~/s1b-launch/loo/loo.json
 ```
 For C, after B's reading (add `--without m`, for example, for a component B dropped; with
 Kevin's [EDGE], [PAIRED] and [REG]; `--paired-sd` from A's reading, `exploiters`):
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/gate && python3 -m tools.s1b_launch.make_config --phase gate --searcher S --edge 10 --bench ~/s1b-launch/bench/results --kept ~/s1b-r0s-judged/results --exploiters unpaired --regression-hands 6000 --out ~/s1b-launch/gate/gate.json
+cd ~/pokerscribe && mkdir -p ~/s1b-launch/gate && python3 -m tools.s1b_launch.make_config --phase gate --searcher S --edge 10 --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --exploiters unpaired --regression-hands 6000 --out ~/s1b-launch/gate/gate.json
 ```
 Write `--searcher S_pf` for S_pf throughout, and leave `--kept ...` out everywhere if A built
 the leaf (B and C then take A's parts). For D0 (PLAN.md, "The pipeline"), a `--tiny` config on
 Mark 3 with the full run's memory budget, taking the leaf tables by A's route: the kept copies,
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --tiny --full-memory --kept ~/s1b-r0s-judged/results --out ~/s1b-launch/d0/d0.json
+cd ~/pokerscribe && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --tiny --full-memory --kept ~/s1b-launch/kept --out ~/s1b-launch/d0/d0.json
 ```
 or, if r0_search kept none, 2,000-deal tables built on the machine:
 ```
@@ -77,58 +85,60 @@ cd ~/pokerscribe && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make
 
 ## 3. The settings file
 
-Once per launch: copy the example, fill only `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from the
-calibration's settings with a script that never prints them, then set the launch's lines. `L` is
-the launch: `bench`, `loo`, `gate` or `d0`. Here for A with the kept leaf:
+Once per launch: copy the example, fill `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from the
+calibration's settings with a script that never prints them, and set the launch's lines from
+`L` (the launch: `bench`, `loo`, `gate` or `d0`) and `K` (step 2; empty if A builds the leaf):
+`RUN_NAME`, `TRAINER_CONFIG`, `REUSE_ARTIFACTS` (Mark 3, and the kept tables or A's parts),
+`ARTIFACTS_GB` (120 only for an A that builds the leaf and uploads its parts) and, for D0,
+`ARTIFACT_PATTERNS=s1b-launch-*` (a 2,000-deal leaf is a check: its parts are never uploaded).
+Here for A with the kept leaf:
 ```
-cd ~/pokerscribe && L=bench && F=~/.config/pokerscribe/cloud-s1b-launch-$L.env && C=~/.config/pokerscribe/cloud-phase8-calibration.env && test ! -e "$F" && cp docs/research/runs/s1b/launch/cloud-s1b-launch.env.example "$F" && python3 - "$F" "$C" "$L" <<'EOF'
+cd ~/pokerscribe && L=bench && K=s1b-r0s-judged && F=~/.config/pokerscribe/cloud-s1b-launch-$L.env && C=~/.config/pokerscribe/cloud-phase8-calibration.env && test ! -e "$F" && cp docs/research/runs/s1b/launch/cloud-s1b-launch.env.example "$F" && python3 - "$F" "$C" "$L" "$K" <<'EOF'
 import sys
-f, c, launch = sys.argv[1:]
-keys = ("PROJECT", "BUCKET", "SERVICE_ACCOUNT")
+f, c, launch, kept = sys.argv[1:]
 vals = {}
 for line in open(c):
     k, _, v = line.rstrip("\n").partition("=")
-    if k in keys and v:
+    if k in ("PROJECT", "BUCKET", "SERVICE_ACCOUNT") and v:
         vals[k] = v
-vals["RUN_NAME"] = f"s1b-launch-{launch}"
-vals["TRAINER_CONFIG"] = f"~/s1b-launch/{launch}/{launch}.json"
+mark3 = "six-lean-1:strategy-1024000000.bps"
+leaf = (f",{kept}:r0s-kept-*" if kept else
+        ",s1b-launch-bench:part-*.leafpart" if launch in ("loo", "gate") else "")
+vals.update(RUN_NAME=f"s1b-launch-{launch}",
+            TRAINER_CONFIG=f"~/s1b-launch/{launch}/{launch}.json",
+            REUSE_ARTIFACTS=mark3 + leaf,
+            ARTIFACTS_GB="120" if launch == "bench" and not kept else "2")
+if launch == "d0":
+    vals["ARTIFACT_PATTERNS"] = "s1b-launch-*"
 out = []
 for line in open(f):
     k, _, v = line.rstrip("\n").partition("=")
-    out.append(f"{k}={vals[k]}\n" if k in vals and (not v or k in ("RUN_NAME", "TRAINER_CONFIG"))
-               else line)
+    out.append(f"{k}={vals[k]}\n" if k in vals else line)
 open(f, "w").writelines(out)
 print("filled", len(vals))
 EOF
 ```
-It prints `filled 5` (nothing if the file was there already: then don't overwrite it). Then, in
-that file, by hand:
+It prints `filled 7` (`filled 8` for D0; nothing if the file was there already: then don't
+overwrite it). Then, in that file, by hand:
 - `BUDGET_USD=` Kevin's cap for this launch;
-- `REUSE_ARTIFACTS`: as it stands with the kept leaf (put r0_search's judged run's name if it
-  isn't `s1b-r0s-judged`); `six-lean-1:strategy-1024000000.bps` alone for an A that builds the
-  leaf and for D0; `six-lean-1:strategy-1024000000.bps,s1b-launch-bench:part-*.leafpart` for B
-  and C when A built it;
-- `ARTIFACTS_GB=120` for an A that builds the leaf (its parts are uploaded), else 2;
-- for D0 only, `ARTIFACT_PATTERNS=s1b-launch-*`: a 2,000-deal leaf is a check, and its parts
-  must never be uploaded or reused;
 - `SPOT_PRICE_PER_HOUR`: today's Spot price of c4a-highmem-64 in us-central1, if Kevin has it.
 
 Then check it, without printing values:
 ```
-cd ~/pokerscribe && L=bench && F=~/.config/pokerscribe/cloud-s1b-launch-$L.env && grep -cE '^(PROJECT|BUCKET|SERVICE_ACCOUNT|BUDGET_USD)=.+' $F && grep -E '^(RUN_NAME|TRAINER_CONFIG|REUSE_ARTIFACTS|ARTIFACTS_GB|BUDGET_USD)=' $F
+cd ~/pokerscribe && L=bench && F=~/.config/pokerscribe/cloud-s1b-launch-$L.env && grep -cE '^(PROJECT|BUCKET|SERVICE_ACCOUNT|BUDGET_USD)=.+' $F && grep -E '^(RUN_NAME|TRAINER_CONFIG|REUSE_ARTIFACTS|ARTIFACTS_GB|ARTIFACT_PATTERNS|BUDGET_USD)=' $F
 ```
-It must print `4`, then the five lines as intended.
+It must print `4`, then the six lines as intended.
 
 ## 4. Checks before the launch
 
 ```
 cd ~/pokerscribe && L=bench && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-launch-$L.env) && gcloud storage ls "gs://$B/runs/s1b-launch-$L/" 2>/dev/null | wc -l
 cd ~/pokerscribe && L=bench && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-launch-$L.env) && gcloud storage ls -l "gs://$B/runs/six-lean-1/artifacts/strategy-1024000000.bps" | awk '/\.bps$/ {print $1}'
-cd ~/pokerscribe && L=bench && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-launch-$L.env) && gcloud storage ls -l "gs://$B/runs/s1b-r0s-judged/artifacts/r0s-kept-*" | awk '/r0s-kept/ {n = split($NF, p, "/"); print $1, p[n]}'
+cd ~/pokerscribe && L=bench && K=s1b-r0s-judged && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-s1b-launch-$L.env) && gcloud storage ls -l "gs://$B/runs/$K/artifacts/r0s-kept-*" | awk '/r0s-kept/ {n = split($NF, p, "/"); print $1, p[n]}'
 ```
-The first prints `0` (a new run), the second `5881958696`. The third (with the kept leaf only)
-prints two sizes and names: the `.leaf` at the bytes of the judged run's record and the
-`.pfleaf`. Otherwise stop and ask Kevin. Then:
+The first prints `0` (a new run), the second `5881958696`. The third (with a `K` only) prints
+two sizes and names, `r0s-kept-strategy-1024000000.bps.leaf` and `.pfleaf`, each at the `bytes`
+of its record in `~/s1b-launch/kept`. Otherwise stop and ask Kevin. Then:
 ```
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-launch-bench.env leftovers
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-launch-bench.env check
@@ -227,7 +237,9 @@ Write `~/s1b-launch/<launch>/report.md`:
 - from `s1b-launch-sources.json`: Mark 3's sha256, which must equal
   `0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445` (say so first, in bold, if
   not);
-- from `s1b-launch-leaf.json` (and `-pfleaf.json`): the sha256, and `from` with the kept copy;
+- from `s1b-launch-leaf.json` (and `-pfleaf.json`): the file's sha256 and the tables sha256 with
+  their bytes (`tables_sha256`, `tables_bytes`: B and C must match A's), and `from` with the
+  kept copy;
 - the reading's `verdict` lines (B and C), or A's stops (PLAN.md, "Stops");
 - `sha256.txt`, the leftovers after cleanup (kind and dollars a month, names replaced), every
   incident with its UTC time, the launch and end times, and `git rev-parse --short HEAD`.
