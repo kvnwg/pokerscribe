@@ -1,0 +1,4 @@
+stations  base   +86.9 (±102.8)  other   +87.2 (±102.8)  difference   +0.2 ±  0.3  luck-adjusted   +0.2 ±  0.3 (checked down only   +0.2 ±  0.3) bb/100  [1/600 hands differ, problems {'all in 100bb deep preflop with T8o': 1, 'all in 100bb deep preflop with AQo': 3, 'all in 100bb deep preflop with J5o': 1, 'all in 100bb deep preflop with 53o': 1, 'all in 100bb deep preflop with 54o': 2, 'all in 100bb deep preflop with JTs': 1}]
+          the Rust strategy: asked 1827 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   +2.2 ±  2.2 (raw   +2.4 ±  2.4)
+ALL       difference   +0.2 ±  0.3  luck-adjusted   +0.2 ±  0.3  replayed 6 times   +2.2 ±  2.2 bb/100 over 600 hands, duplicate (1629s)
