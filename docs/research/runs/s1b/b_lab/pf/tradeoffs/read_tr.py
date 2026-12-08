@@ -24,7 +24,7 @@ ROOT = os.environ.get("POKERSCRIBE_ROOT") or os.path.abspath(
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shards  # noqa: E402
-from run_tr import ARMS, N_E, N_T, SEED, TABLES, table_name  # noqa: E402
+from run_tr import ARMS, BP, N_E, N_T, SEED, TABLES, table_name  # noqa: E402
 
 STREETS = ["preflop", "flop", "turn", "river"]
 TRADEOFFS = {"p1": ["P1t", "P1s", "P1l", "P1p"], "p3": ["P3"], "p5": ["P5"]}
@@ -131,11 +131,11 @@ def main(out):
                     "measured_costs": {a: {g: (arms[a]["tables"][g] if g != "E" else arms[a]["E"])
                                            for g in arms[a]["costs_at"]} for a in members if arms[a]["costs_at"]},
                     "E": {a: arms[a]["E"] for a in members}}
-    reading = {"E": E, "T": T, "arms": arms, "tradeoffs": trade, "z": Z, "line": LINE}
+    reading = {"file": BP, "E": E, "T": T, "arms": arms, "tradeoffs": trade, "z": Z, "line": LINE}
     with open(os.path.join(out, "reading.json"), "w") as f:
         json.dump(reading, f, indent=1, sort_keys=True)
 
-    print("S_pf's trade-offs p1, p3, p5 on pfsearch:lab_n (PREREG.md), read once")
+    print(f"S_pf's trade-offs p1, p3, p5 on pfsearch:{BP} (PREREG.md), read once")
     c = E["C"]["figures"]["all_in_equity"]
     print(f"  E, LBR6-wide-T against C: {c['bb100']:+.2f} ± {c['se']:.2f} bb/100 over {N_E:,} deals")
     for a in list(ARMS)[1:]:
