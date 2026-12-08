@@ -2,8 +2,8 @@
 
 8 Dec 2026, a worker for Manager Fred. $0, in cloud containers: nothing paid, nothing rented.
 bb/100 throughout, ± one standard error. **Fixed before anything below has run** (the pilot
-included), and **amended once before any run (Amendment 1, at the end: lab_t in place of
-lab_n)**; the commit that adds this file is pushed before the first command. Amendments, if
+included), and **amended before any run (Amendment 1, at the end: lab_t in place of
+lab_n; Amendment 2, the build check's clock fields)**; the commit that adds this file is pushed before the first command. Amendments, if
 any, go at the end with their time, before the runs they change.
 
 ## Why
@@ -231,3 +231,21 @@ lab_t's throughout. If lab_n's key arrives, the registered run on lab_n is the m
 
 **Where.** lab_t exists only in this container, so every shard runs here (about 95
 core-hours, about 24 hours).
+
+## Amendment 2 (8 Dec 2026, after the build check, before the pilot): the build check's clock fields
+
+The build check (19:48 UTC, on lab_t) found its deal rows equal byte for byte for main, this
+branch and C′, and every per-hand list at tags equal, but stopped on the reports: they differ in
+`stats.local_seconds` and `stats.local_ms_by_opponents`, and for C′ in the key of its preflop
+search's counts. The first two are clock fields that the registered list (`seconds`,
+`hands_per_second*`, `preflop_solve_ms`) left out: main's binary run a second time on the same
+20 deals differs from its first run in exactly `seconds`, `hands_per_second*`,
+`stats.local_seconds` and `stats.local_ms_by_opponents`, with its deal rows equal. The key is the
+`against` name, which the rule already excepts; under it, C′'s counts equal C's (682 preflop
+decisions, 53 searched, 195 solves, no fallback, 128 off the menu).
+
+**The change.** Item 1's clock fields are `seconds`, `hands_per_second*`, `preflop_solve_ms`,
+`stats.local_seconds` and `stats.local_ms_by_opponents`; the preflop search's counts are compared
+by value, not by the name that keys them. `run_tr.py`'s check reads it so, and the check is read
+again on the same runs (`results/check.json`, with the first reading beside it as
+`results/check_first.json`). Nothing else changes.

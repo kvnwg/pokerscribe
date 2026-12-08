@@ -291,16 +291,23 @@ class Runner:
         o = self.out
         report = {}
         rows = {k: open(f"{o}/ck-e-{k}.csv", "rb").read() for k in ("main", "branch", "cprime")}
-        clock = ("seconds", "hands_per_second", "hands_per_second_per_thread", "against")
+        # Amendment 2: stats.local_seconds and stats.local_ms_by_opponents are clock fields too
+        # (main's binary run twice differs in them), and the counts are keyed by the against name.
+        clock = ("seconds", "hands_per_second", "hands_per_second_per_thread", "against",
+                 "preflop_solve_ms", "local_seconds", "local_ms_by_opponents")
 
         def scrub(d):
             if isinstance(d, dict):
-                return {k: scrub(v) for k, v in d.items()
-                        if k not in clock and k != "preflop_solve_ms"}
+                return {k: scrub(v) for k, v in d.items() if k not in clock}
             if isinstance(d, list):
                 return [scrub(v) for v in d]
             return d
-        reps = {k: scrub(json.load(open(f"{o}/ck-e-{k}.json"))) for k in rows}
+
+        def unkey(r):
+            r["pfsearch"] = sorted(json.dumps(v, sort_keys=True)
+                                   for v in (r.get("pfsearch") or {}).values())
+            return r
+        reps = {k: unkey(scrub(json.load(open(f"{o}/ck-e-{k}.json")))) for k in rows}
         # LBR6's by-size float sums are added in the order threads finish (CLOUD.md): counts only.
         for r in reps.values():
             for g in (r.get("stats") or {}).get("by_size", {}).values():
