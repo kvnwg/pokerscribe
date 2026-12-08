@@ -53,7 +53,22 @@ tables (117.8 GB) out of the cache, and the pilot would time disk reads instead 
 pilot's reserve is now 174 GB (the mapped files plus 48 GB; `PLAN.md`, "The pilot"). The gate's
 code is unchanged and tested; only the config's number moved.
 
-## 3. The launcher's dry run
+## 3. `keep` on the real engine (for the judged run)
+
+Added after the above, for the judged run (`PLAN.md`, "The judged run"); the pilot doesn't use
+it. The same stand-in with `leaf.keep` on, 6 hands a table (22 shards), in a new folder:
+- First start: the leaf built (one attempt), its sha256 recorded, and `s1b-r0s-<file>.leaf` in
+  the job's folder the same file as the files folder's (one inode, 294,751,219 bytes); 22 of 22
+  shards, exit 0.
+- A new machine (the files folder and the done files deleted, the job's folder's copy left, as
+  tools/cloud would put it back): the copy's sha256 checked and linked, no leaf build (still one
+  attempt), the pfleaf built again (not kept in this config), 22 of 22 shards on the linked
+  tables, exit 0.
+
+The job's tests (34) cover the rest: a bad copy removed and built again, a reused record of
+another build refused, and the judged draft against the plan.
+
+## 4. The launcher's dry run
 
 `python3 -m tools.cloud --settings <copy of cloud-s1b-r0s.env.example with placeholder names>
 launch --dry-run`, with stand-in k200 files at their real sizes:
