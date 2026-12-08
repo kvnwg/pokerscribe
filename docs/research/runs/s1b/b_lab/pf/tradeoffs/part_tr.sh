@@ -32,6 +32,8 @@ if [ ! -d "$W" ]; then
     git worktree add -q --detach "$W" HEAD && (cd "$W" && git checkout -q --orphan "$BR" && git rm -rfq .)
   fi
 fi
+# A container that was replaced starts with an empty OUT: the shards already pushed count as done.
+if [ -d "$W/shards" ]; then cp -n "$W/shards/"* "$OUT/" 2>/dev/null || true; fi
 
 push() {
   mkdir -p "$W/shards"
