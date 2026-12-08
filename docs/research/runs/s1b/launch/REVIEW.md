@@ -7,8 +7,9 @@ and recomputed the money table and the exploiter sizes by running `make_config` 
 
 Its findings are below in its own order, each with the answer. **Fixed** means changed in the
 code or the documents, with a test where one applies; **answered** means no change, with the
-reason. The fixes are in 6cbb91b0 (code) and 0d80f311 (documents and the minor findings); the
-tests went from 64 to 73, all passing.
+reason. The fixes are in 6cbb91b0 (code), 0d80f311 (documents and the minor findings),
+99a4c0e8 (M2), 9febcadb (the dry run's script) and 8bc5dbf3 (the stop lines' figures); the
+tests went from 64 to 78, all passing.
 
 ## Blocking
 
@@ -29,10 +30,14 @@ each with its figure, its bar and PASS or STOP, then `verdict: GO` or `verdict: 
 is `make_config --cap` (exit 2 with a "STOP: the projection ..." line). Tests:
 `test_the_bench_reading_checks_the_stops`, `test_a_projection_over_the_cap_exits_2`.
 
-**B3. The dry run was described as done when its record was not.** Fixed when the rerun at the
-launch commit is recorded: `dry_run/README.md` gives the commit it ran at, each step's exit and
-reading, the bench's stop lines and the leaf check, and `dry_run/run.sh` takes its folders from
-variables, with no session paths. Until then PLAN.md says "pending".
+**B3. The dry run was described as done when its record was not.** Fixed. The dry run was run
+again in full at the launch commit (9febcadb, a clean checkout, after every code fix above but
+the stop lines' printing): bench, leave-one-out and gate each exit 0 and are read, the gate
+through a SIGTERM and a restart. Its readings were done again at 8bc5dbf3 and are identical.
+The leaf check is done: the leaf job and `search leaf --work` give the same tables sha256 for
+the leaf and the pfleaf. `dry_run/README.md` records each with its figures, `dry_run/run.log`
+is the run's log, and `dry_run/run.sh` takes its folders from variables, with no session
+paths.
 
 ## Should fix
 

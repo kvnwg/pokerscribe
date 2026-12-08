@@ -14,10 +14,10 @@ and listed in "Switches and placeholders".
   gate with its repeat and the reported rows. The searcher is a switch, S or S_pf, and
   **[B]** option B's result picks it.
 - **The pipeline is ready at $0.** `tools/s1b_launch/` (make_config, job, read) runs under
-  `tools/cloud`'s trainer contract. It has 64 tests on stand-in tools and a dry run of every
-  step on the real engine in a container (`dry_run/README.md`). The steps that still need the
-  rented machine's image are listed under "The pipeline", with a proposed image dry run, D0
-  (about $2.30).
+  `tools/cloud`'s trainer contract. It has 78 tests on stand-in tools (at 8bc5dbf3) and a dry
+  run of every step on the real engine in a container, at the launch commit
+  (`dry_run/README.md`). The steps that still need the rented machine's image are listed under
+  "The pipeline", with a proposed image dry run, D0 (about $2.30).
 - **It does not fit the money.** At the central rate the cheapest form is about **$184**
   (bench $2.77, pilot-sized leave-one-out $33.88, paired exploiters $147.54). The run as
   registered is about **$2,760**, and about **$78 or less** is left. 89% of the gate's CPU is
@@ -392,15 +392,18 @@ and the answers go in `REVIEW.md` here, before any launch.
   kept copies match this job's `--kept` route as merged: `r0s-kept-<Mark 3>.leaf` and
   `.pfleaf`, both kept by its judged config, and records with `state`, `deals`, `seed`,
   `bytes` and `kept` (`name`, `sha256`, `bytes`), the file sha256 of the same file.
-- **Tests**: `tools/s1b_launch/tests`, 64 (counting each parametrized case), on stand-in tools
-  (`fake_tools.py`). They cover the configs at full scale, malformed configs, every phase end to
-  end with the reading, the leaf refused or reused (and its tables sha256), failures, SIGTERM in
-  the leaf and in the pool, the memory budget and the kept copy.
+- **Tests**: `tools/s1b_launch/tests`, 78 at 8bc5dbf3 (counting each parametrized case), on
+  stand-in tools (`fake_tools.py`). They cover the configs at full scale, malformed configs,
+  every phase end to end with the reading, the leaf refused or reused (and its tables sha256),
+  failures and fail-fast, SIGTERM in the leaf and in the pool, the memory budget, the kept copy,
+  the bench's stops, the leave-one-out rule, the paired sides' deals and the per-row prices.
 
 **Dry runs done at $0** (`dry_run/README.md`): every phase on the real engine, with lab_n and k10
 in Mark 3's place at `--tiny` sizes, S_pf (every component). The bench builds both leaf tables
 with the leaf job, then the leave-one-out runs on a new folder with the bench's parts, and the
-gate is stopped by SIGTERM mid-pool and started again. Each is read.
+gate is stopped by SIGTERM mid-pool and started again. Each is read. The run of record is at
+the launch commit, 9febcadb, on a clean checkout, after the review's fixes; the leaf job and
+r0_search's `search leaf --work` give the same tables sha256 for both files.
 
 **Still needing the rented machine's image** (D0 covers each):
 1. `tools/cloud`'s bootstrap with this module (TRAINER_PYTHON_MODULE) on aarch64, and the
