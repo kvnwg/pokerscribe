@@ -1,0 +1,357 @@
+# S1b's full run on search: the launch plan (draft, 8 Dec 2026)
+
+A worker for Manager Fred. **$0: nothing here is launched, rented or paid.** Option 1 of the
+S1b.0 decision note (the full S1b run) is on hold by Kevin's decision of 7 Dec
+(`../b_lab/pf/NEXT.md`). This plan and its pipeline exist so that, if he says go, the run can
+start the same day. bb/100 throughout, ± one standard error. Placeholders are in **[brackets]**
+and listed in "Switches and placeholders".
+
+## In short
+
+- **What runs.** Candidate (b) at full scale, as ROADMAP 4.3's (b) row has it: the searcher on
+  R0-P (Mark 3 with the never-all-in and near-all-in read), with no new blueprint. It runs in
+  three launches on one rented machine type: **A** the bench, **B** the leave-one-out, **C** the
+  gate with its repeat and the reported rows. The searcher is a switch, S or S_pf, and
+  **[B]** option B's result picks it.
+- **The pipeline is ready at $0.** `tools/s1b_launch/` (make_config, job, read) runs under
+  `tools/cloud`'s trainer contract. It has 57 tests on stand-in tools and a dry run of every
+  step on the real engine in a container (`dry_run/README.md`). The steps that still need the
+  rented machine's image are listed under "The pipeline", with a proposed image dry run, D0
+  (about $2.30).
+- **It does not fit the money.** At the central rate the cheapest form is about **$184**
+  (bench $2.77, pilot-sized leave-one-out $33.88, paired exploiters $147.54). The run as
+  registered is about **$2,760**, and about **$78 or less** is left. 89% of the gate's CPU is
+  the three exploiters reading the searcher. ROADMAP 4.3's (b) estimate ($20 to $65 at
+  10 bb/100) left the exploiters out. Kevin's options are in "The money".
+- **Scope, said once.** The decision note's option 1 quotes $67 to $89, which are ROADMAP 4.3's
+  (a) and (c) training rows. This plan trains nothing: no candidate that trains ((a), (c), (d))
+  cleared the bar. If Kevin meant a new blueprint with search on top, that is a different run
+  with its own calibration, and this plan covers only its search half. Raised with the manager
+  on 8 Dec.
+
+## Switches and placeholders
+
+| Switch or placeholder | What it sets | Decided by | Default in `make_config` |
+| --- | --- | --- | --- |
+| **[B]** `--searcher S\|S_pf` | C: the lab's S, or S_pf (S with the two-player preflop search) | option B's result ($16, cap $20, on hold) | none: it must be given |
+| **[EDGE]** `--edge 5\|10` | the strength conditions' size, bb/100 | Kevin, ROADMAP question 29 | none: it must be given for the gate |
+| **[PAIRED]** `--exploiters unpaired\|paired` | the exploiters as registered (47,000; 43,000; 43,000 deals a side), or sized from the bench's paired sd | Kevin (the registered sizing changes) | unpaired |
+| **[LOO]** `--loo-hands`, `--loo-deals`, `--loo-arena` | the leave-one-out's sizes | Kevin (registered sizes unaffordable, safeguard 1, row f) | 10,800 hands a table, 12,000 deals, no arena |
+| **[REG]** `--regression-hands` | C against R0 at every table | Kevin (registered 100,000 a table, safeguard 1, row g) | 6,000 |
+| **[R0S]** | r0_search (PR #224): its pilot measures search on R0-P against B0 at full scale; its judged run keeps Mark 3's leaf tables (`--kept`) | r0_search's runs | build the leaf in the bench if not kept |
+| **[BENCH]** | the measured CPU seconds a unit, private memory peaks and paired sds, replacing the lab's | launch A | the lab's rates times `--factor` (central 2, slow 5) |
+| **[SPEND]** | money left of the $100 | `MANAGER.md`, "Spend" | about $78 (below) |
+| **[CAP]** | each launch's `BUDGET_USD` | Kevin, launch by launch | none |
+
+Anything that depends on option B or on r0_search's direct measurement is a placeholder above
+and nowhere fixed below.
+
+## The agents
+
+`make_config.agents()`. Every searcher plays on Mark 3 (`strategy-1024000000.bps`, 5,881,958,696
+bytes, sha256 `0b20bc0b...75817445`) with its k200 tables and Mark 3's leaf tables
+(`<Mark 3>.leaf`, 16M deals, seed 1,301,576, 16 lanes: r0_search's build, so C is bit for bit
+the searcher r0_search measures).
+
+| Name | Agent | Role |
+| --- | --- | --- |
+| C | S or S_pf: read never-all-in+near-all-in, two-player iterations 400/300/1000 (min 32), multiway average with 6976/33984/4096 (min 4096), `mcache=32`, `map=1`; S_pf adds `preflop=two` with `<Mark 3>.pfleaf` (20,000 deals, seed 1,301,577, 7 lanes) | the candidate |
+| CN, CM, CP | C without the read rules (N with near-all-in, together), without the multiway search, without the preflop search (S_pf only) | the leave-one-out's C-x |
+| R0 / R0L | Mark 3 with never-all-in (the anchor Kevin chose, 3 Dec) | exploiter anchor; C against R0 at every table |
+| R / RL / RT | R0-P: Mark 3 with never-all-in+near-all-in | beside the anchor; the bench's T |
+| M3T | Mark 3 as a table-match field | the equilibrium board |
+| B0 | the frozen baseline, `tools/b0_arena.py` and the tables' `compare.py` | the strength gate |
+
+`mcache=32` bounds the multiway cache's rounds; the engine test checks the same play bit for bit
+(commit 908e2992). `--without n,m,p` takes components out of the gate's C after a DROP.
+
+## The three launches
+
+All three run on c4a-highmem-64 Spot (64 vCPUs, 512 GB, aarch64), with a 320 GB disk and
+`tools/cloud`'s build mode. That means `search` is built from the launch commit's `engine/`, and
+the module is `tools.s1b_launch.job`. Every shard is one thread, at most 62 at once, and a shard
+starts only while the memory budget holds it (the job's step 6). Mark 3 comes from the
+`six-lean-1` run (REUSE_ARTIFACTS). The leaf tables come from r0_search's kept copy
+(`r0s-kept-*`, **[R0S]**) or are built in A, and their parts are uploaded so that B and C
+rebuild the file without solving anything.
+
+### A. The bench (`--phase bench`)
+
+Every kind of shard the later launches run, a few each, on the bench's own seeds (`s1b-launch-
+bench`, 1,302,841 to 1,302,880): the training tables C against R (7 × 120 hands) and C against
+B0 (7 × 120); the arena among five B0 (4 × 30 deals); among five Mark 3 (4 × 30); fcpa6 and
+wide-T on C and on R0 (8 × 15 deals each, paired by deal); latency (30 decisions); and the
+leave-one-out's pilot, C against each C-x at the training tables (paired by hand) and wide-T on
+each C-x (paired with C's deals). Outputs: the CPU seconds a unit by kind, the private memory
+peaks, the paired sds for [PAIRED] and [LOO], and the leaf tables' sha256 that B and C must
+reproduce. **The bench's figures decide nothing about C**: they size and cost B and C, and feed
+the stops below.
+
+### B. The leave-one-out (`--phase loo --bench DIR`)
+
+AMENDMENT.md section 3, step 2, before the gate, run and repeat (`s1b-leave-one-out`, run 1 from
+1,302,401, run 2 from 1,302,451). For each component x in N, M and P (P with S_pf only): C
+against C-x at the seven training tables (paired by hand) and LBR6-wide-T on C-x (paired by deal
+with C's). The arena among five C-x only with `--loo-arena` ([LOO]).
+
+### C. The gate (`--phase gate --edge 5|10 --bench DIR [--without ...]`)
+
+The gates table's S1b rows with the amendments, run (`g-`) and repeat (`r-`) on their own seeds:
+
+| Condition | Opponents | Size at edge 10 (at 5) | Seeds |
+| --- | --- | --- | --- |
+| Arena | C at one seat among five B0 | 10,700 deals (42,900) | 1,302,001; repeat 1,302,051 |
+| Held-out tables | C against B0 at heldout, regulars, switchers, wildcards, pooled | 49,300 hands (197,000) | 1,302,011 + place; 1,302,061 + place |
+| Equilibrium | C at one seat among five Mark 3 | 14,500 deals (58,000) | 1,302,101; 1,302,151 |
+| Exploiters | fcpa6 (Te 10), wide-T and wide-H (Te 20) on C, on R0 (the anchor) and on R beside it, paired by deal | 47,000 / 43,000 / 43,000 deals a side unpaired; [PAIRED] | 1,302,201 + 0/1/2; 1,302,251 + 0/1/2 |
+| Reported: C against R0 | all 11 tables | [REG] hands a table | 1,302,701 + place; 1,302,751 + place |
+| Reported: rake K1 | C among five B0, rake 5% capped at 3 bb, no flop no drop | 10,700 deals | 1,302,501 |
+| Reported: decision speed | the latency harness, fallback RL | 300 decisions | 1,302,502 |
+
+All seeds are in `docs/research/seeds.json` (`roadmap-s1b-*`, `s1b-leave-one-out`,
+`s1b-regression`, `s1b-launch-bench`).
+
+## The reading, fixed before any data
+
+`python -m tools.s1b_launch.read --config F --results DIR --out R.json`, once a launch is done.
+Nothing is read early and nothing is read twice.
+- **Bench**: rates and peaks by kind; the paired sds (`exploiters`, and `loo_sd` per component:
+  tables bb/100, SE and sd a hand; wide-T bb/100, SE and sd a deal); the figures beside them,
+  for the stops only.
+- **Leave-one-out**: each component's figures, C minus C-x, at the tables (pooled) and on wide-T
+  (C's exploitability minus C-x's, negated so that positive favours C), in each run. **KEEP** if
+  every figure is above 0 (ROADMAP 2.9: the combination beats the version without it, point
+  estimates, both runs); **DROP** if none is; **REFER** to Kevin otherwise. A DROP takes the
+  component out of the gate's C (`--without`). Per-table regressions as below.
+- **Gate**: the arena, the held-out tables pooled and the equilibrium board each pass at z ≥ 2.5;
+  each exploiter passes when Δe + 1.96 SE < Te, where Δe is what the exploiter wins against C
+  minus against R0, with SE unpaired as registered and paired beside it, and R's figure beside
+  R0's. **PASS only if every condition passes in both runs.** Every condition is read once at
+  its fixed size: no looks are registered here (the 3 Dec group-sequential reading is optional,
+  and adding looks to the strength conditions is a change for Kevin; the exploiters are read
+  once by rule).
+- **Per-table regressions** (AMENDMENT.md section 5): in every leave-one-out and in C against
+  R0, a table triggers when x_t - 1.96 SE_t < -2 in either run. The two runs are then pooled,
+  which rules the trigger out, confirms it or leaves it unresolved. Each trigger opens
+  `runs/s1b/investigations/<comparison>-<table>.md`. A confirmed one, or an unresolved one with
+  the pooled mean under -2, goes to Kevin before any promotion.
+- **Promotion**: a PASS makes C the S1b agent against B0 (CLAUDE.md: 2.5 SE, repeated, exploiter
+  condition). The decision speed is reported, never a gate.
+
+## Stops before the next launch
+
+Any of these stops the sequence and goes to the manager, then Kevin:
+1. an illegal action, a crash pattern, or a shard failing twice (the job records it and exits 2);
+2. fallbacks over 1% of the searcher's decisions (the bench's latency and search6 counts);
+3. at the bench: C against B0 pooled over the training tables at z < -2, or a table under -2.5
+   SE, or a table where C trails R by more than 3 SE: a systematic problem (safeguard 2);
+4. fewer than 32 wide-T or fcpa6 shards fitting in memory at once (the projection assumed 62);
+5. the next launch's projection, from the bench's measured rates, over its cap;
+6. after B: any REFER (Kevin decides), and any DROP (the gate's C changes with `--without`, and
+   the plan's projection is redone).
+
+## The money
+
+**The cost model**: the lab's cloud CPU seconds a unit (`b_lab/cloud/CLOUD.md`: a hand at the
+tables 2.46, a deal in the arena 6.56, LBR6 against S 32 a deal, a blueprint side 0.2) times a
+full-scale factor. That factor is Mark 3's file and k200 tables against the lab's: **central 2,
+slow 5** until A measures it. On top: 62 slots at 0.85 packing, concurrency by memory (compare
+32, the rest 62), 0.75 h of overhead, and $2.342 an hour (Spot $2.2508 plus IP and disk). The
+leaf, if built, is 4.5 h at 1.4 µs a node-deal (6.9 h at 2.2).
+
+| Launch, with its switches | Central | Slow | Machine hours (central) |
+| --- | ---: | ---: | ---: |
+| A, the kept leaf, S (S_pf) | $2.77 ($3.07) | $4.30 ($5.03) | 1.2 (1.3) |
+| A, the leaf built here, S (S_pf) | $13.25 ($13.54) | $14.77 ($15.50) | 5.7 (5.8) |
+| A, the leaf built at 2.2 µs | $19.23 | $20.76 | 8.2 |
+| B, pilot-sized (2,400 hands, 3,000 deals), S | $33.88 | $78.86 | 14.5 |
+| B, `make_config`'s defaults (10,800; 12,000), S (S_pf) | $129.87 ($184.43) | $322.03 ($458.44) | 55.5 (78.8) |
+| B, as AMENDMENT.md section 7 registered (300,000 hands; 60,000 deals), S | $2,264.96 | $5,656.42 | 967 |
+| C, edge 10, paired, [REG] 6,000 | $147.54 | $362.30 | 63.0 |
+| C, edge 10, unpaired (registered), [REG] 6,000, S or S_pf | $252.52 | $624.32 | 108 |
+| C, edge 10, paired, [REG] 100,000 (registered) | $390.79 | $971.19 | 167 |
+| C, edge 10, unpaired, [REG] 100,000 (both as registered) | $495.77 | $1,233.21 | 212 |
+| C, edge 5, paired | $206.61 | $510.51 | 88.2 |
+| C, edge 5, unpaired | $311.59 | $772.53 | 133 |
+
+The paired figures use the lab's paired sd (wide-T 783 a deal) for every exploiter; [BENCH]
+replaces them. **Combinations**, central (slow):
+- the cheapest: A kept, B pilot-sized, C edge 10 paired: **$184 ($445)**;
+- `make_config`'s defaults: A kept, B 10,800/12,000, C edge 10 unpaired: $385 ($951);
+- as registered: A kept, B as section 7, C edge 10 unpaired with [REG] 100,000: about $2,760
+  ($6,890).
+
+**Where the money goes.** At edge 10, unpaired, the six exploiter conditions on C are 4,731 of
+the gate's 5,327 CPU-hours: about 18 CPU-hours for each 1,000 deals of LBR6 against the searcher.
+The strength conditions are 330 CPU-hours (about $20). ROADMAP 4.3's (b) row priced the strength
+conditions only. AMENDMENT.md section 7 priced its sizes at blueprint rates (a hand that differs
+at 0.46 s), and a searcher plays every hand at its own cost.
+
+**[SPEND].** `MANAGER.md`'s Spend line ($2.20) is stale. experiments.md records $8.08 by 4 Dec
+(the menu-error job) and (b)'s cloud runs at about $13.64 (5 and 6 Dec). That is about $21.70
+spent and **about $78 left**, before r0_search's pilot (cap $4.80) and judged run (about $12
+central). Bucket storage is extra (about $2.65 a month, plus about $2.40 for the 119 GB of kept
+tables).
+
+**Options for Kevin** (each changes something he approved, so each is his; my recommendation
+last):
+1. **Paired exploiter sizing**: the same Te and the same false-fail rate if the bench's paired
+   sd holds, about half the C sides. Saves about $105 at edge 10.
+2. **Pilot-sized leave-one-out**: point-estimate KEEP or DROP at 2,400 hands a table and 3,000
+   deals, with more REFERs. Saves about $96 against the defaults, and about $2,230 against
+   section 7.
+3. **The kept leaf** from r0_search's judged run: saves about $10.50 (A drops to 1.2 hours).
+4. **Edge 10** rather than 5: at 10, a real +5 passes about one time in five (ROADMAP,
+   section 11).
+5. **His registered values, listed only**: Te (10, 20, 20), the exploiter repeat, the exploiter
+   set (fcpa6, wide-T, wide-H). The model scales with Te⁻².
+6. **More money** for this run (the $1,000 envelope is planning, not authorization).
+7. **Recommendation, engineering, $0**: profile where `search lbr6` spends its time against the
+   searcher before any gate money. Every LBR6 query in a two-player pot is a solve. If the
+   solves can be shared across the hands of the exploiter's range, or cached by public state,
+   the dominant term falls by the speed-up, and nothing in the gate changes. A $0 task for a
+   session at xhigh, not part of this plan.
+
+**Proposed caps** (Kevin's, launch by launch, never raised by a session): for B and C, the
+launch's central estimate from the bench's measured rates, times 1.25, rounded up to the dollar.
+A has no measured rate yet, so its cap covers its slow estimate: **$5** with the kept leaf (2.1
+hours at $2.34) and **$21** if A builds the leaf.
+
+**The small-run rule.** A with the kept leaf ($2.77 to $5.03, 1.2 to 2.1 hours) is at the
+rule's numbers (S_pf's slow figure is just over $5). A is part of this run, so I don't count it as a small run: never subdivide to qualify.
+The manager or Kevin may judge it a separate costing measurement, as r0_search's pilot was. It
+would turn the factor 2 to 5 range into a measurement, which is what option 7 and the choice
+between options 1 to 6 need.
+
+## Safeguard 1: the trade-offs
+
+Each choice that saves money, time or memory at a possible cost to play. **Over the line** means
+over 2 bb/100 against some group, or a cost no gate would detect, or an unknown cost: it goes to
+Kevin before adoption.
+
+| | Choice | Saves | Estimated cost to play, bb/100 | How measured | Status |
+| --- | --- | --- | --- | --- | --- |
+| a | S's iteration counts as the lab's (400/300/1000; multiway 6976/33984/4096), calibrated by time on the lab file | search time a decision | **unknown**: at k200 a solve may need more iterations to the same precision | not measured: the solves' exploitability at the end of their budget isn't reported (r0_search's PLAN.md, trade-off a, the same) | **over the line: Kevin** |
+| b | Leaf tables at 16M deals (r0_search's build) | about 4.5 h of building | unknown, small: Modicum-style leaf values are sampled; r0_search measures the searcher built on them | r0_search's judged run against B0 | as r0_search's (it goes to Kevin there) |
+| c | S_pf's preflop settings (two-player pots only, the pfleaf at 20,000 deals, 7 lanes), heads-up defaults not tuned for six players | tuning work | **unknown** (three settings; the decision note's "four of S_pf's choices") | option A's lab reading only | **over the line: Kevin, with [B]** |
+| d | `mcache=32` | memory (a shard's multiway cache) | 0: the same play bit for bit | the engine test; the dry run's done files | listed |
+| e | Memory admission (shards wait for room) | the machine's memory | 0: the same commands, fewer at once | the bench's peaks; the job's records | listed |
+| f | Leave-one-out at 10,800 hands a table and 12,000 deals (or pilot-sized), not section 7's 300,000 and 60,000 | $2,000 or more | none to play directly; a component kept or dropped wrongly, with more REFERs. At 10,800 hands SE_t is about 6 at sd 665, against section 7's 0.77 | the figures' SEs; REFER covers the ambiguous | **over the line: Kevin** |
+| g | C against R0 at 6,000 hands a table, not 100,000 | about $243 | none to play; SE_t about 8.6 against about 2, so nearly every table triggers on noise and stays unresolved | the investigations' outcomes | **over the line: Kevin** |
+| h | The leave-one-out without the arena among five C-x (ROADMAP 2.9's row has the arena) | five searchers a table: unpriced, large | unknown: a component that helps at the tables but hurts in a searcher field is missed | `--loo-arena N` puts it back | **over the line: Kevin** |
+| i | The two-player search is not left out alone (C without all search is R0-P, which the gate reports as C against R0) | one C-x | none: reported | C against R0 | listed |
+| j | Paired exploiter sizing ([PAIRED]) | about $105 | none if the paired sd holds; a power loss if the bench's sd (8 × 15 deals) understates it | the gate's own paired SE, reported | **Kevin**: it changes a registered size |
+| k | Edge 10 instead of 5 ([EDGE]) | about $59 | none to play; a real +5 passes about one time in five | the gate's SEs | Kevin's question 29 |
+| l | No fresh development tables (ROADMAP's reported row; F1's bots, new parameters) | building them | none to the gate (reported only); a loss outside the held-out families goes unseen | not built | listed for Kevin |
+| m | Latency on 300 decisions, reported | time | 0 (speed is never a gate) | the harness | listed |
+| n | fcpa6 against the searcher priced at wide-T's rate (never measured) | nothing; a cost risk | 0 | the bench | listed |
+| o | Spot machines (preemption restarts shards from their start) | about 70% of the price | 0 | the job's records | listed |
+
+## Safeguard 2: the free check
+
+Before any paid run that certifies an agent, a small version at $0 against every kind of
+opponent the gate uses. The tuning tables only, never the held-out ones.
+
+| Opponent kind in the gate | Measured at $0 | Result |
+| --- | --- | --- |
+| Training tables (bots, off the menu) | (b) on lab_n against the lab R0, #218 | +13.44 ± 2.14, every table gains |
+| LBR6-wide-T (bets off the menu) | (b), #218; S_pf, option A | -170.37 ± 7.15; S_pf a further -85 ± 7 |
+| B0 at the training tables | not at lab scale | **[R0S]** r0_search's pilot and judged run measure C on R0-P against B0 at full scale |
+| The arena among five B0; among five Mark 3; fcpa6; wide-H | not yet | the free check below |
+
+**The free check to run** (about 5 container-hours at $0, before A): launch A's own config on a
+lab file in a container, `make_config --phase bench --tiny --tiny-units ...` on lab_n with k10
+(the dry run's layout, `dry_run/README.md`). Training tables 1,000 hands each against B0, the
+arena among five B0 and among five lab_n at 1,000 deals each, fcpa6 and wide-H at 500 deals on S
+and on the lab R0. That last one needs one `search lbr6 --settings wide-h` beside the bench, and
+it is the first wide-H reading against any agent but its grid test. This is sized to show a
+systematic problem (an illegal action, fallbacks, a clear loss, an exploiter winning far more
+against S than against R0), not the gate's edge. The retrained lab_n here (`33513e35...`) is not
+the registered one (`f9d4ea25...`: four threads aren't repeatable to the bit), so its figures
+sit beside (b)'s and are never pooled with them. If it loses clearly or shows a systematic
+problem, everything stops and goes to the manager.
+
+## Safeguard 3: coverage
+
+| Condition | Opponents it meets | Their bet sizes against C's menu |
+| --- | --- | --- |
+| Arena (gate, rake) | five B0 | B0's own sizes, off the menu: N's reading is exercised |
+| Held-out tables (gate) | four families of bots, never tuned on | off the menu |
+| Equilibrium | five Mark 3 | on the menu (`six-lean`, C's own) |
+| fcpa6 | LBR6 with fold, call, pot, all-in | partly off |
+| wide-T, wide-H | LBR6 with the wide grids | off the menu, by design |
+| C against R0 (reported), leave-one-out tables | the training and held-out bots | off |
+
+The first conditions to report (A's) already meet B0, the training bots and two exploiters, so
+the candidate meets play off its own menu before any gate money.
+
+## Safeguard 4: the independent review
+
+This plan leads to more than $10, so a fresh session gets only this plan and the code
+(`tools/s1b_launch/`, its tests, `dry_run/README.md`) and looks for quality risks. Its findings
+and the answers go in `REVIEW.md` here, before any launch.
+
+## The pipeline
+
+- **`tools/s1b_launch/make_config.py`** writes one launch's config. It holds the commit's engine
+  and Python digests, the agents, the conditions with their shards and seeds, the leaf's
+  sha256 (from A, or the kept copy), the memory by kind and the projection. It needs only the
+  standard library, so it runs on Kevin's Mac.
+- **`tools/s1b_launch/job.py`** is the trainer: it checks the sources, the bindings, the leaf
+  tables (built by the search crate's leaf job, taken from A's parts, or linked from r0_search's
+  kept copy) and the pfleaf, then runs the pool of shards with memory admission, one retry, a
+  fail-fast record and a SIGTERM stop that resumes. The steps are in its docstring.
+- **`tools/s1b_launch/read.py`** is the reading above.
+- **Reused**: `tools/cloud` (machine, bundle, build mode, REUSE_ARTIFACTS, continuous upload,
+  recover) and `tools/s1b_b` (the source digests, the bindings build, the shard helpers). Both
+  were validated by (b)'s four cloud runs.
+- **Tests**: `tools/s1b_launch/tests`, 57, on stand-in tools (`fake_tools.py`). They cover the
+  configs at full scale, malformed configs, every phase end to end with the reading, the leaf
+  refused or reused, failures, SIGTERM in the leaf and in the pool, the memory budget and the
+  kept copy.
+
+**Dry runs done at $0** (`dry_run/README.md`): every phase on the real engine, with lab_n and k10
+in Mark 3's place at `--tiny` sizes, S_pf (every component). The bench builds both leaf tables
+with the leaf job, then the leave-one-out runs on a new folder with the bench's parts, and the
+gate is stopped by SIGTERM mid-pool and started again. Each is read.
+
+**Still needing the rented machine's image** (D0 covers each):
+1. `tools/cloud`'s bootstrap with this module (TRAINER_PYTHON_MODULE) on aarch64, and the
+   bindings built there;
+2. REUSE_ARTIFACTS of Mark 3 (5.9 GB) and its sha256 on the machine;
+3. the leaf tables by A's route: r0_search's kept copies (119 GB) reused, linked and checked
+   (about 2 minutes), or, without them, the leaf job at k200 (its resume is tested here; the
+   upload of its parts is tools/cloud's ordinary artifact upload, which Phase 7's leaf parts
+   used);
+4. the memory budget on the machine's real MemTotal, with the real mapped files;
+5. every shard kind at k200 on Mark 3: `compare.py`, `b0_arena.py`, `table-match`, `lbr6` and
+   `table-latency`.
+
+**D0, proposed**: one machine, the real image, Mark 3 and k200, `--tiny` sizes with the full
+run's memory budget (`--full-memory`), every kind of shard, and A's route to the leaf tables:
+the kept copies, or 2,000-deal tables built there (a full-size 118 GB file: its sampling is
+small, its size isn't) whose parts are never uploaded.
+About 1 hour, about $2.30, cap $3. It is a pipeline check that decides nothing. Dry runs are
+mandatory for a new pipeline (the small-run rule); whether D0 fits that rule is the manager's
+call. Its commands are in `LAUNCH.md`.
+
+## Not built, or not applicable
+
+- **Fresh development tables**: not built (row l). Reported only, and the gate doesn't need them.
+- **BR6**: applies to changes in how a strategy is stored. C changes no storage, and BR6 can't
+  read a searcher.
+- **ABR6**: not built (S0-later), so not in the exploiter set (ROADMAP trade-off T22, which
+  went to Kevin: S1b's gate doesn't wait for it).
+- **AIVAT**: not for searchers (CLAUDE.md). Every figure here is plain duplicate.
+- **P (purification)**: off by Kevin's decision (AMENDMENT_P_OFF.md). The amendment's P rows
+  don't apply.
+
+## For Kevin, each once
+
+1. The scope: (b) at full scale with no training (above).
+2. [B]: S or S_pf, after option B.
+3. [EDGE]: 5 or 10.
+4. [PAIRED], [LOO], [REG]: the sizes, against the registered ones (rows f, g, j).
+5. The trade-offs over the line: a, c, f, g, h.
+6. The money: the cheapest form is about $184 central against about $78 left (options 1 to 7).
+7. The caps, launch by launch, and whether A or D0 may run as separate small runs.

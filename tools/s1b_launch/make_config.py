@@ -491,6 +491,8 @@ def main(argv=None) -> int:
     p.add_argument("--without", default="", help="the gate: components the leave-one-out "
                    "dropped, left out of C (n, m, p; comma-separated)")
     p.add_argument("--tiny", action="store_true", help="the dry run's sizes")
+    p.add_argument("--full-memory", action="store_true",
+                   help="with --tiny: the full run's memory budget (D0 on the rented machine)")
     p.add_argument("--tiny-units", type=int, default=6)
     p.add_argument("--tiny-shards", type=int, default=2)
     p.add_argument("--leaf-deals", type=int, default=None, help="(dry run) the leaf's deals")
@@ -547,7 +549,7 @@ def main(argv=None) -> int:
     table_files = {n: sha256_of(os.path.join(src, n))
                    for n in ("flop.abs", "turn.abs", "river.abs")}
     # The mapped files: the leaf tables (117.8 GB), Mark 3 (5.9), the pfleaf (1.4), k200 (0.1).
-    mapped = 118.0 + (1.4 if pf else 0.0) + 6.0 if not a.tiny else 1.0
+    mapped = 118.0 + (1.4 if pf else 0.0) + 6.0 if (not a.tiny or a.full_memory) else 1.0
     plan.mapped = mapped
     plan.builds_leaf = not leaf.get("from")
     # The machine's toolchain (tools/cloud's bootstrap): <rust>/cargo/bin/cargo, <rust>/rustup.
@@ -578,9 +580,12 @@ def main(argv=None) -> int:
         "without": sorted(x for x in a.without.split(",") if x),
         "conditions": plan.conditions,
         "slots": a.slots,
+        # --tiny on a lab file: a small budget. --tiny with --full-memory (D0, on Mark 3 on
+        # the rented machine): the full run's, so that the budget is checked against the
+        # machine's real memory and Mark 3's real mapped files.
         "memory": {"process_gb": plan.gb, "spare_gb": a.spare_gb, "mapped_gb": mapped}
-        if not a.tiny else {"process_gb": {k: 0.5 for k in LAB_PEAK_GB}, "spare_gb": 1.0,
-                            "mapped_gb": mapped},
+        if not a.tiny or a.full_memory else {"process_gb": {k: 0.5 for k in LAB_PEAK_GB},
+                                             "spare_gb": 1.0, "mapped_gb": mapped},
         "env": {"RAYON_NUM_THREADS": "1", "MALLOC_ARENA_MAX": "2"},
     }
     cfg["run"] = J.shard_names(cfg)

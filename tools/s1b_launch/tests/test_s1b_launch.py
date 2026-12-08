@@ -524,6 +524,19 @@ def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
         assert set(v["regressions"]) == set(M.tables()[0])
 
 
+def test_d0s_tiny_config_keeps_the_full_memory_budget(setup):
+    """D0 (PLAN.md, "The pipeline"): tiny sizes on Mark 3, with the full run's memory."""
+    def written(*extra):      # the file as make_config wrote it (the fixture zeroes memory)
+        setup.config("bench", "S_pf", *extra)
+        with open(os.path.join(setup.tmp, "bench-S_pf.json")) as f:
+            return json.load(f)
+    tiny, d0 = written(), written("--full-memory")
+    assert tiny["memory"]["mapped_gb"] == 1.0 and tiny["memory"]["spare_gb"] == 1.0
+    assert d0["memory"]["mapped_gb"] == pytest.approx(125.4) and d0["memory"]["spare_gb"] == 52
+    assert d0["memory"]["process_gb"]["compare"] == pytest.approx(8.35 * 1.25, abs=0.01)
+    assert d0["run"] == tiny["run"]
+
+
 def test_an_incomplete_bench_is_not_read(setup):
     bench = setup.config("bench", "S")
     b = setup.folder("B")
