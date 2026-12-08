@@ -14,7 +14,7 @@ and listed in "Switches and placeholders".
   gate with its repeat and the reported rows. The searcher is a switch, S or S_pf, and
   **[B]** option B's result picks it.
 - **The pipeline is ready at $0.** `tools/s1b_launch/` (make_config, job, read) runs under
-  `tools/cloud`'s trainer contract. It has 57 tests on stand-in tools and a dry run of every
+  `tools/cloud`'s trainer contract. It has 64 tests on stand-in tools and a dry run of every
   step on the real engine in a container (`dry_run/README.md`). The steps that still need the
   rented machine's image are listed under "The pipeline", with a proposed image dry run, D0
   (about $2.30).
