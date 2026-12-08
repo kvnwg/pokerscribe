@@ -30,7 +30,7 @@ bb/100 throughout, ± one standard error. The letters continue PLAN.md's safegua
   paired sizing already in the plan (j, $105), a Neyman split of the unpaired sides (r, $86,
   with no correlation assumed), a control variate on top of j (s, $13 more), and A6 as the
   deciding figure (t, $69 unpaired, $29 on top of j). A6's condition, that the searcher's range
-  answers are its play, is now tested exactly (this PR); its statistical validation on a
+  answers are its play, is now tested exactly (PR #228, held); its statistical validation on a
   searcher is not done.
 - **Exact engineering**: keeping each player's current strategy between the solver's two
   passes would cut up to about 8% of C's CPU here, bit for bit (u, not attempted). Build flags
@@ -188,7 +188,8 @@ engineering session; v at D0, which runs anyway.
 A6 (`engine/crates/lbr6/src/a6.rs`) scores an LBR6 showdown against every hand the opponent
 could have held, weighted by its strategy's chance of each of its actions with that hand,
 which LBR6 reads through `action_prob_for_range`. It has no bias if those answers are the
-opponent's play. For a searcher that was argued, not tested. Three new tests,
+opponent's play. For a searcher that was argued, not tested. Three new tests (in PR #228, the
+engine part, held while r0_search's configs pin the engine),
 `what_lbr6_reads_of_it_is_what_it_plays_hand_by_hand` in `engine/crates/search/tests/six.rs`
 (S's pots of two and Mark 3's decisions), `six_multi.rs` (multiway rounds searched) and
 `six_preflop.rs` (S_pf), play hands out with bets of any size mixed in (LBR6's are off the

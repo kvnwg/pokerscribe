@@ -9001,7 +9001,7 @@ searcher) and any other $0 way to cut the gate's cost without weakening what it 
   - **Ruled out:** thinning the exploitability checks (it changes C), fewer sizes or exploiters,
     a sequential exploiter reading, and c4a-standard-64 (the shards don't fit).
 - **A6's condition, tested.** Three new tests (`engine/crates/search/tests/six.rs`,
-  `six_multi.rs`, `six_preflop.rs`) check S and S_pf in pots of two, multiway and before the
+  `six_multi.rs`, `six_preflop.rs`; moved to PR #228, the engine part, held) check S and S_pf in pots of two, multiway and before the
   flop, with bets of any size. At every decision, the searcher's range answers equal its play,
   hand by hand, to 1e-12. The largest gap is 1.1e-16, on Mark 3's own path.
 
