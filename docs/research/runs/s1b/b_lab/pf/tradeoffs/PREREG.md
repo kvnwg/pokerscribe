@@ -2,7 +2,8 @@
 
 8 Dec 2026, a worker for Manager Fred. $0, in cloud containers: nothing paid, nothing rented.
 bb/100 throughout, ± one standard error. **Fixed before anything below has run** (the pilot
-included); the commit that adds this file is pushed before the first command. Amendments, if
+included), and **amended once before any run (Amendment 1, at the end: lab_t in place of
+lab_n)**; the commit that adds this file is pushed before the first command. Amendments, if
 any, go at the end with their time, before the runs they change.
 
 ## Why
@@ -192,3 +193,41 @@ hours of one 4-core container**, about 6 hours on four. $0.
 3. Coverage: the seven training tables (their own sizes, off the menu: they trigger the preflop
    search) and LBR6-wide-T (sizes off the menu by design). The held-out tables are never played.
 4. Independent review: not needed ($0).
+
+## Amendment 1 (8 Dec 2026, before any run of this file's conditions): lab_t in place of lab_n
+
+Made at 19:35 UTC on the manager's instruction (18:31 UTC): lab_n's files are on the encrypted branch, and its key waits on
+Kevin; "check whether any of p1, p3, p5 can be bounded without lab_n (for example on a smaller
+lab blueprint you train here at $0); if so, start that". Made before the files step, the build
+check, the pilot or any judged shard: nothing registered above has run.
+
+**The file.** lab_n can't be rebuilt: two 4-thread trainings of one spec differ
+(`engine/crates/blueprint/README.md`, the dense layout's check against two index runs). So the
+measurement runs on **lab_t**, a sibling training of lab_n's own spec, here:
+`train_t.sh` (`../../../p_lab/spec.json`: six-lean, 100 big blinds, k10, the dense layout with the
+full average, no pruning, training seed 1, 4 threads; 64M iterations in stages at 16M, 32M and
+64M, as lab_n's), with this branch's `blueprint` binary (`454839cf...`). The k10 tables were
+rebuilt here (`abstraction-build build --out /root/abstraction/k10 --buckets 10`) and are the
+registered ones bit for bit (flop `222620ba...`, turn `3e4caf69...`, river `db7e6243...`, the
+sha256s `run_tr.py` checks). lab_t's sha256 is written here before the files step:
+**`e6e842e984b091d9b068f6ef92cfd7c1212d061c169f6cbd8a2c284ac1872ce2`** (320,796,945 bytes, lab_n's size; trained 18:50 to 19:33 UTC, 2,501 s of training, peak 3.41 GB; `train_t/`).
+
+**What changes.**
+- Every arm names `lab_t.bps` in lab_n's place (`PFT_FILE=lab_t.bps` for `run_tr.py` and
+  `read_tr.py`), with its leaf tables `lab_t.bps.pfleaf*`.
+- **C's leaf tables** are lab_t's own, built by 3(a)'s command on **1,301,595** (the block's
+  held seed; 1,301,558 is S_pf's file's and reserved). P3's, P1l's and P3r's on their registered
+  seeds (1,301,582 to 1,301,584). Their sha256s go into `files.json` before the pilot.
+- **The build check** runs as registered, on lab_t (main's binary and bindings against this
+  branch's, C and C′).
+- Seeds, sizes, the pilot, the reading: unchanged.
+
+**What it measures.** The trade-offs' costs for the preflop search on a training of S_pf's own
+spec, not on S_pf's file. Two trainings of the lab blueprint differ by about 1 bb/100 at the
+tables (E1b, #219); a trade-off is a difference between two settings on one file, so the
+file's own draw enters only through how the settings interact with it. The figures are labelled
+lab_t's throughout. If lab_n's key arrives, the registered run on lab_n is the manager's call
+(it would be a second training, never pooled with lab_t's).
+
+**Where.** lab_t exists only in this container, so every shard runs here (about 95
+core-hours, about 24 hours).

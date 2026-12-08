@@ -386,7 +386,7 @@
       "name": "s1b0-b-lab-n-pfsearch-tradeoffs",
       "milestone": "S1a",
       "seeds": [1301582, 1301595],
-      "use": "S1b.0: the lab measurement of S_pf's unknown-cost trade-offs p1, p3 and p5 on the preflop search of lab_n (pfsearch:, docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md). 1,301,582 builds the 80,000-deal preflop leaf tables, 1,301,583 the 16-lane ones, 1,301,584 another 20,000-deal draw; the pilot (never pooled) 1,301,585 the tables and 1,301,586 LBR6 (and the build check); LBR6-wide-T 1,301,587 for every arm; the tables 1,301,588 + the table's place in TUNING_TABLES for every arm; 1,301,595 held for a rerun. Read once.",
+      "use": "S1b.0: the lab measurement of S_pf's unknown-cost trade-offs p1, p3 and p5 on the preflop search of lab_n (pfsearch:, docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md). 1,301,582 builds the 80,000-deal preflop leaf tables, 1,301,583 the 16-lane ones, 1,301,584 another 20,000-deal draw; the pilot (never pooled) 1,301,585 the tables and 1,301,586 LBR6 (and the build check); LBR6-wide-T 1,301,587 for every arm; the tables 1,301,588 + the table's place in TUNING_TABLES for every arm; 1,301,595 held for a rerun. Amendment 1 (8 Dec 2026): the run is on lab_t, a sibling training of lab_n's spec, and 1,301,595 builds lab_t's own C leaf tables. Read once.",
       "registered_in": "docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md",
       "date": "2026-12-08"
     }
