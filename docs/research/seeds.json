@@ -328,7 +328,7 @@
       "name": "s1b-launch-bench",
       "milestone": "S1b",
       "seeds": [1302841, 1302880],
-      "use": "S1b's full run, the bench launch (docs/research/runs/s1b/launch/PLAN.md; tools/s1b_launch/make_config.py): every kind of shard the later launches run, a few each, for CPU seconds a deal or hand, private memory and the exploiters' paired sd; never pooled, never read as a result. Table i of TUNING_TABLES: C against R 1,302,841 + i, C against B0 1,302,851 + i; the arena among five B0 1,302,861; among five Mark 3 1,302,862; LBR6-fcpa6 against C and R0-P 1,302,863; LBR6-wide-T against C and R0-P 1,302,864; the decision-speed set 1,302,865. The leaf tables keep r0_search's seeds (1,301,576 and 1,301,577, roadmap-s1b0-comparisons). 1,302,848 to 850, 1,302,858 to 860 and 1,302,866 to 880 held for reruns.",
+      "use": "S1b's full run, the bench launch (docs/research/runs/s1b/launch/PLAN.md; tools/s1b_launch/make_config.py): every kind of shard the later launches run, a few each, for CPU seconds a deal or hand, private memory and the exploiters' paired sd; never pooled, never read as a result. Table i of TUNING_TABLES: C against R, and C against each C-x (the leave-one-out's pilot, the same decks), 1,302,841 + i; C against B0 1,302,851 + i; the arena among five B0 1,302,861; among five Mark 3 1,302,862; LBR6-fcpa6 against C and R0-P 1,302,863; LBR6-wide-T against C, R0-P and each C-x 1,302,864; the decision-speed set 1,302,865. The leaf tables keep r0_search's seeds (1,301,576 and 1,301,577, roadmap-s1b0-comparisons). 1,302,848 to 850, 1,302,858 to 860 and 1,302,866 to 880 held for reruns.",
       "registered_in": "docs/research/runs/s1b/launch/PLAN.md",
       "date": "2026-12-08"
     },

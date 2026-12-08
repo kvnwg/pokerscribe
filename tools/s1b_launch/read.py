@@ -142,6 +142,22 @@ def read_bench(results: str, cfg: dict) -> dict:
                 "deals": n, "sd_c": sd_c, "sd_r0": sd_r, "sd_paired": sd_d,
                 "deals_unpaired": math.ceil((math.hypot(sd_c, sd_r) * 3.753 / te) ** 2),
                 "deals_paired": math.ceil((sd_d * 3.753 / te) ** 2)}
+    # The leave-one-out's pilot: C against C-x a hand at the tables (pooled, replayed), and
+    # LBR6-wide-T on C-x minus on C a deal; the sds that size the leave-one-out.
+    out["loo_sd"] = {}
+    for cond in sorted(cfg["conditions"]):
+        if cond.startswith("bench-loo-") and cond.endswith("-t"):
+            x = cond.split("-")[2]
+            t = merged(results, cfg, cond)["all"]
+            e = merged(results, cfg, f"bench-loo-{x}-e", minus="bench-wt")
+            n = e["deals"]
+            out["loo_sd"][x] = {
+                "tables": {"hands": t["hands"], "bb100": t["replayed"]["bb100"],
+                           "se": t["replayed"]["se"],
+                           "sd_hand": t["replayed"]["se"] * math.sqrt(t["hands"])},
+                "wide_t": {"deals": n, "bb100": e["minus"]["all_in_equity"]["bb100"],
+                           "se": e["minus"]["all_in_equity"]["se"],
+                           "sd_deal": e["minus"]["all_in_equity"]["se"] * math.sqrt(n)}}
     out["leaf"] = summary.get("leaf")
     out["pfleaf"] = summary.get("pfleaf")
     return out

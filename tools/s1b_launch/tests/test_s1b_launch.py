@@ -63,7 +63,16 @@ def test_the_bench_is_every_kind_on_its_own_seeds(tmp_path, k200):
     J.check_config(cfg)
     c = cfg["conditions"]
     assert sorted(c) == sorted(["bench-t", "bench-b", "bench-a", "bench-eq", "bench-fcpa6",
-                                "bench-fcpa6-r0", "bench-wt", "bench-wt-r0", "bench-lat"])
+                                "bench-fcpa6-r0", "bench-wt", "bench-wt-r0", "bench-lat",
+                                "bench-loo-n-t", "bench-loo-n-e", "bench-loo-m-t",
+                                "bench-loo-m-e"])
+    # The leave-one-out's pilot on bench-t's decks and bench-wt's deals.
+    for x, other in (("n", "CN"), ("m", "CM")):
+        assert c[f"bench-loo-{x}-t"]["seeds"] == c["bench-t"]["seeds"]
+        assert c[f"bench-loo-{x}-t"]["base"] == other
+        e = c[f"bench-loo-{x}-e"]
+        assert (e["seed"], e["deals"], e["shards"], e["against"]) == \
+            (c["bench-wt"]["seed"], c["bench-wt"]["deals"], c["bench-wt"]["shards"], other)
     assert {c[k]["kind"] for k in c} == set(J.KINDS)
     # Not wide-H, not the held-out tables: held back for the gate.
     assert not any(v.get("settings") == "wide-h" for v in c.values())
@@ -442,6 +451,8 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
     e = rb["exploiter_sd"]["wide-t"]
     assert e["deals"] == 12 and e["sd_paired"] > 0 and e["deals_unpaired"] > 0
     assert rb["leaf"]["sha256"] == leaf["sha256"]
+    assert sorted(rb["loo_sd"]) == ["m", "n"]
+    assert rb["loo_sd"]["n"]["wide_t"]["deals"] == 12 and rb["loo_sd"]["n"]["tables"]["hands"] == 84
 
     # The gate: a new machine with the bench's parts builds no part, and gets the same tables.
     gate = setup.config("gate", "S", "--bench", b)
@@ -494,6 +505,7 @@ def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
     assert loo["pfleaf"]["sha256"] == pf["sha256"]
     r = setup.run(loo, "L")
     assert r.returncode == 0, r.stderr
+    assert sorted(R.read_bench(b, bench)["loo_sd"]) == ["m", "n", "p"]
     rl = R.read_loo(os.path.join(setup.tmp, "L"), loo)
     assert sorted(rl["components"]) == ["m", "n", "p"]
     for x, v in rl["components"].items():
@@ -526,10 +538,11 @@ def test_another_config_on_a_running_run_is_refused(setup):
 def test_a_shard_failing_once_is_rerun_and_twice_is_recorded(setup):
     bench = setup.config("bench")
     seed = M.SEEDS["bench"]
-    r = setup.run(bench, "B", FAKE_FAIL=f"compare:{seed}:6=1,b0arena:{seed + 20}:6=2")
+    r = setup.run(bench, "B", FAKE_FAIL=f"compare:{seed + 10}:6=1,b0arena:{seed + 20}:6=2")
     assert r.returncode == 2, r.stderr
     b = os.path.join(setup.tmp, "B")
-    assert J.read_json(b, "s1b-launch-bench-t-mixed-01.done.json")["attempt"] == 2
+    assert J.read_json(b, "s1b-launch-bench-b-mixed-01.done.json")["attempt"] == 2
+    assert J.read_json(b, "s1b-launch-bench-t-mixed-01.done.json")["attempt"] == 1
     assert J.read_json(b, "s1b-launch-bench-a-001.failed.json")["attempts"] == 2
     assert done_names(b) == sorted(n for n in bench["run"] if n != "bench-a-001")
     assert J.read_json(b, J.SUMMARY)["shards"]["failed"] == ["bench-a-001"]

@@ -85,7 +85,9 @@ LAB_PEAK_GB = {"compare": 8.35, "lbr6": 3.32, "table-match": 2.83, "b0arena": 2.
 MARGIN = 1.25
 BENCH_KINDS = {"bench-t": "compare", "bench-b": "compare", "bench-a": "b0arena",
                "bench-eq": "table-match", "bench-fcpa6": "lbr6", "bench-fcpa6-r0": "lbr6",
-               "bench-wt": "lbr6", "bench-wt-r0": "lbr6", "bench-lat": "latency"}
+               "bench-wt": "lbr6", "bench-wt-r0": "lbr6", "bench-lat": "latency",
+               **{f"bench-loo-{x}-t": "compare" for x in "nmp"},
+               **{f"bench-loo-{x}-e": "lbr6" for x in "nmp"}}
 # r0_search's judged run (its PLAN.md, "The judged run"): the kept copies' names in its run.
 KEPT = {"leaf": "s1b-r0s-{}.leaf", "pfleaf": "s1b-r0s-{}.pfleaf"}
 # Seeds (docs/research/seeds.json; PLAN.md, "Seeds").
@@ -296,6 +298,20 @@ class Plan:
                    seed=s + 23)
         self.fixed("bench-lat", "latency", 1, 30, self.rate("latency"), agent="C",
                    fallback="RL", seed=s + 24)
+        # The leave-one-out's pilot (ROADMAP 2.9: its sizes from the paired difference's sd): C
+        # against each C-x at the tables on bench-t's decks, and LBR6-wide-T on C-x on
+        # bench-wt's deals (paired by deal with C's).
+        for x, other in self.components():
+            self.fixed(f"bench-loo-{x}-t", "compare", 1, 120, 2 * r, agent="C", base=other,
+                       tables=tuning, seeds={t: s + i for i, t in enumerate(tuning)},
+                       per_table=tuning)
+            self.fixed(f"bench-loo-{x}-e", "lbr6", 8, 15, self.rate("lbr6"), against=other,
+                       settings="wide-t", seed=s + 23)
+
+    def components(self):
+        """The parts of C a leave-one-out leaves out: N (with near-all-in), the multiway search,
+        and with S_pf the preflop search."""
+        return [("n", "CN"), ("m", "CM")] + ([("p", "CP")] if self.a.searcher == "S_pf" else [])
 
     def loo(self, tuning: List[str]) -> None:
         """The leave-one-out before the gate (AMENDMENT.md section 3, step 2), run and repeat,
@@ -303,7 +319,7 @@ class Plan:
         by hand) and LBR6-wide-T on C-x (paired by deal with C's on one seed); the arena among
         five C-x only with ``--loo-arena`` (five searchers a table)."""
         a = self.a
-        parts = [("n", "CN"), ("m", "CM")] + ([("p", "CP")] if a.searcher == "S_pf" else [])
+        parts = self.components()
         two = 2 * self.rate("compare")
         for run, base in enumerate(SEEDS["loo"], start=1):
             self.add(f"loo{run}-c-e", "lbr6", a.loo_deals, self.rate("lbr6"), against="C",
