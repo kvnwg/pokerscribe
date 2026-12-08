@@ -6,13 +6,20 @@ Nothing here is to be run before that. Every command starts with `cd ~/pokerscri
 each one works on its own in a new Terminal window. The job's docstring
 (`tools/s1b_launch/job.py`) has every step it takes on the machine.
 
-| | A, the bench | B, the leave-one-out | C, the gate | D0, the image dry run |
-| --- | --- | --- | --- | --- |
-| Run (machine `ps-<run>`) | `s1b-launch-bench` | `s1b-launch-loo` | `s1b-launch-gate` | `s1b-launch-d0` |
-| Settings | `~/.config/pokerscribe/cloud-s1b-launch-bench.env` | `...-loo.env` | `...-gate.env` | `...-d0.env` |
-| Config (made on the Mac) | `~/s1b-launch/bench/bench.json` | `~/s1b-launch/loo/loo.json` | `~/s1b-launch/gate/gate.json` | `~/s1b-launch/d0/d0.json` |
-| Folder on the Mac | `~/s1b-launch/bench` | `~/s1b-launch/loo` | `~/s1b-launch/gate` | `~/s1b-launch/d0` |
-| Cap (`BUDGET_USD`) | Kevin's (PLAN.md proposes $5 with the kept leaf, $21 if built) | Kevin's, from A's projection | Kevin's, from A's projection | Kevin's (PLAN.md proposes $3) |
+| | A, the bench | B, the leave-one-out | C1, the gate's strength part | C2, the gate's exploiters | D0, the image dry run |
+| --- | --- | --- | --- | --- | --- |
+| Run (machine `ps-<run>`) | `s1b-launch-bench` | `s1b-launch-loo` | `s1b-launch-gate-s` | `s1b-launch-gate-e` | `s1b-launch-d0` |
+| Settings | `~/.config/pokerscribe/cloud-s1b-launch-bench.env` | `...-loo.env` | `...-gate-s.env` | `...-gate-e.env` | `...-d0.env` |
+| Config (made on the Mac) | `~/s1b-launch/bench/bench.json` | `~/s1b-launch/loo/loo.json` | `~/s1b-launch/gate-s/gate-s.json` | `~/s1b-launch/gate-e/gate-e.json` | `~/s1b-launch/d0/d0.json` |
+| Folder on the Mac | `~/s1b-launch/bench` | `~/s1b-launch/loo` | `~/s1b-launch/gate-s` | `~/s1b-launch/gate-e` | `~/s1b-launch/d0` |
+| Cap (`BUDGET_USD`) | Kevin's (PLAN.md proposes $5 with the kept leaf, $21 if built) | Kevin's, from A's projection | Kevin's, from A's projection | Kevin's, from A's projection, only after C1's reading says `NEXT` | Kevin's (PLAN.md proposes $3) |
+
+C is the gate in two launches (PLAN.md, row q): C1 runs the six strength readings and the
+reported rows; C2 runs the exploiter condition, and only if C1's reading says `verdict: NEXT`
+(every strength reading passes). On `verdict: FAIL` the gate has failed, whatever the exploiters
+would show, and C2 is never launched. Both configs are made and pre-registered together, before
+C1. Steps 3 to 9 show A's commands: for another launch, put its name from the table's second
+row after `s1b-launch-` (`loo`, `gate-s`, `gate-e`, `d0`) in place of `bench` throughout them.
 
 The machine is c4a-highmem-64 (64 vCPUs, 512 GB), Spot, 320 GB disk, for every launch.
 
@@ -74,12 +81,15 @@ cd ~/pokerscribe && S=S && CAP=0 && LOO_HANDS=10800 && LOO_DEALS=12000 && mkdir 
 For C, after B's reading, with Kevin's [EDGE] (5 or 10; there is no default, and none is shown
 here on purpose), [PAIRED] (`unpaired` as registered, or `paired` with `--paired-sd` from A's
 reading, `exploiters`) and [REG] (6,000 proposed, 100,000 registered). `WITHOUT` lists the
-components B dropped, comma-separated (empty if none):
+components B dropped, comma-separated (empty if none). One command makes both of C's configs,
+with the same switches, so that they are the one gate's two parts (`read.py` refuses two that
+aren't); each prints its own projection:
 ```
-cd ~/pokerscribe && S=S && CAP=0 && EDGE= && EXPLOITERS=unpaired && REG=6000 && WITHOUT= && test -n "$EDGE" && mkdir -p ~/s1b-launch/gate && python3 -m tools.s1b_launch.make_config --phase gate --searcher $S --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/gate/gate.json
+cd ~/pokerscribe && S=S && CAP1=0 && CAP2=0 && EDGE= && EXPLOITERS=unpaired && REG=6000 && WITHOUT= && test -n "$EDGE" && mkdir -p ~/s1b-launch/gate-s ~/s1b-launch/gate-e && for P in strength exploiters; do L=gate-${P:0:1}; CAP=$CAP1; [ $P = exploiters ] && CAP=$CAP2; python3 -m tools.s1b_launch.make_config --phase gate --part $P --searcher $S --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/$L/$L.json; echo "exit $?"; done
 ```
-`CAP=0` in these two is a placeholder that always stops: B's and C's caps come from A's
-measured projection, so Kevin sets them after A. With `paired`, add `--paired-sd
+`CAP=0`, `CAP1=0` and `CAP2=0` are placeholders that always stop: B's, C1's and C2's caps come
+from A's measured projection, so Kevin sets them after A (`--cap` only checks the projection;
+the config is the same whatever the cap). With `paired`, add `--paired-sd
 fcpa6=SD,wide-t=SD,wide-h=SD` from A's reading.
 Leave `--kept ...` out everywhere if A built the leaf (B and C then take A's parts). For D0 (PLAN.md, "The pipeline"), a `--tiny` config on
 Mark 3 with the full run's memory budget, taking the leaf tables by A's route: the kept copies,
@@ -95,7 +105,8 @@ cd ~/pokerscribe && CAP=3 && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_la
 
 Once per launch: copy the example, fill `PROJECT`, `BUCKET` and `SERVICE_ACCOUNT` from the
 calibration's settings with a script that never prints them, and set the launch's lines from
-`L` (the launch: `bench`, `loo`, `gate` or `d0`) and `K` (step 2; empty if A builds the leaf):
+`L` (the launch: `bench`, `loo`, `gate-s`, `gate-e` or `d0`) and `K` (step 2; empty if A builds
+the leaf):
 `RUN_NAME`, `TRAINER_CONFIG`, `REUSE_ARTIFACTS` (Mark 3, and the kept tables or A's parts),
 `ARTIFACTS_GB` (120 only for an A that builds the leaf and uploads its parts) and, for D0,
 `ARTIFACT_PATTERNS=s1b-launch-*` (a 2,000-deal leaf is a check: its parts are never uploaded).
@@ -111,7 +122,7 @@ for line in open(c):
         vals[k] = v
 mark3 = "six-lean-1:strategy-1024000000.bps"
 leaf = (f",{kept}:r0s-kept-*" if kept else
-        ",s1b-launch-bench:part-*.leafpart" if launch in ("loo", "gate") else "")
+        ",s1b-launch-bench:part-*.leafpart" if launch in ("loo", "gate-s", "gate-e") else "")
 vals.update(RUN_NAME=f"s1b-launch-{launch}",
             TRAINER_CONFIG=f"~/s1b-launch/{launch}/{launch}.json",
             REUSE_ARTIFACTS=mark3 + leaf,
@@ -232,22 +243,32 @@ cd ~/pokerscribe && python3 -m tools.s1b_launch.read --config ~/s1b-launch/bench
 `exit 0` means read; `exit 2` with "not read: ..." means a shard or the summary is missing, or a
 downloaded file isn't the one its shard kept (tell Kevin; nothing is read in part). For A, the
 command also prints one line a stop (`stop N: PASS: ...` or `stop N: STOP: ...`, with its figure
-and its bar; PLAN.md, "Stops") and `verdict: GO` or `verdict: STOP`. On STOP, nothing more is launched: tell Kevin. On GO,
-compare the reading's rates and private peaks with the projection, and run step 2's next
-`make_config` for B: its projection, from A's measured rates, is the figure Kevin caps B and C
-on. For B, each component's verdict (KEEP or DROP, ROADMAP 2.9 as written, with `mixed` when
-its figures disagree in sign) and every regression that triggered. For C, `verdict` (PASS or
-FAIL), each condition's figures in both runs, and `reported` (C against R0's regressions, the
-rake, the decision speed).
+and its bar; PLAN.md, "Stops") and `verdict: GO` or `verdict: STOP`. On STOP, nothing more is
+launched: tell Kevin. On GO, compare the reading's rates and private peaks with the projection,
+and run step 2's next `make_config` for B: its projection, from A's measured rates, is the
+figure Kevin caps B and C on. For B, each component's verdict (KEEP or DROP, ROADMAP 2.9 as
+written, with `mixed` when its figures disagree in sign) and every regression that triggered.
 
-**Before B and before C: the pre-registration.** Once the config is made and before its launch,
-the manager session writes the launch's entry in `docs/research/experiments.md` (PLAN.md,
-"Pre-registration") from the config and these lines, and merges it:
+For C1 (the command above with `gate-s` in place of `bench`): `verdict: FAIL` (a strength reading failed: the
+gate has failed, C2 is never launched; tell Kevin) or `verdict: NEXT (launch C2, the
+exploiters)`, then each strength condition's figures in both runs and `reported` (C against
+R0's regressions, the rake, the decision speed). Only on NEXT, and with Kevin's cap for C2, do
+steps 3 to 7 for C2 (`gate-e`). Once C2 is downloaded, read the whole gate from both launches:
 ```
-cd ~/pokerscribe && L=loo && shasum -a 256 ~/s1b-launch/$L/$L.json && git rev-parse HEAD && python3 -c "import json,sys; c=json.load(open(sys.argv[1])); print(json.dumps({k: c.get(k) for k in ('phase','searcher','edge','exploiters','without','build','strategy','leaf','pfleaf','agents','conditions')}, indent=1))" ~/s1b-launch/$L/$L.json
+cd ~/pokerscribe && python3 -m tools.s1b_launch.read --config ~/s1b-launch/gate-s/gate-s.json --results ~/s1b-launch/gate-s/results --config ~/s1b-launch/gate-e/gate-e.json --results ~/s1b-launch/gate-e/results --out ~/s1b-launch/gate-e/reading.json > /dev/null; echo "exit $?"
 ```
-(`L=gate` for C.) Send the output to the manager session; the launch waits for the merged
-entry.
+It prints `verdict: PASS` or `verdict: FAIL`, the whole gate's: each condition read from the
+launch that ran it, C1's figures as C1's reading gave them.
+
+**Before B and before C1: the pre-registration.** Once the config is made and before its
+launch, the manager session writes the launch's entry in `docs/research/experiments.md`
+(PLAN.md, "Pre-registration") from the config and these lines, and merges it:
+```
+cd ~/pokerscribe && L=loo && shasum -a 256 ~/s1b-launch/$L/$L.json && git rev-parse HEAD && python3 -c "import json,sys; c=json.load(open(sys.argv[1])); print(json.dumps({k: c.get(k) for k in ('phase','part','searcher','edge','exploiters','without','build','strategy','leaf','pfleaf','agents','conditions')}, indent=1))" ~/s1b-launch/$L/$L.json
+```
+For C, run it twice, `L=gate-s` and `L=gate-e`, before C1: both of C's configs are registered
+together, so C2's is fixed before any strength figure exists. Send the output to the manager
+session; the launch waits for the merged entry.
 
 ## 9. Report
 

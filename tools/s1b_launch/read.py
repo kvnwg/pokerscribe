@@ -4,6 +4,8 @@ deal rows and the arena's rows; tools/b0_arena.py's pool_reports for the B0 aren
 phase's reading as PLAN.md fixes it (``docs/research/runs/s1b/launch/PLAN.md``, "Reading").
 
     python -m tools.s1b_launch.read --config gate.json --results DIR [--out reading.json]
+    python -m tools.s1b_launch.read --config gate-s.json --results C1 \\
+        [--config gate-e.json --results C2] [--out reading.json]
 
 - **bench**: CPU seconds a deal or hand by condition, the private memory's peak, and the
   exploiters' per-deal sds, unpaired and paired (C's rows minus R0-P's, the same deals): what
@@ -17,7 +19,12 @@ phase's reading as PLAN.md fixes it (``docs/research/runs/s1b/launch/PLAN.md``, 
   exploiter e, delta e = what e wins against C minus against R0-P (all-in equity, deal rows),
   passing when delta e + 1.96 SE < Te, SE unpaired as registered (paired beside it, and R's
   figure beside R0-P's). PASS only if every gated condition passes in both runs. Reported: C
-  against R0 at every table, the arena under rake K1, the decision speed.
+  against R0 at every table, the arena under rake K1, the decision speed. A gate run in two
+  launches (``make_config --part``, PLAN.md row q) is read the same way from both: the
+  strength part (C1) alone gives FAIL if any of its six strength readings fails (the gate
+  fails whatever the exploiters show, and C2 isn't launched), else NEXT (launch C2, the
+  exploiters); then both parts together give PASS or FAIL, the whole gate's reading. The two
+  configs must be the one gate's two parts (every field the same but the conditions).
 - **Per-table regressions** (AMENDMENT.md section 5), in every leave-one-out (C against C-x) and
   in C against R0: a table triggers when x_t - 1.96 SE_t < -2 in either run; the two runs pooled
   (their mean, SE sqrt(SE_1^2 + SE_2^2) / 2) then rule it out (lower bound at least -2),
@@ -56,6 +63,36 @@ class Missing(Exception):
 
 class Unpaired(Missing):
     """The two sides of a paired LBR6 figure didn't play the same deals."""
+
+
+class NotOneGate(Missing):
+    """Two configs that aren't one gate's two parts."""
+
+
+# What the two parts of one gate may differ in: everything else is the one gate's.
+PART_KEYS = ("part", "conditions", "run", "projection")
+
+
+def one_gate(cfgs: List[dict]) -> None:
+    """Refuses configs that aren't one whole gate, its strength part alone, or its two parts
+    (row q): the same commit, sources, switches, agents, files and memory, and between them
+    every condition of the gate once."""
+    parts = sorted(c.get("part") or "all" for c in cfgs)
+    if any(c.get("phase") != "gate" for c in cfgs) and len(cfgs) > 1:
+        raise NotOneGate("two configs are read together only as the gate's two parts")
+    if len(cfgs) == 1:
+        if parts == ["exploiters"]:
+            raise NotOneGate("the exploiters (C2) are read with the strength part (C1): give "
+                             "both configs and both results folders")
+        return
+    if parts != ["exploiters", "strength"]:
+        raise NotOneGate("two configs are the gate's strength part and its exploiters")
+    a, b = cfgs
+    for k in sorted((set(a) | set(b)) - set(PART_KEYS)):
+        if a.get(k) != b.get(k):
+            raise NotOneGate(f"the two parts differ in {k}: not one gate's")
+    if set(a["conditions"]) & set(b["conditions"]):
+        raise NotOneGate("the two parts share a condition")
 
 
 # What both sides of a paired LBR6 figure must share, report by report (reviewer M2): the deals
@@ -377,7 +414,21 @@ def read_loo(results: str, cfg: dict) -> dict:
     return out
 
 
-def read_gate(results: str, cfg: dict) -> dict:
+def read_gate(results: str, cfg: dict, more: Optional[List[tuple]] = None) -> dict:
+    """The gate from one launch (``results``, ``cfg``: the whole gate, or its strength part
+    alone), or from two: ``more`` the exploiters' ``(results, cfg)``. Each condition is read
+    from the launch that ran it."""
+    parts = [(results, cfg)] + list(more or [])
+    one_gate([c for _, c in parts])
+    where = {cond: (r, c) for r, c in parts for cond in c["conditions"]}
+    strength_only = [c.get("part") for _, c in parts] == ["strength"]
+
+    def at(cond: str, minus: Optional[str] = None) -> dict:
+        if cond not in where:
+            raise Missing(f"{cond}: in neither config")
+        r, c = where[cond]
+        return merged(r, c, cond, minus)
+
     out = {"runs": {}, "reported": {}}
     paired = cfg.get("exploiters") == "paired"
     every = True
@@ -386,7 +437,7 @@ def read_gate(results: str, cfg: dict) -> dict:
         run = {}
         for cond, kind in ((f"{tag}-arena", "b0arena"), (f"{tag}-held", "compare"),
                            (f"{tag}-eq", "table-match")):
-            m = merged(results, cfg, cond)
+            m = at(cond)
             f = figure_of(m, kind)
             f["passes"] = f["z"] is not None and f["z"] >= Z_GATE
             if kind == "compare":
@@ -395,10 +446,12 @@ def read_gate(results: str, cfg: dict) -> dict:
                 f["illegal_actions"] = m.get("illegal_actions")
             run[cond] = f
         for settings, short in SHORT.items():
+            if strength_only:
+                break
             c, r0, r = f"{tag}-{short}-c", f"{tag}-{short}-r0", f"{tag}-{short}-r"
-            mc = merged(results, cfg, c, minus=r0)
-            m0 = merged(results, cfg, r0)
-            mr = merged(results, cfg, r)
+            mc = at(c, minus=r0)
+            m0 = at(r0)
+            mr = at(r)
             de = mc["minus"]["all_in_equity"]["bb100"]
             se_un = math.hypot(mc["all_in_equity"]["se"], m0["all_in_equity"]["se"])
             se_pa = mc["minus"]["all_in_equity"]["se"]
@@ -414,36 +467,54 @@ def read_gate(results: str, cfg: dict) -> dict:
                 "a6_against_c": mc["a6"], "a6_delta_e": mc["minus"]["a6"],
                 "illegal": {side: {k: m.get(k) for k in ("illegal_lbr6", "illegal_opponents")}
                             for side, m in (("c", mc), ("r0", m0), ("r", mr))},
-                "by_players_at_flop": by_players(results, cfg, c),
+                "by_players_at_flop": by_players(*where[c], c),
                 "search6": mc.get("search6")}
-        reg_tables.append(by_table(merged(results, cfg, f"{tag}-reg")))
+        reg_tables.append(by_table(at(f"{tag}-reg")))
         run["passes"] = all(v["passes"] for k, v in run.items() if isinstance(v, dict))
         every = every and run["passes"]
         out["runs"][label] = run
     out["reported"]["c_against_r0"] = regressions(reg_tables)
-    if "rake" in cfg["conditions"]:
-        out["reported"]["rake"] = figure_of(merged(results, cfg, "rake"), "b0arena")
-    if "lat" in cfg["conditions"]:
-        lat = merged(results, cfg, "lat")
+    if "rake" in where:
+        out["reported"]["rake"] = figure_of(at("rake"), "b0arena")
+    if "lat" in where:
+        lat = at("lat")
         out["reported"]["latency"] = {k: lat.get(k) for k in
                                       ("groups", "seats", "deadline_ms", "condition")
                                       if k in lat} or lat
-    out["verdict"] = "PASS" if every else "FAIL"
+    out["parts"] = sorted((c.get("part") or "all" for _, c in parts), key=J.PARTS.index)
+    if strength_only:
+        # Every strength reading passing doesn't pass the gate: the exploiters decide it next.
+        out["verdict"] = "NEXT" if every else "FAIL"
+        out["next"] = "launch C2, the exploiters" if every else None
+    else:
+        out["verdict"] = "PASS" if every else "FAIL"
     return out
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m tools.s1b_launch.read",
                                 description=__doc__.split("\n\n")[0])
-    p.add_argument("--config", required=True)
-    p.add_argument("--results", required=True, help="the launch's downloaded s1b-launch-* files")
+    p.add_argument("--config", required=True, action="append",
+                   help="the launch's config; for a gate in two launches, the strength part's "
+                        "then the exploiters' (each with its --results, in the same order)")
+    p.add_argument("--results", required=True, action="append",
+                   help="the launch's downloaded s1b-launch-* files")
     p.add_argument("--out", default=None)
     a = p.parse_args(argv)
-    with open(a.config) as f:
-        cfg = json.load(f)
+    if len(a.config) != len(a.results) or len(a.config) > 2:
+        p.error("one --results for each --config, and at most two of each (the gate's parts)")
+    cfgs = []
+    for path in a.config:
+        with open(path) as f:
+            cfgs.append(json.load(f))
+    cfg = cfgs[0]
     try:
-        reading = {"read_bench": read_bench, "read_loo": read_loo,
-                   "read_gate": read_gate}[f"read_{cfg['phase']}"](a.results, cfg)
+        if len(cfgs) > 1 or cfg["phase"] == "gate":
+            one_gate(cfgs)
+            reading = read_gate(a.results[0], cfg, list(zip(a.results[1:], cfgs[1:])))
+        else:
+            reading = {"read_bench": read_bench,
+                       "read_loo": read_loo}[f"read_{cfg['phase']}"](a.results[0], cfg)
     except Missing as e:
         print(f"not read: {e}", file=sys.stderr)
         return 2
@@ -454,7 +525,8 @@ def main(argv=None) -> int:
               f"{json.dumps(r['figure'], sort_keys=True, default=str)}, bar "
               f"{json.dumps(r['bar'], sort_keys=True, default=str)}", file=sys.stderr)
     if "verdict" in reading:
-        print(f"verdict: {reading['verdict']}", file=sys.stderr)
+        then = f" ({reading['next']})" if reading.get("next") else ""
+        print(f"verdict: {reading['verdict']}{then}", file=sys.stderr)
     text = json.dumps(reading, indent=1, sort_keys=True)
     if a.out:
         with open(a.out, "w") as f:

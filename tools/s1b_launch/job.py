@@ -99,6 +99,9 @@ GB = 1e9
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHA = re.compile(r"^[0-9a-f]{64}$")
 PHASES = ("bench", "loo", "gate")
+# The gate in one launch, or in two (PLAN.md, safeguard 1, row q): its strength conditions and
+# reported rows (C1), then its exploiter condition (C2) only if every strength reading passes.
+PARTS = ("all", "strength", "exploiters")
 SEARCHERS = ("S", "S_pf")
 KINDS = ("compare", "b0arena", "table-match", "lbr6", "latency")
 # LBR6 fcpa6's own preflop strategy (``--play``) in every arm: the anchor R0-P, as lbr6 reads it.
@@ -230,6 +233,12 @@ def check_config(cfg: dict) -> None:
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     need(cfg.get("phase") in PHASES, f"phase is one of {', '.join(PHASES)}")
     need(cfg.get("searcher") in SEARCHERS, f"searcher is one of {', '.join(SEARCHERS)}")
+    part = cfg.get("part")
+    need(part is None or (cfg["phase"] == "gate" and part in PARTS),
+         f"part is one of {', '.join(PARTS)}, and only for the gate")
+    lbr6 = {c.get("kind") == "lbr6" for c in (cfg.get("conditions") or {}).values()}
+    need(part not in ("strength", "exploiters") or lbr6 == {part == "exploiters"},
+         "the gate's strength part holds no LBR6 condition, its exploiters only LBR6's")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None,
          "the build: the launch commit's 40 hex digits")
     st = cfg["strategy"]

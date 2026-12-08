@@ -24,8 +24,8 @@ bb/100 throughout, ± one standard error. The letters continue PLAN.md's safegua
   strength reading that fails fails the gate whatever the exploiters show. In two launches,
   the exploiters run only if all six strength readings pass: a failed gate then costs $40.97
   instead of $252.52, and at a true edge of +10 the expected cost is $96.88 (62% less), or
-  $69.29 with the paired sizing, with no change to any size, seed, bar or verdict. It needs a
-  small pipeline change and the manager's yes.
+  $69.29 with the paired sizing, with no change to any size, seed, bar or verdict. **Built**
+  (the manager's yes, 8 Dec): `LAUNCH.md`'s C1 and C2.
 - **The others change a registered size or the deciding figure, so they are Kevin's**: the
   paired sizing already in the plan (j, $105), a Neyman split of the unpaired sides (r, $86,
   with no correlation assumed), a control variate on top of j (s, $13 more), and A6 as the
@@ -33,8 +33,10 @@ bb/100 throughout, ± one standard error. The letters continue PLAN.md's safegua
   answers are its play, is now tested exactly (this PR); its statistical validation on a
   searcher is not done.
 - **Exact engineering**: keeping each player's current strategy between the solver's two
-  passes would cut up to about 8% of C's CPU here, bit for bit (u, not attempted). Build flags
-  for the c4a core (v) are exact too, with an unmeasured gain.
+  passes (u) is **built** (8 Dec): bit for bit, it cuts C's CPU on LBR6 by 2.6% on fcpa6 and
+  5.0% on wide-T (40 deals each, old and new binaries interleaved), less than the 8% first
+  estimated. Build flags for the c4a core (v) are exact too, with a gain still unmeasured: no
+  ARM machine at $0.
 - **Ruled out**: `mcache` and start-up (measured: no effect, negligible); thinning the
   exploitability checks, fewer iterations or a clock (they change C); fewer bet sizes or
   exploiters (they weaken the test); a sequential reading of the exploiters (read once);
@@ -133,9 +135,9 @@ the flop's terminal values 6.2%, the exploitability check's `Policy::probs` 4.9%
   come from the same regrets as in the first walk (a walk updates only the walking player's
   regrets, and a node's strategy is taken before its own update), so they could be kept from
   the first: up to half of regret matching, about 8% of C's CPU under LBR6, bit for bit by
-  construction, for one more f64 array a node the size of its regrets. Not attempted: it
-  touches the solver every search agent uses, so it is its own change, checked by the solver's
-  bit-for-bit tests and the dry run's deal rows.
+  construction, for one more f64 array a node the size of its regrets. **Built** (8 Dec), and
+  measured at 2.6% (fcpa6) and 5.0% (wide-T) of C's CPU, with the same deal rows: halving the
+  regret matching saves less than half its share (row u).
 
 ## The savings
 
@@ -145,27 +147,38 @@ gate is **$252.52**; the exploiters are $211.56 of it.
 
 | | Saving | The gate, central | Risk to what the gate tests, bb/100 | What it needs | Decides |
 | --- | --- | ---: | --- | --- | --- |
-| q | **Strength first**: launch 1 the six strength readings (both runs) and the reported rows; launch 2 the exploiters, only if all six pass | $40.97 when a strength reading fails; expected $96.88 at a true +10, $226.22 at +13.44, $246.72 at +15, $254.26 at +20 (one more boot) | **0**: the same conditions, sizes, seeds, bars and verdict. When a strength reading fails the gate has failed, and C's exploiter figures are then not measured | `make_config` building one part of the gate, `read.py` reading the gate across both launches, the pre-registration naming the order; one more boot ($1.76) and a second launch's wait | the manager (the launch plan; no registered value) |
+| q | **Strength first**: launch 1 the six strength readings (both runs) and the reported rows; launch 2 the exploiters, only if all six pass | $40.97 when a strength reading fails; expected $96.88 at a true +10, $226.22 at +13.44, $246.72 at +15, $254.26 at +20 (one more boot) | **0**: the same conditions, sizes, seeds, bars and verdict. When a strength reading fails the gate has failed, and C's exploiter figures are then not measured | **built** (8 Dec): `make_config --part` (strength, exploiters), `read.py` reading C1 alone (NEXT or FAIL) and C1 with C2 as the one gate, tested against the whole gate file by file, and the dry run; one more boot ($1.76) and a second launch's wait | the manager (yes, 8 Dec) |
 | j | Paired sizing (in the plan) | $147.26 at a paired fcpa6 sd of 410, $159.09 at 470 | 0 bias; the same power if the bench's paired sds (8 × 15 deals) hold, less if they understate | built (`--exploiters paired`) | Kevin (a registered size) |
 | r | Neyman split, unpaired: C's side at 0.54 (fcpa6) and 0.60 (wide) of the registered deals, R0's at 6.8 and 6.7 times, the same SE | $166.73 | 0 bias: the registered unpaired estimator, no correlation assumed, the gate's own SE. A wrong cost or sd ratio costs efficiency only: split at a ratio of 160, wide-T costs 0.684 of equal sides' at a true 68, against 0.673 at the best split | `make_config` sizing the sides from the bench's sds and rates | Kevin (a registered size a side) |
 | s | j plus R0 on 5 times more deals of its own, as a control variate (C's deals 0.86 of j's at a correlation of 0.5) | $133.76 | 0 bias; a new estimator | `read.py`'s reading | Kevin |
 | t | A6 as the deciding figure, all-in equity beside it | $183.75 unpaired; $117.85 with j | No bias by construction if the searcher's range answers are its play, now tested exactly. Measured: A6 minus all-in equity against S, wide-T, k10, 12,000 deals, **−1.29 ± 3.40**; against the lab's blueprint R **−7.27 ± 3.83** (z −1.90). Not measured for fcpa6 or wide-H on a searcher: **unknown, over the line** | a validation against the searcher at sizes fixed first (CLAUDE.md's AIVAT rule asks one of any variance reduction on a search agent); the gate already computes A6 | Kevin |
-| u | Exact: each player's current strategy kept between the solver's two walks | up to 8% of C's CPU: $235.70; $138.81 with j | 0: the same solves bit for bit | engineering at xhigh in `subgame`; the solver's tests and the dry run's deal rows | the manager |
-| v | Exact: the image built for the c4a core (`-C target-cpu=neoverse-v2`) or profile-guided | unknown | 0 if the deal rows match bit for bit (Rust fuses no floating-point operations unasked, so these flags change no result) | the image's build; both binaries timed on one shard at D0 or the bench | the manager |
+| u | Exact: each player's current strategy kept between the solver's two walks | **measured**: C's CPU a deal 0.974 of before on fcpa6, 0.950 on wide-T (wide-H at wide-T's); with q, $245.55 when the exploiters run (q alone $254.28) | 0: the same solves bit for bit (36 fingerprints from the code before, reuse on and off, the same deal rows on 40 deals of each exploiter) | **built** (8 Dec, `subgame/src/cfr.rs`); peak memory about 4% higher (`profile/results/u/`) | the manager (yes, 8 Dec) |
+| v | Exact: the image built for the c4a core (`-C target-cpu=neoverse-v2`) or profile-guided | unknown | 0 if the deal rows match bit for bit (Rust fuses no floating-point operations unasked, so these flags change no result) | the image's build; both binaries timed on one shard at D0 or the bench. **Not measured at $0**: this container is x86_64 and no ARM machine is attached. Its exactness on aarch64 was shown in emulation (A1: generic and `neoverse-v2` builds under qemu give the 40 answer-key fingerprints bit for bit), but emulation says nothing about speed | the manager |
 
-**Combinations** (central): j + t $117.85; j + t + u $111.74; r + t $125.99. With q first,
-each is paid only when all six strength readings pass: with j, a failed gate costs $40.97 and
-the expected cost is $69.29 at a true +10 and $134.80 at +13.44.
+**Combinations** (central, u at the planning 8%): j + t $117.85; j + t + u $111.74; r + t
+$125.99. **With q and the measured u** (the last table of `profile/results/price.txt`, and
+PLAN.md's summary for Kevin), each is paid only when all six strength readings pass; a failed
+gate costs $40.97 on every row:
+
+| | Passes | Expected at +10 | Expected at +13.44 |
+| --- | ---: | ---: | ---: |
+| q | $254.28 | $96.88 | $226.22 |
+| q + u | $245.55 | $94.60 | $218.64 |
+| q + u + j | $144.63 | $68.14 | $131.00 |
+| q + u + r | $163.40 | $73.06 | $147.29 |
+| q + u + s | $131.76 | $64.77 | $119.81 |
+| q + u + t | $179.55 | $77.30 | $161.32 |
+| q + u + j + t | $116.36 | $60.73 | $106.44 |
 
 **How likely q saves.** At edge 10 a strength reading passes with chance Φ(e / 2.99 − 2.5) at
 a true edge e, so all six pass with 0.0001 at +5, 0.26 at +10, 0.87 at +13.44 ((b)'s lab gain,
 before any transfer to Mark 3) and 0.96 at +15. The gate's whole pass chance is those times
 0.80 (PLAN.md, "The gate's power, as a whole"). [R0S]'s transfer factor says which applies.
 
-**Recommendation.** q now: it saves the most where the gate is most likely to fail and costs
-nothing in what it tests. Then j or r for Kevin (r needs no correlation estimate; j saves more
-if the bench's paired sds hold). t only after its validation. u if the manager wants 8% for an
-engineering session; v at D0, which runs anyway.
+**Recommendation.** q and u are built (8 Dec): q saves the most where the gate is most likely
+to fail, and neither changes what the gate tests. Then j or r for Kevin (r needs no
+correlation estimate; j saves more if the bench's paired sds hold). t only after its
+validation. v at D0, which runs anyway.
 
 ### Ruled out
 
@@ -203,7 +216,10 @@ exploiter, at a size fixed before, as runs/s0/lbr6.md did for blueprints.
 
 - `profile/run.sh`, `profile/runone.py`: the runs above, from the lab file, the k10 tables and
   a binary.
-- `profile/price.py`: the gate re-priced (`python3 profile/price.py CONFIG`, CONFIG a gate
-  config from make_config at the plan's defaults); its output in `profile/results/price.txt`.
+- `profile/price.py`: the gate re-priced (`python3 profile/price.py CONFIG 0.974 0.950`,
+  CONFIG a gate config from make_config at the plan's defaults, the two figures u's measured
+  CPU ratios); its output in `profile/results/price.txt`.
+- `profile/u40.sh`, `profile/results/u/`: row u's speed and exactness, 40 deals of each
+  exploiter from the binaries before and after (`s40.log`: wall, CPU, peak memory).
 - `profile/results/`: every run's report and deal rows, `cpu.jsonl`, and the call graph's
   summaries (`wt40.children.txt`, `wt40.self.txt`).

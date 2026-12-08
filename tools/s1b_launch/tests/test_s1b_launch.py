@@ -155,6 +155,57 @@ def test_the_gate_is_sized_as_registered(tmp_path, k200, edge):
     assert cfg["leaf"]["tables_sha256"] == "a" * 64 and cfg["edge"] == edge
 
 
+@pytest.mark.parametrize("extra", [(), ("--exploiters", "paired", "--paired-sd",
+                                          "fcpa6=410,wide-t=783,wide-h=783")])
+def test_the_gates_two_parts_are_the_whole_gate(tmp_path, k200, extra):
+    """Row q: the strength part (C1) and the exploiters (C2) are the whole gate's conditions,
+    the same names, sizes, seeds and agents, each once; every other field of the config is the
+    whole gate's. Priced apart, they cost the whole gate's CPU and one more launch's overhead."""
+    args = ("--phase", "gate", "--searcher", "S_pf", "--edge", "10", "--leaf-sha256", "a" * 64,
+            "--leaf-bytes", "5", "--pfleaf-sha256", "b" * 64, "--pfleaf-bytes", "6", *extra)
+    whole = full(tmp_path, k200, *args)
+    s = full(tmp_path, k200, *args, "--part", "strength")
+    e = full(tmp_path, k200, *args, "--part", "exploiters")
+    assert (whole["part"], s["part"], e["part"]) == ("all", "strength", "exploiters")
+    assert not set(s["conditions"]) & set(e["conditions"])
+    assert {**s["conditions"], **e["conditions"]} == whole["conditions"]
+    assert {c["kind"] for c in e["conditions"].values()} == {"lbr6"}
+    assert set(s["conditions"]) == {f"{t}-{x}" for t in "gr" for x in
+                                    ("arena", "held", "eq", "reg")} | {"rake", "lat"}
+    assert sorted(s["run"] + e["run"]) == sorted(whole["run"])
+    for k in set(whole) - {"part", "conditions", "run", "projection"}:
+        assert s[k] == whole[k] == e[k], k
+    ps, pe, pw = s["projection"], e["projection"], whole["projection"]
+    assert {**ps["by_condition"], **pe["by_condition"]} == pw["by_condition"]
+    assert ps["cpu_hours"] + pe["cpu_hours"] == pytest.approx(pw["cpu_hours"], abs=0.11)
+    assert ps["machine_hours"] + pe["machine_hours"] == pytest.approx(
+        pw["machine_hours"] + pw["overhead_hours"], abs=0.02)
+    R.one_gate([s, e])
+    R.one_gate([e, s])
+    R.one_gate([s])
+    R.one_gate([whole])
+    for bad in ([e], [s, s], [whole, e], [s, {**e, "edge": 5}], [s, {**e, "build": "0" * 40}],
+                [s, {**e, "conditions": {**e["conditions"], "g-arena": s["conditions"]["g-arena"]}}]):
+        with pytest.raises(R.NotOneGate):
+            R.one_gate(bad)
+
+
+def test_a_part_is_only_for_the_gate_and_holds_only_its_conditions(tmp_path, k200):
+    with pytest.raises(SystemExit):
+        full(tmp_path, k200, "--phase", "bench", "--searcher", "S", "--part", "strength")
+    e = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10",
+             "--leaf-sha256", "a" * 64, "--leaf-bytes", "5", "--part", "exploiters")
+    J.check_config(e)
+    s = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10",
+             "--leaf-sha256", "a" * 64, "--leaf-bytes", "5", "--part", "strength")
+    for cfg in ({**e, "conditions": {**e["conditions"], "g-arena": s["conditions"]["g-arena"]}},
+                {**s, "conditions": {**s["conditions"], "g-wt-c": e["conditions"]["g-wt-c"]}},
+                {**s, "part": "half"}, {**s, "phase": "loo"}):
+        cfg["run"] = J.shard_names(cfg)
+        with pytest.raises(J.Refused):
+            J.check_config(cfg)
+
+
 def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
     cfg = full(tmp_path, k200, "--phase", "bench", "--searcher", "S")
     m, pr = cfg["memory"], cfg["projection"]
@@ -374,7 +425,8 @@ class Setup:
             f.write("[workspace]\n")
 
     def config(self, phase, searcher="S", *extra):
-        out = os.path.join(self.tmp, f"{phase}-{searcher}.json")
+        part = extra[extra.index("--part") + 1] if "--part" in extra else "all"
+        out = os.path.join(self.tmp, f"{phase}-{searcher}-{part}.json")
         args = ["--phase", phase, "--searcher", searcher, "--tiny", "--strategy-name",
                 "lab_n.bps", "--strategy-bytes", str(os.path.getsize(self.strategy)),
                 "--strategy-sha256", J.sha256_of(self.strategy), "--tables-dir", self.tables,
@@ -407,7 +459,8 @@ class Setup:
         return env
 
     def write_config(self, cfg):
-        path = os.path.join(self.tmp, f"job-{cfg['phase']}-{cfg['searcher']}.json")
+        path = os.path.join(self.tmp, f"job-{cfg['phase']}-{cfg['searcher']}-"
+                                      f"{cfg.get('part') or 'all'}.json")
         with open(path, "w") as f:
             json.dump(cfg, f)
         return path
@@ -588,6 +641,79 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
             assert json.load(f)["plays"] is None
 
 
+def test_the_gate_in_two_launches_reads_as_the_whole_gate(setup, monkeypatch, capsys):
+    """Row q end to end: the strength part (C1) and the exploiters (C2), each a launch on its
+    own machine, play the shards the whole gate plays, with the same results, and read
+    together give the whole gate's reading. C1 alone gives FAIL if a strength reading fails,
+    else NEXT; the exploiters alone aren't read."""
+    bench = setup.config("bench")
+    assert setup.run(bench, "B").returncode == 0
+    b = os.path.join(setup.tmp, "B")
+    whole = setup.config("gate", "S", "--bench", b)
+    c1 = setup.config("gate", "S", "--bench", b, "--part", "strength")
+    c2 = setup.config("gate", "S", "--bench", b, "--part", "exploiters")
+    folders = {}
+    for name, cfg in (("G", whole), ("C1", c1), ("C2", c2)):
+        folders[name] = later_launch(setup, b, name)
+        r = setup.run(cfg, name)
+        assert r.returncode == 0, r.stderr
+        assert done_names(folders[name]) == sorted(cfg["run"])
+    # The same shards, the same results: every shard's files (but its log and output), the
+    # same bytes once the launch's folder is named alike (a comparison's report names it).
+    for name, cfg in (("C1", c1), ("C2", c2)):
+        for shard in cfg["run"]:
+            done = J.read_json(folders[name], f"{J.PREFIX}{shard}.done.json")
+            want = J.read_json(folders["G"], f"{J.PREFIX}{shard}.done.json")
+            for f in done["files"]:
+                if f.endswith((".err", ".out")):
+                    continue
+                with open(os.path.join(folders[name], f), "rb") as x, \
+                        open(os.path.join(folders["G"], f), "rb") as y:
+                    here = x.read().replace(folders[name].encode(), folders["G"].encode())
+                    assert here == y.read(), f
+
+    def read(*pairs):
+        args = [x for cfg, folder in pairs for x in ("--config", setup.write_config(cfg),
+                                                      "--results", folders[folder])]
+        out = os.path.join(setup.tmp, "reading.json")
+        code = R.main(args + ["--out", out])
+        if code:
+            return code
+        with open(out) as f:
+            return json.load(f)
+
+    rw = read((whole, "G"))
+    rp = read((c1, "C1"), (c2, "C2"))
+    assert rp == read((c2, "C2"), (c1, "C1"))
+    assert (rw["parts"], rp["parts"]) == (["all"], ["strength", "exploiters"])
+    for k in set(rw) | set(rp):
+        if k != "parts":
+            assert rp[k] == rw[k], k
+    # C1 alone: the strength readings and the reported rows, no exploiter; its verdict.
+    r1 = read((c1, "C1"))
+    for label, t in (("run", "g"), ("repeat", "r")):
+        assert set(r1["runs"][label]) == {f"{t}-arena", f"{t}-held", f"{t}-eq", "passes"}
+        for cond in (f"{t}-arena", f"{t}-held", f"{t}-eq"):
+            assert r1["runs"][label][cond] == rw["runs"][label][cond]
+    assert r1["reported"] == rw["reported"]
+    strong = all(rw["runs"][label][f"{t}-{x}"]["passes"]
+                 for label, t in (("run", "g"), ("repeat", "r")) for x in ("arena", "held", "eq"))
+    assert r1["verdict"] == ("NEXT" if strong else "FAIL")
+    # Both ways, whatever the stand-ins' figures: every strength reading at z 3, then at z 2.
+    for at, want in ((3.0, "NEXT"), (2.0, "FAIL")):
+        monkeypatch.setattr(R, "figure_of",
+                            lambda m, kind, at=at: {"bb100": at, "se": 1.0, "z": at})
+        got = read((c1, "C1"))
+        assert got["verdict"] == want
+        assert got["next"] == ("launch C2, the exploiters" if want == "NEXT" else None)
+        monkeypatch.undo()
+    # The exploiters alone, or with the wrong results, aren't read.
+    capsys.readouterr()
+    assert read((c2, "C2")) == 2
+    assert "read with the strength part" in capsys.readouterr().err
+    assert read((c1, "C2"), (c2, "C1")) == 2
+
+
 def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
     bench = setup.config("bench", "S_pf")
     r = setup.run(bench, "B")
@@ -615,7 +741,7 @@ def test_d0s_tiny_config_keeps_the_full_memory_budget(setup):
     """D0 (PLAN.md, "The pipeline"): tiny sizes on Mark 3, with the full run's memory."""
     def written(*extra):      # the file as make_config wrote it (the fixture zeroes memory)
         setup.config("bench", "S_pf", *extra)
-        with open(os.path.join(setup.tmp, "bench-S_pf.json")) as f:
+        with open(os.path.join(setup.tmp, "bench-S_pf-all.json")) as f:
             return json.load(f)
     tiny, d0 = written(), written("--full-memory")
     assert tiny["memory"]["mapped_gb"] == 1.0 and tiny["memory"]["spare_gb"] == 1.0

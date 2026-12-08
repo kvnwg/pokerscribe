@@ -14,7 +14,7 @@ and listed in "Switches and placeholders".
   gate with its repeat and the reported rows. The searcher is a switch, S or S_pf, and
   **[B]** option B's result picks it.
 - **The pipeline is ready at $0.** `tools/s1b_launch/` (make_config, job, read) runs under
-  `tools/cloud`'s trainer contract. It has 78 tests on stand-in tools (at 8bc5dbf3) and a dry
+  `tools/cloud`'s trainer contract. It has 82 tests on stand-in tools (with q, 8 Dec) and a dry
   run of every step on the real engine in a container, at the launch commit
   (`dry_run/README.md`). The steps that still need the rented machine's image are listed under
   "The pipeline", with a proposed image dry run, D0 (about $2.30).
@@ -24,9 +24,11 @@ and listed in "Switches and placeholders".
   the three exploiters reading the searcher. ROADMAP 4.3's (b) estimate ($20 to $65 at
   10 bb/100) left the exploiters out. Kevin's options are in "The money".
 - **The $0 profile and savings** (8 Dec, `PROFILE.md`): the exploiters' cost is the searcher's
-  re-solves for the bets LBR6 weighs, nothing left to share. Running the strength conditions
-  first (row q, option 8) makes a failed gate cost about $41 in C instead of $253, with every
-  condition as registered; rows r to v list the rest.
+  re-solves for the bets LBR6 weighs, nothing left to share. Two exact savings are now built
+  (the manager's, 8 Dec): the strength conditions first (row q, option 8), which makes a failed
+  gate cost about $41 in C instead of $253 with every condition as registered, and the
+  solver's matched strategy kept (row u), bit for bit, which cuts C's CPU on LBR6 by 2.6% (fcpa6) to 5.0% (wide-T). Rows j, r, s and t are Kevin's, v is
+  unmeasured; "The money" opens with all of them on one screen.
 - **Scope** (the manager confirmed it, 8 Dec): (b) at full scale on R0-P, with the searcher
   switch and the gate-size switch. The decision note's option 1 quotes $67 to $89, which are
   ROADMAP 4.3's (a) and (c) training rows. This plan trains nothing.
@@ -136,8 +138,17 @@ So at the size's own edge the gate passes about one time in five, and 0.80 is it
 exploiters' false fails). This follows from the registered rule (every condition at z ≥ 2.5 in
 both runs); it goes to Kevin with [EDGE] (safeguard 1, row k).
 
-**Pre-registration.** Before B and before C, an entry in `experiments.md` fixes what the launch
-reads: the config's sha256, the commit, Mark 3's sha256, the leaf tables' sha256s (A's tables
+**In two launches (row q, built 8 Dec).** C runs as C1 (`--part strength`: the six strength
+readings and the reported rows) and C2 (`--part exploiters`: the six exploiter readings),
+from the same make_config call but for `--part`. C2 is launched only if C1's reading says
+NEXT, that is, all six strength readings pass; otherwise C1 reads FAIL and the gate has failed.
+`read.py` reads C1 and C2 together as the one gate: the same conditions, sizes, seeds, bars and
+verdict, which the tests check against the whole gate in one launch, file by file
+(`test_the_gate_in_two_launches_reads_as_the_whole_gate`), and so does the dry run
+(`dry_run/README.md`). `--part all` keeps the single launch.
+
+**Pre-registration.** Before B and before C (before C1, with both parts' configs), an entry in
+`experiments.md` fixes what the launch reads: the config's sha256, the commit, Mark 3's sha256, the leaf tables' sha256s (A's tables
 sha256 and bytes, or the kept copy's file sha256), the seeds, the sizes, every switch's value
 and the reading above. The launch goes only after it is committed. A's bench decides nothing
 about C and needs only the plan.
@@ -185,11 +196,13 @@ Any of these stops the sequence and goes to the manager, then Kevin:
    or a shard with more than 10,000 major page faults (the mapped files read back from the disk);
 5. the next launch's projection, from the bench's measured rates, over its cap;
 6. after B: any DROP, mixed or not (the gate's C changes with `--without`, and the plan's
-   projection is redone), and any per-table regression that goes to Kevin.
+   projection is redone), and any per-table regression that goes to Kevin;
+7. after C1: a FAIL (a strength reading under its bar). The gate has failed; C2 is not
+   launched, and C's exploiter figures are not measured.
 
 `read.py` checks stops 1 to 4 on the bench's results and prints each with its figure, its bar
 and PASS or STOP, then a verdict (GO or STOP). Stop 5 is `make_config --cap` (exit 2 over the
-cap). Stop 6 is the leave-one-out's reading.
+cap). Stop 6 is the leave-one-out's reading, and stop 7 C1's (NEXT or FAIL).
 
 Stop 3 reads 120 hands a table. With C level with B0, it fires by chance about 7% of the time
 (normal figures: 2.3% pooled, 4.3% for one of seven tables under -2.5 SE, 0.9% for one
@@ -200,7 +213,60 @@ table it stopped on fish247 at -331 ± 11.6 bb/100 (`dry_run/README.md`).
 
 ## The money
 
-**The cost model**: the lab's cloud CPU seconds a unit (`b_lab/cloud/CLOUD.md`: a hand at the
+### On one screen, for Kevin (8 Dec)
+
+What the gate (launch C at edge 10, [REG] 6,000, S, central rates) costs, from
+`profile/price.py` (`profile/results/price.txt`). **q and u are built** and change nothing the
+gate tests. **j, r, s and t are yours**: each changes a registered size or the deciding figure.
+"Fails": a strength reading fails, so the gate has failed and stops after its first launch.
+"Passes": all six strength readings pass and the exploiters run. "Expected": weighted by the
+chance that all six pass, 0.26 at a true +10 bb/100 against B0 and 0.87 at +13.44 ((b)'s lab
+gain, before any transfer to Mark 3; [R0S] says which applies).
+
+| The gate | Fails | Passes | Expected at +10 | Expected at +13.44 |
+| --- | ---: | ---: | ---: | ---: |
+| As registered, in one launch | $252.52 | $252.52 | $252.52 | $252.52 |
+| **q**, strength first | $40.97 | $254.28 | $96.88 | $226.22 |
+| **q + u** (both built) | $40.97 | $245.55 | **$94.60** | $218.64 |
+| q + u + j, paired sides | $40.97 | $144.63 | $68.14 | $131.00 |
+| q + u + r, a Neyman split | $40.97 | $163.40 | $73.06 | $147.29 |
+| q + u + s, a control variate | $40.97 | $131.76 | $64.77 | $119.81 |
+| q + u + t, A6 decides | $40.97 | $179.55 | $77.30 | $161.32 |
+| q + u + j + t | $40.97 | $116.36 | $60.73 | $106.44 |
+
+- **q, strength first (built).** The same gate in two launches. C1 plays the six strength
+  readings and the reported rows ($40.97). C2 plays the six exploiter readings, and is launched
+  only if all six pass ($211.56, plus $1.76 for a second boot). The verdict is the same AND of
+  the same readings. A gate that fails on strength stops at $41; one that goes on costs $1.76
+  more than in one launch.
+- **u, the solver's matched strategy kept (built).** The searcher's solver worked each
+  player's strategy out twice an iteration; it now keeps the first. The results are the same
+  bit for bit (the solver's tests, and the same deal rows on 40 deals of each exploiter). C's
+  CPU a deal of LBR6 is 2.6% lower on fcpa6 and 5.0% on wide-T (wide-H priced at wide-T's),
+  less than the 8% estimated, and its peak memory about 4% higher, which still leaves 62 LBR6
+  shards at once. It saves $8.73 when the exploiters run. It is priced on C2 only: the
+  strength conditions' searcher gains too, not counted.
+- **v, a build for the rented machine's core (not measured).** Exact, but no ARM machine is
+  available at $0 to time it. D0 or the bench can time both builds on one shard.
+- **j, paired sides (yours).** C and R0 play the same deals, so each exploiter needs about
+  half the deals for the same error, if the bench's paired sds hold.
+- **r, a Neyman split (yours).** Unpaired as registered, but C's costly side gets 0.54 to 0.60
+  of the registered deals and R0's cheap side 6.7 to 6.8 times, at the same standard error. It
+  assumes no correlation.
+- **s, a control variate (yours).** j, plus R0 on 6 times C's deals to cancel part of C's
+  luck: a new estimator.
+- **t, A6 decides (yours; over the 2 bb/100 line today).** The exploiters read on A6 rather
+  than all-in equity. Its bias on a searcher is measured only for wide-T (−1.29 ± 3.40), so it
+  needs a validation first.
+
+In plain words: with q and u, C costs about $41 if C's strength falls short and about $246 if
+it holds, about $95 expected at a true +10. Each of j, r, s and t lowers only the second
+figure; j with t brings it to about $116. These are C alone: A and B come on top, and about
+$78 is left ([SPEND] below), so a failing C fits and a passing one doesn't, on any row.
+
+### The cost model
+
+The cost is the lab's cloud CPU seconds a unit (`b_lab/cloud/CLOUD.md`: a hand at the
 tables 2.46, a deal in the arena 6.56, LBR6 against S 32 a deal, a blueprint side 0.2) times a
 full-scale factor. That factor is Mark 3's file and k200 tables against the lab's: **central 2,
 slow 5** until A measures it. On top: 62 slots at 0.85 packing, concurrency by memory (compare
@@ -263,20 +329,20 @@ last):
 7. **Engineering, $0: done** (8 Dec, `PROFILE.md`). The cost is the searcher's turn and river
    re-solves for the bets LBR6 weighs (79% of the CPU answers its questions, 9.5% is C's own
    play); one solve already serves every hand at a public state, so nothing more is shared,
-   and the solves can't be made cheaper without changing C. The exact speed-ups left are small
-   (row u, up to 8%; row v, unmeasured).
-8. **Recommendation, $0: the strength conditions first** (row q, `PROFILE.md`). The exploiters
-   run in a second launch only if all six strength readings pass: a failed gate costs $40.97
-   instead of $252.52, and at a true +10 the expected cost is $96.88 ($69.29 with option 1),
-   with every condition, size and bar as registered. Rows r to t are further sizing and
-   reading changes for Kevin.
+   and the solves can't be made cheaper without changing C. The exact speed-ups left are small:
+   row u is built (2.6% on fcpa6 and 5.0% on wide-T, bit for bit, $8.73 when the exploiters run); row v is unmeasured.
+8. **The strength conditions first: built** (row q, the manager's yes, 8 Dec; `LAUNCH.md`, C1
+   and C2). The exploiters run in a second launch only if all six strength readings pass: a
+   failed gate costs $40.97 instead of $252.52, and at a true +10 the expected cost is $96.88
+   ($94.60 with u), with every condition, size and bar as registered. Rows j, r, s and t are
+   the sizing and reading changes left for Kevin (the summary at the top of this section).
 
 **The gain-per-dollar bar** (ROADMAP, "How a new version is promoted": 1 bb/100 per $40). At
 $184 the run needs an expected gain of about 4.6 bb/100 against B0, and at $385 about 9.6. The
 expected gain is [R0S]'s full-scale figure (its transfer factor), so the bar is read once r0_search
 reports, before any launch here.
 
-**Proposed caps** (Kevin's, launch by launch, never raised by a session): for B and C, the
+**Proposed caps** (Kevin's, launch by launch, never raised by a session): for B, C1 and C2, the
 launch's central estimate from the bench's measured rates, times 1.25, rounded up to the dollar.
 A has no measured rate yet, so its cap covers its slow estimate: **$5** with the kept leaf (2.1
 hours at $2.34) and **$21** if A builds the leaf. The $5 assumes the kept copy passes its
@@ -315,12 +381,12 @@ Kevin before adoption.
 | n | fcpa6 against the searcher priced at wide-T's rate | nothing; a cost risk | 0 | the bench; at k10 here fcpa6 costs 0.60 of wide-T's CPU a deal (40 deals each, `PROFILE.md`), so the registered gate would be about $223, not $253 | listed |
 | o | Spot machines (preemption restarts shards from their start) | about 70% of the price | 0 | the job's records | listed |
 | p | LBR6 fcpa6 plays R0-P's preflop (`--play`) against every target, not its default (the first opponent's strategy, which differs between C, C-x, R and R0 in their read rules) | nothing | 0 to play; delta e then compares one exploiter. The registration fixes no `--play`; the pilot's sd (410) used the default against Mark 3 | the reports' `plays` field; a test | listed for Kevin |
-| q | The strength conditions first: the exploiters in a second launch, only if all six strength readings pass (`PROFILE.md`) | $211.55 when a strength reading fails; expected 62% at a true +10, 10% at +13.44 | 0: the same conditions, sizes, seeds, bars and verdict; a failed C's exploiter figures go unmeasured | not built: `make_config` by part, `read.py` across two launches, the order pre-registered | **the manager** (not built until he says) |
+| q | The strength conditions first: the exploiters in a second launch, only if all six strength readings pass (`PROFILE.md`) | $211.55 when a strength reading fails; expected 62% at a true +10, 10% at +13.44 | 0: the same conditions, sizes, seeds, bars and verdict; a failed C's exploiter figures go unmeasured | **built** (8 Dec): `make_config --part`, `read.py` across two launches, both configs pre-registered before C1 | **the manager** (yes, 8 Dec) |
 | r | Neyman split of the unpaired sides (C 0.54 to 0.60 of the deals, R0 6.7 to 6.8 times; `PROFILE.md`) | about $86 | 0 bias, no correlation assumed; efficiency only if the cost or sd ratio is off | not built | **Kevin**: a registered size a side |
 | s | Row j plus R0 on 5 times more deals of its own as a control variate | about $13 on top of j | 0 bias; a new estimator | not built | **Kevin** |
 | t | A6 deciding the exploiter condition, all-in equity beside it | about $69 unpaired, $29 on top of j | none by construction if the searcher's range answers are its play (now tested exactly, `PROFILE.md`); measured against S at k10, wide-T: A6 minus all-in equity −1.29 ± 3.40; fcpa6 and wide-H on a searcher **unknown** | a validation against the searcher first (CLAUDE.md, AIVAT) | **over the line: Kevin** |
-| u | Exact: the solver keeps each player's current strategy between its two walks | up to 8% of C's CPU, about $17 unpaired | 0: bit for bit | not built: engineering in `subgame`, its bit-for-bit tests | the manager |
-| v | Exact: the image built for the c4a core, or profile-guided | unmeasured | 0 if the deal rows match bit for bit | D0 or the bench times both binaries | the manager |
+| u | Exact: the solver keeps each player's current strategy between its two walks | measured: 2.6% of C's CPU on fcpa6, 5.0% on wide-T; $8.73 when C2 runs | 0: bit for bit (the solver's tests, the same deal rows on 40 deals of each exploiter) | **built** (8 Dec, `subgame`); peak memory about 4% higher | the manager (yes, 8 Dec) |
+| v | Exact: the image built for the c4a core, or profile-guided | unmeasured: no ARM machine at $0 | 0 if the deal rows match bit for bit (A1: aarch64 builds exact under qemu) | D0 or the bench times both binaries | the manager |
 
 ## Safeguard 2: the free check
 
@@ -383,7 +449,10 @@ and the answers go in `REVIEW.md` here, before any launch.
   tables (built by the search crate's leaf job, taken from A's parts, or linked from r0_search's
   kept copy) and the pfleaf, then runs the pool of shards with memory admission, one retry, a
   fail-fast record and a SIGTERM stop that resumes. The steps are in its docstring.
-- **`tools/s1b_launch/read.py`** is the reading above.
+- **`tools/s1b_launch/read.py`** is the reading above. It reads the gate from one launch, or
+  from C1 alone (NEXT or FAIL) and from C1 and C2 together (`--config` and `--results` twice),
+  and refuses C2 alone, two parts that differ in anything but their conditions, or parts that
+  share a condition.
 - **The tables sha256.** A leaf table file's header records the build's wall seconds and the
   strategy file's path, so the same tables built again, or put together from the same parts in
   another folder, have another file sha256 (and another size). The dry run showed it: four
@@ -407,11 +476,12 @@ and the answers go in `REVIEW.md` here, before any launch.
   kept copies match this job's `--kept` route as merged: `r0s-kept-<Mark 3>.leaf` and
   `.pfleaf`, both kept by its judged config, and records with `state`, `deals`, `seed`,
   `bytes` and `kept` (`name`, `sha256`, `bytes`), the file sha256 of the same file.
-- **Tests**: `tools/s1b_launch/tests`, 78 at 8bc5dbf3 (counting each parametrized case), on
-  stand-in tools (`fake_tools.py`). They cover the configs at full scale, malformed configs,
-  every phase end to end with the reading, the leaf refused or reused (and its tables sha256),
-  failures and fail-fast, SIGTERM in the leaf and in the pool, the memory budget, the kept copy,
-  the bench's stops, the leave-one-out rule, the paired sides' deals and the per-row prices.
+- **Tests**: `tools/s1b_launch/tests`, 82 with q (counting each parametrized case; 78 at
+  8bc5dbf3), on stand-in tools (`fake_tools.py`). They cover the configs at full scale,
+  malformed configs, every phase end to end with the reading, the leaf refused or reused (and
+  its tables sha256), failures and fail-fast, SIGTERM in the leaf and in the pool, the memory
+  budget, the kept copy, the bench's stops, the leave-one-out rule, the paired sides' deals,
+  the per-row prices, and the gate in two launches read as the whole gate.
 
 **Dry runs done at $0** (`dry_run/README.md`): every phase on the real engine, with lab_n and k10
 in Mark 3's place at `--tiny` sizes, S_pf (every component). The bench builds both leaf tables
@@ -459,6 +529,7 @@ call. Its commands are in `LAUNCH.md`.
 4. [PAIRED], [LOO], [REG]: the sizes, against the registered ones (rows f, g, j).
 5. The trade-offs over the line: a, c, f, g, h, t.
 6. The money: the cheapest form is about $184 central against about $78 left (options 1 to 8;
-   with option 8 a failed gate costs about $41 in C).
-7. The caps, launch by launch, and whether A or D0 may run as separate small runs.
-8. The $0 savings over a registered value: rows r, s and t (`PROFILE.md`).
+   with option 8, now built, a failed gate costs about $41 in C).
+7. The caps, launch by launch (C1 and C2 each have their own), and whether A or D0 may run as
+   separate small runs.
+8. The $0 savings over a registered value: rows j, r, s and t ("The money", on one screen).

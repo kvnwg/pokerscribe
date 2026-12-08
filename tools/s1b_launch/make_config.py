@@ -7,13 +7,20 @@ the job checks on the machine.
     python -m tools.s1b_launch.make_config --phase loo --searcher S --bench DIR --out loo.json
     python -m tools.s1b_launch.make_config --phase gate --searcher S --edge 10 --bench DIR \\
         --out gate.json
+    python -m tools.s1b_launch.make_config --phase gate --part strength ... --out gate-s.json
+    python -m tools.s1b_launch.make_config --phase gate --part exploiters ... --out gate-e.json
 
 The switches (PLAN.md, "Switches"):
 - ``--searcher S|S_pf``: the candidate C, the lab's S or S_pf letter for letter on Mark 3
   (option B's result picks it);
 - ``--edge 5|10``: the gate's edge for the strength conditions, bb/100 (Kevin's question 29);
 - ``--exploiters unpaired|paired``: the exploiter condition sized as the pilot registered it
-  (unpaired) or from the bench's paired sd (a change for Kevin to approve first).
+  (unpaired) or from the bench's paired sd (a change for Kevin to approve first);
+- ``--part all|strength|exploiters`` (the gate only; PLAN.md, safeguard 1, row q): the whole
+  gate in one launch, or its two parts in two launches, C1 the strength conditions with the
+  reported rows and C2 the exploiter condition, launched only if all six strength readings
+  pass. The parts' conditions are the whole gate's, the same names, sizes and seeds: the two
+  configs are made together, from the same commit and switches, and pre-registered together.
 
 ``--bench DIR`` is the bench launch's downloaded results (``s1b-launch-*``): its leaf
 tables' sha256s, which every later launch must reproduce (the tables sha256 and bytes, which
@@ -424,6 +431,17 @@ class Plan:
         self.fixed("lat", "latency", 1, 300, self.rate("latency"), agent="C", fallback="RL",
                    seed=SEEDS["reported"] + 1)
 
+    def keep_part(self, part: str) -> None:
+        """The gate's part ``part`` (row q): ``exploiters`` keeps the LBR6 conditions,
+        ``strength`` everything else (the six strength readings and the reported rows), ``all``
+        both. Nothing kept is changed."""
+        if part == "all":
+            return
+        for cond in [c for c, v in self.conditions.items()
+                     if (v["kind"] == "lbr6") != (part == "exploiters")]:
+            del self.conditions[cond]
+            del self.cost[cond]
+
     def projection(self) -> dict:
         a = self.a
         cpu = sum(c["cpu_hours"] for c in self.cost.values())
@@ -459,6 +477,9 @@ def main(argv=None) -> int:
                    help="the gate's edge for the strength conditions (Kevin's question 29): "
                         "required for the gate, no default")
     p.add_argument("--exploiters", choices=("unpaired", "paired"), default="unpaired")
+    p.add_argument("--part", choices=J.PARTS, default="all",
+                   help="the gate: the whole of it, or its strength part (C1) or its exploiters "
+                        "(C2), each its own launch (row q)")
     p.add_argument("--cap", type=float, default=None,
                    help="the launch's cap in dollars (Kevin's BUDGET_USD): exit 2 if the "
                         "projection is over it (the config is still written, to read)")
@@ -530,6 +551,8 @@ def main(argv=None) -> int:
     if not set(x for x in a.without.split(",") if x) <= {"n", "m", "p"} or \
             (a.without and a.phase != "gate"):
         p.error("--without: n, m or p, and only for the gate")
+    if a.part != "all" and a.phase != "gate":
+        p.error("--part: only for the gate")
     if a.exploiters == "paired":
         if not a.paired_sd:
             p.error("--exploiters paired needs --paired-sd")
@@ -546,6 +569,7 @@ def main(argv=None) -> int:
     except ValueError as e:
         p.error(str(e))
     getattr(plan, a.phase)(*((tuning,) if a.phase != "gate" else (tuning, held)))
+    plan.keep_part(a.part)
 
     leaf = dict(LEAF)
     pf = dict(PFLEAF) if a.searcher == "S_pf" else None
@@ -596,6 +620,7 @@ def main(argv=None) -> int:
         "phase": a.phase, "searcher": a.searcher,
         "edge": a.edge if a.phase == "gate" else None,
         "exploiters": a.exploiters if a.phase == "gate" else None,
+        "part": a.part if a.phase == "gate" else None,
         "build": commit(),
         "sources": {"engine": {"path": a.engine_path, **tree_digest(a.engine_src)},
                     "python": python_sources()},
@@ -641,7 +666,8 @@ def main(argv=None) -> int:
         print(f"STOP: the projection, about ${pr['dollars']}, is over the cap ${a.cap} "
               f"(PLAN.md, \"Stops\", 5)", file=sys.stderr)
         code = 2
-    print(f"{a.phase}, {a.searcher}{', edge ' + str(a.edge) if a.phase == 'gate' else ''}: "
+    part = f", part {a.part}" if a.phase == "gate" and a.part != "all" else ""
+    print(f"{a.phase}{part}, {a.searcher}{', edge ' + str(a.edge) if a.phase == 'gate' else ''}: "
           f"{len(cfg['run'])} shards, {pr['cpu_hours']} CPU hours ({pr['rates']['source']} rates"
           f"{', factor ' + str(pr['factor']) if pr['factor'] else ''}), about "
           f"{pr['machine_hours']} machine hours (shards {pr['shard_hours']}, leaf build "

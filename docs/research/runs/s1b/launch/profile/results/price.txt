@@ -22,3 +22,14 @@ q, strength first: the first launch $40.97, the exploiters' launch $211.56 (regi
   true edge 13.44: all six strength readings pass with 0.8685; expected $226.22 (registered), $134.80 (paired 410)
   true edge    15: all six strength readings pass with 0.9646; expected $246.72 (registered), $145.19 (paired 410)
   true edge    20: all six strength readings pass with 0.9999; expected $254.26 (registered), $149.01 (paired 410)
+
+the gate, central rates; u's CPU a deal on C {"f": 0.974, "wt": 0.95, "wh": 0.95}; all six strength readings pass with 0.262 at +10, 0.868 at +13.44
+                                                                  fails   passes   at +10 at +13.44
+the whole gate in one launch, as registered                      252.52   252.52   252.52    252.52
+q: strength first (C1), the exploiters (C2) only if it passes     40.97   254.28    96.88    226.22
+q + u                                                             40.97   245.55    94.60    218.64
+q + u + j (paired sides, fcpa6 sd 410)                            40.97   144.63    68.14    131.00
+q + u + r (Neyman split of unpaired sides)                        40.97   163.40    73.06    147.29
+q + u + s (j, R0 as a control variate)                            40.97   131.76    64.77    119.81
+q + u + t (A6 decides, unpaired)                                  40.97   179.55    77.30    161.32
+q + u + j + t                                                     40.97   116.36    60.73    106.44

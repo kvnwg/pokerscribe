@@ -1,13 +1,18 @@
 """The gate re-priced under the $0 savings (../PROFILE.md, "The savings, priced").
 
-    python3 docs/research/runs/s1b/launch/profile/price.py CONFIG
+    python3 docs/research/runs/s1b/launch/profile/price.py CONFIG [U_F U_WT]
 
 CONFIG: a gate config from make_config at the plan's defaults (``--phase gate --searcher S
 --edge 10``, unpaired, lab rates times 2; its projection is the plan's $252.52). Only the
 exploiter conditions change: each saving scales the deals of C's side (``*-f-c``, ``*-wt-c``,
 ``*-wh-c``), of R0's (``*-r0``) and of R's (``*-r``, reported, on C's deals), and an exact
 speed-up scales C's CPU a deal. Machine hours are each condition's CPU hours over its kind's
-concurrency times the packing, plus the overhead, at the plan's price an hour."""
+concurrency times the packing, plus the overhead, at the plan's price an hour.
+
+U_F, U_WT: row u's measured CPU a deal of LBR6 on C, the new binary's over the old's, for
+fcpa6 and for wide-T (wide-H takes wide-T's): then the last table prices the gate in two
+launches (row q) with u, and with each of j, r, s and t on top (PLAN.md, "The money", the
+summary for Kevin)."""
 import json
 import sys
 from statistics import NormalDist
@@ -53,7 +58,8 @@ def price(p, conds, c=None, r0=None, speed=1.0, only=None):
         h = v["cpu_hours"]
         if e:
             x, side = e
-            h *= {"c": c[x] * speed, "r0": r0[x], "r": c[x]}[side]
+            u = speed[x] if isinstance(speed, dict) else speed
+            h *= {"c": c[x] * u, "r0": r0[x], "r": c[x]}[side]
         cpu += h
         hours += h / (p["concurrency"][conds[name]["kind"]] * p["packing"])
     return cpu, hours, hours * p["price_per_hour"]
@@ -130,6 +136,45 @@ def main():
         p6 = nd.cdf(edge / se - 2.5) ** 6
         print(f"  true edge {edge:5}: all six strength readings pass with {p6:.4f}; expected "
               + ", ".join(f"${first + p6 * (v + extra):.2f} ({k})" for k, v in ex.items()))
+    if len(sys.argv) > 3:
+        u = {"f": float(sys.argv[2]), "wt": float(sys.argv[3]), "wh": float(sys.argv[3])}
+        two_launches(p, conds, u)
+
+
+def two_launches(p, conds, speed_u):
+    """Row q with u, and with each of j, r, s and t on top: what C1 costs (all a failed gate
+    costs), C1 and C2 together (a gate whose six strength readings pass), and the expected
+    cost at a true edge of +10 and +13.44 bb/100 against B0 in every strength condition."""
+    nd = NormalDist()
+    se = 10 / (2.5 + nd.inv_cdf(0.8))
+    first = price(p, conds, only="strength")[2]
+    extra = p["overhead_hours"] * p["price_per_hour"]
+    p410 = paired({"f": 410, "wt": 783, "wh": 783})
+    nc, nr = neyman()
+    cv = {x: 0.857 for x in TE}
+    one = {x: 1.0 for x in TE}
+    rows = [
+        ("the whole gate in one launch, as registered", None, None, 1.0, False),
+        ("q: strength first (C1), the exploiters (C2) only if it passes", None, None, 1.0, True),
+        ("q + u", None, None, speed_u, True),
+        ("q + u + j (paired sides, fcpa6 sd 410)", p410, p410, speed_u, True),
+        ("q + u + r (Neyman split of unpaired sides)", nc, nr, speed_u, True),
+        ("q + u + s (j, R0 as a control variate)", times(p410, cv), times(p410, {x: 6.0 for x in TE}), speed_u, True),
+        ("q + u + t (A6 decides, unpaired)", A6_UNPAIRED, A6_UNPAIRED, speed_u, True),
+        ("q + u + j + t", times(p410, A6_PAIRED), times(p410, A6_PAIRED), speed_u, True),
+    ]
+    p10, p13 = (nd.cdf(e / se - 2.5) ** 6 for e in (10, 13.44))
+    print(f"\nthe gate, central rates; u's CPU a deal on C {json.dumps(speed_u)}; all six strength "
+          f"readings pass with {p10:.3f} at +10, {p13:.3f} at +13.44")
+    print(f"{'':62s} {'fails':>8} {'passes':>8} {'at +10':>8} {'at +13.44':>9}")
+    for name, c, r0, speed, q in rows:
+        two = price(p, conds, c or one, r0 or one, speed, only="exploiters")[2] + extra
+        if q:
+            fail, ok = first, first + two
+            e10, e13 = first + p10 * two, first + p13 * two
+        else:
+            fail = ok = e10 = e13 = price(p, conds, c, r0, speed)[2]
+        print(f"{name:62s} {fail:8.2f} {ok:8.2f} {e10:8.2f} {e13:9.2f}")
 
 
 if __name__ == "__main__":
