@@ -237,6 +237,8 @@ def tiny_config(tmp):
     lambda c: c.update(format="s1b-launch/0"),
     lambda c: c.update(phase="screen"),
     lambda c: c.update(searcher="S2"),
+    lambda c: c.update(build="TO BE SET: the launch commit"),
+    lambda c: c.update(build="unknown"),
     lambda c: c["strategy"].update(sha256="0" * 63),
     lambda c: c["tables"]["files"].pop("turn.abs"),
     lambda c: c["leaf"].update(lanes=8),

@@ -216,6 +216,8 @@ def check_config(cfg: dict) -> None:
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     need(cfg.get("phase") in PHASES, f"phase is one of {', '.join(PHASES)}")
     need(cfg.get("searcher") in SEARCHERS, f"searcher is one of {', '.join(SEARCHERS)}")
+    need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None,
+         "the build: the launch commit's 40 hex digits")
     st = cfg["strategy"]
     need(re.match(r"^[\w.-]+\.bps$", st["name"]) is not None, "the strategy's name")
     need(SHA.match(st["sha256"]) is not None and st["bytes"] > 0, "the strategy's size or sha256")

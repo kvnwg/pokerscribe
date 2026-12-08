@@ -87,8 +87,8 @@ wide-T on C and on R0 (8 × 15 deals each, paired by deal); latency (30 decision
 leave-one-out's pilot, C against each C-x at the training tables (paired by hand) and wide-T on
 each C-x (paired with C's deals). Outputs: the CPU seconds a unit by kind, the private memory
 peaks, the paired sds for [PAIRED] and [LOO], and the leaf tables' sha256 that B and C must
-reproduce (the tables sha256: see "The pipeline"). **The bench's figures decide nothing about C**: they size and cost B and C, and feed
-the stops below.
+reproduce (the tables sha256: see "The pipeline"). **The bench's figures decide nothing about
+C**: they size and cost B and C, and feed the stops below.
 
 ### B. The leave-one-out (`--phase loo --bench DIR`)
 
@@ -225,11 +225,11 @@ launch's central estimate from the bench's measured rates, times 1.25, rounded u
 A has no measured rate yet, so its cap covers its slow estimate: **$5** with the kept leaf (2.1
 hours at $2.34) and **$21** if A builds the leaf.
 
-**The small-run rule.** A with the kept leaf ($2.77 to $5.03, 1.2 to 2.1 hours) is at the
-rule's numbers (S_pf's slow figure is just over $5). A is part of this run, so I don't count it as a small run: never subdivide to qualify.
-The manager or Kevin may judge it a separate costing measurement, as r0_search's pilot was. It
-would turn the factor 2 to 5 range into a measurement, which is what option 7 and the choice
-between options 1 to 6 need.
+**The small-run rule.** A with the kept leaf ($2.77 to $5.03, 1.2 to 2.1 hours) is at the rule's
+numbers (S_pf's slow figure is just over $5). A is part of this run, so I don't count it as a
+small run: never subdivide to qualify. The manager or Kevin may judge it a separate costing
+measurement, as r0_search's pilot was. It would turn the factor 2 to 5 range into a measurement,
+which is what option 7 and the choice between options 1 to 6 need.
 
 ## Safeguard 1: the trade-offs
 
@@ -329,9 +329,12 @@ and the answers go in `REVIEW.md` here, before any launch.
   phases, the leaf rebuilt from uploaded parts on a new machine, and the reading, so this job is
   its own module on the same `tools/s1b_b` base. It follows r0_search's review where the two
   meet (`r0s-kept-*` names, memory kept back beside the mapped files). Both jobs carry a leaf
-  step and a memory gate. Proposed: once #224 is merged, those two parts move into one shared
-  module, with both jobs' tests kept, as a $0 change before any launch here.
-- **Tests**: `tools/s1b_launch/tests`, 62 (counting each parametrized case), on stand-in tools
+  step and a memory gate. Proposed, now that #224 is merged (8 Dec): those two parts move into
+  one shared module, with both jobs' tests kept, as a $0 change before any launch here. Its
+  kept copies match this job's `--kept` route as merged: `r0s-kept-<Mark 3>.leaf` and
+  `.pfleaf`, both kept by its judged config, and records with `state`, `deals`, `seed`,
+  `bytes` and `kept` (`name`, `sha256`, `bytes`), the file sha256 of the same file.
+- **Tests**: `tools/s1b_launch/tests`, 64 (counting each parametrized case), on stand-in tools
   (`fake_tools.py`). They cover the configs at full scale, malformed configs, every phase end to
   end with the reading, the leaf refused or reused (and its tables sha256), failures, SIGTERM in
   the leaf and in the pool, the memory budget and the kept copy.
