@@ -16,6 +16,8 @@ The tests steer it through the environment:
 - FAKE_SLEEP: seconds each command (and each leaf part) sleeps.
 - FAKE_WRONG: ``leaf``, and the leaf job's tables change (another build).
 - FAKE_PARTS: the leaf job's parts (default 3).
+- FAKE_RUNNING: a folder; each command marks itself there while it sleeps and appends how many
+  are marked to ``<folder>.log`` (the shards running at once).
 """
 import hashlib
 import json
@@ -54,7 +56,15 @@ def note(kind, seed, first, threads):
                     f.write(str(done + 1))
                 print(f"fake failure {done + 1} of {n}", file=sys.stderr)
                 sys.exit(3)
+    running = os.environ.get("FAKE_RUNNING")
+    mark = os.path.join(running, str(os.getpid())) if running else None
+    if mark:
+        open(mark, "w").close()
+        with open(running + ".log", "a") as f:
+            f.write(f"{len(os.listdir(running))}\n")
     time.sleep(float(os.environ.get("FAKE_SLEEP", "0")))
+    if mark:
+        os.remove(mark)
 
 
 def h(*xs):

@@ -25,18 +25,26 @@ The steps, each with its result in D (ARTIFACT_PATTERNS ``s1b-launch-*`` and
    uploaded as they are written, so a new machine (the next launch, REUSE_ARTIFACTS) builds no
    part: it puts the table file together from them again. The table file (``<Mark 3>.leaf``,
    about 118 GB) is never uploaded. Its sha256 is recorded; a config that names one (the
-   launches after the first) refuses another (exit 2).
+   launches after the first) refuses another (exit 2). With ``from`` in the config, the table
+   file is another run's kept copy (r0_search's judged run keeps Mark 3's, PLAN.md), put in D
+   by REUSE_ARTIFACTS under that name: it is linked into place after its size and sha256 match
+   the config's, and nothing is built.
 5. ``s1b-launch-pfleaf.json``, for the searcher with the preflop search (S_pf) only: its
    preflop leaf tables (flop starts, ``<Mark 3>.pfleaf``, about 1.4 GB, minutes), the same way
    in ``D/pf`` (not uploaded: built again on a new machine, its sha256 checked the same way).
-6. The shards, in one pool on every core the memory allows (``slots``), the longest first,
-   each on one thread. A shard's files go to D as ``s1b-launch-<shard>.<ext>``, with
+6. The shards, in one pool on at most ``slots`` cores, the longest first, each on one thread.
+   A shard starts only while the shards running and it fit in the memory left beside the
+   mapped files: the machine's total, less ``mapped_gb`` (the leaf tables, Mark 3 and the
+   pfleaf, which every shard maps and which must stay in the page cache) and ``spare_gb``, at
+   ``process_gb`` a shard of its kind (the bench's private peaks with a margin; one figure, or
+   one a kind). A shard's files go to D as ``s1b-launch-<shard>.<ext>``, with
    ``s1b-launch-<shard>.done.json`` written last: the command, exit, seconds, CPU, peak memory,
    the deals or hands it played, its private memory's peak (anonymous memory, sampled each
    second from /proc/<pid>/smaps_rollup: the mapped files are shared) and the files'
-   sha256s. Their kinds: ``compare`` (tools/compare.py, a table), ``b0arena`` (tools/b0_arena.py, one seat among five B0),
-   ``table-match`` (``search table-match``, one seat among five of a field), ``lbr6`` (``search
-   lbr6``, deal rows) and ``latency`` (``search table-latency`` record, then run).
+   sha256s. Their kinds: ``compare`` (tools/compare.py, a table), ``b0arena``
+   (tools/b0_arena.py, one seat among five B0), ``table-match`` (``search table-match``, one
+   seat among five of a field), ``lbr6`` (``search lbr6``, deal rows) and ``latency``
+   (``search table-latency`` record, then run).
 7. ``s1b-launch-summary.json``: rewritten after every shard, complete at the end: by condition,
    the shards done, CPU hours, CPU seconds a deal or hand, and the peak memory. Nothing is
    merged or read here: ``tools/s1b_launch/read.py`` does that once a phase is done.
@@ -180,11 +188,15 @@ def check_config(cfg: dict) -> None:
     pf = cfg.get("pfleaf")
     need((pf is not None) == (cfg["searcher"] == "S_pf"),
          "the preflop leaf tables are built for S_pf, and only for it")
-    if cfg["phase"] != "bench":
-        for what, t in (("leaf", leaf), ("pfleaf", pf)):
-            if t is not None:
-                need(SHA.match(t.get("sha256") or "") is not None and (t.get("bytes") or 0) > 0,
-                     f"after the bench, {what}'s sha256 and size are the bench's")
+    for what, t in (("leaf", leaf), ("pfleaf", pf)):
+        if t is None:
+            continue
+        if cfg["phase"] != "bench" or t.get("from"):
+            need(SHA.match(t.get("sha256") or "") is not None and (t.get("bytes") or 0) > 0,
+                 f"{what}'s sha256 and size: the bench's, or the kept copy's it is taken from")
+        if t.get("from"):
+            need(re.match(r"^[\w.-]+$", t["from"]) is not None and not t["from"].startswith(PREFIX),
+                 f"{what}'s from: a file name in D (REUSE_ARTIFACTS), not one of this job's")
     agents = cfg["agents"]
     name = st["name"]
     for key, spec in agents.items():
@@ -225,7 +237,13 @@ def check_config(cfg: dict) -> None:
          "run lists shards of the layout, once")
     need(cfg["slots"] > 0, "slots")
     m = cfg["memory"]
-    need(all(m.get(x, -1) >= 0 for x in ("process_gb", "spare_gb", "mapped_gb")), "memory")
+    pg = m.get("process_gb")
+    kinds = {c["kind"] for c in cfg["conditions"].values()}
+    need(all(isinstance(m.get(x), (int, float)) and m[x] >= 0 for x in ("spare_gb", "mapped_gb"))
+         and (isinstance(pg, (int, float)) and pg >= 0
+              or isinstance(pg, dict) and kinds <= set(pg)
+              and all(isinstance(v, (int, float)) and v >= 0 for v in pg.values())),
+         "memory: spare_gb, mapped_gb and process_gb (one figure, or one for every kind)")
     env = cfg.get("env", {})
     need(isinstance(env, dict) and set(env) <= set(ENV_KEYS)
          and all(isinstance(v, str) and ENV_VALUE.match(v) for v in env.values()),
@@ -257,6 +275,8 @@ class Job:
         self.failed: List[str] = []
         self.relay: Optional[Task] = None       # the leaf job whose lines go to stdout
         self.relayed = 0
+        self.budget = float("inf")              # GB the shards may hold at once
+        self.held = 0.0
 
     # --- plumbing ---
     def say(self, **kv) -> None:
@@ -293,9 +313,11 @@ class Job:
                     raise Stopped()
                 for t in list(waiting):
                     need = min(t.cores, self.cores)
-                    if need <= free:
+                    gb = getattr(t, "gb", 0.0)
+                    if need <= free and (self.held + gb <= self.budget or not self.running):
                         waiting.remove(t)
                         free -= need
+                        self.held += gb
                         self.start(t)
                 time.sleep(self.tick)
                 self.pass_lines()
@@ -313,6 +335,7 @@ class Job:
                     cpu = usage.ru_utime + usage.ru_stime
                     self.running.remove(t)
                     free += min(t.cores, self.cores)
+                    self.held -= getattr(t, "gb", 0.0)
                     if self.stop.is_set():
                         raise Stopped()
                     self.pass_lines()
@@ -327,6 +350,7 @@ class Job:
                 except subprocess.TimeoutExpired:
                     pass
             self.running = []
+            self.held = 0.0
 
     def pass_lines(self) -> None:
         """The leaf job's new JSON lines, as they are, to stdout (tools/cloud's progress)."""
@@ -413,15 +437,25 @@ class Job:
             if rec is not None and rec.get("refused"):
                 raise Refused(f"{name}: {rec['refused']}")
 
-    def check_memory(self, need_gb: float, what: str) -> None:
+    def shard_gb(self, kind: str) -> float:
+        pg = self.cfg["memory"]["process_gb"]
+        return float(pg[kind] if isinstance(pg, dict) else pg)
+
+    def memory_budget(self, largest: float) -> None:
+        """The GB the shards may hold at once: the machine's total less the mapped files and
+        the spare. Refused if not even the largest shard fits. Unbounded where Linux doesn't
+        say (a Mac: the tests)."""
         try:
             with open("/proc/meminfo") as f:
                 total = int(next(x for x in f if x.startswith("MemTotal:")).split()[1]) * 1024
         except (OSError, StopIteration, ValueError):
             return
-        if total < need_gb * GB:
-            raise Refused(f"the machine has {total / GB:.0f} GB, {need_gb:.0f} GB are needed "
-                          f"({what})")
+        m = self.cfg["memory"]
+        self.budget = total / GB - m["mapped_gb"] - m["spare_gb"]
+        if self.budget < largest:
+            raise Refused(f"the machine has {total / GB:.0f} GB: {m['mapped_gb']:.0f} GB for the "
+                          f"mapped files, {m['spare_gb']:.0f} GB spare and {largest:.1f} GB for "
+                          f"one shard are needed")
 
     def sources(self) -> None:
         cfg = self.cfg
@@ -555,6 +589,9 @@ class Job:
             if st.st_size == rec["bytes"] and st.st_mtime_ns == rec["mtime_ns"]:
                 self.say(event="step", step=what, state="kept", sha256=rec["sha256"])
                 return
+        if t.get("from"):
+            self.leaf_from(what, t, out, record)
+            return
         job = {"strategy": self.path(name), "tables": self.cfg["tables"]["dir"],
                "deals": t["deals"], "seed": t["seed"], "lanes": t.get("lanes", 16),
                "part_nodes": t["part_nodes"]}
@@ -581,6 +618,34 @@ class Job:
         if want[0] and (rec["sha256"], rec["bytes"]) != want:
             rec["refused"] = (f"{out}: {rec['bytes']} bytes, sha256 {rec['sha256']}, not the "
                               f"bench's {want[1]} and {want[0]}")
+            write_json(self.dir, record, rec)
+            raise Refused(rec["refused"])
+        write_json(self.dir, record, rec)
+        self.say(event="step", step=what, state="done", sha256=rec["sha256"], bytes=rec["bytes"])
+
+    def leaf_from(self, what: str, t: dict, out: str, record: str) -> None:
+        """The table file from another run's kept copy (``from``, put in D by
+        REUSE_ARTIFACTS): linked into place, then its size and sha256 checked against the
+        config's. Nothing is built."""
+        src = self.path(t["from"])
+        if not os.path.isfile(out):
+            if not os.path.isfile(src):
+                raise Refused(f"{what}: {t['from']} isn't in {self.dir} (REUSE_ARTIFACTS puts "
+                              f"it there)")
+            try:
+                os.link(src, out)
+            except OSError:
+                os.symlink(src, out)
+        self.say(event="step", step=what, state="checking", file=t["from"])
+        t0 = time.monotonic()
+        st = os.stat(out)
+        rec = {"file": os.path.relpath(out, self.dir), "from": t["from"], "bytes": st.st_size,
+               "sha256": sha256_of(out), "mtime_ns": st.st_mtime_ns, "job": None,
+               "command": None, "wall_seconds": time.monotonic() - t0, "cpu_seconds": None,
+               "peak_bytes": None}
+        if (rec["sha256"], rec["bytes"]) != (t["sha256"], t["bytes"]):
+            rec["refused"] = (f"{t['from']}: {rec['bytes']} bytes, sha256 {rec['sha256']}, not "
+                              f"the config's {t['bytes']} and {t['sha256']}")
             write_json(self.dir, record, rec)
             raise Refused(rec["refused"])
         write_json(self.dir, record, rec)
@@ -633,6 +698,7 @@ class Job:
             return self.latency_record(name, cond, c)
         t = Task(name, cmd, 1, cwd=self.play, done=self.shard_done)
         t.files = files
+        t.gb = self.shard_gb(kind)
         return t
 
     def latency_record(self, name: str, cond: str, c: dict) -> Task:
@@ -646,6 +712,7 @@ class Job:
                "--out", os.path.join(sets, "set.json")]
         t = Task(name + ".record", cmd, 1, cwd=self.play, done=self.latency_recorded)
         t.files = {}
+        t.gb = self.shard_gb("latency")
         return t
 
     def latency_recorded(self, t: Task, rc: int, peak, secs: float, cpu: float) -> Optional[Task]:
@@ -664,6 +731,7 @@ class Job:
         run.files = {"json": "{work}/result.json", "ms": "{work}/result.ms.json", "set": sets,
                      "out": "{work}/stdout"}
         run.attempt = t.attempt
+        run.gb = t.gb
         return run
 
     def shard_done(self, t: Task, rc: int, peak, secs: float, cpu: float,
@@ -746,12 +814,12 @@ class Job:
         left = [n for n in cfg["run"] if n not in set(self.done_shards())]
         hours = {n: cfg["conditions"][condition_of(cfg, n)]["hours"] for n in left}
         left.sort(key=lambda n: -hours[n])          # the longest first; else the layout's order
-        m = cfg["memory"]
         self.cores = min(cfg["slots"], self.all_cores)
         if left:
-            self.check_memory(self.cores * m["process_gb"] + m["mapped_gb"] + m["spare_gb"],
-                              f"{self.cores} shards at once, the leaf tables mapped")
-        self.say(event="step", step="pool", shards=len(left), cores=self.cores)
+            kinds = {cfg["conditions"][condition_of(cfg, n)]["kind"] for n in left}
+            self.memory_budget(max(self.shard_gb(k) for k in kinds))
+        self.say(event="step", step="pool", shards=len(left), cores=self.cores,
+                 memory_gb=None if self.budget == float("inf") else round(self.budget, 1))
         self.summarize()
         self.pool([self.shard_task(n) for n in left])
 

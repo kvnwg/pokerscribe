@@ -20,6 +20,11 @@ tables' sha256s, which every later launch must reproduce, and its measured CPU s
 or hand, which size the shards and project the cost. Without it the lab's rates times a
 full-scale factor are used (``--factor``, central 2), and the projection says so.
 
+``--kept DIR`` is r0_search's judged run's downloaded records (``s1b-r0s-leaf.json``,
+``s1b-r0s-pfleaf.json``): Mark 3's leaf tables at the same deals and seed, kept in the bucket.
+The config then takes the table file from that run (REUSE_ARTIFACTS) by its sha256 instead of
+building it (``from``), at the bench and every later launch.
+
 ``--tiny`` writes the dry run's config instead (``dry_run/``): the same layout at a few deals,
 on a lab file named with ``--strategy-*`` and ``--tables-dir``. Prints the projection; writes
 nothing but ``--out``.
@@ -70,6 +75,19 @@ TE_SE = 3.753          # Te >= 3.753 SE(delta e): six conditions with their repe
 LAB_RATE = {"compare": 2.46, "b0arena": 6.56, "table-match": 6.56, "lbr6": 32.0,
             "latency": 6.56}
 BLUEPRINT_RATE = 0.2
+# Memory: each shard's private peak on the lab file (CLOUD.md of (b), "The fourth launch"; under
+# RAYON_NUM_THREADS=1 and MALLOC_ARENA_MAX=2), GB: T at stations 8.35 (before mcache bounded
+# the multiway cache), E against S 3.32, A 2.83; b0arena and latency never measured, taken at
+# A's. Times MARGIN until the bench measures them on Mark 3. The machine: c4a-highmem-64, 512 GB
+# (Linux reports a little more, in 1e9 bytes).
+LAB_PEAK_GB = {"compare": 8.35, "lbr6": 3.32, "table-match": 2.83, "b0arena": 2.83,
+               "latency": 2.83}
+MARGIN = 1.25
+BENCH_KINDS = {"bench-t": "compare", "bench-b": "compare", "bench-a": "b0arena",
+               "bench-eq": "table-match", "bench-fcpa6": "lbr6", "bench-fcpa6-r0": "lbr6",
+               "bench-wt": "lbr6", "bench-wt-r0": "lbr6", "bench-lat": "latency"}
+# r0_search's judged run (its PLAN.md, "The judged run"): the kept copies' names in its run.
+KEPT = {"leaf": "s1b-r0s-{}.leaf", "pfleaf": "s1b-r0s-{}.pfleaf"}
 # Seeds (docs/research/seeds.json; PLAN.md, "Seeds").
 SEEDS = {
     "bench": 1_302_841,            # s1b-launch-bench, 1,302,841 to 1,302,880
@@ -85,9 +103,14 @@ LBR6_PLACE = {"fcpa6": 0, "wide-t": 1, "wide-h": 2}
 LEAF_STARTS = 45_999   # Mark 3's two-player turn starts (phase8b/leaf_starts/RESULTS.md)
 
 
+# tools/simulate.py's TUNING_TABLES and HELD_OUT_TABLES (a test checks they are the same), here
+# so that this script needs only the standard library (Kevin's Mac runs it with python3).
+TUNING = ("mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247")
+HELD_OUT = ("heldout", "regulars", "switchers", "wildcards")
+
+
 def tables():
-    from tools.simulate import HELD_OUT_TABLES, TUNING_TABLES
-    return list(TUNING_TABLES), list(HELD_OUT_TABLES)
+    return list(TUNING), list(HELD_OUT)
 
 
 def agents(searcher: str, mf: str) -> Dict[str, str]:
@@ -154,6 +177,9 @@ class Plan:
         self.rates = self.unit_rates()
         self.conditions: Dict[str, dict] = {}
         self.cost: Dict[str, dict] = {}
+        self.mapped = 0.0
+        self.builds_leaf = True
+        self.gb = self.memory()
 
     def unit_rates(self) -> Dict[str, Dict[str, float]]:
         """CPU seconds a unit by kind, for the searcher's side (``search``) and a blueprint's
@@ -179,6 +205,31 @@ class Plan:
                     rates["blueprint"]["lbr6"] = max(rates["blueprint"]["lbr6"], got[cond])
             rates["source"] = "bench"
         return rates
+
+    def memory(self) -> Dict[str, float]:
+        """GB a shard by kind: the bench's private peaks (the largest of the kind's conditions)
+        when given, else the lab's, times MARGIN; at least 1 GB. ``--process-gb`` sets one
+        figure for every kind instead."""
+        a = self.a
+        if a.process_gb is not None:
+            return {k: a.process_gb for k in LAB_PEAK_GB}
+        peaks = dict(LAB_PEAK_GB)
+        summary = read_json(a.bench, J.SUMMARY) if a.bench else None
+        if summary:
+            got: Dict[str, float] = {}
+            for cond, b in summary["by_condition"].items():
+                if cond in BENCH_KINDS and b.get("private_peak_bytes"):
+                    k = BENCH_KINDS[cond]
+                    got[k] = max(got.get(k, 0.0), b["private_peak_bytes"] / 1e9)
+            peaks.update(got)
+        return {k: max(1.0, round(v * MARGIN, 2)) for k, v in peaks.items()}
+
+    def concurrency(self, kind: str) -> int:
+        """Shards of one kind at once: the slots, or fewer if the memory left beside the mapped
+        files holds fewer."""
+        a = self.a
+        room = a.machine_gb - self.mapped - a.spare_gb
+        return max(1, min(a.slots, int(room // self.gb[kind])))
 
     def rate(self, kind: str, side: str = "search", settings: Optional[str] = None) -> float:
         if kind == "lbr6" and settings == "fcpa6" and side == "search":
@@ -330,17 +381,21 @@ class Plan:
     def projection(self) -> dict:
         a = self.a
         cpu = sum(c["cpu_hours"] for c in self.cost.values())
-        wall = cpu / (a.slots * a.packing)
+        # Each condition at its kind's concurrency (the memory may hold fewer than the slots).
+        wall = sum(v["cpu_hours"] / (self.concurrency(self.conditions[k]["kind"]) * a.packing)
+                   for k, v in self.cost.items())
         # The leaf build, at the bench only: Mark 3's 45,999 turn starts times the deals, at
         # --leaf-us CPU microseconds a walk (r0_search's 0.67 to 2.2), on every core. Later
         # launches put the file together from the bench's parts (in the overhead).
         leaf = 0.0
-        if a.phase == "bench" and not a.tiny:
+        if a.phase == "bench" and not a.tiny and self.builds_leaf:
             leaf = LEAF_STARTS * (a.leaf_deals or LEAF["deals"]) * a.leaf_us / 1e6 / 3600
         leaf_wall = leaf / a.cores
         hours = wall + leaf_wall + a.overhead_hours
         return {"rates": self.rates, "factor": a.factor if self.rates["source"] == "lab" else None,
                 "cpu_hours": round(cpu, 1), "slots": a.slots, "packing": a.packing,
+                "process_gb": self.gb, "machine_gb": a.machine_gb, "mapped_gb": self.mapped,
+                "concurrency": {k: self.concurrency(k) for k in sorted(self.gb)},
                 "shard_hours": round(wall, 2), "leaf_cpu_hours": round(leaf, 1),
                 "leaf_hours": round(leaf_wall, 2), "overhead_hours": a.overhead_hours,
                 "machine_hours": round(hours, 2), "price_per_hour": a.price,
@@ -366,8 +421,14 @@ def main(argv=None) -> int:
     p.add_argument("--factor", type=float, default=2.0,
                    help="full-scale CPU over the lab's, without --bench (central 2, slow 5)")
     p.add_argument("--slots", type=int, default=62)
-    p.add_argument("--process-gb", type=float, default=4.0)
-    p.add_argument("--spare-gb", type=float, default=16.0)
+    p.add_argument("--process-gb", type=float, default=None,
+                   help="GB a shard, every kind (default: the bench's private peaks, else the "
+                        "lab's, times 1.25)")
+    p.add_argument("--spare-gb", type=float, default=32.0)
+    p.add_argument("--machine-gb", type=float, default=512.0,
+                   help="the machine's memory, for the projection (the job reads the real one)")
+    p.add_argument("--kept", default=None, help="r0_search's judged run's downloaded records: "
+                   "take the leaf tables from its kept copies")
     p.add_argument("--packing", type=float, default=0.85)
     p.add_argument("--overhead-hours", type=float, default=0.75,
                    help="boot, builds, Mark 3 and the parts from the bucket, the leaf put together")
@@ -423,20 +484,33 @@ def main(argv=None) -> int:
         if t is not None:
             t["deals"] = deals or t["deals"]
             t["seed"] = seed or t["seed"]
+    for what, t in (("leaf", leaf), ("pfleaf", pf)):
+        rec = read_json(a.kept, f"s1b-r0s-{what}.json") if (a.kept and t is not None) else None
+        if rec is None:
+            continue
+        if rec.get("state") != "done" or (rec.get("deals"), rec.get("seed")) != \
+                (t["deals"], t["seed"]) or not (rec.get("kept") or {}).get("sha256"):
+            p.error(f"--kept: s1b-r0s-{what}.json is not a kept build of {t['deals']} deals on "
+                    f"seed {t['seed']}")
+        t.update(sha256=rec["kept"]["sha256"], bytes=rec["bytes"],
+                 **{"from": KEPT[what].format(a.strategy_name)})
     if a.phase != "bench":
         rec = read_json(a.bench, J.LEAF) if a.bench else None
-        leaf["sha256"] = a.leaf_sha256 or (rec or {}).get("sha256")
-        leaf["bytes"] = a.leaf_bytes or (rec or {}).get("bytes")
+        leaf["sha256"] = a.leaf_sha256 or (rec or {}).get("sha256") or leaf.get("sha256")
+        leaf["bytes"] = a.leaf_bytes or (rec or {}).get("bytes") or leaf.get("bytes")
         if pf is not None:
             prec = read_json(a.bench, J.PFLEAF) if a.bench else None
-            pf["sha256"] = a.pfleaf_sha256 or (prec or {}).get("sha256")
-            pf["bytes"] = a.pfleaf_bytes or (prec or {}).get("bytes")
+            pf["sha256"] = a.pfleaf_sha256 or (prec or {}).get("sha256") or pf.get("sha256")
+            pf["bytes"] = a.pfleaf_bytes or (prec or {}).get("bytes") or pf.get("bytes")
     src = os.path.expanduser(a.tables_from or "~/abstraction/k200")
     if not os.path.isdir(src):
         src = a.tables_dir
     table_files = {n: sha256_of(os.path.join(src, n))
                    for n in ("flop.abs", "turn.abs", "river.abs")}
-    mapped = 118.0 if not a.tiny else 1.0
+    # The mapped files: the leaf tables (117.8 GB), Mark 3 (5.9), the pfleaf (1.4), k200 (0.1).
+    mapped = 118.0 + (1.4 if pf else 0.0) + 6.0 if not a.tiny else 1.0
+    plan.mapped = mapped
+    plan.builds_leaf = not leaf.get("from")
     # The machine's toolchain (tools/cloud's bootstrap): <rust>/cargo/bin/cargo, <rust>/rustup.
     cargo_home = os.path.dirname(os.path.dirname(a.cargo))
     rust = os.path.dirname(cargo_home)
@@ -463,8 +537,9 @@ def main(argv=None) -> int:
         "agents": agents(a.searcher, a.strategy_name),
         "conditions": plan.conditions,
         "slots": a.slots,
-        "memory": {"process_gb": a.process_gb, "spare_gb": a.spare_gb,
-                   "mapped_gb": mapped + (1.4 if pf else 0) + 6.0 * (not a.tiny)},
+        "memory": {"process_gb": plan.gb, "spare_gb": a.spare_gb, "mapped_gb": mapped}
+        if not a.tiny else {"process_gb": {k: 0.5 for k in LAB_PEAK_GB}, "spare_gb": 1.0,
+                            "mapped_gb": mapped},
         "env": {"RAYON_NUM_THREADS": "1", "MALLOC_ARENA_MAX": "2"},
     }
     cfg["run"] = J.shard_names(cfg)

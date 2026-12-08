@@ -80,6 +80,15 @@ def test_the_bench_is_every_kind_on_its_own_seeds(tmp_path, k200):
     assert cfg["projection"]["leaf_hours"] > 0
 
 
+def test_the_tables_are_the_simulators():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import simulate
+    finally:
+        sys.path.remove(os.path.join(ROOT, "tools"))
+    assert M.tables() == (list(simulate.TUNING_TABLES), list(simulate.HELD_OUT_TABLES))
+
+
 def test_the_agents_are_the_labs_searcher_on_mark3():
     a = M.agents("S", "m.bps")
     read = "read=never-all-in+near-all-in"
@@ -131,6 +140,28 @@ def test_the_gate_is_sized_as_registered(tmp_path, k200, edge):
     assert lo <= c["rake"]["seed"] <= hi and lo <= c["lat"]["seed"] <= hi
     assert c["rake"]["rake"] == "5,3,nfnd" and c["lat"]["fallback"] == "RL"
     assert cfg["leaf"]["sha256"] == "a" * 64 and cfg["edge"] == edge
+
+
+def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
+    cfg = full(tmp_path, k200, "--phase", "bench", "--searcher", "S")
+    m, pr = cfg["memory"], cfg["projection"]
+    assert m["process_gb"] == {k: round(v * M.MARGIN, 2) for k, v in M.LAB_PEAK_GB.items()}
+    assert m["mapped_gb"] == pytest.approx(124.0) and m["spare_gb"] == 32
+    room = 512 - 124 - 32
+    assert pr["concurrency"]["compare"] == int(room // m["process_gb"]["compare"]) < 62
+    assert pr["concurrency"]["lbr6"] == 62
+    # From the bench: each kind's largest private peak, times the margin.
+    bench = tmp_path / "bench"
+    bench.mkdir()
+    by = {c: {"cpu_seconds_per_unit": 1.0, "private_peak_bytes": 2e9} for c in M.BENCH_KINDS}
+    by["bench-wt-r0"]["private_peak_bytes"] = 3e9
+    (bench / J.SUMMARY).write_text(json.dumps({"by_condition": by}))
+    (bench / J.LEAF).write_text(json.dumps({"sha256": "c" * 64, "bytes": 9}))
+    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--bench", str(bench))
+    assert cfg["memory"]["process_gb"]["lbr6"] == 3.75
+    assert cfg["memory"]["process_gb"]["compare"] == 2.5
+    assert cfg["projection"]["rates"]["source"] == "bench"
+    assert cfg["leaf"]["sha256"] == "c" * 64
 
 
 def test_paired_exploiters_take_their_deals_from_the_sd(tmp_path, k200):
@@ -211,6 +242,10 @@ def tiny_config(tmp):
     lambda c: c.update(env={"OMP_NUM_THREADS": "1"}),
     lambda c: c.update(env={"MALLOC_ARENA_MAX": "02"}),
     lambda c: c["sources"]["python"].pop("tools/b0_arena.py"),
+    lambda c: c["memory"]["process_gb"].pop("lbr6"),
+    lambda c: c["memory"].update(process_gb=-1),
+    lambda c: c["leaf"].update({"from": "s1b-launch-x.leaf"}),
+    lambda c: c["leaf"].update({"from": "../x.leaf"}),
 ])
 def test_a_malformed_config_is_refused(tmp_path, change):
     cfg = tiny_config(tmp_path)
@@ -589,5 +624,75 @@ def test_too_little_memory_is_refused_before_a_shard(setup):
     bench = setup.config("bench")
     bench["memory"]["process_gb"] = 1e6
     r = setup.run(bench, "B")
-    assert r.returncode == 2 and "GB are needed" in r.stderr
+    assert r.returncode == 2 and "for one shard are needed" in r.stderr
     assert shard_calls(setup.calls()) == []
+
+
+def mem_total_gb():
+    with open("/proc/meminfo") as f:
+        return int(next(x for x in f if x.startswith("MemTotal:")).split()[1]) * 1024 / J.GB
+
+
+@pytest.mark.skipif(not os.path.exists("/proc/meminfo"), reason="the check reads /proc/meminfo")
+def test_shards_start_only_while_they_fit_in_the_memory_left(setup):
+    """The memory left beside the mapped files and the spare holds two compare shards at once
+    and four of the other kinds: never more run together, whatever the cores."""
+    bench = setup.config("bench")
+    room = mem_total_gb() - 1.0 - 1.0
+    bench["memory"] = {"process_gb": {k: room / 4.5 for k in M.LAB_PEAK_GB},
+                       "spare_gb": 1.0, "mapped_gb": 1.0}
+    bench["memory"]["process_gb"]["compare"] = room / 2.5
+    running = os.path.join(setup.tmp, "running")
+    os.makedirs(running)
+    r = setup.run(bench, "B", FAKE_SLEEP=0.15, FAKE_RUNNING=running)
+    assert r.returncode == 0, r.stderr
+    with open(running + ".log") as f:
+        seen = [int(x) for x in f]
+    assert max(seen) <= 4 and max(seen) >= 2
+    assert '"memory_gb":' in r.stdout
+
+
+def kept_records(folder, what, deals, seed, path, **change):
+    os.makedirs(folder, exist_ok=True)
+    rec = {"state": "done", "deals": deals, "seed": seed, "bytes": os.path.getsize(path),
+           "file": os.path.basename(path), "kept": {"sha256": J.sha256_of(path)}, **change}
+    with open(os.path.join(folder, f"s1b-r0s-{what}.json"), "w") as f:
+        json.dump(rec, f)
+
+
+def test_the_leaf_tables_from_r0_searchs_kept_copy(setup):
+    """r0_search's judged run kept Mark 3's leaf tables at the same deals and seed: the bench
+    takes them by their sha256 (REUSE_ARTIFACTS puts them in D) and builds nothing."""
+    kept = os.path.join(setup.tmp, "r0s")
+    copy_ = os.path.join(setup.tmp, "r0s-files", "s1b-r0s-lab_n.bps.leaf")
+    os.makedirs(os.path.dirname(copy_))
+    with open(copy_, "w") as f:
+        f.write("the kept tables")
+    kept_records(kept, "leaf", 20, M.LEAF["seed"], copy_)
+    bench = setup.config("bench", "S", "--kept", kept)
+    assert bench["leaf"]["from"] == "s1b-r0s-lab_n.bps.leaf"
+    assert bench["leaf"]["sha256"] == J.sha256_of(copy_)
+    assert bench["projection"]["leaf_hours"] == 0
+    b = setup.folder("B")
+    r = setup.run(bench, "B")
+    assert r.returncode == 2 and "REUSE_ARTIFACTS" in r.stderr     # not put there yet
+    shutil.copyfile(copy_, os.path.join(b, "s1b-r0s-lab_n.bps.leaf"))
+    r = setup.run(bench, "B")
+    assert r.returncode == 0, r.stderr
+    assert not {"leaf", "leafpart"} & {c[0] for c in setup.calls()}
+    rec = J.read_json(b, J.LEAF)
+    assert rec["from"] == "s1b-r0s-lab_n.bps.leaf" and rec["sha256"] == J.sha256_of(copy_)
+    assert os.path.samefile(os.path.join(b, "lab_n.bps.leaf"), os.path.join(b, rec["from"]))
+    # A copy that isn't the recorded one is refused.
+    d = setup.folder("C")
+    with open(os.path.join(d, "s1b-r0s-lab_n.bps.leaf"), "w") as f:
+        f.write("other tables")
+    r = setup.run(bench, "C")
+    assert r.returncode == 2 and "not the config's" in r.stderr
+
+
+def test_a_kept_record_of_another_build_is_refused(setup):
+    kept = os.path.join(setup.tmp, "r0s")
+    kept_records(kept, "leaf", 20, M.LEAF["seed"] + 1, setup.strategy)
+    with pytest.raises(SystemExit):
+        setup.config("bench", "S", "--kept", kept)
