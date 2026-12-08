@@ -14,8 +14,12 @@ The switches (PLAN.md, "Switches"):
 - ``--searcher S|S_pf``: the candidate C, the lab's S or S_pf letter for letter on Mark 3
   (option B's result picks it);
 - ``--edge 5|10``: the gate's edge for the strength conditions, bb/100 (Kevin's question 29);
-- ``--exploiters unpaired|paired``: the exploiter condition sized as the pilot registered it
-  (unpaired) or from the bench's paired sd (a change for Kevin to approve first);
+- ``--exploiters unpaired|paired|neyman|control``: the exploiter condition sized and read as
+  the pilot registered it (unpaired), or from the bench's sds (``--sd-from``): paired (row j,
+  the same deals, the paired SE), neyman (row r, R0 on more deals than C, unpaired) or control
+  (row s, R0 on more deals, read as a control variate with the config's beta). Kevin approved
+  j, r and s on 8 Dec 2026 (PLAN.md, safeguard 1); ``exploiter_sizes`` has the formulas, and
+  the gate's printout the cost of each;
 - ``--part all|strength|exploiters`` (the gate only; PLAN.md, safeguard 1, row q): the whole
   gate in one launch, or its two parts in two launches, C1 the strength conditions with the
   reported rows and C2 the exploiter condition, launched only if all six strength readings
@@ -194,12 +198,95 @@ def dirty() -> List[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
+def split(var_a: float, var_b: float, cost_a: float, cost_b: float, se: float) -> tuple:
+    """Neyman's allocation: the deals n_a and n_b that cost least (cost_a n_a + cost_b n_b)
+    for var_a / n_a + var_b / n_b = se^2, each in proportion to the root of its variance over
+    its cost a deal."""
+    k = (math.sqrt(var_a * cost_a) + math.sqrt(var_b * cost_b)) / se ** 2
+    return k * math.sqrt(var_a / cost_a), k * math.sqrt(var_b / cost_b)
+
+
+def correlation(sd_c: float, sd_r0: float, sd_paired: float) -> float:
+    """C's and R0's correlation a deal from the two sides' sds and their paired difference's
+    (sd_paired^2 = sd_c^2 + sd_r0^2 - 2 rho sd_c sd_r0), kept within -0.99 and 0.99."""
+    rho = (sd_c ** 2 + sd_r0 ** 2 - sd_paired ** 2) / (2 * sd_c * sd_r0)
+    return max(-0.99, min(0.99, rho))
+
+
+def exploiter_sizes(how: str, te: float, registered: int, sd: Optional[dict] = None,
+                    cost_c: float = 1.0, cost_r0: float = 1.0) -> dict:
+    """One exploiter's deals on C (``c_deals``, R on the same deals) and on R0 (``r0_deals``,
+    from deal 0 on the same seed, so R0's include C's), sized for the registered SE (Te = 3.753
+    SE) under reading ``how`` (job.EXPLOITER_READINGS), with ``beta`` for the control reading.
+    ``sd``: the bench's sds a deal, ``c``, ``r0`` and ``paired``; ``cost_c`` and ``cost_r0``:
+    CPU seconds a deal of C's side (R's included) and of R0's.
+
+    - unpaired: the registered deals on both sides.
+    - paired (j): (sd_paired 3.753 / Te)^2 on both.
+    - neyman (r): unpaired, the SE of two independent sides, each side's deals in proportion
+      to its sd over the root of its cost (``split``).
+    - control (s): C's and R0's paired deals, and R0 on more deals of its own. The estimate is
+      C's mean minus beta R0's on C's deals minus (1 - beta) R0's on all its deals, unbiased
+      for any beta fixed in advance; at beta = rho sd_c / sd_r0 its variance is
+      sd_c^2 (1 - rho^2) / n + (1 - beta)^2 sd_r0^2 / N, split as above. Where R0's deals
+      would come out fewer than C's, it is the paired reading (beta 1)."""
+    se = te / TE_SE
+    if how == "unpaired":
+        return {"c_deals": registered, "r0_deals": registered, "beta": None}
+    if how == "paired":
+        n = int(math.ceil((sd["paired"] / se) ** 2))
+        return {"c_deals": n, "r0_deals": n, "beta": None}
+    if how == "neyman":
+        n, big = split(sd["c"] ** 2, sd["r0"] ** 2, cost_c, cost_r0, se)
+        n = int(math.ceil(n))
+        return {"c_deals": n, "r0_deals": max(n, int(math.ceil(big))), "beta": None}
+    if how == "control":
+        rho = correlation(sd["c"], sd["r0"], sd["paired"])
+        beta = rho * sd["c"] / sd["r0"]
+        n, big = split(sd["c"] ** 2 * (1 - rho ** 2), (1 - beta) ** 2 * sd["r0"] ** 2, cost_c,
+                       cost_r0, se)
+        if big <= n:
+            paired = exploiter_sizes("paired", te, registered, sd)
+            return {**paired, "beta": 1.0}
+        return {"c_deals": int(math.ceil(n)), "r0_deals": int(math.ceil(big)), "beta": beta}
+    raise ValueError(how)
+
+
+def exploiter_sds(paired: Optional[str], side: Optional[str], reading: Optional[str]) -> tuple:
+    """The exploiters' sds a deal, ``({settings: paired sd}, {settings: (C's, R0's)})``, from
+    ``--paired-sd`` and ``--side-sd`` (``fcpa6=410,...``; ``fcpa6=410:410,...``) or from the
+    bench's reading (``--sd-from``: its ``exploiter_sd``, wide-H taking wide-T's: the bench
+    holds wide-H back for the gate). Each is None when not given."""
+    def pairs(text: str) -> dict:
+        out = dict(x.split("=") for x in text.split(","))
+        if sorted(out) != sorted(J.LBR6_SETTINGS):
+            raise ValueError(f"one figure for each of {', '.join(J.LBR6_SETTINGS)}")
+        return out
+
+    p = {k: float(v) for k, v in pairs(paired).items()} if paired else None
+    s = {k: tuple(float(x) for x in v.split(":")) for k, v in pairs(side).items()} \
+        if side else None
+    if s is not None and any(len(v) != 2 for v in s.values()):
+        raise ValueError("--side-sd: C's sd and R0's, as C:R0")
+    if reading:
+        with open(reading, encoding="utf-8") as f:
+            got = json.load(f)["exploiter_sd"]
+        got = {**got, "wide-h": got["wide-t"]}
+        p = p or {k: float(got[k]["sd_paired"]) for k in J.LBR6_SETTINGS}
+        s = s or {k: (float(got[k]["sd_c"]), float(got[k]["sd_r0"])) for k in J.LBR6_SETTINGS}
+    for v in list((p or {}).values()) + [x for v in (s or {}).values() for x in v]:
+        if not v > 0:
+            raise ValueError("every sd is above 0")
+    return p, s
+
+
 class Plan:
     def __init__(self, a: argparse.Namespace):
         self.a = a
         self.rates = self.unit_rates()
         self.conditions: Dict[str, dict] = {}
         self.cost: Dict[str, dict] = {}
+        self.exploiter_plan: Dict[str, dict] = {}
         self.mapped = 0.0
         self.builds_leaf = True
         self.gb = self.memory()
@@ -388,12 +475,59 @@ class Plan:
         units = per * (c["shards"] // k)
         self.cost[name] = {"units": units, "unit": "deals", "cpu_hours": units * rate / 3600}
 
-    def exploiter_deals(self, settings: str) -> int:
+    def more_deals(self, name: str, like: str, against: str, rate: float, total: int) -> None:
+        """An LBR6 side on ``like``'s seed and settings from deal 0, on at least ``total``
+        deals and at least all of ``like``'s (so its deals include ``like``'s), in shards of
+        its own size (``add``). The dry run's: ``like``'s shards and one more."""
+        c = self.conditions[like]
+        fields = {k: v for k, v in c.items() if k not in ("kind", "shards", "hours", "deals")}
+        fields["against"] = against
+        mine = c["deals"] * c["shards"]
+        if self.a.tiny:
+            self.conditions[name] = {**c, "against": against, "shards": c["shards"] + 1}
+            units = c["deals"] * (c["shards"] + 1)
+            self.cost[name] = {"units": units, "unit": "deals", "cpu_hours": units * rate / 3600}
+            return
+        self.add(name, "lbr6", max(total, mine), rate, **fields)
+
+    def exploiter_sizes(self, settings: str, how: Optional[str] = None) -> dict:
+        """C's and R0's deals for one exploiter under reading ``how`` (``--exploiters`` by
+        default; ``exploiter_sizes``), at the bench's rates when given: a deal of C's side
+        costs the searcher's and R's (a blueprint, on C's deals), a deal of R0's a blueprint's.
+        ``sd``: the sds it was sized from (None for the registered sizes)."""
+        a = self.a
+        how = how or a.exploiters
         e = EXPLOITERS[settings]
-        if self.a.exploiters == "unpaired":
-            return e["deals"]
-        sd = self.a.paired_sd[settings]
-        return int(math.ceil((sd * TE_SE / e["te"]) ** 2))
+        sd = None
+        if how != "unpaired":
+            c, r0 = (a.side_sd or {}).get(settings, (None, None))
+            sd = {"c": c, "r0": r0, "paired": (a.paired_sd or {}).get(settings)}
+        bp = self.rate("lbr6", "blueprint")
+        out = exploiter_sizes(how, e["te"], e["deals"], sd,
+                              self.rate("lbr6", settings=settings) + bp, bp)
+        out["sd"] = sd
+        return out
+
+    def exploiter_costs(self) -> Dict[str, float]:
+        """The exploiter condition's CPU hours, both runs, under each reading the sds given
+        allow (C's and R's sides on C's deals, R0's on its own; before rounding to whole
+        shards): the figures the choice between j, r and s is made on (PLAN.md, "The
+        money")."""
+        a = self.a
+        bp = self.rate("lbr6", "blueprint")
+        needs = {"unpaired": (), "paired": (a.paired_sd,), "neyman": (a.side_sd,),
+                 "control": (a.paired_sd, a.side_sd)}
+        out = {}
+        for how in J.EXPLOITER_READINGS:
+            if any(x is None for x in needs[how]):
+                continue
+            total = 0.0
+            for settings in EXPLOITERS:
+                s = self.exploiter_sizes(settings, how)
+                c_rate = self.rate("lbr6", settings=settings)
+                total += 2 * (s["c_deals"] * (c_rate + bp) + s["r0_deals"] * bp) / 3600
+            out[how] = round(total, 1)
+        return out
 
     def gate(self, tuning: List[str], held: List[str]) -> None:
         """The gate and its repeat (the gates table's S1b rows, with the amendments): C at one
@@ -414,14 +548,27 @@ class Plan:
             self.add(f"{tag}-eq", "table-match", size["equilibrium"], self.rate("table-match"),
                      field="M3T", agent="C", seed=SEEDS["equilibrium"][run])
             for settings, place in LBR6_PLACE.items():
-                deals = self.exploiter_deals(settings)
+                sizes = self.exploiter_sizes(settings)
                 seed = SEEDS["lbr6"][run] + place
                 short = {"fcpa6": "f", "wide-t": "wt", "wide-h": "wh"}[settings]
-                self.add(f"{tag}-{short}-c", "lbr6", deals, self.rate("lbr6", settings=settings),
+                c = f"{tag}-{short}-c"
+                bp = self.rate("lbr6", "blueprint")
+                self.add(c, "lbr6", sizes["c_deals"], self.rate("lbr6", settings=settings),
                          against="C", settings=settings, seed=seed)
-                for side, key in (("r0", "R0L"), ("r", "RL")):
-                    self.same_deals(f"{tag}-{short}-{side}", f"{tag}-{short}-c", key,
-                                    self.rate("lbr6", "blueprint"))
+                if sizes["r0_deals"] > sizes["c_deals"]:
+                    # r and s: R0 from deal 0 on the same seed, on more deals than C.
+                    self.more_deals(f"{tag}-{short}-r0", c, "R0L", bp, sizes["r0_deals"])
+                else:
+                    self.same_deals(f"{tag}-{short}-r0", c, "R0L", bp)
+                self.same_deals(f"{tag}-{short}-r", c, "RL", bp)
+                # What runs (whole shards, at least the sizes), and what sized it.
+                played = {side: self.conditions[f"{tag}-{short}-{side}"]["deals"]
+                          * self.conditions[f"{tag}-{short}-{side}"]["shards"]
+                          for side in ("c", "r0")}
+                self.exploiter_plan[settings] = {
+                    "c_deals": played["c"], "r0_deals": played["r0"], "beta": sizes["beta"],
+                    "sized": {"c_deals": sizes["c_deals"], "r0_deals": sizes["r0_deals"]},
+                    "sd": sizes["sd"]}
             self.add(f"{tag}-reg", "compare", a.regression_hands, self.rate("compare"), agent="C",
                      base="R0", tables=everything,
                      seeds={t: SEEDS["regression"][run] + i for i, t in enumerate(everything)},
@@ -476,15 +623,22 @@ def main(argv=None) -> int:
     p.add_argument("--edge", type=int, choices=(5, 10), default=None,
                    help="the gate's edge for the strength conditions (Kevin's question 29): "
                         "required for the gate, no default")
-    p.add_argument("--exploiters", choices=("unpaired", "paired"), default="unpaired")
+    p.add_argument("--exploiters", choices=J.EXPLOITER_READINGS, default="unpaired",
+                   help="how the gate reads (and sizes) its exploiter condition: unpaired as "
+                        "registered, or paired (j), neyman (r) or control (s), Kevin's decision "
+                        "of 8 Dec 2026 (PLAN.md, safeguard 1)")
     p.add_argument("--part", choices=J.PARTS, default="all",
                    help="the gate: the whole of it, or its strength part (C1) or its exploiters "
                         "(C2), each its own launch (row q)")
     p.add_argument("--cap", type=float, default=None,
                    help="the launch's cap in dollars (Kevin's BUDGET_USD): exit 2 if the "
                         "projection is over it (the config is still written, to read)")
-    p.add_argument("--paired-sd", default=None, help="with --exploiters paired: fcpa6=SD,wide-t=SD,"
-                   "wide-h=SD, the paired difference's sd a deal (from the bench)")
+    p.add_argument("--paired-sd", default=None, help="with --exploiters paired or control: "
+                   "fcpa6=SD,wide-t=SD,wide-h=SD, the paired difference's sd a deal (the bench's)")
+    p.add_argument("--side-sd", default=None, help="with --exploiters neyman or control: "
+                   "fcpa6=C:R0,wide-t=C:R0,wide-h=C:R0, C's and R0's sds a deal (the bench's)")
+    p.add_argument("--sd-from", default=None, help="the bench's reading (read.py --out): "
+                   "its exploiter_sd for --paired-sd and --side-sd (wide-H takes wide-T's)")
     p.add_argument("--bench", default=None, help="the bench launch's results folder")
     p.add_argument("--leaf-sha256", default=None,
                    help="the leaf's tables sha256 (job.leaf_digests; else --bench's)")
@@ -553,10 +707,14 @@ def main(argv=None) -> int:
         p.error("--without: n, m or p, and only for the gate")
     if a.part != "all" and a.phase != "gate":
         p.error("--part: only for the gate")
-    if a.exploiters == "paired":
-        if not a.paired_sd:
-            p.error("--exploiters paired needs --paired-sd")
-        a.paired_sd = {k: float(v) for k, v in (x.split("=") for x in a.paired_sd.split(","))}
+    try:
+        a.paired_sd, a.side_sd = exploiter_sds(a.paired_sd, a.side_sd, a.sd_from)
+    except (ValueError, KeyError, OSError) as e:
+        p.error(f"--paired-sd, --side-sd or --sd-from: {e}")
+    if a.exploiters in ("paired", "control") and a.paired_sd is None:
+        p.error(f"--exploiters {a.exploiters} needs the paired sds (--paired-sd or --sd-from)")
+    if a.exploiters in ("neyman", "control") and a.side_sd is None:
+        p.error(f"--exploiters {a.exploiters} needs C's and R0's sds (--side-sd or --sd-from)")
     if dirty() and not (a.allow_dirty or a.tiny):
         p.error("the checkout has changes under engine/, app/ or tools/: the config must be "
                 "the commit's (git status)")
@@ -620,6 +778,7 @@ def main(argv=None) -> int:
         "phase": a.phase, "searcher": a.searcher,
         "edge": a.edge if a.phase == "gate" else None,
         "exploiters": a.exploiters if a.phase == "gate" else None,
+        "exploiter_plan": plan.exploiter_plan if a.phase == "gate" else None,
         "part": a.part if a.phase == "gate" else None,
         "build": commit(),
         "sources": {"engine": {"path": a.engine_path, **tree_digest(a.engine_src)},
@@ -648,6 +807,8 @@ def main(argv=None) -> int:
     }
     cfg["run"] = J.shard_names(cfg)
     cfg["projection"] = plan.projection()
+    if a.phase == "gate":
+        cfg["projection"]["exploiter_cpu_hours"] = plan.exploiter_costs()
     if a.phase != "bench" and not all(t.get("sha256" if t.get("from") else "tables_sha256")
                                       for t in (leaf, pf) if t is not None):
         p.error("after the bench, the leaf tables' sha256s come from --bench DIR (or "
@@ -675,6 +836,15 @@ def main(argv=None) -> int:
           f"${a.price}/h")
     for k, v in pr["by_condition"].items():
         print(f"  {k:16s} {v['units']:>9,} {v['unit']:5s} {v['cpu_hours']:9.1f} CPU h")
+    if a.phase == "gate":
+        per = plan.concurrency("lbr6") * a.packing
+        print("  the exploiter condition under each reading the sds given allow (both runs): "
+              + "; ".join(f"{k} {v} CPU h, about ${v / per * a.price:.2f}"
+                          for k, v in pr["exploiter_cpu_hours"].items())
+              + f" (this config: {a.exploiters})")
+        for s, e in plan.exploiter_plan.items():
+            beta = f", beta {e['beta']:.4f}" if e["beta"] is not None else ""
+            print(f"  {s:7s} C {e['c_deals']:,} deals, R0 {e['r0_deals']:,}{beta}")
     return code
 
 

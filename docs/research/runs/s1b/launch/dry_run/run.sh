@@ -56,11 +56,13 @@ read_ loo L
 # 3. The gate in two launches (PLAN.md, row q): C1, the strength part and the reported rows;
 # C2, the exploiters, stopped by SIGTERM once 12 shards are done, then started again. Both
 # configs are made together. At these sizes C1 reads FAIL; C2 runs anyway, to check it (a real
-# C2 is launched only on NEXT). Then both read together.
+# C2 is launched only on NEXT). Then both read together. The exploiters are read as LAUNCH.md
+# reads them (row s, control), sized from the bench's reading: R0 on one shard more than C.
+GATE_X=(--exploiters control --sd-from "$DRY/bench.reading.json")
 for P in strength exploiters; do
   L=gate-${P:0:1}
   python -m tools.s1b_launch.make_config --phase gate --part $P --searcher S_pf --edge 10 \
-    --bench "$DRY/B" "${COMMON[@]}" --out "$DRY/$L.json" > "$DRY/$L.cfg.out" \
+    --bench "$DRY/B" "${COMMON[@]}" "${GATE_X[@]}" --out "$DRY/$L.json" > "$DRY/$L.cfg.out" \
     || { echo "gate $P config failed"; exit 1; }
 done
 folder C1 && cp "$DRY"/B/part-*.leafpart "$DRY/C1/" && job "$DRY/gate-s.json" C1 gate-s
@@ -80,7 +82,8 @@ echo "gate-se read $?"
 grep -E '^(verdict|not read)' "$DRY/gate-se.read.err"
 # 4. The whole gate in one launch (--part all), to compare: the same shards, the same results.
 python -m tools.s1b_launch.make_config --phase gate --searcher S_pf --edge 10 --bench "$DRY/B" \
-  "${COMMON[@]}" --out "$DRY/gate.json" > "$DRY/gate.cfg.out" || { echo "gate config failed"; exit 1; }
+  "${COMMON[@]}" "${GATE_X[@]}" --out "$DRY/gate.json" > "$DRY/gate.cfg.out" \
+  || { echo "gate config failed"; exit 1; }
 folder G && cp "$DRY"/B/part-*.leafpart "$DRY/G/" && job "$DRY/gate.json" G gate
 read_ gate G
 python3 "$R/docs/research/runs/s1b/launch/dry_run/same_results.py" "$DRY/gate.json" "$DRY/G" \

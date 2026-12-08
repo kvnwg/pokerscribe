@@ -9007,6 +9007,89 @@ searcher) and any other $0 way to cut the gate's cost without weakening what it 
 
 $0. Nothing was promoted, tuned or paid for.
 
+## S1b launch: the gate in two launches (q), and the exploiters' readings j, r and s, built (8 Dec 2026)
+
+A worker for the manager, at $0 in a container (4 cores); nothing rented, paid or launched. The
+manager asked for q and u to be built ("q changes no condition, size, bar or verdict, and u must
+be exact"), v measured at $0 if an aarch64 path allowed it, and a one-screen summary for Kevin
+at the top of PLAN.md's "The money". Later on 8 Dec **Kevin approved j (paired sizing), r (a
+Neyman split) and s (a control variate on j) and declined t (A6 deciding), on the manager's
+recommendation**, and the manager asked for j, r and s to be built too. Every change here keeps
+out of the files r0_search's pilot.json pins (`engine/`, and the Python the comparison
+imports); u, an engine change, is in PR #228 with the rest of the engine part, held until
+r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNCH.md`,
+`dry_run/README.md` (section 5).
+
+- **q, built.** `make_config --part strength` and `--part exploiters` write C1 (the six
+  strength readings and the reported rows) and C2 (the six exploiter readings) from one call;
+  `--part all` is the single launch. `read.py` reads C1 alone (NEXT, launch C2, or FAIL) and
+  C1 with C2 as the one gate. It refuses C2 alone, parts that differ in anything but their
+  conditions, and parts that share a condition. The job checks that a part holds only its
+  conditions. Tests on the stand-in tools: the two parts are the whole gate, paired and
+  unpaired; a part is only for the gate; and end to end, the bench, the whole gate, then C1 and
+  C2. Every shard file is the same byte for byte, and the readings are the same but for the
+  parts' names, in either order.
+- **j, r and s, built** (`make_config --exploiters paired|neyman|control`, `--sd-from` the
+  bench's reading; `read.estimate`). The bar (Δe + 1.96 SE < Te), Te = 3.753 SE and the
+  false-fail rate are the registered ones; the deals and the estimator change.
+  - j: C and R0 on the same n = (sd_paired 3.753 / Te)² deals, the paired SE.
+  - r: C on n deals, R0 on N from deal 0 (its first n are C's), split to cost least for the
+    SE (each side in proportion to its sd over the root of its CPU a deal; C's side pays for
+    R's too). Δe = C's mean minus R0's; the SE of two independent sides, or the larger one
+    with the sides' covariance on their common deals where that is below 0.
+  - s: C and R0 paired on n deals, R0 alone on N - n more; Δe = mean(c) - β mean(r0 on C's
+    deals) - (1 - β) mean(r0 on all N), β = ρ sd_c / sd_r0 fixed in the config from the
+    bench's sds, so unbiased whatever β is. Its variance sd_c²(1 - ρ²) / n + (1 - β)² sd_r0² / N
+    is split by r's rule; where R0's extra deals wouldn't pay it is j (β 1). The SE comes from
+    the gate's deals: Var(c - a r0) / n + b² Var(r0 beyond C's) / (N - n), a = β + (1 - β) n / N,
+    b = (1 - β)(N - n) / N.
+  - The config keeps each exploiter's deals on C and on R0, β and the sds (`exploiter_plan`);
+    the job refuses a plan its conditions don't play; read.py refuses R0 rows that don't run
+    from deal 0 past C's on C's seed and exploiter. make_config prints the exploiter
+    condition's cost under every reading at the bench's rates and sds.
+  - Tests (23, `test_exploiter_readings.py`; tolerances written before they ran): the split
+    reaches the SE at the least cost; each reading reaches the registered SE and one deal fewer
+    of C's misses it; s costs no more than j or r; the configs, the plan check and the refusals;
+    s's estimate is its definition (β 1 is j, β 0 is r); **over 400 simulated gates the
+    estimate is unbiased (within 4 of its SEs) and its SE is within 15% of its spread**, for s
+    at β 0.5 and 0.2 and for r at ρ 0.5 and -0.5; and end to end on the stand-in tools, the
+    bench, then the gate read under r and under s, whose Δe and SE are the estimate's from the
+    stand-in's own deal values.
+- **The dry run** on the real engine, the gate read under s: in `dry_run/README.md`, section 5 (run after this entry was written, at a local merge of this branch with #228).
+- **u, built, in PR #228** (`engine/crates/subgame/src/cfr.rs`). A node's regrets and
+  prediction change only in its own player's update, so the strategy regret matching gave at
+  the node in the other player's update is still current in the node's own. The solver now
+  keeps it (`matched`) and reads it back, which halves the regret matching. It is exact:
+  - 36 fingerprints of every number the solver keeps or returns after 30 iterations, taken
+    from the code before the change, are the same. They cover river and turn, frozen nodes,
+    the parallel walk, four methods, f32 and f64, and three kinds of warm start.
+  - Reuse on, off and mixed give the same bits, and a spoiled kept strategy changes the
+    result only with reuse on (the test shows that it is read).
+  - 40 deals of LBR6 against S: the deal rows of fcpa6 and of wide-T from the binary
+    before u and the binary with it are the same files byte for byte, and the reports are
+    the same but for their timings.
+- **u's speed** (40 deals at k10 on lab_n, 4 threads, old and new binaries interleaved): CPU
+  fcpa6 555.8 s before, 541.3 s with u (0.974); wide-T 927.4 s and 880.6 s (0.950). Both are
+  under the profile's 8% estimate, although regret matching was 17% of the time. Peak memory
+  rose from 1,614 to 1,682 MB (fcpa6) and from 1,240 to 1,300 MB (wide-T) on 4 threads, about
+  4%. At make_config's memory model that still leaves 62 LBR6 shards at once.
+  `profile/u40.sh`, `profile/results/u/`.
+- **v, not measured.** This container is x86_64 and no ARM machine is attached. A1 showed
+  aarch64 builds (generic and `neoverse-v2`) are exact under qemu, which says nothing about
+  speed. D0 or the bench can time both builds on one shard.
+- **The gate's cost** (central rates, edge 10, [REG] 6,000; `profile/results/price.txt`, j, r
+  and s sized by make_config's own code at the planning sds): a failed gate costs $40.97 with q,
+  against $252.52. When the exploiters run, q costs $254.28 and q + u $245.55; on top of q + u,
+  j $144.64, r $163.31 and **s $128.74** (expected at a true +10: $68.14, $73.04 and $63.98;
+  q + u alone $94.60). `LAUNCH.md`'s C2 command reads s. PLAN.md's "The money" opens with them
+  on one screen.
+- **Tests.** `tools/s1b_launch/tests`: 105 passed (78 before, 4 for q, 23 for j, r and s);
+  `tools/s1b_r0s/tests` pass, its pilot's sources digest included (nothing it pins changed).
+  `cargo test --release --locked` in `engine/` on #228: 828 passed, none failed (33 ignored,
+  the nightly ones).
+
+$0. Nothing was promoted, tuned or paid for.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
