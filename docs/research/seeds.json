@@ -124,8 +124,8 @@
     {
       "name": "roadmap-s1b0-comparisons",
       "milestone": "S1a",
-      "seeds": [1301566, 1301600],
-      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census. Split on 4 Dec 2026: 1,301,526 to 1,301,545 went to s1b0-b-lab-n-search, 1,301,546 to 1,301,557 to s1b0-r0p-b0-mac, and 1,301,558 to 1,301,565 to s1b0-b-lab-n-pfsearch.",
+      "seeds": [1301596, 1301600],
+      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census. Split on 4 Dec 2026: 1,301,526 to 1,301,545 went to s1b0-b-lab-n-search, 1,301,546 to 1,301,557 to s1b0-r0p-b0-mac, and 1,301,558 to 1,301,565 to s1b0-b-lab-n-pfsearch. Split on 7 Dec 2026: 1,301,566 to 1,301,581 went to s1b0-b-lab-n-pfsearch-b (option B, on its own branch). Split on 8 Dec 2026: 1,301,582 to 1,301,595 went to s1b0-b-lab-n-pfsearch-tradeoffs.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
     },
@@ -381,6 +381,14 @@
       "use": "S1b.0: candidate (b) with the preflop search of pots of two on (S_pf; docs/research/runs/s1b/b_lab/PREREG_PF.md), a variant of s1b0-b-lab-n-search's screen. Its judged runs keep s1b0-b-lab-n-search's seeds so that they pair with (b)'s (the tables 1,301,526 to 1,301,532, LBR6-wide-T 1,301,536, the arena's equivalence check 1,301,537, the decision-speed set 1,301,538). This block: 1,301,558 builds lab_n.bps.pfleaf; the pilot (never pooled) 1,301,559 the tables, 1,301,560 the arena, 1,301,561 LBR6; 1,301,562 to 1,301,565 held for reruns. Read once, no repeat (a screen).",
       "registered_in": "docs/research/runs/s1b/b_lab/PREREG_PF.md",
       "date": "2026-12-04"
+    },
+    {
+      "name": "s1b0-b-lab-n-pfsearch-tradeoffs",
+      "milestone": "S1a",
+      "seeds": [1301582, 1301595],
+      "use": "S1b.0: the lab measurement of S_pf's unknown-cost trade-offs p1, p3 and p5 on the preflop search of lab_n (pfsearch:, docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md). 1,301,582 builds the 80,000-deal preflop leaf tables, 1,301,583 the 16-lane ones, 1,301,584 another 20,000-deal draw; the pilot (never pooled) 1,301,585 the tables and 1,301,586 LBR6 (and the build check); LBR6-wide-T 1,301,587 for every arm; the tables 1,301,588 + the table's place in TUNING_TABLES for every arm; 1,301,595 held for a rerun. Read once.",
+      "registered_in": "docs/research/runs/s1b/b_lab/pf/tradeoffs/PREREG.md",
+      "date": "2026-12-08"
     }
   ]
 }
