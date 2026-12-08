@@ -752,6 +752,26 @@ def test_the_bench_reading_checks_the_stops(setup):
         R.read_bench(b, bench)
 
 
+@pytest.mark.parametrize("change", [None, {"seed": 7}, {"plays": "other"},
+                                    {"first_deal": 30}, {"deals": 14}])
+def test_a_paired_side_on_other_deals_is_not_read(tmp_path, monkeypatch, change):
+    """Reviewer M2: the anchor's side is read against C's only if it played C's deals."""
+    def report(name, first, **kw):
+        r = {"seed": 5, "settings": "fcpa6", "plays": "R0L", "players": 6, "stack_bb": 100.0,
+             "rake": None, "replays_per_deal": 6, "first_deal": first, "deals": 15, **kw}
+        path = tmp_path / f"{name}-{first}.json"
+        path.write_text(json.dumps(r))
+        return str(path)
+    sides = {"c": [report("c", 0), report("c", 15)],
+             "r0": [report("r0", 0), report("r0", 15, **(change or {}))]}
+    monkeypatch.setattr(R, "files", lambda results, cfg, cond, ext: sides[cond])
+    if change is None:
+        R.same_deals("x", {}, "c", "r0")
+    else:
+        with pytest.raises(R.Unpaired):
+            R.same_deals("x", {}, "c", "r0")
+
+
 def test_the_leave_one_out_rule_is_roadmap_2_9_as_written():
     up, down = {"bb100": 1.0}, {"bb100": -1.0}
     assert R.loo_verdict([{"tables": up, "wide_t": up}] * 2) == ("KEEP", False)

@@ -54,6 +54,39 @@ class Missing(Exception):
     pass
 
 
+class Unpaired(Missing):
+    """The two sides of a paired LBR6 figure didn't play the same deals."""
+
+
+# What both sides of a paired LBR6 figure must share, report by report (reviewer M2): the deals
+# themselves come from the seed and the deal numbers; the rest is the exploiter's settings.
+PAIRED_KEYS = ("seed", "settings", "plays", "players", "stack_bb", "rake", "replays_per_deal")
+
+
+def same_deals(results: str, cfg: dict, cond: str, minus: str) -> None:
+    """Refuses a paired LBR6 reading unless ``minus`` played ``cond``'s deals: the same seed
+    and exploiter in every report, and the same deal numbers (``merge_lbr6`` then compares
+    deal by deal)."""
+    sides = {}
+    for c in (cond, minus):
+        reports = []
+        for p in files(results, cfg, c, "json"):
+            with open(p) as f:
+                reports.append(json.load(f))
+        keys = {json.dumps([r.get(k) for k in PAIRED_KEYS], sort_keys=True) for r in reports}
+        if len(keys) != 1:
+            raise Unpaired(f"{c}: its shards differ in seed or exploiter")
+        spans = sorted((r.get("first_deal", 0), r["deals"]) for r in reports)
+        end = None
+        for first, n in spans:
+            if end is not None and first != end:
+                raise Unpaired(f"{c}: its shards' deals don't run on from one another")
+            end = first + n
+        sides[c] = (keys.pop(), spans[0][0], end)
+    if sides[cond] != sides[minus]:
+        raise Unpaired(f"{minus} didn't play {cond}'s deals (seed, exploiter or deal numbers)")
+
+
 def files(results: str, cfg: dict, cond: str, ext: str) -> List[str]:
     names = [n for n in cfg["run"] if J.condition_of(cfg, n) == cond]
     if not names:
@@ -85,6 +118,8 @@ def merged(results: str, cfg: dict, cond: str, minus: Optional[str] = None) -> d
     if kind == "lbr6":
         rows = files(results, cfg, cond, "csv")
         other = files(results, cfg, minus, "csv") if minus else ()
+        if minus:
+            same_deals(results, cfg, cond, minus)
         return S.merge_lbr6(sorted(rows, key=first_deal), files(results, cfg, cond, "json"),
                             sorted(other, key=first_deal))
     if kind == "table-match":
