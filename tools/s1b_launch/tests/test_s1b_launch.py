@@ -1,0 +1,593 @@
+"""S1b's launch job (tools/s1b_launch/job.py), its configs (make_config.py) and its reading
+(read.py), on stand-in commands (fake_tools.py): the configs as planned at full scale; a
+malformed config refused; a bench, a leave-one-out and a gate end to end and read; the leaf
+tables kept, built again from their parts on a new machine, and refused when they differ from
+the bench's; a shard failing once and twice; SIGTERM in the leaf build and in the shards; a
+source refused; the memory check."""
+import copy
+import json
+import math
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+import pytest
+
+from tools.s1b_launch import job as J
+from tools.s1b_launch import make_config as M
+from tools.s1b_launch import read as R
+from tools.s1b_launch.tests import fake_tools as F
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+FAKE = os.path.join(HERE, "fake_tools.py")
+TABLES = ("flop.abs", "turn.abs", "river.abs")
+SHARD_KINDS = ("compare", "b0arena", "table-match", "lbr6", "latency-run")
+
+
+def registry():
+    with open(os.path.join(ROOT, "docs", "research", "seeds.json")) as f:
+        return {a["name"]: tuple(a["seeds"]) for a in json.load(f)["allocations"]}
+
+
+def seeds_of(c):
+    return list(c["seeds"].values()) if c["kind"] == "compare" else [c["seed"]]
+
+
+# --- the configs at full scale ---
+
+@pytest.fixture(scope="module")
+def k200(tmp_path_factory):
+    d = tmp_path_factory.mktemp("k200")
+    for name in TABLES:
+        (d / name).write_text(name)
+    return str(d)
+
+
+def full(tmp, k200, *args):
+    out = os.path.join(str(tmp), "cfg.json")
+    assert M.main(["--tables-from", k200, "--allow-dirty", "--out", out, *args]) == 0
+    with open(out) as f:
+        return json.load(f)
+
+
+def total(c, tables=1):
+    return c["shards"] * (c["hands"] if c["kind"] == "compare" else c["deals"]) * tables
+
+
+def test_the_bench_is_every_kind_on_its_own_seeds(tmp_path, k200):
+    cfg = full(tmp_path, k200, "--phase", "bench", "--searcher", "S")
+    J.check_config(cfg)
+    c = cfg["conditions"]
+    assert sorted(c) == sorted(["bench-t", "bench-b", "bench-a", "bench-eq", "bench-fcpa6",
+                                "bench-fcpa6-r0", "bench-wt", "bench-wt-r0", "bench-lat"])
+    assert {c[k]["kind"] for k in c} == set(J.KINDS)
+    # Not wide-H, not the held-out tables: held back for the gate.
+    assert not any(v.get("settings") == "wide-h" for v in c.values())
+    assert c["bench-t"]["tables"] == list(M.tables()[0])
+    # The exploiters' two sides on the same deals (the paired sd).
+    for side in ("fcpa6", "wt"):
+        a, b = c[f"bench-{side}"], c[f"bench-{side}-r0"]
+        assert (a["seed"], a["deals"], a["shards"]) == (b["seed"], b["deals"], b["shards"])
+        assert (a["against"], b["against"]) == ("C", "R0L")
+    lo, hi = registry()["s1b-launch-bench"]
+    assert all(lo <= s <= hi for v in c.values() for s in seeds_of(v))
+    assert cfg["leaf"] == {**M.LEAF} and cfg["pfleaf"] is None
+    assert cfg["run"] == J.shard_names(cfg)
+    assert cfg["projection"]["leaf_hours"] > 0
+
+
+def test_the_agents_are_the_labs_searcher_on_mark3():
+    a = M.agents("S", "m.bps")
+    read = "read=never-all-in+near-all-in"
+    assert a["C"] == (f"search6:m.bps?{read}&iters=400/300/1000&min=32&multi=average"
+                      f"&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=m.bps.leaf&map=1")
+    assert a["R0"] == "blueprint:m.bps?read=never-all-in&map=1"
+    assert "multi" not in a["CM"] and read in a["CM"]
+    assert "read=" not in a["CN"]
+    assert "CP" not in a
+    p = M.agents("S_pf", "m.bps")
+    assert p["C"] == a["C"] + "&preflop=two" and "preflop" not in p["CP"]
+    assert p["CP"] == a["C"]
+
+
+@pytest.mark.parametrize("edge", [10, 5])
+def test_the_gate_is_sized_as_registered(tmp_path, k200, edge):
+    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", str(edge),
+               "--leaf-sha256", "a" * 64, "--leaf-bytes", "1")
+    J.check_config(cfg)
+    c = cfg["conditions"]
+    size = M.STRENGTH[edge]
+    reg = registry()
+    tuning, held = M.tables()
+    for run, tag in ((0, "g"), (1, "r")):
+        assert total(c[f"{tag}-arena"]) >= size["arena"]
+        assert total(c[f"{tag}-held"], 4) >= size["heldout"] and c[f"{tag}-held"]["tables"] == held
+        assert c[f"{tag}-held"].get("base") is None          # B0, compare.py's default
+        assert total(c[f"{tag}-eq"]) >= size["equilibrium"] and c[f"{tag}-eq"]["field"] == "M3T"
+        for settings, short in R.SHORT.items():
+            cc, r0, r = (c[f"{tag}-{short}-{x}"] for x in ("c", "r0", "r"))
+            assert total(cc) >= M.EXPLOITERS[settings]["deals"]
+            # The anchor's and R's sides on C's deals: the same seed and total, whole shards of C's.
+            for side, key in ((r0, "R0L"), (r, "RL")):
+                assert (side["seed"], side["settings"], total(side)) == \
+                    (cc["seed"], settings, total(cc))
+                assert side["deals"] % cc["deals"] == 0 and side["against"] == key
+            assert cc["seed"] == M.SEEDS["lbr6"][run] + M.LBR6_PLACE[settings]
+        assert c[f"{tag}-reg"]["tables"] == tuning + held and c[f"{tag}-reg"]["base"] == "R0"
+        for name, alloc in (("arena", "roadmap-s1b-strength"), ("held", "roadmap-s1b-strength"),
+                            ("eq", "roadmap-s1b-equilibrium"), ("f-c", "roadmap-s1b-robustness"),
+                            ("wh-c", "roadmap-s1b-robustness"), ("reg", "s1b-regression")):
+            lo, hi = reg[alloc]
+            assert all(lo <= s <= hi for s in seeds_of(c[f"{tag}-{name}"])), name
+    # The run and the repeat share no seed.
+    g = {s for k, v in c.items() if k.startswith("g-") for s in seeds_of(v)}
+    r = {s for k, v in c.items() if k.startswith("r-") for s in seeds_of(v)}
+    assert not g & r
+    lo, hi = reg["roadmap-s1b-reported"]
+    assert lo <= c["rake"]["seed"] <= hi and lo <= c["lat"]["seed"] <= hi
+    assert c["rake"]["rake"] == "5,3,nfnd" and c["lat"]["fallback"] == "RL"
+    assert cfg["leaf"]["sha256"] == "a" * 64 and cfg["edge"] == edge
+
+
+def test_paired_exploiters_take_their_deals_from_the_sd(tmp_path, k200):
+    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--exploiters", "paired",
+               "--paired-sd", "fcpa6=300,wide-t=500,wide-h=600", "--leaf-sha256", "a" * 64,
+               "--leaf-bytes", "1")
+    c = cfg["conditions"]
+    for short, settings, sd in (("f", "fcpa6", 300), ("wt", "wide-t", 500), ("wh", "wide-h", 600)):
+        want = math.ceil((sd * M.TE_SE / M.EXPLOITERS[settings]["te"]) ** 2)
+        assert want <= total(c[f"g-{short}-c"]) < want + c[f"g-{short}-c"]["deals"]
+
+
+def test_the_leave_one_out_with_the_preflop_search(tmp_path, k200):
+    cfg = full(tmp_path, k200, "--phase", "loo", "--searcher", "S_pf", "--leaf-sha256", "a" * 64,
+               "--leaf-bytes", "1", "--pfleaf-sha256", "b" * 64, "--pfleaf-bytes", "1")
+    J.check_config(cfg)
+    c = cfg["conditions"]
+    lo, hi = registry()["s1b-leave-one-out"]
+    for run in (1, 2):
+        for x, other in (("n", "CN"), ("m", "CM"), ("p", "CP")):
+            t, e = c[f"loo{run}-{x}-t"], c[f"loo{run}-{x}-e"]
+            assert (t["agent"], t["base"]) == ("C", other) and e["against"] == other
+            assert total(t) >= 10_800
+            # C-x's LBR6 side on C's deals, shard for shard.
+            ce = c[f"loo{run}-c-e"]
+            assert {k: v for k, v in e.items() if k != "against"} == \
+                {k: v for k, v in ce.items() if k != "against"}
+        assert all(lo <= s <= hi for k, v in c.items() if k.startswith(f"loo{run}-")
+                   for s in seeds_of(v))
+    assert not {s for k, v in c.items() if k.startswith("loo1") for s in seeds_of(v)} & \
+        {s for k, v in c.items() if k.startswith("loo2") for s in seeds_of(v)}
+    assert cfg["pfleaf"]["sha256"] == "b" * 64 and "preflop=two" in cfg["agents"]["C"]
+
+
+def test_a_later_launch_needs_the_benchs_leaf_tables(tmp_path, k200):
+    with pytest.raises(SystemExit):
+        full(tmp_path, k200, "--phase", "gate", "--searcher", "S")
+
+
+# --- a malformed config ---
+
+def tiny_config(tmp):
+    """A valid config without running anything: the dry run's layout."""
+    d = os.path.join(str(tmp), "t")
+    os.makedirs(d, exist_ok=True)
+    for name in TABLES:
+        with open(os.path.join(d, name), "w") as f:
+            f.write(name)
+    out = os.path.join(d, "c.json")
+    M.main(["--phase", "gate", "--searcher", "S_pf", "--tiny", "--tables-from", d, "--out", out,
+            "--leaf-sha256", "a" * 64, "--leaf-bytes", "1", "--pfleaf-sha256", "b" * 64,
+            "--pfleaf-bytes", "1"])
+    with open(out) as f:
+        return json.load(f)
+
+
+@pytest.mark.parametrize("change", [
+    lambda c: c.update(format="s1b-launch/0"),
+    lambda c: c.update(phase="screen"),
+    lambda c: c.update(searcher="S2"),
+    lambda c: c["strategy"].update(sha256="0" * 63),
+    lambda c: c["tables"]["files"].pop("turn.abs"),
+    lambda c: c["leaf"].update(lanes=8),
+    lambda c: c["leaf"].update(sha256=None),
+    lambda c: c.update(pfleaf=None),
+    lambda c: c["agents"].update(C=c["agents"]["C"].replace("leaf=", "lea=")),
+    lambda c: c["agents"].update(R="blueprint:other.bps?map=1"),
+    lambda c: c["conditions"]["g-arena"].update(kind="arena"),
+    lambda c: c["conditions"]["g-arena"].update(agent="D"),
+    lambda c: c["conditions"]["g-held"]["seeds"].pop("heldout"),
+    lambda c: c["conditions"]["g-f-c"].update(settings="wide"),
+    lambda c: c["conditions"]["lat"].update(shards=2),
+    lambda c: c["conditions"]["g-eq"].pop("field"),
+    lambda c: c["conditions"]["rake"].update(seed="1302501"),
+    lambda c: c["run"].append("g-arena-999"),
+    lambda c: c["run"].append(c["run"][0]),
+    lambda c: c["memory"].pop("mapped_gb"),
+    lambda c: c.update(env={"OMP_NUM_THREADS": "1"}),
+    lambda c: c.update(env={"MALLOC_ARENA_MAX": "02"}),
+    lambda c: c["sources"]["python"].pop("tools/b0_arena.py"),
+])
+def test_a_malformed_config_is_refused(tmp_path, change):
+    cfg = tiny_config(tmp_path)
+    J.check_config(cfg)
+    change(cfg)
+    with pytest.raises((J.Refused, KeyError, TypeError)):
+        J.check_config(cfg)
+
+
+def test_shard_names_and_their_conditions(tmp_path):
+    cfg = tiny_config(tmp_path)
+    names = J.shard_names(cfg)
+    assert "g-held-heldout-01" in names and "g-wt-r0-000" in names and "lat-000" in names
+    assert J.condition_of(cfg, "g-wt-r0-000") == "g-wt-r0"
+    assert J.condition_of(cfg, "g-wt-r-000") == "g-wt-r"
+    assert J.condition_of(cfg, "r-reg-fish247-01") == "r-reg"
+    assert J.shard_table("r-reg", "r-reg-fish247-01") == "fish247"
+    assert J.shard_index("r-reg-fish247-01") == 1
+    with pytest.raises(KeyError):
+        J.condition_of(cfg, "x-000")
+
+
+def test_private_memory_is_read_where_linux_says():
+    got = J.private_bytes(os.getpid())
+    assert got is None or got > 0
+    if os.path.exists("/proc/self/smaps_rollup"):
+        assert got and got > 1_000_000
+    assert J.private_bytes(2 ** 30) is None
+
+
+# --- runs on the stand-in ---
+
+class Setup:
+    """A machine: the stand-in commands, a lab file and its tables, the engine source."""
+
+    def __init__(self, tmp):
+        self.tmp = tmp
+        self.bin = os.path.join(tmp, "bin")
+        os.makedirs(self.bin)
+        for name in ("search", "compare.py", "b0_arena.py", "cargo"):
+            os.symlink(FAKE, os.path.join(self.bin, name))
+        self.log = os.path.join(tmp, "calls.log")
+        self.state = os.path.join(tmp, "state")
+        os.makedirs(self.state)
+        self.strategy = os.path.join(tmp, "files", "lab_n.bps")
+        os.makedirs(os.path.dirname(self.strategy))
+        with open(self.strategy, "w") as f:
+            f.write("lab_n")
+        self.tables = os.path.join(tmp, "files", "k10")
+        os.makedirs(self.tables)
+        for name in TABLES:
+            with open(os.path.join(self.tables, name), "w") as f:
+                f.write(name)
+        self.src = os.path.join(tmp, "src", "engine")
+        os.makedirs(self.src)
+        with open(os.path.join(self.src, "Cargo.toml"), "w") as f:
+            f.write("[workspace]\n")
+
+    def config(self, phase, searcher="S", *extra):
+        out = os.path.join(self.tmp, f"{phase}-{searcher}.json")
+        args = ["--phase", phase, "--searcher", searcher, "--tiny", "--strategy-name",
+                "lab_n.bps", "--strategy-bytes", str(os.path.getsize(self.strategy)),
+                "--strategy-sha256", J.sha256_of(self.strategy), "--tables-dir", self.tables,
+                "--tables-from", self.tables, "--tables-header",
+                os.path.join(self.tmp, "root", "abstraction", "k10"), "--engine-src", self.src,
+                "--engine-path", self.src, "--cargo", os.path.join(self.bin, "cargo"),
+                "--leaf-deals", "20", "--pfleaf-deals", "20", "--slots", "8", "--out", out,
+                *extra]
+        assert M.main(args) == 0
+        with open(out) as f:
+            cfg = json.load(f)
+        cfg["bindings"].update(env={}, library="libfake.py", module="pokerscribe_engine.py")
+        cfg["compare"] = os.path.join(self.bin, "compare.py")
+        cfg["b0_arena"] = os.path.join(self.bin, "b0_arena.py")
+        cfg["sources"]["python"] = {cfg["compare"]: J.sha256_of(FAKE),
+                                    cfg["b0_arena"]: J.sha256_of(FAKE)}
+        cfg["memory"] = {"process_gb": 0.0, "spare_gb": 0.0, "mapped_gb": 0.0}
+        J.check_config(cfg)
+        return cfg
+
+    def env(self, **kw):
+        env = dict(os.environ, FAKE_LOG=self.log, FAKE_STATE=self.state)
+        for k in ("FAKE_FAIL", "FAKE_WRONG", "FAKE_SLEEP", "FAKE_PARTS") + J.ENV_KEYS:
+            env.pop(k, None)
+        env.update({k: str(v) for k, v in kw.items()})
+        env["PYTHONPATH"] = ROOT
+        return env
+
+    def write_config(self, cfg):
+        path = os.path.join(self.tmp, f"job-{cfg['phase']}-{cfg['searcher']}.json")
+        with open(path, "w") as f:
+            json.dump(cfg, f)
+        return path
+
+    def folder(self, name):
+        """A checkpoint folder with Mark 3 in it, as REUSE_ARTIFACTS puts it."""
+        d = os.path.join(self.tmp, name)
+        os.makedirs(d, exist_ok=True)
+        if not os.path.exists(os.path.join(d, "lab_n.bps")):
+            shutil.copyfile(self.strategy, os.path.join(d, "lab_n.bps"))
+        return d
+
+    def command(self, cfg, folder, cores=16):
+        return [sys.executable, "-m", "tools.s1b_launch.job", "--config", self.write_config(cfg),
+                "--checkpoint-dir", self.folder(folder), "--engine",
+                os.path.join(self.bin, "search"), "--cores", str(cores), "--tick", "0.02"]
+
+    def run(self, cfg, folder, **env):
+        return subprocess.run(self.command(cfg, folder), cwd=ROOT, env=self.env(**env),
+                              capture_output=True, text=True, timeout=300)
+
+    def calls(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log) as f:
+            return [line.split() for line in f]
+
+
+@pytest.fixture
+def setup(tmp_path):
+    return Setup(str(tmp_path))
+
+
+def done_names(folder):
+    return sorted(n[len(J.PREFIX):-len(".done.json")] for n in os.listdir(folder)
+                  if n.startswith(J.PREFIX) and n.endswith(".done.json"))
+
+
+def shard_calls(calls):
+    return [c for c in calls if c[0] in SHARD_KINDS]
+
+
+def later_launch(setup, src, dest):
+    """A later launch's folder: Mark 3 and the bench's parts (REUSE_ARTIFACTS), nothing else."""
+    d = setup.folder(dest)
+    for name in os.listdir(src):
+        if name.startswith("part-") and name.endswith(".leafpart"):
+            shutil.copyfile(os.path.join(src, name), os.path.join(d, name))
+    return d
+
+
+def test_a_bench_then_a_gate_end_to_end_and_read(setup):
+    bench = setup.config("bench")
+    r = setup.run(bench, "B")
+    assert r.returncode == 0, r.stderr
+    b = os.path.join(setup.tmp, "B")
+    assert done_names(b) == sorted(bench["run"])
+    s = J.read_json(b, J.SUMMARY)
+    assert s["complete"] and s["shards"] == {"planned": len(bench["run"]),
+                                             "done": len(bench["run"]), "failed": []}
+    assert set(s["by_condition"]) == set(bench["conditions"])
+    assert all(v["units"] > 0 and v["cpu_seconds_per_unit"] is not None
+               for v in s["by_condition"].values())
+    # The leaf tables: built in parts by the leaf job, their sha256 recorded; no pfleaf for S.
+    leaf = J.read_json(b, J.LEAF)
+    assert leaf["sha256"] == J.sha256_of(os.path.join(b, "lab_n.bps.leaf"))
+    assert leaf["job"]["seed"] == M.LEAF["seed"] and leaf["job"]["deals"] == 20
+    assert sorted(n for n in os.listdir(b) if n.endswith(".leafpart")) == \
+        [f"part-{k:05d}.leafpart" for k in range(3)]
+    assert J.read_json(b, J.PFLEAF) is None and not os.path.exists(os.path.join(b, "pf"))
+    assert '{"part": 2, "parts": 3}' in r.stdout          # the leaf job's lines, relayed
+    calls = setup.calls()
+    assert [c[0] for c in calls].count("leafpart") == 3
+    # Each kind's command as planned: shards on one thread from their first deal or hand.
+    seed = M.SEEDS["bench"]
+    assert ["compare", str(seed + 1), "6", "1"] in calls               # bench-t-stations-01
+    assert ["b0arena", str(seed + 20), "6", "1"] in calls              # bench-a-001
+    assert ["table-match", str(seed + 21), "6", "1"] in calls          # bench-eq-001
+    assert ["lbr6", str(seed + 23), "6", "1"] in calls                 # bench-wt-001
+    assert ["latency-record", str(seed + 24), "0", "1"] in calls
+    assert ["latency-run", str(seed + 24), "0", "1"] in calls
+    assert len(shard_calls(calls)) == len(bench["run"])
+    done = J.read_json(b, "s1b-launch-bench-lat-000.done.json")
+    assert sorted(done["files"]) == [f"s1b-launch-bench-lat-000.{x}" for x in
+                                     ("err", "json", "ms.json", "out", "set.json")]
+    done = J.read_json(b, "s1b-launch-bench-a-001.done.json")
+    assert done["env"] == bench["env"] and done["deals"] == 6
+    assert "--first-deal" in done["command"]
+    t = J.read_json(b, "s1b-launch-bench-t-mixed-01.json")
+    assert t["args"]["first_hand"] == 6 and t["tables"]["mixed"]["engine"] == \
+        "pokerscribe_engine.py"
+    assert os.path.islink(bench["tables"]["header_path"])
+    assert not os.path.exists(os.path.join(b, J.SCRATCH))
+
+    # Done: a start after the end runs nothing again, the leaf tables kept as they are.
+    n = len(setup.calls())
+    r = setup.run(bench, "B")
+    assert r.returncode == 0 and setup.calls()[n:] == []
+    assert '"state":"kept"' in r.stdout
+
+    # The bench's reading: the rates and the exploiters' sds, paired and not.
+    rb = R.read_bench(b, bench)
+    assert set(rb["exploiter_sd"]) == {"fcpa6", "wide-t"}
+    e = rb["exploiter_sd"]["wide-t"]
+    assert e["deals"] == 12 and e["sd_paired"] > 0 and e["deals_unpaired"] > 0
+    assert rb["leaf"]["sha256"] == leaf["sha256"]
+
+    # The gate: a new machine with the bench's parts builds no part, and gets the same tables.
+    gate = setup.config("gate", "S", "--bench", b)
+    assert gate["leaf"]["sha256"] == leaf["sha256"]
+    g = later_launch(setup, b, "G")
+    n = len(setup.calls())
+    r = setup.run(gate, "G")
+    assert r.returncode == 0, r.stderr
+    calls = setup.calls()[n:]
+    assert "leafpart" not in [c[0] for c in calls] and ["leaf", str(M.LEAF["seed"]), "0",
+                                                         "all"] in calls
+    assert done_names(g) == sorted(gate["run"])
+    assert len(shard_calls(calls)) == len(gate["run"])
+
+    out = os.path.join(setup.tmp, "reading.json")
+    assert R.main(["--config", setup.write_config(gate), "--results", g, "--out", out]) == 0
+    with open(out) as f:
+        rg = json.load(f)
+    assert rg["verdict"] in ("PASS", "FAIL") and set(rg["runs"]) == {"run", "repeat"}
+    run = rg["runs"]["run"]
+    assert set(run) == {"g-arena", "g-held", "g-eq", "g-f", "g-wt", "g-wh", "passes"}
+    # delta e, from the stand-in's own deal values: C's per hand minus R0-P's, the same deals.
+    c = gate["conditions"]["g-wt-c"]
+    deals = total(c)
+    want = sum(F.chips(c["seed"], d, gate["agents"]["C"]) -
+               F.chips(c["seed"], d, gate["agents"]["R0L"]) for d in range(deals)) / deals
+    assert run["g-wt"]["delta_e"] == pytest.approx(want)
+    assert run["g-wt"]["se"] == pytest.approx(run["g-wt"]["se_unpaired"])
+    assert run["g-wt"]["se_unpaired"] == pytest.approx(math.hypot(
+        run["g-wt"]["against_c"]["se"], run["g-wt"]["against_r0"]["se"]))
+    assert run["g-wt"]["search6"]["search6:lab_n.bps"]["decisions"] == deals * 3
+    assert run["g-wt"]["passes"] == (run["g-wt"]["delta_e"] + 1.96 * run["g-wt"]["se"] < 20)
+    assert run["passes"] == all(v["passes"] for k, v in run.items() if k != "passes")
+    assert rg["verdict"] == ("PASS" if run["passes"] and rg["runs"]["repeat"]["passes"]
+                             else "FAIL")
+    assert set(rg["reported"]["g-reg"]["tables"]) == set(gate["conditions"]["g-reg"]["tables"])
+    assert rg["reported"]["rake"]["bb100"] is not None
+    assert rg["reported"]["latency"]["p50"] is not None
+
+
+def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
+    bench = setup.config("bench", "S_pf")
+    r = setup.run(bench, "B")
+    assert r.returncode == 0, r.stderr
+    b = os.path.join(setup.tmp, "B")
+    pf = J.read_json(b, J.PFLEAF)
+    assert pf["sha256"] == J.sha256_of(os.path.join(b, "pf", "lab_n.bps.pfleaf"))
+    assert pf["job"]["start"] == "flop" and pf["job"]["seed"] == M.PFLEAF["seed"]
+    loo = setup.config("loo", "S_pf", "--bench", b)
+    assert loo["pfleaf"]["sha256"] == pf["sha256"]
+    r = setup.run(loo, "L")
+    assert r.returncode == 0, r.stderr
+    rl = R.read_loo(os.path.join(setup.tmp, "L"), loo)
+    assert sorted(rl["components"]) == ["m", "n", "p"]
+    for x, v in rl["components"].items():
+        assert len(v["runs"]) == 2 and v["verdict"] in ("KEEP", "DROP", "REFER")
+        signs = [f["bb100"] > 0 for run in v["runs"] for f in run.values()]
+        assert v["verdict"] == ("KEEP" if all(signs) else "DROP" if not any(signs) else "REFER")
+
+
+def test_a_leaf_build_unlike_the_benchs_is_refused(setup):
+    gate = setup.config("gate", "S", "--leaf-sha256", "0" * 64, "--leaf-bytes", "5")
+    r = setup.run(gate, "G")
+    assert r.returncode == 2 and "not the bench's" in r.stderr
+    g = os.path.join(setup.tmp, "G")
+    assert J.read_json(g, J.LEAF)["refused"] and done_names(g) == []
+    assert shard_calls(setup.calls()) == []
+    n = len(setup.calls())
+    r = setup.run(gate, "G")
+    assert r.returncode == 2 and "not the bench's" in r.stderr and len(setup.calls()) == n
+
+
+def test_another_config_on_a_running_run_is_refused(setup):
+    bench = setup.config("bench")
+    assert setup.run(bench, "B").returncode == 0
+    other = copy.deepcopy(bench)
+    other["slots"] = 4
+    r = setup.run(other, "B")
+    assert r.returncode == 2 and "another config" in r.stderr
+
+
+def test_a_shard_failing_once_is_rerun_and_twice_is_recorded(setup):
+    bench = setup.config("bench")
+    seed = M.SEEDS["bench"]
+    r = setup.run(bench, "B", FAKE_FAIL=f"compare:{seed}:6=1,b0arena:{seed + 20}:6=2")
+    assert r.returncode == 2, r.stderr
+    b = os.path.join(setup.tmp, "B")
+    assert J.read_json(b, "s1b-launch-bench-t-mixed-01.done.json")["attempt"] == 2
+    assert J.read_json(b, "s1b-launch-bench-a-001.failed.json")["attempts"] == 2
+    assert done_names(b) == sorted(n for n in bench["run"] if n != "bench-a-001")
+    assert J.read_json(b, J.SUMMARY)["shards"]["failed"] == ["bench-a-001"]
+    n = len(setup.calls())
+    r = setup.run(bench, "B")
+    assert r.returncode == 2 and "failed twice" in r.stderr and len(setup.calls()) == n
+
+
+def test_a_latency_record_failing_twice_fails_its_shard(setup):
+    bench = setup.config("bench")
+    seed = M.SEEDS["bench"] + 24
+    r = setup.run(bench, "B", FAKE_FAIL=f"latency-record:{seed}:0=2")
+    assert r.returncode == 2
+    b = os.path.join(setup.tmp, "B")
+    assert J.read_json(b, "s1b-launch-bench-lat-000.failed.json")["attempts"] == 2
+    assert [c[0] for c in setup.calls()].count("latency-run") == 0
+
+
+def wait_for(cond, seconds=60):
+    deadline = time.time() + seconds
+    while time.time() < deadline and not cond():
+        time.sleep(0.02)
+    assert cond()
+
+
+def test_sigterm_in_the_leaf_build_keeps_its_parts(setup):
+    bench = setup.config("bench")
+    b = setup.folder("B")
+    p = subprocess.Popen(setup.command(bench, "B"), cwd=ROOT,
+                         env=setup.env(FAKE_SLEEP=0.3, FAKE_PARTS=6), stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True)
+    wait_for(lambda: os.path.exists(os.path.join(b, "part-00001.leafpart")))
+    p.send_signal(signal.SIGTERM)
+    _, err = p.communicate(timeout=60)
+    assert p.returncode == 75, err
+    kept = sorted(n for n in os.listdir(b) if n.endswith(".leafpart"))
+    assert 2 <= len(kept) < 6 and not os.path.exists(os.path.join(b, J.SCRATCH))
+    assert J.read_json(b, J.LEAF) is None and done_names(b) == []
+    n = len(setup.calls())
+    r = setup.run(bench, "B", FAKE_PARTS=6)
+    assert r.returncode == 0, r.stderr
+    built = [int(c[2]) for c in setup.calls()[n:] if c[0] == "leafpart"]
+    assert sorted(built) == list(range(len(kept), 6))
+    # The same tables as a build in one go.
+    one = os.path.join(setup.tmp, "one")
+    assert setup.run(bench, "one", FAKE_PARTS=6).returncode == 0
+    assert J.read_json(b, J.LEAF)["sha256"] == J.read_json(one, J.LEAF)["sha256"]
+
+
+def test_sigterm_in_the_shards_and_the_restart_runs_only_what_is_left(setup):
+    bench = setup.config("bench")
+    b = setup.folder("B")
+    p = subprocess.Popen(setup.command(bench, "B"), cwd=ROOT, env=setup.env(FAKE_SLEEP=0.3),
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    wait_for(lambda: len(done_names(b)) >= 3)
+    p.send_signal(signal.SIGTERM)
+    out, err = p.communicate(timeout=60)
+    assert p.returncode == 75, err
+    assert "stopped on SIGTERM" in out
+    first = done_names(b)
+    assert 0 < len(first) < len(bench["run"])
+    assert not os.path.exists(os.path.join(b, J.SCRATCH))
+    n = len(setup.calls())
+    r = setup.run(bench, "B")
+    assert r.returncode == 0, r.stderr
+    assert done_names(b) == sorted(bench["run"])
+    again = setup.calls()[n:]
+    assert len(shard_calls(again)) == len(bench["run"]) - len(first)
+    assert "leafpart" not in [c[0] for c in again]
+
+
+def test_a_source_that_differs_is_refused(setup):
+    bench = setup.config("bench")
+    bench["sources"]["python"][bench["compare"]] = "0" * 64
+    r = setup.run(bench, "B")
+    assert r.returncode == 2 and "compare.py is not" in r.stderr
+    b = os.path.join(setup.tmp, "B")
+    assert J.read_json(b, J.SOURCES)["bad"] and setup.calls() == []
+
+
+def test_a_strategy_that_differs_is_refused(setup):
+    bench = setup.config("bench")
+    b = setup.folder("B")
+    with open(os.path.join(b, "lab_n.bps"), "a") as f:
+        f.write("x")
+    r = setup.run(bench, "B")
+    assert r.returncode == 2 and "REUSE_ARTIFACTS" in r.stderr and setup.calls() == []
+
+
+@pytest.mark.skipif(not os.path.exists("/proc/meminfo"), reason="the check reads /proc/meminfo")
+def test_too_little_memory_is_refused_before_a_shard(setup):
+    bench = setup.config("bench")
+    bench["memory"]["process_gb"] = 1e6
+    r = setup.run(bench, "B")
+    assert r.returncode == 2 and "GB are needed" in r.stderr
+    assert shard_calls(setup.calls()) == []
