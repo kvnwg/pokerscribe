@@ -19,6 +19,7 @@ SLOTS=${SLOTS:-4}
 export PYTHONPATH=$ENGINE_LIB
 cd "$R"
 echo "commit $(git rev-parse HEAD) $(git status --short | wc -l) changed files $(date -u +%FT%TZ)"
+LAB=$(readlink -f "$LAB")   # a symlink would plan its own size and be linked as a link
 GOT=$(sha256sum "$LAB" | cut -d' ' -f1)
 echo "lab sha256 $GOT"
 [ "$GOT" = "$LAB_SHA256" ] || { echo "the lab file is not $LAB_SHA256"; exit 1; }
