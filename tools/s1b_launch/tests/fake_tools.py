@@ -16,6 +16,7 @@ The tests steer it through the environment:
 - FAKE_SLEEP: seconds each command (and each leaf part) sleeps.
 - FAKE_WRONG: ``leaf``, and the leaf job's tables change (another build).
 - FAKE_PARTS: the leaf job's parts (default 3).
+- FAKE_FALLBACKS: the searcher's fallbacks in each LBR6 report against it (default 0).
 - FAKE_RUNNING: a folder; each command marks itself there while it sleeps and appends how many
   are marked to ``<folder>.log`` (the shards running at once).
 """
@@ -143,11 +144,18 @@ def lbr6(o):
             f.write(f"{d},6,{v * 6},{v * 6 - 30},{v * 6 + 20},5\n")
     report = {"against": o["against"], "settings": o["settings"], "players": 6, "seed": seed,
               "stack_bb": 100.0, "rake": None, "first_deal": first, "deals": deals,
+              "hands": deals * 6, "plays": o.get("play"),
               "threads": int(o["threads"]), "illegal_lbr6": 0, "illegal_opponents": 0,
-              "seconds": 0.01}
+              "seconds": 0.01,
+              "by_players_at_flop": [
+                  {"players": 0, "hands": deals * 4,
+                   "contribution": {"bb_per_100": 10.0, "se": 2.0}},
+                  {"players": 2, "hands": deals * 2,
+                   "contribution": {"bb_per_100": -4.0, "se": 3.0}}]}
     if o["against"].startswith("search6:"):
-        report["search6"] = {o["against"].split("?")[0]: {"decisions": deals * 3, "threads": 1,
-                                                          "heaviest_work": deals}}
+        report["search6"] = {o["against"].split("?")[0]: {
+            "decisions": deals * 3, "threads": 1, "heaviest_work": deals,
+            "fallback": int(os.environ.get("FAKE_FALLBACKS", "0"))}}
     write_json(o["out"], report)
 
 
@@ -181,11 +189,14 @@ def latency(sub, o):
     note("latency-run", s["seed"], 0, o["threads"])
     ms = [float(h(s["seed"], i)) for i in range(s["decisions"])]
     q = sorted(ms)
+    # The harness's layout (arena/src/latency/report.rs): the figures by group.
     write_json(o["out"], {"condition": o["condition"], "agent": o["agent"],
-                          "fallback": o["fallback"], "decisions": len(ms),
-                          "p50": q[len(q) // 2], "p95": q[int(0.95 * (len(q) - 1))],
-                          "p99": q[int(0.99 * (len(q) - 1))], "worst": q[-1], "fallbacks": 0,
-                          "deadline_violations": 0, "deadline_ms": int(o["deadline-ms"])})
+                          "fallback": o["fallback"], "deadline_ms": int(o["deadline-ms"]),
+                          "groups": {"all": {
+                              "n": len(ms), "median_ms": q[len(q) // 2],
+                              "p95_ms": q[int(0.95 * (len(q) - 1))],
+                              "p99_ms": q[int(0.99 * (len(q) - 1))], "max_ms": q[-1],
+                              "deadline_violations": 0, "fallbacks": 0}}})
     write_json(o["ms-out"], {"ms": ms})
 
 

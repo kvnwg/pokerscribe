@@ -50,9 +50,11 @@ The steps, each with its result in D (ARTIFACT_PATTERNS ``s1b-launch-*`` and
    merged or read here: ``tools/s1b_launch/read.py`` does that once a phase is done.
 
 A shard that fails is run once more from its start. A second failure is recorded
-(``s1b-launch-<shard>.failed.json``) and the other shards go on; the job then ends with exit 2,
-and every later start refuses at once. On SIGTERM (a preemption, a stop, the cap) every command
-is killed, the scratch folder removed, and the job exits 75. The next start runs only what has
+(``s1b-launch-<shard>.failed.json``) and no shard starts after it: the ones running finish (their
+results are kept), then the job ends with exit 2, and every later start refuses at once. A
+failure that repeats is a stop (PLAN.md), so the rest of the launch isn't paid for first. On
+SIGTERM (a preemption, a stop, the cap) every command is killed, the scratch folder removed, and
+the job exits 75. The next start runs only what has
 no result yet: the leaf job goes on from its parts, each shard from its start.
 
 Progress on stdout, as tools/cloud reads it: the leaf job's own lines while it builds, then
@@ -99,6 +101,8 @@ SHA = re.compile(r"^[0-9a-f]{64}$")
 PHASES = ("bench", "loo", "gate")
 SEARCHERS = ("S", "S_pf")
 KINDS = ("compare", "b0arena", "table-match", "lbr6", "latency")
+# LBR6 fcpa6's own preflop strategy (``--play``) in every arm: the anchor R0-P, as lbr6 reads it.
+PLAY = "R0L"
 LBR6_SETTINGS = ("fcpa6", "wide-t", "wide-h")
 NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 ENV_KEYS = ("RAYON_NUM_THREADS", "MALLOC_ARENA_MAX")
@@ -156,6 +160,16 @@ def leaf_digests(path: str) -> Tuple[str, str, int]:
             tables.update(block)
             body += len(block)
     return whole.hexdigest(), tables.hexdigest(), body
+
+
+def mem_total() -> Optional[int]:
+    """The machine's memory in bytes (/proc/meminfo's MemTotal), or None where Linux doesn't
+    say."""
+    try:
+        with open("/proc/meminfo") as f:
+            return int(next(x for x in f if x.startswith("MemTotal:")).split()[1]) * 1024
+    except (OSError, StopIteration, ValueError):
+        return None
 
 
 def private_bytes(pid: int) -> Optional[int]:
@@ -266,6 +280,8 @@ def check_config(cfg: dict) -> None:
         need(c.get("shards", 0) > 0 and c.get("hours", 0) > 0, f"{cond}'s shards and hours")
         refs = [c.get(x) for x in ("agent", "base", "field", "against", "fallback") if c.get(x)]
         need(all(r in agents for r in refs), f"{cond} names an agent the config doesn't have")
+        if k == "lbr6" and c.get("settings") == "fcpa6":
+            need(PLAY in agents, f"{cond}: fcpa6 plays {PLAY}'s preflop, which the config lacks")
         if k == "compare":
             need(c["hands"] > 0 and c["tables"] and sorted(c["seeds"]) == sorted(c["tables"]),
                  f"{cond}: hands, and every table with its seed")
@@ -359,10 +375,12 @@ class Job:
         waiting = list(tasks)
         free = self.cores
         try:
-            while waiting or self.running:
+            while (waiting and not self.failed) or self.running:
                 if self.stop.is_set():
                     raise Stopped()
                 for t in list(waiting):
+                    if self.failed:
+                        break                   # a shard failed twice: nothing new starts
                     need = min(t.cores, self.cores)
                     gb = getattr(t, "gb", 0.0)
                     if need <= free and (self.held + gb <= self.budget or not self.running):
@@ -384,6 +402,9 @@ class Job:
                     t.proc.returncode = rc
                     peak = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
                     cpu = usage.ru_utime + usage.ru_stime
+                    # Page reads from the disk: the mapped files pushed out of the cache show
+                    # here first (PLAN.md, "Stops").
+                    t.major_faults = usage.ru_majflt
                     self.running.remove(t)
                     free += min(t.cores, self.cores)
                     self.held -= getattr(t, "gb", 0.0)
@@ -496,10 +517,8 @@ class Job:
         """The GB the shards may hold at once: the machine's total less the mapped files and
         the spare. Refused if not even the largest shard fits. Unbounded where Linux doesn't
         say (a Mac: the tests)."""
-        try:
-            with open("/proc/meminfo") as f:
-                total = int(next(x for x in f if x.startswith("MemTotal:")).split()[1]) * 1024
-        except (OSError, StopIteration, ValueError):
+        total = mem_total()
+        if total is None:
             return
         m = self.cfg["memory"]
         self.budget = total / GB - m["mapped_gb"] - m["spare_gb"]
@@ -755,6 +774,11 @@ class Job:
                    c["settings"], "--players", 6, "--deals", c["deals"], "--first-deal",
                    k * c["deals"], "--seed", c["seed"], "--threads", 1, "--tables", tdir,
                    "--out", "{work}/result.json", "--deal-rows", "{work}/result.csv"]
+            if c["settings"] == "fcpa6":
+                # fcpa6 plays its own preflop from --play, by default the target's: the same
+                # strategy (the anchor R0-P's) against every target, so that delta e compares
+                # one exploiter (PLAN.md, safeguard 1).
+                cmd += ["--play", self.agent(PLAY)]
             files = {"json": "{work}/result.json", "csv": "{work}/result.csv",
                      "out": "{work}/stdout"}
         else:
@@ -834,6 +858,7 @@ class Job:
                    {"shard": name, "condition": cond, "kind": c["kind"], "command": t.cmd,
                     "exit": 0, "attempt": t.attempt, "seconds": secs, "cpu_seconds": cpu,
                     "peak_bytes": peak, "private_peak_bytes": getattr(t, "private", None),
+                    "major_faults": getattr(t, "major_faults", None),
                     UNIT[c["kind"]]: size, "files": files, "env": self.cfg.get("env", {})})
         self.summarize()
 
@@ -860,11 +885,14 @@ class Job:
                         "peak_bytes": max([d.get("peak_bytes") or 0 for d in done] or [0]),
                         "private_peak_bytes": max([d.get("private_peak_bytes") or 0
                                                    for d in done] or [0]),
+                        "major_faults_max": max([d.get("major_faults") or 0
+                                                 for d in done] or [0]),
                         "planned_hours_each": c["hours"]}
         s = {"format": FORMAT, "phase": cfg["phase"], "searcher": cfg["searcher"],
              "build": cfg["build"], "complete": complete,
              "leaf": read_json(self.dir, LEAF), "pfleaf": read_json(self.dir, PFLEAF),
              "shards": {"planned": len(cfg["run"]), "done": len(rows), "failed": self.failed},
+             "mem_total_bytes": mem_total(),
              "by_condition": by,
              "peak_bytes": max([d.get("peak_bytes") or 0 for d in rows.values()] or [0]),
              "private_peak_bytes": max([d.get("private_peak_bytes") or 0

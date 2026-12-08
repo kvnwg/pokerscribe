@@ -168,10 +168,11 @@ def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
     bench.mkdir()
     by = {c: {"cpu_seconds_per_unit": 1.0, "private_peak_bytes": 2e9} for c in M.BENCH_KINDS}
     by["bench-wt-r0"]["private_peak_bytes"] = 3e9
-    (bench / J.SUMMARY).write_text(json.dumps({"by_condition": by}))
+    (bench / J.SUMMARY).write_text(json.dumps({"by_condition": by, "complete": True}))
     (bench / J.LEAF).write_text(json.dumps({"sha256": "d" * 64, "tables_sha256": "c" * 64,
                                             "bytes": 9, "tables_bytes": 8}))
-    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--bench", str(bench))
+    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10", "--bench",
+               str(bench))
     assert cfg["memory"]["process_gb"]["lbr6"] == 3.75
     assert cfg["memory"]["process_gb"]["compare"] == 2.5
     assert cfg["projection"]["rates"]["source"] == "bench"
@@ -180,7 +181,8 @@ def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
 
 
 def test_paired_exploiters_take_their_deals_from_the_sd(tmp_path, k200):
-    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--exploiters", "paired",
+    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10",
+               "--exploiters", "paired",
                "--paired-sd", "fcpa6=300,wide-t=500,wide-h=600", "--leaf-sha256", "a" * 64,
                "--leaf-bytes", "1")
     c = cfg["conditions"]
@@ -213,7 +215,21 @@ def test_the_leave_one_out_with_the_preflop_search(tmp_path, k200):
 
 def test_a_later_launch_needs_the_benchs_leaf_tables(tmp_path, k200):
     with pytest.raises(SystemExit):
-        full(tmp_path, k200, "--phase", "gate", "--searcher", "S")
+        full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10")
+
+
+def test_the_gate_has_no_default_edge(tmp_path, k200):
+    with pytest.raises(SystemExit):
+        full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--leaf-sha256", "a" * 64,
+             "--leaf-bytes", "1")
+
+
+def test_a_projection_over_the_cap_exits_2(tmp_path, k200):
+    out = str(tmp_path / "c.json")
+    base = ["--phase", "bench", "--searcher", "S", "--tables-from", str(k200), "--allow-dirty",
+            "--out", out]
+    assert M.main(base + ["--cap", "1000"]) == 0
+    assert M.main(base + ["--cap", "1"]) == 2 and os.path.exists(out)
 
 
 # --- a malformed config ---
@@ -226,7 +242,8 @@ def tiny_config(tmp):
         with open(os.path.join(d, name), "w") as f:
             f.write(name)
     out = os.path.join(d, "c.json")
-    M.main(["--phase", "gate", "--searcher", "S_pf", "--tiny", "--tables-from", d, "--out", out,
+    M.main(["--phase", "gate", "--searcher", "S_pf", "--edge", "10", "--tiny", "--tables-from", d,
+            "--out", out,
             "--leaf-sha256", "a" * 64, "--leaf-bytes", "1", "--pfleaf-sha256", "b" * 64,
             "--pfleaf-bytes", "1"])
     with open(out) as f:
@@ -333,6 +350,8 @@ class Setup:
                 "--engine-path", self.src, "--cargo", os.path.join(self.bin, "cargo"),
                 "--leaf-deals", "20", "--pfleaf-deals", "20", "--slots", "8", "--out", out,
                 *extra]
+        if phase == "gate" and "--edge" not in extra:
+            args += ["--edge", "10"]
         assert M.main(args) == 0
         with open(out) as f:
             cfg = json.load(f)
@@ -347,7 +366,8 @@ class Setup:
 
     def env(self, **kw):
         env = dict(os.environ, FAKE_LOG=self.log, FAKE_STATE=self.state)
-        for k in ("FAKE_FAIL", "FAKE_WRONG", "FAKE_SLEEP", "FAKE_PARTS") + J.ENV_KEYS:
+        for k in ("FAKE_FAIL", "FAKE_WRONG", "FAKE_SLEEP", "FAKE_PARTS",
+                  "FAKE_FALLBACKS") + J.ENV_KEYS:
             env.pop(k, None)
         env.update({k: str(v) for k, v in kw.items()})
         env["PYTHONPATH"] = ROOT
@@ -512,7 +532,24 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
         assert row["triggered"] == any(x["bb100"] - 1.96 * x["se"] < -2 for x in row["runs"])
         assert ("status" in row) == row["triggered"]
     assert rg["reported"]["rake"]["bb100"] is not None
-    assert rg["reported"]["latency"]["p50"] is not None
+    assert rg["reported"]["latency"]["groups"]["all"]["median_ms"] is not None
+    # Reported beside the gated figures: each held-out table, A6, illegal actions, players.
+    assert set(run["g-held"]["by_table"]) == set(gate["conditions"]["g-held"]["tables"])
+    assert run["g-wt"]["a6_delta_e"]["bb100"] is not None
+    assert run["g-f"]["illegal"]["c"] == {"illegal_lbr6": 0, "illegal_opponents": 0}
+    assert [r["players"] for r in run["g-wt"]["by_players_at_flop"]] == [0, 2]
+    assert run["g-wt"]["by_players_at_flop"][0]["contribution"]["bb_per_100"] == \
+        pytest.approx(10.0)
+    # fcpa6 plays R0-P's preflop against every target (one exploiter in delta e).
+    plays = set()
+    for cond in ("g-f-c", "g-f-r0", "g-f-r"):
+        for p in R.files(g, gate, cond, "json"):
+            with open(p) as f:
+                plays.add(json.load(f)["plays"])
+    assert plays == {gate["agents"][J.PLAY]}
+    for p in R.files(g, gate, "g-wt-c", "json"):
+        with open(p) as f:
+            assert json.load(f)["plays"] is None
 
 
 def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
@@ -531,9 +568,10 @@ def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
     rl = R.read_loo(os.path.join(setup.tmp, "L"), loo)
     assert sorted(rl["components"]) == ["m", "n", "p"]
     for x, v in rl["components"].items():
-        assert len(v["runs"]) == 2 and v["verdict"] in ("KEEP", "DROP", "REFER")
+        assert len(v["runs"]) == 2 and v["verdict"] in ("KEEP", "DROP")
         signs = [f["bb100"] > 0 for run in v["runs"] for f in run.values()]
-        assert v["verdict"] == ("KEEP" if all(signs) else "DROP" if not any(signs) else "REFER")
+        assert v["verdict"] == ("KEEP" if all(signs) else "DROP")
+        assert v["mixed"] == (any(signs) and not all(signs))
         assert set(v["regressions"]) == set(M.tables()[0])
 
 
@@ -621,20 +659,100 @@ def test_another_config_on_a_running_run_is_refused(setup):
     assert r.returncode == 2 and "another config" in r.stderr
 
 
-def test_a_shard_failing_once_is_rerun_and_twice_is_recorded(setup):
+def test_a_shard_failing_once_is_rerun(setup):
     bench = setup.config("bench")
     seed = M.SEEDS["bench"]
-    r = setup.run(bench, "B", FAKE_FAIL=f"compare:{seed + 10}:6=1,b0arena:{seed + 20}:6=2")
-    assert r.returncode == 2, r.stderr
+    r = setup.run(bench, "B", FAKE_FAIL=f"compare:{seed + 10}:6=1")
+    assert r.returncode == 0, r.stderr
     b = os.path.join(setup.tmp, "B")
     assert J.read_json(b, "s1b-launch-bench-b-mixed-01.done.json")["attempt"] == 2
     assert J.read_json(b, "s1b-launch-bench-t-mixed-01.done.json")["attempt"] == 1
+    assert done_names(b) == sorted(bench["run"])
+
+
+def test_a_shard_failing_twice_is_recorded_and_nothing_starts_after_it(setup):
+    bench = setup.config("bench")
+    seed = M.SEEDS["bench"]
+    r = setup.run(bench, "B", FAKE_FAIL=f"b0arena:{seed + 20}:6=2")
+    assert r.returncode == 2, r.stderr
+    b = os.path.join(setup.tmp, "B")
     assert J.read_json(b, "s1b-launch-bench-a-001.failed.json")["attempts"] == 2
-    assert done_names(b) == sorted(n for n in bench["run"] if n != "bench-a-001")
+    # Nothing starts after a second failure: the shards running finish, the rest wait.
+    lines = r.stderr.splitlines()
+    k = next(i for i, x in enumerate(lines) if "bench-a-001: attempt 2 exited" in x)
+    assert not any(": running " in x for x in lines[k:])
+    assert "bench-a-001" not in done_names(b) and len(done_names(b)) < len(bench["run"]) - 1
     assert J.read_json(b, J.SUMMARY)["shards"]["failed"] == ["bench-a-001"]
     n = len(setup.calls())
     r = setup.run(bench, "B")
     assert r.returncode == 2 and "failed twice" in r.stderr and len(setup.calls()) == n
+
+
+def test_the_bench_reading_checks_the_stops(setup):
+    bench = setup.config("bench")
+    assert setup.run(bench, "B").returncode == 0
+    b = os.path.join(setup.tmp, "B")
+    s = J.read_json(b, J.SUMMARY)
+    assert all("major_faults" in J.read_json(b, f"{J.PREFIX}{n}.done.json")
+               for n in bench["run"])
+    rb = R.read_bench(b, bench)
+    v = {r["stop"]: r["verdict"] for r in rb["stops"]}
+    assert sorted(v) == [1, 2, 3, 4]
+    assert v[1] == v[2] == "PASS"
+    assert v[4] == ("PASS" if s["mem_total_bytes"] else "STOP")
+    assert rb["verdict"] == ("STOP" if "STOP" in v.values() else "GO")
+    # The searcher falling back on more than 1% of its decisions: stop 2.
+    assert setup.run(bench, "F", FAKE_FALLBACKS=1).returncode == 0
+    rf = R.read_bench(os.path.join(setup.tmp, "F"), bench)
+    two = next(r for r in rf["stops"] if r["stop"] == 2)
+    assert two["verdict"] == "STOP" and rf["verdict"] == "STOP"
+    assert two["figure"]["bench-wt"] == pytest.approx(1 / (3 * bench["conditions"]["bench-wt"]
+                                                            ["deals"]))
+    # A shard's file unlike the one its record kept (a truncated download) isn't read.
+    p = R.files(b, bench, "bench-wt", "csv")[0]
+    with open(p, "a") as f:
+        f.write("0\n")
+    with pytest.raises(R.Missing, match="isn't the file its shard kept"):
+        R.read_bench(b, bench)
+
+
+def test_the_leave_one_out_rule_is_roadmap_2_9_as_written():
+    up, down = {"bb100": 1.0}, {"bb100": -1.0}
+    assert R.loo_verdict([{"tables": up, "wide_t": up}] * 2) == ("KEEP", False)
+    assert R.loo_verdict([{"tables": down, "wide_t": down}] * 2) == ("DROP", False)
+    assert R.loo_verdict([{"tables": up, "wide_t": down}, {"tables": up, "wide_t": up}]) == \
+        ("DROP", True)
+    assert R.loo_verdict([{"tables": up, "wide_t": up}]) == ("DROP", False)  # one run only
+
+
+def test_the_later_launches_are_priced_by_their_own_bench_rows(tmp_path, k200):
+    bench = tmp_path / "bench"
+    bench.mkdir()
+    rate = {c: 1.0 for c in M.BENCH_KINDS}
+    rate.update({"bench-b": 5.0, "bench-loo-n-t": 7.0, "bench-loo-m-e": 9.0})
+    by = {c: {"cpu_seconds_per_unit": r, "private_peak_bytes": 1e9} for c, r in rate.items()}
+    summary = {"by_condition": by, "complete": True}
+    (bench / J.SUMMARY).write_text(json.dumps(summary))
+    (bench / J.LEAF).write_text(json.dumps({"tables_sha256": "c" * 64, "tables_bytes": 8}))
+    gate = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10",
+                "--bench", str(bench))
+    cost = gate["projection"]["by_condition"]
+    assert cost["g-held"]["cpu_hours"] == pytest.approx(cost["g-held"]["units"] * 5.0 / 3600,
+                                                        abs=0.01)
+    loo = full(tmp_path, k200, "--phase", "loo", "--searcher", "S", "--bench", str(bench))
+    cost = loo["projection"]["by_condition"]
+    assert cost["loo1-n-t"]["cpu_hours"] == pytest.approx(cost["loo1-n-t"]["units"] * 7 / 3600,
+                                                          abs=0.01)
+    assert cost["loo1-m-e"]["cpu_hours"] == pytest.approx(cost["loo1-m-e"]["units"] * 9 / 3600,
+                                                          abs=0.01)
+    # A bench row missing, or a bench not complete: refused.
+    for change in (lambda x: x["by_condition"].pop("bench-loo-n-t"),
+                   lambda x: x.update(complete=False)):
+        bad = json.loads(json.dumps(summary))
+        change(bad)
+        (bench / J.SUMMARY).write_text(json.dumps(bad))
+        with pytest.raises(SystemExit):
+            full(tmp_path, k200, "--phase", "loo", "--searcher", "S", "--bench", str(bench))
 
 
 def test_a_latency_record_failing_twice_fails_its_shard(setup):

@@ -199,28 +199,41 @@ class Plan:
 
     def unit_rates(self) -> Dict[str, Dict[str, float]]:
         """CPU seconds a unit by kind, for the searcher's side (``search``) and a blueprint's
-        (``blueprint``): the bench's measures when given, else the lab's times the factor."""
+        (``blueprint``): the bench's measures when given, each later condition priced by the
+        bench row that plays the same agents (C against B0, C against C-x, LBR6 on C-x), else
+        the lab's times the factor. A bench that isn't complete, or lacks a row, is refused."""
         a = self.a
-        rates = {"search": {k: v * a.factor for k, v in LAB_RATE.items()},
+        lab = {k: v * a.factor for k, v in LAB_RATE.items()}
+        rates = {"search": {**lab, "compare-b0": lab["compare"], "lbr6-fcpa6": lab["lbr6"],
+                            **{f"compare-loo-{x}": 2 * lab["compare"] for x in "nmp"},
+                            **{f"lbr6-loo-{x}": lab["lbr6"] for x in "nmp"}},
                  "blueprint": {k: BLUEPRINT_RATE for k in LAB_RATE}, "source": "lab"}
         summary = read_json(a.bench, J.SUMMARY) if a.bench else None
+        if a.bench and summary is None:
+            raise ValueError(f"--bench: no {J.SUMMARY} in {a.bench}")
         if summary:
-            got = {}
-            for cond, b in summary["by_condition"].items():
-                if b.get("cpu_seconds_per_unit"):
-                    got[cond] = b["cpu_seconds_per_unit"]
-            kinds = {"bench-t": "compare", "bench-a": "b0arena", "bench-eq": "table-match",
-                     "bench-wt": "lbr6", "bench-lat": "latency"}
-            for cond, kind in kinds.items():
-                if cond in got:
-                    rates["search"][kind] = got[cond]
-            if "bench-fcpa6" in got:
-                rates["search"]["lbr6-fcpa6"] = got["bench-fcpa6"]
+            if not summary.get("complete"):
+                raise ValueError(f"--bench: the bench isn't complete ({J.SUMMARY})")
+            got = {cond: b["cpu_seconds_per_unit"] for cond, b in summary["by_condition"].items()
+                   if b.get("cpu_seconds_per_unit")}
+            rows = {"bench-t": "compare", "bench-b": "compare-b0", "bench-a": "b0arena",
+                    "bench-eq": "table-match", "bench-wt": "lbr6", "bench-fcpa6": "lbr6-fcpa6",
+                    "bench-lat": "latency",
+                    **{f"bench-loo-{x}-t": f"compare-loo-{x}" for x in self.parts()},
+                    **{f"bench-loo-{x}-e": f"lbr6-loo-{x}" for x in self.parts()}}
+            missing = sorted(c for c in rows if c not in got)
+            if missing:
+                raise ValueError(f"--bench: no CPU seconds a unit for {', '.join(missing)}")
+            for cond, key in rows.items():
+                rates["search"][key] = got[cond]
             for cond in ("bench-wt-r0", "bench-fcpa6-r0"):
                 if cond in got:
                     rates["blueprint"]["lbr6"] = max(rates["blueprint"]["lbr6"], got[cond])
             rates["source"] = "bench"
         return rates
+
+    def parts(self) -> List[str]:
+        return ["n", "m"] + (["p"] if self.a.searcher == "S_pf" else [])
 
     def memory(self) -> Dict[str, float]:
         """GB a shard by kind: the bench's private peaks (the largest of the kind's conditions)
@@ -249,7 +262,7 @@ class Plan:
 
     def rate(self, kind: str, side: str = "search", settings: Optional[str] = None) -> float:
         if kind == "lbr6" and settings == "fcpa6" and side == "search":
-            return self.rates["search"].get("lbr6-fcpa6", self.rates["search"]["lbr6"])
+            return self.rates["search"]["lbr6-fcpa6"]
         return self.rates[side][kind]
 
     def add(self, name: str, kind: str, total: int, rate: float, cost_rate: Optional[float] = None,
@@ -334,18 +347,21 @@ class Plan:
         five C-x only with ``--loo-arena`` (five searchers a table)."""
         a = self.a
         parts = self.components()
-        two = 2 * self.rate("compare")
         for run, base in enumerate(SEEDS["loo"], start=1):
             self.add(f"loo{run}-c-e", "lbr6", a.loo_deals, self.rate("lbr6"), against="C",
                      settings="wide-t", seed=base + 30)
             ce = self.conditions[f"loo{run}-c-e"]
             for j, (x, other) in enumerate(parts):
-                self.add(f"loo{run}-{x}-t", "compare", a.loo_hands, two, agent="C", base=other,
+                self.add(f"loo{run}-{x}-t", "compare", a.loo_hands,
+                         self.rate(f"compare-loo-{x}"), agent="C", base=other,
                          tables=tuning, seeds={t: base + 10 * j + i for i, t in enumerate(tuning)},
                          per_table=tuning)
                 # C-x's side on C's deals, shard for shard (paired by deal).
                 self.conditions[f"loo{run}-{x}-e"] = {**ce, "against": other}
-                self.cost[f"loo{run}-{x}-e"] = dict(self.cost[f"loo{run}-c-e"])
+                units = self.cost[f"loo{run}-c-e"]["units"]
+                self.cost[f"loo{run}-{x}-e"] = {
+                    "units": units, "unit": "deals",
+                    "cpu_hours": units * self.rate(f"lbr6-loo-{x}") / 3600}
                 if a.loo_arena:
                     self.add(f"loo{run}-{x}-a", "table-match", a.loo_arena,
                              6 * self.rate("table-match"), field=other, agent="C",
@@ -385,7 +401,7 @@ class Plan:
             self.add(f"{tag}-arena", "b0arena", size["arena"], self.rate("b0arena"), agent="C",
                      seed=SEEDS["arena"][run])
             per = -(-size["heldout"] // len(held))
-            self.add(f"{tag}-held", "compare", per, self.rate("compare"), agent="C", base=None,
+            self.add(f"{tag}-held", "compare", per, self.rate("compare-b0"), agent="C", base=None,
                      tables=held, seeds={t: SEEDS["heldout"][run] + i for i, t in enumerate(held)},
                      per_table=held)
             self.add(f"{tag}-eq", "table-match", size["equilibrium"], self.rate("table-match"),
@@ -439,8 +455,13 @@ def main(argv=None) -> int:
                                 description=__doc__.split("\n\n")[0])
     p.add_argument("--phase", choices=J.PHASES, required=True)
     p.add_argument("--searcher", choices=J.SEARCHERS, required=True)
-    p.add_argument("--edge", type=int, choices=(5, 10), default=10)
+    p.add_argument("--edge", type=int, choices=(5, 10), default=None,
+                   help="the gate's edge for the strength conditions (Kevin's question 29): "
+                        "required for the gate, no default")
     p.add_argument("--exploiters", choices=("unpaired", "paired"), default="unpaired")
+    p.add_argument("--cap", type=float, default=None,
+                   help="the launch's cap in dollars (Kevin's BUDGET_USD): exit 2 if the "
+                        "projection is over it (the config is still written, to read)")
     p.add_argument("--paired-sd", default=None, help="with --exploiters paired: fcpa6=SD,wide-t=SD,"
                    "wide-h=SD, the paired difference's sd a deal (from the bench)")
     p.add_argument("--bench", default=None, help="the bench launch's results folder")
@@ -518,7 +539,12 @@ def main(argv=None) -> int:
                 "the commit's (git status)")
 
     tuning, held = tables()
-    plan = Plan(a)
+    if a.phase == "gate" and a.edge is None:
+        p.error("--edge 5 or 10: the gate's size is Kevin's choice (question 29), never a default")
+    try:
+        plan = Plan(a)
+    except ValueError as e:
+        p.error(str(e))
     getattr(plan, a.phase)(*((tuning,) if a.phase != "gate" else (tuning, held)))
 
     leaf = dict(LEAF)
@@ -610,6 +636,11 @@ def main(argv=None) -> int:
         json.dump(cfg, f, indent=1)
         f.write("\n")
     pr = cfg["projection"]
+    code = 0
+    if a.cap is not None and pr["dollars"] > a.cap:
+        print(f"STOP: the projection, about ${pr['dollars']}, is over the cap ${a.cap} "
+              f"(PLAN.md, \"Stops\", 5)", file=sys.stderr)
+        code = 2
     print(f"{a.phase}, {a.searcher}{', edge ' + str(a.edge) if a.phase == 'gate' else ''}: "
           f"{len(cfg['run'])} shards, {pr['cpu_hours']} CPU hours ({pr['rates']['source']} rates"
           f"{', factor ' + str(pr['factor']) if pr['factor'] else ''}), about "
@@ -618,7 +649,7 @@ def main(argv=None) -> int:
           f"${a.price}/h")
     for k, v in pr["by_condition"].items():
         print(f"  {k:16s} {v['units']:>9,} {v['unit']:5s} {v['cpu_hours']:9.1f} CPU h")
-    return 0
+    return code
 
 
 if __name__ == "__main__":
