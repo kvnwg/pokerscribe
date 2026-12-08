@@ -23,11 +23,14 @@ and listed in "Switches and placeholders".
   registered is about **$2,760**, and about **$78 or less** is left. 89% of the gate's CPU is
   the three exploiters reading the searcher. ROADMAP 4.3's (b) estimate ($20 to $65 at
   10 bb/100) left the exploiters out. Kevin's options are in "The money".
-- **Scope, said once.** The decision note's option 1 quotes $67 to $89, which are ROADMAP 4.3's
-  (a) and (c) training rows. This plan trains nothing: no candidate that trains ((a), (c), (d))
-  cleared the bar. If Kevin meant a new blueprint with search on top, that is a different run
-  with its own calibration, and this plan covers only its search half. Raised with the manager
-  on 8 Dec.
+- **Scope** (the manager confirmed it, 8 Dec): (b) at full scale on R0-P, with the searcher
+  switch and the gate-size switch. The decision note's option 1 quotes $67 to $89, which are
+  ROADMAP 4.3's (a) and (c) training rows. This plan trains nothing.
+- **r0_search is its input** (the manager, 8 Dec; PR #224, `runs/s1b/r0_search/`). Its pilot
+  and judged run measure search on R0-P against B0 at the training tables at full scale. That
+  result sets the transfer factor (what (b)'s lab gain becomes on Mark 3) and the cost per hand,
+  and its judged run builds and keeps Mark 3's leaf tables, which every launch here reuses
+  ("Switches and placeholders", [R0S]).
 
 ## Switches and placeholders
 
@@ -38,7 +41,7 @@ and listed in "Switches and placeholders".
 | **[PAIRED]** `--exploiters unpaired\|paired` | the exploiters as registered (47,000; 43,000; 43,000 deals a side), or sized from the bench's paired sd | Kevin (the registered sizing changes) | unpaired |
 | **[LOO]** `--loo-hands`, `--loo-deals`, `--loo-arena` | the leave-one-out's sizes | Kevin (registered sizes unaffordable, safeguard 1, row f) | 10,800 hands a table, 12,000 deals, no arena |
 | **[REG]** `--regression-hands` | C against R0 at every table | Kevin (registered 100,000 a table, safeguard 1, row g) | 6,000 |
-| **[R0S]** | r0_search (PR #224): its pilot measures search on R0-P against B0 at full scale; its judged run keeps Mark 3's leaf tables (`--kept`) | r0_search's runs | build the leaf in the bench if not kept |
+| **[R0S]** | r0_search (PR #224): (1) the transfer factor, its full-scale gain of C against R0-P at the training tables over (b)'s lab +13.44; (2) the cost per hand, its CPU seconds a hand of S on Mark 3 over the lab's 2.46, which replaces `--factor` until A measures every kind; (3) Mark 3's leaf tables, kept by its judged run (`--kept`) | r0_search's runs | the factor 2 (5 slow); build the leaf in A if not kept |
 | **[BENCH]** | the measured CPU seconds a unit, private memory peaks and paired sds, replacing the lab's | launch A | the lab's rates times `--factor` (central 2, slow 5) |
 | **[SPEND]** | money left of the $100 | `MANAGER.md`, "Spend" | about $78 (below) |
 | **[CAP]** | each launch's `BUDGET_USD` | Kevin, launch by launch | none |
@@ -212,6 +215,11 @@ last):
    the dominant term falls by the speed-up, and nothing in the gate changes. A $0 task for a
    session at xhigh, not part of this plan.
 
+**The gain-per-dollar bar** (ROADMAP, "How a new version is promoted": 1 bb/100 per $40). At
+$184 the run needs an expected gain of about 4.6 bb/100 against B0, and at $385 about 9.6. The
+expected gain is [R0S]'s full-scale figure (its transfer factor), so the bar is read once r0_search
+reports, before any launch here.
+
 **Proposed caps** (Kevin's, launch by launch, never raised by a session): for B and C, the
 launch's central estimate from the bench's measured rates, times 1.25, rounded up to the dollar.
 A has no measured rate yet, so its cap covers its slow estimate: **$5** with the kept leaf (2.1
@@ -305,6 +313,16 @@ and the answers go in `REVIEW.md` here, before any launch.
 - **Reused**: `tools/cloud` (machine, bundle, build mode, REUSE_ARTIFACTS, continuous upload,
   recover) and `tools/s1b_b` (the source digests, the bindings build, the shard helpers). Both
   were validated by (b)'s four cloud runs.
+- **r0_search's code (`tools/s1b_r0s`, PR #224), partly reused.** Its leaf build is reused as
+  its output: Mark 3's leaf tables and pfleaf at its deals, seeds and lanes, taken from its kept
+  copies by their sha256 (`--kept` reads its records: `state`, `deals`, `seed`, `bytes`,
+  `kept.name`, `kept.sha256`). Its job module is not imported. It plays one shard kind
+  (compare.py at the training tables) in one launch. The launches here need five kinds, three
+  phases, the leaf rebuilt from uploaded parts on a new machine, and the reading, so this job is
+  its own module on the same `tools/s1b_b` base. It follows r0_search's review where the two
+  meet (`r0s-kept-*` names, memory kept back beside the mapped files). Both jobs carry a leaf
+  step and a memory gate. Proposed: once #224 is merged, those two parts move into one shared
+  module, with both jobs' tests kept, as a $0 change before any launch here.
 - **Tests**: `tools/s1b_launch/tests`, 57, on stand-in tools (`fake_tools.py`). They cover the
   configs at full scale, malformed configs, every phase end to end with the reading, the leaf
   refused or reused, failures, SIGTERM in the leaf and in the pool, the memory budget and the
