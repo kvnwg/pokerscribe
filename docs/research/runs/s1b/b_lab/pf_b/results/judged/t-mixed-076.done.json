@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T10:29:45Z",
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "mixed",
+  "--seed",
+  "1301573",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "45600",
+  "--save",
+  "/root/psb/out/scratch/t-mixed-076/result.json"
+ ],
+ "cpu_seconds": 2187.6901580000003,
+ "cwd": "/root/psb/play",
+ "exit": 0,
+ "files": {
+  "t-mixed-076.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-mixed-076.json": "5902fb4a84e14595aa1ac65842682e346f7258ccb90eda7bab521474e815f785",
+  "t-mixed-076.out": "e92e640d371d285783c0e8b9abd96b009976335c0290eb7ac57bc7c40a11f169"
+ },
+ "host": "vm",
+ "name": "t-mixed-076",
+ "peak_bytes": 2427252736,
+ "peaks": {
+  "RssAnon": 2245849088,
+  "RssFile": 111824896,
+  "RssShmem": 0,
+  "VmRSS": 2356690944
+ },
+ "seconds": 2140.277803830999,
+ "shard": {
+  "first": 45600,
+  "hands": 600,
+  "seed": 1301573,
+  "table": "mixed"
+ }
+}
