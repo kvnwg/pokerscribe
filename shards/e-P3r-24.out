@@ -1,0 +1,1 @@
+LBR6 wide-t against pfsearch:lab_t.bps?read=never-all-in+near-all-in&pf-leaf=lab_t.bps.pfleaf20r (6 players, 1000 deals from deal 24000, 6000 hands): +198.8 ± 23.1 bb/100 (all-in equity), +218.2 ± 26.8 bb/100 actual; A6 +194.1 ± 19.6 bb/100 (A6 minus all-in equity -4.7 ± 10.3 bb/100, SE ratio 0.85); 28.6 hands/s on 4 threads (7.16 a thread)
