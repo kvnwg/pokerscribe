@@ -4,7 +4,7 @@ The job (`tools/s1b_r0s/job.py`) is new, so it was dry-run before the pilot's la
 small paid runs). Everything ran at $0 in a cloud session's container (4 threads, 15.7 GB, no
 GPU). Nothing here is a result: the figures check the pipeline, never S's strength.
 
-## 1. The job's tests: 30 passed
+## 1. The job's tests: 30 passed (43 with the review's fixes and the reader, section 5)
 
 `python3 -m pytest tools/s1b_r0s` on stand-in commands (`tools/s1b_r0s/tests/fake_tools.py`):
 - the pilot config is the plan: the agents' strings, Mark 3's size and sha256 as
@@ -51,7 +51,9 @@ One change after it, from reading its memory figures: the kernel counts the page
 available, so a gate of 48 GB available would let the shards' private memory push the leaf
 tables (117.8 GB) out of the cache, and the pilot would time disk reads instead of search. The
 pilot's reserve is now 174 GB (the mapped files plus 48 GB; `PLAN.md`, "The pilot"). The gate's
-code is unchanged and tested; only the config's number moved.
+code is unchanged and tested; only the config's number moved. The independent review then found
+that a gate on available memory alone admits every shard before any has grown (`../REVIEW.md`,
+B1): section 5 has the fix.
 
 ## 3. `keep` on the real engine (for the judged run)
 
@@ -80,3 +82,36 @@ launch --dry-run`, with stand-in k200 files at their real sizes:
 - "GCE stops it after 2h2m57s of running (the budget)".
 
 Nothing was created: a dry run only prints.
+
+## 5. After the independent review (`../REVIEW.md`)
+
+The job's changes for the review, then the same stand-in run as section 2 in a new folder (12
+hands a table, 4 slots), with `memory.shard_gb` scaled to the container (0.5 GB for b, 1.5 for t,
+p and the speed run) and a 2 GB reserve:
+- **The gate** (B1): a shard starts only if the memory available, less the growth still due from
+  the running shards and the new shard's expected peak, leaves the reserve. On the container it
+  never bound (the shards' private peaks, 0.48 GB for b and 1.19 for S and S_pf, stayed under
+  their reservations); the test `test_the_gate_reserves_each_shards_expected_peak` covers the
+  binding case (at most two shards at once, the expectation rising with a larger peak seen and
+  never falling).
+- **Major faults**: in every done file and the summary. 3 in all, in one R+ against B0 shard, 0 in
+  every S and S_pf shard.
+- **The warm step**: Mark 3, the leaf tables and the pfleaf read once before the pool (1,975,864,755
+  bytes, 0.4 s, already in the cache), between `speed-record` and `pool`.
+- **The order** (S4): every t shard before any p shard.
+- **The rest**: leaf 56.1 s, pfleaf 30.1 s; 36 of 36 shards, none failed, exit 0; the pool 296 s.
+  The figures are section 2's to the last digit (the same seeds; the play doesn't depend on the
+  order or the gate).
+
+**The reader** (`tools/s1b_r0s/read.py`, S3) on this folder: G 16.19 ± 38.59, R+ minus B0
+-128.07 ± 103.82 and P 43.30 ± 46.44, each equal to `tools/shards.py tables`'s "replayed" ALL line
+on the same files; H -111.9 ± 112.6, every deck paired (none left out). S_pf minus S is
+27.12 ± 27.12: S and S_pf played the same on 13 of the 14 decks, and with one deck differing the
+mean and the SE are equal. Its `--pilot` projection ran end to end, but its numbers mean nothing
+here (k10 and a 2M-iteration file, and the container's 15.7 GB under a reserve sized for 512 GB,
+so it allowed one slot).
+
+The tests: 43 (the job's and the reader's), among them a failed shard that no longer blocks a
+restart (M6), a build that isn't 40 hex digits refused (M8), the kept tables named outside the
+results' prefix (B2), the reader's figures equal to compare.py's summary, its prefix rule with a
+missing and a failed index, and a shard of another run refused.

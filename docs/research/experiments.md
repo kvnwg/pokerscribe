@@ -8855,9 +8855,25 @@ factor of 0.5 with a measurement. Pre-registered in `runs/s1b/r0_search/PLAN.md`
   the launcher's dry run. From its memory figures the shard gate's reserve went from 48 to 174
   GB, so the shards can't push the leaf tables out of the page cache.
 
-New: `tools/s1b_r0s/` (the job and its tests), `runs/s1b/r0_search/` (PLAN.md, LAUNCH.md for
-Kevin's Mac, pilot.json, judged.json, the settings examples, the dry run). $0 so far; nothing launched,
-promoted or tuned.
+- **The independent review** (`runs/s1b/r0_search/REVIEW.md`; answered in PLAN.md, "Answers to
+  the review"), fixed before the pilot: the memory gate now reserves each shard's expected peak
+  (the growth still due from the running shards counted), records major faults and warms the
+  page cache first (B1); the kept tables are `r0s-kept-*`, outside every results download (B2);
+  the judged run uses one zone (S1); N_T is sized on SE_H, not SE_G, with the outcome odds for
+  Kevin (S2: 10,200 at the lab's spreads with no correlation; at SE_H 3.0, f = 1.0 gives "can't
+  tell" about 42% and "falls short" 56%); a frozen reader, `tools/s1b_r0s/read.py`, with a prefix
+  rule for a stop (S3); every t shard before any p (S4); two caps for Kevin, S alone and S with
+  S_pf (S5); H stays the reading whatever the R+ minus B0 check gives (S6); trade-offs a to d go to
+  Kevin with the cap, (a) unmeasured (S7); and the minor items. The pilot's estimate is now 0.8 to
+  1.8 h, central about 1.2 h and $2.80 (about 45 searching shards at once under the gate); the
+  judged run's S alone about $8.40 to $29 (central about $15.40), with S_pf about $10.40 to $41
+  (central about $20.50, at the $20 stop): the pilot's rates decide. Dry run section 5: the
+  changed job on the real engine (36 of 36), the reader equal to `tools/shards.py tables`, 43
+  tests.
+
+New: `tools/s1b_r0s/` (the job, the reader and their tests), `runs/s1b/r0_search/` (PLAN.md,
+LAUNCH.md for Kevin's Mac, pilot.json, judged.json, the settings examples, the dry run). $0 so
+far; nothing launched, promoted or tuned.
 
 ## Research notes (paraphrased, with sources)
 

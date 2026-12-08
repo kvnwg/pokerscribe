@@ -194,7 +194,13 @@
  "slots": 64,
  "memory": {
   "reserve_gb": 174,
-  "sample_seconds": 10
+  "sample_seconds": 10,
+  "shard_gb": {
+   "b": 2,
+   "t": 8,
+   "p": 8,
+   "speed": 8
+  }
  },
  "shard_env": {
   "RAYON_NUM_THREADS": "1",

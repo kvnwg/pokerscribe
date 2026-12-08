@@ -84,7 +84,15 @@ def test_the_judged_draft_is_the_plan():
     J.check_config(cfg)
     assert cfg["phase"] == "judged"
     differ = {k for k in set(pilot) | set(cfg) if pilot.get(k) != cfg.get(k)}
-    assert differ == {"phase", "about", "build", "leaf", "pfleaf", "tables_run", "speed"}
+    # The [P] values may also drop p (and S_pf) and set memory.shard_gb.
+    assert {"phase", "about", "leaf", "pfleaf", "tables_run", "speed"} <= differ \
+        <= {"phase", "about", "build", "leaf", "pfleaf", "tables_run", "speed", "memory",
+            "comparisons", "agents"}
+    assert [c["name"] for c in cfg["comparisons"]] in (["b", "t", "p"], ["b", "t"])
+    assert cfg["comparisons"][:2] == pilot["comparisons"][:2]
+    assert {k: v for k, v in cfg["agents"].items() if k != "S_pf"} \
+        == {k: v for k, v in pilot["agents"].items() if k != "S_pf"}
+    assert cfg["memory"]["reserve_gb"] == pilot["memory"]["reserve_gb"]
     assert cfg["leaf"] == {"deals": 16000000, "lanes": 16, "seed": 1301576, "disk_gb": 250,
                            "keep": True}
     assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301577, "disk_gb": 4, "keep": True}
@@ -111,6 +119,9 @@ def test_the_judged_draft_is_the_plan():
     lambda c: c.pop("pfleaf"),
     lambda c: c["leaf"].update(lanes=7),
     lambda c: c["leaf"].update(keep="yes"),
+    lambda c: c.update(build="TO BE SET"),
+    lambda c: c["memory"]["shard_gb"].update(q=4),
+    lambda c: c["memory"]["shard_gb"].update(t=-1),
     lambda c: c["mark3"].update(sha256="0" * 63),
     lambda c: c["tables"]["bytes"].pop("turn.abs"),
     lambda c: c["tables_run"]["seeds"].update(tags=1301570),
@@ -234,6 +245,16 @@ def test_a_run_end_to_end(setup):
     assert d["command"][d["command"].index("--seed") + 1] == "1301569"
     saved = json.load(open(os.path.join(setup.dir, J.PREFIX + "t-stations-01.json")))
     assert saved["tables"]["stations"]["engine"] == "pokerscribe_engine.py"
+    # Major faults and the shard's start and end are in its done file and the summary; the
+    # mapped files were read once before the shards.
+    assert isinstance(d["memory"]["major_faults"], int)
+    assert d["started_at"] <= d["ended_at"]
+    s = json.load(open(os.path.join(setup.dir, J.SUMMARY)))
+    assert s["by_comparison_table"]["t-stations"]["max_major_faults"] >= 0
+    assert s["pool"]["first_start"] <= s["pool"]["last_end"]
+    assert s["warm"]["files"] == [f, f + ".leaf", f + ".pfleaf"]
+    assert s["warm"]["bytes"] == sum(os.path.getsize(os.path.join(files, x))
+                                     for x in s["warm"]["files"])
     b = json.load(open(os.path.join(setup.dir, J.PREFIX + "b-mixed-00.done.json")))
     assert "--base" not in b["command"] and a["R"] in b["command"]
     # The speed run: the recorded set, then S timed on it with R as the fallback.
@@ -258,9 +279,10 @@ def test_a_run_end_to_end(setup):
 def test_the_pool_order(setup):
     job = J.Job(setup.cfg, setup.dir, engine="x", config_text="{}", cores=4)
     got = job.order(list(reversed(J.shard_names(setup.cfg))))
+    # t whole before p (a stop costs the reported-only arm first), each by shard index.
     assert got == ["speed", "b-stations-00", "b-mixed-00",
-                   "t-stations-00", "t-mixed-00", "p-stations-00", "p-mixed-00",
-                   "t-stations-01", "t-mixed-01", "p-stations-01", "p-mixed-01"]
+                   "t-stations-00", "t-mixed-00", "t-stations-01", "t-mixed-01",
+                   "p-stations-00", "p-mixed-00", "p-stations-01", "p-mixed-01"]
 
 
 def test_a_shard_that_fails_once_runs_again_and_twice_ends_the_run(setup):
@@ -273,8 +295,15 @@ def test_a_shard_that_fails_once_runs_again_and_twice_ends_the_run(setup):
     assert r.returncode == 2
     assert os.path.exists(os.path.join(s2.dir, J.PREFIX + "t-mixed-01.failed.json"))
     assert len(done_names(s2.dir)) == 10
+    # A restart (a preemption) goes on with the shards left, never the failed one, and ends
+    # with exit 2 again.
+    os.remove(os.path.join(s2.dir, J.PREFIX + "p-stations-01.done.json"))
+    before = [c for c in s2.calls() if c[0] == "compare"]
     r = s2.run()
-    assert r.returncode == 2 and "failed twice" in r.stderr
+    assert r.returncode == 2 and "failed twice: t-mixed-01" in r.stderr
+    new = [c for c in s2.calls() if c[0] == "compare"][len(before):]
+    assert [c[1:3] for c in new] == [["1301569", "6"]]
+    assert len(done_names(s2.dir)) == 10
 
 
 def test_sigterm_then_the_restart_goes_on(setup):
@@ -324,13 +353,14 @@ def test_keep_links_the_tables_into_d_and_a_new_machine_uses_that_copy(setup):
     again. Without keep, D gets none."""
     f = setup.cfg["mark3"]["file"]
     files = os.path.join(setup.dir, "r0s-files")
-    leaf, kept = os.path.join(files, f + ".leaf"), os.path.join(setup.dir, J.PREFIX + f + ".leaf")
+    leaf, kept = os.path.join(files, f + ".leaf"), os.path.join(setup.dir, J.KEPT + f + ".leaf")
+    assert not J.KEPT.startswith(J.PREFIX)   # no download of the results fetches them
     setup.cfg["leaf"]["keep"] = True
     assert setup.run().returncode == 0
     assert os.path.samefile(leaf, kept)
-    assert not os.path.exists(os.path.join(setup.dir, J.PREFIX + f + ".pfleaf"))
+    assert not os.path.exists(os.path.join(setup.dir, J.KEPT + f + ".pfleaf"))
     rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))
-    assert rec["kept"] == {"name": J.PREFIX + f + ".leaf", "sha256": J.sha256_of(leaf),
+    assert rec["kept"] == {"name": J.KEPT + f + ".leaf", "sha256": J.sha256_of(leaf),
                            "bytes": os.path.getsize(leaf)}
     assert json.load(open(os.path.join(setup.dir, J.SUMMARY)))["builds"]["leaf"]["kept"] \
         == rec["kept"]
@@ -420,6 +450,37 @@ def test_the_memory_gate_runs_one_at_a_time_when_memory_is_short(setup, monkeypa
               for k, t in enumerate(tasks)])
     spans = sorted((float(c[4]), float(c[5])) for c in setup.calls())
     assert spans[1][0] < spans[0][1]
+
+
+def test_the_gate_reserves_each_shards_expected_peak(setup, monkeypatch):
+    """With 10 GB available, a 1 GB reserve and t's peak at 4 GB, two t shards run at once (the
+    first's 4 GB still to grow is reserved), never three; a larger peak seen raises the
+    estimate to 1.25 times it, and it never falls."""
+    cfg = copy.deepcopy(setup.cfg)
+    cfg["memory"] = {"reserve_gb": 1, "sample_seconds": 0.05, "shard_gb": {"t": 4}}
+    job = J.Job(cfg, setup.dir, engine=os.path.join(setup.bin, "search"), config_text="{}",
+                cores=4, tick_seconds=0.02)
+    monkeypatch.setattr(J, "mem_available", lambda: 10 * J.GB)
+    monkeypatch.setattr(J, "smaps", lambda pid: None)
+    monkeypatch.setenv("FAKE_LOG", setup.log)
+    monkeypatch.setenv("FAKE_SLEEP", "0.3")
+    os.makedirs(job.scratch)
+    job.files = setup.tmp
+    names = ["t-mixed-00", "t-mixed-01", "t-stations-00", "t-stations-01"]
+    tasks = [job.task(n, [os.path.join(setup.bin, "search"), "table-latency", "record",
+                          "--agents", "a", "--deals", 1, "--seed", k, "--out", "{work}/s.json"],
+                      1, lambda *a: None, True) for k, n in enumerate(names)]
+    assert {t.kind for t in tasks} == {"t"}
+    job.pool(tasks)
+    spans = [(float(c[4]), float(c[5])) for c in setup.calls()]
+    assert len(spans) == 4
+    most = max(sum(1 for a, b in spans if a <= x < b) for x, _ in spans)
+    assert most == 2
+    assert job.expected("t") == 4 * J.GB and job.expected("b") == 0
+    job.saw("t", 6 * J.GB)
+    assert job.expected("t") == 7.5 * J.GB
+    job.saw("t", 1 * J.GB)
+    assert job.expected("t") == 7.5 * J.GB
 
 
 def test_the_sampler_reads_private_memory():

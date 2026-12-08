@@ -1,8 +1,8 @@
 {
  "format": "s1b-r0s/1",
  "phase": "judged",
- "about": "(b) at full scale, the judged run (docs/research/runs/s1b/r0_search/PLAN.md, \"The judged run\"). DRAFT for the independent review: two values are placeholders until the pilot is read, tables_run.hands (N_T, here 5,400, the rule's value at the lab's sd; set by PLAN.md's rule from the pilot) and whether comparison p (S_pf) stays (PLAN.md, \"Sizes\"); speed.deals may shrink if the pilot's rate puts the speed run past the shards. build is set to the launch commit. Everything else is final. Read by tools/s1b_r0s/job.py; never changed once launched.",
- "build": "TO BE SET: the launch commit",
+ "about": "(b) at full scale, the judged run (docs/research/runs/s1b/r0_search/PLAN.md, \"The judged run\"). DRAFT: the [P] values are placeholders until the pilot is read (tools/s1b_r0s/read.py --pilot), by PLAN.md's rules: tables_run.hands (N_T for an SE of H at most 3.0, here 10,200, the rule at the lab's spreads with no correlation), memory.shard_gb for t, p and speed (1.25 times the pilot's largest searching private peak, here 10), whether comparison p (S_pf) stays (Kevin's choice between the two caps), speed.deals (fewer only if the speed run would outlast the shards), and build (the launch commit; here the plan's base). Everything else is final. Read by tools/s1b_r0s/job.py; never changed once launched.",
+ "build": "af878571dc805e8b3750a9a2e72320d02924d0d9",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
@@ -153,7 +153,7 @@
    "maniacs": 1301583,
    "fish247": 1301584
   },
-  "hands": 5400,
+  "hands": 10200,
   "order": [
    "fish247",
    "stations",
@@ -196,7 +196,13 @@
  "slots": 64,
  "memory": {
   "reserve_gb": 174,
-  "sample_seconds": 10
+  "sample_seconds": 10,
+  "shard_gb": {
+   "b": 2,
+   "t": 10,
+   "p": 10,
+   "speed": 10
+  }
  },
  "shard_env": {
   "RAYON_NUM_THREADS": "1",

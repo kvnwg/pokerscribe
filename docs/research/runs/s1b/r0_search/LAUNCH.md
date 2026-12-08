@@ -2,7 +2,7 @@
 
 A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`. Kevin pastes
 everything below the line as one message, **once Manager Fred has sent the launch message** (the
-run is pre-authorized under Kevin's small-run rule of 3 Dec 2026: cap $4.80, expected about 1.1
+run is pre-authorized under Kevin's small-run rule of 3 Dec 2026: cap $4.80, expected about 1.2
 hours). It launches and watches one run on a rented 64-core machine, then writes its report.
 Every command starts with `cd ~/pokerscribe && `, so each one works on its own in a new Terminal
 window.
@@ -28,7 +28,7 @@ talks to any poker site. Read only what a step below needs from
 | Run (machine `ps-<run>`) | `s1b-r0s-pilot` |
 | Machine | c4a-highmem-64 (64 vCPUs, 512 GB), Spot, 320 GB disk |
 | Cap (`BUDGET_USD`) | $4.80 (Kevin's small-run rule: $5 or less, within 3 hours) |
-| Central estimate | about 1.1 hours (0.7 to 1.5), about $2.60 at $2.34 an hour |
+| Central estimate | about 1.2 hours (0.8 to 1.8), about $2.80 at $2.34 an hour |
 | Files reused from `six-lean-1` | `strategy-1024000000.bps` |
 | The job's units | 157 (the leaf tables, the preflop leaf tables, 155 shards) |
 
@@ -82,11 +82,11 @@ out in full: zsh doesn't split `P="--settings ..."; cmd $P` into two words.
   EOF
   ```
   It prints `filled 3` (nothing if the file was there already).
-- Tell Kevin before launching: "The pilot of search on R0: about 1.1 hours (0.7 to 1.5), about
-  $2.60 at $2.34 an hour, capped at $4.80."
+- Tell Kevin before launching: "The pilot of search on R0: about 1.2 hours (0.8 to 1.8), about
+  $2.80 at $2.34 an hour, capped at $4.80."
 - Ask Kevin for today's Spot price of c4a-highmem-64 in us-central1 and put it in
   `SPOT_PRICE_PER_HOUR` (the file has $2.2508, Kevin's figure of 5 Dec 2026; keep it if he has
-  none). If today's price makes the cap buy less than 1.5 hours (the top of the estimate; the
+  none). If today's price makes the cap buy less than 1.8 hours (the top of the estimate; the
   launch's dry run below prints it), stop and tell Kevin.
 - Then, without printing values:
   ```
@@ -160,13 +160,16 @@ Write down the time each phase starts. Healthy:
   minute or two), `"step":"bindings"` done (a Rust build, a few minutes), `"step":"leaf"`
   running, then nothing new while the leaf tables are built (about 10 to 20 minutes, at most
   about 45; the build's own lines go to `s1b-r0s-leaf.err`), `"step":"leaf"` done,
-  `"step":"pfleaf"` (a few minutes), `"step":"speed-record"`, then `"step":"pool"` with 155
-  shards;
+  `"step":"pfleaf"` (a few minutes), `"step":"speed-record"`, `"step":"warm"` done (Mark 3,
+  the leaf tables and the pfleaf read once into the page cache: its `bytes` about 125 GB, seconds
+  to a few minutes), then `"step":"pool"` with 155 shards;
 - then the progress rises by one a shard finished, to 157: the blueprint against B0 first (14
-  shards, a few minutes each), then S and its preflop variant (140 shards, minutes each, the
-  stations and nits tables the slowest);
-- memory on `watch`'s line ("machine ... of 512 used") under about 340 GB (the job starts a
-  shard only while 174 GB are available, so the leaf tables stay in the page cache);
+  shards, a few minutes each), then S (70 shards), then its preflop variant (70), minutes each,
+  the stations and nits tables the slowest. About 45 of S's shards run at once, not 64: the job
+  reserves each one's expected memory when it starts (PLAN.md, "The pilot", Memory);
+- memory on `watch`'s line ("machine ... of 512 used") under about 340 GB (the job keeps 174 GB
+  available, less what each running shard may still grow by, so the leaf tables stay in the
+  page cache);
 - artifacts growing (`s1b-r0s-*.json`, `.out`, `.err`), no failed uploads;
 - cost rising about $2.34 an hour;
 - a shard that fails once is run again ("attempt 1 exited with status ..." in the logs): write
@@ -183,8 +186,10 @@ Write down the time each phase starts. Healthy:
 - a crash, a repeated failed upload, an error, "refused" or a WARNING appears (the job refuses,
   exit 2, if Mark 3 isn't the file expected, if the engine or the comparison's files aren't the
   launch commit's, if the k200 tables aren't their sizes, if the disk has under 250 GB free
-  before the leaf build, if the config isn't the planned one, or if a shard failed twice; it
-  exits 1 if a build fails);
+  before the leaf build, or if the config isn't the planned one; it exits 1 if a build fails);
+- a shard fails twice (a second "attempt 2 exited" line for the same shard): the job records
+  it, goes on with the others (a restart too) and exits 2 at the end, naming it. Tell Kevin at
+  once and let the run finish;
 - more than three "attempt 1 exited" lines (something systematic);
 - the machine's memory passes 470 GB.
 
@@ -206,10 +211,13 @@ reads them as they are.
 
 **8. Report.** Write `~/s1b-r0s/report.md` with:
 - from `s1b-r0s-summary.json`: `complete`, `shards` (planned, done, failed), `peak_bytes`,
-  `peak_private_bytes`, `least_available_bytes`, `machine`, and for `builds.leaf` and
-  `builds.pfleaf` their `seconds`, `cpu_seconds` and `bytes`;
-- from `s1b-r0s-summary.json`, `by_comparison_table`, as a table: each row's `done`, `hands` and
-  `cpu_seconds`;
+  `peak_private_bytes`, `least_available_bytes`, `machine`, `warm`, `pool`,
+  `expected_private_bytes`, and for `builds.leaf` and `builds.pfleaf` their `seconds`,
+  `cpu_seconds` and `bytes`;
+- from `s1b-r0s-summary.json`, `by_comparison_table`, as a table: each row's `done`, `hands`,
+  `cpu_seconds`, `max_private_bytes`, `major_faults` and `max_major_faults`. If a `t-` or `p-`
+  row's `max_major_faults` is over 5,000, say so first, in bold (a stop in PLAN.md: the shards
+  read the disk);
 - from `s1b-r0s-sources.json`: Mark 3's sha256, which must equal
   `0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445` (the job refuses others,
   so a difference means something is wrong: say so first, in bold);

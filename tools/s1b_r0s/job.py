@@ -23,31 +23,43 @@ The steps, each with its result in D (ARTIFACT_PATTERNS ``s1b-r0s-*``):
    output (a line a part: speed and memory) is kept as ``s1b-r0s-leaf.err``.
 5. ``s1b-r0s-pfleaf.json``: the same with ``--start flop``, the preflop search's tables
    (``<Mark 3>.pfleaf``), if the config has ``pfleaf``. With ``keep`` (either build), the
-   tables' sha256 is recorded and they are hard-linked into D as ``s1b-r0s-<Mark 3>.leaf`` (or
-   ``.pfleaf``), so tools/cloud uploads them for a later run; on a new machine, the copy
-   tools/cloud puts back in D is used (its sha256 checked) instead of a new build. A record
-   whose deals or seed aren't the config's (another run's, reused) is refused.
+   tables' sha256 is recorded and they are hard-linked into D as ``r0s-kept-<Mark 3>.leaf`` (or
+   ``.pfleaf``; outside ``s1b-r0s-*``, so a download of the results never fetches them), so
+   tools/cloud uploads them for a later run (ARTIFACT_PATTERNS ``s1b-r0s-*,r0s-kept-*``); on a
+   new machine, the copy tools/cloud puts back in D is used (its sha256 checked) instead of a
+   new build. A record whose deals or seed aren't the config's (another run's, reused) is
+   refused.
 6. ``s1b-r0s-speed-set.json``: if the config has ``speed``, the decisions the latency harness
    times (``search table-latency record``, six R seats, one thread).
-7. The shards, in one pool: each comparison's ``compare.py OTHER HANDS [--base BASE]`` at each
-   table on the table's seed, ``--first-hand`` k times the shard's hands, one process each; and
-   the speed run (``table-latency run``, one thread). A shard starts only while the machine has
-   ``memory.reserve_gb`` available (or nothing else runs); the kernel counts the page cache as
-   available, so the reserve holds the mapped files' size (the leaf tables, Mark 3) as well as
-   the headroom, or the shards would push the tables out of the cache. Every
-   ``memory.sample_seconds`` the job reads each running command's ``/proc/<pid>/smaps_rollup``:
-   the strategy file and the leaf tables are mapped and shared between processes, so the peak
-   resident memory overstates what a process holds alone, and the private peak is what a
-   judged run's memory plan needs. After
-   each shard its files go to D as ``s1b-r0s-<shard>.<ext>``, with ``s1b-r0s-<shard>.done.json``
-   written last: the command, exit, seconds, CPU, peak resident and private memory, the
-   machine's least available memory while it ran, and the files' sha256s.
+7. The shards, in one pool, after the mapped files (Mark 3, the leaf tables, the pfleaf) are
+   read once into the page cache (``warm``): each comparison's ``compare.py OTHER HANDS
+   [--base BASE]`` at each table on the table's seed, ``--first-hand`` k times the shard's
+   hands, one process each; and the speed run (``table-latency run``, one thread). The order:
+   the speed run, the ``first`` comparisons whole, then each other comparison whole in the
+   config's order (t before p), by shard index across the tables.
+
+   The memory gate: a shard starts only if the machine's available memory, less what the
+   running shards may still grow and less the new shard's expected peak, stays at least
+   ``memory.reserve_gb``. A shard's expected private peak is ``memory.shard_gb`` for its kind
+   (a comparison's name, or speed), raised to 1.25 times the largest seen for that kind
+   (running or done; it never falls). The kernel counts the page cache as available, so the
+   reserve holds the mapped files' size plus a margin: the shards' private memory never pushes
+   the tables out of the cache. Every ``memory.sample_seconds`` the job reads each running
+   command's ``/proc/<pid>/smaps_rollup``: the strategy file and the leaf tables are mapped and
+   shared between processes, so the peak resident memory overstates what a process holds
+   alone, and the private peak is what the gate and a judged run's memory plan need.
+
+   After each shard its files go to D as ``s1b-r0s-<shard>.<ext>``, with
+   ``s1b-r0s-<shard>.done.json`` written last: the command, exit, seconds, CPU, its start and
+   end (epoch seconds), peak resident and private memory, major page faults (reads from the
+   disk: tables out of the cache), the machine's least available memory while it ran, and the
+   files' sha256s.
 8. ``s1b-r0s-summary.json``: rewritten after every step and shard, complete at the end. Nothing
-   is merged or read here: the container reads the shards (tools/shards.py) once the run is
-   downloaded.
+   is merged or read here: ``tools/s1b_r0s/read.py`` reads the downloaded shards.
 
 A shard that fails is run once more from its start; a second failure is recorded
-(``s1b-r0s-<shard>.failed.json``), the other shards go on, and the job then ends with exit 2.
+(``s1b-r0s-<shard>.failed.json``) and the shard is never run again on this run (a restart too);
+the other shards go on, and the job then ends with exit 2.
 On SIGTERM (a preemption, a stop, the cap) every command is killed and the job exits 75; the
 next start goes on from what D and the files folder hold (the builds from their parts, the
 shards without a done file from their start).
@@ -77,6 +89,9 @@ from tools.s1b_b.job import (CHECK, ENV_KEYS, ENV_VALUE, EXIT_STOPPED, Failed, R
 
 FORMAT = "s1b-r0s/1"
 PREFIX = "s1b-r0s-"
+# The kept tables' prefix: outside PREFIX, so no download of the results (``s1b-r0s-*``) ever
+# fetches them (117.8 GB); ARTIFACT_PATTERNS names both when a config keeps them.
+KEPT = "r0s-kept-"
 SCRATCH = "r0s-work"            # neither matches ARTIFACT_PATTERNS
 JOB = PREFIX + "job.json"
 SOURCES = PREFIX + "sources.json"
@@ -128,6 +143,8 @@ def check_config(cfg: dict) -> None:
 
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     need(cfg.get("phase") in PHASES, f"phase is one of {', '.join(PHASES)}")
+    need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None,
+         "build is a commit (40 hex digits)")
     m = cfg["mark3"]
     need(SHA.match(m["sha256"]) is not None and m["bytes"] > 0 and "/" not in m["file"],
          "Mark 3's file, size and sha256")
@@ -164,6 +181,10 @@ def check_config(cfg: dict) -> None:
         need(sp["agent"] in a and sp["deals"] > 0, "the speed run's agent and deals")
     need(cfg["slots"] > 0 and cfg["memory"]["reserve_gb"] >= 0
          and cfg["memory"]["sample_seconds"] > 0, "slots and memory")
+    sg = cfg["memory"].get("shard_gb", {})
+    need(isinstance(sg, dict) and set(sg) <= seen | {"speed"}
+         and all(isinstance(v, (int, float)) and v >= 0 for v in sg.values()),
+         "memory.shard_gb: a peak in GB for each comparison or the speed run")
     env = cfg.get("shard_env", {})
     need(isinstance(env, dict) and set(env) <= set(ENV_KEYS)
          and all(isinstance(v, str) and ENV_VALUE.match(v) for v in env.values()),
@@ -226,6 +247,10 @@ class Job:
         self.failed: List[str] = []
         self.min_available: Optional[int] = None
         self.last_sample = 0.0
+        # The largest private memory seen per kind of shard (a comparison's name, or speed),
+        # running or done: the gate's estimate of a shard's peak grows with it (room()).
+        self.seen_private: Dict[str, int] = {}
+        self.warmed: Optional[dict] = None
 
     # --- plumbing ---
     def say(self, **kv) -> None:
@@ -266,14 +291,36 @@ class Job:
             if got:
                 for k, v in got.items():
                     t.mem[k] = max(t.mem.get(k, 0), v)
+                t.private_now = got["private"]
+                self.saw(t.kind, got["private"])
             if avail is not None:
                 t.mem["least_available"] = min(t.mem.get("least_available", avail), avail)
 
-    def room(self) -> bool:
+    def saw(self, kind: str, private: int) -> None:
+        self.seen_private[kind] = max(self.seen_private.get(kind, 0), int(private or 0))
+
+    def expected(self, kind: str) -> float:
+        """A shard's expected private peak: the config's ``memory.shard_gb`` for its kind, or
+        1.25 times the largest seen for that kind so far, whichever is larger (it only grows)."""
+        prior = self.cfg["memory"].get("shard_gb", {}).get(kind, 0) * GB
+        return max(prior, 1.25 * self.seen_private.get(kind, 0))
+
+    def room(self, t: Optional["Task"] = None) -> bool:
+        """Start t only if the available memory, less what the running shards may still grow
+        (each one's expected peak less its private memory now) and less t's expected peak,
+        stays at least ``memory.reserve_gb``. The kernel counts the page cache as available, so
+        the reserve holds the mapped files (the leaf tables, Mark 3) plus a margin: what the
+        shards hold privately never pushes the tables out of the cache. With nothing running, a
+        task always starts."""
         if not self.running:
             return True
         avail = mem_available()
-        return avail is None or avail >= self.cfg["memory"]["reserve_gb"] * GB
+        if avail is None:
+            return True
+        due = sum(max(0.0, self.expected(r.kind) - getattr(r, "private_now", 0))
+                  for r in self.running)
+        new = self.expected(t.kind) if t is not None else 0.0
+        return avail - due - new >= self.cfg["memory"]["reserve_gb"] * GB
 
     # --- the pool (tools/s1b_b's, with the memory gate and the sampler) ---
     def pool(self, tasks: List[Task]) -> None:
@@ -285,7 +332,7 @@ class Job:
                     raise Stopped()
                 for t in list(waiting):
                     need = min(t.cores, self.cores)
-                    if need <= free and self.room():
+                    if need <= free and self.room(t):
                         waiting.remove(t)
                         free -= need
                         self.start(t)
@@ -299,6 +346,10 @@ class Job:
                         continue
                     rc = os.waitstatus_to_exitcode(status)
                     t.proc.returncode = rc
+                    # Major faults: page reads from the disk, e.g. leaf tables pushed out of
+                    # the cache (the files are read into it before the shards, warm()).
+                    t.mem["major_faults"] = usage.ru_majflt
+                    t.ended_at = time.time()
                     peak = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
                     cpu = usage.ru_utime + usage.ru_stime
                     self.running.remove(t)
@@ -335,6 +386,8 @@ class Job:
         finally:
             self.starting = False
         t.started = time.monotonic()
+        t.started_at = time.time()
+        t.private_now = 0
         self.running.append(t)
         if self.stop.is_set():
             kill_group(t.proc)
@@ -343,6 +396,9 @@ class Job:
         t = Task(name, cmd, cores, cwd=self.files, done=done)
         t.shard = shard
         t.mem = {}
+        # The gate's kind: a comparison's name for its shards, else the task's name.
+        t.kind = name.split("-", 1)[0] if shard and name in shard_names(self.cfg) else name
+        t.private_now = 0
         return t
 
     def tail(self, t: Task, n: int = 20) -> str:
@@ -378,9 +434,6 @@ class Job:
             write_json(self.dir, JOB, {"format": FORMAT, "fingerprint": self.fingerprint})
         elif saved.get("fingerprint") != self.fingerprint:
             raise Refused(f"this run was started with another config ({saved.get('fingerprint')})")
-        for name in os.listdir(self.dir):
-            if name.startswith(PREFIX) and name.endswith(".failed.json"):
-                raise Refused(f"{name}: a shard failed twice on this run")
         src = read_json(self.dir, SOURCES)
         if src is not None and src.get("bad"):
             raise Refused(f"{SOURCES}: {'; '.join(src['bad'])}")
@@ -494,7 +547,7 @@ class Job:
             # Route B reuses the build run's records (PLAN.md): never one of another build.
             raise Refused(f"{name} is the record of another build ({rec.get('deals')} deals, "
                           f"seed {rec.get('seed')}), not the config's")
-        kept = self.path(PREFIX + os.path.basename(out))
+        kept = self.path(KEPT + os.path.basename(out))
         if rec.get("state") == "done" and not os.path.isfile(out) and c.get("keep") \
                 and os.path.isfile(kept):
             # A new machine: tools/cloud put the run's copy back in D. Used if it is the one
@@ -554,10 +607,10 @@ class Job:
                 and k.get("sha256") is not None and sha256_of(kept) == k["sha256"])
 
     def keep(self, kind: str, name: str, out: str, rec: dict, kept: Optional[str] = None) -> None:
-        """The config's ``keep``: the tables also go to D as ``s1b-r0s-<file>`` (a hard link on
+        """The config's ``keep``: the tables also go to D as ``r0s-kept-<file>`` (a hard link on
         the same disk, so no copy), which tools/cloud uploads as an artifact, for a later run to
         reuse. Their sha256 is recorded first."""
-        kept = kept or self.path(PREFIX + os.path.basename(out))
+        kept = kept or self.path(KEPT + os.path.basename(out))
         if os.path.isfile(kept) and os.path.samefile(kept, out) and rec.get("kept"):
             return
         if not rec.get("kept"):
@@ -647,7 +700,10 @@ class Job:
         write_json(self.dir, f"{PREFIX}{t.name}.done.json",
                    {"shard": t.name, "command": t.cmd, "exit": 0, "attempt": t.attempt,
                     "seconds": secs, "cpu_seconds": cpu, "peak_bytes": peak, "memory": t.mem,
+                    "started_at": getattr(t, "started_at", None),
+                    "ended_at": getattr(t, "ended_at", None),
                     "files": files, "env": self.cfg.get("shard_env", {})})
+        self.saw(t.kind, t.mem.get("private", 0))
         self.summarize()
         return None
 
@@ -662,18 +718,24 @@ class Job:
         for n in self.done_shards():
             d = read_json(self.dir, f"{PREFIX}{n}.done.json") or {}
             rows[n] = {k: d.get(k) for k in ("seconds", "cpu_seconds", "peak_bytes", "memory",
-                                             "attempt")}
+                                             "attempt", "started_at", "ended_at")}
         by = {}
         for c in cfg["comparisons"]:
             for tb in cfg["tables_run"]["names"]:
                 mine = [n for n in names if n.startswith(f"{c['name']}-{tb}-")]
                 done = [n for n in mine if n in rows]
+                mem = [rows[n].get("memory") or {} for n in done]
                 by[f"{c['name']}-{tb}"] = {
                     "planned": len(mine), "done": len(done),
                     "hands": len(done) * c["shard_hands"],
-                    "cpu_seconds": sum(rows[n]["cpu_seconds"] or 0 for n in done)}
+                    "cpu_seconds": sum(rows[n]["cpu_seconds"] or 0 for n in done),
+                    "max_private_bytes": max([m.get("private", 0) for m in mem] or [0]),
+                    "major_faults": sum(m.get("major_faults", 0) for m in mem),
+                    "max_major_faults": max([m.get("major_faults", 0) for m in mem] or [0])}
         steps = {k: read_json(self.dir, PREFIX + k + ".json") for k in ("leaf", "pfleaf")}
         private = [r["memory"].get("private", 0) for r in rows.values() if r.get("memory")]
+        starts = [r["started_at"] for r in rows.values() if r.get("started_at")]
+        ends = [r["ended_at"] for r in rows.values() if r.get("ended_at")]
         s = {"format": FORMAT, "phase": cfg["phase"], "build": cfg["build"],
              "complete": complete, "builds": steps,
              "shards": {"planned": len(names), "done": len(rows), "failed": self.failed},
@@ -681,6 +743,11 @@ class Job:
              "peak_bytes": max([r["peak_bytes"] or 0 for r in rows.values()] or [0]),
              "peak_private_bytes": max(private or [0]),
              "least_available_bytes": self.min_available,
+             "pool": {"first_start": min(starts) if starts else None,
+                      "last_end": max(ends) if ends else None},
+             "expected_private_bytes": {k: self.expected(k) for k in sorted(
+                 set(self.seen_private) | set(cfg["memory"].get("shard_gb", {})))},
+             "warm": self.warmed,
              "machine": {"cores": os.cpu_count(), "memory_bytes": total_memory()}}
         write_json(self.dir, SUMMARY, s)
         units = len(names) + 1 + (1 if cfg.get("pfleaf") else 0)
@@ -688,9 +755,10 @@ class Job:
         self.say(iterations=len(rows) + built, target_iterations=units)
 
     def order(self, left: List[str]) -> List[str]:
-        """The speed run first (one long command), then the comparisons in the config's order of
-        cost: the cheap ones whole (``first``), then each shard index k across the others'
-        tables in ``tables_run.order``, so a stop leaves every table and arm some shards."""
+        """The speed run first (one long command), then the comparisons in the config's order:
+        the cheap ones whole (``first``), then each other comparison whole before the next (t
+        before p: a stop costs the reported-only arm first), each by shard index k across the
+        tables in ``tables_run.order``, so a stop leaves every table about the same shards."""
         t = self.cfg["tables_run"]
         rank = {tb: i for i, tb in enumerate(t.get("order", t["names"]))}
         cheap = [c["name"] for c in self.cfg["comparisons"] if c.get("first")]
@@ -703,15 +771,45 @@ class Job:
             ci = [c["name"] for c in self.cfg["comparisons"]].index(cname)
             if cname in cheap:
                 return (1, ci, rank[tb], int(k))
-            return (2, int(k), ci, rank[tb])
+            return (2, ci, int(k), rank[tb])
         return sorted(left, key=key)
 
     def work(self) -> None:
         done = set(self.done_shards())
-        left = self.order([n for n in shard_names(self.cfg) if n not in done])
+        for n in done:      # a restart keeps what the gate learnt
+            d = read_json(self.dir, f"{PREFIX}{n}.done.json") or {}
+            self.saw(self.task(n, [], 1, None, True).kind, (d.get("memory") or {}).get("private"))
+        # A shard that failed twice isn't run again; the others go on, and the run ends with
+        # exit 2 (run()). A restart after a preemption does the same.
+        self.failed = [n for n in shard_names(self.cfg)
+                       if os.path.exists(self.path(f"{PREFIX}{n}.failed.json"))]
+        left = self.order([n for n in shard_names(self.cfg)
+                           if n not in done and n not in self.failed])
+        if left:
+            self.warm()
         self.say(event="step", step="pool", shards=len(left), cores=self.cores)
         self.summarize()
         self.pool([self.shard_task(n) for n in left])
+
+    def warm(self) -> None:
+        """Read the files every shard maps (Mark 3, the leaf tables, the pfleaf) once, so they
+        are in the page cache before the shards start: after a restart the cache is empty, and
+        a shard's major faults then measure tables pushed out of the cache, not a cold start."""
+        t0, n = time.monotonic(), 0
+        names = [self.cfg["mark3"]["file"]] + [self.cfg["mark3"]["file"] + "." + k
+                                               for k in ("leaf", "pfleaf") if self.cfg.get(k)]
+        buf = bytearray(64 << 20)
+        for name in names:
+            with open(os.path.join(self.files, name), "rb", buffering=0) as f:
+                while True:
+                    if self.stop.is_set():
+                        raise Stopped()
+                    got = f.readinto(buf)
+                    if not got:
+                        break
+                    n += got
+        self.warmed = {"files": names, "bytes": n, "seconds": round(time.monotonic() - t0, 1)}
+        self.say(event="step", step="warm", state="done", **self.warmed)
 
     def run(self) -> int:
         os.makedirs(self.dir, exist_ok=True)

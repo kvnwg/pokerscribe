@@ -99,9 +99,13 @@ def compare(argv):
     t0 = begin(f"compare-{tag}", seed, first)
     import pokerscribe_engine  # noqa: F401  the bindings must be first on the path
     diff = (seed * 7 + first * 3 + hands) % 1000 / 10.0
+    # compare.py's per-hand lists, as --save keeps them: the replayed values and absolute decks.
+    resampled = [((seed + first + i) * 37 % 101 - 50) / 10.0 for i in range(hands)]
+    decks = [(first + i) // 6 for i in range(hands)]
     saved = {"args": {"other": other, "base": o.get("base", "{}"), "hands": hands, "seed": seed,
                       "first_hand": first, "tables": table, "save": o["save"]},
-             "tables": {table: {"diffs": [diff],
+             "tables": {table: {"diffs": [diff] * hands, "resampled": resampled,
+                                "decks": decks, "agent": {"decisions": hands},
                                 "engine": os.path.basename(pokerscribe_engine.__file__)}}}
     with open(o["save"], "w") as f:
         json.dump(saved, f)
