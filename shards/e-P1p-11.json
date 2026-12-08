@@ -1,0 +1,556 @@
+{
+  "a6": {
+    "bb_per_100": 195.6564407568768,
+    "se": 17.97446852676848
+  },
+  "a6_hands": 365,
+  "a6_minus_all_in_equity": {
+    "bb_per_100": -2.727579233663607,
+    "se": 10.883489306033692
+  },
+  "a6_se_ratio": 0.8560044647141734,
+  "actual": {
+    "bb_per_100": 217.14049999999983,
+    "se": 25.66623780259498
+  },
+  "against": [
+    "pfsearch:lab_t.bps?read=never-all-in+near-all-in&pf-play=final"
+  ],
+  "all_in_equity": {
+    "bb_per_100": 198.3840199905404,
+    "se": 20.9981013741211
+  },
+  "approximation": "In pots of three or more players LBR6 takes the opponents' answers to a bet, and their hands at a showdown, as independent given the public actions: the cards their hands share (and a folded hand's cards) are ignored. Heads-up it is lbr's rule exactly. The approximation touches only LBR6's choices (against players who call everything its values come out 1 to 4.5% above what it gets with 3 to 6 players): it is still a legal way to play that sees no hidden card, so what it wins is a lower bound on what a best response wins against these opponents, possibly a looser one.",
+  "by_players_at_flop": [
+    {
+      "bb_per_100_in_these": 83.75654676259005,
+      "contribution": {
+        "bb_per_100": 48.50900000000007,
+        "se": 7.721274563747733
+      },
+      "hands": 3475,
+      "players": 0
+    },
+    {
+      "bb_per_100_in_these": 369.6410160964355,
+      "contribution": {
+        "bb_per_100": 141.63411600095088,
+        "se": 17.961350112674
+      },
+      "hands": 2299,
+      "players": 2
+    },
+    {
+      "bb_per_100_in_these": 212.40307906795695,
+      "contribution": {
+        "bb_per_100": 7.64651084644645,
+        "se": 5.375352196895755
+      },
+      "hands": 216,
+      "players": 3
+    },
+    {
+      "bb_per_100_in_these": 285.15098431765074,
+      "contribution": {
+        "bb_per_100": 0.4277264764764761,
+        "se": 2.1307054199887916
+      },
+      "hands": 9,
+      "players": 4
+    },
+    {
+      "bb_per_100_in_these": 1000.0,
+      "contribution": {
+        "bb_per_100": 0.16666666666666666,
+        "se": 0.16666666666666607
+      },
+      "hands": 1,
+      "players": 5
+    }
+  ],
+  "by_seat": [
+    {
+      "bb_per_100": 245.66217923870263,
+      "hands": 1000,
+      "position": "BTN",
+      "se": 40.12405966506025,
+      "seat": 0
+    },
+    {
+      "bb_per_100": 271.4209824232033,
+      "hands": 1000,
+      "position": "SB",
+      "se": 47.318392648273765,
+      "seat": 1
+    },
+    {
+      "bb_per_100": 200.6499063524257,
+      "hands": 1000,
+      "position": "BB",
+      "se": 46.676112581544686,
+      "seat": 2
+    },
+    {
+      "bb_per_100": 151.67012722580168,
+      "hands": 1000,
+      "position": "UTG",
+      "se": 31.39142988098258,
+      "seat": 3
+    },
+    {
+      "bb_per_100": 184.97096855089595,
+      "hands": 1000,
+      "position": "HJ",
+      "se": 33.938004048452854,
+      "seat": 4
+    },
+    {
+      "bb_per_100": 119.56448075023228,
+      "hands": 1000,
+      "position": "CO",
+      "se": 35.903316811074674,
+      "seat": 5
+    }
+  ],
+  "deals": 1000,
+  "first_deal": 11000,
+  "hands": 6000,
+  "hands_per_second": 19.234489883048195,
+  "hands_per_second_per_thread": 4.808622470762049,
+  "illegal_lbr6": 0,
+  "illegal_opponents": 0,
+  "pfsearch": {
+    "pfsearch:lab_t.bps?read=never-all-in+near-all-in&pf-play=final": {
+      "blueprint_decisions": 38292,
+      "blueprint_off_tree_share": 0.003630001044604617,
+      "fallback": 0,
+      "off_menu": 5213,
+      "preflop": 33123,
+      "searched": 2435,
+      "solves": 1171,
+      "two": 2435
+    }
+  },
+  "players": 6,
+  "plays": null,
+  "rake": null,
+  "replays_per_deal": 6,
+  "seconds": 311.939647814,
+  "seed": 1301587,
+  "settings": {
+    "equity": {
+      "flop_boards": null,
+      "preflop_boards": 300
+    },
+    "name": "wide-t",
+    "streets": [
+      {
+        "local": {
+          "bets": [
+            {
+              "open_bb": 2.0
+            },
+            {
+              "open_bb": 3.5
+            },
+            {
+              "open_bb": 5.0
+            },
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      },
+      {
+        "local": {
+          "bets": [
+            "min_raise",
+            {
+              "pot": 0.2
+            },
+            {
+              "pot": 0.5
+            },
+            {
+              "pot": 1.0
+            },
+            {
+              "pot": 1.1
+            },
+            {
+              "pot": 2.0
+            },
+            "all_in"
+          ]
+        }
+      }
+    ]
+  },
+  "stack_bb": 100.0,
+  "stats": {
+    "by_opponents": [
+      0,
+      5695,
+      1643,
+      1287,
+      1225,
+      1190
+    ],
+    "by_size": {
+      "flop bet all-in": {
+        "count": 111,
+        "over_fcpa": 0.0,
+        "value": 211811.2884046544
+      },
+      "flop bet min": {
+        "count": 668,
+        "over_fcpa": 85342.93773359749,
+        "value": 402056.8673531705
+      },
+      "flop bet pot 0.2": {
+        "count": 9,
+        "over_fcpa": 350.2490387338816,
+        "value": 23818.64171608889
+      },
+      "flop bet pot 0.5": {
+        "count": 192,
+        "over_fcpa": 11508.383046727264,
+        "value": 158981.20552063748
+      },
+      "flop bet pot 1": {
+        "count": 343,
+        "over_fcpa": 0.0,
+        "value": 243132.3822763382
+      },
+      "flop bet pot 1.1": {
+        "count": 290,
+        "over_fcpa": 30894.96834247609,
+        "value": 196023.82205935472
+      },
+      "flop bet pot 2": {
+        "count": 165,
+        "over_fcpa": 17043.769077031393,
+        "value": 204612.81790612417
+      },
+      "flop check-call": {
+        "count": 129,
+        "over_fcpa": 0.0,
+        "value": 80902.68793497227
+      },
+      "flop fold": {
+        "count": 116,
+        "over_fcpa": 0.0,
+        "value": 0.0
+      },
+      "flop raise all-in": {
+        "count": 4,
+        "over_fcpa": 0.0,
+        "value": 9630.585552433527
+      },
+      "flop raise min": {
+        "count": 234,
+        "over_fcpa": 76424.84591793412,
+        "value": 195116.9345377777
+      },
+      "flop raise pot 0.5": {
+        "count": 2,
+        "over_fcpa": 0.0,
+        "value": 15688.744124795883
+      },
+      "flop raise pot 1": {
+        "count": 1,
+        "over_fcpa": 0.0,
+        "value": 5889.8734232802
+      },
+      "flop raise pot 1.1": {
+        "count": 3,
+        "over_fcpa": 66.18477640261494,
+        "value": 5442.291366251561
+      },
+      "flop raise pot 2": {
+        "count": 8,
+        "over_fcpa": 1664.7573926317432,
+        "value": 18475.495778683864
+      },
+      "preflop check-call": {
+        "count": 162,
+        "over_fcpa": 0.0,
+        "value": 62092.33842206519
+      },
+      "preflop fold": {
+        "count": 1336,
+        "over_fcpa": 0.0,
+        "value": 0.0
+      },
+      "preflop open all-in": {
+        "count": 45,
+        "over_fcpa": 0.0,
+        "value": 23388.748224588824
+      },
+      "preflop open pot 1.1": {
+        "count": 101,
+        "over_fcpa": 393.33870604763285,
+        "value": 8473.16650342722
+      },
+      "preflop open pot 2": {
+        "count": 226,
+        "over_fcpa": 4188.163066517152,
+        "value": 31649.55914941531
+      },
+      "preflop open to 2bb": {
+        "count": 2568,
+        "over_fcpa": 52745.21511463951,
+        "value": 128654.17786570976
+      },
+      "preflop open to 3.5bb": {
+        "count": 6,
+        "over_fcpa": 23.431764803068432,
+        "value": 713.0039730487347
+      },
+      "preflop open to 5bb": {
+        "count": 346,
+        "over_fcpa": 5495.740577108837,
+        "value": 33741.17681492483
+      },
+      "preflop raise all-in": {
+        "count": 27,
+        "over_fcpa": 0.0,
+        "value": 31439.62965297601
+      },
+      "preflop raise min": {
+        "count": 239,
+        "over_fcpa": 11064.479294132476,
+        "value": 33338.95040610232
+      },
+      "preflop raise pot 0.2": {
+        "count": 38,
+        "over_fcpa": 1403.7320966472612,
+        "value": 4457.057302537408
+      },
+      "preflop raise pot 0.5": {
+        "count": 676,
+        "over_fcpa": 52906.39613845251,
+        "value": 104809.09022984178
+      },
+      "preflop raise pot 1": {
+        "count": 340,
+        "over_fcpa": 0.0,
+        "value": 79352.73842438095
+      },
+      "preflop raise pot 1.1": {
+        "count": 725,
+        "over_fcpa": 47662.38997316305,
+        "value": 134773.64682788902
+      },
+      "preflop raise pot 2": {
+        "count": 265,
+        "over_fcpa": 24291.671016504253,
+        "value": 71929.79561370137
+      },
+      "river bet all-in": {
+        "count": 17,
+        "over_fcpa": 0.0,
+        "value": 67396.99734825446
+      },
+      "river bet min": {
+        "count": 258,
+        "over_fcpa": 96317.59885383812,
+        "value": 215002.93472108975
+      },
+      "river bet pot 0.2": {
+        "count": 4,
+        "over_fcpa": 0.0,
+        "value": 68224.85465132738
+      },
+      "river bet pot 0.5": {
+        "count": 25,
+        "over_fcpa": 4201.870404824737,
+        "value": 119108.8060870146
+      },
+      "river bet pot 1": {
+        "count": 12,
+        "over_fcpa": 0.0,
+        "value": 37531.39488493234
+      },
+      "river bet pot 1.1": {
+        "count": 14,
+        "over_fcpa": 1638.001607672012,
+        "value": 50225.86346152331
+      },
+      "river bet pot 2": {
+        "count": 9,
+        "over_fcpa": 1301.038323960323,
+        "value": 43122.327857323966
+      },
+      "river check-call": {
+        "count": 127,
+        "over_fcpa": 0.0,
+        "value": 160886.41189711948
+      },
+      "river fold": {
+        "count": 107,
+        "over_fcpa": 0.0,
+        "value": 0.0
+      },
+      "river raise all-in": {
+        "count": 1,
+        "over_fcpa": 0.0,
+        "value": 3884.668700029475
+      },
+      "river raise min": {
+        "count": 5,
+        "over_fcpa": 2226.8293622740853,
+        "value": 8172.519633351224
+      },
+      "river raise pot 1": {
+        "count": 1,
+        "over_fcpa": 0.0,
+        "value": 298.56158201393555
+      },
+      "river raise pot 2": {
+        "count": 1,
+        "over_fcpa": 492.241775810881,
+        "value": 807.547058299806
+      },
+      "turn bet all-in": {
+        "count": 35,
+        "over_fcpa": 0.0,
+        "value": 99094.91317091056
+      },
+      "turn bet min": {
+        "count": 608,
+        "over_fcpa": 187300.48342835112,
+        "value": 676195.8823503813
+      },
+      "turn bet pot 0.5": {
+        "count": 44,
+        "over_fcpa": 9576.910373127685,
+        "value": 140130.0651697873
+      },
+      "turn bet pot 1": {
+        "count": 45,
+        "over_fcpa": 0.0,
+        "value": 65638.90465304122
+      },
+      "turn bet pot 1.1": {
+        "count": 34,
+        "over_fcpa": 4260.369604405123,
+        "value": 58585.500260769586
+      },
+      "turn bet pot 2": {
+        "count": 36,
+        "over_fcpa": 5774.89483821566,
+        "value": 80748.21248805999
+      },
+      "turn check-call": {
+        "count": 116,
+        "over_fcpa": 0.0,
+        "value": 112019.30201865271
+      },
+      "turn fold": {
+        "count": 115,
+        "over_fcpa": 0.0,
+        "value": 0.0
+      },
+      "turn raise all-in": {
+        "count": 1,
+        "over_fcpa": 0.0,
+        "value": 5590.969061775235
+      },
+      "turn raise min": {
+        "count": 50,
+        "over_fcpa": 19487.0909240122,
+        "value": 64550.36590383971
+      }
+    },
+    "chosen_value": 4597613.734,
+    "decisions": [
+      7100,
+      2275,
+      1084,
+      581
+    ],
+    "folds": 1674,
+    "local": [
+      7100,
+      2275,
+      1084,
+      581
+    ],
+    "local_ms_by_opponents": [
+      0.0,
+      6.459715349253731,
+      41.97604599391357,
+      104.95667455089357,
+      249.1270470595918,
+      558.4285259495798
+    ],
+    "local_seconds": 1210.544541157,
+    "passive": 534,
+    "questions": 527863,
+    "raises": 8832,
+    "unexplained": 0
+  },
+  "threads": 4
+}
