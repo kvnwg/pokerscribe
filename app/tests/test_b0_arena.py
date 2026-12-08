@@ -544,3 +544,30 @@ def test_matches_on_several_processes_are_pooled_deal_by_deal(tools, tmp_path, c
         assert (r["bb_per_100"], r["plain_se"], r["aivat"]["se"]) == pytest.approx(
             (x["bb_per_100"], x["plain_se"], x["aivat"]["se"]))
         assert r["se"] == pytest.approx(x["se"])
+
+
+def test_a_shard_of_a_match_plays_its_own_deals_and_shards_pool_to_the_match(tools, tmp_path):
+    """--first-deal F plays deals F to F + n - 1 of the seed's match (run_match's first_deal):
+    two shards of one seed, deals 0 to 2 and 3 to 4, add up to the five-deal match in chips,
+    and the second shard is not the match's first two deals. (S1b's launch job shards its B0
+    arena this way, tools/s1b_launch.)"""
+    b0, _, _ = tools
+    whole = b0.run("tag", 5, seed=40, players=6)[0].to_dict()
+    outs = []
+    for first, deals in ((0, 3), (3, 2)):
+        out = tmp_path / f"shard-{first}.json"
+        b0.main(["tag", "--players", "6", "--deals", str(deals), "--seed", "40",
+                 "--first-deal", str(first), "--out", str(out)])
+        outs.append(json.loads(out.read_text()))
+    head = b0.run("tag", 2, seed=40, players=6)[0].to_dict()
+    pooled = b0.pool_reports(outs)
+    assert pooled["deals"] == 5 and pooled["hands"] == whole["hands"]
+    for index in (0, 1):
+        w = next(x for x in whole["results"] if x["index"] == index)
+        r = next(x for x in pooled["results"] if x["index"] == index)
+        assert r["bb_per_100"] == pytest.approx(w["bb_per_100"], abs=1e-9)
+    first = outs[0]["results"][0]["bb_per_100"]
+    assert first == pytest.approx(b0.run("tag", 3, seed=40, players=6)[0].to_dict()["results"][0]["bb_per_100"])
+    assert [x["bb_per_100"] for x in outs[1]["results"]] != [x["bb_per_100"] for x in head["results"]]
+    with pytest.raises(SystemExit):
+        b0.main(["tag", "--players", "6", "--deals", "4", "--first-deal", "2", "--processes", "2"])
