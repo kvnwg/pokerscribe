@@ -1,7 +1,9 @@
 # The launch pipeline's dry runs, at $0 (8 Dec 2026)
 
 `PLAN.md`, "The pipeline". What ran in this container (4 vCPUs, x86_64, 15 GB) and what it
-showed. Nothing here measures C: the sizes are a few hands and deals a shard.
+showed. Nothing here measures C: the sizes are a few hands and deals a shard. The runs below
+were made with the engine changes that are now PR #228 (`first_deal`, `mcache`) in the tree;
+they were moved there on 8 Dec so that this PR touches nothing r0_search's configs pin.
 
 ## 1. Every phase on the real engine
 

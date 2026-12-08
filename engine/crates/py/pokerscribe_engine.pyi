@@ -221,6 +221,4 @@ def run_match(
     aivat: bool = True,
     aivat_facing: Optional[str] = None,
     aivat_boards: Optional[int] = None,
-    rake: Optional[str] = None,
-    first_deal: int = 0,
 ) -> MatchReport: ...

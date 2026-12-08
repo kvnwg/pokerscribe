@@ -989,7 +989,6 @@ comma, which separates the agents of a list):
 | `mmin=N` | the fewest iterations a capped multiway solve must reach | 4,096 |
 | `mturn=end` or `river` | where a turn of three or four ends (`river`: trade-off T5) | `end` |
 | `mthreads=N` | threads a multiway solve (the same answer on any number) | 1 |
-| `mcache=N` | the multiway rounds the agent's cache keeps, first in, first out (at least 8; `Search6::with_multi_cache`). A round's solve is kept for its re-solves, about 7 MB at k10, so the default can reach about 7 GB a process over a long run (To do, below); a smaller cache solves a dropped round again from the same inputs: the same play bit for bit (`tests/six_multi.rs`), only slower when a round is asked for again. Not in the label, like `map` and `mthreads` | 1,024 |
 | `preflop=off` or `two` | before the flop: Mark 3, or the table's preflop search of pots of two (`Search6::with_preflop`, `TablePreflopSettings::default()`, as `pfsearch:` plays; S1b's S_pf). Needs `FILE.pfleaf` (`search leaf --start flop`) | `off` |
 
 The `m` options need `multi=average` or `multi=final`. Every other setting is
@@ -1552,13 +1551,6 @@ method.
   - The fix: a byte budget for each cache (an entry's size is known when it goes in), or drop
     a hand's multiway rounds when its deal ends. Either must leave play bit for bit unchanged.
     The test: the same run's deal rows with the cache at its default and at a few entries.
-  - **Done for the multiway rounds** (8 Dec 2026, for S1b's launch, `docs/research/runs/s1b/
-    launch/`): `mcache=N` (`Search6::with_multi_cache`, at least 8) keeps N rounds instead of
-    1,024, so at 32 the rounds hold about 0.2 GB at k10. The same match bit for bit at 8 and
-    at the default (`tests/six_multi.rs`); the deal rows of LBR6-wide-T against S on the lab
-    file at `mcache=8` and at the default are compared in the launch's dry run
-    (`docs/research/runs/s1b/launch/dry_run/`). The two-player solves and ranges (about
-    0.4 GB together when full) keep their 1,024.
 
 ## Layout
 

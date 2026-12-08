@@ -18,6 +18,10 @@ and listed in "Switches and placeholders".
   run of every step on the real engine in a container, at the launch commit
   (`dry_run/README.md`). The steps that still need the rented machine's image are listed under
   "The pipeline", with a proposed image dry run, D0 (about $2.30).
+- **Its engine part is PR #228, held** (8 Dec): r0_search's pilot.json and judged.json pin the
+  digest of the whole `engine/` tree, so every engine change of this work (`first_deal` for the
+  B0 arena's shards, `mcache`, A6's tests, row u) is in #228, merged only once r0_search's runs
+  have launched or its configs are remade. No launch here runs before #228 is in main.
 - **It does not fit the money.** At the central rate the cheapest form is about **$184**
   (bench $2.77, pilot-sized leave-one-out $33.88, paired exploiters $147.54). The run as
   registered is about **$2,760**, and about **$78 or less** is left. 89% of the gate's CPU is
