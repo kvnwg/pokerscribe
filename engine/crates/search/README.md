@@ -1324,7 +1324,13 @@ method.
   cut. Ignoring the cap, or the minimum, fails them. With R0's `never-all-in` (an open
   between 4 and 19 big blinds that it reads differently), Mark 3's play before the flop, every
   seat's range at the flop and the flop's solve are those of the blueprint with the rules, and
-  a range differs from the plain reading's.
+  a range differs from the plain reading's. What LBR6 reads of it is what it plays (A6's
+  condition, `lbr6`'s `a6.rs`): over 24 hands, bets of any size among them, at every decision
+  (Mark 3's before the flop and in pots of three or more, searched in pots of two) its range
+  answer for each action any hand plays, and for a fold facing a bet, is each hand's own
+  probability of it to 1e-12, whether a range query or a play ran the solve (the largest gap,
+  about 1e-16, is Mark 3's range path against its play). `tests/six_multi.rs` and
+  `tests/six_preflop.rs` check the same in multiway rounds and with the preflop search on.
 - `tests/six_multi.rs` (Phase 8b, S4b; the table of four at 20 big blinds, a flop of three
   after a limp, a completion and a check): a multiway flop is solved as `multi` solves it, bit
   for bit, from Mark 3's ranges on F1 with the depth rule's leaves, on two threads too, and the
