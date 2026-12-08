@@ -21,6 +21,9 @@ Steps, in PREREG.md's order:
   t       T: t-<arm>-<table>-<kk>, 20 shards of 6,000 hands a table an arm (C excluded).
 --part P/N plays the shards whose place in the step's list is P modulo N (several containers);
 --slots K runs K commands at once (default 1; each uses four cores).
+PFT_FILE (environment) names the strategy file in PLAY: lab_n.bps (the registration's), or
+lab_t.bps (Amendment 1, a sibling training of lab_n's spec), whose leaf tables are then built
+on the same seeds but C's on 1,301,595 (lab_n's 1,301,558 is S_pf's own).
 """
 from __future__ import annotations
 
@@ -34,6 +37,9 @@ import sys
 import time
 
 PLAY = "/root/pft/play"
+BP = os.environ.get("PFT_FILE", "lab_n.bps")
+if BP not in ("lab_n.bps", "lab_t.bps"):
+    raise SystemExit(f"PFT_FILE={BP}: lab_n.bps or lab_t.bps")
 K10 = "/root/abstraction/k10"
 RULES = "never-all-in+near-all-in"
 TABLES = ("mixed", "stations", "nits", "tags", "lags", "maniacs", "fish247")
@@ -53,10 +59,11 @@ FILES = {
 }
 # The leaf tables this file builds: name -> (deals, lanes, seed).
 BUILDS = {
-    "lab_n.bps.pfleaf": (20_000, None, 1301558),  # C's, rebuilt by 3(a)'s command
-    "lab_n.bps.pfleaf80k": (80_000, None, SEED["leaf80k"]),
-    "lab_n.bps.pfleaf16": (20_000, 16, SEED["leaf16"]),
-    "lab_n.bps.pfleaf20r": (20_000, None, SEED["leaf20r"]),
+    # C's: lab_n's rebuilt by 3(a)'s command (S_pf's own), lab_t's on the held seed
+    f"{BP}.pfleaf": (20_000, None, 1301558 if BP == "lab_n.bps" else 1301595),
+    f"{BP}.pfleaf80k": (80_000, None, SEED["leaf80k"]),
+    f"{BP}.pfleaf16": (20_000, 16, SEED["leaf16"]),
+    f"{BP}.pfleaf20r": (20_000, None, SEED["leaf20r"]),
 }
 
 # The arms (PREREG.md, "The arms"): the options after the name's own.
@@ -64,11 +71,11 @@ ARMS = {
     "C": "",
     "P1t": "&pf-trigger=0.25",
     "P1s": "&pf-target=0.0025&pf-iters=1600",
-    "P1l": "&pf-leaf-choice=both&pf-leaf=lab_n.bps.pfleaf16",
+    "P1l": f"&pf-leaf-choice=both&pf-leaf={BP}.pfleaf16",
     "P1p": "&pf-play=final",
-    "P3": "&pf-leaf=lab_n.bps.pfleaf80k",
+    "P3": f"&pf-leaf={BP}.pfleaf80k",
     "P5": "&pf-floor=0.02",
-    "P3r": "&pf-leaf=lab_n.bps.pfleaf20r",
+    "P3r": f"&pf-leaf={BP}.pfleaf20r",
 }
 # C with every default written out (the pilot's and the build check's identity arm).
 C_PRIME = "&pf-trigger=1&pf-target=0.01&pf-iters=400&pf-leaf-choice=opponent&pf-play=average"
@@ -76,15 +83,15 @@ C_PRIME = "&pf-trigger=1&pf-target=0.01&pf-iters=400&pf-leaf-choice=opponent&pf-
 
 def lbr6_name(opts: str) -> str:
     """The agent as `search lbr6 --against` takes it (--tables and --load map are the command's)."""
-    return f"pfsearch:lab_n.bps?read={RULES}{opts}"
+    return f"pfsearch:{BP}?read={RULES}{opts}"
 
 
 def table_name(opts: str) -> str:
     """The agent as compare.py takes it."""
-    return f"pfsearch:lab_n.bps?tables={K10}&read={RULES}&map=1{opts}"
+    return f"pfsearch:{BP}?tables={K10}&read={RULES}&map=1{opts}"
 
 
-R_TABLE = f"blueprint:lab_n.bps?tables={K10}&read={RULES}&map=1"
+R_TABLE = f"blueprint:{BP}?tables={K10}&read={RULES}&map=1"
 
 
 def sha256_of(path: str) -> str:
@@ -226,9 +233,9 @@ class Runner:
     def files(self) -> None:
         os.makedirs(PLAY, exist_ok=True)
         rec = {}
-        for n in ("lab_n.bps",):
+        for n in (BP,):
             got = sha256_of(os.path.join(PLAY, n))
-            if got != FILES[n]:
+            if n in FILES and got != FILES[n]:
                 raise SystemExit(f"STOP: {n} is {got}, not {FILES[n]}")
             rec[n] = {"bytes": os.path.getsize(os.path.join(PLAY, n)), "sha256": got}
         for n in ("flop.abs", "turn.abs", "river.abs"):
@@ -240,26 +247,26 @@ class Runner:
             path = os.path.join(PLAY, n)
             if not os.path.exists(path):
                 # `search leaf --start flop` writes <strategy>.pfleaf: the other builds are made
-                # beside a link to lab_n.bps in their own folder, then moved (the tables check
+                # beside a link to the strategy in their own folder, then moved (the tables check
                 # the strategy by its contents' hash, not its name).
                 cwd = PLAY
-                if n != "lab_n.bps.pfleaf":
+                if n != f"{BP}.pfleaf":
                     cwd = os.path.join(PLAY, f"build-{n}")
                     os.makedirs(cwd, exist_ok=True)
-                    link = os.path.join(cwd, "lab_n.bps")
+                    link = os.path.join(cwd, BP)
                     if not os.path.exists(link):
-                        os.symlink(os.path.join(PLAY, "lab_n.bps"), link)
-                cmd = [self.a.engine, "leaf", "--strategy", "lab_n.bps", "--tables", K10,
+                        os.symlink(os.path.join(PLAY, BP), link)
+                cmd = [self.a.engine, "leaf", "--strategy", BP, "--tables", K10,
                        "--start", "flop", "--deals", deals, "--threads", 4, "--seed", seed]
                 if lanes:
                     cmd += ["--lanes", lanes]
                 self.run([Task(f"leaf-{n}", cmd, {}, cwd=cwd)])
                 if cwd != PLAY:
-                    os.replace(os.path.join(cwd, "lab_n.bps.pfleaf"), path)
+                    os.replace(os.path.join(cwd, f"{BP}.pfleaf"), path)
                     shutil.rmtree(cwd)
             rec[n] = {"bytes": os.path.getsize(path), "sha256": sha256_of(path), "deals": deals,
                       "lanes": lanes or 7, "seed": seed}
-        if rec["lab_n.bps.pfleaf"]["sha256"] != FILES["lab_n.bps.pfleaf"]:
+        if BP == "lab_n.bps" and rec[f"{BP}.pfleaf"]["sha256"] != FILES["lab_n.bps.pfleaf"]:
             raise SystemExit("STOP: C's rebuilt leaf tables differ from S_pf's")
         write_json(os.path.join(self.out, "files.json"), rec)
         print(json.dumps(rec, indent=1))
