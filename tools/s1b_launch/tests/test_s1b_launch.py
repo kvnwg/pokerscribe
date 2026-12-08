@@ -724,7 +724,7 @@ def test_a_shard_failing_twice_is_recorded_and_nothing_starts_after_it(setup):
     assert r.returncode == 2 and "failed twice" in r.stderr and len(setup.calls()) == n
 
 
-def test_the_bench_reading_checks_the_stops(setup):
+def test_the_bench_reading_checks_the_stops(setup, capsys):
     bench = setup.config("bench")
     assert setup.run(bench, "B").returncode == 0
     b = os.path.join(setup.tmp, "B")
@@ -737,6 +737,16 @@ def test_the_bench_reading_checks_the_stops(setup):
     assert v[1] == v[2] == "PASS"
     assert v[4] == ("PASS" if s["mem_total_bytes"] else "STOP")
     assert rb["verdict"] == ("STOP" if "STOP" in v.values() else "GO")
+    # Printed for the operator: each stop with its figure and its bar, then the verdict.
+    capsys.readouterr()
+    out = os.path.join(setup.tmp, "reading.json")
+    assert R.main(["--config", setup.write_config(bench), "--results", b, "--out", out]) == 0
+    err = capsys.readouterr().err.splitlines()
+    for r in rb["stops"]:
+        line = next(x for x in err if x.startswith(f"stop {r['stop']}: {r['verdict']}: "))
+        assert line.endswith(f": figure {json.dumps(r['figure'], sort_keys=True)}, bar "
+                             f"{json.dumps(r['bar'], sort_keys=True)}")
+    assert f"verdict: {rb['verdict']}" in err
     # The searcher falling back on more than 1% of its decisions: stop 2.
     assert setup.run(bench, "F", FAKE_FALLBACKS=1).returncode == 0
     rf = R.read_bench(os.path.join(setup.tmp, "F"), bench)

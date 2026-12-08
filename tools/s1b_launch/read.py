@@ -450,7 +450,9 @@ def main(argv=None) -> int:
     reading = {"phase": cfg["phase"], "searcher": cfg["searcher"], "edge": cfg.get("edge"),
                "build": cfg["build"], **reading}
     for r in reading.get("stops", []):
-        print(f"stop {r['stop']}: {r['verdict']}: {r['what']}", file=sys.stderr)
+        print(f"stop {r['stop']}: {r['verdict']}: {r['what']}: figure "
+              f"{json.dumps(r['figure'], sort_keys=True, default=str)}, bar "
+              f"{json.dumps(r['bar'], sort_keys=True, default=str)}", file=sys.stderr)
     if "verdict" in reading:
         print(f"verdict: {reading['verdict']}", file=sys.stderr)
     text = json.dumps(reading, indent=1, sort_keys=True)

@@ -231,8 +231,8 @@ cd ~/pokerscribe && python3 -m tools.s1b_launch.read --config ~/s1b-launch/bench
 ```
 `exit 0` means read; `exit 2` with "not read: ..." means a shard or the summary is missing, or a
 downloaded file isn't the one its shard kept (tell Kevin; nothing is read in part). For A, the
-command also prints one line a stop (`stop N: PASS` or `stop N: STOP: ...`, PLAN.md, "Stops")
-and `verdict: GO` or `verdict: STOP`. On STOP, nothing more is launched: tell Kevin. On GO,
+command also prints one line a stop (`stop N: PASS: ...` or `stop N: STOP: ...`, with its figure
+and its bar; PLAN.md, "Stops") and `verdict: GO` or `verdict: STOP`. On STOP, nothing more is launched: tell Kevin. On GO,
 compare the reading's rates and private peaks with the projection, and run step 2's next
 `make_config` for B: its projection, from A's measured rates, is the figure Kevin caps B and C
 on. For B, each component's verdict (KEEP or DROP, ROADMAP 2.9 as written, with `mixed` when

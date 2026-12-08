@@ -187,6 +187,13 @@ Any of these stops the sequence and goes to the manager, then Kevin:
 and PASS or STOP, then a verdict (GO or STOP). Stop 5 is `make_config --cap` (exit 2 over the
 cap). Stop 6 is the leave-one-out's reading.
 
+Stop 3 reads 120 hands a table. With C level with B0, it fires by chance about 7% of the time
+(normal figures: 2.3% pooled, 4.3% for one of seven tables under -2.5 SE, 0.9% for one
+trailing R by 3 SE), and more if 120 hands understate a table's SE. A STOP goes to the manager
+with its figures, who may judge it noise and say so; it is not a verdict on C, and nothing
+about C is chosen from it. The dry run shows why it can't be read at tiny sizes: at 12 hands a
+table it stopped on fish247 at -331 ± 11.6 bb/100 (`dry_run/README.md`).
+
 ## The money
 
 **The cost model**: the lab's cloud CPU seconds a unit (`b_lab/cloud/CLOUD.md`: a hand at the
