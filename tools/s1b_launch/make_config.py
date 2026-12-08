@@ -115,18 +115,27 @@ def tables():
     return list(TUNING), list(HELD_OUT)
 
 
-def agents(searcher: str, mf: str) -> Dict[str, str]:
+def searcher_spec(mf: str, n: bool, m: bool, p: bool) -> str:
+    """The searcher on Mark 3 with N (and near-all-in), the multiway search and the preflop
+    search each on or off."""
+    read = f"read={READ}&" if n else ""
+    return (f"search6:{mf}?{read}{SEARCH if m else TWO_ONLY}&leaf={mf}.leaf&map=1"
+            + ("&preflop=two" if p else ""))
+
+
+def agents(searcher: str, mf: str, without: str = "") -> Dict[str, str]:
     """Every agent a launch can name, by the syntax each command reads: ``*T`` for
     ``table-match`` (a file with read rules), ``*L`` for ``lbr6`` and the latency harness (a
-    blueprint without ``map``), the others for the bindings (compare.py, b0_arena.py)."""
-    leaf = f"leaf={mf}.leaf&map=1"
-    pf = "&preflop=two" if searcher == "S_pf" else ""
+    blueprint without ``map``), the others for the bindings (compare.py, b0_arena.py).
+    ``without``: the components a leave-one-out dropped (``n``, ``m``, ``p``), left out of C
+    for the gate."""
+    n, m, p = "n" not in without, "m" not in without, searcher == "S_pf" and "p" not in without
     a = {
         # C, the candidate; its leave-one-outs: CN without the read rules (N and near-all-in
         # together, Amendment 3), CM without the multiway search, CP without the preflop search.
-        "C": f"search6:{mf}?read={READ}&{SEARCH}&{leaf}{pf}",
-        "CN": f"search6:{mf}?{SEARCH}&{leaf}{pf}",
-        "CM": f"search6:{mf}?read={READ}&{TWO_ONLY}&{leaf}{pf}",
+        "C": searcher_spec(mf, n, m, p),
+        "CN": searcher_spec(mf, False, m, p),
+        "CM": searcher_spec(mf, n, False, p),
         # R, R0-P read with near-all-in (reported beside each gated delta e, Amendment 3).
         "R": f"blueprint:{mf}?read={READ}&map=1",
         "RL": f"blueprint:{mf}?read={READ}",
@@ -138,7 +147,7 @@ def agents(searcher: str, mf: str) -> Dict[str, str]:
         "M3T": mf,
     }
     if searcher == "S_pf":
-        a["CP"] = f"search6:{mf}?read={READ}&{SEARCH}&{leaf}"
+        a["CP"] = searcher_spec(mf, n, m, False)
     return a
 
 
@@ -472,6 +481,8 @@ def main(argv=None) -> int:
     p.add_argument("--strategy-name", default=MARK3["name"])
     p.add_argument("--strategy-bytes", type=int, default=MARK3["bytes"])
     p.add_argument("--strategy-sha256", default=MARK3["sha256"])
+    p.add_argument("--without", default="", help="the gate: components the leave-one-out "
+                   "dropped, left out of C (n, m, p; comma-separated)")
     p.add_argument("--tiny", action="store_true", help="the dry run's sizes")
     p.add_argument("--tiny-units", type=int, default=6)
     p.add_argument("--tiny-shards", type=int, default=2)
@@ -482,6 +493,9 @@ def main(argv=None) -> int:
     p.add_argument("--allow-dirty", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
+    if not set(x for x in a.without.split(",") if x) <= {"n", "m", "p"} or \
+            (a.without and a.phase != "gate"):
+        p.error("--without: n, m or p, and only for the gate")
     if a.exploiters == "paired":
         if not a.paired_sd:
             p.error("--exploiters paired needs --paired-sd")
@@ -550,7 +564,8 @@ def main(argv=None) -> int:
                      "package": "py", "features": "python", "library": "libpokerscribe_engine.so",
                      "module": "pokerscribe_engine.abi3.so"},
         "compare": "tools/compare.py", "b0_arena": "tools/b0_arena.py",
-        "agents": agents(a.searcher, a.strategy_name),
+        "agents": agents(a.searcher, a.strategy_name, a.without),
+        "without": sorted(x for x in a.without.split(",") if x),
         "conditions": plan.conditions,
         "slots": a.slots,
         "memory": {"process_gb": plan.gb, "spare_gb": a.spare_gb, "mapped_gb": mapped}

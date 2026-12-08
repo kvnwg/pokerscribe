@@ -110,6 +110,10 @@ def test_the_agents_are_the_labs_searcher_on_mark3():
     p = M.agents("S_pf", "m.bps")
     assert p["C"] == a["C"] + "&preflop=two" and "preflop" not in p["CP"]
     assert p["CP"] == a["C"]
+    # A component the leave-one-out dropped is left out of the gate's C.
+    assert M.agents("S", "m.bps", "n")["C"] == a["CN"]
+    assert M.agents("S_pf", "m.bps", "p")["C"] == a["C"]
+    assert M.agents("S_pf", "m.bps", "m,p")["C"] == a["CM"]
 
 
 @pytest.mark.parametrize("edge", [10, 5])
