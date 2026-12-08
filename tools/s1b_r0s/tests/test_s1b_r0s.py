@@ -1,0 +1,357 @@
+"""The (b) full-scale job (tools/s1b_r0s/job.py) on stand-in commands (fake_tools.py): the pilot's
+config as planned; a run end to end; the order; SIGTERM and the restart (the leaf from its
+parts, the shards left); a shard failing once and twice; Mark 3 or the disk refused; the memory
+gate; the memory sampler."""
+import copy
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+import pytest
+
+from tools.s1b_r0s import job as J
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+FAKE = os.path.join(HERE, "fake_tools.py")
+PILOT = os.path.join(ROOT, "docs", "research", "runs", "s1b", "r0_search", "pilot.json")
+
+
+def load(path=PILOT):
+    with open(path) as f:
+        return json.load(f)
+
+
+# --- the config as planned ---
+
+def test_the_pilot_config_is_the_plan():
+    cfg = load()
+    J.check_config(cfg)
+    assert cfg["phase"] == "pilot"
+    f, t = "strategy-1024000000.bps", "/opt/pscloud/bundle/files/k200"
+    read = "never-all-in+near-all-in"
+    s = (f"search6:{f}?tables={t}&read={read}&iters=400/300/1000&min=32&multi=average"
+         f"&miters=6976/33984/4096&mmin=4096&leaf={f}.leaf&map=1")
+    assert cfg["agents"] == {"R": f"blueprint:{f}?tables={t}&read={read}&map=1",
+                             "RL": f"blueprint:{f}?read={read}", "S": s,
+                             "S_pf": s + "&preflop=two"}
+    # The lab's S (PREREG_N.md) with Mark 3 and the k200 tables in lab_n's place.
+    lab = json.load(open(os.path.join(ROOT, "docs", "research", "runs", "s1b", "b_lab", "cloud",
+                                      "job-4.json")))["agents"]["S"]
+    assert s.replace(f"?tables={t}&", "?").replace(f, "lab_n.bps") == lab
+    # Mark 3 as r0_minus_p.json names it.
+    r0p = load(os.path.join(ROOT, "docs", "research", "runs", "roadmap", "r0_minus_p.json"))
+    assert cfg["mark3"] == {"file": r0p["base"]["file"], "bytes": r0p["base"]["bytes"],
+                            "sha256": r0p["base"]["sha256"]}
+    assert cfg["leaf"] == {"deals": 250000, "lanes": 16, "seed": 1301566, "disk_gb": 250}
+    assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301567, "disk_gb": 4}
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import simulate
+    finally:
+        sys.path.remove(os.path.join(ROOT, "tools"))
+    tr = cfg["tables_run"]
+    assert tuple(tr["names"]) == tuple(simulate.TUNING_TABLES)
+    assert not set(tr["names"]) & set(simulate.HELD_OUT_TABLES)
+    assert tr["seeds"] == {tb: 1301568 + i for i, tb in enumerate(simulate.TUNING_TABLES)}
+    assert tr["hands"] == 1200 and sorted(tr["order"]) == sorted(tr["names"])
+    assert [(c["name"], c["other"], c["base"], c["shard_hands"]) for c in cfg["comparisons"]] \
+        == [("b", "R", "B0", 600), ("t", "S", "R", 120), ("p", "S_pf", "R", 120)]
+    assert cfg["speed"]["seed"] == 1301575 and cfg["speed"]["deals"] == 12
+    assert len(J.shard_names(cfg)) == 7 * (2 + 10 + 10) + 1
+    with open(os.path.join(ROOT, "docs", "research", "seeds.json")) as fh:
+        reg = {a["name"]: a for a in json.load(fh)["allocations"]}
+    lo, hi = reg["s1b0-r0-search"]["seeds"]
+    seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
+        + list(tr["seeds"].values())
+    assert all(lo <= x <= hi for x in seeds) and len(set(seeds)) == len(seeds)
+    # The sources are this checkout's (a change to the engine or the comparison's Python
+    # files needs a new config: LAUNCH.md, step 1).
+    assert cfg["sources"]["python"] == J.python_sources()
+    assert cfg["sources"]["engine"]["digest"] == J.tree_digest(os.path.join(ROOT, "engine"))[
+        "digest"]
+
+
+@pytest.mark.parametrize("change", [
+    lambda c: c.update(format="s1b-r0s/0"),
+    lambda c: c.update(phase="screen"),
+    lambda c: c["agents"].update(R=c["agents"]["R"].replace("+near-all-in", "")),
+    lambda c: c["agents"].update(S=c["agents"]["S"].replace("iters=400", "iters=300")),
+    lambda c: c["agents"].update(S_pf=c["agents"]["S"]),
+    lambda c: c["agents"].update(RL=c["agents"]["R"]),
+    lambda c: c.pop("pfleaf"),
+    lambda c: c["leaf"].update(lanes=7),
+    lambda c: c["mark3"].update(sha256="0" * 63),
+    lambda c: c["tables"]["bytes"].pop("turn.abs"),
+    lambda c: c["tables_run"]["seeds"].update(tags=1301570),
+    lambda c: c["comparisons"][1].update(shard_hands=100),
+    lambda c: c["comparisons"][1].update(base="R2"),
+    lambda c: c["comparisons"].append(dict(c["comparisons"][0])),
+    lambda c: c.update(shard_env={"OMP_NUM_THREADS": "1"}),
+    lambda c: c["sources"]["python"].pop("tools/compare.py"),
+])
+def test_a_malformed_config_is_refused(change):
+    cfg = load()
+    change(cfg)
+    with pytest.raises((J.Refused, KeyError)):
+        J.check_config(cfg)
+
+
+# --- runs on the stand-in ---
+
+class Setup:
+    """A machine: the stand-in commands, Mark 3 and the tables, a small layout."""
+
+    def __init__(self, tmp):
+        self.tmp = tmp
+        self.bin = os.path.join(tmp, "bin")
+        os.makedirs(self.bin)
+        for name in ("search", "compare.py", "cargo"):
+            os.symlink(FAKE, os.path.join(self.bin, name))
+        self.log = os.path.join(tmp, "calls.log")
+        self.state = os.path.join(tmp, "state")
+        os.makedirs(self.state)
+        cfg = load()
+        self.dir = os.path.join(tmp, "D")
+        os.makedirs(self.dir)
+        mark3 = os.path.join(self.dir, cfg["mark3"]["file"])
+        with open(mark3, "w") as f:
+            f.write("mark 3")
+        cfg["mark3"].update(bytes=os.path.getsize(mark3), sha256=J.sha256_of(mark3))
+        tdir = os.path.join(tmp, "k200")
+        os.makedirs(tdir)
+        for name in J.TABLES:
+            with open(os.path.join(tdir, name), "w") as f:
+                f.write(name)
+            cfg["tables"]["bytes"][name] = os.path.getsize(os.path.join(tdir, name))
+        old = cfg["tables"]["dir"]
+        cfg["tables"]["dir"] = tdir
+        cfg["agents"] = {k: v.replace(old, tdir) for k, v in cfg["agents"].items()}
+        src = os.path.join(tmp, "src", "engine")
+        os.makedirs(src)
+        with open(os.path.join(src, "Cargo.toml"), "w") as f:
+            f.write("[workspace]\n")
+        cfg["sources"]["engine"] = {"path": src, **J.tree_digest(src)}
+        cfg["bindings"].update(cargo=os.path.join(self.bin, "cargo"), env={},
+                               library="libfake.py", module="pokerscribe_engine.py")
+        cfg["compare"] = os.path.join(self.bin, "compare.py")
+        cfg["leaf"]["disk_gb"] = 0.001
+        cfg["tables_run"].update(hands=12, names=["mixed", "stations"],
+                                 seeds={"mixed": 1301568, "stations": 1301569},
+                                 order=["stations", "mixed"])
+        for c, n in zip(cfg["comparisons"], (12, 6, 6)):
+            c["shard_hands"] = n
+        cfg["memory"] = {"reserve_gb": 0, "sample_seconds": 0.05}
+        self.cfg = cfg
+
+    def env(self, **kw):
+        env = dict(os.environ, FAKE_LOG=self.log, FAKE_STATE=self.state)
+        for k in ("FAKE_FAIL", "FAKE_SLEEP", "FAKE_ENV_LOG") + J.ENV_KEYS:
+            env.pop(k, None)
+        env.update({k: str(v) for k, v in kw.items()})
+        env["PYTHONPATH"] = ROOT
+        return env
+
+    def command(self, cfg=None, cores=4):
+        path = os.path.join(self.tmp, "job.json")
+        with open(path, "w") as f:
+            json.dump(cfg or self.cfg, f)
+        return [sys.executable, "-m", "tools.s1b_r0s.job", "--config", path,
+                "--checkpoint-dir", self.dir, "--engine", os.path.join(self.bin, "search"),
+                "--cores", str(cores), "--tick", "0.05"]
+
+    def run(self, cfg=None, cores=4, **env):
+        return subprocess.run(self.command(cfg, cores), cwd=ROOT, env=self.env(**env),
+                              capture_output=True, text=True, timeout=300)
+
+    def calls(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log) as f:
+            return [line.split() for line in f]
+
+
+@pytest.fixture
+def setup(tmp_path):
+    return Setup(str(tmp_path))
+
+
+def done_names(folder):
+    return sorted(n[len(J.PREFIX):-len(".done.json")] for n in os.listdir(folder)
+                  if n.startswith(J.PREFIX) and n.endswith(".done.json"))
+
+
+def test_a_run_end_to_end(setup):
+    r = setup.run(FAKE_ENV_LOG=os.path.join(setup.tmp, "env.log"))
+    assert r.returncode == 0, r.stderr
+    names = J.shard_names(setup.cfg)
+    assert done_names(setup.dir) == sorted(names)
+    assert len(names) == 2 * (1 + 2 + 2) + 1
+    s = json.load(open(os.path.join(setup.dir, J.SUMMARY)))
+    assert s["complete"] and s["shards"] == {"planned": 11, "done": 11, "failed": []}
+    assert s["builds"]["leaf"]["state"] == "done" and s["builds"]["pfleaf"]["state"] == "done"
+    files = os.path.join(setup.dir, "r0s-files")
+    f = setup.cfg["mark3"]["file"]
+    assert open(os.path.join(files, f + ".leaf")).read() == "leaf 250000 1301566 16\n"
+    assert open(os.path.join(files, f + ".pfleaf")).read() == "pfleaf 20000 1301567 7\n"
+    assert not os.path.exists(os.path.join(files, "leaf-parts"))
+    # Each shard: compare.py with the bindings first, the planned agents, seeds and hands.
+    d = json.load(open(os.path.join(setup.dir, J.PREFIX + "t-stations-01.done.json")))
+    a = setup.cfg["agents"]
+    i = d["command"].index(a["S"])
+    assert d["command"][i:i + 4] == [a["S"], "6", "--base", a["R"]]
+    assert d["command"][d["command"].index("--first-hand") + 1] == "6"
+    assert d["command"][d["command"].index("--seed") + 1] == "1301569"
+    saved = json.load(open(os.path.join(setup.dir, J.PREFIX + "t-stations-01.json")))
+    assert saved["tables"]["stations"]["engine"] == "pokerscribe_engine.py"
+    b = json.load(open(os.path.join(setup.dir, J.PREFIX + "b-mixed-00.done.json")))
+    assert "--base" not in b["command"] and a["R"] in b["command"]
+    # The speed run: the recorded set, then S timed on it with R as the fallback.
+    sp = json.load(open(os.path.join(setup.dir, J.PREFIX + "speed.done.json")))
+    assert sp["command"][sp["command"].index("--agent") + 1] == a["S"]
+    assert sp["command"][sp["command"].index("--fallback") + 1] == a["RL"]
+    assert os.path.exists(os.path.join(setup.dir, J.SPEED_SET))
+    # shard_env for the shards and the speed run only, never for the builds.
+    env = [line.split() for line in open(os.path.join(setup.tmp, "env.log"))]
+    assert {k for k, v in env if v == "1"} == {"compare-b", "compare-t", "compare-p", "record",
+                                               "latency"}
+    assert {k for k, v in env if v == "-"} == {"leaf", "pfleaf"}
+    # The order: the builds, the speed set, then speed, the cheap comparison whole, then each
+    # shard index across the others' tables (stations first).
+    order = [(c[0], c[1], c[2]) for c in setup.calls()]
+    assert [o[0] for o in order[:3]] == ["leaf", "pfleaf", "record"]
+    # Nothing written outside the prefix but the files and scratch folders and Mark 3.
+    extra = {n for n in os.listdir(setup.dir) if not n.startswith(J.PREFIX)}
+    assert extra == {"r0s-files", f}
+
+
+def test_the_pool_order(setup):
+    job = J.Job(setup.cfg, setup.dir, engine="x", config_text="{}", cores=4)
+    got = job.order(list(reversed(J.shard_names(setup.cfg))))
+    assert got == ["speed", "b-stations-00", "b-mixed-00",
+                   "t-stations-00", "t-mixed-00", "p-stations-00", "p-mixed-00",
+                   "t-stations-01", "t-mixed-01", "p-stations-01", "p-mixed-01"]
+
+
+def test_a_shard_that_fails_once_runs_again_and_twice_ends_the_run(setup):
+    r = setup.run(FAKE_FAIL="compare-t:1301568:6=1")
+    assert r.returncode == 0, r.stderr
+    assert len([c for c in setup.calls() if c[:3] == ["compare", "1301568", "6"]]) == 2  # t, p
+    assert "t-mixed-01: attempt 1 exited with status 3" in r.stderr
+    s2 = Setup(os.path.join(setup.tmp, "second"))
+    r = s2.run(FAKE_FAIL="compare-t:1301568:6=2")
+    assert r.returncode == 2
+    assert os.path.exists(os.path.join(s2.dir, J.PREFIX + "t-mixed-01.failed.json"))
+    assert len(done_names(s2.dir)) == 10
+    r = s2.run()
+    assert r.returncode == 2 and "failed twice" in r.stderr
+
+
+def test_sigterm_then_the_restart_goes_on(setup):
+    proc = subprocess.Popen(setup.command(cores=2), cwd=ROOT, env=setup.env(FAKE_SLEEP=0.6),
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    deadline = time.time() + 60
+    while time.time() < deadline and len(done_names(setup.dir)) < 2:
+        time.sleep(0.05)
+    proc.send_signal(signal.SIGTERM)
+    out, err = proc.communicate(timeout=60)
+    assert proc.returncode == J.EXIT_STOPPED, err
+    first = set(done_names(setup.dir))
+    assert 2 <= len(first) < 11
+    n = len(setup.calls())
+    r = setup.run()
+    assert r.returncode == 0, r.stderr
+    again = setup.calls()[n:]
+    # Neither build again, and only the shards without a done file.
+    assert not [c for c in again if c[0] in ("leaf", "pfleaf", "record")]
+    assert len([c for c in again if c[0] in ("compare", "latency")]) == 11 - len(first)
+
+
+def test_the_leaf_goes_on_from_its_parts(setup):
+    """A stop in the build leaves its parts; the next start runs the same command on them."""
+    os.makedirs(os.path.join(setup.dir, "r0s-files", "leaf-parts"))
+    with open(os.path.join(setup.dir, "r0s-files", "leaf-parts", "leaf.ckpt"), "w") as f:
+        f.write("parts done")
+    r = setup.run()
+    assert r.returncode == 0, r.stderr
+    rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))
+    assert rec["attempts"][0]["resumed"] is True
+    assert '"resumed": true' in open(os.path.join(setup.dir, J.PREFIX + "leaf.err")).read()
+
+
+def test_a_new_machine_builds_the_leaf_again(setup):
+    """The record says done but the file is gone (a new machine): built again, both kept."""
+    assert setup.run().returncode == 0
+    os.remove(os.path.join(setup.dir, "r0s-files", setup.cfg["mark3"]["file"] + ".leaf"))
+    assert setup.run().returncode == 0
+    rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))
+    assert len(rec["attempts"]) == 2 and rec["state"] == "done"
+
+
+@pytest.mark.parametrize("what", ["mark3", "table", "engine", "disk"])
+def test_a_source_or_the_disk_is_refused(setup, what):
+    cfg = copy.deepcopy(setup.cfg)
+    if what == "mark3":
+        cfg["mark3"]["sha256"] = "1" * 64
+    elif what == "table":
+        cfg["tables"]["bytes"]["river.abs"] += 1
+    elif what == "engine":
+        with open(os.path.join(cfg["sources"]["engine"]["path"], "new.rs"), "w") as f:
+            f.write("fn x() {}\n")
+    else:
+        cfg["leaf"]["disk_gb"] = 10 ** 6
+    r = setup.run(cfg)
+    assert r.returncode == 2 and "refused" in r.stderr
+    assert not [c for c in setup.calls() if c[0] in ("compare", "leaf")] or what == "disk"
+    if what != "disk":
+        src = json.load(open(os.path.join(setup.dir, J.SOURCES)))
+        assert src["bad"]
+        r = setup.run(cfg)
+        assert r.returncode == 2
+
+
+def test_another_config_on_the_run_is_refused(setup):
+    assert setup.run().returncode == 0
+    cfg = copy.deepcopy(setup.cfg)
+    cfg["speed"]["deals"] = 13
+    r = setup.run(cfg)
+    assert r.returncode == 2 and "another config" in r.stderr
+
+
+def test_the_memory_gate_runs_one_at_a_time_when_memory_is_short(setup, monkeypatch):
+    """Below memory.reserve_gb available, a shard starts only when nothing else runs."""
+    cfg = copy.deepcopy(setup.cfg)
+    cfg["memory"]["reserve_gb"] = 1
+    job = J.Job(cfg, setup.dir, engine=os.path.join(setup.bin, "search"), config_text="{}",
+                cores=4, tick_seconds=0.02)
+    monkeypatch.setattr(J, "mem_available", lambda: 0)
+    monkeypatch.setenv("FAKE_LOG", setup.log)
+    monkeypatch.setenv("FAKE_SLEEP", "0.2")
+    os.makedirs(job.scratch)
+    job.files = setup.tmp
+    tasks = [job.task(f"x{k}", [os.path.join(setup.bin, "search"), "table-latency", "record",
+                                "--agents", "a", "--deals", 1, "--seed", k, "--out",
+                                "{work}/s.json"], 1, lambda *a: None, True) for k in range(3)]
+    job.pool(tasks)
+    spans = sorted((float(c[4]), float(c[5])) for c in setup.calls())
+    assert len(spans) == 3
+    assert all(spans[i][1] <= spans[i + 1][0] + 0.05 for i in range(2))
+    # With memory to spare they overlap.
+    monkeypatch.setattr(J, "mem_available", lambda: 10 ** 12)
+    os.remove(setup.log)
+    job.pool([job.task(f"y{k}", t.cmd, 1, lambda *a: None, True)
+              for k, t in enumerate(tasks)])
+    spans = sorted((float(c[4]), float(c[5])) for c in setup.calls())
+    assert spans[1][0] < spans[0][1]
+
+
+def test_the_sampler_reads_private_memory():
+    got = J.smaps(os.getpid())
+    if os.path.exists(f"/proc/{os.getpid()}/smaps_rollup"):
+        assert got["rss"] > 0 and 0 < got["private"] <= got["rss"] and got["pss"] > 0
+    else:
+        assert got is None
+    assert J.smaps(2 ** 31 - 1) is None

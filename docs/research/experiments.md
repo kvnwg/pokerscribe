@@ -8819,6 +8819,41 @@ $0; 5 h 30 min of work from the restart. Results, files' sha256s and logs are in
 `runs/s1b/preflop/results/t256/`, with a write-up in `results/README.md`, "t256, read once".
 Nothing was promoted, tuned or paid for.
 
+## S1b.0: (b) at full scale, search on R0-P, plan and pilot pre-registered (8 Dec 2026)
+
+ROADMAP section 13's "(b) Search on R0" row, for Manager Fred: replace the assumed transfer
+factor of 0.5 with a measurement. Pre-registered in `runs/s1b/r0_search/PLAN.md` before any hand.
+
+- **Arms**: R+ (Mark 3, `never-all-in+near-all-in`, Amendment 3), S (the lab's searcher letter for
+  letter, with Mark 3's 16-lane leaf tables, 117.8 GB, memory-mapped), S_pf (S with
+  `preflop=two`), B0. The seven training tables only.
+- **Statistic**: G = S minus R+ (the lab's x_T on Mark 3), R+ minus B0 on the same decks, and
+  H = S minus B0 as each deck's sum of the two (SE from the per-deck sums). The transfer factor
+  f = G / 13.44 with a Fieller interval, reported. H enters the projection at factor 1.0
+  (Kevin's rule of 7 Dec for what is measured on Mark 3): it closes the gap if H ≥ +1.5, falls
+  short if H + 1.96 SE < +1.5. Read once.
+- **Sizes**: N_T the smallest multiple of 600 in [3,000, 12,000] with a projected SE_G ≤ 3.0
+  from the pilot's per-deck sd (5,400 at the lab's); the leaf at 16M deals.
+- **No $0 route** (a technical limitation): the leaf tables exceed a container's disk and the
+  Mac's, Mark 3 is only in the bucket and on the Mac, and the build at 16M deals is 137 to 450
+  core-hours.
+- **The pilot** (a small paid run, cap $4.80, central about 1.1 h and $2.60 on c4a-highmem-64
+  Spot): the leaf at 250,000 deals, the pfleaf, 1,200 hands a table of R+ against B0, S and S_pf
+  against R+, and 12 deals of the latency harness. It measures the judged run's cost and checks
+  for a systematic problem; its figures are never pooled or read as a result. Seeds 1,301,566 to
+  1,301,575 (`seeds.json`, `s1b0-r0-search`, split from `roadmap-s1b0-comparisons`).
+- **Judged run, estimated**: S alone about $7.50 to $21 (central about $12), with S_pf $8.50 to
+  $24. Over $10 central, so it needs Kevin's cap and an independent review after the pilot.
+- **Dry run** ($0, `runs/s1b/r0_search/dry_run/`): the job's 30 tests, the job end to end on the
+  real engine with a 2M-iteration lab file in Mark 3's place (36 of 36 shards; two bugs found
+  and fixed: a relative engine path, and the latency harness refusing R's name, now RL), and
+  the launcher's dry run. From its memory figures the shard gate's reserve went from 48 to 174
+  GB, so the shards can't push the leaf tables out of the page cache.
+
+New: `tools/s1b_r0s/` (the job and its tests), `runs/s1b/r0_search/` (PLAN.md, LAUNCH.md for
+Kevin's Mac, pilot.json, the settings example, the dry run). $0 so far; nothing launched,
+promoted or tuned.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
