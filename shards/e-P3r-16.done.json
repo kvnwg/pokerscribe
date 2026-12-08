@@ -1,0 +1,42 @@
+{
+ "attempt": 1,
+ "command": [
+  "/home/user/pokerscribe/engine/target/release/search",
+  "lbr6",
+  "--against",
+  "pfsearch:lab_t.bps?read=never-all-in+near-all-in&pf-leaf=lab_t.bps.pfleaf20r",
+  "--tables",
+  "/root/abstraction/k10",
+  "--settings",
+  "wide-t",
+  "--players",
+  "6",
+  "--deals",
+  "1000",
+  "--first-deal",
+  "16000",
+  "--seed",
+  "1301587",
+  "--threads",
+  "4",
+  "--load",
+  "map",
+  "--out",
+  "/root/pft/out/work/e-P3r-16/result.json",
+  "--deal-rows",
+  "/root/pft/out/work/e-P3r-16/result.csv"
+ ],
+ "cpu_seconds": 422.715498,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "e-P3r-16.csv": "570abbca74e36760876ae8890150df17c5fa4f2e917b681ac8dc87b3bb4e2dcf",
+  "e-P3r-16.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "e-P3r-16.json": "6e88adb16f6bc79129721bb9d7567b5dd08be6cffffd040f2d02153ec2d19c54",
+  "e-P3r-16.out": "59ff54973b00039c31b03200bc000b980954de55b88cf35cd27efc5a3aff6e3d"
+ },
+ "finished": "2026-12-08T23:10:10Z",
+ "name": "e-P3r-16",
+ "peak_rss_kb": 690500,
+ "seconds": 213.97803282737732
+}
