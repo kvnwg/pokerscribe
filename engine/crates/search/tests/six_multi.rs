@@ -583,15 +583,42 @@ fn a_smaller_multiway_cache_plays_the_same_match_bit_for_bit() {
     };
     let (a, ca) = play(None);
     let (b, cb) = play(Some(MIN_MULTI_CACHE));
-    assert!(ca.multiway > MIN_MULTI_CACHE as u64, "more multiway decisions than the cache holds: {ca:?}");
+    assert!(
+        ca.multiway > MIN_MULTI_CACHE as u64,
+        "more multiway decisions than the cache holds: {ca:?}"
+    );
     for (x, y) in a.results.iter().zip(&b.results) {
         assert_eq!(x.hands, y.hands);
-        assert_eq!(x.bb_per_100.to_bits(), y.bb_per_100.to_bits(), "{}", x.agent);
-        assert_eq!(x.se.map(f64::to_bits), y.se.map(f64::to_bits), "{}", x.agent);
+        assert_eq!(
+            x.bb_per_100.to_bits(),
+            y.bb_per_100.to_bits(),
+            "{}",
+            x.agent
+        );
+        assert_eq!(
+            x.se.map(f64::to_bits),
+            y.se.map(f64::to_bits),
+            "{}",
+            x.agent
+        );
     }
     assert_eq!(
-        (ca.decisions, ca.searched, ca.multiway, ca.fallback, ca.unsolved, ca.unmet),
-        (cb.decisions, cb.searched, cb.multiway, cb.fallback, cb.unsolved, cb.unmet)
+        (
+            ca.decisions,
+            ca.searched,
+            ca.multiway,
+            ca.fallback,
+            ca.unsolved,
+            ca.unmet
+        ),
+        (
+            cb.decisions,
+            cb.searched,
+            cb.multiway,
+            cb.fallback,
+            cb.unsolved,
+            cb.unmet
+        )
     );
     assert!(agent(&bp, m).with_multi_cache(MIN_MULTI_CACHE - 1).is_err());
 }
