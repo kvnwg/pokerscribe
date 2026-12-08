@@ -8842,8 +8842,13 @@ factor of 0.5 with a measurement. Pre-registered in `runs/s1b/r0_search/PLAN.md`
   against R+, and 12 deals of the latency harness. It measures the judged run's cost and checks
   for a systematic problem; its figures are never pooled or read as a result. Seeds 1,301,566 to
   1,301,575 (`seeds.json`, `s1b0-r0-search`, split from `roadmap-s1b0-comparisons`).
-- **Judged run, estimated**: S alone about $7.50 to $21 (central about $12), with S_pf $8.50 to
-  $24. Over $10 central, so it needs Kevin's cap and an independent review after the pilot.
+- **Judged run**, written in full for the independent review to run beside the pilot (PLAN.md,
+  "The judged run"; `judged.json` a draft): the leaf at 16M deals and the pfleaf, both kept in the
+  bucket (about $2.40 a month) for S1b's (b) launch to reuse; route A (one machine) or B (the
+  leaf on a c4a-highcpu-64) by the pilot's build rate; the cap proposed as the pilot's central
+  projection times 1.25; a stop read at the shards done at every table. Estimated S alone about
+  $7.50 to $21 (central about $12), with S_pf $8.50 to $24. Over $10 central, so it needs Kevin's
+  cap and the review's findings answered before launch.
 - **Dry run** ($0, `runs/s1b/r0_search/dry_run/`): the job's 30 tests, the job end to end on the
   real engine with a 2M-iteration lab file in Mark 3's place (36 of 36 shards; two bugs found
   and fixed: a relative engine path, and the latency harness refusing R's name, now RL), and
@@ -8851,7 +8856,7 @@ factor of 0.5 with a measurement. Pre-registered in `runs/s1b/r0_search/PLAN.md`
   GB, so the shards can't push the leaf tables out of the page cache.
 
 New: `tools/s1b_r0s/` (the job and its tests), `runs/s1b/r0_search/` (PLAN.md, LAUNCH.md for
-Kevin's Mac, pilot.json, the settings example, the dry run). $0 so far; nothing launched,
+Kevin's Mac, pilot.json, judged.json, the settings examples, the dry run). $0 so far; nothing launched,
 promoted or tuned.
 
 ## Research notes (paraphrased, with sources)

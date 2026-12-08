@@ -168,18 +168,81 @@ shards are kept, and the pilot reports what it has, which is enough to cost a ta
 
 **Dry run**: mandatory, since the job is new. Done at $0 in this container before the launch
 (`dry_run/README.md`):
-- the job's 30 tests on stand-in commands;
+- the job's tests on stand-in commands (30 then; 34 with `keep`, the reused-record check and the
+  judged draft);
 - the job end to end on the real engine, with a 2M-iteration lab file and k10 in Mark 3's place;
 - the launcher's dry run with placeholder names.
 
 **Spend**: at most $4.80, tracked in `MANAGER.md`'s spend line through the manager. The result and
 the actual cost are reported after.
 
-## The judged run (after the pilot; Kevin's cap)
+## The judged run (Kevin's cap; reviewed now, the pilot's numbers after)
 
-The same job and pipeline with a `judged.json`: the leaf at 16M deals, the pfleaf, N_T by the
-rule, S (and S_pf if in) against R+, R+ against B0, the speed run at 300 deals, seeds 1,301,576 to
-1,301,585 (1,301,586 to 1,301,590 held for reruns; `seeds.json`, `s1b0-r0-search`).
+Written in full before the pilot so the independent review can run beside it. **[P]** marks a
+value the pilot sets by the rule given here, before the launch. Nothing else changes after the
+review; if filling a [P] would change anything else, the review sees it again.
+
+Config `judged.json` (a draft: `tables_run.hands` holds 5,400, the rule's value at the lab's sd,
+until [P] sets it), settings `cloud-s1b-r0s-judged.env.example` (the cap left empty for Kevin).
+
+### What runs
+
+The pilot's job and pipeline, on the same machine type (c4a-highmem-64 Spot, 512 GB, 320 GB
+disk), seeds 1,301,576 to 1,301,585 (1,301,586 to 1,301,590 held; `seeds.json`,
+`s1b0-r0-search`):
+1. The sources and bindings, as the pilot's.
+2. The leaf tables at **16M deals** (seed 1,301,576), and the pfleaf at 20,000 (1,301,577).
+   Both are **kept**: their sha256s recorded and hard-linked into the job's folder, so tools/cloud
+   uploads them (119.2 GB) to the run's artifacts, for S1b's (b) launch on R0-P to reuse instead
+   of building again (about $5 to $16 saved there). On a new machine the job uses the copy
+   tools/cloud puts back, its sha256 checked, instead of building again.
+3. The latency harness on S: **300 deals** (seed 1,301,585), one thread, guard 60 s, as the lab's.
+   [P]: fewer deals only if the pilot's seconds a deal would make it outlast the shards; then
+   the most that fit, reported as a trade-off (none to play: decision speed is reported, never
+   a gate).
+4. The shards, at each training table on seed 1,301,578 + i, **N_T [P] hands** (Sizes):
+   - b, R+ against B0, in shards of 600, first;
+   - t, S against R+, in shards of 120 (20 decks);
+   - p, S_pf against R+, in shards of 120, **if [P]** the projected cost with it is within Kevin's
+     cap (otherwise left out, trade-off g);
+   - t and p in order of shard index k across the tables (the job's order), so at a stop every
+     table and arm is within one shard of the others.
+
+### Two routes, chosen by cost [P]
+
+- **A, one machine** (the default): everything above on the 512 GB machine.
+- **B, the leaf built apart**: the two builds on a c4a-highcpu-64 ($1.54 an hour with its IP and
+  a 320 GB disk, against $2.34), as a run of `judged-build.json` (`judged.json` without the
+  comparisons and the speed run, written with the [P] values); then the play run of
+  `judged.json` on the 512 GB machine with the two kept files and their records reused from it
+  (REUSE_ARTIFACTS), which the job links (their sha256s checked) instead of building. No code
+  beyond the job's `keep`; the job refuses a reused record of another build (deals or seed not
+  the config's). It costs a second boot (about 0.3 hours) and the 119 GB back from the bucket
+  (minutes, the same region).
+- Rule: B if its projected saving is over $2, else A. At 2.1 to 7.0 build hours the saving is
+  about $1.7 to $5.6 before the second boot (about $0.5), so the pilot's build rate decides. B is
+  the same job on the same files, so it changes no play (none of a to g).
+
+### Cost
+
+Projected from the pilot (the formula fixed now, its rates [P]):
+- **Price an hour**: today's Spot price plus the IP and the disk [P, at launch]; $2.342 on
+  c4a-highmem-64 at 5 Dec's figure.
+- **Fixed**: the boot, the Rust build, Mark 3 from the bucket and the wheel, then the bindings and
+  Mark 3's sha256: the pilot's measured times [P] (0.33 to 0.5 hours estimated).
+- **The leaf**: 16M x 45,999 node-deals at the pilot's core-microseconds a node-deal [P] (its
+  per-part lines), over 64 cores; plus writing the parts and the table file and putting them
+  together (about 235 GB at the disk's 1,000 MB/s), plus its sha256 (117.8 GB, about 2
+  minutes).
+- **The pfleaf**: the pilot's time [P] (the same deals).
+- **The shards**: the sum over the arms in and the tables of N_T x the pilot's core-seconds a hand
+  at that table [P] (`by_comparison_table`), over 64 slots at the pilot's packing [P] (the
+  shards' CPU over 64 x their wall time).
+- **The speed run** runs beside the shards; it adds only what it outlasts them.
+- **Preemptions**: each costs a boot again plus the shards that were running (the leaf goes on
+  from its parts); reported, not budgeted beyond the cap's margin.
+- **Storage, not in the cap**: the kept files in the bucket, 119.2 GB at about $0.02 a GB a month,
+  about **$2.40 a month** until Kevin deletes them (the S1b launch's reuse is the reason).
 
 **Estimate before the pilot** (the pilot replaces it):
 
@@ -192,15 +255,32 @@ rule, S (and S_pf if in) against R+, R+ against B0, the speed run at 300 deals, 
 | **In all, S alone** | **3.2 to 9.0, about $7.50 to $21, central about $12** |
 | **With S_pf** | **3.6 to 10.4, about $8.50 to $24** |
 
-The leaf dominates. Two cheaper ways, for Kevin with the pilot's figures:
-- **Build the leaf on a c4a-highcpu-64** ($1.45 an hour, and the build needs about 3 GB), then play
-  on the 512 GB machine. That saves about $1.60 to $5.60, for 117.8 GB through the bucket (about
-  $0.08 a day while kept).
-- **Fewer leaf deals** (8M halves the build). It is a trade-off of unknown cost (below), so it is
-  Kevin's to decide.
+### The cap
 
-Over $10 central: the judged run needs Kevin's cap and an independent review (safeguard 4)
-before launch.
+Proposed to Kevin with the pilot's report: the projected central cost (the route chosen, the arms
+in) times 1.25, rounded up to whole dollars [P]; about $15 at the estimate's central $12. It
+covers the machines only (both runs in B, each with its own `BUDGET_USD`, the two summing to the
+cap). A central projection over $20 goes to the manager instead (a stop, above). Over $10 central,
+so the review (safeguard 4) answers its findings before the launch.
+
+### If the cap or anything else stops it before every shard
+
+The stop depends on cost, not on any result, and the order leaves the same shards done at every
+table. G, H and P are read once at the hands done: for each arm, the shards whose index is done
+at all seven tables (with R+ against B0 on the same decks, which runs first), reported with the
+SE reached and as short of N_T. The reading's thresholds stay. Nothing is topped up without Kevin; a
+top-up would be a new run on the held seeds (new decks), pooled only if Kevin says so before it
+starts.
+
+### Before the launch
+
+- The pilot read, no stop above tripped, and its report sent to the manager.
+- The [P] values filled by the rules above; `judged.json`'s `build` set to the launch commit and
+  its sources still this checkout's (the job refuses otherwise).
+- The review's findings answered.
+- Kevin's cap, and his yes to keeping the files in the bucket (about $2.40 a month).
+- The judged run's `LAUNCH.md` (the pilot's, with the judged names, the route, and the leaf's
+  build time in its watch times).
 
 ## Safeguards (CLAUDE.md, 1 Dec 2026)
 
@@ -217,6 +297,8 @@ anywhere (S1b's plan included), as for S_pf (`../b_lab/pf/NEXT.md`).
 | e | R+ (with `near-all-in`) as the paired base, not R0-P | not a play cost: a misread fix, 9 of 13,603 bot raises | R+ minus B0 against R0-P's figure (the check above) |
 | f | N_T for an SE of 3.0, not a gate's 2.5 SE edge | none (precision only) | SE_G reported |
 | g | S_pf left out if the cap doesn't hold it | none to S; P unmeasured | stated in the judged config |
+| h | Route B (the leaf built on a cheaper machine) | none: the same job and files | the files' sha256s, recorded at the build and checked at the play run |
+| i | The speed run at fewer than 300 deals, if [P] | none to play (reported, never a gate) | its deals reported |
 
 **2. Free check.** The pilot is the check before the judged run.
 - It plays every kind of opponent the measurement uses: the seven training tables' bots, with
@@ -241,7 +323,9 @@ it launches, its findings answered.
 ## Files
 
 - `pilot.json`: the pilot's config (the job refuses another on a running run).
-- `cloud-s1b-r0s.env.example`: the tools/cloud settings.
+- `judged.json`: the judged run's config, a draft until the [P] values are filled.
+- `cloud-s1b-r0s.env.example`: the pilot's tools/cloud settings;
+  `cloud-s1b-r0s-judged.env.example`: the judged run's (route A; the cap empty for Kevin).
 - `LAUNCH.md`: the pilot's commands for Kevin's Mac.
 - `dry_run/README.md`: the dry run.
 - `tools/s1b_r0s/job.py`, `tools/s1b_r0s/tests/`: the job and its tests.

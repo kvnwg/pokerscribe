@@ -5,6 +5,7 @@ gate; the memory sampler."""
 import copy
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -75,6 +76,31 @@ def test_the_pilot_config_is_the_plan():
         "digest"]
 
 
+def test_the_judged_draft_is_the_plan():
+    """judged.json is the pilot's config with PLAN.md's judged values: only the listed keys
+    differ, the seeds are the judged ones, both builds are kept."""
+    pilot = load()
+    cfg = load(os.path.join(os.path.dirname(PILOT), "judged.json"))
+    J.check_config(cfg)
+    assert cfg["phase"] == "judged"
+    differ = {k for k in set(pilot) | set(cfg) if pilot.get(k) != cfg.get(k)}
+    assert differ == {"phase", "about", "build", "leaf", "pfleaf", "tables_run", "speed"}
+    assert cfg["leaf"] == {"deals": 16000000, "lanes": 16, "seed": 1301576, "disk_gb": 250,
+                           "keep": True}
+    assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301577, "disk_gb": 4, "keep": True}
+    tr = cfg["tables_run"]
+    assert {k: v for k, v in tr.items() if k not in ("seed", "seeds", "hands")} \
+        == {k: v for k, v in pilot["tables_run"].items() if k not in ("seed", "seeds", "hands")}
+    assert tr["seed"] == 1301578 and tr["hands"] % 600 == 0 and 3000 <= tr["hands"] <= 12000
+    assert cfg["speed"] == dict(pilot["speed"], deals=300, seed=1301585, condition="r0s-judged")
+    with open(os.path.join(ROOT, "docs", "research", "seeds.json")) as fh:
+        reg = {a["name"]: a for a in json.load(fh)["allocations"]}
+    lo, hi = reg["s1b0-r0-search"]["seeds"]
+    seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
+        + list(tr["seeds"].values())
+    assert sorted(seeds) == list(range(1301576, 1301586)) and lo <= min(seeds) and max(seeds) < hi - 4
+
+
 @pytest.mark.parametrize("change", [
     lambda c: c.update(format="s1b-r0s/0"),
     lambda c: c.update(phase="screen"),
@@ -84,6 +110,7 @@ def test_the_pilot_config_is_the_plan():
     lambda c: c["agents"].update(RL=c["agents"]["R"]),
     lambda c: c.pop("pfleaf"),
     lambda c: c["leaf"].update(lanes=7),
+    lambda c: c["leaf"].update(keep="yes"),
     lambda c: c["mark3"].update(sha256="0" * 63),
     lambda c: c["tables"]["bytes"].pop("turn.abs"),
     lambda c: c["tables_run"]["seeds"].update(tags=1301570),
@@ -289,6 +316,53 @@ def test_a_new_machine_builds_the_leaf_again(setup):
     assert setup.run().returncode == 0
     rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))
     assert len(rec["attempts"]) == 2 and rec["state"] == "done"
+
+
+def test_keep_links_the_tables_into_d_and_a_new_machine_uses_that_copy(setup):
+    """With keep, the tables go to D as s1b-r0s-<file> (the same file, uploaded by tools/cloud);
+    a new machine with that copy put back uses it, its sha256 checked; a bad copy is built
+    again. Without keep, D gets none."""
+    f = setup.cfg["mark3"]["file"]
+    files = os.path.join(setup.dir, "r0s-files")
+    leaf, kept = os.path.join(files, f + ".leaf"), os.path.join(setup.dir, J.PREFIX + f + ".leaf")
+    setup.cfg["leaf"]["keep"] = True
+    assert setup.run().returncode == 0
+    assert os.path.samefile(leaf, kept)
+    assert not os.path.exists(os.path.join(setup.dir, J.PREFIX + f + ".pfleaf"))
+    rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))
+    assert rec["kept"] == {"name": J.PREFIX + f + ".leaf", "sha256": J.sha256_of(leaf),
+                           "bytes": os.path.getsize(leaf)}
+    assert json.load(open(os.path.join(setup.dir, J.SUMMARY)))["builds"]["leaf"]["kept"] \
+        == rec["kept"]
+    builds = lambda: [c for c in setup.calls() if c[0] == "leaf"]  # noqa: E731
+    assert len(builds()) == 1
+
+    # A new machine: the files folder is gone, D has the run's copy back.
+    shutil.rmtree(files)
+    for n in os.listdir(setup.dir):
+        if n.endswith(".done.json"):
+            os.remove(os.path.join(setup.dir, n))
+    assert setup.run().returncode == 0
+    assert len(builds()) == 1 and os.path.samefile(leaf, kept)
+
+    # A copy that isn't the one recorded: removed and built again, the new one kept.
+    shutil.rmtree(files)
+    with open(kept, "w") as fh:
+        fh.write("leaf 250000 1301566 99\n")
+    assert setup.run().returncode == 0
+    assert len(builds()) == 2 and os.path.samefile(leaf, kept)
+    rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))
+    assert len(rec["attempts"]) == 2 and rec["kept"]["sha256"] == J.sha256_of(leaf)
+
+
+def test_a_reused_record_of_another_build_is_refused(setup):
+    """Route B: the play run reuses the build run's records; one with other deals or another
+    seed than the config's is refused, never linked."""
+    assert setup.run().returncode == 0
+    os.remove(os.path.join(setup.dir, J.PREFIX + "job.json"))    # another run's folder
+    setup.cfg["leaf"]["seed"] += 1
+    r = setup.run()
+    assert r.returncode == 2 and "another build" in r.stderr
 
 
 @pytest.mark.parametrize("what", ["mark3", "table", "engine", "disk"])

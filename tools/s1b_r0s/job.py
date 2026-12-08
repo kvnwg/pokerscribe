@@ -22,7 +22,11 @@ The steps, each with its result in D (ARTIFACT_PATTERNS ``s1b-r0s-*``):
    files folder until the table file is written, so a stop goes on from the parts done. Its
    output (a line a part: speed and memory) is kept as ``s1b-r0s-leaf.err``.
 5. ``s1b-r0s-pfleaf.json``: the same with ``--start flop``, the preflop search's tables
-   (``<Mark 3>.pfleaf``), if the config has ``pfleaf``.
+   (``<Mark 3>.pfleaf``), if the config has ``pfleaf``. With ``keep`` (either build), the
+   tables' sha256 is recorded and they are hard-linked into D as ``s1b-r0s-<Mark 3>.leaf`` (or
+   ``.pfleaf``), so tools/cloud uploads them for a later run; on a new machine, the copy
+   tools/cloud puts back in D is used (its sha256 checked) instead of a new build. A record
+   whose deals or seed aren't the config's (another run's, reused) is refused.
 6. ``s1b-r0s-speed-set.json``: if the config has ``speed``, the decisions the latency harness
    times (``search table-latency record``, six R seats, one thread).
 7. The shards, in one pool: each comparison's ``compare.py OTHER HANDS [--base BASE]`` at each
@@ -140,6 +144,8 @@ def check_config(cfg: dict) -> None:
     need("S_pf" not in a or cfg.get("pfleaf"), "S_pf needs the pfleaf")
     lf = cfg["leaf"]
     need(lf["lanes"] == 16 and lf["deals"] > 0 and lf["disk_gb"] > 0, "the leaf: 16 lanes")
+    need(all(isinstance(cfg[k].get("keep", False), bool) for k in ("leaf", "pfleaf")
+             if cfg.get(k)), "keep is true or false")
     t = cfg["tables_run"]
     need(len(t["names"]) == len(set(t["names"])) > 0 and t["hands"] > 0, "the tables")
     need(sorted(t["seeds"]) == sorted(t["names"]), "every table has its seed")
@@ -483,8 +489,24 @@ class Job:
         name = PREFIX + kind + ".json"
         out = os.path.join(self.files, self.cfg["mark3"]["file"] + "." + kind)
         rec = read_json(self.dir, name) or {"attempts": []}
+        if rec.get("state") == "done" \
+                and (rec.get("deals"), rec.get("seed")) != (c["deals"], c["seed"]):
+            # Route B reuses the build run's records (PLAN.md): never one of another build.
+            raise Refused(f"{name} is the record of another build ({rec.get('deals')} deals, "
+                          f"seed {rec.get('seed')}), not the config's")
+        kept = self.path(PREFIX + os.path.basename(out))
+        if rec.get("state") == "done" and not os.path.isfile(out) and c.get("keep") \
+                and os.path.isfile(kept):
+            # A new machine: tools/cloud put the run's copy back in D. Used if it is the one
+            # recorded; otherwise removed (it would take the new build's disk) and built again.
+            if self.kept_is(kept, rec):
+                os.link(kept, out)
+            else:
+                os.remove(kept)
         if rec.get("state") == "done" and os.path.isfile(out) \
                 and os.path.getsize(out) == rec.get("bytes"):
+            if c.get("keep"):
+                self.keep(kind, name, out, rec, kept)
             return
         parts = os.path.join(self.files, kind + "-parts")
         resuming = os.path.isdir(parts)
@@ -518,8 +540,35 @@ class Job:
                    header=header, deals=c["deals"], seed=c["seed"],
                    seconds=sum(a["seconds"] for a in rec["attempts"]),
                    cpu_seconds=sum(a["cpu_seconds"] for a in rec["attempts"]))
+        rec.pop("kept", None)
         write_json(self.dir, name, rec)
+        if c.get("keep"):
+            self.keep(kind, name, out, rec)
         self.say(event="step", step=kind, state="done", seconds=round(rec["seconds"], 1))
+
+    @staticmethod
+    def kept_is(kept: str, rec: dict) -> bool:
+        """D's copy is the one the record names (size, then sha256)."""
+        k = rec.get("kept") or {}
+        return (os.path.isfile(kept) and os.path.getsize(kept) == rec.get("bytes")
+                and k.get("sha256") is not None and sha256_of(kept) == k["sha256"])
+
+    def keep(self, kind: str, name: str, out: str, rec: dict, kept: Optional[str] = None) -> None:
+        """The config's ``keep``: the tables also go to D as ``s1b-r0s-<file>`` (a hard link on
+        the same disk, so no copy), which tools/cloud uploads as an artifact, for a later run to
+        reuse. Their sha256 is recorded first."""
+        kept = kept or self.path(PREFIX + os.path.basename(out))
+        if os.path.isfile(kept) and os.path.samefile(kept, out) and rec.get("kept"):
+            return
+        if not rec.get("kept"):
+            self.say(event="step", step=kind + "-keep", state="running")
+            rec["kept"] = {"name": os.path.basename(kept), "sha256": sha256_of(out),
+                           "bytes": os.path.getsize(out)}
+            write_json(self.dir, name, rec)
+        if os.path.lexists(kept):
+            os.remove(kept)
+        os.link(out, kept)
+        self.say(event="step", step=kind + "-keep", state="done", file=rec["kept"]["name"])
 
     # --- 6: the speed run's decisions ---
     def speed_record(self) -> None:
