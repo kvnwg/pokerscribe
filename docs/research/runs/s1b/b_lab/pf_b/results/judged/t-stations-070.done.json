@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T09:36:08Z",
+ "attempt": 1,
+ "command": [
+  "/tmp/claude-0/s/319342955670/scratchpad/venv/bin/python",
+  "/tmp/claude-0/s/319342955670/scratchpad/wt-pfb/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "stations",
+  "--seed",
+  "1301574",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "42000",
+  "--save",
+  "/tmp/claude-0/s/319342955670/scratchpad/s1b/pfb/out/scratch/t-stations-070/result.json"
+ ],
+ "cpu_seconds": 2570.99443,
+ "cwd": "/tmp/claude-0/s/319342955670/scratchpad/s1b/lab_n",
+ "exit": 0,
+ "files": {
+  "t-stations-070.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-stations-070.json": "3ee80955dfcc74db839a33366cc6f2de9ab6191f77c034b22aa12827ff5ad85d",
+  "t-stations-070.out": "a86c9faaa3b102d421a9f9f1a204eb2dae7650ed7be9242968b48a5f64c01842"
+ },
+ "host": "vm",
+ "name": "t-stations-070",
+ "peak_bytes": 5865029632,
+ "peaks": {
+  "RssAnon": 5575725056,
+  "RssFile": 190799872,
+  "RssShmem": 0,
+  "VmRSS": 5766524928
+ },
+ "seconds": 2560.3245908930003,
+ "shard": {
+  "first": 42000,
+  "hands": 600,
+  "seed": 1301574,
+  "table": "stations"
+ }
+}
