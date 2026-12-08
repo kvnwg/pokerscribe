@@ -555,6 +555,12 @@ class Job:
             rec["tables"][name] = got
             if got != want:
                 bad.append(f"{p} is not the table planned")
+        # The search binary tools/cloud built from that source on this machine (reviewer M8):
+        # its sha256 is recorded, not checked, since a build on another machine may differ in
+        # its bytes; the source digest above is what the pre-registration freezes.
+        rec["engine_binary"] = {"path": self.engine, "sha256": sha256_of(self.engine),
+                                "bytes": os.path.getsize(self.engine)} \
+            if os.path.isfile(self.engine) else None
         rec["bad"] = bad
         write_json(self.dir, SOURCES, rec)
         if bad:

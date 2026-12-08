@@ -106,13 +106,37 @@ The gates table's S1b rows with the amendments, run (`g-`) and repeat (`r-`) on 
 | Arena | C at one seat among five B0 | 10,700 deals (42,900) | 1,302,001; repeat 1,302,051 |
 | Held-out tables | C against B0 at heldout, regulars, switchers, wildcards, pooled | 49,300 hands (197,000) | 1,302,011 + place; 1,302,061 + place |
 | Equilibrium | C at one seat among five Mark 3 | 14,500 deals (58,000) | 1,302,101; 1,302,151 |
-| Exploiters | fcpa6 (Te 10), wide-T and wide-H (Te 20) on C, on R0 (the anchor) and on R beside it, paired by deal | 47,000 / 43,000 / 43,000 deals a side unpaired; [PAIRED] | 1,302,201 + 0/1/2; 1,302,251 + 0/1/2 |
+| Exploiters | fcpa6 (Te 10), wide-T and wide-H (Te 20) on C, on R0 (the anchor) and on R beside it, paired by deal; fcpa6 plays R0-P's preflop against every target (`--play`, safeguard 1, row p) | 47,000 / 43,000 / 43,000 deals a side unpaired; [PAIRED] | 1,302,201 + 0/1/2; 1,302,251 + 0/1/2 |
 | Reported: C against R0 | all 11 tables | [REG] hands a table | 1,302,701 + place; 1,302,751 + place |
 | Reported: rake K1 | C among five B0, rake 5% capped at 3 bb, no flop no drop | 10,700 deals | 1,302,501 |
 | Reported: decision speed | the latency harness, fallback RL | 300 decisions | 1,302,502 |
 
 All seeds are in `docs/research/seeds.json` (`roadmap-s1b-*`, `s1b-leave-one-out`,
 `s1b-regression`, `s1b-launch-bench`).
+
+**The gate's power, as a whole.** Each strength condition is sized so that a true edge equal to
+[EDGE] passes it with chance 0.80 in one run (z ≥ 2.5); a true +5 at edge 10 passes one run with
+chance 0.20 (ROADMAP question 29). The gate needs all three strength conditions in both runs, six
+readings on disjoint seeds, and the six exploiter readings, whose family-wise false-fail rate is
+0.20 when C is no more exploitable than R0 (Te = 3.753 SE). If C's true edge is the same in every
+strength condition, the whole gate passes with chance:
+
+| True edge | Sized for 10 | Sized for 5 |
+| --- | ---: | ---: |
+| +5 | 0.0001 | 0.21 |
+| +10 | 0.21 | 0.80 |
+| +15 | 0.77 | 0.80 |
+| +20 | 0.80 | 0.80 |
+
+So at the size's own edge the gate passes about one time in five, and 0.80 is its ceiling (the
+exploiters' false fails). This follows from the registered rule (every condition at z ≥ 2.5 in
+both runs); it goes to Kevin with [EDGE] (safeguard 1, row k).
+
+**Pre-registration.** Before B and before C, an entry in `experiments.md` fixes what the launch
+reads: the config's sha256, the commit, Mark 3's sha256, the leaf tables' sha256s (A's tables
+sha256 and bytes, or the kept copy's file sha256), the seeds, the sizes, every switch's value
+and the reading above. The launch goes only after it is committed. A's bench decides nothing
+about C and needs only the plan.
 
 ## The reading, fixed before any data
 
@@ -123,9 +147,13 @@ Nothing is read early and nothing is read twice.
   for the stops only.
 - **Leave-one-out**: each component's figures, C minus C-x, at the tables (pooled) and on wide-T
   (C's exploitability minus C-x's, negated so that positive favours C), in each run. **KEEP** if
-  every figure is above 0 (ROADMAP 2.9: the combination beats the version without it, point
-  estimates, both runs); **DROP** if none is; **REFER** to Kevin otherwise. A DROP takes the
-  component out of the gate's C (`--without`). Per-table regressions as below.
+  every figure is above 0 in both runs; **DROP** otherwise. That is ROADMAP 2.9 as written, which
+  AMENDMENT.md applies to N ("N's rule"): the component stays only if the combination's point
+  estimate is above the version without it. A mixed reading (some figures above 0, some not) is
+  flagged beside the DROP. Referring a mixed reading to Kevin instead, as AMENDMENT section 6 did
+  for P, would be his change to the rule: proposed, not adopted. A DROP takes the component out
+  of the gate's C (`--without`). The leave-one-out reads the training side only (ROADMAP 2.6 and
+  2.9: development opponents judge and report, never choose). Per-table regressions as below.
 - **Gate**: the arena, the held-out tables pooled and the equilibrium board each pass at z ≥ 2.5;
   each exploiter passes when Δe + 1.96 SE < Te, where Δe is what the exploiter wins against C
   minus against R0, with SE unpaired as registered and paired beside it, and R's figure beside
@@ -144,14 +172,20 @@ Nothing is read early and nothing is read twice.
 ## Stops before the next launch
 
 Any of these stops the sequence and goes to the manager, then Kevin:
-1. an illegal action, a crash pattern, or a shard failing twice (the job records it and exits 2);
+1. an illegal action, a crash pattern, or a shard failing twice (the job records it, starts no
+   other shard, and exits 2 once the running ones finish);
 2. fallbacks over 1% of the searcher's decisions (the bench's latency and search6 counts);
 3. at the bench: C against B0 pooled over the training tables at z < -2, or a table under -2.5
    SE, or a table where C trails R by more than 3 SE: a systematic problem (safeguard 2);
-4. fewer than 32 wide-T or fcpa6 shards fitting in memory at once (the projection assumed 62);
+4. fewer than 32 wide-T or fcpa6 shards fitting in memory at once (the projection assumed 62),
+   or a shard with more than 10,000 major page faults (the mapped files read back from the disk);
 5. the next launch's projection, from the bench's measured rates, over its cap;
-6. after B: any REFER (Kevin decides), and any DROP (the gate's C changes with `--without`, and
-   the plan's projection is redone).
+6. after B: any DROP, mixed or not (the gate's C changes with `--without`, and the plan's
+   projection is redone), and any per-table regression that goes to Kevin.
+
+`read.py` checks stops 1 to 4 on the bench's results and prints each with its figure, its bar
+and PASS or STOP, then a verdict (GO or STOP). Stop 5 is `make_config --cap` (exit 2 over the
+cap). Stop 6 is the leave-one-out's reading.
 
 ## The money
 
@@ -177,9 +211,15 @@ leaf, if built, is 4.5 h at 1.4 µs a node-deal (6.9 h at 2.2).
 | C, edge 5, paired | $206.61 | $510.51 | 88.2 |
 | C, edge 5, unpaired | $311.59 | $772.53 | 133 |
 
-The paired figures use the lab's paired sd (wide-T 783 a deal) for every exploiter; [BENCH]
-replaces them. **Combinations**, central (slow):
-- the cheapest: A kept, B pilot-sized, C edge 10 paired: **$184 ($445)**;
+The paired figures assume a paired sd a deal of 410 for fcpa6 (the pilot's sd of one side
+against Mark 3, `../pilot/README.md`: no paired fcpa6 sd has been measured), 783 for wide-T (the
+lab's paired sd) and 783 for wide-H (wide-T's as a stand-in: wide-H is never run before a
+gate). A paired sd is likely above a one-side sd (at the pilot's correlation of 0.31 to 0.37
+between trainings, about 1.15 times, so about 470). C at edge 10, paired, [REG] 6,000:
+**$147.54** at 410, **$159.43** at 470, **$247.31** at 783 for every exploiter. [BENCH]
+measures fcpa6's and wide-T's paired sds; wide-H stays on wide-T's. **Combinations**, central (slow):
+- the cheapest: A kept, B pilot-sized, C edge 10 paired: **$184 ($445)** at fcpa6's 410,
+  $196 at 470, $284 at 783;
 - `make_config`'s defaults: A kept, B 10,800/12,000, C edge 10 unpaired: $385 ($951);
 - as registered: A kept, B as section 7, C edge 10 unpaired with [REG] 100,000: about $2,760
   ($6,890).
@@ -223,7 +263,11 @@ reports, before any launch here.
 **Proposed caps** (Kevin's, launch by launch, never raised by a session): for B and C, the
 launch's central estimate from the bench's measured rates, times 1.25, rounded up to the dollar.
 A has no measured rate yet, so its cap covers its slow estimate: **$5** with the kept leaf (2.1
-hours at $2.34) and **$21** if A builds the leaf.
+hours at $2.34) and **$21** if A builds the leaf. The $5 assumes the kept copy passes its
+whole-file sha256. If it doesn't, the job refuses (exit 2) and builds nothing: that costs the
+boot, the builds, the 119 GB copy and the sha256, about 30 minutes or $1.20, and A then needs
+Kevin's $21 cap to build the leaf in a new launch (or a sound copy). The job never rebuilds on
+its own, so a bad copy can't turn a $5 launch into a $21 one.
 
 **The small-run rule.** A with the kept leaf ($2.77 to $5.03, 1.2 to 2.1 hours) is at the rule's
 numbers (S_pf's slow figure is just over $5). A is part of this run, so I don't count it as a
@@ -249,11 +293,12 @@ Kevin before adoption.
 | h | The leave-one-out without the arena among five C-x (ROADMAP 2.9's row has the arena) | five searchers a table: unpriced, large | unknown: a component that helps at the tables but hurts in a searcher field is missed | `--loo-arena N` puts it back | **over the line: Kevin** |
 | i | The two-player search is not left out alone (C without all search is R0-P, which the gate reports as C against R0) | one C-x | none: reported | C against R0 | listed |
 | j | Paired exploiter sizing ([PAIRED]) | about $105 | none if the paired sd holds; a power loss if the bench's sd (8 × 15 deals) understates it | the gate's own paired SE, reported | **Kevin**: it changes a registered size |
-| k | Edge 10 instead of 5 ([EDGE]) | about $59 | none to play; a real +5 passes about one time in five | the gate's SEs | Kevin's question 29 |
+| k | Edge 10 instead of 5 ([EDGE]) | about $59 | none to play directly, but a real gain can be missed: a real +5 passes one run in five and the whole gate about one time in 10,000; even a real +10 passes the whole gate about one time in five ("The gate's power, as a whole") | the gate's SEs; the power table | **over the line: Kevin** (question 29); `make_config` has no default |
 | l | No fresh development tables (ROADMAP's reported row; F1's bots, new parameters) | building them | none to the gate (reported only); a loss outside the held-out families goes unseen | not built | listed for Kevin |
 | m | Latency on 300 decisions, reported | time | 0 (speed is never a gate) | the harness | listed |
 | n | fcpa6 against the searcher priced at wide-T's rate (never measured) | nothing; a cost risk | 0 | the bench | listed |
 | o | Spot machines (preemption restarts shards from their start) | about 70% of the price | 0 | the job's records | listed |
+| p | LBR6 fcpa6 plays R0-P's preflop (`--play`) against every target, not its default (the first opponent's strategy, which differs between C, C-x, R and R0 in their read rules) | nothing | 0 to play; delta e then compares one exploiter. The registration fixes no `--play`; the pilot's sd (410) used the default against Mark 3 | the reports' `plays` field; a test | listed for Kevin |
 
 ## Safeguard 2: the free check
 
@@ -265,16 +310,22 @@ opponent the gate uses. The tuning tables only, never the held-out ones.
 | Training tables (bots, off the menu) | (b) on lab_n against the lab R0, #218 | +13.44 ± 2.14, every table gains |
 | LBR6-wide-T (bets off the menu) | (b), #218; S_pf, option A | -170.37 ± 7.15; S_pf a further -85 ± 7 |
 | B0 at the training tables | not at lab scale | **[R0S]** r0_search's pilot and judged run measure C on R0-P against B0 at full scale |
-| The arena among five B0; among five Mark 3; fcpa6; wide-H | not yet | the free check below |
+| The arena among five B0; among five Mark 3 | not yet | the free check below |
+| fcpa6; wide-H | never before the gate: both are in the Development set (ROADMAP 2.6: gates and reports only; wide-H "never run before a gate") | wide-T stands in: its grid holds fcpa6's sizes (pot, all in) and is the registered stand-in for wide-H (ROADMAP, review item 3) |
 
 **The free check to run** (about 5 container-hours at $0, before A): launch A's own config on a
 lab file in a container, `make_config --phase bench --tiny --tiny-units ...` on lab_n with k10
-(the dry run's layout, `dry_run/README.md`). Training tables 1,000 hands each against B0, the
-arena among five B0 and among five lab_n at 1,000 deals each, fcpa6 and wide-H at 500 deals on S
-and on the lab R0. That last one needs one `search lbr6 --settings wide-h` beside the bench, and
-it is the first wide-H reading against any agent but its grid test. This is sized to show a
-systematic problem (an illegal action, fallbacks, a clear loss, an exploiter winning far more
-against S than against R0), not the gate's edge. The retrained lab_n here (`33513e35...`) is not
+(the dry run's layout, `dry_run/README.md`), with the training set only (ROADMAP 2.6): the
+training tables 1,000 hands each against B0, the arena among five B0 and among five lab_n at
+1,000 deals each, and LBR6-wide-T at 500 deals on S and on the lab R0. No fcpa6 and no wide-H on
+the candidate before the gate. This is sized to show a systematic problem (an illegal action,
+fallbacks, a clear loss, wide-T winning far more against S than against R0), not the gate's
+edge.
+
+**The bench and the Development set.** A plays fcpa6 on C and on R0-P (8 × 15 deals) for two
+things only: its CPU seconds a deal and its paired sd, which size and price the gate. Neither
+chooses anything about C. `read.py` never prints fcpa6's mean against C at the bench, and no
+stop reads it. A plays no wide-H and no held-out table. The retrained lab_n here (`33513e35...`) is not
 the registered one (`f9d4ea25...`: four threads aren't repeatable to the bit), so its figures
 sit beside (b)'s and are never pooled with them. If it loses clearly or shows a systematic
 problem, everything stops and goes to the manager.

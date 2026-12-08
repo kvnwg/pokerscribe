@@ -191,6 +191,39 @@ def test_paired_exploiters_take_their_deals_from_the_sd(tmp_path, k200):
         assert want <= total(c[f"g-{short}-c"]) < want + c[f"g-{short}-c"]["deals"]
 
 
+def deal_ranges(c):
+    """The deals a condition's shards play, as the job passes them (--first-deal k * deals)."""
+    return [(k * c["deals"], (k + 1) * c["deals"]) for k in range(c["shards"])]
+
+
+def covered(c):
+    r = deal_ranges(c)
+    return r[0][0], r[-1][1], all(a[1] == b[0] for a, b in zip(r, r[1:]))
+
+
+@pytest.mark.parametrize("sds,hours", [("fcpa6=431,wide-t=787,wide-h=611", "1.5"),
+                                        ("fcpa6=431,wide-t=787,wide-h=611", "0.2"),
+                                        (None, "1.5")])
+def test_the_anchor_and_r_sides_play_cs_deals_shard_for_shard(tmp_path, k200, sds, hours):
+    """Reviewer M3: R0's and R's sides take C's deals exactly, also when the deals aren't a
+    multiple of the shard size, and each side shard is a whole number of C's shards."""
+    extra = ["--exploiters", "paired", "--paired-sd", sds] if sds else []
+    cfg = full(tmp_path, k200, "--phase", "gate", "--searcher", "S", "--edge", "10",
+               "--shard-hours", hours, "--leaf-sha256", "a" * 64, "--leaf-bytes", "1", *extra)
+    c = cfg["conditions"]
+    for tag in ("g", "r"):
+        for short in ("f", "wt", "wh"):
+            me = c[f"{tag}-{short}-c"]
+            assert covered(me)[2]
+            for side in ("r0", "r"):
+                it = c[f"{tag}-{short}-{side}"]
+                assert (it["seed"], it["settings"]) == (me["seed"], me["settings"])
+                assert covered(it) == covered(me)
+                assert it["deals"] % me["deals"] == 0
+                starts = {a for a, _ in deal_ranges(me)}
+                assert {a for a, _ in deal_ranges(it)} <= starts
+
+
 def test_the_leave_one_out_with_the_preflop_search(tmp_path, k200):
     cfg = full(tmp_path, k200, "--phase", "loo", "--searcher", "S_pf", "--leaf-sha256", "a" * 64,
                "--leaf-bytes", "1", "--pfleaf-sha256", "b" * 64, "--pfleaf-bytes", "1")
@@ -438,6 +471,9 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
     assert set(s["by_condition"]) == set(bench["conditions"])
     assert all(v["units"] > 0 and v["cpu_seconds_per_unit"] is not None
                for v in s["by_condition"].values())
+    # The search binary this run used, by its sha256 (reviewer M8).
+    eb = J.read_json(b, J.SOURCES)["engine_binary"]
+    assert eb["sha256"] == J.sha256_of(eb["path"]) and eb["bytes"] > 0
     # The leaf tables: built in parts by the leaf job, both sha256s recorded; no pfleaf for S.
     leaf = J.read_json(b, J.LEAF)
     assert (leaf["sha256"], leaf["tables_sha256"], leaf["tables_bytes"]) == \

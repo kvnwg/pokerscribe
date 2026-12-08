@@ -55,32 +55,40 @@ once (a few kilobytes, inside the bucket's region):
 ```
 cd ~/pokerscribe && K=s1b-r0s-judged && B=$(sed -n 's/^BUCKET=//p' ~/.config/pokerscribe/cloud-phase8-calibration.env) && mkdir -p ~/s1b-launch/kept && gcloud storage cp "gs://$B/runs/$K/artifacts/s1b-r0s-leaf.json" "gs://$B/runs/$K/artifacts/s1b-r0s-pfleaf.json" ~/s1b-launch/kept/ && ls ~/s1b-launch/kept
 ```
-It lists the two records. Then the config: `--searcher` is option B's answer ([B]). Each
+It lists the two records. Then the config. Every value in capitals at the start of a command
+is one of Kevin's decisions (PLAN.md, "The switches"): `S` is option B's answer ([B], `S` or
+`S_pf`) and `CAP` this launch's cap in dollars ([CAP]); put his values in before running. Each
 command prints the launch's projection (CPU hours, machine hours, dollars, and each condition's
-size): write it down and compare it with the cap. `make_config --kept` refuses records of
-another build (other deals or seed, not done, or no kept copy).
+size): write it down. With `--cap`, a projection over the cap prints "STOP: the projection ..."
+and exits 2 (the config is still written, for the record): then stop and tell Kevin.
+`make_config --kept` refuses records of another build (other deals or seed, not done, or no
+kept copy).
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/bench && python3 -m tools.s1b_launch.make_config --phase bench --searcher S --kept ~/s1b-launch/kept --out ~/s1b-launch/bench/bench.json
+cd ~/pokerscribe && S=S && CAP=5 && mkdir -p ~/s1b-launch/bench && python3 -m tools.s1b_launch.make_config --phase bench --searcher $S --cap $CAP --kept ~/s1b-launch/kept --out ~/s1b-launch/bench/bench.json
 ```
-For B, after A's results are downloaded (step 7) and A's reading has no stop (PLAN.md, "Stops"),
-with Kevin's sizes ([LOO]; the defaults are 10,800 hands a table and 12,000 deals):
+For B, after A's results are downloaded (step 7) and A's reading says `verdict: GO` (step 8),
+with Kevin's sizes ([LOO]; shown: PLAN.md's proposals, 10,800 hands a table and 12,000 deals):
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher S --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --loo-hands 10800 --loo-deals 12000 --out ~/s1b-launch/loo/loo.json
+cd ~/pokerscribe && S=S && CAP=0 && LOO_HANDS=10800 && LOO_DEALS=12000 && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher $S --cap $CAP --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --loo-hands $LOO_HANDS --loo-deals $LOO_DEALS --out ~/s1b-launch/loo/loo.json
 ```
-For C, after B's reading (add `--without m`, for example, for a component B dropped; with
-Kevin's [EDGE], [PAIRED] and [REG]; `--paired-sd` from A's reading, `exploiters`):
+For C, after B's reading, with Kevin's [EDGE] (5 or 10; there is no default, and none is shown
+here on purpose), [PAIRED] (`unpaired` as registered, or `paired` with `--paired-sd` from A's
+reading, `exploiters`) and [REG] (6,000 proposed, 100,000 registered). `WITHOUT` lists the
+components B dropped, comma-separated (empty if none):
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/gate && python3 -m tools.s1b_launch.make_config --phase gate --searcher S --edge 10 --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --exploiters unpaired --regression-hands 6000 --out ~/s1b-launch/gate/gate.json
+cd ~/pokerscribe && S=S && CAP=0 && EDGE= && EXPLOITERS=unpaired && REG=6000 && WITHOUT= && test -n "$EDGE" && mkdir -p ~/s1b-launch/gate && python3 -m tools.s1b_launch.make_config --phase gate --searcher $S --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/gate/gate.json
 ```
-Write `--searcher S_pf` for S_pf throughout, and leave `--kept ...` out everywhere if A built
-the leaf (B and C then take A's parts). For D0 (PLAN.md, "The pipeline"), a `--tiny` config on
+`CAP=0` in these two is a placeholder that always stops: B's and C's caps come from A's
+measured projection, so Kevin sets them after A. With `paired`, add `--paired-sd
+fcpa6=SD,wide-t=SD,wide-h=SD` from A's reading.
+Leave `--kept ...` out everywhere if A built the leaf (B and C then take A's parts). For D0 (PLAN.md, "The pipeline"), a `--tiny` config on
 Mark 3 with the full run's memory budget, taking the leaf tables by A's route: the kept copies,
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --tiny --full-memory --kept ~/s1b-launch/kept --out ~/s1b-launch/d0/d0.json
+cd ~/pokerscribe && CAP=3 && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --cap $CAP --tiny --full-memory --kept ~/s1b-launch/kept --out ~/s1b-launch/d0/d0.json
 ```
 or, if r0_search kept none, 2,000-deal tables built on the machine:
 ```
-cd ~/pokerscribe && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --tiny --full-memory --leaf-deals 2000 --pfleaf-deals 2000 --out ~/s1b-launch/d0/d0.json
+cd ~/pokerscribe && CAP=3 && mkdir -p ~/s1b-launch/d0 && python3 -m tools.s1b_launch.make_config --phase bench --searcher S_pf --cap $CAP --tiny --full-memory --leaf-deals 2000 --pfleaf-deals 2000 --out ~/s1b-launch/d0/d0.json
 ```
 
 ## 3. The settings file
@@ -197,8 +205,8 @@ Healthy:
 **Stop and ask Kevin** if: `recover` exits before the run is done; the cap stops the run; no new
 job line for 45 minutes before the pool or no new progress for 60 minutes in it; "refused", a
 crash, an exit 2, a repeated failed upload or a WARNING appears; a shard fails twice (the job
-records it, finishes the others and exits 2: let it finish); more than three retried shards; the
-machine's memory passes 480 GB.
+records it, starts nothing more, lets the shards already running finish, then exits 2); more
+than three retried shards; the machine's memory passes 480 GB.
 
 ## 7. On finish
 
@@ -221,12 +229,25 @@ Once, after the download, with the same config:
 ```
 cd ~/pokerscribe && python3 -m tools.s1b_launch.read --config ~/s1b-launch/bench/bench.json --results ~/s1b-launch/bench/results --out ~/s1b-launch/bench/reading.json > /dev/null; echo "exit $?"
 ```
-`exit 0` means read; `exit 2` with "not read: ..." means a shard or the summary is missing (tell
-Kevin; nothing is read in part). For A, compare the reading's rates and private peaks with the
-projection, and run step 2's next `make_config`: its projection, from A's measured rates, is the
-figure Kevin caps B and C on. For B, each component's verdict (KEEP, DROP, REFER) and every
-regression that triggered. For C, `verdict` (PASS or FAIL), each condition's figures in both
-runs, and `reported` (C against R0's regressions, the rake, the decision speed).
+`exit 0` means read; `exit 2` with "not read: ..." means a shard or the summary is missing, or a
+downloaded file isn't the one its shard kept (tell Kevin; nothing is read in part). For A, the
+command also prints one line a stop (`stop N: PASS` or `stop N: STOP: ...`, PLAN.md, "Stops")
+and `verdict: GO` or `verdict: STOP`. On STOP, nothing more is launched: tell Kevin. On GO,
+compare the reading's rates and private peaks with the projection, and run step 2's next
+`make_config` for B: its projection, from A's measured rates, is the figure Kevin caps B and C
+on. For B, each component's verdict (KEEP or DROP, ROADMAP 2.9 as written, with `mixed` when
+its figures disagree in sign) and every regression that triggered. For C, `verdict` (PASS or
+FAIL), each condition's figures in both runs, and `reported` (C against R0's regressions, the
+rake, the decision speed).
+
+**Before B and before C: the pre-registration.** Once the config is made and before its launch,
+the manager session writes the launch's entry in `docs/research/experiments.md` (PLAN.md,
+"Pre-registration") from the config and these lines, and merges it:
+```
+cd ~/pokerscribe && L=loo && shasum -a 256 ~/s1b-launch/$L/$L.json && git rev-parse HEAD && python3 -c "import json,sys; c=json.load(open(sys.argv[1])); print(json.dumps({k: c.get(k) for k in ('phase','searcher','edge','exploiters','without','build','strategy','leaf','pfleaf','agents','conditions')}, indent=1))" ~/s1b-launch/$L/$L.json
+```
+(`L=gate` for C.) Send the output to the manager session; the launch waits for the merged
+entry.
 
 ## 9. Report
 
@@ -236,7 +257,7 @@ Write `~/s1b-launch/<launch>/report.md`:
   condition the CPU seconds a unit and the private peaks;
 - from `s1b-launch-sources.json`: Mark 3's sha256, which must equal
   `0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445` (say so first, in bold, if
-  not);
+  not), and the search binary's sha256 and bytes (`engine_binary`);
 - from `s1b-launch-leaf.json` (and `-pfleaf.json`): the file's sha256 and the tables sha256 with
   their bytes (`tables_sha256`, `tables_bytes`: B and C must match A's), and `from` with the
   kept copy;
