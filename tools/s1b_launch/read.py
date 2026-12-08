@@ -17,8 +17,13 @@ phase's reading as PLAN.md fixes it (``docs/research/runs/s1b/launch/PLAN.md``, 
   exploiter e, delta e = what e wins against C minus against R0-P (all-in equity, deal rows),
   passing when delta e + 1.96 SE < Te, SE unpaired as registered (paired beside it, and R's
   figure beside R0-P's). PASS only if every gated condition passes in both runs. Reported: C
-  against R0 at every table (a table at z <= -2.5 is flagged for section 5's investigations),
-  the arena under rake K1, the decision speed.
+  against R0 at every table, the arena under rake K1, the decision speed.
+- **Per-table regressions** (AMENDMENT.md section 5), in every leave-one-out (C against C-x) and
+  in C against R0: a table triggers when x_t - 1.96 SE_t < -2 in either run; the two runs pooled
+  (their mean, SE sqrt(SE_1^2 + SE_2^2) / 2) then rule it out (lower bound at least -2),
+  confirm it (upper bound under -2) or leave it unresolved. Each trigger opens a written
+  investigation (``runs/s1b/investigations/``); a confirmed or unresolved one under -2 goes to
+  Kevin before any promotion.
 
 Refuses a condition whose shards aren't all there (it names the first missing). Only the
 standard library and the repository's tools.
@@ -40,7 +45,7 @@ from tools.s1b_launch import job as J  # noqa: E402
 import shards as S  # noqa: E402  (tools/shards.py)
 
 Z_GATE = 2.5
-Z_FLAG = -2.5
+REGRESSION = -2.0       # AMENDMENT.md section 5: a table's 95% lower bound under -2 bb/100
 TE = {"fcpa6": 10.0, "wide-h": 20.0, "wide-t": 20.0}
 SHORT = {"fcpa6": "f", "wide-t": "wt", "wide-h": "wh"}
 
@@ -96,6 +101,31 @@ def merged(results: str, cfg: dict, cond: str, minus: Optional[str] = None) -> d
         with open(p) as f:
             return json.load(f)
     raise ValueError(kind)
+
+
+def regressions(runs: List[dict]) -> dict:
+    """AMENDMENT.md section 5 over one comparison's tables: ``runs`` is each run's
+    ``{table: {"bb100", "se"}}``."""
+    out = {}
+    for t in sorted(set().union(*runs)):
+        rows = [r.get(t) for r in runs]
+        fired = any(x and x["se"] is not None and x["bb100"] - 1.96 * x["se"] < REGRESSION
+                    for x in rows)
+        row = {"runs": rows, "triggered": fired}
+        if fired and all(x and x["se"] is not None for x in rows):
+            m = sum(x["bb100"] for x in rows) / len(rows)
+            se = math.sqrt(sum(x["se"] ** 2 for x in rows)) / len(rows)
+            row["pooled"] = {"bb100": m, "se": se}
+            row["status"] = ("ruled out" if m - 1.96 * se >= REGRESSION else
+                             "confirmed" if m + 1.96 * se < REGRESSION else "unresolved")
+            row["to_kevin"] = row["status"] == "confirmed" or \
+                (row["status"] == "unresolved" and m < REGRESSION)
+        out[t] = row
+    return out
+
+
+def by_table(m: dict) -> dict:
+    return {t: row["replayed"] for t, row in m["tables"].items() if row.get("replayed")}
 
 
 def first_deal(path: str) -> int:
@@ -167,12 +197,14 @@ def read_loo(results: str, cfg: dict) -> dict:
     out = {"components": {}}
     comps = sorted({c.split("-")[1] for c in cfg["conditions"] if c.startswith("loo")} - {"c"})
     for x in comps:
-        runs = []
+        runs, tables = [], []
         for run in (1, 2):
             t = f"loo{run}-{x}-t"
             if t not in cfg["conditions"]:
                 continue
-            r = {"tables": figure_of(merged(results, cfg, t), "compare")}
+            mt = merged(results, cfg, t)
+            tables.append(by_table(mt))
+            r = {"tables": figure_of(mt, "compare")}
             # What wide-T wins against C-x minus against C: above 0 when x makes C harder
             # to exploit.
             e = merged(results, cfg, f"loo{run}-{x}-e", minus=f"loo{run}-c-e")
@@ -185,7 +217,8 @@ def read_loo(results: str, cfg: dict) -> dict:
         signs = [f["bb100"] > 0 for r in runs for f in r.values()]
         verdict = ("KEEP" if signs and all(signs) else
                    "DROP" if signs and not any(signs) else "REFER")
-        out["components"][x] = {"runs": runs, "verdict": verdict}
+        out["components"][x] = {"runs": runs, "verdict": verdict,
+                                "regressions": regressions(tables)}
     return out
 
 
@@ -193,6 +226,7 @@ def read_gate(results: str, cfg: dict) -> dict:
     out = {"runs": {}, "reported": {}}
     paired = cfg.get("exploiters") == "paired"
     every = True
+    reg_tables = []
     for tag, label in (("g", "run"), ("r", "repeat")):
         run = {}
         for cond, kind in ((f"{tag}-arena", "b0arena"), (f"{tag}-held", "compare"),
@@ -218,16 +252,11 @@ def read_gate(results: str, cfg: dict) -> dict:
                 "against_r": mr["all_in_equity"],
                 "delta_e_r": mc["all_in_equity"]["bb100"] - mr["all_in_equity"]["bb100"],
                 "a6_against_c": mc["a6"], "search6": mc.get("search6")}
-        reg = merged(results, cfg, f"{tag}-reg")
-        flags = [t for t, row in reg["tables"].items()
-                 if row.get("replayed") and row["replayed"]["se"]
-                 and row["replayed"]["bb100"] / row["replayed"]["se"] <= Z_FLAG]
-        out["reported"][f"{tag}-reg"] = {
-            "tables": {t: row.get("replayed") for t, row in reg["tables"].items()},
-            "flagged": flags}
+        reg_tables.append(by_table(merged(results, cfg, f"{tag}-reg")))
         run["passes"] = all(v["passes"] for k, v in run.items() if isinstance(v, dict))
         every = every and run["passes"]
         out["runs"][label] = run
+    out["reported"]["c_against_r0"] = regressions(reg_tables)
     if "rake" in cfg["conditions"]:
         out["reported"]["rake"] = figure_of(merged(results, cfg, "rake"), "b0arena")
     if "lat" in cfg["conditions"]:

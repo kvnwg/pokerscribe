@@ -492,7 +492,12 @@ def test_a_bench_then_a_gate_end_to_end_and_read(setup):
     assert run["passes"] == all(v["passes"] for k, v in run.items() if k != "passes")
     assert rg["verdict"] == ("PASS" if run["passes"] and rg["runs"]["repeat"]["passes"]
                              else "FAIL")
-    assert set(rg["reported"]["g-reg"]["tables"]) == set(gate["conditions"]["g-reg"]["tables"])
+    reg = rg["reported"]["c_against_r0"]
+    assert set(reg) == set(gate["conditions"]["g-reg"]["tables"])
+    for row in reg.values():
+        assert len(row["runs"]) == 2
+        assert row["triggered"] == any(x["bb100"] - 1.96 * x["se"] < -2 for x in row["runs"])
+        assert ("status" in row) == row["triggered"]
     assert rg["reported"]["rake"]["bb100"] is not None
     assert rg["reported"]["latency"]["p50"] is not None
 
@@ -516,6 +521,22 @@ def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
         assert len(v["runs"]) == 2 and v["verdict"] in ("KEEP", "DROP", "REFER")
         signs = [f["bb100"] > 0 for run in v["runs"] for f in run.values()]
         assert v["verdict"] == ("KEEP" if all(signs) else "DROP" if not any(signs) else "REFER")
+        assert set(v["regressions"]) == set(M.tables()[0])
+
+
+def test_the_regression_rule():
+    def run(x, se):
+        return {"t": {"bb100": x, "se": se}}
+    assert R.regressions([run(1.0, 1.0), run(0.0, 1.0)])["t"] == \
+        {"runs": [{"bb100": 1.0, "se": 1.0}, {"bb100": 0.0, "se": 1.0}], "triggered": False}
+    r = R.regressions([run(-1.0, 1.0), run(1.0, 1.0)])["t"]     # -2.96 in run 1
+    assert r["triggered"] and r["status"] == "ruled out" and not r["to_kevin"]
+    r = R.regressions([run(-6.0, 1.0), run(-5.0, 1.0)])["t"]
+    assert r["status"] == "confirmed" and r["to_kevin"]
+    r = R.regressions([run(-3.0, 2.0), run(-2.5, 2.0)])["t"]
+    assert r["status"] == "unresolved" and r["to_kevin"]
+    r = R.regressions([run(-2.0, 2.0), run(0.0, 2.0)])["t"]
+    assert r["status"] == "unresolved" and not r["to_kevin"]
 
 
 def test_a_leaf_build_unlike_the_benchs_is_refused(setup):
@@ -671,8 +692,11 @@ def test_shards_start_only_while_they_fit_in_the_memory_left(setup):
 
 def kept_records(folder, what, deals, seed, path, **change):
     os.makedirs(folder, exist_ok=True)
+    # tools/s1b_r0s/job.py's record of a kept build (its ``keep``).
     rec = {"state": "done", "deals": deals, "seed": seed, "bytes": os.path.getsize(path),
-           "file": os.path.basename(path), "kept": {"sha256": J.sha256_of(path)}, **change}
+           "file": os.path.basename(path)[len("r0s-kept-"):],
+           "kept": {"name": os.path.basename(path), "sha256": J.sha256_of(path),
+                    "bytes": os.path.getsize(path)}, **change}
     with open(os.path.join(folder, f"s1b-r0s-{what}.json"), "w") as f:
         json.dump(rec, f)
 
@@ -681,35 +705,48 @@ def test_the_leaf_tables_from_r0_searchs_kept_copy(setup):
     """r0_search's judged run kept Mark 3's leaf tables at the same deals and seed: the bench
     takes them by their sha256 (REUSE_ARTIFACTS puts them in D) and builds nothing."""
     kept = os.path.join(setup.tmp, "r0s")
-    copy_ = os.path.join(setup.tmp, "r0s-files", "s1b-r0s-lab_n.bps.leaf")
+    copy_ = os.path.join(setup.tmp, "r0s-files", "r0s-kept-lab_n.bps.leaf")
     os.makedirs(os.path.dirname(copy_))
     with open(copy_, "w") as f:
         f.write("the kept tables")
     kept_records(kept, "leaf", 20, M.LEAF["seed"], copy_)
     bench = setup.config("bench", "S", "--kept", kept)
-    assert bench["leaf"]["from"] == "s1b-r0s-lab_n.bps.leaf"
+    assert bench["leaf"]["from"] == "r0s-kept-lab_n.bps.leaf"
     assert bench["leaf"]["sha256"] == J.sha256_of(copy_)
     assert bench["projection"]["leaf_hours"] == 0
     b = setup.folder("B")
     r = setup.run(bench, "B")
     assert r.returncode == 2 and "REUSE_ARTIFACTS" in r.stderr     # not put there yet
-    shutil.copyfile(copy_, os.path.join(b, "s1b-r0s-lab_n.bps.leaf"))
+    shutil.copyfile(copy_, os.path.join(b, "r0s-kept-lab_n.bps.leaf"))
     r = setup.run(bench, "B")
     assert r.returncode == 0, r.stderr
     assert not {"leaf", "leafpart"} & {c[0] for c in setup.calls()}
     rec = J.read_json(b, J.LEAF)
-    assert rec["from"] == "s1b-r0s-lab_n.bps.leaf" and rec["sha256"] == J.sha256_of(copy_)
+    assert rec["from"] == "r0s-kept-lab_n.bps.leaf" and rec["sha256"] == J.sha256_of(copy_)
     assert os.path.samefile(os.path.join(b, "lab_n.bps.leaf"), os.path.join(b, rec["from"]))
     # A copy that isn't the recorded one is refused.
     d = setup.folder("C")
-    with open(os.path.join(d, "s1b-r0s-lab_n.bps.leaf"), "w") as f:
+    with open(os.path.join(d, "r0s-kept-lab_n.bps.leaf"), "w") as f:
         f.write("other tables")
     r = setup.run(bench, "C")
     assert r.returncode == 2 and "not the config's" in r.stderr
 
 
-def test_a_kept_record_of_another_build_is_refused(setup):
+@pytest.mark.parametrize("change", [{"seed": 1}, {"deals": 21}, {"state": "running"},
+                                    {"name": "s1b-r0s-lab_n.bps.leaf"}, {"kept": {}}])
+def test_a_kept_record_of_another_build_is_refused(setup, change):
     kept = os.path.join(setup.tmp, "r0s")
-    kept_records(kept, "leaf", 20, M.LEAF["seed"] + 1, setup.strategy)
+    copy_ = os.path.join(setup.tmp, "r0s-files", "r0s-kept-lab_n.bps.leaf")
+    os.makedirs(os.path.dirname(copy_))
+    with open(copy_, "w") as f:
+        f.write("the kept tables")
+    seed, deals = M.LEAF["seed"] + change.pop("seed", 0), change.pop("deals", 20)
+    name = change.pop("name", None)
+    kept_records(kept, "leaf", deals, seed, copy_, **change)
+    if name:
+        rec = J.read_json(kept, "s1b-r0s-leaf.json")
+        rec["kept"]["name"] = name
+        with open(os.path.join(kept, "s1b-r0s-leaf.json"), "w") as f:
+            json.dump(rec, f)
     with pytest.raises(SystemExit):
         setup.config("bench", "S", "--kept", kept)

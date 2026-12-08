@@ -35,6 +35,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from typing import Dict, List, Optional
@@ -88,8 +89,10 @@ BENCH_KINDS = {"bench-t": "compare", "bench-b": "compare", "bench-a": "b0arena",
                "bench-wt": "lbr6", "bench-wt-r0": "lbr6", "bench-lat": "latency",
                **{f"bench-loo-{x}-t": "compare" for x in "nmp"},
                **{f"bench-loo-{x}-e": "lbr6" for x in "nmp"}}
-# r0_search's judged run (its PLAN.md, "The judged run"): the kept copies' names in its run.
-KEPT = {"leaf": "s1b-r0s-{}.leaf", "pfleaf": "s1b-r0s-{}.pfleaf"}
+# r0_search's judged run (its PLAN.md, "The judged run"; tools/s1b_r0s/job.py, KEPT): the kept
+# copies, ``r0s-kept-<file>``, outside every download of its results.
+KEPT = "r0s-kept-{}"
+KEPT_NAME = re.compile(r"^r0s-kept-[\w.-]+$")
 # Seeds (docs/research/seeds.json; PLAN.md, "Seeds").
 SEEDS = {
     "bench": 1_302_841,            # s1b-launch-bench, 1,302,841 to 1,302,880
@@ -518,12 +521,14 @@ def main(argv=None) -> int:
         rec = read_json(a.kept, f"s1b-r0s-{what}.json") if (a.kept and t is not None) else None
         if rec is None:
             continue
-        if rec.get("state") != "done" or (rec.get("deals"), rec.get("seed")) != \
-                (t["deals"], t["seed"]) or not (rec.get("kept") or {}).get("sha256"):
+        kept = rec.get("kept") or {}
+        name = kept.get("name") or KEPT.format(f"{a.strategy_name}.{what}")
+        same = (rec.get("deals"), rec.get("seed")) == (t["deals"], t["seed"])
+        if rec.get("state") != "done" or not same or not kept.get("sha256") \
+                or not KEPT_NAME.match(name) or kept.get("bytes", rec.get("bytes")) != rec["bytes"]:
             p.error(f"--kept: s1b-r0s-{what}.json is not a kept build of {t['deals']} deals on "
                     f"seed {t['seed']}")
-        t.update(sha256=rec["kept"]["sha256"], bytes=rec["bytes"],
-                 **{"from": KEPT[what].format(a.strategy_name)})
+        t.update(sha256=kept["sha256"], bytes=rec["bytes"], **{"from": name})
     if a.phase != "bench":
         rec = read_json(a.bench, J.LEAF) if a.bench else None
         leaf["sha256"] = a.leaf_sha256 or (rec or {}).get("sha256") or leaf.get("sha256")
