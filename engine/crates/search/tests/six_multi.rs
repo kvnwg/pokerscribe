@@ -23,7 +23,7 @@ use search::multi::{choose, DepthRule, MultiSolve, MultiSpot, Rollout, StrategyR
 use search::play::strategy_agent;
 use search::six::{
     Limit, Mark3Hands, Mark3Rollouts, MultiPlan, MultiPlay, MultiSix, Multiway, Search6,
-    SixSettings, Unplayed, MIN_MULTI_CACHE,
+    SixSettings, Unplayed,
 };
 use search::solve::{LeafChoice, Settings};
 use search::table::{ranges_at, ActionModel, End, Subgame, TableRanges};
@@ -550,77 +550,6 @@ fn seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly() {
     let by_mark_3 = one.fallback + one.unsolved + one.pruned + one.unmet + one.past_leaf;
     assert!(one.searched + by_mark_3 <= one.decisions);
     assert_eq!(one.fallback + one.work_capped + one.clock_stopped, 0);
-}
-
-/// A smaller multiway cache (`with_multi_cache`, `mcache=N`, the memory fix in the README's
-/// To do) changes no play: the same match, bit for bit, with the same decisions counted the
-/// same way, at the default's 1,024 rounds and at the minimum's 8. It never goes under the
-/// minimum.
-#[test]
-fn a_smaller_multiway_cache_plays_the_same_match_bit_for_bit() {
-    let bp = blueprint();
-    let m = multi(if cfg!(debug_assertions) { 256 } else { 2_048 });
-    let play = |rounds: Option<usize>| {
-        let mut agent = agent(&bp, m);
-        if let Some(n) = rounds {
-            agent = agent.with_multi_cache(n).unwrap();
-            assert_eq!(agent.multi_cache(), n);
-        }
-        let agent = Arc::new(agent);
-        let agents = vec![
-            strategy_agent("search6", Arc::clone(&agent)),
-            strategy_agent("mark3", Arc::clone(&bp)),
-            arena::bots::builtin("call").unwrap(),
-        ];
-        let mut config = MatchConfig::new(
-            &[0, 1, 2, 2],
-            if cfg!(debug_assertions) { 3 } else { 24 },
-            11,
-        );
-        config.stack = STACK;
-        config.threads = 1;
-        (run_match(&config, &agents).unwrap(), agent.take_counts())
-    };
-    let (a, ca) = play(None);
-    let (b, cb) = play(Some(MIN_MULTI_CACHE));
-    assert!(
-        ca.multiway > MIN_MULTI_CACHE as u64,
-        "more multiway decisions than the cache holds: {ca:?}"
-    );
-    for (x, y) in a.results.iter().zip(&b.results) {
-        assert_eq!(x.hands, y.hands);
-        assert_eq!(
-            x.bb_per_100.to_bits(),
-            y.bb_per_100.to_bits(),
-            "{}",
-            x.agent
-        );
-        assert_eq!(
-            x.se.map(f64::to_bits),
-            y.se.map(f64::to_bits),
-            "{}",
-            x.agent
-        );
-    }
-    assert_eq!(
-        (
-            ca.decisions,
-            ca.searched,
-            ca.multiway,
-            ca.fallback,
-            ca.unsolved,
-            ca.unmet
-        ),
-        (
-            cb.decisions,
-            cb.searched,
-            cb.multiway,
-            cb.fallback,
-            cb.unsolved,
-            cb.unmet
-        )
-    );
-    assert!(agent(&bp, m).with_multi_cache(MIN_MULTI_CACHE - 1).is_err());
 }
 
 /// A multiway round is solved once for the searcher, whatever hand it holds and at whichever

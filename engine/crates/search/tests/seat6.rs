@@ -279,21 +279,6 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
 }
 
 #[test]
-fn the_multiway_cache_is_bounded_only_when_named_and_is_not_in_the_label() {
-    // `mcache=N` keeps N multiway rounds (at least 8); it changes no play, so the label is the
-    // same as without it, as with `map` and `mthreads`.
-    assert_eq!(parse("f.bps?multi=average").multi_cache, None);
-    let n = parse("f.bps?multi=average&mcache=32");
-    assert_eq!(n.multi_cache, Some(32));
-    assert_eq!(n.label(), parse("f.bps?multi=average").label());
-    assert_eq!(parse("f.bps?mcache=8&multi=final").multi_cache, Some(8));
-    assert!(refused("f.bps?mcache=32").contains("needs multi=average or multi=final"));
-    assert!(refused("f.bps?multi=average&mcache=7").contains("8 or more"));
-    assert!(refused("f.bps?multi=average&mcache=x").contains("8 or more"));
-    assert!(refused("f.bps?multi=average&mcache=8&mcache=9").contains("twice"));
-}
-
-#[test]
 fn the_preflop_search_is_off_unless_named() {
     assert_eq!(parse("f.bps").preflop, None);
     assert_eq!(parse("f.bps?preflop=off").preflop, None);

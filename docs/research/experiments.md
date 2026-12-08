@@ -8945,6 +8945,11 @@ tables. See `runs/s1b/launch/PLAN.md`, `LAUNCH.md`, `REVIEW.md` and `dry_run/REA
 
   It also found nine should-fix and nine minor findings. All are answered in `REVIEW.md`; one
   stays partly open: S1, a bench shard is shorter than a gate shard.
+- **The engine part, moved to PR #228** (later on 8 Dec). r0_search's pilot.json and
+  judged.json pin the whole `engine/` tree, so this work's engine changes (`first_deal` in the
+  bindings for the B0 arena's shards, with `tools/b0_arena.py --first-deal` and its test, and
+  the searcher's `mcache`) are held in #228 until r0_search's runs have launched. No launch here
+  runs before #228 is merged.
 
 $0. Nothing was promoted, tuned or paid for.
 

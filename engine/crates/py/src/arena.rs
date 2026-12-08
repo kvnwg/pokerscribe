@@ -465,15 +465,12 @@ pub fn agents() -> Vec<&'static str> {
 /// gives the rake its seats paid (rake_paid_bb_per_100) and the report the house's take
 /// ("rake"). The agents play as they were built: a strategy file trained without a rake plays
 /// at any table, one trained with a rake only at that rake (the searchers refuse one), and a
-/// Python agent sees the pot as it stands (the rake is taken when the hand ends). first_deal:
-/// play deals first_deal to first_deal + deals - 1 of the match on this seed (a shard; 0, the
-/// default, is the whole match from its start), each the hand the whole match plays
-/// (arena::MatchConfig::first_deal), so shards of one seed pool deal by deal.
+/// Python agent sees the pot as it stands (the rake is taken when the hand ends).
 #[pyfunction]
 #[pyo3(signature = (agents, deals, seed=1, *, players=2, lineup=None, stack=10_000, small_blind=50,
                     big_blind=100, ante=0, duplicate=true, all_in_equity=true, max_runouts=Some(10_000),
                     shared_randomness=false, threads=None, aivat=true, aivat_facing=None,
-                    aivat_boards=None, rake=None, first_deal=0))]
+                    aivat_boards=None, rake=None))]
 #[allow(clippy::too_many_arguments)]
 pub fn run_match(
     py: Python<'_>,
@@ -495,7 +492,6 @@ pub fn run_match(
     aivat_facing: Option<String>,
     aivat_boards: Option<u32>,
     rake: Option<String>,
-    first_deal: u64,
 ) -> PyResult<MatchReport> {
     let rake = match rake.as_deref() {
         None => format::Rake::NONE,
@@ -550,7 +546,6 @@ pub fn run_match(
     config.threads = threads.unwrap_or(if python { 1 } else { 0 });
     config.aivat = aivat.then_some(aivat_settings);
     config.rake = rake;
-    config.first_deal = first_deal;
     let report = py.detach(|| arena_match(&config, &list));
     if let Some(error) = failure.lock().unwrap().take() {
         return Err(error);
