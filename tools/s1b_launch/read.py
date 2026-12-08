@@ -152,8 +152,9 @@ def figure_of(m: dict, kind: str) -> dict:
 # --- the phases ----------------------------------------------------------------------------------
 
 def read_bench(results: str, cfg: dict) -> dict:
-    with open(os.path.join(results, J.SUMMARY)) as f:
-        summary = json.load(f)
+    summary = J.read_json(results, J.SUMMARY)
+    if summary is None or not summary.get("complete"):
+        raise Missing(f"the bench isn't complete ({J.SUMMARY})")
     out = {"rates": {}, "private_peak_gb": {}, "exploiter_sd": {}}
     for cond, b in summary["by_condition"].items():
         out["rates"][cond] = b.get("cpu_seconds_per_unit")

@@ -159,7 +159,7 @@ def test_memory_by_kind_from_the_lab_then_the_bench(tmp_path, k200):
     cfg = full(tmp_path, k200, "--phase", "bench", "--searcher", "S")
     m, pr = cfg["memory"], cfg["projection"]
     assert m["process_gb"] == {k: round(v * M.MARGIN, 2) for k, v in M.LAB_PEAK_GB.items()}
-    assert m["mapped_gb"] == pytest.approx(124.0) and m["spare_gb"] == 32
+    assert m["mapped_gb"] == pytest.approx(124.0) and m["spare_gb"] == 52
     room = 512 - 124 - 32
     assert pr["concurrency"]["compare"] == int(room // m["process_gb"]["compare"]) < 62
     assert pr["concurrency"]["lbr6"] == 62
@@ -522,6 +522,15 @@ def test_the_leave_one_out_with_the_preflop_search_end_to_end(setup):
         signs = [f["bb100"] > 0 for run in v["runs"] for f in run.values()]
         assert v["verdict"] == ("KEEP" if all(signs) else "DROP" if not any(signs) else "REFER")
         assert set(v["regressions"]) == set(M.tables()[0])
+
+
+def test_an_incomplete_bench_is_not_read(setup):
+    bench = setup.config("bench", "S")
+    b = setup.folder("B")
+    path = setup.write_config(bench)
+    assert R.main(["--config", path, "--results", b]) == 2      # no summary yet
+    J.write_json(b, J.SUMMARY, {"complete": False, "by_condition": {}})
+    assert R.main(["--config", path, "--results", b]) == 2
 
 
 def test_the_regression_rule():

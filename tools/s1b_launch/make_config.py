@@ -452,7 +452,9 @@ def main(argv=None) -> int:
     p.add_argument("--process-gb", type=float, default=None,
                    help="GB a shard, every kind (default: the bench's private peaks, else the "
                         "lab's, times 1.25)")
-    p.add_argument("--spare-gb", type=float, default=32.0)
+    # 52: the mapped files and every shard within 90% of the 512 GB (tools/cloud's check of
+    # TRAINER_MEMORY_GB), about r0_search's 48 GB beside the mapped files (its review, B1).
+    p.add_argument("--spare-gb", type=float, default=52.0)
     p.add_argument("--machine-gb", type=float, default=512.0,
                    help="the machine's memory, for the projection (the job reads the real one)")
     p.add_argument("--kept", default=None, help="r0_search's judged run's downloaded records: "
@@ -476,6 +478,8 @@ def main(argv=None) -> int:
     p.add_argument("--engine-path", default="/opt/pscloud/src/engine",
                    help="where the machine has the engine source")
     p.add_argument("--cargo", default="/opt/pscloud/rust/cargo/bin/cargo")
+    p.add_argument("--rustup-home", default=None,
+                   help="the machine's RUSTUP_HOME (default: tools/cloud's, beside --cargo)")
     p.add_argument("--tables-dir", default=K200_DIR)
     p.add_argument("--tables-header", default=K200_DIR, help="the folder the file's header names")
     p.add_argument("--tables-from", default=None,
@@ -565,7 +569,8 @@ def main(argv=None) -> int:
         "tables": {"dir": a.tables_dir, "header_path": a.tables_header, "files": table_files},
         "leaf": leaf, "pfleaf": pf,
         "bindings": {"cargo": a.cargo, "env": {"CARGO_HOME": cargo_home,
-                                               "RUSTUP_HOME": os.path.join(rust, "rustup")},
+                                               "RUSTUP_HOME": a.rustup_home
+                                               or os.path.join(rust, "rustup")},
                      "package": "py", "features": "python", "library": "libpokerscribe_engine.so",
                      "module": "pokerscribe_engine.abi3.so"},
         "compare": "tools/compare.py", "b0_arena": "tools/b0_arena.py",
