@@ -1,0 +1,4 @@
+maniacs   base   +26.7 (± 41.6)  other   +63.5 (± 49.7)  difference  +36.9 ± 52.1  luck-adjusted  +36.3 ± 43.8 (checked down only  +36.3 ± 43.8) bb/100  [81/600 hands differ, problems none]
+          the Rust strategy: asked 886 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   -6.7 ± 21.9 (raw   -4.8 ± 23.7)
+ALL       difference  +36.9 ± 52.1  luck-adjusted  +36.3 ± 43.8  replayed 6 times   -6.7 ± 21.9 bb/100 over 600 hands, duplicate (71s)
