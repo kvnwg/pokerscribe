@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-play=final",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "stations",
+  "--seed",
+  "1301589",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "24000",
+  "--save",
+  "/root/pft/out/work/t-P1p-stations-04/result.json"
+ ],
+ "cpu_seconds": 45.678025999999996,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P1p-stations-04.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P1p-stations-04.json": "1cbc6284f127b61c0595d019a09a4f6bb39663e229bb0af2f2cad1450572e7df",
+  "t-P1p-stations-04.out": "6f4c487a0c7b7db21cb35ff8e3b6ad1c369a1cd3ab19c414a0e8f9e9646652d2"
+ },
+ "finished": "2026-12-09T02:18:42Z",
+ "name": "t-P1p-stations-04",
+ "peak_rss_kb": 1143616,
+ "seconds": 12.16242527961731
+}
