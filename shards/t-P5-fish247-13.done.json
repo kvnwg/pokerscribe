@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-floor=0.02",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "fish247",
+  "--seed",
+  "1301594",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "78000",
+  "--save",
+  "/root/pft/out/work/t-P5-fish247-13/result.json"
+ ],
+ "cpu_seconds": 44.339152,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P5-fish247-13.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P5-fish247-13.json": "5e98e3adc63e2fa19b14b39360d935fa508d736898cbce6cfc9846b43760904d",
+  "t-P5-fish247-13.out": "a7e147c997b921c5d99b3a42e48c9937488495b54ef966db0f9ff486564df1bc"
+ },
+ "finished": "2026-12-09T02:49:40Z",
+ "name": "t-P5-fish247-13",
+ "peak_rss_kb": 1098168,
+ "seconds": 11.842078685760498
+}

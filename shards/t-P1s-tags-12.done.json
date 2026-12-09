@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-target=0.0025&pf-iters=1600",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "tags",
+  "--seed",
+  "1301591",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "72000",
+  "--save",
+  "/root/pft/out/work/t-P1s-tags-12/result.json"
+ ],
+ "cpu_seconds": 61.829691000000004,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P1s-tags-12.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P1s-tags-12.json": "0946ed85075a470d4c9ae3fce52bdff8a054b9f0abdc7522e315a5eb5f875de2",
+  "t-P1s-tags-12.out": "e3188e899b5398094e116eb507385880e26adf3b9d5831ead6d06dec1a982de4"
+ },
+ "finished": "2026-12-09T02:44:23Z",
+ "name": "t-P1s-tags-12",
+ "peak_rss_kb": 1052484,
+ "seconds": 16.302173614501953
+}
