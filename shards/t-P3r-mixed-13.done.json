@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-leaf=lab_t.bps.pfleaf20r",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "mixed",
+  "--seed",
+  "1301588",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "78000",
+  "--save",
+  "/root/pft/out/work/t-P3r-mixed-13/result.json"
+ ],
+ "cpu_seconds": 41.778273999999996,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P3r-mixed-13.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P3r-mixed-13.json": "bd1b4360524b6c7f6098f817d77d2d576ccf760f4d92b9b9f78f181aee1664a9",
+  "t-P3r-mixed-13.out": "e911f1f1b9f35ebb294c74cf33155504cd452c02ac1048644df355d8291253ae"
+ },
+ "finished": "2026-12-09T01:33:51Z",
+ "name": "t-P3r-mixed-13",
+ "peak_rss_kb": 1113160,
+ "seconds": 11.17955493927002
+}
