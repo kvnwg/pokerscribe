@@ -99,11 +99,22 @@ GB = 1e9
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHA = re.compile(r"^[0-9a-f]{64}$")
 PHASES = ("bench", "loo", "gate")
+# The gate in one launch, or in two (PLAN.md, safeguard 1, row q): its strength conditions and
+# reported rows (C1), then its exploiter condition (C2) only if every strength reading passes.
+PARTS = ("all", "strength", "exploiters")
+# How the gate reads its exploiter condition (PLAN.md, safeguard 1, rows j, r and s; Kevin's
+# decision, 8 Dec 2026): unpaired as registered (C's side and R0's on the same deals, the SE of
+# two independent sides), paired (j: the same deals, the paired difference's SE), neyman (r:
+# unpaired, R0 on more deals than C, the SE of two independent sides) and control (s: paired
+# with R0 on more deals of its own, as a control variate with a pre-registered beta).
+EXPLOITER_READINGS = ("unpaired", "paired", "neyman", "control")
 SEARCHERS = ("S", "S_pf")
 KINDS = ("compare", "b0arena", "table-match", "lbr6", "latency")
 # LBR6 fcpa6's own preflop strategy (``--play``) in every arm: the anchor R0-P, as lbr6 reads it.
 PLAY = "R0L"
 LBR6_SETTINGS = ("fcpa6", "wide-t", "wide-h")
+# The gate's exploiter conditions: {g,r}-{short}-{c,r0,r} (make_config's gate).
+LBR6_SHORT = {"fcpa6": "f", "wide-t": "wt", "wide-h": "wh"}
 NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 ENV_KEYS = ("RAYON_NUM_THREADS", "MALLOC_ARENA_MAX")
 ENV_VALUE = re.compile(r"^[1-9][0-9]*$")
@@ -230,6 +241,36 @@ def check_config(cfg: dict) -> None:
     need(cfg.get("format") == FORMAT, f"format is not {FORMAT}")
     need(cfg.get("phase") in PHASES, f"phase is one of {', '.join(PHASES)}")
     need(cfg.get("searcher") in SEARCHERS, f"searcher is one of {', '.join(SEARCHERS)}")
+    part = cfg.get("part")
+    need(part is None or (cfg["phase"] == "gate" and part in PARTS),
+         f"part is one of {', '.join(PARTS)}, and only for the gate")
+    how = cfg.get("exploiters")
+    need((how is None) == (cfg["phase"] != "gate") and how in EXPLOITER_READINGS + (None,),
+         f"exploiters is one of {', '.join(EXPLOITER_READINGS)}, and only for the gate")
+    plan = cfg.get("exploiter_plan")
+    need(how is None or (isinstance(plan, dict) and sorted(plan) == sorted(LBR6_SETTINGS)
+                         and all(p["c_deals"] > 0 and p["r0_deals"] >= p["c_deals"]
+                                 and (p.get("beta") is not None) == (how == "control")
+                                 for p in plan.values())),
+         "the exploiter plan: C's and R0's deals for each exploiter (R0's at least C's), and "
+         "beta only for the control reading")
+    rule = cfg.get("exploiters_rule")
+    costs = (cfg.get("projection") or {}).get("exploiter_cpu_hours") or {}
+    need(rule is None or (rule == "cheapest" and how in ("paired", "neyman", "control")
+                          and all(k in costs for k in ("paired", "neyman", "control"))
+                          and costs[how] == min(costs[k] for k in ("paired", "neyman",
+                                                                     "control"))),
+         "exploiters_rule: cheapest, and the reading the cheapest of paired, neyman and "
+         "control in the projection")
+    for tag in ("g", "r") if how is not None else ():
+        for settings, p in plan.items():
+            for side, key in (("c", "c_deals"), ("r0", "r0_deals"), ("r", "c_deals")):
+                c = (cfg.get("conditions") or {}).get(f"{tag}-{LBR6_SHORT[settings]}-{side}")
+                need(c is None or c["deals"] * c["shards"] == p[key],
+                     f"{tag}-{LBR6_SHORT[settings]}-{side} plays the plan's {key}")
+    lbr6 = {c.get("kind") == "lbr6" for c in (cfg.get("conditions") or {}).values()}
+    need(part not in ("strength", "exploiters") or lbr6 == {part == "exploiters"},
+         "the gate's strength part holds no LBR6 condition, its exploiters only LBR6's")
     need(re.match(r"^[0-9a-f]{40}$", str(cfg.get("build"))) is not None,
          "the build: the launch commit's 40 hex digits")
     st = cfg["strategy"]

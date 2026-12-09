@@ -1,3 +1,4 @@
+make_config's sizes over the registered: j {'f': 0.503, 'wt': 0.502, 'wh': 0.502} r: C {'f': 0.531, 'wt': 0.585, 'wh': 0.585} R0 {'f': 9.52, 'wt': 9.38, 'wh': 9.38} s: C {'f': 0.39, 'wt': 0.427, 'wh': 0.427} R0 {'f': 4.03, 'wt': 3.47, 'wh': 3.47} beta {'f': 0.5, 'wt': 0.562, 'wh': 0.562}
 Neyman: C {'f': 0.54, 'wt': 0.595, 'wh': 0.595} R0 {'f': 6.82, 'wt': 6.73, 'wh': 6.73}
 paired: sd 410 {'f': 0.503, 'wt': 0.502, 'wh': 0.502} sd 470 {'f': 0.661, 'wt': 0.502, 'wh': 0.502}
 wide-T at a true cost ratio of 68: the optimum's cost 0.673 of equal sides', allocated at 160 0.684
@@ -5,20 +6,31 @@ wide-T at a true cost ratio of 160: the optimum's cost 0.633 of equal sides', al
 wide-T at a true cost ratio of 1000: the optimum's cost 0.587 of equal sides', allocated at 160 0.601
                                                              CPU h  machine h  dollars
 registered: unpaired, all-in equity                           5327      107.8   252.52
-r: unpaired, Neyman allocation                                3397       71.2   166.73
+r: unpaired, Neyman allocation                                3393       71.1   166.55
 j: paired, fcpa6 paired sd 410                                2959       62.9   147.26
 j: paired, fcpa6 paired sd 470                                3225       67.9   159.09
-s: j plus R0 at 6 times C's deals (control variate)           2655       57.1   133.76
-t: A6 decides, unpaired                                       3780       78.5   183.75
-r + t                                                         2480       53.8   125.99
-j + t                                                         2297       50.3   117.85
+s: R0 on more deals as a control variate, fcpa6 sd 410        2585       55.8   130.64
+s: R0 on more deals as a control variate, fcpa6 sd 470        2714       58.2   136.40
+t: A6 decides, unpaired (declined)                            3780       78.5   183.75
+r + t (declined)                                              2480       53.8   125.99
+j + t (declined)                                              2297       50.3   117.85
 u: exact speed-up of C, 8%                                    4949      100.6   235.70
 j + u                                                         2769       59.3   138.81
-j + t + u                                                     2159       47.7   111.74
+s + u                                                         2428       52.8   123.68
 fcpa6 on C at 0.6 of wide-T's rate (a price, not a saving)    4656       95.1   222.70
-q, strength first: the first launch $40.97, the exploiters' launch $211.56 (registered), $106.30 (paired 410), plus $1.76 overhead
-  true edge     5: all six strength readings pass with 0.0001; expected $40.98 (registered), $40.97 (paired 410)
-  true edge    10: all six strength readings pass with 0.2621; expected $96.88 (registered), $69.29 (paired 410)
-  true edge 13.44: all six strength readings pass with 0.8685; expected $226.22 (registered), $134.80 (paired 410)
-  true edge    15: all six strength readings pass with 0.9646; expected $246.72 (registered), $145.19 (paired 410)
-  true edge    20: all six strength readings pass with 0.9999; expected $254.26 (registered), $149.01 (paired 410)
+q, strength first: the first launch $40.97, the exploiters' launch $211.56 (registered), $106.30 (j), $89.67 (s), plus $1.76 overhead
+  true edge     5: all six strength readings pass with 0.0001; expected $40.98 (registered), $40.97 (j), $40.97 (s)
+  true edge    10: all six strength readings pass with 0.2621; expected $96.88 (registered), $69.29 (j), $64.93 (s)
+  true edge 13.44: all six strength readings pass with 0.8685; expected $226.22 (registered), $134.81 (j), $120.37 (s)
+  true edge    15: all six strength readings pass with 0.9646; expected $246.72 (registered), $145.19 (j), $129.16 (s)
+  true edge    20: all six strength readings pass with 0.9999; expected $254.26 (registered), $149.01 (j), $132.39 (s)
+
+the gate, central rates; u's CPU a deal on C {"f": 0.974, "wt": 0.95, "wh": 0.95}; all six strength readings pass with 0.262 at +10, 0.868 at +13.44
+                                                                  fails   passes   at +10 at +13.44
+the whole gate in one launch, as registered                      252.52   252.52   252.52    252.52
+q: strength first (C1), the exploiters (C2) only if it passes     40.97   254.28    96.88    226.22
+q + u                                                             40.97   245.55    94.60    218.64
+q + u + j (paired sides, fcpa6 sd 410)                            40.97   144.64    68.14    131.00
+q + u + r (Neyman split of unpaired sides)                        40.97   163.31    73.04    147.21
+q + u + s (R0 as a control variate, fcpa6 sd 410)                 40.97   128.74    63.98    117.20
+q + u + s (fcpa6 paired sd 470)                                   40.97   134.36    65.45    122.08
