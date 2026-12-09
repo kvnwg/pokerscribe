@@ -8871,6 +8871,12 @@ factor of 0.5 with a measurement. Pre-registered in `runs/s1b/r0_search/PLAN.md`
   changed job on the real engine (36 of 36), the reader equal to `tools/shards.py tables`, 43
   tests.
 
+- **Amendment 1** (9 Dec 2026, before any launch; PLAN.md, "Amendment 1"): the seeds move to
+  1,301,821 to 1,301,845, the same split (each seed plus 255). The old span clashed with S_pf
+  option B's (1,301,566 to 1,301,581) and S_pf's trade-offs' (1,301,582 to 1,301,595)
+  registrations, made earlier on their branches and already run; this run's were unused. The old
+  span goes back to `roadmap-s1b0-comparisons`. No source digest and nothing else changes.
+
 New: `tools/s1b_r0s/` (the job, the reader and their tests), `runs/s1b/r0_search/` (PLAN.md,
 LAUNCH.md for Kevin's Mac, pilot.json, judged.json, the settings examples, the dry run). $0 so
 far; nothing launched, promoted or tuned.

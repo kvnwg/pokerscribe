@@ -5,7 +5,7 @@ throughout, ± one standard error. Pre-registered before any hand: the statistic
 its reader (`tools/s1b_r0s/read.py`) and the sizing rule below are fixed. The pilot is a small
 paid run under Kevin's rule of 3 Dec ($5 or less, within 3 hours); the judged run's cap goes to
 Kevin after the pilot. Revised the same day after the independent review (`REVIEW.md`); the
-answers to it are at the end.
+answers to it are at the end. Amendment 1 (9 Dec, before any launch) moved the seeds.
 
 ## Why
 
@@ -111,10 +111,10 @@ the sha256 of the file it ran.
     At 12,000 hands with no correlation (SE_H 2.69), f = 1.0 gives 1%, 33% and 66%. So the run
     settles the question clearly if the transfer is poor; if it is good, "can't tell" stays
     likely at any size the rule allows.
-- **The leaf tables**: 16M deals (Phase 7's count, and Phase 8b's plan for Mark 3), seed 1,301,576.
-- **The pfleaf**: 20,000 flop deals, as the lab's, seed 1,301,577.
+- **The leaf tables**: 16M deals (Phase 7's count, and Phase 8b's plan for Mark 3), seed 1,301,831.
+- **The pfleaf**: 20,000 flop deals, as the lab's, seed 1,301,832.
 - **The decision speed**: `search table-latency` on S, record then run, one thread, guard 60 s:
-  300 deals, as the lab's, seed 1,301,585. It runs beside the shards, so on a loaded machine
+  300 deals, as the lab's, seed 1,301,840. It runs beside the shards, so on a loaded machine
   (63 other processes), unlike the lab's run on the container alone; the report says so. Speed
   is reported, never a gate.
 - **The judged memory reservation**: `memory.shard_gb` for t, p and speed [P] is the pilot's
@@ -172,17 +172,17 @@ plays without a systematic problem before money goes into the judged run.
 1. Mark 3's sha256, the k200 tables' sizes, the engine source and the comparison's Python files
    against the launch commit's.
 2. The bindings, built on the machine.
-3. Mark 3's leaf tables at **250,000 deals** (seed 1,301,566): the full 117.8 GB file, every
+3. Mark 3's leaf tables at **250,000 deals** (seed 1,301,821): the full 117.8 GB file, every
    node, 1/64 of the judged deals. The build's lines give its speed a part, and the judged build
    is projected from it (Sizes).
-4. The pfleaf at 20,000 deals (seed 1,301,567).
+4. The pfleaf at 20,000 deals (seed 1,301,822).
 5. The warm step: Mark 3, the leaf tables and the pfleaf read once, in order, so the page cache
    holds them before any shard maps them (its bytes and seconds recorded).
-6. At the seven training tables, 1,200 hands a table (seeds 1,301,568 + i):
+6. At the seven training tables, 1,200 hands a table (seeds 1,301,823 + i):
    - b, R+ against B0, in shards of 600, first;
    - t, S against R+, in shards of 120 (20 decks), every t shard before any p shard;
    - p, S_pf against R+, in shards of 120.
-7. 12 deals of the latency harness on S (seed 1,301,575), beside the shards.
+7. 12 deals of the latency harness on S (seed 1,301,830), beside the shards.
 
 **Memory.** The job records each command's CPU, clock, peak resident memory, private peak (read
 from `/proc/<pid>/smaps_rollup`, since the mapped files are shared) and major page faults
@@ -250,10 +250,10 @@ left empty for Kevin).
 ### What runs
 
 The pilot's job and pipeline, on the same machine type (c4a-highmem-64 Spot, 512 GB, 320 GB
-disk), in **one zone**, seeds 1,301,576 to 1,301,585 (1,301,586 to 1,301,590 held; `seeds.json`,
+disk), in **one zone**, seeds 1,301,831 to 1,301,840 (1,301,841 to 1,301,845 held; `seeds.json`,
 `s1b0-r0-search`):
 1. The sources and bindings, as the pilot's.
-2. The leaf tables at **16M deals** (seed 1,301,576), and the pfleaf at 20,000 (1,301,577).
+2. The leaf tables at **16M deals** (seed 1,301,831), and the pfleaf at 20,000 (1,301,832).
    Both are **kept**: their sha256s recorded and hard-linked into the job's folder as
    `r0s-kept-<file>`, so tools/cloud uploads them (119.2 GB) to the run's artifacts, for S1b's
    (b) launch on R0-P to reuse instead of building again (about $5 to $16 saved there). The
@@ -261,11 +261,11 @@ disk), in **one zone**, seeds 1,301,576 to 1,301,585 (1,301,586 to 1,301,590 hel
    them. On a new machine the job uses the copy tools/cloud puts back, its sha256 checked,
    instead of building again.
 3. The warm step, as the pilot's.
-4. The latency harness on S: **300 deals** (seed 1,301,585), one thread, guard 60 s, beside the
+4. The latency harness on S: **300 deals** (seed 1,301,840), one thread, guard 60 s, beside the
    shards (under load, said in the report). [P]: fewer deals only if the pilot's seconds a deal
    would make it outlast the shards; then the most that fit, reported as a trade-off (none to
    play: decision speed is reported, never a gate).
-5. The shards, at each training table on seed 1,301,578 + i, **N_T [P] hands** (Sizes), with
+5. The shards, at each training table on seed 1,301,833 + i, **N_T [P] hands** (Sizes), with
    `memory.shard_gb` [P]:
    - b, R+ against B0, in shards of 600, first;
    - t, S against R+, in shards of 120 (20 decks);
@@ -456,6 +456,38 @@ Each finding of `REVIEW.md`, and where it is answered.
 | M7 | Fixed: H_pf and S_pf minus S are pre-registered, reported only ("The statistic", 5; the reader) |
 | M8 | Fixed: the job refuses a build that isn't 40 hex digits (tested); the judged-draft test accepts p dropped, `memory` and `build` set; the storage goes on `MANAGER.md`'s spend line through the manager, with a proposed deletion date ("Cost") |
 
+## Amendment 1 (9 Dec 2026, before any launch): the seeds
+
+**What**: `s1b0-r0-search` moves from 1,301,566 to 1,301,590 to **1,301,821 to 1,301,845**, with
+the same split, each seed plus 255:
+
+| Use | Before | Now |
+| --- | --- | --- |
+| Pilot: leaf tables, pfleaf | 1,301,566, 1,301,567 | 1,301,821, 1,301,822 |
+| Pilot: the tables (mixed to fish247) | 1,301,568 to 1,301,574 | 1,301,823 to 1,301,829 |
+| Pilot: the latency harness | 1,301,575 | 1,301,830 |
+| Judged: leaf tables, pfleaf | 1,301,576, 1,301,577 | 1,301,831, 1,301,832 |
+| Judged: the tables | 1,301,578 to 1,301,584 | 1,301,833 to 1,301,839 |
+| Judged: the latency harness | 1,301,585 | 1,301,840 |
+| Held | 1,301,586 to 1,301,590 | 1,301,841 to 1,301,845 |
+
+**Why**: the old block clashed with two registrations made before it and already run, on their
+own branches: S_pf option B (1,301,566 to 1,301,581, `claude/s1b-pf-b-run`) and S_pf's
+trade-offs (1,301,582 to 1,301,595, PR #230). Both took their seeds from
+`roadmap-s1b0-comparisons` before this plan registered the same span on main. This run's had not
+been used (the pilot had not launched), so this run's move (Manager Fred, 9 Dec). The old span
+goes back to `roadmap-s1b0-comparisons` in `seeds.json`; the new one was free on main and on
+both branches (`tools/seeds.py check` and `scan`).
+
+**What it changes**: only the seed numbers in `seeds.json`, `pilot.json`, `judged.json`, this
+plan, the tests, and the S1b launch plan's reference to the judged leaf's seed
+(`../launch/PLAN.md`). No pinned source digest changes (`pilot.json`'s and `judged.json`'s
+`sources` cover the engine and the comparison's Python files, none touched), and the reader is
+unchanged (its sha256 above). The statistic, the reading, the sizes and every rule are as
+before. The dry runs (`dry_run/`) played their stand-in files on the old numbers: pipeline
+checks at $0, never results, so nothing they did is reused. `REVIEW.md`'s "Seeds" line is the
+review of the old block, kept as written.
+
 ## Files
 
 - `pilot.json`: the pilot's config (the job refuses another on a running run).
@@ -468,4 +500,4 @@ Each finding of `REVIEW.md`, and where it is answered.
 - `REVIEW.md`: the independent review (from its own branch).
 - `tools/s1b_r0s/job.py`, `tools/s1b_r0s/read.py`, `tools/s1b_r0s/tests/`: the job, the reader
   and their tests.
-- Seeds: `s1b0-r0-search`, 1,301,566 to 1,301,590 (`../../../seeds.json`).
+- Seeds: `s1b0-r0-search`, 1,301,821 to 1,301,845 (`../../../seeds.json`).

@@ -69,12 +69,12 @@ and nowhere fixed below.
 
 `make_config.agents()`. Every searcher plays on Mark 3 (`strategy-1024000000.bps`, 5,881,958,696
 bytes, sha256 `0b20bc0b...75817445`) with its k200 tables and Mark 3's leaf tables
-(`<Mark 3>.leaf`, 16M deals, seed 1,301,576, 16 lanes: r0_search's build, so C is bit for bit
+(`<Mark 3>.leaf`, 16M deals, seed 1,301,831, 16 lanes: r0_search's build, so C is bit for bit
 the searcher r0_search measures).
 
 | Name | Agent | Role |
 | --- | --- | --- |
-| C | S or S_pf: read never-all-in+near-all-in, two-player iterations 400/300/1000 (min 32), multiway average with 6976/33984/4096 (min 4096), `mcache=32`, `map=1`; S_pf adds `preflop=two` with `<Mark 3>.pfleaf` (20,000 deals, seed 1,301,577, 7 lanes) | the candidate |
+| C | S or S_pf: read never-all-in+near-all-in, two-player iterations 400/300/1000 (min 32), multiway average with 6976/33984/4096 (min 4096), `mcache=32`, `map=1`; S_pf adds `preflop=two` with `<Mark 3>.pfleaf` (20,000 deals, seed 1,301,832, 7 lanes) | the candidate |
 | CN, CM, CP | C without the read rules (N with near-all-in, together), without the multiway search, without the preflop search (S_pf only) | the leave-one-out's C-x |
 | R0 / R0L | Mark 3 with never-all-in (the anchor Kevin chose, 3 Dec) | exploiter anchor; C against R0 at every table |
 | R / RL / RT | R0-P: Mark 3 with never-all-in+near-all-in | beside the anchor; the bench's T |
