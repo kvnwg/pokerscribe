@@ -1,0 +1,27 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 45K of event 'task-clock:ppp'
+# Event count (approx.): 921408151287
+#
+# Overhead  Symbol
+# ........
+#
+    25.73%  [.] <subgame::game::Game>::terminal_values
+    17.23%  [.] subgame::cfr::regret_match::<f64>
+    10.12%  [.] <subgame::cfr::Update>::walk::<f64>
+     7.64%  [.] <subgame::game::Game>::meets
+     6.19%  [.] <search::flop::Solver>::terminal_values::{closure#4}
+     4.93%  [.] <subgame::cfr::Solver as subgame::exploit::Policy>::probs
+     4.48%  [.] <&<search::flop::Solver>::equity_sums::{closure#1} as core::ops::function::FnMut<(usize,)>>::call_mut
+     2.30%  [.] <blueprint::table_play::TableBlueprint<alloc::sync::Arc<blueprint::buckets::Buckets>>>::read
+     2.11%  [.] <nlhe::cards::Deal>::from_seed
+     1.51%  [.] <lbr6::player::Lbr6>::walk
+     1.26%  [.] __memset_avx512_unaligned_erms
+     1.04%  [.] <subgame::exploit::Walk<subgame::cfr::Solver>>::values
+     1.01%  [.] <nlhe::state::State>::apply
+#
+# (Cannot load tips.txt file, please install perf!)
+#

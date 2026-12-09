@@ -1,0 +1,6 @@
+{"name": "old-f40", "exit": 0, "wall": 413.44, "cpu": 555.82, "maxrss_mb": 1614}
+{"name": "new-f40", "exit": 0, "wall": 399.38, "cpu": 541.33, "maxrss_mb": 1682}
+{"name": "new-wt40", "exit": 0, "wall": 616.79, "cpu": 880.61, "maxrss_mb": 1300}
+{"name": "old-wt40", "exit": 0, "wall": 657.92, "cpu": 927.4, "maxrss_mb": 1240}
+the deal rows are the same
+done

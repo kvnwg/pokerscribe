@@ -1,0 +1,26 @@
+commit fd5b83f6217320cb89e846c5021b02d76aa37ed0 0 changed files 2026-12-09T00:15:30Z
+lab sha256 33513e35d9e67cd27234345a571a0eb406728a995bc524b387884e3276f7e144
+bench exit 0 00:31:50
+bench read 0
+stop 1: PASS: illegal actions (LBR6's and the B0 arena's reports), shards failed twice: figure {"failed": [], "illegal": {}}, bar "none"
+stop 2: PASS: fallbacks over the searcher's decisions (search6 counts, the latency harness): figure {"bench-fcpa6": 0.0, "bench-lat": 0.0, "bench-loo-m-e": 0.0, "bench-loo-n-e": 0.0, "bench-loo-p-e": 0.0, "bench-wt": 0.0}, bar 0.01
+stop 3: STOP: C against B0 at the training tables (pooled z < -2, or a table under -2.5 SE); a table where C trails R by more than 3 SE: figure {"c_vs_b0": {"bb100": -70.25841474404686, "se": 73.06047128950874, "z": -0.9616474340227223}, "tables_trailing_r": {}, "tables_under": {"fish247": {"bb100": -331.10035801206584, "se": 11.56630865460079}}}, bar {"pooled_z": -2.0, "table_z_b0": -2.5, "table_z_r": -3.0}
+stop 4: PASS: LBR6 shards on C that fit in memory at once (the bench's private peaks times the margin, the machine's memory less the mapped files and the spare); a shard's major page faults: figure {"fit": {"bench-fcpa6": 10, "bench-wt": 13}, "machine_gb": 16.868745216, "major_faults_over": {}}, bar {"fit_at_least": 4, "major_faults_at_most": 10000}
+verdict: STOP
+loo exit 0 00:54:53
+loo read 0
+gate-s exit 0 01:07:58
+gate-s read 0
+verdict: FAIL
+gate-e first start exit 75 with 12 done 01:12:39
+gate-e2 exit 0 01:22:28
+gate-se read 0
+verdict: FAIL
+gate exit 0 01:43:09
+gate read 0
+verdict: FAIL
+shards: the parts ran 103, the whole gate 103; missing none, extra none
+files compared by kind {"b0arena": 6, "compare": 60, "lbr6": 64, "table-match": 8}; timing keys left out ['clock_stopped', 'cpu_seconds', 'hands_per_second', 'hands_per_second_per_thread', 'hidden_seconds', 'local_seconds', 'preflop_solve_ms', 'seconds']
+differing: ['s1b-launch-g-f-c-000.json', 's1b-launch-g-f-c-001.json', 's1b-launch-g-f-r0-000.json', 's1b-launch-g-f-r-000.json', 's1b-launch-g-wt-c-000.json', 's1b-launch-g-wt-c-001.json', 's1b-launch-g-wt-r0-000.json', 's1b-launch-g-wt-r0-001.json', 's1b-launch-g-wt-r0-002.json', 's1b-launch-g-wt-r-000.json', 's1b-launch-g-wh-c-000.json', 's1b-launch-g-wh-c-001.json', 's1b-launch-g-wh-r0-000.json', 's1b-launch-g-wh-r0-001.json', 's1b-launch-g-wh-r0-002.json', 's1b-launch-g-wh-r-000.json', 's1b-launch-r-f-c-000.json', 's1b-launch-r-f-c-001.json', 's1b-launch-r-f-r0-000.json', 's1b-launch-r-f-r-000.json', 's1b-launch-r-wt-c-000.json', 's1b-launch-r-wt-c-001.json', 's1b-launch-r-wt-r0-000.json', 's1b-launch-r-wt-r0-001.json', 's1b-launch-r-wt-r0-002.json', 's1b-launch-r-wt-r-000.json', 's1b-launch-r-wh-c-000.json', 's1b-launch-r-wh-c-001.json', 's1b-launch-r-wh-r0-000.json', 's1b-launch-r-wh-r0-001.json', 's1b-launch-r-wh-r0-002.json', 's1b-launch-r-wh-r-000.json']
+readings (timing keys and the decision speed left out): the same
+all done 01:43:10
