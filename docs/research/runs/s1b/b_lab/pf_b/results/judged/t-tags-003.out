@@ -1,0 +1,4 @@
+tags      base   +90.0 (± 26.5)  other   +93.6 (± 28.5)  difference   +3.5 ± 12.9  luck-adjusted  -22.3 ± 17.0 (checked down only  -22.3 ± 17.0) bb/100  [14/600 hands differ, problems none]
+          the Rust strategy: asked 1507 times, 0 the engine could not replay; problems in its hands {'all in 100bb deep preflop with 86s': 1}
+          replayed 6 times from where they part: luck-adjusted   -0.5 ± 11.3 (raw   +7.3 ±  7.4)
+ALL       difference   +3.5 ± 12.9  luck-adjusted  -22.3 ± 17.0  replayed 6 times   -0.5 ± 11.3 bb/100 over 600 hands, duplicate (2563s)
