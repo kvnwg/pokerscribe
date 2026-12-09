@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-leaf-choice=both&pf-leaf=lab_t.bps.pfleaf16",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1301593",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "108000",
+  "--save",
+  "/root/pft/out/work/t-P1l-maniacs-18/result.json"
+ ],
+ "cpu_seconds": 44.485744,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P1l-maniacs-18.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P1l-maniacs-18.json": "66db8cc5391d7b8ca3739a13323455442f06ead4da412d24e2c027c444da3226",
+  "t-P1l-maniacs-18.out": "bcef473b0fd6b918f1cc4c6129a2ea92d98f3aee78194348452ab128778ec62e"
+ },
+ "finished": "2026-12-09T01:45:39Z",
+ "name": "t-P1l-maniacs-18",
+ "peak_rss_kb": 1242408,
+ "seconds": 12.861186742782593
+}

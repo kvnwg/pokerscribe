@@ -1,0 +1,4 @@
+tags      base   +35.3 (±  9.1)  other   +36.4 (±  9.2)  difference   +1.0 ±  1.0  luck-adjusted   +0.2 ±  0.5 (checked down only   +0.2 ±  0.5) bb/100  [8/6000 hands differ, problems {'all in 100bb deep preflop with AKo': 8, 'all in 100bb deep preflop with KQs': 2, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with A5s': 1, 'all in 100bb deep preflop with AQo': 2}]
+          the Rust strategy: asked 14971 times, 2 the engine could not replay (pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1: seat 5 raises after an all-in for less than a full raise); problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   -0.0 ±  0.1 (raw   +0.3 ±  0.3)
+ALL       difference   +1.0 ±  1.0  luck-adjusted   +0.2 ±  0.5  replayed 6 times   -0.0 ±  0.1 bb/100 over 6000 hands, duplicate (11s)

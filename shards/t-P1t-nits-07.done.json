@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-trigger=0.25",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "nits",
+  "--seed",
+  "1301590",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "42000",
+  "--save",
+  "/root/pft/out/work/t-P1t-nits-07/result.json"
+ ],
+ "cpu_seconds": 47.927096999999996,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P1t-nits-07.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P1t-nits-07.json": "d8eead0e40540fab597c44b19756d5607ef3c6f0e6e902a5c12daf8de115aa77",
+  "t-P1t-nits-07.out": "7d665f38043207fca37bbcad2afa6422e3ac8c82c7264860ed1a84063d98e07a"
+ },
+ "finished": "2026-12-09T01:18:17Z",
+ "name": "t-P1t-nits-07",
+ "peak_rss_kb": 985764,
+ "seconds": 12.657474994659424
+}
