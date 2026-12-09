@@ -7,7 +7,7 @@ plays, with the same results.
 The first form compares every shard the parts ran with the whole gate's shard of the same
 name: each result file (deal rows, arena rows, reports) the same once the launch's folder is
 named alike and the timing fields are left out (TIMING: wall and CPU seconds, milliseconds,
-rates a second, memory). The decision speed's shards are left out whole: they measure time.
+LBR6's milliseconds by opponents among them, rates a second, memory). The decision speed's shards are left out whole: they measure time.
 The second form compares two readings the same way (their ``parts`` aside). Prints what it
 compared and exits 1 on any difference.
 """
@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-TIMING = re.compile(r"(^ms$|_ms$|seconds|^cpu|per_second|^clock_|^rss_|^cpus_|"
+TIMING = re.compile(r"(^ms$|_ms$|_ms_|seconds|^cpu|per_second|^clock_|^rss_|^cpus_|"
                     r"^deadline_violations$|^fallback_rate$)")
 PREFIX = "s1b-launch-"
 

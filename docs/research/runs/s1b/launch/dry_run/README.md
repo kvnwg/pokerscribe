@@ -19,7 +19,7 @@ component: N, M and P). The script is `run.sh` here, the log `run.log`.
 
 **The run at the launch commit** (9febcadb, a clean checkout, 8 Dec, 20:27 to 21:31 UTC; the
 log is `run.log` here). The commits after it change only `read.py`'s printed stop lines, their
-test, and documents; the readings below were done again at the PR's head (section 4).
+test, and documents; the readings below were done again at the PR's head (item 4).
 1. **Bench** (89 shards, every kind, 20:28 to 20:54): exit 0, complete, no shard failed. The
    leaf job built the leaf (20,000 deals, 504 s wall, 1,125 CPU s, 0.86 GB peak) and the pfleaf
    (20,000 flop deals, 162 s, 324 CPU s, 1.43 GB), each recorded with both digests (section 3's
@@ -95,6 +95,79 @@ which the tables sha256 leaves out (`job.leaf_digests`). Every build of this lea
 earlier attempts' included, has had its own file sha256 and the same tables sha256. So a kept copy from r0_search
 holds the tables this job would build, and the job checks a kept copy by its whole-file sha256
 (the file as r0_search kept it) and a build by its tables sha256.
+
+## 4. The gate in two launches, its exploiters read by the rule (9 Dec 2026)
+
+`PLAN.md`, rows q, j, r and s. `run.sh` here, with the same lab file and k10, at a clean local
+merge of the q, j, r and s branch (9920d7db, the same tree as the PR's head) with PR #228
+(fd92aa1f), not pushed: commit fd5b83f6. The log is `run-q.log` (the two lines before the
+restart below: `run-q-first.log`).
+
+- **A restart.** The container restarted during the bench, once one shard was done (00:06 to
+  00:14 UTC). `run.sh` was started again on the same folder at 00:15. The job kept the leaf and
+  the pfleaf it had built (`"state": "kept"`, with their sha256s) and the shard already done,
+  and ran the other 88.
+1. **Bench** (89 shards, to 00:31): exit 0, complete. The reading is the 8 Dec one's: stops 1,
+   2 and 4 PASS, stop 3 STOP on fish247 (-331 ± 11.6 bb/100; pooled -70.3 ± 73.1). The
+   exploiters' figures it gives the gate (the sds of a deal's result in bb/100, from 12 deals):
+
+   | Exploiter | sd on C | sd on R0 | sd paired | ρ | CPU s a deal, C | CPU s a deal, R0 |
+   | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+   | fcpa6 | 528.2 | 275.9 | 494.5 | 0.38 | 22.11 | 0.97 |
+   | wide-T (wide-H the same) | 510.7 | 1,215.9 | 1,290.8 | 0.06 | 33.33 | 0.86 |
+2. **Leave-one-out** (100 shards, to 00:54): exit 0, read exit 0.
+3. **The rule.** C1's, C2's and the whole gate's configs were each made with `--exploiters
+   cheapest --sd-from` the bench's reading. Each records the rule and the same costs of the
+   exploiter condition (both runs) at those sds and rates: unpaired 2,312.6 CPU hours, j
+   2,758.9, r 1,302.4, **s 1,134.0**, so s. (Sds from 12 deals and lab_n's rates at k10: the
+   hours say nothing about the real gate's cost. j costs more than the registered sizes here
+   because the paired sd for wide-T came out at 1,290.8, against 783 in the planning figures.)
+   The plan:
+   - fcpa6: β 1 and C and R0 on the same 12 deals. R0's extra deals wouldn't pay at ρ 0.38
+     and R0's low cost a deal, so s is j (sized 34,436 deals on each side).
+   - wide-T and wide-H: β 0.0247, C on 12 deals and R0 on 18 (sized 12,722 and 176,419). At
+     `--tiny`, R0 plays one shard more than C where its sizing says more.
+4. **C1** (71 shards: the strength readings and the reported rows, to 01:07): exit 0, complete.
+   Read alone: `verdict: FAIL`, as at 12 hands it must be. A real C2 is launched only on NEXT.
+   This one ran anyway, to check it.
+5. **C2** (32 shards, the exploiters): stopped by SIGTERM once 12 shards were done. It exited
+   75 at 01:12, with 16 started, 12 done and 4 interrupted. The second start ran the other 20,
+   none twice, and exited 0 at 01:22.
+6. **C1 with C2, read as one gate**: exit 0, `verdict: FAIL`, parts strength and exploiters.
+   The strength readings are the 8 Dec ones on the same deals: z -1.05, 1.60 and -1.54 (arena,
+   equilibrium board, held-out tables) in the run, 1.02, -0.53 and -1.10 in the repeat. Every
+   exploiter row is read under s (`"reading": "control"`), its estimate beside the unpaired
+   and paired figures and A6's:
+
+   | Row | Δe | SE | C deals | R0 deals | a | b | Te | Passes |
+   | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+   | run, fcpa6 | -138.8 | 179.0 | 12 | 12 | 1 | 0 | 10 | no |
+   | run, wide-T | -233.4 | 157.2 | 12 | 18 | 0.675 | 0.325 | 20 | no |
+   | run, wide-H | -200.8 | 374.7 | 12 | 18 | 0.675 | 0.325 | 20 | no |
+   | repeat, fcpa6 | -54.8 | 51.8 | 12 | 12 | 1 | 0 | 10 | no |
+   | repeat, wide-T | 88.0 | 172.9 | 12 | 18 | 0.675 | 0.325 | 20 | no |
+   | repeat, wide-H | -416.3 | 245.9 | 12 | 18 | 0.675 | 0.325 | 20 | no |
+
+   On fcpa6, β 1 makes a 1 and b 0: the paired reading. On the run's wide-T row the unpaired
+   SE was 201.1 and the paired 159.7. No row passes: at 12 deals every Δe + 1.96 SE is above
+   its Te.
+7. **The whole gate in one launch** (`--part all`, 103 shards, to 01:43): exit 0, complete,
+   `verdict: FAIL`. `same_results.py`: the parts ran the whole gate's 103 shards, none missing
+   and none extra. The 138 result files (60 comparisons, 64 LBR6, 8 table matches, 6 B0 arena)
+   are the same once the timings are left out, and so are the two readings, once the decision
+   speed is left out as well.
+
+**A fix to the check.** As first run (the log), the comparison listed the 32 exploiter shards'
+LBR6 reports as differing. Their deal rows (`.csv`) were the same byte for byte. The reports
+differed only in `stats.local_ms_by_opponents`, LBR6's milliseconds of local best response by
+the number of opponents: a timing field the pattern missed (`_ms$` doesn't match `_ms_` inside
+a key). `same_results.py` now leaves it out with the other timings. Run again on the same
+folders, both forms exit 0: "differing: none" and "readings ...: the same".
+
+None of these figures measures C either. What the run shows is that the rule picks a reading
+from the bench's figures and records it, that both parts and the whole gate play the plan it
+gives, that C2 restarts, and that read.py reads s on the real engine's deal rows, with the same
+result whether the gate runs as two launches or one.
 
 ## What these don't cover
 

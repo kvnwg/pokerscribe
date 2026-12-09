@@ -9064,8 +9064,18 @@ r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNC
     at β 0.5 and 0.2 and for r at ρ 0.5 and -0.5; and end to end on the stand-in tools, the
     bench, then the gate read under r and under s, whose Δe and SE are the estimate's from the
     stand-in's own deal values.
-- **The dry run** on the real engine, the reading chosen by the rule: in `dry_run/README.md`,
-  section 4 (run after this entry was written, at a local merge of this branch with #228).
+- **The dry run** on the real engine, the reading chosen by the rule (9 Dec, `dry_run/README.md`
+  section 4, at a local merge of this branch with #228; lab_n and k10, 12 hands or deals a
+  condition, so none of it measures C):
+  - The rule chose s at the bench's sds and rates (exploiter CPU hours: unpaired 2,312.6, j
+    2,758.9, r 1,302.4, s 1,134.0). On fcpa6 s is j (β 1). On wide-T and wide-H, β is 0.025,
+    with R0 on 18 deals to C's 12.
+  - C1 read alone: FAIL. C2 was stopped by SIGTERM and started again, and ran its 32 shards
+    once. C1 with C2 read as one gate: FAIL, every exploiter row read under s.
+  - The whole gate in one launch played the same 103 shards, with the same results and the
+    same reading. That held once a timing field of LBR6's reports (`local_ms_by_opponents`)
+    was left out of `same_results.py`'s comparison like the other timings; the deal rows
+    were the same byte for byte.
 - **u, built, in PR #228** (`engine/crates/subgame/src/cfr.rs`). A node's regrets and
   prediction change only in its own player's update, so the strategy regret matching gave at
   the node in the other player's update is still current in the node's own. The solver now
