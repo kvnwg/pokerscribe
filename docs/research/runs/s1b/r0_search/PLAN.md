@@ -243,9 +243,10 @@ Written in full before the pilot so the independent review could run beside it (
 **[P]** marks a value the pilot sets by the rule given here, before the launch. Nothing else
 changes after the review; if filling a [P] would change anything else, the review sees it again.
 
-Config `judged.json` (a draft: `tables_run.hands` holds 10,200 and `memory.shard_gb` 10 GB for
-the searching kinds until [P] sets them), settings `cloud-s1b-r0s-judged.env.example` (the cap
-left empty for Kevin).
+Config `judged.json` (the [P] values filled from the pilot on 9 Dec 2026, "The pilot's read"
+below; before that a draft with 10,200 hands and 10 GB), with `judged-build.json` for route B's
+build run; settings `cloud-s1b-r0s-judged-build.env.example` and
+`cloud-s1b-r0s-judged.env.example` (the caps left empty for Kevin).
 
 ### What runs
 
@@ -393,6 +394,152 @@ to finish.
     size and seconds; a failed or repeated upload is a stop; the warm step's line; the memory
     line and the major faults.
 
+## The pilot's read (9 Dec 2026)
+
+The pilot ran on 9 Dec 2026 (launch commit `0cd5baa8`, run `s1b-r0s-pilot`): 155 of 155 shards,
+no retry, no restart, about $1.87 of its $4.80 cap, the machine deleted after
+(`pilot_results/report.md`). The reader read it once (`python3 -m tools.s1b_r0s.read --config
+pilot.json --results pilot_results/results --pilot --judged judged.json --price 2.3423
+--boot-hours 0.077`, output `pilot_results/read.json`, reader sha256 unchanged). As planned, its
+G, H and P are not a result: they are never quoted, pooled or read as one. Only the spreads,
+rates and stops below are used.
+
+### The stops: none tripped
+
+| Stop (Sizes) | The pilot |
+| --- | --- |
+| An illegal action | None. compare.py's problem notes are only its preflop all-in notes at 100bb (for example "all in 100bb deep preflop with AKo"), as many for R+ as for S; 0 hands handed over, 0 unreplayable |
+| A fallback share over 1% | 0 of 27 decisions in the speed run (the shards don't count the searcher's fallbacks; the lab used the speed run too) |
+| A table where S loses to R+ by more than 3 SE | None |
+| A shard that failed twice | None (none failed once) |
+| A private peak leaving under 32 searching slots | 3.71 GB at most (t at the stations), so 5 GB reserved and 64 slots |
+| An S or S_pf shard with over 5,000 major faults | 8 at most |
+| A central projection over $20 for S alone | $8.91 |
+
+### What the pilot measured
+
+- **The leaf tables** at 250,000 deals: 939.2 s on 64 cores, 14,594.7 CPU-seconds, 117,757,797,624
+  bytes, 8.4 GB private at the peak. Most of the wall time (711 s) was writing the 117.8 GB file,
+  which doesn't grow with the deals.
+- **The pfleaf**: 24.0 s, 1,360,316,604 bytes. **The warm step**: 8.0 s for 125.0 GB (already in
+  the page cache). **The bindings**: 37.1 s. **Boot to the job's start**: 0.077 hours (machine
+  created 04:55:50 UTC, the leaf running about 05:01).
+- **Core-seconds a hand**, from `by_comparison_table`:
+
+  | Arm | fish247 | stations | nits | tags | mixed | lags | maniacs | All |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | b, R+ against B0 | 0.22 | 0.23 | 0.09 | 0.11 | 0.16 | 0.12 | 0.13 | 0.15 |
+  | t, S against R+ | 3.93 | 3.23 | 3.64 | 2.31 | 1.92 | 1.87 | 0.90 | 2.54 |
+  | p, S_pf against R+ | 4.21 | 3.33 | 3.49 | 2.54 | 2.48 | 2.06 | 0.98 | 2.73 |
+
+  S's 2.54 is at the bottom of the 2.4 to 7.2 estimated before the pilot.
+- **Memory**: the machine's least available memory was 470 GB; the largest private peak 3.71 GB
+  (an S shard at the stations), the speed run's 1.17 GB.
+- **The decision speed** (12 deals, 27 decisions, beside the shards; reported, never a gate):
+  median 346 ms, p95 6.3 s, p99 and worst 6.4 s, 0 deadline violations against the 60 s guard, 0
+  fallbacks. 3.53 seconds a deal.
+- **The spreads** (per deck, at the seven tables): H 16.66, G 12.22. They set N_T.
+
+### The [P] values
+
+- **N_T = 7,800 hands a table** (the rule: projected SE_H 2.91, the smallest multiple of 600 with
+  SE_H at most 3.0; at 12,000, SE_H 2.35 and SE_G 1.72). The lab's spreads had put it at 10,200.
+- **memory.shard_gb = 5 GB** for t, p and the speed run (1.25 x 3.71 GB, rounded up to half a
+  GB), so all 64 slots search.
+- **The speed run: 300 deals** (about 0.3 hours on one slot, inside the shards).
+- **Route B**: it saves $3.11 against A (in both arm sets), over the $2 line, so the leaf is built
+  on a c4a-highcpu-64 (`judged-build.json`, `cloud-s1b-r0s-judged-build.env.example`) and the
+  play run reuses it (`judged.json`, `cloud-s1b-r0s-judged.env.example`). The play run keeps
+  only `s1b-r0s-*` as its artifacts; the kept tables stay the build run's.
+- **build and sources**: the commit the sources are taken from once the engine changes queued
+  for after the pilot (#228 and #230) are on main. Both leave S's and S_pf's play bit for bit
+  as it was (#228's reuse of the solver's matched strategy is checked against 36 golden
+  fingerprints and byte-identical deal rows; #230's new `pf-*` options default to the current
+  behaviour). #228 lowers the solver's CPU by 2.6 to 5% for about 4% more peak memory (3.9 GB
+  against the 5 GB reserved), so the projection below, from the pilot's engine, is slightly high.
+
+### The judged run's projection
+
+At 7,800 hands, $2.3423 an hour for the play run and $1.537 for the build run (5 Dec's and 27
+Nov's prices; today's go in at the launch), in hours:
+
+| Part | Run | Hours |
+| --- | --- | --- |
+| Boot (the pilot's) | build | 0.08 |
+| The leaf tables at 16M deals, with their sha256 (an upper bound, Sizes) | build | 4.29 |
+| The pfleaf | build | 0.01 |
+| Boot and bindings | play | 0.09 |
+| The kept tables back from the bucket and their sha256 (119 GB at 0.5 and 1 GB/s) | play | 0.10 |
+| The warm step | play | 0.00 |
+| R+ against B0 | play | 0.04 |
+| S against R+ | play | 0.71 |
+| S_pf against R+ (if in) | play | 0.76 |
+
+The leaf's figure scales the pilot's CPU, each part's fixed work included, by 64; scaling only
+the deals' share would give about 5% less. Not in the reader's figure: the build run's upload of
+the kept tables (119 GB, a few minutes, about $0.10, inside its cap's margin).
+
+| Kevin's choice | Build run | Play run | Central | Cap (1.25 x central, rounded up) | Build run's cap + play run's |
+| --- | --- | --- | --- | --- | --- |
+| **S alone, 7,800 hands** | $6.71 (4.37 h) | $2.20 (0.94 h) | **$8.91** | **$12** | $8.40 + $3.60 |
+| **S and S_pf, 7,800 hands** | $6.71 | $3.98 (1.70 h) | **$10.69** | **$14** | $8.40 + $5.60 |
+| S alone, 12,000 hands | $6.71 | $3.15 (1.34 h) | $9.86 | $13 | $8.40 + $4.60 |
+| S and S_pf, 12,000 hands | $6.71 | $5.89 (2.51 h) | $12.60 | $16 | $8.40 + $7.60 |
+
+Route A (one machine) would cost $12.02 and $13.80 at 7,800 hands. The split: the build run's
+cap is 1.25 times its own central ($8.40), and the play run gets the rest of the judged cap,
+which is at least 1.25 times its own central in every row. Each run stops 15 minutes of running
+before its cap (`BUDGET_MARGIN_MINUTES`), so the build run has about 5.2 hours for its 4.4 (an
+upper bound), and the play run 1.3 hours for 0.9 (S alone) or 2.1 for 1.7 (with S_pf). Storage of
+the kept tables, about $2.40 a month, is outside the caps (Cost).
+
+### The outcome odds, for Kevin with the cap
+
+From the pilot's spread of H, at the two sizes, if the true transfer factor f is 0.5 (H about
+-11.6) or 1.0 (H about -4.9):
+
+| Hands a table (SE_H) | True f | Closes the gap | Can't tell | Falls short |
+| --- | --- | --- | --- | --- |
+| 7,800 (2.91) | 0.5 | 0% | 1% | 99% |
+| 7,800 (2.91) | 1.0 | 1% | 40% | 59% |
+| 12,000 (2.35) | 0.5 | 0% | 0% | 100% |
+| 12,000 (2.35) | 1.0 | 0.3% | 22% | 77% |
+
+Neither f closes the 19.8 gap: H reaches the 1.5 line only if f is well above 1. So the run most
+likely says "falls short"; if the transfer is good (f near 1), "can't tell" stays likely at
+7,800 hands, and 12,000 hands (about $0.95 more for S alone, $1.91 with S_pf) turns about half of
+that into "falls short". The rule's size is 7,800; 12,000 is Kevin's to buy.
+
+### For Kevin to accept with the cap
+
+- The cap: **S alone, $12** (central $8.91), or **S and S_pf, $14** (central $10.69), each split
+  as above; or the 12,000-hand rows. With S alone, `judged.json` drops comparison p and agent
+  S_pf before the launch and nothing else changes (trade-off g).
+- The odds above.
+- Trade-offs a to d (Safeguards), whose costs to play are unknown: S's iteration counts kept as
+  calibrated on the lab file (a), the leaf tables at 16M deals (b), the pfleaf at 20,000 flop
+  deals (c), S_pf's preflop search with its heads-up defaults (d). #230 measured c and d on
+  lab_t at $0 (p3 for c, p1 and p5 for d; `../b_lab/pf/tradeoffs/results/README.md`). By its
+  reading p5 is under the 2 bb/100 line, p3 has no measured cost but misses the line on
+  resolution, and p1 is not under it. Nothing was adopted and the defaults stay, so c and d go
+  to Kevin as stated.
+- Keeping the two kept tables in the bucket (about $2.40 a month), deleted 30 days after the
+  judged run's report unless S1b's (b) launch on R0-P is approved by then to reuse them (Cost).
+
+### Before the launch, where each item stands
+
+- The pilot read, no stop tripped, its report to the manager: **done** (this section).
+- The [P] values: **done**; `judged.json`'s `build` and sources: **taken after #228 and #230
+  merge**, from main (the job refuses other sources; `test_the_judged_config_is_the_plan`
+  checks them against the checkout).
+- The reader's sha256 at the launch commit: `2529c528...` (unchanged).
+- The review's findings: **answered** (below).
+- Kevin's cap, the odds, trade-offs a to d and the bucket's storage: **with Kevin**.
+- The judged run's launch brief: **`LAUNCH_JUDGED.md`** (route B: the build run, its kept tables
+  listed at their sizes, then the play run; one zone each; `r0s-kept-*` never downloaded; on the
+  watch list the kept tables' upload line, the warm step, the memory and the major faults, and a
+  stop if the play run builds instead of linking).
+
 ## Safeguards (CLAUDE.md, 1 Dec 2026)
 
 **1. Trade-offs.** No agent is trained, adopted or certified here, but rows a to d are adopted
@@ -491,11 +638,14 @@ review of the old block, kept as written.
 ## Files
 
 - `pilot.json`: the pilot's config (the job refuses another on a running run).
-- `judged.json`: the judged run's config, a draft until the [P] values are filled.
+- `judged.json`: the judged run's config (route B's play run), its [P] values filled from the
+  pilot; `judged-build.json`: route B's build run (`judged.json` without play).
 - `cloud-s1b-r0s.env.example`: the pilot's tools/cloud settings;
-  `cloud-s1b-r0s-judged.env.example`: the judged run's (route A, one zone; the cap empty for
-  Kevin).
-- `LAUNCH.md`: the pilot's commands for Kevin's Mac.
+  `cloud-s1b-r0s-judged-build.env.example` and `cloud-s1b-r0s-judged.env.example`: the judged
+  run's two runs (route B, one zone each; the caps empty for Kevin).
+- `LAUNCH.md`: the pilot's commands for Kevin's Mac; `LAUNCH_JUDGED.md`: the judged run's.
+- `pilot_results/`: the pilot's report, its 630 downloaded files and the reader's output
+  (`read.json`); `pilot_results/README.md`.
 - `dry_run/README.md`: the dry run.
 - `REVIEW.md`: the independent review (from its own branch).
 - `tools/s1b_r0s/job.py`, `tools/s1b_r0s/read.py`, `tools/s1b_r0s/tests/`: the job, the reader

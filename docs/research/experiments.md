@@ -9116,6 +9116,40 @@ r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNC
 
 $0. Nothing was promoted, tuned or paid for.
 
+## S1b.0: (b) at full scale, the pilot run and read; the judged run costed (9 Dec 2026)
+
+The pilot of `runs/s1b/r0_search/PLAN.md` ran on 9 Dec 2026 under Kevin's small-run rule
+(launch commit `0cd5baa8`, c4a-highmem-64 Spot, cap $4.80): 155 of 155 shards, no retry, no
+restart, about **$1.87**, 0.8 hours of machine; the machine and disk deleted, the bucket kept
+(`runs/s1b/r0_search/pilot_results/`, report, 630 files, their sha256s). Read once by the frozen
+reader (`read.json`); as pre-registered, its G, H and P are not a result and are not quoted.
+
+- **Stops**: none tripped. No illegal action; 0 fallbacks in the speed run's 27 decisions; no
+  table where S loses to R+ by 3 SE; no failed shard; a private peak of 3.71 GB at most; 8 major
+  faults at most; the central projection for S alone $8.91, under the $20 stop.
+- **Rates**: the leaf tables at 250,000 deals in 939 s (14,595 CPU-seconds on 64 cores, 8.4 GB);
+  core-seconds a hand 0.15 for R+ against B0, 2.54 for S against R+, 2.73 for S_pf (S at the
+  bottom of the 2.4 to 7.2 estimated). Decision speed (12 deals, reported): median 346 ms, p95
+  6.3 s, worst 6.4 s, no deadline violation.
+- **[P] values**: N_T **7,800** hands a table (per-deck sd of H 16.66, projected SE_H 2.91;
+  10,200 had been estimated from the lab's spreads); 5 GB reserved a searching shard, so 64
+  slots; the speed run at 300 deals; **route B** (the leaf built on a c4a-highcpu-64, then the
+  play run on c4a-highmem-64 reusing it; $3.11 cheaper than one machine). `judged.json`,
+  `judged-build.json`, their two settings examples and `LAUNCH_JUDGED.md`.
+- **Projected cost and caps** (1.25 x central, rounded up; the build run $8.40 of each): S alone
+  central **$8.91**, cap **$12**; S and S_pf central **$10.69**, cap **$14**; at 12,000 hands
+  $9.86 and $12.60, caps $13 and $16.
+- **Outcome odds** at 7,800 hands: f = 0.5 falls short 99%; f = 1.0 closes the gap 1%, can't tell
+  40%, falls short 59%. At 12,000: f = 1.0 gives 0.3%, 22% and 77%.
+- The judged run's engine includes #228 and #230 (S's and S_pf's play unchanged bit for bit, the
+  solver's CPU 2.6 to 5% lower); `judged.json`'s sources are taken after they merge. The tests
+  now check `pilot.json` against the pilot's own sources record and `judged.json` against the
+  checkout, and a route B stand-in test plays the build run, then the play run from only what its
+  reuse brings.
+
+The judged run waits for Kevin's cap (with the odds, trade-offs a to d and the kept tables'
+storage, about $2.40 a month). Nothing promoted or tuned.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

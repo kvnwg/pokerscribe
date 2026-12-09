@@ -1,0 +1,44 @@
+{
+ "attempt": 1,
+ "command": [
+  "/opt/pscloud/venv/bin/python",
+  "/opt/pscloud/bundle/python/tools/compare.py",
+  "search6:strategy-1024000000.bps?tables=/opt/pscloud/bundle/files/k200&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=strategy-1024000000.bps.leaf&map=1&preflop=two",
+  "120",
+  "--base",
+  "blueprint:strategy-1024000000.bps?tables=/opt/pscloud/bundle/files/k200&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "nits",
+  "--seed",
+  "1301825",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "600",
+  "--save",
+  "/var/lib/pscloud/checkpoints/r0s-work/work/p-nits-05/result.json"
+ ],
+ "cpu_seconds": 275.179091,
+ "ended_at": 1796794252.2112584,
+ "env": {
+  "MALLOC_ARENA_MAX": "2",
+  "RAYON_NUM_THREADS": "1"
+ },
+ "exit": 0,
+ "files": {
+  "s1b-r0s-p-nits-05.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "s1b-r0s-p-nits-05.json": "0c312acd699eb4aa667d0900ca57ccbf858635e932e54fdd2a3bd2fe8c20d35e",
+  "s1b-r0s-p-nits-05.out": "95b68d2e7aab43ac0f69eef9a3af1bb4192f16d1bcd7ea7277fe3c1f8e763c53"
+ },
+ "memory": {
+  "least_available": 470165438464,
+  "major_faults": 0,
+  "private": 1275310080,
+  "pss": 1285959680,
+  "rss": 1430339584
+ },
+ "peak_bytes": 1516498944,
+ "seconds": 275.78519587400024,
+ "shard": "p-nits-05",
+ "started_at": 1796793976.426075
+}

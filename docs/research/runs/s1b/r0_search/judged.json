@@ -1,7 +1,7 @@
 {
  "format": "s1b-r0s/1",
  "phase": "judged",
- "about": "(b) at full scale, the judged run (docs/research/runs/s1b/r0_search/PLAN.md, \"The judged run\"). DRAFT: the [P] values are placeholders until the pilot is read (tools/s1b_r0s/read.py --pilot), by PLAN.md's rules: tables_run.hands (N_T for an SE of H at most 3.0, here 10,200, the rule at the lab's spreads with no correlation), memory.shard_gb for t, p and speed (1.25 times the pilot's largest searching private peak, here 10), whether comparison p (S_pf) stays (Kevin's choice between the two caps), speed.deals (fewer only if the speed run would outlast the shards), and build (the launch commit; here the plan's base). Everything else is final. Read by tools/s1b_r0s/job.py; never changed once launched.",
+ "about": "(b) at full scale, the judged run (docs/research/runs/s1b/r0_search/PLAN.md, \"The judged run\" and \"The pilot's read\"): route B's play run, on a c4a-highmem-64, with the leaf tables and the pfleaf reused from the build run (judged-build.json) and linked, their sha256 checked (keep stays true: it is what links them). The [P] values, set from the pilot by tools/s1b_r0s/read.py --pilot (pilot_results/read.json): tables_run.hands 7,800 (N_T: projected SE of H 2.91), memory.shard_gb 5 GB for t, p and the speed run (1.25 times the pilot's largest searching private peak, 3.71 GB, rounded up to half a GB: 64 searching slots), speed.deals 300 (about 0.3 hours, inside the shards). This is the S and S_pf form; with Kevin's S-alone cap, comparison p and agent S_pf come out and nothing else changes. build and sources are the launch commit's. Read by tools/s1b_r0s/job.py; never changed once launched.",
  "build": "af878571dc805e8b3750a9a2e72320d02924d0d9",
  "sources": {
   "engine": {
@@ -153,7 +153,7 @@
    "maniacs": 1301838,
    "fish247": 1301839
   },
-  "hands": 10200,
+  "hands": 7800,
   "order": [
    "fish247",
    "stations",
@@ -199,9 +199,9 @@
   "sample_seconds": 10,
   "shard_gb": {
    "b": 2,
-   "t": 10,
-   "p": 10,
-   "speed": 10
+   "t": 5.0,
+   "p": 5.0,
+   "speed": 5.0
   }
  },
  "shard_env": {

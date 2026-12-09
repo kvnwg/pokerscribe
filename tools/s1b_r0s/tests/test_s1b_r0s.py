@@ -69,25 +69,36 @@ def test_the_pilot_config_is_the_plan():
     seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
         + list(tr["seeds"].values())
     assert all(lo <= x <= hi for x in seeds) and len(set(seeds)) == len(seeds)
-    # The sources are this checkout's (a change to the engine or the comparison's Python
-    # files needs a new config: LAUNCH.md, step 1).
-    assert cfg["sources"]["python"] == J.python_sources()
-    assert cfg["sources"]["engine"]["digest"] == J.tree_digest(os.path.join(ROOT, "engine"))[
-        "digest"]
+    # The pilot ran (launch commit 0cd5baa8, pilot_results/): its config is now a record. Its
+    # sources are the ones the machine checked and recorded (s1b-r0s-sources.json), not this
+    # checkout's, which later engine changes move on.
+    with open(os.path.join(os.path.dirname(PILOT), "pilot_results", "results",
+                           J.PREFIX + "sources.json")) as fh:
+        ran = json.load(fh)
+    assert ran["bad"] == [] and ran["python"] == cfg["sources"]["python"]
+    assert ran["engine"] == {k: cfg["sources"]["engine"][k] for k in ("digest", "files")}
+    assert ran["mark3"]["sha256"] == cfg["mark3"]["sha256"]
 
 
-def test_the_judged_draft_is_the_plan():
+def judged(name="judged.json"):
+    return load(os.path.join(os.path.dirname(PILOT), name))
+
+
+def test_the_judged_config_is_the_plan():
     """judged.json is the pilot's config with PLAN.md's judged values: only the listed keys
-    differ, the seeds are the judged ones, both builds are kept."""
+    differ, the seeds are the judged ones, both builds are kept, the [P] values are the pilot's
+    read (pilot_results/read.json), and the sources are this checkout's (the job refuses
+    others: a change to the engine or the comparison's Python files before the launch needs
+    them taken again, LAUNCH_JUDGED.md)."""
     pilot = load()
-    cfg = load(os.path.join(os.path.dirname(PILOT), "judged.json"))
+    cfg = judged()
     J.check_config(cfg)
     assert cfg["phase"] == "judged"
     differ = {k for k in set(pilot) | set(cfg) if pilot.get(k) != cfg.get(k)}
     # The [P] values may also drop p (and S_pf) and set memory.shard_gb.
     assert {"phase", "about", "leaf", "pfleaf", "tables_run", "speed"} <= differ \
-        <= {"phase", "about", "build", "leaf", "pfleaf", "tables_run", "speed", "memory",
-            "comparisons", "agents"}
+        <= {"phase", "about", "build", "sources", "leaf", "pfleaf", "tables_run", "speed",
+            "memory", "comparisons", "agents"}
     assert [c["name"] for c in cfg["comparisons"]] in (["b", "t", "p"], ["b", "t"])
     assert cfg["comparisons"][:2] == pilot["comparisons"][:2]
     assert {k: v for k, v in cfg["agents"].items() if k != "S_pf"} \
@@ -107,6 +118,30 @@ def test_the_judged_draft_is_the_plan():
     seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
         + list(tr["seeds"].values())
     assert sorted(seeds) == list(range(1301831, 1301841)) and lo <= min(seeds) and max(seeds) < hi - 4
+    # The [P] values, as the reader set them from the pilot.
+    with open(os.path.join(os.path.dirname(PILOT), "pilot_results", "read.json")) as fh:
+        got = json.load(fh)["pilot"]
+    assert tr["hands"] == got["N_T"] == 7800
+    sg = cfg["memory"]["shard_gb"]
+    assert sg["b"] == 2 and all(sg[k] == got["shard_gb"] == 5.0 for k in sg if k != "b")
+    assert set(sg) == {c["name"] for c in cfg["comparisons"]} | {"speed"}
+    assert got["S alone"]["speed_deals"] == cfg["speed"]["deals"]
+    assert cfg["leaf"]["keep"] and cfg["pfleaf"]["keep"]    # route B links the build run's
+    assert cfg["sources"]["python"] == J.python_sources()
+    assert cfg["sources"]["engine"]["digest"] == J.tree_digest(os.path.join(ROOT, "engine"))[
+        "digest"]
+
+
+def test_the_build_run_is_the_judged_config_without_play():
+    """Route B's build run (judged-build.json) is judged.json without the comparisons, the speed
+    run and their memory: the same builds, seeds, sources and commit, nothing played."""
+    cfg, build = judged(), judged("judged-build.json")
+    J.check_config(build)
+    assert J.shard_names(build) == []
+    same = {k: v for k, v in cfg.items() if k not in ("about", "comparisons", "speed", "memory")}
+    assert {k: v for k, v in build.items() if k not in ("about", "comparisons", "memory")} == same
+    assert build["comparisons"] == [] and "speed" not in build
+    assert build["memory"] == dict(cfg["memory"], shard_gb={})
 
 
 @pytest.mark.parametrize("change", [
@@ -393,6 +428,50 @@ def test_a_reused_record_of_another_build_is_refused(setup):
     setup.cfg["leaf"]["seed"] += 1
     r = setup.run()
     assert r.returncode == 2 and "another build" in r.stderr
+
+
+def test_route_b_the_play_run_links_the_build_runs_tables(setup):
+    """Route B (PLAN.md): the build run (judged-build.json's shape: no comparisons, no speed
+    run, both builds kept) builds the leaf and the pfleaf and plays nothing; the play run, on a
+    new machine with only what its REUSE_ARTIFACTS put in D (Mark 3, the two kept tables and
+    their records), links them, their sha256 checked, builds nothing and plays every shard."""
+    f = setup.cfg["mark3"]["file"]
+    setup.cfg["leaf"]["keep"] = setup.cfg["pfleaf"]["keep"] = True
+    build = copy.deepcopy(setup.cfg)
+    build["comparisons"] = []
+    build.pop("speed")
+    r = setup.run(build)
+    assert r.returncode == 0, r.stderr
+    assert done_names(setup.dir) == []
+    assert json.load(open(os.path.join(setup.dir, J.SUMMARY)))["complete"] is True
+    builds = lambda: [c[0] for c in setup.calls() if c[0] in ("leaf", "pfleaf")]  # noqa: E731
+    assert sorted(builds()) == ["leaf", "pfleaf"]
+
+    play = os.path.join(setup.tmp, "D2")
+    os.makedirs(play)
+    for n in (f, J.KEPT + f + ".leaf", J.KEPT + f + ".pfleaf", J.PREFIX + "leaf.json",
+              J.PREFIX + "pfleaf.json"):
+        shutil.copy2(os.path.join(setup.dir, n), os.path.join(play, n))
+    setup.dir = play
+    r = setup.run()
+    assert r.returncode == 0, r.stderr
+    assert sorted(builds()) == ["leaf", "pfleaf"]       # none built again
+    for kind in ("leaf", "pfleaf"):
+        assert os.path.samefile(os.path.join(play, "r0s-files", f + "." + kind),
+                                os.path.join(play, J.KEPT + f + "." + kind))
+    assert done_names(play) == sorted(J.shard_names(setup.cfg))
+
+    # A kept table that isn't the one its record names: removed and built again, never played.
+    for n in os.listdir(play):
+        if n != f and n not in (J.PREFIX + "leaf.json", J.PREFIX + "pfleaf.json"):
+            p = os.path.join(play, n)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    with open(os.path.join(play, J.KEPT + f + ".leaf"), "w") as fh:
+        fh.write("not the build run's tables\n")
+    shutil.copy2(os.path.join(setup.tmp, "D", J.KEPT + f + ".pfleaf"),
+                 os.path.join(play, J.KEPT + f + ".pfleaf"))
+    assert setup.run().returncode == 0
+    assert sorted(builds()) == ["leaf", "leaf", "pfleaf"]
 
 
 @pytest.mark.parametrize("what", ["mark3", "table", "engine", "disk"])
