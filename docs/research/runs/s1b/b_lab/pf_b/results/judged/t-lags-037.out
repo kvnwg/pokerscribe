@@ -1,0 +1,4 @@
+lags      base   -35.9 (± 36.6)  other   -31.6 (± 35.0)  difference   +4.3 ± 11.0  luck-adjusted  -12.2 ± 13.3 (checked down only  -12.2 ± 13.3) bb/100  [11/600 hands differ, problems {'all in 100bb deep preflop with AKo': 2, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with KQo': 1}]
+          the Rust strategy: asked 1602 times, 0 the engine could not replay; problems in its hands {'all in 100bb deep preflop with AJo': 1}
+          replayed 6 times from where they part: luck-adjusted  -17.9 ±  8.0 (raw   -0.9 ±  7.6)
+ALL       difference   +4.3 ± 11.0  luck-adjusted  -12.2 ± 13.3  replayed 6 times  -17.9 ±  8.0 bb/100 over 600 hands, duplicate (2158s)

@@ -1,0 +1,4 @@
+maniacs   base   +67.4 (± 62.0)  other  +115.0 (± 63.1)  difference  +47.6 ± 29.3  luck-adjusted  +30.0 ± 21.6 (checked down only  +30.0 ± 21.6) bb/100  [9/600 hands differ, problems {'all in 100bb deep preflop with T9s': 1, 'all in 100bb deep preflop with A7s': 1, 'all in 100bb deep preflop with T5s': 1, 'all in 100bb deep preflop with 65s': 1, 'all in 100bb deep preflop with A6s': 1, 'all in 100bb deep preflop with 44': 1, 'all in 100bb deep preflop with AQo': 1, 'all in 100bb deep preflop with T3s': 1}]
+          the Rust strategy: asked 1481 times, 0 the engine could not replay; problems in its hands {'all in 100bb deep preflop with A8o': 1}
+          replayed 6 times from where they part: luck-adjusted   +3.8 ± 11.5 (raw  +14.3 ± 12.2)
+ALL       difference  +47.6 ± 29.3  luck-adjusted  +30.0 ± 21.6  replayed 6 times   +3.8 ± 11.5 bb/100 over 600 hands, duplicate (661s)
