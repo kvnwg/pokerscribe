@@ -9142,6 +9142,9 @@ available). c is the current setting's cost (positive: the alternative does bett
   the reading, `beside_p3r.py`). A candidate for its own test, not adopted. The other three
   settings cost nothing measurable; the trigger and the precision are better than their
   alternatives at the tables.
+- **Kevin's decision (9 Dec 2026, on the manager's recommendation)**: S_pf is adopted with p1,
+  p3 and p5 at their current settings; P1l is not adopted (its table gain comes with more loss
+  to LBR6-wide-T, and resistance to exploitation ranks above it).
 - **p3**: no measured cost; "not under the line" only by resolution (maniacs' bound +2.08;
   a plain redraw reaches +2.11).
 - **p5**: under the line; one flag at maniacs, of 56 readings where about 0.7 are expected by

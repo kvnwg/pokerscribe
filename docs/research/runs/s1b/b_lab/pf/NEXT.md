@@ -56,8 +56,11 @@ re-read: any further test is a new registration on fresh seeds (`s1b0-b-lab-n-pf
   pipeline), so a dry run on the rented machine's image comes first, as (b)'s did.
 - **Trade-offs (safeguard 1)**, measured on 9 Dec 2026 at $0 (`tradeoffs/results/README.md`,
   #230; the preflop search on lab_t with the blueprint after the flop, not S_pf itself; c is the
-  current setting's cost, positive when the alternative does better; bound c + 2.5 SE). All
-  three still go to Kevin before S_pf is adopted, now with figures:
+  current setting's cost, positive when the alternative does better; bound c + 2.5 SE).
+  **Kevin's decision (9 Dec 2026, on the manager's recommendation): S_pf is adopted with p1, p3
+  and p5 at their current settings; P1l (both players pick the continuations) is not adopted**:
+  its table gain (+0.76 ± 0.14) comes with more loss to LBR6-wide-T, and resistance to
+  exploitation ranks above it. The figures he decided on:
   - p1, the preflop search's heads-up defaults: **not under the 2 bb/100 line**, one measured
     cost: both players picking the flop's continuations does better at the tables, pooled
     +0.76 ± 0.14 (mixed +1.54 ± 0.42; worst bound +2.58), but LBR6-wide-T wins +4.96 ± 2.24 more

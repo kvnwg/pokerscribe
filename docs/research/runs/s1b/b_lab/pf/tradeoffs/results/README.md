@@ -16,6 +16,10 @@ win against C) − (its win against X), paired over 48,000 deals. "Costs" if c �
 
 ## In short
 
+**Kevin's decision (9 Dec 2026, on the manager's recommendation): S_pf is adopted with p1, p3
+and p5 at their current settings; P1l is not adopted**, since its table gain (+0.76 ± 0.14)
+comes with more loss to LBR6-wide-T, and resistance to exploitation ranks above it.
+
 | | Trade-off | Under the line at the tables (every bound ≤ 2) | Measured cost | Against LBR6-wide-T |
 | --- | --- | --- | --- | --- |
 | **p1** | The preflop search's heads-up settings | **no**: P1l's bound +2.58 at lags and mixed | **yes, one setting**: both players picking the flop continuations (P1l) does better at the tables, **pooled +0.76 ± 0.14**, mixed +1.54 ± 0.42, lags +1.36 ± 0.49, tags +1.00 ± 0.39 | P1l does worse: LBR wins 25.85 ± 2.64 more against it, about 21 of it the leaf tables' draw (below), **+4.96 ± 2.24 beside the draw** |
