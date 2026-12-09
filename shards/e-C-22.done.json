@@ -1,0 +1,42 @@
+{
+ "attempt": 1,
+ "command": [
+  "/home/user/pokerscribe/engine/target/release/search",
+  "lbr6",
+  "--against",
+  "pfsearch:lab_t.bps?read=never-all-in+near-all-in",
+  "--tables",
+  "/root/abstraction/k10",
+  "--settings",
+  "wide-t",
+  "--players",
+  "6",
+  "--deals",
+  "1000",
+  "--first-deal",
+  "22000",
+  "--seed",
+  "1301587",
+  "--threads",
+  "4",
+  "--load",
+  "map",
+  "--out",
+  "/root/pft/out/work/e-C-22/result.json",
+  "--deal-rows",
+  "/root/pft/out/work/e-C-22/result.csv"
+ ],
+ "cpu_seconds": 615.398932,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "e-C-22.csv": "cf1b4f0ac1ea1884d535938122f64b6e321cd073f7762264decbf6ff71f5cb25",
+  "e-C-22.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "e-C-22.json": "0debab25d0963219d6a85bae5d83b2973d24b662357614677a74afb1d31f950c",
+  "e-C-22.out": "8552cc4176d5fdb2605b584f78f01bc45efaaac42cd054188fbb8972f4f78385"
+ },
+ "finished": "2026-12-08T23:54:02Z",
+ "name": "e-C-22",
+ "peak_rss_kb": 700856,
+ "seconds": 310.8495759963989
+}
