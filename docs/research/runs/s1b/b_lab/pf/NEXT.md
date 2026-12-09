@@ -54,11 +54,30 @@ re-read: any further test is a new registration on fresh seeds (`s1b0-b-lab-n-pf
   manager before any paid hand.
 - **Dry run**: the job (`tools/s1b_b/job.py`) needs S_pf's agents and the pfleaf added (a changed
   pipeline), so a dry run on the rented machine's image comes first, as (b)'s did.
-- **Trade-offs (safeguard 1)**: p1 the preflop search's heads-up defaults (unknown), p3 the
-  pfleaf from 20,000 flop deals (unknown, small), p5 the blueprint's preflop ranges in the solve
-  (unknown): all unknown, so all to Kevin before S_pf is adopted. p4 (option A's blind spot at
-  nits and tags) is what option B removes. p2 (pots of three or more stay translated, 59% of the
-  off-menu preflop decisions) is E's residual preflop over fcpa, reported.
+- **Trade-offs (safeguard 1)**, measured on 9 Dec 2026 at $0 (`tradeoffs/results/README.md`,
+  #230; the preflop search on lab_t with the blueprint after the flop, not S_pf itself; c is the
+  current setting's cost, positive when the alternative does better; bound c + 2.5 SE). All
+  three still go to Kevin before S_pf is adopted, now with figures:
+  - p1, the preflop search's heads-up defaults: **not under the 2 bb/100 line**, one measured
+    cost: both players picking the flop's continuations does better at the tables, pooled
+    +0.76 ± 0.14 (mixed +1.54 ± 0.42; worst bound +2.58), but LBR6-wide-T wins +4.96 ± 2.24 more
+    against it beside the leaf draw; the trigger, the precision and the average played cost
+    nothing measurable (pooled -0.53 ± 0.09, -0.26 ± 0.07, -0.19 ± 0.08; worst bounds +0.36 to
+    +0.56).
+  - p3, the pfleaf from 20,000 flop deals: **no measured cost** (80,000 deals, pooled +0.12 ± 0.14;
+    bound +0.48 pooled, +2.08 at maniacs, over the line by resolution only: a redraw of 20,000
+    reaches +2.11).
+  - p5, the blueprint's preflop ranges in the solve: **under the line** (pooled +0.09 ± 0.04,
+    worst bound +0.99); one flag at maniacs, +0.52 ± 0.19, about chance's share of 56 readings;
+    a 2% floor is worse against LBR6-wide-T (-2.77 ± 0.89).
+  p4 (option A's blind spot at nits and tags) is what option B removes. p2 (pots of three or
+  more stay translated, 59% of the off-menu preflop decisions) is E's residual preflop over
+  fcpa, reported.
+- **Note for any future E reading**: the draw of the preflop leaf tables (the pfleaf's seed)
+  moves LBR6-wide-T against the preflop search by **about 21 bb/100** (20.89 ± 2.55, the same
+  build on two seeds, `tradeoffs/results/README.md`), about seven times E's SE, while the tables
+  don't move (+0.14 ± 0.15). An E figure for a preflop-search agent on one pfleaf draw carries
+  that spread beside its SE; a difference of that order between two such agents may be the draw.
 - **Coverage (safeguard 3)**: the seven tables play their own sizes, off S_pf's menu, and trigger
   the preflop search; LBR6-wide-T (option A's E) meets bets off the menu by design.
 - **Independent review (safeguard 4)**: yes if paid ($16 central is over $10), and Kevin's
