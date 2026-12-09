@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-leaf=lab_t.bps.pfleaf20r",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1301593",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "96000",
+  "--save",
+  "/root/pft/out/work/t-P3r-maniacs-16/result.json"
+ ],
+ "cpu_seconds": 41.097293,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P3r-maniacs-16.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P3r-maniacs-16.json": "215fc7daa4523e8acda91d38573bdec8dd697ec1a7d8b3a44f4a29d92522df44",
+  "t-P3r-maniacs-16.out": "d140452a4fa9e4cb3304319b8f01cf9156cb7cd894c856302c251bd502a96082"
+ },
+ "finished": "2026-12-09T01:40:50Z",
+ "name": "t-P3r-maniacs-16",
+ "peak_rss_kb": 1155752,
+ "seconds": 11.145797491073608
+}
