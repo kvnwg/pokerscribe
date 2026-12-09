@@ -31,7 +31,9 @@ bb/100 throughout, ± one standard error. The letters continue PLAN.md's safegua
   j (s, $16 more), and A6 as the deciding figure (t, $69 unpaired, $29 on top of j). **Kevin
   approved j, r and s and declined t** (8 Dec 2026, on the manager's recommendation): j, r and
   s are built (`make_config --exploiters paired|neyman|control`, `read.estimate`), and
-  `LAUNCH.md`'s C2 reads s. A6 stays reported beside all-in equity.
+  `LAUNCH.md`'s C2 takes the cheapest of the three at A's measured figures (the manager's
+  rule, `--exploiters cheapest`): s at the planning figures. A6 stays reported beside all-in
+  equity.
 - **Exact engineering**: keeping each player's current strategy between the solver's two
   passes (u) is **built** (8 Dec, PR #228, held with the engine part): bit for bit, it cuts C's CPU on LBR6 by 2.6% on fcpa6 and
   5.0% on wide-T (40 deals each, old and new binaries interleaved), less than the 8% first
@@ -150,7 +152,7 @@ gate is **$252.52**; the exploiters are $211.56 of it.
 | q | **Strength first**: launch 1 the six strength readings (both runs) and the reported rows; launch 2 the exploiters, only if all six pass | $40.97 when a strength reading fails; expected $96.88 at a true +10, $226.22 at +13.44, $246.72 at +15, $254.26 at +20 (one more boot) | **0**: the same conditions, sizes, seeds, bars and verdict. When a strength reading fails the gate has failed, and C's exploiter figures are then not measured | **built** (8 Dec): `make_config --part` (strength, exploiters), `read.py` reading C1 alone (NEXT or FAIL) and C1 with C2 as the one gate, tested against the whole gate file by file, and the dry run; one more boot ($1.76) and a second launch's wait | the manager (yes, 8 Dec) |
 | j | Paired sizing | $147.26 at a paired fcpa6 sd of 410, $159.09 at 470 | 0 bias; the same power if the bench's paired sds (8 × 15 deals) hold, less if they understate | **built** (`--exploiters paired`) | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation |
 | r | Neyman split, unpaired: C's side at 0.53 (fcpa6) and 0.59 (wide) of the registered deals, R0's at 9.5 and 9.4 times from deal 0, the same SE (make_config's sizing at the lab's rates times 2, a cost ratio of 321) | $166.55 | 0 bias: C's mean minus R0's; the SE of two independent sides, or the larger one with the sides' covariance on their common deals where it is below 0. A wrong cost or sd ratio costs efficiency only: split at a ratio of 160, wide-T costs 0.684 of equal sides' at a true 68, against 0.673 at the best split | **built** (`--exploiters neyman`): make_config sizes the sides from the bench's sds and rates (`--sd-from`), read.py's `estimate` | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation |
-| s | A control variate on j: C and R0 paired on C's deals, R0 alone on more, β = ρ sd_c / sd_r0 fixed in the config; the deals split by r's rule (C 0.39 to 0.43 of the registered deals, R0 3.5 to 4.0 times), not a fixed 6 times | $130.64 ($136.40 at fcpa6's paired sd 470) | 0 bias for any fixed β; a new estimator, its SE from the gate's own deals, within 15% of its spread over 400 simulated gates in the tests (written before they ran) | **built** (`--exploiters control`); paired (β 1) where R0's extra deals wouldn't pay | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation; `LAUNCH.md`'s C2 reads it |
+| s | A control variate on j: C and R0 paired on C's deals, R0 alone on more, β = ρ sd_c / sd_r0 fixed in the config; the deals split by r's rule (C 0.39 to 0.43 of the registered deals, R0 3.5 to 4.0 times), not a fixed 6 times | $130.64 ($136.40 at fcpa6's paired sd 470) | 0 bias for any fixed β; a new estimator, its SE from the gate's own deals, within 15% of its spread over 400 simulated gates in the tests (written before they ran) | **built** (`--exploiters control`); paired (β 1) where R0's extra deals wouldn't pay | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation; the manager's rule (the cheapest of j, r and s at A's figures) picks it at the planning figures |
 | t | A6 as the deciding figure, all-in equity beside it | $183.75 unpaired; $117.85 with j | No bias by construction if the searcher's range answers are its play, now tested exactly. Measured: A6 minus all-in equity against S, wide-T, k10, 12,000 deals, **−1.29 ± 3.40**; against the lab's blueprint R **−7.27 ± 3.83** (z −1.90). Not measured for fcpa6 or wide-H on a searcher: **unknown, over the line** | a validation against the searcher at sizes fixed first (CLAUDE.md's AIVAT rule asks one of any variance reduction on a search agent); the gate already computes A6 | **declined** by Kevin, 8 Dec 2026: A6 stays reported |
 | u | Exact: each player's current strategy kept between the solver's two walks | **measured**: C's CPU a deal 0.974 of before on fcpa6, 0.950 on wide-T (wide-H at wide-T's); with q, $245.55 when the exploiters run (q alone $254.28) | 0: the same solves bit for bit (36 fingerprints from the code before, reuse on and off, the same deal rows on 40 deals of each exploiter) | **built** (8 Dec, `subgame/src/cfr.rs`, in PR #228, held with the engine part); peak memory about 4% higher (`profile/results/u/`) | the manager (yes, 8 Dec) |
 | v | Exact: the image built for the c4a core (`-C target-cpu=neoverse-v2`) or profile-guided | unknown | 0 if the deal rows match bit for bit (Rust fuses no floating-point operations unasked, so these flags change no result) | the image's build; both binaries timed on one shard at D0 or the bench. **Not measured at $0**: this container is x86_64 and no ARM machine is attached. Its exactness on aarch64 was shown in emulation (A1: generic and `neoverse-v2` builds under qemu give the 40 answer-key fingerprints bit for bit), but emulation says nothing about speed | the manager |
@@ -166,7 +168,7 @@ gate costs $40.97 on every row:
 | q + u | $245.55 | $94.60 | $218.64 |
 | q + u + j | $144.64 | $68.14 | $131.00 |
 | q + u + r | $163.31 | $73.04 | $147.21 |
-| **q + u + s** (the C2 command's) | **$128.74** | **$63.98** | **$117.20** |
+| **q + u + s** (the rule's pick at the planning figures) | **$128.74** | **$63.98** | **$117.20** |
 | q + u + s, fcpa6's paired sd 470 | $134.36 | $65.45 | $122.08 |
 
 **How likely q saves.** At edge 10 a strength reading passes with chance Φ(e / 2.99 − 2.5) at
@@ -176,8 +178,9 @@ before any transfer to Mark 3) and 0.96 at +15. The gate's whole pass chance is 
 
 **Recommendation, and what was decided.** q and u are built (8 Dec): q saves the most where
 the gate is most likely to fail, and neither changes what the gate tests. Kevin approved j, r
-and s and declined t (8 Dec, on the manager's recommendation); all three are built, and s, the
-cheapest at the planning sds, is the C2 command's reading. v at D0, which runs anyway.
+and s and declined t (8 Dec, on the manager's recommendation); all three are built, and C2
+takes the cheapest of the three at A's measured figures (the manager's rule): s at the
+planning sds. v at D0, which runs anyway.
 
 ### Ruled out
 

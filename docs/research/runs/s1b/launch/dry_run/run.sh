@@ -57,8 +57,9 @@ read_ loo L
 # C2, the exploiters, stopped by SIGTERM once 12 shards are done, then started again. Both
 # configs are made together. At these sizes C1 reads FAIL; C2 runs anyway, to check it (a real
 # C2 is launched only on NEXT). Then both read together. The exploiters are read as LAUNCH.md
-# reads them (row s, control), sized from the bench's reading: R0 on one shard more than C.
-GATE_X=(--exploiters control --sd-from "$DRY/bench.reading.json")
+# reads them (the manager's rule: the cheapest of j, r and s at the bench's sds and rates),
+# sized from the bench's reading; under r or s R0 plays one shard more than C.
+GATE_X=(--exploiters cheapest --sd-from "$DRY/bench.reading.json")
 for P in strength exploiters; do
   L=gate-${P:0:1}
   python -m tools.s1b_launch.make_config --phase gate --part $P --searcher S_pf --edge 10 \

@@ -81,21 +81,23 @@ with Kevin's sizes ([LOO]; shown: PLAN.md's proposals, 10,800 hands a table and 
 cd ~/pokerscribe && S=S && CAP=0 && LOO_HANDS=10800 && LOO_DEALS=12000 && mkdir -p ~/s1b-launch/loo && python3 -m tools.s1b_launch.make_config --phase loo --searcher $S --cap $CAP --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --loo-hands $LOO_HANDS --loo-deals $LOO_DEALS --out ~/s1b-launch/loo/loo.json
 ```
 For C, after B's reading, with Kevin's [EDGE] (5 or 10; there is no default, and none is shown
-here on purpose), [PAIRED] (`control`, row s on row j's pairs with row r's split, as Kevin
-approved on 8 Dec; `paired` and `neyman` are the other approved readings, `unpaired` the
-registered sizing; each takes its sds from A's reading, `--sd-from`) and [REG] (6,000
-proposed, 100,000 registered). `WITHOUT` lists the
+here on purpose), [PAIRED] (`cheapest`: of the readings Kevin approved on 8 Dec, j `paired`,
+r `neyman` and s `control`, the one that costs least at A's measured sds, correlation and
+rates, the manager's rule, which the config records as `exploiters_rule`; `unpaired` is the
+registered sizing; the sds come from A's reading, `--sd-from`) and [REG] (6,000 proposed,
+100,000 registered). `WITHOUT` lists the
 components B dropped, comma-separated (empty if none). One command makes both of C's configs,
 with the same switches, so that they are the one gate's two parts (`read.py` refuses two that
 aren't); each prints its own projection:
 ```
-cd ~/pokerscribe && S=S && CAP1=0 && CAP2=0 && EDGE= && EXPLOITERS=control && REG=6000 && WITHOUT= && test -n "$EDGE" && mkdir -p ~/s1b-launch/gate-s ~/s1b-launch/gate-e && for P in strength exploiters; do L=gate-${P:0:1}; CAP=$CAP1; [ $P = exploiters ] && CAP=$CAP2; python3 -m tools.s1b_launch.make_config --phase gate --part $P --searcher $S --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --sd-from ~/s1b-launch/bench/reading.json --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/$L/$L.json; echo "exit $?"; done
+cd ~/pokerscribe && S=S && CAP1=0 && CAP2=0 && EDGE= && EXPLOITERS=cheapest && REG=6000 && WITHOUT= && test -n "$EDGE" && mkdir -p ~/s1b-launch/gate-s ~/s1b-launch/gate-e && for P in strength exploiters; do L=gate-${P:0:1}; CAP=$CAP1; [ $P = exploiters ] && CAP=$CAP2; python3 -m tools.s1b_launch.make_config --phase gate --part $P --searcher $S --cap $CAP --edge $EDGE --exploiters $EXPLOITERS --sd-from ~/s1b-launch/bench/reading.json --regression-hands $REG ${WITHOUT:+--without $WITHOUT} --bench ~/s1b-launch/bench/results --kept ~/s1b-launch/kept --out ~/s1b-launch/$L/$L.json; echo "exit $?"; done
 ```
 `CAP=0`, `CAP1=0` and `CAP2=0` are placeholders that always stop: B's, C1's and C2's caps come
 from A's measured projection, so Kevin sets them after A (`--cap` only checks the projection;
 the config is the same whatever the cap). Each prints the exploiter condition's cost under
-every reading at A's rates and sds, and each exploiter's deals on C and on R0 (and β, for
-`control`); the config keeps them (`exploiter_plan`), and C's pre-registration records them.
+every reading at A's rates and sds, the one the rule chose, and each exploiter's deals on C
+and on R0 (and β, for `control`); the config keeps them (`exploiter_plan`, the projection's
+`exploiter_cpu_hours`), and C's pre-registration records them with the rule.
 Leave `--kept ...` out everywhere if A built the leaf (B and C then take A's parts). For D0 (PLAN.md, "The pipeline"), a `--tiny` config on
 Mark 3 with the full run's memory budget, taking the leaf tables by A's route: the kept copies,
 ```

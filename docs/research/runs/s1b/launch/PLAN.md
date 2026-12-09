@@ -14,7 +14,7 @@ and listed in "Switches and placeholders".
   gate with its repeat and the reported rows. The searcher is a switch, S or S_pf, and
   **[B]** option B's result picks it.
 - **The pipeline is ready at $0.** `tools/s1b_launch/` (make_config, job, read) runs under
-  `tools/cloud`'s trainer contract. It has 105 tests on stand-in tools (with q, j, r and s,
+  `tools/cloud`'s trainer contract. It has 113 tests on stand-in tools (with q, j, r and s,
   8 Dec) and a dry run of every step on the real engine in a container, at the launch commit
   (`dry_run/README.md`). The steps that still need the rented machine's image are listed under
   "The pipeline", with a proposed image dry run, D0 (about $2.30).
@@ -35,7 +35,9 @@ and listed in "Switches and placeholders".
   solver's matched strategy kept (row u, in held PR #228), bit for bit, which cuts C's CPU on
   LBR6 by 2.6% (fcpa6) to 5.0% (wide-T). **Kevin approved rows j, r and s and declined t**
   (8 Dec 2026, on the manager's recommendation); j, r and s are built (`--exploiters`), and the
-  C2 command uses s, the control variate on j's pairs. v is unmeasured. "The money" opens
+  C2 command applies the manager's rule: the cheapest of the three at A's measured sds,
+  correlation and rates, fixed in the pre-registration (at the planning figures, s, the
+  control variate on j's pairs). v is unmeasured. "The money" opens
   with all of them on one screen.
 - **Scope** (the manager confirmed it, 8 Dec): (b) at full scale on R0-P, with the searcher
   switch and the gate-size switch. The decision note's option 1 quotes $67 to $89, which are
@@ -52,7 +54,7 @@ and listed in "Switches and placeholders".
 | --- | --- | --- | --- |
 | **[B]** `--searcher S\|S_pf` | C: the lab's S, or S_pf (S with the two-player preflop search) | option B's result ($16, cap $20, on hold) | none: it must be given |
 | **[EDGE]** `--edge 5\|10` | the strength conditions' size, bb/100 | Kevin, ROADMAP question 29 | none: it must be given for the gate |
-| **[PAIRED]** `--exploiters unpaired\|paired\|neyman\|control`, `--sd-from` | the exploiters as registered (47,000; 43,000; 43,000 deals a side, unpaired), or sized and read from the bench's sds: paired (row j), neyman (row r) or control (row s) | Kevin: j, r and s approved, t declined (8 Dec 2026, on the manager's recommendation); `LAUNCH.md` uses control | unpaired (the registered sizing; the launch command names its reading) |
+| **[PAIRED]** `--exploiters unpaired\|paired\|neyman\|control`, `--sd-from` | the exploiters as registered (47,000; 43,000; 43,000 deals a side, unpaired), or sized and read from the bench's sds: paired (row j), neyman (row r) or control (row s) | Kevin: j, r and s approved, t declined (8 Dec 2026, on the manager's recommendation); the manager: `cheapest` of the three at A's measured sds, correlation and rates, the rule fixed in the pre-registration (`LAUNCH.md`) | unpaired (the registered sizing; the launch command names `cheapest`) |
 | **[LOO]** `--loo-hands`, `--loo-deals`, `--loo-arena` | the leave-one-out's sizes | Kevin (registered sizes unaffordable, safeguard 1, row f) | 10,800 hands a table, 12,000 deals, no arena |
 | **[REG]** `--regression-hands` | C against R0 at every table | Kevin (registered 100,000 a table, safeguard 1, row g) | 6,000 |
 | **[R0S]** | r0_search (PR #224): (1) the transfer factor, its full-scale gain of C against R0-P at the training tables over (b)'s lab +13.44; (2) the cost per hand, its CPU seconds a hand of S on Mark 3 over the lab's 2.46, which replaces `--factor` until A measures every kind; (3) Mark 3's leaf tables, kept by its judged run (`--kept`) | r0_search's runs | the factor 2 (5 slow); build the leaf in A if not kept |
@@ -185,7 +187,8 @@ Nothing is read early and nothing is read twice.
   - *paired* (row j): the same deals, the SE of the per-deal difference;
   - *neyman* (row r): C on n deals, R0 on N ≥ n from deal 0 (its first n are C's), Δe = C's
     mean minus R0's over all N, SE of two independent sides; where the two sides' sample
-    covariance on their common deals is below 0, the SE with it (larger) instead;
+    covariance on their common deals is below 0, the SE with it (larger) instead, and where
+    the bench's correlation is below 0 R0's deals are sized with it;
   - *control* (row s): C and R0 paired on n deals, R0 alone on N - n more; Δe = mean(c) -
     β mean(r0 on C's deals) - (1 - β) mean(r0 on all N), β fixed in the config before any
     data (ρ sd_c / sd_r0 from the bench's sds), so it is unbiased whatever β is; with
@@ -253,7 +256,7 @@ and 0.87 at +13.44 ((b)'s lab gain, before any transfer to Mark 3; [R0S] says wh
 | **q + u** (both built) | $40.97 | $245.55 | $94.60 | $218.64 |
 | q + u + j, paired sides | $40.97 | $144.64 | $68.14 | $131.00 |
 | q + u + r, a Neyman split | $40.97 | $163.31 | $73.04 | $147.21 |
-| **q + u + s**, a control variate on j (the C2 command's) | $40.97 | **$128.74** | **$63.98** | **$117.20** |
+| **q + u + s**, a control variate on j (the rule's pick here) | $40.97 | **$128.74** | **$63.98** | **$117.20** |
 | q + u + s, fcpa6's paired sd 470 instead of 410 | $40.97 | $134.36 | $65.45 | $122.08 |
 
 - **q, strength first (built).** The same gate in two launches. C1 plays the six strength
@@ -283,8 +286,14 @@ and 0.87 at +13.44 ((b)'s lab gain, before any transfer to Mark 3; [R0S] says wh
   SE comes from the gate's own deals. The split between C's deals and R0's is r's rule (each
   side in proportion to its sd over the root of its cost), not a fixed 6 times: at the
   planning sds C plays 0.39 to 0.43 of the registered deals and R0 3.5 to 4.0 times. Where R0's
-  extra deals wouldn't pay, it is j (β 1). It is the cheapest of the three, and `LAUNCH.md`'s
-  C2 command uses it; `paired` or `neyman` are the other approved readings.
+  extra deals wouldn't pay, it is j (β 1).
+- **Which one runs: the cheapest (the manager's rule, 8 Dec).** `make_config --exploiters
+  cheapest` takes, of j, r and s, the one whose exploiter condition costs least at A's
+  measured sds, correlation and rates, and records the rule and every reading's cost in the
+  config; the job refuses a config whose reading isn't the cheapest in its own projection.
+  The rule is fixed before any gate data, in C's pre-registration. At the best β, s's
+  variance is at most r's on the same deals (smaller by ρ² sd_c² (1/n - 1/N)), and s is j
+  where R0's extra deals wouldn't pay, so the rule picks s unless A's figures say otherwise.
 - **t, A6 decides (declined, 8 Dec).** The exploiters stay on all-in equity; A6 is reported
   beside it.
 
@@ -311,7 +320,7 @@ leaf, if built, is 4.5 h at 1.4 µs a node-deal (6.9 h at 2.2).
 | B, pilot-sized (2,400 hands, 3,000 deals), S | $33.88 | $78.86 | 14.5 |
 | B, `make_config`'s defaults (10,800; 12,000), S (S_pf) | $129.87 ($184.43) | $322.03 ($458.44) | 55.5 (78.8) |
 | B, as AMENDMENT.md section 7 registered (300,000 hands; 60,000 deals), S | $2,264.96 | $5,656.42 | 967 |
-| C, edge 10, control (row s, the C2 command's), [REG] 6,000 | $131.11 | $317.02 | 56.0 |
+| C, edge 10, control (row s, the rule's pick at the planning figures), [REG] 6,000 | $131.11 | $317.02 | 56.0 |
 | C, edge 10, paired, [REG] 6,000 | $147.54 | $362.30 | 63.0 |
 | C, edge 10, unpaired (registered), [REG] 6,000, S or S_pf | $252.52 | $624.32 | 108 |
 | C, edge 10, paired, [REG] 100,000 (registered) | $390.79 | $971.19 | 167 |
@@ -417,7 +426,7 @@ Kevin before adoption.
 | p | LBR6 fcpa6 plays R0-P's preflop (`--play`) against every target, not its default (the first opponent's strategy, which differs between C, C-x, R and R0 in their read rules) | nothing | 0 to play; delta e then compares one exploiter. The registration fixes no `--play`; the pilot's sd (410) used the default against Mark 3 | the reports' `plays` field; a test | listed for Kevin |
 | q | The strength conditions first: the exploiters in a second launch, only if all six strength readings pass (`PROFILE.md`) | $211.55 when a strength reading fails; expected 62% at a true +10, 10% at +13.44 | 0: the same conditions, sizes, seeds, bars and verdict; a failed C's exploiter figures go unmeasured | **built** (8 Dec): `make_config --part`, `read.py` across two launches, both configs pre-registered before C1 | **the manager** (yes, 8 Dec) |
 | r | Neyman split of the unpaired sides (`--exploiters neyman`; at the planning sds and lab rates C 0.53 to 0.59 of the deals, R0 9.4 to 9.5 times, from deal 0) | about $86 | 0 bias; the SE of two independent sides, or with their covariance where that is below 0 (so never under the covariance-aware SE); efficiency only if the cost or sd ratio is off | the gate's own SE, `sized`; the tests check the SE against the estimate's spread over 400 simulated gates | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation; **built** (8 Dec) |
-| s | A control variate on j (`--exploiters control`): C and R0 paired, R0 on more deals of its own, β fixed in the config from the bench's sds, the split by r's rule (C 0.39 to 0.43 of the registered deals, R0 3.5 to 4.0 times at the planning sds) | about $16 on top of j | 0 bias for any fixed β; a new estimator, its SE from the gate's own deals (checked against its spread over 400 simulated gates); a power loss only if the bench's sds are off | the gate's own SE, `sized`; the paired and unpaired figures beside it | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation; **built** (8 Dec); the C2 command's reading |
+| s | A control variate on j (`--exploiters control`): C and R0 paired, R0 on more deals of its own, β fixed in the config from the bench's sds, the split by r's rule (C 0.39 to 0.43 of the registered deals, R0 3.5 to 4.0 times at the planning sds) | about $16 on top of j | 0 bias for any fixed β; a new estimator, its SE from the gate's own deals (checked against its spread over 400 simulated gates); a power loss only if the bench's sds are off | the gate's own SE, `sized`; the paired and unpaired figures beside it | **approved** by Kevin, 8 Dec 2026, on the manager's recommendation; **built** (8 Dec); the manager's rule (the cheapest of j, r and s at A's figures) picks it at the planning figures |
 | t | A6 deciding the exploiter condition, all-in equity beside it | about $69 unpaired, $29 on top of j | none by construction if the searcher's range answers are its play (now tested exactly, `PROFILE.md`); measured against S at k10, wide-T: A6 minus all-in equity −1.29 ± 3.40; fcpa6 and wide-H on a searcher **unknown** | a validation against the searcher first (CLAUDE.md, AIVAT) | **declined** by Kevin, 8 Dec 2026: all-in equity decides, A6 reported |
 | u | Exact: the solver keeps each player's current strategy between its two walks | measured: 2.6% of C's CPU on fcpa6, 5.0% on wide-T; $8.73 when C2 runs | 0: bit for bit (the solver's tests, the same deal rows on 40 deals of each exploiter) | **built** (8 Dec, `subgame`, in PR #228, held with the engine part); peak memory about 4% higher | the manager (yes, 8 Dec) |
 | v | Exact: the image built for the c4a core, or profile-guided | unmeasured: no ARM machine at $0 | 0 if the deal rows match bit for bit (A1: aarch64 builds exact under qemu) | D0 or the bench times both binaries | the manager |
@@ -561,7 +570,8 @@ call. Its commands are in `LAUNCH.md`.
 2. [B]: S or S_pf, after option B.
 3. [EDGE]: 5 or 10.
 4. [LOO], [REG]: the sizes, against the registered ones (rows f, g). [PAIRED]: decided, j, r
-   and s approved (8 Dec); the C2 command reads s.
+   and s approved (8 Dec); the C2 command takes the cheapest of the three at A's figures (the
+   manager's rule).
 5. The trade-offs over the line: a, c, f, g, h (t declined, 8 Dec).
 6. The money: the cheapest form is about $168 central against about $78 left (options 1 to 8;
    with option 8, now built, a failed gate costs about $41 in C).

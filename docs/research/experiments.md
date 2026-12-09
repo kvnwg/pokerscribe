@@ -9018,7 +9018,7 @@ recommendation**, and the manager asked for j, r and s to be built too. Every ch
 out of the files r0_search's pilot.json pins (`engine/`, and the Python the comparison
 imports); u, an engine change, is in PR #228 with the rest of the engine part, held until
 r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNCH.md`,
-`dry_run/README.md` (section 5).
+`dry_run/README.md` (section 4).
 
 - **q, built.** `make_config --part strength` and `--part exploiters` write C1 (the six
   strength readings and the reported rows) and C2 (the six exploiter readings) from one call;
@@ -9047,15 +9047,25 @@ r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNC
     the job refuses a plan its conditions don't play; read.py refuses R0 rows that don't run
     from deal 0 past C's on C's seed and exploiter. make_config prints the exploiter
     condition's cost under every reading at the bench's rates and sds.
-  - Tests (23, `test_exploiter_readings.py`; tolerances written before they ran): the split
-    reaches the SE at the least cost; each reading reaches the registered SE and one deal fewer
-    of C's misses it; s costs no more than j or r; the configs, the plan check and the refusals;
+  - **Which one runs** (the manager's rule, 8 Dec): `--exploiters cheapest` takes, of j, r and
+    s, the one whose exploiter condition costs least at the bench's measured sds, correlation
+    and rates, fixed in C's pre-registration before any gate data. The config records the rule
+    and every reading's cost, and the job refuses a config whose reading isn't the cheapest in
+    its own projection. At the best β, s's variance is at most r's on the same deals (smaller
+    by ρ² sd_c² (1/n - 1/N)) and s is j where R0's extra deals wouldn't pay, so the rule picks
+    s unless the bench's figures say otherwise. Where the bench's correlation is below 0, r's
+    R0 deals are sized with the sides' covariance, as its SE reads it.
+  - Tests (31, `test_exploiter_readings.py`; tolerances written before they ran): the split
+    reaches the SE at the least cost; each reading reaches the registered SE (also at ρ -0.46,
+    and at a cost ratio of 2, where s is j) and one deal fewer of C's misses it; s costs no more
+    than j or r; the rule, its record, its check and its ties; the configs, the plan check and the refusals;
     s's estimate is its definition (β 1 is j, β 0 is r); **over 400 simulated gates the
     estimate is unbiased (within 4 of its SEs) and its SE is within 15% of its spread**, for s
     at β 0.5 and 0.2 and for r at ρ 0.5 and -0.5; and end to end on the stand-in tools, the
     bench, then the gate read under r and under s, whose Δe and SE are the estimate's from the
     stand-in's own deal values.
-- **The dry run** on the real engine, the gate read under s: in `dry_run/README.md`, section 5 (run after this entry was written, at a local merge of this branch with #228).
+- **The dry run** on the real engine, the reading chosen by the rule: in `dry_run/README.md`,
+  section 4 (run after this entry was written, at a local merge of this branch with #228).
 - **u, built, in PR #228** (`engine/crates/subgame/src/cfr.rs`). A node's regrets and
   prediction change only in its own player's update, so the strategy regret matching gave at
   the node in the other player's update is still current in the node's own. The solver now
@@ -9081,9 +9091,9 @@ r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNC
   and s sized by make_config's own code at the planning sds): a failed gate costs $40.97 with q,
   against $252.52. When the exploiters run, q costs $254.28 and q + u $245.55; on top of q + u,
   j $144.64, r $163.31 and **s $128.74** (expected at a true +10: $68.14, $73.04 and $63.98;
-  q + u alone $94.60). `LAUNCH.md`'s C2 command reads s. PLAN.md's "The money" opens with them
+  q + u alone $94.60). PLAN.md's "The money" opens with them
   on one screen.
-- **Tests.** `tools/s1b_launch/tests`: 105 passed (78 before, 4 for q, 23 for j, r and s);
+- **Tests.** `tools/s1b_launch/tests`: 113 passed (78 before, 4 for q, 31 for j, r and s);
   `tools/s1b_r0s/tests` pass, its pilot's sources digest included (nothing it pins changed).
   `cargo test --release --locked` in `engine/` on #228: 828 passed, none failed (33 ignored,
   the nightly ones).

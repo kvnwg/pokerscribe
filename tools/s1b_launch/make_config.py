@@ -224,7 +224,9 @@ def exploiter_sizes(how: str, te: float, registered: int, sd: Optional[dict] = N
     - unpaired: the registered deals on both sides.
     - paired (j): (sd_paired 3.753 / Te)^2 on both.
     - neyman (r): unpaired, the SE of two independent sides, each side's deals in proportion
-      to its sd over the root of its cost (``split``).
+      to its sd over the root of its cost (``split``). R0's deals include C's, so where the
+      paired sd puts the correlation below 0 the sides' covariance adds -2 rho sd_c sd_r0 / N
+      to the variance (read.estimate's SE then takes it), and R0's variance is sized with it.
     - control (s): C's and R0's paired deals, and R0 on more deals of its own. The estimate is
       C's mean minus beta R0's on C's deals minus (1 - beta) R0's on all its deals, unbiased
       for any beta fixed in advance; at beta = rho sd_c / sd_r0 its variance is
@@ -237,7 +239,11 @@ def exploiter_sizes(how: str, te: float, registered: int, sd: Optional[dict] = N
         n = int(math.ceil((sd["paired"] / se) ** 2))
         return {"c_deals": n, "r0_deals": n, "beta": None}
     if how == "neyman":
-        n, big = split(sd["c"] ** 2, sd["r0"] ** 2, cost_c, cost_r0, se)
+        var_r0 = sd["r0"] ** 2
+        if sd.get("paired") is not None:
+            rho = correlation(sd["c"], sd["r0"], sd["paired"])
+            var_r0 += max(0.0, -2 * rho * sd["c"] * sd["r0"])
+        n, big = split(sd["c"] ** 2, var_r0, cost_c, cost_r0, se)
         n = int(math.ceil(n))
         return {"c_deals": n, "r0_deals": max(n, int(math.ceil(big))), "beta": None}
     if how == "control":
@@ -250,6 +256,20 @@ def exploiter_sizes(how: str, te: float, registered: int, sd: Optional[dict] = N
             return {**paired, "beta": 1.0}
         return {"c_deals": int(math.ceil(n)), "r0_deals": int(math.ceil(big)), "beta": beta}
     raise ValueError(how)
+
+
+# The readings Kevin approved (8 Dec 2026), in the order a tie goes to.
+APPROVED = ("paired", "neyman", "control")
+
+
+def cheapest(costs: Dict[str, float]) -> str:
+    """The rule the manager fixed for the pre-registration (8 Dec 2026): of the approved
+    readings (j, r, s), the one whose exploiter condition costs least at the bench's measured
+    sds, correlation and rates (``Plan.exploiter_costs``, before whole shards); a tie goes to
+    the first in APPROVED. At the optimal beta the control reading's variance is at most
+    neyman's at the same deals (by rho^2 sd_c^2 (1/n - 1/N)), and it is paired where R0's extra
+    deals don't pay, so this is control unless the figures say otherwise."""
+    return min(APPROVED, key=lambda h: (costs[h], APPROVED.index(h)))
 
 
 def exploiter_sds(paired: Optional[str], side: Optional[str], reading: Optional[str]) -> tuple:
@@ -623,10 +643,13 @@ def main(argv=None) -> int:
     p.add_argument("--edge", type=int, choices=(5, 10), default=None,
                    help="the gate's edge for the strength conditions (Kevin's question 29): "
                         "required for the gate, no default")
-    p.add_argument("--exploiters", choices=J.EXPLOITER_READINGS, default="unpaired",
+    p.add_argument("--exploiters", choices=J.EXPLOITER_READINGS + ("cheapest",),
+                   default="unpaired",
                    help="how the gate reads (and sizes) its exploiter condition: unpaired as "
                         "registered, or paired (j), neyman (r) or control (s), Kevin's decision "
-                        "of 8 Dec 2026 (PLAN.md, safeguard 1)")
+                        "of 8 Dec 2026 (PLAN.md, safeguard 1); cheapest: the one of the three "
+                        "that costs least at the bench's sds and rates (the manager's rule, "
+                        "recorded in the config as exploiters_rule)")
     p.add_argument("--part", choices=J.PARTS, default="all",
                    help="the gate: the whole of it, or its strength part (C1) or its exploiters "
                         "(C2), each its own launch (row q)")
@@ -711,6 +734,10 @@ def main(argv=None) -> int:
         a.paired_sd, a.side_sd = exploiter_sds(a.paired_sd, a.side_sd, a.sd_from)
     except (ValueError, KeyError, OSError) as e:
         p.error(f"--paired-sd, --side-sd or --sd-from: {e}")
+    if a.exploiters == "cheapest" and (a.phase != "gate" or a.paired_sd is None
+                                       or a.side_sd is None):
+        p.error("--exploiters cheapest: the gate, with every sd (--sd-from, or --paired-sd and "
+                "--side-sd)")
     if a.exploiters in ("paired", "control") and a.paired_sd is None:
         p.error(f"--exploiters {a.exploiters} needs the paired sds (--paired-sd or --sd-from)")
     if a.exploiters in ("neyman", "control") and a.side_sd is None:
@@ -726,6 +753,9 @@ def main(argv=None) -> int:
         plan = Plan(a)
     except ValueError as e:
         p.error(str(e))
+    rule = None
+    if a.exploiters == "cheapest":
+        rule, a.exploiters = "cheapest", cheapest(plan.exploiter_costs())
     getattr(plan, a.phase)(*((tuning,) if a.phase != "gate" else (tuning, held)))
     plan.keep_part(a.part)
 
@@ -779,6 +809,7 @@ def main(argv=None) -> int:
         "edge": a.edge if a.phase == "gate" else None,
         "exploiters": a.exploiters if a.phase == "gate" else None,
         "exploiter_plan": plan.exploiter_plan if a.phase == "gate" else None,
+        "exploiters_rule": rule,
         "part": a.part if a.phase == "gate" else None,
         "build": commit(),
         "sources": {"engine": {"path": a.engine_path, **tree_digest(a.engine_src)},
@@ -841,7 +872,8 @@ def main(argv=None) -> int:
         print("  the exploiter condition under each reading the sds given allow (both runs): "
               + "; ".join(f"{k} {v} CPU h, about ${v / per * a.price:.2f}"
                           for k, v in pr["exploiter_cpu_hours"].items())
-              + f" (this config: {a.exploiters})")
+              + f" (this config: {a.exploiters}"
+              + (", the cheapest of paired, neyman and control" if rule else "") + ")")
         for s, e in plan.exploiter_plan.items():
             beta = f", beta {e['beta']:.4f}" if e["beta"] is not None else ""
             print(f"  {s:7s} C {e['c_deals']:,} deals, R0 {e['r0_deals']:,}{beta}")

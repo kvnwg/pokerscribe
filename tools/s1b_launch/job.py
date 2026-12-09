@@ -254,6 +254,14 @@ def check_config(cfg: dict) -> None:
                                  for p in plan.values())),
          "the exploiter plan: C's and R0's deals for each exploiter (R0's at least C's), and "
          "beta only for the control reading")
+    rule = cfg.get("exploiters_rule")
+    costs = (cfg.get("projection") or {}).get("exploiter_cpu_hours") or {}
+    need(rule is None or (rule == "cheapest" and how in ("paired", "neyman", "control")
+                          and all(k in costs for k in ("paired", "neyman", "control"))
+                          and costs[how] == min(costs[k] for k in ("paired", "neyman",
+                                                                     "control"))),
+         "exploiters_rule: cheapest, and the reading the cheapest of paired, neyman and "
+         "control in the projection")
     for tag in ("g", "r") if how is not None else ():
         for settings, p in plan.items():
             for side, key in (("c", "c_deals"), ("r0", "r0_deals"), ("r", "c_deals")):
