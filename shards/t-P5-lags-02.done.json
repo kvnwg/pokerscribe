@@ -1,0 +1,33 @@
+{
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1&pf-floor=0.02",
+  "6000",
+  "--base",
+  "pfsearch:lab_t.bps?tables=/root/abstraction/k10&read=never-all-in+near-all-in&map=1",
+  "--tables",
+  "lags",
+  "--seed",
+  "1301592",
+  "--jobs",
+  "4",
+  "--first-hand",
+  "12000",
+  "--save",
+  "/root/pft/out/work/t-P5-lags-02/result.json"
+ ],
+ "cpu_seconds": 39.82528,
+ "cwd": "/root/pft/play",
+ "exit": 0,
+ "files": {
+  "t-P5-lags-02.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-P5-lags-02.json": "e8187efc1295a381ecef73bddea84bf7f11c1d516a863547ef9698c4850509b0",
+  "t-P5-lags-02.out": "828e44438e0f864a94eaf6d7251a40458508e10b2747df8d0cc335d7ba97b76f"
+ },
+ "finished": "2026-12-09T01:08:31Z",
+ "name": "t-P5-lags-02",
+ "peak_rss_kb": 1011640,
+ "seconds": 10.586927652359009
+}
