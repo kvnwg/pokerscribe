@@ -168,3 +168,6 @@ core-hours a part). **$0**: no cloud machine, no GCP.
 
 **Fixed** 7 Dec 2026, 22:55 UTC, after the free check was read and before any judged hand: the
 seeds, the reading, the shards and the estimates above, in the commit that adds this line.
+
+**Read** 9 Dec 2026, 05:29 UTC, at 91cc048 (all 700 shards merged and checked): **Pass**.
+`results/README.md`.
