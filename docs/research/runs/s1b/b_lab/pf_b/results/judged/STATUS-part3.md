@@ -1,14 +1,14 @@
-# Option B shards: status (2026-12-08T21:08:27Z)
+# Option B shards: status (2026-12-09T02:32:30Z)
 
 Step: judged; part 3 of 5
-Done 129 of 140; CPU in done shards 72.5 core-hours.
-Running: t-fish247-048.
+Done 140 of 140; CPU in done shards 82.8 core-hours.
+Running: none.
 Failed twice: none.
-Lowest MemAvailable seen: 5.26 GB.
+Lowest MemAvailable seen: 8.19 GB.
 
 | Table | Done | Of |
 | --- | --- | --- |
-| fish247 | 9 | 20 |
+| fish247 | 20 | 20 |
 | lags | 20 | 20 |
 | maniacs | 20 | 20 |
 | mixed | 20 | 20 |
