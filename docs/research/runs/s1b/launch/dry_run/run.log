@@ -1,0 +1,16 @@
+commit 9febcadbd5f6208ff22879a94afd071a04ff9dbb 0 changed files 2026-12-08T20:27:18Z
+lab sha256 33513e35d9e67cd27234345a571a0eb406728a995bc524b387884e3276f7e144
+bench exit 0 20:54:03
+bench read 0
+stop 1: PASS: illegal actions (LBR6's and the B0 arena's reports), shards failed twice
+stop 2: PASS: fallbacks over the searcher's decisions (search6 counts, the latency harness)
+stop 3: STOP: C against B0 at the training tables (pooled z < -2, or a table under -2.5 SE); a table where C trails R by more than 3 SE
+stop 4: PASS: LBR6 shards on C that fit in memory at once (the bench's private peaks times the margin, the machine's memory less the mapped files and the spare); a shard's major page faults
+verdict: STOP
+loo exit 0 21:13:25
+loo read 0
+gate first start exit 75 with 13 done 21:20:43
+gate2 exit 0 21:31:33
+gate read 0
+verdict: FAIL
+all done 21:31:33

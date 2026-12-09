@@ -8875,6 +8875,84 @@ New: `tools/s1b_r0s/` (the job, the reader and their tests), `runs/s1b/r0_search
 LAUNCH.md for Kevin's Mac, pilot.json, judged.json, the settings examples, the dry run). $0 so
 far; nothing launched, promoted or tuned.
 
+## S1b: the full run on search, prepared at $0 (8 Dec 2026)
+
+A worker for the manager, at $0: nothing launched, rented or paid. Option 1 of the S1b.0
+decision note stays on hold (Kevin, 7 Dec). The aim: if Kevin says go, the run starts the same
+day. The scope, confirmed by the manager: candidate (b) at full scale on R0-P (Mark 3 with the
+never-all-in and near-all-in read), no training. Two switches: the searcher (S or S_pf,
+option B's answer) and the gate's edge (5 or 10). r0_search's result (`runs/s1b/r0_search/`,
+PR #224) is the plan's input: the transfer factor, the cost per hand and Mark 3's kept leaf
+tables. See `runs/s1b/launch/PLAN.md`, `LAUNCH.md`, `REVIEW.md` and `dry_run/README.md`.
+
+- **Three launches.**
+  - A, the bench: every shard kind, a few each, giving rates, private memory peaks and paired
+    sds. It decides nothing about C.
+  - B, the leave-one-out.
+  - C, the gate: run and repeat, the strength conditions, the exploiters, the reported rows,
+    C against R0 at every table.
+
+  Seeds are fixed in `make_config`: A's are `s1b-launch-bench` (1,302,841 to 1,302,880); B's
+  and C's sit inside the gate rows' blocks. Before B and before C, the manager writes an entry
+  here from the launch's config: its sha256, the commit, the agents, the sizes, the seeds and
+  the leaf digests (`LAUNCH.md` step 8).
+- **The money does not fit.** Costs are the lab's rates times a full-scale factor (central 2,
+  slow 5).
+  - The cheapest form is about **$184 ($445 slow)**: A with the kept leaf, B pilot-sized, C at
+    edge 10 with paired exploiters.
+  - As registered it is about **$2,760**.
+  - About $78 is left of the $100.
+  - 89% of the gate's CPU is LBR6 reading the searcher.
+  - Kevin's options are in PLAN.md, "The money". Recommended first: a $0 profile of
+    `search lbr6` against the searcher.
+- **Safeguard 1.** Sixteen trade-offs are listed.
+  - Over the line, to Kevin: a (S's iteration counts at k200), c (S_pf's preflop settings, with
+    [B]), f (the leave-one-out's sizes), g (C against R0's size), h (no arena in the
+    leave-one-out) and k (edge 10).
+  - Changes to his registered values: j (paired exploiter sizes); l and p are listed for him.
+  - The gate's power as a whole: sized for 10, a real +5 passes about 0.0001 and a real +10
+    about 0.21.
+- **The pipeline.** `tools/s1b_launch/` (make_config, job, read) runs under tools/cloud's
+  trainer contract. It reuses tools/cloud and tools/s1b_b, and takes r0_search's kept tables by
+  `--kept`. It has 78 tests on stand-in tools.
+  - Found in the first dry run: a leaf table file's header records the build's seconds and the
+    strategy's path. Rebuilding the same tables therefore gives a different file sha256 and
+    size. The job now checks a build by a tables sha256 that leaves those two fields out, and a
+    kept copy by its whole-file sha256.
+- **Dry run at $0.** In this container, lab_n retrained (`33513e35...`) and k10 stand in for
+  Mark 3; `--tiny` sizes; S_pf; at the launch commit 9febcadb.
+  - Bench: 89 shards, exit 0. The reading worked; stop 3 fired on 12-hand noise, as it must at
+    that size.
+  - Leave-one-out: 100 shards, exit 0, using the bench's parts and the same tables sha256.
+  - Gate: 95 shards; stopped by SIGTERM after 12 and started again, with only the 82 left
+    run; exit 0; read (FAIL, as at any tiny size). The readings were done again at the PR's
+    head, and each is identical.
+  - The leaf job and r0_search's route (`search leaf --work`) give the same tables sha256 for
+    the leaf and the pfleaf.
+- **Still needing the rented machine's image.**
+  - tools/cloud's bootstrap with this module on aarch64, and the bindings built there.
+  - Mark 3's REUSE_ARTIFACTS and its sha256.
+  - The kept tables (119 GB) linked and checked.
+  - The memory budget on the real machine.
+  - Every shard kind at k200 on Mark 3.
+
+  A proposed image dry run, D0, covers these: about 1 hour, about $2.30, cap $3 (Kevin's).
+- **Independent review** (safeguard 4). A fresh session read the plan and the code at
+  d06d8bfd. It found three blocking problems:
+  - the free check met Development exploiters;
+  - the bench reading didn't evaluate the stops;
+  - the dry-run record was incomplete.
+
+  It also found nine should-fix and nine minor findings. All are answered in `REVIEW.md`; one
+  stays partly open: S1, a bench shard is shorter than a gate shard.
+- **The engine part, moved to PR #228** (later on 8 Dec). r0_search's pilot.json and
+  judged.json pin the whole `engine/` tree, so this work's engine changes (`first_deal` in the
+  bindings for the B0 arena's shards, with `tools/b0_arena.py --first-deal` and its test, and
+  the searcher's `mcache`) are held in #228 until r0_search's runs have launched. No launch here
+  runs before #228 is merged.
+
+$0. Nothing was promoted, tuned or paid for.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
