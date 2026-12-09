@@ -117,13 +117,13 @@
  "leaf": {
   "deals": 16000000,
   "lanes": 16,
-  "seed": 1301576,
+  "seed": 1301831,
   "disk_gb": 250,
   "keep": true
  },
  "pfleaf": {
   "deals": 20000,
-  "seed": 1301577,
+  "seed": 1301832,
   "disk_gb": 4,
   "keep": true
  },
@@ -143,15 +143,15 @@
    "maniacs",
    "fish247"
   ],
-  "seed": 1301578,
+  "seed": 1301833,
   "seeds": {
-   "mixed": 1301578,
-   "stations": 1301579,
-   "nits": 1301580,
-   "tags": 1301581,
-   "lags": 1301582,
-   "maniacs": 1301583,
-   "fish247": 1301584
+   "mixed": 1301833,
+   "stations": 1301834,
+   "nits": 1301835,
+   "tags": 1301836,
+   "lags": 1301837,
+   "maniacs": 1301838,
+   "fish247": 1301839
   },
   "hands": 10200,
   "order": [
@@ -188,7 +188,7 @@
  "speed": {
   "agent": "S",
   "deals": 300,
-  "seed": 1301585,
+  "seed": 1301840,
   "deadline_ms": 60000,
   "margin_ms": 1000,
   "condition": "r0s-judged"
