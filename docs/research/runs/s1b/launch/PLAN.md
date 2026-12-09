@@ -27,6 +27,10 @@ and listed in "Switches and placeholders".
   registered is about **$2,760**, and about **$78 or less** is left. 89% of the gate's CPU is
   the three exploiters reading the searcher. ROADMAP 4.3's (b) estimate ($20 to $65 at
   10 bb/100) left the exploiters out. Kevin's options are in "The money".
+- **The $0 profile and savings** (8 Dec, `PROFILE.md`): the exploiters' cost is the searcher's
+  re-solves for the bets LBR6 weighs, nothing left to share. Running the strength conditions
+  first (row q, option 8) makes a failed gate cost about $41 in C instead of $253, with every
+  condition as registered; rows r to v list the rest.
 - **Scope** (the manager confirmed it, 8 Dec): (b) at full scale on R0-P, with the searcher
   switch and the gate-size switch. The decision note's option 1 quotes $67 to $89, which are
   ROADMAP 4.3's (a) and (c) training rows. This plan trains nothing.
@@ -260,11 +264,16 @@ last):
 5. **His registered values, listed only**: Te (10, 20, 20), the exploiter repeat, the exploiter
    set (fcpa6, wide-T, wide-H). The model scales with Te⁻².
 6. **More money** for this run (the $1,000 envelope is planning, not authorization).
-7. **Recommendation, engineering, $0**: profile where `search lbr6` spends its time against the
-   searcher before any gate money. Every LBR6 query in a two-player pot is a solve. If the
-   solves can be shared across the hands of the exploiter's range, or cached by public state,
-   the dominant term falls by the speed-up, and nothing in the gate changes. A $0 task for a
-   session at xhigh, not part of this plan.
+7. **Engineering, $0: done** (8 Dec, `PROFILE.md`). The cost is the searcher's turn and river
+   re-solves for the bets LBR6 weighs (79% of the CPU answers its questions, 9.5% is C's own
+   play); one solve already serves every hand at a public state, so nothing more is shared,
+   and the solves can't be made cheaper without changing C. The exact speed-ups left are small
+   (row u, up to 8%; row v, unmeasured).
+8. **Recommendation, $0: the strength conditions first** (row q, `PROFILE.md`). The exploiters
+   run in a second launch only if all six strength readings pass: a failed gate costs $40.97
+   instead of $252.52, and at a true +10 the expected cost is $96.88 ($69.29 with option 1),
+   with every condition, size and bar as registered. Rows r to t are further sizing and
+   reading changes for Kevin.
 
 **The gain-per-dollar bar** (ROADMAP, "How a new version is promoted": 1 bb/100 per $40). At
 $184 the run needs an expected gain of about 4.6 bb/100 against B0, and at $385 about 9.6. The
@@ -284,7 +293,7 @@ its own, so a bad copy can't turn a $5 launch into a $21 one.
 numbers (S_pf's slow figure is just over $5). A is part of this run, so I don't count it as a
 small run: never subdivide to qualify. The manager or Kevin may judge it a separate costing
 measurement, as r0_search's pilot was. It would turn the factor 2 to 5 range into a measurement,
-which is what option 7 and the choice between options 1 to 6 need.
+which is what the choice between options 1 to 6 and 8 needs.
 
 ## Safeguard 1: the trade-offs
 
@@ -307,9 +316,15 @@ Kevin before adoption.
 | k | Edge 10 instead of 5 ([EDGE]) | about $59 | none to play directly, but a real gain can be missed: a real +5 passes one run in five and the whole gate about one time in 10,000; even a real +10 passes the whole gate about one time in five ("The gate's power, as a whole") | the gate's SEs; the power table | **over the line: Kevin** (question 29); `make_config` has no default |
 | l | No fresh development tables (ROADMAP's reported row; F1's bots, new parameters) | building them | none to the gate (reported only); a loss outside the held-out families goes unseen | not built | listed for Kevin |
 | m | Latency on 300 decisions, reported | time | 0 (speed is never a gate) | the harness | listed |
-| n | fcpa6 against the searcher priced at wide-T's rate (never measured) | nothing; a cost risk | 0 | the bench | listed |
+| n | fcpa6 against the searcher priced at wide-T's rate | nothing; a cost risk | 0 | the bench; at k10 here fcpa6 costs 0.60 of wide-T's CPU a deal (40 deals each, `PROFILE.md`), so the registered gate would be about $223, not $253 | listed |
 | o | Spot machines (preemption restarts shards from their start) | about 70% of the price | 0 | the job's records | listed |
 | p | LBR6 fcpa6 plays R0-P's preflop (`--play`) against every target, not its default (the first opponent's strategy, which differs between C, C-x, R and R0 in their read rules) | nothing | 0 to play; delta e then compares one exploiter. The registration fixes no `--play`; the pilot's sd (410) used the default against Mark 3 | the reports' `plays` field; a test | listed for Kevin |
+| q | The strength conditions first: the exploiters in a second launch, only if all six strength readings pass (`PROFILE.md`) | $211.55 when a strength reading fails; expected 62% at a true +10, 10% at +13.44 | 0: the same conditions, sizes, seeds, bars and verdict; a failed C's exploiter figures go unmeasured | not built: `make_config` by part, `read.py` across two launches, the order pre-registered | **the manager** (not built until he says) |
+| r | Neyman split of the unpaired sides (C 0.54 to 0.60 of the deals, R0 6.7 to 6.8 times; `PROFILE.md`) | about $86 | 0 bias, no correlation assumed; efficiency only if the cost or sd ratio is off | not built | **Kevin**: a registered size a side |
+| s | Row j plus R0 on 5 times more deals of its own as a control variate | about $13 on top of j | 0 bias; a new estimator | not built | **Kevin** |
+| t | A6 deciding the exploiter condition, all-in equity beside it | about $69 unpaired, $29 on top of j | none by construction if the searcher's range answers are its play (now tested exactly, `PROFILE.md`); measured against S at k10, wide-T: A6 minus all-in equity −1.29 ± 3.40; fcpa6 and wide-H on a searcher **unknown** | a validation against the searcher first (CLAUDE.md, AIVAT) | **over the line: Kevin** |
+| u | Exact: the solver keeps each player's current strategy between its two walks | up to 8% of C's CPU, about $17 unpaired | 0: bit for bit | not built: engineering in `subgame`, its bit-for-bit tests | the manager |
+| v | Exact: the image built for the c4a core, or profile-guided | unmeasured | 0 if the deal rows match bit for bit | D0 or the bench times both binaries | the manager |
 
 ## Safeguard 2: the free check
 
@@ -446,6 +461,8 @@ call. Its commands are in `LAUNCH.md`.
 2. [B]: S or S_pf, after option B.
 3. [EDGE]: 5 or 10.
 4. [PAIRED], [LOO], [REG]: the sizes, against the registered ones (rows f, g, j).
-5. The trade-offs over the line: a, c, f, g, h.
-6. The money: the cheapest form is about $184 central against about $78 left (options 1 to 7).
+5. The trade-offs over the line: a, c, f, g, h, t.
+6. The money: the cheapest form is about $184 central against about $78 left (options 1 to 8;
+   with option 8 a failed gate costs about $41 in C).
 7. The caps, launch by launch, and whether A or D0 may run as separate small runs.
+8. The $0 savings over a registered value: rows r, s and t (`PROFILE.md`).

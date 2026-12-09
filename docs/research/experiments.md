@@ -8953,6 +8953,60 @@ tables. See `runs/s1b/launch/PLAN.md`, `LAUNCH.md`, `REVIEW.md` and `dry_run/REA
 
 $0. Nothing was promoted, tuned or paid for.
 
+## S1b launch: where LBR6's time goes against the searcher, and $0 savings (8 Dec 2026)
+
+A worker for the manager, at $0 in a container (4 cores); nothing rented, paid or launched, D0
+included. The manager asked for PLAN.md's option 7 (a profile of `search lbr6` against the
+searcher) and any other $0 way to cut the gate's cost without weakening what it tests. Details:
+`runs/s1b/launch/PROFILE.md`; runs, reports and the pricing script in
+`runs/s1b/launch/profile/`.
+
+- **The runs.** All at k10 on the lab file `lab_n.bps`, with its leaf tables, at the gate's
+  seeds, using the release binary at 38601a51.
+  - 40 deals each of LBR6-wide-T and fcpa6, against S and against the blueprint R, on 4
+    threads.
+  - The 40 deals of wide-T against S were also profiled, by call graph on a frame-pointer build
+    whose deal rows are the same.
+  - 1 and 6 deals against S_pf, at `mcache=32` and 4,096.
+- **The cost a deal**, in CPU seconds against the searcher:
+  - wide-T 23.0 (1,007 solves, 25.2 a deal; the lab's 12,000 deals had 29.3);
+  - fcpa6 13.9, which is 0.60 of wide-T's (the plan prices fcpa6 at wide-T's, row n).
+
+  Against R: 0.34 and about 0.01. `mcache` changes nothing (the same rows, counts and CPU
+  within 2%), and start-up is about 4 seconds.
+- **Where it goes.**
+  - 79.3% is the searcher answering LBR6's range questions; 9.5% is its own decisions.
+  - 69.7% is two-player turn and river solves; inside them, the exploitability checks that stop
+    each solve take 13.4%.
+  - Multiway solves take 11.6% and flop solves 7.2%.
+  - At most 202 of the 1,007 solves serve a decision the searcher makes. The rest value bets
+    LBR6 weighed and didn't make.
+  - One solve already serves every hand at a public state, so nothing is left to share.
+- **The savings**, on the gate at edge 10, [REG] 6,000, the central rates; the registered gate
+  is $252.52.
+  - **Run the strength conditions first (q).** The exploiters run in a second launch only if all
+    six strength readings pass. A failed gate then costs $40.97. At a true +10 the expected
+    cost is $96.88 ($69.29 with the paired sizing). It changes no condition, size or bar.
+    Proposed to the manager; not built.
+  - **For Kevin**, since each changes a registered size or the deciding figure:
+    - j, paired sizing: $147.26;
+    - r, a Neyman split of the unpaired sides: $166.73;
+    - s, a control variate on j: $133.76;
+    - t, A6 deciding: $183.75, or $117.85 with j.
+
+    t is over the line: A6 minus all-in equity against S, wide-T, is −1.29 ± 3.40 at 12,000
+    deals, and fcpa6 and wide-H on a searcher are unmeasured.
+  - **Exact speed-ups, 0 risk.** u keeps each player's current strategy between the solver's two
+    walks: up to 8% of C's CPU, not built. v is build flags for the c4a core: unmeasured.
+  - **Ruled out:** thinning the exploitability checks (it changes C), fewer sizes or exploiters,
+    a sequential exploiter reading, and c4a-standard-64 (the shards don't fit).
+- **A6's condition, tested.** Three new tests (`engine/crates/search/tests/six.rs`,
+  `six_multi.rs`, `six_preflop.rs`; moved to PR #228, the engine part, held) check S and S_pf in pots of two, multiway and before the
+  flop, with bets of any size. At every decision, the searcher's range answers equal its play,
+  hand by hand, to 1e-12. The largest gap is 1.1e-16, on Mark 3's own path.
+
+$0. Nothing was promoted, tuned or paid for.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
