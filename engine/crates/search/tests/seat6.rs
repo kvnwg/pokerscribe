@@ -299,6 +299,25 @@ fn the_preflop_search_is_off_unless_named() {
         with.label(),
         "search6:r0.bps?read=never-all-in&iters=40/30/100&multi=average&preflop=two"
     );
+    // The preflop search's own options, with preflop=two only; the label writes those that
+    // differ from the default after it.
+    let n = parse("f.bps?pf-floor=0.02&preflop=two&pf-iters=1600&pf-leaf=/x/f.bps.pfleaf80");
+    let p = n.preflop.clone().unwrap();
+    assert_eq!((p.iterations, p.range_floor), (1600, Some(0.02)));
+    assert_eq!(p.leaf, Some(PathBuf::from("/x/f.bps.pfleaf80")));
+    assert_eq!(
+        n.label(),
+        "search6:f.bps?preflop=two&pf-iters=1600&pf-floor=0.02&pf-leaf=f.bps.pfleaf80"
+    );
+    assert_eq!(
+        parse("f.bps?preflop=two&pf-iters=400&pf-trigger=1").preflop,
+        Some(TablePreflopSettings::default())
+    );
+    assert!(refused("f.bps?pf-iters=1600").contains("needs preflop=two"));
+    assert!(refused("f.bps?preflop=off&pf-iters=1600").contains("needs preflop=two"));
+    assert!(refused("f.bps?preflop=two&pf-iters=0").contains("positive"));
+    assert!(refused("f.bps?preflop=two&pf-play=x").contains("average or final"));
+    assert!(refused("f.bps?preflop=two&pf-iters=1&pf-iters=2").contains("twice"));
     assert!(refused("f.bps?preflop=three").contains("preflop=three: off or two"));
     assert!(refused("f.bps?preflop=two&preflop=off").contains("twice"));
     assert!(refused("f.bps?bogus=1").contains("multi, preflop, miters"));

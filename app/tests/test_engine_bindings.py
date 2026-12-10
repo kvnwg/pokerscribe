@@ -617,6 +617,26 @@ def test_the_table_preflop_search_is_named_by_its_table_file(tmp_path):
     assert not any(a.startswith("pfsearch") for a in pe.agents())
 
 
+def test_the_table_preflop_search_takes_its_settings_after_the_other_options(tmp_path):
+    # The preflop search's own options (search::table_preflop::OPTION_KEYS: pf-trigger,
+    # pf-target, pf-iters, pf-leaf-choice, pf-play, pf-floor, pf-leaf) come after a pfsearch:
+    # name's others; the file is still the one named, and a bad value is refused before it is
+    # opened, in run_match and Strategy alike.
+    missing = tmp_path / "missing.bps"
+    for suffix in ("?pf-iters=1600", "?read=never-all-in&map=1&pf-trigger=0.25&pf-floor=0.02",
+                   f"?map=1&pf-leaf={tmp_path / 'other.pfleaf'}&pf-play=final"):
+        name = f"pfsearch:{missing}{suffix}"
+        for opened in (lambda n: pe.run_match(["tag", n], 10), pe.Strategy):
+            with pytest.raises(ValueError, match=r"missing\.bps"):
+                opened(name)
+    for bad, why in (("pf-iters=0", "positive"), ("pf-play=last", "average or final"),
+                     ("pf-floor=1", "strictly between"), ("pf-iters=1&map=1", "come last"),
+                     ("pf-iters=1&pf-iters=2", "twice")):
+        for opened in (lambda n: pe.run_match(["tag", n], 10), pe.Strategy):
+            with pytest.raises(ValueError, match=why):
+                opened(f"pfsearch:{missing}?map=1&{bad}")
+
+
 def test_the_six_max_searcher_is_named_by_its_table_file(tmp_path):
     # "search6:<file>[?options]" is Mark 4's six-max searcher on a table strategy file
     # (Phase 8b, engine/crates/search, seat6 and six; the Rust tests check its play, and

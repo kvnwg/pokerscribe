@@ -2,11 +2,11 @@
  "format": "s1b-r0s/1",
  "phase": "judged",
  "about": "(b) at full scale, the judged run's build run (route B, PLAN.md, \"Two routes\" and \"The pilot's read\"), on a c4a-highcpu-64: judged.json without the comparisons and the speed run. It builds the leaf tables at 16M deals and the pfleaf at 20,000, keeps both (their sha256s recorded, r0s-kept-<file> uploaded to this run's artifacts) and plays nothing; the play run of judged.json reuses them. Everything else, build and sources included, is judged.json's. Kevin's cap for this run: $8.40 (PLAN.md, \"Kevin's decision\"). Read by tools/s1b_r0s/job.py; never changed once launched.",
- "build": "af878571dc805e8b3750a9a2e72320d02924d0d9",
+ "build": "3ce8f5809f66bd54dc04fc79a9c3dc2aa930c3ea",
  "sources": {
   "engine": {
    "path": "/opt/pscloud/src/engine",
-   "digest": "84f0f8b519fec33bfa9bcb33941b924e9dcbd65d010ec38b475837f6c3333811",
+   "digest": "74c431385f4acd8919bdf9e0014228766181128740e45f94aa31e7a08955b277",
    "files": 378
   },
   "python": {

@@ -9154,6 +9154,54 @@ times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
 - **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
   plan names S_pf as the searcher if he continues S1b.
 
+## S1b.0, S_pf's trade-offs p1, p3 and p5 on lab_t: read once, one measured cost in p1 (9 Dec 2026)
+
+For the manager: `runs/s1b/b_lab/pf/tradeoffs/PREREG.md` with Amendments 1 to 3, $0 in this
+container and three runner containers; joined (`join_tr.py`, every shard's sha256 checked) and
+read once on 9 Dec at 03:14 UTC. Full record: `runs/s1b/b_lab/pf/tradeoffs/results/README.md`.
+The proxy is the preflop search `pfsearch:` (S_pf's preflop solves, the blueprint after the
+flop) on **lab_t**, a sibling training of lab_n's spec (Amendment 1: lab_n's key wasn't
+available). c is the current setting's cost (positive: the alternative does better); tables
+120,000 hands each, "replayed 6 times"; E LBR6-wide-T, 48,000 deals paired. bb/100, ± one SE.
+
+| Arm (alternative) | c pooled at the tables | Worst table bound | c_E (LBR6-wide-T) | Reads |
+| --- | --- | --- | --- | --- |
+| P1t, trigger 0.25 bb | **-0.53 ± 0.09** | +0.36 | +0.16 ± 1.24 | current better (pooled, nits, lags, maniacs) |
+| P1s, 4 × precision | **-0.26 ± 0.07** | +0.56 | +1.68 ± 1.17 | current better (pooled, tags) |
+| P1l, both pick, 16 lanes | **+0.76 ± 0.14** | +2.58 | **-25.85 ± 2.64** | costs (pooled, mixed, tags, lags); current better at E |
+| P1p, final iteration | -0.19 ± 0.08 | +0.50 | -3.33 ± 1.31 | current better (tags, E) |
+| P3, 80,000 deals | +0.12 ± 0.14 | +2.08 | -22.99 ± 2.70 | no cost; current better at E |
+| P5, range floor 2% | +0.09 ± 0.04 | +0.99 | -2.77 ± 0.89 | costs at maniacs (+0.52 ± 0.19); current better at E |
+| P3r, another draw (beside) | +0.14 ± 0.15 | +2.11 | -20.89 ± 2.55 | the leaf tables' draw |
+
+- **p1**: not under the line (P1l's bound +2.58). One measured cost: letting both players pick
+  the flop continuations wins +0.76 ± 0.14 pooled at the tables (mixed +1.54 ± 0.42), while
+  LBR6-wide-T wins more against it, +4.96 ± 2.24 beside the draw (against P3r, written after
+  the reading, `beside_p3r.py`). A candidate for its own test, not adopted. The other three
+  settings cost nothing measurable; the trigger and the precision are better than their
+  alternatives at the tables.
+- **Kevin's decision (9 Dec 2026, on the manager's recommendation)**: S_pf is adopted with p1,
+  p3 and p5 at their current settings; P1l is not adopted (its table gain comes with more loss
+  to LBR6-wide-T, and resistance to exploitation ranks above it).
+- **p3**: no measured cost; "not under the line" only by resolution (maniacs' bound +2.08;
+  a plain redraw reaches +2.11).
+- **p5**: under the line; one flag at maniacs, of 56 readings where about 0.7 are expected by
+  chance; the floor is worse against LBR6-wide-T.
+- **Beside: the leaf tables' draw moves LBR6-wide-T by about 21** (C's tables against P3r's,
+  the same build on another seed, 20.89 ± 2.55; the gap is after the flop), seven times E's
+  SE, and the tables not at all (P3r pooled +0.14 ± 0.15). An E figure of a preflop-search
+  agent on one draw carries that spread. Nothing completed is reinterpreted.
+- **Beside, never judged**: no fallback and no illegal action in any arm; the engine could
+  not replay 16 of about 2.3 million decisions in each comparison; C's compare.py flags are
+  the lab blueprint's known ones (10 folds of AA before the flop in 840,000 hands).
+- **Deviations**: Amendments 1 to 3 (lab_t; two clock fields; the split over four containers,
+  with the leaf tables checked on content); two container restarts (shards replayed whole);
+  the preflop search's solve times can't be reported (`search lbr6` records them only for
+  `search6:` names).
+- **Compute**: 61.4 core-hours judged (E 48.9, T 12.5), from 20:00 UTC on 8 Dec to 03:13 on
+  9 Dec. **$0.** Every shard is in `results/shards.tar.xz`; re-reading it reproduces the
+  reading byte for byte.
+
 ## S1b.0: (b) at full scale, the pilot run and read; the judged run costed and resized (9 to 10 Dec 2026)
 
 The pilot of `runs/s1b/r0_search/PLAN.md` ran on 9 Dec 2026 under Kevin's small-run rule
