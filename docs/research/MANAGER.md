@@ -30,7 +30,25 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (7 Dec 2026, 03:45 UTC)
+## Latest (10 Dec 2026)
+
+- **Budget**: Kevin raised the project budget from $100 to $2,000 (10 Dec); each paid run's cap
+  still goes to him, with the four safeguards. Spend so far about $23.59 (the r0_search pilot
+  $1.87 on 9 Dec, cap $4.80).
+- **Merged since 7 Dec**: #221 to #227, #229 (S1b launch prep: q, j, r, s approved by Kevin
+  8 Dec, t declined), #231 (r0_search seeds moved to 1,301,821 to 1,301,845), #233 (option B:
+  Pass, S_pf +0.92 +/- 0.34 pooled; S_pf carried forward as the (b) searcher).
+- **Kevin's decisions**: 8 Dec j, r, s; 9 Dec S_pf adopted with p1, p3, p5 at their current
+  settings (P1l not adopted).
+- **Held**: #228 (S1b engine part) and #230 (S_pf trade-offs) wait for the r0_search pin-test fix.
+- **Next**: r0_search judged run (priced from the pilot, Kevin's cap); a stronger-blueprint plan
+  in parallel. The lab_n key went to workers by send_message only, with Kevin's OK (never in
+  the repo).
+- **Reminders**: the 4-hourly check-in and the 19 Dec cloud-quota reminder were deleted 9 Dec so
+  Kevin's Mac could attach (Remote Control). Kevin's cloud quota (C4A 96 in us-central1, all
+  regions 104) was refused 5 Dec; worth retrying.
+
+## Earlier (7 Dec 2026, 03:45 UTC)
 
 - **E1b done** (PR #219, $0): the no-pruning bank for S1b.0's case-B comparisons. Proposed counts
   (Kevin to confirm with the S1b note): LBR6-wide-T 6,000 deals, 3 runs an arm (10 at sigma's
@@ -62,7 +80,7 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - **Small paid runs (Kevin, 3 Dec, approved wording in CLAUDE.md):** $5 or less and within
   3 h are pre-authorized within the $100; short plan; dry run only for new or changed
   pipelines; report result and cost after; no subdividing.
-- **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
+- **Spend against the budget ($100 until 10 Dec, now $2,000; from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
   $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80), menu and bucket job on Mark 3 $2.56 (4 Dec),
   (b)'s cloud tries $0.24 (s1b-b-lab-n, refused at equivalence: VM Python 3.11) and $2.65
   (s1b-b-lab-n-2, equivalence passed, stopped at 111.6 GB of 128 GB: rayon pools and malloc
