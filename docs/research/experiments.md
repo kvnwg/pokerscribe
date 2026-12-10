@@ -9154,6 +9154,61 @@ times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
 - **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
   plan names S_pf as the searcher if he continues S1b.
 
+## S1b: a stronger base blueprint, planned at $0 (10 Dec 2026)
+
+A worker for Manager Fred, after Kevin raised the budget to $2,000 (10 Dec) and asked for the
+strongest route. `runs/s1b/blueprint2/PLAN.md`. $0, nothing launched or promoted; every paid
+step's cap goes to Kevin.
+
+- **Where R0-P loses** (3 Dec's split, the same agent as R0-P, each hand credited to its first
+  parting decision; the mean of the seven training tables, -19.4): hands with a limp read as an
+  open -11.0 (preflop -7.47, postflop -3.54; stations -52.3, fish247 -14.9); unlimped preflop
+  -7.40 (maniacs -26.9, all facing a raise; stations -16.1); postflop in unlimped pots -0.19;
+  misread all-ins -0.47; off tree -0.10. Multiway preflop isn't separable from the records.
+  B0 wins +111.2 raw at stations where the blueprint loses: much of the limp loss is B0's
+  exploitation of the bots.
+- **Tree sizes at k200** (`blueprint size`, main, today): six-lean 1,384,710,084 sets (Mark 3's
+  stage log agrees); six-lean-reraises 4,374,137,660 (3.16 times, checkpoint about 196 GB);
+  six-lean-opens 3,557,529,020; six-lean with limps 10,068,336,284 (7.27 times); reraises with
+  limps 30.05B (dense 781 GB, doesn't fit 512 GB).
+- **Recommended, Route 1: Mark 3 trained on.** A0 reads the calibration's 2,048M and 4,096M
+  files (kept, never measured at the tables; Phase 8's Check 1 was approved but never run)
+  against R+ at the seven training tables with LBR6-fcpa6, LBR6-wide-T and the arena: about $2,
+  cap $4.80 (small-run rule; 4,096M repeated on fresh decks), or an 8-vCPU machine beside
+  r0_search, or $0 on Kevin's Mac. A1
+  continues Mark 3's run from its 4,096M checkpoint with pruning off (T29) to 8,192M, 16,384M and
+  32,768M, each doubling read against the one before and continued only while 0.53 times the
+  last gain clears 0.025 bb/100 a dollar of the next doubling (ROADMAP 2.10's curve rule):
+  $19.2 central if it stops at 16,384M, $38.7 to 32,768M, $50.6 slow, cap $60. The new base's
+  leaf tables: about $6.8, cap $8.40. Route 1 in all: $28 to $48 central, $63 slow, caps $73.20.
+  About 1.5 to 2.5 days at the 72-vCPU quota; a higher quota runs it beside other runs but
+  doesn't shorten the training.
+- **Expected** (blueprint, training tables, over R0-P): about +4 (+1.5 to +6.5) from the 4,096M
+  file, by the lab's t256 doublings mapped by iterations per information set; about +1.3 more to
+  16,384M and +1.5 to 32,768M; about +5 in all (+2 to +8). The share that survives S_pf (alpha)
+  is unmeasured; an optional $0 lab check gives it.
+- **Not recommended now**: Q_re at full scale (about $300 central, about +1 over Route 1 at equal
+  training per information set, about 0.004 bb/100 a dollar) and limps for everyone (about $680,
+  about +0.5). Shown not to help: bigger preflop menus at matched iterations, more buckets, limps
+  at equal iterations, L, snapshot-mean dense, IW pruning at -30,000.
+- **Said once**: with S_pf (+7.2 to +14.4 projected) and Route 1, the central projection against
+  B0 is about -4 from -18.3; +1.5 only near the top of every range.
+- **Seeds**: `s1b-blueprint2`, 1,302,961 to 1,303,000 (`seeds.json`).
+- **Kevin's decisions**: A0's machine; A1's cap after A0; whether "+2 in all" applies to A1
+  alone or to the series, and whether the per-dollar bar may stop it early; continuation or a
+  fresh unpruned run (+$5.5 to $7.2); trade-offs t1 (the menu) and t3 (limps), unknown and kept
+  from R0-P; when S1b launches on the new base.
+- **Not verified**: that Mark 3's run folder still holds the 2,048M and 4,096M files and the
+  4,096M checkpoint (a listing on Kevin's Mac, $0).
+- **Later the same day** (Manager Fred, Kevin's guidance): the plan is now the synthesis of the
+  design worker's `DESIGN.md` and the crossover worker's lab results, folded in when they land
+  (PR #237 stays a draft). A0 repeats the 4,096M comparison on fresh decks (cap $4.80) and its
+  job code gets a fresh-session review; A1 waits for the free check and the crossover reading.
+  New section 10: play-time memory and decision speed against the app's 10 s deadline with the
+  blueprint fallback (reported, not a gate): Route 1 keeps S_pf's leaf tables at 117.8 GB (f16
+  about 59 GB), Routes 2 and 3 multiply them by 4.1 and 4.6; S_pf's lab speed on one thread,
+  p95 16.0 s, would fall back on roughly 5% to 10% of decisions at 10 s.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

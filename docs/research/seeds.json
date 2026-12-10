@@ -333,6 +333,14 @@
       "date": "2026-12-08"
     },
     {
+      "name": "s1b-blueprint2",
+      "milestone": "S1b",
+      "seeds": [1302961, 1303000],
+      "use": "A stronger base blueprint, Route 1 (docs/research/runs/s1b/blueprint2/PLAN.md): A0, Mark 3's 2,048M and 4,096M files against R+, and A1's doubling readings, each stage against the one before, all on the same decks on purpose so the curve is paired. Table i of TUNING_TABLES 1,302,961 + i; LBR6-fcpa6 1,302,968; LBR6-wide-T 1,302,969; the arena 1,302,970; A0's repeat of 4,096M against R+ on fresh decks, table i on 1,302,971 + i (also the fresh-run fallback's readings, if it runs); 1,302,978 spare; BR6 on A1's last file, training 1,302,979, valuation 1,302,980 + seat (the free check's BR6 values on the same seeds, on purpose). The lab free check: tables 1,302,986 + i, LBR6-fcpa6 1,302,993, LBR6-wide-T 1,302,994, the arena 1,302,995, BR6 training 1,302,996. 1,302,997 to 1,303,000 held for reruns. Training seeds: A1 continues Mark 3's run (seed 1); the fresh-run fallback and the lab R use seed 1.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/PLAN.md",
+      "date": "2026-12-10"
+    },
+    {
       "name": "s1b-regression",
       "milestone": "S1b",
       "seeds": [1302701, 1302800],
