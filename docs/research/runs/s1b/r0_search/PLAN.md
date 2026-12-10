@@ -94,6 +94,8 @@ the sha256 of the file it ran.
 - **N_T**: the same at each table, a multiple of 600, at least 3,000 and at most 12,000: the
   smallest whose projected **SE_H** is at most **3.0**, from the pilot's per-deck sd of H (the
   pilot plays b and t on the same decks, so it measures H's spread directly); 12,000 if none.
+  **Amendment 2 (10 Dec) replaces this rule for the judged run: 30,000 hands a table, sized for
+  a clear answer.**
   - Why SE_H: the reading decides on H, whose SE includes R+ minus B0's own spread.
   - Why 3.0: a 95% interval of about ± 5.9, inside the 5 to 10 bb/100 a 19.8 gap needs.
   - At the lab's spreads (588 a hand for G, 2.14 x sqrt(75,600); 512 for R0-P minus B0 on the
@@ -444,6 +446,7 @@ rates and stops below are used.
 
 - **N_T = 7,800 hands a table** (the rule: projected SE_H 2.91, the smallest multiple of 600 with
   SE_H at most 3.0; at 12,000, SE_H 2.35 and SE_G 1.72). The lab's spreads had put it at 10,200.
+  **Amendment 2 (10 Dec) sets the judged run's size for a clear answer instead: 30,000.**
 - **memory.shard_gb = 5 GB** for t, p and the speed run (1.25 x 3.71 GB, rounded up to half a
   GB), so all 64 slots search.
 - **The speed run: 300 deals** (about 0.3 hours on one slot, inside the shards).
@@ -460,8 +463,9 @@ rates and stops below are used.
 
 ### The judged run's projection
 
-At 7,800 hands, $2.3423 an hour for the play run and $1.537 for the build run (5 Dec's and 27
-Nov's prices; today's go in at the launch), in hours:
+As read on 9 Dec, at the rule's 7,800 hands (Amendment 2's 30,000 has its own table there),
+$2.3423 an hour for the play run and $1.537 for the build run (5 Dec's and 27 Nov's prices;
+today's go in at the launch), in hours:
 
 | Part | Run | Hours |
 | --- | --- | --- |
@@ -495,8 +499,8 @@ the kept tables, about $2.40 a month, is outside the caps (Cost).
 
 ### The outcome odds, for Kevin with the cap
 
-From the pilot's spread of H, at the two sizes, if the true transfer factor f is 0.5 (H about
--11.6) or 1.0 (H about -4.9):
+From the pilot's spread of H, at the two sizes the first rule allowed (Amendment 2's 30,000 has
+its own table there), if the true transfer factor f is 0.5 (H about -11.6) or 1.0 (H about -4.9):
 
 | Hands a table (SE_H) | True f | Closes the gap | Can't tell | Falls short |
 | --- | --- | --- | --- | --- |
@@ -512,10 +516,12 @@ that into "falls short". The rule's size is 7,800; 12,000 is Kevin's to buy.
 
 ### For Kevin to accept with the cap
 
-- The cap: **S alone, $12** (central $8.91), or **S and S_pf, $14** (central $10.69), each split
-  as above; or the 12,000-hand rows. With S alone, `judged.json` drops comparison p and agent
-  S_pf before the launch and nothing else changes (trade-off g).
-- The odds above.
+- The size and the cap, at Amendment 2's 30,000 hands: **S alone, $18** (central $13.92;
+  $8.40 + $9.60), or **S and S_pf, $26** (central $20.76; $8.40 + $17.60); or another of its
+  rows (21,600, 36,000, 95,400). With S alone, `judged.json` drops comparison p and agent S_pf
+  before the launch and nothing else changes (trade-off g).
+- The odds (Amendment 2): at 30,000, f = 1.0 reads "falls short" 99% of the time and f = 0.5
+  100%; near the bar (f about 1.25 to 1.5) "can't tell" stays about 40%.
 - Trade-offs a to d (Safeguards), whose costs to play are unknown: S's iteration counts kept as
   calibrated on the lab file (a), the leaf tables at 16M deals (b), the pfleaf at 20,000 flop
   deals (c), S_pf's preflop search with its heads-up defaults (d). #230 measured c and d on
@@ -529,9 +535,10 @@ that into "falls short". The rule's size is 7,800; 12,000 is Kevin's to buy.
 ### Before the launch, where each item stands
 
 - The pilot read, no stop tripped, its report to the manager: **done** (this section).
-- The [P] values: **done**; `judged.json`'s `build` and sources: **taken after #228 and #230
-  merge**, from main (the job refuses other sources; `test_the_judged_config_is_the_plan`
-  checks them against the checkout).
+- The [P] values: **done**; the size: **30,000** (Amendment 2); `judged.json`'s `build` and
+  sources: **taken after #228 and #230 merge**, from main (the job refuses other sources;
+  `test_the_judged_config_is_the_plan` checks them against the checkout).
+- The batched uploads (#236): **to merge before the play run's launch**.
 - The reader's sha256 at the launch commit: `2529c528...` (unchanged).
 - The review's findings: **answered** (below).
 - Kevin's cap, the odds, trade-offs a to d and the bucket's storage: **with Kevin**.
@@ -634,6 +641,86 @@ unchanged (its sha256 above). The statistic, the reading, the sizes and every ru
 before. The dry runs (`dry_run/`) played their stand-in files on the old numbers: pipeline
 checks at $0, never results, so nothing they did is reused. `REVIEW.md`'s "Seeds" line is the
 review of the old block, kept as written.
+
+## Amendment 2 (10 Dec 2026, before the judged run): the size, for a clear answer
+
+**Why.** Kevin raised the project budget from $100 to $2,000 on 10 Dec 2026 (the manager's #235:
+CLAUDE.md, `ROADMAP.md` "Money"), and the manager asked for the judged run to be sized for a
+clear answer rather than for the old budget. The rule in Sizes (SE_H at most 3.0, at most 12,000
+hands) was written to fit $100: at its 7,800 hands, if the transfer is good (f = 1.0), the run
+says "can't tell" 40% of the time.
+
+**The rule, in place of N_T's for the judged run.** N_T is the smallest multiple of 600 at which,
+if f = 1.0 (H about -4.9), the reading is "closes the gap" or "falls short" with probability at
+least 0.99, by the reader's own `odds` and `projected_se` at the pilot's per-deck sd of H (16.66,
+`pilot_results/read.json`). That is **30,000 hands a table** (SE_H 1.48, SE_G 1.09). It uses only
+the pilot's spread, never its G, H or P, and no judged hand has been played. The reader is
+unchanged (its `--pilot` output keeps the first rule's 7,800 as the record);
+`test_the_judged_config_is_the_plan` computes the size again from `read.json` with the reader's
+functions.
+
+**The odds** at 30,000, and at the two sizes beside it that Kevin can choose instead:
+
+| Hands a table (SE_H) | True f (H) | Closes the gap | Can't tell | Falls short |
+| --- | --- | --- | --- | --- |
+| 21,600 (1.75) | 1.0 (-4.9) | 0% | 5% | 95% |
+| **30,000 (1.48)** | 0.5 (-11.6) | 0% | 0% | 100% |
+| **30,000 (1.48)** | **1.0 (-4.9)** | **0%** | **1%** | **99%** |
+| 30,000 (1.48) | 1.25 (-1.5) | 2% | 45% | 52% |
+| 30,000 (1.48) | 1.5 (+1.9) | 60% | 39% | 1% |
+| 36,000 (1.36) | 1.0 (-4.9) | 0% | 0.3% | 99.7% |
+
+What the size doesn't settle: a true H within about 3 bb/100 below the +1.5 bar (f about 1.25 to
+1.5). The "can't tell" window, 1.96 SE_H below the bar, narrows from 5.7 bb/100 at 7,800 hands to
+2.9 at 30,000, but a true value inside it is still read as inside it about 40% of the time.
+Making "falls short" 95% sure at f = 1.25 would take 95,400 hands a table: about $29 for S alone
+(a play run of about 9.4 hours) or $50 with S_pf (about 18.7 hours on Spot). Not proposed, since
+the plan's anchors are f = 0.5 and 1.0, but Kevin's to buy.
+
+**The cost** at 30,000 (the reader's projection, as in "The pilot's read"; today's prices go in
+at the launch):
+
+| Kevin's choice | Build run | Play run | Central | Cap (1.25 x central, rounded up) | Build run's cap + play run's |
+| --- | --- | --- | --- | --- | --- |
+| **S alone, 30,000 hands** | $6.71 (4.37 h) | $7.20 (3.08 h) | **$13.92** | **$18** | $8.40 + $9.60 |
+| **S and S_pf, 30,000 hands** | $6.71 | $14.05 (6.00 h) | **$20.76** | **$26** | $8.40 + $17.60 |
+| S alone, 21,600 hands | $6.71 | $5.31 (2.27 h) | $12.02 | $16 | $8.40 + $7.60 |
+| S and S_pf, 21,600 hands | $6.71 | $10.24 (4.37 h) | $16.95 | $22 | $8.40 + $13.60 |
+| S alone, 36,000 hands | $6.71 | $8.55 (3.65 h) | $15.27 | $20 | $8.40 + $11.60 |
+| S and S_pf, 36,000 hands | $6.71 | $16.77 (7.16 h) | $23.49 | $30 | $8.40 + $21.60 |
+
+The play run at 30,000: R+ against B0 0.16 hours, S against R+ 2.73, S_pf against R+ 2.92, plus
+0.19 for boot, bindings and the kept tables' fetch. Each play cap is at least 1.25 times its
+central (17.60 against 17.56, the closest), and its budget stop (15 minutes before the cap)
+leaves 3.9 hours for 3.1 (S alone) or 7.3 for 6.0 (with S_pf). The central for S alone, $13.92,
+is under the $20 stop.
+
+**What else changes:**
+
+- **The shards**: b 350, t 1,750 and p 1,750 (with S_pf).
+  - t and p keep 120 hands a shard, the size the pilot measured. A bigger shard would fill the
+    searcher's caches (1,024 entries each), whose memory the pilot never measured.
+  - The job still runs every t shard before any p shard, so a stop costs p first.
+- **The uploads**: about 15,400 shard files. tools/cloud sent each artifact alone, at a few
+  seconds a file; the pilot's 630 kept pace, but at this size the backlog would outlast the run.
+  The small artifacts now go up in batches (**#236**), which must be on main before the play
+  run's launch. The build run's few small records are #236's first real use, checked in
+  `LAUNCH_JUDGED.md` before the play run.
+- **Time on Spot**: the play run with S_pf takes about 6 hours. A preemption restarts the
+  machine (tools/cloud), and the job runs only the shards without a done file.
+- **The configs**: `tables_run.hands` is 30,000 in `judged.json` and `judged-build.json`.
+
+**Unchanged:**
+
+- the statistic, the reading and its bar, and the stops;
+- the memory reservation: 5 GB a searching shard, 64 slots;
+- the speed run: 300 deals;
+- the seeds: the hands come from each table's seed, so more hands need no new seed;
+- the builds and route B;
+- the reader (sha256 `2529c528...`).
+
+**Trade-offs (Safeguard 1)**: none added; this buys precision. Kevin chooses the size with the
+cap: 30,000 is this amendment's, and 21,600, 36,000 or 95,400 are his to choose instead.
 
 ## Files
 

@@ -14,6 +14,7 @@ import time
 import pytest
 
 from tools.s1b_r0s import job as J
+from tools.s1b_r0s import read as R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -93,6 +94,15 @@ def judged(name="judged.json"):
     return load(os.path.join(os.path.dirname(PILOT), name))
 
 
+def clear_answer_n(deck_sd_h: float, tables: int, q: float = 0.99) -> int:
+    """Amendment 2's size: the smallest multiple of 600 (from 3,000) with a clear reading at
+    probability q or more if f = 1.0 (H = R0-P's -18.3 plus the lab's 13.44)."""
+    n = 3000
+    while 1 - R.odds(R.R0P + R.LAB_G, R.projected_se(deck_sd_h, n, tables))["can't tell"] < q:
+        n += 600
+    return n
+
+
 def test_the_judged_config_is_the_plan():
     """judged.json is the pilot's config with PLAN.md's judged values: only the listed keys
     differ, the seeds are the judged ones, both builds are kept, the [P] values are the pilot's
@@ -119,7 +129,7 @@ def test_the_judged_config_is_the_plan():
     tr = cfg["tables_run"]
     assert {k: v for k, v in tr.items() if k not in ("seed", "seeds", "hands")} \
         == {k: v for k, v in pilot["tables_run"].items() if k not in ("seed", "seeds", "hands")}
-    assert tr["seed"] == 1301833 and tr["hands"] % 600 == 0 and 3000 <= tr["hands"] <= 12000
+    assert tr["seed"] == 1301833 and tr["hands"] % 600 == 0 and tr["hands"] >= 3000
     assert cfg["speed"] == dict(pilot["speed"], deals=300, seed=1301840, condition="r0s-judged")
     with open(os.path.join(ROOT, "docs", "research", "seeds.json")) as fh:
         reg = {a["name"]: a for a in json.load(fh)["allocations"]}
@@ -127,10 +137,15 @@ def test_the_judged_config_is_the_plan():
     seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
         + list(tr["seeds"].values())
     assert sorted(seeds) == list(range(1301831, 1301841)) and lo <= min(seeds) and max(seeds) < hi - 4
-    # The [P] values, as the reader set them from the pilot.
+    # The [P] values, as the reader set them from the pilot. N_T by the rule as first written
+    # stays the reader's record (7,800); Amendment 2 (PLAN.md, 10 Dec) sizes the judged run for
+    # a clear answer instead: the smallest multiple of 600 at which, if f = 1.0, the reading is
+    # "closes the gap" or "falls short" with probability at least 0.99, by the reader's own
+    # odds and projected SE at the pilot's per-deck sd of H (never its G, H or P).
     with open(os.path.join(os.path.dirname(PILOT), "pilot_results", "read.json")) as fh:
         got = json.load(fh)["pilot"]
-    assert tr["hands"] == got["N_T"] == 7800
+    assert got["N_T"] == 7800
+    assert tr["hands"] == clear_answer_n(got["deck_sd"]["H"], len(tr["names"])) == 30000
     sg = cfg["memory"]["shard_gb"]
     assert sg["b"] == 2 and all(sg[k] == got["shard_gb"] == 5.0 for k in sg if k != "b")
     assert set(sg) == {c["name"] for c in cfg["comparisons"]} | {"speed"}
