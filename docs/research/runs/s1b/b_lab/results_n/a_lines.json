@@ -1,0 +1,1 @@
+{"compared": 20, "same_but_clock": 20, "differing": ["load_seconds", "peak_resident_bytes", "report.timing.hands_per_second", "report.timing.seconds", "resident_now.anon", "resident_now.file", "resident_now.peak", "resident_now.resident", "seconds"]}

@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-07T23:42:27Z",
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "nits",
+  "--seed",
+  "1301575",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "4200",
+  "--save",
+  "/root/psb/out/scratch/t-nits-007/result.json"
+ ],
+ "cpu_seconds": 3330.203742,
+ "cwd": "/root/psb/play",
+ "exit": 0,
+ "files": {
+  "t-nits-007.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-nits-007.json": "c9d70e9bf63f580fbd622dd24d749fcbe1e62dbcc7857ec6ac4202ee139bff2a",
+  "t-nits-007.out": "045a24a17f69cb450d07ed948dafb9cd8c4485cd5eafe09135001e3565178257"
+ },
+ "host": "vm",
+ "name": "t-nits-007",
+ "peak_bytes": 1899040768,
+ "peaks": {
+  "RssAnon": 1743302656,
+  "RssFile": 79273984,
+  "RssShmem": 0,
+  "VmRSS": 1814188032
+ },
+ "seconds": 3210.3981291070004,
+ "shard": {
+  "first": 4200,
+  "hands": 600,
+  "seed": 1301575,
+  "table": "nits"
+ }
+}

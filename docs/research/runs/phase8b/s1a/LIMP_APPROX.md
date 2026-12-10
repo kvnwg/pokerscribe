@@ -562,7 +562,7 @@ The brief's six questions:
    +8.84 ± 0.91, mostly bigger isolation raises at fish247. That is opponent modelling, outside
    this study's options.
 
-## 12. Stage 2: the proposal (held; nothing has run)
+## 12. Stage 2: the proposal (run: (c) in section 16, (b) in section 17)
 
 Stage 1's rules choose the arms (`experiments.md`, "Stage 2: pre-registered separately"):
 
@@ -783,3 +783,195 @@ per-hand files and the k10 tables are in this container only. If it's reclaimed 
 2 is held:
 - (c) is unaffected: it trains new files on rebuilt k10 tables (checksums in the pre-registration) and pairs with Stage 1 through `results/rows/` and LBR6's per-deal rows;
 - (b) would retrain M180 for its repeat (5.6 h), or pair with the extra's rows only.
+
+## 16. Stage 2(c): the second trainings (6 Dec 2026)
+
+Pre-registration: `experiments.md`, "S1a: cheap approximate limp handling, Stage 2(c) second
+trainings". S' (training seed 1,301,301) and M' (1,301,302) on Stage 1's specs, trainer and
+k10 tables (sha256s in `limps_approx/results/stage2_files.sha256`). Every table run is on P2's
+deals (1,301,311), so each pairs hand by hand with Stage 1's runs there. Units: bb/100, the
+training tables pooled (the mean of the tables), replayed 6 times. The stops and restarts are
+in section 18.
+
+**The primary reading: INCONCLUSIVE.** Each 180M file's class A against S64 on 1,301,311:
+
+| Arm | File | Class A against S64 |
+| --- | --- | --- |
+| S | S180 (Stage 1) | +3.28 ± 0.71 |
+| S | S'180 | +1.89 ± 0.93 |
+| M | M180 (Stage 1) | +3.70 ± 0.94 |
+| M | M'180 | +2.96 ± 0.91 |
+
+Δ = +0.75 with SE 0.78 (pooled two-sample t, 2 degrees of freedom). The one-sided 97.5% lower
+bound is -2.63, not above 0, so it doesn't PASS. The one-sided 95% upper bound is +3.04, not
+under 2, so it doesn't FAIL. As the pre-registration expected, two runs an arm can't settle a
+difference this size. There was no PASS, so no re-read on 1,301,371
+(`limps_approx/results/stage2/c_primary.json`).
+
+**Beside it, with no rule.** T is the total, A and B the classes, G class A at the original
+tables minus at the twin tables, paired:
+
+| Reading | T | A | B | G |
+| --- | --- | --- | --- | --- |
+| P2 (Stage 1: M180 against S180) | -1.46 ± 1.29 | -0.16 ± 0.84 | -1.30 ± 0.98 | +0.58 ± 0.94 |
+| P2' (M'180 against S'180) | +0.97 ± 1.25 | +1.37 ± 0.84 | -0.40 ± 0.92 | +2.38 ± 0.93 |
+| X (Stage 1: S180 against S64) | +6.54 ± 1.00 | +3.28 ± 0.71 | +3.27 ± 0.72 | +2.78 ± 0.79 |
+| X' (S'180 against S'64) | +4.78 ± 1.04 | +3.60 ± 0.73 | +1.17 ± 0.73 | +3.02 ± 0.80 |
+| P1' (M'180 against S'64) | +6.53 ± 1.32 | +5.43 ± 0.91 | +1.09 ± 0.96 | (no twin run) |
+
+- P2' doesn't meet rule 2's first half (T +0.97, under 2 SE). Its B is within 2 SE, so P2' is
+  limp handling alone (rule 3's last bullet). Its G, +2.38 ± 0.93 (z 2.56), is over 2 SE, where
+  P2's was +0.58: the second pair of trainings reads a limped-pot gain at equal iterations that
+  the first pair didn't.
+- X' repeats the extra: S's own tree, trained from 64M to 180M, gains +3.60 in class A
+  (Stage 1: +3.28) and +3.02 in G (+2.78).
+- P1' is the limp patch over its own S'64: +5.43 in class A. P1 (Stage 1, other deals) was
+  +2.60 ± 0.94.
+
+**Training noise, paired by deal** (the same deals, Stage 1's file minus Stage 2's):
+
+| Difference | T | A | B | σ_T reading, class A |
+| --- | --- | --- | --- | --- |
+| P2' minus P2 | +2.43 ± 1.66 | +1.53 ± 1.11 | +0.90 ± 1.24 | |
+| X' minus X | -1.77 ± 1.37 | +0.33 ± 0.97 | -2.10 ± 0.97 | |
+| S180 minus S'180 (against S64) | +3.00 ± 1.24 | +1.38 ± 0.86 | +1.62 ± 0.91 | 0.77 |
+| M180 minus M'180 (against S64) | +0.99 ± 1.30 | +0.74 ± 0.85 | +0.25 ± 0.99 | 0 |
+
+The σ_T reading is sqrt((d² - SE²)/2) from one difference (1 degree of freedom): a reading, not
+an estimate. E's (M45 against M45', Stage 1) was +3.16 ± 1.45, a reading of 2.0. At 180M the
+class-A training noise reads smaller than at 45M. The four run scores' spread is sd 0.98
+(arm S) and 0.52 (arm M), about what the deals alone give, since the pooled t ignores the
+pairing.
+
+**LBR6-wide-T** (4,000 deals on 1,301,341, Stage 1's deals; De is the exploiter's gain over the
+base, paired by deal; rule 7 flags a 95% upper bound over +20):
+
+| File | Base | De (all-in equity) | 95% upper | Flag |
+| --- | --- | --- | --- | --- |
+| M'180 | S'180 | -9.6 ± 12.2 | +14.4 | no |
+| S'180 | S'64 | +12.5 ± 7.7 | +27.6 | yes |
+| S'64 | S64 | +15.6 ± 11.5 | +38.3 | yes |
+| S'180 | S64 | +28.1 ± 11.9 | +51.4 | yes |
+| M'180 | S64 | +18.6 ± 11.9 | +41.9 | yes |
+
+Stage 1 had M180 against S180 at -2.3 and S180 against S64 at +4.8 (both flagged on the
+letter). S'64 is a second training of S64's own spec, and LBR6 already reads +15.6 between
+them, so the comparisons against S64 carry that training noise too. The limp tree is no more
+exploitable than S's at equal iterations, in either training.
+
+**The arena** (20,000 deals on 1,301,351, all-in equity, Stage 1's deals):
+
+| File | Stage 1 | Stage 2(c) |
+| --- | --- | --- |
+| S64 / S'64 | +184.4 ± 6.7 | +198.0 ± 6.6 |
+| S180 / S'180 | +179.7 ± 6.3 | +180.5 ± 6.2 |
+| M180 / M'180 | +202.3 ± 6.6 | +196.4 ± 6.6 |
+| `route:S64;M180;all` / `route:S'64;M'180;all` | +201.0 ± 6.6 | +201.2 ± 6.5 |
+
+M minus S at 180M over the two trainings: +19.2, SE 3.0 (pooled t, 2 degrees of freedom,
+descriptive; the four runs share the deals). In the arena, against `call` and the loose mixes,
+the limp tree's gain repeats. Two trainings of one spec can differ by more than that SE, though: S'64 is +13.6
+over S64.
+
+**CPU** (`limps_approx/results/train.jsonl`, 4 threads): M' took 73,813 CPU seconds over its six
+sessions (20.5 CPU-hours). S' took 16,149 (64M to 120M) and 16,838 (120M to 180M). Its 64M
+sessions were cut by restarts and only the last one's 1,713 are logged; S's own 64M took 19,395.
+
+**What (c) says.** At the training tables the question stays open: one pair of trainings reads no
+limped-pot gain at equal iterations (P2), the other reads one (P2', G z 2.56), and the screen over
+both is inconclusive. Against `call` and the loose mixes (the arena) the limp tree is ahead in
+both trainings. The training noise at 180M reads smaller than E's at 45M.
+
+## 17. Stage 2(b): a coarse patch (6 Dec 2026)
+
+Pre-registration: `experiments.md`, "S1a: cheap approximate limp handling, Stage 2(b) a coarse
+patch".
+- **The k5 tables:** `abstraction-build build --buckets 5`. Every setting but the buckets matched
+  k10's build log, checked before training. The sha256s are in `stage2_files.sha256`.
+- **M5:** M's spec (training seed 1) on the k5 tables, to 180M.
+- **M5's cost:** 62,644 CPU seconds (17.4 CPU-hours; M' took 73,813). It peaked at 4.8 GB
+  resident (M': 6.0 GB) and its file is 0.57 GB (M180: 0.93 GB). The trainer counted 65.0M
+  touched slots, against M's 95.9M.
+
+**The primary reading: CAN'T TELL.** Δb is A(M5 against S64) minus A(M180 against S64), paired
+deal by deal. Both routers play S64 outside class A, so Δb is also `route:S64;M5;all` minus
+`route:S64;M180;all`:
+
+| Deals | Δb | Δb - 2.5 SE | Upper 95% |
+| --- | --- | --- | --- |
+| P2's (1,301,311) | -2.41 ± 0.92 | -4.72 | -0.89 |
+| The repeat (1,301,361) | +0.31 ± 0.88 | -1.89 | +1.76 |
+
+- NO-WORSE needs Δb - 2.5 SE above -2 on both deal sets. P2's deals miss it at -4.72.
+- WORSE needs P2's upper bound under -2. It's -0.89.
+- So the reading is CAN'T TELL. The bar's LBR condition can't be read, since LBR6 never reaches
+  a spot a router changes. That is a stated gap, not a pass
+  (`limps_approx/results/stage2/b_primary.json`).
+
+Δb by table, P2's deals then the repeat: mixed +0.12 and -1.46, stations -6.59 and +6.90, nits
+-0.44 and +0.92, tags -1.13 and -0.15, lags -1.15 and +0.42, maniacs -2.61 and -2.29, fish247
+-5.07 and -2.14. Only maniacs and fish247 are negative both times.
+
+**Beside it.** M5 against S64 on P2's deals reads T +0.60 ± 1.44, A +1.29 ± 0.97 and B -0.68 ±
+1.06. On the repeat its class A is +3.14 ± 0.94, against M180's +2.83 ± 0.91 there. M180's class
+A on P2's deals was +3.70 ± 0.94.
+
+**The arena** (Stage 1's seed): `route:S64;M5;all` +193.9 ± 6.5 against `route:S64;M180;all`
++201.0 ± 6.6, so k5 minus k10 is -7.1 ± 9.3 (unpaired). Over S64 (+184.4) the k5 router gains
++9.5 ± 9.3, and the k10 router +16.6 ± 9.4.
+
+**The audit of M's tree** (M180 against itself on 1,301,311, the hook of measurement A, all seven
+tables; section 2 has S's):
+- **Limps:** read as limps 48,241 times of 48,241. S's tree read none of its 48,931 as limps
+  (it reads them as opens or calls of an open).
+- **Flop pot and SPR:** read at their real size, median ratio 1.00 at every table. S's tree read
+  the pot at 2.20 to 2.33 times and the SPR at 0.42 to 0.45. At maniacs the lower quartile of the
+  pot ratio is 0.78: bigger multiway pots than the tree's sizes.
+- **Decisions off the tree:** preflop 0.6%, flop 2.9%, turn 2.9%, river 3.0% (S's tree: 0.2%,
+  1.5%, 1.6%, 1.8%).
+- **Class-A flops off the tree:** under 1% at four tables, 4.2% at mixed, 5.2% at lags and 23.7%
+  at maniacs (S's tree: 18.5% at maniacs).
+- **The limper's range:** the total variation distance between the range the tree believes and
+  the real one is 0.69, hands-weighted, against 0.12 from sampling alone (S's tree: 0.65 against
+  0.13). The limp tree reads the limp right, but its idea of who limps is as far from the bots'
+  as S's: the bots don't limp what equilibrium limps.
+
+**Kevin's list** for every comparison of both stages: `limps_approx/results/stage2/kevin_list.md`
+(`report.py`, extended with Stage 2's rows).
+
+**What (b) says.** The k5 patch can't be shown no worse than the k10 one. It loses 2.41 in class
+A on P2's deals, ties on the repeat, and the arena points the same way without significance.
+- **Saves:** 39% of the patch's slots by the pre-registration's count, 15% of the CPU, 20% of
+  the peak memory and 39% of the file.
+- **Costs:** up to about 2.4 bb/100 in limped pots at the training tables, not ruled out.
+
+Nothing is adopted.
+
+## 18. Stage 2: stops, deviations and files
+
+- **Stops.** Container restarts 4 to 9 (3 and 4 Dec) were each logged with what was lost:
+  - S' lost about 33, 6, 25 to 30 and under 10 minutes; M' started from zero twice.
+  - Restarts 5 to 9 came within about 10 minutes of the session going idle. A watch that wakes
+    the session (on each step, and every 30 minutes) kept the container up from 6 Dec on: no
+    restart in 12 hours.
+  - Checkpoints have been every 10 minutes since the sixth restart (#185); Stage 1 used 30.
+  - Kevin paused Stage 2 from 4 Dec 08:35Z to 6 Dec 09:54Z to save usage
+    (`limps_approx/STATUS.md`). M' then started from zero. Every file was checked against
+    `stage2_files.sha256` before the resume.
+- **The code.** After #173 merged, the drivers ran from main's tree. Its one change they use,
+  `compare.py` in #180, alters only how `search6:` workers start; blueprint and route agents fork
+  and preload as before. `report.py` gained Stage 2's rows, which is analysis only.
+- **CPU.** S'64's first two pieces are estimated (`results/unlogged_training.json`, about 13,880
+  s); every other session is logged.
+- **Not run, as pre-registered:** (c)'s re-read on 1,301,371 (no PASS), and LBR6 for (b).
+- **Cost.**
+  - (c): about 3.3 h of S' training, 5.2 h of M' and 1.6 h of runs, against 11.3 estimated.
+  - (b): 4.4 h of M5 and 0.7 h of runs, against 6.5.
+  - All at $0, in this container.
+- **Files** (`limps_approx/results/`):
+  - `stage2/`: the summaries, the primary readings (`c_primary.json`, `b_primary.json`), LBR6's
+    reports and rows, the arenas, the audit's summary, the k5 build log, Kevin's list;
+  - `rows/c2/` and `rows/b2/`: the compacted per-hand rows;
+  - `stage2_files.sha256`, `steps.jsonl` and `train.jsonl`.
+
+  The trained files and the k5 and k10 tables are in this container only.

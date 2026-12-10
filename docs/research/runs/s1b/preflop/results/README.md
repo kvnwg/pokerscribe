@@ -94,3 +94,148 @@ Beside, never judged:
   rest of compare.py's flags are strategy flags, in the `.out` files.
 - Two tables lose by more than 2 SE (nits -2.3 ± 0.7, tags -1.7 ± 0.8) and two win (lags, maniacs);
   each table is beside, the pooled figure is the condition.
+
+## t1, read once (`../read_t1.py`, `t1/reading_t1.json`)
+
+`../T1.md`'s follow-up on trade-off t1: the menus' 32M files against R (B at 64M) at the seven
+training tables, 60,000 hands a table on 3(b)'s T seeds, so that each deck pairs with the 64M
+runs'; then B's own 16M and 32M files, the calibration. `run_t1.sh` played them from 21:18 UTC
+(4 Dec) to 02:50 UTC (5 Dec), alone in the container.
+
+**The container restarted** between 23:22 and 01:00 UTC, which stopped the run during
+Q_op32's maniacs table. That table was played again from its first hand at 01:01, on the same
+seed with the same command. The cut-off try's output was overwritten unread. Every other table
+ran once (`t1/steps.jsonl` lists the maniacs step twice). The checkout had moved from 32a23ed6,
+where t1 started, to 958a788 (3(a)'s reading committed on it). That commit changed only result
+files and `experiments.md`; the restart checked that nothing else differed.
+
+| bb/100 against R, "replayed 6 times", pooled over 420,000 hands | 32M | 64M | change, paired by deck |
+| --- | ---: | ---: | ---: |
+| Q_re | -13.0 ± 0.9 | -6.8 ± 0.9 | **+6.2 ± 0.7** (z +8.66) |
+| Q_op | -14.0 ± 0.9 | -7.3 ± 0.8 | **+6.7 ± 0.7** (z +10.11) |
+
+**Reading** (fixed in `../T1.md`): for both menus, the table loss shrinks with training. Every
+table's change is positive (Q_re +2.1 to +19.0, Q_op +2.4 to +19.7; stations gains most). This
+is consistent with t1 (undertraining on the bigger trees) without proving it.
+
+**Beside, the calibration** (never read as a condition): B16 against R, -13.0 ± 0.8; B32
+against R, -6.4 ± 0.6. Iterations per information set, from `../T1.md`, for each file:
+
+| File | Iterations per information set | Against R |
+| --- | ---: | ---: |
+| B16 | 0.21 | -13.0 |
+| Q_re at 32M, Q_op at 32M | 0.13, 0.16 | -13.0, -14.0 |
+| Q_re at 64M, Q_op at 64M | 0.26, 0.33 | -6.8, -7.3 |
+| B32 | 0.42 | -6.4 |
+| R (B at 64M) | 0.85 | 0 |
+
+Two plain readings of these figures (no SE across arms, and not part of the reading):
+- **At equal iterations** the menus stay about as far behind B. B gains about as much from 32M
+  to 64M (B32 loses 6.4 to B64) as the menus do (6.2 and 6.7).
+- **At equal iterations per information set** the menus don't look behind B. At 0.13 to 0.16
+  they lose about what B16 loses at 0.21. At 0.26 and 0.33 they lose about what B32 loses at
+  0.42.
+
+Whether the menus would match or beat B at the tables with B's training per information set
+(0.85, about 207M iterations for Q_re and 167M for Q_op, against B's 64M) is open. A $0 or paid run
+for it is a suggestion for the manager, not part of this reading.
+
+## t128, read once (`../read_t128.py`, `t128/reading_t128.json`, 7 Dec 2026)
+
+Option 2's free check, as `../T128.md` fixed it (Kevin's go, 7 Dec). Both trainings continued
+from their 64M checkpoints to 128M in this container (4,384 s and 4,350 s; peaks 9.6 and 6.1
+GiB sampled; sha256 `63fa8977...` and `3ec3fa16...`, `t128/files.json`, written at 08:32 UTC
+before any table run), then played at the seven training tables against R, 60,000 hands a table
+on t1's seeds, paired by deck with the 32M and 64M runs. Read once at 10:13 UTC (`t128/reading.log`).
+bb/100.
+
+| | 32M | 64M | 128M | d2 = x128 - x64 | Pace s = d2 - d1 | Projected crossing (d2 ± SE) | Least squares |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Q_re | -13.0 | -6.8 | **-1.7 ± 0.8** | **+5.1 ± 0.6** (z +8.01) | -1.1 ± 1.1 (z -1.00) | **160M** (156M to 165M) | +5.7 a doubling, 153M |
+| Q_op | -14.0 | -7.3 | **-4.0 ± 0.8** | **+3.3 ± 0.6** (z +5.56) | **-3.3 ± 1.0** (z -3.40) | **294M** (259M to 353M) | +5.0 a doubling, 206M |
+
+1. **Both losses keep shrinking** from 64M to 128M (d2 more than 2 SE above 0).
+2. **The pace**: no clear change for Q_re; **Q_op's shrinking slows** (it gained 6.7 from 32M to
+   64M, 3.3 from 64M to 128M).
+3. **At 128M both still lose** (x128 + 2 SE: Q_re -0.1, Q_op -2.4). Q_re is close to R.
+4. **The crossing**, projected, never measured: Q_re about 160M, before its information-set match
+   (207M); Q_op about 294M, well past its match (167M). The 32M-to-64M pace alone had predicted
+   about 137M and 136M (x128 about -0.6 for both): Q_re fell short of that by about 1 bb/100,
+   Q_op by about 3.
+5. **What it suggests** (not a test): for Q_re, undertraining explains nearly all of the table
+   loss at these sizes. For Q_op, the loss shrinks more slowly than undertraining alone predicted,
+   so something else may hold part of it (the opens menu itself, the abstraction, or R's tuning to
+   these tables).
+
+**By table**, 128M (d2): Q_re mixed -1.2 (+4.0), stations -8.0 (+15.3), nits -4.3 (+2.4), tags
+-1.7 (+2.6), lags +0.1 (+2.9), maniacs +2.3 (+4.7), fish247 +1.3 (+4.1). Q_op mixed -9.0 (+1.1),
+stations -3.6 (+6.4), nits -2.3 (+0.6), tags -4.7 (+2.1), lags -2.9 (+1.0), maniacs -6.7 (+7.8),
+fish247 +1.3 (+4.1). Every table's change is positive for both; Q_op's mixed, nits and lags
+barely move.
+
+**The container restarted** at about 09:11 UTC during Q_re128's fish247 table; it was played
+again from its first hand on the same seed, the cut-off try overwritten unread (`t128/steps.jsonl`).
+The 128M files' sha256s were checked unchanged before the restart.
+
+**Cost**: $0; 4 h 7 min (training 2 h 28 min, tables 1 h 39 min of play).
+
+## t256, read once (`../read_t256.py`, `t256/reading_t256.json`, 7 Dec 2026)
+
+The next free check, as `../T256.md` fixed it (the manager's go, 7 Dec, under Kevin's standing
+go for $0 work; pre-registered in 8049c41 before any training past 128M). Q_re was continued
+from 128M to 256M. R (B at 64M) was continued in a copy of its folder to 128M and 256M, with the
+binary that trained it (`bin/blueprint` d4f951b7, `../../p_lab/spec.json`; the copied 64M
+checkpoint's sha256 `16ac4b10...` matched the original). Each file played against R at the
+seven training tables on t1's seeds, paired by deck. Figures are bb/100, "replayed 6 times".
+
+| | 32M | 64M | 128M | 256M |
+| --- | --- | --- | --- | --- |
+| Q_re against R | -13.0 | -6.8 | -1.7 ± 0.8 | **+1.8 ± 0.8** |
+| B (R's training) against R | -6.4 | 0 | +3.7 ± 0.6 | +5.5 ± 0.7 |
+| Q_re against B at the same iterations (G) | -6.6 (t1) | -6.8 | -5.3 ± 0.9 | **-3.7 ± 0.8** |
+
+1. **Q_re keeps improving** (d3 = q256 - q128 = +3.5 ± 0.6, z +5.86), and at 256M it **beats R**
+   (+1.8 ± 0.8; q256 - 2 SE = +0.2, just above 0).
+2. **R still gains with training**: +3.7 ± 0.6 at 128M, +5.5 ± 0.7 at 256M.
+3. **The counted figure is a loss.** G256 = q256 - r256 = **-3.7 ± 0.8** (z -4.63). At the same
+   iterations, Q_re's menu still trails R's.
+4. **Contribution: none.** R0-P's projection stays **-9.8** at 0.5 (-1.7 at 1.0), against the
+   +1.5 bar, and (c)'s row stays at +0.1. Beside it, not counted: q256 (against R at 64M, close
+   to equal training per information set, 1.05 against 0.85) reads a gain. In place of +0.1 it
+   would give 0.5 × 1.8 = +0.9, and the projection would be -9.0 at 0.5 (0.0 at 1.0).
+5. **The matched gap closes**: from -5.3 ± 0.9 at 128M to -3.7 ± 0.8 at 256M, a change of +1.7 ±
+   0.8 (z +2.14, just past the 2 SE line).
+6. **Compute.** Q_re took 16,075 s of training to 256M (17,000 to 17,200 iterations a second in
+   these stages); R took 10,559 s (24,200 to 26,000). An iteration of Q_re takes about 1.47 times
+   as long, so at equal seconds Q_re256 would face R at about 390M. Peak resident memory: Q_re
+   10.7 GB, R 3.5 GB (the trainers' own figures).
+
+**Against the predictions written before the run.** q256 came in at +1.8, against +3.4 to +4.2
+predicted: Q_re's gain a doubling fell from +6.2 and +5.1 to +3.5. R gained far less than t1's
+pace implied (+5.5 at 256M, against about +12.8). G256 is therefore -3.7, not about -9.
+
+**By table** (q256 | r256 | G256): mixed +0.3 | +4.5 | -4.2; stations +1.4 | +13.3 | -11.9; nits
+-2.1 | +0.5 | -2.6; tags +0.9 | +3.3 | -2.3; lags +1.9 | +4.6 | -2.6; maniacs +7.5 | +8.0 | -0.5;
+fish247 +2.8 | +4.5 | -1.7. G256 is negative at every table, and stations holds most of it. Nits
+is the only table where Q_re still loses to R at 64M.
+
+**What it suggests** (not a test):
+- **The menu's value depends on how training is matched.** At equal training per information set
+  Q_re's menu is ahead of R's (+1.8). At equal iterations, which is what the same budget buys, it
+  is behind (-3.7).
+- **The gap is closing.** R's own gain halves each doubling (+6.4, +3.7, +1.8), while Q_re's falls
+  more slowly (+6.2, +5.1, +3.5).
+- **A projection, never measured.** If both trends held, the matched gap would reach 0 around
+  1,200M iterations (about 2.2 more doublings at +1.7 a doubling). This extrapolates from one
+  change of z +2.1.
+- **The bar.** For the decision note's bar the menu needs a positive gain at matched iterations,
+  and no point so far shows one.
+
+**The container stopped** at about 10:24 UTC while the session was idle, 4 minutes into Q_re's
+first stage. No waiter kept the session active, unlike t128. The last memory sample was steady at
+7.3 GB, as at 128M, so the trainer was not killed for memory. Q_re's training restarted at 13:01
+from its unchanged 128M checkpoint, the one resume T256.md allows (`t256/steps.jsonl`). Nothing
+else failed.
+
+**Cost**: $0. From the restart, 5 h 30 min (13:01 to 18:31 UTC): training 4 h 12 min (Q_re 2 h
+5 min, R 2 h 7 min) and tables 1 h 14 min. The stop cost a further 2 h 37 min of waiting.

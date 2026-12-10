@@ -1,0 +1,40 @@
+{
+ "agent": "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+ "deals": 8100,
+ "hands": 48600,
+ "main": {
+  "bb100": 0.07411660434508402,
+  "se": 3.6710770066029794
+ },
+ "actual": {
+  "bb100": -1.1760082304526773,
+  "se": 4.739291280389673
+ },
+ "aivat": {
+  "bb100": 1.5455934590089122,
+  "se": 2.8202021080567987
+ },
+ "plain_se": 5.679578286654505,
+ "illegal_actions": {
+  "0:lab_n.bps?read=never-all-in+near-all-in": 0,
+  "1:search6:lab_n.bps?read=never-all-in+near-all-in&multi=average&miters=6976/33984/4096": 0
+ },
+ "other_seats": {
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1": {
+   "blueprint_decisions": 50343,
+   "clock_stopped": 0,
+   "decisions": 69313,
+   "fallback": 0,
+   "heaviest_work": 7369845450,
+   "multiway": 1256,
+   "past_leaf": 53,
+   "pruned": 9,
+   "searched": 18970,
+   "solves": 15771,
+   "unmet": 25,
+   "unsolved": 0,
+   "work_capped": 0,
+   "blueprint_off_tree_share": 0.0
+  }
+ }
+}

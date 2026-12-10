@@ -1,0 +1,2 @@
+lbr6_S2_64: LBR6-wide-T wins   +322.4 ±  12.1 bb/100 (all-in equity), A6   +316.7 ±   9.2; 4000 deals
+lbr6_S2_180: LBR6-wide-T wins   +334.9 ±  12.2 (A6   +328.9 ±   9.4); De =   +12.5 ±   7.7 (A6   +12.1 ±   6.0), 95% upper   +27.6  FLAG: over +20

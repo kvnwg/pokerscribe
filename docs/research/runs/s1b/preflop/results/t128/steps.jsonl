@@ -1,0 +1,19 @@
+{"step":"train-reraises","at":"2026-12-07T06:04:41Z"}
+{"step":"train-opens","at":"2026-12-07T07:19:15Z"}
+{"step":"T-Qre128-mixed","at":"2026-12-07T08:32:55Z"}
+{"step":"T-Qre128-stations","at":"2026-12-07T08:38:56Z"}
+{"step":"T-Qre128-nits","at":"2026-12-07T08:51:46Z"}
+{"step":"T-Qre128-tags","at":"2026-12-07T08:54:00Z"}
+{"step":"T-Qre128-lags","at":"2026-12-07T08:56:48Z"}
+{"step":"T-Qre128-maniacs","at":"2026-12-07T09:01:00Z"}
+{"step":"T-Qre128-fish247","at":"2026-12-07T09:10:04Z"}
+{"step":"restart: the container restarted about 09:11 during T-Qre128-fish247 (cut off, played again from its first hand on the same seed)","at":"2026-12-07T09:12:16Z"}
+{"step":"T-Qre128-fish247","at":"2026-12-07T09:12:16Z"}
+{"step":"T-Qop128-mixed","at":"2026-12-07T09:21:09Z"}
+{"step":"T-Qop128-stations","at":"2026-12-07T09:27:36Z"}
+{"step":"T-Qop128-nits","at":"2026-12-07T09:39:32Z"}
+{"step":"T-Qop128-tags","at":"2026-12-07T09:42:13Z"}
+{"step":"T-Qop128-lags","at":"2026-12-07T09:45:46Z"}
+{"step":"T-Qop128-maniacs","at":"2026-12-07T09:51:27Z"}
+{"step":"T-Qop128-fish247","at":"2026-12-07T10:03:15Z"}
+{"step":"done","at":"2026-12-07T10:11:41Z"}

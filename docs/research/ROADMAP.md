@@ -959,8 +959,9 @@ never at equal iterations, since a richer tree costs more per iteration.
 fixes, then the existing multiway search, then wider menus, then card abstraction, then neural
 work. The comparisons test it.
 
-**The selection rule** (proposed). Every candidate is put on one yardstick, and each part below
-is pre-registered before any comparison runs:
+**The selection rule** (decided, Kevin, 7 Dec 2026: as written here, with a transfer factor of
+0.5 for lab-scale results; `runs/s1b/b_lab/pf/NEXT.md`). Every candidate is put on one yardstick,
+and each part below is pre-registered before any comparison runs:
 
 - **The statistic**: a lab-scale paired match of the candidate against a lab R0 at matched
   core-hours (a `six-lean`-shaped tree on lab buckets, with R0's play-time fixes), on the seven
@@ -1956,7 +1957,11 @@ paid run beyond the benchmark below.
 21. **S0-min's contents and order** (4.0) as written, and the sealed set defined now.
 22. **The neural architecture comparison's shape** at N1 and N3 (5.2, 5.5): its budget and the
     eight-week time box for N3.
-23. **The cheap comparisons and their selection rule** (4.2), with trade-off T27.
+23. **The cheap comparisons and their selection rule** (4.2), with trade-off T27. **Decided
+    (Kevin, 7 Dec 2026)**: the rule as 4.2 writes it, a transfer factor of 0.5 for lab-scale
+    results; Te 20 for S1b.0's LBR6-wide-T guard (the lab comparisons); 3 runs an arm, read on
+    LBR6-wide-T at 6,000 deals (E1b's counts), when two trainings are compared
+    (`runs/s1b/b_lab/pf/NEXT.md`).
 24. **The first paid run's gate if search wins** (question 29).
 25. **Te**, from the exploiter pilot's numbers when it has run (2.2). Decided for S1b (3 Dec
     2026, decided item 5): 10 for fcpa6, 20 for wide-T and wide-H.
@@ -1976,7 +1981,8 @@ paid run beyond the benchmark below.
     - LBR6-wide-T is read on 6,000 deals a run at the 20 bb/100 margin in plans pre-registered
       from now on (post hoc to E1, whose verdict at 3,000 deals stands);
     - the bank's strategy files are not kept: the specs retrain the configuration at $0;
-    - a no-pruning bank is being built (E1b; the E1 bank trains with pruning at -3M; item 30).
+    - a no-pruning bank was built (E1b, results 6 Dec 2026, `experiments.md`; the E1 bank trains
+      with pruning at -3M; item 30).
 30. **Pruning in S1b** (T29; `runs/phase8b/cfr_pruning/AUDIT.md`, 3 Dec 2026): none,
     plain or importance-weighted. Recommended: **none, by route A** (one paid run, the arm
     chosen on the free evidence). At -3M pruning saves about 2% of a run to its stop rule

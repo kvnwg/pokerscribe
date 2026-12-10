@@ -124,8 +124,8 @@
     {
       "name": "roadmap-s1b0-comparisons",
       "milestone": "S1a",
-      "seeds": [1301566, 1301600],
-      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census. Split on 4 Dec 2026: 1,301,526 to 1,301,545 went to s1b0-b-lab-n-search, 1,301,546 to 1,301,557 to s1b0-r0p-b0-mac, and 1,301,558 to 1,301,565 to s1b0-b-lab-n-pfsearch.",
+      "seeds": [1301582, 1301600],
+      "use": "S1b.0 comparisons: the screens (the table places them in S1a's part). Reserved by the gates table of ROADMAP.md (section 3, \"1,301,501 on\"), approved by Kevin on 2 Dec 2026: the first 100 seeds of the row, a run and its repeat (section 2.4). Not a pre-registration: the gate's pre-registration in experiments.md fixes its seeds inside this span and renames it gate-... then. Split on 3 Dec 2026: 1,301,501 to 1,301,520 went to s1b0-b-lab-search and 1,301,521 to 1,301,525 to s1b0-b-census. Split on 4 Dec 2026: 1,301,526 to 1,301,545 went to s1b0-b-lab-n-search, 1,301,546 to 1,301,557 to s1b0-r0p-b0-mac, and 1,301,558 to 1,301,565 to s1b0-b-lab-n-pfsearch. Split on 8 Dec 2026: 1,301,566 to 1,301,590 went to s1b0-r0-search. Returned on 9 Dec 2026: s1b0-r0-search moved to 1,301,821 to 1,301,845 before any use, so 1,301,566 to 1,301,590 are this row's again (S_pf option B's and S_pf's trade-offs' registrations took 1,301,566 to 1,301,595 from this row first, on their branches). Split on 7 Dec 2026 (S_pf option B, merged on 9 Dec): 1,301,566 to 1,301,581 went to s1b0-b-lab-n-pfsearch-b.",
       "registered_in": "docs/research/ROADMAP.md",
       "date": "2026-12-02"
     },
@@ -325,6 +325,14 @@
       "date": "2026-12-04"
     },
     {
+      "name": "s1b-launch-bench",
+      "milestone": "S1b",
+      "seeds": [1302841, 1302880],
+      "use": "S1b's full run, the bench launch (docs/research/runs/s1b/launch/PLAN.md; tools/s1b_launch/make_config.py): every kind of shard the later launches run, a few each, for CPU seconds a deal or hand, private memory and the exploiters' paired sd; never pooled, never read as a result. Table i of TUNING_TABLES: C against R, and C against each C-x (the leave-one-out's pilot, the same decks), 1,302,841 + i; C against B0 1,302,851 + i; the arena among five B0 1,302,861; among five Mark 3 1,302,862; LBR6-fcpa6 against C and R0-P 1,302,863; LBR6-wide-T against C, R0-P and each C-x 1,302,864; the decision-speed set 1,302,865. The leaf tables keep r0_search's seeds (1,301,576 and 1,301,577, roadmap-s1b0-comparisons). 1,302,848 to 850, 1,302,858 to 860 and 1,302,866 to 880 held for reruns.",
+      "registered_in": "docs/research/runs/s1b/launch/PLAN.md",
+      "date": "2026-12-08"
+    },
+    {
       "name": "s1b-regression",
       "milestone": "S1b",
       "seeds": [1302701, 1302800],
@@ -381,6 +389,22 @@
       "use": "S1b.0: candidate (b) with the preflop search of pots of two on (S_pf; docs/research/runs/s1b/b_lab/PREREG_PF.md), a variant of s1b0-b-lab-n-search's screen. Its judged runs keep s1b0-b-lab-n-search's seeds so that they pair with (b)'s (the tables 1,301,526 to 1,301,532, LBR6-wide-T 1,301,536, the arena's equivalence check 1,301,537, the decision-speed set 1,301,538). This block: 1,301,558 builds lab_n.bps.pfleaf; the pilot (never pooled) 1,301,559 the tables, 1,301,560 the arena, 1,301,561 LBR6; 1,301,562 to 1,301,565 held for reruns. Read once, no repeat (a screen).",
       "registered_in": "docs/research/runs/s1b/b_lab/PREREG_PF.md",
       "date": "2026-12-04"
+    },
+    {
+      "name": "s1b0-b-lab-n-pfsearch-b",
+      "milestone": "S1a",
+      "seeds": [1301566, 1301581],
+      "use": "S1b.0: option B of S_pf (docs/research/runs/s1b/b_lab/pf_b/PLAN.md): compare.py S_pf --base S at the seven training tables, 60,000 hands a table, at $0. 1,301,566 + i the free check (table i of mixed, stations, nits, tags, lags, maniacs, fish247; never pooled); 1,301,573 + i the judged run; 1,301,580 the merge test (maniacs); 1,301,581 held. Read once, no repeat (a screen).",
+      "registered_in": "docs/research/runs/s1b/b_lab/pf_b/PLAN.md",
+      "date": "2026-12-07"
+    },
+    {
+      "name": "s1b0-r0-search",
+      "milestone": "S1a",
+      "seeds": [1301821, 1301845],
+      "use": "S1b.0: (b) at full scale, the searcher S (and S_pf) on R0-P (Mark 3) against R and B0 at the seven training tables (docs/research/runs/s1b/r0_search/PLAN.md; tools/s1b_r0s/job.py). The pilot (never pooled, never read as a result): 1,301,821 Mark 3's leaf tables at 250,000 deals, 1,301,822 the pfleaf, 1,301,823 + i the tables (i the place in TUNING_TABLES: mixed 1,301,823 to fish247 1,301,829), 1,301,830 the latency harness's decisions. The judged run: 1,301,831 the leaf tables, 1,301,832 the pfleaf, 1,301,833 + i the tables (1,301,833 to 1,301,839), 1,301,840 the latency harness's decisions. 1,301,841 to 1,301,845 held for reruns. Read once, no repeat (a measurement, not a promotion). Moved on 9 Dec 2026, before any use (the pilot had not launched), from 1,301,566 to 1,301,590, which clashed with two earlier registrations already run: S_pf option B (1,301,566 to 1,301,581) and S_pf's trade-offs (1,301,582 to 1,301,595); the same split, each seed plus 255 (PLAN.md, \"Amendment 1\").",
+      "registered_in": "docs/research/runs/s1b/r0_search/PLAN.md",
+      "date": "2026-12-08"
     }
   ]
 }

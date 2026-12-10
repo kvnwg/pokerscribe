@@ -1,4 +1,19 @@
 {
   "note": "Training CPU that train.jsonl does not hold: the M session started at 10:01:41Z (64M toward 180M) died when the container went down between 12:07 and 12:32Z; its last checkpoint (12:02:05Z) held 123,076,029 iterations, and the next session resumed from it. The CPU of 64M to 123,076,029 is estimated, not measured: its wall time (7,224 s, start to checkpoint) times the CPU-to-wall ratio of the neighbouring sessions (3.88 at M64, 3.92 at M180) gives about 28,170 s; priced at the final session's CPU per iteration (4.10e-4 s), 24,220 s. Work done after the checkpoint and lost (about 5 to 30 minutes) is not part of the file's cost.",
-  "M": [{"from": 64000000, "to": 123076029, "cpu_seconds_estimate": 28170, "cpu_seconds_low": 24220}]
+  "M": [
+    {
+      "from": 64000000,
+      "to": 123076029,
+      "cpu_seconds_estimate": 28170,
+      "cpu_seconds_low": 24220
+    }
+  ],
+  "note_S2": "Stage 2(c): S' to 64M ran in three pieces because of container restarts 4 to 7: 23:44:36 to the 00:14:42Z checkpoint (1,806 s wall), 01:11:29 to the 01:41:38Z checkpoint (1,809 s), then 02:11:50 to the end at 02:19:15Z (logged: 1,713 CPU s over 446 s wall). The first two pieces' CPU is estimated as their wall time times the logged piece's CPU-to-wall ratio (3.84): about 13,880 s. Work lost after each checkpoint is not part of the file's cost.",
+  "S2": [
+    {
+      "from": 0,
+      "to": 64000000,
+      "cpu_seconds_estimate": 13880
+    }
+  ]
 }
