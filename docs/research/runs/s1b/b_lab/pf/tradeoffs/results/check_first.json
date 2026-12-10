@@ -1,0 +1,13 @@
+{
+ "branch": {
+  "lbr6_report_equal": false,
+  "lbr6_rows_equal": true,
+  "tables_equal": true
+ },
+ "cprime": {
+  "lbr6_report_equal": false,
+  "lbr6_rows_equal": true,
+  "tables_equal": true
+ },
+ "passed": false
+}

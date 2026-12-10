@@ -1,0 +1,46 @@
+{
+ "flop.abs": {
+  "bytes": 1287792,
+  "sha256": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565"
+ },
+ "lab_t.bps": {
+  "bytes": 320796945,
+  "sha256": "e6e842e984b091d9b068f6ef92cfd7c1212d061c169f6cbd8a2c284ac1872ce2"
+ },
+ "lab_t.bps.pfleaf": {
+  "bytes": 1360316584,
+  "deals": 20000,
+  "lanes": 7,
+  "seed": 1301595,
+  "sha256": "f8fbecd36453e52aec88a5b045b61b93a00e4bdc7267700b54aab8c2df21069b"
+ },
+ "lab_t.bps.pfleaf16": {
+  "bytes": 3109277982,
+  "deals": 20000,
+  "lanes": 16,
+  "seed": 1301583,
+  "sha256": "5e6222d0d23b248c149872e027738d590e371c878fcadfaa52ea44626cd33fe7"
+ },
+ "lab_t.bps.pfleaf20r": {
+  "bytes": 1360316589,
+  "deals": 20000,
+  "lanes": 7,
+  "seed": 1301584,
+  "sha256": "e8d1450e572e3bbbd919221666834ecbebfd724df7671e4b47f74bf23fa96411"
+ },
+ "lab_t.bps.pfleaf80k": {
+  "bytes": 1360316591,
+  "deals": 80000,
+  "lanes": 7,
+  "seed": 1301582,
+  "sha256": "b17d59cd20e94322986cf4291ba42edd3789161ea9fbcce70f25587477d57e71"
+ },
+ "river.abs": {
+  "bytes": 123158234,
+  "sha256": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36"
+ },
+ "turn.abs": {
+  "bytes": 13961780,
+  "sha256": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333"
+ }
+}

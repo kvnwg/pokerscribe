@@ -33,6 +33,21 @@
 //!   [`TablePreflopSettings::default`], as `pfsearch:` plays it; S1b's S_pf). Its preflop
 //!   leaf tables, `FILE.pfleaf` (`search leaf --start flop`), must be there.
 //!
+//! With `preflop=two`, the preflop search's own options
+//! ([`crate::table_preflop::OPTION_KEYS`], [`TablePreflopSettings::set`]), each the default's
+//! when not given:
+//!
+//! - `pf-trigger=BB`: how far from every size on the menu another seat's action must be to
+//!   start the search (default 1 big blind);
+//! - `pf-target=SHARE` and `pf-iters=N`: each solve's exploitability target and iteration cap
+//!   (default the heads-up search's, 0.01 and 400);
+//! - `pf-leaf-choice=opponent|both`: who picks a continuation strategy at the flop's starts
+//!   (default the opponent; `both` needs 16-lane preflop leaf tables);
+//! - `pf-play=average|final`: the strategy a solve plays (default its average);
+//! - `pf-floor=SHARE`: a floor on the other seat's range at the root ([`crate::floor`]; default
+//!   none);
+//! - `pf-leaf=FILE`: the preflop leaf tables (default `FILE.pfleaf`).
+//!
 //! With `multi=average` or `multi=final`, the multiway search's own options:
 //!
 //! - `miters=F/T/R`: the iterations of a flop, a turn and a river solve (default
@@ -102,6 +117,8 @@ impl Named {
         let mut seen: Vec<&str> = Vec::new();
         // The multiway search's own options, read once `multi=` is known.
         let mut multi: Vec<(&str, &str)> = Vec::new();
+        // The preflop search's own options, read once `preflop=` is known.
+        let mut pf: Vec<(&str, &str)> = Vec::new();
         for option in options.into_iter().flat_map(|o| o.split('&')) {
             let (key, value) = option
                 .split_once('=')
@@ -170,14 +187,22 @@ impl Named {
                     }
                 }
                 "miters" | "mwork" | "mmin" | "mturn" | "mthreads" => multi.push((key, value)),
+                k if crate::table_preflop::OPTION_KEYS.contains(&k) => pf.push((key, value)),
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, read, map, iters, work, min, \
-                         leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn \
-                         and mthreads"
+                         leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn, \
+                         mthreads and the preflop search's {}",
+                        crate::table_preflop::OPTION_KEYS.join(", ")
                     ))
                 }
             }
+        }
+        for (key, value) in pf {
+            let Some(p) = &mut named.preflop else {
+                return Err(format!("{key}= needs preflop=two"));
+            };
+            p.set(key, value)?;
         }
         for (key, value) in multi {
             let Multiway::Search(m) = &mut named.settings.multiway else {
@@ -235,8 +260,9 @@ impl Named {
 
     /// The name for reports: `search6:` and the file's name, then the options that change
     /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
-    /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`) when they aren't the defaults, in that
-    /// order; no directories.
+    /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`, then the preflop search's own,
+    /// [`TablePreflopSettings::options`]) when they aren't the defaults, in that order; no
+    /// directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -295,8 +321,9 @@ impl Named {
                 options.push("mturn=river".into());
             }
         }
-        if self.preflop.is_some() {
+        if let Some(p) = &self.preflop {
             options.push("preflop=two".into());
+            options.extend(p.options());
         }
         if options.is_empty() {
             format!("{PREFIX}{file}")
