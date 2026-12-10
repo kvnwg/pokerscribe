@@ -3,7 +3,8 @@
 the file $FAKE_GCS_ROOT/<bucket>/<path>. It answers like gcloud does: the same output formats
 for ``ls -l``, "-" for stdin and stdout, and the same "matched no objects" errors.
 
-Implemented: storage cp SRC DST, storage cat URL..., storage ls [-l] URL, storage rm URL...,
+Implemented: storage cp SRC DST, storage cp SRC... gs://FOLDER/ (each to FOLDER/its name),
+storage cat URL..., storage ls [-l] URL, storage rm URL...,
 and secrets versions access latest --secret=S [--project=P]: Secret Manager is the folder
 $FAKE_GCS_ROOT/secrets/<P or "-">/<S>, a missing secret fails as gcloud does (NOT_FOUND).
 Every call is appended to $FAKE_GCS_ROOT/calls.log.
@@ -111,6 +112,16 @@ def main(argv):
     cmd, rest = argv[1], [a for a in argv[2:]]
     if cmd == "cp":
         args = [a for a in rest if a == "-" or not a.startswith("-")]
+        if len(args) > 2:
+            dst = args[-1]
+            if not (dst.startswith("gs://") and dst.endswith("/")):
+                sys.stderr.write(f"fake gcloud: many sources need a gs:// folder: {dst}\n")
+                return 2
+            for src in args[:-1]:
+                rc = cp(src, dst + os.path.basename(src))
+                if rc:
+                    return rc
+            return 0
         return cp(args[0], args[1])
     if cmd == "cat":
         for url in rest:

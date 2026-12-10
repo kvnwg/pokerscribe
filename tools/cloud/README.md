@@ -166,7 +166,9 @@ Any program that keeps this contract:
   few seconds, again each time it changes, and is never deleted there. A new machine gets all of
   them back before the trainer starts, so a trainer that compares a result with the one before
   (the blueprint's change measure) finds it on the disk. Write big ones whole and rename them,
-  as checkpoints; small ones may be appended to. `none` turns it off.
+  as checkpoints; small ones may be appended to. `none` turns it off. Files under 64 MB go up
+  together, up to 500 at a time, in one `gcloud storage cp` checked by one listing, so a job
+  that writes thousands of small results keeps up with them; a bigger one goes up alone.
 
 How the trainer gets to the machine:
 
@@ -362,7 +364,8 @@ The supervisor:
 - uploads each new checkpoint as soon as it is complete, checks its size in the bucket, and only
   then deletes the bucket's checkpoints beyond the newest `KEEP_CHECKPOINTS`;
 - puts back the bucket's artifacts that the disk lacks (a new machine), and uploads each new or
-  changed artifact after the checkpoints (all are kept);
+  changed artifact after the checkpoints (all are kept; the small ones in batches, each size
+  checked);
 - reads the `TRAINER_SECRETS` into `/run/pscloud-secrets/` before the trainer starts (see
   "Secrets"), and fails the run if one can't be read;
 - writes `status.json` every `STATUS_SECONDS`: progress, iterations per second, memory (the
