@@ -120,6 +120,11 @@ here on C_a's 64M file; B0 is not used.)
   and usage only, before any 1,024M table reading is read; it is then read under the same rules
   and reported beside, the 1,024M reading standing as written.
 - A rung is read only when all nine runs have its readings.
+- **Decided, 10 Dec at about 23:50 UTC, before any reading**: the extension runs. The manager
+  approved nine containers (this one with C_a, eight runners) and left the extension to this
+  worker on time alone, fine with it if it adds about a day. On nine containers it adds about
+  20 hours. Every part runs `part.sh RUN 2048000000`, which reads 64M to 1,024M first, as
+  before, and then trains on to 2,048M.
 
 ## The readings at each rung
 

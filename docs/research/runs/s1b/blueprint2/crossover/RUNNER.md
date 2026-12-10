@@ -29,12 +29,15 @@ script or a seed, or pools anything. The crossover worker merges every part's re
 3. **The part, detached** (so that a harness limit on a tool call never kills it):
 
    ```bash
-   setsid nohup bash docs/research/runs/s1b/blueprint2/crossover/part.sh RUN > /root/xo/part-RUN.log 2>&1 < /dev/null &
+   setsid nohup bash docs/research/runs/s1b/blueprint2/crossover/part.sh RUN 2048000000 > /root/xo/part-RUN.log 2>&1 < /dev/null &
    ```
 
    with RUN the part's name as written (`Vre_a`). It trains R on one thread first (about 2.5
    hours, beside the run's first stages), then the run in doublings, reading it at 64M, 256M,
-   512M and 1,024M as each file appears. Nothing else may run in the container meanwhile.
+   512M, 1,024M and 2,048M as each file appears (the extension to 2,048M was decided on 10 Dec:
+   `PREREG.md`, "The rungs"). Nothing else may run in the container meanwhile. A part started
+   earlier with `part.sh RUN` (top 1,024M) continues with `part.sh RUN 2048000000` when it ends:
+   every finished step is kept.
 
 4. **Keep the container alive.** An idle session's container is reclaimed. Run a tracked
    background task for as long as the part runs, for example a Bash call with
@@ -45,7 +48,10 @@ script or a seed, or pools anything. The crossover worker merges every part's re
    ```
 
    Each such task ends after 2 hours at most; when it ends, start it again at once. Never end a
-   turn without one running while the part runs.
+   turn without one running while the part runs. Never leave a tool call waiting on an approval
+   (a message to another session, for example) while the part runs: the keepalive can't be
+   restarted until it is answered, and the container that ran C_a was reclaimed that way on
+   10 Dec, 12 hours lost.
 
 5. **Push the results** every few hours and when the part is done: commit
    `docs/research/runs/s1b/blueprint2/crossover/results/RUN/` only (never `results/R/`, never a
@@ -62,17 +68,17 @@ script or a seed, or pools anything. The crossover worker merges every part's re
    action in LBR6, or a strategy file that changed after training. Push what is there and report
    the line in the session's final reply.
 
-8. **Done** when `/root/xo/part-RUN.log` ends with `part RUN to 1024000000 done`: push (step 5)
-   and say so in the session's final reply. If the manager has decided the extension to
-   2,048M (`PREREG.md`, "The rungs"), the part continues with `part.sh RUN 2048000000`.
+8. **Done** when `/root/xo/part-RUN.log` ends with `part RUN to 2048000000 done`: push (step 5)
+   and say so in the session's final reply. Push too when `results/RUN/steps.jsonl` shows
+   `read-1024000000 done`, so the 1,024M readings arrive without waiting for the extension.
 
 ## Expected time (4 cores, 15 GB)
 
-| Part | To 1,024M with its readings |
-| --- | ---: |
-| C_a, C_b, C_c | about 16.5 h |
-| Vre_a, Vre_b, Vre_c | about 23.5 h (peaks at about 10.7 GB) |
-| Vlm_a, Vlm_b, Vlm_c | about 22.5 h |
+| Part | To 1,024M with its readings | To 2,048M with its readings |
+| --- | ---: | ---: |
+| C_a, C_b, C_c | about 16.5 h | about 28.5 h |
+| Vre_a, Vre_b, Vre_c | about 23.5 h (peaks at about 10.7 GB) | about 42 h |
+| Vlm_a, Vlm_b, Vlm_c | about 22.5 h | about 42 h |
 
 Two parts never share a container at once (memory and the speed record). Parts given to one
 container run one after the other.

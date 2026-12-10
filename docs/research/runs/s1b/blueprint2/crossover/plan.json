@@ -63,6 +63,7 @@
   1024000000
  ],
  "extension_rung": 2048000000,
+ "extension_decided": "runs: decided 10 Dec 2026 before any reading (PREREG.md, The rungs); every part runs part.sh RUN 2048000000",
  "tables": {
   "names": [
    "mixed",
