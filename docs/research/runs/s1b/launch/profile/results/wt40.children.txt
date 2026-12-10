@@ -1,0 +1,68 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 45K of event 'task-clock:ppp'
+# Event count (approx.): 921408151287
+#
+# Children      Self  Symbol
+# ........
+#
+    99.71%     0.00%  [.] std::sys::backtrace::__rust_begin_short_backtrace::<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>
+    99.71%     0.00%  [.] <std::thread::lifecycle::spawn_unchecked<<rayon_core::registry::DefaultSpawn as rayon_core::registry::ThreadSpawn>::spawn::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    99.71%     0.00%  [.] <std::sys::thread::unix::Thread>::new::thread_start
+    99.71%     0.00%  [.] clone3
+    99.71%     0.00%  [.] start_thread
+    99.44%     0.07%  [.] <rayon_core::registry::WorkerThread>::wait_until_cold
+    90.43%     0.00%  [.] rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<u64>, rayon::iter::map_with::MapInitConsumer<rayon::iter::collect::consumer::CollectConsumer<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, arena::runner::run::{closure#3}::{closure#0}, arena::runner::run::{closure#3}::{closure#1}>>
+    90.43%     0.00%  [.] arena::runner::run::{closure#1}
+    90.43%     0.00%  [.] arena::hand::play_hand_raked
+    88.74%     0.07%  [.] <search::six::Search6>::decide
+    80.90%     0.00%  [.] <lbr6::agent::Lbr6Player as arena::player::Player>::act
+    80.84%     1.51%  [.] <lbr6::player::Lbr6>::walk
+    79.34%     0.00%  [.] <search::six::Search6 as lbr::strategy::Strategy>::action_prob_for_range
+    70.37%     0.00%  [.] rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<u64>, rayon::iter::map_with::MapInitConsumer<rayon::iter::collect::consumer::CollectConsumer<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, arena::runner::run::{closure#3}::{closure#0}, arena::runner::run::{closure#3}::{closure#1}>>::{closure#0}, rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<u64>, rayon::iter::map_with::MapInitConsumer<rayon::iter::collect::consumer::CollectConsumer<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, arena::runner::run::{closure#3}::{closure#0}, arena::runner::run::{closure#3}::{closure#1}>>::{closure#1}, rayon::iter::collect::consumer::CollectResult<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, rayon::iter::collect::consumer::CollectResult<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>>::{closure#0}
+    70.37%     0.00%  [.] arena::runner::run::{closure#3}
+    70.37%     0.00%  [.] <rayon_core::job::StackJob<rayon_core::latch::LatchRef<rayon_core::latch::LockLatch>, <rayon_core::registry::Registry>::in_worker_cold<<rayon_core::thread_pool::ThreadPool>::install<arena::runner::run::{closure#3}, (alloc::vec::Vec<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, usize)>::{closure#0}, (alloc::vec::Vec<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, usize)>::{closure#0}::{closure#0}, (alloc::vec::Vec<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, usize)> as rayon_core::job::Job>::execute
+    69.71%     0.00%  [.] search::solve::solve_late_street
+    69.62%     0.00%  [.] subgame::cfr::solve_as
+    69.60%     0.01%  [.] subgame::cfr::solve_here
+    54.73%    10.12%  [.] <subgame::cfr::Update>::walk::<f64>
+    54.73%     0.00%  [.] <subgame::cfr::Solver>::run
+    33.45%    25.73%  [.] <subgame::game::Game>::terminal_values
+    20.06%     0.00%  [.] <rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<rayon::iter::collect::consumer::CollectResult<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<u64>, rayon::iter::map_with::MapInitConsumer<rayon::iter::collect::consumer::CollectConsumer<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>, arena::runner::run::{closure#3}::{closure#0}, arena::runner::run::{closure#3}::{closure#1}>>::{closure#1}>::{closure#0}, rayon::iter::collect::consumer::CollectResult<(arena::runner::Totals, alloc::vec::Vec<arena::runner::HandRow>)>> as rayon_core::job::Job>::execute
+    17.24%    17.23%  [.] subgame::cfr::regret_match::<f64>
+    14.15%     1.04%  [.] <subgame::exploit::Walk<subgame::cfr::Solver>>::values
+    14.15%     0.00%  [.] <subgame::exploit::Walk<subgame::cfr::Solver>>::value
+    13.38%     0.00%  [.] <subgame::cfr::Solver>::exploitability
+    11.63%     0.38%  [.] <cfr::batched::Walk<search::multi::game::MultiGame<search::six::Mark3Hands<alloc::sync::Arc<blueprint::buckets::Buckets>>>>>::external
+    10.69%     0.34%  [.] cfr::game::child::<search::multi::game::MultiGame<search::six::Mark3Hands<alloc::sync::Arc<blueprint::buckets::Buckets>>>>
+    10.06%     0.07%  [.] <search::multi::rollout::StrategyRollout<search::six::Mark3Rollouts<alloc::sync::Arc<blueprint::buckets::Buckets>>> as search::multi::rollout::Rollout>::play_counted
+     9.53%     0.00%  [.] <lbr6::agent::Seated as arena::player::Player>::act
+     9.53%     0.00%  [.] <search::six::Search6 as lbr::strategy::Strategy>::action_probs
+     9.46%     0.17%  [.] <blueprint::table_play::TableBlueprint<alloc::sync::Arc<blueprint::buckets::Buckets>>>::probs_of
+     8.20%     0.43%  [.] <blueprint::table_play::TableBlueprint<alloc::sync::Arc<blueprint::buckets::Buckets>>>::place
+     7.65%     7.64%  [.] <subgame::game::Game>::meets
+     7.50%     0.02%  [.] rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>, <search::flop::Solver>::terminal_values::{closure#4}>>
+     7.50%     0.03%  [.] rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>, <search::flop::Solver>::terminal_values::{closure#4}>>::{closure#0}, rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>, <search::flop::Solver>::terminal_values::{closure#4}>>::{closure#1}, rayon::iter::collect::consumer::CollectResult<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>, rayon::iter::collect::consumer::CollectResult<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>>::{closure#0}
+     7.30%     0.00%  [.] search::solve::solve_street_with::<blueprint::table_play::TableBlueprint<alloc::sync::Arc<blueprint::buckets::Buckets>>>
+     7.20%     0.00%  [.] search::flop::solve_until
+     7.07%     4.93%  [.] <subgame::cfr::Solver as subgame::exploit::Policy>::probs
+     6.66%     6.19%  [.] <search::flop::Solver>::terminal_values::{closure#4}
+     6.58%     0.99%  [.] <search::flop::Solver>::walk
+     5.92%     0.00%  [.] <search::flop::Solver>::iterate
+     5.15%     0.10%  [.] <search::flop::Solver>::terminal_values
+     5.11%     0.02%  [.] <rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<rayon::iter::collect::consumer::CollectResult<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>, rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>, <search::flop::Solver>::terminal_values::{closure#4}>>::{closure#1}>::{closure#0}, rayon::iter::collect::consumer::CollectResult<(alloc::vec::Vec<f64>, alloc::vec::Vec<f64>)>> as rayon_core::job::Job>::execute
+     4.81%     0.01%  [.] rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::range::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<alloc::vec::Vec<f32>>, <search::flop::Solver>::equity_sums::{closure#1}>>::{closure#0}, rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::range::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<alloc::vec::Vec<f32>>, <search::flop::Solver>::equity_sums::{closure#1}>>::{closure#1}, rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<f32>>, rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<f32>>>::{closure#0}
+     4.81%     0.00%  [.] rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::range::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<alloc::vec::Vec<f32>>, <search::flop::Solver>::equity_sums::{closure#1}>>
+     4.56%     4.48%  [.] <&<search::flop::Solver>::equity_sums::{closure#1} as core::ops::function::FnMut<(usize,)>>::call_mut
+     3.45%     0.02%  [.] <rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<f32>>, rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::range::IterProducer<usize>, rayon::iter::map::MapConsumer<rayon::iter::collect::consumer::CollectConsumer<alloc::vec::Vec<f32>>, <search::flop::Solver>::equity_sums::{closure#1}>>::{closure#1}>::{closure#0}, rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<f32>>> as rayon_core::job::Job>::execute
+     2.98%     2.30%  [.] <blueprint::table_play::TableBlueprint<alloc::sync::Arc<blueprint::buckets::Buckets>>>::read
+     2.11%     2.11%  [.] <nlhe::cards::Deal>::from_seed
+     2.02%     1.01%  [.] <nlhe::state::State>::apply
+     1.52%     0.08%  [k] do_syscall_64
+     1.52%     0.00%  [k] entry_SYSCALL_64_after_hwframe
+#
+# (Cannot load tips.txt file, please install perf!)
+#

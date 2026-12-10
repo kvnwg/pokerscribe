@@ -19,6 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 FAKE = os.path.join(HERE, "fake_tools.py")
 PILOT = os.path.join(ROOT, "docs", "research", "runs", "s1b", "r0_search", "pilot.json")
+# The pilot machine's record of the sources it checked (pilot_results/sha256.txt, taken on the
+# Mac when the results were downloaded).
+PILOT_SOURCES_SHA256 = "f158c54885258f1240732360c78cbfa754051e7c8a11e3b894805c6878776ff9"
 
 
 def load(path=PILOT):
@@ -47,8 +50,8 @@ def test_the_pilot_config_is_the_plan():
     r0p = load(os.path.join(ROOT, "docs", "research", "runs", "roadmap", "r0_minus_p.json"))
     assert cfg["mark3"] == {"file": r0p["base"]["file"], "bytes": r0p["base"]["bytes"],
                             "sha256": r0p["base"]["sha256"]}
-    assert cfg["leaf"] == {"deals": 250000, "lanes": 16, "seed": 1301566, "disk_gb": 250}
-    assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301567, "disk_gb": 4}
+    assert cfg["leaf"] == {"deals": 250000, "lanes": 16, "seed": 1301821, "disk_gb": 250}
+    assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301822, "disk_gb": 4}
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
         import simulate
@@ -57,11 +60,11 @@ def test_the_pilot_config_is_the_plan():
     tr = cfg["tables_run"]
     assert tuple(tr["names"]) == tuple(simulate.TUNING_TABLES)
     assert not set(tr["names"]) & set(simulate.HELD_OUT_TABLES)
-    assert tr["seeds"] == {tb: 1301568 + i for i, tb in enumerate(simulate.TUNING_TABLES)}
+    assert tr["seeds"] == {tb: 1301823 + i for i, tb in enumerate(simulate.TUNING_TABLES)}
     assert tr["hands"] == 1200 and sorted(tr["order"]) == sorted(tr["names"])
     assert [(c["name"], c["other"], c["base"], c["shard_hands"]) for c in cfg["comparisons"]] \
         == [("b", "R", "B0", 600), ("t", "S", "R", 120), ("p", "S_pf", "R", 120)]
-    assert cfg["speed"]["seed"] == 1301575 and cfg["speed"]["deals"] == 12
+    assert cfg["speed"]["seed"] == 1301830 and cfg["speed"]["deals"] == 12
     assert len(J.shard_names(cfg)) == 7 * (2 + 10 + 10) + 1
     with open(os.path.join(ROOT, "docs", "research", "seeds.json")) as fh:
         reg = {a["name"]: a for a in json.load(fh)["allocations"]}
@@ -69,11 +72,21 @@ def test_the_pilot_config_is_the_plan():
     seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
         + list(tr["seeds"].values())
     assert all(lo <= x <= hi for x in seeds) and len(set(seeds)) == len(seeds)
-    # The sources are this checkout's (a change to the engine or the comparison's Python
-    # files needs a new config: LAUNCH.md, step 1).
-    assert cfg["sources"]["python"] == J.python_sources()
-    assert cfg["sources"]["engine"]["digest"] == J.tree_digest(os.path.join(ROOT, "engine"))[
-        "digest"]
+    # The pilot has run (launch commit 0cd5baa8, 9 Dec 2026), so pilot.json is the record of
+    # what ran and its sources are never edited to match a later checkout. They are checked
+    # against the machine's own record, s1b-r0s-sources.json: the job wrote it after finding
+    # the engine tree and the comparison's Python files equal to pilot.json's digests (it
+    # refuses to start otherwise). That record is pinned by the sha256 taken on Kevin's Mac at
+    # the download, so neither file can be edited to match the other.
+    rec = os.path.join(os.path.dirname(PILOT), "pilot_results", "results",
+                       J.PREFIX + "sources.json")
+    assert J.sha256_of(rec) == PILOT_SOURCES_SHA256
+    with open(rec) as fh:
+        ran = json.load(fh)
+    assert ran["bad"] == []
+    assert ran["engine"] == {k: cfg["sources"]["engine"][k] for k in ("digest", "files")}
+    assert ran["python"] == cfg["sources"]["python"]
+    assert ran["mark3"] == {"bytes": cfg["mark3"]["bytes"], "sha256": cfg["mark3"]["sha256"]}
 
 
 def test_the_judged_draft_is_the_plan():
@@ -93,20 +106,20 @@ def test_the_judged_draft_is_the_plan():
     assert {k: v for k, v in cfg["agents"].items() if k != "S_pf"} \
         == {k: v for k, v in pilot["agents"].items() if k != "S_pf"}
     assert cfg["memory"]["reserve_gb"] == pilot["memory"]["reserve_gb"]
-    assert cfg["leaf"] == {"deals": 16000000, "lanes": 16, "seed": 1301576, "disk_gb": 250,
+    assert cfg["leaf"] == {"deals": 16000000, "lanes": 16, "seed": 1301831, "disk_gb": 250,
                            "keep": True}
-    assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301577, "disk_gb": 4, "keep": True}
+    assert cfg["pfleaf"] == {"deals": 20000, "seed": 1301832, "disk_gb": 4, "keep": True}
     tr = cfg["tables_run"]
     assert {k: v for k, v in tr.items() if k not in ("seed", "seeds", "hands")} \
         == {k: v for k, v in pilot["tables_run"].items() if k not in ("seed", "seeds", "hands")}
-    assert tr["seed"] == 1301578 and tr["hands"] % 600 == 0 and 3000 <= tr["hands"] <= 12000
-    assert cfg["speed"] == dict(pilot["speed"], deals=300, seed=1301585, condition="r0s-judged")
+    assert tr["seed"] == 1301833 and tr["hands"] % 600 == 0 and 3000 <= tr["hands"] <= 12000
+    assert cfg["speed"] == dict(pilot["speed"], deals=300, seed=1301840, condition="r0s-judged")
     with open(os.path.join(ROOT, "docs", "research", "seeds.json")) as fh:
         reg = {a["name"]: a for a in json.load(fh)["allocations"]}
     lo, hi = reg["s1b0-r0-search"]["seeds"]
     seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
         + list(tr["seeds"].values())
-    assert sorted(seeds) == list(range(1301576, 1301586)) and lo <= min(seeds) and max(seeds) < hi - 4
+    assert sorted(seeds) == list(range(1301831, 1301841)) and lo <= min(seeds) and max(seeds) < hi - 4
 
 
 @pytest.mark.parametrize("change", [
@@ -124,7 +137,7 @@ def test_the_judged_draft_is_the_plan():
     lambda c: c["memory"]["shard_gb"].update(t=-1),
     lambda c: c["mark3"].update(sha256="0" * 63),
     lambda c: c["tables"]["bytes"].pop("turn.abs"),
-    lambda c: c["tables_run"]["seeds"].update(tags=1301570),
+    lambda c: c["tables_run"]["seeds"].update(tags=1301825),
     lambda c: c["comparisons"][1].update(shard_hands=100),
     lambda c: c["comparisons"][1].update(base="R2"),
     lambda c: c["comparisons"].append(dict(c["comparisons"][0])),
@@ -178,7 +191,7 @@ class Setup:
         cfg["compare"] = os.path.join(self.bin, "compare.py")
         cfg["leaf"]["disk_gb"] = 0.001
         cfg["tables_run"].update(hands=12, names=["mixed", "stations"],
-                                 seeds={"mixed": 1301568, "stations": 1301569},
+                                 seeds={"mixed": 1301823, "stations": 1301824},
                                  order=["stations", "mixed"])
         for c, n in zip(cfg["comparisons"], (12, 6, 6)):
             c["shard_hands"] = n
@@ -233,8 +246,8 @@ def test_a_run_end_to_end(setup):
     assert s["builds"]["leaf"]["state"] == "done" and s["builds"]["pfleaf"]["state"] == "done"
     files = os.path.join(setup.dir, "r0s-files")
     f = setup.cfg["mark3"]["file"]
-    assert open(os.path.join(files, f + ".leaf")).read() == "leaf 250000 1301566 16\n"
-    assert open(os.path.join(files, f + ".pfleaf")).read() == "pfleaf 20000 1301567 7\n"
+    assert open(os.path.join(files, f + ".leaf")).read() == "leaf 250000 1301821 16\n"
+    assert open(os.path.join(files, f + ".pfleaf")).read() == "pfleaf 20000 1301822 7\n"
     assert not os.path.exists(os.path.join(files, "leaf-parts"))
     # Each shard: compare.py with the bindings first, the planned agents, seeds and hands.
     d = json.load(open(os.path.join(setup.dir, J.PREFIX + "t-stations-01.done.json")))
@@ -242,7 +255,7 @@ def test_a_run_end_to_end(setup):
     i = d["command"].index(a["S"])
     assert d["command"][i:i + 4] == [a["S"], "6", "--base", a["R"]]
     assert d["command"][d["command"].index("--first-hand") + 1] == "6"
-    assert d["command"][d["command"].index("--seed") + 1] == "1301569"
+    assert d["command"][d["command"].index("--seed") + 1] == "1301824"
     saved = json.load(open(os.path.join(setup.dir, J.PREFIX + "t-stations-01.json")))
     assert saved["tables"]["stations"]["engine"] == "pokerscribe_engine.py"
     # Major faults and the shard's start and end are in its done file and the summary; the
@@ -286,12 +299,12 @@ def test_the_pool_order(setup):
 
 
 def test_a_shard_that_fails_once_runs_again_and_twice_ends_the_run(setup):
-    r = setup.run(FAKE_FAIL="compare-t:1301568:6=1")
+    r = setup.run(FAKE_FAIL="compare-t:1301823:6=1")
     assert r.returncode == 0, r.stderr
-    assert len([c for c in setup.calls() if c[:3] == ["compare", "1301568", "6"]]) == 2  # t, p
+    assert len([c for c in setup.calls() if c[:3] == ["compare", "1301823", "6"]]) == 2  # t, p
     assert "t-mixed-01: attempt 1 exited with status 3" in r.stderr
     s2 = Setup(os.path.join(setup.tmp, "second"))
-    r = s2.run(FAKE_FAIL="compare-t:1301568:6=2")
+    r = s2.run(FAKE_FAIL="compare-t:1301823:6=2")
     assert r.returncode == 2
     assert os.path.exists(os.path.join(s2.dir, J.PREFIX + "t-mixed-01.failed.json"))
     assert len(done_names(s2.dir)) == 10
@@ -302,7 +315,7 @@ def test_a_shard_that_fails_once_runs_again_and_twice_ends_the_run(setup):
     r = s2.run()
     assert r.returncode == 2 and "failed twice: t-mixed-01" in r.stderr
     new = [c for c in s2.calls() if c[0] == "compare"][len(before):]
-    assert [c[1:3] for c in new] == [["1301569", "6"]]
+    assert [c[1:3] for c in new] == [["1301824", "6"]]
     assert len(done_names(s2.dir)) == 10
 
 
@@ -378,7 +391,7 @@ def test_keep_links_the_tables_into_d_and_a_new_machine_uses_that_copy(setup):
     # A copy that isn't the one recorded: removed and built again, the new one kept.
     shutil.rmtree(files)
     with open(kept, "w") as fh:
-        fh.write("leaf 250000 1301566 99\n")
+        fh.write("leaf 250000 1301821 99\n")
     assert setup.run().returncode == 0
     assert len(builds()) == 2 and os.path.samefile(leaf, kept)
     rec = json.load(open(os.path.join(setup.dir, J.PREFIX + "leaf.json")))

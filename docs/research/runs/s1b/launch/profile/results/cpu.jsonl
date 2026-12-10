@@ -1,0 +1,9 @@
+{"name": "wt-d1-m32", "exit": 0, "wall": 7.7, "cpu": 8.84, "maxrss_mb": 516}
+{"name": "wt-d6-m32", "exit": 0, "wall": 48.17, "cpu": 59.48, "maxrss_mb": 672}
+{"name": "wt-d6-m4096", "exit": 0, "wall": 48.85, "cpu": 60.72, "maxrss_mb": 670}
+{"name": "f-d6-m32", "exit": 0, "wall": 17.68, "cpu": 20.18, "maxrss_mb": 1049}
+{"name": "f-d6-m4096", "exit": 0, "wall": 17.7, "cpu": 20.24, "maxrss_mb": 1043}
+{"name": "wt40", "exit": 0, "wall": 653.77, "cpu": 920.21, "maxrss_mb": 1222}
+{"name": "f40", "exit": 0, "wall": 410.29, "cpu": 555.49, "maxrss_mb": 1611}
+{"name": "wt40r", "exit": 0, "wall": 14.47, "cpu": 17.57, "maxrss_mb": 487}
+{"name": "f40r", "exit": 0, "wall": 4.87, "cpu": 4.94, "maxrss_mb": 906}

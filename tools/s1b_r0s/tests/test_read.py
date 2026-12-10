@@ -18,7 +18,7 @@ import compare  # noqa: E402
 def small_cfg():
     cfg = load()
     cfg["tables_run"].update(hands=12, names=["mixed", "stations"],
-                             seeds={"mixed": 1301568, "stations": 1301569})
+                             seeds={"mixed": 1301823, "stations": 1301824})
     for c, n in zip(cfg["comparisons"], (12, 6, 6)):
         c["shard_hands"] = n
     return cfg

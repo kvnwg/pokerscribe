@@ -1,0 +1,38 @@
+{
+ "e": {
+  "built": 384,
+  "expected": 384,
+  "here": 384
+ },
+ "part1": {
+  "already_here": 0,
+  "branch": "claude/s1b-pf-tradeoffs-part1",
+  "copied": 321,
+  "expected": 321,
+  "head": "b5e52a14b7edaab6a1142bb8e736ffc90536c9f8",
+  "shards": 321
+ },
+ "part2": {
+  "already_here": 0,
+  "branch": "claude/s1b-pf-tradeoffs-part2",
+  "copied": 320,
+  "expected": 320,
+  "head": "3f8b5ddf77664626bb4cf25c9e6cc91a753418b6",
+  "shards": 320
+ },
+ "part3": {
+  "already_here": 0,
+  "branch": "claude/s1b-pf-tradeoffs-part3",
+  "copied": 320,
+  "expected": 320,
+  "head": "289ea827fb13d1882ac7a1ae914c84af636de2d3",
+  "shards": 320
+ },
+ "passed": true,
+ "problems": [],
+ "t": {
+  "built": 980,
+  "expected": 980,
+  "here": 980
+ }
+}

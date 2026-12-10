@@ -150,7 +150,8 @@ Communication expectations (Kevin, 3 Dec 2026):
      findings are answered before launch.
   The manager checks all four before approving a launch.
 - Small paid runs (Kevin, 3 Dec 2026, his approved wording): runs costing $5 or less and expected
-  to finish within 3 hours are pre-authorized within the existing $100 budget. They need only a
+  to finish within 3 hours are pre-authorized within the existing project budget ($2,000 since
+  10 Dec 2026). They need only a
   short plan giving the objective, methodology and cost cap; no separate approval, full brief or
   independent review. Dry runs are mandatory for new or materially modified execution pipelines,
   not for previously validated ones. Existing scientific standards, validation requirements and
@@ -233,6 +234,9 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **10 Dec 2026**: Kevin raised the project budget from $100 to $2,000 (new spending from 2 Dec
+  counts against it). Each paid run's cap still goes to Kevin one by one, with the four quality
+  safeguards.
 - **2 Dec 2026**: Kevin approved the roadmap (`docs/research/ROADMAP.md`) and $100; section 13's
   proposed values are adopted as written. Each paid run's cap still goes to Kevin one by one.
 - **Phase 0** done: correct inputs, capture log, frozen B0.
