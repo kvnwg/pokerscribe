@@ -9154,6 +9154,27 @@ times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
 - **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
   plan names S_pf as the searcher if he continues S1b.
 
+## S1b: the second blueprint's game, designed at $0 (10 Dec 2026)
+
+A worker for Manager Fred: what a richer six-max base blueprint should be, for `PLAN.md`'s routes.
+`runs/s1b/blueprint2/DESIGN.md`. $0: tree counts only, nothing trained, launched or promoted.
+- **Research**: Pluribus's shape (fine preflop, at most three sizes on the turn and river, 200
+  buckets, search after the flop; about 130B slots in our terms, 12,400 core-hours) is S_pf's;
+  six-lean's preflop is the part far coarser. Heads-up agents gained more from search than from
+  finer blueprints; card abstraction matters for exploitability.
+- **The structural finding**: each preflop line owns its postflop tree, so preflop sizes multiply
+  the game. Every preflop size LBR6-wide-T profits from (opens 2x, 5x; 3-bets of the min, 1.1
+  and 2 pots; 4-bets) makes 64.1B slots at k200 (21.8 times Mark 3) and 849,168 two-player turn
+  starts. Sharing postflop by players in, last raiser and stack-to-pot band (13 bands) counts
+  6.8B slots and 19,694 turn starts (six-lean itself: 1.05B and 6,811).
+- **Three designs**: A, Q_re's 3-bets plus a multiway flop raise on today's engine (10.3B slots,
+  r = 12 about $141); B, the rich preflop with postflop shared by band and flop 1,000 buckets
+  (7.4B slots, leaf tables 50 GB in f32, r = 12 about $157, 1.5 to 3 weeks of $0 engine work);
+  C, B with limps for everyone and the multiway raise (18.0B, about $507). B recommended,
+  after a $0 lab check (L1) of what forgetting preflop sizes costs, judged by the no-worse rule.
+- **Counter**: `engine/crates/abstract_game/examples/bp2_sizes.rs` (reproduces six-lean's counts
+  and 45,999 turn starts); counts and the cost script in `runs/s1b/blueprint2/sizes/`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
