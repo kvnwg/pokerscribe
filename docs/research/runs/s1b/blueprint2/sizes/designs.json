@@ -1,0 +1,9 @@
+[
+ {"label": "Mark 3 (six-lean, exact, k200)", "counts": "lean", "share": "exact", "buckets": [169, 200, 200, 200]},
+ {"label": "A: re-raises, exact tree", "counts": "Q_re_mwr", "share": "exact", "buckets": [169, 200, 200, 200]},
+ {"label": "B: rich preflop, shared postflop, flop 1,000", "counts": "Q_joint+4b", "share": "spr13", "buckets": [169, 1000, 200, 200], "turn_starts": 19694},
+ {"label": "B at k200", "counts": "Q_joint+4b", "share": "spr13", "buckets": [169, 200, 200, 200], "turn_starts": 19694},
+ {"label": "B's preflop unshared", "counts": "Q_joint+4b", "share": "exact", "buckets": [169, 200, 200, 200]},
+ {"label": "C: B with limps and a multiway raise, flop 1,000", "counts": "J4_mwr_all", "share": "spr13", "buckets": [169, 1000, 200, 200], "turn_starts": 87446, "nodes": 328.1},
+ {"label": "C, river 500", "counts": "J4_mwr_all", "share": "spr13", "buckets": [169, 1000, 200, 500], "turn_starts": 87446, "nodes": 328.1}
+]
