@@ -1,0 +1,17 @@
+{
+  "players": 6,
+  "stack_bb": 100,
+  "menu": "six-lean",
+  "abstraction": "/root/abstraction/k10",
+  "training": {
+    "seed": 1302881,
+    "threads": 4,
+    "compact_scale": 100.0,
+    "regret_floor": -3100000.0,
+    "linear": [
+      437500,
+      17500000
+    ],
+    "dense": {}
+  }
+}

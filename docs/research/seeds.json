@@ -333,6 +333,14 @@
       "date": "2026-12-08"
     },
     {
+      "name": "s1b-blueprint2-crossover",
+      "milestone": "S1b",
+      "seeds": [1302881, 1302920],
+      "use": "S1b blueprint2: where (or whether) a richer six-max lab blueprint overtakes the plain one with training (docs/research/runs/s1b/blueprint2/crossover/PREREG.md). Training seeds: C_a 1,302,881, C_b 1,302,882, C_c 1,302,883 (six-lean); Vre_a to Vre_c 1,302,884 to 1,302,886 (six-lean-reraises); Vlm_a to Vlm_c 1,302,887 to 1,302,889 (six-lean, limp merged); R, the one-thread reference, 1,302,890. The seven training tables at every rung for every run 1,302,891 + i (i the place in TUNING_TABLES: mixed 1,302,891 to fish247 1,302,897); LBR6-wide-T at every rung for every run 1,302,898. 1,302,899 to 1,302,920 held (a reading on fresh deals, with its own entry first). Read once a rung.",
+      "registered_in": "docs/research/runs/s1b/blueprint2/crossover/PREREG.md",
+      "date": "2026-12-10"
+    },
+    {
       "name": "s1b-regression",
       "milestone": "S1b",
       "seeds": [1302701, 1302800],

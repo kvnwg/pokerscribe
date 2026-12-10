@@ -1,0 +1,101 @@
+{
+ "name": "s1b-blueprint2-crossover",
+ "prereg": "docs/research/runs/s1b/blueprint2/crossover/PREREG.md",
+ "runs": {
+  "C_a": {
+   "spec": "specs/C_a.json",
+   "spec_sha256": "492eb47a2b577cef19c1cdab53441bee0b7b9b86d394874b0fd899c237cca5e7",
+   "seed": 1302881
+  },
+  "C_b": {
+   "spec": "specs/C_b.json",
+   "spec_sha256": "10d4dfc52850bd487af616e6d6003a1e11766dd16562b63048bf4b1610586595",
+   "seed": 1302882
+  },
+  "C_c": {
+   "spec": "specs/C_c.json",
+   "spec_sha256": "7fb744716de0845e1baeef65b2769e569557bf516b1df5ff286f191921f37e88",
+   "seed": 1302883
+  },
+  "Vre_a": {
+   "spec": "specs/Vre_a.json",
+   "spec_sha256": "f23fe02b0e924b850707eedd6869d8601b77c0784578a390b2554daa320d98bc",
+   "seed": 1302884
+  },
+  "Vre_b": {
+   "spec": "specs/Vre_b.json",
+   "spec_sha256": "d1c09404a1cad8a570451b0518ca28b340a18fe8a0a8bbef0c9eb5f785e051bd",
+   "seed": 1302885
+  },
+  "Vre_c": {
+   "spec": "specs/Vre_c.json",
+   "spec_sha256": "387f3fab2941fcb8eca5aec348fa6eeebc4a49722287ed026462e6a09811b151",
+   "seed": 1302886
+  },
+  "Vlm_a": {
+   "spec": "specs/Vlm_a.json",
+   "spec_sha256": "a9fa73ed1de7cbbc7f55a3a288e9b5f808d30cd0b279f503f25b4aefbd76edf2",
+   "seed": 1302887
+  },
+  "Vlm_b": {
+   "spec": "specs/Vlm_b.json",
+   "spec_sha256": "2aaa7a82267d1361436cc4563774f5168c1723d33eec08c88830437081a15c9f",
+   "seed": 1302888
+  },
+  "Vlm_c": {
+   "spec": "specs/Vlm_c.json",
+   "spec_sha256": "fedf448381c34409178c20f7da97878ade87e54245c70bee2dc5085705e19c74",
+   "seed": 1302889
+  }
+ },
+ "reference": {
+  "spec": "specs/R.json",
+  "spec_sha256": "004c20336770dacc0fed1b98b1d405213063a31882b0994e5685730aebc3d142",
+  "seed": 1302890,
+  "threads": 1,
+  "until": 64000000,
+  "checkpoint_sha256": null
+ },
+ "rungs": [
+  64000000,
+  256000000,
+  512000000,
+  1024000000
+ ],
+ "extension_rung": 2048000000,
+ "tables": {
+  "names": [
+   "mixed",
+   "stations",
+   "nits",
+   "tags",
+   "lags",
+   "maniacs",
+   "fish247"
+  ],
+  "hands": 60000,
+  "seed_base": 1302891,
+  "jobs": 4
+ },
+ "wide_t": {
+  "deals": 6000,
+  "seed": 1302898,
+  "threads": 4
+ },
+ "read_rules": "never-all-in+near-all-in",
+ "binaries_sha256": {
+  "blueprint": "454839cf173271b7ed8195db7d54744e9581ce178dea440bff387b89ae57842e",
+  "lbr6": "a5b12b29bc8fc6860d4119ef59e840ccaa2e2212b739f684979bd04184528ba7",
+  "bindings": "cce5eba2c64f3c3419ccb763c2ea3ae0fee59039ed838da9141fc3b37ae59509"
+ },
+ "k10": {
+  "river": "dcea9e9f1c2c1500",
+  "turn": "b472b71710cced64",
+  "flop": "2e5a07f7749f10bd"
+ },
+ "k10_sha256": {
+  "river": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+  "turn": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
+  "flop": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565"
+ }
+}

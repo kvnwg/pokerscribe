@@ -9154,6 +9154,36 @@ times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
 - **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
   plan names S_pf as the searcher if he continues S1b.
 
+## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
+
+For Manager Fred, under the plan for a richer six-max base blueprint
+(`runs/s1b/blueprint2/`). The question: richer games lose to `six-lean` at matched lab
+training (Q_re against R -3.7 ± 0.8 at 256M, one training an arm); do they overtake it with more
+training, and where? Pre-registered in `runs/s1b/blueprint2/crossover/PREREG.md` before any
+reading; $0, a measurement for the plan, not a gate.
+
+- **Arms**, at S1b's lab spec (k10, 100bb, dense with the full average, no pruning, 4 threads):
+  the control C (`six-lean`), Vre (`six-lean-reraises`: the re-raise sizes behind LBR6-wide-T's
+  preflop edge and the maniacs' loss) and Vlm (`six-lean` with `limp: merged`: the limped hands
+  behind about 57% of R0-P's table loss). Three trainings each on fresh seeds
+  (`s1b-blueprint2-crossover`, 1,302,881 to 1,302,920), so the SEs include training noise
+  (`EVALUATION.md`, case B).
+- **Readings** at 64M, 256M, 512M and 1,024M (2,048M as an extension the manager decides by time
+  before any 1,024M reading): the seven training tables, 60,000 hands each against one reference
+  R (the control trained on one thread to 64M, deterministic, so each container trains its own
+  and checks its checkpoint sha256), and LBR6-wide-T at 6,000 deals. Held-out tables in no
+  reading.
+- **Statistics, fixed**: the gap per rung by the pooled two-sample t on run scores (4 degrees
+  of freedom, Welch beside if the variant's spread is over 1.5 times the control's), the change
+  from 256M to the top and each run's slope a doubling read the same way, then one of five
+  crossover verdicts per variant (crosses, level, behind and closing with a projected N*,
+  behind and not closing, can't tell). LBR6's gap flagged at the margin of 20. Equal-seconds
+  and the control's own curve beside. `analyze.py` reads it all.
+- **Power**: at E1b's training noise (σ_T about 1 at the tables) a gap of about 4 bb/100 is seen
+  with 80% power; if σ_T at these trees is 2 or more, the reading says so.
+- **Cost**: about 185 container-hours to 1,024M (24 hours on nine containers, about 8 days on
+  one); the extension about 145 more.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
