@@ -30,6 +30,38 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
+## Latest (10 Dec 2026)
+
+- **Budget**: Kevin raised the project budget from $100 to $2,000 (10 Dec); each paid run's cap
+  still goes to him, with the four safeguards. Spend so far about $23.59 (the r0_search pilot
+  $1.87 on 9 Dec, cap $4.80).
+- **Merged since 7 Dec**: #221 to #227, #229 (S1b launch prep: q, j, r, s approved by Kevin
+  8 Dec, t declined), #231 (r0_search seeds moved to 1,301,821 to 1,301,845), #233 (option B:
+  Pass, S_pf +0.92 +/- 0.34 pooled; S_pf carried forward as the (b) searcher).
+- **Kevin's decisions**: 8 Dec j, r, s; 9 Dec S_pf adopted with p1, p3, p5 at their current
+  settings (P1l not adopted).
+- **Held**: #228 (S1b engine part) and #230 (S_pf trade-offs) wait for the r0_search pin-test fix.
+- **Next**: r0_search judged run (priced from the pilot, Kevin's cap); a stronger-blueprint plan
+  in parallel. The lab_n key went to workers by send_message only, with Kevin's OK (never in
+  the repo).
+- **Reminders**: the 4-hourly check-in and the 19 Dec cloud-quota reminder were deleted 9 Dec so
+  Kevin's Mac could attach (Remote Control). Kevin's cloud quota (C4A 96 in us-central1, all
+  regions 104) was refused 5 Dec; worth retrying.
+
+## Earlier (7 Dec 2026, 03:45 UTC)
+
+- **E1b done** (PR #219, $0): the no-pruning bank for S1b.0's case-B comparisons. Proposed counts
+  (Kevin to confirm with the S1b note): LBR6-wide-T 6,000 deals, 3 runs an arm (10 at sigma's
+  upper end). Worker archived.
+- **Limps Stage 2 done** (PR #220, $0): (c) inconclusive (M minus S +0.75 +/- 0.78), (b) k5 can't
+  tell; nothing changes. Kevin's list: `runs/phase8b/s1a/limps_approx/results/stage2/kevin_list.md`.
+  Worker archived.
+- **S1b worker**: S_pf T at 106/140 (21:37 UTC 6 Dec), stations shards rerun one at a time after
+  memory kills (seeded, results unchanged); decision note about 07:00 to 08:00 UTC 7 Dec. With it:
+  (b)'s selection rule and Te, E1b's counts, limps list.
+- **Usage**: Kevin allows up to 95% of the weekly Claude allowance (6 Dec). 83% at 15:09 UTC 6 Dec;
+  resets Tue 8 Dec 1 pm ET. Helpers stop at 93%.
+
 ## Now (3 Dec 2026, 20:35 UTC)
 
 - **Priority (Kevin, 3 Dec):** the strategy engine. Camera, OCR and image-recognition work is
@@ -48,8 +80,70 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - **Small paid runs (Kevin, 3 Dec, approved wording in CLAUDE.md):** $5 or less and within
   3 h are pre-authorized within the $100; short plan; dry run only for new or changed
   pipelines; report result and cost after; no subdividing.
-- **Spend against the $100 (from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
-  $1.17. Total $2.20; left $97.80.
+- **Spend against the budget ($100 until 10 Dec, now $2,000; from 2 Dec):** variance $0.61, k200 bench $0.42, S1a screen
+  $1.17, BR6 on Mark 3 $3.32 (4 Dec, cap $4.80), menu and bucket job on Mark 3 $2.56 (4 Dec),
+  (b)'s cloud tries $0.24 (s1b-b-lab-n, refused at equivalence: VM Python 3.11) and $2.65
+  (s1b-b-lab-n-2, equivalence passed, stopped at 111.6 GB of 128 GB: rayon pools and malloc
+  arenas, 190 to 250 GB projected) and $6.54 (s1b-b-lab-n-3, c4a-highmem-64, cap $6.95
+  reached 5 Dec 03:27 UTC after 60 of 252 shards, about 3x slow from rayon contention; the
+  other 192 run in the S4/S5 worker's container at $0). (b) total $9.43 of the $9.84 Kevin
+  approved; 5 Dec 06:40 UTC Kevin approved a fourth run (remaining 192 shards, one rayon thread
+  per shard, cap $10.00), so (b)'s approved total is about $19.43. Then about $4.21 (s1b-b-lab-n-4, c4a-standard-64 Spot, cap $5.34: 188 of 188 shards, trainer exit 0, 0 restarts, done 5 Dec 17:47 UTC; results downloaded, machine and disk deleted 6 Dec). (b) cloud total about $13.64 of $19.43. Total about $21.72; left about $78.28. Nothing running. (b) merged and read 6 Dec (PR #218). Keep lab_n (lab_n.bps, .leaf): it can't be rebuilt bit for bit (4-thread training), and its durable copies are Kevin's Mac and the encrypted branch s1b-b-lab-n-files; keep both until S1b is closed. k10 rebuilds bit for bit and can go. Bucket
+  storage about $2.69/month, outside these figures (125 GiB, 5 Dec: six-lean-1 70.6 GB,
+  hu-phase7-512m 22.8, hu-blueprint-1 20.3, p9-data 13.6, the rest about 8; all kept, review
+  if it passes about $10/month or when Phase 9 ends). Quota request (C4A 96, all regions 104)
+  rejected 5 Dec; not blocking, every planned run fits one 64-CPU machine; retry about
+  19 Dec.
+- **5 Dec (manager):** Kevin's Mac run of R0-P against B0: -18.3 +- 2.5 training (3 Dec
+  -19.4), held-out -14.9 +- 3.5; S1b.0 goes to Kevin as a decision note after S_pf is read.
+  3(b) menus Q_re and Q_op fail (tables -6.8, -7.3); t1 and the B16/B32 calibration run at $0.
+  3(a) preflop search passes (preflop over fcpa 85.0 to 28.5, tables +0.4 +- 0.3); S_pf
+  registered (#209, amended #212), option A at $0; option B ($16) to Kevin only if A passes.
+  C (f16 leaf values) passed the no-worse bar (#211). The lab_n key went to the S1b worker for
+  S_pf's runs.
+- **Menu and bucket job on Mark 3 (4 Dec, done, $2.56):** 300 spots (t2, r3, r2 100 each),
+  complete, Mark 3 sha matches, 712 artifacts on Kevin's Mac (`~/s1b-menu/results`, sha256.txt),
+  machine deleted, only the bucket left. Menu error 0.121 +- 0.027 bb/100; bucket error
+  0.259 +- 0.064 bb/100, under the fixed bar of 1, so (d)(ii) is not built. Both measure turn and
+  river only. LBR6-wide-T against Mark 3 +320.3 +- 17.5 bb/100 (2,000 deals). Write-up: the S1b
+  worker. Tool bug found: `artifacts --download` re-fetches every .jsonl (not only stages.jsonl)
+  and starts gcloud once a file; `gcloud storage cp --no-clobber` on the prefix took seconds.
+- **Kevin, 4 Dec (about 05:15 UTC):** (b)'s judged runs move to a rented c4a-highcpu-64, about
+  $5, starting now rather than after Tuesday. The S4/S5 worker (session_01UoYu8sR7a3M5MM3D3nFdXg)
+  writes CLOUD.md and LAUNCH.md, with a dry run and a one-shard equivalence check; over $5 or
+  3 h comes back to Kevin. Also approved: a free Mac run of R0-P (Mark 3 + N) against B0 on the
+  tables, brief by the S1b worker (runs/s1b/mac_r0p/MAC.md).
+- **4 Dec, overnight (manager):** C leaf-load pilot passed, C's judged check goes ($0, N_V 600,
+  N_L 1,000); B's check stops at the rule (N_V 17,040 over the 2,400 cap, 11% power), no spend,
+  B counts as over 2 bb/100 (#200). (b)'s cloud digest leaves out LBR6's by_size value and
+  over_fcpa sums (summation order, 6e-15 relative); fixed-order sum is a later engine fix.
+  (b)'s lab files go to the Mac encrypted on a temporary branch if Kevin agrees (repo is public;
+  releases refused from this session type). Limps Stage 2 paused to Tue 8 Dec: idle containers
+  are reclaimed before M' checkpoints.
+- **Usage mode (Kevin, 4 Dec, "sure"):** workers report once when done and otherwise stay quiet;
+  manager check-ins every 12 h; the no-pruning bank worker paused until Tuesday's reset.
+- **BR6 on Mark 3 (4 Dec, done 01:09 UTC):** purified minus Mark 3 +254.04 +- 1.23 bb/100
+  (z +206), BR6 against Mark 3 about +5. K5 fails: P is REFER (not permanent). Taken to Kevin
+  with the recommendation to drop P from S1b's default; S1b worker writing the entry (#188).
+- **Kevin, 4 Dec (on P and L):** before discarding L and P for good, assess whether their ideas
+  are worth salvaging; verify that N doesn't break real all-ins or the bot's own shoves; cheap
+  experiments and existing data first, only on a compelling evidence-backed case; discard if
+  unlikely to matter against other priorities; no sunk-cost work. Manager's reading: P is off
+  S1b's default (K5 failed), S1b goes on with Mark 3 + N; salvage worker
+  session_01UoYu8odz7rjq5oThji7jDs ($0) reports N's check and a verdict on L and P
+  (`runs/phase8b/s1a/SALVAGE.md`). A salvaged idea re-enters only through the screen and gates.
+- **Salvage verdict (4 Dec, #192, $0):** N verified (real all-ins still read as all-in; the bot's
+  own play unchanged, 234 shoves bit for bit). One misread found and fixed as an opt-in rule,
+  near-all-in (a committing raise above the menu's largest other raise reads as all-in; 9 of
+  13,603 raises change). Manager's decision: frozen anchors unchanged; agents built from now
+  (C first) use never-all-in+near-all-in, left out together in N's leave-one-out. L discarded
+  (its sound idea is search's). P discarded, thresholding included (real mixing, not noise;
+  noise-targeted needs reach data the file lacks).
+- **Kevin approved S1b's amendment (3 Dec, #167):** P's keep/drop/refer rule, per-table reports,
+  investigations over -2, repeats, 2.5 SE unchanged; anchor R0; Te fcpa6 10, wide-T and wide-H
+  20, plus the equal-budget reading; about $9 to $25 added to S1b. ABR6 joins D if checked.
+- **Manager decisions on #162 (3 Dec):** lab bank files not kept (regenerable at $0); no-pruning
+  bank E1b running (#169); wide-T 6,000 deals a run at the 20 margin for new plans.
 - **S1b worker** (session_01UoYu8os2waDcRhif69JwNX, xhigh): readiness map, the conditions as a
   gate amendment, the unblocked $0 steps; paid steps come back as plans.
 - **Limps - 2** (session_01UoYu8qRX5Qi8RUvzKfYLGV, $0): P1 material (repeat z 3.30), about +3
