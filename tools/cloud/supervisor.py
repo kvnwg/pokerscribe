@@ -61,6 +61,12 @@ ARTIFACTS = "artifacts/"
 LOGS = "logs/"
 BUNDLE = "bundle/"
 
+# Artifacts under this size go up together, as many as ARTIFACT_BATCH at a time, in one
+# `gcloud storage cp` checked by one listing (a job that writes thousands of small results
+# would otherwise spend seconds on each); a bigger one goes up alone, pinned by a hard link.
+SMALL_ARTIFACT_BYTES = 64 * 1024 * 1024
+ARTIFACT_BATCH = 500
+
 FINAL_STATES = ("done", "failed", "budget", "stopped")
 
 # A run whose artifacts hold this file is a benchmark (tools/gtowizard/job.py writes it): its
@@ -190,6 +196,13 @@ class LocalStore:
     def put_file(self, name: str, path: str) -> None:
         self._atomic_write(name, lambda tmp: shutil.copyfile(path, tmp))
 
+    def put_files(self, prefix: str, paths: list[str]) -> list[tuple[str, int]]:
+        """Each file to ``prefix`` + its own name; the listing of ``prefix`` after (as
+        GcsStore.put_files)."""
+        for path in paths:
+            self.put_file(prefix + os.path.basename(path), path)
+        return self.list(prefix)
+
     def get_bytes(self, name: str) -> bytes | None:
         try:
             with open(self.url(name), "rb") as f:
@@ -202,6 +215,11 @@ class LocalStore:
         if not os.path.isfile(src):
             raise StoreError(f"not in the bucket: {name}")
         shutil.copyfile(src, dest)
+
+    def get_files(self, names: list[str], folder: str) -> None:
+        """Each object into ``folder`` under its own last name (as GcsStore.get_files)."""
+        for name in names:
+            self.get_file(name, os.path.join(folder, name.rsplit("/", 1)[-1]))
 
     def stat(self, name: str) -> tuple[int, float] | None:
         """(size, time of the last write) of one object, or None if it isn't there."""
@@ -265,8 +283,9 @@ class GcsStore:
     def url(self, name: str) -> str:
         return f"{self.base}/{name}"
 
-    def _run(self, args, data: bytes | None = None, timeout: float | None = None):
-        env = dict(os.environ, CLOUDSDK_CORE_DISABLE_PROMPTS="1")
+    def _run(self, args, data: bytes | None = None, timeout: float | None = None,
+             env: dict | None = None):
+        env = dict(os.environ, CLOUDSDK_CORE_DISABLE_PROMPTS="1", **(env or {}))
         try:
             return subprocess.run(self.gcloud + ["storage"] + list(args), input=data,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
@@ -294,6 +313,28 @@ class GcsStore:
             raise StoreError(f"upload {name}: the bucket has {listed.get(name)} bytes, "
                              f"the file {size}")
 
+    def put_files(self, prefix: str, paths: list[str]) -> list[tuple[str, int]]:
+        """Many files in one ``gcloud storage cp`` to the folder ``prefix`` (ending in /),
+        each under its own name, then one listing of ``prefix`` that checks every size;
+        returns that listing. A StoreError if any is missing or the wrong size (the caller
+        uploads them all again: an object written twice is the same object). gcloud's
+        parallel workers are held to one process and four threads, so a burst of uploads
+        takes little of a machine that the trainer keeps busy."""
+        assert prefix.endswith("/"), prefix
+        sizes = {prefix + os.path.basename(p): os.path.getsize(p) for p in paths}
+        env = {"CLOUDSDK_STORAGE_PROCESS_COUNT": "1", "CLOUDSDK_STORAGE_THREAD_COUNT": "4"}
+        p = self._run(["cp", *paths, self.url(prefix)], env=env)
+        if p.returncode:
+            raise StoreError(f"upload of {len(paths)} files to {prefix}: {self._err(p)}")
+        listing = self.list(prefix)
+        listed = dict(listing)
+        wrong = [f"{n} ({listed.get(n)} bytes in the bucket, {s} in the file)"
+                 for n, s in sorted(sizes.items()) if listed.get(n) != s]
+        if wrong:
+            raise StoreError(f"upload of {len(paths)} files to {prefix}: "
+                             f"{len(wrong)} not right: {', '.join(wrong[:5])}")
+        return listing
+
     def get_bytes(self, name: str) -> bytes | None:
         p = self._run(["cat", self.url(name)], timeout=300)
         if p.returncode:
@@ -306,6 +347,13 @@ class GcsStore:
         p = self._run(["cp", self.url(name), dest])
         if p.returncode:
             raise StoreError(f"download {name}: {self._err(p)}")
+
+    def get_files(self, names: list[str], folder: str) -> None:
+        """Many objects in one ``gcloud storage cp`` into ``folder``, each under its own last
+        name (gcloud checks each one's hash)."""
+        p = self._run(["cp", *[self.url(n) for n in names], folder.rstrip("/") + "/"])
+        if p.returncode:
+            raise StoreError(f"download of {len(names)} objects: {self._err(p)}")
 
     def list(self, prefix: str) -> list[tuple[str, int]]:
         p = self._run(["ls", "-l", self.url(prefix)], timeout=300)
@@ -464,6 +512,18 @@ class SecretGuard:
         if file_holds(path, self.secrets):
             raise SecretRefused(f"refused to upload {name}: it holds a secret (TRAINER_SECRETS)")
         self.inner.put_file(name, path)
+
+    def put_files(self, prefix: str, paths: list[str]):
+        """``put_files`` of the files that hold no secret. Returns the listing and the paths
+        refused (each to be logged as ``put_file``'s refusal is)."""
+        refused = [p for p in paths if file_holds(p, self.secrets)]
+        clean = [p for p in paths if p not in refused]
+        listing = self.inner.put_files(prefix, clean) if clean else self.inner.list(prefix)
+        return listing, refused
+
+    @staticmethod
+    def refusal(name: str) -> str:
+        return f"refused to upload {name}: it holds a secret (TRAINER_SECRETS)"
 
 
 # --- checkpoints -------------------------------------------------------------------------------
@@ -1046,8 +1106,12 @@ class Supervisor:
         self._init_artifacts()
         self._reuse_artifacts()
         for f in os.listdir(self.staging):
+            path = os.path.join(self.staging, f)
             try:
-                os.unlink(os.path.join(self.staging, f))
+                if os.path.isdir(path) and not os.path.islink(path):
+                    shutil.rmtree(path)      # a batch's folder (upload_artifact_batch)
+                else:
+                    os.unlink(path)
             except OSError:
                 pass
 
@@ -1136,7 +1200,7 @@ class Supervisor:
                 if os.path.exists(staged):
                     os.unlink(staged)
                 linked = False
-                if st.st_size >= 64 * 1024 * 1024:
+                if st.st_size >= SMALL_ARTIFACT_BYTES:
                     try:
                         os.link(src, staged)
                         linked = True
@@ -1180,6 +1244,78 @@ class Supervisor:
                         self.art["in_bucket"] = n
                 except StoreError:
                     pass
+
+    def upload_artifacts(self, pending: list[tuple[str, os.stat_result]]) -> bool:
+        """Upload what ``pending_artifacts`` found: the first alone if it is big, else the
+        small ones (at most ARTIFACT_BATCH) together with ``upload_artifact_batch``."""
+        name, st = pending[0]
+        if st.st_size >= SMALL_ARTIFACT_BYTES:
+            return self.upload_artifact(name, st)
+        small = [(n, s) for n, s in pending if s.st_size < SMALL_ARTIFACT_BYTES]
+        return self.upload_artifact_batch(small[:ARTIFACT_BATCH])
+
+    def upload_artifact_batch(self, items: list[tuple[str, os.stat_result]]) -> bool:
+        """Upload small artifacts together, each to artifacts/<name>. Each is copied first
+        into a staging folder under its own name (pinning that version, as upload_artifact
+        does for a small one), then all of them go up in one upload checked by one listing.
+        A file that holds a secret is refused and logged as upload_artifact refuses it; if the
+        upload fails, none of them counts as uploaded and the next try sends them all."""
+        with self.upload_lock:
+            folder = os.path.join(self.staging, f"artifacts.{os.getpid()}")
+            shutil.rmtree(folder, ignore_errors=True)
+            os.makedirs(folder)
+            try:
+                staged = []
+                for name, _st in items:
+                    src = os.path.join(self.ckdir, name)
+                    dst = os.path.join(folder, name)
+                    try:
+                        shutil.copy2(src, dst)
+                        after = os.stat(src)
+                    except FileNotFoundError:
+                        continue
+                    size = os.path.getsize(dst)
+                    key = (after.st_ino, after.st_mtime_ns, after.st_size) \
+                        if size == after.st_size else None
+                    staged.append((name, dst, size, key))
+                if not staged:
+                    return False
+                t0 = time.time()
+                try:
+                    listing, refused = self.store.put_files(ARTIFACTS,
+                                                            [d for _, d, _, _ in staged])
+                except (StoreError, OSError) as e:
+                    with self.lock:
+                        self.art["upload_failures"] += 1
+                        self.art["last_error"] = str(e)[-500:]
+                    self.log(f"upload of {len(staged)} artifacts failed: {e}")
+                    return False
+                secs = time.time() - t0
+                refused = set(refused)
+                sent = []
+                for name, dst, size, key in staged:
+                    if key is not None:
+                        self._art_uploaded[name] = key   # a refused one stays on the machine
+                    if dst in refused:
+                        error = SecretGuard.refusal(ARTIFACTS + name)
+                        with self.lock:
+                            self.art["upload_failures"] += 1
+                            self.art["last_error"] = error
+                        self.log(f"upload of artifact {name} failed: {error}")
+                        continue
+                    sent.append(name)
+                    self.log(f"uploaded {ARTIFACTS}{name} ({size} bytes, {secs:.1f} s)")
+                with self.lock:
+                    self.art["in_bucket"] = len(listing)
+                    if sent:
+                        self.art.update(uploads=self.art["uploads"] + len(sent),
+                                        last_uploaded_at=self.clock(),
+                                        last_uploaded_name=sent[-1])
+                        if not refused:
+                            self.art["last_error"] = None
+                return True
+            finally:
+                shutil.rmtree(folder, ignore_errors=True)
 
     def has_local_checkpoint(self) -> bool:
         return bool(local_checkpoints(self.ckdir, self.cfg["checkpoint_pattern"]))
@@ -1286,8 +1422,7 @@ class Supervisor:
             # Checkpoints first: they are what a new machine resumes from.
             pending = self.pending_artifacts()
             if pending:
-                name, st = pending[0]
-                if self.upload_artifact(name, st):
+                if self.upload_artifacts(pending):
                     backoff = 0.0
                     continue
                 backoff = min(60.0, max(5.0, backoff * 2))
@@ -1316,8 +1451,7 @@ class Supervisor:
             pending = self.pending_artifacts(settle=False)
             if not pending:
                 return
-            name, st = pending[0]
-            if not self.upload_artifact(name, st):
+            if not self.upload_artifacts(pending):
                 attempt += 1
                 time.sleep(min(10.0, 1.0 * attempt))
         if self.pending_artifacts(settle=False):
