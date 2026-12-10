@@ -30,6 +30,8 @@ STARTUP_SCRIPT = os.path.join(HERE, "vm", "startup.sh")
 SUPERVISOR = os.path.join(HERE, "supervisor.py")
 #: TRAINER_PYTHON_REQUIREMENTS's name in the bundle.
 PYTHON_REQUIREMENTS = "python-requirements.txt"
+#: Artifacts fetched in one gcloud call by `artifacts --download`.
+DOWNLOAD_BATCH = 500
 
 VM_BUNDLE = "/opt/pscloud/bundle"
 VM_WORK = "/var/lib/pscloud"
@@ -86,6 +88,9 @@ class DryStore:
         return self._read(lambda r: r.get_bytes(name), None)
 
     def get_file(self, name, dest):
+        raise StoreError("dry run")
+
+    def get_files(self, names, folder):
         raise StoreError("dry run")
 
     def list(self, prefix):
@@ -1346,15 +1351,37 @@ def artifacts(ctx: Ctx, download: str | None = None, only: str | None = None) ->
     if not download:
         return 0
     os.makedirs(download, exist_ok=True)
-    got = 0
+    todo = []
     for name, size in found:
         dest = os.path.join(download, name)
         if os.path.exists(dest) and os.path.getsize(dest) == size and name != "stages.jsonl":
             continue                # only stages.jsonl grows in place, so only it is always fetched
-        os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
-        ctx.store.get_file(ARTIFACTS + name, dest + ".part")
-        os.replace(dest + ".part", dest)
-        got += 1
+        todo.append((name, size))
+    # Many at a time, in one gcloud call each (thousands of small results would otherwise
+    # start gcloud thousands of times), into a folder of their own, then each moved into place.
+    flat = [(n, size) for n, size in todo if "/" not in n]
+    part = os.path.join(download, ".download")
+    try:
+        for i in range(0, len(flat), DOWNLOAD_BATCH):
+            batch = flat[i:i + DOWNLOAD_BATCH]
+            shutil.rmtree(part, ignore_errors=True)
+            os.makedirs(part)
+            ctx.store.get_files([ARTIFACTS + n for n, _ in batch], part)
+            for name, size in batch:
+                src = os.path.join(part, name)
+                if os.path.getsize(src) != size:
+                    raise StoreError(f"download {name}: {os.path.getsize(src)} bytes, "
+                                     f"the bucket lists {size}")
+                os.replace(src, os.path.join(download, name))
+    finally:
+        shutil.rmtree(part, ignore_errors=True)
+    for name, _size in todo:
+        if "/" in name:
+            dest = os.path.join(download, name)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            ctx.store.get_file(ARTIFACTS + name, dest + ".part")
+            os.replace(dest + ".part", dest)
+    got = len(todo)
     ctx.out(f"downloaded {got} to {download} ({len(found) - got} were there already)")
     return 0
 
