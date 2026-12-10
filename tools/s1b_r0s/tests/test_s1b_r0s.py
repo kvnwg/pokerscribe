@@ -19,6 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 FAKE = os.path.join(HERE, "fake_tools.py")
 PILOT = os.path.join(ROOT, "docs", "research", "runs", "s1b", "r0_search", "pilot.json")
+# The pilot machine's record of the sources it checked (pilot_results/sha256.txt, taken on the
+# Mac when the results were downloaded).
+PILOT_SOURCES_SHA256 = "f158c54885258f1240732360c78cbfa754051e7c8a11e3b894805c6878776ff9"
 
 
 def load(path=PILOT):
@@ -69,11 +72,21 @@ def test_the_pilot_config_is_the_plan():
     seeds = [cfg["leaf"]["seed"], cfg["pfleaf"]["seed"], cfg["speed"]["seed"]] \
         + list(tr["seeds"].values())
     assert all(lo <= x <= hi for x in seeds) and len(set(seeds)) == len(seeds)
-    # The sources are this checkout's (a change to the engine or the comparison's Python
-    # files needs a new config: LAUNCH.md, step 1).
-    assert cfg["sources"]["python"] == J.python_sources()
-    assert cfg["sources"]["engine"]["digest"] == J.tree_digest(os.path.join(ROOT, "engine"))[
-        "digest"]
+    # The pilot has run (launch commit 0cd5baa8, 9 Dec 2026), so pilot.json is the record of
+    # what ran and its sources are never edited to match a later checkout. They are checked
+    # against the machine's own record, s1b-r0s-sources.json: the job wrote it after finding
+    # the engine tree and the comparison's Python files equal to pilot.json's digests (it
+    # refuses to start otherwise). That record is pinned by the sha256 taken on Kevin's Mac at
+    # the download, so neither file can be edited to match the other.
+    rec = os.path.join(os.path.dirname(PILOT), "pilot_results", "results",
+                       J.PREFIX + "sources.json")
+    assert J.sha256_of(rec) == PILOT_SOURCES_SHA256
+    with open(rec) as fh:
+        ran = json.load(fh)
+    assert ran["bad"] == []
+    assert ran["engine"] == {k: cfg["sources"]["engine"][k] for k in ("digest", "files")}
+    assert ran["python"] == cfg["sources"]["python"]
+    assert ran["mark3"] == {"bytes": cfg["mark3"]["bytes"], "sha256": cfg["mark3"]["sha256"]}
 
 
 def test_the_judged_draft_is_the_plan():

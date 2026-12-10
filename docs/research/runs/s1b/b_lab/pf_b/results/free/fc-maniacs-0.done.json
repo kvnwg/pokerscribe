@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-07T21:56:16Z",
+ "attempt": 1,
+ "command": [
+  "/tmp/claude-0/s/319342955670/scratchpad/venv/bin/python",
+  "/tmp/claude-0/s/319342955670/scratchpad/wt-pfb/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1301571",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "0",
+  "--save",
+  "/tmp/claude-0/s/319342955670/scratchpad/s1b/pfb/out/scratch/fc-maniacs-0/result.json"
+ ],
+ "cpu_seconds": 330.447265,
+ "cwd": "/tmp/claude-0/s/319342955670/scratchpad/s1b/lab_n",
+ "exit": 0,
+ "files": {
+  "fc-maniacs-0.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "fc-maniacs-0.json": "ae671a0fdcda19891d69e53dfa6108bff0d93241816bd701b0ea249349f8f3d7",
+  "fc-maniacs-0.out": "a01b00c78893241eec3bf610b9c19f7b759468bc0727eae421d499e0490ab6cc"
+ },
+ "host": "vm",
+ "name": "fc-maniacs-0",
+ "peak_bytes": 1686233088,
+ "peaks": {
+  "RssAnon": 1458036736,
+  "RssFile": 162816000,
+  "RssShmem": 0,
+  "VmRSS": 1620852736
+ },
+ "seconds": 320.0179991189998,
+ "shard": {
+  "first": 0,
+  "hands": 600,
+  "seed": 1301571,
+  "table": "maniacs"
+ }
+}

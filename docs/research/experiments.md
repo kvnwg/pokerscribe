@@ -9116,6 +9116,92 @@ r0_search has launched. Details: `runs/s1b/launch/PLAN.md`, `PROFILE.md`, `LAUNC
 
 $0. Nothing was promoted, tuned or paid for.
 
+## S1b.0, S_pf option B at $0: read once, Pass; the per-table blind spot closes except at tags (9 Dec 2026)
+
+`runs/s1b/b_lab/pf_b/PLAN.md` (fixed 7 Dec at 00c0b99 after its free check), run at $0 in five
+4-core cloud containers (part 0 here, parts 1 to 4 by four runners), merged and read once with
+`read_b.py` on 9 Dec at 05:29 UTC. Full record: `runs/s1b/b_lab/pf_b/results/README.md`.
+`compare.py S_pf --base S`, 60,000 hands at each of the seven training tables, "replayed 6
+times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
+
+| Table | Δ_t, S_pf minus S | Bar Δ_t + 2.45 SE ≥ 0 |
+| --- | --- | --- |
+| mixed | +1.28 ± 0.92 | holds |
+| stations | -0.22 ± 0.45 | holds |
+| nits | +0.17 ± 0.76 | holds |
+| tags | -1.55 ± 0.91 | holds (+0.68) |
+| lags | +1.85 ± 1.07 | holds |
+| maniacs | +5.03 ± 1.36 | holds |
+| fish247 | -0.16 ± 0.36 | holds |
+| **pooled** | **+0.92 ± 0.34** (z +2.72) | Δ + 1.96 SE ≥ 0: holds |
+
+- **Reading: Pass.** S_pf is the (b) searcher worth carrying forward (the manager's call;
+  `runs/s1b/b_lab/pf/NEXT.md`, "Pass"). Option A's reading stands; nothing is pooled with it.
+- **3(a)'s losses**: nits does not repeat (+0.17 ± 0.76 against 3(a)'s -2.3 ± 0.7). Tags reads
+  -1.55 ± 0.91, the size of 3(a)'s -1.7 ± 0.8; it holds because the bar reaches 2.2 there, so a
+  tags loss of about 1.5 is neither shown nor ruled out. Maniacs carries most of the pooled
+  gain; the other six average about +0.2.
+- **Beside**: S_pf and S part in 6,187 of 420,000 hands. 4 of 1,131,475 Rust decisions could
+  not be replayed (tags 2, maniacs 2: a raise after an all-in for less than a full raise; the
+  first example in each shard is S's), played by the simulator's fallback; option A and the
+  free check had none.
+- **Projection** for the decision note: (b)'s +13.44 plus S_pf's +0.92 times the transfer factor
+  puts R0-P's -18.3 at about -11.1 (factor 0.5) or -3.9 (1.0), short of +1.5.
+- **Compute**: 400.6 core-hours (estimated 385), 3.43 core-seconds a hand, peak 7.74 GB a
+  shard, no memory kill or failed shard. Container restarts in every part (part 0 twice); 33
+  shards replayed from their first hand after them, partial runs discarded. 700 shards, 2,100
+  files checked against their done records' sha256s. **$0.**
+- **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
+  plan names S_pf as the searcher if he continues S1b.
+
+## S1b.0, S_pf's trade-offs p1, p3 and p5 on lab_t: read once, one measured cost in p1 (9 Dec 2026)
+
+For the manager: `runs/s1b/b_lab/pf/tradeoffs/PREREG.md` with Amendments 1 to 3, $0 in this
+container and three runner containers; joined (`join_tr.py`, every shard's sha256 checked) and
+read once on 9 Dec at 03:14 UTC. Full record: `runs/s1b/b_lab/pf/tradeoffs/results/README.md`.
+The proxy is the preflop search `pfsearch:` (S_pf's preflop solves, the blueprint after the
+flop) on **lab_t**, a sibling training of lab_n's spec (Amendment 1: lab_n's key wasn't
+available). c is the current setting's cost (positive: the alternative does better); tables
+120,000 hands each, "replayed 6 times"; E LBR6-wide-T, 48,000 deals paired. bb/100, ± one SE.
+
+| Arm (alternative) | c pooled at the tables | Worst table bound | c_E (LBR6-wide-T) | Reads |
+| --- | --- | --- | --- | --- |
+| P1t, trigger 0.25 bb | **-0.53 ± 0.09** | +0.36 | +0.16 ± 1.24 | current better (pooled, nits, lags, maniacs) |
+| P1s, 4 × precision | **-0.26 ± 0.07** | +0.56 | +1.68 ± 1.17 | current better (pooled, tags) |
+| P1l, both pick, 16 lanes | **+0.76 ± 0.14** | +2.58 | **-25.85 ± 2.64** | costs (pooled, mixed, tags, lags); current better at E |
+| P1p, final iteration | -0.19 ± 0.08 | +0.50 | -3.33 ± 1.31 | current better (tags, E) |
+| P3, 80,000 deals | +0.12 ± 0.14 | +2.08 | -22.99 ± 2.70 | no cost; current better at E |
+| P5, range floor 2% | +0.09 ± 0.04 | +0.99 | -2.77 ± 0.89 | costs at maniacs (+0.52 ± 0.19); current better at E |
+| P3r, another draw (beside) | +0.14 ± 0.15 | +2.11 | -20.89 ± 2.55 | the leaf tables' draw |
+
+- **p1**: not under the line (P1l's bound +2.58). One measured cost: letting both players pick
+  the flop continuations wins +0.76 ± 0.14 pooled at the tables (mixed +1.54 ± 0.42), while
+  LBR6-wide-T wins more against it, +4.96 ± 2.24 beside the draw (against P3r, written after
+  the reading, `beside_p3r.py`). A candidate for its own test, not adopted. The other three
+  settings cost nothing measurable; the trigger and the precision are better than their
+  alternatives at the tables.
+- **Kevin's decision (9 Dec 2026, on the manager's recommendation)**: S_pf is adopted with p1,
+  p3 and p5 at their current settings; P1l is not adopted (its table gain comes with more loss
+  to LBR6-wide-T, and resistance to exploitation ranks above it).
+- **p3**: no measured cost; "not under the line" only by resolution (maniacs' bound +2.08;
+  a plain redraw reaches +2.11).
+- **p5**: under the line; one flag at maniacs, of 56 readings where about 0.7 are expected by
+  chance; the floor is worse against LBR6-wide-T.
+- **Beside: the leaf tables' draw moves LBR6-wide-T by about 21** (C's tables against P3r's,
+  the same build on another seed, 20.89 ± 2.55; the gap is after the flop), seven times E's
+  SE, and the tables not at all (P3r pooled +0.14 ± 0.15). An E figure of a preflop-search
+  agent on one draw carries that spread. Nothing completed is reinterpreted.
+- **Beside, never judged**: no fallback and no illegal action in any arm; the engine could
+  not replay 16 of about 2.3 million decisions in each comparison; C's compare.py flags are
+  the lab blueprint's known ones (10 folds of AA before the flop in 840,000 hands).
+- **Deviations**: Amendments 1 to 3 (lab_t; two clock fields; the split over four containers,
+  with the leaf tables checked on content); two container restarts (shards replayed whole);
+  the preflop search's solve times can't be reported (`search lbr6` records them only for
+  `search6:` names).
+- **Compute**: 61.4 core-hours judged (E 48.9, T 12.5), from 20:00 UTC on 8 Dec to 03:13 on
+  9 Dec. **$0.** Every shard is in `results/shards.tar.xz`; re-reading it reproduces the
+  reading byte for byte.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

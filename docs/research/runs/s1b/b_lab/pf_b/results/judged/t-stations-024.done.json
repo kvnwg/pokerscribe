@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T01:30:45Z",
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "stations",
+  "--seed",
+  "1301574",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "14400",
+  "--save",
+  "/root/psb/out/scratch/t-stations-024/result.json"
+ ],
+ "cpu_seconds": 2199.111825,
+ "cwd": "/root/psb/play",
+ "exit": 0,
+ "files": {
+  "t-stations-024.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-stations-024.json": "b8c321f446a5c682732801208057506ee6774a5fd477e3b9a631b95c7be97087",
+  "t-stations-024.out": "41b3bd635e1d2db1cb90d397ca1f5401b023642c044fa54c82ce1f28639a876a"
+ },
+ "host": "vm",
+ "name": "t-stations-024",
+ "peak_bytes": 6111268864,
+ "peaks": {
+  "RssAnon": 5791404032,
+  "RssFile": 225009664,
+  "RssShmem": 0,
+  "VmRSS": 6016413696
+ },
+ "seconds": 2170.230862702,
+ "shard": {
+  "first": 14400,
+  "hands": 600,
+  "seed": 1301574,
+  "table": "stations"
+ }
+}

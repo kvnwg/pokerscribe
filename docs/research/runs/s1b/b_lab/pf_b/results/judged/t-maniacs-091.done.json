@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T22:26:51Z",
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1301578",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "54600",
+  "--save",
+  "/root/psb/out/scratch/t-maniacs-091/result.json"
+ ],
+ "cpu_seconds": 632.52014,
+ "cwd": "/root/psb/play",
+ "exit": 0,
+ "files": {
+  "t-maniacs-091.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-maniacs-091.json": "9ec70287a11f5ac913a6f2912f33c0166b503e2ef4abb3a17da196d5c2774390",
+  "t-maniacs-091.out": "6ac6fcb4f54fcf4cc13202348c0db85000e77086b7a16df5877facc40d1dd59e"
+ },
+ "host": "vm",
+ "name": "t-maniacs-091",
+ "peak_bytes": 1739866112,
+ "peaks": {
+  "RssAnon": 1494528000,
+  "RssFile": 171175936,
+  "RssShmem": 0,
+  "VmRSS": 1660461056
+ },
+ "seconds": 640.0815473679977,
+ "shard": {
+  "first": 54600,
+  "hands": 600,
+  "seed": 1301578,
+  "table": "maniacs"
+ }
+}

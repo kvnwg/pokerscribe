@@ -100,7 +100,9 @@ one. Every component must earn its place: the full combination has to beat each 
 component left out. A paid run also needs an expected gain per dollar above a bar fixed in
 advance (proposed: 1 bb/100 per $40); statistical significance alone never pays for another run.
 
-**Money.** $100 is approved as the first limit; about $1,000 is the planning envelope (up to
+**Money.** Kevin raised the approved limit to $2,000 on 10 Dec 2026 (each paid run's cap still
+goes to him, with the four safeguards); below, "the $100" is the first limit as written on 2 Dec.
+$100 was approved as the first limit; about $1,000 is the planning envelope (up to
 $3,000 if evidence justifies it; not an authorization). The $100 counts new spending from 2 Dec
 (Fred's decision under Kevin's guidance): Phase 9 Stage 1 and the Slumbot match, approved
 earlier, don't count; the variance run ($3) does. S0-min costs $0. The variance run, S1a, the

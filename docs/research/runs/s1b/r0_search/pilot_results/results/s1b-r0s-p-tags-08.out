@@ -1,0 +1,4 @@
+tags      base    -7.8 (±100.7)  other  +145.3 (± 99.5)  difference +153.0 ± 79.7  luck-adjusted +114.8 ± 59.0 (checked down only +114.8 ± 59.0) bb/100  [21/120 hands differ, problems none]
+          the Rust strategy: asked 437 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted  +92.6 ± 57.9 (raw  +54.6 ± 50.1)
+ALL       difference +153.0 ± 79.7  luck-adjusted +114.8 ± 59.0  replayed 6 times  +92.6 ± 57.9 bb/100 over 120 hands, duplicate (459s)

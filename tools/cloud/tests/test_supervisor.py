@@ -426,3 +426,105 @@ def test_reuse_from_a_run_without_the_files_is_logged(tmp_path):
     assert rc == 0, err
     assert "reuse: run hu-none has no artifacts matching *.leafpart" in err
     assert not (tmp_path / "bucket" / "runs" / "hu-none").exists()
+
+
+def test_small_artifacts_go_up_together_and_big_ones_alone(tmp_path, monkeypatch):
+    # A job that writes thousands of small results (s1b-r0s-*: four files a shard) must not
+    # pay seconds of gcloud a file: the small ones go up in batches, each version pinned in a
+    # staging folder first; a big one still goes alone; a file with a secret is refused, logged
+    # as before and not tried again; a failed batch counts nothing and is sent again whole.
+    monkeypatch.setattr(sup, "ARTIFACT_BATCH", 40)
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 4096)
+    run_json, store, mdir = make_run(tmp_path, artifact_patterns=["s1b-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    ck = mdir / "checkpoints"
+    names = [f"s1b-r0s-t-mixed-{k:03d}.json" for k in range(100)]
+    for k, n in enumerate(names):
+        (ck / n).write_text(json.dumps({"shard": k}))
+    (ck / "s1b-r0s-big.bin").write_bytes(b"x" * 5000)
+    (ck / "s1b-r0s-leak.json").write_text('{"key": "the-secret-value"}')
+    s.store.secrets.append(b"the-secret-value")
+    calls = []
+    put_files = s.store.inner.put_files
+
+    def counted(prefix, paths):
+        calls.append(len(paths))
+        if len(calls) == 1:
+            raise sup.StoreError("the network went away")
+        return put_files(prefix, paths)
+
+    monkeypatch.setattr(s.store.inner, "put_files", counted)
+    rounds = 0
+    while s.pending_artifacts(settle=False):
+        s.upload_artifacts(s.pending_artifacts(settle=False))
+        rounds += 1
+        assert rounds < 20
+    got = dict(store.list(sup.ARTIFACTS))
+    assert sorted(got) == sorted(sup.ARTIFACTS + n for n in names + ["s1b-r0s-big.bin"])
+    assert got[sup.ARTIFACTS + "s1b-r0s-big.bin"] == 5000
+    # 101 small files in batches of at most 40, the first failing once and sent again whole;
+    # the last batch's 21 reach the bucket as 20 (the secret's file is held back).
+    assert calls == [40, 40, 40, 20]
+    art = s.art
+    assert art["uploads"] == 101 and art["upload_failures"] == 2
+    assert art["in_bucket"] == 101
+    log = open(s.sup_log_path).read()
+    assert "upload of 40 artifacts failed: the network went away" in log
+    assert ("upload of artifact s1b-r0s-leak.json failed: refused to upload "
+            "artifacts/s1b-r0s-leak.json: it holds a secret (TRAINER_SECRETS)") in log
+    for n in names:
+        assert f"uploaded artifacts/{n} (" in log
+    # Nothing is left in the staging folder, and a rewritten file goes up again.
+    assert os.listdir(s.staging) == []
+    (ck / names[0]).write_text(json.dumps({"shard": 0, "again": True}))
+    os.utime(ck / names[0], (time.time() + 5, time.time() + 5))
+    assert [n for n, _ in s.pending_artifacts(settle=False)] == [names[0]]
+    assert s.upload_artifacts(s.pending_artifacts(settle=False))
+    assert json.loads(store.get_bytes(sup.ARTIFACTS + names[0]))["again"] is True
+
+
+def test_the_bucket_takes_many_files_in_one_gcloud_call(tmp_path):
+    # GcsStore.put_files: one `gcloud storage cp` for all of them (gcloud's workers held to one
+    # process), one listing that checks each size, and an error if a file can't be sent.
+    from tools.cloud.tests.helpers import FAKE_GCLOUD
+    root = tmp_path / "gcs"
+    root.mkdir()
+    os.environ["FAKE_GCS_ROOT"] = str(root)
+    try:
+        store = sup.GcsStore("gs://b/runs/r", gcloud=[sys.executable, FAKE_GCLOUD])
+        src = tmp_path / "src"
+        src.mkdir()
+        paths = []
+        for k in range(5):
+            p = src / f"s1b-r0s-b-nits-{k:02d}.json"
+            p.write_bytes(b"y" * (10 + k))
+            paths.append(str(p))
+        listing = dict(store.put_files(sup.ARTIFACTS, paths))
+        assert listing == {f"artifacts/s1b-r0s-b-nits-{k:02d}.json": 10 + k for k in range(5)}
+        cps = [c for c in (root / "calls.log").read_text().splitlines()
+               if c.startswith("storage cp")]
+        assert cps == ["storage cp " + " ".join(paths) + " gs://b/runs/r/artifacts/"]
+        # A size the listing doesn't confirm is an error too (the caller sends them all again).
+        real_list = store.list
+        store.list = lambda prefix: [(n, s + 1 if n.endswith("-03.json") else s)
+                                     for n, s in real_list(prefix)]
+        with pytest.raises(sup.StoreError, match=r"1 not right: artifacts/s1b-r0s-b-nits-03"):
+            store.put_files(sup.ARTIFACTS, paths)
+        store.list = real_list
+        (src / "a-folder").mkdir()                    # gcloud can't send it: cp fails
+        with pytest.raises(sup.StoreError, match="upload of 2 files to artifacts/"):
+            store.put_files(sup.ARTIFACTS, [paths[0], str(src / "a-folder")])
+        # And back down: one cp for them all, each under its own name.
+        down = tmp_path / "down"
+        down.mkdir()
+        store.get_files([f"artifacts/s1b-r0s-b-nits-{k:02d}.json" for k in range(5)], str(down))
+        assert sorted(os.listdir(down)) == [f"s1b-r0s-b-nits-{k:02d}.json" for k in range(5)]
+        assert (down / "s1b-r0s-b-nits-04.json").read_bytes() == b"y" * 14
+        cps = [c for c in (root / "calls.log").read_text().splitlines()
+               if c.startswith("storage cp gs://")]
+        assert len(cps) == 1 and cps[0].endswith(f" {down}/")
+        with pytest.raises(sup.StoreError, match="download of 2 objects"):
+            store.get_files(["artifacts/s1b-r0s-b-nits-00.json", "artifacts/none.json"],
+                            str(down))
+    finally:
+        del os.environ["FAKE_GCS_ROOT"]

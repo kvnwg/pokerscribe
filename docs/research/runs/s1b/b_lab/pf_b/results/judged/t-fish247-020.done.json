@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T17:42:11Z",
+ "attempt": 1,
+ "command": [
+  "/tmp/claude-0/s/319342955670/scratchpad/venv/bin/python",
+  "/tmp/claude-0/s/319342955670/scratchpad/wt-pfb/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "fish247",
+  "--seed",
+  "1301579",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "12000",
+  "--save",
+  "/tmp/claude-0/s/319342955670/scratchpad/s1b/pfb/out/scratch/t-fish247-020/result.json"
+ ],
+ "cpu_seconds": 3905.5881019999997,
+ "cwd": "/tmp/claude-0/s/319342955670/scratchpad/s1b/lab_n",
+ "exit": 0,
+ "files": {
+  "t-fish247-020.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-fish247-020.json": "a0ecafa445cb7dd550a49da29fc0cfa86bcf444f16e145071ff70ffda69a5a06",
+  "t-fish247-020.out": "d854eeae06591b7f4868d9d712ae1e39645fc2055a97a8f26dd8364c3b112e5b"
+ },
+ "host": "vm",
+ "name": "t-fish247-020",
+ "peak_bytes": 4858929152,
+ "peaks": {
+  "RssAnon": 4632219648,
+  "RssFile": 138698752,
+  "RssShmem": 0,
+  "VmRSS": 4770918400
+ },
+ "seconds": 3950.4408598640002,
+ "shard": {
+  "first": 12000,
+  "hands": 600,
+  "seed": 1301579,
+  "table": "fish247"
+ }
+}
