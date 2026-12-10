@@ -1,4 +1,0 @@
-fish247   base   +26.6 (± 11.4)  other   +57.9 (± 20.8)  difference  +31.3 ± 19.3  luck-adjusted  +31.3 ± 19.3 (checked down only  +31.3 ± 19.3) bb/100  [18/120 hands differ, problems {'all in 100bb deep preflop with AKo': 1}]
-          the Rust strategy: asked 382 times, 0 the engine could not replay; problems in its hands none
-          replayed 6 times from where they part: luck-adjusted  +10.8 ± 13.7 (raw  +10.8 ± 13.7)
-ALL       difference  +31.3 ± 19.3  luck-adjusted  +31.3 ± 19.3  replayed 6 times  +10.8 ± 13.7 bb/100 over 120 hands, duplicate (321s)

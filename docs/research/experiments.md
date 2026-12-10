@@ -9121,8 +9121,9 @@ $0. Nothing was promoted, tuned or paid for.
 The pilot of `runs/s1b/r0_search/PLAN.md` ran on 9 Dec 2026 under Kevin's small-run rule
 (launch commit `0cd5baa8`, c4a-highmem-64 Spot, cap $4.80): 155 of 155 shards, no retry, no
 restart, about **$1.87**, 0.8 hours of machine; the machine and disk deleted, the bucket kept
-(`runs/s1b/r0_search/pilot_results/`, report, 630 files, their sha256s). Read once by the frozen
-reader (`read.json`); as pre-registered, its G, H and P are not a result and are not quoted.
+(`runs/s1b/r0_search/pilot_results/`: the report, 630 files and their sha256s, from the
+manager's #235). Read once by the frozen reader (`read.json`); as pre-registered, its G, H and P
+are not a result and are not quoted.
 
 - **Stops**: none tripped. No illegal action; 0 fallbacks in the speed run's 27 decisions; no
   table where S loses to R+ by 3 SE; no failed shard; a private peak of 3.71 GB at most; 8 major

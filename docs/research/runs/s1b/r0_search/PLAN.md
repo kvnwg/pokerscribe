@@ -644,8 +644,8 @@ review of the old block, kept as written.
   `cloud-s1b-r0s-judged-build.env.example` and `cloud-s1b-r0s-judged.env.example`: the judged
   run's two runs (route B, one zone each; the caps empty for Kevin).
 - `LAUNCH.md`: the pilot's commands for Kevin's Mac; `LAUNCH_JUDGED.md`: the judged run's.
-- `pilot_results/`: the pilot's report, its 630 downloaded files and the reader's output
-  (`read.json`); `pilot_results/README.md`.
+- `pilot_results/`: the pilot's report and its 630 downloaded files (the manager's #235), the
+  reader's output (`read.json`) and `pilot_results/README.md`.
 - `dry_run/README.md`: the dry run.
 - `REVIEW.md`: the independent review (from its own branch).
 - `tools/s1b_r0s/job.py`, `tools/s1b_r0s/read.py`, `tools/s1b_r0s/tests/`: the job, the reader

@@ -1,1 +1,0 @@
-search6:strategy-1024000000.bps?tables=/opt/pscloud/bundle/files/k200&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=strategy-1024000000.bps.leaf&map=1 [r0s-pilot]: n 27 median 346.1 ms p95 6324.8 p99 6419.0 max 6419.0; violations 0, fallbacks 0; init 12681 ms
