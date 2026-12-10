@@ -516,6 +516,8 @@ that into "falls short". The rule's size is 7,800; 12,000 is Kevin's to buy.
 
 ### For Kevin to accept with the cap
 
+Decided on 10 Dec 2026: "Kevin's decision", below.
+
 - The size and the cap, at Amendment 2's 30,000 hands: **S alone, $18** (central $13.92;
   $8.40 + $9.60), or **S and S_pf, $26** (central $20.76; $8.40 + $17.60); or another of its
   rows (21,600, 36,000, 95,400). With S alone, `judged.json` drops comparison p and agent S_pf
@@ -538,10 +540,11 @@ that into "falls short". The rule's size is 7,800; 12,000 is Kevin's to buy.
 - The [P] values: **done**; the size: **30,000** (Amendment 2); `judged.json`'s `build` and
   sources: **taken after #228 and #230 merge**, from main (the job refuses other sources;
   `test_the_judged_config_is_the_plan` checks them against the checkout).
-- The batched uploads (#236): **to merge before the play run's launch**.
+- The batched uploads (#236): **merged** (10 Dec).
 - The reader's sha256 at the launch commit: `2529c528...` (unchanged).
 - The review's findings: **answered** (below).
-- Kevin's cap, the odds, trade-offs a to d and the bucket's storage: **with Kevin**.
+- Kevin's cap, the odds, trade-offs a to d and the bucket's storage: **decided** ("Kevin's
+  decision": S and S_pf, 30,000 hands, $26 as $8.40 + $17.60).
 - The judged run's launch brief: **`LAUNCH_JUDGED.md`** (route B: the build run, its kept tables
   listed at their sizes, then the play run; one zone each; `r0s-kept-*` never downloaded; on the
   watch list the kept tables' upload line, the warm step, the memory and the major faults, and a
@@ -722,6 +725,24 @@ is under the $20 stop.
 **Trade-offs (Safeguard 1)**: none added; this buys precision. Kevin chooses the size with the
 cap: 30,000 is this amendment's, and 21,600, 36,000 or 95,400 are his to choose instead.
 
+## Kevin's decision (10 Dec 2026)
+
+Relayed by the manager, after Amendment 2 and before any launch of the judged run:
+
+- **Arms**: S and S_pf. `judged.json` keeps comparisons b, t and p and agents R, RL, S and S_pf,
+  as it stands.
+- **Size**: 30,000 hands a table (Amendment 2). Central cost $20.76.
+- **Cap**: **$26** for the judged run, route B as planned: the build run **$8.40**
+  (`judged-build.json`, c4a-highcpu-64), the play run **$17.60** (`judged.json`,
+  c4a-highmem-64). Both are now in their settings examples' `BUDGET_USD`; never raised.
+- **The kept tables** (the leaf tables and the pfleaf, 119.1 GB, about $2.40 a month) stay in the
+  build run's folder of the bucket and are deleted 30 days after the judged run's report, unless
+  S1b's (b) launch on R0-P is approved by then to reuse them. The launch never deletes them; the
+  report gives the date.
+
+Nothing else changes: the statistic, the reading, the stops, the [P] values and the reader.
+The launch is from Kevin's Mac, as the pilot's was: `LAUNCH_JUDGED.md`.
+
 ## Files
 
 - `pilot.json`: the pilot's config (the job refuses another on a running run).
@@ -729,7 +750,7 @@ cap: 30,000 is this amendment's, and 21,600, 36,000 or 95,400 are his to choose 
   pilot; `judged-build.json`: route B's build run (`judged.json` without play).
 - `cloud-s1b-r0s.env.example`: the pilot's tools/cloud settings;
   `cloud-s1b-r0s-judged-build.env.example` and `cloud-s1b-r0s-judged.env.example`: the judged
-  run's two runs (route B, one zone each; the caps empty for Kevin).
+  run's two runs (route B, one zone each; Kevin's caps, $8.40 and $17.60).
 - `LAUNCH.md`: the pilot's commands for Kevin's Mac; `LAUNCH_JUDGED.md`: the judged run's.
 - `pilot_results/`: the pilot's report and its 630 downloaded files (the manager's #235), the
   reader's output (`read.json`) and `pilot_results/README.md`.

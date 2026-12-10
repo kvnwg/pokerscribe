@@ -1,11 +1,15 @@
 # (b) on R0, the judged run: launch brief (route B, two runs)
 
-A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`. Kevin pastes
-everything below the line as one message, **once Manager Fred has sent the launch message**,
-which names Kevin's choice (S alone, or S and S_pf; 30,000 hands a table, PLAN.md's Amendment 2,
-or another size he chose) and the two caps he set. It launches and watches two runs on rented 64-core machines, one after the other, then
-writes their report. Every command starts with `cd ~/pokerscribe && `, so each one works on its
-own in a new Terminal window.
+A brief for a local Claude Code session on Kevin's Mac, in `~/pokerscribe`, as the pilot's was.
+Kevin pastes everything below the line as one message **once the judged run's PR has merged
+into main** (step 1 checks it). It launches and watches two runs on rented 64-core machines, one
+after the other, then writes their report. Every command is one copy-paste Terminal line starting
+with `cd ~/pokerscribe && `, so each works on its own in a new Terminal window, and each check
+says what it must print: Kevin can also run the steps himself, in order.
+
+Kevin's decision (10 Dec 2026, PLAN.md, "Kevin's decision"): **S and S_pf, 30,000 hands a table,
+the judged run capped at $26**: the build run $8.40, the play run $17.60, route B. The kept
+tables stay in the bucket until 30 days after the judged run's report.
 
 The plan is `PLAN.md` in this folder ("The judged run", "The pilot's read", "Amendment 2"); the job is
 `tools/s1b_r0s/job.py` (its docstring has every step). Where they differ from this brief, the
@@ -18,9 +22,9 @@ Kevin), then reporting them. Run 1, the **build run**, on a 64-core machine with
 Mark 3 (`strategy-1024000000.bps`, 5.9 GB) from the `six-lean-1` run in the bucket, builds its
 leaf tables (117.8 GB) and its preflop leaf tables (1.4 GB) and keeps both in the bucket; it
 plays nothing. Run 2, the **play run**, on a 64-core machine with 512 GB, takes Mark 3 and the
-two kept tables back, checks them and plays 30,000 hands (or Kevin's size) at each of seven practice
-tables: Mark 3's blueprint against B0, the searcher S against the blueprint, and, if Kevin chose
-it, S's preflop variant against the blueprint. The programs play only each other: nothing talks
+two kept tables back, checks them and plays 30,000 hands at each of seven practice tables:
+Mark 3's blueprint against B0, the searcher S against the blueprint, and S's preflop variant
+S_pf against the blueprint. The programs play only each other: nothing talks
 to any poker site. Read only what a step below needs from
 `docs/research/runs/s1b/r0_search/PLAN.md`.
 
@@ -34,20 +38,14 @@ to any poker site. Read only what a step below needs from
 | Reused | `six-lean-1`: `strategy-1024000000.bps` | the same, and from `s1b-r0s-judged-build`: `r0s-kept-*`, `s1b-r0s-leaf.json`, `s1b-r0s-pfleaf.json` |
 | Folder on the Mac | `~/s1b-r0s-judged/build/` | `~/s1b-r0s-judged/results/` |
 
-Kevin's choice decides the play run's arms, its hands and the two caps (`BUDGET_USD`). The
-launch message names one row; use only that row's figures:
-
-| Kevin's choice | `judged.json` comparisons | Hands a table | Build run cap | Play run cap | Central hours (build, play) | Central cost (the play run's) | Shards |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **S alone** | b, t | **30,000** | $8.40 | $9.60 | 4.4, 3.1 | $13.92 ($7.20) | 2,101 |
-| **S and S_pf** | b, t, p | **30,000** | $8.40 | $17.60 | 4.4, 6.0 | $20.76 ($14.05) | 3,851 |
-| S alone | b, t | 21,600 | $8.40 | $7.60 | 4.4, 2.3 | $12.02 ($5.31) | 1,513 |
-| S and S_pf | b, t, p | 21,600 | $8.40 | $13.60 | 4.4, 4.4 | $16.95 ($10.24) | 2,773 |
-| S alone | b, t | 36,000 | $8.40 | $11.60 | 4.4, 3.7 | $15.27 ($8.55) | 2,521 |
-| S and S_pf | b, t, p | 36,000 | $8.40 | $21.60 | 4.4, 7.2 | $23.49 ($16.77) | 4,621 |
-
-The build run's 4.4 hours are an upper bound (PLAN.md); prices at $1.537 and $2.342 an hour. A
-size not in the table comes with its own row in the launch message.
+| | Build run | Play run | Judged run |
+| --- | --- | --- | --- |
+| Comparisons | none (builds only) | b, t, p | |
+| Hands a table | | 30,000 | |
+| Cap (`BUDGET_USD`, already in each example) | **$8.40** | **$17.60** | **$26** |
+| Central hours | 4.4 (an upper bound) | 6.0 | |
+| Central cost | $6.71 at $1.537 an hour | $14.05 at $2.342 an hour | $20.76 |
+| Shards | 0 | 3,851 (b 350, t 1,750, p 1,750, the speed run) | |
 
 **Rules, for the whole session**
 - Never write a project, bucket, service account or billing account name in a reply, a file you
@@ -57,7 +55,9 @@ size not in the table comes with its own row in the launch message.
 - **Never download `r0s-kept-*`** (119 GB of internet egress, about $14 outside the cap, onto a
   Mac with little room). Every download below names `s1b-r0s-*` only.
 - Never delete anything in the bucket: the kept tables stay in the build run's folder for the
-  play run and for later runs (about $2.40 a month; Kevin deletes them).
+  play run and for later runs (119.1 GB, about $2.40 a month). By Kevin's decision they are
+  deleted 30 days after the judged run's report unless S1b's (b) launch on R0-P is approved by
+  then; that is not this session's to do.
 - The play run starts only after the build run has finished, its kept tables are listed at
   their sizes (step 5) and its machine is deleted: the two machines never run at once (64 vCPUs
   each, a global quota of 72).
@@ -70,7 +70,7 @@ size not in the table comes with its own row in the launch message.
 
 **1. Pull.** Nothing is built on the Mac. The job refuses (exit 2) unless the engine folder and
 the Python files the comparison imports are exactly the ones its config names, so check both
-configs here first, and that `judged.json`'s comparisons are Kevin's choice.
+configs here first, and that `judged.json` is Kevin's choice.
 ```
 cd ~/pokerscribe && git checkout main && git pull --ff-only && git status --short
 cd ~/pokerscribe && ls tools/s1b_r0s/job.py docs/research/runs/s1b/r0_search/judged.json docs/research/runs/s1b/r0_search/judged-build.json
@@ -80,12 +80,11 @@ cd ~/pokerscribe && grep -c 'def upload_artifact_batch\|def get_files' tools/clo
 ```
 The first must print nothing after the pull; the second all three files; the third
 `judged.json engine True python True` and `judged-build.json engine True python True`; the
-fourth the comparisons and hands of Kevin's row (`['b', 't']` or `['b', 't', 'p']`, then 30000
-or his other size), with `S_pf` among the agents only if `p` is there; the fifth `3` (the
-batched uploads and downloads, #236: without them the play run's thousands of small results
-would take hours to go up and come down). Otherwise stop and ask Kevin (the config for his
-choice or #236 isn't on main yet, main has changed the engine or the comparison since, or the
-checkout has extra files under `engine/` or `app/`).
+fourth `['b', 't', 'p'] 30000 ['R', 'RL', 'S', 'S_pf']`; the fifth `3` (the batched uploads
+and downloads, #236: without them the play run's thousands of small results would take hours to
+go up and come down). Otherwise stop and ask Kevin (the judged run's PR isn't on main yet, main
+has changed the engine or the comparison since, or the checkout has extra files under `engine/`
+or `app/`).
 
 **2. The build run: checks before launch.** Every `tools.cloud` command below writes the
 `--settings` flag out in full: zsh doesn't split `P="--settings ..."; cmd $P` into two words.
@@ -112,7 +111,8 @@ checkout has extra files under `engine/` or `app/`).
   EOF
   ```
   It prints `filled 3` (nothing if the file was there already).
-- Put the build run's cap from the launch message ($8.40) in `BUDGET_USD`, and nothing else.
+- The example already holds Kevin's cap for this run, `BUDGET_USD=8.40`; change nothing else
+  than below.
 - Ask Kevin for today's Spot price of c4a-highcpu-64 in us-central1 and put it in
   `SPOT_PRICE_PER_HOUR` (the file has $1.445888, Google's of 27 Nov 2026; keep it if he has
   none). If today's price makes the cap buy less than 4.9 hours (the central hours plus half an
@@ -249,16 +249,15 @@ leftovers must list no machine of this run.
 - If `~/.config/pokerscribe/cloud-s1b-r0s-judged.env` is missing: the same script as step 2
   with `F=~/.config/pokerscribe/cloud-s1b-r0s-judged.env` and the play run's example
   (`cloud-s1b-r0s-judged.env.example`). It prints `filled 3`.
-- Put the play run's cap from the launch message (Kevin's row) in `BUDGET_USD`, and nothing
-  else.
+- The example already holds Kevin's cap for this run, `BUDGET_USD=17.60`; change nothing else
+  than below.
 - Ask Kevin for today's Spot price of c4a-highmem-64 in us-central1 and put it in
   `SPOT_PRICE_PER_HOUR` (the file has $2.2508, Kevin's figure of 5 Dec 2026; keep it if he has
-  none). If today's price makes the cap buy less than the play run's central hours plus half an
-  hour (3.6 hours for S alone at 30,000 hands, 6.5 with S_pf; 2.8 and 4.9 at 21,600; 4.2 and 7.7
-  at 36,000), stop and tell Kevin.
+  none). If today's price makes the cap buy less than 6.5 hours (the play run's central 6.0
+  hours plus half an hour), stop and tell Kevin.
 - The three checks of step 2's "without printing values", with
   `F=~/.config/pokerscribe/cloud-s1b-r0s-judged.env`, the play run's example in the `diff`, and
-  the `BUDGET_USD` line of Kevin's row in the first (for example `grep -x 'BUDGET_USD=5.60' $F`).
+  `grep -x 'BUDGET_USD=17.60' $F` in the first.
   They must print `3` and the `BUDGET_USD` line, then `same`, then three `same` lines.
 - `leftovers` and `check` as in step 2, with the play run's settings: no machine of more than
   8 vCPUs (the build run's is deleted), "all checks passed", the same quota lines, and the
@@ -267,14 +266,11 @@ leftovers must list no machine of this run.
   must show "bundle ... config/judged.json ..."; a machine `c4a-highmem-64`, `SPOT`, with
   `boot-disk-size=320GB`, `hyperdisk-balanced`, `provisioned-iops=4000` and
   `provisioned-throughput=1000`; "price $2.3423/h (machine $2.2508, IP $0.0025, disk $0.0890)"
-  (a little different with today's Spot price); and the cap of Kevin's row, which buys about
-  4.1 h ($9.60), 7.5 h ($17.60), 3.2 h ($7.60), 5.8 h ($13.60), 5.0 h ($11.60) or 9.2 h ($21.60).
-  Otherwise stop and ask Kevin.
+  (a little different with today's Spot price); and "cap $17.60 buys about 7.5 h". Otherwise
+  stop and ask Kevin.
 
-**7. The play run: launch.** Tell Kevin first: "The judged run's play run: [S alone, or S and
-S_pf] at [the row's hands] hands a table, about [the row's play hours] hours, about [the row's
-play run cost] at $2.34 an hour, capped at [Kevin's play cap]." (At 30,000: 3.1 hours and $7.20
-for S alone, 6.0 hours and $14.05 with S_pf.)
+**7. The play run: launch.** Tell Kevin first: "The judged run's play run: S and S_pf at 30,000
+hands a table, about 6.0 hours, about $14.05 at $2.34 an hour, capped at $17.60."
 ```
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-r0s-judged.env launch
 ```
@@ -300,10 +296,9 @@ Write down the time each phase starts. Healthy:
 - then the job's lines: `"event":"started"`, `"step":"sources"` done, `"step":"bindings"` done,
   and **no `"step":"leaf"` line**: the job checks the kept tables' sha256 (a few minutes, no
   line) and links them, building nothing. Then `"step":"speed-record"`, `"step":"warm"` done
-  (its `bytes` about 125 GB, seconds to a few minutes), then `"step":"pool"` with the shards of
-  Kevin's row (the table above);
+  (its `bytes` about 125 GB, seconds to a few minutes), then `"step":"pool"` with 3,851 shards;
 - then the progress rises by one a shard finished: the blueprint against B0 first (a few
-  minutes each), then S, then (if in) its preflop variant, minutes each, the stations, nits and
+  minutes each), then S, then its preflop variant, minutes each, the stations, nits and
   fish tables the slowest. All 64 slots run at once (the job reserves 5 GB for each S shard);
 - memory on `watch`'s line ("machine ... of 512 used") under about 340 GB;
 - artifacts growing (`s1b-r0s-*.json`, `.out`, `.err`), in groups (#236): `watch`'s artifacts
@@ -343,8 +338,8 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-r0s-judged.env leftovers
 cd ~/pokerscribe && shasum -a 256 ~/s1b-r0s-judged/build/s1b-r0s-* ~/s1b-r0s-judged/results/s1b-r0s-* > ~/s1b-r0s-judged/sha256.txt && wc -l ~/s1b-r0s-judged/sha256.txt
 ```
-The first gives the count and size of what the download fetches (about 8,400 files and 50 MB
-for S alone at 30,000 hands, 15,400 and 75 MB with S_pf; if it says GB, stop and ask Kevin). The
+The first gives the count and size of what the download fetches (about 15,400 files and 75 MB;
+if it says GB, stop and ask Kevin). The
 download takes them 500 to a gcloud call (#236): minutes, not hours. The third gives the play run's final cost line; `cleanup` deletes the
 machine and its disk and keeps the bucket. Keep the bucket as it is.
 
@@ -367,7 +362,9 @@ plan's prefix rule.
   not);
 - the kept tables' upload lines (bytes and seconds) and the play run's `reusing` lines;
 - `~/s1b-r0s-judged/sha256.txt` (every downloaded file's sha256);
-- each run's final cost line, and the two added up against Kevin's two caps;
+- each run's final cost line, and the two added up against Kevin's caps ($8.40, $17.60; $26);
+- the kept tables' deletion date: 30 days after this report's date, unless S1b's (b) launch on
+  R0-P is approved by then (Kevin's decision; not deleted by this session);
 - the leftovers after each cleanup, as kind and dollars a month, names replaced as above;
 - every incident with its UTC time (preemptions, restarts, retried shards, warnings, what Kevin
   decided), and the time each phase started;

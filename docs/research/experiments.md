@@ -9205,8 +9205,14 @@ are not a result and are not quoted.
   checkout, and a route B stand-in test plays the build run, then the play run from only what its
   reuse brings.
 
-The judged run waits for Kevin's cap and size (with the odds, trade-offs a to d and the kept
-tables' storage, about $2.40 a month). Nothing promoted or tuned.
+- **Kevin's decision (10 Dec, relayed by the manager; `PLAN.md`, "Kevin's decision")**: S and
+  S_pf at 30,000 hands a table, the judged run capped at **$26** (the build run $8.40, the play
+  run $17.60, route B), the caps now in the two settings examples. The kept tables (119.1 GB)
+  stay in the bucket until 30 days after the judged run's report, then are deleted unless S1b's
+  (b) launch on R0-P is approved by then. `LAUNCH_JUDGED.md` is the launch from Kevin's Mac, for
+  his row only.
+
+The judged run launches from Kevin's Mac once its PR is on main. Nothing promoted or tuned.
 
 ## Research notes (paraphrased, with sources)
 
