@@ -4,6 +4,7 @@ the file $FAKE_GCS_ROOT/<bucket>/<path>. It answers like gcloud does: the same o
 for ``ls -l``, "-" for stdin and stdout, and the same "matched no objects" errors.
 
 Implemented: storage cp SRC DST, storage cp SRC... gs://FOLDER/ (each to FOLDER/its name),
+storage cp gs://URL... DIR/ (each into DIR under its last name),
 storage cat URL..., storage ls [-l] URL, storage rm URL...,
 and secrets versions access latest --secret=S [--project=P]: Secret Manager is the folder
 $FAKE_GCS_ROOT/secrets/<P or "-">/<S>, a missing secret fails as gcloud does (NOT_FOUND).
@@ -114,11 +115,15 @@ def main(argv):
         args = [a for a in rest if a == "-" or not a.startswith("-")]
         if len(args) > 2:
             dst = args[-1]
-            if not (dst.startswith("gs://") and dst.endswith("/")):
-                sys.stderr.write(f"fake gcloud: many sources need a gs:// folder: {dst}\n")
+            if dst.startswith("gs://") and dst.endswith("/"):
+                pairs = [(src, dst + os.path.basename(src)) for src in args[:-1]]
+            elif os.path.isdir(dst) and all(a.startswith("gs://") for a in args[:-1]):
+                pairs = [(src, dst) for src in args[:-1]]
+            else:
+                sys.stderr.write(f"fake gcloud: many sources need a folder: {dst}\n")
                 return 2
-            for src in args[:-1]:
-                rc = cp(src, dst + os.path.basename(src))
+            for src, to in pairs:
+                rc = cp(src, to)
                 if rc:
                     return rc
             return 0

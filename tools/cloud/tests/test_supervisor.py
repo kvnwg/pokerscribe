@@ -514,5 +514,17 @@ def test_the_bucket_takes_many_files_in_one_gcloud_call(tmp_path):
         (src / "a-folder").mkdir()                    # gcloud can't send it: cp fails
         with pytest.raises(sup.StoreError, match="upload of 2 files to artifacts/"):
             store.put_files(sup.ARTIFACTS, [paths[0], str(src / "a-folder")])
+        # And back down: one cp for them all, each under its own name.
+        down = tmp_path / "down"
+        down.mkdir()
+        store.get_files([f"artifacts/s1b-r0s-b-nits-{k:02d}.json" for k in range(5)], str(down))
+        assert sorted(os.listdir(down)) == [f"s1b-r0s-b-nits-{k:02d}.json" for k in range(5)]
+        assert (down / "s1b-r0s-b-nits-04.json").read_bytes() == b"y" * 14
+        cps = [c for c in (root / "calls.log").read_text().splitlines()
+               if c.startswith("storage cp gs://")]
+        assert len(cps) == 1 and cps[0].endswith(f" {down}/")
+        with pytest.raises(sup.StoreError, match="download of 2 objects"):
+            store.get_files(["artifacts/s1b-r0s-b-nits-00.json", "artifacts/none.json"],
+                            str(down))
     finally:
         del os.environ["FAKE_GCS_ROOT"]

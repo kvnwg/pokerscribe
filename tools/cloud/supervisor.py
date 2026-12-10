@@ -216,6 +216,11 @@ class LocalStore:
             raise StoreError(f"not in the bucket: {name}")
         shutil.copyfile(src, dest)
 
+    def get_files(self, names: list[str], folder: str) -> None:
+        """Each object into ``folder`` under its own last name (as GcsStore.get_files)."""
+        for name in names:
+            self.get_file(name, os.path.join(folder, name.rsplit("/", 1)[-1]))
+
     def stat(self, name: str) -> tuple[int, float] | None:
         """(size, time of the last write) of one object, or None if it isn't there."""
         try:
@@ -342,6 +347,13 @@ class GcsStore:
         p = self._run(["cp", self.url(name), dest])
         if p.returncode:
             raise StoreError(f"download {name}: {self._err(p)}")
+
+    def get_files(self, names: list[str], folder: str) -> None:
+        """Many objects in one ``gcloud storage cp`` into ``folder``, each under its own last
+        name (gcloud checks each one's hash)."""
+        p = self._run(["cp", *[self.url(n) for n in names], folder.rstrip("/") + "/"])
+        if p.returncode:
+            raise StoreError(f"download of {len(names)} objects: {self._err(p)}")
 
     def list(self, prefix: str) -> list[tuple[str, int]]:
         p = self._run(["ls", "-l", self.url(prefix)], timeout=300)

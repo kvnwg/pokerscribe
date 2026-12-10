@@ -267,7 +267,7 @@ Run them from the repo root: `python -m tools.cloud <command>`.
 | `logs [--supervisor] [-n 60]` | the end of the trainer's (or the supervisor's) output, from the bucket |
 | `stop` | the trainer saves, the last checkpoint is uploaded, the machine powers off. Keeps the disk and the bucket |
 | `resume` | after a stop (or after raising `BUDGET_USD`): starts the machine again, or makes a new one |
-| `artifacts [--download DIR] [--only GLOB]` | lists the run's artifacts in the bucket (strategy files, `stages.jsonl`); with `--download`, copies the ones `DIR` doesn't have yet (`stages.jsonl` every time) |
+| `artifacts [--download DIR] [--only GLOB]` | lists the run's artifacts in the bucket (strategy files, `stages.jsonl`); with `--download`, copies the ones `DIR` doesn't have yet (`stages.jsonl` every time), 500 to a gcloud call, each size checked against the listing |
 | `cleanup [--yes]` | stops the run, deletes the machine and its disk, keeps the bucket, lists what is left |
 | `leftovers` | everything in the project that still costs money: machines, disks, IPs, snapshots, images, buckets. Each disk is priced from its own size and, on Hyperdisk Balanced, its provisioned IOPS and throughput above the free baseline (they bill while the disk exists, stopped or not) |
 | `local-test [--keep DIR]` | the whole cycle on this computer: fake trainer, folder as bucket, SIGTERM, resume |
