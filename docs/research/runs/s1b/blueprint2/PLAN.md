@@ -8,6 +8,19 @@ now S_pf) falls short of S1b's table bar. Every paid step's cap goes to Kevin, w
 quality safeguards (`CLAUDE.md`). Figures are bb/100, plus or minus one standard error, unless
 marked otherwise.
 
+**Status: a draft in progress (PR #237 stays a draft).** Manager Fred (10 Dec) made this file the
+synthesis of two more workers' results, to be folded in when they land: the richer-game design
+(`DESIGN.md` here: menus, preflop multiway and limps, buckets, memory, engine changes) and a lab
+measurement of whether richer menus overtake the current one with more training
+(`crossover/` here). Until then Routes 2 and 3 rest on the evidence already in the repository
+(t256, the limp studies) and Route 1 is the recommendation. Kevin's guidance relayed the same day:
+take more time on the foundation and prefer thorough evidence, independent review and tests over
+speed (so A0 now repeats its main comparison on fresh decks, A0's job code gets a fresh-session
+review as well as A1's, and A1 waits for the free check and for the crossover reading); the
+finished app must decide in under 10 s always, with the blueprint as the fallback (reported here,
+not a gate in research: section 10); and an L3 opponent-adaptation layer, being designed now,
+plugs into search on whatever base this plan builds.
+
 ## 0. In one page
 
 - **Where R0-P loses** (section 1): about 57% of its loss to B0 at the training tables comes from
@@ -25,8 +38,8 @@ marked otherwise.
   with pruning off from the resume (T29), doubling by doubling under the roadmap's scaling-curve
   rule (ROADMAP 2.10). It starts with **A0**, a $2 reading of the 2,048M and 4,096M files that
   Mark 3's calibration already wrote and nobody has measured at the tables.
-  - Cost: central **$28** (the curve rule stops at 16,384M) to **$48** (32,768M), slow **$62**;
-    caps $4.50 (A0), $60 (A1, the training) and $8.40 (the new base's leaf tables), $72.90 in all.
+  - Cost: central **$28** (the curve rule stops at 16,384M) to **$48** (32,768M), slow **$63**;
+    caps $4.80 (A0), $60 (A1, the training) and $8.40 (the new base's leaf tables), $73.20 in all.
   - Time: about 1.5 to 2.5 days from A0's launch to the new base's leaf tables at today's
     72-vCPU quota (one 64-vCPU machine at a time); a higher quota lets A0 and A1 run beside the
     r0_search and S1b runs but does not shorten the training itself.
@@ -171,13 +184,14 @@ read as r0_search's R arm (R+: `read=never-all-in+near-all-in&map=1` with the k2
 in `stages.jsonl`). Phase 8's Check 1 (these files against 1,024M; Kevin approved it under $5 on
 1 Dec) was never run, and it judged the files as built, without reads, on the held-out tables.
 A0 asks S1b's question instead: each file against R+ at the seven training tables, with the
-exploiter guards (section 6). One c4a-highcpu-64 run: boot and files 0.35 h, tables 0.55 h
-(two comparisons, 420,000 hands each, 35 core-hours), LBR6 and arena 0.2 h, uploads 0.15 h:
-**about 1.25 h, $2.0 central; 2.2 h, $3.5 slow; cap $4.50** (under the small-run rule: $5 and 3
-hours). Alternatives: an 8-vCPU machine beside a 64-vCPU run (it fits the 72-vCPU quota today),
-about 6 hours and $1.6 (10 hours and $2.7 slow), which takes Kevin's cap because it runs over 3
-hours; or Kevin's Mac, $0 machine time, about 6 hours on 8 cores, plus about $0.71 to $1.41 of
-egress for one or two files (Mark 3 is already there).
+exploiter guards (section 6), and the 4,096M comparison repeated on fresh decks so that the
+base choice repeats (Kevin's thoroughness, 10 Dec). One c4a-highcpu-64 run: boot and files
+0.35 h, tables 0.8 h (three comparisons of 420,000 hands, about 52 core-hours), LBR6 and arena
+0.2 h, uploads 0.15 h: **about 1.5 h, $2.4 central; 2.65 h, $4.2 slow; cap $4.80** (under the
+small-run rule: $5 and 3 hours). Alternatives: an 8-vCPU machine beside a 64-vCPU run (it fits
+the 72-vCPU quota today), about 8 hours and $2.2 (13 hours and $3.5 slow), which takes Kevin's
+cap because it runs over 3 hours; or Kevin's Mac, $0 machine time, about 8 hours on 8 cores,
+plus about $0.71 to $1.41 of egress for one or two files (Mark 3 is already there).
 
 **A1, the training.** Continue Mark 3's run from its 4,096M checkpoint, copied into a new run
 folder (Mark 3's own folder only read), with pruning off from the resume (a $0 override build,
@@ -204,8 +218,8 @@ run's pipeline on the chosen file, 16M deals, at most 4.4 hours, about **$6.8, c
 replaces the Mark 3 leaf build S1b would otherwise reuse; S1b's own launch is priced in its own
 plan.
 
-**Route 1 in all**: central **$28** (A0 $2.0, A1 to 16,384M $19.2, leaf $6.8) to **$48** (A1 to
-32,768M); slow **$62**; caps **$72.90** in three runs.
+**Route 1 in all**: central **$28** (A0 $2.4, A1 to 16,384M $19.2, leaf $6.8) to **$48** (A1 to
+32,768M); slow **$63**; caps **$73.20** in three runs.
 
 **Wall time.** At today's 72-vCPU global quota only one 64-vCPU machine runs at a time, so A0, A1
 and the leaf build queue with r0_search's judged runs (build 4.4 h, play 1 to 3 h): about 1.5 to
@@ -284,8 +298,8 @@ iterations. Six-lean-reraises with limps (30.05B sets, dense 781 GB) does not fi
 | Tree | Mark 3's: six-lean, k200, 1.385B sets | six-lean-reraises, 4.374B (3.16 times) | six-lean with limps, 10.07B (7.27 times) |
 | Machine | c4a-highcpu-64 | c4a-highmem-64 | c4a-highmem-64 at its limit, or -72 |
 | Cost, central | $28 to $48 | about $300 | about $680 |
-| Cost, slow | $62 | about $460 | about $1,000 |
-| Caps | $72.90 in three runs | about $500 | about $1,100 |
+| Cost, slow | $63 | about $460 | about $1,000 |
+| Caps | $73.20 in three runs | about $500 | about $1,100 |
 | Wall time at 72 vCPU | 1.5 to 2.5 days | 6 to 9 days, after a 4-day lab check | 11 to 17 days |
 | At a higher quota | runs beside other runs; not shorter | not shorter | not shorter |
 | Expected gain, blueprint, at the tables | about +5 over R0-P (+2 to +8) | Route 1's plus about +1 (0 to +2.5) | Route 1's plus about +0.5 (-1 to +3) |
@@ -300,12 +314,14 @@ stay unpriced beyond this note; Route 2's $0 lab check can run in a container if
 option kept open.
 
 Decisions for Kevin:
-1. **A0**: on a c4a-highcpu-64 (about $2, cap $4.50, pre-authorized as a small run once the
-   quota is free), on an 8-vCPU machine now beside r0_search (about $1.6, cap $4, his yes since
-   it runs over 3 hours), or on his Mac ($0 machine time, about 6 hours, about $0.71 to $1.41 of
+1. **A0**: on a c4a-highcpu-64 (about $2.4, cap $4.80, pre-authorized as a small run once the
+   quota is free), on an 8-vCPU machine now beside r0_search (about $2.2, cap $4.50, his yes since
+   it runs over 3 hours), or on his Mac ($0 machine time, about 8 hours, about $0.71 to $1.41 of
    egress).
-2. **After A0, A1's cap ($60)**, with A0's figures and the curve rule's projection in front of
-   him. If A0 shows d4 at or below 0, Route 1 ends there and A1 isn't proposed.
+2. **After A0, A1's cap ($60)**, with A0's figures, the curve rule's projection, the free
+   check's reading and the crossover worker's result in front of him. If A0 shows d4 at or below
+   0, Route 1 ends there and A1 isn't proposed; if the crossover shows a richer menu overtaking
+   the current one at matched dollars, Route 2 is priced against A1 before either launches.
 3. **The "+2 in all" line** (ROADMAP 2.10): A1's own projected gain (about +1.3 central) is under
    it; Route 1 as a series (A0's file plus A1) is well over it. Which reading applies is his
    call, and whether the per-dollar bar may stop the series early or he waives it for strength.
@@ -338,19 +354,22 @@ Written before any figure is seen; the launch brief copies it.
 - **Tables** (S1b's tuning set; the held-out tables are not played): mixed, stations, nits, tags,
   lags, maniacs, fish247; 60,000 hands a table, `tools/compare.py`, duplicate deals, "replayed 6
   times", each deck one unit; table i (in that order) on seed 1,302,961 + i; both candidates on
-  the same decks, so d4 - d2 is paired.
+  the same decks, so d4 - d2 is paired. **The repeat**: 4,096M against R+ again on fresh decks,
+  table i on 1,302,971 + i, the same size (d4'), so that the base choice repeats on fresh seeds.
 - **Exploiters**, paired by deal, against 4,096M, 2,048M and R+: LBR6-fcpa6 at 20,000 deals
   (seed 1,302,968) and LBR6-wide-T at 6,000 deals (1,302,969).
 - **Arena**: each candidate at one seat among five R+, 3,000,000 deals (1,302,970); reported
   (on-menu only).
-- **Figures**: d4 and d2 (candidate minus R+, pooled and per table), g = d4 - d2 with its paired
+- **Figures**: d4, d4' and d2 (candidate minus R+, pooled and per table), g = d4 - d2 with its paired
   SE, the exploiters' De (winnings against the candidate minus against R+) with SE, the arena,
   the off-tree share by street, unreplayable hands (expected 0).
 - **Reading**, in this order:
-  - **4,096M is the base candidate** if d4 >= 2.5 SE(d4), and De + 1.96 SE(De) < Te for both
+  - **4,096M is the base candidate** if d4 >= 2.5 SE(d4) and d4' >= 2.5 SE(d4') (the repeat),
+    and De + 1.96 SE(De) < Te for both
     exploiters (Te 10 for fcpa6, 20 for wide-T, ROADMAP 2.2). Then A1 is proposed with the
     projection of section 7 from g.
-  - Otherwise **2,048M** on the same rule with d2 (A1 is then not proposed on this evidence).
+  - Otherwise **2,048M** if d2 >= 2.5 SE(d2) and the guards hold; it has no repeat in A0, so
+    it is reported as a candidate pending one, and A1 is not proposed on this evidence.
   - **Neither**: R0-P stays the base; Route 1 ends; reported to Kevin.
   - A d4 between 0 and 2.5 SE is reported as "not shown stronger" and goes to Kevin.
 - **Projection for S1b**: H(S_pf on the new base) = H(S_pf on R+, r0_search) + alpha x d4, with
@@ -435,11 +454,45 @@ The early conditions don't only meet the agent's own menu: the tables and LBR6-w
 off-menu sizes into every reading.
 
 **4. Independent review**: A1 leads to more than $10 (cap $60), so a fresh session reviews this
-plan and A1's job code before launch, and its findings are answered in the launch brief. A0
-(under $5 and 3 hours) and the leaf build (the r0_search build run's pipeline, once that has
-run) don't need one.
+plan and A1's job code before launch, and its findings are answered in the launch brief. A0 is
+under $5 and 3 hours and wouldn't need one by the rules, but with Kevin's 10 Dec guidance its job
+code gets a fresh-session review too (code only, given the code and section 6, not this plan's
+conclusions). The leaf build reuses the r0_search build run's pipeline, reviewed and run there.
 
-## 10. $0 work before launch, and what isn't verified
+## 10. Play time: memory and decision speed against the 10 s deadline
+
+Reported, not a gate in research (CLAUDE.md, "Decision speed"); the finished app's hard limit is
+10 s a decision with the blueprint as the fallback (Kevin, 10 Dec, relayed). The latency harness
+(`engine/crates/arena/README.md`, "Latency": `latency::Guarded`) plays any agent behind a
+deadline with a fallback and counts fallbacks and violations.
+
+| Base | Blueprint file (the fallback) | S_pf's leaf tables, f32 16 lanes / f16 | Preflop leaf (pots of two) |
+| --- | ---: | ---: | ---: |
+| R0-P, and Route 1 (same tree) | 5.88 GB | 117.8 GB / about 59 GB | 1.36 GB |
+| Route 2, Q_re | 18.8 GB | about 478 GB / about 239 GB (4.06 times the turn starts) | larger (more preflop lines; not measured) |
+| Route 3, limps for everyone | 43.1 GB | about 547 GB / about 273 GB (4.64 times) | larger (limped pots of two; not measured) |
+
+- **The blueprint alone** decides in microseconds once its pages are in memory (lab files:
+  p99 0.013 to 0.08 ms, worst 0.5 to 2.9 ms, no fallbacks); a first touch of a page reads the
+  disk. As the fallback it always meets 10 s, for every route.
+- **S_pf** (lab, one thread, the registered set of 800 decisions): p50 378 ms, p95 16.0 s, p99
+  28.9 s, worst 51.7 s, on the two-player turn; no fallback at the 59 s guard. Behind a 10 s
+  deadline on one thread, roughly 5% to 10% of decisions would fall back to the blueprint. The
+  six-max solver's speed on 16 threads isn't measured (Kevin's 1 Dec limit was 10 s on 16
+  threads, set for the heads-up Mark 4). Full-scale figures on Mark 3 come from r0_search's
+  judged speed run (300 deals, 60 s deadline).
+- **What the base changes**: Route 1 leaves the search's own tree and its leaf tables' size as
+  they are, so S_pf's latency on the new base should equal its latency on Mark 3 (to be measured
+  in S1b's launch, as for every major version); a stronger blueprint also makes every fallback
+  decision stronger. Routes 2 and 3 multiply play-time memory by 3 to 7 with no latency gain, and
+  their leaf tables need f16 even on a 512 GB machine.
+- **Memory against a real machine**: none of these fits Kevin's 8 GB Mac with search on; the
+  blueprint alone (5.88 GB, mapped) does for Route 1, not for Routes 2 and 3. Smaller leaf
+  tables (fewer lanes, f16, a subset of starts) are the deployment track's (L5) work.
+- **L3**: the opponent-adaptation layer adjusts the search's opponent model; it adds work to
+  each solve, so its latency is reported on top of S_pf's by that track.
+
+## 11. $0 work before launch, and what isn't verified
 
 - **A0's job**: a configuration of `tools/s1b_r0s/job.py` with blueprint-only comparisons and
   three files (it handles one Mark 3 file today; generalized to a list of files, each with its
@@ -462,7 +515,7 @@ run) don't need one.
 - **Seeds**: `s1b-blueprint2`, 1,302,961 to 1,303,000, registered in `../../../seeds.json` with
   this plan.
 
-## 11. Sources
+## 12. Sources
 
 `../S1B0_DECISION.md`; `../mac_r0p/RESULT.md`; `../../s0/mac_mark3/results/split/`;
 `../preflop/results/README.md` (t128, t256); `../menu_mark3/results/README.md`;

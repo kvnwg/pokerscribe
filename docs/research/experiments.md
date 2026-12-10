@@ -9174,12 +9174,13 @@ step's cap goes to Kevin.
 - **Recommended, Route 1: Mark 3 trained on.** A0 reads the calibration's 2,048M and 4,096M
   files (kept, never measured at the tables; Phase 8's Check 1 was approved but never run)
   against R+ at the seven training tables with LBR6-fcpa6, LBR6-wide-T and the arena: about $2,
-  cap $4.50 (small-run rule), or an 8-vCPU machine beside r0_search, or $0 on Kevin's Mac. A1
+  cap $4.80 (small-run rule; 4,096M repeated on fresh decks), or an 8-vCPU machine beside
+  r0_search, or $0 on Kevin's Mac. A1
   continues Mark 3's run from its 4,096M checkpoint with pruning off (T29) to 8,192M, 16,384M and
   32,768M, each doubling read against the one before and continued only while 0.53 times the
   last gain clears 0.025 bb/100 a dollar of the next doubling (ROADMAP 2.10's curve rule):
   $19.2 central if it stops at 16,384M, $38.7 to 32,768M, $50.6 slow, cap $60. The new base's
-  leaf tables: about $6.8, cap $8.40. Route 1 in all: $28 to $48 central, $62 slow, caps $72.90.
+  leaf tables: about $6.8, cap $8.40. Route 1 in all: $28 to $48 central, $63 slow, caps $73.20.
   About 1.5 to 2.5 days at the 72-vCPU quota; a higher quota runs it beside other runs but
   doesn't shorten the training.
 - **Expected** (blueprint, training tables, over R0-P): about +4 (+1.5 to +6.5) from the 4,096M
@@ -9199,6 +9200,14 @@ step's cap goes to Kevin.
   from R0-P; when S1b launches on the new base.
 - **Not verified**: that Mark 3's run folder still holds the 2,048M and 4,096M files and the
   4,096M checkpoint (a listing on Kevin's Mac, $0).
+- **Later the same day** (Manager Fred, Kevin's guidance): the plan is now the synthesis of the
+  design worker's `DESIGN.md` and the crossover worker's lab results, folded in when they land
+  (PR #237 stays a draft). A0 repeats the 4,096M comparison on fresh decks (cap $4.80) and its
+  job code gets a fresh-session review; A1 waits for the free check and the crossover reading.
+  New section 10: play-time memory and decision speed against the app's 10 s deadline with the
+  blueprint fallback (reported, not a gate): Route 1 keeps S_pf's leaf tables at 117.8 GB (f16
+  about 59 GB), Routes 2 and 3 multiply them by 4.1 and 4.6; S_pf's lab speed on one thread,
+  p95 16.0 s, would fall back on roughly 5% to 10% of decisions at 10 s.
 
 ## Research notes (paraphrased, with sources)
 
