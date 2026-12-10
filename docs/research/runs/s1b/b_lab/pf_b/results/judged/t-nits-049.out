@@ -1,0 +1,4 @@
+nits      base   +52.8 (±  9.8)  other   +60.2 (± 19.3)  difference   +7.3 ± 12.4  luck-adjusted   -1.3 ±  4.5 (checked down only   -1.3 ±  4.5) bb/100  [11/600 hands differ, problems none]
+          the Rust strategy: asked 1488 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   +2.1 ±  4.1 (raw   +4.6 ±  6.6)
+ALL       difference   +7.3 ± 12.4  luck-adjusted   -1.3 ±  4.5  replayed 6 times   +2.1 ±  4.1 bb/100 over 600 hands, duplicate (2643s)

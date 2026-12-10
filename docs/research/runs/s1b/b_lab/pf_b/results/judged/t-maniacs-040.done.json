@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T20:39:13Z",
+ "attempt": 1,
+ "command": [
+  "/tmp/claude-0/s/319342955670/scratchpad/venv/bin/python",
+  "/tmp/claude-0/s/319342955670/scratchpad/wt-pfb/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "maniacs",
+  "--seed",
+  "1301578",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "24000",
+  "--save",
+  "/tmp/claude-0/s/319342955670/scratchpad/s1b/pfb/out/scratch/t-maniacs-040/result.json"
+ ],
+ "cpu_seconds": 589.48569,
+ "cwd": "/tmp/claude-0/s/319342955670/scratchpad/s1b/lab_n",
+ "exit": 0,
+ "files": {
+  "t-maniacs-040.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-maniacs-040.json": "fef9ed96ce306e00bec5581745704623e19e0b106bbfe39a2e0b199bfdf3bfac",
+  "t-maniacs-040.out": "d2a8b1f719a75f357184fde1985c722693b2f856fd9b8f9d3e596bde43a233b3"
+ },
+ "host": "vm",
+ "name": "t-maniacs-040",
+ "peak_bytes": 1889181696,
+ "peaks": {
+  "RssAnon": 1651904512,
+  "RssFile": 177590272,
+  "RssShmem": 0,
+  "VmRSS": 1825300480
+ },
+ "seconds": 600.0962878230057,
+ "shard": {
+  "first": 24000,
+  "hands": 600,
+  "seed": 1301578,
+  "table": "maniacs"
+ }
+}

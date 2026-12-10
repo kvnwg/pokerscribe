@@ -1,0 +1,361 @@
+{
+ "dry": false,
+ "pooled": {
+  "cpu_hours": 7.7265411625,
+  "delta": {
+   "bb100": 1.7147360712154158,
+   "se": 2.397425297974482,
+   "z": 0.7152406678381799
+  },
+  "hands": 8400,
+  "holds": true,
+  "luck_adjusted": {
+   "bb100": 1.9055881063384714,
+   "se": 4.304927086257886,
+   "z": 0.44265281807477225
+  },
+  "raw": {
+   "bb100": 9.631005808822074,
+   "se": 5.7245899963885805,
+   "z": 1.6823922437935115
+  }
+ },
+ "stops": [],
+ "tables": {
+  "fish247": {
+   "anon_gb": 4.928618496,
+   "cpu_s": 6081.317172000001,
+   "cpu_s_per_hand": 5.067764310000001,
+   "decisions": 3605,
+   "decks": 200,
+   "decks_differ": 9,
+   "delta": {
+    "bb100": -1.7772500692757407,
+    "se": 1.55211667815606,
+    "z": -1.1450492699989172
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 9,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": -0.05608310676682068,
+    "se": 0.8413529784750264,
+    "z": -0.0666582376263441
+   },
+   "other_problems": {},
+   "peak_gb": 5.18529024,
+   "problems": {
+    "all in 100bb deep preflop with A9o": 1,
+    "all in 100bb deep preflop with AKo": 2,
+    "all in 100bb deep preflop with AQo": 1,
+    "all in 100bb deep preflop with K9s": 1,
+    "all in 100bb deep preflop with KJs": 1,
+    "all in 100bb deep preflop with T2s": 1
+   },
+   "raw": {
+    "bb100": -0.05608310676682068,
+    "se": 0.8413529784750264,
+    "z": -0.0666582376263441
+   },
+   "replayed": 9,
+   "replayed_raw": {
+    "bb100": -1.7772500692757407,
+    "se": 1.55211667815606,
+    "z": -1.1450492699989172
+   },
+   "seed": 1301572,
+   "shards": 2,
+   "unreplayable": 0
+  },
+  "lags": {
+   "anon_gb": 1.883389952,
+   "cpu_s": 3236.871839,
+   "cpu_s_per_hand": 2.6973931991666666,
+   "decisions": 3203,
+   "decks": 200,
+   "decks_differ": 26,
+   "delta": {
+    "bb100": -13.3744450513077,
+    "se": 7.596451242019783,
+    "z": -1.7606175074654509
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 27,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": -8.097829240006057,
+    "se": 11.493809907415645,
+    "z": -0.7045382954159918
+   },
+   "other_problems": {
+    "all in 100bb deep preflop with AKo": 2,
+    "all in 100bb deep preflop with T9s": 1
+   },
+   "peak_gb": 2.097893376,
+   "problems": {
+    "all in 100bb deep preflop with 75s": 1,
+    "all in 100bb deep preflop with A8o": 1,
+    "all in 100bb deep preflop with A9o": 1,
+    "all in 100bb deep preflop with AKo": 4,
+    "all in 100bb deep preflop with JTs": 1
+   },
+   "raw": {
+    "bb100": 20.27594803119225,
+    "se": 18.623839645736666,
+    "z": 1.0887093326017647
+   },
+   "replayed": 27,
+   "replayed_raw": {
+    "bb100": -12.588849481839615,
+    "se": 9.566984752270734,
+    "z": -1.3158638597026757
+   },
+   "seed": 1301570,
+   "shards": 2,
+   "unreplayable": 0
+  },
+  "maniacs": {
+   "anon_gb": 1.592512512,
+   "cpu_s": 864.7330939999999,
+   "cpu_s_per_hand": 0.7206109116666666,
+   "decisions": 3060,
+   "decks": 200,
+   "decks_differ": 22,
+   "delta": {
+    "bb100": 15.13538992929307,
+    "se": 10.988806617808342,
+    "z": 1.377346099144635
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 25,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": 18.45003077588773,
+    "se": 19.68720665839656,
+    "z": 0.9371583839202919
+   },
+   "other_problems": {
+    "all in 100bb deep preflop with AKo": 2,
+    "all in 100bb deep preflop with ATo": 1,
+    "all in 100bb deep preflop with KQs": 1
+   },
+   "peak_gb": 1.814994944,
+   "problems": {
+    "all in 100bb deep preflop with 54o": 1,
+    "all in 100bb deep preflop with 62s": 1,
+    "all in 100bb deep preflop with 65s": 1,
+    "all in 100bb deep preflop with A2s": 1,
+    "all in 100bb deep preflop with AKo": 4,
+    "all in 100bb deep preflop with AQo": 1,
+    "all in 100bb deep preflop with K5s": 1,
+    "all in 100bb deep preflop with Q6o": 1,
+    "all in 100bb deep preflop with QJo": 1,
+    "all in 100bb deep preflop with T5o": 1,
+    "all in 100bb deep preflop with T8o": 1
+   },
+   "raw": {
+    "bb100": 62.8613623436279,
+    "se": 30.43795224038234,
+    "z": 2.0652296792893017
+   },
+   "replayed": 25,
+   "replayed_raw": {
+    "bb100": 21.114557893843664,
+    "se": 11.285193633900564,
+    "z": 1.870996509126421
+   },
+   "seed": 1301571,
+   "shards": 2,
+   "unreplayable": 0
+  },
+  "mixed": {
+   "anon_gb": 1.94840576,
+   "cpu_s": 4216.005708999999,
+   "cpu_s_per_hand": 3.5133380908333325,
+   "decisions": 3238,
+   "decks": 200,
+   "decks_differ": 24,
+   "delta": {
+    "bb100": 3.084117936036753,
+    "se": 3.4960056954064354,
+    "z": 0.8821833271293348
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 24,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": -4.081364843052081,
+    "se": 9.523918122731292,
+    "z": -0.4285384219453598
+   },
+   "other_problems": {},
+   "peak_gb": 2.168430592,
+   "problems": {
+    "all in 100bb deep preflop with 43o": 1,
+    "all in 100bb deep preflop with AKo": 1,
+    "all in 100bb deep preflop with J3s": 1
+   },
+   "raw": {
+    "bb100": -7.643040129970717,
+    "se": 10.111371763344927,
+    "z": -0.7558855819818393
+   },
+   "replayed": 26,
+   "replayed_raw": {
+    "bb100": -4.925946301511636,
+    "se": 6.08186492761993,
+    "z": -0.8099401022770413
+   },
+   "seed": 1301566,
+   "shards": 2,
+   "unreplayable": 0
+  },
+  "nits": {
+   "anon_gb": 2.151104512,
+   "cpu_s": 4670.720752,
+   "cpu_s_per_hand": 3.8922672933333335,
+   "decisions": 2845,
+   "decks": 200,
+   "decks_differ": 16,
+   "delta": {
+    "bb100": -4.669379646960949,
+    "se": 4.282026818529546,
+    "z": -1.0904601593701417
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 17,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": -1.5988424483720984,
+    "se": 6.087700669699852,
+    "z": -0.2626348657925929
+   },
+   "other_problems": {
+    "all in 100bb deep preflop with QJo": 1
+   },
+   "peak_gb": 2.19133952,
+   "problems": {},
+   "raw": {
+    "bb100": -0.5007730039276548,
+    "se": 8.687650351219014,
+    "z": -0.05764193811706389
+   },
+   "replayed": 19,
+   "replayed_raw": {
+    "bb100": -5.2232002488128,
+    "se": 4.870615067323087,
+    "z": -1.072390278561573
+   },
+   "seed": 1301568,
+   "shards": 2,
+   "unreplayable": 0
+  },
+  "stations": {
+   "anon_gb": 6.646980608,
+   "cpu_s": 4547.653266,
+   "cpu_s_per_hand": 3.789711055,
+   "decisions": 3692,
+   "decks": 200,
+   "decks_differ": 8,
+   "delta": {
+    "bb100": 0.22888888888888895,
+    "se": 0.6074284449335365,
+    "z": 0.3768162172812527
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 8,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": 3.3775,
+    "se": 3.041656278521074,
+    "z": 1.1104147512822262
+   },
+   "other_problems": {},
+   "peak_gb": 6.822961152,
+   "problems": {
+    "all in 100bb deep preflop with 53o": 1,
+    "all in 100bb deep preflop with 55": 1,
+    "all in 100bb deep preflop with 73o": 1,
+    "all in 100bb deep preflop with 82o": 1,
+    "all in 100bb deep preflop with 92s": 1,
+    "all in 100bb deep preflop with 98s": 1,
+    "all in 100bb deep preflop with A3o": 1,
+    "all in 100bb deep preflop with A8o": 1,
+    "all in 100bb deep preflop with A8s": 1,
+    "all in 100bb deep preflop with AKo": 1,
+    "all in 100bb deep preflop with AQo": 1,
+    "all in 100bb deep preflop with J7s": 1,
+    "all in 100bb deep preflop with J9o": 1,
+    "all in 100bb deep preflop with JTo": 1,
+    "all in 100bb deep preflop with K6s": 1,
+    "all in 100bb deep preflop with K8o": 1,
+    "all in 100bb deep preflop with KJo": 1,
+    "all in 100bb deep preflop with KJs": 1,
+    "all in 100bb deep preflop with QJs": 1,
+    "all in 100bb deep preflop with T8s": 1
+   },
+   "raw": {
+    "bb100": 3.3775,
+    "se": 3.041656278521074,
+    "z": 1.1104147512822262
+   },
+   "replayed": 8,
+   "replayed_raw": {
+    "bb100": 0.22888888888888895,
+    "se": 0.6074284449335365,
+    "z": 0.3768162172812527
+   },
+   "seed": 1301567,
+   "shards": 2,
+   "unreplayable": 0
+  },
+  "tags": {
+   "anon_gb": 1.795776512,
+   "cpu_s": 4198.2463529999995,
+   "cpu_s_per_hand": 3.4985386274999994,
+   "decisions": 3092,
+   "decks": 200,
+   "decks_differ": 27,
+   "delta": {
+    "bb100": 13.375830511833584,
+    "se": 8.248204754503277,
+    "z": 1.6216656727066303
+   },
+   "hand_over": 0,
+   "hands": 1200,
+   "hands_differ": 28,
+   "holds": true,
+   "luck_adjusted": {
+    "bb100": 5.345705606678624,
+    "se": 15.886174350491613,
+    "z": 0.3365004996632935
+   },
+   "other_problems": {},
+   "peak_gb": 1.994194944,
+   "problems": {
+    "all in 100bb deep preflop with AKo": 2,
+    "all in 100bb deep preflop with Q9s": 1
+   },
+   "raw": {
+    "bb100": -10.897873472400455,
+    "se": 11.493127385960351,
+    "z": -0.9482078381653509
+   },
+   "replayed": 28,
+   "replayed_raw": {
+    "bb100": 10.085357351172924,
+    "se": 7.190318946640623,
+    "z": 1.4026300399212315
+   },
+   "seed": 1301569,
+   "shards": 2,
+   "unreplayable": 0
+  }
+ }
+}

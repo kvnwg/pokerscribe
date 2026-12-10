@@ -1,0 +1,4 @@
+{
+ "canary": "620379bb7f8b67d492653c99197490582760392431f939261fb3d370648d3c7c",
+ "about": "run_b.py's digest of cn-maniacs's per-hand lists (maniacs, 60 hands from hand 0, seed 1,301,571), played in part 0's container on 7 Dec 2026 (22:11 UTC). Its lists equal the first 60 hands of fc-maniacs-0's, list by list. Every container's canary must give this digest before its judged shards."
+}

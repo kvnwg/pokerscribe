@@ -1,0 +1,4 @@
+fish247   base   +68.2 (± 32.1)  other   +66.1 (± 32.1)  difference   -2.1 ±  1.5  luck-adjusted   -2.1 ±  1.5 (checked down only   -2.1 ±  1.5) bb/100  [10/600 hands differ, problems {'all in 100bb deep preflop with J7s': 1, 'all in 100bb deep preflop with KQs': 1, 'all in 100bb deep preflop with A8o': 1, 'all in 100bb deep preflop with Q7o': 1}]
+          the Rust strategy: asked 1750 times, 0 the engine could not replay; problems in its hands none
+          replayed 6 times from where they part: luck-adjusted   -2.4 ±  1.1 (raw   -2.4 ±  1.1)
+ALL       difference   -2.1 ±  1.5  luck-adjusted   -2.1 ±  1.5  replayed 6 times   -2.4 ±  1.1 bb/100 over 600 hands, duplicate (3449s)
