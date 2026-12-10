@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T22:07:57Z",
+ "attempt": 1,
+ "command": [
+  "/usr/local/bin/python3",
+  "/home/user/pokerscribe/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "fish247",
+  "--seed",
+  "1301579",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "31800",
+  "--save",
+  "/root/psb/out/scratch/t-fish247-053/result.json"
+ ],
+ "cpu_seconds": 3654.739324,
+ "cwd": "/root/psb/play",
+ "exit": 0,
+ "files": {
+  "t-fish247-053.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-fish247-053.json": "2f7b9eb895b5a05edd520e3630460c0213aca3cb2f2f4a9e06f3360bf36799c3",
+  "t-fish247-053.out": "94e641a1ee04fb458a98ee908446827cab35d1e470d46d4a6636ed18e601df54"
+ },
+ "host": "vm",
+ "name": "t-fish247-053",
+ "peak_bytes": 6078459904,
+ "peaks": {
+  "RssAnon": 5816975360,
+  "RssFile": 187273216,
+  "RssShmem": 0,
+  "VmRSS": 6004248576
+ },
+ "seconds": 3570.1919034220045,
+ "shard": {
+  "first": 31800,
+  "hands": 600,
+  "seed": 1301579,
+  "table": "fish247"
+ }
+}

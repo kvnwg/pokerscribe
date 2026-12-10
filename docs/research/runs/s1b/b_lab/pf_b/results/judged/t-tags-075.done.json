@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-08T19:28:12Z",
+ "attempt": 1,
+ "command": [
+  "/tmp/claude-0/s/319342955670/scratchpad/venv/bin/python",
+  "/tmp/claude-0/s/319342955670/scratchpad/wt-pfb/tools/compare.py",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two",
+  "600",
+  "--base",
+  "search6:lab_n.bps?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1",
+  "--tables",
+  "tags",
+  "--seed",
+  "1301576",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "45000",
+  "--save",
+  "/tmp/claude-0/s/319342955670/scratchpad/s1b/pfb/out/scratch/t-tags-075/result.json"
+ ],
+ "cpu_seconds": 1911.71397,
+ "cwd": "/tmp/claude-0/s/319342955670/scratchpad/s1b/lab_n",
+ "exit": 0,
+ "files": {
+  "t-tags-075.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "t-tags-075.json": "11e432cb2ea1cbfadf8c228ef25e0f19f35c3e0416008f2145b6fdb80c92da14",
+  "t-tags-075.out": "ecec379220a012ccf82efecd11a12bd0f0fa84270feb476ae5aa7a7a11af0388"
+ },
+ "host": "vm",
+ "name": "t-tags-075",
+ "peak_bytes": 1907716096,
+ "peaks": {
+  "RssAnon": 1694175232,
+  "RssFile": 118714368,
+  "RssShmem": 0,
+  "VmRSS": 1812889600
+ },
+ "seconds": 1940.208118180999,
+ "shard": {
+  "first": 45000,
+  "hands": 600,
+  "seed": 1301576,
+  "table": "tags"
+ }
+}

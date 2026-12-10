@@ -1,0 +1,42 @@
+{
+ "attempt": 1,
+ "command": [
+  "/opt/pscloud/venv/bin/python",
+  "/opt/pscloud/bundle/python/tools/compare.py",
+  "blueprint:strategy-1024000000.bps?tables=/opt/pscloud/bundle/files/k200&read=never-all-in+near-all-in&map=1",
+  "600",
+  "--tables",
+  "lags",
+  "--seed",
+  "1301827",
+  "--jobs",
+  "1",
+  "--first-hand",
+  "0",
+  "--save",
+  "/var/lib/pscloud/checkpoints/r0s-work/work/b-lags-00/result.json"
+ ],
+ "cpu_seconds": 70.748022,
+ "ended_at": 1796793507.6040983,
+ "env": {
+  "MALLOC_ARENA_MAX": "2",
+  "RAYON_NUM_THREADS": "1"
+ },
+ "exit": 0,
+ "files": {
+  "s1b-r0s-b-lags-00.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "s1b-r0s-b-lags-00.json": "e63a88970536ec854e7e1022e81d155ecf92c097b61c7f1df1af66e12b519685",
+  "s1b-r0s-b-lags-00.out": "6e51718e9d33af24371a3463a8f47f468f64e7c8961bc693589f0c680a019600"
+ },
+ "memory": {
+  "least_available": 482192433152,
+  "major_faults": 0,
+  "private": 483934208,
+  "pss": 486999040,
+  "rss": 506187776
+ },
+ "peak_bytes": 505470976,
+ "seconds": 71.82067202799999,
+ "shard": "b-lags-00",
+ "started_at": 1796793435.7834325
+}

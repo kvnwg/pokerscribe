@@ -73,7 +73,7 @@ re-read: any further test is a new registration on fresh seeds (`s1b0-b-lab-n-pf
   - p5, the blueprint's preflop ranges in the solve: **under the line** (pooled +0.09 ± 0.04,
     worst bound +0.99); one flag at maniacs, +0.52 ± 0.19, about chance's share of 56 readings;
     a 2% floor is worse against LBR6-wide-T (-2.77 ± 0.89).
-  p4 (option A's blind spot at nits and tags) is what option B removes. p2 (pots of three or
+  p4 (option A's blind spot at nits and tags) is what option B removes (passed, #233). p2 (pots of three or
   more stay translated, 59% of the off-menu preflop decisions) is E's residual preflop over
   fcpa, reported.
 - **Note for any future E reading**: the draw of the preflop leaf tables (the pfleaf's seed)
