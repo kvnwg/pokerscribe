@@ -41,8 +41,9 @@ pub fn street_name(s: Street) -> &'static str {
 }
 
 /// Times `agent` on `points`, in order. Before each point the hand is begun
-/// ([`Player::begin_hand`], which first waits for a late decision to finish), outside the
-/// clock; the clock covers only [`Player::act`].
+/// ([`Player::begin_hand`], which waits, up to the guard's drain time, for a late decision
+/// and then the start itself to finish), outside the clock; the clock covers only
+/// [`Player::act`].
 pub fn run_set(agent: &mut Guarded, points: &[DecisionPoint]) -> Result<Vec<Measured>, String> {
     let mut out = Vec::with_capacity(points.len());
     for p in points {

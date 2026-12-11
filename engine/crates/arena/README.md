@@ -191,6 +191,13 @@ moves every place `r` seats clockwise.
   and a in the five others (`--lineup 0,1,1,1,1,1` is the other way round: one a among
   five b). Any other lineup works the same way: `[a, b, c, a, b, c]` is played three
   times, since after three seats the seating repeats.
+- One rotation (`MatchConfig::fixed_rotation(r)`, `rotation` in the config): every deal is
+  played once, at rotation `r`, in deal order on one thread (refused with duplicate play,
+  more threads or `r` not below the players). Its hands are the duplicate match's hands at
+  rotation `r`, row for row: one stream, for an agent that learns from one hand to the next
+  (L3's X), where the duplicate match's order across rotations and threads would mix its
+  streams. The report says `one stream at rotation r` (`tests/matches.rs`,
+  `a_fixed_rotation_plays_the_duplicate_match_s_hands_at_that_rotation`).
 
 **Samples.** One sample per deal and agent: the agent's score averaged over all its seats
 in all the replays of the deal. The win rate is the mean of the samples and the SE is their
@@ -527,7 +534,14 @@ $0 (2 Dec 2026); nothing in it has run on the reference machine yet (that needs 
   decision), `invalid` or `failed`. `stop_flag()` is set when the guard fires, for an anytime
   solve to give its threads back (no agent watches it yet). It is a `Player`, so a match can
   measure strength with the deadline on, fallbacks included; such a match repeats exactly only
-  when no decision reaches the guard.
+  when no decision reaches the guard. The agent is reached through one queue, so it sees every
+  call in order: the start and end of a hand (each with an owned copy of the hand) wait behind
+  a late decision instead of being dropped, and reach the agent once it is free (L3's
+  `DESIGN.md`, section 8: an agent that learns from its hands must not miss the slow ones). The
+  caller waits for them up to the drain time (`with_drain`, 10 minutes by default), outside the
+  decision clock; until they are through, decisions fall back as `busy`. Checked by
+  `every_start_and_end_of_a_hand_reaches_a_slow_agent_once_in_order` and, for stateless
+  agents, `a_stateless_agent_s_rows_are_unchanged_behind_the_guard` (`tests/latency.rs`).
 - `latency::DecisionSet`: decisions saved as the deal's seed and the actions before them, so
   every agent and condition times exactly the same states. `record` plays hands to make one
   (`sample`; `unseen` from seeds and opponents never used for tuning); `heaviest` takes the

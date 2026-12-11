@@ -235,7 +235,11 @@ impl MatchReport {
             self.deals,
             self.replays_per_deal,
             self.hands,
-            if c.duplicate { "duplicate" } else { "plain" },
+            match (c.rotation, c.duplicate) {
+                (Some(r), _) => format!("one stream at rotation {r}"),
+                (None, true) => "duplicate".into(),
+                (None, false) => "plain".into(),
+            },
             self.scoring,
             self.adjusted_hands
         );
