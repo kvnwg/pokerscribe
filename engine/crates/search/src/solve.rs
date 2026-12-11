@@ -1008,6 +1008,7 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
         num_buckets,
         choices,
         frozen: frozen_by_id,
+        restricted: Vec::new(),
         net,
         rake: settings.postflop_rake(),
         ip_tables,

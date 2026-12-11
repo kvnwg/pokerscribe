@@ -575,6 +575,7 @@ fn a_depth_limited_solve_with_exact_values_at_its_leaves_reaches_the_full_solves
         num_buckets: [1, 1],
         choices: [1, 1],
         frozen: vec![None; tree.nodes.len()],
+        restricted: Vec::new(),
         net: Some(NetSource {
             net: &oracle,
             board: board.clone(),
