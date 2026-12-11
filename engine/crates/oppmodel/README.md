@@ -17,6 +17,7 @@ bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/
 | M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | Pass, over two runs. Read p99 at most 198 ns (53 to 87 ns batched); range adjustment p99 at most 53 µs; update p99 2.2 to 4.4 ms, narrowly inside (median 0.5 to 0.8 ms); at most 0.74 MB a player heads-up and 1.59 MB six-max (an estimate), the spare copy included. |
 | A known tilt is recovered; a player who plays σ* deviates by nothing; the model predicts a deviating player better than σ*; snapshots hold still; the file round-trips | Pass (`tests/recover.rs`). |
 | L3: heads-up updates unchanged by the readings (the store and every update's numbers hash to the value pinned on the code before, exact on the CI runner's glibc, within tolerances elsewhere); one reading of one action is a plain decision; copies of one reading learn what the plain decision learns; the likelihood with parts is the brute-force sum over hands and parts; the parts' gradient and Hessian are the finite differences | Pass (`tests/readings.rs`, `src/update.rs` tests). |
+| L3: Observer6 on a trained three-seat table (240 hands with raises of any size, every observer and opponent): every decision kept, off the tree or forced; the parts' likelihood under σ* is the blueprint's own for every hand (readings renormalized over those with two actions or more, the action's weights, the stored strategy at the raw bucket); a decision read one way is F2's plain decision; the combos are the hands not ruled out by the cards seen, the shown hand exactly at a forced showdown; every hand goes into a six-max store without a skip | Pass (`tests/observe6.rs`). |
 | L3: rule 4's guards (only our own environments; the authorized list equals `AUTHORIZATION.md`'s table, empty) and the book (round trip to the byte, atomic save, every refusal) | Pass (`src/env.rs`, `src/book.rs` tests). |
 
 ## Use
@@ -218,6 +219,13 @@ Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/
   detector and the showdown list read. A decision read one way, every heads-up one, has no
   parts and runs as before to the bit (`push_read_decision` makes one reading of one action a
   plain decision).
+- **Observer6** (`observe6.rs`; DESIGN 4.2): the six-max observer, F2's `Observer` for a
+  table blueprint. For each of the opponent's decisions it takes every reading of the public
+  state that reads the action (`mapped_readings_of`), keeps those with two actions or more,
+  renormalizes their probabilities, and pushes the decision with its readings (the likeliest
+  as the main one); a decision no reading reads is off the tree and left out. Buckets in
+  strength order as F2; card removal by the observer's cards, the board and any hand a forced
+  showdown turned up. It needs an `Environment`.
 - **The book** (`book.rs`; DESIGN 6): one file holding the store, the opponents' ids, each
   one's safety ledger (the gifts, the risk and the budget, the shadow ledger) and counters,
   the environment and σ*'s identity, with a checksum, saved atomically and refused on load
@@ -234,6 +242,7 @@ Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/
 - `src/tilt.rs`: features, the floor, the tilt, strength in range.
 - `src/obs.rs`: what a hand shows of a player (`HandObs`), the change signals.
 - `src/observe.rs`: from a finished `nlhe` hand and the blueprint to a `HandObs`.
+- `src/observe6.rs`: the same for a six-max table blueprint, over its mapped readings (L3).
 - `src/model.rs`: nodes, the L5 table, the player's model, reads.
 - `src/update.rs`: the update after a hand.
 - `src/changes.rs`: the change detector.
@@ -246,3 +255,4 @@ Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/
 - `src/bin/oppmodel/`: the checks (M1, N1, M2(a)), the stand-in bots, the count models.
 - `tests/recover.rs`: recovery and the store.
 - `tests/readings.rs`: decisions read several ways (L3), and heads-up unchanged.
+- `tests/observe6.rs`: the six-max observer against the blueprint (L3).

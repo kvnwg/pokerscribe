@@ -447,6 +447,7 @@ dependencies = [
  "abstract_game",
  "arena",
  "blueprint",
+ "cfr",
  "eval",
  "lbr",
  "nlhe",
