@@ -22,3 +22,7 @@
 {"run": "C_a", "note": "the container was reclaimed at about 12:00 UTC (last checkpoint 11:59) while the session waited on an approval; resumed from that checkpoint after the restart", "at": "2026-12-10T23:45:10Z"}
 {"run":"C_a","start":512000000,"at":"2026-12-11T02:13:29Z","host":"vm"}
 {"run":"C_a","start":512000000,"at":"2026-12-11T06:15:14Z","host":"vm"}
+{"change":0.037325635081264304,"command":"train","dense":{"groups":6929570,"info_sets":75470624,"slots":160397865,"sum_slots":160397865},"dir":"/root/xo/runs/C_a","export_seconds":3.022310068,"from_regrets":2703218,"info_sets":75470624,"open_seconds":9.655332849,"peak_resident_bytes":3482218496,"session":{"bytes_per_info_set":27.70725812469763,"from":496787732,"info_sets":75470624,"iterations_per_second":26844.90561441356,"longest_save_seconds":2.042523439,"nodes_per_second":22273627.840109773,"resident_bytes":2458099712,"saves":1,"seconds":568.714957252,"slots":160397865,"stopped":false,"table_bytes":2091084060,"threads":4,"to":512000000},"strategy":"/root/xo/runs/C_a/strategy-512000000.bps","strategy_bytes":320796955,"train_seconds":9715.423324152001,"visited":15564761}
+{"run":"C_a","done":512000000,"at":"2026-12-11T06:25:16Z","sha256":"538746248bcc9c932b50f0346c16cdd5d659bd9a5db76b39e9c992db5b6f504d","checkpoint_sha256":"ca08329e7033a4f3665653b6411624e20d18bbb8b033cdfb8944a22774f50ce7"}
+{"run":"C_a","train":"to 512000000 done","at":"2026-12-11T06:25:16Z"}
+{"run":"C_a","start":1024000000,"at":"2026-12-11T07:06:37Z","host":"vm"}
