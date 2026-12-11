@@ -116,7 +116,7 @@ bots, a θ̂ that drifts against R) stops the check and is reported before anyth
 | FC-E2: frozen bait books, `alias=`, `safety=off` | built; the bait books come from FC-T |
 | FC-A, FC-A2: X in the arena, fixed-rotation streams | built (`search table-match --rotation`); FC-A2's other abstraction is trained in the check |
 | FC-M: M1-6 and N1-6 from a session's streams | **not built**: the log-loss and note-precision readers over a stream's hands |
-| FC-S: X in the latency harness | **not built**: `search table-latency` refuses an X name today (X needs its opponents' ids there) |
+| FC-S: X in the latency harness | built (`search table-latency run` with a frozen X and `--x-ids`; `--ms-out`'s `action` for L-0 against L-S). The set at the training tables' bots: the Rust arena hasn't the simulator's bots, so it is recorded with the arena's deviating bots (`call`, `tag-loose`, `mixed-loose`, `raise`) on seed 1,311,241, and L-W's book (DESIGN 8: 10,000 hands of the stations table, built by `compare.py --sessions --save-books`) is read at every opponent seat by its `sim:` ids |
 
 The pilot doesn't start until FC-M's and FC-S's pieces are built or this file records that they
 are dropped from this check (the manager's call, with the reason).

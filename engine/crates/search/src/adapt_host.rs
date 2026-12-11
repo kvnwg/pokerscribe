@@ -1,8 +1,9 @@
 //! L3's X in the hosts (`docs/research/runs/l3/DESIGN.md`, section 9): an `adapt=on` name
 //! opened ([`open_x`]), L3's constants file ([`L3File`]), X seated in the arena
 //! ([`x_agent`]: it decides as any strategy, by pure queries, and learns each hand at its end
-//! unless its book is frozen), the ids a rotating lineup's players get ([`arena_ids`]), and
-//! what X reports ([`x_report`]).
+//! unless its book is frozen), the ids a rotating lineup's players get ([`arena_ids`]), X in
+//! the latency harness ([`x_latency_agent`], [`latency_ids`]) and what X reports
+//! ([`x_report`]).
 //!
 //! Rule 4: the host gives its own environment, the simulator or the arena; a name's `env=`
 //! must agree with it, and a book opens only in our own environments
@@ -298,6 +299,56 @@ where
         Box::new(XSeat {
             x: Arc::clone(&x),
             probs: ActionProbs::new(),
+            seat_ids: None,
+        })
+    })
+}
+
+/// `--x-ids` of `search table-latency` (FC-S, DESIGN 8): the book id X reads at each seat of
+/// the recorded sets, one a seat in seat order (as `record --agents` lists the agents, who
+/// keep their seats), `-` for a seat read as no one. Every id is in one of our own
+/// environments' namespaces (`arena:`, `sim:`; rule 4); a book recorded in the simulator is
+/// read in the arena's harness by its own ids.
+pub fn latency_ids(text: &str) -> Result<Vec<Option<String>>, String> {
+    let ids: Vec<Option<String>> = text
+        .split(',')
+        .map(|id| match id.trim() {
+            "-" => Ok(None),
+            "" => Err("--x-ids: an empty id (use - for a seat read as no one)".to_string()),
+            id => {
+                let ours = [Environment::arena(), Environment::simulator()];
+                if ours.iter().any(|e| e.check_id(id).is_ok()) {
+                    Ok(Some(id.to_string()))
+                } else {
+                    Err(format!(
+                        "--x-ids: {id:?} is in none of our environments' namespaces (arena:, \
+                         sim:): profiles are of our own bots only (rule 4)"
+                    ))
+                }
+            }
+        })
+        .collect::<Result<_, _>>()?;
+    if !(2..=6).contains(&ids.len()) {
+        return Err(format!("--x-ids: one id a seat, 2 to 6, not {}", ids.len()));
+    }
+    Ok(ids)
+}
+
+/// X seated in the latency harness as `name` (FC-S, DESIGN 8): a frozen X (the harness never
+/// ends a hand) that, at the start of each recorded decision's hand, reads `ids[s]` at each
+/// seat `s` but its own ([`Adapt::set_places`] with X at its seat, off the decision's clock:
+/// `Guarded` waits for the start of a hand before the decision), then decides as in the arena
+/// ([`x_agent`]).
+pub fn x_latency_agent<B>(name: &str, x: Arc<Adapt<B>>, ids: Vec<Option<String>>) -> Agent
+where
+    B: Bucketer + Send + Sync + 'static,
+{
+    assert!(x.is_frozen(), "X in the latency harness reads a frozen book");
+    Agent::new(name, move || {
+        Box::new(XSeat {
+            x: Arc::clone(&x),
+            probs: ActionProbs::new(),
+            seat_ids: Some(ids.clone()),
         })
     })
 }
@@ -305,9 +356,29 @@ where
 struct XSeat<B: Bucketer + Send + Sync> {
     x: Arc<Adapt<B>>,
     probs: ActionProbs,
+    /// The latency harness's ids by seat ([`x_latency_agent`]); `None` in a match, whose
+    /// host set the ids by place once.
+    seat_ids: Option<Vec<Option<String>>>,
 }
 
 impl<B: Bucketer + Send + Sync + 'static> Player for XSeat<B> {
+    fn begin_hand(&mut self, view: &View<'_>) {
+        let Some(ids) = &self.seat_ids else { return };
+        let me = view.seat();
+        assert_eq!(
+            ids.len(),
+            view.num_players(),
+            "--x-ids names {} seats for a hand of {}",
+            ids.len(),
+            view.num_players()
+        );
+        let mut ids = ids.clone();
+        ids[me] = None;
+        if let Err(e) = self.x.set_places(me, &ids) {
+            panic!("X's ids for the hand: {e}");
+        }
+    }
+
     fn act(&mut self, view: &View<'_>) -> Action {
         let state = rebuild(&view.config(), view.history(), view.board());
         self.probs.clear();

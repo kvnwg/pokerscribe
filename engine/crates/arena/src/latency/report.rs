@@ -23,6 +23,9 @@ pub struct Measured {
     /// From the complete state handed over to the action back, fallback included.
     pub ms: f64,
     pub source: Source,
+    /// The action played, fallback included, as [`super::set::encode_action`] writes it
+    /// (`f`, `x`, `c`, `r<total>`): two runs on one set compare decision by decision.
+    pub action: String,
     /// CPU seconds the whole process used during the decision (every thread).
     pub cpu_s: f64,
     pub minor_faults: u64,
@@ -64,6 +67,7 @@ pub fn run_set(agent: &mut Guarded, points: &[DecisionPoint]) -> Result<Vec<Meas
                 .count(),
             ms: o.ms,
             source: o.source,
+            action: super::set::encode_action(o.action),
             cpu_s: u1.cpu_s - u0.cpu_s,
             minor_faults: u1.minor_faults - u0.minor_faults,
             major_faults: u1.major_faults - u0.major_faults,

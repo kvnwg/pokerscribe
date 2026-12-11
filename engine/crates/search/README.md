@@ -1032,7 +1032,9 @@ decisions:
   whose set must repeat);
 - `run`'s report gives its counts under `seats` (by its name for reports, with the threads
   and the clock), beside the harness's times by street and pot type and its fallbacks by
-  cause.
+  cause;
+- `--x-ids ID,...`: for an `adapt=on` name (L3's X, frozen only), the book id it reads at each
+  seat ("X by name", below).
 
 ```bash
 search table-latency record --agents 'blueprint:F?read=never-all-in,...' --deals 100 --seed 1 --out set.json
@@ -1112,15 +1114,14 @@ name's S, off by default:
 | --- | --- | --- |
 | `adapt=on` or `off` | X, or S (`off` is the plain name) | `off` |
 | `book=FILE` | the book X starts from (it must exist, and be for the same model configuration) | an empty book |
-| `env=simulator` or `arena` | the environment the name is for, checked against the host's: the simulator for `tools/compare.py`, the arena for `search table-match` and `search lbr6`; nothing else is accepted (rule 4) | the host's |
+| `env=simulator` or `arena` | the environment the name is for, checked against the host's: the simulator for `tools/compare.py`, the arena for `search table-match`, `search lbr6` and `search table-latency`; nothing else is accepted (rule 4) | the host's |
 | `l3=FILE` | L3's constants and the model's (`L3File`, format `pokerscribe-l3/1`, unknown keys refused, notes never read) | the code's |
 | `frozen=1` or `0` | a book that never learns (a frozen-book run) | `0` |
 | `alias=FROM=TO` | read the player with id FROM as the book's TO (needs `frozen=1`) | none |
 
 These options without `adapt=on`, an empty value, unknown options and malformed values are
-errors, never a silent S, and a host that doesn't seat X (`Named::open`, `search
-table-latency`, the bindings' `run_match`) refuses an `adapt=on` name rather than play S in its
-place. σ* for the book (DESIGN 4.3) is the strategy file's sha256 (streamed, cached by
+errors, never a silent S, and a host that doesn't seat X (`Named::open`, the bindings'
+`run_match`) refuses an `adapt=on` name rather than play S in its place. σ* for the book (DESIGN 4.3) is the strategy file's sha256 (streamed, cached by
 path, length and time), its name and its tables folder's. Reports name X `search6:FILE` with
 S's options then `adapt=on`, `book=` (file name), `env=`, `l3=`, `frozen=1` and `alias=`.
 
@@ -1142,6 +1143,17 @@ S's options then `adapt=on`, `book=` (file name), `env=`, `l3=`, `frozen=1` and 
   X's seat only), and `observe_seen` for the finished hand the simulator has, every seat's
   real cards in it: only X's own and those shown at a showdown reach the book, the others made
   up (`rebuild_seen`), as the arena's view gives them.
+- `search table-latency run` times a frozen X (FC-S, DESIGN 8; a learning X is refused: the
+  harness never ends a hand) in the arena's environment. `--x-ids ID,...` gives the book id X
+  reads at each seat of the recorded sets, one a seat in seat order (the agents keep their
+  seats in `record`), `-` for none; X's own seat at each decision reads none. The ids are in
+  our own namespaces only (`arena:`, `sim:`; rule 4), and their count is checked against
+  every decision's table (and `record`'s `--agents`) before any file is read
+  (`adapt_host::latency_ids`). At the start of each decision's hand X takes them by place with
+  itself at its seat (`set_places`), off the decision's clock (`Guarded` waits for the start
+  of a hand), then decides as in a match (`adapt_host::x_latency_agent`). Its report under
+  `seats` is `x_report` with the threads, the clock and the ids. With an empty book X answers
+  as S on every decision (L-0); `--ms-out`'s `action` compares two runs decision by decision.
 
 ## Settings
 

@@ -70,7 +70,8 @@
 //! - `book=FILE`: start from this book (it must exist; default an empty book);
 //! - `env=simulator|arena`: the environment the name is for, checked against the host's (the
 //!   host decides it: the simulator for `tools/compare.py`, the arena for `search
-//!   table-match` and `search lbr6`); nothing else is accepted (rule 4);
+//!   table-match`, `search lbr6` and `search table-latency`); nothing else is accepted
+//!   (rule 4);
 //! - `l3=FILE`: L3's constants and the model's (`docs/research/runs/l3/l3.json`; default the
 //!   code's defaults);
 //! - `frozen=1|0`: a book that never learns (a frozen-book run; default 0);
@@ -626,6 +627,36 @@ pub fn take_preflop_solve_ms<B: Bucketer + Send + Sync + 'static>(
     Some(pre.take_records().iter().map(|r| r.ms).collect())
 }
 
+/// Whether every table the latency command plays has `n` seats, as `--x-ids` names: in
+/// `run`, every decision of `--sets`; in `record`, `--agents`.
+fn latency_tables(l: &Latency<'_>, n: usize) -> Result<(), String> {
+    match l.command {
+        "run" => {
+            let sets = l.opts.get("sets").ok_or("--sets is needed")?;
+            for path in sets.split(',') {
+                let set = arena::latency::DecisionSet::load(Path::new(path))?;
+                if let Some(p) = set.points.iter().find(|p| p.stacks.len() != n) {
+                    return Err(format!(
+                        "--x-ids names {n} seats, but {path}'s decision {} is at a table of {}",
+                        p.id,
+                        p.stacks.len()
+                    ));
+                }
+            }
+            Ok(())
+        }
+        "record" => {
+            let agents = l.opts.get("agents").ok_or("--agents is needed")?;
+            let k = agents.split(',').count();
+            if k != n {
+                return Err(format!("--x-ids names {n} seats, --agents {k}"));
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
 /// `search table-latency`'s agents for `search6:` names ([`blueprint::latency::LatencyHook`]):
 /// the name's agent (the command's `--tables` and `--map` for a name that gives none), its
 /// file checked as the harness's table is (no rake, no ante), seated by [`strategy_agent`];
@@ -636,11 +667,35 @@ pub fn take_preflop_solve_ms<B: Bucketer + Send + Sync + 'static>(
 /// refused here); the caller sizes rayon's pool, which a pot of two's flop solves use, to
 /// match. `--clock-ms N` turns the limit's clock guard on at N ms in `run` (off by default,
 /// as in a match; refused in `record`, whose set must repeat).
+///
+/// An `adapt=on` name is L3's X (FC-S, `docs/research/runs/l3/DESIGN.md` 8): frozen only
+/// (`frozen=1`; the harness never ends a hand), in the arena's environment, reading the book
+/// ids `--x-ids` gives by seat ([`crate::adapt_host::latency_ids`]: one a seat as the sets
+/// were recorded, `-` for none; X's own seat reads none), checked against every decision's
+/// table. Its report is [`crate::adapt_host::x_report`] with the threads, the clock and the
+/// ids.
 pub fn latency_seat(name: &str, l: &Latency<'_>) -> Option<Result<LatencySeat, String>> {
     let rest = name.strip_prefix(PREFIX)?;
     Some((|| {
         let mut named = Named::parse(rest)?;
-        named.not_x()?;
+        // L3's X (FC-S): a frozen book read by `--x-ids`, checked against the sets' tables.
+        let x_ids = match &named.adapt {
+            None => None,
+            Some(a) if !a.frozen => {
+                return Err(format!(
+                    "{name}: X in table-latency reads a frozen book (frozen=1): the harness \
+                     never ends a hand, so X would never learn"
+                ))
+            }
+            Some(_) => {
+                let text = l.opts.get("x-ids").ok_or_else(|| {
+                    format!("{name}: an adapt=on agent needs --x-ids (the book id at each seat)")
+                })?;
+                let ids = crate::adapt_host::latency_ids(text)?;
+                latency_tables(l, ids.len())?;
+                Some(ids)
+            }
+        };
         let threads: usize = match l.opts.get("threads") {
             None => 1,
             Some(v) => v
@@ -674,6 +729,28 @@ pub fn latency_seat(name: &str, l: &Latency<'_>) -> Option<Result<LatencySeat, S
         s.limit.clock = clock_ms.map(|ms| Duration::from_secs_f64(ms / 1000.0));
         match_spec(&named.strategy, false, false)?;
         let label = named.label();
+        if let Some(ids) = x_ids {
+            let x = crate::adapt_host::open_x(
+                &named,
+                l.tables,
+                l.load,
+                &oppmodel::Environment::arena(),
+            )?;
+            let x = Arc::new(x);
+            let counted = Arc::clone(&x);
+            let shown = ids.clone();
+            return Ok(LatencySeat {
+                agent: crate::adapt_host::x_latency_agent(&label, x, ids),
+                label,
+                report: Box::new(move || {
+                    let mut r = crate::adapt_host::x_report(&counted);
+                    r["threads"] = json!(threads);
+                    r["clock_ms"] = json!(clock_ms);
+                    r["x_ids"] = json!(shown);
+                    r
+                }),
+            });
+        }
         let agent = Arc::new(named.open(l.tables, l.load)?);
         let counted = Arc::clone(&agent);
         Ok(LatencySeat {

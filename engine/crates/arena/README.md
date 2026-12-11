@@ -555,7 +555,9 @@ $0 (2 Dec 2026); nothing in it has run on the reference machine yet (that needs 
   memory after initialization and at the end, peak resident memory; and under a cgroup its
   memory events (`oom`, `oom_kill`, `max`, `high`) and reclaim counters (`pgscan`, `pgsteal`,
   `pgmajfault`, `workingset_refault*`) between the start and the end, v2 or v1. `--ms-out`
-  saves every decision's time, source, CPU seconds, street and players in the hand.
+  saves every decision's time, source, action (`f`, `x`, `c`, `r<total>`, the fallback's
+  when it answered; two runs on one set compare decision by decision), CPU seconds, street
+  and players in the hand.
 
 ```bash
 cargo build --release -p arena --bin latency

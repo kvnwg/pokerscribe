@@ -318,6 +318,36 @@ fn the_report_counts_fallbacks_and_violations() {
     assert_eq!(r["groups"]["all"]["deadline_violations"], n);
 }
 
+/// Each row carries the action played: a stateless agent's two runs on one set agree row by
+/// row, and a row a fallback answered holds the fallback's action.
+#[test]
+fn every_row_carries_the_action_played() {
+    let set = sample(6, 3);
+    let run = |agent: Box<dyn Player>| {
+        let mut g = Guarded::new(agent, call(), Duration::from_secs(5));
+        run_set(&mut g, &set.points).unwrap()
+    };
+    let (a, b) = (run(tag()), run(tag()));
+    assert_eq!(a.len(), set.points.len());
+    let actions = |m: &[arena::latency::Measured]| -> Vec<String> {
+        m.iter().map(|r| r.action.clone()).collect()
+    };
+    assert_eq!(actions(&a), actions(&b));
+    for (row, p) in a.iter().zip(&set.points) {
+        let state = p.state().unwrap();
+        let action = decode_action(&row.action).unwrap();
+        assert!(state.legal_actions().allows(action), "{}: {}", row.id, row.action);
+    }
+    // Every decision late: each row holds what the caller (always calling) played.
+    let mut g = Guarded::new(Box::new(Sleepy(300)), call(), Duration::from_millis(20))
+        .with_drain(Duration::from_secs(5));
+    let late = run_set(&mut g, &set.points).unwrap();
+    for (row, p) in late.iter().zip(&set.points) {
+        let view = View::new(&p.state().unwrap(), p.seat, p.view_seed);
+        assert_eq!(row.action, encode_action(call().act(&view)), "{}", row.id);
+    }
+}
+
 #[test]
 fn the_hard_set_is_the_slowest() {
     let set = sample(5, 3);
