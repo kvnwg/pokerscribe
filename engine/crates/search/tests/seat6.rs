@@ -1306,6 +1306,7 @@ fn search_table_match_and_lbr6_play_l3_s_x_by_name() {
     }
     let report = &l["other_seats"][0];
     assert_eq!(report["frozen"], false, "{report}");
+    assert_eq!(report["config"]["safety"], "measured", "the report names its safety form: {report}");
     let mut ids: Vec<&str> = report["ledgers"]
         .as_array()
         .unwrap()

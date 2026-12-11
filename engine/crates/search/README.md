@@ -1104,8 +1104,23 @@ an opponent j with a profile it runs its own round on S's machinery:
   (`x_fits`: a quarter more than the reference's time); otherwise λ = 0 for the commit,
   counted (`l3_skipped_clock`, `l3_skipped_clock_resolve`).
 
-Version 1 refuses S's multiway search, `safety=kappa` and `gifts=support` (not built), and
-`alias=` without a frozen book. Rule 4: a book exists only in our own environments.
+- **`safety=kappa`** (trade-off T3, DESIGN 5.4; built and off, Kevin's K4 of 11 Dec 2026):
+  one solve a commit instead of two. D is predicted, κ[street] × the commit's largest
+  `p × |θ̂|` over j's material nodes (|θ̂| the class's largest posterior mean), and λ is the
+  measured form's `min(1, B / D)`. The one solve holds j at each node with `λ p` (the model's
+  range for j), so it is S's own solve at λ = 0 and the measured form's X solve at λ = 1; its
+  gift table is the commit's, and with λ > 0 its unrestricted best response is logged
+  (`br_bb`) to check κ. No clock rule (no second solve). κ by street comes from
+  `l3.json`'s `kappa`, calibrated on measured commits (`tools/l3_kappa.py`: each street's
+  0.95 quantile of D / `p × |θ̂|`); without it the option is refused. Every round report
+  carries each commit's `p_size` (`p × |θ̂|`) beside its D, and `measured` (the measured
+  form's X solve and both passes ran: not where the clock skipped X), so measured runs
+  calibrate κ (`tools/compare.py` saves them as each X stream's `commits`).
+  Tested in `tests/adapt.rs` (S bit for bit at no budget, the measured form's X at a full
+  one, a small budget never overspent).
+
+Version 1 refuses S's multiway search and `gifts=support` (not built), and `alias=` without a
+frozen book. Rule 4: a book exists only in our own environments.
 
 **Ids.** X keys its book by the players' ids, given either by seat (`set_ids`, the simulator's
 `sim:<bot>`) or by place (`set_places`): X sits at a place of a rotating lineup, each other

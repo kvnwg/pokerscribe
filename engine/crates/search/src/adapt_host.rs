@@ -431,12 +431,14 @@ impl<B: Bucketer + Send + Sync + 'static> Player for XSeat<B> {
 
 /// What X did, for a report: its counts ([`Adapt::take_counts`], which this takes), S's
 /// counts for its machinery under `s` ([`crate::seat6::report`]), whether its book is frozen,
-/// and each player's ledger in the book.
+/// its L3 constants (`config`: which safety form played, for κ's calibration) and each
+/// player's ledger in the book.
 pub fn x_report<B: Bucketer + Send + Sync + 'static>(x: &Adapt<B>) -> serde_json::Value {
     json!({
         "l3": x.take_counts(),
         "s": crate::seat6::report(&x.s),
         "frozen": x.is_frozen(),
+        "config": x.config(),
         "ledgers": x.ledgers().into_iter().map(|(id, l)| json!({"id": id, "ledger": l})).collect::<Vec<_>>(),
     })
 }

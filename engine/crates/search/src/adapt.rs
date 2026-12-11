@@ -33,9 +33,15 @@
 //! reference solves' gift tables) are worked out from the finished hand and committed in
 //! [`Adapt::observe_hand`], with the model's update ([`Observer6`]).
 //!
+//! `safety=kappa` (trade-off T3, 5.4; built and off, Kevin's K4): one solve a commit instead of
+//! two. D is predicted, `κ[street] × max(p × |θ̂|)` over j's material nodes, λ is the measured
+//! form's share of D the budget covers, and the one solve holds j at each node with `λ p`: S's own
+//! solve at λ = 0, X's at λ = 1. The solve's unrestricted best response is logged to check κ, and
+//! its gift table is the commit's. κ by street comes from a calibration on measured commits
+//! (`tools/l3_kappa.py`); without one the option is refused.
+//!
 //! Version 1 refuses S's multiway search (its rounds would read ranges from multiway solves
-//! X doesn't mix in) and builds neither `safety=kappa` nor `gifts=support` (5.5): both are
-//! refused by name.
+//! X doesn't mix in) and doesn't build `gifts=support` (5.5): refused by name.
 //!
 //! Rule 4: a book exists only in our own environments ([`oppmodel::Environment`]); X is only
 //! built from one.
@@ -73,7 +79,8 @@ use crate::table::{ActionModel, Subgame, TableRanges};
 pub enum Safety {
     /// Two solves and two best-response passes a commit, λ from the budget.
     Measured,
-    /// Phase 10's single solve with a calibrated κ (trade-off T3): not built.
+    /// Phase 10's single solve with a calibrated κ (trade-off T3): one solve a commit, j held
+    /// with `λ p`, λ from the predicted D. Built and off (K4).
     Kappa,
     /// λ = 1 always: for tests only, refused in judged runs.
     Off,
@@ -122,6 +129,9 @@ pub struct L3Config {
     pub b_start_bb: f64,
     pub safety: Safety,
     pub ranges: RangeRule,
+    /// `safety=kappa`'s κ by street (flop, turn, river): the extra exploitability in big blinds
+    /// a hand per unit of `p × |θ̂|`, from a calibration on measured commits. Unused otherwise.
+    pub kappa: [f64; 3],
 }
 
 impl Default for L3Config {
@@ -138,6 +148,7 @@ impl Default for L3Config {
             b_start_bb: 0.0,
             safety: Safety::Measured,
             ranges: RangeRule::Model,
+            kappa: [0.0; 3],
         }
     }
 }
@@ -164,8 +175,15 @@ impl L3Config {
         if self.gamma != 0.0 && self.gamma != 1.0 {
             return Err(format!("gamma is 0 or 1 (5.4), not {}", self.gamma));
         }
-        if self.safety == Safety::Kappa {
-            return Err("safety=kappa (trade-off T3) is not built in version 1".into());
+        if !self.kappa.iter().all(|k| k.is_finite() && *k >= 0.0) {
+            return Err(format!("kappa is finite and at least 0 by street: {:?}", self.kappa));
+        }
+        if self.safety == Safety::Kappa && !self.kappa.iter().all(|&k| k > 0.0) {
+            return Err(format!(
+                "safety=kappa needs kappa by street (flop, turn, river) from a calibration \
+                 (tools/l3_kappa.py), each above 0: {:?}",
+                self.kappa
+            ));
         }
         if self.gifts == GiftRule::Support {
             return Err("gifts=support (the fallback, 5.4) is not built in version 1".into());
@@ -208,6 +226,13 @@ impl L3Config {
     pub fn shadow_budget(&self, l: &Ledger) -> f64 {
         self.b_start_bb + self.eps0_bb * l.searched_pots as f64 + self.shadow_gamma() * l.gifts_bb
             - l.shadow.risk_bb
+    }
+
+    /// `safety=kappa`'s predicted D on `street` (flop, turn or river) for a commit whose
+    /// largest `p × |θ̂|` over j's material nodes is `p_size`.
+    pub fn kappa_d(&self, street: Street, p_size: f64) -> f64 {
+        let i = street.index().checked_sub(1).expect("X's rounds are after the flop");
+        self.kappa[i] * p_size
     }
 
     /// λ for a commit with extra exploitability `d_bb` and budget `budget_bb` left: 1 when X
@@ -327,10 +352,13 @@ pub struct Segment {
     pub reference: Arc<StreetSolve>,
     /// X's solve: `None` where no node of j's was material, or the clock left no time.
     pub x: Option<Arc<StreetSolve>>,
-    /// j's nodes held to the model, and the largest p.
+    /// j's nodes held to the model, the largest p, and the largest `p × |θ̂|` (what κ
+    /// multiplies; with D, what calibrates it).
     pub restricted: usize,
     pub p_largest: f64,
-    /// BR(X) - BR(reference) in big blinds a hand reaching the round's root.
+    pub p_size: f64,
+    /// BR(X) - BR(reference) in big blinds a hand reaching the round's root; with
+    /// `safety=kappa`, κ's prediction.
     pub d_bb: f64,
     pub lambda: f64,
     /// λ max(D, 0), provisional until the hand is observed.
@@ -339,6 +367,19 @@ pub struct Segment {
     pub shadow_charge_bb: f64,
     /// X's solve was due and the clock left no room for it (8).
     pub skipped_clock: bool,
+    /// `safety=kappa`: `reference` is the commit's one solve (j held with `λ p`), `x` is None.
+    pub kappa: bool,
+    /// `safety=kappa` with λ > 0: the value in big blinds of j's unrestricted best response to
+    /// the solve (S's belief about j's range), logged to check κ.
+    pub br_bb: Option<f64>,
+}
+
+impl Segment {
+    /// Whether the commit plays something other than S's solve: X's solve mixed in with λ > 0,
+    /// or (`safety=kappa`) the one solve held j with λ > 0.
+    pub fn exploits(&self) -> bool {
+        self.lambda > 0.0 && (self.x.is_some() || (self.kappa && self.restricted > 0))
+    }
 }
 
 /// How X's decision in a round falls.
@@ -414,6 +455,15 @@ pub struct RoundReport {
     pub restricted_commits: usize,
     pub d_bb: Vec<f64>,
     pub lambda: Vec<f64>,
+    /// Each commit's largest `p × |θ̂|` (0 where nothing was material): with `d_bb` from
+    /// measured commits, κ's calibration (`tools/l3_kappa.py`).
+    pub p_size: Vec<f64>,
+    /// `safety=kappa`: each commit's logged best-response value (`Segment::br_bb`).
+    pub br_bb: Vec<Option<f64>>,
+    /// Each commit whose `d_bb` was measured (the measured form's X solve and both passes ran;
+    /// false where nothing was restricted, the clock skipped X, or under `safety=kappa`): the
+    /// commits κ's calibration reads.
+    pub measured: Vec<bool>,
     pub charge_bb: f64,
     pub shadow_charge_bb: f64,
     /// The gifts of j's decisions, in big blinds each.
@@ -651,10 +701,22 @@ impl<B: Bucketer + Sync + Send> ActionModel for OwnPreflop<'_, B> {
 
 /// j's material nodes in a round's tree: p and the model's rows by bucket.
 struct Restrictions {
-    /// By street-tree node: p, the rows (`[bucket][action]`) and the node's path.
-    nodes: HashMap<usize, (f64, Vec<f32>, Vec<Action>)>,
+    /// By street-tree node: p, the rows (`[bucket][action]`), the node's path and |θ̂| there
+    /// (the largest posterior mean's size over the class's features).
+    nodes: HashMap<usize, (f64, Vec<f32>, Vec<Action>, f64)>,
     /// Each combo's bucket on the street's board (strength order).
     bucket: Vec<u16>,
+}
+
+impl Restrictions {
+    fn p_largest(&self) -> f64 {
+        self.nodes.values().map(|r| r.0).fold(0.0, f64::max)
+    }
+
+    /// The largest `p × |θ̂|` over the material nodes: what κ multiplies.
+    fn p_size(&self) -> f64 {
+        self.nodes.values().map(|r| r.0 * r.3).fold(0.0, f64::max)
+    }
 }
 
 /// What a commit's solves start from.
@@ -1093,17 +1155,19 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             }
             let path = situation_of(&node.state, Format::SixMax).path(Format::SixMax);
             let read = sv.model.read(&path);
-            let p = (self.cfg.p_max * read.w as f64 * self.cfg.materiality(&sv.model.evidence(&path))).min(1.0);
+            let evidence = sv.model.evidence(&path);
+            let p = (self.cfg.p_max * read.w as f64 * self.cfg.materiality(&evidence)).min(1.0);
             if !(p > 0.0) {
                 continue;
             }
+            let size = evidence.mean.iter().map(|m| m.abs()).fold(0.0, f64::max);
             let extra: Vec<bool> = actions
                 .iter()
                 .map(|a| extras.iter().any(|e| e.path == node.path && e.action == *a))
                 .collect();
             let public = PublicState::new(&node.state);
             if let Some(rows) = observer.node_rows(&sv.model, &read, &public, actions, &extra, &strength) {
-                nodes.insert(id, (p, rows, node.path.clone()));
+                nodes.insert(id, (p, rows, node.path.clone(), size));
             }
         }
         Restrictions { nodes, bucket }
@@ -1276,7 +1340,8 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     }
 
     /// One commit (5.4): the reference solve; where a node of j's is material and the clock
-    /// leaves room, X's solve; D, λ and the charge.
+    /// leaves room, X's solve; D, λ and the charge. With `safety=kappa`, one solve
+    /// ([`Adapt::solve_kappa`]).
     fn solve_segment(&self, si: &SegmentInputs<'_>) -> Result<Segment, SolveError> {
         let jp = 1 - si.player;
         let street = si.start.street();
@@ -1294,6 +1359,9 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             frozen: si.frozen.clone(),
             searcher: si.player,
         };
+        if restricted && self.cfg.safety == Safety::Kappa {
+            return self.solve_kappa(si, &rows, ref_inputs);
+        }
         let t0 = Instant::now();
         let reference = solve_street_with(
             &*self.s.bp,
@@ -1320,13 +1388,16 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             reference: Arc::new(reference),
             x: None,
             restricted: rows.nodes.len(),
-            p_largest: rows.nodes.values().map(|r| r.0).fold(0.0, f64::max),
+            p_largest: rows.p_largest(),
+            p_size: rows.p_size(),
             d_bb: 0.0,
             lambda: 0.0,
             charge_bb: 0.0,
             shadow_lambda: 0.0,
             shadow_charge_bb: 0.0,
             skipped_clock: false,
+            kappa: false,
+            br_bb: None,
         };
         if !restricted {
             return Ok(seg);
@@ -1349,7 +1420,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         let prune = prune_of(settings, &ref_inputs, jp);
         let (keep, _) = live_combos(si.belief_j, card_mask(si.board), prune);
         let restrict = |t: &StreetTree, id: usize, combos: &[usize]| -> Option<(f64, Vec<f64>)> {
-            let (p, by_bucket, path) = rows.nodes.get(&id)?;
+            let (p, by_bucket, path, _) = rows.nodes.get(&id)?;
             assert_eq!(&t.nodes[id].path, path, "the solve's tree is the one the restriction was built on");
             let Kind::Decision { actions, .. } = &t.nodes[id].kind else {
                 return None;
@@ -1407,6 +1478,110 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         seg.shadow_charge_bb = seg.shadow_lambda * d.max(0.0);
         seg.x = Some(Arc::new(x));
         Ok(seg)
+    }
+
+    /// `safety=kappa`'s commit (T3): D predicted from κ, λ from the budget as in the measured
+    /// form, and one solve holding j at each material node with `λ p` (the model's range for j,
+    /// as X's solve): S's own solve at λ = 0. Its gift table is the commit's, and with λ > 0
+    /// its unrestricted best response is logged to check κ. No clock rule: there is no second
+    /// solve, and a bound on the one solve falls back as the reference's would.
+    fn solve_kappa(&self, si: &SegmentInputs<'_>, rows: &Restrictions, ref_inputs: Inputs<'_>) -> Result<Segment, SolveError> {
+        let jp = 1 - si.player;
+        let street = si.start.street();
+        let menus = self.s.bp.game().menus();
+        let settings = &self.s.settings.two;
+        let eq = |f: &[Card], c: [&[usize]; 2]| self.s.equity(f, c);
+        let p_size = rows.p_size();
+        let d = self.cfg.kappa_d(street, p_size);
+        let lambda = self.cfg.lambda(d, si.budget_bb.0);
+        let shadow_lambda = self.cfg.lambda(d, si.budget_bb.1);
+        let bound = self.s.settings.limit.bound(street, si.deadline);
+        let solve = if lambda > 0.0 {
+            let prune = prune_of(settings, &ref_inputs, jp);
+            let (keep, _) = live_combos(si.belief_j, card_mask(si.board), prune);
+            let restrict = |t: &StreetTree, id: usize, combos: &[usize]| -> Option<(f64, Vec<f64>)> {
+                let (p, by_bucket, path, _) = rows.nodes.get(&id)?;
+                assert_eq!(&t.nodes[id].path, path, "the solve's tree is the one the restriction was built on");
+                let Kind::Decision { actions, .. } = &t.nodes[id].kind else {
+                    return None;
+                };
+                let na = actions.len();
+                let mut out = Vec::with_capacity(combos.len() * na);
+                for &c in combos {
+                    let b = rows.bucket[c] as usize;
+                    let row = &by_bucket[b * na..(b + 1) * na];
+                    let sum: f64 = row.iter().map(|&x| x as f64).sum();
+                    out.extend(row.iter().map(|&x| x as f64 / sum));
+                }
+                Some((*p * lambda, out))
+            };
+            let mut keep_for: [Option<&[usize]>; 2] = [None, None];
+            keep_for[jp] = Some(&keep);
+            let x_inputs = Inputs {
+                weights: pair(si.ours, si.model_j, jp),
+                ..ref_inputs
+            };
+            solve_street_with(
+                &*self.s.bp,
+                self.s.leaf.as_deref(),
+                &Extras {
+                    bound,
+                    restrict: Some(&restrict),
+                    keep: keep_for,
+                    gifts: Some((jp, self.cfg.gift_floor)),
+                    best_response_for: Some((jp, si.belief_j)),
+                    ..Extras::default()
+                },
+                menus,
+                settings,
+                &x_inputs,
+                Some(&eq),
+            )?
+        } else {
+            solve_street_with(
+                &*self.s.bp,
+                self.s.leaf.as_deref(),
+                &Extras {
+                    bound,
+                    gifts: Some((jp, self.cfg.gift_floor)),
+                    ..Extras::default()
+                },
+                menus,
+                settings,
+                &ref_inputs,
+                Some(&eq),
+            )?
+        };
+        {
+            let mut c = self.counts.lock().unwrap();
+            c.segments += 1;
+            c.restricted_segments += 1;
+            c.x_solves += (lambda > 0.0) as u64;
+        }
+        let br_bb = if lambda > 0.0 {
+            let Some(b) = solve.best_response_value else {
+                return Err(SolveError("a best-response pass is missing".into()));
+            };
+            Some(b / si.big_blind)
+        } else {
+            None
+        };
+        Ok(Segment {
+            from: si.from,
+            reference: Arc::new(solve),
+            x: None,
+            restricted: rows.nodes.len(),
+            p_largest: rows.p_largest(),
+            p_size,
+            d_bb: d,
+            lambda,
+            charge_bb: lambda * d.max(0.0),
+            shadow_lambda,
+            shadow_charge_bb: shadow_lambda * d.max(0.0),
+            skipped_clock: false,
+            kappa: true,
+            br_bb,
+        })
     }
 
     /// X's answer for `hole` in `round` (5.4, step 4); `false` where the hand is out of the
@@ -1622,6 +1797,9 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
                 rep.restricted_commits += (s.restricted > 0) as usize;
                 rep.d_bb.push(s.d_bb);
                 rep.lambda.push(s.lambda);
+                rep.p_size.push(s.p_size);
+                rep.br_bb.push(s.br_bb);
+                rep.measured.push(s.x.is_some());
                 rep.charge_bb += s.charge_bb;
                 rep.shadow_charge_bb += s.shadow_charge_bb;
             }
@@ -1643,7 +1821,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
                     }
                     let a = find_action(&tree.nodes[node].state, here, history[t].action)?;
                     let g = seg.reference.gifts.as_ref()?[node].as_ref()?[a] / bb;
-                    Some((g, seg.x.is_some() && seg.lambda > 0.0))
+                    Some((g, seg.exploits()))
                 });
                 match gift {
                     Some((g, played)) => {
@@ -1677,7 +1855,7 @@ impl<B: Bucketer + Sync + Send + 'static> Strategy for Adapt<B> {
             match round.outcome {
                 Outcome::Play { .. } if played => {
                     let seg = round.segments.last().expect("a played round has a commit");
-                    c.mixed += (seg.x.is_some() && seg.lambda > 0.0) as u64;
+                    c.mixed += seg.exploits() as u64;
                 }
                 Outcome::Play { .. } => c.pruned += 1,
                 Outcome::Fallback => c.fallback += 1,

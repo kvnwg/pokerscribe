@@ -466,6 +466,103 @@ fn with_no_budget_x_mixes_only_where_it_is_no_more_exploitable() {
     assert!(restricted >= 3 && c.x_solves >= 3 && positive >= 1, "{c:?}");
 }
 
+/// `safety=kappa` (trade-off T3, built and off: DESIGN 5.4, K4). One solve a commit, j held with
+/// `λ p`, D predicted as κ × the commit's largest `p × |θ̂|`:
+/// - with no budget (λ = 0) X plays S bit for bit at every decision;
+/// - with a budget that covers any D (λ = 1) it plays exactly what the measured form plays
+///   at λ = 1, its one solve being the measured form's X solve;
+/// - with a small budget, λ is the budget's share of κ's D and the ledger never spends past it;
+/// - every restricted commit reports its `p × |θ̂|`, κ's D and, with λ > 0, the logged best
+///   response; the measured form reports `p × |θ̂|` beside its D (κ's calibration).
+#[test]
+fn kappa_plays_one_solve_a_commit_s_at_no_budget_and_x_at_a_full_one() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let s = Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), settings());
+    let book = station_book(&bp, 400);
+    let copy = |b: &Book| Book::from_bytes(&b.to_bytes().unwrap(), &Environment::simulator(), &sigma_star()).unwrap();
+    let kappa = [5.0, 4.0, 3.0];
+    let full = L3Config { b_start_bb: 1e9, ..L3Config::default() };
+    let none = L3Config { eps0_bb: 0.0, gamma: 0.0, b_start_bb: 0.0, ..L3Config::default() };
+    let small = L3Config { eps0_bb: 0.0, gamma: 0.0, b_start_bb: 0.02, ..L3Config::default() };
+    let k = |c: &L3Config| L3Config { safety: Safety::Kappa, kappa, ..c.clone() };
+    let measured_full = x_agent(&bp, &leaf, settings(), copy(&book), full.clone(), false);
+    let kappa_full = x_agent(&bp, &leaf, settings(), copy(&book), k(&full), false);
+    let kappa_none = x_agent(&bp, &leaf, settings(), copy(&book), k(&none), false);
+    let kappa_small = x_agent(&bp, &leaf, settings(), book, k(&small), false);
+    let hands = if cfg!(debug_assertions) { 2 } else { 10 };
+    let mut rng = Rng::new(51);
+    let (mut decisions, mut exploited, mut partial) = (0, 0, 0);
+    for seed in 1200..1200 + hands {
+        let state = play(seed, &mut rng, |st, rng| {
+            let hole = st.hole_cards(0);
+            let public = PublicState::new(st);
+            assert_eq!(probs_of(&kappa_none, st, hole), probs_of(&s, st, hole), "no budget: S");
+            let probs = probs_of(&kappa_full, st, hole);
+            assert_eq!(probs, probs_of(&measured_full, st, hole), "a full budget: X's solve");
+            if let Some(round) = kappa_full.decide_round(&public) {
+                for seg in &round.segments {
+                    assert!(seg.kappa == (seg.restricted > 0) && seg.x.is_none());
+                    if seg.restricted > 0 {
+                        assert_eq!(seg.lambda, 1.0);
+                        assert!(seg.p_size > 0.0 && seg.br_bb.is_some_and(f64::is_finite), "{}", seg.p_size);
+                        exploited += 1;
+                    }
+                }
+            }
+            for x in [&kappa_none, &kappa_small] {
+                let Some(round) = x.decide_round(&public) else { continue };
+                for seg in round.segments.iter().filter(|g| g.restricted > 0) {
+                    let street = st.street();
+                    assert_eq!(seg.d_bb, L3Config { kappa, ..L3Config::default() }.kappa_d(street, seg.p_size));
+                    if std::ptr::eq(x, &kappa_none) {
+                        assert!(seg.lambda == 0.0 && seg.charge_bb == 0.0 && seg.br_bb.is_none());
+                    } else if seg.lambda > 0.0 && seg.lambda < 1.0 {
+                        partial += 1;
+                    }
+                }
+            }
+            decisions += 1;
+            let w: Vec<f64> = probs.iter().map(|x| x.1).collect();
+            probs[rng.sample(&w)].0
+        });
+        let a = measured_full.observe_hand(&state, 0).unwrap();
+        let b = kappa_full.observe_hand(&state, 0).unwrap();
+        kappa_none.observe_hand(&state, 0).unwrap();
+        let c = kappa_small.observe_hand(&state, 0).unwrap();
+        assert_eq!(a.updated, b.updated);
+        for (ra, rb) in a.rounds.iter().zip(&b.rounds) {
+            assert_eq!(ra.p_size, rb.p_size, "the same commits, the same p × |θ̂|");
+            for ((&d, &p), &br) in rb.d_bb.iter().zip(&rb.p_size).zip(&rb.br_bb) {
+                assert_eq!(d > 0.0, p > 0.0);
+                assert_eq!(br.is_some(), p > 0.0);
+            }
+            assert!(ra.br_bb.iter().all(Option::is_none), "the measured form logs no κ check");
+            // κ's calibration reads the measured form's restricted commits only
+            assert_eq!(ra.measured.len(), ra.p_size.len());
+            for (&m, &p) in ra.measured.iter().zip(&ra.p_size) {
+                assert_eq!(m, p > 0.0, "a restricted commit of the measured form is measured");
+            }
+            assert!(rb.measured.iter().all(|&m| !m), "κ measures nothing");
+        }
+        for r in &c.rounds {
+            for (&d, &l) in r.d_bb.iter().zip(&r.lambda) {
+                assert!(d == 0.0 || l <= 1.0);
+            }
+        }
+        // the small budget is never overspent: the risk stays within B_start
+        let l = kappa_small.ledger("sim:station").unwrap();
+        assert!(l.risk_bb <= small.b_start_bb + 1e-12 && l.budget_bb >= -1e-12, "{l:?}");
+        assert_eq!(kappa_none.ledger("sim:station").unwrap().risk_bb, 0.0);
+    }
+    let l = kappa_small.ledger("sim:station").unwrap();
+    println!("{decisions} decisions, {exploited} exploited commits seen, {partial} partial; small ledger {l:?}");
+    assert!(exploited >= 3 && l.risk_bb > 0.0, "the small budget was spent: {l:?}");
+    let c = kappa_full.take_counts();
+    assert!(c.x_solves > 0 && c.x_solves == c.restricted_segments, "{c:?}");
+    assert!(kappa_none.take_counts().x_solves == 0);
+}
+
 #[test]
 fn the_answer_is_the_behavioural_mixture_and_our_range_follows_it() {
     let bp = blueprint();
@@ -891,8 +988,15 @@ fn x_route(x: &Adapt<Category>, public: &PublicState<'_>) -> bool {
 fn the_constants_and_the_options_version_1_does_not_build() {
     let cfg = L3Config::default();
     assert!(cfg.check().is_ok());
+    // safety=kappa (T3, built and off) needs κ from a calibration, each street's above 0.
+    let kappa = L3Config { safety: Safety::Kappa, kappa: [0.5, 0.4, 0.3], ..L3Config::default() };
+    assert!(kappa.check().is_ok());
+    assert_eq!(kappa.kappa_d(Street::Turn, 0.5), 0.2);
     for bad in [
         L3Config { safety: Safety::Kappa, ..L3Config::default() },
+        L3Config { safety: Safety::Kappa, kappa: [0.5, 0.0, 0.3], ..L3Config::default() },
+        L3Config { kappa: [0.5, f64::NAN, 0.3], ..L3Config::default() },
+        L3Config { kappa: [-0.1, 0.4, 0.3], ..L3Config::default() },
         L3Config { gifts: GiftRule::Support, ..L3Config::default() },
         L3Config { gamma: 0.5, ..L3Config::default() },
         L3Config { p_max: 1.5, ..L3Config::default() },

@@ -183,8 +183,9 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     ({"session", "rotation", "report", "unobserved"}: hands the engine couldn't follow,
     learned nothing from; "m1": FC-M's M1-6 scores, each opponent id's minus log-likelihood
     of its decisions in the stream's last M1_SCORED hands under the model, σ* and the B0-like
-    counts, each taken before the hand was learned, see m1_summary), and save_books a folder
-    for each stream's end book.
+    counts, each taken before the hand was learned, see m1_summary; "commits": each measured
+    commit of X's rounds as [street, D, p_size], what tools/l3_kappa.py calibrates κ on), and
+    save_books a folder for each stream's end book.
     numbers "deck" (a test hook): the duplicate order with the session mode's numbers."""
     assert method in METHODS, method
     assert players in sim.PLAYERS, players
@@ -215,7 +216,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
                  for r in range(players) for dd in range(sessions)]
     else:
         order = range(start, start + n)
-    unobserved, m1 = 0, {}
+    unobserved, m1, commits = 0, {}, []
     for k in order:
         sim.clear_advice_cache()
         d, r = deal(k, method, players)
@@ -228,7 +229,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
         if x is not None:
             if d % sessions == 0:
                 x.new_stream()
-                unobserved, m1 = 0, {}
+                unobserved, m1, commits = 0, {}, []
             ids = sim.sim_ids(names, styles.index("app"))
             x.set_ids(ids)
         net_a = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sa, stacks, names, prof, number,
@@ -301,7 +302,11 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
             if final is None:
                 unobserved += 1
             else:
-                x.observe_hand(final, ids)
+                rep = x.observe_hand(final, ids)
+                for rd in rep["rounds"]:
+                    for d_bb, p_size, measured in zip(rd["d_bb"], rd["p_size"], rd["measured"]):
+                        if measured:
+                            commits.append([rd["street"], d_bb, p_size])
                 scores = x.take_scores()  # this hand's, taken before it was learned
                 if d % sessions >= sessions - M1_SCORED:
                     for sc in scores:
@@ -311,7 +316,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
             if d % sessions == sessions - 1:
                 q = d // sessions
                 extra["x_streams"].append({"session": q, "rotation": r, "report": x.report(),
-                                           "unobserved": unobserved, "m1": m1})
+                                           "unobserved": unobserved, "m1": m1, "commits": commits})
                 if save_books:
                     os.makedirs(save_books, exist_ok=True)
                     x.save_book(os.path.join(save_books, f"{table}-s{q}-r{r}.psbook"))

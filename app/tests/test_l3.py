@@ -18,6 +18,7 @@ book. The Rust side (X's play, the book, the arena and LBR6 hosts) is tested in 
 """
 import ast
 import io
+import json
 import os
 import subprocess
 import sys
@@ -136,7 +137,11 @@ class _StandInX:
         if self.scoring:  # one decision of the first opponent, each predictor's loss fixed
             self.pending = [{"id": ids[1], "model": 1.0, "sigma": 2.0, "count": 1.5, "count_sizes": 1.25,
                              "decisions": 1}]
-        return {"rounds": [], "updated": 0}
+        # one round of three commits: the first measured, the second unrestricted, the third
+        # restricted with its X solve skipped by the clock; κ's calibration keeps the first only
+        return {"rounds": [{"street": 2, "d_bb": [0.5, -0.1, 0.0], "p_size": [0.25, 0.0, 0.3],
+                            "lambda": [0.0, 1.0, 0.0], "measured": [True, False, False]}],
+                "updated": 0}
 
     def observe_models(self, state, ids):
         assert state.is_terminal and list(ids) == self.ids
@@ -144,7 +149,8 @@ class _StandInX:
         return len(ids) - 1
 
     def report(self):
-        return {"l3": {"x_decisions": 0, "mixed": 0, "as_s": 0}, "frozen": False, "ledgers": []}
+        return {"l3": {"x_decisions": 0, "mixed": 0, "as_s": 0}, "frozen": False, "config": {"safety": "measured"},
+                "ledgers": []}
 
     def save_book(self, path):
         with open(path, "wb") as f:
@@ -205,6 +211,9 @@ def test_l3_s_x_learns_each_hand_once_after_all_its_plays(tools, monkeypatch, tm
     assert m1["pooled"]["decisions"] == learned
     assert abs(m1["pooled"]["gain_vs_sigma"] - 0.5) < 1e-12  # 1 - 1/2
     assert abs(m1["pooled"]["gain_vs_count"] - 1 / 3) < 1e-12
+    # κ's calibration (FC-K): each learned hand's restricted commit, by stream
+    assert sum(len(st["commits"]) for st in extra["x_streams"]) == learned
+    assert all(c == [2, 0.5, 0.25] for st in extra["x_streams"] for c in st["commits"])
 
 
 def test_m1_summary_reads_streams_as_the_unit(tools):
@@ -307,6 +316,54 @@ def test_n1_s_oracle_watches_the_app_s_seat_and_learns_the_models_alone(l3_notes
     assert all(e[1][0] is None and all(i.startswith("sim:") for i in e[1][1:]) for e in sets)
     assert not any(e[0] == "observe" for e in log), "an oracle book has no rounds and no ledgers"
     assert open(out, "rb").read() == b"stand-in"
+
+
+# ----------------------------------------------------------------- κ (tools/l3_kappa.py)
+@pytest.fixture(scope="module")
+def l3_kappa(tools):
+    sys.path.insert(0, TOOLS)
+    try:
+        import l3_kappa
+    finally:
+        sys.path.remove(TOOLS)
+    return l3_kappa
+
+
+def _saved(table, safety, commits):
+    return {"tables": {table: {"x_streams": [{"report": {"config": {"safety": safety}}, "commits": commits}]}}}
+
+
+def test_kappa_is_calibrated_on_measured_commits_of_the_training_tables(l3_kappa, tools, tmp_path):
+    sim, _ = tools
+    training = next(t for t in sim.TABLES if t not in sim.HELD_OUT_TABLES)
+    # the flop's ratios D / p_size are 0.1 to 2.0 in steps of 0.1 (twenty), the turn's one, no river
+    flop = [[1, 0.1 * i * 0.5, 0.5] for i in range(1, 21)]
+    commits = l3_kappa.commits_of(_saved(training, "measured", flop + [[2, -0.2, 0.4], [3, 0.3, 0.0]]))
+    assert len(commits) == 22
+    out = l3_kappa.calibrate(commits)
+    assert out["commits"] == [20, 1, 0]
+    assert abs(out["kappa"][0] - 1.9) < 1e-12  # the 19th of 20: 95% at or below it
+    assert out["covered"][0] == 0.95 and out["kappa"][1] == -0.5 and out["kappa"][2] is None
+    assert l3_kappa.quantile([3.0, 1.0, 2.0], 0.5) == 2.0 and l3_kappa.quantile([1.0], 0.95) == 1.0
+    with pytest.raises(SystemExit, match="measured"):
+        l3_kappa.commits_of(_saved(training, "kappa", flop))
+    with pytest.raises(SystemExit, match="measured"):
+        l3_kappa.commits_of({"tables": {training: {"x_streams": [{"report": {}, "commits": flop}]}}})
+    with pytest.raises(SystemExit, match="held-out"):
+        l3_kappa.commits_of(_saved(sorted(sim.HELD_OUT_TABLES)[0], "measured", flop))
+    # the option's file: safety kappa and κ, each street's above 0
+    l3 = {"format": "pokerscribe-l3/1", "l3": {"safety": "measured"}, "model": {}}
+    with pytest.raises(SystemExit, match="turn"):
+        l3_kappa.kappa_file(l3, out["kappa"])
+    k = l3_kappa.kappa_file(l3, [1.9, 0.4, 0.3])
+    assert k["l3"] == {"safety": "kappa", "kappa": [1.9, 0.4, 0.3]} and l3["l3"] == {"safety": "measured"}
+    run = tmp_path / "run.json"
+    run.write_text(json.dumps(_saved(training, "measured", flop + [[2, 0.2, 0.5], [3, 0.3, 1.0]])))
+    l3_file = tmp_path / "l3.json"
+    l3_file.write_text(json.dumps(l3))
+    l3_kappa.main([str(run), "--l3", str(l3_file), "--out", str(tmp_path / "k.json")])
+    written = json.loads((tmp_path / "k.json").read_text())
+    assert written["l3"]["safety"] == "kappa" and written["l3"]["kappa"][1:] == [0.4, 0.3]
 
 
 def test_l3_s_x_is_the_base_and_plays_only_in_the_session_mode(tools, monkeypatch):

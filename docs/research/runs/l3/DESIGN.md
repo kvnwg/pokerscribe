@@ -60,7 +60,7 @@ design it extends to six-max. B0, the gates already set and every rule in `CLAUD
   z ≥ 2.5) and no worse against equilibrium agents (x - 2.5 SE > -2.0 bb/100 against the
   incumbent's field and PIR), each repeated; with the project's exploiter condition, a
   frozen-book exploiter measurement and a bait-and-switch condition added. PIR-1 isn't built, so
-  an interim stand-in for the PIR condition is proposed to Kevin (17, K1). Never tuned on
+  an interim stand-in for the PIR condition is G2b' (Kevin's decision, 17, K1). Never tuned on
   `HELD_OUT_TABLES`. Section 12.
 - **Order.** This design, its review (done, #239), these answers, then the prototype on S_pf
   with tests (section 10) and a pre-registered free check at lab scale against the training
@@ -77,11 +77,11 @@ as of 11 Dec 2026, with the prototype (step 2) built; no run of the free check h
 | --- | --- | --- | --- |
 | R1 | An opponent model inside six-max search: a profile per opponent, built over hands, saved to disk and reloaded so it carries across tables and sessions | 3, 4, 6 | **Completed in the prototype**: X (`search::adapt`) on S_pf, a profile per opponent id in the book (`oppmodel::Book`, `.psbook`), saved and reloaded (`save_book`, `load_book`, `book=`), carried across streams and tables by id; tested. Its value is measured by the free check (waiting on the key) |
 | R2 | Reuse Phase 10's F2 model where sound; check that M1 and N1 are still provisional | 2, 4 | F2 reused (`oppmodel`: the model, the store, the notes; Observer6 for six-max). M1 and N1 checked as provisional. M1-6 and N1-6's readers (FC-M) built and tested; their runs **blocked** with the free check's |
-| R3 | Exploitation through search with restricted or data-biased responses and safe exploitation (Johanson et al. 2007, 2009; Ganzfried and Sandholm 2015), so the bot doesn't become exploitable; confidence grows with hands seen | 5 | **Completed in the prototype**: restricted CFR (the data-biased response) on the river, turn and flop, the measured budget (D, λ, the ledger, both funding rules: γ = 1 played, γ = 0's shadow ledger), the behavioural mixture, gifts by posterior; tested. The funding rule is Kevin's (17, K2). **Unimplemented**: `safety=kappa` (T3, K4) and `gifts=support`, refused by name |
+| R3 | Exploitation through search with restricted or data-biased responses and safe exploitation (Johanson et al. 2007, 2009; Ganzfried and Sandholm 2015), so the bot doesn't become exploitable; confidence grows with hands seen | 5 | **Completed in the prototype**: restricted CFR (the data-biased response) on the river, turn and flop, the measured budget (D, λ, the ledger, both funding rules: γ = 1 played, γ = 0's shadow ledger), the behavioural mixture, gifts by posterior; tested. The funding rule is decided after the free check (17, K2). `safety=kappa` (T3) built and off (K4), with its calibration reader; tested. **Unimplemented**: `gifts=support`, refused by name |
 | R4 | The finished app decides in under 10 s, always: a hard deadline with a fallback to the blueprint's move; the layer's added time measured with the latency harness (p50, p95, p99, worst case); in research, speed reported, not a gate | 8 | **Completed for research**: `Guarded`'s end-of-hand queue, X's clock rules (`l3_skipped_clock`, `l3_skipped_clock_resolve`), X in the latency harness (FC-S); tested. **Blocked** (scheduling, not technical): the app's own measurement comes with L5, paused |
 | R5 | Rule 4: profiles only against our own bots; no notes on real players until `AUTHORIZATION.md` names an environment that authorizes it; off by default and impossible to enable against a live site without that | 7 | **Completed**: off by default (S's objects bit for bit without `adapt=on`); the environment guard (`Live` refused, the authorized table empty, a test holding it to `AUTHORIZATION.md`'s and failing closed); the bindings' tripwire and the import-closure scan from `app.main`; no tracked book file; tested |
 | R6 | Never tune on `HELD_OUT_TABLES` | 4.6, 11, 12 | **Completed so far**: `l3.json` holds the code's defaults, nothing tuned; the development round (`PREREG_FC.md`) may move only p_max and ε0, on the training tables. An obligation for every later run |
-| R7 | The gate is ROADMAP 5.8's: gains against imperfect bots, no worse against equilibrium agents, repeated | 12 | Designed; unimplemented (the gate follows the free check). **Blocked in part**: PIR-1 is not built (ROADMAP section 6), so G2b can't run until it is (a technical blocker); it stays in the gate as written. An interim stand-in is proposed to Kevin (17, K1) |
+| R7 | The gate is ROADMAP 5.8's: gains against imperfect bots, no worse against equilibrium agents, repeated | 12 | Designed; unimplemented (the gate follows the free check). **Blocked in part**: PIR-1 is not built (ROADMAP section 6), so G2b can't run until it is (a technical blocker); it stays in the gate as written. The interim stand-in is G2b' among five R0 (Kevin, 11 Dec 2026: 17, K1) |
 | R8 | Steps: this design and its PR; after the review, the prototype on S_pf with tests and a pre-registered free check at lab scale against the training tables | 10, 11, 13 | Step 1 completed and reviewed. Step 2 **in progress**: the prototype and its tests built, the free check pre-registered in draft (`PREREG_FC.md`), every condition's pieces built; every run **blocked** on the lab files' key (administrative: Kevin decides how keys arrive) |
 
 ## 2. What is reused, and what is new
@@ -518,6 +518,15 @@ about half of the search time in exploited rounds at an unknown cost in safety; 
 option and judged later on the no-worse bar with the exploiter and bait-and-switch conditions,
 and goes to Kevin before it is adopted (safeguard 1: an unknown cost counts as over the line).
 
+As built (11 Dec 2026, K4: built and off): the predicted D is κ[street] times the commit's largest
+`p × |θ̂|` over j's material nodes (|θ̂| the class's largest posterior mean), λ is the measured
+form's `min(1, B / D)`, and the one solve holds j with `λ p` at each node, so λ = 0 is S's own
+solve and λ = 1 the measured form's X solve (no mixture of two solves). The charge is λ D, the
+gift table is the one solve's, and with λ > 0 the solve's unrestricted best response is logged.
+κ is calibrated on measured commits of the training tables (every round report carries each
+commit's `p × |θ̂|` beside its D): each street's 0.95 quantile of D / (`p × |θ̂|`), so κ's D covers
+the measured D in 95% of commits (`tools/l3_kappa.py`; proposed, Kevin's with T3).
+
 ### 5.5 L3's constants (set on the training tables, frozen in `l3.json`)
 
 | Constant | Meaning | Starting value (proposed) |
@@ -666,7 +675,7 @@ reported condition (12, warm start), and frozen books in the frozen-book runs (9
 | The restriction | p = p_max · w · m: little data or nothing material, no restriction; m rises smoothly | the learning curve; the materiality rate against equilibrium fields; tests 5.7 |
 | The budget | 5.4: per round, extra exploitability over S from there at most the budget, played as the behavioural mixture; funded by the allowance and (γ = 1) the measured gifts | the ledgers (played and shadow) in every report; G3, G3f and G4 |
 | The scope | Version 1 changes only searched pots of two | test 5.7 (4) |
-| The gate | The exploiter condition, the frozen-book exploiter runs, a bait-and-switch adversary and a non-σ* equilibrium field, against S as the anchor | G2b' (if Kevin takes it), G3, G3f, G4 (12) |
+| The gate | The exploiter condition, the frozen-book exploiter runs, a bait-and-switch adversary and a non-σ* equilibrium field, against S as the anchor | G2b', G3, G3f, G4 (12) |
 
 ## 8. Decision time and the 10 s deadline
 
@@ -888,9 +897,9 @@ searcher, after the checks before it pass. Conditions:
 | G1 | **Gains against imperfect bots**: X - S, the development tables pooled (the four held-out tables, and fresh development tables if built by then), compare.py session mode (sessions of a pre-registered length, proposed 500 hands), "replayed 6 times" | z ≥ 2.5, session-unit SE (t below 30 sessions); sequential looks allowed (case A, rule 1) at session boundaries, the first after 30 sessions | held-out bot families (overbets 1.1 to 1.8 pots, min-bets, a trapper, a mimic, switchers changing style every 30 hands of play, regulars, wildcards); their own sizes |
 | G2a | **No worse against equilibrium agents, the incumbent's field**: X - S, each at one seat among five of the incumbent's blueprint, arena, fixed-rotation sessions, paired by deal | x - 2.5 SE > -2.0 bb/100 | the blueprint's menu only. The field is σ* itself, so this mainly checks that the model finds nothing where nothing differs |
 | G2b | **No worse against PIR**: the same among five PIR-1 at the same blueprint and budget | x - 2.5 SE > -2.0 | PIR's search menus. **Blocked until PIR-1 is built** (ROADMAP section 6; a technical blocker); it stays in the gate as written |
-| G2b' | **Interim stand-in, proposed to Kevin (17, K1)**: the same among five of a strong equilibrium-trained blueprint that is not σ* (proposed R0; alternative Mark 3's 4,096M file), with the share of that field's decisions in material classes reported | x - 2.5 SE > -2.0 | that blueprint's menu (its off-tree rule and purification, for R0). A stated exception: both are in the training set (ROADMAP 2.6), like the equilibrium board's. When PIR-1 is built, G2b runs as written and G2b' is reported |
+| G2b' | **Interim stand-in (Kevin, 11 Dec 2026: 17, K1)**: the same among five of a strong equilibrium-trained blueprint that is not σ*, R0 (Mark 3's 1,024M file with the play-time fixes), with the share of that field's decisions in material classes reported | x - 2.5 SE > -2.0 | that blueprint's menu (its off-tree rule and purification, for R0). A stated exception: both are in the training set (ROADMAP 2.6), like the equilibrium board's. When PIR-1 is built, G2b runs as written and G2b' is reported |
 | G3 | **The exploiter condition** (ROADMAP 2.2): for each e in D (LBR6, LBR6-wide-H; ABR6 if built), Δe = (e against X) - (e against S), paired by deal, X learning in six-stream sessions | Δe + 1.96 SE < Te (Kevin's Te); read once | LBR6's pot and all in; wide-H's held-out grid (0.35, 0.8, 1.4, 3 pots, opens 2.2x, 4x, 6x) |
-| G3f | **The frozen-book exploiter measurement** (the review's finding 5): LBR6-wide-H against X with a frozen bait book (stations, nits, maniacs, built on the training tables) and the ledger at its end-of-bait value, minus against S, duplicate mode, paired by deal; the unlimited ledger reported | Δ + 1.96 SE < Te on each bait (proposed); judged or reported is Kevin's (17, K3); read once | wide-H's held-out grid |
+| G3f | **The frozen-book exploiter measurement** (the review's finding 5): LBR6-wide-H against X with a frozen bait book (stations, nits, maniacs, built on the training tables) and the ledger at its end-of-bait value, minus against S, duplicate mode, paired by deal; the unlimited ledger reported | Δ + 1.96 SE < Te on each bait (proposed); judged (Kevin, 11 Dec 2026: 17, K3); read once | wide-H's held-out grid |
 | G4 | **Bounded loss against a bait-and-switch adversary**: one seat plays a training style (station bait, then nit bait) for 200 hands and then LBR6-wide-H for 400, the other four the incumbent's blueprint; X - S session totals | z > -2.5 on each bait (Phase 10's E5, Kevin's weak reading). Under γ = 1 it can fail with the budget working as designed (5.4); that reading is part of K2 | the bait's sizes, then wide-H's grid |
 | G5 | **Repeat**: G1 to G4 on fresh seeds | each by its own rule | |
 
@@ -1026,6 +1035,11 @@ Restriction, Adapt, Pure queries, Hosts, Deadline).
 Each is a choice the review or this design says is Kevin's, with the worker's recommendation. None
 blocks the prototype (step 2): L3.0 builds every option and the free check reports what each
 choice needs.
+
+**Kevin's decisions (11 Dec 2026, through the manager): the recommendations accepted.** K1: (a),
+G2b' among five R0 is the interim stand-in. K2: decided after the free check, which plays γ = 1
+and reports γ = 0's shadow ledger. K3: (a), G3f is judged. K4: the κ option is built and off,
+adopted only after G3, G3f and G4 on it.
 
 | | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
