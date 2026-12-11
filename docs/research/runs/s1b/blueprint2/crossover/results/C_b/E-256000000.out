@@ -1,0 +1,1 @@
+LBR6 wide-t against blueprint:/root/xo/runs/C_b/strategy-256000000.bps?read=never-all-in+near-all-in (6 players, 6000 deals, 36000 hands): +323.0 ± 10.1 bb/100 (all-in equity), +323.0 ± 11.5 bb/100 actual; A6 +325.1 ± 8.1 bb/100 (A6 minus all-in equity +2.0 ± 5.8 bb/100, SE ratio 0.80); 45.2 hands/s on 4 threads (11.29 a thread)
