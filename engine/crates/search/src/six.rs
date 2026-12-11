@@ -217,7 +217,7 @@ impl Default for Limit {
 }
 
 impl Limit {
-    fn bound(&self, street: Street, deadline: Option<Instant>) -> Bound {
+    pub(crate) fn bound(&self, street: Street, deadline: Option<Instant>) -> Bound {
         Bound {
             work: self.work[street_index(street)],
             deadline,
@@ -829,7 +829,7 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         0
     }
 
-    fn equity(&self, flop: &[Card], combos: [&[usize]; 2]) -> Arc<Equity> {
+    pub(crate) fn equity(&self, flop: &[Card], combos: [&[usize]; 2]) -> Arc<Equity> {
         let mut k = String::new();
         for c in flop {
             k.push_str(&format!("{c}."));
@@ -1234,7 +1234,11 @@ impl<B: Bucketer + Sync + Send> ActionModel for OwnPreflop<'_, B> {
 
 /// How the round of `street` at `public` is searched under `multiway`: `None` before the flop
 /// and when Mark 3 plays it.
-fn searched_round(public: &PublicState<'_>, street: Street, multiway: Multiway) -> Option<Subgame> {
+pub(crate) fn searched_round(
+    public: &PublicState<'_>,
+    street: Street,
+    multiway: Multiway,
+) -> Option<Subgame> {
     let root = RoundRoot::at(public, street)?;
     match root.subgame() {
         Subgame::Blueprint => None,
@@ -1250,7 +1254,7 @@ fn searched_round(public: &PublicState<'_>, street: Street, multiway: Multiway) 
 }
 
 /// The round before `street`'s (none before the flop).
-fn previous(street: Street) -> Option<Street> {
+pub(crate) fn previous(street: Street) -> Option<Street> {
     match street {
         Street::Preflop => None,
         Street::Flop => Some(Street::Preflop),

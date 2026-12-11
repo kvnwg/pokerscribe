@@ -680,6 +680,7 @@ dependencies = [
  "lbr6",
  "memmap2",
  "nlhe",
+ "oppmodel",
  "rayon",
  "serde",
  "serde_json",

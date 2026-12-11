@@ -898,8 +898,19 @@ pub(crate) fn plan_probs(
     let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[plan.node].kind else {
         return false;
     };
+    row_probs(actions, plan.solve.row(plan.node, pos), public, out)
+}
+
+/// A hand's row of a solve at a decision with `actions`, as probabilities of the real actions
+/// legal at `public` ([`plan_probs`]): actions the real state reads as one merged, nothing for
+/// an action at probability 0; `false` when the row has nothing.
+pub(crate) fn row_probs(
+    actions: &[Action],
+    row: &[f32],
+    public: &PublicState<'_>,
+    out: &mut ActionProbs,
+) -> bool {
     let legal = public.legal_actions();
-    let row = plan.solve.row(plan.node, pos);
     let mut merged: Vec<(Action, f64)> = Vec::with_capacity(actions.len());
     for (&a, &p) in actions.iter().zip(row) {
         if p <= 0.0 {

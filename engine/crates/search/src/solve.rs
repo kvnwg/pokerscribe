@@ -437,7 +437,7 @@ pub struct Inputs<'a> {
 /// The prune for player `p`'s range in a solve: [`Settings::prune`], except the opponent's
 /// (not `inputs.searcher`) with a range floor set, which is taken whole: it comes floored,
 /// its model's part pruned already ([`crate::floor`]).
-fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
+pub(crate) fn prune_of(settings: &Settings, inputs: &Inputs<'_>, p: usize) -> f64 {
     if settings.range_floor.is_some() && p != inputs.searcher {
         0.0
     } else {

@@ -1063,6 +1063,40 @@ On the lab R0 (k10, 2 threads, `docs/research/runs/s1b/b_lab/census/lab_r0.json`
 deals ran in 4.1 s at 0.79 GB: f 0.166, m 0.118, 0.234 multiway decisions a hand after the
 flop. Mark 3's census is a brief for Kevin's Mac (`docs/research/runs/s1b/b_lab/CENSUS_MAC.md`).
 
+### L3's X, opponent adaptation (`adapt.rs`)
+
+`Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
+opponent book (`oppmodel::Book`). Before the flop, in rounds of three or more and against an
+opponent without a profile it is S, unchanged. In a searched pot of two after the flop against
+an opponent j with a profile it runs its own round on S's machinery:
+
+- **Ranges** (5.2): replayed from the hand's start as S replays them, our own actions in X's
+  rounds read by what X played, and j's range for X's solve by the model
+  (`w π_θ̂ + (1 - w) ℓ`, `Observer6::tilted_probs`); `round_ranges` gives both.
+- **A commit** (5.3, 5.4): the reference solve (S's belief about j, our actual range, j's gift
+  table) and, where a node of j's is material (`p = p_max w m`, `L3Config::materiality`), X's
+  solve with j held to the model's rows there (`Extras::restrict`, `Observer6::node_rows`) and
+  both best responses for S's belief about j (`Extras::best_response_for`). D = BR(X) -
+  BR(reference) in big blinds a hand; λ = 1 if D <= 0, else min(1, B'/D), B' the budget left
+  after the hand's earlier charges. An action off the tree starts a new commit, our earlier
+  decisions frozen to the mixture's rows in both solves.
+- **The answer** is the behavioural mixture `q P_X + (1 - q) P_S`, `q = λ Π P_X / (λ Π P_X +
+  (1 - λ) Π P_S)` over our earlier decisions in the commit: no draw, the same answer from any
+  thread, independent of our cards as a branch.
+- **After the hand** (`observe_hand`): each round's charges λ max(D, 0) (and the shadow
+  ledger's, at the other γ) and the gifts of j's decisions from the reference solves, worked
+  out with the view the decisions read; then each opponent's model updated from what our seat
+  saw (`Observer6`), the ledgers committed, a new view. Decisions read a view (each seat's
+  model snapshot and budget) made when the book or the seats' ids (`set_ids`) change, under a
+  process-wide generation that keys every cache. `new_stream`, `save_book`, `load_book`,
+  `ledger`, `take_counts`.
+- **The clock** (8): X's solve runs only where it fits in what the reference solve left
+  (`x_fits`: a quarter more than the reference's time); otherwise λ = 0 for the commit,
+  counted (`l3_skipped_clock`, `l3_skipped_clock_resolve`).
+
+Version 1 refuses S's multiway search, `safety=kappa` and `gifts=support` (not built), and
+`alias=` without a frozen book. Rule 4: a book exists only in our own environments.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -1230,6 +1264,24 @@ method.
   moving an action's share back onto the row and of playing the action with every hand, the
   meeting mass from the combos' cards, zero mean for a follower, and the two best responses
   against the unrestricted measure) and `subgame`'s `tests/gifts.rs`.
+- `tests/adapt.rs` (L3, DESIGN 5.7 and 10; a table of four at 20 big blinds, the agent in the
+  big blind against a station that limps, calls and bets 40% of the pot (off the menu) or the
+  menu's size, and two seats that fold): where nothing is material (an empty book, or p = 0
+  with a book that learns every hand) X plays S's probabilities bit for bit for the hand and
+  a sample of hands at every decision, its reference solves are S's, and the ledger adds up
+  the gifts and pots; with no budget (B_start = 0, ε0 = 0, γ = 0) λ = 0 in every commit with
+  D > 0 against a learned station, the risk and budget stay 0, the shadow ledger adds up the
+  reports, and X is S until something mixes; with a small budget the answer is the
+  behavioural mixture worked out from the two solves' rows (fractional λ, later decisions of
+  a commit), our turn range is the flop's mixture and the turn's reference solve holds it;
+  the model's range for j is S's at w = 0 and, for a learned station, the replay worked out
+  here (`tilted_probs`, the blueprint's reading, F2's strength), keeping hands σ* never
+  limps with; 10,000 queries from four threads in different orders give the same answers and
+  leave the book's bytes, the ledger and the generation unchanged; a new stream is a fresh
+  object and the generation only grows; with no time the blueprint plays (as S), with the
+  clock squeezed X's solve is skipped and counted at a round's first commit and at re-solves;
+  the constants' checks, λ and the materiality against hand values, and the options version
+  1 refuses.
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
   and 3 threads; built in parts, on any threads and block size, they are the sequential build's
   bit for bit, and a stop gives up its part; the leaf job stops after some parts, refuses a fresh
@@ -1596,6 +1648,9 @@ method.
   timing solves.
 - `src/seat6.rs`: Mark 4 by name (`search6:FILE?OPTIONS`), its seat in `search table-match`
   and `search table-latency` and its opponent in `search lbr6`.
+- `src/adapt.rs`: L3's X: Mark 4 adapting to its opponents with an opponent book (the
+  model's ranges and restricted solve, the measured budget, the behavioural mixture, the
+  ledger after each hand).
 - `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
   in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
   through the rounds.
