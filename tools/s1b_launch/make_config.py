@@ -70,9 +70,23 @@ READ = "never-all-in+near-all-in"
 SEARCH = "iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32"
 TWO_ONLY = "iters=400/300/1000&min=32"
 # The leaf tables: r0_search's judged build (docs/research/runs/s1b/r0_search/PLAN.md, seeds
-# s1b0-r0-search), so that the gated C is the searcher that run measures, bit for bit.
-LEAF = {"deals": 16_000_000, "seed": 1_301_576, "lanes": 16, "part_nodes": 256}
-PFLEAF = {"deals": 20_000, "seed": 1_301_577, "lanes": 7, "part_nodes": 256}
+# s1b0-r0-search), so that the gated C is the searcher that run measures, bit for bit. Their
+# deals and seeds are read from that run's config, so that a change there (its Amendment 1
+# moved the seeds) is a change here; a --kept record on other deals or another seed is refused.
+JUDGED = os.path.join(ROOT, "docs", "research", "runs", "s1b", "r0_search", "judged.json")
+
+
+def judged_leaf(path: str = JUDGED) -> tuple:
+    """The leaf and pfleaf (deals, seed, lanes, part size) of r0_search's judged run."""
+    with open(path) as f:
+        cfg = json.load(f)
+    leaf, pf = cfg["leaf"], cfg["pfleaf"]
+    return ({"deals": leaf["deals"], "seed": leaf["seed"], "lanes": leaf["lanes"],
+             "part_nodes": 256},
+            {"deals": pf["deals"], "seed": pf["seed"], "lanes": 7, "part_nodes": 256})
+
+
+LEAF, PFLEAF = judged_leaf()
 # Sizes (docs/research/ROADMAP.md, the gates table's S1b rows; the pilot, pilot/README.md):
 # the strength conditions at an edge of 5 or 10 bb/100; the exploiters at Kevin's Te
 # (fcpa6 10, wide-H and wide-T 20), unpaired, deals a side.

@@ -304,11 +304,12 @@ struct Caches<B: Bucketer + Sync + Send> {
 }
 
 impl<B: Bucketer + Sync + Send> Caches<B> {
-    fn new() -> Caches<B> {
+    /// The caches, keeping `multi` multiway rounds and [`CACHE_ENTRIES`] of the others.
+    fn new(multi: usize) -> Caches<B> {
         Caches {
             ranges: Bounded::new(CACHE_ENTRIES),
             solves: Bounded::new(CACHE_ENTRIES),
-            multi: Bounded::new(CACHE_ENTRIES),
+            multi: Bounded::new(multi),
             fallbacks: Bounded::new(CACHE_ENTRIES),
             equity: Bounded::new(64),
         }
@@ -544,11 +545,19 @@ pub struct Search6<B: Bucketer + Sync + Send = Arc<Buckets>> {
     /// recorded by its own `keep_records` and counted by its own counts.
     pub preflop: Option<TablePreflop<B>>,
     caches: Mutex<Caches<B>>,
+    /// How many multiway rounds the cache keeps ([`Search6::with_multi_cache`];
+    /// [`CACHE_ENTRIES`] by default).
+    multi_cache: usize,
     records: Mutex<Vec<SolveRecord>>,
     counts: Mutex<LimitCounts>,
     /// Keep a record of every solve (for the timing report).
     pub keep_records: bool,
 }
+
+/// The fewest multiway rounds [`Search6::with_multi_cache`] keeps: the memory probe's count
+/// (`docs/research/runs/phase8b/leaf_load/memprobe/`, every cache at 8 entries, the same deal
+/// rows bit for bit).
+pub const MIN_MULTI_CACHE: usize = 8;
 
 impl Search6<Arc<Buckets>> {
     /// The agent for Mark 3's strategy file (its bucket tables from `tables`, else the folder
@@ -643,7 +652,8 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             leaf,
             settings,
             preflop: None,
-            caches: Mutex::new(Caches::new()),
+            caches: Mutex::new(Caches::new(CACHE_ENTRIES)),
+            multi_cache: CACHE_ENTRIES,
             records: Mutex::new(Vec::new()),
             counts: Mutex::new(LimitCounts::default()),
             keep_records: false,
@@ -712,9 +722,31 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         self.counts.lock().unwrap().solves += 1;
     }
 
+    /// Keeps at most `rounds` multiway rounds in the cache (at least [`MIN_MULTI_CACHE`]),
+    /// first in, first out, instead of [`CACHE_ENTRIES`]; the caches start empty. A round's
+    /// whole solve is kept for its re-solves (about 7 MB at k10), so the default's 1,024 can
+    /// reach about 7 GB a process over a long run (the README's To do). The caches only save
+    /// time: a round dropped is solved again from the same inputs, so the play is the same
+    /// bit for bit (`tests/six_multi.rs`). An error under the minimum.
+    pub fn with_multi_cache(mut self, rounds: usize) -> Result<Search6<B>, String> {
+        if rounds < MIN_MULTI_CACHE {
+            return Err(format!(
+                "the multiway cache keeps at least {MIN_MULTI_CACHE} rounds, not {rounds}"
+            ));
+        }
+        self.multi_cache = rounds;
+        self.clear();
+        Ok(self)
+    }
+
+    /// How many multiway rounds the cache keeps.
+    pub fn multi_cache(&self) -> usize {
+        self.multi_cache
+    }
+
     /// Forget every cached range, solve and fallback (the preflop search's too).
     pub fn clear(&self) {
-        *self.caches.lock().unwrap() = Caches::new();
+        *self.caches.lock().unwrap() = Caches::new(self.multi_cache);
         if let Some(pre) = &self.preflop {
             pre.clear();
         }

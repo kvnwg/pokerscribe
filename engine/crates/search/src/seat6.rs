@@ -57,6 +57,11 @@
 //! - `mturn=end|river`: where a turn with three or four players ends (`end`, the plan's;
 //!   `river`: at the river's card, trade-off T5);
 //! - `mthreads=N`: threads a solve (default 1; the same answer on any number).
+//! - `mcache=N`: the multiway rounds the agent's cache keeps (default 1,024, at least 8;
+//!   `Search6::with_multi_cache`). A round's solve is kept for its re-solves, about 7 MB at
+//!   k10, so the default can reach about 7 GB a process over a long run; a smaller cache
+//!   solves a dropped round again, the same play bit for bit, and only takes longer. Like
+//!   `map` and `mthreads` it is not in the label.
 //!
 //! L3's X, opponent adaptation (`adapt=on`; `docs/research/runs/l3/DESIGN.md`, sections 3 and
 //! 9; [`crate::adapt`], [`crate::adapt_host`]), off by default: without `adapt=on` a name is
@@ -91,7 +96,7 @@ use serde_json::json;
 
 use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
-use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings};
+use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings, MIN_MULTI_CACHE};
 use crate::solve::LeafChoice;
 use crate::table_preflop::TablePreflopSettings;
 
@@ -124,6 +129,8 @@ pub struct Named {
     pub preflop: Option<TablePreflopSettings>,
     /// L3's X (`adapt=on`); `None`: S.
     pub adapt: Option<AdaptNamed>,
+    /// The multiway rounds the cache keeps (`mcache=N`); `None`: the default.
+    pub multi_cache: Option<usize>,
 }
 
 impl Named {
@@ -145,6 +152,7 @@ impl Named {
             settings: SixSettings::gate(),
             preflop: None,
             adapt: None,
+            multi_cache: None,
         };
         let mut seen: Vec<&str> = Vec::new();
         // L3's options, read once `adapt=` is known.
@@ -221,7 +229,9 @@ impl Named {
                         _ => return Err(format!("preflop={value}: off or two")),
                     }
                 }
-                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" => multi.push((key, value)),
+                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" | "mcache" => {
+                    multi.push((key, value))
+                }
                 "adapt" => {
                     adapt_on = match value {
                         "on" => true,
@@ -235,8 +245,8 @@ impl Named {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, read, map, iters, work, min, \
                          leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn, \
-                         mthreads, adapt (with book, env, l3, frozen, alias) and the preflop \
-                         search's {}",
+                         mthreads, mcache, adapt (with book, env, l3, frozen, alias) and the \
+                         preflop search's {}",
                         crate::table_preflop::OPTION_KEYS.join(", ")
                     ))
                 }
@@ -316,6 +326,15 @@ impl Named {
                         _ => return Err(format!("mturn={value}: end or river")),
                     }
                 }
+                "mcache" => {
+                    named.multi_cache = Some(
+                        number(value)
+                            .filter(|&n| n >= MIN_MULTI_CACHE)
+                            .ok_or_else(|| {
+                                format!("mcache={value}: a number, {MIN_MULTI_CACHE} or more")
+                            })?,
+                    )
+                }
                 _ => {
                     m.threads = number(value)
                         .filter(|&t| t > 0)
@@ -357,11 +376,15 @@ impl Named {
             self.settings.clone(),
             load,
         );
-        match &self.preflop {
+        let agent = match &self.preflop {
             None => agent,
             Some(s) => agent.and_then(|a| a.open_preflop(&self.strategy, s.clone(), load)),
         }
-        .map_err(|e| format!("{}: {e}", self.strategy.display()))
+        .map_err(|e| format!("{}: {e}", self.strategy.display()))?;
+        match self.multi_cache {
+            None => Ok(agent),
+            Some(n) => agent.with_multi_cache(n),
+        }
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
