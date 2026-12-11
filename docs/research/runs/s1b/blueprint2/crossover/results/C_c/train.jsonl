@@ -17,3 +17,7 @@
 {"run":"C_c","done":256000000,"at":"2026-12-11T06:31:33Z","sha256":"fce3188f7c95d7ac3a91a33ed2c773ef6cfba615d4a4bd556ec040cd3f33f19a","checkpoint_sha256":"b715805ba9255c36a3fb393bf2b3edcb90b60ad868ea688ad7acff7d50b1e331"}
 {"run":"C_c","train":"to 256000000 done","at":"2026-12-11T06:31:33Z"}
 {"run":"C_c","start":512000000,"at":"2026-12-11T07:13:35Z","host":"vm"}
+{"change":0.037203205128902773,"command":"train","dense":{"groups":6929570,"info_sets":75470624,"slots":160397865,"sum_slots":160397865},"dir":"/root/xo/runs/C_c","export_seconds":1.885168231,"from_regrets":2733163,"info_sets":75470624,"open_seconds":4.062348083,"peak_resident_bytes":3488489472,"session":{"bytes_per_info_set":27.70725812469763,"from":256000000,"info_sets":75470624,"iterations_per_second":24503.744661280085,"longest_save_seconds":3.520328772,"nodes_per_second":20347575.117891915,"resident_bytes":2460114944,"saves":12,"seconds":10489.626724457,"slots":160397865,"stopped":false,"table_bytes":2091084060,"threads":4,"to":512000000},"strategy":"/root/xo/runs/C_c/strategy-512000000.bps","strategy_bytes":320796952,"train_seconds":20684.33288438,"visited":15655498}
+{"run":"C_c","done":512000000,"at":"2026-12-11T10:08:45Z","sha256":"4c0109293057579053d7cb65d805f0360ee05ea0272caabf4b456fad29671b5b","checkpoint_sha256":"aa6200a3f416155b6d4d196f2b8c8df4b1e8b6a0b8b607bc4b356ff6e6bc7fb2"}
+{"run":"C_c","train":"to 512000000 done","at":"2026-12-11T10:08:45Z"}
+{"run":"C_c","start":1024000000,"at":"2026-12-11T10:49:25Z","host":"vm"}
