@@ -36,6 +36,7 @@ use nlhe::{Action, Card, Config, State, Street};
 
 use crate::class::Format;
 use crate::env::Environment;
+use crate::model::{ClassRead, PlayerModel, Spot};
 use crate::obs::{ActionKind, Combo, HandObs, ImageObs, Reading};
 use crate::observe::situation_of;
 
@@ -71,7 +72,7 @@ struct Kept {
 }
 
 /// The kinds of a node's actions, raises ranked by size (0 the smallest).
-fn kinds_of(actions: &[Action]) -> Vec<ActionKind> {
+pub fn kinds_of(actions: &[Action]) -> Vec<ActionKind> {
     let mut raises: Vec<(u32, usize)> = actions
         .iter()
         .enumerate()
@@ -94,6 +95,18 @@ fn kinds_of(actions: &[Action]) -> Vec<ActionKind> {
             },
         })
         .collect()
+}
+
+impl<B> Clone for Observer6<'_, B> {
+    fn clone(&self) -> Self {
+        Observer6 {
+            bp: self.bp,
+            env: self.env.clone(),
+            id_of_rank: self.id_of_rank,
+            rank_of_id: self.rank_of_id,
+            row: Vec::new(),
+        }
+    }
 }
 
 impl<'a, B: Bucketer> Observer6<'a, B> {
@@ -145,6 +158,118 @@ impl<'a, B: Bucketer> Observer6<'a, B> {
         } else {
             bucketer.bucket(hole, board) as u16
         }
+    }
+
+    /// The number of buckets of `street` (strength order: [`Observer6::bucket`]).
+    pub fn num_buckets(&self, street: Street) -> usize {
+        self.bp.game().bucketer().num_buckets(street) as usize
+    }
+
+    /// The model's probability of `action` at `public` for each bucket of the street
+    /// (strength order): over the readings an observation keeps (the module notes), each
+    /// reading's floored σ* tilted by `read` ([`PlayerModel::tilt_table`]) with each bucket's
+    /// place `strength[b]` in the player's range, the action as the reading reads it (its
+    /// edges and their weights), averaged with the readings' probabilities: the likelihood an
+    /// observation's decision has at θ̂. `None` where an observation leaves the decision out
+    /// (no reading reads the action, or every one has one action). L3's model ranges
+    /// (`docs/research/runs/l3/DESIGN.md`, 5.2).
+    pub fn tilted_probs(
+        &mut self,
+        model: &PlayerModel,
+        read: &ClassRead,
+        public: &PublicState<'_>,
+        action: Action,
+        strength: &[f32],
+    ) -> Option<Vec<f64>> {
+        let street = public.street();
+        let kept = self.readings(public, action, street)?;
+        if kept.is_empty() {
+            return None;
+        }
+        let nb = self.num_buckets(street);
+        assert_eq!(strength.len(), nb, "a place for each bucket");
+        let mut out = vec![0.0; nb];
+        let mut table = Vec::new();
+        for k in &kept {
+            let na = k.kinds.len();
+            table.resize(nb * na, 0.0);
+            let spot = Spot {
+                actions: &k.kinds,
+                sigma: &k.sigma,
+                strength,
+            };
+            model.tilt_table(read, &spot, &mut table);
+            for (b, o) in out.iter_mut().enumerate() {
+                let p: f64 = k.taken.iter().map(|&(i, w)| w * table[b * na + i] as f64).sum();
+                *o += k.prob * p;
+            }
+        }
+        Some(out)
+    }
+
+    /// The model's strategy at a decision of a solve's tree (L3's restricted opponent,
+    /// `docs/research/runs/l3/DESIGN.md`, 5.3): for each bucket of the street (strength
+    /// order), a row over the node's `actions` (the tree's, `extra[a]` for an action added off
+    /// the menu), `[bucket][action]`. σ* there is the blueprint's over every reading of
+    /// `public` (`decision_points_mapped`), each of the node's actions read at each reading as
+    /// the mapping reads it (its edges and their weights; an action added off the menu gets
+    /// nothing, so only the floor's share); each reading's rows are floored and tilted by
+    /// `read` with each bucket's place `strength[b]` ([`PlayerModel::tilt_table`]), and the
+    /// readings averaged with their probabilities. `None` where the blueprint can't read the
+    /// state.
+    pub fn node_rows(
+        &mut self,
+        model: &PlayerModel,
+        read: &ClassRead,
+        public: &PublicState<'_>,
+        actions: &[Action],
+        extra: &[bool],
+        strength: &[f32],
+    ) -> Option<Vec<f32>> {
+        assert_eq!(actions.len(), extra.len());
+        let street = public.street();
+        let points = self.bp.decision_points_mapped(public);
+        let total: f64 = points.iter().map(|p| p.1).sum();
+        if points.is_empty() || !(total > 0.0) {
+            return None;
+        }
+        let nb = self.num_buckets(street);
+        assert_eq!(strength.len(), nb, "a place for each bucket");
+        let na = actions.len();
+        let kinds = kinds_of(actions);
+        let taken: Vec<Vec<MappedReading>> = actions
+            .iter()
+            .zip(extra)
+            .map(|(&a, &x)| if x { Vec::new() } else { self.bp.mapped_readings_of(public, a) })
+            .collect();
+        let mut out = vec![0.0f64; nb * na];
+        let mut sig = vec![0.0f32; nb * na];
+        let mut tilted = vec![0.0f32; nb * na];
+        for &(node, prob) in &points {
+            let menu = self.bp.game().tree().actions(node).count();
+            let rows = self.sigma_at(node, street, menu);
+            sig.fill(0.0);
+            for (a, readings) in taken.iter().enumerate() {
+                let Some(r) = readings.iter().find(|r| r.node == node) else {
+                    continue;
+                };
+                for &(i, w) in &r.taken {
+                    for b in 0..nb {
+                        sig[b * na + a] += (w * rows[b * menu + i] as f64) as f32;
+                    }
+                }
+            }
+            let spot = Spot {
+                actions: &kinds,
+                sigma: &sig,
+                strength,
+            };
+            model.tilt_table(read, &spot, &mut tilted);
+            for (o, &t) in out.iter_mut().zip(&tilted) {
+                *o += prob / total * t as f64;
+            }
+        }
+        Some(out.into_iter().map(|x| x as f32).collect())
     }
 
     /// σ* at decision point `at` for every bucket of `street`, in strength order.

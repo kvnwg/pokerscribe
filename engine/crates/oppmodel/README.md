@@ -18,6 +18,7 @@ bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/
 | A known tilt is recovered; a player who plays σ* deviates by nothing; the model predicts a deviating player better than σ*; snapshots hold still; the file round-trips | Pass (`tests/recover.rs`). |
 | L3: heads-up updates unchanged by the readings (the store and every update's numbers hash to the value pinned on the code before, exact on the CI runner's glibc, within tolerances elsewhere); one reading of one action is a plain decision; copies of one reading learn what the plain decision learns; the likelihood with parts is the brute-force sum over hands and parts; the parts' gradient and Hessian are the finite differences | Pass (`tests/readings.rs`, `src/update.rs` tests). |
 | L3: Observer6 on a trained three-seat table (240 hands with raises of any size, every observer and opponent): every decision kept, off the tree or forced; the parts' likelihood under σ* is the blueprint's own for every hand (readings renormalized over those with two actions or more, the action's weights, the stored strategy at the raw bucket); a decision read one way is F2's plain decision; the combos are the hands not ruled out by the cards seen, the shown hand exactly at a forced showdown; every hand goes into a six-max store without a skip | Pass (`tests/observe6.rs`). |
+| L3: the model's rows on the same table (60 hands): at θ = 0 the probability of the action taken (`tilted_probs`) and the rows at a node with a raise added off the menu (`node_rows`) are the floored blueprint's as the blueprint reads them; at any θ each row sums to 1; the evidence at a class is the prior's on an empty model and has a sample and a smaller spread after hands | Pass (`tests/observe6.rs`). |
 | L3: rule 4's guards (only our own environments; the authorized list equals `AUTHORIZATION.md`'s table, empty) and the book (round trip to the byte, atomic save, every refusal) | Pass (`src/env.rs`, `src/book.rs` tests). |
 
 ## Use
@@ -225,7 +226,13 @@ Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/
   renormalizes their probabilities, and pushes the decision with its readings (the likeliest
   as the main one); a decision no reading reads is off the tree and left out. Buckets in
   strength order as F2; card removal by the observer's cards, the board and any hand a forced
-  showdown turned up. It needs an `Environment`.
+  showdown turned up. It needs an `Environment`. For L3's search (DESIGN 5.2, 5.3) it also
+  gives the model's probability of an action at θ̂ by bucket (`tilted_probs`, over the
+  readings an observation keeps) and the model's rows at a node of a solve's tree
+  (`node_rows`: σ* over every reading of the state, each tree action read as the mapping
+  reads it, an action added off the menu given only the floor's share, floored and tilted).
+  `PlayerModel::evidence` gives what L3's materiality reads at a class: the posterior mean
+  and spread of each feature and the effective sample of the class's L4 node.
 - **The book** (`book.rs`; DESIGN 6): one file holding the store, the opponents' ids, each
   one's safety ledger (the gifts, the risk and the budget, the shadow ledger) and counters,
   the environment and σ*'s identity, with a checksum, saved atomically and refused on load
