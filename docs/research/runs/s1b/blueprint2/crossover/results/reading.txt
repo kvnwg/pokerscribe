@@ -1,16 +1,27 @@
 The crossover ladder (PREREG.md), read by analyze.py
-rungs read: [64] (M)
+rungs read: [64, 256] (M)
 
 64M: sigma_T at T C 0.00, Vre 0.00, Vlm 0.81; at E C 3.1, Vre 8.5, Vlm 0.0
   control against R: +0.83 ± 0.23 (runs +0.86, +1.21, +0.42)
   Vre minus C at the tables: -7.53 ± 0.28 (95% -8.31 to -6.76, pooled, df 4.0): behind
-    at equal seconds (beside): -7.53
+    at equal seconds (beside): -9.25
     LBR6-wide-T A6, Vre minus C: -83.89 ± 6.70 (95% -104.33 to -63.45, welch, df 3.2)  (less exploitable by more than 20)
     by table: mixed -5.5, stations -22.2, nits -4.4, tags -5.4, lags -5.0, maniacs -8.3, fish247 -2.0
   Vlm minus C at the tables: +0.28 ± 0.63 (95% -1.92 to +2.47, welch, df 2.6): no clear difference
-    at equal seconds (beside): +0.28
+    at equal seconds (beside): -1.96
     LBR6-wide-T A6, Vlm minus C: -25.66 ± 3.64 (95% -35.78 to -15.54, pooled, df 4.0)
     by table: mixed +2.9, stations -5.6, nits +4.6, tags +3.6, lags -0.4, maniacs -1.8, fish247 -1.4
+
+256M: sigma_T at T C 0.33, Vre 0.97, Vlm 0.00; at E C 0.0, Vre 0.0, Vlm 1.3
+  control against R: +6.37 ± 0.35 (runs +6.44, +6.93, +5.74)
+  Vre minus C at the tables: -3.87 ± 0.73 (95% -6.17 to -1.57, welch, df 3.1): behind
+    at equal seconds (beside): -5.59
+    LBR6-wide-T A6, Vre minus C: -85.00 ± 2.52 (95% -92.00 to -78.01, pooled, df 4.0)  (less exploitable by more than 20)
+    by table: mixed -2.7, stations -12.0, nits -2.2, tags -3.0, lags -2.2, maniacs -3.2, fish247 -1.8
+  Vlm minus C at the tables: +2.08 ± 0.36 (95% +1.08 to +3.08, pooled, df 4.0): ahead
+    at equal seconds (beside): -0.15
+    LBR6-wide-T A6, Vlm minus C: -22.23 ± 3.45 (95% -32.76 to -11.70, welch, df 3.2)
+    by table: mixed +3.6, stations +1.3, nits +4.6, tags +3.8, lags +1.3, maniacs -1.3, fish247 +1.2
 
 Top 1024M:
   not read: some run lacks a reading at this rung or at 256M
@@ -18,8 +29,8 @@ Top 1024M:
 Top 2048M:
   not read: some run lacks a reading at this rung or at 256M
 
-cost C: 27,273 iterations a second, peak 3.48 GB
+cost C: 26,170 iterations a second, peak 3.49 GB
 
-cost Vre: 17,383 iterations a second, peak 10.64 GB, rho 1.57
+cost Vre: 17,013 iterations a second, peak 10.72 GB, rho 1.54
 
-cost Vlm: 15,449 iterations a second, peak 9.59 GB, rho 1.77
+cost Vlm: 14,973 iterations a second, peak 9.66 GB, rho 1.75
