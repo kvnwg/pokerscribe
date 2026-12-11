@@ -343,7 +343,8 @@ fn every_row_carries_the_action_played() {
         .with_drain(Duration::from_secs(5));
     let late = run_set(&mut g, &set.points).unwrap();
     for (row, p) in late.iter().zip(&set.points) {
-        let view = View::new(&p.state().unwrap(), p.seat, p.view_seed);
+        let state = p.state().unwrap();
+        let view = View::new(&state, p.seat, p.view_seed);
         assert_eq!(row.action, encode_action(call().act(&view)), "{}", row.id);
     }
 }
