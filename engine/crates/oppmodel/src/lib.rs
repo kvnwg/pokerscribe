@@ -22,6 +22,7 @@
 pub mod changes;
 pub mod class;
 pub mod config;
+pub mod env;
 pub mod linalg;
 pub mod model;
 pub mod notes;
@@ -33,6 +34,7 @@ pub mod update;
 
 pub use class::{ClassPath, Facing, Format, Situation, FEATURES};
 pub use config::{ModelConfig, NoteConfig};
+pub use env::{EnvError, Environment};
 pub use model::{ClassRead, Node, PlayerModel, Spot};
 pub use notes::{notes, page, Confidence, Note, NoteKey};
 pub use obs::{ActionKind, Combo, DecisionObs, HandObs, ImageObs};
