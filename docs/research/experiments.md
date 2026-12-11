@@ -9202,6 +9202,66 @@ available). c is the current setting's cost (positive: the alternative does bett
   9 Dec. **$0.** Every shard is in `results/shards.tar.xz`; re-reading it reproduces the
   reading byte for byte.
 
+## S1b.0: (b) at full scale, the pilot run and read; the judged run costed and resized (9 to 10 Dec 2026)
+
+The pilot of `runs/s1b/r0_search/PLAN.md` ran on 9 Dec 2026 under Kevin's small-run rule
+(launch commit `0cd5baa8`, c4a-highmem-64 Spot, cap $4.80): 155 of 155 shards, no retry, no
+restart, about **$1.87**, 0.8 hours of machine; the machine and disk deleted, the bucket kept
+(`runs/s1b/r0_search/pilot_results/`: the report, 630 files and their sha256s, from the
+manager's #235). Read once by the frozen reader (`read.json`); as pre-registered, its G, H and P
+are not a result and are not quoted.
+
+- **Stops**: none tripped. No illegal action; 0 fallbacks in the speed run's 27 decisions; no
+  table where S loses to R+ by 3 SE; no failed shard; a private peak of 3.71 GB at most; 8 major
+  faults at most; the central projection for S alone $8.91, under the $20 stop.
+- **Rates**: the leaf tables at 250,000 deals in 939 s (14,595 CPU-seconds on 64 cores, 8.4 GB);
+  core-seconds a hand 0.15 for R+ against B0, 2.54 for S against R+, 2.73 for S_pf (S at the
+  bottom of the 2.4 to 7.2 estimated). Decision speed (12 deals, reported): median 346 ms, p95
+  6.3 s, worst 6.4 s, no deadline violation.
+- **[P] values**: N_T **7,800** hands a table by the rule as first written (per-deck sd of H
+  16.66, projected SE_H 2.91; 10,200 had been estimated from the lab's spreads), replaced by
+  Amendment 2's **30,000** (below); 5 GB reserved a searching shard, so 64
+  slots; the speed run at 300 deals; **route B** (the leaf built on a c4a-highcpu-64, then the
+  play run on c4a-highmem-64 reusing it; $3.11 cheaper than one machine). `judged.json`,
+  `judged-build.json`, their two settings examples and `LAUNCH_JUDGED.md`.
+- **Amendment 2 (10 Dec, before the judged run; `PLAN.md`)**: with the budget raised to $2,000
+  (Kevin, 10 Dec), the run is sized for a clear answer, not for the old $100. N_T is the smallest
+  multiple of 600 with a clear reading (closes or falls short) with probability 0.99 if the lab's
+  gain carries over whole (f = 1.0): **30,000** hands a table, projected SE_H 1.48 (SE_G 1.09),
+  the can't-tell window 2.9 bb/100 wide instead of 5.7. Odds at 30,000: f = 0.5 falls short
+  100%; f = 1.0 closes 0%, can't tell 1%, falls short 99%; f = 1.25 2%, 45%, 52%; f = 1.5 60%,
+  39%, 1%. Separating f = 1.25 from 1.5 with 95% would need 95,400 hands ($28.66 S alone): not
+  chosen, listed for Kevin. The 7,800-hand projection ($8.91, odds 1%, 40%, 59% at f = 1.0) is
+  kept in `read.json` as read.
+- **Projected cost and caps at 30,000** (the reader's `project()`; 1.25 x central, rounded up;
+  the build run $6.71 central, cap $8.40, unchanged): S alone central **$13.92**, cap **$18**
+  (play $9.60, 3.1 h); S and S_pf central **$20.76**, cap **$26** (play $17.60, 6.0 h). At 21,600
+  hands (a clear reading 95%): $12.02 and $16.95, caps $16 and $22; at 36,000: $15.27 and
+  $23.49, caps $20 and $30. Shards stay 120 hands for t and p (the search caches are bounded
+  at 1,024 entries a searcher and persist across a shard's hands; longer shards' memory was
+  never measured), so the play run has 2,101 shards (S alone) or 3,851, about 8,400 or 15,400
+  small files.
+- **The file transfers (#236)**: the supervisor uploaded each artifact with its own gcloud call
+  and listing (the pilot's 630 kept pace, but 15,400 at the same rate would trail the run by
+  hours) and the Mac's download was one call a file (630 in 19 minutes). #236 uploads the small
+  ones 500 to a call with one listing and checks each size, and downloads them the same way;
+  real gcloud is first exercised by the build run's small records. It is to merge before the
+  play run (`LAUNCH_JUDGED.md`, step 1).
+- The judged run's engine includes #228 and #230 (S's and S_pf's play unchanged bit for bit, the
+  solver's CPU 2.6 to 5% lower); `judged.json`'s sources are taken after they merge. The tests
+  now check `pilot.json` against the pilot's own sources record and `judged.json` against the
+  checkout, and a route B stand-in test plays the build run, then the play run from only what its
+  reuse brings.
+
+- **Kevin's decision (10 Dec, relayed by the manager; `PLAN.md`, "Kevin's decision")**: S and
+  S_pf at 30,000 hands a table, the judged run capped at **$26** (the build run $8.40, the play
+  run $17.60, route B), the caps now in the two settings examples. The kept tables (119.1 GB)
+  stay in the bucket until 30 days after the judged run's report, then are deleted unless S1b's
+  (b) launch on R0-P is approved by then. `LAUNCH_JUDGED.md` is the launch from Kevin's Mac, for
+  his row only.
+
+The judged run launches from Kevin's Mac once its PR is on main. Nothing promoted or tuned.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
