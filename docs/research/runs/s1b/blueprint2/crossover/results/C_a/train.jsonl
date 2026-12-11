@@ -21,3 +21,4 @@
 {"run":"C_a","start":512000000,"at":"2026-12-10T11:14:21Z","host":"vm"}
 {"run": "C_a", "note": "the container was reclaimed at about 12:00 UTC (last checkpoint 11:59) while the session waited on an approval; resumed from that checkpoint after the restart", "at": "2026-12-10T23:45:10Z"}
 {"run":"C_a","start":512000000,"at":"2026-12-11T02:13:29Z","host":"vm"}
+{"run":"C_a","start":512000000,"at":"2026-12-11T06:15:14Z","host":"vm"}
