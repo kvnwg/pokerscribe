@@ -312,6 +312,7 @@ fn a_table_run_with_limps_trains_saves_and_plays_them() {
         ante: 0,
         rake: Default::default(),
         limp: Some(LimpRule::Everyone),
+        share: None,
     };
     let mut run = TableRun::open_with(spec.clone(), &base.join("a"), buckets.clone()).unwrap();
     assert_eq!(run.solver.game().menus().limp, Limp::Everyone);

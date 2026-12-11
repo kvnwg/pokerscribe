@@ -3,7 +3,10 @@
 
 use std::path::PathBuf;
 
-use abstract_game::{GameConfig, Limp, Menus, Size, TableMenus, TableRules, TABLE_MENU_NAMES};
+use abstract_game::{
+    parse_table_menus, GameConfig, Limp, Menus, ShareSpec, Size, TableMenus, TableRules,
+    TABLE_MENU_NAMES,
+};
 use cfr::{MccfrConfig, Sampling};
 use serde::{Deserialize, Serialize};
 
@@ -105,9 +108,13 @@ pub fn describe_table_menus(menus: &TableMenus) -> String {
     )
 }
 
-/// A table menu by name: one of [`TABLE_MENU_NAMES`], or a heads-up menu ([`MENU_NAMES`])
-/// used at every pot size.
+/// A table menu by name: one of [`TABLE_MENU_NAMES`], a heads-up menu ([`MENU_NAMES`])
+/// used at every pot size, or `spec:` and a menu's text ([`abstract_game::menu_spec`], design
+/// B's E1; part 1 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`).
 pub fn table_menus(name: &str) -> Result<TableMenus, String> {
+    if let Some(text) = name.strip_prefix("spec:") {
+        return parse_table_menus(text);
+    }
     TableMenus::by_name(name)
         .or_else(|| menu(name).map(|m| TableMenus::from_menus(&m)))
         .ok_or_else(|| {
@@ -314,6 +321,95 @@ pub struct TableSpec {
     /// and file written before reads and writes the same and plays the menu's rule.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limp: Option<LimpRule>,
+    /// Shared postflop storage (design B's E4a, [`abstract_game::share`]): `"spr13"`,
+    /// `"spr6"` or `"bands:H1+H2+..."`. Left out of the JSON when not set, so every spec and
+    /// file written before reads and writes the same and trains the unshared game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub share: Option<ShareRule>,
+}
+
+/// How a table spec shares postflop decision points ([`abstract_game::ShareSpec`]):
+/// `"spr13"` (the design's 13 stack-to-pot bands), `"spr6"` (6 bands) or
+/// `"bands:H1+H2+..."` (band edges in half pot units, strictly increasing).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum ShareRule {
+    Spr13,
+    Spr6,
+    Bands(Vec<u32>),
+}
+
+impl ShareRule {
+    pub fn parse(text: &str) -> Result<ShareRule, String> {
+        let unknown = || {
+            format!(
+                "unknown share rule {text:?}: spr13, spr6 or bands:H1+H2+... (edges in half \
+                 pot units, strictly increasing)"
+            )
+        };
+        let rule = match text {
+            "spr13" => ShareRule::Spr13,
+            "spr6" => ShareRule::Spr6,
+            _ => {
+                let rest = text.strip_prefix("bands:").ok_or_else(unknown)?;
+                let halves = rest
+                    .split('+')
+                    .map(|h| h.parse::<u32>().map_err(|_| unknown()))
+                    .collect::<Result<Vec<u32>, String>>()?;
+                ShareRule::Bands(halves)
+            }
+        };
+        rule.spec().validate().map_err(|e| e.to_string())?;
+        Ok(rule)
+    }
+
+    /// The rule for `spec`'s bands: `spr13` or `spr6` when they are those.
+    pub fn of(spec: &ShareSpec) -> ShareRule {
+        if spec.band_halves == ShareSpec::SPR13_HALVES {
+            ShareRule::Spr13
+        } else if spec.band_halves == ShareSpec::SPR6_HALVES {
+            ShareRule::Spr6
+        } else {
+            ShareRule::Bands(spec.band_halves.clone())
+        }
+    }
+
+    /// The bands.
+    pub fn spec(&self) -> ShareSpec {
+        match self {
+            ShareRule::Spr13 => ShareSpec::spr13(),
+            ShareRule::Spr6 => ShareSpec::spr6(),
+            ShareRule::Bands(halves) => ShareSpec {
+                band_halves: halves.clone(),
+            },
+        }
+    }
+}
+
+impl std::fmt::Display for ShareRule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ShareRule::Spr13 => write!(f, "spr13"),
+            ShareRule::Spr6 => write!(f, "spr6"),
+            ShareRule::Bands(halves) => {
+                let h: Vec<String> = halves.iter().map(|h| h.to_string()).collect();
+                write!(f, "bands:{}", h.join("+"))
+            }
+        }
+    }
+}
+
+impl From<ShareRule> for String {
+    fn from(rule: ShareRule) -> String {
+        rule.to_string()
+    }
+}
+
+impl TryFrom<String> for ShareRule {
+    type Error = String;
+    fn try_from(text: String) -> Result<ShareRule, String> {
+        ShareRule::parse(&text)
+    }
 }
 
 /// Who may limp (call the big blind before anyone has raised) in a table game:
@@ -468,6 +564,11 @@ impl TableSpec {
         Ok(with_limp(table_menus(&self.menu)?, self.limp))
     }
 
+    /// The shared storage's bands, `None` for the unshared game.
+    pub fn share_spec(&self) -> Option<ShareSpec> {
+        self.share.as_ref().map(ShareRule::spec)
+    }
+
     /// Reads a table spec from JSON text.
     pub fn from_json(text: &str) -> Result<TableSpec, String> {
         serde_json::from_str(text).map_err(|e| e.to_string())
@@ -562,6 +663,7 @@ mod tests {
             ante: 0,
             rake: format::Rake::NONE,
             limp: None,
+            share: None,
         };
         let text = spec.to_json();
         assert_eq!(TableSpec::from_json(&text).unwrap(), spec);
@@ -655,6 +757,7 @@ mod tests {
             ante: 0,
             rake: format::Rake::NONE,
             limp: None,
+            share: None,
         };
         assert_eq!(table.rules().unwrap(), TableRules::default());
         let text = table.to_json();
@@ -689,6 +792,7 @@ mod tests {
             ante: 0,
             rake: format::Rake::NONE,
             limp: None,
+            share: None,
         };
         let text = plain.to_json();
         assert!(!text.contains("limp"), "{text}");
@@ -784,6 +888,7 @@ mod tests {
                 ante: 0,
                 rake: format::Rake::NONE,
                 limp: Some(rule),
+                share: None,
             };
             let json = spec.to_json();
             assert!(json.contains(&format!("\"limp\": \"{written}\"")), "{json}");
@@ -802,6 +907,7 @@ mod tests {
             ante: 0,
             rake: format::Rake::NONE,
             limp: Some(late),
+            share: None,
         }
         .menus()
         .unwrap();

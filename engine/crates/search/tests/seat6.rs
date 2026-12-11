@@ -425,6 +425,7 @@ fn small_table_blueprint(tables: &Path, dir: &Path) -> PathBuf {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let mut run = TableRun::open_with(spec, &dir.join("table-run"), buckets).unwrap();
     run.train(60_000, None).unwrap();

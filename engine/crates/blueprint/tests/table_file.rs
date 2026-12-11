@@ -22,6 +22,7 @@ fn a_table_file_holds_the_average_strategy() {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let export = StrategyFile::from_table_solver(&solver, Some(spec.clone()), None, 2.0);
     let file = &export.file;

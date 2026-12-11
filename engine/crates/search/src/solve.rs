@@ -475,6 +475,13 @@ pub trait LeafBlueprint: Sync {
             .map(|n| vec![(n, 1.0)])
             .unwrap_or_default()
     }
+    /// The key a leaf table indexes decision point `node` by: the node for tables of an
+    /// unshared blueprint, its storage group for a shared one (design B's E4a,
+    /// [`crate::leaf::Header::groups`]). Every leaf table lookup goes through it (part 7 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md` moves the three that don't yet).
+    fn leaf_key(&self, node: u32) -> u32 {
+        node
+    }
 }
 
 impl<B: Bucketer + Sync> LeafBlueprint for blueprint::Blueprint<B> {
@@ -498,6 +505,9 @@ impl<B: Bucketer + Sync> LeafBlueprint for blueprint::TableBlueprint<B> {
     }
     fn leaf_nodes_mapped(&self, public: &PublicState<'_>) -> Vec<(u32, f64)> {
         self.decision_points_mapped(public)
+    }
+    fn leaf_key(&self, node: u32) -> u32 {
+        self.group_of(node)
     }
 }
 

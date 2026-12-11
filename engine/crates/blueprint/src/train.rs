@@ -185,7 +185,7 @@ pub fn build_game(spec: &Spec, buckets: Arc<Buckets>) -> io::Result<BlueprintGam
 pub fn build_table_game(spec: &TableSpec, buckets: Arc<Buckets>) -> io::Result<TableBlueprintGame> {
     let menus = spec.menus().map_err(bad)?;
     let rules = spec.rules().map_err(bad)?;
-    TableGame::with_rules(
+    let game = TableGame::with_rules(
         spec.players,
         spec.stack_bb,
         rules,
@@ -193,7 +193,13 @@ pub fn build_table_game(spec: &TableSpec, buckets: Arc<Buckets>) -> io::Result<T
         buckets,
         MAX_TABLE_DECISIONS,
     )
-    .map_err(|e| bad(e.to_string()))
+    .map_err(|e| bad(e.to_string()))?;
+    // Shared postflop storage (design B's E4a): the full tree, its information sets stored
+    // by group. Not set: the unshared game, as before.
+    match spec.share_spec() {
+        Some(share) => game.shared(&share).map_err(|e| bad(e.to_string())),
+        None => Ok(game),
+    }
 }
 
 /// A table strategy file and its game: the spec its header records, built with the bucket

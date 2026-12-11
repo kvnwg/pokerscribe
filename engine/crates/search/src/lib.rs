@@ -52,6 +52,7 @@
 
 pub mod agent;
 pub mod cards;
+pub mod cells;
 pub mod census;
 pub mod equity;
 pub mod floor;
@@ -81,4 +82,6 @@ pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
 pub use blueprint::Load;
+pub use cells::{check_cells, Cells, CellsInfo, WithCells};
+pub use leaf::{LeafGroups, LeafPlan, Representative};
 pub use solve::{LeafSource, PreflopSettings, Settings, StreetSolve};

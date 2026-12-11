@@ -212,6 +212,11 @@ enum Read {
     Between(Mapping),
 }
 
+/// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
+/// [`Layout::node_actions`], so that shared files play. Part 5 of
+/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` sets it once it has moved them.
+const SHARED_LOOKUP: bool = false;
+
 impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
     pub fn new(game: TableGame<B>, file: StrategyFile) -> Result<TableBlueprint<B>, String> {
@@ -222,6 +227,13 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// ([`StrategyFile::open`]), in memory or mapped.
     pub fn from_open(game: TableGame<B>, file: OpenFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
+        if layout.is_shared() && !SHARED_LOOKUP {
+            // Until part 5 moves every node-id read below to `Layout::node_*`, a shared file
+            // would be read at the wrong blocks: refuse it rather than misplay.
+            return Err("a strategy file with shared storage is not played yet \
+                        (INTERFACES.md part 5)"
+                .into());
+        }
         let root = table_root_with_ante(game.players(), game.stack_bb(), game.rules().ante)
             .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
@@ -258,6 +270,13 @@ impl<B: Bucketer> TableBlueprint<B> {
 
     pub fn layout(&self) -> &Layout {
         &self.layout
+    }
+
+    /// The storage group decision point `node` reads its strategy from: `node` itself for an
+    /// unshared file (design B's E4a; [`Layout::block_of`]).
+    #[inline]
+    pub fn group_of(&self, node: u32) -> u32 {
+        self.layout.block_of(node)
     }
 
     /// The stored strategy at decision point `node` for a hand in `bucket`, one probability
