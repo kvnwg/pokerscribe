@@ -1,0 +1,25 @@
+The crossover ladder (PREREG.md), read by analyze.py
+rungs read: [64] (M)
+
+64M: sigma_T at T C 0.00, Vre 0.00, Vlm 0.81; at E C 3.1, Vre 8.5, Vlm 0.0
+  control against R: +0.83 ± 0.23 (runs +0.86, +1.21, +0.42)
+  Vre minus C at the tables: -7.53 ± 0.28 (95% -8.31 to -6.76, pooled, df 4.0): behind
+    at equal seconds (beside): -7.53
+    LBR6-wide-T A6, Vre minus C: -83.89 ± 6.70 (95% -104.33 to -63.45, welch, df 3.2)  (less exploitable by more than 20)
+    by table: mixed -5.5, stations -22.2, nits -4.4, tags -5.4, lags -5.0, maniacs -8.3, fish247 -2.0
+  Vlm minus C at the tables: +0.28 ± 0.63 (95% -1.92 to +2.47, welch, df 2.6): no clear difference
+    at equal seconds (beside): +0.28
+    LBR6-wide-T A6, Vlm minus C: -25.66 ± 3.64 (95% -35.78 to -15.54, pooled, df 4.0)
+    by table: mixed +2.9, stations -5.6, nits +4.6, tags +3.6, lags -0.4, maniacs -1.8, fish247 -1.4
+
+Top 1024M:
+  not read: some run lacks a reading at this rung or at 256M
+
+Top 2048M:
+  not read: some run lacks a reading at this rung or at 256M
+
+cost C: 27,273 iterations a second, peak 3.48 GB
+
+cost Vre: 17,383 iterations a second, peak 10.64 GB, rho 1.57
+
+cost Vlm: 15,449 iterations a second, peak 9.59 GB, rho 1.77
