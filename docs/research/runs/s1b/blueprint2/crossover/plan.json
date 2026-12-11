@@ -54,7 +54,9 @@
   "seed": 1302890,
   "threads": 1,
   "until": 64000000,
-  "checkpoint_sha256": null
+  "checkpoint_sha256": "2a7dd438448b4535504e54f1b357d06c6b29c95606842d31dbae3c606978a8a3",
+  "strategy_sha256": "fc5da1d1a9b0ea7b23b3b196c9c702e781890eb232343c2842f14d41dd195ae2",
+  "trained": "C_a's container, 11 Dec 2026 00:50 UTC (resumed once from its 37.9M checkpoint after the 10 Dec reclaim); every other container trains its own and part.sh stops if its checkpoint differs"
  },
  "rungs": [
   64000000,
