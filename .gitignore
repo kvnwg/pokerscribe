@@ -54,3 +54,7 @@ tools/cloud/settings.env
 tools/cloud/*.local.env
 # The lab P check writes each reading as .tmp, then renames it when whole
 docs/research/runs/s1b/p_lab/results/*.tmp
+
+# Opponent books (L3): written only in the simulator and arena work folders, never committed.
+*.psbook
+*.psbook.tmp

@@ -19,6 +19,7 @@
 //! Rule 4: the model, the notes and every test run in our simulator and arena on our own bots;
 //! nothing here keeps notes on real players.
 
+pub mod book;
 pub mod changes;
 pub mod class;
 pub mod config;
@@ -32,6 +33,7 @@ pub mod store;
 pub mod tilt;
 pub mod update;
 
+pub use book::{Book, BookError, Ledger, SigmaStar};
 pub use class::{ClassPath, Facing, Format, Situation, FEATURES};
 pub use config::{ModelConfig, NoteConfig};
 pub use env::{EnvError, Environment};

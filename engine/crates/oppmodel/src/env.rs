@@ -188,7 +188,10 @@ pub fn authorized_in_record(text: &str) -> Result<Vec<String>, EnvError> {
     let rule = table
         .next()
         .ok_or_else(|| EnvError("the table has no separator row".to_string()))?;
-    if !cells(rule).iter().all(|c| !c.is_empty() && c.chars().all(|x| x == '-' || x == ':')) {
+    if !cells(rule)
+        .iter()
+        .all(|c| !c.is_empty() && c.chars().all(|x| x == '-' || x == ':'))
+    {
         return Err(EnvError(format!("the table's separator row is {rule:?}")));
     }
     let mut out = Vec::new();
@@ -206,18 +209,31 @@ pub fn authorized_in_record(text: &str) -> Result<Vec<String>, EnvError> {
 mod tests {
     use super::*;
 
-    const RECORD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../docs/research/AUTHORIZATION.md");
+    const RECORD: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../docs/research/AUTHORIZATION.md"
+    );
 
     #[test]
     fn our_environments_are_accepted_and_live_ones_refused() {
         assert!(Environment::simulator().is_ours());
         assert!(Environment::arena().is_ours());
-        for name in ["GGPoker", "ggpoker", "  GG   Poker ", "247 Free Poker", "", "simulator"] {
+        for name in [
+            "GGPoker",
+            "ggpoker",
+            "  GG   Poker ",
+            "247 Free Poker",
+            "",
+            "simulator",
+        ] {
             assert!(Environment::live(name).is_err(), "{name:?}");
         }
         assert!(Environment::from_name("live:ggpoker").is_err());
         assert!(Environment::from_name("sim").is_err());
-        assert_eq!(Environment::from_name("simulator"), Ok(Environment::simulator()));
+        assert_eq!(
+            Environment::from_name("simulator"),
+            Ok(Environment::simulator())
+        );
         assert_eq!(Environment::from_name("arena"), Ok(Environment::arena()));
         assert_eq!(normalize("  GG   Poker "), "gg poker");
     }
@@ -226,7 +242,14 @@ mod tests {
     fn ids_stay_in_their_namespace() {
         let sim = Environment::simulator();
         assert!(sim.check_id("sim:station0").is_ok());
-        for bad in ["arena:x#1", "station0", "sim:", "sim:  ", "SIM:station0", "live:x"] {
+        for bad in [
+            "arena:x#1",
+            "station0",
+            "sim:",
+            "sim:  ",
+            "SIM:station0",
+            "live:x",
+        ] {
             assert!(sim.check_id(bad).is_err(), "{bad}");
         }
         let arena = Environment::arena();
@@ -250,14 +273,23 @@ mod tests {
     fn the_constant_is_the_authorization_records_table() {
         let text = std::fs::read_to_string(RECORD).expect("AUTHORIZATION.md is readable");
         let listed = authorized_in_record(&text).expect("the table reads");
-        let mut constant: Vec<String> =
-            AUTHORIZED_LIVE_ENVIRONMENTS.iter().map(|s| normalize(s)).collect();
+        let mut constant: Vec<String> = AUTHORIZED_LIVE_ENVIRONMENTS
+            .iter()
+            .map(|s| normalize(s))
+            .collect();
         let mut listed = listed;
         constant.sort();
         listed.sort();
-        assert_eq!(constant, listed, "the constant and AUTHORIZATION.md's table differ");
+        assert_eq!(
+            constant, listed,
+            "the constant and AUTHORIZATION.md's table differ"
+        );
         for name in AUTHORIZED_LIVE_ENVIRONMENTS {
-            assert_eq!(*name, normalize(name), "the constant holds normalized names");
+            assert_eq!(
+                *name,
+                normalize(name),
+                "the constant holds normalized names"
+            );
         }
     }
 
@@ -274,12 +306,24 @@ mod tests {
         assert_eq!(authorized_in_record(&one), Ok(vec!["gg poker".to_string()]));
         let bad = [
             "nothing here".to_string(),
-            good.replace("### Environments authorized for opponent notes", "### Other"),
-            good.replace("| Environment | Authorization | Date |\n| --- | --- | --- |\n", ""),
+            good.replace(
+                "### Environments authorized for opponent notes",
+                "### Other",
+            ),
+            good.replace(
+                "| Environment | Authorization | Date |\n| --- | --- | --- |\n",
+                "",
+            ),
             good.replace("| Environment | Authorization | Date |", "| Name | Date |"),
             good.replace("| --- | --- | --- |\n", ""),
-            good.replace("| --- | --- | --- |\n", "| --- | --- | --- |\n| GGPoker | | |\n"),
-            good.replace("| --- | --- | --- |\n", "| --- | --- | --- |\n| GGPoker |\n"),
+            good.replace(
+                "| --- | --- | --- |\n",
+                "| --- | --- | --- |\n| GGPoker | | |\n",
+            ),
+            good.replace(
+                "| --- | --- | --- |\n",
+                "| --- | --- | --- |\n| GGPoker |\n",
+            ),
         ];
         for text in &bad {
             assert!(authorized_in_record(text).is_err(), "{text:?}");
