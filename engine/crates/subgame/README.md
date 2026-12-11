@@ -131,6 +131,30 @@ the river, 63 to 173 on the turn), well inside both targets (judged: river 0.191
 settles as the plan hoped. A raked iteration costs the same; a check costs four walks instead
 of two (both values are walked).
 
+## Restriction (L3)
+
+`Game::restrict(node, p, fixed)` holds the player to act at a decision node to `fixed`
+(`[combo][action]` rows, each a distribution) with probability `p`: Johanson and Bowling's
+data-biased response (2009), the opponent model's place in L3's search
+(`docs/research/runs/l3/DESIGN.md`, 5.3). The node plays `p · fixed + (1 - p) · free`, where
+the solver learns `free`: the reach passed down and the value passed up are the mixture's,
+the node's regrets are each action's value less the free part's (not the mixture's, which
+would shift every action's regret alike), and the average is the free part's, weighted by
+the reach under the mixture. That is the game in which a chance node before the node sends
+play to a copy where the player follows `fixed` or to one where it plays freely, without
+the copies (`toygames/tests/restricted.rs` checks it on Leduc against that construction
+built as nodes).
+
+A restriction is not part of the game, unlike a frozen node (a node is one or the other,
+not both): `exploitability`, `best_response_value` and the other passes treat a restricted
+node as free, as an opponent would. Only `restricted_best_response_value` and
+`restricted_exploitability_share` keep to it (at the player's restricted node, `p` times the
+fixed rows' value plus `1 - p` times the best action's), and in a game with restrictions the
+solver's stop, its `exploitability` and the trace are that restricted measure, its distance
+from the restricted game's equilibrium. At `p` = 0 a node is left unrestricted and every
+solve is the old one to the bit. A warm start leaves a restricted node's free part to start
+from nothing.
+
 ## Tests
 
 ```bash
@@ -177,6 +201,7 @@ python engine/crates/subgame/tests/fixtures/make_phase2_values.py
 | `tests/rake.rs` | The rake: both players' values against a deal-by-deal enumeration with the rake taken by hand (r05, r17, and t05 in a release build; uniform and solved strategies); NashConv is the sum of both players' best-response gains, and the solver's own number is the checker's; a raked RESULT records the rake and NashConv and leaves out the value bounds, in the header's order; the K1 check above on the 40 spots (the turn in a release build); and without a rake three solves (river to the target, river handing back the last iteration, turn on 2 threads) give the same strategies, numbers and RESULT text as before, to the bit. |
 | `tests/search_hooks.rs` | The search's hooks: a tree rebuilt from its parts solves the same, a frozen node keeps its strategy and the best response follows it, and each combo's value at the root (`exploit::root_values`, the Phase 9 data job's labels) adds up, weighted, to the strategy's value per deal and over both players to the pot, the same with the river cards on the rayon pool. |
 | `tests/best_response.rs` | The best-response values of hands left out of a solve (`exploit::best_response_root_values_for`, the Phase 9 data job's labels for them), on a small river spot and a small turn spot, for each player: each equals the hand's best response worked out by brute force over its pure strategies against the other player's solved strategy (payoffs from the rules), the same on the rayon pool; with the hands in the solve at weight 0, the same label, and at least the hand's value under the solve's own strategy; a frozen decision of the player is refused. |
+| `cfr::restriction` (unit) | The restriction on a small river spot and a small turn spot: at p = 0 the old solve to the bit (the turn on 1 and 3 threads); without restrictions the restricted measures are the plain ones to the bit; with IP restricted at 0.5 the solve reaches the target in the restricted measure (the turn on 3 threads), IP's rows hold p times the model's at least, and an unrestricted IP would take more; at p = 1 OOP's strategy is a best response to the model within the target (against the model frozen into the game), and its restricted measure is half OOP's shortfall; IP's free best response takes over 5% of the pot more than following the model; from p = 0 to 1 OOP's value against the model and what a free IP takes both rise (within four times the target, each step); frozen and restricted nodes in one game; a warm start into a restricted game; bad restrictions refused. |
 | Unit tests (34) | Card removal against a pair-by-pair sum on every terminal (raked too, where each pair's payoffs add up to the pot less the rake, and the same bits with no rake), the tree's size rules, spot checks, Python's rounding and JSON, sha256, gzip, the expected checks, the rake's amount against integer arithmetic and its parsing. |
 
 Also checked by hand, with the Python tools: `python -m tools.answer_keys validate` accepts

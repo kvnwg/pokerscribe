@@ -53,7 +53,7 @@ pub use cfr::{
     solve, solve_as, solve_warm, Method, Play, Precision, Solution, SolveConfig, Solver,
 };
 pub use exploit::{exploitability, Exploitability, Policy, Strategy};
-pub use game::Game;
+pub use game::{Game, Restriction};
 pub use rake::Rake;
 pub use result::{NodeRecord, ResultFile};
 pub use spot::{Spot, SpotError, Street, IP, OOP, PLAYER_NAMES};

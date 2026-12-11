@@ -23,7 +23,9 @@ use std::time::Instant;
 
 use rayon::prelude::*;
 
-use crate::exploit::{exploitability_share, strategy_values, Policy, Strategy};
+use crate::exploit::{
+    exploitability_share, restricted_exploitability_share, strategy_values, Policy, Strategy,
+};
 use crate::game::Game;
 use crate::tree::{NodeId, NodeKind};
 use crate::warm::{WarmRegrets, WarmStart};
@@ -245,9 +247,11 @@ impl<F: Store> NodeData<F> {
     }
 }
 
-/// Work space for one level of the walk. `sigma` and `action_values` are `[action][combo]`.
+/// Work space for one level of the walk. `sigma`, `free` and `action_values` are
+/// `[action][combo]`. `free` holds the free part of a restricted node's strategy.
 struct Level {
     sigma: Vec<f64>,
+    free: Vec<f64>,
     reach: Vec<f64>,
     action_values: Vec<f64>,
     values: Vec<f64>,
@@ -266,6 +270,11 @@ fn levels(game: &Game, depth: usize) -> Vec<Level> {
     (0..depth)
         .map(|_| Level {
             sigma: vec![0.0; n * k],
+            free: if game.has_restriction() {
+                vec![0.0; n * k]
+            } else {
+                Vec::new()
+            },
             reach: vec![0.0; n],
             action_values: vec![0.0; n * k],
             values: vec![0.0; n],
@@ -401,6 +410,7 @@ impl Update<'_> {
                 let (level, deeper) = scratch.split_first_mut().expect("a level per depth");
                 let Level {
                     sigma,
+                    free,
                     reach,
                     action_values,
                     values,
@@ -414,6 +424,21 @@ impl Update<'_> {
                     Some(fixed) => to_action_major(fixed, k, sigma),
                     None => me.current(k, sigma, totals),
                 }
+                // A restricted node plays p · fixed + (1 - p) · free, the free part regret
+                // matching's (L3's data-biased response): `sigma` becomes the mixture, the
+                // part the solver learns stays in `free`.
+                let free: Option<&[f64]> = match game.restricted_at(id) {
+                    Some((p, fixed)) => {
+                        let free = &mut free[..m * k];
+                        free.copy_from_slice(sigma);
+                        to_action_major(fixed, k, sigma);
+                        for (s, &f) in sigma.iter_mut().zip(free.iter()) {
+                            *s = p * *s + (1.0 - p) * f;
+                        }
+                        Some(&*free)
+                    }
+                    None => None,
+                };
                 // where a child's subtree sits in `below`
                 let slice = |child: NodeId| {
                     let start = child - id - 1;
@@ -459,6 +484,26 @@ impl Update<'_> {
                             *v += p * x;
                         }
                     }
+                    // At a restricted node the regrets are the free part's: each action's
+                    // value less the free strategy's (not the mixture's, which would shift
+                    // every action's regret alike, and regret matching isn't invariant to
+                    // that), and the average is the free part's. The value passed up stays
+                    // the mixture's, in `out`.
+                    let (played, baseline): (&[f64], &[f64]) = match free {
+                        Some(free) => {
+                            let v_free = &mut values[..n];
+                            v_free.fill(0.0);
+                            for a in 0..k {
+                                let f = &free[a * n..(a + 1) * n];
+                                let q = &action_values[a * n..(a + 1) * n];
+                                for ((v, &p), &x) in v_free.iter_mut().zip(f).zip(q) {
+                                    *v += p * x;
+                                }
+                            }
+                            (free, &*v_free)
+                        }
+                        None => (&*sigma, &*out),
+                    };
                     // The weight of each combo's strategy in the average.
                     for (w, &o) in reach.iter_mut().zip(own_reach) {
                         *w = self.weight * o;
@@ -471,7 +516,7 @@ impl Update<'_> {
                     let predictive = !prediction.is_empty();
                     for a in 0..k {
                         let range = a * n..(a + 1) * n;
-                        let s = &sigma[range.clone()];
+                        let s = &played[range.clone()];
                         let q = &action_values[range.clone()];
                         let sums = &mut strategy_sum[range.clone()];
                         let regret = &mut regret[range.clone()];
@@ -479,7 +524,7 @@ impl Update<'_> {
                             .iter_mut()
                             .zip(s)
                             .zip(reach.iter())
-                            .zip(regret.iter_mut().zip(q.iter().zip(out.iter())))
+                            .zip(regret.iter_mut().zip(q.iter().zip(baseline.iter())))
                         {
                             *sum = F::put(sum.get() + w * p);
                             let old = r.get();
@@ -497,7 +542,9 @@ impl Update<'_> {
                             }
                         }
                         if predictive {
-                            for ((m, &x), &v) in prediction[range].iter_mut().zip(q).zip(out.iter()) {
+                            for ((m, &x), &v) in
+                                prediction[range].iter_mut().zip(q).zip(baseline.iter())
+                            {
                                 *m = F::put(x - v);
                             }
                         }
@@ -812,10 +859,13 @@ impl<'a, F: Store> Solver<'a, F> {
         let nodes = &game.tree.nodes;
         // The nodes σ covers (and the solver updates): their regrets are set to σ, so that
         // regret matching plays σ while its values are worked out.
+        // A restricted node is never covered: its free part starts from nothing (a warm
+        // strategy is a whole strategy, not the free part of a mixture).
         let covered: Vec<bool> = (0..nodes.len())
             .map(|id| {
                 nodes[id].player().is_some()
                     && game.frozen_at(id).is_none()
+                    && game.restricted_at(id).is_none()
                     && warm.probs.get(id).is_some_and(|p| !p.is_empty())
             })
             .collect();
@@ -966,7 +1016,8 @@ impl<'a, F: Store> Solver<'a, F> {
     }
 
     /// The current strategy at every decision node: the last iteration's regrets, matched
-    /// (frozen nodes keep their fixed strategy).
+    /// (frozen nodes keep their fixed strategy; a restricted node gives the mixture,
+    /// `p · fixed + (1 - p) · free`).
     pub fn current(&self) -> Strategy {
         let probs = self
             .game
@@ -985,6 +1036,9 @@ impl<'a, F: Store> Solver<'a, F> {
                             let mut totals = vec![0.0; out.len() / k];
                             self.data[id].current(k, &mut cols, &mut totals);
                             to_combo_major(&cols, k, &mut out);
+                            if let Some((p, fixed)) = self.game.restricted_at(id) {
+                                mix(p, fixed, &mut out);
+                            }
                         }
                     }
                     out
@@ -996,9 +1050,11 @@ impl<'a, F: Store> Solver<'a, F> {
     }
 
     /// Exploitability of the average strategy, as a share of the pot (with a rake, half its
-    /// NashConv: `exploit.rs`).
+    /// NashConv: `exploit.rs`). In a game with restricted nodes, the restricted measure: how
+    /// far the solve is from the restricted game's equilibrium, the player at a restricted
+    /// node best-responding only with its free part ([`restricted_exploitability_share`]).
     pub fn exploitability(&self) -> f64 {
-        exploitability_share(self.game, self, self.parallel)
+        convergence_share(self.game, self, self.parallel)
     }
 
     /// What (OOP, IP) win, in chips per hand, when both play the average strategy.
@@ -1007,13 +1063,43 @@ impl<'a, F: Store> Solver<'a, F> {
     }
 }
 
-/// The running average strategy, read straight from the solver's sums.
+/// `p · fixed + (1 - p) · row`, in place, for `[combo][action]` rows.
+fn mix(p: f64, fixed: &[f64], rows: &mut [f64]) {
+    for (y, &f) in rows.iter_mut().zip(fixed) {
+        *y = p * f + (1.0 - p) * *y;
+    }
+}
+
+/// The solver's convergence measure: [`exploitability_share`], or in a game with restricted
+/// nodes [`restricted_exploitability_share`].
+fn convergence_share<P: Policy + ?Sized>(game: &Game, policy: &P, parallel: bool) -> f64 {
+    if game.has_restriction() {
+        restricted_exploitability_share(game, policy, parallel)
+    } else {
+        exploitability_share(game, policy, parallel)
+    }
+}
+
+/// The running average strategy, read straight from the solver's sums. At a restricted node
+/// the free part's average, mixed with the fixed rows: the strategy the player follows in
+/// the restricted game.
 impl<F: Store> Policy for Solver<'_, F> {
     fn probs(&self, node: NodeId, out: &mut [f64]) {
         if let Some(fixed) = self.game.frozen_at(node) {
             out.copy_from_slice(fixed);
             return;
         }
+        self.free_average(node, out);
+        if let Some((p, fixed)) = self.game.restricted_at(node) {
+            mix(p, fixed, out);
+        }
+    }
+}
+
+impl<F: Store> Solver<'_, F> {
+    /// The average of the strategy the solver learns at `node` (at a restricted node, the
+    /// free part's), `[combo][action]`.
+    fn free_average(&self, node: NodeId, out: &mut [f64]) {
         let data = &self.data[node];
         let k = self.game.tree.nodes[node].actions().len();
         let n = data.regret.len() / k;
@@ -1087,7 +1173,9 @@ pub struct Solution {
     pub elapsed_ms: f64,
     /// Exploitability of `strategy`, as a share of the pot. With a rake, half its NashConv
     /// ([`Solution::nash_conv`]): the same measure, as a zero-sum game's NashConv is twice
-    /// its exploitability.
+    /// its exploitability. In a game with restricted nodes, the restricted measure (the
+    /// distance from the restricted game's equilibrium, `exploit.rs`); what an unrestricted
+    /// opponent could take is [`crate::exploit::exploitability`] of `strategy`.
     pub exploitability: f64,
     /// (iteration, exploitability in percent of the pot) at every check.
     pub trace: Vec<(u32, f64)>,
@@ -1219,7 +1307,7 @@ fn solve_stored<F: Store>(
     }
     if play == Play::Final {
         let strategy = solver.current();
-        let exploitability = exploitability_share(game, &strategy, parallel);
+        let exploitability = convergence_share(game, &strategy, parallel);
         trace.push((ran(&solver), 100.0 * exploitability));
         let values = strategy_values(game, &strategy, parallel);
         return Solution {
@@ -1477,5 +1565,305 @@ mod tests {
         assert!(cold > 0);
         let hot = solve_warm(&game, &config(0.002), Play::Average, Some(&warm));
         assert!(hot.converged);
+    }
+}
+
+/// L3's restriction (`docs/research/runs/l3/DESIGN.md`, 5.3 and the tests table) on the river
+/// and the turn. The algorithm itself is checked on Leduc against the explicit chance-node
+/// construction (`toygames/tests/restricted.rs`).
+#[cfg(test)]
+mod restriction {
+    use super::*;
+    use crate::exploit::{
+        best_response_value, exploitability_share, restricted_best_response_value, strategy_value,
+    };
+    use crate::game::tests::wide_spot;
+    use crate::spot::{IP, OOP};
+
+    fn config(target: f64) -> SolveConfig {
+        SolveConfig {
+            target_exploitability: target,
+            max_iterations: Some(3_000),
+            ..SolveConfig::default()
+        }
+    }
+
+    /// A model's uneven `[combo][action]` rows at `node`, some entries 0.
+    fn model_rows(game: &Game, node: NodeId) -> Vec<f64> {
+        let n = &game.tree.nodes[node];
+        let k = n.actions().len();
+        let m = game.n(n.player().unwrap());
+        let mut rows = vec![0.0; m * k];
+        for (h, row) in rows.chunks_exact_mut(k).enumerate() {
+            let mut z = (node as u64) << 32 ^ h as u64;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            for (a, x) in row.iter_mut().enumerate() {
+                *x = ((z >> (4 * a)) & 7) as f64;
+            }
+            let total: f64 = row.iter().sum();
+            if total > 0.0 {
+                row.iter_mut().for_each(|x| *x /= total);
+            } else {
+                row.fill(1.0 / k as f64);
+            }
+        }
+        rows
+    }
+
+    /// `player`'s decision nodes.
+    fn nodes_of(game: &Game, player: usize) -> Vec<NodeId> {
+        (0..game.tree.nodes.len())
+            .filter(|&id| game.tree.nodes[id].player() == Some(player))
+            .collect()
+    }
+
+    /// The game with every one of `player`'s nodes restricted to the model at `p`.
+    fn restricted(street: &str, player: usize, p: f64) -> Game {
+        let mut game = Game::new(wide_spot(street)).unwrap();
+        for id in nodes_of(&game, player) {
+            let rows = model_rows(&game, id);
+            game.restrict(id, p, rows);
+        }
+        game
+    }
+
+    /// The game with every one of `player`'s nodes frozen to the model: the model as part
+    /// of the game, to value a strategy against it.
+    fn against_model(street: &str, player: usize) -> Game {
+        let mut game = Game::new(wide_spot(street)).unwrap();
+        for id in nodes_of(&game, player) {
+            let rows = model_rows(&game, id);
+            game.freeze(id, rows);
+        }
+        game
+    }
+
+    /// p = 0 leaves a node unrestricted, and the solve is the old one to the last bit, on
+    /// the river and on the turn (its river cards in parallel too).
+    #[test]
+    fn a_restriction_at_p_zero_is_the_old_solve_bit_for_bit() {
+        for (street, threads) in [("river", 1), ("turn", 1), ("turn", 3)] {
+            let plain = Game::new(wide_spot(street)).unwrap();
+            let zero = restricted(street, IP, 0.0);
+            assert!(!zero.has_restriction());
+            let c = SolveConfig {
+                threads,
+                ..config(0.01)
+            };
+            let a = solve(&plain, &c);
+            let b = solve(&zero, &c);
+            assert_eq!(a.iterations, b.iterations, "{street}");
+            assert_eq!(a.strategy, b.strategy, "{street}");
+            assert_eq!(a.trace, b.trace, "{street}");
+            assert_eq!(a.values, b.values, "{street}");
+        }
+    }
+
+    /// Without restrictions the restricted measures are the plain ones.
+    #[test]
+    fn the_restricted_measures_without_restrictions_are_the_plain_ones() {
+        let game = Game::new(wide_spot("river")).unwrap();
+        let s = solve(&game, &config(0.02));
+        assert_eq!(
+            restricted_exploitability_share(&game, &s.strategy, false),
+            exploitability_share(&game, &s.strategy, false)
+        );
+        for player in [OOP, IP] {
+            assert_eq!(
+                restricted_best_response_value(&game, &s.strategy, player, false),
+                best_response_value(&game, &s.strategy, player, false)
+            );
+        }
+    }
+
+    /// A restricted solve converges in the restricted game: the restricted measure reaches
+    /// the target, on the river and the turn, the restricted player's strategy is the
+    /// mixture, and an unrestricted opponent would take more.
+    #[test]
+    fn a_restricted_solve_converges_in_the_restricted_game() {
+        for (street, threads) in [("river", 1), ("turn", 3)] {
+            let game = restricted(street, IP, 0.5);
+            let target = 0.003;
+            let s = solve(
+                &game,
+                &SolveConfig {
+                    threads,
+                    ..config(target)
+                },
+            );
+            assert!(
+                s.converged,
+                "{street}: {} after {}",
+                s.exploitability, s.iterations
+            );
+            assert!(s.exploitability <= target);
+            assert_eq!(
+                s.exploitability,
+                restricted_exploitability_share(&game, &s.strategy, threads > 1)
+            );
+            // IP's rows are half the model's at least.
+            for id in nodes_of(&game, IP) {
+                let (p, fixed) = game.restricted_at(id).unwrap();
+                assert!(s.strategy.probs[id]
+                    .iter()
+                    .zip(fixed)
+                    .all(|(&x, &f)| x >= p * f - 1e-12));
+            }
+            let honest = exploitability_share(&game, &s.strategy, threads > 1);
+            assert!(
+                honest > s.exploitability + 0.01,
+                "{street}: honest {honest}"
+            );
+        }
+    }
+
+    /// At p = 1 on all of IP's nodes, OOP's solve is a best response to the model: its value
+    /// against the model is within the target of a direct best response's.
+    #[test]
+    fn at_p_one_our_strategy_is_a_best_response_to_the_model() {
+        for street in ["river", "turn"] {
+            let game = restricted(street, IP, 1.0);
+            let target = 0.001;
+            let s = solve(&game, &config(target));
+            assert!(s.converged, "{street}");
+            // IP's rows are the model's exactly.
+            for id in nodes_of(&game, IP) {
+                assert_eq!(s.strategy.probs[id], model_rows(&game, id));
+            }
+            let model = against_model(street, IP);
+            let ours = strategy_value(&model, &s.strategy, OOP, false);
+            let best = best_response_value(&model, &s.strategy, OOP, false);
+            let pot = game.spot.pot;
+            assert!(best >= ours - 1e-9);
+            // the restricted measure is half OOP's shortfall from a best response
+            assert!(
+                best - ours <= 2.0 * target * pot + 1e-9,
+                "{street}: {ours} against {best}"
+            );
+            assert!(
+                ((best - ours) / 2.0 / pot - s.exploitability).abs() < 1e-9,
+                "{street}: {} and {}",
+                (best - ours) / 2.0 / pot,
+                s.exploitability
+            );
+        }
+    }
+
+    /// The best-response passes treat a restricted node as free: with p = 1 on the river,
+    /// IP's best response to OOP's solve takes strictly more than following the model,
+    /// while the restricted best response is following it.
+    #[test]
+    fn an_honest_best_response_ignores_the_restriction() {
+        let game = restricted("river", IP, 1.0);
+        let s = solve(&game, &config(0.002));
+        let follows = strategy_value(&game, &s.strategy, IP, false);
+        let held = restricted_best_response_value(&game, &s.strategy, IP, false);
+        assert!((held - follows).abs() < 1e-9, "{held} and {follows}");
+        let free = best_response_value(&game, &s.strategy, IP, false);
+        assert!(
+            free > follows + 0.05 * game.spot.pot,
+            "IP free {free}, following the model {follows}"
+        );
+    }
+
+    /// As p rises, OOP's value against the model rises and so does what an unrestricted IP
+    /// takes from OOP (each to within the solves' accuracy).
+    #[test]
+    fn our_value_against_the_model_and_our_exploitability_rise_with_p() {
+        let target = 0.0005;
+        let model = against_model("river", IP);
+        let plain = Game::new(wide_spot("river")).unwrap();
+        let pot = plain.spot.pot;
+        let mut last: Option<(f64, f64)> = None;
+        let slack = 4.0 * target * pot;
+        let mut first = None;
+        for p in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            let game = restricted("river", IP, p);
+            let s = solve(&game, &config(target));
+            assert!(s.converged, "p {p}");
+            let value = strategy_value(&model, &s.strategy, OOP, false);
+            let taken = best_response_value(&plain, &s.strategy, IP, false);
+            if let Some((v, t)) = last {
+                assert!(value >= v - slack, "p {p}: value {value} after {v}");
+                assert!(taken >= t - slack, "p {p}: IP takes {taken} after {t}");
+            }
+            first.get_or_insert((value, taken));
+            last = Some((value, taken));
+        }
+        let ((v0, t0), (v1, t1)) = (first.unwrap(), last.unwrap());
+        assert!(v1 > v0 + 0.02 * pot, "value {v0} to {v1}");
+        assert!(t1 > t0 + 0.02 * pot, "taken {t0} to {t1}");
+    }
+
+    /// Restricted and frozen nodes in one game: OOP's first decision frozen, IP's restricted.
+    /// The solve converges and keeps the frozen rows; a node can't be both.
+    #[test]
+    fn restricted_and_frozen_nodes_together() {
+        let mut game = restricted("river", IP, 0.6);
+        let root = model_rows(&game, 0);
+        game.freeze(0, root.clone());
+        let s = solve(&game, &config(0.003));
+        assert!(s.converged);
+        assert_eq!(s.strategy.probs[0], root);
+        let id = nodes_of(&game, IP)[0];
+        let rows = model_rows(&game, id);
+        let both = std::panic::catch_unwind(move || {
+            let mut g = game;
+            g.freeze(id, rows);
+        });
+        assert!(both.is_err(), "a restricted node was frozen");
+        let mut game = Game::new(wide_spot("river")).unwrap();
+        game.freeze(0, root.clone());
+        let both = std::panic::catch_unwind(move || {
+            let mut g = game;
+            g.restrict(0, 0.5, root);
+        });
+        assert!(both.is_err(), "a frozen node was restricted");
+    }
+
+    /// A warm start leaves a restricted node's free part to start from nothing, and the
+    /// solve still converges.
+    #[test]
+    fn a_warm_start_into_a_restricted_game() {
+        let plain = Game::new(wide_spot("river")).unwrap();
+        let before = solve(&plain, &config(0.005));
+        let game = restricted("river", IP, 0.5);
+        let warm = WarmStart::mapped(&plain, &before.strategy, &game, before.iterations);
+        let s = solve_warm(&game, &config(0.003), Play::Average, Some(&warm));
+        assert!(s.converged, "{}", s.exploitability);
+    }
+
+    /// Bad restrictions are refused.
+    #[test]
+    fn bad_restrictions_are_refused() {
+        let game = Game::new(wide_spot("river")).unwrap();
+        let rows = model_rows(&game, 0);
+        let k = game.tree.nodes[0].actions().len();
+        let showdown = game
+            .tree
+            .nodes
+            .iter()
+            .position(|n| n.player().is_none())
+            .unwrap();
+        let mut short = rows.clone();
+        short.pop();
+        let mut uneven = rows.clone();
+        uneven[0] += 0.5;
+        let cases: Vec<(NodeId, f64, Vec<f64>)> = vec![
+            (0, 1.5, rows.clone()),
+            (0, -0.1, rows.clone()),
+            (0, 0.5, short),
+            (0, 0.5, uneven),
+            (showdown, 0.5, vec![1.0 / k as f64; rows.len()]),
+        ];
+        for (node, p, fixed) in cases {
+            let g = game.clone();
+            let refused = std::panic::catch_unwind(move || {
+                let mut g = g;
+                g.restrict(node, p, fixed);
+            });
+            assert!(refused.is_err(), "node {node}, p {p}");
+        }
     }
 }
