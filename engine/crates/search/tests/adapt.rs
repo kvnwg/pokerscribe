@@ -638,6 +638,98 @@ fn queries_are_pure() {
     assert_eq!(x.generation(), generation);
 }
 
+/// Ids by place (an arena or LBR6 host's rotating lineup, DESIGN 9): X at place 2 of a
+/// lineup sits in seat 0 here, so the lineup is rotated by 2 and seat s holds place s + 2.
+/// With the places' ids X plays, learns and charges exactly as with the seats' ids, hand for
+/// hand: the same answers, the same reports, the same book. Its own place must have no id.
+#[test]
+fn ids_by_place_play_and_learn_as_ids_by_seat() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let book = station_book(&bp, 400);
+    let copy = Book::from_bytes(&book.to_bytes().unwrap(), &Environment::simulator(), &sigma_star()).unwrap();
+    let by_seat = x_agent(&bp, &leaf, settings(), copy, L3Config::default(), false);
+    let by_place = Adapt::new(
+        Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), settings()),
+        book,
+        L3Config::default(),
+        false,
+    )
+    .unwrap();
+    let seats = ids();
+    // Place q sits in seat (q + 2) % 4: place q's id is seat (q + 2) % 4's.
+    let places: Vec<Option<String>> = (0..PLAYERS).map(|q| seats[(q + 2) % PLAYERS].clone()).collect();
+    assert_eq!(places[2], None);
+    assert!(by_place.set_places(1, &places).is_err(), "X's own place has an id");
+    assert!(by_place.set_places(7, &places).is_err());
+    by_place.set_places(2, &places).unwrap();
+    let hands = if cfg!(debug_assertions) { 2 } else { 8 };
+    let mut rng = Rng::new(21);
+    let mut compared = 0;
+    for seed in 700..700 + hands {
+        let state = play(seed, &mut rng, |st, rng| {
+            let hole = st.hole_cards(0);
+            let probs = probs_of(&by_seat, st, hole);
+            assert_eq!(probs, probs_of(&by_place, st, hole));
+            compared += 1;
+            let w: Vec<f64> = probs.iter().map(|x| x.1).collect();
+            probs[rng.sample(&w)].0
+        });
+        let a = by_seat.observe_hand(&state, 0).unwrap();
+        let b = by_place.observe_hand(&state, 0).unwrap();
+        assert_eq!(a, b);
+        assert_eq!(by_seat.book_bytes().unwrap(), by_place.book_bytes().unwrap());
+    }
+    let (a, b) = (by_seat.take_counts(), by_place.take_counts());
+    println!("{compared} decisions compared; {a:?}");
+    assert_eq!(a, b);
+    assert!(a.x_decisions > 0, "{a:?}");
+}
+
+#[test]
+fn x_learns_only_what_its_seat_saw() {
+    // The simulator hands X the finished hand with every seat's real cards
+    // (`adapt_host::observe_seen`): the cards nobody showed never reach the book. The same
+    // hand with the hidden seats' cards made up teaches the same, to the byte, and so does
+    // the full hand given straight to `observe_hand` (X's own reading never looks at them).
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let book = station_book(&bp, 300);
+    let copy = |b: &Book| Book::from_bytes(&b.to_bytes().unwrap(), &Environment::simulator(), &sigma_star()).unwrap();
+    let real = x_agent(&bp, &leaf, settings(), copy(&book), L3Config::default(), false);
+    let made_up = x_agent(&bp, &leaf, settings(), copy(&book), L3Config::default(), false);
+    let direct = x_agent(&bp, &leaf, settings(), book, L3Config::default(), false);
+    let hands = if cfg!(debug_assertions) { 2 } else { 8 };
+    let mut rng = Rng::new(31);
+    let (mut hidden, mut shown) = (0, 0);
+    for seed in 900..900 + hands {
+        let state = play(seed, &mut rng, |st, rng| sample(&real, st, rng));
+        let showdown = state.active_mask().count_ones() >= 2;
+        let known: Vec<Option<[Card; 2]>> = (0..PLAYERS)
+            .map(|s| (s == 0 || (showdown && !state.is_folded(s))).then(|| state.hole_cards(s)))
+            .collect();
+        hidden += known.iter().filter(|k| k.is_none()).count();
+        shown += (1..PLAYERS).filter(|&s| known[s].is_some()).count();
+        let config = Config::new(&[STACK; PLAYERS], 50, 100, 0, 2).unwrap();
+        let seen = search::real::rebuild_seen(&config, state.history(), state.board(), &known);
+        assert_ne!(
+            (0..PLAYERS).map(|s| seen.hole_cards(s)).collect::<Vec<_>>(),
+            (0..PLAYERS).map(|s| state.hole_cards(s)).collect::<Vec<_>>(),
+            "the hidden seats' cards differ"
+        );
+        let a = search::adapt_host::observe_seen(&real, &state, 0).unwrap();
+        let b = search::adapt_host::observe_seen(&made_up, &seen, 0).unwrap();
+        let c = direct.observe_hand(&state, 0).unwrap();
+        assert_eq!(a, b);
+        assert_eq!(a, c);
+        assert_eq!(real.book_bytes().unwrap(), made_up.book_bytes().unwrap());
+        assert_eq!(real.book_bytes().unwrap(), direct.book_bytes().unwrap());
+    }
+    assert!(hidden > 0 && shown > 0, "hidden {hidden}, shown {shown}");
+    assert!(search::adapt_host::observe_seen(&real, &hand(1), 0).is_err(), "a hand not finished");
+    assert!(search::adapt_host::observe_seen(&real, &play(5, &mut rng, |st, rng| sample(&real, st, rng)), 9).is_err());
+}
+
 #[test]
 fn a_new_stream_is_a_fresh_object_and_the_generation_only_grows() {
     let bp = blueprint();

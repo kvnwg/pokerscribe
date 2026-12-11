@@ -25,8 +25,11 @@
 //!   decisions frozen to the mixture's rows in both solves.
 //!
 //! Decisions are pure (3): they read a [`View`] of the book (each seat's model snapshot and
-//! budget) made when the book or the seats' ids last changed, under a process-wide generation
-//! that keys every cache. The hand's charges `λ max(D, 0)` and the gifts (5.4, from the
+//! budget) made when the book or the players' ids last changed, under a process-wide
+//! generation that keys every cache. The ids are by seat ([`Adapt::set_ids`], a host that
+//! plays one hand at a time and knows who sits where) or by place ([`Adapt::set_places`], an
+//! arena or LBR6 host whose lineup rotates: each query finds the rotation from X's own seat,
+//! so hands at different rotations can be asked at once from several threads). The hand's charges `λ max(D, 0)` and the gifts (5.4, from the
 //! reference solves' gift tables) are worked out from the finished hand and committed in
 //! [`Adapt::observe_hand`], with the model's update ([`Observer6`]).
 //!
@@ -246,10 +249,75 @@ struct SeatView {
     shadow_budget_bb: f64,
 }
 
-/// The book as decisions read it: by seat, as of the last observed hand.
+/// The book as decisions read it, as of the last observed hand: each player's profile by
+/// seat, or by place with X at `place`.
 struct View {
     generation: u64,
-    seats: Vec<Option<SeatView>>,
+    profiles: Vec<Option<SeatView>>,
+    place: Option<usize>,
+}
+
+impl View {
+    /// The profile of the player in seat `s` of a hand X plays from seat `me`.
+    fn seat(&self, s: usize, me: usize) -> Option<&SeatView> {
+        match self.place {
+            None => self.profiles.get(s)?.as_ref(),
+            Some(place) => {
+                let n = self.profiles.len();
+                if s >= n || me >= n {
+                    return None;
+                }
+                // X's place sits in seat `me`: the lineup is rotated by `me - place`.
+                let rotation = (me + n - place) % n;
+                self.profiles[(s + n - rotation) % n].as_ref()
+            }
+        }
+    }
+}
+
+/// Who the players are: by seat for the hands to come, or by place of a rotating lineup
+/// with X at `place` (its own entry `None`).
+#[derive(Clone, Debug, Default, PartialEq)]
+enum Ids {
+    #[default]
+    None,
+    BySeat(Vec<Option<String>>),
+    ByPlace {
+        place: usize,
+        ids: Vec<Option<String>>,
+    },
+}
+
+impl Ids {
+    /// The ids in this order (by seat or by place).
+    fn list(&self) -> &[Option<String>] {
+        match self {
+            Ids::None => &[],
+            Ids::BySeat(ids) | Ids::ByPlace { ids, .. } => ids,
+        }
+    }
+
+    fn place(&self) -> Option<usize> {
+        match self {
+            Ids::ByPlace { place, .. } => Some(*place),
+            _ => None,
+        }
+    }
+
+    /// The ids by seat of a hand of `n` X plays from seat `me`.
+    fn by_seat(&self, me: usize, n: usize) -> Vec<Option<String>> {
+        match self {
+            Ids::None => Vec::new(),
+            Ids::BySeat(ids) => ids.clone(),
+            Ids::ByPlace { place, ids } => {
+                if ids.len() != n || me >= n {
+                    return Vec::new();
+                }
+                let rotation = (me + n - place) % n;
+                (0..n).map(|s| ids[(s + n - rotation) % n].clone()).collect()
+            }
+        }
+    }
 }
 
 /// One commit of a round (5.4): the reference solve, X's solve where it ran, and λ.
@@ -371,8 +439,8 @@ pub struct Adapt<B: Bucketer + Sync + Send = Arc<Buckets>> {
     frozen: bool,
     env: Environment,
     book: RwLock<Book>,
-    /// The id of each seat's player for the hand being played ([`Adapt::set_ids`]).
-    ids: RwLock<Vec<Option<String>>>,
+    /// Who the players are ([`Adapt::set_ids`], [`Adapt::set_places`]).
+    ids: RwLock<Ids>,
     /// A seat id read as another book id (`alias=`, frozen books only).
     aliases: HashMap<String, String>,
     view: RwLock<Arc<View>>,
@@ -610,11 +678,12 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             frozen,
             env,
             book: RwLock::new(book),
-            ids: RwLock::new(Vec::new()),
+            ids: RwLock::new(Ids::None),
             aliases: HashMap::new(),
             view: RwLock::new(Arc::new(View {
                 generation: next_generation(),
-                seats: Vec::new(),
+                profiles: Vec::new(),
+                place: None,
             })),
             caches: Mutex::new(Caches::new()),
             counts: Mutex::new(AdaptCounts::default()),
@@ -652,14 +721,34 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     }
 
     /// The ids of the seats' players for the hands to come (`None`: a seat without one, never
-    /// modelled). A change makes a new view.
+    /// modelled), for a host that plays one hand at a time. A change makes a new view.
     pub fn set_ids(&self, ids: &[Option<String>]) {
+        self.set(Ids::BySeat(ids.to_vec()));
+    }
+
+    /// The ids of a rotating lineup's players by place, X at `place` (its own entry must be
+    /// `None`): each query finds the rotation from X's seat (the module notes). Set once
+    /// before play; a change makes a new view.
+    pub fn set_places(&self, place: usize, ids: &[Option<String>]) -> Result<(), String> {
+        match ids.get(place) {
+            Some(None) => {}
+            Some(Some(id)) => return Err(format!("X's own place {place} has the id {id:?}")),
+            None => return Err(format!("place {place} of a lineup of {}", ids.len())),
+        }
+        self.set(Ids::ByPlace {
+            place,
+            ids: ids.to_vec(),
+        });
+        Ok(())
+    }
+
+    fn set(&self, ids: Ids) {
         {
             let mut cur = self.ids.write().unwrap();
-            if cur.as_slice() == ids {
+            if *cur == ids {
                 return;
             }
-            *cur = ids.to_vec();
+            *cur = ids;
         }
         self.refresh();
     }
@@ -667,9 +756,10 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     /// A new view of the book (a new generation), X's caches cleared.
     fn refresh(&self) {
         let ids = self.ids.read().unwrap().clone();
-        let seats = {
+        let profiles = {
             let book = self.book.read().unwrap();
-            ids.iter()
+            ids.list()
+                .iter()
                 .map(|id| {
                     let id = id.as_ref()?;
                     let id = self.aliases.get(id).unwrap_or(id);
@@ -686,7 +776,8 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         *self.caches.lock().unwrap() = Caches::new();
         *self.view.write().unwrap() = Arc::new(View {
             generation: next_generation(),
-            seats,
+            profiles,
+            place: ids.place(),
         });
     }
 
@@ -708,6 +799,14 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     pub fn ledger(&self, id: &str) -> Option<Ledger> {
         let book = self.book.read().unwrap();
         book.player(id).map(|p| book.ledger(p).clone())
+    }
+
+    /// Every player in the book with its ledger, in the book's order.
+    pub fn ledgers(&self) -> Vec<(String, Ledger)> {
+        let book = self.book.read().unwrap();
+        (0..book.players())
+            .map(|p| (book.id(p).to_string(), book.ledger(p).clone()))
+            .collect()
     }
 
     /// The book's bytes (6).
@@ -758,7 +857,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
                 )
             }
         };
-        *self.ids.write().unwrap() = Vec::new();
+        *self.ids.write().unwrap() = Ids::None;
         *self.counts.lock().unwrap() = AdaptCounts::default();
         self.replace_book(book)
     }
@@ -775,7 +874,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         let state = rebuild(&config(public), &history[..start], public.board());
         let seats = pot_seats(&state);
         let j = if seats[0] == me { seats[1] } else { seats[0] };
-        view.seats.get(j)?.as_ref().map(|_| j)
+        view.seat(j, me).map(|_| j)
     }
 
     /// X's ranges at the start of the round of `street` for the agent in seat `me` (5.2): S's
@@ -836,7 +935,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
                 };
                 belief.update(&before, m.action, reader);
             } else {
-                if let Some(sv) = view.seats.get(seat).and_then(Option::as_ref) {
+                if let Some(sv) = view.seat(seat, me) {
                     let reader = self.model_reader(&mut observer, sv, &state, &before, m.action, belief.seat(seat));
                     model.update(&before, m.action, &reader);
                 }
@@ -848,7 +947,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         belief.remove_cards(board);
         model.remove_cards(board);
         for s in 0..n {
-            if s == me || view.seats.get(s).and_then(Option::as_ref).is_none() {
+            if s == me || view.seat(s, me).is_none() {
                 model.seat_mut(s).copy_from_slice(belief.seat(s));
             }
         }
@@ -996,7 +1095,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         let seats = pot_seats(&start_state);
         let player = player_of(&start_state, me);
         let jp = 1 - player;
-        let Some(sv) = view.seats.get(seats[jp]).and_then(Option::as_ref) else {
+        let Some(sv) = view.seat(seats[jp], me) else {
             return empty(Outcome::Unsolved);
         };
         let menus = self.s.bp.game().menus();
@@ -1264,7 +1363,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     }
 
     /// Learns the finished hand `state`, X having played seat `me` with the ids of
-    /// [`Adapt::set_ids`] (5.4, 9): the charges and gifts of X's rounds worked out with the
+    /// [`Adapt::set_ids`] or [`Adapt::set_places`] (5.4, 9): the charges and gifts of X's rounds worked out with the
     /// view its decisions read, then each opponent's model updated from what `me` saw, the
     /// ledgers committed, and a new view. Once per hand, after all its plays. A frozen book
     /// learns nothing.
@@ -1272,10 +1371,14 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         if !state.is_terminal() {
             return Err("observe_hand takes a finished hand".into());
         }
-        let ids = self.ids.read().unwrap().clone();
+        let ids = self
+            .ids
+            .read()
+            .unwrap()
+            .by_seat(me, state.num_players());
         if ids.len() != state.num_players() {
             return Err(format!(
-                "{} seats' ids for a hand of {} (set_ids)",
+                "{} seats' ids for a hand of {} (set_ids or set_places)",
                 ids.len(),
                 state.num_players()
             ));
@@ -1364,7 +1467,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             }
             let player = player_of(&start_state, me);
             let j = seats[1 - player];
-            if view.seats.get(j).and_then(Option::as_ref).is_none() {
+            if view.seat(j, me).is_none() {
                 continue;
             }
             let at = rebuild(&cfg, &history[..last], public.board());

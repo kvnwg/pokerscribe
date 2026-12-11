@@ -1097,6 +1097,51 @@ an opponent j with a profile it runs its own round on S's machinery:
 Version 1 refuses S's multiway search, `safety=kappa` and `gifts=support` (not built), and
 `alias=` without a frozen book. Rule 4: a book exists only in our own environments.
 
+**Ids.** X keys its book by the players' ids, given either by seat (`set_ids`, the simulator's
+`sim:<bot>`) or by place (`set_places`): X sits at a place of a rotating lineup, each other
+place has its id, and every query works out the rotation from X's own seat (the seat it acts
+at, or watches the hand from), so a seat maps to its place. A frozen X can then play a
+duplicate match's rotations on any threads; a learning X plays one stream (`--rotation`,
+below), as its book depends on the order of the hands.
+
+**X by name** (`adapt_host.rs`, DESIGN 9). A `search6:` name with `adapt=on` is X on that
+name's S, off by default:
+
+| Option | What it sets | Default |
+| --- | --- | --- |
+| `adapt=on` or `off` | X, or S (`off` is the plain name) | `off` |
+| `book=FILE` | the book X starts from (it must exist, and be for the same model configuration) | an empty book |
+| `env=simulator` or `arena` | the environment the name is for, checked against the host's: the simulator for `tools/compare.py`, the arena for `search table-match` and `search lbr6`; nothing else is accepted (rule 4) | the host's |
+| `l3=FILE` | L3's constants and the model's (`L3File`, format `pokerscribe-l3/1`, unknown keys refused, notes never read) | the code's |
+| `frozen=1` or `0` | a book that never learns (a frozen-book run) | `0` |
+| `alias=FROM=TO` | read the player with id FROM as the book's TO (needs `frozen=1`) | none |
+
+These options without `adapt=on`, an empty value, unknown options and malformed values are
+errors, never a silent S, and a host that doesn't seat X (`Named::open`, `search
+table-latency`, the bindings' `run_match`) refuses an `adapt=on` name rather than play S in its
+place. σ* for the book (DESIGN 4.3) is the strategy file's sha256 (streamed, cached by
+path, length and time), its name and its tables folder's. Reports name X `search6:FILE` with
+S's options then `adapt=on`, `book=` (file name), `env=`, `l3=`, `frozen=1` and `alias=`.
+
+- `search table-match` seats X at the one place its name holds (two copies of an X name are
+  refused), with the other places' ids `arena:<agent name>#<place>` (no directories), and
+  `x_agent` plays it: pure queries to decide, and at the end of each hand, unless frozen,
+  `observe_hand` on the hand as X's seat saw it (the cards shown at a showdown,
+  `real::rebuild_seen`). A learning X needs `--rotation R`: the duplicate match's hands at
+  rotation R only, one stream on one thread (`MatchConfig::fixed_rotation`; the arena's
+  README), so the hands reach the book in order. The line's `other_seats` gives `l3`: X's
+  counts, S's report, `frozen` and each opponent's ledger.
+- `search lbr6` plays X at every place of the lineup, one X for each (five, sharing one
+  blueprint, `Search6::sibling`), the LBR6 seat's id `arena:lbr6-<settings>`; the hook is asked
+  once a place (`lbr6::cli::Ask`). Frozen, the duplicate run as usual; learning, `--rotation R`
+  (one of the six streams). Its report adds `l3` beside `search6`.
+- The Python bindings' `Strategy` opens X in the simulator's environment only
+  (`adapt_host::simulator_x`, after the bindings' tripwire on the app's reader modules) for
+  `tools/compare.py --sessions`: the ids `sim:<bot>` (`simulator_seat` checks them: `None` at
+  X's seat only), and `observe_seen` for the finished hand the simulator has, every seat's
+  real cards in it: only X's own and those shown at a showdown reach the book, the others made
+  up (`rebuild_seen`), as the arena's view gives them.
+
 ## Settings
 
 `Settings::default()`, fixed before the measured runs:
@@ -1281,7 +1326,12 @@ method.
   object and the generation only grows; with no time the blueprint plays (as S), with the
   clock squeezed X's solve is skipped and counted at a round's first commit and at re-solves;
   the constants' checks, λ and the materiality against hand values, and the options version
-  1 refuses.
+  1 refuses; ids by place (X at place 2 of four) give the probabilities, the hand reports,
+  the book's bytes and the counts of ids by seat over a sample of hands, and a place that is
+  X's own or off the table is refused; X learns only what its seat saw (`observe_seen` on the
+  hand with every real card, on the same hand with the hidden seats' cards made up, and
+  `observe_hand` on the real hand: the same reports and book bytes, hidden and shown cards
+  both met).
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
   and 3 threads; built in parts, on any threads and block size, they are the sequential build's
   bit for bit, and a stop gives up its part; the leaf job stops after some parts, refuses a fresh
@@ -1433,7 +1483,22 @@ method.
   the name's (`?tables=...&map=1`), its counts added under `pfsearch` with some pots of
   two searched. Without
   files, the latency hook answers only `search6:` names and refuses its bad options before
-  reading any file.
+  reading any file. L3's options (`l3_s_options_need_adapt_on_and_are_strictly_parsed`): each
+  needs `adapt=on`, `env=` takes only the simulator or the arena, `alias=` needs `frozen=1`,
+  empty and malformed values are refused, the name for reports reads back, and every host
+  that doesn't seat X refuses the name before reading a file. With built tables
+  (`search_table_match_and_lbr6_play_l3_s_x_by_name`): with an empty frozen book X is S, so
+  `search table-match` gives S's deal rows bit for bit on 1 and 3 threads; a fixed rotation
+  gives the duplicate match's rows at that rotation; a learning X needs `--rotation` and plays
+  every action legally, learning at the end of each hand (ledgers for the places it met, an S
+  decision count above 0); `search lbr6` plays LBR6 against a frozen X at every place with
+  S's deal rows and against a learning X on one stream, its report's `l3` naming the LBR6
+  seat's id; a learning X without `--rotation`, two copies of X and `env=simulator` in the
+  arena are refused.
+- `tests/adapt_host.rs` (L3): the `l3=` file takes the code's defaults for what it leaves out
+  and refuses an unknown key (at the top and in both blocks), another format and constants
+  `L3Config::check` refuses; `arena_ids` names each place's agent without directories, keeping
+  the prefix; the simulator's ids name X's seat once (`None`) and the others in `sim:`.
 - `tests/phase9.rs` (Phase 9 Stage 0, the small blueprint): with the default settings every
   decision (8 hands and two off-tree bets) is main's bit for bit, by a fingerprint recorded on
   main (checked exactly on x86_64 Linux, where it was recorded: elsewhere the system's `powf`
@@ -1651,6 +1716,9 @@ method.
 - `src/adapt.rs`: L3's X: Mark 4 adapting to its opponents with an opponent book (the
   model's ranges and restricted solve, the measured budget, the behavioural mixture, the
   ledger after each hand).
+- `src/adapt_host.rs`: X in the hosts: an `adapt=on` name opened, the `l3=` file, X seated in
+  the arena (learning at each hand's end), the places' ids, X's report and its LBR6
+  opponents.
 - `src/six.rs`: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, Phase 7's search
   in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
   through the rounds.

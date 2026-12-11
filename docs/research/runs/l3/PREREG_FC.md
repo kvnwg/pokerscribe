@@ -1,0 +1,130 @@
+# L3: the free check at lab scale, pre-registered
+
+Safeguard 2's small version for L3's X (`DESIGN.md`, section 11), at $0 in the container, before
+any paid L3 run. Written 11 Dec 2026, before any run of any condition here, the pilot included.
+Nothing below has run. This file is **a draft until the pilot**: the pilot fixes the sizes (it
+may only shrink them, with the reason written here), and the development round may change two
+constants (below); both are recorded here before any judged hand, and nothing judged is read
+before then.
+
+## The arms
+
+| | What | Name |
+| --- | --- | --- |
+| **S** | S_pf, S1b's searcher on lab_n with the preflop search of pots of two (`../s1b/b_lab/PREREG_PF.md`) | `search6:LAB_N?read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=lab_n.bps.leaf&map=1&preflop=two` |
+| **X** | S with L3's opponent adaptation (`DESIGN.md`, version 1: searched pots of two after the flop) | S's name `&adapt=on&env=simulator&l3=docs/research/runs/l3/l3.json` (compare.py); `env=arena` in `search table-match` and `search lbr6` |
+| R | lab_n itself with R0's read rules, the field of (b)'s arena | `LAB_N?read=never-all-in` |
+| B0 | the frozen rule engine (`../../baseline_tuning.json`) | `{}` |
+
+X runs with γ = 1, its shadow ledger at γ = 0 reported beside it (`l3.json`). Every condition
+plays with no clock (fixed iterations), so every run repeats exactly.
+
+**Files.** lab_n.bps, lab_n.bps.leaf and lab_n.bps.pfleaf, sha256s as `PREREG_PF.md` records
+them (`f9d4ea25...`, `3948899e...`, `c2a48c22...`), checked before each run; lab_t.bps
+(`e6e842e9...`, `../s1b/b_lab/pf/tradeoffs/PREREG.md`, Amendment 1) with its leaf tables, for
+FC-A2. They come from the encrypted branch or Kevin's Mac; the key reaches the worker by a channel
+Kevin names, never the repository (`DESIGN.md`, 11). **Every run here needs those files**: the
+pilot, the development round and every condition wait for them (an administrative dependency,
+not a technical one: everything they run is built and tested without them, below).
+
+**The build.** One commit of main with the L3 code; the `search` binary's and the bindings'
+sha256s, and that commit, written here before the pilot. `l3.json`'s sha256 written here when it
+is frozen (today's, provisional: `ac97b34a3d3a74c43bfe99dda57de3fec06a0b63fc35cec031228145b449f2a0`).
+
+## Seeds
+
+The L3 sub-block, 1,311,001 to 1,312,000 (`docs/research/seeds.json`, `l3-adaptation`), split
+here before any run:
+
+| Seeds | Use |
+| --- | --- |
+| 1,311,001 to 1,311,007 | the pilot at the training tables (1,311,001 + the table's place in `TUNING_TABLES`) |
+| 1,311,008, 1,311,009, 1,311,010 | the pilot's LBR6-wide-T, arena and latency set |
+| 1,311,101 to 1,311,107 | the development round (1,311,101 + the table's place); 1,311,111 to 1,311,117 its second round, if there is one |
+| 1,311,201 to 1,311,207 | FC-T (1,311,201 + the table's place) |
+| 1,311,211 to 1,311,217 | FC-B (1,311,211 + the table's place) |
+| 1,311,221, 1,311,222 | FC-A2: among five lab_t; among five of the other abstraction |
+| 1,311,231 | FC-A2: the other abstraction's training seed |
+| 1,311,241 | FC-S: the latency set recorded at the training tables' bots |
+| 1,311,242 to 1,311,260 | the stations, nits and maniacs bait books' sources are FC-T's streams (no seed); held for FC-E2's reruns if a book has to be rebuilt |
+| 1,311,261 to 1,312,000 | unassigned (later L3 checks: L3.1's free check, M1-6 and N1-6 on development bots) |
+
+Reused on purpose, to pair with existing rows (they stay with their own allocations): S_pf's
+LBR6-wide-T 1,301,536 (FC-E1, FC-E2), (b)'s arena 1,301,537 (FC-A), S_pf's speed set 1,301,538
+(FC-S). Never the final validation's 1,310,001 to 1,310,100; never a held-out table.
+
+## The pilot (never pooled)
+
+At each of the seven training tables, X against S in compare.py's session mode, 2 sessions of
+10 decks (120 hands); LBR6-wide-T against a learning X, one stream of 20 deals; X at one seat
+among five R, one stream of 50 deals; the latency set's first 50 decisions. It measures CPU a
+hand for each arm, the share of X's rounds that mix, and that every host runs end to end (the
+dry run, mandatory for a new pipeline). It reads no result. From its CPU the sizes below are
+kept or shrunk, the reason written here; nothing grows.
+
+## The development round (`DESIGN.md`, 5.5)
+
+The constants are `l3.json`'s starting values. One round at three training tables (stations,
+nits, maniacs: the opponents X should find and the one it should exploit least), X against S,
+session mode, 2 sessions of 300 decks a table, seeds above. It may change **p_max** (among 0.5,
+0.8, 1.0) and **eps0_bb** (among 0.02, 0.05, 0.10) and nothing else, and only for one of these
+written reasons, each read on the round's report:
+
+- X mixes in fewer than 5% of its rounds against stations by the second half of a stream:
+  raise eps0_bb one step (the budget never funds play);
+- the played budget falls in more than half the streams at any table: lower p_max one step;
+- X - S at any of the three tables is below 0 by more than 2 session-unit SEs: lower p_max one
+  step.
+
+At most two rounds (the second on its own seeds). Then `l3.json` is frozen (its sha256 here)
+and the conditions below start. The training tables are the free check's own: the round is
+development, never pooled, and the gate reads other tables (`DESIGN.md`, 12).
+
+## The conditions
+
+| | Measure | Size (proposed; the pilot may shrink it) | Reading |
+| --- | --- | --- | --- |
+| FC-T | X - S at each training table: `compare.py S --base X --sessions 300`, "replayed 6 times", luck-adjusted, the session reading (base - other); pooled over tables with the session as the unit | 10,800 hands a table: 6 sessions of 300 decks | **Stop** if the pooled z < -2 (42 sessions: x/SE as z under t with 41 degrees of freedom) or any table's z < -2.5 (on the deck-unit SE, flagged as approximate with six sessions) |
+| FC-E1 | LBR6-wide-T against a learning X minus against S_pf, paired by deal with S_pf's judged rows (1,301,536): each shard's six rotations as six streams (`search lbr6 --rotation R`), their sum a deal paired with S_pf's sum over its six replays | 2,400 deals: 20 shards of 120 | **Stop** if Δ + 1.96 SE ≥ 20 (Te, provisional) |
+| FC-E2 | LBR6-wide-T against X frozen with a bait book (the end book of one FC-T stream each at the stations, nits and maniacs tables, `--save-books`; the bait bot's profile on the LBR6 seat by `alias=`, `frozen=1`), (a) the ledger at its end-of-bait value and (b) unlimited (`safety=off` in a copy of `l3.json`; reported only), minus against S_pf, duplicate mode, paired by deal | 1,200 deals for each of the six (10 shards) | **Stop** if (a)'s Δ + 1.96 SE ≥ 20 for any bait; (b) reported |
+| FC-A | X at one seat among five R minus S_pf there, paired by deal and rotation with (b)'s arena rows (1,301,537): `search table-match --rotation R`, each shard of each rotation one session | 1,215 deals: 3 shards | Reported; **stop** if \|x\| > 2.5 SE, or the book finds material classes in more than 5% of R's decisions (σ* is R) |
+| FC-A2 | the same among five lab_t, and among five of a blueprint of another abstraction (lab_n's spec with 20 buckets a street, trained here on 1,311,231), X and S both played fresh, paired by deal and rotation | 1,215 deals each | **Stop** on FC-A's two rules for each field; the materiality rate by hands into the session reported |
+| FC-B | X - B0 (`compare.py '{}' --base X --sessions 300`) and S - B0 at the training tables | 2 sessions of 300 decks a table | Reported |
+| FC-M | M1-6 and N1-6 on the training bots from FC-T's streams | from FC-T | Reported |
+| FC-S | `DESIGN.md` 8's latency runs L-S, L-0, L-W, L-Wc, one thread and the app's thread count | 800 decisions | Reported |
+
+**Before pairing with old rows**: one shard of FC-E1's and of FC-A's S_pf rows is played again
+with the current build and must equal the old rows bit for bit; otherwise the pairing waits for
+a fix. With an empty frozen book X equals S (the Rust tests show it on a small file; the pilot
+checks it on lab_n on 20 deals of LBR6 and 50 of the arena).
+
+**Also reported**: the learning curve (X - S by hands into the stream, blocks of 50), X's
+decisions and differences by street and pot type, the share of rounds exploited, λ under the
+played and the shadow ledger, D by street, the gifts by source, the ledgers by bot, the
+materiality rate against each equilibrium field by hands, `l3_skipped_clock`, the hands X
+couldn't learn (the engine couldn't follow them), the off-tree share. **Any systematic problem**
+(a budget that only falls, gifts that grow against R or lab_t, a detector that fires on stable
+bots, a θ̂ that drifts against R) stops the check and is reported before anything is paid.
+
+## What is built, and what isn't yet
+
+| Needed | State |
+| --- | --- |
+| X (`search::adapt`), the book, Observer6, the restricted solves | built and tested (`engine/crates/search/README.md`, "L3's X") |
+| FC-T, FC-B: compare.py's session mode with X as the base | built (`tools/compare.py --sessions`, `app/tests/test_l3.py`) |
+| FC-E1: LBR6 against a learning X, six streams | built (`search lbr6 --rotation`, one X a place) |
+| FC-E2: frozen bait books, `alias=`, `safety=off` | built; the bait books come from FC-T |
+| FC-A, FC-A2: X in the arena, fixed-rotation streams | built (`search table-match --rotation`); FC-A2's other abstraction is trained in the check |
+| FC-M: M1-6 and N1-6 from a session's streams | **not built**: the log-loss and note-precision readers over a stream's hands |
+| FC-S: X in the latency harness | **not built**: `search table-latency` refuses an X name today (X needs its opponents' ids there) |
+
+The pilot doesn't start until FC-M's and FC-S's pieces are built or this file records that they
+are dropped from this check (the manager's call, with the reason).
+
+## Compute and cost
+
+$0: every run in the container. From S_pf's T (68.2 CPU-hours for 75,600 hands) and X's two
+solves where it mixes: FC-T about 150 to 200 CPU-hours, FC-E1 about 25, FC-E2 about 75, FC-A
+about 10, FC-A2 about 40 with the training, FC-B about 30, the development round about 30 to
+60: about 360 to 440 CPU-hours, four to five days on 4 cores. The pilot replaces these with
+measured figures.

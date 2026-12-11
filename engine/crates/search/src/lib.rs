@@ -51,6 +51,7 @@
 //!   reported variants, LBR, and the repeat after a pass.
 
 pub mod adapt;
+pub mod adapt_host;
 pub mod agent;
 pub mod cards;
 pub mod census;

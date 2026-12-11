@@ -669,6 +669,25 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         Ok(self)
     }
 
+    /// Another agent on the same loaded files and settings, with caches, counts and records
+    /// of its own: it plays exactly as this one (L3's X instances at the places of an LBR6
+    /// run share one blueprint).
+    pub fn sibling(&self) -> Search6<B> {
+        let mut s = Search6::new(Arc::clone(&self.bp), self.leaf.clone(), self.settings.clone());
+        if let Some(pre) = &self.preflop {
+            if let (Some(leaf), Some(settings)) = (&pre.leaf, &pre.settings) {
+                s = s
+                    .with_preflop(Arc::clone(leaf), settings.clone())
+                    .expect("the same preflop search as the agent's");
+                if let Some(p) = &mut s.preflop {
+                    p.keep_records = pre.keep_records;
+                }
+            }
+        }
+        s.keep_records = self.keep_records;
+        s
+    }
+
     /// The preflop search where it plays: on, and before the flop.
     fn preflop_at(&self, public: &PublicState<'_>) -> Option<&TablePreflop<B>> {
         self.preflop
