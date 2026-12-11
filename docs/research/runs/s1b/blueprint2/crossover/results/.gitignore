@@ -1,3 +1,4 @@
 # Each container's own log of the reference R: part.sh copies it into results/RUN/R-train.jsonl
 # at the run's first reading, so it is never committed here (RUNNER.md, step 5).
 R/
+*.tmp
