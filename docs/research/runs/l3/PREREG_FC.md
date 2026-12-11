@@ -25,7 +25,9 @@ them (`f9d4ea25...`, `3948899e...`, `c2a48c22...`), checked before each run; lab
 FC-A2. They come from the encrypted branch or Kevin's Mac; the key reaches the worker by a channel
 Kevin names, never the repository (`DESIGN.md`, 11). **Every run here needs those files**: the
 pilot, the development round and every condition wait for them (an administrative dependency,
-not a technical one: everything they run is built and tested without them, below).
+not a technical one: everything they run is built and tested without them, below). The key
+reached this work on 11 Dec 2026 (Kevin's OK, through the manager), used only inline as an
+environment variable; lab_n.bps and lab_n.bps.leaf decrypt with the sha256s above.
 
 **The build.** One commit of main with the L3 code; the `search` binary's and the bindings'
 sha256s, and that commit, written here before the pilot. `l3.json`'s sha256 written here when it
@@ -122,8 +124,8 @@ bots, a θ̂ that drifts against R) stops the check and is reported before anyth
 | FC-K: κ's calibration | built: every round report carries each commit's `p × |θ̂|` beside its D and whether it was measured (not where the clock skipped X's solve), `compare.py --sessions` keeps the measured ones by stream (`commits`) and X's constants (`config`), and `tools/l3_kappa.py` reads them (measured streams only, training tables only). The option itself is built and tested (`search` tests/adapt.rs) |
 | FC-S: X in the latency harness | built (`search table-latency run` with a frozen X and `--x-ids`; `--ms-out`'s `action` for L-0 against L-S). The set at the training tables' bots: the Rust arena hasn't the simulator's bots, so it is recorded with the arena's deviating bots (`call`, `tag-loose`, `mixed-loose`, `raise`) on seed 1,311,241, and L-W's book (DESIGN 8: 10,000 hands of the stations table, built by `compare.py --sessions --save-books`) is read at every opponent seat by its `sim:` ids |
 
-Every condition's pieces are built (11 Dec 2026). The pilot waits only for the lab files (the
-key: administrative, Kevin decides how keys arrive).
+Every condition's pieces are built (11 Dec 2026). The lab files' key has arrived (Files,
+above), so the pilot waits only for the build: this code on a commit of main.
 
 ## Compute and cost
 
