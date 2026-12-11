@@ -130,6 +130,13 @@ no result read) found X refusing S_pf's name: version 1 had refused S's multiway
 (`multi=average`), though DESIGN 5.1 and 5.2 have X play those rounds as S does and read them
 by S's solve. X now does (`Search6::multiway_reading`; `search` tests/adapt.rs,
 `x_reads_s_s_multiway_rounds_by_its_solve_as_s_does`). Nothing else in this file changes.
+After the fix the same smoke ran end to end at 12, 60 and 240 hands of stations (streams of 2,
+10 and 40 hands: no fallback, unsolved round or skipped clock, every hand learned; no class was
+material yet, so X's 65 rounds in the 240 hands restricted nothing), and 30 hands with a frozen
+book that had watched 3,000 hands (`l3_notes.py oracle`): all 11 of X's rounds restricted, X's
+solve and both best-response passes run, λ = 0 (a frozen book's ledger has no budget). These
+were smokes on seed 7, outside the allocation; no result was read, and the pilot still measures
+the CPU.
 
 Every condition's pieces are built (11 Dec 2026). The lab files' key has arrived (Files,
 above), so the pilot waits only for the build: this code on a commit of main.
