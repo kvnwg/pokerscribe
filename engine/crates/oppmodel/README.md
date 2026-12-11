@@ -16,6 +16,8 @@ bots and with B. The checks' full results are in `docs/research/runs/phase10/f2/
 | N1 (provisional): confident notes agree in direction with the oracle's (the model after 200,000 hands of the bot), precision ≥ 0.90 pooled | Pass. 0.960 pooled (24,564 confident notes in 520 sessions of 300 hands), 0.967 on the held-out bots; 0.919 with a stricter reading (the oracle has a note of its own there). Recall 0.10 to 0.22. Tag: 13 of 1,989 confident notes disagree with the oracle. The switcher: 27% of switches noted within 40 hands, no change note elsewhere. |
 | M2(a): read p99 ≤ 1 µs, range adjustment p99 ≤ 100 µs, update p99 ≤ 5 ms, memory ≤ 3.8 MB heads-up and 7.4 MB six-max a player | Pass, over two runs. Read p99 at most 198 ns (53 to 87 ns batched); range adjustment p99 at most 53 µs; update p99 2.2 to 4.4 ms, narrowly inside (median 0.5 to 0.8 ms); at most 0.74 MB a player heads-up and 1.59 MB six-max (an estimate), the spare copy included. |
 | A known tilt is recovered; a player who plays σ* deviates by nothing; the model predicts a deviating player better than σ*; snapshots hold still; the file round-trips | Pass (`tests/recover.rs`). |
+| L3: heads-up updates unchanged by the readings (the store and every update's numbers hash to the value pinned on the code before, exact on the CI runner's glibc, within tolerances elsewhere); one reading of one action is a plain decision; copies of one reading learn what the plain decision learns; the likelihood with parts is the brute-force sum over hands and parts; the parts' gradient and Hessian are the finite differences | Pass (`tests/readings.rs`, `src/update.rs` tests). |
+| L3: rule 4's guards (only our own environments; the authorized list equals `AUTHORIZATION.md`'s table, empty) and the book (round trip to the byte, atomic save, every refusal) | Pass (`src/env.rs`, `src/book.rs` tests). |
 
 ## Use
 
@@ -199,6 +201,33 @@ Confirmed by Manager Fred, 1 Dec 2026 (the plan's "F2 notes").
    share a gradient) would cut it several times; left until needed (`bench` fails if the
    bound is exceeded).
 
+## L3: six-max readings, the book and rule 4's guards
+
+Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/DESIGN.md`).
+
+- **Readings** (`obs.rs`, `update.rs`; DESIGN 4.2). A six-max decision is read through the
+  blueprint's mapping, which can read one public state as several decision points, each with
+  a probability (`blueprint::TableBlueprint::mapped_readings_of`), and the real action as one
+  or two edges there. Such a decision has parts (`Part`): each a reading and an edge, weighing
+  the reading's probability times the edge's weight. Its likelihood for a hand in bucket b is
+  Σ_c q_c π_θ(a_c | b), each part tilted from its own σ* and actions with the decision's θ.
+  The reading is hidden as the hand is: the update's gradient is the parts' average under
+  their posterior, and the information E_ρ[C_c] - Cov_ρ[g_c] (the complete-data fallback
+  takes E_ρ[C_c]). The solid range along the line weighs each hand by Σ_c q_c σ̃*_c(a_c | b).
+  The decision's own fields are the main reading's, which the notes' counts, the change
+  detector and the showdown list read. A decision read one way, every heads-up one, has no
+  parts and runs as before to the bit (`push_read_decision` makes one reading of one action a
+  plain decision).
+- **The book** (`book.rs`; DESIGN 6): one file holding the store, the opponents' ids, each
+  one's safety ledger (the gifts, the risk and the budget, the shadow ledger) and counters,
+  the environment and σ*'s identity, with a checksum, saved atomically and refused on load
+  with the reason. `*.psbook` is ignored by git.
+- **Rule 4's guards** (`env.rs`; DESIGN 7.1): a book, the six-max observer and the adaptive
+  agent need an `Environment`, and only the simulator and the arena are accepted. A live
+  environment is refused unless listed in `AUTHORIZED_LIVE_ENVIRONMENTS`, which is empty and
+  which a test holds equal to the table "Environments authorized for opponent notes" in
+  `docs/research/AUTHORIZATION.md` (also empty), failing closed.
+
 ## Files
 
 - `src/class.rs`: the class tree, situation to path, labels.
@@ -212,5 +241,8 @@ Confirmed by Manager Fred, 1 Dec 2026 (the plan's "F2 notes").
 - `src/store.rs`: the store and its file.
 - `src/linalg.rs`: 6 by 6 algebra.
 - `src/config.rs`: the constants.
+- `src/env.rs`: rule 4's guards (L3).
+- `src/book.rs`: the opponent book (L3).
 - `src/bin/oppmodel/`: the checks (M1, N1, M2(a)), the stand-in bots, the count models.
 - `tests/recover.rs`: recovery and the store.
+- `tests/readings.rs`: decisions read several ways (L3), and heads-up unchanged.

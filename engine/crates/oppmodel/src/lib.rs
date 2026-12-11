@@ -39,7 +39,7 @@ pub use config::{ModelConfig, NoteConfig};
 pub use env::{EnvError, Environment};
 pub use model::{ClassRead, Node, PlayerModel, Spot};
 pub use notes::{notes, page, Confidence, Note, NoteKey};
-pub use obs::{ActionKind, Combo, DecisionObs, HandObs, ImageObs};
+pub use obs::{ActionKind, Combo, DecisionObs, HandObs, ImageObs, Part, Reading};
 pub use observe::{situation_of, Observer};
 pub use store::{PlayerId, Store};
 pub use update::{Scratch, UpdateInfo};
