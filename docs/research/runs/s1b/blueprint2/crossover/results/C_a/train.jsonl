@@ -20,3 +20,4 @@
 {"run":"C_a","done":256000000,"at":"2026-12-10T11:14:21Z","sha256":"72bd6a04322f444efaa559515ff8c0104fc77dda9d17cf20a06c054fb991efe8","checkpoint_sha256":"1a04ea1e7f748778ad6ba6bcb5a21e815eefc91b441e5a7e3267d19e459b2337"}
 {"run":"C_a","start":512000000,"at":"2026-12-10T11:14:21Z","host":"vm"}
 {"run": "C_a", "note": "the container was reclaimed at about 12:00 UTC (last checkpoint 11:59) while the session waited on an approval; resumed from that checkpoint after the restart", "at": "2026-12-10T23:45:10Z"}
+{"run":"C_a","start":512000000,"at":"2026-12-11T02:13:29Z","host":"vm"}
