@@ -46,7 +46,8 @@ here before any run:
 | 1,311,221, 1,311,222 | FC-A2: among five lab_t; among five of the other abstraction |
 | 1,311,231 | FC-A2: the other abstraction's training seed |
 | 1,311,241 | FC-S: the latency set recorded at the training tables' bots |
-| 1,311,242 to 1,311,260 | the stations, nits and maniacs bait books' sources are FC-T's streams (no seed); held for FC-E2's reruns if a book has to be rebuilt |
+| 1,311,242 to 1,311,250, 1,311,258 to 1,311,260 | the stations, nits and maniacs bait books' sources are FC-T's streams (no seed); held for FC-E2's reruns if a book has to be rebuilt |
+| 1,311,251 to 1,311,257 | FC-M: N1-6's oracle books (1,311,251 + the table's place) |
 | 1,311,261 to 1,312,000 | unassigned (later L3 checks: L3.1's free check, M1-6 and N1-6 on development bots) |
 
 Reused on purpose, to pair with existing rows (they stay with their own allocations): S_pf's
@@ -57,7 +58,8 @@ LBR6-wide-T 1,301,536 (FC-E1, FC-E2), (b)'s arena 1,301,537 (FC-A), S_pf's speed
 
 At each of the seven training tables, X against S in compare.py's session mode, 2 sessions of
 10 decks (120 hands); LBR6-wide-T against a learning X, one stream of 20 deals; X at one seat
-among five R, one stream of 50 deals; the latency set's first 50 decisions. It measures CPU a
+among five R, one stream of 50 deals; the latency set's first 50 decisions; N1-6's oracle on
+2,000 hands of one table and `l3_notes.py compare` on the pilot's books. It measures CPU a
 hand for each arm, the share of X's rounds that mix, and that every host runs end to end (the
 dry run, mandatory for a new pipeline). It reads no result. From its CPU the sizes below are
 kept or shrunk, the reason written here; nothing grows.
@@ -90,7 +92,7 @@ development, never pooled, and the gate reads other tables (`DESIGN.md`, 12).
 | FC-A | X at one seat among five R minus S_pf there, paired by deal and rotation with (b)'s arena rows (1,301,537): `search table-match --rotation R`, each shard of each rotation one session | 1,215 deals: 3 shards | Reported; **stop** if \|x\| > 2.5 SE, or the book finds material classes in more than 5% of R's decisions (σ* is R) |
 | FC-A2 | the same among five lab_t, and among five of a blueprint of another abstraction (lab_n's spec with 20 buckets a street, trained here on 1,311,231), X and S both played fresh, paired by deal and rotation | 1,215 deals each | **Stop** on FC-A's two rules for each field; the materiality rate by hands into the session reported |
 | FC-B | X - B0 (`compare.py '{}' --base X --sessions 300`) and S - B0 at the training tables | 2 sessions of 300 decks a table | Reported |
-| FC-M | M1-6 and N1-6 on the training bots from FC-T's streams | from FC-T | Reported |
+| FC-M | M1-6 and N1-6 on the training bots from FC-T's streams. **M1-6**: in each hand X learns, each bot's decisions are scored first (minus the log-likelihood in nats) under X's model, under σ* (the model's solid prior) and under two count models by street and what is faced (B0-like; and with three size bins), each having learned that stream's earlier hands and none of this one; each stream's last 100 hands summed by bot (`compare.py`'s "M1-6" line, the saved `m1`); the gain 1 - model / baseline and z over streams on 0.95 × baseline - model, by bot and pooled. **N1-6**: each FC-T stream's end book (`--save-books`) against its table's oracle (`tools/l3_notes.py oracle`: 200,000 hands of the table's bots watched from a `blueprint:lab_n` seat, X only observing, `l3_oracle.json`, seed 1,311,251 + the table's place; then `l3_notes.py compare`): the confident class and image notes' precision on sign (the oracle's posterior mean there has the note's sign) and strict (the oracle notes it in that direction), and recall (the oracle's confident notes the book also has), by bot and pooled | from FC-T; the oracles 200,000 hands a table | Reported |
 | FC-S | `DESIGN.md` 8's latency runs L-S, L-0, L-W, L-Wc, one thread and the app's thread count | 800 decisions | Reported |
 
 **Before pairing with old rows**: one shard of FC-E1's and of FC-A's S_pf rows is played again
@@ -115,16 +117,16 @@ bots, a θ̂ that drifts against R) stops the check and is reported before anyth
 | FC-E1: LBR6 against a learning X, six streams | built (`search lbr6 --rotation`, one X a place) |
 | FC-E2: frozen bait books, `alias=`, `safety=off` | built; the bait books come from FC-T |
 | FC-A, FC-A2: X in the arena, fixed-rotation streams | built (`search table-match --rotation`); FC-A2's other abstraction is trained in the check |
-| FC-M: M1-6 and N1-6 from a session's streams | **not built**: the log-loss and note-precision readers over a stream's hands |
+| FC-M: M1-6 and N1-6 from a session's streams | built: M1-6 in X (`Adapt::set_scoring`, the count models in `oppmodel::count`) and `compare.py --sessions` (the "M1-6" line, `m1` in `--save`); N1-6 in `tools/l3_notes.py` (oracle books by `Strategy.observe_models`; `l3_oracle.json`). Tested (`search` tests/adapt.rs, `app/tests/test_l3.py`) and run end to end at $0 on a small six-max blueprint trained in the container (not lab_n, no result read) |
 | FC-S: X in the latency harness | built (`search table-latency run` with a frozen X and `--x-ids`; `--ms-out`'s `action` for L-0 against L-S). The set at the training tables' bots: the Rust arena hasn't the simulator's bots, so it is recorded with the arena's deviating bots (`call`, `tag-loose`, `mixed-loose`, `raise`) on seed 1,311,241, and L-W's book (DESIGN 8: 10,000 hands of the stations table, built by `compare.py --sessions --save-books`) is read at every opponent seat by its `sim:` ids |
 
-The pilot doesn't start until FC-M's and FC-S's pieces are built or this file records that they
-are dropped from this check (the manager's call, with the reason).
+Every condition's pieces are built (11 Dec 2026). The pilot waits only for the lab files (the
+key: administrative, Kevin decides how keys arrive).
 
 ## Compute and cost
 
 $0: every run in the container. From S_pf's T (68.2 CPU-hours for 75,600 hands) and X's two
 solves where it mixes: FC-T about 150 to 200 CPU-hours, FC-E1 about 25, FC-E2 about 75, FC-A
-about 10, FC-A2 about 40 with the training, FC-B about 30, the development round about 30 to
-60: about 360 to 440 CPU-hours, four to five days on 4 cores. The pilot replaces these with
-measured figures.
+about 10, FC-A2 about 40 with the training, FC-B about 30, N1-6's seven oracles about 2 to 5
+(3,000 hands took 12 s on the small blueprint), the development round about 30 to 60: about 365
+to 445 CPU-hours, four to five days on 4 cores. The pilot replaces these with measured figures.

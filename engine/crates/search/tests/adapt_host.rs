@@ -87,4 +87,13 @@ fn the_repository_s_l3_file_loads() {
     assert_eq!(f.format, L3_FORMAT);
     f.l3.check().unwrap();
     assert!(f.notes.is_some(), "the file says why its values are what they are");
+    // N1-6's oracle constants (FC-M): l3.json's, forgetting and change points off, and nothing
+    // else changed.
+    let o = L3File::load(&path.with_file_name("l3_oracle.json")).unwrap();
+    assert_eq!(o.format, L3_FORMAT);
+    assert_eq!(o.l3, f.l3);
+    assert!(o.model.half_life >= 1e300 && o.model.hazard_hands >= 1e12, "{:?}", o.model);
+    let same = ModelConfig { half_life: f.model.half_life, hazard_hands: f.model.hazard_hands, ..o.model.clone() };
+    assert_eq!(same, f.model);
+    assert!(o.notes.is_some());
 }

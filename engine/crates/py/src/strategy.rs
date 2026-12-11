@@ -187,6 +187,25 @@ pub struct Strategy {
 }
 
 impl Strategy {
+    /// X's seat in a finished hand, `ids` the ones set_ids gave (refused otherwise) and one a
+    /// seat of the table.
+    fn hand_seat(&self, what: &str, state: &State, ids: &[Option<String>]) -> PyResult<usize> {
+        if self.ids.lock().unwrap().as_deref() != Some(ids) {
+            return Err(PyValueError::new_err(format!(
+                "{what}: the hand's ids are not the ones set_ids gave for its decisions"
+            )));
+        }
+        let me = search::adapt_host::simulator_seat(ids).map_err(PyValueError::new_err)?;
+        let n = state.engine().num_players();
+        if n != ids.len() {
+            return Err(PyValueError::new_err(format!(
+                "{what}: {} ids at a table of {n}",
+                ids.len()
+            )));
+        }
+        Ok(me)
+    }
+
     fn x(&self) -> PyResult<&X> {
         self.x.as_ref().ok_or_else(|| {
             PyValueError::new_err(format!(
@@ -323,24 +342,59 @@ impl Strategy {
         ids: Vec<Option<String>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let x = self.x()?;
-        if self.ids.lock().unwrap().as_ref() != Some(&ids) {
-            return Err(PyValueError::new_err(
-                "observe_hand: the hand's ids are not the ones set_ids gave for its decisions",
-            ));
-        }
-        let me = search::adapt_host::simulator_seat(&ids).map_err(PyValueError::new_err)?;
+        let me = self.hand_seat("observe_hand", state, &ids)?;
         let engine = state.engine();
-        if engine.num_players() != ids.len() {
-            return Err(PyValueError::new_err(format!(
-                "observe_hand: {} ids at a table of {}",
-                ids.len(),
-                engine.num_players()
-            )));
-        }
         let report = py
             .detach(|| search::adapt_host::observe_seen(x, engine, me))
             .map_err(PyValueError::new_err)?;
         to_python(py, &serde_json::to_value(&report).map_err(json_error)?)
+    }
+
+    /// L3's X learns the finished hand `state` into its opponents' models alone (FC-M's
+    /// oracle books, N1-6): as observe_hand (the same ids, only what X's seat saw), but no
+    /// rounds and no ledgers, so X's seat may have been played by another agent (a blueprint).
+    /// Returns the number of opponents whose model learned the hand.
+    fn observe_models(&self, py: Python<'_>, state: &State, ids: Vec<Option<String>>) -> PyResult<usize> {
+        let x = self.x()?;
+        let me = self.hand_seat("observe_models", state, &ids)?;
+        let engine = state.engine();
+        py.detach(|| search::adapt_host::observe_seen_models(x, engine, me))
+            .map_err(PyValueError::new_err)
+    }
+
+    /// L3's X scores each opponent's decisions in every hand it learns, before learning it
+    /// (FC-M's M1-6): on or off. Reads only; the count models start afresh with each stream.
+    fn set_scoring(&self, on: bool) -> PyResult<()> {
+        self.x()?.set_scoring(on);
+        Ok(())
+    }
+
+    /// L3's X's scores since the last call: a list of {"id", "model", "sigma", "count",
+    /// "count_sizes", "decisions"}, minus the log-likelihoods in nats of each opponent's
+    /// actions in a hand under the model, σ*, the B0-like counts and the counts with sizes.
+    fn take_scores<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let scores = self.x()?.take_scores();
+        to_python(py, &serde_json::to_value(&scores).map_err(json_error)?)
+    }
+
+    /// L3's X's notes on the player `id` in its book (F2's notes: key, direction, confidence,
+    /// p, n_eff, effect, text), or None for an id the book hasn't (N1-6).
+    fn notes<'py>(&self, py: Python<'py>, id: &str) -> PyResult<Option<Bound<'py, PyAny>>> {
+        match self.x()?.notes(id) {
+            None => Ok(None),
+            Some(n) => Ok(Some(to_python(py, &serde_json::to_value(&n).map_err(json_error)?)?)),
+        }
+    }
+
+    /// L3's X's posterior means for the player `id`: {"dense": a row of six features per class
+    /// node, "image": two such rows}, or None for an id the book hasn't (N1-6's oracle).
+    fn posterior_means<'py>(&self, py: Python<'py>, id: &str) -> PyResult<Option<Bound<'py, PyAny>>> {
+        match self.x()?.posterior_means(id) {
+            None => Ok(None),
+            Some((dense, image)) => {
+                Ok(Some(to_python(py, &serde_json::json!({"dense": dense, "image": image}))?))
+            }
+        }
     }
 
     /// L3's X starts a new stream (DESIGN 9): the book at `book`, else the name's book= (a

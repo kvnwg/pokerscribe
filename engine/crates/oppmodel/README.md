@@ -259,7 +259,9 @@ Added for L3, opponent adaptation inside six-max search (`docs/research/runs/l3/
 - `src/config.rs`: the constants.
 - `src/env.rs`: rule 4's guards (L3).
 - `src/book.rs`: the opponent book (L3).
-- `src/bin/oppmodel/`: the checks (M1, N1, M2(a)), the stand-in bots, the count models.
+- `src/count.rs`: the count models M1 compares against (B0-like, and with three size bins),
+  used by the checks and by L3's M1-6 (`search::adapt`, FC-M).
+- `src/bin/oppmodel/`: the checks (M1, N1, M2(a)) and the stand-in bots.
 - `tests/recover.rs`: recovery and the store.
 - `tests/readings.rs`: decisions read several ways (L3), and heads-up unchanged.
 - `tests/observe6.rs`: the six-max observer against the blueprint (L3).

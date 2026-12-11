@@ -8,7 +8,9 @@ switcher changes style every 30 of them; L3's X (a stand-in here: playing X need
 which the Rust tests have) is told each hand's ids before it and learns each hand exactly once,
 after all its plays, from a finished hand in the rules engine, each stream starting afresh; X is
 the base and plays only in the session mode; the session reading's t reference against a hand
-computation. The bindings: an adapt=on name opens only in the simulator's environment, never in a
+computation. FC-M's readers: M1-6's scores summed over each stream's last hands with the stream as
+the unit; N1-6's note agreement against an oracle (sign, strict, recall), the oracle built by an
+X that only observes the app's seat, and neither ever meets a held-out table. The bindings: an adapt=on name opens only in the simulator's environment, never in a
 process that has loaded the app's reader, capture, vision, recognition, interact or UI modules
 (the tripwire), and never in run_match; X's methods are refused for any other strategy. No module
 the app's entry point reaches mentions the adaptive calls, and no tracked file is an opponent
@@ -106,6 +108,15 @@ class _StandInX:
         self.real = pe.Strategy("lbr-random")
         self.log = log
         self.ids = None
+        self.scoring = False
+        self.pending = []
+
+    def set_scoring(self, on):
+        self.scoring = on
+
+    def take_scores(self):
+        out, self.pending = self.pending, []
+        return out
 
     def probabilities(self, state):
         assert self.ids is not None and len(self.ids) == state.num_players
@@ -122,7 +133,15 @@ class _StandInX:
     def observe_hand(self, state, ids):
         assert state.is_terminal and list(ids) == self.ids
         self.log.append(("observe", tuple(ids)))
+        if self.scoring:  # one decision of the first opponent, each predictor's loss fixed
+            self.pending = [{"id": ids[1], "model": 1.0, "sigma": 2.0, "count": 1.5, "count_sizes": 1.25,
+                             "decisions": 1}]
         return {"rounds": [], "updated": 0}
+
+    def observe_models(self, state, ids):
+        assert state.is_terminal and list(ids) == self.ids
+        self.log.append(("observe_models", tuple(ids)))
+        return len(ids) - 1
 
     def report(self):
         return {"l3": {"x_decisions": 0, "mixed": 0, "as_s": 0}, "frozen": False, "ledgers": []}
@@ -176,6 +195,118 @@ def test_l3_s_x_learns_each_hand_once_after_all_its_plays(tools, monkeypatch, tm
     assert [(s["session"], s["rotation"]) for s in extra["x_streams"]] == [(q, r) for q in (0, 1) for r in range(6)]
     assert sum(s["unobserved"] for s in extra["x_streams"]) == unlearned
     assert sorted(os.listdir(tmp_path)) == sorted(f"mixed-s{q}-r{r}.psbook" for q in (0, 1) for r in range(6))
+    # M1-6's scores: each learned hand's, gathered by id in its stream (two hands a stream,
+    # both within the last M1_SCORED)
+    assert x.scoring
+    learned = sum(1 for h in hands if h[-1][0] == "observe")
+    total = sum(acc["decisions"] for st in extra["x_streams"] for acc in st["m1"].values())
+    assert total == learned
+    m1 = compare.m1_summary(extra["x_streams"])
+    assert m1["pooled"]["decisions"] == learned
+    assert abs(m1["pooled"]["gain_vs_sigma"] - 0.5) < 1e-12  # 1 - 1/2
+    assert abs(m1["pooled"]["gain_vs_count"] - 1 / 3) < 1e-12
+
+
+def test_m1_summary_reads_streams_as_the_unit(tools):
+    _, compare = tools
+    streams = [{"m1": {"sim:a": {"model": m, "sigma": s, "count": c, "count_sizes": c, "decisions": 10}}}
+               for m, s, c in ((80.0, 100.0, 90.0), (70.0, 100.0, 80.0), (90.0, 100.0, 95.0))]
+    streams.append({"m1": {}})  # a stream with no scored hand of anyone's
+    out = compare.m1_summary(streams)
+    a = out["sim:a"]
+    assert a["streams"] == 3 and a["decisions"] == 30
+    assert abs(a["gain_vs_sigma"] - (1 - 240 / 300)) < 1e-12
+    d = [95 - 80, 95 - 70, 95 - 90]  # 0.95 * σ*'s - the model's, a stream each
+    mean = sum(d) / 3
+    sd = (sum((x - mean) ** 2 for x in d) / 2) ** 0.5
+    assert abs(a["z_vs_sigma"] - mean / (sd / 3 ** 0.5)) < 1e-9
+    assert out["pooled"]["streams"] == 3
+
+
+# ----------------------------------------------------------------- N1-6 (tools/l3_notes.py)
+@pytest.fixture(scope="module")
+def l3_notes(tools):
+    sys.path.insert(0, TOOLS)
+    try:
+        import l3_notes
+    finally:
+        sys.path.remove(TOOLS)
+    return l3_notes
+
+
+def _note(kind, a, f, direction, confidence="Confident"):
+    key = {"Class": {"node": a, "feature": f}} if kind == "class" else {"Image": {"image": a, "feature": f}}
+    return {"key": key, "direction": direction, "confidence": confidence}
+
+
+def test_n1_reads_a_book_s_confident_notes_against_the_oracle_s(l3_notes):
+    means = {"dense": [[0.3, -0.2, 0, 0, 0, 0], [0.0, 0.5, 0, 0, 0, 0]], "image": [[0.1, 0, 0, 0, 0, 0], [0] * 6]}
+    oracle = [_note("class", 0, 0, 1), _note("class", 1, 1, 1), _note("image", 0, 0, 1, "SomeEvidence"),
+              {"key": {"Change": {"at": 40}}, "direction": 1, "confidence": "Confident"}]
+    notes = [_note("class", 0, 0, 1),            # sign and strict, found
+             _note("class", 0, 1, 1),            # the oracle's mean is below: neither
+             _note("image", 0, 0, 1),            # sign; strict (the oracle notes it, with some evidence)
+             _note("class", 7, 0, 1),            # a node the oracle hasn't: mean 0, neither
+             _note("class", 1, 1, -1, "SomeEvidence"),
+             {"key": {"Change": {"at": 12}}, "direction": 1, "confidence": "Confident"}]
+    assert l3_notes.note_key(notes[2]) == ("image", 0, 0) and l3_notes.note_key(notes[-1]) == ("change", 12)
+    a = l3_notes.agreement(notes, oracle, means)
+    assert a == {"confident": 4, "agree_sign": 2, "agree_strict": 2, "some_evidence": 1, "found": 1, "recall": 0.5}
+    b = l3_notes.agreement([], oracle, means)
+    assert b["confident"] == 0 and b["recall"] == 0.0
+    c = l3_notes.agreement(notes, [], {"dense": [], "image": [[0] * 6, [0] * 6]})
+    assert c["recall"] is None and c["agree_sign"] == 0
+    p = l3_notes.pooled([a, b, c])
+    assert p["books"] == 3 and p["confident"] == 8
+    assert p["precision_sign"] == 2 / 8 and p["precision_strict"] == 2 / 8
+    assert p["recall"] == 0.25 and p["some_evidence"] == 2
+    assert l3_notes.pooled([b])["precision_sign"] is None
+
+
+def test_n1_s_oracles_never_meet_a_held_out_table_or_seat_x(l3_notes, tools, tmp_path):
+    sim, _ = tools
+    held_out = sorted(sim.HELD_OUT_TABLES)[0]
+    with pytest.raises(SystemExit, match="held-out"):
+        l3_notes.check_table(held_out)
+    with pytest.raises(SystemExit, match="unknown"):
+        l3_notes.check_table("nowhere")
+    training = next(t for t in sim.TABLES if t not in sim.HELD_OUT_TABLES)
+    l3_notes.check_table(training)
+    x = "search6:/x/six.bps?adapt=on"
+    out = str(tmp_path / "o.psbook")
+    with pytest.raises(SystemExit, match="held-out"):
+        l3_notes.build_oracle(x, "lbr-call", held_out, 10, 1, out)
+    with pytest.raises(SystemExit, match="adapt=on"):
+        l3_notes.build_oracle("lbr-call", "lbr-call", training, 10, 1, out)
+    with pytest.raises(SystemExit, match="hero"):
+        l3_notes.build_oracle(x, x, training, 10, 1, out)
+    # a stream book of a held-out table is refused as well
+    books = tmp_path / "books"
+    books.mkdir()
+    (books / f"{held_out}-s0-r0.psbook").write_bytes(b"")
+    with pytest.raises(SystemExit, match="held-out"):
+        l3_notes.compare_books("lbr-call", "lbr-call", str(tmp_path), str(books))
+    assert not os.path.exists(out)
+
+
+def test_n1_s_oracle_watches_the_app_s_seat_and_learns_the_models_alone(l3_notes, tools, monkeypatch, tmp_path):
+    sim, _ = tools
+    log = []
+    x = _StandInX(log)
+    name = "search6:/x/six.bps?adapt=on"
+    real = sim.strategy
+    monkeypatch.setattr(sim, "strategy", lambda n: x if n == name else real(n))
+    training = next(t for t in sim.TABLES if t not in sim.HELD_OUT_TABLES)
+    out = str(tmp_path / f"{training}.psbook")
+    r = l3_notes.build_oracle(name, "lbr-call", training, 12, 7, out)
+    assert r["learned"] + r["unfollowed"] == 12 and r["unfollowed"] < 3
+    assert log[0] == ("new_stream",)
+    sets = [e for e in log if e[0] == "set_ids"]
+    learned = [e for e in log if e[0] == "observe_models"]
+    assert len(sets) == 12 and len(learned) == r["learned"]
+    assert all(e[1][0] is None and all(i.startswith("sim:") for i in e[1][1:]) for e in sets)
+    assert not any(e[0] == "observe" for e in log), "an oracle book has no rounds and no ledgers"
+    assert open(out, "rb").read() == b"stand-in"
 
 
 def test_l3_s_x_is_the_base_and_plays_only_in_the_session_mode(tools, monkeypatch):
@@ -259,13 +390,15 @@ def test_x_s_methods_are_refused_for_any_other_strategy():
     state = pe.new_hand([10000] * 6, 50, 100, seed=1)
     for call in (lambda: s.set_ids([None] + ["sim:a"] * 5), lambda: s.observe_hand(state, [None] + ["sim:a"] * 5),
                  lambda: s.new_stream(), lambda: s.save_book("/tmp/never.psbook"),
-                 lambda: s.load_book("/tmp/never.psbook"), s.ledger, s.report, lambda: s.generation):
+                 lambda: s.load_book("/tmp/never.psbook"), s.ledger, s.report, lambda: s.generation,
+                 lambda: s.observe_models(state, [None] + ["sim:a"] * 5), lambda: s.set_scoring(True),
+                 s.take_scores, lambda: s.notes("sim:a"), lambda: s.posterior_means("sim:a")):
         with pytest.raises(ValueError, match="only L3's X"):
             call()
 
 
 # ----------------------------------------------------------------- rule 4 in the repository
-ADAPTIVE_CALLS = {"observe_hand", "save_book", "load_book", "new_stream", "set_ids", "Environment"}
+ADAPTIVE_CALLS = {"observe_hand", "observe_models", "save_book", "load_book", "new_stream", "set_ids", "Environment"}
 
 
 def _adaptive(source: str):

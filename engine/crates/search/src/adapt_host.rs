@@ -232,6 +232,23 @@ pub fn observe_seen<B: Bucketer + Send + Sync + 'static>(
     state: &nlhe::State,
     me: usize,
 ) -> Result<crate::adapt::HandReport, String> {
+    x.observe_hand(&seen_by(state, me)?, me)
+}
+
+/// [`observe_seen`] into the models alone ([`Adapt::observe_models`]): for FC-M's oracle
+/// books, the seat played by another agent (N1-6). Returns the opponents whose model learned
+/// the hand.
+pub fn observe_seen_models<B: Bucketer + Send + Sync + 'static>(
+    x: &Adapt<B>,
+    state: &nlhe::State,
+    me: usize,
+) -> Result<usize, String> {
+    x.observe_models(&seen_by(state, me)?, me)
+}
+
+/// The finished hand `state` as seat `me` saw it: its own cards and those shown at a
+/// showdown, the others made up ([`rebuild_seen`]).
+fn seen_by(state: &nlhe::State, me: usize) -> Result<nlhe::State, String> {
     if !state.is_terminal() {
         return Err("observe_hand takes a finished hand".into());
     }
@@ -251,8 +268,7 @@ pub fn observe_seen<B: Bucketer + Send + Sync + 'static>(
         state.button(),
     )
     .map_err(|e| format!("{e:?}"))?;
-    let seen = rebuild_seen(&config, state.history(), state.board(), &known);
-    x.observe_hand(&seen, me)
+    Ok(rebuild_seen(&config, state.history(), state.board(), &known))
 }
 
 /// The id of the agent named `name` at `place` of an arena lineup (DESIGN 4.3):

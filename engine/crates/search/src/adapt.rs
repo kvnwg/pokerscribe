@@ -52,8 +52,8 @@ use nlhe::{Action, Card, State, Street};
 use oppmodel::notes::normal_cdf;
 use oppmodel::tilt::strength_from_weights;
 use oppmodel::{
-    situation_of, Book, Environment, Evidence, Format, HandObs, Ledger, Observer6, PlayerModel,
-    Scratch, FEATURES,
+    situation_of, Book, CountModel, Environment, Evidence, Format, HandObs, Ledger, Note,
+    NoteConfig, Observer6, PlayerModel, Scratch, FEATURES,
 };
 use serde::{Deserialize, Serialize};
 
@@ -423,6 +423,29 @@ pub struct RoundReport {
     pub gifts_missed: usize,
 }
 
+/// One opponent's decisions in one hand, scored before the model learned the hand (FC-M's
+/// M1-6, `docs/research/runs/l3/DESIGN.md` 10 and 11; [`Adapt::set_scoring`]): minus the
+/// log-likelihood in nats of the actions under the model (`model`), σ* (`sigma`), the B0-like
+/// counts (`count`) and the counts with three size bins (`count_sizes`), each predictor having
+/// learned every earlier hand of the stream and none of this one, as F2's M1 scores.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct HandScore {
+    pub id: String,
+    pub model: f64,
+    pub sigma: f64,
+    pub count: f64,
+    pub count_sizes: f64,
+    pub decisions: usize,
+}
+
+/// The scores of [`Adapt::set_scoring`]: the count models by id, from the stream's start.
+#[derive(Default)]
+struct Scorer {
+    on: bool,
+    counts: HashMap<String, [CountModel; 2]>,
+    scores: Vec<HandScore>,
+}
+
 /// What [`Adapt::observe_hand`] did.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct HandReport {
@@ -447,6 +470,8 @@ pub struct Adapt<B: Bucketer + Sync + Send = Arc<Buckets>> {
     caches: Mutex<Caches>,
     counts: Mutex<AdaptCounts>,
     scratch: Mutex<Scratch>,
+    /// FC-M's scores ([`Adapt::set_scoring`]).
+    scorer: Mutex<Scorer>,
     /// A test's clock with no room for X's solve ([`Adapt::squeeze_clock_for_tests`]).
     squeezed: AtomicBool,
 }
@@ -688,6 +713,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             caches: Mutex::new(Caches::new()),
             counts: Mutex::new(AdaptCounts::default()),
             scratch: Mutex::new(Scratch::new()),
+            scorer: Mutex::new(Scorer::default()),
             squeezed: AtomicBool::new(false),
         };
         Ok(adapt)
@@ -859,7 +885,54 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         };
         *self.ids.write().unwrap() = Ids::None;
         *self.counts.lock().unwrap() = AdaptCounts::default();
+        {
+            let mut scorer = self.scorer.lock().unwrap();
+            scorer.counts.clear();
+            scorer.scores.clear();
+        }
         self.replace_book(book)
+    }
+
+    /// FC-M's M1-6 (DESIGN 11): with `on`, each hand [`Adapt::observe_hand`] or
+    /// [`Adapt::observe_models`] learns has each opponent's decisions scored first
+    /// ([`HandScore`]), and [`Adapt::take_scores`] hands the scores over. Reads only: the book
+    /// and every decision are the same on or off. The count models start afresh with each
+    /// stream ([`Adapt::new_stream`]) and when scoring is turned off.
+    pub fn set_scoring(&self, on: bool) {
+        let mut scorer = self.scorer.lock().unwrap();
+        scorer.on = on;
+        if !on {
+            scorer.counts.clear();
+            scorer.scores.clear();
+        }
+    }
+
+    /// The scores since the last call ([`Adapt::set_scoring`]), in the order taken.
+    pub fn take_scores(&self) -> Vec<HandScore> {
+        std::mem::take(&mut self.scorer.lock().unwrap().scores)
+    }
+
+    /// F2's notes on the player `id` in the book (`oppmodel::notes`, the default note
+    /// settings, the book's model constants); `None` for an id the book hasn't (N1-6).
+    pub fn notes(&self, id: &str) -> Option<Vec<Note>> {
+        let book = self.book.read().unwrap();
+        let p = book.player(id)?;
+        let m = book.store().snapshot(p);
+        Some(oppmodel::notes(&m, book.store().config(), &NoteConfig::default()))
+    }
+
+    /// The posterior means of the player's class nodes' features and of its image's two
+    /// nodes' (θ̂): where an oracle's numbers lie, to read a note's sign against (N1-6).
+    pub fn posterior_means(
+        &self,
+        id: &str,
+    ) -> Option<(Vec<[f64; FEATURES]>, [[f64; FEATURES]; 2])> {
+        let book = self.book.read().unwrap();
+        let p = book.player(id)?;
+        let m = book.store().snapshot(p);
+        let dense = m.dense_posteriors().into_iter().map(|(mean, _)| mean).collect();
+        let image = [0, 1].map(|j| m.image.nodes[j].mean.map(|x| x as f64));
+        Some((dense, image))
     }
 
     /// The seat of the opponent X plays at `public` with a profile (5.1); `None` where X plays
@@ -1368,21 +1441,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     /// ledgers committed, and a new view. Once per hand, after all its plays. A frozen book
     /// learns nothing.
     pub fn observe_hand(&self, state: &State, me: usize) -> Result<HandReport, String> {
-        if !state.is_terminal() {
-            return Err("observe_hand takes a finished hand".into());
-        }
-        let ids = self
-            .ids
-            .read()
-            .unwrap()
-            .by_seat(me, state.num_players());
-        if ids.len() != state.num_players() {
-            return Err(format!(
-                "{} seats' ids for a hand of {} (set_ids or set_places)",
-                ids.len(),
-                state.num_players()
-            ));
-        }
+        let ids = self.hand_ids(state, me)?;
         let mut report = HandReport::default();
         if self.frozen {
             return Ok(report);
@@ -1392,23 +1451,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         {
             let mut book = self.book.write().unwrap();
             let mut scratch = self.scratch.lock().unwrap();
-            let mut observer = Observer6::new(&self.s.bp, &self.env);
-            let mut obs = HandObs::default();
-            for (opp, id) in ids.iter().enumerate() {
-                let Some(id) = id else {
-                    continue;
-                };
-                if opp == me {
-                    continue;
-                }
-                observer.observe(state, me, opp, &mut obs);
-                if obs.decisions.is_empty() && obs.shown.is_none() {
-                    continue;
-                }
-                let p = book.player_or_add(id).map_err(|e| e.to_string())?;
-                book.observe(p, &obs, &mut scratch);
-                report.updated += 1;
-            }
+            report.updated = self.learn_models(&mut book, &mut scratch, state, me, &ids)?;
             let mut touched: Vec<usize> = Vec::new();
             for r in &report.rounds {
                 let id = ids[r.seat].as_ref().expect("a round X played has j's id");
@@ -1436,6 +1479,103 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         }
         self.refresh();
         Ok(report)
+    }
+
+    /// Learns the finished hand `state`, seen from seat `me`, into the opponents' models alone
+    /// (as [`Adapt::observe_hand`] does, scores included): no rounds, no ledgers, nothing of
+    /// X's own decisions, so the seat may have been played by any agent. For FC-M's oracle
+    /// books (N1-6: a long run of a bot watched from a blueprint's seat). A frozen book learns
+    /// nothing. Returns the opponents whose model learned the hand.
+    pub fn observe_models(&self, state: &State, me: usize) -> Result<usize, String> {
+        let ids = self.hand_ids(state, me)?;
+        if self.frozen {
+            return Ok(0);
+        }
+        let updated = {
+            let mut book = self.book.write().unwrap();
+            let mut scratch = self.scratch.lock().unwrap();
+            let updated = self.learn_models(&mut book, &mut scratch, state, me, &ids)?;
+            book.end_hand();
+            updated
+        };
+        self.refresh();
+        Ok(updated)
+    }
+
+    /// The ids by seat of the finished hand `state` X watched from seat `me`.
+    fn hand_ids(&self, state: &State, me: usize) -> Result<Vec<Option<String>>, String> {
+        if !state.is_terminal() {
+            return Err("observe_hand takes a finished hand".into());
+        }
+        let ids = self
+            .ids
+            .read()
+            .unwrap()
+            .by_seat(me, state.num_players());
+        if ids.len() != state.num_players() {
+            return Err(format!(
+                "{} seats' ids for a hand of {} (set_ids or set_places)",
+                ids.len(),
+                state.num_players()
+            ));
+        }
+        Ok(ids)
+    }
+
+    /// Each opponent's model learns what seat `me` saw of the hand (Observer6), each
+    /// opponent's decisions scored first when scoring is on ([`HandScore`]). Returns the
+    /// opponents whose model learned it.
+    fn learn_models(
+        &self,
+        book: &mut Book,
+        scratch: &mut Scratch,
+        state: &State,
+        me: usize,
+        ids: &[Option<String>],
+    ) -> Result<usize, String> {
+        let mut scorer = self.scorer.lock().unwrap();
+        let mut observer = Observer6::new(&self.s.bp, &self.env);
+        let mut obs = HandObs::default();
+        let mut updated = 0;
+        for (opp, id) in ids.iter().enumerate() {
+            let Some(id) = id else {
+                continue;
+            };
+            if opp == me {
+                continue;
+            }
+            observer.observe(state, me, opp, &mut obs);
+            if obs.decisions.is_empty() && obs.shown.is_none() {
+                continue;
+            }
+            let p = book.player_or_add(id).map_err(|e| e.to_string())?;
+            if scorer.on && !obs.decisions.is_empty() {
+                let cfg = book.store().config().clone();
+                let m = book.store().snapshot(p);
+                let model = -m.predictive_log_lik(&obs, &cfg, false, scratch);
+                let sigma = -m.predictive_log_lik(&obs, &cfg, true, scratch);
+                let counts = scorer.counts.entry(id.clone()).or_insert_with(|| {
+                    [
+                        CountModel::new(cfg.n0, cfg.floor, false),
+                        CountModel::new(cfg.n0, cfg.floor, true),
+                    ]
+                });
+                let (count, count_sizes) = (-counts[0].log_lik(&obs), -counts[1].log_lik(&obs));
+                counts[0].update(&obs);
+                counts[1].update(&obs);
+                scorer.scores.push(HandScore {
+                    id: id.clone(),
+                    model,
+                    sigma,
+                    count,
+                    count_sizes,
+                    decisions: obs.decisions.len(),
+                });
+            }
+            book.observe(p, &obs, scratch);
+            updated += 1;
+        }
+        Ok(updated)
     }
 
     /// The rounds of the finished hand that X played against an opponent with a profile:

@@ -1093,6 +1093,13 @@ an opponent j with a profile it runs its own round on S's machinery:
   model snapshot and budget) made when the book or the seats' ids (`set_ids`) change, under a
   process-wide generation that keys every cache. `new_stream`, `save_book`, `load_book`,
   `ledger`, `take_counts`.
+- **FC-M's readers** (`PREREG_FC.md`): with `set_scoring(true)` each hand learned has each
+  opponent's decisions scored first (`HandScore`: minus the log-likelihood under the model,
+  under σ*, under the B0-like counts and under the counts with sizes, the counts learning
+  each stream afresh; `take_scores`), M1-6's numbers. Reads only: the same reports and book
+  bytes on or off. `observe_models` learns a hand into the models alone (no rounds, no
+  ledgers, so another agent may play X's seat): N1-6's oracle books. `notes(id)` and
+  `posterior_means(id)` read a player's notes and θ̂.
 - **The clock** (8): X's solve runs only where it fits in what the reference solve left
   (`x_fits`: a quarter more than the reference's time); otherwise λ = 0 for the commit,
   counted (`l3_skipped_clock`, `l3_skipped_clock_resolve`).

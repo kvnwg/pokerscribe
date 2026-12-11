@@ -181,7 +181,10 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     sessions. extra["hand_index"] gives each hand's k (its place in the duplicate order),
     extra["sessions"] its session, extra["x_streams"] X's report at the end of each stream
     ({"session", "rotation", "report", "unobserved"}: hands the engine couldn't follow,
-    learned nothing from), and save_books a folder for each stream's end book.
+    learned nothing from; "m1": FC-M's M1-6 scores, each opponent id's minus log-likelihood
+    of its decisions in the stream's last M1_SCORED hands under the model, σ* and the B0-like
+    counts, each taken before the hand was learned, see m1_summary), and save_books a folder
+    for each stream's end book.
     numbers "deck" (a test hook): the duplicate order with the session mode's numbers."""
     assert method in METHODS, method
     assert players in sim.PLAYERS, players
@@ -198,6 +201,8 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     sa["profiles"] = prof
     x_name = sim.agent_name(base)
     x = sim.strategy(x_name) if sim.is_x(x_name) else None
+    if x is not None:
+        x.set_scoring(True)
     assert x is None or sessions, "L3's X plays in the session mode (sessions > 0)"
     assert not sim.is_x(sim.agent_name(other)), "L3's X is the base variant"
     assert numbers in ("hand", "deck"), numbers
@@ -210,7 +215,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
                  for r in range(players) for dd in range(sessions)]
     else:
         order = range(start, start + n)
-    unobserved = 0
+    unobserved, m1 = 0, {}
     for k in order:
         sim.clear_advice_cache()
         d, r = deal(k, method, players)
@@ -223,7 +228,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
         if x is not None:
             if d % sessions == 0:
                 x.new_stream()
-                unobserved = 0
+                unobserved, m1 = 0, {}
             ids = sim.sim_ids(names, styles.index("app"))
             x.set_ids(ids)
         net_a = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sa, stacks, names, prof, number,
@@ -297,10 +302,16 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
                 unobserved += 1
             else:
                 x.observe_hand(final, ids)
+                scores = x.take_scores()  # this hand's, taken before it was learned
+                if d % sessions >= sessions - M1_SCORED:
+                    for sc in scores:
+                        acc = m1.setdefault(sc["id"], dict.fromkeys(M1_FIELDS, 0.0))
+                        for f in M1_FIELDS:
+                            acc[f] += sc[f]
             if d % sessions == sessions - 1:
                 q = d // sessions
                 extra["x_streams"].append({"session": q, "rotation": r, "report": x.report(),
-                                           "unobserved": unobserved})
+                                           "unobserved": unobserved, "m1": m1})
                 if save_books:
                     os.makedirs(save_books, exist_ok=True)
                     x.save_book(os.path.join(save_books, f"{table}-s{q}-r{r}.psbook"))
@@ -473,6 +484,41 @@ def t_as_z(t: float, df: int) -> float:
     if p <= 0.0:
         return math.copysign(math.inf, t)
     return math.copysign(-NormalDist().inv_cdf(p / 2.0), t)
+
+
+# FC-M's M1-6 (docs/research/runs/l3/DESIGN.md, 11; PREREG_FC.md): the last M1_SCORED hands of
+# each stream are scored, as M1 scored the last 100 of each session.
+M1_SCORED = 100
+M1_FIELDS = ("model", "sigma", "count", "count_sizes", "decisions")
+M1_BASELINES = (("sigma", "σ*"), ("count", "the B0-like counts"), ("count_sizes", "the counts with sizes"))
+
+
+def m1_summary(streams) -> dict:
+    """M1-6 from the streams' "m1" scores (minus log-likelihoods in nats), by opponent id and
+    pooled: each sum, the gain 1 - model / baseline against σ*, the B0-like counts and the counts
+    with sizes, and the z of the paired per-stream differences 0.95 baseline - model (the 5%
+    margin in, as F2's M1), streams as the unit. Reported in the free check, never judged
+    there."""
+    groups: dict = defaultdict(list)
+    for st in streams:
+        pooled = dict.fromkeys(M1_FIELDS, 0.0)
+        for pid, acc in st.get("m1", {}).items():
+            groups[pid].append(acc)
+            for f in M1_FIELDS:
+                pooled[f] += acc[f]
+        if pooled["decisions"]:
+            groups["pooled"].append(pooled)
+    out = {}
+    for pid, rows in groups.items():
+        tot = {f: sum(r[f] for r in rows) for f in M1_FIELDS}
+        row = {"streams": len(rows), **tot}
+        for key, _ in M1_BASELINES:
+            row[f"gain_vs_{key}"] = 1.0 - tot["model"] / tot[key] if tot[key] > 0 else float("nan")
+            d = [0.95 * r[key] - r["model"] for r in rows]
+            m, se = summary(d) if len(d) > 1 else (0.0, 0.0)
+            row[f"z_vs_{key}"] = m / se if se > 0 else float("nan")
+        out[pid] = row
+    return out
 
 
 def session_line(values, sessions, decks) -> str:
@@ -651,6 +697,12 @@ def main():
                 print(f"          L3's X: {len(extra['x_streams'])} streams, {counts['x_decisions']} decisions "
                       f"in its rounds ({counts['mixed']} mixed), {counts['as_s']} as S; {missed} hands not learned "
                       f"(the engine couldn't follow them)", flush=True)
+                m1s = m1_summary(extra["x_streams"])
+                if "pooled" in m1s:
+                    p = m1s["pooled"]
+                    print(f"          M1-6 (the last {M1_SCORED} hands of each stream, {p['decisions']:.0f} decisions): "
+                          + "; ".join(f"vs {label} {100 * p['gain_vs_' + key]:+.1f}%, z {p['z_vs_' + key]:.1f}"
+                                      for key, label in M1_BASELINES), flush=True)
         saved["tables"][table] = {"diffs": diffs, "adjusted": extra["adjusted"], "decks": extra["decks"],
                                   "checked_down": extra["checked_down"], "x": extra["x"], "weights": extra["weights"],
                                   "resampled": extra["resampled"], "resampled_raw": extra["resampled_raw"],
@@ -660,6 +712,7 @@ def main():
                                   "hidden_seconds": extra["hidden_seconds"], "hand_over": extra["hand_over"],
                                   "hand_index": extra["hand_index"], "sessions": extra["sessions"],
                                   "x_streams": extra["x_streams"],
+                                  "m1": m1_summary(extra["x_streams"]) if extra["x_streams"] else None,
                                   # the lines' counts, for tools/shards.py to add up
                                   "problems": dict(sa["problems"]), "other_problems": dict(sb["problems"]),
                                   "agent": {k: sa["agent"].get(k, 0) + sb["agent"].get(k, 0)

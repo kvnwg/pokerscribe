@@ -1,0 +1,39 @@
+{
+  "format": "pokerscribe-l3/1",
+  "l3": {
+    "p_max": 0.8,
+    "sign_ramp": [0.8, 0.95],
+    "size_ramp": [0.25, 0.5],
+    "n_eff_min": 10.0,
+    "eps0_bb": 0.05,
+    "gamma": 1.0,
+    "gift_floor": 0.02,
+    "gifts": "posterior",
+    "b_start_bb": 0.0,
+    "safety": "measured",
+    "ranges": "model"
+  },
+  "model": {
+    "tau": [1.0, 0.6, 0.6, 0.45, 0.35, 0.3],
+    "tau_image": 0.15,
+    "half_life": 1000.0,
+    "n0": 20.0,
+    "floor": 0.02,
+    "newton_steps": 3,
+    "hazard_hands": 1000.0,
+    "max_run": 500,
+    "change_window": 15,
+    "change_threshold": 0.5,
+    "relax": 0.3,
+    "image_hands": 100,
+    "showdowns_kept": 1000,
+    "population_min": 30.0,
+    "population_prior": 2.0
+  },
+  "notes": {
+    "status": "Provisional: the starting values of DESIGN.md 5.5 and F2's model constants (the code's defaults, 11 Dec 2026). PREREG_FC.md's development round may change p_max and eps0_bb only, for a written reason, before this file is frozen (its sha256 in PREREG_FC.md) and before any judged run.",
+    "gamma": "1 in the free check (the budget funded by the measured gifts); the shadow ledger at gamma 0 is reported beside it. The gate's value is Kevin's (DESIGN 17, K2).",
+    "safety": "measured: two solves and two best-response passes a commit. kappa and gifts=support are not built in version 1 and are refused.",
+    "model": "F2's constants as oppmodel::ModelConfig::default() has them; n0 20 gives w = n / (n + 20) (DESIGN 5.6)."
+  }
+}

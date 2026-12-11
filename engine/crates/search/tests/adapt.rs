@@ -730,6 +730,77 @@ fn x_learns_only_what_its_seat_saw() {
     assert!(search::adapt_host::observe_seen(&real, &play(5, &mut rng, |st, rng| sample(&real, st, rng)), 9).is_err());
 }
 
+/// FC-M (DESIGN 11, PREREG_FC.md). M1-6's scoring reads only: with it on X gives the same
+/// reports and learns the same book, to the byte, as with it off, and each opponent who
+/// decided in a hand has one finite score of it, the count models starting afresh with each
+/// stream. observe_models (N1-6's oracle books) learns the models exactly as observe_hand,
+/// with the same scores, but no ledgers. Notes and posterior means are None for an id the book
+/// hasn't.
+#[test]
+fn scoring_reads_only_and_observe_models_learns_the_models_alone() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let copy = |b: &Book| Book::from_bytes(&b.to_bytes().unwrap(), &Environment::simulator(), &sigma_star()).unwrap();
+    let book = station_book(&bp, 100);
+    let plain = x_agent(&bp, &leaf, settings(), copy(&book), L3Config::default(), false);
+    let scored = x_agent(&bp, &leaf, settings(), copy(&book), L3Config::default(), false);
+    let models = x_agent(&bp, &leaf, settings(), book, L3Config::default(), false);
+    scored.set_scoring(true);
+    models.set_scoring(true);
+    let hands = if cfg!(debug_assertions) { 2 } else { 6 };
+    let mut rng = Rng::new(41);
+    let mut all = Vec::new();
+    for seed in 1000..1000 + hands {
+        let state = play(seed, &mut rng, |st, rng| sample(&plain, st, rng));
+        let decided: Vec<String> = (1..PLAYERS)
+            .filter(|&s| state.history().iter().any(|a| a.seat as usize == s))
+            .map(|s| IDS[s].unwrap().to_string())
+            .collect();
+        let a = plain.observe_hand(&state, 0).unwrap();
+        let b = scored.observe_hand(&state, 0).unwrap();
+        assert_eq!(a, b, "scoring changes no report");
+        assert_eq!(plain.book_bytes().unwrap(), scored.book_bytes().unwrap(), "nor the book");
+        assert_eq!(models.observe_models(&state, 0).unwrap(), a.updated);
+        let s = scored.take_scores();
+        assert_eq!(s, models.take_scores(), "the same scores from observe_models");
+        assert_eq!(s.iter().map(|x| x.id.clone()).collect::<Vec<_>>(), decided);
+        for x in &s {
+            assert!(x.decisions > 0);
+            for v in [x.model, x.sigma, x.count, x.count_sizes] {
+                assert!(v.is_finite() && v >= 0.0, "{x:?}");
+            }
+        }
+        all.extend(s);
+        for id in IDS.iter().flatten() {
+            assert_eq!(plain.posterior_means(id), models.posterior_means(id), "{id}");
+            let json = |x: &Adapt<Category>| serde_json::to_string(&x.notes(id)).unwrap();
+            assert_eq!(json(&plain), json(&models), "{id}");
+        }
+        assert!(plain.ledger("sim:station").is_some() && models.ledger("sim:station").unwrap().searched_pots == 0);
+    }
+    assert!(plain.take_scores().is_empty(), "scoring is off by default");
+    assert!(all.iter().any(|x| x.id == "sim:station") && all.len() >= hands as usize);
+    // The count models learn within a stream: a stream started afresh scores the first hand as
+    // the first stream did, and turning scoring off drops what was taken.
+    let first = &all[0];
+    scored.new_stream(Some(copy(&station_book(&bp, 100)))).unwrap();
+    scored.set_ids(&ids());
+    let state = play(1000, &mut Rng::new(41), |st, rng| sample(&scored, st, rng));
+    scored.observe_hand(&state, 0).unwrap();
+    assert_eq!(&scored.take_scores()[0], first);
+    scored.observe_hand(&state, 0).unwrap();
+    scored.set_scoring(false);
+    assert!(scored.take_scores().is_empty());
+    for x in [&plain, &scored, &models] {
+        assert!(x.notes("sim:nobody").is_none() && x.posterior_means("sim:nobody").is_none());
+    }
+    // A frozen book learns nothing and scores nothing.
+    let frozen = x_agent(&bp, &leaf, settings(), empty_book(), L3Config::default(), true);
+    frozen.set_scoring(true);
+    assert_eq!(frozen.observe_models(&state, 0).unwrap(), 0);
+    assert!(frozen.take_scores().is_empty() && frozen.notes("sim:station").is_none());
+}
+
 #[test]
 fn a_new_stream_is_a_fresh_object_and_the_generation_only_grows() {
     let bp = blueprint();
