@@ -432,6 +432,10 @@ the gate: `docs/research/runs/phase8/README.md`.
   its probability over the mapping's draws (each raise between two menu raises followed both
   ways, by the same read rules), as the heads-up `decision_points_mapped` does: the table
   preflop search values its flop starts with it (`engine/crates/search`, ROADMAP 4.1 item 2c).
+  `mapped_readings_of` keeps those readings apart and says how the real action taken there is
+  read at each (the edges, with weights: 1 on each edge that lands on an action the node
+  plays exactly, else play's reading, one edge or the mapping's two), leaving out a reading
+  with no edge of the action's kind: L3's six-max observer (`engine/crates/oppmodel`).
   It keeps the file's probabilities as they were loaded (no copy), so a process holding a
   six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
   blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
@@ -584,6 +588,11 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   decision point of the street with the seat to act, and over 300 translation seeds each
   is the one drawn as often as its probability says (within 5 standard errors), with the
   default rules and with `never_all_in`.
+- `tests/mapped_readings.rs` (L3): over 400 random hands with raises of any size,
+  `mapped_readings_of` grouped by node is `decision_points_mapped`, a node left out has no
+  edge of the action's kind, each reading's edges are weight 1 on edges landing on the action
+  or one or two edges summing to 1, and with a single reading the action's likelihood for
+  any hand is `mapped_action_prob_for_range`'s.
 - `tests/limps.rs`: limps in the tree (`limp: everyone`): every seat may limp and limp behind,
   and every hand without such a limp is the menu's own tree, node for node and ending for
   ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and
