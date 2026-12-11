@@ -9,7 +9,8 @@
 //!   that our own actions in X's rounds are read by what X played (the behavioural mixture
 //!   below), and j's range for X's own solve is the model's: each of j's actions multiplies a
 //!   hand's weight by `w π_θ̂(a | b(h)) + (1 - w) ℓ(a | h)`, π_θ̂ the model's tilt of the floored
-//!   σ* ([`Observer6::tilted_probs`]) and ℓ S's reading (the blueprint). With `w = 0` that is
+//!   σ* ([`Observer6::tilted_probs`]) and ℓ S's reading (the blueprint, or S's solve in a searched
+//!   multiway round). With `w = 0` that is
 //!   S's reading exactly.
 //! - **Two solves a commit** (5.3, 5.4): the reference solve (S's inputs for j, our actual
 //!   range: "S from here", S's own solve when nothing earlier in the hand was mixed), and,
@@ -40,8 +41,9 @@
 //! its gift table is the commit's. κ by street comes from a calibration on measured commits
 //! (`tools/l3_kappa.py`); without one the option is refused.
 //!
-//! Version 1 refuses S's multiway search (its rounds would read ranges from multiway solves
-//! X doesn't mix in) and doesn't build `gifts=support` (5.5): refused by name.
+//! Rounds of three or more players are S's, with S's multiway search where S has it: X's
+//! ranges read such a round by S's solve there as S does, j's actions by the model over that
+//! reading (5.2). Version 1 doesn't build `gifts=support` (5.5): refused by name.
 //!
 //! Rule 4: a book exists only in our own environments ([`oppmodel::Environment`]); X is only
 //! built from one.
@@ -66,7 +68,7 @@ use serde::{Deserialize, Serialize};
 use crate::agent::{extras_for, plan_probs, row_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::real::{board_at, config, rebuild, street_start};
-use crate::six::{previous, searched_round, table_key, Multiway, Search6};
+use crate::six::{previous, searched_round, table_key, MultiRound, Search6};
 use crate::solve::{
     live_combos, prune_of, solve_street_with, Extras, Inputs, SolveError, StreetSolve,
 };
@@ -621,19 +623,20 @@ fn mixture_rows(seg: &Segment, round: (&[Action], &[usize]), upto: usize, node: 
     out
 }
 
-/// j's actions read by the model (5.2): S's reading ℓ, mixed with the model's probability by
-/// bucket where the model reads the action.
-struct ModelReader<'a, B> {
-    bp: &'a TableBlueprint<B>,
+/// j's actions read by the model (5.2): S's reading ℓ (the blueprint, or S's solve in a
+/// searched multiway round), mixed with the model's probability by bucket where the model
+/// reads the action.
+struct ModelReader<'a> {
+    ell: &'a dyn ActionModel,
     /// w and the model's probability of the action by bucket (strength order).
     tilted: Option<(f64, Vec<f64>)>,
     /// Each combo's bucket on the board then (strength order).
     bucket: Vec<u16>,
 }
 
-impl<B: Bucketer + Sync> ActionModel for ModelReader<'_, B> {
+impl ActionModel for ModelReader<'_> {
     fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
-        ActionModel::probs(self.bp, before, action, hands, out);
+        self.ell.probs(before, action, hands, out);
         if let Some((w, t)) = &self.tilted {
             for (h, o) in hands.iter().zip(out.iter_mut()) {
                 let b = self.bucket[combo_index(h[0], h[1])] as usize;
@@ -699,6 +702,27 @@ impl<B: Bucketer + Sync + Send> ActionModel for OwnPreflop<'_, B> {
     }
 }
 
+/// An action in a searched multiway round as S's solve there reads it
+/// ([`MultiRound::ranges_after`]): the strategy at the action's node of the round's tree, the
+/// searcher's (`own`) by what S played.
+struct MultiReader<'a, B: Bucketer + Sync + Send> {
+    round: &'a MultiRound<B>,
+    node: u32,
+    /// The action's index among the node's.
+    action: usize,
+    own: bool,
+}
+
+impl<B: Bucketer + Sync + Send> ActionModel for MultiReader<'_, B> {
+    fn probs(&self, _before: &PublicState<'_>, _action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        let mut row = vec![0.0; self.round.solve.tree().num_actions(self.node)];
+        for (h, o) in hands.iter().zip(out.iter_mut()) {
+            self.round.row(self.node, combo_index(h[0], h[1]), self.own, &mut row);
+            *o = row[self.action];
+        }
+    }
+}
+
 /// j's material nodes in a round's tree: p and the model's rows by bucket.
 struct Restrictions {
     /// By street-tree node: p, the rows (`[bucket][action]`), the node's path and |θ̂| there
@@ -744,11 +768,6 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
     /// them takes them).
     pub fn new(s: Search6<B>, mut book: Book, cfg: L3Config, frozen: bool) -> Result<Adapt<B>, String> {
         cfg.check()?;
-        if !matches!(s.settings.multiway, Multiway::Blueprint) {
-            return Err("L3 version 1 plays S's multiway rounds as S does only with the blueprint \
-                        there (multiway search is a later version)"
-                .into());
-        }
         let env = book.environment().clone();
         if !env.is_ours() {
             return Err(format!("a book of the {} environment can't play (rule 4)", env.name()));
@@ -1057,9 +1076,36 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         };
         let mut observer = Observer6::new(&self.s.bp, &self.env);
         let mut state = rebuild(&cfg, &history[..from], public.board());
-        for m in &history[from..to] {
+        // A round S played with its multiway search: every seat's actions are read by S's
+        // solve there as far as S reads the round by it (the solve, the end of its reading and
+        // the node reached), j's by the model over that reading; after it, as in a round Mark
+        // 3 plays (5.2).
+        let mut reading = if own_by_solve {
+            None
+        } else {
+            self.s.multiway_reading(public, prev, me).map(|(round, end)| (round, end, 0u32))
+        };
+        for (i, m) in history.iter().enumerate().take(to).skip(from) {
             let before = PublicState::new(&state);
             let seat = m.seat as usize;
+            let step = match &reading {
+                Some((round, end, at)) if i < *end => round.step(*at, m.action).map(|(a, child)| (*at, a, child)),
+                _ => None,
+            };
+            if let (Some((node, a, child)), Some((round, _, at))) = (step, reading.as_mut()) {
+                let solve = MultiReader { round: &**round, node, action: a, own: seat == me };
+                if seat != me {
+                    if let Some(sv) = view.seat(seat, me) {
+                        let reader = self.model_reader(&mut observer, sv, &state, &before, m.action, belief.seat(seat), &solve);
+                        model.update(&before, m.action, &reader);
+                    }
+                }
+                belief.update(&before, m.action, &solve);
+                *at = child;
+                state.apply(m.action).expect("the public history is legal in its own table");
+                continue;
+            }
+            reading = None;
             if seat == me {
                 let reader: &dyn ActionModel = if own_by_solve {
                     &own
@@ -1071,7 +1117,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
                 belief.update(&before, m.action, reader);
             } else {
                 if let Some(sv) = view.seat(seat, me) {
-                    let reader = self.model_reader(&mut observer, sv, &state, &before, m.action, belief.seat(seat));
+                    let reader = self.model_reader(&mut observer, sv, &state, &before, m.action, belief.seat(seat), &*self.s.bp);
                     model.update(&before, m.action, &reader);
                 }
                 belief.update(&before, m.action, &*self.s.bp);
@@ -1099,7 +1145,8 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
         before: &PublicState<'_>,
         action: Action,
         belief: &[f64],
-    ) -> ModelReader<'a, B> {
+        ell: &'a dyn ActionModel,
+    ) -> ModelReader<'a> {
         let street = before.street();
         let board = before.board();
         let nb = observer.num_buckets(street);
@@ -1121,7 +1168,7 @@ impl<B: Bucketer + Sync + Send + 'static> Adapt<B> {
             .tilted_probs(&sv.model, &read, before, action, &strength)
             .map(|t| (read.w as f64, t));
         ModelReader {
-            bp: &self.s.bp,
+            ell,
             tilted,
             bucket,
         }

@@ -1119,8 +1119,15 @@ an opponent j with a profile it runs its own round on S's machinery:
   Tested in `tests/adapt.rs` (S bit for bit at no budget, the measured form's X at a full
   one, a small budget never overspent).
 
-Version 1 refuses S's multiway search and `gifts=support` (not built), and `alias=` without a
-frozen book. Rule 4: a book exists only in our own environments.
+Rounds of three or more players are S's, with S's multiway search where S has it
+(`multi=average` or `final`, as S_pf plays): X's ranges read such a round as S does, by the
+solve of S's last decision there played from one (`Search6::multiway_reading`,
+`MultiRound::step`), up to where S's reading ends, and j's actions in it by the model over
+that solve's reading (DESIGN 5.2). Tested in `tests/adapt.rs`
+(`x_reads_s_s_multiway_rounds_by_its_solve_as_s_does`: S bit for bit where nothing is
+material, the model's range S's belief at w = 0, S's belief with a learned book). Version 1
+refuses `gifts=support` (not built) and `alias=` without a frozen book. Rule 4: a book exists
+only in our own environments.
 
 **Ids.** X keys its book by the players' ids, given either by seat (`set_ids`, the simulator's
 `sim:<bot>`) or by place (`set_places`): X sits at a place of a rotating lineup, each other

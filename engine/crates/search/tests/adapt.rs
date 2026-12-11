@@ -21,6 +21,9 @@
 //!   answers and leave the book's bytes, the ledgers and the generation unchanged (property 6).
 //! - A new stream is a fresh object; the generation only grows; the clock skips X's solve and
 //!   counts it; the options version 1 doesn't build are refused.
+//! - With S's multiway search (seat 2 sees some flops), X reads a round S played by a multiway
+//!   solve as S does: S bit for bit where nothing is material, the model's range S's belief at
+//!   w = 0, and S's belief with a learned book wherever every round so far was S's.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -1030,14 +1033,11 @@ fn the_constants_and_the_options_version_1_does_not_build() {
     let m = cfg.materiality(&e);
     assert!((m - 2.0 / 3.0 * 0.5).abs() < 1e-6, "{m}");
 
-    // The book and the agent refuse what version 1 can't play.
+    // The book and the agent refuse what version 1 can't play (S's multiway search it plays:
+    // x_reads_s_s_multiway_rounds_by_its_solve_as_s_does).
     let bp = blueprint();
     let leaf = tables(&bp);
-    let multi = SixSettings {
-        multiway: Multiway::Search(MultiSix::plan()),
-        ..settings()
-    };
-    assert!(Adapt::new(Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), multi), empty_book(), cfg.clone(), false).is_err());
+    assert!(Adapt::new(Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), multi_settings()), empty_book(), cfg.clone(), false).is_ok());
     let x = Adapt::new(Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), settings()), empty_book(), cfg.clone(), false).unwrap();
     assert!(x.with_alias("sim:lbr6", "sim:station").is_err(), "alias= only with frozen=1");
     let mut other = empty_book();
@@ -1140,4 +1140,94 @@ fn the_model_s_range_for_j_is_s_s_at_w_zero_and_keeps_what_sigma_never_plays() {
     }
     println!("{flops} flops, {kept} hands σ* never plays kept by the model");
     assert!(flops >= 2 && kept > 0);
+}
+
+/// Seat 2 sees the flop: it calls before the flop, checks when it can and folds to a bet
+/// after it, so a flop can start with three players (a round S plays with its multiway
+/// search) and the turn with two; seats 1 and 3 as in `opponent`.
+fn opponent_three(seat: usize, state: &State, rng: &mut Rng) -> Action {
+    if seat != 2 {
+        return opponent(seat, state, rng);
+    }
+    if state.legal_actions().check {
+        Action::Check
+    } else if state.street() == Street::Preflop {
+        Action::Call
+    } else {
+        Action::Fold
+    }
+}
+
+fn play_three(seed: u64, rng: &mut Rng, mut ours: impl FnMut(&State, &mut Rng) -> Action) -> State {
+    let mut s = hand(seed);
+    while let Some(seat) = s.current_player() {
+        let a = if seat == 0 { ours(&s, rng) } else { opponent_three(seat, &s, rng) };
+        s.apply(a).unwrap();
+    }
+    s
+}
+
+/// Players in the hand at the start of `street`'s round.
+fn players_at(state: &State, street: Street) -> usize {
+    PLAYERS
+        - state
+            .history()
+            .iter()
+            .filter(|m| m.street.index() < street.index() && m.action == Action::Fold)
+            .count()
+}
+
+fn multi_settings() -> SixSettings {
+    SixSettings {
+        multiway: Multiway::Search(MultiSix {
+            iterations: [2_048; 3],
+            min_iterations: 64,
+            turn_leaf: true,
+            ..MultiSix::plan()
+        }),
+        ..settings()
+    }
+}
+
+#[test]
+fn x_reads_s_s_multiway_rounds_by_its_solve_as_s_does() {
+    let bp = blueprint();
+    let leaf = tables(&bp);
+    let hands = if cfg!(debug_assertions) { 2 } else { 12 };
+    let s = Search6::new(Arc::clone(&bp), Some(Arc::clone(&leaf)), multi_settings());
+    // Profiles without a decision (w = 0): X plays its rounds of two and nothing is material,
+    // so it is S bit for bit, its reference solves S's solves; the model's range is S's belief
+    // through the multiway rounds too (j's ℓ there is S's solve, not the blueprint).
+    let mut book = empty_book();
+    for id in IDS.iter().flatten() {
+        book.player_or_add(id).unwrap();
+    }
+    let x0 = x_agent(&bp, &leaf, multi_settings(), book, L3Config::default(), true);
+    // A learned station: S's belief wherever every round so far was S's.
+    let xl = x_agent(&bp, &leaf, multi_settings(), station_book(&bp, 60), L3Config::default(), true);
+    let mut rng = Rng::new(31);
+    let (mut decisions, mut multi, mut after, mut played) = (0, 0, 0, 0);
+    for seed in 900..900 + hands {
+        play_three(seed, &mut rng, |st, rng| {
+            let public = PublicState::new(st);
+            decisions += 1;
+            played += assert_same(&x0, &s, st) as usize;
+            let street = st.street();
+            if street != Street::Preflop {
+                let want = s.round_ranges(&public, street, 0);
+                let (belief, model) = x0.round_ranges(&public, street, 0);
+                assert_eq!(belief, *want, "at {:?}", st.history());
+                assert_eq!(model, *want, "at {:?}", st.history());
+                let all_s = (1..street.index()).all(|r| players_at(st, Street::ALL[r]) >= 3);
+                if all_s {
+                    assert_eq!(xl.round_ranges(&public, street, 0).0, *want, "at {:?}", st.history());
+                }
+                multi += s.multi_plan(&public).is_some() as usize;
+                after += (1..street.index()).any(|r| s.multiway_reading(&public, Street::ALL[r], 0).is_some()) as usize;
+            }
+            sample(&x0, st, rng)
+        });
+    }
+    println!("{decisions} decisions: {multi} from S's multiway solves, {after} after a round read by one, {played} in X's rounds");
+    assert!(multi > 0 && after > 0 && played > 0, "the test met S's multiway search and X's rounds after it");
 }

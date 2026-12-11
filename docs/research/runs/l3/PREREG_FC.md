@@ -115,7 +115,7 @@ bots, a θ̂ that drifts against R) stops the check and is reported before anyth
 
 | Needed | State |
 | --- | --- |
-| X (`search::adapt`), the book, Observer6, the restricted solves | built and tested (`engine/crates/search/README.md`, "L3's X") |
+| X (`search::adapt`), the book, Observer6, the restricted solves | built and tested (`engine/crates/search/README.md`, "L3's X"). With S_pf's multiway search: see the note below the table |
 | FC-T, FC-B: compare.py's session mode with X as the base | built (`tools/compare.py --sessions`, `app/tests/test_l3.py`) |
 | FC-E1: LBR6 against a learning X, six streams | built (`search lbr6 --rotation`, one X a place) |
 | FC-E2: frozen bait books, `alias=`, `safety=off` | built; the bait books come from FC-T |
@@ -123,6 +123,13 @@ bots, a θ̂ that drifts against R) stops the check and is reported before anyth
 | FC-M: M1-6 and N1-6 from a session's streams | built: M1-6 in X (`Adapt::set_scoring`, the count models in `oppmodel::count`) and `compare.py --sessions` (the "M1-6" line, `m1` in `--save`); N1-6 in `tools/l3_notes.py` (oracle books by `Strategy.observe_models`; `l3_oracle.json`). Tested (`search` tests/adapt.rs, `app/tests/test_l3.py`) and run end to end at $0 on a small six-max blueprint trained in the container (not lab_n, no result read) |
 | FC-K: κ's calibration | built: every round report carries each commit's `p × |θ̂|` beside its D and whether it was measured (not where the clock skipped X's solve), `compare.py --sessions` keeps the measured ones by stream (`commits`) and X's constants (`config`), and `tools/l3_kappa.py` reads them (measured streams only, training tables only). The option itself is built and tested (`search` tests/adapt.rs) |
 | FC-S: X in the latency harness | built (`search table-latency run` with a frozen X and `--x-ids`; `--ms-out`'s `action` for L-0 against L-S). The set at the training tables' bots: the Rust arena hasn't the simulator's bots, so it is recorded with the arena's deviating bots (`call`, `tag-loose`, `mixed-loose`, `raise`) on seed 1,311,241, and L-W's book (DESIGN 8: 10,000 hands of the stations table, built by `compare.py --sessions --save-books`) is read at every opponent seat by its `sim:` ids |
+
+**Found by the lab smoke, fixed before any run (11 Dec 2026).** A smoke on lab_n before the
+merge (X with S_pf's name, compare.py's session mode, 12 hands of stations; not a recorded run,
+no result read) found X refusing S_pf's name: version 1 had refused S's multiway search
+(`multi=average`), though DESIGN 5.1 and 5.2 have X play those rounds as S does and read them
+by S's solve. X now does (`Search6::multiway_reading`; `search` tests/adapt.rs,
+`x_reads_s_s_multiway_rounds_by_its_solve_as_s_does`). Nothing else in this file changes.
 
 Every condition's pieces are built (11 Dec 2026). The lab files' key has arrived (Files,
 above), so the pilot waits only for the build: this code on a commit of main.
