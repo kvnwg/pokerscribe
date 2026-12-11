@@ -2,7 +2,7 @@
 //! the blueprint as the app's seat in tools/simulate.py, compared with B0 in that seat.
 
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use lbr::{
     ActionProbs, AlwaysCall, AlwaysFold, AlwaysRaise, CallOrRaise, PublicState, RaiseSize,
@@ -13,11 +13,54 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::IntoPyObjectExt;
 
-use crate::agents::{check_ante, pfsearch, search6, split_options, trained_ante};
+use crate::agents::{check_ante, pfsearch, search6, search6_x, split_options, trained_ante};
 use crate::game::State;
 
 type Shared = Arc<dyn lbr::Strategy + Send + Sync>;
 type Table = Arc<blueprint::TableBlueprint<Arc<blueprint::Buckets>>>;
+type X = Arc<search::adapt::Adapt>;
+
+/// The app's modules that read a table or act on one (DESIGN 7.1 (3)): a process that has
+/// loaded any of them, or a module inside one, can't open L3's X (the tripwire).
+const APP_READER_MODULES: [&str; 5] = [
+    "app.capture",
+    "app.recognition",
+    "app.vision",
+    "app.interact",
+    "app.ui",
+];
+
+/// The parsed name when `name` asks for L3's X (`search6:` with `adapt=on`). A name that
+/// doesn't parse isn't one, and [`named`] gives its error.
+fn x_name(name: &str) -> Option<search::seat6::Named> {
+    name.strip_prefix(search::seat6::PREFIX)
+        .and_then(|rest| search::seat6::Named::parse(rest).ok())
+        .filter(|n| n.adapt.is_some())
+}
+
+fn is_x(name: &str) -> bool {
+    x_name(name).is_some()
+}
+
+/// The tripwire (rule 4, DESIGN 7.1 (3)): refuses L3's X in a process that has loaded any
+/// of the app's reader, capture, vision, recognition, interact or UI modules. Opponent
+/// profiles run only in our own simulator and arena, never beside a table reader.
+fn tripwire(py: Python<'_>, name: &str) -> PyResult<()> {
+    let modules = py.import("sys")?.getattr("modules")?;
+    let keys: Vec<String> = py.import("builtins")?.getattr("list")?.call1((modules,))?.extract()?;
+    for key in keys {
+        if APP_READER_MODULES
+            .iter()
+            .any(|m| key == *m || key.strip_prefix(m).is_some_and(|r| r.starts_with('.')))
+        {
+            return Err(PyValueError::new_err(format!(
+                "{name}: opponent profiles (adapt=on) never run in a process with the app's \
+                 {key} loaded (rule 4: our own simulator and arena only)"
+            )));
+        }
+    }
+    Ok(())
+}
 
 /// The names [`Strategy`] knows besides `blueprint:<file>`: LBR's chumps.
 const CHUMPS: [&str; 5] = [
@@ -32,14 +75,14 @@ const CHUMPS: [&str; 5] = [
 /// trained with (0 for the chumps), and the table blueprint itself when it is one (for
 /// [`Strategy::reading`]). A strategy file trained with a rake is refused: a strategy asked
 /// from Python plays without one (Phase 10; `run_match` takes a table's rake).
-fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
+fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>, Option<X>), String> {
     if let Some(rest) = name.strip_prefix("route:") {
         let route = blueprint::open_route(rest, blueprint::Load::Read)?;
         let base = rest.split(';').next().unwrap_or("");
         let (base, _) = blueprint::ReadRules::split(base)?;
         let base = base.rsplit_once("?tables=").map_or(base, |(p, _)| p);
         let ante = trained_ante(name, Path::new(base), None)?;
-        return Ok((Arc::new(route) as Shared, ante, None));
+        return Ok((Arc::new(route) as Shared, ante, None, None));
     }
     if let Some(rest) = name.strip_prefix("blueprint:") {
         let (path, tables, load, read) = split_options(rest).map_err(|e| format!("{name}: {e}"))?;
@@ -57,18 +100,25 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
                     .map_err(|e| format!("{name}: {e}"))?
                     .with_read_rules(read),
             );
-            return Ok((b.clone() as Shared, ante, Some(b)));
+            return Ok((b.clone() as Shared, ante, Some(b), None));
         }
         return blueprint::Blueprint::open(path, tables, load)
-            .map(|b| (Arc::new(b) as Shared, ante, None))
+            .map(|b| (Arc::new(b) as Shared, ante, None, None))
             .map_err(|e| format!("{name}: {e}"));
     }
     if let Some(rest) = name.strip_prefix(search::seat6::PREFIX) {
-        return search6(name, rest).map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None));
+        if is_x(name) {
+            return search6_x(name, rest).map(|(x, ante)| {
+                let x: X = Arc::new(x);
+                (x.clone() as Shared, ante, None, Some(x))
+            });
+        }
+        return search6(name, rest)
+            .map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None, None));
     }
     if let Some(rest) = name.strip_prefix(search::table_preflop::PREFIX) {
         return pfsearch(name, rest, None)
-            .map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None));
+            .map(|(agent, ante)| (Arc::new(agent) as Shared, ante, None, None));
     }
     let chump: Shared = match name {
         "lbr-fold" => Arc::new(AlwaysFold),
@@ -85,7 +135,7 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
             ))
         }
     };
-    Ok((chump, 0, None))
+    Ok((chump, 0, None, None))
 }
 
 /// A Rust strategy, asked from Python for the chances of each action.
@@ -108,6 +158,13 @@ fn named(name: &str) -> Result<(Shared, nlhe::Chips, Option<Table>), String> {
 /// preflop options follow: &pf-trigger=, &pf-target=, &pf-iters=, &pf-leaf-choice=,
 /// &pf-play=, &pf-floor=, &pf-leaf=; its preflop leaf tables "<file>.pfleaf", or pf-leaf's,
 /// must be there), as in run_match.
+/// A "search6:" name with "adapt=on" is L3's X (docs/research/runs/l3/DESIGN.md): the
+/// searcher adapting to its opponents with an opponent book, in the simulator's environment
+/// only ("env=simulator" or no env=; "book=", "l3=", "frozen=1", "alias=FROM=TO" as
+/// search::seat6 reads them). Off by default; refused in a process that has loaded the app's
+/// reader, capture, vision, recognition, interact or UI modules (rule 4), and by run_match.
+/// Its methods: set_ids, observe_hand, new_stream, save_book, load_book, ledger, report,
+/// generation; for any other strategy they raise ValueError.
 /// probabilities(state) gives its chances for the player to act. It sees what that player
 /// sees: the public state and the player's own cards, never the other cards in `state`.
 /// Play a blueprint at the stacks, blinds and table size it was trained for: a strategy file
@@ -121,18 +178,52 @@ pub struct Strategy {
     ante: nlhe::Chips,
     /// The table blueprint, when it is one.
     table: Option<Table>,
+    /// L3's X, for an adapt=on name.
+    x: Option<X>,
+    /// The ids X's decisions read, as set_ids gave them (None before, and after new_stream).
+    ids: Mutex<Option<Vec<Option<String>>>>,
+    /// The book an X name starts from (its book=), for new_stream.
+    start_book: Option<std::path::PathBuf>,
+}
+
+impl Strategy {
+    fn x(&self) -> PyResult<&X> {
+        self.x.as_ref().ok_or_else(|| {
+            PyValueError::new_err(format!(
+                "{}: only L3's X (a search6: name with adapt=on) learns from hands",
+                self.name
+            ))
+        })
+    }
+}
+
+/// A JSON value as the Python object `json.loads` makes of it.
+fn to_python<'py>(py: Python<'py>, value: &serde_json::Value) -> PyResult<Bound<'py, PyAny>> {
+    py.import("json")?.call_method1("loads", (value.to_string(),))
+}
+
+fn json_error(e: serde_json::Error) -> PyErr {
+    PyValueError::new_err(e.to_string())
 }
 
 #[pymethods]
 impl Strategy {
     #[new]
     fn new(py: Python<'_>, name: String) -> PyResult<Strategy> {
-        let (inner, ante, table) = py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
+        let start_book = x_name(&name).and_then(|n| n.adapt.and_then(|a| a.book));
+        if is_x(&name) {
+            tripwire(py, &name)?;
+        }
+        let (inner, ante, table, x) =
+            py.detach(|| named(&name)).map_err(PyValueError::new_err)?;
         Ok(Strategy {
             name,
             inner,
             ante,
             table,
+            x,
+            ids: Mutex::new(None),
+            start_book,
         })
     }
 
@@ -203,6 +294,105 @@ impl Strategy {
             })
             .collect::<PyResult<Vec<_>>>()?;
         Ok((node, line))
+    }
+
+    /// L3's X: who the players are for the hand to come, one id a seat in the simulator's
+    /// namespace ("sim:<bot>"), None at X's own seat and only there. Set before the hand's
+    /// first decision; its decisions and observe_hand read them (DESIGN 4.3 and 9).
+    fn set_ids(&self, ids: Vec<Option<String>>) -> PyResult<()> {
+        let x = self.x()?;
+        search::adapt_host::simulator_seat(&ids).map_err(PyValueError::new_err)?;
+        let mut mine = self.ids.lock().unwrap();
+        if mine.as_ref() != Some(&ids) {
+            x.set_ids(&ids);
+            *mine = Some(ids);
+        }
+        Ok(())
+    }
+
+    /// L3's X learns the finished hand `state` (DESIGN 9): once a hand, after all its plays
+    /// (the first play's state only), with the ids set_ids gave for it (refused if they
+    /// differ). `state` may hold every seat's real cards; only X's own and those shown at a
+    /// showdown (the seats still in when two or more are) reach the book. Returns the hand's
+    /// report as a dict (X's rounds: their charges and gifts; the opponents updated). A frozen
+    /// book learns nothing.
+    fn observe_hand<'py>(
+        &self,
+        py: Python<'py>,
+        state: &State,
+        ids: Vec<Option<String>>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let x = self.x()?;
+        if self.ids.lock().unwrap().as_ref() != Some(&ids) {
+            return Err(PyValueError::new_err(
+                "observe_hand: the hand's ids are not the ones set_ids gave for its decisions",
+            ));
+        }
+        let me = search::adapt_host::simulator_seat(&ids).map_err(PyValueError::new_err)?;
+        let engine = state.engine();
+        if engine.num_players() != ids.len() {
+            return Err(PyValueError::new_err(format!(
+                "observe_hand: {} ids at a table of {}",
+                ids.len(),
+                engine.num_players()
+            )));
+        }
+        let report = py
+            .detach(|| search::adapt_host::observe_seen(x, engine, me))
+            .map_err(PyValueError::new_err)?;
+        to_python(py, &serde_json::to_value(&report).map_err(json_error)?)
+    }
+
+    /// L3's X starts a new stream (DESIGN 9): the book at `book`, else the name's book= (a
+    /// warm start), else an empty one; no ids, its counts at 0, its caches cleared. The
+    /// generation keeps growing.
+    #[pyo3(signature = (book=None))]
+    fn new_stream(&self, book: Option<std::path::PathBuf>) -> PyResult<()> {
+        let x = self.x()?;
+        x.new_stream(None).map_err(PyValueError::new_err)?;
+        *self.ids.lock().unwrap() = None;
+        if let Some(path) = book.or_else(|| self.start_book.clone()) {
+            x.load_book(&path)
+                .map_err(|e| PyValueError::new_err(format!("{}: {e}", path.display())))?;
+        }
+        Ok(())
+    }
+
+    /// L3's X writes its book to `path` (a .psbook file; never in the repository).
+    fn save_book(&self, path: std::path::PathBuf) -> PyResult<()> {
+        self.x()?
+            .save_book(&path)
+            .map_err(|e| PyValueError::new_err(format!("{}: {e}", path.display())))
+    }
+
+    /// L3's X replaces its book with the one at `path` (built in our simulator or arena, on
+    /// the same strategy file and constants).
+    fn load_book(&self, path: std::path::PathBuf) -> PyResult<()> {
+        self.x()?
+            .load_book(&path)
+            .map_err(|e| PyValueError::new_err(format!("{}: {e}", path.display())))
+    }
+
+    /// L3's X: each opponent's ledger in the book, {id: ledger as a dict}.
+    fn ledger<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let mut ledgers = serde_json::Map::new();
+        for (id, l) in self.x()?.ledgers() {
+            ledgers.insert(id, serde_json::to_value(&l).map_err(json_error)?);
+        }
+        to_python(py, &serde_json::Value::Object(ledgers))
+    }
+
+    /// L3's X's report, as `search table-match` gives it: its counts since the last report
+    /// (taken), S's counts, whether its book is frozen and the ledgers.
+    fn report<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        to_python(py, &search::adapt_host::x_report(self.x()?))
+    }
+
+    /// L3's X's view generation: it grows whenever the book or the ids change, and never
+    /// goes back (new_stream included).
+    #[getter]
+    fn generation(&self) -> PyResult<u64> {
+        Ok(self.x()?.generation())
     }
 
     fn __repr__(&self) -> String {

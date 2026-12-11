@@ -68,6 +68,26 @@ whole run plays there, so the shards' --save files put end to end hold the whole
 hand for hand. tools/shards.py tables checks that they hold every hand once and prints every
 figure from them as the whole run's lines print them (not with --profiles, where a hand
 depends on the ones before).
+
+The session mode (--sessions M; L3, docs/research/runs/l3/DESIGN.md, section 9) plays the same
+hands reordered: a session is M decks, and stream r plays rotation r of the session's decks in
+deck order, the six streams (two heads-up) one after another. Hands are numbered by their
+deck's place in the run (the same for its rotations), so the held-out switcher changes style
+every 30 hands of a stream as it does in a long session. For L3's X, the opponent-adapting
+searcher (`search6:<file>?adapt=on&...`), which must be the base variant here: each stream
+starts from an empty book (or the name's book=), X is told each hand's ids (`sim:<bot name>`)
+before it, and it learns each hand once, after every play of it (its own, the other variant's
+replay and the resample plays), from its own first play, seeing only its own cards and those
+shown at a showdown. The hands must be whole sessions, --jobs splits by session, and each
+table's line adds the session reading, base - other (X - S): its SE takes the session as the
+unit (learning ties a stream's hands together), the deck-unit SE beside it, and below 30
+sessions x/SE also as the z with the same tail probability under t with (sessions - 1)
+degrees of freedom. --save-books DIR keeps each stream's end book (never in the repository).
+With two variants that don't learn, the session mode gives the duplicate method's hands, hand
+for hand (app/tests/test_l3.py).
+
+    python tools/compare.py search6:lab_n.bps 3600 --base 'search6:lab_n.bps?adapt=on&env=simulator' \
+        --sessions 300 --tables stations --jobs 6
 """
 from __future__ import annotations
 
@@ -105,7 +125,8 @@ def deal(k: int, method: str, players: int = 6) -> tuple:
 def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: float = 100.0, stacks: str = "even",
            profiles: bool = False, method: str = "classic", adjust: bool = True, adjust_all: bool = False,
            start: int = 0, resample: int = 1, use_hidden: bool = False, lean: bool = False,
-           redeal: bool = False, exact_luck: bool = False, players: int = 6):
+           redeal: bool = False, exact_luck: bool = False, players: int = 6, sessions: int = 0,
+           numbers: str = "hand", save_books: str | None = None):
     """With profiles, the app learns the bots' styles from the hands as in watch mode. They are
     learned from the base variant's hands; a replayed hand starts from the same profiles.
     players: 6 (six-max) or 2 (heads-up, tools/simulate.py); with duplicate, each deck is
@@ -146,7 +167,22 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     extra["hand_over"]: every play (the first ones, and the replays from the split) in which a
     Rust strategy in the app's seat, or as the base's shadow, met a hand already over in the
     engine by rounding (simulate.HandOver), as {"deck", "rotation", "replay" (0 for the first
-    play), "played" (the variant that played the hand)}. Counted only: no hand changes."""
+    play), "played" (the variant that played the hand)}. Counted only: no hand changes.
+
+    sessions M > 0 (duplicate, no profiles; L3, docs/research/runs/l3/DESIGN.md section 9):
+    the session mode. The same hands, reordered: a session is M decks; stream r plays
+    rotation r of the session's decks in order, and the six streams (two heads-up) follow one
+    another. A hand's number is its deck's place in the run, d + 1 (the same for its
+    rotations), so a bot that reads the number (the switcher) changes style every 30 hands of
+    a stream. With L3's X as the base (simulate.is_x) each stream starts with new_stream (an
+    empty book, or the name's book=), X is told the hand's ids before it (simulate.sim_ids),
+    and learns the hand once, after all its plays (the first play, the other variant's replay
+    and the resample plays), from the first play's finished hand. start and n are whole
+    sessions. extra["hand_index"] gives each hand's k (its place in the duplicate order),
+    extra["sessions"] its session, extra["x_streams"] X's report at the end of each stream
+    ({"session", "rotation", "report", "unobserved"}: hands the engine couldn't follow,
+    learned nothing from), and save_books a folder for each stream's end book.
+    numbers "deck" (a test hook): the duplicate order with the session mode's numbers."""
     assert method in METHODS, method
     assert players in sim.PLAYERS, players
     assert resample <= 1 or (method != "classic" and not profiles), "resample needs keyed bots and no profiles"
@@ -160,17 +196,40 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
     base_y, base_x = [], []
     prof = sim.new_profiles() if profiles else None
     sa["profiles"] = prof
-    for k in range(start, start + n):
+    x_name = sim.agent_name(base)
+    x = sim.strategy(x_name) if sim.is_x(x_name) else None
+    assert x is None or sessions, "L3's X plays in the session mode (sessions > 0)"
+    assert not sim.is_x(sim.agent_name(other)), "L3's X is the base variant"
+    assert numbers in ("hand", "deck"), numbers
+    extra.update({"hand_index": [], "sessions": [], "x_streams": []})
+    if sessions:
+        assert method == "duplicate" and not profiles, "the session mode is duplicate play without profiles"
+        per = players * sessions
+        assert start % per == 0 and n % per == 0, "the session mode plays whole sessions"
+        order = [players * (q * sessions + dd) + r for q in range(start // per, (start + n) // per)
+                 for r in range(players) for dd in range(sessions)]
+    else:
+        order = range(start, start + n)
+    unobserved = 0
+    for k in order:
         sim.clear_advice_cache()
         d, r = deal(k, method, players)
+        number = d + 1 if (sessions or numbers == "deck") else k + 1
         styles, names = sim.seating(table, seed, d, players)
         hand_seed = seed * 100003 + d
         keyed = method in ("duplicate", "keyed")
         before = copy.deepcopy(prof) if prof is not None else None
         over = {"base": sa["agent"].get("hand_over", 0), "other": sb["agent"].get("hand_over", 0)}
-        net_a = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sa, stacks, names, prof, k + 1,
-                              rotate=r, keyed=keyed)[0] / sim.BB
+        if x is not None:
+            if d % sessions == 0:
+                x.new_stream()
+                unobserved = 0
+            ids = sim.sim_ids(names, styles.index("app"))
+            x.set_ids(ids)
+        net_a = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sa, stacks, names, prof, number,
+                              rotate=r, keyed=keyed, final_state=x is not None)[0] / sim.BB
         rec_a = sa["last"]
+        final = rec_a.pop("final_state", None)
         fa = luck.features(rec_a) if adjust_all else None
         fd = zero
         # board cards dealt before the split are the same for both variants: their luck
@@ -180,7 +239,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
         need_luck = adjust and not (lean and b_seat is not None)
         if sa["diverged"]:
             replayed += 1
-            net_b = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sb, stacks, names, before, k + 1,
+            net_b = sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, sb, stacks, names, before, number,
                                   rotate=r, keyed=keyed)[0] / sim.BB
             if need_luck:
                 fd = [b - a for a, b in zip(luck.features(rec_a, after=after, exact_only=exact_luck),
@@ -203,7 +262,7 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
                     recs = []
                     for v in (base, other):
                         st = new_stats(v)
-                        sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, st, stacks, names, None, k + 1,
+                        sim.play_hand(styles, d % players, hand_seed, 0, depth_bb, st, stacks, names, None, number,
                                       rotate=r, keyed=keyed, split_at=j, resample=salt,
                                       hole_override=draws[salt - 1] if draws else None)
                         recs.append(st["last"])
@@ -229,6 +288,22 @@ def paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: flo
                 extra["eligible"].append(eligible)
         diffs.append(net_b - net_a)
         extra["decks"].append(d)
+        extra["hand_index"].append(k)
+        extra["sessions"].append(d // sessions if sessions else None)
+        if x is not None:
+            # once a hand, after every play of it (DESIGN 9): the resample plays above dealt
+            # fresh cards from the split and never met a book that had seen this showdown
+            if final is None:
+                unobserved += 1
+            else:
+                x.observe_hand(final, ids)
+            if d % sessions == sessions - 1:
+                q = d // sessions
+                extra["x_streams"].append({"session": q, "rotation": r, "report": x.report(),
+                                           "unobserved": unobserved})
+                if save_books:
+                    os.makedirs(save_books, exist_ok=True)
+                    x.save_book(os.path.join(save_books, f"{table}-s{q}-r{r}.psbook"))
         if adjust:
             nan = not need_luck
             extra["checked_down"].append(float("nan") if nan else net_b - net_a - fd[0])
@@ -276,32 +351,35 @@ def _worker_context(agents):
 
 
 def _paired_star(args):
-    *rest, start, resample, use_hidden, lean, redeal, exact_luck, players = args
+    *rest, start, resample, use_hidden, lean, redeal, exact_luck, players, sessions, save_books = args
     return paired(*rest, start=start, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
-                  exact_luck=exact_luck, players=players)
+                  exact_luck=exact_luck, players=players, sessions=sessions, save_books=save_books)
 
 
 def run_paired(base: dict, other: dict, n: int, table: str, seed: int, depth_bb: float = 100.0,
                stacks: str = "even", profiles: bool = False, method: str = "classic", adjust: bool = True,
                adjust_all: bool = False, jobs: int = 1, resample: int = 1, use_hidden: bool = False,
                lean: bool = False, redeal: bool = False, exact_luck: bool = False, players: int = 6,
-               first: int = 0):
+               first: int = 0, sessions: int = 0, save_books: str | None = None):
     """paired() split over `jobs` processes by whole decks and merged; the result is the same
     hand for hand. With profiles the hands depend on the ones before, so it runs in one.
     first: play hands first .. first + n - 1 of the seed's run (a shard, --first-hand; whole
-    decks), each the hand the whole run plays."""
+    decks), each the hand the whole run plays. sessions (paired's session mode): split by
+    whole sessions, each worker's in order."""
     assert not (profiles and first), "with profiles the hands depend on the ones before: no shards"
-    if jobs <= 1 or profiles or n < 2 * players:
+    unit = players * sessions if sessions else players
+    if jobs <= 1 or profiles or n < 2 * unit:
         return paired(base, other, n, table, seed, depth_bb, stacks, profiles, method, adjust, adjust_all,
                       start=first, resample=resample, use_hidden=use_hidden, lean=lean, redeal=redeal,
-                      exact_luck=exact_luck, players=players)
+                      exact_luck=exact_luck, players=players, sessions=sessions, save_books=save_books)
     from concurrent.futures import ProcessPoolExecutor
 
     chunk = -(-n // jobs)
-    chunk += (-chunk) % players  # whole decks
+    chunk += (-chunk) % unit  # whole decks (whole sessions in the session mode)
     starts = list(range(first, first + n, chunk))
     args = [(base, other, min(chunk, first + n - st), table, seed, depth_bb, stacks, profiles, method, adjust,
-             adjust_all, st, resample, use_hidden, lean, redeal, exact_luck, players) for st in starts]
+             adjust_all, st, resample, use_hidden, lean, redeal, exact_luck, players, sessions, save_books)
+            for st in starts]
     agents = [sim.agent_name(v) for v in (base, other) if sim.agent_name(v) is not None]
     context, preload = _worker_context(agents)
     if preload:
@@ -347,6 +425,73 @@ def summary(values, units=None):
     g = len(sums)
     ss = sum((sums[u] - sizes[u] * mean) ** 2 for u in sums)
     return 100 * mean, 100 * math.sqrt(ss * g / max(1, g - 1)) / n
+
+
+def _betacf(a: float, b: float, x: float) -> float:
+    """The continued fraction of the regularized incomplete beta function (modified Lentz)."""
+    tiny, qab, qap, qam = 1e-300, a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 1000):
+        m2 = 2 * m
+        for aa in (m * (b - m) * x / ((qam + m2) * (a + m2)), -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))):
+            d = 1.0 + aa * d
+            d = 1.0 / (d if abs(d) > tiny else tiny)
+            c = 1.0 + aa / c
+            c = c if abs(c) > tiny else tiny
+            h *= d * c
+        if abs(d * c - 1.0) < 1e-15:
+            break
+    return h
+
+
+def incomplete_beta(a: float, b: float, x: float) -> float:
+    """I_x(a, b), the regularized incomplete beta function."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    front = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x))
+    if x < (a + 1.0) / (a + b + 2.0):
+        return front * _betacf(a, b, x) / a
+    return 1.0 - front * _betacf(b, a, 1.0 - x) / b
+
+
+def t_two_sided(t: float, df: int) -> float:
+    """P(|T| >= |t|) for Student's t with df degrees of freedom."""
+    return incomplete_beta(df / 2.0, 0.5, df / (df + t * t))
+
+
+def t_as_z(t: float, df: int) -> float:
+    """The normal z with the same two-sided tail probability as t at df degrees of freedom,
+    signed as t: a reading on fewer than 30 sessions compares it with the written z
+    (docs/research/runs/l3/DESIGN.md, section 9, "Standard errors")."""
+    from statistics import NormalDist
+
+    p = t_two_sided(t, df)
+    if p <= 0.0:
+        return math.copysign(math.inf, t)
+    return math.copysign(-NormalDist().inv_cdf(p / 2.0), t)
+
+
+def session_line(values, sessions, decks) -> str:
+    """The session mode's reading of other - base per-hand values as base - other (X - S with
+    X the base): the session-unit SE (the judged one), the deck-unit SE beside it and their
+    ratio, x/SE, and below 30 sessions that ratio as the z with the same tail probability
+    under t with (sessions - 1) degrees of freedom."""
+    flipped = [-v for v in values]
+    m, se = summary(flipped, sessions)
+    _, se_deck = summary(flipped, decks)
+    g = len(set(sessions))
+    line = (f"{m:+6.1f} ± {se:4.1f} (session unit, {g} sessions; deck unit ± {se_deck:4.1f}, "
+            f"ratio {se / se_deck if se_deck else float('nan'):.2f})")
+    if se > 0:
+        t = m / se
+        line += f"  x/SE {t:+.2f}"
+        if g < 30:
+            line += f", as z under t({g - 1}) {t_as_z(t, g - 1):+.2f}"
+    return line
 
 
 def adjust_ok(a) -> bool:
@@ -395,6 +540,12 @@ def main():
     ap.add_argument("--players", type=int, default=6, choices=sim.PLAYERS,
                     help="6: six-max; 2: heads-up against one of the table's bots at a time (each deal played twice "
                          "with the seats swapped)")
+    ap.add_argument("--sessions", type=int, default=0, metavar="M",
+                    help="the session mode (L3): sessions of M decks, each rotation of a session's decks one stream in "
+                         "deck order; L3's X (a search6: name with adapt=on) must be the base and learns within each "
+                         "stream; hands are whole sessions; standard errors by session")
+    ap.add_argument("--save-books", metavar="DIR",
+                    help="with --sessions and L3's X: save each stream's end book in DIR (never in the repository)")
     a = ap.parse_args()
     sim.SHORT_RAISE = a.short_raise
     if a.resample is None:
@@ -411,8 +562,21 @@ def main():
     if a.first_hand and a.profiles:
         ap.error("--first-hand: not with --profiles (the hands depend on the ones before)")
     base, other = sim.parse_variant(a.base), sim.parse_variant(a.other)
+    if sim.is_x(sim.agent_name(other)):
+        ap.error("L3's X (adapt=on) must be the base variant (--base), with --sessions")
+    if sim.is_x(sim.agent_name(base)) and not a.sessions:
+        ap.error("L3's X (adapt=on) plays in the session mode: give --sessions M")
+    if a.save_books and not (a.sessions and sim.is_x(sim.agent_name(base))):
+        ap.error("--save-books: with --sessions and L3's X as the base")
+    if a.sessions:
+        if a.sessions < 0 or a.method != "duplicate" or a.profiles:
+            ap.error("--sessions: M > 0 decks, with --method duplicate and without --profiles")
+        per = a.players * a.sessions
+        if a.hands % per or a.first_hand % per:
+            ap.error(f"--sessions {a.sessions}: hands and --first-hand in whole sessions, multiples of {per}")
     adjust = not a.no_luck
     total, total_adj, total_units, total_res, total_hid = [], [], [], [], []
+    total_sessions, total_judged = [], []
     saved = {"args": vars(a), "tables": {}}
     t0 = time.time()
     for table in a.tables.split(","):
@@ -420,7 +584,8 @@ def main():
         sa, sb, diffs, replayed, extra = run_paired(base, other, a.hands, table, a.seed, 500.0 if a.deep else 100.0,
                                                     a.stacks, a.profiles, a.method, adjust, a.adjust_all, a.jobs,
                                                     a.resample, use_hidden, a.lean and use_hidden, a.redeal,
-                                                    a.exact_luck, a.players, a.first_hand)
+                                                    a.exact_luck, a.players, a.first_hand, a.sessions,
+                                                    a.save_books)
         units = extra["decks"] if a.method == "duplicate" else None
         wa, ea = summary(sa["hands"], units)
         wb, eb = summary(sb["hands"], units)
@@ -470,6 +635,22 @@ def main():
                   flush=True)
         if sa.get("profiles") is not None:
             print("          styles learned: " + sim.profile_report(sa["profiles"], table), flush=True)
+        if a.sessions:
+            judged = extra["resampled"] if a.resample > 1 and not lean else extra["adjusted"] or diffs
+            print(f"          session mode, base - other ({a.sessions} decks a session): "
+                  + session_line(judged, extra["sessions"], extra["decks"]), flush=True)
+            total_sessions += [(table, q) for q in extra["sessions"]]
+            total_judged += judged
+            if extra["x_streams"]:
+                counts = defaultdict(int)
+                for st in extra["x_streams"]:
+                    for key, val in st["report"]["l3"].items():
+                        if isinstance(val, (int, float)):
+                            counts[key] += val
+                missed = sum(st["unobserved"] for st in extra["x_streams"])
+                print(f"          L3's X: {len(extra['x_streams'])} streams, {counts['x_decisions']} decisions "
+                      f"in its rounds ({counts['mixed']} mixed), {counts['as_s']} as S; {missed} hands not learned "
+                      f"(the engine couldn't follow them)", flush=True)
         saved["tables"][table] = {"diffs": diffs, "adjusted": extra["adjusted"], "decks": extra["decks"],
                                   "checked_down": extra["checked_down"], "x": extra["x"], "weights": extra["weights"],
                                   "resampled": extra["resampled"], "resampled_raw": extra["resampled_raw"],
@@ -477,6 +658,8 @@ def main():
                                   "base_adjusted": extra["base_adjusted"], "other_adjusted": extra["other_adjusted"],
                                   "hidden": extra["hidden"], "eligible": extra["eligible"],
                                   "hidden_seconds": extra["hidden_seconds"], "hand_over": extra["hand_over"],
+                                  "hand_index": extra["hand_index"], "sessions": extra["sessions"],
+                                  "x_streams": extra["x_streams"],
                                   # the lines' counts, for tools/shards.py to add up
                                   "problems": dict(sa["problems"]), "other_problems": dict(sb["problems"]),
                                   "agent": {k: sa["agent"].get(k, 0) + sb["agent"].get(k, 0)
@@ -499,6 +682,9 @@ def main():
         hs, hse = summary(total_hid, units)
         line += f"  hidden cards {hs:+6.1f} ± {hse:4.1f}"
     print(f"{line} bb/100 over {len(total)} hands, {a.method} ({time.time() - t0:.0f}s)")
+    if a.sessions:
+        print(f"ALL       session mode, base - other: "
+              f"{session_line(total_judged, total_sessions, total_units)} bb/100")
 
 
 if __name__ == "__main__":
