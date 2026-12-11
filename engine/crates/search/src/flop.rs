@@ -1305,6 +1305,103 @@ impl<'a> Solver<'a> {
         self.value_against(player, &sigma, Mode::Best)
     }
 
+    /// What a best response wins playing as `player` against `sigma`, in chips per deal, free
+    /// at restricted nodes (as an opponent is). L3's best-response passes
+    /// (`docs/research/runs/l3/DESIGN.md`, 5.4) measure the reference solve's strategy and the
+    /// restricted one's this way, on a problem whose weights for `player` are the range both
+    /// passes share.
+    pub fn best_response_to(&mut self, player: usize, sigma: &Sigma) -> f64 {
+        self.value_against(player, sigma, Mode::Best)
+    }
+
+    /// What `player` gets per deal when both players follow `sigma`.
+    pub fn value_of(&mut self, player: usize, sigma: &Sigma) -> f64 {
+        self.value_against(player, sigma, Mode::Update)
+    }
+
+    /// L3's gifts (`docs/research/runs/l3/DESIGN.md`, 5.4), as `subgame::exploit::gift_table`
+    /// gives them: at each decision node of `player`, for each action a, what taking it gives
+    /// away against `sigma`, in chips per pair of hands reaching the node,
+    ///
+    /// ```text
+    /// g(I, a) = Σ_h r(h) σ̃(a | h) [v(I, h) - v(I, a, h)] / Σ_h r(h) σ̃(a | h) M(h)
+    /// ```
+    ///
+    /// r the player's reach at I (weights included), σ̃ its rows in `sigma` with `floor`
+    /// spread over the node's actions, v the counterfactual values (the other player's reach
+    /// weighed in; `sigma`'s picks at the leaves), v(I, h) = Σ_a σ(a | h) v(I, a, h), and M(h)
+    /// the other player's reach at I that can meet h. A player who follows `sigma` gives
+    /// nothing on average at `floor` 0. `None` at every other node; 0 for an action no hand
+    /// reaches.
+    pub fn gift_table(&self, player: usize, sigma: &Sigma, floor: f64) -> Vec<Option<Vec<f64>>> {
+        let p = self.p;
+        let nodes = &p.tree.nodes;
+        let reach = self.reaches(sigma);
+        let n = p.combos[player].len();
+        let (mut values, lane_values) = self.terminal_values(player, sigma, &reach);
+        let mut out = vec![None; nodes.len()];
+        for id in (0..nodes.len()).rev() {
+            match &nodes[id].kind {
+                Kind::End if !lane_values[id].is_empty() => {
+                    let lv = &lane_values[id];
+                    let s = &sigma.leaf[player][id];
+                    let k = p.choices[player];
+                    values[id] = (0..n)
+                        .map(|h| (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum())
+                        .collect();
+                }
+                Kind::Decision {
+                    player: actor,
+                    children,
+                    ..
+                } => {
+                    let k = children.len();
+                    let mut v = vec![0.0; n];
+                    if *actor == player {
+                        let s = &sigma.node[id];
+                        for (h, x) in v.iter_mut().enumerate() {
+                            *x = children
+                                .iter()
+                                .enumerate()
+                                .map(|(a, &c)| s[h * k + a] * values[c][h])
+                                .sum();
+                        }
+                        let mut mass = vec![0.0; n];
+                        self.meets(player, &reach[1 - player][id], &mut mass);
+                        let own = &reach[player][id];
+                        let table = children
+                            .iter()
+                            .enumerate()
+                            .map(|(a, &c)| {
+                                let (mut num, mut den) = (0.0, 0.0);
+                                for h in 0..n {
+                                    let w = own[h] * ((1.0 - floor) * s[h * k + a] + floor / k as f64);
+                                    num += w * (v[h] - values[c][h]);
+                                    den += w * mass[h];
+                                }
+                                if den > 0.0 {
+                                    num / den
+                                } else {
+                                    0.0
+                                }
+                            })
+                            .collect();
+                        out[id] = Some(table);
+                    } else {
+                        for &c in children {
+                            for (x, y) in v.iter_mut().zip(&values[c]) {
+                                *x += y;
+                            }
+                        }
+                    }
+                    values[id] = v;
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+
     /// What each player wins per deal when both play the average strategy.
     pub fn values(&mut self) -> [f64; 2] {
         let sigma = self.average();
@@ -2296,6 +2393,111 @@ mod tests {
         Sigma {
             node: sol.strategy.clone(),
             leaf: sol.picks.clone(),
+        }
+    }
+
+    /// L3's gifts on a flop, against perturbations of the strategy. At node I, moving each
+    /// hand's share of action a back onto its row (σ' = σ - σ(a) e_a + σ(a) σ) changes the
+    /// player's value per deal by the gift's numerator at floor 0 over the deals, and playing
+    /// a with every hand by minus the plain regret sum; the floored numerator is the mix of
+    /// the two. The denominator's meeting mass comes from the combos' cards. A follower's
+    /// gifts average to zero; a best response wins at least the strategy's value, and the
+    /// two best responses give the unrestricted measure.
+    #[test]
+    fn flop_gifts_match_perturbations_of_the_strategy() {
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| 0.02 * (c0 as f64 - c1 as f64));
+        for (choices, table) in [([1, 1], None), ([LANES, LANES], Some(&f as Table<'_>))] {
+            let p = problem(&s, choices, table);
+            let sol = solve(&p, 0.0, 60, false);
+            let sigma = sigma_of(&sol);
+            let mut solver = Solver::new(&p);
+            let total = solver.total;
+            let cards = [0, 1].map(|q| {
+                p.combos[q]
+                    .iter()
+                    .map(|&c| combo_cards(c))
+                    .collect::<Vec<_>>()
+            });
+            let reach = solver.reaches(&sigma);
+            let mut checked = 0;
+            for player in 0..2 {
+                let base = solver.value_of(player, &sigma);
+                assert!(solver.best_response_to(player, &sigma) >= base - 1e-9);
+                for floor in [0.0, 0.1] {
+                    let gifts = solver.gift_table(player, &sigma, floor);
+                    for (id, g) in gifts.iter().enumerate() {
+                        let Kind::Decision { player: q, .. } = &p.tree.nodes[id].kind else {
+                            assert!(g.is_none());
+                            continue;
+                        };
+                        if *q != player {
+                            assert!(g.is_none());
+                            continue;
+                        }
+                        let g = g.as_ref().unwrap();
+                        let k = g.len();
+                        let own = &reach[player][id];
+                        let opp = &reach[1 - player][id];
+                        let mass: Vec<f64> = cards[player]
+                            .iter()
+                            .map(|[x, y]| {
+                                cards[1 - player]
+                                    .iter()
+                                    .zip(opp)
+                                    .filter(|([a, b], _)| a != x && a != y && b != x && b != y)
+                                    .map(|(_, r)| r)
+                                    .sum()
+                            })
+                            .collect();
+                        let row = &sigma.node[id];
+                        let mut weighted = 0.0;
+                        for a in 0..k {
+                            let mut moved = sigma.clone();
+                            let mut pure = sigma.clone();
+                            for h in 0..own.len() {
+                                let r = &mut moved.node[id][h * k..(h + 1) * k];
+                                let share = row[h * k + a];
+                                r[a] -= share;
+                                for b in 0..k {
+                                    r[b] += share * row[h * k + b];
+                                }
+                                let r = &mut pure.node[id][h * k..(h + 1) * k];
+                                r.fill(0.0);
+                                r[a] = 1.0;
+                            }
+                            let num0 = total * (solver.value_of(player, &moved) - base);
+                            let regret = -total * (solver.value_of(player, &pure) - base);
+                            let num = (1.0 - floor) * num0 + floor / k as f64 * regret;
+                            let den: f64 = (0..own.len())
+                                .map(|h| {
+                                    own[h]
+                                        * ((1.0 - floor) * row[h * k + a] + floor / k as f64)
+                                        * mass[h]
+                                })
+                                .sum();
+                            let tol = 1e-9 * total * (1.0 + base.abs());
+                            assert!(
+                                (g[a] * den - num).abs() <= tol,
+                                "player {player} node {id} action {a} floor {floor}: {} {num}",
+                                g[a] * den
+                            );
+                            if den == 0.0 {
+                                assert_eq!(g[a], 0.0);
+                            }
+                            weighted += g[a] * den;
+                            checked += 1;
+                        }
+                        if floor == 0.0 {
+                            assert!(weighted.abs() <= 1e-9 * total * (1.0 + base.abs()));
+                        }
+                    }
+                }
+            }
+            assert!(checked > 50, "{checked}");
+            let b = [0, 1].map(|q| solver.best_response_to(q, &sigma));
+            let measure = (b[0] + b[1] - p.pot) / 2.0 / p.pot;
+            assert!((measure - solver.unrestricted_exploitability_of(&sigma)).abs() < 1e-12);
         }
     }
 

@@ -1216,6 +1216,20 @@ method.
   tree (actions, chips, players, folds), and so does a pot between the blinds; `six-lean`'s menus
   build a legal tree at a table, an off-menu bet added where it was made, whose turn and river
   solve.
+- `tests/l3_hooks.rs` (L3, `docs/research/runs/l3/DESIGN.md`, 5.3 and 5.4): `Extras`'s
+  restrictions, kept combos, best-response value and gift table on a six-max pot of two on
+  the flop (leaves by equity), the turn and the river. Left at their defaults, restricted at
+  p = 0 or nowhere, kept combos that are live already, and the measures asked for: the plain
+  solve bit for bit. At p = 1 IP's rows are the model's, at 0.5 at least half of them; kept
+  combos below the prune or at 0 join at their weights on the range's scale, the board's are
+  left out; the two best responses give the solve's own measure; with the model equal to the
+  range the measure is the reference's to the bit, and a far-off model at p = 1 is more
+  exploitable than the reference (D > 0); a best response's range with combos the solve left
+  out, and restrictions that don't fit, are errors. The gifts' arithmetic: `src/flop.rs`
+  (`flop_gifts_match_perturbations_of_the_strategy`: the numerator against the value change of
+  moving an action's share back onto the row and of playing the action with every hand, the
+  meeting mass from the combos' cards, zero mean for a follower, and the two best responses
+  against the unrestricted measure) and `subgame`'s `tests/gifts.rs`.
 - `tests/agent.rs` (a small blueprint trained in the test): the leaf tables are the same on 1
   and 3 threads; built in parts, on any threads and block size, they are the sequential build's
   bit for bit, and a stop gives up its part; the leaf job stops after some parts, refuses a fresh
