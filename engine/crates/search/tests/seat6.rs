@@ -14,7 +14,10 @@
 //! legally and repeats on any number of threads, and never searches before the flop there
 //! (the file's actions are all on the menu); `search lbr6` with LBR6-wide-T's bets off the
 //! menu makes it search, the same deals on 1 and 3 threads, its preflop counts and its preflop
-//! solves' times in the report.
+//! solves' times in the report. L3's X (`adapt=on`): in `search table-match` and `search lbr6`
+//! (frozen and empty, S's rows; learning, one stream), and in `search table-latency` (FC-S:
+//! frozen and empty, S's action on every decision; with a learnt book read by `--x-ids`, the
+//! set played through).
 //!
 //! ```text
 //! BLUEPRINT_TABLES=~/abstraction/k10 cargo test --release -p search --test seat6 -- --ignored
@@ -419,6 +422,167 @@ fn the_hooks_answer_only_search6_names() {
             .contains("mthreads= is the command's --threads")
     );
     assert!(refused("search6:/nonexistent/f.bps", "run", &clock).contains("/nonexistent/f.bps"));
+}
+
+/// L3's X by name (`adapt=on`, DESIGN 7.1(1) and 9): off by default and strictly parsed. Its
+/// options need it, malformed values and other environments are refused, never a silent S;
+/// `Named::open` refuses an X name, so a host that doesn't seat X can't play S in its place.
+#[test]
+fn l3_s_options_need_adapt_on_and_are_strictly_parsed() {
+    let s = parse("/m/lab_n.bps?preflop=two");
+    assert!(s.adapt.is_none());
+    assert!(parse("/m/lab_n.bps?adapt=off").adapt.is_none());
+    let x = parse(
+        "/m/lab_n.bps?preflop=two&adapt=on&book=/b/stations.psbook&env=arena&l3=/r/l3.json\
+         &frozen=1&alias=arena:lbr6-wide-t=sim:station0",
+    );
+    let a = x.adapt.clone().unwrap();
+    assert_eq!(a.book, Some(PathBuf::from("/b/stations.psbook")));
+    assert_eq!(a.env.as_deref(), Some("arena"));
+    assert_eq!(a.l3, Some(PathBuf::from("/r/l3.json")));
+    assert!(a.frozen);
+    assert_eq!(
+        a.alias,
+        Some(("arena:lbr6-wide-t".to_string(), "sim:station0".to_string()))
+    );
+    // Everything else is S's, as without adapt=on.
+    assert_eq!(x.preflop.is_some(), s.preflop.is_some());
+    assert_eq!(
+        x.label(),
+        "search6:lab_n.bps?preflop=two&adapt=on&book=stations.psbook&env=arena&l3=l3.json\
+         &frozen=1&alias=arena:lbr6-wide-t=sim:station0"
+    );
+    assert_eq!(
+        parse("/m/lab_n.bps?adapt=on").label(),
+        "search6:lab_n.bps?adapt=on"
+    );
+    assert!(!parse("/m/lab_n.bps?adapt=on&frozen=0").adapt.unwrap().frozen);
+    // Refused.
+    assert!(refused("f.bps?adapt=onn").contains("adapt=onn: on or off"));
+    assert!(refused("f.bps?adapt=1").contains("on or off"));
+    for k in ["book=b", "env=arena", "l3=l.json", "frozen=1"] {
+        assert!(
+            refused(&format!("f.bps?{k}")).contains("needs adapt=on"),
+            "{k}"
+        );
+        assert!(
+            refused(&format!("f.bps?adapt=off&{k}")).contains("needs adapt=on"),
+            "{k}"
+        );
+    }
+    assert!(refused("f.bps?adapt=on&alias=a=b").contains("alias= needs frozen=1"));
+    assert!(refused("f.bps?adapt=on&frozen=1&alias=ab").contains("alias=FROM=TO"));
+    assert!(refused("f.bps?adapt=on&frozen=1&alias==b").contains("alias=FROM=TO"));
+    assert!(refused("f.bps?adapt=on&frozen=yes").contains("frozen=yes: 1 or 0"));
+    assert!(refused("f.bps?adapt=on&book=").contains("a value"));
+    for env in ["live", "live:ggpoker", "GGPoker", "Simulator", "sim"] {
+        assert!(
+            refused(&format!("f.bps?adapt=on&env={env}")).contains("rule 4"),
+            "{env}"
+        );
+    }
+    assert!(refused("f.bps?adapt=on&adapt=on").contains("twice"));
+    assert!(refused("f.bps?adapt=on&bookk=b").contains("the options are"));
+    // A host that doesn't seat X refuses the name before any file is read.
+    let e = x.open(None, Load::Read).err().unwrap();
+    assert!(e.contains("L3's X"), "{e}");
+    let none: HashMap<String, String> = HashMap::new();
+    let l = Latency {
+        command: "run",
+        tables: None,
+        load: Load::Read,
+        opts: &none,
+    };
+    // The latency harness seats X frozen only, reading the ids --x-ids gives (FC-S).
+    match latency_seat("search6:/nonexistent/f.bps?adapt=on", &l) {
+        Some(Err(e)) => assert!(e.contains("X in table-latency reads a frozen book"), "{e}"),
+        _ => panic!("the latency harness seated a learning X"),
+    }
+    match latency_seat("search6:/nonexistent/f.bps?adapt=on&frozen=1", &l) {
+        Some(Err(e)) => assert!(e.contains("needs --x-ids"), "{e}"),
+        _ => panic!("the latency harness seated X without its ids"),
+    }
+    match lbr6_opponent("search6:/nonexistent/f.bps?adapt=on", None, Load::Read) {
+        Some(Err(e)) => assert!(e.contains("L3's X"), "{e}"),
+        _ => panic!("lbr6's plain hook seated X"),
+    }
+    // table-match seats X, but a learning X only in one stream, and at one place.
+    let m = TableMatch::new(vec![
+        "/m/f.bps".to_string(),
+        "search6:/nonexistent/f.bps?adapt=on".to_string(),
+    ]);
+    match table_seat("search6:/nonexistent/f.bps?adapt=on", &m) {
+        Some(Err(e)) => assert!(e.contains("/nonexistent/f.bps"), "{e}"),
+        _ => panic!("table-match didn't answer"),
+    }
+}
+
+/// FC-S's ids (`--x-ids`): one a seat, `-` for none, ours only (rule 4), as many as every
+/// decision's table has; all refused before any file is read.
+#[test]
+fn the_latency_harness_reads_x_s_ids_by_seat() {
+    use search::adapt_host::latency_ids;
+    assert_eq!(
+        latency_ids("-,arena:call#1,sim:station").unwrap(),
+        [None, Some("arena:call#1".to_string()), Some("sim:station".to_string())]
+    );
+    for (text, says) in [
+        ("arena:call#1", "2 to 6"),
+        ("-,-,-,-,-,-,-", "2 to 6"),
+        ("-,,arena:a", "an empty id"),
+        ("-,live:someone", "rule 4"),
+        ("-,someone", "rule 4"),
+        ("-,arena:", "rule 4"),
+    ] {
+        let e = latency_ids(text).unwrap_err();
+        assert!(e.contains(says), "{text}: {e}");
+    }
+    // A set of heads-up decisions: three ids are refused for it, in run; in record, the
+    // agents are counted.
+    let dir = std::env::temp_dir().join(format!("search-seat6-xids-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let config = nlhe::Config::new(&[1_000, 1_000], 50, 100, 0, 0).unwrap();
+    let mut players = vec![
+        arena::bots::builtin("call").unwrap().player(),
+        arena::bots::builtin("call").unwrap().player(),
+    ];
+    let points = arena::latency::record(&mut players, &config, 2, 1, "s", |_, _| true);
+    let set = dir.join("set.json");
+    arena::latency::DecisionSet {
+        description: "test".into(),
+        points,
+    }
+    .save(&set)
+    .unwrap();
+    let x = "search6:/nonexistent/f.bps?adapt=on&frozen=1";
+    let seat = |command: &str, opts: &[(&str, &str)]| -> String {
+        let opts: HashMap<String, String> = opts
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        let l = Latency {
+            command,
+            tables: None,
+            load: Load::Read,
+            opts: &opts,
+        };
+        match latency_seat(x, &l) {
+            Some(Err(e)) => e,
+            _ => panic!("seated"),
+        }
+    };
+    let sets = set.display().to_string();
+    let e = seat("run", &[("sets", &sets), ("x-ids", "-,arena:a#1,arena:a#2")]);
+    assert!(e.contains("names 3 seats") && e.contains("a table of 2"), "{e}");
+    let e = seat("record", &[("agents", "call,call"), ("x-ids", "-,arena:a#1,arena:a#2")]);
+    assert!(e.contains("--agents 2"), "{e}");
+    let e = seat("run", &[("sets", &sets), ("x-ids", "-,live:x")]);
+    assert!(e.contains("rule 4"), "{e}");
+    // The right count passes the checks and reaches the file, which isn't there.
+    let e = seat("run", &[("sets", &sets), ("x-ids", "-,arena:a#1")]);
+    assert!(e.contains("/nonexistent/f.bps"), "{e}");
+    std::fs::remove_dir_all(&dir).ok();
 }
 
 /// A small table blueprint (three at 10 big blinds, the minimal menu) trained with `tables`,
@@ -1038,4 +1202,292 @@ fn search_table_match_and_lbr6_play_search6_with_the_preflop_search_by_name() {
         assert_eq!(c[k], c3[k], "{k}: {c} against {c3}");
     }
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// The rows `search table-match --rows` wrote, without their header line (which names the
+/// agents).
+fn row_bytes(path: &Path) -> Vec<u8> {
+    let bytes = std::fs::read(path).unwrap();
+    let start = bytes.iter().position(|&b| b == b'\n').unwrap() + 1;
+    bytes[start..].to_vec()
+}
+
+/// L3's X by name on built tables (`docs/research/runs/l3/DESIGN.md`, sections 9 and 10,
+/// "Hosts"). In `search table-match`: X with an empty frozen book plays S's match bit for bit
+/// (duplicate, on three threads), and so does each of its one-stream runs (`--rotation R`)
+/// against S's duplicate rows at R; a learning X plays one stream, learns about the other
+/// places' players by their ids and reports its counts and ledgers; refused without
+/// `--rotation` and at two places. In `search lbr6`: X listed once a place, frozen and empty,
+/// gives S's deal rows bit for bit (duplicate, three threads); a learning X plays one stream
+/// with an instance a place, each reported; refused as one spec for every place and without
+/// `--rotation`.
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn search_table_match_and_lbr6_play_l3_s_x_by_name() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES") else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let tables = PathBuf::from(tables);
+    let dir = std::env::temp_dir().join(format!("search-seat6-x-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let strategy = small_table_blueprint(&tables, &dir);
+    let file = strategy.display().to_string();
+    let search = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_search"))
+            .args(args)
+            .output()
+            .unwrap();
+        let text = String::from_utf8(out.stdout).unwrap();
+        let err = String::from_utf8_lossy(&out.stderr).into_owned();
+        (out.status.success(), text, err)
+    };
+    let t = tables.display().to_string();
+    let (ok, _, err) = search(&[
+        "leaf", "--strategy", &file, "--tables", &t, "--deals", "20000", "--lanes", "16",
+        "--threads", "2",
+    ]);
+    assert!(ok, "{err}");
+
+    let s = format!("search6:{file}?iters=40/30/100");
+    let x = |opts: &str| format!("search6:{file}?iters=40/30/100&adapt=on{opts}");
+    let table_match = |agent: &str, rows: &Path, extra: &[&str]| {
+        let strategies = format!("{agent},{file}");
+        let rows = rows.display().to_string();
+        let mut args = vec![
+            "table-match", "--strategies", &strategies, "--tables", &t, "--deals", "30",
+            "--seed", "9", "--lineup", "0,1,1", "--rows", &rows,
+        ];
+        args.extend_from_slice(extra);
+        let (ok, text, err) = search(&args);
+        (ok, text, err)
+    };
+    let line = |r: (bool, String, String)| -> serde_json::Value {
+        assert!(r.0, "{}", r.2);
+        serde_json::from_str(r.1.trim()).unwrap()
+    };
+    // S, duplicate, three threads; X frozen and empty: the same rows.
+    let s_rows = dir.join("s.rows");
+    let one = line(table_match(&s, &s_rows, &["--threads", "3"]));
+    let x_rows = dir.join("x.rows");
+    let frozen = x("&frozen=1");
+    let two = line(table_match(&frozen, &x_rows, &["--threads", "3"]));
+    assert_eq!(row_bytes(&s_rows), row_bytes(&x_rows));
+    assert_eq!(
+        one["report"]["results"][1]["bb_per_100"],
+        two["report"]["results"][1]["bb_per_100"]
+    );
+    let report = &two["other_seats"][0];
+    assert_eq!(report["frozen"], true, "{report}");
+    assert_eq!(report["l3"]["x_decisions"], 0, "{report}");
+    assert!(report["ledgers"].as_array().unwrap().is_empty(), "{report}");
+    // The duplicate rows at each rotation, one stream each.
+    let all = row_bytes(&s_rows);
+    let row_len = all.len() / 90; // 30 deals x 3 rotations
+    for r in 0..3usize {
+        let rows = dir.join(format!("x{r}.rows"));
+        let rs = r.to_string();
+        let l = line(table_match(&frozen, &rows, &["--rotation", &rs]));
+        assert_eq!(l["rotation"], r);
+        let expected: Vec<u8> = (0..30)
+            .flat_map(|d| {
+                let k = 3 * d + r;
+                all[k * row_len..(k + 1) * row_len].to_vec()
+            })
+            .collect();
+        assert_eq!(row_bytes(&rows), expected, "rotation {r}");
+    }
+    // A learning X: one stream, its book about the other places' players.
+    let learning = x("");
+    let l = line(table_match(&learning, &dir.join("l.rows"), &["--rotation", "1"]));
+    for result in l["report"]["results"].as_array().unwrap() {
+        assert_eq!(result["illegal_actions"], 0, "{result}");
+    }
+    let report = &l["other_seats"][0];
+    assert_eq!(report["frozen"], false, "{report}");
+    assert_eq!(report["config"]["safety"], "measured", "the report names its safety form: {report}");
+    let mut ids: Vec<&str> = report["ledgers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["id"].as_str().unwrap())
+        .collect();
+    ids.sort_unstable();
+    assert_eq!(ids, ["arena:table.bps#1", "arena:table.bps#2"], "{report}");
+    assert!(report["s"]["decisions"].as_u64().unwrap() > 0, "{report}");
+    // Refused: a learning X without --rotation, and at two places.
+    let (ok, _, err) = table_match(&learning, &dir.join("no.rows"), &[]);
+    assert!(!ok && err.contains("--rotation"), "{err}");
+    let strategies = format!("{learning},{file}");
+    let (ok, _, err) = search(&[
+        "table-match", "--strategies", &strategies, "--tables", &t, "--deals", "3",
+        "--lineup", "0,0,1", "--rotation", "0",
+    ]);
+    assert!(!ok && err.contains("one place"), "{err}");
+    // Refused: a name for the simulator in the arena (rule 4: a book is for where it plays).
+    let simulator = x("&frozen=1&env=simulator");
+    let (ok, _, err) = table_match(&simulator, &dir.join("e.rows"), &[]);
+    assert!(!ok && err.contains("env=simulator"), "{err}");
+
+    // lbr6: S at both places, then X frozen and empty listed once a place: the same deals.
+    let lbr6 = |against: &str, rows: &Path, extra: &[&str]| {
+        let rows = rows.display().to_string();
+        let out = dir.join("lbr6.json").display().to_string();
+        let mut args = vec![
+            "lbr6", "--against", against, "--players", "3", "--stack-bb", "10", "--deals", "6",
+            "--seed", "5", "--tables", &t, "--max-runouts", "200", "--preflop-boards", "20",
+            "--settings", "wide-t", "--deal-rows", &rows, "--out", &out,
+        ];
+        args.extend_from_slice(extra);
+        let (ok, _, err) = search(&args);
+        let report = ok.then(|| {
+            serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(&out).unwrap())
+                .unwrap()
+        });
+        (report, err)
+    };
+    let (r, err) = lbr6(&s, &dir.join("s.csv"), &["--threads", "3"]);
+    assert!(r.is_some(), "{err}");
+    let both = format!("{frozen},{frozen}");
+    let (r, err) = lbr6(&both, &dir.join("x.csv"), &["--threads", "3"]);
+    let r = r.unwrap_or_else(|| panic!("{err}"));
+    assert_eq!(
+        std::fs::read_to_string(dir.join("s.csv")).unwrap(),
+        std::fs::read_to_string(dir.join("x.csv")).unwrap()
+    );
+    let l3 = r["l3"].as_object().unwrap();
+    assert_eq!(l3.len(), 2, "{r}");
+    // A learning X in one stream, an instance at each place.
+    let both = format!("{learning},{learning}");
+    let (r, err) = lbr6(&both, &dir.join("l.csv"), &["--rotation", "2"]);
+    let r = r.unwrap_or_else(|| panic!("{err}"));
+    assert_eq!(r["rotation"], 2);
+    let l3 = r["l3"].as_object().unwrap();
+    assert_eq!(l3.len(), 2, "{r}");
+    for (name, report) in l3 {
+        assert!(name.ends_with("#1") || name.ends_with("#2"), "{name}");
+        assert_eq!(report["frozen"], false);
+        let ids: Vec<&str> = report["ledgers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["id"].as_str().unwrap())
+            .collect();
+        assert!(ids.contains(&"arena:lbr6-wide-t"), "{report}");
+    }
+    // Refused: X as one spec for every place; a learning X without --rotation.
+    let (r, err) = lbr6(&learning, &dir.join("n.csv"), &["--rotation", "0"]);
+    assert!(r.is_none() && err.contains("once a place"), "{err}");
+    let (r, err) = lbr6(&both, &dir.join("n.csv"), &[]);
+    assert!(r.is_none() && err.contains("--rotation"), "{err}");
+
+    // table-latency (FC-S, DESIGN 8) on a set recorded by three calling bots: S (L-S), then X
+    // frozen with an empty book (L-0) answer the same on every decision; X frozen with a book
+    // learnt about two calling bots, read at every seat by --x-ids (L-W), plays the set
+    // through, the ids and the book's players in its report.
+    let calls = dir.join("calls.json").display().to_string();
+    let (ok, _, err) = search(&[
+        "table-latency", "record", "--agents", "call,call,call", "--deals", "6", "--seed", "4",
+        "--stack", "10", "--tables", &t, "--out", &calls,
+    ]);
+    assert!(ok, "{err}");
+    let fallback = format!("blueprint:{file}");
+    let latency = |agent: &str, tag: &str, extra: &[&str]| -> (serde_json::Value, Vec<String>) {
+        let out = dir.join(format!("{tag}.json")).display().to_string();
+        let ms = dir.join(format!("{tag}-ms.json")).display().to_string();
+        let mut args = vec![
+            "table-latency", "run", "--agent", agent, "--fallback", &fallback, "--sets", &calls,
+            "--tables", &t, "--deadline-ms", "600000", "--out", &out, "--ms-out", &ms,
+        ];
+        args.extend_from_slice(extra);
+        let (ok, _, err) = search(&args);
+        assert!(ok, "{tag}: {err}");
+        let report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        let rows: Vec<serde_json::Value> =
+            serde_json::from_str(&std::fs::read_to_string(&ms).unwrap()).unwrap();
+        let actions = rows
+            .iter()
+            .map(|r| {
+                assert_eq!(r["source"], "agent", "{tag}: {r}");
+                r["action"].as_str().unwrap().to_string()
+            })
+            .collect();
+        (report, actions)
+    };
+    let (l_s, s_actions) = latency(&s, "l-s", &[]);
+    assert_eq!(s_actions.len(), 54, "{l_s}");
+    let ids = "arena:call#1,arena:call#2,arena:call#1";
+    let (l_0, x_actions) = latency(&frozen, "l-0", &["--x-ids", ids]);
+    assert_eq!(x_actions, s_actions);
+    let seat = l_0["seats"].as_object().unwrap().values().next().unwrap();
+    assert_eq!(seat["frozen"], true, "{seat}");
+    assert_eq!(seat["l3"]["x_decisions"], 0, "{seat}");
+    assert_eq!(seat["x_ids"], serde_json::json!(ids.split(',').collect::<Vec<_>>()));
+    // The book: a learning X at place 0 of three, against two calling bots, 60 deals.
+    let book = dir.join("calls.psbook");
+    {
+        use arena::{Player, View};
+        let named = parse(&format!("{file}?iters=40/30/100&adapt=on"));
+        let x = search::adapt_host::open_x(
+            &named,
+            Some(&tables),
+            Load::Read,
+            &oppmodel::Environment::arena(),
+        )
+        .unwrap();
+        x.set_places(0, &[None, Some("arena:call#1".into()), Some("arena:call#2".into())])
+            .unwrap();
+        let x = Arc::new(x);
+        let mut players: Vec<Box<dyn Player>> = vec![
+            search::adapt_host::x_agent("x", Arc::clone(&x)).player(),
+            arena::bots::builtin("call").unwrap().player(),
+            arena::bots::builtin("call").unwrap().player(),
+        ];
+        let config = nlhe::Config::new(&[1_000, 1_000, 1_000], 50, 100, 0, 0).unwrap();
+        for d in 0..60u64 {
+            let mut state = nlhe::State::from_seed(&config, 9_000 + d);
+            for (seat, p) in players.iter_mut().enumerate() {
+                p.begin_hand(&View::new(&state, seat, d * 7 + seat as u64));
+            }
+            while let Some(seat) = state.current_player() {
+                let view = View::new(&state, seat, d * 7 + seat as u64);
+                let a = players[seat].act(&view);
+                assert!(view.legal().allows(a), "deal {d}: {a:?}");
+                state.apply(a).unwrap();
+            }
+            for (seat, p) in players.iter_mut().enumerate() {
+                p.end_hand(&View::new(&state, seat, d * 7 + seat as u64));
+            }
+        }
+        x.save_book(&book).unwrap();
+    }
+    let warm = x(&format!("&frozen=1&book={}", book.display()));
+    let (l_w, w_actions) = latency(&warm, "l-w", &["--x-ids", ids]);
+    assert_eq!(w_actions.len(), 54);
+    assert_eq!(l_w["groups"]["all"]["fallbacks"], 0, "{l_w}");
+    let seat = l_w["seats"].as_object().unwrap().values().next().unwrap();
+    assert_eq!(seat["frozen"], true, "{seat}");
+    let mut held: Vec<&str> = seat["ledgers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["id"].as_str().unwrap())
+        .collect();
+    held.sort_unstable();
+    assert_eq!(held, ["arena:call#1", "arena:call#2"], "{seat}");
+    assert!(seat["s"]["decisions"].as_u64().unwrap() > 0, "{seat}");
+    // Refused: a learning X; ids for a table of two.
+    let (ok, _, err) = search(&[
+        "table-latency", "run", "--agent", &learning, "--fallback", &fallback, "--sets", &calls,
+        "--tables", &t, "--x-ids", ids, "--out", "/dev/null",
+    ]);
+    assert!(!ok && err.contains("frozen book"), "{err}");
+    let (ok, _, err) = search(&[
+        "table-latency", "run", "--agent", &frozen, "--fallback", &fallback, "--sets", &calls,
+        "--tables", &t, "--x-ids", "-,arena:call#1", "--out", "/dev/null",
+    ]);
+    assert!(!ok && err.contains("a table of 3"), "{err}");
+    std::fs::remove_dir_all(&dir).ok();
 }

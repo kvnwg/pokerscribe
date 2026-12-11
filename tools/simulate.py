@@ -608,12 +608,15 @@ def _engine_action(state, kind: str, amount: float, all_in: bool):
     return ("raise", min(max(chips, legal.min_raise_to), legal.max_raise_to))
 
 
-def engine_state(h: Hand, me: int):
+def engine_state(h: Hand, me: Optional[int]):
     """The hand so far in the rules engine (pokerscribe_engine, blinds 50/100), with seat `me`
     to act: the same stacks, button, cards and moves (the simulator's log), each amount in
     whole engine chips. The board still to come is made up (a strategy sees only the board
     dealt). A player the simulator has all in with a sliver left by rounding is played all in.
-    Unreplayable when the engine's hand can't follow the simulator's."""
+    Unreplayable when the engine's hand can't follow the simulator's.
+
+    me None: the finished hand (final_engine_state), every move replayed and the hand played
+    to its end in the engine, the seats it still has to act all in here (their slivers in)."""
     import pokerscribe_engine as pe
 
     n = len(h.seats)
@@ -659,6 +662,14 @@ def engine_state(h: Hand, me: int):
         stack[i] -= add
         bet[i] += add
         state.apply(*_engine_action(state, kind, amount, stack[i] <= 1e-9))
+    if me is None:
+        while not state.is_terminal:
+            j = state.current_player
+            if stack[j] > 1e-9 or state.stacks[j] > SLIVER:
+                raise Unreplayable(f"the simulator's hand is over, the engine has seat {j} to act on the "
+                                   f"{state.street}")
+            state.apply("call" if state.legal_actions().call is not None else "check")
+        return state
     catch_up(me, len(h.board))
     if state.is_terminal:
         # the engine has nobody to act. Over by rounding (HandOver): one player at most has more
@@ -676,6 +687,30 @@ def engine_state(h: Hand, me: int):
         raise Unreplayable(f"the engine's hand is over, the simulator has seat {me} to act on the "
                            f"{STREETS[len(h.board)]}")
     return state
+
+
+def final_engine_state(h: Hand):
+    """The finished hand in the rules engine (engine_state with me None), for L3's X to learn
+    from (Strategy.observe_hand: only its own cards and those shown at a showdown reach its
+    book). None when the engine can't follow the hand (Unreplayable, HandOver)."""
+    try:
+        return engine_state(h, None)
+    except (Unreplayable, HandOver):
+        return None
+
+
+def is_x(name: Optional[str]) -> bool:
+    """Whether a Rust strategy's name is L3's X: a search6: name with adapt=on
+    (docs/research/runs/l3/DESIGN.md; tools/compare.py --sessions)."""
+    if not name or not name.startswith("search6:") or "?" not in name:
+        return False
+    return "adapt=on" in name.split("?", 1)[1].split("&")
+
+
+def sim_ids(names: List[str], me: int) -> List[Optional[str]]:
+    """The ids L3's X knows a hand's players by (DESIGN 4.3): "sim:<bot>" for each bot,
+    by its name at the table (a bot keeps its name wherever it sits), None at the app's seat."""
+    return [None if k == me else f"sim:{nm}" for k, nm in enumerate(names)]
 
 
 def agent_spec(h: Hand, me: int) -> str:
@@ -970,14 +1005,16 @@ def play_hand(styles: List[str], button: int, seed: int, budget_ms: int, depth_b
               stacks: str = "even", names: Optional[List[str]] = None, profiles=None,
               number: int = 0, rotate: int = 0, keyed: bool = False, split_at: Optional[int] = None,
               resample: Optional[int] = None, hole_override: Optional[Dict[int, Tuple[str, str]]] = None,
-              board_override: Optional[Dict[int, str]] = None) -> Dict[int, float]:
+              board_override: Optional[Dict[int, str]] = None, final_state: bool = False) -> Dict[int, float]:
     """Play one hand; the app is styles.index("app"). The deck deals hole cards to one card
     slot per player (six, or two heads-up) and the button sits at slot `button`. With `rotate`
     r the players move r slots on (the app takes slot r's cards and position), so the six
     rotations of one deck give the app, and every bot, each slot's cards from that slot's
     position once (duplicate deals). Heads-up the two rotations swap the seats: each deal is
     played twice, the app holding each player's cards once. With `keyed` each bot decision
-    gets its own seed (Hand.bot_rng)."""
+    gets its own seed (Hand.bot_rng). final_state: the record also has the finished hand in the
+    rules engine ("final_state", final_engine_state; None where the engine can't follow it),
+    for L3's X to learn from (tools/compare.py --sessions); the caller takes it out."""
     n = len(styles)
     assert 2 <= n <= 6, n
     rng = random.Random(seed)
@@ -1053,6 +1090,8 @@ def play_hand(styles: List[str], button: int, seed: int, budget_ms: int, depth_b
                      "final_put_in": tuple(s.put_in for s in seats), "final_live": tuple(h.active()),
                      "final_board": tuple(h.board), "seats": tuple((s.style, s.name) for s in seats),
                      "number": number}
+    if final_state:
+        stats["last"]["final_state"] = final_engine_state(h)
     stats["hands"].append(net[me] / BB)
     pos = h.position(me)
     stats["by_pos"][pos].append(net[me] / BB)

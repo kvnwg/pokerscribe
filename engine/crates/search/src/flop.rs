@@ -30,7 +30,8 @@
 //!
 //! The same discounts and update order as the subgame crate (alpha 1.5, beta 0, gamma 2;
 //! out of position first). A node can be frozen (the searching player's earlier decisions
-//! on the street, when the street is solved again).
+//! on the street, when the street is solved again), or restricted ([`Problem::restrict`]:
+//! L3's opponent model, as `subgame`'s `Game::restrict`; a node is one or the other).
 
 use rayon::prelude::*;
 
@@ -104,6 +105,13 @@ pub struct Problem<'a> {
     pub choices: [usize; 2],
     /// Fixed strategies by node id (`[combo][action]`).
     pub frozen: Vec<Option<Vec<f64>>>,
+    /// Restricted decision nodes by node id (empty when none is): the player to act follows
+    /// the fixed `[combo][action]` rows with probability p and the strategy the solver learns
+    /// otherwise (L3's data-biased response, `docs/research/runs/l3/DESIGN.md`, 5.3). Not part
+    /// of the game: the best responses treat these nodes as free, and only the restricted
+    /// measure, the solve's stop in a restricted problem, keeps to them. Set with
+    /// [`Problem::restrict`]. The leaves' picks are never restricted.
+    pub restricted: Vec<Option<subgame::Restriction>>,
     /// What values the [`Leaf::Net`] leaves (`None` when there are none).
     pub net: Option<NetSource<'a>>,
     /// The rake, in the hand's chips ([`subgame::Rake::NONE`] for none): the player who
@@ -115,6 +123,71 @@ pub struct Problem<'a> {
     /// up to 1 less the rake's share, so neither player's follows from the other's. Without
     /// a rake it is empty and the in-position player's share is 1 less the other's.
     pub ip_tables: Vec<Vec<f32>>,
+}
+
+impl Problem<'_> {
+    /// Holds the player to act at decision node `node` to `fixed` (`[combo][action]` for
+    /// that player, each row a distribution) with probability `p`, in [0, 1]; at 0 the node
+    /// is left (or made) unrestricted, so a solve is the unrestricted one to the bit. Panics
+    /// on a node that isn't a decision, is frozen, or a `fixed` that doesn't fit.
+    pub fn restrict(&mut self, node: usize, p: f64, fixed: Vec<f64>) {
+        assert!(
+            (0.0..=1.0).contains(&p),
+            "a restriction's probability is in [0, 1]: {p}"
+        );
+        check_restriction(self, node, &fixed);
+        if self.restricted.len() < self.tree.nodes.len() {
+            self.restricted.resize(self.tree.nodes.len(), None);
+        }
+        self.restricted[node] = (p > 0.0).then_some(subgame::Restriction { p, fixed });
+    }
+
+    /// The restriction at `node`, if it has one: (p, the fixed `[combo][action]` rows).
+    pub fn restricted_at(&self, node: usize) -> Option<(f64, &[f64])> {
+        self.restricted
+            .get(node)
+            .and_then(|r| r.as_ref())
+            .map(|r| (r.p, r.fixed.as_slice()))
+    }
+
+    /// Whether any node is restricted.
+    pub fn has_restriction(&self) -> bool {
+        self.restricted.iter().any(|r| r.is_some())
+    }
+}
+
+/// A restriction's node is a decision, not frozen, and its rows fit and are distributions.
+fn check_restriction(p: &Problem<'_>, node: usize, fixed: &[f64]) {
+    let Kind::Decision {
+        player, actions, ..
+    } = &p.tree.nodes[node].kind
+    else {
+        panic!("only a decision node can be restricted: {node}")
+    };
+    let k = actions.len();
+    assert_eq!(
+        fixed.len(),
+        p.combos[*player].len() * k,
+        "a restriction has one row per combo and one entry per action"
+    );
+    assert!(
+        p.frozen.get(node).and_then(|f| f.as_ref()).is_none(),
+        "node {node} is frozen: a node is frozen or restricted, not both"
+    );
+    for (h, row) in fixed.chunks_exact(k).enumerate() {
+        let total: f64 = row.iter().sum();
+        assert!(
+            row.iter().all(|&x| x >= 0.0) && (total - 1.0).abs() < 1e-6,
+            "node {node}, combo {h}: a fixed row is a distribution: {row:?}"
+        );
+    }
+}
+
+/// `p * fixed + (1 - p) * row`, in place.
+fn mix_in(p: f64, fixed: &[f64], rows: &mut [f64]) {
+    for (y, &f) in rows.iter_mut().zip(fixed) {
+        *y = p * f + (1.0 - p) * *y;
+    }
 }
 
 /// A value network at the leaves, and what it needs besides the reaches.
@@ -214,7 +287,11 @@ pub struct Sigma {
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
     Update,
+    /// A best response, free at restricted nodes.
     Best,
+    /// A best response keeping to the restrictions: at a restricted node of its own, p times
+    /// the fixed rows' value plus 1 - p times the best action's.
+    Held,
 }
 
 /// How a terminal node is evaluated in a walk.
@@ -228,6 +305,18 @@ enum Eval {
 
 impl<'a> Solver<'a> {
     pub fn new(p: &'a Problem<'a>) -> Solver<'a> {
+        // `restricted` is a public field: a restriction set without `Problem::restrict` is
+        // checked as it would have been.
+        for (id, r) in p.restricted.iter().enumerate() {
+            if let Some(r) = r {
+                assert!(
+                    r.p > 0.0 && r.p <= 1.0,
+                    "node {id}: p {} not in (0, 1]",
+                    r.p
+                );
+                check_restriction(p, id, &r.fixed);
+            }
+        }
         let cards = [0, 1].map(|q: usize| {
             p.combos[q]
                 .iter()
@@ -788,7 +877,11 @@ impl<'a> Solver<'a> {
                 if let Some(f) = p.frozen.get(id).and_then(|f| f.as_ref()) {
                     return f.clone();
                 }
-                mixed(&self.data[id], actions.len(), average)
+                let mut rows = mixed(&self.data[id], actions.len(), average);
+                if let Some((q, fixed)) = p.restricted_at(id) {
+                    mix_in(q, fixed, &mut rows);
+                }
+                rows
             })
             .collect();
         let leaf = [0, 1].map(|q: usize| {
@@ -1049,7 +1142,10 @@ impl<'a> Solver<'a> {
                     let mut v = vec![0.0; n];
                     for (h, x) in v.iter_mut().enumerate() {
                         *x = match mode {
-                            Mode::Best => (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max),
+                            // The picks are never restricted.
+                            Mode::Best | Mode::Held => {
+                                (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max)
+                            }
                             Mode::Update => (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum(),
                         };
                     }
@@ -1077,9 +1173,25 @@ impl<'a> Solver<'a> {
                     let mut v = vec![0.0; n];
                     if *actor == player {
                         let s = &sigma.node[id];
+                        let held = match mode {
+                            Mode::Held => p.restricted_at(id),
+                            _ => None,
+                        };
                         for (h, x) in v.iter_mut().enumerate() {
-                            *x = match mode {
-                                Mode::Best if !frozen => children
+                            *x = match (mode, held) {
+                                (Mode::Held, Some((q, fixed))) => {
+                                    let best = children
+                                        .iter()
+                                        .map(|&c| values[c][h])
+                                        .fold(f64::MIN, f64::max);
+                                    let follow: f64 = children
+                                        .iter()
+                                        .enumerate()
+                                        .map(|(a, &c)| fixed[h * k + a] * values[c][h])
+                                        .sum();
+                                    q * follow + (1.0 - q) * best
+                                }
+                                (Mode::Best | Mode::Held, _) if !frozen => children
                                     .iter()
                                     .map(|&c| values[c][h])
                                     .fold(f64::MIN, f64::max),
@@ -1091,15 +1203,35 @@ impl<'a> Solver<'a> {
                             };
                         }
                         if mode == Mode::Update && !frozen {
+                            // At a restricted node `s` is the mixture, whose value `v` is
+                            // passed up; the regrets and the average are the free part's,
+                            // its regrets against its own value (as `subgame`'s).
+                            let free = p.restricted_at(id).map(|_| mixed(&self.data[id], k, false));
+                            let (played, baseline) = match &free {
+                                Some(f) => {
+                                    let vf: Vec<f64> = (0..n)
+                                        .map(|h| {
+                                            children
+                                                .iter()
+                                                .enumerate()
+                                                .map(|(a, &c)| f[h * k + a] * values[c][h])
+                                                .sum()
+                                        })
+                                        .collect();
+                                    (f.as_slice(), vf)
+                                }
+                                None => (s.as_slice(), Vec::new()),
+                            };
+                            let baseline: &[f64] = if free.is_some() { &baseline } else { &v };
                             let own = &reach[player][id];
                             let d = &mut self.data[id];
                             for h in 0..n {
                                 for (a, &c) in children.iter().enumerate() {
                                     let i = h * k + a;
-                                    d.sum[i] += weight * own[h] * s[i];
+                                    d.sum[i] += weight * own[h] * played[i];
                                     let r = d.regret[i];
                                     d.regret[i] = r * if r > 0.0 { keep_pos } else { keep_neg }
-                                        + (values[c][h] - v[h]);
+                                        + (values[c][h] - baseline[h]);
                                 }
                             }
                         }
@@ -1145,10 +1277,10 @@ impl<'a> Solver<'a> {
     }
 
     /// What `player` gets per deal (in chips, the start pot counted as nobody's) against
-    /// `sigma`: by best response when `best`, by `sigma` itself otherwise.
-    fn value_against(&mut self, player: usize, sigma: &Sigma, best: bool) -> f64 {
-        let mode = if best { Mode::Best } else { Mode::Update };
-        let root = if best {
+    /// `sigma`: by best response with `Best` (free at restricted nodes) or `Held` (keeping to
+    /// the restrictions), by `sigma` itself with `Update`.
+    fn value_against(&mut self, player: usize, sigma: &Sigma, mode: Mode) -> f64 {
+        let root = if mode != Mode::Update {
             self.walk(player, sigma, mode, 1.0)
         } else {
             // A plain evaluation: walk with updates turned off by a copy of the data.
@@ -1170,19 +1302,117 @@ impl<'a> Solver<'a> {
     /// chips per deal.
     pub fn best_response(&mut self, player: usize) -> f64 {
         let sigma = self.average();
-        self.value_against(player, &sigma, true)
+        self.value_against(player, &sigma, Mode::Best)
+    }
+
+    /// What a best response wins playing as `player` against `sigma`, in chips per deal, free
+    /// at restricted nodes (as an opponent is). L3's best-response passes
+    /// (`docs/research/runs/l3/DESIGN.md`, 5.4) measure the reference solve's strategy and the
+    /// restricted one's this way, on a problem whose weights for `player` are the range both
+    /// passes share.
+    pub fn best_response_to(&mut self, player: usize, sigma: &Sigma) -> f64 {
+        self.value_against(player, sigma, Mode::Best)
+    }
+
+    /// What `player` gets per deal when both players follow `sigma`.
+    pub fn value_of(&mut self, player: usize, sigma: &Sigma) -> f64 {
+        self.value_against(player, sigma, Mode::Update)
+    }
+
+    /// L3's gifts (`docs/research/runs/l3/DESIGN.md`, 5.4), as `subgame::exploit::gift_table`
+    /// gives them: at each decision node of `player`, for each action a, what taking it gives
+    /// away against `sigma`, in chips per pair of hands reaching the node,
+    ///
+    /// ```text
+    /// g(I, a) = Σ_h r(h) σ̃(a | h) [v(I, h) - v(I, a, h)] / Σ_h r(h) σ̃(a | h) M(h)
+    /// ```
+    ///
+    /// r the player's reach at I (weights included), σ̃ its rows in `sigma` with `floor`
+    /// spread over the node's actions, v the counterfactual values (the other player's reach
+    /// weighed in; `sigma`'s picks at the leaves), v(I, h) = Σ_a σ(a | h) v(I, a, h), and M(h)
+    /// the other player's reach at I that can meet h. A player who follows `sigma` gives
+    /// nothing on average at `floor` 0. `None` at every other node; 0 for an action no hand
+    /// reaches.
+    pub fn gift_table(&self, player: usize, sigma: &Sigma, floor: f64) -> Vec<Option<Vec<f64>>> {
+        let p = self.p;
+        let nodes = &p.tree.nodes;
+        let reach = self.reaches(sigma);
+        let n = p.combos[player].len();
+        let (mut values, lane_values) = self.terminal_values(player, sigma, &reach);
+        let mut out = vec![None; nodes.len()];
+        for id in (0..nodes.len()).rev() {
+            match &nodes[id].kind {
+                Kind::End if !lane_values[id].is_empty() => {
+                    let lv = &lane_values[id];
+                    let s = &sigma.leaf[player][id];
+                    let k = p.choices[player];
+                    values[id] = (0..n)
+                        .map(|h| (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum())
+                        .collect();
+                }
+                Kind::Decision {
+                    player: actor,
+                    children,
+                    ..
+                } => {
+                    let k = children.len();
+                    let mut v = vec![0.0; n];
+                    if *actor == player {
+                        let s = &sigma.node[id];
+                        for (h, x) in v.iter_mut().enumerate() {
+                            *x = children
+                                .iter()
+                                .enumerate()
+                                .map(|(a, &c)| s[h * k + a] * values[c][h])
+                                .sum();
+                        }
+                        let mut mass = vec![0.0; n];
+                        self.meets(player, &reach[1 - player][id], &mut mass);
+                        let own = &reach[player][id];
+                        let table = children
+                            .iter()
+                            .enumerate()
+                            .map(|(a, &c)| {
+                                let (mut num, mut den) = (0.0, 0.0);
+                                for h in 0..n {
+                                    let w = own[h] * ((1.0 - floor) * s[h * k + a] + floor / k as f64);
+                                    num += w * (v[h] - values[c][h]);
+                                    den += w * mass[h];
+                                }
+                                if den > 0.0 {
+                                    num / den
+                                } else {
+                                    0.0
+                                }
+                            })
+                            .collect();
+                        out[id] = Some(table);
+                    } else {
+                        for &c in children {
+                            for (x, y) in v.iter_mut().zip(&values[c]) {
+                                *x += y;
+                            }
+                        }
+                    }
+                    values[id] = v;
+                }
+                _ => {}
+            }
+        }
+        out
     }
 
     /// What each player wins per deal when both play the average strategy.
     pub fn values(&mut self) -> [f64; 2] {
         let sigma = self.average();
         [
-            self.value_against(0, &sigma, false),
-            self.value_against(1, &sigma, false),
+            self.value_against(0, &sigma, Mode::Update),
+            self.value_against(1, &sigma, Mode::Update),
         ]
     }
 
-    /// Exploitability of the average strategy as a share of the pot.
+    /// Exploitability of the average strategy as a share of the pot (in a restricted
+    /// problem, the restricted measure: [`Solver::exploitability_of`]).
     pub fn exploitability(&mut self) -> f64 {
         let sigma = self.average();
         self.exploitability_of(&sigma)
@@ -1190,15 +1420,34 @@ impl<'a> Solver<'a> {
 
     /// Exploitability of `sigma` as a share of the pot. With a rake, half its NashConv (the
     /// sum of both players' best-response gains), as `subgame` reports: the two values add
-    /// up to the pot less the rake `sigma` pays, so they are walked too.
+    /// up to the pot less the rake `sigma` pays, so they are walked too. In a problem with
+    /// restricted nodes, the restricted measure, the solve's stop: how far `sigma` is from
+    /// the restricted game's equilibrium, the restricted player's best response keeping to
+    /// the restrictions. What a free opponent could take is
+    /// [`Solver::unrestricted_exploitability_of`].
     pub fn exploitability_of(&mut self, sigma: &Sigma) -> f64 {
-        let b0 = self.value_against(0, sigma, true);
-        let b1 = self.value_against(1, sigma, true);
+        let mode = if self.p.has_restriction() {
+            Mode::Held
+        } else {
+            Mode::Best
+        };
+        self.measure(sigma, mode)
+    }
+
+    /// [`Solver::exploitability_of`] with best responses free at restricted nodes, as an
+    /// opponent is. The same number in a problem without restrictions.
+    pub fn unrestricted_exploitability_of(&mut self, sigma: &Sigma) -> f64 {
+        self.measure(sigma, Mode::Best)
+    }
+
+    fn measure(&mut self, sigma: &Sigma, best: Mode) -> f64 {
+        let b0 = self.value_against(0, sigma, best);
+        let b1 = self.value_against(1, sigma, best);
         if self.p.rake.is_none() {
             return (b0 + b1 - self.p.pot) / 2.0 / self.p.pot;
         }
-        let v0 = self.value_against(0, sigma, false);
-        let v1 = self.value_against(1, sigma, false);
+        let v0 = self.value_against(0, sigma, Mode::Update);
+        let v1 = self.value_against(1, sigma, Mode::Update);
         (b0 + b1 - v0 - v1) / 2.0 / self.p.pot
     }
 }
@@ -1218,7 +1467,8 @@ pub struct Solution {
     /// Each player's picks at the leaves under that strategy (`[combo][pick]`).
     pub picks: [Vec<Vec<f64>>; 2],
     pub iterations: u32,
-    /// Exploitability of the strategy played, as a share of the pot.
+    /// Exploitability of the strategy played, as a share of the pot (in a restricted
+    /// problem, the restricted measure: [`Solver::exploitability_of`]).
     pub exploitability: f64,
     pub elapsed_ms: f64,
     /// The leaves' reaches at one iteration, when asked for ([`solve_with`]).
@@ -1423,6 +1673,7 @@ mod tests {
             num_buckets: n,
             choices,
             frozen: Vec::new(),
+            restricted: Vec::new(),
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
@@ -1576,6 +1827,7 @@ mod tests {
             num_buckets: w.nb,
             choices,
             frozen: Vec::new(),
+            restricted: Vec::new(),
             net: None,
             rake: subgame::Rake::NONE,
             ip_tables: Vec::new(),
@@ -2085,5 +2337,337 @@ mod tests {
         for (t, &c) in count.iter().enumerate() {
             assert!((c as f64 - 1000.0).abs() < 160.0, "iteration {}: {c}", t + 1);
         }
+    }
+
+    /// A model's uneven `[combo][action]` rows at decision node `id`, some entries 0.
+    fn model_rows(p: &Problem<'_>, id: usize) -> Vec<f64> {
+        let Kind::Decision {
+            player, actions, ..
+        } = &p.tree.nodes[id].kind
+        else {
+            panic!("a decision")
+        };
+        let k = actions.len();
+        let mut rows = vec![0.0; p.combos[*player].len() * k];
+        for (h, row) in rows.chunks_exact_mut(k).enumerate() {
+            let z = mix((id as u64) << 32 ^ h as u64);
+            for (a, x) in row.iter_mut().enumerate() {
+                *x = ((z >> (4 * a)) & 7) as f64;
+            }
+            let total: f64 = row.iter().sum();
+            if total > 0.0 {
+                row.iter_mut().for_each(|x| *x /= total);
+            } else {
+                row.fill(1.0 / k as f64);
+            }
+        }
+        rows
+    }
+
+    /// `player`'s decision nodes.
+    fn nodes_of(p: &Problem<'_>, player: usize) -> Vec<usize> {
+        (0..p.tree.nodes.len())
+            .filter(|&id| {
+                matches!(&p.tree.nodes[id].kind, Kind::Decision { player: q, .. } if *q == player)
+            })
+            .collect()
+    }
+
+    /// Every one of IP's decisions restricted to the model at `q`.
+    fn restrict_ip(p: &mut Problem<'_>, q: f64) {
+        for id in nodes_of(p, 1) {
+            let rows = model_rows(p, id);
+            p.restrict(id, q, rows);
+        }
+    }
+
+    /// Every one of IP's decisions frozen to the model: the model as part of the game.
+    fn freeze_ip(p: &mut Problem<'_>) {
+        p.frozen = vec![None; p.tree.nodes.len()];
+        for id in nodes_of(p, 1) {
+            p.frozen[id] = Some(model_rows(p, id));
+        }
+    }
+
+    fn sigma_of(sol: &Solution) -> Sigma {
+        Sigma {
+            node: sol.strategy.clone(),
+            leaf: sol.picks.clone(),
+        }
+    }
+
+    /// L3's gifts on a flop, against perturbations of the strategy. At node I, moving each
+    /// hand's share of action a back onto its row (σ' = σ - σ(a) e_a + σ(a) σ) changes the
+    /// player's value per deal by the gift's numerator at floor 0 over the deals, and playing
+    /// a with every hand by minus the plain regret sum; the floored numerator is the mix of
+    /// the two. The denominator's meeting mass comes from the combos' cards. A follower's
+    /// gifts average to zero; a best response wins at least the strategy's value, and the
+    /// two best responses give the unrestricted measure.
+    #[test]
+    fn flop_gifts_match_perturbations_of_the_strategy() {
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| 0.02 * (c0 as f64 - c1 as f64));
+        for (choices, table) in [([1, 1], None), ([LANES, LANES], Some(&f as Table<'_>))] {
+            let p = problem(&s, choices, table);
+            let sol = solve(&p, 0.0, 60, false);
+            let sigma = sigma_of(&sol);
+            let mut solver = Solver::new(&p);
+            let total = solver.total;
+            let cards = [0, 1].map(|q| {
+                p.combos[q]
+                    .iter()
+                    .map(|&c| combo_cards(c))
+                    .collect::<Vec<_>>()
+            });
+            let reach = solver.reaches(&sigma);
+            let mut checked = 0;
+            for player in 0..2 {
+                let base = solver.value_of(player, &sigma);
+                assert!(solver.best_response_to(player, &sigma) >= base - 1e-9);
+                for floor in [0.0, 0.1] {
+                    let gifts = solver.gift_table(player, &sigma, floor);
+                    for (id, g) in gifts.iter().enumerate() {
+                        let Kind::Decision { player: q, .. } = &p.tree.nodes[id].kind else {
+                            assert!(g.is_none());
+                            continue;
+                        };
+                        if *q != player {
+                            assert!(g.is_none());
+                            continue;
+                        }
+                        let g = g.as_ref().unwrap();
+                        let k = g.len();
+                        let own = &reach[player][id];
+                        let opp = &reach[1 - player][id];
+                        let mass: Vec<f64> = cards[player]
+                            .iter()
+                            .map(|[x, y]| {
+                                cards[1 - player]
+                                    .iter()
+                                    .zip(opp)
+                                    .filter(|([a, b], _)| a != x && a != y && b != x && b != y)
+                                    .map(|(_, r)| r)
+                                    .sum()
+                            })
+                            .collect();
+                        let row = &sigma.node[id];
+                        let mut weighted = 0.0;
+                        for a in 0..k {
+                            let mut moved = sigma.clone();
+                            let mut pure = sigma.clone();
+                            for h in 0..own.len() {
+                                let r = &mut moved.node[id][h * k..(h + 1) * k];
+                                let share = row[h * k + a];
+                                r[a] -= share;
+                                for b in 0..k {
+                                    r[b] += share * row[h * k + b];
+                                }
+                                let r = &mut pure.node[id][h * k..(h + 1) * k];
+                                r.fill(0.0);
+                                r[a] = 1.0;
+                            }
+                            let num0 = total * (solver.value_of(player, &moved) - base);
+                            let regret = -total * (solver.value_of(player, &pure) - base);
+                            let num = (1.0 - floor) * num0 + floor / k as f64 * regret;
+                            let den: f64 = (0..own.len())
+                                .map(|h| {
+                                    own[h]
+                                        * ((1.0 - floor) * row[h * k + a] + floor / k as f64)
+                                        * mass[h]
+                                })
+                                .sum();
+                            let tol = 1e-9 * total * (1.0 + base.abs());
+                            assert!(
+                                (g[a] * den - num).abs() <= tol,
+                                "player {player} node {id} action {a} floor {floor}: {} {num}",
+                                g[a] * den
+                            );
+                            if den == 0.0 {
+                                assert_eq!(g[a], 0.0);
+                            }
+                            weighted += g[a] * den;
+                            checked += 1;
+                        }
+                        if floor == 0.0 {
+                            assert!(weighted.abs() <= 1e-9 * total * (1.0 + base.abs()));
+                        }
+                    }
+                }
+            }
+            assert!(checked > 50, "{checked}");
+            let b = [0, 1].map(|q| solver.best_response_to(q, &sigma));
+            let measure = (b[0] + b[1] - p.pot) / 2.0 / p.pot;
+            assert!((measure - solver.unrestricted_exploitability_of(&sigma)).abs() < 1e-12);
+        }
+    }
+
+    /// p = 0 leaves a node unrestricted, and the solve is the old one to the bit.
+    #[test]
+    fn a_restriction_at_p_zero_is_the_old_flop_solve_bit_for_bit() {
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| 0.02 * (c0 as f64 - c1 as f64));
+        for (choices, table) in [
+            ([1, 1], None),
+            ([LANES, 1], Some(&f as Table<'_>)),
+            ([LANES, LANES], Some(&f as Table<'_>)),
+        ] {
+            let plain = problem(&s, choices, table);
+            let mut zero = problem(&s, choices, table);
+            restrict_ip(&mut zero, 0.0);
+            assert!(!zero.has_restriction());
+            for parallel in [false, true] {
+                let what = format!("{choices:?} parallel {parallel}");
+                let a = solve_as(&plain, 0.0, 30, parallel, Play::Average);
+                let b = solve_as(&zero, 0.0, 30, parallel, Play::Average);
+                assert_same_bits(&a, &b, &what);
+                let a = solve(&plain, 0.02, 400, parallel);
+                let b = solve(&zero, 0.02, 400, parallel);
+                assert_same_bits(&a, &b, &format!("{what} to a target"));
+            }
+        }
+    }
+
+    /// A restricted flop converges in the restricted game: the restricted measure reaches
+    /// the target (IP still picks freely at the leaves where it has picks), IP's rows hold
+    /// p times the model's at least, and a free IP would take more.
+    #[test]
+    fn a_restricted_flop_converges_in_the_restricted_game() {
+        let s = setup();
+        let f = equity_table(&s, |c0, c1| 0.02 * (c0 as f64 - c1 as f64));
+        for (choices, table) in [([1, 1], None), ([LANES, LANES], Some(&f as Table<'_>))] {
+            let mut p = problem(&s, choices, table);
+            restrict_ip(&mut p, 0.5);
+            let target = 0.005;
+            let sol = solve(&p, target, 3_000, false);
+            assert!(
+                sol.exploitability <= target,
+                "{choices:?}: {}",
+                sol.exploitability
+            );
+            let mut solver = Solver::new(&p);
+            let sigma = sigma_of(&sol);
+            let again = solver.exploitability_of(&sigma);
+            assert!((again - sol.exploitability).abs() < 1e-12);
+            for id in nodes_of(&p, 1) {
+                let (q, fixed) = p.restricted_at(id).unwrap();
+                assert!(sol.strategy[id]
+                    .iter()
+                    .zip(fixed)
+                    .all(|(&x, &f)| x >= q * f - 1e-12));
+            }
+            let free = solver.unrestricted_exploitability_of(&sigma);
+            assert!(
+                free > sol.exploitability + 0.01,
+                "{choices:?}: a free IP {free}"
+            );
+        }
+    }
+
+    /// At p = 1 on all of IP's decisions (no picks), OOP's solve is a best response to the
+    /// model: its value against the model frozen into the game is within the target of a
+    /// best response's, and the restricted measure is half its shortfall. A free IP takes
+    /// more than following the model gives it; the restricted best response follows it.
+    #[test]
+    fn at_p_one_our_flop_strategy_is_a_best_response_to_the_model() {
+        let s = setup();
+        let mut p = problem(&s, [1, 1], None);
+        restrict_ip(&mut p, 1.0);
+        let target = 0.001;
+        let sol = solve(&p, target, 3_000, false);
+        assert!(sol.exploitability <= target, "{}", sol.exploitability);
+        let sigma = sigma_of(&sol);
+        for id in nodes_of(&p, 1) {
+            assert_eq!(sol.strategy[id], model_rows(&p, id));
+        }
+        let mut frozen = problem(&s, [1, 1], None);
+        freeze_ip(&mut frozen);
+        let mut judge = Solver::new(&frozen);
+        let ours = judge.value_against(0, &sigma, Mode::Update);
+        let best = judge.value_against(0, &sigma, Mode::Best);
+        assert!(best >= ours - 1e-9);
+        assert!(best - ours <= 2.0 * target * p.pot, "{ours} against {best}");
+        // The two values add up to the pot only to the f32 equity's rounding (3e-6 chips of
+        // 200 here, measured), so the identity holds to 1e-7 of the pot, not to the bit.
+        assert!(((best - ours) / 2.0 / p.pot - sol.exploitability).abs() < 1e-7);
+        let mut solver = Solver::new(&p);
+        let follows = solver.value_against(1, &sigma, Mode::Update);
+        let held = solver.value_against(1, &sigma, Mode::Held);
+        assert!((held - follows).abs() < 1e-9, "{held} and {follows}");
+        let free = solver.value_against(1, &sigma, Mode::Best);
+        assert!(
+            free > follows + 0.05 * p.pot,
+            "free {free}, following {follows}"
+        );
+    }
+
+    /// As p rises, OOP's value against the model rises and so does what a free IP takes.
+    #[test]
+    fn our_flop_value_against_the_model_and_exploitability_rise_with_p() {
+        let s = setup();
+        let target = 0.001;
+        let mut frozen = problem(&s, [1, 1], None);
+        freeze_ip(&mut frozen);
+        let plain = problem(&s, [1, 1], None);
+        let slack = 4.0 * target * plain.pot;
+        let mut seen: Vec<(f64, f64)> = Vec::new();
+        for q in [0.0, 0.5, 1.0] {
+            let mut p = problem(&s, [1, 1], None);
+            restrict_ip(&mut p, q);
+            let sol = solve(&p, target, 3_000, false);
+            assert!(
+                sol.exploitability <= target,
+                "p {q}: {}",
+                sol.exploitability
+            );
+            let sigma = sigma_of(&sol);
+            let value = Solver::new(&frozen).value_against(0, &sigma, Mode::Update);
+            let taken = Solver::new(&plain).value_against(1, &sigma, Mode::Best);
+            if let Some(&(v, t)) = seen.last() {
+                assert!(value >= v - slack, "p {q}: value {value} after {v}");
+                assert!(taken >= t - slack, "p {q}: IP takes {taken} after {t}");
+            }
+            seen.push((value, taken));
+        }
+        let ((v0, t0), (v1, t1)) = (seen[0], seen[2]);
+        assert!(v1 > v0 + 0.02 * plain.pot, "value {v0} to {v1}");
+        assert!(t1 > t0 + 0.02 * plain.pot, "taken {t0} to {t1}");
+    }
+
+    /// Frozen and restricted nodes in one flop: OOP's first decision frozen, IP's
+    /// restricted. The solve converges and keeps the frozen rows; a node can't be both,
+    /// whether set through `restrict` or straight into the field.
+    #[test]
+    fn restricted_and_frozen_nodes_together_on_the_flop() {
+        let s = setup();
+        let mut p = problem(&s, [1, 1], None);
+        restrict_ip(&mut p, 0.6);
+        let root = model_rows(&p, 0);
+        p.frozen = vec![None; s.tree.nodes.len()];
+        p.frozen[0] = Some(root.clone());
+        let sol = solve(&p, 0.005, 3_000, false);
+        assert!(sol.exploitability <= 0.005, "{}", sol.exploitability);
+        assert_eq!(sol.strategy[0], root);
+        let refused = std::panic::catch_unwind(|| {
+            let mut q = problem(&s, [1, 1], None);
+            q.frozen = vec![None; s.tree.nodes.len()];
+            q.frozen[0] = Some(root.clone());
+            q.restrict(0, 0.5, root.clone());
+        });
+        assert!(refused.is_err(), "a frozen node was restricted");
+        let refused = std::panic::catch_unwind(|| {
+            let mut q = problem(&s, [1, 1], None);
+            q.frozen = vec![None; s.tree.nodes.len()];
+            q.frozen[0] = Some(root.clone());
+            q.restricted = vec![None; s.tree.nodes.len()];
+            q.restricted[0] = Some(subgame::Restriction {
+                p: 0.5,
+                fixed: root.clone(),
+            });
+            Solver::new(&q);
+        });
+        assert!(
+            refused.is_err(),
+            "a solver took a frozen and restricted node"
+        );
     }
 }

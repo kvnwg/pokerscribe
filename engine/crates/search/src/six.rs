@@ -217,7 +217,7 @@ impl Default for Limit {
 }
 
 impl Limit {
-    fn bound(&self, street: Street, deadline: Option<Instant>) -> Bound {
+    pub(crate) fn bound(&self, street: Street, deadline: Option<Instant>) -> Bound {
         Bound {
             work: self.work[street_index(street)],
             deadline,
@@ -416,20 +416,14 @@ impl<B: Bucketer + Sync + Send> MultiRound<B> {
     /// many it took. With the average played this is [`MultiSolve::ranges_after`].
     pub fn ranges_after(&self, ranges: &mut TableRanges, me: usize, actions: &[Action]) -> usize {
         let tree = self.solve.tree();
-        let street = tree.state(0).street();
         let mut at = 0u32;
         let mut row = Vec::new();
         for (k, &a) in actions.iter().enumerate() {
-            let n = tree.node(at);
-            if n.kind != multi::Kind::Decision || n.street != street {
-                return k;
-            }
-            let here: Vec<Action> = tree.actions(at).collect();
-            let Some(i) = find_action(tree.state(at), &here, a) else {
+            let Some((i, child)) = self.step(at, a) else {
                 return k;
             };
-            let seat = n.seat as usize;
-            row.resize(here.len(), 0.0);
+            let seat = tree.node(at).seat as usize;
+            row.resize(tree.num_actions(at), 0.0);
             let w = ranges.seat_mut(seat);
             let updated: Vec<f64> = w
                 .iter()
@@ -445,9 +439,23 @@ impl<B: Bucketer + Sync + Send> MultiRound<B> {
             if updated.iter().any(|&x| x > 0.0) {
                 w.copy_from_slice(&updated);
             }
-            at = tree.child(at, i);
+            at = child;
         }
         actions.len()
+    }
+
+    /// The real `action` at decision `at` of the root's round, as [`MultiRound::ranges_after`]
+    /// reads it: its index among the node's actions and the child it leads to, or `None` when
+    /// `at` isn't a decision of the root's round or the action isn't one of the tree's there.
+    pub fn step(&self, at: u32, action: Action) -> Option<(usize, u32)> {
+        let tree = self.solve.tree();
+        let n = tree.node(at);
+        if n.kind != multi::Kind::Decision || n.street != tree.state(0).street() {
+            return None;
+        }
+        let here: Vec<Action> = tree.actions(at).collect();
+        let i = find_action(tree.state(at), &here, action)?;
+        Some((i, tree.child(at, i)))
     }
 }
 
@@ -679,6 +687,25 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         Ok(self)
     }
 
+    /// Another agent on the same loaded files and settings, with caches, counts and records
+    /// of its own: it plays exactly as this one (L3's X instances at the places of an LBR6
+    /// run share one blueprint).
+    pub fn sibling(&self) -> Search6<B> {
+        let mut s = Search6::new(Arc::clone(&self.bp), self.leaf.clone(), self.settings.clone());
+        if let Some(pre) = &self.preflop {
+            if let (Some(leaf), Some(settings)) = (&pre.leaf, &pre.settings) {
+                s = s
+                    .with_preflop(Arc::clone(leaf), settings.clone())
+                    .expect("the same preflop search as the agent's");
+                if let Some(p) = &mut s.preflop {
+                    p.keep_records = pre.keep_records;
+                }
+            }
+        }
+        s.keep_records = self.keep_records;
+        s
+    }
+
     /// The preflop search where it plays: on, and before the flop.
     fn preflop_at(&self, public: &PublicState<'_>) -> Option<&TablePreflop<B>> {
         self.preflop
@@ -845,6 +872,48 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         deadline: Option<Instant>,
         tally: &Tally,
     ) -> usize {
+        match self.multiway_reader(public, street, me, (from, to), deadline, tally) {
+            Some((round, end)) => {
+                let actions: Vec<Action> = public.history()[from..end].iter().map(|m| m.action).collect();
+                round.ranges_after(ranges, me, &actions)
+            }
+            None => 0,
+        }
+    }
+
+    /// The solve that reads the searched multiway round of `street` for the searcher in seat
+    /// `me` ([`Search6::round_ranges`]): the round's solve at the searcher's last decision
+    /// there played from one, and the end of what it reads (the searcher's next decision,
+    /// played by Mark 3, or the round's end), as an index into the public history. `None`
+    /// when the round isn't a searched multiway round or no decision of the searcher's in it
+    /// was played from a solve. L3's X reads the round by it as S does (DESIGN 5.2).
+    pub fn multiway_reading(
+        &self,
+        public: &PublicState<'_>,
+        street: Street,
+        me: usize,
+    ) -> Option<(Arc<MultiRound<B>>, usize)> {
+        if !matches!(searched_round(public, street, self.settings.multiway), Some(Subgame::Multiway(_))) {
+            return None;
+        }
+        let history = public.history();
+        let from = street_start(history, street);
+        let to = match Street::ALL.get(street.index() + 1) {
+            Some(&next) => street_start(history, next),
+            None => history.len(),
+        };
+        self.multiway_reader(public, street, me, (from, to), None, &Tally::default())
+    }
+
+    fn multiway_reader(
+        &self,
+        public: &PublicState<'_>,
+        street: Street,
+        me: usize,
+        (from, to): (usize, usize),
+        deadline: Option<Instant>,
+        tally: &Tally,
+    ) -> Option<(Arc<MultiRound<B>>, usize)> {
         let history = public.history();
         let cfg = config(public);
         let mine: Vec<usize> = (from..to)
@@ -853,15 +922,13 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         for (j, &i) in mine.iter().enumerate().rev() {
             let state = rebuild(&cfg, &history[..i], board_at(public.board(), street));
             if let Decide::Multi(plan) = self.decide(&PublicState::new(&state), deadline, tally) {
-                let end = mine.get(j + 1).copied().unwrap_or(to);
-                let actions: Vec<Action> = history[from..end].iter().map(|m| m.action).collect();
-                return plan.round.ranges_after(ranges, me, &actions);
+                return Some((plan.round, mine.get(j + 1).copied().unwrap_or(to)));
             }
         }
-        0
+        None
     }
 
-    fn equity(&self, flop: &[Card], combos: [&[usize]; 2]) -> Arc<Equity> {
+    pub(crate) fn equity(&self, flop: &[Card], combos: [&[usize]; 2]) -> Arc<Equity> {
         let mut k = String::new();
         for c in flop {
             k.push_str(&format!("{c}."));
@@ -1266,7 +1333,11 @@ impl<B: Bucketer + Sync + Send> ActionModel for OwnPreflop<'_, B> {
 
 /// How the round of `street` at `public` is searched under `multiway`: `None` before the flop
 /// and when Mark 3 plays it.
-fn searched_round(public: &PublicState<'_>, street: Street, multiway: Multiway) -> Option<Subgame> {
+pub(crate) fn searched_round(
+    public: &PublicState<'_>,
+    street: Street,
+    multiway: Multiway,
+) -> Option<Subgame> {
     let root = RoundRoot::at(public, street)?;
     match root.subgame() {
         Subgame::Blueprint => None,
@@ -1282,7 +1353,7 @@ fn searched_round(public: &PublicState<'_>, street: Street, multiway: Multiway) 
 }
 
 /// The round before `street`'s (none before the flop).
-fn previous(street: Street) -> Option<Street> {
+pub(crate) fn previous(street: Street) -> Option<Street> {
     match street {
         Street::Preflop => None,
         Street::Flop => Some(Street::Preflop),

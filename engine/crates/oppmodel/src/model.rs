@@ -476,6 +476,14 @@ pub struct ClassRead {
     pub w: f32,
 }
 
+/// What L3's materiality reads at a class ([`PlayerModel::evidence`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Evidence {
+    pub mean: [f64; FEATURES],
+    pub sd: [f64; FEATURES],
+    pub n_eff: f64,
+}
+
 /// One decision of the real hand, as a range adjustment needs it: the actions on offer, σ*
 /// by bucket (`buckets x actions`) and each bucket's place in the player's range.
 #[derive(Clone, Copy, Debug)]
@@ -594,6 +602,21 @@ impl PlayerModel {
             (mean, cov) = self.child_posterior(node, 5, &mean, &cov);
         }
         (mean, cov)
+    }
+
+    /// The evidence at a class, as L3's materiality reads it (`docs/research/runs/l3/DESIGN.md`,
+    /// 5.3): the posterior mean and standard deviation of each feature at the class
+    /// ([`PlayerModel::class_posterior`], image terms left out), and the effective sample of
+    /// the class's L4 node (the class without the board's texture and the size faced) brought
+    /// to now, as the notes count a node's evidence.
+    pub fn evidence(&self, path: &ClassPath) -> Evidence {
+        let (mean, cov) = self.class_posterior(path);
+        let node = &self.dense[path.dense[DENSE_LEVELS - 1] as usize];
+        Evidence {
+            mean,
+            sd: std::array::from_fn(|f| cov[f][f].max(0.0).sqrt()),
+            n_eff: self.n_now(node) as f64,
+        }
     }
 
     /// The posterior of an L5 node's `y`, given the dense posteriors.

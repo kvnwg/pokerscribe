@@ -91,6 +91,10 @@ pub struct Lbr6Report {
     /// The first deal played (a shard of a longer run, `--first-deal`): left out when 0.
     #[serde(skip_serializing_if = "is_zero")]
     pub first_deal: u64,
+    /// One stream at this rotation (`--rotation`, `arena::MatchConfig::fixed_rotation`):
+    /// left out for duplicate play.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rotation: Option<usize>,
     /// Hands LBR6 played: deals times replays.
     pub hands: u64,
     pub replays_per_deal: usize,
@@ -198,10 +202,11 @@ pub fn run(
         .collect();
     let mut agents: Vec<Agent> = vec![setup.agent(&format!("LBR6 {}", setup.config.name))];
     for (k, o) in opponents.iter().enumerate() {
-        agents.push(strategy_agent(
-            &format!("{} (place {})", o.name, k + 1),
-            Arc::clone(&o.strategy),
-        ));
+        let name = format!("{} (place {})", o.name, k + 1);
+        agents.push(match &o.seat {
+            Some(seat) => seat(&name),
+            None => strategy_agent(&name, Arc::clone(&o.strategy)),
+        });
     }
     let plain = config.all_in_equity.then_some(AllInEquity {
         max_runouts: config.max_runouts,
@@ -269,6 +274,7 @@ pub fn run(
         players: n,
         deals: config.deals,
         first_deal: config.first_deal,
+        rotation: config.rotation,
         hands,
         replays_per_deal: report.replays_per_deal,
         stack_bb: config.stack as f64 / bb,

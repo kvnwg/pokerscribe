@@ -11,28 +11,41 @@ use blueprint::Load;
 
 use crate::{opponent, run, Lbr6Config, Lbr6Match, Lbr6Setup, Opponent};
 
+/// What an [`OpponentHook`] is asked for: a spec, with the command's `--tables` and
+/// `--load`, and where it plays.
+pub struct Ask<'a> {
+    pub spec: &'a str,
+    pub tables: Option<&'a Path>,
+    pub load: Load,
+    /// Its place clockwise from LBR6 (1 to `players - 1`) when `--against` lists one spec a
+    /// place; `None` for a spec that stands for every place, and for `--play`.
+    pub place: Option<usize>,
+    /// `--against`'s specs as given (one, or one a place from place 1).
+    pub against: &'a [String],
+    pub players: usize,
+    /// LBR6's settings (`--settings`, as given).
+    pub settings: &'a str,
+    /// `--rotation`: the run is one stream at this rotation.
+    pub rotation: Option<usize>,
+}
+
 /// Opponents for names [`opponent`] doesn't know: `Some` for a name the hook knows, `None`
-/// for any other. It gets the command's `--tables` and `--load`.
-pub type OpponentHook<'a> =
-    &'a dyn Fn(&str, Option<&Path>, Load) -> Option<Result<Opponent, String>>;
+/// for any other.
+pub type OpponentHook<'a> = &'a dyn Fn(&Ask<'_>) -> Option<Result<Opponent, String>>;
 
 /// No other opponents: the `lbr6` binary's.
-pub fn opponents_only(_: &str, _: Option<&Path>, _: Load) -> Option<Result<Opponent, String>> {
+pub fn opponents_only(_: &Ask<'_>) -> Option<Result<Opponent, String>> {
     None
 }
 
-fn opponent_or(
-    hook: OpponentHook<'_>,
-    spec: &str,
-    tables: Option<&Path>,
-    load: Load,
-) -> Result<Opponent, String> {
-    hook(spec, tables, load).unwrap_or_else(|| opponent(spec, tables, load))
+fn opponent_or(hook: OpponentHook<'_>, ask: &Ask<'_>) -> Result<Opponent, String> {
+    hook(ask).unwrap_or_else(|| opponent(ask.spec, ask.tables, ask.load))
 }
 
 pub const USAGE: &str = "\
 lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--deals N]
-     [--first-deal K] [--seed N] [--threads N] [--stack-bb N] [--a6 on|off] [--max-runouts N]
+     [--first-deal K] [--rotation R] [--seed N] [--threads N] [--stack-bb N] [--a6 on|off]
+     [--max-runouts N]
      [--preflop-boards N] [--flop-boards N] [--rake PCT,CAP[,nfnd]] [--load read|map]
      [--tables DIR] [--block N] [--out FILE] [--deal-rows FILE]
 
@@ -58,6 +71,9 @@ lbr6 --against SPEC[,SPEC...] [--settings NAME] [--play SPEC] [--players N] [--d
   --first-deal K     Play deals K to K+N-1 of the seed's match (default 0): a shard of a
                      longer run, each deal the hand the whole run plays. The deal rows
                      carry the deal's number.
+  --rotation R       Play each deal once, at rotation R of the duplicate set, on one thread
+                     in deal order: one stream (L3's learning runs; the six streams R = 0 to 5
+                     of a shard make its duplicate set, deal by deal).
   --seed N           Match seed (default 1).
   --threads N        Worker threads (default: every core).
   --stack-bb N       Starting stacks in big blinds (default 100; blinds 50/100).
@@ -87,6 +103,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     let mut players = 6usize;
     let mut deals = 1000u64;
     let mut first_deal = 0u64;
+    let mut rotation: Option<usize> = None;
     let mut seed = 1u64;
     let mut threads = 0usize;
     let mut stack_bb = 100u32;
@@ -125,6 +142,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
             "--players" => players = number!(usize),
             "--deals" => deals = number!(u64),
             "--first-deal" => first_deal = number!(u64),
+            "--rotation" => rotation = Some(number!(usize)),
             "--seed" => seed = number!(u64),
             "--threads" => threads = number!(usize),
             "--stack-bb" => stack_bb = number!(u32),
@@ -167,9 +185,32 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     }
     config.equity.flop_boards = flop_boards;
 
+    if rotation.is_some_and(|r| r >= players) {
+        return usage(&format!("--rotation: 0 to {}", players - 1));
+    }
+    if rotation.is_some() && threads > 1 {
+        return usage("--rotation plays one stream on one thread: --threads 1 or none");
+    }
+    let specs: Vec<String> = against.split(',').map(str::to_string).collect();
+    let per_place = specs.len() > 1;
+    let ask = |spec: &'_ str, place: Option<usize>| -> Result<Opponent, String> {
+        opponent_or(
+            hook,
+            &Ask {
+                spec,
+                tables: tables.as_deref(),
+                load,
+                place,
+                against: &specs,
+                players,
+                settings: &settings,
+                rotation,
+            },
+        )
+    };
     let mut opponents = Vec::new();
-    for spec in against.split(',') {
-        match opponent_or(hook, spec, tables.as_deref(), load) {
+    for (k, spec) in specs.iter().enumerate() {
+        match ask(spec, per_place.then_some(k + 1)) {
             Ok(o) => opponents.push(o),
             Err(e) => {
                 eprintln!("{e}");
@@ -179,7 +220,7 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
     }
     let play_strategy = if config.plays() {
         match &play {
-            Some(spec) => match opponent_or(hook, spec, tables.as_deref(), load) {
+            Some(spec) => match ask(spec, None) {
                 Ok(o) => Some(o.strategy),
                 Err(e) => {
                     eprintln!("{e}");
@@ -204,6 +245,9 @@ pub fn main_with(args: impl IntoIterator<Item = String>, hook: OpponentHook<'_>)
         .with_first_deal(first_deal);
     arena_config.stack = stack_bb * arena_config.big_blind;
     arena_config.threads = threads;
+    if let Some(r) = rotation {
+        arena_config = arena_config.fixed_rotation(r);
+    }
     arena_config.max_runouts = max_runouts;
     arena_config.rake = rake;
     let m = Lbr6Match {

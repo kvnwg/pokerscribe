@@ -67,7 +67,7 @@ A run is a spec (JSON) and a directory:
 | `export (--config F \| --spec F) --checkpoint C --out S [--tables DIR]` | The strategy file of any saved checkpoint, off the machine that trained it: the spec (a trainer config or a run's `spec.json`, heads-up or table), the checkpoint, and the tables (`--tables`, or the directory the spec names). A run on Pluribus's memory layout (below) needs nothing more: its checkpoint holds every sum |
 | `respond --strategy F --out R (--seconds S \| --iterations N) [--seat K] [--threads T] [--seed S] [--linear I,U] [--value-hands N] [--tables DIR]` | BR6: trains a response to the table strategy file `F` (every seat, or seat `K` with the button 0) and writes it as a strategy file of the same game, with `--value-hands` also what it wins (below) |
 | `respond-value --strategy F --response R [--hands N] [--seed S] [--seat K]` | What the response `R` wins against `F` in the abstract game: bb/100 with its standard error, overall and by seat (1M hands from seed 8401 by default) |
-| `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--first-deal K] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--first-deal K` plays deals K to K + N - 1 of the seed's match, a shard of a longer one (the arena's "Rows"; the line then has `first_deal`). `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
+| `table-match --strategies F[?read=R],F[,...] [--lineup I,J,...] [--deals N] [--seed S] [--first-deal K] [--rotation R] [--threads T] [--tables DIR] [--aivat on\|off] [--shared-randomness on\|off] [--out R] [--rows FILE] [--map on\|off]` | Table strategy files against each other in the arena, duplicate with AIVAT (below): `--lineup` gives each seat a file by its place in the list (by default the second file in one seat and the first in the rest), 10,000 deals from seed 1 by default. `F?read=R` plays a file with read rules (`ReadRules`, "Playing" below), as an agent apart from `F` without them. Prints the arena's report with the load time and the peak memory; `--out` also saves the report, `--rows` every hand of the first place's file (the arena's "Rows"). `--first-deal K` plays deals K to K + N - 1 of the seed's match, a shard of a longer one (the arena's "Rows"; the line then has `first_deal`). `--rotation R` plays only rotation R of the duplicate match, every deal in order on one thread (`arena::MatchConfig::fixed_rotation`; refused with `--threads` above 1): one stream, for an agent that learns from hand to hand (L3's X in `search table-match`); the line then has `rotation`. `--map on` memory-maps the files (below) and adds `load` and `resident_now` to the report |
 | `post-process --strategy F --out O --how purify\|threshold:T [--tables DIR]` | A table strategy file for play (`src/post.rs`, Phase 8's check A5): every reached information set thresholded at `T` (actions under it dropped, the rest renormalized, the most likely kept) or purified (the most likely action, ties shared); unreached ones stay uniform. The same bytes on any number of threads; the header's `post` says what was done, and a second post-processing is refused. Prints what changed, overall and by street |
 | `--config F --checkpoint-dir D [--resume] [--threads T]` | The trainer contract of `tools/cloud` (below), for heads-up and table specs |
 
@@ -432,6 +432,10 @@ the gate: `docs/research/runs/phase8/README.md`.
   its probability over the mapping's draws (each raise between two menu raises followed both
   ways, by the same read rules), as the heads-up `decision_points_mapped` does: the table
   preflop search values its flop starts with it (`engine/crates/search`, ROADMAP 4.1 item 2c).
+  `mapped_readings_of` keeps those readings apart and says how the real action taken there is
+  read at each (the edges, with weights: 1 on each edge that lands on an action the node
+  plays exactly, else play's reading, one edge or the mapping's two), leaving out a reading
+  with no edge of the action's kind: L3's six-max observer (`engine/crates/oppmodel`).
   It keeps the file's probabilities as they were loaded (no copy), so a process holding a
   six-lean file peaks at about the file's size. Against B0: `tools/b0_arena.py
   blueprint:<file> --players 6` (one blueprint among five B0, `--b0-seats 1` for one B0 among
@@ -584,6 +588,11 @@ preflop classes, then the 9 hand categories), so they need no built tables:
   decision point of the street with the seat to act, and over 300 translation seeds each
   is the one drawn as often as its probability says (within 5 standard errors), with the
   default rules and with `never_all_in`.
+- `tests/mapped_readings.rs` (L3): over 400 random hands with raises of any size,
+  `mapped_readings_of` grouped by node is `decision_points_mapped`, a node left out has no
+  edge of the action's kind, each reading's edges are weight 1 on edges landing on the action
+  or one or two edges summing to 1, and with a single reading the action's likelihood for
+  any hand is `mapped_action_prob_for_range`'s.
 - `tests/limps.rs`: limps in the tree (`limp: everyone`): every seat may limp and limp behind,
   and every hand without such a limp is the menu's own tree, node for node and ending for
   ending (2, 3, 4 and 6 seats); the dense layout trains it with every regret and

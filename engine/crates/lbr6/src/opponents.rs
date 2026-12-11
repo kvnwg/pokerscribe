@@ -27,11 +27,29 @@ use crate::bots::Overfold;
 use crate::lab;
 use crate::player::Shared;
 
-/// An opponent: its strategy and a name for reports.
+/// How an opponent with a seat of its own is seated: its agent, given its name in the match.
+pub type SeatMaker = Arc<dyn Fn(&str) -> arena::Agent + Send + Sync>;
+
+/// An opponent: its strategy and a name for reports, and optionally a seat of its own.
 #[derive(Clone)]
 pub struct Opponent {
     pub name: String,
     pub strategy: Shared,
+    /// `None` (most): seated as its strategy ([`crate::strategy_agent`]). `Some`: seated by
+    /// this, as an agent that also hears the end of each hand (L3's X learning from its
+    /// hands); LBR6 still reads its strategy.
+    pub seat: Option<SeatMaker>,
+}
+
+impl Opponent {
+    /// An opponent seated as its strategy.
+    pub fn new(name: impl Into<String>, strategy: Shared) -> Opponent {
+        Opponent {
+            name: name.into(),
+            strategy,
+            seat: None,
+        }
+    }
 }
 
 /// The opponent `spec` names (module docs).
@@ -88,10 +106,7 @@ pub fn opponent(spec: &str, tables: Option<&Path>, load: Load) -> Result<Opponen
             _ => return Err(format!("unknown opponent {spec:?}")),
         }
     };
-    Ok(Opponent {
-        name: spec.to_string(),
-        strategy,
-    })
+    Ok(Opponent::new(spec, strategy))
 }
 
 #[cfg(test)]

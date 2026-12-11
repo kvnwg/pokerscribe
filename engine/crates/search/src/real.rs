@@ -52,6 +52,43 @@ pub fn rebuild_actions(config: &Config, actions: &[Action], board: &[Card]) -> S
     state
 }
 
+/// The finished hand as one seat saw it (L3's observer, `adapt`): the public `history` at
+/// `config`, the real `board`, and each seat's hole cards where `known` has them (the seat's
+/// own and those shown at a showdown), made-up cards that clash with none elsewhere.
+pub fn rebuild_seen(
+    config: &Config,
+    history: &[Move],
+    board: &[Card],
+    known: &[Option<[Card; 2]>],
+) -> State {
+    let mut used = 0u64;
+    for &c in board.iter().chain(known.iter().flatten().flatten()) {
+        used |= 1 << c;
+    }
+    let mut spare = (0..52 as Card).filter(move |&c| used & (1 << c) == 0);
+    let n = config.num_players();
+    let mut hole = [[0 as Card; 2]; nlhe::MAX_PLAYERS];
+    for (s, pair) in hole.iter_mut().take(n).enumerate() {
+        *pair = match known.get(s).copied().flatten() {
+            Some(h) => h,
+            None => [spare.next().unwrap(), spare.next().unwrap()],
+        };
+    }
+    let mut full = [0 as Card; 5];
+    for (k, slot) in full.iter_mut().enumerate() {
+        *slot = match board.get(k) {
+            Some(&c) => c,
+            None => spare.next().unwrap(),
+        };
+    }
+    let deal = Deal::new(&hole[..n], full).expect("distinct cards");
+    let mut state = State::new(config, deal).expect("a valid deal");
+    for m in history {
+        state.apply(m.action).expect("the history is legal");
+    }
+    state
+}
+
 /// The real board cards seen at `street`.
 pub fn board_at(board: &[Card], street: Street) -> &[Card] {
     &board[..street.board_len().min(board.len())]

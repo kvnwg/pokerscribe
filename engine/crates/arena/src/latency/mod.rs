@@ -11,7 +11,8 @@
 //!   a search agent) answers instead, so a legal action comes back before the deadline even
 //!   when the agent is late, stuck or panics. Every decision says where its action came from
 //!   ([`Source`]). It is a [`crate::Player`] itself, so strength is measured with the
-//!   deadline on, fallbacks included.
+//!   deadline on, fallbacks included. The agent sees every call in order through one queue:
+//!   the start and end of a hand wait behind a late decision and are never dropped.
 //! - [`run_set`] times a guarded agent on a decision set: the clock starts when the
 //!   initialized agent is handed a complete state and stops when the action is back.
 //!   [`summarize`] reports, overall and by set, street, pot type, and street and pot type

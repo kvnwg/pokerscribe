@@ -186,6 +186,12 @@ class Setup:
         with open(os.path.join(src, "Cargo.toml"), "w") as f:
             f.write("[workspace]\n")
         cfg["sources"]["engine"] = {"path": src, **J.tree_digest(src)}
+        # The machine's comparison files are this checkout's, as its engine tree is the stand-in
+        # above: pilot.json pins af87857's, which a later change to tools/compare.py or the
+        # simulator no longer matches (the pilot's own pins are checked in
+        # test_the_pilot_config_is_the_plan; a changed file is refused in
+        # test_a_source_or_the_disk_is_refused).
+        cfg["sources"]["python"] = J.python_sources()
         cfg["bindings"].update(cargo=os.path.join(self.bin, "cargo"), env={},
                                library="libfake.py", module="pokerscribe_engine.py")
         cfg["compare"] = os.path.join(self.bin, "compare.py")
@@ -408,11 +414,13 @@ def test_a_reused_record_of_another_build_is_refused(setup):
     assert r.returncode == 2 and "another build" in r.stderr
 
 
-@pytest.mark.parametrize("what", ["mark3", "table", "engine", "disk"])
+@pytest.mark.parametrize("what", ["mark3", "table", "engine", "python", "disk"])
 def test_a_source_or_the_disk_is_refused(setup, what):
     cfg = copy.deepcopy(setup.cfg)
     if what == "mark3":
         cfg["mark3"]["sha256"] = "1" * 64
+    elif what == "python":
+        cfg["sources"]["python"]["tools/compare.py"] = "1" * 64
     elif what == "table":
         cfg["tables"]["bytes"]["river.abs"] += 1
     elif what == "engine":
@@ -422,6 +430,8 @@ def test_a_source_or_the_disk_is_refused(setup, what):
         cfg["leaf"]["disk_gb"] = 10 ** 6
     r = setup.run(cfg)
     assert r.returncode == 2 and "refused" in r.stderr
+    if what == "python":
+        assert "tools/compare.py is not" in r.stderr
     assert not [c for c in setup.calls() if c[0] in ("compare", "leaf")] or what == "disk"
     if what != "disk":
         src = json.load(open(os.path.join(setup.dir, J.SOURCES)))

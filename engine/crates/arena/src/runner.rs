@@ -15,6 +15,12 @@
 //!   seats swapped. With `[b, a, a, a, a, a]`, b sits in each seat in turn with a in the
 //!   five others. Any other lineup works the same way. Rotations that give the same
 //!   seating again are played once.
+//! - Fixed rotation ([`MatchConfig::fixed_rotation`], L3's `DESIGN.md`, section 9): every
+//!   deal is played once, with rotation `r`, on one thread in deal order, so an agent that
+//!   learns from its hands meets them as one stream. Each hand is exactly the hand the
+//!   duplicate match plays at that deal and rotation (the same cards, seats and private
+//!   numbers, scored the same way), so the runs at rotations 0 to `players - 1` make the
+//!   duplicate set, their rows pairing with the duplicate match's by deal and rotation.
 //!
 //! # Samples
 //!
@@ -202,6 +208,10 @@ pub struct MatchConfig {
     /// block, `search::valuedata`).
     #[serde(default = "default_block", skip_serializing_if = "is_default_block")]
     pub block: u64,
+    /// Every deal at this one rotation ([`MatchConfig::fixed_rotation`]); `None`, the
+    /// default (left out of the JSON): the rotations of plain or duplicate play.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rotation: Option<usize>,
 }
 
 impl MatchConfig {
@@ -226,7 +236,18 @@ impl MatchConfig {
             rake: format::Rake::NONE,
             stacks: Stacks::Equal,
             block: DEFAULT_BLOCK,
+            rotation: None,
         }
+    }
+
+    /// The same match played as one stream at rotation `r` (module docs, Seats): every deal
+    /// once, at rotation `r`, on one thread in deal order, scored as before. Its rows are the
+    /// duplicate match's rows at rotation `r`.
+    pub fn fixed_rotation(mut self, r: usize) -> MatchConfig {
+        self.duplicate = false;
+        self.threads = 1;
+        self.rotation = Some(r);
+        self
     }
 
     /// The same match played `block` deals at a time on a thread ([`MatchConfig::block`]).
@@ -340,6 +361,19 @@ impl MatchConfig {
         }
         if self.block == 0 {
             return Err(ArenaError::Config("a block needs at least 1 deal".into()));
+        }
+        if let Some(r) = self.rotation {
+            if r >= n {
+                return Err(ArenaError::Config(format!(
+                    "rotation {r} at a table of {n}: 0 to {}",
+                    n - 1
+                )));
+            }
+            if self.duplicate || self.threads != 1 {
+                return Err(ArenaError::Config(
+                    "a fixed rotation is one stream: no duplicate replays, one thread".into(),
+                ));
+            }
         }
         if self.max_runouts == Some(0) {
             return Err(ArenaError::Config("max_runouts must be at least 1".into()));
@@ -716,7 +750,9 @@ fn run(
             aivat_score.fill(0.0);
             rake_paid.fill(0.0);
             for k in 0..replays {
-                let rotation = if config.duplicate {
+                let rotation = if let Some(r) = config.rotation {
+                    r
+                } else if config.duplicate {
                     k
                 } else {
                     (d % n as u64) as usize
