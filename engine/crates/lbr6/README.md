@@ -92,7 +92,13 @@ LBR6 reads anything that implements `lbr::Strategy`:
   decisions cost. `search lbr6` also reads the table blueprint with the preflop search of
   pots of two on (`search::table_preflop`): `--against pfsearch:FILE[?OPTIONS]`, the
   options as the Python bindings read them (`tables=`, `read=`, `map=`), its counts added
-  as `pfsearch`.
+  as `pfsearch`. The hook is asked with an `Ask` (the spec, the tables, the load, the
+  lineup, the settings, the rotation): once a place when every place has its own spec (an
+  agent that depends on where it sits, as L3's X does, which takes its opponents' ids from
+  the place), and once with no place when one spec plays every place. An `Opponent` may bring
+  its own arena seat (`Opponent::seat`, a `SeatMaker`): the match then seats that agent at
+  its place instead of seating the strategy (X learns at the end of each hand there; the
+  local readings still read its `Strategy`). `Opponent::new` is one without.
 - The chumps and the overfolder: `fold`, `call`, `jam`, `min-raise`, `call-or-raise`, `random`,
   `overfold:FOLD[:THRESHOLD]`.
 
@@ -114,7 +120,10 @@ in the seed registry (`docs/research/seeds.json`); it refuses wide-H otherwise.
 The tests take about 30 s with the build. A match is the arena's duplicate play: every deal
 once from every seat with the lineup rotated, all-in equity, bb/100 with the SE over deals
 (`--deals`, `--seed`, `--threads`, `--rake`, `--stack-bb`). The same run gives the same result
-on any number of threads. Opponents are given by place clockwise from LBR6, one for every
+on any number of threads. `--rotation R` plays only rotation R of that match, every deal in
+order on one thread (`arena::MatchConfig::fixed_rotation`; refused with `--threads` above 1 or
+R not below the players): one stream, for an opponent that learns from hand to hand. The
+report then has `rotation`. Opponents are given by place clockwise from LBR6, one for every
 place or one each. The report (JSON with `--out`) has the real chips, all-in equity (the main
 figure), A6, LBR6 by seat and by players who saw the flop, illegal actions (LBR6's are always
 0), local decisions by street and by opponents in, and hands a second per thread. Its
@@ -140,7 +149,7 @@ shards hold every deal once and recomputes the report's figures from their rows 
 | `tests/hidden.rs` | Other hidden cards and other future boards change no decision, value or range, bit for bit. LBR6 as an arena agent is also in S0-min 1's shared test, `search/tests/hidden_info.rs` |
 | `tests/arena.rs` (10) | Always fold: exactly +125 (6 players), +100 (3), +75 (2), wide-T too. Always call heads-up: A6 pays what LBR6's values promised to 0.01 bb/100; 3 to 6 players: within 6% plus 3 SE (the approximation). Checking down against always call: exactly 0, never folding a free check. An overfolder: exactly +500; a 60% overfolder: what the values promised within 3 SE. Threads 1 against 4: identical deal by deal. A6 against all-in equity: no bias. Arena agents through their interface: always fold +125 exactly; `tag` and `mixed` legal, A6 agrees. LBR6-wide-H only described |
 | `src/showdown.rs` (2) | Multiway showdown sums against a direct comparison |
-| `search/tests/seat6.rs` (with built tables) | `search lbr6` plays LBR6 against `search6:` on a small table file, its name in the report |
+| `search/tests/seat6.rs` (with built tables) | `search lbr6` plays LBR6 against `search6:` on a small table file, its name in the report; against L3's X, frozen (one instance a place, S's deal rows) and learning (`--rotation`, its report under `l3`) |
 
 ## To do
 
