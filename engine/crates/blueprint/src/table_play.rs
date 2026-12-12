@@ -282,8 +282,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// The stored strategy at decision point `node` for a hand in `bucket`, one probability
     /// per action in the tree's order; uniform where training never reached it.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         let mut out = vec![0.0; n];
         self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
@@ -292,8 +292,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// [`TableBlueprint::strategy`] into `out` (one slot per action of the node), without
     /// allocating: the leaf tables' walk (Phase 8b).
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         self.probs.with(start, n, |stored| decode(stored, &mut out[..n]));
     }
 
@@ -332,7 +332,7 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn menu_at(&self, public: &PublicState<'_>) -> Option<Vec<Action>> {
         let place = self.place(public);
         let at = place.node?;
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let mut out: Vec<Action> = Vec::with_capacity(n);
@@ -801,7 +801,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             return passive_only(&place.real.legal_actions(), action, out);
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let mut weight = [0f64; MAX_ACTIONS];
@@ -843,8 +843,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
-        let start = self.layout.start(at, bucket);
-        self.probs.with(start, self.layout.actions(at), f)
+        let start = self.layout.node_start(at, bucket);
+        self.probs.with(start, self.layout.node_actions(at), f)
     }
 }
 
@@ -924,7 +924,7 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
             out.push(passive(&legal), 1.0);
             return;
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let bucket = self.game.bucketer().bucket(hole, &public.board()[..shown]);
@@ -966,7 +966,7 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             return passive_only(&place.real.legal_actions(), action, out);
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let mut mask = [false; MAX_ACTIONS];

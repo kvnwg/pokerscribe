@@ -170,7 +170,7 @@ fn the_dense_layout_trains_it_as_the_index_does_where_the_algorithm_is_the_same(
     let (mut preflop, mut later, mut behind) = (0, 0, 0);
     for (key, (regrets, sums)) in &a {
         let node = (key % file.len() as u64) as u32;
-        let first = file.street(node) == 0;
+        let first = file.block_street(node) == 0;
         match b.get(key) {
             Some((r, s)) => {
                 assert_eq!(r, regrets, "regrets of {key}");

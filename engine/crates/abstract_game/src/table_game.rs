@@ -486,12 +486,7 @@ impl<B: Bucketer> TableGame<B> {
     /// The game with storage groups `map` (any [`GroupMap`] for this tree: a built one, or an
     /// assignment for the equivalence tests).
     pub fn with_group_map(mut self, map: GroupMap) -> Result<Self, ShareError> {
-        if map.nodes() != self.tree.len() {
-            return Err(ShareError::Length {
-                nodes: self.tree.len(),
-                assigned: map.nodes(),
-            });
-        }
+        map.check(&self.tree)?;
         self.groups = Some(Arc::new(map));
         Ok(self)
     }

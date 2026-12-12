@@ -395,19 +395,22 @@ impl Layout {
                 }),
                 game.buckets(),
             )
-            .with_blocks(Arc::from(map.assignment())),
+            .with_blocks(map.assignment_shared()),
         }
     }
 
-    /// The first slot of the information set of block `block` in `bucket`.
+    /// The first slot of the information set of block `block` in `bucket`. Blocks are
+    /// storage groups for a shared game: a decision point's own start is
+    /// [`Layout::node_start`] (the two are named apart so that every caller says which id it
+    /// holds; INTERFACES.md, review finding 8).
     #[inline]
-    pub fn start(&self, block: u32, bucket: u64) -> usize {
+    pub fn block_start(&self, block: u32, bucket: u64) -> usize {
         (self.offsets[block as usize] + bucket * self.actions[block as usize] as u64) as usize
     }
 
     /// Actions in block `block`.
     #[inline]
-    pub fn actions(&self, block: u32) -> usize {
+    pub fn block_actions(&self, block: u32) -> usize {
         self.actions[block as usize] as usize
     }
 
@@ -437,19 +440,25 @@ impl Layout {
     /// The first slot of the information set at decision point `node` in `bucket`.
     #[inline]
     pub fn node_start(&self, node: u32, bucket: u64) -> usize {
-        self.start(self.block_of(node), bucket)
+        self.block_start(self.block_of(node), bucket)
     }
 
     /// Actions at decision point `node`.
     #[inline]
     pub fn node_actions(&self, node: u32) -> usize {
-        self.actions(self.block_of(node))
+        self.block_actions(self.block_of(node))
     }
 
     /// Buckets at decision point `node`: its street's.
     #[inline]
     pub fn node_buckets(&self, node: u32) -> u64 {
-        self.buckets_at(self.block_of(node))
+        self.block_buckets(self.block_of(node))
+    }
+
+    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    #[inline]
+    pub fn node_street(&self, node: u32) -> usize {
+        self.block_street(self.block_of(node))
     }
 
     /// The block and bucket of information set key `key` (`bucket x blocks + block`).
@@ -474,13 +483,13 @@ impl Layout {
 
     /// Buckets in block `block`: its street's.
     #[inline]
-    pub fn buckets_at(&self, block: u32) -> u64 {
+    pub fn block_buckets(&self, block: u32) -> u64 {
         self.buckets[self.streets[block as usize] as usize]
     }
 
     /// The street of block `block`, as an index (0 preflop to 3 river).
     #[inline]
-    pub fn street(&self, block: u32) -> usize {
+    pub fn block_street(&self, block: u32) -> usize {
         self.streets[block as usize] as usize
     }
 
@@ -499,7 +508,7 @@ impl Layout {
         (0..self.len() as u32)
             .map(|node| {
                 let first = at;
-                at += self.buckets_at(node);
+                at += self.block_buckets(node);
                 first
             })
             .collect()
@@ -642,12 +651,12 @@ impl StrategyFile {
                         let node = (key % nodes) as u32;
                         let bucket = key / nodes;
                         assert!(
-                            bucket < layout.buckets_at(node),
+                            bucket < layout.block_buckets(node),
                             "bucket {bucket} on street {} is outside the bucketer's count: the \
                              dense layout needs buckets numbered from 0",
-                            layout.street(node)
+                            layout.block_street(node)
                         );
-                        assert!(sums.is_empty() || sums.len() == layout.actions(node));
+                        assert!(sums.is_empty() || sums.len() == layout.block_actions(node));
                         let weight: f64 = sums.iter().sum();
                         weights[(first[node as usize] + bucket) as usize]
                             .store(weight.to_bits(), Ordering::Relaxed);
@@ -663,7 +672,7 @@ impl StrategyFile {
                                 from_regrets += 1;
                             }
                         }
-                        let start = layout.start(node, bucket);
+                        let start = layout.block_start(node, bucket);
                         for (slot, &q) in probs[start..start + out.len()].iter().zip(&out) {
                             slot.store(q, Ordering::Relaxed);
                         }
@@ -866,15 +875,15 @@ impl StrategyFile {
                 |(a, b), g| {
                     let (mut moved, mut total) = (0.0, 0.0);
                     for node in (g * GROUP..((g + 1) * GROUP).min(nodes)).map(|n| n as u32) {
-                        let n = layout.actions(node);
+                        let n = layout.block_actions(node);
                         a.resize(n, 0.0);
                         b.resize(n, 0.0);
-                        for bucket in 0..layout.buckets_at(node) {
+                        for bucket in 0..layout.block_buckets(node) {
                             let weight = weights[(first[node as usize] + bucket) as usize];
                             if weight <= 0.0 {
                                 continue;
                             }
-                            let s = layout.start(node, bucket);
+                            let s = layout.block_start(node, bucket);
                             decode(&self.probs[s..s + n], a);
                             decode(&before.probs[s..s + n], b);
                             let tv: f64 = a

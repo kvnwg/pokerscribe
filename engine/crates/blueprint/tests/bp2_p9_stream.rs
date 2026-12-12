@@ -3,7 +3,8 @@
 //!
 //! - The streamed file is the in-memory export's, byte for byte (header, probabilities and
 //!   checksum), with the same counters, on one thread and on four; for an unshared game and
-//!   for a shared one (the shared case needs part 3's dense layout).
+//!   for a shared one (the shared case needs part 3's dense layout), and with the cloud
+//!   trainer's settings.
 //! - Its change from an earlier file equals `change_from` with the in-memory weights, within
 //!   1e-12 relative.
 //! - An index solver is refused.
@@ -17,7 +18,7 @@ use std::path::Path;
 use abstract_game::TableGame;
 use blueprint::{export_streamed, Layout, OpenFile, StrategyFile};
 use cfr::Mccfr;
-use common::bp2::{coarse, trained};
+use common::bp2::{coarse, trained, trained_with, Settings};
 use common::{table, Category};
 
 fn shared(players: usize) -> TableGame<Category> {
@@ -80,6 +81,16 @@ fn the_streamed_file_is_the_in_memory_file_byte_for_byte() {
             &dir,
         );
     }
+    // The cloud trainer's settings (integer regrets, so more sets fall back to regret
+    // matching; pruning): the shared game at three seats.
+    let early = trained_with(shared(3), true, 300, 2, Settings::Cloud);
+    let before = StrategyFile::from_table_solver(&early, None, None, 0.0).file;
+    check(
+        "shared 3, cloud settings",
+        &trained_with(shared(3), true, 1_500, 2, Settings::Cloud),
+        &before,
+        &dir,
+    );
     let index = trained(table(3, 10), false, 300, 2);
     assert!(export_streamed(&index, None, None, None, 0.0, &dir.join("index.bps"), None).is_err());
     let _ = std::fs::remove_dir_all(&dir);

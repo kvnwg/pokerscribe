@@ -2,7 +2,9 @@
 //! `docs/research/runs/s1b/blueprint2/INTERFACES.md`; the blueprint's are in
 //! `blueprint/tests/bp2_golden.rs`): a table blueprint's turn leaf tables, built in one piece,
 //! and a flop solve valued from them, as `main` gave them at 3ce8f58 before any of design B's
-//! code. Parts 6, 7 and 8 keep them bit for bit for an unshared blueprint without cells.
+//! code; and the `.leaf` file `leaf::build` writes, byte for byte, as `main` gave it at 2396d01
+//! (on one thread and four). Parts 6, 7 and 8 keep them bit for bit for an unshared blueprint
+//! without cells.
 
 use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
 use blueprint::{StrategyFile, TableBlueprint};
@@ -181,4 +183,55 @@ fn unshared_leaf_tables_and_a_flop_solve_are_as_on_main() {
     eprintln!("golden solve: {}", s.0);
     assert_eq!(h.0, LEAVES, "leaf tables");
     assert_eq!(s.0, SOLVE, "flop solve");
+}
+
+const WRITTEN: u64 = 17538796875458704404;
+
+/// The `.leaf` file `leaf::build` and `LeafTables::save` write for that blueprint, header and
+/// values, byte for byte as on `main` at 2396d01 (review note on #242: the test above builds its header
+/// by hand, so it pins neither the written header nor the build path). The two fields that
+/// differ from run to run (seconds, the strategy's path) are fixed first.
+#[test]
+fn a_written_leaf_file_is_as_on_main() {
+    let dir = std::env::temp_dir().join(format!("bp2-golden-leaf-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut solver = Mccfr::new(table_game(), MccfrConfig::new(Sampling::External, 5));
+    solver.run(1_500);
+    let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
+    let bp_path = dir.join("bp.bps");
+    file.save(&bp_path).unwrap();
+    let bp = TableBlueprint::new(table_game(), file).unwrap();
+    let config = BuildConfig {
+        deals: 1_000,
+        seed: 11,
+        block: 1_000,
+        lanes: BOTH_LANES,
+        start: Start::Turn,
+        rake: Rake::NONE,
+    };
+    let mut tables = search::leaf::build(
+        &TableLeaves::new(&bp, Start::Turn),
+        &bp_path,
+        &config,
+        |_| {},
+    )
+    .unwrap();
+    tables.header.seconds = 0.0;
+    tables.header.strategy = "golden".into();
+    let path = dir.join("turn.leaf");
+    tables.save(&path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let mut h = Fnv::new();
+    h.u64(bytes.len() as u64);
+    for b in &bytes {
+        h.u64(*b as u64);
+    }
+    eprintln!(
+        "golden written leaf file: {} ({} bytes, magic {:?})",
+        h.0,
+        bytes.len(),
+        String::from_utf8_lossy(&bytes[..8])
+    );
+    assert_eq!(h.0, WRITTEN, "the written leaf file");
 }

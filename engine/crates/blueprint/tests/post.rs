@@ -31,9 +31,9 @@ fn trained_file() -> (StrategyFile, Layout) {
 fn sets(file: &StrategyFile, layout: &Layout) -> Vec<(Vec<f64>, bool)> {
     let mut out = Vec::new();
     for node in 0..layout.len() as u32 {
-        let n = layout.actions(node);
-        for bucket in 0..layout.buckets_at(node) {
-            let s = layout.start(node, bucket);
+        let n = layout.block_actions(node);
+        for bucket in 0..layout.block_buckets(node) {
+            let s = layout.block_start(node, bucket);
             let stored = &file.probs[s..s + n];
             let mut p = vec![0.0; n];
             decode(stored, &mut p);

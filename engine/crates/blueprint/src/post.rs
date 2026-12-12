@@ -168,7 +168,7 @@ impl StrategyFile {
         let mut at = 0usize;
         for g in 0..groups {
             let end = if g + 1 < groups {
-                layout.start(((g + 1) * GROUP) as u32, 0)
+                layout.block_start(((g + 1) * GROUP) as u32, 0)
             } else {
                 layout.slots() as usize
             };
@@ -183,12 +183,12 @@ impl StrategyFile {
                 || (Vec::new(), Vec::new()),
                 |(weights, out), (g, part)| {
                     let mut streets: [PostStats; 4] = Default::default();
-                    let base = layout.start((g * GROUP) as u32, 0);
+                    let base = layout.block_start((g * GROUP) as u32, 0);
                     for node in (g * GROUP..((g + 1) * GROUP).min(nodes)).map(|n| n as u32) {
-                        let n = layout.actions(node);
-                        let s = &mut streets[layout.street(node)];
-                        let start = layout.start(node, 0) - base;
-                        let len = layout.buckets_at(node) as usize * n;
+                        let n = layout.block_actions(node);
+                        let s = &mut streets[layout.block_street(node)];
+                        let start = layout.block_start(node, 0) - base;
+                        let len = layout.block_buckets(node) as usize * n;
                         for set in part[start..start + len].chunks_exact_mut(n) {
                             if set.iter().all(|&q| q == 0) {
                                 continue;

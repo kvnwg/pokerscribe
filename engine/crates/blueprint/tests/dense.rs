@@ -179,7 +179,7 @@ fn same_run<B: Bucketer + Sync>(
             Some((r, s)) => {
                 assert_eq!(r, regrets, "{name}: regrets of {key}");
                 assert_eq!(s, sums, "{name}: strategy sums of {key}");
-                if file.street((key % nodes) as u32) > 0 && !zero(sums) {
+                if file.block_street((key % nodes) as u32) > 0 && !zero(sums) {
                     counted.later_sums += 1;
                 }
             }

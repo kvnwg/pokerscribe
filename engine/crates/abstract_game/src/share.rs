@@ -21,6 +21,7 @@
 //! consumer that confuses a node id with a group id fails them.
 
 use std::fmt;
+use std::sync::Arc;
 
 use nlhe::{State, Street, MAX_PLAYERS};
 
@@ -107,16 +108,30 @@ pub struct ShareClass {
 }
 
 /// An action as the menu means it, the same at every member of a group: fold, check, call,
-/// or a raise labelled by the menu sizes that land on its amount (bit `i` for the `i`-th size
-/// of the list [`TableMenus::actions`] used there). Two sizes that land on one amount (a
-/// pot-sized bet that is all in for these stacks) make one label with both bits, so a member
-/// where they land apart has other labels and another group.
+/// or a raise labelled by the menu sizes that land on its amount: bit `i` for the `i`-th size
+/// of the list [`TableMenus::actions`] uses there (the seat's opens for a first raise before
+/// the flop when the menu has them, else [`TableMenus::sizes`] for the street, the raises so
+/// far and the players in), in the list's own order, not the order of the amounts; and
+/// [`ActionLabel::ALL_IN`] when the raise puts the actor all in. A size skipped where it
+/// offers nothing (a multiple with no bet to multiply) sets no bit. Two sizes that land on one
+/// amount (after `offer`'s rounding and clamping: a pot-sized bet that is all in for these
+/// stacks, a size below the minimum raise) make one label with both bits, so a member where
+/// they land apart has other labels and another group.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ActionLabel {
     Fold,
     Check,
     Call,
     Raise(u64),
+}
+
+impl ActionLabel {
+    /// The bit of a raise's mask set when the raise is all in for the actor (its amount is
+    /// the most the actor can raise to), whatever sizes land there. With a list that has
+    /// `a` this adds nothing (the all-in size's bit is set too); with one that has none it
+    /// keeps a bet that is all in for some members apart from the same bet with chips behind
+    /// (review finding 14 of #242). Menus have at most a few sizes, so bit 63 is free.
+    pub const ALL_IN: u64 = 1 << 63;
 }
 
 /// The labels of the actions `menus` offers at `state`, appended to `out` in the order
@@ -195,8 +210,9 @@ impl std::error::Error for ShareError {}
 /// Each decision point's storage group (see the module documentation).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GroupMap {
-    /// The group of each decision point, in node order.
-    group_of: Vec<u32>,
+    /// The group of each decision point, in node order (shared with a strategy file's layout,
+    /// so play holds it once).
+    group_of: Arc<[u32]>,
     shapes: Vec<GroupShape>,
     /// The bands the map was built with; `None` for an assignment.
     spec: Option<ShareSpec>,
@@ -280,7 +296,7 @@ impl GroupMap {
             .collect::<Result<Vec<_>, _>>()?;
         let fingerprint = fingerprint(&group_of, groups);
         Ok(GroupMap {
-            group_of,
+            group_of: group_of.into(),
             shapes,
             spec: None,
             classes: 0,
@@ -311,6 +327,38 @@ impl GroupMap {
     /// Every decision point's group, in node order.
     pub fn assignment(&self) -> &[u32] {
         &self.group_of
+    }
+
+    /// [`GroupMap::assignment`], shared rather than copied (a layout over the map holds the
+    /// same array).
+    pub fn assignment_shared(&self) -> Arc<[u32]> {
+        Arc::clone(&self.group_of)
+    }
+
+    /// Checks the map is one for `tree`: a group per decision point, and every member of the
+    /// shape of its group (seat, street, number of actions). [`GroupMap::from_assignment`]
+    /// and [`GroupMap::build`] make maps that pass for their own tree; this is for a map handed
+    /// to another game ([`crate::TableGame::with_group_map`]).
+    pub fn check(&self, tree: &TableTree) -> Result<(), ShareError> {
+        if self.group_of.len() != tree.len() {
+            return Err(ShareError::Length {
+                nodes: tree.len(),
+                assigned: self.group_of.len(),
+            });
+        }
+        for (node, &g) in self.group_of.iter().enumerate() {
+            let n = tree.node(node as u32);
+            let s = self.shapes[g as usize];
+            if s.player != n.player || s.street != n.street || s.actions as usize != n.num_actions()
+            {
+                return Err(ShareError::Shape {
+                    group: g,
+                    node: node as u32,
+                    first: s.first,
+                });
+            }
+        }
+        Ok(())
     }
 
     /// Group `group`'s shape.

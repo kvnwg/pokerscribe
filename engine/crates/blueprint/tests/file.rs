@@ -46,7 +46,7 @@ fn the_file_holds_the_average_strategy() {
     for (i, set) in average.table().sets().iter().enumerate() {
         let key = average.table().key(i as u32);
         let (node, bucket) = ((key % nodes) as u32, key / nodes);
-        let start = layout.start(node, bucket);
+        let start = layout.node_start(node, bucket);
         let n = set.num_actions as usize;
         let mut stored = vec![0.0; n];
         decode(&file.probs[start..start + n], &mut stored);
@@ -145,12 +145,12 @@ fn the_file_and_the_change_are_the_same_on_any_number_of_threads() {
     let (mut moved, mut total) = (0.0, 0.0);
     let mut w = 0;
     for node in 0..layout.len() as u32 {
-        let n = layout.actions(node);
-        for bucket in 0..layout.buckets_at(node) {
+        let n = layout.block_actions(node);
+        for bucket in 0..layout.block_buckets(node) {
             let weight = later.weights[w];
             w += 1;
             if weight > 0.0 {
-                let s = layout.start(node, bucket);
+                let s = layout.block_start(node, bucket);
                 let (mut x, mut y) = (vec![0.0; n], vec![0.0; n]);
                 decode(&later.file.probs[s..s + n], &mut x);
                 decode(&one.file.probs[s..s + n], &mut y);

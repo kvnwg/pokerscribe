@@ -72,7 +72,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 
 use abstract_game::tree::BettingTree;
-use abstract_game::{preflop_class, Bucketer, Next, PREFLOP_CLASSES};
+use abstract_game::{preflop_class, Bucketer, GroupMap, Next, PREFLOP_CLASSES};
 use blueprint::{Load, RakeInfo};
 use memmap2::{Advice, Mmap};
 use nlhe::{Action, Card, Config, Rake, State, Street};
@@ -98,6 +98,10 @@ pub const BIAS: f64 = 5.0;
 pub const PRIOR_DEALS: f64 = 3.0;
 
 const MAGIC: &[u8; 8] = b"PSLEAF1\n";
+/// The magic of a table file whose header has `groups` or `cells` (design B): a reader that
+/// predates them refuses the file rather than read group ids as decision points or cells as
+/// flop buckets (review finding 5 of #242). Every other file keeps [`MAGIC`], byte for byte.
+const MAGIC_KEYED: &[u8; 8] = b"PSLEAF2\n";
 pub(crate) const MAX_EDGES: usize = 16;
 
 /// The lane of a table with `lanes` lanes in which the small blind plays choice `sb` and
@@ -246,6 +250,14 @@ pub struct LeafGroups {
     pub representatives: Vec<u32>,
 }
 
+impl LeafGroups {
+    /// Whether the tables are keyed by storage group (`nodes` holds group ids, a member reads
+    /// its group's table) rather than by decision point ([`Representative::EveryMember`]).
+    pub fn keyed_by_group(&self) -> bool {
+        self.representative != Representative::EveryMember
+    }
+}
+
 /// How a storage group's leaf table picks the decision point it is solved at. Its values
 /// are shares of the pot, so every member reads them at its own pot; what differs between
 /// members (the stacks behind, within one stack-to-pot band) is the representative's error,
@@ -253,10 +265,52 @@ pub struct LeafGroups {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Representative {
-    /// The member with the median stack-to-pot ratio at the turn start, ties to the lowest
-    /// node id.
+    /// The member with the median stack-to-pot ratio at the start (turn starts for `.leaf`,
+    /// flop starts for `.pfleaf`; behind the smaller stack behind of the two seats, pot every
+    /// chip in), sorted by (ratio, node id), the one at index `(len - 1) / 2`.
     #[default]
     MedianSpr,
+    /// No sharing of tables: one per member, keyed by decision point and solved there, for a
+    /// blueprint with shared storage. The reference part 6's measurement of the
+    /// representative's error plays against (review finding 7 of #242); `representatives`
+    /// then equals `nodes`.
+    EveryMember,
+}
+
+/// Checks a table set against the blueprint it is read with, both ways (review finding 5 of
+/// #242): tables of a blueprint with shared storage (`map` not the identity) must record that
+/// map's fingerprint, and tables that record one must be read with that map. A permuted
+/// identity counts as shared (its group ids are not its node ids). Every reader of leaf
+/// tables for a table blueprint calls it before the first lookup (part 7).
+pub fn check_groups(header: &Header, map: Option<&GroupMap>) -> Result<(), String> {
+    let shared = map.filter(|m| !m.is_identity());
+    match (&header.groups, shared) {
+        (None, None) => Ok(()),
+        (Some(g), Some(m)) if g.fingerprint == m.fingerprint() => {
+            if g.representatives.len() != header.nodes.len() {
+                return Err(format!(
+                    "the leaf tables record {} representatives for {} tables",
+                    g.representatives.len(),
+                    header.nodes.len()
+                ));
+            }
+            Ok(())
+        }
+        (Some(g), Some(m)) => Err(format!(
+            "the leaf tables were built for storage groups {:#x}, the blueprint's are {:#x}",
+            g.fingerprint,
+            m.fingerprint()
+        )),
+        (Some(g), None) => Err(format!(
+            "the leaf tables were built for storage groups {:#x}: the blueprint has none",
+            g.fingerprint
+        )),
+        (None, Some(m)) => Err(format!(
+            "the leaf tables are keyed by decision point, but the blueprint stores by group \
+             ({:#x}): build its tables again",
+            m.fingerprint()
+        )),
+    }
 }
 
 impl Header {
@@ -832,9 +886,11 @@ fn read_header_and_len(f: &mut impl Read) -> io::Result<(Header, u64)> {
     let bad = |m: &str| io::Error::new(io::ErrorKind::InvalidData, m.to_string());
     let mut magic = [0u8; 8];
     f.read_exact(&mut magic)?;
-    if &magic != MAGIC {
-        return Err(bad("not a leaf table file"));
-    }
+    let keyed = match &magic {
+        m if m == MAGIC => false,
+        m if m == MAGIC_KEYED => true,
+        _ => return Err(bad("not a leaf table file")),
+    };
     let mut len = [0u8; 8];
     f.read_exact(&mut len)?;
     let len = u64::from_le_bytes(len);
@@ -843,12 +899,23 @@ fn read_header_and_len(f: &mut impl Read) -> io::Result<(Header, u64)> {
     }
     let mut header = vec![0u8; len as usize];
     f.read_exact(&mut header)?;
-    Ok((serde_json::from_slice(&header)?, len))
+    let header: Header = serde_json::from_slice(&header)?;
+    if keyed != is_keyed(&header) {
+        return Err(bad(
+            "the leaf table file's magic and its header disagree on groups or cells",
+        ));
+    }
+    Ok((header, len))
+}
+
+/// Whether a header needs [`MAGIC_KEYED`].
+fn is_keyed(header: &Header) -> bool {
+    header.groups.is_some() || header.cells.is_some()
 }
 
 /// The start of a table file: the magic and the header (the values follow it).
 pub fn write_header(f: &mut impl Write, header: &Header) -> io::Result<()> {
-    f.write_all(MAGIC)?;
+    f.write_all(if is_keyed(header) { MAGIC_KEYED } else { MAGIC })?;
     let header = serde_json::to_vec(header)?;
     f.write_all(&(header.len() as u64).to_le_bytes())?;
     f.write_all(&header)
