@@ -606,6 +606,15 @@ dense layout); 10b last. Each part rebases on `main` before merging and runs the
 a conflict outside its own files means a rule-2 breach to fix, not to merge through. Parts 1,
 2, 4 and 5 each delete their own tripwire file (rule 2), so no two parts edit one test file.
 
+**Merge freeze on `engine/` (found 12 Dec 2026).** S1b.0's judged run (#243, Kevin's $26
+decision, launched by Kevin from `main` per `runs/s1b/r0_search/LAUNCH_JUDGED.md`) pins a
+digest of `main`'s whole `engine/` tree in `judged.json` and `judged-build.json`, and
+`tools/s1b_r0s/tests/test_s1b_r0s.py::test_the_judged_config_is_the_plan` checks it, so every
+PR that touches `engine/` (this one and all ten parts) fails the Python check until that run
+has launched and its owner lifts or re-takes the pin. Not to be worked around here: no part
+edits that test or those configs. Parts build, test and open PRs meanwhile; merges wait. This
+is a scheduling dependency, not a technical blocker of the parts' work.
+
 ## 10. Status (governance: completed, in progress, blocked, unimplemented)
 
 | Requirement (Kevin's ten parts) | Status |
