@@ -166,13 +166,14 @@ These are observations on the readings above. They change no verdict.
 ## The 2,048M extension
 
 The manager decided before any 1,024M reading to run it, and it is read under the same rules
-when all nine parts have it. As of 06:05 on 12 Dec:
+when all nine parts have it. No figure from a part's 2,048M files is looked at before then.
+As of 20:05 on 12 Dec:
 
-- C_a (01:07) and C_c (05:15) have read 2,048M.
-- Vre_a, Vre_b, Vre_c, Vlm_a and Vlm_b train toward it. At the measured speeds (about 16,300
-  iterations a second for Vre, 14,500 for Vlm) their training ends at about 16:00 (Vre_c)
-  to 19:00 (Vre_a, Vre_b) and 21:30 (Vlm_b) to 22:30 (Vlm_a), and the readings take about an
-  hour after that.
+- C_a (01:07), C_c (05:15), Vre_c (18:10) and Vre_a (19:07) have read 2,048M. Vre_c's
+  training took 19.0 hours (about 15,000 iterations a second, slower than its 1,024M stage)
+  and Vre_a's 17.2 hours.
+- Vre_b, Vlm_a and Vlm_b train toward it; at the speeds of their 1,024M stages their
+  training ends at about 21:00 to 22:00, and the readings take about an hour after that.
 - C_b and Vlm_c were started with top 1,024M and stopped there. Each needs
   `part.sh RUN 2048000000` in its container before the extension can be read: then about
   11 hours of training for C_b and 20 for Vlm_c, plus an hour of readings.
