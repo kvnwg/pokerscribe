@@ -24,3 +24,4 @@
 {"run":"Vlm_b","done":1024000000,"at":"2026-12-12T01:06:33Z","sha256":"66aac82b4bc039ed4aab53bae0aa29ae87c864039582421496b30439413ae6b1","checkpoint_sha256":"3c986eb76fa22d5e73652fc62529538c80629c0abefb327e65bdea86f49fc78d"}
 {"run":"Vlm_b","train":"to 1024000000 done","at":"2026-12-12T01:06:33Z"}
 {"run":"Vlm_b","start":2048000000,"at":"2026-12-12T01:52:38Z","host":"vm"}
+{"run":"Vlm_b","start":2048000000,"at":"2026-12-12T01:53:44Z","host":"vm"}
