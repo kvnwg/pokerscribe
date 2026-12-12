@@ -150,6 +150,13 @@ These are observations on the readings above. They change no verdict.
 - **Vlm_c**: its container restarted at about 00:24 on 12 Dec, during training.
 - **Vlm_a**: its container restarted at about 01:54 on 12 Dec, during its 1,024M readings
   (stations restarted from its seed).
+- **Five more training restarts, 12 Dec 01:53 to 02:09**: the 2,048M training step started
+  again in Vlm_b (01:53, a minute after it began), Vre_a (01:58), C_c (01:58), Vre_b (01:58)
+  and Vre_c (02:09), each resuming from its last checkpoint (`train.jsonl`, `steps.jsonl`).
+  The branch records don't say whether each was a container restart or a re-run of
+  `part.sh`; counted as restarts. C_c then finished training at 04:18, so little was lost.
+- **Two re-runs at the first stage**: C_c (11 Dec 00:57 and 01:08) and Vlm_a (00:56 and
+  00:59) started the 16M stage twice, minutes apart, before any checkpoint.
 - **What survived**: every part resumed from its last checkpoint. `part.sh` checked each
   strategy file's sha256 against its training log before and after reading.
 - **Integrity**: no STOP line, and no illegal action in any LBR6 reading.
@@ -159,11 +166,15 @@ These are observations on the readings above. They change no verdict.
 ## The 2,048M extension
 
 The manager decided before any 1,024M reading to run it, and it is read under the same rules
-when all nine parts have it. As of 04:00 on 12 Dec:
+when all nine parts have it. As of 06:10 on 12 Dec:
 
-- C_a has read 2,048M.
-- C_c, Vre_a, Vre_b, Vre_c, Vlm_a and Vlm_b train toward it.
+- C_a (01:07) and C_c (05:15) have read 2,048M.
+- Vre_a, Vre_b, Vre_c, Vlm_a and Vlm_b train toward it. At the measured speeds (about 16,300
+  iterations a second for Vre, 14,500 for Vlm) their training ends at about 16:00 (Vre_c)
+  to 19:00 (Vre_a, Vre_b) and 21:30 (Vlm_b) to 22:30 (Vlm_a), and the readings take about an
+  hour after that.
 - C_b and Vlm_c were started with top 1,024M and stopped there. Each needs
-  `part.sh RUN 2048000000` in its container before the extension can be read.
+  `part.sh RUN 2048000000` in its container before the extension can be read: then about
+  11 hours of training for C_b and 20 for Vlm_c, plus an hour of readings.
 
 The 1,024M reading above stands as written whatever 2,048M shows.
