@@ -24,3 +24,4 @@
 {"run":"Vre_b","done":1024000000,"at":"2026-12-12T00:31:46Z","sha256":"fbb838c427ea750403e9bc38175193ff192828d3a7329e5c1a3d8ccf62d414ae","checkpoint_sha256":"78f4f58ebc8430954364eb536a70b9592c7e4a3e4d86219d9d33d67cf624071f"}
 {"run":"Vre_b","train":"to 1024000000 done","at":"2026-12-12T00:31:46Z"}
 {"run":"Vre_b","start":2048000000,"at":"2026-12-12T01:26:15Z","host":"vm"}
+{"run":"Vre_b","start":2048000000,"at":"2026-12-12T01:58:39Z","host":"vm"}
