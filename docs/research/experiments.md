@@ -9184,6 +9184,47 @@ reading; $0, a measurement for the plan, not a gate.
 - **Cost**: about 185 container-hours to 1,024M (24 hours on nine containers, about 8 days on
   one); the extension about 145 more.
 
+**The top reading (1,024M, read 12 Dec 2026)**, by `analyze.py` once all nine parts had it.
+Results in `runs/s1b/blueprint2/crossover/README.md`. Figures are bb/100 against R, variant
+minus control at matched iterations, SEs with training noise:
+
+- **Vre: behind and closing.**
+  - Gap by rung, 64M / 256M / 512M / 1,024M: -7.53 ± 0.28 / -3.87 ± 0.73 / -2.17 ± 0.43 /
+    **-1.31 ± 0.40** (95% -2.43 to -0.20).
+  - Change from 256M to the top: +2.56 ± 0.62, closing.
+  - Slope: +1.28 ± 0.31 a doubling.
+  - Projected crossing (an extrapolation): **2,088M lab** (1,817M to 2,620M), about 38 billion
+    full-scale iterations on PREREG's 18.4 mapping. That is above Route 1's 32,768M at most.
+  - Beside, not pre-registered:
+    - The last one-rung step (0.85) is half the one before (1.71), like the control's own gain.
+    - Nits, tags and lags stopped closing at about -2.4 from 256M.
+    - So the linear projection is likely optimistic. If the closing keeps halving, the gap
+      levels near -0.5 to -0.8.
+    - 2,048M discriminates: near 0.0 if linear, about -0.9 if halving.
+  - At equal seconds (ρ 1.58): -1.73 at 1,024M.
+- **Vlm: crosses within the ladder.**
+  - Gap by rung: +0.28 ± 0.63 / +2.08 ± 0.36 / +2.29 ± 0.48 / **+2.76 ± 0.46** (95% +1.49 to
+    +4.03).
+  - Ahead from 256M (about 4.7 billion full-scale), and no table behind at 1,024M.
+  - At equal seconds (ρ 1.77): +2.24.
+- **LBR6-wide-T**:
+  - Vre is less exploitable than C by about 83 at every rung.
+  - Vlm is less exploitable by 26, 22, 16, then 13 ± 5 (95% -30.8 to +4.9).
+  - Every arm's figure rises with training: C from 307 to 333.
+- **The control's own curve against R**:
+  - Score by rung: +0.83 / +6.37 / +7.72 / +8.35.
+  - Gain a doubling: 2.77 ± 0.06, then 1.35 ± 0.12, then 0.63 ± 0.15.
+  - Ratios 0.49 ± 0.05 and 0.47, against the plan's 0.53.
+- **Cost**:
+  - Lab: C 25,681 iterations a second at 3.53 GB; Vre 16,256 at 10.91 GB; Vlm 14,521 at
+    9.81 GB.
+  - At k200: 1.38, 4.37 and 3.33 billion information sets, with dense arrays of 35.5, 113.2
+    and 88.4 GB.
+- **Failures**: container restarts (six in C_a's, one each in Vlm_c's and Vlm_a's) were
+  resumed from checkpoints. There was no STOP and no illegal LBR6 action.
+- **The 2,048M extension**: it waits on C_b and Vlm_c. Both were started with top 1,024M and
+  need `part.sh RUN 2048000000`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
