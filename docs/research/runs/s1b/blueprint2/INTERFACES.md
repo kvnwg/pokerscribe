@@ -557,9 +557,10 @@ Everything is off by default; an unshared spec never reaches the new code paths 
 | BR6, LBR6-wide-T against two exact references | stochastic, tolerance pre-registered | `l1/` | 10b |
 | L1 no-worse (LBR read against two exact runs' spread) | stochastic, pre-registered | `l1/` | 10c |
 
-State on this branch: the golden and part 0 files pass; each gated file fails on the stubs
-(the run is in the PR description), except tests whose assertions the stubs already meet
-(`bad_text_is_refused`, the unshared halves).
+State on this branch: the golden, part 0 and tripwire files pass; each gated file fails on
+the stubs or the guards (the run is in the PR description), except tests whose assertions
+the stubs already meet (`bad_text_is_refused`; part 2's hand-built states and its oracle
+against today's trees; part 4's permuted file through `node_start`).
 
 ## 8. Lab check L1 (part 10c): the cost of forgetting
 
