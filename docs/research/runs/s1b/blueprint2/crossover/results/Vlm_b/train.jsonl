@@ -20,3 +20,8 @@
 {"run":"Vlm_b","done":512000000,"at":"2026-12-11T14:47:20Z","sha256":"545259cb68440d7435357429813517c6223c23c499565eb8f9d6ef691ed26608","checkpoint_sha256":"6f9d73193a1901d3f3c59b8a0202a3c6f8c5ffbab52fd0f9148e4ece681740ad"}
 {"run":"Vlm_b","train":"to 512000000 done","at":"2026-12-11T14:47:20Z"}
 {"run":"Vlm_b","start":1024000000,"at":"2026-12-11T15:38:00Z","host":"vm"}
+{"change":0.03767420361614807,"command":"train","dense":{"groups":16716906,"info_sets":213125784,"slots":466522475,"sum_slots":466522475},"dir":"/root/xo/runs/Vlm_b","export_seconds":3.282635158,"from_regrets":10430374,"info_sets":213125784,"open_seconds":11.172334791,"peak_resident_bytes":9809440768,"session":{"bytes_per_info_set":28.149927856687672,"from":512000000,"info_sets":213125784,"iterations_per_second":15167.528623583576,"longest_save_seconds":8.335841674,"nodes_per_second":18236876.372710448,"resident_bytes":6694494208,"saves":38,"seconds":34073.085291544,"slots":466522475,"stopped":false,"table_bytes":5999475444,"threads":4,"to":1024000000},"strategy":"/root/xo/runs/Vlm_b/strategy-1024000000.bps","strategy_bytes":933046189,"train_seconds":70570.94144290299,"visited":51942662}
+{"run":"Vlm_b","done":1024000000,"at":"2026-12-12T01:06:33Z","sha256":"66aac82b4bc039ed4aab53bae0aa29ae87c864039582421496b30439413ae6b1","checkpoint_sha256":"3c986eb76fa22d5e73652fc62529538c80629c0abefb327e65bdea86f49fc78d"}
+{"run":"Vlm_b","train":"to 1024000000 done","at":"2026-12-12T01:06:33Z"}
+{"run":"Vlm_b","start":2048000000,"at":"2026-12-12T01:52:38Z","host":"vm"}
+{"run":"Vlm_b","start":2048000000,"at":"2026-12-12T01:53:44Z","host":"vm"}
