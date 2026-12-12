@@ -166,7 +166,7 @@ These are observations on the readings above. They change no verdict.
 ## The 2,048M extension
 
 The manager decided before any 1,024M reading to run it, and it is read under the same rules
-when all nine parts have it. As of 06:10 on 12 Dec:
+when all nine parts have it. As of 06:05 on 12 Dec:
 
 - C_a (01:07) and C_c (05:15) have read 2,048M.
 - Vre_a, Vre_b, Vre_c, Vlm_a and Vlm_b train toward it. At the measured speeds (about 16,300
