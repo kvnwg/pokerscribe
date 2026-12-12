@@ -20,3 +20,4 @@
 {"run":"Vlm_c","done":512000000,"at":"2026-12-11T14:56:41Z","sha256":"f7ac7749865412093afce8b71f227b1ffc5ca19ef79c1f5e9d2dafd82dc13210","checkpoint_sha256":"2ef34f991090e29f074fa915f32ecfd4e95e68f4266cfbee6bb783363159e345"}
 {"run":"Vlm_c","train":"to 512000000 done","at":"2026-12-11T14:56:41Z"}
 {"run":"Vlm_c","start":1024000000,"at":"2026-12-11T16:15:10Z","host":"vm"}
+{"run":"Vlm_c","start":1024000000,"at":"2026-12-12T00:24:20Z","host":"vm"}
