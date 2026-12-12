@@ -169,6 +169,18 @@ Any program that keeps this contract:
   as checkpoints; small ones may be appended to. `none` turns it off. Files under 64 MB go up
   together, up to 500 at a time, in one `gcloud storage cp` checked by one listing, so a job
   that writes thousands of small results keeps up with them; a bigger one goes up alone.
+  The two go in separate lanes: the checkpoints and the small artifacts in one, the big ones in
+  the other, one at a time and the smallest first, so a small result never waits behind a big
+  table. Each version of a file goes up once. When the trainer exits: the checkpoints, then the
+  small artifacts (both within `FINAL_UPLOAD_SECONDS`), then the big ones: the one in flight
+  goes on to its end and the rest follow, with no deadline but the cap, since a big table takes
+  longer than that by nature. A stop at the cap then loses the least. If the machine is shut
+  down meanwhile (a preemption, or Google's stop at the cap), the run gets no final state: what
+  is left stays on the disk and the next start sends it. `watch` names a big upload in flight.
+  gcloud's time limit for a transfer is an hour plus a second for every 10 MB, so a big table
+  that moves slowly is never cut off and sent again from nothing. (The judged build run's
+  117.8 GB leaf table went up twice on 12 Dec 2026, and its small results waited behind both
+  copies until the cap stopped the machine; `tests/test_supervisor.py` replays it.)
 
 How the trainer gets to the machine:
 
@@ -364,15 +376,16 @@ The supervisor:
 - uploads each new checkpoint as soon as it is complete, checks its size in the bucket, and only
   then deletes the bucket's checkpoints beyond the newest `KEEP_CHECKPOINTS`;
 - puts back the bucket's artifacts that the disk lacks (a new machine), and uploads each new or
-  changed artifact after the checkpoints (all are kept; the small ones in batches, each size
-  checked);
+  changed artifact once (all are kept): the small ones in batches after the checkpoints, the big
+  ones beside them in a lane of their own, the smallest first; each size checked;
 - reads the `TRAINER_SECRETS` into `/run/pscloud-secrets/` before the trainer starts (see
   "Secrets"), and fails the run if one can't be read;
 - writes `status.json` every `STATUS_SECONDS`: progress, iterations per second, memory (the
   machine's, and the trainer's current and peak), checkpoints, and cost;
 - when Google gives notice of a preemption, the machine shuts down, the budget is reached, or
   `stop` asks: sends the trainer SIGTERM, waits up to `STOP_GRACE_SECONDS` for it to save, then
-  uploads the last checkpoint (taking up to `FINAL_UPLOAD_SECONDS`);
+  uploads the last checkpoint and the small artifacts (taking up to `FINAL_UPLOAD_SECONDS`),
+  then the big artifacts (unless the machine is going down);
 - restarts the trainer if it crashes;
 - writes the final state and powers the machine off when the run is done, failed, out of
   budget, or stopped.

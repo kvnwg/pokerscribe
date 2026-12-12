@@ -885,6 +885,10 @@ def format_watch(snap: dict, s: Settings) -> list[str]:
                      f"{age(now - art['last_uploaded_at'])} ago")
         if art.get("restored"):
             t.append(f"{art['restored']} put back on this machine")
+        up = art.get("uploading") or {}
+        if up.get("name") and up.get("since"):
+            t.append(f"uploading {up['name']} ({gb(up.get('bytes'))}) for "
+                     f"{age(now - up['since'])}")
         lines.append("artifacts   " + "; ".join(t)
                      + "  (python -m tools.cloud artifacts --download DIR)")
         if art.get("upload_failures"):
