@@ -107,6 +107,15 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
         out
     }
 
+    /// These leaves with their tables' cells taken from `cells` rather than the blueprint's
+    /// flop buckets: a deal's cells are its hands' cells, its turn and river buckets the
+    /// blueprint's, and the header records `cells` (part 6 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`; [`crate::cells`]).
+    pub fn with_cells(self, cells: crate::cells::Cells) -> TableLeaves<'a, B> {
+        let _ = cells;
+        todo!("INTERFACES.md part 6: leaf tables with cells")
+    }
+
     /// The leaves with tables, in node order.
     pub fn leaves(&self) -> &[PotLeaf] {
         &self.leaves

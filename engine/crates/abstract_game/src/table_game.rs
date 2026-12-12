@@ -10,12 +10,15 @@
 //! An action at a decision point is the index of the edge taken.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use cfr::{Action, Game, InfoKey, Node, Rng};
 use nlhe::{Action as Play, Card, Chips, HandRanker, Rake, State, Street, MAX_PLAYERS};
 
 use crate::bucket::Bucketer;
 use crate::ranker::EvalRanker;
+use crate::share::{GroupMap, GroupShape, ShareError, ShareSpec};
+use crate::size::TreeSize;
 use crate::table::{
     count_table, start_key, table_root_with_ante, Line, Offers, StartKey, TableMenus, TableSize,
 };
@@ -405,6 +408,9 @@ pub struct TableGame<B> {
     bucketer: B,
     /// Streets with a decision: buckets are worked out for these only.
     streets: usize,
+    /// Shared storage ([`crate::share`]): `None` is the unshared game, every decision point its
+    /// own group with the group id its node id.
+    groups: Option<Arc<GroupMap>>,
 }
 
 impl<B: Bucketer> TableGame<B> {
@@ -464,7 +470,79 @@ impl<B: Bucketer> TableGame<B> {
             size,
             bucketer,
             streets,
+            groups: None,
         })
+    }
+
+    /// The game with its postflop decision points shared by `spec` (design B's E4a; part 2
+    /// builds the map, [`GroupMap::build`]). Refused for [`crate::Limp::Merged`].
+    pub fn shared(self, spec: &ShareSpec) -> Result<Self, ShareError> {
+        let root = table_root_with_ante(self.players, self.stack_bb, self.rules.ante)
+            .expect("the game's table was checked when it was built");
+        let map = GroupMap::build(&self.tree, &root, &self.menus, spec)?;
+        self.with_group_map(map)
+    }
+
+    /// The game with storage groups `map` (any [`GroupMap`] for this tree: a built one, or an
+    /// assignment for the equivalence tests).
+    pub fn with_group_map(mut self, map: GroupMap) -> Result<Self, ShareError> {
+        if map.nodes() != self.tree.len() {
+            return Err(ShareError::Length {
+                nodes: self.tree.len(),
+                assigned: map.nodes(),
+            });
+        }
+        self.groups = Some(Arc::new(map));
+        Ok(self)
+    }
+
+    /// The storage groups, `None` for the unshared game.
+    pub fn group_map(&self) -> Option<&Arc<GroupMap>> {
+        self.groups.as_ref()
+    }
+
+    /// Storage groups: the decision points when unshared.
+    #[inline]
+    pub fn groups(&self) -> usize {
+        match &self.groups {
+            Some(map) => map.len(),
+            None => self.tree.len(),
+        }
+    }
+
+    /// The storage group of decision point `node`: `node` itself when unshared.
+    #[inline]
+    pub fn group_of(&self, node: u32) -> u32 {
+        match &self.groups {
+            Some(map) => map.group_of(node),
+            None => node,
+        }
+    }
+
+    /// Group `group`'s shape: decision point `group`'s own when unshared.
+    pub fn group_shape(&self, group: u32) -> GroupShape {
+        match &self.groups {
+            Some(map) => map.shape(group),
+            None => {
+                let n = self.tree.node(group);
+                GroupShape {
+                    player: n.player,
+                    street: n.street,
+                    actions: n.num_actions() as u16,
+                    first: group,
+                    members: 1,
+                }
+            }
+        }
+    }
+
+    /// Decision points and actions by street over the storage groups: [`TableSize::tree`]
+    /// when unshared, [`GroupMap::size`] when shared.
+    pub fn stored_size(&self) -> TreeSize {
+        match &self.groups {
+            Some(map) => map.size(),
+            None => self.size.tree,
+        }
     }
 
     pub fn tree(&self) -> &TableTree {
@@ -507,9 +585,10 @@ impl<B: Bucketer> TableGame<B> {
         out
     }
 
-    /// Information sets (an upper bound when a bucket is empty).
+    /// Information sets stored (an upper bound when a bucket is empty): over the storage
+    /// groups when shared.
     pub fn info_sets(&self) -> u128 {
-        self.size.info_sets(self.buckets())
+        self.stored_size().info_sets(self.buckets())
     }
 
     /// The decision point to act at, once dealt and while the hand is on.
@@ -702,10 +781,12 @@ impl<B: Bucketer> Game for TableGame<B> {
         }
     }
 
+    /// `bucket * groups + group`: with the unshared game `bucket * decision points + node`,
+    /// as before storage groups.
     fn info_key(&self, state: &TableState) -> InfoKey {
         let node = &self.tree.nodes[state.node as usize];
         let bucket = state.buckets[node.player as usize][node.street.index()] as u64;
-        bucket * self.tree.nodes.len() as u64 + state.node as u64
+        bucket * self.groups() as u64 + self.group_of(state.node) as u64
     }
 
     fn utility(&self, state: &TableState, player: usize) -> f64 {

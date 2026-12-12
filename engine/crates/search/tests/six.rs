@@ -118,6 +118,8 @@ fn tables_with(bp: &TableBlueprint<Category>, lanes: usize) -> Arc<LeafTables> {
         cell_deals: [0; 3],
         seconds: 0.0,
         rake: None,
+        groups: None,
+        cells: None,
     };
     Arc::new(LeafTables::new(header, q))
 }

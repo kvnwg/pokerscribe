@@ -28,7 +28,9 @@ pub mod bucket;
 pub mod game;
 pub mod mapping;
 pub mod menu;
+pub mod menu_spec;
 pub mod ranker;
+pub mod share;
 pub mod size;
 pub mod table;
 pub mod table_game;
@@ -44,7 +46,11 @@ pub use game::{
 };
 pub use mapping::{map_size, pseudo_harmonic, Mapping};
 pub use menu::{pot_fraction, raises_this_street, MenuError, Menus, Size};
+pub use menu_spec::{parse_table_menus, write_table_menus, BP2_MENU_NAMES};
 pub use ranker::EvalRanker;
+pub use share::{
+    action_labels, ActionLabel, GroupMap, GroupShape, ShareClass, ShareError, ShareSpec, NO_RAISER,
+};
 pub use size::TreeSize;
 pub use table::{
     count_table, table_root, table_root_with_ante, uniform_traversal, Limp, Offers, TableMenus,

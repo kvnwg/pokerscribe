@@ -123,6 +123,8 @@ fn setup() -> (Arc<TableBlueprint<Category>>, Arc<LeafTables>) {
         cell_deals: [0; 3],
         seconds: 0.0,
         rake: None,
+        groups: None,
+        cells: None,
     };
     (Arc::new(bp), Arc::new(LeafTables::new(header, q)))
 }

@@ -80,6 +80,7 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::cards::{eval_card, mix};
+use crate::cells::CellsInfo;
 
 /// A player's choices of continuation strategy at a leaf: the blueprint, then biased toward
 /// folding, toward checking or calling, toward betting or raising.
@@ -211,6 +212,51 @@ pub struct Header {
     /// ([`LeafTables::node_rake`]), and an agent plays it only at the same rake.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rake: Option<RakeInfo>,
+    /// Tables of a blueprint with shared storage (design B's E4a): one table per storage
+    /// group, `nodes` then holds group ids, and each was solved at its representative
+    /// decision point. Left out for tables keyed by decision point, as before. Part 6 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<LeafGroups>,
+    /// The cells, when they are not the blueprint's flop buckets ([`crate::cells`]); left out
+    /// when they are, as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cells: Option<CellsInfo>,
+}
+
+/// The tables a build makes ([`LeafGame::leaf_plan`]): `keys[i]` is table `i`'s key (the
+/// header's `nodes[i]`: a decision point, or a storage group when `groups` is set) and
+/// `solve_at[i]` the decision point its values are walked from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LeafPlan {
+    pub keys: Vec<u32>,
+    pub solve_at: Vec<u32>,
+    pub groups: Option<LeafGroups>,
+}
+
+/// How a group-keyed leaf table was made ([`Header::groups`]).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LeafGroups {
+    /// The blueprint's [`abstract_game::GroupMap::fingerprint`].
+    pub fingerprint: u64,
+    /// How each group's representative decision point was chosen.
+    pub representative: Representative,
+    /// Each table's representative decision point, in table order (beside `nodes`).
+    pub representatives: Vec<u32>,
+}
+
+/// How a storage group's leaf table picks the decision point it is solved at. Its values
+/// are shares of the pot, so every member reads them at its own pot; what differs between
+/// members (the stacks behind, within one stack-to-pot band) is the representative's error,
+/// which part 6 measures and reports (an unknown-cost trade-off for Kevin, safeguard 1).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Representative {
+    /// The member with the median stack-to-pot ratio at the turn start, ties to the lowest
+    /// node id.
+    #[default]
+    MedianSpr,
 }
 
 impl Header {
@@ -1017,6 +1063,24 @@ pub trait LeafGame: Sync {
     fn leaf_nodes(&self, start: Start) -> Vec<u32>;
     /// The cells on each side of a table at `start`.
     fn leaf_cells(&self, start: Start) -> usize;
+    /// What the tables at `start` are keyed by and where each is solved: by default a table
+    /// per decision point of [`LeafGame::leaf_nodes`], solved there (the header's `groups` left
+    /// out, as before). A blueprint with shared storage keys them by group and solves each at
+    /// a representative member (part 6 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`;
+    /// [`build`] and the cloud job's parts follow the plan once part 6 lands).
+    fn leaf_plan(&self, start: Start) -> LeafPlan {
+        let nodes = self.leaf_nodes(start);
+        LeafPlan {
+            keys: nodes.clone(),
+            solve_at: nodes,
+            groups: None,
+        }
+    }
+    /// The cells, when they are not the blueprint's flop buckets ([`crate::cells`]): the
+    /// header's `cells`. By default none.
+    fn leaf_cells_info(&self) -> Option<CellsInfo> {
+        None
+    }
     /// Player 0's chips in, and the pot, at decision point `node`.
     fn committed_and_pot(&self, node: u32) -> (f64, f64);
     /// The game's big blind, in its chips (a rake in big blinds is read at it).
@@ -1492,6 +1556,8 @@ pub fn build<G: LeafGame + ?Sized>(
         cell_deals: cell_deals(&part.count),
         seconds: part.seconds,
         rake: RakeInfo::of(&config.rake),
+        groups: None,
+        cells: None,
     };
     Ok(LeafTables::new(header, part.file_values().into_owned()))
 }
@@ -1806,6 +1872,8 @@ mod tests {
             cell_deals: [1, 2, 3],
             seconds: 0.0,
             rake: None,
+            groups: None,
+            cells: None,
         }
     }
 

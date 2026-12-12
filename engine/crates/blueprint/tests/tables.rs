@@ -519,6 +519,7 @@ fn a_table_run_resumes_to_the_same_strategy() {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let (half, all) = (6_000, 12_000);
     let mut run = TableRun::open_with(spec.clone(), &base.join("a"), buckets.clone()).unwrap();
@@ -597,6 +598,7 @@ fn the_cloud_trainer_trains_a_table() {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let until = 400_000u64;
     let config = dir.join("config.json");
@@ -698,6 +700,7 @@ fn table_match_plays_strategy_files_in_the_arena() {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let config = dir.join("config.json");
     std::fs::write(
@@ -850,6 +853,7 @@ fn latency_times_table_files_with_and_without_read_rules() {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     };
     let config = dir.join("config.json");
     std::fs::write(
