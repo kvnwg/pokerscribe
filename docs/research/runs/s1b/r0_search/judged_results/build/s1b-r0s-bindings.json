@@ -1,0 +1,20 @@
+{
+ "artifact": "s1b-r0s-pokerscribe_engine.abi3.so",
+ "bytes": 3143288,
+ "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+ "command": [
+  "/opt/pscloud/rust/cargo/bin/cargo",
+  "build",
+  "--release",
+  "--locked",
+  "-p",
+  "py",
+  "--features",
+  "python"
+ ],
+ "python": "/opt/pscloud/venv/bin/python",
+ "python_version": "3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]",
+ "sha256": "6b217b940fe6fbcb9fe978ab407488de9e8050b457c2f74556d4ce7266800b0d",
+ "source": "/opt/pscloud/src/engine",
+ "wall_seconds": 37.014047783999956
+}
