@@ -10,7 +10,9 @@ systemd starts it at every boot (see vm/startup.sh). It:
    whenever a checkpoint is on the disk;
 5. copies every new checkpoint to the bucket as soon as it is written, and keeps the last 3 there;
    copies the trainer's other results (``artifact_patterns``, such as strategy files) to
-   ``artifacts/`` and keeps them all, and puts them back on a new machine's empty disk;
+   ``artifacts/`` and keeps them all, and puts them back on a new machine's empty disk. Each
+   version of a file goes up once; small results never wait behind a big table (two lanes),
+   and when the trainer exits the small ones go up before the big ones;
 6. writes ``status.json`` to the bucket every minute: progress, iterations per second, memory,
    checkpoints, cost so far;
 7. stops the trainer with SIGTERM (it saves, then exits) when Google gives notice of preemption,
@@ -60,6 +62,20 @@ CHECKPOINTS = "checkpoints/"
 ARTIFACTS = "artifacts/"
 LOGS = "logs/"
 BUNDLE = "bundle/"
+
+# Artifacts under this size go up together, as many as ARTIFACT_BATCH at a time, in one
+# `gcloud storage cp` checked by one listing (a job that writes thousands of small results
+# would otherwise spend seconds on each); a bigger one goes up alone, pinned by a hard link.
+# The two go in separate lanes (threads), so a small result never waits behind a big table:
+# the checkpoints and the small artifacts in one, the big artifacts in the other, one at a
+# time, the smallest first.
+SMALL_ARTIFACT_BYTES = 64 * 1024 * 1024
+ARTIFACT_BATCH = 500
+
+# gcloud's time limit for a transfer: GcsStore.timeout, plus a second for each this many bytes,
+# so a big table that moves slowly but steadily is never cut off and sent again from nothing
+# (the judged build run's 117.8 GB leaf table took most of an hour to go up, 12 Dec 2026).
+TRANSFER_FLOOR_BYTES_PER_SECOND = 10 * 1000 * 1000
 
 FINAL_STATES = ("done", "failed", "budget", "stopped")
 
@@ -190,6 +206,13 @@ class LocalStore:
     def put_file(self, name: str, path: str) -> None:
         self._atomic_write(name, lambda tmp: shutil.copyfile(path, tmp))
 
+    def put_files(self, prefix: str, paths: list[str]) -> list[tuple[str, int]]:
+        """Each file to ``prefix`` + its own name; the listing of ``prefix`` after (as
+        GcsStore.put_files)."""
+        for path in paths:
+            self.put_file(prefix + os.path.basename(path), path)
+        return self.list(prefix)
+
     def get_bytes(self, name: str) -> bytes | None:
         try:
             with open(self.url(name), "rb") as f:
@@ -197,11 +220,16 @@ class LocalStore:
         except FileNotFoundError:
             return None
 
-    def get_file(self, name: str, dest: str) -> None:
+    def get_file(self, name: str, dest: str, size: int | None = None) -> None:
         src = self.url(name)
         if not os.path.isfile(src):
             raise StoreError(f"not in the bucket: {name}")
         shutil.copyfile(src, dest)
+
+    def get_files(self, names: list[str], folder: str) -> None:
+        """Each object into ``folder`` under its own last name (as GcsStore.get_files)."""
+        for name in names:
+            self.get_file(name, os.path.join(folder, name.rsplit("/", 1)[-1]))
 
     def stat(self, name: str) -> tuple[int, float] | None:
         """(size, time of the last write) of one object, or None if it isn't there."""
@@ -265,8 +293,9 @@ class GcsStore:
     def url(self, name: str) -> str:
         return f"{self.base}/{name}"
 
-    def _run(self, args, data: bytes | None = None, timeout: float | None = None):
-        env = dict(os.environ, CLOUDSDK_CORE_DISABLE_PROMPTS="1")
+    def _run(self, args, data: bytes | None = None, timeout: float | None = None,
+             env: dict | None = None):
+        env = dict(os.environ, CLOUDSDK_CORE_DISABLE_PROMPTS="1", **(env or {}))
         try:
             return subprocess.run(self.gcloud + ["storage"] + list(args), input=data,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
@@ -283,9 +312,12 @@ class GcsStore:
         if p.returncode:
             raise StoreError(f"upload {name}: {self._err(p)}")
 
+    def _transfer_timeout(self, size: int | None) -> float:
+        return self.timeout + float(size or 0) / TRANSFER_FLOOR_BYTES_PER_SECOND
+
     def put_file(self, name: str, path: str) -> None:
         size = os.path.getsize(path)
-        p = self._run(["cp", path, self.url(name)])
+        p = self._run(["cp", path, self.url(name)], timeout=self._transfer_timeout(size))
         if p.returncode:
             raise StoreError(f"upload {name}: {self._err(p)}")
         # gcloud checks the hash of every upload; the size check catches a wrong object name.
@@ -293,6 +325,29 @@ class GcsStore:
         if listed.get(name) != size:
             raise StoreError(f"upload {name}: the bucket has {listed.get(name)} bytes, "
                              f"the file {size}")
+
+    def put_files(self, prefix: str, paths: list[str]) -> list[tuple[str, int]]:
+        """Many files in one ``gcloud storage cp`` to the folder ``prefix`` (ending in /),
+        each under its own name, then one listing of ``prefix`` that checks every size;
+        returns that listing. A StoreError if any is missing or the wrong size (the caller
+        uploads them all again: an object written twice is the same object). gcloud's
+        parallel workers are held to one process and four threads, so a burst of uploads
+        takes little of a machine that the trainer keeps busy."""
+        assert prefix.endswith("/"), prefix
+        sizes = {prefix + os.path.basename(p): os.path.getsize(p) for p in paths}
+        env = {"CLOUDSDK_STORAGE_PROCESS_COUNT": "1", "CLOUDSDK_STORAGE_THREAD_COUNT": "4"}
+        p = self._run(["cp", *paths, self.url(prefix)], env=env,
+                      timeout=self._transfer_timeout(sum(sizes.values())))
+        if p.returncode:
+            raise StoreError(f"upload of {len(paths)} files to {prefix}: {self._err(p)}")
+        listing = self.list(prefix)
+        listed = dict(listing)
+        wrong = [f"{n} ({listed.get(n)} bytes in the bucket, {s} in the file)"
+                 for n, s in sorted(sizes.items()) if listed.get(n) != s]
+        if wrong:
+            raise StoreError(f"upload of {len(paths)} files to {prefix}: "
+                             f"{len(wrong)} not right: {', '.join(wrong[:5])}")
+        return listing
 
     def get_bytes(self, name: str) -> bytes | None:
         p = self._run(["cat", self.url(name)], timeout=300)
@@ -302,10 +357,19 @@ class GcsStore:
             raise StoreError(f"read {name}: {self._err(p)}")
         return p.stdout
 
-    def get_file(self, name: str, dest: str) -> None:
-        p = self._run(["cp", self.url(name), dest])
+    def get_file(self, name: str, dest: str, size: int | None = None) -> None:
+        """One object to ``dest``. ``size`` (its size in the listing, if known) lengthens
+        gcloud's time limit for a big one."""
+        p = self._run(["cp", self.url(name), dest], timeout=self._transfer_timeout(size))
         if p.returncode:
             raise StoreError(f"download {name}: {self._err(p)}")
+
+    def get_files(self, names: list[str], folder: str) -> None:
+        """Many objects in one ``gcloud storage cp`` into ``folder``, each under its own last
+        name (gcloud checks each one's hash)."""
+        p = self._run(["cp", *[self.url(n) for n in names], folder.rstrip("/") + "/"])
+        if p.returncode:
+            raise StoreError(f"download of {len(names)} objects: {self._err(p)}")
 
     def list(self, prefix: str) -> list[tuple[str, int]]:
         p = self._run(["ls", "-l", self.url(prefix)], timeout=300)
@@ -465,6 +529,18 @@ class SecretGuard:
             raise SecretRefused(f"refused to upload {name}: it holds a secret (TRAINER_SECRETS)")
         self.inner.put_file(name, path)
 
+    def put_files(self, prefix: str, paths: list[str]):
+        """``put_files`` of the files that hold no secret. Returns the listing and the paths
+        refused (each to be logged as ``put_file``'s refusal is)."""
+        refused = [p for p in paths if file_holds(p, self.secrets)]
+        clean = [p for p in paths if p not in refused]
+        listing = self.inner.put_files(prefix, clean) if clean else self.inner.list(prefix)
+        return listing, refused
+
+    @staticmethod
+    def refusal(name: str) -> str:
+        return f"refused to upload {name}: it holds a secret (TRAINER_SECRETS)"
+
 
 # --- checkpoints -------------------------------------------------------------------------------
 
@@ -524,6 +600,11 @@ def local_checkpoints(ckdir: str, pattern: str) -> list[tuple[str, os.stat_resul
         except FileNotFoundError:
             pass
     return sorted(out, key=lambda x: (x[1].st_mtime, x[0]))
+
+
+def file_key(st: os.stat_result) -> tuple:
+    """A version of a file on the disk: a rename over it or a write changes it."""
+    return (st.st_ino, st.st_mtime_ns, st.st_size)
 
 
 def local_artifacts(ckdir: str, patterns, checkpoint_pattern: str) -> list[tuple[str, os.stat_result]]:
@@ -830,16 +911,22 @@ class Supervisor:
                      "last_error": None, "restored_from": None, "in_bucket": None}
         self.art = {"uploads": 0, "upload_failures": 0, "last_uploaded_at": None,
                     "last_uploaded_name": None, "last_error": None, "restored": 0,
-                    "reused": 0, "in_bucket": None}
+                    "reused": 0, "in_bucket": None, "uploading": None}
+        # The version of each artifact in the bucket (file_key), and the names an upload has
+        # taken (_claim): both under self.lock, read by both lanes.
         self._art_uploaded: dict[str, tuple] = {}
+        self._art_busy: set[str] = set()
         self.closed_sessions: list[dict] = []
         self.session: dict = {}
         self.outcome: str | None = None
         self.detail: str | None = None
-        self._quit = threading.Event()
+        self._quit = threading.Event()              # the upload lanes
+        self._quit_reporter = threading.Event()     # the reporter: after the last uploads
+        self._shutdown = threading.Event()          # SIGTERM: the machine is going down
         self._uploaded: dict[str, tuple] = {}
         self._next_seq = 1
-        self.upload_lock = threading.Lock()
+        self.upload_lock = threading.Lock()         # checkpoints and small artifacts
+        self.big_lock = threading.Lock()            # big artifacts, one at a time
         self._next_preempt_poll = 0.0
         self.sup_log_path = os.path.join(self.logdir, "supervisor.log")
         self.trainer_log_path = None
@@ -900,7 +987,9 @@ class Supervisor:
                 pass
 
     def _on_signal(self, signum, _frame) -> None:
-        # SIGTERM from systemd (shutdown, preemption, `systemctl stop`) or Ctrl-C.
+        # SIGTERM from systemd (shutdown, preemption, Google's stop at the cap, `systemctl
+        # stop`) or Ctrl-C.
+        self._shutdown.set()
         self.request_stop("shutdown")
 
     # --- sessions ---
@@ -1046,8 +1135,12 @@ class Supervisor:
         self._init_artifacts()
         self._reuse_artifacts()
         for f in os.listdir(self.staging):
+            path = os.path.join(self.staging, f)
             try:
-                os.unlink(os.path.join(self.staging, f))
+                if os.path.isdir(path) and not os.path.islink(path):
+                    shutil.rmtree(path)      # a batch's folder (upload_artifact_batch)
+                else:
+                    os.unlink(path)
             except OSError:
                 pass
 
@@ -1069,18 +1162,18 @@ class Supervisor:
                 continue
             tmp = os.path.join(self.ckdir, f".{name}.download")
             self.log(f"restoring {obj} ({size} bytes) from the bucket")
-            self.store.get_file(obj, tmp)
+            self.store.get_file(obj, tmp, size=size)
             if os.path.getsize(tmp) != size:
                 os.unlink(tmp)
                 raise StoreError(f"download of {obj} has the wrong size")
             os.replace(tmp, os.path.join(self.ckdir, name))
             st = os.stat(os.path.join(self.ckdir, name))
-            self._art_uploaded[name] = (st.st_ino, st.st_mtime_ns, st.st_size)
+            self._art_uploaded[name] = file_key(st)
             self.art["restored"] += 1
         for name, st in local_artifacts(self.ckdir, patterns, self.cfg["checkpoint_pattern"]):
             if name not in self._art_uploaded and remote.get(ARTIFACTS + name) == st.st_size:
                 # In the bucket already, from an earlier boot of this machine.
-                self._art_uploaded[name] = (st.st_ino, st.st_mtime_ns, st.st_size)
+                self._art_uploaded[name] = file_key(st)
 
     def _reuse_artifacts(self) -> None:
         """Put on the disk the earlier runs' artifacts that ``reuse_artifacts`` names
@@ -1104,82 +1197,209 @@ class Supervisor:
                 else:
                     tmp = os.path.join(self.ckdir, f".{name}.download")
                     self.log(f"reusing {name} ({size} bytes) from run {r['run']}")
-                    other.get_file(ARTIFACTS + name, tmp)
+                    other.get_file(ARTIFACTS + name, tmp, size=size)
                     if os.path.getsize(tmp) != size:
                         os.unlink(tmp)
                         raise StoreError(f"download of {r['run']}/{name} has the wrong size")
                     os.replace(tmp, dest)
                     st = os.stat(dest)
                     self.art["reused"] += 1
-                self._art_uploaded[name] = (st.st_ino, st.st_mtime_ns, st.st_size)
+                self._art_uploaded[name] = file_key(st)
 
-    def pending_artifacts(self, settle: bool = True) -> list[tuple[str, os.stat_result]]:
+    def pending_artifacts(self, settle: bool = True,
+                          big: bool | None = None) -> list[tuple[str, os.stat_result]]:
+        """The artifacts to upload: changed since their last upload, not being uploaded, and
+        settled unless ``settle`` is False. ``big`` False: the small ones, oldest first; True:
+        the big ones (SMALL_ARTIFACT_BYTES and over), the smallest first; None: both, the
+        small ones first."""
         now = time.time()
-        out = []
+        with self.lock:
+            done = dict(self._art_uploaded)
+            busy = set(self._art_busy)
+        small_out, big_out = [], []
         for name, st in local_artifacts(self.ckdir, self.cfg.get("artifact_patterns") or [],
                                         self.cfg["checkpoint_pattern"]):
-            if self._art_uploaded.get(name) == (st.st_ino, st.st_mtime_ns, st.st_size):
+            if name in busy or done.get(name) == file_key(st):
                 continue
             if settle and now - st.st_mtime < float(self.cfg["settle_seconds"]):
                 continue
-            out.append((name, st))
-        return out
+            (big_out if st.st_size >= SMALL_ARTIFACT_BYTES else small_out).append((name, st))
+        big_out.sort(key=lambda x: (x[1].st_size, x[0]))
+        if big is None:
+            return small_out + big_out
+        return big_out if big else small_out
 
-    def upload_artifact(self, name: str, st: os.stat_result) -> bool:
-        """Upload one version of an artifact to artifacts/<name>. Never deleted from the
-        bucket. A big file is pinned with a hard link (the trainer writes those whole and
-        renames them); a small one, which the trainer may append to, is copied first."""
-        with self.upload_lock:
-            src = os.path.join(self.ckdir, name)
-            staged = os.path.join(self.staging, f"artifact-{name}.{os.getpid()}")
-            try:
-                if os.path.exists(staged):
-                    os.unlink(staged)
-                linked = False
-                if st.st_size >= 64 * 1024 * 1024:
-                    try:
-                        os.link(src, staged)
-                        linked = True
-                    except OSError:
-                        pass
-                if not linked:
-                    shutil.copy2(src, staged)
-                after = os.stat(src)
-                sst = os.stat(staged)
-                key = (after.st_ino, after.st_mtime_ns, after.st_size) \
-                    if sst.st_size == after.st_size else None
-            except FileNotFoundError:
+    def _claim(self, name: str) -> bool:
+        """Take ``name`` for an upload, under the lane's lock: False if the version on the
+        disk now is in the bucket already, or another upload has the name. A caller may have
+        listed it as pending while another upload was sending that very version: each version
+        of a file goes up once (the judged build run's 117.8 GB leaf table went up twice, the
+        second copy taking the time its small results needed before the cap, 12 Dec 2026).
+        _unclaim gives the name back."""
+        try:
+            st = os.stat(os.path.join(self.ckdir, name), follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+        with self.lock:
+            if name in self._art_busy or self._art_uploaded.get(name) == file_key(st):
                 return False
-            try:
-                t0 = time.time()
-                self.store.put_file(ARTIFACTS + name, staged)
-                if key is not None:
-                    self._art_uploaded[name] = key
-                with self.lock:
-                    self.art.update(uploads=self.art["uploads"] + 1, last_uploaded_at=self.clock(),
-                                    last_uploaded_name=name, last_error=None)
-                self.log(f"uploaded {ARTIFACTS}{name} ({sst.st_size} bytes, "
-                         f"{time.time() - t0:.1f} s)")
+            self._art_busy.add(name)
+        return True
+
+    def _unclaim(self, names) -> None:
+        with self.lock:
+            self._art_busy.difference_update(names)
+
+    def _art_done(self, name: str, key: tuple | None) -> None:
+        if key is not None:
+            with self.lock:
+                self._art_uploaded[name] = key
+
+    def upload_artifact(self, name: str, st: os.stat_result | None = None) -> bool:
+        """Upload one version of an artifact to artifacts/<name>: the big lane's (one at a
+        time), unless that version is in the bucket already or being sent (_claim). Never
+        deleted from the bucket. A big file is pinned with a hard link (the trainer writes
+        those whole and renames them); a small one, which the trainer may append to, is copied
+        first. False only if an upload failed."""
+        with self.big_lock:
+            if not self._claim(name):
                 return True
-            except (StoreError, OSError) as e:
-                if isinstance(e, SecretRefused) and key is not None:
-                    self._art_uploaded[name] = key      # this version stays on the machine
-                with self.lock:
-                    self.art["upload_failures"] += 1
-                    self.art["last_error"] = str(e)[-500:]
-                self.log(f"upload of artifact {name} failed: {e}")
-                return False
+            try:
+                return self._upload_artifact(name)
             finally:
+                self._unclaim([name])
+
+    def _upload_artifact(self, name: str) -> bool:
+        src = os.path.join(self.ckdir, name)
+        staged = os.path.join(self.staging, f"artifact-{name}.{os.getpid()}")
+        try:
+            if os.path.exists(staged):
+                os.unlink(staged)
+            linked = False
+            if os.path.getsize(src) >= SMALL_ARTIFACT_BYTES:
                 try:
-                    os.unlink(staged)
+                    os.link(src, staged)
+                    linked = True
                 except OSError:
                     pass
+            if not linked:
+                shutil.copy2(src, staged)
+            after = os.stat(src)
+            sst = os.stat(staged)
+            key = file_key(after) if sst.st_size == after.st_size else None
+        except FileNotFoundError:
+            return False
+        try:
+            t0 = time.time()
+            with self.lock:
+                self.art["uploading"] = {"name": name, "bytes": sst.st_size,
+                                         "since": self.clock()}
+            self.store.put_file(ARTIFACTS + name, staged)
+            self._art_done(name, key)
+            with self.lock:
+                self.art.update(uploads=self.art["uploads"] + 1, last_uploaded_at=self.clock(),
+                                last_uploaded_name=name, last_error=None)
+            self.log(f"uploaded {ARTIFACTS}{name} ({sst.st_size} bytes, "
+                     f"{time.time() - t0:.1f} s)")
+            return True
+        except (StoreError, OSError) as e:
+            if isinstance(e, SecretRefused):
+                self._art_done(name, key)        # this version stays on the machine
+            with self.lock:
+                self.art["upload_failures"] += 1
+                self.art["last_error"] = str(e)[-500:]
+            self.log(f"upload of artifact {name} failed: {e}")
+            return False
+        finally:
+            with self.lock:
+                self.art["uploading"] = None
+            try:
+                os.unlink(staged)
+            except OSError:
+                pass
+            try:
+                n = len(self.store.list(ARTIFACTS))
+                with self.lock:
+                    self.art["in_bucket"] = n
+            except StoreError:
+                pass
+
+    def upload_artifacts(self, pending: list[tuple[str, os.stat_result]]) -> bool:
+        """Upload some of what ``pending_artifacts`` found: the small ones (at most
+        ARTIFACT_BATCH) together with ``upload_artifact_batch``, or if there are none, the
+        smallest big one alone. False only if an upload failed."""
+        small = [(n, s) for n, s in pending if s.st_size < SMALL_ARTIFACT_BYTES]
+        if small:
+            return self.upload_artifact_batch(small[:ARTIFACT_BATCH])
+        name, st = min(pending, key=lambda x: (x[1].st_size, x[0]))
+        return self.upload_artifact(name, st)
+
+    def upload_artifact_batch(self, items: list[tuple[str, os.stat_result]]) -> bool:
+        """Upload small artifacts together, each to artifacts/<name>: the checkpoint lane's.
+        Each is copied first into a staging folder under its own name (pinning that version,
+        as upload_artifact does for a small one), then all of them go up in one upload checked
+        by one listing. One whose version is in the bucket already or being sent is left out
+        (_claim). A file that holds a secret is refused and logged as upload_artifact refuses
+        it; if the upload fails, none of them counts as uploaded and the next try sends them
+        all. False only if the upload failed."""
+        with self.upload_lock:
+            names = [name for name, _st in items if self._claim(name)]
+            if not names:
+                return True
+            folder = os.path.join(self.staging, f"artifacts.{os.getpid()}")
+            shutil.rmtree(folder, ignore_errors=True)
+            os.makedirs(folder)
+            try:
+                staged = []
+                for name in names:
+                    src = os.path.join(self.ckdir, name)
+                    dst = os.path.join(folder, name)
+                    try:
+                        shutil.copy2(src, dst)
+                        after = os.stat(src)
+                    except FileNotFoundError:
+                        continue
+                    size = os.path.getsize(dst)
+                    key = file_key(after) if size == after.st_size else None
+                    staged.append((name, dst, size, key))
+                if not staged:
+                    return False
+                t0 = time.time()
                 try:
-                    n = len(self.store.list(ARTIFACTS))
+                    listing, refused = self.store.put_files(ARTIFACTS,
+                                                            [d for _, d, _, _ in staged])
+                except (StoreError, OSError) as e:
                     with self.lock:
-                        self.art["in_bucket"] = n
-                except StoreError:
-                    pass
+                        self.art["upload_failures"] += 1
+                        self.art["last_error"] = str(e)[-500:]
+                    self.log(f"upload of {len(staged)} artifacts failed: {e}")
+                    return False
+                secs = time.time() - t0
+                refused = set(refused)
+                sent = []
+                for name, dst, size, key in staged:
+                    self._art_done(name, key)            # a refused one stays on the machine
+                    if dst in refused:
+                        error = SecretGuard.refusal(ARTIFACTS + name)
+                        with self.lock:
+                            self.art["upload_failures"] += 1
+                            self.art["last_error"] = error
+                        self.log(f"upload of artifact {name} failed: {error}")
+                        continue
+                    sent.append(name)
+                    self.log(f"uploaded {ARTIFACTS}{name} ({size} bytes, {secs:.1f} s)")
+                with self.lock:
+                    self.art["in_bucket"] = len(listing)
+                    if sent:
+                        self.art.update(uploads=self.art["uploads"] + len(sent),
+                                        last_uploaded_at=self.clock(),
+                                        last_uploaded_name=sent[-1])
+                        if not refused:
+                            self.art["last_error"] = None
+                return True
+            finally:
+                self._unclaim(names)
+                shutil.rmtree(folder, ignore_errors=True)
 
     def has_local_checkpoint(self) -> bool:
         return bool(local_checkpoints(self.ckdir, self.cfg["checkpoint_pattern"]))
@@ -1196,8 +1416,16 @@ class Supervisor:
         return out
 
     def upload_one(self, name: str, st: os.stat_result) -> bool:
-        """Upload one version of a checkpoint file, then delete all but the newest few."""
+        """Upload one version of a checkpoint file, then delete all but the newest few. A
+        version that went up while this waited for the lock (the uploader sending it as the
+        trainer exited) is not sent again."""
         with self.upload_lock:
+            try:
+                now = os.stat(os.path.join(self.ckdir, name))
+            except FileNotFoundError:
+                return False
+            if self._uploaded.get(name) == file_key(now):
+                return True
             return self._upload_one(name, st)
 
     def _upload_one(self, name: str, st: os.stat_result) -> bool:
@@ -1271,6 +1499,8 @@ class Supervisor:
                                  last_written_bytes=st.st_size)
 
     def _uploader(self) -> None:
+        """The checkpoint lane: the checkpoints, then the small artifacts in batches. A big
+        table being sent in the big lane never holds them up."""
         backoff = 0.0
         while not self._quit.is_set():
             self.note_written()
@@ -1284,7 +1514,21 @@ class Supervisor:
                 self._quit.wait(backoff)
                 continue
             # Checkpoints first: they are what a new machine resumes from.
-            pending = self.pending_artifacts()
+            pending = self.pending_artifacts(big=False)
+            if pending:
+                if self.upload_artifact_batch(pending[:ARTIFACT_BATCH]):
+                    backoff = 0.0
+                    continue
+                backoff = min(60.0, max(5.0, backoff * 2))
+                self._quit.wait(backoff)
+                continue
+            self._quit.wait(float(self.cfg["scan_seconds"]))
+
+    def _big_uploader(self) -> None:
+        """The big lane: the big artifacts, one at a time, the smallest first."""
+        backoff = 0.0
+        while not self._quit.is_set():
+            pending = self.pending_artifacts(big=True)
             if pending:
                 name, st = pending[0]
                 if self.upload_artifact(name, st):
@@ -1297,7 +1541,11 @@ class Supervisor:
 
     def flush_checkpoints(self, deadline: float) -> None:
         """After the trainer exits: upload whatever is new, retrying until the deadline.
-        Checkpoints first, then the artifacts."""
+        Checkpoints first, then the small artifacts (the big ones are flush_big's, after)."""
+        # An upload the checkpoint lane is still making ends first (it may be the version
+        # listed as pending here: upload_one and _claim then leave it out).
+        if self.upload_lock.acquire(timeout=max(0.0, deadline - time.time())):
+            self.upload_lock.release()
         attempt = 0
         while time.time() < deadline:
             self.note_written()
@@ -1313,15 +1561,57 @@ class Supervisor:
             return
         attempt = 0
         while time.time() < deadline:
-            pending = self.pending_artifacts(settle=False)
+            pending = self.pending_artifacts(settle=False, big=False)
             if not pending:
                 return
-            name, st = pending[0]
-            if not self.upload_artifact(name, st):
+            if not self.upload_artifact_batch(pending[:ARTIFACT_BATCH]):
                 attempt += 1
                 time.sleep(min(10.0, 1.0 * attempt))
-        if self.pending_artifacts(settle=False):
+        if self.pending_artifacts(settle=False, big=False):
             self.log("artifacts not all uploaded before the deadline; the disk keeps them")
+
+    def _going_down(self) -> bool:
+        """The machine is being shut down: SIGTERM (a preemption, Google's stop at the cap,
+        systemctl stop) or Google's preemption notice."""
+        if self._shutdown.is_set() or self.preempted:
+            return True
+        now = time.time()
+        if self.metadata is not None and now >= self._next_preempt_poll:
+            self._next_preempt_poll = now + float(self.cfg["preempt_poll_seconds"])
+            if self.metadata.preempted():
+                self.preempted = True
+        return self.preempted
+
+    def flush_big(self, lane: threading.Thread | None) -> list[tuple[str, int]]:
+        """After the trainer exits and the checkpoints and small artifacts are up: the big
+        artifacts. The one the big lane is sending goes on to its end, then each one left,
+        the smallest first, each tried at most three times. No deadline but the cap (Google
+        stops the machine there) and gcloud's time limit: a big table takes longer than
+        FINAL_UPLOAD_SECONDS by nature, and it is what the run was for. If the machine is
+        going down meanwhile, what is left stays on the disk (the next start sends it).
+        Returns what is left, (name, bytes)."""
+        while lane is not None and lane.is_alive() and not self._going_down():
+            lane.join(timeout=1.0)
+        tries: dict[str, int] = {}
+        while not self._going_down():
+            pending = [(n, st) for n, st in self.pending_artifacts(settle=False, big=True)
+                       if tries.get(n, 0) < 3]
+            if not pending:
+                break
+            name, st = pending[0]
+            if not self.upload_artifact(name, st):
+                tries[name] = tries.get(name, 0) + 1
+                time.sleep(min(10.0, 1.0 * tries[name]))
+        with self.lock:
+            done = dict(self._art_uploaded)
+        left = [(n, st.st_size) for n, st in local_artifacts(
+            self.ckdir, self.cfg.get("artifact_patterns") or [], self.cfg["checkpoint_pattern"])
+            if st.st_size >= SMALL_ARTIFACT_BYTES and done.get(n) != file_key(st)]
+        if left:
+            self.log(f"{len(left)} big artifact(s) not uploaded "
+                     f"({sum(b for _n, b in left)} bytes: {', '.join(n for n, _b in left)}); "
+                     f"the disk keeps them")
+        return left
 
     # --- the reporter thread ---
 
@@ -1329,7 +1619,7 @@ class Supervisor:
         now = time.time()
         next_status = now
         next_control = now
-        while not self._quit.is_set():
+        while not self._quit_reporter.is_set():
             now = time.time()
             if now >= next_status:
                 self.write_status()
@@ -1342,7 +1632,7 @@ class Supervisor:
                 except StoreError as e:
                     self.log(f"stop marker not read: {e}")
                 next_control = now + float(self.cfg["control_seconds"])
-            self._quit.wait(0.5)
+            self._quit_reporter.wait(0.5)
 
     # --- the trainer ---
 
@@ -1557,9 +1847,10 @@ class Supervisor:
             self._retry(self._init_checkpoints, "check the checkpoints")
         except BenchmarkReuse as e:
             return self._finish("failed", str(e))
-        threads = [threading.Thread(target=self._uploader, daemon=True),
-                   threading.Thread(target=self._reporter, daemon=True)]
-        for t in threads:
+        lane, big_lane = (threading.Thread(target=self._uploader, daemon=True),
+                          threading.Thread(target=self._big_uploader, daemon=True))
+        reporter = threading.Thread(target=self._reporter, daemon=True)
+        for t in (lane, big_lane, reporter):
             t.start()
         crashes = 0
         outcome = None
@@ -1584,26 +1875,40 @@ class Supervisor:
             while time.time() < end and self.stop_reason is None:
                 self._check_triggers()
                 time.sleep(0.2)
-        # Stop the threads, then upload what is new. The status goes first: it says why the
-        # machine stopped, which the recovery loop needs, and it is small.
+        # Stop the upload lanes, then upload what is new: the checkpoints, then the small
+        # artifacts, then the big ones, so a stop at the cap loses the least. The status goes
+        # first: it says why the machine stopped, which the recovery loop needs, and it is
+        # small. The reporter goes on reporting until the last upload is done.
         self._quit.set()
-        for t in threads:
-            t.join(timeout=float(self.cfg["final_upload_seconds"]))
+        lane.join(timeout=float(self.cfg["final_upload_seconds"]))
         if self.stop_reason == "shutdown" and self.metadata is not None \
                 and self.metadata.preempted():
             self.stop_reason = "preempted"
         self.outcome = outcome
         self.write_status()
         self.flush_checkpoints(time.time() + float(self.cfg["final_upload_seconds"]))
+        left = self.flush_big(big_lane)
+        self._quit_reporter.set()
+        reporter.join(timeout=float(self.cfg["final_upload_seconds"]))
+        if self.stop_reason == "shutdown" and self.metadata is not None \
+                and self.metadata.preempted():
+            self.stop_reason = "preempted"
+        if left and self._going_down():
+            # Not a final state, whatever the trainer did: after a preemption the next start
+            # sends them; at the cap, the disk keeps them.
+            self.stop_reason = "preempted" if self.preempted else "shutdown"
+            outcome = self.outcome = None
+        note = (f"; {len(left)} big artifact(s) ({sum(b for _n, b in left) / 1e9:.1f} GB) not "
+                f"uploaded: the disk keeps them") if left else ""
         if outcome is not None:
-            return self._finish(outcome, detail)
+            return self._finish(outcome, detail + note)
         reason = self.stop_reason
         if reason == "budget":
             c = self.cost()
             return self._finish("budget", f"estimated cost ${c['total_usd']:.2f} reached the "
-                                          f"cap ${c['budget_usd']:.2f}")
+                                          f"cap ${c['budget_usd']:.2f}{note}")
         if reason == "stopped":
-            return self._finish("stopped", "stop requested")
+            return self._finish("stopped", "stop requested" + note)
         # shutdown or preempted: not a final state. The next start resumes.
         self._close()
         if reason == "preempted" and self.cfg.get("power_off_after_preemption"):

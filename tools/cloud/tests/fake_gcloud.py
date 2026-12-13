@@ -3,17 +3,40 @@
 the file $FAKE_GCS_ROOT/<bucket>/<path>. It answers like gcloud does: the same output formats
 for ``ls -l``, "-" for stdin and stdout, and the same "matched no objects" errors.
 
-Implemented: storage cp SRC DST, storage cat URL..., storage ls [-l] URL, storage rm URL...,
+Implemented: storage cp SRC DST, storage cp SRC... gs://FOLDER/ (each to FOLDER/its name),
+storage cp gs://URL... DIR/ (each into DIR under its last name),
+storage cat URL..., storage ls [-l] URL, storage rm URL...,
 and secrets versions access latest --secret=S [--project=P]: Secret Manager is the folder
 $FAKE_GCS_ROOT/secrets/<P or "-">/<S>, a missing secret fails as gcloud does (NOT_FOUND).
 Every call is appended to $FAKE_GCS_ROOT/calls.log.
+
+$FAKE_GCS_HOLD (optional), "GLOB=FILE": an upload of a file whose name matches GLOB waits until
+FILE exists, so a test can keep a big table's upload in flight as long as it likes (it gives up
+after two minutes).
 """
+import fnmatch
 import os
 import shutil
 import sys
 import time
 
 ROOT = os.environ.get("FAKE_GCS_ROOT")
+HOLD = os.environ.get("FAKE_GCS_HOLD")
+
+
+def hold(src):
+    if not HOLD:
+        return 0
+    glob, _, release = HOLD.partition("=")
+    if not fnmatch.fnmatch(os.path.basename(src), glob):
+        return 0
+    end = time.time() + 120
+    while not os.path.exists(release):
+        if time.time() > end:
+            sys.stderr.write(f"fake gcloud: held upload of {src} never released\n")
+            return 1
+        time.sleep(0.05)
+    return 0
 
 
 def path_of(url):
@@ -37,6 +60,8 @@ def cp(src, dst):
         else:
             if not os.path.isfile(src):
                 sys.stderr.write(f"ERROR: (gcloud.storage.cp) not found: {src}\n")
+                return 1
+            if hold(src):
                 return 1
             shutil.copyfile(src, tmp)
         os.replace(tmp, target)
@@ -111,6 +136,20 @@ def main(argv):
     cmd, rest = argv[1], [a for a in argv[2:]]
     if cmd == "cp":
         args = [a for a in rest if a == "-" or not a.startswith("-")]
+        if len(args) > 2:
+            dst = args[-1]
+            if dst.startswith("gs://") and dst.endswith("/"):
+                pairs = [(src, dst + os.path.basename(src)) for src in args[:-1]]
+            elif os.path.isdir(dst) and all(a.startswith("gs://") for a in args[:-1]):
+                pairs = [(src, dst) for src in args[:-1]]
+            else:
+                sys.stderr.write(f"fake gcloud: many sources need a folder: {dst}\n")
+                return 2
+            for src, to in pairs:
+                rc = cp(src, to)
+                if rc:
+                    return rc
+            return 0
         return cp(args[0], args[1])
     if cmd == "cat":
         for url in rest:

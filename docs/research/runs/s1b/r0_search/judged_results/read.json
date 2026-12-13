@@ -1,0 +1,1212 @@
+{
+ "check": {
+  "flagged": false,
+  "note": "reported beside H; H stays the reading (PLAN.md)",
+  "z": 1.3361924389446722
+ },
+ "counts": {
+  "G = S - R+": {
+   "fish247": {
+    "agent": {
+     "decisions": 106366,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with 63s": 1,
+     "all in 100bb deep preflop with 65s": 2,
+     "all in 100bb deep preflop with 94s": 1,
+     "all in 100bb deep preflop with A3s": 1,
+     "all in 100bb deep preflop with A4o": 1,
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AKo": 45,
+     "all in 100bb deep preflop with AQo": 3,
+     "all in 100bb deep preflop with ATo": 2,
+     "all in 100bb deep preflop with ATs": 1,
+     "all in 100bb deep preflop with J4s": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with JTo": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with K2o": 1,
+     "all in 100bb deep preflop with K3o": 1,
+     "all in 100bb deep preflop with KJo": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with Q6s": 1,
+     "all in 100bb deep preflop with QJo": 1,
+     "all in 100bb deep preflop with QJs": 1,
+     "all in 100bb deep preflop with QTo": 2,
+     "all in 100bb deep preflop with QTs": 1,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T5o": 1,
+     "all in 100bb deep preflop with T9s": 1
+    }
+   },
+   "lags": {
+    "agent": {
+     "decisions": 87663,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with 42o": 1,
+     "all in 100bb deep preflop with 55": 3,
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with AKo": 47,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with KQs": 2,
+     "all in 100bb deep preflop with Q2s": 1,
+     "all in 100bb deep preflop with Q7s": 1,
+     "all in 100bb deep preflop with QJo": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T8o": 1,
+     "folded AA before the flop": 1
+    }
+   },
+   "maniacs": {
+    "agent": {
+     "decisions": 80552,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with 22": 2,
+     "all in 100bb deep preflop with 42s": 1,
+     "all in 100bb deep preflop with 44": 1,
+     "all in 100bb deep preflop with 52o": 1,
+     "all in 100bb deep preflop with 53s": 1,
+     "all in 100bb deep preflop with 55": 1,
+     "all in 100bb deep preflop with 64o": 2,
+     "all in 100bb deep preflop with 65s": 3,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 72s": 1,
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with 84o": 1,
+     "all in 100bb deep preflop with 87s": 3,
+     "all in 100bb deep preflop with 93s": 1,
+     "all in 100bb deep preflop with 96o": 1,
+     "all in 100bb deep preflop with 97o": 1,
+     "all in 100bb deep preflop with 97s": 1,
+     "all in 100bb deep preflop with A4s": 3,
+     "all in 100bb deep preflop with A5o": 1,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AJo": 1,
+     "all in 100bb deep preflop with AKo": 94,
+     "all in 100bb deep preflop with AQo": 3,
+     "all in 100bb deep preflop with ATs": 5,
+     "all in 100bb deep preflop with J8o": 1,
+     "all in 100bb deep preflop with J9o": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with K4s": 1,
+     "all in 100bb deep preflop with K5o": 1,
+     "all in 100bb deep preflop with K5s": 2,
+     "all in 100bb deep preflop with K9s": 3,
+     "all in 100bb deep preflop with KJo": 2,
+     "all in 100bb deep preflop with KJs": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with KQs": 1,
+     "all in 100bb deep preflop with KTo": 1,
+     "all in 100bb deep preflop with KTs": 1,
+     "all in 100bb deep preflop with Q4s": 1,
+     "all in 100bb deep preflop with Q5s": 1,
+     "all in 100bb deep preflop with Q6s": 1,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with QJs": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T3s": 2,
+     "all in 100bb deep preflop with T6s": 1,
+     "all in 100bb deep preflop with T7o": 1,
+     "all in 100bb deep preflop with T8s": 2,
+     "all in 100bb deep preflop with T9s": 3
+    }
+   },
+   "mixed": {
+    "agent": {
+     "decisions": 91756,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with 33": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 98s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AJo": 1,
+     "all in 100bb deep preflop with AKo": 47,
+     "all in 100bb deep preflop with AQo": 2,
+     "all in 100bb deep preflop with J7s": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with K9s": 1,
+     "all in 100bb deep preflop with KQs": 3,
+     "all in 100bb deep preflop with Q6o": 1,
+     "all in 100bb deep preflop with QTs": 1
+    }
+   },
+   "nits": {
+    "agent": {
+     "decisions": 78828,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with AKo": 12
+    }
+   },
+   "stations": {
+    "agent": {
+     "decisions": 108614,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with 22": 1,
+     "all in 100bb deep preflop with 32s": 1,
+     "all in 100bb deep preflop with 44": 1,
+     "all in 100bb deep preflop with 54s": 1,
+     "all in 100bb deep preflop with 55": 1,
+     "all in 100bb deep preflop with 64o": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 74o": 2,
+     "all in 100bb deep preflop with 76o": 1,
+     "all in 100bb deep preflop with 83o": 1,
+     "all in 100bb deep preflop with 86o": 1,
+     "all in 100bb deep preflop with 92o": 1,
+     "all in 100bb deep preflop with 96o": 1,
+     "all in 100bb deep preflop with 97s": 1,
+     "all in 100bb deep preflop with 98o": 1,
+     "all in 100bb deep preflop with A4o": 1,
+     "all in 100bb deep preflop with A4s": 3,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A6o": 2,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7o": 1,
+     "all in 100bb deep preflop with A8o": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AJo": 4,
+     "all in 100bb deep preflop with AKo": 55,
+     "all in 100bb deep preflop with AQo": 11,
+     "all in 100bb deep preflop with ATo": 1,
+     "all in 100bb deep preflop with ATs": 2,
+     "all in 100bb deep preflop with J2s": 1,
+     "all in 100bb deep preflop with J5o": 1,
+     "all in 100bb deep preflop with J6s": 1,
+     "all in 100bb deep preflop with J8o": 1,
+     "all in 100bb deep preflop with J9o": 1,
+     "all in 100bb deep preflop with J9s": 2,
+     "all in 100bb deep preflop with JTo": 3,
+     "all in 100bb deep preflop with JTs": 2,
+     "all in 100bb deep preflop with K3o": 2,
+     "all in 100bb deep preflop with K3s": 1,
+     "all in 100bb deep preflop with K4o": 1,
+     "all in 100bb deep preflop with K7s": 1,
+     "all in 100bb deep preflop with K8s": 1,
+     "all in 100bb deep preflop with K9o": 1,
+     "all in 100bb deep preflop with K9s": 1,
+     "all in 100bb deep preflop with KJo": 2,
+     "all in 100bb deep preflop with KJs": 4,
+     "all in 100bb deep preflop with KQo": 4,
+     "all in 100bb deep preflop with KQs": 6,
+     "all in 100bb deep preflop with KTs": 1,
+     "all in 100bb deep preflop with Q5o": 1,
+     "all in 100bb deep preflop with Q5s": 2,
+     "all in 100bb deep preflop with Q7o": 1,
+     "all in 100bb deep preflop with Q7s": 1,
+     "all in 100bb deep preflop with Q8s": 3,
+     "all in 100bb deep preflop with QJo": 2,
+     "all in 100bb deep preflop with QJs": 2,
+     "all in 100bb deep preflop with QTo": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T6o": 1,
+     "all in 100bb deep preflop with T7s": 1,
+     "all in 100bb deep preflop with T8s": 1,
+     "all in 100bb deep preflop with T9o": 1,
+     "all in 100bb deep preflop with T9s": 2
+    }
+   },
+   "tags": {
+    "agent": {
+     "decisions": 84325,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "problems": {
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with AKo": 31,
+     "all in 100bb deep preflop with Q8s": 1,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with T3o": 1
+    }
+   }
+  },
+  "P = S_pf - R+": {
+   "fish247": {
+    "agent": {
+     "decisions": 106203,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AKo": 1,
+     "all in 100bb deep preflop with JTo": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with 63s": 1,
+     "all in 100bb deep preflop with 65s": 2,
+     "all in 100bb deep preflop with 94s": 1,
+     "all in 100bb deep preflop with A3s": 1,
+     "all in 100bb deep preflop with A4o": 1,
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AKo": 45,
+     "all in 100bb deep preflop with AQo": 3,
+     "all in 100bb deep preflop with ATo": 2,
+     "all in 100bb deep preflop with ATs": 1,
+     "all in 100bb deep preflop with J4s": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with JTo": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with K2o": 1,
+     "all in 100bb deep preflop with K3o": 1,
+     "all in 100bb deep preflop with KJo": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with Q6s": 1,
+     "all in 100bb deep preflop with QJo": 1,
+     "all in 100bb deep preflop with QJs": 1,
+     "all in 100bb deep preflop with QTo": 2,
+     "all in 100bb deep preflop with QTs": 1,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T5o": 1,
+     "all in 100bb deep preflop with T9s": 1
+    }
+   },
+   "lags": {
+    "agent": {
+     "decisions": 87431,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 22": 1,
+     "all in 100bb deep preflop with 54s": 1,
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with A3s": 1,
+     "all in 100bb deep preflop with AKo": 11,
+     "all in 100bb deep preflop with AQo": 5,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with KQs": 2,
+     "all in 100bb deep preflop with QJo": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with 42o": 1,
+     "all in 100bb deep preflop with 55": 3,
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with AKo": 47,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with KQs": 2,
+     "all in 100bb deep preflop with Q2s": 1,
+     "all in 100bb deep preflop with Q7s": 1,
+     "all in 100bb deep preflop with QJo": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T8o": 1,
+     "folded AA before the flop": 1
+    }
+   },
+   "maniacs": {
+    "agent": {
+     "decisions": 80615,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 32s": 1,
+     "all in 100bb deep preflop with 66": 2,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AKo": 13,
+     "all in 100bb deep preflop with AQo": 7,
+     "all in 100bb deep preflop with ATs": 3,
+     "all in 100bb deep preflop with KQo": 2,
+     "all in 100bb deep preflop with KQs": 2,
+     "all in 100bb deep preflop with QTs": 1,
+     "all in 100bb deep preflop with T8s": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with 22": 2,
+     "all in 100bb deep preflop with 42s": 1,
+     "all in 100bb deep preflop with 44": 1,
+     "all in 100bb deep preflop with 52o": 1,
+     "all in 100bb deep preflop with 53s": 1,
+     "all in 100bb deep preflop with 55": 1,
+     "all in 100bb deep preflop with 64o": 2,
+     "all in 100bb deep preflop with 65s": 3,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 72s": 1,
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with 84o": 1,
+     "all in 100bb deep preflop with 87s": 3,
+     "all in 100bb deep preflop with 93s": 1,
+     "all in 100bb deep preflop with 96o": 1,
+     "all in 100bb deep preflop with 97o": 1,
+     "all in 100bb deep preflop with 97s": 1,
+     "all in 100bb deep preflop with A4s": 3,
+     "all in 100bb deep preflop with A5o": 1,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AJo": 1,
+     "all in 100bb deep preflop with AKo": 94,
+     "all in 100bb deep preflop with AQo": 3,
+     "all in 100bb deep preflop with ATs": 5,
+     "all in 100bb deep preflop with J8o": 1,
+     "all in 100bb deep preflop with J9o": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with K4s": 1,
+     "all in 100bb deep preflop with K5o": 1,
+     "all in 100bb deep preflop with K5s": 2,
+     "all in 100bb deep preflop with K9s": 3,
+     "all in 100bb deep preflop with KJo": 2,
+     "all in 100bb deep preflop with KJs": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with KQs": 1,
+     "all in 100bb deep preflop with KTo": 1,
+     "all in 100bb deep preflop with KTs": 1,
+     "all in 100bb deep preflop with Q4s": 1,
+     "all in 100bb deep preflop with Q5s": 1,
+     "all in 100bb deep preflop with Q6s": 1,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with QJs": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T3s": 2,
+     "all in 100bb deep preflop with T6s": 1,
+     "all in 100bb deep preflop with T7o": 1,
+     "all in 100bb deep preflop with T8s": 2,
+     "all in 100bb deep preflop with T9s": 3
+    }
+   },
+   "mixed": {
+    "agent": {
+     "decisions": 91411,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 22": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 87s": 1,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AKo": 3,
+     "all in 100bb deep preflop with AQo": 11,
+     "all in 100bb deep preflop with ATs": 1,
+     "all in 100bb deep preflop with KJs": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with 33": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 98s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AJo": 1,
+     "all in 100bb deep preflop with AKo": 47,
+     "all in 100bb deep preflop with AQo": 2,
+     "all in 100bb deep preflop with J7s": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with K9s": 1,
+     "all in 100bb deep preflop with KQs": 3,
+     "all in 100bb deep preflop with Q6o": 1,
+     "all in 100bb deep preflop with QTs": 1
+    }
+   },
+   "nits": {
+    "agent": {
+     "decisions": 78510,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 65s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with AKo": 3,
+     "all in 100bb deep preflop with AQo": 8,
+     "all in 100bb deep preflop with ATs": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with KTs": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with AKo": 12
+    }
+   },
+   "stations": {
+    "agent": {
+     "decisions": 108626,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 53o": 1,
+     "all in 100bb deep preflop with AQo": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with KQs": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with 22": 1,
+     "all in 100bb deep preflop with 32s": 1,
+     "all in 100bb deep preflop with 44": 1,
+     "all in 100bb deep preflop with 54s": 1,
+     "all in 100bb deep preflop with 55": 1,
+     "all in 100bb deep preflop with 64o": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 74o": 2,
+     "all in 100bb deep preflop with 76o": 1,
+     "all in 100bb deep preflop with 83o": 1,
+     "all in 100bb deep preflop with 86o": 1,
+     "all in 100bb deep preflop with 92o": 1,
+     "all in 100bb deep preflop with 96o": 1,
+     "all in 100bb deep preflop with 97s": 1,
+     "all in 100bb deep preflop with 98o": 1,
+     "all in 100bb deep preflop with A4o": 1,
+     "all in 100bb deep preflop with A4s": 3,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A6o": 2,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7o": 1,
+     "all in 100bb deep preflop with A8o": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AJo": 4,
+     "all in 100bb deep preflop with AKo": 55,
+     "all in 100bb deep preflop with AQo": 11,
+     "all in 100bb deep preflop with ATo": 1,
+     "all in 100bb deep preflop with ATs": 2,
+     "all in 100bb deep preflop with J2s": 1,
+     "all in 100bb deep preflop with J5o": 1,
+     "all in 100bb deep preflop with J6s": 1,
+     "all in 100bb deep preflop with J8o": 1,
+     "all in 100bb deep preflop with J9o": 1,
+     "all in 100bb deep preflop with J9s": 2,
+     "all in 100bb deep preflop with JTo": 3,
+     "all in 100bb deep preflop with JTs": 2,
+     "all in 100bb deep preflop with K3o": 2,
+     "all in 100bb deep preflop with K3s": 1,
+     "all in 100bb deep preflop with K4o": 1,
+     "all in 100bb deep preflop with K7s": 1,
+     "all in 100bb deep preflop with K8s": 1,
+     "all in 100bb deep preflop with K9o": 1,
+     "all in 100bb deep preflop with K9s": 1,
+     "all in 100bb deep preflop with KJo": 2,
+     "all in 100bb deep preflop with KJs": 4,
+     "all in 100bb deep preflop with KQo": 4,
+     "all in 100bb deep preflop with KQs": 6,
+     "all in 100bb deep preflop with KTs": 1,
+     "all in 100bb deep preflop with Q5o": 1,
+     "all in 100bb deep preflop with Q5s": 2,
+     "all in 100bb deep preflop with Q7o": 1,
+     "all in 100bb deep preflop with Q7s": 1,
+     "all in 100bb deep preflop with Q8s": 3,
+     "all in 100bb deep preflop with QJo": 2,
+     "all in 100bb deep preflop with QJs": 2,
+     "all in 100bb deep preflop with QTo": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T6o": 1,
+     "all in 100bb deep preflop with T7s": 1,
+     "all in 100bb deep preflop with T8s": 1,
+     "all in 100bb deep preflop with T9o": 1,
+     "all in 100bb deep preflop with T9s": 2
+    }
+   },
+   "tags": {
+    "agent": {
+     "decisions": 83905,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 54s": 1,
+     "all in 100bb deep preflop with AKo": 9,
+     "all in 100bb deep preflop with AQo": 8,
+     "all in 100bb deep preflop with ATs": 1,
+     "all in 100bb deep preflop with QJs": 3,
+     "all in 100bb deep preflop with QTs": 1
+    },
+    "problems": {
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with AKo": 31,
+     "all in 100bb deep preflop with Q8s": 1,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with T3o": 1
+    }
+   }
+  },
+  "R+ - B0": {
+   "fish247": {
+    "agent": {
+     "decisions": 60073,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 63s": 1,
+     "all in 100bb deep preflop with 65s": 2,
+     "all in 100bb deep preflop with 94s": 1,
+     "all in 100bb deep preflop with A3s": 1,
+     "all in 100bb deep preflop with A4o": 1,
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AKo": 45,
+     "all in 100bb deep preflop with AQo": 3,
+     "all in 100bb deep preflop with ATo": 2,
+     "all in 100bb deep preflop with ATs": 1,
+     "all in 100bb deep preflop with J4s": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with JTo": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with K2o": 1,
+     "all in 100bb deep preflop with K3o": 1,
+     "all in 100bb deep preflop with KJo": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with Q6s": 1,
+     "all in 100bb deep preflop with QJo": 1,
+     "all in 100bb deep preflop with QJs": 1,
+     "all in 100bb deep preflop with QTo": 2,
+     "all in 100bb deep preflop with QTs": 1,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T5o": 1,
+     "all in 100bb deep preflop with T9s": 1
+    }
+   },
+   "lags": {
+    "agent": {
+     "decisions": 48079,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 42o": 1,
+     "all in 100bb deep preflop with 55": 3,
+     "all in 100bb deep preflop with A4s": 1,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with AKo": 47,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with KQs": 2,
+     "all in 100bb deep preflop with Q2s": 1,
+     "all in 100bb deep preflop with Q7s": 1,
+     "all in 100bb deep preflop with QJo": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T8o": 1,
+     "folded AA before the flop": 1
+    }
+   },
+   "maniacs": {
+    "agent": {
+     "decisions": 44021,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 22": 2,
+     "all in 100bb deep preflop with 42s": 1,
+     "all in 100bb deep preflop with 44": 1,
+     "all in 100bb deep preflop with 52o": 1,
+     "all in 100bb deep preflop with 53s": 1,
+     "all in 100bb deep preflop with 55": 1,
+     "all in 100bb deep preflop with 64o": 2,
+     "all in 100bb deep preflop with 65s": 3,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 72s": 1,
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with 84o": 1,
+     "all in 100bb deep preflop with 87s": 3,
+     "all in 100bb deep preflop with 93s": 1,
+     "all in 100bb deep preflop with 96o": 1,
+     "all in 100bb deep preflop with 97o": 1,
+     "all in 100bb deep preflop with 97s": 1,
+     "all in 100bb deep preflop with A4s": 3,
+     "all in 100bb deep preflop with A5o": 1,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7s": 1,
+     "all in 100bb deep preflop with A8s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AJo": 1,
+     "all in 100bb deep preflop with AKo": 94,
+     "all in 100bb deep preflop with AQo": 3,
+     "all in 100bb deep preflop with ATs": 5,
+     "all in 100bb deep preflop with J8o": 1,
+     "all in 100bb deep preflop with J9o": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with JTs": 1,
+     "all in 100bb deep preflop with K4s": 1,
+     "all in 100bb deep preflop with K5o": 1,
+     "all in 100bb deep preflop with K5s": 2,
+     "all in 100bb deep preflop with K9s": 3,
+     "all in 100bb deep preflop with KJo": 2,
+     "all in 100bb deep preflop with KJs": 1,
+     "all in 100bb deep preflop with KQo": 1,
+     "all in 100bb deep preflop with KQs": 1,
+     "all in 100bb deep preflop with KTo": 1,
+     "all in 100bb deep preflop with KTs": 1,
+     "all in 100bb deep preflop with Q4s": 1,
+     "all in 100bb deep preflop with Q5s": 1,
+     "all in 100bb deep preflop with Q6s": 1,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with QJs": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T3s": 2,
+     "all in 100bb deep preflop with T6s": 1,
+     "all in 100bb deep preflop with T7o": 1,
+     "all in 100bb deep preflop with T8s": 2,
+     "all in 100bb deep preflop with T9s": 3
+    }
+   },
+   "mixed": {
+    "agent": {
+     "decisions": 50800,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 33": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 98s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with A9s": 1,
+     "all in 100bb deep preflop with AJo": 1,
+     "all in 100bb deep preflop with AKo": 47,
+     "all in 100bb deep preflop with AQo": 2,
+     "all in 100bb deep preflop with J7s": 1,
+     "all in 100bb deep preflop with J9s": 1,
+     "all in 100bb deep preflop with K9s": 1,
+     "all in 100bb deep preflop with KQs": 3,
+     "all in 100bb deep preflop with Q6o": 1,
+     "all in 100bb deep preflop with QTs": 1
+    }
+   },
+   "nits": {
+    "agent": {
+     "decisions": 43501,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with AKo": 12
+    }
+   },
+   "stations": {
+    "agent": {
+     "decisions": 60952,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 22": 1,
+     "all in 100bb deep preflop with 32s": 1,
+     "all in 100bb deep preflop with 44": 1,
+     "all in 100bb deep preflop with 54s": 1,
+     "all in 100bb deep preflop with 55": 1,
+     "all in 100bb deep preflop with 64o": 1,
+     "all in 100bb deep preflop with 66": 1,
+     "all in 100bb deep preflop with 74o": 2,
+     "all in 100bb deep preflop with 76o": 1,
+     "all in 100bb deep preflop with 83o": 1,
+     "all in 100bb deep preflop with 86o": 1,
+     "all in 100bb deep preflop with 92o": 1,
+     "all in 100bb deep preflop with 96o": 1,
+     "all in 100bb deep preflop with 97s": 1,
+     "all in 100bb deep preflop with 98o": 1,
+     "all in 100bb deep preflop with A4o": 1,
+     "all in 100bb deep preflop with A4s": 3,
+     "all in 100bb deep preflop with A5s": 2,
+     "all in 100bb deep preflop with A6o": 2,
+     "all in 100bb deep preflop with A6s": 1,
+     "all in 100bb deep preflop with A7o": 1,
+     "all in 100bb deep preflop with A8o": 1,
+     "all in 100bb deep preflop with A9o": 1,
+     "all in 100bb deep preflop with AJo": 4,
+     "all in 100bb deep preflop with AKo": 55,
+     "all in 100bb deep preflop with AQo": 11,
+     "all in 100bb deep preflop with ATo": 1,
+     "all in 100bb deep preflop with ATs": 2,
+     "all in 100bb deep preflop with J2s": 1,
+     "all in 100bb deep preflop with J5o": 1,
+     "all in 100bb deep preflop with J6s": 1,
+     "all in 100bb deep preflop with J8o": 1,
+     "all in 100bb deep preflop with J9o": 1,
+     "all in 100bb deep preflop with J9s": 2,
+     "all in 100bb deep preflop with JTo": 3,
+     "all in 100bb deep preflop with JTs": 2,
+     "all in 100bb deep preflop with K3o": 2,
+     "all in 100bb deep preflop with K3s": 1,
+     "all in 100bb deep preflop with K4o": 1,
+     "all in 100bb deep preflop with K7s": 1,
+     "all in 100bb deep preflop with K8s": 1,
+     "all in 100bb deep preflop with K9o": 1,
+     "all in 100bb deep preflop with K9s": 1,
+     "all in 100bb deep preflop with KJo": 2,
+     "all in 100bb deep preflop with KJs": 4,
+     "all in 100bb deep preflop with KQo": 4,
+     "all in 100bb deep preflop with KQs": 6,
+     "all in 100bb deep preflop with KTs": 1,
+     "all in 100bb deep preflop with Q5o": 1,
+     "all in 100bb deep preflop with Q5s": 2,
+     "all in 100bb deep preflop with Q7o": 1,
+     "all in 100bb deep preflop with Q7s": 1,
+     "all in 100bb deep preflop with Q8s": 3,
+     "all in 100bb deep preflop with QJo": 2,
+     "all in 100bb deep preflop with QJs": 2,
+     "all in 100bb deep preflop with QTo": 1,
+     "all in 100bb deep preflop with QTs": 2,
+     "all in 100bb deep preflop with T2o": 1,
+     "all in 100bb deep preflop with T6o": 1,
+     "all in 100bb deep preflop with T7s": 1,
+     "all in 100bb deep preflop with T8s": 1,
+     "all in 100bb deep preflop with T9o": 1,
+     "all in 100bb deep preflop with T9s": 2
+    }
+   },
+   "tags": {
+    "agent": {
+     "decisions": 46570,
+     "hand_over": 0,
+     "unreplayable": 0
+    },
+    "other_problems": {
+     "all in 100bb deep preflop with 76s": 1,
+     "all in 100bb deep preflop with A5s": 1,
+     "all in 100bb deep preflop with AKo": 31,
+     "all in 100bb deep preflop with Q8s": 1,
+     "all in 100bb deep preflop with Q9s": 1,
+     "all in 100bb deep preflop with T3o": 1
+    }
+   }
+  }
+ },
+ "decks_left_out_of_sums": {
+  "H = S - B0": 0,
+  "H_pf = S_pf - B0": 0,
+  "S_pf - S": 0
+ },
+ "figures": {
+  "G = S - R+": {
+   "bb100": 8.722065481575719,
+   "deck_sd": 13.79872476894816,
+   "decks": 35000,
+   "hands": 210000,
+   "se": 1.2292881061856058
+  },
+  "H = S - B0": {
+   "bb100": -5.912091686198181,
+   "deck_sd": 17.425130247404812,
+   "decks": 35000,
+   "hands": 210000,
+   "se": 1.5523539834690536
+  },
+  "H_pf = S_pf - B0": {
+   "bb100": -6.659624341617784,
+   "deck_sd": 17.3901803588265,
+   "decks": 35000,
+   "hands": 210000,
+   "se": 1.5492403999270068
+  },
+  "P = S_pf - R+": {
+   "bb100": 7.974532826156117,
+   "deck_sd": 13.959953857795146,
+   "decks": 35000,
+   "hands": 210000,
+   "se": 1.2436515350248234
+  },
+  "R+ - B0": {
+   "bb100": -14.634157167773902,
+   "deck_sd": 12.683660430623899,
+   "decks": 35000,
+   "hands": 210000,
+   "se": 1.1299502795613396
+  },
+  "S_pf - S": {
+   "bb100": -0.7475326554196029,
+   "deck_sd": 6.322032622876087,
+   "decks": 35000,
+   "hands": 210000,
+   "se": 0.5632114300669083
+  }
+ },
+ "format": "s1b-r0s-read/1",
+ "per_table": {
+  "G = S - R+": {
+   "fish247": {
+    "bb100": 7.511002364475104,
+    "deck_sd": 9.576595487468815,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.257225203289897
+   },
+   "lags": {
+    "bb100": 9.007515493783222,
+    "deck_sd": 9.578825465358277,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.2577508141190745
+   },
+   "maniacs": {
+    "bb100": 17.19566374455725,
+    "deck_sd": 14.305393757759708,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.3718136445518656
+   },
+   "mixed": {
+    "bb100": 1.948098421931143,
+    "deck_sd": 12.818459695348379,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.021339924982428
+   },
+   "nits": {
+    "bb100": 9.544336818164348,
+    "deck_sd": 7.315078287833988,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.7241804874126307
+   },
+   "stations": {
+    "bb100": 6.359650617143702,
+    "deck_sd": 26.09508802847415,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 6.150671233531322
+   },
+   "tags": {
+    "bb100": 9.48819091097527,
+    "deck_sd": 6.761798521908188,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.5937711959528182
+   }
+  },
+  "H = S - B0": {
+   "fish247": {
+    "bb100": -8.845963652781984,
+    "deck_sd": 12.830220211111527,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.0241119051312193
+   },
+   "lags": {
+    "bb100": 0.9442928571873569,
+    "deck_sd": 13.260323835318824,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.125488301561183
+   },
+   "maniacs": {
+    "bb100": -8.363483543058527,
+    "deck_sd": 20.343989661312726,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 4.795124348634414
+   },
+   "mixed": {
+    "bb100": -8.882646703019875,
+    "deck_sd": 16.59269429547004,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.9109355514940694
+   },
+   "nits": {
+    "bb100": 18.79637437091986,
+    "deck_sd": 8.464748238779718,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.9951602935593413
+   },
+   "stations": {
+    "bb100": -51.251230412467805,
+    "deck_sd": 30.266509108859527,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 7.133884611239661
+   },
+   "tags": {
+    "bb100": 16.21801527983371,
+    "deck_sd": 9.840413975809847,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.319407817326006
+   }
+  },
+  "H_pf = S_pf - B0": {
+   "fish247": {
+    "bb100": -10.105171757831066,
+    "deck_sd": 12.745237300806929,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.004081241077436
+   },
+   "lags": {
+    "bb100": 1.7435273164273672,
+    "deck_sd": 13.256526868419146,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.1245933478802814
+   },
+   "maniacs": {
+    "bb100": -6.881848243985303,
+    "deck_sd": 20.57016832736857,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 4.8484351714770195
+   },
+   "mixed": {
+    "bb100": -8.412453724123516,
+    "deck_sd": 16.445455984341468,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.8762311487442465
+   },
+   "nits": {
+    "bb100": 13.907547734752972,
+    "deck_sd": 8.21264334730999,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.9357386007831598
+   },
+   "stations": {
+    "bb100": -51.62710804006805,
+    "deck_sd": 30.27668652234887,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 7.13628345060408
+   },
+   "tags": {
+    "bb100": 14.758136323503098,
+    "deck_sd": 9.52054998637411,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.244015151996875
+   }
+  },
+  "P = S_pf - R+": {
+   "fish247": {
+    "bb100": 6.251794259426023,
+    "deck_sd": 9.496980391983886,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.238459745322494
+   },
+   "lags": {
+    "bb100": 9.806749953023232,
+    "deck_sd": 9.884900742052986,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.329893448687201
+   },
+   "maniacs": {
+    "bb100": 18.677299043630473,
+    "deck_sd": 14.562264551321563,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.432358671223984
+   },
+   "mixed": {
+    "bb100": 2.418291400827501,
+    "deck_sd": 12.866167222877845,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.032584697059005
+   },
+   "nits": {
+    "bb100": 4.655510181997462,
+    "deck_sd": 7.492507184074563,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.766000879316016
+   },
+   "stations": {
+    "bb100": 5.983772989543471,
+    "deck_sd": 26.204513673850975,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 6.1764631054918775
+   },
+   "tags": {
+    "bb100": 8.028311954644655,
+    "deck_sd": 7.448478843948136,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.7556233000267545
+   }
+  },
+  "R+ - B0": {
+   "fish247": {
+    "bb100": -16.356966017257086,
+    "deck_sd": 9.43296178306247,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.2233704144923396
+   },
+   "lags": {
+    "bb100": -8.063222636595865,
+    "deck_sd": 10.726104854836983,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.5281671595243935
+   },
+   "maniacs": {
+    "bb100": -25.559147287615776,
+    "deck_sd": 16.362609405350796,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 3.8567040228101095
+   },
+   "mixed": {
+    "bb100": -10.830745124951017,
+    "deck_sd": 12.172018209643735,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.8689722055884084
+   },
+   "nits": {
+    "bb100": 9.252037552755512,
+    "deck_sd": 6.439884465684945,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.5178953252479102
+   },
+   "stations": {
+    "bb100": -57.61088102961152,
+    "deck_sd": 19.7239122443518,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 4.648970699836512
+   },
+   "tags": {
+    "bb100": 6.729824368858442,
+    "deck_sd": 8.055773225558466,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.8987639584978062
+   }
+  },
+  "S_pf - S": {
+   "fish247": {
+    "bb100": -1.2592081050490807,
+    "deck_sd": 2.871769641761333,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 0.676882595898367
+   },
+   "lags": {
+    "bb100": 0.7992344592400101,
+    "deck_sd": 7.096916458947792,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.6727592512121348
+   },
+   "maniacs": {
+    "bb100": 1.4816352990732227,
+    "deck_sd": 8.795932371048163,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 2.0732211421421414
+   },
+   "mixed": {
+    "bb100": 0.4701929788963578,
+    "deck_sd": 7.031568571976981,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.657356606541044
+   },
+   "nits": {
+    "bb100": -4.888826636166886,
+    "deck_sd": 6.504284577254365,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.5330745771145462
+   },
+   "stations": {
+    "bb100": -0.3758776276002303,
+    "deck_sd": 3.691519618221633,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 0.8700995183092306
+   },
+   "tags": {
+    "bb100": -1.459878956330614,
+    "deck_sd": 6.194358514172401,
+    "decks": 5000,
+    "hands": 30000,
+    "se": 1.460024303490644
+   }
+  }
+ },
+ "phase": "judged",
+ "reading": "falls short",
+ "shards": {
+  "b": {
+   "failed_left_out": [],
+   "hands_a_table": 30000,
+   "planned": 50,
+   "read": 50
+  },
+  "p": {
+   "failed_left_out": [],
+   "hands_a_table": 30000,
+   "planned": 250,
+   "read": 250
+  },
+  "t": {
+   "failed_left_out": [],
+   "hands_a_table": 30000,
+   "planned": 250,
+   "read": 250
+  }
+ },
+ "short_of_plan": {
+  "b": false,
+  "p": false,
+  "t": false
+ },
+ "tables_where_S_loses": [],
+ "transfer_factor": {
+  "bounded": true,
+  "f": 0.6489632054743838,
+  "hi": 1.0121700607075872,
+  "lo": 0.42580985178420283
+ },
+ "transfer_factor_pf": {
+  "bounded": true,
+  "f": 0.6041312747087968,
+  "hi": 0.9712269268713174,
+  "lo": 0.38137307123285963
+ }
+}

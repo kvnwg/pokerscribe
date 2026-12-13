@@ -15,7 +15,7 @@ use std::sync::Arc;
 use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
 use arena::{run_match, MatchConfig};
 use blueprint::{StrategyFile, TableBlueprint};
-use cfr::{Mccfr, MccfrConfig, Sampling, Solver};
+use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, Deal as Cards, State};
 use search::cards::{combo_cards, combo_index, NUM_COMBOS};
@@ -23,7 +23,7 @@ use search::multi::{choose, DepthRule, MultiSolve, MultiSpot, Rollout, StrategyR
 use search::play::strategy_agent;
 use search::six::{
     Limit, Mark3Hands, Mark3Rollouts, MultiPlan, MultiPlay, MultiSix, Multiway, Search6,
-    SixSettings, Unplayed,
+    SixSettings, Unplayed, MIN_MULTI_CACHE,
 };
 use search::solve::{LeafChoice, Settings};
 use search::table::{ranges_at, ActionModel, End, Subgame, TableRanges};
@@ -552,6 +552,77 @@ fn seated_in_the_arena_it_plays_legal_actions_and_repeats_a_match_exactly() {
     assert_eq!(one.fallback + one.work_capped + one.clock_stopped, 0);
 }
 
+/// A smaller multiway cache (`with_multi_cache`, `mcache=N`, the memory fix in the README's
+/// To do) changes no play: the same match, bit for bit, with the same decisions counted the
+/// same way, at the default's 1,024 rounds and at the minimum's 8. It never goes under the
+/// minimum.
+#[test]
+fn a_smaller_multiway_cache_plays_the_same_match_bit_for_bit() {
+    let bp = blueprint();
+    let m = multi(if cfg!(debug_assertions) { 256 } else { 2_048 });
+    let play = |rounds: Option<usize>| {
+        let mut agent = agent(&bp, m);
+        if let Some(n) = rounds {
+            agent = agent.with_multi_cache(n).unwrap();
+            assert_eq!(agent.multi_cache(), n);
+        }
+        let agent = Arc::new(agent);
+        let agents = vec![
+            strategy_agent("search6", Arc::clone(&agent)),
+            strategy_agent("mark3", Arc::clone(&bp)),
+            arena::bots::builtin("call").unwrap(),
+        ];
+        let mut config = MatchConfig::new(
+            &[0, 1, 2, 2],
+            if cfg!(debug_assertions) { 3 } else { 24 },
+            11,
+        );
+        config.stack = STACK;
+        config.threads = 1;
+        (run_match(&config, &agents).unwrap(), agent.take_counts())
+    };
+    let (a, ca) = play(None);
+    let (b, cb) = play(Some(MIN_MULTI_CACHE));
+    assert!(
+        ca.multiway > MIN_MULTI_CACHE as u64,
+        "more multiway decisions than the cache holds: {ca:?}"
+    );
+    for (x, y) in a.results.iter().zip(&b.results) {
+        assert_eq!(x.hands, y.hands);
+        assert_eq!(
+            x.bb_per_100.to_bits(),
+            y.bb_per_100.to_bits(),
+            "{}",
+            x.agent
+        );
+        assert_eq!(
+            x.se.map(f64::to_bits),
+            y.se.map(f64::to_bits),
+            "{}",
+            x.agent
+        );
+    }
+    assert_eq!(
+        (
+            ca.decisions,
+            ca.searched,
+            ca.multiway,
+            ca.fallback,
+            ca.unsolved,
+            ca.unmet
+        ),
+        (
+            cb.decisions,
+            cb.searched,
+            cb.multiway,
+            cb.fallback,
+            cb.unsolved,
+            cb.unmet
+        )
+    );
+    assert!(agent(&bp, m).with_multi_cache(MIN_MULTI_CACHE - 1).is_err());
+}
+
 /// A multiway round is solved once for the searcher, whatever hand it holds and at whichever
 /// of its decisions in the round it is asked (LBR6 asks hundreds of questions a deal): the
 /// `solves` count says how many solves ran.
@@ -604,6 +675,127 @@ fn a_multiway_solve_a_range_query_runs_is_counted_once() {
     probs_of(&agent, &s, hands[0]);
     let c = agent.take_counts();
     assert_eq!((c.decisions, c.multiway, c.solves), (1, 1, 0), "{c:?}");
+}
+
+/// `agent`'s range answers at `state` are its play, hand by hand: over every seventh combo
+/// off the board, for each action any of them plays and for a fold when there is a bet to
+/// call (the question LBR6 asks), the answer is each hand's own probability of the action,
+/// to 1e-12 (Mark 3's range path rounds apart from its play, by about 1e-16). With
+/// `range_first`, a range query runs before any play, and so runs any solve the decision
+/// needs; otherwise the play runs it. The largest gap.
+fn reads_as_it_plays<S: Strategy + ?Sized>(agent: &S, state: &State, range_first: bool) -> f64 {
+    let public = PublicState::new(state);
+    let hands: Vec<[Card; 2]> = (0..NUM_COMBOS)
+        .step_by(7)
+        .map(combo_cards)
+        .filter(|h| state.board().iter().all(|b| !h.contains(b)))
+        .collect();
+    let range = |action: Action| {
+        let mut out = vec![f64::NAN; hands.len()];
+        agent.action_prob_for_range(&public, action, &hands, &mut out);
+        out
+    };
+    let legal = state.legal_actions();
+    let first = range_first.then(|| {
+        let a = if legal.fold {
+            Action::Fold
+        } else {
+            Action::Check
+        };
+        (a, range(a))
+    });
+    let plays: Vec<Vec<(Action, f64)>> = hands.iter().map(|&h| probs_of(agent, state, h)).collect();
+    let mut asked = Vec::new();
+    if legal.fold {
+        asked.push(Action::Fold);
+    }
+    for &(a, _) in plays.iter().flatten() {
+        if !asked.contains(&a) {
+            asked.push(a);
+        }
+    }
+    let check = |a: Action, got: &[f64]| {
+        let mut gap = 0.0f64;
+        for ((hand, play), &read) in hands.iter().zip(&plays).zip(got) {
+            let p = play.iter().find(|x| x.0 == a).map_or(0.0, |x| x.1);
+            assert!(
+                (read - p).abs() <= 1e-12,
+                "{a:?} with {hand:?} after {:?}: read {read}, played {p}",
+                state.history()
+            );
+            gap = gap.max((read - p).abs());
+        }
+        gap
+    };
+    let mut gap = 0.0f64;
+    for &a in &asked {
+        gap = gap.max(check(a, &range(a)));
+    }
+    if let Some((a, got)) = first {
+        gap = gap.max(check(a, &got));
+    }
+    gap
+}
+
+/// A legal action of any size: a fold, a check or call, or a raise (the minimum, all in, or
+/// anything between), as LBR6's bets off the searcher's menu are.
+fn random_action(state: &State, rng: &mut Rng) -> Action {
+    let legal = state.legal_actions();
+    loop {
+        match rng.below(4) {
+            0 if legal.fold => return Action::Fold,
+            1 if legal.check => return Action::Check,
+            1 if legal.call.is_some() => return Action::Call,
+            2 | 3 => {
+                if let Some(r) = legal.raise {
+                    let to = match rng.below(3) {
+                        0 => r.min_to,
+                        1 => r.max_to,
+                        _ => r.min_to + rng.below((r.max_to - r.min_to + 1) as usize) as u32,
+                    };
+                    return Action::RaiseTo(to);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// What LBR6 reads of the searcher in pots of three or more is what it plays, hand by hand
+/// (A6's condition; `six.rs` has the pots of two): at every decision from flops of three
+/// played out, multiway rounds searched (after bets on and off its menu, so re-solved too),
+/// past the flop's second raise and in pots that fall to two, the range answer is each
+/// hand's own probability of the action, exactly, whether a range query or a play ran the
+/// round's solve. A hand the solve never met (Mark 3's to play) is read as Mark 3 plays it.
+#[test]
+fn what_lbr6_reads_of_it_is_what_it_plays_hand_by_hand() {
+    let bp = blueprint();
+    let agent = agent(&bp, multi(iterations()));
+    let mut rng = Rng::new(13);
+    let (mut decisions, mut multiway) = (0, 0);
+    let mut gap = 0.0f64;
+    for seed in 0..8 {
+        let mut s = flop_of_three(20 + seed);
+        while let Some(seat) = s.current_player() {
+            let public = PublicState::new(&s);
+            gap = gap.max(reads_as_it_plays(&agent, &s, decisions % 2 == 0));
+            multiway += matches!(agent.searched(&public), Some(Subgame::Multiway(_))) as usize;
+            decisions += 1;
+            let action = if decisions % 2 == 0 {
+                random_action(&s, &mut rng)
+            } else {
+                let mine = probs_of(&agent, &s, s.hole_cards(seat));
+                let w: Vec<f64> = mine.iter().map(|x| x.1).collect();
+                mine[rng.sample(&w)].0
+            };
+            s.apply(action).unwrap();
+        }
+    }
+    let c = agent.take_counts();
+    println!(
+        "{decisions} decisions, {multiway} in multiway rounds, the largest gap {gap:e}: {c:?}"
+    );
+    assert!(decisions > 20 && multiway > 10 && c.multiway > 10, "{c:?}");
 }
 
 /// In the latency harness (`blueprint::latency::command`, as `search table-latency` runs it),
