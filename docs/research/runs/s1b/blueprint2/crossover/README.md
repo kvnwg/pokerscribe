@@ -176,5 +176,10 @@ As of 00:05 on 13 Dec:
 - C_b and Vlm_c were started with top 1,024M and stopped there. Each needs
   `part.sh RUN 2048000000` in its container before the extension can be read: then about
   11 hours of training for C_b and 20 for Vlm_c, plus an hour of readings.
+- They can't be rebuilt in another container. On 13 Dec at 00:10 this container trained
+  C_b's spec (seed 1,302,882, four threads) to 16M: checkpoint sha256 `232a6ea1...`, against
+  C_b's `18835907...`. Four-thread training is not bit for bit reproducible (the one-thread
+  check in PREREG holds only for R), so a retrained C_b would be a different training from
+  the one read at 64M to 1,024M. The scratch files were deleted.
 
 The 1,024M reading above stands as written whatever 2,048M shows.
