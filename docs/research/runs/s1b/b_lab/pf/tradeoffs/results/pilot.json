@@ -1,0 +1,559 @@
+{
+ "E": {
+  "C": {
+   "bb100": 147.16963263263264,
+   "counts": {
+    "blueprint_decisions": 3899,
+    "blueprint_off_tree_share": 0.0023082841754295974,
+    "fallback": 0,
+    "off_menu": 552,
+    "preflop": 3349,
+    "searched": 248,
+    "solves": 456,
+    "two": 248
+   },
+   "cpu_s_per_deal": 0.49333722,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 608916,
+   "se": 69.87026114865488
+  },
+  "P1l": {
+   "bb100": 257.886004954955,
+   "counts": {
+    "blueprint_decisions": 4108,
+    "blueprint_off_tree_share": 0.0036514118792599806,
+    "fallback": 0,
+    "off_menu": 391,
+    "preflop": 3336,
+    "searched": 127,
+    "solves": 452,
+    "two": 127
+   },
+   "cpu_s_per_deal": 0.55880055,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 715324,
+   "se": 75.11566573537269
+  },
+  "P1p": {
+   "bb100": 131.21349683433434,
+   "counts": {
+    "blueprint_decisions": 3890,
+    "blueprint_off_tree_share": 0.0033419023136246786,
+    "fallback": 0,
+    "off_menu": 555,
+    "preflop": 3353,
+    "searched": 253,
+    "solves": 459,
+    "two": 253
+   },
+   "cpu_s_per_deal": 0.49325288,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 605288,
+   "se": 72.21788567597858
+  },
+  "P1s": {
+   "bb100": 141.18881570320318,
+   "counts": {
+    "blueprint_decisions": 3893,
+    "blueprint_off_tree_share": 0.0028255843822245054,
+    "fallback": 0,
+    "off_menu": 553,
+    "preflop": 3351,
+    "searched": 251,
+    "solves": 452,
+    "two": 251
+   },
+   "cpu_s_per_deal": 0.5230753199999999,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 605264,
+   "se": 70.47783976451746
+  },
+  "P1t": {
+   "bb100": 181.78731031031035,
+   "counts": {
+    "blueprint_decisions": 3922,
+    "blueprint_off_tree_share": 0.0030596634370219276,
+    "fallback": 0,
+    "off_menu": 567,
+    "preflop": 3336,
+    "searched": 254,
+    "solves": 511,
+    "two": 254
+   },
+   "cpu_s_per_deal": 0.49946189,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 610960,
+   "se": 62.73942854499723
+  },
+  "P3": {
+   "bb100": 160.20425978478477,
+   "counts": {
+    "blueprint_decisions": 3890,
+    "blueprint_off_tree_share": 0.0035989717223650387,
+    "fallback": 0,
+    "off_menu": 613,
+    "preflop": 3373,
+    "searched": 252,
+    "solves": 450,
+    "two": 252
+   },
+   "cpu_s_per_deal": 0.49862156999999996,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 604996,
+   "se": 68.59737261556856
+  },
+  "P3r": {
+   "bb100": 220.77022139639652,
+   "counts": {
+    "blueprint_decisions": 4000,
+    "blueprint_off_tree_share": 0.00325,
+    "fallback": 0,
+    "off_menu": 488,
+    "preflop": 3342,
+    "searched": 193,
+    "solves": 436,
+    "two": 193
+   },
+   "cpu_s_per_deal": 0.48570043999999996,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 608612,
+   "se": 67.4313491949435
+  },
+  "P5": {
+   "bb100": 156.28812846596594,
+   "counts": {
+    "blueprint_decisions": 3916,
+    "blueprint_off_tree_share": 0.003319713993871297,
+    "fallback": 0,
+    "off_menu": 543,
+    "preflop": 3348,
+    "searched": 244,
+    "solves": 459,
+    "two": 244
+   },
+   "cpu_s_per_deal": 0.49951445,
+   "illegal_lbr6": 0,
+   "illegal_opponents": 0,
+   "peak_rss_kb": 613204,
+   "se": 73.49877788205339
+  }
+ },
+ "T": {
+  "Cp": {
+   "fish247": {
+    "cpu_s_per_hand": 0.04468191999999999,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 957040,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.042241955000000005,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 956752,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04299181,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 951792,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.04393776333333333,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 957720,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.041909013333333335,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 950244,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.041481558333333335,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 960588,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.04348876166666667,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 956484,
+    "unreplayable": 0
+   }
+  },
+  "P1l": {
+   "fish247": {
+    "cpu_s_per_hand": 0.04624207166666666,
+    "differ": 3,
+    "nonzero": 1,
+    "peak_rss_kb": 969808,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.04789257833333333,
+    "differ": 6,
+    "nonzero": 5,
+    "peak_rss_kb": 969248,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04725021333333334,
+    "differ": 4,
+    "nonzero": 3,
+    "peak_rss_kb": 960492,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.049120608333333336,
+    "differ": 7,
+    "nonzero": 5,
+    "peak_rss_kb": 971660,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.04619318000000001,
+    "differ": 4,
+    "nonzero": 4,
+    "peak_rss_kb": 960352,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.04603120333333333,
+    "differ": 3,
+    "nonzero": 2,
+    "peak_rss_kb": 975120,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.04728391666666667,
+    "differ": 8,
+    "nonzero": 8,
+    "peak_rss_kb": 971360,
+    "unreplayable": 0
+   }
+  },
+  "P1p": {
+   "fish247": {
+    "cpu_s_per_hand": 0.04313470166666667,
+    "differ": 1,
+    "nonzero": 1,
+    "peak_rss_kb": 956492,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.04329179166666667,
+    "differ": 1,
+    "nonzero": 1,
+    "peak_rss_kb": 955856,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04228985333333333,
+    "differ": 1,
+    "nonzero": 0,
+    "peak_rss_kb": 951692,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.04231814833333333,
+    "differ": 3,
+    "nonzero": 2,
+    "peak_rss_kb": 957248,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.042497385,
+    "differ": 2,
+    "nonzero": 2,
+    "peak_rss_kb": 949300,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.04271986333333333,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 959796,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.04437977833333333,
+    "differ": 4,
+    "nonzero": 4,
+    "peak_rss_kb": 955624,
+    "unreplayable": 0
+   }
+  },
+  "P1s": {
+   "fish247": {
+    "cpu_s_per_hand": 0.04723102166666667,
+    "differ": 3,
+    "nonzero": 2,
+    "peak_rss_kb": 956544,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.044499156666666664,
+    "differ": 3,
+    "nonzero": 2,
+    "peak_rss_kb": 955816,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04291497666666667,
+    "differ": 1,
+    "nonzero": 0,
+    "peak_rss_kb": 951748,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.04601111166666667,
+    "differ": 4,
+    "nonzero": 3,
+    "peak_rss_kb": 957620,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.04501992,
+    "differ": 2,
+    "nonzero": 2,
+    "peak_rss_kb": 949492,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.044967828333333335,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 959900,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.04589708666666667,
+    "differ": 5,
+    "nonzero": 5,
+    "peak_rss_kb": 955704,
+    "unreplayable": 0
+   }
+  },
+  "P1t": {
+   "fish247": {
+    "cpu_s_per_hand": 0.043189124999999995,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 956144,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.04693644833333333,
+    "differ": 7,
+    "nonzero": 6,
+    "peak_rss_kb": 960540,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04378981,
+    "differ": 8,
+    "nonzero": 8,
+    "peak_rss_kb": 957872,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.043506385,
+    "differ": 4,
+    "nonzero": 4,
+    "peak_rss_kb": 960228,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.044929068333333336,
+    "differ": 4,
+    "nonzero": 4,
+    "peak_rss_kb": 953032,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.04131699833333333,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 960068,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.04594368,
+    "differ": 5,
+    "nonzero": 5,
+    "peak_rss_kb": 958824,
+    "unreplayable": 0
+   }
+  },
+  "P3": {
+   "fish247": {
+    "cpu_s_per_hand": 0.052473635,
+    "differ": 3,
+    "nonzero": 1,
+    "peak_rss_kb": 956316,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.04299843,
+    "differ": 4,
+    "nonzero": 3,
+    "peak_rss_kb": 956120,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04051189833333333,
+    "differ": 2,
+    "nonzero": 1,
+    "peak_rss_kb": 951464,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.04396258,
+    "differ": 4,
+    "nonzero": 3,
+    "peak_rss_kb": 957332,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.042934244999999996,
+    "differ": 5,
+    "nonzero": 5,
+    "peak_rss_kb": 949576,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.04226687666666666,
+    "differ": 1,
+    "nonzero": 1,
+    "peak_rss_kb": 959804,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.045684575,
+    "differ": 6,
+    "nonzero": 6,
+    "peak_rss_kb": 955584,
+    "unreplayable": 0
+   }
+  },
+  "P3r": {
+   "fish247": {
+    "cpu_s_per_hand": 0.044516473333333334,
+    "differ": 6,
+    "nonzero": 3,
+    "peak_rss_kb": 956588,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.04515763833333333,
+    "differ": 8,
+    "nonzero": 6,
+    "peak_rss_kb": 956212,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.04301141666666667,
+    "differ": 3,
+    "nonzero": 2,
+    "peak_rss_kb": 951708,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.043470071666666665,
+    "differ": 7,
+    "nonzero": 6,
+    "peak_rss_kb": 957412,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.04362682833333334,
+    "differ": 7,
+    "nonzero": 7,
+    "peak_rss_kb": 949952,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.04345393499999999,
+    "differ": 4,
+    "nonzero": 3,
+    "peak_rss_kb": 960196,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.045861495,
+    "differ": 11,
+    "nonzero": 11,
+    "peak_rss_kb": 955700,
+    "unreplayable": 0
+   }
+  },
+  "P5": {
+   "fish247": {
+    "cpu_s_per_hand": 0.04733791333333333,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 956400,
+    "unreplayable": 0
+   },
+   "lags": {
+    "cpu_s_per_hand": 0.0461699,
+    "differ": 1,
+    "nonzero": 1,
+    "peak_rss_kb": 956216,
+    "unreplayable": 0
+   },
+   "maniacs": {
+    "cpu_s_per_hand": 0.044349150000000004,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 951164,
+    "unreplayable": 2
+   },
+   "mixed": {
+    "cpu_s_per_hand": 0.04338483333333333,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 957120,
+    "unreplayable": 0
+   },
+   "nits": {
+    "cpu_s_per_hand": 0.04197500999999999,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 949348,
+    "unreplayable": 0
+   },
+   "stations": {
+    "cpu_s_per_hand": 0.0418324,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 959832,
+    "unreplayable": 0
+   },
+   "tags": {
+    "cpu_s_per_hand": 0.042505435,
+    "differ": 0,
+    "nonzero": 0,
+    "peak_rss_kb": 955708,
+    "unreplayable": 0
+   }
+  }
+ },
+ "stops": []
+}

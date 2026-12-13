@@ -279,6 +279,21 @@ fn the_multiway_search_is_off_unless_named_and_its_options_need_it() {
 }
 
 #[test]
+fn the_multiway_cache_is_bounded_only_when_named_and_is_not_in_the_label() {
+    // `mcache=N` keeps N multiway rounds (at least 8); it changes no play, so the label is the
+    // same as without it, as with `map` and `mthreads`.
+    assert_eq!(parse("f.bps?multi=average").multi_cache, None);
+    let n = parse("f.bps?multi=average&mcache=32");
+    assert_eq!(n.multi_cache, Some(32));
+    assert_eq!(n.label(), parse("f.bps?multi=average").label());
+    assert_eq!(parse("f.bps?mcache=8&multi=final").multi_cache, Some(8));
+    assert!(refused("f.bps?mcache=32").contains("needs multi=average or multi=final"));
+    assert!(refused("f.bps?multi=average&mcache=7").contains("8 or more"));
+    assert!(refused("f.bps?multi=average&mcache=x").contains("8 or more"));
+    assert!(refused("f.bps?multi=average&mcache=8&mcache=9").contains("twice"));
+}
+
+#[test]
 fn the_preflop_search_is_off_unless_named() {
     assert_eq!(parse("f.bps").preflop, None);
     assert_eq!(parse("f.bps?preflop=off").preflop, None);
@@ -299,6 +314,25 @@ fn the_preflop_search_is_off_unless_named() {
         with.label(),
         "search6:r0.bps?read=never-all-in&iters=40/30/100&multi=average&preflop=two"
     );
+    // The preflop search's own options, with preflop=two only; the label writes those that
+    // differ from the default after it.
+    let n = parse("f.bps?pf-floor=0.02&preflop=two&pf-iters=1600&pf-leaf=/x/f.bps.pfleaf80");
+    let p = n.preflop.clone().unwrap();
+    assert_eq!((p.iterations, p.range_floor), (1600, Some(0.02)));
+    assert_eq!(p.leaf, Some(PathBuf::from("/x/f.bps.pfleaf80")));
+    assert_eq!(
+        n.label(),
+        "search6:f.bps?preflop=two&pf-iters=1600&pf-floor=0.02&pf-leaf=f.bps.pfleaf80"
+    );
+    assert_eq!(
+        parse("f.bps?preflop=two&pf-iters=400&pf-trigger=1").preflop,
+        Some(TablePreflopSettings::default())
+    );
+    assert!(refused("f.bps?pf-iters=1600").contains("needs preflop=two"));
+    assert!(refused("f.bps?preflop=off&pf-iters=1600").contains("needs preflop=two"));
+    assert!(refused("f.bps?preflop=two&pf-iters=0").contains("positive"));
+    assert!(refused("f.bps?preflop=two&pf-play=x").contains("average or final"));
+    assert!(refused("f.bps?preflop=two&pf-iters=1&pf-iters=2").contains("twice"));
     assert!(refused("f.bps?preflop=three").contains("preflop=three: off or two"));
     assert!(refused("f.bps?preflop=two&preflop=off").contains("twice"));
     assert!(refused("f.bps?bogus=1").contains("multi, preflop, miters"));

@@ -36,7 +36,7 @@
 //! agent does ([`crate::agent`]). Every solve depends only on the public state, so it is
 //! cached and a match repeats exactly.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use abstract_game::{Bucketer, Offers, TableMenus};
@@ -78,6 +78,10 @@ pub struct TablePreflopSettings {
     /// (the default): the root's ranges as the betting gives them, bit for bit. A strategy
     /// change, off until judged (ROADMAP 4.1 item 3).
     pub range_floor: Option<f64>,
+    /// The preflop leaf tables' file; `None` (the default): `<file>.pfleaf` beside the
+    /// strategy file ([`preflop_leaf_path`]). Another build of them from the same file (more
+    /// deals, another seed, 16 lanes) is named here.
+    pub leaf: Option<PathBuf>,
 }
 
 impl Default for TablePreflopSettings {
@@ -91,11 +95,127 @@ impl Default for TablePreflopSettings {
             play: Play::Average,
             parallel: true,
             range_floor: None,
+            leaf: None,
         }
     }
 }
 
+/// The keys of the preflop search's own options in a name (`pfsearch:` and `search6:` with
+/// `preflop=two`), in the order a label writes them: `pf-trigger=BB` ([`trigger_bb`], at
+/// least 0), `pf-target=SHARE` ([`target`], at least 0), `pf-iters=N` ([`iterations`], at
+/// least 1), `pf-leaf-choice=opponent|both` ([`leaf_choice`]; both needs 16-lane tables),
+/// `pf-play=average|final` ([`play`]), `pf-floor=SHARE` ([`range_floor`], strictly between 0
+/// and 1) and `pf-leaf=FILE` ([`leaf`]). Not given: the default's value, so a name without
+/// them plays as before, bit for bit.
+///
+/// [`trigger_bb`]: TablePreflopSettings::trigger_bb
+/// [`target`]: TablePreflopSettings::target
+/// [`iterations`]: TablePreflopSettings::iterations
+/// [`leaf_choice`]: TablePreflopSettings::leaf_choice
+/// [`play`]: TablePreflopSettings::play
+/// [`range_floor`]: TablePreflopSettings::range_floor
+/// [`leaf`]: TablePreflopSettings::leaf
+pub const OPTION_KEYS: [&str; 7] = [
+    "pf-trigger",
+    "pf-target",
+    "pf-iters",
+    "pf-leaf-choice",
+    "pf-play",
+    "pf-floor",
+    "pf-leaf",
+];
+
 impl TablePreflopSettings {
+    /// Sets the option `key` (one of [`OPTION_KEYS`]) to `value`; an error for another key or
+    /// a value it can't take.
+    pub fn set(&mut self, key: &str, value: &str) -> Result<(), String> {
+        let number = |v: &str| -> Option<f64> { v.parse::<f64>().ok().filter(|x| x.is_finite()) };
+        match key {
+            "pf-trigger" => {
+                self.trigger_bb = number(value)
+                    .filter(|&x| x >= 0.0)
+                    .ok_or_else(|| format!("pf-trigger={value}: big blinds, 0 or more"))?
+            }
+            "pf-target" => {
+                self.target = number(value)
+                    .filter(|&x| x >= 0.0)
+                    .ok_or_else(|| format!("pf-target={value}: a share of the pot, 0 or more"))?
+            }
+            "pf-iters" => {
+                self.iterations = value
+                    .replace('_', "")
+                    .parse::<u32>()
+                    .ok()
+                    .filter(|&n| n > 0)
+                    .ok_or_else(|| format!("pf-iters={value}: a positive number"))?
+            }
+            "pf-leaf-choice" => {
+                self.leaf_choice = LeafChoice::named(value)
+                    .ok_or_else(|| format!("pf-leaf-choice={value}: opponent or both"))?
+            }
+            "pf-play" => {
+                self.play = match value {
+                    "average" => Play::Average,
+                    "final" => Play::Final,
+                    _ => return Err(format!("pf-play={value}: average or final")),
+                }
+            }
+            "pf-floor" => {
+                let f = number(value).ok_or_else(|| format!("pf-floor={value}: a share"))?;
+                crate::floor::check(f).map_err(|e| format!("pf-floor={value}: {e}"))?;
+                self.range_floor = Some(f);
+            }
+            "pf-leaf" => {
+                if value.is_empty() {
+                    return Err("pf-leaf=: a file".into());
+                }
+                self.leaf = Some(PathBuf::from(value));
+            }
+            _ => {
+                return Err(format!(
+                    "{key}=: the preflop search's options are {}",
+                    OPTION_KEYS.join(", ")
+                ))
+            }
+        }
+        Ok(())
+    }
+
+    /// The options that differ from the default's, as a name writes them, in
+    /// [`OPTION_KEYS`]' order (`pf-leaf` by its file's name, no directories).
+    pub fn options(&self) -> Vec<String> {
+        let d = TablePreflopSettings::default();
+        let mut o = Vec::new();
+        if self.trigger_bb != d.trigger_bb {
+            o.push(format!("pf-trigger={}", self.trigger_bb));
+        }
+        if self.target != d.target {
+            o.push(format!("pf-target={}", self.target));
+        }
+        if self.iterations != d.iterations {
+            o.push(format!("pf-iters={}", self.iterations));
+        }
+        if self.leaf_choice != d.leaf_choice {
+            o.push(format!("pf-leaf-choice={}", self.leaf_choice.name()));
+        }
+        if self.play != d.play {
+            o.push(match self.play {
+                Play::Average => "pf-play=average".into(),
+                Play::Final => "pf-play=final".into(),
+            });
+        }
+        if let Some(f) = self.range_floor {
+            o.push(format!("pf-floor={f}"));
+        }
+        if let Some(p) = &self.leaf {
+            let n = p
+                .file_name()
+                .map_or_else(|| p.display().to_string(), |n| n.to_string_lossy().into());
+            o.push(format!("pf-leaf={n}"));
+        }
+        o
+    }
+
     /// The settings [`solve_preflop`] reads (its `preflop` trigger, the heads-up rule, is
     /// not used here).
     pub fn solve_settings(&self) -> Settings {
@@ -245,7 +365,10 @@ pub fn preflop_leaf(
     settings: &TablePreflopSettings,
     load: Load,
 ) -> std::io::Result<Arc<LeafTables>> {
-    let path = preflop_leaf_path(strategy);
+    let path = settings
+        .leaf
+        .clone()
+        .unwrap_or_else(|| preflop_leaf_path(strategy));
     load_tables(
         &path,
         strategy,
@@ -607,7 +730,8 @@ impl<B: Bucketer + Sync + Send> Strategy for TablePreflop<B> {
 }
 
 /// The name of a table strategy file played with the preflop search on, its default
-/// settings: `pfsearch:FILE` in the Python bindings and in `search lbr6`.
+/// settings unless the name's preflop options ([`OPTION_KEYS`], [`split_settings`]) say
+/// otherwise: `pfsearch:FILE` in the Python bindings and in `search lbr6`.
 pub const PREFIX: &str = "pfsearch:";
 
 /// A `pfsearch:` name after its prefix, as the Python bindings read it:
@@ -639,9 +763,44 @@ pub fn split_name(rest: &str) -> Result<(&Path, Option<&Path>, Option<Load>, Rea
     Ok((Path::new(path), tables, load, read))
 }
 
+/// A `pfsearch:` name's preflop options ([`OPTION_KEYS`]), which come after its other
+/// options (`FILE?tables=DIR&read=RULES&map=1&pf-iters=1600&pf-floor=0.02`, or
+/// `FILE?pf-trigger=0.25`): the name without them, for [`split_name`] (or the bindings' own
+/// reading), and the settings they give, the default's for every option not given. A key
+/// given twice is an error.
+pub fn split_settings(rest: &str) -> Result<(&str, TablePreflopSettings), String> {
+    let at = [rest.find("?pf-"), rest.find("&pf-")]
+        .into_iter()
+        .flatten()
+        .min();
+    let mut settings = TablePreflopSettings::default();
+    let Some(at) = at else {
+        return Ok((rest, settings));
+    };
+    let mut seen: Vec<&str> = Vec::new();
+    for option in rest[at + 1..].split('&') {
+        let (key, value) = option
+            .split_once('=')
+            .ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
+        if !OPTION_KEYS.contains(&key) {
+            return Err(format!(
+                "{key}=: the preflop options ({}) come last, and nothing else after them",
+                OPTION_KEYS.join(", ")
+            ));
+        }
+        if seen.contains(&key) {
+            return Err(format!("{key}= is given twice"));
+        }
+        seen.push(key);
+        settings.set(key, value)?;
+    }
+    Ok((&rest[..at], settings))
+}
+
 /// `search lbr6`'s opponents for `pfsearch:` names ([`lbr6::cli::OpponentHook`]): the file
-/// with the preflop search on ([`TablePreflopSettings::default`]), the name's options as the
-/// bindings read them ([`split_name`]), the command's `--tables` and `--load` for those it
+/// with the preflop search on ([`TablePreflopSettings::default`], with the name's preflop
+/// options, [`split_settings`]), the name's other options as the bindings read them
+/// ([`split_name`]), the command's `--tables` and `--load` for those it
 /// doesn't give (as for `lbr6`'s own `blueprint:` names). The name for reports is the name
 /// as given. Its preflop leaf tables, `FILE.pfleaf`, must be there (`search leaf --start
 /// flop`). `None` for any other name; an error for a name it can't read, a file without a
@@ -654,6 +813,7 @@ pub fn lbr6_searcher(
 ) -> Option<Result<(String, Arc<TablePreflop>), String>> {
     let rest = spec.strip_prefix(PREFIX)?;
     Some((|| {
+        let (rest, settings) = split_settings(rest).map_err(|e| format!("{spec}: {e}"))?;
         let (path, own_tables, own_load, read) =
             split_name(rest).map_err(|e| format!("{spec}: {e}"))?;
         match TableBlueprint::spec_of(path) {
@@ -665,7 +825,7 @@ pub fn lbr6_searcher(
             path,
             own_tables.or(tables),
             read,
-            Some(TablePreflopSettings::default()),
+            Some(settings),
             own_load.unwrap_or(load),
         )
         .map_err(|e| format!("{spec}: {e}"))?;

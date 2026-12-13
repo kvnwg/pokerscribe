@@ -35,7 +35,8 @@ use search::solve::{solve_preflop, Inputs, LeafBlueprint, Settings};
 use search::street::{pot_seats, Kind};
 use search::table_leaf::TableLeaves;
 use search::table_preflop::{
-    lbr6_searcher, off_menu_by, split_name, PreflopCounts, TablePreflop, TablePreflopSettings,
+    lbr6_searcher, off_menu_by, preflop_leaf, split_name, split_settings, Play, PreflopCounts,
+    TablePreflop, TablePreflopSettings, OPTION_KEYS,
 };
 use search::PreflopSettings;
 
@@ -721,4 +722,123 @@ fn search_lbr6_takes_pfsearch_names_and_refuses_what_it_cant_play() {
         "{name}"
     );
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// The preflop search's options in a `pfsearch:` name (S1b's trade-offs p1, p3 and p5): with
+/// none the name and the settings are what they were, bit for bit; each sets its field; the
+/// rest of the name reads as before; a bad value, a key twice, or another option after them
+/// is refused; the label writes the ones that differ from the default.
+#[test]
+fn the_preflop_options_of_a_name_set_the_search_and_nothing_else() {
+    use search::solve::LeafChoice;
+    use std::path::PathBuf;
+    let d = TablePreflopSettings::default();
+    for name in [
+        "/m/B.bps",
+        "/m/B.bps?tables=/a/k10&read=never-all-in+near-all-in&map=1",
+    ] {
+        let (rest, s) = split_settings(name).unwrap();
+        assert_eq!(rest, name);
+        assert_eq!(s, d);
+        assert!(s.options().is_empty());
+    }
+    let (rest, s) = split_settings(
+        "/m/B.bps?read=never-all-in&map=1&pf-trigger=0.25&pf-iters=1_600&pf-target=0.0025\
+         &pf-leaf-choice=both&pf-play=final&pf-floor=0.02&pf-leaf=/x/B.bps.pfleaf80",
+    )
+    .unwrap();
+    assert_eq!(rest, "/m/B.bps?read=never-all-in&map=1");
+    assert_eq!(
+        split_name(rest).unwrap(),
+        split_name("/m/B.bps?read=never-all-in&map=1").unwrap()
+    );
+    assert_eq!(
+        s,
+        TablePreflopSettings {
+            trigger_bb: 0.25,
+            target: 0.0025,
+            iterations: 1600,
+            leaf_choice: LeafChoice::Both,
+            play: Play::Final,
+            parallel: true,
+            range_floor: Some(0.02),
+            leaf: Some(PathBuf::from("/x/B.bps.pfleaf80")),
+        }
+    );
+    assert_eq!(
+        s.options(),
+        [
+            "pf-trigger=0.25",
+            "pf-target=0.0025",
+            "pf-iters=1600",
+            "pf-leaf-choice=both",
+            "pf-play=final",
+            "pf-floor=0.02",
+            "pf-leaf=B.bps.pfleaf80"
+        ]
+    );
+    // The default's values written out are the default.
+    let (_, same) = split_settings(
+        "/m/B.bps?pf-trigger=1&pf-target=0.01&pf-iters=400&pf-leaf-choice=opponent&pf-play=average",
+    )
+    .unwrap();
+    assert_eq!(same, d);
+    assert_eq!(d.trigger_bb, 1.0);
+    assert_eq!((d.target, d.iterations), (0.01, 400));
+    // First after `?`.
+    let (rest, s) = split_settings("/m/B.bps?pf-iters=800").unwrap();
+    assert_eq!((rest, s.iterations), ("/m/B.bps", 800));
+    assert_eq!(OPTION_KEYS.len(), 7);
+    for (bad, why) in [
+        ("pf-trigger=-1", "0 or more"),
+        ("pf-trigger=x", "0 or more"),
+        ("pf-target=-0.1", "0 or more"),
+        ("pf-iters=0", "positive"),
+        ("pf-leaf-choice=me", "opponent or both"),
+        ("pf-play=last", "average or final"),
+        ("pf-floor=1", "strictly between"),
+        ("pf-floor=0", "strictly between"),
+        ("pf-leaf=", "a file"),
+        ("pf-iters=1&pf-iters=2", "twice"),
+        ("pf-iters=1&map=1", "come last"),
+        ("pf-bogus=1", "come last"),
+        ("pf-iters", "KEY=VALUE"),
+    ] {
+        let e = split_settings(&format!("/m/B.bps?map=1&{bad}")).unwrap_err();
+        assert!(e.contains(why), "{bad}: {e}");
+    }
+    // `search lbr6` reads them too, and opens the file the name gives.
+    let missing = match lbr6_searcher(
+        "pfsearch:/nonexistent/table.bps?map=1&pf-iters=0",
+        None,
+        blueprint::Load::Read,
+    ) {
+        Some(Err(e)) => e,
+        _ => panic!("refused"),
+    };
+    assert!(missing.contains("positive"), "{missing}");
+}
+
+/// `pf-leaf` names the preflop leaf tables: the search looks for that file, not `<file>.pfleaf`.
+#[test]
+fn the_preflop_leaf_tables_are_the_named_file() {
+    let strategy = std::path::Path::new("/nonexistent/table.bps");
+    let named = TablePreflopSettings {
+        leaf: Some("/nonexistent/other.pfleaf80".into()),
+        ..TablePreflopSettings::default()
+    };
+    let e = preflop_leaf(strategy, &named, blueprint::Load::Read)
+        .err()
+        .unwrap()
+        .to_string();
+    assert!(e.contains("/nonexistent/other.pfleaf80"), "{e}");
+    let e = preflop_leaf(
+        strategy,
+        &TablePreflopSettings::default(),
+        blueprint::Load::Read,
+    )
+    .err()
+    .unwrap()
+    .to_string();
+    assert!(e.contains("/nonexistent/table.bps.pfleaf"), "{e}");
 }

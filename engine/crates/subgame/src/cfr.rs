@@ -226,22 +226,42 @@ impl Store for f32 {
 /// What the solver keeps for one decision node, all laid out `[action][combo]`, so that the
 /// loops over the node's combos run over contiguous memory (and vectorize). `prediction`
 /// (the last iteration's instantaneous regrets) is empty unless the method is predictive.
+///
+/// `matched` is the node's current strategy as last worked out by regret matching (empty at
+/// a frozen node). A node's regrets and prediction change only in its own player's update,
+/// and the two players' updates take turns, so the strategy the other player's update
+/// matched at the node is still the current one when the node's own update comes: it is
+/// read back instead of matched again (`Solver::fresh`), the same numbers to the last bit
+/// for half the regret matching.
 #[derive(Clone, Debug, Default)]
 struct NodeData<F: Store> {
     regret: Vec<F>,
     strategy_sum: Vec<F>,
     prediction: Vec<F>,
+    matched: Vec<f64>,
+}
+
+/// The current strategy at a node, `[action][combo]`: regret matching on the regrets, plus
+/// the prediction for a predictive method (`prediction` empty otherwise). `totals` is work
+/// space, one per combo.
+fn current<F: Store>(
+    regret: &[F],
+    prediction: &[F],
+    k: usize,
+    out: &mut [f64],
+    totals: &mut [f64],
+) {
+    if prediction.is_empty() {
+        regret_match(regret, None, k, out, totals);
+    } else {
+        regret_match(regret, Some(prediction), k, out, totals);
+    }
 }
 
 impl<F: Store> NodeData<F> {
-    /// The current strategy at the node, `[action][combo]`: regret matching on the regrets,
-    /// plus the prediction for a predictive method. `totals` is work space, one per combo.
+    /// The current strategy at the node, `[action][combo]` (worked out afresh).
     fn current(&self, k: usize, out: &mut [f64], totals: &mut [f64]) {
-        if self.prediction.is_empty() {
-            regret_match(&self.regret, None, k, out, totals);
-        } else {
-            regret_match(&self.regret, Some(&self.prediction), k, out, totals);
-        }
+        current(&self.regret, &self.prediction, k, out, totals);
     }
 }
 
@@ -369,6 +389,9 @@ struct Update<'a> {
     floor: bool,
     /// Levels of work space a river branch needs.
     river_depth: usize,
+    /// For each player, whether the strategy matched at every one of its nodes
+    /// (`NodeData::matched`) is still its current one, to be read instead of matched again.
+    fresh: [bool; 2],
 }
 
 impl Update<'_> {
@@ -406,14 +429,28 @@ impl Update<'_> {
                     values,
                     totals,
                 } = level;
+                let NodeData {
+                    regret,
+                    strategy_sum,
+                    prediction,
+                    matched,
+                } = me;
                 // `sigma` and `action_values` are `[action][combo]`
                 let m = game.n(*player);
-                let sigma = &mut sigma[..m * k];
                 let frozen = game.frozen_at(id);
-                match frozen {
-                    Some(fixed) => to_action_major(fixed, k, sigma),
-                    None => me.current(k, sigma, totals),
-                }
+                let sigma: &[f64] = match frozen {
+                    Some(fixed) => {
+                        let sigma = &mut sigma[..m * k];
+                        to_action_major(fixed, k, sigma);
+                        sigma
+                    }
+                    None => {
+                        if !self.fresh[*player] {
+                            current(regret, prediction, k, matched, totals);
+                        }
+                        matched
+                    }
+                };
                 // where a child's subtree sits in `below`
                 let slice = |child: NodeId| {
                     let start = child - id - 1;
@@ -463,11 +500,6 @@ impl Update<'_> {
                     for (w, &o) in reach.iter_mut().zip(own_reach) {
                         *w = self.weight * o;
                     }
-                    let NodeData {
-                        regret,
-                        strategy_sum,
-                        prediction,
-                    } = me;
                     let predictive = !prediction.is_empty();
                     for a in 0..k {
                         let range = a * n..(a + 1) * n;
@@ -668,6 +700,15 @@ pub struct Solver<'a, F: Store = f64> {
     /// Walk the river cards of a turn spot on the current rayon pool.
     pub parallel: bool,
     method: Method,
+    /// For each player, whether the strategy matched at each of its nodes
+    /// (`NodeData::matched`) is its current one: true after the other player's update
+    /// (which matched it everywhere and changed none of these nodes), false after the
+    /// player's own (which changed them) and whenever the regrets are set some other way.
+    fresh: [bool; 2],
+    /// Read the strategy matched in the other player's update instead of matching it again
+    /// (`fresh`). On by default; off, every node is matched on every walk, as it always
+    /// was, which gives the same numbers to the last bit (the tests compare the two).
+    pub reuse: bool,
 }
 
 impl<'a> Solver<'a> {
@@ -689,7 +730,8 @@ impl<'a, F: Store> Solver<'a, F> {
             .tree
             .nodes
             .iter()
-            .map(|node| match node.player() {
+            .enumerate()
+            .map(|(id, node)| match node.player() {
                 Some(p) => {
                     let len = game.n(p) * node.actions().len();
                     NodeData {
@@ -697,6 +739,11 @@ impl<'a, F: Store> Solver<'a, F> {
                         strategy_sum: vec![F::default(); len],
                         prediction: if method.predictive {
                             vec![F::default(); len]
+                        } else {
+                            Vec::new()
+                        },
+                        matched: if game.frozen_at(id).is_none() {
+                            vec![0.0; len]
                         } else {
                             Vec::new()
                         },
@@ -717,6 +764,8 @@ impl<'a, F: Store> Solver<'a, F> {
             iterations: 0,
             parallel: false,
             method,
+            fresh: [false; 2],
+            reuse: true,
         }
     }
 
@@ -742,14 +791,25 @@ impl<'a, F: Store> Solver<'a, F> {
                 keep_negative,
                 floor: self.method.floor,
                 river_depth: self.depth, // a river branch is never deeper than the whole tree
+                fresh: [false; 2],       // set by `run`
             };
             self.run(&update);
         }
     }
 
     /// One player's update: a walk of the whole tree (on a turn spot with `parallel`, the
-    /// turn's nodes, every river card at once, then the turn's nodes again).
+    /// turn's nodes, every river card at once, then the turn's nodes again). Every node is
+    /// walked, so afterwards the other player's matched strategies are all current, and the
+    /// player's own, now updated, are not.
     fn run(&mut self, update: &Update) {
+        let fresh = if self.reuse { self.fresh } else { [false; 2] };
+        let update = &Update { fresh, ..*update };
+        self.walk_all(update);
+        self.fresh[1 - update.player] = true;
+        self.fresh[update.player] = false;
+    }
+
+    fn walk_all(&mut self, update: &Update) {
         let game = self.game;
         let player = update.player;
         let opp_reach = &game.weights[1 - player];
@@ -847,6 +907,8 @@ impl<'a, F: Store> Solver<'a, F> {
             }
         };
         play_sigma(&mut self.data, None);
+        // The regrets are set here, not by an update: nothing matched before is current.
+        self.fresh = [false; 2];
         // σ's instantaneous regrets, both players against σ: an update that keeps nothing
         // of the old regrets leaves them in the regrets, and adds the weight of `T`
         // iterations to the strategy sums. OOP's are put aside, and σ played again, while
@@ -863,6 +925,7 @@ impl<'a, F: Store> Solver<'a, F> {
             keep_negative: 0.0,
             floor: false,
             river_depth: depth,
+            fresh: [false; 2], // set by `run`
         };
         self.run(&probe(0));
         let oop: Vec<(Vec<F>, Vec<F>)> = self
@@ -875,6 +938,7 @@ impl<'a, F: Store> Solver<'a, F> {
             })
             .collect();
         play_sigma(&mut self.data, Some(0));
+        self.fresh = [false; 2];
         self.run(&probe(1));
         for (id, (regret, prediction)) in oop.into_iter().enumerate() {
             if nodes[id].player() == Some(0) {
@@ -920,6 +984,7 @@ impl<'a, F: Store> Solver<'a, F> {
                 d.prediction.iter_mut().for_each(|m| *m = F::default());
             }
         }
+        self.fresh = [false; 2];
         self.iterations = if warm.count { t } else { 0 };
     }
 
@@ -1477,5 +1542,346 @@ mod tests {
         assert!(cold > 0);
         let hot = solve_warm(&game, &config(0.002), Play::Average, Some(&warm));
         assert!(hot.converged);
+    }
+
+    /// `street`'s wide spot with two nodes frozen at a fixed mixed strategy, as the search
+    /// freezes the actions already played: OOP's first decision and IP's first one below it.
+    fn frozen_wide(street: &str) -> Game {
+        let mut game = Game::new(wide_spot(street)).unwrap();
+        let ip = (1..game.tree.nodes.len())
+            .find(|&id| game.tree.nodes[id].player() == Some(1))
+            .unwrap();
+        for (seed, id) in [(7, 0), (8, ip)] {
+            let node = &game.tree.nodes[id];
+            let (n, k) = (game.n(node.player().unwrap()), node.actions().len());
+            let raw = crate::game::tests::fake_reach(n * k, seed);
+            let mut probs = vec![0.0; n * k];
+            for (row, r) in probs.chunks_exact_mut(k).zip(raw.chunks_exact(k)) {
+                let total: f64 = r.iter().map(|x| x + 0.1).sum();
+                for (y, x) in row.iter_mut().zip(r) {
+                    *y = (x + 0.1) / total;
+                }
+            }
+            game.freeze(id, probs);
+        }
+        game
+    }
+
+    /// Everything a solver holds and hands back after 30 iterations, as bits: an
+    /// exploitability check after every 5th (as a solve checks along the way), then every
+    /// regret, strategy sum and prediction, the current and average strategies, the regrets
+    /// handed out for a warm start, the values and the last root values. `before` runs
+    /// before each iteration.
+    fn state_bits<F: Store>(
+        game: &Game,
+        method: Method,
+        parallel: bool,
+        warm: Option<&WarmStart>,
+        mut before: impl FnMut(&mut Solver<'_, F>, u32),
+    ) -> Vec<u64> {
+        let mut s = Solver::<F>::stored(game, method);
+        s.parallel = parallel;
+        if let Some(w) = warm {
+            s.warm_start(w);
+        }
+        let mut bits = Vec::new();
+        for i in 0..30 {
+            before(&mut s, i);
+            s.iterate();
+            if i % 5 == 4 {
+                bits.push(s.exploitability().to_bits());
+            }
+        }
+        for d in &s.data {
+            for v in [&d.regret, &d.strategy_sum, &d.prediction] {
+                bits.extend(v.iter().map(|x| x.get().to_bits()));
+            }
+        }
+        for strategy in [s.current(), s.average()] {
+            bits.extend(strategy.probs.iter().flatten().map(|x| x.to_bits()));
+        }
+        bits.extend(s.regrets().iter().flatten().map(|x| x.to_bits()));
+        bits.extend(s.values().iter().map(|x| x.to_bits()));
+        bits.extend(s.root_values.iter().flatten().map(|x| x.to_bits()));
+        bits.push(s.iterations as u64);
+        bits
+    }
+
+    /// FNV-1a over the bits.
+    fn fnv(bits: &[u64]) -> u64 {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for b in bits.iter().flat_map(|x| x.to_le_bytes()) {
+            h ^= b as u64;
+            h = h.wrapping_mul(0x100_0000_01b3);
+        }
+        h
+    }
+
+    /// Calls `f` with each solve the tests below compare (a name, the game, the method,
+    /// f32 storage or not, the turn's river cards walked in parallel or not, the warm start):
+    /// the river and turn wide spots, plain and with frozen nodes; each update rule; f64 and
+    /// f32 storage; and a warm start of each kind.
+    fn each_solve(mut f: impl FnMut(&str, &Game, Method, bool, bool, Option<&WarmStart>)) {
+        for street in ["river", "turn"] {
+            for frozen in [false, true] {
+                let game = if frozen {
+                    frozen_wide(street)
+                } else {
+                    Game::new(wide_spot(street)).unwrap()
+                };
+                let some = solve(&game, &config(0.05));
+                let mut first = Solver::new(&game);
+                for _ in 0..6 {
+                    first.iterate();
+                }
+                let mapped = WarmStart::mapped(&game, &some.strategy, &game, 12);
+                let brown = WarmStart {
+                    regrets: WarmRegrets::Values,
+                    average: true,
+                    count: true,
+                    ..mapped.clone()
+                };
+                let regrets = first.regrets();
+                let transfer =
+                    WarmStart::transferred(&game, &some.strategy, &regrets, &game, 12, 0.5);
+                let parallels: &[bool] = if street == "turn" {
+                    &[false, true]
+                } else {
+                    &[false]
+                };
+                for &parallel in parallels {
+                    let cases: [(&str, Method, bool, Option<&WarmStart>); 6] = [
+                        ("dcfr f64", Method::DCFR, false, None),
+                        ("pdcfr+ f32", Method::PDCFR_PLUS, true, None),
+                        ("dcfr+ f64", Method::DCFR_PLUS, false, None),
+                        ("pcfr+ f64 mapped", Method::PCFR_PLUS, false, Some(&mapped)),
+                        ("dcfr f64 brown", Method::DCFR, false, Some(&brown)),
+                        (
+                            "dcfr+ f32 transfer",
+                            Method::DCFR_PLUS,
+                            true,
+                            Some(&transfer),
+                        ),
+                    ];
+                    for (what, method, f32, warm) in cases {
+                        let name = format!("{street} frozen={frozen} parallel={parallel} {what}");
+                        f(&name, &game, method, f32, parallel, warm);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The solves `each_solve` names, fingerprinted (`state_bits`, `fnv`) with the solver as
+    /// it was before it kept the matched strategy between the players' updates
+    /// (`Solver::reuse`): the same to the last bit now. Checked on x86-64 Linux, where the
+    /// fingerprints were taken (and CI runs): `powf`, in the discounts and the weights, comes
+    /// from the platform's maths library.
+    #[test]
+    #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+    fn the_solver_gives_the_numbers_it_gave_before_it_kept_the_matched_strategy() {
+        let before: [(&str, u64); 36] = [
+            (
+                "river frozen=false parallel=false dcfr f64",
+                0xeabfb627935b6d96,
+            ),
+            (
+                "river frozen=false parallel=false pdcfr+ f32",
+                0x2313e39b30056ae6,
+            ),
+            (
+                "river frozen=false parallel=false dcfr+ f64",
+                0xcd25309bc9057df8,
+            ),
+            (
+                "river frozen=false parallel=false pcfr+ f64 mapped",
+                0x3811a4c1477941ca,
+            ),
+            (
+                "river frozen=false parallel=false dcfr f64 brown",
+                0xdf5d67dbc149df9d,
+            ),
+            (
+                "river frozen=false parallel=false dcfr+ f32 transfer",
+                0xbffbfc33c50fcac9,
+            ),
+            (
+                "river frozen=true parallel=false dcfr f64",
+                0x38ab773357eae5c0,
+            ),
+            (
+                "river frozen=true parallel=false pdcfr+ f32",
+                0xe202a1e31608207d,
+            ),
+            (
+                "river frozen=true parallel=false dcfr+ f64",
+                0x4f788fb2beb7112a,
+            ),
+            (
+                "river frozen=true parallel=false pcfr+ f64 mapped",
+                0x54d617c2d99f18e4,
+            ),
+            (
+                "river frozen=true parallel=false dcfr f64 brown",
+                0x8417791b9cf9831a,
+            ),
+            (
+                "river frozen=true parallel=false dcfr+ f32 transfer",
+                0xf96efb7c77f50da0,
+            ),
+            (
+                "turn frozen=false parallel=false dcfr f64",
+                0xbba1f754204c314e,
+            ),
+            (
+                "turn frozen=false parallel=false pdcfr+ f32",
+                0x33a3f291b41bdd35,
+            ),
+            (
+                "turn frozen=false parallel=false dcfr+ f64",
+                0xc3ffb5a52c7edc2c,
+            ),
+            (
+                "turn frozen=false parallel=false pcfr+ f64 mapped",
+                0xba19749b4c528086,
+            ),
+            (
+                "turn frozen=false parallel=false dcfr f64 brown",
+                0xa387ac5a3ff4440c,
+            ),
+            (
+                "turn frozen=false parallel=false dcfr+ f32 transfer",
+                0xf1c1fc63d4888a3b,
+            ),
+            (
+                "turn frozen=false parallel=true dcfr f64",
+                0xbba1f754204c314e,
+            ),
+            (
+                "turn frozen=false parallel=true pdcfr+ f32",
+                0x33a3f291b41bdd35,
+            ),
+            (
+                "turn frozen=false parallel=true dcfr+ f64",
+                0xc3ffb5a52c7edc2c,
+            ),
+            (
+                "turn frozen=false parallel=true pcfr+ f64 mapped",
+                0xba19749b4c528086,
+            ),
+            (
+                "turn frozen=false parallel=true dcfr f64 brown",
+                0xa387ac5a3ff4440c,
+            ),
+            (
+                "turn frozen=false parallel=true dcfr+ f32 transfer",
+                0xf1c1fc63d4888a3b,
+            ),
+            (
+                "turn frozen=true parallel=false dcfr f64",
+                0xe67928a6a008cf97,
+            ),
+            (
+                "turn frozen=true parallel=false pdcfr+ f32",
+                0xf21214f78cf9916e,
+            ),
+            (
+                "turn frozen=true parallel=false dcfr+ f64",
+                0x1937191d47868be9,
+            ),
+            (
+                "turn frozen=true parallel=false pcfr+ f64 mapped",
+                0xe5d3aa1c94c7e88a,
+            ),
+            (
+                "turn frozen=true parallel=false dcfr f64 brown",
+                0xb52a38ffcf934742,
+            ),
+            (
+                "turn frozen=true parallel=false dcfr+ f32 transfer",
+                0xde74ccf11a16c8ff,
+            ),
+            (
+                "turn frozen=true parallel=true dcfr f64",
+                0xe67928a6a008cf97,
+            ),
+            (
+                "turn frozen=true parallel=true pdcfr+ f32",
+                0xf21214f78cf9916e,
+            ),
+            (
+                "turn frozen=true parallel=true dcfr+ f64",
+                0x1937191d47868be9,
+            ),
+            (
+                "turn frozen=true parallel=true pcfr+ f64 mapped",
+                0xe5d3aa1c94c7e88a,
+            ),
+            (
+                "turn frozen=true parallel=true dcfr f64 brown",
+                0xb52a38ffcf934742,
+            ),
+            (
+                "turn frozen=true parallel=true dcfr+ f32 transfer",
+                0xde74ccf11a16c8ff,
+            ),
+        ];
+        let mut i = 0;
+        each_solve(|name, game, method, f32, parallel, warm| {
+            let bits = if f32 {
+                state_bits::<f32>(game, method, parallel, warm, |_, _| {})
+            } else {
+                state_bits::<f64>(game, method, parallel, warm, |_, _| {})
+            };
+            assert_eq!((name, fnv(&bits)), before[i]);
+            i += 1;
+        });
+        assert_eq!(i, before.len());
+    }
+
+    /// Reading back the strategy matched in the other player's update (`Solver::reuse`, on
+    /// by default) gives what matching it again gives, to the last bit, in every solve
+    /// `each_solve` names; so does turning it off and on between iterations. And it is
+    /// read: a matched strategy spoiled between iterations changes the next one only with
+    /// it on.
+    #[test]
+    fn reading_back_the_matched_strategy_changes_no_bit() {
+        fn compare<F: Store>(
+            name: &str,
+            game: &Game,
+            method: Method,
+            parallel: bool,
+            warm: Option<&WarmStart>,
+        ) {
+            let on = state_bits::<F>(game, method, parallel, warm, |_, _| {});
+            let off = state_bits::<F>(game, method, parallel, warm, |s, _| s.reuse = false);
+            let mixed = state_bits::<F>(game, method, parallel, warm, |s, i| s.reuse = i % 3 != 1);
+            assert!(on == off, "{name}: on and off differ");
+            assert!(on == mixed, "{name}: on and on-and-off differ");
+        }
+        each_solve(|name, game, method, f32, parallel, warm| {
+            if f32 {
+                compare::<f32>(name, game, method, parallel, warm);
+            } else {
+                compare::<f64>(name, game, method, parallel, warm);
+            }
+        });
+
+        let game = Game::new(wide_spot("river")).unwrap();
+        let after_two = |reuse: bool, spoil: bool| {
+            let mut s = Solver::new(&game);
+            s.reuse = reuse;
+            s.iterate();
+            // after IP's update, OOP's matched strategies are current, IP's are not
+            assert_eq!(s.fresh, [true, false]);
+            if spoil {
+                s.data[0].matched.fill(0.5);
+            }
+            s.iterate();
+            s.regrets()
+        };
+        assert_eq!(after_two(false, true), after_two(false, false));
+        assert_eq!(after_two(true, false), after_two(false, false));
+        assert_ne!(after_two(true, true), after_two(false, false));
     }
 }

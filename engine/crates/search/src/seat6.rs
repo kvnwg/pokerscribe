@@ -33,6 +33,21 @@
 //!   [`TablePreflopSettings::default`], as `pfsearch:` plays it; S1b's S_pf). Its preflop
 //!   leaf tables, `FILE.pfleaf` (`search leaf --start flop`), must be there.
 //!
+//! With `preflop=two`, the preflop search's own options
+//! ([`crate::table_preflop::OPTION_KEYS`], [`TablePreflopSettings::set`]), each the default's
+//! when not given:
+//!
+//! - `pf-trigger=BB`: how far from every size on the menu another seat's action must be to
+//!   start the search (default 1 big blind);
+//! - `pf-target=SHARE` and `pf-iters=N`: each solve's exploitability target and iteration cap
+//!   (default the heads-up search's, 0.01 and 400);
+//! - `pf-leaf-choice=opponent|both`: who picks a continuation strategy at the flop's starts
+//!   (default the opponent; `both` needs 16-lane preflop leaf tables);
+//! - `pf-play=average|final`: the strategy a solve plays (default its average);
+//! - `pf-floor=SHARE`: a floor on the other seat's range at the root ([`crate::floor`]; default
+//!   none);
+//! - `pf-leaf=FILE`: the preflop leaf tables (default `FILE.pfleaf`).
+//!
 //! With `multi=average` or `multi=final`, the multiway search's own options:
 //!
 //! - `miters=F/T/R`: the iterations of a flop, a turn and a river solve (default
@@ -42,6 +57,11 @@
 //! - `mturn=end|river`: where a turn with three or four players ends (`end`, the plan's;
 //!   `river`: at the river's card, trade-off T5);
 //! - `mthreads=N`: threads a solve (default 1; the same answer on any number).
+//! - `mcache=N`: the multiway rounds the agent's cache keeps (default 1,024, at least 8;
+//!   `Search6::with_multi_cache`). A round's solve is kept for its re-solves, about 7 MB at
+//!   k10, so the default can reach about 7 GB a process over a long run; a smaller cache
+//!   solves a dropped round again, the same play bit for bit, and only takes longer. Like
+//!   `map` and `mthreads` it is not in the label.
 //!
 //! Every other setting is [`SixSettings::gate`]'s. The limit's clock guard isn't offered: a
 //! match must repeat. The latency harness ([`latency_seat`], `search table-latency run`)
@@ -59,7 +79,7 @@ use serde_json::json;
 
 use crate::leaf::LeafValues;
 use crate::play::strategy_agent;
-use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings};
+use crate::six::{MultiPlay, MultiSix, Multiway, Search6, SixSettings, MIN_MULTI_CACHE};
 use crate::solve::LeafChoice;
 use crate::table_preflop::TablePreflopSettings;
 
@@ -78,6 +98,8 @@ pub struct Named {
     pub settings: SixSettings,
     /// The table's preflop search (`preflop=two`); `None`: Mark 3 before the flop.
     pub preflop: Option<TablePreflopSettings>,
+    /// The multiway rounds the cache keeps (`mcache=N`); `None`: the default.
+    pub multi_cache: Option<usize>,
 }
 
 impl Named {
@@ -98,10 +120,13 @@ impl Named {
             load: None,
             settings: SixSettings::gate(),
             preflop: None,
+            multi_cache: None,
         };
         let mut seen: Vec<&str> = Vec::new();
         // The multiway search's own options, read once `multi=` is known.
         let mut multi: Vec<(&str, &str)> = Vec::new();
+        // The preflop search's own options, read once `preflop=` is known.
+        let mut pf: Vec<(&str, &str)> = Vec::new();
         for option in options.into_iter().flat_map(|o| o.split('&')) {
             let (key, value) = option
                 .split_once('=')
@@ -169,15 +194,25 @@ impl Named {
                         _ => return Err(format!("preflop={value}: off or two")),
                     }
                 }
-                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" => multi.push((key, value)),
+                "miters" | "mwork" | "mmin" | "mturn" | "mthreads" | "mcache" => {
+                    multi.push((key, value))
+                }
+                k if crate::table_preflop::OPTION_KEYS.contains(&k) => pf.push((key, value)),
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, read, map, iters, work, min, \
-                         leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn \
-                         and mthreads"
+                         leaf-choice, leaf-values, multi, preflop, miters, mwork, mmin, mturn, \
+                         mthreads, mcache and the preflop search's {}",
+                        crate::table_preflop::OPTION_KEYS.join(", ")
                     ))
                 }
             }
+        }
+        for (key, value) in pf {
+            let Some(p) = &mut named.preflop else {
+                return Err(format!("{key}= needs preflop=two"));
+            };
+            p.set(key, value)?;
         }
         for (key, value) in multi {
             let Multiway::Search(m) = &mut named.settings.multiway else {
@@ -204,6 +239,15 @@ impl Named {
                         _ => return Err(format!("mturn={value}: end or river")),
                     }
                 }
+                "mcache" => {
+                    named.multi_cache = Some(
+                        number(value)
+                            .filter(|&n| n >= MIN_MULTI_CACHE)
+                            .ok_or_else(|| {
+                                format!("mcache={value}: a number, {MIN_MULTI_CACHE} or more")
+                            })?,
+                    )
+                }
                 _ => {
                     m.threads = number(value)
                         .filter(|&t| t > 0)
@@ -226,17 +270,22 @@ impl Named {
             self.settings.clone(),
             load,
         );
-        match &self.preflop {
+        let agent = match &self.preflop {
             None => agent,
             Some(s) => agent.and_then(|a| a.open_preflop(&self.strategy, s.clone(), load)),
         }
-        .map_err(|e| format!("{}: {e}", self.strategy.display()))
+        .map_err(|e| format!("{}: {e}", self.strategy.display()))?;
+        match self.multi_cache {
+            None => Ok(agent),
+            Some(n) => agent.with_multi_cache(n),
+        }
     }
 
     /// The name for reports: `search6:` and the file's name, then the options that change
     /// the play (`read`, `iters`, `work`, `min`, `leaf-choice`, `leaf-values`, `multi`,
-    /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`) when they aren't the defaults, in that
-    /// order; no directories.
+    /// `miters`, `mwork`, `mmin`, `mturn`, `preflop`, then the preflop search's own,
+    /// [`TablePreflopSettings::options`]) when they aren't the defaults, in that order; no
+    /// directories.
     pub fn label(&self) -> String {
         let file = self.strategy.file_name().map_or_else(
             || self.strategy.display().to_string(),
@@ -295,8 +344,9 @@ impl Named {
                 options.push("mturn=river".into());
             }
         }
-        if self.preflop.is_some() {
+        if let Some(p) = &self.preflop {
             options.push("preflop=two".into());
+            options.extend(p.options());
         }
         if options.is_empty() {
             format!("{PREFIX}{file}")

@@ -1,0 +1,24 @@
+S_pf's trade-offs p1, p3, p5 on pfsearch:lab_t.bps (PREREG.md), read once
+  E, LBR6-wide-T against C: +193.15 ± 3.13 bb/100 over 48,000 deals
+  P1t  E: c +0.16 ± 1.24 (bound +3.26, no difference seen); tables pooled c -0.53 ± 0.09 (bound -0.30); worst table bound +0.36; under the line at the tables: yes; costs at none; better at ['nits', 'lags', 'maniacs', 'pooled']
+        mixed -0.34 ± 0.28, stations -0.17 ± 0.13, nits -0.80 ± 0.24, tags -0.39 ± 0.24, lags -1.02 ± 0.29, maniacs -0.92 ± 0.30, fish247 -0.06 ± 0.16
+  P1s  E: c +1.68 ± 1.17 (bound +4.61, no difference seen); tables pooled c -0.26 ± 0.07 (bound -0.08); worst table bound +0.56; under the line at the tables: yes; costs at none; better at ['tags', 'pooled']
+        mixed -0.28 ± 0.20, stations +0.10 ± 0.09, nits -0.23 ± 0.16, tags -0.56 ± 0.18, lags -0.56 ± 0.25, maniacs -0.22 ± 0.31, fish247 -0.09 ± 0.05
+  P1l  E: c -25.85 ± 2.64 (bound -19.24, better); tables pooled c +0.76 ± 0.14 (bound +1.13); worst table bound +2.58; under the line at the tables: no; costs at ['mixed', 'tags', 'lags', 'pooled']; better at ['E']
+        mixed +1.54 ± 0.42, stations -0.18 ± 0.22, nits +0.67 ± 0.34, tags +1.00 ± 0.39, lags +1.36 ± 0.49, maniacs +1.11 ± 0.50, fish247 -0.14 ± 0.21
+  P1p  E: c -3.33 ± 1.31 (bound -0.05, better); tables pooled c -0.19 ± 0.08 (bound +0.01); worst table bound +0.50; under the line at the tables: yes; costs at none; better at ['tags', 'E']
+        mixed -0.02 ± 0.21, stations +0.18 ± 0.10, nits -0.07 ± 0.19, tags -0.60 ± 0.19, lags -0.34 ± 0.29, maniacs -0.36 ± 0.32, fish247 -0.09 ± 0.05
+  P3   E: c -22.99 ± 2.70 (bound -16.24, better); tables pooled c +0.12 ± 0.14 (bound +0.48); worst table bound +2.08; under the line at the tables: no; costs at none; better at ['E']
+        mixed +0.19 ± 0.41, stations -0.11 ± 0.23, nits -0.17 ± 0.36, tags -0.00 ± 0.40, lags +0.52 ± 0.46, maniacs +0.81 ± 0.51, fish247 -0.41 ± 0.19
+  P5   E: c -2.77 ± 0.89 (bound -0.55, better); tables pooled c +0.09 ± 0.04 (bound +0.20); worst table bound +0.99; under the line at the tables: yes; costs at ['maniacs']; better at ['E']
+        mixed +0.02 ± 0.10, stations +0.02 ± 0.08, nits -0.18 ± 0.12, tags +0.13 ± 0.11, lags +0.16 ± 0.13, maniacs +0.52 ± 0.19, fish247 -0.01 ± 0.02
+  P3r  E: c -20.89 ± 2.55 (bound -14.52, better); tables pooled c +0.14 ± 0.15 (bound +0.52); worst table bound +2.11; under the line at the tables: no; costs at none; better at ['E']
+        mixed +0.41 ± 0.43, stations -0.21 ± 0.24, nits -0.29 ± 0.40, tags +0.33 ± 0.39, lags +0.89 ± 0.49, maniacs +0.26 ± 0.52, fish247 -0.39 ± 0.19
+  p1: under the line at the tables no; measured costs {'P1l': {'mixed': {'c': 1.5385825187017466, 'se': 0.416664049392135, 'z': 3.6926212399326546, 'bound': 2.580242642182084, 'reads': 'costs'}, 'tags': {'c': 0.9969176855092312, 'se': 0.3944234996235647, 'z': 2.5275311599351538, 'bound': 1.982976434568143, 'reads': 'costs'}, 'lags': {'c': 1.3574199611607374, 'se': 0.48971948132236204, 'z': 2.7718316565544265, 'bound': 2.5817186644666426, 'reads': 'costs'}, 'pooled': {'c': 0.7641453283415488, 'se': 0.14460780383636163, 'z': 5.284260655851303, 'bound': 1.1256648379324528, 'reads': 'costs'}}}
+  p3: under the line at the tables no; measured costs none
+  p5: under the line at the tables yes; measured costs {'P5': {'maniacs': {'c': 0.5188786522762701, 'se': 0.18812037858835912, 'z': 2.758226706590193, 'bound': 0.9891795987471679, 'reads': 'costs'}}}
+
+Beside, not registered (beside_p3r.py):
+  LBR6-wide-T against C minus against P3r: -20.89 ± 2.55 bb/100
+  LBR6-wide-T against P1l minus against P3r: +4.96 ± 2.24 bb/100
+  LBR6-wide-T against P3 minus against P3r: +2.10 ± 2.48 bb/100
