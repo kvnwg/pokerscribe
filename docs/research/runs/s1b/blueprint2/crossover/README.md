@@ -182,8 +182,8 @@ As of 20:15 on 13 Dec:
   about 17:00 on 14 Dec.
 - They couldn't have been rebuilt in another container. On 13 Dec at 00:10 this container
   trained C_b's spec (seed 1,302,882, four threads) to 16M: checkpoint sha256 `232a6ea1...`,
-  against C_b's `18835907...`. Four-thread training is not bit for bit reproducible (the one-thread
-  check in PREREG holds only for R), so a retrained C_b would be a different training from
-  the one read at 64M to 1,024M. The scratch files were deleted.
+  against C_b's `18835907...`. Four-thread training is not bit for bit reproducible (the
+  one-thread check in PREREG holds only for R), so a retrained C_b would be a different
+  training from the one read at 64M to 1,024M. The scratch files were deleted.
 
 The 1,024M reading above stands as written whatever 2,048M shows.
