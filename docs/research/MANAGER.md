@@ -30,7 +30,34 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
 - When a phase ends, the manager updates this file and Kevin can start a fresh manager session
   from it.
 
-## Latest (10 Dec 2026)
+## Latest (13 Dec 2026)
+
+- **r0_search judged run done and read once** (S1b.0 (b) on R0-P; `experiments.md`, 13 Dec
+  entry; `runs/s1b/r0_search/judged_results/`): G = S - R+ +8.72 +/- 1.23, H = S - B0 -5.91 +/-
+  1.55, **falls short** of +1.5; f 0.65 [0.43, 1.01]; S_pf adds nothing (-0.75 +/- 0.56);
+  stations is the big loss (H -51.3, mostly R+'s own -57.6). Complete: 3,851 of 3,851 shards,
+  30,000 hands at every table. Nothing promoted.
+- **Caps and costs**: Kevin's cap $26 (10 Dec). Build $9.85 against $8.40 (over by $1.45: the
+  stopped machine's disk billed 17 h; GCE's time limit does not stop disk charges). Recovery
+  $0.05 against $0.50 (Kevin's OK, 12 Dec; two helper VMs read the build's last four files and
+  its preflop `.err` off the stopped disk; then the VM, disk and the SSH key in project metadata
+  removed). Play $11.18 against $15.80 ($26 minus $9.90, rounded down). Judged run about $21.08.
+- **Spend so far about $44.67** of the $2,000 (about $23.59 before the judged run, pilot
+  included). List-price estimates; billing lags.
+- **#246 merged** (12 Dec): uploads each file once, small results first; the build run had
+  uploaded the 117.8 GB leaf twice and missed its deadline.
+- **Kept tables** (119.1 GB) are in the bucket until 12 Jan 2027, then deleted unless (b) on R0-P
+  is approved (Kevin's call). The bucket holds about 255 GB, about $5.10 a month.
+- **Kevin's decisions 10 to 12 Dec**: the judged run at 30,000 hands, cap $26, route B; the
+  build run's Spot price kept at $1.4459; the recovery plan and its $0.50 cap.
+- **In flight**: design B (#241 game design, #242 interfaces for ten parallel parts, #245 its
+  review; merge after #242's fixes, then start the ten part-workers); the crossover ladder
+  (#240, runs at $0, synthesis awaited before any paid cap goes to Kevin); L3 (#239 design
+  review, #244 opponent adaptation on S_pf, free check). The lab key went to the L3 worker by
+  send_message only, with Kevin's OK (never in the repo).
+- **Mac**: Kevin's Mac has not reconnected to this session since the worker restart.
+
+## Earlier (10 Dec 2026)
 
 - **Budget**: Kevin raised the project budget from $100 to $2,000 (10 Dec); each paid run's cap
   still goes to him, with the four safeguards. Spend so far about $23.59 (the r0_search pilot
