@@ -9262,6 +9262,60 @@ are not a result and are not quoted.
 
 The judged run launches from Kevin's Mac once its PR is on main. Nothing promoted or tuned.
 
+## S1b.0: (b) on R0-P, the judged run, read once: G +8.7, H -5.9, falls short (11 to 13 Dec 2026)
+
+The judged run of `runs/s1b/r0_search/PLAN.md` at Amendment 2's size, launched from Kevin's Mac
+with `LAUNCH_JUDGED.md`, route B, Kevin's cap $26: the build run (c4a-highcpu-64 Spot, launch
+`2396d01c`, cap $8.40) on 11 to 12 Dec, then the play run (c4a-highmem-64 Spot, launch
+`e8f7e623` with #246, cap $15.80) on 12 to 13 Dec. Mark 3's sha256 matched in both runs. Folder:
+`runs/s1b/r0_search/judged_results/` (report, notes, sha256s, the build's records, the play run's
+15,410 files packed, `read.json`). Read once by the frozen reader (sha256 as in PLAN.md) on main
+`e8f7e623`, by the manager on 13 Dec. Nothing promoted or tuned.
+
+- **Completeness**: 3,851 of 3,851 shards, none failed or retried, no preemption or restart; b,
+  t and p at 30,000 hands at each of the seven training tables (35,000 decks, 210,000 hands a
+  row pooled); short of plan at no row; no deck left out; 0 hands over and 0 unreplayable;
+  `sha256sum -c` passes on the download. The largest t or p max_major_faults is 16 (stop at
+  5,000); peak private 4.13 GB a shard.
+- **Figures** (bb/100, pooled over the seven tables, SE from the decks):
+
+  | Figure | bb/100 |
+  | --- | ---: |
+  | G = S - R+ | **+8.72 +/- 1.23** |
+  | P = S_pf - R+ | +7.97 +/- 1.24 |
+  | R+ - B0 | -14.63 +/- 1.13 |
+  | H = S - B0 | **-5.91 +/- 1.55** |
+  | H_pf = S_pf - B0 | -6.66 +/- 1.55 |
+  | S_pf - S | -0.75 +/- 0.56 |
+
+- **Reading: falls short.** H is 7.4 bb/100 below +1.5, far outside the can't-tell window
+  (PLAN.md's three outcomes). The check, R+ - B0 against R0-P's -18.3 +/- 2.5, has z 1.34, not flagged.
+- **Transfer**: f = G / 13.44 = **0.65**, Fieller 95% [0.43, 1.01]; f_pf = 0.60 [0.38, 0.97].
+  About two thirds of the lab's search gain carries over to Mark 3; the whole gain (f = 1) sits
+  at the interval's edge.
+- **Per table** (H = S - B0, then G = S - R+): fish247 -8.85 +/- 3.02 (G +7.51); lags +0.94 +/-
+  3.13 (+9.01); maniacs -8.36 +/- 4.80 (+17.20); mixed -8.88 +/- 3.91 (+1.95); nits +18.80 +/-
+  2.00 (+9.54); stations **-51.25 +/- 7.13** (+6.36); tags +16.22 +/- 2.32 (+9.49). S beats R+ at
+  every table (no table where S loses by 3 SE). The deficit against B0 is mostly the blueprint's:
+  R+ - B0 is -57.6 at stations, which search narrows but cannot close.
+- **Preflop search** (S_pf over S): -0.75 +/- 0.56, no gain at full scale.
+- **Problems the reader counts**: preflop all-ins 100bb deep with weak or medium hands (AKo most
+  often, 45 at fish247 in G), and one AA folded before the flop (lags). They come from
+  Mark 3's preflop play, which S does not search.
+- **Decision speed** (the speed run, 903 decisions, one thread, guard 59 s, deadline 60 s,
+  reported, not a gate): median 281 ms, p95 13.0 s, p99 32.5 s, worst 40.9 s; 0 fallbacks, 0
+  deadline violations; multiway pots median 1.37 s, p95 1.78 s.
+- **Cost**: about **$21.08** of the $26 cap: build $9.85 (over its $8.40 cap by $1.45, all from
+  the 320 GB disk billed while the stopped machine waited 17 h; GCE's time limit stops the
+  machine, not the disk), recovery $0.05 (two helper VMs read the four files the build run had
+  not uploaded off its disk, cap $0.50, Kevin's OK), play $11.18 (cap $15.80, about 4.75 h).
+  Billing lags; these are list-price estimates.
+- **Incident**: the build run uploaded the 117.8 GB leaf table twice and ran out of time before
+  its last four small files (fixed by #246: each file once, small results first). The play run on
+  #246 had no failed upload.
+- **Kept tables** (119.1 GB) stay in the bucket until 12 Jan 2027 (30 days after this report),
+  then are deleted unless (b) on R0-P is approved by then (Kevin, 10 Dec).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
