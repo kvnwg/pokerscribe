@@ -25,3 +25,6 @@
 {"run":"Vre_b","train":"to 1024000000 done","at":"2026-12-12T00:31:46Z"}
 {"run":"Vre_b","start":2048000000,"at":"2026-12-12T01:26:15Z","host":"vm"}
 {"run":"Vre_b","start":2048000000,"at":"2026-12-12T01:58:39Z","host":"vm"}
+{"change":0.035635882213441196,"command":"train","dense":{"groups":21894456,"info_sets":243325620,"slots":522059673,"sum_slots":522059673},"dir":"/root/xo/runs/Vre_b","export_seconds":8.590223137,"from_regrets":9934939,"info_sets":243325620,"open_seconds":32.714695807,"peak_resident_bytes":10974846976,"session":{"bytes_per_info_set":27.905746299958057,"from":1053499750,"info_sets":243325620,"iterations_per_second":13486.67199706889,"longest_save_seconds":11.334528468,"nodes_per_second":16056693.23271812,"resident_bytes":7600250880,"saves":83,"seconds":74680.251053567,"slots":522059673,"stopped":false,"table_bytes":6790183020,"threads":4,"to":2048000000},"strategy":"/root/xo/runs/Vre_b/strategy-2048000000.bps","strategy_bytes":1044120636,"train_seconds":142753.953930551,"visited":51749057}
+{"run":"Vre_b","done":2048000000,"at":"2026-12-12T22:44:20Z","sha256":"253452c0b577808d14bb0049ae37571d3c4a3e26127ca1a625ea2f1011e1a6a9","checkpoint_sha256":"21517382a9ac7de4306c2da6b0757ee0cbea045b2be02f428724b0783c538101"}
+{"run":"Vre_b","train":"to 2048000000 done","at":"2026-12-12T22:44:20Z"}
