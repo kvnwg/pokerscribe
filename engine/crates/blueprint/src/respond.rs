@@ -25,6 +25,23 @@ use crate::file::{FileGame, GameInfo, Layout, StrategyFile};
 /// No seat drawn yet.
 const UNDRAWN: u8 = u8::MAX;
 
+/// Whether a response to a shared strategy file trains its seat with exact keys (decision
+/// point, not storage group) and reads the fixed seats by [`Layout::node_start`]. Part 4 of
+/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` sets it; until then BR6 refuses a shared
+/// file rather than train a responder that forgets as the file does (review finding 8).
+const EXACT_RESPONDER: bool = false;
+
+fn refuse_shared(layout: &Layout) -> Result<(), String> {
+    if layout.is_shared() && !EXACT_RESPONDER {
+        return Err(
+            "a response to a strategy file with shared storage is not trained yet \
+                    (INTERFACES.md part 4)"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
 /// The table game with every seat but one playing a fixed strategy: a one-player game.
 pub struct ResponseGame<B> {
     game: Arc<TableGame<B>>,
@@ -47,6 +64,7 @@ impl<B: Bucketer> ResponseGame<B> {
     /// in a share of the hands, unless [`ResponseGame::seat`] fixes one.
     pub fn new(game: Arc<TableGame<B>>, file: &StrategyFile) -> Result<ResponseGame<B>, String> {
         let layout = file.check_game(&*game)?;
+        refuse_shared(&layout)?;
         Ok(ResponseGame {
             game,
             layout: Arc::new(layout),
@@ -69,8 +87,8 @@ impl<B: Bucketer> ResponseGame<B> {
     /// The file's stored numbers at the decision point `table` is at, for the seat to act.
     fn stored(&self, table: &TableState) -> &[u16] {
         let (node, bucket) = self.place(self.game.info_key(table));
-        let start = self.layout.start(node, bucket);
-        &self.probs[start..start + self.layout.actions(node)]
+        let start = self.layout.block_start(node, bucket);
+        &self.probs[start..start + self.layout.block_actions(node)]
     }
 
     fn place(&self, key: InfoKey) -> (u32, u64) {
@@ -222,6 +240,7 @@ pub fn response_value<B: Bucketer + Sync + Send>(
     seed: u64,
 ) -> Result<ResponseValue, String> {
     let layout = file.check_game(game)?;
+    refuse_shared(&layout)?;
     response.check_game(game)?;
     let n = game.players();
     let nodes = layout.len() as u64;
@@ -247,8 +266,8 @@ pub fn response_value<B: Bucketer + Sync + Send>(
                         Node::Player(p) => {
                             let key = game.info_key(&s);
                             let (node, bucket) = ((key % nodes) as u32, key / nodes);
-                            let start = layout.start(node, bucket);
-                            let len = layout.actions(node);
+                            let start = layout.block_start(node, bucket);
+                            let len = layout.block_actions(node);
                             let probs = if p == k { &response.probs } else { &file.probs };
                             let a = draw(&probs[start..start + len], &mut rng);
                             game.apply(&mut s, a as Action);

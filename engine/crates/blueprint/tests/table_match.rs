@@ -31,6 +31,7 @@ fn spec(players: usize, stack_bb: u32) -> TableSpec {
         ante: 0,
         rake: Default::default(),
         limp: None,
+        share: None,
     }
 }
 

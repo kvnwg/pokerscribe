@@ -623,6 +623,8 @@ fn assemble(
         cell_deals: first.cell_deals,
         seconds: headers.iter().map(|(h, _)| h.seconds).sum(),
         rake: blueprint::RakeInfo::of(rake),
+        groups: None,
+        cells: None,
     };
     let name = config.out_name();
     write_atomic(dir, &name, |f| {

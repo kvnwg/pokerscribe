@@ -9,3 +9,9 @@ publish = false
 cfr = { path = "../cfr" }
 eval = { path = "../eval" }
 nlhe = { path = "../nlhe", features = ["eval"] }
+
+# Design B's contract tests (docs/research/runs/s1b/blueprint2/INTERFACES.md): the tests of a
+# part not merged yet compile and run only with this feature. Each part removes the gate from
+# its own test file; the feature goes once every part has landed.
+[features]
+bp2-contracts = []

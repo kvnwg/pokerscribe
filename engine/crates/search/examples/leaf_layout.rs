@@ -113,6 +113,8 @@ fn main() {
             cell_deals: [0; 3],
             seconds: 0.0,
             rake: None,
+            groups: None,
+            cells: None,
         };
         let mut f = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
         search::leaf::write_header(&mut f, &header).unwrap();
@@ -251,6 +253,8 @@ fn main() {
         cell_deals: [0; 3],
         seconds: 0.0,
         rake: None,
+        groups: None,
+        cells: None,
     };
     let global = [0, 1].map(|q: usize| {
         let mut g: Vec<u64> = (0..full as u64)
