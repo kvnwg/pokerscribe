@@ -64,8 +64,8 @@ fn write<G: FileGame>(game: &G, mut header: Header, seed: u64, out: &Path) -> st
     let mut weights = Vec::new();
     let mut visited = 0u64;
     for node in 0..layout.len() as u32 {
-        weights.resize(layout.actions(node), 0.0);
-        for bucket in 0..layout.buckets_at(node) {
+        weights.resize(layout.block_actions(node), 0.0);
+        for bucket in 0..layout.block_buckets(node) {
             made_up(seed, node, bucket, &mut weights);
             visited += weights.iter().any(|&x| x > 0.0) as u64;
         }
@@ -78,10 +78,10 @@ fn write<G: FileGame>(game: &G, mut header: Header, seed: u64, out: &Path) -> st
     put(&mut w, &json)?;
     let (mut q, mut buf) = (Vec::new(), Vec::with_capacity(1 << 20));
     for node in 0..layout.len() as u32 {
-        let n = layout.actions(node);
+        let n = layout.block_actions(node);
         weights.resize(n, 0.0);
         q.resize(n, 0u16);
-        for bucket in 0..layout.buckets_at(node) {
+        for bucket in 0..layout.block_buckets(node) {
             made_up(seed, node, bucket, &mut weights);
             quantize(&weights, &mut q);
             buf.extend(q.iter().flat_map(|x| x.to_le_bytes()));

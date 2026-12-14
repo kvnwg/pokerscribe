@@ -120,6 +120,8 @@ fn leaf_tables(bp: &TableBlueprint<Category>, start: Start) -> Arc<LeafTables> {
         cell_deals: [0; 3],
         seconds: 0.0,
         rake: None,
+        groups: None,
+        cells: None,
     };
     Arc::new(LeafTables::new(header, q))
 }

@@ -832,7 +832,7 @@ fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
             let mut streets = vec![Street::default(); 4];
             solver.for_each_set_in(part, |key, regrets, _sums| {
                 let node = (key % nodes) as u32;
-                let st = &mut streets[layout.street(node)];
+                let st = &mut streets[layout.block_street(node)];
                 for &r in regrets {
                     st.slots += 1;
                     for (count, level) in st.below.iter_mut().zip(levels) {

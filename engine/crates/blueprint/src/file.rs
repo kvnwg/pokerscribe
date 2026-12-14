@@ -26,20 +26,26 @@ use std::fs;
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
+use std::sync::Arc;
 
 use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
-use cfr::{DenseGroup, DenseLayout, Game, Mccfr};
+use cfr::{DenseLayout, Game, Mccfr};
 use memmap2::Advice;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
 use crate::probs::{map_file, open_uncached, Load, Probs};
-use crate::spec::{describe_menu, describe_table_menus, Spec, TableSpec};
+use crate::spec::{describe_menu, describe_table_menus, ShareRule, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
 pub const FORMAT_VERSION: u32 = 1;
+/// The format of a file whose game shares storage ([`GameInfo::groups`], design B's E4a).
+/// Files of unshared games stay format 1, byte for byte; readers that know groups take both
+/// (part 4 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`), and older readers refuse a
+/// shared file by its format rather than misread it.
+pub const FORMAT_VERSION_SHARED: u32 = 2;
 /// What an information set's numbers sum to.
 pub const ONE: u32 = u16::MAX as u32;
 
@@ -70,6 +76,37 @@ pub struct GameInfo {
     /// when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rake: Option<RakeInfo>,
+    /// The storage groups when the game shares storage (design B's E4a): blocks are then
+    /// one per group, not one per decision point. Left out of the header for unshared games,
+    /// so their files read and write as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<GroupsInfo>,
+}
+
+/// A shared game's storage groups as the header records them ([`abstract_game::GroupMap`]).
+/// `decision_points` and `actions` in [`GameInfo`] stay the tree's; the blocks are `count`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GroupsInfo {
+    /// Storage groups.
+    pub count: u64,
+    /// The bands the groups were built with (`None` for an assignment made in a test).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub share: Option<ShareRule>,
+    /// [`abstract_game::GroupMap::fingerprint`]: the assignment, checked when a file is
+    /// opened against its game.
+    pub fingerprint: u64,
+}
+
+impl GroupsInfo {
+    /// The record of `game`'s groups: `None` for an unshared game.
+    pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> Option<GroupsInfo> {
+        game.group_map().map(|map| GroupsInfo {
+            count: map.len() as u64,
+            share: map.spec().map(ShareRule::of),
+            fingerprint: map.fingerprint(),
+        })
+    }
 }
 
 /// A rake in chips as a header records it: [`nlhe::Rake`]'s fields.
@@ -127,6 +164,7 @@ impl GameInfo {
             players: 2,
             ante: c.ante,
             rake: RakeInfo::of(&c.rake),
+            groups: None,
         }
     }
 
@@ -144,6 +182,7 @@ impl GameInfo {
             players: game.players() as u32,
             ante: game.rules().ante,
             rake: RakeInfo::of(&game.rules().rake),
+            groups: GroupsInfo::of_table(game),
         }
     }
 
@@ -224,17 +263,7 @@ impl<B: Bucketer> FileGame for TableGame<B> {
         Layout::of_table(self)
     }
     fn dense_layout(&self) -> Option<DenseLayout> {
-        let tree = self.tree();
-        let buckets = self.buckets();
-        Some(DenseLayout::new((0..tree.len() as u32).map(|id| {
-            let node = tree.node(id);
-            DenseGroup {
-                sets: buckets[node.street.index()],
-                actions: node.num_actions(),
-                player: node.player as usize,
-                average: true,
-            }
-        })))
+        Some(crate::dense::table_dense_layout(self))
     }
 }
 
@@ -276,7 +305,13 @@ pub struct Header {
     pub snapshots: Option<Vec<u64>>,
 }
 
-/// Where each decision point's block starts.
+/// Where each block starts: one block of `buckets x actions` probabilities per storage
+/// group, in group order. In an unshared game a block is a decision point and the group id is
+/// the node id, as before groups. In a shared game ([`GameInfo::groups`]) blocks are groups:
+/// `start`, `actions`, `buckets_at`, `street` and `len` take and count blocks (so decoding an
+/// information set key, `bucket x blocks + block`, is unchanged), and the `node_` accessors
+/// take a decision point of the tree. Code holding a node id uses the `node_` accessors
+/// (part 5 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Layout {
     offsets: Vec<u64>,
@@ -285,6 +320,8 @@ pub struct Layout {
     buckets: [u64; 4],
     info_sets: u64,
     slots: u64,
+    /// Each decision point's block, for a shared game; `None`: the block is the node.
+    block_of: Option<Arc<[u32]>>,
 }
 
 impl Layout {
@@ -322,41 +359,120 @@ impl Layout {
             buckets,
             info_sets,
             slots,
+            block_of: None,
         }
+    }
+
+    /// This layout's blocks shared by decision points: `block_of[node]` is node's block.
+    /// Every block must have a member; members share the block's actions and street (a
+    /// [`abstract_game::GroupMap`] guarantees both).
+    pub fn with_blocks(mut self, block_of: Arc<[u32]>) -> Layout {
+        debug_assert!(block_of.iter().all(|&b| (b as usize) < self.offsets.len()));
+        self.block_of = Some(block_of);
+        self
     }
 
     pub fn of<B: Bucketer>(game: &AbstractGame<B>) -> Layout {
         Layout::new(game.tree(), game.buckets())
     }
 
+    /// A table game's layout: a block per decision point, or per storage group when the game
+    /// shares storage.
     pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> Layout {
         let tree = game.tree();
-        Layout::from_nodes(
-            (0..tree.len() as u32).map(|id| {
-                let node = tree.node(id);
-                (node.num_actions(), node.street.index())
-            }),
-            game.buckets(),
-        )
+        match game.group_map() {
+            None => Layout::from_nodes(
+                (0..tree.len() as u32).map(|id| {
+                    let node = tree.node(id);
+                    (node.num_actions(), node.street.index())
+                }),
+                game.buckets(),
+            ),
+            Some(map) => Layout::from_nodes(
+                (0..map.len() as u32).map(|g| {
+                    let shape = map.shape(g);
+                    (shape.actions as usize, shape.street.index())
+                }),
+                game.buckets(),
+            )
+            .with_blocks(map.assignment_shared()),
+        }
+    }
+
+    /// The first slot of the information set of block `block` in `bucket`. Blocks are
+    /// storage groups for a shared game: a decision point's own start is
+    /// [`Layout::node_start`] (the two are named apart so that every caller says which id it
+    /// holds; INTERFACES.md, review finding 8).
+    #[inline]
+    pub fn block_start(&self, block: u32, bucket: u64) -> usize {
+        (self.offsets[block as usize] + bucket * self.actions[block as usize] as u64) as usize
+    }
+
+    /// Actions in block `block`.
+    #[inline]
+    pub fn block_actions(&self, block: u32) -> usize {
+        self.actions[block as usize] as usize
+    }
+
+    /// Whether blocks are shared by decision points.
+    #[inline]
+    pub fn is_shared(&self) -> bool {
+        self.block_of.is_some()
+    }
+
+    /// The block of decision point `node`: `node` itself unless shared.
+    #[inline]
+    pub fn block_of(&self, node: u32) -> u32 {
+        match &self.block_of {
+            Some(b) => b[node as usize],
+            None => node,
+        }
+    }
+
+    /// Decision points of the tree: the blocks unless shared.
+    pub fn nodes(&self) -> usize {
+        match &self.block_of {
+            Some(b) => b.len(),
+            None => self.offsets.len(),
+        }
     }
 
     /// The first slot of the information set at decision point `node` in `bucket`.
     #[inline]
-    pub fn start(&self, node: u32, bucket: u64) -> usize {
-        (self.offsets[node as usize] + bucket * self.actions[node as usize] as u64) as usize
+    pub fn node_start(&self, node: u32, bucket: u64) -> usize {
+        self.block_start(self.block_of(node), bucket)
     }
 
     /// Actions at decision point `node`.
     #[inline]
-    pub fn actions(&self, node: u32) -> usize {
-        self.actions[node as usize] as usize
+    pub fn node_actions(&self, node: u32) -> usize {
+        self.block_actions(self.block_of(node))
+    }
+
+    /// Buckets at decision point `node`: its street's.
+    #[inline]
+    pub fn node_buckets(&self, node: u32) -> u64 {
+        self.block_buckets(self.block_of(node))
+    }
+
+    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    #[inline]
+    pub fn node_street(&self, node: u32) -> usize {
+        self.block_street(self.block_of(node))
+    }
+
+    /// The block and bucket of information set key `key` (`bucket x blocks + block`).
+    #[inline]
+    pub fn place(&self, key: u64) -> (u32, u64) {
+        let blocks = self.offsets.len() as u64;
+        ((key % blocks) as u32, key / blocks)
     }
 
     pub fn buckets(&self) -> [u64; 4] {
         self.buckets
     }
 
-    /// Decision points.
+    /// Blocks: decision points unless shared, storage groups when shared.
     pub fn len(&self) -> usize {
         self.offsets.len()
     }
@@ -365,16 +481,16 @@ impl Layout {
         self.offsets.is_empty()
     }
 
-    /// Buckets at decision point `node`: its street's.
+    /// Buckets in block `block`: its street's.
     #[inline]
-    pub fn buckets_at(&self, node: u32) -> u64 {
-        self.buckets[self.streets[node as usize] as usize]
+    pub fn block_buckets(&self, block: u32) -> u64 {
+        self.buckets[self.streets[block as usize] as usize]
     }
 
-    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    /// The street of block `block`, as an index (0 preflop to 3 river).
     #[inline]
-    pub fn street(&self, node: u32) -> usize {
-        self.streets[node as usize] as usize
+    pub fn block_street(&self, block: u32) -> usize {
+        self.streets[block as usize] as usize
     }
 
     pub fn info_sets(&self) -> u64 {
@@ -385,14 +501,14 @@ impl Layout {
         self.slots
     }
 
-    /// For each decision point, the index of its first information set in layout order
-    /// (decision point, then bucket): where its sets start in [`Export::weights`].
+    /// For each block, the index of its first information set in layout order (block, then
+    /// bucket): where its sets start in [`Export::weights`].
     pub fn first_info_sets(&self) -> Vec<u64> {
         let mut at = 0u64;
         (0..self.len() as u32)
             .map(|node| {
                 let first = at;
-                at += self.buckets_at(node);
+                at += self.block_buckets(node);
                 first
             })
             .collect()
@@ -535,12 +651,12 @@ impl StrategyFile {
                         let node = (key % nodes) as u32;
                         let bucket = key / nodes;
                         assert!(
-                            bucket < layout.buckets_at(node),
+                            bucket < layout.block_buckets(node),
                             "bucket {bucket} on street {} is outside the bucketer's count: the \
                              dense layout needs buckets numbered from 0",
-                            layout.street(node)
+                            layout.block_street(node)
                         );
-                        assert!(sums.is_empty() || sums.len() == layout.actions(node));
+                        assert!(sums.is_empty() || sums.len() == layout.block_actions(node));
                         let weight: f64 = sums.iter().sum();
                         weights[(first[node as usize] + bucket) as usize]
                             .store(weight.to_bits(), Ordering::Relaxed);
@@ -556,7 +672,7 @@ impl StrategyFile {
                                 from_regrets += 1;
                             }
                         }
-                        let start = layout.start(node, bucket);
+                        let start = layout.block_start(node, bucket);
                         for (slot, &q) in probs[start..start + out.len()].iter().zip(&out) {
                             slot.store(q, Ordering::Relaxed);
                         }
@@ -759,15 +875,15 @@ impl StrategyFile {
                 |(a, b), g| {
                     let (mut moved, mut total) = (0.0, 0.0);
                     for node in (g * GROUP..((g + 1) * GROUP).min(nodes)).map(|n| n as u32) {
-                        let n = layout.actions(node);
+                        let n = layout.block_actions(node);
                         a.resize(n, 0.0);
                         b.resize(n, 0.0);
-                        for bucket in 0..layout.buckets_at(node) {
+                        for bucket in 0..layout.block_buckets(node) {
                             let weight = weights[(first[node as usize] + bucket) as usize];
                             if weight <= 0.0 {
                                 continue;
                             }
-                            let s = layout.start(node, bucket);
+                            let s = layout.block_start(node, bucket);
                             decode(&self.probs[s..s + n], a);
                             decode(&before.probs[s..s + n], b);
                             let tv: f64 = a

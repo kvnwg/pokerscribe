@@ -224,6 +224,11 @@ enum Read {
     Between(Mapping),
 }
 
+/// Whether every read of a stored strategy by node id goes through [`Layout::node_start`] and
+/// [`Layout::node_actions`], so that shared files play. Part 5 of
+/// `docs/research/runs/s1b/blueprint2/INTERFACES.md` sets it once it has moved them.
+const SHARED_LOOKUP: bool = false;
+
 impl<B: Bucketer> TableBlueprint<B> {
     /// A blueprint from a table game and a strategy file made for it.
     pub fn new(game: TableGame<B>, file: StrategyFile) -> Result<TableBlueprint<B>, String> {
@@ -234,6 +239,13 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// ([`StrategyFile::open`]), in memory or mapped.
     pub fn from_open(game: TableGame<B>, file: OpenFile) -> Result<TableBlueprint<B>, String> {
         let layout = file.check_game(&game)?;
+        if layout.is_shared() && !SHARED_LOOKUP {
+            // Until part 5 moves every node-id read below to `Layout::node_*`, a shared file
+            // would be read at the wrong blocks: refuse it rather than misplay.
+            return Err("a strategy file with shared storage is not played yet \
+                        (INTERFACES.md part 5)"
+                .into());
+        }
         let root = table_root_with_ante(game.players(), game.stack_bb(), game.rules().ante)
             .map_err(|e| e.to_string())?;
         Ok(TableBlueprint {
@@ -272,11 +284,18 @@ impl<B: Bucketer> TableBlueprint<B> {
         &self.layout
     }
 
+    /// The storage group decision point `node` reads its strategy from: `node` itself for an
+    /// unshared file (design B's E4a; [`Layout::block_of`]).
+    #[inline]
+    pub fn group_of(&self, node: u32) -> u32 {
+        self.layout.block_of(node)
+    }
+
     /// The stored strategy at decision point `node` for a hand in `bucket`, one probability
     /// per action in the tree's order; uniform where training never reached it.
     pub fn strategy(&self, node: u32, bucket: u64) -> Vec<f64> {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         let mut out = vec![0.0; n];
         self.probs.with(start, n, |stored| decode(stored, &mut out));
         out
@@ -285,8 +304,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// [`TableBlueprint::strategy`] into `out` (one slot per action of the node), without
     /// allocating: the leaf tables' walk (Phase 8b).
     pub fn strategy_into(&self, node: u32, bucket: u64, out: &mut [f64]) {
-        let n = self.layout.actions(node);
-        let start = self.layout.start(node, bucket);
+        let n = self.layout.node_actions(node);
+        let start = self.layout.node_start(node, bucket);
         self.probs.with(start, n, |stored| decode(stored, &mut out[..n]));
     }
 
@@ -325,7 +344,7 @@ impl<B: Bucketer> TableBlueprint<B> {
     pub fn menu_at(&self, public: &PublicState<'_>) -> Option<Vec<Action>> {
         let place = self.place(public);
         let at = place.node?;
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, &place.abs, &place.real, &mut actions[..n]);
         let mut out: Vec<Action> = Vec::with_capacity(n);
@@ -852,7 +871,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             return passive_only(&place.real.legal_actions(), action, out);
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let mut weight = [0f64; MAX_ACTIONS];
@@ -894,8 +913,8 @@ impl<B: Bucketer> TableBlueprint<B> {
     /// Calls `f` with the stored numbers at `at` for a hand in `bucket`.
     #[inline]
     fn with_stored<R>(&self, at: u32, bucket: u64, f: impl FnOnce(&[u16]) -> R) -> R {
-        let start = self.layout.start(at, bucket);
-        self.probs.with(start, self.layout.actions(at), f)
+        let start = self.layout.node_start(at, bucket);
+        self.probs.with(start, self.layout.node_actions(at), f)
     }
 }
 
@@ -975,7 +994,7 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
             out.push(passive(&legal), 1.0);
             return;
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let bucket = self.game.bucketer().bucket(hole, &public.board()[..shown]);
@@ -1017,7 +1036,7 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         let Some((at, abs, shown)) = self.answering(&place, public) else {
             return passive_only(&place.real.legal_actions(), action, out);
         };
-        let n = self.layout.actions(at);
+        let n = self.layout.node_actions(at);
         let mut actions = [Action::Fold; MAX_ACTIONS];
         self.real_actions(at, abs, &place.real, &mut actions[..n]);
         let mut mask = [false; MAX_ACTIONS];

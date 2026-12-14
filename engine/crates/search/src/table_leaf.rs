@@ -107,6 +107,24 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
         out
     }
 
+    /// These leaves with their tables' cells taken from `cells` rather than the blueprint's
+    /// flop buckets: a deal's cells are its hands' cells, its turn and river buckets the
+    /// blueprint's, and the header records `cells` (part 6 of
+    /// `docs/research/runs/s1b/blueprint2/INTERFACES.md`; [`crate::cells`]).
+    pub fn with_cells(self, cells: crate::cells::Cells) -> TableLeaves<'a, B> {
+        let _ = cells;
+        todo!("INTERFACES.md part 6: leaf tables with cells")
+    }
+
+    /// These leaves of a blueprint with shared storage planned with a table at every member
+    /// (keyed and solved at its decision point, the groups recorded with
+    /// [`crate::leaf::Representative::EveryMember`]) rather than one per group: the reference
+    /// part 6's measurement of the representative's error plays against (review finding 7
+    /// of #242). Part 6 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`.
+    pub fn every_member(self) -> TableLeaves<'a, B> {
+        todo!("INTERFACES.md part 6: tables at every member")
+    }
+
     /// The leaves with tables, in node order.
     pub fn leaves(&self) -> &[PotLeaf] {
         &self.leaves
