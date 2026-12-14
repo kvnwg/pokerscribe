@@ -17,6 +17,13 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   quality safeguards in `CLAUDE.md` (trade-offs listed with costs, free check against the
   tuning tables and off-menu bets done, coverage stated, independent review for more than $10).
   Anything missing: no launch. Anything over the 2 bb/100 line or of unknown cost: ask Kevin.
+- **No idle waits on the manager** (Kevin, 14 Dec 2026, "every day is valuable"). On 12 Dec two
+  crossover runners stopped at a pre-registered step to ask the manager, who watched only PRs, and
+  the test lost about a day. So: (1) every check-in lists the manager's child sessions
+  (`list_sessions` with `children`) and answers anything in `needs_action` or `need_input`,
+  not only the PRs; (2) every brief says that a step already in the written plan needs no OK,
+  and that workers stop only for something outside the plan or anything paid; (3) a worker
+  that finishes a step and is idle gets its next step the same day.
 - Cloud commands (launch, stop, cleanup) run on Kevin's Mac. Settings stay in
   `~/.config/pokerscribe/cloud.env`, never in the repo (this repo is public).
 
