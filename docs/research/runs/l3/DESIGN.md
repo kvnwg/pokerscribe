@@ -1026,6 +1026,11 @@ Each is a choice the review or this design says is Kevin's, with the worker's re
 blocks the prototype (step 2): L3.0 builds every option and the free check reports what each
 choice needs.
 
+**Kevin's decisions (11 Dec 2026, through the manager): the recommendations accepted.** K1: (a),
+G2b' among five R0 is the interim stand-in. K2: decided after the free check, which plays γ = 1
+and reports γ = 0's shadow ledger. K3: (a), G3f is judged. K4: the κ option is built and off,
+adopted only after G3, G3f and G4 on it.
+
 | | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
 | K1 | **An interim stand-in for G2b** (no worse against PIR) while PIR-1 isn't built (review finding 6) | (a) G2b': X - S each at one seat among five **R0** (Mark 3's 1,024M file with the play-time fixes: the off-tree rule and purification), arena, fixed-rotation sessions, paired by deal, x - 2.5 SE > -2.0 bb/100, the share of R0's decisions in material classes reported; (b) the same among five of Mark 3's 4,096M file (a sibling of the incumbent's game, so a weaker test); (c) no stand-in: wait for PIR-1 | (a): R0 differs most from σ* while being equilibrium-trained, and it is already measured. Both (a) and (b) are in the training set (ROADMAP 2.6), so this is a stated exception like the equilibrium board's. G2b stays in the gate as written and runs when PIR-1 exists; G2b' is then reported |
