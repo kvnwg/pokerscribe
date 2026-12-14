@@ -167,19 +167,21 @@ These are observations on the readings above. They change no verdict.
 
 The manager decided before any 1,024M reading to run it, and it is read under the same rules
 when all nine parts have it. No figure from a part's 2,048M files is looked at before then.
-As of 20:15 on 13 Dec:
+As of 11:00 on 14 Dec:
 
-- Seven of nine parts have read 2,048M: C_a (01:07), C_c (05:15), Vre_c (18:10), Vre_a
-  (19:07), Vlm_b (21:50), Vre_b (23:40) and Vlm_a (23:47), all on 12 Dec. Training 1,024M to
-  2,048M took 19.0 hours for Vre_c (about 15,000 iterations a second, slower than its 1,024M
-  stage), 17.2 for Vre_a, 21.3 for Vre_b, 19.0 for Vlm_b and 19.7 for Vlm_a.
+- Eight of nine parts have read 2,048M: C_a (01:07), C_c (05:15), Vre_c (18:10), Vre_a
+  (19:07), Vlm_b (21:50), Vre_b (23:40) and Vlm_a (23:47), all on 12 Dec, and C_b (09:15 on
+  14 Dec). Training 1,024M to 2,048M took 19.0 hours for Vre_c (about 15,000 iterations a
+  second, slower than its 1,024M stage), 17.2 for Vre_a, 21.3 for Vre_b, 19.0 for Vlm_b,
+  19.7 for Vlm_a and 12.5 for C_b (19:55 on 13 Dec to 08:25 on 14 Dec, no restart).
 - C_b and Vlm_c were started with top 1,024M and stopped there (C_b at 17:44 on 11 Dec,
   Vlm_c at 02:06 on 12 Dec). Both were relaunched with `part.sh RUN 2048000000` in their own
   containers on 13 Dec, Vlm_c at 19:54 and C_b at 19:55. `train.sh` went straight to the
   2,048M stage (it skips a stage whose strategy file exists), so each container still had its
-  1,024M files and the training continues from its own checkpoint. Expected: about 11 hours
-  of training for C_b and 20 for Vlm_c, plus an hour of readings, so the extension reads at
-  about 17:00 on 14 Dec.
+  1,024M files and the training continues from its own checkpoint. C_b's train.jsonl has one
+  2,048M start line, so it ran through from its 1,024M state. Expected for Vlm_c: about 20
+  hours of training, plus an hour of readings, so the extension reads at about 17:00 on
+  14 Dec.
 - They couldn't have been rebuilt in another container. On 13 Dec at 00:10 this container
   trained C_b's spec (seed 1,302,882, four threads) to 16M: checkpoint sha256 `232a6ea1...`,
   against C_b's `18835907...`. Four-thread training is not bit for bit reproducible (the
