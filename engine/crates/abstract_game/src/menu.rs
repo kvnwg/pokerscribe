@@ -315,7 +315,7 @@ impl Menus {
 /// and offered once. The call is left out when `may_call` is false and some raise is on
 /// offer (how a menu takes the limp away). Nothing is appended once the hand is over.
 pub(crate) fn offer(state: &State, sizes: &[Size], may_call: bool, out: &mut Vec<Action>) {
-    offer_each(state, sizes, may_call, |action, _| out.push(action));
+    offer_each::<false>(state, sizes, may_call, |action, _| out.push(action));
 }
 
 /// [`offer`] with each action's [`ActionLabel`] (design B's shared storage,
@@ -338,15 +338,17 @@ pub(crate) fn offer_labelled(
         "a list of {} sizes: labels have 63 bits for sizes (bit 63 is all in)",
         sizes.len()
     );
-    offer_each(state, sizes, may_call, |action, label| {
+    offer_each::<true>(state, sizes, may_call, |action, label| {
         actions.push(action);
         labels.push(label);
     });
 }
 
-/// [`offer`]'s actions, each passed to `emit` with its label (see [`offer_labelled`]).
+/// [`offer`]'s actions, each passed to `emit` with its label when `LABELS` (see
+/// [`offer_labelled`]); without, every raise's label is `Raise(0)` and nothing is spent on
+/// the labels, so `offer` costs what it did before labels existed.
 #[inline(always)]
-fn offer_each(
+fn offer_each<const LABELS: bool>(
     state: &State,
     sizes: &[Size],
     may_call: bool,
@@ -356,8 +358,9 @@ fn offer_each(
         return;
     };
     let legal = state.legal_actions();
-    // Each raise's amount, and the sizes that land on it (bit `i` for `sizes[i]`).
-    let mut raises = [(0 as Chips, 0u64); MAX_SIZES];
+    let mut raises = [0 as Chips; MAX_SIZES];
+    // With labels, the sizes that land on each raise (bit `i` for `sizes[i]`).
+    let mut masks = [0u64; MAX_SIZES];
     let mut n = 0;
     let mut all_in = None;
     if let Some(range) = legal.raise {
@@ -376,19 +379,36 @@ fn offer_each(
             let to = target
                 .round()
                 .clamp(range.min_to as f64, range.max_to as f64) as Chips;
-            // Sizes past the 64th set no bit (`offer_labelled` refuses such lists).
-            let bit = 1u64.checked_shl(i as u32).unwrap_or(0);
-            match raises[..n].iter_mut().find(|r| r.0 == to) {
-                Some(r) => r.1 |= bit,
+            match raises[..n].iter().position(|&r| r == to) {
+                Some(j) => {
+                    if LABELS {
+                        masks[j] |= 1 << i;
+                    }
+                }
                 None if n < MAX_SIZES => {
-                    raises[n] = (to, bit);
+                    raises[n] = to;
+                    if LABELS {
+                        masks[n] = 1 << i;
+                    }
                     n += 1;
                 }
                 None => {}
             }
         }
-        // The amounts are distinct: any sort gives one order.
-        raises[..n].sort_unstable_by_key(|r| r.0);
+        if LABELS {
+            // Smallest first, each amount's sizes moving with it (the amounts are
+            // distinct, so this is the order `sort_unstable` gives).
+            for k in 1..n {
+                let mut j = k;
+                while j > 0 && raises[j - 1] > raises[j] {
+                    raises.swap(j - 1, j);
+                    masks.swap(j - 1, j);
+                    j -= 1;
+                }
+            }
+        } else {
+            raises[..n].sort_unstable();
+        }
     }
     if legal.fold {
         emit(Action::Fold, ActionLabel::Fold);
@@ -399,13 +419,16 @@ fn offer_each(
     if legal.call.is_some() && (may_call || n == 0) {
         emit(Action::Call, ActionLabel::Call);
     }
-    for &(to, mask) in &raises[..n] {
-        let mask = if Some(to) == all_in {
-            mask | ActionLabel::ALL_IN
+    for (j, &to) in raises[..n].iter().enumerate() {
+        // `masks` is read only with labels, so without them it is never kept.
+        let label = if !LABELS {
+            ActionLabel::Raise(0)
+        } else if Some(to) == all_in {
+            ActionLabel::Raise(masks[j] | ActionLabel::ALL_IN)
         } else {
-            mask
+            ActionLabel::Raise(masks[j])
         };
-        emit(Action::RaiseTo(to), ActionLabel::Raise(mask));
+        emit(Action::RaiseTo(to), label);
     }
 }
 
