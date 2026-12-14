@@ -241,6 +241,7 @@ def table_report(results, rec_dir, table):
     split_by(lambda r, m: action_group(r, m) if m else "(no line)", "by_action")
     split_by(lambda r, m: (action_group(r, m) if m else "(no line)") + " || " + limped(r), "by_action_and_pot")
     split_by(lambda r, m: (action_group(r, m) + " || " + players(r, m)) if m else "(no line)", "by_action_and_players")
+    split_by(lambda r, m: phase(r, m) if m else "(no line)", "by_phase")
     out["weak_bets_after_the_flop"] = weak_bets(rows)
     out["all_ins"] = all_ins(rows)
     return out
@@ -357,6 +358,16 @@ def action_group(r, m):
                                                           " with a weak hand")) if smaller else (
             "after the flop: both bet, R+ larger")
     return f"after the flop: B0 {bk}, R+ {rk}"
+
+
+def phase(r, m):
+    """Where R+ first parts from B0: before the flop; after it, with a weak-hand bet into four or
+    more players (section 1's rank 1 in those pots); or anywhere else after the flop."""
+    if r["base_spots"][m["split"]]["street"] == "preflop":
+        return "before the flop"
+    if action_group(r, m).startswith("after the flop: R+ bets or raises a weak") and players(r, m) == "4 or more players in":
+        return "after the flop: weak-hand bets into four or more players"
+    return "after the flop: everything else"
 
 
 def players(r, m):

@@ -1,7 +1,9 @@
 """How a strategy plays a set of spots, by group (DIAGNOSIS.md, section 2, "The lab stand-in"): its
-mean probability of R+'s own move there, and the share of spots where it plays exactly the
-uniform file's probabilities (an information set training never reached, or one whose regrets
-never moved).
+mean probability of R+'s own move there, of the all-in, and the share of spots where it plays
+exactly the uniform file's probabilities (an information set training never reached, or one whose
+regrets never moved). The all-in is the largest raise on the uniform file's menu at the spot (the
+uniform file lists every action of the node; `six-lean` has the all-in at every node with a
+raise, and it is the largest); a strategy that doesn't list it gives it probability 0.
 
     python -I docs/research/runs/s1b/r0_search/diagnosis/untrained.py SPOTS.json UNIFORM_REREAD.json REREAD.json
 
@@ -43,22 +45,27 @@ def main():
         for f in e.get("found", []):
             for sp in f["spots"]:
                 kinds[(e["table"], f["k"], sp["decision"])] = group(e, sp)
-    agg = collections.defaultdict(lambda: [0, 0.0, 0])
+    agg = collections.defaultdict(lambda: [0, 0.0, 0, 0.0])
     out = {"by_group": {}, "rows": []}
     for r in rows:
         key = (r["table"], r["k"], r["decision"])
         name, p = probs_of(r)
         u = uni[key]
         same = set(p) == set(u) and all(abs(p[m] - u[m]) < TOL for m in p)
+        raises = [m for m in u if json.loads(m)[0] == "raise"]
+        allin = p.get(max(raises, key=lambda m: json.loads(m)[1]), 0.0) if raises else 0.0
         g = kinds[key]
         out["rows"].append({"table": r["table"], "k": r["k"], "decision": r["decision"], "group": g,
-                            "move": r["move"], "move_prob": r["move_prob"][name], "uniform_there": same})
+                            "move": r["move"], "move_prob": r["move_prob"][name], "all_in_prob": allin,
+                            "uniform_there": same})
         a = agg[g]
         a[0] += 1
         a[1] += r["move_prob"][name] or 0.0
         a[2] += same
-    for g, (n, s, u) in sorted(agg.items(), key=lambda x: -x[1][0]):
+        a[3] += allin
+    for g, (n, s, u, ai) in sorted(agg.items(), key=lambda x: -x[1][0]):
         out["by_group"][g] = {"spots": n, "mean probability of R+'s move": round(s / n, 3),
+                              "mean probability of the all-in": round(ai / n, 3),
                               "share played uniformly": round(u / n, 3)}
     print(json.dumps(out, indent=1))
 

@@ -12,8 +12,8 @@ import json
 import math
 import sys
 
-SPLITS = ("by_pot_before_app", "by_split_street", "by_action", "by_action_and_pot",
-          "by_action_and_players", "by_position", "by_preflop_all_in")
+SPLITS = ("by_pot_before_app", "by_split_street", "by_pot_and_street", "by_phase", "by_action",
+          "by_action_and_pot", "by_action_and_players", "by_position", "by_preflop_all_in")
 
 
 def main():

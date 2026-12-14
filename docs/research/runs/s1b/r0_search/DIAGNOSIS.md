@@ -11,19 +11,30 @@ as `tools/s1b_r0s/read.py` computes them, unless a line says otherwise.
 ## In short
 
 - **Method.** The judged run kept results, not actions, so R+'s actions were recovered: B0
-  replays exactly, and a search over R+'s menu at each decision keeps the lines that reproduce
-  R+'s recorded result, its nine luck features and its own flags. Each hand's recorded figure
-  goes to the first decision where R+ parts from B0. The parts add up to the reader's total to
-  the cent (stations -57.61 ± 4.65).
+  replays exactly (210,000 of 210,000 hands, all seven tables), and a search over R+'s menu at
+  each decision keeps the lines that reproduce R+'s recorded result, its nine luck features and
+  its own flags. Each hand's recorded figure goes to the first decision where R+ parts from B0.
+  The parts add up to the reader's totals: stations -57.61 ± 4.65 to the cent, pooled
+  -14.63 ± 1.12 (read.json -14.63 ± 1.13; the SEs differ in the rounding of the tables' own).
+- **Q1, pooled (-14.6).** 88% of the loss starts **before the flop** (-12.87 ± 0.95): in pots a
+  bot limped (-6.63 ± 0.48, stations and fish247), pots a bot raised (-3.67 ± 0.68, maniacs
+  -18.8 of it) and pots folded to R+ (-2.56 ± 0.43, spread over the tables). After the flop R+ loses in one
+  place only, weak-hand bets into four or more players (-2.87 ± 0.27, stations and fish247); the
+  rest of its play after the flop is ahead of B0 (+1.10 ± 0.48). Ranked by kind: preflop folds
+  where B0 plays on -5.68 ± 0.35 (negative at every table), smaller preflop raises -3.40 ± 0.41, the
+  multiway weak-hand bets -2.87 ± 0.27, preflop calls where B0 raises -2.13 ± 0.44, preflop
+  raises where B0 calls -1.83 ± 0.34, larger preflop raises -1.63 ± 0.25. R+ beats B0 at nits
+  (+9.3) and tags (+6.7). Section 1b.
 - **Q1, stations (-57.6).** Two thirds of the loss (-38.6 ± 3.9) is in pots a bot limped before
   R+ acted, which the tree reads as a 2.5bb open. Ranked by kind:
   1. bets and raises after the flop with weak hands and draws where B0 checks, **-18.7 ± 1.9**,
      and all of it in pots of **four or more players** (-18.6 ± 1.8; heads-up +0.1, three-way
      -0.2). R+ bets weak hands into three or more opponents as often as into one (15% of the
      spots against 23%), a fifth of the time all in (about 98bb into 5bb), and loses 11bb a bet;
-     raised pots of four lose as much a bet as limped ones. A lab file of Mark 3's tree at 16M
-     iterations moves all in at these spots with probability 0.107 in pots of four or more and
-     0.016 heads-up: what rarely visited information sets look like;
+     raised pots of four lose as much a bet as limped ones. A lab file of Mark 3's tree moves
+     all in with a weak hand at these spots with probability 0.093 in pots of four or more at
+     16M iterations and 0.052 at 64M, and never heads-up or three-way: what rarely visited
+     information sets look like;
   2. preflop folds where B0 plays on, **-15.0 ± 1.2** (-12.1 after limps, -7.9 from the small
      blind);
   3. preflop raise sizes and raise-or-call choices against B0's: -6.9, -6.4, -5.3;
@@ -42,24 +53,33 @@ as `tools/s1b_r0s/read.py` computes them, unless a line says otherwise.
     nearly all of stations' and fish247's.
   - The other half are the menu's all-in at the 3-bet, 4-bet and 5-bet levels, mostly AKo.
 
-  Together they cost -2.06 ± 0.28 bb/100 pooled (-4.95 ± 1.07 at stations). The folded AA
+  Together they cost -2.06 ± 0.28 bb/100 pooled (-4.95 ± 1.07 at stations), and the all-ins
+  with hands inside the top 5%, which aren't flagged, another -0.64 ± 0.19. The folded AA
   (lags) is a five-way 4-bet line that self-play rarely reaches: a property of training, -0.17.
-  The lab file at 16M moves all in at these spots too (AKo 40% of the time) and never reaches
-  the AA spot. Mark 3's own frequencies at all these spots are one $0 Mac command away
+  The lab file moves all in at these spots too (AKo 40% of the time at 16M, 31% at 64M) and
+  doesn't reach the AA spot in 64M iterations. Mark 3's own frequencies at all these spots are one $0 Mac command away
   (section 2).
-- **Q3, blueprint 2.**
-  - The largest single leak, weak-hand bets into four or more players (-18.6 at stations), is
-    unsound against any field, so it is the blueprint's to fix, not opponent modelling's. The
-    likely cause is training coverage: these flops are rare in self-play. None of designs A, B
-    and C (#241) adds visits there by itself; B's postflop sharing keeps its extra preflop sizes
-    from making it worse. More iterations, or a coarser key in pots of four or more, would add
-    visits. Ceiling +18.6 at stations; a $0 lab check with these scripts measures what training
-    closes before any paid run.
-  - The limped-pot preflop leaks (folds, isolation sizes) stay with the limp read, which B
-    keeps. C's limps were measured in the lab at +0 to +4 pooled at equal training, while more
-    training of today's tree gained +15.2 ± 4.0 at stations in limped hands.
-  - B's extra open sizes reach the 3-4bb opens read as 2.5bb (at most +4.0 at stations), and its
-    1.1-pot and 2-pot re-raises reach the menu all-ins (at most +1.2 pooled).
+- **Q3, blueprint 2.** Section 3's table has each leak, the choice that reaches it and an
+  estimate. Pooled, blueprint 2 has to gain before the flop: -12.9 of the -14.6 is there.
+  - Raised pots before the flop (-3.67 pooled, maniacs -18.8) are design B's (#241) target: its
+    3-bets of 1.1 and 2 pots and its 2x, 2.5x and 5x opens reach the small re-raises and the
+    bots' 3-4bb opens read as 2.5bb. At most +3.7 pooled if they closed all of it, less in
+    practice; the menu all-ins (at most +1.2 pooled) are inside it.
+  - Limped pots before the flop (-6.63 pooled) stay with the limp read, which B keeps. C's
+    limps were measured in the lab at +0 to +4 pooled at equal training, while more training of
+    today's tree gained +3.3 ± 0.7 pooled in limped hands (+15.2 ± 4.0 at stations).
+  - Weak-hand bets into four or more players (-2.87 pooled, -18.6 at stations) are the
+    blueprint's to fix, not opponent modelling's: self-play trains the same all-in away heads-up
+    and three-way. The cause is training coverage: these flops are rare in self-play, and in the
+    lab four times the iterations (16M to 64M) halves the all-in there but doesn't remove it.
+    None of A, B and C adds visits there by itself; B's postflop sharing keeps its extra preflop
+    sizes from making it worse. More iterations, or a coarser key in pots of four or more, would
+    add visits; the multiway all-in is a menu question for Kevin (safeguard 1). Ceiling +2.9
+    pooled (+18.6 at stations); four times the training is worth roughly +0.7 of it, if Mark 3
+    moves as the lab does.
+  - Unopened pots (-2.56 pooled, spread over the tables) are opening and small-blind ranges unlike B0's,
+    whose options were chosen on these tables: B's 2x open reaches the part where R+ opens
+    larger (-0.92 ± 0.17); the rest is opponent modelling's.
   - The risk to plan for is coverage: rare lines, preflop and in pots of four or more, left
     near uniform. Bigger trees multiply them.
 
@@ -70,8 +90,7 @@ reconstructed, hand by hand, from what the run recorded. Everything in the run i
 (`tools/compare.py`: duplicate deals, keyed bot randomness, keyed agent draws), so:
 
 1. **B0 replays exactly.** B0 is the base of the b row (B0 against R+). Replaying it reproduced
-   the recorded base result in 30,000 of 30,000 hands at stations, and in every hand checked at
-   the other tables.
+   the recorded base result in 30,000 of 30,000 hands at each of the seven tables.
 2. **R+'s lines are found by search, not by playing Mark 3.** Mark 3's 5.9 GB file is only in
    Kevin's bucket and on his Mac. Where R+'s result differs from B0's, a depth-first search tries
    every action on R+'s menu at each of its decisions (B0's own move first) and keeps the lines
@@ -81,19 +100,24 @@ reconstructed, hand by hand, from what the run recorded. Everything in the run i
    R+ could take.
 3. **R+'s own flags prune the lines.** The t row (R+ against S) records R+'s preflop flags over
    every hand (120 a shard). A line whose flags don't fit its shard's counts is struck
-   (`analyze.py`, `reconcile`): 0 contradictions, 753 lines struck at stations.
+   (`analyze.py`, `reconcile`): 753 lines struck at stations, 440 to 2,015 at the others. Four
+   flags in 1,750 shards fit no line (one at maniacs, one at fish247, two at mixed), and each
+   is the same case: R+ moved all in, B0 raised, everyone folded to both, so R+'s result and
+   features equal B0's and the search reads the hand as B0's line. R+'s line there is unknown
+   but costs nothing (the hand's figure is 0).
 4. **Each hand's figure is the run's own**: the replayed-six-times, luck-adjusted difference
    R+ minus B0 the reader sums (`resampled`). It is put on the first decision where R+'s line
    parts from B0's; a hand with several surviving lines is split evenly between them. The parts
    add up to the run's total exactly: **R+ minus B0 at stations is -57.61 ± 4.65**, read.json's
-   figure to the cent.
+   figure to the cent, and every table's total is read.json's.
 
 What this attribution can and can't say:
 - It says where R+'s hand first went another way than B0's and how much the whole hand cost,
   not which later decision cost it. A preflop fold costs exactly what the fold gave up; a flop
   bet carries the rest of the hand with it.
-- Half the differing hands (3,780 of 7,425 at stations) have a single surviving line; the rest
-  have two or more (1,934 five or more), mostly differing in a bet size that everyone folded to,
+- Every differing hand at every table has at least one line. Half of them (3,780 of 7,425 at
+  stations, 18,728 of 38,489 over the seven tables) have a single surviving line; the rest
+  have two or more (1,934 five or more at stations), mostly differing in a bet size that everyone folded to,
   or check-then-bet against bet. The ambiguity mostly stays inside a class: of the hands a class
   touches, all its lines fall in it for 100% of the preflop folds, 78% of the smaller preflop
   raises and 72% of the weak-hand bets after the flop (`hands_unique` against `hands` in
@@ -178,14 +202,27 @@ line (`analyze.py`, `weak_bets`):
   stations fold to them, three or more don't.
 - Four- and five-way flops are rare in self-play (they need an open and two cold calls or more),
   so their information sets get few visits. Section 2's lab stand-in (Mark 3's tree and
-  schedule at 16M iterations and 10 buckets) shows what that does here. At the spots of these
-  bets (`bet_spots.py`: the 364 hands with a single line in the bets-where-B0-checks classes),
-  the lab file moves all in with a weak hand with probability 0.016 heads-up, 0.035 three-way
-  and **0.107 in pots of four or more**, and with a strong hand 0.001, 0.087 and 0.262 (uniform
-  play: 0.20 heads-up, 0.33 multiway). The all-in falls toward zero where training visits often
-  and stays near a third of uniform where it visits rarely. 11% of the four-way spots are still
-  played exactly uniformly at 16M, none of the others (at 100k: 64%, 12% and 2%). The spots are
-  ones where Mark 3 bet, but the probabilities are the lab file's own.
+  schedule with 10 buckets, at 16M and 64M iterations) shows what that does here, at the spots
+  of these bets (`bet_spots.py`: the 364 hands with a single line in the bets-where-B0-checks
+  classes; `untrained.py`, the all-in being the menu's largest raise, about 97bb). The spots
+  are ones where Mark 3 bet, but the probabilities are the lab file's own.
+
+| Hand, players in | Spots | Lab's all-in probability, 100k / 16M / 64M | Its probability of Mark 3's bet, 16M / 64M | Played uniformly, 100k / 16M / 64M |
+| --- | ---: | --- | --- | --- |
+| Weak, two | 46 | 0.13 / 0.000 / 0.000 | 0.28 / 0.26 | 2% / 0% / 0% |
+| Weak, three | 123 | 0.26 / 0.001 / 0.000 | 0.30 / 0.31 | 12% / 0% / 0% |
+| **Weak, four or more** | 134 | 0.35 / **0.093 / 0.052** | 0.24 / 0.19 | 64% / 11% / 3% |
+| Strong, two | 3 | 0.31 / 0.001 / 0.000 | 0.29 / 0.31 | 0% / 0% / 0% |
+| Strong, three | 18 | 0.44 / 0.005 / 0.001 | 0.55 / 0.44 | 17% / 0% / 0% |
+| Strong, four or more | 40 | 0.45 / 0.262 / 0.137 | 0.35 / 0.31 | 58% / 8% / 3% |
+
+(Uniform play moves all in with probability 0.20 heads-up and 0.33 multiway.) Heads-up and
+three-way, training takes the all-in at these spots to zero by 16M. In pots of four or more it
+is still 0.093 at 16M and 0.052 at 64M with a weak hand (0.262 and 0.137 with a strong one),
+falling with training but slowly, and the lab's probability of the weak-hand bets Mark 3 made
+there falls too (0.24 to 0.19) while heads-up and three-way it holds. That is what rarely
+visited information sets look like: the 64M file has about 1.25 times Mark 3's visits per
+postflop information set on average, but its four-way sets are still on their way.
 
 So, in the brief's terms:
 - **Bluffing into calling stations** is the largest leak (-18.7), and nearly all of it is in
@@ -239,6 +276,69 @@ the stack-to-pot ratio under half the real one, and the limpers' ranges those of
 The bots at stations open to 3.0 to 4.0bb (`tools/simulate.py`; all 5,312 first raises before
 R+ acted), which the tree also reads as its 2.5bb open, so R+ defends against them with a range
 meant for a cheaper price (rank 6, raised pots: -4.01 ± 1.12).
+
+## 1b. Pooled over the seven tables
+
+R+ minus B0 pooled: **-14.63 ± 1.12** (the mean of the tables, as the run pools them;
+`pooled.py`, `results/pooled.json`). By table, split by where R+ first parts from B0:
+
+| Table | R+ minus B0 | Before the flop | After the flop: weak-hand bets into four or more | After the flop: the rest |
+| --- | --- | --- | --- | --- |
+| stations | -57.61 ± 4.65 | -40.08 ± 3.40 | -18.63 ± 1.77 | +1.10 ± 2.15 |
+| maniacs | -25.56 ± 3.86 | -23.91 ± 3.48 | -0.01 ± 0.04 | -1.64 ± 1.60 |
+| fish247 | -16.36 ± 2.22 | -14.90 ± 1.79 | -1.98 ± 0.64 | +0.52 ± 0.95 |
+| mixed | -10.83 ± 2.87 | -11.27 ± 2.59 | +0.09 ± 0.13 | +0.35 ± 1.25 |
+| lags | -8.06 ± 2.53 | -9.08 ± 2.32 | -0.01 ± 0.08 | +1.03 ± 0.93 |
+| tags | +6.73 ± 1.90 | +4.02 ± 1.76 | +0.23 ± 0.17 | +2.47 ± 0.65 |
+| nits | +9.25 ± 1.52 | +5.15 ± 1.36 | +0.23 ± 0.22 | +3.87 ± 0.55 |
+| **Pooled** | **-14.63 ± 1.12** | **-12.87 ± 0.95** | **-2.87 ± 0.27** | **+1.10 ± 0.48** |
+
+Before the flop, by the pot R+ found:
+
+| Before R+ acted | Pooled | stations | maniacs | fish247 | mixed | lags | tags | nits |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A bot limped | **-6.63 ± 0.48** | -27.15 | -0.99 | -12.28 | -3.76 | -1.35 | -0.36 | -0.52 |
+| A bot raised | **-3.67 ± 0.68** | -10.62 | -18.83 | -2.50 | -4.06 | -3.67 | +7.38 | +6.58 |
+| Folded to R+ | **-2.56 ± 0.43** | -2.31 | -4.10 | -0.13 | -3.45 | -4.06 | -2.99 | -0.91 |
+
+Ranked by kind, pooled (the classes of section 1's action table):
+
+| Rank | Leak | Pooled | Where |
+| --- | --- | --- | --- |
+| 1 | Before the flop, R+ folds where B0 plays on | **-5.68 ± 0.35** | negative at all seven: stations -15.0, fish247 -7.8, maniacs -7.6, mixed -4.7; -4.00 ± 0.30 of it with four or more players in |
+| 2 | Before the flop, both raise and R+ raises smaller | **-3.40 ± 0.41** | maniacs -7.4, stations -6.9, lags -4.7 |
+| 3 | After the flop, weak-hand bets into four or more players | **-2.87 ± 0.27** | stations -18.6, fish247 -2.0 |
+| 4 | Before the flop, R+ checks or calls where B0 raises | -2.13 ± 0.44 | fish247 -6.8, stations -5.3, mostly in limped pots |
+| 5 | Before the flop, R+ raises where B0 checks or calls | -1.83 ± 0.34 | stations -6.4, maniacs -3.3 |
+| 6 | Before the flop, both raise and R+ raises larger | -1.63 ± 0.25 | negative at six of seven, maniacs -3.8 |
+| 7 | After the flop, R+ checks or calls a weak hand where B0 bets | -0.93 ± 0.10 | every table, -0.2 to -1.5, nearly all heads-up |
+| 8 | After the flop, R+ folds where B0 plays on | -0.82 ± 0.19 | maniacs -3.6 |
+| 9 | After the flop, R+ checks or calls a strong hand where B0 bets (value missed) | -0.79 ± 0.22 | fish247 -2.5, stations -2.2 |
+| 10 | After the flop, both bet and R+ bets smaller with a strong hand (value too small) | -0.37 ± 0.11 | stations -1.3 |
+| | After the flop, weak-hand bets with one or two opponents | +2.59 ± 0.13 heads-up, +0.70 ± 0.10 three-way | heads-up, positive at every table |
+| | Before the flop, R+ calls or raises where B0 folds | +1.81 ± 0.41 | nits +8.4, tags +7.0; stations -4.9, maniacs -3.2 |
+
+- **Before the flop is where R+ loses**, at every table but nits and tags. Pooled, the limped
+  pots are half of it (stations and fish247, whose bots limp), raised pots under a third
+  (maniacs most), and pots folded to R+ a fifth, spread over every table.
+- **Maniacs (-25.6) is raised pots before the flop** (-18.8): R+'s re-raises smaller than B0's
+  (-6.9), R+ calling or raising where B0 folds (-4.6), folding where B0 plays on (-4.2),
+  raising where B0 calls (-3.0), raising larger (-2.9), against +2.8 where R+ calls and B0
+  raises. After the flop R+ folds where B0 plays on (-3.6). This is the case DESIGN.md (#241)
+  makes for B's 3-bet sizes against maniacs.
+- **Nits and tags (+9.3, +6.7) are where R+ wins**: it defends and re-raises against their
+  raises where B0 folds (+3.5 and +3.9 in raised pots), and its weak-hand bets after the flop
+  win (+4.9 and +3.7 heads-up).
+- **Pots folded to R+ (-2.56)** are ranges and sizes unlike B0's: R+ folds hands B0 opens
+  (-1.13 ± 0.17) and opens hands B0 folds (+1.93 ± 0.20); its small blind completes where B0
+  raises (-1.05 ± 0.23) and raises where B0 completes (-0.82 ± 0.14); its opens are larger than
+  B0's (-0.92 ± 0.17) or smaller (-0.58 ± 0.11). B0's options were chosen on these seven tables
+  (`TUNING_TABLES`, `tools/simulate.py`), so some of this is B0 fitted to these bots.
+- **After the flop, outside pots of four or more, R+ is ahead of B0** (+1.10 ± 0.48): its
+  weak-hand bets with one or two opponents win (+2.59 ± 0.13 heads-up, +0.70 ± 0.10 three-way),
+  more than its checks where B0 bets lose (-0.91 ± 0.10 heads-up). Stations' leak after the flop is the multiway one alone.
+- **By seat** every seat loses: big blind -4.17 ± 0.57, small blind -2.95 ± 0.41, button
+  -2.69 ± 0.48, UTG -2.26 ± 0.37, CO -1.32 ± 0.45, HJ -1.23 ± 0.39.
 
 ## 2. The preflop all-ins and the folded AA
 
@@ -343,31 +443,32 @@ small VM and run the same) would cost under $1, but the Mac does it for nothing.
 **The lab stand-in.** Mark 3's numbers need the Mac, but a lab file can show how training treats
 these spots. `lab_spec.json` is Mark 3's game, menu, read rules and training schedule on the k10
 tables (10 buckets after the flop, the 169 classes before it), trained here to 16M iterations
-(17 minutes on 4 threads; 8.5M information sets visited). It has about a third of Mark 3's
-visits per postflop information set (16M over 10 buckets against 1,024M over 200) and a 64th per
-preflop one, so it is a guide to which spots training reaches, not to Mark 3's frequencies.
-Read at the same 606 spot-lines (`untrained.py`; "uniform": exactly the uniform file's
-probabilities, an information set training never moved):
+(17 minutes on 4 threads; 8.5M information sets visited) and on to 64M (112 minutes more, the
+cores shared with the reconstructions; 11.5M). At 16M it has about a third of Mark 3's visits
+per postflop information set (16M over 10 buckets against 1,024M over 200) and a 64th per
+preflop one; at 64M about 1.25 times and a 16th. So it is a guide to which spots training
+reaches and which way it moves them, not to Mark 3's frequencies. Read at the same 606
+spot-lines (`untrained.py`; "uniform": exactly the uniform file's probabilities, an information
+set training never moved):
 
-| Spots | Spot-lines | All-in probability, 100k / 16M | Played uniformly, 100k / 16M |
+| Spots | Spot-lines | All-in probability, 100k / 16M / 64M | Played uniformly, 100k / 16M / 64M |
 | --- | ---: | --- | --- |
-| AKo, every level | 345 | 0.42 / 0.40 | 17% / 0.3% |
-| Other hands, read as a 3-bet | 91 | 0.28 / 0.25 | 53% / 2% |
-| Other hands, read as a 4-bet | 69 | 0.26 / 0.26 | 80% / 17% |
-| Other hands, read as a 5-bet or later | 100 | 0.34 / 0.36 | 83% / 29% |
-| The folded AA (the fold's probability) | 1 | 0.33 / 0.33 | uniform / uniform |
+| AKo, every level | 345 | 0.42 / 0.40 / 0.31 | 17% / 0.3% / 0.3% |
+| Other hands, read as a 3-bet | 91 | 0.28 / 0.25 / 0.18 | 53% / 2% / 2% |
+| Other hands, read as a 4-bet | 69 | 0.26 / 0.26 / 0.20 | 80% / 17% / 13% |
+| Other hands, read as a 5-bet or later | 100 | 0.34 / 0.36 / 0.33 | 83% / 29% / 14% |
+| The folded AA (the fold's probability) | 1 | 0.33 / 0.33 / 0.33 | uniform at all three |
 
-- AKo's all-ins are what training makes of these spots: at 16M the lab moves all in there 40%
-  of the time, at spots it has trained.
-- The weak hands' squeezes over limpers (read as 3-bets) are trained too, and the lab also
-  moves all in with them a quarter of the time. Whether that is where training ends on a tree
-  that reads three limpers as an open and two calls, or a stage on the way, Mark 3's numbers
-  would show.
+- AKo's all-ins are what training makes of these spots: the lab moves all in there 40% of the
+  time at 16M and 31% at 64M, at spots it has trained.
+- The weak hands' squeezes over limpers (read as 3-bets) are trained too, and the lab moves all
+  in with them a quarter of the time at 16M and a sixth at 64M: falling with training, not gone.
+  Where Mark 3 stands, its numbers would show.
 - Deeper (read as 4-bets and 5-bets), a fifth to a third of the weak hands' spots are still
-  untouched at 16M.
-- The AA spot isn't reached in 16M iterations: the lab plays it uniformly, folding a third of the
-  time. Mark 3 has 64 times the preflop visits and may have reached it. Its fold, a keyed draw,
-  says only that the fold had a positive probability.
+  untouched at 16M, an eighth at 64M.
+- The AA spot isn't reached in 64M iterations: the lab plays it uniformly, folding a third of the
+  time. Mark 3 has 16 times the 64M file's preflop visits and may have reached it. Its fold, a
+  keyed draw, says only that the fold had a positive probability.
 
 **The folded AA (lags, hand 5,399).** R+ on the button with AhAc:
 
@@ -411,15 +512,26 @@ The designs are those of #241 (`s1b/DESIGN.md` on its branch): A (re-raises on t
 tree), B (recommended there: opens 2x, 2.5x, 5x; 3-bets of the min, 3x, 1.1 and 2 pots; 4-bets
 of the min, 2.25x and 1.1 pots; all-in at every level; postflop shared by stack-to-pot band;
 only the small blind limps) and C (B with limps for every seat and a multiway flop raise). Each
-leak above, with the choice that would reach it and what the evidence says it is worth:
+leak, with the choice that would reach it and what the evidence says it is worth (the first five
+rows add up to R+ minus B0; the all-ins sit inside the first three):
 
-PLACEHOLDER_Q3_TABLE
+| Leak (where R+ first parts from B0) | Stations | Pooled | What reaches it | Estimate for blueprint 2 | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Before the flop, limped pots | -27.15 ± 2.73 | **-6.63 ± 0.48** | Training, on any tree; C's limps. Not A or B: they keep the limp read | C: +0 to +4 pooled at equal training. Training 2.8 times longer: +3.3 ± 0.7 pooled in limped hands (+15.2 ± 4.0 at stations) | Point 1; `LIMP_APPROX.md` |
+| Before the flop, raised pots | -10.62 ± 1.81 | **-3.67 ± 0.68** (maniacs -18.8) | B's opens and 3-bet sizes; A's re-raises in part | At most +3.7 pooled; less, since part is B0 folding well | Point 3; DESIGN.md's maniacs case |
+| Before the flop, pots folded to R+ | -2.31 ± 0.88 | **-2.56 ± 0.43** | B's 2x open, for R+'s larger opens; the ranges are opponent modelling's | At most +0.9 pooled | Point 4 |
+| After the flop, weak-hand bets into four or more players | -18.63 ± 1.77 | **-2.87 ± 0.27** | Training in pots of four or more (iterations, a coarser key there); the multiway all-in (a menu trade-off, Kevin's) | Ceiling +2.9 pooled, +18.6 at stations; four times the training, roughly +0.7 pooled (+4 to +5 at stations) | Point 2; section 1 |
+| After the flop, everything else | +1.10 ± 2.15 | +1.10 ± 0.48 | Nothing to close | | Section 1b |
+| The flagged preflop all-ins (inside the first three rows) | -4.95 ± 1.07 | -2.06 ± 0.28, and -0.64 ± 0.19 with top-5% hands | The limp-read half with the first row; the menu half with B's big re-raises | At most +1.2 pooled for the menu half | Point 5; section 2 |
+| Rarely trained lines (the AA fold) | | -0.02 (-0.17 at lags) | Nothing in the designs; coverage measured in the lab | Small in bb/100; a quality risk | Point 6 |
 
-**1. Limped pots are the largest leak, and only limps on the tree (C) or a better limp read
-reach them.** At stations they carry -38.6 ± 3.9 of -57.6 (PLACEHOLDER_POOLED_LIMP). Design B
-keeps today's read (a limp is the 2.5bb open), so B leaves the limped-pot preflop leaks where
-they are: the folds of cheap hands (-12.1 ± 1.0 at stations), the isolation sizes
-(-4.7 ± 1.3), flatting where B0 isolates (-4.3 ± 1.4), half of the flagged all-ins
+**1. Limped pots are the largest leak before the flop, and only training, limps on the tree (C)
+or a better limp read reach them.** At stations they carry -38.6 ± 3.9 of -57.6; pooled
+-8.52 ± 0.64 of -14.6, -6.63 ± 0.48 of it before the flop (stations -27.2, fish247 -12.3, mixed
+-3.8, the others under 1.4). Design B keeps today's read (a limp is the 2.5bb open), so B leaves
+the limped-pot preflop leaks where they are: the folds of cheap hands (-12.1 ± 1.0 at stations,
+-3.03 ± 0.18 pooled), flatting where B0 isolates (-4.3 ± 1.4, -1.88 ± 0.26 pooled), the
+isolation sizes (-4.7 ± 1.3, -1.07 ± 0.23 pooled), half of the flagged all-ins
 (-0.90 ± 0.17 pooled). (The bets after the flop in limped pots are point 2's: they cost as much
 a bet in raised pots of four.) But the lab has measured what a limp tree buys, and it is small
 at equal training (`phase8b/s1a/LIMP_APPROX.md`):
@@ -427,30 +539,37 @@ at equal training (`phase8b/s1a/LIMP_APPROX.md`):
   +3.10 ± 4.39, pooled -0.16 ± 0.84 (P2); the ceiling at lab scale +4.4 pooled (rule 4);
 - S's own tree trained 2.8 times longer, in limped hands: stations **+15.19 ± 4.03**, pooled
   +3.28 ± 0.71; Mark 3 over the lab's S64 at stations +12.43 ± 10.44 (Kevin's Mac).
-So what moves the limped-pot loss at stations is training, on either tree, more than the tree.
-That fits what the limp read does to R+ here: it sends R+ into lines self-play rarely reaches
-(an open with two or three cold calls, a squeeze, a cold call of a 3-bet), where the strategy is
-least trained (the folded AA and the deep all-ins of section 2 are the visible cases; the lab
-stand-in at 16M still plays a fifth to a third of the weak hands' 4-bet and 5-bet spots
-uniformly, and hasn't reached the AA spot). Estimate for blueprint 2: C's limps, +0 to +4 pooled at equal training
-(the lab's ceiling), most of it at stations and fish247; whatever C adds, its 8.2M preflop
-decision points sit mostly on rare limp-raise lines, the same undertraining in a bigger tree
-(DESIGN.md's own caveat). The rest of the limped-pot loss to B0 is B0 exploiting these bots
-(isolating bigger, limping behind cheaply, checking weak hands down): the lab's cross-fitted
-best first decision against limps gains +8.84 ± 0.91 pooled (+43.8 at fish247), and that is
-opponent modelling (L3), not an abstraction choice.
 
-**2. Weak-hand bets in pots of four or more players are the largest single leak, and blueprint
-2 can reach them.** -18.6 ± 1.8 at stations (PLACEHOLDER_POOLED_MW). Against one or two stations
-R+'s weak-hand bets cost nothing (+0.1, -0.2), so the leak isn't bluffing into calling stations
-as such, which would be an exploitation problem; it is R+ betting weak hands into three or more
-opponents as often as into one, a fifth of the time all in at a stack-to-pot ratio near 20.
-That is unsound against any field, so it is a blueprint problem:
+So what moves the limped-pot loss is training, on either tree, more than the tree. That fits
+what the limp read does to R+ here: it sends R+ into lines self-play rarely reaches (an open
+with two or three cold calls, a squeeze, a cold call of a 3-bet), where the strategy is least
+trained (the folded AA and the deep all-ins of section 2 are the visible cases; the lab
+stand-in still plays an eighth of the weak hands' 4-bet and 5-bet spots uniformly at 64M, a
+fifth to a third at 16M, and hasn't reached the AA spot). Estimate for blueprint 2: C's limps, +0 to +4
+pooled at equal training (the lab's ceiling), most of it at stations and fish247; whatever C
+adds, its 8.2M preflop decision points sit mostly on rare limp-raise lines, the same
+undertraining in a bigger tree (DESIGN.md's own caveat). The rest of the limped-pot loss to B0
+is B0 exploiting these bots (isolating bigger, limping behind cheaply, checking weak hands
+down): the lab's cross-fitted best first decision against limps gains +8.84 ± 0.91 pooled
+(+43.8 at fish247), and that is opponent modelling (L3), not an abstraction choice.
+
+**2. Weak-hand bets in pots of four or more players are the largest single leak at stations,
+and blueprint 2 can reach them.** -18.6 ± 1.8 at stations, -2.0 ± 0.6 at fish247 (1.95bb a
+bet against stations' 11.1: fish247's bots fold more), nothing elsewhere: the other tables
+rarely see a four-way flop (78 such spots at mixed, 33 at lags, 27 at maniacs, 11 at nits and 7
+at tags, against 3,241 at stations and 2,213 at fish247). Pooled -2.87 ± 0.27. Against one or
+two stations R+'s weak-hand bets cost nothing (+0.1, -0.2), and against one or two opponents
+they win (+2.59 ± 0.13 heads-up, positive at every table; +0.70 ± 0.10 three-way), so the leak
+isn't bluffing into calling stations as such, which would be an exploitation problem; it is R+
+betting weak hands into three or more opponents as often as into one, a fifth of the time all
+in at a stack-to-pot ratio near 20. Self-play trains that all-in away heads-up and three-way
+(section 1: the lab's all-in there is 0.000 by 16M), so it is a blueprint problem, of coverage:
 - **Training coverage after the flop in pots of four or more.** These flops are rare in
   self-play (they need an open and two cold calls or more), so their information sets get few
-  visits (the lab stand-in at 16M moves all in with a weak hand at these spots with
-  probability 0.107 in pots of four or more, against 0.016 heads-up, and still plays 11% of
-  them uniformly). None of A, B and C adds visits there by itself. B's sharing
+  visits: the lab stand-in moves all in with a weak hand at these spots with probability 0.093
+  at 16M and 0.052 at 64M, and plays 11% and then 3% of them uniformly. Four times the
+  iterations halves the all-in and lowers the other bets (0.24 to 0.19) but doesn't close it.
+  None of A, B and C adds visits there by itself. B's sharing
   by players in, last raiser and stack-to-pot band (DESIGN.md, section 3.3) keeps B's extra
   preflop sizes from splitting these flops further, which matters (without it, B's three opens
   and four 3-bets would divide the same visits among more trees), but it doesn't pool different
@@ -460,38 +579,60 @@ That is unsound against any field, so it is a blueprint problem:
   yet, DESIGN.md 3.1). Each is a trade-off to measure in the lab before it is adopted.
 - **The multiway menu.** A, B and C keep `six-lean`'s menus after the flop: in pots of three or
   more, one size or all in, then all in only. The all-in is where a fifth of these bets go and a
-  third of the cost (-6.59 ± 1.04). Taking it out at a high stack-to-pot ratio, or adding a
-  smaller size, is a menu trade-off that the training choice above may make unnecessary. It is
-  also one with a translation cost (an opponent's all-in there would be read as the two-thirds
-  bet), so by safeguard 1 it goes to Kevin with a measured cost, not adopted here.
-- **Estimate.** If R+ checked these hands as B0 does, it would gain the leak's +18.6 at stations:
-  a ceiling, since a sound strategy still bets some weak hands multiway. If it bet them at the
-  three-way cost (-0.1bb a bet), the gain is +18.5; the share training closes is what the lab
-  check below measures.
-- **A $0 check before the paid run.** `bet_spots.py` and `spots.py --from` read any lab file
-  at these spots; the share of weak-hand bets into four or more players, by training length (16M,
-  64M) and, once E4a exists, with sharing, says whether B's sharing closes it. On Kevin's Mac the
-  same command gives Mark 3's own frequencies there (`results/bet_spots.json`).
+  third of the cost (-6.59 ± 1.04 at stations). Taking it out at a high stack-to-pot ratio, or
+  adding a smaller size, is a menu trade-off that the training choice above may make
+  unnecessary. It is also one with a translation cost (an opponent's all-in there would be read
+  as the two-thirds bet), so by safeguard 1 it goes to Kevin with a measured cost, not adopted
+  here.
+- **Estimate.** If R+ checked these hands as B0 does, it would gain the leak's +18.6 at stations
+  and +2.9 pooled: a ceiling, since a sound strategy still bets some weak hands multiway. If it
+  bet them at the three-way cost (-0.1bb a bet), the gain is nearly the same. What four times
+  the training buys, if Mark 3's bets there fell as the lab's did from 16M to 64M (its all-ins
+  by 0.56 to 0.69 times, its smaller bets by 0.82): the all-ins' -6.59 and the smaller bets'
+  -11.96 at stations become about -13.5 to -14.4, +4 to +5 at stations, roughly +0.7 pooled. A
+  rough guide only: the lab's buckets are 10, Mark 3's 200.
+- **A $0 check before the paid run.** `bet_spots.py`, `spots.py --from` and `untrained.py` read
+  any lab file at these spots (as here at 16M and 64M); once E4a exists, the same with sharing
+  says whether B's sharing moves it, and a lab file with a coarser key in pots of four or more
+  what that buys. On Kevin's Mac the same commands give Mark 3's own frequencies there
+  (`results/bet_spots.json`).
 - Search recovered +6.4 ± 6.2 of R+'s loss at stations (G, read.json), but S still loses
   -51.3 ± 7.1 to B0 there.
 
-**3. The bots' 3-4bb opens read as 2.5bb.** At stations every bot open is 3.0 to 4.0bb, read as
-the menu's 2.5bb, so R+ defends at a price better than the real one: -4.0 ± 1.1 where R+ plays
-and B0 folds, -12.0 ± 2.0 in all raised pots. B's opens of 2x, 2.5x and 5x put a 3-4bb open
-between 2.5 and 5bb, read as one or the other by the pseudo-harmonic draw, closer to its real
-price on average. This is DESIGN.md's "unlimped preflop, facing raises" line (maniacs -26.9 there,
-3-bet sizes); at stations it is worth at most the -4.0 ± 1.1, and some of that is B0 folding
-well against these bots' strong raising ranges.
+**3. Raised pots before the flop, -3.67 ± 0.68 pooled, are B's target.** Maniacs carries most
+of it (-18.8 ± 2.9): re-raises smaller than B0's (-6.9), playing on where B0 folds (-4.6),
+folding where B0 plays on (-4.2), raising where B0 calls (-3.0), raising larger (-2.9). That is
+DESIGN.md's "unlimped preflop, facing raises" line (maniacs -26.9 there, 3-bet sizes), and B's
+3-bets of 1.1 and 2 pots are its answer. At stations (-10.6 ± 1.8) every bot open is 3.0 to
+4.0bb, read as the menu's 2.5bb, so R+ defends at a price better than the real one (-4.0 ± 1.1
+where R+ plays and B0 folds); B's opens of 2x, 2.5x and 5x put a 3-4bb open between 2.5 and 5bb,
+read as one or the other by the pseudo-harmonic draw, closer to its real price on average. At
+nits and tags the same defence wins (+3.5 and +3.9 where R+ plays and B0 folds), so B0's folds
+are fitted to these bots, not right in general. Estimate: at most +3.7 pooled if B closed all
+of it, and less, since part of it is B0 folding well against strong raising ranges.
 
-**4. The flagged all-ins, -2.06 ± 0.28 pooled.** Not a bug (section 2). The half from the limp
+**4. Pots folded to R+, -2.56 ± 0.43 pooled, spread over the tables.** R+'s opening ranges and sizes
+differ from B0's: it folds hands B0 opens (-1.13 ± 0.17) and opens hands B0 folds
+(+1.93 ± 0.20); its small blind completes where B0 raises (-1.05 ± 0.23) and raises where B0
+completes (-0.82 ± 0.14); its opens are larger than B0's (-0.92 ± 0.17) or smaller
+(-0.58 ± 0.11). B's 2x open reaches the larger opens (at most +0.9 pooled). The rest is ranges,
+and B0's options were chosen on these seven tables (`TUNING_TABLES`, `tools/simulate.py`):
+adapting ranges to these bots is opponent modelling's, not the blueprint's.
+
+**5. The flagged all-ins, -2.06 ± 0.28 pooled.** Not a bug (section 2). The half from the limp
 read (-0.90 ± 0.17) goes with point 1. The other half (-1.15 ± 0.22) is the menu's all-in at the
 3-bet, 4-bet and 5-bet levels where the menu's only other raise is 3x or 2.25x or none; B's 3-bets
 of 1.1 and 2 pots and 4-bets of 1.1 pots give big raises that aren't all in. If B's added sizes
 replaced every one of those all-ins with something B0-like, the gain would be at most about +1.2
-pooled; since much of it is AKo, whose all-in is often right, expect less. Mark 3's frequencies
-(the Mac command above) say how much of the menu's all-in Mark 3 actually plays with each hand.
+pooled; since much of it is AKo, whose all-in is often right, expect less. The all-ins with
+hands inside the top 5% (pairs 77 and up, AKs, AQs, AJs; not flagged) cost another
+-0.64 ± 0.19 pooled, the same menu question from the other side: of the 182 such hands with a
+single line, the 138 where R+ was called come out level with B0 (-0.1bb a hand), and the 44
+where everyone folded to the all-in lose 8.5bb a hand, the chips B0's smaller raise won from
+the hands that called it. Mark 3's frequencies (the Mac command above) say how much of the
+menu's all-in Mark 3 actually plays with each hand.
 
-**5. Rarely trained lines.** The folded AA and the weak-hand squeezes are information sets that
+**6. Rarely trained lines.** The folded AA and the weak-hand squeezes are information sets that
 self-play seldom visits. In bb/100 they are small (the AA fold -0.17 at lags), but they are the
 kind of error no gate in the plan measures directly, and B and C both add preflop lines (B 15.9M
 shared decision points, C 40.6M), most of them rare. Two things would bound it at $0 before
@@ -501,29 +642,33 @@ in the design, iterations counted per information set the tables reach, not per 
 (Route 1's r = 12 is per set of the tree).
 
 **What this doesn't change in #241.** B's case rests on robustness to off-menu sizes (LBR6-wide-T)
-and on 3-bet sizes against maniacs; nothing here argues against it. What this diagnosis adds:
-- against the weak bots, the biggest losses (limped pots, bluffs into stations) are mostly not
-  reachable by any of A, B or C;
-- the one design lever on limped pots, C's limps, is worth at most a few bb/100 pooled by the
-  lab's measurement;
-- training coverage of rare preflop lines is a quality risk the larger trees make bigger.
+and on 3-bet sizes against maniacs; nothing here argues against it, and the raised pots before
+the flop (-3.7 pooled, maniacs most) are where it should gain. What this diagnosis adds:
+- pooled, the loss is before the flop (-12.9 of -14.6), and the largest part of it, limped pots
+  (-6.6), is out of A's and B's reach; C's limps are worth at most a few bb/100 pooled by the
+  lab's measurement, and training moved limped pots more than the tree did;
+- the largest single leak at stations, weak-hand bets into four or more players, is reachable
+  only through training coverage there or the multiway menu, which no design changes;
+- training coverage of rare lines, preflop and in pots of four or more, is a quality risk the
+  larger trees make bigger.
 
 ## Files, and how to run it again
 
-Everything here ran in a cloud session's container (4 cores, 15 GB) in about two hours, $0.
+Everything here ran in a cloud session's container (4 cores, 15 GB), $0 (times below).
 `diagnosis/`:
 
 | File | What |
 | --- | --- |
 | `reconstruct.py` | B0 replayed and R+'s lines found, one JSON line a hand (section "How the hands were recovered") |
-| `analyze.py` | The checks, the label reconciliation and every split of section 1 |
+| `analyze.py` | The checks, the label reconciliation and every split of section 1, for one table |
+| `pooled.py` | The seven tables' splits pooled as the run pools them (section 1b) |
 | `spots.py` | The flagged spots placed and read; `--from` rereads them with any strategy (Mark 3 on the Mac) |
 | `allins.py` | Section 2's tables: the flags by how the tree read them, and their cost |
 | `bet_spots.py` | Section 1's bets after the flop where B0 checks, as spots `spots.py --from` can reread |
-| `untrained.py` | A strategy's play at a spots file (all-in spots or bet spots), against the uniform file |
+| `untrained.py` | A strategy's play at a spots file (all-in spots or bet spots): its probability of R+'s move and of the all-in, and where it is still the uniform file's |
 | `mk_uniform.py` | The uniform file: a lab file's header with every probability 0 |
 | `lab_spec.json` | The lab spec (Mark 3's game and training schedule, k10 tables, 4 threads) |
-| `results/` | The outputs: `TABLE.json` (analyze), `spots.json` and `bet_spots.json` with their rereads by the uniform file and the lab files at 100k and 16M, `allins.json`, `replay_check.json` |
+| `results/` | The outputs: `TABLE.json` for each of the seven tables (analyze), `pooled.json`, `spots.json` and `bet_spots.json` with their rereads by the uniform file and the lab files at 100k, 16M and 64M (`spots_*`, `bets_*`) and `untrained.py`'s reading of each (`untrained_*`), `allins.json`, `replay_check.json` |
 
 The reconstructions themselves (63 MB of JSON lines a table) are not kept; they come back with:
 
@@ -532,18 +677,26 @@ mkdir -p /tmp/r0s && tar -xJf docs/research/runs/s1b/r0_search/judged_results/re
 engine/target/release/abstraction-build build --out k10 --buckets 10          # about a minute
 engine/target/release/blueprint train --spec diagnosis/lab_spec.json --dir lab --until 100000
 python -I diagnosis/mk_uniform.py lab/strategy-100000.bps uniform.bps   # pip install xxhash
-python -I diagnosis/reconstruct.py stations /tmp/r0s/s1b-r0s-judged/results uniform.bps k10 rec --jobs 4
-python -I diagnosis/analyze.py /tmp/r0s/s1b-r0s-judged/results rec stations > stations.json
+for t in stations mixed nits tags lags maniacs fish247; do
+  python -I diagnosis/reconstruct.py $t /tmp/r0s/s1b-r0s-judged/results uniform.bps k10 rec --jobs 4
+  python -I diagnosis/analyze.py /tmp/r0s/s1b-r0s-judged/results rec $t > $t.json
+done
+python -I diagnosis/pooled.py stations.json mixed.json nits.json tags.json lags.json maniacs.json fish247.json > pooled.json
 python -I diagnosis/spots.py /tmp/r0s/s1b-r0s-judged/results uniform.bps k10 spots.json --jobs 4
 python -I diagnosis/bet_spots.py /tmp/r0s/s1b-r0s-judged/results rec stations bet_spots.json
 engine/target/release/blueprint train --spec diagnosis/lab_spec.json --dir lab16 --until 16000000
-L='blueprint:lab16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1'
+engine/target/release/blueprint train --spec diagnosis/lab_spec.json --dir lab16 --until 64000000  # resumes
 U='blueprint:uniform.bps?tables=k10&read=never-all-in+near-all-in&map=1'
 python -I diagnosis/spots.py spots.json uniform.bps k10 spots_uniform.json --from --strategy "$U"
-python -I diagnosis/spots.py spots.json uniform.bps k10 spots_lab16m.json --from --strategy "$L"
-python -I diagnosis/untrained.py spots.json spots_uniform.json spots_lab16m.json
+for n in 16 64; do
+  L="blueprint:lab16/strategy-${n}000000.bps?tables=k10&read=never-all-in+near-all-in&map=1"
+  python -I diagnosis/spots.py spots.json uniform.bps k10 spots_lab${n}m.json --from --strategy "$L"
+  python -I diagnosis/untrained.py spots.json spots_uniform.json spots_lab${n}m.json > untrained_spots_${n}m.json
+done
 ```
 
 (paths under `docs/research/runs/s1b/r0_search/` shortened; `lab_spec.json`'s `abstraction` is
-the k10 folder; the bet spots are reread the same way). Stations takes 13 minutes on 4 cores,
-the spots 5, the 16M lab file 17.
+the k10 folder; the bet spots are reread the same way). A table takes 13 minutes to
+reconstruct on 4 cores (13 to 23 while sharing them with the lab training), the analysis of
+all seven 20 seconds, the spots 5 minutes, the 16M lab file 17 and the 64M one an estimated
+50 more on 4 free cores (112 here, sharing them).

@@ -3984,6 +3984,29 @@
     "hands_unique": 94
    }
   ],
+  "by_phase": [
+   {
+    "part": "before the flop",
+    "bb100": -40.08,
+    "se": 3.4,
+    "hands": 4845,
+    "hands_unique": 4504
+   },
+   {
+    "part": "after the flop: weak-hand bets into four or more players",
+    "bb100": -18.63,
+    "se": 1.77,
+    "hands": 580,
+    "hands_unique": 429
+   },
+   {
+    "part": "after the flop: everything else",
+    "bb100": 1.1,
+    "se": 2.15,
+    "hands": 2424,
+    "hands_unique": 2099
+   }
+  ],
   "weak_bets_after_the_flop": {
    "2 players in": {
     "spots": 1715.1,
