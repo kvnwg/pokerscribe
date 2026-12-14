@@ -9,6 +9,8 @@ use std::fmt;
 
 use nlhe::{Action, Chips, State, Street};
 
+use crate::share::ActionLabel;
+
 /// One bet or raise size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Size {
@@ -313,17 +315,57 @@ impl Menus {
 /// and offered once. The call is left out when `may_call` is false and some raise is on
 /// offer (how a menu takes the limp away). Nothing is appended once the hand is over.
 pub(crate) fn offer(state: &State, sizes: &[Size], may_call: bool, out: &mut Vec<Action>) {
+    offer_each(state, sizes, may_call, |action, _| out.push(action));
+}
+
+/// [`offer`] with each action's [`ActionLabel`] (design B's shared storage,
+/// [`crate::share`]): the same actions in the same order, appended to `actions`, and beside
+/// each its label, appended to `labels`. Fold, check and call are themselves; a raise is
+/// labelled by the sizes that land on its amount (bit `i` for `sizes[i]`, in the list's own
+/// order) and [`ActionLabel::ALL_IN`] when its amount is the actor's whole stack. Both forms
+/// come from one walk over the sizes, so they agree action for action.
+///
+/// Panics on a list of 64 sizes or more: bit 63 is the all-in bit.
+pub(crate) fn offer_labelled(
+    state: &State,
+    sizes: &[Size],
+    may_call: bool,
+    actions: &mut Vec<Action>,
+    labels: &mut Vec<ActionLabel>,
+) {
+    assert!(
+        sizes.len() < 64,
+        "a list of {} sizes: labels have 63 bits for sizes (bit 63 is all in)",
+        sizes.len()
+    );
+    offer_each(state, sizes, may_call, |action, label| {
+        actions.push(action);
+        labels.push(label);
+    });
+}
+
+/// [`offer`]'s actions, each passed to `emit` with its label (see [`offer_labelled`]).
+#[inline(always)]
+fn offer_each(
+    state: &State,
+    sizes: &[Size],
+    may_call: bool,
+    mut emit: impl FnMut(Action, ActionLabel),
+) {
     let Some(seat) = state.current_player() else {
         return;
     };
     let legal = state.legal_actions();
-    let mut raises = [0 as Chips; MAX_SIZES];
+    // Each raise's amount, and the sizes that land on it (bit `i` for `sizes[i]`).
+    let mut raises = [(0 as Chips, 0u64); MAX_SIZES];
     let mut n = 0;
+    let mut all_in = None;
     if let Some(range) = legal.raise {
+        all_in = Some(range.max_to);
         let max_bet = state.max_bet();
         let to_call = max_bet - state.bets()[seat];
         let pot_after_call = (state.pot() + to_call) as f64;
-        for &size in sizes {
+        for (i, &size) in sizes.iter().enumerate() {
             let target = match size {
                 Size::Pot(share) => max_bet as f64 + share * pot_after_call,
                 Size::Times(_) if max_bet == 0 => continue,
@@ -334,23 +376,37 @@ pub(crate) fn offer(state: &State, sizes: &[Size], may_call: bool, out: &mut Vec
             let to = target
                 .round()
                 .clamp(range.min_to as f64, range.max_to as f64) as Chips;
-            if n < MAX_SIZES && !raises[..n].contains(&to) {
-                raises[n] = to;
-                n += 1;
+            // Sizes past the 64th set no bit (`offer_labelled` refuses such lists).
+            let bit = 1u64.checked_shl(i as u32).unwrap_or(0);
+            match raises[..n].iter_mut().find(|r| r.0 == to) {
+                Some(r) => r.1 |= bit,
+                None if n < MAX_SIZES => {
+                    raises[n] = (to, bit);
+                    n += 1;
+                }
+                None => {}
             }
         }
-        raises[..n].sort_unstable();
+        // The amounts are distinct: any sort gives one order.
+        raises[..n].sort_unstable_by_key(|r| r.0);
     }
     if legal.fold {
-        out.push(Action::Fold);
+        emit(Action::Fold, ActionLabel::Fold);
     }
     if legal.check {
-        out.push(Action::Check);
+        emit(Action::Check, ActionLabel::Check);
     }
     if legal.call.is_some() && (may_call || n == 0) {
-        out.push(Action::Call);
+        emit(Action::Call, ActionLabel::Call);
     }
-    out.extend(raises[..n].iter().map(|&to| Action::RaiseTo(to)));
+    for &(to, mask) in &raises[..n] {
+        let mask = if Some(to) == all_in {
+            mask | ActionLabel::ALL_IN
+        } else {
+            mask
+        };
+        emit(Action::RaiseTo(to), ActionLabel::Raise(mask));
+    }
 }
 
 /// How many bets and raises have been made on the street `state` is on.
@@ -602,5 +658,90 @@ mod tests {
         assert!(m.validate().is_err());
         m.streets[2][0] = vec![Size::AllIn; MAX_SIZES + 1];
         assert!(matches!(m.validate(), Err(MenuError::TooManySizes { .. })));
+    }
+
+    /// Every state of the tree `menus` makes from `root`, depth first.
+    fn every_state(root: &State, menus: &Menus, mut f: impl FnMut(&State)) {
+        let mut stack = vec![root.clone()];
+        while let Some(s) = stack.pop() {
+            f(&s);
+            for a in actions(menus, &s) {
+                let mut next = s.clone();
+                next.apply(a).unwrap();
+                stack.push(next);
+            }
+        }
+    }
+
+    /// `offer_labelled` gives `offer`'s actions and one label each: fold, check and call
+    /// themselves, a raise the sizes that land on it (worked out here from `offer` alone, by
+    /// offering each size by itself) and the all-in bit exactly when it is the whole stack.
+    #[test]
+    fn the_labelled_offer_is_the_offer() {
+        let mut short_first = Menus::standard();
+        // Sizes out of order, a multiple with nothing to multiply after the flop, and two
+        // sizes that often land together (a pot bet and all in).
+        short_first.streets[1] = vec![
+            vec![
+                Size::Pot(1.0),
+                Size::Pot(0.33),
+                Size::Times(2.0),
+                Size::AllIn,
+            ],
+            vec![Size::MinRaise, Size::Times(1.5), Size::AllIn],
+        ];
+        let mut states = 0;
+        for (menus, stack) in [
+            (Menus::standard(), 2_000),
+            (Menus::standard(), 600),
+            (Menus::small(), 1_500),
+            (short_first, 1_200),
+            (Menus::push_fold(), 1_000),
+        ] {
+            let sizes_of = |s: &State| menus.sizes(s.street(), raises_this_street(s));
+            every_state(&hand(stack), &menus, |s| {
+                states += 1;
+                let may_call =
+                    !(s.street() == Street::Preflop && s.history().is_empty()) || menus.limp;
+                let mut plain = Vec::new();
+                offer(s, sizes_of(s), may_call, &mut plain);
+                let (mut acts, mut labels) = (Vec::new(), Vec::new());
+                offer_labelled(s, sizes_of(s), may_call, &mut acts, &mut labels);
+                assert_eq!(acts, plain);
+                assert_eq!(labels.len(), acts.len());
+                let max_to = s.legal_actions().raise.map(|r| r.max_to);
+                for (a, l) in acts.iter().zip(&labels) {
+                    let expected = match *a {
+                        Action::Fold => ActionLabel::Fold,
+                        Action::Check => ActionLabel::Check,
+                        Action::Call => ActionLabel::Call,
+                        Action::RaiseTo(to) => {
+                            let mut mask = 0u64;
+                            for (i, &size) in sizes_of(s).iter().enumerate() {
+                                let mut one = Vec::new();
+                                offer(s, &[size], true, &mut one);
+                                if one.contains(&Action::RaiseTo(to)) {
+                                    mask |= 1 << i;
+                                }
+                            }
+                            if Some(to) == max_to {
+                                mask |= ActionLabel::ALL_IN;
+                            }
+                            ActionLabel::Raise(mask)
+                        }
+                    };
+                    assert_eq!(*l, expected, "{a:?} at {:?}", s.history());
+                }
+            });
+        }
+        assert!(states > 1_000, "{states} states");
+    }
+
+    #[test]
+    #[should_panic(expected = "bit 63 is all in")]
+    fn labels_need_a_bit_for_the_all_in() {
+        let sizes = [Size::Pot(1.0); 64];
+        let (mut acts, mut labels) = (Vec::new(), Vec::new());
+        offer_labelled(&hand(10_000), &sizes, true, &mut acts, &mut labels);
     }
 }
