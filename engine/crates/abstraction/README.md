@@ -58,12 +58,43 @@ Each street can be built on its own, which keeps the peak memory to that street'
 
 The turn reads `river.abs` from the directory and the flop reads `turn.abs`.
 
+### A set with its own count on one street (mixed bucket counts)
+
+Each street's count is its own. Design B's tables (S1b's second blueprint,
+`docs/research/runs/s1b/blueprint2/INTERFACES.md`, part 8) have a flop of 1,000 buckets over
+k200's turn and river: build the flop over a directory of built tables with `--over`, into a
+directory of its own.
+
+```bash
+./target/release/abstraction-build build --flop 1000 --streets flop --over ~/abstraction/k200 --out ~/abstraction/bp2-mixed
+```
+
+That checks `k200` (it loads as one set and chains, see below), copies its `turn.abs` and
+`river.abs` into `bp2-mixed` byte for byte, builds `flop.abs` over the turn table (two bytes a
+hand, since it has more than 256 buckets; its `built_from` is `turn table <k200's turn
+checksum>`), then loads `bp2-mixed` as a set and checks that it chains and that the copies are
+`k200`'s. The log gets the flop's report and a `copied` line for each copy. With `--over`,
+`--streets` is `flop`, `turn,flop` or `river,turn,flop`: a street built anew needs every street
+before it built over it. `--over` and `--out` must differ, and `--ranks` must be the tables'.
+Every check runs before anything is written. On 4 cores the flop takes a few minutes (the
+river's and the turn's equities first, then the 1,000-bucket k-means); see "Build time".
+
+The blueprint reads such a set as any other: `TablesInfo.buckets` is `[169, 1000, 200, 200]`,
+and its turn and river checksums are k200's.
+
+**Chains.** A flop or turn table's header names the table it was built over in `built_from`
+(`turn table <checksum>`, `river table <checksum>`; a turn over slices of river equity names
+none). `Abstraction::check_chain` checks that each names the next table of its set, and
+`abstraction-build check` reports it. `Abstraction::load` does not ask it, so every directory
+that loads today still loads.
+
 | Option | Meaning | Default |
 | --- | --- | --- |
 | `--out DIR` | Where the tables go. | required |
 | `--buckets N` | Buckets on each street. | 200 |
 | `--flop N`, `--turn N`, `--river N` | Buckets on one street. | |
 | `--streets LIST` | Which tables to build, in order. | `river,turn,flop` |
+| `--over DIR` | Build over the tables in `DIR` and copy its other streets into `--out` (above). | |
 | `--river-feature ochs` or `equity` | What describes a river hand. | `ochs` |
 | `--opponent-clusters N` | Opponent groups for `ochs`. | 8 |
 | `--turn-histogram buckets` or `equity` | What a turn hand's histogram is over: the river table's buckets, or equal slices of river equity. | `buckets` |
@@ -103,8 +134,9 @@ Other commands:
 
 - `info` prints a table's header (all its settings), checks the checksum, and for an OCHS river
   table lists the opponent groups.
-- `check` loads the three tables, verifies their checksums and runs the sanity checks of
-  `src/checks.rs` on real hands (the nuts, air, draws). It exits with 1 if one fails.
+- `check` loads the three tables, verifies their checksums, checks that they chain (each built
+  over the next) and runs the sanity checks of `src/checks.rs` on real hands (the nuts, air,
+  draws). It exits with 1 if one fails.
 - `bucket` prints the bucket of one hand: its number, its average equity and its size.
 - `stats` measures how much of the hands' equity, and of how much that equity can still change
   on the next card, the buckets tell apart.
@@ -532,6 +564,9 @@ tests" workflow runs, with `ABSTRACTION_TABLES` set to 50-bucket tables it build
 | `the_other_methods_build_too` | Plain-equity river, turn over slices of equity |
 | `tables_save_load_and_look_up`, `table::tests` | Files come back as written; lookups agree with the table for random hands in any suits; a damaged file, another format version or tables of another deck are refused |
 | `fixture_tables_rebuild_exactly` | The small tables in `tests/fixtures/small` load, and building again from the settings in their headers gives the same bytes |
+| `a_flop_of_more_than_256_buckets_over_a_smaller_turn_loads_with_its_own_count_and_chains` (`tests/mixed.rs`) | A flop of 300 buckets built over the fixture's turn of 12: two bytes a hand, every bucket used, buckets past 255 read back through the set, the fixture's turn and river unchanged, the set chains |
+| `a_set_whose_tables_were_not_built_over_each_other_does_not_chain` | A flop over another turn and a turn over another river are refused; a turn over slices of river equity passes |
+| `the_tool_builds_a_mixed_directory_over_another` | `build --over`: the turn and river copied byte for byte, the flop the library's (`builder::build_flop_over`), the log, `check`; refused with nothing written: the same directory, a street without the ones before it, another deck, a base that does not chain |
 | `real_river_table_groups_hands_sensibly` (ignored, 1 minute) | Builds the real river table with 50 buckets: the nuts and the near-nuts share the top bucket, air sits in the bottom one, stronger hands are in higher buckets, and the table's checksum is the recorded one |
 | `built_tables_pass_the_checks` (ignored) | The checks of `abstraction-build check` on tables you built |
 

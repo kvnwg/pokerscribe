@@ -19,7 +19,9 @@ use crate::kmeans::{
     VectorSpace, Weights,
 };
 use crate::rng::Rng;
-use crate::table::{Feature, Header, MetricData, MetricKind, Street, StreetSettings, Table};
+use crate::table::{
+    built_from_table, Feature, Header, MetricData, MetricKind, Street, StreetSettings, Table,
+};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU16, Ordering::Relaxed};
@@ -714,7 +716,7 @@ impl NextLabels<'_> {
 
     fn source(&self) -> String {
         match self {
-            NextLabels::Table(t) => format!("{} table {}", t.header().street.name(), t.checksum()),
+            NextLabels::Table(t) => built_from_table(t.header().street, &t.checksum()),
             NextLabels::EquityBins { bins, .. } => format!("{bins} slices of river equity"),
         }
     }
@@ -900,6 +902,29 @@ pub fn build_histogram_street(
         started,
     );
     (table, report, hand_equity)
+}
+
+/// Builds a flop table over a turn table built before, with the flop's own bucket count (design
+/// B's flop of 1,000 buckets over a turn of 200): what `abstraction-build build --streets flop
+/// --over DIR` does with `DIR/turn.abs`. The flop's `built_from` names `turn`'s checksum.
+pub fn build_flop_over(turn: &Table, settings: &StreetSettings, seed: u64) -> (Table, Report) {
+    assert_eq!(turn.header().street, Street::Turn, "a turn table");
+    assert!(
+        settings.feature == Feature::NextBuckets,
+        "the flop is clustered over turn buckets"
+    );
+    let deck = Deck::new(turn.header().ranks);
+    let equity = river_equity(deck);
+    let turn_equity = hand_equity(deck, Street::Turn, &NextEquity::River(&equity));
+    let (flop, report, _) = build_histogram_street(
+        deck,
+        Street::Flop,
+        &NextLabels::Table(turn),
+        &NextEquity::Later(&turn_equity),
+        settings,
+        seed,
+    );
+    (flop, report)
 }
 
 /// Builds all three tables in memory: river, turn, flop. For small decks and tests; the
