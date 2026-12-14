@@ -1,0 +1,1049 @@
+{
+ "tables": {
+  "fish247": {
+   "flags": 78,
+   "placed": 77,
+   "classes": [
+    [
+     "AKo",
+     45
+    ],
+    [
+     "AQo",
+     3
+    ],
+    [
+     "65s",
+     2
+    ],
+    [
+     "ATo",
+     2
+    ],
+    [
+     "QTo",
+     2
+    ],
+    [
+     "A9o",
+     1
+    ],
+    [
+     "K2o",
+     1
+    ],
+    [
+     "94s",
+     1
+    ],
+    [
+     "QTs",
+     1
+    ],
+    [
+     "J9s",
+     1
+    ],
+    [
+     "JTs",
+     1
+    ],
+    [
+     "63s",
+     1
+    ],
+    [
+     "K3o",
+     1
+    ],
+    [
+     "KJo",
+     1
+    ],
+    [
+     "JTo",
+     1
+    ],
+    [
+     "A5s",
+     1
+    ],
+    [
+     "J4s",
+     1
+    ],
+    [
+     "KQo",
+     1
+    ],
+    [
+     "A8s",
+     1
+    ],
+    [
+     "A3s",
+     1
+    ],
+    [
+     "Q6s",
+     1
+    ],
+    [
+     "A4o",
+     1
+    ],
+    [
+     "T2o",
+     1
+    ],
+    [
+     "T9s",
+     1
+    ],
+    [
+     "T5o",
+     1
+    ],
+    [
+     "QJo",
+     1
+    ],
+    [
+     "A4s",
+     1
+    ],
+    [
+     "QJs",
+     1
+    ],
+    [
+     "ATs",
+     1
+    ]
+   ],
+   "kinds": {
+    "read as a 3-bet (really an open: limps read as opens)": 53.0,
+    "read as a 4-bet (really a 3-bet: limps read as opens)": 13.5,
+    "read as a 4-bet": 4.5,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 3.5,
+    "read as a 3-bet": 1.5,
+    "read as a 5-bet or later; all-in the menu's only raise": 1.0,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -1.59,
+    0.73
+   ],
+   "of which limps read as opens": [
+    -1.09,
+    0.65
+   ],
+   "of which not": [
+    -0.5,
+    0.34
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.322
+   }
+  },
+  "lags": {
+   "flags": 63,
+   "placed": 60,
+   "classes": [
+    [
+     "AKo",
+     47
+    ],
+    [
+     "55",
+     3
+    ],
+    [
+     "KQs",
+     2
+    ],
+    [
+     "QTs",
+     2
+    ],
+    [
+     "A6s",
+     1
+    ],
+    [
+     "Q7s",
+     1
+    ],
+    [
+     "A4s",
+     1
+    ],
+    [
+     "JTs",
+     1
+    ],
+    [
+     "QJo",
+     1
+    ],
+    [
+     "42o",
+     1
+    ],
+    [
+     "Q2s",
+     1
+    ],
+    [
+     "T8o",
+     1
+    ],
+    [
+     "A7s",
+     1
+    ]
+   ],
+   "kinds": {
+    "read as a 5-bet or later; all-in the menu's only raise": 20.5,
+    "read as a 3-bet": 20.5,
+    "read as a 4-bet": 14.0,
+    "read as a 4-bet (really a 3-bet: limps read as opens)": 3.0,
+    "read as a 3-bet (really an open: limps read as opens)": 1.0,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 1.0,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -1.03,
+    0.61
+   ],
+   "of which limps read as opens": [
+    -0.1,
+    0.08
+   ],
+   "of which not": [
+    -0.93,
+    0.61
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.34
+   }
+  },
+  "maniacs": {
+   "flags": 171,
+   "placed": 164,
+   "classes": [
+    [
+     "AKo",
+     94
+    ],
+    [
+     "ATs",
+     5
+    ],
+    [
+     "AQo",
+     3
+    ],
+    [
+     "A4s",
+     3
+    ],
+    [
+     "K9s",
+     3
+    ],
+    [
+     "T9s",
+     3
+    ],
+    [
+     "65s",
+     3
+    ],
+    [
+     "87s",
+     3
+    ],
+    [
+     "QTs",
+     2
+    ],
+    [
+     "64o",
+     2
+    ],
+    [
+     "T3s",
+     2
+    ],
+    [
+     "A5s",
+     2
+    ],
+    [
+     "KJo",
+     2
+    ],
+    [
+     "22",
+     2
+    ],
+    [
+     "T8s",
+     2
+    ],
+    [
+     "K5s",
+     2
+    ],
+    [
+     "84o",
+     1
+    ],
+    [
+     "A5o",
+     1
+    ],
+    [
+     "A7s",
+     1
+    ],
+    [
+     "53s",
+     1
+    ],
+    [
+     "T2o",
+     1
+    ],
+    [
+     "52o",
+     1
+    ],
+    [
+     "KTs",
+     1
+    ],
+    [
+     "J8o",
+     1
+    ],
+    [
+     "Q4s",
+     1
+    ],
+    [
+     "42s",
+     1
+    ],
+    [
+     "A9s",
+     1
+    ],
+    [
+     "J9s",
+     1
+    ],
+    [
+     "T7o",
+     1
+    ],
+    [
+     "KJs",
+     1
+    ],
+    [
+     "Q6s",
+     1
+    ],
+    [
+     "AJo",
+     1
+    ],
+    [
+     "72s",
+     1
+    ],
+    [
+     "97s",
+     1
+    ],
+    [
+     "A6s",
+     1
+    ],
+    [
+     "66",
+     1
+    ],
+    [
+     "QJs",
+     1
+    ],
+    [
+     "A8s",
+     1
+    ],
+    [
+     "Q9s",
+     1
+    ],
+    [
+     "76s",
+     1
+    ],
+    [
+     "97o",
+     1
+    ],
+    [
+     "T6s",
+     1
+    ],
+    [
+     "JTs",
+     1
+    ],
+    [
+     "93s",
+     1
+    ],
+    [
+     "KQs",
+     1
+    ],
+    [
+     "55",
+     1
+    ],
+    [
+     "44",
+     1
+    ],
+    [
+     "KQo",
+     1
+    ],
+    [
+     "96o",
+     1
+    ],
+    [
+     "Q5s",
+     1
+    ],
+    [
+     "J9o",
+     1
+    ],
+    [
+     "KTo",
+     1
+    ],
+    [
+     "K4s",
+     1
+    ],
+    [
+     "K5o",
+     1
+    ]
+   ],
+   "kinds": {
+    "read as a 5-bet or later; all-in the menu's only raise": 57.33,
+    "read as a 4-bet": 35.33,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 30.0,
+    "read as a 3-bet": 21.33,
+    "read as a 4-bet (really a 3-bet: limps read as opens)": 18.0,
+    "read as a 3-bet (really an open: limps read as opens)": 2.0,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -3.02,
+    0.99
+   ],
+   "of which limps read as opens": [
+    -1.49,
+    0.47
+   ],
+   "of which not": [
+    -1.53,
+    0.88
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.417
+   }
+  },
+  "mixed": {
+   "flags": 63,
+   "placed": 59,
+   "classes": [
+    [
+     "AKo",
+     47
+    ],
+    [
+     "KQs",
+     3
+    ],
+    [
+     "AQo",
+     2
+    ],
+    [
+     "A9s",
+     1
+    ],
+    [
+     "Q6o",
+     1
+    ],
+    [
+     "QTs",
+     1
+    ],
+    [
+     "J9s",
+     1
+    ],
+    [
+     "33",
+     1
+    ],
+    [
+     "K9s",
+     1
+    ],
+    [
+     "66",
+     1
+    ],
+    [
+     "98s",
+     1
+    ],
+    [
+     "A5s",
+     1
+    ],
+    [
+     "J7s",
+     1
+    ],
+    [
+     "AJo",
+     1
+    ]
+   ],
+   "kinds": {
+    "read as a 5-bet or later; all-in the menu's only raise": 17.0,
+    "read as a 4-bet": 11.0,
+    "read as a 3-bet": 11.0,
+    "read as a 3-bet (really an open: limps read as opens)": 8.5,
+    "read as a 4-bet (really a 3-bet: limps read as opens)": 7.5,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 4.0,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -1.78,
+    0.61
+   ],
+   "of which limps read as opens": [
+    -0.09,
+    0.22
+   ],
+   "of which not": [
+    -1.69,
+    0.57
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.377
+   }
+  },
+  "nits": {
+   "flags": 12,
+   "placed": 12,
+   "classes": [
+    [
+     "AKo",
+     12
+    ]
+   ],
+   "kinds": {
+    "read as a 3-bet": 6.5,
+    "read as a 4-bet": 2.5,
+    "read as a 5-bet or later; all-in the menu's only raise": 1.5,
+    "read as an open": 0.5,
+    "read as a 4-bet (really a 3-bet: limps read as opens)": 0.33,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 0.33,
+    "read as a 3-bet (really an open: limps read as opens)": 0.33,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -0.69,
+    0.26
+   ],
+   "of which limps read as opens": [
+    0.0,
+    0.0
+   ],
+   "of which not": [
+    -0.69,
+    0.26
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.301
+   }
+  },
+  "stations": {
+   "flags": 160,
+   "placed": 159,
+   "classes": [
+    [
+     "AKo",
+     55
+    ],
+    [
+     "AQo",
+     11
+    ],
+    [
+     "KQs",
+     6
+    ],
+    [
+     "KQo",
+     4
+    ],
+    [
+     "KJs",
+     4
+    ],
+    [
+     "AJo",
+     4
+    ],
+    [
+     "JTo",
+     3
+    ],
+    [
+     "A4s",
+     3
+    ],
+    [
+     "Q8s",
+     3
+    ],
+    [
+     "J9s",
+     2
+    ],
+    [
+     "A5s",
+     2
+    ],
+    [
+     "74o",
+     2
+    ],
+    [
+     "KJo",
+     2
+    ],
+    [
+     "QJo",
+     2
+    ],
+    [
+     "Q5s",
+     2
+    ],
+    [
+     "T9s",
+     2
+    ],
+    [
+     "A6o",
+     2
+    ],
+    [
+     "JTs",
+     2
+    ],
+    [
+     "ATs",
+     2
+    ],
+    [
+     "QTs",
+     2
+    ],
+    [
+     "K3o",
+     2
+    ],
+    [
+     "QJs",
+     2
+    ],
+    [
+     "98o",
+     1
+    ],
+    [
+     "Q7s",
+     1
+    ],
+    [
+     "T8s",
+     1
+    ],
+    [
+     "QTo",
+     1
+    ],
+    [
+     "J5o",
+     1
+    ],
+    [
+     "T7s",
+     1
+    ],
+    [
+     "J9o",
+     1
+    ],
+    [
+     "92o",
+     1
+    ],
+    [
+     "KTs",
+     1
+    ],
+    [
+     "K9s",
+     1
+    ],
+    [
+     "T6o",
+     1
+    ],
+    [
+     "86o",
+     1
+    ],
+    [
+     "A7o",
+     1
+    ],
+    [
+     "K9o",
+     1
+    ],
+    [
+     "K4o",
+     1
+    ],
+    [
+     "76o",
+     1
+    ],
+    [
+     "A4o",
+     1
+    ],
+    [
+     "A6s",
+     1
+    ],
+    [
+     "83o",
+     1
+    ],
+    [
+     "32s",
+     1
+    ],
+    [
+     "44",
+     1
+    ],
+    [
+     "22",
+     1
+    ],
+    [
+     "J8o",
+     1
+    ],
+    [
+     "Q5o",
+     1
+    ],
+    [
+     "K7s",
+     1
+    ],
+    [
+     "T9o",
+     1
+    ],
+    [
+     "A9o",
+     1
+    ],
+    [
+     "97s",
+     1
+    ],
+    [
+     "J6s",
+     1
+    ],
+    [
+     "66",
+     1
+    ],
+    [
+     "ATo",
+     1
+    ],
+    [
+     "K8s",
+     1
+    ],
+    [
+     "55",
+     1
+    ],
+    [
+     "A8o",
+     1
+    ],
+    [
+     "64o",
+     1
+    ],
+    [
+     "J2s",
+     1
+    ],
+    [
+     "54s",
+     1
+    ],
+    [
+     "Q7o",
+     1
+    ],
+    [
+     "96o",
+     1
+    ],
+    [
+     "K3s",
+     1
+    ],
+    [
+     "T2o",
+     1
+    ]
+   ],
+   "kinds": {
+    "read as a 3-bet (really an open: limps read as opens)": 99.0,
+    "read as a 4-bet (really a 3-bet: limps read as opens)": 33.0,
+    "read as a 3-bet": 13.33,
+    "read as a 4-bet": 6.33,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 4.0,
+    "read as a 5-bet or later; all-in the menu's only raise": 3.33,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -4.95,
+    1.07
+   ],
+   "of which limps read as opens": [
+    -3.44,
+    0.82
+   ],
+   "of which not": [
+    -1.51,
+    0.67
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.313
+   }
+  },
+  "tags": {
+   "flags": 36,
+   "placed": 36,
+   "classes": [
+    [
+     "AKo",
+     31
+    ],
+    [
+     "T3o",
+     1
+    ],
+    [
+     "Q9s",
+     1
+    ],
+    [
+     "A5s",
+     1
+    ],
+    [
+     "76s",
+     1
+    ],
+    [
+     "Q8s",
+     1
+    ]
+   ],
+   "kinds": {
+    "read as a 5-bet or later; all-in the menu's only raise": 17.0,
+    "read as a 3-bet": 12.0,
+    "read as a 4-bet": 5.0,
+    "read as a 3-bet (really an open: limps read as opens)": 1.0,
+    "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 1.0,
+    "B0 made the same move": 0.0
+   },
+   "R+ - B0 in the flagged hands": [
+    -1.33,
+    0.49
+   ],
+   "of which limps read as opens": [
+    -0.12,
+    0.18
+   ],
+   "of which not": [
+    -1.21,
+    0.46
+   ],
+   "mean all-in probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.395
+   }
+  }
+ },
+ "aa_folds": [
+  {
+   "table": "lags",
+   "k": 5399,
+   "pos": "BTN",
+   "cards": [
+    "Ah",
+    "Ac"
+   ],
+   "abstract_line": [
+    "UTG raise to 2.5",
+    "HJ call",
+    "CO call",
+    "BTN raise to 7.5",
+    "SB call",
+    "BB fold",
+    "UTG raise to 16.88",
+    "HJ fold",
+    "CO fold"
+   ],
+   "real_log": [
+    [
+     3,
+     "raise",
+     3.11,
+     0
+    ],
+    [
+     4,
+     "call",
+     3.11,
+     0
+    ],
+    [
+     5,
+     "call",
+     3.11,
+     0
+    ],
+    [
+     0,
+     "raise",
+     9.17,
+     0
+    ],
+    [
+     1,
+     "call",
+     8.67,
+     0
+    ],
+    [
+     2,
+     "fold",
+     0.0,
+     0
+    ],
+    [
+     3,
+     "raise",
+     27.51,
+     0
+    ],
+    [
+     4,
+     "fold",
+     0.0,
+     0
+    ],
+    [
+     5,
+     "fold",
+     0.0,
+     0
+    ]
+   ],
+   "menu": [
+    [
+     "fold",
+     0.0,
+     "fold"
+    ],
+    [
+     "call",
+     0.0,
+     "call"
+    ],
+    [
+     "raise",
+     100.0,
+     "all-in"
+    ]
+   ],
+   "pot_bb": 53.06933672997087,
+   "to_call_bb": 18.339999999999996,
+   "resampled": -52.47737426731953,
+   "abstract_level": "a 5-bet or later",
+   "real_level": "a 5-bet or later",
+   "limp_read_as_open": false,
+   "only_raise_is_all_in": true,
+   "same_as_b0": false,
+   "fold_probability": {
+    "blueprint:lab/s16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1": 0.3333
+   }
+  }
+ ],
+ "pooled_kinds": {
+  "read as a 3-bet (really an open: limps read as opens)": 164.83,
+  "read as a 5-bet or later; all-in the menu's only raise": 117.67,
+  "read as a 3-bet": 86.17,
+  "read as a 4-bet": 78.67,
+  "read as a 4-bet (really a 3-bet: limps read as opens)": 75.33,
+  "read as a 5-bet or later (really a 4-bet: limps read as opens); all-in the menu's only raise": 43.83,
+  "read as an open": 0.5
+ }
+}

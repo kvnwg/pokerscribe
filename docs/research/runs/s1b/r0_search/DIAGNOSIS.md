@@ -21,7 +21,9 @@ as `tools/s1b_r0s/read.py` computes them, unless a line says otherwise.
      and all of it in pots of **four or more players** (-18.6 ± 1.8; heads-up +0.1, three-way
      -0.2). R+ bets weak hands into three or more opponents as often as into one (15% of the
      spots against 23%), a fifth of the time all in (about 98bb into 5bb), and loses 11bb a bet;
-     raised pots of four lose as much a bet as limped ones;
+     raised pots of four lose as much a bet as limped ones. A lab file of Mark 3's tree at 16M
+     iterations moves all in at these spots with probability 0.107 in pots of four or more and
+     0.016 heads-up: what rarely visited information sets look like;
   2. preflop folds where B0 plays on, **-15.0 ± 1.2** (-12.1 after limps, -7.9 from the small
      blind);
   3. preflop raise sizes and raise-or-call choices against B0's: -6.9, -6.4, -5.3;
@@ -42,7 +44,9 @@ as `tools/s1b_r0s/read.py` computes them, unless a line says otherwise.
 
   Together they cost -2.06 ± 0.28 bb/100 pooled (-4.95 ± 1.07 at stations). The folded AA
   (lags) is a five-way 4-bet line that self-play rarely reaches: a property of training, -0.17.
-  Mark 3's own frequencies at all these spots are one $0 Mac command away (section 2).
+  The lab file at 16M moves all in at these spots too (AKo 40% of the time) and never reaches
+  the AA spot. Mark 3's own frequencies at all these spots are one $0 Mac command away
+  (section 2).
 - **Q3, blueprint 2.**
   - The largest single leak, weak-hand bets into four or more players (-18.6 at stations), is
     unsound against any field, so it is the blueprint's to fix, not opponent modelling's. The
@@ -173,8 +177,15 @@ line (`analyze.py`, `weak_bets`):
   hand included). Heads-up and three-way the same all-ins win (+0.8 and +1.5bb each): one or two
   stations fold to them, three or more don't.
 - Four- and five-way flops are rare in self-play (they need an open and two cold calls or more),
-  so their information sets get few visits. Section 2's lab stand-in shows what that does at
-  these spots: PLACEHOLDER_MW_LAB.
+  so their information sets get few visits. Section 2's lab stand-in (Mark 3's tree and
+  schedule at 16M iterations and 10 buckets) shows what that does here. At the spots of these
+  bets (`bet_spots.py`: the 364 hands with a single line in the bets-where-B0-checks classes),
+  the lab file moves all in with a weak hand with probability 0.016 heads-up, 0.035 three-way
+  and **0.107 in pots of four or more**, and with a strong hand 0.001, 0.087 and 0.262 (uniform
+  play: 0.20 heads-up, 0.33 multiway). The all-in falls toward zero where training visits often
+  and stays near a third of uniform where it visits rarely. 11% of the four-way spots are still
+  played exactly uniformly at 16M, none of the others (at 100k: 64%, 12% and 2%). The spots are
+  ones where Mark 3 bet, but the probabilities are the lab file's own.
 
 So, in the brief's terms:
 - **Bluffing into calling stations** is the largest leak (-18.7), and nearly all of it is in
@@ -329,7 +340,34 @@ hand strength and players in): Mark 3's probability of the bet it made, and how 
 spots it plays exactly as the uniform file does. The alternative in the cloud (copy Mark 3 to a
 small VM and run the same) would cost under $1, but the Mac does it for nothing.
 
-PLACEHOLDER_LAB
+**The lab stand-in.** Mark 3's numbers need the Mac, but a lab file can show how training treats
+these spots. `lab_spec.json` is Mark 3's game, menu, read rules and training schedule on the k10
+tables (10 buckets after the flop, the 169 classes before it), trained here to 16M iterations
+(17 minutes on 4 threads; 8.5M information sets visited). It has about a third of Mark 3's
+visits per postflop information set (16M over 10 buckets against 1,024M over 200) and a 64th per
+preflop one, so it is a guide to which spots training reaches, not to Mark 3's frequencies.
+Read at the same 606 spot-lines (`untrained.py`; "uniform": exactly the uniform file's
+probabilities, an information set training never moved):
+
+| Spots | Spot-lines | All-in probability, 100k / 16M | Played uniformly, 100k / 16M |
+| --- | ---: | --- | --- |
+| AKo, every level | 345 | 0.42 / 0.40 | 17% / 0.3% |
+| Other hands, read as a 3-bet | 91 | 0.28 / 0.25 | 53% / 2% |
+| Other hands, read as a 4-bet | 69 | 0.26 / 0.26 | 80% / 17% |
+| Other hands, read as a 5-bet or later | 100 | 0.34 / 0.36 | 83% / 29% |
+| The folded AA (the fold's probability) | 1 | 0.33 / 0.33 | uniform / uniform |
+
+- AKo's all-ins are what training makes of these spots: at 16M the lab moves all in there 40%
+  of the time, at spots it has trained.
+- The weak hands' squeezes over limpers (read as 3-bets) are trained too, and the lab also
+  moves all in with them a quarter of the time. Whether that is where training ends on a tree
+  that reads three limpers as an open and two calls, or a stage on the way, Mark 3's numbers
+  would show.
+- Deeper (read as 4-bets and 5-bets), a fifth to a third of the weak hands' spots are still
+  untouched at 16M.
+- The AA spot isn't reached in 16M iterations: the lab plays it uniformly, folding a third of the
+  time. Mark 3 has 64 times the preflop visits and may have reached it. Its fold, a keyed draw,
+  says only that the fold had a positive probability.
 
 **The folded AA (lags, hand 5,399).** R+ on the button with AhAc:
 
@@ -392,8 +430,9 @@ at equal training (`phase8b/s1a/LIMP_APPROX.md`):
 So what moves the limped-pot loss at stations is training, on either tree, more than the tree.
 That fits what the limp read does to R+ here: it sends R+ into lines self-play rarely reaches
 (an open with two or three cold calls, a squeeze, a cold call of a 3-bet), where the strategy is
-least trained (the weak-hand squeezes of section 2 and the folded AA are the visible cases;
-PLACEHOLDER_LAB_SHORT). Estimate for blueprint 2: C's limps, +0 to +4 pooled at equal training
+least trained (the folded AA and the deep all-ins of section 2 are the visible cases; the lab
+stand-in at 16M still plays a fifth to a third of the weak hands' 4-bet and 5-bet spots
+uniformly, and hasn't reached the AA spot). Estimate for blueprint 2: C's limps, +0 to +4 pooled at equal training
 (the lab's ceiling), most of it at stations and fish247; whatever C adds, its 8.2M preflop
 decision points sit mostly on rare limp-raise lines, the same undertraining in a bigger tree
 (DESIGN.md's own caveat). The rest of the limped-pot loss to B0 is B0 exploiting these bots
@@ -409,7 +448,9 @@ opponents as often as into one, a fifth of the time all in at a stack-to-pot rat
 That is unsound against any field, so it is a blueprint problem:
 - **Training coverage after the flop in pots of four or more.** These flops are rare in
   self-play (they need an open and two cold calls or more), so their information sets get few
-  visits (PLACEHOLDER_MW_LAB_SHORT). None of A, B and C adds visits there by itself. B's sharing
+  visits (the lab stand-in at 16M moves all in with a weak hand at these spots with
+  probability 0.107 in pots of four or more, against 0.016 heads-up, and still plays 11% of
+  them uniformly). None of A, B and C adds visits there by itself. B's sharing
   by players in, last raiser and stack-to-pot band (DESIGN.md, section 3.3) keeps B's extra
   preflop sizes from splitting these flops further, which matters (without it, B's three opens
   and four 3-bets would divide the same visits among more trees), but it doesn't pool different
@@ -478,10 +519,11 @@ Everything here ran in a cloud session's container (4 cores, 15 GB) in about two
 | `analyze.py` | The checks, the label reconciliation and every split of section 1 |
 | `spots.py` | The flagged spots placed and read; `--from` rereads them with any strategy (Mark 3 on the Mac) |
 | `allins.py` | Section 2's tables: the flags by how the tree read them, and their cost |
-| `untrained.py` | The lab stand-in's play at the flagged spots, against the uniform file |
+| `bet_spots.py` | Section 1's bets after the flop where B0 checks, as spots `spots.py --from` can reread |
+| `untrained.py` | A strategy's play at a spots file (all-in spots or bet spots), against the uniform file |
 | `mk_uniform.py` | The uniform file: a lab file's header with every probability 0 |
 | `lab_spec.json` | The lab spec (Mark 3's game and training schedule, k10 tables, 4 threads) |
-| `results/` | The outputs: `TABLE.json` (analyze), `spots.json`, `allins.json`, the rereads, `replay_check.json` |
+| `results/` | The outputs: `TABLE.json` (analyze), `spots.json` and `bet_spots.json` with their rereads by the uniform file and the lab files at 100k and 16M, `allins.json`, `replay_check.json` |
 
 The reconstructions themselves (63 MB of JSON lines a table) are not kept; they come back with:
 
@@ -493,7 +535,15 @@ python -I diagnosis/mk_uniform.py lab/strategy-100000.bps uniform.bps   # pip in
 python -I diagnosis/reconstruct.py stations /tmp/r0s/s1b-r0s-judged/results uniform.bps k10 rec --jobs 4
 python -I diagnosis/analyze.py /tmp/r0s/s1b-r0s-judged/results rec stations > stations.json
 python -I diagnosis/spots.py /tmp/r0s/s1b-r0s-judged/results uniform.bps k10 spots.json --jobs 4
+python -I diagnosis/bet_spots.py /tmp/r0s/s1b-r0s-judged/results rec stations bet_spots.json
+engine/target/release/blueprint train --spec diagnosis/lab_spec.json --dir lab16 --until 16000000
+L='blueprint:lab16/strategy-16000000.bps?tables=k10&read=never-all-in+near-all-in&map=1'
+U='blueprint:uniform.bps?tables=k10&read=never-all-in+near-all-in&map=1'
+python -I diagnosis/spots.py spots.json uniform.bps k10 spots_uniform.json --from --strategy "$U"
+python -I diagnosis/spots.py spots.json uniform.bps k10 spots_lab16m.json --from --strategy "$L"
+python -I diagnosis/untrained.py spots.json spots_uniform.json spots_lab16m.json
 ```
 
 (paths under `docs/research/runs/s1b/r0_search/` shortened; `lab_spec.json`'s `abstraction` is
-the k10 folder). Stations takes 13 minutes on 4 cores, the spots 5.
+the k10 folder; the bet spots are reread the same way). Stations takes 13 minutes on 4 cores,
+the spots 5, the 16M lab file 17.
