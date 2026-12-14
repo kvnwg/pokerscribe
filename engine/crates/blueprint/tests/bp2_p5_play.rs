@@ -1,7 +1,7 @@
 //! Part 5 (play and search lookup of a node's group) of
-//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`, the blueprint side: the contract. Gated
-//! until part 5 lands; part 5 removes the gate, sets `SHARED_LOOKUP` in `src/table_play.rs`
-//! and deletes `tests/bp2_wait_p5.rs`, and every test here passes.
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`, the blueprint side: the contract. Part 5
+//! removed its gate, set `SHARED_LOOKUP` in `src/table_play.rs` and deleted
+//! `tests/bp2_wait_p5.rs`; every test here passes.
 //!
 //! Every public method of `TableBlueprint` that reads stored numbers at a decision point is
 //! compared (review finding 1 of #242: `strategy`, `strategy_into`, `menu_at`,
@@ -17,19 +17,30 @@
 //! - A shared blueprint plays: members of a group answer with one strategy at every bucket,
 //!   through every method.
 //!
+//! Added by part 5 (rule 3 lets a part add tests):
+//!
+//! - A shared file answers as its expansion, the unshared file in which every decision point
+//!   holds its group's numbers (made by block from the map's assignment, not through
+//!   `Layout::node_start`), bit for bit through every method: real sharing, where reading a
+//!   node id as a group id reads another group's numbers. Two, three and six seats, the
+//!   cloud settings, the read rules `none`, `last-node`, `limp-hu` and
+//!   `never-all-in+last-node+near-all-in`, both limp rules, and buckets that differ by street
+//!   after the flop (`Uneven`).
+//! - A permuted identity answers as the unshared blueprint with uneven buckets and with
+//!   `limp-hu` (whose reading starts at a decision point after the flop found by walking the
+//!   tree), at three and six seats.
+//!
 //! LBR6 asks a blueprint only `Strategy::action_probs` and `Strategy::action_prob_for_range`
 //! (`lbr6/src/player.rs`, `a6.rs`), both compared here at the states LBR6-wide visits (off-menu
 //! raises included). Part 5 also adds one LBR6 value on a permuted identity equal to the plain
 //! one, in `lbr6/tests/` (it owns the `lbr6` audit).
 
-#![cfg(feature = "bp2-contracts")]
-
 mod common;
 
 use abstract_game::{Bucketer, GroupMap, TableGame};
-use blueprint::{ReadRules, StrategyFile, TableBlueprint};
+use blueprint::{FileGame, ReadRules, StrategyFile, TableBlueprint, FORMAT_VERSION};
 use cfr::{Mccfr, Rng};
-use common::bp2::{coarse, reversed, table_limps, trained_with, Settings, SETTINGS};
+use common::bp2::{coarse, reversed, table_limps, table_uneven, trained_with, Settings, SETTINGS};
 use common::{deal, real_table, table, Category};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, State};
@@ -318,4 +329,184 @@ fn members_of_a_group_read_one_strategy() {
     assert!(a.len() > 1_000, "{}", a.len());
     let again = blueprint(shared(), &solver, ReadRules::default());
     assert_eq!(answers(&again, 3, 100), a);
+}
+
+// Part 5's own tests (rule 3: a part may add tests).
+
+/// A blueprint of any bucketer from a trained solver.
+fn blueprint_of<B: Bucketer + Sync>(
+    game: TableGame<B>,
+    solver: &Mccfr<TableGame<B>>,
+    rules: ReadRules,
+) -> TableBlueprint<B> {
+    let file = StrategyFile::from_table_solver(solver, None, None, 0.0).file;
+    TableBlueprint::new(game, file)
+        .unwrap()
+        .with_read_rules(rules)
+}
+
+/// The unshared file that plays as `file`, a file of the shared game `shared`: every decision
+/// point of `unshared` (the same tree, unshared) holds its group's numbers, and the header is
+/// the unshared game's. Made block by block from the map's assignment, never through
+/// `Layout::node_start`, so it does not lean on the lookup under test.
+fn expanded<B: Bucketer>(
+    shared: &TableGame<B>,
+    file: &StrategyFile,
+    unshared: &TableGame<B>,
+) -> StrategyFile {
+    let map = shared.group_map().expect("a shared game");
+    let (from, to) = (FileGame::layout(shared), FileGame::layout(unshared));
+    assert!(from.is_shared() && !to.is_shared());
+    assert_eq!(to.len(), map.nodes(), "one tree");
+    assert!(from.len() < to.len(), "the map shares");
+    let mut probs = vec![0u16; to.slots() as usize];
+    let mut visited = 0;
+    for node in 0..to.len() as u32 {
+        let group = map.assignment()[node as usize];
+        let n = to.block_actions(node);
+        assert_eq!(from.block_actions(group), n, "node {node}");
+        assert_eq!(
+            from.block_street(group),
+            to.block_street(node),
+            "node {node}"
+        );
+        for bucket in 0..to.block_buckets(node) {
+            let (s, d) = (
+                from.block_start(group, bucket),
+                to.block_start(node, bucket),
+            );
+            probs[d..d + n].copy_from_slice(&file.probs[s..s + n]);
+            visited += probs[d..d + n].iter().any(|&q| q > 0) as u64;
+        }
+    }
+    let mut header = file.header.clone();
+    header.format = FORMAT_VERSION;
+    header.game = unshared.game_info();
+    assert!(header.game.groups.is_none());
+    header.info_sets = to.info_sets();
+    header.visited = visited;
+    header.slots = to.slots();
+    StrategyFile { header, probs }
+}
+
+/// A coarse shared game trained with the cloud settings, its blueprint and its expansion's
+/// blueprint (as [`expanded`]), each reading by `rules`: every stored strategy and every
+/// answer over `hands` real hands agree bit for bit. Returns the answers.
+fn compare_expanded<B: Bucketer + Sync>(
+    game: impl Fn() -> TableGame<B>,
+    players: usize,
+    rules: &str,
+    hands: usize,
+) -> Vec<String> {
+    let rules = ReadRules::parse(rules).unwrap();
+    let shared = || {
+        let g = game();
+        let m = coarse(g.tree());
+        g.with_group_map(m).unwrap()
+    };
+    let solver = trained_with(shared(), false, 1_500, 5, Settings::Cloud);
+    let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
+    let plain = TableBlueprint::new(game(), expanded(&shared(), &file, &game()))
+        .unwrap()
+        .with_read_rules(rules);
+    let bp = TableBlueprint::new(shared(), file)
+        .unwrap()
+        .with_read_rules(rules);
+    assert!(bp.layout().is_shared() && !plain.layout().is_shared());
+    let what = format!("{players} seats, read {}", rules.name());
+    assert_eq!(stored(&plain), stored(&bp), "{what}: the stored strategies");
+    let (a, b) = (
+        answers(&plain, players, hands),
+        answers(&bp, players, hands),
+    );
+    assert_eq!(a.len(), b.len(), "{what}: the same decisions");
+    for (i, (x, y)) in a.iter().zip(&b).enumerate() {
+        assert_eq!(x, y, "{what}: answer {i}");
+    }
+    b
+}
+
+#[test]
+fn a_shared_file_answers_as_its_expansion() {
+    for players in [2, 3, 6] {
+        compare_expanded(|| table(players, 8), players, "none", 150);
+    }
+    let rules = "never-all-in+last-node+near-all-in";
+    let a = compare_expanded(|| table(3, 8), 3, rules, 150);
+    assert!(
+        a.iter().any(|s| s.starts_with("fallback Some")),
+        "the hands left the tree with last-node on"
+    );
+    compare_expanded(|| table(6, 8), 6, rules, 150);
+}
+
+#[test]
+fn a_shared_file_answers_as_its_expansion_with_either_limp_rule() {
+    // `limp-hu` reads a heads-up limped pot after the flop from the tree's own limped pot
+    // (the small blind's limp only, so the rule acts): the hands must meet it, so the
+    // answers differ from those without it.
+    for players in [3, 6] {
+        let limp_hu = compare_expanded(|| table(players, 8), players, "limp-hu", 300);
+        let none = compare_expanded(|| table(players, 8), players, "none", 300);
+        assert_ne!(limp_hu, none, "{players} seats: limp-hu was met");
+    }
+    for players in [3, 6] {
+        compare_expanded(|| table_limps(players, 8), players, "last-node", 150);
+    }
+}
+
+#[test]
+fn a_shared_file_answers_as_its_expansion_with_uneven_buckets() {
+    for players in [3, 6] {
+        compare_expanded(|| table_uneven(players, 8), players, "last-node", 150);
+    }
+}
+
+/// [`compare`] for any bucketer, with the cloud settings: a permuted identity answers as the
+/// unshared blueprint.
+fn compare_permuted<B: Bucketer + Sync>(
+    game: impl Fn() -> TableGame<B>,
+    players: usize,
+    rules: &str,
+    hands: usize,
+) {
+    let rules = ReadRules::parse(rules).unwrap();
+    let perm = || {
+        let g = game();
+        let m = reversed(g.tree());
+        g.with_group_map(m).unwrap()
+    };
+    let plain = blueprint_of(
+        game(),
+        &trained_with(game(), false, 1_500, 5, Settings::Cloud),
+        rules,
+    );
+    let other = blueprint_of(
+        perm(),
+        &trained_with(perm(), false, 1_500, 5, Settings::Cloud),
+        rules,
+    );
+    let what = format!("{players} seats, read {}", rules.name());
+    assert!(other.layout().is_shared(), "{what}");
+    assert_eq!(
+        stored(&plain),
+        stored(&other),
+        "{what}: the stored strategies"
+    );
+    let (a, b) = (
+        answers(&plain, players, hands),
+        answers(&other, players, hands),
+    );
+    assert_eq!(a, b, "{what}: the answers");
+}
+
+#[test]
+fn a_permuted_identity_answers_alike_with_uneven_buckets_and_limp_hu() {
+    for players in [3, 6] {
+        compare_permuted(|| table_uneven(players, 8), players, "last-node", 150);
+        compare_permuted(|| table(players, 8), players, "limp-hu+last-node", 300);
+    }
+    // The streets after the flop have different bucket counts, so a block placed by another
+    // street's count would move.
+    assert_eq!(table_uneven(3, 8).buckets(), [169, 9, 5, 3]);
 }
