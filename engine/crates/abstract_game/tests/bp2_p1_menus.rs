@@ -1,12 +1,9 @@
 //! Part 1 (E1, named menus) of `docs/research/runs/s1b/blueprint2/INTERFACES.md`: the contract.
-//! Gated until part 1 lands; part 1 removes the gate and every test here passes unchanged.
 //!
 //! The design's menus are known by name and by text, text and name agree, every named menu
 //! survives its text, bad text is refused, and designs A and B have the counter's sizes
 //! (`docs/research/runs/s1b/blueprint2/sizes/counts.jsonl` on PR #241: `Q_re_mwr` and
 //! `Q_joint+4b`), six-lean's unchanged.
-
-#![cfg(feature = "bp2-contracts")]
 
 use abstract_game::menu_spec::{BP2_A, BP2_B, BP2_C};
 use abstract_game::{
