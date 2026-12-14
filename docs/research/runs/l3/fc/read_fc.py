@@ -39,6 +39,10 @@ def lbr6_x_reports(rep: dict) -> list:
 def pilot(out: str) -> int:
     problems = []
     arms = {}
+    # The sizes the runner used (run_fc.py writes them before its first command).
+    P = json.load(open(os.path.join(out, "pilot-sizes.json")))
+    # A session is six rotations of table_decks hands each, one X stream a rotation.
+    streams_expected = P["table_hands"] // P["table_decks"]
     # compare.py: X against S, 120 hands a table (both agents' CPU together).
     tables = {}
     for tb in TABLES:
@@ -54,8 +58,9 @@ def pilot(out: str) -> int:
                       "mixed_share": c.get("mixed", 0) / max(1, c.get("x_decisions", 0)),
                       "restricted_share": c.get("restricted_segments", 0) / max(1, c.get("segments", 0)),
                       "unobserved": unobserved, "agent": r["agent"]}
-        if hands != 120 or len(streams) != 12:
-            problems.append(f"{tb}: {hands} hands, {len(streams)} streams (120 and 12 expected)")
+        if hands != P["table_hands"] or len(streams) != streams_expected:
+            problems.append(f"{tb}: {hands} hands, {len(streams)} streams "
+                            f"({P['table_hands']} and {streams_expected} expected)")
         if c.get("fallback") or c.get("unsolved"):
             problems.append(f"{tb}: X's fallback {c.get('fallback')}, unsolved {c.get('unsolved')}")
         if r["agent"].get("unreplayable"):
@@ -86,12 +91,16 @@ def pilot(out: str) -> int:
                       "fallbacks": sum(r["source"] != "agent" for r in ms),
                       "peak_gb": d["peak_bytes"] / GB}
     d = done(out, "pilot-oracle")
-    arms["pilot-oracle"] = {"hands": 2000, "cpu_s": d["cpu_seconds"],
-                            "cpu_s_a_hand": d["cpu_seconds"] / 2000, "peak_gb": d["peak_bytes"] / GB}
+    oh = P["oracle_hands"]
+    arms["pilot-oracle"] = {"hands": oh, "cpu_s": d["cpu_seconds"],
+                            "cpu_s_a_hand": d["cpu_seconds"] / oh, "peak_gb": d["peak_bytes"] / GB}
     n1 = json.load(open(os.path.join(out, "pilot-notes.json")))
     arms["pilot-notes"] = {"books_read": n1.get("books") if isinstance(n1, dict) else None,
                            "keys": sorted(n1)[:20] if isinstance(n1, dict) else None}
     for name in ("repro-es-00", "repro-a-00"):
+        if not os.path.exists(os.path.join(out, f"{name}.done.json")):
+            problems.append(f"{name}: not run")
+            continue
         d = done(out, name)
         arms[name] = {"cpu_s": d["cpu_seconds"], "peak_gb": d["peak_bytes"] / GB, "check": d["check"]}
     eq = {n: json.load(open(os.path.join(out, f"{n}.json")))

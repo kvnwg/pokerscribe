@@ -83,6 +83,8 @@ RT = f"{LAB_N}?read=never-all-in+near-all-in"            # the arena's R, (b)'s 
 RL = f"blueprint:{LAB_N}?read=never-all-in+near-all-in"   # R as the latency tool names it
 R_SIM = f"blueprint:{LAB_N}?read=never-all-in+near-all-in&map=1"  # R as compare.py names it
 
+PILOT = {"table_hands": 120, "table_decks": 10, "lbr6_deals": 20, "arena_deals": 50,
+         "latency_deals": 100, "latency_points": 50, "oracle_hands": 2000}
 SEEDS = {"pilot_tables": 1311001, "pilot_lbr6": 1311008, "pilot_arena": 1311009,
          "pilot_latency": 1311010, "pilot_oracle": 1311002,
          "e_old": 1301536, "a_old": 1301537}
@@ -595,42 +597,45 @@ class Runner:
     # --- the pilot ---
     def pilot(self) -> None:
         self.check_build()
+        P = PILOT
+        write_json(os.path.join(self.out, "pilot-sizes.json"), P)
         xs, xa = self.x("simulator"), self.x("arena")
         x0 = self.x("arena", "&frozen=1")
         tasks = []
         mem = {"stations": 4.0, "fish247": 3.5}
         for i, tb in enumerate(TABLES):
             tasks.append(Task(f"pilot-table-{tb}",
-                              self.compare_cmd(tb, 120, SEEDS["pilot_tables"] + i, 10, base=xs),
+                              self.compare_cmd(tb, P["table_hands"], SEEDS["pilot_tables"] + i,
+                                               P["table_decks"], base=xs),
                               mem_gb=mem.get(tb, 2.5), files={"json": "{work}/result.json"},
                               dirs={"books": "{work}/books"}))
         five = lambda name: ",".join([name] * 5)  # noqa: E731 (one X a place)
         tasks += [
-            Task("pilot-lbr6", self.lbr6_cmd(five(xa), 20, SEEDS["pilot_lbr6"], rotation=0),
+            Task("pilot-lbr6", self.lbr6_cmd(five(xa), P["lbr6_deals"], SEEDS["pilot_lbr6"], rotation=0),
                  mem_gb=2.5, files={"json": "{work}/result.json", "csv": "{work}/result.csv"}),
-            Task("pilot-lbr6-s", self.lbr6_cmd(S, 20, SEEDS["pilot_lbr6"], threads=2),
+            Task("pilot-lbr6-s", self.lbr6_cmd(S, P["lbr6_deals"], SEEDS["pilot_lbr6"], threads=2),
                  cores=2, mem_gb=2.5,
                  files={"json": "{work}/result.json", "csv": "{work}/result.csv"}),
-            Task("pilot-lbr6-x0", self.lbr6_cmd(five(x0), 20, SEEDS["pilot_lbr6"], threads=2),
+            Task("pilot-lbr6-x0", self.lbr6_cmd(five(x0), P["lbr6_deals"], SEEDS["pilot_lbr6"], threads=2),
                  cores=2, mem_gb=3.0,
                  files={"json": "{work}/result.json", "csv": "{work}/result.csv"}),
-            Task("pilot-arena", self.arena_cmd(xa, 50, SEEDS["pilot_arena"], rotation=0),
+            Task("pilot-arena", self.arena_cmd(xa, P["arena_deals"], SEEDS["pilot_arena"], rotation=0),
                  mem_gb=2.5, files={"json": "{work}/result.json", "rows": "{work}/result.rows"}),
-            Task("pilot-arena-s", self.arena_cmd(S, 50, SEEDS["pilot_arena"], threads=2),
+            Task("pilot-arena-s", self.arena_cmd(S, P["arena_deals"], SEEDS["pilot_arena"], threads=2),
                  cores=2, mem_gb=2.5,
                  files={"json": "{work}/result.json", "rows": "{work}/result.rows"}),
-            Task("pilot-arena-x0", self.arena_cmd(x0, 50, SEEDS["pilot_arena"], threads=2),
+            Task("pilot-arena-x0", self.arena_cmd(x0, P["arena_deals"], SEEDS["pilot_arena"], threads=2),
                  cores=2, mem_gb=3.0,
                  files={"json": "{work}/result.json", "rows": "{work}/result.rows"}),
             Task("pilot-latency-record",
                  [self.engine, "table-latency", "record", "--agents", ",".join([RL] * 6),
-                  "--deals", 40, "--seed", SEEDS["pilot_latency"], "--tables", K10,
+                  "--deals", P["latency_deals"], "--seed", SEEDS["pilot_latency"], "--tables", K10,
                   "--out", "{work}/set.json"],
                  mem_gb=1.0, files={"json": "{work}/set.json"}),
             Task("pilot-oracle",
                  [sys.executable, self.notes, "oracle",
                   "--x", f"search6:{LAB_N}?adapt=on&env=simulator&l3={self.l3_oracle}",
-                  "--hero", R_SIM, "--table", "stations", "--hands", 2000,
+                  "--hero", R_SIM, "--table", "stations", "--hands", P["oracle_hands"],
                   "--seed", SEEDS["pilot_oracle"], "--out", "{work}/stations.psbook"],
                  mem_gb=1.5, files={"psbook": "{work}/stations.psbook"}),
             # Before pairing with old rows: S_pf's E shard es-00 and A shard a-00 again.
@@ -650,15 +655,18 @@ class Runner:
         sets = os.path.join(self.out, "pilot-latency-set50.json")
         if not os.path.exists(sets):
             whole = json.load(open(os.path.join(self.out, "pilot-latency-record.json")))
-            first50(whole, 50, sets)
+            first50(whole, P["latency_points"], sets)
         lat = []
-        for tag, agent in (("s", S), ("x0", x0)):
+        # X in the latency harness reads an id at each seat (--x-ids, DESIGN 8); L-0's book is
+        # empty, so it finds none of these six and must play S's action on every decision.
+        x0_ids = ",".join(f"arena:l0#{s + 1}" for s in range(6))
+        for tag, agent, ids in (("s", S, []), ("x0", x0, ["--x-ids", x0_ids])):
             lat.append(Task(f"pilot-latency-{tag}",
                             [self.engine, "table-latency", "run", "--agent", agent,
                              "--fallback", RL, "--sets", sets, "--tables", K10,
                              "--threads", 1, "--deadline-ms", 60000, "--margin-ms", 1000,
                              "--condition", f"pilot-{tag}", "--out", "{work}/report.json",
-                             "--ms-out", "{work}/ms.json"],
+                             "--ms-out", "{work}/ms.json", *ids],
                             mem_gb=2.5, files={"json": "{work}/report.json",
                                                "ms.json": "{work}/ms.json"}))
         books = os.path.join(self.scratch, "pilot-books")
