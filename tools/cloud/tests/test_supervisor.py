@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -426,3 +427,388 @@ def test_reuse_from_a_run_without_the_files_is_logged(tmp_path):
     assert rc == 0, err
     assert "reuse: run hu-none has no artifacts matching *.leafpart" in err
     assert not (tmp_path / "bucket" / "runs" / "hu-none").exists()
+
+
+def test_small_artifacts_go_up_together_and_big_ones_alone(tmp_path, monkeypatch):
+    # A job that writes thousands of small results (s1b-r0s-*: four files a shard) must not
+    # pay seconds of gcloud a file: the small ones go up in batches, each version pinned in a
+    # staging folder first; a big one still goes alone; a file with a secret is refused, logged
+    # as before and not tried again; a failed batch counts nothing and is sent again whole.
+    monkeypatch.setattr(sup, "ARTIFACT_BATCH", 40)
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 4096)
+    run_json, store, mdir = make_run(tmp_path, artifact_patterns=["s1b-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    ck = mdir / "checkpoints"
+    names = [f"s1b-r0s-t-mixed-{k:03d}.json" for k in range(100)]
+    for k, n in enumerate(names):
+        (ck / n).write_text(json.dumps({"shard": k}))
+    (ck / "s1b-r0s-big.bin").write_bytes(b"x" * 5000)
+    (ck / "s1b-r0s-leak.json").write_text('{"key": "the-secret-value"}')
+    s.store.secrets.append(b"the-secret-value")
+    calls = []
+    put_files = s.store.inner.put_files
+
+    def counted(prefix, paths):
+        calls.append(len(paths))
+        if len(calls) == 1:
+            raise sup.StoreError("the network went away")
+        return put_files(prefix, paths)
+
+    monkeypatch.setattr(s.store.inner, "put_files", counted)
+    rounds = 0
+    while s.pending_artifacts(settle=False):
+        s.upload_artifacts(s.pending_artifacts(settle=False))
+        rounds += 1
+        assert rounds < 20
+    got = dict(store.list(sup.ARTIFACTS))
+    assert sorted(got) == sorted(sup.ARTIFACTS + n for n in names + ["s1b-r0s-big.bin"])
+    assert got[sup.ARTIFACTS + "s1b-r0s-big.bin"] == 5000
+    # 101 small files in batches of at most 40, the first failing once and sent again whole;
+    # the last batch's 21 reach the bucket as 20 (the secret's file is held back).
+    assert calls == [40, 40, 40, 20]
+    art = s.art
+    assert art["uploads"] == 101 and art["upload_failures"] == 2
+    assert art["in_bucket"] == 101
+    log = open(s.sup_log_path).read()
+    assert "upload of 40 artifacts failed: the network went away" in log
+    assert ("upload of artifact s1b-r0s-leak.json failed: refused to upload "
+            "artifacts/s1b-r0s-leak.json: it holds a secret (TRAINER_SECRETS)") in log
+    for n in names:
+        assert f"uploaded artifacts/{n} (" in log
+    # Nothing is left in the staging folder, and a rewritten file goes up again.
+    assert os.listdir(s.staging) == []
+    (ck / names[0]).write_text(json.dumps({"shard": 0, "again": True}))
+    os.utime(ck / names[0], (time.time() + 5, time.time() + 5))
+    assert [n for n, _ in s.pending_artifacts(settle=False)] == [names[0]]
+    assert s.upload_artifacts(s.pending_artifacts(settle=False))
+    assert json.loads(store.get_bytes(sup.ARTIFACTS + names[0]))["again"] is True
+
+
+def test_the_bucket_takes_many_files_in_one_gcloud_call(tmp_path):
+    # GcsStore.put_files: one `gcloud storage cp` for all of them (gcloud's workers held to one
+    # process), one listing that checks each size, and an error if a file can't be sent.
+    from tools.cloud.tests.helpers import FAKE_GCLOUD
+    root = tmp_path / "gcs"
+    root.mkdir()
+    os.environ["FAKE_GCS_ROOT"] = str(root)
+    try:
+        store = sup.GcsStore("gs://b/runs/r", gcloud=[sys.executable, FAKE_GCLOUD])
+        src = tmp_path / "src"
+        src.mkdir()
+        paths = []
+        for k in range(5):
+            p = src / f"s1b-r0s-b-nits-{k:02d}.json"
+            p.write_bytes(b"y" * (10 + k))
+            paths.append(str(p))
+        listing = dict(store.put_files(sup.ARTIFACTS, paths))
+        assert listing == {f"artifacts/s1b-r0s-b-nits-{k:02d}.json": 10 + k for k in range(5)}
+        cps = [c for c in (root / "calls.log").read_text().splitlines()
+               if c.startswith("storage cp")]
+        assert cps == ["storage cp " + " ".join(paths) + " gs://b/runs/r/artifacts/"]
+        # A size the listing doesn't confirm is an error too (the caller sends them all again).
+        real_list = store.list
+        store.list = lambda prefix: [(n, s + 1 if n.endswith("-03.json") else s)
+                                     for n, s in real_list(prefix)]
+        with pytest.raises(sup.StoreError, match=r"1 not right: artifacts/s1b-r0s-b-nits-03"):
+            store.put_files(sup.ARTIFACTS, paths)
+        store.list = real_list
+        (src / "a-folder").mkdir()                    # gcloud can't send it: cp fails
+        with pytest.raises(sup.StoreError, match="upload of 2 files to artifacts/"):
+            store.put_files(sup.ARTIFACTS, [paths[0], str(src / "a-folder")])
+        # And back down: one cp for them all, each under its own name.
+        down = tmp_path / "down"
+        down.mkdir()
+        store.get_files([f"artifacts/s1b-r0s-b-nits-{k:02d}.json" for k in range(5)], str(down))
+        assert sorted(os.listdir(down)) == [f"s1b-r0s-b-nits-{k:02d}.json" for k in range(5)]
+        assert (down / "s1b-r0s-b-nits-04.json").read_bytes() == b"y" * 14
+        cps = [c for c in (root / "calls.log").read_text().splitlines()
+               if c.startswith("storage cp gs://")]
+        assert len(cps) == 1 and cps[0].endswith(f" {down}/")
+        with pytest.raises(sup.StoreError, match="download of 2 objects"):
+            store.get_files(["artifacts/s1b-r0s-b-nits-00.json", "artifacts/none.json"],
+                            str(down))
+    finally:
+        del os.environ["FAKE_GCS_ROOT"]
+
+
+# --- the upload order and each version once: the judged build run (12 Dec 2026) ----------------
+# On the machine the job built its 117.8 GB leaf table and linked it into the checkpoint folder;
+# the uploader started sending it, the job wrote its last small results and exited 0. The
+# uploader was still sending the table when the final flush began: the flush listed the table
+# as pending, waited for the lock and sent it again, and the small results waited behind both
+# copies until Google stopped the machine at the cap. KeptRun replays that on the real
+# supervisor and the fake gcloud, the table's upload held in flight as long as the test likes.
+
+KEEPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "keeper_trainer.py")
+LEAF_BYTES = sup.SMALL_ARTIFACT_BYTES + 2 * 1024 * 1024       # both tables are big ones
+PFLEAF_BYTES = sup.SMALL_ARTIFACT_BYTES + 1024 * 1024
+SMALL_RESULTS = ("s1b-r0s-job.json", "s1b-r0s-leaf.json", "s1b-r0s-pfleaf.json",
+                 "s1b-r0s-summary.json")
+
+
+class KeptRun:
+    def __init__(self, tmp_path):
+        from tools.cloud.tests.helpers import FAKE_GCLOUD
+        self.root = tmp_path / "gcs"
+        self.root.mkdir()
+        self.go = tmp_path / "go"
+        self.release = tmp_path / "release"
+        cfg = tmp_path / "keeper.json"
+        cfg.write_text(json.dumps({"leaf_bytes": LEAF_BYTES, "pfleaf_bytes": PFLEAF_BYTES,
+                                   "go_file": str(self.go)}))
+        self.base = "gs://b/runs/r"
+        run_json = local_test.run_config(
+            str(tmp_path), "m1", self.base, str(cfg), trainer=[sys.executable, KEEPER],
+            gcloud=[sys.executable, FAKE_GCLOUD], artifact_patterns=["s1b-r0s-*", "r0s-kept-*"],
+            final_upload_seconds=1.0)
+        self.mdir = tmp_path / "m1"
+        self.bucket = self.root / "b" / "runs" / "r"
+        env = dict(os.environ, FAKE_GCS_ROOT=str(self.root),
+                   FAKE_GCS_HOLD=f"*r0s-kept-*.leaf.*={self.release}")
+        self.out = open(tmp_path / "supervisor.out", "wb")
+        self.proc = subprocess.Popen([sys.executable, local_test.SUPERVISOR, "--run-config",
+                                      run_json], stdout=self.out, stderr=subprocess.STDOUT,
+                                     env=env, start_new_session=True)
+
+    def calls(self) -> list[str]:
+        try:
+            return (self.root / "calls.log").read_text().splitlines()
+        except FileNotFoundError:
+            return []
+
+    def uploads(self, name: str) -> int:
+        """`gcloud storage cp` calls that sent artifacts/<name> (alone or in a batch)."""
+        url = f"{self.base}/{sup.ARTIFACTS}{name}"
+        n = 0
+        for c in self.calls():
+            if not c.startswith("storage cp "):
+                continue
+            words = c.split()
+            if words[-1] == url or (words[-1] == f"{self.base}/{sup.ARTIFACTS}"
+                                    and any(os.path.basename(w) == name for w in words[2:-1])):
+                n += 1
+        return n
+
+    def object(self, name: str):
+        p = self.bucket / sup.ARTIFACTS.rstrip("/") / name
+        return p.read_bytes() if p.is_file() else None
+
+    def log(self) -> str:
+        try:
+            return (self.mdir / "logs" / "supervisor.log").read_text()
+        except FileNotFoundError:
+            return ""
+
+    def status(self) -> dict:
+        try:
+            return json.loads((self.bucket / STATUS).read_text())
+        except (FileNotFoundError, ValueError):
+            return {}
+
+    def table_in_flight(self):
+        local_test.wait_for(lambda: self.uploads("r0s-kept-x.bps.leaf"), 60,
+                            "the leaf table's upload")
+
+    def close(self):
+        self.release.write_text("")
+        try:
+            self.proc.wait(timeout=60)
+        finally:
+            try:
+                os.killpg(self.proc.pid, 9)
+            except OSError:
+                pass
+            self.out.close()
+
+
+def test_small_results_go_up_while_a_kept_table_is_in_flight(tmp_path):
+    # The cap falls while the leaf table is still going up: by then every small result and
+    # record is in the bucket, the final ones included. The stop at the cap (SIGTERM to the
+    # whole control group, as systemd sends it when Google stops the machine) ends the run
+    # without a final state: the table is on the disk, not in the bucket.
+    run = KeptRun(tmp_path)
+    try:
+        run.table_in_flight()
+        run.go.write_text("")
+        ck = run.mdir / "checkpoints"
+
+        def small_ones_up():
+            return all(run.object(n) == (ck / n).read_bytes() for n in SMALL_RESULTS) \
+                and "the trainer exited with code 0" in run.log()
+
+        local_test.wait_for(small_ones_up, 30, "the small results, beside the table's upload")
+        assert run.object("r0s-kept-x.bps.leaf") is None              # still in flight
+        assert json.loads(run.object("s1b-r0s-leaf.json"))["final"] is True
+        local_test.wait_for(lambda: ((run.status().get("artifacts") or {}).get("uploading")
+                                     or {}).get("name") == "r0s-kept-x.bps.leaf", 10,
+                            "the status naming the upload in flight")
+        os.killpg(run.proc.pid, signal.SIGTERM)                       # Google's stop
+        assert run.proc.wait(timeout=30) == 0
+        assert read_json(LocalStore(str(run.bucket)), STATE) is None  # not done: not all up
+        st = run.status()
+        assert st["outcome"] is None and st["stop_reason"] == "shutdown"
+        left = [x for x in run.log().splitlines() if "big artifact(s) not uploaded" in x]
+        assert len(left) == 1 and "2 big artifact(s) not uploaded" in left[0]
+        assert "r0s-kept-x.bps.leaf" in left[0] and "r0s-kept-x.bps.pfleaf" in left[0]
+        assert run.uploads("r0s-kept-x.bps.leaf") == 1
+        assert run.uploads("r0s-kept-x.bps.pfleaf") == 0              # behind the leaf
+    finally:
+        run.close()
+
+
+def test_a_kept_table_in_flight_when_the_trainer_exits_goes_up_once(tmp_path):
+    # The trainer exits while the leaf table is going up, and the final flush begins before
+    # that upload ends (FINAL_UPLOAD_SECONDS is 600 s on the machine, the table took most of
+    # an hour). The flush waits for it and then sends the rest, the pfleaf too, each once.
+    run = KeptRun(tmp_path)
+    try:
+        run.table_in_flight()
+        run.go.write_text("")
+        local_test.wait_for(lambda: run.status().get("outcome") == "done", 30,
+                            "the trainer's exit and the final flush")
+        time.sleep(1.0)               # the flush has listed what is pending and is waiting
+        run.release.write_text("")
+        assert run.proc.wait(timeout=60) == 0
+        assert read_json(LocalStore(str(run.bucket)), STATE)["state"] == "done"
+        for name, size in (("r0s-kept-x.bps.leaf", LEAF_BYTES),
+                           ("r0s-kept-x.bps.pfleaf", PFLEAF_BYTES)):
+            assert run.uploads(name) == 1, (name, run.calls())
+            assert (run.bucket / "artifacts" / name).stat().st_size == size
+            assert run.log().count(f"uploaded artifacts/{name} (") == 1
+        ck = run.mdir / "checkpoints"
+        for name in SMALL_RESULTS:
+            assert run.object(name) == (ck / name).read_bytes()
+        assert os.listdir(run.mdir / ".pscloud-staging") == []
+        assert read_json(LocalStore(str(run.bucket)), STATUS)["artifacts"]["uploading"] is None
+    finally:
+        run.close()
+
+
+def test_a_version_listed_twice_goes_up_once(tmp_path, monkeypatch):
+    # The caller's list of pending files may be out of date by the time it holds the lane's
+    # lock (another upload sent the same version meanwhile): checkpoints, small artifacts and
+    # big ones alike are then left out, and a newer version still goes up.
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 4096)
+    run_json, store, mdir = make_run(tmp_path, artifact_patterns=["s1b-*", "r0s-kept-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    ck = mdir / "checkpoints"
+    (ck / "fake.ckpt").write_bytes(b"c" * 100)
+    (ck / "s1b-r0s-summary.json").write_text('{"shards": 1}')
+    (ck / "r0s-kept-x.bps.leaf").write_bytes(b"t" * 5000)
+    sent = []                    # every object sent (LocalStore.put_files calls put_file)
+    put_file = s.store.inner.put_file
+    monkeypatch.setattr(s.store.inner, "put_file",
+                        lambda name, path: (sent.append(name), put_file(name, path))[1])
+    ckpts = s.pending_checkpoints(settle=False)
+    pending = s.pending_artifacts(settle=False)
+    small = [(n, st) for n, st in pending if st.st_size < sup.SMALL_ARTIFACT_BYTES]
+    big = [(n, st) for n, st in pending if st.st_size >= sup.SMALL_ARTIFACT_BYTES]
+    assert [n for n, _ in small] == ["s1b-r0s-summary.json"]
+    assert [n for n, _ in big] == ["r0s-kept-x.bps.leaf"]
+    for _ in range(2):                                   # the second time, the list is stale
+        assert s.upload_one(*ckpts[0])
+        assert s.upload_artifact_batch(small)
+        assert s.upload_artifacts(big)
+    assert [n.split("-", 2)[-1] if n.startswith(sup.CHECKPOINTS) else n for n in sent] == \
+        ["fake.ckpt", "artifacts/s1b-r0s-summary.json", "artifacts/r0s-kept-x.bps.leaf"]
+    assert len(remote_checkpoints(store)) == 1
+    # A name another upload holds is left out too, and nothing is pending once all are up.
+    (ck / "s1b-r0s-summary.json").write_text('{"shards": 2}')
+    with s.lock:
+        s._art_busy.add("s1b-r0s-summary.json")
+    assert s.pending_artifacts(settle=False) == []
+    assert s.upload_artifact_batch([("s1b-r0s-summary.json", None)])
+    assert len(sent) == 3
+    s._unclaim(["s1b-r0s-summary.json"])
+    assert [n for n, _ in s.pending_artifacts(settle=False)] == ["s1b-r0s-summary.json"]
+    assert s.upload_artifacts(s.pending_artifacts(settle=False))
+    assert json.loads(store.get_bytes(sup.ARTIFACTS + "s1b-r0s-summary.json")) == {"shards": 2}
+    assert s.pending_artifacts(settle=False) == [] and s._art_busy == set()
+
+
+def test_pending_artifacts_small_ones_first_big_ones_smallest_first(tmp_path, monkeypatch):
+    # A hard link keeps the table's old time, so by age the big table came first and the small
+    # results written after it waited behind it. The small ones always come first now, and the
+    # big ones by size, so the smaller table goes before the bigger.
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 4096)
+    run_json, store, mdir = make_run(tmp_path, artifact_patterns=["s1b-*", "r0s-kept-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    ck = mdir / "checkpoints"
+    now = time.time()
+    for name, size, age in (("r0s-kept-x.bps.leaf", 9000, 3600), ("s1b-r0s-leaf.json", 10, 30),
+                            ("r0s-kept-x.bps.pfleaf", 5000, 20), ("s1b-r0s-summary.json", 20, 10)):
+        (ck / name).write_bytes(b"z" * size)
+        os.utime(ck / name, (now - age, now - age))
+    assert [n for n, _ in s.pending_artifacts(settle=False)] == \
+        ["s1b-r0s-leaf.json", "s1b-r0s-summary.json", "r0s-kept-x.bps.pfleaf",
+         "r0s-kept-x.bps.leaf"]
+    assert [n for n, _ in s.pending_artifacts(settle=False, big=True)] == \
+        ["r0s-kept-x.bps.pfleaf", "r0s-kept-x.bps.leaf"]
+    # upload_artifacts takes the small ones first, then the smaller table.
+    pending = s.pending_artifacts(settle=False)
+    assert s.upload_artifacts(list(reversed(pending)))
+    assert sorted(n for n, _ in store.list(sup.ARTIFACTS)) == \
+        ["artifacts/s1b-r0s-leaf.json", "artifacts/s1b-r0s-summary.json"]
+    assert s.upload_artifacts(s.pending_artifacts(settle=False))
+    assert "artifacts/r0s-kept-x.bps.pfleaf" in dict(store.list(sup.ARTIFACTS))
+    assert "artifacts/r0s-kept-x.bps.leaf" not in dict(store.list(sup.ARTIFACTS))
+
+
+def test_big_transfers_get_time_for_their_size(tmp_path, monkeypatch):
+    # gcloud's time limit grows with the size: an hour cut off the build run's 117.8 GB table
+    # at about 33 MB/s, and the next try would send it again from nothing.
+    store = sup.GcsStore("gs://b/runs/r", gcloud=["gcloud"])
+    seen = []
+
+    def fake_run(args, data=None, timeout=None, env=None):
+        seen.append((args[0], timeout))
+        out = b""
+        if args[0] == "ls":
+            out = f"  117757797624  2026-12-12T03:23:00Z  {store.url('artifacts/t.leaf')}\n" \
+                .encode()
+        return subprocess.CompletedProcess(args, 0, out, b"")
+
+    store._run = fake_run
+    table = tmp_path / "t.leaf"
+    table.write_bytes(b"")
+    getsize = os.path.getsize
+    monkeypatch.setattr(os.path, "getsize",
+                        lambda p: 117757797624 if str(p) == str(table) else getsize(p))
+    store.put_file("artifacts/t.leaf", str(table))
+    floor = 117757797624 / 10e6                          # 10 MB/s: over three hours more
+    assert [t for what, t in seen if what == "cp"] == [3600 + floor], seen
+    seen.clear()
+    store.get_file("artifacts/t.leaf", str(tmp_path / "back"), size=117757797624)
+    assert seen == [("cp", 3600 + floor)]
+    seen.clear()
+    store.get_file("artifacts/small.json", str(tmp_path / "s"))
+    assert seen == [("cp", 3600.0)]
+
+
+def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path, monkeypatch):
+    # Three failed tries at the end, the machine not going down: the run still finishes, and
+    # its final state says what the disk kept.
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 4096)
+    fake = fake_config(tmp_path, iterations=20)
+    run_json, store, mdir = make_run(tmp_path, fake=fake, artifact_patterns=["r0s-kept-*"])
+    s = sup.Supervisor(sup.load_run_config(run_json))
+    (mdir / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (mdir / "checkpoints" / "r0s-kept-x.bps.leaf").write_bytes(b"t" * 5000)
+    tries = []
+    put_file = s.store.inner.put_file
+
+    def refuse(name, path):
+        if not name.startswith(sup.ARTIFACTS):
+            return put_file(name, path)                           # checkpoints go up
+        tries.append(name)
+        raise sup.StoreError("the network went away")
+
+    monkeypatch.setattr(s.store.inner, "put_file", refuse)
+    assert s.run(install_signals=False) == 0
+    state = read_json(store, STATE)
+    assert state["state"] == "done"
+    assert state["detail"] == ("the trainer finished; 1 big artifact(s) (0.0 GB) not uploaded: "
+                               "the disk keeps them")
+    assert tries.count("artifacts/r0s-kept-x.bps.leaf") >= 3      # the lane's, then three more
+    assert remote_checkpoints(store)
+    assert (mdir / "powered-off").exists()

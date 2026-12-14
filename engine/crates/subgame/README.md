@@ -398,6 +398,20 @@ nodes) solves to 0.5% in 2.0 s on 4 threads (one run, 26 Nov 2026).
   which halves the memory each iteration walks over. A switch, off by default: f32 changes
   the answers a little, so it is judged as any change of play is (`docs/research/
   experiments.md`, "A3(a)"). The exploitability is computed in f64 either way.
+- **The matched strategy, kept** (row u of `docs/research/runs/s1b/launch/PROFILE.md`). A
+  node's regrets (and prediction) change only in its own player's update, and the two players'
+  updates take turns, so the strategy the other player's walk matched at a node is still the
+  current one when the node's own walk comes. Each node keeps it (`matched`, one f64 array the
+  size of its regrets; none at a frozen node), and its own walk reads it back instead of
+  matching again: half the regret matching, the same numbers to the last bit. `Solver::reuse`
+  (on by default) turns it off. Two tests hold it: `reading_back_the_matched_strategy_changes_
+  no_bit` compares it on, off, and switched between iterations, on 36 solves (river and turn
+  spots, plain and with frozen nodes, every rule, f64 and f32, the rivers walked in parallel or
+  not, every kind of warm start), and `the_solver_gives_the_numbers_it_gave_before_it_kept_the_
+  matched_strategy` holds those 36 solves' fingerprints, taken with the solver before the change
+  (on x86-64 Linux, as CI runs). On LBR6 against the searcher (40 deals at k10, 4 threads) it
+  cut the CPU by 2.6% (fcpa6) and 5.0% (wide-T), with the same deal rows, for about 4% more
+  peak memory (8 Dec 2026).
 - **Warm starts** (A3(c) of `docs/research/IDEAS.md`; `cfr::solve_warm`,
   `Solver::warm_start`, `src/warm.rs`). A solve can start from a strategy instead of from
   nothing: `WarmStart::mapped` carries a solve's strategy over to another game on the same

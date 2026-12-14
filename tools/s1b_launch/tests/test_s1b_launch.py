@@ -1075,6 +1075,37 @@ def kept_records(folder, what, deals, seed, path, **change):
         json.dump(rec, f)
 
 
+def test_the_leaf_is_r0_searchs_judged_leaf(setup, monkeypatch):
+    """The leaf and pfleaf are read from r0_search's judged config, not copied: its Amendment 1
+    moved their seeds before any launch, and a constant here would then refuse the kept copy
+    (regression)."""
+    with open(M.JUDGED) as f:
+        judged = json.load(f)
+    for mine, theirs in ((M.LEAF, judged["leaf"]), (M.PFLEAF, judged["pfleaf"])):
+        assert (mine["deals"], mine["seed"]) == (theirs["deals"], theirs["seed"])
+    assert M.LEAF["lanes"] == judged["leaf"]["lanes"]
+    moved = os.path.join(setup.tmp, "judged.json")
+    judged["leaf"]["seed"], judged["pfleaf"]["seed"] = 1_301_831, 1_301_832
+    with open(moved, "w") as f:
+        json.dump(judged, f)
+    leaf, pf = M.judged_leaf(moved)
+    assert (leaf["seed"], pf["seed"]) == (1_301_831, 1_301_832)
+    assert (leaf["deals"], pf["deals"]) == (judged["leaf"]["deals"], judged["pfleaf"]["deals"])
+    # A kept build on the judged config's seed is taken; one on the seed before is refused.
+    monkeypatch.setattr(M, "LEAF", leaf)
+    monkeypatch.setattr(M, "PFLEAF", pf)
+    kept = os.path.join(setup.tmp, "r0s")
+    copy_ = os.path.join(setup.tmp, "r0s-files", "r0s-kept-lab_n.bps.leaf")
+    os.makedirs(os.path.dirname(copy_))
+    with open(copy_, "w") as f:
+        f.write("the kept tables")
+    kept_records(kept, "leaf", 20, 1_301_831, copy_)
+    assert setup.config("bench", "S", "--kept", kept)["leaf"]["seed"] == 1_301_831
+    kept_records(kept, "leaf", 20, 1_301_576, copy_)
+    with pytest.raises(SystemExit):
+        setup.config("bench", "S", "--kept", kept)
+
+
 def test_the_leaf_tables_from_r0_searchs_kept_copy(setup):
     """r0_search's judged run kept Mark 3's leaf tables at the same deals and seed: the bench
     takes them by their sha256 (REUSE_ARTIFACTS puts them in D) and builds nothing."""
