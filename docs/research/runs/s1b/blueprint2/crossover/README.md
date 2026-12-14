@@ -166,7 +166,7 @@ These are observations on the readings above. They change no verdict.
 - **R**: identical in all nine containers (checkpoints `caf7db7a`, `7b35d193`, `2a7dd438` at
   16M, 32M, 64M).
 
-## The 2,048M extension (read 14 Dec 2026 at 16:55 UTC)
+## The 2,048M extension (read 14 Dec 2026 at 16:53 UTC)
 
 The manager decided before any 1,024M reading to run it. It was read under the same rules when
 the last part had it (Vlm_c, 16:46 on 14 Dec), by `analyze.py --top 1024000000 2048000000` as
