@@ -31,7 +31,7 @@ environment variable; lab_n.bps and lab_n.bps.leaf decrypt with the sha256s abov
 
 **The build.** One commit of main with the L3 code; the `search` binary's and the bindings'
 sha256s, and that commit, written here before the pilot. `l3.json`'s sha256 written here when it
-is frozen (today's, provisional: `ac97b34a3d3a74c43bfe99dda57de3fec06a0b63fc35cec031228145b449f2a0`).
+is frozen (today's, provisional: `77f4b45d563b8cb828ab07414e06f443a408dfceab359b1bda8338870e49cea9`; its notes updated on 14 Dec for K4, no constant changed).
 
 ## Seeds
 
