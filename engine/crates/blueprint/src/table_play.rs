@@ -718,7 +718,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         };
         let mut out = Vec::new();
         for (at, abs, prob) in branches {
-            let n = self.layout.actions(at);
+            let n = self.layout.node_actions(at);
             let mut actions = [Action::Fold; MAX_ACTIONS];
             self.real_actions(at, &abs, &real, &mut actions[..n]);
             let taken: Vec<(usize, f64)> = if actions[..n].contains(&action) {
