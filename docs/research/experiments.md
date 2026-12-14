@@ -9384,8 +9384,34 @@ minus control at matched iterations, SEs with training noise:
     and 88.4 GB.
 - **Failures**: container restarts (six in C_a's, one each in Vlm_c's and Vlm_a's) were
   resumed from checkpoints. There was no STOP and no illegal LBR6 action.
-- **The 2,048M extension**: it waits on C_b and Vlm_c. Both were started with top 1,024M and
-  need `part.sh RUN 2048000000`.
+
+**The 2,048M extension (read 14 Dec 2026)**, by `analyze.py --top 1024000000 2048000000` once
+all nine parts had it (`results/reading-2048.txt`; the 1,024M reading stands as written). C_b
+and Vlm_c, stopped at 1,024M, were relaunched in their own containers on 13 Dec and trained on
+from their own checkpoints without a restart. Same figures as above:
+
+- **Vre: can't tell.**
+  - Gap at 2,048M **-1.01 ± 0.50** (95% -2.39 to +0.36): no clear difference, and not within 2.
+  - Change from 256M to 2,048M: +2.86 ± 0.42, closing. Slope: +0.94 ± 0.15 a doubling.
+  - One-rung steps a doubling: +1.83, +1.71, +0.85, then +0.30 ± 0.30.
+  - The rule's projection, reported beside under "can't tell": 4,318M lab (3,895M to 4,979M),
+    about 79 billion full-scale.
+  - Beside, not pre-registered: the measured -1.01 is 0.2 SE from the halving figure stated
+    beforehand (-0.9) and 2.0 SE from the linear one (0.0). If the closing keeps halving, the
+    gap levels near -0.7 and Vre does not cross at matched iterations.
+  - At equal seconds (ρ 1.62): -1.26.
+- **Vlm: crosses within the ladder.**
+  - Gap at 2,048M **+3.48 ± 0.74** (95% +1.22 to +5.75); step from 1,024M +0.72 ± 0.53.
+  - Ahead on six of seven tables by point estimate (maniacs -0.9 ± 1.3).
+  - At equal seconds (ρ 1.70): +3.21.
+- **LBR6-wide-T**: no flag. Vre less exploitable than C by 73.9 ± 4.5; Vlm by 8.2 ± 3.6 (95%
+  -18.2 to +1.9). C 335, Vre 261, Vlm 327.
+- **The control**: +8.71 against R; gain 1,024M to 2,048M 0.35 ± 0.22 a doubling (runs 0.78,
+  0.26, 0.02), ratio 0.56 of means.
+- **Cost**: C 24,825 iterations a second at 3.53 GB; Vre 15,367 at 10.97 GB; Vlm 14,621 at
+  9.86 GB. Training 1,024M to 2,048M took 11 to 12.5 hours for C, 17 to 21 for Vre and 19 to
+  20 for Vlm.
+- **Failures**: one more restart of C_a's container (13 Dec, with only the keepalive running).
 
 ## Research notes (paraphrased, with sources)
 

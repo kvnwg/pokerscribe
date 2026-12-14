@@ -18,7 +18,9 @@ at matched lab training. Do they overtake it with more training, and where? Pre-
 
   No held-out table is in any reading.
 - **Files**:
-  - `results/reading.txt` and `results/reading.json`: `analyze.py`'s output.
+  - `results/reading.txt` and `results/reading.json`: `analyze.py`'s output at the 1,024M top.
+  - `results/reading-2048.txt` and `results/reading-2048.json`: the same with the 2,048M
+    extension.
   - `results/RUN/`: each part's readings, steps, training log and memory.
   - `results/size_k10.jsonl`, `results/size_k200.jsonl`: `blueprint size` for each game.
   - No strategy file is kept in the repository.
@@ -139,7 +141,7 @@ These are observations on the readings above. They change no verdict.
 
 ## Stops and failures (PREREG counts each restart as a failure)
 
-- **This container (C_a)**: restarted six times.
+- **This container (C_a)**: restarted seven times.
   - 10 Dec about 12:00 (12 hours lost).
   - 11 Dec 04:19 (2 hours lost). This and the 10 Dec restart each came while a turn waited
     on an approval with no background task.
@@ -147,6 +149,7 @@ These are observations on the readings above. They change no verdict.
     from checkpoints).
   - 12 Dec about 00:38, during C_a's 2,048M reading (the nits table restarted from its seed).
   - 12 Dec about 01:29, after C_a was done.
+  - 13 Dec between about 20:14 and 20:57, with nothing running here but the keepalive.
 - **Vlm_c**: its container restarted at about 00:24 on 12 Dec, during training.
 - **Vlm_a**: its container restarted at about 01:54 on 12 Dec, during its 1,024M readings
   (stations restarted from its seed).
@@ -163,29 +166,132 @@ These are observations on the readings above. They change no verdict.
 - **R**: identical in all nine containers (checkpoints `caf7db7a`, `7b35d193`, `2a7dd438` at
   16M, 32M, 64M).
 
-## The 2,048M extension
+## The 2,048M extension (read 14 Dec 2026 at 16:55 UTC)
 
-The manager decided before any 1,024M reading to run it, and it is read under the same rules
-when all nine parts have it. No figure from a part's 2,048M files is looked at before then.
-As of 11:00 on 14 Dec:
+The manager decided before any 1,024M reading to run it. It was read under the same rules when
+the last part had it (Vlm_c, 16:46 on 14 Dec), by `analyze.py --top 1024000000 2048000000` as
+fixed. No figure from a part's 2,048M files was looked at before then.
 
-- Eight of nine parts have read 2,048M: C_a (01:07), C_c (05:15), Vre_c (18:10), Vre_a
-  (19:07), Vlm_b (21:50), Vre_b (23:40) and Vlm_a (23:47), all on 12 Dec, and C_b (09:15 on
-  14 Dec). Training 1,024M to 2,048M took 19.0 hours for Vre_c (about 15,000 iterations a
-  second, slower than its 1,024M stage), 17.2 for Vre_a, 21.3 for Vre_b, 19.0 for Vlm_b,
-  19.7 for Vlm_a and 12.5 for C_b (19:55 on 13 Dec to 08:25 on 14 Dec, no restart).
-- C_b and Vlm_c were started with top 1,024M and stopped there (C_b at 17:44 on 11 Dec,
-  Vlm_c at 02:06 on 12 Dec). Both were relaunched with `part.sh RUN 2048000000` in their own
+- **Files**: `results/reading-2048.txt` and `results/reading-2048.json`. `results/reading.txt`
+  and `results/reading.json` keep the 1,024M reading as written.
+- **What the new run changes below 2,048M**: nothing in the gaps, the E figures, the trends or
+  the 1,024M crossover verdicts (checked line by line against `reading.txt`). The equal-seconds
+  column and the cost move, by the fixed rule: ρ now takes in the 2,048M stages, and the
+  control's curve past 1,024M is measured instead of extrapolated.
+
+| Rung | Vre minus C | equal seconds | Vlm minus C | equal seconds | Control against R |
+| --- | --- | ---: | --- | ---: | --- |
+| 1,024M (as above) | -1.31 ± 0.40, behind | -1.56 | +2.76 ± 0.46, ahead | +2.49 | +8.35 ± 0.38 |
+| 2,048M | **-1.01 ± 0.50, no clear difference** (95% -2.39 to +0.36) | -1.26 | **+3.48 ± 0.74, ahead** (95% +1.22 to +5.75) | +3.21 | +8.71 ± 0.37 |
+
+Equal seconds in the new run at 64M, 256M, 512M, 1,024M: Vre -9.45, -4.81, -2.60, -1.56; Vlm
+-1.84, +1.05, +1.81, +2.49.
+
+### The crossover verdicts at 2,048M, as pre-registered
+
+- **Vre: can't tell.**
+  - The gap's interval (-2.39 to +0.36) contains 0, so no clear difference, and its lower end is
+    below -2, so not within 2.
+  - Change from 256M to 2,048M: +2.86 ± 0.42 (95% +1.10 to +4.62), closing.
+  - Slope: +0.94 ± 0.15 a doubling.
+  - One-rung steps a doubling: +1.83 (64M to 256M), +1.71, +0.85, then **+0.30 ± 0.30**
+    (1,024M to 2,048M, no clear change).
+  - `analyze.py` prints a projected crossing whenever the gap is negative and the slope
+    positive: 2,048M × 2^(1.01 / 0.94) = **4,318M lab** (3,895M to 4,979M). PREREG attaches the
+    projection to "behind and closing"; under "can't tell" it is reported beside only.
+- **Vlm: crosses within the ladder.**
+  - Ahead at 2,048M, as from 256M on.
+  - Change from 256M to 2,048M: +1.40 ± 0.55 (95% -0.92 to +3.72), no clear change.
+  - Slope: +0.47 ± 0.15 a doubling; step 1,024M to 2,048M +0.72 ± 0.53.
+
+### Per table at 2,048M (gap ± SE; 1,024M in brackets)
+
+| Table | Vre minus C | Vlm minus C |
+| --- | --- | --- |
+| mixed | -1.0 ± 0.9 (-0.6) | +4.5 ± 0.8 (+4.7) |
+| stations | -1.4 ± 2.0 (-3.4) | +6.1 ± 3.3 (+1.2) |
+| nits | -2.3 ± 0.4 (-2.4) | +4.5 ± 0.4 (+4.4) |
+| tags | -1.8 ± 0.7 (-2.5) | +3.7 ± 0.7 (+3.9) |
+| lags | -0.1 ± 0.6 (-2.2) | +3.7 ± 0.5 (+1.9) |
+| maniacs | +0.2 ± 1.7 (+1.3) | -0.9 ± 1.3 (+0.5) |
+| fish247 | -0.7 ± 0.8 (+0.5) | +2.9 ± 0.8 (+2.7) |
+
+### Robustness at 2,048M, LBR6-wide-T (A6, bb/100; lower is less exploitable)
+
+| Rung | C | Vre | Vlm | Vre minus C | Vlm minus C |
+| --- | ---: | ---: | ---: | --- | --- |
+| 1,024M | 333 ± 2 | 251 ± 1 | 320 ± 5 | -82.5 ± 2.3 | -13.0 ± 5.4 |
+| 2,048M | 335 ± 3 | 261 ± 4 | 327 ± 2 | -73.9 ± 4.5 (95% -86.4 to -61.4) | -8.2 ± 3.6 (95% -18.2 to +1.9) |
+
+- No flag. Vre is still less exploitable than C by more than 20 (the note).
+- Vlm's advantage keeps shrinking (26, 22, 16, 13, 8); at 2,048M its interval contains 0.
+- What the wide-T sizes win over fcpa at 2,048M, arm means, preflop / flop / turn / river: C
+  99.8 / 36.7 / 45.6 / 21.9, Vre 85.4 / 34.3 / 40.1 / 19.1, Vlm 77.7 / 41.3 / 45.6 / 23.5.
+
+### The control's own curve, extended
+
+| Span | Gain a doubling (runs C_a, C_b, C_c) | Ratio to the span before |
+| --- | --- | --- |
+| 512M to 1,024M | 0.63 ± 0.15 (0.33, 0.78, 0.78) | 0.47 |
+| 1,024M to 2,048M | 0.35 ± 0.22 (0.78, 0.26, 0.02) | 0.56 (ratio of means) |
+
+The runs spread from 0.02 to 0.78, so the new ratio is loosely measured; it is near the plan's
+0.53.
+
+### Cost with the 2,048M stages
+
+| Arm | Iterations a second (4 threads) | ρ | Peak memory | Strategy file | Hours, 1,024M to 2,048M (wall clock, restarts included) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| C | 24,825 | 1 | 3.53 GB | 0.32 GB | 11.3, 12.5, 11.1 |
+| Vre | 15,367 | 1.62 | 10.97 GB | 1.04 GB | 17.2, 21.3, 19.0 |
+| Vlm | 14,621 | 1.70 | 9.86 GB | 0.93 GB | 19.7, 19.0, 19.4 |
+
+On PREREG's mapping (about 18.4 N, assumption t1), 2,048M lab is about 38 billion full-scale
+iterations, above Route 1 at most (32,768M), and the fixed rule's 4,318M for Vre is about 79
+billion (72 to 92 billion).
+
+### Reading beside the 2,048M verdicts (not pre-registered)
+
+These change no verdict.
+
+- **The extension discriminated as stated beforehand.** Written at the 1,024M reading (above,
+  and in PR #240), before any 2,048M figure was looked at: the linear projection expected Vre's
+  gap near 0.0 at 2,048M, halving steps about -0.9.
+  - Measured: -1.01 ± 0.50. That is 0.2 SE from the halving figure and 2.0 SE from the linear
+    one.
+  - The last step (+0.30 ± 0.30) is about a third of the one before (+0.85 ± 0.27), so the
+    closing slowed at least as fast as halving.
+  - If it keeps halving, the remaining steps add about +0.3 in all and the gap levels near
+    -0.7: Vre does not cross at matched iterations.
+  - The fixed rule's 4,318M uses the log-linear slope from 256M (0.94), which averages in the
+    early fast steps, so it is optimistic for the same reason the 2,088M was.
+  - Per table, nits, the most precise (± 0.4), has held at -2.2 to -2.4 since 256M. Stations
+    (-3.4 to -1.4), lags (-2.2 to -0.1) and tags (-2.5 to -1.8) closed further, while mixed,
+    maniacs and fish247 moved back; most single-table moves are within their SEs.
+  - At equal seconds Vre is further behind (-1.26).
+- **Vre's robustness is the other side of it.** LBR6-wide-T wins 74 less against it than against
+  C at 2,048M. The difference narrowed (82.5 to 73.9) as Vre's own figure rose more (251 to 261)
+  than C's (333 to 335).
+- **Vlm's lead grew.**
+  - +2.76 to +3.48 (the step, +0.72 ± 0.53, is no clear change).
+  - It is ahead on six of seven tables by point estimate; maniacs (-0.9 ± 1.3) is the
+    exception. Stations moved from +1.2 to +6.1 but with an SE of 3.3.
+  - At equal seconds +3.21.
+  - On LBR6-wide-T it is no longer clearly less exploitable than C (95% -18.2 to +1.9), and not
+    flagged.
+
+### Stops and failures in the extension
+
+- C_b and Vlm_c were started with top 1,024M and stopped there (C_b at 17:44 on 11 Dec, Vlm_c
+  at 02:06 on 12 Dec). Both were relaunched with `part.sh RUN 2048000000` in their own
   containers on 13 Dec, Vlm_c at 19:54 and C_b at 19:55. `train.sh` went straight to the
-  2,048M stage (it skips a stage whose strategy file exists), so each container still had its
-  1,024M files and the training continues from its own checkpoint. C_b's train.jsonl has one
-  2,048M start line, so it ran through from its 1,024M state. Expected for Vlm_c: about 20
-  hours of training, plus an hour of readings, so the extension reads at about 17:00 on
-  14 Dec.
+  2,048M stage (it skips a stage whose strategy file exists), and each `train.jsonl` has one
+  2,048M start line, so each trained on from its own 1,024M checkpoint without a restart. C_b
+  finished training at 08:25 and read by 09:15 on 14 Dec; Vlm_c at 15:17 and 16:46.
 - They couldn't have been rebuilt in another container. On 13 Dec at 00:10 this container
   trained C_b's spec (seed 1,302,882, four threads) to 16M: checkpoint sha256 `232a6ea1...`,
   against C_b's `18835907...`. Four-thread training is not bit for bit reproducible (the
   one-thread check in PREREG holds only for R), so a retrained C_b would be a different
   training from the one read at 64M to 1,024M. The scratch files were deleted.
 
-The 1,024M reading above stands as written whatever 2,048M shows.
+The 1,024M reading above stands as written.
