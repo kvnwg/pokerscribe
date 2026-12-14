@@ -9,13 +9,34 @@ storage cat URL..., storage ls [-l] URL, storage rm URL...,
 and secrets versions access latest --secret=S [--project=P]: Secret Manager is the folder
 $FAKE_GCS_ROOT/secrets/<P or "-">/<S>, a missing secret fails as gcloud does (NOT_FOUND).
 Every call is appended to $FAKE_GCS_ROOT/calls.log.
+
+$FAKE_GCS_HOLD (optional), "GLOB=FILE": an upload of a file whose name matches GLOB waits until
+FILE exists, so a test can keep a big table's upload in flight as long as it likes (it gives up
+after two minutes).
 """
+import fnmatch
 import os
 import shutil
 import sys
 import time
 
 ROOT = os.environ.get("FAKE_GCS_ROOT")
+HOLD = os.environ.get("FAKE_GCS_HOLD")
+
+
+def hold(src):
+    if not HOLD:
+        return 0
+    glob, _, release = HOLD.partition("=")
+    if not fnmatch.fnmatch(os.path.basename(src), glob):
+        return 0
+    end = time.time() + 120
+    while not os.path.exists(release):
+        if time.time() > end:
+            sys.stderr.write(f"fake gcloud: held upload of {src} never released\n")
+            return 1
+        time.sleep(0.05)
+    return 0
 
 
 def path_of(url):
@@ -39,6 +60,8 @@ def cp(src, dst):
         else:
             if not os.path.isfile(src):
                 sys.stderr.write(f"ERROR: (gcloud.storage.cp) not found: {src}\n")
+                return 1
+            if hold(src):
                 return 1
             shutil.copyfile(src, tmp)
         os.replace(tmp, target)
