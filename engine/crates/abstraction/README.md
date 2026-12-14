@@ -76,8 +76,13 @@ checksum>`), then loads `bp2-mixed` as a set and checks that it chains and that 
 `k200`'s. The log gets the flop's report and a `copied` line for each copy. With `--over`,
 `--streets` is `flop`, `turn,flop` or `river,turn,flop`: a street built anew needs every street
 before it built over it. `--over` and `--out` must differ, and `--ranks` must be the tables'.
-Every check runs before anything is written. On 4 cores the flop takes a few minutes (the
-river's and the turn's equities first, then the 1,000-bucket k-means); see "Build time".
+Every check runs before anything is written.
+
+Measured on 14 Dec 2026 in a cloud container (4 cores, 15 GB): over k200 built there (7.2 min,
+the checksums recorded under "On 64 cores" below: river `e7ff8e349b9587b6`, turn
+`e8f2df9a3d04e8b8`, flop `7e143f5b92504f9b`), the 1,000-bucket flop took 2.0 min with a peak of
+470 MB, a file of 3.4 MB, checksum `4feebda1bd8fc64a` (seed 1, default settings; twice, the
+same bytes). `check` passes all 20 checks on the set.
 
 The blueprint reads such a set as any other: `TablesInfo.buckets` is `[169, 1000, 200, 200]`,
 and its turn and river checksums are k200's.
