@@ -2,6 +2,7 @@
 
     python read_fc.py pilot OUT     the pilot's reading (JSON on stdout; exit 1 on a problem)
     python read_fc.py dev OUT ROUND REPO   the development round's reading (REPO: the build's checkout)
+    python read_fc.py t OUT REPO    FC-T's reading (exit 1 on a stop or a problem)
 
 The pilot reads no result (no difference between X and S): it measures the CPU a hand of each
 arm and the memory, the share of X's rounds that mix, that every host ran end to end, and from
@@ -236,11 +237,101 @@ def dev(out: str, rnd: int, repo: str) -> int:
     return 1 if problems else 0
 
 
+def sessions_of(out: str, prefix: str, table: str) -> list:
+    """compare.py's saved tables of a step's sessions at a table, in session order."""
+    names = sorted((n[:-len(".done.json")] for n in os.listdir(out)
+                    if n.startswith(f"{prefix}-{table}-s") and n.endswith(".done.json")),
+                   key=lambda n: int(n.rsplit("-s", 1)[1]))
+    return [(n, json.load(open(os.path.join(out, f"{n}.json")))["tables"][table]) for n in names]
+
+
+def ledger_totals(streams) -> dict:
+    """The end ledgers summed by opponent id (each stream's book is its own)."""
+    out: dict = {}
+    for st in streams:
+        for e in st["report"]["ledgers"]:
+            acc = out.setdefault(e["id"], {"streams": 0})
+            acc["streams"] += 1
+            for k, v in e["ledger"].items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    acc[k] = acc.get(k, 0) + v
+                elif isinstance(v, dict):
+                    for k2, v2 in v.items():
+                        if isinstance(v2, (int, float)) and not isinstance(v2, bool):
+                            acc[f"{k}.{k2}"] = acc.get(f"{k}.{k2}", 0) + v2
+    return out
+
+
+def t_reading(out: str, repo: str, prefix: str = "t", decks: int = 300) -> int:
+    """FC-T (PREREG_FC.md, "The conditions"): X - S at each training table and pooled over
+    them, compare.py's judged values ("replayed 6 times", luck-adjusted) as base - other, the
+    session the unit. Stop if the pooled z < -2 (x/SE as z under t with sessions - 1 degrees
+    of freedom) or a table's z < -2.5 on the deck-unit SE (approximate with six sessions).
+    Beside: the learning curve (X - S by hands into the stream, blocks of 50), M1-6, X's
+    counts and the ledgers by bot, the hands X couldn't learn."""
+    sys.path.insert(0, os.path.join(repo, "tools"))
+    import compare  # noqa: E402
+
+    problems, stops, per = [], [], {}
+    all_v, all_s = [], []
+    curve: dict = {}
+    for tb in TABLES:
+        runs = sessions_of(out, prefix, tb)
+        if not runs:
+            problems.append(f"{tb}: no session")
+            continue
+        vals, su, du, streams = [], [], [], []
+        for n, r in runs:
+            v = [-x for x in r["resampled"]]
+            if any(x != x for x in v):
+                problems.append(f"{n}: a judged value is NaN")
+            vals += v
+            su += [(tb, n)] * len(v)
+            du += [(tb, d) for d in r["decks"]]
+            streams += r["x_streams"]
+            for x, d in zip(v, r["decks"]):
+                curve.setdefault((d % decks) // 50, []).append((x, (tb, n)))
+        m, se = compare.summary(vals, su)
+        _, se_d = compare.summary(vals, du)
+        z_d = m / se_d if se_d > 0 else 0.0
+        c = x_counts(s["report"] for s in streams)
+        per[tb] = {"sessions": len(runs), "hands": len(vals), "x_minus_s": m, "se_session": se,
+                   "se_deck": se_d, "z_deck_approx": z_d, "x": c,
+                   "mixed_share": c.get("mixed", 0) / max(1, c.get("x_decisions", 0)),
+                   "unobserved": sum(s["unobserved"] for s in streams),
+                   "m1": compare.m1_summary(streams), "ledgers": ledger_totals(streams),
+                   "unreplayable": sum((r["agent"] or {}).get("unreplayable", 0) for _, r in runs)}
+        if z_d < -2.5:
+            stops.append(f"{tb}: z {z_d:+.2f} on the deck-unit SE (< -2.5)")
+        all_v += vals
+        all_s += su
+    pooled = None
+    if all_v:
+        m, se = compare.summary(all_v, all_s)
+        g = len(set(all_s))
+        t_ = m / se if se > 0 else 0.0
+        z = compare.t_as_z(t_, g - 1) if g > 1 else 0.0
+        pooled = {"x_minus_s": m, "se_session": se, "sessions": g, "x_over_se": t_,
+                  "z_under_t": z}
+        if z < -2:
+            stops.append(f"pooled: z {z:+.2f} under t({g - 1}) (< -2)")
+    blocks = {}
+    for b, xs in sorted(curve.items()):
+        m, se = compare.summary([x for x, _ in xs], [u for _, u in xs])
+        blocks[f"{50 * b}-{50 * b + 49}"] = {"x_minus_s": m, "se_session": se, "hands": len(xs)}
+    report = {"tables": per, "pooled": pooled, "learning_curve": blocks, "stop": stops,
+              "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True, default=str))
+    return 1 if problems or stops else 0
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "pilot":
         return pilot(sys.argv[2])
     if len(sys.argv) == 5 and sys.argv[1] == "dev":
         return dev(sys.argv[2], int(sys.argv[3]), sys.argv[4])
+    if len(sys.argv) == 4 and sys.argv[1] == "t":
+        return t_reading(sys.argv[2], sys.argv[3])
     print(__doc__, file=sys.stderr)
     return 2
 

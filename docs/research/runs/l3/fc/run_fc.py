@@ -502,6 +502,17 @@ class Runner:
         self.record_l3("t")
         self.pool(self.sessions("t", TABLES, 1311201, s["t_sessions"], s["t_decks"],
                                 base=self.x("simulator")))
+        self.read("t", ["t", self.out, self.repo], "t.json")
+
+    def read(self, what: str, args: list, dest: str) -> None:
+        """read_fc.py's reading of a step into OUT/dest; a stop or a problem stops the check."""
+        r = subprocess.run([sys.executable, os.path.join(HERE, "read_fc.py"), *map(str, args)],
+                           capture_output=True, text=True)
+        with open(os.path.join(self.out, dest), "w") as f:
+            f.write(r.stdout)
+        print(r.stdout[-4000:], r.stderr[-2000:])
+        if r.returncode != 0:
+            raise SystemExit(f"STOP: {what}'s reading ({dest})")
 
     def b(self) -> None:
         self.check_build()
