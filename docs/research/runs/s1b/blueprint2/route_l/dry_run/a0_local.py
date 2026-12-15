@@ -13,7 +13,7 @@ What stands in for what:
 - the config: ``make_config a0-local``'s, with the k10 tables' sizes and sha256s in k200's
   place, the stand-ins' sizes and R+'s sha256, and rehearse.py's small readings (12 hands a
   table, fcpa6 4 deals, wide-T 2, the arena 2,000, the plan's seeds and tables);
-- the bucket: a local folder; the upload is LAUNCH.md step 6's ``gcloud storage cp`` of the
+- the bucket: a local folder; the upload is LAUNCH.md step M6's ``gcloud storage cp`` of the
   results folder into ``runs/s1b-bp2-a0/artifacts/``.
 
 The steps (each checked; a failed check raises):
@@ -179,7 +179,7 @@ def main() -> int:
     check(rc == 0 and done() == planned, "a third start plays nothing again and exits 0")
     report["steps"]["third"] = {"seconds": time.time() - t0, "exit": rc}
 
-    # 5. The results folder and its upload (LAUNCH.md step 6): every shard's files and the job's
+    # 5. The results folder and its upload (LAUNCH.md step M6): every shard's files and the job's
     # records, never a build or a strategy file; Route L's REUSE_ARTIFACTS patterns pick fr and wr.
     res = os.path.join(root, "a0")
     os.makedirs(res)

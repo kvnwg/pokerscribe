@@ -52,7 +52,7 @@ commits changed the bindings' build script, the search leaf walk, the launch mes
 
 ## 2. A0 on the Mac's path (`a0_local.py`)
 
-Commit 1ebe1b8, `--slots 2`, k10, the job run directly as `../LAUNCH.md` step 5 runs it.
+Commit 1ebe1b8, `--slots 2`, k10, the job run directly as `../LAUNCH.md` step M5 (its appendix) runs it.
 
 | Check | Result |
 | --- | --- |

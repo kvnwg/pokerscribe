@@ -227,7 +227,7 @@ def a0() -> dict:
 def a0_local(tables: str, cargo: str, slots: int, engine: str = os.path.join(ROOT, "engine"),
              library: Optional[str] = None) -> dict:
     """A0 on a machine of Kevin's own (decision 3; MANAGER.md, 15 Dec 2026: "A0 runs on Kevin's
-    Mac"), the job run directly (LAUNCH.md, part A): a0()'s reading, conditions, seeds and files,
+    Mac"), the job run directly (LAUNCH.md, the appendix): a0()'s reading, conditions, seeds and files,
     with this machine's k200 folder, engine source, cargo and cores. The bindings' library is
     cargo's name for it here (``.dylib`` on macOS). macOS has no /proc, so the job's memory gate
     and its memory figures stay off there; the cores bound what runs at once."""

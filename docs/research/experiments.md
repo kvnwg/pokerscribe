@@ -9623,6 +9623,13 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   have stopped. Rewritten at 3c57276; only `build`, the engine digest and those two files'
   sha256s changed. #264 touches the search crate only, which neither job runs, and the Python
   change only adds counts, so the dry runs above stand.
+- **A0 on a cloud machine** (the launch brief): on 15 Dec Kevin's Mac had about 1 GB of free disk
+  and only Mark 3's 1,024M file, and A0 there needs about 16 GB (the 2,048M and 4,096M files, 5.9
+  GB each, verified in the bucket that day, plus about 3 GB of builds). `route_l/LAUNCH.md` now
+  runs A0 as decision 3's default (c4a-highcpu-64, about 1.5 hours, about $2.3, cap $4.80, a
+  small run), steps 2 to 6, the path the cloud dry run covered; the Mac path is its appendix
+  (steps M2 to M6). Route L's steps are unchanged. Mark 3's 4,096M checkpoint (the plan's
+  fallback A1 only) is not verified yet.
 - **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
   brief's step 2 takes it); macOS itself (the container is Linux).
 
