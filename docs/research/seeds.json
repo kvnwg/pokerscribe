@@ -325,6 +325,14 @@
       "date": "2026-12-04"
     },
     {
+      "name": "s1b-bp2-p6-representative",
+      "milestone": "S1b",
+      "seeds": [1302901, 1302920],
+      "use": "Design B's part 6, the representative's error at lab scale (docs/research/runs/s1b/blueprint2/p6/PREREG.md): the turn starts' leaf tables by group and at every member 1,302,901; the flop starts' 1,302,902; the noise builds at every member, turn 1,302,903 and flop 1,302,904; the timing pilot at every table 1,302,905; the judged match R against E, table i of TUNING_TABLES 1,302,906 + i. 1,302,913 to 920 held for reruns. The training uses the lab spec's seed (1).",
+      "registered_in": "docs/research/runs/s1b/blueprint2/p6/PREREG.md",
+      "date": "2026-12-15"
+    },
+    {
       "name": "s1b-launch-bench",
       "milestone": "S1b",
       "seeds": [1302841, 1302880],

@@ -1,6 +1,5 @@
 //! Part 6 (E5, leaf tables per shared two-player turn and flop start) of
-//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`: the contract. Gated until part 6 lands
-//! (after part 5); part 6 removes the gate and every test here passes.
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`: the contract, which part 6 turns green.
 //!
 //! - An unshared blueprint's plan is today's: a table per turn start, keyed and solved there,
 //!   no `groups` in the header (`tests/bp2_golden.rs` keeps the values).
@@ -14,8 +13,6 @@
 //!   representative's error) are keyed by decision point and hold the unshared tables.
 //! - Cells: tables built with the blueprint's own flop buckets as cells are today's tables,
 //!   bit for bit, with `cells` in the header; with other cells a table has their count.
-
-#![cfg(feature = "bp2-contracts")]
 
 mod bp2;
 
