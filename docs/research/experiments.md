@@ -9357,6 +9357,102 @@ judged run's files, the reader and `judged.json` are unchanged.
   own frequencies at every spot: one $0 command on Kevin's Mac (DIAGNOSIS.md, section 2).
 - **Cost**: $0.
 
+## S1b: a stronger base blueprint, planned at $0 (10 to 15 Dec 2026)
+
+A worker for Manager Fred, after Kevin raised the budget to $2,000 (10 Dec) and asked for the
+strongest route. `runs/s1b/blueprint2/PLAN.md`. $0, nothing launched or promoted; every paid
+step's cap goes to Kevin.
+
+- **Where R0-P loses** (3 Dec's split, the same agent as R0-P, each hand credited to its first
+  parting decision; the mean of the seven training tables, -19.4): hands with a limp read as an
+  open -11.0 (preflop -7.47, postflop -3.54; stations -52.3, fish247 -14.9); unlimped preflop
+  -7.40 (maniacs -26.9, all facing a raise; stations -16.1); postflop in unlimped pots -0.19;
+  misread all-ins -0.47; off tree -0.10. Multiway preflop isn't separable from the records.
+  B0 wins +111.2 raw at stations where the blueprint loses: much of the limp loss is B0's
+  exploitation of the bots.
+- **Tree sizes at k200** (`blueprint size`, main, today): six-lean 1,384,710,084 sets (Mark 3's
+  stage log agrees); six-lean-reraises 4,374,137,660 (3.16 times, checkpoint about 196 GB);
+  six-lean-opens 3,557,529,020; six-lean with limps 10,068,336,284 (7.27 times); reraises with
+  limps 30.05B (dense 781 GB, doesn't fit 512 GB).
+- **Recommended, Route 1: Mark 3 trained on.** A0 reads the calibration's 2,048M and 4,096M
+  files (kept, never measured at the tables; Phase 8's Check 1 was approved but never run)
+  against R+ at the seven training tables with LBR6-fcpa6, LBR6-wide-T and the arena: about $2,
+  cap $4.80 (small-run rule; 4,096M repeated on fresh decks), or an 8-vCPU machine beside
+  r0_search, or $0 on Kevin's Mac. A1
+  continues Mark 3's run from its 4,096M checkpoint with pruning off (T29) to 8,192M, 16,384M and
+  32,768M, each doubling read against the one before and continued only while 0.53 times the
+  last gain clears 0.025 bb/100 a dollar of the next doubling (ROADMAP 2.10's curve rule):
+  $19.2 central if it stops at 16,384M, $38.7 to 32,768M, $50.6 slow, cap $60. The new base's
+  leaf tables: about $6.8, cap $8.40. Route 1 in all: $28 to $48 central, $63 slow, caps $73.20.
+  About 1.5 to 2.5 days at the 72-vCPU quota; a higher quota runs it beside other runs but
+  doesn't shorten the training.
+- **Expected** (blueprint, training tables, over R0-P): about +4 (+1.5 to +6.5) from the 4,096M
+  file, by the lab's t256 doublings mapped by iterations per information set; about +1.3 more to
+  16,384M and +1.5 to 32,768M; about +5 in all (+2 to +8). The share that survives S_pf (alpha)
+  is unmeasured; an optional $0 lab check gives it.
+- **Not recommended now**: Q_re at full scale (about $300 central, about +1 over Route 1 at equal
+  training per information set, about 0.004 bb/100 a dollar) and limps for everyone (about $680,
+  about +0.5). Shown not to help: bigger preflop menus at matched iterations, more buckets, limps
+  at equal iterations, L, snapshot-mean dense, IW pruning at -30,000.
+- **Said once**: with S_pf (+7.2 to +14.4 projected) and Route 1, the central projection against
+  B0 is about -4 from -18.3; +1.5 only near the top of every range.
+- **Seeds**: `s1b-blueprint2`, 1,302,961 to 1,303,000 (`seeds.json`).
+- **Kevin's decisions**: A0's machine; A1's cap after A0; whether "+2 in all" applies to A1
+  alone or to the series, and whether the per-dollar bar may stop it early; continuation or a
+  fresh unpruned run (+$5.5 to $7.2); trade-offs t1 (the menu) and t3 (limps), unknown and kept
+  from R0-P; when S1b launches on the new base.
+- **Not verified**: that Mark 3's run folder still holds the 2,048M and 4,096M files and the
+  4,096M checkpoint (a listing on Kevin's Mac, $0).
+- **Later the same day** (Manager Fred, Kevin's guidance): the plan is now the synthesis of the
+  design worker's `DESIGN.md` and the crossover worker's lab results, folded in when they land
+  (PR #237 stays a draft). A0 repeats the 4,096M comparison on fresh decks (cap $4.80) and its
+  job code gets a fresh-session review; A1 waits for the free check and the crossover reading.
+  New section 10: play-time memory and decision speed against the app's 10 s deadline with the
+  blueprint fallback (reported, not a gate): Route 1 keeps S_pf's leaf tables at 117.8 GB (f16
+  about 59 GB), Routes 2 and 3 multiply them by 4.1 and 4.6; S_pf's lab speed on one thread,
+  p95 16.0 s, would fall back on roughly 5% to 10% of decisions at 10 s.
+- **15 Dec, the synthesis: the recommendation changes to Route L** (Manager Fred's brief of 15
+  Dec; `PLAN.md` rewritten, PR #237). Folded in: the crossover ladder (PR #240), the design
+  worker's `DESIGN.md` (PR #241) and the judged run's diagnosis (#250). $0; nothing launched.
+  - **Why**: at matched lab iterations `six-lean` with merged limps (Vlm) is ahead of `six-lean`
+    from 256M on, +3.48 +/- 0.74 at 2,048M (+3.21 at equal seconds), on six of seven tables,
+    and LBR6-wide-T wins 8.2 +/- 3.6 less against it. The re-raise menu (Vre) hasn't crossed
+    (-1.01 +/- 0.50), though LBR6-wide-T wins 74 less against it. The diagnosis puts -12.9 of
+    R+'s -14.6 before the flop, -6.63 of it in limped pots, which S doesn't search.
+  - **Route L**: `six-lean`, `limp: merged`, k200, dense with the full average, no pruning;
+    3,334,421,084 information sets (2.41 times Mark 3), 7.33B slots, 188 nodes an iteration,
+    dense 88.4 GB, export peak about 130 GB (c4a-highmem-64), strategy file 14.66 GB. Speed
+    241,000 a second central (410,000 / the crossover's rho 1.70), 176,000 slow. Read at
+    2,048M and at 4,096M against R+, plus directly against Mark 3's 4,096M file at matched
+    iterations (the run stops there, about $16, if merged limps are shown worse: x - 2.5 SE
+    <= -2.0), then doubling by doubling under the curve rule. Central $35 (stop at 8,192M),
+    **$60 (16,384M, the expected stop)**, $110 (32,768M); slow $154; **cap $180**. The final
+    reading (fresh decks and a repeat) and the leaf tables in one run: central $22, cap $30.
+    With A0 (kept, cap $4.80): central about $84, caps $214.80.
+  - **Expected** (blueprint, training tables, over R+, lab transfer 0.5 to 1.0): +6.9 (+5.3 to
+    +10.6) at 16,384M, of which the menu about +1.7 (+1.3 to +2.7) over Mark 3 trained as long.
+    With S on top, about -0.7 against B0 (-3.3 to +4.7), from S's -5.91 on R+.
+  - **Counted here**: the merged game's two-player turn starts, 120,922 (a scratch walk of the
+    graph, which reproduces 45,999 for `six-lean` and 355,367 for unmerged limps), so S's leaf
+    tables on it are 309.6 GB in f32 (154.8 GB in f16); Q_re with merged limps 21.55B slots,
+    9.85B sets, dense 260 GB.
+  - **Corrected**: the 10 Dec draft's leaf tables for Q_re and for limps for everyone (4.1 and
+    4.6 times Mark 3's, from `blueprint size`'s distinct turn states) are **355 GB** (138,731
+    two-player turn starts) and **910 GB** (355,367) in f32, `DESIGN.md` 3.2's node counts.
+  - **Kept**: A0 first (Mark 3's 4,096M file is M4's comparator); A1 becomes the fallback.
+    **Not recommended now**: Q_re, unmerged limps, Q_re with merged limps; design B continues
+    on its $0 engine track and its lab checks L1 and L2, B with limps being the natural next
+    base, with Route L's file the one it must beat.
+  - **Free check additions** ($0, about two container-days): fresh lab Vlm and C to 1,024M;
+    Vlm against C directly with the off-tree share; LBR6-fcpa6; the arena; BR6 (reported);
+    search and its leaf build on the merged graph; the near-uniform share at limp lines and in
+    pots of four or more.
+  - **To Kevin**: limps on the tree (his 2 Dec decision kept them off pending the $0 study);
+    Route L's cap; A0's machine; the curve rule's per-dollar part; trade-offs t1 (the re-raise
+    menu's robustness forgone) and t4 (the multiway postflop menu kept).
+  - **Seeds**: `s1b-blueprint2-route-l`, 1,302,921 to 1,302,960, registered; `s1b-blueprint2`'s
+    description updated (Route L's curve readings reuse A0's seeds on purpose).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
