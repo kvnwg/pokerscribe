@@ -16,6 +16,8 @@ The tests steer them through the environment:
 - FAKE_TRAIN: ``chunk,ips,resident_gb,save_seconds,sleep``: the trainer's chunk (iterations),
   its reported speed, resident bytes and checkpoint seconds, and the seconds each chunk sleeps
   (default ``1000000,250000,90,100,0``).
+- FAKE_FIRST: ``iterations,ips``: a fresh start's first chunk, with its own reported speed (the
+  real trainer's first session: 1M iterations ended by a checkpoint, reported slow).
 - FAKE_SIGTERM_FILE: the trainer writes its pid there when it starts (for tests that stop it).
 - FAKE_SLEEP: seconds each compare.py, lbr6 and table-match command sleeps.
 """
@@ -153,9 +155,13 @@ def trainer(argv):
 
     if at in stages and at < until and not os.path.exists(os.path.join(d, f"{prefix}-{at}.bps")):
         stage(at)
+    first = [float(x) for x in os.environ["FAKE_FIRST"].split(",")] \
+        if os.environ.get("FAKE_FIRST") and not at else None
     while at < until:
         nxt = min([x for x in stages if x > at] + [until])
-        to = min(at + int(chunk), nxt, until)
+        to = min(at + int(first[0] if first else chunk), nxt, until)
+        rate = first[1] if first else ips
+        first = None
         time.sleep(sleep)
         at = to
         with open(ck + ".tmp", "w") as f:
@@ -163,7 +169,7 @@ def trainer(argv):
         os.replace(ck + ".tmp", ck)
         stopped = bool(STOP)
         print(json.dumps({"iterations": at, "target_iterations": until,
-                          "iterations_per_second": ips, "resident_bytes": int(res_gb * 1e9),
+                          "iterations_per_second": rate, "resident_bytes": int(res_gb * 1e9),
                           "save_seconds": save_s, "stopped": stopped}), flush=True)
         if stopped and at < until:
             print(json.dumps({"event": "saved on SIGTERM", "iterations": at,

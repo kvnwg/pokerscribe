@@ -38,7 +38,7 @@ Each step's result is a file in D (ARTIFACT_PATTERNS ``s1b-bp2-*``, and Route L'
    - **the calibration stop** (first segment, once): after ``calibration.after_seconds`` of
      training the job asks the trainer to save and stop (SIGTERM), and records
      (``s1b-bp2-calibration.json``) its speed (iterations over training seconds, the chunks'
-     own rates), its resident peak (the lines' and the process's VmHWM) and its longest
+     own rates; a chunk under a twentieth of the largest is left out), its resident peak (the lines' and the process's VmHWM) and its longest
      checkpoint write. Under ``min_iterations_per_second``, over ``max_resident_gb`` or over
      ``max_checkpoint_seconds``: the run stops and reports (exit 0, ``outcome`` calibration).
      Otherwise training resumes.
@@ -149,6 +149,10 @@ def check_config(cfg: dict) -> None:
     r = cfg["rules"]
     need(all(k in r for k in ("te", "z", "z95", "no_worse", "ratio", "per_dollar"))
          and sorted(r["te"]) == sorted(R.LBR6_SETTINGS), "the rules")
+    g = r.get("x4_gain")
+    need(g is None or (isinstance(g, dict) and sorted(g) == ["above", "z"]
+                       and all(isinstance(g[k], (int, float)) for k in g) and g["z"] >= 0),
+         "rules.x4_gain: null or {z >= 0, above}")
     labels = []
     for st in R.stages(cfg):
         labels.append(st["label"])
@@ -555,13 +559,23 @@ class Job(R0.Job):
         chunks = [x for x in lines if "iterations_per_second" in x and x.get("iterations")]
         start = next((x["iterations"] for x in lines if x.get("event") in ("started", "resumed")),
                      0)
-        done, secs, last = 0, 0.0, start
+        sizes, last = [], start
         for x in chunks:
-            n = x["iterations"] - last
+            sizes.append(x["iterations"] - last)
             last = x["iterations"]
-            if n > 0 and x["iterations_per_second"]:
-                done += n
-                secs += n / x["iterations_per_second"]
+        # A session under a twentieth of the largest is left out: the trainer's first is 1M
+        # iterations ended by a full checkpoint, and it reports at least half that session as
+        # busy, so it reads several times slow (about 3% off the whole at full scale; review M2).
+        floor = max(sizes + [0]) / 20
+        done, secs, left_out = 0, 0.0, 0
+        for x, n in zip(chunks, sizes):
+            if n <= 0 or not x["iterations_per_second"]:
+                continue
+            if n < floor:
+                left_out += 1
+                continue
+            done += n
+            secs += n / x["iterations_per_second"]
         ips = done / secs if secs else None
         resident = max([x.get("resident_bytes") or 0 for x in chunks] + [peak])
         save = max([x.get("save_seconds") or 0.0 for x in chunks] + [0.0])
@@ -573,6 +587,7 @@ class Job(R0.Job):
             "checkpoint": {"value_seconds": save, "bar_seconds": cal["max_checkpoint_seconds"],
                            "passes": save <= cal["max_checkpoint_seconds"]}}
         rec = {"iterations_per_second": ips, "iterations_trained": done, "training_seconds": secs,
+               "sessions_left_out": left_out,
                "resident_peak_bytes": resident, "checkpoint_seconds": save, "checks": checks,
                "passes": all(c["passes"] for c in checks.values()),
                "lines": [{k: v for k, v in x.items() if k != "_at"} for x in chunks]}

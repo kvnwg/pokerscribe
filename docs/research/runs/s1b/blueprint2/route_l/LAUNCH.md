@@ -479,11 +479,11 @@ Write down the time each phase starts. Healthy:
   a reading, or no new job line for 45 minutes at any other time;
 - a crash, an error, "refused" or a WARNING appears. The job refuses (exit 2) if a Mark 3 file
   or A0's rows aren't there or aren't theirs, if the engine or the Python files aren't the launch
-  commit's, if the k200 tables aren't theirs, or if the config isn't the planned one. One case
-  needs Kevin's decision: "the engine source ... is not on this machine, and no earlier start of
-  this run checked it" means a preemption came in the first minutes, after the machine's build
-  but before the job had kept its own builds, and a new machine can't build (it has no engine
-  source): the run can't go on, and a relaunch is Kevin's;
+  commit's, if the k200 tables aren't theirs, or if the config isn't the planned one. A new
+  machine after a preemption unpacks the engine source and installs the pinned Rust even when
+  it downloads the run's build (the review's M3), so a preemption in the first minutes doesn't
+  strand the run; "the engine source ... is not on this machine" should not appear, and if it
+  does, the run can't go on and a relaunch is Kevin's;
 - the trainer crashes (`crashes` above 0 on `watch`): tools/cloud restarts it from its last
   checkpoint up to 3 times; tell Kevin at once and let it;
 - a shard fails twice (a second "attempt 2 exited" line for the same shard), or more than three

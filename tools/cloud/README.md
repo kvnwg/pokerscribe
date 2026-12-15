@@ -210,7 +210,9 @@ How the trainer gets to the machine:
   imports (their `.py` files go into the bundle at the same paths under `python/`, tests left
   out). The built binary is installed as `/opt/pscloud/bundle/engine-bin`, and the module
   finds it in `PSCLOUD_ENGINE_BIN`. Standard library only on the machine, unless
-  `TRAINER_PYTHON_REQUIREMENTS` is set.
+  `TRAINER_PYTHON_REQUIREMENTS` is set. Every machine of such a run has the engine source
+  (`/opt/pscloud/src/engine`) and Rust, also one that downloads the run's build, since the
+  module may build more from the source (`tools/s1b_bp2/job.py` builds its bindings and lbr6).
 - `TRAINER_PYTHON_REQUIREMENTS` (optional, with `TRAINER_PYTHON_MODULE`; off when not set): a
   file of wheels pinned by version and sha256, each line `name==version --hash=sha256:<64 hex>`
   (no ranges, no options), such as `tools/valuenet/requirements-cloud.txt` (PyTorch 2.15.0's CPU
@@ -350,7 +352,8 @@ where the run is in the bucket, and which bundle version to install. At every bo
 2. downloads the bundle, once per version (a reboot of the same machine skips this), with the
    `TRAINER_FILES` under `/opt/pscloud/bundle/files/`;
 3. in build mode, installs Rust and builds the trainer, or downloads the build that an earlier
-   machine of the run saved;
+   machine of the run saved (with `TRAINER_PYTHON_MODULE`, it then unpacks the engine source and
+   installs Rust as well);
 4. writes the systemd service `pscloud-trainer` and starts it.
 
 If any step fails, the script uploads its log to `logs/`, marks the run failed, and powers the

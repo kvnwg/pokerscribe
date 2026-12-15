@@ -67,8 +67,13 @@ BINDINGS = {"cargo": "/opt/pscloud/rust/cargo/bin/cargo",
             "package": "py", "features": "python", "library": "libpokerscribe_engine.so",
             "module": "pokerscribe_engine.abi3.so"}
 LBR6 = {"package": "lbr6", "bin": "lbr6"}
+# The review's S3, Kevin's to answer: a further M4 condition, x4 - z SE > above, on top of the
+# no-worse form. None keeps the plan's M4 as written; {"z": 0.0, "above": 0.0} adds "x4 > 0",
+# {"z": 2.5, "above": 0.0} "x4 shown ahead". His answer is this one line (then the configs are
+# written again; the reader doesn't change).
+X4_GAIN = None
 RULES = {"te": {"fcpa6": 10.0, "wide-t": 20.0}, "z": 2.5, "z95": 1.96, "no_worse": -2.0,
-         "ratio": 0.53, "per_dollar": 0.025, "per_dollar_waived": False}
+         "ratio": 0.53, "per_dollar": 0.025, "per_dollar_waived": False, "x4_gain": X4_GAIN}
 NEXT_COST = {"s4096": 13.0, "s8192": 24.8, "s16384": 48.6}   # C(D1), then C_next: D2, D3
 # BR6's iterations a seat, as br6_mark3 trained Mark 3's (docs/research/runs/s1b/br6_mark3).
 BR6_ITERATIONS = [1380000000, 596000000, 761000000, 1446000000, 1411000000, 1378000000]

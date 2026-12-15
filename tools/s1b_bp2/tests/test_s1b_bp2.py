@@ -241,6 +241,8 @@ def test_the_final_readings_config_is_the_plan():
     lambda c: c["files"]["R"].update(sha256="x"),
     lambda c: c.update(shard_env={"PATH": "1"}),
     lambda c: c["sources"]["python"].pop("tools/s1b_bp2/read.py"),
+    lambda c: c["rules"].update(x4_gain={"z": -1.0, "above": 0.0}),
+    lambda c: c["rules"].update(x4_gain={"above": 0.0}),
 ])
 def test_a_malformed_config_is_refused(change):
     cfg = plan("route-l")
@@ -317,7 +319,7 @@ class Setup:
         env = dict(os.environ, FAKE_LOG=self.log, FAKE_STATE=self.state, FAKE_SD="0.01",
                    FAKE_LBR6_SD="2", FAKE_TRAIN="512000000,250000,90,100,0.02")
         for k in ("FAKE_FAIL", "FAKE_SLEEP", "FAKE_EDGE", "FAKE_LBR6", "FAKE_ILLEGAL",
-                  "FAKE_SIGTERM_FILE") + J.ENV_KEYS:
+                  "FAKE_FIRST", "FAKE_SIGTERM_FILE") + J.ENV_KEYS:
             env.pop(k, None)
         env.update({k: str(v) for k, v in kw.items()})
         env["PYTHONPATH"] = ROOT
@@ -530,6 +532,19 @@ def test_m4_stops_when_merged_limps_are_shown_worse_than_mark_3(setup):
     assert max(int(x[2]) for x in setup.calls("train")) == 4096000000
 
 
+@pytest.mark.parametrize("x4, go", [(-1, False), (1, True)])
+def test_kevins_m4_gain_condition_is_one_rule_in_the_config(setup, x4, go):
+    # The review's S3: off by default (make_config's X4_GAIN); set, x4 must pass it too.
+    assert MC.RULES["x4_gain"] is None and setup.cfg["rules"]["x4_gain"] is None
+    setup.cfg["rules"]["x4_gain"] = {"z": 0.0, "above": 0.0}
+    r = setup.run(FAKE_EDGE=edges(d2048=2, d4096=6, x4096=x4, d8192=9, d16384=10))
+    assert r.returncode == 0, r.stderr
+    m4 = setup.reading("s4096")["outcome"]
+    assert [c["holds"] for c in m4["conditions"]] == [True, go, True, True, True]
+    assert m4["conditions"][1]["name"].startswith("x4 - 0.0 SE > 0.0")
+    assert m4["decision"] == ("continue" if go else "stop")
+
+
 def test_m4_stops_when_an_exploiter_wins_more(setup):
     r = setup.run(FAKE_EDGE=edges(d2048=2, d4096=6, x4096=1),
                   FAKE_LBR6=f"{L[4096]}:wide-t=40")
@@ -588,6 +603,16 @@ def test_the_last_stage_always_stops_and_the_waiver_keeps_only_g_above_0(setup):
     assert last["rule"] == "last" and last["result"] == "L16384"     # g < 0: s/2
     assert s["outcome"]["result"] == "L16384" and s["outcome"]["br6"]
     assert len(setup.calls("respond")) == 6
+
+
+def test_the_calibrations_speed_leaves_out_the_first_short_session(setup):
+    # Review M2: the trainer's first session (1M, ended by a checkpoint) reads slow.
+    r = setup.run(FAKE_EDGE=edges(d2048=2, d4096=6, x4096=-5), FAKE_FIRST="1000000,17500")
+    assert r.returncode == 0, r.stderr
+    cal = json.load(open(os.path.join(setup.dir, J.CALIBRATION)))
+    assert cal["sessions_left_out"] == 1
+    assert cal["iterations_per_second"] == pytest.approx(250000)
+    assert cal["lines"][0]["iterations_per_second"] == 17500
 
 
 def test_the_calibration_stop(setup):
