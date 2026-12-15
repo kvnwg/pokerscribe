@@ -1,6 +1,7 @@
 """L3's free check: the readings of run_fc.py's results (docs/research/runs/l3/PREREG_FC.md).
 
     python read_fc.py pilot OUT     the pilot's reading (JSON on stdout; exit 1 on a problem)
+    python read_fc.py dev OUT ROUND REPO   the development round's reading (REPO: the build's checkout)
 
 The pilot reads no result (no difference between X and S): it measures the CPU a hand of each
 arm and the memory, the share of X's rounds that mix, that every host ran end to end, and from
@@ -136,11 +137,112 @@ def pilot(out: str) -> int:
     return 1 if problems else 0
 
 
+P_MAX_STEPS = (0.5, 0.8, 1.0)     # PREREG_FC.md, "The development round"
+EPS0_STEPS = (0.02, 0.05, 0.10)
+
+
+def x_hand_streams(path: str) -> list:
+    """dev_compare.py's records split into streams (each ends at an {"end": true} line): each
+    stream a list of hands, each hand a list of rounds [street, [lambda, ...]]."""
+    streams, cur = [], []
+    with open(path) as f:
+        for line in f:
+            rec = json.loads(line)
+            if rec.get("end"):
+                streams.append(cur)
+                cur = []
+            else:
+                cur.append(rec["rounds"])
+    if cur:
+        raise ValueError(f"{path}: {len(cur)} hands after the last stream's end")
+    return streams
+
+
+def dev(out: str, rnd: int, repo: str) -> int:
+    """The development round's reading (PREREG_FC.md, "The development round", with its
+    readings as written there before the round): at stations, nits and maniacs,
+    1. X's rounds in the second half of each stations stream (the hands after its middle),
+       pooled: if fewer than 5% mix (some commit with λ > 0), raise eps0_bb one step;
+    2. a stream's played budget falls when its opponents' budgets at its end sum below their
+       start (b_start_bb each): if it falls in more than half the streams at a table, lower
+       p_max one step;
+    3. X - S at a table (compare.py's judged values, "replayed 6 times", luck-adjusted, base -
+       other, the session-unit SE): if x + 2 SE < 0, lower p_max one step.
+    p_max goes down one step at most, whichever of 2 and 3 fires."""
+    sys.path.insert(0, os.path.join(repo, "tools"))
+    import compare  # noqa: E402
+
+    problems, tables, cfgs = [], {}, []
+    names = sorted(n[:-len(".done.json")] for n in os.listdir(out)
+                   if n.startswith(f"dev{rnd}-") and n.endswith(".done.json"))
+    for tb in ("stations", "nits", "maniacs"):
+        sess = sorted(n for n in names if n.startswith(f"dev{rnd}-{tb}-s"))
+        if not sess:
+            problems.append(f"{tb}: no session")
+            continue
+        vals, units, streams, hands = [], [], [], []
+        for n in sess:
+            r = json.load(open(os.path.join(out, f"{n}.json")))["tables"][tb]
+            judged = r["resampled"]
+            if len(set(r["sessions"])) != 1:
+                problems.append(f"{n}: {len(set(r['sessions']))} sessions in one command")
+            vals += [-v for v in judged]   # base - other: X - S
+            units += [n] * len(judged)
+            streams += r["x_streams"]
+            hs = x_hand_streams(os.path.join(out, f"{n}.x_hands.jsonl"))
+            if len(hs) != len(r["x_streams"]):
+                problems.append(f"{n}: {len(hs)} recorded streams, {len(r['x_streams'])} reports")
+            hands += hs
+        m, se = compare.summary(vals, units)
+        falls = 0
+        for st in streams:
+            cfg = st["report"]["config"]
+            cfgs.append((cfg["p_max"], cfg["eps0_bb"]))
+            led = st["report"]["ledgers"]
+            start = cfg["b_start_bb"] * len(led)
+            end = sum(e["ledger"]["budget_bb"] for e in led)
+            falls += end < start
+        row = {"sessions": len(sess), "hands": len(vals), "x_minus_s": m, "se_session": se,
+               "rule3": m + 2 * se < 0, "streams": len(streams), "budget_falls": falls,
+               "rule2": falls > len(streams) / 2,
+               "mixed_share_whole_stream": (sum(s["report"]["l3"]["mixed"] for s in streams)
+                                            / max(1, sum(s["report"]["l3"]["x_decisions"]
+                                                         for s in streams)))}
+        if tb == "stations":
+            rounds = mixed = 0
+            for h in hands:
+                for hand in h[len(h) // 2:]:
+                    for _street, lambdas in hand:
+                        rounds += 1
+                        mixed += any(lam > 0 for lam in lambdas)
+            row.update(second_half_rounds=rounds, second_half_mixed=mixed,
+                       second_half_share=mixed / rounds if rounds else None,
+                       rule1=(mixed / rounds < 0.05) if rounds else True)
+        tables[tb] = row
+    if len(set(cfgs)) != 1:
+        problems.append(f"the streams played other constants: {sorted(set(cfgs))}")
+    p_max, eps0 = cfgs[0] if cfgs else (None, None)
+    change = {}
+    if tables.get("stations", {}).get("rule1"):
+        i = EPS0_STEPS.index(eps0)
+        change["eps0_bb"] = EPS0_STEPS[min(i + 1, len(EPS0_STEPS) - 1)]
+    if any(t.get("rule2") or t.get("rule3") for t in tables.values()):
+        i = P_MAX_STEPS.index(p_max)
+        change["p_max"] = P_MAX_STEPS[max(i - 1, 0)]
+    change = {k: v for k, v in change.items() if v != {"eps0_bb": eps0, "p_max": p_max}[k]}
+    report = {"round": rnd, "played": {"p_max": p_max, "eps0_bb": eps0}, "tables": tables,
+              "change": change, "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True))
+    return 1 if problems else 0
+
+
 def main() -> int:
-    if len(sys.argv) != 3 or sys.argv[1] not in ("pilot",):
-        print(__doc__, file=sys.stderr)
-        return 2
-    return pilot(sys.argv[2])
+    if len(sys.argv) == 3 and sys.argv[1] == "pilot":
+        return pilot(sys.argv[2])
+    if len(sys.argv) == 5 and sys.argv[1] == "dev":
+        return dev(sys.argv[2], int(sys.argv[3]), sys.argv[4])
+    print(__doc__, file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":

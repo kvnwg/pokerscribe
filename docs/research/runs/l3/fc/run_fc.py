@@ -456,17 +456,24 @@ class Runner:
     # --- the sessions: the development round, FC-T and FC-B (compare.py, one session a
     # command on one core, --first-hand at the session's first hand) ---
     def sessions(self, prefix: str, tables, seed0: int, n: int, decks: int, *, base: str,
-                 other: str = S, books: bool = True) -> list:
+                 other: str = S, books: bool = True, x_hands: bool = False) -> list:
+        """x_hands: through dev_compare.py, which also records X's rounds hand by hand (the
+        development round's first rule); the same compare.py, the same play."""
         tasks = []
         per = 6 * decks
         for q in range(n):
             for tb in tables:
                 i = TABLES.index(tb)
-                tasks.append(Task(f"{prefix}-{tb}-s{q}",
-                                  self.compare_cmd(tb, per, seed0 + i, decks, base=base,
-                                                   other=other, first=q * per, books=books),
-                                  mem_gb=SESSION_GB.get(tb, 4.0),
-                                  files={"json": "{work}/result.json"},
+                cmd = self.compare_cmd(tb, per, seed0 + i, decks, base=base, other=other,
+                                       first=q * per, books=books)
+                files = {"json": "{work}/result.json"}
+                if x_hands:
+                    assert cmd[:2] == [sys.executable, self.compare]
+                    cmd = [sys.executable, os.path.join(HERE, "dev_compare.py"), "--x-hands",
+                           "{work}/x_hands.jsonl", self.repo, "--"] + cmd[2:]
+                    files["x_hands.jsonl"] = "{work}/x_hands.jsonl"
+                tasks.append(Task(f"{prefix}-{tb}-s{q}", cmd,
+                                  mem_gb=SESSION_GB.get(tb, 4.0), files=files,
                                   dirs={"books": "{work}/books"} if books else None))
         # The heaviest first, so the pool ends together.
         tasks.sort(key=lambda t: -t.mem_gb)
@@ -479,7 +486,15 @@ class Runner:
         self.record_l3(f"dev{r}")
         seed0 = 1311101 if r == 1 else 1311111
         self.pool(self.sessions(f"dev{r}", ("stations", "nits", "maniacs"), seed0,
-                                s["dev_sessions"], s["dev_decks"], base=self.x("simulator")))
+                                s["dev_sessions"], s["dev_decks"], base=self.x("simulator"),
+                                x_hands=True))
+        r_ = subprocess.run([sys.executable, os.path.join(HERE, "read_fc.py"), "dev", self.out,
+                             str(r), self.repo], capture_output=True, text=True)
+        with open(os.path.join(self.out, f"dev{r}.json"), "w") as f:
+            f.write(r_.stdout)
+        print(r_.stdout[-4000:], r_.stderr[-2000:])
+        if r_.returncode != 0:
+            raise SystemExit(f"STOP: the development round's reading (dev{r}.json)")
 
     def t(self) -> None:
         self.check_build()

@@ -92,6 +92,16 @@ written reasons, each read on the round's report:
 - X - S at any of the three tables is below 0 by more than 2 session-unit SEs: lower p_max one
   step.
 
+**How the round's report reads them** (written 15 Dec 2026, before the round). compare.py
+saves X's report only at each stream's end, so `fc/dev_compare.py` runs it unchanged and records
+X's rounds hand by hand beside it (the same compare.py and the same play). (1) The rounds of the
+second half of each stations stream (the hands after its middle), pooled over the round's
+stations streams; a round mixes when one of its commits has λ > 0. (2) A stream's played budget
+falls when its opponents' budgets at its end sum below their start (`b_start_bb` each). (3)
+compare.py's judged values ("replayed 6 times", luck-adjusted, base - other) with the
+session-unit SE: two sessions a table, so one degree of freedom. p_max goes down at most one
+step a round, whichever of (2) and (3) fires. `fc/read_fc.py dev` reads them.
+
 At most two rounds (the second on its own seeds). Then `l3.json` is frozen (its sha256 here)
 and the conditions below start. The training tables are the free check's own: the round is
 development, never pooled, and the gate reads other tables (`DESIGN.md`, 12).
