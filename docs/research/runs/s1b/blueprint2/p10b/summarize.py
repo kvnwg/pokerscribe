@@ -54,7 +54,10 @@ def load(path: str) -> Optional[dict]:
         text = f.read().strip()
     if not text:
         return None
-    return json.loads(text.splitlines()[-1])
+    try:  # one JSON document (lbr6's --out is pretty-printed)
+        return json.loads(text)
+    except json.JSONDecodeError:  # JSON lines: the last one
+        return json.loads(text.splitlines()[-1])
 
 
 def lines(path: str) -> List[dict]:
