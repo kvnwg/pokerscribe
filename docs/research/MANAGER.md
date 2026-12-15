@@ -52,6 +52,10 @@ history belongs in `experiments.md`, not here. Updated 2 Dec 2026, 20:15 UTC.
   shown worse at 4,096M) and **$30** for the final reading and the leaf tables. A0 runs on
   Kevin's Mac ($0 cloud) when it reconnects. Launch only after the $0 prep (PLAN.md section 11,
   the free check passing) and the independent fresh-session review are done and answered.
+- Route L's free check (Kevin, 15 Dec 2026): to launch sooner, its training may run on the
+  cloud as a paid run (his explicit waiver of safeguard 2's "$0" for this check only; the
+  check's content, seeds, pins and pre-registered readings are unchanged). The cap goes to
+  him before launch.
 - Kept tables from the judged run (119.1 GB): Kevin agreed on 15 Dec to let them go; they are
   deleted on 12 Jan 2027 as scheduled.
 - Spend unchanged, about $44.67 of the $2,000.
