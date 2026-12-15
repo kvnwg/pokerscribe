@@ -22,3 +22,6 @@
 {"run":"C","start":1024000000,"at":"2026-12-15T15:35:45Z","host":"vm"}
 {"run":"C","start":1024000000,"at":"2026-12-15T18:24:37Z","host":"vm"}
 {"run":"C","start":1024000000,"at":"2026-12-15T20:26:32Z","host":"vm"}
+{"change":0.03406725307359382,"command":"train","dense":{"groups":6929570,"info_sets":75470624,"slots":160397865,"sum_slots":160397865},"dir":"/root/fc/runs/C","export_seconds":2.045078686,"from_regrets":2952669,"info_sets":75470624,"open_seconds":5.938032737,"peak_resident_bytes":3500187648,"session":{"bytes_per_info_set":27.70725812469763,"from":940077038,"info_sets":75470624,"iterations_per_second":25691.64296233845,"longest_save_seconds":3.161880347,"nodes_per_second":21396464.240221165,"resident_bytes":2460315648,"saves":4,"seconds":3279.194628672,"slots":160397865,"stopped":false,"table_bytes":2091084060,"threads":4,"to":1024000000},"strategy":"/root/fc/runs/C/strategy-1024000000.bps","strategy_bytes":320796957,"train_seconds":13891.452241632001,"visited":16876564}
+{"run":"C","done":1024000000,"at":"2026-12-15T21:21:36Z","sha256":"68b91fa9b61d85561fc42dc2e373fe1d462e55d3da7e0e0df075d02295d961e2","checkpoint_sha256":"1d55c41dc3b4d2e6cb7b301fde709a4297495d16794068ffc3aceff7f5bd5205"}
+{"run":"C","train":"to 1024000000 done","at":"2026-12-15T21:21:36Z"}
