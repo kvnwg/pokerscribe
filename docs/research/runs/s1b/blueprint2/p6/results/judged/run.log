@@ -168,3 +168,11 @@
 2026-12-15T12:04:39Z start t-mixed-011 pid 4157 (try 1, 11.3 GB free)
 2026-12-15T12:09:43Z done t-lags-010 1044 s, CPU 1021 s, peak 1.58 GB
 2026-12-15T12:09:43Z start t-stations-011 pid 4192 (try 1, 11.4 GB free)
+2026-12-15T12:18:24Z done t-tags-010 2055 s, CPU 2018 s, peak 1.75 GB
+2026-12-15T12:18:24Z start t-nits-011 pid 4436 (try 1, 11.4 GB free)
+2026-12-15T12:24:00Z done t-mixed-011 1161 s, CPU 1138 s, peak 1.64 GB
+2026-12-15T12:24:00Z start t-tags-011 pid 4472 (try 1, 11.1 GB free)
+2026-12-15T12:33:13Z done t-fish247-010 2177 s, CPU 2134 s, peak 1.70 GB
+2026-12-15T12:33:13Z start t-lags-011 pid 4538 (try 1, 11.3 GB free)
+2026-12-15T12:38:42Z done t-stations-011 1739 s, CPU 1707 s, peak 1.73 GB
+2026-12-15T12:38:42Z start t-maniacs-011 pid 4578 (try 1, 11.3 GB free)
