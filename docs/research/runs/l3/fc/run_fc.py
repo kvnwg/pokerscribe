@@ -101,8 +101,13 @@ REGISTERED = {  # PREREG_FC.md's sizes; the pilot may only shrink them (OUT/size
     "b_sessions": 2, "b_decks": 300, "e1_shards": 20, "e1_deals": 120,
     "e2_shards": 10, "e2_deals": 120, "a_shards": 3, "a_deals": 405, "oracle_hands": 200000,
 }
-# A session's memory estimate by table (GB); the pilot's peaks replace these in sizes.json.
-SESSION_GB = {"stations": 9.0, "fish247": 7.0, "mixed": 4.0}
+# compare.py's sessions hold two searchers (X's S and S) whose multiway caches keep 1,024 rounds
+# by default, about 7 MB each at k10 (search6's mcache=N): a stations session passed 9 GB in 650
+# hands of the first development round. The sessions' search6 names keep 128 (the play the same
+# bit for bit: Search6::with_multi_cache, tests/six_multi.rs; checked on lab_n, PREREG_FC.md).
+MCACHE = 128
+# A session's memory estimate by table (GB) with that cache.
+SESSION_GB = {"stations": 5.0, "fish247": 4.5, "mixed": 4.0}
 
 K20 = "/root/abstraction/k20"           # FC-A2's other abstraction (20 buckets a street)
 A2_STAGES = (16000000, 32000000, 64000000)   # lab_n's and lab_t's stages
@@ -125,6 +130,11 @@ PFLEAF_CONTENT = {  # pf_b/plan.json, "pfleaf_content"
     "values_sha256": "078d5080f47890c540362ef10dddbfc84ef7a925efe5b36be4e2c56b4b9cff64",
     "header_no_seconds_sha256": "ff71dc0ed0e583d980b6730065633c3a187f6940f282aab69ccc0223397cb77a",
 }
+
+
+def capped(name: str) -> str:
+    """A search6 name with the multiway cache at MCACHE rounds (compare.py's sessions)."""
+    return f"{name}&mcache={MCACHE}" if name.startswith("search6:") else name
 
 
 def sha256_of(path: str) -> str:
@@ -759,6 +769,7 @@ class Runner:
     # --- the commands ---
     def compare_cmd(self, table, hands, seed, sessions, *, base, other=S, first=0,
                     books=True):
+        other, base = capped(other), capped(base)
         cmd = [sys.executable, self.compare, other, hands, "--base", base, "--tables", table,
                "--seed", seed, "--jobs", 1, "--sessions", sessions,
                "--save", "{work}/result.json"]

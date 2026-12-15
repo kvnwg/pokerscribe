@@ -8,8 +8,10 @@ changes.
 
     python dev_compare.py --x-hands FILE REPO -- COMPARE_ARGS...
 
-FILE gets one JSON line a hand, {"rounds": [[street, [lambda, ...]], ...]}, and {"end": true}
-at each stream's end, in compare.py's order (each rotation's decks in order).
+FILE gets one JSON line a hand, {"rounds": [[street, [lambda, ...]], ...], "detail": [...]}
+("detail": the hand's round reports as X gave them, one an opponent and round: FC-T's "also
+reported"), and {"end": true} at each stream's end, in compare.py's order (each rotation's
+decks in order).
 """
 from __future__ import annotations
 
@@ -31,7 +33,7 @@ class Recorder:
     def observe_hand(self, *args, **kwargs):
         rep = self._real.observe_hand(*args, **kwargs)
         rounds = [[rd["street"], list(rd["lambda"])] for rd in rep["rounds"]]
-        self._out.write(json.dumps({"rounds": rounds}) + "\n")
+        self._out.write(json.dumps({"rounds": rounds, "detail": rep["rounds"]}) + "\n")
         return rep
 
     def report(self, *args, **kwargs):

@@ -106,6 +106,23 @@ done kept). No problem:
 **The sizes are kept as registered** (no `sizes.json`): the measured cost is below the
 estimate this file was written with, so nothing needs to shrink.
 
+**Found in the first development round, before anything was read (15 Dec 2026).** The round
+started at 06:26 and was stopped at 07:12, no session finished, nothing read but the process
+counts below. (1) *Memory.* A compare.py session holds two searchers (X's S and S), and each
+keeps 1,024 multiway rounds in its cache by default (about 7 MB a round at k10; `search6`'s
+`mcache=N`), so a stations session had passed 9 GB in about 650 hands and was on its way past
+the container's 15 GB. The sessions (development round, FC-T, FC-B) now name both agents with
+`&mcache=128`: the caches only save time, and a round dropped is solved again from the same
+inputs (`Search6::with_multi_cache`, `search` tests/six_multi.rs). Checked on lab_n: 36 hands of
+stations (seed 7) with `mcache=8` and with the default gave the same judged values, X's stream
+reports and its rounds hand by hand. LBR6, the arena and the latency harness keep S's name as
+it is (their processes stay under 3 GB). (2) *Recorded hand by hand.* `fc/dev_compare.py` now
+also writes each hand's round reports as X gave them ("detail"), read by FC-T's "also
+reported"; FC-T runs through it as the round does (the same compare.py and play). (3) *What the
+stopped round showed of X's process*: in 900 hands each at stations and nits (three streams of
+300), X decided about 190 rounds at each table and mixed in none. The round was played again
+from its start on the same seeds with (1) and (2), and its reading is the rerun's.
+
 ## The development round (`DESIGN.md`, 5.5)
 
 The constants are `l3.json`'s starting values. One round at three training tables (stations,
