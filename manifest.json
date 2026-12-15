@@ -1,0 +1,42 @@
+{
+ "files": {
+  "flop.abs": {
+   "bytes": 1287792,
+   "checked_against_bucket": [],
+   "md5": "6e651b992ac26a9e6e9db8922e0f16e6",
+   "parts": [
+    "flop.abs.xz.000"
+   ],
+   "sha256": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
+   "source": "flop.abs",
+   "stored_bytes": 117840,
+   "xz_bytes": 117840
+  },
+  "river.abs": {
+   "bytes": 123158234,
+   "checked_against_bucket": [],
+   "md5": "3e1f845deeecbc315fa35584c3d9594c",
+   "parts": [
+    "river.abs.xz.000"
+   ],
+   "sha256": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+   "source": "river.abs",
+   "stored_bytes": 4821540,
+   "xz_bytes": 4821540
+  },
+  "turn.abs": {
+   "bytes": 13961780,
+   "checked_against_bucket": [],
+   "md5": "58987b28d65930fc7cbe622aee92af20",
+   "parts": [
+    "turn.abs.xz.000"
+   ],
+   "sha256": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
+   "source": "turn.abs",
+   "stored_bytes": 782780,
+   "xz_bytes": 782780
+  }
+ },
+ "format": "relay/1",
+ "made": "2026-12-15T05:58:07Z"
+}
