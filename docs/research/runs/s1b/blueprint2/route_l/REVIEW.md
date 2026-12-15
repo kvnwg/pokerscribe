@@ -257,8 +257,8 @@ spent. Line numbers are at 153863b.
   app/tests/test_agent_seat.py` (the job's base classes, the previous launch's reader, the
   changed app test): 206 passed, none skipped.
 - `cargo test --release --locked -p blueprint -p search` (the trainer's `stage_prefix`, the leaf
-  walk, `merged_graph.rs`): still running when this was first committed; the result follows in
-  the next commit.
+  walk, `merged_graph.rs`): 422 passed, 0 failed, in 65 test binaries; 26 ignored (the
+  `#[ignore]` slow tests, which `rust-slow.yml` runs and this review did not).
 
 ## What the answer needs
 
