@@ -51,6 +51,13 @@ Steps, in the registration's order:
          (b)'s A deals (1,301,537), paired with a-0k.
   m      FC-M: N1-6's oracles (200,000 hands a training table, 1,311,251 + its place) and
          l3_notes.py compare on FC-T's books.
+  a2train  FC-A2's other abstraction: k20's tables (abstraction-build, 20 buckets a street)
+         and lab_n's spec trained on them (seed 1,311,231, 64M iterations in three stages).
+  a2     FC-A2: X (six streams a shard) and S (duplicate) among five lab_t (1,311,221) and
+         among five of the k20 file (1,311,222).
+  s      FC-S: L-S, L-0, L-W and L-Wc on S_pf's speed set and on a set recorded at the
+         arena's deviating bots (1,311,241); L-W reads FC-E2's stations bait book.
+  k      FC-K: tools/l3_kappa.py on FC-T's runs.
 Sizes come from OUT/sizes.json once the pilot has fixed them (only ever smaller than the
 registered ones). Where a step's L3 file is not the checkout's (--l3), it is recorded in
 OUT/<step>.l3.json, and a step never goes on with another file than it started with.
@@ -96,6 +103,13 @@ REGISTERED = {  # PREREG_FC.md's sizes; the pilot may only shrink them (OUT/size
 }
 # A session's memory estimate by table (GB); the pilot's peaks replace these in sizes.json.
 SESSION_GB = {"stations": 9.0, "fish247": 7.0, "mixed": 4.0}
+
+K20 = "/root/abstraction/k20"           # FC-A2's other abstraction (20 buckets a street)
+A2_STAGES = (16000000, 32000000, 64000000)   # lab_n's and lab_t's stages
+# FC-S's second set: the arena's deviating bots (PREREG_FC.md, "What is built"), one a seat.
+S_BOTS = ("call", "tag-loose", "mixed-loose", "raise", "call", "tag-loose")
+S_SET2_DEALS = 400
+S_POINTS = 800
 
 FILES = {  # PREREG_PF.md and tradeoffs/PREREG.md, Amendment 1
     "lab_n.bps": "f9d4ea259856353bc10b254fc781417da528253e4f5650e8f47ed2ff5f3dc97b",
@@ -183,6 +197,9 @@ class Runner:
         self.out = os.path.abspath(a.out)
         self.play = os.path.abspath(a.play)
         self.engine = os.path.abspath(a.engine)
+        here = os.path.dirname(self.engine)
+        self.blueprint = os.path.abspath(a.blueprint or os.path.join(here, "blueprint"))
+        self.abuild = os.path.abspath(a.abstraction_build or os.path.join(here, "abstraction-build"))
         self.pe = os.path.abspath(a.pe)
         os.makedirs(self.out, exist_ok=True)
         self.scratch = os.path.join(self.out, "scratch")
@@ -197,6 +214,12 @@ class Runner:
     # --- the names ---
     def x(self, env: str, extra: str = "", l3: str | None = None) -> str:
         return f"{S}&adapt=on&env={env}&l3={l3 or self.l3}{extra}"
+
+    def oracle_x(self) -> str:
+        """N1-6's oracle: X's model on X's own σ* (lab_n, S's read rules, the k10 tables; a
+        book opens only on the σ* it was built on) with l3_oracle.json's constants, only
+        observing."""
+        return f"search6:{LAB_N}?read=never-all-in+near-all-in&adapt=on&env=simulator&l3={self.l3_oracle}"
 
     # --- plumbing ---
     def log(self, text: str) -> None:
@@ -541,7 +564,7 @@ class Runner:
     def m(self) -> None:
         self.check_build()
         s = self.sizes()
-        ox = f"search6:{LAB_N}?adapt=on&env=simulator&l3={self.l3_oracle}"
+        ox = self.oracle_x()
         tasks = [Task(f"m-oracle-{tb}",
                       [sys.executable, self.notes, "oracle", "--x", ox, "--hero", R_SIM,
                        "--table", tb, "--hands", s["oracle_hands"], "--seed", 1311251 + i,
@@ -559,6 +582,145 @@ class Runner:
                     f"--out {{work}}/n1.json")
         self.pool([Task("m-notes", ["sh", "-c", " && ".join(cmds)], mem_gb=2.0,
                         files={"json": "{work}/n1.json"})])
+
+    # --- FC-A2: the other abstraction's tables and training, then X and S among five lab_t and
+    # among five of it ---
+    def a2train(self) -> None:
+        """k20 (abstraction-build's defaults, 20 buckets a street, its seed 1 as k10's), then
+        lab_n's spec on it with training seed 1,311,231, 64M iterations in stages at 16M, 32M
+        and 64M as train_t.sh trains lab_t. The binaries are recorded in OUT/a2-build.json."""
+        self.check_build()
+        rec = {"blueprint": sha256_of(self.blueprint),
+               "abstraction-build": sha256_of(self.abuild), "k20": K20}
+        path = os.path.join(self.out, "a2-build.json")
+        old = json.load(open(path)) if os.path.exists(path) else None
+        if old is not None and {k: old[k] for k in rec} != rec:
+            raise SystemExit(f"a2-build.json is another build's: {old}")
+        write_json(path, dict(old or {}, **rec))
+
+        def tables_check(run, t) -> dict:
+            return {n: sha256_of(os.path.join(K20, n)) for n in ("flop.abs", "turn.abs", "river.abs")}
+        self.pool([Task("a2-k20", [self.abuild, "build", "--out", K20, "--buckets", 20,
+                                   "--threads", 4],
+                        cores=4, mem_gb=4.0, after=tables_check)])
+        spec = json.load(open(os.path.join(self.repo, "docs/research/runs/s1b/p_lab/spec.json")))
+        spec["abstraction"] = K20
+        spec["training"]["seed"] = 1311231
+        spec_path = os.path.join(self.out, "a2-spec.json")
+        write_json(spec_path, spec)
+        d = os.path.join(self.out, "a2-train")
+        os.makedirs(d, exist_ok=True)
+        for until in A2_STAGES:
+            self.pool([Task(f"a2-train-{until // 1000000}m",
+                            [self.blueprint, "train", "--spec", spec_path, "--dir", d,
+                             "--until", until],
+                            cores=4, mem_gb=9.0)])
+        final = os.path.join(d, f"strategy-{A2_STAGES[-1]}.bps")
+        write_json(path, dict(json.load(open(path)), lab_k20=final,
+                              lab_k20_sha256=sha256_of(final)))
+
+    def k20_file(self) -> str:
+        rec = json.load(open(os.path.join(self.out, "a2-build.json")))
+        if "lab_k20_sha256" not in rec:
+            raise SystemExit("run a2train first")
+        if sha256_of(rec["lab_k20"]) != rec["lab_k20_sha256"]:
+            raise SystemExit(f"{rec['lab_k20']} is not a2train's file")
+        return rec["lab_k20"]
+
+    def a2(self) -> None:
+        """Both fields: X at one seat, each shard's six rotations as six streams, and S played
+        fresh in duplicate on the same deals; lab_t's field on the k10 tables, the k20 file's
+        on its own (no --tables: each file reads its header's tables)."""
+        self.check_build()
+        s = self.sizes()
+        self.record_l3("a2")
+        fields = (("t", "lab_t.bps?read=never-all-in+near-all-in", 1311221, K10),
+                  ("k20", f"{self.k20_file()}?read=never-all-in+near-all-in", 1311222, None))
+        tasks = []
+        for label, field, seed, tables in fields:
+            for k in range(s["a_shards"]):
+                first = k * s["a_deals"]
+                tasks += [Task(f"a2-{label}-x-{k:02d}-r{r}",
+                               self.arena_cmd(self.x("arena"), s["a_deals"], seed, field=field,
+                                              first=first, rotation=r, tables=tables),
+                               mem_gb=4.0, files={"json": "{work}/result.json",
+                                                  "rows": "{work}/result.rows"})
+                          for r in range(6)]
+                tasks.append(Task(f"a2-{label}-s-{k:02d}",
+                                  self.arena_cmd(S, s["a_deals"], seed, field=field, first=first,
+                                                 tables=tables),
+                                  mem_gb=4.0, files={"json": "{work}/result.json",
+                                                     "rows": "{work}/result.rows"}))
+        self.pool(tasks)
+
+    # --- FC-S: DESIGN 8's latency runs on two sets ---
+    def s(self) -> None:
+        """Set 1: S_pf's registered speed set (results_pf's speed-set.json, 800 decisions).
+        Set 2: recorded at the arena's deviating bots on 1,311,241, its first 800 decisions.
+        L-S (S), L-0 (X frozen and empty), L-W (X frozen with FC-E2's stations bait, the end
+        book of FC-T's first stations stream: a book opens only with the σ* and the model
+        constants it was built with, so FC-M's oracles can't serve; read at every seat by the
+        stations bots' sim: ids), each on one thread with the guard at 59 s as S_pf's speed
+        run; L-Wc (L-W with X's clock at 9,500 ms behind Guarded at 10 s, margin 500 ms) on one
+        thread and on four (this container's cores). The one-thread runs go four at once with
+        nothing else running; the four-thread runs alone."""
+        self.check_build()
+        self.record_l3("s")
+        if not self.is_done("t-stations-s0"):
+            raise SystemExit("FC-S's L-W reads FC-T's first stations stream's book: run t first")
+        book = self.bait_book("stations")
+        set1 = os.path.join(self.out, "s-set1.json")
+        if not os.path.exists(set1):
+            data = self.old_shard("speed-set.json")
+            with open(set1 + ".tmp", "wb") as f:
+                f.write(data)
+            os.replace(set1 + ".tmp", set1)
+        self.pool([Task("s-record2",
+                        [self.engine, "table-latency", "record", "--agents", ",".join(S_BOTS),
+                         "--deals", S_SET2_DEALS, "--seed", 1311241, "--tables", K10,
+                         "--out", "{work}/set.json"],
+                        mem_gb=1.0, files={"json": "{work}/set.json"})])
+        set2 = os.path.join(self.out, "s-set2.json")
+        if not os.path.exists(set2):
+            first50(json.load(open(os.path.join(self.out, "s-record2.json"))), S_POINTS, set2)
+        x0_ids = ",".join(f"arena:l0#{i + 1}" for i in range(6))
+        w_ids = ",".join(f"sim:station{i}" for i in range(5)) + ",sim:station0"
+        x0 = self.x("arena", "&frozen=1")
+        xw = self.x("arena", f"&frozen=1&book={book}")
+        runs = {"ls": (S, [], 1, None), "l0": (x0, ["--x-ids", x0_ids], 1, None),
+                "lw": (xw, ["--x-ids", w_ids], 1, None),
+                "lwc1": (xw, ["--x-ids", w_ids], 1, 9500), "lwc4": (xw, ["--x-ids", w_ids], 4, 9500)}
+        one, four = [], []
+        for sn, sets in (("1", set1), ("2", set2)):
+            for tag, (agent, ids, threads, clock) in runs.items():
+                cmd = [self.engine, "table-latency", "run", "--agent", agent, "--fallback", RL,
+                       "--sets", sets, "--tables", K10, "--threads", threads]
+                if clock is None:
+                    cmd += ["--deadline-ms", 60000, "--margin-ms", 1000]
+                else:
+                    cmd += ["--deadline-ms", 10000, "--margin-ms", 500, "--clock-ms", clock]
+                cmd += ["--condition", f"fc-s{sn}-{tag}", "--out", "{work}/report.json",
+                        "--ms-out", "{work}/ms.json", *ids]
+                t = Task(f"s{sn}-{tag}", cmd, cores=threads, mem_gb=3.0 if threads == 1 else 4.0,
+                         files={"json": "{work}/report.json", "ms.json": "{work}/ms.json"})
+                (one if threads == 1 else four).append(t)
+        self.pool(one)
+        for t in four:
+            self.pool([t])
+
+    # --- FC-K: κ's calibration on FC-T's measured commits ---
+    def k(self) -> None:
+        self.check_build()
+        s = self.sizes()
+        runs = [os.path.join(self.out, f"t-{tb}-s{q}.json") for tb in TABLES
+                for q in range(s["t_sessions"])]
+        missing = [r for r in runs if not os.path.exists(r)]
+        if missing:
+            raise SystemExit(f"FC-K reads FC-T's runs: {len(missing)} missing ({missing[:3]})")
+        tool = os.path.join(self.repo, "tools/l3_kappa.py")
+        self.pool([Task("k-kappa", ["sh", "-c", f"{sys.executable} {tool} {' '.join(runs)} "
+                                                 f"--quantile 0.95 > {{work}}/kappa.json"],
+                        mem_gb=2.0, files={"json": "{work}/kappa.json"})])
 
     # --- the commands ---
     def compare_cmd(self, table, hands, seed, sessions, *, base, other=S, first=0,
@@ -583,13 +745,16 @@ class Runner:
             cmd += ["--rotation", rotation]
         return cmd
 
-    def arena_cmd(self, agent, deals, seed, *, field=RT, threads=1, first=None, rotation=None):
+    def arena_cmd(self, agent, deals, seed, *, field=RT, threads=1, first=None, rotation=None,
+                  tables=K10):
         cmd = [self.engine, "table-match", "--strategies", f"{field},{agent}", "--map", "on",
                "--deals", deals]
         if first is not None:
             cmd += ["--first-deal", first]
-        cmd += ["--seed", seed, "--tables", K10, "--threads", threads,
-                "--rows", "{work}/result.rows"]
+        cmd += ["--seed", seed]
+        if tables is not None:
+            cmd += ["--tables", tables]
+        cmd += ["--threads", threads, "--rows", "{work}/result.rows"]
         if rotation is not None:
             cmd += ["--rotation", rotation]
         return cmd + ["--out", "{work}/result.json"]
@@ -634,7 +799,7 @@ class Runner:
                  mem_gb=1.0, files={"json": "{work}/set.json"}),
             Task("pilot-oracle",
                  [sys.executable, self.notes, "oracle",
-                  "--x", f"search6:{LAB_N}?adapt=on&env=simulator&l3={self.l3_oracle}",
+                  "--x", self.oracle_x(),
                   "--hero", R_SIM, "--table", "stations", "--hands", P["oracle_hands"],
                   "--seed", SEEDS["pilot_oracle"], "--out", "{work}/stations.psbook"],
                  mem_gb=1.5, files={"psbook": "{work}/stations.psbook"}),
@@ -677,7 +842,7 @@ class Runner:
                          + " && ".join(f"tar -xf {self.out}/pilot-table-{tb}.books.tar "
                                        f"-C {books}/books" for tb in TABLES)
                          + f" && {sys.executable} {self.notes} compare --x '{xs}' "
-                         f"--oracle-x 'search6:{LAB_N}?adapt=on&env=simulator&l3={self.l3_oracle}' "
+                         f"--oracle-x '{self.oracle_x()}' "
                          f"--oracles {books}/oracles --books {books}/books --out {{work}}/n1.json"],
                         mem_gb=1.5, files={"json": "{work}/n1.json"}))
         self.pool(lat)
@@ -739,7 +904,11 @@ def first50(whole: dict, n: int, path: str) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("step", choices=["build", "pilot", "dev", "t", "b", "e1", "e2", "a", "m"])
+    p.add_argument("step", choices=["build", "pilot", "dev", "t", "b", "e1", "e2", "a", "m",
+                                    "a2train", "a2", "s", "k"])
+    p.add_argument("--blueprint", default="", help="the blueprint binary (default: beside SEARCH)")
+    p.add_argument("--abstraction-build", default="",
+                   help="the abstraction-build binary (default: beside SEARCH)")
     p.add_argument("--round", type=int, choices=[1, 2], default=1,
                    help="dev: the development round (2: its second round, on its own seeds)")
     p.add_argument("--l3", default="", help="the L3 file the step plays (default: the checkout's)")
@@ -757,7 +926,8 @@ def main() -> int:
         run.l3 = os.path.abspath(a.l3)
     run.log(f"start {a.step}")
     {"build": run.build, "pilot": run.pilot, "dev": run.dev, "t": run.t, "b": run.b,
-     "e1": run.e1, "e2": run.e2, "a": run.arena, "m": run.m}[a.step]()
+     "e1": run.e1, "e2": run.e2, "a": run.arena, "m": run.m, "a2train": run.a2train,
+     "a2": run.a2, "s": run.s, "k": run.k}[a.step]()
     run.log(f"done {a.step}")
     return 0
 
