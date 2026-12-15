@@ -399,14 +399,25 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:` and `pfsearch:` opponents, whose counts are added to
-/// the report after the run, each kind under its own key (the module notes).
+/// `search lbr6`: LBR6 with `search6:` and `pfsearch:` opponents, and L3's X (`search6:`
+/// names with `adapt=on`, one instance a place), whose counts are added to the report after
+/// the run, each kind under its own key (`search6`, `pfsearch`, `l3`; the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
     type Report = Box<dyn Fn() -> serde_json::Value>;
     // The searchers by kind ("search6", "pfsearch"), each with its name and its report.
     let kept: std::cell::RefCell<Vec<(&str, String, Report)>> =
         std::cell::RefCell::new(Vec::new());
-    let hook = |spec: &str, tables: Option<&std::path::Path>, load: blueprint::Load| {
+    let xs = search::adapt_host::LbrX::new();
+    let hook = |ask: &lbr6::cli::Ask<'_>| {
+        let (spec, tables, load) = (ask.spec, ask.tables, ask.load);
+        // L3's X (adapt=on): one instance a place, each with its report.
+        if let Some(r) = xs.opponent(ask) {
+            return Some(r.map(|(x, opponent)| {
+                let report: Report = Box::new(move || search::adapt_host::x_report(&x));
+                kept.borrow_mut().push(("l3", opponent.name.clone(), report));
+                opponent
+            }));
+        }
         if let Some(r) = search::seat6::lbr6_searcher(spec, tables, load) {
             return Some(r.map(|(name, agent)| {
                 let counted = Arc::clone(&agent);
@@ -419,10 +430,7 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
                     r
                 });
                 kept.borrow_mut().push(("search6", name.clone(), report));
-                lbr6::Opponent {
-                    name,
-                    strategy: agent,
-                }
+                lbr6::Opponent::new(name, agent)
             }));
         }
         search::table_preflop::lbr6_searcher(spec, tables, load).map(|r| {
@@ -430,10 +438,7 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
                 let counted = Arc::clone(&agent);
                 let report: Report = Box::new(move || search::table_preflop::report(&counted));
                 kept.borrow_mut().push(("pfsearch", name.clone(), report));
-                lbr6::Opponent {
-                    name,
-                    strategy: agent,
-                }
+                lbr6::Opponent::new(name, agent)
             })
         })
     };

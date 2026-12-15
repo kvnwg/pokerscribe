@@ -13,6 +13,10 @@
 //! an ordinary strategy file of the same game, with [`PostProcess`] in its header's `post`;
 //! every tool that plays or answers a strategy file (the arena, BR6, the simulator's app
 //! seat) takes it as it is.
+//!
+//! It works on the file's blocks: in a file that shares storage (design B's E4a) a block is a
+//! storage group, so a group's information set is rounded once for all its members, and the
+//! figures count stored information sets (a group and a bucket), not decision points.
 
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -136,8 +140,9 @@ impl PostStats {
 }
 
 impl StrategyFile {
-    /// Post-processes every information set of the strategy (laid out by `layout`, from
-    /// [`StrategyFile::check_game`]) and records `how` in the header. Refused if the file was
+    /// Post-processes every stored information set of the strategy (laid out by `layout`, from
+    /// [`StrategyFile::check_game`]; a storage group's once for all its members) and records
+    /// `how` in the header. Refused if the file was
     /// post-processed already, or `how` isn't valid. Returns the whole file's figures and each
     /// street's, the same on any number of threads.
     pub fn post_process(
@@ -158,17 +163,17 @@ impl StrategyFile {
                 layout.slots()
             ));
         }
-        // Decision points in fixed groups, each group's figures added in group order: the
-        // same figures on any number of threads.
-        const GROUP: usize = 1024;
-        let nodes = layout.len();
-        let groups = nodes.div_ceil(GROUP);
-        let mut parts: Vec<(usize, &mut [u16])> = Vec::with_capacity(groups);
+        // Blocks in fixed spans, each span's figures added in span order: the same figures on
+        // any number of threads.
+        const SPAN: usize = 1024;
+        let blocks = layout.len();
+        let spans = blocks.div_ceil(SPAN);
+        let mut parts: Vec<(usize, &mut [u16])> = Vec::with_capacity(spans);
         let mut rest: &mut [u16] = &mut self.probs;
         let mut at = 0usize;
-        for g in 0..groups {
-            let end = if g + 1 < groups {
-                layout.start(((g + 1) * GROUP) as u32, 0)
+        for g in 0..spans {
+            let end = if g + 1 < spans {
+                layout.block_start(((g + 1) * SPAN) as u32, 0)
             } else {
                 layout.slots() as usize
             };
@@ -183,12 +188,12 @@ impl StrategyFile {
                 || (Vec::new(), Vec::new()),
                 |(weights, out), (g, part)| {
                     let mut streets: [PostStats; 4] = Default::default();
-                    let base = layout.start((g * GROUP) as u32, 0);
-                    for node in (g * GROUP..((g + 1) * GROUP).min(nodes)).map(|n| n as u32) {
-                        let n = layout.actions(node);
-                        let s = &mut streets[layout.street(node)];
-                        let start = layout.start(node, 0) - base;
-                        let len = layout.buckets_at(node) as usize * n;
+                    let base = layout.block_start((g * SPAN) as u32, 0);
+                    for block in (g * SPAN..((g + 1) * SPAN).min(blocks)).map(|b| b as u32) {
+                        let n = layout.block_actions(block);
+                        let s = &mut streets[layout.block_street(block)];
+                        let start = layout.block_start(block, 0) - base;
+                        let len = layout.block_buckets(block) as usize * n;
                         for set in part[start..start + len].chunks_exact_mut(n) {
                             if set.iter().all(|&q| q == 0) {
                                 continue;

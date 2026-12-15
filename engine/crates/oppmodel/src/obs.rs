@@ -5,7 +5,9 @@
 //! for each of the opponent's decisions it carries the class, the actions on offer, the one
 //! taken, and σ* for every bucket of the street; for the hand, every two-card hand the
 //! opponent could hold with its bucket on each street, and the one shown at a showdown.
-//! [`crate::observe`] builds it from an `nlhe` hand and a blueprint.
+//! [`crate::observe`] builds it from an `nlhe` hand and a blueprint. A six-max decision can be
+//! read several ways (L3, DESIGN 4.2: σ* at every reading the blueprint's mapping gives, with
+//! its probability): its [`Part`]s, whose likelihood is their weighted sum.
 
 use crate::class::Situation;
 
@@ -67,6 +69,43 @@ pub struct DecisionObs {
     pub actions_at: u32,
     /// Where its σ* table (`buckets x actions`, row by bucket) starts in [`HandObs::sigma`].
     pub sigma_at: u32,
+    /// The decision's parts in [`HandObs::parts`] (L3): 0 for a decision read one way, which
+    /// is the single part (weight 1, the actions, the one taken and σ* above). With parts,
+    /// the fields above are the main reading's (its heaviest edge as the one taken), which
+    /// the notes' counts, the change detector and the showdown list read; the likelihood
+    /// reads the parts.
+    pub parts: u8,
+    pub parts_at: u32,
+}
+
+/// One way a decision's action is read (L3): one reading of the public state, and one edge
+/// the action is read as there. The likelihood of a decision with parts, for a hand in
+/// bucket `b`, is Σ_c `weight_c` π_θ(`taken_c` | b) at each part's σ*, its actions and the
+/// decision's class.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Part {
+    /// The reading's probability times the edge's weight there.
+    pub weight: f64,
+    pub actions: u8,
+    pub taken: u8,
+    /// Where its actions start in [`HandObs::actions`].
+    pub actions_at: u32,
+    /// Where its σ* table (the decision's buckets x its actions) starts in [`HandObs::sigma`].
+    pub sigma_at: u32,
+}
+
+/// One reading of a decision, for [`HandObs::push_read_decision`].
+#[derive(Clone, Copy, Debug)]
+pub struct Reading<'a> {
+    /// The reading's probability (positive).
+    pub prob: f64,
+    pub actions: &'a [ActionKind],
+    /// σ* there, `buckets x actions`.
+    pub sigma: &'a [f32],
+    /// The actions the real one is read as there, with their weights (positive): 1 on each
+    /// that it is exactly, or the pseudo-harmonic mapping's two
+    /// (`blueprint::TableBlueprint::mapped_readings_of`).
+    pub taken: &'a [(usize, f64)],
 }
 
 /// A hand the opponent could hold.
@@ -97,6 +136,8 @@ pub struct HandObs {
     pub actions: Vec<ActionKind>,
     /// σ*(action | bucket) for every decision, concatenated.
     pub sigma: Vec<f32>,
+    /// The parts of the decisions read several ways (L3), concatenated.
+    pub parts: Vec<Part>,
     /// Every hand the opponent could hold, as the observer saw the cards.
     pub combos: Vec<Combo>,
     /// The index in `combos` of the hand shown at a showdown (forced). Hands shown at will
@@ -112,6 +153,7 @@ impl HandObs {
         self.decisions.clear();
         self.actions.clear();
         self.sigma.clear();
+        self.parts.clear();
         self.combos.clear();
         self.shown = None;
         self.image = ImageObs::default();
@@ -125,6 +167,15 @@ impl HandObs {
     pub fn sigma_of(&self, d: &DecisionObs) -> &[f32] {
         let n = d.buckets as usize * d.actions as usize;
         &self.sigma[d.sigma_at as usize..d.sigma_at as usize + n]
+    }
+
+    /// The decision's parts (empty for a decision read one way).
+    pub fn parts_of(&self, d: &DecisionObs) -> &[Part] {
+        &self.parts[d.parts_at as usize..d.parts_at as usize + d.parts as usize]
+    }
+
+    pub fn part_actions(&self, p: &Part) -> &[ActionKind] {
+        &self.actions[p.actions_at as usize..p.actions_at as usize + p.actions as usize]
     }
 
     /// Adds a decision: its actions and its σ* table (`buckets x actions`).
@@ -146,9 +197,72 @@ impl HandObs {
             taken: taken as u8,
             actions_at: self.actions.len() as u32,
             sigma_at: self.sigma.len() as u32,
+            parts: 0,
+            parts_at: self.parts.len() as u32,
         });
         self.actions.extend_from_slice(actions);
         self.sigma.extend_from_slice(sigma);
+    }
+
+    /// Adds a decision read the ways `readings` give (L3), `main` the reading whose actions
+    /// the decision's own fields take (the likeliest, say). One reading with one action read
+    /// is a plain decision ([`HandObs::push_decision`]); otherwise each reading's actions and
+    /// σ* go in once, and each action it reads as is a part weighing the reading's
+    /// probability times the action's weight.
+    pub fn push_read_decision(&mut self, situation: Situation, readings: &[Reading<'_>], main: usize) {
+        assert!(main < readings.len(), "the main reading is one of them");
+        if let [r] = readings {
+            if let [(taken, _)] = r.taken {
+                return self.push_decision(situation, r.actions, *taken, r.sigma);
+            }
+        }
+        let width = readings[0].actions.len();
+        assert!(width > 0 && readings[0].sigma.len() % width == 0, "a row per bucket");
+        let buckets = readings[0].sigma.len() / width;
+        let parts_at = self.parts.len();
+        let mut own = (0, 0, 0, 0);
+        for (k, r) in readings.iter().enumerate() {
+            let na = r.actions.len();
+            assert!(na > 0 && na <= 64);
+            assert_eq!(r.sigma.len(), buckets * na, "a row per bucket, the same buckets in every reading");
+            assert!(r.prob > 0.0 && !r.taken.is_empty(), "a reading that reads the action");
+            let actions_at = self.actions.len() as u32;
+            let sigma_at = self.sigma.len() as u32;
+            self.actions.extend_from_slice(r.actions);
+            self.sigma.extend_from_slice(r.sigma);
+            for &(i, w) in r.taken {
+                assert!(i < na && w > 0.0, "an action on offer, with a positive weight");
+                self.parts.push(Part {
+                    weight: r.prob * w,
+                    actions: na as u8,
+                    taken: i as u8,
+                    actions_at,
+                    sigma_at,
+                });
+            }
+            if k == main {
+                let mut heaviest = r.taken[0];
+                for &t in &r.taken[1..] {
+                    if t.1 > heaviest.1 {
+                        heaviest = t;
+                    }
+                }
+                own = (na, heaviest.0, actions_at, sigma_at);
+            }
+        }
+        let parts = self.parts.len() - parts_at;
+        assert!(parts <= u8::MAX as usize, "at most 255 parts a decision");
+        let (actions, taken, actions_at, sigma_at) = own;
+        self.decisions.push(DecisionObs {
+            situation,
+            buckets: buckets as u16,
+            actions: actions as u8,
+            taken: taken as u8,
+            actions_at,
+            sigma_at,
+            parts: parts as u8,
+            parts_at: parts_at as u32,
+        });
     }
 
     /// The change detector's four signals for this hand (each `None` when the hand gives

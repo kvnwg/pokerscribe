@@ -11,7 +11,6 @@
 //!
 //! `bench` checks M2(a)'s bounds and exits with code 1 when one is exceeded.
 
-mod count;
 mod session;
 mod simbots;
 
@@ -26,9 +25,8 @@ use serde::Serialize;
 
 use oppmodel::class::Format;
 use oppmodel::tilt::strength_from_weights;
-use oppmodel::{notes, ClassPath, Confidence, HandObs, ModelConfig, Note, NoteConfig, NoteKey, PlayerModel, Scratch, Spot, Store};
+use oppmodel::{notes, ClassPath, CountModel, Confidence, HandObs, ModelConfig, Note, NoteConfig, NoteKey, PlayerModel, Scratch, Spot, Store};
 
-use count::CountModel;
 use session::{play_session, Bp};
 use simbots::{HELD_OUT, TUNING};
 

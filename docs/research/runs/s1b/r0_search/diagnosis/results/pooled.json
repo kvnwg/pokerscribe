@@ -1,0 +1,5274 @@
+{
+ "tables": [
+  "stations",
+  "mixed",
+  "nits",
+  "tags",
+  "lags",
+  "maniacs",
+  "fish247"
+ ],
+ "R+ - B0": {
+  "stations": [
+   -57.61,
+   4.65
+  ],
+  "mixed": [
+   -10.83,
+   2.87
+  ],
+  "nits": [
+   9.25,
+   1.52
+  ],
+  "tags": [
+   6.73,
+   1.9
+  ],
+  "lags": [
+   -8.06,
+   2.53
+  ],
+  "maniacs": [
+   -25.56,
+   3.86
+  ],
+  "fish247": [
+   -16.36,
+   2.22
+  ],
+  "pooled": [
+   -14.63,
+   1.12
+  ]
+ },
+ "base_ok": {
+  "stations": "30000 of 30000",
+  "mixed": "30000 of 30000",
+  "nits": "30000 of 30000",
+  "tags": "30000 of 30000",
+  "lags": "30000 of 30000",
+  "maniacs": "30000 of 30000",
+  "fish247": "30000 of 30000"
+ },
+ "label_reconcile": {
+  "stations": {
+   "contradictions": 0,
+   "struck": 753
+  },
+  "mixed": {
+   "contradictions": 2,
+   "struck": 840
+  },
+  "nits": {
+   "contradictions": 0,
+   "struck": 2015
+  },
+  "tags": {
+   "contradictions": 0,
+   "struck": 1677
+  },
+  "lags": {
+   "contradictions": 0,
+   "struck": 1127
+  },
+  "maniacs": {
+   "contradictions": 1,
+   "struck": 440
+  },
+  "fish247": {
+   "contradictions": 1,
+   "struck": 1360
+  }
+ },
+ "unique": {
+  "stations": "3780 of 7425",
+  "mixed": "2876 of 5483",
+  "nits": "1623 of 4328",
+  "tags": "1972 of 4858",
+  "lags": "2418 of 4932",
+  "maniacs": "2982 of 4191",
+  "fish247": "3077 of 7272"
+ },
+ "by_pot_before_app": [
+  {
+   "part": "limped before the app",
+   "pooled": [
+    -8.52,
+    0.64
+   ],
+   "by_table": {
+    "stations": [
+     -38.57,
+     3.88
+    ],
+    "mixed": [
+     -3.76,
+     1.0
+    ],
+    "nits": [
+     -0.03,
+     0.22
+    ],
+    "tags": [
+     -0.07,
+     0.23
+    ],
+    "lags": [
+     -1.16,
+     0.42
+    ],
+    "maniacs": [
+     -0.87,
+     0.79
+    ],
+    "fish247": [
+     -15.21,
+     1.71
+    ]
+   }
+  },
+  {
+   "part": "raised before the app",
+   "pooled": [
+    -3.36,
+    0.74
+   ],
+   "by_table": {
+    "stations": [
+     -11.96,
+     2.01
+    ],
+    "mixed": [
+     -3.42,
+     2.16
+    ],
+    "nits": [
+     9.01,
+     1.0
+    ],
+    "tags": [
+     8.35,
+     1.39
+    ],
+    "lags": [
+     -3.15,
+     2.04
+    ],
+    "maniacs": [
+     -20.11,
+     3.19
+    ],
+    "fish247": [
+     -2.23,
+     1.08
+    ]
+   }
+  },
+  {
+   "part": "folded to the app",
+   "pooled": [
+    -2.75,
+    0.54
+   ],
+   "by_table": {
+    "stations": [
+     -7.08,
+     1.63
+    ],
+    "mixed": [
+     -3.65,
+     1.61
+    ],
+    "nits": [
+     0.27,
+     1.03
+    ],
+    "tags": [
+     -1.55,
+     1.24
+    ],
+    "lags": [
+     -3.75,
+     1.45
+    ],
+    "maniacs": [
+     -4.58,
+     1.87
+    ],
+    "fish247": [
+     1.09,
+     0.89
+    ]
+   }
+  }
+ ],
+ "by_split_street": [
+  {
+   "part": "preflop",
+   "pooled": [
+    -12.87,
+    0.95
+   ],
+   "by_table": {
+    "stations": [
+     -40.08,
+     3.4
+    ],
+    "mixed": [
+     -11.27,
+     2.59
+    ],
+    "nits": [
+     5.15,
+     1.36
+    ],
+    "tags": [
+     4.02,
+     1.76
+    ],
+    "lags": [
+     -9.08,
+     2.32
+    ],
+    "maniacs": [
+     -23.91,
+     3.48
+    ],
+    "fish247": [
+     -14.9,
+     1.79
+    ]
+   }
+  },
+  {
+   "part": "flop",
+   "pooled": [
+    -1.59,
+    0.41
+   ],
+   "by_table": {
+    "stations": [
+     -8.74,
+     2.04
+    ],
+    "mixed": [
+     -0.99,
+     1.06
+    ],
+    "nits": [
+     0.49,
+     0.34
+    ],
+    "tags": [
+     0.43,
+     0.45
+    ],
+    "lags": [
+     0.23,
+     0.75
+    ],
+    "maniacs": [
+     -0.23,
+     1.17
+    ],
+    "fish247": [
+     -2.32,
+     0.87
+    ]
+   }
+  },
+  {
+   "part": "turn",
+   "pooled": [
+    -0.39,
+    0.27
+   ],
+   "by_table": {
+    "stations": [
+     -5.22,
+     1.43
+    ],
+    "mixed": [
+     0.48,
+     0.5
+    ],
+    "nits": [
+     1.77,
+     0.26
+    ],
+    "tags": [
+     1.24,
+     0.32
+    ],
+    "lags": [
+     -0.05,
+     0.4
+    ],
+    "maniacs": [
+     -0.94,
+     0.81
+    ],
+    "fish247": [
+     -0.03,
+     0.49
+    ]
+   }
+  },
+  {
+   "part": "river",
+   "pooled": [
+    0.22,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     -3.58,
+     0.76
+    ],
+    "mixed": [
+     0.95,
+     0.34
+    ],
+    "nits": [
+     1.84,
+     0.16
+    ],
+    "tags": [
+     1.04,
+     0.19
+    ],
+    "lags": [
+     0.84,
+     0.25
+    ],
+    "maniacs": [
+     -0.47,
+     0.69
+    ],
+    "fish247": [
+     0.9,
+     0.23
+    ]
+   }
+  }
+ ],
+ "by_pot_and_street": [
+  {
+   "part": "limped before the app | preflop",
+   "pooled": [
+    -6.63,
+    0.48
+   ],
+   "by_table": {
+    "stations": [
+     -27.15,
+     2.73
+    ],
+    "mixed": [
+     -3.76,
+     0.92
+    ],
+    "nits": [
+     -0.52,
+     0.15
+    ],
+    "tags": [
+     -0.36,
+     0.2
+    ],
+    "lags": [
+     -1.35,
+     0.39
+    ],
+    "maniacs": [
+     -0.99,
+     0.77
+    ],
+    "fish247": [
+     -12.28,
+     1.42
+    ]
+   }
+  },
+  {
+   "part": "raised before the app | preflop",
+   "pooled": [
+    -3.67,
+    0.68
+   ],
+   "by_table": {
+    "stations": [
+     -10.62,
+     1.81
+    ],
+    "mixed": [
+     -4.06,
+     2.05
+    ],
+    "nits": [
+     6.58,
+     0.91
+    ],
+    "tags": [
+     7.38,
+     1.28
+    ],
+    "lags": [
+     -3.67,
+     1.9
+    ],
+    "maniacs": [
+     -18.83,
+     2.89
+    ],
+    "fish247": [
+     -2.5,
+     1.0
+    ]
+   }
+  },
+  {
+   "part": "folded to the app | preflop",
+   "pooled": [
+    -2.56,
+    0.43
+   ],
+   "by_table": {
+    "stations": [
+     -2.31,
+     0.88
+    ],
+    "mixed": [
+     -3.45,
+     1.3
+    ],
+    "nits": [
+     -0.91,
+     0.96
+    ],
+    "tags": [
+     -2.99,
+     1.17
+    ],
+    "lags": [
+     -4.06,
+     1.29
+    ],
+    "maniacs": [
+     -4.1,
+     1.61
+    ],
+    "fish247": [
+     -0.13,
+     0.48
+    ]
+   }
+  },
+  {
+   "part": "limped before the app | flop",
+   "pooled": [
+    -0.89,
+    0.24
+   ],
+   "by_table": {
+    "stations": [
+     -3.97,
+     1.55
+    ],
+    "mixed": [
+     -0.37,
+     0.34
+    ],
+    "nits": [
+     0.06,
+     0.11
+    ],
+    "tags": [
+     0.08,
+     0.07
+    ],
+    "lags": [
+     -0.01,
+     0.1
+    ],
+    "maniacs": [
+     0.13,
+     0.14
+    ],
+    "fish247": [
+     -2.15,
+     0.51
+    ]
+   }
+  },
+  {
+   "part": "limped before the app | turn",
+   "pooled": [
+    -0.68,
+    0.2
+   ],
+   "by_table": {
+    "stations": [
+     -4.32,
+     1.36
+    ],
+    "mixed": [
+     0.19,
+     0.16
+    ],
+    "nits": [
+     0.19,
+     0.04
+    ],
+    "tags": [
+     0.12,
+     0.03
+    ],
+    "lags": [
+     0.09,
+     0.06
+    ],
+    "maniacs": [
+     -0.01,
+     0.09
+    ],
+    "fish247": [
+     -0.99,
+     0.38
+    ]
+   }
+  },
+  {
+   "part": "folded to the app | flop",
+   "pooled": [
+    -0.63,
+    0.26
+   ],
+   "by_table": {
+    "stations": [
+     -3.59,
+     1.24
+    ],
+    "mixed": [
+     -0.21,
+     0.78
+    ],
+    "nits": [
+     -0.11,
+     0.25
+    ],
+    "tags": [
+     0.49,
+     0.27
+    ],
+    "lags": [
+     -0.12,
+     0.46
+    ],
+    "maniacs": [
+     -0.39,
+     0.66
+    ],
+    "fish247": [
+     -0.48,
+     0.65
+    ]
+   }
+  },
+  {
+   "part": "limped before the app | river",
+   "pooled": [
+    -0.33,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -3.14,
+     0.72
+    ],
+    "mixed": [
+     0.18,
+     0.08
+    ],
+    "nits": [
+     0.25,
+     0.04
+    ],
+    "tags": [
+     0.1,
+     0.02
+    ],
+    "lags": [
+     0.11,
+     0.03
+    ],
+    "maniacs": [
+     -0.0,
+     0.03
+    ],
+    "fish247": [
+     0.21,
+     0.19
+    ]
+   }
+  },
+  {
+   "part": "raised before the app | flop",
+   "pooled": [
+    -0.07,
+    0.21
+   ],
+   "by_table": {
+    "stations": [
+     -1.18,
+     0.46
+    ],
+    "mixed": [
+     -0.42,
+     0.62
+    ],
+    "nits": [
+     0.54,
+     0.18
+    ],
+    "tags": [
+     -0.14,
+     0.35
+    ],
+    "lags": [
+     0.36,
+     0.59
+    ],
+    "maniacs": [
+     0.03,
+     0.95
+    ],
+    "fish247": [
+     0.3,
+     0.25
+    ]
+   }
+  },
+  {
+   "part": "raised before the app | turn",
+   "pooled": [
+    0.06,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     0.01,
+     0.39
+    ],
+    "mixed": [
+     0.46,
+     0.28
+    ],
+    "nits": [
+     0.94,
+     0.21
+    ],
+    "tags": [
+     0.59,
+     0.23
+    ],
+    "lags": [
+     -0.28,
+     0.24
+    ],
+    "maniacs": [
+     -1.23,
+     0.76
+    ],
+    "fish247": [
+     -0.06,
+     0.19
+    ]
+   }
+  },
+  {
+   "part": "folded to the app | turn",
+   "pooled": [
+    0.22,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.91,
+     0.42
+    ],
+    "mixed": [
+     -0.18,
+     0.39
+    ],
+    "nits": [
+     0.64,
+     0.13
+    ],
+    "tags": [
+     0.53,
+     0.22
+    ],
+    "lags": [
+     0.14,
+     0.31
+    ],
+    "maniacs": [
+     0.31,
+     0.27
+    ],
+    "fish247": [
+     1.03,
+     0.23
+    ]
+   }
+  },
+  {
+   "part": "folded to the app | river",
+   "pooled": [
+    0.22,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.27,
+     0.22
+    ],
+    "mixed": [
+     0.19,
+     0.28
+    ],
+    "nits": [
+     0.64,
+     0.1
+    ],
+    "tags": [
+     0.42,
+     0.14
+    ],
+    "lags": [
+     0.29,
+     0.21
+    ],
+    "maniacs": [
+     -0.4,
+     0.58
+    ],
+    "fish247": [
+     0.66,
+     0.1
+    ]
+   }
+  },
+  {
+   "part": "raised before the app | river",
+   "pooled": [
+    0.33,
+    0.07
+   ],
+   "by_table": {
+    "stations": [
+     -0.16,
+     0.08
+    ],
+    "mixed": [
+     0.59,
+     0.18
+    ],
+    "nits": [
+     0.95,
+     0.11
+    ],
+    "tags": [
+     0.52,
+     0.13
+    ],
+    "lags": [
+     0.45,
+     0.14
+    ],
+    "maniacs": [
+     -0.07,
+     0.39
+    ],
+    "fish247": [
+     0.03,
+     0.06
+    ]
+   }
+  }
+ ],
+ "by_phase": [
+  {
+   "part": "before the flop",
+   "pooled": [
+    -12.87,
+    0.95
+   ],
+   "by_table": {
+    "stations": [
+     -40.08,
+     3.4
+    ],
+    "mixed": [
+     -11.27,
+     2.59
+    ],
+    "nits": [
+     5.15,
+     1.36
+    ],
+    "tags": [
+     4.02,
+     1.76
+    ],
+    "lags": [
+     -9.08,
+     2.32
+    ],
+    "maniacs": [
+     -23.91,
+     3.48
+    ],
+    "fish247": [
+     -14.9,
+     1.79
+    ]
+   }
+  },
+  {
+   "part": "after the flop: weak-hand bets into four or more players",
+   "pooled": [
+    -2.87,
+    0.27
+   ],
+   "by_table": {
+    "stations": [
+     -18.63,
+     1.77
+    ],
+    "mixed": [
+     0.09,
+     0.13
+    ],
+    "nits": [
+     0.23,
+     0.22
+    ],
+    "tags": [
+     0.23,
+     0.17
+    ],
+    "lags": [
+     -0.01,
+     0.08
+    ],
+    "maniacs": [
+     -0.01,
+     0.04
+    ],
+    "fish247": [
+     -1.98,
+     0.64
+    ]
+   }
+  },
+  {
+   "part": "after the flop: everything else",
+   "pooled": [
+    1.1,
+    0.48
+   ],
+   "by_table": {
+    "stations": [
+     1.1,
+     2.15
+    ],
+    "mixed": [
+     0.35,
+     1.25
+    ],
+    "nits": [
+     3.87,
+     0.55
+    ],
+    "tags": [
+     2.47,
+     0.65
+    ],
+    "lags": [
+     1.03,
+     0.93
+    ],
+    "maniacs": [
+     -1.64,
+     1.6
+    ],
+    "fish247": [
+     0.52,
+     0.95
+    ]
+   }
+  }
+ ],
+ "by_action": [
+  {
+   "part": "preflop: R+ folds where B0 plays on",
+   "pooled": [
+    -5.68,
+    0.35
+   ],
+   "by_table": {
+    "stations": [
+     -15.04,
+     1.22
+    ],
+    "mixed": [
+     -4.65,
+     0.94
+    ],
+    "nits": [
+     -2.19,
+     0.2
+    ],
+    "tags": [
+     -0.88,
+     0.38
+    ],
+    "lags": [
+     -1.67,
+     0.64
+    ],
+    "maniacs": [
+     -7.56,
+     1.61
+    ],
+    "fish247": [
+     -7.75,
+     0.75
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller",
+   "pooled": [
+    -3.4,
+    0.41
+   ],
+   "by_table": {
+    "stations": [
+     -6.93,
+     1.52
+    ],
+    "mixed": [
+     -2.16,
+     1.1
+    ],
+    "nits": [
+     -0.23,
+     0.6
+    ],
+    "tags": [
+     -0.49,
+     0.68
+    ],
+    "lags": [
+     -4.69,
+     1.13
+    ],
+    "maniacs": [
+     -7.36,
+     1.44
+    ],
+    "fish247": [
+     -1.92,
+     0.82
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises",
+   "pooled": [
+    -2.13,
+    0.44
+   ],
+   "by_table": {
+    "stations": [
+     -5.31,
+     1.53
+    ],
+    "mixed": [
+     -2.51,
+     1.3
+    ],
+    "nits": [
+     0.7,
+     0.75
+    ],
+    "tags": [
+     -0.49,
+     0.96
+    ],
+    "lags": [
+     -1.75,
+     1.17
+    ],
+    "maniacs": [
+     1.25,
+     1.37
+    ],
+    "fish247": [
+     -6.83,
+     0.88
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls",
+   "pooled": [
+    -1.83,
+    0.34
+   ],
+   "by_table": {
+    "stations": [
+     -6.38,
+     1.41
+    ],
+    "mixed": [
+     -2.04,
+     0.98
+    ],
+    "nits": [
+     0.11,
+     0.44
+    ],
+    "tags": [
+     1.29,
+     0.61
+    ],
+    "lags": [
+     -1.66,
+     0.74
+    ],
+    "maniacs": [
+     -3.29,
+     1.12
+    ],
+    "fish247": [
+     -0.85,
+     0.6
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger",
+   "pooled": [
+    -1.63,
+    0.25
+   ],
+   "by_table": {
+    "stations": [
+     -1.53,
+     0.71
+    ],
+    "mixed": [
+     -1.7,
+     0.61
+    ],
+    "nits": [
+     -1.64,
+     0.51
+    ],
+    "tags": [
+     -2.39,
+     0.68
+    ],
+    "lags": [
+     -1.69,
+     0.65
+    ],
+    "maniacs": [
+     -3.79,
+     0.78
+    ],
+    "fish247": [
+     1.3,
+     0.59
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets",
+   "pooled": [
+    -0.93,
+    0.1
+   ],
+   "by_table": {
+    "stations": [
+     -0.21,
+     0.18
+    ],
+    "mixed": [
+     -1.24,
+     0.32
+    ],
+    "nits": [
+     -1.47,
+     0.22
+    ],
+    "tags": [
+     -1.34,
+     0.24
+    ],
+    "lags": [
+     -1.18,
+     0.29
+    ],
+    "maniacs": [
+     -0.75,
+     0.36
+    ],
+    "fish247": [
+     -0.29,
+     0.19
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on",
+   "pooled": [
+    -0.82,
+    0.19
+   ],
+   "by_table": {
+    "stations": [
+     -0.0,
+     0.08
+    ],
+    "mixed": [
+     -1.68,
+     0.59
+    ],
+    "nits": [
+     0.11,
+     0.13
+    ],
+    "tags": [
+     -0.19,
+     0.11
+    ],
+    "lags": [
+     -0.39,
+     0.44
+    ],
+    "maniacs": [
+     -3.6,
+     1.13
+    ],
+    "fish247": [
+     -0.02,
+     0.02
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed)",
+   "pooled": [
+    -0.79,
+    0.22
+   ],
+   "by_table": {
+    "stations": [
+     -2.2,
+     0.96
+    ],
+    "mixed": [
+     -0.67,
+     0.68
+    ],
+    "nits": [
+     -0.21,
+     0.22
+    ],
+    "tags": [
+     0.07,
+     0.27
+    ],
+    "lags": [
+     -0.43,
+     0.35
+    ],
+    "maniacs": [
+     0.41,
+     0.68
+    ],
+    "fish247": [
+     -2.53,
+     0.52
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small)",
+   "pooled": [
+    -0.37,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -1.26,
+     0.62
+    ],
+    "mixed": [
+     -0.53,
+     0.2
+    ],
+    "nits": [
+     -0.01,
+     0.02
+    ],
+    "tags": [
+     -0.18,
+     0.13
+    ],
+    "lags": [
+     -0.44,
+     0.21
+    ],
+    "maniacs": [
+     0.26,
+     0.17
+    ],
+    "fish247": [
+     -0.41,
+     0.28
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand",
+   "pooled": [
+    -0.01,
+    0.03
+   ],
+   "by_table": {
+    "stations": [
+     0.09,
+     0.1
+    ],
+    "mixed": [
+     -0.19,
+     0.1
+    ],
+    "nits": [
+     -0.05,
+     0.02
+    ],
+    "tags": [
+     0.02,
+     0.06
+    ],
+    "lags": [
+     0.01,
+     0.09
+    ],
+    "maniacs": [
+     0.11,
+     0.1
+    ],
+    "fish247": [
+     -0.07,
+     0.06
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds",
+   "pooled": [
+    0.14,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.59,
+     0.2
+    ],
+    "mixed": [
+     0.79,
+     0.32
+    ],
+    "nits": [
+     -0.21,
+     0.1
+    ],
+    "tags": [
+     -0.27,
+     0.2
+    ],
+    "lags": [
+     0.69,
+     0.25
+    ],
+    "maniacs": [
+     1.03,
+     0.56
+    ],
+    "fish247": [
+     -0.44,
+     0.21
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger",
+   "pooled": [
+    0.21,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     2.78,
+     0.88
+    ],
+    "mixed": [
+     0.13,
+     0.21
+    ],
+    "nits": [
+     -0.13,
+     0.07
+    ],
+    "tags": [
+     -0.11,
+     0.11
+    ],
+    "lags": [
+     -0.38,
+     0.2
+    ],
+    "maniacs": [
+     -0.2,
+     0.15
+    ],
+    "fish247": [
+     -0.59,
+     0.17
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls",
+   "pooled": [
+    0.38,
+    0.21
+   ],
+   "by_table": {
+    "stations": [
+     2.61,
+     1.38
+    ],
+    "mixed": [
+     0.29,
+     0.19
+    ],
+    "nits": [
+     0.1,
+     0.05
+    ],
+    "tags": [
+     0.02,
+     0.09
+    ],
+    "lags": [
+     0.12,
+     0.2
+    ],
+    "maniacs": [
+     -0.23,
+     0.31
+    ],
+    "fish247": [
+     -0.27,
+     0.24
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls",
+   "pooled": [
+    0.43,
+    0.32
+   ],
+   "by_table": {
+    "stations": [
+     -18.74,
+     1.85
+    ],
+    "mixed": [
+     3.54,
+     0.56
+    ],
+    "nits": [
+     5.98,
+     0.44
+    ],
+    "tags": [
+     4.69,
+     0.41
+    ],
+    "lags": [
+     3.01,
+     0.37
+    ],
+    "maniacs": [
+     1.33,
+     0.38
+    ],
+    "fish247": [
+     3.17,
+     0.79
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds",
+   "pooled": [
+    1.81,
+    0.41
+   ],
+   "by_table": {
+    "stations": [
+     -4.9,
+     1.48
+    ],
+    "mixed": [
+     1.79,
+     1.06
+    ],
+    "nits": [
+     8.41,
+     0.47
+    ],
+    "tags": [
+     6.99,
+     0.69
+    ],
+    "lags": [
+     2.38,
+     0.99
+    ],
+    "maniacs": [
+     -3.16,
+     1.65
+    ],
+    "fish247": [
+     1.14,
+     0.65
+    ]
+   }
+  }
+ ],
+ "by_action_and_pot": [
+  {
+   "part": "preflop: R+ folds where B0 plays on || limped before the app",
+   "pooled": [
+    -3.03,
+    0.18
+   ],
+   "by_table": {
+    "stations": [
+     -12.06,
+     1.0
+    ],
+    "mixed": [
+     -1.78,
+     0.34
+    ],
+    "nits": [
+     -0.37,
+     0.06
+    ],
+    "tags": [
+     -0.3,
+     0.07
+    ],
+    "lags": [
+     -0.2,
+     0.12
+    ],
+    "maniacs": [
+     -0.57,
+     0.29
+    ],
+    "fish247": [
+     -5.94,
+     0.54
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls || limped before the app",
+   "pooled": [
+    -2.03,
+    0.25
+   ],
+   "by_table": {
+    "stations": [
+     -15.48,
+     1.65
+    ],
+    "mixed": [
+     0.04,
+     0.14
+    ],
+    "nits": [
+     0.68,
+     0.08
+    ],
+    "tags": [
+     0.39,
+     0.05
+    ],
+    "lags": [
+     0.3,
+     0.07
+    ],
+    "maniacs": [
+     0.09,
+     0.04
+    ],
+    "fish247": [
+     -0.21,
+     0.64
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises || limped before the app",
+   "pooled": [
+    -1.88,
+    0.26
+   ],
+   "by_table": {
+    "stations": [
+     -4.28,
+     1.42
+    ],
+    "mixed": [
+     -1.39,
+     0.58
+    ],
+    "nits": [
+     -0.28,
+     0.11
+    ],
+    "tags": [
+     -0.16,
+     0.14
+    ],
+    "lags": [
+     -0.77,
+     0.26
+    ],
+    "maniacs": [
+     -0.17,
+     0.5
+    ],
+    "fish247": [
+     -6.12,
+     0.81
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller || raised before the app",
+   "pooled": [
+    -1.75,
+    0.33
+   ],
+   "by_table": {
+    "stations": [
+     -1.86,
+     0.79
+    ],
+    "mixed": [
+     -0.89,
+     0.98
+    ],
+    "nits": [
+     0.61,
+     0.51
+    ],
+    "tags": [
+     0.42,
+     0.65
+    ],
+    "lags": [
+     -2.83,
+     1.01
+    ],
+    "maniacs": [
+     -6.94,
+     1.36
+    ],
+    "fish247": [
+     -0.75,
+     0.43
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ folds where B0 plays on || raised before the app",
+   "pooled": [
+    -1.52,
+    0.25
+   ],
+   "by_table": {
+    "stations": [
+     -2.09,
+     0.65
+    ],
+    "mixed": [
+     -1.78,
+     0.69
+    ],
+    "nits": [
+     -0.57,
+     0.14
+    ],
+    "tags": [
+     0.14,
+     0.29
+    ],
+    "lags": [
+     -0.9,
+     0.52
+    ],
+    "maniacs": [
+     -4.25,
+     1.23
+    ],
+    "fish247": [
+     -1.18,
+     0.47
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ folds where B0 plays on || folded to the app",
+   "pooled": [
+    -1.13,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     -0.88,
+     0.29
+    ],
+    "mixed": [
+     -1.09,
+     0.56
+    ],
+    "nits": [
+     -1.25,
+     0.13
+    ],
+    "tags": [
+     -0.73,
+     0.24
+    ],
+    "lags": [
+     -0.57,
+     0.37
+    ],
+    "maniacs": [
+     -2.74,
+     0.91
+    ],
+    "fish247": [
+     -0.63,
+     0.23
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller || limped before the app",
+   "pooled": [
+    -1.07,
+    0.23
+   ],
+   "by_table": {
+    "stations": [
+     -4.7,
+     1.3
+    ],
+    "mixed": [
+     -0.97,
+     0.47
+    ],
+    "nits": [
+     -0.05,
+     0.05
+    ],
+    "tags": [
+     -0.16,
+     0.08
+    ],
+    "lags": [
+     -0.47,
+     0.18
+    ],
+    "maniacs": [
+     0.01,
+     0.39
+    ],
+    "fish247": [
+     -1.17,
+     0.7
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises || folded to the app",
+   "pooled": [
+    -1.05,
+    0.23
+   ],
+   "by_table": {
+    "stations": [
+     0.39,
+     0.21
+    ],
+    "mixed": [
+     -1.61,
+     0.7
+    ],
+    "nits": [
+     -0.96,
+     0.58
+    ],
+    "tags": [
+     -1.74,
+     0.73
+    ],
+    "lags": [
+     -1.86,
+     0.73
+    ],
+    "maniacs": [
+     -1.39,
+     0.74
+    ],
+    "fish247": [
+     -0.21,
+     0.1
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger || folded to the app",
+   "pooled": [
+    -0.92,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     0.14,
+     0.2
+    ],
+    "mixed": [
+     -0.65,
+     0.38
+    ],
+    "nits": [
+     -1.44,
+     0.49
+    ],
+    "tags": [
+     -2.05,
+     0.6
+    ],
+    "lags": [
+     -1.38,
+     0.56
+    ],
+    "maniacs": [
+     -0.74,
+     0.47
+    ],
+    "fish247": [
+     -0.32,
+     0.25
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls || folded to the app",
+   "pooled": [
+    -0.82,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     -0.84,
+     0.51
+    ],
+    "mixed": [
+     -1.23,
+     0.46
+    ],
+    "nits": [
+     -1.26,
+     0.34
+    ],
+    "tags": [
+     -0.68,
+     0.35
+    ],
+    "lags": [
+     -1.03,
+     0.34
+    ],
+    "maniacs": [
+     -0.4,
+     0.41
+    ],
+    "fish247": [
+     -0.27,
+     0.16
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls || limped before the app",
+   "pooled": [
+    -0.73,
+    0.18
+   ],
+   "by_table": {
+    "stations": [
+     -5.03,
+     1.11
+    ],
+    "mixed": [
+     0.15,
+     0.22
+    ],
+    "nits": [
+     0.07,
+     0.01
+    ],
+    "tags": [
+     0.12,
+     0.04
+    ],
+    "lags": [
+     0.09,
+     0.06
+    ],
+    "maniacs": [
+     0.12,
+     0.14
+    ],
+    "fish247": [
+     -0.65,
+     0.48
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger || raised before the app",
+   "pooled": [
+    -0.72,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     -0.73,
+     0.34
+    ],
+    "mixed": [
+     -0.95,
+     0.46
+    ],
+    "nits": [
+     -0.21,
+     0.14
+    ],
+    "tags": [
+     -0.36,
+     0.22
+    ],
+    "lags": [
+     -0.25,
+     0.33
+    ],
+    "maniacs": [
+     -2.86,
+     0.62
+    ],
+    "fish247": [
+     0.29,
+     0.34
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller || folded to the app",
+   "pooled": [
+    -0.58,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.36,
+     0.25
+    ],
+    "mixed": [
+     -0.3,
+     0.2
+    ],
+    "nits": [
+     -0.79,
+     0.33
+    ],
+    "tags": [
+     -0.75,
+     0.3
+    ],
+    "lags": [
+     -1.39,
+     0.49
+    ],
+    "maniacs": [
+     -0.44,
+     0.27
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets || folded to the app",
+   "pooled": [
+    -0.49,
+    0.08
+   ],
+   "by_table": {
+    "stations": [
+     -0.24,
+     0.15
+    ],
+    "mixed": [
+     -0.66,
+     0.23
+    ],
+    "nits": [
+     -0.85,
+     0.19
+    ],
+    "tags": [
+     -0.43,
+     0.16
+    ],
+    "lags": [
+     -0.89,
+     0.21
+    ],
+    "maniacs": [
+     -0.29,
+     0.26
+    ],
+    "fish247": [
+     -0.06,
+     0.17
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on || raised before the app",
+   "pooled": [
+    -0.43,
+    0.15
+   ],
+   "by_table": {
+    "mixed": [
+     -0.71,
+     0.35
+    ],
+    "nits": [
+     0.14,
+     0.13
+    ],
+    "tags": [
+     -0.06,
+     0.08
+    ],
+    "lags": [
+     0.06,
+     0.33
+    ],
+    "maniacs": [
+     -2.45,
+     0.91
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed) || folded to the app",
+   "pooled": [
+    -0.42,
+    0.16
+   ],
+   "by_table": {
+    "stations": [
+     -1.89,
+     0.69
+    ],
+    "mixed": [
+     -0.42,
+     0.57
+    ],
+    "nits": [
+     -0.01,
+     0.2
+    ],
+    "tags": [
+     0.16,
+     0.14
+    ],
+    "lags": [
+     -0.06,
+     0.2
+    ],
+    "maniacs": [
+     0.16,
+     0.33
+    ],
+    "fish247": [
+     -0.85,
+     0.44
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small) || folded to the app",
+   "pooled": [
+    -0.36,
+    0.08
+   ],
+   "by_table": {
+    "stations": [
+     -1.83,
+     0.48
+    ],
+    "mixed": [
+     -0.23,
+     0.13
+    ],
+    "nits": [
+     -0.0,
+     0.01
+    ],
+    "tags": [
+     -0.13,
+     0.11
+    ],
+    "lags": [
+     -0.29,
+     0.17
+    ],
+    "maniacs": [
+     0.13,
+     0.09
+    ],
+    "fish247": [
+     -0.18,
+     0.22
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets || raised before the app",
+   "pooled": [
+    -0.33,
+    0.06
+   ],
+   "by_table": {
+    "stations": [
+     0.02,
+     0.06
+    ],
+    "mixed": [
+     -0.37,
+     0.21
+    ],
+    "nits": [
+     -0.57,
+     0.11
+    ],
+    "tags": [
+     -0.8,
+     0.16
+    ],
+    "lags": [
+     -0.2,
+     0.19
+    ],
+    "maniacs": [
+     -0.4,
+     0.24
+    ],
+    "fish247": [
+     0.01,
+     0.04
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on || folded to the app",
+   "pooled": [
+    -0.32,
+    0.12
+   ],
+   "by_table": {
+    "stations": [
+     -0.09,
+     0.06
+    ],
+    "mixed": [
+     -0.65,
+     0.4
+    ],
+    "nits": [
+     -0.03,
+     0.03
+    ],
+    "tags": [
+     -0.15,
+     0.08
+    ],
+    "lags": [
+     -0.37,
+     0.29
+    ],
+    "maniacs": [
+     -0.93,
+     0.66
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls || raised before the app",
+   "pooled": [
+    -0.28,
+    0.25
+   ],
+   "by_table": {
+    "stations": [
+     -0.51,
+     0.71
+    ],
+    "mixed": [
+     -0.96,
+     0.84
+    ],
+    "nits": [
+     1.29,
+     0.29
+    ],
+    "tags": [
+     1.84,
+     0.49
+    ],
+    "lags": [
+     -0.71,
+     0.65
+    ],
+    "maniacs": [
+     -3.01,
+     1.03
+    ],
+    "fish247": [
+     0.07,
+     0.32
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed) || limped before the app",
+   "pooled": [
+    -0.21,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.08,
+     0.67
+    ],
+    "mixed": [
+     0.14,
+     0.17
+    ],
+    "nits": [
+     -0.1,
+     0.07
+    ],
+    "tags": [
+     -0.01,
+     0.02
+    ],
+    "lags": [
+     -0.08,
+     0.05
+    ],
+    "maniacs": [
+     0.14,
+     0.1
+    ],
+    "fish247": [
+     -1.48,
+     0.25
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds || raised before the app",
+   "pooled": [
+    -0.2,
+    0.33
+   ],
+   "by_table": {
+    "stations": [
+     -4.01,
+     1.12
+    ],
+    "mixed": [
+     0.04,
+     0.8
+    ],
+    "nits": [
+     3.52,
+     0.36
+    ],
+    "tags": [
+     3.92,
+     0.57
+    ],
+    "lags": [
+     0.13,
+     0.85
+    ],
+    "maniacs": [
+     -4.58,
+     1.39
+    ],
+    "fish247": [
+     -0.43,
+     0.59
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed) || raised before the app",
+   "pooled": [
+    -0.17,
+    0.12
+   ],
+   "by_table": {
+    "stations": [
+     -0.23,
+     0.22
+    ],
+    "mixed": [
+     -0.38,
+     0.33
+    ],
+    "nits": [
+     -0.1,
+     0.08
+    ],
+    "tags": [
+     -0.08,
+     0.23
+    ],
+    "lags": [
+     -0.29,
+     0.28
+    ],
+    "maniacs": [
+     0.11,
+     0.58
+    ],
+    "fish247": [
+     -0.2,
+     0.14
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger || raised before the app",
+   "pooled": [
+    -0.11,
+    0.04
+   ],
+   "by_table": {
+    "stations": [
+     -0.09,
+     0.06
+    ],
+    "mixed": [
+     0.08,
+     0.12
+    ],
+    "nits": [
+     -0.03,
+     0.06
+    ],
+    "tags": [
+     -0.15,
+     0.08
+    ],
+    "lags": [
+     -0.25,
+     0.15
+    ],
+    "maniacs": [
+     -0.23,
+     0.12
+    ],
+    "fish247": [
+     -0.08,
+     0.05
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets || limped before the app",
+   "pooled": [
+    -0.11,
+    0.02
+   ],
+   "by_table": {
+    "stations": [
+     0.0,
+     0.09
+    ],
+    "mixed": [
+     -0.21,
+     0.07
+    ],
+    "nits": [
+     -0.05,
+     0.02
+    ],
+    "tags": [
+     -0.12,
+     0.06
+    ],
+    "lags": [
+     -0.09,
+     0.05
+    ],
+    "maniacs": [
+     -0.05,
+     0.04
+    ],
+    "fish247": [
+     -0.24,
+     0.07
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on || limped before the app",
+   "pooled": [
+    -0.08,
+    0.04
+   ],
+   "by_table": {
+    "stations": [
+     0.09,
+     0.06
+    ],
+    "mixed": [
+     -0.32,
+     0.25
+    ],
+    "nits": [
+     0.0,
+     0.01
+    ],
+    "tags": [
+     0.01,
+     0.02
+    ],
+    "lags": [
+     -0.09,
+     0.04
+    ],
+    "maniacs": [
+     -0.22,
+     0.1
+    ],
+    "fish247": [
+     -0.02,
+     0.02
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small) || raised before the app",
+   "pooled": [
+    -0.06,
+    0.04
+   ],
+   "by_table": {
+    "stations": [
+     -0.09,
+     0.05
+    ],
+    "mixed": [
+     -0.26,
+     0.15
+    ],
+    "nits": [
+     0.0,
+     0.01
+    ],
+    "tags": [
+     -0.04,
+     0.07
+    ],
+    "lags": [
+     -0.16,
+     0.12
+    ],
+    "maniacs": [
+     0.1,
+     0.14
+    ],
+    "fish247": [
+     0.0,
+     0.08
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds || limped before the app",
+   "pooled": [
+    -0.03,
+    0.04
+   ],
+   "by_table": {
+    "stations": [
+     -0.54,
+     0.18
+    ],
+    "mixed": [
+     0.33,
+     0.12
+    ],
+    "nits": [
+     0.0,
+     0.03
+    ],
+    "tags": [
+     0.0,
+     0.01
+    ],
+    "lags": [
+     0.14,
+     0.07
+    ],
+    "maniacs": [
+     0.12,
+     0.05
+    ],
+    "fish247": [
+     -0.24,
+     0.1
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand || folded to the app",
+   "pooled": [
+    -0.01,
+    0.02
+   ],
+   "by_table": {
+    "stations": [
+     0.09,
+     0.09
+    ],
+    "mixed": [
+     -0.15,
+     0.09
+    ],
+    "nits": [
+     -0.03,
+     0.02
+    ],
+    "tags": [
+     0.05,
+     0.06
+    ],
+    "lags": [
+     0.06,
+     0.06
+    ],
+    "maniacs": [
+     0.01,
+     0.0
+    ],
+    "fish247": [
+     -0.11,
+     0.05
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand || limped before the app",
+   "pooled": [
+    -0.0,
+    0.0
+   ],
+   "by_table": {
+    "stations": [
+     -0.0,
+     0.02
+    ],
+    "mixed": [
+     -0.02,
+     0.02
+    ],
+    "nits": [
+     0.0,
+     0.0
+    ],
+    "tags": [
+     -0.0,
+     0.0
+    ],
+    "lags": [
+     -0.0,
+     0.0
+    ],
+    "maniacs": [
+     -0.0,
+     0.0
+    ],
+    "fish247": [
+     0.01,
+     0.01
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand || raised before the app",
+   "pooled": [
+    0.0,
+    0.02
+   ],
+   "by_table": {
+    "stations": [
+     0.0,
+     0.01
+    ],
+    "mixed": [
+     -0.01,
+     0.02
+    ],
+    "nits": [
+     -0.02,
+     0.01
+    ],
+    "tags": [
+     -0.02,
+     0.02
+    ],
+    "lags": [
+     -0.05,
+     0.07
+    ],
+    "maniacs": [
+     0.11,
+     0.1
+    ],
+    "fish247": [
+     0.02,
+     0.03
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger || limped before the app",
+   "pooled": [
+    0.01,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.94,
+     0.6
+    ],
+    "mixed": [
+     -0.11,
+     0.13
+    ],
+    "nits": [
+     0.0,
+     0.02
+    ],
+    "tags": [
+     0.01,
+     0.06
+    ],
+    "lags": [
+     -0.06,
+     0.05
+    ],
+    "maniacs": [
+     -0.19,
+     0.12
+    ],
+    "fish247": [
+     1.33,
+     0.43
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds || folded to the app",
+   "pooled": [
+    0.02,
+    0.06
+   ],
+   "by_table": {
+    "stations": [
+     -0.02,
+     0.08
+    ],
+    "mixed": [
+     -0.08,
+     0.18
+    ],
+    "nits": [
+     -0.18,
+     0.09
+    ],
+    "tags": [
+     -0.1,
+     0.15
+    ],
+    "lags": [
+     0.34,
+     0.12
+    ],
+    "maniacs": [
+     0.17,
+     0.29
+    ],
+    "fish247": [
+     0.02,
+     0.08
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger || folded to the app",
+   "pooled": [
+    0.04,
+    0.07
+   ],
+   "by_table": {
+    "stations": [
+     0.62,
+     0.43
+    ],
+    "mixed": [
+     0.07,
+     0.16
+    ],
+    "nits": [
+     -0.07,
+     0.04
+    ],
+    "tags": [
+     0.04,
+     0.06
+    ],
+    "lags": [
+     -0.13,
+     0.13
+    ],
+    "maniacs": [
+     -0.01,
+     0.08
+    ],
+    "fish247": [
+     -0.21,
+     0.13
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls || raised before the app",
+   "pooled": [
+    0.06,
+    0.08
+   ],
+   "by_table": {
+    "stations": [
+     0.02,
+     0.43
+    ],
+    "mixed": [
+     0.01,
+     0.14
+    ],
+    "nits": [
+     0.09,
+     0.04
+    ],
+    "tags": [
+     0.03,
+     0.03
+    ],
+    "lags": [
+     0.02,
+     0.08
+    ],
+    "maniacs": [
+     0.16,
+     0.24
+    ],
+    "fish247": [
+     0.08,
+     0.07
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small) || limped before the app",
+   "pooled": [
+    0.06,
+    0.06
+   ],
+   "by_table": {
+    "stations": [
+     0.67,
+     0.39
+    ],
+    "mixed": [
+     -0.04,
+     0.05
+    ],
+    "nits": [
+     -0.01,
+     0.01
+    ],
+    "tags": [
+     0.0,
+     0.01
+    ],
+    "lags": [
+     0.0,
+     0.01
+    ],
+    "maniacs": [
+     0.03,
+     0.02
+    ],
+    "fish247": [
+     -0.23,
+     0.16
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds || limped before the app",
+   "pooled": [
+    0.08,
+    0.12
+   ],
+   "by_table": {
+    "stations": [
+     -0.13,
+     0.76
+    ],
+    "mixed": [
+     0.33,
+     0.25
+    ],
+    "nits": [
+     0.1,
+     0.05
+    ],
+    "tags": [
+     0.12,
+     0.06
+    ],
+    "lags": [
+     0.07,
+     0.09
+    ],
+    "maniacs": [
+     -0.19,
+     0.2
+    ],
+    "fish247": [
+     0.27,
+     0.18
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls || folded to the app",
+   "pooled": [
+    0.1,
+    0.1
+   ],
+   "by_table": {
+    "stations": [
+     0.92,
+     0.6
+    ],
+    "mixed": [
+     0.17,
+     0.09
+    ],
+    "nits": [
+     0.0,
+     0.02
+    ],
+    "tags": [
+     -0.03,
+     0.08
+    ],
+    "lags": [
+     0.09,
+     0.18
+    ],
+    "maniacs": [
+     -0.36,
+     0.2
+    ],
+    "fish247": [
+     -0.12,
+     0.11
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds || raised before the app",
+   "pooled": [
+    0.15,
+    0.09
+   ],
+   "by_table": {
+    "stations": [
+     -0.03,
+     0.04
+    ],
+    "mixed": [
+     0.54,
+     0.23
+    ],
+    "nits": [
+     -0.04,
+     0.04
+    ],
+    "tags": [
+     -0.17,
+     0.12
+    ],
+    "lags": [
+     0.21,
+     0.21
+    ],
+    "maniacs": [
+     0.74,
+     0.48
+    ],
+    "fish247": [
+     -0.22,
+     0.16
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls || limped before the app",
+   "pooled": [
+    0.22,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     1.67,
+     1.16
+    ],
+    "mixed": [
+     0.11,
+     0.08
+    ],
+    "nits": [
+     0.0,
+     0.02
+    ],
+    "tags": [
+     0.01,
+     0.01
+    ],
+    "lags": [
+     0.01,
+     0.01
+    ],
+    "maniacs": [
+     -0.02,
+     0.02
+    ],
+    "fish247": [
+     -0.23,
+     0.2
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger || limped before the app",
+   "pooled": [
+    0.27,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     2.25,
+     0.78
+    ],
+    "mixed": [
+     -0.03,
+     0.08
+    ],
+    "nits": [
+     -0.02,
+     0.03
+    ],
+    "tags": [
+     -0.0,
+     0.01
+    ],
+    "lags": [
+     -0.0,
+     0.02
+    ],
+    "maniacs": [
+     0.03,
+     0.03
+    ],
+    "fish247": [
+     -0.31,
+     0.09
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises || raised before the app",
+   "pooled": [
+    0.8,
+    0.27
+   ],
+   "by_table": {
+    "stations": [
+     -1.42,
+     0.51
+    ],
+    "mixed": [
+     0.49,
+     0.93
+    ],
+    "nits": [
+     1.95,
+     0.47
+    ],
+    "tags": [
+     1.41,
+     0.58
+    ],
+    "lags": [
+     0.88,
+     0.88
+    ],
+    "maniacs": [
+     2.81,
+     1.06
+    ],
+    "fish247": [
+     -0.5,
+     0.34
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls || raised before the app",
+   "pooled": [
+    1.2,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.94,
+     0.36
+    ],
+    "mixed": [
+     1.74,
+     0.35
+    ],
+    "nits": [
+     2.95,
+     0.33
+    ],
+    "tags": [
+     2.26,
+     0.31
+    ],
+    "lags": [
+     1.16,
+     0.25
+    ],
+    "maniacs": [
+     0.59,
+     0.27
+    ],
+    "fish247": [
+     0.66,
+     0.2
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls || folded to the app",
+   "pooled": [
+    1.25,
+    0.15
+   ],
+   "by_table": {
+    "stations": [
+     -2.32,
+     0.71
+    ],
+    "mixed": [
+     1.76,
+     0.42
+    ],
+    "nits": [
+     2.35,
+     0.24
+    ],
+    "tags": [
+     2.03,
+     0.26
+    ],
+    "lags": [
+     1.56,
+     0.27
+    ],
+    "maniacs": [
+     0.65,
+     0.26
+    ],
+    "fish247": [
+     2.73,
+     0.4
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds || folded to the app",
+   "pooled": [
+    1.93,
+    0.2
+   ],
+   "by_table": {
+    "stations": [
+     -0.76,
+     0.54
+    ],
+    "mixed": [
+     1.42,
+     0.67
+    ],
+    "nits": [
+     4.79,
+     0.31
+    ],
+    "tags": [
+     2.95,
+     0.38
+    ],
+    "lags": [
+     2.18,
+     0.51
+    ],
+    "maniacs": [
+     1.61,
+     0.83
+    ],
+    "fish247": [
+     1.3,
+     0.26
+    ]
+   }
+  }
+ ],
+ "by_action_and_players": [
+  {
+   "part": "preflop: R+ folds where B0 plays on || 4 or more players in",
+   "pooled": [
+    -4.0,
+    0.3
+   ],
+   "by_table": {
+    "stations": [
+     -13.33,
+     1.19
+    ],
+    "mixed": [
+     -2.61,
+     0.74
+    ],
+    "nits": [
+     -1.13,
+     0.12
+    ],
+    "tags": [
+     -0.13,
+     0.26
+    ],
+    "lags": [
+     -0.9,
+     0.46
+    ],
+    "maniacs": [
+     -3.39,
+     1.24
+    ],
+    "fish247": [
+     -6.54,
+     0.71
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls || 4 or more players in",
+   "pooled": [
+    -2.87,
+    0.27
+   ],
+   "by_table": {
+    "stations": [
+     -18.63,
+     1.77
+    ],
+    "mixed": [
+     0.09,
+     0.13
+    ],
+    "nits": [
+     0.23,
+     0.22
+    ],
+    "tags": [
+     0.23,
+     0.17
+    ],
+    "lags": [
+     -0.01,
+     0.08
+    ],
+    "maniacs": [
+     -0.01,
+     0.04
+    ],
+    "fish247": [
+     -1.98,
+     0.64
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller || 4 or more players in",
+   "pooled": [
+    -2.23,
+    0.35
+   ],
+   "by_table": {
+    "stations": [
+     -4.69,
+     1.41
+    ],
+    "mixed": [
+     -1.75,
+     0.91
+    ],
+    "nits": [
+     0.49,
+     0.34
+    ],
+    "tags": [
+     -0.69,
+     0.52
+    ],
+    "lags": [
+     -2.04,
+     0.81
+    ],
+    "maniacs": [
+     -5.85,
+     1.29
+    ],
+    "fish247": [
+     -1.06,
+     0.73
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ folds where B0 plays on || 3 players in",
+   "pooled": [
+    -1.39,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     -1.79,
+     0.3
+    ],
+    "mixed": [
+     -1.73,
+     0.46
+    ],
+    "nits": [
+     -0.66,
+     0.11
+    ],
+    "tags": [
+     -0.33,
+     0.19
+    ],
+    "lags": [
+     -0.48,
+     0.39
+    ],
+    "maniacs": [
+     -3.51,
+     0.94
+    ],
+    "fish247": [
+     -1.23,
+     0.25
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises || 4 or more players in",
+   "pooled": [
+    -1.36,
+    0.34
+   ],
+   "by_table": {
+    "stations": [
+     -4.54,
+     1.47
+    ],
+    "mixed": [
+     -1.8,
+     0.88
+    ],
+    "nits": [
+     0.95,
+     0.39
+    ],
+    "tags": [
+     0.04,
+     0.45
+    ],
+    "lags": [
+     -0.42,
+     0.78
+    ],
+    "maniacs": [
+     1.79,
+     1.05
+    ],
+    "fish247": [
+     -5.55,
+     0.84
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls || 4 or more players in",
+   "pooled": [
+    -1.29,
+    0.29
+   ],
+   "by_table": {
+    "stations": [
+     -6.52,
+     1.35
+    ],
+    "mixed": [
+     -0.26,
+     0.74
+    ],
+    "nits": [
+     0.51,
+     0.23
+    ],
+    "tags": [
+     0.87,
+     0.34
+    ],
+    "lags": [
+     -0.46,
+     0.55
+    ],
+    "maniacs": [
+     -2.35,
+     0.94
+    ],
+    "fish247": [
+     -0.84,
+     0.52
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets || 2 players in",
+   "pooled": [
+    -0.91,
+    0.1
+   ],
+   "by_table": {
+    "stations": [
+     -0.12,
+     0.16
+    ],
+    "mixed": [
+     -1.3,
+     0.31
+    ],
+    "nits": [
+     -1.46,
+     0.22
+    ],
+    "tags": [
+     -1.36,
+     0.24
+    ],
+    "lags": [
+     -1.15,
+     0.29
+    ],
+    "maniacs": [
+     -0.76,
+     0.35
+    ],
+    "fish247": [
+     -0.21,
+     0.18
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller || 3 players in",
+   "pooled": [
+    -0.69,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     -1.79,
+     0.56
+    ],
+    "mixed": [
+     -0.05,
+     0.53
+    ],
+    "nits": [
+     -0.08,
+     0.32
+    ],
+    "tags": [
+     0.44,
+     0.28
+    ],
+    "lags": [
+     -1.98,
+     0.61
+    ],
+    "maniacs": [
+     -1.0,
+     0.45
+    ],
+    "fish247": [
+     -0.38,
+     0.35
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds || 4 or more players in",
+   "pooled": [
+    -0.65,
+    0.35
+   ],
+   "by_table": {
+    "stations": [
+     -4.74,
+     1.45
+    ],
+    "mixed": [
+     -0.42,
+     0.78
+    ],
+    "nits": [
+     2.43,
+     0.29
+    ],
+    "tags": [
+     2.01,
+     0.44
+    ],
+    "lags": [
+     -0.86,
+     0.77
+    ],
+    "maniacs": [
+     -3.22,
+     1.46
+    ],
+    "fish247": [
+     0.25,
+     0.61
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger || 3 players in",
+   "pooled": [
+    -0.65,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     -0.37,
+     0.18
+    ],
+    "mixed": [
+     -0.63,
+     0.37
+    ],
+    "nits": [
+     -0.29,
+     0.2
+    ],
+    "tags": [
+     -1.0,
+     0.47
+    ],
+    "lags": [
+     -1.05,
+     0.54
+    ],
+    "maniacs": [
+     -1.14,
+     0.45
+    ],
+    "fish247": [
+     -0.07,
+     0.28
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on || 2 players in",
+   "pooled": [
+    -0.62,
+    0.18
+   ],
+   "by_table": {
+    "stations": [
+     0.04,
+     0.04
+    ],
+    "mixed": [
+     -0.81,
+     0.41
+    ],
+    "nits": [
+     0.11,
+     0.13
+    ],
+    "tags": [
+     -0.14,
+     0.1
+    ],
+    "lags": [
+     -0.37,
+     0.37
+    ],
+    "maniacs": [
+     -3.16,
+     1.09
+    ],
+    "fish247": [
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger || 4 or more players in",
+   "pooled": [
+    -0.58,
+    0.16
+   ],
+   "by_table": {
+    "stations": [
+     -1.32,
+     0.66
+    ],
+    "mixed": [
+     -0.85,
+     0.4
+    ],
+    "nits": [
+     -0.15,
+     0.11
+    ],
+    "tags": [
+     -0.14,
+     0.1
+    ],
+    "lags": [
+     -0.42,
+     0.22
+    ],
+    "maniacs": [
+     -2.55,
+     0.58
+    ],
+    "fish247": [
+     1.36,
+     0.52
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises || 2 players in",
+   "pooled": [
+    -0.55,
+    0.22
+   ],
+   "by_table": {
+    "stations": [
+     0.01,
+     0.19
+    ],
+    "mixed": [
+     -0.5,
+     0.74
+    ],
+    "nits": [
+     -0.71,
+     0.61
+    ],
+    "tags": [
+     -0.67,
+     0.68
+    ],
+    "lags": [
+     -0.73,
+     0.7
+    ],
+    "maniacs": [
+     -0.83,
+     0.67
+    ],
+    "fish247": [
+     -0.43,
+     0.16
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ smaller || 2 players in",
+   "pooled": [
+    -0.48,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     -0.44,
+     0.24
+    ],
+    "mixed": [
+     -0.37,
+     0.35
+    ],
+    "nits": [
+     -0.64,
+     0.4
+    ],
+    "tags": [
+     -0.24,
+     0.42
+    ],
+    "lags": [
+     -0.66,
+     0.49
+    ],
+    "maniacs": [
+     -0.51,
+     0.44
+    ],
+    "fish247": [
+     -0.48,
+     0.17
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed) || 3 players in",
+   "pooled": [
+    -0.44,
+    0.15
+   ],
+   "by_table": {
+    "stations": [
+     -1.65,
+     0.57
+    ],
+    "mixed": [
+     -0.57,
+     0.55
+    ],
+    "nits": [
+     -0.01,
+     0.02
+    ],
+    "tags": [
+     0.0,
+     0.16
+    ],
+    "lags": [
+     -0.02,
+     0.2
+    ],
+    "maniacs": [
+     0.23,
+     0.52
+    ],
+    "fish247": [
+     -1.08,
+     0.28
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls || 2 players in",
+   "pooled": [
+    -0.4,
+    0.14
+   ],
+   "by_table": {
+    "stations": [
+     -0.04,
+     0.17
+    ],
+    "mixed": [
+     -0.62,
+     0.44
+    ],
+    "nits": [
+     -0.52,
+     0.36
+    ],
+    "tags": [
+     -0.14,
+     0.4
+    ],
+    "lags": [
+     -0.93,
+     0.43
+    ],
+    "maniacs": [
+     -0.56,
+     0.4
+    ],
+    "fish247": [
+     0.02,
+     0.19
+    ]
+   }
+  },
+  {
+   "part": "preflop: both raise, R+ larger || 2 players in",
+   "pooled": [
+    -0.4,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     0.15,
+     0.14
+    ],
+    "mixed": [
+     -0.22,
+     0.23
+    ],
+    "nits": [
+     -1.2,
+     0.44
+    ],
+    "tags": [
+     -1.25,
+     0.47
+    ],
+    "lags": [
+     -0.22,
+     0.25
+    ],
+    "maniacs": [
+     -0.1,
+     0.18
+    ],
+    "fish247": [
+     0.01,
+     0.04
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small) || 3 players in",
+   "pooled": [
+    -0.29,
+    0.08
+   ],
+   "by_table": {
+    "stations": [
+     -1.59,
+     0.45
+    ],
+    "mixed": [
+     -0.37,
+     0.18
+    ],
+    "nits": [
+     -0.0,
+     0.0
+    ],
+    "tags": [
+     0.02,
+     0.03
+    ],
+    "lags": [
+     -0.1,
+     0.17
+    ],
+    "maniacs": [
+     0.18,
+     0.15
+    ],
+    "fish247": [
+     -0.2,
+     0.22
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ folds where B0 plays on || 2 players in",
+   "pooled": [
+    -0.28,
+    0.09
+   ],
+   "by_table": {
+    "stations": [
+     0.09,
+     0.06
+    ],
+    "mixed": [
+     -0.3,
+     0.37
+    ],
+    "nits": [
+     -0.41,
+     0.12
+    ],
+    "tags": [
+     -0.43,
+     0.18
+    ],
+    "lags": [
+     -0.3,
+     0.22
+    ],
+    "maniacs": [
+     -0.66,
+     0.35
+    ],
+    "fish247": [
+     0.02,
+     0.05
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ checks or calls where B0 raises || 3 players in",
+   "pooled": [
+    -0.22,
+    0.17
+   ],
+   "by_table": {
+    "stations": [
+     -0.78,
+     0.4
+    ],
+    "mixed": [
+     -0.21,
+     0.58
+    ],
+    "nits": [
+     0.46,
+     0.21
+    ],
+    "tags": [
+     0.13,
+     0.43
+    ],
+    "lags": [
+     -0.6,
+     0.51
+    ],
+    "maniacs": [
+     0.29,
+     0.6
+    ],
+    "fish247": [
+     -0.85,
+     0.22
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on || 3 players in",
+   "pooled": [
+    -0.2,
+    0.08
+   ],
+   "by_table": {
+    "stations": [
+     -0.03,
+     0.04
+    ],
+    "mixed": [
+     -0.83,
+     0.43
+    ],
+    "tags": [
+     -0.05,
+     0.05
+    ],
+    "lags": [
+     -0.02,
+     0.24
+    ],
+    "maniacs": [
+     -0.45,
+     0.28
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed) || 4 or more players in",
+   "pooled": [
+    -0.19,
+    0.11
+   ],
+   "by_table": {
+    "stations": [
+     -0.04,
+     0.74
+    ],
+    "mixed": [
+     -0.18,
+     0.15
+    ],
+    "tags": [
+     0.05,
+     0.05
+    ],
+    "lags": [
+     -0.07,
+     0.05
+    ],
+    "maniacs": [
+     -0.03,
+     0.03
+    ],
+    "fish247": [
+     -1.06,
+     0.25
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a strong hand where B0 bets (value missed) || 2 players in",
+   "pooled": [
+    -0.16,
+    0.12
+   ],
+   "by_table": {
+    "stations": [
+     -0.51,
+     0.19
+    ],
+    "mixed": [
+     0.08,
+     0.37
+    ],
+    "nits": [
+     -0.2,
+     0.22
+    ],
+    "tags": [
+     0.02,
+     0.21
+    ],
+    "lags": [
+     -0.34,
+     0.28
+    ],
+    "maniacs": [
+     0.21,
+     0.43
+    ],
+    "fish247": [
+     -0.39,
+     0.37
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ raises where B0 checks or calls || 3 players in",
+   "pooled": [
+    -0.14,
+    0.12
+   ],
+   "by_table": {
+    "stations": [
+     0.18,
+     0.33
+    ],
+    "mixed": [
+     -1.15,
+     0.49
+    ],
+    "nits": [
+     0.12,
+     0.1
+    ],
+    "tags": [
+     0.55,
+     0.3
+    ],
+    "lags": [
+     -0.27,
+     0.24
+    ],
+    "maniacs": [
+     -0.39,
+     0.43
+    ],
+    "fish247": [
+     -0.03,
+     0.23
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small) || 2 players in",
+   "pooled": [
+    -0.09,
+    0.04
+   ],
+   "by_table": {
+    "stations": [
+     0.06,
+     0.14
+    ],
+    "mixed": [
+     -0.16,
+     0.08
+    ],
+    "nits": [
+     -0.01,
+     0.02
+    ],
+    "tags": [
+     -0.2,
+     0.13
+    ],
+    "lags": [
+     -0.32,
+     0.11
+    ],
+    "maniacs": [
+     0.08,
+     0.08
+    ],
+    "fish247": [
+     -0.08,
+     0.11
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger || 2 players in",
+   "pooled": [
+    -0.09,
+    0.06
+   ],
+   "by_table": {
+    "stations": [
+     0.22,
+     0.21
+    ],
+    "mixed": [
+     0.12,
+     0.21
+    ],
+    "nits": [
+     -0.13,
+     0.07
+    ],
+    "tags": [
+     -0.15,
+     0.11
+    ],
+    "lags": [
+     -0.31,
+     0.19
+    ],
+    "maniacs": [
+     -0.24,
+     0.13
+    ],
+    "fish247": [
+     -0.11,
+     0.13
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds || 4 or more players in",
+   "pooled": [
+    -0.06,
+    0.05
+   ],
+   "by_table": {
+    "stations": [
+     -0.49,
+     0.18
+    ],
+    "mixed": [
+     0.09,
+     0.09
+    ],
+    "lags": [
+     0.05,
+     0.05
+    ],
+    "maniacs": [
+     0.0,
+     0.27
+    ],
+    "fish247": [
+     -0.1,
+     0.07
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand || 2 players in",
+   "pooled": [
+    -0.03,
+    0.03
+   ],
+   "by_table": {
+    "stations": [
+     0.11,
+     0.08
+    ],
+    "mixed": [
+     -0.19,
+     0.1
+    ],
+    "nits": [
+     -0.06,
+     0.02
+    ],
+    "tags": [
+     0.02,
+     0.06
+    ],
+    "lags": [
+     0.01,
+     0.09
+    ],
+    "maniacs": [
+     -0.02,
+     0.03
+    ],
+    "fish247": [
+     -0.08,
+     0.06
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls || 3 players in",
+   "pooled": [
+    -0.02,
+    0.05
+   ],
+   "by_table": {
+    "stations": [
+     -0.21,
+     0.16
+    ],
+    "mixed": [
+     -0.05,
+     0.12
+    ],
+    "nits": [
+     0.01,
+     0.03
+    ],
+    "tags": [
+     0.06,
+     0.02
+    ],
+    "lags": [
+     -0.05,
+     0.07
+    ],
+    "maniacs": [
+     0.09,
+     0.23
+    ],
+    "fish247": [
+     0.04,
+     0.11
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets || 3 players in",
+   "pooled": [
+    -0.02,
+    0.02
+   ],
+   "by_table": {
+    "stations": [
+     -0.1,
+     0.09
+    ],
+    "mixed": [
+     0.06,
+     0.07
+    ],
+    "nits": [
+     -0.01,
+     0.01
+    ],
+    "tags": [
+     0.01,
+     0.02
+    ],
+    "lags": [
+     -0.03,
+     0.05
+    ],
+    "maniacs": [
+     0.01,
+     0.05
+    ],
+    "fish247": [
+     -0.07,
+     0.06
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls || 2 players in",
+   "pooled": [
+    -0.01,
+    0.04
+   ],
+   "by_table": {
+    "stations": [
+     -0.03,
+     0.02
+    ],
+    "mixed": [
+     0.19,
+     0.1
+    ],
+    "nits": [
+     0.08,
+     0.04
+    ],
+    "tags": [
+     -0.05,
+     0.09
+    ],
+    "lags": [
+     0.09,
+     0.17
+    ],
+    "maniacs": [
+     -0.38,
+     0.2
+    ],
+    "fish247": [
+     0.02,
+     0.04
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ folds where B0 plays on || 4 or more players in",
+   "pooled": [
+    -0.01,
+    0.01
+   ],
+   "by_table": {
+    "stations": [
+     -0.01,
+     0.06
+    ],
+    "mixed": [
+     -0.04,
+     0.03
+    ],
+    "maniacs": [
+     0.01,
+     0.01
+    ],
+    "fish247": [
+     -0.02,
+     0.02
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger || 3 players in",
+   "pooled": [
+    -0.01,
+    0.03
+   ],
+   "by_table": {
+    "stations": [
+     0.07,
+     0.14
+    ],
+    "mixed": [
+     0.0,
+     0.04
+    ],
+    "nits": [
+     0.0,
+     0.0
+    ],
+    "tags": [
+     0.04,
+     0.02
+    ],
+    "lags": [
+     0.0,
+     0.04
+    ],
+    "maniacs": [
+     0.04,
+     0.06
+    ],
+    "fish247": [
+     -0.2,
+     0.07
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ checks or calls a weak hand where B0 bets || 4 or more players in",
+   "pooled": [
+    0.0,
+    0.0
+   ],
+   "by_table": {
+    "stations": [
+     0.01,
+     0.01
+    ],
+    "fish247": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand || 4 or more players in",
+   "pooled": [
+    0.0,
+    0.0
+   ],
+   "by_table": {
+    "fish247": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a weak hand || 3 players in",
+   "pooled": [
+    0.02,
+    0.02
+   ],
+   "by_table": {
+    "stations": [
+     -0.02,
+     0.05
+    ],
+    "mixed": [
+     0.0,
+     0.0
+    ],
+    "nits": [
+     0.0,
+     0.0
+    ],
+    "tags": [
+     0.01,
+     0.01
+    ],
+    "lags": [
+     0.0,
+     0.0
+    ],
+    "maniacs": [
+     0.13,
+     0.1
+    ],
+    "fish247": [
+     0.0,
+     0.02
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ smaller with a strong hand (value too small) || 4 or more players in",
+   "pooled": [
+    0.02,
+    0.06
+   ],
+   "by_table": {
+    "stations": [
+     0.27,
+     0.4
+    ],
+    "mixed": [
+     -0.0,
+     0.0
+    ],
+    "lags": [
+     -0.03,
+     0.04
+    ],
+    "fish247": [
+     -0.13,
+     0.13
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds || 3 players in",
+   "pooled": [
+    0.08,
+    0.06
+   ],
+   "by_table": {
+    "stations": [
+     -0.09,
+     0.09
+    ],
+    "mixed": [
+     0.42,
+     0.18
+    ],
+    "nits": [
+     -0.01,
+     0.01
+    ],
+    "tags": [
+     -0.01,
+     0.09
+    ],
+    "lags": [
+     0.24,
+     0.11
+    ],
+    "maniacs": [
+     0.28,
+     0.3
+    ],
+    "fish247": [
+     -0.26,
+     0.19
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ calls or raises where B0 folds || 2 players in",
+   "pooled": [
+    0.12,
+    0.08
+   ],
+   "by_table": {
+    "stations": [
+     -0.02,
+     0.02
+    ],
+    "mixed": [
+     0.28,
+     0.24
+    ],
+    "nits": [
+     -0.2,
+     0.1
+    ],
+    "tags": [
+     -0.26,
+     0.17
+    ],
+    "lags": [
+     0.4,
+     0.22
+    ],
+    "maniacs": [
+     0.75,
+     0.39
+    ],
+    "fish247": [
+     -0.08,
+     0.05
+    ]
+   }
+  },
+  {
+   "part": "after the flop: both bet, R+ larger || 4 or more players in",
+   "pooled": [
+    0.3,
+    0.12
+   ],
+   "by_table": {
+    "stations": [
+     2.49,
+     0.85
+    ],
+    "mixed": [
+     -0.0,
+     0.0
+    ],
+    "lags": [
+     -0.08,
+     0.05
+    ],
+    "maniacs": [
+     -0.01,
+     0.01
+    ],
+    "fish247": [
+     -0.28,
+     0.08
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets a strong hand where B0 checks or calls || 4 or more players in",
+   "pooled": [
+    0.4,
+    0.2
+   ],
+   "by_table": {
+    "stations": [
+     2.85,
+     1.37
+    ],
+    "mixed": [
+     0.16,
+     0.1
+    ],
+    "tags": [
+     0.0,
+     0.0
+    ],
+    "lags": [
+     0.08,
+     0.07
+    ],
+    "maniacs": [
+     0.07,
+     0.09
+    ],
+    "fish247": [
+     -0.34,
+     0.21
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls || 3 players in",
+   "pooled": [
+    0.7,
+    0.1
+   ],
+   "by_table": {
+    "stations": [
+     -0.22,
+     0.38
+    ],
+    "mixed": [
+     0.47,
+     0.32
+    ],
+    "nits": [
+     0.87,
+     0.21
+    ],
+    "tags": [
+     0.73,
+     0.18
+    ],
+    "lags": [
+     0.57,
+     0.16
+    ],
+    "maniacs": [
+     -0.08,
+     0.13
+    ],
+    "fish247": [
+     2.57,
+     0.36
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds || 3 players in",
+   "pooled": [
+    0.95,
+    0.16
+   ],
+   "by_table": {
+    "stations": [
+     0.03,
+     0.28
+    ],
+    "mixed": [
+     1.37,
+     0.57
+    ],
+    "nits": [
+     2.15,
+     0.22
+    ],
+    "tags": [
+     2.15,
+     0.37
+    ],
+    "lags": [
+     1.07,
+     0.46
+    ],
+    "maniacs": [
+     -0.4,
+     0.64
+    ],
+    "fish247": [
+     0.31,
+     0.18
+    ]
+   }
+  },
+  {
+   "part": "preflop: R+ calls or raises where B0 folds || 2 players in",
+   "pooled": [
+    1.5,
+    0.13
+   ],
+   "by_table": {
+    "stations": [
+     -0.19,
+     0.14
+    ],
+    "mixed": [
+     0.84,
+     0.48
+    ],
+    "nits": [
+     3.82,
+     0.29
+    ],
+    "tags": [
+     2.83,
+     0.37
+    ],
+    "lags": [
+     2.17,
+     0.44
+    ],
+    "maniacs": [
+     0.46,
+     0.41
+    ],
+    "fish247": [
+     0.58,
+     0.13
+    ]
+   }
+  },
+  {
+   "part": "after the flop: R+ bets or raises a weak hand or draw where B0 checks or calls || 2 players in",
+   "pooled": [
+    2.59,
+    0.13
+   ],
+   "by_table": {
+    "stations": [
+     0.1,
+     0.32
+    ],
+    "mixed": [
+     2.98,
+     0.45
+    ],
+    "nits": [
+     4.88,
+     0.32
+    ],
+    "tags": [
+     3.72,
+     0.33
+    ],
+    "lags": [
+     2.46,
+     0.33
+    ],
+    "maniacs": [
+     1.41,
+     0.35
+    ],
+    "fish247": [
+     2.58,
+     0.26
+    ]
+   }
+  }
+ ],
+ "by_position": [
+  {
+   "part": "BB",
+   "pooled": [
+    -4.17,
+    0.57
+   ],
+   "by_table": {
+    "stations": [
+     -23.53,
+     2.96
+    ],
+    "mixed": [
+     -1.43,
+     1.2
+    ],
+    "nits": [
+     2.89,
+     0.58
+    ],
+    "tags": [
+     3.64,
+     0.79
+    ],
+    "lags": [
+     -0.49,
+     1.1
+    ],
+    "maniacs": [
+     -5.2,
+     1.49
+    ],
+    "fish247": [
+     -5.1,
+     1.26
+    ]
+   }
+  },
+  {
+   "part": "SB",
+   "pooled": [
+    -2.95,
+    0.41
+   ],
+   "by_table": {
+    "stations": [
+     -15.34,
+     1.62
+    ],
+    "mixed": [
+     -1.93,
+     1.18
+    ],
+    "nits": [
+     3.0,
+     0.59
+    ],
+    "tags": [
+     2.97,
+     0.72
+    ],
+    "lags": [
+     -0.81,
+     0.92
+    ],
+    "maniacs": [
+     -2.56,
+     1.36
+    ],
+    "fish247": [
+     -6.01,
+     0.92
+    ]
+   }
+  },
+  {
+   "part": "BTN",
+   "pooled": [
+    -2.69,
+    0.48
+   ],
+   "by_table": {
+    "stations": [
+     -7.32,
+     1.68
+    ],
+    "mixed": [
+     -2.98,
+     1.25
+    ],
+    "nits": [
+     3.1,
+     0.71
+    ],
+    "tags": [
+     1.01,
+     0.79
+    ],
+    "lags": [
+     -1.94,
+     1.14
+    ],
+    "maniacs": [
+     -7.91,
+     1.84
+    ],
+    "fish247": [
+     -2.76,
+     0.99
+    ]
+   }
+  },
+  {
+   "part": "UTG",
+   "pooled": [
+    -2.26,
+    0.37
+   ],
+   "by_table": {
+    "stations": [
+     -5.75,
+     1.31
+    ],
+    "mixed": [
+     -1.48,
+     0.92
+    ],
+    "nits": [
+     -0.88,
+     0.46
+    ],
+    "tags": [
+     -1.91,
+     0.77
+    ],
+    "lags": [
+     -2.81,
+     0.88
+    ],
+    "maniacs": [
+     -2.75,
+     1.46
+    ],
+    "fish247": [
+     -0.26,
+     0.58
+    ]
+   }
+  },
+  {
+   "part": "CO",
+   "pooled": [
+    -1.32,
+    0.45
+   ],
+   "by_table": {
+    "stations": [
+     -3.07,
+     1.69
+    ],
+    "mixed": [
+     -1.17,
+     1.31
+    ],
+    "nits": [
+     0.36,
+     0.61
+    ],
+    "tags": [
+     0.76,
+     0.79
+    ],
+    "lags": [
+     -0.25,
+     1.0
+    ],
+    "maniacs": [
+     -4.11,
+     1.58
+    ],
+    "fish247": [
+     -1.76,
+     0.81
+    ]
+   }
+  },
+  {
+   "part": "HJ",
+   "pooled": [
+    -1.23,
+    0.39
+   ],
+   "by_table": {
+    "stations": [
+     -2.6,
+     1.34
+    ],
+    "mixed": [
+     -1.84,
+     1.14
+    ],
+    "nits": [
+     0.78,
+     0.56
+    ],
+    "tags": [
+     0.26,
+     0.7
+    ],
+    "lags": [
+     -1.76,
+     1.05
+    ],
+    "maniacs": [
+     -3.02,
+     1.4
+    ],
+    "fish247": [
+     -0.46,
+     0.71
+    ]
+   }
+  }
+ ],
+ "by_preflop_all_in": [
+  {
+   "part": "no preflop all-in by R+ alone",
+   "pooled": [
+    -11.95,
+    1.06
+   ],
+   "by_table": {
+    "stations": [
+     -51.7,
+     4.46
+    ],
+    "mixed": [
+     -7.95,
+     2.75
+    ],
+    "nits": [
+     9.94,
+     1.49
+    ],
+    "tags": [
+     7.95,
+     1.79
+    ],
+    "lags": [
+     -5.92,
+     2.37
+    ],
+    "maniacs": [
+     -20.7,
+     3.56
+    ],
+    "fish247": [
+     -15.28,
+     2.04
+    ]
+   }
+  },
+  {
+   "part": "R+ all in preflop, B0 not | outside the top 5%",
+   "pooled": [
+    -2.04,
+    0.27
+   ],
+   "by_table": {
+    "stations": [
+     -4.96,
+     1.06
+    ],
+    "mixed": [
+     -1.79,
+     0.61
+    ],
+    "nits": [
+     -0.62,
+     0.25
+    ],
+    "tags": [
+     -1.28,
+     0.49
+    ],
+    "lags": [
+     -1.03,
+     0.61
+    ],
+    "maniacs": [
+     -2.97,
+     1.0
+    ],
+    "fish247": [
+     -1.63,
+     0.73
+    ]
+   }
+  },
+  {
+   "part": "R+ all in preflop, B0 not | top 5%",
+   "pooled": [
+    -0.64,
+    0.19
+   ],
+   "by_table": {
+    "stations": [
+     -0.95,
+     0.66
+    ],
+    "mixed": [
+     -1.09,
+     0.57
+    ],
+    "nits": [
+     -0.07,
+     0.07
+    ],
+    "tags": [
+     0.06,
+     0.32
+    ],
+    "lags": [
+     -1.11,
+     0.34
+    ],
+    "maniacs": [
+     -1.89,
+     0.78
+    ],
+    "fish247": [
+     0.55,
+     0.43
+    ]
+   }
+  }
+ ],
+ "weak_bets_after_the_flop": {
+  "stations": {
+   "2 players in": {
+    "spots": 1715.1,
+    "R+ bets": 388.5,
+    "share bet": 0.226,
+    "share all in": 0.031,
+    "R+ - B0 in those hands": [
+     0.11,
+     0.32
+    ],
+    "bb a bet": 0.08
+   },
+   "3 players in": {
+    "spots": 3332.2,
+    "R+ bets": 463.2,
+    "share bet": 0.139,
+    "share all in": 0.02,
+    "R+ - B0 in those hands": [
+     -0.18,
+     0.38
+    ],
+    "bb a bet": -0.12
+   },
+   "4 or more players in": {
+    "spots": 3241.2,
+    "R+ bets": 500.2,
+    "share bet": 0.154,
+    "share all in": 0.032,
+    "R+ - B0 in those hands": [
+     -18.55,
+     1.76
+    ],
+    "bb a bet": -11.13
+   }
+  },
+  "mixed": {
+   "2 players in": {
+    "spots": 2098.5,
+    "R+ bets": 423.5,
+    "share bet": 0.202,
+    "share all in": 0.033,
+    "R+ - B0 in those hands": [
+     2.87,
+     0.4
+    ],
+    "bb a bet": 2.03
+   },
+   "3 players in": {
+    "spots": 716.8,
+    "R+ bets": 111.9,
+    "share bet": 0.156,
+    "share all in": 0.034,
+    "R+ - B0 in those hands": [
+     0.47,
+     0.32
+    ],
+    "bb a bet": 1.26
+   },
+   "4 or more players in": {
+    "spots": 77.7,
+    "R+ bets": 9.6,
+    "share bet": 0.123,
+    "share all in": 0.023,
+    "R+ - B0 in those hands": [
+     -0.01,
+     0.08
+    ],
+    "bb a bet": -0.22
+   }
+  },
+  "nits": {
+   "2 players in": {
+    "spots": 2120.1,
+    "R+ bets": 418.9,
+    "share bet": 0.198,
+    "share all in": 0.048,
+    "R+ - B0 in those hands": [
+     4.91,
+     0.32
+    ],
+    "bb a bet": 3.52
+   },
+   "3 players in": {
+    "spots": 210.6,
+    "R+ bets": 44.2,
+    "share bet": 0.21,
+    "share all in": 0.106,
+    "R+ - B0 in those hands": [
+     0.87,
+     0.21
+    ],
+    "bb a bet": 5.88
+   },
+   "4 or more players in": {
+    "spots": 10.5,
+    "R+ bets": 2.8,
+    "share bet": 0.27,
+    "share all in": 0.143,
+    "R+ - B0 in those hands": [
+     0.23,
+     0.22
+    ],
+    "bb a bet": 24.52
+   }
+  },
+  "tags": {
+   "2 players in": {
+    "spots": 2047.6,
+    "R+ bets": 394.2,
+    "share bet": 0.193,
+    "share all in": 0.042,
+    "R+ - B0 in those hands": [
+     3.73,
+     0.33
+    ],
+    "bb a bet": 2.84
+   },
+   "3 players in": {
+    "spots": 272.4,
+    "R+ bets": 47.5,
+    "share bet": 0.175,
+    "share all in": 0.081,
+    "R+ - B0 in those hands": [
+     0.73,
+     0.18
+    ],
+    "bb a bet": 4.63
+   },
+   "4 or more players in": {
+    "spots": 7.0,
+    "R+ bets": 1.7,
+    "share bet": 0.238,
+    "share all in": 0.119,
+    "R+ - B0 in those hands": [
+     0.23,
+     0.17
+    ],
+    "bb a bet": 41.61
+   }
+  },
+  "lags": {
+   "2 players in": {
+    "spots": 1737.4,
+    "R+ bets": 335.2,
+    "share bet": 0.193,
+    "share all in": 0.038,
+    "R+ - B0 in those hands": [
+     2.42,
+     0.32
+    ],
+    "bb a bet": 2.16
+   },
+   "3 players in": {
+    "spots": 352.8,
+    "R+ bets": 55.0,
+    "share bet": 0.156,
+    "share all in": 0.052,
+    "R+ - B0 in those hands": [
+     0.57,
+     0.16
+    ],
+    "bb a bet": 3.1
+   },
+   "4 or more players in": {
+    "spots": 33.2,
+    "R+ bets": 3.1,
+    "share bet": 0.094,
+    "share all in": 0.07,
+    "R+ - B0 in those hands": [
+     -0.01,
+     0.08
+    ],
+    "bb a bet": -1.34
+   }
+  },
+  "maniacs": {
+   "2 players in": {
+    "spots": 529.0,
+    "R+ bets": 80.6,
+    "share bet": 0.152,
+    "share all in": 0.031,
+    "R+ - B0 in those hands": [
+     1.31,
+     0.25
+    ],
+    "bb a bet": 4.87
+   },
+   "3 players in": {
+    "spots": 144.6,
+    "R+ bets": 17.8,
+    "share bet": 0.123,
+    "share all in": 0.031,
+    "R+ - B0 in those hands": [
+     -0.0,
+     0.1
+    ],
+    "bb a bet": -0.0
+   },
+   "4 or more players in": {
+    "spots": 27.1,
+    "R+ bets": 3.0,
+    "share bet": 0.111,
+    "share all in": 0.028,
+    "R+ - B0 in those hands": [
+     0.0,
+     0.03
+    ],
+    "bb a bet": 0.14
+   }
+  },
+  "fish247": {
+   "2 players in": {
+    "spots": 2755.6,
+    "R+ bets": 587.5,
+    "share bet": 0.213,
+    "share all in": 0.04,
+    "R+ - B0 in those hands": [
+     2.61,
+     0.26
+    ],
+    "bb a bet": 1.33
+   },
+   "3 players in": {
+    "spots": 3584.6,
+    "R+ bets": 552.9,
+    "share bet": 0.154,
+    "share all in": 0.042,
+    "R+ - B0 in those hands": [
+     2.55,
+     0.35
+    ],
+    "bb a bet": 1.39
+   },
+   "4 or more players in": {
+    "spots": 2213.4,
+    "R+ bets": 303.4,
+    "share bet": 0.137,
+    "share all in": 0.043,
+    "R+ - B0 in those hands": [
+     -1.98,
+     0.64
+    ],
+    "bb a bet": -1.95
+   }
+  }
+ }
+}

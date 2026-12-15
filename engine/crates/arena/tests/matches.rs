@@ -448,6 +448,51 @@ fn plain_play_moves_the_lineup_one_seat_a_deal() {
     }
 }
 
+/// L3's DESIGN, section 9: a fixed rotation plays every deal once at rotation r, on one
+/// thread in deal order; its hands and rows are the duplicate match's at r, so the runs at
+/// every rotation make the duplicate set and pair with it by deal and rotation.
+#[test]
+fn a_fixed_rotation_plays_the_duplicate_match_s_hands_at_that_rotation() {
+    let config = MatchConfig::one_against_the_rest(6, 40, 7).with_aivat();
+    let bots = agents(&["tag", "tag-loose"]);
+    let (_, all) = run_match_rows(&config, &bots, 1).unwrap();
+    assert_eq!(all.len(), 240);
+    let duplicate_seats = seatings(&MatchConfig::one_against_the_rest(6, 5, 7), 2);
+    for r in 0..6 {
+        let one = config.clone().fixed_rotation(r);
+        assert_eq!((one.threads, one.duplicate, one.rotation), (1, false, Some(r)));
+        let (report, rows) = run_match_rows(&one, &bots, 1).unwrap();
+        assert_eq!(report.hands, 40);
+        let expected: Vec<_> = all.iter().filter(|h| h.rotation as usize == r).collect();
+        assert_eq!(rows.len(), expected.len());
+        for (a, b) in rows.iter().zip(expected) {
+            assert_eq!(a, b);
+        }
+        // The same cards and seats, deal by deal, in deal order.
+        let seats = seatings(&MatchConfig::one_against_the_rest(6, 5, 7).fixed_rotation(r), 2);
+        for (d, hand) in seats.iter().enumerate() {
+            assert_eq!(*hand, duplicate_seats[6 * d + r]);
+        }
+    }
+    // Refused: a rotation past the table, duplicate replays, more than one thread.
+    let bad = |c: MatchConfig| run_match(&c, &bots).is_err();
+    assert!(bad(config.clone().fixed_rotation(6)));
+    assert!(bad(MatchConfig {
+        duplicate: true,
+        ..config.clone().fixed_rotation(0)
+    }));
+    assert!(bad(MatchConfig {
+        threads: 0,
+        ..config.clone().fixed_rotation(0)
+    }));
+    // A config without it says nothing of it in its JSON; one with it reads back.
+    let json = serde_json::to_value(&config).unwrap();
+    assert!(json.get("rotation").is_none());
+    let one = config.fixed_rotation(2);
+    let back: MatchConfig = serde_json::from_value(serde_json::to_value(&one).unwrap()).unwrap();
+    assert_eq!(back, one);
+}
+
 // ----- the report -----
 
 #[test]

@@ -5,10 +5,17 @@
 //! `buckets x actions` probabilities each, in decision point order. No keys are stored:
 //! the place of a probability says which information set and action it is for.
 //!
+//! A game that shares storage (design B's E4a, [`GameInfo::groups`]) has one block per
+//! storage group instead, in group order, which every decision point of the group reads
+//! ([`Layout::node_start`]). Its file is format 2 ([`FORMAT_VERSION_SHARED`]) and its header
+//! records the groups; every other file is format 1, byte for byte as before. Readers take
+//! both and refuse a file whose format and groups disagree (part 4 of
+//! `docs/research/runs/s1b/blueprint2/INTERFACES.md`).
+//!
 //! | Bytes | What |
 //! | --- | --- |
 //! | 8 | The text `PSBLUEP` and a newline |
-//! | 4 | Format version, now 1 |
+//! | 4 | Format version: 1, or 2 when the game shares storage |
 //! | 4 | Length `H` of the header |
 //! | `H` | The header as JSON ([`Header`]) |
 //! | slots x 2 | Each probability times 65,535, rounded, as a little-endian `u16`. An information set's numbers sum to exactly 65,535, or are all 0 when training never reached it (it is then played uniformly) |
@@ -26,20 +33,26 @@ use std::fs;
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
+use std::sync::Arc;
 
 use abstract_game::{AbstractGame, BettingTree, Bucketer, Rake, TableGame};
 use abstraction::xxh64::Xxh64;
-use cfr::{DenseGroup, DenseLayout, Game, Mccfr};
+use cfr::{DenseLayout, Game, Mccfr};
 use memmap2::Advice;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::buckets::TablesInfo;
 use crate::probs::{map_file, open_uncached, Load, Probs};
-use crate::spec::{describe_menu, describe_table_menus, Spec, TableSpec};
+use crate::spec::{describe_menu, describe_table_menus, ShareRule, Spec, TableSpec};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUEP\n";
 pub const FORMAT_VERSION: u32 = 1;
+/// The format of a file whose game shares storage ([`GameInfo::groups`], design B's E4a).
+/// Files of unshared games stay format 1, byte for byte; readers that know groups take both
+/// (part 4 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`), and older readers refuse a
+/// shared file by its format rather than misread it.
+pub const FORMAT_VERSION_SHARED: u32 = 2;
 /// What an information set's numbers sum to.
 pub const ONE: u32 = u16::MAX as u32;
 
@@ -70,6 +83,37 @@ pub struct GameInfo {
     /// when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rake: Option<RakeInfo>,
+    /// The storage groups when the game shares storage (design B's E4a): blocks are then
+    /// one per group, not one per decision point. Left out of the header for unshared games,
+    /// so their files read and write as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<GroupsInfo>,
+}
+
+/// A shared game's storage groups as the header records them ([`abstract_game::GroupMap`]).
+/// `decision_points` and `actions` in [`GameInfo`] stay the tree's; the blocks are `count`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GroupsInfo {
+    /// Storage groups.
+    pub count: u64,
+    /// The bands the groups were built with (`None` for an assignment made in a test).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub share: Option<ShareRule>,
+    /// [`abstract_game::GroupMap::fingerprint`]: the assignment, checked when a file is
+    /// opened against its game.
+    pub fingerprint: u64,
+}
+
+impl GroupsInfo {
+    /// The record of `game`'s groups: `None` for an unshared game.
+    pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> Option<GroupsInfo> {
+        game.group_map().map(|map| GroupsInfo {
+            count: map.len() as u64,
+            share: map.spec().map(ShareRule::of),
+            fingerprint: map.fingerprint(),
+        })
+    }
 }
 
 /// A rake in chips as a header records it: [`nlhe::Rake`]'s fields.
@@ -127,6 +171,7 @@ impl GameInfo {
             players: 2,
             ante: c.ante,
             rake: RakeInfo::of(&c.rake),
+            groups: None,
         }
     }
 
@@ -144,12 +189,33 @@ impl GameInfo {
             players: game.players() as u32,
             ante: game.rules().ante,
             rake: RakeInfo::of(&game.rules().rake),
+            groups: GroupsInfo::of_table(game),
+        }
+    }
+
+    /// The record of `game`'s exact version: the same table, every decision point its own
+    /// block (no `groups`). A response to a shared strategy file ([`crate::respond`]) is a
+    /// file of this game. For an unshared game it is [`GameInfo::of_table`].
+    pub fn of_table_exact<B: Bucketer>(game: &TableGame<B>) -> GameInfo {
+        GameInfo {
+            groups: None,
+            ..GameInfo::of_table(game)
         }
     }
 
     /// The rake the strategy was trained with, in chips.
     pub fn rake(&self) -> Rake {
         RakeInfo::rake(self.rake)
+    }
+
+    /// The format of a file of this game: [`FORMAT_VERSION_SHARED`] when it shares storage,
+    /// [`FORMAT_VERSION`] otherwise.
+    pub fn format_version(&self) -> u32 {
+        if self.groups.is_some() {
+            FORMAT_VERSION_SHARED
+        } else {
+            FORMAT_VERSION
+        }
     }
 }
 
@@ -193,12 +259,13 @@ pub fn check_ante(trained: u32, table: u32, asked: bool) -> Result<(), String> {
 }
 
 /// A game whose average strategy a strategy file holds: one block of `buckets x actions`
-/// probabilities per decision point, found from information set keys numbered
-/// `bucket x decision points + decision point`, as both abstract games number them.
+/// probabilities per decision point, or per storage group when the game shares storage, found
+/// from information set keys numbered `bucket x blocks + block`, as both abstract games number
+/// them ([`Layout::place`]).
 pub trait FileGame: Game {
     /// What the header records of the game.
     fn game_info(&self) -> GameInfo;
-    /// Where each decision point's block starts.
+    /// Where each block starts.
     fn layout(&self) -> Layout;
     /// Pluribus's memory layout for training ([`crate::dense`]): a group per decision point,
     /// a member per bucket, strategy sums kept everywhere. `None` where a game has none.
@@ -224,17 +291,7 @@ impl<B: Bucketer> FileGame for TableGame<B> {
         Layout::of_table(self)
     }
     fn dense_layout(&self) -> Option<DenseLayout> {
-        let tree = self.tree();
-        let buckets = self.buckets();
-        Some(DenseLayout::new((0..tree.len() as u32).map(|id| {
-            let node = tree.node(id);
-            DenseGroup {
-                sets: buckets[node.street.index()],
-                actions: node.num_actions(),
-                player: node.player as usize,
-                average: true,
-            }
-        })))
+        Some(crate::dense::table_dense_layout(self))
     }
 }
 
@@ -276,7 +333,13 @@ pub struct Header {
     pub snapshots: Option<Vec<u64>>,
 }
 
-/// Where each decision point's block starts.
+/// Where each block starts: one block of `buckets x actions` probabilities per storage
+/// group, in group order. In an unshared game a block is a decision point and the group id is
+/// the node id, as before groups. In a shared game ([`GameInfo::groups`]) blocks are groups:
+/// `block_start`, `block_actions`, `block_buckets`, `block_street` and `len` take and count
+/// blocks (so decoding an information set key, `bucket x blocks + block`, is unchanged), and
+/// the `node_` accessors take a decision point of the tree. Code holding a node id uses the
+/// `node_` accessors (parts 4 and 5 of `docs/research/runs/s1b/blueprint2/INTERFACES.md`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Layout {
     offsets: Vec<u64>,
@@ -285,6 +348,8 @@ pub struct Layout {
     buckets: [u64; 4],
     info_sets: u64,
     slots: u64,
+    /// Each decision point's block, for a shared game; `None`: the block is the node.
+    block_of: Option<Arc<[u32]>>,
 }
 
 impl Layout {
@@ -322,14 +387,43 @@ impl Layout {
             buckets,
             info_sets,
             slots,
+            block_of: None,
         }
+    }
+
+    /// This layout's blocks shared by decision points: `block_of[node]` is node's block.
+    /// Every block must have a member; members share the block's actions and street (a
+    /// [`abstract_game::GroupMap`] guarantees both).
+    pub fn with_blocks(mut self, block_of: Arc<[u32]>) -> Layout {
+        debug_assert!(block_of.iter().all(|&b| (b as usize) < self.offsets.len()));
+        self.block_of = Some(block_of);
+        self
     }
 
     pub fn of<B: Bucketer>(game: &AbstractGame<B>) -> Layout {
         Layout::new(game.tree(), game.buckets())
     }
 
+    /// A table game's layout: a block per decision point, or per storage group when the game
+    /// shares storage.
     pub fn of_table<B: Bucketer>(game: &TableGame<B>) -> Layout {
+        match game.group_map() {
+            None => Layout::of_table_exact(game),
+            Some(map) => Layout::from_nodes(
+                (0..map.len() as u32).map(|g| {
+                    let shape = map.shape(g);
+                    (shape.actions as usize, shape.street.index())
+                }),
+                game.buckets(),
+            )
+            .with_blocks(map.assignment_shared()),
+        }
+    }
+
+    /// The layout of `game`'s exact version ([`GameInfo::of_table_exact`]): a block per
+    /// decision point, whatever the game's storage. For an unshared game it is
+    /// [`Layout::of_table`].
+    pub fn of_table_exact<B: Bucketer>(game: &TableGame<B>) -> Layout {
         let tree = game.tree();
         Layout::from_nodes(
             (0..tree.len() as u32).map(|id| {
@@ -340,23 +434,80 @@ impl Layout {
         )
     }
 
+    /// The first slot of the information set of block `block` in `bucket`. Blocks are
+    /// storage groups for a shared game: a decision point's own start is
+    /// [`Layout::node_start`] (the two are named apart so that every caller says which id it
+    /// holds; INTERFACES.md, review finding 8).
+    #[inline]
+    pub fn block_start(&self, block: u32, bucket: u64) -> usize {
+        (self.offsets[block as usize] + bucket * self.actions[block as usize] as u64) as usize
+    }
+
+    /// Actions in block `block`.
+    #[inline]
+    pub fn block_actions(&self, block: u32) -> usize {
+        self.actions[block as usize] as usize
+    }
+
+    /// Whether blocks are shared by decision points.
+    #[inline]
+    pub fn is_shared(&self) -> bool {
+        self.block_of.is_some()
+    }
+
+    /// The block of decision point `node`: `node` itself unless shared.
+    #[inline]
+    pub fn block_of(&self, node: u32) -> u32 {
+        match &self.block_of {
+            Some(b) => b[node as usize],
+            None => node,
+        }
+    }
+
+    /// Decision points of the tree: the blocks unless shared.
+    pub fn nodes(&self) -> usize {
+        match &self.block_of {
+            Some(b) => b.len(),
+            None => self.offsets.len(),
+        }
+    }
+
     /// The first slot of the information set at decision point `node` in `bucket`.
     #[inline]
-    pub fn start(&self, node: u32, bucket: u64) -> usize {
-        (self.offsets[node as usize] + bucket * self.actions[node as usize] as u64) as usize
+    pub fn node_start(&self, node: u32, bucket: u64) -> usize {
+        self.block_start(self.block_of(node), bucket)
     }
 
     /// Actions at decision point `node`.
     #[inline]
-    pub fn actions(&self, node: u32) -> usize {
-        self.actions[node as usize] as usize
+    pub fn node_actions(&self, node: u32) -> usize {
+        self.block_actions(self.block_of(node))
+    }
+
+    /// Buckets at decision point `node`: its street's.
+    #[inline]
+    pub fn node_buckets(&self, node: u32) -> u64 {
+        self.block_buckets(self.block_of(node))
+    }
+
+    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    #[inline]
+    pub fn node_street(&self, node: u32) -> usize {
+        self.block_street(self.block_of(node))
+    }
+
+    /// The block and bucket of information set key `key` (`bucket x blocks + block`).
+    #[inline]
+    pub fn place(&self, key: u64) -> (u32, u64) {
+        let blocks = self.offsets.len() as u64;
+        ((key % blocks) as u32, key / blocks)
     }
 
     pub fn buckets(&self) -> [u64; 4] {
         self.buckets
     }
 
-    /// Decision points.
+    /// Blocks: decision points unless shared, storage groups when shared.
     pub fn len(&self) -> usize {
         self.offsets.len()
     }
@@ -365,16 +516,16 @@ impl Layout {
         self.offsets.is_empty()
     }
 
-    /// Buckets at decision point `node`: its street's.
+    /// Buckets in block `block`: its street's.
     #[inline]
-    pub fn buckets_at(&self, node: u32) -> u64 {
-        self.buckets[self.streets[node as usize] as usize]
+    pub fn block_buckets(&self, block: u32) -> u64 {
+        self.buckets[self.streets[block as usize] as usize]
     }
 
-    /// The street of decision point `node`, as an index (0 preflop to 3 river).
+    /// The street of block `block`, as an index (0 preflop to 3 river).
     #[inline]
-    pub fn street(&self, node: u32) -> usize {
-        self.streets[node as usize] as usize
+    pub fn block_street(&self, block: u32) -> usize {
+        self.streets[block as usize] as usize
     }
 
     pub fn info_sets(&self) -> u64 {
@@ -385,14 +536,14 @@ impl Layout {
         self.slots
     }
 
-    /// For each decision point, the index of its first information set in layout order
-    /// (decision point, then bucket): where its sets start in [`Export::weights`].
+    /// For each block, the index of its first information set in layout order (block, then
+    /// bucket): where its sets start in [`Export::weights`].
     pub fn first_info_sets(&self) -> Vec<u64> {
         let mut at = 0u64;
         (0..self.len() as u32)
-            .map(|node| {
+            .map(|block| {
                 let first = at;
-                at += self.buckets_at(node);
+                at += self.block_buckets(block);
                 first
             })
             .collect()
@@ -467,7 +618,8 @@ pub fn decode(stored: &[u16], out: &mut [f64]) {
 /// (its strategy sums added up), for measuring how much the strategy moved.
 pub struct Export {
     pub file: StrategyFile,
-    /// One weight per information set in layout order (decision point, then bucket).
+    /// One weight per stored information set in layout order (block, then bucket): a
+    /// storage group's weight is its members' together.
     pub weights: Vec<f64>,
     /// Information sets reached only while their own player was traversing: they have
     /// no average strategy, so the current one (regret matching) was stored.
@@ -509,6 +661,11 @@ impl StrategyFile {
 
     /// As [`StrategyFile::from_solver`] for any game a strategy file can hold ([`FileGame`]),
     /// with the spec of either kind it had.
+    ///
+    /// A game that shares storage writes format 2 with its groups, a block per group; any
+    /// other game format 1, as before. The table spec recorded is the file's own game's: a
+    /// file without groups records no `share` (a response to a shared file trains the exact
+    /// game, [`crate::respond`], and its file opens by its spec as a file of that game).
     pub fn from_file_game<G: FileGame + Sync>(
         solver: &Mccfr<G>,
         spec: Option<Spec>,
@@ -517,8 +674,13 @@ impl StrategyFile {
         train_seconds: f64,
     ) -> Export {
         let game = solver.game();
+        let info = game.game_info();
+        let table = table.map(|t| match info.groups {
+            None => TableSpec { share: None, ..t },
+            Some(_) => t,
+        });
         let layout = game.layout();
-        let nodes = layout.len() as u64;
+        let blocks = layout.len() as u64;
         let mut probs = vec![0u16; layout.slots as usize];
         let mut weights = vec![0.0f64; layout.info_sets as usize];
         let first = layout.first_info_sets();
@@ -532,17 +694,17 @@ impl StrategyFile {
                     let mut positive = Vec::new();
                     let mut out = Vec::new();
                     solver.for_each_set_in(part, |key, regrets, sums| {
-                        let node = (key % nodes) as u32;
-                        let bucket = key / nodes;
+                        let block = (key % blocks) as u32;
+                        let bucket = key / blocks;
                         assert!(
-                            bucket < layout.buckets_at(node),
+                            bucket < layout.block_buckets(block),
                             "bucket {bucket} on street {} is outside the bucketer's count: the \
                              dense layout needs buckets numbered from 0",
-                            layout.street(node)
+                            layout.block_street(block)
                         );
-                        assert!(sums.is_empty() || sums.len() == layout.actions(node));
+                        assert!(sums.is_empty() || sums.len() == layout.block_actions(block));
                         let weight: f64 = sums.iter().sum();
-                        weights[(first[node as usize] + bucket) as usize]
+                        weights[(first[block as usize] + bucket) as usize]
                             .store(weight.to_bits(), Ordering::Relaxed);
                         out.clear();
                         out.resize(regrets.len(), 0u16);
@@ -556,7 +718,7 @@ impl StrategyFile {
                                 from_regrets += 1;
                             }
                         }
-                        let start = layout.start(node, bucket);
+                        let start = layout.block_start(block, bucket);
                         for (slot, &q) in probs[start..start + out.len()].iter().zip(&out) {
                             slot.store(q, Ordering::Relaxed);
                         }
@@ -569,9 +731,9 @@ impl StrategyFile {
                 .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1))
         };
         let header = Header {
-            format: FORMAT_VERSION,
+            format: info.format_version(),
             built_by: format!("blueprint {}", env!("CARGO_PKG_VERSION")),
-            game: game.game_info(),
+            game: info,
             spec,
             table,
             tables,
@@ -597,7 +759,10 @@ impl StrategyFile {
         out
     }
 
-    /// Writes the file's bytes to `w` as they are made, checksum last. Returns how many.
+    /// Writes the file's bytes to `w` as they are made, checksum last. Returns how many. The
+    /// format written is the header's (`format`, which [`StrategyFile::from_file_game`] sets
+    /// from the game), so the two never disagree; a reader refuses a format that disagrees
+    /// with the header's groups.
     fn write_to(&self, w: &mut impl Write) -> io::Result<u64> {
         let header = serde_json::to_vec(&self.header).expect("the header is valid JSON");
         let mut hash = Xxh64::new(0);
@@ -606,7 +771,7 @@ impl StrategyFile {
             w.write_all(bytes)
         };
         put(w, MAGIC)?;
-        put(w, &FORMAT_VERSION.to_le_bytes())?;
+        put(w, &self.header.format.to_le_bytes())?;
         put(w, &(header.len() as u32).to_le_bytes())?;
         put(w, &header)?;
         let mut buf = Vec::with_capacity(2 * CHUNK);
@@ -646,15 +811,13 @@ impl StrategyFile {
             return Err(bad("not a blueprint strategy file".into()));
         }
         let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
-        if version != FORMAT_VERSION {
-            return Err(bad(format!(
-                "strategy file format {version}, this code reads {FORMAT_VERSION}"
-            )));
-        }
+        known_format(version).map_err(bad)?;
         let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as usize;
         let mut header = vec![0u8; h];
         f.read_exact(&mut header)?;
-        serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))
+        let header: Header = serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))?;
+        check_format(version, header.format, header.game.groups.is_some()).map_err(bad)?;
+        Ok(header)
     }
 
     /// Reads a file and checks it whole: magic, version, length, checksum. It streams: the
@@ -701,11 +864,7 @@ impl StrategyFile {
             return Err(bad("not a blueprint strategy file".into()));
         }
         let version = u32::from_le_bytes(bytes[8..12].try_into().unwrap());
-        if version != FORMAT_VERSION {
-            return Err(bad(format!(
-                "strategy file format {version}, this code reads {FORMAT_VERSION}"
-            )));
-        }
+        known_format(version).map_err(bad)?;
         let (body, tail) = bytes.split_at(bytes.len() - 8);
         let mut hash = Xxh64::new(0);
         hash.update(body);
@@ -720,6 +879,7 @@ impl StrategyFile {
         }
         let header: Header =
             serde_json::from_slice(&bytes[16..16 + h]).map_err(|e| bad(e.to_string()))?;
+        check_format(version, header.format, header.game.groups.is_some()).map_err(bad)?;
         let data = &body[16 + h..];
         if data.len() as u64 != 2 * header.slots {
             return Err(bad(format!(
@@ -735,39 +895,55 @@ impl StrategyFile {
         Ok(StrategyFile { header, probs })
     }
 
-    /// Checks the strategy is for `game`: same seats, chips, betting tree and buckets.
+    /// Checks the strategy is for `game`: same seats, chips, betting tree and buckets, and the
+    /// same storage groups (a shared file opens only against a game with its groups, and an
+    /// unshared one only against the unshared game).
     pub fn check_game<G: FileGame>(&self, game: &G) -> Result<Layout, String> {
         check_layout(&self.header, self.probs.len() as u64, game)
+    }
+
+    /// Checks the strategy is for the exact version of `game` ([`GameInfo::of_table_exact`]):
+    /// the same table with a block per decision point, whatever `game`'s storage. A response to
+    /// a shared file ([`crate::respond`]) is checked this way. For an unshared game it is
+    /// [`StrategyFile::check_game`].
+    pub fn check_exact_table<B: Bucketer>(&self, game: &TableGame<B>) -> Result<Layout, String> {
+        check_against(
+            &self.header,
+            self.probs.len() as u64,
+            &GameInfo::of_table_exact(game),
+            || Layout::of_table_exact(game),
+        )
     }
 
     /// How much the strategy moved from `before`, the same game's earlier strategy: the
     /// total variation distance (half the sum of the differences, 0 to 1) at each
     /// information set, averaged with `weights` (from [`Export`]). Unreached information
-    /// sets count as uniform on both sides.
+    /// sets count as uniform on both sides. A shared file's sets are its stored ones (a group
+    /// and a bucket), each weighted by its members together.
     pub fn change_from(&self, before: &StrategyFile, layout: &Layout, weights: &[f64]) -> f64 {
         assert_eq!(self.probs.len(), before.probs.len(), "the same game");
         assert_eq!(weights.len() as u64, layout.info_sets(), "a weight per set");
         let first = layout.first_info_sets();
-        // Decision points in fixed groups on every core, the groups' sums added in order: the
-        // same figure on any number of threads.
-        const GROUP: usize = 1024;
-        let nodes = layout.len();
-        let sums: Vec<(f64, f64)> = (0..nodes.div_ceil(GROUP))
+        // Blocks in fixed spans on every core, the spans' sums added in order: the same figure
+        // on any number of threads.
+        const SPAN: usize = 1024;
+        let blocks = layout.len();
+        let sums: Vec<(f64, f64)> = (0..blocks.div_ceil(SPAN))
             .into_par_iter()
             .map_init(
                 || (Vec::new(), Vec::new()),
                 |(a, b), g| {
                     let (mut moved, mut total) = (0.0, 0.0);
-                    for node in (g * GROUP..((g + 1) * GROUP).min(nodes)).map(|n| n as u32) {
-                        let n = layout.actions(node);
+                    for block in (g * SPAN..((g + 1) * SPAN).min(blocks)).map(|b| b as u32) {
+                        let n = layout.block_actions(block);
                         a.resize(n, 0.0);
                         b.resize(n, 0.0);
-                        for bucket in 0..layout.buckets_at(node) {
-                            let weight = weights[(first[node as usize] + bucket) as usize];
+                        for bucket in 0..layout.block_buckets(block) {
+                            let weight = weights[(first[block as usize] + bucket) as usize];
                             if weight <= 0.0 {
                                 continue;
                             }
-                            let s = layout.start(node, bucket);
+                            let s = layout.block_start(block, bucket);
                             decode(&self.probs[s..s + n], a);
                             decode(&before.probs[s..s + n], b);
                             let tv: f64 = a
@@ -819,14 +995,32 @@ impl OpenFile {
 
 /// Checks a strategy of `slots` probabilities with `header` is for `game`.
 fn check_layout<G: FileGame>(header: &Header, slots: u64, game: &G) -> Result<Layout, String> {
-    let want = game.game_info();
-    if header.game != want {
+    check_against(header, slots, &game.game_info(), || game.layout())
+}
+
+/// Checks a strategy of `slots` probabilities with `header` is for the game `want` records,
+/// whose layout `layout` makes: the same game (groups included), the format of that game and
+/// the same number of slots.
+fn check_against(
+    header: &Header,
+    slots: u64,
+    want: &GameInfo,
+    layout: impl FnOnce() -> Layout,
+) -> Result<Layout, String> {
+    if header.game != *want {
         return Err(format!(
             "the strategy is for another game: file {:?}, game {:?}",
             header.game, want
         ));
     }
-    let layout = game.layout();
+    if header.format != want.format_version() {
+        return Err(format!(
+            "the strategy is format {}, a file of this game is format {}",
+            header.format,
+            want.format_version()
+        ));
+    }
+    let layout = layout();
     if layout.slots != slots {
         return Err(format!(
             "{} probabilities for a game with {} slots",
@@ -855,11 +1049,51 @@ fn same_file(a: &fs::File, b: &fs::File) -> io::Result<()> {
     Ok(())
 }
 
+/// Refuses a file of format `version` whose header records `groups` or not: format 1 has no
+/// groups (a format 1 file that records them, as files written before format 2 existed did,
+/// is half made), format 2 has them, and no other format exists. `header_format` is the
+/// header's own `format`, which must be the file's.
+fn check_format(version: u32, header_format: u32, groups: bool) -> Result<(), String> {
+    match (version, groups) {
+        (FORMAT_VERSION, false) | (FORMAT_VERSION_SHARED, true) if header_format == version => {
+            Ok(())
+        }
+        (FORMAT_VERSION | FORMAT_VERSION_SHARED, _) if header_format != version => Err(format!(
+            "the strategy file is format {version} but its header says {header_format}"
+        )),
+        (FORMAT_VERSION, true) => Err(
+            "a format 1 strategy file that records storage groups: a shared game's file is \
+             format 2"
+                .into(),
+        ),
+        (FORMAT_VERSION_SHARED, false) => {
+            Err("a format 2 strategy file without its storage groups".into())
+        }
+        _ => Err(format!(
+            "strategy file format {version}, this code reads {FORMAT_VERSION} and \
+             {FORMAT_VERSION_SHARED}"
+        )),
+    }
+}
+
+/// Refuses a format number this code doesn't read, before the rest of the file is read.
+fn known_format(version: u32) -> Result<(), String> {
+    if version == FORMAT_VERSION || version == FORMAT_VERSION_SHARED {
+        Ok(())
+    } else {
+        Err(format!(
+            "strategy file format {version}, this code reads {FORMAT_VERSION} and \
+             {FORMAT_VERSION_SHARED}"
+        ))
+    }
+}
+
 /// Reads a strategy file through `f` and checks it whole: magic, version, length, checksum,
-/// header, then the number of probabilities against the header, refusing a file for the
-/// same reasons in the same order as [`StrategyFile::from_bytes`]. It streams, keeping the
-/// probabilities (decoded as they are read) only when `keep`. Returns the header, the
-/// probabilities (empty unless kept) and the byte where they start in the file.
+/// header, the format against the header's groups ([`check_format`]), then the number of
+/// probabilities against the header, refusing a file for the same reasons in the same order
+/// as [`StrategyFile::from_bytes`]. It streams, keeping the probabilities (decoded as they are
+/// read) only when `keep`. Returns the header, the probabilities (empty unless kept) and the
+/// byte where they start in the file.
 fn read_checked(f: &fs::File, keep: bool) -> io::Result<(Header, Vec<u16>, u64)> {
     let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, m);
     let len = f.metadata()?.len();
@@ -869,11 +1103,7 @@ fn read_checked(f: &fs::File, keep: bool) -> io::Result<(Header, Vec<u16>, u64)>
         return Err(bad("not a blueprint strategy file".into()));
     }
     let version = u32::from_le_bytes(start[8..12].try_into().unwrap());
-    if version != FORMAT_VERSION {
-        return Err(bad(format!(
-            "strategy file format {version}, this code reads {FORMAT_VERSION}"
-        )));
-    }
+    known_format(version).map_err(bad)?;
     let body = len - 8;
     let h = u32::from_le_bytes(start[12..16].try_into().unwrap()) as u64;
     let mut hash = Xxh64::new(0);
@@ -921,6 +1151,7 @@ fn read_checked(f: &fs::File, keep: bool) -> io::Result<(Header, Vec<u16>, u64)>
         return Err(bad("the header runs past the end of the file".into()));
     }
     let header: Header = serde_json::from_slice(&header).map_err(|e| bad(e.to_string()))?;
+    check_format(version, header.format, header.game.groups.is_some()).map_err(bad)?;
     if read_data != 2 * header.slots {
         return Err(bad(format!(
             "{read_data} bytes of probabilities, the header says {} slots",

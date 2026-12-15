@@ -3,7 +3,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -43,8 +43,19 @@ pub struct Outcome {
     pub ms: f64,
 }
 
+/// What the agent's thread is asked to do, in the order asked.
+enum Work {
+    /// A decision ([`Player::act`]).
+    Decide,
+    /// [`Player::begin_hand`].
+    Begin,
+    /// [`Player::end_hand`], with this seat's result as the caller's view had it.
+    End(Option<i64>),
+}
+
 struct Job {
     id: u64,
+    work: Work,
     state: State,
     seat: usize,
     seed: u64,
@@ -55,12 +66,20 @@ type Probs = Option<Vec<(Action, f64)>>;
 
 struct Reply {
     id: u64,
-    answer: Result<(Action, Probs), ()>,
+    /// A decision's action and chances; `None` for the start or end of a hand. `Err`: the
+    /// agent panicked.
+    answer: Result<Option<(Action, Probs)>, ()>,
 }
 
 /// A player behind a deadline (see the module notes in `latency`).
+///
+/// The agent lives on a thread of its own and is reached only through one queue, so it sees
+/// every call in the order it was made: decisions, and the start and end of each hand (each
+/// with an owned copy of the hand). A start or end of a hand is never dropped: if the agent
+/// is still working on a late decision, it waits in the queue and reaches the agent, in
+/// order, once the agent is free (an agent that learns from its hands, L3's X, misses none
+/// of them, the slow ones included). Only a failed agent is told nothing more.
 pub struct Guarded {
-    inner: Arc<Mutex<Box<dyn Player>>>,
     fallback: Box<dyn Player>,
     guard: Duration,
     drain: Duration,
@@ -68,7 +87,8 @@ pub struct Guarded {
     replies: Receiver<Reply>,
     stop: Arc<AtomicBool>,
     next_id: u64,
-    /// The id of a late decision the agent is still working on.
+    /// The id of the last call the agent hasn't finished yet (a late decision, or a start or
+    /// end of a hand queued behind one): while it is set, decisions fall back as busy.
     pending: Option<u64>,
     failed: bool,
     probs: Vec<(Action, f64)>,
@@ -81,32 +101,49 @@ impl Guarded {
     /// decides. The guard is the deadline less a margin that covers the fallback and the
     /// hand-over. `fallback` must be fast and must not fail.
     pub fn new(agent: Box<dyn Player>, fallback: Box<dyn Player>, guard: Duration) -> Guarded {
-        let inner = Arc::new(Mutex::new(agent));
         let (jobs, inbox) = channel::<Job>();
         let (outbox, replies) = channel::<Reply>();
-        let worker = Arc::clone(&inner);
         let stop = Arc::new(AtomicBool::new(false));
         let worker_stop = Arc::clone(&stop);
+        let mut agent = agent;
         thread::Builder::new()
             .name("latency-guarded-agent".into())
             .spawn(move || {
                 for job in inbox {
-                    worker_stop.store(false, Ordering::SeqCst);
                     let answer = catch_unwind(AssertUnwindSafe(|| {
-                        let mut agent = worker.lock().unwrap_or_else(|p| p.into_inner());
                         let view = View::new(&job.state, job.seat, job.seed).with_rake(job.rake);
-                        let a = agent.act(&view);
-                        (a, agent.probabilities().map(|p| p.to_vec()))
+                        match job.work {
+                            Work::Decide => {
+                                worker_stop.store(false, Ordering::SeqCst);
+                                let a = agent.act(&view);
+                                Some((a, agent.probabilities().map(|p| p.to_vec())))
+                            }
+                            Work::Begin => {
+                                agent.begin_hand(&view);
+                                None
+                            }
+                            Work::End(net) => {
+                                let view = match net {
+                                    Some(net) => {
+                                        View::finished(&job.state, job.seat, job.seed, net)
+                                            .with_rake(job.rake)
+                                    }
+                                    None => view,
+                                };
+                                agent.end_hand(&view);
+                                None
+                            }
+                        }
                     }))
                     .map_err(|_| ());
-                    if outbox.send(Reply { id: job.id, answer }).is_err() {
+                    let failed = answer.is_err();
+                    if outbox.send(Reply { id: job.id, answer }).is_err() || failed {
                         break;
                     }
                 }
             })
             .expect("the agent's thread starts");
         Guarded {
-            inner,
             fallback,
             guard,
             drain: Duration::from_secs(600),
@@ -122,9 +159,10 @@ impl Guarded {
         }
     }
 
-    /// How long `begin_hand` and `end_hand` wait for a late decision to finish before
-    /// leaving the agent out of that call (10 minutes by default). Outside the decision
-    /// clock.
+    /// How long `begin_hand` and `end_hand` wait for the agent to finish them (behind a late
+    /// decision, if one is still running) before returning (10 minutes by default); outside
+    /// the decision clock. A call not finished by then stays queued and reaches the agent, in
+    /// order, once it is free; until then decisions fall back as busy.
     pub fn with_drain(mut self, drain: Duration) -> Guarded {
         self.drain = drain;
         self
@@ -141,13 +179,18 @@ impl Guarded {
         self.last
     }
 
-    /// Takes a late reply if one has come, without waiting.
+    /// Takes the replies that have come, without waiting (`None`) or waiting up to `wait`
+    /// for the pending call to finish.
     fn collect_late(&mut self, wait: Option<Duration>) {
         let Some(id) = self.pending else { return };
+        let deadline = wait.map(|d| Instant::now() + d);
         loop {
-            let r = match wait {
+            let r = match deadline {
                 None => self.replies.try_recv().map_err(|_| ()),
-                Some(d) => self.replies.recv_timeout(d).map_err(|_| ()),
+                Some(t) => self
+                    .replies
+                    .recv_timeout(t.saturating_duration_since(Instant::now()))
+                    .map_err(|_| ()),
             };
             match r {
                 Ok(reply) => {
@@ -162,6 +205,26 @@ impl Guarded {
                 Err(()) => return,
             }
         }
+    }
+
+    /// Queues `work` on `view`'s hand for the agent and sends it.
+    fn send(&mut self, work: Work, view: &View<'_>) -> Option<u64> {
+        let id = self.next_id;
+        self.next_id += 1;
+        let job = Job {
+            id,
+            work,
+            state: view.state().clone(),
+            seat: view.seat(),
+            seed: view.seed(),
+            rake: view.rake(),
+        };
+        let sent = self.jobs.as_ref().is_some_and(|j| j.send(job).is_ok());
+        if !sent {
+            self.failed = true;
+            return None;
+        }
+        Some(id)
     }
 
     fn fallback_act(&mut self, view: &View<'_>) -> Action {
@@ -186,27 +249,16 @@ impl Guarded {
         if self.pending.is_some() {
             return (self.fallback_act(view), Source::Busy);
         }
-        let id = self.next_id;
-        self.next_id += 1;
-        let job = Job {
-            id,
-            state: view.state().clone(),
-            seat: view.seat(),
-            seed: view.seed(),
-            rake: view.rake(),
-        };
-        let sent = self.jobs.as_ref().is_some_and(|j| j.send(job).is_ok());
-        if !sent {
-            self.failed = true;
+        let Some(id) = self.send(Work::Decide, view) else {
             return (self.fallback_act(view), Source::Failed);
-        }
+        };
         let deadline = Instant::now() + self.guard;
         loop {
             let left = deadline.saturating_duration_since(Instant::now());
             match self.replies.recv_timeout(left) {
                 Ok(reply) if reply.id != id => continue,
                 Ok(Reply {
-                    answer: Ok((a, probs)),
+                    answer: Ok(Some((a, probs))),
                     ..
                 }) => {
                     if !view.legal().allows(a) {
@@ -220,7 +272,8 @@ impl Guarded {
                     return (a, Source::Agent);
                 }
                 Ok(Reply {
-                    answer: Err(()), ..
+                    answer: Err(()) | Ok(None),
+                    ..
                 }) => {
                     self.failed = true;
                     return (self.fallback_act(view), Source::Failed);
@@ -238,16 +291,17 @@ impl Guarded {
         }
     }
 
-    /// Runs `f` on the agent once any late decision is done (or the drain time passed, in
-    /// which case the agent is left out of this call).
-    fn with_agent(&mut self, f: impl FnOnce(&mut dyn Player)) {
-        self.collect_late(Some(self.drain));
-        if self.pending.is_some() || self.failed {
+    /// Queues the start or end of a hand for the agent, behind anything it is still doing,
+    /// and waits up to the drain time for it to be done (see [`Guarded::with_drain`]). A
+    /// failed agent is told nothing more.
+    fn hand(&mut self, work: Work, view: &View<'_>) {
+        self.collect_late(None);
+        if self.failed {
             return;
         }
-        let mut agent = self.inner.lock().unwrap_or_else(|p| p.into_inner());
-        if catch_unwind(AssertUnwindSafe(|| f(agent.as_mut()))).is_err() {
-            self.failed = true;
+        if let Some(id) = self.send(work, view) {
+            self.pending = Some(id);
+            self.collect_late(Some(self.drain));
         }
     }
 }
@@ -266,12 +320,12 @@ impl Player for Guarded {
 
     fn begin_hand(&mut self, view: &View<'_>) {
         self.fallback.begin_hand(view);
-        self.with_agent(|a| a.begin_hand(view));
+        self.hand(Work::Begin, view);
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
         self.fallback.end_hand(view);
-        self.with_agent(|a| a.end_hand(view));
+        self.hand(Work::End(view.net()), view);
     }
 
     /// The chances of whichever player decided, the agent or the fallback.
@@ -286,5 +340,40 @@ impl Drop for Guarded {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         self.jobs = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nlhe::Config;
+    use std::sync::Mutex;
+
+    struct Nets(Arc<Mutex<Vec<Option<i64>>>>);
+
+    impl Player for Nets {
+        fn act(&mut self, view: &View<'_>) -> Action {
+            view.check_or_call()
+        }
+        fn end_hand(&mut self, view: &View<'_>) {
+            self.0.lock().unwrap().push(view.net());
+        }
+    }
+
+    /// The end of a hand reaches the agent with the seat's result, as the caller's view had
+    /// it, and with the hand's rake.
+    #[test]
+    fn the_end_of_a_hand_carries_its_result() {
+        let nets = Arc::new(Mutex::new(Vec::new()));
+        let mut g = Guarded::new(
+            Box::new(Nets(Arc::clone(&nets))),
+            Box::new(|v: &View<'_>| v.check_or_call()),
+            Duration::from_secs(5),
+        );
+        let config = Config::new(&[10_000, 10_000], 50, 100, 0, 0).unwrap();
+        let s = State::from_seed(&config, 3);
+        g.end_hand(&View::finished(&s, 0, 1, -250));
+        g.end_hand(&View::new(&s, 1, 1));
+        assert_eq!(*nets.lock().unwrap(), [Some(-250), None]);
     }
 }

@@ -80,6 +80,22 @@ pub struct Game {
     /// follows them too: they are part of the game, not choices. The search crate freezes a
     /// player's earlier decisions on the street when it solves the street again.
     pub frozen: Vec<Option<Vec<f64>>>,
+    /// Decision nodes where the player to act is held to a fixed strategy with a
+    /// probability ([`Restriction`], by node id; empty when none is): Johanson and Bowling's
+    /// data-biased response (L3, `docs/research/runs/l3/DESIGN.md`, 5.3). Unlike a frozen
+    /// node it is not part of the game: the solver plays the mixture and learns the free
+    /// part, a best response treats the node as free (`exploit.rs`), and only the
+    /// restricted measures read it.
+    pub restricted: Vec<Option<Restriction>>,
+}
+
+/// The restriction at one decision node: the player to act follows `fixed`
+/// (`[combo][action]`) with probability `p` and its free strategy, the one the solver learns,
+/// with probability `1 - p`. `p` is in (0, 1]; a node at 0 has no restriction.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Restriction {
+    pub p: f64,
+    pub fixed: Vec<f64>,
 }
 
 impl Game {
@@ -148,6 +164,7 @@ impl Game {
             payoff_shift: 0.0,
             rake: Rake::NONE,
             frozen: Vec::new(),
+            restricted: Vec::new(),
         };
         let mut meets = vec![0.0; game.n(0)];
         game.meets(0, &game.weights[1], &mut meets);
@@ -188,6 +205,10 @@ impl Game {
             self.n(player) * n.actions().len(),
             "a frozen strategy has one row per combo and one entry per action"
         );
+        assert!(
+            self.restricted_at(node).is_none(),
+            "node {node} is restricted: a node is frozen or restricted, not both"
+        );
         if self.frozen.len() < self.tree.nodes.len() {
             self.frozen.resize(self.tree.nodes.len(), None);
         }
@@ -197,6 +218,53 @@ impl Game {
     /// The fixed strategy at `node`, if it has one.
     pub fn frozen_at(&self, node: NodeId) -> Option<&[f64]> {
         self.frozen.get(node).and_then(|f| f.as_deref())
+    }
+
+    /// Holds the player to act at decision node `node` to `fixed` (`[combo][action]` for
+    /// that player, each row a distribution) with probability `p`, in [0, 1]. At `p` = 0 the
+    /// node is left (or made) unrestricted, so a solve is the unrestricted one to the last
+    /// bit. Panics on a node that isn't a decision, is frozen, or a `fixed` that doesn't fit.
+    pub fn restrict(&mut self, node: NodeId, p: f64, fixed: Vec<f64>) {
+        let n = &self.tree.nodes[node];
+        let player = n.player().expect("only a decision node can be restricted");
+        let k = n.actions().len();
+        assert_eq!(
+            fixed.len(),
+            self.n(player) * k,
+            "a restriction has one row per combo and one entry per action"
+        );
+        assert!(
+            (0.0..=1.0).contains(&p),
+            "a restriction's probability is in [0, 1]: {p}"
+        );
+        assert!(
+            self.frozen_at(node).is_none(),
+            "node {node} is frozen: a node is frozen or restricted, not both"
+        );
+        for (h, row) in fixed.chunks_exact(k).enumerate() {
+            let total: f64 = row.iter().sum();
+            assert!(
+                row.iter().all(|&x| x >= 0.0) && (total - 1.0).abs() < 1e-6,
+                "node {node}, combo {h}: a fixed row is a distribution: {row:?}"
+            );
+        }
+        if self.restricted.len() < self.tree.nodes.len() {
+            self.restricted.resize(self.tree.nodes.len(), None);
+        }
+        self.restricted[node] = (p > 0.0).then_some(Restriction { p, fixed });
+    }
+
+    /// The restriction at `node`, if it has one: (p, the fixed `[combo][action]` rows).
+    pub fn restricted_at(&self, node: NodeId) -> Option<(f64, &[f64])> {
+        self.restricted
+            .get(node)
+            .and_then(|r| r.as_ref())
+            .map(|r| (r.p, r.fixed.as_slice()))
+    }
+
+    /// Whether any node is restricted.
+    pub fn has_restriction(&self) -> bool {
+        self.restricted.iter().any(|r| r.is_some())
     }
 
     /// Number of combos in a player's range.

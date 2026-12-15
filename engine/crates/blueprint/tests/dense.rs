@@ -179,7 +179,7 @@ fn same_run<B: Bucketer + Sync>(
             Some((r, s)) => {
                 assert_eq!(r, regrets, "{name}: regrets of {key}");
                 assert_eq!(s, sums, "{name}: strategy sums of {key}");
-                if file.street((key % nodes) as u32) > 0 && !zero(sums) {
+                if file.block_street((key % nodes) as u32) > 0 && !zero(sums) {
                     counted.later_sums += 1;
                 }
             }
@@ -394,6 +394,7 @@ fn the_trainer_runs_the_dense_layout_on_built_tables() {
         ante: 0,
         rake: Default::default(),
         limp: Some(LimpRule::Everyone),
+        share: None,
     };
     let mut spec = index_spec.clone();
     spec.training.dense = Some(DenseSettings::default());
@@ -604,6 +605,7 @@ fn on_built_tables_at_full_size_the_dense_run_is_the_index_run() {
             ante: 0,
             rake: Default::default(),
             limp,
+            share: None,
         };
         let name = format!("six-lean {stack_bb}bb, limp {limp:?}, {iterations} iterations");
         let cfg = spec.training.mccfr_config();

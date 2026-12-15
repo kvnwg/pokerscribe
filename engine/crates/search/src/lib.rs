@@ -50,8 +50,11 @@
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
 
+pub mod adapt;
+pub mod adapt_host;
 pub mod agent;
 pub mod cards;
+pub mod cells;
 pub mod census;
 pub mod equity;
 pub mod floor;
@@ -81,4 +84,6 @@ pub mod valuedata;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
 pub use blueprint::Load;
+pub use cells::{check_cells, Cells, CellsInfo, WithCells};
+pub use leaf::{check_groups, LeafGroups, LeafPlan, Representative};
 pub use solve::{LeafSource, PreflopSettings, Settings, StreetSolve};

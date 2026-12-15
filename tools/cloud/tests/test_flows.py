@@ -805,8 +805,9 @@ def test_artifacts_download_skips_other_jsonl_files_already_there(tmp_path):
     assert control.artifacts(ctx, download=str(dest)) == 0
     assert "downloaded 4" in out[-1]
     fetched = []
-    get_file = ctx.store.get_file
-    ctx.store.get_file = lambda name, path: (fetched.append(name), get_file(name, path))[1]
+    get_files = ctx.store.get_files
+    ctx.store.get_files = lambda names, folder: (fetched.extend(names),
+                                                 get_files(names, folder))[1]
     assert control.artifacts(ctx, download=str(dest)) == 0
     assert fetched == ["artifacts/stages.jsonl"]
     assert "downloaded 1" in out[-1] and "(3 were there already)" in out[-1]
@@ -815,6 +816,35 @@ def test_artifacts_download_skips_other_jsonl_files_already_there(tmp_path):
     assert control.artifacts(ctx, download=str(dest)) == 0
     assert sorted(fetched) == ["artifacts/s1b-menu-part-t2-002.jsonl", "artifacts/stages.jsonl"]
     assert "more" in (dest / "s1b-menu-part-t2-002.jsonl").read_text()
+
+
+def test_artifacts_download_many_in_few_gcloud_calls(tmp_path, monkeypatch):
+    """Thousands of small results (a sharded job's) come down DOWNLOAD_BATCH at a time, each
+    batch in one gcloud call into a folder of its own, then moved into place; a size that
+    doesn't match the listing stops the download, and nothing is left half-done."""
+    monkeypatch.setattr(control, "DOWNLOAD_BATCH", 4)
+    ctx, _fake, out = make_ctx(tmp_path)
+    for k in range(10):
+        ctx.store.put_bytes(f"artifacts/s1b-r0s-t-nits-{k:02d}.json", b"r" * (k + 1))
+    calls = []
+    get_files = ctx.store.get_files
+    ctx.store.get_files = lambda names, folder: (calls.append(len(names)),
+                                                 get_files(names, folder))[1]
+    dest = tmp_path / "got"
+    assert control.artifacts(ctx, download=str(dest)) == 0
+    assert calls == [4, 4, 2] and "downloaded 10" in out[-1]
+    assert sorted(os.listdir(dest)) == [f"s1b-r0s-t-nits-{k:02d}.json" for k in range(10)]
+    assert all((dest / f"s1b-r0s-t-nits-{k:02d}.json").read_bytes() == b"r" * (k + 1)
+               for k in range(10))
+    # A short file (the listing says otherwise) stops it, and the batch folder is gone.
+    ctx.store.put_bytes("artifacts/s1b-r0s-t-nits-10.json", b"x" * 50)
+    real_list = ctx.store.list
+    ctx.store.list = lambda prefix: [(n, s + 1 if n.endswith("-10.json") else s)
+                                     for n, s in real_list(prefix)]
+    with pytest.raises(StoreError, match="s1b-r0s-t-nits-10.json: 50 bytes, the bucket lists 51"):
+        control.artifacts(ctx, download=str(dest))
+    assert not (dest / "s1b-r0s-t-nits-10.json").exists()
+    assert sorted(os.listdir(dest)) == [f"s1b-r0s-t-nits-{k:02d}.json" for k in range(10)]
 
 
 # --- whole simulated runs ------------------------------------------------------------------------

@@ -9154,6 +9154,209 @@ times", fresh seeds (1,301,573 + i). bb/100, ± one SE.
 - **Next**: the trade-offs p1, p2, p3, p5 and p6 stay with Kevin before S_pf is adopted; S1b's
   plan names S_pf as the searcher if he continues S1b.
 
+## S1b.0, S_pf's trade-offs p1, p3 and p5 on lab_t: read once, one measured cost in p1 (9 Dec 2026)
+
+For the manager: `runs/s1b/b_lab/pf/tradeoffs/PREREG.md` with Amendments 1 to 3, $0 in this
+container and three runner containers; joined (`join_tr.py`, every shard's sha256 checked) and
+read once on 9 Dec at 03:14 UTC. Full record: `runs/s1b/b_lab/pf/tradeoffs/results/README.md`.
+The proxy is the preflop search `pfsearch:` (S_pf's preflop solves, the blueprint after the
+flop) on **lab_t**, a sibling training of lab_n's spec (Amendment 1: lab_n's key wasn't
+available). c is the current setting's cost (positive: the alternative does better); tables
+120,000 hands each, "replayed 6 times"; E LBR6-wide-T, 48,000 deals paired. bb/100, ± one SE.
+
+| Arm (alternative) | c pooled at the tables | Worst table bound | c_E (LBR6-wide-T) | Reads |
+| --- | --- | --- | --- | --- |
+| P1t, trigger 0.25 bb | **-0.53 ± 0.09** | +0.36 | +0.16 ± 1.24 | current better (pooled, nits, lags, maniacs) |
+| P1s, 4 × precision | **-0.26 ± 0.07** | +0.56 | +1.68 ± 1.17 | current better (pooled, tags) |
+| P1l, both pick, 16 lanes | **+0.76 ± 0.14** | +2.58 | **-25.85 ± 2.64** | costs (pooled, mixed, tags, lags); current better at E |
+| P1p, final iteration | -0.19 ± 0.08 | +0.50 | -3.33 ± 1.31 | current better (tags, E) |
+| P3, 80,000 deals | +0.12 ± 0.14 | +2.08 | -22.99 ± 2.70 | no cost; current better at E |
+| P5, range floor 2% | +0.09 ± 0.04 | +0.99 | -2.77 ± 0.89 | costs at maniacs (+0.52 ± 0.19); current better at E |
+| P3r, another draw (beside) | +0.14 ± 0.15 | +2.11 | -20.89 ± 2.55 | the leaf tables' draw |
+
+- **p1**: not under the line (P1l's bound +2.58). One measured cost: letting both players pick
+  the flop continuations wins +0.76 ± 0.14 pooled at the tables (mixed +1.54 ± 0.42), while
+  LBR6-wide-T wins more against it, +4.96 ± 2.24 beside the draw (against P3r, written after
+  the reading, `beside_p3r.py`). A candidate for its own test, not adopted. The other three
+  settings cost nothing measurable; the trigger and the precision are better than their
+  alternatives at the tables.
+- **Kevin's decision (9 Dec 2026, on the manager's recommendation)**: S_pf is adopted with p1,
+  p3 and p5 at their current settings; P1l is not adopted (its table gain comes with more loss
+  to LBR6-wide-T, and resistance to exploitation ranks above it).
+- **p3**: no measured cost; "not under the line" only by resolution (maniacs' bound +2.08;
+  a plain redraw reaches +2.11).
+- **p5**: under the line; one flag at maniacs, of 56 readings where about 0.7 are expected by
+  chance; the floor is worse against LBR6-wide-T.
+- **Beside: the leaf tables' draw moves LBR6-wide-T by about 21** (C's tables against P3r's,
+  the same build on another seed, 20.89 ± 2.55; the gap is after the flop), seven times E's
+  SE, and the tables not at all (P3r pooled +0.14 ± 0.15). An E figure of a preflop-search
+  agent on one draw carries that spread. Nothing completed is reinterpreted.
+- **Beside, never judged**: no fallback and no illegal action in any arm; the engine could
+  not replay 16 of about 2.3 million decisions in each comparison; C's compare.py flags are
+  the lab blueprint's known ones (10 folds of AA before the flop in 840,000 hands).
+- **Deviations**: Amendments 1 to 3 (lab_t; two clock fields; the split over four containers,
+  with the leaf tables checked on content); two container restarts (shards replayed whole);
+  the preflop search's solve times can't be reported (`search lbr6` records them only for
+  `search6:` names).
+- **Compute**: 61.4 core-hours judged (E 48.9, T 12.5), from 20:00 UTC on 8 Dec to 03:13 on
+  9 Dec. **$0.** Every shard is in `results/shards.tar.xz`; re-reading it reproduces the
+  reading byte for byte.
+
+## S1b.0: (b) at full scale, the pilot run and read; the judged run costed and resized (9 to 10 Dec 2026)
+
+The pilot of `runs/s1b/r0_search/PLAN.md` ran on 9 Dec 2026 under Kevin's small-run rule
+(launch commit `0cd5baa8`, c4a-highmem-64 Spot, cap $4.80): 155 of 155 shards, no retry, no
+restart, about **$1.87**, 0.8 hours of machine; the machine and disk deleted, the bucket kept
+(`runs/s1b/r0_search/pilot_results/`: the report, 630 files and their sha256s, from the
+manager's #235). Read once by the frozen reader (`read.json`); as pre-registered, its G, H and P
+are not a result and are not quoted.
+
+- **Stops**: none tripped. No illegal action; 0 fallbacks in the speed run's 27 decisions; no
+  table where S loses to R+ by 3 SE; no failed shard; a private peak of 3.71 GB at most; 8 major
+  faults at most; the central projection for S alone $8.91, under the $20 stop.
+- **Rates**: the leaf tables at 250,000 deals in 939 s (14,595 CPU-seconds on 64 cores, 8.4 GB);
+  core-seconds a hand 0.15 for R+ against B0, 2.54 for S against R+, 2.73 for S_pf (S at the
+  bottom of the 2.4 to 7.2 estimated). Decision speed (12 deals, reported): median 346 ms, p95
+  6.3 s, worst 6.4 s, no deadline violation.
+- **[P] values**: N_T **7,800** hands a table by the rule as first written (per-deck sd of H
+  16.66, projected SE_H 2.91; 10,200 had been estimated from the lab's spreads), replaced by
+  Amendment 2's **30,000** (below); 5 GB reserved a searching shard, so 64
+  slots; the speed run at 300 deals; **route B** (the leaf built on a c4a-highcpu-64, then the
+  play run on c4a-highmem-64 reusing it; $3.11 cheaper than one machine). `judged.json`,
+  `judged-build.json`, their two settings examples and `LAUNCH_JUDGED.md`.
+- **Amendment 2 (10 Dec, before the judged run; `PLAN.md`)**: with the budget raised to $2,000
+  (Kevin, 10 Dec), the run is sized for a clear answer, not for the old $100. N_T is the smallest
+  multiple of 600 with a clear reading (closes or falls short) with probability 0.99 if the lab's
+  gain carries over whole (f = 1.0): **30,000** hands a table, projected SE_H 1.48 (SE_G 1.09),
+  the can't-tell window 2.9 bb/100 wide instead of 5.7. Odds at 30,000: f = 0.5 falls short
+  100%; f = 1.0 closes 0%, can't tell 1%, falls short 99%; f = 1.25 2%, 45%, 52%; f = 1.5 60%,
+  39%, 1%. Separating f = 1.25 from 1.5 with 95% would need 95,400 hands ($28.66 S alone): not
+  chosen, listed for Kevin. The 7,800-hand projection ($8.91, odds 1%, 40%, 59% at f = 1.0) is
+  kept in `read.json` as read.
+- **Projected cost and caps at 30,000** (the reader's `project()`; 1.25 x central, rounded up;
+  the build run $6.71 central, cap $8.40, unchanged): S alone central **$13.92**, cap **$18**
+  (play $9.60, 3.1 h); S and S_pf central **$20.76**, cap **$26** (play $17.60, 6.0 h). At 21,600
+  hands (a clear reading 95%): $12.02 and $16.95, caps $16 and $22; at 36,000: $15.27 and
+  $23.49, caps $20 and $30. Shards stay 120 hands for t and p (the search caches are bounded
+  at 1,024 entries a searcher and persist across a shard's hands; longer shards' memory was
+  never measured), so the play run has 2,101 shards (S alone) or 3,851, about 8,400 or 15,400
+  small files.
+- **The file transfers (#236)**: the supervisor uploaded each artifact with its own gcloud call
+  and listing (the pilot's 630 kept pace, but 15,400 at the same rate would trail the run by
+  hours) and the Mac's download was one call a file (630 in 19 minutes). #236 uploads the small
+  ones 500 to a call with one listing and checks each size, and downloads them the same way;
+  real gcloud is first exercised by the build run's small records. It is to merge before the
+  play run (`LAUNCH_JUDGED.md`, step 1).
+- The judged run's engine includes #228 and #230 (S's and S_pf's play unchanged bit for bit, the
+  solver's CPU 2.6 to 5% lower); `judged.json`'s sources are taken after they merge. The tests
+  now check `pilot.json` against the pilot's own sources record and `judged.json` against the
+  checkout, and a route B stand-in test plays the build run, then the play run from only what its
+  reuse brings.
+
+- **Kevin's decision (10 Dec, relayed by the manager; `PLAN.md`, "Kevin's decision")**: S and
+  S_pf at 30,000 hands a table, the judged run capped at **$26** (the build run $8.40, the play
+  run $17.60, route B), the caps now in the two settings examples. The kept tables (119.1 GB)
+  stay in the bucket until 30 days after the judged run's report, then are deleted unless S1b's
+  (b) launch on R0-P is approved by then. `LAUNCH_JUDGED.md` is the launch from Kevin's Mac, for
+  his row only.
+
+The judged run launches from Kevin's Mac once its PR is on main. Nothing promoted or tuned.
+
+## S1b.0: (b) on R0-P, the judged run, read once: G +8.7, H -5.9, falls short (11 to 13 Dec 2026)
+
+The judged run of `runs/s1b/r0_search/PLAN.md` at Amendment 2's size, launched from Kevin's Mac
+with `LAUNCH_JUDGED.md`, route B, Kevin's cap $26: the build run (c4a-highcpu-64 Spot, launch
+`2396d01c`, cap $8.40) on 11 to 12 Dec, then the play run (c4a-highmem-64 Spot, launch
+`e8f7e623` with #246, cap $15.80) on 12 to 13 Dec. Mark 3's sha256 matched in both runs. Folder:
+`runs/s1b/r0_search/judged_results/` (report, notes, sha256s, the build's records, the play run's
+15,410 files packed, `read.json`). Read once by the frozen reader (sha256 as in PLAN.md) on main
+`e8f7e623`, by the manager on 13 Dec. Nothing promoted or tuned.
+
+- **Completeness**: 3,851 of 3,851 shards, none failed or retried, no preemption or restart; b,
+  t and p at 30,000 hands at each of the seven training tables (35,000 decks, 210,000 hands a
+  row pooled); short of plan at no row; no deck left out; 0 hands over and 0 unreplayable;
+  `sha256sum -c` passes on the download. The largest t or p max_major_faults is 16 (stop at
+  5,000); peak private 4.13 GB a shard.
+- **Figures** (bb/100, pooled over the seven tables, SE from the decks):
+
+  | Figure | bb/100 |
+  | --- | ---: |
+  | G = S - R+ | **+8.72 +/- 1.23** |
+  | P = S_pf - R+ | +7.97 +/- 1.24 |
+  | R+ - B0 | -14.63 +/- 1.13 |
+  | H = S - B0 | **-5.91 +/- 1.55** |
+  | H_pf = S_pf - B0 | -6.66 +/- 1.55 |
+  | S_pf - S | -0.75 +/- 0.56 |
+
+- **Reading: falls short.** H is 7.4 bb/100 below +1.5, far outside the can't-tell window
+  (PLAN.md's three outcomes). The check, R+ - B0 against R0-P's -18.3 +/- 2.5, has z 1.34, not flagged.
+- **Transfer**: f = G / 13.44 = **0.65**, Fieller 95% [0.43, 1.01]; f_pf = 0.60 [0.38, 0.97].
+  About two thirds of the lab's search gain carries over to Mark 3; the whole gain (f = 1) sits
+  at the interval's edge.
+- **Per table** (H = S - B0, then G = S - R+): fish247 -8.85 +/- 3.02 (G +7.51); lags +0.94 +/-
+  3.13 (+9.01); maniacs -8.36 +/- 4.80 (+17.20); mixed -8.88 +/- 3.91 (+1.95); nits +18.80 +/-
+  2.00 (+9.54); stations **-51.25 +/- 7.13** (+6.36); tags +16.22 +/- 2.32 (+9.49). S beats R+ at
+  every table (no table where S loses by 3 SE). The deficit against B0 is mostly the blueprint's:
+  R+ - B0 is -57.6 at stations, which search narrows but cannot close.
+- **Preflop search** (S_pf over S): -0.75 +/- 0.56, no gain at full scale.
+- **Problems the reader counts**: preflop all-ins 100bb deep with weak or medium hands (AKo most
+  often, 45 at fish247 in G), and one AA folded before the flop (lags). They come from
+  Mark 3's preflop play, which S does not search.
+- **Decision speed** (the speed run, 903 decisions, one thread, guard 59 s, deadline 60 s,
+  reported, not a gate): median 281 ms, p95 13.0 s, p99 32.5 s, worst 40.9 s; 0 fallbacks, 0
+  deadline violations; multiway pots median 1.37 s, p95 1.78 s.
+- **Cost**: about **$21.08** of the $26 cap: build $9.85 (over its $8.40 cap by $1.45, all from
+  the 320 GB disk billed while the stopped machine waited 17 h; GCE's time limit stops the
+  machine, not the disk), recovery $0.05 (two helper VMs read the four files the build run had
+  not uploaded off its disk, cap $0.50, Kevin's OK), play $11.18 (cap $15.80, about 4.75 h).
+  Billing lags; these are list-price estimates.
+- **Incident**: the build run uploaded the 117.8 GB leaf table twice and ran out of time before
+  its last four small files (fixed by #246: each file once, small results first). The play run on
+  #246 had no failed upload.
+- **Kept tables** (119.1 GB) stay in the bucket until 12 Jan 2027 (30 days after this report),
+  then are deleted unless (b) on R0-P is approved by then (Kevin, 10 Dec).
+
+## S1b.0: why Mark 3 loses to B0, a diagnosis from the judged run's hands, $0 (14 Dec 2026)
+
+A worker session for the manager, on its brief of 14 Dec: where R+ (Mark 3 as the judged run
+played it) loses to B0, whether the reader's preflop all-ins and the folded AA are a bug, and
+what that says for blueprint 2 (#241, #242, #237). $0: a cloud session's container (4 cores), no
+paid or cloud run, nothing trained for play, nothing promoted or tuned. Write-up:
+`runs/s1b/r0_search/DIAGNOSIS.md`; scripts and outputs: `runs/s1b/r0_search/diagnosis/`. The
+judged run's files, the reader and `judged.json` are unchanged.
+
+- **Method**: the shards keep results, not actions. B0 replayed exactly (210,000 of 210,000
+  hands); R+'s lines found by a search over its menu that reproduces each hand's recorded
+  result, nine luck features and R+'s own flags; each hand's recorded figure put on the first
+  decision where R+ parts from B0. The parts add up to read.json's totals (stations
+  -57.61 +/- 4.65; pooled -14.63 +/- 1.12 against read.json's 1.13).
+- **Where, pooled**: before the flop -12.87 +/- 0.95 (limped pots -6.63 +/- 0.48, raised pots
+  -3.67 +/- 0.68 with maniacs -18.8, folded to R+ -2.56 +/- 0.43); after the flop, weak-hand bets
+  into four or more players -2.87 +/- 0.27 (stations -18.6, fish247 -2.0), the rest
+  +1.10 +/- 0.48. Largest kinds: preflop folds where B0 plays on -5.68 +/- 0.35 (negative at
+  every table), smaller preflop raises -3.40 +/- 0.41.
+- **Stations (-57.6)**: limped pots -38.6 +/- 3.9; weak-hand bets into four or more players
+  -18.6 +/- 1.8 (11bb a bet, a fifth of them all in at about 98bb into 5bb; heads-up and
+  three-way the same bets cost nothing); preflop folds -15.0 +/- 1.2.
+- **The all-ins and the AA fold: not a bug.** 583 flags, 331 AKo (percentile 0.054 against the
+  label's 0.05); every placed all-in is the all-in action of the node the tree read (606 of 606
+  spot-lines), with no translation or read-rule fault. Half come from the limp read moving the
+  spot a raise level up. Cost -2.06 +/- 0.28 pooled; all-ins with top-5% hands another
+  -0.64 +/- 0.19. The AA fold is a five-way 4-bet line self-play rarely reaches, -0.17 at lags.
+  No fix PR.
+- **Lab stand-in** (Mark 3's tree and schedule on 10 postflop buckets, 16M then 64M iterations,
+  local): at the stations bet spots its all-in with a weak hand is 0.000 heads-up and three-way
+  by 16M, but 0.093 (16M) and 0.052 (64M) in pots of four or more, where 11% and then 3% of the
+  spots are still uniform. At the all-in spots AKo moves all in 40% (16M) and 31% (64M); the AA
+  spot is never reached.
+- **For blueprint 2**: B's sizes reach the raised pots (at most +3.7 pooled) and the menu
+  all-ins (at most +1.2); limped pots stay with the limp read (C +0 to +4 pooled at equal
+  training; training 2.8 times longer +3.3 +/- 0.7); the multiway weak-hand bets need training
+  coverage in pots of four or more (four times the training roughly +0.7 pooled, if Mark 3
+  moves as the lab does) or a menu change (Kevin's, safeguard 1), ceiling +2.9 pooled. Mark 3's
+  own frequencies at every spot: one $0 command on Kevin's Mac (DIAGNOSIS.md, section 2).
+- **Cost**: $0.
+
 ## S1b: a stronger base blueprint, planned at $0 (10 Dec 2026)
 
 A worker for Manager Fred, after Kevin raised the budget to $2,000 (10 Dec) and asked for the

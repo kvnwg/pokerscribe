@@ -25,6 +25,11 @@ build options:
                            buckets on one street
   --streets LIST           which tables to build, in order (default river,turn,flop).
                            The turn needs river.abs in DIR, the flop needs turn.abs
+  --over DIR               build over the tables in DIR instead of those in --out, and copy
+                           DIR's other streets into --out byte for byte: a set with its own
+                           count on some streets. --streets is then flop, turn,flop or
+                           river,turn,flop, and the set in --out must chain at the end.
+                           Design B's tables: --flop 1000 --streets flop --over K200DIR
   --river-feature NAME     ochs (default) or equity
   --opponent-clusters N    opponent groups for ochs (default 8)
   --turn-histogram NAME    buckets (default: over the river table's buckets) or equity
@@ -73,6 +78,7 @@ fn number<T: std::str::FromStr>(name: &str, value: &str) -> T {
 fn build(args: &[String]) {
     let mut settings = Settings::new(200);
     let mut out: Option<PathBuf> = None;
+    let mut over: Option<PathBuf> = None;
     let mut streets = vec![Street::River, Street::Turn, Street::Flop];
     let mut threads = 0usize;
     let mut opponent_clusters = 8u8;
@@ -89,6 +95,7 @@ fn build(args: &[String]) {
         };
         match arg.as_str() {
             "--out" => out = Some(PathBuf::from(value())),
+            "--over" => over = Some(PathBuf::from(value())),
             "--buckets" => {
                 let n = number(arg, value());
                 settings.flop.buckets = n;
@@ -167,9 +174,20 @@ fn build(args: &[String]) {
             .build_global()
             .expect("the thread pool is set once");
     }
+    // With --over, the tables built over and the streets copied come from there. They are
+    // checked before anything is written.
+    let mut base = over
+        .as_deref()
+        .map(|dir| Base::open(dir, &out, &streets, &settings));
     std::fs::create_dir_all(&out).unwrap_or_else(|e| fail(&format!("{}: {e}", out.display())));
+    if let Some(base) = &base {
+        base.copy_into(&out);
+    }
     let deck = settings.deck();
-    let load = |street: Street| -> Table {
+    let load = |street: Street, base: &mut Option<Base>| -> Table {
+        if let Some(base) = base {
+            return base.take(street);
+        }
         let path = out.join(street.file_name());
         Table::load(&path)
             .unwrap_or_else(|e| fail(&format!("{e}\nbuild the {} table first", street.name())))
@@ -179,7 +197,7 @@ fn build(args: &[String]) {
     let mut turn_equity: Option<HandEquity> = None;
     let mut river: Option<Table> = None;
     let mut turn: Option<Table> = None;
-    for street in streets {
+    for &street in &streets {
         eprintln!(
             "{}: building, {} buckets, {} threads",
             street.name(),
@@ -198,7 +216,9 @@ fn build(args: &[String]) {
                         equity,
                         bins: bins as u32,
                     },
-                    _ => NextLabels::Table(river.get_or_insert_with(|| load(Street::River))),
+                    _ => NextLabels::Table(
+                        river.get_or_insert_with(|| load(Street::River, &mut base)),
+                    ),
                 };
                 let (table, report, hand_equity) = builder::build_histogram_street(
                     deck,
@@ -212,7 +232,7 @@ fn build(args: &[String]) {
                 (table, report)
             }
             Street::Flop => {
-                let turn = turn.get_or_insert_with(|| load(Street::Turn));
+                let turn = turn.get_or_insert_with(|| load(Street::Turn, &mut base));
                 let turn_equity = turn_equity.get_or_insert_with(|| {
                     builder::hand_equity(deck, Street::Turn, &NextEquity::River(equity))
                 });
@@ -245,6 +265,148 @@ fn build(args: &[String]) {
             _ => {}
         }
     }
+    if let Some(base) = base {
+        base.finish(&out);
+    }
+}
+
+/// The tables a `--over` build starts from: checked as one set, the one built over handed
+/// out, the streets not built copied.
+struct Base {
+    dir: PathBuf,
+    /// The table the first street built is built over (the turn for a flop), until handed
+    /// out. The others are not kept.
+    over: Option<Table>,
+    /// The streets copied into `--out`, and their checksums.
+    copied: Vec<(Street, String)>,
+}
+
+impl Base {
+    fn open(dir: &Path, out: &Path, streets: &[Street], settings: &Settings) -> Base {
+        let order = [Street::River, Street::Turn, Street::Flop];
+        if !(1..=3).any(|n| streets == &order[3 - n..]) {
+            fail(
+                "with --over, --streets is flop, turn,flop or river,turn,flop: a street built \
+                 anew needs every street before it built over it, or the set would not chain",
+            );
+        }
+        let same = |a: &Path, b: &Path| match (a.canonicalize(), b.canonicalize()) {
+            (Ok(a), Ok(b)) => a == b,
+            _ => false,
+        };
+        // A directory not made yet is not `dir`.
+        if same(dir, out) {
+            fail("--over and --out are the same directory: the tables in it would be replaced");
+        }
+        let abstraction = Abstraction::load(dir).unwrap_or_else(|e| {
+            fail(&format!(
+                "{e}\n--over needs a directory of built tables ({})",
+                dir.display()
+            ))
+        });
+        if abstraction.deck().ranks() != settings.ranks {
+            fail(&format!(
+                "the tables in {} are for a deck of {} ranks: give --ranks {}",
+                dir.display(),
+                abstraction.deck().ranks(),
+                abstraction.deck().ranks()
+            ));
+        }
+        abstraction
+            .check_chain()
+            .unwrap_or_else(|e| fail(&format!("{}: {e}", dir.display())));
+        let copied = [Street::Flop, Street::Turn, Street::River]
+            .into_iter()
+            .filter(|s| !streets.contains(s))
+            .map(|s| (s, abstraction.table(s).unwrap().checksum()))
+            .collect();
+        let [_, turn, river] = abstraction.into_tables();
+        let over = match streets[0] {
+            Street::Flop => Some(turn),
+            Street::Turn => Some(river),
+            _ => None,
+        };
+        Base {
+            dir: dir.to_path_buf(),
+            over,
+            copied,
+        }
+    }
+
+    /// Copies the streets not built into `out`, each file as it is, under a temporary name
+    /// first (as `Table::save`).
+    fn copy_into(&self, out: &Path) {
+        for (street, checksum) in &self.copied {
+            let from = self.dir.join(street.file_name());
+            let to = out.join(street.file_name());
+            let tmp = to.with_extension("abs.tmp");
+            std::fs::copy(&from, &tmp)
+                .and_then(|_| std::fs::rename(&tmp, &to))
+                .unwrap_or_else(|e| {
+                    fail(&format!(
+                        "copying {} to {}: {e}",
+                        from.display(),
+                        to.display()
+                    ))
+                });
+            eprintln!(
+                "{}: copied from {}, checksum {checksum}",
+                street.name(),
+                self.dir.display()
+            );
+        }
+    }
+
+    /// The table of `street` in the directory, to build over.
+    fn take(&mut self, street: Street) -> Table {
+        match self.over.take() {
+            Some(table) if table.header().street == street => table,
+            _ => fail(&format!(
+                "the {} table of {} is not one to build over",
+                street.name(),
+                self.dir.display()
+            )),
+        }
+    }
+
+    /// Checks the new set in `out`: it loads as one set, it chains, and the copied streets
+    /// are the directory's byte for byte. Logs the copies.
+    fn finish(self, out: &Path) {
+        let set =
+            Abstraction::load(out).unwrap_or_else(|e| fail(&format!("{}: {e}", out.display())));
+        set.check_chain()
+            .unwrap_or_else(|e| fail(&format!("{}: {e}", out.display())));
+        for (street, checksum) in &self.copied {
+            let from = std::fs::read(self.dir.join(street.file_name()));
+            let to = std::fs::read(out.join(street.file_name()));
+            match (from, to) {
+                (Ok(a), Ok(b)) if a == b => {}
+                _ => fail(&format!(
+                    "{} in {} is not {}'s byte for byte",
+                    street.file_name(),
+                    out.display(),
+                    self.dir.display()
+                )),
+            }
+            assert_eq!(&set.table(*street).unwrap().checksum(), checksum);
+            let line = serde_json::json!({ "copied": {
+                "street": street,
+                "from": self.dir.display().to_string(),
+                "checksum": checksum,
+                "buckets": set.buckets(*street),
+            }});
+            append_log(out, &line);
+        }
+        let counts: Vec<String> = [Street::Flop, Street::Turn, Street::River]
+            .iter()
+            .map(|&s| format!("{} {}", s.name(), set.buckets(s)))
+            .collect();
+        eprintln!(
+            "{}: one set, {} buckets, each table built over the next",
+            out.display(),
+            counts.join(", ")
+        );
+    }
 }
 
 fn print_report(r: &Report, path: &Path) {
@@ -272,7 +434,14 @@ fn print_report(r: &Report, path: &Path) {
 
 /// Appends the report and the settings to `build_log.jsonl` in the output directory.
 fn log_report(out: &Path, report: &Report, settings: &Settings) {
-    let line = serde_json::json!({ "report": report, "settings": settings });
+    append_log(
+        out,
+        &serde_json::json!({ "report": report, "settings": settings }),
+    );
+}
+
+/// Appends a line to `build_log.jsonl` in the output directory.
+fn append_log(out: &Path, line: &serde_json::Value) {
     let path = out.join("build_log.jsonl");
     let result = std::fs::OpenOptions::new()
         .create(true)
@@ -399,6 +568,17 @@ fn check(args: &[String]) {
     }
     let results = checks::run(&abstraction);
     let mut failed = 0;
+    // That each table was built over the next one in the directory (a mixed set included).
+    let chain = abstraction.check_chain();
+    println!(
+        "{} tables chain: {}",
+        if chain.is_ok() { "ok  " } else { "FAIL" },
+        chain.as_ref().err().map_or_else(
+            || "the flop was built over this turn table, the turn over this river table".into(),
+            String::clone
+        )
+    );
+    failed += chain.is_err() as usize;
     for r in &results {
         println!(
             "{} {}: {}",
@@ -408,7 +588,7 @@ fn check(args: &[String]) {
         );
         failed += !r.passed as usize;
     }
-    println!("{} checks, {} failed", results.len(), failed);
+    println!("{} checks, {} failed", results.len() + 1, failed);
     if failed > 0 {
         std::process::exit(1);
     }
