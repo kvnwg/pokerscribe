@@ -728,7 +728,14 @@ def agent_decision(h: Hand, me: int, name: str):
     one move drawn (agent_spec), as an instruction that simulate.app_move plays exactly
     (basis "agent"). When the engine can't follow the hand it checks, or folds to a bet
     (basis "agent-fallback", counted). When the engine's hand is over by rounding (HandOver) it
-    checks, or calls the sliver (basis "agent-over", counted): there is nothing to decide."""
+    checks, or calls the sliver (basis "agent-over", counted): there is nothing to decide. The
+    instruction carries the strategy's name (``agent``), for count_agent's counts by name."""
+    adv = _agent_decision(h, me, name)
+    adv.agent = name
+    return adv
+
+
+def _agent_decision(h: Hand, me: int, name: str):
     from app.poker.advice import Advice
 
     if h.rng_key is None:
@@ -795,7 +802,9 @@ def off_tree_note(name: str, state, h: Hand):
 
 def count_agent(stats, adv) -> None:
     """A Rust strategy's decisions, those the engine couldn't replay, and those with the hand
-    over in the engine (HandOver), in stats["agent"]; a table blueprint's decisions off its
+    over in the engine (HandOver), in stats["agent"], and the same by the strategy's name in
+    stats["agent_by_name"] ({name: {"decisions", "unreplayable", "hand_over"}}: two strategies
+    compared are told apart, whichever play they were in); a table blueprint's decisions off its
     abstract tree by agent and street (off_tree_note) in stats["off_tree"]:
     {name: {street: [decisions, off tree]}}."""
     note = getattr(adv, "off_tree", None)
@@ -805,6 +814,13 @@ def count_agent(stats, adv) -> None:
         cell[0] += 1
         cell[1] += int(off)
     if adv.basis in ("agent", "agent-fallback", "agent-over"):
+        name = getattr(adv, "agent", None)
+        if name is not None:
+            cell = stats.setdefault("agent_by_name", {}).setdefault(
+                name, {"decisions": 0, "unreplayable": 0, "hand_over": 0})
+            cell["decisions"] += 1
+            cell["unreplayable"] += int(adv.basis == "agent-fallback")
+            cell["hand_over"] += int(adv.basis == "agent-over")
         counts = stats.setdefault("agent", defaultdict(int))
         counts["decisions"] += 1
         if adv.basis == "agent-over":

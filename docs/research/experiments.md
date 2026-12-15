@@ -9597,8 +9597,26 @@ limps at k200, cap $180; A0 on his Mac). See `runs/s1b/blueprint2/route_l/` (`LA
   merged graph (item 3; `search/tests/merged_graph.rs`); the bindings would not have linked on
   macOS without maturin (`engine/crates/py/build.rs`); the launch line's wording; a race in one
   job test.
-- **The free check** (section 8): Vlm and C training at the time of writing; its readings go
-  in `free_check/plan.json` before any of them runs, are read once and get their own entry.
+- **The free check** (section 8): Vlm and C training at the time of writing. Its readings,
+  items (i) to (vi), are pre-registered in `free_check/plan.json` (commands, sizes, seeds, the
+  binaries', tables' and tools' sha256s, every stop rule as a number) and run by
+  `free_check/readings.sh`, read once by `summarize.py`; they get their own entry. Item (v)
+  uses a build of this branch with the leaf walk's fix (`search` `fe820e25...`). For item (v),
+  `compare.py --save` now keeps the Rust strategies' counts by name (`agent_by_name`), so a
+  decision of the searcher's the engine could not replay is told apart from the base's (test in
+  `app/tests/test_agent_seat.py`).
+- **The readings' dry run** (`DRY=1`, results outside the repository, nothing judged): every
+  step on stand-ins (Vlm's 16M and 32M stages, six-test files of 2M iterations for BR6) at
+  small sizes, twice, the second time with the final scripts: 41 steps, each exit 0,
+  `summarize.py` read them all. The leaf build on the merged 32M stage (200 deals) wrote
+  120,922 nodes' tables; the searcher at one seat among five (4 deals) searched 10 of its 39
+  decisions, 7 solves, no fallback, unsolved or `unmet`; the stop rules fired as written on the
+  small sample (De's bound at 8 deals). Found and fixed on the way: the arena's figure is in its
+  printed line, not its `--out` report; the coverage rows pair by position (12 of the 606
+  preflop spot-lines share a hand and decision with another); the dry run's big files now go
+  to its own folder; the step memory is the process group's proportional set size.
+- **CI**: `tools/s1b_bp2/tests` (62 tests, about a minute) was not in `pytest.ini`'s
+  `testpaths`, so CI had not run them; added.
 - **Not verified**: the listing of Mark 3's run folder on Kevin's Mac (the Mac is offline; the
   brief's step 2 takes it); macOS itself (the container is Linux).
 

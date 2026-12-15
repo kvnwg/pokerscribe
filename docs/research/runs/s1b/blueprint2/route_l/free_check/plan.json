@@ -1,0 +1,141 @@
+{
+ "name": "s1b-route-l-free-check",
+ "plan": "docs/research/runs/s1b/blueprint2/PLAN.md, section 8 (the free check's additions, items (i) to (vi))",
+ "registered": "2026-12-15, before any reading (Vlm still training, C not started)",
+ "seeds": "s1b-blueprint2-route-l (docs/research/seeds.json)",
+ "files": {
+  "Vlm": {
+   "spec": "specs/Vlm.json",
+   "spec_sha256": "137ac39c1b65ca9246ddde4932a2ad076ed4dada76d0df4db20409d245b5ba57",
+   "strategy": "$FC/runs/Vlm/strategy-1024000000.bps",
+   "sha256": "the record train.sh wrote when the file was written (results/Vlm/train.jsonl)"
+  },
+  "C": {
+   "spec": "specs/C.json",
+   "spec_sha256": "1ac09dc43b5e6d00c00dea8815defe33585a81873d694da495beacb0ad6ce120",
+   "strategy": "$FC/runs/C/strategy-1024000000.bps",
+   "sha256": "the record train.sh wrote when the file was written (results/C/train.jsonl)"
+  },
+  "uniform_sources": "each run's 16M stage file (strategy-16000000.bps, its own record checked), zeroed by mk_uniform.py: the run's tree and menu with every probability 0"
+ },
+ "read_rules": "never-all-in+near-all-in",
+ "tables_folder": "/root/abstraction/k10",
+ "k10_sha256": {
+  "river": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36",
+  "turn": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
+  "flop": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565"
+ },
+ "binaries": {
+  "training": {
+   "commit": "c4d6f3c40d656078033db94e1980185df9027bea",
+   "note": "the trainings' build (README.md): blueprint and lbr6 in $FC/bin, the bindings in $FC/pe",
+   "blueprint": "7d1665643172e9a1485633e27702df4b3880e99f990bceb899223d8942c72608",
+   "lbr6": "26d758c7fdef528768993d3b12a5d2978cae1de40dd84db102dd5a316e05dcd8",
+   "bindings": "5da487438ea5c14fcac0375970494e54b3ac59b235b14728bd4c465c6f3babf5"
+  },
+  "reading": {
+   "commit": "7b86c0fd443a25689cb7f91af70f8d2e328eab46",
+   "note": "built for item (v) from this branch with the leaf walk's fix (b8e0e03), in a clean worktree: CARGO_TARGET_DIR=$FC/target-v cargo build --release --locked -p search --bins; PYO3_BUILD_EXTENSION_MODULE=1 CARGO_TARGET_DIR=$FC/target-v cargo build --release --locked -p py --features python; search in $FC/v/bin, the bindings (libpokerscribe_engine.so) as $FC/v/pe/pokerscribe_engine.abi3.so",
+   "search": "fe820e257bd0f1a6f98aff5de7871e6c90bc568b6564a45a4ffe807a2abe3aa3",
+   "bindings": "013984c1dbfe3c5218f6a515dd9451565daffb9e87abfe03eec03b4918b35d32"
+  }
+ },
+ "tools_sha256": {
+  "tools/compare.py": "a2c608eb3b919a15303b32ea0bfdb4b14700a359bd5e8ae195c92d13e5b14507",
+  "tools/simulate.py": "2b05bdfa772ea1feef0495c1c294336ed1fb8aefbbad4de971ed229d17a2f19b",
+  "tools/shards.py": "fb407019ade298b09b9ddf40ead4c1788c9d03488a1447f19aa1a58ad7e1c48c",
+  "tools/s1b_bp2/read.py": "f84b88be18bac386213bbe2be0c05995cbd2ef8d2923fac06922799df14d10d6",
+  "docs/research/runs/s1b/r0_search/diagnosis/spots.py": "c5c92091939b25a8c741fbec1060eaf80ab2455cee2fe8ed7be988b4db731ef4",
+  "docs/research/runs/s1b/r0_search/diagnosis/reconstruct.py": "db6679790ce56fead8fa07fc3efafb63fc18d43bd98a914f178e4c81eb708c26",
+  "docs/research/runs/s1b/r0_search/diagnosis/untrained.py": "bcf0ee8d586462f1b294c2351d83d9244f13b4845e4fe17557a0cbf755e98b23",
+  "docs/research/runs/s1b/r0_search/diagnosis/allins.py": "09c3665c21c3d9a5531a30cc68516b57de9c84cffe87682e49760db5b79a5c91",
+  "docs/research/runs/s1b/r0_search/diagnosis/mk_uniform.py": "72fcd5dcdfdd0b909e00a318291754d22e1464d4fedb3300a0bb0ad52ae5b461",
+  "docs/research/runs/s1b/r0_search/diagnosis/results/spots.json": "8a15f78a94ad5965ead259c1592313f7f15e825bf0fccb8958718969020e907f",
+  "docs/research/runs/s1b/r0_search/diagnosis/results/bet_spots.json": "8eb57023aae3e921cd3efdc4181e24bf2c143c031d7860ce291f6b6aab77d1a7",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh": "dfacab1d8c34d27376d229e34de69d9b510efc4b146d468b10d2bdad4a64d16b",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/reduce.py": "53edbbefadb1ce19aa61ac266ed4bbaeb6c7d1e6ade80cc63d0341494358169e",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/summarize.py": "af14538e7ac4b67fc6c2742212e6b83055db3cc6d63c62f5b3dee5a5523337c5",
+  "docs/research/runs/s1b/blueprint2/route_l/free_check/coverage.py": "9a01c2a42c8be0f76b5a6cac638fe1515ef6f61b7a2f370f0a6835215174cb74"
+ },
+ "items": {
+  "i": {
+   "what": "Vlm against C at the seven tuning tables (no held-out table): tools/compare.py OTHER HANDS --base BASE --tables T --seed SEED --jobs 4 --save, OTHER blueprint:Vlm?tables=K10&read=RULES&map=1, BASE the same for C, the training build's bindings",
+   "hands_a_table": 60000,
+   "seed": 1302941,
+   "seed_rule": "table i of mixed, stations, nits, tags, lags, maniacs, fish247 (from 0) on 1,302,941 + i",
+   "figure": "Vlm minus C, compare.py's 'replayed 6 times' luck-adjusted value of each hand, in bb/100; each deck of each table one unit (cluster SE); per table and pooled over the seven",
+   "off_tree": "compare.py's off_tree count (decisions where a table blueprint has no decision point and checks or calls) by strategy and street, pooled over the tables; Vlm's share against C's by a two-proportion z (pooled share)",
+   "stop": {
+    "pooled_z_below": -2.0,
+    "table_z_below": -3.0,
+    "off_tree_street_z_above": 3.0
+   }
+  },
+  "ii": {
+   "what": "LBR6-fcpa6 against Vlm and against C: lbr6 --against blueprint:F?read=RULES --play blueprint:C?read=RULES --tables K10 --settings fcpa6 --deals N --seed SEED --threads 4 --load map --out --deal-rows; one exploiter for both (its preflop is C's), on the same deals",
+   "deals": 20000,
+   "seed": 1302948,
+   "play": "C",
+   "figure": "De = what LBR6 wins against Vlm minus against C, all-in equity, deal by deal (tools/s1b_bp2/read.py's de), bb/100",
+   "stop": {
+    "de_upper_above": 10.0,
+    "also": "an illegal action (lbr6's illegal_lbr6 or illegal_opponents)"
+   }
+  },
+  "iii": {
+   "what": "the arena: blueprint table-match --strategies C?read=RULES,Vlm?read=RULES (Vlm at one seat among five C) --map on --deals N --seed SEED --tables K10 --threads 4 --out",
+   "deals": 3000000,
+   "seed": 1302949,
+   "figure": "Vlm's all-in equity figure (bb/100 a seat, SE by deal), with the actual chips and AIVAT as the arena reports them",
+   "stop": "reported only; an illegal action stops"
+  },
+  "iv": {
+   "what": "BR6 against each file: blueprint respond --strategy F --out R --iterations N --threads 4 --seed SEED --tables K10 (every seat, the lab's budget, p_lab/run.sh), then respond-value --strategy F --response R --seat k --hands H --seed VALUE_SEED + k --tables K10 for k = 0 to 5",
+   "iterations": 256000000,
+   "seed": 1302950,
+   "value_hands_a_seat": 1000000,
+   "value_seed": 1302951,
+   "figure": "BR6's value at each seat and the mean of the six (SE the root of the sum of the seats' squared SEs over 6), bb/100, in each file's own abstract game",
+   "stop": "reported only (the menus differ, so the two are not compared as a gate)"
+  },
+  "v": {
+   "what": "search on the merged base: (a) the turn-start leaf tables on Vlm: search leaf --strategy Vlm --tables K10 --deals N --lanes 16 --threads 4 --seed SEED (the reading build); (b) S against Vlm at the seven tables on item (i)'s decks: compare.py search6:Vlm?tables=K10&read=RULES&OPTIONS&leaf=Vlm.leaf&map=1 HANDS --base blueprint:Vlm?tables=K10&read=RULES&map=1 --tables T --seed 1,302,941 + i --jobs 4, the reading build's bindings; (c) the searcher's counts: search table-match --strategies Vlm?read=RULES,S (S at one seat among five Vlm) --map on --deals D --seed 1,302,949 --tables K10 --threads 4 --out",
+   "leaf_deals": 20000,
+   "leaf_seed": 1302957,
+   "lanes": 16,
+   "search_options": "iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096",
+   "search_options_from": "docs/research/runs/s1b/b_lab/PREREG_N.md, the S arm",
+   "hands_a_table": 3000,
+   "count_deals": 1000,
+   "count_seed": 1302949,
+   "figure": "S minus Vlm as in item (i); the searcher's counts (decisions, searched, multiway, fallback, unsolved, unmet, past_leaf, pruned, solves)",
+   "stop": {
+    "pooled_z_below": -2.0,
+    "count_zero": [
+     "unsolved",
+     "unmet"
+    ],
+    "also": "a failed step (the build, a crash: readings.sh stops), S never asked, a decision of S's the engine could not replay (compare.py's counts by strategy), an illegal action in the counting run"
+   }
+  },
+  "vi": {
+   "what": "coverage at spots the tables reach: the diagnosis's spot files (r0_search/diagnosis/results/spots.json, 606 spot-lines of R+'s flagged preflop moves; bet_spots.json, 364 of its bets after the flop where B0 checks or calls; hands of the judged run at the seven tables) reread by spots.py --from with each file and with its uniform twin (mk_uniform.py on its 16M file), each on its own tree (UNIFORM '-'); untrained.py on each; coverage.py for the two shares",
+   "tolerance": 0.001,
+   "groups": {
+    "limp lines": "a call before any raise on the line as Vlm's tree reads it (both spot files)",
+    "pots of four or more": "the bet spots with four or more players in"
+   },
+   "figure": "each file's share of the spots (on both trees) it plays uniformly, and McNemar's z on the same spots",
+   "stop": {
+    "groups": [
+     "limp lines",
+     "pots of four or more"
+    ],
+    "share_gap_at_least": 0.05,
+    "mcnemar_z_at_least": 2.0
+   }
+  }
+ },
+ "reading": "readings.sh runs (i) to (vi) in order after both trainings, each step once (a step that stops part way plays again from its start); summarize.py reads them once and writes results/readings/summary.json; the result goes to docs/research/experiments.md and the PR. Any stop rule that fires: the free check fails (safeguard 2): report before Route L.",
+ "dry_run": "DRY=1 on stand-ins (six-test files for BR6, the 16M and 32M Vlm stages elsewhere), small sizes, results outside the repository; nothing judged"
+}

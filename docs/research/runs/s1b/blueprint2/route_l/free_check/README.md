@@ -36,5 +36,43 @@ crossover's `plan.json` sha256s: flop `222620ba...2c2565`, turn `3e4caf69...3b56
 
 ## Readings
 
-Pre-registered in `plan.json` here before any reading runs, read once, logged in
-`docs/research/experiments.md`.
+Pre-registered in `plan.json` (15 Dec 2026, Vlm still training and C not started), run once by
+`readings.sh` after both trainings, read once by `summarize.py`, logged in
+`docs/research/experiments.md`. Seeds `s1b-blueprint2-route-l`. The held-out tables are not
+played.
+
+| Item | What | Size, seed | Stop before Route L if |
+|---|---|---|---|
+| (i) | Vlm against C at the seven tables (`compare.py`, "replayed 6 times", each deck one unit), with each file's off-tree share by street | 60,000 hands a table, table i on 1,302,941 + i | pooled z < -2; a table's z < -3; a street where Vlm's off-tree share is above C's at z > 3 (two proportions) |
+| (ii) | LBR6-fcpa6 against both, one exploiter (its preflop is C's): De = against Vlm minus against C, all-in equity, deal by deal | 20,000 deals, 1,302,948 | De + 1.96 SE > 10 bb/100; an illegal action |
+| (iii) | The arena: Vlm at one seat among five C (`blueprint table-match`) | 3,000,000 deals, 1,302,949 | reported (an illegal action stops) |
+| (iv) | BR6 against each file, every seat at once (256M iterations, the lab's budget), valued seat by seat | training 1,302,950; 1,000,000 hands a seat on 1,302,951 + seat | reported only (different menus) |
+| (v) | Search on the merged base: the turn-start leaf tables on Vlm (20,000 deals, 16 lanes); S against Vlm at the seven tables on (i)'s decks; S at one seat among five Vlm for the searcher's counts | leaf 1,302,957; 3,000 hands a table on 1,302,941 + i; 1,000 deals on 1,302,949 | a step fails (build, crash); S's pooled z < -2; a decision of S's the engine could not replay; an unsolved or unmet decision; an illegal action |
+| (vi) | Coverage: the diagnosis's spots (606 preflop, 364 after the flop, hands the seven tables reached) read by each file and its uniform twin; the share each plays uniformly on limp lines and in pots of four or more | none | on either group, Vlm's share at least 0.05 above C's with McNemar's z at least 2 |
+
+- **Binaries.** Items (i) to (iv) and (vi) use the trainings' build (c4d6f3c, the table above).
+  Item (v) uses a build of this branch at 7b86c0f, which has the leaf walk's fix for merged
+  limps (b8e0e03): `search` `fe820e25...b3aa3`, the bindings `013984c1...b35d32` (`plan.json`
+  has the full sha256s and the commands). `readings.sh` checks every binary, the k10 tables,
+  the strategy files (against `train.jsonl`'s records) and the tools (`plan.json`,
+  `tools_sha256`) before it plays.
+- **S** is the lab searcher of `../../../b_lab/PREREG_N.md` on Vlm:
+  `search6:Vlm?tables=K10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=Vlm.leaf&map=1`.
+  The searcher's counts come from a small arena run because `compare.py` doesn't report them;
+  `compare.py --save` now keeps the Rust strategies' counts by name (`agent_by_name`), so a
+  decision of S's the engine could not replay is told apart from one of the base's.
+- **Coverage (vi)** follows the diagnosis's lab stand-in (`../../../r0_search/DIAGNOSIS.md`,
+  "The lab stand-in"): `spots.py --from` rereads each spot on the file's own tree, and
+  `untrained.py`'s rule (the file's probabilities within 0.001 of its uniform twin's at every
+  action) marks a spot played uniformly. `coverage.py` takes the two groups: limp lines (a call
+  before any raise on the line as Vlm's tree reads it) and the bet spots with four or more
+  players in. A spot off either tree is left out of both shares and counted. The rereads pair
+  by position (a hand may keep several lines with the same decision); `untrained.py`'s
+  by-group figures, which pair by hand and decision, are reported beside them.
+- **Order and time.** (i) to (vi) in order, one step at a time on the four cores, each step's
+  seconds and peak memory (the process group's proportional set size, so a mapped file shared
+  by the workers counts once) in `results/readings/steps.jsonl`; about 10 to 12 container-hours
+  (most of it LBR6, BR6 and S). A restart runs `readings.sh` again: the finished steps are kept.
+- **Dry run.** `DRY=1` on stand-ins (the 16M and 32M Vlm stages; two six-test files trained 2M
+  iterations for BR6, since a full-size BR6 beside the training would not fit in memory), small
+  sizes, results outside the repository, nothing judged.

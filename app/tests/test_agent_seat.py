@@ -9,6 +9,7 @@ are keyed, so a strategy against itself is exactly 0 and a hand replayed with it
 up to where the variants part; with several processes the comparison is the same.
 """
 import copy
+import json
 import os
 import random
 import sys
@@ -452,6 +453,42 @@ def test_a_table_blueprints_decisions_off_its_tree_are_counted_by_street(tools, 
         "b:a": {"flop": [5, 1], "river": [1, 0]}, "b:c": {"preflop": [1, 1]}}
 
 
+def test_the_saved_run_counts_each_strategys_decisions_by_name(tools, monkeypatch, tmp_path):
+    # S1b Route L's free check, item (v): a decision of the searcher's the engine could not
+    # replay is told apart from one of the base's. Each instruction agent_decision makes carries
+    # its strategy's name; count_agent adds the counts up by name (whichever play the hand was
+    # in), the --jobs merge adds them count by count, and compare.py --save keeps them beside
+    # their sum with the first such decisions, each naming its strategy.
+    from app.poker.advice import Advice
+
+    sim, compare = tools
+
+    def engine_step(h, me, name):  # agent_decision's body without the engine
+        move = "call" if h.current > h.seats[me].bet else "check"
+        if name == "lbr-call" and len(h.board) == 3:
+            return Advice(move, "X", f"{name}: on the flop", basis="agent-fallback")
+        return Advice(move, "X", name, basis="agent")
+
+    monkeypatch.setattr(sim, "_agent_decision", engine_step)
+    path = tmp_path / "saved.json"
+    monkeypatch.setattr(sys, "argv", ["compare.py", "lbr-call", "12", "--base", "lbr-check", "--tables",
+                                      "stations", "--seed", "5", "--save", str(path)])
+    compare.main()
+    t = json.load(open(path))["tables"]["stations"]
+    by = t["agent_by_name"]
+    assert set(by) == {"lbr-call", "lbr-check"}
+    assert by["lbr-check"]["decisions"] > 0 and by["lbr-check"]["unreplayable"] == 0
+    assert by["lbr-call"]["decisions"] > by["lbr-call"]["unreplayable"] > 0
+    for k in ("decisions", "unreplayable", "hand_over"):
+        assert by["lbr-call"][k] + by["lbr-check"][k] == t["agent"][k]
+    assert 0 < len(t["agent_examples"]) <= 20
+    assert all(x == "lbr-call: on the flop" for x in t["agent_examples"])
+    assert compare.merge_agent_counts(by, None, {"lbr-call": {"decisions": 2, "unreplayable": 1}}) == {
+        "lbr-call": {k: by["lbr-call"][k] + {"decisions": 2, "unreplayable": 1}.get(k, 0)
+                     for k in ("decisions", "unreplayable", "hand_over")},
+        "lbr-check": by["lbr-check"]}
+
+
 def test_the_off_tree_count_is_the_same_on_two_processes(tools, monkeypatch):
     # The --jobs merge adds the workers' off-tree counts cell by cell (a nested dict, not a list).
     sim, compare = tools
@@ -461,6 +498,8 @@ def test_the_off_tree_count_is_the_same_on_two_processes(tools, monkeypatch):
     one = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=1)
     two = compare.run_paired({}, agent, 24, "heldout", 9, method="duplicate", resample=3, jobs=2)
     assert one[1]["off_tree"] == two[1]["off_tree"]
+    assert one[1]["agent_by_name"] == two[1]["agent_by_name"] == {
+        "lbr-random": {k: one[1]["agent"].get(k, 0) for k in ("decisions", "unreplayable", "hand_over")}}
     cells = one[1]["off_tree"]["lbr-random"]
     assert set(cells) <= {"preflop", "flop", "turn", "river"} and "preflop" in cells
     assert sum(n for n, _ in cells.values()) == one[1]["agent"]["decisions"]
