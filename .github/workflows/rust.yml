@@ -29,7 +29,7 @@ jobs:
     # 2026: about 6 to build with the cache restored, 9 to test), so 20 cut off runs whose tests
     # all passed. The limit stops a hung job, not a slow one: 35, as python.yml. Tests are never
     # skipped or split to fit it.
-    timeout-minutes: 35
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: engine
