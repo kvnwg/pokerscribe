@@ -17,6 +17,12 @@ they run, checkpoints every 15 minutes so a container restart resumes.
   strategy and checkpoint) and `results/RUN/mem.jsonl` (resident memory every 30 s).
 - `train_both.sh`: Vlm, then C. Idempotent: after a restart, rebuild the binaries and tables
   below and run it again; each training resumes from its checkpoint.
+- **Since 15 Dec, about 05:30 UTC, C trains in a second container** (the manager's runner,
+  branch `claude/s1b-route-l-fc-c`: this folder's `train.sh` on the same build, spec and
+  tables), so the two arms train at once. `train_both.sh` was stopped after Vlm's start; here a
+  restart runs `bash train.sh Vlm 1024000000` alone. Equal iterations, not equal seconds, are
+  what the readings compare, so the two machines don't matter to them; C's results and files
+  are checked against this folder's pins before any reading (PR #261).
 
 Binaries, built from main at c4d6f3c40d656078033db94e1980185df9027bea
 (`cargo build --release --locked -p blueprint -p lbr6 -p abstraction --bins`; the bindings with
