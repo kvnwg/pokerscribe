@@ -19,3 +19,12 @@
 2026-12-15T03:36:22Z start t-tags-001 pid 1484 (try 1, 11.2 GB free)
 2026-12-15T03:37:07Z judged: 98 shards to play
 2026-12-15T03:37:07Z start t-fish247-000 pid 484 (try 1, 15.3 GB free)
+2026-12-15T03:38:07Z start t-stations-001 pid 675 (try 1, 14.1 GB free)
+2026-12-15T03:39:07Z start t-nits-001 pid 688 (try 1, 13.2 GB free)
+2026-12-15T03:40:07Z start t-tags-001 pid 701 (try 1, 11.7 GB free)
+2026-12-15T03:59:02Z done t-stations-001 1255 s, CPU 1241 s, peak 1.68 GB
+2026-12-15T03:59:02Z start t-lags-001 pid 878 (try 1, 11.0 GB free)
+2026-12-15T04:02:12Z done t-nits-001 1385 s, CPU 1371 s, peak 1.79 GB
+2026-12-15T04:02:12Z start t-maniacs-001 pid 918 (try 1, 11.2 GB free)
+2026-12-15T04:03:53Z done t-tags-001 1427 s, CPU 1403 s, peak 1.77 GB
+2026-12-15T04:03:53Z start t-fish247-001 pid 940 (try 1, 11.5 GB free)
