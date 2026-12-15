@@ -165,6 +165,31 @@ def test_a0s_config_is_the_plan():
                for i in range(7 if x["kind"] == "compare" else 1))
 
 
+def test_a0_on_a_machine_of_kevins_own_is_a0s_reading(tmp_path):
+    """A0 on the Mac (decision 3): a0.json's reading, conditions, seeds and files, with the
+    machine's paths, cargo and cores; the job's config check passes."""
+    tables = tmp_path / "k200"
+    cfg = MC.a0_local(str(tables), str(tmp_path / "cargo"), 6)
+    J.check_config(cfg)
+    ref = MC.a0()
+    assert cfg["tables"]["dir"] == str(tables) and cfg["tables"]["files"] == ref["tables"]["files"]
+    assert cfg["sources"]["engine"]["path"] == os.path.join(ROOT, "engine")
+    assert cfg["sources"]["engine"]["digest"] == ref["sources"]["engine"]["digest"]
+    assert cfg["sources"]["python"] == ref["sources"]["python"]
+    assert cfg["bindings"]["cargo"] == str(tmp_path / "cargo") and cfg["bindings"]["env"] == {}
+    assert cfg["bindings"]["library"] == ("libpokerscribe_engine.dylib"
+                                          if sys.platform == "darwin"
+                                          else "libpokerscribe_engine.so")
+    assert MC.a0_local(str(tables), "cargo", 6, library="x.dylib")["bindings"]["library"] \
+        == "x.dylib"
+    assert cfg["slots"] == 6
+    for k in ("about", "tables", "sources", "bindings", "slots", "memory"):
+        cfg.pop(k), ref.pop(k)
+    assert cfg == ref
+    with pytest.raises(SystemExit):
+        MC.a0_local(str(tables), "cargo", 0)
+
+
 LAUNCH = os.path.join(ROOT, "docs", "research", "runs", "s1b", "blueprint2", "route_l")
 
 

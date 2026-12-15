@@ -4,6 +4,7 @@ config is edited by hand::
 
     python3 -m tools.s1b_bp2.make_config route-l OUT [--waive-per-dollar] [--last 16384]
     python3 -m tools.s1b_bp2.make_config a0 OUT
+    python3 -m tools.s1b_bp2.make_config a0-local OUT --tables DIR --cargo CARGO --slots N
     python3 -m tools.s1b_bp2.make_config final OUT --f FILE --f-bytes N --f-sha256 H --base R|M4096
 
 ``build`` is this checkout's commit and ``sources`` its engine folder's digest and the Python
@@ -223,6 +224,30 @@ def a0() -> dict:
     return cfg
 
 
+def a0_local(tables: str, cargo: str, slots: int, engine: str = os.path.join(ROOT, "engine"),
+             library: Optional[str] = None) -> dict:
+    """A0 on a machine of Kevin's own (decision 3; MANAGER.md, 15 Dec 2026: "A0 runs on Kevin's
+    Mac"), the job run directly (LAUNCH.md, part A): a0()'s reading, conditions, seeds and files,
+    with this machine's k200 folder, engine source, cargo and cores. The bindings' library is
+    cargo's name for it here (``.dylib`` on macOS). macOS has no /proc, so the job's memory gate
+    and its memory figures stay off there; the cores bound what runs at once."""
+    if slots < 1:
+        raise SystemExit("--slots: at least 1")
+    cfg = a0()
+    cfg["about"] += (" Run on a machine of Kevin's own (decision 3), the job run directly; only "
+                     "the paths, the cargo and the slots differ from a0.json.")
+    cfg["tables"]["dir"] = os.path.abspath(os.path.expanduser(tables))
+    cfg["sources"] = sources(engine, os.path.abspath(engine))
+    lib = library or ("libpokerscribe_engine.dylib" if sys.platform == "darwin"
+                      else "libpokerscribe_engine.so")
+    cfg["bindings"] = dict(BINDINGS, cargo=os.path.abspath(os.path.expanduser(cargo)), env={},
+                           library=lib)
+    cfg["slots"] = int(slots)
+    cfg["memory"] = {"reserve_gb": 2, "sample_seconds": 10,
+                     "shard_gb": {"compare": 1.0, "lbr6": 1.0, "arena": 1.0}}
+    return cfg
+
+
 def final(f: str, f_bytes: int, f_sha: str, base: str) -> dict:
     if base not in ("R", "M4096"):
         raise SystemExit("--base: R (R+) or M4096 (Mark 3's 4,096M, if A0 made it the base "
@@ -277,7 +302,7 @@ def write(cfg: dict, out: str) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(prog="python3 -m tools.s1b_bp2.make_config",
                                 description=__doc__.split("\n\n")[0])
-    p.add_argument("what", choices=("route-l", "a0", "final"))
+    p.add_argument("what", choices=("route-l", "a0", "a0-local", "final"))
     p.add_argument("out")
     p.add_argument("--waive-per-dollar", action="store_true",
                    help="Kevin's decision 4 (PLAN.md section 5): the curve rule keeps only "
@@ -285,6 +310,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--last", type=int, default=32768,
                    help="route-l: the last stage in millions of iterations (32768 with the $180 "
                         "cap, 16384 with the $100 one; PLAN.md section 4)")
+    p.add_argument("--tables", help="a0-local: this machine's k200 folder")
+    p.add_argument("--cargo", help="a0-local: this machine's cargo")
+    p.add_argument("--slots", type=int, help="a0-local: the shards run at once (the cores)")
     p.add_argument("--f", help="final: F's file name (a Route L stage file)")
     p.add_argument("--f-bytes", type=int)
     p.add_argument("--f-sha256")
@@ -294,6 +322,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg = route_l(a.waive_per_dollar, a.last)
     elif a.what == "a0":
         cfg = a0()
+    elif a.what == "a0-local":
+        if not (a.tables and a.cargo and a.slots):
+            p.error("a0-local takes --tables, --cargo and --slots")
+        cfg = a0_local(a.tables, a.cargo, a.slots)
     else:
         if not (a.f and a.f_bytes and a.f_sha256 and a.base):
             p.error("final takes --f, --f-bytes, --f-sha256 and --base")
