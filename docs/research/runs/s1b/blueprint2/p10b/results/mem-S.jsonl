@@ -1,2 +1,4 @@
 {"event": "started", "pid": 2584, "command": ["/tmp/claude-0/s/516603093009/scratchpad/p10b/work/bin/blueprint", "train", "--spec", "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/specs/S.json", "--dir", "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/S", "--until", "64000000", "--every-minutes", "20"], "guard_bytes": null, "at": "2026-12-15T06:42:31Z"}
 {"vmhwm_bytes": 192512, "vmrss_bytes": 192512, "seconds": 0.0, "at": "2026-12-15T06:42:31Z"}
+{"vmhwm_bytes": 1291481088, "vmrss_bytes": 1291481088, "seconds": 30.0, "at": "2026-12-15T06:43:01Z"}
+{"vmhwm_bytes": 1294368768, "vmrss_bytes": 1294368768, "seconds": 60.0, "at": "2026-12-15T06:43:31Z"}
