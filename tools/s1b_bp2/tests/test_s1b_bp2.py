@@ -265,21 +265,23 @@ class Setup:
         env["PYTHONPATH"] = ROOT
         return env
 
-    def command(self, cfg=None, cores=4):
+    def command(self, cfg=None, cores=4, engine=None):
         path = os.path.join(self.tmp, f"job-{os.path.basename(self.dir)}.json")
         with open(path, "w") as f:
             json.dump(cfg or self.cfg, f)
         return [sys.executable, "-m", "tools.s1b_bp2.job", "--config", path,
-                "--checkpoint-dir", self.dir, "--engine", os.path.join(self.bin, "blueprint"),
+                "--checkpoint-dir", self.dir,
+                "--engine", engine or os.path.join(self.bin, "blueprint"),
                 "--cores", str(cores), "--tick", "0.05"]
 
-    def run(self, cfg=None, cores=4, **env):
-        return subprocess.run(self.command(cfg, cores), cwd=ROOT, env=self.env(**env),
+    def run(self, cfg=None, cores=4, engine=None, **env):
+        return subprocess.run(self.command(cfg, cores, engine), cwd=ROOT, env=self.env(**env),
                               capture_output=True, text=True, timeout=600)
 
-    def start(self, cfg=None, cores=4, **env):
-        return subprocess.Popen(self.command(cfg, cores), cwd=ROOT, env=self.env(**env),
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    def start(self, cfg=None, cores=4, engine=None, **env):
+        return subprocess.Popen(self.command(cfg, cores, engine), cwd=ROOT,
+                                env=self.env(**env), stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True)
 
     def calls(self, kind=None):
         if not os.path.exists(self.log):
@@ -543,6 +545,47 @@ def test_sigterm_in_a_reading_and_the_restart_plays_only_what_is_left(setup):
     assert len(again) == len(s2048) - len(before & set(s2048))
     # Training went on from the stage's checkpoint, never from scratch again.
     assert [x[3] for x in setup.calls("train")].count("fresh") == 1
+
+
+def test_a_new_machine_without_the_engine_source_goes_on_with_the_kept_builds(setup):
+    """tools/cloud builds the engine once a run: a machine after the first downloads that
+    build and has neither the engine source nor cargo. It goes on with the builds kept in D, as
+    long as its engine is the one an earlier start saw beside the checked source."""
+    ed = edges(d2048=2, d4096=6, x4096=-5)
+    proc = setup.start(FAKE_EDGE=ed, FAKE_SLEEP="0.3")
+    wait(lambda: any(n.startswith("s2048-d-") for n in done_names(setup.dir)))
+    proc.send_signal(signal.SIGTERM)
+    out, err = proc.communicate(timeout=60)
+    assert proc.returncode == 75, err
+    assert sorted(x[1] for x in setup.calls("cargo")) == ["bindings", "lbr6"]
+    kept = json.load(open(os.path.join(setup.dir, J.ENGINE)))
+    assert kept["digest"] == setup.cfg["sources"]["engine"]["digest"]
+    assert kept["engine_sha256"] == [J.sha256_of(os.path.join(setup.bin, "blueprint"))]
+    shutil.rmtree(setup.cfg["sources"]["engine"]["path"])
+    # Another engine on such a machine is refused before anything runs, and stays refused.
+    other = os.path.join(setup.tmp, "other-bin")
+    os.makedirs(other)
+    with open(FAKE) as f, open(os.path.join(other, "blueprint"), "w") as g:
+        g.write(f.read() + "\n# another build\n")
+    os.chmod(os.path.join(other, "blueprint"), 0o755)
+    n_train = len(setup.calls("train"))
+    r = setup.run(engine=os.path.join(other, "blueprint"), FAKE_EDGE=ed)
+    assert r.returncode == 2 and "not one built from the source" in r.stderr, r.stderr
+    assert len(setup.calls("train")) == n_train
+    os.remove(os.path.join(setup.dir, J.SOURCES))     # (the refusal is sticky; undo it here)
+    r = setup.run(FAKE_EDGE=ed)
+    assert r.returncode == 0, r.stderr
+    assert len(setup.calls("cargo")) == 2            # the kept builds, nothing built again
+    assert setup.summary()["outcome"]["stage"] == "s4096"
+    src = json.load(open(os.path.join(setup.dir, J.SOURCES)))
+    assert src["engine"] is None and src["bad"] == []
+
+
+def test_a_first_start_needs_the_engine_source(setup):
+    shutil.rmtree(setup.cfg["sources"]["engine"]["path"])
+    r = setup.run()
+    assert r.returncode == 2 and "no earlier start of this run checked it" in r.stderr
+    assert not setup.calls("train") and not setup.calls("cargo")
 
 
 def test_a_shard_that_fails_once_runs_again_and_twice_ends_the_run(setup):

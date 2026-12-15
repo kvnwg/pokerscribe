@@ -15,7 +15,10 @@ Each step's result is a file in D (ARTIFACT_PATTERNS ``s1b-bp2-*``, and Route L'
 1. ``s1b-bp2-job.json``: the config's fingerprint. Another config on a running run is refused.
 2. ``s1b-bp2-sources.json``: the engine source and the Python files are the launch commit's
    (the config's digests: ``--sources`` prints them; the reader, ``read.py``, among them, frozen
-   by its sha256); the strategy files the config reads (Mark 3's, put in D by REUSE_ARTIFACTS)
+   by its sha256). tools/cloud builds the engine once a run, so a machine after the first
+   downloads that build and has no source: there the engine (PSCLOUD_ENGINE_BIN) must be one an
+   earlier start saw beside the checked source (``s1b-bp2-engine.json``), and the builds below
+   are the kept ones. The strategy files the config reads (Mark 3's, put in D by REUSE_ARTIFACTS)
    have the config's sizes and, where the config gives one, its sha256 (Mark 3's 2,048M and
    4,096M files: the sha256s seen at the first start, ``s1b-bp2-files.json``, PLAN.md section
    6); the k200 tables have the config's sizes and sha256s; another run's shards this one reads
@@ -81,6 +84,7 @@ SCRATCH = "bp2-work"           # never uploaded (no ARTIFACT_PATTERNS matches it
 JOB = PREFIX + "job.json"
 SOURCES = PREFIX + "sources.json"
 FILES = PREFIX + "files.json"   # the read files' sizes and sha256s at the first start
+ENGINE = PREFIX + "engine.json"  # the checked source's digest and the engines built from it
 BINDINGS = PREFIX + "bindings.json"
 LBR6 = PREFIX + "lbr6.json"
 LBR6_BIN = PREFIX + "lbr6"
@@ -279,12 +283,23 @@ class Job(R0.Job):
 
     def sources(self) -> None:
         cfg = self.cfg
-        rec = {"engine": tree_digest(cfg["sources"]["engine"]["path"]), "python": {},
+        eng = cfg["sources"]["engine"]
+        kept = read_json(self.dir, ENGINE)
+        rec = {"engine": None, "engine_sha256": sha256_of(self.engine), "python": {},
                "files": {}, "tables": {}}
         bad = []
-        if rec["engine"]["digest"] != cfg["sources"]["engine"]["digest"]:
-            bad.append(f"the engine source ({cfg['sources']['engine']['path']}) is not "
-                       f"{cfg['build'][:7]}'s")
+        if os.path.isdir(eng["path"]):
+            rec["engine"] = tree_digest(eng["path"])
+            if rec["engine"]["digest"] != eng["digest"]:
+                bad.append(f"the engine source ({eng['path']}) is not {cfg['build'][:7]}'s")
+        elif kept is None:
+            bad.append(f"the engine source ({eng['path']}) is not on this machine, and no "
+                       f"earlier start of this run checked it")
+        elif rec["engine_sha256"] not in kept["engine_sha256"]:
+            # tools/cloud builds the engine once a run: a new machine downloads the first one's
+            # build and has no source, so the engine must be a build of the checked source.
+            bad.append(f"the engine ({self.engine}) is not one built from the source an "
+                       f"earlier start checked ({ENGINE})")
         for rel, want in sorted(cfg["sources"]["python"].items()):
             full = os.path.join(ROOT, rel)
             got = sha256_of(full) if os.path.isfile(full) else None
@@ -333,6 +348,9 @@ class Job(R0.Job):
         write_json(self.dir, SOURCES, rec)
         if bad:
             raise Refused("; ".join(bad))
+        if rec["engine"] is not None:
+            shas = sorted(set((kept or {}).get("engine_sha256", [])) | {rec["engine_sha256"]})
+            write_json(self.dir, ENGINE, {"digest": eng["digest"], "engine_sha256": shas})
         self.say(event="step", step="sources", state="done")
 
     # --- 3: the builds ---

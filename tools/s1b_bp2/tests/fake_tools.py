@@ -297,6 +297,7 @@ def cargo(argv):
         print("cargo 1.0.0 (fake)")
         return 0
     os.makedirs(os.path.join("target", "release"), exist_ok=True)
+    log("cargo", "lbr6" if "lbr6" in argv else "bindings")
     if "lbr6" in argv:
         # The lbr6 program: a script that runs the stand-in linked as lbr6 beside this cargo.
         dest = os.path.join("target", "release", "lbr6")
