@@ -7,7 +7,7 @@
 //! blueprint reference --stack BB [--hands N] [--seed S] [--settings LIST]
 //! blueprint bench --spec FILE [--seconds S] [--warmup S] [--threads 1,2,4] [--players N]
 //!                 [--huge-pages on|off]
-//! blueprint size --stack BB --menu NAME --buckets B [--players N [--limp RULE]]
+//! blueprint size --stack BB --menu NAME --buckets B [--players N [--limp RULE] [--share RULE]]
 //! blueprint compare --a DEALS --b DEALS
 //! blueprint gate --plan FILE
 //! blueprint info FILE
@@ -49,6 +49,13 @@
 //! the spec's `limp` (`nobody`, `small_blind` or `everyone`; ROADMAP 4.1 item 1), which
 //! `size` takes as `--limp`.
 //!
+//! With shared storage (design B's E4a: a table spec's `share`, which `size` takes as
+//! `--share spr13|spr6|bands:...`) the information sets, slots and memory are counted over the
+//! storage groups, not the decision points: `size` builds the full tree and its groups (as a
+//! run does, so it takes the tree's memory) and reports the tree's decision points beside the
+//! groups; `bench` trains the shared game; the trainer's lines (`train`, the cloud trainer's
+//! stages and its `log.jsonl`) record the groups.
+//!
 //! Table games train for real as heads-up ones do: `train`, the cloud trainer and `export`
 //! take a table spec ([`blueprint::TableSpec`], a spec with `players`) wherever they take a
 //! spec, and write table strategy files. `respond` trains BR6 against a table strategy file
@@ -68,7 +75,8 @@
 //! `export` writes the strategy file of any saved checkpoint, off the machine that trained
 //! it: the spec (a trainer config or a run's `spec.json`), the checkpoint, and the bucket
 //! tables (`--tables`, or the directory the spec names), with either memory layout
-//! (`training.dense` in a table spec, `blueprint::dense`).
+//! (`training.dense` in a table spec, `blueprint::dense`). A shared run's checkpoint needs its
+//! `groups.json` beside it, as a resume does (`blueprint::train::check_groups`).
 //!
 //! `lbr` and `table-match` take `--map on` to memory-map the strategy files instead of
 //! reading them into memory (`blueprint::Load`, IDEAS.md A4): the same play, bit for bit,
@@ -85,12 +93,13 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use abstract_game::{
-    count_table, table_root, table_root_with_ante, uniform_traversal, GameConfig, TableGame,
-    TableRules,
+    count_table, table_root, table_root_with_ante, uniform_traversal, GameConfig, GroupMap,
+    TableGame, TableRules, TableSize, TableTree,
 };
 use blueprint::{
     build_game, gate, lbr_match, menu, peak_resident_bytes, table_menus, with_limp, Blueprint,
-    Buckets, Deals, FileGame, LimpRule, RunSpec, SmallBets, Spec, StrategyFile, TableSpec, Trainer,
+    Buckets, Deals, FileGame, LimpRule, RunSpec, ShareRule, SmallBets, Spec, StrategyFile,
+    TableSpec, Trainer, MAX_TABLE_DECISIONS,
 };
 use cfr::{signal, Game, Mccfr, Solver};
 use lbr::{AlwaysCall, LbrConfig, MatchConfig, Strategy, UniformRandom};
@@ -265,11 +274,12 @@ fn train_with<S: RunSpec>(mut spec: S, a: &Args) -> Result<(), String> {
         "peak_resident_bytes": peak_resident_bytes(),
     });
     dense_fields(&run, &mut line);
+    groups_fields(&run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)
 }
 
-/// With Pluribus's memory layout (`training.dense`): the layout's size. Lines of runs with
-/// the index are as before.
+/// With Pluribus's memory layout (`training.dense`): the layout's size (its groups are the
+/// storage groups when the game shares storage). Lines of runs with the index are as before.
 fn dense_fields<S: RunSpec>(run: &Trainer<S>, line: &mut serde_json::Value) {
     let Some(layout) = run.solver.dense_layout() else {
         return;
@@ -279,6 +289,28 @@ fn dense_fields<S: RunSpec>(run: &Trainer<S>, line: &mut serde_json::Value) {
         "info_sets": layout.info_sets(),
         "slots": layout.slots(),
         "sum_slots": layout.sum_slots(),
+    });
+}
+
+/// With shared storage: the groups record (count, rule, fingerprint), the tree's decision
+/// points and the groups by street, which the line's information sets and slots count over.
+/// Lines of unshared runs are as before.
+fn groups_fields<S: RunSpec>(run: &Trainer<S>, line: &mut serde_json::Value) {
+    let game = run.solver.game();
+    let Some(groups) = game.game_info().groups else {
+        return;
+    };
+    let layout = game.layout();
+    let mut by_street = [0u64; 4];
+    for block in 0..layout.len() as u32 {
+        by_street[layout.block_street(block)] += 1;
+    }
+    line["groups"] = json!({
+        "count": groups.count,
+        "share": groups.share,
+        "fingerprint": groups.fingerprint,
+        "by_street": by_street,
+        "decision_points": layout.nodes(),
     });
 }
 
@@ -467,7 +499,8 @@ fn bench(a: &Args) -> Result<(), String> {
     let value: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| format!("--spec: {e}"))?;
     // A table spec benches its table (unless --players says otherwise), with its limp rule.
-    let (spec, seats, limp) = if is_table_spec(&value) {
+    // A table spec's `share` (shared storage) is benched too: its game is the shared one.
+    let (spec, seats, limp, share) = if is_table_spec(&value) {
         let t: TableSpec = read_spec(value, "--spec")?;
         let spec = Spec {
             stack_bb: t.stack_bb,
@@ -477,9 +510,9 @@ fn bench(a: &Args) -> Result<(), String> {
             ante: t.ante,
             rake: t.rake,
         };
-        (spec, Some(t.players), t.limp)
+        (spec, Some(t.players), t.limp, t.share)
     } else {
-        (read_spec::<Spec>(value, "--spec")?, None, None)
+        (read_spec::<Spec>(value, "--spec")?, None, None, None)
     };
     let seconds: f64 = a.num("seconds", 30.0)?;
     let warmup: f64 = a.num("warmup", 10.0)?;
@@ -529,10 +562,16 @@ fn bench(a: &Args) -> Result<(), String> {
                     max_decisions,
                 )
                 .map_err(|e| e.to_string())?;
+                let game = match &share {
+                    Some(rule) => game
+                        .shared(&rule.spec())
+                        .map_err(|e| format!("share {rule}: {e}"))?,
+                    None => game,
+                };
                 let root =
                     table_root_with_ante(n, spec.stack_bb, spec.ante).map_err(|e| e.to_string())?;
                 let uniform: f64 = (0..n).map(|p| uniform_traversal(&root, &menus, p)).sum();
-                let table = json!({
+                let mut table = json!({
                     "players": n,
                     "tree_bytes": game.tree().bytes(),
                     "info_sets_in_game": game.info_sets() as f64,
@@ -541,6 +580,12 @@ fn bench(a: &Args) -> Result<(), String> {
                     "chance_nodes_per_iteration": (n * (n + 3)) as f64,
                     "betting_nodes_per_iteration_uniform": uniform,
                 });
+                // Shared storage: the information sets above are the groups'.
+                if let Some(rule) = &share {
+                    table["share"] = json!(rule);
+                    table["groups"] = json!(game.groups());
+                    table["decision_points"] = json!(game.tree().len());
+                }
                 // Pluribus's memory layout if the spec asks for it (`training.dense`).
                 let mut solver = match game
                     .dense_layout()
@@ -639,6 +684,12 @@ fn size(a: &Args) -> Result<(), String> {
 /// its checkpoint holds the whole arrays (not the records). The dense arrays cover the whole
 /// tree, so the figure is an upper bound: pages of information sets play never reaches are
 /// never written and take no memory.
+///
+/// With `--share RULE` (shared storage, design B's E4a) the tree is built and its storage
+/// groups with it (`GroupMap::build`, as a run builds them), and every figure that counts
+/// what is stored (information sets, slots, the memory) counts groups, a 24-byte dense record
+/// a group; the tree's decision points and actions, multiway share and street starts stay
+/// the tree's. Building the tree takes its memory (design B's: about 5.7 GB).
 fn table_size(
     a: &Args,
     players: usize,
@@ -647,6 +698,7 @@ fn table_size(
     buckets: [u64; 4],
 ) -> Result<(), String> {
     let limp = a.get("limp").map(LimpRule::parse).transpose()?;
+    let share = a.get("share").map(ShareRule::parse).transpose()?;
     let menus = with_limp(table_menus(name)?, limp);
     menus.validate().map_err(|e| format!("{name}: {e:?}"))?;
     let root = table_root(players, stack).map_err(|e| e.to_string())?;
@@ -655,11 +707,49 @@ fn table_size(
     let uniform: f64 = (0..players)
         .map(|p| uniform_traversal(&root, &menus, p))
         .sum();
+    let map = match &share {
+        Some(rule) => {
+            let decisions = size.tree.decision_points();
+            if decisions > MAX_TABLE_DECISIONS as u128 {
+                return Err(format!(
+                    "--share: the tree has {decisions} decision points, more than a run builds \
+                     ({MAX_TABLE_DECISIONS})"
+                ));
+            }
+            let tree = TableTree::build(&root, &menus);
+            let map = GroupMap::build(&tree, &root, &menus, &rule.spec())
+                .map_err(|e| format!("--share {rule}: {e}"))?;
+            Some(map)
+        }
+        None => None,
+    };
     let seconds = start.elapsed().as_secs_f64();
+    let mut line = table_size_line(players, stack, name, buckets, &size, map.as_ref(), uniform);
+    line["seconds"] = json!(seconds);
+    // Only when asked, so the line is as before for the menu's own rule.
+    if let Some(rule) = limp {
+        line["limp"] = json!(rule);
+    }
+    append(a.get("out"), &line)
+}
+
+/// [`table_size`]'s line (but `seconds` and `limp`) for a tree of `size`, stored by
+/// decision point, or by the groups of `map` (a map for that tree) when given.
+fn table_size_line(
+    players: usize,
+    stack: u32,
+    name: &str,
+    buckets: [u64; 4],
+    size: &TableSize,
+    map: Option<&GroupMap>,
+    uniform: f64,
+) -> serde_json::Value {
     let t = &size.tree;
-    let info_sets = size.info_sets(buckets) as f64;
-    let slots = size.slots(buckets) as f64;
-    let decisions = t.decisions.iter().sum::<u128>() as f64;
+    // What is stored: the decision points, or the storage groups.
+    let stored = map.map_or(*t, |m| m.size());
+    let info_sets = stored.info_sets(buckets) as f64;
+    let slots = stored.regrets(buckets) as f64;
+    let records = stored.decision_points() as f64;
     let gb = |bytes: f64| (bytes / 1e7).round() / 100.0;
     let mut line = json!({
         "command": "size",
@@ -670,10 +760,11 @@ fn table_size(
         "decision_points": t.decisions.map(|x| x as f64),
         "actions": t.actions.map(|x| x as f64),
         "info_sets": info_sets,
-        "info_sets_by_street": (0..4).map(|s| (t.decisions[s] * buckets[s] as u128) as f64).collect::<Vec<_>>(),
+        "info_sets_by_street": (0..4).map(|s| (stored.decisions[s] * buckets[s] as u128) as f64).collect::<Vec<_>>(),
         "slots": slots,
         "slots_per_info_set": slots / info_sets,
-        "multiway_share": size.multiway_slots(buckets) as f64 / slots,
+        // The tree's: the share of its slots in pots of three or more.
+        "multiway_share": size.multiway_slots(buckets) as f64 / size.slots(buckets) as f64,
         "actions_by_players_in": (0..4).map(|s| size.actions_by_players[s][2..].iter().map(|&x| x as f64).collect::<Vec<_>>()).collect::<Vec<_>>(),
         "street_starts": size.starts.map(|s| s.iter().sum::<u64>()),
         "betting_nodes_per_iteration_uniform": uniform,
@@ -682,19 +773,22 @@ fn table_size(
             "index_fresh": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
             // A resume sizes the index as the fresh run had it (cfr's `for_restore`).
             "index_resumed": [gb(21.3 * info_sets), gb(42.7 * info_sets)],
-            "dense": gb(12.0 * slots + 24.0 * decisions),
+            "dense": gb(12.0 * slots + 24.0 * records),
             "checkpoint_file": gb(19.0 * info_sets + 12.0 * slots),
             // The arrays only: a checkpoint records the layout by its fingerprint.
             "dense_checkpoint_file": gb(12.0 * slots),
             "strategy_file": gb(2.0 * slots),
         },
-        "seconds": seconds,
     });
-    // Only when asked, so the line is as before for the menu's own rule.
-    if let Some(rule) = limp {
-        line["limp"] = json!(rule);
+    // Shared storage only, so the line is as before without it.
+    if let Some(map) = map {
+        line["share"] = json!(map.spec().map(ShareRule::of));
+        line["groups"] = json!(stored.decisions.map(|x| x as f64));
+        line["group_actions"] = json!(stored.actions.map(|x| x as f64));
+        line["classes"] = json!(map.classes());
+        line["fingerprint"] = json!(map.fingerprint());
     }
-    append(a.get("out"), &line)
+    line
 }
 
 fn gate_command(a: &Args) -> Result<(), String> {
@@ -797,10 +891,12 @@ const STOPPED: u8 = 75;
 /// How far the regrets have fallen, street by street: what negative-regret pruning can
 /// skip. For each street, the regret slots met so far, the share below -1,000, -10,000,
 /// -100,000 and -1,000,000 big blinds, below the run's pruning threshold, and at the floor
-/// (within a big blind of it), and the lowest regret.
+/// (within a big blind of it), and the lowest regret. A key is `bucket x blocks + block`, a
+/// block a decision point, or a storage group when the game shares storage: the slots are
+/// then the groups'.
 fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
     let layout = run.solver.game().layout();
-    let nodes = layout.len() as u64;
+    let blocks = layout.len() as u64;
     let levels = [-1e3, -1e4, -1e5, -1e6];
     let threshold = run.spec.training().pruning.map(|p| p.threshold);
     let floor = run.spec.training().regret_floor;
@@ -831,8 +927,8 @@ fn regret_summary<S: RunSpec>(run: &Trainer<S>) -> serde_json::Value {
         .map(|part| {
             let mut streets = vec![Street::default(); 4];
             solver.for_each_set_in(part, |key, regrets, _sums| {
-                let node = (key % nodes) as u32;
-                let st = &mut streets[layout.block_street(node)];
+                let block = (key % blocks) as u32;
+                let st = &mut streets[layout.block_street(block)];
                 for &r in regrets {
                     st.slots += 1;
                     for (count, level) in st.below.iter_mut().zip(levels) {
@@ -938,6 +1034,7 @@ fn stage<S: RunSpec>(
         "peak_resident_bytes": peak_resident_bytes(),
     });
     dense_fields(run, &mut line);
+    groups_fields(run, &mut line);
     append(Some(&dir.join("stages.jsonl").to_string_lossy()), &line)?;
     Ok(line)
 }
@@ -992,18 +1089,21 @@ fn cloud_with<S: RunSpec>(
     let stages = config.strategies.map(|s| s.upto(until)).unwrap_or_default();
     let mut run = Trainer::open(config.spec, &dir).map_err(|e| e.to_string())?;
     let started_at = run.solver.iterations();
-    append(
-        None,
-        &json!({
-            "event": if started_at > 0 { "resumed" } else { "started" },
-            "iterations": started_at,
-            "target_iterations": until,
-            "threads": run.spec.training().threads,
-            "stages": stages,
-            "players": run.solver.game().num_players(),
-            "huge_pages": huge_pages_report(),
-        }),
-    )?;
+    let mut event = json!({
+        "event": if started_at > 0 { "resumed" } else { "started" },
+        "iterations": started_at,
+        "target_iterations": until,
+        "threads": run.spec.training().threads,
+        "stages": stages,
+        "players": run.solver.game().num_players(),
+        "huge_pages": huge_pages_report(),
+    });
+    // Shared storage only (the progress lines' information sets are then the groups'), so
+    // the line is as before without it.
+    if let Some(groups) = run.solver.game().game_info().groups {
+        event["groups"] = json!(groups);
+    }
+    append(None, &event)?;
     // A stop that came between a stage's save and its strategy file: write the file now.
     if started_at < until
         && stages.contains(&started_at)
@@ -1119,6 +1219,10 @@ fn export_with<S: RunSpec>(spec: S, a: &Args) -> Result<(), String> {
     if let Some(d) = dense {
         d.check()?;
     }
+    // A shared game's checkpoint is read only with the groups it was trained with
+    // (`groups.json` beside it), as a resume does.
+    blueprint::train::check_groups(&checkpoint, game.game_info().groups.as_ref())
+        .map_err(|e| e.to_string())?;
     let solver = match dense {
         Some(_) => {
             let layout = game
@@ -1544,5 +1648,93 @@ mod tests {
             .tree_size()
             .unwrap();
         assert_eq!(hu["info_sets"], want.info_sets([169, 200, 200, 200]) as f64);
+    }
+
+    #[test]
+    fn size_counts_storage_groups_for_shared_storage() {
+        use abstract_game::Street;
+        let menus = table_menus("six-test").unwrap();
+        let root = table_root(6, 100).unwrap();
+        let counted = count_table(&root, &menus);
+        let tree = TableTree::build(&root, &menus);
+        let buckets = [169, 200, 200, 200];
+        let line = |map: Option<&GroupMap>| {
+            table_size_line(6, 100, "six-test", buckets, &counted, map, 1.0)
+        };
+        let plain = line(None);
+        assert!(plain.get("groups").is_none() && plain.get("share").is_none());
+        // Every decision point its own group: what is stored is the unshared game's.
+        let identity = GroupMap::identity(&tree);
+        let same = line(Some(&identity));
+        for key in [
+            "decision_points",
+            "actions",
+            "info_sets",
+            "info_sets_by_street",
+            "slots",
+            "slots_per_info_set",
+            "multiway_share",
+            "memory_gb",
+        ] {
+            assert_eq!(same[key], plain[key], "{key}");
+        }
+        assert_eq!(same["groups"], plain["decision_points"]);
+        // Real sharing (preflop alone, later decision points by seat, street and number of
+        // actions): information sets, slots and memory over the groups; the tree's own
+        // counts as they were.
+        let mut ids: HashMap<(u32, u8, usize, usize), u32> = HashMap::new();
+        let assignment = (0..tree.len() as u32)
+            .map(|id| {
+                let n = tree.node(id);
+                let alone = if n.street == Street::Preflop {
+                    id
+                } else {
+                    u32::MAX
+                };
+                let next = ids.len() as u32;
+                *ids.entry((alone, n.player, n.street.index(), n.num_actions()))
+                    .or_insert(next)
+            })
+            .collect();
+        let map = GroupMap::from_assignment(&tree, assignment).unwrap();
+        let stored = map.size();
+        let shared = line(Some(&map));
+        for key in [
+            "decision_points",
+            "actions",
+            "multiway_share",
+            "street_starts",
+        ] {
+            assert_eq!(shared[key], plain[key], "{key}");
+        }
+        let info = stored.info_sets(buckets) as f64;
+        let slots = stored.regrets(buckets) as f64;
+        assert_eq!(shared["info_sets"], info);
+        assert_eq!(shared["slots"], slots);
+        assert!(info < plain["info_sets"].as_f64().unwrap() / 10.0);
+        assert_eq!(shared["groups"], json!(stored.decisions.map(|x| x as f64)));
+        assert_eq!(
+            shared["group_actions"],
+            json!(stored.actions.map(|x| x as f64))
+        );
+        assert_eq!(shared["fingerprint"], map.fingerprint());
+        assert_eq!(
+            shared["share"],
+            serde_json::Value::Null,
+            "an assignment has no rule"
+        );
+        let m = &shared["memory_gb"];
+        let near =
+            |x: &serde_json::Value, want: f64| (x.as_f64().unwrap() - want / 1e9).abs() < 0.006;
+        let groups = stored.decision_points() as f64;
+        assert!(near(&m["dense"], 12.0 * slots + 24.0 * groups));
+        assert!(near(&m["index_fresh"][0], 21.3 * info));
+        assert!(near(&m["checkpoint_file"], 19.0 * info + 12.0 * slots));
+        // A rule that is not one is refused before anything is built.
+        let bad: Vec<&str> = "--players 6 --stack 100 --menu six-test --share spr7"
+            .split(' ')
+            .collect();
+        let err = size(&args(&bad)).unwrap_err();
+        assert!(err.contains("share rule"), "{err}");
     }
 }
