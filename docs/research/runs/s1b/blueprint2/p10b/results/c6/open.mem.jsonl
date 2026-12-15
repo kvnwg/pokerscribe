@@ -1,0 +1,8 @@
+{"event": "started", "pid": 29852, "command": ["/tmp/claude-0/s/516603093009/scratchpad/p10b/work/bin/p10b_scale", "--spec", "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/specs/B.json", "--dir", "/tmp/claude-0/s/516603093009/scratchpad/p10b/work/runs/B-open"], "guard_bytes": 14500000000, "at": "2026-12-15T05:05:43Z"}
+{"vmhwm_bytes": 221184, "vmrss_bytes": 221184, "seconds": 0.0, "at": "2026-12-15T05:05:43Z"}
+{"vmhwm_bytes": 1080721408, "vmrss_bytes": 791789568, "seconds": 2.0, "at": "2026-12-15T05:05:45Z"}
+{"vmhwm_bytes": 2020831232, "vmrss_bytes": 1399648256, "seconds": 4.0, "at": "2026-12-15T05:05:47Z"}
+{"vmhwm_bytes": 2020831232, "vmrss_bytes": 1521909760, "seconds": 6.0, "at": "2026-12-15T05:05:49Z"}
+{"vmhwm_bytes": 3900190720, "vmrss_bytes": 261525504, "seconds": 8.0, "at": "2026-12-15T05:05:51Z"}
+{"vmhwm_bytes": 3900190720, "vmrss_bytes": 543948800, "seconds": 10.0, "at": "2026-12-15T05:05:53Z"}
+{"vmhwm_bytes": 3900190720, "vmrss_bytes": 861274112, "seconds": 12.0, "at": "2026-12-15T05:05:55Z"}

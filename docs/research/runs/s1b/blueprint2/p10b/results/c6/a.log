@@ -2,3 +2,9 @@
      Running tests/bp2_p2_groups.rs (target/release/deps/bp2_p2_groups-09b80bb73fd796d7)
 
 running 1 test
+test design_b_shared_by_13_bands_has_at_least_the_counter_s_groups has been running for over 60 seconds
+six-bp2-b spr13: groups [1119024, 381768, 3433254, 11611192] (estimate [1119024, 381048, 3281696, 11138870]), classes 1673
+test design_b_shared_by_13_bands_has_at_least_the_counter_s_groups ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 124.10s
+
