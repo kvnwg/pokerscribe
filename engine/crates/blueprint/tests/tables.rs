@@ -675,7 +675,8 @@ fn the_cloud_trainer_trains_a_table() {
 /// stage files are `<prefix>-<iterations>.bps`; another run's `strategy-*.bps` in the same
 /// folder (tools/cloud's REUSE_ARTIFACTS puts Mark 3's there) is neither compared with nor
 /// overwritten; the second segment's first stage is compared with the first segment's last;
-/// and a prefix that isn't a plain name is refused.
+/// a resume from an older checkpoint keeps the stage files already on the disk; and a prefix
+/// that isn't a plain name is refused.
 #[test]
 #[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
 fn the_cloud_trainer_names_its_stages_with_a_prefix() {
@@ -762,6 +763,8 @@ fn the_cloud_trainer_names_its_stages_with_a_prefix() {
     assert_eq!(stages[1]["change_from"], "route-l-100000.bps");
     assert!(stages[1]["change"].as_f64().unwrap() > 0.0);
     assert_eq!(one.last().unwrap()["event"], "done");
+    let after_first = dir.join("after-first.ckpt");
+    std::fs::copy(ckdir.join("checkpoint.ckpt"), &after_first).unwrap();
 
     // Second segment: --resume to 400,000; its stage is compared with the first's last.
     let second = segment(400_000, "route-l", true);
@@ -780,14 +783,40 @@ fn the_cloud_trainer_names_its_stages_with_a_prefix() {
     let done = two.last().unwrap();
     assert_eq!(done["event"], "done");
     assert_eq!(done["iterations"].as_u64(), Some(400_000));
-    for at in [100_000u64, 200_000, 400_000] {
+
+    // A resume from an older checkpoint (the first segment's, as after a machine lost before
+    // its last save reached the bucket) passes the 400,000 stage again: the file there, which
+    // may have been read, is kept and not written again.
+    let kept = std::fs::read(ckdir.join("route-l-400000.bps")).unwrap();
+    std::fs::copy(&after_first, ckdir.join("checkpoint.ckpt")).unwrap();
+    let third = segment(800_000, "route-l", true);
+    assert!(
+        third.status.success(),
+        "{}",
+        String::from_utf8_lossy(&third.stderr)
+    );
+    let three = lines(&third);
+    assert_eq!(three[0]["iterations"].as_u64(), Some(200_000));
+    let stages: Vec<&serde_json::Value> =
+        three.iter().filter(|v| v["event"] == "stage").collect();
+    assert_eq!(stages.len(), 1);
+    assert_eq!(stages[0]["strategy"], "route-l-800000.bps");
+    assert_eq!(stages[0]["change_from"], "route-l-400000.bps");
+    assert_eq!(
+        std::fs::read(ckdir.join("route-l-400000.bps")).unwrap(),
+        kept,
+        "a stage file on the disk is never written again"
+    );
+    for at in [100_000u64, 200_000, 400_000, 800_000] {
         let f = blueprint::StrategyFile::load(&ckdir.join(format!("route-l-{at}.bps"))).unwrap();
         assert_eq!(f.header.iterations, at);
-        assert_eq!(
-            std::fs::read(ckdir.join(format!("strategy-{at}.bps"))).unwrap(),
-            foreign,
-            "the other run's file is untouched"
-        );
+        if at < 800_000 {
+            assert_eq!(
+                std::fs::read(ckdir.join(format!("strategy-{at}.bps"))).unwrap(),
+                foreign,
+                "the other run's file is untouched"
+            );
+        }
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }

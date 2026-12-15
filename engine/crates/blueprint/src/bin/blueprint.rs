@@ -1173,7 +1173,14 @@ fn cloud_with<S: RunSpec>(
             )?;
             return Ok(ExitCode::from(STOPPED));
         }
-        if s.to == next && s.to < until && !stages.is_empty() {
+        // A stage file already on the disk is kept: a run resumed from an older checkpoint
+        // (one lost with a machine, the stage file put back from the bucket) passes a stage it
+        // wrote before, and that file may already have been read.
+        if s.to == next
+            && s.to < until
+            && !stages.is_empty()
+            && !dir.join(stage_file(&prefix, s.to)).exists()
+        {
             stage(&run, &dir, &stages, until, &prefix)?;
         }
         if s.iterations_per_second > 0.0 {
