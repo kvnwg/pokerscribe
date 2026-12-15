@@ -9476,6 +9476,20 @@ promoted, tuned or certified. Pre-registration, scripts and results:
   line in the no-worse form. Length from a timing pilot (60,000 hands a table if within 10
   container-hours, else the largest multiple of 600 within). Seeds `s1b-bp2-p6-representative`,
   1,302,901 to 1,302,920.
+- **Training and tables** (`results/`): B in 2,687 s (23,825 it/s), 6,929,570 decision points
+  in 2,457,862 groups. Turn starts 45,999 in 7,247 groups (R 46 MB, E 295 MB); flop starts 1,701
+  in 141 groups (R 113 MB, E 1.36 GB). Every group's R table equals E at its representative, bit
+  for bit; the expansions read back exactly.
+- **The table report**: a member's table against its representative's, mean and largest, in pot
+  shares: turn 0.0073 and 1.33 (0.94 and 47.5 bb), flop 0.0143 and 2.05 (0.60 and 69.4 bb).
+  The noise builds (E on another seed): turn 0.051 and 1.92, flop 0.21 and 16.7. Every turn
+  start above a stack-to-pot ratio of 6 is alone in its group; R equals E bit for bit at 14,699
+  of the 45,999 turn starts and 328 of the 1,701 flop starts (`equal_members.py`).
+- **Timing pilot** (1,302,905, 120 hands a table): no stop. The arms parted in none of the 840
+  hands, so it projects an SE of 0. A diagnostic replay of 36 of its hands (`probe_arms.py`)
+  found the arms' chances apart at 3 of 55 decisions, all in one re-raised pot of two (0.014 to
+  0.141 in one action's probability), equal bit for bit elsewhere; the keyed draws agreed. **N =
+  9,000 hands a table** (1,500 decks, 105 shards of 600), projected 9.53 container-hours.
 - **Result**: to follow, in this entry and the PR for Kevin.
 
 ## Research notes (paraphrased, with sources)

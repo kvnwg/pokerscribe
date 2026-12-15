@@ -1,0 +1,320 @@
+{
+ "pooled": {
+  "cpu_hours": 0.5081993488888888,
+  "delta": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "z": null
+  },
+  "hands": 840,
+  "line": "within 2 bb/100",
+  "luck_adjusted": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "z": null
+  },
+  "raw": {
+   "bb100": 0.0,
+   "se": 0.0,
+   "z": null
+  }
+ },
+ "size": {
+  "cpu_s_a_hand_each_table": 15.245980466666666,
+  "hands_a_table": 9000,
+  "projected_container_hours": 9.528737791666666,
+  "projected_mde": 0.0,
+  "projected_se": 0.0
+ },
+ "stops": [],
+ "tables": {
+  "fish247": {
+   "cpu_s": 405.297558,
+   "cpu_s_per_hand": 3.3774796499999997,
+   "decisions": 374,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.43515648,
+   "problems": {
+    "all in 100bb deep preflop with 55": 1
+   },
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 0,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  },
+  "lags": {
+   "cpu_s": 117.557523,
+   "cpu_s_per_hand": 0.979646025,
+   "decisions": 312,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.283919872,
+   "problems": {
+    "all in 100bb deep preflop with 55": 1,
+    "all in 100bb deep preflop with K7s": 1
+   },
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 0,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  },
+  "maniacs": {
+   "cpu_s": 90.692742,
+   "cpu_s_per_hand": 0.7557728499999999,
+   "decisions": 306,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.325846528,
+   "problems": {
+    "all in 100bb deep preflop with A4s": 1,
+    "all in 100bb deep preflop with K7s": 1,
+    "all in 100bb deep preflop with T9s": 1
+   },
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 0,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  },
+  "mixed": {
+   "cpu_s": 362.24425499999995,
+   "cpu_s_per_hand": 3.0187021249999995,
+   "decisions": 354,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.510600704,
+   "problems": {
+    "all in 100bb deep preflop with A4s": 1
+   },
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 0,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  },
+  "nits": {
+   "cpu_s": 400.903093,
+   "cpu_s_per_hand": 3.3408591083333334,
+   "decisions": 287,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.515126784,
+   "problems": {
+    "all in 100bb deep preflop with 22": 1
+   },
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 1,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  },
+  "stations": {
+   "cpu_s": 179.092985,
+   "cpu_s_per_hand": 1.4924415416666668,
+   "decisions": 376,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.373396992,
+   "problems": {
+    "all in 100bb deep preflop with 55": 1
+   },
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 0,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  },
+  "tags": {
+   "cpu_s": 273.72950000000003,
+   "cpu_s_per_hand": 2.2810791666666668,
+   "decisions": 278,
+   "decks": 20,
+   "decks_differ": 0,
+   "delta": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "hand_over": 0,
+   "hands": 120,
+   "hands_differ": 0,
+   "illegal": {},
+   "line": "within 2 bb/100",
+   "luck_adjusted": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "other_problems": {},
+   "peak_gb": 1.489973248,
+   "problems": {},
+   "raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "replayed": 0,
+   "replayed_raw": {
+    "bb100": 0.0,
+    "se": 0.0,
+    "z": null
+   },
+   "seed": 1302905,
+   "shards": 1,
+   "unreplayable": 0
+  }
+ }
+}
