@@ -13,3 +13,5 @@
 2026-12-15T03:18:26Z start t-mixed-001 pid 836 (try 1, 10.8 GB free)
 2026-12-15T03:19:41Z done t-mixed-000 1814 s, CPU 1780 s, peak 1.77 GB
 2026-12-15T03:19:41Z start t-stations-001 pid 849 (try 1, 11.0 GB free)
+2026-12-15T03:22:42Z done t-nits-000 1874 s, CPU 1847 s, peak 1.88 GB
+2026-12-15T03:22:42Z start t-nits-001 pid 1131 (try 1, 11.3 GB free)
