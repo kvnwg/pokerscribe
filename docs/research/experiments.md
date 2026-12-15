@@ -9478,6 +9478,36 @@ promoted, tuned or certified. Pre-registration, scripts and results:
   1,302,901 to 1,302,920.
 - **Result**: to follow, in this entry and the PR for Kevin.
 
+## S1b design B, part 10b: the storage rule's checks, pre-registered (15 Dec 2026)
+
+The part 10b worker session (INTERFACES.md section 3, part 10b; ROADMAP 13, item 3, the
+storage rule). Design B stores every postflop decision point by storage group (part 2's rule
+`spr13`), a change to how a strategy is stored, so it passes strategy equivalence, checkpoint
+recovery, BR6 and LBR6-wide-T, the ordinary matches and a test at representative scale. $0 in
+the part's container (4 cores, 15.7 GB); nothing is promoted, tuned or certified.
+Pre-registration (committed before any check ran), scripts and results:
+`runs/s1b/blueprint2/p10b/` (PREREG.md, run.sh, summarize.py).
+
+- **C1, equivalence (exact)**: the contract tests of parts 0, 3, 4, 5, 6, 7 and 9 (permuted
+  identity number for number, coarse groups against the index), the goldens, and the parts'
+  tests on built k10 tables.
+- **C2, checkpoint recovery (exact)**: part 3's tests, and a one-thread lab run of the shared
+  spec to 4M stopped twice (at 1,000,003, then by SIGTERM after 120 s) against one session:
+  checkpoints and groups byte for byte, the strategy files' probabilities byte for byte.
+- **C3 and C4**: three trainings of S1b's lab configuration (`p_lab/spec.json`, six-lean, k10,
+  64M, 4 threads, dense, no pruning): exact X1 and X2, shared S. BR6 (256M iterations, 1M hands)
+  passes when S minus the higher exact run is at most 2.5 SE of the two valuations;
+  LBR6-wide-T (6,000 deals, paired by deal, all-in equity) fails when S minus the exact run it
+  wins more against is at least 2.5 paired SE.
+- **C5**: the ordinary matches are L1's (part 10c, #258), cited.
+- **C6, representative scale**: design B's groups (part 2's pins, `BP2_FULL_B=1`), its dense
+  layout at k10 (738.1M slots, 9.25 GB of arrays, 16.5M groups; the count's own peak 6.64 GB),
+  memory measured before training, then 1M iterations on 4 threads (fewer, or 4 KiB pages under
+  a guard, if the projection does not fit), memory and speed reported; blocked, with the figures
+  for the project owner, if it does not fit.
+- Seeds `s1b-bp2-p10b`, 1,308,031 to 1,308,045.
+- **Result**: to follow, in this entry and the PR.
+
 ## S1b blueprint 2: the crossover ladder, pre-registered (10 Dec 2026)
 
 For Manager Fred, under the plan for a richer six-max base blueprint
