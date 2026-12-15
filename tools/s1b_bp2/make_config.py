@@ -2,7 +2,7 @@
 numbers of ``docs/research/runs/s1b/blueprint2/PLAN.md`` (sections 4, 6, 7 and 12), so that no
 config is edited by hand::
 
-    python3 -m tools.s1b_bp2.make_config route-l OUT [--waive-per-dollar]
+    python3 -m tools.s1b_bp2.make_config route-l OUT [--waive-per-dollar] [--last 16384]
     python3 -m tools.s1b_bp2.make_config a0 OUT
     python3 -m tools.s1b_bp2.make_config final OUT --f FILE --f-bytes N --f-sha256 H --base R|M4096
 
@@ -162,8 +162,17 @@ def common(kind: str, phase: str, about: str) -> dict:
             "bindings": dict(BINDINGS), "lbr6": dict(LBR6), "compare": "tools/compare.py"}
 
 
-def route_l(waive: bool = False) -> dict:
-    its = [2048000000, 4096000000, 8192000000, 16384000000, 32768000000]
+LAST = (16384, 32768)
+
+
+def route_l(waive: bool = False, last: int = 32768) -> dict:
+    """Route L's config. ``last`` (millions of iterations) is the last stage: 32,768M with the
+    $180 cap, 16,384M with the $100 one (PLAN.md section 4: "$100 stops at 16,384M at the
+    latest"); the stage there always stops (rule ``last``)."""
+    if last not in LAST:
+        raise SystemExit(f"--last: one of {', '.join(map(str, LAST))} (millions)")
+    its = [x for x in (2048000000, 4096000000, 8192000000, 16384000000, 32768000000)
+           if x <= last * 1_000_000]
     cfg = common("route-l", "launch", (
         "Route L (docs/research/runs/s1b/blueprint2/PLAN.md, sections 4, 7 and 11): six-lean "
         "with merged limps at k200, trained from scratch on a c4a-highmem-64 a stage at a time, "
@@ -190,7 +199,8 @@ def route_l(waive: bool = False) -> dict:
         "memory": {"reserve_gb": 75, "sample_seconds": 10,
                    "shard_gb": {"compare": 2.5, "lbr6": 3.0, "arena": 2.5}},
     })
-    cfg["rules"]["next_cost"] = dict(NEXT_COST)
+    cfg["rules"]["next_cost"] = {k: v for k, v in NEXT_COST.items()
+                                 if k in [st["label"] for st in stages[1:-1]]}
     cfg["rules"]["per_dollar_waived"] = bool(waive)
     return cfg
 
@@ -272,13 +282,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--waive-per-dollar", action="store_true",
                    help="Kevin's decision 4 (PLAN.md section 5): the curve rule keeps only "
                         "g > 0 and the exploiter condition")
+    p.add_argument("--last", type=int, default=32768,
+                   help="route-l: the last stage in millions of iterations (32768 with the $180 "
+                        "cap, 16384 with the $100 one; PLAN.md section 4)")
     p.add_argument("--f", help="final: F's file name (a Route L stage file)")
     p.add_argument("--f-bytes", type=int)
     p.add_argument("--f-sha256")
     p.add_argument("--base", help="final: R or M4096")
     a = p.parse_args(argv)
     if a.what == "route-l":
-        cfg = route_l(a.waive_per_dollar)
+        cfg = route_l(a.waive_per_dollar, a.last)
     elif a.what == "a0":
         cfg = a0()
     else:

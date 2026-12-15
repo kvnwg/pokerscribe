@@ -111,6 +111,17 @@ def test_route_ls_config_is_the_plan():
                                          1411000000, 1378000000],
                           "hands": 1000000, "train_seed": 1302979, "value_seed": 1302980}
     assert MC.route_l(True)["rules"]["per_dollar_waived"] is True
+    # The $100 cap's config (PLAN.md section 4): 16,384M is the last stage and always stops;
+    # D3's cost is then nobody's next cost.
+    c100 = MC.route_l(last=16384)
+    assert [(s["label"], s["rule"]) for s in c100["stages"]] == [
+        ("s2048", "m2"), ("s4096", "m4"), ("s8192", "doubling"), ("s16384", "last")]
+    assert [s["conditions"] for s in c100["stages"]] == [s["conditions"] for s in st[:4]]
+    assert c100["rules"]["next_cost"] == {"s4096": 13.0, "s8192": 24.8}
+    assert sorted(c100["stage_agents"].values()) == ["L16384", "L2048", "L4096", "L8192"]
+    J.check_config(c100)
+    with pytest.raises(SystemExit):
+        MC.route_l(last=8192)
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
         import simulate
