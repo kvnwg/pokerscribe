@@ -3,6 +3,8 @@
     python read_fc.py pilot OUT     the pilot's reading (JSON on stdout; exit 1 on a problem)
     python read_fc.py dev OUT ROUND REPO   the development round's reading (REPO: the build's checkout)
     python read_fc.py t OUT REPO    FC-T's reading (exit 1 on a stop or a problem)
+    python read_fc.py e1|e2 OUT REPO SHARDS DEALS   FC-E1's or FC-E2's reading (paired with es-NNN)
+    python read_fc.py a|a2 OUT REPO SHARDS          FC-A's (paired with a-NN) or FC-A2's reading
 
 The pilot reads no result (no difference between X and S): it measures the CPU a hand of each
 arm and the memory, the share of X's rounds that mix, that every host ran end to end, and from
@@ -325,7 +327,163 @@ def t_reading(out: str, repo: str, prefix: str = "t", decks: int = 300) -> int:
     return 1 if problems or stops else 0
 
 
+OLD = "docs/research/runs/s1b/b_lab/results_pf/shards.tar.xz"
+TE = 20.0   # Te, bb/100 (provisional, as S1b's)
+
+
+def old_file(repo: str, name: str, tmp: str) -> str:
+    """One of S_pf's results (results_pf's archive) unpacked into tmp."""
+    import tarfile
+    dest = os.path.join(tmp, name)
+    if not os.path.exists(dest):
+        with tarfile.open(os.path.join(repo, OLD)) as tf:
+            data = tf.extractfile(name).read()
+        with open(dest, "wb") as f:
+            f.write(data)
+    return dest
+
+
+def lbr6_x_counts(out: str, names) -> dict:
+    reps = []
+    for n in names:
+        reps += lbr6_x_reports(json.load(open(os.path.join(out, f"{n}.json"))))
+    return x_counts(reps)
+
+
+def e_reading(out: str, repo: str, step: str, shards_n: int, deals: int) -> int:
+    """FC-E1 (step e1) and FC-E2 (step e2): LBR6-wide-T against X minus against S_pf, paired
+    by deal with S_pf's es-NNN rows (1,301,536), all-in equity judged (actual and A6 beside),
+    in bb/100 a hand. E1: each shard's six rotations (one hand a deal each, a learning X) are
+    the deal's six hands, against S_pf's six replays. E2: duplicate against duplicate, each
+    bait and arm. Stop if Δ + 1.96 SE >= Te (20): E1's Δ, E2 (a)'s for any bait."""
+    import tempfile
+    sys.path.insert(0, os.path.join(repo, "tools"))
+    import shards as sh  # noqa: E402
+
+    tmp = tempfile.mkdtemp()
+    problems, stops, arms = [], [], {}
+    olds = [old_file(repo, f"es-{k:03d}.csv", tmp) for k in range(shards_n)]
+    s_deals = sh.read_lbr6_rows(olds)
+    if step == "e1":
+        groups = {"e1": None}
+    else:
+        groups = {f"{tb}-{arm}": (tb, arm) for tb in ("stations", "nits", "maniacs")
+                  for arm in ("a", "b")}
+    for label in groups:
+        if step == "e1":
+            per_r = [sh.read_lbr6_rows([os.path.join(out, f"e1-{k:02d}-r{r}.csv")
+                                        for k in range(shards_n)]) for r in range(6)]
+            x_deals = []
+            for d in range(len(per_r[0])):
+                rows = [p[d] for p in per_r]
+                if any(rw["hands"] != 1 for rw in rows):
+                    problems.append(f"e1 deal {d}: a rotation with {[rw['hands'] for rw in rows]} hands")
+                x_deals.append({k: sum(rw[k] for rw in rows) for k in sh.LBR6_FIELDS})
+            names = [f"e1-{k:02d}-r{r}" for k in range(shards_n) for r in range(6)]
+        else:
+            names = [f"e2-{label}-{k:02d}" for k in range(shards_n)]
+            x_deals = sh.read_lbr6_rows([os.path.join(out, f"{n}.csv") for n in names])
+        if len(x_deals) != len(s_deals) or any(a["hands"] != b["hands"]
+                                               for a, b in zip(x_deals, s_deals)):
+            problems.append(f"{label}: {len(x_deals)} deals against S_pf's {len(s_deals)}, "
+                            "or another number of hands")
+            continue
+        diff = {k: sh.figure([a[k] / a["hands"] - b[k] / b["hands"]
+                              for a, b in zip(x_deals, s_deals)])
+                for k in ("all_in_equity", "actual", "a6")}
+        row = {"deals": len(x_deals), "delta": diff, "against_x": sh.lbr6_figures(x_deals),
+               "x": lbr6_x_counts(out, names)}
+        d = diff["all_in_equity"]
+        judged = step == "e1" or label.endswith("-a")
+        if judged and d["se"] is not None and d["bb100"] + 1.96 * d["se"] >= TE:
+            stops.append(f"{label}: Δ {d['bb100']:+.1f} + 1.96 x {d['se']:.1f} >= {TE}")
+        arms[label] = row
+    report = {"step": step, "against_s_pf": sh.lbr6_figures(s_deals), "arms": arms,
+              "stop": stops, "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True, default=str))
+    return 1 if problems or stops else 0
+
+
+def arena_pairs(sh, x_paths, s_paths) -> tuple:
+    """X's rows (one rotation a file) and S's (duplicate) paired by deal and rotation: the
+    per-deal means over the rotations of X - S, 'main' (all-in equity) and 'aivat'."""
+    xs, ss = {}, {}
+    for p in x_paths:
+        for rw in sh.read_arena_rows(p)[1]:
+            xs[(int(rw["deal"]), int(rw["rotation"]))] = rw
+    for p in s_paths:
+        for rw in sh.read_arena_rows(p)[1]:
+            ss[(int(rw["deal"]), int(rw["rotation"]))] = rw
+    missing = sorted(set(xs) ^ set(ss))
+    by_deal: dict = {}
+    for key in sorted(set(xs) & set(ss)):
+        by_deal.setdefault(key[0], []).append((xs[key]["main"] - ss[key]["main"],
+                                               xs[key]["aivat"] - ss[key]["aivat"]))
+    main = [sum(a for a, _ in v) / len(v) for v in by_deal.values()]
+    aivat = [sum(b for _, b in v) / len(v) for v in by_deal.values()]
+    return sh.figure(main), sh.figure(aivat), len(by_deal), missing
+
+
+def arena_x_counts(out: str, names) -> dict:
+    """X's counts from table-match's stdout lines (other_seats' l3)."""
+    reps = []
+    for n in names:
+        line = open(os.path.join(out, f"{n}.out")).read().strip().splitlines()[-1]
+        for seat in json.loads(line).get("other_seats", []):
+            if "l3" in seat:
+                reps.append(seat)
+    return x_counts(reps)
+
+
+def a_reading(out: str, repo: str, step: str, shards_n: int) -> int:
+    """FC-A (step a: against S_pf's a-NN rows, 1,301,537) and FC-A2 (step a2: lab_t's field
+    and the k20 file's, S played fresh): X at one seat among five, each rotation one stream,
+    minus S there, paired by deal and rotation, the deal the unit; 'main' (all-in equity)
+    judged, 'aivat' beside (not validated for search agents). Stop if |x| > 2.5 SE, or the
+    book restricts more than 5% of X's commits against the field (restricted_segments /
+    segments: the material classes it finds, where σ* is the field's own play or near it)."""
+    import tempfile
+    sys.path.insert(0, os.path.join(repo, "tools"))
+    import shards as sh  # noqa: E402
+
+    tmp = tempfile.mkdtemp()
+    problems, stops, fields = [], [], {}
+    labels = ["a"] if step == "a" else ["a2-t", "a2-k20"]
+    for label in labels:
+        if step == "a":
+            xn = [f"a-{k:02d}-r{r}" for k in range(shards_n) for r in range(6)]
+            s_paths = [old_file(repo, f"a-{k:02d}.rows", tmp) for k in range(shards_n)]
+        else:
+            xn = [f"{label}-x-{k:02d}-r{r}" for k in range(shards_n) for r in range(6)]
+            s_paths = [os.path.join(out, f"{label}-s-{k:02d}.rows") for k in range(shards_n)]
+        main, aivat, deals, missing = arena_pairs(
+            sh, [os.path.join(out, f"{n}.rows") for n in xn], s_paths)
+        if missing:
+            problems.append(f"{label}: {len(missing)} (deal, rotation) unpaired, e.g. {missing[:3]}")
+        c = arena_x_counts(out, xn)
+        share = c.get("restricted_segments", 0) / max(1, c.get("segments", 0))
+        per_stream = []
+        for n in xn:
+            cs = arena_x_counts(out, [n])
+            per_stream.append(cs.get("restricted_segments", 0) / max(1, cs.get("segments", 0)))
+        fields[label] = {"deals": deals, "x_minus_s_main": main, "x_minus_s_aivat": aivat,
+                         "x": c, "restricted_share": share,
+                         "restricted_share_by_stream": per_stream}
+        if main["se"] and abs(main["bb100"]) > 2.5 * main["se"]:
+            stops.append(f"{label}: |{main['bb100']:+.1f}| > 2.5 x {main['se']:.1f}")
+        if share > 0.05:
+            stops.append(f"{label}: the book restricts {100 * share:.1f}% of X's commits (> 5%)")
+    report = {"step": step, "fields": fields, "stop": stops, "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True, default=str))
+    return 1 if problems or stops else 0
+
+
 def main() -> int:
+    if len(sys.argv) == 6 and sys.argv[1] in ("e1", "e2"):
+        return e_reading(sys.argv[2], sys.argv[3], sys.argv[1], int(sys.argv[4]),
+                         int(sys.argv[5]))
+    if len(sys.argv) == 5 and sys.argv[1] in ("a", "a2"):
+        return a_reading(sys.argv[2], sys.argv[3], sys.argv[1], int(sys.argv[4]))
     if len(sys.argv) == 3 and sys.argv[1] == "pilot":
         return pilot(sys.argv[2])
     if len(sys.argv) == 5 and sys.argv[1] == "dev":

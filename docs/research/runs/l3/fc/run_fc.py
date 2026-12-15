@@ -537,6 +537,7 @@ class Runner:
                       mem_gb=4.0, files={"json": "{work}/result.json", "csv": "{work}/result.csv"})
                  for k in range(s["e1_shards"]) for r in range(6)]
         self.pool(tasks)
+        self.read("e1", ["e1", self.out, self.repo, s["e1_shards"], s["e1_deals"]], "e1.json")
 
     def bait_book(self, table: str) -> str:
         """The end book of FC-T's first stream at the table (session 0, rotation 0)."""
@@ -572,6 +573,7 @@ class Runner:
                                       mem_gb=4.0, files={"json": "{work}/result.json",
                                                          "csv": "{work}/result.csv"}))
         self.pool(tasks)
+        self.read("e2", ["e2", self.out, self.repo, s["e2_shards"], s["e2_deals"]], "e2.json")
 
     # --- the arena: FC-A (X at one seat among five R, six streams a shard, paired with (b)'s
     # A rows a-0k) ---
@@ -585,6 +587,7 @@ class Runner:
                       mem_gb=3.5, files={"json": "{work}/result.json", "rows": "{work}/result.rows"})
                  for k in range(s["a_shards"]) for r in range(6)]
         self.pool(tasks)
+        self.read("a", ["a", self.out, self.repo, s["a_shards"]], "a.json")
 
     # --- FC-M: N1-6's oracles (one a training table) and the notes against FC-T's books ---
     def m(self) -> None:
@@ -678,6 +681,7 @@ class Runner:
                                   mem_gb=4.0, files={"json": "{work}/result.json",
                                                      "rows": "{work}/result.rows"}))
         self.pool(tasks)
+        self.read("a2", ["a2", self.out, self.repo, s["a_shards"]], "a2.json")
 
     # --- FC-S: DESIGN 8's latency runs on two sets ---
     def s(self) -> None:

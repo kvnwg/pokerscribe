@@ -195,6 +195,14 @@ at 16M, 32M and 64M as lab_t's; its field plays with R's read rules and reads it
 In both FC-A2 fields X plays each shard's six rotations as six streams and S is played fresh in
 duplicate, three shards of 405 deals.
 
+**FC-A's and FC-A2's materiality rule as the arena reports it** (written 15 Dec, before those
+runs). X's arena report counts its commits (`segments`) and those its book restricted because
+a class was material (`restricted_segments`), not R's decisions, so the rule reads: the book
+restricts more than 5% of X's commits against the field. "By hands into the session" is read
+stream by stream (each shard's rotation, 405 hands): the arena reports X only at a stream's end.
+The difference is read on `main` (all-in equity), the deal the unit; AIVAT beside, not judged
+(not validated for search agents). `fc/read_fc.py` reads every condition.
+
 ## Compute and cost
 
 $0: every run in the container. From S_pf's T (68.2 CPU-hours for 75,600 hands) and X's two
