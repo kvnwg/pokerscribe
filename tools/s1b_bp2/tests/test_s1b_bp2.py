@@ -107,7 +107,7 @@ def test_route_ls_config_is_the_plan():
                  "no_worse": -2.0, "ratio": 0.53, "per_dollar": 0.025,
                  "per_dollar_waived": False,
                  "next_cost": {"s4096": 13.0, "s8192": 24.8, "s16384": 48.6},
-                 "x4_gain": None}       # the review's S3: M4 as the plan has it, until Kevin
+                 "x4_gain": {"z": 0.0, "above": 0.0}}     # x4 > 0: Kevin, 15 Dec (S3)
     assert cfg["br6"] == {"iterations": [1380000000, 596000000, 761000000, 1446000000,
                                          1411000000, 1378000000],
                           "hands": 1000000, "train_seed": 1302979, "value_seed": 1302980}
@@ -527,23 +527,30 @@ def test_m4_stops_when_merged_limps_are_shown_worse_than_mark_3(setup):
     assert s["outcome"] == {"end": "stop", "stage": "s4096", "rule": "m4", "result": "L4096",
                             "br6": False}
     m4 = setup.reading("s4096")["outcome"]
-    assert [c["holds"] for c in m4["conditions"]] == [False, True, True, True]
+    assert [c["holds"] for c in m4["conditions"]] == [False, False, True, True, True]
     assert m4["x4_reading"] == "no clear difference"
     assert not setup.calls("respond") and s["br6"] is None
     assert max(int(x[2]) for x in setup.calls("train")) == 4096000000
 
 
 @pytest.mark.parametrize("x4, go", [(-1, False), (1, True)])
-def test_kevins_m4_gain_condition_is_one_rule_in_the_config(setup, x4, go):
-    # The review's S3: off by default (make_config's X4_GAIN); set, x4 must pass it too.
-    assert MC.RULES["x4_gain"] is None and setup.cfg["rules"]["x4_gain"] is None
-    setup.cfg["rules"]["x4_gain"] = {"z": 0.0, "above": 0.0}
+def test_m4_stops_when_merged_limps_dont_gain_over_mark_3(setup, x4, go):
+    # Kevin's answer to the review's S3 (15 Dec): x4 > 0 as well as the no-worse form. At -1 the
+    # no-worse form holds and this one stops the run (A1 is the alternative, Kevin's).
+    assert setup.cfg["rules"]["x4_gain"] == {"z": 0.0, "above": 0.0}
     r = setup.run(FAKE_EDGE=edges(d2048=2, d4096=6, x4096=x4, d8192=9, d16384=10))
     assert r.returncode == 0, r.stderr
     m4 = setup.reading("s4096")["outcome"]
     assert [c["holds"] for c in m4["conditions"]] == [True, go, True, True, True]
-    assert m4["conditions"][1]["name"].startswith("x4 - 0.0 SE > 0.0")
+    assert m4["conditions"][1]["name"].startswith("x4 > 0.0 (merged limps ahead")
     assert m4["decision"] == ("continue" if go else "stop")
+    if not go:
+        assert setup.summary()["outcome"] == {"end": "stop", "stage": "s4096", "rule": "m4",
+                                              "result": "L4096", "br6": False}
+    # Without it (None), M4 is the plan's three conditions.
+    cfg = copy.deepcopy(setup.cfg)
+    cfg["rules"]["x4_gain"] = None
+    J.check_config(cfg)
 
 
 def test_m4_stops_when_an_exploiter_wins_more(setup):
@@ -551,7 +558,7 @@ def test_m4_stops_when_an_exploiter_wins_more(setup):
                   FAKE_LBR6=f"{L[4096]}:wide-t=40")
     assert r.returncode == 0, r.stderr
     m4 = setup.reading("s4096")["outcome"]
-    assert [c["holds"] for c in m4["conditions"]] == [True, True, False, True]
+    assert [c["holds"] for c in m4["conditions"]] == [True, True, True, False, True]
     assert m4["decision"] == "stop" and m4["result"] == "L4096"
 
 

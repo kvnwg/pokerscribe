@@ -17,8 +17,8 @@ What stands in for what (everything else is the launch configs' own, from make_c
 - the machine: this container, ``--threads`` for the trainer, the pool and BR6;
 - the readings: a few hands and deals each (12 hands a table, 24 for x4; fcpa6 4 deals, wide-T
   2, the arena 2,000), the plan's seeds and tables;
-- the rules: Route L's bars set so every stage continues (no_worse and the per-dollar bar at
-  -1e9, Te at 1e9), so the run passes M2, M4, both doublings and the last stage and ends with
+- the rules: Route L's bars set so every stage continues (no_worse, M4's x4 > 0 and the
+  per-dollar bar at -1e9, Te at 1e9), so the run passes M2, M4, both doublings and the last stage and ends with
   BR6 (small budgets); the branches themselves are the unit tests'.
 
 The steps (each checked; a failed check raises):
@@ -195,7 +195,8 @@ class Rehearsal:
             else 1000, "max_resident_gb": 4, "max_checkpoint_seconds": 60}
         r = cfg["rules"]
         r.update(no_worse=-1e9, per_dollar=-1e9, te={"fcpa6": 1e9, "wide-t": 1e9},
-                 next_cost={"s4": 13.0, "s8": 24.8, "s16": 48.6})
+                 next_cost={"s4": 13.0, "s8": 24.8, "s16": 48.6},
+                 x4_gain=dict(r["x4_gain"], above=-1e9))
         cfg["br6"].update(iterations=[100000] * 6, hands=20000)
         J.check_config(cfg)
         return cfg

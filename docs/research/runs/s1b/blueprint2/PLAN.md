@@ -277,7 +277,9 @@ training time):
 - **The calibration stop** (in the first hour, section 7) ends the run for about $2.5 if the speed
   or memory is far off the model.
 - **The fallback**: if the 4,096M reading stops Route L (merged limps shown worse than Mark 3 at
-  matched iterations), the run ends at about $16, and Route 1's A1 goes to Kevin.
+  matched iterations, or not ahead of it: x4 > 0, Kevin's decision of 15 Dec), the run ends at
+  about $16, and Route 1's A1 goes to Kevin. A1 needs Mark 3's 4,096M checkpoint, not verified
+  yet.
 - **Checkpoints and Spot**: 88 GB at about 0.8 GB/s, about 2 minutes, past Spot's 30-second
   notice. A preemption loses the time since the last timed save (at most 45 minutes) plus a
   restart, boot and checkpoint load (about 10 minutes).
@@ -544,9 +546,13 @@ memory and the first checkpoint's write time. It **stops and reports** (about $2
 - (c) LBR6-fcpa6 (20,000 deals, 1,302,968) and LBR6-wide-T (6,000 deals, 1,302,969) against
   L4096: De against R+, paired by deal with A0's readings.
 
-**Continue past 4,096M** if all three hold:
+**Continue past 4,096M** if all four hold:
 - x4 - 2.5 SE(x4) > -2.0: merged limps are not shown worse than Mark 3 at matched iterations,
   Kevin's no-worse form;
+- x4 > 0, the point estimate: merged limps ahead of Mark 3 at matched iterations (Kevin's
+  decision, 15 Dec 2026, on the independent review's S3: without it, a menu that buys nothing
+  over Mark 3's game, at 1.31 times the cost an iteration and 2.5 times the memory, would let
+  Route L go on); when it fails, A1 is the alternative;
 - De + 1.96 SE(De) < Te for both exploiters against R+ (Te 10 and 20);
 - 0.53 g0 >= 0.025 x C(D1) = 0.025 x $13.0, that is g0 >= 0.61. If Kevin waives the per-dollar
   part (decision 4), this condition reads g0 > 0, as each doubling's reads g_k > 0.

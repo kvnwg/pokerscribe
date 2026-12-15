@@ -43,10 +43,10 @@ decision point and checks or calls), summed over the shards.
 **The rules** (``rules`` in the config, written there before launch):
 - ``m2`` (2,048M): d(2,048) = L2048 minus R+ is recorded; no decision (training goes on).
 - ``m4`` (4,096M): continue iff x4 - z SE > no_worse (L4096 minus Mark 3's 4,096M, Kevin's no-worse
-  form), De + z95 SE < Te for both exploiters (L4096 against R+), and ratio x g0 >= per_dollar x
-  C(D1) with g0 = d(4,096) - d(2,048) paired. With the per-dollar part waived (Kevin's decision 4,
-  section 5), the third condition reads g0 > 0 ("while each doubling gains"). If the config's
-  ``x4_gain`` is set ({z, above}: the review's S3, Kevin's), x4 - z SE > above must hold too. Otherwise stop:
+  form), x4 - z' SE > above (the config's ``x4_gain``; Kevin's answer to the review's S3, 15 Dec
+  2026: x4 > 0, z' = 0), De + z95 SE < Te for both exploiters (L4096 against R+), and ratio x g0
+  >= per_dollar x C(D1) with g0 = d(4,096) - d(2,048) paired. With the per-dollar part waived
+  (Kevin's decision 4, section 5), the last condition reads g0 > 0 ("while each doubling gains"). Otherwise stop:
   L4096 is the result, BR6 is not run. x4 is reported "ahead" if x4 >= z SE, else "no clear
   difference".
 - ``doubling`` (8,192M, 16,384M; ``last`` at 32,768M): g_k = d(s) - d(s/2) paired; continue iff
@@ -469,9 +469,11 @@ def rule_m4(cfg: dict, st: dict, now: dict, prev_st: dict, prev: dict) -> dict:
                     f"4,096M)", "value": lower(x4, r["z"]), "bar": r["no_worse"],
             "holds": lower(x4, r["z"]) > r["no_worse"], "figure": x4}]
     gain = r.get("x4_gain")
-    if gain is not None:        # the review's S3, if Kevin adds it: merged limps must gain
-        out.append({"name": f"x4 - {gain['z']} SE > {gain['above']} (Kevin's M4 gain "
-                            f"condition)", "value": lower(x4, gain["z"]), "bar": gain["above"],
+    if gain is not None:        # Kevin, 15 Dec 2026 (the review's S3): merged limps must gain
+        what = f"x4 > {gain['above']}" if gain["z"] == 0 \
+            else f"x4 - {gain['z']} SE > {gain['above']}"
+        out.append({"name": f"{what} (merged limps ahead of Mark 3's 4,096M; Kevin, 15 Dec)",
+                    "value": lower(x4, gain["z"]), "bar": gain["above"],
                     "holds": lower(x4, gain["z"]) > gain["above"], "figure": x4})
     out += exploiter_conditions(r, des, "against R+")
     if waived:
