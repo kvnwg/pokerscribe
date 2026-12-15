@@ -5,6 +5,9 @@
     python read_fc.py t OUT REPO    FC-T's reading (exit 1 on a stop or a problem)
     python read_fc.py e1|e2 OUT REPO SHARDS DEALS   FC-E1's or FC-E2's reading (paired with es-NNN)
     python read_fc.py a|a2 OUT REPO SHARDS          FC-A's (paired with a-NN) or FC-A2's reading
+    python read_fc.py b OUT REPO    FC-B's reading (X - B0 and S - B0, reported)
+    python read_fc.py m OUT REPO    FC-M's reading (M1-6 from FC-T's streams, N1-6's notes)
+    python read_fc.py s OUT         FC-S's reading (the latency runs on both sets)
 
 The pilot reads no result (no difference between X and S): it measures the CPU a hand of each
 arm and the memory, the share of X's rounds that mix, that every host ran end to end, and from
@@ -508,6 +511,31 @@ def b_reading(out: str, repo: str) -> int:
     return 1 if problems else 0
 
 
+def m_reading(out: str, repo: str) -> int:
+    """FC-M (reported): M1-6 over every FC-T stream by bot (the ids name a table's seat, so a
+    bot is one table's) and pooled, and by table; N1-6 as tools/l3_notes.py compare wrote it
+    (m-notes)."""
+    sys.path.insert(0, os.path.join(repo, "tools"))
+    import compare  # noqa: E402
+
+    problems, by_table, every = [], {}, []
+    for tb in TABLES:
+        streams = [s for _, r in sessions_of(out, "t", tb) for s in r["x_streams"]]
+        if not streams:
+            problems.append(f"{tb}: no FC-T stream")
+            continue
+        by_table[tb] = compare.m1_summary(streams)
+        every += streams
+    n1_path = os.path.join(out, "m-notes.json")
+    n1 = json.load(open(n1_path)) if os.path.exists(n1_path) else None
+    if n1 is None:
+        problems.append("m-notes.json missing")
+    report = {"m1": {"all_tables": compare.m1_summary(every), "tables": by_table},
+              "n1": n1, "problems": problems}
+    print(json.dumps(report, indent=1, sort_keys=True, default=str))
+    return 1 if problems else 0
+
+
 def percentiles(xs) -> dict:
     xs = sorted(xs)
     if not xs:
@@ -561,6 +589,8 @@ def s_reading(out: str) -> int:
 def main() -> int:
     if len(sys.argv) == 4 and sys.argv[1] == "b":
         return b_reading(sys.argv[2], sys.argv[3])
+    if len(sys.argv) == 4 and sys.argv[1] == "m":
+        return m_reading(sys.argv[2], sys.argv[3])
     if len(sys.argv) == 3 and sys.argv[1] == "s":
         return s_reading(sys.argv[2])
     if len(sys.argv) == 6 and sys.argv[1] in ("e1", "e2"):

@@ -612,6 +612,7 @@ class Runner:
                     f"--out {{work}}/n1.json")
         self.pool([Task("m-notes", ["sh", "-c", " && ".join(cmds)], mem_gb=2.0,
                         files={"json": "{work}/n1.json"})])
+        self.read("m", ["m", self.out, self.repo], "m.json")
 
     # --- FC-A2: the other abstraction's tables and training, then X and S among five lab_t and
     # among five of it ---
