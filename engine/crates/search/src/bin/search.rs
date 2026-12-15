@@ -2,6 +2,7 @@
 //!
 //! ```text
 //! search leaf    --strategy F [--deals N] [--seed S] [--lanes 7|16] [--start turn|flop] [--part-nodes K] [--work DIR] [--threads T]
+//!                [--cells DIR]
 //! search match   --strategy F --deals N --seed S [--threads T] [--against blueprint|search]
 //!                [--shared-randomness 0|1] [--out FILE]
 //!                [--b-NAME V ...]      (side B's settings and --leaf, against search)
@@ -102,7 +103,11 @@
 //! `<strategy file>.leaf-parts`), and when every part is there writes `<strategy file>.leaf`
 //! and deletes the folder. With `--start flop` it builds the preflop leaf tables instead
 //! (`<strategy file>.pfleaf`, work folder `<strategy file>.pfleaf-parts`). Stopped
-//! (Ctrl-C), the same command goes on from the parts done.
+//! (Ctrl-C), the same command goes on from the parts done. A table blueprint with shared
+//! storage (design B) gets a table per group of its two-seat starts, solved at the member
+//! with the median stack-to-pot ratio (`search::table_leaf`). `--cells DIR` (turn starts of a
+//! table blueprint) indexes the tables by the flop buckets of the bucket tables in DIR
+//! (`search::cells`), which must be built over the blueprint's own turn table.
 //! The last form is the same job under the `tools/cloud` trainer contract (its README, "The
 //! trainer"): the config is a `search::leaf_job::JobConfig` in JSON, the parts and the
 //! table file are written in the checkpoint directory, SIGTERM stops it with exit code 75,
@@ -602,6 +607,9 @@ fn leaf(opts: &HashMap<String, String>) {
             Some("flop") => search::leaf::Start::Flop,
             Some(s) => panic!("--start {s}: turn or flop"),
         },
+        // `--cells DIR`: a table blueprint's turn tables indexed by the flop buckets of the
+        // bucket tables in DIR (built over the blueprint's own turn table), not its own.
+        cells: opts.get("cells").map(PathBuf::from),
     };
     let work = opts.get("work").map(PathBuf::from).unwrap_or_else(|| {
         let mut w = strategy.as_os_str().to_owned();
