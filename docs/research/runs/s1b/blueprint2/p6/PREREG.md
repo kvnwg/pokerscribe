@@ -107,6 +107,36 @@ replay, or an illegal action by either arm (compare.py's problems "call with not
 such as "all in 100bb deep preflop", describe play and are reported). A large loss is not a
 stop: here it would be the finding. `read_p6.py pilot` applies the rule and the stops.
 
+### Set from the pilot (15 Dec 2026, before any judged hand)
+
+- **The pilot** (`results/pilot/`, `pilot.json`): 840 hands, every shard exit 0, **no stop**:
+  2,287 decisions of the base arm, none the engine could not replay, no illegal action by either
+  arm. Flags of play: "all in 100bb deep preflop" 9 times, in both arms alike.
+- **c_t**, CPU seconds a hand, the loading included: mixed 3.02, stations 1.49, nits 3.34, tags
+  2.28, lags 0.98, maniacs 0.76, fish247 3.38 (15.25 summed). Peak 1.52 GB a shard.
+- **N = 9,000 hands a table** (1,500 decks of six): 60,000 would project 63.5 container-hours;
+  9,000 projects 9.53, and 9,600 would be over 10. 63,000 hands in all, in 105 shards of 600
+  (15 a table, `t-<table>-000` to `t-<table>-014`, first hands 0, 600, ..., 8,400), on
+  1,302,906 + i as above.
+- **Projected SE and MDE: 0.00**, because the arms parted in none of the 840 pilot hands (every
+  deck's difference 0). Two diagnostics outside the reading (`results/probe/`) show why:
+  - `probe_arms.py` replays the pilot's first 36 hands at mixed and asks both arms at each of the
+    base's 55 decisions. Their chances differ at 3, the three decisions of one hand in a pot
+    of two (the largest change in one action's probability: 0.141 preflop in a re-raised pot, 0.014
+    on the flop, 0.055 on the turn, which reads no table but follows the arms' different flop
+    strategies), and the keyed draw fell on the same action each time. At the 52 others they are
+    equal bit for bit, including every flop decision of a single-raised pot of two.
+  - `equal_members.py`: R equals E bit for bit at 7,247 representatives and 7,452 other members
+    of the 45,999 turn starts, and at 141 and 187 of the 1,701 flop starts. Every turn start at
+    a stack-to-pot ratio above 6 is its group's only member (the table report), so a search
+    that reaches only such starts (a single-raised pot checked or called down) reads the same
+    tables in both arms.
+
+  So the arms part only in hands whose search reaches a shared group, mostly re-raised pots and
+  big flop bets, and then only when the draw falls between their chances. The judged hands give
+  the SE. If too few hands part for an SE to mean much, the reading says so beside the line,
+  with the hands and decks where the arms part.
+
 ## The reading (fixed; `read_p6.py`, read once when every shard is in)
 
 - **x**, R minus E pooled over the seven tables (each deck of each table one unit), and x_t at
