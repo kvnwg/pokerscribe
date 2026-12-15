@@ -88,7 +88,9 @@ default, or waived). It picks Route L's config:
 | $180 | waived | `route-l-waived.json` | `180` |
 
 (`route-l-to16384.json` and `route-l-to16384-waived.json` are the $100 cap's, with the last stage
-at 16,384M; use them only if Kevin lowers the cap to $100.)
+at 16,384M; use them only if Kevin lowers the cap to $100.) Waived, the per-dollar part goes from
+M4 as well as from the doublings: M4's third condition reads g0 > 0 instead of 0.53 g0 >= 0.025 x
+$13.0, as each doubling's reads g > 0 (`../PLAN.md` section 7).
 
 **1. Pull.** The job refuses (exit 2) unless the engine folder and the Python files it runs are
 exactly the ones its config names, so check every config here first.
@@ -190,6 +192,15 @@ two words.
   vCPUs if no other C4A machine runs (usage not read)" with N at least 64 plus the CPUs of every
   live C4A machine you wrote down. Less, or a FIX line on it: stop and tell Kevin the run waits.
   The machine-type line must show c4a-highcpu-64 with 128 GB.
+- The machine deletes itself at the end (`DELETE_WHEN_FINISHED`), so its service account needs
+  the right to delete instances, or a finished machine only powers off and its disk bills until
+  `cleanup`. Its roles, without printing names:
+  ```
+  cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1b-bp2-a0.env && P=$(sed -n 's/^PROJECT=//p' $F) && S=$(sed -n 's/^SERVICE_ACCOUNT=//p' $F) && { [ -n "$S" ] || S="$(gcloud projects describe "$P" --format='value(projectNumber)')-compute@developer.gserviceaccount.com"; } && gcloud projects get-iam-policy "$P" --flatten=bindings --filter="bindings.members:serviceAccount:$S" --format='value(bindings.role)' | grep -xE 'roles/(owner|editor|compute\.admin|compute\.instanceAdmin(\.v1)?)' || echo "NO DELETE ROLE"
+  ```
+  It must print a role (`roles/editor`, say). `NO DELETE ROLE`: tell Kevin; the launch can still
+  go ahead, and step 6's `leftovers` then finds the powered-off machine, which `cleanup --yes`
+  deletes.
 - `cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-a0.env launch --dry-run`
   must show: "bundle ... (build mode, about 148 MB): config/a0.json, engine-src.tar.gz,
   python-requirements.txt, run.json, supervisor.py, about 222 trainer file(s) under files/" (the
@@ -229,7 +240,12 @@ Write down the time each phase starts. Healthy:
   done (two Rust builds, a few minutes each), then
   `{"cores":64,"event":"step","shards":2460,"step":"reading-r"}`;
 - then `{"event":"reading","shards":2460,"shards_done":N}` rising: the tables (2,100 shards), the
-  exploiters (300) and the arena (60), in an order the job picks;
+  exploiters (300) and the arena (60), in an order the job picks. On a healthy machine all 64
+  run at once: the memory gate starts a shard while the available memory, less each running
+  shard's expected peak (0.8 GB for a table or the arena, 1.0 GB for an exploiter, or 1.25 times
+  the largest seen), stays above its 30 GB reserve, and 64 such shards need about 94 of the
+  roughly 120 GB available. It holds starts back only if a kind's private peak passes about
+  1.1 GB (the dry run's were 0.15 to 0.31 GB): then the run is slower, not wrong;
 - at the end `{"decision":null,...,"state":"read","step":"reading-r"}`, then
   `{"event":"done","outcome":...}`; in the supervisor's log `run done: the trainer finished` and
   `deleting this machine and its disk: run done`;
@@ -345,6 +361,14 @@ bucket. The leftovers must list no machine of this run.
   vCPUs if no other C4A machine runs (usage not read)" with N at least 64 plus the CPUs of every
   live C4A machine you wrote down. Less, or a FIX line on it: stop and tell Kevin the run waits.
   The machine-type line must show c4a-highmem-64 with 512 GB.
+- The service account's right to delete the machine, as in step 3 (without it a finished
+  machine powers off and its 500 GB disk bills about $0.11 an hour, $79 a month, until
+  `cleanup`):
+  ```
+  cd ~/pokerscribe && F=~/.config/pokerscribe/cloud-s1b-bp2-route-l.env && P=$(sed -n 's/^PROJECT=//p' $F) && S=$(sed -n 's/^SERVICE_ACCOUNT=//p' $F) && { [ -n "$S" ] || S="$(gcloud projects describe "$P" --format='value(projectNumber)')-compute@developer.gserviceaccount.com"; } && gcloud projects get-iam-policy "$P" --flatten=bindings --filter="bindings.members:serviceAccount:$S" --format='value(bindings.role)' | grep -xE 'roles/(owner|editor|compute\.admin|compute\.instanceAdmin(\.v1)?)' || echo "NO DELETE ROLE"
+  ```
+  It must print a role. `NO DELETE ROLE`: tell Kevin; the launch can still go ahead, and step
+  10's `leftovers` then finds the powered-off machine, which `cleanup --yes` deletes.
 - `cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-s1b-bp2-route-l.env launch --dry-run`
   must show "bundle ... config/<the config of step 0> ..."; a machine `c4a-highmem-64`, `SPOT`,
   with `--instance-termination-action=DELETE`, `boot-disk-size=500GB`, `hyperdisk-balanced`,
@@ -483,6 +507,12 @@ disk; check `leftovers` as in step 10.
 - from each run's `s1b-bp2-files.json`: the Mark 3 files' sizes and sha256s. R+'s must be
   `0b20bc0bfff93e8ed8d4398bd6ba47b2c8aa19495aac84e30f483fdb75817445`, and the 4,096M file's must
   be the same in A0 and Route L (say so first, in bold, if not);
+- from each run's `s1b-bp2-lbr6.json` and `s1b-bp2-bindings.json`: `cargo_version`. M4 pairs
+  A0's exploiter rows against R+ with Route L's against L4096 deal by deal, so both runs' lbr6
+  must come from the same Rust (both settings files pin `RUST_TOOLCHAIN=1.97.0`): if A0's and
+  Route L's `lbr6` lines differ, say so first, in bold (`cd ~/pokerscribe && grep -h
+  cargo_version ~/s1b-bp2/a0/s1b-bp2-lbr6.json ~/s1b-bp2/route-l/s1b-bp2-lbr6.json` prints
+  both);
 - the stage files' upload lines (bytes and seconds) and the first checkpoints' upload seconds;
 - the bucket's size for Route L after the run (step 10) and its cost a month at about $0.02 a GB;
   the checkpoints stay until Kevin decides (not deleted by this session);
@@ -503,7 +533,8 @@ cd ~ && zip -q -r s1b-bp2.zip s1b-bp2 -x 's1b-bp2/a0-run/*'
 Say that A0 says whether Mark 3's longer-trained files beat R+, and Route L
 trains and reads a new base by the plan's rules; neither promotes anything (S1b's gate judges the
 searcher built on the result). The final reading and the leaf build are the next run, with their
-own brief and cap ($30).
+own brief and cap ($30); that run's job is not built yet, and it gets its own dry run and a
+fresh independent review before launch.
 
 ## Appendix: A0 on this Mac instead
 

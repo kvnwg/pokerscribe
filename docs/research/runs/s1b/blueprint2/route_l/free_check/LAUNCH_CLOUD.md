@@ -87,12 +87,16 @@ price of c4a-highcpu-32 in us-central1 if he has one (else $0.722944 stays).
 **1. The checkout.** Minutes. This PR's branch, without changing `main`:
 ```
 cd ~/pokerscribe && git status --short && git fetch -q origin claude/s1b-route-l-prep && git checkout -q --detach FETCH_HEAD && git log -1 --format='%h %s'
-cd ~/pokerscribe && git diff --quiet 51b921f HEAD -- engine/Cargo.toml engine/Cargo.lock engine/crates/abstract_game engine/crates/abstraction engine/crates/arena engine/crates/blueprint engine/crates/cfr engine/crates/eval engine/crates/format engine/crates/lbr engine/crates/nlhe && echo "trainer code as checked"
+cd ~/pokerscribe && git diff --numstat 51b921f HEAD -- engine/Cargo.toml engine/Cargo.lock engine/crates/abstract_game engine/crates/abstraction engine/crates/arena engine/crates/blueprint engine/crates/cfr engine/crates/eval engine/crates/format engine/crates/lbr engine/crates/nlhe && echo "trainer code as checked"
 cd ~/pokerscribe && shasum -a 256 docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/vlm.json docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/c.json && python3 -c 'import json; a = json.load(open("docs/research/runs/s1b/blueprint2/route_l/free_check/plan.json"))["amendments"][0]["training"]["configs"]; print(a["Vlm"]["sha256"], a["C"]["sha256"])'
 cd ~/pokerscribe && python3 -c 'import lzma, hashlib, secrets; print("python ok")' && printf x | openssl pkeyutl -encrypt -pubin -inkey docs/research/runs/s1b/blueprint2/route_l/free_check/cloud/relay_pub.pem | wc -c && printf x | RELAY_KEY=test openssl enc -aes-256-cbc -md sha256 -salt -pass env:RELAY_KEY | wc -c
 ```
-The first prints nothing before the commit line (no local changes); the second `trainer code as
-checked`; the third two sha256s and the same two again; the fourth `python ok`, `384` and `32`.
+The first prints nothing before the commit line (no local changes); the second exactly
+`0	6	engine/crates/abstract_game/Cargo.toml`, `0	6	engine/crates/blueprint/Cargo.toml`,
+`136	0	engine/crates/blueprint/examples/p10b_scale.rs` and `trainer code as checked` (#265,
+merged into this branch on 15 Dec, removed the unused `bp2-contracts` feature from those two
+files, six lines each, which no source file names, and added an example that `cargo build --bin
+blueprint` doesn't compile: the trainer's code is 51b921f's, as amendment 1 says); the third two sha256s and the same two again; the fourth `python ok`, `384` and `32`.
 Anything else: stop and ask Kevin. (If `python3` lacks lzma, use `.venv/bin/python` for the
 relay below.) Stay on this checkout until step 8 is done; then `git checkout main`.
 
@@ -260,7 +264,12 @@ this container's Vlm training is stopped and the runner's C can stop; then
 ```
 mkdir -p /opt/pscloud/bundle/files && ln -sfn /root/abstraction/k10 /opt/pscloud/bundle/files/k10
 for d in bin pe v; do ln -sfn /root/fc/$d /root/fc-cloud/$d; done
-FC=/root/fc-cloud REC=$PWD/docs/research/runs/s1b/blueprint2/route_l/free_check/results/cloud bash docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh
+git worktree add --detach /root/fc-tools 60fd112
+FC=/root/fc-cloud REC=$PWD/docs/research/runs/s1b/blueprint2/route_l/free_check/results/cloud bash /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh
+cp -r /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/results/readings docs/research/runs/s1b/blueprint2/route_l/free_check/results/
 ```
+The readings run from a worktree at 60fd112, the newest commit whose tools are `plan.json`'s:
+Route L's reader changed after it for the review (`../README.md`, "The checkout the readings
+run from"), and the pre-registration stays as it is.
 If either arm fails or is refused, both arms are read from the containers instead
 (amendment 1, "both arms from one source").

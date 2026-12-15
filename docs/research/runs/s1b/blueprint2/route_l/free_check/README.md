@@ -67,7 +67,19 @@ played.
   limps (b8e0e03): `search` `fe820e25...b3aa3`, the bindings `013984c1...b35d32` (`plan.json`
   has the full sha256s and the commands). `readings.sh` checks every binary, the k10 tables,
   the strategy files (against `train.jsonl`'s records) and the tools (`plan.json`,
-  `tools_sha256`) before it plays.
+  `tools_sha256`) before it plays. Item (v)'s searcher is from before #264 (pot-unit leaf
+  values), which S1b's searcher will have: (v) checks that search works through merged limp
+  lines, not the leaf values S1b will use (the review's M10).
+- **The checkout the readings run from.** After the pin, Route L's reader `tools/s1b_bp2/read.py`
+  changed for the review's S1 and M6 (illegal-action counts, a report at each doubling);
+  `summarize.py` uses only its `PAIRED_KEYS` and `cluster`, which did not change. The
+  pre-registration stays as it is: the readings and `summarize.py` run from a worktree at
+  60fd112, the newest commit whose tools are `plan.json`'s, with `REC` naming this checkout's
+  records, and their outputs are copied back here:
+  `git worktree add --detach /root/fc-tools 60fd112`, then
+  `REC=<this folder>/results bash /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/readings.sh`
+  (with `FC=/root/fc-cloud` and `REC=<this folder>/results/cloud` for the cloud's files), then
+  `cp -r /root/fc-tools/docs/research/runs/s1b/blueprint2/route_l/free_check/results/readings <this folder>/results/`.
 - **S** is the lab searcher of `../../../b_lab/PREREG_N.md` on Vlm:
   `search6:Vlm?tables=K10&read=never-all-in+near-all-in&iters=400/300/1000&min=32&multi=average&miters=6976/33984/4096&mmin=4096&leaf=Vlm.leaf&map=1`.
   The searcher's counts come from a small arena run because `compare.py` doesn't report them;
